@@ -12,6 +12,8 @@ extends RefCounted
 ##           Open panels in their own window flips its stored setting AND its own tick (desktop); Theme, Units and
 ##           Diagnostic trace change their stored setting; Stylus opens its submenu.
 ##   LIGHT   a rung under Lighting rig defaults > Azimuth stores that bearing, and the Azimuth row then shows it.
+##   PERF    (Ruling JT item 3, 2026-12-08) the PERFORMANCE band's eight rows are in Preferences > Performance, none is
+##           left at the top level, each works by a real press (see `_perf`), and Performance itself is SCROLL-measured.
 ## Rows are pressed with real key events into the viewport (Down to the row, Enter), as `DriveCtx.click_popup_item`
 ## does (a PopupMenu has no row-rect API); the phone's MENU sheets are pressed with real clicks on the row.
 ## Run: `fennara_drive.py GODOT --shell <form> res://tools/jq1_menu_drive.gd --dll … --out …` (a private copy of the
@@ -185,6 +187,11 @@ func _measure(tag: String, must_fit: bool) -> void:
 		await _shot("app_" + tag)
 		_scroll("Application", p, must_fit)
 	await _close_all()
+	if await _open(["Preferences", "Performance"]):
+		var p := _top_popup()
+		await _shot("perf_" + tag)
+		_scroll("Performance", p, must_fit)
+	await _close_all()
 
 
 func _windows() -> Array:
@@ -274,6 +281,115 @@ func _rows() -> void:
 	await _close_all()
 
 
+## Ruling JT item 3 (owner, 2026-12-08): the PERFORMANCE band's eight rows are reached through Preferences >
+## Performance and work when pressed, and none is left at the top level. GPU acceleration flips `use_gpu` AND its own
+## tick, and its readout row under it follows (both read back from the reopened submenu); the five value groups
+## (Devices, Multi-GPU mode, CPU worker threads, VRAM budget, Fallback when VRAM full) open their own submenu with rows
+## (on the phone, their sheet); Fallback when VRAM full stores a different choice, shown as the Performance row's
+## stamped value, and is put back; Try the GPU again is present and, with no readback failure on record, disabled
+## with its reason (a real press would do nothing, by design). The ids keep their CommandIndex rows.
+func _perf() -> void:
+	var phone := DccTheme.is_phone()
+	if not phone:
+		await _close_all()
+		await _open(["Preferences"])
+		var top := _top_popup()
+		var left: Array = []
+		for i in (top.item_count if top != null else 0):
+			var t := top.get_item_text(i)
+			for w in ["GPU acceleration", "Devices", "Multi-GPU mode", "CPU worker threads", "VRAM budget", "Fallback when VRAM full", "Try the GPU again"]:
+				if t.begins_with(w):
+					left.append(t)
+		_check("PERF no band row is left at the Preferences top level", top != null and left.is_empty(), str(left))
+		await _close_all()
+	var idx := CommandIndex.new()
+	idx.build(_app, _app.bridge, true)
+	var ids := {}
+	for r in idx.all():
+		if String((r as Dictionary).get("kind", "")) == "menu":
+			ids[int((r as Dictionary).get("_id", -1))] = true
+	_check("PERF the GPU toggle and Try the GPU again keep their CommandIndex rows (ids %d, %d)" % [DccMenus.ID_PREF_GPU, DccMenus.ID_PREF_GPU_RETRY],
+		ids.has(DccMenus.ID_PREF_GPU) and ids.has(DccMenus.ID_PREF_GPU_RETRY))
+	## GPU acceleration: a real press flips the parameter; the reopened submenu's tick and readout follow.
+	var g0 := bool(_app.bridge.param_get("use_gpu"))
+	var read0 := ""
+	if not phone:
+		await _close_all()
+		await _open(["Preferences", "Performance"])
+		var pp := _top_popup()
+		var gi := pp.get_item_index(DccMenus.ID_PREF_GPU) if pp != null else -1
+		read0 = pp.get_item_text(gi + 1) if gi >= 0 else ""
+	await _close_all()
+	await _open(["Preferences", "Performance", "GPU acceleration"])
+	await _ctx.wait(0.4)
+	var g1 := bool(_app.bridge.param_get("use_gpu"))
+	if phone:
+		_check("PERF Performance > GPU acceleration flips use_gpu", g1 != g0, "%s -> %s" % [str(g0), str(g1)])
+	else:
+		await _close_all()
+		await _open(["Preferences", "Performance"])
+		var pp := _top_popup()
+		var gi := pp.get_item_index(DccMenus.ID_PREF_GPU) if pp != null else -1
+		var read1 := pp.get_item_text(gi + 1) if gi >= 0 else ""
+		await _shot("perf_after_gpu")
+		_check("PERF Performance > GPU acceleration flips use_gpu and its own tick", g1 != g0 and gi >= 0 and pp.is_item_checked(gi) == g1,
+			"%s -> %s, tick %s" % [str(g0), str(g1), str(pp.is_item_checked(gi)) if gi >= 0 else "no row"])
+		_check("PERF ... and the readout row under it follows", read1 != "" and read1 != read0, "'%s' -> '%s'" % [read0, read1])
+	await _close_all()
+	await _open(["Preferences", "Performance", "GPU acceleration"])   ## put it back
+	await _ctx.wait(0.4)
+	_check("PERF GPU acceleration put back", bool(_app.bridge.param_get("use_gpu")) == g0)
+	## The five value groups open their own level.
+	for leaf in ["Devices", "Multi-GPU mode", "CPU worker threads", "VRAM budget", "Fallback when VRAM full"]:
+		await _close_all()
+		var ok := await _open(["Preferences", "Performance", leaf])
+		if phone:
+			_check("PERF Performance > %s opens its sheet" % leaf, ok)
+		else:
+			var sp := _top_popup()
+			_check("PERF Performance > %s opens its submenu" % leaf, ok and sp != null and sp.get_parent() != null
+				and (sp.get_parent() as Node).name == DccMenus.PERF_PREFS_NODE and sp.item_count > 0, "top %s" % (sp.name if sp != null else "none"))
+	## Fallback when VRAM full: choose the other value, see it stamped on the Performance row, put it back.
+	if not phone:
+		await _close_all()
+		await _open(["Preferences", "Performance", "Fallback when VRAM full"])
+		var fp := _top_popup()
+		var cur := -1
+		for i in (fp.item_count if fp != null else 0):
+			if fp.is_item_checked(i):
+				cur = i
+		var other := ""
+		for i in (fp.item_count if fp != null else 0):
+			if i != cur and not fp.is_item_separator(i) and not fp.is_item_disabled(i):
+				other = fp.get_item_text(i)
+				break
+		var was := fp.get_item_text(cur) if cur >= 0 else ""
+		await _close_all()
+		await _open(["Preferences", "Performance", "Fallback when VRAM full", other])
+		await _ctx.wait(0.3)
+		await _close_all()
+		await _open(["Preferences", "Performance"])
+		var pp := _top_popup()
+		var row := ""
+		for i in (pp.item_count if pp != null else 0):
+			if pp.get_item_text(i).begins_with("Fallback when VRAM full"):
+				row = pp.get_item_text(i)
+		_check("PERF Fallback when VRAM full > %s is stored and stamped on its row" % other, other != "" and row.ends_with(other), "row '%s'" % row)
+		await _close_all()
+		if was != "":
+			await _open(["Preferences", "Performance", "Fallback when VRAM full", was])
+		## Try the GPU again: present, and disabled with its reason while nothing is banned.
+		await _close_all()
+		await _open(["Preferences", "Performance"])
+		pp = _top_popup()
+		var ri := pp.get_item_index(DccMenus.ID_PREF_GPU_RETRY) if pp != null else -1
+		var banned := bool(_app.bridge.gpu_readback_failed())
+		_check("PERF Try the GPU again is in Performance, enabled exactly when a readback failure is on record",
+			ri >= 0 and pp.is_item_disabled(ri) == (not banned) and pp.get_item_tooltip(ri) != "",
+			"row %d disabled %s banned %s" % [ri, str(pp.is_item_disabled(ri)) if ri >= 0 else "-", str(banned)])
+	await _close_all()
+
+
 func _light() -> void:
 	await _close_all()
 	await _open(["Preferences", "Lighting rig defaults for new worlds", "Azimuth", "270 deg"])
@@ -328,7 +444,7 @@ func run(ctx) -> void:
 		await _measure("default", OS.get_environment("JQ1_FIT") != "0")
 	if DccTheme.is_phone():
 		## Frames of the phone's MENU mirror of the new levels (no popup to measure: the phone's sheet is a list).
-		for chain in [["Preferences"], ["Preferences", "Application"], ["Preferences", "Lighting rig defaults for new worlds"],
+		for chain in [["Preferences"], ["Preferences", "Application"], ["Preferences", "Performance"], ["Preferences", "Lighting rig defaults for new worlds"],
 				["Preferences", "Lighting rig defaults for new worlds", "Azimuth"]]:
 			await _close_all()
 			_check("PHONE MENU > %s opens" % " > ".join(chain), await _open(chain))
@@ -337,6 +453,8 @@ func run(ctx) -> void:
 		await _rows()
 	if only in ["", "light"]:
 		await _light()
+	if only in ["", "perf"]:
+		await _perf()
 	if OS.get_environment("JQ1_EXTRA") == "1" and not DccTheme.is_phone():
 		## Text size 150 %, set by pressing the moved row itself; then UI scale 150 % the same way.
 		await _close_all()

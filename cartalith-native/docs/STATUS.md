@@ -484,8 +484,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   under a painted layer on an opacity slider (Ruling BR). Tablet brush edge sliders (F5b).
 - **Generate lock on a sculpted world** (Ruling JR, 2026-12-08; see "Ruling JR" below): once a world holds sculpt
   stamps (a draft, or one committed this session) every regenerate route refuses until the user ticks "I understand
-  generating discards my sculpting" under WORLD ▸ Generate world; the next stamp locks it again. Session state only
-  (`EngineBridge.generate_locked`), never saved.
+  generating discards my sculpting" under WORLD ▸ Generate world; the next stamp locks it again. The lock and the box
+  are session state (`EngineBridge.generate_locked`); since Ruling JT item 2 the save records a committed sculpt
+  (`drafts/sculpt.json`'s `committed`), so a reopened sculpted world is locked too.
 - **Brush engine and pens.** Pen pressure and tilt shape the brush where a stylus is present (Ruling EE;
   `StylusInput`), with pressure per tool for colour paint (Ruling EQ); a read-only Stylo 2 Bluetooth link with its tester
   (Ruling EK; `android/pen-plugin`). Device passes are owed.
@@ -992,9 +993,8 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   `NewWorldDialog.generate_checked` for every non-Create route (`app.gd::_run_pipeline`). The assistant's card reads
   as a settings-only Apply while locked. The discard question stays the second step.
 - **Not locked, by design or ceiling:** File ▸ New world's Create and New world from selection (they make a different
-  world), heightmap import, sea level live and the cheap Recompute (no height rebuild). A committed sculpt is
-  remembered only in the session it was made: a commit bakes the stamps into the heightmap and the save records no
-  trace (a saved draft does reopen locked); recording one is a save-format change the ruling's "not saved" rules out.
+  world), heightmap import, sea level live and the cheap Recompute (no height rebuild). A committed sculpt survives a save
+  since Ruling JT item 2 (see that entry).
 - **Probe** `tools/jr_lock_drive.gd` (real shell, real input; launcher kept out of the tree): 39 to 41 checks on desktop
   1600 x 900, tablet 1700 x 1000, phone 393 x 852 and 1080 x 2340 at density 2.8125, text size 150 % and UI scale 1.5;
   each route refused while locked and reaches the discard question (or a generation) once unlocked (Ctrl+R not on the
@@ -1077,6 +1077,36 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   `_on_lighting` (the 270 deg store check); the ladder-row stamp removed (the Azimuth row check); origin/main's `menus.gd`
   (the scroll checks, tablet and desktop).
 - **Left**, as an owner question in `OUTSTANDING_WORK.md`: Preferences still scrolls on the tablet and at 1280 x 720.
+
+### Ruling JT items 2 and 3: a committed sculpt marks the save; Preferences ▸ Performance (2026-12-08)
+
+- **Item 2, built.** `SculptEditor::committed` is set by `WorldGen::sculpt_commit` when a stamp applied, written as
+  `drafts/sculpt.json`'s `"committed":true` (only when true, so an unsculpted save and every older document are byte
+  for byte unchanged; absent reads false), and restored by `project_open` (not by the draft-import route
+  `sculpt_restore_document`). `WorldGen.sculpt_committed()` feeds `EngineBridge.generate_lock_applies`, so a reopened
+  committed sculpt is locked. A generate builds a fresh editor, so a regenerated world saves without the key.
+  `SAVEFILE_COMPAT.md` §12 documents the key. Known ceiling: Edit ▸ Undo of a commit does not clear the marker.
+- **Item 3, built.** `menus.gd::_preferences` builds the PERFORMANCE band's eight rows (GPU acceleration and its readout,
+  Devices, Multi-GPU mode, CPU worker threads, VRAM budget, Fallback when VRAM full, Try the GPU again) into a
+  `Performance` submenu (`PERF_PREFS_NODE`), first in Preferences, on every form and in the tablet ☰ copy; the phone's
+  MENU mirrors it. Ids, accelerators, `CommandIndex` rows, pin keys and the catalogue are unchanged. Old paths in
+  user-visible text (`diagnostic_report.gd`, the VRAM refusal in `engine_bridge.gd`) and in `phscale_audit_drive`,
+  `_f7f28f37_probe` and `_perfwin_probe` now name `Preferences ▸ Performance`.
+- **Measured** (real shell, scratch APPDATA, real input). `tools/jr_lock_drive.gd` new check C10 (commit, save,
+  reopen locked with an empty draft; an unsculpted save carries no key and reopens unlocked; unlock by a real tap,
+  regenerate, save, reopen unlocked): 63 checks 0 failures on desktop 1600 x 900 and tablet 1700 x 1000, 63/0 on the
+  tablet at text 150 % and UI scale 1.5, 59/0 on phone 393 x 852. `tools/jq1_menu_drive.gd` new PERF group (12 checks:
+  no band row left at the top level, ids 50/601 indexed, GPU toggle flips `use_gpu` and its own tick, the readout follows,
+  the five value groups open their submenu, Fallback stores and stamps a choice, Try the GPU again disabled with its
+  reason while nothing is banned) passes on desktop 1600 x 900, 1280 x 720 and the tablet; 8 on the phone. Preferences
+  no longer scrolls: 18 rows, 489 px in a 489 px view at 1600 x 900 and 1280 x 720 (was 26 rows, 712 in 607 at 1280);
+  tablet 771 in 771 (origin/main: 26 rows, 1 121 in 869); Performance 224 in 224. **Text 150 %** fits: 607 in 607 (desktop 1600), 905 in 905
+  (tablet). **UI scale 1.5 still scrolls**: desktop 1600 489 in 487 (2 px), tablet 771 in 654. Frames opened: desktop
+  1280 Performance open, tablet Preferences, phone Performance sheet, JR reopened locked / regenerated unlocked.
+- **Mutants**, each red: the bridge not reading the marker (C10a); `serde` writing `false` (the Rust round-trip test);
+  Performance's handler bound to the parent popup (tick and readout); its value stamp removed (Fallback check); CPU worker
+  threads or Try the GPU again built at the top level (no-row-left check and their own); the submenu row pointing at a
+  missing node (CommandIndex check); origin/main's `menus.gd` (the scroll checks, 1280 and tablet).
 
 ### Ruling JQ item 2: the planner recommends the faster hull (2026-12-08)
 

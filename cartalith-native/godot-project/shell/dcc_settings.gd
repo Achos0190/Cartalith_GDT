@@ -377,7 +377,7 @@ static func set_gpu_devices(keys: PackedStringArray) -> void:
 	_save()
 
 ## The user's explicit GPU on/off choice: `1` on, `0` off, `-1` never chosen.
-## Only an explicit toggle (`Preferences > GPU acceleration`) writes it, so the
+## Only an explicit toggle (`Preferences > Performance > GPU acceleration`) writes it, so the
 ## boot default (`EngineBridge.default_gpu_on`, false everywhere since Ruling HP) never
 ## overrides anyone's choice (owner, 2026-11-23, Ruling HP; it was device-dependent under EY).
 static func gpu_enabled() -> int:

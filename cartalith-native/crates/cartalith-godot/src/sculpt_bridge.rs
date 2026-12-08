@@ -578,6 +578,18 @@ pub struct SculptEditor {
     /// ET-D3: how the in-progress stroke is mirrored at its end; set by
     /// [`Self::begin_stroke`], reset to none by every begin/cancel/end.
     pub stroke_symmetry: StrokeSymmetry,
+    /// Ruling JT item 2 (owner, 2026-12-08): this world's field holds at least one
+    /// COMMITTED sculpt stamp. A commit bakes the stamps into the heightmap and
+    /// empties the draft, so without this flag a reopened world could not know it
+    /// was sculpted and Ruling JR's Generate lock would forget it.
+    ///
+    /// Set by `WorldGen::sculpt_commit` when a stamp applied; saved as
+    /// `drafts/sculpt.json`'s `committed` member (written only when `true`) and
+    /// restored by `project_open`. A fresh editor (every generate) starts `false`,
+    /// which is the "a regenerate discards the sculpting" half of the ruling.
+    /// MUST NEVER be set by an import of another file's draft
+    /// (`sculpt_restore_document`): that draft's commits are another world's.
+    pub committed: bool,
 }
 
 impl SculptEditor {
@@ -617,6 +629,7 @@ impl SculptEditor {
             grid_snap: None,
             pressure: Vec::new(),
             stroke_symmetry: StrokeSymmetry::default(),
+            committed: false,
         }
     }
 

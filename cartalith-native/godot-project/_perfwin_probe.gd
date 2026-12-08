@@ -137,10 +137,12 @@ func _ready() -> void:
 			opener = i
 	_ok("no `Working set…` dialog row survives", opener, -1)
 
-	var gpu := _row(pref, "GPU acceleration")
+	## Ruling JT item 3: the toggle lives in `Preferences ▸ Performance` since 2026-12-08.
+	var perf := pref.get_node_or_null(DccMenus.PERF_PREFS_NODE) as PopupMenu
+	var gpu := _row(perf, "GPU acceleration") if perf != null else -1
 	_ok("SS2.5's `GPU acceleration` toggle still draws", gpu >= 0, true)
-	print("    row text: ", pref.get_item_text(gpu) if gpu >= 0 else "")
-	_ok("...and is a checkbox", gpu >= 0 and pref.is_item_checkable(gpu), true)
+	print("    row text: ", perf.get_item_text(gpu) if gpu >= 0 else "")
+	_ok("...and is a checkbox", gpu >= 0 and perf.is_item_checkable(gpu), true)
 
 	var rq := _row(pref, "Render quality")
 	_ok("SS2.5's `Render quality` submenu still draws", rq >= 0, true)

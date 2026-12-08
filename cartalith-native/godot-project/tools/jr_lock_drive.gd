@@ -21,6 +21,10 @@ extends RefCounted
 ##   C7  (2026-12-08) the discard question is usable on this form: its title drawn, every line inside the screen, both
 ##       answers on screen and tappable; a real tap on Cancel leaves the world and its stamp, a real tap on
 ##       "Regenerate and discard" regenerates. Red on the phone while it was a stock `ConfirmationDialog`.
+##   C10 (Ruling JT item 2, 2026-12-08) the save's committed-sculpt marker: commit the reopened draft, save (the
+##       archive's `drafts/sculpt.json` carries `"committed":true`), reopen -> locked with an empty draft; an unsculpted
+##       world's save carries no `committed` key and reopens unlocked; the committed world reopened, unlocked by a real
+##       tap on the box and regenerated, saves without the key and reopens unlocked.
 ##   C8  (2026-12-08, desktop and tablet) the start screen's "Continue without a world" is listed by `DriveCtx.dump_ui`
 ##       and one real tap at its `rect_of` centre dismisses it. Red on the tablet at UI scale 1.5 while `dump_ui`'s
 ##       on-screen test was in canvas units.
@@ -677,4 +681,72 @@ func run(ctx) -> void:
 	_check("C6 the saved world reopened with its draft", opened and _bridge.sculpt_stamp_count() > 0, "opened=%s stamps=%d" % [str(opened), _bridge.sculpt_stamp_count()])
 	_check("C6 ... and Generate is locked again", _bridge.generate_locked() and gb.disabled and gb.icon != null and not _ww._gen_lock_cb.button_pressed)
 	await _shot("05_reopened_locked")
+
+	# C10 (Ruling JT item 2, 2026-12-08) the save's committed-sculpt marker. Red before it: a committed sculpt reopened
+	# with an empty draft and nothing the shell could read, so the world came back unlocked.
+	_bridge.sculpt_commit("jt_probe")
+	await _frames(6)
+	var p_commit := OS.get_user_data_dir().path_join("jt_committed.ctl")
+	await _save(p_commit)
+	_check("C10 setup: the committed world is saved with the marker and no draft stamp",
+		_bridge.sculpt_stamp_count() == 0 and _sculpt_doc(p_commit).contains("\"committed\":true"), _sculpt_doc(p_commit).right(60))
+	await _small_world(778)
+	var p_plain := OS.get_user_data_dir().path_join("jt_plain.ctl")
+	await _save(p_plain)
+	_check("C10 setup: an unsculpted world's save has a sculpt document without the key (the pre-ruling format)",
+		_sculpt_doc(p_plain) != "" and not _sculpt_doc(p_plain).contains("committed"), _sculpt_doc(p_plain).right(60))
+	gb = await _reopen(p_commit)
+	_check("C10a a committed sculpt reopens locked (empty draft, marker read)", _bridge.sculpt_stamp_count() == 0 and _bridge.sculpt_committed()
+		and _bridge.generate_locked() and gb.disabled and gb.icon != null, "stamps=%d committed=%s" % [_bridge.sculpt_stamp_count(), str(_bridge.sculpt_committed())])
+	await _shot("06_committed_reopened_locked")
+	gb = await _reopen(p_plain)
+	_check("C10b a save without the key reopens unlocked", not _bridge.sculpt_committed() and not _bridge.generate_locked() and not gb.disabled)
+	gb = await _reopen(p_commit)
+	cb = _ww._gen_lock_cb
+	await _reveal(cb)
+	await _tap(DriveCtx.rect_of(cb).get_center())
+	await _frames(6)
+	_check("C10c setup: the reopened committed world unlocks by a real tap on the box", not _bridge.generate_locked())
+	var s9 := _gen_starts
+	_app._run_pipeline()
+	await _ctx.wait(0.5)
+	await _wait_idle()
+	_check("C10c setup: Generate ran", _gen_starts == s9 + 1, "starts %d->%d" % [s9, _gen_starts])
+	var p_regen := OS.get_user_data_dir().path_join("jt_regen.ctl")
+	await _save(p_regen)
+	_check("C10c the regenerated world's save carries no marker", _sculpt_doc(p_regen) != "" and not _sculpt_doc(p_regen).contains("committed"))
+	await _small_world(779)
+	gb = await _reopen(p_regen)
+	_check("C10c ... and reopens unlocked", not _bridge.sculpt_committed() and not _bridge.generate_locked() and not gb.disabled)
+	await _shot("07_regenerated_reopened_unlocked")
 	_log("jr lock drive (%s): %d checks, %d failure(s)" % [_form, _checks, _fails])
+
+
+## Saves the open world to `path` through the shell's own writer (`DccApp._write_project`) and waits for it.
+func _save(path: String) -> void:
+	var done := [false]
+	_app._write_project(path, func(): done[0] = true)
+	var end := Time.get_ticks_msec() + 60000
+	while not done[0] and Time.get_ticks_msec() < end:
+		await _ctx.wait(0.3)
+	await _wait_idle()
+
+
+## Opens `path` through `DccApp._load_project` and returns the dock's Generate button, brought on screen.
+func _reopen(path: String) -> Button:
+	await _app._load_project(path)
+	await _wait_idle()
+	var b := await _gen_btn()
+	await _frames(6)
+	return b
+
+
+## The archive's `drafts/sculpt.json` text, read back from the file on disk with Godot's own `ZIPReader`; `""` when
+## the archive or the entry cannot be read (which the C10 checks treat as a failure, never as "no marker").
+func _sculpt_doc(path: String) -> String:
+	var z := ZIPReader.new()
+	if z.open(path) != OK:
+		return ""
+	var b := z.read_file("drafts/sculpt.json")
+	z.close()
+	return b.get_string_from_utf8()

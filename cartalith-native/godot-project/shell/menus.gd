@@ -218,7 +218,7 @@ const ID_DATA_ROUTE_FIRST := 400
 ## i` rows; filled once by `_add_route_rows()`.
 var _data_route_ids: Array[String] = []
 
-const ID_PREF_GPU := 50  ## Preferences ▸ GPU acceleration (check item).
+const ID_PREF_GPU := 50  ## Preferences ▸ Performance ▸ GPU acceleration (check item).
 const ID_PREF_THEME_DARK := 51  ## Preferences ▸ Theme ▸ Dark.
 const ID_PREF_THEME_LIGHT := 52  ## Preferences ▸ Theme ▸ Light.
 const ID_PREF_QUALITY := 53  ## Id 53, reserved for a render-quality row; nothing in this file uses it (the Render quality submenu is addressed by tier index) -- intent unverified, left defined so 53 is not reissued.
@@ -391,7 +391,7 @@ const ID_LM_TYPES := 503
 ## note on that says why a number must be free everywhere, not just in its own
 ## popup.
 const ID_EDIT_RESET_PARAMS := 600
-const ID_PREF_GPU_RETRY := 601  ## Preferences ▸ Try the GPU again.
+const ID_PREF_GPU_RETRY := 601  ## Preferences ▸ Performance ▸ Try the GPU again.
 const ID_WIN_SAVE_LAYOUT := 602  ## Window ▸ Layouts ▸ Save layout as….
 const ID_WIN_FORGET_LAYOUT := 603  ## Window ▸ Layouts ▸ Forget layout….
 ## PR-15's third unit. `ID_PREF_UNITS_KM`/`_MI` (54/55, above) were reserved
@@ -424,6 +424,8 @@ const ID_PREF_TRACE_DEBUG := 908  ## ... Debug.
 const ID_PREF_RESET_SETTINGS := 905  ## Preferences ▸ Reset to default settings… (owner, 2026-11-21, F40).
 ## Node name of `Preferences ▸ Application` (Ruling JQ item 1), the submenu holding the APPLICATION band.
 const APP_PREFS_NODE := "AppPrefs"
+## Node name of `Preferences ▸ Performance` (Ruling JT item 3), the submenu holding the PERFORMANCE band.
+const PERF_PREFS_NODE := "PerfPrefs"
 ## PC-9's rows (`PC_SHELL_PROPOSAL.md` §3.8, §3.9; mockup `design/mobile-shell-2026-10-31/Shell.dc.html`'s
 ## desktop menus). 910-918 were unused, measured 2026-11-01 at `a38e0ac`: no `ID_` constant in this
 ## file is above 903 (`grep -n -E '^const ID_[A-Z_0-9]+ := 9[0-9]{2}' shell/menus.gd` lists 900-903
@@ -621,7 +623,7 @@ var _cpu_thread_choices: Array[int] = []
 ## Erode (droplet)'s slope-collapse passes are a third GPU user, listed in the tooltip.
 const GPU_KERNEL_LABELS := {"plate_assignment": "plate assignment", "base_field_blur": "plate-height blur"}
 
-## The Preferences ▸ GPU acceleration readout line (F7): says whether the GPU is on, which
+## The Preferences ▸ Performance ▸ GPU acceleration readout line (F7): says whether the GPU is on, which
 ## kernels it runs, and -- once a generation has run -- which adapter actually did, measured
 ## (`gpu_last_adapter`, `gpu_stages_used`), never inferred. A run that opened no device says
 ## so instead of claiming acceleration it did not get.
@@ -893,11 +895,11 @@ const ID_LIST_ICON_FAMILIES := ID_LIST_FIRST + 1 * ID_LIST_SPAN  ## Assets ▸ I
 const ID_LIST_TEXTURE_SETS := ID_LIST_FIRST + 2 * ID_LIST_SPAN   ## Assets ▸ Texture sets, index into `_texture_family_keys`
 const ID_LIST_QUALITY := ID_LIST_FIRST + 3 * ID_LIST_SPAN        ## Preferences ▸ Render quality, index into `quality_tiers()`
 const ID_LIST_UNDO_BUDGET := ID_LIST_FIRST + 4 * ID_LIST_SPAN    ## Preferences ▸ Undo budget, index into `UNDO_BUDGETS_MB`
-const ID_LIST_GPU_DEVICES := ID_LIST_FIRST + 5 * ID_LIST_SPAN    ## Preferences ▸ Devices (`GPU_DEV_*`)
-const ID_LIST_GPU_MODE := ID_LIST_FIRST + 6 * ID_LIST_SPAN       ## Preferences ▸ Multi-GPU mode, index into its names
-const ID_LIST_CPU_THREADS := ID_LIST_FIRST + 7 * ID_LIST_SPAN    ## Preferences ▸ CPU worker threads, index into `_cpu_thread_choices`
-const ID_LIST_GPU_VRAM := ID_LIST_FIRST + 8 * ID_LIST_SPAN       ## Preferences ▸ VRAM budget, index into `GPU_VRAM_CHOICES`
-const ID_LIST_GPU_FALLBACK := ID_LIST_FIRST + 9 * ID_LIST_SPAN   ## Preferences ▸ Fallback when VRAM full, index into its names
+const ID_LIST_GPU_DEVICES := ID_LIST_FIRST + 5 * ID_LIST_SPAN    ## Preferences ▸ Performance ▸ Devices (`GPU_DEV_*`)
+const ID_LIST_GPU_MODE := ID_LIST_FIRST + 6 * ID_LIST_SPAN       ## Preferences ▸ Performance ▸ Multi-GPU mode, index into its names
+const ID_LIST_CPU_THREADS := ID_LIST_FIRST + 7 * ID_LIST_SPAN    ## Preferences ▸ Performance ▸ CPU worker threads, index into `_cpu_thread_choices`
+const ID_LIST_GPU_VRAM := ID_LIST_FIRST + 8 * ID_LIST_SPAN       ## Preferences ▸ Performance ▸ VRAM budget, index into `GPU_VRAM_CHOICES`
+const ID_LIST_GPU_FALLBACK := ID_LIST_FIRST + 9 * ID_LIST_SPAN   ## Preferences ▸ Performance ▸ Fallback when VRAM full, index into its names
 const ID_LIST_WORKSPACE := ID_LIST_FIRST + 10 * ID_LIST_SPAN     ## Window ▸ Workspace, index into `DccShell.DOMAINS`
 const ID_LIST_OPEN_WINDOWS := ID_LIST_FIRST + 11 * ID_LIST_SPAN  ## Window ▸ Open windows, index into `_open_windows`
 const ID_LIST_BOOKMARKS := ID_LIST_FIRST + 12 * ID_LIST_SPAN     ## Edit ▸ Bookmarks (IA-5), index into `DccApp.context_bookmarks`
@@ -4188,8 +4190,9 @@ func _stamp_pref_values(p: PopupMenu) -> void:
 	for i in p.item_count:
 		var sub_name := p.get_item_submenu(i)
 		## Ruling JQ item 1: `Application` is a group of rows, not a value group; its sole checked row (the pop-out
-		## switch) would otherwise be stamped onto it as if it were the group's value.
-		if sub_name == "" or sub_name == APP_PREFS_NODE:
+		## switch) would otherwise be stamped onto it as if it were the group's value. Ruling JT item 3: the same for
+		## `Performance` (its GPU acceleration tick).
+		if sub_name == "" or sub_name == APP_PREFS_NODE or sub_name == PERF_PREFS_NODE:
 			continue
 		var sub := p.get_node_or_null(NodePath(sub_name))
 		if not (sub is PopupMenu):
@@ -4793,68 +4796,75 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## Until now this menu had four unlabelled rules for five groups -- Tiles &
 	## LOD and Memory shared one band, so `Tiled LOD` and `Undo history` read as
 	## the same subject.
-	p.add_separator("PERFORMANCE")
-	p.add_check_item("GPU acceleration", ID_PREF_GPU)
-	var gpu_idx := p.item_count - 1
-	p.set_item_checked(gpu_idx, bool(_bridge.param_get("use_gpu")))
-	p.set_item_tooltip(gpu_idx, GPU_TOGGLE_TIP)
+	## Ruling JT item 3 (owner, 2026-12-08): the PERFORMANCE band's eight rows (GPU acceleration, its status readout,
+	## Devices, Multi-GPU mode, CPU worker threads, VRAM budget, Fallback when VRAM full, Try the GPU again) live in a
+	## `Performance` submenu, so Preferences fits at 1280x720 and on the tablet without scrolling -- the same move as
+	## the APPLICATION band's (Ruling JQ item 1, `APP_PREFS_NODE`). Every row keeps its id, so its accelerator, its
+	## `CommandIndex` row (`_walk_popup` recurses under the same "Preferences" group), its quick-bar `pin_key`
+	## ("menu:<id>") and the action catalogue are unchanged. `_on_preferences` is bound to this popup too, so the GPU
+	## check row's tick and its readout are rewritten in the popup that holds them; the busy gating and the retry row's
+	## refresh moved with the rows into this popup's own `about_to_popup`. Must never move a row's id or add a second
+	## copy of a row at the top level.
+	var perf := PopupMenu.new()
+	perf.name = PERF_PREFS_NODE
+	_shell.style_popup(perf)
+	perf.add_check_item("GPU acceleration", ID_PREF_GPU)
+	var gpu_idx := perf.item_count - 1
+	perf.set_item_checked(gpu_idx, bool(_bridge.param_get("use_gpu")))
+	perf.set_item_tooltip(gpu_idx, GPU_TOGGLE_TIP)
 	## F7 (owner, 2026-11-21: "GPU support seems completely removed on PC"): the toggle's
 	## own row only carried a backend that stayed blank until Devices was opened, and
 	## which kernels run lived in a tooltip. This line says it outright, from the run.
-	var gpu_status_idx := _readout(p, _gpu_status_text(), GPU_TOGGLE_TIP)
+	var gpu_status_idx := _readout(perf, _gpu_status_text(), GPU_TOGGLE_TIP)
 	## Every row in this group reaches a `WorldGen` `#[func]`, and a generation
 	## in flight holds that object mutably borrowed on its worker thread --
 	## reaching it anyway is the `Gd<T>::bind() failed, already bound` failure
 	## `engine_bridge.gd`'s multi-GPU block documents. The bridge refuses those
 	## calls; this is where the refusal is made visible, because a control that
 	## silently no-ops is exactly what this file's own honesty rule forbids.
-	p.about_to_popup.connect(func():
+	perf.about_to_popup.connect(func():
 		var use_gpu := bool(_bridge.param_get("use_gpu"))
-		p.set_item_checked(gpu_idx, use_gpu)
-		p.set_item_text(gpu_status_idx, _gpu_status_text())
+		perf.set_item_checked(gpu_idx, use_gpu)
+		perf.set_item_text(gpu_status_idx, _gpu_status_text())
 		## §2.5: "Toggle + backend readout (`WebGPU · on`)." The row carried no
 		## backend at all. See `_active_backend()` for why it can be blank.
 		var backend := _active_backend()
-		p.set_item_text(gpu_idx, "GPU acceleration" if backend == ""
+		perf.set_item_text(gpu_idx, "GPU acceleration" if backend == ""
 			else "GPU acceleration   %s · %s" % [backend, "on" if use_gpu else "off"])
 		var busy := _bridge.gpu_settings_locked()
 		var why := "A generation is running. Every setting in this group takes effect on the next generate anyway, and the engine object belongs to the worker thread until this one finishes."
-		p.set_item_disabled(gpu_idx, busy)
-		p.set_item_tooltip(gpu_idx, why if busy else GPU_TOGGLE_TIP)
+		perf.set_item_disabled(gpu_idx, busy)
+		perf.set_item_tooltip(gpu_idx, why if busy else GPU_TOGGLE_TIP)
 		for i in _gpu_pref_rows.size():
 			var row: int = _gpu_pref_rows[i]
-			if row < p.item_count:
-				p.set_item_disabled(row, busy)
-				p.set_item_tooltip(row, why if busy else _gpu_pref_tips[i])
-		if _undo_pref_row >= 0 and _undo_pref_row < p.item_count:
-			p.set_item_tooltip(_undo_pref_row, _undo_pref_tip())
-		_refresh_gpu_retry_row(p)
-		_refresh_quality_row(p)
-		_refresh_working_set_row(p)
-		_stamp_pref_values(p))
+			if row < perf.item_count:
+				perf.set_item_disabled(row, busy)
+				perf.set_item_tooltip(row, why if busy else _gpu_pref_tips[i])
+		_refresh_gpu_retry_row(perf)
+		_stamp_pref_values(perf))
 	## PR-01/PR-02/PR-04/PR-05: the four §2.5 Performance rows the engine now
 	## backs. Each is a submenu rather than a dialog -- every one of them is a
 	## small fixed choice, and a modal for four radio lists would be more
 	## chrome than content.
 	if _bridge.gpu_api:
-		_build_gpu_devices_menu(p)
-		_build_gpu_mode_menu(p)
+		_build_gpu_devices_menu(perf)
+		_build_gpu_mode_menu(perf)
 	else:
 		## `WorldGen.gpu_enumerate_devices` missing -- this build predates the multi-GPU API.
-		_todo(p, "Devices", "This version of the app can't do that yet -- an update is needed to add it.")
-		_todo(p, "Multi-GPU mode", "Same.")
+		_todo(perf, "Devices", "This version of the app can't do that yet -- an update is needed to add it.")
+		_todo(perf, "Multi-GPU mode", "Same.")
 	if _engine_has("set_cpu_thread_count") and _engine_has("cpu_logical_core_count"):
-		_build_cpu_threads_menu(p)
+		_build_cpu_threads_menu(perf)
 	else:
 		## `WorldGen.set_cpu_thread_count` missing -- this build predates the CPU worker-thread API.
-		_todo(p, "CPU worker threads",
+		_todo(perf, "CPU worker threads",
 			"This version of the app can't do that yet -- an update is needed to add it.")
 	if _bridge.gpu_api:
-		_build_gpu_vram_menu(p)
-		_build_gpu_fallback_menu(p)
+		_build_gpu_vram_menu(perf)
+		_build_gpu_fallback_menu(perf)
 	else:
-		_todo(p, "VRAM budget", "Not available in this version of Cartalith.")
-		_todo(p, "Fallback when VRAM full", "Same.")
+		_todo(perf, "VRAM budget", "Not available in this version of Cartalith.")
+		_todo(perf, "Fallback when VRAM full", "Same.")
 	## `cartalith-gpu`'s own `multi.rs::clear_readback_failures()`, whose doc
 	## asks for exactly this row: *"for a 'try the GPU again' affordance after
 	## the user changes something (a driver update, a smaller world) that might
@@ -4863,7 +4873,17 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## (`cartalith-gpu/src/lib.rs:1217 multi::readback_failure_cells` decides,
 	## recorded at `:1240 multi::note_readback_failure`) -- for the rest of
 	## the session, with no way back short of restarting the app.
-	_build_gpu_retry_row(p)
+	_build_gpu_retry_row(perf)
+	perf.id_pressed.connect(_on_preferences.bind(perf))
+	p.add_child(perf)
+	p.add_submenu_item("Performance", PERF_PREFS_NODE)
+	## Rows that stay at the top level and still need a fresh tooltip or text on every popup.
+	p.about_to_popup.connect(func():
+		if _undo_pref_row >= 0 and _undo_pref_row < p.item_count:
+			p.set_item_tooltip(_undo_pref_row, _undo_pref_tip())
+		_refresh_quality_row(p)
+		_refresh_working_set_row(p)
+		_stamp_pref_values(p))
 	p.add_separator("GRAPHICS")
 
 	## Render quality is real: the engine ships named tiers and recommends one.
@@ -5423,7 +5443,7 @@ func _on_gpu_devices_about_to_popup() -> void:
 		_gpu_devices = _bridge.gpu_devices()
 	_refresh_gpu_devices_menu()
 
-## Rebuilds Preferences ▸ GPU devices on every popup from the cached `_gpu_devices` and
+## Rebuilds Preferences ▸ Performance ▸ Devices on every popup from the cached `_gpu_devices` and
 ## the bridge's selection: Automatic, each adapter (software rasterizers disabled, no-compute
 ## adapters flagged), the last measured per-device memory, and Rescan. The empty list and the
 ## unmeasured memory are `_readout` rows with their reason, not fake values.

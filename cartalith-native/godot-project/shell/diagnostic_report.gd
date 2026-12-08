@@ -359,7 +359,7 @@ static func _gpu_section(bridge: EngineBridge) -> String:
 	if bridge == null or not bridge.gpu_api:
 		lines.append("  unavailable -- multi-GPU is not supported in this version of Cartalith.")
 		return "\n".join(lines)
-	lines.append("  requested (Preferences > GPU acceleration): %s" % ("on" if bool(bridge.param_get("use_gpu")) else "off"))
+	lines.append("  requested (Preferences > Performance > GPU acceleration): %s" % ("on" if bool(bridge.param_get("use_gpu")) else "off"))
 	var backend := bridge.gpu_last_backend()
 	if backend != "":
 		lines.append("  backend of the last generate (measured): %s" % backend)
@@ -382,7 +382,7 @@ static func _gpu_section(bridge: EngineBridge) -> String:
 
 	var devices: Array = bridge.gpu_devices()
 	if devices.is_empty():
-		lines.append("  devices: none enumerated -- wgpu found no adapters, or Preferences > GPU > Devices has never been opened this session. Generation runs on the CPU either way.")
+		lines.append("  devices: none enumerated -- wgpu found no adapters, or Preferences > Performance > Devices has never been opened this session. Generation runs on the CPU either way.")
 	else:
 		var selected := bridge.gpu_selected_devices()
 		lines.append("  devices: %d enumerated (%s selected)" % [devices.size(),
@@ -403,7 +403,7 @@ static func _gpu_section(bridge: EngineBridge) -> String:
 	var _vram: float = bridge.gpu_vram_budget_gb()
 	var _vram_text := "— no cap set (the default)" if _vram <= 0.0 else "%.1f GB" % _vram
 	lines.append("  VRAM budget: %s · fallback when full: %s" % [_vram_text, bridge.gpu_vram_fallback()])
-	lines.append("  readback failures banned this session: %s" % ("yes -- Preferences > GPU > Try the GPU again to clear" if bridge.gpu_readback_failed() else "none"))
+	lines.append("  readback failures banned this session: %s" % ("yes -- Preferences > Performance > Try the GPU again to clear" if bridge.gpu_readback_failed() else "none"))
 	var usage: Array = bridge.gpu_last_device_usage()
 	if usage.is_empty():
 		lines.append("  memory at end of last GPU generation: not measured yet")

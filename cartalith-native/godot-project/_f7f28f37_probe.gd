@@ -134,8 +134,18 @@ func _part_f7() -> void:
 	_ok(stages == PackedStringArray(["plate_assignment", "base_field_blur"]), "the last generate ran exactly the two ruled kernels (%s)" % str(stages))
 	_ok(_b.gpu_last_adapter().length() > 3, "the engine names the adapter that ran (%s)" % _b.gpu_last_adapter())
 	await _click_at(_menu_button("Preferences").get_global_rect().get_center())
-	var p := _prefs_popup()
-	_ok(p.visible, "Preferences opened by a real click")
+	var top := _prefs_popup()
+	_ok(top.visible, "Preferences opened by a real click")
+	## Ruling JT item 3: the GPU row lives in `Preferences ▸ Performance` since 2026-12-08; opened by a real Enter on it.
+	var pi := _index_of(top, "Performance")
+	var guard0 := 0
+	while top.get_focused_item() != pi and guard0 < 80:
+		await _key(KEY_DOWN)
+		guard0 += 1
+	await _key(KEY_ENTER)
+	await _settle(4)
+	var p := top.get_node(DccMenus.PERF_PREFS_NODE) as PopupMenu
+	_ok(p.visible, "Preferences > Performance opened by a real Enter")
 	var gi := _index_of(p, "GPU acceleration")
 	_ok(gi >= 0 and p.is_item_checked(gi), "the GPU acceleration row is ticked")
 	var txt := p.get_item_text(gi + 1)
@@ -150,8 +160,14 @@ func _part_f7() -> void:
 	_ok(not bool(_b.param_get("use_gpu")), "a real Enter on the row turns use_gpu off")
 	_ok(p.get_item_text(gi + 1).contains("GPU off"), "the readout follows: " + p.get_item_text(gi + 1))
 	await _shot("prefs_gpu_off")
-	if not p.visible:
+	if not p.visible:   # a checkable row may close its menu; reopen Preferences > Performance the same way
 		await _click_at(_menu_button("Preferences").get_global_rect().get_center())
+		guard0 = 0
+		while top.get_focused_item() != pi and guard0 < 80:
+			await _key(KEY_DOWN)
+			guard0 += 1
+		await _key(KEY_ENTER)
+		await _settle(4)
 	guard = 0
 	while p.get_focused_item() != gi and guard < 80:
 		await _key(KEY_DOWN)
@@ -159,8 +175,9 @@ func _part_f7() -> void:
 	await _key(KEY_ENTER)
 	_ok(bool(_b.param_get("use_gpu")) and not p.get_item_text(gi + 1).contains("GPU off"), "and back on")
 	await _key(KEY_ESCAPE)
-	if p.visible:
-		p.hide()
+	for pop in [p, top]:
+		if pop.visible:
+			pop.hide()
 	await _settle(4)
 
 # -- F37 --------------------------------------------------------------------------------------------

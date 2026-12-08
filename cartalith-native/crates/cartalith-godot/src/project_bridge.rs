@@ -4886,6 +4886,13 @@ impl WorldGen {
             ));
             if self.sculpt_apply_doc(&doc).is_ok() {
                 restored.push("sculpt draft");
+                // Ruling JT item 2: the archive's own committed-sculpt marker.
+                // Here and not in `sculpt_apply_doc`, which the import route
+                // (`sculpt_restore_document`) shares: another file's commits
+                // were never baked into this world's heightmap.
+                if let Some(s) = self.sculpt.as_mut() {
+                    s.committed = doc.committed;
+                }
             }
         }
 
@@ -5193,6 +5200,15 @@ struct SculptDoc {
     sub_mode: String,
     #[serde(default)]
     stamps: Vec<SculptStampDto>,
+    /// Ruling JT item 2 (owner, 2026-12-08): `true` when this world's heightmap
+    /// holds a committed sculpt (`SculptEditor::committed`), so a reopened world
+    /// keeps Ruling JR's Generate lock. Written **only when `true`**
+    /// (`skip_serializing_if`), so a save of an unsculpted world -- and every
+    /// document written before the ruling -- stays byte-identical, and a
+    /// document without the member reads as `false` (unlocked). Never written as
+    /// `false`: absence is the "no committed sculpt" answer.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    committed: bool,
 }
 
 /// One stamp inside `SculptDoc::stamps`: the recipe `PassBuffer` holds for a
@@ -5588,6 +5604,7 @@ impl WorldGen {
                 .iter()
                 .map(|e| sculpt_stamp_to_dto(&e.stamp, e.hidden))
                 .collect(),
+            committed: s.committed,
         };
         serde_json::to_string(&doc).map_or_else(|_| GString::new(), |t| GString::from(&t))
     }
@@ -7622,6 +7639,28 @@ mod tests {
         assert_eq!(sculpt_stamp_from_dto(&bad).unwrap().pressure, None, "a non-finite value restores as absent");
     }
 
+    /// Protects: Ruling JT item 2's marker. A draft whose world holds a committed
+    /// sculpt writes `"committed":true`, crosses a real archive verbatim and reads
+    /// back `true` (the reopened world stays locked); an unsculpted world's
+    /// document carries no `committed` member at all (old saves stay
+    /// byte-identical, `an_old_sculpt_draft_without_pressure_reserialises_byte_identically`
+    /// covers a pre-ruling literal) and reads back `false` (unlocked).
+    #[test]
+    fn the_committed_sculpt_marker_round_trips_and_is_absent_when_false() {
+        let marked = SculptDoc { gw: 4, gh: 3, committed: true, ..SculptDoc::default() };
+        let text = serde_json::to_string(&marked).unwrap();
+        assert!(text.ends_with(r#","committed":true}"#), "the marker is written: {text}");
+        let back_text = document_round_trip(SLOT_SCULPT, &text);
+        assert_eq!(back_text, text, "the archive must not rewrite the document");
+        let back: SculptDoc = serde_json::from_str(&back_text).unwrap();
+        assert!(back.committed, "a reopened sculpted world reads the marker");
+
+        let plain = serde_json::to_string(&SculptDoc { gw: 4, gh: 3, ..SculptDoc::default() }).unwrap();
+        assert!(!plain.contains("committed"), "no member for an unsculpted world: {plain}");
+        let back: SculptDoc = serde_json::from_str(&document_round_trip(SLOT_SCULPT, &plain)).unwrap();
+        assert!(!back.committed, "a save without the key opens unlocked");
+    }
+
     /// Protects: `drafts/sculpt.json` crosses a real archive verbatim and each stamp's feature,
     /// params, globals and `sub_mode` rebuild into the same sculpt parameters (a renamed control
     /// or a lost `sub_mode` would show).
@@ -7669,6 +7708,7 @@ mod tests {
                     pressure: None,
                 },
             ],
+            committed: false,
         };
         let text = serde_json::to_string(&doc).expect("SculptDoc serializes");
         let back_text = document_round_trip(SLOT_SCULPT, &text);

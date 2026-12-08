@@ -16593,6 +16593,16 @@ impl WorldGen {
         self.sculpt.as_ref().map_or(0, |s| s.draft.len() as i32)
     }
 
+    /// Ruling JT item 2: whether this world's heightmap holds a committed sculpt
+    /// (`SculptEditor::committed`: set by `sculpt_commit`, restored from the save's
+    /// `drafts/sculpt.json`, `false` after every generate). The shell's Generate
+    /// lock (`EngineBridge.generate_locked`) reads it so a reopened sculpted world
+    /// stays locked. `false` with no Sculpt editor, which is no sculpting.
+    #[func]
+    fn sculpt_committed(&self) -> bool {
+        self.sculpt.as_ref().is_some_and(|s| s.committed)
+    }
+
     /// The draft's stamps **newest-first** (`DCC_SHELL_SPEC.md` §6's own
     /// "Stamp stack" context), one `Dictionary` per stamp:
     /// - `index` (int) -- the real draft index; pass this straight to
@@ -17047,6 +17057,12 @@ impl WorldGen {
             undo::EntryKind::HeightSnapshot,
         );
         let summary = sculpt.commit(std::sync::Arc::make_mut(&mut ws.field).as_mut_slice(), sea_level, &reason);
+        // Ruling JT item 2: a stamp now lives in the heightmap, so the save must
+        // say so (`SculptEditor::committed`, `drafts/sculpt.json`'s `committed`).
+        // A commit that applied nothing leaves the flag as it was.
+        if summary.pass.stamps_applied > 0 {
+            sculpt.committed = true;
+        }
         // Keep WorldState's own optional river fields in sync with what the
         // Sculpt layer has now locked. `WaterState` (`sculpt.water`) is the
         // real source of truth for river locks from this point on -- both

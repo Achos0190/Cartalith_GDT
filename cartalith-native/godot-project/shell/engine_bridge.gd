@@ -428,7 +428,7 @@ func _ready() -> void:
 	_read_landmark_kinds()
 	## `WorldParams::default()` is `false` in Rust (the golden-parity reference path,
 	## `GPU_LAYER_INTEGRATION_SCOPE.md` milestone 9) and the shell now agrees: CPU by default
-	## on every device (Ruling HP). `Preferences ▸ GPU acceleration` stores an explicit
+	## on every device (Ruling HP). `Preferences ▸ Performance ▸ GPU acceleration` stores an explicit
 	## choice, which wins here.
 	if _params_available:
 		var stored := DccSettings.gpu_enabled()
@@ -440,7 +440,7 @@ func _ready() -> void:
 ## different world from the CPU path (`GPU_PATH_KERNELS`), so a GPU default meant one seed gave
 ## a different world per device; the CPU digest is identical on PC, 6T and Pad (`PERFORMANCE_BENCHMARKS.md`
 ## section 12; `docs/evidence/cpu-default-2026-11-23/`). Never overrides a stored explicit
-## choice (`DccSettings.gpu_enabled`), so `Preferences > GPU acceleration` still turns it on.
+## choice (`DccSettings.gpu_enabled`), so `Preferences > Performance > GPU acceleration` still turns it on.
 static func default_gpu_on() -> bool:
 	return false
 
@@ -1094,7 +1094,7 @@ func generate(request: Dictionary, new_world: bool = false) -> void:
 	if gpu_on == null or gpu_on == true:
 		vram = gpu_vram_estimate(int(request.get("grid_w", 0)), int(request.get("grid_h", 0)))
 	if String(vram.get("action", "gpu")) == "fail":
-		last_summary = "Refused: the %dx%d grid needs about %d MB of GPU buffers, over the %d MB VRAM budget, and Preferences ▸ Fallback when VRAM full is set to Fail with error." % [
+		last_summary = "Refused: the %dx%d grid needs about %d MB of GPU buffers, over the %d MB VRAM budget, and Preferences ▸ Performance ▸ Fallback when VRAM full is set to Fail with error." % [
 			int(vram.get("gw", 0)), int(vram.get("gh", 0)),
 			int(vram.get("estimate_mb", 0)), int(vram.get("budget_mb", 0))]
 		push_warning(last_summary)
@@ -4090,13 +4090,15 @@ func sculpt_stamp_count() -> int:
 # world, and the next stamp locks it again. The state lives here because every route reaches the bridge and the
 # bridge sees every stamp (`sculpt_draft_changed`) and every change of world (`world_epoch`).
 #
-# MUST NEVER: be written into a save, an export or the settings file (owner: "Not saved into exports"). It is session
-# state: three fields below, reset whenever `world_epoch` moves (a generate, an open, a close, an import, a region).
+# MUST NEVER: write the lock or the unlock box into a save, an export or the settings file (owner: "Not saved into
+# exports"). They are session state: three fields below, reset whenever `world_epoch` moves (a generate, an open, a
+# close, an import, a region).
 #
-# Known ceiling: a COMMITTED sculpt is remembered only for the session it was made in. The save keeps the draft
-# (`drafts/sculpt.json`, restored on open, so a reopened draft locks) but a commit bakes the stamps into the
-# heightmap and leaves no record the shell could read after a reopen. Recording one would be a save-format change,
-# which the ruling's "not saved" rules out without the owner.
+# What the save does keep (Ruling JT item 2, owner 2026-12-08) is the FACT of sculpting: the draft itself
+# (`drafts/sculpt.json`, restored on open, so a reopened draft locks) and, once a commit has baked stamps into the
+# heightmap, that document's `committed` marker (`WorldGen.sculpt_committed()`), so a reopened committed sculpt locks
+# too. A generate builds a fresh Sculpt editor, which clears the marker: regenerating discards the sculpting.
+# Known ceiling: undoing a commit (Edit > Undo) does not clear the marker, so the world stays locked until ticked.
 
 ## The one explanation, used by the dock's tooltip and note, the menu row's tooltip and every refused route's hint.
 const GENERATE_LOCK_TIP := "Generate is locked: this world holds sculpting, and generating rebuilds the terrain from stage 01, which undoes all of it. Tick \"I understand generating discards my sculpting\" under WORLD ▸ Generate world to unlock it; the next sculpt stamp locks it again."
@@ -4119,21 +4121,26 @@ func _jr_sync_epoch() -> void:
 	_jr_unlocked = false
 	_jr_stamps = maxi(0, sculpt_stamp_count())
 
-## True while Generate must refuse: a world is open, it holds sculpting (a live draft, or a stamp pushed this
-## session and since committed), and the user has not ticked the unlock box since the last stamp.
-## Answers from the shell's own fields while `generating` (the draft count reads -1 then, never a stamp).
+## True while Generate must refuse: a world is open, it holds sculpting (a live draft, a stamp pushed this session
+## and since committed, or a committed sculpt the save recorded), and the user has not ticked the unlock box since
+## the last stamp. Answers from the shell's own fields while `generating` (the engine reads are guarded then).
 func generate_locked() -> bool:
-	if not has_world:
-		return false
-	_jr_sync_epoch()
-	return (_jr_sculpted or sculpt_stamp_count() > 0) and not _jr_unlocked
+	return generate_lock_applies() and not _jr_unlocked
 
 ## Whether the world holds sculpting at all, unlocked or not: the unlock box is shown only then.
 func generate_lock_applies() -> bool:
 	if not has_world:
 		return false
 	_jr_sync_epoch()
-	return _jr_sculpted or sculpt_stamp_count() > 0
+	return _jr_sculpted or sculpt_stamp_count() > 0 or sculpt_committed()
+
+## Ruling JT item 2: the world's heightmap holds a committed sculpt (`WorldGen.sculpt_committed`, which the save
+## carries as `drafts/sculpt.json`'s `committed` member). `false` while `generating` (the worker holds `WorldGen`;
+## see `param_get`) and on a library too old to have the call: neither can claim a sculpt it cannot see.
+func sculpt_committed() -> bool:
+	if generating or not _has("sculpt_committed"):
+		return false
+	return world_gen.sculpt_committed()
 
 ## The unlock box: `true` unlocks Generate for this world until the next stamp, `false` locks it again.
 func set_generate_unlocked(on: bool) -> void:
