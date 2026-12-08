@@ -57,8 +57,15 @@ func _shot(name: String) -> void:
 		img.save_png("%s/%s_%s.png" % [_shots, _form, name])
 
 
-## A real tap: a touch form sends a ScreenTouch plus Godot's emulated mouse (as `jr_lock_drive.gd::_tap` does).
+## A real tap. A touch form sends ONE `InputEventScreenTouch` pair through `Input.parse_input_event`, the path an
+## Android finger takes, so the engine itself emulates the mouse (`emulate_mouse_from_touch`) and a button fires once.
+## **Until 2026-12-08 this pushed the touch AND a hand-made `InputEventMouseButton` straight into the viewport**, which
+## is two clicks per tap: the tablet's Report chip raised two identical cards stacked on each other, so the first tap
+## on Done closed only the top one ("the first tap is lost", an `OUTSTANDING_WORK.md` row; it was this helper, not the
+## shell: a single `parse_input_event` touch raises one card). `ASL_MUTATE=double_tap` restores the old pair, and the
+## "exactly one card" and first-tap checks must go red under it. The desktop sends the mouse alone, as before.
 func _tap(p: Vector2) -> void:
+	var double := OS.get_environment("ASL_MUTATE") == "double_tap"
 	if not _touch:
 		var hv := InputEventMouseMotion.new()
 		hv.position = p
@@ -71,15 +78,19 @@ func _tap(p: Vector2) -> void:
 			t.index = 0
 			t.pressed = down
 			t.position = p
-			_vp.push_input(t)
-		var m := InputEventMouseButton.new()
-		m.device = InputEvent.DEVICE_ID_EMULATION if _touch else 0
-		m.button_index = MOUSE_BUTTON_LEFT
-		m.pressed = down
-		m.position = p
-		m.global_position = p
-		m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-		_vp.push_input(m)
+			if double:
+				_vp.push_input(t)
+			else:
+				Input.parse_input_event(t)
+		if not _touch or double:
+			var m := InputEventMouseButton.new()
+			m.device = InputEvent.DEVICE_ID_EMULATION if _touch else 0
+			m.button_index = MOUSE_BUTTON_LEFT
+			m.pressed = down
+			m.position = p
+			m.global_position = p
+			m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+			_vp.push_input(m)
 		await _frames(3)
 	await _frames(4)
 
@@ -108,6 +119,16 @@ func _card(title: String) -> AcceptDialog:
 	return null
 
 
+## How many visible, not-closing cards have a title starting with `title`.
+func _count_cards(title: String) -> int:
+	var n := 0
+	for c in _app.get_tree().root.find_children("*", "AcceptDialog", true, false):
+		var d := c as AcceptDialog
+		if d.visible and not d.is_queued_for_deletion() and d.title.begins_with(title):
+			n += 1
+	return n
+
+
 ## A visible button inside `d` whose text is `text`, or null.
 func _button_in(d: Window, text: String) -> Button:
 	for b in d.find_children("*", "Button", true, false):
@@ -117,11 +138,13 @@ func _button_in(d: Window, text: String) -> Button:
 
 
 ## Measures the card `title` and then dismisses it by a real tap on `answer`.
-func _measure_and_close(title: String, answer: String, tag: String, tolerate_first_tap_lost := false) -> void:
+func _measure_and_close(title: String, answer: String, tag: String) -> void:
 	await _frames(8)
 	await _ctx.wait(0.5)   # `_fit_card_height` waits two frames, then reshapes
 	var d := _card(title)
 	_check("%s: the card is showing" % tag, d != null)
+	## One tap on the chip raises ONE card (two stacked cards were what made the first tap on Done look lost).
+	_check("%s: exactly one card is up" % tag, _count_cards(title) == 1, "%d cards titled \"%s\"" % [_count_cards(title), title])
 	if d == null:
 		return
 	var f: float = _app.get_tree().root.content_scale_factor
@@ -151,13 +174,7 @@ func _measure_and_close(title: String, answer: String, tag: String, tolerate_fir
 	if btn != null:
 		await _tap(br.get_center())
 		await _ctx.wait(0.3)
-		## Measured 2026-12-08, identical with and without `_settle_card`: on the tablet the first tap on Done of a Report
-		## card raised by a tap on the Report chip is lost (a card raised by a call is not; a 3 s wait changes nothing).
-		## Not a sizing fault: it is its own `OUTSTANDING_WORK.md` row. A second tap is allowed once, and said so.
-		if _card(title) != null and tolerate_first_tap_lost:
-			_log("NOTE %s: the first tap on \"%s\" was lost (known, OUTSTANDING_WORK.md); tapping again" % [tag, answer])
-			await _tap(br.get_center())
-			await _ctx.wait(0.3)
+		## The FIRST tap must dismiss the card, no retry (the old "tap again once" allowance hid the helper's double click).
 		_check("%s: a real tap on \"%s\" dismisses it" % [tag, answer], _card(title) == null)
 		if _card(title) != null:   # setup only, so the later cards still run
 			_card(title).hide()
@@ -200,7 +217,7 @@ func run(ctx) -> void:
 	var rep := await _wait_entry(func(e): return str(e["text"]).strip_edges() == "Report", 10.0)
 	if not rep.is_empty():
 		await _tap(_centre(rep))
-		await _measure_and_close("Pack report", "Done", "report card", true)
+		await _measure_and_close("Pack report", "Done", "report card")
 	else:   # the phone's chip lives on a pane that is not showing: raise the card through the chip's own handler
 		_log("NOTE the Report chip is not on screen on this form: the card is raised through its handler")
 		lib._on_report()

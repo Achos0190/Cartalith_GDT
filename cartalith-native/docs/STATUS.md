@@ -1101,12 +1101,43 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   reason while nothing is banned) passes on desktop 1600 x 900, 1280 x 720 and the tablet; 8 on the phone. Preferences
   no longer scrolls: 18 rows, 489 px in a 489 px view at 1600 x 900 and 1280 x 720 (was 26 rows, 712 in 607 at 1280);
   tablet 771 in 771 (origin/main: 26 rows, 1 121 in 869); Performance 224 in 224. **Text 150 %** fits: 607 in 607 (desktop 1600), 905 in 905
-  (tablet). **UI scale 1.5 still scrolls**: desktop 1600 489 in 487 (2 px), tablet 771 in 654. Frames opened: desktop
+  (tablet). **UI scale 1.5 still scrolled** (desktop 1600 489 in 487, tablet 771 in 654): fixed by the follow-up entry below. Frames opened: desktop
   1280 Performance open, tablet Preferences, phone Performance sheet, JR reopened locked / regenerated unlocked.
 - **Mutants**, each red: the bridge not reading the marker (C10a); `serde` writing `false` (the Rust round-trip test);
   Performance's handler bound to the parent popup (tick and readout); its value stamp removed (Fallback check); CPU worker
   threads or Try the GPU again built at the top level (no-row-left check and their own); the submenu row pointing at a
   missing node (CommandIndex check); origin/main's `menus.gd` (the scroll checks, 1280 and tablet).
+
+### Follow-up to Ruling JT item 3: Preferences fits at UI scale 150 %; the library Report card's "lost first tap" was the probe (2026-12-08)
+
+- **Preferences, built.** `menus.gd::_preferences` moves the TILES & LOD band (a heading and four submenu rows: Tiled LOD,
+  Tile size, Atlas cache, Chunk debug overlay) into one `Tiles & LOD` submenu (`TILES_PREFS_NODE`), the same move as
+  `Application` and `Performance`: five rows become one, and the band's builders now take the new popup as their parent.
+  Ids, node names (`TiledLod`, `AtlasTileSize`, `AtlasCache`, `LodDebug`), refreshers, accelerators and `CommandIndex` rows
+  are unchanged; the value suffix each row stamps is written by the container's own `about_to_popup`. Nothing in the GPU
+  rows moved again (they stay in Performance, first in the list). The phone's MENU and the tablet's copy follow because they
+  walk the same popup.
+- **Measured** (real shell, scratch APPDATA, real key input, `tools/jq1_menu_drive.gd`). Preferences' own popup, rows in
+  view: UI scale 150 % desktop 1600 x 900 **378 in 378** (was 489 in 487) and tablet 1700 x 1000 **597 in 597** (was 771 in
+  654); Text size 150 % desktop 469 in 469, tablet 700 in 700; the default size 378 in 378 and 597 in 597. No scroll bar.
+  The drive now FAILS Preferences when it scrolls at Text 150 % and UI 150 % (before, only a reading there). New TILES group
+  (7 checks desktop and tablet, 4 on the phone): no band row left at the top level, the Tiled LOD row keeps its stamp
+  ("Tiled LOD   Auto on zoom"), each of the four opens its own submenu under `Tiles & LOD`. Frame opened: `tiles_open`
+  (desktop), Preferences at UI 150 % on both.
+- **Mutants**, each red: the four band builders given `p` again (Preferences scrolls at UI 150 % on both, and the TILES
+  top-level check); the container's `about_to_popup` stamp removed (the TILES stamp check).
+- **The library's "first tap on Done is lost" was a probe artefact, not a shell fault.** `asl_cards_drive.gd::_tap` pushed an
+  `InputEventScreenTouch` AND a hand-made `InputEventMouseButton` straight into the viewport, which is two clicks: the
+  Report chip's handler ran twice and two identical `Pack report` cards stood on top of each other, so the first tap on Done
+  closed only the top one. Measured by counting the cards: both events 2, mouse alone 1, touch alone 1, and a touch sent
+  through `Input.parse_input_event` (the path an Android finger takes, the engine emulates the mouse itself) 1. `_tap` now
+  sends that one touch on a touch form; the drive checks "exactly one card is up" and that the FIRST tap dismisses every
+  card (the NOTE and the retry are gone). `ASL_MUTATE=double_tap` restores the old pair and both checks go red on the tablet.
+  Passes on desktop 1600 x 900, tablet 1700 x 1000 and phone 393 x 852, and at UI scale 150 % (desktop, tablet) and Text 150 %
+  (tablet).
+- **Known, not fixed here.** About twenty other drives in `tools/` carry the same two-event tap (`jr_lock_drive.gd`,
+  `ia1_menu_drive.gd`, `hand_labels_drive.gd` and others, found by `InputEventScreenTouch.new()`); on them it only shows where
+  a handler is not idempotent. An `OUTSTANDING_WORK.md` row names the swap.
 
 ### Ruling JQ item 2: the planner recommends the faster hull (2026-12-08)
 

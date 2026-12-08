@@ -426,6 +426,9 @@ const ID_PREF_RESET_SETTINGS := 905  ## Preferences ▸ Reset to default setting
 const APP_PREFS_NODE := "AppPrefs"
 ## Node name of `Preferences ▸ Performance` (Ruling JT item 3), the submenu holding the PERFORMANCE band.
 const PERF_PREFS_NODE := "PerfPrefs"
+## Ruling JT item 3 follow-up (2026-12-08): the TILES & LOD band's four rows (Tiled LOD, Tile size, Atlas cache, Chunk
+## debug overlay) live in this submenu so Preferences fits at UI scale 150 % (see `_preferences`).
+const TILES_PREFS_NODE := "TilesLodPrefs"
 ## PC-9's rows (`PC_SHELL_PROPOSAL.md` §3.8, §3.9; mockup `design/mobile-shell-2026-10-31/Shell.dc.html`'s
 ## desktop menus). 910-918 were unused, measured 2026-11-01 at `a38e0ac`: no `ID_` constant in this
 ## file is above 903 (`grep -n -E '^const ID_[A-Z_0-9]+ := 9[0-9]{2}' shell/menus.gd` lists 900-903
@@ -4191,8 +4194,8 @@ func _stamp_pref_values(p: PopupMenu) -> void:
 		var sub_name := p.get_item_submenu(i)
 		## Ruling JQ item 1: `Application` is a group of rows, not a value group; its sole checked row (the pop-out
 		## switch) would otherwise be stamped onto it as if it were the group's value. Ruling JT item 3: the same for
-		## `Performance` (its GPU acceleration tick).
-		if sub_name == "" or sub_name == APP_PREFS_NODE or sub_name == PERF_PREFS_NODE:
+		## `Performance` (its GPU acceleration tick), and for `Tiles & LOD`, whose rows are themselves value groups.
+		if sub_name == "" or sub_name == APP_PREFS_NODE or sub_name == PERF_PREFS_NODE or sub_name == TILES_PREFS_NODE:
 			continue
 		var sub := p.get_node_or_null(NodePath(sub_name))
 		if not (sub is PopupMenu):
@@ -4973,7 +4976,16 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## F31 (owner findings 2026-11-21): Town look and Marker style moved out of Preferences into CARTO ▸ Style
 	## (`render_workspace.gd::_build_town_and_markers`); the one setting store (`DccSettings.city_look()` /
 	## `marker_style()`) is unchanged; IA-3 removed Assets ▸ Marker style, its second door.
-	p.add_separator("TILES & LOD")
+	## Owner follow-up to Ruling JT item 3 (2026-12-08): Preferences still scrolled at UI scale 150 % (desktop 1600 x 900 by
+	## 2 px, tablet 1700 x 1000 by 117 px). The TILES & LOD band (a heading and four submenu rows) moves into one
+	## `Tiles & LOD` submenu, the same move as `Application` and `Performance`: five rows become one. Each builder
+	## below takes its parent popup as an argument and keeps its own node name, id and refresher, so `CommandIndex`
+	## (which recurses under "Preferences"), the quick-bar pin keys and the accelerators are unchanged; the value
+	## suffix each row stamps (`Tiled LOD · Auto on zoom`) is stamped on `t`'s own `about_to_popup`. Must never move a
+	## row's id or leave a second copy of one at the top level.
+	var t := PopupMenu.new()
+	t.name = TILES_PREFS_NODE
+	_shell.style_popup(t)
 	## **§2.5's Tiles & LOD group is four items, and this menu shipped all four
 	## behind one disabled row** reading `Tiled LOD · tile size · LOD level ·
 	## chunk debug`. That row was scrupulously honest about what was missing and
@@ -4999,10 +5011,10 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## one would make deep detail unreachable, which is worse than not offering
 	## the choice at all. `Enter deep detail now` is that route, and it reports
 	## when the camera is not far enough in rather than appearing inert.
-	_build_tiled_lod_menu(p)
+	_build_tiled_lod_menu(t)
 
-	_build_atlas_tiles_menu(p)
-	_build_atlas_cache_menu(p)
+	_build_atlas_tiles_menu(t)
+	_build_atlas_cache_menu(t)
 	## §2.5 puts the chunk-debug overlay in **this** group. It was built under
 	## `Help ▸ LOD debug`, on the stated reasoning that "this shell has no Atlas
 	## panel" and a developer overlay belongs beside `Generation info…`. The
@@ -5010,7 +5022,10 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## preference for Help over the spec, and `CLAUDE.md`'s own rule is that an
 	## owner decision or the newer canvas wins over the shell's improvisation.
 	## Moved, not duplicated -- Help no longer carries it.
-	_build_lod_debug_submenu(p)
+	_build_lod_debug_submenu(t)
+	t.about_to_popup.connect(func(): _stamp_pref_values(t))
+	p.add_child(t)
+	p.add_submenu_item("Tiles & LOD", TILES_PREFS_NODE)
 	## PR-11, live. §2.5 asked for a depth control; the engine's bound is a
 	## **byte budget** rather than a step count, because one height field is
 	## 16 MB at 2048² and 256 MB at 8192² -- a flat "5 deep" would commit to

@@ -5,8 +5,10 @@ extends RefCounted
 ##           own internal ScrollContainer: its rows' height against its view height, and whether its bar shows.
 ##           Printed as "JQ1|SCROLL|<menu>|rows_h=<px> view_h=<px> … win=<w>x<h> bar=<bool>". A FAIL when it scrolls, on
 ##           the default text size and UI scale only (the ruling's bar); at Text size 150 % and UI scale 150 % the same
-##           line is printed as a reading (`JQ1_EXTRA=1`), never failed: a 1.5x interface on a 900 px screen has room
-##           for fewer rows, which is what the scrollbar is for.
+##           line is printed as a reading (`JQ1_EXTRA=1`), never failed for the submenus: a 1.5x interface on a
+##           900 px screen has room for fewer rows, which is what the scrollbar is for. **Preferences' own popup is failed
+##           at both** (`prefs_must_fit`; owner follow-up to Ruling JT item 3, 2026-12-08, once its TILES & LOD band moved
+##           into the `Tiles & LOD` submenu).
 ##   ROWS    every row the APPLICATION band held is reached through Preferences > Application and works when pressed:
 ##           Storage locations / Assistant / Quick bar / Keyboard shortcuts / Reset to default settings open a window;
 ##           Open panels in their own window flips its stored setting AND its own tick (desktop); Theme, Units and
@@ -14,6 +16,8 @@ extends RefCounted
 ##   LIGHT   a rung under Lighting rig defaults > Azimuth stores that bearing, and the Azimuth row then shows it.
 ##   PERF    (Ruling JT item 3, 2026-12-08) the PERFORMANCE band's eight rows are in Preferences > Performance, none is
 ##           left at the top level, each works by a real press (see `_perf`), and Performance itself is SCROLL-measured.
+##   TILES   (owner follow-up to Ruling JT item 3, 2026-12-08) the TILES & LOD band's four rows are in Preferences > Tiles & LOD,
+##           none is left at the top level, the Tiled LOD row keeps its value stamp, each opens its own submenu (see `_tiles`).
 ## Rows are pressed with real key events into the viewport (Down to the row, Enter), as `DriveCtx.click_popup_item`
 ## does (a PopupMenu has no row-rect API); the phone's MENU sheets are pressed with real clicks on the row.
 ## Run: `fennara_drive.py GODOT --shell <form> res://tools/jq1_menu_drive.gd --dll … --out …` (a private copy of the
@@ -170,12 +174,14 @@ func _scroll(menu: String, p: PopupMenu, must_fit: bool) -> void:
 			"rows %.0f in %.0f, bar %s" % [inner, sc.size.y if sc != null else -1.0, str(bar)])
 
 
-func _measure(tag: String, must_fit: bool) -> void:
+## `prefs_must_fit` fails Preferences' own popup when it scrolls even where `must_fit` (the submenus) is only a reading:
+## Preferences itself must fit at Text size 150 % and UI scale 150 % (owner follow-up to Ruling JT item 3, 2026-12-08).
+func _measure(tag: String, must_fit: bool, prefs_must_fit := false) -> void:
 	await _close_all()
 	if await _open(["Preferences"]):
 		var p := _top_popup()
 		await _shot("prefs_" + tag)
-		_scroll("Preferences", p, must_fit)
+		_scroll("Preferences", p, must_fit or prefs_must_fit)
 	await _close_all()
 	if await _open(["Preferences", "Lighting rig defaults for new worlds"]):
 		var p := _top_popup()
@@ -288,6 +294,46 @@ func _rows() -> void:
 ## (on the phone, their sheet); Fallback when VRAM full stores a different choice, shown as the Performance row's
 ## stamped value, and is put back; Try the GPU again is present and, with no readback failure on record, disabled
 ## with its reason (a real press would do nothing, by design). The ids keep their CommandIndex rows.
+## TILES (owner follow-up to Ruling JT item 3, 2026-12-08): the TILES & LOD band's four rows are in
+## Preferences > Tiles & LOD and none is left at the top level; each opens its own submenu from there (the node's parent
+## is `DccMenus.TILES_PREFS_NODE`); and the Tiled LOD row still carries its value stamp ("Tiled LOD   Auto on zoom"),
+## which only the container's own `about_to_popup` writes. The phone's MENU mirror is a list of sheets: it is checked for
+## opening only. Must never call a handler: every row is reached by Down and Enter.
+func _tiles() -> void:
+	var phone := DccTheme.is_phone()
+	var leaves := ["Tiled LOD", "Tile size", "Atlas cache", "Chunk debug overlay"]
+	if not phone:
+		await _close_all()
+		await _open(["Preferences"])
+		var top := _top_popup()
+		var left: Array = []
+		for i in (top.item_count if top != null else 0):
+			for w in leaves:
+				if top.get_item_text(i).begins_with(w):
+					left.append(top.get_item_text(i))
+		_check("TILES no band row is left at the Preferences top level", top != null and left.is_empty(), str(left))
+		await _close_all()
+		await _open(["Preferences", "Tiles & LOD"])
+		var tp := _top_popup()
+		var stamped := ""
+		for i in (tp.item_count if tp != null else 0):
+			if tp.get_item_text(i).begins_with("Tiled LOD"):
+				stamped = tp.get_item_text(i)
+		await _shot("tiles_open")
+		_check("TILES the Tiled LOD row carries its value stamp", tp != null and tp.item_count == 4 and stamped.contains("Auto on zoom"),
+			"rows %d, '%s'" % [tp.item_count if tp != null else -1, stamped])
+	for leaf in leaves:
+		await _close_all()
+		var ok := await _open(["Preferences", "Tiles & LOD", leaf])
+		if phone:
+			_check("TILES Tiles & LOD > %s opens its sheet" % leaf, ok)
+		else:
+			var sp := _top_popup()
+			_check("TILES Tiles & LOD > %s opens its submenu" % leaf, ok and sp != null and sp.get_parent() != null
+				and (sp.get_parent() as Node).name == DccMenus.TILES_PREFS_NODE and sp.item_count > 0, "top %s" % (sp.name if sp != null else "none"))
+	await _close_all()
+
+
 func _perf() -> void:
 	var phone := DccTheme.is_phone()
 	if not phone:
@@ -455,6 +501,8 @@ func run(ctx) -> void:
 		await _light()
 	if only in ["", "perf"]:
 		await _perf()
+	if only in ["", "tiles"]:
+		await _tiles()
 	if OS.get_environment("JQ1_EXTRA") == "1" and not DccTheme.is_phone():
 		## Text size 150 %, set by pressing the moved row itself; then UI scale 150 % the same way.
 		await _close_all()
@@ -462,7 +510,7 @@ func run(ctx) -> void:
 		await _ctx.wait(1.0)
 		_check("ROW Application > Text size > 150 % stores it", is_equal_approx(DccSettings.text_size(), 1.5),
 			"now %.2f" % DccSettings.text_size())
-		await _measure("text150", false)
+		await _measure("text150", false, true)
 		await _open(["Preferences", "Application", "Text size", "100 %"])
 		await _ctx.wait(1.0)
 		await _close_all()
@@ -470,5 +518,8 @@ func run(ctx) -> void:
 		await _ctx.wait(1.5)
 		_check("ROW Application > UI scale > 150 % stores it", is_equal_approx(DccSettings.ui_scale(), 1.5),
 			"now %.2f" % DccSettings.ui_scale())
-		await _measure("ui150", false)
+		await _measure("ui150", false, true)
+		await _close_all()
+		await _open(["Preferences", "Application", "UI scale", "100 %"])   ## restore: the scratch config outlives this run
+		await _ctx.wait(1.0)
 	_l("DONE")
