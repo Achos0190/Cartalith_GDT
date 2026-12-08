@@ -67,7 +67,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
-- **Landmarks:** `landmark_cultural_kinds` (hidden, Ruling IW, 2026-12-06); `landmark_pilgrim_belief` (hidden, Ruling IW Q7, 2026-12-07).
+- **Landmarks:** `landmark_cultural_kinds` (hidden, Ruling IW, 2026-12-06); `landmark_pilgrim_belief` (hidden, Ruling IW Q7, 2026-12-07); `glacier_ela_draw` (hidden, Ruling JQ item 4, 2026-12-08: also the drawn glacier layer).
 - **Also set there:** `streak` (the spike's parameters at their defaults, every variant off).
 
 ## What the app does, by area
@@ -937,6 +937,44 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   1600 x 900, tablet 1700 x 1000, phone 393 x 852 and 1080 x 2340 at density 2.8125, text size 150 % and UI scale 1.5;
   each route refused while locked and reaches the discard question (or a generation) once unlocked (Ctrl+R not on the
   phone, which has no menu bar). 13 mutants, one literal each in the five shell files, all turn it red; control green.
+
+### Ruling JQ item 2: the planner recommends the faster hull (2026-12-08)
+
+- **Built.** Under the hull table (`JpPlan::hull_table_io`, saved with the journey) `river_stretch::jp_recommend` takes the
+  fastest fitting hull (`RECOMMEND_MARGIN_SPEED_FIRST` = 0, cost breaking only an exact tie in days); a journey without the
+  table keeps the cheapest within `RECOMMEND_MARGIN` (10 %). Read at `jp_river_offers_bounded`, `jp_plan_full`'s leg with no
+  hull of its own, the Godot bridge's call and the planner's stretch note (`journey_planner_view.gd`). **No §7p switch**: it
+  is advice shown in the planner, not generated output, and the saved journey flag already scopes it. Evidence
+  `docs/evidence/hull-speed-first-jq2-2026-12-08/` (rule, why, census, mutants).
+- **Census** (`measure_current_model_im6`, `HT_HULLS=1 HT_GRID=1`, before then after, cargo 0, 2048 world): party 4 Dugout 78 %,
+  River Barge 22 % to Dugout 10 %, Longship 70 %, River Barge 20 %; party 12 Longship 10 %, Raft 30 %, River Barge 30 %, River
+  Galley 30 % to Longship 70 %, River Barge 30 %; party 40 Flatboat 30 %, Longship 40 %, River Barge 30 % to Longship 70 %,
+  River Barge 30 %; party 150 unchanged. Pooled: Longship 14.6 % to 50.5 %, Dugout 15.6 % to 2.1 %, River Galley 6.2 % to 0 %,
+  Raft 6.2 % to 0 %. The faster rule makes the Longship the recommendation on about half of offers (an owner question on the
+  table's Longship speed, in `OUTSTANDING_WORK.md`); H3 and H4 hold.
+- **Known gap.** Two mutants survive (the planner's call sites always passing `true`): on every fixture tried the old four-hull
+  table's Longship beats the others by more than 10 %, so the old rule and the fastest agree; `jp_recommend` itself is tested
+  with both flags on ranks built to differ.
+
+### Ruling JQ item 4: the drawn glacier layer and the glacial-feature landmark at the snowline in metres (2026-12-08)
+
+- **Built, behind the hidden `glacier_ela_draw`** (on in `params::defaults`, off in `WorldParams::defaults` and on load without the
+  key; `NOT_OFFERED`, `param_catalogue::EXCLUDED`, `Regen::Live`; the tile cache key reads it as `ge`; evidence
+  `docs/evidence/glacier-snowline-jq4-2026-12-08/`). Symbols opened: `render::build_glacier_potential` (now a wrapper) and the new
+  `build_glacier_potential_rows`, `lod_worker::LodSnapshot::build` (the only builder of the layer in the app) and
+  `SnapshotInputs::glacial_ela`, `landmark::LandmarkInputs::glacial_snow_rows`, `natural_kinds::pool_glacial`,
+  `landmark_bridge::glacial_snow_rows`, `cartalith_engine::glacial_ela_rows_at`. With it on both read the latitude's glacier
+  equilibrium line in metres per grid row (the rows the glacial pass carves at under `passes.glacial_ela`), not
+  `passes.glacial_snowline`'s share of the peak; the landmark still needs the pass to have run.
+- **Measured** (seed 810621, `params::defaults()`, CPU): on the 40 075 km world the cells with ice potential above 0.05 go from
+  37 758 (3.1 % of land) to 417 302 (34 % of land by cells; Ruling IQ's 15 % is by area); on the 800 km region from 8 863 (0.43 %)
+  to 6 255 (0.30 %), its metres line standing over the share line. Frames at 1x, 4x and 16x, 1600 x 900, opened: the change on
+  screen is small (the snow is drawn by temperature already; 0.3 to 1.1 % of pixels on the planet, under 0.1 % on the region): the
+  polar land turns an even ice blue at 1x, a mid-latitude belt gains a whiter, bluer sheet at 4x and 16x.
+- **Pins.** `cargo test --workspace --no-fail-fast` on the final tree: 0 failures with the switch on. No pin was re-recorded:
+  `fh_r2_baseline`, `g1_baseline` and the knowledge fixtures hash the civilisation and knowledge layers, which read neither
+  the tile layer nor a landmark. The 12 ignored baseline tests: all 12 `--ignored` `fh_r2_baseline`/`g1_baseline` tests pass with the switch on (switch off is what every other test and `WorldParams::defaults` run). Ten literal mutants red (README).
+- **Left.** Nothing from this item. The device is not touched (no APK or exe built).
 
 ### Ruling JP landed: the three exact speed-ups (2026-12-07)
 
@@ -1872,8 +1910,8 @@ snow is by temperature and barely moves. `tect.orogen_gully_irregular`: where th
 gully point and each 3 x 3 block of points take their own spacing, turn and strength from the seed. The final-field
 crest-spacing CV goes 0.508 to 0.529, and on the gully term alone 0.313 to 0.411. No byte moves on an 800 km world from
 256 cells. Re-baselined (with both switches forced off every old pin held): `fh_r2_baseline` 17 of 20 rows, `G1_0` 20 of 20, the
-EA-0 diagnostic and the knowledge fixtures. Left: the drawn glacier layer and the glacial-feature landmark still read
-the share (`OUTSTANDING_WORK.md`).
+EA-0 diagnostic and the knowledge fixtures. The drawn glacier layer and the glacial-feature landmark then still read
+the share; Ruling JQ item 4 moved them ("Ruling JQ item 4", below).
 
 ### Ruling CO items 2 and 4: volcano gullies by kind built and left off; the radius floor measured (2026-12-01)
 
