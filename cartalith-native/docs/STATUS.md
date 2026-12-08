@@ -20,17 +20,25 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-3 of 3D-8;
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.07-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-07
-  from `c532a36a`. Code since v.26.12.06-001: Ruling JE's drawn-edge quays and junction ports on the market's bank
-  (`acd6a4b3`) and Ruling JH's kept quay streets, City Viewer river at the drawn width and CARTO chip taps (`be88668f`);
-  lake names along their long axis and ridge names along their crest (`7e15203e`) and Ruling JI's mountain-range names
-  along their spine (`0cf0104a`); Ruling JF's offer of the new generation rules to old worlds (`c013c0e3`, leftovers
-  `73ecf707`, `c532a36a`); Preferences > Text size (`48a7c1f8`); Ruling JJ's Windows display scale and UI scale on the PC
-  (`1a35ce5f`, `fc9ce123`); volcano gullies by kind, still off (`93e47b5c`); probe reds at odd sizes and the right-dock
-  rebuild fault (`6b94341d`). Release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so`
-  equal to the stripped fresh build) and the self-signed installer `Cartalith-Setup-v.26.12.07-001.exe`, both in the
-  drop folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only
-  when the owner asks.
+- **Build.** The latest build is **v.26.12.08-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-08
+  from `d6d70e01`. Code since v.26.12.07-001: the Label manager LM-0 to LM-6 (Rulings JK, JL, JM: every label in one
+  window, per-world label style, placement, lock, tablet and phone forms; `3991c651`, `4ee48650`, `93a58491`), every
+  selected label glowing on the map (`cb01d5f4`, `9cd6b791`); Ruling JP's exact speed-ups (`2cea8ffb`, `0efea15e`);
+  Ruling JN's shallow pools filling by inflow, behind a hidden switch (`7d88be13`, `b5e8574d`); Ruling JQ's long menus
+  split, the planner preferring the faster hull, drawn glaciers at the snowline in metres, Preferences > Application
+  and Lighting rig defaults (`be216d0f`, `d27a8a7b`, `7700276a`); Ruling JR's Generate lock on a sculpted world
+  (`c922646a`, `d6ab7330`); Ruling JS, map text ignoring the app's Text size (`3b8ce472`); the belief layer saved with
+  the world (`831815d7`); pilgrimage towns by belief (`8bc85704`); a confluence town bound to its drawn river
+  (`8c56dc01`); a bay town's shallow band in the City Viewer (`cae03d4d`); the passenger hull census (`350765cd`); a deep
+  jump-zoom loading its parent pyramid level (`91bdb7af`); modal cards fitting their content (`eebcae9c`, `a3ca3441`);
+  region export carrying `params.json` and the `snow_aspect_c` control (`8ac798b6`); right-dock values wrapping
+  (`03badf47`); the line-label bind panic during a generate (`8930871a`). Release APK (Gradle route, Godot debug
+  keystore, `apksigner` v2 `CN=Godot`, versionCode 261208001, its `.so` equal to the stripped fresh build; 109 786 339
+  bytes, md5 `e459a6e3a4f9d075e95e0ce9396feb0f`), the Windows release export in `Cartalith Windows\` (no console
+  wrapper: the preset makes it debug-only) and the self-signed installer `Cartalith-Setup-v.26.12.08-001.exe` (md5
+  `7a7d3e3000b97b274fb79d8db2b3cf7e`; scratch install, headless boot and uninstall checked), all in the drop folder
+  (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only when the
+  owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
