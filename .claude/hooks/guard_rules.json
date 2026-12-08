@@ -22,7 +22,8 @@
     },
     {
       "glob": "archive/*",
-      "reason": "archive/ holds frozen history (Ruling IG); append nothing, trust no status in it. Record progress in STATUS.md"
+      "reason": "archive/ holds frozen history (Ruling IG); append nothing, trust no status in it. Record progress in STATUS.md",
+      "except": ["archive/OUTSTANDING_DONE_LOG.md"]
     }
   ],
   "protected_path_regex": [

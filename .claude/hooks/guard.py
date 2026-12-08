@@ -168,7 +168,9 @@ def check_path(path, rules):
     if root is None:
         return
     for r in rules.get("protected_paths", []):
-        if fnmatch.fnmatch(rel, r["glob"]):
+        # "except" lists exact repo-relative paths the owner allowed inside a protected glob
+        # (owner, 2026-12-08: the done log under archive/).
+        if fnmatch.fnmatch(rel, r["glob"]) and rel not in r.get("except", []):
             deny(r["reason"])
 
 

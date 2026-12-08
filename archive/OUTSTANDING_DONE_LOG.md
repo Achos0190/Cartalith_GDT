@@ -68,3 +68,16 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - Line labels, selection outline (2026-12-07): a river, lake or ridge name laid along its line now draws an outline around its glyphs while the Label tool holds it (`map_overlay.gd::set_selected_line_label`, `_draw_line_label_outline`; pushed by `CartographyWorkspace._push_line_sel`). Built (STATUS "Line name selection outline"); checked by `tools/line_select_drive.gd` on desktop and phone. **Left** in OUTSTANDING_WORK.md: moving a name along its line.
 - Closed by Ruling JO (owner accepted the three junction losers): Confluence towns housed less with `urban_junction_nearest` on (2026-12-07, STATUS "A confluence town binds to the river it stands beside", `docs/evidence/junction-bind-2026-12-07/`): 483920 #97 at 384 x 288 (a village in a confluence's wedge, 260 -> 156 of 400), the owner's 532187 #20 at 384 (640 -> 582 of 640), 483920 #31 at 2 048 x 1 311 (400 -> 390 of 400). Not traced. `urban_adapter::drawn_stretch`.
 - 2026-12-07: Text size leftovers, "canvas-drawn text (map labels, planner, City Viewer, 3D) is not scaled" -- closed by Ruling JS (owner: map and canvas text ignores the app's Text size by design).
+
+## 2026-12-08 (logged after the owner allowed this file through the archive guard, 2026-12-08 evening; rows closed while appends were paused)
+
+- Found by the Ruling JR probe: the phone discard question and the tablet "Continue without a world" (`d6ab7330`, STATUS "Probe follow-ups, fixed 2026-12-08").
+- Long menus scroll at common window sizes: Preferences ▸ Application and the Lighting rig ladders (`7700276a`, Ruling JQ item 1; the tablet/1280 leftover answered 2026-12-08: a Performance submenu).
+- Planet look (a) frames for the owner (`ea6196d9`, evidence only; the owner asked for side-by-sides).
+- Jump-entry pyramid level: a view jumping to a deep zoom loads its parent level (`91bdb7af`).
+- `app.gd::_confirm`'s card stood the window's height: modal cards fit their content; phone Label manager list keeps 4+ rows (`eebcae9c`).
+- `asset_library_window.gd::_settle_card` removed as redundant (`a3ca3441`).
+- Alignment-audit gaps: region export carries `params.json`; `snow_aspect_c` has a control (`8ac798b6`).
+- FH-R2 pin, unattributed move: bisected to `49b7e025` (`pin_node_onto_trunk`, an intended road fix) (`d6d70e01`).
+- Ruling JR's two owner questions: (1) a committed sculpt gets a save marker so the world reopens locked (owner yes, 2026-12-08; work row added); (2) New world / from selection / heightmap import stay unlocked (default kept).
+- The done log vs the archive guard: the owner chose a guard exception for this one file (`.claude/hooks/guard_rules.json` `except`).

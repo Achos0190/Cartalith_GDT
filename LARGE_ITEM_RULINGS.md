@@ -2891,3 +2891,7 @@ Owner: *"when using sculpt the generate pipeline should get a lock, a simple loc
 ## Ruling JS: map and canvas text ignores the app's Text size (owner, 2026-12-07)
 
 Owner: *"Map/canvas items should ignore the text size from the program"*. Preferences > Text size scales the shell's UI text only. Text drawn on the map or a canvas (map labels, the planner's canvas, the City Viewer, the 3D view) keeps its own size and does not follow it; this is the intended behaviour, not a leftover. Closes the "canvas-drawn text is not scaled" clause of the Text size leftovers row.
+
+## Ruling JT: the done log gets a guard exception; sculpt marker in the save; Performance submenu; planet-look side-by-sides first (owner, 2026-12-08)
+
+Owner answers. (1) **The done log**: `archive/OUTSTANDING_DONE_LOG.md` stays where it is and gets an exception in `.claude/hooks/guard_rules.json` (`except`), the only file under `archive/` that may be edited; the rest of `archive/` stays frozen (Ruling IG). (2) **Sculpt marker**: a committed sculpt leaves a small marker in the save so a reopened world keeps Generate locked (Ruling JR); old saves without it reopen unlocked. (3) **Preferences**: the PERFORMANCE band (8 rows, GPU acceleration included) moves into a Performance submenu. (4) **Planet look**: the owner wants side-by-side frames before deciding on arm B (cap 0.25 on coarse maps).
