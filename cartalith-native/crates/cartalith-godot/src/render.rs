@@ -3764,6 +3764,12 @@ tunables! {
     //    names the group, not the row, and a one-row group whose header and
     //    whose slider carry the same words reads as a bug --
     "ice_strength"          => ice_strength,          0.0,   1.0,  "Glacier ice";
+    // -- Ruling AP's snow-aspect term (`snow_aspect_c`), the "Ice & snow"
+    //    group's second row (ALIGNMENT_AUDIT D29/H: it shipped at 2.0 with no
+    //    control). Degrees C at full slope strength; `0.0` is the branch-off
+    //    the parity path uses. `4.0` is a labelled judgement: twice the
+    //    shipped `2.0`, the same rule `zoom_detail_km` uses --
+    "snow_aspect_c"         => snow_aspect_c,         0.0,   4.0,  "Snow by slope facing";
     // -- `GUI_GAP_REGISTER.md` CA-02's colour relief (no reference counterpart:
     //    the reference has no elevation ramp either) --
     "ramp_strength"         => ramp_strength,         0.0,   1.0,  "Colour relief";

@@ -12061,28 +12061,7 @@ impl WorldGen {
             },
             WorldSource::Loaded(save) => save.fields.clone(),
         };
-        let params = cartalith_io::SaveParams {
-            gw: self.gw as usize,
-            gh: self.gh as usize,
-            seed: self.seed,
-            map_width_km: self.map_width_km,
-            // The *effective* sea level, not `self.params.sea_level` -- a
-            // World-Structure archetype re-anchors it, and the renderer
-            // reading this save back must classify land the same way this
-            // one does. The user-facing input keeps its own place in the
-            // parameter block.
-            sea_level: self.sea_level,
-            world: self.world,
-            // Provenance (`world_origin`), carried into the archive so a
-            // world that was imported or resampled reopens as one -- and
-            // `None` written as an absent key, so re-saving an archive that
-            // never said does not make it start claiming.
-            origin: self.world_origin.clone(),
-            // The world's own display name, same shape as `origin`
-            // immediately above -- absent when this session's `world_name`
-            // is `None`, never a fabricated one.
-            name: self.world_name.clone(),
-        };
+        let params = self.save_params();
         let state = params::save_state(&self.params);
 
         let mut buf: Vec<u8> = Vec::new();
@@ -20272,6 +20251,36 @@ impl WorldGen {
         }
     }
 
+    /// The `SaveParams` this world writes into `params.json` -- one builder
+    /// shared by [`Self::save_project`] and [`Self::region_export_tiles`], so a
+    /// region export's `params.json` is the save's own, never a second
+    /// hand-written copy that could drift from it (ALIGNMENT_AUDIT D29/H).
+    /// Not a `#[func]`; reads state only, never mutates it.
+    fn save_params(&self) -> cartalith_io::SaveParams {
+        cartalith_io::SaveParams {
+            gw: self.gw as usize,
+            gh: self.gh as usize,
+            seed: self.seed,
+            map_width_km: self.map_width_km,
+            // The *effective* sea level, not `self.params.sea_level` -- a
+            // World-Structure archetype re-anchors it, and the renderer
+            // reading this save back must classify land the same way this
+            // one does. The user-facing input keeps its own place in the
+            // parameter block.
+            sea_level: self.sea_level,
+            world: self.world,
+            // Provenance (`world_origin`), carried into the archive so a
+            // world that was imported or resampled reopens as one -- and
+            // `None` written as an absent key, so re-saving an archive that
+            // never said does not make it start claiming.
+            origin: self.world_origin.clone(),
+            // The world's own display name, same shape as `origin`
+            // immediately above -- absent when this session's `world_name`
+            // is `None`, never a fabricated one.
+            name: self.world_name.clone(),
+        }
+    }
+
     /// The Data manager's real export route (`DCC_SHELL_SPEC.md` §9) over
     /// the current marquee -- `export_region_tiles` + `zip_region_export`
     /// (`cartalith_engine::region_export`), unchanged. Works over either a
@@ -20333,7 +20342,7 @@ impl WorldGen {
             cols, rows, tile_size, amplify: &amplify, world: self.world, version: &version, gzip, visual,
         };
         let export = cartalith_engine::region_export::export_region_tiles(field, self.gw as usize, self.gh as usize, &region, &export_opts);
-        match cartalith_engine::region_export::zip_region_export(&export, None) {
+        match region_export_zip(&export, &self.save_params(), &params::save_state(&self.params)) {
             Ok(bytes) => PackedByteArray::from(bytes),
             Err(e) => {
                 godot_print!("cartalith-godot: region_export_tiles zip failed: {e}");
@@ -31165,5 +31174,77 @@ impl WorldGen {
             out.push(&pts.to_variant());
         }
         out
+    }
+}
+
+/// The region export's archive: `zip_region_export` with the world's own
+/// `params.json` at the front, built by [`cartalith_io::params_json`] -- the
+/// serialiser `save_project` writes through -- from the same `SaveParams` and
+/// `params::save_state` a save uses. The reference does the same: its
+/// `refineBtn` handler unshifts `serializeState()` (reference line 13191).
+///
+/// Why (ALIGNMENT_AUDIT D29/H): the binding used to pass `None`, so a region
+/// export carried tiles with no record of the world they came from. Must never
+/// pass `None` again or build the JSON by hand; a serialisation failure is
+/// impossible for a `Value`, so it is not papered over with an empty object.
+pub(crate) fn region_export_zip(
+    export: &cartalith_engine::region_export::RegionExport,
+    save: &cartalith_io::SaveParams,
+    state: &serde_json::Value,
+) -> Result<Vec<u8>, cartalith_assets::ArchiveError> {
+    let json = serde_json::to_vec(&cartalith_io::params_json(save, state)).expect("a Value always serializes");
+    cartalith_engine::region_export::zip_region_export(export, Some(&json))
+}
+
+/// Protects ALIGNMENT_AUDIT D29/H's region-export `params.json`: it is the
+/// archive's first entry, and it reads back to the world that was exported.
+/// Mutant: `zip_region_export(export, None)` inside [`region_export_zip`] turns
+/// it red (no first entry named `params.json`).
+#[cfg(test)]
+mod region_export_params_tests {
+    use super::*;
+    use std::io::Read;
+
+    #[test]
+    fn a_region_export_carries_the_worlds_params_json_first_and_it_round_trips() {
+        let (gw, gh) = (64usize, 48usize);
+        // A non-flat field so the export has real tiles to write.
+        let field: Vec<f32> = (0..gw * gh).map(|i| ((i % gw) as f32 / gw as f32) * 0.8).collect();
+        let region = cartalith_spatial::Region { x: 8, y: 8, w: 32, h: 24 };
+        let amplify = cartalith_terrain::amplify::AmplifyOpts::default();
+        let opts = cartalith_engine::region_export::RegionExportOpts {
+            cols: 2, rows: 2, tile_size: 16, amplify: &amplify, world: false, version: "test", gzip: false, visual: None,
+        };
+        let export = cartalith_engine::region_export::export_region_tiles(&field, gw, gh, &region, &opts);
+        let mut wp = cartalith_engine::WorldParams::defaults(gw, gh, 4242);
+        // Off its default, so the round trip proves the state block is the
+        // world's own and not a fresh default.
+        wp.integrate_drainage = !wp.integrate_drainage;
+        let save = cartalith_io::SaveParams {
+            gw, gh, seed: 4242, map_width_km: 1234.5, sea_level: 0.37, world: false,
+            origin: Some("gen".into()), name: Some("Testland".into()),
+        };
+        let state = params::save_state(&wp);
+        let bytes = region_export_zip(&export, &save, &state).expect("zip");
+
+        let mut a = zip::ZipArchive::new(std::io::Cursor::new(&bytes)).expect("a readable zip");
+        assert_eq!(a.len(), export.entries.len() + 1, "params.json plus every tile entry");
+        let mut s = String::new();
+        {
+            let mut f = a.by_index(0).expect("first entry");
+            assert_eq!(f.name(), "params.json", "params.json is unshifted to the front, as the reference does");
+            f.read_to_string(&mut s).expect("utf-8");
+        }
+        let v: serde_json::Value = serde_json::from_str(&s).expect("params.json parses");
+        assert_eq!(v, cartalith_io::params_json(&save, &state), "the save's own params.json, byte-for-value");
+        assert_eq!(v["GW"], 64);
+        assert_eq!(v["GH"], 48);
+        assert_eq!(v["state"]["tect"]["seed"], 4242);
+        assert_eq!(v["state"]["mapWidthKm"], 1234.5);
+        assert_eq!(v["state"]["seaLevel"], 0.37);
+        assert_eq!(v["name"], "Testland");
+        let mut back = cartalith_engine::WorldParams::defaults(gw, gh, 4242);
+        assert!(params::apply_saved_state(&mut back, &v["state"]) > 0, "the state block restores keys");
+        assert_eq!(back.integrate_drainage, wp.integrate_drainage, "the world's own setting comes back");
     }
 }

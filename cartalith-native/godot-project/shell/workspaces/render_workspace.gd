@@ -1154,7 +1154,10 @@ const APPEARANCE_GROUPS := [
 	## literal 0.0 -- LOD-D4 is a tile stage). It does NOT depend on the
 	## glacial pass having run: `build_glacier_potential` reads only the
 	## snowline setting (corrected 2026-09-24, ALIGNMENT_AUDIT Part 2 B4).
-	["Ice & snow", ["ice_strength"]],
+	## `snow_aspect_c` joined 2026-12-08 (ALIGNMENT_AUDIT D29/H: Ruling AP's
+	## snow-facing term shipped at 2.0 with no control). Same group because it
+	## is the same snow, and its range and label come from `TUNABLE` as above.
+	["Ice & snow", ["ice_strength", "snow_aspect_c"]],
 	## §19 (`TERRAIN_APPEARANCE_RESEARCH.md`, `OUTSTANDING_WORK.md` §2.5): the
 	## other two atmospheric-perspective axes research named, over the same
 	## plate-edge distance `haze_strength` already reads -- there is no
@@ -1211,6 +1214,7 @@ const APPEARANCE_UI := {
 	"river_ink_r": {"step": 1.0, "unit": ""},
 	"river_ink_g": {"step": 1.0, "unit": ""},
 	"river_ink_b": {"step": 1.0, "unit": ""},
+	"snow_aspect_c": {"step": 0.1, "unit": "C"},  # degrees C, Ruling AP's term
 }
 
 ## One line per control, in the panel. The engine publishes a label but not a
@@ -1250,6 +1254,9 @@ const APPEARANCE_HELP := {
 	## the slider moves deep-zoom tiles only. The old text said it was inert on
 	## every world whose glacial pass never ran.
 	"ice_strength": "Glacier ice on the zoomed-in map: how much glacier colour is laid over high, cold ground. Ice forms above the glacial snowline (the Snowline dial under Hydrology ▸ 06 Erosion -- used whether or not glacial erosion is switched on) wherever it is below freezing, weighted by how much ground drains through each spot, so it fills valleys and thins to snow on the ridges between them; steep rock faces stay bare. It only shows once you zoom in far enough for detailed tiles -- the overview map and exports do not draw glacier ice. Nothing shows on a loaded world that carries no drainage data (only snow is drawn then) or on ground below the snowline or above freezing. 0 also turns off the finer tile temperature, so it is the whole feature's off switch, not a fade.",
+	## Ruling AP's term, read at `render.rs::snow_aspect_shift`: degrees C added to
+	## (sun-facing) or taken from (shaded) the snow test, scaled by slope; 0 is off.
+	"snow_aspect_c": "Snow by slope facing: how many degrees warmer snow may lie on shaded slopes (those facing the pole), and how many colder it needs on sun-facing ones, at full steepness. 2 moves the snowline roughly 200-300 m between the two sides of a ridge. 0 turns the effect off, so snow depends on temperature alone. Flat ground is unaffected.",
 	"river_width": "Width of the river symbol, as a multiple of the width each river's own flow gives it. Never drawn thinner than one pixel.",
 	"river_opacity": "How opaque the river symbol is. Below 1 the ground under it shows through.",
 	"river_ink": "How far the rivers move from their light-headwater-to-dark-trunk blues toward the one ink colour below. 0 keeps the blues; 1 draws every river in the ink.",

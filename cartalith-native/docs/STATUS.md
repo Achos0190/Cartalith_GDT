@@ -193,6 +193,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `view3d_camera.gd`, `view3d_terrain.gd`); Standard and Full draw a quadtree streamed from the LOD worker while 2D parks
   (3D-3, `view3d_quadtree.gd`; its CDLOD position morph was removed, Ruling IC item 4). True scale by default, with a
   3D height control (Ruling CT). 3D-4 to 3D-8 (lit drape, sea, atmosphere) are open.
+- **Snow follows aspect has a control (2026-12-08, ALIGNMENT_AUDIT D29/H).** CARTO ▸ Relief & light ▸ Ice & snow ▸
+  *Snow by slope facing*, 0-4 °C (`TerrainAppearance::TUNABLE` row `snow_aspect_c`, `render_workspace.gd`
+  `APPEARANCE_GROUPS`); checked by `godot-project/tools/snow_aspect_drive.gd` (desktop, real clicks).
 - **Snow follows aspect (Ruling AP's term, LOD-D4 bar 1b; 2026-11-30).** `TerrainAppearance::snow_aspect_c` (2.0 °C)
   shifts the snow temperature by the facing toward the equator times a slope strength whose knee is now a ground
   gradient (`render.rs::SNOW_ASPECT_KNEE_GRADIENT`, 0.1766, the old 0.04-per-cell knee at the 512-wide grid it was
@@ -708,6 +711,11 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   one), tile sets (XYZ, TMS, WMTS) and GeoJSON; the export no longer stalls when the window is not presented; GeoJSON
   import creates an unknown faction (Ruling V); the Data manager is one window for import, export and validation
   (`data_manager_window.gd`).
+- **A region export carries the world's `params.json` (2026-12-08, ALIGNMENT_AUDIT D29/H).** Data manager ▸ grid +
+  index.json (`WorldGen::region_export_tiles`) used to zip its tiles with no `params.json`; it now puts the save's own
+  (`cartalith_io::params_json` over `WorldGen::save_params` and `params::save_state`, the builder `save_project` uses)
+  first, as the reference's `refineBtn` does (`lib.rs::region_export_zip`, pinned by
+  `region_export_params_tests`; mutant `None` turns it red).
 - **Export follows its own Coastline flag (2026-11-29).** The province line an export draws is chosen by the export's
   `content.coast`, never by the live Coastline layer (`ExportOverlay.export_province_texture`): coast on, the raster line
   leaves the coast to the stroke as the map does with the layer on; coast off, the plain line. Before, the export copied
