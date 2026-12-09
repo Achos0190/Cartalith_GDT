@@ -20,23 +20,22 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-3 of 3D-8;
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.08-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-08
-  from `d6d70e01`. Code since v.26.12.07-001: the Label manager LM-0 to LM-6 (Rulings JK, JL, JM: every label in one
-  window, per-world label style, placement, lock, tablet and phone forms; `3991c651`, `4ee48650`, `93a58491`), every
-  selected label glowing on the map (`cb01d5f4`, `9cd6b791`); Ruling JP's exact speed-ups (`2cea8ffb`, `0efea15e`);
-  Ruling JN's shallow pools filling by inflow, behind a hidden switch (`7d88be13`, `b5e8574d`); Ruling JQ's long menus
-  split, the planner preferring the faster hull, drawn glaciers at the snowline in metres, Preferences > Application
-  and Lighting rig defaults (`be216d0f`, `d27a8a7b`, `7700276a`); Ruling JR's Generate lock on a sculpted world
-  (`c922646a`, `d6ab7330`); Ruling JS, map text ignoring the app's Text size (`3b8ce472`); the belief layer saved with
-  the world (`831815d7`); pilgrimage towns by belief (`8bc85704`); a confluence town bound to its drawn river
-  (`8c56dc01`); a bay town's shallow band in the City Viewer (`cae03d4d`); the passenger hull census (`350765cd`); a deep
-  jump-zoom loading its parent pyramid level (`91bdb7af`); modal cards fitting their content (`eebcae9c`, `a3ca3441`);
-  region export carrying `params.json` and the `snow_aspect_c` control (`8ac798b6`); right-dock values wrapping
-  (`03badf47`); the line-label bind panic during a generate (`8930871a`). Release APK (Gradle route, Godot debug
-  keystore, `apksigner` v2 `CN=Godot`, versionCode 261208001, its `.so` equal to the stripped fresh build; 109 786 339
-  bytes, md5 `e459a6e3a4f9d075e95e0ce9396feb0f`), the Windows release export in `Cartalith Windows\` (no console
-  wrapper: the preset makes it debug-only) and the self-signed installer `Cartalith-Setup-v.26.12.08-001.exe` (md5
-  `7a7d3e3000b97b274fb79d8db2b3cf7e`; scratch install, headless boot and uninstall checked), all in the drop folder
+- **Build.** The latest build is **v.26.12.09-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-09
+  from `49338f03`. Code since v.26.12.08-001: Ruling JW's river names readable on mobile and drawn from x4 whenever
+  their river is on screen, placed over the top layer's chunks (`7d58b95f`, `e906f321`); Ruling JX's river names finding
+  room beside towns, generated names at the phone's size, and names clipped to the map a person can see (`92376375`,
+  `5608c36a`, `9485cec5`); Ruling JT items 2 and 3, a committed sculpt marking the save and Preferences > Performance
+  (`58dbacc4`); Ruling JU's planet look keeping the detail cap at 0.1 (`5ce21c17`); Ruling JV's print sheet (PDF) on
+  `pdf-writer`, then its marks at screen size on paper, the screen's pins and layers chosen from the screen (`dc165a8e`,
+  `7371f6cf`, `78a7aa62`, `22698150`); Preferences fitting at UI scale 150 % (`4a2881fd`); the zoom glyph pre-warm taking
+  the live label cull once, `bank_stale` re-keying the marker layers and river stretches in one transform (`27ef1f33`,
+  `ac856eb5`); the probe single tap, one touch per tap in 15 drives (`46af5ae6`); the label, sculpt, navpad,
+  raised-landmarks, phone-nav and menu-visual drive triage (`b18067e8`, `673b2d55`, `bf02e105`, `9738253a`,
+  `415e1efb`, `49338f03`; probes and docs, no shipped behaviour). Release APK (Gradle route, Godot debug keystore,
+  `apksigner` v2 `CN=Godot`, versionCode 261209001, its `.so` equal to the stripped fresh build; 109 930 727 bytes, md5
+  `676b425da981ef37dfa82f7da417bdb6`), the Windows release export in `Cartalith Windows\` (no console wrapper: the
+  preset makes it debug-only) and the self-signed installer `Cartalith-Setup-v.26.12.09-001.exe` (md5
+  `7d05f130cb146cc1609e181d29cd123e`; scratch install, headless boot and uninstall checked), all in the drop folder
   (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only when the
   owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
