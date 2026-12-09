@@ -26,6 +26,9 @@ extends RefCounted
 ## a fixed one is under its size x `DccTheme.phone_scale()`); with `JX_SWEEP=1` the pan-past sweep (`_sweep`). Diagnostics:
 ## `JX_DIAG=1` prints, per stretch and generalisation, the places `line_label_layouts` offers (12 above / 200 above /
 ## 200 below / 200 on the line); `JX_DUMP=<dir>` writes each long stretch as JSON.
+## Ruling JX follow-up (2026-12-09): `under_chrome=` and the `CHROME` line, FAIL when a placed river name's glyph box meets
+## the phone's top card, tool sheet or tool chip (`_chrome_rects`, read from the shell's nodes). Mutant: `_river_view_clip`
+## back to the whole view (`ViewportHost.uncovered_rect` ignored) turns it red on the phone (393 sweep step 4, 450 v0 x4).
 
 var _app: Node
 ## The run's context, for `_why`'s `JX_DIAG` lines.
@@ -39,6 +42,9 @@ var _off := 0
 ## reference to the pass), and the placed names with a glyph box on a settlement name the pins drew.
 var _visible := 0
 var _on_town := 0
+## Ruling JX follow-up: summed over x4, x6 and the sweep, the placed river names with a glyph box under the phone's top
+## card, tool sheet or tool chip (`_chrome_rects`), which a person cannot read there.
+var _under_chrome := 0
 
 
 func _check(ctx, what: String, cond: bool, detail: String = "") -> void:
@@ -184,6 +190,9 @@ func _census(ctx, tag: String, z: int) -> void:
 	var named := 0
 	var off := 0
 	var on_town := 0
+	var under := 0
+	var chrome := _chrome_rects()
+	var to_screen: Transform2D = ov.get_global_transform_with_canvas()
 	var em := 0.0
 	var font_any: Font = null
 	for e: Dictionary in placed:
@@ -197,6 +206,13 @@ func _census(ctx, tag: String, z: int) -> void:
 			if ov._box_hits_any(b, town_boxes):
 				on_town += 1
 				ctx.log("   ON A TOWN NAME %s" % String(e["text"]))
+				break
+		for b: Rect2 in e["boxes"]:
+			var sb: Rect2 = to_screen * b
+			var hit := chrome.filter(func(c: Rect2): return c.intersects(sb))
+			if not hit.is_empty():
+				under += 1
+				ctx.log("   UNDER THE CHROME %s box %s chrome %s" % [String(e["text"]), str(sb), str(hit[0])])
 				break
 		if not all_in:
 			off += 1
@@ -215,8 +231,8 @@ func _census(ctx, tag: String, z: int) -> void:
 		for en: Dictionary in sl["plan"][int(sl["front"])]["entries"]:
 			if en.has("label_px"):
 				settle_em = maxf(settle_em, float(en["label_px"]) * sc)
-	ctx.log("RIVERS %s x%d zoom=%.3f eligible=%d named_on_screen=%d placed=%d off_screen=%d visible=%d on_town=%d clip=%s" % [tag, z, cam,
-		eligible.size(), named, placed.size(), off, n_visible, on_town, str(plan.get("clip", "n/a"))])
+	ctx.log("RIVERS %s x%d zoom=%.3f eligible=%d named_on_screen=%d placed=%d off_screen=%d visible=%d on_town=%d under_chrome=%d clip=%s" % [tag, z, cam,
+		eligible.size(), named, placed.size(), off, n_visible, on_town, under, str(plan.get("clip", "n/a"))])
 	ctx.log("SIZE %s x%d em_screen=%.1f cap_screen=%.1f settle_em_screen=%.1f unit=%.3f scale=%.3f" % [tag, z, em_screen, cap,
 		settle_em, unit, sc])
 	_gen_sizes(ctx, tag, z, rect, cam, sc)
@@ -226,6 +242,7 @@ func _census(ctx, tag: String, z: int) -> void:
 		_off += off
 		_visible += n_visible
 		_on_town += on_town
+		_under_chrome += under
 	else:
 		_check(ctx, "x%d: below RIVER_LABEL_VIEW_ZOOM the whole-run rule stands (no view clip)" % z,
 			not plan.is_empty() and not (plan["clip"] as Rect2).has_area(), str(plan.get("clip", "no plan")))
@@ -233,6 +250,20 @@ func _census(ctx, tag: String, z: int) -> void:
 		## The form law: 15 nominal px times the phone's unit, on screen (Ruling JW item 1).
 		_check(ctx, "x%d: phone river name em >= 15 x unit on screen" % z, em_screen >= 15.0 * unit * sc - 0.5,
 			"%.1f vs %.1f" % [em_screen, 15.0 * unit * sc])
+
+
+## The shell chrome that covers the map's edges, in screen px: on the phone the app bar's top card, the tool sheet and the
+## armed tool's strip (its chip row), read from the shell's own nodes (not from `ViewportHost.uncovered_rect`, the
+## overlay's source, so a clip that ignores the chrome is caught, not agreed with); empty off the phone, where nothing
+## floats over the map's edges.
+func _chrome_rects() -> Array:
+	var out: Array = []
+	if not DccTheme.is_phone():
+		return out
+	for c in [_app.get("_phone_app_bar"), _app.get("_phone_tool_sheet"), _app.get("_tool_strip")]:
+		if c is Control and (c as Control).is_visible_in_tree() and (c as Control).size.y > 0.0:
+			out.append((c as Control).get_global_rect())
+	return out
 
 
 ## Diagnostic only: over every stretch and generalisation level the pass tries, how many places the layout offered, how
@@ -350,6 +381,9 @@ func run(ctx) -> void:
 	_check(ctx, "x4/x6: no river name covers a settlement name (Ruling IT item 2, Ruling JX)", _on_town == 0, "%d" % _on_town)
 	if OS.get_environment("JX_SWEEP") != "" and not pivots.is_empty():
 		await _sweep(ctx, tag)
+	ctx.log("CHROME %s rects %s under_chrome=%d" % [tag, str(_chrome_rects()), _under_chrome])
+	_check(ctx, "x4/x6 and sweep: no river name under the phone's top card, tool sheet or tool chip", _under_chrome == 0,
+		"%d" % _under_chrome)
 	_check(ctx, "x4/x6: the probe found eligible rivers in view", _eligible > 0, "%d" % _eligible)
 	_check(ctx, "x4/x6: at least 2 of 3 eligible rivers named with every glyph on screen", _eligible > 0 and _named * 3 >= _eligible * 2,
 		"%d of %d" % [_named, _eligible])

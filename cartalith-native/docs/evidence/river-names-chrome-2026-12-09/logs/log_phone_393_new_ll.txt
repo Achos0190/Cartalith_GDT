@@ -1,0 +1,31 @@
+ok    ON x1: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x1: no drawn point label covers a pin or icon  -- 0
+ok    ON x1: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x1: no river glyph lands on a drawn label  -- 0
+ok    ON x1: no river glyph lands on a pin or icon  -- 0
+ok    OFF x1: no row moved and no river named  -- shifted 0 rivers 0
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 11.75 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+ok    OFF x4: no row moved and no river named  -- shifted 0 rivers 0
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 14.10 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+ok    OFF x16: no row moved and no river named  -- shifted 0 rivers 0
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 11.75 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 13.17 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+ok    ON named at least one river at some zoom  -- 4
+ok    ON moved at least one point label to a candidate place  -- 436
+line labels drive form: 0 failing check(s)

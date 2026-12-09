@@ -1010,6 +1010,22 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   arm is the unmodified drive (5 FAILs). An earlier M2 (an explicit `settlement` exclusion) SURVIVED: `_label_hidden`
   already drops those rows (`_label_below_lod`), so the clause was deleted.
 
+### River names clipped to the map a person can see (2026-12-09, Ruling JX follow-up)
+
+- **Built.** `map_overlay.gd::_river_view_clip` intersects the view with `ViewportHost.uncovered_rect()`: the host's own
+  rect, and on the phone that rect less the shell's chrome over the edge-to-edge map (the insets `phone_content_insets()`
+  already hands `set_safe_insets()`: top card, tool sheet and bottom bar, landscape rail and dock) and less the tool chip's
+  band (`_pill_reserve()`). A river name from x4 is no longer laid under the top card, the sheet or the chip; when the
+  uncovered map has no free place it waits (pan or x6), as beside a town. Desktop and tablet: the host's rect, which
+  excludes the side docks the window clip used to include.
+- **Measured** (seed 51203, JW's views + sweep; `docs/evidence/river-names-chrome-2026-12-09/`): names under the chrome,
+  base -> new: phone 450 4 -> 0 (The Tibarcica under the chip at v0 x4), phone 393 2 -> 0 (The Tibarcica under the top
+  card at sweep step 4). Desktop/tablet: no visible change; placed-but-under-the-docks names gone (17 -> 12, 19 -> 12
+  placed over x4+x6, eligible named 10/10 both). `river_names_jw_drive.gd` and `line_labels_drive.gd` 0 failing on
+  desktop, tablet 1700x1000, phone 450x975 and 393x852. Zoom bar (`_zoomcost_probe`, 8 interleaved runs each): frames
+  over 16.7 ms median 36.5 (35..40) -> 38 (33..43), overlapping, not claimed either way. Mutant: the clip back to the whole
+  viewport (5608c36a's `map_overlay.gd`) turns the new `under_chrome` check red on both phones.
+
 ### Ruling JX: river names find room beside towns; generated names take the phone's size (2026-12-09)
 
 - **Built.** From x4 (`RIVER_LABEL_VIEW_ZOOM`) a river's name tries both banks of its line (`map_overlay.gd`
@@ -1028,7 +1044,7 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   47 px. Zoom bar (`_zoomcost_probe`, six interleaved runs each): frames over 16.7 ms median 41.5 (34..45) -> 37
   (35..42), not worse. Pan-past (six real pans at x4): every river with a free place named at every step; on the 393
   phone The Tibarcica takes a place once the towns leave its stretch, but there it is laid under the shell's top card:
-  the view clip includes the phone's chrome (routed to `OUTSTANDING_WORK.md`). Mutants (search back to JW's; form unit removed) each turn
+  the view clip includes the phone's chrome (fixed: "River names clipped to the map a person can see" above). Mutants (search back to JW's; form unit removed) each turn
   `tools/river_names_jw_drive.gd` red; `line_labels_drive.gd` 0 FAIL on desktop, tablet, phone.
 
 ### Ruling JW: river names readable on mobile and named in the view from x4 (2026-12-08)

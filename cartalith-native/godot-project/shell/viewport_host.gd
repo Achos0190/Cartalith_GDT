@@ -2508,6 +2508,22 @@ func border_style() -> Dictionary:
 func safe_insets() -> Dictionary:
 	return _safe_insets.duplicate()
 
+## The part of the map a person can actually see, in canvas (viewport) px: this node's own rect, and on the phone that
+## rect less the shell's chrome laid over the edge-to-edge map (`_safe_insets`: the app bar's top card above, the tool
+## sheet and bottom bar below, the landscape rail and dock at the sides) and less the armed-tool strip's chip over the
+## map's foot (`_pill_reserve()`). Read by `map_overlay.gd::_river_view_clip` so a river name is never laid under that
+## chrome (Ruling JX follow-up, 2026-12-09: The Tibarcica laid under the top card on the 393 phone, under the chip on the
+## 450 phone). Desktop and tablet: the rect alone (no chrome floats over their map edges; `_safe_insets` there is only
+## the 10 px corner-label margin, not a cover). Ceiling: at the sheet's `full` detent `_safe_insets.bottom` is clamped to
+## leave one tap target (`phone_content_insets()`), so this then overstates the band by the sheet's overlap. Never empty
+## by construction of the clamp, never moves or resizes anything.
+func uncovered_rect() -> Rect2:
+	var r := get_global_transform_with_canvas() * Rect2(Vector2.ZERO, size)
+	if not DccTheme.is_phone():
+		return r
+	return r.grow_individual(-float(_safe_insets.get("left", 0.0)), -float(_safe_insets.get("top", 0.0)),
+		-float(_safe_insets.get("right", 0.0)), -float(_safe_insets.get("bottom", 0.0)) - _pill_reserve())
+
 
 ## Takes the device's safe-area insets and touch scale from the shell, applies them to the touch-sized controls and the
 ## scale bar, and passes the frame to the 3D view when it exists. Called whenever the insets change, so it must be cheap

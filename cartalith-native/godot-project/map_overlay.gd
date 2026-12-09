@@ -2797,7 +2797,20 @@ func _river_view_clip() -> Rect2:
 	if _export_mode or _camera_zoom < RIVER_LABEL_VIEW_ZOOM - 0.005:
 		return Rect2()
 	var inner := _visible_local.size / (1.0 + 2.0 * LAYER_GUARD_FRAC)
-	return Rect2(_visible_local.get_center() - inner * 0.5, inner)
+	var view := Rect2(_visible_local.get_center() - inner * 0.5, inner)
+	## Ruling JX follow-up (2026-12-09): the view is the whole window, but on the phone the shell's top card, tool sheet
+	## and tool chip cover its edges, so a name laid there was counted placed and could not be read. Clip to the map
+	## area actually seen, `ViewportHost.uncovered_rect()`, found by capability (this overlay holds no host handle; a
+	## lone probe scene has none, and then the view alone stands). Taken through this control's own transform, which
+	## during a layer build is still the live camera (the guard is the view grown about it).
+	var n: Node = get_parent()
+	while n != null and not n.has_method("uncovered_rect"):
+		n = n.get_parent()
+	if n == null or is_zero_approx(get_global_transform_with_canvas().determinant()):
+		return view
+	var seen := view.intersection(get_global_transform_with_canvas().affine_inverse() * (n.call("uncovered_rect") as Rect2))
+	## No uncovered map in the view: a speck no name fits, never the empty `Rect2`, which means "the whole-run rule".
+	return seen if seen.has_area() else Rect2(view.get_center(), Vector2(1e-3, 1e-3))
 
 ## Lays candidate `ci` of `_river_plan` (`_river_label_rows`, largest first) along the longest stretch of its drawn run
 ## that this zoom shows at full strength (rank `u` at most `river_label_visible_share`, the map's own fade law) and that
