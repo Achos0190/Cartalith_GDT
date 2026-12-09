@@ -160,13 +160,19 @@ func _toggles(ctx, app, dlg, out: String) -> void:
 			ctx.error("FAIL switch %s does not match the screen's %s layer" % [k, dlg.SCREEN_LAYERS[k]])
 	var base := await _export_bytes(ctx, dlg, out.path_join("toggle_base.pdf"))
 	var empty_ok := ["routes", "colour_paint"]
-	## Icons draws landmarks, hand-placed icons and the scattered feature icons. A fresh world has no landmarks or hand
-	## icons, and its feature icons (10 here) did not change the sheet at this size (measured 2026-12-08: the bytes were
-	## identical with Icons off), so with no landmark and no hand icon there is nothing this switch is known to draw.
+	## Icons draws landmarks, hand-placed icons and the scattered feature icons (`map_overlay.gd::prepare_export`). It is
+	## let off only when the world has none of the three; any one of them makes an unchanged sheet a failure.
+	## Feature icons are counted with `feature_icon_count()` (placed sprites). Until 2026-12-09 this line logged
+	## `_feature_list.size()`, the engine dictionary's KEY count (`gen, gw, gh, rects, tex, textures, sdf, extent,
+	## stroke, max_lod` = always 10, `lib.rs::feature_icon_draw_list`), which read as "10 feature icons" and made the
+	## unchanged sheet look unexplained. This drive loads no asset pack, and with no pack the engine places no feature
+	## icon (`asset_pack` is `None`, every array empty), so the true count here is 0 (measured 2026-12-09: `features=0
+	## pack=false`). Mutant: `features == 0` -> `features != 0` turns the desktop run red (`FAIL switching icons`).
 	var ov = app.viewport.overlay
-	if (ov.get("_landmarks") as Array).is_empty() and (ov.get("_manual_icons") as Array).is_empty():
+	var features := int(ov.call("feature_icon_count"))
+	if (ov.get("_landmarks") as Array).is_empty() and (ov.get("_manual_icons") as Array).is_empty() and features == 0:
 		empty_ok.append("icons")
-	ctx.log("ICONS landmarks=%d manual=%d features=%d" % [(ov.get("_landmarks") as Array).size(), (ov.get("_manual_icons") as Array).size(), (ov.get("_feature_list") as Dictionary).size()])
+	ctx.log("ICONS landmarks=%d manual=%d features=%d pack=%s" % [(ov.get("_landmarks") as Array).size(), (ov.get("_manual_icons") as Array).size(), features, str(app.bridge.world_gen.has_asset_pack())])
 	var boxes: Dictionary = dlg._layer_boxes.duplicate()
 	boxes["settlements"] = dlg._settle
 	for k in boxes:

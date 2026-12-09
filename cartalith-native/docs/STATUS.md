@@ -1143,6 +1143,14 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   `symbol_gain_keeps_screen_size_on_paper`, two literal mutants killed). Samples (seed 51203, Earth-like, planet):
   8K grid generated in 187 s, A3 landscape 6.4 MB at 520 dpi in 12.9 s; 2K grid in 16.5 s, A4 landscape 1.7 MB at 376 dpi
   in 1.8 s (`C:/cw/pdf_sample/cartalith_51203_8k_planet_v2.pdf`, `..._2k_planet_a4_v2.pdf`, PNG renders beside them).
+- **Icons switch, explained (2026-12-09).** The `TOGGLE` check's unchanged sheet with Icons off was correct: the test
+  world has no landmark, no hand icon and no feature icon. The "10 feature icons" it logged was
+  `_feature_list.size()`, the KEY count of `WorldGen::feature_icon_draw_list`'s dictionary (always 10); the drive loads
+  no asset pack, and with none the engine places no feature icon. The wiring is right (`export_dialog.gd` `icons` ->
+  `ExportOverlay.setup` -> `map_overlay.gd::prepare_export` empties `_manual_icons`, `_landmarks` and `_feature_list`).
+  `tools/print_sheet_drive.gd` now counts with `feature_icon_count()`, logs `pack=`, and lets Icons through unchanged
+  only when all three counts are 0. Desktop run (seed 20260906, 2 048 grid, A4): `ICONS landmarks=0 manual=0 features=0
+  pack=false`, every other switch as before; the mutant `features != 0` turns it red (`FAIL switching icons`).
 - **Left** (`OUTSTANDING_WORK.md` "Print sheet (PDF), what is left"): a vector sheet with embedded Unicode fonts, a north
   arrow and a look-aware legend; SVG.
 
