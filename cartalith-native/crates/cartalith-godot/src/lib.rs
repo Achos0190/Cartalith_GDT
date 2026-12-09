@@ -10545,7 +10545,7 @@ impl WorldGen {
         // The finalize refusal above is this function's only exit that is
         // not `absorb`, and it has already returned. See [`release_world`].
         self.release_world();
-        // 004 hang report: every step below is named in logcat (`adb logcat -s cartalith-gen`) and a watchdog speaks
+        // 004 hang report: every step below is named in logcat (`adb logcat -v time | grep cartalith_godot`; the device tags lines with the module path, MISTAKES.md 2026-12-01) and a watchdog speaks
         // every few seconds while one holds on; see `gen_watch`.
         let _run = gen_watch::begin("generate");
         gen_watch::mark("terrain (generate_terrain, engine stages 1-10)");
