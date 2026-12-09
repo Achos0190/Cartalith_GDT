@@ -1,0 +1,36 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   drawn generated names 14, picked { "key": "water|Lake Impvalcastra|1194.01|515.47", "box": [P: (209.4181, 365.7556), S: (284.0435, 35.20081)], "class": "water" }
+ok    setup: a generated name is drawn in the reachable map
+ok    G1 a click on a generated name's text selects it  -- selected 'water|Lake Impvalcastra|1194.01|515.47'
+ok    G1b ... and does not start a New label (no hand-placed label made, no name prompt)
+ok    G1c ... and selects no pin under the name (a pin's card would cover the form)  -- {  }
+ok    G2 its form (the text field) is on screen
+ok    G3a a tap on the text field focuses it
+ok    G3 typing renames it  -- Zorkmere
+ok    G4a the renamed name is drawn  -- [P: (278.9396, 365.7556), S: (145.0003, 35.20081)]
+   dragging onto region|Islaavenmirareach Province|1004.26|346.20
+FAIL  G4 a drag on it moves it  -- 1194.012978 -> 1194.01297789178
+FAIL  G4b ... and the map did not pan  -- (-104.8693, -125.8817)
+ok    G4c ... and, dropped on another name, it is still drawn (an edit is never culled)  -- below_lod=false fade=1.00 live_culled=false
+ok    G5a the form has a size slider
+ok    G5 dragging the size slider resizes it  -- 15.000000 -> 48.0
+ok    G5b ... and the map draws it bigger  -- 35.2 -> 62.4 px
+ok    G6a the form's Hide button is on screen
+ok    G6 Hide hides it
+ok    G6b ... and it is no longer drawn
+ok    G6c the form now offers Show  -- SHOW
+ok    G6d Show brings it back
+ok    G7a File > Save project opens
+ok    setup: the save dialog points at the scratch app storage
+ok    G7b the save dialog offers Save
+ok    G7 the world is saved  -- C:/cw/lbl2_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_262542.ctl
+generated labels drive (phone, edit): 30 checks, 2 failure(s)
+exit 1

@@ -1,0 +1,31 @@
+completed 
+form phone canvas (393.0, 852.0) touch=true phase=reopen
+ok    setup: phase edit left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_401481
+ok    R1 the saved world is open again  -- C:/cw/lbl2_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_401481.ctl
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    R2 the generated label is there  -- region|Zafashkadrest Province|1040.78|219.50
+ok    R2 ... still renamed  -- Zorkmere
+ok    R2 ... still where it was dragged  -- 1062.59748727735 vs 1062.59748727735
+ok    R2 ... still its new size  -- 48.0 vs 48.0
+ok    R2 ... and shown
+ok    R2 ... and the map draws it  -- below_lod=false fade=1.00 live_culled=false
+ok    R2b a click on the edited name selects it again  -- selected 'region|Zafashkadrest Province|1040.78|219.50'
+ok    R3a the Labels panel shows collision culling
+ok    R3b the toggle is on screen beside the map, not over it (0)  -- (351.0, 547.0) map [P: (0.0, 0.0), S: (393.0, 852.0)]
+ok    R3c tap 0 switches collision culling (a labelling pass runs)
+ok    R3b the toggle is on screen beside the map, not over it (1)  -- (351.0, 547.0) map [P: (0.0, 0.0), S: (393.0, 852.0)]
+ok    R3c tap 1 switches collision culling (a labelling pass runs)
+ok    R3d ... and neither tap opened a New label prompt
+ok    R3 the generated label is there  -- region|Zafashkadrest Province|1040.78|219.50
+ok    R3 ... still renamed  -- Zorkmere
+ok    R3 ... still where it was dragged  -- 1062.59748727735 vs 1062.59748727735
+ok    R3 ... still its new size  -- 48.0 vs 48.0
+ok    R3 ... and shown
+ok    R3 ... and the map draws it  -- below_lod=false fade=1.00 live_culled=false
+generated labels drive (phone, reopen): 27 checks, 0 failure(s)
+exit 0

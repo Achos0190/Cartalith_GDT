@@ -7,6 +7,7 @@ extends RefCounted
 ## map, "Commit to map" clicked) and the cue is read again (S2: shown, with the terrain sentence).
 ## Env STALE_SHOTS. Run: python -I cartalith-native/tools/fennara_drive.py GODOT --shell desktop|tablet|phone
 ##   res://tools/stale_cue_drive.gd --dll DLL --out DIR --root C:/cw/<root>
+##   Add --fresh on the first phase (a clean scratch worlds list; a phone list of earlier saves hides "+ NEW WORLD").
 
 const NEW_NAME := "Zorkmere"
 const STATE_FILE := "user://stale_state.json"   ## what phase "edit" did, for phase "reopen" (user:// is the scratch APPDATA)
@@ -472,6 +473,18 @@ func _drawn_box(key: String) -> Rect2:
 
 
 
+## True when a finger at screen point `p` would also press a pin (settlement, landmark, placed point of interest) or a
+## placed icon: the overlay's own touch hit list (`MapOverlay.request_at`, the press it withholds). Such a press selects
+## the mark as well as clicking the tool (`MapOverlay._release_touch_press`), and on the phone a landmark's card then
+## covers the map (2026-12-09, a free point on a Peak's pin: H1-H3 red). Not bare ground, so `_free_point` skips it.
+func _on_mark(p: Vector2) -> bool:
+	var req: Dictionary = _ov.request_at(_ov.get_global_transform_with_canvas().affine_inverse() * p, "touch")
+	for h: Dictionary in req.get("hits", []):
+		if String(h.get("kind", "")) in ["settlement", "landmark", "poi", "icon"]:
+			return true
+	return false
+
+
 ## A screen point on bare map: inside the map interior and the reachable area, away from every drawn generated name and every
 ## control drawn over the map (so the click is the Label tool's "empty ground" and not a pick).
 func _free_point() -> Vector2:
@@ -489,7 +502,7 @@ func _free_point() -> Vector2:
 	for fx in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
 		for fy in [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:   # not the top: the phone's header and the view chip float there
 			var p := area.position + area.size * Vector2(fx, fy)
-			if not _free_at(p, chrome):
+			if not _free_at(p, chrome) or _on_mark(p):
 				continue
 			var room := 1e9
 			for b: Rect2 in boxes:
@@ -532,11 +545,16 @@ func _edit_leg() -> void:
 	await _shot("00_after_new_world")
 	var opened: bool = await DriveCtx.menu_open(_ctx, "File", "Save project")
 	_check("a File > Save project opens", opened)
+	if not opened:
+		await _shot("01_no_save_menu")   # what the MENU tab opened instead, for the failure
 	await _ctx.wait(1.0)
+	## set-up: the dialog lands in USERPROFILE, so point it at the scratch app storage first (DriveCtx.scratch_save_dir)
+	var scratch: bool = (await DriveCtx.scratch_save_dir(_ctx)) > 0
+	_check("setup: the save dialog points at the scratch app storage", scratch)
 	var sv := await _wait_entry(func(e): return e["class"].contains("Button") and e["enabled"] \
 		and str(e["text"]).strip_edges().to_lower() in ["save", "replace"], 10.0)
 	_check("b the save dialog offers Save", not sv.is_empty())
-	if not sv.is_empty():
+	if scratch and not sv.is_empty():   # never press Save while the dialog points outside the scratch APPDATA
 		await _tap(_centre(sv))
 	var end := Time.get_ticks_msec() + 120000
 	while Time.get_ticks_msec() < end and String(_app.current_project_path) == "":
@@ -623,9 +641,19 @@ func _sculpt_real() -> void:
 	_check("T0b the Sculpt tool is armed", _app.armed_tool == "sculpt", _app.armed_tool)
 	var a := _map_area()
 	var c := a.get_center()
+	## T1's failure detail: what the finger lands on (the control the pointer hovers after the press point is reached),
+	## the map's touch class for the armed tool and the phone sheet's detent.
+	await _ctx.wait(0.1)
+	var strokes := [0]
+	var on_stroke := func(_a = null, _b = null, _c = null, _d = null, _e = null, _f = null): strokes[0] += 1
+	_app.viewport.overlay.map_stroke_sample.connect(on_stroke)
 	await _drag(c, c + Vector2(40.0, 10.0), 6)
 	await _ctx.wait(0.8)
-	_check("T1 the drag put a stamp on the draft", _bridge.sculpt_stamp_count() > 0, str(_bridge.sculpt_stamp_count()))
+	_app.viewport.overlay.map_stroke_sample.disconnect(on_stroke)
+	var hov: Control = _vp.gui_get_hovered_control()
+	_check("T1 the drag put a stamp on the draft", _bridge.sculpt_stamp_count() > 0, "%d; drag at %s, hovered %s, tool kind %d, stroke samples %d, detent %s, map overlay %s, map area %s" % [
+		_bridge.sculpt_stamp_count(), str(c), str(hov.get_path()) if hov != null else "none", int(_app.viewport._tool_kind), strokes[0],
+		_app.phone_detent() if _form == "phone" else "-", str(_app.viewport.overlay.get_path()), str(a)])
 	var cm: Button = null
 	for n in _app.find_children("*", "Button", true, false):
 		if (n as Button).text.to_lower().contains("commit to map") and (n as Button).is_visible_in_tree():

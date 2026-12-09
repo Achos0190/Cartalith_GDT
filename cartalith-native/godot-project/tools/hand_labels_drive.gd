@@ -7,6 +7,7 @@ extends RefCounted
 ## Every check is an ok/FAIL line against a literal; the launcher exits 1 on a FAIL. Mutants: tools/hand_labels_mutants.py.
 ## Run: python -I cartalith-native/tools/fennara_drive.py GODOT --shell desktop|tablet|phone res://tools/hand_labels_drive.gd
 ##        --dll DLL --out DIR --root C:/cw/<root>
+##        Add --fresh on the first phase (a clean scratch worlds list; a phone list of earlier saves hides "+ NEW WORLD").
 
 const NEW_NAME := "Zorkmere"
 const STATE_FILE := "user://glbl_drive_state.json"   ## what phase "edit" did, for phase "reopen" (user:// is the scratch APPDATA)
@@ -482,6 +483,18 @@ func _hand_row() -> Dictionary:
 	return {}
 
 
+## True when a finger at screen point `p` would also press a pin (settlement, landmark, placed point of interest) or a
+## placed icon: the overlay's own touch hit list (`MapOverlay.request_at`, the press it withholds). Such a press selects
+## the mark as well as clicking the tool (`MapOverlay._release_touch_press`), and on the phone a landmark's card then
+## covers the map (2026-12-09, a free point on a Peak's pin: H1-H3 red). Not bare ground, so `_free_point` skips it.
+func _on_mark(p: Vector2) -> bool:
+	var req: Dictionary = _ov.request_at(_ov.get_global_transform_with_canvas().affine_inverse() * p, "touch")
+	for h: Dictionary in req.get("hits", []):
+		if String(h.get("kind", "")) in ["settlement", "landmark", "poi", "icon"]:
+			return true
+	return false
+
+
 ## A screen point on bare map: inside the map interior and the reachable area, away from every drawn generated name and every
 ## control drawn over the map (so the click is the Label tool's "empty ground" and not a pick).
 func _free_point() -> Vector2:
@@ -499,7 +512,7 @@ func _free_point() -> Vector2:
 	for fx in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
 		for fy in [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:   # not the top: the phone's header and the view chip float there
 			var p := area.position + area.size * Vector2(fx, fy)
-			if not _free_at(p, chrome):
+			if not _free_at(p, chrome) or _on_mark(p):
 				continue
 			var room := 1e9
 			for b: Rect2 in boxes:

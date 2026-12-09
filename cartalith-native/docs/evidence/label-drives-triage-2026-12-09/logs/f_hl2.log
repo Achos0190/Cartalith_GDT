@@ -1,0 +1,24 @@
+completed 
+form phone canvas (393.0, 852.0) touch=true
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   free point (334.5, 244.8) (room 292)
+ok    setup: bare map to place a name on
+ok    H0a a click on bare ground asks for a New label name  -- New settlement label
+ok    H0 the name is placed (one hand-placed label made)  -- 0 -> 1
+ok    H0b the map draws it
+   hand label drawn [P: (253.9201, 236.3501), S: (161.16, 16.89999)], px per cell 0.19, grid (2048, 1311)
+ok    H1 a click on the hand-placed name's text selects it  -- selected 0, wanted 0
+ok    H1b ... and opens no New label prompt and makes no second label  --  / 1 labels
+   drag from (294.2101, 244.8001), map area [P: (24.0, 24.0), S: (345.0, 552.0)]
+ok    H2 a drag on the selected name moves it  -- 1236.345181 -> 1266.673744
+ok    H2b ... and the map did not pan
+   free point (334.5, 520.8) (room 237)
+ok    H3 a click on bare ground away from every name still asks for a New label  -- New settlement label
+hand labels drive (phone): 16 checks, 0 failure(s)
+exit 0

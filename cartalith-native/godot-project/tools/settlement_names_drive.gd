@@ -19,6 +19,7 @@ extends RefCounted
 ## `$SN_SHOTS/<form>_<step>.png`. Mutants: `cartalith-native/tools/settlement_names_mutants.py`.
 ## Run: python -I cartalith-native/tools/fennara_drive.py GODOT --shell desktop|tablet|phone res://tools/settlement_names_drive.gd
 ##        --dll DLL --out DIR --root C:/cw/<root> --timeout 900   (env SN_SHOTS, SN_PHASE)
+##        Add --fresh on the first phase (a clean scratch worlds list; a phone list of earlier saves hides "+ NEW WORLD").
 
 const NEW_NAME := "Zorkmere"
 const HAND_NAME := "Quillhaven"
@@ -504,11 +505,14 @@ func _save_project() -> String:
 	var opened: bool = await DriveCtx.menu_open(_ctx, "File", "Save project")
 	_check("save: File > Save project opens", opened)
 	await _ctx.wait(1.0)
+	## set-up: the dialog lands in USERPROFILE, so point it at the scratch app storage first (DriveCtx.scratch_save_dir)
+	var scratch: bool = (await DriveCtx.scratch_save_dir(_ctx)) > 0
+	_check("setup: the save dialog points at the scratch app storage", scratch)
 	await _shot("save_dialog")
 	var sv := await _wait_entry(func(e): return e["class"].contains("Button") and e["enabled"] \
 		and str(e["text"]).strip_edges().to_lower() in ["save", "replace"], 10.0)
 	_check("save: the save dialog offers Save", not sv.is_empty())
-	if not sv.is_empty():
+	if scratch and not sv.is_empty():   # never press Save while the dialog points outside the scratch APPDATA
 		await _tap(_centre(sv))
 	var end := Time.get_ticks_msec() + 120000
 	while Time.get_ticks_msec() < end and String(_app.current_project_path) == "":
@@ -703,6 +707,22 @@ func _reopen(st: Dictionary) -> void:
 	await _frames(10)
 
 
+
+## Set-up, not under test (2026-12-09, phone 393 x 852): a reopened world opens at its own view, which can leave the edited
+## name off the screen (seed 921267: its box began at x = -135) or under the sheet, so the tap that R2b makes would land on
+## nothing. Pans the camera (`ViewportHost.move_view_to`, as a person would pan) so the name's drawn box centre sits in the
+## middle of the reachable map. Never selects or edits; a box already in reach is left alone.
+func _bring_into_reach(key: String) -> void:
+	var bx := _drawn_box(key)
+	var area := _map_area()
+	if bx.size.x <= 0.0 or area.has_point(_on_text(bx)):
+		return
+	var rect: Rect2 = _ov._displayed_rect()
+	var g: Dictionary = _ov._grid_point(_ov.get_global_transform_with_canvas().affine_inverse() * bx.get_center(), rect, rect)
+	_log("   the edited name is out of reach at %s: moving the view to it" % str(bx))
+	_app.viewport.move_view_to(float(g["gx"]), float(g["gy"]), (_app.viewport as Control).get_global_transform_with_canvas().affine_inverse() * area.get_center())
+	await _ctx.wait(0.8)
+
 func _reopen_leg() -> void:
 	var st := _read_state()
 	if st.is_empty():
@@ -711,6 +731,7 @@ func _reopen_leg() -> void:
 	await _shot("10_reopened")
 	_assert_edits(st, "R2")
 	var key := String(st["key"])
+	await _bring_into_reach(key)
 	var bx := _drawn_box(key)
 	if bx.size.x > 0.0:
 		await _tap(_on_text(bx))
@@ -813,6 +834,18 @@ func _plainreopen_leg() -> void:
 	_check("C1 the card opened on the hand-placed name's text lists it", n1 > n0, "controls saying '%s': %d before, %d after" % [verb, n0, n1])
 	await _key(KEY_ESCAPE)
 	await _ctx.wait(0.4)
+
+
+## True when a finger at screen point `p` would also press a pin (settlement, landmark, placed point of interest) or a
+## placed icon: the overlay's own touch hit list (`MapOverlay.request_at`, the press it withholds). Such a press selects
+## the mark as well as clicking the tool (`MapOverlay._release_touch_press`), and on the phone a landmark's card then
+## covers the map (2026-12-09, a free point on a Peak's pin: H1-H3 red). Not bare ground, so `_free_point` skips it.
+func _on_mark(p: Vector2) -> bool:
+	var req: Dictionary = _ov.request_at(_ov.get_global_transform_with_canvas().affine_inverse() * p, "touch")
+	for h: Dictionary in req.get("hits", []):
+		if String(h.get("kind", "")) in ["settlement", "landmark", "poi", "icon"]:
+			return true
+	return false
 
 
 ## A screen point on bare map, away from every drawn name and every control over the map (hand_labels_drive.gd's).
@@ -1081,7 +1114,7 @@ func _free_land_point() -> Vector2:
 	for fy in [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]:
 		for fx in [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]:
 			var p := area.position + area.size * Vector2(fx, fy)
-			if not _free_at(p, chrome):
+			if not _free_at(p, chrome) or _on_mark(p):
 				continue
 			var far := true
 			for d in names:

@@ -365,3 +365,19 @@ static func _phone_menu_bodies(ctx) -> Array:
 static func _click_text(ctx, e: Dictionary) -> void:
 	var r: Array = e["rect"]
 	await click(ctx, Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0))
+
+
+## Points every open save/browse dialog (`DccBrowseDialog`) at the scratch app storage (`user://`, the run's scratch APPDATA)
+## before a drive presses its Save. Set-up, not under test: the dialog lands in `DccBrowseDialog.home_dir()`, which is
+## USERPROFILE on Windows, and a drive's runs must never override USERPROFILE (project rule), so without this a drive's
+## Save wrote `world_<seed>.ctl` into the owner's home folder (2026-12-09, `generated_labels_drive.gd` G7 on the phone).
+## Returns how many dialogs it moved (0 means the drive is about to save wherever the dialog lands: the caller checks it).
+## Must never press anything.
+static func scratch_save_dir(ctx) -> int:
+	var n := 0
+	for d in ctx.get_scene_root().get_tree().root.find_children("*", "", true, false):
+		if d is DccBrowseDialog and (d as Window).visible:
+			(d as DccBrowseDialog).navigate(OS.get_user_data_dir())
+			n += 1
+	await _frames(ctx, 2)
+	return n

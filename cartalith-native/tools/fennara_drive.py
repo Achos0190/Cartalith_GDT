@@ -16,7 +16,12 @@ REAL SHELL (TP-2): `--shell FORM` runs the real app (`res://shell/app.tscn`) fro
 config/name, APPDATA/LOCALAPPDATA = an empty scratch dir, the repo's `target/debug/cartalith_godot.dll` copied beside it)
 at the form's window size and user args, under C:/cw/.win_lock. Helpers for the script: `res://tools/drive_ctx.gd`.
 
-  python -I fennara_drive.py GODOT --shell desktop|tablet|phone res://tools/my_script.gd --dll PATH --out DIR [--keep]
+  python -I fennara_drive.py GODOT --shell desktop|tablet|phone res://tools/my_script.gd --dll PATH --out DIR [--fresh]
+
+`--fresh` empties the root's scratch APPDATA and LOCALAPPDATA before the launch. Pass it on a drive's FIRST phase (and on
+any one-phase drive): the APPDATA keeps every world an earlier drive saved, and on the phone a populated worlds list
+pushed "+ NEW WORLD" below the fold, so the next drive's boot check failed (2026-12-09). Leave it off a later phase
+("reopen") that reads what the first one saved.
 
 Never point it at the owner's APPDATA: use a project copy with its own config/name (SESSION_HANDOFF.md).
 """
@@ -93,9 +98,13 @@ def scratch_shell(dll, root):
     return proj
 
 
-def drive_shell(godot, form, script, dll, root, out, timeout=90):
-    """TP-2: run `script` (res://, `func run(ctx)`) against the real shell in the given form. Returns (status, lines)."""
+def drive_shell(godot, form, script, dll, root, out, timeout=90, fresh=False):
+    """TP-2: run `script` (res://, `func run(ctx)`) against the real shell in the given form. Returns (status, lines).
+    `fresh` empties the scratch APPDATA/LOCALAPPDATA first (never anything outside `root`)."""
     proj = scratch_shell(dll, root)
+    if fresh:
+        for d in ("appdata", "localappdata"):
+            shutil.rmtree(pathlib.Path(root) / d, ignore_errors=True)
     env = {"APPDATA": str(pathlib.Path(root) / "appdata"), "LOCALAPPDATA": str(pathlib.Path(root) / "localappdata")}
     env["CARTALITH_CONFIG_PATH"] = str(pathlib.Path(root) / "appdata" / "cartalith_settings.cfg")  # DccSettings.CONFIG_PATH seam
     for v in (env["APPDATA"], env["LOCALAPPDATA"]): pathlib.Path(v).mkdir(exist_ok=True)
@@ -144,8 +153,9 @@ if __name__ == "__main__":
         ap = argparse.ArgumentParser(); ap.add_argument("godot"); ap.add_argument("--shell", choices=FORMS); ap.add_argument("script")
         ap.add_argument("--dll", required=True); ap.add_argument("--out", required=True); ap.add_argument("--root", default="C:/cw/drive_scratch")
         ap.add_argument("--timeout", type=int, default=90)
+        ap.add_argument("--fresh", action="store_true")
         n = ap.parse_args(a)
-        st, lines = drive_shell(n.godot, n.shell, n.script, n.dll, n.root, n.out, n.timeout)
+        st, lines = drive_shell(n.godot, n.shell, n.script, n.dll, n.root, n.out, n.timeout, n.fresh)
         print(st["status"], st.get("error", "")); print(*lines, sep="\n")
         sys.exit(0 if st["status"] == "completed" and not any("FAIL" in l or "SCRIPT ERROR" in l for l in lines) else 1)
     else:

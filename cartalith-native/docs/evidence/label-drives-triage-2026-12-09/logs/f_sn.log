@@ -1,0 +1,39 @@
+completed 
+form phone canvas (393.0, 852.0) touch=true phase=
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   pin names drawn 19 (19 with a key, 180 in the label pass), picked { "key": "settlement|Haldvannholvnordfjord|936.58|597.50", "box": [P: (149.1964, 368.5066), S: (96.0, 11.70001)], "i": 16, "text": "Haldvannholvnordfjord", "culled": false }
+ok    setup: a settlement name is drawn by its pin in the reachable map
+ok    N1 a click on a settlement name's text selects the name  -- selected 'settlement|Haldvannholvnordfjord|936.58|597.50', wanted 'settlement|Haldvannholvnordfjord|936.58|597.50'
+ok    N1b ... and does not start a New label (no hand-placed label made, no name prompt)
+ok    N1c ... and does not select the pin  -- {  }
+ok    N2 its form (the text field) is on screen
+ok    N3 typing renames the label  -- Zorkmere
+ok    N3b ... the pin draws the new name  -- { "key": "settlement|Haldvannholvnordfjord|936.58|597.50", "box": [P: (172.175, 368.5067), S: (39.0, 11.70001)], "i": 16, "text": "Zorkmere" }
+ok    N3c ... and the settlement keeps its own name  -- Haldvannholvnordfjord -> Haldvannholvnordfjord
+ok    N4a the renamed name is drawn, clear of the controls over the map  -- [P: (172.175, 368.5067), S: (39.0, 11.70001)] in [P: (24.0, 24.0), S: (345.0, 552.0)]
+   dragging from (181.925, 374.3567) onto (251.925, 404.3567) (-)
+   sheet before the drag: peek
+   camera offset after press, each move, release, settle: [(0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0)] (sheet peek)
+ok    N4 a drag on it moves it  -- 936.576800 -> 1073.92636768448
+ok    N4b ... and the map did not pan  -- (0.0, 0.0)
+ok    N4c ... and the pin draws it where it was dropped, even on another name  -- [P: (232.425, 398.5067), S: (39.0, 11.70001)], dropped at (251.925, 404.3567)
+ok    N5a the form has a size slider
+ok    N5 dragging the size slider resizes it  -- 13.000000 -> 48.0
+ok    N5b ... and the pin draws it bigger  -- 11.7 -> 62.4 px
+ok    N6a the form's Hide button is on screen
+ok    N6 Hide hides it
+ok    N6b ... and the pin no longer draws it  -- {  }
+ok    N6c the form now offers Show  -- SHOW
+ok    N6d Show brings it back, drawn
+ok    save: File > Save project opens
+ok    setup: the save dialog points at the scratch app storage
+ok    save: the save dialog offers Save
+ok    save: the world is saved  -- C:/cw/lbl2_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_778750.ctl
+settlement names drive (phone, edit): 31 checks, 0 failure(s)
+exit 0

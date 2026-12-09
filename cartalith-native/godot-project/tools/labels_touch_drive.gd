@@ -460,17 +460,39 @@ func _hand_leg() -> void:
 		await _frames(6)
 
 
+## Screen centre of the box the overlay draws generated row `key` in (its live-cull shift included), where a person taps
+## the name; the anchor `cell` on screen if the overlay holds no such row this frame.
+func _drawn_centre(key: String, cell: Vector2) -> Vector2:
+	var rect: Rect2 = _ov._displayed_rect()
+	for lb: Dictionary in _ov._labels:
+		if String(lb.get("key", "")) == key and not _ov._label_hidden(lb):
+			return (_ov.get_global_transform_with_canvas() * _ov._label_local_box(lb, rect)).get_center()
+	return _screen(cell)
+
+
 func _auto_leg() -> void:
 	_ctx.log("== generated label ==")
 	var best := {}
 	var best_d := 0.0
-	var all: Array = _bridge.auto_label_list()
-	var gw := float(_bridge.grid_size().x)
-	var gh := float(_bridge.grid_size().y)
+	## The candidates are the generated names the overlay DRAWS (its `_labels` rows, the skips its draw makes), not the
+	## engine's `auto_label_list()`: that list also holds `settlement` rows, whose anchor is the pin (the pin draws the name
+	## beside it) and rows the live collision cull or the zoom gate did not draw. Tapping such an anchor lands on whatever is
+	## drawn there, a region's name on top of the pins (2026-12-09: the drive picked "Dundunbrakthornridge", a settlement row,
+	## and the tap rightly selected "Crungarnridge Province", the region name drawn over it). `_label_hidden` already drops
+	## `settlement` rows (`_label_below_lod`: the pin draws that name). A name laid along a line is left out: its glyphs are
+	## not at its anchor.
+	var all: Array = []
+	var rect0: Rect2 = _ov._displayed_rect()
+	var interior0: Rect2 = _ov._interior_rect(rect0)
+	for lb: Dictionary in _ov._labels:
+		if not bool(lb.get("generated", false)) or not lb.has("key") 				or String(lb["text"]).is_empty() or _ov._label_hidden(lb) or lb.has(_ov.LIVE_LINE_KEY):
+			continue
+		if interior0.has_point(_ov._point_to_screen(Vector2(lb["x"], lb["y"]), rect0)):
+			all.append(lb)
 	for d in all:
 		var c := Vector2(float(d["x"]), float(d["y"]))
-		if c.x < gw * 0.3 or c.x > gw * 0.7 or absf(c.y - gh * 0.5) > gh * 0.12:
-			continue   # mid-plate, so the view can be centred on it (the camera is held to cover the map)
+		## No mid-plate filter: on this 256 x 160 world the view draws only a handful of names (4 on the tablet). The tap
+		## goes to the drawn box wherever the held camera leaves it, and G1 checks that box is on screen.
 		var nearest := 1e9
 		for o in all:
 			if o != d:
@@ -485,15 +507,17 @@ func _auto_leg() -> void:
 			await _ctx.wait(0.6)
 		_app.viewport.move_view_to(float(best["x"]), float(best["y"]))
 		await _ctx.wait(0.3)
-	_check("setup: a generated label is centred in the view", not best.is_empty(), str(all.size()))
+	_check("setup: a drawn generated label is picked", not best.is_empty(), str(all.size()))
 	if best.is_empty():
 		return
 	var key := String(best["key"])
 	var name0 := String(best["text"])
 	var x0 := float(best["x"])
 	var y0 := float(best["y"])
-	var p0 := _screen(Vector2(x0, y0))
+	var p0 := _drawn_centre(key, Vector2(x0, y0))
 	await _shot("auto_0_before")
+	_check("setup: its drawn box centre is on the map", (_app.viewport as Control).get_global_rect().has_point(p0), str(p0))
+	_ctx.log("   picked %s '%s' at (%.1f, %.1f)" % [String(best.get("class", "")), String(best["key"]), x0, y0])
 	# select
 	await _tap(p0)
 	_check("G1 a tap on a generated label selects it", _carto._auto_sel == key, _carto._auto_sel)
@@ -512,7 +536,7 @@ func _auto_leg() -> void:
 	await _frames(10)
 	# move
 	var cam0 := _cam()
-	p0 = _screen(Vector2(float(_bridge.auto_label_get(key)["x"]), float(_bridge.auto_label_get(key)["y"])))
+	p0 = _drawn_centre(key, Vector2(float(_bridge.auto_label_get(key)["x"]), float(_bridge.auto_label_get(key)["y"])))
 	await _drag(p0, p0 + Vector2(60.0, 25.0))
 	var g: Dictionary = _bridge.auto_label_get(key)
 	_check("G4 a drag on the selected generated label moves it (override stored)", absf(float(g.get("x", x0)) - x0) > 1.0 and bool(g.get("edited", false)), str(g.get("x")))

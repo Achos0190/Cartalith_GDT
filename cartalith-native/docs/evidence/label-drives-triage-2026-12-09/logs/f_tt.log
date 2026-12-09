@@ -1,0 +1,31 @@
+completed 
+form phone canvas (393.0, 852.0) touch=true phase=
+ok    boot: the worlds list shows + NEW WORLD
+ok    setup: a 40 km world exists  -- (256, 164)
+ok    setup: settlements with a name row exist
+   zoom_to_town 2: layout false, in draw list false, alpha 1.0, town box width ~-1 px (title needs 480), zoom 64.0
+   candidate 2 'Ghalbahrghaltazdune': title drawn false at zoom 64.0
+   zoom_to_town 5: layout true, in draw list true, alpha 1.0, town box width ~12 px (title needs 480), zoom 64.0
+   candidate 5 'Saesaesilvelrest': title drawn true at zoom 64.0
+ok    setup: zoomed in on Saesaesilvelrest until its town plan draws a title  -- zoom 64.0
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   town 5 'Saesaesilvelrest', key 'settlement|Saesaesilvelrest|200.40|41.67', title box [P: (-231.2441, 160.3027), S: (512.6475, 49.64748)], map area [P: (24.0, 24.0), S: (345.0, 552.0)]
+ok    T0 the title is drawn (cream lettering under its box)  -- 1008 px
+FAIL  T0b ... its text is in the reachable map, clear of the controls  -- [P: (-231.2441, 160.3027), S: (512.6475, 49.64748)] in [P: (24.0, 24.0), S: (345.0, 552.0)]
+FAIL  T1 a click on the title selects the settlement's name  -- selected '', wanted 'settlement|Saesaesilvelrest|200.40|41.67'
+ok    T1b ... and starts no New label, and does not select the pin  --  {  }
+FAIL  T2 a drag on the title moves the name  -- 200.404000 -> 200.404
+ok    T2b ... the map did not pan  -- (0.0, 0.0)
+FAIL  T2c ... and the title is drawn centred where it was dropped  -- [P: (-231.2441, 160.3027), S: (512.6475, 49.64748)], dropped at (101.9767, 294.3509)
+FAIL  T2d ... with its lettering on screen there, and little left at the old place  -- 1008 at the new box, 1008 at the old
+FAIL  T3a the form has a size slider
+FAIL  T4a the form's Hide button is on screen
+ok    save: File > Save project opens
+ok    setup: the save dialog points at the scratch app storage
+ok    save: the save dialog offers Save
+ok    save: the world is saved  -- C:/cw/lbl2_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_483920.ctl
+town title drive (phone, edit): 22 checks, 7 failure(s)
+exit 1

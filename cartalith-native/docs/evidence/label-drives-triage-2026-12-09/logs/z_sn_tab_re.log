@@ -1,0 +1,29 @@
+completed 
+form tablet canvas (1684.0, 1000.0) touch=true phase=reopen
+ok    setup: the earlier phase left its state
+ok    boot: the welcome card shows Continue without a world
+ok    R1a the welcome card lists the saved world  -- world_812199
+ok    R1 the saved world is open again  -- C:/cw/lbl2_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_812199.ctl
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+ok    R2 the settlement's name row is there  -- settlement|Fjornordstrand|596.64|1171.60
+ok    R2 ... still renamed  -- Zorkmere
+ok    R2 ... still where it was dragged  -- 307.510479417671 vs 307.510479417671
+ok    R2 ... still its new size  -- 42.0 vs 42.0
+ok    R2 ... and shown
+ok    R2 ... and the pin draws it with the new name  -- { "key": "settlement|Fjornordstrand|596.64|1171.60", "box": [P: (362.3764, 612.1887), S: (182.0, 54.59998)], "i": 19, "text": "Zorkmere" }
+ok    R2 ... and the settlement keeps its own name  -- Fjornordstrand vs Fjornordstrand
+ok    R2b a click on the edited name selects it again  -- selected 'settlement|Fjornordstrand|596.64|1171.60'
+ok    R3a the Labels panel shows collision culling
+ok    R3b tap 0 switches collision culling (a labelling pass runs)
+ok    R3b tap 1 switches collision culling (a labelling pass runs)
+ok    R3 the settlement's name row is there  -- settlement|Fjornordstrand|596.64|1171.60
+ok    R3 ... still renamed  -- Zorkmere
+ok    R3 ... still where it was dragged  -- 307.510479417671 vs 307.510479417671
+ok    R3 ... still its new size  -- 42.0 vs 42.0
+ok    R3 ... and shown
+ok    R3 ... and the pin draws it with the new name  -- { "key": "settlement|Fjornordstrand|596.64|1171.60", "box": [P: (362.3764, 612.1887), S: (182.0, 54.59998)], "i": 19, "text": "Zorkmere" }
+ok    R3 ... and the settlement keeps its own name  -- Fjornordstrand vs Fjornordstrand
+settlement names drive (tablet, reopen): 25 checks, 0 failure(s)
+exit 0

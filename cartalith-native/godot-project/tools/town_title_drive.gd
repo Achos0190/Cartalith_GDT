@@ -13,6 +13,7 @@ extends RefCounted
 ## Mutants: `cartalith-native/tools/town_title_mutants.py`.
 ## Run: python -I cartalith-native/tools/fennara_drive.py GODOT --shell desktop|tablet|phone res://tools/town_title_drive.gd
 ##        --dll DLL --out DIR --root C:/cw/<root> --timeout 900   (env TT_SHOTS, TT_PHASE)
+##        Add --fresh on the first phase (a clean scratch worlds list; a phone list of earlier saves hides "+ NEW WORLD").
 
 const STATE_FILE := "user://tt_drive_state.json"   ## what one phase did, for the next (user:// is the scratch APPDATA)
 const LOOK := "res://shell/urban_layout_look.gd"
@@ -497,11 +498,14 @@ func _save_project() -> String:
 	var opened: bool = await DriveCtx.menu_open(_ctx, "File", "Save project")
 	_check("save: File > Save project opens", opened)
 	await _ctx.wait(1.0)
+	## set-up: the dialog lands in USERPROFILE, so point it at the scratch app storage first (DriveCtx.scratch_save_dir)
+	var scratch: bool = (await DriveCtx.scratch_save_dir(_ctx)) > 0
+	_check("setup: the save dialog points at the scratch app storage", scratch)
 	await _shot("save_dialog")
 	var sv := await _wait_entry(func(e): return e["class"].contains("Button") and e["enabled"] \
 		and str(e["text"]).strip_edges().to_lower() in ["save", "replace"], 10.0)
 	_check("save: the save dialog offers Save", not sv.is_empty())
-	if not sv.is_empty():
+	if scratch and not sv.is_empty():   # never press Save while the dialog points outside the scratch APPDATA
 		await _tap(_centre(sv))
 	var end := Time.get_ticks_msec() + 120000
 	while Time.get_ticks_msec() < end and String(_app.current_project_path) == "":

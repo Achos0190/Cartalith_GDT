@@ -1,0 +1,17 @@
+completed 
+form tablet canvas (1684.0, 1000.0) touch=true phase=reopen
+ok    setup: the earlier phase left its state
+ok    boot: the welcome card shows Continue without a world
+ok    R1a the welcome card lists the saved world  -- world_483920
+ok    R0 the saved world is open again  -- C:/cw/lbl2_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_483920.ctl
+ok    R1a the name's row survived the save with its edits  -- { "x": 220.827607304217, "y": 86.384812688253, "text": "Ennethalmiradell", "angle": 0.0, "arc": 0.0, "size": 42.0, "size_mode": "fixed", "font": "Georgia, serif", "color": "#a9adb0", "weight": 24804.0, "key": "settlement|Ennethalmiradell|221.58|87.50", "class": "settlement", "hidden": false, "edited": true }
+   zoom_to_town 6: layout true, in draw list true, alpha 1.0, town box width ~9 px (title needs 480), zoom 64.0
+ok    R1 zoomed in on the town, its plan draws a title
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+ok    R2 the title is drawn centred where it was dropped, after reopening  -- [P: (311.0742, 230.3164), S: (775.0, 67.0)], wanted centre (698.5742, 263.8164)
+ok    R2b ... with its lettering on screen  -- 4555 px
+ok    R3 a click on the reopened title selects the name  -- selected 'settlement|Ennethalmiradell|221.58|87.50'
+town title drive (tablet, reopen): 12 checks, 0 failure(s)
+exit 0

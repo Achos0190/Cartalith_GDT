@@ -1,0 +1,38 @@
+completed 
+form tablet canvas (1684.0, 1000.0) touch=true phase=
+ok    boot: the welcome card shows Continue without a world
+ok    File > New world opens
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+   pin names drawn 21 (21 with a key, 221 in the label pass), picked { "key": "settlement|Fjornordstrand|596.64|1171.60", "box": [P: (634.5472, 812.1665), S: (62.0, 11.70001)], "i": 19, "text": "Fjornordstrand", "culled": true }
+ok    setup: a settlement name is drawn by its pin in the reachable map
+ok    N1 a click on a settlement name's text selects the name  -- selected 'settlement|Fjornordstrand|596.64|1171.60', wanted 'settlement|Fjornordstrand|596.64|1171.60'
+ok    N1b ... and does not start a New label (no hand-placed label made, no name prompt)
+ok    N1c ... and does not select the pin  -- {  }
+ok    N2 its form (the text field) is on screen
+ok    N3 typing renames the label  -- Zorkmere
+ok    N3b ... the pin draws the new name  -- { "key": "settlement|Fjornordstrand|596.64|1171.60", "box": [P: (634.5472, 812.1665), S: (39.0, 11.70001)], "i": 19, "text": "Zorkmere" }
+ok    N3c ... and the settlement keeps its own name  -- Fjornordstrand -> Fjornordstrand
+ok    N4a the renamed name is drawn, clear of the controls over the map  -- [P: (634.5472, 812.1665), S: (39.0, 11.70001)] in [P: (392.0, 188.0), S: (948.0, 707.0)]
+   dragging from (644.2972, 818.0165) onto (453.3763, 639.4886) (Qiromarrest)
+   camera offset after press, each move, release, settle: [(0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0)] (sheet -)
+ok    N4 a drag on it moves it  -- 596.637827 -> 307.510479417671
+ok    N4b ... and the map did not pan  -- (0.0, 0.0)
+ok    N4c ... and the pin draws it where it was dropped, even on another name  -- [P: (433.8764, 633.6387), S: (39.0, 11.70001)], dropped at (453.3763, 639.4886)
+ok    N5a the form has a size slider
+ok    N5 dragging the size slider resizes it  -- 13.000000 -> 42.0
+ok    N5b ... and the pin draws it bigger  -- 11.7 -> 54.6 px
+ok    N6a the form's Hide button is on screen
+ok    N6 Hide hides it
+ok    N6b ... and the pin no longer draws it  -- {  }
+ok    N6c the form now offers Show  -- Show
+ok    N6d Show brings it back, drawn
+ok    save: File > Save project opens
+ok    setup: the save dialog points at the scratch app storage
+ok    save: the save dialog offers Save
+ok    save: the world is saved  -- C:/cw/lbl2_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_812199.ctl
+settlement names drive (tablet, edit): 31 checks, 0 failure(s)
+exit 0

@@ -1,0 +1,30 @@
+completed 
+form phone canvas (393.0, 852.0) touch=true phase=reopen
+ok    setup: the earlier phase left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_778750
+ok    R1 the saved world is open again  -- C:/cw/lbl2_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_778750.ctl
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    R2 the settlement's name row is there  -- settlement|Haldvannholvnordfjord|936.58|597.50
+ok    R2 ... still renamed  -- Zorkmere
+ok    R2 ... still where it was dragged  -- 1073.92636768448 vs 1073.92636768448
+ok    R2 ... still its new size  -- 48.0 vs 48.0
+ok    R2 ... and shown
+ok    R2 ... and the pin draws it with the new name  -- { "key": "settlement|Haldvannholvnordfjord|936.58|597.50", "box": [P: (124.9464, 373.1566), S: (208.0, 62.39999)], "i": 16, "text": "Zorkmere" }
+ok    R2 ... and the settlement keeps its own name  -- Haldvannholvnordfjord vs Haldvannholvnordfjord
+ok    R2b a click on the edited name selects it again  -- selected 'settlement|Haldvannholvnordfjord|936.58|597.50'
+ok    R3a the Labels panel shows collision culling
+ok    R3b tap 0 switches collision culling (a labelling pass runs)
+ok    R3b tap 1 switches collision culling (a labelling pass runs)
+ok    R3 the settlement's name row is there  -- settlement|Haldvannholvnordfjord|936.58|597.50
+ok    R3 ... still renamed  -- Zorkmere
+ok    R3 ... still where it was dragged  -- 1073.92636768448 vs 1073.92636768448
+ok    R3 ... still its new size  -- 48.0 vs 48.0
+ok    R3 ... and shown
+ok    R3 ... and the pin draws it with the new name  -- { "key": "settlement|Haldvannholvnordfjord|936.58|597.50", "box": [P: (144.175, 373.1567), S: (208.0, 62.39999)], "i": 16, "text": "Zorkmere" }
+ok    R3 ... and the settlement keeps its own name  -- Haldvannholvnordfjord vs Haldvannholvnordfjord
+settlement names drive (phone, reopen): 26 checks, 0 failure(s)
+exit 0

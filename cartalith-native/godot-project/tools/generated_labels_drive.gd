@@ -23,6 +23,7 @@ extends RefCounted
 ## Mutants that must turn it red: `cartalith-native/tools/generated_labels_mutants.py`.
 ## Run: python -I cartalith-native/tools/fennara_drive.py GODOT --shell desktop|tablet|phone res://tools/generated_labels_drive.gd
 ##        --dll DLL --out DIR --root C:/cw/<root> --timeout 900   (env GLBL_SHOTS, GLBL_PHASE)
+##        Add --fresh on the first phase (a clean scratch worlds list; a phone list of earlier saves hides "+ NEW WORLD").
 
 const NEW_NAME := "Zorkmere"
 const STATE_FILE := "user://glbl_drive_state.json"   ## what phase "edit" did, for phase "reopen" (user:// is the scratch APPDATA)
@@ -367,7 +368,9 @@ func _map_area() -> Rect2:
 	if _form == "phone" and _app.get("_phone_sheet_col") != null:
 		var top: float = DriveCtx.rect_of(_app._phone_sheet_col).position.y
 		# and above the tool strip's chip ("LABEL", its hint beside it), which floats over the map's foot
-		for e in _entries(func(e): return str(e["text"]).begins_with("Tap ") and e["rect"][1] > r.position.y + r.size.y * 0.5):
+		## below the map's top quarter: on the 450 x 975 phone the chip sits at 41 % of the map's height (2026-12-09), so the
+		## old "lower half" test missed it and a name under the chip counted as in reach
+		for e in _entries(func(e): return str(e["text"]).begins_with("Tap ") and e["rect"][1] > r.position.y + r.size.y * 0.25):
 			top = minf(top, float(e["rect"][1]) - 30.0)
 		r.size.y = minf(r.size.y, top - r.position.y)
 	return r.grow(-24.0)
@@ -474,6 +477,12 @@ func _free_at(p: Vector2, chrome: Array) -> bool:
 	return true
 
 
+## True when a finger at screen point `p` lands on the map: inside the reachable map and on no button or panel over it
+## (the zoom buttons float over the map's lower right; 2026-12-09, a name under them on the 450 x 975 phone).
+func _reachable(p: Vector2) -> bool:
+	return _map_area().has_point(p) and _free_at(p, _chrome_rects())
+
+
 ## A point on the drawn name a person clicks: on the text, a quarter of the way in from its left end.
 func _on_text(box: Rect2) -> Vector2:
 	return Vector2(box.position.x + box.size.x * 0.25, box.get_center().y)
@@ -537,8 +546,18 @@ func _edit_leg() -> void:
 	await _ctx.wait(0.5)
 	await _shot("04_renamed")
 	# G4 move: drag the drawn name (re-read: the rename changed its width)
-	if _form == "phone" and not _map_area().has_point(_on_text(_drawn_box(key))):
+	if _form == "phone" and not _reachable(_on_text(_drawn_box(key))):
 		await _sheet_to("peek")   # the selecting tap raised the sheet over the name; a finger pulls it back down
+	if _form == "phone" and not _reachable(_on_text(_drawn_box(key))):
+		## Set-up (2026-12-09, seed 275794 on the 393 x 852 phone): at peek the name still sat under the tool strip's
+		## "LABEL / Tap to place a label" chip, so the drag pressed the chip, not the name. A person pans the map first: a
+		## finger on bare map at the reachable area's foot (well away from the name, which is below it) drags the name up
+		## into reach. The camera is read after this, so G4b still measures only the label drag.
+		var area := _map_area()
+		var from := Vector2(area.get_center().x, area.end.y - 12.0)
+		_log("   the name is under the phone's chrome: panning it into reach")
+		await _drag(from, from + Vector2(0.0, area.get_center().y - _on_text(_drawn_box(key)).y), 12)
+		await _ctx.wait(0.8)
 	var cam0: Vector2 = _app.viewport._camera.position
 	var x0 := float(_bridge.auto_label_get(key).get("x", 0.0))
 	var b := _drawn_box(key)
@@ -548,9 +567,14 @@ func _edit_leg() -> void:
 	var onto := _other_drawn(key)
 	var to: Vector2 = (onto["box"] as Rect2).get_center() if not onto.is_empty() else at + Vector2(70.0, 30.0)
 	_log("   dragging onto %s" % str(onto.get("key", "(no other name in reach: +70,+30)")))
+	## What the Label tool's grab test will read at the press (`_label_touch_grab`: the drawn label under the finger must
+	## be the selected one), for G4's failure detail.
+	var req: Dictionary = _ov.request_at(_ov.get_global_transform_with_canvas().affine_inverse() * at, "touch")
+	var under := "" if req.is_empty() else String(_ov.generated_label_key_at(float(req["gx"]), float(req["gy"])))
+	var grab: bool = _touch and bool(_carto._label_touch_grab(at))
 	await _drag(at, to, 12)
 	var g: Dictionary = _bridge.auto_label_get(key)
-	_check("G4 a drag on it moves it", absf(float(g.get("x", x0)) - x0) > 1.0, "%f -> %s" % [x0, str(g.get("x"))])
+	_check("G4 a drag on it moves it", absf(float(g.get("x", x0)) - x0) > 1.0, "%f -> %s; pressed at %s, drawn there '%s', grab %s" % [x0, str(g.get("x")), str(at), under, str(grab)])
 	_check("G4b ... and the map did not pan", (_app.viewport._camera.position as Vector2).distance_to(cam0) < 1.0,
 		str((_app.viewport._camera.position as Vector2) - cam0))
 	await _frames(4)
@@ -603,11 +627,14 @@ func _edit_leg() -> void:
 	var opened: bool = await DriveCtx.menu_open(_ctx, "File", "Save project")
 	_check("G7a File > Save project opens", opened)
 	await _ctx.wait(1.0)
+	## set-up: the dialog lands in USERPROFILE, so point it at the scratch app storage first (DriveCtx.scratch_save_dir)
+	var scratch: bool = (await DriveCtx.scratch_save_dir(_ctx)) > 0
+	_check("setup: the save dialog points at the scratch app storage", scratch)
 	await _shot("09_save_dialog")
 	var sv := await _wait_entry(func(e): return e["class"].contains("Button") and e["enabled"] \
 		and str(e["text"]).strip_edges().to_lower() in ["save", "replace"], 10.0)
 	_check("G7b the save dialog offers Save", not sv.is_empty())
-	if not sv.is_empty():
+	if scratch and not sv.is_empty():   # never press Save while the dialog points outside the scratch APPDATA
 		await _tap(_centre(sv))
 	var end := Time.get_ticks_msec() + 120000
 	while Time.get_ticks_msec() < end and String(_app.current_project_path) == "":
@@ -662,6 +689,22 @@ func _row(key: String) -> Dictionary:
 	return {}
 
 
+
+## Set-up, not under test (2026-12-09, phone 393 x 852): a reopened world opens at its own view, which can leave the edited
+## name off the screen (seed 921267: its box began at x = -135) or under the sheet, so the tap that R2b makes would land on
+## nothing. Pans the camera (`ViewportHost.move_view_to`, as a person would pan) so the name's drawn box centre sits in the
+## middle of the reachable map. Never selects or edits; a box already in reach is left alone.
+func _bring_into_reach(key: String) -> void:
+	var bx := _drawn_box(key)
+	var area := _map_area()
+	if bx.size.x <= 0.0 or area.has_point(_on_text(bx)):
+		return
+	var rect: Rect2 = _ov._displayed_rect()
+	var g: Dictionary = _ov._grid_point(_ov.get_global_transform_with_canvas().affine_inverse() * bx.get_center(), rect, rect)
+	_log("   the edited name is out of reach at %s: moving the view to it" % str(bx))
+	_app.viewport.move_view_to(float(g["gx"]), float(g["gy"]), (_app.viewport as Control).get_global_transform_with_canvas().affine_inverse() * area.get_center())
+	await _ctx.wait(0.8)
+
 func _reopen_leg() -> void:
 	var f := FileAccess.open(STATE_FILE, FileAccess.READ)
 	_check("setup: phase edit left its state", f != null)
@@ -680,6 +723,7 @@ func _reopen_leg() -> void:
 	# R3 regenerate the labels: collision culling off, then on (each re-runs the labelling pass)
 	# a click on the edited name selects it again and opens its form in the Labels category, where the toggle is
 	var key := String(st["key"])
+	await _bring_into_reach(key)
 	var bx := _drawn_box(key)
 	if bx.size.x > 0.0:
 		await _tap(_on_text(bx))

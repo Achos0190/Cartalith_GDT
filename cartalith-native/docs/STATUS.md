@@ -968,6 +968,48 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Label drives on the phone: triage of the pre-existing failures (a) and (b) (2026-12-09)
+
+- **(b) `labels_touch_drive.gd` G1/G3/G4/G5c/G6c: the drive, not the shell.** It chose its target from the engine's
+  `auto_label_list()`, which also holds `settlement` rows (anchored on the pin; the pin draws the name beside it) and rows
+  the live cull did not draw. Measured on the tablet: it picked the settlement row "Dundunbrakthornridge" and tapped its
+  anchor, where the overlay draws the region name "Crungarnridge Province" over the pins, so the tap rightly selected the
+  region (`MapOverlay._drawn_label_rows_at` walks `_labels` last-drawn first; the top layer draws labels after the pins,
+  `_draw_top_chunk`, so the pick already follows draw order). `_auto_leg` now picks from the overlay's drawn generated rows
+  (no `settlement`, no line-laid name) and taps the drawn box's centre (`_drawn_centre`). Green on tablet 1700 x 1000, phone
+  393 x 852 and desktop (0 failures each); the old candidate source was red on the tablet (5 FAILs, the row's own list).
+  No shell change, so desktop mouse picking is unchanged.
+- **(a) the five label drives on the phone.** Not reproduced as described on a clean scratch: `generated_labels` reached
+  "New World offers its generate button" and passed on 393 x 852 and 450 x 975. What was wrong:
+  - **Saves went to the owner's home folder.** The save dialog lands in `DccBrowseDialog.home_dir()` (USERPROFILE), and
+    drives never override USERPROFILE, so `generated_labels` G7 wrote `C:/Users/Vincent/world_<seed>.ctl` (this run's file
+    deleted at once). New `DriveCtx.scratch_save_dir` points the open dialog at `user://` (the scratch APPDATA) before Save;
+    `generated_labels`, `settlement_names`, `stale_cue` and `town_title` call it and refuse to press Save if it moved no
+    dialog. Several older `world_*.ctl` in the home folder (2026-12-08 and before) may be earlier drive runs; not touched.
+  - **Isolation:** `fennara_drive.py --fresh` empties the root's scratch APPDATA and LOCALAPPDATA before the launch; pass it on a
+    drive's first phase (each drive's Run line says so). Measured: with five saved worlds the phone list pushed
+    "+ NEW WORLD" below the fold (`town_title` reopen's boot check red).
+  - Drive fixes the phone runs then reached: `generated_labels` G4 pressed a name lying under the tool strip's chip or the
+    zoom buttons (`_map_area` counted the chip only in the lower half; `_reachable` now also refuses chrome, and the name is
+    panned into reach); `settlement_names` and `generated_labels` R2b tapped a reopened name off the screen (box at x = -135;
+    `_bring_into_reach` moves the view to it first); `hand_labels` H1-H3 placed on a Peak's pin, whose phone card then
+    covered the map (`_free_point` now skips points on a pin or icon, `_on_mark`, in `hand_labels`, `stale_cue` and
+    `settlement_names`; the same cover made `stale_cue`'s phone MENU find no `File` row twice).
+- **Results, phone 393 x 852** (fresh first phase, then reopen): `generated_labels` edit 30 and reopen 27 checks, 0 failures;
+  `hand_labels` 16, 0; `settlement_names` edit 31 and reopen 26, 0; `stale_cue` edit 13, 0, reopen 3 failures (T1/T2/S2,
+  below); `town_title` edit 7 failures and reopen 2 (below). Tablet 1700 x 1000, the same drives: all green but
+  `town_title` T0b (the row's known (e)). Seeds are New World's random ones, so the set-up branches added are exercised only
+  when a world puts a name or pin there.
+- **Findings routed, not fixed** (`OUTSTANDING_WORK.md`): `stale_cue` reopen T1 on the phone (a finger drag with Sculpt
+  armed adds no stamp; green on the tablet); `town_title` on the phone (the title is drawn 512 px wide on a 393 px screen,
+  off its left edge, so T0b-T4 and reopen R2/R3 cannot press it).
+- **Mutants** (exact literal, restored in `finally`; `docs/evidence/label-drives-triage-2026-12-09/`): M1
+  `DriveCtx.scratch_save_dir` moving no dialog, KILLED on the tablet (`stale_cue` "setup: the save dialog points at the
+  scratch app storage" red, Save not pressed, no file in the home folder); M2 `labels_touch` taking undrawn rows back
+  (`_label_hidden` dropped from the candidate filter), KILLED on the tablet (G1, G2, G4-G7 red). The (b) fix's other red
+  arm is the unmodified drive (5 FAILs). An earlier M2 (an explicit `settlement` exclusion) SURVIVED: `_label_hidden`
+  already drops those rows (`_label_below_lod`), so the clause was deleted.
+
 ### Ruling JW: river names readable on mobile and named in the view from x4 (2026-12-08)
 
 - **Built.** From camera zoom 4 (`map_overlay.gd` `RIVER_LABEL_VIEW_ZOOM`, the readout's 400 %) a named river's name is
