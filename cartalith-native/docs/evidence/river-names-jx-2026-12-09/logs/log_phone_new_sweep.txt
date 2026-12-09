@@ -1,0 +1,153 @@
+completed 
+form phone_new canvas (450.0, 975.0) phone true unit 1.092 seed 51203 grid ["2048", "1311"] switch true rows 232
+pivots [(1298.929, 821.6581), (614.3196, 17.95625), (1218.586, 1174.302)]
+zoom 2.000 (goal 2.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 163.3 px local, name 64.9 px local (places 0, in view 0, on a kept box 0, on a mark 0), no free place
+RIVERS phone_new_v0 x2 zoom=2.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=1 on_town=0 clip=[P: (0.0, 0.0), S: (0.0, 0.0)]
+SIZE phone_new_v0 x2 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_v0 x2 continental drawn=6 em_screen=16.0 unit=1.092
+GEN phone_new_v0 x2 region drawn=4 em_screen=19.0 unit=1.092
+GEN phone_new_v0 x2 water drawn=1 em_screen=16.0 unit=1.092
+ok    x2: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x2: below RIVER_LABEL_VIEW_ZOOM the whole-run rule stands (no view clip)  -- [P: (0.0, 0.0), S: (0.0, 0.0)]
+zoom 4.000 (goal 4.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 163.3 px local, name 32.5 px local (places 22, in view 22, on a kept box 14, on a mark 7)
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+RIVERS phone_new_v0 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=1 on_town=0 clip=[P: (227.951, 401.4042), S: (112.5, 243.75)]
+SIZE phone_new_v0 x4 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_v0 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_v0 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_v0 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_v0 x4 landmark drawn=3 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x4: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+zoom 6.000 (goal 6.0)
+   in view The Lucnovvalica (key water|The Lucnovvalica|1353.50|820.50): run 61.1 px local, name 27.4 px local (places 0, in view 0, on a kept box 0, on a mark 0), no free place
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 60.9 px local, name 21.6 px local (places 46, in view 41, on a kept box 23, on a mark 24)
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+   placed The Sevtibum key water|The Sevtibum|1233.50|906.50 on screen true
+RIVERS phone_new_v0 x6 zoom=6.000 eligible=1 named_on_screen=1 placed=2 off_screen=0 visible=2 on_town=0 clip=[P: (247.8287, 442.7107), S: (75.0, 162.5)]
+SIZE phone_new_v0 x6 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_v0 x6 continental drawn=6 em_screen=48.0 unit=1.092
+GEN phone_new_v0 x6 region drawn=6 em_screen=19.0 unit=1.092
+GEN phone_new_v0 x6 water drawn=4 em_screen=48.0 unit=1.092
+GEN phone_new_v0 x6 landmark drawn=4 em_screen=17.0 unit=1.092
+ok    x6: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x6: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+zoom 4.000 (goal 4.0)
+   in view The Wynfaetaelhollow (key water|The Wynfaetaelhollow|719.50|154.50): run 113.6 px local, name 53.1 px local (places 0, in view 0, on a kept box 0, on a mark 0), no free place
+RIVERS phone_new_v1 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=1 on_town=0 clip=[P: (93.76697, 243.1943), S: (112.5, 243.75)]
+SIZE phone_new_v1 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_v1 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_v1 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_v1 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_v1 x4 landmark drawn=3 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+zoom 6.000 (goal 6.0)
+   in view River Revavenwick (key water|River Revavenwick|593.50|34.50): run 72.9 px local, name 29.5 px local (places 32, in view 28, on a kept box 31, on a mark 15)
+   placed River Revavenwick key water|River Revavenwick|593.50|34.50 on screen true
+RIVERS phone_new_v1 x6 zoom=6.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=1 on_town=0 clip=[P: (98.48464, 267.3417), S: (75.00002, 162.5)]
+SIZE phone_new_v1 x6 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_v1 x6 continental drawn=6 em_screen=48.0 unit=1.092
+GEN phone_new_v1 x6 region drawn=6 em_screen=19.0 unit=1.092
+GEN phone_new_v1 x6 water drawn=4 em_screen=48.0 unit=1.092
+GEN phone_new_v1 x6 landmark drawn=4 em_screen=17.0 unit=1.092
+ok    x6: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x6: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+zoom 4.000 (goal 4.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 163.3 px local, name 32.5 px local (places 22, in view 22, on a kept box 14, on a mark 7)
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+RIVERS phone_new_v2 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=1 on_town=0 clip=[P: (198.3285, 454.3293), S: (112.5, 243.75)]
+SIZE phone_new_v2 x4 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_v2 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_v2 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_v2 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_v2 x4 landmark drawn=3 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x4: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+zoom 6.000 (goal 6.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 163.3 px local, name 21.6 px local (places 50, in view 50, on a kept box 26, on a mark 26)
+   in view The Galulpaurjuniana (key water|The Galulpaurjuniana|1359.50|1180.50): run 70.5 px local, name 34.9 px local (places 0, in view 0, on a kept box 0, on a mark 0), no free place
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+   placed The Sevtibum key water|The Sevtibum|1233.50|906.50 on screen true
+RIVERS phone_new_v2 x6 zoom=6.000 eligible=1 named_on_screen=1 placed=2 off_screen=0 visible=2 on_town=0 clip=[P: (229.3771, 518.5587), S: (75.0, 162.5)]
+SIZE phone_new_v2 x6 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_v2 x6 continental drawn=6 em_screen=48.0 unit=1.092
+GEN phone_new_v2 x6 region drawn=6 em_screen=19.0 unit=1.092
+GEN phone_new_v2 x6 water drawn=4 em_screen=48.0 unit=1.092
+GEN phone_new_v2 x6 landmark drawn=4 em_screen=17.0 unit=1.092
+ok    x6: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x6: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+TOTAL phone_new x4+x6 eligible=5 named_on_screen=5 off_screen=0 visible=8 on_town=0
+ok    x4/x6: no river name covers a settlement name (Ruling IT item 2, Ruling JX)  -- 0
+zoom 4.000 (goal 4.0)
+SWEEPVIEW phone_new step 0 view [P: (227.306, 409.7143), S: (112.5, 243.75)]
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 163.3 px local, name 32.5 px local (places 22, in view 22, on a kept box 14, on a mark 7)
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+RIVERS phone_new_sweep0 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=1 on_town=0 clip=[P: (227.306, 409.7143), S: (112.5, 243.75)]
+SIZE phone_new_sweep0 x4 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_sweep0 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_sweep0 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_sweep0 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_sweep0 x4 landmark drawn=3 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x4: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+SWEEPVIEW phone_new step 1 view [P: (227.306, 450.3393), S: (112.5, 243.75)]
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 163.3 px local, name 32.5 px local (places 22, in view 22, on a kept box 14, on a mark 7)
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+RIVERS phone_new_sweep1 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=1 on_town=0 clip=[P: (227.306, 450.3393), S: (112.5, 243.75)]
+SIZE phone_new_sweep1 x4 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_sweep1 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_sweep1 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_sweep1 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_sweep1 x4 landmark drawn=3 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x4: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+SWEEPVIEW phone_new step 2 view [P: (227.306, 490.9643), S: (112.5, 243.75)]
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 163.3 px local, name 32.5 px local (places 22, in view 22, on a kept box 14, on a mark 7)
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+RIVERS phone_new_sweep2 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=1 on_town=0 clip=[P: (227.306, 490.9643), S: (112.5, 243.75)]
+SIZE phone_new_sweep2 x4 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_sweep2 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_sweep2 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_sweep2 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_sweep2 x4 landmark drawn=3 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x4: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+SWEEPVIEW phone_new step 3 view [P: (227.306, 531.5893), S: (112.5, 243.75)]
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 163.3 px local, name 32.5 px local (places 22, in view 22, on a kept box 14, on a mark 7)
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+RIVERS phone_new_sweep3 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=1 on_town=0 clip=[P: (227.306, 531.5893), S: (112.5, 243.75)]
+SIZE phone_new_sweep3 x4 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_sweep3 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_sweep3 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_sweep3 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_sweep3 x4 landmark drawn=4 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x4: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+SWEEPVIEW phone_new step 4 view [P: (227.306, 572.2143), S: (112.5, 243.75)]
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 96.9 px local, name 32.5 px local (places 8, in view 8, on a kept box 4, on a mark 4)
+   placed The Tibarcica key water|The Tibarcica|1352.50|982.50 on screen true
+RIVERS phone_new_sweep4 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=1 on_town=0 clip=[P: (227.306, 572.2143), S: (112.5, 243.75)]
+SIZE phone_new_sweep4 x4 em_screen=16.0 cap_screen=11.3 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_sweep4 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_sweep4 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_sweep4 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_sweep4 x4 landmark drawn=4 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+ok    x4: phone river name em >= 15 x unit on screen  -- 16.0 vs 16.4
+SWEEPVIEW phone_new step 5 view [P: (227.306, 612.8393), S: (112.5, 243.75)]
+RIVERS phone_new_sweep5 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=0 on_town=0 clip=[P: (227.306, 612.8393), S: (112.5, 243.75)]
+SIZE phone_new_sweep5 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.092 scale=1.000
+GEN phone_new_sweep5 x4 continental drawn=6 em_screen=32.0 unit=1.092
+GEN phone_new_sweep5 x4 region drawn=5 em_screen=19.0 unit=1.092
+GEN phone_new_sweep5 x4 water drawn=3 em_screen=32.0 unit=1.092
+GEN phone_new_sweep5 x4 landmark drawn=4 em_screen=17.0 unit=1.092
+ok    x4: phone generated names at nominal x form unit on screen (Ruling JX item 2)  -- 0 below
+SWEEP phone_new eligible=5 named_on_screen=5 off_screen=0 on_town=0
+ok    sweep: every river with a free place in the view is named  -- 5 of 5
+ok    sweep: no river name on a settlement name or off screen
+ok    x4/x6: the probe found eligible rivers in view  -- 10
+ok    x4/x6: at least 2 of 3 eligible rivers named with every glyph on screen  -- 10 of 10
+ok    x4/x6: no placed river name has a glyph off screen  -- 0
+river names jw drive phone_new: 0 failing check(s)

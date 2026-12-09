@@ -1,0 +1,154 @@
+completed 
+form tablet_base canvas (1684.0, 1000.0) phone false unit 1.000 seed 51203 grid ["2048", "1311"] switch true rows 232
+pivots [(1298.929, 821.6581), (614.3196, 17.95625), (1218.586, 1174.302)]
+zoom 2.000 (goal 2.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 361.4 px local, name 61.1 px local (places 27, in view 0, on a kept box 12, on a mark 20), no free place
+   in view Ilyennethorn River (key water|Ilyennethorn River|787.50|515.50): run 172.8 px local, name 85.3 px local (places 1, in view 0, on a kept box 0, on a mark 0), no free place
+RIVERS tablet_base_v0 x2 zoom=2.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=2 on_town=0 clip=[P: (0.0, 0.0), S: (0.0, 0.0)]
+SIZE tablet_base_v0 x2 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_v0 x2 continental drawn=6 em_screen=16.0 unit=1.000
+GEN tablet_base_v0 x2 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_v0 x2 water drawn=4 em_screen=16.0 unit=1.000
+GEN tablet_base_v0 x2 landmark drawn=1 em_screen=16.0 unit=1.000
+ok    x2: below RIVER_LABEL_VIEW_ZOOM the whole-run rule stands (no view clip)  -- [P: (0.0, 0.0), S: (0.0, 0.0)]
+zoom 4.000 (goal 4.0)
+   in view The Lucnovvalica (key water|The Lucnovvalica|1353.50|820.50): run 135.2 px local, name 39.1 px local (places 10, in view 10, on a kept box 10, on a mark 6), no free place
+   in view The Sevtibum (key water|The Sevtibum|1233.50|906.50): run 74.9 px local, name 30.3 px local (places 39, in view 39, on a kept box 28, on a mark 19)
+   placed The Sevtibum key water|The Sevtibum|1233.50|906.50 on screen true
+RIVERS tablet_base_v0 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=2 on_town=0 clip=[P: (412.5317, 321.3162), S: (421.0, 250.0)]
+SIZE tablet_base_v0 x4 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_v0 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_v0 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_v0 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_v0 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+zoom 6.000 (goal 6.0)
+   in view The Lucnovvalica (key water|The Lucnovvalica|1353.50|820.50): run 135.2 px local, name 26.1 px local (places 15, in view 15, on a kept box 14, on a mark 7), no free place
+   in view The Marcjunulpica (key water|The Marcjunulpica|1328.50|862.50): run 64.1 px local, name 27.8 px local (places 29, in view 29, on a kept box 29, on a mark 27), no free place
+   placed The Sevtibum key water|The Sevtibum|1233.50|906.50 on screen true
+RIVERS tablet_base_v0 x6 zoom=6.000 eligible=0 named_on_screen=0 placed=1 off_screen=0 visible=2 on_town=0 clip=[P: (487.1942, 367.9496), S: (280.6667, 166.6667)]
+SIZE tablet_base_v0 x6 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_v0 x6 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_v0 x6 water drawn=4 em_screen=48.0 unit=1.000
+GEN tablet_base_v0 x6 landmark drawn=4 em_screen=16.0 unit=1.000
+zoom 4.000 (goal 4.0)
+   in view River Revavenwick (key water|River Revavenwick|593.50|34.50): run 167.7 px local, name 42.4 px local (places 69, in view 69, on a kept box 47, on a mark 64)
+   in view The Delvesmirabrook (key water|The Delvesmirabrook|635.50|48.50): run 95.0 px local, name 47.5 px local (places 14, in view 14, on a kept box 10, on a mark 0)
+   placed River Revavenwick key water|River Revavenwick|593.50|34.50 on screen true
+   placed The Delvesmirabrook key water|The Delvesmirabrook|635.50|48.50 on screen true
+RIVERS tablet_base_v1 x4 zoom=4.000 eligible=2 named_on_screen=2 placed=2 off_screen=0 visible=2 on_town=0 clip=[P: (88.9162, -60.11543), S: (421.0, 250.0)]
+SIZE tablet_base_v1 x4 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_v1 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_v1 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_v1 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_v1 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+zoom 6.000 (goal 6.0)
+   in view The Orenwelavesreach (key water|The Orenwelavesreach|610.50|18.50): run 108.9 px local, name 34.0 px local (places 40, in view 40, on a kept box 18, on a mark 0)
+   in view River Revavenwick (key water|River Revavenwick|593.50|34.50): run 188.9 px local, name 28.3 px local (places 120, in view 120, on a kept box 58, on a mark 76)
+   in view The Delvesmirabrook (key water|The Delvesmirabrook|635.50|48.50): run 95.0 px local, name 31.6 px local (places 31, in view 31, on a kept box 2, on a mark 0)
+   in view River Vesrevwick (key water|River Vesrevwick|591.50|69.50): run 59.9 px local, name 25.6 px local (places 29, in view 29, on a kept box 29, on a mark 1), no free place
+   placed The Orenwelavesreach key water|The Orenwelavesreach|610.50|18.50 on screen true
+   placed River Revavenwick key water|River Revavenwick|593.50|34.50 on screen true
+   placed The Tamavenrevvesmere key water|The Tamavenrevvesmere|625.50|94.50 on screen true
+   placed The Wynfaetaelhollow key water|The Wynfaetaelhollow|719.50|154.50 on screen true
+   placed The Delvesmirabrook key water|The Delvesmirabrook|635.50|48.50 on screen true
+RIVERS tablet_base_v1 x6 zoom=6.000 eligible=3 named_on_screen=3 placed=5 off_screen=0 visible=4 on_town=0 clip=[P: (154.8712, -22.28445), S: (280.6667, 166.6667)]
+SIZE tablet_base_v1 x6 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_v1 x6 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_v1 x6 water drawn=4 em_screen=48.0 unit=1.000
+GEN tablet_base_v1 x6 landmark drawn=3 em_screen=16.0 unit=1.000
+zoom 4.000 (goal 4.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 361.4 px local, name 30.5 px local (places 83, in view 83, on a kept box 58, on a mark 76)
+   in view The Galulpaurjuniana (key water|The Galulpaurjuniana|1359.50|1180.50): run 212.9 px local, name 49.0 px local (places 8, in view 8, on a kept box 5, on a mark 8), no free place
+   in view The Sevtibum (key water|The Sevtibum|1233.50|906.50): run 74.9 px local, name 30.3 px local (places 39, in view 39, on a kept box 28, on a mark 19)
+   placed The Sevtibum key water|The Sevtibum|1233.50|906.50 on screen true
+RIVERS tablet_base_v2 x4 zoom=4.000 eligible=2 named_on_screen=1 placed=1 off_screen=0 visible=3 on_town=0 clip=[P: (370.264, 483.1964), S: (421.0001, 250.0)]
+SIZE tablet_base_v2 x4 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_v2 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_v2 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_v2 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_v2 x4 landmark drawn=3 em_screen=16.0 unit=1.000
+zoom 6.000 (goal 6.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 348.3 px local, name 20.4 px local (places 149, in view 149, on a kept box 98, on a mark 109)
+   in view The Galulpaurjuniana (key water|The Galulpaurjuniana|1359.50|1180.50): run 212.9 px local, name 32.6 px local (places 25, in view 25, on a kept box 23, on a mark 23), no free place
+   in view River Sevaurdomulpiana (key water|River Sevaurdomulpiana|1297.50|1262.50): run 93.1 px local, name 37.0 px local (places 22, in view 22, on a kept box 4, on a mark 6)
+   in view River Impjunum (key water|River Impjunum|1188.50|1163.50): run 51.1 px local, name 23.6 px local (places 23, in view 23, on a kept box 17, on a mark 10)
+   placed Novcasara River key water|Novcasara River|1353.50|1007.50 on screen true
+   placed River Sevaurdomulpiana key water|River Sevaurdomulpiana|1297.50|1262.50 on screen true
+   placed Lucnovarcquinora River key water|Lucnovarcquinora River|1392.50|1012.50 on screen true
+RIVERS tablet_base_v2 x6 zoom=6.000 eligible=3 named_on_screen=1 placed=3 off_screen=0 visible=4 on_town=0 clip=[P: (447.9079, 538.8091), S: (280.6667, 166.6667)]
+SIZE tablet_base_v2 x6 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_v2 x6 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_v2 x6 water drawn=4 em_screen=48.0 unit=1.000
+GEN tablet_base_v2 x6 landmark drawn=3 em_screen=16.0 unit=1.000
+TOTAL tablet_base x4+x6 eligible=11 named_on_screen=8 off_screen=0 visible=17 on_town=0
+ok    x4/x6: no river name covers a settlement name (Ruling IT item 2, Ruling JX)  -- 0
+zoom 4.000 (goal 4.0)
+SWEEPVIEW tablet_base step 0 view [P: (411.2593, 340.0076), S: (421.0, 250.0)]
+   in view The Lucnovvalica (key water|The Lucnovvalica|1353.50|820.50): run 135.2 px local, name 39.1 px local (places 10, in view 10, on a kept box 10, on a mark 6), no free place
+   in view The Sevtibum (key water|The Sevtibum|1233.50|906.50): run 74.9 px local, name 30.3 px local (places 39, in view 39, on a kept box 28, on a mark 19)
+   placed The Sevtibum key water|The Sevtibum|1233.50|906.50 on screen true
+RIVERS tablet_base_sweep0 x4 zoom=4.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 visible=2 on_town=0 clip=[P: (411.2593, 340.0076), S: (421.0, 250.0)]
+SIZE tablet_base_sweep0 x4 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_sweep0 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep0 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_sweep0 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep0 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+SWEEPVIEW tablet_base step 1 view [P: (411.2593, 277.091), S: (421.0, 250.0)]
+   in view The Lucnovvalica (key water|The Lucnovvalica|1353.50|820.50): run 135.2 px local, name 39.1 px local (places 10, in view 10, on a kept box 10, on a mark 6), no free place
+RIVERS tablet_base_sweep1 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=1 on_town=0 clip=[P: (411.2593, 277.0909), S: (421.0, 250.0)]
+SIZE tablet_base_sweep1 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_sweep1 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep1 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_sweep1 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep1 x4 landmark drawn=1 em_screen=16.0 unit=1.000
+SWEEPVIEW tablet_base step 2 view [P: (411.2593, 214.1743), S: (421.0, 250.0)]
+RIVERS tablet_base_sweep2 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=0 on_town=0 clip=[P: (411.2593, 214.1743), S: (421.0, 250.0)]
+SIZE tablet_base_sweep2 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_sweep2 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep2 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_sweep2 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep2 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+SWEEPVIEW tablet_base step 3 view [P: (411.2593, 151.2576), S: (421.0, 250.0)]
+RIVERS tablet_base_sweep3 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=0 on_town=0 clip=[P: (411.2593, 151.2576), S: (421.0, 250.0)]
+SIZE tablet_base_sweep3 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_sweep3 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep3 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_sweep3 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep3 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+SWEEPVIEW tablet_base step 4 view [P: (411.2593, 88.34096), S: (421.0, 250.0)]
+RIVERS tablet_base_sweep4 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=0 on_town=0 clip=[P: (411.2593, 88.34095), S: (421.0, 250.0)]
+SIZE tablet_base_sweep4 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_sweep4 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep4 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_sweep4 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep4 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+SWEEPVIEW tablet_base step 5 view [P: (411.2593, 25.42429), S: (421.0, 250.0)]
+   in view River Lundkarskfjornordbay (key water|River Lundkarskfjornordbay|1261.50|390.50): run 230.3 px local, name 63.1 px local (places 6, in view 6, on a kept box 6, on a mark 4), no free place
+RIVERS tablet_base_sweep5 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=1 on_town=0 clip=[P: (411.2593, 25.42428), S: (421.0, 250.0)]
+SIZE tablet_base_sweep5 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_sweep5 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep5 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_sweep5 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep5 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+SWEEPVIEW tablet_base step 6 view [P: (411.2593, -37.49238), S: (421.0, 250.0)]
+   in view River Lundkarskfjornordbay (key water|River Lundkarskfjornordbay|1261.50|390.50): run 156.5 px local, name 63.1 px local (places 0, in view 0, on a kept box 0, on a mark 0), no free place
+RIVERS tablet_base_sweep6 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=1 on_town=0 clip=[P: (411.2593, -37.49239), S: (421.0, 250.0)]
+SIZE tablet_base_sweep6 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_sweep6 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep6 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_sweep6 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep6 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+SWEEPVIEW tablet_base step 7 view [P: (411.2593, -100.409), S: (421.0, 250.0)]
+RIVERS tablet_base_sweep7 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 visible=0 on_town=0 clip=[P: (411.2593, -100.4091), S: (421.0, 250.0)]
+SIZE tablet_base_sweep7 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+GEN tablet_base_sweep7 x4 continental drawn=6 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep7 x4 region drawn=7 em_screen=18.0 unit=1.000
+GEN tablet_base_sweep7 x4 water drawn=4 em_screen=32.0 unit=1.000
+GEN tablet_base_sweep7 x4 landmark drawn=2 em_screen=16.0 unit=1.000
+SWEEP tablet_base eligible=1 named_on_screen=1 off_screen=0 on_town=0
+ok    sweep: every river with a free place in the view is named  -- 1 of 1
+ok    sweep: no river name on a settlement name or off screen
+ok    x4/x6: the probe found eligible rivers in view  -- 12
+ok    x4/x6: at least 2 of 3 eligible rivers named with every glyph on screen  -- 9 of 12
+ok    x4/x6: no placed river name has a glyph off screen  -- 0
+river names jw drive tablet_base: 0 failing check(s)

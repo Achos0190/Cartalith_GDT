@@ -1,0 +1,12 @@
+base run1:  frames over 16.7 ms: 45 | 0 build procs
+new run1:  frames over 16.7 ms: 37 | 0 build procs
+base run2:  frames over 16.7 ms: 40 | 0 build procs
+new run2:  frames over 16.7 ms: 41 | 0 build procs
+base run3:  frames over 16.7 ms: 34 | 0 build procs
+new run3:  frames over 16.7 ms: 42 | 0 build procs
+base run4:  frames over 16.7 ms: 42 | 0 build procs
+new run4:  frames over 16.7 ms: 36 | 0 build procs
+base run5:  frames over 16.7 ms: 41 | 0 build procs
+new run5:  frames over 16.7 ms: 37 | 0 build procs
+base run6:  frames over 16.7 ms: 42 | 0 build procs
+new run6:  frames over 16.7 ms: 35 | 0 build procs

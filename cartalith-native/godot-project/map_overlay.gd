@@ -2417,8 +2417,8 @@ var _river_label_rows: Array = []
 ## This view's placed river names, from `_place_river_label`: `{row, ci, font_px, lu, glyphs: PackedFloat64Array [x, y,
 ## angle] in local px}` per name. Rebuilt by `_ensure_river_labels` when the live pass or the drawn region moves.
 var _river_glyphs: Array = []
-## Ruling JW: the river-name plan for `_river_key` (`_river_plan_begin`: `cands`, `next`, `taken`, `cell_px`, `share`,
-## `clip`), which `_ensure_river_labels` advances one river at a time; `{}` when nothing can be laid.
+## Ruling JW: the river-name plan for `_river_key` (`_river_plan_begin`: `cands`, `next`, `taken`, `tgrid` and `tcs`
+## (Ruling JX: `taken` bucketed), `cell_px`, `share`, `clip`), which `_ensure_river_labels` advances one river at a time; `{}` when nothing can be laid.
 var _river_plan: Dictionary = {}
 ## Every box the live pass kept (labels, as placed), which the river names give way to. Empty with the switch off.
 var _live_kept: Array[Rect2] = []
@@ -2550,6 +2550,15 @@ func _box_hits_grid(box: Rect2, grid: Dictionary, cs: float) -> bool:
 				if (b as Rect2).intersects(box):
 					return true
 	return false
+
+## Adds `b` to every `cs`-px cell of `grid` it covers (the buckets `_box_hits_grid` reads). Ruling JX item 1.
+static func _grid_add(grid: Dictionary, b: Rect2, cs: float) -> void:
+	for gx in range(floori(b.position.x / cs), floori(b.end.x / cs) + 1):
+		for gy in range(floori(b.position.y / cs), floori(b.end.y / cs) + 1):
+			var k := Vector2i(gx, gy)
+			if not grid.has(k):
+				grid[k] = []
+			(grid[k] as Array).append(b)
 
 ## True when `box` overlaps any of `kept`. Pure.
 static func _box_hits_any(box: Rect2, kept: Array[Rect2]) -> bool:
@@ -2769,7 +2778,13 @@ func _river_plan_begin(kept: Array[Rect2], rect: Rect2) -> Dictionary:
 		var bb: Rect2 = _river_label_rows[i]["bbox"]
 		if Rect2(_point_to_screen(bb.position, rect), bb.size * cell_px).grow(cell_px.x).intersects(_visible_local):
 			cands.append(i)
-	return {"cands": cands, "next": 0, "taken": taken, "cell_px": cell_px,
+	## Ruling JX item 1: `taken` bucketed (`_box_hits_grid`) so the wider search does not scan every kept box per glyph;
+	## the cell is a sixteenth of the region, a labelled judgement (a few glyph boxes across at the view zoom).
+	var tcs := maxf(maxf(_visible_local.size.x, _visible_local.size.y) / 16.0, 1.0)
+	var tgrid := {}
+	for b in taken:
+		_grid_add(tgrid, b, tcs)
+	return {"cands": cands, "next": 0, "taken": taken, "tgrid": tgrid, "tcs": tcs, "cell_px": cell_px,
 		"share": float(_river_source.river_label_visible_share(rect.size.x / float(_gw) * _camera_zoom)),
 		"clip": _river_view_clip()}
 
@@ -2789,12 +2804,15 @@ func _river_view_clip() -> Rect2:
 ## can carry the name, through `EngineBridge.line_label_layout`; a name whose glyphs would land on a kept label box, a pin
 ## or icon (`_live_obstacles`), a settlement name the pins drew, or a river name already placed, is not drawn. From
 ## `RIVER_LABEL_VIEW_ZOOM` (Ruling JW) the stretches are the run's parts in the view (`_river_stretches`' `clip`) and the
-## places along each are tried in rank order (`line_label_layouts`) until one lies wholly in the view and is free, so
+## places along each are tried in rank order (`line_label_layouts`; Ruling JX: on both banks, `RIVER_LABEL_SIDES`, up to
+## `RIVER_LABEL_VIEW_PLACES` each) until one lies wholly in the view and is free, so
 ## every named river on screen gets its name where it can be read. Appends to `_river_glyphs` (with `ci`, which
 ## `_draw_river_labels` draws by) and to the plan's `taken`. Must never shift or hide a label row.
 func _place_river_label(ci: int, rect: Rect2) -> void:
 	var row: Dictionary = _river_label_rows[(_river_plan["cands"] as PackedInt32Array)[ci]]
 	var taken: Array[Rect2] = _river_plan["taken"]
+	var tgrid: Dictionary = _river_plan["tgrid"]
+	var tcs: float = _river_plan["tcs"]
 	var cell_px: Vector2 = _river_plan["cell_px"]
 	var clip: Rect2 = _river_plan["clip"]
 	var deep := clip.has_area()
@@ -2842,13 +2860,22 @@ func _place_river_label(ci: int, rect: Rect2) -> void:
 		## names vanished on zooming in (seed 51203, 2026-12-08: a 111 px stretch of 893 points, no place at x4 or x6).
 		for gen_em: float in (RIVER_LABEL_GENERALISE_EM if deep else [0.0]):
 			var line: PackedVector2Array = st[0] if gen_em <= 0.0 else _generalise_run(st[0], 0.25 * lu * font_px, int(gen_em * 4.0))
-			for g: PackedFloat64Array in _line_places(line, adv, lu * font_px * off_em, deep or bool(ed.get("line_other", false))):
+			## Ruling JX item 1: from the view zoom the name tries both sides of its line (above, then below) and every place
+			## along the stretch (`RIVER_LABEL_VIEW_PLACES`), so it takes a spot beside a town's name whenever the view
+			## leaves one; below the view zoom, today's one side and `_line_places`' count.
+			var places: Array = []
+			for side: float in (RIVER_LABEL_SIDES if deep else [1.0]):
+				if deep:
+					places.append_array(_river_source.line_label_layouts(line, adv, side * lu * font_px * off_em, RIVER_LABEL_VIEW_PLACES))
+				else:
+					places.append_array(_line_places(line, adv, lu * font_px * off_em, bool(ed.get("line_other", false))))
+			for g: PackedFloat64Array in places:
 				var boxes: Array[Rect2] = []
 				var clash := false
 				for k in range(0, g.size(), 3):
 					var b := Rect2(g[k] - half, g[k + 1] - half, 2.0 * half, 2.0 * half)
 					## Ruling JW: in the view or not at all (a stretch keeps one point past the view's edge at each end).
-					if (deep and not clip.has_point(Vector2(g[k], g[k + 1]))) or _box_hits_any(b, taken) \
+					if (deep and not clip.has_point(Vector2(g[k], g[k + 1]))) or _box_hits_grid(b, tgrid, tcs) \
 							or (not _live_obstacles.is_empty() and _box_hits_grid(b, _live_obstacles[0], _live_obstacles[1])):
 						clash = true
 						break
@@ -2856,6 +2883,8 @@ func _place_river_label(ci: int, rect: Rect2) -> void:
 				if clash:
 					continue
 				taken.append_array(boxes)
+				for b in boxes:
+					_grid_add(tgrid, b, tcs)
 				_river_glyphs.append({"row": row, "style": sty, "text": text, "font_px": font_px, "lu": lu, "glyphs": g, "boxes": boxes, "ci": ci})
 				return
 
@@ -2866,6 +2895,18 @@ func _place_river_label(ci: int, rect: Rect2) -> void:
 ## general course, as a printed map does. Measured on seed 51203 at x4: a 111 px stretch whose chord is 58 px placed
 ## nothing up to four ems.
 const RIVER_LABEL_GENERALISE_EM := [0.0, 1.0, 2.0, 4.0, 8.0]
+
+## Ruling JX item 1: the sides of its line a river's name tries from `RIVER_LABEL_VIEW_ZOOM`, as signs of
+## `RIVER_LABEL_OFFSET_EM`: above first (the shipped side, so a name with room there stays put), then below, as printed
+## maps set a river's name on whichever bank is clear. Below the view zoom only the first is tried (today's rule).
+const RIVER_LABEL_SIDES := [1.0, -1.0]
+
+## Ruling JX item 1: how many places along one stretch (per side and generalisation) a river's name tries from
+## `RIVER_LABEL_VIEW_ZOOM`, against `LINE_OTHER_PLACES`' 12. `line_label_layouts` steps its centres a quarter of the name
+## apart, so a stretch crossing the whole view offers about four places per name length of course, more than 12 once the
+## run is three names long. A labelled judgement: 64 covers a run sixteen names long, beyond any stretch a view holds.
+## (Its share alone was not measured apart from `RIVER_LABEL_SIDES`': `docs/evidence/river-names-jx-2026-12-09/`.)
+const RIVER_LABEL_VIEW_PLACES := 64
 
 ## `pts` resampled every `step` (local px) along its length, then box-averaged over `half` samples either side, the
 ## window shrinking symmetrically at the two ends so they stay put. The course a name follows at deep zoom (Ruling JW),
@@ -9408,14 +9449,29 @@ func _label_xform(pos: Vector2, rot: float, italic: bool) -> Transform2D:
 ## "fixed" size and both clamp bounds: a "zoom" label already grows with
 ## `rect`, which an export copy's is, so only its clamp needs the gain. At the
 ## live `1.0` every product is exact, so the on-screen size is unchanged.
+##
+## Ruling JX item 2 (owner, 2026-12-09: *"Yes"* to region, range, lake and the other generated names following the river
+## names' phone size law): a generated row (`generated`) is also multiplied, with both clamp bounds, by this form's map
+## unit (`_label_form_unit`: the phone's `_pin_unit`, 1 on desktop and tablet and in an export), the factor Ruling JW gave
+## river names in `_place_river_label`. A hand-placed label keeps the size its author set. Every footprint, cull box and
+## pick goes through here (`_label_local_box`), so what is hit is what is drawn.
 func _label_font_px(lb: Dictionary, rect: Rect2) -> int:
 	var size: float = float(lb["size"])
+	var form := _label_form_unit(lb)
 	var px: float
 	if lb["size_mode"] == "fixed":
-		px = size * _sym_gain
+		px = size * _sym_gain * form
 	else:
-		px = size * (rect.size.x / float(_gw)) / LABEL_ZOOM_BASE_PX_PER_CELL
-	return int(clampf(px, LABEL_FONT_PX_MIN * _sym_gain, LABEL_FONT_PX_MAX * _sym_gain))
+		px = size * (rect.size.x / float(_gw)) / LABEL_ZOOM_BASE_PX_PER_CELL * form
+	return int(clampf(px, LABEL_FONT_PX_MIN * _sym_gain * form, LABEL_FONT_PX_MAX * _sym_gain * form))
+
+
+## Ruling JX item 2: the form factor on a label's size: `_pin_unit()` (the phone's density scale) for a generated row on the
+## live map, 1 for a hand-placed label and for anything in an export (an export has no form; its gain is `_sym_gain`).
+## A river name is not a `generated` row here (`_place_river_label` builds its own and multiplies the unit in itself), so
+## it is never scaled twice. Must never answer anything but 1 on desktop or tablet.
+func _label_form_unit(lb: Dictionary) -> float:
+	return _pin_unit() if bool(lb.get("generated", false)) and not _export_mode else 1.0
 
 
 ## A label's local-space unit: the factor its whole layout (`_label_font_px`

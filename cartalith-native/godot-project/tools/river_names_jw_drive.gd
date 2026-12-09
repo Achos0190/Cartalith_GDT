@@ -19,13 +19,26 @@ extends RefCounted
 ## on (it must start at `RIVER_LABEL_VIEW_ZOOM`); on a phone, a river name smaller on screen than 15 x the form unit.
 ## Mutants (must turn a line red): `RIVER_LABEL_VIEW_ZOOM` check removed (`_river_view_clip` always empty: the old whole-run
 ## rule, names off screen or missing); the form unit dropped from the size.
+## Ruling JX (owner, 2026-12-09) added: the oracle `_why` tries both banks and up to 64 places per stretch (its own
+## literals, not the overlay's), so a pass that searches less is caught leaving a free name unlaid; `visible=` (rivers
+## with a run in the view at least twice their name, room or not) and `on_town=` (placed names with a glyph box on a
+## settlement name the pins drew, FAIL when not 0); `GEN` lines, the drawn em of each generated class (FAIL on a phone when
+## a fixed one is under its size x `DccTheme.phone_scale()`); with `JX_SWEEP=1` the pan-past sweep (`_sweep`). Diagnostics:
+## `JX_DIAG=1` prints, per stretch and generalisation, the places `line_label_layouts` offers (12 above / 200 above /
+## 200 below / 200 on the line); `JX_DUMP=<dir>` writes each long stretch as JSON.
 
 var _app: Node
+## The run's context, for `_why`'s `JX_DIAG` lines.
+var _ctx
 var _fails := 0
 ## Summed over the views at x4 and x6 (`_census`).
 var _eligible := 0
 var _named := 0
 var _off := 0
+## Ruling JX: summed over x4 and x6, the rivers whose run in the view is at least twice their name (room or not: no
+## reference to the pass), and the placed names with a glyph box on a settlement name the pins drew.
+var _visible := 0
+var _on_town := 0
 
 
 func _check(ctx, what: String, cond: bool, detail: String = "") -> void:
@@ -115,6 +128,14 @@ func _census(ctx, tag: String, z: int) -> void:
 	## Eligible rivers: the run's longest piece in the view (shrunk 5 % a side) at least two name lengths, with room (`_why`).
 	var inner := view.grow_individual(-view.size.x * 0.05, -view.size.y * 0.05, -view.size.x * 0.05, -view.size.y * 0.05)
 	var eligible := {}
+	var n_visible := 0
+	## Ruling JX: the settlement names the pins drew (the front plan's boxes), which a river name must never cover.
+	var town_boxes: Array[Rect2] = []
+	var slp: Dictionary = ov._layers.get("settlements", {})
+	if not slp.is_empty() and slp.get("plan") != null and slp["plan"][int(slp["front"])] != null:
+		for en: Dictionary in slp["plan"][int(slp["front"])]["entries"]:
+			if en.get("box") is Rect2:
+				town_boxes.append(en["box"])
 	## Each placed river name's own boxes, by key: a river's oracle (`_why`) sees every box but its own.
 	var own_boxes := {}
 	for e: Dictionary in placed:
@@ -147,6 +168,7 @@ func _census(ctx, tag: String, z: int) -> void:
 			elif not ok:
 				run = 0.0
 		if best >= 2.0 * need:
+			n_visible += 1
 			## Ruling IT item 2 stands: a river's name gives way to every kept label, mark and other river's name. So a river
 			## counts only when some place the pass tries lies in the view and clear of all of them as finally drawn: the
 			## census asks whether the pass found the name the map has room for, not whether there was room.
@@ -161,6 +183,7 @@ func _census(ctx, tag: String, z: int) -> void:
 				eligible[String(row.get("key", text))] = true
 	var named := 0
 	var off := 0
+	var on_town := 0
 	var em := 0.0
 	var font_any: Font = null
 	for e: Dictionary in placed:
@@ -170,6 +193,11 @@ func _census(ctx, tag: String, z: int) -> void:
 			if not view.has_point(Vector2(g[k], g[k + 1])):
 				all_in = false
 		ctx.log("   placed %s key %s on screen %s" % [String(e["text"]), String(e["row"].get("key", "")), str(all_in)])
+		for b: Rect2 in e["boxes"]:
+			if ov._box_hits_any(b, town_boxes):
+				on_town += 1
+				ctx.log("   ON A TOWN NAME %s" % String(e["text"]))
+				break
 		if not all_in:
 			off += 1
 		elif eligible.has(String(e["row"].get("key", e["text"]))):
@@ -187,14 +215,17 @@ func _census(ctx, tag: String, z: int) -> void:
 		for en: Dictionary in sl["plan"][int(sl["front"])]["entries"]:
 			if en.has("label_px"):
 				settle_em = maxf(settle_em, float(en["label_px"]) * sc)
-	ctx.log("RIVERS %s x%d zoom=%.3f eligible=%d named_on_screen=%d placed=%d off_screen=%d clip=%s" % [tag, z, cam,
-		eligible.size(), named, placed.size(), off, str(plan.get("clip", "n/a"))])
+	ctx.log("RIVERS %s x%d zoom=%.3f eligible=%d named_on_screen=%d placed=%d off_screen=%d visible=%d on_town=%d clip=%s" % [tag, z, cam,
+		eligible.size(), named, placed.size(), off, n_visible, on_town, str(plan.get("clip", "n/a"))])
 	ctx.log("SIZE %s x%d em_screen=%.1f cap_screen=%.1f settle_em_screen=%.1f unit=%.3f scale=%.3f" % [tag, z, em_screen, cap,
 		settle_em, unit, sc])
+	_gen_sizes(ctx, tag, z, rect, cam, sc)
 	if z >= 4:
 		_eligible += eligible.size()
 		_named += named
 		_off += off
+		_visible += n_visible
+		_on_town += on_town
 	else:
 		_check(ctx, "x%d: below RIVER_LABEL_VIEW_ZOOM the whole-run rule stands (no view clip)" % z,
 			not plan.is_empty() and not (plan["clip"] as Rect2).has_area(), str(plan.get("clip", "no plan")))
@@ -224,9 +255,31 @@ func _why(ov, row: Dictionary, text: String, lb: Dictionary, font: Font, share: 
 	var half := lu * fpx * 0.65
 	var feasible := false
 	for st in ov._river_stretches(row, share, rect, clip):
+		if OS.get_environment("JX_DIAG") != "":
+			var s := "     stretch len %.1f pts %d need %.1f:" % [float(st[1]), (st[0] as PackedVector2Array).size(), lu * wd[text.length()]]
+			for gen in ov.RIVER_LABEL_GENERALISE_EM:
+				var ln: PackedVector2Array = st[0] if gen <= 0.0 else ov._generalise_run(st[0], 0.25 * lu * fpx, int(gen * 4.0))
+				var a: int = ov._river_source.line_label_layouts(ln, adv, lu * fpx * 0.75, 12).size()
+				var b: int = ov._river_source.line_label_layouts(ln, adv, lu * fpx * 0.75, 200).size()
+				var c: int = ov._river_source.line_label_layouts(ln, adv, -lu * fpx * 0.75, 200).size()
+				var d: int = ov._river_source.line_label_layouts(ln, adv, 0.0, 200).size()
+				s += " g%d[%d/%d/%d/%d]" % [int(gen), a, b, c, d]
+			_ctx.log(s)
+			if OS.get_environment("JX_DUMP") != "" and float(st[1]) > 40.0:
+				var f := FileAccess.open("%s/dump_%s_%d.json" % [OS.get_environment("JX_DUMP"), text.replace(" ", "_"), int(lu * 1000)], FileAccess.WRITE)
+				var xs := []
+				for q: Vector2 in st[0]:
+					xs.append([q.x, q.y])
+				f.store_string(JSON.stringify({"pts": xs, "adv": Array(adv), "off": lu * fpx * 0.75, "em": lu * fpx}))
+				f.close()
 		for gen in ov.RIVER_LABEL_GENERALISE_EM:
 			var line: PackedVector2Array = st[0] if gen <= 0.0 else ov._generalise_run(st[0], 0.25 * lu * fpx, int(gen * 4.0))
-			for g: PackedFloat64Array in ov._line_places(line, adv, lu * fpx * 0.75, true):
+			## Ruling JX: the oracle tries what a printed map would (both banks, every place along the stretch), written
+			## here and not read from the overlay, so a pass that tries fewer places is caught leaving a free name unlaid.
+			var cand: Array = []
+			for side in [1.0, -1.0]:
+				cand.append_array(ov._river_source.line_label_layouts(line, adv, side * lu * fpx * 0.75, 64))
+			for g: PackedFloat64Array in cand:
 				n_pl += 1
 				var inn := true
 				var tk := false
@@ -245,6 +298,7 @@ func _why(ov, row: Dictionary, text: String, lb: Dictionary, font: Font, share: 
 
 func run(ctx) -> void:
 	_app = ctx.get_scene_root()
+	_ctx = ctx
 	var seed_v := int(OS.get_environment("JW_SEED")) if OS.get_environment("JW_SEED") != "" else 51203
 	var grid := (OS.get_environment("JW_GRID") if OS.get_environment("JW_GRID") != "" else "2048x1311").split("x")
 	var tag := OS.get_environment("JW_TAG") if OS.get_environment("JW_TAG") != "" else "form"
@@ -292,7 +346,10 @@ func run(ctx) -> void:
 			await _settle(ctx)
 			_census(ctx, "%s_v%d" % [tag, pi], target)
 			await _shot(ctx, "%s_v%d_x%d" % [tag, pi, target])
-	ctx.log("TOTAL %s x4+x6 eligible=%d named_on_screen=%d off_screen=%d" % [tag, _eligible, _named, _off])
+	ctx.log("TOTAL %s x4+x6 eligible=%d named_on_screen=%d off_screen=%d visible=%d on_town=%d" % [tag, _eligible, _named, _off, _visible, _on_town])
+	_check(ctx, "x4/x6: no river name covers a settlement name (Ruling IT item 2, Ruling JX)", _on_town == 0, "%d" % _on_town)
+	if OS.get_environment("JX_SWEEP") != "" and not pivots.is_empty():
+		await _sweep(ctx, tag)
 	_check(ctx, "x4/x6: the probe found eligible rivers in view", _eligible > 0, "%d" % _eligible)
 	_check(ctx, "x4/x6: at least 2 of 3 eligible rivers named with every glyph on screen", _eligible > 0 and _named * 3 >= _eligible * 2,
 		"%d of %d" % [_named, _eligible])
@@ -339,3 +396,84 @@ func _zoom_to(ctx, goal: float, pivot: Vector2) -> void:
 			await ctx.wait(0.1)
 		guard += 1
 	ctx.log("zoom %.3f (goal %.1f)" % [_app.viewport.zoom(), goal])
+
+
+## Ruling JX, the pan-past case: at x4 about the largest named river's middle (a town cluster on seed 51203, where on the
+## 393-wide phone every place along The Tibarcica's run in the view lands on a town's name and pin), the view is panned
+## south (or `JX_SWEEP_DIR=-1` north) in steps of a sixth of the view's height by REAL pan gestures; after each pan settles
+## the census above runs as `<tag>_sweep<i>` (its `in view` / `placed` lines say, per river, whether it had a free place
+## and whether it is named) and a frame is taken. FAIL when, over the sweep, a river with a free place in the view is not
+## named, a name covers a settlement name, or a glyph is off screen: a name must come into focus as soon as the user pans
+## past the town that held its spot, never wait for a deeper zoom.
+func _sweep(ctx, tag: String) -> void:
+	var ov = _app.viewport.overlay
+	var pts: PackedVector2Array = (ov._river_label_rows[0] as Dictionary)["points"]
+	await _zoom_to(ctx, 4.0, pts[pts.size() / 2])
+	var dir := float(OS.get_environment("JX_SWEEP_DIR")) if OS.get_environment("JX_SWEEP_DIR") != "" else 1.0
+	var e0 := _eligible
+	var n0 := _named
+	var o0 := _off
+	var t0 := _on_town
+	for step in 6:
+		await _settle(ctx)
+		ctx.log("SWEEPVIEW %s step %d view %s" % [tag, step, str(ov._visible_local_rect())])
+		_census(ctx, "%s_sweep%d" % [tag, step], 4)
+		await _shot(ctx, "%s_sweep%d" % [tag, step])
+		var vr: Rect2 = DriveCtx.rect_of(_app.viewport)
+		var pg := InputEventPanGesture.new()
+		pg.position = vr.get_center()
+		pg.delta = Vector2(0.0, dir * vr.size.y / 6.0)
+		Input.parse_input_event(pg)
+		await ctx.wait(0.4)
+	ctx.log("SWEEP %s eligible=%d named_on_screen=%d off_screen=%d on_town=%d" % [tag, _eligible - e0, _named - n0, _off - o0, _on_town - t0])
+	_check(ctx, "sweep: every river with a free place in the view is named", _named - n0 == _eligible - e0, "%d of %d" % [_named - n0, _eligible - e0])
+	_check(ctx, "sweep: no river name on a settlement name or off screen", _on_town == t0 and _off == o0)
+
+
+## Pans (REAL pan gestures, no zoom change) until grid point `p` is near the middle of the view.
+func _pan_to(ctx, p: Vector2) -> void:
+	var ov = _app.viewport.overlay
+	for _p in 10:
+		var vr: Rect2 = DriveCtx.rect_of(_app.viewport)
+		var sp: Vector2 = ov.get_screen_transform() * ov._point_to_screen(p, ov._displayed_rect())
+		if vr.grow_individual(-vr.size.x * 0.4, -vr.size.y * 0.4, -vr.size.x * 0.4, -vr.size.y * 0.4).has_point(sp):
+			break
+		var pg := InputEventPanGesture.new()
+		pg.position = vr.get_center()
+		pg.delta = (sp - vr.get_center()) * 0.8
+		Input.parse_input_event(pg)
+		await ctx.wait(0.4)
+
+
+## Ruling JX item 2: the generated names (region, continent, water, landmark ... every `generated` row of `_labels`) as
+## drawn at this view, per class: `GEN <tag> x<z> <class> drawn=<n> em_screen=<max px>` from each drawn row's own box
+## (`_label_draw_state_local`, the drawn footprint, 1.3 em tall) taken to the glass. On a phone every drawn `fixed` row's
+## em on the glass must be at least its nominal size times the form's unit (`DccTheme.phone_scale()`, read here and not
+## from the overlay) times the window's scale, half a px of rounding allowed, unless the clamp floor holds it.
+func _gen_sizes(ctx, tag: String, z: int, rect: Rect2, cam: float, sc: float) -> void:
+	var ov = _app.viewport.overlay
+	var unit: float = DccTheme.phone_scale() if DccTheme.is_phone() else 1.0
+	var per := {}
+	var low := 0
+	for lb: Dictionary in ov._labels:
+		## Settlement names are the pins' (their own size law, `_pin_head_r`), and asking for one lays the whole pin plan.
+		if not bool(lb.get("generated", false)) or String(lb.get("key", "")) == "" or String(lb.get("class", "")) == "settlement":
+			continue
+		var st: Dictionary = ov._label_draw_state_local(String(lb["key"]), rect)
+		if not bool(st.get("drawn", false)) or not (st.get("box") is Rect2):
+			continue
+		var klass := String(lb.get("class", "?"))
+		## A name laid along a lake's axis or a ridge's crest (`live_line`) has a box the line's extent tall, not an em.
+		var ang := absf(float(lb.get("angle", 0.0)))
+		var h: float = (st["box"] as Rect2).size.y if ang < 0.01 and not lb.has("live_line") else 0.0
+		if h <= 0.0:
+			continue
+		var em: float = h / 1.3 * cam * sc
+		var e: Array = per.get(klass, [0, 0.0])
+		per[klass] = [int(e[0]) + 1, maxf(float(e[1]), em)]
+		if DccTheme.is_phone() and String(lb.get("size_mode", "")) == "fixed" and float(lb.get("size", 0.0)) * unit > 8.5 				and em < float(lb.get("size", 0.0)) * unit * sc - 1.0:
+			low += 1
+	for k in per:
+		ctx.log("GEN %s x%d %s drawn=%d em_screen=%.1f unit=%.3f" % [tag, z, k, int(per[k][0]), float(per[k][1]), unit])
+	if DccTheme.is_phone():
+		_check(ctx, "x%d: phone generated names at nominal x form unit on screen (Ruling JX item 2)" % z, low == 0, "%d below" % low)

@@ -1010,6 +1010,27 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   arm is the unmodified drive (5 FAILs). An earlier M2 (an explicit `settlement` exclusion) SURVIVED: `_label_hidden`
   already drops those rows (`_label_below_lod`), so the clause was deleted.
 
+### Ruling JX: river names find room beside towns; generated names take the phone's size (2026-12-09)
+
+- **Built.** From x4 (`RIVER_LABEL_VIEW_ZOOM`) a river's name tries both banks of its line (`map_overlay.gd`
+  `RIVER_LABEL_SIDES`, above first) and up to `RIVER_LABEL_VIEW_PLACES` (64) places per stretch and generalisation,
+  against JW's one side and 12; it still gives way to every town name, pin and label (Ruling IT item 2). The boxes it
+  gives way to are bucketed (`_grid_add`, `_box_hits_grid`). Why it gave up: laid above the line, the inside of a bend
+  closes the letters up and most places are refused (`LINE_LABEL_MIN_SPREAD`), while below the same stretch passes;
+  the collision box was not the cause. Item 2: `_label_font_px` multiplies a generated row's size and clamp bounds by
+  `_label_form_unit` (`_pin_unit()` on the phone; 1 on desktop, tablet, in an export and for hand-placed labels).
+- **Measured** (seed 51203, JW's three views at x4 + x6; `docs/evidence/river-names-jx-2026-12-09/`): names wholly on
+  screen base -> new: desktop 8 -> 16, tablet 13 -> 18, phone 450 5 -> 7, phone 393 3 -> 5; rivers named of those with
+  a free place 4/10 -> 10/10, 8/11 -> 10/10, 3/5 -> 5/5, 1/3 -> 3/3; none on a town's name, none off screen. The 450
+  phone now names rivers at x4 beside towns (two of three views; none before). On the 393 phone at x4 those views still
+  have no room: every place along the run in view lands on a town's name and pin, so the name waits for x6 or a pan.
+  Generated names: desktop and tablet unchanged; phone 450 region 18 -> 19 px; on the 6T (unit 2.62, computed) 18 ->
+  47 px. Zoom bar (`_zoomcost_probe`, six interleaved runs each): frames over 16.7 ms median 41.5 (34..45) -> 37
+  (35..42), not worse. Pan-past (six real pans at x4): every river with a free place named at every step; on the 393
+  phone The Tibarcica takes a place once the towns leave its stretch, but there it is laid under the shell's top card:
+  the view clip includes the phone's chrome (routed to `OUTSTANDING_WORK.md`). Mutants (search back to JW's; form unit removed) each turn
+  `tools/river_names_jw_drive.gd` red; `line_labels_drive.gd` 0 FAIL on desktop, tablet, phone.
+
 ### Ruling JW: river names readable on mobile and named in the view from x4 (2026-12-08)
 
 - **Built.** From camera zoom 4 (`map_overlay.gd` `RIVER_LABEL_VIEW_ZOOM`, the readout's 400 %) a named river's name is
