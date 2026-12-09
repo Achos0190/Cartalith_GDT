@@ -1,0 +1,48 @@
+5877 form phone canvas (393.0, 852.0)
+5883 ok    boot: the worlds list shows + NEW WORLD
+7525 ok    New World offers its generate button
+31569 ok    a world from New World's defaults exists  -- (2048, 1311)
+31638 start armed=false detent=peek: navpad [P: (238.0, 549.0), S: (143.0, 44.0)] visible=true latch=false; strip [P: (12.0, 611.0), S: (369.0, 52.0)] reserve 62.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 187.0, "scale": 1.0 }; band 84..611 centre (196.5, 347.5)
+31639    strip child Label 'Tap selects · hold opens' [P: (130.0, 630.0), S: (245.0, 13.0)]
+31742 ok    N2 start the row's bottom is within 40 px above the strip  -- gap 18.0
+31743 ok    N3 start the row is not on the visible map's centre  -- [P: (238.0, 549.0), S: (143.0, 44.0)] vs (196.5, 347.5)
+31744 ok    N4 start the row does not overlap the strip  -- [P: (238.0, 549.0), S: (143.0, 44.0)] vs [P: (12.0, 611.0), S: (369.0, 52.0)]
+36767 FAIL  T0a the GENERATE sheet offers the Sculpt category
+5653 form phone canvas (393.0, 852.0)
+5659 ok    boot: the worlds list shows + NEW WORLD
+7305 ok    New World offers its generate button
+31001 ok    a world from New World's defaults exists  -- (2048, 1311)
+31069 start armed=false detent=peek: navpad [P: (238.0, 549.0), S: (143.0, 44.0)] visible=true latch=false; strip [P: (12.0, 611.0), S: (369.0, 52.0)] reserve 62.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 187.0, "scale": 1.0 }; band 84..611 centre (196.5, 347.5)
+31069    strip child Label 'Tap selects · hold opens' [P: (130.0, 630.0), S: (245.0, 13.0)]
+31171 ok    N2 start the row's bottom is within 40 px above the strip  -- gap 18.0
+31172 ok    N3 start the row is not on the visible map's centre  -- [P: (238.0, 549.0), S: (143.0, 44.0)] vs (196.5, 347.5)
+31173 ok    N4 start the row does not overlap the strip  -- [P: (238.0, 549.0), S: (143.0, 44.0)] vs [P: (12.0, 611.0), S: (369.0, 52.0)]
+32178 ok    T0a the GENERATE sheet offers the Sculpt category
+33239 ok    T0 the Sculpt category shows its feature chips
+34236 ok    T0b the Sculpt tool is armed  -- sculpt
+34237 ok    the sheet is at half  -- half
+34305 half armed=true detent=half: navpad [P: (184.0, 179.0), S: (197.0, 44.0)] visible=true latch=true; strip [P: (12.0, 241.0), S: (369.0, 148.0)] reserve 158.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 461.0, "scale": 1.0 }; band 84..241 centre (196.5, 162.5)
+34306    strip child Label 'Drag to sculpt · Commit ' [P: (130.0, 260.0), S: (193.0, 13.0)]
+34307    strip child Button '✕' [P: (331.0, 245.0), S: (44.0, 44.0)]
+34307    strip child Button '−' [P: (18.0, 293.0), S: (44.0, 44.0)]
+34308    strip child Button 'Brush size 32 px' [P: (68.0, 293.0), S: (130.0, 44.0)]
+34308    strip child Button '+' [P: (204.0, 293.0), S: (44.0, 44.0)]
+34309    strip child Button 'Commit' [P: (254.0, 293.0), S: (64.0, 44.0)]
+34309    strip child Button 'Discard' [P: (18.0, 341.0), S: (71.0, 44.0)]
+34371 ok    N1 half the navpad row is shown
+34371 ok    N2 half the row's bottom is within 40 px above the strip  -- gap 18.0
+34372 ok    N3 half the row is not on the visible map's centre  -- [P: (184.0, 179.0), S: (197.0, 44.0)] vs (196.5, 162.5)
+34372 ok    N4 half the row does not overlap the strip  -- [P: (184.0, 179.0), S: (197.0, 44.0)] vs [P: (12.0, 241.0), S: (369.0, 148.0)]
+35655 full armed=true detent=full: navpad [P: (184.0, 50.0), S: (197.0, 44.0)] visible=false latch=true; strip [P: (0.0, 0.0), S: (0.0, 0.0)] reserve 0.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 724.0, "scale": 1.0 }; band 84..96 centre (196.5, 90.0)
+36893 peek armed=true detent=peek: navpad [P: (184.0, 453.0), S: (197.0, 44.0)] visible=true latch=true; strip [P: (12.0, 515.0), S: (369.0, 148.0)] reserve 158.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 187.0, "scale": 1.0 }; band 84..515 centre (196.5, 299.5)
+36894    strip child Label 'Drag to sculpt · Commit ' [P: (130.0, 534.0), S: (193.0, 13.0)]
+36894    strip child Button '✕' [P: (331.0, 519.0), S: (44.0, 44.0)]
+36895    strip child Button '−' [P: (18.0, 567.0), S: (44.0, 44.0)]
+36895    strip child Button 'Brush size 32 px' [P: (68.0, 567.0), S: (130.0, 44.0)]
+36896    strip child Button '+' [P: (204.0, 567.0), S: (44.0, 44.0)]
+36896    strip child Button 'Commit' [P: (254.0, 567.0), S: (64.0, 44.0)]
+36897    strip child Button 'Discard' [P: (18.0, 615.0), S: (71.0, 44.0)]
+36987 ok    N2 peek the row's bottom is within 40 px above the strip  -- gap 18.0
+36988 ok    N3 peek the row is not on the visible map's centre  -- [P: (184.0, 453.0), S: (197.0, 44.0)] vs (196.5, 299.5)
+36988 ok    N4 peek the row does not overlap the strip  -- [P: (184.0, 453.0), S: (197.0, 44.0)] vs [P: (12.0, 515.0), S: (369.0, 148.0)]
+36989 navpad anchor drive (phone): 17 checks, 0 failure(s)

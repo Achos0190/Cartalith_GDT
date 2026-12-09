@@ -983,6 +983,22 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   return swipe to CARTO once, a rerun was green). Mutant: back to `a.get_center()`, T1/T2/S2 red on phone 393.
   `docs/evidence/stale-cue-phone-sculpt-2026-12-09/`.
 
+### Phone navpad with a drawing tool armed: it rides the tool strip as built; the row's premise was a mismeasurement (2026-12-09)
+
+- **No shell change.** Measured windowed with real input (Sculpt armed from the GENERATE sheet, `tools/navpad_anchor_drive.gd`)
+  on 393 x 852 and 450 x 975: at every detent the navpad row's bottom is 18 px (393) / 19 px (450) above the tool strip's
+  top, the same gap as with only Inspect armed. `ViewportHost._apply_safe_insets` places it at
+  `size.y - b - max(coords, _pill_reserve()) - NAVPAD_GAP - pad.y`, and `_pill_reserve()` is `ToolStrip.reserve()`.
+  What the row called "about 115 px above the tool pill" is the strip itself: with Sculpt armed it grows two option rows
+  (`-` / Brush size / `+` / Commit, then Discard wrapped alone), 148 px tall on 393 (160 on 450), opaque. At "half" that
+  leaves a map band of 84..241 px on 393 (157 px; 92..291 on 450), so the row sits in its lower third: not on its centre
+  (162.5), but most of the band. The earlier triage's centre (196.5, 200) measured the band down to the sheet's top,
+  under the strip. At "full" the strip and row both hide. The stale-cue entry above stays right about its drive.
+- The drive is kept as the guard: N1 row shown at half, N2 row bottom within 40 px of the strip, N3 off the band's
+  centre, N4 not overlapping the strip; 17 checks, 0 failures on both phones. Mutants in the scratch copy only:
+  `floor_y` without `_pill_reserve()` turns N4 red at start, half and peek; `+ 100.0` turns N2 (and N1 at half) red.
+  `docs/evidence/navpad-anchor-2026-12-09/`. What is left is a design question, `OUTSTANDING_WORK.md`.
+
 ### Label drives on the phone: triage of the pre-existing failures (a) and (b) (2026-12-09)
 
 - **(b) `labels_touch_drive.gd` G1/G3/G4/G5c/G6c: the drive, not the shell.** It chose its target from the engine's
