@@ -593,6 +593,31 @@ func _reopen_leg() -> void:
 	_check("S2 a real sculpt commit shows the terrain-changed cue", bool(cue[0]) and String(cue[1]).begins_with("The terrain has changed"), str(cue))
 
 
+## Where a person would start a drag of `delta` on the open map: the first point, from the centre of `area` outward on a
+## 24 px grid, where both ends of the drag land on the map itself and not on map chrome, by the shell's own test
+## (`ViewportHost._on_map`, which excludes the navpad row and every control drawn over the map). Why: on the 393 x 852
+## phone at the "half" detent, arming a drawing tool shows the navpad's Pan-mode latch (`_sync_pan_btn`) and the row
+## floats at (184, 179)-(228, 223), exactly on the band's centre (196.5, 200); a drag started there pressed the latch,
+## never reached `MapOverlay`, and T1 read 0 stamps (2026-12-09 triage, `DIAG top ... tip='Pan mode'`). A person does
+## not start a stroke on a button. Falls back to the centre, logged, so a map with no open point still fails T1 visibly.
+## Must never pick a point by a hard-coded coordinate: the row moves with the detent and the dominant hand.
+func _open_map_point(area: Rect2, delta: Vector2) -> Vector2:
+	var host: Control = _app.viewport
+	var c := area.get_center()
+	for ring in 8:
+		for dy in range(-ring, ring + 1):
+			for dx in range(-ring, ring + 1):
+				if maxi(absi(dx), absi(dy)) != ring:
+					continue
+				var p := c + Vector2(dx, dy) * 24.0
+				if area.has_point(p) and area.has_point(p + delta) and host._on_map(p) and host._on_map(p + delta):
+					if p != c:
+						_log("   the band's centre %s is not open map (the control there: %s); the drag starts at %s" % [str(c), str(host._topmost_pick(_vp, c)), str(p)])
+					return p
+	_log("   no open map point in %s; dragging at its centre" % str(area))
+	return c
+
+
 ## WORLD, the Sculpt tool, a drag on the map, "Commit to map" -- real clicks. Logs what it found when a step is missing.
 func _sculpt_real() -> void:
 	# WORLD: the first cell of the rail (desktop, tablet) or the domain tab swiped back (phone)
@@ -640,7 +665,7 @@ func _sculpt_real() -> void:
 	await _ctx.wait(0.8)
 	_check("T0b the Sculpt tool is armed", _app.armed_tool == "sculpt", _app.armed_tool)
 	var a := _map_area()
-	var c := a.get_center()
+	var c := _open_map_point(a, Vector2(40.0, 10.0))
 	## T1's failure detail: what the finger lands on (the control the pointer hovers after the press point is reached),
 	## the map's touch class for the armed tool and the phone sheet's detent.
 	await _ctx.wait(0.1)

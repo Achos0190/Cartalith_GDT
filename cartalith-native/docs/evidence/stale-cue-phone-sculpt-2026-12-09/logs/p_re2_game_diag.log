@@ -1,0 +1,116 @@
+FENNARA_SCRIPT_LOG: {"message":"form phone canvas (393.0, 852.0) touch=true phase=reopen","script_run_id":"r1","session_id":"s1","time_ms":5649}
+FENNARA_SCRIPT_LOG: {"message":"ok    setup: phase edit left its state","script_run_id":"r1","session_id":"s1","time_ms":5650}
+FENNARA_SCRIPT_LOG: {"message":"ok    boot: the worlds list shows + NEW WORLD","script_run_id":"r1","session_id":"s1","time_ms":5657}
+FENNARA_SCRIPT_LOG: {"message":"ok    R1a the worlds list shows the saved world  -- world_575622","script_run_id":"r1","session_id":"s1","time_ms":5662}
+FENNARA_SCRIPT_LOG: {"message":"ok    R1 the saved world is open again  -- C:/cw/sculpt_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_575622.ctl","script_run_id":"r1","session_id":"s1","time_ms":17584}
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxContainer@89/@BoxContainer@90/@Button@102 text='' tip='The current domain. Hold, or swipe sideways, to switch WORLD' rect=[P: (98.0, 740.0), S: (98.0, 64.0)] vis=true mf=0 parent=BoxContainer/BoxContainer
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=0 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(132.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(117.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(102.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(87.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(72.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(57.0, 791.0)
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxContainer@89/@BoxContainer@90/@Button@102 text='' tip='The current domain. Hold, or swipe sideways, to switch WORLD' rect=[P: (98.0, 740.0), S: (98.0, 64.0)] vis=true mf=0 parent=BoxContainer/BoxContainer
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=0 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(132.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(117.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(102.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(87.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(72.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(57.0, 791.0)
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: the domain tab reaches CARTO  -- CARTO","script_run_id":"r1","session_id":"s1","time_ms":19654}
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: CARTO's sheet offers the Label tool","script_run_id":"r1","session_id":"s1","time_ms":19661}
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/DomToolPalette/DomToolFlow/@Button@13851 text='Label' tip='Label (L)' rect=[P: (213.0, 469.0), S: (44.0, 52.0)] vis=true mf=1 parent=HFlowContainer/MarginContainer
+DIAG press on_map=false top=@Button@13851:<Button#1195863193495> tk=0 tp=0 multi=false pen=false
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@75 text='<null>' tip='' rect=[P: (0.0, 400.0), S: (393.0, 65.0)] vis=true mf=0 parent=VBoxContainer/PanelContainer
+DIAG press on_map=false top=@VBoxContainer@75:<VBoxContainer#329353529302> tk=1 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(196.5, 459.9)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 487.3)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 514.7)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 542.1)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 569.5)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 596.9)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 624.3)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 651.7)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 679.1)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 706.5)
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: the sheet is dragged down to peek  -- peek","script_run_id":"r1","session_id":"s1","time_ms":21584}
+FENNARA_SCRIPT_LOG: {"message":"ok    the Label tool is armed  -- label","script_run_id":"r1","session_id":"s1","time_ms":21585}
+FENNARA_SCRIPT_LOG: {"message":"   sculpt draft restored on open: [\"civ\", \"landmark settings\", \"landmarks\", \"labels\", \"name_styles\", \"appearance\", \"sculpt draft\"]; stamps 0","script_run_id":"r1","session_id":"s1","time_ms":22584}
+FENNARA_SCRIPT_LOG: {"message":"ok    S0 positive control: the labelling pass ran on the reopened world","script_run_id":"r1","session_id":"s1","time_ms":22729}
+FENNARA_SCRIPT_LOG: {"message":"ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, \"Labels haven\\'t been generated for this world yet.\"]","script_run_id":"r1","session_id":"s1","time_ms":22730}
+FENNARA_SCRIPT_LOG: {"message":"ok    S1b ... and the stale flag is off","script_run_id":"r1","session_id":"s1","time_ms":22730}
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxContainer@89/@BoxContainer@90/@Button@102 text='' tip='The current domain. Hold, or swipe sideways, to switch WORLD' rect=[P: (98.0, 740.0), S: (98.0, 64.0)] vis=true mf=0 parent=BoxContainer/BoxContainer
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=1 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(162.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(177.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(192.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(207.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(222.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(237.0, 791.0)
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxContainer@89/@BoxContainer@90/@Button@102 text='' tip='The current domain. Hold, or swipe sideways, to switch WORLD' rect=[P: (98.0, 740.0), S: (98.0, 64.0)] vis=true mf=0 parent=BoxContainer/BoxContainer
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=1 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(162.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(177.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(192.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(207.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(222.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(237.0, 791.0)
+FENNARA_SCRIPT_LOG: {"message":"ok    T0a the World dock offers the Sculpt category","script_run_id":"r1","session_id":"s1","time_ms":24792}
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/@MarginContainer@215/@PanelContainer@211/@HBoxContainer@212/@Button@214 text='SCULPT' tip='Sculpt — click to show' rect=[P: (198.0, 536.0), S: (178.0, 44.0)] vis=true mf=1 parent=HBoxContainer/PanelContainer
+DIAG press on_map=false top=@Button@214:<Button#336701950342> tk=1 tp=0 multi=false pen=false
+FENNARA_SCRIPT_LOG: {"message":"ok    T0 the Sculpt category shows its feature chips","script_run_id":"r1","session_id":"s1","time_ms":25881}
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/@ScrollContainer@219/@VBoxContainer@218/WorldWorkspace/@VBoxContainer@3312/@VBoxContainer@3317/@VBoxContainer@3321/@MarginContainer@8947/@VBoxContainer@8946/@GridContainer@8948/@Button@8949 text='' tip='Mountains -- Ridged multifractal. Peak sharpness powers the ' rect=[P: (14.0, 692.0), S: (44.0, 44.0)] vis=true mf=1 parent=GridContainer/VBoxContainer
+DIAG press on_map=false top=@Button@8949:<Button#885904144108> tk=1 tp=0 multi=false pen=false
+FENNARA_SCRIPT_LOG: {"message":"ok    T0b the Sculpt tool is armed  -- sculpt","script_run_id":"r1","session_id":"s1","time_ms":26936}
+DIAG top path=/root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@HBoxContainer@340/@Button@344 text='' tip='Pan mode' rect=[P: (184.0, 179.0), S: (44.0, 44.0)] vis=true mf=0 parent=HBoxContainer/Control
+DIAG press on_map=false top=@Button@344:<Button#345207999327> tk=2 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(203.1667, 201.6667)
+DIAG hmotion tp=0 mask=1 pos=(209.8333, 203.3333)
+DIAG hmotion tp=0 mask=1 pos=(216.5, 205.0)
+DIAG hmotion tp=0 mask=1 pos=(223.1667, 206.6667)
+DIAG hmotion tp=0 mask=1 pos=(229.8333, 208.3333)
+DIAG hmotion tp=0 mask=1 pos=(236.5, 210.0)
+FENNARA_SCRIPT_LOG: {"message":"FAIL  T1 the drag put a stamp on the draft  -- 0; drag at (196.5, 200.0), hovered /root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@Control@322/@Control@331, tool kind 2, stroke samples 0, detent half, map overlay /root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@Control@322/@Control@331, map area [P: (24.0, 24.0), S: (345.0, 352.0)]","script_run_id":"r1","session_id":"s1","time_ms":27985}
+FENNARA_SCRIPT_LOG: {"message":"   commit button: [P: (24.0, 691.0), S: (349.0, 48.0)] disabled=true detent half","script_run_id":"r1","session_id":"s1","time_ms":28030}
+FENNARA_SCRIPT_LOG: {"message":"FAIL  T2 Commit to map is on screen and enabled","script_run_id":"r1","session_id":"s1","time_ms":28030}
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/@ScrollContainer@219/@VBoxContainer@218/WorldWorkspace/@VBoxContainer@3312/@VBoxContainer@3317/@VBoxContainer@3321/@MarginContainer@16776/@VBoxContainer@16775/@MarginContainer@16780/@VBoxContainer@16779/@Button@16781 text='✓ COMMIT TO MAP' tip='' rect=[P: (24.0, 691.0), S: (349.0, 48.0)] vis=true mf=1 parent=VBoxContainer/MarginContainer
+DIAG press on_map=false top=@Button@16781:<Button#1362779731984> tk=2 tp=0 multi=false pen=false
+FENNARA_SCRIPT_LOG: {"message":"ok    T3 the draft was committed  -- 0","script_run_id":"r1","session_id":"s1","time_ms":30107}
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxContainer@89/@BoxContainer@90/@Button@102 text='' tip='The current domain. Hold, or swipe sideways, to switch WORLD' rect=[P: (98.0, 740.0), S: (98.0, 64.0)] vis=true mf=0 parent=BoxContainer/BoxContainer
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=2 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(132.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(117.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(102.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(87.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(72.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(57.0, 791.0)
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxContainer@89/@BoxContainer@90/@Button@102 text='' tip='The current domain. Hold, or swipe sideways, to switch WORLD' rect=[P: (98.0, 740.0), S: (98.0, 64.0)] vis=true mf=0 parent=BoxContainer/BoxContainer
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=2 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(132.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(117.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(102.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(87.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(72.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(57.0, 791.0)
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: the domain tab reaches CARTO  -- CARTO","script_run_id":"r1","session_id":"s1","time_ms":32109}
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: CARTO's sheet offers the Label tool","script_run_id":"r1","session_id":"s1","time_ms":32115}
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/DomToolPalette/DomToolFlow/@Button@18068 text='Label' tip='Label (L)' rect=[P: (213.0, 469.0), S: (44.0, 52.0)] vis=true mf=1 parent=HFlowContainer/MarginContainer
+DIAG press on_map=false top=@Button@18068:<Button#1439535503471> tk=2 tp=0 multi=false pen=false
+DIAG top path=/root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@75 text='<null>' tip='' rect=[P: (0.0, 400.0), S: (393.0, 65.0)] vis=true mf=0 parent=VBoxContainer/PanelContainer
+DIAG press on_map=false top=@VBoxContainer@75:<VBoxContainer#329353529302> tk=1 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(196.5, 459.9)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 487.3)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 514.7)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 542.1)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 569.5)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 596.9)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 624.3)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 651.7)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 679.1)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 706.5)
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: the sheet is dragged down to peek  -- peek","script_run_id":"r1","session_id":"s1","time_ms":34033}
+FENNARA_SCRIPT_LOG: {"message":"ok    the Label tool is armed  -- label","script_run_id":"r1","session_id":"s1","time_ms":34034}
+FENNARA_SCRIPT_LOG: {"message":"FAIL  S2 a real sculpt commit shows the terrain-changed cue  -- [false, \"Labels haven\\'t been generated for this world yet.\"]","script_run_id":"r1","session_id":"s1","time_ms":34176}
+FENNARA_SCRIPT_LOG: {"message":"stale cue drive (phone, reopen): 22 checks, 3 failure(s)","script_run_id":"r1","session_id":"s1","time_ms":34176}

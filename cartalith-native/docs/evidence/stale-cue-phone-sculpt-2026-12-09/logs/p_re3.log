@@ -1,0 +1,29 @@
+completed 
+form phone canvas (393.0, 852.0) touch=true phase=reopen
+ok    setup: phase edit left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_575622
+ok    R1 the saved world is open again  -- C:/cw/sculpt_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_575622.ctl
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+ok    S0 positive control: the labelling pass ran on the reopened world
+ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+ok    S1b ... and the stale flag is off
+ok    T0a the World dock offers the Sculpt category
+ok    T0 the Sculpt category shows its feature chips
+ok    T0b the Sculpt tool is armed  -- sculpt
+   the band's centre (196.5, 200.0) is not open map (the control there: @Button@344:<Button#345207999327>); the drag starts at (172.5, 224.0)
+ok    T1 the drag put a stamp on the draft  -- 1; drag at (172.5, 224.0), hovered /root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@Control@322/@Control@331, tool kind 2, stroke samples 6, detent half, map overlay /root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@Control@322/@Control@331, map area [P: (24.0, 24.0), S: (345.0, 352.0)]
+   commit button: [P: (24.0, 691.0), S: (349.0, 48.0)] disabled=false detent half
+ok    T2 Commit to map is on screen and enabled
+ok    T3 the draft was committed  -- 0
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+stale cue drive (phone, reopen): 22 checks, 0 failure(s)
+exit 0

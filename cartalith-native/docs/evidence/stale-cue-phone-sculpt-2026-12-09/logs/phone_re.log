@@ -1,0 +1,29 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=reopen
+ok    setup: phase edit left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_199250
+ok    R1 the saved world is open again  -- C:/cw/sculpt_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_199250.ctl
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+ok    S0 positive control: the labelling pass ran on the reopened world
+ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+ok    S1b ... and the stale flag is off
+ok    T0a the World dock offers the Sculpt category
+ok    T0 the Sculpt category shows its feature chips
+ok    T0b the Sculpt tool is armed  -- sculpt
+   the band's centre (225.0, 231.5) is not open map (the control there: @Button@344:<Button#345241553761>); the drag starts at (201.0, 207.5)
+ok    T1 the drag put a stamp on the draft  -- 1; drag at (201.0, 207.5), hovered none, tool kind 2, stroke samples 6, detent half, map overlay /root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@Control@322/@Control@331, map area [P: (24.0, 24.0), S: (402.0, 415.0)]
+   commit button: [P: (10.0, 923.0), S: (432.0, 52.0)] disabled=false detent half
+ok    T2 Commit to map is on screen and enabled
+ok    T3 the draft was committed  -- 0
+FAIL  phone: the domain tab reaches CARTO  -- GENERATE
+FAIL  phone: CARTO's sheet offers the Label tool
+FAIL  phone: the sheet is dragged down to peek  -- half
+FAIL  the Label tool is armed  -- sculpt
+ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+stale cue drive (phone, reopen): 22 checks, 4 failure(s)
+exit 1

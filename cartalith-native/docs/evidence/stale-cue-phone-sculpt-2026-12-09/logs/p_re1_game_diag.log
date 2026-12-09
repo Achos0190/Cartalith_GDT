@@ -1,0 +1,102 @@
+FENNARA_SCRIPT_LOG: {"message":"form phone canvas (393.0, 852.0) touch=true phase=reopen","script_run_id":"r1","session_id":"s1","time_ms":5473}
+FENNARA_SCRIPT_LOG: {"message":"ok    setup: phase edit left its state","script_run_id":"r1","session_id":"s1","time_ms":5474}
+FENNARA_SCRIPT_LOG: {"message":"ok    boot: the worlds list shows + NEW WORLD","script_run_id":"r1","session_id":"s1","time_ms":5480}
+FENNARA_SCRIPT_LOG: {"message":"ok    R1a the worlds list shows the saved world  -- world_575622","script_run_id":"r1","session_id":"s1","time_ms":5485}
+FENNARA_SCRIPT_LOG: {"message":"ok    R1 the saved world is open again  -- C:/cw/sculpt_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_575622.ctl","script_run_id":"r1","session_id":"s1","time_ms":17473}
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=0 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(132.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(117.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(102.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(87.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(72.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(57.0, 791.0)
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=0 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(132.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(117.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(102.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(87.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(72.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(57.0, 791.0)
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: the domain tab reaches CARTO  -- CARTO","script_run_id":"r1","session_id":"s1","time_ms":19538}
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: CARTO's sheet offers the Label tool","script_run_id":"r1","session_id":"s1","time_ms":19545}
+DIAG press on_map=false top=@Button@13851:<Button#1195208882071> tk=0 tp=0 multi=false pen=false
+DIAG press on_map=false top=@VBoxContainer@75:<VBoxContainer#329353529302> tk=1 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(196.5, 459.9)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 487.3)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 514.7)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 542.1)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 569.5)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 596.9)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 624.3)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 651.7)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 679.1)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 706.5)
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: the sheet is dragged down to peek  -- peek","script_run_id":"r1","session_id":"s1","time_ms":21453}
+FENNARA_SCRIPT_LOG: {"message":"ok    the Label tool is armed  -- label","script_run_id":"r1","session_id":"s1","time_ms":21453}
+FENNARA_SCRIPT_LOG: {"message":"   sculpt draft restored on open: [\"civ\", \"landmark settings\", \"landmarks\", \"labels\", \"name_styles\", \"appearance\", \"sculpt draft\"]; stamps 0","script_run_id":"r1","session_id":"s1","time_ms":22454}
+FENNARA_SCRIPT_LOG: {"message":"ok    S0 positive control: the labelling pass ran on the reopened world","script_run_id":"r1","session_id":"s1","time_ms":22531}
+FENNARA_SCRIPT_LOG: {"message":"ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, \"Labels haven\\'t been generated for this world yet.\"]","script_run_id":"r1","session_id":"s1","time_ms":22531}
+FENNARA_SCRIPT_LOG: {"message":"ok    S1b ... and the stale flag is off","script_run_id":"r1","session_id":"s1","time_ms":22532}
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=1 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(162.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(177.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(192.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(207.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(222.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(237.0, 791.0)
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=1 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(162.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(177.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(192.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(207.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(222.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(237.0, 791.0)
+FENNARA_SCRIPT_LOG: {"message":"ok    T0a the World dock offers the Sculpt category","script_run_id":"r1","session_id":"s1","time_ms":24563}
+DIAG press on_map=false top=@Button@214:<Button#336701950342> tk=1 tp=0 multi=false pen=false
+FENNARA_SCRIPT_LOG: {"message":"ok    T0 the Sculpt category shows its feature chips","script_run_id":"r1","session_id":"s1","time_ms":25632}
+DIAG press on_map=false top=@Button@8949:<Button#885216278252> tk=1 tp=0 multi=false pen=false
+FENNARA_SCRIPT_LOG: {"message":"ok    T0b the Sculpt tool is armed  -- sculpt","script_run_id":"r1","session_id":"s1","time_ms":26662}
+DIAG press on_map=false top=@Button@344:<Button#345207999327> tk=2 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(203.1667, 201.6667)
+DIAG hmotion tp=0 mask=1 pos=(209.8333, 203.3333)
+DIAG hmotion tp=0 mask=1 pos=(216.5, 205.0)
+DIAG hmotion tp=0 mask=1 pos=(223.1667, 206.6667)
+DIAG hmotion tp=0 mask=1 pos=(229.8333, 208.3333)
+DIAG hmotion tp=0 mask=1 pos=(236.5, 210.0)
+FENNARA_SCRIPT_LOG: {"message":"FAIL  T1 the drag put a stamp on the draft  -- 0; drag at (196.5, 200.0), hovered /root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@Control@322/@Control@331, tool kind 2, stroke samples 0, detent half, map overlay /root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@Control@322/@Control@331, map area [P: (24.0, 24.0), S: (345.0, 352.0)]","script_run_id":"r1","session_id":"s1","time_ms":27710}
+FENNARA_SCRIPT_LOG: {"message":"   commit button: [P: (24.0, 691.0), S: (349.0, 48.0)] disabled=true detent half","script_run_id":"r1","session_id":"s1","time_ms":27754}
+FENNARA_SCRIPT_LOG: {"message":"FAIL  T2 Commit to map is on screen and enabled","script_run_id":"r1","session_id":"s1","time_ms":27754}
+DIAG press on_map=false top=@Button@16781:<Button#1361387223056> tk=2 tp=0 multi=false pen=false
+FENNARA_SCRIPT_LOG: {"message":"ok    T3 the draft was committed  -- 0","script_run_id":"r1","session_id":"s1","time_ms":29817}
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=2 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(132.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(117.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(102.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(87.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(72.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(57.0, 791.0)
+DIAG press on_map=false top=@Button@102:<Button#330779592743> tk=2 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(132.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(117.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(102.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(87.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(72.0, 791.0)
+DIAG hmotion tp=0 mask=1 pos=(57.0, 791.0)
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: the domain tab reaches CARTO  -- CARTO","script_run_id":"r1","session_id":"s1","time_ms":31819}
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: CARTO's sheet offers the Label tool","script_run_id":"r1","session_id":"s1","time_ms":31826}
+DIAG press on_map=false top=@Button@18068:<Button#1437874559087> tk=2 tp=0 multi=false pen=false
+DIAG press on_map=false top=@VBoxContainer@75:<VBoxContainer#329353529302> tk=1 tp=0 multi=false pen=false
+DIAG hmotion tp=0 mask=1 pos=(196.5, 459.9)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 487.3)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 514.7)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 542.1)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 569.5)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 596.9)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 624.3)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 651.7)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 679.1)
+DIAG hmotion tp=0 mask=1 pos=(196.5, 706.5)
+FENNARA_SCRIPT_LOG: {"message":"ok    phone: the sheet is dragged down to peek  -- peek","script_run_id":"r1","session_id":"s1","time_ms":33729}
+FENNARA_SCRIPT_LOG: {"message":"ok    the Label tool is armed  -- label","script_run_id":"r1","session_id":"s1","time_ms":33729}
+FENNARA_SCRIPT_LOG: {"message":"FAIL  S2 a real sculpt commit shows the terrain-changed cue  -- [false, \"Labels haven\\'t been generated for this world yet.\"]","script_run_id":"r1","session_id":"s1","time_ms":33807}
+FENNARA_SCRIPT_LOG: {"message":"stale cue drive (phone, reopen): 22 checks, 3 failure(s)","script_run_id":"r1","session_id":"s1","time_ms":33807}

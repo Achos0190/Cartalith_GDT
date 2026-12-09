@@ -1,0 +1,19 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   after New World: cue [false, ""]
+   free point (64.2, 288.0) (room 223)
+ok    setup: bare map to place a name on
+ok    setup: one hand-placed label made  -- 1
+ok    a File > Save project opens
+ok    setup: the save dialog points at the scratch app storage
+ok    b the save dialog offers Save
+ok    c the world is saved  -- C:/cw/sculpt_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_199250.ctl
+stale cue drive (phone, edit): 13 checks, 0 failure(s)
+exit 0

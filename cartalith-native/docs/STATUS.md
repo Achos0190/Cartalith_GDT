@@ -968,6 +968,21 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Sculpt on the phone: the stale-cue drive's drag landed on the Pan-mode latch (2026-12-09)
+
+- **`stale_cue_drive.gd` reopen T1/T2/S2 on the phone 393 x 852: the drive, not the shell.** With Sculpt armed
+  (`ViewportHost._tool_kind` 2, `TOOL_DRAWING`), `_sync_pan_btn` shows the navpad's Pan-mode latch, and at the "half"
+  detent the navpad row sits at (184, 179)-(228, 223): exactly on the visible band's centre (196.5, 200), where the
+  drive dragged. The press went to the latch (`_on_map` false, the topmost pick the `Pan mode` button) and
+  `MapOverlay._gui_input` saw no event at all, so no `map_stroke_sample` and no stamp. A one-finger drag on open map
+  paints on the phone: the same drag started 24 px off the latch put a stamp and 6 stroke samples on 393 x 852 and
+  450 x 975. No shell change.
+- `_sculpt_real` now starts its drag at `_open_map_point`: the first point from the band's centre outward where both
+  ends pass the host's own `_on_map` (navpad and any control drawn over the map excluded), logged when it moves. Green
+  on phone 393 (fresh then reopen, 22 checks), tablet, desktop and phone 450 (0 failures; one phone-450 run failed the
+  return swipe to CARTO once, a rerun was green). Mutant: back to `a.get_center()`, T1/T2/S2 red on phone 393.
+  `docs/evidence/stale-cue-phone-sculpt-2026-12-09/`.
+
 ### Label drives on the phone: triage of the pre-existing failures (a) and (b) (2026-12-09)
 
 - **(b) `labels_touch_drive.gd` G1/G3/G4/G5c/G6c: the drive, not the shell.** It chose its target from the engine's
