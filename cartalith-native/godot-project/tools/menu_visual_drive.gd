@@ -278,6 +278,22 @@ func _accel_hover(tag: String, p: PopupMenu) -> void:
 ## chords whose text the overlay renames; each must emit `id_pressed` for the row that carries that accelerator, so the
 ## row's own accelerator was never cleared or rebound by the redraw.
 func _accel_fire_check() -> void:
+	if DccTheme.is_phone():
+		## By design (`app.gd`'s Shift+J branch: "the phone's menu bar is a hidden model node where no accelerator
+		## fires"; `DccShell._build_phone_shell` parks the bar in `PhoneMenuModel`, `visible = false`). A phone's
+		## accelerators are therefore not live, and a touch phone has no Ctrl key; the rows are reached through MENU.
+		## So pin the cause instead of a key that cannot fire: every MenuButton is hidden in the tree. Triage of the
+		## OUTSTANDING_WORK row (g), 2026-12-09.
+		var shown := 0
+		var seen := 0
+		for n in _app.find_children("*", "MenuButton", true, false):
+			seen += 1
+			if (n as MenuButton).is_visible_in_tree():
+				shown += 1
+		_l("FIX|phone menu bar buttons=%d visible=%d (accelerators fire only from a visible bar)" % [seen, shown])
+		if seen == 0 or shown != 0:
+			_fix_fail("the phone's menu bar is not the hidden model host (buttons %d, visible %d)" % [seen, shown])
+		return
 	var cases := [["Zoom in", KEY_EQUAL], ["Zoom out", KEY_MINUS], ["Previous context window", KEY_BRACKETLEFT]]
 	var found := 0
 	for n in _app.find_children("*", "MenuButton", true, false):
@@ -566,8 +582,11 @@ func _phone_checks() -> void:
 	var tip = _app._show_phone_toast("menu visual check tip", null, 30.0)
 	_app._coach_live.append(tip)
 	await _ctx.wait(0.4)
-	_l("FIX|coach live before MENU=%d" % int(_app._coach_live_count()))
-	if int(_app._coach_live_count()) != live0 + 1:
+	_l("FIX|coach live before MENU=%d (was %d before the staged tip)" % [int(_app._coach_live_count()), live0])
+	## A fresh profile (`fennara_drive.py --fresh`) shows its first-run coach mark, so `live0` is 1 and the staged toast
+	## REPLACES it (one tip at a time): the count stays 1. What must hold is that OUR tip is a live node and at least one
+	## tip is on screen; "exactly live0 + 1" was true only on a profile that had already seen its marks (2026-12-09).
+	if not is_instance_valid(tip) or int(_app._coach_live_count()) < 1:
 		_fix_fail("could not stage a coach tip")
 	await DriveCtx.menu_open(_ctx, "File")
 	await _ctx.wait(0.5)

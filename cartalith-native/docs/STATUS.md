@@ -1023,6 +1023,19 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   between the two changed the answer, and the original red was the run's environment (the stale scratch APPDATA that
   `--fresh` now clears), not the fan's gesture handler. Row item (f) deleted from `OUTSTANDING_WORK.md`.
 
+### Menu visual drive (g): phone expectations corrected, shell by design (2026-12-09)
+
+- **Drive fixed; no shell change.** `menu_visual_drive.gd` on the phone (393 x 852, `fennara_drive.py --shell phone_393 --fresh`,
+  origin/main `415e1efb`): the missing MENU rows `File` and `Window` do not reproduce (`PhoneMenu._fill_root` lists every
+  live menu button, `DriveCtx._phone_menu` found both and their frames were captured); that red was the stale scratch
+  APPDATA. Two reds remained on a fresh profile, both the drive's expectation: (1) Ctrl+= / Ctrl+- "did not fire": by
+  design, the phone's menu bar is parked in the hidden `PhoneMenuModel` host (`DccShell._build_phone_shell`; `app.gd`'s
+  Shift+J branch says "where no accelerator fires"), and a touch phone is reached through MENU. `_accel_fire_check` now
+  returns early on the phone after pinning the cause (86 `MenuButton`s, 0 visible in the tree); mutant `model_host.visible
+  = true` turns it red ("buttons 86, visible 8"). (2) "could not stage a coach tip": a fresh profile shows its first-run
+  coach mark, which the staged toast replaces, so the count stays 1; the check now needs a valid tip node and at least one
+  live tip instead of exactly live0 + 1. The run then reads `DONE bad=0`, exit 0. Row item (g) deleted from `OUTSTANDING_WORK.md`.
+
 ### Label drives on the phone: triage of the pre-existing failures (a) and (b) (2026-12-09)
 
 - **(b) `labels_touch_drive.gd` G1/G3/G4/G5c/G6c: the drive, not the shell.** It chose its target from the engine's
