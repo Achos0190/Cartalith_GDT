@@ -999,6 +999,20 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   `floor_y` without `_pill_reserve()` turns N4 red at start, half and peek; `+ 100.0` turns N2 (and N1 at half) red.
   `docs/evidence/navpad-anchor-2026-12-09/`. What is left is a design question, `OUTSTANDING_WORK.md`.
 
+### Raised landmarks drive: triage of failure (d) (2026-12-09)
+
+- **Phone `'rect'` script error: a stale scratch APPDATA, not the drive or the shell.** `_boot` reads
+  `_entry_centre(await _wait_entry("+ NEW WORLD"))`, and `_wait_entry` answers `{}` after 20 s when the entry is not
+  listed; with worlds left in the scratch APPDATA by earlier drives, the phone's worlds list pushed "+ NEW WORLD" below
+  the fold, so `e["rect"]` raised. Run with `fennara_drive.py --fresh` (the fix recorded in its docstring the same day),
+  phone 393 x 852: 0 failures, no script error, R3 to R7 green.
+- **Tablet R7 `pilgrimage_site` 0 px differ: the drive.** On the tablet the long press opens the cartwheel beside the
+  card and the drive's Escape closed only the card; the ring stayed open over the map, so R7's three frames all showed
+  the ring's centre (frame `tablet_234476_x16_pilgrimage_site_icons_head.png`: the CLOSE disc, not a pin). The drive now
+  taps the ring's centre after the Escape (`_close_ring`, real input). Tablet 1700 x 1000 `--fresh`: 0 failures, R7
+  784 / 708 px differ under Icons / Painted, head crop shows the pilgrimage picture. The tree without the tap is the
+  mutant: 2 FAILs (0 px), run twice on origin/main `22698150`. Drive-only; no shell or Rust change.
+
 ### Label drives on the phone: triage of the pre-existing failures (a) and (b) (2026-12-09)
 
 - **(b) `labels_touch_drive.gd` G1/G3/G4/G5c/G6c: the drive, not the shell.** It chose its target from the engine's

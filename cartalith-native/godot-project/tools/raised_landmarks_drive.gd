@@ -86,6 +86,18 @@ func _tap(p: Vector2) -> void:
 	await _frames(6)
 
 
+## The tablet's long press opens the cartwheel beside the card, and Escape closes only the card: the ring (no key
+## handling in `radial_ring.gd`) stayed open over the map, so the next kind's R7 frames were the ring's centre in every
+## style and read "0 px differ" (found 2026-12-09, `tablet_234476_x16_pilgrimage_site_icons_head.png`). Close it the way a
+## user does, a tap on its centre ("ring · centre cancels"). Must never call the ring's `close()` itself: that would skip
+## the real input path the drive exists to exercise.
+func _close_ring() -> void:
+	for n in _app.find_children("*", "Control", true, false):
+		if n.get_script() != null and String(n.get_script().resource_path).ends_with("radial_ring.gd") and n.is_open():
+			await _tap(n.get_global_transform_with_canvas() * Vector2(n._centre))
+			await _ctx.wait(0.6)
+
+
 func _entry_centre(e: Dictionary) -> Vector2:
 	var r: Array = e["rect"]
 	return Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
@@ -424,6 +436,7 @@ func run(ctx) -> void:
 		if _touch:
 			await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
 			await _ctx.wait(0.6)
+			await _close_ring()
 			continue
 		var shown2 := String(l.get("label", _app.right_dock_ctrl._landmark_label(key)))
 		var chain_line := "1. " + first
