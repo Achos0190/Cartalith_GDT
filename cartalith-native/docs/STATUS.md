@@ -1013,6 +1013,16 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   784 / 708 px differ under Icons / Painted, head crop shows the pilgrimage picture. The tree without the tap is the
   mutant: 2 FAILs (0 px), run twice on origin/main `22698150`. Drive-only; no shell or Rust change.
 
+### Phone nav drive (f): "fan: a press and slide up opens it" does not fail (2026-12-09)
+
+- **Not reproduced; no drive or shell change.** `phone_nav_drive.gd` on the phone (450 x 975, `fennara_drive.py --shell phone
+  --fresh`, origin/main `9738253a`, 3 runs, plus 1 without `--fresh`): 0 FAILs, "a press and slide up opens it" reads
+  `{open: true, hover: NW}` (`ToolFan.press` / `pointer`, the pill's `_gui_input` forwarding touch and drag), every slot
+  circle inside the screen (0.0 px). The same drive, the same shell and `drive_ctx.gd` as of `4a2881fd` (the row's tree,
+  the pre-swap synthetic touch plus emulated mouse pair): also PASS. So neither the one-touch swap nor a shell commit
+  between the two changed the answer, and the original red was the run's environment (the stale scratch APPDATA that
+  `--fresh` now clears), not the fan's gesture handler. Row item (f) deleted from `OUTSTANDING_WORK.md`.
+
 ### Label drives on the phone: triage of the pre-existing failures (a) and (b) (2026-12-09)
 
 - **(b) `labels_touch_drive.gd` G1/G3/G4/G5c/G6c: the drive, not the shell.** It chose its target from the engine's
