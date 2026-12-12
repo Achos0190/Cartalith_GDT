@@ -179,6 +179,10 @@ func setup(shell: Node, compact: bool) -> VBoxContainer:
 	_table.add_theme_color_override("title_button_color", DccTheme.c("text_faint"))
 	_table.add_theme_font_override("title_button_font", DccTheme.mono())
 	_table.add_theme_constant_override("draw_guides", 1)
+	# A flat list has no tree to indent: with the root hidden every row still stood one `item_margin` (16 px) to the right
+	# of its column title, and its rule started there too, so "3021" did not sit under "Year" (2026-12-12 frames against
+	# the mockup's `.tbl`, whose cells and titles share one left edge).
+	_table.add_theme_constant_override("item_margin", 0)
 	_table.add_theme_color_override("guide_color", DccTheme.c("line_soft"))
 	_table.add_theme_color_override("font_color", DccTheme.c("text"))
 	_table.item_mouse_selected.connect(_on_table_clicked)
@@ -679,6 +683,9 @@ func _build_filters() -> void:
 		mb.name = "Menu_" + String(k)
 		mb.flat = false
 		mb.custom_minimum_size.y = float(ChronosPrompt.tap_h())
+		# its own height, centred on the line: a flow container stretches a child to the line's tallest (the search
+		# field), so the first line's pill was half as tall again as the same pills on the next line (2026-12-12 frames)
+		mb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mb.add_theme_font_override("font", DccTheme.mono())
 		mb.add_theme_font_size_override("font_size", maxi(10, _fs()))
 		_filters.add_child(mb)
@@ -697,8 +704,9 @@ func _build_filters() -> void:
 	_doc_btn.name = "OpenAsDocument"
 	_doc_btn.tooltip_text = "Write the whole timeline as a read-only Markdown document in Chronos syntax (_cartalith/Consolidated timeline.md in your vault) and open it. It is regenerated each time and never replaces a file of yours. Private notes' events are left out."
 	_doc_btn.custom_minimum_size.y = maxf(_doc_btn.custom_minimum_size.y, float(ChronosPrompt.tap_h()))
-	if _compact:
-		_doc_btn.add_theme_font_size_override("font_size", _fs())
+	# the bar's one type size on every form (the mockup's `.l2-bar`): a chip's own 10 px stood beside the menus' 13 px on
+	# the tablet's sheet (2026-12-12 frames); the phone already took the ladder's size
+	_doc_btn.add_theme_font_size_override("font_size", maxi(10, _fs()))
 
 ## The ladder's text size: the strip's role size on desktop and tablet; the phone's body size on the phone, where the
 ## strip role (10) and `segment()`'s 10 were the finding "count, Back and Filter read about 10 px on the 6T" (2026-11-22).

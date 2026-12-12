@@ -183,7 +183,7 @@ func _near(a: Color, b: Color, tol: float = 0.12) -> bool:
 
 func _cap(ctx, what: String, focus: Node = null) -> void:
 	await ctx.wait(0.4)
-	await ctx.capture("%s_%s_%s" % [tag, what, form])
+	await DriveCtx.shot(ctx, "%s_%s_%s" % [tag, what, form])
 	# where the subject sits, in root canvas px, for the side-by-side sheet's crop
 	var vp: Vector2 = ctx.get_scene_root().get_viewport().get_visible_rect().size
 	if focus is Control and is_instance_valid(focus) and (focus as Control).is_visible_in_tree():

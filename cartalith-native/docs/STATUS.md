@@ -425,6 +425,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `world_imports_are_entityless_imported_rows`; mutants listed in the commit.
 - **Story menu.** Journeys, conflicts, political and faction history, notes for the selection, the assistant, session
   mode (Story menus SM-1 to SM-7, Ruling CK). Name styles from CSV (Records ▸ Name styles…, Ruling FZ).
+- **The timeline against its mockup, on all three forms** (2026-12-12). Side-by-side sheets, a findings table and
+  eight small layout fixes; one Undo defect found and fixed by a new import drive. Landing "The timeline against the
+  owner's mockup; Undo after a duplicate import".
 - **L2 and L3 by form:** on the desktop L2 is the Context panel's EVENTS tab beside the live map; the tablet and phone
   keep their sheets; L3 opens in Write, read-only, with Save shown disabled ("Timeline ladder L2 tab and read-only L3").
 - History: `archive/STATUS_2026-11-29.md` (Timeline and Story planning groups; "Ruling GD / GE"; "The timeline ladder
@@ -966,6 +969,34 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### The timeline against the owner's mockup; Undo after a duplicate import (2026-12-12)
+
+- **The comparison.** Every timeline surface (L0 to L3, the filters, the "vault timelines new" badge, the prompt closed,
+  opened and after Import) captured through the real shell on desktop 1600 x 900, tablet 1700 x 1000 and phone
+  393 x 852 (`--fresh`, scratch APPDATA, real input, frames at the viewport's full size) and set beside
+  `design/timeline-designs-2026-11-22/timeline_designs.html` option C: 27 sheets and the findings table in
+  `cartalith-native/docs/evidence/timeline-mockup-compare-2026-12-12/` (`README.md`, `side-by-side/`, `fixes/`).
+- **Eight layout fixes, each with a frame and a mutant.** The prompt's verdict sentence runs on one line (it stood as a
+  120 px column of three); its empty result and warning lines take no room; an empty sentence leaves "More" at the
+  card's left edge (`ChronosPrompt._detail`: `fit`, `tidy`, `say`). L2's rows start under their column titles
+  (`item_margin` 0); its three filter pills are one height; "Open as document" takes the bar's type size on every form
+  (`ChronosItems.setup`, `_build_filters`). L1's empty lanes clear their titles on the tablet (`ChronosLanes._empty_h`);
+  a point's label is no longer drawn under an earlier mark of the overflow sub-row (`ChronosLanes._layout`).
+- **Undo after a duplicate import.** Import, Import again (all 21 already on the timeline), Undo: "undone" was shown
+  and every event stayed, because the second import's empty token replaced the first. `ChronosPrompt._apply` now keeps
+  the earlier token when an import adds nothing. Found by the new `tools/vault_copy_import_drive.gd`: a scratch COPY of a
+  vault (a Chronos note, a dated table, a year-led list) imported onto a place through the prompt; events on the strip,
+  "21 duplicates" and "4 duplicates" on a second import, one Undo, a save and a reopen. 30 checks, 0 failed on each
+  form; 2 failed on each before the fix.
+- **Drives re-run on the three forms, all green:** `ladder_fix_drive.gd` (66, 66, 65 checks), `ladder_drive.gd`,
+  `world_timeline_drive.gd` (38, 38, 40), `chronos_scan_race_drive.gd`. Two were stale and are corrected, with no
+  shell fault behind either: `ladder_fix_drive.gd` looked for L2's table under the strip (on the desktop it has been in
+  the Context panel since 2026-11-29), and `chronos_scan_race_drive.gd` was written for the phone only.
+  `DriveCtx.shot` saves a full-size frame beside Fennara's capture when `DRIVE_SHOTS` names a folder.
+- **Mutants** (`cartalith-native/tools/timeline_visual_mutants.py`, applied to the scratch copy only): 9 of 9 killed,
+  each by its own named check. No Rust changed. What the comparison left is routed in `OUTSTANDING_WORK.md`
+  (Timeline and story).
 
 ### Pre-existing drive failures (c) and (h): the drives' environment and aim, not the shell (2026-12-12)
 

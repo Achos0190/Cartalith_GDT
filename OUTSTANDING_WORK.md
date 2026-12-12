@@ -27,6 +27,11 @@ GUI, then engine, then the LLM interface).
 ## Open work by area
 
 ### Timeline and story
+- **The timeline against its mockup, what the 2026-12-12 comparison left** (`cartalith-native/docs/evidence/timeline-mockup-compare-2026-12-12/README.md`, findings R1 to R11; STATUS "The timeline against the owner's mockup"):
+  - **R1, the rows above the ladder (large; needs the owner's answer first, see Owner questions).** The mockup's strip is the ladder alone ("a 40 px strip under the map"). The app's expanded strip keeps, above it, the transport, the RECORDED chips, a second year track with its own cursor, DATE, "EVENTS none", the six layer pills and a footnote, and on the phone the play row and slider; the ladder is about a third of it. `app.gd::_build_timeline_expanded`, `_fill_timeline_strip`, `DccShell._build_phone_sim_strip`. Sheets `side-by-side/L0_*.png`, `L1_*.png`.
+  - **R2, R3: L2's marks and search field (small).** The mark before each title is a font glyph (a box for a vault range); draw the lanes' own marks in the cell (`Tree` custom draw, `ChronosLanes._pill`). The desktop's search field is 36 px beside 16 px pills. `ChronosItems.mark_glyph`, `_fill_table`, `_build_filters`. Sheet `L2_*.png`.
+  - **R4, R5, R6: L3 in the vault editor (medium).** The generated document's Chronos block reads in proportional type and the editor's code colour where the mockup is plain monospace (`markdown_highlighter.gd`, `markdown_editor.gd`: a fenced block's font); three rows of disabled formatting buttons stand above a read-only note (`MdEditor.set_read_only`; hiding them is an owner question); on the phone the window's Close button lies over the note's last visible line (`vault_window.gd`). Sheets `L3_*.png`.
+  - **R8 to R11: the prompt and the filter bar (small).** The prompt window is a fixed 760 x 560 with half of it empty under a short list, and says the count in the title bar and again in a header (`ChronosItems._open_prompt`, `ChronosPrompt.setup`); on the tablet a line's "Show" link touches the scrollbar (`ChronosPrompt._card`); the epoch offset field spans the card (`_more`); at L1 Filter opens its menus under the lanes, away from the button (`ChronosItems._sync_visibility`). Sheets `prompt_*.png`, `filters_*.png`.
 
 ### Towns and urban layout
 > **Deferred by the owner to a later session (Ruling JV, 2026-12-08).** Rows below stay as they are; do not schedule them.
@@ -171,8 +176,8 @@ GUI, then engine, then the LLM interface).
 
 ## Owner questions still owed
 
-
-
+- **Timeline strip (2026-12-12, finding R1).** The ladder mockup draws the strip as the ladder alone; the app keeps the older rows above it (transport, Record year and its chips, a second year track, the date, "EVENTS none", the six layer pills). Which of those rows stay on the strip, and which move elsewhere (for example into CIVIL ▸ Timeline) or go? Default if unanswered: nothing moves. Sheets: `cartalith-native/docs/evidence/timeline-mockup-compare-2026-12-12/side-by-side/L0_desktop.png`, `L1_desktop.png`, `L0_phone.png`.
+- **The generated timeline document (2026-12-12, finding R5).** It is read-only, and the editor shows its three rows of formatting buttons disabled. Hide them on a read-only note? Default if unanswered: they stay, disabled.
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling JY (2026-12-07); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
 

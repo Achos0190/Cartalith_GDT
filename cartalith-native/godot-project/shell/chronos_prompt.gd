@@ -415,6 +415,21 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 	verdict.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	verdict.custom_minimum_size.x = 120.0
 	vrow.add_child(verdict)
+	# The sentence takes its own one-line width, capped at the row's. An autowrap Label in a flow container is laid out at
+	# its MINIMUM width, so at the bare 120 px above the sentence stood as a three-line column ("0 events agree / with a
+	# founding / year · 2 disagree") beside the "More" link on every form (2026-12-12 frames against the mockup, whose
+	# sentence runs on one line with "More" after it). 120 px stays the floor before the row has a size; never wider than
+	# the row, so a long sentence still wraps inside a phone's window instead of widening the card.
+	var fit := func():
+		var one_line := verdict.get_theme_font("font").get_string_size(verdict.text, HORIZONTAL_ALIGNMENT_LEFT, -1, verdict.get_theme_font_size("font_size")).x
+		verdict.custom_minimum_size.x = maxf(120.0, minf(ceilf(one_line) + 2.0, vrow.size.x))
+	var say := func():
+		verdict.text = _verdict_sentence(c, key)
+		# no sentence, no room: an empty one still held its 120 px floor, so "More" stood a third of the way along the
+		# line with nothing before it (a linked note's card, 2026-12-12 frames)
+		verdict.visible = verdict.text != ""
+		fit.call()
+	vrow.resized.connect(fit)
 	# the result of the last choice and its Undo, on one line
 	var res := HBoxContainer.new()
 	res.name = "Result"
@@ -432,7 +447,16 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 	warn.name = "Warning"
 	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(warn)
-	undo.pressed.connect(func(): _do_undo(key, stl, undo))
+	# An empty line takes no room. The result line and the warning are empty until a choice is made, and each still held
+	# a blank text row, which left a band of nothing between the sentence and the next timeline (about 50 px on the
+	# desktop, 80 on the phone; 2026-12-12 frames against the mockup, where the next line follows the sentence). Called
+	# after everything in this card that writes either label; it must never hide a line that has text or a live Undo.
+	var tidy := func():
+		res.visible = stl.text != "" or undo.visible
+		warn.visible = warn.text != ""
+	undo.pressed.connect(func():
+		_do_undo(key, stl, undo)
+		tidy.call())
 	var st := String(c.get("standing", "undecided"))
 	if st == "decided":
 		stl.text = "decided: %s" % String(c.get("previous", ""))
@@ -440,9 +464,11 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 		stl.text = "changed since you decided (was %s)" % String(c.get("previous", ""))
 	_offset_pick[key] = _more(box, vrow, c, key, stl)
 	# the duplicate count depends on the entity and the offset, so they refresh the sentence too
-	opt.item_selected.connect(func(_i): verdict.text = _verdict_sentence(c, key))
-	(_offset_pick[key] as SpinBox).value_changed.connect(func(_v): verdict.text = _verdict_sentence(c, key))
-	go.pressed.connect(func(): _apply(c, key, stl, undo, warn))
+	opt.item_selected.connect(func(_i): say.call())
+	(_offset_pick[key] as SpinBox).value_changed.connect(func(_v): say.call())
+	go.pressed.connect(func():
+		_apply(c, key, stl, undo, warn)
+		tidy.call())
 	for word in chips:
 		var w2: String = word
 		(chips[w2] as Button).pressed.connect(func():
@@ -466,8 +492,10 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 				"import":
 					pick.visible = true
 					go.text = "Import"
-			verdict.text = _verdict_sentence(c, key))
-	verdict.text = _verdict_sentence(c, key)
+			say.call()
+			tidy.call())
+	say.call()
+	tidy.call()
 	return stl
 
 ## One segment of the joined control (`.seg`, `.seg.on`): a 1 px `line` border with the corners rounded only at the two ends;
@@ -857,7 +885,12 @@ func _apply(c: Dictionary, key: String, stl: Label, undo: Button, warn: Label) -
 		msg += " to the world's timeline"
 	if word == "import":
 		msg += ": added %d, already on the timeline %d" % [(got["added"] as PackedInt64Array).size(), int(got["duplicates"])]
-	_undo[key] = String(got["undo"])
+	# An Import that added nothing (every event was already on the timeline) keeps the Undo of the step before it. Its own
+	# token holds no rows, so taking it left a first import with no way back: Import, Import again ("added 0, already on
+	# the timeline 21"), Undo said "undone" and all 21 events stayed (`tools/vault_copy_import_drive.gd`, 2026-12-12).
+	# With no earlier token (an import from an earlier session) the new one is taken as before.
+	if not (word == "import" and (got["added"] as PackedInt64Array).is_empty() and _undo.has(key)):
+		_undo[key] = String(got["undo"])
 	c["standing"] = "decided"
 	c["previous"] = word
 	undo.visible = true

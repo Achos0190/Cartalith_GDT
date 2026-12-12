@@ -125,6 +125,15 @@ func _ladder() -> Node:
 	return null
 
 
+## A named part of the ladder wherever it lives. Since 2026-11-29 the desktop's L2 (filter bar, note line, table) is lent to
+## the Context panel's EVENTS tab (`RightDock.host_events`), so it is no longer under the strip's own node; this drive
+## looked only there and stopped on a null table (2026-12-12). Must never return a second table: there is one, moved.
+func _lad_node(n: String) -> Node:
+	var l := _ladder()
+	var hit: Node = null if l == null else l.find_child(n, true, false)
+	return hit if hit != null else app.find_child(n, true, false)
+
+
 func _canvas() -> Control:
 	var l := _ladder()
 	return null if l == null else l.find_child("ChronosLanes", true, false)
@@ -195,7 +204,7 @@ func _near(a: Color, b: Color, tol: float = 0.12) -> bool:
 
 func _cap(ctx, what: String, focus: Node = null) -> void:
 	await ctx.wait(0.4)
-	await ctx.capture("%s_%s_%s" % [tag, what, form])
+	await DriveCtx.shot(ctx, "%s_%s_%s" % [tag, what, form])
 	# where the subject sits, in root canvas px, for the side-by-side sheet's crop
 	var vp: Vector2 = ctx.get_scene_root().get_viewport().get_visible_rect().size
 	if focus is Control and is_instance_valid(focus) and (focus as Control).is_visible_in_tree():
@@ -327,6 +336,15 @@ func run(ctx) -> void:
 	if pv.size() == 1:
 		var r0: Dictionary = app.tl_range()
 		_check(ctx, "the preview is on the SHARED axis: the strip's own track, widened to the timeline's 3000..4769 (mockup: 'a preview on the shared axis')", int(pv[0].lo) == 3000 and int(pv[0].hi) == 4769 and int(r0["min"]) == 3333 and int(r0["max"]) == 4447, "preview %s..%s, track %s" % [str(pv[0].lo), str(pv[0].hi), str(r0)])
+	# 2026-12-12 (the comparison against the mockup): the verdict sentence runs on one line where the card has the room
+	# (it stood as a 120 px column of three lines on every form), and the empty result line under it takes no room
+	var vd: Label = _vis(p, "Verdict")
+	var vrow: Control = vd.get_parent()
+	ctx.log("verdict '%s': %d line(s), label %d px wide in a %d px row" % [vd.text, vd.get_line_count(), int(vd.size.x), int(vrow.size.x)])
+	_check(ctx, "control: this card has a verdict sentence (the founding comparison)", vd.text.contains("founding year"), vd.text)
+	_check(ctx, "the verdict sentence is one line (desktop, tablet) or at most two (phone)", vd.get_line_count() <= (2 if phone else 1), "%d lines at %d px" % [vd.get_line_count(), int(vd.size.x)])
+	var res_row: Control = (_vis(p, "Standing") as Control).get_parent()
+	_check(ctx, "before any choice the result line is empty and takes no room", (_vis(p, "Standing") as Label).text == "" and not res_row.visible and not (_vis(p, "Warning") as Control).visible)
 	await _cap(ctx, "prompt_open", _prompt().get_child(0) if _prompt() != null else null)
 	var vpw: float = ctx.get_scene_root().get_viewport().get_visible_rect().size.x
 	var pr := DriveCtx.rect_of(_prompt().get_child(0) as Control)
@@ -352,7 +370,7 @@ func run(ctx) -> void:
 	_check(ctx, "the 5 '@' periods are the bands", cv.bands.size() == 5 and not bool(cv.bands[0]["synthetic"]), str(cv.bands.size()))
 	var stl: Label = _vis(p, "Standing")
 	var und: Button = _vis(p, "Undo")
-	_check(ctx, "the result line and its Undo show", stl.text.begins_with("Imported") and und.visible, stl.text)
+	_check(ctx, "the result line and its Undo show", stl.text.begins_with("Imported") and und.visible and und.is_visible_in_tree(), stl.text)
 	await _cap(ctx, "prompt_imported", _prompt().get_child(0) if _prompt() != null else null)
 	await _click_ctl(ctx, und)
 	await ctx.wait(1.0)
@@ -485,7 +503,7 @@ func run(ctx) -> void:
 		await _click_ctl(ctx, _ladder().find_child("AllEvents", true, false))
 		await ctx.wait(0.6)
 	_check(ctx, "L2 is open", _level() == 2, "level %d" % _level())
-	var table: Tree = _ladder().find_child("LadderTable", true, false)
+	var table: Tree = _lad_node("LadderTable")
 	var titles := []
 	var it := table.get_root().get_first_child()
 	while it != null:
@@ -503,10 +521,10 @@ func run(ctx) -> void:
 		ti2 = ti2.get_next()
 	var fr: Rect2 = table.get_item_area_rect(first_on) if first_on != null else Rect2(0, -1000, 0, 0)
 	_check(ctx, "L2 opens with the track's first row in view, not on the world's earlier foundings", fr.position.y >= 0.0 and fr.end.y <= table.size.y, "row rect %s, table %s" % [str(fr), str(table.size)])
-	await _cap(ctx, "L2", (_ladder().get("_sheet") as Window).get_child(0) if _ladder().get("_sheet") != null else _ladder())
+	await _cap(ctx, "L2", (_ladder().get("_sheet") as Window).get_child(0) if _ladder().get("_sheet") != null else (_lad_node("LadderTable") as Control).get_parent())
 	# L3
 	var doc_rel := "_cartalith/Consolidated timeline.md"
-	await _click_ctl(ctx, _ladder().find_child("OpenAsDocument", true, false))
+	await _click_ctl(ctx, _lad_node("OpenAsDocument"))
 	await ctx.wait(1.5)
 	var gen := _read(doc_rel)
 	_check(ctx, "L3 writes the generated document with its marker", gen.begins_with("---\ncartalith: generated-timeline\n"), gen.substr(0, 50))
@@ -521,13 +539,13 @@ func run(ctx) -> void:
 	if vw != null and vw.visible:
 		vw.hide()
 	await ctx.wait(0.4)
-	var note_txt := String((_ladder().find_child("LadderNote", true, false) as Label).text)
+	var note_txt := String((_lad_node("LadderNote") as Label).text)
 	await DriveCtx.tap_key(ctx, KEY_ESCAPE)
 	await ctx.wait(0.5)
 	if _level() == 2:
 		await DriveCtx.tap_key(ctx, KEY_ESCAPE) # a focused search field takes the first Esc
 		await ctx.wait(0.5)
-	var note_l: Label = _ladder().find_child("LadderNote", true, false)
+	var note_l: Label = _lad_node("LadderNote")
 	_check(ctx, "stepping down from L2 leaves no stale L3 line in the strip", _level() < 2 and note_txt.begins_with("Wrote") and not note_l.is_visible_in_tree(), "level %d, note '%s' visible %s" % [_level(), note_txt.substr(0, 30), str(note_l.is_visible_in_tree())])
 	await _cap(ctx, "after_l3_back", _ladder())
 	_check(ctx, "no note was edited by any of it", [ANNALS, TABLE, COMET, PRIV].all(func(r): return _read(r) == before[r]))

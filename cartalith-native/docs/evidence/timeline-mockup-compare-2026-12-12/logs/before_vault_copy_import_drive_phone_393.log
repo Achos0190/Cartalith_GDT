@@ -1,0 +1,47 @@
+completed 
+form: phone, canvas (393.0, 852.0)
+ok    a world exists
+ok    the copy holds the source's three notes, byte for byte
+ok    the scratch copy connects  -- { "ok": true, "error": "", "vault_id": "vault_2ea6a557cd9930e8" }
+ok    control: before any import the strip holds none of the notes' events  -- 0
+ok    the scan recognises the year-led list (F3) as a timeline of 4  -- year_list 4
+badge visible true text '3 vault timelines new' rect [P: (60.0, 546.0), S: (152.0, 44.0)], attention 3, hovered /root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderHead/TimelinesBadge
+ok    pressing the badge opens the prompt
+ok    control: before the first import the sentence counts no duplicate  -- 0 events agree with a founding year Â· 2 disagree
+ok    Import: the note's 21 lines are Imported rows on a place  -- 21
+ok    a second Import says 21 duplicates  -- 0 events agree with a founding year Â· 2 disagree Â· 21 duplicates
+RECT second_import 8 116 377 610 of 393 852
+ok    applying the duplicate import adds no row (still 21)  -- 21
+after one Undo: 21 rows, standing decided
+FAIL  Undo takes every imported row back  -- 21
+FAIL  after Undo the sentence counts no duplicate  -- 0 events agree with a founding year Â· 2 disagree Â· 21 duplicates
+ok    imported again (21)  -- 21
+ok    the list's 4 dated items are Imported rows  -- 4
+ok    a second Import of the list says 4 duplicates  -- 4 duplicates
+ok    the strip carries the Chronos note's events (Hollowfen Plague, Envoy to Kessrin)  -- 20
+ok    and the list's (The salt fleet sails)  -- ["Varrowmere founded", "Siege of Varrowmere", "Kessrin harbour dug", "The salt fleet sails", "Tarn Bridge raised", "Mistral Accord", "Hollowfen Plague", "The grey winters", "Glass Road built", "First Saltcrown crowned", "War of Two Tides", "Saltcrown Regency", "Library of Ostrel burns", "Fall of Brannoch", "Kessrin charter", "Ashfield founded", "Lantern Charter signed", "Lantern Survey", "Isle of Mere sighted", "Envoy to Kessrin"]
+ok    each event is one mark (no title twice)  -- 1
+RECT strip 22 380 349 210 of 393 852
+ok    the save path is inside the scratch app storage  -- C:/cw/tlvis/root/appdata/Godot/app_userdata/cartalith_drive_scratch/vci_save.zip
+ok    the world saved  -- C:/cw/tlvis/root/appdata/Godot/app_userdata/cartalith_drive_scratch/vci_save.zip
+ok    history/events.json holds the place-bound rows  -- {
+  "version": 1,
+  "next_id": 26,
+  "events": [
+    {
+      "id": 1,
+      "entity_kind": "settlement",
+      "entity_id": 1,
+      "kind": "period",
+      "st
+ok    control: the other world holds no imported row  -- 0
+ok    the save reopens
+ok    after reopening: 21 and 4 rows, on a place  -- 21, 4
+ok    after reopening: both decisions are import  -- import, import
+ok    after reopening: the strip still carries them  -- 20
+RECT strip_reopened 22 380 349 210 of 393 852
+ok    never written by the app: Annals of Varrowmere.md (copy and source)
+ok    never written by the app: Saltcrown regnal table.md (copy and source)
+ok    never written by the app: History of Kessrin.md (copy and source)
+RESULT phone vci: 29 checks, 2 failed
+FAIL ctx.error: 2 checks failed

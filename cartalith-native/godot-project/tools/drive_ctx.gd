@@ -381,3 +381,15 @@ static func scratch_save_dir(ctx) -> int:
 			n += 1
 	await _frames(ctx, 2)
 	return n
+
+
+## Fennara's `ctx.capture(label)` plus, when the environment names a folder in `DRIVE_SHOTS`, the root viewport's frame at
+## its FULL size as `<label>.png` there. Why: Fennara's capture is scaled to 1280 px wide, which blurs 10 px type and one
+## pixel rules, so a frame set meant to be compared against a mockup (2026-12-12, the timeline comparison) needs the real
+## pixels. With `DRIVE_SHOTS` unset it is exactly `ctx.capture`. Must never write outside the folder it was given.
+static func shot(ctx, label: String) -> void:
+	await ctx.capture(label)
+	var dir := OS.get_environment("DRIVE_SHOTS")
+	if dir != "":
+		DirAccess.make_dir_recursive_absolute(dir)
+		(ctx.get_scene_root().get_viewport().get_texture().get_image() as Image).save_png(dir.path_join(label + ".png"))

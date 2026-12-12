@@ -1,0 +1,33 @@
+completed 
+form: desktop, canvas (1600.0, 900.0), mode run, dark true
+ok    welcome card shows Continue
+ok    the dark palette is active (the pixel literals below are the dark mockup's)
+ok    a world exists
+ok    the scratch vault connects  -- { "ok": true, "error": "", "vault_id": "vault_f71f3f5e61cc252b" }
+ok    the linked note is linked  -- { "ok": true, "error": "", "link_id": "link_a1250038d8753787" }
+ok    the collapsed strip offers its expand area
+ok    the ladder is on the strip
+ok    before any import the track follows the one linked note (3333..4447, Ruling HF)  -- { "min": 3333, "max": 4447, "from_world": true }
+ok    the scan found the vault's timelines (the badge says so)  -- Â· 4 vault timelines new
+ok    L0 reached by the chevron  -- level 0
+RECT L0_noimport 14 771 1572 76 of 1600 900
+ok    pressing the badge opens the prompt
+ok    one line per timeline (4: the Chronos block, the table, the linked note, the private note)  -- ["Annals of Varrowmere", "Comet notes", "Wardens journal", "Saltcrown regnal table"]
+ok    no line shows a path
+ok    the linked note says it is already live  -- Comet notes 2 events Â· already live on the timeline Show
+RECT prompt 420 170 760 550 of 1600 900
+ok    opening a line shows one preview  -- 1
+ok    the preview is on the SHARED axis: the strip's own track, widened to the timeline's 3000..4769 (mockup: 'a preview on the shared axis')  -- preview 3000.0..4769.0, track { "min": 3333, "max": 4447, "from_world": true }
+RECT prompt_open 420 170 760 550 of 1600 900
+ok    the open prompt stays on the screen (its right edge inside the window)  -- [P: (420.0, 170.0), S: (760.0, 550.0)] of 1600
+ok    the preview leaves the 5 periods out: 16 hollow marks for 21 lines  -- 16
+ok    before any import the verdict sentence has no duplicates  -- 0 events agree with a founding year Â· 2 disagree
+ok    Import... opens the entity picker and applies nothing yet
+ok    Import applies: the decision is 'import' and the 16 events (21 lines less 5 periods) are on the map  -- import, 16
+ok    the import marks the world dirty, so a save carries it
+ok    pressing Import again shows the duplicate count: all 21 events (the 5 periods included, as Import counts them)  -- 0 events agree with a founding year Â· 2 disagree Â· 21 duplicates
+RECT verdict_dups 420 170 760 550 of 1600 900
+ok    another epoch offset: the same events are not duplicates  -- 0 events agree with a founding year Â· 2 disagree
+ok    back at offset 0: 21 duplicates again (the offset spinner refreshes the sentence)  -- 0 events agree with a founding year Â· 2 disagree Â· 21 duplicates
+ok    after Undo nothing is on the timeline: no duplicates  -- 0 events agree with a founding year Â· 2 disagree
+RESULT desktop run: 26 checks, 0 failed

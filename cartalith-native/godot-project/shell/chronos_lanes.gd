@@ -165,6 +165,13 @@ func _lane_h() -> float:
 func _sub_h() -> float:
 	return 22.0 if touch else _lane_h()
 
+## An empty lane's height: `EMPTY_LANE_H`, or the title's own type plus 4 px where that is taller. On the tablet the
+## title is 13 px type, so in 14 px lanes three empty lanes' titles stood touching ("Founding / Conflict / Journey" as one
+## block, 2026-12-12 frames against the mockup's separate lanes); the desktop's 10 px type keeps 14. Never shorter than
+## `EMPTY_LANE_H`.
+func _empty_h() -> float:
+	return maxf(EMPTY_LANE_H, float(_fs()) + 4.0)
+
 ## Whether sub-row `r` draws labels: never on the phone, only the first row on touch, every row with a pointer.
 func _labelled(r: int) -> bool:
 	return not phone and (r == 0 or not touch)
@@ -227,18 +234,26 @@ func _layout() -> void:
 			lane_marks.append({"x0": x0, "x1": x1, "item": d, "row": r, "lane": lane, "label": ""})
 		var nrows := maxi(1, rows_end.size())
 		# a lane with nothing in it keeps its title but not its height (the tablet's strip is short of room)
-		var lh := _lane_h() + float(nrows - 1) * _sub_h() if not items.is_empty() else EMPTY_LANE_H
+		var lh := _lane_h() + float(nrows - 1) * _sub_h() if not items.is_empty() else _empty_h()
 		lane_rects[lane] = Rect2(0.0, y, w, lh)
 		# labels, only where they end before the next mark of their sub-row: right of a point, above a range's start
 		for r in nrows:
 			var row_marks: Array = lane_marks.filter(func(m): return int(m["row"]) == r)
+			# How far the marks before this one reach. Only the last sub-row can hold marks that overlap (the overflow of
+			# `SUB_ROWS_MAX`), and there a label that cleared the NEXT mark was still drawn under an EARLIER one that ran
+			# past it ("Ledger entry 4420" with two bars across its first letters, 2026-12-12 frames). In every other
+			# sub-row the packing already keeps each mark 2 px clear of the one before, so this changes nothing there.
+			var prev_end := -INF
 			for i in row_marks.size():
 				var m: Dictionary = row_marks[i]
 				var lim: float = float((row_marks[i + 1] as Dictionary)["x0"]) - 4.0 if i + 1 < row_marks.size() else _plot_x1
 				var title := String((m["item"] as Dictionary)["title"])
-				var room := lim - (float(m["x0"]) if _is_range(m["item"]) else float(m["x1"]) + 4.0)
-				if _labelled(r) and room >= _tw(title):
+				var from := float(m["x0"]) if _is_range(m["item"]) else float(m["x1"]) + 4.0
+				# where the packing placed it: a point's `x0` was moved 4 px left afterwards, its `x1` is 8 px past that place
+				var placed := float(m["x0"]) if _is_range(m["item"]) else float(m["x1"]) - 8.0
+				if _labelled(r) and lim - from >= _tw(title) and placed >= prev_end + 2.0:
 					m["label"] = title
+				prev_end = maxf(prev_end, float(m["x1"]))
 		for m in lane_marks:
 			var rr := int((m as Dictionary)["row"])
 			# a mark sits MARK_FROM_FOOT above its row's foot, so the row's top holds a range's label; the phone centres it
@@ -319,7 +334,7 @@ func _draw() -> void:
 			draw_line(Vector2(_plot_x0, r.end.y), Vector2(_plot_x1, r.end.y), DccTheme.c("line_soft"), 1.0)
 			if not phone:
 				var titles: Dictionary = LANE_TITLES_SHORT if short_titles else LANE_TITLES
-				var ty := r.position.y + _lane_h() - MARK_FROM_FOOT + fs * 0.35 if r.size.y > EMPTY_LANE_H else r.position.y + r.size.y * 0.5 + fs * 0.35
+				var ty := r.position.y + _lane_h() - MARK_FROM_FOOT + fs * 0.35 if r.size.y > _empty_h() else r.position.y + r.size.y * 0.5 + fs * 0.35
 				draw_string(f, Vector2(0.0, ty), String(titles.get(ln, ln)), HORIZONTAL_ALIGNMENT_RIGHT, _plot_x0 - 8.0, fs, DccTheme.c("text_dim"))
 		for m in marks:
 			_draw_mark(m, f, fs)

@@ -1,0 +1,12 @@
+KILLED       prompt/desktop: the verdict sentence is one line  <- 'verdict.custom_minimum_size.x = maxf(120.0, minf(ceilf(one_line) + 2.0'
+KILLED       prompt/desktop: before any choice the result line is empty and takes no room  <- 'res.visible = stl.text != "" or undo.visible'
+KILLED       ladder/desktop: an empty sentence takes no room  <- 'verdict.visible = verdict.text != ""'
+KILLED       ladder/desktop: L2: rows carry no tree indent  <- '_table.add_theme_constant_override("item_margin", 0)'
+KILLED       ladder/desktop: L2: the Kind pill is no taller than the Source pill  <- 'mb.size_flags_vertical = Control.SIZE_SHRINK_CENTER'
+KILLED       ladder/desktop: L1: no point's label lies under another mark of its sub-row  <- ' and placed >= prev_end + 2.0:'
+KILLED       tablet/tablet: L1: an empty lane keeps its title clear of the next  <- 'return maxf(EMPTY_LANE_H, float(_fs()) + 4.0)'
+KILLED       tablet/tablet: tablet L2: 'Open as document' is lettered at the bar's 13 px  <- '_doc_btn.add_theme_font_size_override("font_size", maxi(10, _fs()))'
+KILLED       undo/desktop: one Undo takes every imported row back, even after a duplicate import  <- 'if not (word == "import" and (got["added"] as PackedInt64Array).is_emp'
+  also red: FAIL  and the decision  -- decided
+  also red: FAIL  after Undo the sentence counts no duplicate  -- 0 events agree with a founding year Â· 2 disagree Â· 21 duplicates
+mutants exit 0

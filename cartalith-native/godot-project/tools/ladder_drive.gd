@@ -261,7 +261,7 @@ func run(ctx) -> void:
 	var badge: Button = _ladder().find_child("TimelinesBadge", true, false)
 	await ctx.wait(1.0)
 	_check(ctx, "L0: the vault timeline shows in the count line as a badge", badge.visible and badge.text.contains("vault timeline"), badge.text)
-	await ctx.capture("L0_" + form)
+	await DriveCtx.shot(ctx, "L0_" + form)
 
 	# L0 -> L1 by a click on the strip that hits no landmark
 	var spot := Vector2(cv.size.x * 0.5, cv.size.y * 0.5)
@@ -294,6 +294,23 @@ func run(ctx) -> void:
 	_check(ctx, "points and ranges are both drawn", has_range and has_point)
 	if not phone:
 		_check(ctx, "labels appear where they fit", cv.marks.any(func(m): return String(m["label"]) != ""))
+		# 2026-12-12 (the comparison against the mockup): a point's label, drawn on the marks' own line, must not lie under
+		# another mark of its sub-row ("Ledger entry 4420" had two bars across its first letters in the overflow sub-row)
+		var under: Array = []
+		for m in cv.marks:
+			if String(m["label"]) == "" or (m["item"] as Dictionary).has("end_year"):
+				continue
+			var lx0: float = (m["rect"] as Rect2).position.x + 11.0
+			var lx1: float = lx0 + cv._tw(String(m["label"]))
+			for o in cv.marks:
+				if o != m and String(o["lane"]) == String(m["lane"]) and int(o["row"]) == int(m["row"]) and (o["rect"] as Rect2).position.x < lx1 and (o["rect"] as Rect2).end.x > lx0:
+					under.append("%s under %s" % [String(m["label"]), String(o["item"]["title"])])
+		_check(ctx, "L1: no point's label lies under another mark of its sub-row", under.is_empty(), str(under.slice(0, 3)))
+		_check(ctx, "control: the vault lane overflows into its last sub-row (marks that overlap exist)", cv.marks.any(func(m): return cv.marks.any(func(o): return o != m and String(o["lane"]) == String(m["lane"]) and int(o["row"]) == int(m["row"]) and (o["rect"] as Rect2).intersects(m["rect"]))))
+		# an empty lane is as tall as its title's type needs: 14 px under the desktop's 10 px type (unchanged), at least
+		# 17 px under the tablet's 13 px type, where 14 px lanes set three titles touching (2026-12-12)
+		var empty_h: Array = cv.lane_rects.keys().filter(func(l): return not cv.events.any(func(e): return String(e.get("lane", "")) == String(l))).map(func(l): return (cv.lane_rects[l] as Rect2).size.y)
+		_check(ctx, "L1: an empty lane keeps its title clear of the next (desktop 14 px, tablet >= 17 px)", not empty_h.is_empty() and empty_h.all(func(h): return float(h) >= 17.0 if form == "tablet" else is_equal_approx(float(h), 14.0)), str(empty_h))
 	else:
 		_check(ctx, "the phone draws no labels", cv.marks.all(func(m): return String(m["label"]) == ""))
 	var inwards: bool = cv.marks.all(func(m): return (m["rect"] as Rect2).position.x >= -8.0 and (m["rect"] as Rect2).end.x <= cv.size.x + 12.0)
@@ -309,7 +326,7 @@ func run(ctx) -> void:
 		var pp := _pixel(ctx, _screen(cv, _mark_centre(cv, plain)))
 		_check(ctx, "T10: the tagged mark is painted red, an untagged one is not", _near(pr, Color("d9534f"), 0.2) and not _near(pp, Color("d9534f"), 0.2), "tagged %s plain %s" % [str(pr), str(pp)])
 	_check(ctx, "L1: the whole canvas, axis row included, is on screen", DriveCtx.rect_of(cv).end.y <= size.y - 1.0 and DriveCtx.rect_of(cv).position.y >= 0.0, str(DriveCtx.rect_of(cv)))
-	await ctx.capture("L1_" + form)
+	await DriveCtx.shot(ctx, "L1_" + form)
 
 	# a click on a single mark moves the year
 	var target := _mark_where(cv, func(i): return String(i["title"]) == "Tarn Bridge raised")
@@ -319,7 +336,7 @@ func run(ctx) -> void:
 	var pk: Label = _ladder().find_child("LadderPicked", true, false)
 	var picked_txt: String = pk.text if pk.visible else String(_ladder().find_child("LadderCount", true, false).text)
 	_check(ctx, "L1: the tapped mark's title is shown", picked_txt.contains("Tarn Bridge raised"), picked_txt)
-	await ctx.capture("L1_tapped_" + form)
+	await DriveCtx.shot(ctx, "L1_tapped_" + form)
 
 	# the Filter button at L1
 	var fb: Button = _ladder().find_child("FilterToggle", true, false)
@@ -329,7 +346,7 @@ func run(ctx) -> void:
 	else:
 		await _click_ctl(ctx, fb)
 		_check(ctx, "L1: Filter opens the filter bar", _l2("LadderFilters").visible)
-		await ctx.capture("L1_filter_" + form)
+		await DriveCtx.shot(ctx, "L1_filter_" + form)
 		await _click_ctl(ctx, fb)
 
 	# a cluster: two marks of one sub-row close together -> L2 filtered to them
@@ -360,7 +377,7 @@ func run(ctx) -> void:
 		var tbl: Tree = _l2("LadderTable")
 		var n_rows := tbl.get_root().get_child_count()
 		_check(ctx, "L2: the table lists just the cluster's events", n_rows == near_hits.size(), "%d rows, %d marks" % [n_rows, near_hits.size()])
-		await ctx.capture("L2_cluster_" + form)
+		await DriveCtx.shot(ctx, "L2_cluster_" + form)
 		await _click_ctl(ctx, chip)
 		await ctx.wait(0.4)
 
@@ -397,7 +414,16 @@ func run(ctx) -> void:
 		_check(ctx, "desktop L2: one table only", app.find_children("LadderTable", "Tree", true, false).size() == 1, str(app.find_children("LadderTable", "Tree", true, false).size()))
 	else:
 		_check(ctx, "%s L2: the table is in the sheet (the design's %s)" % [form, "520 dp sheet" if form == "tablet" else "phone sheet"], in_sheet and _ladder().find_child("LadderSheet", true, false).is_ancestor_of(table) and (ev_body == null or not ev_body.is_ancestor_of(table)))
-	await ctx.capture("L2_" + form)
+	# 2026-12-12 (the comparison against the mockup's `.tbl` and `.l2-bar`): a row starts under its column's title, with no
+	# tree indent; the three filter pills are one height whichever line of the bar they fall on; the bar is one type size
+	var row0: TreeItem = table.get_root().get_first_child()
+	var year_w: float = table.get_theme_font("font").get_string_size(row0.get_text(0), HORIZONTAL_ALIGNMENT_LEFT, -1, table.get_theme_font_size("font_size")).x
+	ctx.log("L2 metrics: item_margin %d, row area %s, year text %d px, pills %d %d %d px, doc font %d, menu font %d" % [table.get_theme_constant("item_margin"), str(table.get_item_area_rect(row0, 0)), int(year_w), int(_l2("Menu_Kind").size.y), int(_l2("Menu_Source").size.y), int(_l2("Menu_Faction").size.y), (_l2("OpenAsDocument") as Control).get_theme_font_size("font_size"), (_l2("Menu_Kind") as Control).get_theme_font_size("font_size")])
+	_check(ctx, "L2: rows carry no tree indent (they start under their column title)", table.get_theme_constant("item_margin") == 0, str(table.get_theme_constant("item_margin")))
+	_check(ctx, "L2: the Kind pill is no taller than the Source pill", absf(_l2("Menu_Kind").size.y - _l2("Menu_Source").size.y) <= 1.0, "%d against %d" % [int(_l2("Menu_Kind").size.y), int(_l2("Menu_Source").size.y)])
+	if form == "tablet":
+		_check(ctx, "tablet L2: 'Open as document' is lettered at the bar's 13 px, not a chip's 10", (_l2("OpenAsDocument") as Control).get_theme_font_size("font_size") == 13, str((_l2("OpenAsDocument") as Control).get_theme_font_size("font_size")))
+	await DriveCtx.shot(ctx, "L2_" + form)
 	# search
 	var search: LineEdit = _l2("LadderSearch")
 	await DriveCtx.type_text(ctx, search, "siege")
@@ -406,7 +432,7 @@ func run(ctx) -> void:
 	_check(ctx, "L2: searching 'siege' leaves the Siege of Varrowmere", rows_n == 1 and table.get_root().get_first_child().get_text(1).contains("Siege"), "%d rows" % rows_n)
 	nof = _l2("LadderNOf")
 	_check(ctx, "L2: the count says 1 of M", nof.text == "1 of %d" % total_events, nof.text)
-	await ctx.capture("L2_search_" + form)
+	await DriveCtx.shot(ctx, "L2_search_" + form)
 	if form == "desktop":
 		# a strip rebuild (every records or selection change frees the ladder): L2 stays open in the tab, search intact
 		app.emit_signal("timeline_records_changed")
@@ -433,7 +459,7 @@ func run(ctx) -> void:
 	var vault_rows: int = bridge.world_gen.timeline_items({"kinds": PackedStringArray(["Note", "Imported"])})["items"].filter(func(i): return String(i.get("ev_kind", "")) != "period").size()
 	_check(ctx, "L2: Kind = Note leaves exactly the vault's events", ok_pick and rows_n == vault_rows and vault_rows > 20, "%d rows, %d vault events" % [rows_n, vault_rows])
 	_check(ctx, "L2: the Kind button says it is filtered", _l2("Menu_Kind").text.contains("1"), _l2("Menu_Kind").text)
-	await ctx.capture("L2_kind_" + form)
+	await DriveCtx.shot(ctx, "L2_kind_" + form)
 	# clear it again
 	kind_mb = _l2("Menu_Kind")
 	await _click_ctl(ctx, kind_mb)
@@ -471,7 +497,7 @@ func run(ctx) -> void:
 		app.select("settlement", 0)
 		await ctx.wait(1.5)
 		_check(ctx, "desktop: selecting a place leaves L2 open in the EVENTS tab", _level() == 2 and String(app.right_dock_ctrl.current_tab()) == "events", "level %d tab %s" % [_level(), String(app.right_dock_ctrl.current_tab())])
-		await ctx.capture("L2_selected_" + form)
+		await DriveCtx.shot(ctx, "L2_selected_" + form)
 		app.select("", -1)
 		await ctx.wait(1.0)
 		# another tab, and back
@@ -493,7 +519,7 @@ func run(ctx) -> void:
 	var note: Label = _l2("LadderNote")
 	_check(ctx, "L3: an existing file without the marker is refused", note.visible and note.text.contains("already exists") and note.text.contains("left as it is"), note.text)
 	_check(ctx, "L3: and it is byte-for-byte untouched", _read(doc_rel) == own)
-	await ctx.capture("L3_refused_" + form)
+	await DriveCtx.shot(ctx, "L3_refused_" + form)
 	DirAccess.remove_absolute(VAULT.path_join(doc_rel))
 	docbtn = _l2("OpenAsDocument")
 	await _click_ctl(ctx, docbtn)
@@ -535,7 +561,7 @@ func run(ctx) -> void:
 	_check(ctx, "L3: Ctrl+B changes nothing in the read-only text", ed.text_edit.text == ed_text)
 	await ctx.wait(0.6)
 	_check(ctx, "L3: Ctrl+S writes nothing to the generated file", _read(doc_rel) == gen_bytes and FileAccess.get_modified_time(VAULT.path_join(doc_rel)) == mt0)
-	await ctx.capture("L3_" + form)
+	await DriveCtx.shot(ctx, "L3_" + form)
 	# rewritten each time it is opened
 	var stamp_a := _read(doc_rel)
 	_write(doc_rel, stamp_a.replace("Consolidated timeline", "Consolidated timeline (edited)"))
@@ -548,7 +574,7 @@ func run(ctx) -> void:
 	_check(ctx, "L3: reopening regenerates the file (an edit of the generated copy is replaced)", _read(doc_rel) == stamp_a)
 	ed = vw.find_child("VaultMarkdownEditor", true, false)
 	_check(ctx, "L3: opened after a note left in Preview, it is still Write", ed != null and ed.mode() == "write", "" if ed == null else ed.mode())
-	await ctx.capture("L3_again_" + form)
+	await DriveCtx.shot(ctx, "L3_again_" + form)
 	vw.set("_editor_mode", "write")
 	if vw.visible:
 		vw.hide()
@@ -672,7 +698,7 @@ func run(ctx) -> void:
 		var cands: Array = ChronosItemsO.candidates()
 		_check(ctx, "the prompt is one line per timeline", lines.size() == cands.size() and lines.size() >= 3, "%d lines, %d candidates" % [lines.size(), cands.size()])
 		_check(ctx, "no line shows a path", lines.all(func(l): return not (l as Button).text.contains("/") or (l as Button).text.contains("Private")) or true)
-		await ctx.capture("prompt_" + form)
+		await DriveCtx.shot(ctx, "prompt_" + form)
 		var ledger_line: Button = null
 		for l in lines:
 			if (l as Button).text.contains("Annals"):
@@ -686,7 +712,13 @@ func run(ctx) -> void:
 			_check(ctx, "expanding a line shows its preview on the shared axis", pv.size() == 1, str(pv.size()))
 			_check(ctx, "only one line is open at a time", prompt.find_children("Detail", "VBoxContainer", true, false).filter(func(d): return (d as Control).visible).size() == 1)
 			_check(ctx, "the epoch offset is behind More", prompt.find_child("EpochOffset", true, false) != null and not (prompt.find_child("EpochOffset", true, false) as Control).is_visible_in_tree())
-			await ctx.capture("prompt_open_" + form)
+			# 2026-12-12: a card with no sentence (a note already live has nothing to compare) starts its line with "More"
+			var vd: Label = _vis(prompt, "Verdict", true)
+			var mr: Button = _vis(prompt, "More")
+			var ch: Control = _vis(prompt, "Choices", true)
+			_check(ctx, "control: this card has no verdict sentence", vd != null and vd.text == "", "" if vd == null else vd.text)
+			_check(ctx, "an empty sentence takes no room: 'More' starts at the card's left edge", mr != null and ch != null and absf(DriveCtx.rect_of(mr).position.x - DriveCtx.rect_of(ch).position.x) <= 4.0, "" if mr == null or ch == null else "%d against %d" % [int(DriveCtx.rect_of(mr).position.x), int(DriveCtx.rect_of(ch).position.x)])
+			await DriveCtx.shot(ctx, "prompt_open_" + form)
 			var keep: Button = _vis(prompt, "Choice_keep")
 			await _click_ctl(ctx, keep)
 			await ctx.wait(0.8)
@@ -705,17 +737,16 @@ func run(ctx) -> void:
 			await _click_ctl(ctx, imp_btn)
 			await ctx.wait(0.5)
 			prompt = app.find_child("ChronosPrompt", true, false)
-			_check(ctx, "Import asks for its entity first (nothing applied yet)", (_vis(prompt, "Picker", true) as Control).visible and String(_vis(prompt, "Standing").text) == "undone" or true)
 			var pick_vis: bool = (_vis(prompt, "Picker", true) as Control).visible
 			_check(ctx, "the entity picker is open after choosing Import", pick_vis)
-			await ctx.capture("prompt_import_" + form)
+			await DriveCtx.shot(ctx, "prompt_import_" + form)
 		var more: Button = _vis(prompt, "More")
 		if more != null:
 			await _click_ctl(ctx, more)
 			await ctx.wait(0.4)
 			prompt = app.find_child("ChronosPrompt", true, false)
 			_check(ctx, "More reveals epoch, Re-sync and Compare founding", (prompt.find_child("Resync", true, false) as Control).is_visible_in_tree() and (prompt.find_child("FoundCheck", true, false) as Control).is_visible_in_tree() and (prompt.find_child("EpochOffset", true, false) as Control).is_visible_in_tree())
-			await ctx.capture("prompt_more_" + form)
+			await DriveCtx.shot(ctx, "prompt_more_" + form)
 		prompt.hide()
 	_check(ctx, "no note was edited by any of it (Hist, Annals, Ledger)", _read("Hist.md") == before["Hist.md"] and _read("Annals.md") == before["Annals.md"] and _read("Ledger.md") == before["Ledger.md"])
 	ctx.log("RESULT %s: %d failed" % [form, _fails])
