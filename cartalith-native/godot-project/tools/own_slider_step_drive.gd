@@ -14,8 +14,14 @@ func _check(ctx, what: String, cond: bool, detail: String = "") -> void:
 		_fails += 1
 	ctx.log("%s  %s%s" % ["ok  " if cond else "FAIL", what, ("  -- " + detail) if detail != "" else ""])
 
-## The `+`/`-` step button that sits beside `s` in its row, or null.
-func _sib(s: HSlider, glyph: String) -> Button:
+## The `+`/`-` step button that sits beside `s` in its row, or null. `host` (Ruling KA R1) is the node whose subtree holds
+## them instead: the phone's year scrub keeps its pair in the popup behind the strip's `more` button.
+func _sib(s: HSlider, glyph: String, host: Node = null) -> Button:
+	if host != null:
+		for c in host.find_children("*", "Button", true, false):
+			if (c as Button).text == glyph and c.has_meta("slider_step_button"):
+				return c
+		return null
 	if s == null or s.get_parent() == null:
 		return null
 	for c in s.get_parent().get_children():
@@ -30,9 +36,9 @@ func _count_steps(n: Node) -> int:
 	return k
 
 ## Real clicks on `+` then `-` beside `s`; `step` is the literal one step the slider must move by.
-func _press_pair(ctx, name: String, s: HSlider, step: float, read: Callable) -> void:
-	var plus := _sib(s, "+")
-	var minus := _sib(s, "−")
+func _press_pair(ctx, name: String, s: HSlider, step: float, read: Callable, host: Node = null) -> void:
+	var plus := _sib(s, "+", host)
+	var minus := _sib(s, "−", host)
 	_check(ctx, "%s: has a - and a + beside it" % name, plus != null and minus != null)
 	if plus == null or minus == null:
 		return
@@ -91,7 +97,10 @@ func run(ctx) -> void:
 			## start inside the range so both directions have room
 			app.tl_set_year(int((ys.min_value + ys.max_value) / 2.0))
 			await ctx.wait(0.5)
-			await _press_pair(ctx, "year scrub", ys, 1.0, func() -> float: return float(app.tl_year()))
+			## Ruling KA R1: the pair moved into the popup behind the strip's `more` button; a real click opens it first.
+			await DriveCtx.click(ctx, DriveCtx.rect_of(app._phone_sim_more_btn).get_center())
+			await ctx.wait(0.8)
+			await _press_pair(ctx, "year scrub", ys, 1.0, func() -> float: return float(app.tl_year()), app._phone_sim_more)
 			await ctx.capture("phone_year_steps")
 	app.open_asset_library()
 	await ctx.wait(1.5)

@@ -3936,6 +3936,9 @@ var _tl_date_label: Label
 func _fill_timeline_strip() -> void:
 	if timeline_row == null:
 		return
+	## Ruling KA R1: a press inside the More popup (Record year, a filter, a layer) rebuilds the strip and so frees the popup
+	## the press was made in; it is reopened below, so the menu a user is working in does not vanish under them.
+	var more_was_open := is_instance_valid(_tl_more_pop) and _tl_more_pop.visible
 	for c in timeline_row.get_children():
 		timeline_row.remove_child(c)
 		c.queue_free()
@@ -3975,6 +3978,11 @@ func _fill_timeline_strip() -> void:
 	_tl_end_hint = null
 	_tl_day_slider = null
 	_tl_date_label = null
+	_tl_more_pop = null
+	_tl_more_scroll = null
+	_tl_more_box = null
+	_tl_more_btn = null
+	_tl_layer_pills = {}
 	_tl_chronos = tl_selection_events() if (_tl_expanded and not is_phone()) else []
 	## A rebuild ends any drag: the `Control` that was receiving the motion
 	## events is on its way out of the tree, so its release never arrives.
@@ -3984,6 +3992,8 @@ func _fill_timeline_strip() -> void:
 		return
 	if _tl_expanded:
 		_build_timeline_expanded()
+		if more_was_open:
+			_tl_open_more.call_deferred()
 	else:
 		_build_timeline_collapsed()
 
@@ -4118,10 +4128,12 @@ func _tl_sync_collapsed_slider(sl: HSlider) -> void:
 ## `_build_timeline_layers()`.
 const ChronosItemsScript := preload("res://shell/chronos_items.gd")
 
-## Builds the expanded timeline box (desktop and tablet): the transport row with play, step back and step forward, the
-## speed pills (floored at the transport tier's height), and the rows below it. It restores the vertical padding the
-## collapsed form removes on the same container. The play and forward squares are held in fields so the repaint can
-## disable them with a reason.
+## Builds the expanded timeline box (desktop and tablet): ONE slim row (Ruling KA R1) with play, step back and step forward,
+## the speed pills (floored at the transport tier's height), the state word, the year and where the cursor stands, the scrub
+## track and the More button, then the ladder, which is the strip's body. What older builds drew as four more rows (recorded
+## years and filters, the range and readout, DATE, EVENTS, the layer pills and their footnote) is in the More popup
+## (`_build_timeline_more`). It restores the vertical padding the collapsed form removes on the same container. The play and
+## forward squares are held in fields so the repaint can disable them with a reason.
 func _build_timeline_expanded() -> void:
 	## §3.7's expanded box: `padding:8px var(--pad)` and **auto height**. Both
 	## are restores -- the collapsed form above pins a height and drops the
@@ -4199,8 +4211,22 @@ func _build_timeline_expanded() -> void:
 		DccTheme.FS_MICRO, 0)
 	_tl_end_hint.visible = false
 	t.add_child(_tl_end_hint)
-	t.add_child(DccTheme.spacer())
-	_build_timeline_layers(t)
+	## Ruling KA R1 (2026-12-12): the slim row. What used to be four more rows above the ladder (recorded years and
+	## filters, the second year track and its readout, DATE, EVENTS, the six layer pills and their footnote) is folded
+	## here: the cursor's year and where it stands, the scrub track (the old second track, now the row's own) and a
+	## `More` button whose popup holds everything else, **removed nothing** (`_build_timeline_more`). The ladder below
+	## is the strip's body, as in the mockup (`design/timeline-designs-2026-11-22/timeline_designs.html`, option C).
+	t.name = "TimelineSlim"
+	t.add_child(_tl_slim_readout())
+	var scrub := _build_timeline_scrub()
+	## The track takes the row's slack; 140 px is the floor below which a 4-digit year cannot be told from its
+	## neighbour on a 1366 px window (a labelled judgement, the old track was 700 px of the same strip).
+	scrub.custom_minimum_size.x = 140.0
+	t.add_child(scrub)
+	_tl_more_btn = DccWidgets.segment(t, "More \u25b4", _tl_toggle_more)
+	_tl_more_btn.name = "TimelineMoreButton"
+	_tl_more_btn.tooltip_text = ("The rest of the timeline's controls: the recorded years and Record year, the three "
+		+ "filters, the day, the conflicts list, the year range and the six simulation layers.")
 	## `⌄` collapse, `color:var(--faint)`, `padding:0 4px`.
 	var collapse := DccWidgets.text_button(t, DccIcons.SYMBOLS["chevron"], func():
 		_tl_expanded = false
@@ -4223,49 +4249,149 @@ func _build_timeline_expanded() -> void:
 	var chev_floor := float(DccTheme.role_px("btn_min_h"))
 	collapse.custom_minimum_size.x = maxf(collapse.custom_minimum_size.x, chev_floor)
 	collapse.custom_minimum_size.y = maxf(collapse.custom_minimum_size.y, chev_floor)
+	## The row is as tall as its tallest control (the 44 px squares on touch), so a bare `Label` would stand at the top of it.
+	for c in t.get_children():
+		if c is Label:
+			(c as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
-	# Row 1b -- PC-3: the recorded years, + Record year and the three filters, at program scope.
-	col.add_child(_build_timeline_records())
-
-	# Row 2 -- the scrub track.
-	col.add_child(_build_timeline_scrub())
-
-	# Row 3 -- the track scale, `justify-content:space-between`.
-	var foot := HBoxContainer.new()
-	col.add_child(foot)
-	_tl_min_label = DccTheme.mono_label(_tl_range_text(false), "text_ghost",
-		DccTheme.role_px("fs_timeline"), 0)
-	foot.add_child(_tl_min_label)
-	foot.add_child(DccTheme.spacer())
-	foot.add_child(_build_timeline_readout())
-	foot.add_child(DccTheme.spacer())
-	_tl_max_label = DccTheme.mono_label(_tl_range_text(true), "text_ghost",
-		DccTheme.role_px("fs_timeline"), 0)
-	foot.add_child(_tl_max_label)
-
-	# Row 3b -- the cursor's day (SP-2, Ruling AO). No canvas draws it: the
-	# boards predate the owner's ruling that the cursor's grain is a real
-	# date. Built from row 3's own vocabulary (a ghost mono caption and a
-	# secondary mono value) plus the one control a 365-step value needs.
-	col.add_child(_build_timeline_day_row())
-
-	# Row 3c -- PC-3: the event list (conflicts and the selection's chronos entries).
-	col.add_child(_build_timeline_events())
-
-	# Row 3d -- Ruling GD/GE: the consolidated timeline items, their filters and the passive vault badge.
+	# The ladder (Ruling GD/GE/GT): the consolidated timeline items, their filters and the passive vault badge. It is
+	# the strip's body since Ruling KA; the rows that stood above it live in the More popup built below.
 	col.add_child(ChronosItemsScript.new().setup(self, false))
-
-	# Row 4 -- the note the six toggles owe the reader. See below.
-	var note := DccTheme.mono_label("Simulation layers — %s." % TL_LAYER_NOTE,
-		"text_ghost", DccTheme.FS_MICRO, 0)
-	note.clip_text = true
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_child(note)
+	_build_timeline_more(col)
 
 	## The transport, the lit speed and the state string are all "current
 	## state", so they are written by the same function that will write them
 	## again on the next `timeline_changed` rather than a second time here.
 	_repaint_timeline()
+
+## The slim row's readout (Ruling KA R1): the cursor's year and the one word for where it stands (`recorded`, `between`,
+## `scrubbing`, `no years recorded`), the two parts of row 3's old readout that fit a row. Their clauses (the counts of a
+## recorded year, "territory holds at ...") stay in the More popup's readout (`_build_timeline_readout`), which the repaint
+## writes through the same arrays (`_tl_year_labels`, `_tl_status_labels`). Must never print a year or a state of its
+## own: it only creates the two labels the one repaint writes.
+func _tl_slim_readout() -> Control:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	var year := DccTheme.mono_label(_tl_year_label(), "text_secondary", DccTheme.role_px("fs_timeline"), 0)
+	_tl_year_labels.append(year)
+	box.add_child(year)
+	var word := DccTheme.mono_label("", "text_dim", DccTheme.FS_MICRO, 0)
+	_tl_status_labels.append(word)
+	box.add_child(word)
+	for c in box.get_children():
+		(c as Label).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return box
+
+## The More popup's widest width in px (a labelled judgement: three wrapped rows of the recorded-year pills and the filters
+## at 1600 px read as two lines here, and the popup stays one hand's reach from its button). Clamped to the window.
+const TL_MORE_W := 820
+## The popup that holds what Ruling KA R1 folded out of the strip, its scroll and its button; null when the strip is
+## collapsed or on the phone (the phone's own popup is `DccShell._phone_sim_more`).
+var _tl_more_pop: PopupPanel
+var _tl_more_scroll: ScrollContainer
+var _tl_more_box: VBoxContainer
+var _tl_more_btn: Button
+## The six layer pills by id, so the repaint can light the one a press turned on or off (the pills were lit at build only;
+## a toggle was written to the config and the pill kept its old look until the strip was rebuilt).
+var _tl_layer_pills: Dictionary = {}
+
+## Builds the More popup (Ruling KA R1): the rows that stood above the ladder, in the order a reader needs them, each built
+## by the function that always built it, so every control, tooltip, name and repaint hook is the old one. The popup is a
+## child of the strip's column (freed and rebuilt with it; `_fill_timeline_strip` reopens it when it was open, because a
+## press on Record year or a filter pill rebuilds the strip) and starts hidden.
+## Order: the six layers and their footnote, the recorded years with Record year and the filters, DATE, EVENTS, the year range.
+## Must never hold a second copy of a control: each exists once, here.
+func _build_timeline_more(host: Node) -> void:
+	var pop := PopupPanel.new()
+	pop.name = "TimelineMore"
+	pop.add_theme_stylebox_override("panel", DccTheme.panel("panel", {"left": 1, "right": 1, "top": 1, "bottom": 1}))
+	var scroll := ScrollContainer.new()
+	scroll.name = "TimelineMoreScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pop.add_child(scroll)
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right", "top", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 10)
+	scroll.add_child(pad)
+	var box := VBoxContainer.new()
+	box.name = "TimelineMoreBody"
+	box.add_theme_constant_override("separation", 10)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pad.add_child(box)
+	# Layers and the note they owe the reader (`BUILD_ANSWERS.md` section 3: it must sit on the timeline).
+	var layers := HFlowContainer.new()
+	layers.name = "TimelineLayers"
+	layers.add_theme_constant_override("h_separation", 6)
+	layers.add_theme_constant_override("v_separation", 4)
+	layers.add_child(DccTheme.mono_label("LAYERS", "text_ghost", DccTheme.role_px("fs_timeline"), 2))
+	_build_timeline_layers(layers)
+	box.add_child(layers)
+	var note := DccTheme.mono_label("Simulation layers \u2014 %s." % TL_LAYER_NOTE, "text_ghost", DccTheme.FS_MICRO, 0)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(note)
+	# Row 1b: the recorded years, + Record year and the three filters (PC-3).
+	box.add_child(_build_timeline_records())
+	# Row 3b: the cursor's day.
+	box.add_child(_build_timeline_day_row())
+	# Row 3c: the events list (conflicts), capped like the pills.
+	box.add_child(_build_timeline_events())
+	# Row 3: the track's range, the old second track's scale line and its full readout.
+	var foot := HBoxContainer.new()
+	foot.name = "TimelineRange"
+	_tl_min_label = DccTheme.mono_label(_tl_range_text(false), "text_ghost", DccTheme.role_px("fs_timeline"), 0)
+	foot.add_child(_tl_min_label)
+	foot.add_child(DccTheme.spacer())
+	foot.add_child(_build_timeline_readout())
+	foot.add_child(DccTheme.spacer())
+	_tl_max_label = DccTheme.mono_label(_tl_range_text(true), "text_ghost", DccTheme.role_px("fs_timeline"), 0)
+	foot.add_child(_tl_max_label)
+	box.add_child(foot)
+	_tl_more_pop = pop
+	_tl_more_scroll = scroll
+	_tl_more_box = box
+	host.add_child(pop)
+
+## The More button's press: closes the popup when it is open, opens it otherwise.
+func _tl_toggle_more() -> void:
+	if is_instance_valid(_tl_more_pop) and _tl_more_pop.visible:
+		_tl_more_pop.hide()
+	else:
+		_tl_open_more()
+
+## Opens the More popup above its button (the strip is the bottom bar; `DccWidgets.popup_anchored` flips it below where
+## there is no room above). It is first shown at its widest and tallest, and sized to its content two frames later, because
+## the flow rows wrap to the width the window gives them and their height is unknown until they have been laid out.
+## Must never leave the popup larger than the window: its height is capped at 70 % of the visible area and it scrolls.
+func _tl_open_more() -> void:
+	if not is_instance_valid(_tl_more_pop) or not is_instance_valid(_tl_more_btn) or not _tl_more_btn.is_inside_tree():
+		return
+	var vis := get_tree().root.get_visible_rect()
+	var w := mini(TL_MORE_W, int(vis.size.x) - 16)
+	var cap := int(vis.size.y * 0.7)
+	var anchor := Rect2i(Vector2i(_tl_more_btn.global_position), Vector2i(_tl_more_btn.size))
+	var x := clampi(anchor.end.x - w, 8, int(vis.size.x) - w - 8)
+	_tl_more_scroll.custom_minimum_size = Vector2(0, 0)
+	_tl_more_pop.popup(Rect2i(x, maxi(8, anchor.position.y - 4 - cap), w, cap))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(_tl_more_pop) or not _tl_more_pop.visible:
+		return
+	var h := mini(int(_tl_more_box.get_combined_minimum_size().y) + 22, cap)
+	_tl_more_pop.size = Vector2i(w, h)
+	## The box's minimum is read before the wrapped rows and the footnote have taken their final height, so it can run a few
+	## px short (the first frame showed the last row cut and a scrollbar). The scroll knows what is left over: grow by it.
+	await get_tree().process_frame
+	if not is_instance_valid(_tl_more_pop) or not _tl_more_pop.visible:
+		return
+	var vb := _tl_more_scroll.get_v_scroll_bar()
+	h = mini(h + maxi(0, int(ceil(vb.max_value - vb.page))), cap)
+	_tl_more_pop.size = Vector2i(w, h)
+	var y := anchor.position.y - 4 - h
+	if y < 8:
+		y = mini(anchor.end.y + 4, int(vis.size.y) - 8 - h)
+	_tl_more_pop.position = Vector2i(x, maxi(8, y))
 
 ## The CIVIL workspace, which owns the Timeline's recorded years and the three filters' flags, or null.
 ## The strip reads and writes those through it (`tl_filter`, `tl_set_filter`, `tl_record_year`,
@@ -4495,6 +4621,7 @@ func _build_timeline_layers(parent: Control) -> void:
 		var on: bool = bool(tl_layers.get(id, row[1]))
 		var pill := DccWidgets.segment(parent, id, func(): tl_toggle_layer(id))
 		DccWidgets.set_segment_on(pill, on)
+		_tl_layer_pills[id] = pill
 		## The note **verbatim**, not `capitalize()`d: `BUILD_ANSWERS.md` §3
 		## fixes the wording, and GDScript's `capitalize()` is title case, which
 		## would have rewritten a quotation into "They Record Which Layer You
@@ -4654,11 +4781,11 @@ func _build_timeline_scrub() -> Control:
 	## 700 px track. One `Label` repositioned per motion event, which is the
 	## same event `_repaint_timeline()` already writes on.
 	##
-	## Drawn over the transport row rather than in a gap reserved for it: the
+	## Drawn inside the track's own row rather than in a gap reserved for it: the
 	## board's own container grows its top padding from 8 px to 15 px to seat
 	## the bubble, and growing the strip on pointer-down would relayout the
-	## track under the drag that is using it. Siblings draw in tree order and
-	## the track is added after row 1, so the bubble is already on top.
+	## track under the drag that is using it. (Until Ruling KA R1 it stood above the track, over the transport row
+	## that was above it; the track is now the strip's top row, so it rides beside the playhead, `_repaint_timeline_readout`.)
 	_tl_bubble = DccTheme.mono_label("", "accent_ink", DccTheme.FS_MICRO, 0)
 	var bub := DccTheme.flat(DccTheme.c("accent"))
 	bub.content_margin_left = 7
@@ -4954,6 +5081,13 @@ func _repaint_timeline() -> void:
 			l.text = label
 	if is_instance_valid(_tl_phone_button):
 		_tl_phone_button.text = "TIMELINE · %s" % label
+	## The layer pills follow the stored choice: a press writes it and emits `timeline_changed`, and nothing else lit the pill.
+	for lid in _tl_layer_pills:
+		var lp: Button = _tl_layer_pills[lid]
+		if is_instance_valid(lp):
+			var lon: bool = bool(tl_layers.get(lid, false))
+			DccWidgets.set_segment_on(lp, lon)
+			lp.tooltip_text = "%s: %s — %s." % [lid, "on" if lon else "off", TL_LAYER_NOTE]
 	if is_instance_valid(_tl_date_label):
 		_tl_date_label.text = tl_date_text() if live else "—"
 	if is_instance_valid(_tl_day_slider):
@@ -5066,8 +5200,13 @@ func _repaint_timeline_readout(live: bool) -> void:
 			var bw := _tl_bubble.get_combined_minimum_size()
 			var f := _tl_frac(tl_year())
 			_tl_bubble.size = bw
-			_tl_bubble.position = Vector2(_tl_track.size.x * f - bw.x * 0.5,
-				_tl_track.size.y * 0.5 - 6.5 - bw.y - 3.0)
+			## Ruling KA R1: the track is the slim row's own, at the strip's top edge, so the old place above the track
+			## lay outside the bar and was clipped away (found by `timeline_fold_drive.gd`'s drag check). It now rides at
+			## the track's own height, just right of the playhead, and flips to its left near the end of the track.
+			var bx := _tl_track.size.x * f + 8.0
+			if bx + bw.x > _tl_track.size.x:
+				bx = _tl_track.size.x * f - 8.0 - bw.x
+			_tl_bubble.position = Vector2(bx, (_tl_track.size.y - bw.y) * 0.5)
 	if is_instance_valid(_tl_track):
 		_tl_track.queue_redraw()
 

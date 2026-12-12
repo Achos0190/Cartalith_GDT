@@ -427,6 +427,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `world_imports_are_entityless_imported_rows`; mutants listed in the commit.
 - **Story menu.** Journeys, conflicts, political and faction history, notes for the selection, the assistant, session
   mode (Story menus SM-1 to SM-7, Ruling CK). Name styles from CSV (Records ▸ Name styles…, Ruling FZ).
+- **The timeline strip is one slim row above the ladder** (2026-12-12, Ruling KA). The older rows fold into the row and a
+  `More` popup, nothing removed; the read-only document hides its formatting chips. Landing "Ruling KA: the timeline strip
+  folded into one slim row".
 - **The timeline against its mockup, on all three forms** (2026-12-12). Side-by-side sheets, a findings table and
   eight small layout fixes; one Undo defect found and fixed by a new import drive. Landing "The timeline against the
   owner's mockup; Undo after a duplicate import".
@@ -1096,6 +1099,26 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
 - **Not built** (`OUTSTANDING_WORK.md`, Rendering): fog, the Full-tier shadow, every look's frames (the relight was
   measured in the default look; the Painter rig is not modelled), and the device legs on the Pad 3 and the 6T.
   Frames: `cartalith-native/docs/evidence/3d4-lit-drape-2026-12-12/`.
+### Ruling KA: the timeline strip folded into one slim row; the read-only document's toolbar hidden (2026-12-12)
+
+- **R1.** The older rows above the ladder (transport, RECORDED chips, second year track, DATE, EVENTS, the six layer
+  pills; on the phone the play row and slider) are one slim row on every form, so the ladder is the body of the strip
+  as in the mockup. Desktop and tablet (`app.gd::_build_timeline_expanded`): transport, speeds, state, year, the scrub
+  track and a `More` button; the rest lives in the `TimelineMore` popup (`_build_timeline_more`, `_tl_open_more`: layer
+  pills, recorded years and Record year, the three filters, DATE and the day slider, conflicts, the year range), built by
+  the functions that always built them, reopened after a strip rebuild. Phone (`DccShell._build_phone_sim_strip`): play,
+  year, slider, `...` and close; the speeds and the year -/+ are in the `PhoneSimMore` popup. Ladder share of the
+  expanded strip at L1: desktop 0.485 to 0.775, tablet 0.430 to 0.746, phone 450 0.599 to 0.726, phone 393 0.618 to
+  0.740. Two things the fold broke were fixed: the drag bubble (it stood above the track, now clipped; it rides beside
+  the playhead) and the layer pills (a toggle did not relight the pill until a rebuild).
+- **R5.** `MdEditor.set_read_only` hides the formatting chips and separators; Find stays. An editable note keeps its toolbar.
+- **Proof.** New `tools/timeline_fold_drive.gd` (every folded control through real input on the four forms) and
+  `tools/timeline_fold_mutants.py`; before / after side-by-sides with the mockup in
+  `cartalith-native/docs/evidence/timeline-fold-ka-2026-12-12/`. `world_timeline_drive`, `ladder_drive`,
+  `ladder_fix_drive`, `vault_copy_import_drive` and `chronos_scan_race_drive` green on desktop, tablet and phone 393.
+  `own_slider_step_drive` follows the year -/+ into the popup (green on phone 450). Pre-existing and unchanged by this
+  change (identical on main): `own_slider_step_drive` on phone 393 (its 44 dp bars assume density 1.094) and
+  `tlrange_drive` (phone 393: LadderCount and FilterToggle "on screen"; desktop and tablet exit 1 with 0 failed).
 
 ### The timeline against the owner's mockup; Undo after a duplicate import (2026-12-12)
 

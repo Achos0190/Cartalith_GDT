@@ -775,6 +775,10 @@ var _phone_sim_slider: HSlider
 ## The strip's play/pause button.
 var _phone_sim_play: Button
 var _phone_sim_speeds: Dictionary = {}   ## multiplier -> Button
+## Ruling KA R1: the phone strip's one slim row keeps play, the year, the scrub slider, this button and the close; the
+## three speeds and the one-year step buttons live in the popup it opens (`_build_phone_sim_strip`).
+var _phone_sim_more: PopupPanel
+var _phone_sim_more_btn: Button
 var _phone_sim_transport: Array[Control] = []  ## Everything `tl_available()` gates.
 ## The app bar's `⋮` overflow popover; hidden until opened.
 var _phone_overflow_pop: Control
@@ -1167,6 +1171,8 @@ func _unmount_composition() -> void:
 	_phone_sim_year = null
 	_phone_sim_slider = null
 	_phone_sim_play = null
+	_phone_sim_more = null
+	_phone_sim_more_btn = null
 	_phone_sim_speeds.clear()
 	_phone_sim_transport.clear()
 	_phone_overflow_pop = null
@@ -12151,11 +12157,10 @@ func _build_phone_sim_strip() -> Control:
 	wrap.offset_bottom = -_pscale(14)
 	wrap.visible = false
 
-	## Two rows, not §6.2's one -- see this block's header for the measured
-	## arithmetic that forced it and for the two alternatives that lost. `6` is
-	## the gap `Timeline.dc.html` board C puts between its own transport row and
-	## its own scrub row (`flex-direction:column;gap:6px`), rather than a fourth
-	## number invented for this strip.
+	## One slim row (Ruling KA R1, 2026-12-12; §6.2's own shape) above the ladder. It was two rows (play, year, speeds and
+	## close over the scrub with its step buttons) until the owner's comparison with the mockup: the ladder is the strip.
+	## `6` is the gap `Timeline.dc.html` board C puts between its rows (`flex-direction:column;gap:6px`), kept between this
+	## row and the ladder rather than a fourth number invented for this strip.
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", _pscale(6))
 	wrap.add_child(col)
@@ -12195,23 +12200,8 @@ func _build_phone_sim_strip() -> Control:
 	_phone_sim_year = DccTheme.mono_label("", "text_bright", _pfont(11), 0)
 	row.add_child(_phone_sim_year)
 
-	## Where the slider used to sit. With the scrub moved to its own row the
-	## transport row has 122 px of slack at 1080 (measured, no-world string),
-	## and without an expander it would all pool at the right-hand end past the
-	## `✕`. This puts it between the readout and the speed ladder, which is
-	## board C's row 1 exactly (`<div style="flex:1"></div>` between `tlState`
-	## and the trailing controls) and keeps §6.2's own left-to-right grouping:
-	## transport and readout at one end, rate and dismiss at the other.
-	##
-	## `IGNORE`, not the `Control` default of `STOP`: it exists only to take up
-	## room, and `phone_fit()`'s own spacer clause is the recorded reason a bare
-	## `Control` with no `gui_input` must not be the node a tap lands on. That
-	## walk never runs over this strip -- it is built in phone units directly --
-	## so the rule is applied here by hand rather than inherited.
-	var gap := DccTheme.spacer()
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(gap)
-
+	## Ruling KA R1: the slider is the row's expander, so the row needs no spacer (the old one was an `IGNORE`d `spacer()` between
+	## the readout and the speeds, for the same reason: slack pooling at the right-hand end past the close).
 	_phone_sim_slider = HSlider.new()
 	## The fallback axis at build; `_refresh_phone_sim_strip()` follows the world's range from then on (PC-3).
 	## A fresh world has no range, so the phone's slider is exactly the shipped -400..1200 there.
@@ -12246,13 +12236,19 @@ func _build_phone_sim_strip() -> Control:
 	## parent differs, and `col` already holds `row` so this lands beneath it.
 	## Ruling IC item 5: the year scrub gets the phone's `-`/`+` one-year buttons, so it sits in its own row with them.
 	## The buttons join `_phone_sim_transport`, so they disable with the slider when no timeline is available.
-	var scrub_row := HBoxContainer.new()
-	col.add_child(scrub_row)
-	scrub_row.add_child(_phone_sim_slider)
-	DccWidgets.phone_step_buttons(_phone_sim_slider)
-	for c in scrub_row.get_children():
-		if c != _phone_sim_slider:
-			_phone_sim_transport.append(c)
+	## Ruling KA R1 (2026-12-12): ONE slim row, so the ladder takes the strip. The slider sits in `row` and takes its slack;
+	## the one-year `-`/`+` (Ruling IC item 5) and the three speeds moved into the popup behind the `more` button, which
+	## is a 44 dp target like every other control here. Nothing was removed.
+	row.add_child(_phone_sim_slider)
+	var more_row := HBoxContainer.new()
+	more_row.add_theme_constant_override("separation", _pscale(6))
+	var minus := DccWidgets._step_button("\u2212", _phone_sim_slider, -1.0, Callable())
+	var plus := DccWidgets._step_button("+", _phone_sim_slider, 1.0, Callable())
+	minus.name = "StepBack"
+	plus.name = "StepForward"
+	more_row.add_child(minus)
+	_phone_sim_transport.append(minus)
+	_phone_sim_transport.append(plus)
 	# Ruling GD/GE: the consolidated timeline items, a closed body behind an Items button on the phone.
 	col.add_child(preload("res://shell/chronos_items.gd").new().setup(self, true))
 	_phone_sim_transport.append(_phone_sim_slider)
@@ -12276,11 +12272,44 @@ func _build_phone_sim_strip() -> Control:
 		b.pressed.connect(tl_set_speed.bind(mult))
 		_phone_sim_speeds[mult] = b
 		_phone_sim_transport.append(b)
-		row.add_child(b)
+		more_row.add_child(b)
+	more_row.add_child(plus)
+	_phone_sim_more = PopupPanel.new()
+	_phone_sim_more.name = "PhoneSimMore"
+	var more_box := DccTheme.panel("raised")
+	more_box.set_corner_radius_all(_pscale(12))
+	more_box.border_color = DccTheme.c("line")
+	more_box.set_border_width_all(1)
+	for side in ["left", "right", "top", "bottom"]:
+		more_box.set("content_margin_" + side, _pscale(8))
+	_phone_sim_more.add_theme_stylebox_override("panel", more_box)
+	_phone_sim_more.add_child(more_row)
+	col.add_child(_phone_sim_more)
+	## `popup_anchored` puts it under the button, or above where there is no room, and keeps it in the window.
+	_phone_sim_more_btn = Button.new()
+	_phone_sim_more_btn.name = "PhoneSimMoreButton"
+	_phone_sim_more_btn.text = DccIcons.SYMBOLS["overflow"]
+	_phone_sim_more_btn.flat = false
+	_phone_sim_more_btn.focus_mode = Control.FOCUS_NONE
+	_phone_sim_more_btn.accessibility_name = "More timeline controls"
+	_phone_sim_more_btn.custom_minimum_size = Vector2(_ptap(0), _ptap(0))
+	_phone_sim_more_btn.add_theme_font_override("font", DccTheme.mono())
+	_phone_sim_more_btn.add_theme_font_size_override("font_size", _pfont(13))
+	_phone_sim_more_btn.add_theme_color_override("font_color", DccTheme.c("text_secondary"))
+	_phone_sim_more_btn.add_theme_stylebox_override("normal", DccTheme.inset(_pscale(3), 0, _pscale(3), 0))
+	_phone_sim_more_btn.add_theme_stylebox_override("focus", DccTheme.empty())
+	_phone_sim_more_btn.add_theme_stylebox_override("hover", DccTheme.flat(DccTheme.c("line_soft")))
+	_phone_sim_more_btn.add_theme_stylebox_override("pressed", DccTheme.flat(DccTheme.c("line_soft")))
+	_phone_sim_more_btn.tooltip_text = "More: the three speeds and the one-year step buttons."
+	_phone_sim_more_btn.pressed.connect(func():
+		DccWidgets.popup_anchored(_phone_sim_more, Rect2(_phone_sim_more_btn.global_position, _phone_sim_more_btn.size),
+			int(_phone_sim_more.get_contents_minimum_size().x)))
+	row.add_child(_phone_sim_more_btn)
 
 	var strip_close := _sheet_close_button(func():
 		if tl_playing:
 			tl_toggle_play()
+		_phone_sim_more.hide()
 		_phone_sim_strip.visible = false)
 	## The strip is built in phone units outside every `phone_fit()` walk, so its close takes the phone's type here (13 px stock
 	## was 5.6 units in landscape; phone audit 2026-11-30), once.

@@ -1,0 +1,7 @@
+completed 
+form phone=false canvas (1600.0, 900.0)
+ok    positive control: a world exists
+ok    desktop/tablet: no step buttons anywhere (phone only)  -- 0
+ok    positive control: the library's sliders exist
+OWN SLIDER STEPS PASS
+exit 0

@@ -1,0 +1,37 @@
+completed 
+form: phone393, canvas (393.0, 852.0), mode after, dark true
+ok    worlds list shows + NEW WORLD
+ok    a world exists
+ok    the scratch vault connects  -- { "ok": true, "error": "", "vault_id": "vault_ccc42885bdb07337" }
+ok    the linked note is linked  -- { "ok": true, "error": "", "link_id": "link_a1250038d8753787" }
+ok    the ladder is on the strip
+ok    pressing the badge opens the prompt
+ok    the prompt is closed and the Annals' events are on the ladder
+ok    the ladder is at L1  -- level 1
+METRIC L1 form=phone393 strip_h=254 ladder_h=188 share=0.740
+METRIC L1 form=phone393 slim_h=44 slim_w=349
+ok    L1: the ladder is at least 70 % of the expanded strip (it was 43 to 62 % before the fold: desktop 0.485, tablet 0.430, phone 0.599 and 0.618)  -- 0.740
+ok    control: the world's timeline is available
+ok    the slim row holds its controls in one row (none outside its rect but the cursor bubble)  -- []
+ok    play: a click starts playback
+ok    play: the year moved while it played  -- 4104
+ok    pause: a second click stops it
+ok    pause: and the year holds  -- 4104 then 4104
+ok    More opens the speeds and the step buttons
+ok    the phone's popup is inside the window  -- [P: (137.0, 408.0), S: (244.0, 44.0)]
+ok    speed x100: a click sets it  -- 100
+ok    speed x1: a click sets it  -- 1
+ok    step forward moves the year by one  -- 4201
+ok    step back moves it back by one (twice: 4199)  -- 4199
+ok    scrub: a click at 25 % of the track moves the year there (+-3 % of the range)  -- year 3438, wanted 3442
+ok    scrub: a click at 75 % of the track moves the year there (+-3 % of the range)  -- year 4315, wanted 4327
+ok    L2 is open (the table, in its panel or sheet)  -- level 2
+ok    the L2 bar offers Open as document
+ok    the vault editor opened the document
+ok    it is the read-only document
+ok    R5: no formatting chip is on screen on the read-only document  -- []
+ok    R5: Find stays on (on screen on the desktop and tablet; the phone's lives in the keyboard row) and live
+ok    R5: the formatting chips are still there, disabled, for every reader of the map
+ok    an ordinary note opens in the same editor
+checks 31, failed 0
+exit 0

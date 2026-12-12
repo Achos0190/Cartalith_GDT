@@ -296,6 +296,9 @@ var revert_button: Button
 ## Set by `set_read_only()` (Ruling GT's generated L3 timeline): the text cannot change here, so the formatting toolbar
 ## stays dead in every mode and Save and Revert stay on screen, disabled, saying why. False for every ordinary note.
 var read_only := false
+## The formatting toolbar's own row (the wrapping flow under the header, or the phone's scrolling row inside the keyboard
+## dock), kept so `set_read_only` can fold it away (Ruling KA R5). Null until `_build_toolbar` has run.
+var _tool_bar: Control
 ## VE-4's save banner (a conflict, a deleted note, a read-only file, a vanished vault): hidden until
 ## `show_banner`. Built in `setup` between the header and the toolbar so it is the first thing read.
 var banner: PanelContainer
@@ -908,6 +911,7 @@ func _build_toolbar() -> void:
 		fl.name = "EditorToolbar"
 		bar = fl
 
+	_tool_bar = bar
 	_tool(bar, "bold", "B", "Bold (Ctrl+B) -- wraps the selection in **…**, or unwraps it.",
 		func(): apply_inline("**", "**"))
 	buttons["bold"].add_theme_font_override("font", FONT_BOLD)
@@ -1356,12 +1360,20 @@ func _refresh_undo_state() -> void:
 ## edit here would be lost): the text cannot be typed into, every formatting button is dead in Write and Split, and Save
 ## and Revert stay where they always are but disabled with `why` as their tooltip, so the header still says what it would
 ## do and why it will not. Write and Preview still switch. Must never be undone for the same open note.
+##
+## **Ruling KA R5 (2026-12-12):** the formatting chips and their separators are folded away, because three rows of dead
+## buttons above a note nothing can write to is noise (the mockup's L3 is the banner and the source). They stay in
+## `buttons`, disabled, so every consumer of the map reads what it always read. **Find stays on screen**: it reads, it is
+## live on a read-only note (`set_mode`), and a touch tablet has no Ctrl+F to reach it by.
 func set_read_only(why: String) -> void:
 	read_only = true
 	text_edit.editable = false
 	for b in [save_button, revert_button]:
 		(b as Button).disabled = true
 		(b as Button).tooltip_text = why
+	if _tool_bar != null:
+		for c in _tool_bar.get_children():
+			c.visible = c == buttons.get("find")
 	set_mode(_mode)
 
 

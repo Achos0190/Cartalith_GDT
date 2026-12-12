@@ -1,0 +1,19 @@
+completed 
+form: tablet, canvas (1684.0, 1000.0), mode before, dark true
+ok    welcome card shows Continue
+ok    a world exists
+ok    the scratch vault connects  -- { "ok": true, "error": "", "vault_id": "vault_ccc42885bdb07337" }
+ok    the linked note is linked  -- { "ok": true, "error": "", "link_id": "link_a1250038d8753787" }
+ok    the collapsed strip offers its expand area
+ok    the ladder is on the strip
+ok    pressing the badge opens the prompt
+ok    the prompt is closed and the Annals' events are on the ladder
+ok    the ladder is at L1  -- level 1
+METRIC L1 form=tablet strip_h=458 ladder_h=197 share=0.430
+ok    L2 is open (the table, in its panel or sheet)  -- level 2
+ok    the L2 bar offers Open as document
+ok    the vault editor opened the document
+ok    it is the read-only document
+ok    an ordinary note opens in the same editor
+checks 14, failed 0
+exit 0

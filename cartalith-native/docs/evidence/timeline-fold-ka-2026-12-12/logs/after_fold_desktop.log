@@ -1,0 +1,64 @@
+completed 
+form: desktop, canvas (1600.0, 900.0), mode after, dark true
+ok    welcome card shows Continue
+ok    a world exists
+ok    the scratch vault connects  -- { "ok": true, "error": "", "vault_id": "vault_ccc42885bdb07337" }
+ok    the linked note is linked  -- { "ok": true, "error": "", "link_id": "link_a1250038d8753787" }
+ok    the collapsed strip offers its expand area
+ok    the ladder is on the strip
+ok    pressing the badge opens the prompt
+ok    the prompt is closed and the Annals' events are on the ladder
+ok    the ladder is at L1  -- level 1
+METRIC L1 form=desktop strip_h=209 ladder_h=162 share=0.775
+METRIC L1 form=desktop slim_h=24 slim_w=1572
+ok    L1: the ladder is at least 70 % of the expanded strip (it was 43 to 62 % before the fold: desktop 0.485, tablet 0.430, phone 0.599 and 0.618)  -- 0.775
+ok    control: the world's timeline is available
+ok    the slim row holds its controls in one row (none outside its rect but the cursor bubble)  -- []
+ok    play: a click starts playback
+ok    play: the year moved while it played  -- 4104
+ok    pause: a second click stops it
+ok    pause: and the year holds  -- 4104 then 4104
+ok    speed x100: a click sets it  -- 100
+ok    speed x10: a click sets it  -- 10
+ok    speed x1: a click sets it  -- 1
+ok    scrub: a click at 25 % of the track moves the year there (+-3 % of the range)  -- year 3442, wanted 3442
+ok    scrub: a click at 75 % of the track moves the year there (+-3 % of the range)  -- year 4327, wanted 4327
+ok    drag: the bubble shows the year while the button is down, inside the strip (not clipped away above it)  -- [P: (1119.063, 677.5), S: (52.0, 17.0)] in [P: (0.0, 665.0), S: (1600.0, 209.0)], 4112 AD
+ok    drag: the bubble goes when the button is let go
+ok    More opens its popup
+ok    the popup is inside the window  -- [P: (770.0, 506.0), S: (778.0, 147.0)]
+ok    the popup shows all of its rows (no leftover to scroll)  -- max 167.0 page 167.0
+ok    the popup holds the layers, the recorded years, Record year, the three filters, the events and the range  -- { "TimelineLayers": true, "TimelineRecords": true, "RecordYear": true, "Filter_exist": true, "Filter_ghost": true, "Filter_highlight": true, "TimelineEvents": true, "TimelineRange": true }
+ok    and the day slider and the footnote
+ok    layer Climate: a click flips the stored choice  -- was true now false
+ok    layer Climate: and the pill's lit look follows (accent ink when on, dim when off)
+ok    layer Climate: a second click restores it
+ok    layer Politics: a click flips the stored choice  -- was true now false
+ok    layer Politics: and the pill's lit look follows (accent ink when on, dim when off)
+ok    layer Politics: a second click restores it
+ok    layer Warfare: a click flips the stored choice  -- was false now true
+ok    layer Warfare: and the pill's lit look follows (accent ink when on, dim when off)
+ok    layer Warfare: a second click restores it
+ok    the popup is still open after the layer presses
+ok    date: a click at the middle of the day slider sets a day near 182  -- 0 then 182
+ok    date: and the label shows that date  -- 4112-07-02
+ok    record: Record year records the shown year  -- [4200]
+ok    record: the strip rebuilt, and the popup it was pressed in is open again
+ok    record: the new year is a pill in the popup
+ok    recorded pill: a click jumps the cursor there  -- 4200
+ok    filter Ghost removed: a click flips the workspace's flag  -- was false
+ok    and a second click restores it
+ok    the year range literals are in the popup, written
+ok    a click outside closes the popup
+ok    the collapse chevron is on the slim row
+ok    L2 is open (the table, in its panel or sheet)  -- level 2
+ok    the L2 bar offers Open as document
+ok    the vault editor opened the document
+ok    it is the read-only document
+ok    R5: no formatting chip is on screen on the read-only document  -- []
+ok    R5: Find stays on (on screen on the desktop and tablet; the phone's lives in the keyboard row) and live
+ok    R5: the formatting chips are still there, disabled, for every reader of the map
+ok    an ordinary note opens in the same editor
+ok    R5: an editable note keeps its formatting toolbar (7 of 7 sampled chips on screen)  -- 7
+checks 58, failed 0
+exit 0

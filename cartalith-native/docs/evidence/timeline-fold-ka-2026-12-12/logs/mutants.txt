@@ -1,0 +1,12 @@
+KILLED       desktop/desktop: L1: the ladder is at least 70 % of the expanded strip  <- '\tcol.add_child(ChronosItemsScript.new().setup(self, false))\n\t_build_ti'
+KILLED       desktop/desktop: and the pill's lit look follows  <- '\t\t\tDccWidgets.set_segment_on(lp, lon)\n'
+KILLED       desktop/desktop: the strip rebuilt, and the popup it was pressed in is open again  <- '\t\tif more_was_open:\n\t\t\t_tl_open_more.call_deferred()\n'
+KILLED       desktop/desktop: and the day slider and the footnote  <- '\tbox.add_child(_build_timeline_day_row())\n'
+KILLED       desktop/desktop: R5: no formatting chip is on screen on the read-only document  <- '\t\t\tc.visible = c == buttons.get("find")\n'
+KILLED       tablet/tablet: the popup shows all of its rows  <- '\th = mini(h + maxi(0, int(ceil(vb.max_value - vb.page))), cap)\n'
+KILLED       tablet/tablet: the popup is inside the window  <- '\t_tl_more_pop.position = Vector2i(x, maxi(8, y))\n'
+KILLED       ph0/phone_393: L1: the ladder is at least 70 % of the expanded strip  <- '\trow.add_child(_phone_sim_slider)\n\tvar more_row'
+KILLED       ph1/phone_393: step back moves it back by one  <- 'DccWidgets._step_button("\\u2212", _phone_sim_slider, -1.0, Callable())'
+KILLED       ph2/phone_393: More opens the speeds and the step buttons  <- '\t_phone_sim_more_btn.pressed.connect(func():\n'
+
+10 of 10 killed. History: a tablet 'More min height' literal survived because the chip already sets the floor (dead code, removed with its mutant); two phone mutants crashed or survived and were replaced (step back reversed; the More press made inert).
