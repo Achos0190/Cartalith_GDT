@@ -948,6 +948,14 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   thread count moves no output). Open: the eight-worker run is about twice November's 15.69 s at the same seed 12345 and the
   cause is not attributed (`OUTSTANDING_WORK.md`, Performance). The bench is a test binary of main `f86a8895`, not the APK.
   Evidence `cartalith-native/docs/evidence/device-pad-2026-12-12/`.
+- **Second pass, the Pad unlocked (same evening, same build; README "Second pass"):** passed on the tablet: the quick bar's
+  `+` and `…` chips (44.0 dp measured), sharpness at 356 dpi and UI scale 100 %, Ruling IF (select, drag, resize, hide a
+  settlement name; the hold card on a hand-placed name, with its Label manager item), F5b's edge slider, Records > Label
+  manager. Measured: `bridge.last_generate_ms` 24 031 ms (New World, seed 483920, 2048 x 1024, on battery) and 35 901 ms
+  (a dock regenerate of it). Found: after a hold, slide and lift onto a ring dock chip the screen stops repainting until a
+  key event (the action does run); the card's Label manager item showed nothing once; the Customise lists' selected row is
+  unreadable; the WORLD dock's Pipeline status rows wrap into a narrow column. Not run: the vault rows (the Pad is connected
+  to the owner's own vault, left as found).
 
 ### Performance, GPU and memory
 

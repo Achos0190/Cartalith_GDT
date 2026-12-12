@@ -73,3 +73,44 @@ the value before is unknown, the Pad was not plugged in). `/data/local/tmp` is e
 The owner unlocks the Pad and keeps it awake (Settings > Display > screen timeout, or plug in with `stay awake while charging`);
 then `adb -s 192.168.1.22:44999` takes everything in "Not run". The scratch vault and `cap.py` (screencap, down-scaled to
 1600 px for viewing, with an optional 1:1 crop) are ready.
+
+## Second pass, 2026-12-12 about 22:45 to 23:05 CET (Pad unlocked by the owner)
+
+Owner, 2026-12-12 about 22:35: *"Tab is unlocked, better do it now"*. Same device and build (`v.26.12.09-001`), Wi-Fi adb
+only, `isKeyguardShowing=false` checked first, battery 72 % to 70 %, **not plugged in**, `Thermal Status: 0` (before run 2:
+CPU0 25.1, GPU0 23.9, skin 24.2, battery 20.8 degC). Frames in `second_pass/` (views down-scaled to 1600 px, so 1 view px =
+2.12 device px; `*_crop_1to1.png` are 1:1 crops). The owner's world (auto-opened at launch) and its vault are not in the
+committed frames. Autosave was already off (File menu frame); the scratch world was made through File > New world, so it
+never had a project path and nothing could be written over the owner's file. The app was closed by Discard and exit (the
+card read PROJECT FILE "-").
+
+| Row | Result | Evidence |
+|---|---|---|
+| Quick bar `+` and `…` chip, visual half | **PASS.** With 13 pins the bar folds into a `…` chip and draws `+` beside it; both glyphs sharp at 1:1; `…` opens a menu of the folded pins plus Customise. Each chip measures 98 x 98 px = **44.0 dp** at 2.225 px/dp (border pixels in the frame). The 10 pins added for this were removed again, back to the owner's 3 (Journey planner, Factions, Markdown vault). | `b05_added10.jpg`, `r1_overflow_plus_crop_1to1.png`, `b06_overflow_menu.jpg`, `b07_restored.jpg` |
+| Tablet sharpness, 356 dpi, UI scale 100 % | **PASS.** Tool palette glyphs (WORLD and CARTO), Layers, navpad zoom and fit, cartwheel glyphs and labels, menu text, the menus' `○` radio and the submenu `>` arrow are all crisp at 1:1; text is not soft. | `r2_*_crop_1to1.png` |
+| Vault connect, four checks (scratch vault) | **NOT RUN, on purpose.** The Pad's app is already connected to the owner's own vault (the window shows "Connected"). Connecting the scratch vault would replace that connection, and the owner's instruction for this pass was not to disconnect or reconnect it. Only the vault window was opened and closed with its Close button. | none committed (the frame names the owner's vault) |
+| Vault timeline as the world's own | **NOT RUN**, same reason. | |
+| Ruling IF on the Pad | **PASS.** Label tool: tap on Belgate's name selects it ("editing generated label Belgate"); a drag moves it; the dock's Size slider takes it 13 px to 26 px; Hide hides it (button becomes Show, row reads "Belgate (hidden)"). A hand-placed name (Zedpad) made by tapping empty ground; hold on it with Inspect opens the card titled "Zedpad · label" with Rename, Move, Edit text, **Label manager…** and Delete. | `e03_selname.jpg`, `e04_drag_crop.png`, `e06_size.jpg`, `e07_hide.jpg`, `e10_holdcard.jpg` |
+| Label manager on the tablet | **PASS from Records > Label manager…** (315 labels, 1 hidden, 1 edited; Type and Faction filters; Locate/Edit/Hide/Reset per row; fits the screen). **FAIL from the hold card:** tapping its "Label manager…" item closed the card, left the cartwheel on screen and no window appeared (once; see the repaint finding below, which may be the same fault). | `f06_labelmgr.jpg`, `f01_labelmgr.jpg`, `f02_after_close.jpg` |
+| CQ-5 | **Chip size PASS** (44.0 dp, above). **Hold, slide down into a dock chip, lift: the action ran but the screen did not repaint.** Holding on the map and sliding onto the ring dock's Assistant chip highlights it ("Dock · Assistant"); after the lift the ring and card stayed on screen, unchanged, for about a minute while four more taps were delivered (logcat shows each down/up reaching the app); a KEYCODE_ESCAPE then repainted, showing the Assistant panel open (so the lift had run it) and the map zoomed from 199 % to 339 % by the taps that had gone through unseen. Handedness was not checked. Injected with `input motionevent`, not a finger. | `g01_slide_before_lift.jpg`, `g02_after_lift.jpg`, `g06_close2.jpg`, `g07_esc.jpg` |
+| F5b edge sliders | **PASS.** With Paint ▸ Biome armed, one "Size" rail appears on the left edge (right-handed default); dragging its thumb moved the radius 6 to 25 cells, and the options bar's Size and the dock's Radius both show 25; nothing was painted ("0 painted"). | `h03_biome.jpg`, `h04_edge_drag.jpg`, `r6_edge_slider_crop_1to1.png` |
+| Pin size law, look | Frames for the owner's eye: settlement and landmark pins at zoom 199 % and 339 % are the same on-screen size (about 60 px). | `r6_pins_zoom199_crop_1to1.png`, `r6_pins_zoom339_crop_1to1.png` |
+| In-app `bridge.last_generate_ms`, seed 483920 | **Run 1: 24 031 ms** (File > New world > Generate world, Region, 800 km, 2K = 2048 x **1024** cells, 14 plates, Classic, auto-populate on; status "generated · 24.0s"). **Run 2: 35 901 ms** (the WORLD dock's Generate world on the same world, a plain regenerate, 30 s after run 1). On battery, not plugged in. Not the bench's shape: the dialog kept a 2:1 extent, so 2048 x 1024, not 2048 x 1311. Run 2 is the regenerate route, which skips auto-populate; why it is 50 % slower is not attributed. | `a08_seed.jpg`, `a10_gen1done.jpg`, `a11_gen2.jpg` |
+
+### New findings (each written as a row in `OUTSTANDING_WORK.md`)
+
+1. **The screen stops repainting after a hold-slide-lift onto a ring dock chip** (CQ-5 above): input keeps being handled
+   unseen until a key event repaints. Possibly the same fault behind the card's "Label manager…" item showing nothing.
+2. **Quick bar Customise, command list: the selected row is unreadable on the tablet** (white text on the pale tan
+   selection; `b02_selected_row_crop_1to1.png`). The same in the On-the-bar list (`b07_restored.jpg`).
+3. **WORLD dock, Pipeline status rows wrap into a narrow column** on the tablet ("09 Ecology & biomes √ done 0.00s (no
+   dials of its own -- see gap note above)" runs down one word per line; `h01_ring_world.jpg`).
+4. The "New settlement label" dialog shows a "Region name" placeholder on the Pad too (`e08_newlabel.jpg`; the 6T's
+   item 3).
+5. The quick bar's 13-pin state and the cartwheel are drawn over the map without issue; the Label tool's two handles sit
+   on top of a 13 px hand-placed name's letters (`e09_created.jpg`), minor.
+
+### Device state left (second pass)
+
+`svc power stayon false` set (the owner had set it true for the pass); `/sdcard/CartalithPadScratch/` deleted; the app
+closed by Discard and exit (no save written); the owner's vault connection and the quick bar's three pins left as found.
