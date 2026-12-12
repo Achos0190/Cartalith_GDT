@@ -42,8 +42,9 @@ testable without Godot.
 `cartalith-hydrology` · `cartalith-civ` · `cartalith-engine` ·
 `cartalith-io` · `cartalith-gpu` · `cartalith-spatial` ·
 `cartalith-assets` · `cartalith-urban` · `cartalith-vault` ·
-`cartalith-knowledge` · `cartalith-llm` · `cartalith-llm-loopback` · `cartalith-godot`
+`cartalith-knowledge` · `cartalith-llm` · `cartalith-llm-loopback` · `cartalith-trace` · `cartalith-godot`
 
+`cartalith-trace` is the opt-in JSON-lines span and event trace (`ARCHITECTURE.md`);
 `cartalith-llm` is the assistant's protocol crate (`LLM_ASSISTANT_SCOPE.md`), with no sockets and no Godot types;
 `cartalith-llm-loopback` is test-only and nothing depends on it. `cartalith-vault` is the Markdown Vault integration
 (`archive/MARKDOWN_VAULT_SCOPE.md`), depending on `serde`/`serde_json` and on nothing else in the workspace.
@@ -103,7 +104,7 @@ the owner-supplied input to `LOD_DETAIL_SCOPE.md`. Everything the old reading or
 | Path | What it is |
 |---|---|
 | `cartalith-native/` | the Cargo workspace and the Godot project |
-| `reference/` | two frozen snapshots: `Cartalith Gen1 v2.10.html` + `FUNCTION_INDEX.md` — since 2026-08-23 a full checklist: every user-facing control (with backing functions) and a one-line purpose for all 1094 functions — and, since 2026-09-02 (`45b368d`), `Cartalith Gen1 v2.11.html` + `FUNCTION_INDEX_v2.11.md`, a byte copy of the v2.11 still at this repository's root. Scope-document line ranges resolve against v2.10; `REFERENCE_DRIFT_v2.10_to_v2.11.md` maps between them. Since 2026-11-01 also `Cartalith v2.71 DCC test.html`, the DCC line's v2.71, copied byte for byte from `Cartalith_RC` (`ed6b3d9`); its function index and drift file are open work (`OUTSTANDING_WORK.md` §2.8) |
+| `reference/` | frozen snapshots (v2.10, v2.11 and the DCC line's v2.71, below): `Cartalith Gen1 v2.10.html` + `FUNCTION_INDEX.md` — since 2026-08-23 a full checklist: every user-facing control (with backing functions) and a one-line purpose for all 1094 functions — and, since 2026-09-02 (`45b368d`), `Cartalith Gen1 v2.11.html` + `FUNCTION_INDEX_v2.11.md`, a byte copy of the v2.11 still at this repository's root. Scope-document line ranges resolve against v2.10; `REFERENCE_DRIFT_v2.10_to_v2.11.md` maps between them. Since 2026-11-01 also `Cartalith v2.71 DCC test.html`, the DCC line's v2.71, copied byte for byte from `Cartalith_RC` (`ed6b3d9`); its function index and drift file are open work (`OUTSTANDING_WORK.md` §2.8) |
 | `archive/` | documents that no longer describe the current app (Ruling IG, 2026-11-29), moved with `git mv`: dated audits, closed scopes and research, the source project's old `docs/` tree (`archive/source-project-docs/`), the retired port CHANGELOG, the drafts and superseded design rounds, and the frozen full texts of the core files. Nothing in it is read by default; `archive/README.md` maps every move |
 | `research/` | `lod extra info.md`, the one source-project note kept as current (it targets this port's renderer) |
 | `design/` | owner-supplied UI mockups and handoff specs, imported verbatim |

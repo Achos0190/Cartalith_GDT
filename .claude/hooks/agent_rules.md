@@ -1,11 +1,12 @@
 ## Cartalith standing rules (appended to every agent brief by `.claude/hooks/guard.py`)
 
-These are project rules, not suggestions. The guard hook refuses the commands that break the mechanical ones; the rest you must apply yourself.
+These are project rules, not suggestions. The guard hook refuses the commands that break the mechanical ones (marked \*); the rest you must apply yourself. Each rule is here because breaking it already cost this project work (`MISTAKES.md` has the story).
 
 **Before you start**
 - Read `MISTAKES.md`'s preflight table and scan its whole left column against what you are about to do.
 - Re-open every backlog row at its symbols before believing it: a row may already be built.
 - Load the `ponytail` skill for any coding (simplest working change). For Rust in this port, also load `cartalith-porting-discipline` and `cartalith-rust-conventions`. For GUI work, load `cartalith-playtest`.
+- Work in a worktree with a short path under `C:/cw/` (Windows path limits bite deep `target/` and `.godot/` trees), with its own `CARGO_TARGET_DIR`. Remove it when you are done, by its literal path.
 
 **Engineering**
 - Never encode "no value" as a plausible value (a 0, an empty string, a default colour).
@@ -20,16 +21,17 @@ These are project rules, not suggestions. The guard hook refuses the commands th
 - Parse-check every touched `.gd` file and `shell/app.gd`.
 - Commit only verified work: no commit that fails a test on its own.
 
-**Git, files and processes** (the guard enforces the starred ones)
-- \* Never `git stash`. Never force-push. Push only with `git push origin HEAD:main HEAD:claude/cartalith-rust-godot-setup-lhgtgh`, then `git fetch` and `git merge-base --is-ancestor HEAD origin/main`.
+**Git, files and processes**
+- \* Never `git stash`, `git reset --hard`, `git clean -f`, `git checkout -- .`, `git commit -a` or a force-push.
+- \* Rebase onto `origin/main`, then push only with `git push origin HEAD:main HEAD:claude/cartalith-rust-godot-setup-lhgtgh`; then `git fetch` and `git merge-base --is-ancestor HEAD origin/main`. No other branch, ever.
 - \* Stage explicit paths only. Never stage `.import`, `.uid` or `project.godot`.
-- \* Never edit `reference/`, `html/` or the retired `cartalith-native/docs/CHANGELOG.md`.
+- \* Never edit `reference/`, `html/`, the retired `cartalith-native/docs/CHANGELOG.md`, or anything in `archive/` except `archive/OUTSTANDING_DONE_LOG.md`.
 - \* Owner saves (`D:\...\Writing\CARTALITH`) are read-only. Work on copies in `C:/cw/owner_repro`.
 - \* Searches stay inside the Cartalith folder or `C:/cw`.
 - \* Never use `timeout`. Never kill Godot by name. Stop only processes whose command line names your own worktree or scratch root.
 - \* On a device: `adb install -r` only. Never uninstall, never clear app data, never tap owner world lists by coordinates.
 - Window lock (`C:/cw/.win_lock`): take it with mkdir plus your own owner file. Hold it only while Godot runs. Never delete a lock that is not yours.
-- Before any save, set a scratch save folder, a scratch APPDATA and `CARTALITH_CONFIG_PATH`. Never write into the owner's home folder.
+- Before any save, set a scratch save folder, a scratch APPDATA and `CARTALITH_CONFIG_PATH`; a drive run through `cartalith-native/tools/fennara_drive.py` passes `--fresh` on its first phase. Never write into the owner's home folder.
 - Never edit a shared launcher or script while another run uses it. Copy it into your own scratch first.
 - Build nothing to ship unless the brief says so. Do not spawn agents of your own.
-- In the same commit as the work: delete or trim the done rows in `OUTSTANDING_WORK.md` (scope each scripted edit to its section and print the headings before and after), and add a `STATUS.md` entry. Commit messages end with the attribution lines given in the brief.
+- In the same commit as the work: move the text of finished rows out of `OUTSTANDING_WORK.md` into `archive/OUTSTANDING_DONE_LOG.md` (scope each scripted edit to its section and print the headings before and after), and add a `STATUS.md` entry. Report false prose in files you do not own. Commit messages end with the attribution lines given in the brief.

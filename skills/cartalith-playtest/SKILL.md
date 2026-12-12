@@ -20,7 +20,7 @@ Design: `archive/TOOLING_PLAN.md` (M3). Read `MISTAKES.md`'s preflight first; it
 3. Copy the project to a scratch dir with its own `config/name`; run with `APPDATA=<empty dir>` so the owner's settings, worlds and Vault are never read, and restore any setting the probe changes on every exit path.
 
 ## The run
-- **Windowed, never `--headless`** for anything pixel-based (framebuffer and `ImageTexture.update()` are no-ops there). Take `C:/cw/.win_lock` with `mkdir`; release it only if you made it, chained with `&&`, never after `;`. Hard `timeout` always. Headless runs need no lock.
+- **Windowed, never `--headless`** for anything pixel-based (framebuffer and `ImageTexture.update()` are no-ops there). Take `C:/cw/.win_lock` with `mkdir`; release it only if you made it, chained with `&&`, never after `;`. Always bound the run (the guard refuses the `timeout` command, `MISTAKES.md` #26): `run_in_background` plus a bounded poll loop, or the harness's own timeout. Headless runs need no lock.
 - **Forms**, one run each: desktop `--resolution 1600x900`; tablet `--resolution 1280x800 -- --force-touch`; phone `--resolution 393x852 -- --force-touch` (or `-- --vp 1080x2340 --density 2.8125 --force-touch`). The form is decided at boot, so each is its own launch.
 - Probe args come after `--`: `--shots <dir> --tag <name> --seed <n> --vp WxH --density D --force-touch --mutate <kind>`; unknown args abort with exit 2. Exit 0 held, 1 a check failed, 2 could not run.
 - **Real events**: press the button through its `pressed`, or send `InputEventMouse*`/`InputEventKey` through the viewport; a handler called directly is not a click. Fennara's `ctx.click_button`/`tap_key` do this (`cartalith-native/tools/fennara_drive.py`).

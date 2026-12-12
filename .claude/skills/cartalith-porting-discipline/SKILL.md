@@ -18,8 +18,8 @@ license: Original — authored for this project, no external source.
 
 This project is porting `Cartalith Gen1 v*.html` (a ~200-version-deep, single-file
 JS/Canvas/WebGL procedural world generator) to a Rust engine core inside Godot. The full
-plan lives in the `Porting to Godot/` folder this skill ships alongside
-(`DECISIONS.md`, `MVP_SCOPE.md`, `ARCHITECTURE.md`, `PARITY_TESTING.md`,
+plan lives in the repository root
+(`DECISIONS.md`, `archive/MVP_SCOPE.md`, `ARCHITECTURE.md`, `PARITY_TESTING.md`,
 `SAVEFILE_COMPAT.md`, `ROADMAP.md`, `REFERENCES.md`) — read the relevant one before acting,
 this skill is a set of reflexes, not a replacement for those documents.
 
@@ -31,9 +31,9 @@ this skill is a set of reflexes, not a replacement for those documents.
    HTML file directly rather than guessing where something lives). If the live
    `Cartalith_RC` repo has moved past the frozen reference version, say so explicitly rather
    than silently porting from a stale copy.
-2. **Read the CHANGELOG entry for the function/subsystem you're about to port, if one
-   exists** (root `CHANGELOG.md` in the main repo, or the frozen reference's own history via
-   the root `CLAUDE.md`). This codebase's own CHANGELOG is unusually rich at explaining
+2. **Read the source project's CHANGELOG entry for the function/subsystem you're about to port, if one
+   exists** (`CHANGELOG.md` in the `Cartalith_RC` repo; this port's own CHANGELOG is retired and
+   append-only history, `archive/CHANGELOG_native_retired.md`). The source CHANGELOG is unusually rich at explaining
    *why* a formula is what it is — many constants and thresholds were tuned across several
    owner-reported bugs, not chosen once and left alone. Porting the *current* formula
    without knowing *why* it looks the way it does is how a rewrite silently reintroduces a
@@ -56,7 +56,7 @@ crate list and reasoning):
    to reach for a Godot type inside `cartalith-engine` or a subsystem crate, that's a sign
    the abstraction is leaking; stop and re-route the data instead.
 5. Is it civ/politics, urban morphology, or asset-library logic? Those are **out of MVP
-   scope** (`MVP_SCOPE.md`) — confirm this is actually the right phase before writing it at
+   scope** (`archive/MVP_SCOPE.md`) — confirm this is actually the right phase before writing it at
    all (`ROADMAP.md`).
 
 ## Every ported formula needs a golden-parity check before it's considered done
@@ -75,9 +75,8 @@ reasonable" is not sufficient for this project. Before marking a port complete:
 3. **Never widen a tolerance to make a failing test pass without understanding why it
    failed first.** A tolerance exists to absorb genuine floating-point/language differences,
    not to paper over an actual formula mismatch. If a real, understood, deliberate deviation
-   from the JS engine's exact behavior is being made, that's a decision to log (in the new
-   repo's own `CHANGELOG.md`, the same way the HTML project's own CHANGELOG discloses every
-   deliberate re-baseline), not a tolerance to quietly loosen.
+   from the JS engine's exact behavior is being made, that's a decision to log (as a ruling in `LARGE_ITEM_RULINGS.md` and a `DECISIONS.md` entry, the same way the HTML project's own CHANGELOG discloses every
+   deliberate re-baseline; never in the retired port CHANGELOG), not a tolerance to quietly loosen.
 
 ## One subsystem at a time
 

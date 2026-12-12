@@ -29,26 +29,26 @@ lane is measuring corrupts that evidence with no file shared), and the verifier 
 carry the probes an independent verifier would write (real input, real zoom, text size 150 %, UI scale 1.5, every
 form the row touches) — the 2026-12-07 Label manager passed its own probe and failed the verifier's.
 
-**Model per task, by judgement (owner, 2026-09-26).** Sonnet at max effort for
-tightly specified work with a named symbol and a clear done-means (doc and record
-passes, string and comment fixes, probe fixes, small wiring that follows a
-pattern, mutation sweeps with a given harness, re-runs). Opus for generation
-changes that move goldens or need a re-baseline decision, cross-crate or
-save-format design, merges, reading and interpreting the reference, and
-adversarial verification of hard subsystems. When unsure, start on Sonnet with an
-instruction to stop and report if the task needs design judgement.
+**Model and effort per task are the guard's, not yours** (owner, 2026-11-29; supersedes the 2026-09-26 "Sonnet at max
+effort" judgement). `budget_policy.json` picks them from the launch's short *description*: build work Opus medium, a
+description containing "verify", "re-run" or "retry" Opus high, one containing "docs", "read-only", "list" or "tidy" Sonnet
+high, `Explore` Haiku; Sonnet and Haiku are capped at high. Say `OPUS-REQUIRED` in a brief that must stay on Opus (the
+guard otherwise falls back to Sonnet when the Opus slots are full), and pass `effort: "xhigh"` for the Opus-xhigh jobs the
+owner named (rows marked "Opus xhigh" in `OUTSTANDING_WORK.md`, owner 2026-12-06). Fable is refused unless the brief carries
+`FABLE-ALLOWED`, and the owner allows it only for the codebase refactor and world-scale terrain (2026-12-06), plus named
+one-offs. Words in the description matter: a build lane whose description says "list" is routed to Sonnet.
 
 **Whatever the model, write the proof requirement into the brief.** The code a
 smaller lane writes has usually been right; the *proof* has been the weak half.
 The sentence that works: *"mutate the code under test and prove the assertion
 FAILS — a probe that passes its own mutant is a decoration."*
 
-**Every agent brief's standing-rules block is DERIVED FROM `MISTAKES.md`'s
+**Every agent brief's lane-specific rules are DERIVED FROM `MISTAKES.md`'s
 preflight table, not written from memory** (owner, 2026-09-07). Take the rows
-that match what the lane is about to do and paste them. Also put in every brief:
-the annotation rule (Ruling BK, `CLAUDE.md`), file searches stay inside the
-Cartalith folder (owner, 2026-09-23), and "report false prose in files you do not
-own".
+that match what the lane is about to do and paste them. The guard already appends
+`.claude/hooks/agent_rules.md` to every brief (annotation rule, search scope, git and
+push rules, the window lock, "report false prose in files you do not own"), so do not
+retype it; change a standing rule there.
 
 Set this with `/goal` so it persists across check-ins.
 
@@ -76,36 +76,34 @@ Set this with `/goal` so it persists across check-ins.
   Use the model that actually wrote the change and the session URL the harness
   gives you.
 - **Push after every verified commit, never force** (no `--force`, no
-  `--force-with-lease`). Rebase onto the remote first:
+  `--force-with-lease`). Rebase onto the remote first (owner, 2026-11-12: two branches, never four; the guard refuses any
+  other):
 
   ```bash
   git fetch origin
-  git rebase origin/claude/cartalith-rust-godot-setup-lhgtgh
-  for b in claude/cartalith-rust-godot-setup-lhgtgh claude/busy-archimedes-pd308f \
-           claude/cartalith-sync-rc-6il498 main; do
-    git push origin HEAD:$b
-  done
+  git rebase origin/main
+  git push origin HEAD:main HEAD:claude/cartalith-rust-godot-setup-lhgtgh
+  git fetch origin && git merge-base --is-ancestor HEAD origin/main
   ```
 
-  The four branches are kept at the same commit. If any push is rejected, stop
-  and report; do not rewrite history.
+  The two branches are kept at the same commit. If a push is rejected, rebase again; if it stays rejected, stop and
+  report; do not rewrite history.
 - **Work in a worktree with a short path** (`C:/cw/<short-name>`), not under
   the repository's own long path — Windows path-length limits bite deep
   `target/` and `.godot/` trees (a standing session rule; the reason is a
   labelled judgement, not a recorded incident).
 
   ```bash
-  git worktree add C:/cw/<name> -b <topic-branch> origin/claude/cartalith-rust-godot-setup-lhgtgh
+  git worktree add C:/cw/<name> -b <topic-branch> origin/main
   ```
 
-  **Give each worktree its own `CARGO_TARGET_DIR`** (for example
+  Base a worktree on `origin/main` (the two branches are equal). **Give each worktree its own `CARGO_TARGET_DIR`** (for example
   `C:/cw/<name>-target`), so two builds never share or clobber one target
   directory, and run heavy cargo work (the full workspace, Android) only when no
   other build is running — memory pressure has killed full runs here.
 - **Clean up with literal paths only**: `rm -rf C:/cw/<name>` spelled out in
   full — never a glob, a variable or a path built by a script — then
-  `git worktree prune`, and delete the topic branch once it is pushed under the
-  four names above.
+  `git worktree prune`, and delete the topic branch once it is pushed.
 
 ---
 
@@ -206,8 +204,8 @@ relaunch.
 
 - **Never edit**: `reference/*.html` (both frozen snapshots), `.gitignore`,
   `project.godot`, any `Cargo.toml` without an owner ruling.
-  `export_presets.cfg` is off limits except one scoped owner authorisation
-  (probe-scene `exclude_filter`).
+  `export_presets.cfg` is off limits except the owner's two scoped authorisations: the probe-scene `exclude_filter`, and
+  the version fields `tools/bump_version.py` writes for a build the owner asked for (2026-11-17).
 - **Declaring green needs both checks**: `cargo test --workspace` (never a crate
   subset) **and** `godot --headless --check-only --script` on every touched `.gd`
   plus `shell/app.gd`, graded on stderr containing "Parse Error" / "Failed to
@@ -226,9 +224,11 @@ relaunch.
   (`DECISIONS.md` §7p): fix the new pipeline, scrub the superseded approach,
   do not dual-path it.
 - `OUTSTANDING_WORK.md`, `STATUS.md`, `MISTAKES.md`, `LARGE_ITEM_RULINGS.md` and
-  this file are **main-loop owned**: a subagent writes one only when its brief
-  assigns it that file, and **nobody writes them while a verifier is running**
-  (verifiers fingerprint them).
+  this file are **main-loop owned**: a subagent edits them only as its brief says
+  (the standing block has it close its own rows in `OUTSTANDING_WORK.md`, move their text to
+  `archive/OUTSTANDING_DONE_LOG.md` and add its `STATUS.md` entry; the summary lines and neighbouring rows are the main
+  loop's to correct on every hand-back), and **nobody writes them while a verifier is running** (verifiers fingerprint
+  them).
 
 ---
 
@@ -248,10 +248,10 @@ Then the standing order: rows blocked on other work first, then unblocked rows,
 then rows blocked on a design that does not exist, then rows blocked on the
 owner (ask, with `AskUserQuestion`).
 
-**The APK** is rebuilt and dropped on the D: drive when the owner asks (recipe
-in `ANDROID_BUILD_SCOPE.md` §3.14, drop folder §3.15; expect `--export-release` to fail at signing, and
-verify the `.so` inside the APK is the one just built). Never install a stale
-APK on the emulator — rebuild first.
+**The APK and the Windows exe** are built and dropped on the D: drive only when the owner asks (recipe in
+`ANDROID_BUILD_SCOPE.md` §3.14, drop folder §3.15; verify the `.so` inside the APK is the one just built). Never install
+a stale APK on the emulator — rebuild first. Never shut the PC down within 10 minutes of the last compile or export
+(`MISTAKES.md` preflight, owner 2026-12-08: Syncthing uploads the build from D:).
 
 ---
 
@@ -270,7 +270,7 @@ Nothing here is state; derive it.
 A live source of real defects, productive every time it is opened: the contradictions in the project record
 (`OUTSTANDING_WORK.md`).
 
-## Environment recipes (last verified 2026-10-26; re-check before relying on one)
+## Environment recipes (re-checked 2026-12-12 against the repo; re-check before relying on one)
 
 No hash or count here; derive them.
 
@@ -284,20 +284,22 @@ No hash or count here; derive them.
 The import strips the `;` comments from `project.godot`: back it up first and diff it afterwards. The owner has
 uncommitted edits in `project.godot` and `MISTAKES.md`: never stage either.
 
-**Windowed Godot and the phone: one agent at a time.** Take the lock with `mkdir C:/cw/.win_lock` (fails if held),
+**Windowed Godot and the phone: one windowed run, one phone install at a time (across agents).** Take the lock with `mkdir C:/cw/.win_lock` (fails if held),
 release with `rmdir`. Run a probe's parse check first; a probe with a parse error hangs while holding the lock.
 Never run two windowed instances, or two installs on the phone, at once.
 
-**LM Studio (the local model server):** LM Studio 0.4.26, CLI `C:\Users\Vincent\.lmstudio\bin\lms.exe`, ROCm runtime
-only. The server listens on the LAN `0.0.0.0:1234` and is **left running by the owner's wish: never start or stop it,
-and never stop Ollama either** (stopping Ollama by process name leaves `llama-server` runners holding VRAM). Models:
-`qwen3.8-27b` UD-Q3_K_XL (with its vision `mmproj`) and `qwen3.5-0.8b`, hard-linked from Ollama's blobs; `qwen3-14b` was removed 2026-11-29 and every live check now expects `qwen3.8-27b`. Best settings found: GPU offload max,
+**LM Studio (the local model server):** CLI `C:\Users\Vincent\.lmstudio\bin\lms.exe`, ROCm runtime
+only, never Vulkan. The server listens on the LAN `0.0.0.0:1234` and is **left running by the owner's wish: never stop
+or rebind it, and never stop Ollama by process name** (that leaves `llama-server` runners holding VRAM). Check `lms ps`
+before loading: ask before switching a model the owner is using, and unload only what you loaded (owner, 2026-11-17).
+Models: `qwen3.8-27b` UD-Q3_K_XL (with its vision `mmproj`) and `qwen3.5-0.8b`; `qwen3-14b` was removed 2026-11-29 and every live check now expects `qwen3.8-27b`. Best settings found: GPU offload max,
 context 8192, parallel 1, flash attention on, MTP on, thinking off via `reasoning_effort` = `none`.
 
-**APK recipe:** build the `android-dev` `.so` fresh (`cargo ndk`), export with `--export-debug` (debug keystore signing),
-never a scene path in the export preset's command line (it loops the splash), `adb install -r`. Drop path:
-`D:\Users\Vincent\Documents\Vincent\Persoonlijk\Writing\Tools & writing hacks\Mapping Tools\Cartalith.apk`, the
-previous one kept as `Cartalith.previous.apk`. On the LineageOS phone check "Allow network access" for the app.
+**APK recipe:** `ANDROID_BUILD_SCOPE.md` §3.14 (Gradle route, release preset, Godot's debug keystore supplied through the
+environment, `tools/bump_version.py` first, a fresh `cargo ndk` `.so` under the shared `target`; the old
+`android-dev` + `--export-debug` route is retired). Never a scene path on the export command line (it loops the splash).
+`adb install -r` only. Drop folder and the Windows export's: §3.15. On the LineageOS phone check "Allow network access"
+for the app.
 
 **Rules to put in every brief (see `MISTAKES.md`, "Merged candidates"):** never `git checkout` a file with
 uncommitted work; a mocked network test must use the product's real default URL; a fixture must be able to fail;
