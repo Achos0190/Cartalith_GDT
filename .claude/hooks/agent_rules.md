@@ -3,7 +3,7 @@
 These are project rules, not suggestions. The guard hook refuses the commands that break the mechanical ones (marked \*); the rest you must apply yourself. Each rule is here because breaking it already cost this project work (`MISTAKES.md` has the story).
 
 **Before you start**
-- Read `MISTAKES.md`'s preflight table and scan its whole left column against what you are about to do.
+- Read `MISTAKES.md`'s trigger index (its top, about 2k tokens), then open the full preflight rows it points at and any whose left column matches what you are about to do.
 - Re-open every backlog row at its symbols before believing it: a row may already be built.
 - Load the `ponytail` skill for any coding (simplest working change). For Rust in this port, also load `cartalith-porting-discipline` and `cartalith-rust-conventions`. For GUI work, load `cartalith-playtest`.
 - Work in a worktree with a short path under `C:/cw/` (Windows path limits bite deep `target/` and `.godot/` trees), with its own `CARGO_TARGET_DIR`. Remove it when you are done, by its literal path.

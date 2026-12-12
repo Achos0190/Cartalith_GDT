@@ -17,10 +17,102 @@ its cause, its check and its `×N`; session narratives are in `archive/MISTAKES_
 
 ---
 
+## Trigger index — read this at session start and before the actions below
+
+Grouped by the action you are about to take; `×N` is how often it has been repeated. Each item opens with the exact words of its row's left column in the table below (`grep -n '<those words>' MISTAKES.md`); open that row before you act. This index is a finder, not a substitute: the rows carry the cause and the check, and rows with no entry here are narrower variants, so when your action sits in a group still scan the table for its verbs.
+
+**Scheduling, closing or filing a row**
+- *Schedule or act on a backlog row* — re-open it at its cited symbol first; rows go stale in a day (×16)
+- *Act on a summary's bucket* — re-read the row's full text; "ready" / "no decision needed" buckets were wrong (×16)
+- *Write a diagnosis into a backlog row* — a row is a router, not a finding; a named cause propagates into every brief (×2)
+- *Report that a feature does not exist* — one grep is not an absence proof; search the concept (×3)
+- *Declare a list, a backlog* — read it end to end once before saying exhausted
+
+**Pinning a constant, writing a test, mutating**
+- *Write a test that pins a constant* — assert a literal or the independent thing it must equal, never the constant itself (×2)
+- *Return, marshal or default a value that can be absent* — omit the key or dash it with its reason; never a plausible 0/""/default (×5)
+- *Mutation-test* — Python only: exact literal, occurs-once assert, restore in `finally`; never sed (×3)
+- *Write a backward-compatibility test* — a fixture of empty collections proves nothing about the installed base
+- *Write a digest that answers* — the consumer must read exactly what the digest covers
+- *Add a probe in the same commit* — a probe earns authority by failing on the state before the change
+
+**Quoting a number, a timing, "measured"**
+- *Quote a timing or a benchmark* — median with min..max, harness alone, no point estimates in comments (×3)
+- *Write "measured" anywhere* — only for a number you just produced; elsewhere cite
+- *Quote a count of call sites* — measure it in the same edit and paste the command
+- *Report a `cargo test --workspace` total* — count result lines against the floor; it fail-fasts (×3)
+- *Attribute a number to a cause* — measuring the number is not measuring the cause
+
+**Changing behaviour, output, formats, caches**
+- *Change behaviour* — hunt the prose describing the old behaviour and re-run every drive naming it (×48)
+- *Change generated output* — §7p: ships false in `WorldParams::defaults()`, true in `params::defaults()`; goldens never move
+- *Add a capability, or write a staleness* — derive the list from the definition: every consumer path and arm
+- *Change a file format's codec* — grep every reader in every language (the shell's `ZIPReader` is deflate only)
+- *Fix a stale cache or an invalidation bug* — enumerate every writer of what the cache depends on (×2)
+- *Persist a per-user setting from a shell script* — go through `DccSettings`, never a second `ConfigFile` save
+- *Write a loop whose size is in metres* — clip the window to the raster; time the worst case at 40 075 km
+- *Move where a thing is drawn* — re-measure every layer that pointed at the old point, at every zoom
+
+**Declaring green and verifying**
+- *Declare the work green* — `cargo test --workspace` in full and parse-check every `.gd` touched plus `shell/app.gd` (×3)
+- *Test behaviour a unit test cannot reach* — `cargo test` cannot see a broken shell; windowed probe with real input
+- *Grade a Godot probe as evidence for a Rust change* — `cargo test` does not rebuild the dll the probes load
+- *Verify a visual change before committing* — open the screenshots at every zoom touched
+- *Declare a generated town right* — plot buildings, streets and wall in one picture
+
+**Probes, drives, windowed runs**
+- *Run a pixel probe* — `--headless` is not a rasteriser; every pixel comparison passes vacuously
+- *Let a drive or probe press Save* — scratch APPDATA does not make the save dialog scratch
+- *Reproduce an owner's world in the app* — generate through the engine call, not `EngineBridge.generate` (×3)
+- *Run the shell from a copy of a fresh worktree's* — copy the untracked `*.import` files
+- *Run `godot --headless --import`* — strips `project.godot` `;` comments: diff and restore
+- *Boot a windowed pass as the "tablet" or "phone" form* — size and `--force-touch` decide the form
+- *Write a probe that PRESSES a control* — press its edges, not its centre
+
+**GUI, form factors, touch**
+- *Raise a touch target to the 44 dp floor* — ask what the enlarged control now intercepts
+- *Verify anything phone-shaped* — `--force-touch` on desktop is not the phone
+- *Claim a screen "works" on a phone* — separate renders, can be operated, can be found
+- *Add a control to a tool bar or options row* — check a thumb can reach the bar
+- *Pass a stroke floor, line width or badge size* — a camera-scaled overlay needs a screen-px gate (×2)
+- *Override a virtual* — grep the base for the same name and call `super` first
+- *Call Java from GDScript* — a failed call is silent in a release APK; never pass `null`
+- *Tell the owner (or a doc) which `adb logcat`* — run the exact command on a device first
+
+**Agents, briefs, lanes, budget**
+- *Launch an agent whose model the owner named* — put `OPUS-REQUIRED` in the brief
+- *Dispatch agent lanes* — one brief per lane, checked first; serialize lanes sharing a file
+- *Write a stop-and-report gate into a brief* — a required output field: each gate HIT or NOT HIT (×2)
+- *Work around an action the permission system denied* — stop and report
+- *Edit a main-loop-owned doc while a verifier* — say so in the verifier's brief (×4)
+- *Put a question, or a factual premise, to the owner* — verify the premise at the symbol and search the rulings (×2)
+- *Explain to the owner how a feature works* — trace the call path the live feature takes
+
+**Git, files, processes, builds**
+- *Shut the PC down after a build* — owner hard rule: not before 10 minutes after the last compile/export
+- *`git stash` to compare against HEAD* — never; scratch copies or a detached worktree (also "Compare against HEAD while other lanes run" ×2)
+- *Stage a verified-marker change* — apply the same edit to the working file (×3)
+- *Commit a "clean" subset* — an intermediate commit may not build
+- *Take or release the shared window lock* — release only a lock your own acquire created
+- *Search for a file or symbol* — stay inside the Cartalith folder, never a drive root
+- *Edit or mutate a source file from Python on Windows* — text mode writes CRLF; write the endings back (×2)
+
+**Rust/JS parity, ported code, docs and engine facts**
+- *Write an oracle for a ported function* — the reference's errors are part of the contract
+- *Write a golden-risk item into a brief* — name the crate the goldens live in and check the change reaches it
+- *Cite a line as evidence* — read the block that brackets it, not two lines
+- *Write "it matches the design"* — quote the departures table
+- *Name a biome from* — `classify_biome` is 1-based; `BIOME_KEYS[k - 1]`
+- *Measure a footprint* — sample the lines, not the vertices
+- *Place something "at the sea"* — the raster's sea is not the map's drawn sea
+- *Gate a render stage on "km per output pixel"* — ask what the pixel is at each call site
+
+---
+
 ## Preflight — find your trigger, apply the rule
 
-Scan the left column for what you are **about to do**. If a row matches, apply
-its rule before you start.
+This is the full table. Read the trigger index above first, then scan the left column
+for what you are **about to do**. If a row matches, apply its rule before you start.
 
 | About to… | Rule | Verify with |
 |---|---|---|

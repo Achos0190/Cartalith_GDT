@@ -137,8 +137,9 @@ may be mid-flight; **its refutations are work, not noise.**
 ## Step 2 — read these, in order
 
 1. **`MISTAKES.md`** (repo root) — **preemptive, not a log.** Its preflight
-   table is keyed to what you are *about to do*: scan the whole left column and
-   apply each matching rule before you start. Each `×N` is the best available
+   table is keyed to what you are *about to do*: read its trigger index at the
+   top first, then open the full rows it points at and any whose left column
+   matches, and apply each rule before you start. Each `×N` is the best available
    predictor of what will go wrong next.
 2. **`CLAUDE.md`** — auto-loads. Constraints, the three naming hazards, the
    routing table.

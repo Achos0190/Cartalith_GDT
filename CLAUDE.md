@@ -59,20 +59,25 @@ Standing decisions belong here; how far anything has got does not.
 
 **Owner instruction, 2026-09-03.** `MISTAKES.md` at the repository root is a
 **preemptive** file, not a log — its point is that the mistake is not made a
-second time. It opens with a **preflight table keyed to what you are about to
-do**: scan the left column, and if a row matches your next action, apply its
-rule before you start. The entries beneath it exist only to explain why each
+second time. It opens with a **trigger index** (about 2k tokens: one-line rules
+grouped by the action you are about to take, each pointing at its full row),
+then the full **preflight table keyed to what you are about to do**: read the
+index, open the rows it points at and any whose left column matches your next
+action, and apply their rules before you start. The entries beneath it exist only to explain why each
 rule is there, and each is a mistake that actually shipped into this tree.
 Several carry a `×N`, which is the best available guide to what will go wrong
 next.
 
 Three obligations, and they are cheap:
 
-1. **Read the preflight table when the session starts, and again whenever you
-   are about to schedule a row, pin a constant, quote a timing, change
-   behaviour, or declare the work green.** It has outgrown one screen; scan the
-   whole left column against what you are about to do anyway — choosing rows
-   from memory is its own entry, and it missed the rows that then bit.
+1. **Read the trigger index at the top of `MISTAKES.md` when the session starts,
+   and again whenever you are about to schedule a row, pin a constant, quote a
+   timing, change behaviour, or declare the work green; then open the full
+   preflight rows that match.** The table has outgrown one screen (about 233
+   rows), so the index is the finder and the rows are the rules; the index lists
+   only the commonest, so for an action in one of its groups also scan the
+   table's left column for your verbs — choosing rows from memory is its own
+   entry, and it missed the rows that then bit.
 2. **Put the rows that match the lane into its brief** (the guard already appends the standing block). The recurring ones — never encode "no
    value" as a plausible value; never assert a constant against itself; re-open
    a backlog row at its symbol before believing it; `cargo test` cannot see a
@@ -287,7 +292,7 @@ current app**; everything else is in `archive/` (one row below), and a name that
 | `archive/` | **nothing in it is read by default, and nothing in it is current** (Ruling IG, 2026-11-29): dated audits, closed scopes, the source project's `docs/` tree (`archive/source-project-docs/`), the retired port CHANGELOG, the frozen full texts of STATUS, the rulings, DECISIONS, MISTAKES and this file (`*_2026-11-29.md`). **A document name that is not at the root is in `archive/`**; `archive/README.md` maps every move |
 | `html/` | a working copy of the source HTML's DCC line, **on hold: no HTML work until the owner says otherwise** (owner, 2026-11-08; the guard refuses edits). Not a frozen snapshot and not this port's code; its `README.md` says how it is staged |
 | `design/` | owner-supplied UI mockups and design canvases, imported verbatim: the ones the GUI documents cite as the target, plus the pin-icon and landmark source art. Superseded rounds are in `archive/design/` |
-| `skills/` | vendored project skills; the copies Claude loads are under `.claude/skills/` (keep the two identical) |
+| `.claude/skills/` | the project's skills (vendored and third-party), the only copy; the root `skills/` folder was removed 2026-12-12 |
 
 ## Code is annotated for a human auditor (Ruling BK, owner, 2026-09-27)
 

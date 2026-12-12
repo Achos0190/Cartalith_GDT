@@ -1,6 +1,6 @@
 # Skills for this project
 
-Skills vendored into `skills/`, and skills researched but left where they are.
+Skills vendored into `.claude/skills/`, and skills researched but left where they are.
 Everything below was checked by live search, including licence status for anything
 copied into this repository.
 
@@ -45,7 +45,7 @@ Written under two constraints: Ponytail's ladder decided what to include, since 
 long skill about writing less would refute itself; Strunk and White decided how to
 phrase it.
 
-`skills/rust-craft/ATTRIBUTION.md` records what was studied and rejected. In
+`.claude/skills/rust-craft/ATTRIBUTION.md` records what was studied and rejected. In
 short: [leonardomso/rust-skills](https://github.com/leonardomso/rust-skills) (MIT,
 265 rules, through Rust 1.96) was the richest source;
 [actionbook/rust-skills](https://github.com/actionbook/rust-skills) supplied the
@@ -70,7 +70,7 @@ the Windows/Android builds.
 
 Narrow because every pack surveyed teaches game development, and this project has
 no physics, animation, navigation, multiplayer, or game loop. The five-pack survey
-is in `skills/godot-shell/ATTRIBUTION.md`.
+is in `.claude/skills/godot-shell/ATTRIBUTION.md`.
 
 ### `cartalith-rust-conventions/` — only what this project overrides
 
@@ -107,7 +107,7 @@ it when those documents change — a skill enforcing a stale rule is worse than 
 
 ### Godot
 
-Full survey in `skills/godot-shell/ATTRIBUTION.md`.
+Full survey in `.claude/skills/godot-shell/ATTRIBUTION.md`.
 
 - **[jame581/GodotPrompter](https://github.com/jame581/GodotPrompter)** (55 skills,
   MIT, Godot 4.3+) — **install this.** Its `gdextension`, `export-pipeline`,

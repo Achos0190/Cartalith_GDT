@@ -108,7 +108,7 @@ the owner-supplied input to `LOD_DETAIL_SCOPE.md`. Everything the old reading or
 | `archive/` | documents that no longer describe the current app (Ruling IG, 2026-11-29), moved with `git mv`: dated audits, closed scopes and research, the source project's old `docs/` tree (`archive/source-project-docs/`), the retired port CHANGELOG, the drafts and superseded design rounds, and the frozen full texts of the core files. Nothing in it is read by default; `archive/README.md` maps every move |
 | `research/` | `lod extra info.md`, the one source-project note kept as current (it targets this port's renderer) |
 | `design/` | owner-supplied UI mockups and handoff specs, imported verbatim |
-| `skills/` | the vendored Claude Code skills this project uses |
+| `.claude/skills/` | the vendored Claude Code skills this project uses (the only copy; the root `skills/` folder was removed 2026-12-12) |
 
 ## Licence
 
