@@ -2923,3 +2923,7 @@ Owner: *"I believe the scaling of the river text is off, on mobile anyway. It's 
 7. **Road fix `49b7e025`:** no §7p switch; a bug fix, recorded as a re-baseline.
 
 Also 2026-12-12: an owner-only budget override script in `.claude/hooks/` (`e5e29ac3`), and Fable allowed for the timeline visual comparison against `design/timeline-designs-2026-11-22/`.
+
+## Ruling JZ: river towns near a coast take a sea route (owner, 2026-12-12)
+
+Owner report: *"By the river settlements that have their river close to a coast don't draw an ocean route at the moment."* Answer: *"1, but visually it's the same as 2. So whichever is computationally cheaper. And find a proper distance."* A settlement on a river whose mouth lies within a set distance upstream joins the sea routes by way of its river mouth; on the map it reads the same as a port. Build the cheaper of (a) a river leg to the mouth plus the lane and (b) treating the town as a port; choose the upstream distance from cited evidence (historical river ports' distance from the sea, navigable reach) and measure it on several seeds.
