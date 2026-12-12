@@ -1,0 +1,541 @@
+INPUT MANAGER (dumpsys input)
+
+Input properties:
+  velocitytracker_strategy (flag value) = default
+
+Input Manager State:
+  Display not interactive: {}
+  System UI Lights Out: true
+  Pointer Speed: 0
+  Display with Mouse Pointer Acceleration Disabled: {}
+  Pointer Gestures Enabled: true
+  Pointer Capture: Disabled, seq=0
+
+Event Hub State:
+  BuiltInKeyboardId: -2
+  Devices:
+    1: sdm845-tavil-snd-card Button Jack
+      Classes: KEYBOARD
+      Path: /dev/input/event5
+      Enabled: true
+      Descriptor: 00baf25cfe85ebd9815ca090f69a8f6744d357a3
+      Location: ALSA
+      ControllerNumber: 0
+      UniqueId: 
+      Identifier: bus=0x0000, vendor=0x0000, product=0x0000, version=0x0000, bluetoothAddress=<not set>
+      KeyLayoutFile: /system/usr/keylayout/Generic.kl
+      KeyCharacterMapFile: /system/usr/keychars/Generic.kcm
+      ConfigurationFile: 
+      VideoDevice: <none>
+      SysfsDevicePath: <none>
+      KeyState (pressed): <none>
+    2: sdm845-tavil-snd-card Headset Jack
+      Classes: SWITCH
+      Path: /dev/input/event4
+      Enabled: true
+      Descriptor: ea777451c748a04c2919b995d0ed98dcd5cf348e
+      Location: ALSA
+      ControllerNumber: 0
+      UniqueId: 
+      Identifier: bus=0x0000, vendor=0x0000, product=0x0000, version=0x0000, bluetoothAddress=<not set>
+      KeyLayoutFile: 
+      KeyCharacterMapFile: 
+      ConfigurationFile: 
+      VideoDevice: <none>
+      SysfsDevicePath: <none>
+      SwState (pressed): <none>
+    3: qpnp_pon
+      Classes: KEYBOARD
+      Path: /dev/input/event0
+      Enabled: true
+      Descriptor: fb60d4f4370f5dbe8267b63d38dea852987571ab
+      Location: qpnp_pon/input0
+      ControllerNumber: 0
+      UniqueId: 
+      Identifier: bus=0x0000, vendor=0x0000, product=0x0000, version=0x0000, bluetoothAddress=<not set>
+      KeyLayoutFile: /system/usr/keylayout/Generic.kl
+      KeyCharacterMapFile: /system/usr/keychars/Generic.kcm
+      ConfigurationFile: 
+      VideoDevice: <none>
+      SysfsDevicePath: /sys/devices/virtual
+      KeyState (pressed): <none>
+    -1: Virtual
+      Classes: KEYBOARD | ALPHAKEY | DPAD | VIRTUAL
+      Path: <virtual>
+      Enabled: true
+      Descriptor: a718a782d34bc767f4689c232d64d527998ea7fd
+      Location: 
+      ControllerNumber: 0
+      UniqueId: <virtual>
+      Identifier: bus=0x0000, vendor=0x0000, product=0x0000, version=0x0000, bluetoothAddress=<not set>
+      KeyLayoutFile: /system/usr/keylayout/Generic.kl
+      KeyCharacterMapFile: /system/usr/keychars/Virtual.kcm
+      ConfigurationFile: 
+      VideoDevice: <none>
+      SysfsDevicePath: <none>
+    4: gf_input
+      Classes: KEYBOARD
+      Path: /dev/input/event1
+      Enabled: true
+      Descriptor: ff6e88d43372f0be4e8f45e00c89309e45b70361
+      Location: 
+      ControllerNumber: 0
+      UniqueId: 
+      Identifier: bus=0x0000, vendor=0x0000, product=0x0000, version=0x0000, bluetoothAddress=<not set>
+      KeyLayoutFile: /vendor/usr/keylayout/gf_input.kl
+      KeyCharacterMapFile: /system/usr/keychars/Generic.kcm
+      ConfigurationFile: /vendor/usr/idc/gf_input.idc
+      VideoDevice: <none>
+      SysfsDevicePath: /sys/devices/virtual
+      KeyState (pressed): <none>
+    6: gpio-keys
+      Classes: KEYBOARD | SWITCH
+      Path: /dev/input/event3
+      Enabled: true
+      Descriptor: 485d69228e24f5e46da1598745890b214130dbc4
+      Location: gpio-keys/input0
+      ControllerNumber: 0
+      UniqueId: 
+      Identifier: bus=0x0019, vendor=0x0001, product=0x0001, version=0x0100, bluetoothAddress=<not set>
+      KeyLayoutFile: /system/usr/keylayout/Generic.kl
+      KeyCharacterMapFile: /system/usr/keychars/Generic.kcm
+      ConfigurationFile: 
+      VideoDevice: <none>
+      SysfsDevicePath: /sys/devices/platform/soc/soc:gpio_keys
+      KeyState (pressed): <none>
+      SwState (pressed): <none>
+    5: synaptics,s3320
+      Classes: KEYBOARD | TOUCH | TOUCH_MT
+      Path: /dev/input/event2
+      Enabled: true
+      Descriptor: 12072d6c32b90b6187180bbf8d4550d3f1499a2b
+      Location: 
+      ControllerNumber: 0
+      UniqueId: 
+      Identifier: bus=0x0000, vendor=0x0000, product=0x0000, version=0x0000, bluetoothAddress=<not set>
+      KeyLayoutFile: /system/usr/keylayout/Generic.kl
+      KeyCharacterMapFile: /system/usr/keychars/Generic.kcm
+      ConfigurationFile: 
+      VideoDevice: <none>
+      SysfsDevicePath: /sys/devices/platform/soc/a90000.i2c/i2c-4/4-0020
+      KeyState (pressed): <none>
+      AbsState: ABS_MT_SLOT=9, ABS_MT_TOUCH_MAJOR=12, ABS_MT_TOUCH_MINOR=9, ABS_MT_WIDTH_MAJOR=0, ABS_MT_POSITION_X=969, ABS_MT_POSITION_Y=1199, ABS_MT_TRACKING_ID=-1
+  Unattached video devices:
+    <none>
+
+Input Reader State (Nums of device: 5):
+  Device 4: qpnp_pon
+    EventHub Devices: [ 3 ] 
+    Generation: 46
+    IsExternal: false
+    IsWaking: false
+    AssociatedDisplayPort: <none>
+    AssociatedDisplayUniqueIdByPort: <none>
+    AssociatedDisplayUniqueIdByDescriptor: <none>
+    HasMic:     false
+    Sources: KEYBOARD
+    KeyboardType: 1
+    ControllerNum: 0
+    Keyboard Input Mapper:
+      Parameters:
+        OrientationAware: true
+        HandlesKeyRepeat: false
+      Orientation: Rotation0
+      KeyDowns: 0 keys currently down
+      MetaState: 0x0
+      KeyboardLayoutInfo: <not set>
+  Device 3: synaptics,s3320
+    EventHub Devices: [ 5 4 ] 
+    Generation: 58
+    IsExternal: false
+    IsWaking: false
+    AssociatedDisplayPort: <none>
+    AssociatedDisplayUniqueIdByPort: <none>
+    AssociatedDisplayUniqueIdByDescriptor: <none>
+    HasMic:     false
+    Sources: KEYBOARD | TOUCHSCREEN
+    KeyboardType: 1
+    ControllerNum: 0
+    Motion Ranges:
+      X: source=TOUCHSCREEN, min=0.000, max=1079.000, flat=0.000, fuzz=0.000, resolution=0.000
+      Y: source=TOUCHSCREEN, min=0.000, max=2339.000, flat=0.000, fuzz=0.000, resolution=0.000
+      PRESSURE: source=TOUCHSCREEN, min=0.000, max=1.000, flat=0.000, fuzz=0.000, resolution=0.000
+      SIZE: source=TOUCHSCREEN, min=0.000, max=1.000, flat=0.000, fuzz=0.000, resolution=0.000
+      TOUCH_MAJOR: source=TOUCHSCREEN, min=0.000, max=2577.208, flat=0.000, fuzz=0.000, resolution=0.000
+      TOUCH_MINOR: source=TOUCHSCREEN, min=0.000, max=2577.208, flat=0.000, fuzz=0.000, resolution=0.000
+      TOOL_MAJOR: source=TOUCHSCREEN, min=0.000, max=2577.208, flat=0.000, fuzz=0.000, resolution=0.000
+      TOOL_MINOR: source=TOUCHSCREEN, min=0.000, max=2577.208, flat=0.000, fuzz=0.000, resolution=0.000
+    Keyboard Input Mapper:
+      Parameters:
+        OrientationAware: true
+        HandlesKeyRepeat: false
+      Orientation: Rotation0
+      KeyDowns: 0 keys currently down
+      MetaState: 0x0
+      KeyboardLayoutInfo: <not set>
+    Keyboard Input Mapper:
+      Parameters:
+        OrientationAware: true
+        HandlesKeyRepeat: false
+      Orientation: Rotation0
+      KeyDowns: 0 keys currently down
+      MetaState: 0x0
+      KeyboardLayoutInfo: <not set>
+    Touch Input Mapper (mode - DIRECT):
+      Parameters:
+        GestureMode: MULTI_TOUCH
+        DeviceType: TOUCH_SCREEN
+        AssociatedDisplay: hasAssociatedDisplay=true, isExternal=false, displayId=''
+        OrientationAware: true
+        Orientation: Rotation0
+        UsiVersion: <not set>
+        EnableForInactiveViewport: false
+      Raw Touch Axes:
+        X: min=0, max=1079, flat=0, fuzz=0, resolution=0
+        Y: min=0, max=2339, flat=0, fuzz=0, resolution=0
+        Pressure: unknown range
+        TouchMajor: min=0, max=255, flat=0, fuzz=0, resolution=0
+        TouchMinor: min=0, max=255, flat=0, fuzz=0, resolution=0
+        ToolMajor: unknown range
+        ToolMinor: unknown range
+        Orientation: unknown range
+        Distance: unknown range
+        TiltX: unknown range
+        TiltY: unknown range
+        TrackingId: min=0, max=65535, flat=0, fuzz=0, resolution=0
+        Slot: min=0, max=9, flat=0, fuzz=0, resolution=0
+      Calibration:
+        touch.size.calibration: GEOMETRIC
+        touch.pressure.calibration: none
+        touch.orientation.calibration: none
+        touch.distance.calibration: none
+      Affine Transformation:
+        X scale: 1.000
+        X ymix: 0.000
+        X offset: 0.000
+        Y xmix: 0.000
+        Y scale: 1.000
+        Y offset: 0.000
+      Viewport INTERNAL: displayId=0, uniqueId=local:4630946253560767361, port=129, orientation=0, logicalFrame=[0, 0, 1080, 2340], physicalFrame=[0, 0, 1080, 2340], deviceSize=[1080, 2340], isActive=[1]
+      DisplayBounds: 1080x2340
+      PhysicalFrameInRotatedDisplay: Rect{0, 0, 1080, 2340}
+      InputDeviceOrientation: Rotation0
+      Translation and Scaling Factors:
+        RawToDisplay Transform: (ROT_0) (IDENTITY)
+        RawRotation Transform: (ROT_0) (IDENTITY)
+        OrientedXPrecision: 1.000
+        OrientedYPrecision: 1.000
+        GeometricScale: 1.000
+        PressureScale: 0.000
+        SizeScale: 0.004
+        OrientationScale: 0.000
+        DistanceScale: 0.000
+        HaveTilt: false
+        TiltXCenter: 0.000
+        TiltXScale: 0.000
+        TiltYCenter: 0.000
+        TiltYScale: 0.000
+      Last Raw Button State: 0x00000000
+      Last Raw Touch: pointerCount=0
+      Last Cooked Button State: 0x00000000
+      Last Cooked Touch: pointerCount=0
+      Stylus Fusion:
+        ExternalStylusPresence: NONE
+        Fused External Stylus Pointer ID: <not set>
+        External Stylus Data Timeout: 9223372036854775807
+        External Stylus Buttons Applied: 0x00000000
+      External Stylus State:
+        When: 0
+        Pressure: <not set>
+        Button State: 0x00000000
+        Tool Type: UNKNOWN
+  Device 2: gpio-keys
+    EventHub Devices: [ 6 ] 
+    Generation: 49
+    IsExternal: false
+    IsWaking: false
+    AssociatedDisplayPort: <none>
+    AssociatedDisplayUniqueIdByPort: <none>
+    AssociatedDisplayUniqueIdByDescriptor: <none>
+    HasMic:     false
+    Sources: KEYBOARD
+    KeyboardType: 1
+    ControllerNum: 0
+    Switch Input Mapper:
+      SwitchValues: 0
+    Keyboard Input Mapper:
+      Parameters:
+        OrientationAware: true
+        HandlesKeyRepeat: false
+      Orientation: Rotation0
+      KeyDowns: 0 keys currently down
+      MetaState: 0x0
+      KeyboardLayoutInfo: <not set>
+  Device 5: sdm845-tavil-snd-card Headset Jack
+    EventHub Devices: [ 2 1 ] 
+    Generation: 45
+    IsExternal: false
+    IsWaking: false
+    AssociatedDisplayPort: <none>
+    AssociatedDisplayUniqueIdByPort: <none>
+    AssociatedDisplayUniqueIdByDescriptor: <none>
+    HasMic:     false
+    Sources: KEYBOARD
+    KeyboardType: 1
+    ControllerNum: 0
+    Keyboard Input Mapper:
+      Parameters:
+        OrientationAware: true
+        HandlesKeyRepeat: false
+      Orientation: Rotation0
+      KeyDowns: 0 keys currently down
+      MetaState: 0x0
+      KeyboardLayoutInfo: <not set>
+    Switch Input Mapper:
+      SwitchValues: 0
+  Device -1: Virtual
+    EventHub Devices: [ -1 ] 
+    Generation: 52
+    IsExternal: false
+    IsWaking: false
+    AssociatedDisplayPort: <none>
+    AssociatedDisplayUniqueIdByPort: <none>
+    AssociatedDisplayUniqueIdByDescriptor: <none>
+    HasMic:     false
+    Sources: KEYBOARD | DPAD
+    KeyboardType: 2
+    ControllerNum: 0
+    Keyboard Input Mapper:
+      Parameters:
+        OrientationAware: true
+        HandlesKeyRepeat: false
+      Orientation: Rotation0
+      KeyDowns: 0 keys currently down
+      MetaState: 0x0
+      KeyboardLayoutInfo: <not set>
+  NextTimeout: 9223372036854775807
+  Configuration:
+    ExcludedDeviceNames: []
+    VirtualKeyQuietTime: 0.0ms
+    PointerVelocityControlParameters: scale=1.000, lowThreshold=500.000, highThreshold=3000.000, acceleration=3.000
+    WheelVelocityControlParameters: scale=1.000, lowThreshold=15.000, highThreshold=50.000, acceleration=4.000
+    PointerGesture:
+      Enabled: true
+      QuietInterval: 100.0ms
+      DragMinSwitchSpeed: 50.0px/s
+      TapInterval: 150.0ms
+      TapDragInterval: 300.0ms
+      TapSlop: 20.0px
+      MultitouchSettleInterval: 100.0ms
+      MultitouchMinDistance: 15.0px
+      SwipeTransitionAngleCosine: 0.3
+      SwipeMaxWidthRatio: 0.2
+      MovementSpeedRatio: 0.8
+      ZoomSpeedRatio: 0.3
+      Viewports:
+        Viewport INTERNAL: displayId=0, uniqueId=local:4630946253560767361, port=129, orientation=0, logicalFrame=[0, 0, 1080, 2340], physicalFrame=[0, 0, 1080, 2340], deviceSize=[1080, 2340], isActive=[1]
+
+UnwantedInteractionBlocker:
+  mPreferStylusOverTouchBlocker:
+    mActiveStyli: {}
+    mLastTouchEvents: 
+    mDevicesWithMixedToolType: {}
+    mCanceledDevices: {}
+  mEnablePalmRejection: 0
+  isPalmRejectionEnabled (flag value): 0
+  mPalmRejectors: None
+
+PointerChoreographer:
+  Show Touches Enabled: false
+  Stylus PointerIcon Enabled: true
+  MousePointerControllers:
+  TouchPointerControllers:
+  StylusPointerControllers:
+  DrawingTabletControllers:
+
+
+Input Processor State:
+  Motion Classifier:
+    <nullptr>
+
+InputDeviceMetricsCollector:
+  Logged device IDs: {2, 3, 4, 5}
+  Devices with active usage sessions: {}
+
+InputFilter:
+
+Input Dispatcher State:
+  DispatchEnabled: true
+  DispatchFrozen: false
+  InputFilterEnabled: true
+  FocusedDisplayId: 0
+  FocusedApplications:
+    displayId=0, name='ActivityRecord{26934962 u0 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher t262}', dispatchingTimeout=5000ms
+  FocusedWindows:
+    displayId=0, name='86a57c5 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher'
+  FocusRequests:
+    displayId=0, name='86a57c5 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher' result='OK'
+  Pointer Capture Requested: false
+  Current Window with Pointer Capture: None
+  TouchStates: <no displays touched>
+  Display: 0
+    logicalSize=1080x2340
+        transform (ROT_0) (IDENTITY)
+    Windows:
+      0: name=acc2824 ScreenDecorOverlayBottom, id=67, displayId=0, inputConfig=NOT_FOCUSABLE | NOT_TOUCHABLE | TRUSTED_OVERLAY | SLIPPERY, alpha=1, frame=[0,2100][1080,2340], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=2335, ownerUid=10171, dispatchingTimeout=5000ms, token=0x725912dfd0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (TRANSLATE)
+        1.0000  0.0000  -0.0000
+        0.0000  1.0000  -2100.0000
+        0.0000  0.0000  1.0000
+      1: name=530d2d7 ScreenDecorOverlay, id=66, displayId=0, inputConfig=NOT_FOCUSABLE | NOT_TOUCHABLE | TRUSTED_OVERLAY | SLIPPERY, alpha=1, frame=[0,0][1080,240], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[455,0][625,79], ownerPid=2335, ownerUid=10171, dispatchingTimeout=5000ms, token=0x7259126910, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (IDENTITY)
+      2: name=43945c4 Taskbar, id=96, displayId=0, inputConfig=NOT_VISIBLE | NOT_FOCUSABLE | TRUSTED_OVERLAY | WATCH_OUTSIDE_TOUCH | SLIPPERY, alpha=1, frame=[0,2340][1080,2475], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[0,2340][1080,2475], ownerPid=2686, ownerUid=10164, dispatchingTimeout=5000ms, token=0x72591ab850, touchOcclusionMode=USE_OPACITY
+    transform (ROT_0) (TRANSLATE)
+        1.0000  0.0000  -0.0000
+        0.0000  1.0000  -2340.0000
+        0.0000  0.0000  1.0000
+      3: name=a5ab4ab StatusBar, id=77, displayId=0, inputConfig=NOT_VISIBLE | NOT_FOCUSABLE | TRUSTED_OVERLAY, alpha=1, frame=[0,-79][1080,0], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[0,-78][1080,1], ownerPid=2335, ownerUid=10171, dispatchingTimeout=5000ms, token=0x72590bbb10, touchOcclusionMode=USE_OPACITY
+    transform (ROT_0) (TRANSLATE)
+        1.0000  0.0000  -0.0000
+        0.0000  1.0000  79.0000
+        0.0000  0.0000  1.0000
+      4: name=86a57c5 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher, id=305, displayId=0, inputConfig=0x0, alpha=1, frame=[0,0][1080,2340], globalScale=1, applicationInfo.name=ActivityRecord{26934962 u0 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher t262}, applicationInfo.token=0x7279199730, touchableRegion=[0,0][1080,2340], ownerPid=9841, ownerUid=10320, dispatchingTimeout=5000ms, token=0x725912a550, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+    transform (ROT_0) (IDENTITY)
+      5: name=20cdbfd SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#310, id=310, displayId=0, inputConfig=NO_INPUT_CHANNEL, alpha=1, frame=[0,0][1080,2340], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=9841, ownerUid=10320, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+    transform (ROT_0) (IDENTITY)
+      6: name=Background for 20cdbfd SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#311, id=311, displayId=0, inputConfig=NO_INPUT_CHANNEL, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=9841, ownerUid=10320, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED, canOccludePresentation
+    transform (ROT_0) (IDENTITY)
+      7: name=10d88bd ActivityRecordInputSink org.cartalith.walkingskeleton/com.godot.game.GodotApp, id=303, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_FOCUSABLE, alpha=1, frame=[0,0][0,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-10800,-23400][10800,23400], ownerPid=1312, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (IDENTITY)
+      8: name=6f9747f ActivityRecordInputSink com.sleekbit.dormi/.ui.BmActivity, id=240, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE, alpha=1, frame=[0,0][0,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-10800,-23400][10800,23400], ownerPid=1312, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (IDENTITY)
+      9: name=7a26791 ActivityRecordInputSink com.android.settings/.SubSettings, id=175, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE, alpha=0, frame=[0,323][0,323], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[0,323][1080,2663], ownerPid=1312, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (TRANSLATE)
+        1.0000  0.0000  -0.0000
+        0.0000  1.0000  -323.0000
+        0.0000  0.0000  1.0000
+      10: name=477492 ActivityRecordInputSink com.android.settings/.SubSettings, id=149, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE, alpha=1, frame=[-270,0][-270,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-270,0][1080,2340], ownerPid=1312, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (TRANSLATE)
+        1.0000  0.0000  269.9256
+        0.0000  1.0000  -0.0000
+        0.0000  0.0000  1.0000
+      11: name=97b3e59 ActivityRecordInputSink com.android.settings/.SubSettings, id=135, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE, alpha=1, frame=[-270,0][-270,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-270,0][1080,2340], ownerPid=1312, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (TRANSLATE)
+        1.0000  0.0000  269.9209
+        0.0000  1.0000  -0.0000
+        0.0000  0.0000  1.0000
+      12: name=ea1fe70 ActivityRecordInputSink com.android.settings/.homepage.SettingsHomepageActivity, id=121, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE, alpha=1, frame=[-270,0][-270,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-270,0][1080,2340], ownerPid=1312, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (TRANSLATE)
+        1.0000  0.0000  269.9209
+        0.0000  1.0000  -0.0000
+        0.0000  0.0000  1.0000
+      13: name=Dim layer#55, id=55, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=2335, ownerUid=10171, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (IDENTITY)
+      14: name=Dim layer#54, id=54, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE, alpha=1, frame=[0,0][0,0], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=2335, ownerUid=10171, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (IDENTITY)
+      15: name=61686c1 ActivityRecordInputSink com.android.launcher3/.uioverrides.QuickstepLauncher, id=108, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE, alpha=1, frame=[0,0][0,0], globalScale=0, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=[-10800,-23400][10800,23400], ownerPid=1312, ownerUid=1000, dispatchingTimeout=0ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (IDENTITY)
+      16: name=Wallpaper BBQ wrapper#63, id=63, displayId=0, inputConfig=NO_INPUT_CHANNEL | NOT_VISIBLE, alpha=1, frame=[-54,-117][1327,2457], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=2335, ownerUid=10171, dispatchingTimeout=5000ms, token=0x0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (SCALE TRANSLATE)
+        0.9091  -0.0000  49.0909
+        -0.0000  0.9091  106.3636
+        0.0000  0.0000  1.0000
+      17: name=2dd873a com.android.systemui.wallpapers.ImageWallpaper, id=62, displayId=0, inputConfig=NOT_VISIBLE | NOT_FOCUSABLE | NOT_TOUCHABLE | IS_WALLPAPER, alpha=1, frame=[-54,-117][-54,-117], globalScale=1, applicationInfo.name=, applicationInfo.token=<null>, touchableRegion=<empty>, ownerPid=2335, ownerUid=10171, dispatchingTimeout=5000ms, token=0x72591266d0, touchOcclusionMode=BLOCK_UNTRUSTED
+    transform (ROT_0) (SCALE TRANSLATE)
+        0.9091  -0.0000  49.0909
+        -0.0000  0.9091  106.3636
+        0.0000  0.0000  1.0000
+  Global monitors on display 0:
+    0: 'PointerEventDispatcher0', 
+  RecentQueue: length=10
+    FocusEvent(hasFocus=true), age=136061ms
+    DeviceResetEvent(deviceId=3), policyFlags=0x00000000, age=114353ms
+    FocusEvent(hasFocus=false), age=114292ms
+    FocusEvent(hasFocus=true), age=114225ms
+    FocusEvent(hasFocus=false), age=62200ms
+    KeyEvent(deviceId=-1, eventTime=1364264000000, source=UNKNOWN, displayId=-1, action=DOWN, flags=0x00000000, keyCode=HOME(3), scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=62138ms
+    KeyEvent(deviceId=-1, eventTime=1364266000000, source=UNKNOWN, displayId=-1, action=UP, flags=0x00000000, keyCode=HOME(3), scanCode=0, metaState=0x00000000, repeatCount=0), policyFlags=0x6b000000, age=62136ms
+    FocusEvent(hasFocus=true), age=62030ms
+    FocusEvent(hasFocus=false), age=59996ms
+    FocusEvent(hasFocus=true), age=59743ms
+  PendingEvent: <none>
+  InboundQueue: <empty>
+  CommandQueue: <empty>
+  Connections:
+    664: channelName='86a57c5 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher', status=NORMAL, monitor=false, responsive=true
+    617: channelName='87f6ae0 com.sleekbit.dormi/com.sleekbit.dormi.ui.BmActivity', status=NORMAL, monitor=false, responsive=true
+    313: channelName='5a41383 com.android.settings/com.android.settings.SubSettings', status=NORMAL, monitor=false, responsive=true
+    527: channelName='13f439f com.android.settings/com.android.settings.homepage.SettingsHomepageActivity', status=NORMAL, monitor=false, responsive=true
+    714: channelName='a25953e GoogleDiscoverWindow', status=NORMAL, monitor=false, responsive=true
+    701: channelName='5eb75d6 com.android.launcher3/com.android.launcher3.uioverrides.QuickstepLauncher', status=NORMAL, monitor=false, responsive=true
+    229: channelName='PointerEventDispatcher0', status=NORMAL, monitor=true, responsive=true
+    691: channelName='43945c4 Taskbar', status=NORMAL, monitor=false, responsive=true
+    301: channelName='9218d7b com.android.settings/com.android.settings.SubSettings', status=NORMAL, monitor=false, responsive=true
+    580: channelName='ec3d691 NotificationShade', status=NORMAL, monitor=false, responsive=true
+    641: channelName='e3a1622 InputMethod', status=NORMAL, monitor=false, responsive=true
+    646: channelName='22aec6 com.android.settings/com.android.settings.SubSettings', status=NORMAL, monitor=false, responsive=true
+    552: channelName='2dd873a com.android.systemui.wallpapers.ImageWallpaper', status=NORMAL, monitor=false, responsive=true
+    270: channelName='ccf6a40 ShellDropTarget', status=NORMAL, monitor=false, responsive=true
+    544: channelName='530d2d7 ScreenDecorOverlay', status=NORMAL, monitor=false, responsive=true
+    687: channelName='recents_animation_input_consumer', status=NORMAL, monitor=false, responsive=true
+    549: channelName='acc2824 ScreenDecorOverlayBottom', status=NORMAL, monitor=false, responsive=true
+    581: channelName='a5ab4ab StatusBar', status=NORMAL, monitor=false, responsive=true
+  TouchModePerDisplay:
+    Display: 0 TouchMode: 1
+  Configuration:
+    KeyRepeatDelay: 50ms
+    KeyRepeatTimeout: 400ms
+    LatencyTracker:
+      mTimelines.size() = 0
+      mEventTimes.size() = 0
+    LatencyAggregatorWithHistograms:
+     Histograms:
+      mLastSlowEventTime=0
+      mNumEventsSinceLastSlowEventReport = 0
+      mNumSkippedSlowEvents = 0
+  InputTracer: Enabled
+
+Input Manager Service (Java) State:
+  mAdditionalDisplayInputProperties:
+    <none>
+  BatteryController:
+    State: Polling = false, Interactive = true
+    Listeners: 0 battery listeners
+    Device Monitors: 0 monitors
+  KbdBacklightController: 0 keyboard backlights
+  KeyboardLedController: 0 keyboard mic mute lights
+  KeyboardLedController: 0 keyboard volume mute lights
+  KeyGestureController:
+    mCurrentUserId = 0
+    mSystemPid = 1312
+    mPendingMetaAction = false
+    mPendingCapsLockToggle = false
+    mPendingHideRecentSwitcher = false
+    mSearchKeyBehavior = 0
+    mSettingsKeyBehavior = 0
+    mRingerToggleChord = 1
+    mPowerVolUpBehavior = 1
+    mKeyGestureEventListenerRecords = {2335}
+    mKeyGestureHandlerRecords = {}
+  Last handled KeyGestureEvents: 
+    KeyGestureEvent { deviceId = 3, keycodes = [224], modifierState = 0, keyGestureType = KEY_GESTURE_TYPE_WAKEUP, action = 2, displayId = 0, flags = 0, appLaunchData = null }
+    KeyGestureEvent { deviceId = -1, keycodes = [3], modifierState = 0, keyGestureType = KEY_GESTURE_TYPE_HOME, action = 2, displayId = 0, flags = 0, appLaunchData = null }
+    KeyGestureEvent { deviceId = -1, keycodes = [224], modifierState = 0, keyGestureType = KEY_GESTURE_TYPE_WAKEUP, action = 2, displayId = 0, flags = 0, appLaunchData = null }
+    KeyGestureEvent { deviceId = -1, keycodes = [3], modifierState = 0, keyGestureType = KEY_GESTURE_TYPE_HOME, action = 2, displayId = 0, flags = 0, appLaunchData = null }
+  KeyCombination rules:
+  AppLaunchShortcutManager:
+  InputGestureManager:
+    System Shortcuts:
+    Blocklisted Triggers:
+      KeyTrigger{mKeycode=KEYCODE_C, mModifierState=4096}
+      KeyTrigger{mKeycode=KEYCODE_SPACE, mModifierState=4096}
+      KeyTrigger{mKeycode=KEYCODE_A, mModifierState=4096}
+      KeyTrigger{mKeycode=KEYCODE_SPACE, mModifierState=4097}
+      KeyTrigger{mKeycode=KEYCODE_TAB, mModifierState=2}
+      KeyTrigger{mKeycode=KEYCODE_TAB, mModifierState=3}
+      KeyTrigger{mKeycode=KEYCODE_Z, mModifierState=4096}
+      KeyTrigger{mKeycode=KEYCODE_Y, mModifierState=4096}
+      KeyTrigger{mKeycode=KEYCODE_Z, mModifierState=4098}
+      KeyTrigger{mKeycode=KEYCODE_X, mModifierState=4096}
+      KeyTrigger{mKeycode=KEYCODE_V, mModifierState=4096}
+    Custom Gestures:

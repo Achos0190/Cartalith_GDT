@@ -1,0 +1,7 @@
+--- cmd vibrator_manager synced -f primitives 7
+--- cmd vibrator_manager synced -f primitives 8
+--- cmd vibrator_manager synced -f primitives 1
+--- cmd vibrator_manager synced -f primitives 7 -w 30 7
+--- cmd vibrator_manager synced -f primitives 7 -w 50 7
+--- cmd vibrator_manager synced -f primitives 7 -w 80 7
+--- retrigger

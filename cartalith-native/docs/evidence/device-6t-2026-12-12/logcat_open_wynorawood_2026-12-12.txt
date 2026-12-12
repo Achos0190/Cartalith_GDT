@@ -1,0 +1,19 @@
+12-12 21:03:29.713 I/cartalith_godot::gen_watch( 9841): [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+12-12 21:03:30.392 I/cartalith_godot::gen_watch( 9841): [open +0.7 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.7 s)
+12-12 21:03:31.033 I/cartalith_godot::gen_watch( 9841): [open +1.3 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.6 s)
+12-12 21:03:31.033 I/cartalith_godot::gen_watch( 9841): [open +1.3 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+12-12 21:03:31.082 I/cartalith_godot::gen_watch( 9841): [open +1.4 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+12-12 21:03:31.137 I/cartalith_godot::gen_watch( 9841): open finished in 1.4 s
+12-12 21:03:31.137 I/cartalith_godot::progress_bridge( 9841): shell: open: the engine's open returned; warming the opened world on a worker
+12-12 21:03:31.138 I/cartalith_godot::gen_watch( 9841): open warm started
+12-12 21:03:31.138 I/cartalith_godot::gen_watch( 9841): [open warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+12-12 21:03:32.174 I/cartalith_godot::gen_watch( 9841): [open warm +1.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 1.0 s)
+12-12 21:03:33.609 I/cartalith_godot::gen_watch( 9841): [open warm +2.5 s] warm: river network (previous step 'warm: valley shading' took 1.4 s)
+12-12 21:03:33.609 I/cartalith_godot::gen_watch( 9841): [open warm +2.5 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+12-12 21:03:33.620 I/cartalith_godot::gen_watch( 9841): [open warm +2.5 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+12-12 21:03:34.026 I/cartalith_godot::gen_watch( 9841): [open warm +2.9 s] warm: river detail field (previous step 'warm: river colour field' took 0.4 s)
+12-12 21:03:34.435 I/cartalith_godot::gen_watch( 9841): open warm finished in 3.3 s
+12-12 21:03:34.436 I/cartalith_godot::progress_bridge( 9841): shell: open: the engine's open returned; the main thread's world_loaded handlers start
+12-12 21:03:40.128 I/cartalith_godot::progress_bridge( 9841): shell: open: world_loaded handlers done after 5693 ms on the main thread
+12-12 21:03:45.610 E/godot   ( 9841): WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+12-12 21:03:45.610 E/godot   ( 9841):    at: push_warning (core/variant/variant_utility.cpp:1033)

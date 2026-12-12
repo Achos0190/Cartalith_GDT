@@ -1,0 +1,93 @@
+VibratorManagerService:
+  VibrationSettings:
+    vibrateOn = true
+    vibrateInputDevices = false
+    batterySaverMode = false
+    ringerMode = silent
+    onWirelessCharger = false
+    processStateCache size = 74
+    VibrationIntensities:
+      UNKNOWN = OFF, default: MEDIUM
+      ALARM = MEDIUM, default: MEDIUM
+      TOUCH = OFF, default: MEDIUM
+      MEDIA = OFF, default: MEDIUM
+      RINGTONE = MEDIUM, default: MEDIUM
+      PHYSICAL_EMULATION = MEDIUM, default: MEDIUM
+      NOTIFICATION = MEDIUM, default: MEDIUM
+      HARDWARE_FEEDBACK = MEDIUM, default: MEDIUM
+      COMMUNICATION_REQUEST = MEDIUM, default: MEDIUM
+      ACCESSIBILITY = MEDIUM, default: MEDIUM
+      IME = OFF, default: MEDIUM
+    VibrationConfig:
+      ignoreVibrationsOnWirelessCharger = false
+      defaultVibrationAmplitude = 255
+      hapticChannelMaxAmplitude = 0.0
+      rampStepDurationMs = 5
+      rampDownDurationMs = 0
+      requestVibrationParamsForUsages = [ALARM, RINGTONE, NOTIFICATION, COMMUNICATION_REQUEST]
+      requestVibrationParamsTimeoutMs = 50
+  
+  VibrationScaler:
+    ScaleLevels:
+      VERY_LOW = 0.6
+      LOW = 0.8
+      NONE = 1.0
+      HIGH = 1.2
+      VERY_HIGH = 1.4
+    AdaptiveHapticsScales:
+  
+  Vibrators:
+    Vibrator (id=0):
+      currentState = IDLE
+      currentAmplitude = 0.0
+      vibratorInfoLoadSuccessful = true
+      vibratorStateListener size = 0
+      VibratorInfo:
+        id = 0
+        capabilities = [ON_CALLBACK]
+        capabilitiesFlags = 1
+        supportedEffects = []
+        supportedPrimitives = [NOOP(0ms), CLICK(0ms), THUD(0ms), SPIN(0ms), QUICK_RISE(0ms), SLOW_RISE(0ms), QUICK_FALL(0ms), TICK(0ms), LOW_TICK(0ms)]
+        supportedBraking = []
+        primitiveDelayMax = 1000
+        compositionSizeMax = 256
+        pwlePrimitiveDurationMax = 0
+        pwleSizeMax = 0
+        q-factor = NaN
+        frequencyProfileLegacy = FrequencyProfileLegacy{mFrequencyRange=null, mMinFrequency=NaN, mResonantFrequency=NaN, mFrequencyResolution=NaN, mMaxAmplitudes count=0}
+        frequencyProfile = FrequencyProfile{mResonantFrequency=NaN, mFrequenciesHz=null, mOutputAccelerationsGs=null, mMinFrequencyHz=NaN, mMaxFrequencyHz=NaN, mMaxOutputAccelerationGs=NaN}
+        mMaxEnvelopeEffectSize = 0
+        mMinEnvelopeEffectControlPointDurationMillis = 0
+        mMaxEnvelopeEffectControlPointDurationMillis = 0
+  
+  CurrentVibration:
+    null
+  
+  NextVibration:
+    null
+  
+  
+  Recent vibrations:
+    TOUCH:
+      12-12 20:43:31.735 |   effect | ignored_for_settings | duration:     0ms | start:              | end: 20:43:31.736 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: TOUCH | com.android.launcher3 (uid=10164, deviceId=0) | reason: performHapticFeedback(constant=1): ViewRootImpl#performHapticFeedback | played: Prebaked=CLICK(MEDIUM, with fallback) | original: null
+    
+    COMMUNICATION_REQUEST:
+      12-12 21:06:24.956 |   effect |  ignored_unsupported | duration:    19ms | start: 21:06:24.963 | end: 21:06:24.974 | scale:     NONE (adaptive=1.00) | flags:   11 | usage: COMMUNICATION_REQUEST | com.android.shell (uid=2000, deviceId=0) | reason: Shell command | played: Primitive=TICK(scale=1.00, pause=0ms) | original: null
+      12-12 21:06:26.466 |   effect |  ignored_unsupported | duration:     4ms | start: 21:06:26.468 | end: 21:06:26.469 | scale:     NONE (adaptive=1.00) | flags:   11 | usage: COMMUNICATION_REQUEST | com.android.shell (uid=2000, deviceId=0) | reason: Shell command | played: Primitive=LOW_TICK(scale=1.00, pause=0ms) | original: null
+      12-12 21:06:28.013 |   effect |  ignored_unsupported | duration:     4ms | start: 21:06:28.016 | end: 21:06:28.017 | scale:     NONE (adaptive=1.00) | flags:   11 | usage: COMMUNICATION_REQUEST | com.android.shell (uid=2000, deviceId=0) | reason: Shell command | played: Primitive=CLICK(scale=1.00, pause=0ms) | original: null
+      12-12 21:06:29.477 |   effect |  ignored_unsupported | duration:     3ms | start: 21:06:29.479 | end: 21:06:29.480 | scale:     NONE (adaptive=1.00) | flags:   11 | usage: COMMUNICATION_REQUEST | com.android.shell (uid=2000, deviceId=0) | reason: Shell command | played: [Primitive=TICK(scale=1.00, pause=0ms),Primitive=TICK(scale=1.00, pause=30ms)] | original: null
+      12-12 21:06:30.929 |   effect |  ignored_unsupported | duration:     4ms | start: 21:06:30.932 | end: 21:06:30.933 | scale:     NONE (adaptive=1.00) | flags:   11 | usage: COMMUNICATION_REQUEST | com.android.shell (uid=2000, deviceId=0) | reason: Shell command | played: [Primitive=TICK(scale=1.00, pause=0ms),Primitive=TICK(scale=1.00, pause=50ms)] | original: null
+      12-12 21:06:32.374 |   effect |  ignored_unsupported | duration:     4ms | start: 21:06:32.377 | end: 21:06:32.378 | scale:     NONE (adaptive=1.00) | flags:   11 | usage: COMMUNICATION_REQUEST | com.android.shell (uid=2000, deviceId=0) | reason: Shell command | played: [Primitive=TICK(scale=1.00, pause=0ms),Primitive=TICK(scale=1.00, pause=80ms)] | original: null
+      12-12 21:06:33.747 |   effect |  ignored_unsupported | duration:     3ms | start: 21:06:33.749 | end: 21:06:33.750 | scale:     NONE (adaptive=1.00) | flags:   11 | usage: COMMUNICATION_REQUEST | com.android.shell (uid=2000, deviceId=0) | reason: Shell command | played: Primitive=CLICK(scale=1.00, pause=0ms) | original: null
+      12-12 21:06:33.791 |   effect |  ignored_unsupported | duration:     3ms | start: 21:06:33.793 | end: 21:06:33.794 | scale:     NONE (adaptive=1.00) | flags:   11 | usage: COMMUNICATION_REQUEST | com.android.shell (uid=2000, deviceId=0) | reason: Shell command | played: Primitive=CLICK(scale=1.00, pause=0ms) | original: null
+    
+  
+  
+  Aggregated vibration history:
+  
+  
+  VibratorControlService:
+    isVibratorControllerRegistered = false
+    hasPendingVibrationParamsRequest = false
+    
+    Vibration parameters update history:

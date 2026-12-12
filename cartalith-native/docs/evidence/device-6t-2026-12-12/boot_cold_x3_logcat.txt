@@ -1,0 +1,6 @@
+12-12 21:04:54.518 I/godot   (10377): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-12 21:05:02.732 I/godot   (10377): Cartalith shell build 8600a27ef820
+12-12 21:05:19.987 I/godot   (10461): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-12 21:05:28.212 I/godot   (10461): Cartalith shell build 8600a27ef820
+12-12 21:05:45.311 I/godot   (10534): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-12 21:05:53.574 I/godot   (10534): Cartalith shell build 8600a27ef820

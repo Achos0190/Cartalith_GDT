@@ -1,0 +1,11 @@
+ro.product.model = ONEPLUS A6013
+ro.build.version.release = 15
+ro.build.version.sdk = 35
+ro.build.display.id = lineage_fajita-userdebug 15 BP1A.250505.005 536adbf715
+ro.sf.lcd_density = 450
+--- wm
+Physical density: 450
+Physical size: 1080x2340
+--- vibrator_manager list
+0
+

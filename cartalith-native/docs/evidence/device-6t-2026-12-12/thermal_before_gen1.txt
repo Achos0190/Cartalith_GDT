@@ -1,0 +1,19 @@
+  status: 2
+  level: 29
+  temperature: 259
+  Capacity level: -1
+cpu0-silver-usr 33600
+cpu3-gold-usr 31600
+cpu1-silver-usr 34900
+cpu0-silver-step 33200
+cpu1-silver-step 33600
+cpu2-silver-step 33600
+cpu3-silver-step 33600
+cpu0-gold-step 32600
+cpu2-silver-usr 33200
+cpu1-gold-step 32300
+cpu2-gold-step 31900
+cpu3-gold-step 32300
+aoss0-usr
+cpu0-silver-usr
+cpu3-gold-usr
