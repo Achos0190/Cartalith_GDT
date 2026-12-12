@@ -2,7 +2,7 @@ extends RefCounted
 ## IA-5 (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 3.1, 3.2, 3.3, Q6, Q7, Q13 and section 8's IA-5 row): the ring, the
 ## tool keys, the context card's new rows and the bookmarks' doors, driven on the real shell with a small generated world.
 ## Run: `fennara_drive.py GODOT --shell desktop|tablet|phone res://tools/ia5_ring_card_drive.gd --dll … --out … --root …`
-## with `IA5_FORM` set to the form asked for. Every line is "IA5|PASS|…", "IA5|FAIL|…" or a dump line "IA5|RING|…".
+## optionally with `IA5_FORM` set to the form asked for (unset: the form it booted in). Every line is "IA5|PASS|…", "IA5|FAIL|…" or a dump line "IA5|RING|…".
 ## What it checks:
 ##   - RING: every domain's compass (`ContextBroker.ring_collect`) dumped as slot ids (`DIR` and `DIR/child`), so a run on
 ##     the tree before and after diffs to exactly one added id, `NE/Lasso` in CIVIL; the Lasso child arms the lasso;
@@ -116,16 +116,37 @@ func _cell_screen(x: float, y: float) -> Vector2:
 	return (ov as Control).get_global_transform() * ov._cell_to_screen(Vector2(x, y), ov._displayed_rect())
 
 
-## Opens the context card at cell (x, y) with real input: a right-click, or a 0.85 s hold on a touch form.
-func _open_card_at(x: float, y: float) -> void:
+## The drawn marker of settlement `si` in click space: its pin's head (`MapOverlay._settlement_pin_geom`, the shape
+## `_settlement_pin_hit` picks), or its bank-shifted anchor (`_settle_pos`) when markers are circles. Never the engine
+## cell: the marker stands off it by Ruling HG's bank offset and the pin's lift, and on the phone a hold on the cell
+## landed on the regional road that ends at the marker, so the card was the road's (row item (h), 2026-12-12).
+func _settle_screen(si: int) -> Vector2:
+	var ov = _app.viewport.overlay
+	var rect: Rect2 = ov._displayed_rect()
+	var s: Dictionary = ov._settlements[si]
+	var pos: Vector2 = ov._settle_pos(s, rect)
+	if ov._settle_pins_on():
+		pos = ov._settlement_pin_geom(si, s, pos, rect, 1.0)["head"]
+	return (ov as Control).get_global_transform() * pos
+
+
+## Opens the context card at cell (x, y) with real input: a right-click, or a 0.85 s hold on a touch form. With `si`
+## set, the press is on settlement `si`'s drawn marker (`_settle_screen`) after centring on (x, y). The HOLD line logs
+## whether the point is map (`ViewportHost._on_map`), the topmost control there and the overlay's first hit, so a card
+## that does not open, or opens for something else, names its cause.
+func _open_card_at(x: float, y: float, si: int = -1) -> void:
 	## On the phone a selection raises the right sheet over the map (`RightDock._show_on_phone`); the hold is on the map.
 	if DccTheme.is_phone():
 		_app.phone_hide_right_sheet()
 		await _ctx.wait(0.5)
 	_app.viewport.move_view_to(x, y)
 	await _ctx.wait(0.8)
-	var at := _cell_screen(x, y)
-	_l("HOLD|cell %.1f,%.1f at %s" % [x, y, str(at)])
+	var at := _cell_screen(x, y) if si < 0 else _settle_screen(si)
+	var host = _app.viewport
+	var ov = host.overlay
+	var first: Array = ov.request_at((ov as Control).get_global_transform().affine_inverse() * at, "touch" if _touch else "mouse").get("hits", [])
+	_l("HOLD|cell %.1f,%.1f at %s|on_map %s|top %s|first hit %s" % [x, y, str(at), str(host._on_map(at)),
+		str(host._topmost_pick(_vp, at)), str(first[0]) if not first.is_empty() else "none"])
 	if _touch:
 		await _touch_at(at, 0.85)
 		## A hold right after another press is sometimes not taken as a hold (tablet, seen twice): one retry, logged.
@@ -199,6 +220,11 @@ func run(ctx) -> void:
 	_touch = DccTheme.is_touch()
 	var form: String = OS.get_environment("IA5_FORM")
 	var booted := "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop")
+	# `IA5_FORM` unset: `fennara_drive.py --shell <form>` already chose the form, so the booted one is the asked one and the
+	# check below only pins the classifier's answer for the log. Set, it still catches a run that booted the wrong form
+	# (row item (h), 2026-12-12: without it the first check failed on every run that did not export the variable).
+	if form == "":
+		form = booted
 	_l("FORM|asked=%s booted=%s dp=%s canvas=%s" % [form, booted, str(DccTheme.layout().get("dp", Vector2.ZERO)), str(_vp.get_visible_rect().size)])
 	_check(booted == form, "booted as %s (asked %s)" % [booted, form])
 	await _start_world()
@@ -396,7 +422,7 @@ func _card_leg() -> void:
 		_check(not nids.has("civ.promote_sphere"), "a faction's town's card does not (settlement %d)" % si)
 	_app.select("settlement", si)
 	await _ctx.wait(0.5)
-	await _open_card_at(float(s["x"]) + 0.5, float(s["y"]) + 0.5)
+	await _open_card_at(float(s["x"]) + 0.5, float(s["y"]) + 0.5, si)
 	var rows := await _card_rows()
 	_l("CARD|settlement %d|%s" % [si, str(rows.keys())])
 	await _ctx.capture("ia5_card_settlement")
@@ -479,11 +505,13 @@ func _conflict_leg() -> void:
 		_app.phone_hide_right_sheet()
 		await _ctx.wait(0.5)
 	_check(String(_app.selection.get("kind", "")) == "conflict", "the conflict is the selection (%s)" % str(_app.selection))
-	## The tablet holds on the town (see `_card_leg`); the phone's point goes north, above its tool strip.
-	var off := 0.5 if DccTheme.is_tablet() else (-9.5 if DccTheme.is_phone() else 9.5)
-	var gx := float(s["x"]) + off
-	var gy := float(s["y"]) + off
-	await _open_card_at(gx, gy)
+	## Touch forms hold on the town's drawn marker (see `_card_leg`). The phone's old point, 9.5 cells north-west,
+	## fell on the plate's border when the town sits at the map's west edge (seed's settlement 0 at cell x 17: no card,
+	## row item (h), 2026-12-12); the marker is always on the map once centred.
+	if _touch:
+		await _open_card_at(float(s["x"]) + 0.5, float(s["y"]) + 0.5, 0)
+	else:
+		await _open_card_at(float(s["x"]) + 9.5, float(s["y"]) + 9.5)
 	var rows := await _card_rows()
 	var dc: Control = rows.get("Delete conflict", null)
 	_check(dc != null, "the card offers Delete conflict while a conflict is selected")
@@ -572,7 +600,7 @@ func _peek_leg() -> void:
 	if si < 0:
 		return
 	var s: Dictionary = _app.bridge.settlements()[si]
-	await _open_card_at(float(s["x"]) + 0.5, float(s["y"]) + 0.5)
+	await _open_card_at(float(s["x"]) + 0.5, float(s["y"]) + 0.5, si)
 	var pm = _app._phone_menu
 	_check(pm.peek_card_is_open(), "the hold opened the peek card")
 	var rows := await _card_rows()

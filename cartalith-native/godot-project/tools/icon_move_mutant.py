@@ -5,7 +5,7 @@ occurs-exactly-once asserted, restored in a `finally`; a run that cannot start i
   python -I icon_move_mutant.py GODOT DLL ROOT OUT FORM [names...]
 
 ROOT is a fennara_drive scratch root (its `godot-project` copy is what gets mutated); run the drive once first. FORM is a
-fennara_drive form name. The drive's own env (`TG_PACK`) must be set.
+fennara_drive form name. The drive's own env (`TG_PACK`) is defaulted by fennara_drive to the fixture pack.
 """
 import pathlib, subprocess, sys
 

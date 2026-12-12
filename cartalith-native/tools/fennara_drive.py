@@ -108,6 +108,11 @@ def drive_shell(godot, form, script, dll, root, out, timeout=90, fresh=False):
     env = {"APPDATA": str(pathlib.Path(root) / "appdata"), "LOCALAPPDATA": str(pathlib.Path(root) / "localappdata")}
     env["CARTALITH_CONFIG_PATH"] = str(pathlib.Path(root) / "appdata" / "cartalith_settings.cfg")  # DccSettings.CONFIG_PATH seam
     for v in (env["APPDATA"], env["LOCALAPPDATA"]): pathlib.Path(v).mkdir(exist_ok=True)
+    # The fixture asset pack `touch_grab_drive.gd` and `icon_move_drive.gd` load (`TG_PACK`): the scratch copy has no
+    # path back to the repository, so a run that did not export it failed "the fixture asset pack loaded" (2026-12-12,
+    # OUTSTANDING row item (c)). An exported TG_PACK still wins.
+    env["TG_PACK"] = os.environ.get("TG_PACK") or str(pathlib.Path(__file__).resolve().parents[1]
+                                                     / "crates" / "cartalith-assets" / "tests" / "fixtures" / "reference_pack.zip")
     if not (proj / ".godot").exists():
         subprocess.run([godot, "--headless", "--path", str(proj), "--import"], capture_output=True, timeout=900, env=dict(os.environ, **env))
     shutil.rmtree(out, ignore_errors=True)   # a stale capture from an earlier run must never be mistaken for this one

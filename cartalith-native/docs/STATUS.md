@@ -967,6 +967,25 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Pre-existing drive failures (c) and (h): the drives' environment and aim, not the shell (2026-12-12)
+
+- **(c) `touch_grab_drive.gd` and `icon_move_drive.gd`, "the fixture asset pack loaded": an unset `TG_PACK`.** Both drives
+  read the pack's path from `TG_PACK` and fail when it is empty; the scratch copy `fennara_drive.py --shell` runs has no path
+  back to the repository, so a run that did not export it failed. `fennara_drive.py::drive_shell` now sets `TG_PACK` to
+  `crates/cartalith-assets/tests/fixtures/reference_pack.zip` of its own tree unless exported. Nothing about pack loading
+  changed (`WorldGen.load_asset_pack`, the same call `_ap5_probe.gd` makes through the bridge). `--fresh`, origin/main
+  `e5e29ac3`: touch grab 0 failures on tablet 1700 x 1000 and phone 393 x 852, icon move 0 failures on both. Mutant
+  `tg_pack_no_default` (the default removed): "FAIL setup: the fixture asset pack loaded".
+- **(h) `ia5_ring_card_drive.gd`.** `IA5_FORM` unset now means the form it booted in (the form is `--shell`'s choice); set, the
+  first check still catches a wrong boot. Mutant `ia5_form_no_default`: "booted as desktop (asked )" red. The 6 phone card
+  FAILs (fresh run first, reproduced) were the drive's aim: settlement 0 sits at the map's west edge (cell 17, 101), so the
+  hold on its engine cell landed on the regional road that ends at its marker (card titled "regional ..."), the conflict
+  door's hold 9.5 cells north-west fell on the plate's border (no card), and the peek leg repeated the first. The drive now
+  holds on the drawn pin head (`_settle_screen`: `_settle_pos` plus `_settlement_pin_geom`'s head, the shape
+  `_settlement_pin_hit` picks) and logs `_on_map`, the topmost control and the overlay's first hit per hold. Phone 393 x 852,
+  tablet 1700 x 1000 and desktop: 0 failures; mutant `ia5_aim_engine_cell` (back to the cell) turns the phone red. Drive-only:
+  no shell or Rust change, no shell bug found.
+
 ### Sculpt on the phone: the stale-cue drive's drag landed on the Pan-mode latch (2026-12-09)
 
 - **`stale_cue_drive.gd` reopen T1/T2/S2 on the phone 393 x 852: the drive, not the shell.** With Sculpt armed

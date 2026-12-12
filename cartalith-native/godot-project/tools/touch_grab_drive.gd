@@ -11,7 +11,8 @@ extends RefCounted
 ##      press a phone has, `context_modules.gd::build_routes`) must show the undo chip (`DccApp._refresh_undo_ui`).
 ## Touch input is a ScreenTouch/ScreenDrag with its emulated mouse (`device = -1`), as Godot stamps a finger; desktop is a
 ## mouse. Every check is a literal against engine state, never a frame. Env: `TG_SHOTS=<dir>` saves frames to open;
-## `TG_PACK=<abs path>` is the fixture asset pack (icons need one). Mutants: `tools/touch_grab_mutants.py`.
+## `TG_PACK=<abs path>` is the fixture asset pack (icons need one; `fennara_drive.py --shell` defaults it to
+## `crates/cartalith-assets/tests/fixtures/reference_pack.zip`). Mutants: `tools/touch_grab_mutants.py`.
 ## Run: `python -I cartalith-native/tools/fennara_drive.py GODOT --shell desktop|tablet|phone res://tools/touch_grab_drive.gd --dll DLL --out DIR`
 
 var _fails := 0

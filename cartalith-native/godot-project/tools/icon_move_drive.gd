@@ -5,7 +5,8 @@ extends RefCounted
 ## pressed with a real click and the destination is a real click on the map (`GlobalTools._move_click`). The panel must
 ## still show the moved icon: `RightDock._live_icon` compares the icon's x/y with the row it captured at the click, so a
 ## move that does not re-select leaves it calling the icon deleted. Every check is a literal against engine state.
-## Env: `TG_SHOTS=<dir>` frames, `TG_PACK=<abs path>` the fixture asset pack (`crates/cartalith-assets/tests/fixtures/reference_pack.zip`).
+## Env: `TG_SHOTS=<dir>` frames, `TG_PACK=<abs path>` the fixture asset pack (`crates/cartalith-assets/tests/fixtures/reference_pack.zip`,
+## which `fennara_drive.py --shell` sets when it is not exported).
 ## Mutant: `tools/icon_move_mutant.py` (reverts the re-select in `_move_click`).
 ## Run: `python -I cartalith-native/tools/fennara_drive.py GODOT --shell desktop|phone res://tools/icon_move_drive.gd --dll DLL --out DIR`
 
