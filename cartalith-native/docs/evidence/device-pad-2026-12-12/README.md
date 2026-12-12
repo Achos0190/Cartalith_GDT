@@ -114,3 +114,56 @@ card read PROJECT FILE "-").
 
 `svc power stayon false` set (the owner had set it true for the pass); `/sdcard/CartalithPadScratch/` deleted; the app
 closed by Discard and exit (no save written); the owner's vault connection and the quick bar's three pins left as found.
+
+## Third pass (owner's vault, test folder), 2026-12-12 about 23:09 to 23:48 CET
+
+Owner, 2026-12-12: *"Can use my vault, but don't create files in it unless it's in a test folder."* Same Pad, same build
+(`v.26.12.09-001`), Wi-Fi adb only, `isKeyguardShowing=false` at the start, `svc power stayon true` for the pass and
+`svc power stayon false` at the end (`stay_on_while_plugged_in` reads 0; `screen_off_timeout` 1 800 000, not touched). The app
+was already connected to the owner's vault (the persisted SAF grant is on `.../OBSIDIAN/Projects/Echoes Between Sky and Stone DB`);
+it was **not** disconnected or reconnected. Every file made went into `_cartalith_test_2026-12-12/` at the vault's top level;
+the folder was deleted at the end (every check that needs its files had passed or was recorded with its file contents below).
+The owner's worlds were never opened: both scratch worlds came from the welcome screen's New World card (no project path,
+`PROJECT FILE -` on the exit card) and both were left by Discard and exit. Frames in `third_pass/` are only those that show
+file names, the test notes and the scratch world; frames showing the text of the owner's notes are not committed.
+
+**Syncthing** (PC API `/rest/events/disk`, folder `wnimq-silig`, checked before, during and after): every change by the Pad
+(`RIWEHV7`) under `OBSIDIAN` after 23:09 is inside `_cartalith_test_2026-12-12` (11 events: the folder, the note's create,
+the external edit, the Keep-both copy, the delete, the recreate, the pushed Chronos note, and the four deletes at the end);
+**0 outside it** (`third_pass/syncthing_check.txt`). `find <vault> -mmin -45` on the Pad listed only the vault root (its
+directory entry, for the new folder) and the test folder's files; no `.<name>.cartalith-tmp` sibling was ever left.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Notes list, read, backlinks (Records > Browse & edit a note...) | **PASS.** The tree lists the vault (header "202 notes"); "The Seven Wardens.md" reads and renders, "3 backlinks · 6 unlinked mentions", each backlink a vault path ending "links here (wiki)". | `v00_backlinks_crop_1to1.png` |
+| A note created in the test folder | **PASS.** Markdown vault > a place row's New from template... > (blank note), Path edited to `_cartalith_test_2026-12-12/Pad test note.md`, Create: the folder and the note were made (17 bytes, `# Anweovailamill`), linked to the scratch world's settlement, header now "203 notes". The button kept reading "Create Anweovailamill.md" after the path was edited (cosmetic). | `v01_note_created.jpg` |
+| External edit raises the conflict banner; Keep both | **PASS.** Note open in the editor, a line typed (autosave wrote it), the file overwritten with `adb shell` ("Theirs: ..."), more typed, Save: the banner "This note was changed outside Cartalith after you opened it, so nothing was saved and nothing of theirs was overwritten. Your text is still here." with Keep mine (replace theirs) / Take theirs / Keep both / Compare. **Keep both** wrote `Pad test note (my edits 2026-12-12 23-29-03).md` **in the test folder** with my text, left `Pad test note.md` as theirs, and loaded theirs ("saved · 23:29:03"). | `v02_conflict_banner.jpg`, `v03_keep_both_after.jpg` |
+| Delete of the open note outside Cartalith | **PASS.** `rm` of `Pad test note.md` with `adb shell` (a stand-in for the Files app; the file level is the same), a line typed, Save: "This note was deleted outside Cartalith. Your text is still here and is not saved anywhere." with Recreate with mine / Close note. Recreate wrote the note back with the editor's text. | `v04_deleted_banner.jpg` |
+| Save and restore after a full app close | **PASS.** Back > Discard and exit (process gone, `pidof` empty), relaunch, New World: the vault window reads "Connected" on the same vault, with no reconnect; the saved notes were on disk with the text last saved. | `v05_restore_connected.jpg` |
+| Vault timeline as the world's own | **PASS, one part not seen.** `vault_scratch/Annals of Varrowmere.md` pushed into the test folder. The expanded strip shows "3 vault timelines new"; the prompt lists EBSS Home (9 events), Timeline Summary (21) and Annals of Varrowmere (16); Annals > Import... > the list opens with **"the world (its own timeline)" first** (preselected row a settlement, unchanged by design) > Import: "Imported to the world's timeline: added 16, already on the timeline 0"; the strip's axis becomes 3000 to 4769 with the five periods and three moment lines; reopened, the preview draws the 16 as filled (already on the timeline). **Not seen: the point and range events as marks on the strip** (the desktop frame `world-timeline-2026-12-06/desktop_strip_world.png` draws them in lanes under the periods; the Pad's expanded strip shows only the period row). **Undo:** a second import (EBSS Home onto the world, 9 added) then the line's Undo: "undone", the line back to new, the badge back to "2 vault timelines new". The Undo line exists only until the prompt is closed (Done); Edit > Undo is disabled for it. | `t01`-`t09` |
+
+### New findings (each written as a row in `OUTSTANDING_WORK.md`)
+
+1. **Every vault action on the owner's 203-note vault freezes the screen for 1 to 2.5 minutes.** Opening Browse & edit,
+   opening a note, the New-note form, Create, Open to edit, a timeline Import and its Undo each left the last frame on
+   screen (logcat: `SurfaceView ... didn't commit buffer within 3000ms`) while `com.android.externalstorage` ran at 60 to 69 %
+   CPU and the app's own threads idled; taps made meanwhile were applied afterwards. Measured by polling the provider until
+   idle: opening a note about 2.5 min (23:16:45 to after 23:18:56), the New-note form about 60 s, Create about 70 s, Open to
+   edit about 90 s, Import about 60 s. The banner choices (Keep both, Recreate) returned within seconds. This is the "large
+   vault's connect stall" the Android vault row asked about, and it is not only the connect.
+2. **After Recreate with mine, closing the vault window posted "Save refused: not found: _cartalith_test_2026-12-12/Pad test
+   note.md"** in the status bar, though the file existed with the recreated text (`cat` on the Pad). Whether a later save of
+   that note in the same session fails was not tried.
+3. **The strip does not draw the imported point and range events on the Pad** (finding 6 above, in the table).
+4. **A reopened prompt line lights "Keep in note" while its meta reads "decided: import"** (`t07_prompt_reopened.jpg`); the
+   lit segment should be the current choice.
+5. Smaller: the vault header names "1. World Manifest" (a folder inside the vault) where the folder's leaf is "Echoes Between
+   Sky and Stone DB" (the second line shows the leaf; not read at the symbol); the entity list rows are about 20 dp tall
+   (`t04`); the line's "Undo" is clipped by the prompt's scrollbar (`t08`); the browse pane's "Open to edit" and "Centre on
+   map" run past the window's right edge on the tablet (frame not committed: it shows note text).
+
+### Not run (need a fresh connect, which the owner's instruction rules out)
+
+(a) a refused connect after revoking the folder; (b) a read-only grant; (f) the `Points of interest/` to `Pins/` rename (the
+vault has no such folder, and renaming in the owner's vault is out of bounds). (c)'s `adb logcat | grep vault-saf` after a
+save was not grepped; the `ls` half (no dot-file left) passed.

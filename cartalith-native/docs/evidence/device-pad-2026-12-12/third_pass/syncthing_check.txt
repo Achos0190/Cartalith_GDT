@@ -1,0 +1,12 @@
+2026-12-12T23:24:43 RemoteChangeDetected modified RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12 
+2026-12-12T23:24:43 RemoteChangeDetected modified RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Pad test note.md 
+2026-12-12T23:27:36 RemoteChangeDetected modified RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Pad test note.md 
+2026-12-12T23:29:13 RemoteChangeDetected modified RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Pad test note (my edits 2026-12-12 23-29-03).md 
+2026-12-12T23:30:10 RemoteChangeDetected deleted RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Pad test note.md 
+2026-12-12T23:31:18 RemoteChangeDetected modified RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Pad test note.md 
+2026-12-12T23:35:30 RemoteChangeDetected modified RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Annals of Varrowmere.md 
+2026-12-12T23:47:32 RemoteChangeDetected deleted RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Pad test note (my edits 2026-12-12 23-29-03).md 
+2026-12-12T23:47:32 RemoteChangeDetected deleted RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Pad test note.md 
+2026-12-12T23:47:32 RemoteChangeDetected deleted RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12\Annals of Varrowmere.md 
+2026-12-12T23:47:32 RemoteChangeDetected deleted RIWEHV7 wnimq-silig Persoonlijk\Writing\OBSIDIAN\Projects\Echoes Between Sky and Stone DB\_cartalith_test_2026-12-12 
+events total 74 OBSIDIAN since 2026-12-12T23:09:00 : 11 Pad outside test folder: 0

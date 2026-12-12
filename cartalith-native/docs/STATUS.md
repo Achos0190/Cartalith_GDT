@@ -956,6 +956,13 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   key event (the action does run); the card's Label manager item showed nothing once; the Customise lists' selected row is
   unreadable; the WORLD dock's Pipeline status rows wrap into a narrow column. Not run: the vault rows (the Pad is connected
   to the owner's own vault, left as found).
+- **Third pass, the owner's vault with a test folder (same evening; README "Third pass"):** passed on the Pad: vault list,
+  read and backlinks; create in a new folder; the conflict banner and Keep both (copy beside the note); the deleted-note
+  banner and Recreate; the connection kept across a full close; a vault timeline imported onto the world (listed first)
+  and an Undo. Syncthing showed 0 changes by the Pad outside the test folder, which was deleted afterwards. Found: each
+  vault action on the 203-note vault freezes the screen 1 to 2.5 min (the SAF provider busy); "Save refused: not found"
+  after Recreate; the strip leaves out the imported points and ranges; a reopened prompt lights the wrong choice. Not run:
+  (a), (b), (f) (they need a fresh connect).
 
 ### Performance, GPU and memory
 
