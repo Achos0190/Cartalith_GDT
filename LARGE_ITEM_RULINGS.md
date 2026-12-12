@@ -2931,3 +2931,5 @@ Owner report: *"By the river settlements that have their river close to a coast 
 ## Ruling KA: timeline strip against the mockup (owner, 2026-12-12)
 
 After the Fable comparison (`cartalith-native/docs/evidence/timeline-mockup-compare-2026-12-12/`): (R1) the older rows above the ladder (transport, RECORDED chips, the second year track, DATE, "EVENTS none", layer pills; on the phone the play row and slider) are **folded into one slim row** above the ladder, so the ladder takes most of the strip as in the mockup; nothing is removed. (R5) the read-only consolidated document (L3) **hides its formatting toolbar**.
+
+Owner, 2026-12-12, after the build (`6a667516`): older sea lanes re-routing when a river port joins the network is **fine**; keep one shared lane network (no second routing pass).
