@@ -1,0 +1,5 @@
+test device_stage_bench::device_stage_bench ... CONFIG gw=2048 gh=1311 seed=12345 use_gpu=false reps=1 warm=0 rayon_threads=8 available_parallelism=Some(8)
+STAGE rep=0 -- terrain total            23172.3 ms  cpu    36.8 s  busy_cores 1.59
+STAGE rep=0 -- civilisation              9229.4 ms  cpu    23.0 s  busy_cores 2.50
+TOTAL rep=0 32401.8 ms
+DIGEST terrain=9b2a4a8a45c5dba0 civ=8721bb698ca67e81 settlements=47 ways=65 gpu_stages_used=[]

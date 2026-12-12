@@ -706,6 +706,8 @@ each run, one `SNAP_REPS=1 SNAP_WARM=0` process per run). With the Pad on adb an
 civ=65905050eba0a3e3` unless commits since 12.6 moved the civ half (`ed6e3b96`'s riverbank change is a 7p layout switch;
 compare against a PC run of the same commit).
 
+*Addendum, 2026-12-12 (agent-run, Pad locked and on battery; `cartalith-native/docs/evidence/device-pad-2026-12-12/`): the `RAYON_NUM_THREADS=1` column ran with a freshly built test binary of main `f86a8895` (not the 12.6 binaries; `pad_bins` no longer exists), seed 483920, 2048 x 1311, 3 interleaved rounds. Total median (min..max): 8 workers 36.43 s (35.81..46.65), 1 worker 106.13 s (93.54..118.63), about 2.9 x; civilisation 3.7 x, terrain 1.9 x. Digest identical on all six runs, `terrain=834e044a4d04f128 civ=81b7d652b963afd3`. The 8-worker run is about twice 12.6's 15.69 s (seed 12345: 32.4 s now), cause not attributed. The thermal line in the harness was unusable; only post-run readings (CPU 41 to 46 degC, `Thermal Status` 0) are trustworthy.*
+
 ### 12.8 The GPU used only where it pays: one GPU world on every device (2026-11-15, Ruling EZ item 3)
 
 **The ruling** (owner, 2026-11-15, verbatim): *"Yes, gpu should be used in the most efficient way."* It answered 12.6's

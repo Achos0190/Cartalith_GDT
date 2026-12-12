@@ -1,0 +1,19 @@
+
+running 1 test
+test device_stage_bench::device_stage_bench ... CONFIG gw=2048 gh=1311 seed=483920 use_gpu=false reps=1 warm=0 rayon_threads=1 available_parallelism=Some(8)
+CORE_MAX_FREQ_KHZ 3532800,3532800,3532800,3532800,3532800,3532800,4320000,4320000
+RUN_START rep=0 unix_ms=1797107222226
+STAGE rep=0  3 Tectonics                26260.6 ms  cpu    13.5 s  busy_cores 0.52 unix_ms=1797107222227..1797107248487
+STAGE rep=0  4 Volcanism & impacts       4032.0 ms  cpu     1.9 s  busy_cores 0.48 unix_ms=1797107248487..1797107252519
+STAGE rep=0  5 Erosion                   3831.5 ms  cpu     2.0 s  busy_cores 0.51 unix_ms=1797107252519..1797107256351
+STAGE rep=0  6 Hydrology                 1656.9 ms  cpu     0.7 s  busy_cores 0.41 unix_ms=1797107256351..1797107258008
+STAGE rep=0  7 Climate                   5278.7 ms  cpu     2.9 s  busy_cores 0.55 unix_ms=1797107258008..1797107263286
+STAGE rep=0 -- terrain total            41062.0 ms  cpu    21.0 s  busy_cores 0.51
+STAGE rep=0 -- civilisation             77572.0 ms  cpu    36.9 s  busy_cores 0.48
+TOTAL rep=0 118633.9 ms
+DIGEST terrain=834e044a4d04f128 civ=81b7d652b963afd3 settlements=43 ways=65 gpu_stages_used=[]
+CORE_TICK_SHARE cpu0=5.0% cpu1=3.2% cpu2=10.7% cpu3=10.7% cpu4=11.1% cpu5=11.4% cpu6=10.6% cpu7=37.2%
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1620 filtered out; finished in 119.22s
+

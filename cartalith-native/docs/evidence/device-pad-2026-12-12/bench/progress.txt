@@ -1,0 +1,8 @@
+START
+done 1 def
+done 1 t1
+done 2 def
+done 2 t1
+done 3 def
+done 3 t1
+ALLDONE

@@ -932,12 +932,22 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 ### Android and devices
 
 - The APK (Gradle route with the Stylo 2 plugin, `ANDROID_BUILD_SCOPE.md` §1, §3.14) runs on the OnePlus 6T (Android 15)
-  and the OnePlus Pad 3 (Android 16); 2048 x 1311 is the Android resolution ceiling (Ruling AH); phones and tablets run
+  and the OnePlus Pad 3 (Android 17 as of 2026-12-12, `getprop`); 2048 x 1311 is the Android resolution ceiling (Ruling AH); phones and tablets run
   the CPU path (Ruling HP); file picking goes through SAF (Ruling A); the INTERNET and VIBRATE permissions are in the
   preset; Help ▸ About shows the build version (`tools/bump_version.py`).
 - **Device passes owed** are listed in `OUTSTANDING_WORK.md` "Device passes (owner-run)".
 - **OnePlus 6T pass, 2026-12-12** (build v.26.12.09-001, shell build `8600a27ef820`, no code changed; `cartalith-native/docs/evidence/device-6t-2026-12-12/README.md`): passed: the VIBRATE permission (granted; a hold reaches the vibrator manager and plays when the device's own haptic settings allow it), the Label tool on a generated name (select, drag, resize, hide, restore), the Labels category reached by real swipes, the hold card, card buttons, scale bar, long-press pin, peek-sheet tap-through, central touch scroll, the Android vault connect through the SAF picker with a scratch vault (leaf name, the `Points of interest` to `Pins` rename, notes read with backlinks, the external-edit conflict banner, save, disconnect), and a 40 075 km world generating through stage 10 (34.8 s, 36 plates) and opening on the 6T. Measured: cold start to the shell-build line 8.2 to 8.74 s (3 runs), seed 483920 `generate finished in` 43.3 s and 43.7 s (not a like-for-like pair), a warm step of 20.4, 40.4 and 34.0 s dominated by one town's layout (13.7, 34.3, 5.6 s), main-thread handlers of 5.7 s (open), 6.4 to 7.6 s (generate) and 11.4 s (planet), a real pinch that moves the zoom about 1.12x for a 1.73x finger ratio (no doubling seen), and a vibrator manager that advertises nine primitives but ignores them. Not run: the pad, the Android vault checks (a)-(c), saving and reopening the planet world, a third benchmark run, the owner-reported search lag on the owner's own world, EF-9. Defects found are routed as one row in `OUTSTANDING_WORK.md` "Device passes".
 - History: `archive/STATUS_2026-11-29.md` (Android build and device group; the 6T and Pad 3 entries).
+
+### Pad 3 device pass, 2026-12-12 (agent-run over Wi-Fi adb, build 12.09-001 installed)
+
+- **Mostly blocked: the Pad was locked** (`deviceLocked=1`, black screencaps for 65 minutes), so no GUI row ran; they stay
+  in `OUTSTANDING_WORK.md` "Device passes". **Ran:** the Pad's `/system/fonts` carry every glyph the shell draws (0 `NONE`,
+  `tools/font_coverage.py`); the `RAYON_NUM_THREADS=1` column of `device_stage_bench` (seed 483920, median total 106.13 s
+  with one worker against 36.43 s with eight, six runs on one digest `terrain=834e044a4d04f128 civ=81b7d652b963afd3`, so the
+  thread count moves no output). Open: the eight-worker run is about twice November's 15.69 s at the same seed 12345 and the
+  cause is not attributed (`OUTSTANDING_WORK.md`, Performance). The bench is a test binary of main `f86a8895`, not the APK.
+  Evidence `cartalith-native/docs/evidence/device-pad-2026-12-12/`.
 
 ### Performance, GPU and memory
 
