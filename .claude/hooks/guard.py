@@ -36,6 +36,12 @@ PROJECT = os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd())
 STATE = os.environ.get("BUDGET_GUARD_STATE", os.path.join(os.path.expanduser("~"), ".claude", "budget-guard", "state"))
 USAGE_FILE = os.path.join(STATE, "usage.json")
 LEDGER_FILE = os.path.join(STATE, "agents.json")
+# Owner override (owner, 2026-12-12: "Can't we build on a user mandated override"). The OWNER writes this
+# file by hand (e.g. `! python .claude/hooks/owner_override.py 30`); guard_rules.json refuses any tool call that
+# names it, so an agent can never grant itself budget. While its "until" is in the future, the budget tiers
+# (pace, week tight, week stop, 5-hour stop) are replaced by its own max_total/max_opus. It never lifts the
+# hard rules, the model policy or the Fable gate.
+OVERRIDE_FILE = os.path.join(STATE, "owner_override.json")
 RULES_MARK = "<!-- budget-guard standing rules -->"
 
 
@@ -197,6 +203,10 @@ def current_tier(pol):
     wk = (rl.get("seven_day") or {}).get("used_percentage")
     if h5 is None or wk is None or now - use.get("saved_at", 0) > 1800:
         return dict(pol.get("no_usage_data", {"name": "no usage data", "max_total": 3, "max_opus": 2})), running, opus
+    ov = load(OVERRIDE_FILE, {})
+    if ov.get("until", 0) > now:
+        name = f"owner override until {time.strftime('%H:%M', time.localtime(ov['until']))} (5h {h5:.0f}%, week {wk:.0f}%)"
+        return {"name": name, "max_total": int(ov.get("max_total", 1)), "max_opus": int(ov.get("max_opus", 1))}, running, opus
     w = pol.get("week", {})
     if wk >= w.get("stop_from_pct", 97) or h5 >= pol.get("five_hour_hard_stop_pct", 95):
         return {"name": f"stop (5h {h5:.0f}%, week {wk:.0f}%)", "max_total": 0, "max_opus": 0}, running, opus

@@ -23,13 +23,19 @@
     {
       "glob": "archive/*",
       "reason": "archive/ holds frozen history (Ruling IG); append nothing, trust no status in it. Record progress in STATUS.md",
-      "except": ["archive/OUTSTANDING_DONE_LOG.md"]
+      "except": [
+        "archive/OUTSTANDING_DONE_LOG.md"
+      ]
     }
   ],
   "protected_path_regex": [
     {
       "regex": "Persoonlijk[/\\\\]+Writing[/\\\\]+CARTALITH",
       "reason": "owner saves are read-only; work on a copy in C:/cw/owner_repro"
+    },
+    {
+      "regex": "owner_override",
+      "reason": "only the owner may grant a budget override (run `! python .claude/hooks/owner_override.py <minutes>` yourself)"
     }
   ],
   "command_rules": [
@@ -61,6 +67,12 @@
       "and_regex": "(^|\\s)(-r|-R|-rn|-Rn|--recursive|-Recurse)\\b|^find\\b|^rg\\b",
       "ignore_case": true,
       "reason": "searches stay inside the Cartalith folder or C:/cw, never a drive or the home folder"
+    },
+    {
+      "regex": "owner_override",
+      "ignore_case": true,
+      "reason": "only the owner may grant a budget override (run `! python .claude/hooks/owner_override.py <minutes>` yourself)",
+      "scope": "command"
     }
   ]
 }
