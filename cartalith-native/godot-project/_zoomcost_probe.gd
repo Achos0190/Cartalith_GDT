@@ -28,10 +28,12 @@ extends Node
 ## `overlay_frames` is how many frames the overlay took to catch up.
 ##
 ## `--shots`: instead of the timing legs, every layer is switched on and the
-## map is captured at fit and at zoom 4, 16 and 32 (absolute camera zoom, the
+## map is captured at fit and at zoom 1, 4, 16, 32 and 64 (absolute camera zoom, the
 ## navpad's `zoom_step` at the view centre), each once everything is sharp and
 ## 10 more frames have drawn, plus once more at zoom 16 after the pan leg's own
 ## 120-frame pan (`pan16`) -- the view a cached layer must still draw right.
+## Then the mid-zoom frames (`MID_CAPTURE`): `shot_<tag>_notch7_fNN.png` and `shot_<tag>_x4to16_fNN.png`, frames NN after
+## one move from a settled view, and `mid <move> ... tiles filled in <f> frames / <ms> ms`.
 ## PNGs go to `--out` as `shot_<tag>_<name>.png`; compare two runs' PNGs with
 ## any image diff (the overlay change that added this measured its own with
 ## `_zoomcost_diff.py`, kept in that lane's scratch, not in the tree).
@@ -82,6 +84,9 @@ extends Node
 ## the glyph pre-warm (`MapOverlay._list_warm_queue`, at the fit) moved the live label cull's key: the listing must take
 ## the cull once at the zoom on screen, not re-run it for each neighbouring zoom (8.5-14.6 ms a notch at 2 048 cells
 ## before). `n > 0` is the positive control. Mutant: `_ensure_live_label_cull()` back in `_list_label_glyphs` turns it red.
+## **Tile fill time** (2026-12-12, Ruling JY item 1): each notch row also prints `tiles in <f> frames / <ms> ms`, the last
+## frame on which `lod_pending()` was non-zero -- the deep-zoom tile fill alone (the `sharp` time also waits for the overlay).
+## Measurement only, no check: a time to full detail is judged against another arm, never against a fixed figure.
 
 ## `--bank off` (ablation, 2026-11-23): the overlay gets no bank resolver, so `_bank_sync` never calls the engine and every marker
 ## stands on its cell (Ruling HG's cost removed, to measure it).
@@ -93,6 +98,8 @@ const PAN_PX := 6.0
 const PAN_FRAMES := 120
 const SHARP_FRAMES := 300
 const BAR_MS := 1000.0 / 60.0
+## `--shots`' mid-zoom capture frames, counted from the move (`_run_shots`).
+const MID_CAPTURE := [1, 2, 4, 8, 16, 32]
 const HIDE := ["territory", "provinces", "settlements", "roads", "sea_routes",
 	"landmarks", "landmark_rejects", "urban_layouts", "rivers", "conflict"]
 
@@ -244,24 +251,30 @@ func _run() -> int:
 		var t_start := Time.get_ticks_usec()
 		var f := 0
 		var ov_frames := 0
+		var lod_frames := 0
+		var lod_ms := 0.0
 		while f < SHARP_FRAMES:
 			var fr := await _frame()
 			frames.append(fr["ms"]); procs.append(fr["process_ms"])
 			f += 1
 			if _ov_pending() > 0:
 				ov_frames = f
+			if _vh.lod_pending() > 0:
+				lod_frames = f
+				lod_ms = (Time.get_ticks_usec() - t_start) / 1000.0
 			if _sharp():
 				break
 		var row := {"notch": n + 1, "zoom": _vh.zoom(), "lod": _vh.lod_active(), "call_ms": call_ms,
 			"first_frame_ms": frames[0], "worst_frame_ms": _stats(frames)["max"],
 			"worst_process_ms": _stats(procs)["max"], "frames_to_sharp": f, "overlay_frames": ov_frames,
-			"ms_to_sharp": (Time.get_ticks_usec() - t_start) / 1000.0, "sharp": _sharp()}
+			"ms_to_sharp": (Time.get_ticks_usec() - t_start) / 1000.0, "sharp": _sharp(),
+			"lod_frames": lod_frames, "lod_ms": lod_ms}
 		notches.append(row)
 		for j in frames.size():
 			if frames[j] > BAR_MS:
 				breaches.append({"leg": "notch", "notch": n + 1, "frame": j, "ms": frames[j], "process_ms": procs[j], "zoom": row["zoom"]})
-		print("  notch %2d  zoom %6.2f lod %-5s  call %6.2f ms  first %6.2f  worst %6.2f (process %6.2f)  sharp in %3d frames (overlay %2d) / %7.1f ms" % [
-			n + 1, row["zoom"], str(row["lod"]), call_ms, row["first_frame_ms"], row["worst_frame_ms"], row["worst_process_ms"], f, ov_frames, row["ms_to_sharp"]])
+		print("  notch %2d  zoom %6.2f lod %-5s  call %6.2f ms  first %6.2f  worst %6.2f (process %6.2f)  sharp in %3d frames (overlay %2d) / %7.1f ms  tiles in %3d frames / %7.1f ms" % [
+			n + 1, row["zoom"], str(row["lod"]), call_ms, row["first_frame_ms"], row["worst_frame_ms"], row["worst_process_ms"], f, ov_frames, row["ms_to_sharp"], lod_frames, lod_ms])
 	out["notches"] = notches
 	out["content_redraws"] = int(_vh.overlay._content_gen) - gen0
 	out["bank_landings"] = int(_vh.overlay._bank_rev) - bank0
@@ -364,7 +377,7 @@ func _pan_one() -> void:
 	_vh._update_lod()
 
 
-## `--shots`: see the header. Every layer on, then fit / x4 / x16 / x32, then
+## `--shots`: see the header. Every layer on, then fit / x1 / x4 / x16 / x32 / x64, then
 ## the pan leg's pan at x16. Waits for `_sharp()` and 10 more frames before each
 ## capture, so a capture never holds a half-built layer or a missing tile.
 func _run_shots() -> int:
@@ -377,7 +390,7 @@ func _run_shots() -> int:
 	var rf := FileAccess.open(_out.path_join("shot_%s_rect.json" % _tag), FileAccess.WRITE)
 	rf.store_string(JSON.stringify([r.position.x, r.position.y, r.size.x, r.size.y]))
 	rf.close()
-	var shots :=[["fit", 0.0], ["x4", 4.0], ["x16", 16.0], ["x32", 32.0], ["pan16", 16.0]]
+	var shots :=[["fit", 0.0], ["x1", 1.0], ["x4", 4.0], ["x16", 16.0], ["x32", 32.0], ["x64", 64.0], ["pan16", 16.0]]
 	for sh in shots:
 		_vh.reset_view()
 		for k in 3:
@@ -402,6 +415,37 @@ func _run_shots() -> int:
 		var path := _out.path_join("shot_%s_%s.png" % [_tag, sh[0]])
 		img.save_png(path)
 		print("  shot %-6s zoom %6.2f sharp %s (tiles pending %d) -> %s" % [sh[0], _vh.zoom(), str(_sharp()), _vh.lod_pending(), path])
+	## **Mid-zoom frames** (Ruling JY item 1, 2026-12-12, the owner's "image quality isn't any worse"): from a
+	## settled view, one move, then frames captured while the tiles install (`MID_CAPTURE` frame numbers), and the
+	## frames and ms until `lod_pending()` reaches 0 -- how long the view shows a coarser level after the move.
+	## `notch7`: one wheel notch from zoom 3.17, where the 2026-12-08 attribution saw 4 tiles a frame cost most.
+	## `x4to16`: one jump from a settled x4 to x16, the largest install burst a navpad zoom makes.
+	for mv in [["notch7", 3.17, WHEEL], ["x4to16", 4.0, 4.0]]:
+		_vh.reset_view()
+		for k in 3:
+			await _frame()
+		_vh.zoom_step(float(mv[1]) / _vh.zoom())
+		for k in SHARP_FRAMES:
+			await _frame()
+			if _sharp():
+				break
+		for k in 10:
+			await _frame()
+		var t0 := Time.get_ticks_usec()
+		_vh.zoom_step(float(mv[2]))
+		var fill_f := -1
+		var fill_ms := -1.0
+		for k in range(1, SHARP_FRAMES + 1):
+			await _frame()
+			if fill_f < 0 and _vh.lod_pending() == 0:
+				fill_f = k
+				fill_ms = (Time.get_ticks_usec() - t0) / 1000.0
+			if k in MID_CAPTURE:
+				var mi: Image = (_vp.get_texture() if _vp != null else get_viewport().get_texture()).get_image()
+				mi.save_png(_out.path_join("shot_%s_%s_f%02d.png" % [_tag, mv[0], k]))
+			if fill_f >= 0 and k >= MID_CAPTURE[MID_CAPTURE.size() - 1]:
+				break
+		print("  mid %-7s zoom %6.2f tiles filled in %d frames / %.1f ms" % [mv[0], _vh.zoom(), fill_f, fill_ms])
 	print("PROBE-RESULT: DONE")
 	return 0
 

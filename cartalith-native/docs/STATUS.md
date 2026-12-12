@@ -993,6 +993,24 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### Ruling JY item 1, step 1: fewer LOD tiles a frame measured, not landed (2026-12-12)
+
+- **What was tried.** `ViewportHost._drain_lod_tiles()` capped at 1 or 2 finished deep-zoom tiles a frame instead of the
+  tier's `tiles_per_catchup` (Balanced 4). Interleaved `_zoomcost_probe` runs against `32608c29`, one release DLL, only
+  `viewport_host.gd` differing: frames over 16.7 ms base 41-44 (and 36 for the mutant, which is base behaviour), 2 a frame
+  36-46, 1 a frame 42-59; notch 7's worst frame 34-44 ms in every arm; tiles filled 2-12 % slower at 2 and ~50 % slower
+  at 1. Tablet 195 / 193 and phone 2 / 4 frames over (base / 2 a frame). **No gain, so not landed.**
+- **Image quality** (owner: "Make sure image quality isn't any worse"): settled desktop frames at fit, x1, x4, x16, x32,
+  x64 and after the pan are pixel-identical (max difference 0). Mid-zoom frames differ in at most 0.87 % of pixels, and
+  full resolution arrived later (desktop notch 7: 40 frames against 28-30; x4 -> x16: 26 against 14). On the phone the
+  probe's fit, x4 and pan views had tiles still pending after 300 frames in both arms, more with the cap (19-24 against
+  3-22), so the cap would have shown missing tiles longer there.
+- **Why it cannot help.** Notch 7's 30-42 ms frames last for the whole fill after a level change, at every install rate:
+  their cost is drawing both levels' tile nodes (and the overlay), not installing them. Steps 2 (fewer canvas items per
+  chunk) and 3 (bake settled layers) are still needed. `_zoomcost_probe` now prints each notch's tile fill time
+  (`tiles in <f> frames / <ms> ms`) and `--shots` adds x1, x64 and mid-zoom frames. Evidence:
+  `evidence/zoom-regression-2026-11-23/install_budget_2026-12-12/RESULTS.txt` and its `frames/`.
+
 ### Ruling JZ: river towns near a coast take a sea route by way of the mouth (2026-12-12)
 
 - **What.** `cartalith_civ::river_port::river_port_mouth` finds a town's navigable river (Strahler order at or above

@@ -1,0 +1,74 @@
+Ruling JY item 1, step 1: install fewer deep-zoom tiles per frame. Measured 2026-12-12; NOT landed.
+
+What was tried (install_cap_tried_not_landed.patch): `ViewportHost._drain_lod_tiles()` took
+`mini(tiles_per_catchup, LOD_INSTALLS_PER_FRAME)` finished tiles a frame instead of the tier's `tiles_per_catchup`
+(Balanced: 4, `lod_worker::budget_for_tier`). Arms: base (origin/main 32608c29), cap2 (2 a frame), cap1 (1 a frame),
+mut (the cap's `mini` dropped: base behaviour, run to turn the then-fourth probe check red). One release DLL built from
+32608c29 under C:/cw for every arm; only `shell/viewport_host.gd` differed. Probe `_zoomcost_probe` (this commit's copy:
+tile fill time per notch, x1/x64 and mid-zoom captures), desktop 1600x900, vsync off, seed 24601, 2048x1311, 24 notches.
+Runner: setup.sh / run.sh (one run under C:/cw/.win_lock, cargo/rustc processes counted before and after) and
+rounds.sh / all.sh / shots.sh (interleaved, each run waits for no cargo/rustc for 10-20 s); summary analyze.py;
+image diffs diff_shots.py. Per-run JSON in runs/. Paths in the scripts are the lane's scratch (C:/cw/zl).
+
+Machine: shared with three other lanes (Godot drives and cargo builds). Runs with cargo/rustc processes at their start are
+marked LOADED and left out of the medians. Desktop rounds 5-6 were cut short (the window lock was held by other lanes for
+30+ minutes at a time); the result below did not depend on them.
+
+1. Desktop timing (frames over 16.7 ms per run, bar <= 17; notch 7's worst frame; deep-zoom tile fill summed over 24 notches)
+   arm    runs (clean)              frames over         notch-7 worst ms   tile fill sum ms     time to sharp sum ms
+   base   r1 r2 r3 r4               42 41 42 44 (med 42) 41.8 40.3 43.5 39.4  2953 2861 2907 2919   7563 7404 7591 7517
+   mut    r1 (base behaviour)       36                   39.6                 2840                   7218
+   cap2   r1 r2 r4                  46 45 36 (med 45)    41.2 38.8 34.1       3206 3085 3019        7686 7374 7292
+   cap1   r1 r2                     42 59                38.4 39.3            4396 4452             8227 8669
+   LOADED, not counted: base r5 91 (15 cargo/rustc), cap2 r3 1003 (18).
+   Base-behaviour runs span 36-44; cap2 36-46; cap1 42-59. No arm clears the bar, and the cap moves neither the count
+   nor notch 7's worst frame beyond the spread. Tiles fill 2-12 % slower at 2 a frame and about 50 % slower at 1.
+
+2. Why it cannot help (base r1 against cap2 r1 and cap1 r1, notch 7's frames over the bar, frame index: ms):
+   base  16-26: 30.8 37.6 33.9 34.9 41.8 36.9 35.7 35.2 35.4 40.4 34.5
+   cap2  20-30: 40.8 31.2 27.7 32.6 29.1 36.3 40.5 41.2 29.7 36.9 28.2
+   cap1  13-23: 36.9 23.8 29.0 30.6 32.6 25.9 38.4 26.0 23.0 27.6 27.4
+   The 30-42 ms frames are not install spikes: they run for the whole time two pyramid levels' tile nodes are on screen,
+   at every install rate, and stop when the fill completes. Their cost is drawing the tiles that are there (with the
+   overlay's draw calls), which `frame_attribution_2026-12-08.txt` measured as render CPU. A slower install stretches
+   that window, which is why cap1 has more frames over, not fewer.
+
+3. Tablet and phone (one interleaved pair each, quiet):
+   tablet  --vp 1280x800 --force-touch:  base 195 over, notch-7 worst 56.0, fill 1667 ms; cap2 193, 55.9, 1875 ms.
+   phone   --vp 1080x2340 --force-touch: base   2 over, notch-7 worst 15.4, fill 5679 ms; cap2   4, 16.3, 5619 ms.
+   Same reading: no gain.
+
+4. Image quality (owner, 2026-12-12: "Make sure image quality isn't any worse"). `--shots`, every layer on.
+   Settled, desktop, base d1 against cap2 d1 inside the map rectangle (frames/diff_desktop_base_vs_cap2_*.png):
+     fit, x1, x4, x16, x32, x64, pan16: max 0, mean 0, 0.000 % of pixels differ. Base d1 against base d2: also 0.
+   Settled, phone (1080x2340), base p1 against cap2 p1 (frames/diff_phone_base_vs_cap2_*.png), with the base p1 against
+   base p2 control (frames/diff_phone_base_vs_base_*.png):
+     view   cap2 vs base: max / mean / % differ     base vs base
+     fit    130 / 0.343 / 12.66                     219 / 0.567 / 4.53
+     x1     130 / 0.011 /  0.02                     219 / 0.549 / 3.29
+     x4     130 / 0.058 /  3.82                     219 / 0.570 / 4.20
+     x16    130 / 1.408 /  6.57                     130 / 1.369 / 6.56
+     x32    130 / 0.011 /  0.02                     153 / 3.284 / 3.29
+     x64    130 / 0.011 /  0.02                     147 / 3.335 / 3.29
+     pan16  130 / 1.421 / 21.44                     130 / 1.880 / 3.29
+   The control's differences are UI that is not the map (onboarding toasts appearing in one run, a counter). The phone's
+   fit, x4 and pan16 views never settled within the probe's 300 frames in EITHER arm (tiles pending at capture: base
+   3/9, 9/22, 4/4; cap2 24, 20, 19), so those differences are missing tile squares (visible in diff_phone_base_vs_cap2_fit)
+   -- more of them with the cap. That is a quality loss on the phone and alone rules the cap out. (The phone's tiles not
+   settling within 300 frames at fit and x4 is pre-existing, base too; recorded in OUTSTANDING_WORK.md.)
+   Mid-zoom (frames 1, 2, 4, 8, 16, 32 after one move from a settled view; frames/mid_*_base_left_cap2_right.jpg):
+     desktop notch7 (one wheel notch from x3.17): differing pixels (>8 grey levels) <= 0.07 % at every frame.
+     desktop x4to16 (one jump x4 -> x16): <= 0.87 % at frames 1-4, 0 from frame 8.
+     phone: within 0.05 percentage points of the base-vs-base control at every frame.
+     No hole, blur or popping told apart by eye in the side-by-sides (the LOD-D3 morph covers the parent).
+   Time to full resolution after the move (frames until `lod_pending()` is 0; the ms include the captures' own cost):
+     desktop notch7: base 28, 30 frames; cap2 40.   desktop x4to16: base 14, 14; cap2 26.
+     phone   notch7: base 21, 29;        cap2 28.   phone   x4to16: base 102, 102; cap2 103.
+
+5. Mutant: with the cap's `mini(...)` dropped (the tier's 4 a frame) the probe's then-fourth check printed
+   `most tiles installed in one frame: 4 (cap 2)` and `FAIL`, exit 1 (mut r1). The check left with the cap.
+
+Verdict: step 1 does not help and costs detail on the phone; not landed. Steps 2 (fewer canvas items per chunk) and 3
+(bake settled layers to a texture) are still needed, and section 2 points at a cause neither names: while a level
+change fills, both levels' tiles are drawn (each tile its own Sprite2D with its own ShaderMaterial), and that window is
+where notch 7's 30-42 ms frames sit.
