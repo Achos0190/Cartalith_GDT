@@ -1046,7 +1046,42 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
 - The drive is kept as the guard: N1 row shown at half, N2 row bottom within 40 px of the strip, N3 off the band's
   centre, N4 not overlapping the strip; 17 checks, 0 failures on both phones. Mutants in the scratch copy only:
   `floor_y` without `_pill_reserve()` turns N4 red at start, half and peek; `+ 100.0` turns N2 (and N1 at half) red.
-  `docs/evidence/navpad-anchor-2026-12-09/`. What is left is a design question, `OUTSTANDING_WORK.md`.
+  `docs/evidence/navpad-anchor-2026-12-09/`. The design question it left was answered by Ruling JY item 2, built below.
+
+### Phone Sculpt strip at the sheet's half, and the town title fitted to the phone (Ruling JY items 2 and 3, 2026-12-12)
+
+- **Item 2: at "half" the strip is the SCULPT chip's row alone.** `ToolStrip.SHEET_HOLDS_OPTIONS` (`["sculpt"]`) and
+  `_options_in_sheet()` leave out the option row (brush size, Commit, Discard) while `app.phone_detent()` is `half` in
+  portrait; `DccShell` emits the new `phone_detent_changed` at the end of `_set_phone_detent` and the strip refreshes on it.
+  At peek the row is back (the sheet's body is hidden there), so every option is one lowering of the sheet away; at full the strip
+  was already hidden. Measured with `tools/navpad_anchor_drive.gd`, real input, `fennara_drive.py --fresh`: the map band at half,
+  app bar to strip, **157 -> 253 px on 393 x 852** (strip 148 -> 52 px) and **199 -> 303 px on 450 x 975** (strip 160 -> 56 px); the
+  navpad row still 18 / 19 px above the strip (N1-N4 green); the drive gained S1-S5 (23 checks, 0 failures on both phones): a
+  tap on the brush's plus at peek changes the brush (32 -> 42 px), half hides the row again, peek shows it again. Mutants (scratch
+  copy, all red): the half test read as `full` (S1, S2, S5), as `peek` (S1-S5b), and the list emptied (S1, S2, S5).
+  **Other tools: unaffected.** Landscape is untouched (the docked sheet has no half body over the map). Only Sculpt is listed: Paint
+  and the CIVIL and CARTO tools keep their option row at every detent, because their sheet pages were not measured to draw the
+  same options and Commit at half (a tool not listed must never lose its Commit); add one to the list only with the same drive.
+  Tablet and desktop have no tool strip.
+- **Item 3: the phone's town title is fitted to the screen's width.** `MapOverlay._town_title_layout` hands the layout
+  `title_view_x` (the screen's left and right edges in the overlay's local x) on the phone only (never in the export copy), and
+  `UrbanLayoutLook.map_title_place` then scales the default-sized title down to fit it, wraps it at its words from `TITLE_MIN_PX`
+  (`TITLE_WRAP_FLAGS`, ADAPTIVE: a break inside a word only when that one word is wider than the line), wraps a user-sized title
+  at the screen's width without scaling it, and slides it into the screen's span, never past the town's far edge. The draw is the
+  same `draw_string` at an integer size under the overlay's `1 / k` transform as before, so the lettering is rasterised at the drawn
+  size, not a scaled texture (1:1 crops in the evidence folder). On 393 the title was 512 x 50 px from x = -231 and is now two
+  lines, 224 x 68 px from x = 12; on 450 it was 599 x 58 px from x = -266 and is one line, 411 x 39 px from x = 12.
+  `tools/town_title_drive.gd` on the phone, `--fresh`: edit leg **29 checks, 0 failures** and reopen **13 / 0** on 393 and on 450 (before:
+  7 failures, T0b, T1, T2, T2c, T2d, T3a, T4a). New T0c: the whole title inside the screen's width (T0b alone read one point a
+  quarter in, which a panned 512 px title still satisfied: the first three mutants survived it; T0c also keeps the 12 px margins, which the
+  wrap mutant needed). Mutants, scratch copy, all red: view key
+  dropped, the min-size wrap dropped, the slide dropped (see the evidence README for the runs).
+- **Tablet T0b (item (e)) was the drive, not the title.** The title sits at the top-left of the town's box, a few px above the
+  reachable map on 1700 x 1000 (box y 164, map from 188). The ruling keeps desktop and tablet unchanged, so the drive now pans the
+  map by one real drag (`_bring_title_into_reach`, not on the phone) before T0b: tablet edit 27 / 0, reopen 12 / 0. Before and after
+  frames of the tablet (1684 x 1000) and desktop (1600 x 900) are **pixel-identical** outside the bottom timing readout, which
+  prints a duration; the desktop drive's T2, T2c and T2d fail the same way before and after (a drag at (590, 221) moves nothing),
+  a separate pre-existing finding for `OUTSTANDING_WORK.md`. Evidence: `docs/evidence/phone-strip-title-2026-12-12/`.
 
 ### Raised landmarks drive: triage of failure (d) (2026-12-09)
 

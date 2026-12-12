@@ -11890,6 +11890,12 @@ func _town_title_layout(s: Dictionary, layout: Dictionary) -> Dictionary:
 	## drawn in this control's local space, which the camera scales. Without it the title never drew on the live map.
 	var out := layout.duplicate()
 	out["title_k"] = maxf(_camera_zoom, 0.001)
+	## Ruling JY item 3: on the phone the title is fitted to the screen's width (`UrbanLayoutLook.map_title_place`'s `title_view_x`, in
+	## this control's local x: the screen's left and right edges through the camera). Not in the export copy, whose tiles are
+	## not the screen, and not on the tablet or desktop, whose map is wider than any title.
+	if DccTheme.is_phone() and not _export_mode:
+		var to_local := get_global_transform_with_canvas().affine_inverse()
+		out["title_view_x"] = Vector2((to_local * Vector2.ZERO).x, (to_local * Vector2(get_viewport_rect().size.x, 0.0)).x)
 	## Ruling JK item 2: the title of a settlement whose name the Label tool holds glows (`UrbanLayoutLook._draw_map_title`).
 	## The town layer is drawn every frame (`_draw_mid_layer`), so it needs no build key.
 	if _label_key_selected(String(nrow.get("key", ""))):

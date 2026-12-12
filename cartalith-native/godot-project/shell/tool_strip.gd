@@ -6,7 +6,8 @@ extends PanelContainer
 ##           opens the tool fan), a one-line hint, and one 44 dp button that disarms (X) or, from Inspect, re-arms
 ##           the tool that Inspect replaced;
 ##   row 2   the tool's main options as chips, then Commit and Discard where the tool drafts. Row 2 is absent while
-##           it has nothing to say (Inspect, and every tool with neither an option nor a draft).
+##           it has nothing to say (Inspect, and every tool with neither an option nor a draft), and, for the tools in
+##           `SHEET_HOLDS_OPTIONS` (Sculpt), while the sheet stands at "half" (Ruling JY item 2).
 ##
 ## ## It replaces the pill, and it does not copy anything
 ##
@@ -56,6 +57,15 @@ const POLL_S := 0.25
 ## 940 x 260 px at 2340 x 1080), so it is centred at this width instead. A labelled judgement: wide enough for a
 ## chip, a hint, three option chips and the two verbs on one or two rows.
 const MAX_W_DP := 560.0
+
+## Ruling JY item 2 (owner, 2026-12-12): the tools whose option row (row 2) the strip leaves out while the phone's sheet stands
+## at "half" in portrait. At "half" the sheet's body already draws the tool's full options (the SCULPT category's brush
+## controls and its Commit and Discard), so a second copy in the strip only took the map: 148 px of strip on a 393 x 852
+## screen left a 157 px map band with the navpad row in its lower third (`STATUS.md`, "Phone navpad with a drawing tool
+## armed"). The chip row stays; the options come back at "peek", where the sheet's body is hidden and the strip is the only
+## home for them. Only tools whose options the sheet really holds are listed; every other tool keeps its row at every
+## detent (a tool that is not listed must never lose its Commit to a sheet that does not draw it).
+const SHEET_HOLDS_OPTIONS := ["sculpt"]
 
 ## What each tool's strip says, one short line. The words are this file's own (a labelled judgement, the way a
 ## status line is worded); the strings only describe what the tool's existing handlers do. An id this table does
@@ -181,6 +191,9 @@ func setup(app_ref, fan_ref, host: Control) -> void:
 	resized.connect(func() -> void: app.phone_insets_changed.emit())
 	if app.has_signal("tool_armed"):
 		app.tool_armed.connect(func(_id: String) -> void: refresh())
+	## Ruling JY item 2: a sheet detent change shows or hides the option row (`_options_in_sheet`).
+	if app.has_signal("phone_detent_changed"):
+		app.phone_detent_changed.connect(func(_det: String) -> void: refresh())
 	## MS-1 S4.3: wired one idle frame later. On a cold boot the shell builds this strip from `DccShell._ready()`,
 	## BEFORE `DccApp._ready()` creates the bridge, so `app.bridge` is null here and the two connections were never
 	## made (measured: 0 receivers after a cold phone boot, 1 after a remount, where the bridge exists), leaving a
@@ -311,6 +324,13 @@ func _verbs() -> Dictionary:
 	return {}
 
 
+## True while tool `id`'s options are drawn by the phone's sheet and so left out of the strip: the sheet is at "half" in
+## portrait (landscape's docked sheet has no half-height body over the map) and `id` is in `SHEET_HOLDS_OPTIONS`. Never true
+## at "peek", where the sheet's body is hidden: that is the user's way back to the options.
+func _options_in_sheet(id: String) -> bool:
+	return id in SHEET_HOLDS_OPTIONS and app.phone_detent() == "half" and not app.phone_is_landscape()
+
+
 ## The change signature `_process` polls: armed tool, the verbs' `can` and `count`, and each option's value text.
 func _signature() -> String:
 	var parts: Array = [String(app.armed_tool)]
@@ -366,7 +386,8 @@ func refresh() -> void:
 		_discard.accessibility_name = "Discard"
 		_discard.pressed.connect(_run_verb.bind(v["discard"]))
 		_flow.add_child(_discard)
-	_flow.visible = _flow.get_child_count() > 0
+	## The chips are still built (the signature and `debug_state()` read them) and only the row is left out of the layout.
+	_flow.visible = _flow.get_child_count() > 0 and not _options_in_sheet(id)
 	_fill_pin_recents(id)
 	## No `reset_size()`: it sets the size to the MINIMUM and drops the anchors' width (the strip came out 567 px wide
 	## and 510 tall at 1080 x 2340). The offsets own the size; the container grows it upward when a row appears.

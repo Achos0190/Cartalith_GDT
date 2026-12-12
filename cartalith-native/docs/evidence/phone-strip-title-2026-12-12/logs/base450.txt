@@ -1,0 +1,25 @@
+completed 
+form phone canvas (450.0, 975.0)
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+start armed=false detent=peek: navpad [P: (282.0, 650.0), S: (156.0, 48.0)] visible=true latch=false; strip [P: (13.0, 717.0), S: (424.0, 56.0)] reserve 67.0; host [P: (0.0, 0.0), S: (450.0, 975.0)] insets { "left": 0.0, "top": 92.0, "right": 0.0, "bottom": 200.0, "scale": 1.09223300970874 }; band 92..717 centre (225.0, 404.5)
+ok    N2 start the row's bottom is within 40 px above the strip  -- gap 19.0
+ok    N3 start the row is not on the visible map's centre  -- [P: (282.0, 650.0), S: (156.0, 48.0)] vs (225.0, 404.5)
+ok    N4 start the row does not overlap the strip  -- [P: (282.0, 650.0), S: (156.0, 48.0)] vs [P: (13.0, 717.0), S: (424.0, 56.0)]
+ok    T0a the GENERATE sheet offers the Sculpt category
+ok    T0 the Sculpt category shows its feature chips
+ok    T0b the Sculpt tool is armed  -- sculpt
+ok    the sheet is at half  -- half
+half armed=true detent=half: navpad [P: (223.0, 224.0), S: (215.0, 48.0)] visible=true latch=true; strip [P: (13.0, 291.0), S: (424.0, 160.0)] reserve 171.0; host [P: (0.0, 0.0), S: (450.0, 975.0)] insets { "left": 0.0, "top": 92.0, "right": 0.0, "bottom": 522.0, "scale": 1.09223300970874 }; band 92..291 centre (225.0, 191.5)
+ok    N1 half the navpad row is shown
+ok    N2 half the row's bottom is within 40 px above the strip  -- gap 19.0
+ok    N3 half the row is not on the visible map's centre  -- [P: (223.0, 224.0), S: (215.0, 48.0)] vs (225.0, 191.5)
+ok    N4 half the row does not overlap the strip  -- [P: (223.0, 224.0), S: (215.0, 48.0)] vs [P: (13.0, 291.0), S: (424.0, 160.0)]
+full armed=true detent=full: navpad [P: (223.0, 56.26213), S: (215.0, 48.0)] visible=false latch=true; strip [P: (0.0, 0.0), S: (0.0, 0.0)] reserve 0.0; host [P: (0.0, 0.0), S: (450.0, 975.0)] insets { "left": 0.0, "top": 92.0, "right": 0.0, "bottom": 835.0, "scale": 1.09223300970874 }; band 92..105 centre (225.0, 98.5)
+peek armed=true detent=peek: navpad [P: (223.0, 546.0), S: (215.0, 48.0)] visible=true latch=true; strip [P: (13.0, 613.0), S: (424.0, 160.0)] reserve 171.0; host [P: (0.0, 0.0), S: (450.0, 975.0)] insets { "left": 0.0, "top": 92.0, "right": 0.0, "bottom": 200.0, "scale": 1.09223300970874 }; band 92..613 centre (225.0, 352.5)
+ok    N2 peek the row's bottom is within 40 px above the strip  -- gap 19.0
+ok    N3 peek the row is not on the visible map's centre  -- [P: (223.0, 546.0), S: (215.0, 48.0)] vs (225.0, 352.5)
+ok    N4 peek the row does not overlap the strip  -- [P: (223.0, 546.0), S: (215.0, 48.0)] vs [P: (13.0, 613.0), S: (424.0, 160.0)]
+navpad anchor drive (phone): 17 checks, 0 failure(s)
+exit 0

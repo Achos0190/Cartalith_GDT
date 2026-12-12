@@ -110,6 +110,13 @@ const TITLE_FIT_SHARE := 0.80
 ## The map's town layer and the export draw a title only when the town is at least this many pixels wide: below it
 ## the lettering would be a smudge, or larger than the town. Judgement.
 const TITLE_MIN_BOX_PX := 480.0
+## Ruling JY item 3 (owner, 2026-12-12): the gap kept between a phone title and the screen's left and right edges, in screen px.
+## 12 px is the strip's own side margin (`ToolStrip.EDGE_DP`), so the title and the chrome under it share one edge. Judgement.
+const TITLE_VIEW_MARGIN_PX := 12.0
+## `draw_multiline_string`'s break flags for a wrapped phone title: the default's mandatory and word breaks, plus ADAPTIVE, which
+## breaks inside a word only when that one word is wider than the line, so a name wider than the screen still wraps. (Plain
+## GRAPHEME_BOUND broke "...LVELRES" / "T" at the last letter that fitted: measured 2026-12-12.)
+const TITLE_WRAP_FLAGS := TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
 ## The bundled title face: Cinzel (a variable-weight serif display face by the Cinzel Project Authors,
 ## SIL Open Font License 1.1). Source: https://github.com/google/fonts/tree/main/ofl/cinzel , licence text
 ## https://github.com/google/fonts/blob/main/ofl/cinzel/OFL.txt (also `fonts/Cinzel-OFL.txt`, verbatim), page
@@ -469,8 +476,9 @@ static func title_fit_size(text: String, want: float, max_w: float) -> float:
 ## it covered (the stroke included), so a caller can place something beside it or assert on it.
 ## `k` (default 1.0) is the scale of `ci`'s local space over screen px (the map's camera zoom, see `map_title_place`): `size` is
 ## screen px, `top_left` and the returned rect are local, and the text is drawn through a `1 / k` transform about `top_left`.
+## `wrap_w` (screen px, default 0.0 = one line) wraps the text at that width (Ruling JY item 3: a phone title wider than the screen).
 static func _draw_title_at(ci: CanvasItem, text: String, top_left: Vector2, size: float, alpha: float, k: float = 1.0,
-		glow := false) -> Rect2:
+		glow := false, wrap_w := 0.0) -> Rect2:
 	var f := title_font()
 	var stroke := title_stroke_px(size)
 	var isz := int(size)
@@ -479,16 +487,31 @@ static func _draw_title_at(ci: CanvasItem, text: String, top_left: Vector2, size
 		ci.draw_set_transform(top_left, 0.0, Vector2(1.0 / k, 1.0 / k))
 		origin = Vector2.ZERO
 	var base := origin + Vector2(stroke * 0.5, f.get_ascent(isz) + stroke * 0.5)
-	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz).x
+	var dims := title_dims(text, size, wrap_w)
 	if glow:   ## Ruling JK item 2: the selected name's glow, behind its stroke (`_draw_map_title` passes it).
 		DccTheme.draw_label_glow(ci, f, base, text, isz, int(stroke))
-	ci.draw_string_outline(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz, int(stroke),
-		Color(TITLE_STROKE.r, TITLE_STROKE.g, TITLE_STROKE.b, alpha))
-	ci.draw_string(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz,
-		Color(TITLE_FILL.r, TITLE_FILL.g, TITLE_FILL.b, alpha))
+	var stroke_col := Color(TITLE_STROKE.r, TITLE_STROKE.g, TITLE_STROKE.b, alpha)
+	var fill_col := Color(TITLE_FILL.r, TITLE_FILL.g, TITLE_FILL.b, alpha)
+	if wrap_w > 0.0:
+		ci.draw_multiline_string_outline(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, wrap_w, isz, -1, int(stroke), stroke_col, TITLE_WRAP_FLAGS)
+		ci.draw_multiline_string(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, wrap_w, isz, -1, fill_col, TITLE_WRAP_FLAGS)
+	else:
+		ci.draw_string_outline(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz, int(stroke), stroke_col)
+		ci.draw_string(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz, fill_col)
 	if not is_equal_approx(k, 1.0):
 		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	return Rect2(top_left, Vector2(w + stroke, f.get_height(isz) + stroke) / k)
+	return Rect2(top_left, dims / k)
+
+
+## The screen-px size a title drawn by [method _draw_title_at] covers, stroke included: one line (`wrap_w` 0.0) or wrapped at `wrap_w`.
+## The one measure the draw, the returned rect and `map_title_place` share, so a wrapped title's box is what is on screen.
+static func title_dims(text: String, size: float, wrap_w := 0.0) -> Vector2:
+	var f := title_font()
+	var isz := int(size)
+	var stroke := title_stroke_px(size)
+	if wrap_w > 0.0:
+		return f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wrap_w, isz, -1, TITLE_WRAP_FLAGS) + Vector2(stroke, stroke)
+	return Vector2(f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz).x + stroke, f.get_height(isz) + stroke)
 
 
 ## The City Viewer's title (CL-8): the layout's title at the top-left of `town_rect` (the town's box in canvas
@@ -526,7 +549,7 @@ static func _draw_map_title(ci: CanvasItem, layout: Dictionary, to_screen: Calla
 	var place := map_title_place(layout, to_screen)
 	if not place.is_empty():
 		_draw_title_at(ci, String(place["text"]), place["top_left"], float(place["size"]), alpha, float(place["k"]),
-			bool(layout.get("title_glow", false)))
+			bool(layout.get("title_glow", false)), float(place["wrap_w"]))
 
 
 ## Where [method _draw_map_title] puts the title and how big, as `{text, size, top_left, rect}` (`rect` is the stroke-inclusive
@@ -561,21 +584,42 @@ static func map_title_place(layout: Dictionary, to_screen: Callable) -> Dictiona
 	var k := maxf(float(layout.get("title_k", 1.0)), 0.001)
 	if (hi.x - lo.x) * k < TITLE_MIN_BOX_PX:
 		return {}
+	## Ruling JY item 3 (owner, 2026-12-12): `title_view_x` (`Vector2(left, right)` in `to_screen`'s own space, set only on the phone by
+	## `MapOverlay._town_title_layout`) is the span of the screen the title may use. The town's box must be 480 px wide before a
+	## title draws, wider than a 393 px phone, so the box's left corner is off screen and a 512 px title started at x = -231. With
+	## the key the default-sized title is fitted to the screen's width (scaled down to `TITLE_MIN_PX`, then wrapped at its words
+	## below that) and slid into the screen's span, but never past the town's far edge. Without it nothing changes.
+	var view_w := 0.0
+	var view_x := Vector2.ZERO
+	if layout.has("title_view_x"):
+		view_x = layout["title_view_x"]
+		view_w = (view_x.y - view_x.x) * k - 2.0 * TITLE_VIEW_MARGIN_PX - TITLE_STROKE_MAX_PX
 	var size: float
+	var wrap_w := 0.0
 	if layout.has("title_px"):
 		size = maxf(1.0, float(layout["title_px"]))
 	else:
-		size = title_fit_size(text, clampf((hi.x - lo.x) * k * TITLE_BOX_SIZE_SHARE, TITLE_MIN_PX, TITLE_MAX_PX),
-			(hi.x - lo.x) * k * TITLE_FIT_SHARE)
+		var fit_w := (hi.x - lo.x) * k * TITLE_FIT_SHARE
+		if view_w > 0.0:
+			fit_w = minf(fit_w, view_w)
+		size = title_fit_size(text, clampf((hi.x - lo.x) * k * TITLE_BOX_SIZE_SHARE, TITLE_MIN_PX, TITLE_MAX_PX), fit_w)
 		if size <= 0.0:
-			return {}
-	var f := title_font()
-	var stroke := title_stroke_px(size)
-	var dims := Vector2(f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size)).x + stroke, f.get_height(int(size)) + stroke) / k
+			if view_w <= 0.0:
+				return {}
+			size = TITLE_MIN_PX   ## even the smallest single line is wider than the screen: it wraps below
+	## A line wider than the screen wraps there: the smallest default size above, and a size the user chose (`title_px`), which is
+	## theirs and is not scaled.
+	if view_w > 0.0 and wrap_w == 0.0 and title_dims(text, size).x - title_stroke_px(size) > view_w:
+		wrap_w = view_w
+	var dims := title_dims(text, size, wrap_w) / k
 	var top_left := lo + Vector2(6.0, 6.0) / k
 	if layout.has("title_center"):
 		top_left = Vector2(layout["title_center"]) - dims / 2.0
-	return {"text": text, "size": size, "top_left": top_left, "rect": Rect2(top_left, dims), "k": k}
+	elif view_w > 0.0:
+		var m := TITLE_VIEW_MARGIN_PX / k
+		var x := minf(maxf(top_left.x, view_x.x + m), view_x.y - m - dims.x)
+		top_left.x = minf(x, maxf(top_left.x, hi.x - 6.0 / k - dims.x))   ## on screen first, and never past the town's own far edge
+	return {"text": text, "size": size, "top_left": top_left, "rect": Rect2(top_left, dims), "k": k, "wrap_w": wrap_w}
 
 
 ## The town's box in model metres: the wall ring's bounding box, else the buildings', else the whole site box.

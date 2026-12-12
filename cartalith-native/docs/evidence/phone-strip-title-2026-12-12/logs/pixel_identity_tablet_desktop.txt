@@ -1,0 +1,7 @@
+tablet 01_title (1684, 1000): map area (all rows above the bottom 40 px timing readout) diff bbox = None; full-frame diff bbox = (123, 979, 1425, 987)
+tablet 03_moved (1684, 1000): map area (all rows above the bottom 40 px timing readout) diff bbox = None; full-frame diff bbox = (123, 979, 1425, 987)
+tablet 04_resized (1684, 1000): map area (all rows above the bottom 40 px timing readout) diff bbox = None; full-frame diff bbox = (123, 979, 1425, 987)
+desktop 01_title (1600, 900): map area (all rows above the bottom 40 px timing readout) diff bbox = None; full-frame diff bbox = (98, 884, 1381, 891)
+desktop 02_selected (1600, 900): map area (all rows above the bottom 40 px timing readout) diff bbox = None; full-frame diff bbox = (98, 884, 1381, 891)
+desktop 03_moved (1600, 900): map area (all rows above the bottom 40 px timing readout) diff bbox = None; full-frame diff bbox = (98, 884, 1381, 891)
+desktop 04_resized (1600, 900): map area (all rows above the bottom 40 px timing readout) diff bbox = None; full-frame diff bbox = (98, 884, 1381, 891)

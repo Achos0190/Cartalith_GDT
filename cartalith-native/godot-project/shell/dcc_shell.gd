@@ -21,6 +21,9 @@ signal workspace_changed(id: String)
 ## anywhere in this project (grep, 2026-10-12) -- intent unverified; do not rely on it
 ## firing.
 signal tool_changed(tool_id: String)
+## Ruling JY item 2: fires at the end of every phone sheet detent change, with the new detent (`"peek"`, `"half"`, `"full"`), so
+## the armed-tool strip can show its option row only where the sheet's body does not (`ToolStrip.refresh`).
+signal phone_detent_changed(det: String)
 signal phone_insets_changed()  ## §13: fires whenever a rotation changes where
 	## the phone chrome's edges sit, so `ViewportHost`'s own corner chrome
 	## (built and owned by `app.gd`, not this file) can re-read `phone_content_insets()`.
@@ -10093,6 +10096,7 @@ func _set_phone_detent(det: String, animate: bool = true) -> void:
 	_refresh_phone_map_row()
 	_sync_dom_host_visible()
 	_snap_phone_sheet(animate)
+	phone_detent_changed.emit(det)   ## after the snap, so a listener reading the strip's reserve sees the new layout's inputs
 
 ## The prototype's `_snapSheet()`: writes the current detent's height onto the
 ## sheet, and does nothing at all in landscape.

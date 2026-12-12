@@ -1,0 +1,18 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=reopen
+ok    setup: the earlier phase left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_483920
+ok    R0 the saved world is open again  -- C:/cw/ph_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_483920.ctl
+ok    R1a the name's row survived the save with its edits  -- { "x": 200.981336805556, "y": 39.7239583333333, "text": "Saesaesilvelrest", "angle": 0.0, "arc": 0.0, "size": 48.0, "size_mode": "fixed", "font": "Georgia, serif", "color": "#a9adb0", "weight": 0.0, "key": "settlement|Saesaesilvelrest|200.40|41.67", "class": "settlement", "hidden": false, "edited": true }
+   zoom_to_town 5: layout true, in draw list true, alpha 1.0, town box width ~14 px (title needs 480), zoom 64.0
+ok    R1 zoomed in on the town, its plan draws a title
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    R2 the title is drawn centred where it was dropped, after reopening  -- [P: (66.15039, 185.1953), S: (426.0, 205.0)], wanted centre (279.1504, 287.6953)
+ok    R2b ... with its lettering on screen  -- 5491 px
+ok    R3 a click on the reopened title selects the name  -- selected 'settlement|Saesaesilvelrest|200.40|41.67'
+town title drive (phone, reopen): 13 checks, 0 failure(s)
+exit 0

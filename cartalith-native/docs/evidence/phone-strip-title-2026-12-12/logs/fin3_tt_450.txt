@@ -1,0 +1,38 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=
+ok    boot: the worlds list shows + NEW WORLD
+ok    setup: a 40 km world exists  -- (256, 164)
+ok    setup: settlements with a name row exist
+   zoom_to_town 2: layout false, in draw list false, alpha 1.0, town box width ~-1 px (title needs 480), zoom 64.0
+   candidate 2 'Ghalbahrghaltazdune': title drawn false at zoom 64.0
+   zoom_to_town 5: layout true, in draw list true, alpha 1.0, town box width ~14 px (title needs 480), zoom 64.0
+   candidate 5 'Saesaesilvelrest': title drawn true at zoom 64.0
+ok    setup: zoomed in on Saesaesilvelrest until its town plan draws a title  -- zoom 64.0
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   town 5 'Saesaesilvelrest', key 'settlement|Saesaesilvelrest|200.40|41.67', title box [P: (12.0, 182.3945), S: (411.0, 39.0)], map area [P: (24.0, 24.0), S: (402.0, 660.0)]
+ok    T0 the title is drawn (cream lettering under its box)  -- 774 px
+ok    T0b ... its text is in the reachable map, clear of the controls  -- [P: (12.0, 182.3945), S: (411.0, 39.0)] in [P: (24.0, 24.0), S: (402.0, 660.0)]
+ok    T0c ... and the whole title lies inside the phone's screen width  -- [P: (12.0, 182.3945), S: (411.0, 39.0)] on a 450 px screen
+ok    T1 a click on the title selects the settlement's name  -- selected 'settlement|Saesaesilvelrest|200.40|41.67', wanted 'settlement|Saesaesilvelrest|200.40|41.67'
+ok    T1b ... and starts no New label, and does not select the pin  --  {  }
+ok    T2 a drag on the title moves the name  -- 200.404000 -> 200.981336805556
+ok    T2b ... the map did not pan  -- (0.0, 0.0)
+ok    T2c ... and the title is drawn centred where it was dropped  -- [P: (73.65039, 268.1953), S: (411.0, 39.0)], dropped at (279.15, 287.6945)
+ok    T2d ... with its lettering on screen there, and little left at the old place  -- 897 at the new box, 0 at the old
+ok    T3a the form has a size slider
+ok    T3 dragging the size slider resizes the name  -- 13.000000 -> 48.000000
+ok    T3b ... and the title is drawn at that size (its height follows the slider, not the town's width)  -- 39.000000 -> 205.000000 px high; slider 13.000000 -> 48.000000
+ok    T4a the form's Hide button is on screen
+ok    T4 Hide hides the name, and the town draws no title
+ok    T4b ... no lettering where it stood  -- 0 px
+ok    T4c the form now offers Show  -- SHOW
+ok    T4d Show brings the title back, where it was  -- [P: (66.15039, 185.1953), S: (426.0, 205.0)] vs [P: (66.15039, 185.1953), S: (426.0, 205.0)]
+ok    save: File > Save project opens
+ok    setup: the save dialog points at the scratch app storage
+ok    save: the save dialog offers Save
+ok    save: the world is saved  -- C:/cw/ph_root/appdata/Godot/app_userdata/cartalith_drive_scratch/world_483920.ctl
+town title drive (phone, edit): 29 checks, 0 failure(s)
+exit 0

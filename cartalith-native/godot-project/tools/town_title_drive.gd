@@ -485,6 +485,24 @@ func _pan_to_nearest_name() -> void:
 	await _ctx.wait(0.8)
 
 
+## Ruling JY item 3 (2026-12-12; the tablet's T0b, `OUTSTANDING_WORK.md` item (e)): the title sits at the top-left of the town's
+## box, which a town centred on the screen can put a few pixels above the reachable map, under the app bar. The tablet and the
+## desktop draw it where they always did (their frames are unchanged), so what moves is the map, as a person would: a drag on
+## empty map (the Label tool pans) brings the title's text into the reachable map and clear of the controls. Does nothing
+## when it is already there (the phone, whose title is now fitted to the screen), and at most two drags.
+func _bring_title_into_reach(i: int) -> void:
+	for _n in 2:
+		var box := _title_box(i)
+		var at := _on_text(box)
+		var area := _map_area()
+		if box.size.x <= 0.0 or (area.has_point(at) and _free_at(at, _chrome_rects())):
+			return
+		var want := Vector2(clampf(at.x, area.position.x + 40.0, area.end.x - 40.0), area.position.y + area.size.y * 0.3)
+		var from := area.get_center() + Vector2(0.0, area.size.y * 0.3)
+		await _drag(from, from + (want - at), 12)
+		await _ctx.wait(0.8)
+
+
 ## Another drawn settlement name in the reachable map, or {}.
 func _other_drawn(key: String) -> Dictionary:
 	var area := _map_area()
@@ -674,6 +692,8 @@ func _edit_leg() -> void:
 	if _form == "phone":
 		await _sheet_to("peek")
 	var key := String(_row(i).get("key", ""))
+	if _form != "phone":   # the phone's title is fitted to the screen (T0c); a pan there would hide a title that is not
+		await _bring_title_into_reach(i)
 	var box := _title_box(i)
 	_log("   town %d '%s', key '%s', title box %s, map area %s" % [i, orig, key, str(box), str(_map_area())])
 	var img0: Image = await _grab("01_title")
@@ -681,6 +701,14 @@ func _edit_leg() -> void:
 	_check("T0 the title is drawn (cream lettering under its box)", ink0 > 40, "%d px" % ink0)
 	_check("T0b ... its text is in the reachable map, clear of the controls", _map_area().has_point(_on_text(box)) and _free_at(_on_text(box), _chrome_rects()),
 		"%s in %s" % [str(box), str(_map_area())])
+	if _form == "phone":
+		# Ruling JY item 3: T0b reads one point a quarter in, which a title 512 px wide on a 393 px screen can still satisfy
+		# once the map is panned (the 2026-12-12 mutants survived it), so the whole box must lie inside the screen's width,
+		# less `UrbanLayoutLook.TITLE_VIEW_MARGIN_PX` (12) each side less one px of rounding (a title that merely slid into the
+		# screen with no wrap measured 3..381 on 393 and passed a bare 0..393 test).
+		var vw := _vp.get_visible_rect().size.x
+		var m: float = load(LOOK).TITLE_VIEW_MARGIN_PX - 1.0
+		_check("T0c ... and the whole title lies inside the phone's screen width, margins kept", box.position.x >= m and box.end.x <= vw - m, "%s on a %d px screen" % [str(box), int(vw)])
 	var n_labels0: int = _bridge.label_list().size()
 	# T1: a click on the title's text selects the name
 	await _tap(_on_text(box))

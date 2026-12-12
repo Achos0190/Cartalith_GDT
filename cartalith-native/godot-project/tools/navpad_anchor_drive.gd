@@ -9,6 +9,10 @@ extends "res://tools/stale_cue_drive.gd"
 ##   N2 the row's bottom is at most `NEAR_PX` above the strip's top (it rides the strip, not the band's middle);
 ##   N3 the row does not cover the centre of the map a person sees (the band between the app bar and the strip);
 ##   N4 the row does not overlap the strip.
+## Ruling JY item 2 (owner, 2026-12-12) adds the strip's own checks for Sculpt: at "half" the strip is the SCULPT chip's row
+## alone (S1), the map band between the app bar and the strip is at least `HALF_BAND_MIN_PX` tall (S2), at "peek" the options
+## are back (S3) and a real tap on the brush's plus changes the brush (S4), and lowering from half to peek and raising again
+## hides and shows them again (S5).
 ## At "full" the band is one tap target tall: N2-N4 are read only if the row is visible there.
 ## Extends `stale_cue_drive.gd` for its real-input helpers (`_boot`, `_new_world`, `_sheet_to`, `_tap`, `_entries`).
 ## Run: python -I cartalith-native/tools/fennara_drive.py GODOT --shell phone|phone_393 res://tools/navpad_anchor_drive.gd
@@ -18,6 +22,22 @@ extends "res://tools/stale_cue_drive.gd"
 ## `NAVPAD_GAP` (8 px) above the higher of the coordinate readout and the strip, and the readout is one text line
 ## (~20 px), so a row that rides the strip ends within ~30 px of it; the failing layout put it 115 px above.
 const NEAR_PX := 40.0
+## The least map band (px, app bar to strip) the phone keeps at "half" with Sculpt armed. Measured 2026-12-09 on this drive
+## with the two-row strip: 157 px on 393 x 852 and 199 px on 450 x 975 (`navpad-anchor-2026-12-09/README.md`); the strip
+## without its option rows gives back about 90 px (measured 2026-12-12, `navpad-strip-2026-12-12/`), so 230 is a floor the old
+## layout failed on both phones and the new one clears. A judgement set between the two measurements.
+const HALF_BAND_MIN_PX := 230.0
+
+
+## The texts of the strip's visible buttons and labels.
+func _strip_texts(strip: Control) -> Array:
+	var out: Array = []
+	if strip == null or not strip.is_visible_in_tree():
+		return out
+	for c in strip.find_children("*", "Control", true, false):
+		if (c as Control).is_visible_in_tree() and (c is Button or c is Label):
+			out.append(str(c.get("text")))
+	return out
 
 
 ## The row, the strip and the map band, measured, then N1-N4. `det` names the detent for the log.
@@ -40,6 +60,15 @@ func _measure(det: String, armed: bool) -> void:
 			if (c as Control).is_visible_in_tree() and (c is Button or c is Label):
 				_log("   strip child %s '%s' %s" % [c.get_class(), str(c.get("text")).left(24), str(DriveCtx.rect_of(c))])
 	await _shot("%s_%s" % [det, "armed" if armed else "inspect"])
+	if armed and det == "half":
+		_log("   MAP LEFT at half: band %.0f px (top %.0f, strip top %.0f)" % [bot - top, top, bot])
+		_check("S2 half the map band is at least %.0f px" % HALF_BAND_MIN_PX, bot - top >= HALF_BAND_MIN_PX, "%.0f" % (bot - top))
+		# the chip row's hint is the positive control: a strip that is gone or empty would pass the second test alone
+		var shown := _strip_texts(strip)
+		_check("S1 half the strip shows the tool chip's row only (no Commit, Discard or brush chips)",
+			shown.any(func(t): return str(t).begins_with("Drag to sculpt"))
+			and shown.filter(func(t): return t == "Commit" or t == "Discard" or t.begins_with("Brush size") or t == "+" or t == "\u2212").is_empty(),
+			str(shown))
 	if det == "half":
 		_check("N1 %s the navpad row is shown" % det, pad.is_visible_in_tree())
 	if not pad.is_visible_in_tree() or sr.size.y <= 0.0:
@@ -100,4 +129,20 @@ func run(ctx) -> void:
 	await _measure("full", true)
 	await _sheet_to("peek")
 	await _measure("peek", true)
+	var strip: Control = _app.get("_tool_strip")
+	var txt := _strip_texts(strip)
+	_check("S3 peek the strip offers Brush size, Commit and Discard again", txt.has("Commit") and txt.has("Discard") and txt.any(func(t): return str(t).begins_with("Brush size")), str(txt))
+	var before := str(txt.filter(func(t): return str(t).begins_with("Brush size")))
+	var plus := await _wait_entry(func(e): return e["class"] == "Button" and str(e["text"]) == "+" and e["rect"][1] > _vp.get_visible_rect().size.y * 0.5, 5.0)
+	if plus.is_empty():
+		_check("S4 the brush's plus is on screen at peek", false)
+	else:
+		await _tap(_centre(plus))
+		await _ctx.wait(0.8)
+		var after := str(_strip_texts(strip).filter(func(t): return str(t).begins_with("Brush size")))
+		_check("S4 a tap on the plus changes the brush size", after != before, "%s -> %s" % [before, after])
+	await _sheet_to("half")
+	_check("S5 back at half the options are hidden again", _strip_texts(strip).filter(func(t): return str(t) == "Commit").is_empty(), str(_strip_texts(strip)))
+	await _sheet_to("peek")
+	_check("S5b ... and shown again at peek", _strip_texts(strip).has("Commit"), str(_strip_texts(strip)))
 	_log("navpad anchor drive (%s): %d checks, %d failure(s)" % [_form, _checks, _fails])

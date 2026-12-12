@@ -1,0 +1,32 @@
+completed 
+form phone canvas (393.0, 852.0)
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+start armed=false detent=peek: navpad [P: (238.0, 549.0), S: (143.0, 44.0)] visible=true latch=false; strip [P: (12.0, 611.0), S: (369.0, 52.0)] reserve 62.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 187.0, "scale": 1.0 }; band 84..611 centre (196.5, 347.5)
+ok    N2 start the row's bottom is within 40 px above the strip  -- gap 18.0
+ok    N3 start the row is not on the visible map's centre  -- [P: (238.0, 549.0), S: (143.0, 44.0)] vs (196.5, 347.5)
+ok    N4 start the row does not overlap the strip  -- [P: (238.0, 549.0), S: (143.0, 44.0)] vs [P: (12.0, 611.0), S: (369.0, 52.0)]
+ok    T0a the GENERATE sheet offers the Sculpt category
+ok    T0 the Sculpt category shows its feature chips
+ok    T0b the Sculpt tool is armed  -- sculpt
+ok    the sheet is at half  -- half
+half armed=true detent=half: navpad [P: (184.0, 275.0), S: (197.0, 44.0)] visible=true latch=true; strip [P: (12.0, 337.0), S: (369.0, 52.0)] reserve 62.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 461.0, "scale": 1.0 }; band 84..337 centre (196.5, 210.5)
+   MAP LEFT at half: band 253 px (top 84, strip top 337)
+ok    S2 half the map band is at least 230 px  -- 253
+ok    S1 half the strip shows the tool chip's row only (no Commit, Discard or brush chips)  -- ["Drag to sculpt Â· Commit bakes the draft", "âœ•"]
+ok    N1 half the navpad row is shown
+ok    N2 half the row's bottom is within 40 px above the strip  -- gap 18.0
+ok    N3 half the row is not on the visible map's centre  -- [P: (184.0, 275.0), S: (197.0, 44.0)] vs (196.5, 210.5)
+ok    N4 half the row does not overlap the strip  -- [P: (184.0, 275.0), S: (197.0, 44.0)] vs [P: (12.0, 337.0), S: (369.0, 52.0)]
+full armed=true detent=full: navpad [P: (184.0, 50.0), S: (197.0, 44.0)] visible=false latch=true; strip [P: (0.0, 0.0), S: (0.0, 0.0)] reserve 0.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 724.0, "scale": 1.0 }; band 84..96 centre (196.5, 90.0)
+peek armed=true detent=peek: navpad [P: (184.0, 453.0), S: (197.0, 44.0)] visible=true latch=true; strip [P: (12.0, 515.0), S: (369.0, 148.0)] reserve 158.0; host [P: (0.0, 0.0), S: (393.0, 852.0)] insets { "left": 0.0, "top": 84.0, "right": 0.0, "bottom": 187.0, "scale": 1.0 }; band 84..515 centre (196.5, 299.5)
+ok    N2 peek the row's bottom is within 40 px above the strip  -- gap 18.0
+ok    N3 peek the row is not on the visible map's centre  -- [P: (184.0, 453.0), S: (197.0, 44.0)] vs (196.5, 299.5)
+ok    N4 peek the row does not overlap the strip  -- [P: (184.0, 453.0), S: (197.0, 44.0)] vs [P: (12.0, 515.0), S: (369.0, 148.0)]
+ok    S3 peek the strip offers Brush size, Commit and Discard again  -- ["Drag to sculpt Â· Commit bakes the draft", "âœ•", "âˆ’", "Brush size 32 px", "+", "Commit", "Discard"]
+ok    S4 a tap on the plus changes the brush size  -- ["Brush size 32 px"] -> ["Brush size 42 px"]
+ok    S5 back at half the options are hidden again  -- ["Drag to sculpt Â· Commit bakes the draft", "âœ•"]
+ok    S5b ... and shown again at peek  -- ["Drag to sculpt Â· Commit bakes the draft", "âœ•", "âˆ’", "Brush size 42 px", "+", "Commit", "Discard"]
+navpad anchor drive (phone): 23 checks, 0 failure(s)
+exit 0
