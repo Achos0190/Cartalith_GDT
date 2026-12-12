@@ -1,0 +1,3 @@
+x1: pixels differing on vs off 1766, outside the changed lanes 8 (bbox x 611..822 y 349..472); control on vs on2 0
+x16: pixels differing on vs off 2790, outside the changed lanes 82 (bbox x 834..1027 y 487..724); control on vs on2 0
+x4: pixels differing on vs off 2743, outside the changed lanes 11 (bbox x 843..903 y 482..591); control on vs on2 0

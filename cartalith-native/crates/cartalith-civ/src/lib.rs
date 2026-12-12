@@ -140,6 +140,10 @@ pub mod way_class;
 /// behind `CivParams::merge_ways`. See the module doc.
 pub mod way_merge;
 pub mod sea_lanes;
+/// Owner Ruling JZ (2026-12-12): a town on a navigable river whose mouth lies
+/// within `river_port::RIVER_PORT_MOUTH_KM` joins the sea routes by way of the
+/// mouth. Port-only; called only behind `civ.river_ports`. See the module doc.
+pub mod river_port;
 /// Owner Ruling GO (2026-11-22): territory over a terrain friction field,
 /// seams snapped to ridges, canyons and rivers, and the drawn border line.
 /// Behind `CivParams::border_friction`; see the module doc.

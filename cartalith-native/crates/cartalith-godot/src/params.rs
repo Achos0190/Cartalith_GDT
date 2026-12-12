@@ -500,6 +500,10 @@ pub fn defaults() -> WorldParams {
     // coast and share trunks. Off in `WorldParams::defaults` (section 7p). See
     // `CivParams::sea_lanes`.
     p.civ.sea_lanes = true;
+    // Ruling JZ (owner 2026-12-12): a town on a navigable river whose mouth is close by
+    // joins the sea routes at the mouth. Off in `WorldParams::defaults` (section 7p). See
+    // `CivParams::river_ports`.
+    p.civ.river_ports = true;
     // Owner finding F36 (2026-11-21): river-confluence and stronger coast terms
     // in the siting ranking. Off in `WorldParams::defaults` (section 7p). See
     // `CivParams::site_map_terms`.
@@ -543,9 +547,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1480,6 +1484,13 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "civ.sea_lanes", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Sea lanes call at ports and share trunks", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.civ.sea_lanes), set_fn: |p, v| p.civ.sea_lanes = v != 0.0 },
+    // Ruling JZ (owner 2026-12-12): a town on a navigable river whose mouth lies within
+    // `cartalith_civ::river_port::RIVER_PORT_MOUTH_KM` is a port at the mouth for the sea routes.
+    // ON at the app boundary, OFF in `WorldParams::defaults`; no reference control; not offered
+    // (`NOT_OFFERED`). A save without the key loads OFF. Read by `compute_civilisation`'s sea routes.
+    ParamSpec { key: "civ.river_ports", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "River towns near the sea take sea routes at the mouth", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.civ.river_ports), set_fn: |p, v| p.civ.river_ports = v != 0.0 },
     // Owner finding F36 (2026-11-21): river-confluence and stronger coast terms in
     // the siting ranking. ON at the app boundary, OFF in `WorldParams::defaults`;
     // no reference control. A save without the key loads OFF. Read by
@@ -1931,6 +1942,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("civ.port_shore", ""),
     // Findings F16/F39/F36: no reference control; the reference has neither.
     ("civ.sea_lanes", ""),
+    // Ruling JZ: no reference control; the reference's ports are the coastal towns only.
+    ("civ.river_ports", ""),
     ("civ.site_map_terms", ""),
     ("civ.junction_settlements", ""),
     ("civ.bank_sites", ""),
@@ -2286,6 +2299,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // Findings F16/F39/F36 (2026-11-21): every save without the keys drew its
     // lanes pair by pair and ranked sites without the terms.
     ("civ.sea_lanes", Value::Bool(false)),
+    // Ruling JZ (2026-12-12): every save without the key gave river towns no sea route.
+    ("civ.river_ports", Value::Bool(false)),
     ("civ.site_map_terms", Value::Bool(false)),
     // Finding F27 / Ruling GL (2026-11-22): every save without the key founded no junction hamlets.
     ("civ.junction_settlements", Value::Bool(false)),

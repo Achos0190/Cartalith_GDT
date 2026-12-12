@@ -432,14 +432,15 @@ struct CivData {
     /// (`build_road_network`, the *manual*-tool algorithm this pipeline
     /// used as a stand-in before milestone 12/14 existed to replace it).
     ways: Vec<cartalith_civ::Way>,
-    /// Sea-lane routes between port (coastal) settlements
+    /// Sea-lane routes between port (coastal) settlements, plus, under
+    /// `civ.river_ports` (Ruling JZ), river towns joined at their river's mouth
     /// (`cartalith_civ::civ_sea_routes`, Phase 2 milestone 13,
     /// `_civMstRoutes(ports,true)`) -- a separate, leaner shape than `Way`
     /// (no classification/hidden-way flag/endpoint indices), pushed
     /// straight onto the reference's `civWays` rather than going through
     /// `civ_consolidate_and_smooth_ways`'s consolidation tail, so it's kept
     /// as its own field/getter rather than merged into `ways`. Empty
-    /// whenever fewer than 2 coastal settlements exist (`civ_sea_routes`'s
+    /// whenever fewer than 2 ports exist (`civ_sea_routes`'s
     /// own `n < 2` early return) -- a legitimate empty-map outcome, not an
     /// error.
     sea_routes: Vec<cartalith_civ::SeaRoute>,
@@ -6334,14 +6335,61 @@ fn compute_civilisation(
     // if enabled -- `civ_sea_routes` itself gates on `.coastal`, and a
     // village's own `coastal: false` above means villages never qualify as
     // ports here, matching the reference's own hamlet-tier village shape).
-    let ports: Vec<cartalith_civ::NamedSettlement> =
+    let mut ports: Vec<cartalith_civ::NamedSettlement> =
         settlements.iter().filter(|s| s.placement.coastal).cloned().collect();
+    // Ruling JZ (`civ.river_ports`, owner 2026-12-12): a town on a navigable river
+    // whose mouth lies within `RIVER_PORT_MOUTH_KM` along it is one more port,
+    // standing at the mouth, so its lane starts where the map's river meets the sea
+    // and the river stroke is the leg (`cartalith_civ::river_port`). A term in the
+    // port rule, not a second router: the lanes are `civ_sea_routes_lanes`' own.
+    // Villages and hamlets stay out, as they do of the coastal ports (their
+    // `coastal` is always false). Needs the map's channel network; a world without
+    // one (a loaded save) gains none. Appended after the coastal ports, so the
+    // MST's first port and its tie-breaks among those are unchanged.
+    let mut river_mouths: std::collections::HashSet<(usize, usize)> = std::collections::HashSet::new();
+    if opts.river_ports {
+        if let Some(net) = map_river_net(ws) {
+            let reach = cartalith_civ::urban_adapter::um_site_kind_radius_cells(gw, map_width_km);
+            let cell_km = map_width_km / gw as f64;
+            for s in settlements.iter().filter(|s| {
+                !s.placement.coastal
+                    && !matches!(s.placement.kind, cartalith_civ::SettlementKind::Village | cartalith_civ::SettlementKind::Hamlet)
+            }) {
+                if let Some((mouth, _)) = cartalith_civ::river_port::river_port_mouth(
+                    s.placement.x, s.placement.y, net.order, net.recv, &wb.classification, gw, gh, world, cell_km, reach,
+                    cartalith_civ::river_port::RIVER_PORT_MOUTH_KM,
+                ) {
+                    let mut p = s.clone();
+                    p.placement.x = mouth % gw;
+                    p.placement.y = mouth / gw;
+                    river_mouths.insert((p.placement.x, p.placement.y));
+                    ports.push(p);
+                }
+            }
+        }
+    }
     // Findings F16 and F39 (`civ.sea_lanes`): lanes call at ports,
     // stop running side by side and share trunks. Off: `civ_sea_routes`' own lanes, by control flow.
-    let sea_routes = cartalith_civ::civ_sea_routes_lanes(
+    let mut sea_routes = cartalith_civ::civ_sea_routes_lanes(
         &ports, &ws.field, &wb.classification, gw, gh, world, map_width_km,
         Some(ocean_wind.0), Some(ocean_wind.1), opts.sea_lanes,
     );
+    // Ruling JZ: a lane ends at its port's cell corner, `(x, y)` exactly, which the
+    // shell moves onto a settlement's marker (`map_overlay.gd::_attach_route_ends`).
+    // A mouth is no settlement, so its end is put at the mouth cell's centre, where
+    // the map's river polyline ends (`trace_river_polylines`' `(col + 0.5, row + 0.5)`),
+    // so lane and river meet at every zoom rather than half a cell apart.
+    if !river_mouths.is_empty() {
+        for r in sea_routes.iter_mut() {
+            let n = r.pts.len();
+            for e in [0, n.saturating_sub(1)] {
+                let Some(q) = r.pts.get_mut(e) else { continue };
+                if q.0.fract() == 0.0 && q.1.fract() == 0.0 && river_mouths.contains(&(q.0 as usize, q.1 as usize)) {
+                    *q = (q.0 + 0.5, q.1 + 0.5);
+                }
+            }
+        }
+    }
 
     // `TIMELINE_SCOPE.md` milestone 1: stamp every settlement/way with a
     // real `tid` right here -- the "placement/road-generation time" this

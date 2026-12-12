@@ -348,7 +348,7 @@ fn the_civ_group_defaults_are_the_references_own_constants() {
 #[test]
 fn the_civ_group_is_a_real_contiguous_group_of_twenty_five() {
     let rows: Vec<&params::ParamSpec> = params::PARAMS.iter().filter(|s| s.group == "civ").collect();
-    assert_eq!(rows.len(), 34, "the civ group is thirty-four rows"); // 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
+    assert_eq!(rows.len(), 35, "the civ group is thirty-five rows"); // 34 until `civ.river_ports` (Ruling JZ, 2026-12-12); 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
     assert!(params::groups().contains(&"civ"), "the GUI builds its sections from groups()");
     assert!(
         rows.iter().all(|s| s.key.starts_with("civ.")),
@@ -1463,6 +1463,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.civ.planner_dominant_biome = false;
     // And findings F16/F39/F36: a save without the keys drew its lanes pair by pair and ranked sites without the terms.
     expect.civ.sea_lanes = false;
+    // And Ruling JZ: a save without the key gave river towns no sea route.
+    expect.civ.river_ports = false;
     expect.civ.site_map_terms = false;
     // And finding F27 / Ruling GL: a save without the key founded no junction hamlets.
     expect.civ.junction_settlements = false;
@@ -1662,6 +1664,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     assert!(app.urban_market_scale && !parity.urban_market_scale, "the market square is sized with the town, judgement change 6");
     assert!(app.urban_harbour_front && !parity.urban_harbour_front, "harbour towns are built to their water, Ruling FK item 1");
     assert!(app.civ.port_reach && !parity.civ.port_reach, "ports only within about 4 km of the ocean, Ruling FK item 2");
+    assert!(app.civ.river_ports && !parity.civ.river_ports, "river towns near a mouth take sea routes in the app only, Ruling JZ");
     assert!(app.civ.founding_year && !parity.civ.founding_year, "settlements carry a founding year in the app only, Ruling FO item 1");
     assert!(app.urban_river_stretch && !parity.urban_river_stretch, "river towns stretch along their river for new worlds, Ruling FS");
     // Protects Ruling FE item 3's prototype being OFF at BOTH boundaries until
@@ -1772,6 +1775,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.civ.port_reach = false;
     neutral.civ.planner_dominant_biome = false;
     neutral.civ.sea_lanes = false; // findings F16/F39 (2026-11-22)
+    neutral.civ.river_ports = false; // Ruling JZ (2026-12-12)
     neutral.civ.site_map_terms = false; // finding F36 (2026-11-22)
     neutral.civ.junction_settlements = false; // finding F27 / Ruling GL (2026-11-22)
     neutral.civ.bank_sites = false; // Ruling HG (2026-11-22)

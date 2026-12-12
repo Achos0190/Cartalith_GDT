@@ -1169,6 +1169,16 @@ pub struct CivParams {
     /// `DECISIONS.md` section 7p split: the reference draws every pair's own
     /// least-time path. A save without the key loads it off.
     pub sea_lanes: bool,
+    /// Owner Ruling JZ (2026-12-12): a town on a navigable river whose mouth lies within
+    /// `cartalith_civ::river_port::RIVER_PORT_MOUTH_KM` along the river joins the sea routes as a
+    /// port standing at the mouth (`cartalith_civ::river_port`), so its lane starts where the
+    /// map's river meets the sea. Needs the map's channel network; a world without one (a loaded
+    /// save) gains no river port.
+    ///
+    /// **`false` here, `true` in the shipped app**, the same section 7p split: the reference's
+    /// ports are the coastal towns only. A save without the key loads it off. Hidden
+    /// (`params::NOT_OFFERED`).
+    pub river_ports: bool,
     /// Owner finding F36 (2026-11-21): settlement suitability gains a **river
     /// confluence** term (`cartalith_civ::build_river_confluence`) and a
     /// stronger coast term (`SUIT_W_SITE_COAST`), both inside the existing
@@ -2314,6 +2324,8 @@ impl WorldParams {
                 // Ruling FI items 1 and 3: the reference does not nudge ports to the shore.
                 port_shore: false,
                 sea_lanes: false,
+                // Ruling JZ: the reference's ports are the coastal towns only.
+                river_ports: false,
                 site_map_terms: false,
                 junction_settlements: false,
                 bank_sites: false,

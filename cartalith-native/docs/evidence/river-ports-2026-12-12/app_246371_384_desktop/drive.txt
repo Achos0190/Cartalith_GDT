@@ -1,0 +1,10 @@
+seed 246371: 6 lanes, mouth (95.5, 91.5)
+ok    a world exists
+ok    civ.river_ports is on in the app
+ok    a lane ends at a river mouth
+ok    civ.river_ports is false
+ok    recompute (off)
+ok    civ.river_ports is true
+ok    recompute (on)
+lanes on 6, off 3, changed 5
+ok    the switch changes this world's lanes (the positive control)

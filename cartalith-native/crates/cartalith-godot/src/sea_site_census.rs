@@ -554,3 +554,124 @@ fn near_ocean(wb: &[u8], gw: usize, gh: usize, i: usize, r: isize) -> bool {
     }
     false
 }
+
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion, for owner Ruling JZ (2026-12-12): for each world
+/// (all but `owner51203`), `civ.river_ports` off then on, it prints the river towns (not coastal, not a village or
+/// hamlet, with a navigable river in the town's square that reaches the ocean at any distance), how many lie within
+/// `RIVER_PORT_MOUTH_KM` of their mouth along the river and how many beyond, how many of the ones within end a lane at
+/// their mouth, the port and lane counts before and after (the after ports must be the before ports plus exactly the
+/// ones within), and the sea-route stage's own time (`civ_sea_routes_lanes` over each port list, median of three with
+/// min..max, run alone). `SEA_CENSUS_DUMP` also writes `<tag>_river_ports.json` for
+/// `docs/evidence/river-ports-2026-12-12/frames.py`. Run:
+/// `cargo test --release -p cartalith-godot --lib river_port_census -- --ignored --nocapture --test-threads 1`.
+#[test]
+#[ignore = "measurement: generates 2048-cell worlds"]
+fn river_port_census() {
+    use cartalith_civ::river_port::{river_port_mouth, RIVER_PORT_MOUTH_KM};
+    let only = std::env::var("SEA_CENSUS_ONLY").ok();
+    for w in WORLDS.iter().filter(|w| w.tag != "owner51203" && only.as_deref().is_none_or(|o| w.tag.contains(o))) {
+        let mut p = params_of(w);
+        let ws = cartalith_engine::generate_terrain(&p);
+        let (gw, gh) = (p.gw, p.gh);
+        p.civ.river_ports = false;
+        let off = crate::way_census::civ_for(&ws, &p);
+        p.civ.river_ports = true;
+        let on = crate::way_census::civ_for(&ws, &p);
+        let net = crate::map_river_net(&ws).expect("a generated world keeps its channel network");
+        let reach = cartalith_civ::urban_adapter::um_site_kind_radius_cells(gw, p.map_width_km);
+        let cell_km = p.map_width_km / gw as f64;
+        let (mut within, mut beyond, mut laned) = (Vec::new(), 0usize, 0usize);
+        let mut dists: Vec<f64> = Vec::new();
+        for s in on.settlements.iter().filter(|s| {
+            !s.placement.coastal && !matches!(s.placement.kind, cartalith_civ::SettlementKind::Village | cartalith_civ::SettlementKind::Hamlet)
+        }) {
+            let Some((m, km)) = river_port_mouth(s.placement.x, s.placement.y, net.order, net.recv, &on.water_bodies, gw, gh, p.world, cell_km, reach, f64::INFINITY) else { continue };
+            dists.push(km);
+            if km > RIVER_PORT_MOUTH_KM {
+                beyond += 1;
+                continue;
+            }
+            let (mx, my) = ((m % gw) as f64, (m / gw) as f64);
+            let ends = on.sea_routes.iter().any(|r| {
+                [r.pts.first(), r.pts.last()].into_iter().flatten().any(|q| (q.0 - mx).hypot(q.1 - my) <= 1.5)
+            });
+            laned += usize::from(ends);
+            within.push((s.placement.x, s.placement.y, m % gw, m / gw, km, ends));
+        }
+        dists.sort_by(f64::total_cmp);
+        // Owner, 2026-12-12: "make sure image quality isn't any worse". Everything the civ layer holds
+        // apart from the sea lanes must be the same with the switch on, and the lanes that existed must
+        // be kept unless the lane rules re-routed them around the new ports.
+        let h = |v: &dyn std::fmt::Debug| {
+            use std::hash::{Hash, Hasher};
+            let mut st = std::collections::hash_map::DefaultHasher::new();
+            format!("{v:?}").hash(&mut st);
+            st.finish()
+        };
+        let same: Vec<(&str, bool)> = vec![
+            ("settlements", h(&off.settlements) == h(&on.settlements)),
+            ("ways", h(&off.ways) == h(&on.ways)),
+            ("road_edges", h(&off.road_edges) == h(&on.road_edges)),
+            ("territory", off.territory == on.territory),
+            ("provinces", off.provinces == on.provinces),
+            ("province_list", h(&off.province_list) == h(&on.province_list)),
+            ("continents", h(&off.continents) == h(&on.continents)),
+            ("trade", h(&off.trade_balances) == h(&on.trade_balances)),
+            ("water_bodies", off.water_bodies == on.water_bodies),
+            ("next_tid", off.next_tid == on.next_tid),
+        ];
+        let differs: Vec<&str> = same.iter().filter(|s| !s.1).map(|s| s.0).collect();
+        let kept = off.sea_routes.iter().filter(|r| on.sea_routes.iter().any(|q| q.pts == r.pts && q.name == r.name)).count();
+        println!(
+            "RIVERPORT-SAME {:<13} non-lane fields differing: {:?}; old lanes kept exactly {}/{}",
+            w.tag, differs, kept, off.sea_routes.len()
+        );
+        // The stage alone: the same settlements, the two port lists the pass builds.
+        let ports_off: Vec<_> = on.settlements.iter().filter(|s| s.placement.coastal).cloned().collect();
+        let mut ports_on = ports_off.clone();
+        for &(x, y, mx, my, _, _) in &within {
+            let mut q = on.settlements.iter().find(|s| s.placement.x == x && s.placement.y == y).unwrap().clone();
+            (q.placement.x, q.placement.y) = (mx, my);
+            ports_on.push(q);
+        }
+        let (o, wf) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let time = |ports: &[cartalith_civ::NamedSettlement]| {
+            let mut t: Vec<f64> = (0..3)
+                .map(|_| {
+                    let t0 = std::time::Instant::now();
+                    let r = cartalith_civ::civ_sea_routes_lanes(ports, &ws.field, &on.water_bodies, gw, gh, p.world, p.map_width_km, Some(&o), Some(&wf), true);
+                    std::hint::black_box(r);
+                    t0.elapsed().as_secs_f64() * 1e3
+                })
+                .collect();
+            t.sort_by(f64::total_cmp);
+            format!("{:.1} ({:.1}..{:.1}) ms", t[1], t[0], t[2])
+        };
+        let ports_n = |c: &crate::CivData| c.settlements.iter().filter(|s| s.placement.coastal).count();
+        println!(
+            "RIVERPORT {:<13} river_towns={:<3} within{}km={:<3} beyond={:<3} within_laned={:<3} ports {}->{} (+{}) lanes {}->{} | stage off {} on {} | mouth km p50={:.0} min={:.0} max={:.0}",
+            w.tag, within.len() + beyond, RIVER_PORT_MOUTH_KM, within.len(), beyond, laned,
+            ports_n(&off), ports_n(&off) + within.len(), within.len(), off.sea_routes.len(), on.sea_routes.len(),
+            time(&ports_off), time(&ports_on),
+            dists.get(dists.len() / 2).copied().unwrap_or(f64::NAN), dists.first().copied().unwrap_or(f64::NAN), dists.last().copied().unwrap_or(f64::NAN),
+        );
+        if let Ok(dir) = std::env::var("SEA_CENSUS_DUMP") {
+            let _ = std::fs::create_dir_all(&dir);
+            let rivers: Vec<Vec<(f64, f64)>> = crate::map_river_network(&ws, gw, gh)
+                .map(|(polys, order)| {
+                    polys.into_iter().filter(|pl| pl.iter().any(|&(x, y)| order[(y as usize).min(gh - 1) * gw + (x as usize).min(gw - 1)] >= cartalith_civ::river_class::NAVIGABLE_ORDER)).collect()
+                })
+                .unwrap_or_default();
+            let j = serde_json::json!({
+                "gw": gw, "gh": gh, "km": p.map_width_km, "wb": on.water_bodies,
+                "lanes_off": off.sea_routes.iter().map(|s| s.pts.clone()).collect::<Vec<_>>(),
+                "lanes_on": on.sea_routes.iter().map(|s| s.pts.clone()).collect::<Vec<_>>(),
+                "towns": on.settlements.iter().map(|s| [s.placement.x, s.placement.y]).collect::<Vec<_>>(),
+                "ports": ports_off.iter().map(|s| [s.placement.x, s.placement.y]).collect::<Vec<_>>(),
+                "river_ports": within.iter().map(|w| serde_json::json!({"town": [w.0, w.1], "mouth": [w.2, w.3], "km": w.4, "laned": w.5})).collect::<Vec<_>>(),
+                "rivers": rivers,
+            });
+            std::fs::write(format!("{dir}/{}_river_ports.json", w.tag), j.to_string()).unwrap();
+        }
+    }
+}

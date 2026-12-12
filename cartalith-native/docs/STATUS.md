@@ -63,7 +63,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
   `civ.sea_lanes`, `civ.site_map_terms`, `civ.junction_settlements`, `civ.bank_sites`, `civ.map_crossings`,
-  `civ.port_reach`, `civ.planner_dominant_biome`, `civ.founding_year`, `civ.jp_river_current_im`, `civ.jp_hull_table_io` and `civ.jp_hull_pax_io` (hidden; the journey planner's switches, Rulings IM and IP, the last the 2026-12-07 follow-up).
+  `civ.port_reach`, `civ.planner_dominant_biome`, `civ.founding_year`, `civ.jp_river_current_im`, `civ.jp_hull_table_io` and `civ.jp_hull_pax_io` (hidden; the journey planner's switches, Rulings IM and IP, the last the 2026-12-07 follow-up), `civ.river_ports` (hidden, Ruling JZ, 2026-12-12).
 - **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
@@ -282,7 +282,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Sea lanes and ports.** Lanes between coastal settlements keep their own open-sea course and end on their port's
   marker at every zoom (Rulings GR, GS, GU; `civ.sea_lanes`); port candidates move onto the shore (`civ.port_shore`) and
   a port is a town within about 4 km of the ocean (`civ.port_reach`, Ruling FK); a harbour needs sea in the town box
-  (`civ.harbour_box`).
+  (`civ.harbour_box`). A town on a navigable river (Strahler 3 or more) whose mouth lies within 110 km along it joins
+  the lanes as a port at the mouth (`civ.river_ports`, Ruling JZ; `cartalith_civ::river_port`).
 - **Journey planner** (Story ▸ Journey planner, its own window, `JOURNEY_PLANNER_SPEC.md`): traveller, season, carriage,
   route and stops; per-stage auto picks (§7j), river legs and stretches with a hull, vessels, foraging and suggested
   resupply (Ruling BS), Tobler slope asymmetry (Ruling CG), the departure date, per-leg override fingerprints, a V-shaped
@@ -965,6 +966,45 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### Ruling JZ: river towns near a coast take a sea route by way of the mouth (2026-12-12)
+
+- **What.** `cartalith_civ::river_port::river_port_mouth` finds a town's navigable river (Strahler order at or above
+  `river_class::NAVIGABLE_ORDER`, 3, nearest cell in the town-kind square `um_site_kind_radius_cells`, ties to the
+  higher order) and walks the map's channel receivers (`WorldState::channels.recv`) to the first ocean cell, summing
+  km; within `RIVER_PORT_MOUTH_KM` (110 km) it answers the mouth. `compute_civilisation` (behind `civ.river_ports`,
+  hidden, on in `params::defaults`, off in `WorldParams::defaults` and for a save without the key) appends each such
+  town (not coastal, not a village or hamlet) to the sea-route ports as a copy standing at its mouth, so
+  `civ_sea_routes_lanes` lays its lane from the mouth and the map's river stroke is the leg; a river-port lane end is
+  put at the mouth cell's centre, where the river polyline ends. The cheaper of the owner's two options: one receiver
+  walk per inland town and one more port, no second polyline. No world without a channel network (a loaded save) gains one.
+- **Distance.** 110 km: Hamburg 110 km from the Elbe mouth, Bordeaux 100 km up the Gironde, the Scheldt navigable
+  80 km inland to Antwerp (sourced, Wikipedia); London about 70-80 km, Seville about 80 km, Rouen about 120 km
+  (recalled). The constant's doc carries the citations.
+- **Measured** (`sea_site_census::river_port_census`, release, run alone; `docs/evidence/river-ports-2026-12-12/census.txt`):
+  over 9 worlds (483920, 912345, 246371 at 384 and 2048, 246371 planet, owner 83744, 51203 at 2048) 15 river towns
+  reach the sea; 10 lie within 110 km and all 10 end a lane at their mouth; 5 lie beyond (112, 114, 299, and two on
+  51203 up to 322 km) and gain no port. Ports +10 (only on 912345@384 +3, 246371@384 +1, 483920@2048 +1,
+  246371@2048 +2, 51203@2048 +3), lanes 46 to 51. The sea-route stage alone (median of 3, min..max): unchanged within
+  noise where no port is added; 51203@2048 310.4 (307.8..311.5) to 343.9 (330.2..347.4) ms with 3 more ports. The
+  planet and 83744 worlds have no river town within reach of a mouth. Data frames x1, x4 and x16 (off | on) in the
+  evidence folder (`frames.py`, a data frame of `CivData`, not the app's renderer; `data_diff.txt` its pixel diff).
+- **Image quality (owner, 2026-12-12: "make sure image quality isn't any worse").** The census compares every civ
+  field but the lanes with the switch off and on (settlements, ways, road edges, territory, provinces, continents,
+  trade, water bodies, tids): identical on all 9 worlds (`RIVERPORT-SAME` rows). Real-shell frames
+  (`tools/river_port_frames_drive.gd`, release DLL, desktop 1600 x 900, seed 246371 at 384 made by
+  `EngineBridge.generate`, each arm through CIVIL's Recompute and the viewport refresh; frames in
+  `docs/evidence/river-ports-2026-12-12/app_246371_384_desktop/`, diff by `diff_frames.py`): pixels differing off
+  vs on 1 766 at x1, 2 743 at x4, 2 790 at x16 at the mouth; outside the changed lanes' strokes 8, 11 and 82, every one
+  on a changed lane's tail that the overlay draws onto a port marker (`_attach_route_ends`), none on a river, label,
+  pin or the terrain; the control (the on arm shot twice) 0 at every zoom. **Not purely additive:** the new port
+  joins the lane tree, so an older lane may re-route (old lanes kept exactly: 2/2, 1/2, 2/3, 6/8, 5/5, 6/6, 5/5,
+  14/15 on the worlds with lanes; on 246371@384 in the app the port's southward lane now leaves from the mouth). On
+  246371@2048 both river towns' mouths sit beside an existing lane end, so no stroke changed there.
+- **Tests.** `river_port::tests` (d - 0.5 km joins, d + 0.5 km does not; mutant "distance test removed" turns it red,
+  run 2026-12-12; below navigable order and river-to-a-lake answer none); `params_mapping` and `param_catalogue` pin the
+  switch's split and counts. The journey planner reads no generated sea lane (it plans its own sea and river legs on
+  the grid; `civ_sea_lane_cells` reads only hand-made sea ways), so it is unaffected.
 
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in

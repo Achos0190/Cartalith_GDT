@@ -1,0 +1,19 @@
+RIVERPORT-SAME 483920@384    non-lane fields differing: []; old lanes kept exactly 2/2
+RIVERPORT 483920@384    river_towns=1   within110km=0   beyond=1   within_laned=0   ports 4->4 (+0) lanes 2->2 | stage off 11.2 (11.1..12.0) ms on 11.3 (11.0..11.6) ms | mouth km p50=112 min=112 max=112
+RIVERPORT-SAME 912345@384    non-lane fields differing: []; old lanes kept exactly 1/2
+RIVERPORT 912345@384    river_towns=3   within110km=3   beyond=0   within_laned=3   ports 3->6 (+3) lanes 2->4 | stage off 15.6 (15.3..15.8) ms on 20.1 (18.6..20.4) ms | mouth km p50=5 min=3 max=80
+RIVERPORT-SAME 246371@384    non-lane fields differing: []; old lanes kept exactly 2/3
+RIVERPORT 246371@384    river_towns=2   within110km=1   beyond=1   within_laned=1   ports 5->6 (+1) lanes 3->4 | stage off 26.2 (22.5..27.5) ms on 23.1 (21.0..23.3) ms | mouth km p50=114 min=6 max=114
+RIVERPORT-SAME 483920@2048   non-lane fields differing: []; old lanes kept exactly 6/8
+RIVERPORT 483920@2048   river_towns=1   within110km=1   beyond=0   within_laned=1   ports 10->11 (+1) lanes 8->9 | stage off 214.0 (213.3..215.3) ms on 213.2 (212.4..215.4) ms | mouth km p50=71 min=71 max=71
+RIVERPORT-SAME 912345@2048   non-lane fields differing: []; old lanes kept exactly 5/5
+RIVERPORT 912345@2048   river_towns=1   within110km=0   beyond=1   within_laned=0   ports 12->12 (+0) lanes 5->5 | stage off 79.2 (75.4..79.3) ms on 74.7 (74.0..80.1) ms | mouth km p50=299 min=299 max=299
+RIVERPORT-SAME 246371@2048   non-lane fields differing: []; old lanes kept exactly 6/6
+RIVERPORT 246371@2048   river_towns=2   within110km=2   beyond=0   within_laned=2   ports 9->11 (+2) lanes 6->6 | stage off 130.6 (119.8..133.2) ms on 126.5 (119.7..131.5) ms | mouth km p50=84 min=44 max=84
+RIVERPORT-SAME 246371@planet non-lane fields differing: []; old lanes kept exactly 0/0
+RIVERPORT 246371@planet river_towns=0   within110km=0   beyond=0   within_laned=0   ports 0->0 (+0) lanes 0->0 | stage off 0.0 (0.0..0.0) ms on 0.0 (0.0..0.0) ms | mouth km p50=NaN min=NaN max=NaN
+RIVERPORT-SAME owner83744    non-lane fields differing: []; old lanes kept exactly 5/5
+RIVERPORT owner83744    river_towns=0   within110km=0   beyond=0   within_laned=0   ports 6->6 (+0) lanes 5->5 | stage off 256.1 (254.9..258.1) ms on 258.3 (254.3..268.3) ms | mouth km p50=NaN min=NaN max=NaN
+RIVERPORT-SAME 51203@2048    non-lane fields differing: []; old lanes kept exactly 14/15
+RIVERPORT 51203@2048    river_towns=5   within110km=3   beyond=2   within_laned=3   ports 23->26 (+3) lanes 15->16 | stage off 315.9 (309.9..316.3) ms on 343.3 (314.5..347.6) ms | mouth km p50=109 min=41 max=322
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1622 filtered out; finished in 93.55s
