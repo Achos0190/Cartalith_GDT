@@ -65,7 +65,7 @@ GUI, then engine, then the LLM interface).
 
 ### Civilisation, routes, planner and military
 
-None open.
+- **Owner report 2026-12-12: river towns near a coast get no sea route.** A settlement on a river whose mouth is close by draws no ocean route. First read: `cartalith-civ::civ_sea_routes` / `civ_sea_routes_lanes` take as ports only settlements flagged `SettlementPlacement.coastal`, so a river town a short way upstream is never a port and never joins a lane. To decide at the symbols: give such a town a sea route by way of its river mouth (a river leg to the mouth, then the lane), or flag it a river port when its river reaches the sea within a set distance; keep it a term in existing rules, not a bypass. Measure on several seeds how many river towns within that distance of a mouth gain a route; frames at x1 and x4.
 
 ### Desktop, tablet and phone shell
 - Probe helpers, what is left of the double tap (`STATUS.md` "Probe helpers: one touch per tap"): the 47 older `_*_probe.gd` scenes still push a touch AND a hand-made mouse button. 38 host the shell in a `--vp` SubViewport, where `Input.parse_input_event` does not arrive and the pair is the right sequence (`_ms2_probe.gd` tests exactly that pair); the nine on the main window (`_jdate_probe.gd`, `_ph15_probe.gd`, `_htriver_probe.gd`, `_imriver_probe.gd`, `_jpwayriver_probe.gd`, `_llmtouchpaint_probe.gd`, `_phoneui_probe.gd`, `_ctthru_probe.gd`, `_view3d_terrain_probe.gd`) were not swapped or re-run (one-off milestone probes). Swap a probe when it is next needed, not before. Low.
