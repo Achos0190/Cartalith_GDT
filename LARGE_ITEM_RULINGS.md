@@ -2911,3 +2911,15 @@ Owner: *"I believe the scaling of the river text is off, on mobile anyway. It's 
 ## Ruling JX: the Ruling JW leftovers (owner, 2026-12-09)
 
 (1) *"No, they should come into focus when we move past the town or aside of the town when there is enough screen space."* A river name keeps giving way to a town's name (Ruling IT item 2 stands); it must take another spot along the visible course clear of the town, so it appears as soon as the view leaves room beside the town or the user pans past it, never wait for a deeper zoom when there is space. (2) *"Yes."* Region, range, lake and the other generated names follow the same phone size law as river names (`_pin_unit()`, the phone's map unit).
+
+## Ruling JY: seven owner answers (owner, 2026-12-12)
+
+1. **Zoom stutter:** all three fixes, in order, measured after each: install fewer LOD tiles per frame; then fewer canvas items per chunk; then bake settled layers to a texture.
+2. **Phone Sculpt strip:** at the sheet's "half" show only the SCULPT chip; brush size, Commit and Discard appear when the sheet is at "peek".
+3. **Phone town title:** fit it to the phone's width (scale or wrap); desktop and tablet unchanged.
+4. **Test saves in the home folder:** the four from 2026-12-08 deleted; `world_165639*` kept.
+5. **Longship:** keep its table speed, but offer it only for the party sizes it suits.
+6. **Glaciers at the new snowline:** accepted (34 % of land by cells on a 40 075 km planet).
+7. **Road fix `49b7e025`:** no §7p switch; a bug fix, recorded as a re-baseline.
+
+Also 2026-12-12: an owner-only budget override script in `.claude/hooks/` (`e5e29ac3`), and Fable allowed for the timeline visual comparison against `design/timeline-designs-2026-11-22/`.
