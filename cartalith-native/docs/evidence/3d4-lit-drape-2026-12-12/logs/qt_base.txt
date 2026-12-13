@@ -1,0 +1,28 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  16 nodes, levels 2..2, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_desktop)  8704 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 16 tiles at level 2. Heights at 1.00× (1× is true scale).
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.302 vs 2D 2.408
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (0.9985 raw) of 36239 px, decode linear; misses {"coarser":38,"finer":16,"tie":54}
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.535 vs 2D 7.634
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36239 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+PASS  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.997 vs 2D 4.727
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+PASS  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36239 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+FRAME static median=5.180 min=3.207 max=20.650 p95=11.392 ms primitives=1073642 draws=2096 nodes=112 levels=5..7 resident=256 select_ms=2.53
+PASS  F: Standard frame bar, static: p95 <= 16.7 ms  p95 11.392 ms
+FRAME orbiting median=5.320 min=3.354 max=13.668 p95=7.328 ms
+PASS  F: frame bar, orbiting: p95 <= 16.7 ms  p95 7.328 ms
+FRAME zooming (level changes) median=5.179 min=3.457 max=27.511 p95=13.394 ms tiles_uploaded=146
+PASS  F: frame bar, zooming through levels: p95 <= 16.7 ms  p95 13.394 ms, 146 tiles landed
+MEMORY 2D steady 203.3 MB, 3D steady 184.2 MB, 3D above 2D -19.1 MB (bar 149.6 MB), layers 256
+PASS  F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %  -19.1 MB vs 149.6 MB
+PASS  H: 2D's tiles are freed while 3D shows  115 live before, 0 in 3D
+PASS  H: leaving 3D rebuilds 2D's deep-zoom frame byte-identical  0 px differ; 115 tiles before, 115 after
+RESULT checks=22 fail=0
+exit 0

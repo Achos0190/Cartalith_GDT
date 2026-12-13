@@ -1,0 +1,83 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  C: x4 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 143 mean 6.71
+PASS  C: x4, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 143 mean 35.64
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x64 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 136 mean 26.57
+PASS  C: x64, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 143 mean 42.21
+PASS  B: control -- the forced relight with the opposite sun changes the frame  mean 33.64
+PASS  B: no double shading -- the relight at the map's own sun gives the baked drape back (max <= 2, mean < 0.2)  max 1 mean 0.000
+PASS  D: coastal water (sea and lakes) is never relit  1009 coastal water px, 0 changed
+B7 seam step median 0.00 p95 3.00 (n 1592); inside median 0.00 p95 3.00 (n 1564), grey levels of f/2
+PASS  D: B7 -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 0.00 vs 0.00, p95 3.00 vs 3.00
+PASS  E: the card shows the LIGHT row  
+PASS  E: the row opens at the map's sun  slider 315.0 map 315.0
+E: after the drag the slider reads 165.0, stored true 165.0, relit true
+PASS  E: the drag moved the row off the map's sun and stored it  
+PASS  E: the drape is relit for it  
+PASS  E: the frame changed (mean byte step > 1)  mean 34.67
+PASS  E: Map sun is enabled once a LIGHT is stored  
+PASS  E: a press near Map sun's edge forgets the stored LIGHT  
+PASS  E: and the frame is the map-sun frame again exactly  max 0
+PASS  R: x4 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x4 over 95250 px the sun moves: unrelit vs re-baked mean |dL*| 6.21 p99 37.11; relit vs re-baked mean 2.38 p99 12.89
+R: x4 sweep relight_k 1.00 relit vs re-baked mean 7.78 p99 50.03
+R: x4 sweep relight_k 0.75 relit vs re-baked mean 5.82 p99 41.47
+R: x4 sweep relight_k 0.50 relit vs re-baked mean 3.50 p99 28.09
+R: x4 sweep relight_k 0.35 relit vs re-baked mean 2.39 p99 15.30
+R: x4 sweep relight_k 0.25 relit vs re-baked mean 2.38 p99 12.89
+R: x4 sweep relight_k 0.15 relit vs re-baked mean 3.57 p99 19.65
+PASS  R: x4 the relit frame was taken at the shader's relight_k (0.25), the same as the sweep's row for it  
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  2.38 vs 6.21
+PASS  R: x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x16 over 140976 px the sun moves: unrelit vs re-baked mean |dL*| 17.93 p99 47.48; relit vs re-baked mean 3.52 p99 15.51
+R: x16 sweep relight_k 1.00 relit vs re-baked mean 13.52 p99 54.79
+R: x16 sweep relight_k 0.75 relit vs re-baked mean 11.59 p99 46.47
+R: x16 sweep relight_k 0.50 relit vs re-baked mean 8.07 p99 36.77
+R: x16 sweep relight_k 0.35 relit vs re-baked mean 4.38 p99 24.45
+R: x16 sweep relight_k 0.25 relit vs re-baked mean 3.52 p99 15.51
+R: x16 sweep relight_k 0.15 relit vs re-baked mean 8.06 p99 25.37
+PASS  R: x16 the relit frame was taken at the shader's relight_k (0.25), the same as the sweep's row for it  
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  3.52 vs 17.93
+PASS  R: x64 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x64 over 108718 px the sun moves: unrelit vs re-baked mean |dL*| 12.95 p99 33.24; relit vs re-baked mean 0.92 p99 10.55
+R: x64 sweep relight_k 1.00 relit vs re-baked mean 4.81 p99 47.85
+R: x64 sweep relight_k 0.75 relit vs re-baked mean 3.61 p99 37.44
+R: x64 sweep relight_k 0.50 relit vs re-baked mean 2.19 p99 23.71
+R: x64 sweep relight_k 0.35 relit vs re-baked mean 1.26 p99 14.84
+R: x64 sweep relight_k 0.25 relit vs re-baked mean 0.92 p99 10.55
+R: x64 sweep relight_k 0.15 relit vs re-baked mean 2.69 p99 15.75
+PASS  R: x64 the relit frame was taken at the shader's relight_k (0.25), the same as the sweep's row for it  
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  0.92 vs 12.95
+PASS  R: top_x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: top_x16 over 146854 px the sun moves: unrelit vs re-baked mean |dL*| 18.91 p99 45.97; relit vs re-baked mean 3.89 p99 14.05
+R: top_x16 sweep relight_k 1.00 relit vs re-baked mean 21.17 p99 58.64
+R: top_x16 sweep relight_k 0.75 relit vs re-baked mean 17.34 p99 49.75
+R: top_x16 sweep relight_k 0.50 relit vs re-baked mean 11.17 p99 37.05
+R: top_x16 sweep relight_k 0.35 relit vs re-baked mean 5.97 p99 23.23
+R: top_x16 sweep relight_k 0.25 relit vs re-baked mean 3.89 p99 14.05
+R: top_x16 sweep relight_k 0.15 relit vs re-baked mean 7.67 p99 22.93
+PASS  R: top_x16 the relit frame was taken at the shader's relight_k (0.25), the same as the sweep's row for it  
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  3.89 vs 18.91
+FRAME unrelit median=6.987 min=4.596 max=20.307 p95=9.641 ms
+PASS  T: unrelit static p95 <= 16.7 ms  p95 9.641
+FRAME relit median=7.041 min=4.794 max=21.977 p95=9.829 ms
+PASS  T: relit static p95 <= 16.7 ms  p95 9.829
+PASS  M: the engine takes the stack with the hillshade hidden  
+PASS  M: the hillshade-hidden tiles reached the 3D view (positive control: albedo differs from baked)  mean 7.49
+M: shade-free drape x the 3D light at the map's sun vs the baked drape, land pixels: n 156547 mean |dL*| 15.93 p99 52.93 (B1's bar: mean <= 1.0, p99 <= 4.0)
+PASS  M: restoring the stack gives the baked drape back  max 0
+PASS  leg c ran to its end  
+PASS  leg b ran to its end  
+PASS  leg d ran to its end  
+PASS  leg e ran to its end  
+PASS  leg r ran to its end  
+PASS  leg t ran to its end  
+PASS  leg m ran to its end  
+RESULT checks=47 fail=0
+exit 0

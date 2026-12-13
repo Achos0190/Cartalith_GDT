@@ -1,0 +1,13 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  D: coastal water (sea and lakes) is never relit  1009 coastal water px, 0 changed
+B7 coast: largest neighbour step across a border median 1.00 p95 3.00 (n 633); inside median 1.00 p95 3.00 (n 627), grey levels of f/2
+PASS  D: B7 (coast) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 1.00 vs 1.00, p95 3.00 vs 3.00
+B7 summit: largest neighbour step across a border median 4.00 p95 14.00 (n 1658); inside median 4.00 p95 11.00 (n 1630), grey levels of f/2
+PASS  D: B7 (summit) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 4.00 vs 4.00, p95 14.00 vs 11.00
+PASS  leg d ran to its end  
+RESULT checks=8 fail=0
+exit 0

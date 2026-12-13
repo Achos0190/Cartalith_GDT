@@ -1,0 +1,8 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+FRAME unrelit median=6.862 min=4.536 max=20.108 p95=9.264 ms
+PASS  T: unrelit static p95 <= 16.7 ms  p95 9.264
+PASS  leg c ran to its end  
+PASS  leg t ran to its end  
+RESULT checks=4 fail=0
+exit 0

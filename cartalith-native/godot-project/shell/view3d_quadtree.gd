@@ -24,12 +24,19 @@ extends Node3D
 ## construction (they are on its path from the root): that is LOD-D3's parent
 ## fallback, carried to 3D.
 ##
+## The light (3D-4, §3.4): the drape is the 2D tile, already shaded by the
+## look's sun, so it is drawn as is while the 3D sun is the map's; a LIGHT
+## azimuth set in 3D relights it (`set_light_az`, the shader's header says how).
+##
 ## Zoom gains detail at every level (Ruling CI item 1): `L_3d` rises as the
 ## camera comes down, so nodes split level by level down to the deepest level
 ## the engine and the quality tier allow (`view3d_world()`'s `max_level`, the
 ## two caps 2D applies).
 ##
-## Memory (§3.12): one `Texture2DArray` of colour tiles and one of vertex grids,
+## Memory (§3.12): one `Texture2DArray` of colour tiles, one of vertex grids
+## and (3D-4) one of shading heights for the light's normals (RF, as large as
+## the colour tile's mip 0: 256 KiB a layer at 256²) and one of the 2D water
+## classes (R8, 64 KiB a layer),
 ## `View3DGate.LAYERS[...]` layers each, allocated once; a tile out of use for
 ## `PARK_FRAMES` is the first evicted, and a tile in use this frame (every
 ## drawn node and its ancestors) never is.
@@ -96,6 +103,20 @@ var _tiles := {}
 var _free_layers: Array[int] = []
 var _geo_arr: Texture2DArray = null
 var _col_arr: Texture2DArray = null
+## 3D-4: each tile's shading heights (RF, the colour tile's size: the heights
+## its colour was lit from), for the relight's normals (shader `hgt`).
+var _hgt_arr: Texture2DArray = null
+## 3D-4: each tile's 2D water classes (R8: 0 land, 1 sea, 2 lake), so the relight never shades water (shader `wtr`).
+var _wtr_arr: Texture2DArray = null
+## 3D-4's light. The map's sun (the look's `sun_az_deg` / `sun_alt_deg`, read
+## with the world in `_ensure_world()`; `_map_sun_known` false until then) and
+## the 3D sun's azimuth when the user set one (`_light_set`); unset, the 3D sun
+## is the map's and the drape is drawn unrelit.
+var _map_sun_known := false
+var _map_az := 0.0
+var _map_alt := 0.0
+var _light_set := false
+var _light_az := 0.0
 ## Tiles asked of the worker and not yet landed.
 var _asked := {}
 ## The level-0 relief (the distance's height reference) and its min/max
@@ -168,6 +189,8 @@ func bind(wg: Object, readable: Callable, tier_key: String) -> void:
 		_buf.resize(_cap_nodes * 16)
 		_geo_arr = null
 		_col_arr = null
+		_hgt_arr = null
+		_wtr_arr = null
 	clear("waiting for the first tile")
 
 ## Forgets every tile (a new world, a look change, a re-entry), so nothing of
@@ -183,6 +206,7 @@ func clear(why: String) -> void:
 	_ref_pyr = []
 	_boost_key = ""
 	_boost_pyr = []
+	_map_sun_known = false
 	_free_layers.clear()
 	for i in _cap_layers:
 		_free_layers.append(i)
@@ -341,7 +365,83 @@ func _ensure_world() -> bool:
 	_mat.set_shader_parameter("grid_n", float(_n))
 	_mat.set_shader_parameter("drape_bias", DRAPE_BIAS)
 	_mat.set_shader_parameter("world_m", Vector2((_gw - 1) * _cell_m, (_gh - 1) * _cell_m))
+	_read_map_light()
 	return true
+
+# -- 3D-4: the light -------------------------------------------------------------
+
+## The look's tunables the 2D tile's light reads (`render.rs::land_color` and the tile renderer): the relight needs
+## every one, so a missing one leaves it off.
+const LIGHT_KEYS := ["sun_az_deg", "sun_alt_deg", "exag", "relief_ambient", "relief_gain", "land_relief_contrast",
+	"detail_macro_weight", "detail_meso_weight", "detail_micro_weight", "detail_scale_strength"]
+
+## Reads the look's sun and light curve from the engine (`WorldGen.get_appearance`, the values the 2D tiles were
+## shaded with) and passes them to the shader. A key the engine does not report leaves the sun unknown, and the
+## relight then stays off: the drape is the 2D picture, never relit against a guessed sun.
+func _read_map_light() -> void:
+	_map_sun_known = false
+	if _wg == null or not _wg.has_method("get_appearance"):
+		_apply_light()
+		return
+	var a: Dictionary = _wg.get_appearance()
+	for k in LIGHT_KEYS:
+		if not a.has(k):
+			_apply_light()
+			return
+	_map_az = float(a["sun_az_deg"])
+	_map_alt = float(a["sun_alt_deg"])
+	_map_sun_known = true
+	_mat.set_shader_parameter("shade_ex", float(a["exag"]))
+	_mat.set_shader_parameter("l_amb", float(a["relief_ambient"]))
+	_mat.set_shader_parameter("l_gain", float(a["relief_gain"]))
+	_mat.set_shader_parameter("l_contrast", float(a["land_relief_contrast"]))
+	_mat.set_shader_parameter("band_w", Vector3(float(a["detail_macro_weight"]), float(a["detail_meso_weight"]), float(a["detail_micro_weight"])))
+	_mat.set_shader_parameter("band_scale_k", float(a["detail_scale_strength"]))
+	_apply_light()
+
+## A unit sun vector in the 2D tile's frame (x east, y south, z up) for an azimuth and elevation in degrees:
+## `render_biome_tile_rgba_water`'s `(cos alt sin az, -cos alt cos az, sin alt)`.
+static func sun_vector(az_deg: float, alt_deg: float) -> Vector3:
+	var az := deg_to_rad(az_deg)
+	var alt := deg_to_rad(alt_deg)
+	return Vector3(cos(alt) * sin(az), -cos(alt) * cos(az), sin(alt))
+
+## Sets the 3D sun's azimuth (degrees, wrapped to 0..360), the LIGHT row's value. The elevation stays the map's.
+func set_light_az(az: float) -> void:
+	_light_set = true
+	_light_az = fposmod(az, 360.0)
+	_apply_light()
+
+## Back to the map's own sun: the drape is the 2D picture, unrelit.
+func follow_map_light() -> void:
+	_light_set = false
+	_apply_light()
+
+## The 3D sun's azimuth now: the one set, else the map's. Meaningful only once `map_sun_known()`.
+func light_az() -> float:
+	return _light_az if _light_set else _map_az
+
+## Whether the look's sun has been read (a world is known and the engine reported it).
+func map_sun_known() -> bool:
+	return _map_sun_known
+
+## The look's own sun azimuth, the LIGHT row's "map" value. Meaningful only once `map_sun_known()`.
+func map_sun_az() -> float:
+	return _map_az
+
+## Whether the drape is being relit (a 3D sun that is not the map's). False draws the 2D tiles exactly.
+func relit() -> bool:
+	return _map_sun_known and _light_set and absf(angle_difference(deg_to_rad(_light_az), deg_to_rad(_map_az))) > 1e-4
+
+## Passes both suns and the relight switch to the shader.
+func _apply_light() -> void:
+	if _mat == null:
+		return
+	var on := relit()
+	_mat.set_shader_parameter("relight", 1.0 if on else 0.0)
+	if _map_sun_known:
+		_mat.set_shader_parameter("sun_map", sun_vector(_map_az, _map_alt))
+		_mat.set_shader_parameter("sun_3d", sun_vector(light_az(), _map_alt))
 
 ## A min/max pyramid over a `w x h` float grid: level 0 is [v, v] per texel,
 ## level m+1 the min and max of 2 x 2 blocks of level m (edges clamped). Used
@@ -429,7 +529,7 @@ func _sync_boost(bridge: Object) -> void:
 func _boost_live() -> bool:
 	return _boost_on and not _boost_pyr.is_empty() and _ppc_entry > 0.0
 
-## Allocates the two layer arrays at the tier's capacity, once per tile size
+## Allocates the four layer arrays at the tier's capacity, once per tile size
 ## (kept across `clear()`, so re-entering 3D does not reallocate them).
 func _ensure_arrays(cw: int, ch: int) -> void:
 	if _col_arr != null and _tw == cw and _th == ch:
@@ -438,17 +538,29 @@ func _ensure_arrays(cw: int, ch: int) -> void:
 	_th = ch
 	var c := Image.create_empty(cw, ch, true, Image.FORMAT_RGBA8)
 	var g := Image.create_empty(_n, _n, false, Image.FORMAT_RF)
+	var h := Image.create_empty(cw, ch, false, Image.FORMAT_RF)
+	var wt := Image.create_empty(cw, ch, false, Image.FORMAT_R8)
 	var cs: Array[Image] = []
 	var gs: Array[Image] = []
+	var hs: Array[Image] = []
+	var ws: Array[Image] = []
 	for i in _cap_layers:
 		cs.append(c)
 		gs.append(g)
+		hs.append(h)
+		ws.append(wt)
 	_col_arr = Texture2DArray.new()
 	_col_arr.create_from_images(cs)
 	_geo_arr = Texture2DArray.new()
 	_geo_arr.create_from_images(gs)
+	_hgt_arr = Texture2DArray.new()
+	_hgt_arr.create_from_images(hs)
+	_wtr_arr = Texture2DArray.new()
+	_wtr_arr.create_from_images(ws)
+	_mat.set_shader_parameter("wtr", _wtr_arr)
 	_mat.set_shader_parameter("col", _col_arr)
 	_mat.set_shader_parameter("geo", _geo_arr)
+	_mat.set_shader_parameter("hgt", _hgt_arr)
 	_mat.set_shader_parameter("col_px", Vector2(cw, ch))
 
 # -- streaming -------------------------------------------------------------------
@@ -478,12 +590,17 @@ func _drain() -> bool:
 		_col_arr.update_layer(rgba, layer)
 		var geo: Image = d["geo"]
 		_geo_arr.update_layer(geo, layer)
+		## The heights the colour was lit from (`shade`), not the flattened geometry heights: the relight's normals.
+		_hgt_arr.update_layer(d["shade"], layer)
+		_wtr_arr.update_layer(d["water"], layer)
 		_tiles[key] = {"layer": layer, "geo": geo.get_data().to_float32_array(),
 			"gmin": float(d["geo_min"]), "gmax": float(d["geo_max"]), "used": _frame}
 		tiles_uploaded += 1
 		got = true
 		if key == Vector3i.ZERO:
 			_set_ref(d["height"])
+			## 3D-4: the root's tile pixels per grid cell, `tile_shade_exag`'s `(w - 1) / bounds_w` at level 0.
+			_mat.set_shader_parameter("px_per_cell0", float(rgba.get_width() - 1) / maxf(float(d["tb_w"]), 1e-9))
 		if (Time.get_ticks_usec() - t0) / 1000.0 > UPLOAD_BUDGET_MS:
 			break
 	return got

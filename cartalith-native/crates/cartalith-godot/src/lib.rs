@@ -21937,8 +21937,10 @@ impl WorldGen {
     }
 
     /// **3D-3: collect up to `max` finished relief tiles**, as `{z, col, row,
-    /// grid, w, h, rgba: Image RGBA8 w×h, height: Image RF w×h, geo: Image RF
-    /// grid×grid, geo_min, geo_max, tb_x, tb_y, tb_w, tb_h}`. A tile whose
+    /// grid, w, h, rgba: Image RGBA8 w×h, height: Image RF w×h, water: Image R8
+    /// w×h (3D-4: the 2D water classes, 0 land, 1 sea, 2 lake), geo: Image RF
+    /// grid×grid, shade: Image RF w×h (3D-4: the heights the colour was lit
+    /// from), geo_min, geo_max, tb_x, tb_y, tb_w, tb_h}`. A tile whose
     /// images cannot be made is dropped, never returned half-filled
     /// (`MISTAKES.md`: omit, don't fake).
     #[func]
@@ -21950,9 +21952,11 @@ impl WorldGen {
             let Some(rgba) = Image::create_from_data(w, h, false, Format::RGBA8, &PackedByteArray::from(t.tile.rgba)) else { continue };
             let Some(height) = Image::create_from_data(w, h, false, Format::RF, &f32_bytes(&t.tile.height)) else { continue };
             let Some(geo) = Image::create_from_data(g, g, false, Format::RF, &f32_bytes(&t.geo)) else { continue };
+            let Some(water) = Image::create_from_data(w, h, false, Format::R8, &PackedByteArray::from(t.tile.water)) else { continue };
+            let Some(shade) = Image::create_from_data(w, h, false, Format::RF, &f32_bytes(&t.tile.shade)) else { continue };
             out.push(&dict! {
                 "z" => t.z, "col" => t.col, "row" => t.row, "grid" => g, "w" => w, "h" => h,
-                "rgba" => &rgba, "height" => &height, "geo" => &geo,
+                "rgba" => &rgba, "height" => &height, "water" => &water, "shade" => &shade, "geo" => &geo,
                 "geo_min" => f64::from(t.geo_min), "geo_max" => f64::from(t.geo_max),
                 "tb_x" => t.tile.tb.x, "tb_y" => t.tile.tb.y, "tb_w" => t.tile.tb.w, "tb_h" => t.tile.tb.h,
             });

@@ -1324,6 +1324,35 @@ static func clear_view3d_exaggeration() -> void:
 		_cfg.erase_section_key(_SEC_VIEW3D, "exag")
 	_save()
 
+## **3D-4: the 3D view's LIGHT azimuth**, `Preferences ▸ Graphics ▸ 3D viewport
+## defaults ▸ light` (`DCC_SHELL_SPEC.md` §2.5; the reference's `#v3dLightAz`,
+## 0..360 in steps of 5). Stored only once the user moved the LIGHT row; while
+## it is not (`has_view3d_light_az()` false), the 3D sun is the map's own and
+## the drape is the 2D picture. Per install, never a world's.
+static func has_view3d_light_az() -> bool:
+	_ensure_loaded()
+	return _cfg.has_section_key(_SEC_VIEW3D, "light_az")
+
+## The stored azimuth in degrees (0..360), or `fallback` when none is stored.
+static func view3d_light_az(fallback: float) -> float:
+	_ensure_loaded()
+	if not _cfg.has_section_key(_SEC_VIEW3D, "light_az"):
+		return fallback
+	return fposmod(float(_cfg.get_value(_SEC_VIEW3D, "light_az", fallback)), 360.0)
+
+## Stores the azimuth (wrapped to 0..360) and saves.
+static func set_view3d_light_az(v: float) -> void:
+	_ensure_loaded()
+	_cfg.set_value(_SEC_VIEW3D, "light_az", fposmod(v, 360.0))
+	_save()
+
+## Erases it: the 3D sun follows the map's again (the LIGHT row's "Map sun").
+static func clear_view3d_light_az() -> void:
+	_ensure_loaded()
+	if _cfg.has_section_key(_SEC_VIEW3D, "light_az"):
+		_cfg.erase_section_key(_SEC_VIEW3D, "light_az")
+	_save()
+
 # -- The landmark filter and zoom law (owner, 2026-10-19) ----------------------
 #
 # Each value is stored only once the user changed it; `has_*` says whether it

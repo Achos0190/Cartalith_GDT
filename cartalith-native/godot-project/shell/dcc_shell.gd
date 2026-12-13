@@ -561,6 +561,8 @@ var _phone_map_toggles: Dictionary = {}
 const View3DScript := preload("res://shell/view3d.gd")   ## no `class_name` there; the HEIGHT range constants only
 var _phone_height_box: Control
 var _phone_height: Dictionary = {}
+## 3D-4's phone LIGHT slider, in the same 3D section (`View3D._build_light_row()` says its home here is MAP).
+var _phone_light: Dictionary = {}
 var _phone_app_bar: PanelContainer  ## Held so a probe can measure it and so
 	## `phone_content_insets()` reads its real height rather than recomputing it.
 var _phone_gesture_inset: Control
@@ -9707,6 +9709,7 @@ func _rebuild_phone_map_body() -> void:
 	_phone_map_toggles.clear()
 	_phone_height_box = null
 	_phone_height = {}
+	_phone_light = {}
 	_phone_map_row = null
 	var vp = get("viewport")
 	var br := _find_engine_bridge()
@@ -9790,20 +9793,29 @@ func _rebuild_phone_map_body() -> void:
 		cur_h = vp.view3d().current_height()
 	_phone_height = DccWidgets.slider(_phone_height_box, "Height", View3DScript.HEIGHT_MIN, View3DScript.HEIGHT_MAX,
 		View3DScript.HEIGHT_STEP, cur_h, "×", func(v: float): vp.ensure_view3d().set_height(v))
+	## 3D-4's LIGHT row for the phone, in the same section and through the same call as the card's,
+	## `View3D.set_light_az()`: the 3D sun's azimuth, 0..360 in fives, opening at the map's own sun.
+	var cur_az: float = DccSettings.view3d_light_az(315.0)
+	if vp.view3d() != null and vp.view3d().has_method("current_light_az"):
+		cur_az = vp.view3d().current_light_az()
+	_phone_light = DccWidgets.slider(_phone_height_box, "Light", View3DScript.LIGHT_MIN, View3DScript.LIGHT_MAX,
+		View3DScript.LIGHT_STEP, cur_az, "°", func(v: float): vp.ensure_view3d().set_light_az(v))
 	_phone_height_box.visible = vp.is_3d()
 	## 44 dp of REAL density, as the task asks: `phone_fit()`'s floor is 44 phone units (115 px at the 6T's scale,
 	## 40.9 dp at density 2.8125), so the track is raised to the real-dp floor when the density is known.
 	var dv: Dictionary = _density()
 	if bool(dv["known"]):
 		(_phone_height["slider"] as HSlider).set_meta("dp_floor_px", 44.0 * float(dv["value"]))
+		(_phone_light["slider"] as HSlider).set_meta("dp_floor_px", 44.0 * float(dv["value"]))
 	if vp.has_signal("view_mode_changed") and not vp.view_mode_changed.is_connected(_sync_phone_height):
 		vp.view_mode_changed.connect(_sync_phone_height)
 	phone_fit(_phone_map_body, _phone_scale)
-	if _phone_height.has("slider") and (_phone_height["slider"] as HSlider).has_meta("dp_floor_px"):
-		var hs := _phone_height["slider"] as HSlider
-		hs.custom_minimum_size.y = maxf(hs.custom_minimum_size.y, float(hs.get_meta("dp_floor_px")))
+	for d in [_phone_height, _phone_light]:
+		if d.has("slider") and (d["slider"] as HSlider).has_meta("dp_floor_px"):
+			var hs := d["slider"] as HSlider
+			hs.custom_minimum_size.y = maxf(hs.custom_minimum_size.y, float(hs.get_meta("dp_floor_px")))
 
-## Shows the phone HEIGHT section while 3D does and re-seeds its slider from the view's own value
+## Shows the phone 3D section while 3D does and re-seeds its HEIGHT and LIGHT sliders from the view's own values
 ## (`set_value_no_signal()`, so the seed does not echo back into `set_height()`).
 func _sync_phone_height(is_3d: bool) -> void:
 	if _phone_height_box == null or not is_instance_valid(_phone_height_box):
@@ -9816,6 +9828,10 @@ func _sync_phone_height(is_3d: bool) -> void:
 		var s := _phone_height["slider"] as HSlider
 		s.set_value_no_signal(vp.view3d().current_height())
 		(_phone_height["readout"] as Label).text = (_phone_height["format"] as Callable).call(s.value)
+		if not _phone_light.is_empty():
+			var ls := _phone_light["slider"] as HSlider
+			ls.set_value_no_signal(vp.view3d().current_light_az())
+			(_phone_light["readout"] as Label).text = (_phone_light["format"] as Callable).call(ls.value)
 
 ## Re-seeds the MAP body's switches after a layer flips anywhere else (`ViewportHost.layer_visibility_changed`).
 ## `set_pressed_no_signal()`, so the write does not echo back into `set_layer_visible()`.

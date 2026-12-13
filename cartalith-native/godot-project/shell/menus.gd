@@ -4953,8 +4953,9 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## (`dcc_shell.gd` renders `String(d.rail).to_upper()`).
 	_signpost(p, "Colour management — CARTO ▸ Colours ▸ Colour management")
 	_build_h3d_menu(p)
-	## IA-3 (Q5): "3D viewport defaults" (a `_todo`: detail and light are not wired; relief exaggeration is 3D height
-	## above) left the menu; it is an `OUTSTANDING_WORK.md` row now.
+	## IA-3 (Q5): "3D viewport defaults" (a `_todo`: detail and light were not wired; relief exaggeration is 3D height
+	## above) left the menu. Since 3D-4 the light is the 3D card's LIGHT row and the phone MAP sheet's (`View3D.
+	## set_light_az`, remembered per install by `DccSettings.view3d_light_az`); detail is still unwired.
 	## Live since 2026-08-30. The reason that stood here identified its own fix
 	## exactly -- *"what is missing is only the project-level default store
 	## those per-layer values would seed from -- a settings key, not new

@@ -17,7 +17,7 @@
 - **What it is.** A Rust engine (the Cargo workspace in `cartalith-native/crates/`) inside a Godot 4.7.2 shell
   (`cartalith-native/godot-project/`), ported from the legacy HTML app (`reference/`) and since improved past it under
   `DECISIONS.md` §7p. It runs on Windows (installer, Ruling HH) and on Android phones and tablets (APK).
-- **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-3 of 3D-8;
+- **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-4 of 3D-8 (its light; fog and the Full-tier shadow open);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
 - **Build.** The latest build is **v.26.12.09-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-09
@@ -199,7 +199,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (`shell/view3d_gate.gd` `TIER_NAMES`); Basic draws the terrain with an orbit and top-down camera (3D-2,
   `view3d_camera.gd`, `view3d_terrain.gd`); Standard and Full draw a quadtree streamed from the LOD worker while 2D parks
   (3D-3, `view3d_quadtree.gd`; its CDLOD position morph was removed, Ruling IC item 4). True scale by default, with a
-  3D height control (Ruling CT). 3D-4 to 3D-8 (lit drape, sea, atmosphere) are open.
+  3D height control (Ruling CT). The drape is lit (3D-4): a LIGHT azimuth relights it; see "3D-4: the lit drape". 3D-4's
+  fog and Full-tier shadow, and 3D-5 to 3D-8, are open.
 - **Snow follows aspect has a control (2026-12-08, ALIGNMENT_AUDIT D29/H).** CARTO ▸ Relief & light ▸ Ice & snow ▸
   *Snow by slope facing*, 0-4 °C (`TerrainAppearance::TUNABLE` row `snow_aspect_c`, `render_workspace.gd`
   `APPEARANCE_GROUPS`); checked by `godot-project/tools/snow_aspect_drive.gd` (desktop, real clicks).
@@ -1053,6 +1054,48 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### 3D-4: the lit drape (2026-12-12)
+
+- **What it does.** In the 3D view (Standard and Full) the card's LIGHT row, and on the phone the MAP sheet's Light
+  slider, turn the sun's azimuth, 0-360° in 5° steps, with "Map sun" to go back (`View3D.set_light_az`,
+  `follow_map_light`, `DccSettings.view3d_light_az`; `DCC_SHELL_SPEC.md` §2.5's light). The drape stays the 2D tile;
+  moving the sun relights it, per land pixel, by `(light(sun_3d) / light(sun_map))^0.25`, `light` being the 2D tile's
+  own light curve over its macro and meso normals with the level's band weights and Ruling CU's contrast
+  (`view3d_quadtree.gdshader`, `light_of`, `normal_at`, `band_weights`). At the map's sun nothing is computed, so the
+  drape is the 2D picture (no double shading). Water is never relit (the 2D water classes ride each relief tile,
+  `TileRelief::water`). The normals read the heights the colour was lit from (`TileRelief::shade`,
+  `render::shading_tile`, which the 2D tile renderer now calls too). Basic stays map-shaded. Elevation stays the map's.
+- **Shade-free albedo against the baked drape: decided, measured.** §3.4 proposed a hillshade-off tile lit by a
+  `DirectionalLight3D`. With the hillshade layer hidden and lit at the map's own sun it is 15.9 mean |ΔL*| (p99 52.9)
+  from the baked drape on desktop, 15.6 on the tablet, 11.1 on the phone, against B1's 1.0: the 2D light is more than one
+  sun on one normal. So the baked tile is kept and relit (`DECISIONS.md` §4a, the 2026-12-12 paragraph). The exponent
+  0.25 was fitted against a re-bake of the 2D tiles at the new sun (`_view3d_light_probe.gd` leg R; 1.0, the plain
+  ratio, was worse than not relighting at x4 and x16).
+- **Measured** (desktop 1600 x 900 / tablet 1700 x 1000 touch / phone 432 x 936 touch, sun 315° to 135°, mean |ΔL*| on
+  the pixels the sun moves, relit against re-baked, with not relighting in brackets): x4 2.38 (6.21) / 2.42 (6.28) /
+  1.83 (6.05); x16 3.52 (17.93) / 3.55 (18.16) / 2.98 (9.15); x64 0.92 (12.95) / 0.92 (12.91) / 1.79 (19.73);
+  top-down x16 3.89 (18.91) / 3.72 (18.29) / 3.45 (12.35). Static frame p95, unrelit and relit: 9.64 and 9.83 ms /
+  7.54 and 7.74 / 2.45 and 2.81 (bar 16.7; origin/main's desktop unrelit 9.26). B7 across node borders: the factor's step equals its step inside on all
+  three forms. Coastal water: 0 of about 1 000 pixels change. Back to the map's sun: the frame is byte-identical.
+  `_view3d_light_probe.gd`: 47, 48 and 40 checks, 0 failed; `_p3dheight_probe.gd` (phone MAP sheet, real swipe):
+  25, 0 failed.
+- **2D and memory.** `_view3d_quadtree_probe.gd` legs B, F, H on origin/main (`aaa6bcbe`, its own DLL) and on this
+  change, desktop: the 2D frames at x4, x16, x64 and before and after 3D are the same on every map pixel (the only
+  pixels that differ are the panel's stage timings and the status bar's "generated" time); 22 checks, 0 failed, on both.
+  The 3D map-sun frames are byte-identical at x64 and top-down; at x4 and x16 8 and 58 pixels differ by at most 4
+  levels, all on a draped dashed line (the recompiled shader). Static p95 8.7 ms against 11.4 before (orbit 8.8 / 7.3,
+  zoom 10.7 / 13.4: run noise). Memory: the two new layer arrays cost 63 MB at 256 layers (steady 2D 266 against 203 MB,
+  3D 247 against 184 MB); 3D above 2D stays -19.1 MB (bar 149.6), and 3D now minus 2D before is 43.8 MB.
+- **Mutants** (scratch copy, one per change): the ratio's division (leg B, `--mutate nodiv`), Map sun's handler (leg E),
+  water relit (leg D), water never recognised (leg D), the exponent at 1.0 (leg R's sweep), `shade` replaced by the
+  unstyled tile (`a_styled_relief_tile_shades_from_the_styled_heights`), the water classes zeroed
+  (`relief_tile_colour_is_the_2d_tile_byte_for_byte`): all killed. **One survived:** removing the one-sided stencil's
+  rescale at tile edges moves the factor by up to 20 grey levels in a band at every border, but both tiles alike, so
+  B7's continuity test cannot see it (no check for it yet). `cargo test --workspace`: 10 456 passed, 0 failed.
+- **Not built** (`OUTSTANDING_WORK.md`, Rendering): fog, the Full-tier shadow, every look's frames (the relight was
+  measured in the default look; the Painter rig is not modelled), and the device legs on the Pad 3 and the 6T.
+  Frames: `cartalith-native/docs/evidence/3d4-lit-drape-2026-12-12/`.
 
 ### The timeline against the owner's mockup; Undo after a duplicate import (2026-12-12)
 

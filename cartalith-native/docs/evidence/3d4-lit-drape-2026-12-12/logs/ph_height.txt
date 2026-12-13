@@ -1,0 +1,28 @@
+ok:   boots as a phone
+ok:   first MAP tap: sheet laid out at the half-detent height (975.0 vs 975.0)
+ok:   second MAP tap folds to peek
+ok:   third MAP tap: half again, the same height as the first (975.0)
+ok:   MAP sheet is up
+ok:   2D: the 3D height section exists and is hidden
+ok:   the 2D / 3D button is on the sheet
+ok:   a real tap on 2D / 3D enters 3D
+ok:   3D: the 3D height section is shown
+ok:   the track is a touch slider (PgSlider)
+ok:   the track is on screen after scrolling ([P: (655.0, 1996.0), S: (157.0, 123.75)])
+ok:   the track is at least 44 dp tall (123.8 px, floor 123.8)
+ok:   range 1..4 step 0.25
+ok:   3D opens at true scale 1.0 (1.00)
+ok:   after the drag the view3d exaggeration is 4.0 (4.00)
+ok:   the remembered preference is 4.0
+ok:   the slider reads 4.0
+ok:   the PC/tablet row's seed reads the same value
+ok:   3D-4: the section carries a LIGHT slider
+ok:   LIGHT range 0..360 step 5
+ok:   the LIGHT track is at least 44 dp tall (123.8 px)
+  light slider 315.0 -> 180.0, stored 180.0
+ok:   a real drag on LIGHT moves it and stores the azimuth the slider reads
+ok:   the view reads the same azimuth (the PC/tablet row's seed)
+ok:   leaving 3D hides the section
+ok:   re-entering 3D re-seeds the slider at 4.0 and shows it
+RESULT: PASS (0 failed, 25 checks)
+exit 0

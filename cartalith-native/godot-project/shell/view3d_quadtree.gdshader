@@ -26,11 +26,33 @@
 //   basis's y scale), a safety net where a neighbour is two levels away or a
 //   tile is late (§3.5).
 // - Flattens below sea level to the sea surface (§3.6; the relief already
-//   carries it, `metres()` clamps the rest) and draws the drape unlit (§3.4's
-//   map shading; the lit drape is 3D-4).
+//   carries it, `metres()` clamps the rest).
+// - **3D-4's light** (§3.4): the drape is the 2D tile, whose colour already
+//   holds the map's hillshade for the look's own sun. A 3D light on top would
+//   shade every slope twice, so the light is a **relight**, not a second
+//   shade: each land pixel's colour is multiplied by
+//     (light(sun_3d) / light(sun_map))^relight_k
+//   where `light` is the 2D tile's own light (`render.rs::land_color` over
+//   `render_biome_tile_rgba_water`'s normals): the macro normal (2-pixel
+//   difference) and the meso one (`ms`-pixel, no `/ ms`), both times
+//   `tile_shade_exag`, weighted by the level's scaled band weights
+//   (`scaled_detail_weights`), through `relief_ambient + relief_gain *
+//   shade^0.85` and Ruling CU's contrast. The normals come from each tile's
+//   shading heights `hgt` (the heights its colour was lit from, rock-styled
+//   under the kilometre law, `render::shading_tile`). With the 3D sun at the
+//   map's sun (the default) the factor is 1 and the branch is not taken at all (`relight` =
+//   0), so the drape is the 2D picture exactly (bar B1). Only the azimuth
+//   moves (`View3D`'s LIGHT row, `DCC_SHELL_SPEC.md` §2.5). Water (the 2D
+//   test's sea and lakes, layer `wtr`) is never relit. Not modelled: the
+//   micro band's noise (read as the macro shade; a ratio cancels what both
+//   suns share) and the Painter rig (`npr.multi_sun`), which a look rarely
+//   sets; both stay exact at the map's sun. Why a ratio and not a shade-free
+//   tile lit in 3D (§3.4's proposal): measured by `_view3d_light_probe.gd`
+//   legs M and R, recorded in `STATUS.md` "3D-4: the lit drape".
 //
 // What it must never do: write DEPTH (early-z, §3.11), or read a tile layer
-// it was not given (a missing parent level falls back to the node's own).
+// it was not given (a missing parent level falls back to the node's own);
+// relight a pixel the 2D test calls water.
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque;
 
@@ -39,6 +61,43 @@ render_mode unshaded, cull_disabled, depth_draw_opaque;
 uniform sampler2DArray geo : filter_linear, repeat_disable;
 // The 2D tiles themselves, RGBA8 with mipmaps, one layer per tile.
 uniform sampler2DArray col : source_color, filter_linear_mipmap, repeat_disable;
+// 3D-4: each tile's shading heights (`view3d_take_ready`'s `shade`: the
+// heights its colour was lit from, normalised, sea unflattened), one layer per
+// tile, laid out as `col`; the relight's normals only.
+uniform sampler2DArray hgt : filter_linear, repeat_disable;
+// 3D-4: each tile's 2D water classes (`view3d_take_ready`'s `water`, R8 bytes
+// 0 land, 1 sea, 2 lake), laid out as `col`: the relight shades land only.
+uniform sampler2DArray wtr : filter_nearest, repeat_disable;
+// 3D-4's relight (see the header). `relight` 0 skips it (the 3D sun is the
+// map's); the suns are unit vectors in the 2D tile's frame (x east, y south,
+// z up: `render_biome_tile_rgba_water`'s `(lx, ly, lz)`).
+uniform float relight = 0.0;
+uniform vec3 sun_map = vec3(0.0, 0.0, 1.0);
+uniform vec3 sun_3d = vec3(0.0, 0.0, 1.0);
+// The look's `exag`, `relief_ambient`, `relief_gain`, `land_relief_contrast`,
+// the three shading-band weights and `detail_scale_strength`
+// (`WorldGen.get_appearance`): every term of the 2D tile's light that a sun
+// direction changes.
+uniform float shade_ex = 3.4;
+uniform float l_amb = 0.34;
+uniform float l_gain = 1.16;
+uniform float l_contrast = 0.0;
+// The relight's strength: the factor is (light(sun_3d) / light(sun_map))^k.
+// Measured, not derived: `_view3d_light_probe.gd` leg R swept k against a
+// re-bake of the 2D tiles at the new sun (2026-12-12, seed world, sun moved
+// 315 -> 135, mean |dL*| over the pixels the sun moves): k 1.0 gave 7.78,
+// 13.52 and 4.81 at x4, x16 and x64, against 6.21, 17.93 and 12.95 for not
+// relighting at all; k 0.25 gave 2.38, 3.52 and 0.92, the best of {1, .75,
+// .5, .35, .25, .15} at every zoom. The full ratio
+// overshoots because the baked colour is not albedo x light alone: it clips
+// at 255 (snow), and the bake mixes toward a grey and a crest tone, so a
+// shadowed pixel holds less of its light than the curve says.
+uniform float relight_k = 0.25;
+uniform vec3 band_w = vec3(0.4, 0.4, 0.2);
+uniform float band_scale_k = 1.0;
+// Tile pixels per grid cell at level 0 (`(w - 1) / tb_w` of the root tile);
+// level j has 2^j times as many (`lod_bridge::tile_bounds` halves per level).
+uniform float px_per_cell0 = 1.0;
 // The level-0 relief, for the distance's height only.
 uniform sampler2D ref_h : filter_linear, repeat_disable;
 uniform vec2 ref_px = vec2(256.0);
@@ -64,7 +123,11 @@ uniform float drape_bias = -0.5;
 // 0 off; 1 tints each node by its level (§5's node-level debug view); 2 writes
 // the per-pixel level j as grey j / 16 (bar B1's level-index measurement); 3
 // paints skirt fragments pure green (the probe's measure of how much skirt
-// shows, which is how much gap the skirts cover).
+// shows, which is how much gap the skirts cover); 4 multiplies the colour by
+// the 3D light outright (3D-4's leg M measurement of a shade-free drape); 5
+// writes the relight factor as grey f / 2 and the pixels it calls water pure
+// blue (bar B7's seam measurement; the probe's sea mask), and 6 the same with
+// node borders magenta (where B7 looks for the seams).
 uniform int debug_levels = 0;
 
 varying vec3 v_rel;
@@ -186,6 +249,77 @@ vec4 col_at(vec2 u, int m, vec4 inst, vec4 bits) {
 	return texture(col, uvl, drape_bias);
 }
 
+// The tile's height at pixel coordinate `px` (0 .. col_px - 1) of layer `layer`.
+float hgt_px(vec2 px, float layer) {
+	return textureLod(hgt, vec3((0.5 + px) / col_px, layer), 0.0).r;
+}
+
+// 3D-4: a 2D tile normal at patch coordinate `u`, `m` levels up, in the tile
+// frame (x east, y south, z up), with a stencil reach of `r` texels:
+// `render_biome_tile_rgba_water`'s `(-(r - l) * ex, -(d - u) * ex, 1)`, where
+// `r - l` spans `2r` texels and is NOT divided by `r` (the 2D meso normal's
+// own "no `/ ms`"), and `ex` = `tile_shade_exag(exag, bounds_w, w)` =
+// `shade_ex * max(1, px per cell)`. r = 1 is the macro normal, r = `ms` the
+// meso one. At a tile edge the stencil is one-sided and rescaled to its full
+// span, so the two tiles either side of a seam read the same slope there (B7)
+// rather than one of them half of it.
+vec3 normal_at(vec2 u, int m, vec4 inst, vec4 bits, float jlev, float r) {
+	vec2 t = up(u, m, bits);
+	float layer = layer_of(inst, m);
+	vec2 lim = col_px - 1.0;
+	vec2 p = t * lim;
+	vec2 p0 = max(p - r, vec2(0.0));
+	vec2 p1 = min(p + r, lim);
+	float gx = (hgt_px(vec2(p1.x, p.y), layer) - hgt_px(vec2(p0.x, p.y), layer)) * 2.0 * r / max(p1.x - p0.x, 1e-6);
+	float gy = (hgt_px(vec2(p.x, p1.y), layer) - hgt_px(vec2(p.x, p0.y), layer)) * 2.0 * r / max(p1.y - p0.y, 1e-6);
+	float ex = shade_ex * max(1.0, px_per_cell0 * exp2(jlev));
+	return normalize(vec3(-gx * ex, -gy * ex, 1.0));
+}
+
+// The sRGB transfer function and its inverse (IEC 61966-2-1), so the relight
+// scales the same encoded values 2D's renderer scales.
+vec3 linear_to_srgb(vec3 x) {
+	x = max(x, vec3(0.0));
+	return mix(12.92 * x, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
+}
+
+vec3 srgb_to_linear(vec3 x) {
+	x = max(x, vec3(0.0));
+	return mix(x / 12.92, pow((x + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), x));
+}
+
+// `scaled_detail_weights(a, detail_scale_u(cells_per_px))` (`render.rs`,
+// LOD-D5 stage 1) for a level-`jlev` tile: weight leaves the macro band as the
+// tile's pixel shrinks below a cell, up to half of it (`DETAIL_SHIFT_MAX`)
+// over six octaves (`DETAIL_SCALE_OCTAVES`), and goes to meso and micro in
+// their own ratio.
+vec3 band_weights(float jlev) {
+	float cpp = 1.0 / max(px_per_cell0 * exp2(jlev), 1e-9);
+	float u = clamp(-log2(cpp) / 6.0, -1.0, 1.0);
+	float f = band_scale_k * 0.5 * u;
+	float fine = band_w.y + band_w.z;
+	if (f == 0.0 || fine <= 0.0) {
+		return band_w;
+	}
+	float moved = band_w.x * f;
+	return max(vec3(band_w.x - moved, band_w.y + moved * band_w.y / fine, band_w.z + moved * band_w.z / fine), vec3(0.0));
+}
+
+// The 2D tile's light for one sun (`land_color`): shade = macro x w_macro +
+// meso x w_meso + micro x w_micro, the micro band read as the macro one (its
+// noise does not depend on the sun, and a ratio cancels what it shares), then
+// `relief_ambient + relief_gain * shade^0.85`, then Ruling CU's contrast about
+// flat ground's light when the look sets it.
+float light_of(vec3 nM, vec3 nm, vec3 w, vec3 s) {
+	float shade = clamp(w.x * max(dot(nM, s), 0.0) + w.y * max(dot(nm, s), 0.0) + w.z * max(dot(nM, s), 0.0), 0.0, 1.0);
+	float l = l_amb + l_gain * pow(shade, 0.85);
+	if (l_contrast > 0.0) {
+		float pivot = l_amb + l_gain * pow(clamp((w.x + w.y + w.z) * max(s.z, 0.0), 0.0, 1.0), 0.85);
+		l = max(pivot + (l - pivot) * (1.0 + l_contrast), 0.0);
+	}
+	return l;
+}
+
 void fragment() {
 	vec4 inst = v_inst;
 	float k = mod(inst.w, 16.0);
@@ -203,6 +337,40 @@ void fragment() {
 	// river, the mix leans to it by its coverage.
 	float ww = mix(w, 1.0, 1.0 - cj.a);
 	vec3 c = mix(cp.rgb, cj.rgb, ww);
+	// 3D-4's relight (header). Skipped at the map's own sun, so the default
+	// drape is the 2D tile untouched; water (`wtr`) is never relit.
+	// Debug mode 4 is leg M's measurement only: the colour times the
+	// 3D light outright, for a drape whose tiles were made with the hillshade
+	// layer hidden (the shade-free alternative §3.4 proposed).
+	float relit_f = 1.0;
+	bool sea_px = false;
+	if (relight > 0.5 || debug_levels >= 4) {
+		vec2 tj = up(v_u, m, bits);
+		ivec2 tx = ivec2(clamp(floor(tj * (col_px - 1.0) + 0.5), vec2(0.0), col_px - 1.0));
+		sea_px = texelFetch(wtr, ivec3(tx, int(layer_of(inst, m))), 0).r > 0.5 / 255.0;
+		if (!sea_px) {
+			// The meso step `ms` = max(2, trunc(min(w, h) / MESO_STEP_DIV)), 64.
+			float ms = max(2.0, floor(min(col_px.x, col_px.y) / 64.0));
+			vec3 bw = band_weights(j);
+			vec3 nM = normal_at(v_u, m, inst, bits, j, 1.0);
+			vec3 nm = normal_at(v_u, m, inst, bits, j, ms);
+			float l3 = light_of(nM, nm, bw, sun_3d);
+			float l2 = light_of(nM, nm, bw, sun_map);
+			if (j > 0.0 && m < have) {
+				vec3 bp = band_weights(j - 1.0);
+				vec3 pM = normal_at(v_u, m + 1, inst, bits, j - 1.0, 1.0);
+				vec3 pm = normal_at(v_u, m + 1, inst, bits, j - 1.0, ms);
+				l3 = mix(light_of(pM, pm, bp, sun_3d), l3, ww);
+				l2 = mix(light_of(pM, pm, bp, sun_map), l2, ww);
+			}
+			float f = debug_levels == 4 ? l3 : pow(l3 / l2, relight_k);
+			relit_f = f;
+			// 2D multiplies the sRGB bytes (`land_color`'s `c * light`); `col`
+			// is `source_color`, read here in linear, so the factor is applied
+			// in sRGB and converted back.
+			c = srgb_to_linear(linear_to_srgb(c) * f);
+		}
+	}
 	if (debug_levels == 1) {
 		vec3 hue = 0.5 + 0.5 * cos(6.2832 * (k / 7.0 + vec3(0.0, 0.33, 0.67)));
 		vec2 e = min(v_u, 1.0 - v_u);
@@ -211,6 +379,9 @@ void fragment() {
 		c = vec3((j + 0.5) / 16.0);
 	} else if (debug_levels == 3 && v_skirt > 0.001) {
 		c = vec3(0.0, 1.0, 0.0);
+	} else if (debug_levels == 5 || debug_levels == 6) {
+		vec2 e = min(v_u, 1.0 - v_u);
+		c = (debug_levels == 6 && min(e.x, e.y) < 0.004) ? vec3(1.0, 0.0, 1.0) : (sea_px ? vec3(0.0, 0.0, 1.0) : srgb_to_linear(vec3(relit_f * 0.5)));
 	}
 	ALBEDO = c;
 }

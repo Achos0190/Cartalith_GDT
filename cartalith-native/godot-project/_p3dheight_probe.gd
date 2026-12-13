@@ -4,7 +4,8 @@ extends Node
 ## "3D height" section is hidden in 2D, taps 2D / 3D, checks it shows with a 44 dp track, drags the slider and asserts
 ## the live `View3D` exaggeration (and the terrain's and the stored preference) changed to the hand-written literal the
 ## drag lands on, that the PC/tablet card row's own reading (`current_height()`) is the same value, and that leaving 3D
-## hides the section again. Expected figures are literals, never the constants they came from.
+## hides the section again. 3D-4: the same section's LIGHT slider (0..360 in fives, 44 dp) moved by a real drag stores
+## the azimuth it reads and the view reports it. Expected figures are literals, never the constants they came from.
 ## Windowed, with a wiped user dir:
 ##   godot --path . --resolution 1600x1000 _p3dheight_probe.tscn -- --vp 1080x2340 --density 2.8125 --force-touch
 ## Result: `RESULT: PASS|FAIL (<n> failed, <m> checks)`. Exit 0 pass, 1 fail, 2 bad argument.
@@ -208,6 +209,24 @@ func _run(vw: int, vh: int) -> void:
 	_ok(absf(sl.value - 4.0) < 0.001, "the slider reads 4.0")
 	# the PC/tablet row's seed: a fresh card row seeds from current_height() / the preference, both 4.0
 	_ok(absf(float(v3.current_height()) - float(DccSettings.view3d_exaggeration(1.0))) < 0.001, "the PC/tablet row's seed reads the same value")
+	# 3D-4: the LIGHT slider in the same section, through the same real touch (`View3D.set_light_az()`).
+	DccSettings.clear_view3d_light_az()
+	var ls := (_app._phone_light["slider"] as HSlider) if not _app._phone_light.is_empty() else null
+	_ok(ls != null, "3D-4: the section carries a LIGHT slider")
+	if ls != null:
+		_ok(is_equal_approx(ls.min_value, 0.0) and is_equal_approx(ls.max_value, 360.0) and is_equal_approx(ls.step, 5.0), "LIGHT range 0..360 step 5")
+		(_app.get("_phone_map_body") as ScrollContainer).ensure_control_visible(ls)
+		await _settle()
+		var lr := ls.get_global_rect()
+		_ok(lr.size.y >= 44.0 * dens - 0.5, "the LIGHT track is at least 44 dp tall (%.1f px)" % lr.size.y)
+		var before := ls.value
+		await _swipe(Vector2(lr.position.x + 4.0, lr.get_center().y), Vector2(lr.position.x + lr.size.x * 0.5, lr.get_center().y))
+		await _settle()
+		print("  light slider %.1f -> %.1f, stored %s" % [before, ls.value, DccSettings.view3d_light_az(-1.0)])
+		_ok(DccSettings.has_view3d_light_az() and absf(DccSettings.view3d_light_az(-1.0) - ls.value) < 0.01 and absf(ls.value - before) >= 5.0,
+			"a real drag on LIGHT moves it and stores the azimuth the slider reads")
+		_ok(absf(float(v3.current_light_az()) - ls.value) < 0.01, "the view reads the same azimuth (the PC/tablet row's seed)")
+		DccSettings.clear_view3d_light_az()
 	# leave 3D, hide
 	vp.set_3d(false)
 	await _settle()

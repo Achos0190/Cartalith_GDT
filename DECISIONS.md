@@ -107,6 +107,16 @@ Ruling EA items 12 to 14 (2026-11-01) then confirmed the other eight, Q1 to Q3
 and Q5 to Q9, at their defaults, so no further default moved. The same ruling
 made a live exaggeration slider a backlog row.
 
+**3D-4's light departs from the scope's §3.4 (2026-12-12, measured).** §3.4
+proposed a hillshade-off tile lit by a `DirectionalLight3D` as the default
+from Standard up. Measured on a real world, that drape at the map's own sun is
+15.9 mean |ΔL*| from the 2D picture (B1's bar is 1.0), because the 2D light
+has terms one sun on one normal cannot carry. The build keeps the baked tile
+and relights it by a measured ratio of the 2D light curve at the two suns
+(`view3d_quadtree.gdshader`), which is the 2D picture exactly at the map's sun
+and within 0.9-3.5 mean |ΔL*| of a true re-bake at the opposite sun.
+`3D_VIEWPORT_SCOPE.md` 3D-4 records how; `STATUS.md` "3D-4: the lit drape" the numbers.
+
 ## 5. Cloud session builds; owner verifies on hardware
 
 Godot cross-exports to Windows and Android from Linux given the right SDKs and

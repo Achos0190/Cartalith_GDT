@@ -728,7 +728,9 @@ pub fn view3d_detail_scale(z: i32) -> f64 {
 /// guarantee, "2D and 3D agree on height by construction", and §3.6's "the
 /// shoreline is decided by the same height test as the 2D tile's water"
 /// (`render::tile_water_mask`, which reads the water tile where there is one).
-/// Lakes keep their heights; their colour is in the drape.
+/// Lakes keep their heights; their colour is in the drape. `water` is that
+/// same test's answer per pixel (3D-4: the relight must not shade water, and a
+/// lake's relief is its bed, so the height alone cannot say where a lake is).
 ///
 /// Never a second synthesis and never a different tile: the 2D picture does
 /// not call this, so nothing 2D draws can move because of it. `None` exactly
@@ -761,7 +763,12 @@ pub fn synthesize_tile_rgba_and_relief(
             height.push(if mask[y * t.w + x] == render::TILE_SEA { sea } else { v });
         }
     }
-    Some(TileRelief { rgba, w: t.w, h: t.h, tb: t.tb, height })
+    // 3D-4: the heights the colour tile's light was shaded from, over the core.
+    let shade = match render::shading_tile(ctx, &t.tile, t.w, t.h, t.pad, t.tb) {
+        Some(s) => (0..t.h).flat_map(|y| (0..t.w).map(move |x| (y, x))).map(|(y, x)| s[(y + t.pad) * pw + x + t.pad]).collect(),
+        None => (0..t.h).flat_map(|y| (0..t.w).map(move |x| (y, x))).map(|(y, x)| t.tile[(y + t.pad) * pw + x + t.pad]).collect(),
+    };
+    Some(TileRelief { rgba, w: t.w, h: t.h, tb: t.tb, height, water: mask, shade })
 }
 
 /// What [`synthesize_tile_rgba_and_relief`] returns: one plain tile's colour
@@ -778,6 +785,16 @@ pub struct TileRelief {
     /// Normalised heights `[0, 1]`, `w * h`: the shading tile, with sea pixels
     /// at exactly `sea_level` (see the function's doc).
     pub height: Vec<f32>,
+    /// `w * h` water classes from [`render::tile_water_mask`], the 2D tile's own
+    /// water test: `0` land, `1` sea, `2` lake. 3D-4's relight shades land
+    /// only (`view3d_quadtree.gdshader`).
+    pub water: Vec<u8>,
+    /// `w * h` heights the colour tile's light was shaded from
+    /// ([`render::shading_tile`]: the rock-styled tile under the kilometre
+    /// law, else the tile itself), unflattened. 3D-4's relight takes its
+    /// normals from these, never `height`, whose sea is flattened and whose
+    /// rock is not styled (a styled summit would keep the map's shading).
+    pub shade: Vec<f32>,
 }
 
 /// **3D-3: a relief tile low-passed onto a `g × g` vertex grid**

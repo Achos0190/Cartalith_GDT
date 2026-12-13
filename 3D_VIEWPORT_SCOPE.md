@@ -1,6 +1,6 @@
 # 3D viewport — scope (a vertex mesh over the existing raster)
 
-> **Lean since 2026-11-29 (Ruling IG).** The device-sharing evidence, the scope's own measurements and the 3D-0 tables were cut; the original is frozen as `archive/3D_VIEWPORT_SCOPE_2026-11-29.md`. The design (3), the gate (4), milestones 3D-0 to 3D-8 with their acceptance bars (5), risks, owner questions and the 3D-0 findings and go/no-go (8.3, 8.6) are kept. **Open:** 3D-4 to 3D-8, and the gate on a slow device (3D-0(c), 3D-7) (`OUTSTANDING_WORK.md`).
+> **Lean since 2026-11-29 (Ruling IG).** The device-sharing evidence, the scope's own measurements and the 3D-0 tables were cut; the original is frozen as `archive/3D_VIEWPORT_SCOPE_2026-11-29.md`. The design (3), the gate (4), milestones 3D-0 to 3D-8 with their acceptance bars (5), risks, owner questions and the 3D-0 findings and go/no-go (8.3, 8.6) are kept. **Open:** 3D-4's fog and Full-tier shadow, 3D-5 to 3D-8, and the gate on a slow device (3D-0(c), 3D-7) (`OUTSTANDING_WORK.md`).
 
 **What this is.** The scope for a navigable 3D view of the map. It defines
 milestones 3D-0 to 3D-8 and gives the reasoning for them. It carries **no
@@ -926,6 +926,27 @@ rounded position.
 - **B7:** normals continuous across tile seams.
 - The coastline is in the same place as in 2D (B1 run on the shore pixels).
 - Frames read in every look, including Satellite relief.
+
+**How the build read this milestone (2026-12-12; the numbers are `STATUS.md`'s
+"3D-4: the lit drape").** The light is built; fog and the Full-tier shadow are not (they stay
+in `OUTSTANDING_WORK.md`). The build did **not** take the hillshade-off tile
+lit by a `DirectionalLight3D` that §3.4 proposes. It measured it first
+(`_view3d_light_probe.gd` leg M): a shade-free drape times a 3D light at the
+map's own sun is 15.9 mean |ΔL*| away from the baked drape on land, sixteen
+times B1's bar, because the 2D light is more than one sun on one normal (meso
+and micro bands, the scale-dependent band weights, Ruling CU's contrast, the
+bio blend's grey, clipping in snow). So the drape is the baked tile, and moving
+the sun **relights** it: each land pixel is multiplied by
+`(light(sun_3d) / light(sun_map))^k`, `light` being the 2D tile's own light
+curve over its macro and meso normals, computed per pixel from a new
+per-tile layer of the heights the colour was lit from (rock-styled under the
+kilometre law, `render::shading_tile`). At the map's sun the branch is skipped and the
+drape is the 2D picture exactly; water (the 2D water classes, a new per-tile
+layer) is never relit. `k` = 0.25 was fitted against a re-bake of the 2D tiles
+at the new sun (leg R), at x4, x16 and x64. "One `DirectionalLight3D`" and
+"its own cache key" therefore do not exist. Basic stays map-shaded, as §3.4
+says. The LIGHT control is the card's row and the phone MAP sheet's
+(`DCC_SHELL_SPEC.md` §2.5): azimuth only, 0-360 in 5° steps, plus "Map sun".
 
 ### 3D-5 · Picking and the read-only tools
 

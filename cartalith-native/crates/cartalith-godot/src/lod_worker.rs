@@ -2262,6 +2262,7 @@ mod tests {
     #[test]
     fn relief_tile_colour_is_the_2d_tile_byte_for_byte() {
         let snap = LodSnapshot::build(inputs_with_litho(96, 72)).expect("snapshot");
+        let (mut sea_px, mut land_px) = (0usize, 0usize);
         for &(z, c, r) in &[(0, 0, 0), (1, 1, 0), (2, 2, 1), (3, 5, 6)] {
             let plain = snap.render_tile(z, c, r).expect("2D tile");
             let relief = snap.render_tile_relief(z, c, r).expect("relief tile");
@@ -2269,7 +2270,32 @@ mod tests {
             assert_eq!((relief.w, relief.h), (plain.1, plain.2), "tile {:?} size", (z, c, r));
             assert_eq!(relief.rgba, plain.0, "tile {:?}: 3D drape differs from the 2D tile", (z, c, r));
             assert_eq!(relief.height.len(), relief.w * relief.h);
+            // 3D-4: one water class per pixel, every class one the 2D test
+            // uses, and every pixel it calls sea is drawn at the sea level
+            // (the flattening the relief documents), counted so the check
+            // cannot pass on a tile with no sea.
+            assert_eq!(relief.water.len(), relief.w * relief.h, "tile {:?}: one water class per pixel", (z, c, r));
+            // The shading heights: one per pixel, and on land the unflattened
+            // tile's own value where no rock styling applies (this fixture
+            // attaches no `RockDetail`, so `shading_tile` is `None` and the
+            // two must agree exactly on every land pixel).
+            assert_eq!(relief.shade.len(), relief.w * relief.h, "tile {:?}: one shading height per pixel", (z, c, r));
+            for (k, &cls) in relief.water.iter().enumerate() {
+                if cls == 0 {
+                    assert_eq!(relief.shade[k].to_bits(), relief.height[k].to_bits(), "tile {:?} pixel {k}: unstyled land shades from its own height", (z, c, r));
+                }
+            }
+            assert!(relief.water.iter().all(|&k| k <= 2), "tile {:?}: classes are 0 land, 1 sea, 2 lake", (z, c, r));
+            for (k, &cls) in relief.water.iter().enumerate() {
+                if cls == 1 {
+                    assert_eq!(relief.height[k], 0.42f32, "tile {:?} pixel {k}: sea not at sea level", (z, c, r));
+                    sea_px += 1;
+                } else if cls == 0 {
+                    land_px += 1;
+                }
+            }
         }
+        assert!(sea_px > 0 && land_px > 0, "the fixture must hold sea and land ({sea_px} sea, {land_px} land px)");
         assert!(snap.render_tile_relief(1, 2, 0).is_none(), "an index outside level 1 must give no tile");
         // The fixture's literal (`inputs()`), not the field read back.
         assert_eq!(snap.sea_and_peak(), (0.42, 4000.0));
@@ -2357,6 +2383,8 @@ mod tests {
             assert_eq!(t.tile.rgba, plain.0, "tile {:?}: drape is not the 2D tile", (t.z, t.col, t.row));
             let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
             assert_eq!(bits(&t.tile.height), bits(&direct.height), "tile {:?}: worker relief differs", (t.z, t.col, t.row));
+            assert_eq!(t.tile.water, direct.water, "tile {:?}: worker water classes differ", (t.z, t.col, t.row));
+            assert_eq!(bits(&t.tile.shade), bits(&direct.shade), "tile {:?}: worker shading heights differ", (t.z, t.col, t.row));
             let geo = lod_bridge::geometry_grid(&direct.height, direct.w, direct.h, 33).unwrap();
             assert_eq!(bits(&t.geo), bits(&geo), "tile {:?}: vertex grid differs", (t.z, t.col, t.row));
             assert_eq!(t.geo.len(), 33 * 33);
@@ -3587,6 +3615,26 @@ mod tests {
             LodSnapshot::build(j).expect("snapshot").render_tile(5, 16, 16).expect("tile").0
         };
         assert_eq!(reference(false), reference(true), "the reference schedule must ignore the rock detail");
+    }
+
+    /// Protects: 3D-4's relight reads the normals the 2D light read. With rock
+    /// detail attached, a deep land tile's `shade` is the rock-styled height
+    /// (it differs from the unstyled `height` on land), while `height`, which
+    /// the 3D geometry is built from, stays the unstyled tile -- the same
+    /// `height` a snapshot without the detail gives. Counted, so the check
+    /// cannot pass on a tile with no styled pixel.
+    #[test]
+    fn a_styled_relief_tile_shades_from_the_styled_heights() {
+        let (gw, gh) = (96usize, 72usize);
+        let mut i = inputs(gw, gh);
+        i.rock_detail = Some(Arc::new(render::RockDetail { cells: vec![cartalith_terrain::geology::Rock::Granite as u8; gw * gh], m_per_unit: 4000.0 / 0.58 }));
+        let styled = LodSnapshot::build(i).expect("snapshot").render_tile_relief(5, 16, 16).expect("relief tile");
+        let plain = LodSnapshot::build(inputs(gw, gh)).expect("snapshot").render_tile_relief(5, 16, 16).expect("relief tile");
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
+        assert_eq!(bits(&styled.height), bits(&plain.height), "the geometry's heights must not take the styling");
+        let moved = (0..styled.shade.len()).filter(|&k| styled.water[k] == 0 && styled.shade[k] != styled.height[k]).count();
+        assert!(moved > 0, "the rock styling must reach the shading heights of a deep land tile (0 land pixels moved)");
+        assert_eq!(bits(&plain.shade), bits(&plain.height), "unstyled, a land tile shades from its own height");
     }
 
     /// A lava mark over the centre of the [`inputs`] world, as CP-2's binding

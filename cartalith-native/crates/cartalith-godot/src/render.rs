@@ -13980,6 +13980,23 @@ pub fn ridge_slope_gate(slope: f64, m_per_unit: f64, cell_m: f64) -> f64 {
     smoothstep(ROCK_RIDGE_SLOPE_DEG.0, ROCK_RIDGE_SLOPE_DEG.1, deg)
 }
 
+/// **The heights a tile's light is shaded from**, when they are not the tile
+/// itself: [`rock_styled_tile`] under the kilometre law with a `RockDetail`
+/// attached, `None` otherwise (then the tile shades as it is). `tile` is the
+/// padded `(w + 2 pad) x (h + 2 pad)` buffer. One decision for both users: the
+/// 2D tile renderer ([`render_biome_tile_rgba_water`]) and the 3D view's
+/// relief tile (`lod_bridge::synthesize_tile_rgba_and_relief`, 3D-4), whose
+/// relight must read the normals the 2D light read, or a styled summit keeps
+/// the map's shading when the sun turns (seen 2026-12-12).
+pub(crate) fn shading_tile(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, pad: usize, bounds: TileBounds) -> Option<Vec<f32>> {
+    let a = &ctx.appearance;
+    if zoom_detail_km_law(ctx.map_width_km, ctx.gw, a.zoom_detail_km, ctx.sea_level, a.zoom_detail_floor_km).is_none() || ctx.rock_detail.is_none() {
+        return None;
+    }
+    let (pw, ph) = (w + 2 * pad, h + 2 * pad);
+    rock_styled_tile(ctx, tile, pw, ph, pad as f64, bounds, bounds.w / (w.max(2) - 1) as f64, bounds.h / (h.max(2) - 1) as f64)
+}
+
 /// The padded `pw x ph` tile `tile` restyled by [`rock_styled_height`] at
 /// every land pixel (`tile >= sea level`), clamped so a land pixel stays at or
 /// above sea level; water pixels are copied unchanged. `None` when the
@@ -14358,11 +14375,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
     // so every water test is unchanged, and `base_tile` keeps the elevation
     // colour and the cryosphere/micro-band residual on the unstyled height.
     let base_tile = tile;
-    let styled = if zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, ctx.sea_level, a.zoom_detail_floor_km).is_some() && ctx.rock_detail.is_some() {
-        rock_styled_tile(ctx, tile, pw, ph, padf, bounds, bounds.w / (w.max(2) - 1) as f64, bounds.h / (h.max(2) - 1) as f64)
-    } else {
-        None
-    };
+    let styled = shading_tile(ctx, tile, w, h, pad, bounds);
     let tile: &[f32] = styled.as_deref().unwrap_or(tile);
     // v2.11's `ex = state.exag` (11670) under `js_reference()`; v2.25's
     // `ex = tileShadeExag(bounds, W)` otherwise. One `ex`, used by both the

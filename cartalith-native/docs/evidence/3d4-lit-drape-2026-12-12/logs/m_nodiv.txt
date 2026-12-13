@@ -1,0 +1,10 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  B: control -- the forced relight with the opposite sun changes the frame  mean 51.99
+FAIL  B: no double shading -- the relight at the map's own sun gives the baked drape back (max <= 2, mean < 0.2)  max 171 mean 46.345
+PASS  leg b ran to its end  
+RESULT checks=7 fail=1
+exit 1

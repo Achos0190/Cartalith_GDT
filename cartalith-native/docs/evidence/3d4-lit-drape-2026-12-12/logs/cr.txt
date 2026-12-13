@@ -1,0 +1,46 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  C: x4 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 143 mean 6.71
+PASS  C: x4, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 143 mean 35.64
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x64 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 136 mean 26.57
+PASS  C: x64, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 143 mean 42.21
+PASS  R: x4 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x4 over 95250 px the sun moves: unrelit vs re-baked mean |dL*| 6.21 p99 37.11; relit vs re-baked mean 2.38 p99 12.89
+R: x4 sweep relight_k 1.00 relit vs re-baked mean 7.78 p99 50.03
+R: x4 sweep relight_k 0.75 relit vs re-baked mean 5.82 p99 41.47
+R: x4 sweep relight_k 0.50 relit vs re-baked mean 3.50 p99 28.09
+R: x4 sweep relight_k 0.35 relit vs re-baked mean 2.39 p99 15.30
+R: x4 sweep relight_k 0.25 relit vs re-baked mean 2.38 p99 12.89
+R: x4 sweep relight_k 0.15 relit vs re-baked mean 3.57 p99 19.65
+PASS  R: x4 the relit frame was taken at the shader's relight_k (0.25), the same as the sweep's row for it  
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  2.38 vs 6.21
+PASS  R: x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x16 over 140976 px the sun moves: unrelit vs re-baked mean |dL*| 17.93 p99 47.48; relit vs re-baked mean 3.52 p99 15.51
+R: x16 sweep relight_k 1.00 relit vs re-baked mean 13.52 p99 54.79
+R: x16 sweep relight_k 0.75 relit vs re-baked mean 11.59 p99 46.47
+R: x16 sweep relight_k 0.50 relit vs re-baked mean 8.07 p99 36.77
+R: x16 sweep relight_k 0.35 relit vs re-baked mean 4.38 p99 24.45
+R: x16 sweep relight_k 0.25 relit vs re-baked mean 3.52 p99 15.51
+R: x16 sweep relight_k 0.15 relit vs re-baked mean 8.06 p99 25.37
+PASS  R: x16 the relit frame was taken at the shader's relight_k (0.25), the same as the sweep's row for it  
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  3.52 vs 17.93
+PASS  R: x64 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x64 over 108718 px the sun moves: unrelit vs re-baked mean |dL*| 12.95 p99 33.24; relit vs re-baked mean 0.92 p99 10.55
+R: x64 sweep relight_k 1.00 relit vs re-baked mean 4.81 p99 47.85
+R: x64 sweep relight_k 0.75 relit vs re-baked mean 3.61 p99 37.44
+R: x64 sweep relight_k 0.50 relit vs re-baked mean 2.19 p99 23.71
+R: x64 sweep relight_k 0.35 relit vs re-baked mean 1.26 p99 14.84
+R: x64 sweep relight_k 0.25 relit vs re-baked mean 0.92 p99 10.55
+R: x64 sweep relight_k 0.15 relit vs re-baked mean 2.69 p99 15.75
+PASS  R: x64 the relit frame was taken at the shader's relight_k (0.25), the same as the sweep's row for it  
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  0.92 vs 12.95
+PASS  leg c ran to its end  
+PASS  leg r ran to its end  
+RESULT checks=22 fail=0
+exit 0
