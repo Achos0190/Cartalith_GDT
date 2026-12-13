@@ -5,7 +5,8 @@
 //! ticked at the very end of `generate_terrain`, so a run that "stops at stage 10" has not stopped in the terrain at
 //! all. What follows it on the generation worker is `WorldGen::absorb` (the ocean and wind fields,
 //! `compute_civilisation`, the editors) and then `warm_render_caches` (the drawn water, the river network, the valley
-//! shading, the river colour field, the markers' table), and then the main thread's `generation_finished` handlers.
+//! shading, the river colour field, and since 2026-12-12 only the start of the markers' table's job, which runs on
+//! after the worker returns), and then the main thread's `generation_finished` handlers.
 //! None of those reports anything, and the stage readout stays on stage 10 through all of them. Off-device the whole
 //! chain ran in 8 to 12 s at 40 075 km x 2048 x 1024 on 32 runs (16 seeds, GPU on and off) and 14 to 30 s on 1 to 2
 //! threads, so a phone that stalls has to be told apart from a phone that is slow: this module says, in logcat under

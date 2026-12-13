@@ -1852,6 +1852,13 @@ func _market_poll() -> void:
 	if _market_polling or not is_inside_tree():
 		return
 	_market_polling = true
+	## 2026-12-12: never land a job inside the call that started this wait. `roads(false)` and the markers' ask call
+	## here while their caller is still storing the answer they just got (`ViewportHost.refresh` passes `roads(false)`
+	## to `set_civ_data` as an argument), so a job that had already finished landed here first, its `roads_landed` and
+	## `bank_params_changed` were handled, and then the caller stored the stale answer over them: every road stayed
+	## `pending` and 158 of 242 markers stood off their exact offsets (seed 483920, 800 km, 2048 x 1024,
+	## `tools/warm_cost_drive.gd`, once the markers' table job could finish inside `generation_finished`).
+	await get_tree().process_frame
 	var bank := _has("bank_points_poll")
 	var _waits := 0
 	while is_inside_tree():

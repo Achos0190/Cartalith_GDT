@@ -1132,3 +1132,50 @@ likely, not established. Civilisation: not established. The other stages are in 
 The micro input is a synthetic 6-octave fBm (a proxy, not the tectonic field). **Not measured:** the OnePlus 6T and Pad 3
 (where division costs more and caches are smaller; the research expected a larger gain, which is an expectation), and a
 profile of the terrain gain's split between the blur and the heap.
+
+## 15. The warm step after a generate: the markers' table off the busy path (2026-12-12)
+
+The OnePlus 6T pass (`cartalith-native/docs/evidence/device-6t-2026-12-12/README.md`) measured a generate's warm step
+at 20.4, 40.4 and 34.0 s, most of it one town's layout inside the markers' table (`bank_site::market_table`), with the
+busy overlay up throughout. The change (STATUS "The warm step after a generate") starts the table as the markers' job
+instead of building it in the warm-up, builds its towns on a pool of half the machine's threads, and lets an exact
+reader join that job. Measured on this PC only, in the real desktop shell (`tools/warm_cost_drive.gd` through
+`fennara_drive.py --shell desktop`), base `925e6b5f` against the change, interleaved base/fix, one run each; other
+agents were running (CPU % sampled before each run in the evidence files). Evidence:
+`cartalith-native/docs/evidence/warm-step-2026-12-12/`.
+
+**Region: seed 483920, 800 km, 2048 x 1024, villages on (242 settlements), 5 pairs.** Median (min..max).
+
+| | Base | Change |
+|---|---|---|
+| `warm finished in` (s, the worker's warm-up) | 3.5 (3.3..4.1) | 1.2 (1.2..1.6) |
+| Generate call to `generation_finished` (ms) | 11 977 (11 771..13 824) | 9 999 (9 620..12 806) |
+| `generation_finished` handlers on the main thread (ms) | 1 175 (1 161..1 307) | 1 213 (1 122..1 529) |
+| Markers' poll settled, after the emit (ms) | 882 (746..923) | 851 (837..1 114) |
+| Longest frame after the handlers (ms) | 50 (49..68) | 117 (99..181) |
+| Markers off their exact offsets at the end | 158 of 242 (every run) | 0 of 242 |
+
+**Whole world: seed 763854, 40 075 km, 2048 x 1024, 36 plates, villages on (256 settlements), 3 pairs.**
+
+| | Base | Change |
+|---|---|---|
+| `warm finished in` (s) | 20.4 (20.4..20.4) | 1.9 (1.9..1.9) |
+| Generate call to `generation_finished` (ms) | 29 223 (29 006..29 296) | 11 063 (10 816..11 127) |
+| Handlers on the main thread (ms) | 1 629 (1 626..1 647) | 1 722 (1 690..1 831) |
+| Markers' poll settled, after the emit (ms) | 856 (775..963) | 2 221 (1 909..2 242) |
+| Longest frame after the handlers (ms) | 51 (38..206) | 135 (135..136) |
+| Markers off their exact offsets at the end | 187 of 256 (every run, up to 10.5 cells) | 0 of 256 |
+
+Same answers in every run: the engine's settlements, exact roads and town boxes (MD5, `DIGEST`) are equal in all 16
+runs per world, and the labels (123; 87) and roads (245; 255, none pending) the map holds. Headless
+(`tools/warm_repro.gd`, the worker's own calls from a saved world): the markers' table built in place took 2.1 s
+(region) and 4.5 s (planet) under full load; the change's job lands in 1.7 s and 1.2 s, and the exact offsets, roads
+and boxes digest equal.
+
+**What is not better.** The handlers stay above 1 s on this PC (1.1 to 1.8 s, both arms); `ViewportHost.refresh` is
+most of it, and on the base it splits (temporary prints, one run) into the colour texture 490 ms, the river line
+labels and faction colours 229 ms, the territory texture 67 ms, the civ data and coast lines 57 ms and the town boxes
+41 ms. The 6T's 6.4 to 7.6 s (generate) and 5.7 s (open) are these, about five times slower. The longest frame after
+the handlers is now 0.1 to 0.2 s (the job landing: markers re-asked, roads re-read, labels placed) where it was 0.05 s.
+Not run on a handset: the felt gain there is the busy overlay, which on the 6T held through the whole table (one town
+13.7 to 34.3 s of it); the slowest town still takes its time in the job, so the labels can land that much later.

@@ -989,6 +989,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Three exact speed-ups are in (Ruling JP, 2026-12-07):** the blocked `cartalith_terrain::box_v`, the branch-light
   `cartalith_erosion::MinHeap::pop` and the packed `u64` key of `cartalith_hydrology::build_routing_surface_with`, with the
   division-free wrap (`cartalith_jsmath::wrap_index`) at 14 hot sites; output bit-identical. See "Ruling JP landed" below.
+- **A generate's warm-up starts the markers' table as a job** and the busy overlay lifts without it (2026-12-12): see
+  "The warm step after a generate" below.
 - Measured figures live in `PERFORMANCE_BENCHMARKS.md` (16k on the PC, Pad 3 and 6T timing); the open rows (the serial
   floor, 32k, SP-G0, `build_water_bodies` on GPU, the zoom residual) are in `OUTSTANDING_WORK.md`.
 - History: `archive/STATUS_2026-11-29.md` (GPU, CPU multithreading and memory groups).
@@ -1053,6 +1055,38 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   chunk) and 3 (bake settled layers) are still needed. `_zoomcost_probe` now prints each notch's tile fill time
   (`tiles in <f> frames / <ms> ms`) and `--shots` adds x1, x64 and mid-zoom frames. Evidence:
   `evidence/zoom-regression-2026-11-23/install_budget_2026-12-12/RESULTS.txt` and its `frames/`.
+
+### The warm step after a generate: the markers' table off the busy path (2026-12-12)
+
+- **Why.** The 6T pass (`docs/evidence/device-6t-2026-12-12/README.md`, defects 1 and 2) measured a generate's warm
+  step at 20.4, 40.4 and 34.0 s with the busy overlay up, most of it `markers: table (every town's layout context)`
+  and one town's layout in it (13.7, 34.3, 5.6 s). On the PC the same town (seed 483920, tid 37 from a save; tid 83
+  with villages) takes 1.2 to 2.6 s: 15 distinct layout passes of 60 to 190 ms each (the stretch, setback, quay,
+  road-bank, harbour-front and village-fit comparisons), none repeated, no slow stage (temporary timers, not kept). A
+  rule question, not a defect, so the layouts were not touched (Ruling JV).
+- **What moved** (no output, no section 7p switch, no golden). (1) The generation worker's warm-up no longer builds
+  the markers' table: it builds the shared caches the table used to leave behind (town water, setback fields, drawn
+  river index) and starts the markers' job (`bank_site::WorldGen::market_job_ensure`), as an open already did after
+  `world_loaded`; the labels wait for the table (`market_table_ready`) as after an open. (2) An exact reader that asks
+  while that job runs joins it instead of building the table again (`market_job_join`, from `market_points`). (3)
+  The table's towns are built in parallel (`urban_bridge::town_batch_par_in`, sharing `batch_world_in` and
+  `town_context_in` with the serial `town_batch_in`) on a pool of half the machine's threads, so the main thread's
+  own parallel loops do not queue behind them. (4) `EngineBridge._market_poll` waits one frame before its first poll:
+  a job that had already finished landed inside `roads(false)`, before `ViewportHost.refresh` stored the stale
+  answer over the landed one, and left every road `pending`.
+- **Measured** (this PC, real desktop shell, `tools/warm_cost_drive.gd`, interleaved; `PERFORMANCE_BENCHMARKS.md`
+  section 15): `warm finished in` 3.5 to 1.2 s (region, 5 pairs) and 20.4 to 1.9 s (40 075 km, 3 pairs); generate to
+  `generation_finished` 12.0 to 10.0 s and 29.2 to 11.1 s (medians). Handlers unchanged (about 1.2 and 1.7 s). The
+  engine's settlements, roads and town boxes digest equal in every run; the settled map's pixels are equal. **Found
+  on the base:** at the end of every base run 158 of 242 (region) and 187 of 256 (planet, up to 10.5 cells) markers
+  stood off the engine's exact offsets for the zoom shown; with the change 0. The cause on the base is not traced.
+- **Not done.** The main thread's `generation_finished` handlers are still 1.1 to 1.8 s on the PC (the colour
+  texture about 0.5 s of it) and 6 to 11 s on the 6T; an open's 5.7 s is the same refresh. The longest frame after
+  the handlers rose from 0.05 to 0.1 to 0.2 s (the job landing). Not re-run on the 6T. Rows in `OUTSTANDING_WORK.md`.
+- **Tests and probes.** `bank_site::tests::the_markers_table_a_thread_builds_is_the_one_built_in_place` now also
+  checks the parallel table against the serial one (mutant: every town's answer written to the first index, KILLED).
+  `tools/warm_repro.gd` (headless) checks the warm-up started the job and built nothing in place, and that an exact read
+  joined it: PASS on the change, FAIL (2) on the base (the control); mutant with the join removed, FAIL (1).
 
 ### Ruling JZ: river towns near a coast take a sea route by way of the mouth (2026-12-12)
 

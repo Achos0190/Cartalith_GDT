@@ -1,0 +1,100 @@
+=== r800 run 1 base
+LOAD_BEFORE 24
+WORKER 11968 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1160 ms over 45
+SETTLED 879 ms after the emit
+FRAME longest 49 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[WARN cartalith-gen] town tid 83 took 1.16 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.16 s)
+[INFO cartalith-gen] warm finished in 3.4 s
+=== r800 run 1 fix
+LOAD_BEFORE 43
+WORKER 9767 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1398 ms over 45
+SETTLED 1597 ms after the emit
+FRAME longest 131 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[INFO cartalith-gen] warm finished in 0.9 s
+[WARN cartalith-gen] town tid 83 took 1.15 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.15 s)
+=== r800 run 2 base
+LOAD_BEFORE 55
+WORKER 11817 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1178 ms over 45
+SETTLED 865 ms after the emit
+FRAME longest 48 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[WARN cartalith-gen] town tid 83 took 1.18 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.18 s)
+[INFO cartalith-gen] warm finished in 3.4 s
+=== r800 run 2 fix
+LOAD_BEFORE 15
+WORKER 9493 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1417 ms over 45
+SETTLED 1451 ms after the emit
+FRAME longest 129 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[INFO cartalith-gen] warm finished in 0.9 s
+[WARN cartalith-gen] town tid 83 took 1.17 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.17 s)
+=== r800 run 3 base
+LOAD_BEFORE 57
+WORKER 15782 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1487 ms over 45
+SETTLED 959 ms after the emit
+FRAME longest 55 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[WARN cartalith-gen] town tid 83 took 1.77 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.76 s)
+[INFO cartalith-gen] warm finished in 4.7 s
+=== r800 run 3 fix
+LOAD_BEFORE 91
+WORKER 11025 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1563 ms over 45
+SETTLED 1829 ms after the emit
+FRAME longest 135 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[INFO cartalith-gen] warm finished in 1.0 s
+[WARN cartalith-gen] town tid 83 took 1.36 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.36 s)
+=== r800 run 4 base
+LOAD_BEFORE 22
+WORKER 12593 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1217 ms over 45
+SETTLED 892 ms after the emit
+FRAME longest 52 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[WARN cartalith-gen] town tid 83 took 1.19 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.18 s)
+[INFO cartalith-gen] warm finished in 3.6 s
+=== r800 run 4 fix
+LOAD_BEFORE 100
+WORKER 13040 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1895 ms over 45
+SETTLED 2346 ms after the emit
+FRAME longest 198 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[INFO cartalith-gen] warm finished in 1.2 s
+[WARN cartalith-gen] town tid 83 took 1.74 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.74 s)
+=== r800 run 5 base
+LOAD_BEFORE 77
+WORKER 11739 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1169 ms over 45
+SETTLED 867 ms after the emit
+FRAME longest 47 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[WARN cartalith-gen] town tid 83 took 1.15 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 1.14 s)
+[INFO cartalith-gen] warm finished in 3.3 s
+=== r800 run 5 fix
+LOAD_BEFORE 48
+WORKER 11473 ms (seed 483920, 800.0 km, 2048x1024, world false)
+HANDLERS total 1927 ms over 45
+SETTLED 2932 ms after the emit
+FRAME longest 208 ms after the handlers returned
+DIGEST settlements 242 0ac8f7f3f071c187fdf9ad829848dd7a roads d709d050e6992499a85f523590d83def boxes a780deb02ecf300d15e06f0338039e1f
+MAP labels 123 roads 245 pending 0 settlements 242
+[INFO cartalith-gen] warm finished in 1.2 s
+[WARN cartalith-gen] town tid 83 took 2.13 s in a batch of 242 (overrides 0.00 s, context 0.00 s, callback 2.13 s)

@@ -265,20 +265,96 @@ fn slow_town() -> std::time::Duration {
 
 /// [`WorldGen::town_batch`]'s body over [`TownInputs`]: one river trace for
 /// the batch, then each settlement's overrides ([`place_overrides_in`]) and
-/// context, handed to `f`. Must stay the only builder of a town's context.
+/// context, handed to `f`. With [`town_batch_par_in`], the only builders of a
+/// town's context; both go through [`batch_world_in`] and [`town_context_in`],
+/// so the two cannot build a different context.
 pub(crate) fn town_batch_in<R>(
     b: &TownInputs,
     indices: &[usize],
     mut f: impl FnMut(usize, &cartalith_civ::NamedSettlement, &urban_adapter::UrbanContext, Option<&urban_adapter::Rules>, &urban_adapter::PlaceOverrides, bool) -> R,
 ) -> Vec<(usize, R)> {
-    let mut res = Vec::new();
+    let sh = Shared::of(b);
+    batch_world_in(b, indices, |world, others| {
+        let slow = slow_town();
+        let mut res = Vec::new();
+        for &idx in indices {
+            let Some(s) = b.settlements.get(idx) else { continue };
+            // 004 hang report: a town whose context and callback take over a second is named in logcat (`cartalith-gen`),
+            // so a phone's slow batch says which town. The settlement's `tid` is a number, never a name.
+            let t_town = std::time::Instant::now();
+            let e = (b.extras)(s);
+            let (o, ctx, t_overrides, t_context) = town_context_in(&sh, world, others, s, &e, (b.faith)(s), (b.origin)(s), t_town);
+            let rules = (b.rules)(&e);
+            res.push((idx, f(idx, s, &ctx, rules.as_ref(), &o, world.river_kind_from_map)));
+            log_slow_town(s, indices.len(), t_town, t_overrides, t_context, slow);
+        }
+        res
+    })
+}
+
+/// **[`town_batch_in`] with the towns spread over rayon's threads** (2026-12-12, the 6T's warm step: the markers'
+/// table built every town's context one after another, 18.6 to 19.7 s of a 40 075 km world's 256 settlements on the
+/// PC). Each town's answer is a pure function of its own row and the batch's shared, read-only inputs, so the result is
+/// the serial loop's entry for entry and in `indices`' order
+/// (`bank_site::tests::the_markers_table_a_thread_builds_is_the_one_built_in_place`). The four per-settlement closures of
+/// [`TownInputs`] are not `Sync` (a live `WorldGen` answers some of them), so they are all called first, on the
+/// calling thread, and only the context and `f` run on the threads. Must never be handed an `f` with side effects
+/// that depend on order.
+pub(crate) fn town_batch_par_in<R: Send>(
+    b: &TownInputs,
+    indices: &[usize],
+    f: impl Fn(usize, &cartalith_civ::NamedSettlement, &urban_adapter::UrbanContext, Option<&urban_adapter::Rules>, &urban_adapter::PlaceOverrides, bool) -> R + Sync,
+) -> Vec<(usize, R)> {
+    use rayon::prelude::*;
+    type Row<'s> = (usize, &'s cartalith_civ::NamedSettlement, crate::civ_roster_bridge::PlaceExtras, Option<&'static str>, Option<urban_adapter::BankOrigin>, Option<urban_adapter::Rules>);
+    let rows: Vec<Row> = indices
+        .iter()
+        .filter_map(|&i| {
+            let s = b.settlements.get(i)?;
+            let e = (b.extras)(s);
+            let r = (b.rules)(&e);
+            Some((i, s, e, (b.faith)(s), (b.origin)(s), r))
+        })
+        .collect();
+    let sh = Shared::of(b);
+    batch_world_in(b, indices, |world, others| {
+        let slow = slow_town();
+        rows.par_iter()
+            .map(|(idx, s, e, faith, origin, rules)| {
+                let t_town = std::time::Instant::now();
+                let (o, ctx, t_overrides, t_context) = town_context_in(&sh, world, others, s, e, *faith, *origin, t_town);
+                let r = f(*idx, s, &ctx, rules.as_ref(), &o, world.river_kind_from_map);
+                log_slow_town(s, indices.len(), t_town, t_overrides, t_context, slow);
+                (*idx, r)
+            })
+            .collect()
+    })
+}
+
+/// The [`TownInputs`] a town's overrides and context read besides its own row: plain shared references, so
+/// [`town_batch_par_in`] can hand them to other threads (the closures of [`TownInputs`] are left behind).
+struct Shared<'a> {
+    params: &'a cartalith_engine::WorldParams,
+    resources: Option<&'a ResourcePotentials>,
+    drawn: &'a [urban_adapter::DrawnRiver],
+    setback: Option<&'a cartalith_civ::setback::SetbackFields>,
+    ways: &'a [cartalith_civ::Way],
+}
+
+impl<'a> Shared<'a> {
+    fn of(b: &TownInputs<'a>) -> Self {
+        Shared { params: b.params, resources: b.resources, drawn: b.drawn, setback: b.setback, ways: b.ways }
+    }
+}
+
+/// The batch's one-time setup, handed to `run`: the one full-grid river trace (hoisted out of the per-settlement
+/// loop -- see this module's header and `traced_river_polys`, shared with `settlement_diagnostics`), the
+/// [`UrbanWorld`] over it, and every settlement as `(x, y, pop)`. Nothing for an empty grid, roster or batch.
+fn batch_world_in<T: Default>(b: &TownInputs, indices: &[usize], run: impl FnOnce(&UrbanWorld, &[(f64, f64, f64)]) -> T) -> T {
     let (gw, gh) = (b.gw, b.gh);
     if gw == 0 || gh == 0 || b.settlements.is_empty() || indices.is_empty() {
-        return res;
+        return T::default();
     }
-    // The one full-grid pass, hoisted out of the per-settlement loop --
-    // see this module's header and `traced_river_polys`, now shared with
-    // `settlement_diagnostics`.
     let river_polys = trace_polys(b.order, b.recv, gw, gh);
     // Ruling HN: where the map draws lake and sea, for the town's water raster (`UrbanWorld::map_water`).
     let map_water = b.map_water.map(|dw| {
@@ -307,33 +383,43 @@ pub(crate) fn town_batch_in<R>(
     // Ruling FN: every settlement as `(x, y, pop)` in grid cells, once per
     // call, so a stretched river town stops short of the others.
     let stretch_others: Vec<(f64, f64, f64)> = b.settlements.iter().map(|o| (o.placement.x as f64, o.placement.y as f64, o.pop as f64)).collect();
-    let slow = slow_town();
-    for &idx in indices {
-        let Some(s) = b.settlements.get(idx) else { continue };
-        // 004 hang report: a town whose context and callback take over a second is named in logcat (`cartalith-gen`),
-        // so a phone's slow batch says which town. The settlement's `tid` is a number, never a name.
-        let t_town = std::time::Instant::now();
-        let e = (b.extras)(s);
-        let o = place_overrides_in(b.params, (b.faith)(s), (b.origin)(s), &e, b.resources, &stretch_others, b.drawn, b.setback);
-        let t_overrides = t_town.elapsed();
-        let ctx = urban_adapter::um_place_context_with(&world, s, b.ways, &o);
-        let t_context = t_town.elapsed();
-        let rules = (b.rules)(&e);
-        res.push((idx, f(idx, s, &ctx, rules.as_ref(), &o, world.river_kind_from_map)));
-        if t_town.elapsed() >= slow {
-            log::warn!(
-                target: crate::gen_watch::TARGET,
-                "town tid {} took {:.2} s in a batch of {} (overrides {:.2} s, context {:.2} s, callback {:.2} s)",
-                s.tid,
-                t_town.elapsed().as_secs_f64(),
-                indices.len(),
-                t_overrides.as_secs_f64(),
-                (t_context - t_overrides).as_secs_f64(),
-                (t_town.elapsed() - t_context).as_secs_f64()
-            );
-        }
+    run(&world, &stretch_others)
+}
+
+/// One settlement's overrides ([`place_overrides_in`]) and layout context, with the times since `t_town` at which
+/// each was done (for [`log_slow_town`]). The one place a town's context is built from a batch.
+#[allow(clippy::too_many_arguments)]
+fn town_context_in<'a>(
+    sh: &Shared<'a>,
+    world: &UrbanWorld,
+    others: &'a [(f64, f64, f64)],
+    s: &cartalith_civ::NamedSettlement,
+    e: &'a crate::civ_roster_bridge::PlaceExtras,
+    faith: Option<&'static str>,
+    origin: Option<urban_adapter::BankOrigin>,
+    t_town: std::time::Instant,
+) -> (urban_adapter::PlaceOverrides<'a>, urban_adapter::UrbanContext, std::time::Duration, std::time::Duration) {
+    let o = place_overrides_in(sh.params, faith, origin, e, sh.resources, others, sh.drawn, sh.setback);
+    let t_overrides = t_town.elapsed();
+    let ctx = urban_adapter::um_place_context_with(world, s, sh.ways, &o);
+    (o, ctx, t_overrides, t_town.elapsed())
+}
+
+/// Names a town that took [`slow_town`] or longer in a batch of `n` (004 hang report), split into its overrides, its
+/// context and the callback. Logs only; changes nothing.
+fn log_slow_town(s: &cartalith_civ::NamedSettlement, n: usize, t_town: std::time::Instant, t_overrides: std::time::Duration, t_context: std::time::Duration, slow: std::time::Duration) {
+    if t_town.elapsed() >= slow {
+        log::warn!(
+            target: crate::gen_watch::TARGET,
+            "town tid {} took {:.2} s in a batch of {} (overrides {:.2} s, context {:.2} s, callback {:.2} s)",
+            s.tid,
+            t_town.elapsed().as_secs_f64(),
+            n,
+            t_overrides.as_secs_f64(),
+            (t_context - t_overrides).as_secs_f64(),
+            (t_town.elapsed() - t_context).as_secs_f64()
+        );
     }
-    res
 }
 
 /// [`ResourcePotentials`] has no `Default` (every field is a bare `Vec`,

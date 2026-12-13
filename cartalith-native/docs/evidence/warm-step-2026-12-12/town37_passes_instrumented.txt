@@ -1,0 +1,25 @@
+LOAD_BEFORE 97
+OPEN true
+GEN generate_sized ms=450
+DBGCS choosing parallel=true plain=false
+DBGCS full base=false
+DBGPASS 129 ms First front=false in=db40f2a7d19a537d pop 489/400
+DBGPASS 168 ms First front=false in=e89b7455f637660c pop 400/400
+DBGPASS 155 ms First front=false in=3bf99d2f112b1e1f pop 489/400
+DBGPASS 152 ms First front=false in=b1c7cd851613c48b pop 400/400
+DBGPASS 63 ms First front=false in=d932f848094495f0 pop 172/400
+DBGPASS 89 ms Village { street_scale: 2.3255813953488373, trim: false } front=false in=d932f848094495f0 pop 250/400
+DBGPASS 103 ms Village { street_scale: 5.554561717352416, trim: false } front=false in=d932f848094495f0 pop 250/400
+DBGPASS 112 ms Village { street_scale: 8.0, trim: false } front=false in=d932f848094495f0 pop 250/400
+DBGPASS 96 ms First front=false in=f871824730872838 pop 369/400
+DBGPASS 103 ms Village { street_scale: 1.084010840108401, trim: false } front=false in=f871824730872838 pop 369/400
+DBGPASS 118 ms Village { street_scale: 2.168021680216802, trim: false } front=false in=f871824730872838 pop 369/400
+DBGPASS 101 ms Village { street_scale: 4.336043360433604, trim: false } front=false in=f871824730872838 pop 369/400
+DBGPASS 67 ms Village { street_scale: 8.0, trim: false } front=false in=f871824730872838 pop 369/400
+DBGPASS 191 ms First front=false in=4abe1ca3c1fd442b pop 400/400
+DBGPASS 83 ms First front=true in=4479b218436c2bf2 pop 390/400
+GEN warm_render_caches ms=4426
+STATS { "main": 1, "worker": 0, "last_ms": 2290.895, "jobs": 0, "snap_ms": 0.0 }
+MAIN get_roads ms=9
+MAIN urban_layout_boxes ms=38 boxes=24
+DIGEST roads 5a55765a4a462933f694318d6c94f09c boxes 979eb02a85d19b375c4b13a896b0200b offsets 9b0fc27ddb640de0cd67c996a24d70f3

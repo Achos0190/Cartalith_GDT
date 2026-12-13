@@ -820,7 +820,18 @@ impl MarketSnap {
 /// **The markers' table** (`WorldGen::market_points`'s doc says what each entry is), built from a snapshot so the
 /// same code runs on the main thread (the labels, the generation worker's warm-up) and on the markers' job (Ruling
 /// HU). One builder of the town context with the drawn town (`urban_bridge::town_batch_in`).
+///
+/// The towns are built on rayon's threads (`urban_bridge::town_batch_par_in`, 2026-12-12): one after another they
+/// took 18.6 to 19.7 s of a 40 075 km world's 256 settlements on the PC, and the labels wait for this table. The answer
+/// is the serial build's entry for entry ([`market_table_with`] with `par` false; test
+/// `the_markers_table_a_thread_builds_is_the_one_built_in_place`).
 pub(crate) fn market_table(m: &MarketSnap) -> Vec<Option<(f64, f64)>> {
+    market_table_with(m, true)
+}
+
+/// [`market_table`], its towns on rayon's threads (`par`) or one after another on the calling thread (the reference
+/// the threaded table is tested against). Must answer the same table either way.
+pub(crate) fn market_table_with(m: &MarketSnap, par: bool) -> Vec<Option<(f64, f64)>> {
     use cartalith_civ::urban_adapter as ua;
     let mut out = m.frozen.clone();
     let rest: Vec<usize> = (0..out.len()).filter(|&i| out[i].is_none()).collect();
@@ -852,7 +863,7 @@ pub(crate) fn market_table(m: &MarketSnap) -> Vec<Option<(f64, f64)>> {
         rules: &|e| crate::urban_bridge::own_rules_in(m.urban_rules, e),
         origin: &origin,
     };
-    for (i, p) in crate::urban_bridge::town_batch_in(&b, &rest, |_, s, ctx, rules, o, _| {
+    let market = |_: usize, s: &cartalith_civ::NamedSettlement, ctx: &ua::UrbanContext, rules: Option<&ua::Rules>, o: &ua::PlaceOverrides, _: bool| {
         let at = o.origin.map_or((s.placement.x as f64 + 0.5, s.placement.y as f64 + 0.5), |b| (b.at.0 + 0.5, b.at.1 + 0.5));
         let cand: Vec<(f64, f64)> = ua::um_market_offsets(ctx, rules).iter().map(|v| (at.0 + v.x / mpc, at.1 + v.y / mpc)).collect();
         // Candidates on two banks of any drawn centreline: only the layout knows which is kept.
@@ -863,13 +874,23 @@ pub(crate) fn market_table(m: &MarketSnap) -> Vec<Option<(f64, f64)>> {
             return (s.placement.x as f64 + 0.5 + t.x / mpc.max(1e-9), s.placement.y as f64 + 0.5 + t.y / mpc.max(1e-9));
         }
         cand.first().copied().unwrap_or(at)
-    }) {
+    };
+    let got = if par { crate::urban_bridge::town_batch_par_in(&b, &rest, market) } else { crate::urban_bridge::town_batch_in(&b, &rest, market) };
+    for (i, p) in got {
         out[i] = Some(p);
     }
     for (o, s) in out.iter_mut().zip(&m.settlements) {
         o.get_or_insert((s.placement.x as f64 + 0.5, s.placement.y as f64 + 0.5));
     }
     out
+}
+
+/// How many threads the markers' job builds its towns on ([`WorldGen::market_job_start`]): half the machine's,
+/// at least one. A labelled judgement (2026-12-12): enough that a whole world's 256 settlements land in a few seconds
+/// on the PC rather than 19, while leaving the other half to the main thread's own parallel work, which runs at the
+/// same time after a generate.
+fn market_job_threads() -> usize {
+    std::thread::available_parallelism().map_or(1, |n| (n.get() / 2).max(1))
 }
 
 /// What [`origin_in`] reads (Ruling HU: from the live object, `WorldGen::town_origin_now`, or a [`MarketSnap`]).
@@ -1542,6 +1563,15 @@ impl WorldGen {
     ///
     /// Cached under [`Self::market_key`]: it builds every settlement's layout
     /// context, and the marker asks on each zoom step.
+    ///
+    /// **A job already building the table for this key is waited for, not
+    /// repeated** (2026-12-12, the 6T's warm step): since a generate's warm-up
+    /// starts the table as a job ([`Self::warm_render_inputs`]) instead of
+    /// building it before the busy overlay lifts, an exact reader that asks
+    /// before the job lands (an export, the roads' exact answer) joins it and
+    /// lands it ([`Self::market_job_join`]). The table is the one
+    /// [`market_table`] builds over the job's snapshot of this same key, which
+    /// is the in-place table (`tests::the_markers_table_a_thread_builds_is_the_one_built_in_place`).
     pub(crate) fn market_points(&self) -> Vec<Option<(f64, f64)>> {
         let key = self.market_key();
         if let Some((k, v)) = self.market_cache.borrow().as_ref()
@@ -1549,12 +1579,60 @@ impl WorldGen {
         {
             return v.clone();
         }
+        if let Some(v) = self.market_job_join(key) {
+            return v;
+        }
         let Some(snap) = self.market_snap() else { return self.market_frozen_or_cell() };
         let t0 = std::time::Instant::now();
         crate::gen_watch::mark("markers: table (every town's layout context)");
         let out = market_table(&snap);
         self.market_landed(key, out.clone(), t0.elapsed().as_secs_f64() * 1000.0, godot::sys::is_main_thread());
         out
+    }
+
+    /// **A generate's warm-up hands the markers' table to its job** (2026-12-12, the 6T's warm step): starts the
+    /// markers' job for the world as it stands ([`Self::market_job_start`]) unless the table is cached for it or a job
+    /// already runs, and returns at once. Before this the warm-up built the table in place ([`Self::settlement_points`])
+    /// and the busy overlay stayed up while it did: 20.4, 40.4 and 34.0 s on the OnePlus 6T, one town's layout 13.7,
+    /// 34.3 and 5.6 s of it (`docs/evidence/device-6t-2026-12-12/README.md`). The job builds the same table
+    /// ([`market_table`] over a snapshot of this key) while the map is already up; the labels wait for it
+    /// (`market_table_ready`) as they do after an open, and an exact reader joins it ([`Self::market_job_join`]).
+    ///
+    /// **The live object's shared caches are built here first** (the town water, the setback's fields, the drawn
+    /// river index): the in-place table cached them as it went, and the map's first refresh reads them (the town
+    /// boxes, the town origins). Left to the job, which builds them on its snapshot and hands them back only when it
+    /// lands, they were rebuilt on the main thread in `generation_finished`: measured 2026-12-12 on the PC (seed 483920,
+    /// 800 km, 2048 x 1024, `tools/warm_cost_drive.gd`), `ViewportHost.refresh` grew from 0.85 s to 1.15 to 1.53 s
+    /// without this. Each is the in-place path's own cached call, so the table and every reader are unchanged.
+    ///
+    /// Pure Rust (it spawns a thread, never touches a Godot object), so it is safe on the generation worker. Must never
+    /// build the table on the calling thread.
+    pub(crate) fn market_job_ensure(&self) {
+        let key = self.market_key();
+        if self.market_cache.borrow().as_ref().is_some_and(|(k, _)| *k == key) || self.market_job.borrow().is_some() {
+            return;
+        }
+        crate::gen_watch::mark("warm: town water, setback fields, bank index");
+        let _ = (self.town_water(), self.setback_fields(), self.bank_index());
+        crate::gen_watch::mark("warm: markers' job started");
+        self.market_job_start(key);
+    }
+
+    /// **The table of a running markers' job for `key`, waited for and landed** (2026-12-12): `None` when no job runs
+    /// or the running one was started for another key (the world moved on: the caller builds the exact table itself,
+    /// and the stale job is left for [`Self::market_points_poll`] to discard), or when its thread panicked. Blocks the
+    /// calling thread until the job ends, which is never longer than building the table here would take, since the job
+    /// is that same build already under way. Lands what the job built exactly as the poll does (its caches, then the
+    /// table, counted as built off the main thread). Must never answer a table for a key other than `key`.
+    fn market_job_join(&self, key: u64) -> Option<Vec<Option<(f64, f64)>>> {
+        if !self.market_job.borrow().as_ref().is_some_and(|j| j.key == key) {
+            return None;
+        }
+        let job = self.market_job.borrow_mut().take()?;
+        let (table, ms, warmed) = job.handle.join().ok()?;
+        self.market_warmed_land(&job.water_key, job.setback_key.as_deref(), warmed);
+        self.market_landed(job.key, table.clone(), ms, false);
+        Some(table)
     }
 
     /// Stores a built markers' table under `key` and counts where it was built (`market_points_stats`).
@@ -1653,7 +1731,15 @@ impl WorldGen {
             crate::gen_watch::mark("markers job: drawn water and setback fields");
             let warmed = snap.warm();
             crate::gen_watch::mark("markers job: table");
-            let table = market_table(&snap);
+            // 2026-12-12: the towns are built on threads (`market_table`), but in a pool of the job's own, not rayon's
+            // global one: the job runs while the main thread's `generation_finished` handlers run their own parallel
+            // loops (the colour texture's rows), and in the global pool those queued behind the job's towns
+            // (`ViewportHost.refresh` 1.2 to 2.1 s became 2.1 to 3.9 s on the PC, `tools/warm_cost_drive.gd`). The
+            // answer is the same in any pool. A pool that cannot be built falls back to the global one.
+            let table = match rayon::ThreadPoolBuilder::new().num_threads(market_job_threads()).thread_name(|i| format!("cartalith-markers-{i}")).build() {
+                Ok(pool) => pool.install(|| market_table(&snap)),
+                Err(_) => market_table(&snap),
+            };
             crate::gen_watch::mark("markers job: done");
             (table, t0.elapsed().as_secs_f64() * 1000.0, warmed)
         })
@@ -1678,7 +1764,8 @@ impl WorldGen {
         let Some(job) = self.market_job.borrow_mut().take() else { return 2 };
         let Ok((table, ms, warmed)) = job.handle.join() else { return 2 };
         let key = self.market_key();
-        // A table already built in place for the world as it stands (the warm-up, a label, an exact caller) stands.
+        // A table already built in place for the world as it stands (a label or an exact caller that
+        // built it before this job started) stands.
         if self.market_cache.borrow().as_ref().is_some_and(|(k, _)| *k == key) {
             return 2;
         }
@@ -3172,7 +3259,8 @@ mod tests {
     /// is the one the calling thread builds: [`market_table`] over one snapshot of a generated world (seed 483920 at
     /// 128 cells, every settlement laid out from its cell: no drawn river in the snapshot), on this thread and on a
     /// spawned one, entry for entry. Controls: the world has settlements and the table moves some market off its cell
-    /// centre (so an empty or all-centre table is seen). The whole path through the shell (a fresh `WorldGen`'s exact
+    /// centre (so an empty or all-centre table is seen). Also (2026-12-12): the table built with its towns on rayon's
+    /// threads (`market_table`) is the one built one town after another (`market_table_with(.., false)`). The whole path through the shell (a fresh `WorldGen`'s exact
     /// roads against the app's landed live ones) is `tools/marker_async_drive.gd`'s OPEN case.
     #[test]
     fn the_markers_table_a_thread_builds_is_the_one_built_in_place() {
@@ -3221,5 +3309,8 @@ mod tests {
         let moved = in_place.iter().zip(&civ.settlements).filter(|(m, s)| m.is_some_and(|m| m != (s.placement.x as f64 + 0.5, s.placement.y as f64 + 0.5))).count();
         assert!(moved > 0, "control: some market stands off its cell centre");
         assert_eq!(threaded, in_place, "the table built on a thread is the one built in place");
+        // 2026-12-12: `market_table` builds its towns on rayon's threads (`urban_bridge::town_batch_par_in`); the
+        // serial loop it replaced is the reference, entry for entry and in order.
+        assert_eq!(market_table_with(&snap(), false), in_place, "the towns built on rayon's threads give the serial table");
     }
 }

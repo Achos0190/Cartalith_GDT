@@ -1,0 +1,22 @@
+  489.9 ms  map_view.texture = _bridge.color_texture() 18578851
+   66.5 ms  territory_view.texture = _bridge.territory_texture 18645309
+    0.4 ms  province_view.texture = _bridge.province_boundary_ 18645724
+    0.5 ms  set_debug_layer(_debug_view) 18646264
+    0.3 ms  var g := _bridge.grid_size() 18646546
+   56.5 ms  _refresh_coast_lines() 18703050
+   41.2 ms  refresh_urban_boxes() 18744268
+    0.4 ms  overlay.clear_river_highlight() 18744638
+    0.3 ms  overlay.set_river_source(_bridge) 18744961
+  228.7 ms  refresh_faction_colors() 18973708
+    2.2 ms  refresh_settlement_traits() 18975867
+    0.3 ms  overlay.set_manual_routes(manual_routes()) 18976162
+    0.3 ms  refresh_journey_markers() 18976440
+    0.3 ms  overlay.set_map_width_km(_bridge.last_width_km) 18976703
+    0.3 ms  tool_overlay.set_grid(g.x, g.y) 18976969
+    0.3 ms  _width_km = _bridge.last_width_km 18977230
+    0.3 ms  _zoom_max = maxf(ZOOM_MAX_FLOOR, ceilf(maxf(_width 18977489
+    0.7 ms  _reset_view_2d()   ## `reset_view()`'s 2D half; al 18978200
+    0.4 ms  _apply_safe_insets() 18978604
+    1.0 ms  refresh_annotations() 18979630
+    0.3 ms  _engine_skipped = false 18979917
+    0.3 ms  _debug_pick_deferred = false 18980177

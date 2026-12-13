@@ -15662,10 +15662,10 @@ impl WorldGen {
     }
 
     /// [`Self::warm_render_caches`]' body, shared with an open's worker ([`Self::warm_open_caches`], 2026-12-01).
-    /// `markers`: also build the markers' table (`settlement_points`) as a generate does. An open passes `false`: the
-    /// table never ran on its main thread there (`market_points_poll`'s own job builds it after `world_loaded`), and
-    /// building it on the open's worker kept the busy overlay up about 2.3 s longer at 40 075 km for no main-thread
-    /// gain (`hang_repro.gd`, seed 123). Same contract as the caller: pure Rust, never while another thread may hold
+    /// `markers`: also start the markers' table's job as a generate does (2026-12-12: started, not built here; see
+    /// `bank_site::WorldGen::market_job_ensure`). An open passes `false`: its first live road read starts that job
+    /// after `world_loaded` (`market_points_ready`); until 2026-12-12 `true` built the table here, which kept the
+    /// busy overlay up about 2.3 s longer at 40 075 km for no main-thread gain on an open (`hang_repro.gd`, seed 123). Same contract as the caller: pure Rust, never while another thread may hold
     /// this object; answers whether a world existed to warm.
     fn warm_render_inputs(&self, markers: bool) -> bool {
         gen_watch::mark("warm: drawn water bodies");
@@ -15693,12 +15693,14 @@ impl WorldGen {
             }
         }
         // Ruling HQ: every settlement's town origin and market (`bank_site::market_points`, which builds each one's
-        // layout context; 0.75 s at 234 settlements, Ruling HN's leftover (f)), here on the generation worker rather
-        // than at the first marker draw on the main thread. Only with `civ.bank_sites` on: off, the markers never
-        // read it. Pure Rust (no Godot value), like every warm above.
+        // layout context), never at the first marker draw on the main thread. Only with `civ.bank_sites` on: off, the
+        // markers never read it. Since 2026-12-12 the warm-up starts it as the markers' job and returns
+        // (`bank_site::WorldGen::market_job_ensure`) rather than building it here: built here it held the busy overlay
+        // 20 to 40 s on the 6T, one town's layout up to 34.3 s of it. The job's table is the same, it lands while the
+        // map is up, and the labels wait for it as after an open.
         if markers && self.params.civ.bank_sites {
-            gen_watch::mark("warm: markers' table (settlement_points)");
-            let _ = self.settlement_points();
+            gen_watch::mark("warm: markers' table job started");
+            self.market_job_ensure();
         }
         true
     }

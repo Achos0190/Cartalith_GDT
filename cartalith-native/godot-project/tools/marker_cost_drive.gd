@@ -1,7 +1,9 @@
 extends RefCounted
 ## Ruling HQ item 4 (owner, 2026-11-23): the first marker draw on a new world no longer pays for every settlement's
 ## town origin and market on the main thread (`WorldGen.market_points`, 0.75 s at 234 settlements, Ruling HN's
-## leftover (f)); the generation worker builds them in its warm-up (`WorldGen.warm_render_caches`). Driven through the
+## leftover (f)); the generation worker's warm-up (`WorldGen.warm_render_caches`) starts the markers' job that builds
+## them (since 2026-12-12; until then the warm-up built them itself, and a job's table counts as `worker` when it lands).
+## Driven through the
 ## REAL shell on one form:
 ##   python -I cartalith-native/tools/fennara_drive.py GODOT <project copy> res://tools/marker_cost_drive.gd \
 ##       --scene res://shell/app.tscn -- <the form's window and user args>
@@ -13,7 +15,7 @@ extends RefCounted
 ##   2. after a live sea-level move (`EngineBridge.sea_level_live`, the Sea level control's call) and a redraw, it
 ##      prints where the rebuild landed and what it cost: a measurement, not a check (the move runs on the main
 ##      thread, Ruling AQ). HQ_MUTATE=nowarm generates with the shell's render warm-up off (`prewarm_render`), so
-##      check 1 must FAIL.
+##      check 1 must FAIL (not re-run since 2026-12-12, when the warm-up began handing the table to the job).
 
 var _fails := 0
 
