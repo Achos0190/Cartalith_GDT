@@ -44,6 +44,8 @@ var _undo: Dictionary = {}
 var _cards: VBoxContainer = null
 var _open_key := ""
 var _summary: Label = null
+## The list's scroll, sized to the list by `fit` (finding R8).
+var _scroll: ScrollContainer = null
 ## Per card key: the last re-sync's undo token, and the founding year a "set" replaced (`{index, was}`).
 var _resync_undo: Dictionary = {}
 var _founded_undo: Dictionary = {}
@@ -100,8 +102,14 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [],
 	pad.add_child(root)
 	_summary = DccTheme.mono_label("", "text_bright", DccTheme.FS_BODY, 0, true) # `.pr-h`: ink, weight 500
 	_summary.name = "PromptSummary"
+	## Finding R8 (2026-12-12): the title bar and this header both said how many timelines there are. The title bar is the
+	## shell's window rule, so on the desktop and tablet it carries the count (`_build_cards`) and the header goes. The
+	## phone keeps the header: its title bar is drawn by the parent viewport at 1x, too small to read (the reason
+	## `DccWidgets.phone_window` drops it), so the header is the only readable place for the count there.
+	_summary.visible = shell != null and shell.has_method("is_phone") and shell.is_phone()
 	root.add_child(_summary)
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	# The body must leave room for the title bar, the summary, the bulk row and the Done button inside the
@@ -109,10 +117,19 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [],
 	# a share of the viewport, never a fixed 340.
 	scroll.custom_minimum_size = Vector2(0, mini(340, int(_view_h() * 0.35)))
 	root.add_child(scroll)
+	## Finding R9 (2026-12-12): on the tablet a line's "Show" (its last control, right-aligned) touched the list's scrollbar.
+	## The lines stop 10 px short of the scroll's right edge (judgement: past the 8 px spacing floor between targets), so
+	## there is a gap whether or not the bar is shown.
+	var gutter := MarginContainer.new()
+	gutter.name = "CardsGutter"
+	gutter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gutter.add_theme_constant_override("margin_right", 10)
+	scroll.add_child(gutter)
 	_cards = VBoxContainer.new()
 	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cards.add_theme_constant_override("separation", 6)
-	scroll.add_child(_cards)
+	gutter.add_child(_cards)
+	_cards.minimum_size_changed.connect(func(): fit_to_list.call_deferred())
 	# the footer (`.pr-f`): a soft rule, the one bulk action as an accent link, a filled accent Done at the right
 	root.add_child(_rule())
 	var bulk := HBoxContainer.new()
@@ -143,6 +160,25 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [],
 	for b in [keep_all, done]:
 		(b as Button).custom_minimum_size.y = maxf((b as Button).custom_minimum_size.y, float(tap_h()))
 	_build_cards()
+
+## Finding R8 (2026-12-12): the window was a fixed 760 x 560, so a short list left half of it empty. It is now as tall as its
+## list: the scroll's minimum is the lines' own height, capped at 420 px or 55 % of the screen's height (judgement: the
+## old window's list band was about 420 px; the cap keeps the footer and Done on screen on a 852 px phone), and the window
+## takes its contents' height, keeping its width. A line that opens grows it downward; its top stays where it is (the line
+## just pressed must not move under the pointer) unless the bottom would leave the screen, when it moves up just enough.
+## Called when the lines' minimum changes and once after the popup. Must never make the window wider than it was.
+func fit_to_list() -> void:
+	if _scroll == null or _cards == null or not is_inside_tree():
+		return
+	var cap := minf(420.0, _view_h() * 0.55)
+	_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size().y, cap)
+	if not visible:
+		return
+	var h := int(get_contents_minimum_size().y)
+	size = Vector2i(size.x, h)
+	var bottom := int(_view_h()) - 8
+	if position.y + h > bottom:
+		position.y = maxi(8, bottom - h)
 
 ## What the preview draws against, read when a card opens rather than when the prompt did: an Import or Link moves the
 ## strip's track, bands and events (Ruling HF) while the prompt stays open, and a card opened after one previewed on the
@@ -190,9 +226,14 @@ func _view_h() -> float:
 func _key(c: Dictionary) -> String:
 	return "%s|%s|%d" % [String(c["rel"]), String(c["form"]), int(c["ordinal"])]
 
-## The choice a line starts on: `link` for a note already linked to a map item that is not private, otherwise `keep`.
-## Never `import`: importing changes the timeline, so it is only ever chosen by the user.
+## The choice a line starts on. A timeline already decided (or changed since) starts on that decision, so the lit segment
+## is the current choice (the Pad's third pass, 2026-12-12: a reopened prompt lit "Keep in note" on a line whose meta read
+## "decided: import"). Otherwise `link` for a note already linked to a map item that is not private, else `keep`. An
+## undecided line never starts on `import`: importing changes the timeline, so it is only ever chosen by the user.
 func _default_choice(c: Dictionary) -> String:
+	var prev := String(c.get("previous", ""))
+	if String(c.get("standing", "")) in ["decided", "changed"] and prev in ["link", "import", "keep", "ignore"]:
+		return prev
 	if bool(c.get("linked", false)) and not c.has("private"):
 		return "link"
 	return "keep"
@@ -210,8 +251,10 @@ func _build_cards() -> void:
 		_cards.remove_child(ch)
 		ch.queue_free()
 	_summary.text = "%d timeline%s in your vault" % [_cands.size(), "" if _cands.size() == 1 else "s"]
+	title = _summary.text # R8: the count in the title bar, the window rule (the header shows it on the phone only)
 	if _cands.is_empty():
 		_cards.add_child(DccTheme.mono_label("No timelines found.", "text_ghost", DccTheme.FS_SMALL, 0))
+		title = _summary.text
 		return
 	for cd in _cands:
 		_card(cd)
@@ -562,6 +605,10 @@ func _more(box: VBoxContainer, vrow: Container, c: Dictionary, key: String, stl:
 	off.step = 1
 	off.value = 0
 	off.prefix = "epoch offset "
+	## Finding R10 (2026-12-12): the field spanned the card's whole width for a number of a few digits. It keeps its text's
+	## width (the line edit grows with what is typed) and stands at the start of the line.
+	off.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	off.get_line_edit().expand_to_text_length = true
 	off.tooltip_text = "Added to the note's years on Import. 0 means the note's year is the engine's year (year 0 is the generated world)."
 	more.add_child(off)
 	_extras(more, c, key, stl)

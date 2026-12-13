@@ -436,6 +436,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **The timeline strip is one slim row above the ladder** (2026-12-12, Ruling KA). The older rows fold into the row and a
   `More` popup, nothing removed; the read-only document hides its formatting chips. Landing "Ruling KA: the timeline strip
   folded into one slim row".
+- **The timeline's remaining mockup findings R2 to R11 and the Pad's two timeline findings** (2026-12-13). L2 draws the
+  lanes' marks, L3 reads in plain monospace, the prompt fits its list and says its count once, the filter bar opens under
+  its button, L0 ticks imported events, a reopened line lights its choice. Landing "Timeline findings R2 to R11".
 - **The timeline against its mockup, on all three forms** (2026-12-12). Side-by-side sheets, a findings table and
   eight small layout fixes; one Undo defect found and fixed by a new import drive. Landing "The timeline against the
   owner's mockup; Undo after a duplicate import".
@@ -1155,6 +1158,43 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   `own_slider_step_drive` follows the year -/+ into the popup (green on phone 450). Pre-existing and unchanged by this
   change (identical on main): `own_slider_step_drive` on phone 393 (its 44 dp bars assume density 1.094) and
   `tlrange_drive` (phone 393: LadderCount and FilterToggle "on screen"; desktop and tablet exit 1 with 0 failed).
+
+### Timeline findings R2 to R11; the Pad's strip and lit-choice findings (2026-12-13)
+
+What the 2026-12-12 comparison left after Ruling KA (R7 needs no action, Ruling DY), and findings 3 and 4 of the Pad's
+third pass. Shell only; no Rust. Evidence: `cartalith-native/docs/evidence/timeline-rfix-2026-12-13/` (`README.md`, 29
+mockup | before | after sheets in `side-by-side/`, `make_sheets.py`, `logs/`).
+
+- **R2.** L2's mark before each title is an icon in the lanes' shapes (filled disc, hollow ring, diamond, ring with dot,
+  pill twice as wide as tall, hollow pill), tinted as the lanes tint it, not a font glyph (`ChronosItems.mark_shape`,
+  `mark_icon`, `_fill_table`; `ChronosLanes._tint` is static).
+- **R3.** The desktop search field drops its 36 px floor and takes the pills' mono size and a 1 px outline: 29 px to
+  16 px beside 16 px pills (`ChronosItems._build_filters`).
+- **R4.** The read-only generated document is in the mono face and the body's ink (`MdEditor.set_read_only`;
+  `MarkdownHighlighter.plain` keeps only match colours).
+- **R6.** On the phone an open note's page does not scroll, and the editor's 360 px floor made it 827 px in an 832 px
+  window whose Close starts at 776, so Close lay over the last lines. A host that fills a fixed page sets
+  `MdEditor.fill_host` and the floor is `FILL_TEXT_MIN_PX` (120) (`VaultWindow._build_editor_pane`, `_page_text_min`).
+- **R8.** The prompt opens 760 wide and as tall as its list (scroll capped at 420 px or 55 % of the view) and grows when a
+  line opens (`ChronosPrompt.fit_to_list`); the count is in the title bar only, the header kept on the phone, whose title
+  bar is not legible. Before: a fixed 760 x 560 with a 289 to 362 px empty band.
+- **R9.** A 10 px gutter between the cards and the scrollbar (`CardsGutter`): a line's last control stands 20 px from the
+  bar, was 10 px (the 2026-12-12 "touches"); the Pad's clipped Undo gets the same gap.
+- **R10.** The epoch offset field is as wide as its text, was the card's 701 to 709 px (`ChronosPrompt._more`).
+- **R11.** At L1 the filter bar sits right under the strip's Filter button and above the lanes, was 152 to 157 px below
+  it under the lanes (`ChronosItems._home_filters`).
+- **Pad finding 3.** L1 already drew imported points and ranges on every form; L0 drew only markers, conflicts and
+  capital foundings. `_pick_landmarks` now fills the room those leave (still at most five ticks) with any other
+  on-track event, so an imported note shows at L0.
+- **Pad finding 4.** A decided line reopens with the choice it carries lit ("decided: import" lights Import...)
+  (`ChronosPrompt._default_choice`).
+- **Proof.** New `tools/timeline_rfix_drive.gd` (imports a vault note onto the world through the real prompt and checks
+  each finding through real input). Before: desktop 22 of 40 failed, tablet 21 of 39, phone 393 18 of 35. After: 0
+  failed on all three. New `tools/timeline_rfix_mutants.py`: 16 named literal mutants, each killed by its own check.
+  `timeline_fold_drive`, `world_timeline_drive`, `ladder_drive`, `ladder_fix_drive`, `vault_copy_import_drive` and
+  `chronos_scan_race_drive` green on desktop, tablet and phone 393 (`--fresh`). `ladder_fix_drive`'s L0 chip check sampled one pixel, which landed on a digit
+  of the year once L0 ticked the last imported event (phone 393); it now keeps the closest of three rows across the chip
+  (65 of 65 on main and on this change). `cargo test --workspace --no-fail-fast` on the rebased tree: 10 526 passed, 0 failed.
 
 ### The timeline against the owner's mockup; Undo after a duplicate import (2026-12-12)
 

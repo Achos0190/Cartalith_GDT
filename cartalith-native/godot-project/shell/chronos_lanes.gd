@@ -271,8 +271,9 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 ## The colour of an item: its own `color` (a Chronos colour name or a valid HTML colour), else `fallback`. An unknown or
-## invalid name falls back, it is never turned into a made-up colour.
-func _tint(it: Dictionary, fallback: Color) -> Color:
+## invalid name falls back, it is never turned into a made-up colour. Static so L2's table tints its marks with the same
+## rule (`ChronosItems._fill_table`, finding R2).
+static func _tint(it: Dictionary, fallback: Color) -> Color:
 	var c := String(it.get("color", ""))
 	if c == "":
 		return fallback

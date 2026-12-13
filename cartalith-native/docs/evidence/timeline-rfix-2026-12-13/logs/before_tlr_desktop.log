@@ -1,0 +1,74 @@
+completed 
+form: desktop, canvas (1600.0, 900.0), mode before
+ok    a world exists
+ok    the scratch vault connects  -- { "ok": true, "error": "", "vault_id": "vault_fb6fb726c90fceeb" }
+ok    the linked note is linked  -- { "ok": true, "error": "", "link_id": "link_a1250038d8753787" }
+badge visible true text 'Â· 3 vault timelines new' rect [P: (528.0, 732.0), S: (138.0, 14.0)], attention 3, hovered /root/App/@VBoxContainer@3/@PanelContainer@122/@MarginContainer@121/@HBoxContainer@120/@VBoxContainer@12184/ChronosItems/LadderHead/TimelinesBadge
+ok    pressing the badge opens the prompt
+RECT prompt 420 170 760 550 of 1600 900
+FAIL  R8: the title bar carries the count  -- Timelines in your vault
+FAIL  R8: and no header repeats it  -- ["3 timelines in your vault"]
+METRIC as it opens window [P: (420.0, 170.0), S: (760.0, 560.0)] list 476 content 114 band 362
+FAIL  R8 as it opens: the window is as tall as its list (no band over 12 px under it)  -- band 362 px, list 476, content 114
+ok    R8 as it opens: the window stays on the screen  -- [P: (420.0, 170.0), S: (760.0, 560.0)] in (1600.0, 900.0)
+METRIC R9 as it opens scroll [P: (428.0, 203.0), S: (744.0, 476.0)] content [P: (438.0, 209.0), S: (724.0, 114.0)] bar [P: (1162.0, 209.0), S: (8.0, 464.0)] shown false
+METRIC R9 as it opens chevron 'â–¸' [P: (1152.0, 220.0), S: (10.0, 16.0)] align 0
+METRIC R9 as it opens chevron 'Show' [P: (1135.0, 260.0), S: (27.0, 16.0)] align 0
+METRIC R9 as it opens chevron 'â–¸' [P: (1152.0, 300.0), S: (10.0, 16.0)] align 0
+FAIL  R9 as it opens: every line's last control stands 16 px or more clear of the scrollbar  -- gap 10.0 px, bar shown false
+FAIL  R8: opening a line grows the window to hold it  -- 560 -> 560
+METRIC one line open window [P: (420.0, 170.0), S: (760.0, 560.0)] list 476 content 242 band 234
+FAIL  R8 one line open: the window is as tall as its list (no band over 12 px under it)  -- band 234 px, list 476, content 242
+ok    R8 one line open: the window stays on the screen  -- [P: (420.0, 170.0), S: (760.0, 560.0)] in (1600.0, 900.0)
+METRIC R9 one line open scroll [P: (428.0, 203.0), S: (744.0, 476.0)] content [P: (438.0, 209.0), S: (724.0, 242.0)] bar [P: (1162.0, 209.0), S: (8.0, 464.0)] shown false
+METRIC R9 one line open chevron 'â–¾' [P: (1152.0, 220.0), S: (10.0, 16.0)] align 0
+METRIC R9 one line open chevron 'Show' [P: (1135.0, 388.0), S: (27.0, 16.0)] align 0
+METRIC R9 one line open chevron 'â–¸' [P: (1152.0, 428.0), S: (10.0, 16.0)] align 0
+FAIL  R9 one line open: every line's last control stands 16 px or more clear of the scrollbar  -- gap 10.0 px, bar shown false
+RECT prompt_open 420 170 760 550 of 1600 900
+FAIL  R10: the epoch offset field is at most half its card's width  -- 709 of 709 px
+ok    R10: and wide enough for its own text
+RECT prompt_more 420 170 760 550 of 1600 900
+picker rect [P: (453.0, 347.0), S: (267.0, 29.0)], selected 1
+picker popup visible true, focused -1
+picker popup focused 0 after 222 Up
+ok    the Annals are imported onto the world (21 rows, 5 of them periods)  -- 21
+FAIL  Pad: the line's Undo stands clear of the scrollbar (16 px or more, as R9)  -- gap 10.0, bar shown false
+RECT prompt_imported 420 170 760 550 of 1600 900
+badge visible true text 'Â· 2 vault timelines new' rect [P: (414.0, 704.0), S: (138.0, 14.0)], attention 2, hovered /root/App/@VBoxContainer@3/@PanelContainer@122/@MarginContainer@121/@HBoxContainer@120/@VBoxContainer@12429/ChronosItems/LadderHead/TimelinesBadge
+ok    control: the reopened line reads decided: import  -- 21 events Â· decided: import
+FAIL  Pad: the reopened line lights Import..., the choice it carries
+FAIL  Pad: and not Keep in note
+RECT prompt_reopened 420 170 760 550 of 1600 900
+ok    the ladder is at L0  -- level 0
+L0 ticks: ["First Saltcrown crowned Imported", "Fall of Brannoch Imported", "Lantern Charter signed Imported"]
+ok    L0: still at most five ticks, the three markers among them  -- 3
+FAIL  Pad: L0 ticks an imported event that is not a marker (the room the tiers leave)  -- 3
+RECT L0 14 790 1572 76 of 1600 900
+ok    the ladder is at L1  -- level 1
+ok    L1: imported points are marks  -- 18
+ok    L1: imported ranges are marks  -- 18
+RECT L1 14 704 1572 162 of 1600 900
+METRIC filter button [P: (1533.0, 684.0), S: (36.0, 14.0)] bar [P: (14.0, 850.0), S: (1572.0, 16.0)] lanes [P: (14.0, 702.0), S: (1572.0, 144.0)]
+ok    R11: the filter bar opens
+FAIL  R11: right under the Filter button (within 12 px)  -- 152 px below it
+FAIL  R11: above the lanes  -- bar ends 866, lanes start 702
+RECT L1_filter 14 684 1572 182 of 1600 900
+ok    L2 is open  -- level 2
+FAIL  R2: every L2 row draws a mark  -- 233 rows, 233 without
+FAIL  R2: no row starts with a font glyph  -- 233
+FAIL  R2: a world event's point is a filled disc (opaque centre)
+FAIL  R2: an imported point is hollow (clear centre), as the lanes' diamond
+FAIL  R2: an imported range is a pill twice as wide as tall
+FAIL  R3: the search field is the pills' height (within 2 px)  -- search 29, Kind 16
+RECT L2 1335 297 257 362 of 1600 900
+ok    the vault editor opened the read-only document
+FAIL  R4: the document is in the mono face
+FAIL  R4: a Chronos line is in the body's ink, not the code colour  -- line 10 colour (0.7882, 0.4157, 0.3529, 1.0)
+METRIC vault close [P: (765.0, 821.0), S: (52.0, 29.0)] text [P: (508.0, 268.0), S: (588.0, 499.0)] window [P: (160.0, 50.0), S: (1280.0, 800.0)]
+METRIC vault page [P: (160.0, 50.0), S: (1280.0, 761.0)] content [P: (160.0, 50.0), S: (1280.0, 761.0)] bar [P: (160.0, 821.0), S: (1280.0, 29.0)]
+ok    R6: Close does not lie over the document's text  -- close [P: (765.0, 821.0), S: (52.0, 29.0)], text on screen [P: (508.0, 268.0), S: (588.0, 499.0)]
+RECT L3 160 50 1280 761 of 1600 900
+RESULT desktop tlr: 40 checks, 22 failed
+FAIL ctx.error: 22 checks failed
+exit 1

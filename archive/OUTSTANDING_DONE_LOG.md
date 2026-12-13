@@ -28,6 +28,7 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   (3) Quick bar Customise white on pale tan, (4) Pipeline rows one word a line, (5) the label placeholder. Drive
   `tools/ui_defects_1212_drive.gd` passes on desktop, tablet and phone; 11 named mutants killed. The three phone fixes
   are owed a 6T check.
+- Timeline R2, R3, R4, R6, R8, R9, R10, R11 and the Pad's strip and lit-choice findings (2026-12-13; `STATUS.md` "Timeline findings R2 to R11"): L2 draws the lanes' marks as icons; the desktop search field is the pills' height; the read-only document is mono in the body's ink; the phone's Close no longer covers the note (`MdEditor.fill_host`); the prompt fits its list and says its count once, its lines stand 20 px from the scrollbar, its epoch offset is as wide as its text; at L1 the filter bar opens under its button; L0 ticks imported events in the room its tiers leave; a decided line reopens with its choice lit. New `tools/timeline_rfix_drive.gd` and `tools/timeline_rfix_mutants.py`; evidence `cartalith-native/docs/evidence/timeline-rfix-2026-12-13/`.
 
 ## 2026-12-12
 

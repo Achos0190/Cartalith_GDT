@@ -128,6 +128,13 @@ func _sync_kinds(te: TextEdit) -> void:
 ## Godot's per-line colouring hook: asks the cached line kinds (front matter, fence, normal), the link and match sources
 ## for this line, and returns the colour at each place the role changes. A line outside the text, or no text edit,
 ## answers an empty Dictionary; a line with no role is body-coloured.
+## Set by `MdEditor.set_read_only` (finding R4, 2026-12-12): the generated consolidated timeline is source to read and copy,
+## shown as the mockup's L3 shows it, plain monospace in one ink. Every role but a find hit is then the body's, so its Chronos
+## block no longer reads in the code colour (red-orange) as a fence in a note being written does. Never set on a note that
+## can be edited.
+var plain := false
+
+
 func _get_line_syntax_highlighting(line: int) -> Dictionary:
 	var te := get_text_edit()
 	if te == null or line < 0 or line >= te.get_line_count():
@@ -142,6 +149,10 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 	if match_source.is_valid() and not text.is_empty():
 		matches = match_source.call(text)
 	var roles := line_roles(text, kind, links, matches)
+	if plain:
+		var body := PackedInt32Array()
+		body.resize(text.length()) # every role 0, BODY
+		roles = _paint_matches(body, matches)
 	var out := {}
 	var prev := -1
 	for i in roles.size():

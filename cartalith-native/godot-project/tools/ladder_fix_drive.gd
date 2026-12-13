@@ -202,6 +202,11 @@ func _near(a: Color, b: Color, tol: float = 0.12) -> bool:
 	return absf(a.r - b.r) <= tol and absf(a.g - b.g) <= tol and absf(a.b - b.b) <= tol
 
 
+## The largest channel difference between two colours (the measure `_near` bounds).
+func _dist(a: Color, b: Color) -> float:
+	return maxf(absf(a.r - b.r), maxf(absf(a.g - b.g), absf(a.b - b.b)))
+
+
 func _cap(ctx, what: String, focus: Node = null) -> void:
 	await ctx.wait(0.4)
 	await DriveCtx.shot(ctx, "%s_%s_%s" % [tag, what, form])
@@ -448,7 +453,14 @@ func run(ctx) -> void:
 		await ctx.wait(0.8)
 	await ctx.wait(0.4)
 	var cx: float = cv._x(float(clampi(cv.cursor_year, cv.lo, cv.hi)))
-	var chip_px := _pixel(ctx, cv.get_screen_transform() * Vector2(cx, 5.0)) # the mockup's chip spans the strip's top 13 px
+	# the mockup's chip spans the strip's top 13 px. Three rows across it, the closest to the accent kept: one row can
+	# land on a digit of the year printed in the chip (it did at 4702 on the phone, 2026-12-13, once L0 ticked the last
+	# imported event), and the chip's fill is what is checked, not its text. With no chip none of the rows is accent.
+	var chip_px := Color.BLACK
+	for cy in [2.0, 5.0, 11.0]:
+		var px := _pixel(ctx, cv.get_screen_transform() * Vector2(cx, cy))
+		if _dist(px, Color("e0a34a")) < _dist(chip_px, Color("e0a34a")):
+			chip_px = px
 	_check(ctx, "L0: the cursor carries an accent year chip at its top (mockup .cur-chip, #e0a34a)", _near(chip_px, Color("e0a34a"), 0.14), str(chip_px))
 	await _cap(ctx, "L0_cursor", _ladder())
 	# L0 -> L1 by a click that hits no landmark

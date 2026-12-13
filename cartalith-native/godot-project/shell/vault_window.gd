@@ -2791,6 +2791,9 @@ func _build_editor_pane(parent: Control, docked: bool = false) -> void:
 	parent.add_child(host)
 	var ed = MdEditor.new()
 	ed.name = "VaultMarkdownEditor"
+	## Finding R6 (2026-12-12): on the phone the open note's page does not scroll (`_rebuild`'s split), so the editor
+	## takes the rest of it rather than its 360 px floor, which pushed the page under the window's Close.
+	ed.fill_host = _phone and not docked and _scroll != null and _scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED
 	host.add_child(ed)
 	var self_rel := _browse_path
 	## The note-link picker's list is gone (VE-2): `[[` suggestions come from `_suggest_rows`, ranked and

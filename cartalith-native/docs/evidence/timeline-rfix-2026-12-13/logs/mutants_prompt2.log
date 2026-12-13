@@ -1,0 +1,12 @@
+KILLED       prompt/desktop: R8: the title bar carries the count  <- 'title = _summary.text # R8'
+KILLED       prompt/desktop: R8: and no header repeats it  <- '_summary.visible = shell != null and shell.has_method("is_phone") and '
+KILLED       prompt/desktop: R8 as it opens: the window is as tall as its list  <- '_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size('
+KILLED       prompt/desktop: R9 one line open: every line's last control stands 16 px or more clear  <- 'gutter.add_theme_constant_override("margin_right", 10)'
+KILLED       prompt/desktop: R10: the epoch offset field is at most half its card's width  <- 'off.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN'
+KILLED       prompt/desktop: Pad: the reopened line lights Import..., the choice it carries  <- 'if String(c.get("standing", "")) in ["decided", "changed"] and prev in'
+  also red: FAIL  R9 as it opens: every line's last control stands 16 px or more clear of the scrollbar  -- gap 10.0 px, bar shown false
+  also red: FAIL  R8: opening a line grows the window to hold it  -- 504 -> 504
+  also red: FAIL  R8 one line open: the window is as tall as its list (no band over 12 px under it)  -- band 178 px, list 420, content 242
+  also red: FAIL  Pad: the line's Undo stands clear of the scrollbar (16 px or more, as R9)  -- gap 10.0, bar shown false
+  also red: FAIL  Pad: and not Keep in note
+exit 0

@@ -245,6 +245,9 @@ const TABLE_MAX := 8
 ## between the top of the screen and the dock; 60 dp is four lines).
 const PAGE_TEXT_MIN_PX := 360
 const COMPACT_TEXT_MIN_PX := 60
+## The phone's text floor when its host gives the editor the rest of a page of fixed height (`fill_host`): about five lines
+## at the phone's body size (labelled judgement). The text takes the rest of the room through EXPAND.
+const FILL_TEXT_MIN_PX := 120
 ## One choice's width in the variants card (labelled judgement: "Normal" and "4 x 4" at the body size, 44 dp tall).
 const VARIANT_W_PX := 76
 ## The overlay's z (above the window's own page and its Close button, below nothing the editor itself opens).
@@ -293,6 +296,13 @@ var status_label: Label
 var save_button: Button
 ## The header's "Revert to opened…" button, made in `_build_header`; it emits `revert_requested`.
 var revert_button: Button
+## Set by a host, before `setup()`, that gives the editor the rest of a page of fixed height and does not scroll it (the
+## vault window's phone page while a note is open, `VaultWindow._build_editor_pane`). Finding R6 (2026-12-12): there the
+## phone's 360 px text floor made the page taller than the window (827 px of content in a 832 px window whose Close bar
+## starts at 776), so the window's Close lay over the note's last visible lines. With it set the floor is
+## `FILL_TEXT_MIN_PX` and the text fills what is left. Never set where the page scrolls: there the floor is the text's size.
+var fill_host := false
+
 ## Set by `set_read_only()` (Ruling GT's generated L3 timeline): the text cannot change here, so the formatting toolbar
 ## stays dead in every mode and Save and Revert stay on screen, disabled, saying why. False for every ordinary note.
 var read_only := false
@@ -1133,7 +1143,7 @@ func _apply_compact() -> void:
 	## The text's own minimum height (360 on the phone) is what would push the dock below the screen on a
 	## landscape phone with the keyboard up; while compact it is only a floor.
 	if text_edit != null:
-		text_edit.custom_minimum_size.y = float(COMPACT_TEXT_MIN_PX) if _compact else float(PAGE_TEXT_MIN_PX if _phone else 280)
+		text_edit.custom_minimum_size.y = float(COMPACT_TEXT_MIN_PX) if _compact else float(_page_text_min())
 
 
 ## Where the dock and (while compact) the editor itself sit, in the window's own coordinates.
@@ -1365,9 +1375,18 @@ func _refresh_undo_state() -> void:
 ## buttons above a note nothing can write to is noise (the mockup's L3 is the banner and the source). They stay in
 ## `buttons`, disabled, so every consumer of the map reads what it always read. **Find stays on screen**: it reads, it is
 ## live on a read-only note (`set_mode`), and a touch tablet has no Ctrl+F to reach it by.
+##
+## **Finding R4 (2026-12-12):** the source reads as the mockup's L3 draws it, plain monospace in the body's ink: the shell's
+## mono face for the whole text, and the highlighter's `plain` (no code colour, no heading colour; find hits still marked).
+## The only read-only note is the generated document, which is Chronos source, not prose.
 func set_read_only(why: String) -> void:
 	read_only = true
 	text_edit.editable = false
+	text_edit.add_theme_font_override("font", DccTheme.mono())
+	if _hl != null:
+		_hl.plain = true
+		_hl.clear_highlighting_cache() # the TextEdit keeps each line's colours until told
+		text_edit.queue_redraw()
 	for b in [save_button, revert_button]:
 		(b as Button).disabled = true
 		(b as Button).tooltip_text = why
@@ -1375,6 +1394,14 @@ func set_read_only(why: String) -> void:
 		for c in _tool_bar.get_children():
 			c.visible = c == buttons.get("find")
 	set_mode(_mode)
+
+
+## The text's floor when the keyboard is down: 360 px on the phone's scrolling page, `FILL_TEXT_MIN_PX` on a page that
+## gives it the rest of a fixed height (`fill_host`, finding R6), 280 px elsewhere (labelled judgements).
+func _page_text_min() -> int:
+	if not _phone:
+		return 280
+	return FILL_TEXT_MIN_PX if fill_host else PAGE_TEXT_MIN_PX
 
 
 ## Build the source `TextEdit` (wrapping, shell field styling, caret and shortcut hooks) and the
@@ -1387,7 +1414,7 @@ func _build_body(initial: String) -> void:
 	text_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	text_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	text_edit.custom_minimum_size.y = PAGE_TEXT_MIN_PX if _phone else 280
+	text_edit.custom_minimum_size.y = _page_text_min()
 	text_edit.placeholder_text = "Write Markdown here."
 	## No grey slab: Godot's stock TextEdit draws a mid-grey block that reads as
 	## a foreign widget on either palette. The shell's field vocabulary instead

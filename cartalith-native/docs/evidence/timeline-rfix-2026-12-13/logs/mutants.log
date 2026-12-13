@@ -1,0 +1,23 @@
+KILLED       prompt/desktop: R8: the title bar carries the count  <- 'title = _summary.text # R8'
+KILLED       prompt/desktop: R8: and no header repeats it  <- '_summary.visible = shell != null and shell.has_method("is_phone") and '
+KILLED       prompt/desktop: R8 as it opens: the window is as tall as its list  <- '_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size('
+SURVIVED     prompt/desktop: R9 one line open: every line's last control stands 6 px or more clear  <- 'gutter.add_theme_constant_override("margin_right", 10)'
+KILLED       prompt/desktop: R10: the epoch offset field is at most half its card's width  <- 'off.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN'
+KILLED       prompt/desktop: Pad: the reopened line lights Import..., the choice it carries  <- 'if String(c.get("standing", "")) in ["decided", "changed"] and prev in'
+  also red: FAIL  R8: opening a line grows the window to hold it  -- 504 -> 504
+  also red: FAIL  R8 one line open: the window is as tall as its list (no band over 12 px under it)  -- band 178 px, list 420, content 242
+  also red: FAIL  Pad: and not Keep in note
+KILLED       ladder/desktop: Pad: L0 ticks an imported event that is not a marker  <- 'for tier in [markers, conflicts, founds, others]:'
+KILLED       ladder/desktop: R11: right under the Filter button  <- '\t\tmove_child(_filters, 2)'
+KILLED       ladder/desktop: R2: an imported point is hollow  <- '"imported": "diamond"'
+KILLED       ladder/desktop: R3: the search field is the pills' height  <- '_search.custom_minimum_size.y = 0.0'
+  also red: FAIL  R11: above the lanes  -- bar ends 866, lanes start 702
+KILLED       document/desktop: R2: every L2 row draws a mark  <- 'row.set_icon(1, mark_icon(mark_shape(d), maxi(8, _fs())))'
+KILLED       document/desktop: R4: the document is in the mono face  <- 'text_edit.add_theme_font_override("font", DccTheme.mono())'
+KILLED       document/desktop: R4: a Chronos line is in the body's ink  <- '_hl.plain = true'
+  also red: FAIL  R2: a world event's point is a filled disc (opaque centre)
+  also red: FAIL  R2: an imported point is hollow (clear centre), as the lanes' diamond
+  also red: FAIL  R2: an imported range is a pill twice as wide as tall
+KILLED       phone/phone_393: R8: the phone says the count once  <- '_summary.visible = shell != null and shell.has_method("is_phone") and '
+KILLED       phone/phone_393: R6: Close does not lie over the document's text  <- 'return FILL_TEXT_MIN_PX if fill_host else PAGE_TEXT_MIN_PX'
+exit 1

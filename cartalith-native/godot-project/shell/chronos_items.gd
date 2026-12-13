@@ -194,6 +194,7 @@ func setup(shell: Node, compact: bool) -> VBoxContainer:
 	_note.visible = false
 	add_child(_note)
 	move_child(_note, 1)
+	_home_filters()
 	if _shell != null:
 		if _shell.has_signal("timeline_records_changed") and not _shell.timeline_records_changed.is_connected(_on_records_changed):
 			_shell.timeline_records_changed.connect(_on_records_changed)
@@ -371,6 +372,7 @@ func _sync_sheet() -> void:
 		for n in [_table, _filters, _note]:
 			(n as Node).reparent(self, false)
 		move_child(_note, 1)
+		_home_filters()
 		_table.size_flags_vertical = Control.SIZE_FILL
 		if sh != null:
 			sh.queue_free()
@@ -378,6 +380,15 @@ func _sync_sheet() -> void:
 			var dock := _right_dock()
 			if dock != null:
 				dock.release_events(self)
+
+## Finding R11 (2026-12-12): at L1 the Filter button's three menus opened under the lanes, at the foot of the ladder, away
+## from the button in the head ("behind a single Filter button in the strip header"). The bar's home in the ladder is
+## therefore right under the head (index 2: the head, then the L2 result line, hidden below L2), so it opens beside the
+## button that opened it. The phone's head sits under its lanes and the phone has no Filter button at L1, so its bar keeps
+## its place there. Called after setup and after L2's host gives the bar back.
+func _home_filters() -> void:
+	if not _compact:
+		move_child(_filters, 2)
 
 ## The shell's Context panel controller (`RightDock`), or null where there is none.
 func _right_dock() -> Object:
@@ -589,7 +600,11 @@ func _era_of(year: int) -> String:
 
 ## At most `ChronosLanes.LANDMARKS_MAX` landmarks (Ruling GT, T5): the vault's `=` markers first, then conflicts, then
 ## capitals' foundings; within a tier, if there are more than the room left, spread evenly over the years so the ticks do
-## not bunch at one end. Returned in year order. **Only years on the track** (`lo..hi`): a world's own conflicts and
+## not bunch at one end. **Then any other event on the track** fills the room the three tiers leave (2026-12-13, the Pad's
+## third pass: a world whose track is a vault's own imported timeline has few markers and no conflict or capital founding
+## on it, so its L0 drew the period bands and three marker ticks while 16 imported points and ranges had no tick at all,
+## and the strip looked as if the import had done nothing; the design's three tiers are kept first, so a world that fills
+## the five places with them draws exactly what it drew before). Returned in year order. **Only years on the track** (`lo..hi`): a world's own conflicts and
 ## foundings can sit centuries before a vault's range (Ruling HF), and a tick there has no place on the strip, so it
 ## would be drawn off the canvas and take one of the five places from a tick that can be seen.
 func _pick_landmarks(b: Object, lo: int, hi: int) -> Array:
@@ -603,7 +618,8 @@ func _pick_landmarks(b: Object, lo: int, hi: int) -> Array:
 	var conflicts: Array = on.filter(func(i): return String(i["source"]) == "Conflict")
 	var founds: Array = on.filter(func(i): return String(i["source"]) == "Founding" and capitals.has(int(i.get("entity_id", -1))))
 	var out: Array = []
-	for tier in [markers, conflicts, founds]:
+	var others: Array = on.filter(func(i): return not (markers.has(i) or conflicts.has(i) or founds.has(i)))
+	for tier in [markers, conflicts, founds, others]:
 		var room: int = ChronosLanes.LANDMARKS_MAX - out.size()
 		if room <= 0:
 			break
@@ -671,6 +687,26 @@ func _build_filters() -> void:
 	_search.clear_button_enabled = true
 	_search.text = _s_search
 	_search.custom_minimum_size = Vector2(150, float(ChronosPrompt.tap_h()))
+	if not _compact and not DccTheme.is_tablet():
+		## Finding R3 (2026-12-12): on the desktop (pointer, `tap_h()` is 0) the stock field stood 36 px tall beside the
+		## 16 px pills; the mockup's bar (`.l2-bar`) is one height. The field takes the pills' look and type: a 1 px `line`
+		## outline, no margin above or below the mono text (the pills have none), centred on the line. Touch forms keep the 44 dp floor every
+		## control of the bar shares, so they are one height already.
+		_search.custom_minimum_size.y = 0.0
+		_search.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_search.add_theme_font_override("font", DccTheme.mono())
+		_search.add_theme_font_size_override("font_size", maxi(10, _fs()))
+		for st in ["normal", "focus", "read_only"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0, 0, 0, 0)
+			sb.set_border_width_all(1)
+			sb.border_color = DccTheme.c("accent" if st == "focus" else "line")
+			sb.set_corner_radius_all(3)
+			sb.content_margin_left = 8
+			sb.content_margin_right = 8
+			sb.content_margin_top = 0
+			sb.content_margin_bottom = 0
+			_search.add_theme_stylebox_override(st, sb)
 	if _compact:
 		_search.add_theme_font_size_override("font_size", _fs())
 		_search.custom_minimum_size.x = 150.0 * DccTheme.phone_scale()
@@ -803,13 +839,53 @@ func _columns() -> Array:
 		return ["Year", "Event"] # the tablet's sheet: year, mark, title (the mark leads the title)
 	return ["Year", "Event", "Kind", "Source", "Era"]
 
-## The lanes' mark as one glyph (the mockup's legend): a generated point ● or range ▬, a live note ○, an imported copy ◇,
-## both shown once ◉, a vault range ▭.
-static func mark_glyph(it: Dictionary) -> String:
+## The lanes' mark for an item, by name (the mockup's legend, `ChronosLanes._draw_mark`): a generated point `dot` or range
+## `pill`, a live note `ring`, an imported copy `diamond`, both shown once `ring_dot`, a vault range `pill_hollow`.
+static func mark_shape(it: Dictionary) -> String:
 	var o := ChronosLanes.origin_of(it)
 	if it.has("end_year") or bool(it.get("open_end", false)):
-		return "▬" if o == "gen" else "▭"
-	return {"gen": "●", "note": "○", "imported": "◇", "both": "◉"}[o]
+		return "pill" if o == "gen" else "pill_hollow"
+	return {"gen": "dot", "note": "ring", "imported": "diamond", "both": "ring_dot"}[o]
+
+## Finding R2 (2026-12-12 comparison): L2's mark column was a font glyph (a box for a vault range, a diamond, a ring) where
+## the mockup's table draws the lanes' own marks. This is that mark as a white coverage mask, `h` px tall (a range twice as
+## wide), drawn as the Tree's cell icon and tinted by the row (`TreeItem.set_icon_modulate`), so it scrolls, clips and
+## lines up with its text with no drawing code of the table's own. The shapes are the lanes': a disc of radius 0.4 h, a
+## 1.4 px ring (the lanes' stroke) with a 0.45 r dot for both, a diamond of the same reach, a pill 0.6 h tall with round
+## ends; hollow shapes leave their middle transparent, where the lanes fill it with the panel the table already is.
+## Coverage is the signed distance to the outline with half a pixel of ramp, so the edge is anti-aliased at any size.
+## Cached per shape and size. Must never return null: an unknown shape draws as a pill (`mark_shape` names only six).
+static var _mark_cache := {}
+static func mark_icon(shape: String, h: int) -> ImageTexture:
+	var key := "%s/%d" % [shape, h]
+	if _mark_cache.has(key):
+		return _mark_cache[key]
+	var w := h * 2 if shape.begins_with("pill") else h
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var r := float(h) * 0.4
+	var stroke := maxf(1.4, float(h) / 7.0)
+	var c := Vector2(w, h) * 0.5
+	var filled := shape == "dot" or shape == "pill"
+	for y in h:
+		for x in w:
+			var p := Vector2(x + 0.5, y + 0.5) - c
+			var d := 0.0 # signed distance to the outline, negative inside
+			match shape:
+				"dot", "ring", "ring_dot":
+					d = p.length() - r
+				"diamond":
+					d = (absf(p.x) + absf(p.y) - r * 1.05) * 0.7071
+				_:
+					var hs := Vector2(float(w) * 0.5 - 1.0, float(h) * 0.3)
+					var q := Vector2(absf(p.x), absf(p.y)) - hs + Vector2(hs.y, hs.y)
+					d = Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - hs.y
+			var a := clampf(0.5 - d, 0.0, 1.0) if filled else clampf(0.5 - (absf(d) - stroke * 0.5), 0.0, 1.0)
+			if shape == "ring_dot":
+				a = maxf(a, clampf(0.5 - (p.length() - r * 0.45), 0.0, 1.0))
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	var tex := ImageTexture.create_from_image(img)
+	_mark_cache[key] = tex
+	return tex
 
 ## The When column text: the start year, `start-end` for a range, and `start-` (open dash) for an open-ended item. No end
 ## is ever invented for a point event.
@@ -851,9 +927,12 @@ func _fill_table() -> void:
 		row.set_metadata(0, d)
 		row.set_text(0, _when_text(d))
 		row.set_custom_color(0, DccTheme.c("text_dim")) # `.tbl td.num`: the year is dim
-		# the mark the lanes draw, before the title on every form (design L2: "year, mark, title"); kept in the title
-		# column so every reader of column 1 (probes, the HF note below) still finds the title there
-		row.set_text(1, "%s  %s%s" % [mark_glyph(d), String(d["title"]), "  [private]" if bool(d.get("private", false)) else ""])
+		# the mark the lanes draw, before the title on every form (design L2: "year, mark, title"), as the cell's icon in the
+		# lanes' own shape and ink (R2); kept in the title column so every reader of column 1 (drives, the HF note below)
+		# still finds the title there. Its height is the table's type size, so it scales with the phone's type.
+		row.set_icon(1, mark_icon(mark_shape(d), maxi(8, _fs())))
+		row.set_icon_modulate(1, ChronosLanes._tint(d, DccTheme.c("accent") if String(d.get("source", "")) == "Ownership" else DccTheme.c("text_secondary")))
+		row.set_text(1, "%s%s" % [String(d["title"]), "  [private]" if bool(d.get("private", false)) else ""])
 		## Ruling HF: an event outside the track keeps its year; the table says so (the canvas does not draw it).
 		if not _reaches(d, int(rng["min"]), int(rng["max"])):
 			row.set_text(1, row.get_text(1) + ("  (before the range)" if int(d["start_year"]) < int(rng["min"]) else "  (after the range)"))
@@ -1069,14 +1148,16 @@ func _update_badge() -> void:
 	head.visible = head.get_children().any(func(n): return n != _spacer and (n as Control).visible)
 
 ## Opens the per-timeline prompt (`ChronosPrompt`) as a child of the shell, giving it the candidates, the change hook,
-## the events, the bands and the year range, centred at 760 x 560 px (420 x 760 on a phone; judgement, source not
-## recorded).
+## the events, the bands and the year range, centred, 760 px wide (420 on a phone; judgement, source not recorded) and as
+## tall as its lines (finding R8, 2026-12-12: a fixed 560 px left half the window empty under a short list; the prompt
+## fits itself to its list, `ChronosPrompt.fit_to_list`, up to its cap).
 func _open_prompt() -> void:
 	var d: AcceptDialog = ChronosPrompt.new()
 	_shell.add_child(d)
 	var rng: Dictionary = _shell.tl_range()
 	d.setup(_shell, candidates(), _change_hook(_shell), _events, _bands, int(rng["min"]), int(rng["max"]))
-	d.popup_centered(Vector2i(760, 560) if not _shell.is_phone() else Vector2i(420, 760))
+	d.popup_centered(Vector2i(760, 0) if not _shell.is_phone() else Vector2i(420, 0))
+	d.fit_to_list.call_deferred()
 
 ## The prompt's change callback. Made inside a STATIC function, so the lambda is bound to the script and to no ladder
 ## (a lambda made in an instance method is bound to that ladder and goes invalid when the strip rebuild frees it).

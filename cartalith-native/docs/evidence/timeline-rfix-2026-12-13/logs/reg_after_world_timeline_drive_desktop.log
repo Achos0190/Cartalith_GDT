@@ -1,0 +1,64 @@
+completed 
+form: desktop, canvas (1600.0, 900.0), tag run
+ok    a world exists
+ok    the scratch vault connects  -- { "ok": true, "error": "", "vault_id": "vault_798a47ce13e9cd12" }
+ok    the ladder is on the strip
+ok    before anything the strip shows none of the notes' events  -- 209
+badge visible true text 'Â· 2 vault timelines new' rect [P: (516.0, 676.0), S: (138.0, 14.0)], attention 2, hovered /root/App/@VBoxContainer@3/@PanelContainer@122/@MarginContainer@121/@HBoxContainer@120/@VBoxContainer@12184/ChronosItems/LadderHead/TimelinesBadge
+ok    pressing the badge opens the prompt
+ok    Import... opens the entity picker
+picker rows (222): ["the world (its own timeline)", "settlement Â· Sevjuniana", "settlement Â· Hurngarngarnhaskcairn", "settlement Â· Ghalbahrghaltazdune"]
+ok    the entity list offers the world as its first row  -- ["the world (its own timeline)", "settlement Â· Sevjuniana", "settlement Â· Hurngarngarnhaskcairn"]
+ok    it still offers the places and factions after it  -- ["the world (its own timeline)", "settlement Â· Sevjuniana", "settlement Â· Hurngarngarnhaskcairn"]
+ok    with nothing selected the list still starts on the first place (unchanged default)  -- 1
+picker rect [P: (453.0, 415.0), S: (267.0, 29.0)], selected 1
+picker popup visible true, focused -1
+picker popup focused 0 after 222 Up
+ok    the world is chosen by real keys  -- 0
+RECT picker_world 420 263 760 286 of 1600 900
+ok    Import onto the world: the 21 lines are Imported rows  -- 21
+ok    every world row has no entity (never settlement 0)
+ok    the decision is import, onto the world  -- { "rel": "Annals of Varrowmere.md", "form": "chronos", "form_label": "Chronos block", "ordinal": 0, "count": 21, "skipped": 0, "hash": "b1afb05ee45b8486", "linked": false, "standing": "decided", "previous": "import", "preview": ["3000 Age of Embers", "3420 The Long Quiet", "3980 Saltcrown Era"], "year_min": 3000, "year_max": 4769, "heading": "Annals of Varrowmere", "decided_kind": "world", "events": [{ "start": 3000, "title": "Age of Embers", "end": 3420, "period": true }, { "start": 3420, "title": "The Long Quiet", "end": 3980, "period": true }, { "start": 3980, "title": "Saltcrown Era", "end": 4410, "period": true }, { "start": 4410, "title": "The Sundering", "end": 4560, "period": true }, { "start": 4560, "title": "Age of Lanterns", "end": 4769, "period": true }, { "start": 3980, "title": "First Saltcrown crowned" }, { "start": 4410, "title": "Fall of Brannoch" }, { "start": 4560, "title": "Lantern Charter signed" }, { "start": 3021, "title": "Varrowmere founded" }, { "start": 3477, "title": "Tarn Bridge raised" }, { "start": 3702, "title": "Hollowfen Plague" }, { "start": 4302, "title": "Library of Ostrel burns" }, { "start": 4512, "title": "Ashfield founded" }, { "start": 4688, "title": "Isle of Mere sighted" }, { "start": 3105, "title": "Siege of Varrowmere", "end": 3112 }, { "start": 3550, "title": "Mistral Accord", "end": 3610 }, { "start": 3890, "title": "Glass Road built", "end": 3935 }, { "start": 4120, "title": "War of Two Tides", "end": 4168 }, { "start": 4230, "title": "Saltcrown Regency", "end": 4262 }, { "start": 4600, "title": "Lantern Survey", "end": 4644 }, { "start": 4702, "title": "Envoy to Kessrin", "end": 4703 }] }
+ok    the result line says it went to the world's timeline  -- Imported to the world's timeline: added 21, already on the timeline 0
+ok    the import marks the world dirty
+ok    one Undo removes every imported row  -- 0
+ok    and the decision  -- undecided
+ok    imported again onto the world (21)  -- 21
+ok    pressing Import onto the world again counts 21 duplicates  -- 21 duplicates
+picker rect [P: (453.0, 455.0), S: (267.0, 29.0)], selected 1
+picker popup visible true, focused -1
+picker popup focused 0 after 222 Up
+ok    Link to the world: the table's 9 rows show live as Note rows  -- 9
+ok    with no entity
+ok    and no knowledge link was made (the world is no map item)
+ok    the decision is link, to the world  -- { "rel": "Saltcrown regnal table.md", "form": "table", "form_label": "Dated table", "ordinal": 0, "count": 9, "skipped": 0, "hash": "884d14ffc195618b", "linked": false, "standing": "decided", "previous": "link", "preview": ["3980 Aldric I", "4001 Aldric I", "4040 Maren"], "year_min": 3980, "year_max": 4262, "heading": "Saltcrown regnal table", "decided_kind": "world", "events": [{ "start": 3980, "title": "Aldric I" }, { "start": 4001, "title": "Aldric I" }, { "start": 4040, "title": "Maren" }, { "start": 4077, "title": "Maren" }, { "start": 4120, "title": "Corvan" }, { "start": 4168, "title": "Corvan" }, { "start": 4201, "title": "Isolde" }, { "start": 4230, "title": "Isolde" }, { "start": 4262, "title": "Bren" }] }
+RECT prompt_linked 420 263 760 308 of 1600 900
+ok    the strip carries the imported world events (Hollowfen Plague)  -- 25
+ok    and the table linked to the world (its ruler rows: Maren)  -- ["Varrowmere founded", "Siege of Varrowmere", "Tarn Bridge raised", "Mistral Accord", "Hollowfen Plague", "Glass Road built", "First Saltcrown crowned", "Aldric I", "Aldric I", "Maren", "Maren", "War of Two Tides", "Corvan", "Corvan", "Isolde", "Saltcrown Regency", "Isolde", "Bren", "Library of Ostrel burns", "Fall of Brannoch", "Ashfield founded", "Lantern Charter signed", "Lantern Survey", "Isle of Mere sighted", "Envoy to Kessrin"]
+ok    the track widened to the world's timeline (3000..4769)  -- { "min": 3000, "max": 4769, "from_world": true }
+RECT strip_world 14 704 1572 162 of 1600 900
+ok    an edit to the world-linked table shows live (10 rows)  -- 10
+ok    the world saved to a scratch file  -- C:/cw/tlr_after/appdata/Godot/app_userdata/cartalith_drive_scratch/vtw_save.zip
+ok    history/events.json holds the world rows with no entity_id  -- {
+  "version": 1,
+  "next_id": 43,
+  "events": [
+    {
+      "id": 22,
+      "entity_kind": "world",
+      "kind": "period",
+      "start": 3000,
+      "end": 3
+ok    vault.json records the two world decisions  -- 2
+ok    the save reopens
+ok    after reopening: 21 world rows imported  -- 21
+ok    after reopening: the table still shows live as the world's (9)  -- 9
+ok    after reopening: both decisions stand
+badge visible true text 'Â· 1 vault timeline new' rect [P: (414.0, 704.0), S: (132.0, 14.0)], attention 1, hovered /root/App/@VBoxContainer@3/@PanelContainer@122/@MarginContainer@121/@HBoxContainer@120/@VBoxContainer@16243/ChronosItems/LadderHead
+ok    the prompt reopens after the reopen
+ok    the reopened card names the world (its saved target)  -- 0
+ok    Re-sync onto the world plans the one changed line  -- Re-sync: 0 added, 0 removed (kept, marked source removed), 1 changed since import.
+RECT resync_world 420 263 760 382 of 1600 900
+ok    the notes were never written by the app
+RESULT desktop run: 38 checks, 0 failed
+exit 0
