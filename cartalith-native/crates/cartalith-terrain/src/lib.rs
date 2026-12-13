@@ -41,7 +41,7 @@ pub mod vector;
 // `js_sin`/`js_cos`/`js_atan2` are `build_plates`' world-wrap circular mean --
 // audit §4.4's `-terrain:372`, which it reported and did *not* change because
 // `js_atan2` alone could not fix it. See that call site.
-use cartalith_jsmath::{js_atan2, js_cos, js_exp, js_hypot, js_round, js_sin};
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_round, js_sin};
 
 /// `computeWarp()` / `computeWarpPrep()` / `warpParams()` (reference HTML,
 /// lines 2621-2735) — domain-warped fbm producing the per-cell (x, y)
@@ -4482,62 +4482,11 @@ pub fn tag_boundary_types(graph: &mut BoundaryGraph, boundary_type: &[u8], gw: u
     }
 }
 
-/// `orogenyWidthScaleK(mapWidthKm)` (reference v2.71 line 3472; source v2.36,
-/// `RC_ENGINE_CHANGES.md` §6b.2): how many grid cells a collision belt's real
-/// width takes at this map extent, relative to the 800 km default --
-/// `800 / mapWidthKm`, clamped to `[1/16, 16]` (the `terrainDetailK` family's
-/// `TERRAIN_DETAIL_MAX_K`, both ways, since a km-to-cell conversion has no reason
-/// to favour one direction). Exactly 1 at 800 km, so the default belt and its
-/// stamping cost are the reference's unscaled ones. A width that is not a
-/// positive number (0, negative, NaN) reads as 800, as the reference does, so
-/// it never answers NaN. Read by `build_orogeny_field` only with
-/// [`OrogenyParams::thrust_sheets`] on.
-pub fn orogeny_width_scale_k(map_width_km: f64) -> f64 {
-    /// The reference's `TERRAIN_DETAIL_MAX_K` (16), the family's shared cap.
-    const MAX_K: f64 = 16.0;
-    let mwk = if map_width_km > 0.0 { map_width_km } else { 800.0 };
-    (800.0 / mwk).max(1.0 / MAX_K).min(MAX_K)
+/// A Gaussian bump: `G(u,c,s) = exp(-(u-c)^2/s^2)` (reference HTML line
+/// 3032's own inline arrow function).
+fn orogeny_g(u: f64, c: f64, s: f64) -> f64 {
+    (-((u - c) * (u - c)) / (s * s)).exp()
 }
-
-/// `OROGEN_BELT_MAX_FRAC` (reference v2.71 line 3491): the belt's half-width cap
-/// as a share of the grid's shorter side. The stamp radius is 2.2 times the
-/// half-width and its cost grows as the radius squared; at the cap the belt
-/// covers the map, "the honest picture of a small window onto a real orogen"
-/// (the reference's own comment).
-pub const OROGEN_BELT_MAX_FRAC: f64 = 0.30;
-
-/// `OROGEN_BELT_MIN_CELLS` (reference v2.71 line 3500): the half-width floor in
-/// cells. Measured in the reference (§6b.2): at 20 000 km on 1 024 cells the
-/// unfloored belt was 2.14 cells and structured orogeny drew nothing; 8 cells
-/// is where the belt still reads as a belt. The sheets inside it are not
-/// resolvable at that width, which §6b.2 records as a resolution limit.
-pub const OROGEN_BELT_MIN_CELLS: f64 = 8.0;
-
-/// `orogenBeltHalfWidth(blurR, widthK, W, H)` (reference v2.71 line 3501): the
-/// collision belt's half-width in cells, `blurR * 1.9 * widthK` (1.9 the
-/// reference's, unchanged since v2.36), floored at [`OROGEN_BELT_MIN_CELLS`]
-/// and capped at [`OROGEN_BELT_MAX_FRAC`] of the shorter side; the floor yields
-/// to the cap on a grid too small for both. A `width_k` that is not positive
-/// reads as 1, as the reference does.
-pub fn orogen_belt_half_width(blur_r: f64, width_k: f64, w: usize, h: usize) -> f64 {
-    let cap = OROGEN_BELT_MAX_FRAC * w.min(h) as f64;
-    let wk = if width_k > 0.0 { width_k } else { 1.0 };
-    cap.min(OROGEN_BELT_MIN_CELLS.min(cap).max(blur_r * 1.9 * wk))
-}
-
-/// The v2.36 thrust-sheet stack's constants (reference v2.71 lines 3878-3881,
-/// the `opts` defaults its one caller never overrides): four sheets; each
-/// sheet's width 0.34 of the sheet spacing; one shared bend of 0.45 of the
-/// half-belt; each sheet's own deviation 0.38 of the spacing. The reference
-/// calibrated them by sweeping all four against a per-station crest count
-/// ("Winner 4 / 0.34 / 0.45 / 0.38"; `RC_ENGINE_CHANGES.md` §6b.2).
-const BELT_SHEETS: usize = 4;
-/// See [`BELT_SHEETS`].
-const BELT_SIG_K: f64 = 0.34;
-/// See [`BELT_SHEETS`].
-const BELT_BEND_K: f64 = 0.45;
-/// See [`BELT_SHEETS`].
-const BELT_DEV_K: f64 = 0.38;
 
 /// Per-boundary-type search radius (reference HTML line 2991's `RADS`
 /// map) — `None` for `btype::NONE` or any other value, meaning "this
@@ -4569,18 +4518,6 @@ pub struct OrogenyParams<'a> {
     pub fold_k: f64,
     pub trench_k: f64,
     pub fault_block_k: f64,
-    /// `opts.widthK`, the caller's [`orogeny_width_scale_k`] of the map's width
-    /// in km; not positive reads as 1. Read only with `thrust_sheets` on.
-    pub width_k: f64,
-    /// Source v2.36's collision belt, `tect.thrust_sheet_belt` (MRB-2 of the
-    /// multi-ridge belt port, a §7p switch; `false` in `WorldParams::defaults`):
-    /// the collision branch is the stack of [`BELT_SHEETS`] thrust sheets across
-    /// `1.55` half-belts with radius `2.2` half-belts and no along-strike `aj`,
-    /// and the whole field's `exp`, `cos` and `hypot` are V8's
-    /// (`cartalith_jsmath`), so the field is reference v2.71's to the bit.
-    /// `false` keeps the v2.10 single ridge and the standard library's maths,
-    /// so every golden and saved world built before stays byte-identical.
-    pub thrust_sheets: bool,
 }
 
 /// `buildOrogenyField()` (reference HTML lines 2965-3071, "T2+T3: tectonic
@@ -4605,17 +4542,6 @@ pub struct OrogenyParams<'a> {
 /// per-type profile is evaluated and combined into `U` by `|max|` across
 /// overlapping margins (so a junction of two features doesn't double-stack).
 ///
-/// With [`OrogenyParams::thrust_sheets`] on, the collision branch is source
-/// v2.36's (reference v2.71 lines 3865-3990, `RC_ENGINE_CHANGES.md` §6b.2): a
-/// stack of [`BELT_SHEETS`] thrust sheets across `1.55` half-belts
-/// ([`orogen_belt_half_width`]), tapering toward the foreland, sharing one
-/// long-wavelength bend so the belt curves as a unit, each wandering by a
-/// fraction of the sheet SPACING (never of the belt width, which is what keeps
-/// a sheet from closing on its neighbour), under a fold ripple at 0.80 of the
-/// spacing (incommensurate with the stack, so it cannot make false crests), a
-/// hinterland plateau and a foreland basin; it carries no along-strike `aj`,
-/// because the reference calibrated the stack without it.
-///
 /// Pure. `polylines` must already be typed (`tag_boundary_types`).
 pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust: &[f32], w: usize, h: usize, p: &OrogenyParams) -> Vec<f32> {
     let blur_r = (if p.blur_r == 0.0 { 18.0 } else { p.blur_r }).max(4.0);
@@ -4625,21 +4551,6 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
     let s2 = blur_r * 0.30;
     let block_w = 0.55 * blur_r;
     let jit = 0.5;
-    // v2.36 belt geometry (reference v2.71 lines 3882-3885), read only by the
-    // thrust-sheet collision branch.
-    let sheets = p.thrust_sheets;
-    let width_k = if p.width_k > 0.0 { p.width_k } else { 1.0 };
-    let half_belt = orogen_belt_half_width(blur_r, width_k, w, h);
-    let belt_spacing = 1.55 * half_belt / (BELT_SHEETS - 1) as f64;
-    let belt_sig = belt_spacing * BELT_SIG_K;
-    // The libm the field runs on: V8's under the v2.36 switch, so the field
-    // is v2.71's to the bit; the standard library's without it, so no field
-    // built before moves (its goldens were captured against std, which agreed
-    // with V8 on those inputs).
-    let exp = |a: f64| if sheets { js_exp(a) } else { a.exp() };
-    let hyp = |a: f64, b: f64| if sheets { js_hypot(a, b) } else { a.hypot(b) };
-    // `G(u,c,s) = exp(-(u-c)^2/s^2)`, the reference's inline arrow function.
-    let g = |u: f64, c: f64, s: f64| exp(-((u - c) * (u - c)) / (s * s));
 
     let n = w * h;
     let mut u = vec![0f32; n];
@@ -4656,8 +4567,6 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
         let Some(rad) = orogeny_radius(pl.kind, blur_r) else {
             continue;
         };
-        // v2.36: a collision belt's stamp reaches 2.2 half-belts.
-        let rad = if sheets && pl.kind == btype::COLLISION { half_belt * 2.2 } else { rad };
         if pl.pts.len() < 2 {
             continue;
         }
@@ -4694,7 +4603,7 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
             let (kxm1, kym1) = q[k - 1];
             let mut tx = kx1 as f64 - kxm1 as f64;
             let mut ty = ky1 as f64 - kym1 as f64;
-            let tl = hyp(tx, ty);
+            let tl = tx.hypot(ty);
             let tl = if tl == 0.0 { 1.0 } else { tl };
             tx /= tl;
             ty /= tl;
@@ -4730,7 +4639,7 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
                     let t = (((xf - ax) * ex + (yf - ay) * ey) / e_l2).clamp(0.0, 1.0);
                     let dx = xf - (ax + ex * t);
                     let dy = yf - (ay + ey * t);
-                    let d = hyp(dx, dy);
+                    let d = dx.hypot(dy);
                     if d > rad {
                         continue;
                     }
@@ -4758,50 +4667,24 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
             let aj = 0.75 + 0.5 * fbm(x as f64 / (blur_r * 3.1), y as f64 / (blur_r * 3.1), seed ^ 0x33aa);
             let dor = -ocean_sign * de;
             let mut amp_here = amp;
-            let prof = if pl.kind == btype::COLLISION && sheets {
-                // v2.36 (reference v2.71 lines 3934-3949). One bend shared by
-                // every sheet, in belt units; the shared crest wiggle `de` is
-                // kept (the reference measured dropping it worse at every
-                // extent). Seeds: the reference's `(seed ^ K) >>> 0` is the
-                // same i32 bits, and `hash` reads `s | 0`.
-                let bend = (fbm(x as f64 / (blur_r * 6.0 * width_k), y as f64 / (blur_r * 6.0 * width_k), seed ^ 0xbe11) - 0.5) * BELT_BEND_K * half_belt;
-                let mut prof = 0.0;
-                for k in 0..BELT_SHEETS {
-                    let f = k as f64 / (BELT_SHEETS - 1) as f64;
-                    let ks = 1 + k as i32;
-                    let dev = (fbm(x as f64 / (blur_r * 3.0 * width_k), y as f64 / (blur_r * 3.0 * width_k), seed ^ (0x9e37 * ks)) - 0.5)
-                        * BELT_DEV_K
-                        * belt_spacing;
-                    // Per-sheet along-strike vigor, 0.55-1.45.
-                    let vig = 0.55 + 0.9 * fbm(x as f64 / (blur_r * 3.4 * width_k), y as f64 / (blur_r * 3.4 * width_k), seed ^ (0x51ed * ks));
-                    // Sheets from 0.55 half-belts on the hinterland side to 1.0
-                    // on the foreland side, tapering to 0.58 of the first.
-                    prof += (1.0 - 0.42 * f) * vig * g(de, (f * 1.55 - 0.55) * half_belt + bend + dev, belt_sig);
-                }
-                // The fold ripple at 0.80 of the spacing keeps v0.144's own
-                // period-to-sigma ratio and stays incommensurate with the
-                // stack; the plateau fill on the hinterland side and the
-                // foreland basin beyond the outermost front.
-                prof * (1.0 + p.fold_k * js_cos(2.0 * std::f64::consts::PI * de / (1e-6f64).max(belt_spacing * 0.80)))
-                    + 0.30 * g(de, -half_belt * 0.85, half_belt * 0.60)
-                    - 0.40 * g(de, half_belt * 1.35, half_belt * 0.42)
-            } else if pl.kind == btype::COLLISION {
-                (g(de, 0.0, s1) + 0.5 * g(de, d1, s2) + 0.3 * g(de, -d1, s2))
+            let prof = if pl.kind == btype::COLLISION {
+                (orogeny_g(de, 0.0, s1) + 0.5 * orogeny_g(de, d1, s2) + 0.3 * orogeny_g(de, -d1, s2))
                     * (1.0 + p.fold_k * (2.0 * std::f64::consts::PI * de / d1).cos())
-                    + 0.15 * g(de, 0.0, blur_r * 0.95)
-                    - 0.35 * g(de, -blur_r * 1.7, blur_r * 0.5)
+                    + 0.15 * orogeny_g(de, 0.0, blur_r * 0.95)
+                    - 0.35 * orogeny_g(de, -blur_r * 1.7, blur_r * 0.5)
             } else if pl.kind == btype::SUBDUCTION_OC {
-                -0.9 * p.trench_k * g(dor, -blur_r * 0.5, blur_r * 0.30) + 0.75 * g(dor, blur_r * 0.8, blur_r * 0.45)
+                -0.9 * p.trench_k * orogeny_g(dor, -blur_r * 0.5, blur_r * 0.30) + 0.75 * orogeny_g(dor, blur_r * 0.8, blur_r * 0.45)
             } else if pl.kind == btype::ARC_OO {
-                -0.85 * p.trench_k * g(dor, -blur_r * 0.45, blur_r * 0.28) + 0.6 * g(dor, blur_r * 0.55, blur_r * 0.30)
-                    - 0.22 * g(dor, blur_r * 1.5, blur_r * 0.5)
+                -0.85 * p.trench_k * orogeny_g(dor, -blur_r * 0.45, blur_r * 0.28) + 0.6 * orogeny_g(dor, blur_r * 0.55, blur_r * 0.30)
+                    - 0.22 * orogeny_g(dor, blur_r * 1.5, blur_r * 0.5)
             } else if pl.kind == btype::RIFT {
-                let mut prof = -0.45 * g(de, 0.0, blur_r * 0.30) + 0.28 * (g(de, blur_r * 0.75, blur_r * 0.35) + g(de, -blur_r * 0.75, blur_r * 0.35));
+                let mut prof = -0.45 * orogeny_g(de, 0.0, blur_r * 0.30)
+                    + 0.28 * (orogeny_g(de, blur_r * 0.75, blur_r * 0.35) + orogeny_g(de, -blur_r * 0.75, blur_r * 0.35));
                 if p.fault_block_k > 0.0 {
                     let uu = de / block_w;
                     let frac = uu - uu.floor();
-                    let tilt = exp(-2.4 * frac) - 0.36;
-                    let env = exp(-(de * de) / ((blur_r * 1.7) * (blur_r * 1.7)));
+                    let tilt = (-2.4 * frac).exp() - 0.36;
+                    let env = (-(de * de) / ((blur_r * 1.7) * (blur_r * 1.7))).exp();
                     prof += p.fault_block_k * 0.55 * tilt * env;
                 }
                 prof
@@ -4810,7 +4693,8 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
                 // driven by shear, not normal stress.
                 amp_here = sh_amp;
                 let ro = sh_sig * blur_r * 1.2;
-                -0.55 * g(de, 0.0, blur_r * 0.45) + 0.32 * g(de, ro, blur_r * 0.42) - 0.12 * g(de, -ro, blur_r * 0.5)
+                -0.55 * orogeny_g(de, 0.0, blur_r * 0.45) + 0.32 * orogeny_g(de, ro, blur_r * 0.42)
+                    - 0.12 * orogeny_g(de, -ro, blur_r * 0.5)
             };
             // JS compares the full f64 `v` against `U[i]` widened back to
             // f64 (reading a Float32Array never truncates further) and
@@ -4819,12 +4703,7 @@ pub fn build_orogeny_field(polylines: &[BoundaryPolyline], stress: &[f32], crust
             // flip which side wins when the two magnitudes are within a
             // few ULPs of each other -- matching JS's own order, not just
             // its final stored value, per cartalith-rust-conventions.
-            // v2.36: the collision stack already varies each sheet by its own
-            // `vig`, and `aj` varies across the profile as well as along it,
-            // so stacking the two buries the weaker sheets; the reference
-            // calibrated the stack without `aj` and applies it to every other
-            // type only. `amp * 1.0 * prof` is `amp * prof` exactly.
-            let v = if sheets && pl.kind == btype::COLLISION { amp_here * prof } else { amp_here * aj * prof };
+            let v = amp_here * aj * prof;
             if v.abs() > (u[i] as f64).abs() {
                 u[i] = v as f32;
             }

@@ -39,7 +39,8 @@ Each is hidden (`params::NOT_OFFERED`), on in `params::defaults` (new worlds in 
 `WorldParams::defaults` (every golden) and off for a save without the key:
 
 - `tect.boundary_crossing_number` (MRB-1): the v2.35 tracer.
-- `tect.thrust_sheet_belt` (MRB-2): the v2.36 belt. **Built, not switched on**: off in `params::defaults` too until
+- `tect.thrust_sheet_belt` (MRB-2): the v2.36 belt. **Deleted later the same day by owner Ruling KC D3** (code,
+  switch and tests; `STATUS.md` "Multi-ridge belts MRB-2"); the rest of this item is the record. **Built, not switched on**: off in `params::defaults` too until
   the owner answers Q2, because it fails its world-extent bar (section 3.3).
 
 ### 1.4 Batches and their bars
@@ -148,6 +149,11 @@ standard library's `atan2` in place of `js_atan2` in `poly_meta`, is equivalent 
 steps one cell, so the angles are of the eight unit directions, which both libraries round correctly.
 
 ## 3. MRB-2: the v2.36 thrust-sheet belt (built 2026-12-13, not switched on)
+
+**Deleted 2026-12-13 by owner Ruling KC D3** after `MOUNTAIN_BELT_REALISM_STUDY.md`: `build_orogeny_field`'s sheet
+branch, `tect.thrust_sheet_belt`, the width helpers, `the_thrust_sheet_belt_is_v271s` and its fixture rows, and
+`tools/mrb_real_belt_check.js` are gone. This section is the record of what was built and measured; the files it names
+under `tools/` and the tests it cites no longer exist.
 
 ### 3.1 What was built
 

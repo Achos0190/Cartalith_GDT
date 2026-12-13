@@ -504,6 +504,11 @@ junction.
 
 ### 6b.2 The collision belt is a stack of thrust sheets (v2.36)
 
+> **A build the port should not make (owner Ruling KC D3, 2026-12-13).** The port built this as MRB-2 and the owner
+> had it deleted after `MOUNTAIN_BELT_REALISM_STUDY.md` measured it against real belts (continuous parallel stripes:
+> coherence 0.92 on a real arc against 0.10-0.44). The port's collision belt is redesigned in km (BR-1 to BR-6 there);
+> the description below stays as the record of what the source does.
+
 `buildOrogenyField`'s collision branch was one Gaussian ridge plus two satellites; it is now a stack
 of 4 sheets across `1.55 * halfBelt`, each tapering toward the foreland.
 

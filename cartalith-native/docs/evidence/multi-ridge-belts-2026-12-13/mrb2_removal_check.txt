@@ -1,0 +1,32 @@
+# MRB-2 removal check (Ruling KC D3, 2026-12-13): the mrb_belts harness's b1 arm after the deletion,
+# MRB_ARMS=b1, dev profile; every line equals the b1 line of mrb2_harness.txt (diff empty).
+MRB region800 s12345 b1: trace digest 0x31eef2bf774bc320
+MRB region800 s12345 b1: raw orogeny digest 0x96122a7dbfa5134e
+MRB region800 s12345 b1: terrain land 0.300, land m p10 153 p50 623 p90 1994 p99 6467 max 7639 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB region800 s31337 b1: trace digest 0x29f11b44869aff86
+MRB region800 s31337 b1: raw orogeny digest 0xb2a45244f7e55e83
+MRB region800 s31337 b1: terrain land 0.301, land m p10 72 p50 538 p90 2695 p99 3609 max 6014 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB region800 s4242 b1: trace digest 0xf5e69c6415bf797f
+MRB region800 s4242 b1: raw orogeny digest 0xdde735ddbfc347fa
+MRB region800 s4242 b1: terrain land 0.304, land m p10 46 p50 255 p90 1013 p99 3346 max 7344 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB region800 s810621 b1: trace digest 0xc51ad92213dd3e47
+MRB region800 s810621 b1: raw orogeny digest 0x57757fdaca7478d6
+MRB region800 s810621 b1: terrain land 0.301, land m p10 556 p50 911 p90 2838 p99 5521 max 7856 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB region800 s71077345 b1: trace digest 0xafd8d3f80050816b
+MRB region800 s71077345 b1: raw orogeny digest 0x5dd7c2073d1f83e3
+MRB region800 s71077345 b1: terrain land 0.300, land m p10 206 p50 635 p90 1958 p99 3239 max 6206 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB world40k s12345 b1: trace digest 0xdde046faf16b3017
+MRB world40k s12345 b1: raw orogeny digest 0xafcf8fbdf8fda511
+MRB world40k s12345 b1: terrain land 0.301, land m p10 146 p50 513 p90 2125 p99 6254 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB world40k s31337 b1: trace digest 0x15ce5f83312151e2
+MRB world40k s31337 b1: raw orogeny digest 0x8ef42486f874e304
+MRB world40k s31337 b1: terrain land 0.301, land m p10 126 p50 1201 p90 1934 p99 5541 max 7355 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB world40k s4242 b1: trace digest 0x9c87749bcadae7bd
+MRB world40k s4242 b1: raw orogeny digest 0x275091421360341f
+MRB world40k s4242 b1: terrain land 0.302, land m p10 66 p50 452 p90 1347 p99 4830 max 11091 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB world40k s810621 b1: trace digest 0x3b9855f9ff307290
+MRB world40k s810621 b1: raw orogeny digest 0x0e99289e815cf969
+MRB world40k s810621 b1: terrain land 0.300, land m p10 612 p50 969 p90 1704 p99 6917 max 8635 | vs first arm RMS 0.0 m, 0.000 of cells moved
+MRB world40k s71077345 b1: trace digest 0xee13b9aad356d0b7
+MRB world40k s71077345 b1: raw orogeny digest 0xf3e4a7242244b6f5
+MRB world40k s71077345 b1: terrain land 0.301, land m p10 65 p50 516 p90 1515 p99 4927 max 8747 | vs first arm RMS 0.0 m, 0.000 of cells moved

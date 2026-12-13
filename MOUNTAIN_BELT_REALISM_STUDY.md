@@ -278,8 +278,8 @@ The milestones are named BR (belt realism) to keep them apart from MRB-1 and MRB
 
 All of it is a deliberate departure (DECISIONS.md §7p): the reference has no counterpart past v2.36's sheets. Each
 milestone is a hidden switch, on in `params::defaults`, off in `WorldParams::defaults` and off for a save without the
-key; JS goldens never move. **MRB-1 stays as built and on. MRB-2 is not switched on** (it remains the reference-exact
-arm behind its switch, for parity).
+key; JS goldens never move. **MRB-1 stays as built and on. MRB-2 was deleted** (owner Ruling KC D3, 2026-12-13; it
+was never on in the app).
 
 ### 7.1 Milestones
 
@@ -338,6 +338,10 @@ design to port line by line.
   ridges end along it, which is why B3 and B4 are bars here.
 
 ## 8. Owner decisions owed
+
+**Answered by Ruling KC (2026-12-13, `LARGE_ITEM_RULINGS.md`):** D1 (a), a window onto a planet; D2, named types that
+are not picked from a list but emerge from each margin's own tectonics; D3, remove MRB-2 (done); D4, later; D5, the
+bars in section 7.2 stand. How far BR has got is `cartalith-native/docs/STATUS.md`'s.
 
 - **D1. Planform.** (a) scale-aware plates: a region is a window onto a planet's plate layout (recommended: C2 is
   the main reason a belt reads as polygon outlines, and real widths need long margins), or (b) keep the plate graph

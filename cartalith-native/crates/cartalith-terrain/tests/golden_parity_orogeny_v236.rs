@@ -18,12 +18,6 @@
 //!   are unpatched v2.71 bit for bit; on the plate maps it does (on `voronoi_plates`, 70 -> 33
 //!   polylines).
 //!
-//! - **§6b.2, the thrust-sheet belt** (`build_orogeny_field` with `thrust_sheets`, then `smooth_orogeny`):
-//!   one 8-connected margin on a 72 x 54 grid as a collision belt at widthK 1, at the half-belt's 8-cell
-//!   floor (widthK 1/16), at its 0.30 cap (widthK 4) and with a negative seed; the same margin as the four
-//!   other types (their profiles are unchanged, but the switch puts the whole field on V8's libm); and a
-//!   large belt (blurR 18) on 200 x 140. `orogenyWidthScaleK` and `orogenBeltHalfWidth` on their own tables.
-//!
 //! Every expected value comes from `cartalith-native/tools/orogeny_v236_capture.js`, which slices the
 //! functions by name out of the frozen files and runs them under Node; none is computed by the code
 //! under test. The capture refuses to emit unless its shape gates pass (non-empty traces, fewer
@@ -33,11 +27,8 @@
 #[path = "fixtures/orogeny_v236_fixture.rs"]
 mod fixture;
 
-use cartalith_terrain::{
-    build_orogeny_field, orogen_belt_half_width, orogeny_width_scale_k, smooth_orogeny, trace_boundaries, BoundaryGraph, BoundaryPolyline,
-    OrogenyParams,
-};
-use fixture::{OroCase, Poly, TraceCase, HALF_BELT, ORO_CASES, TRACE_CASES, WIDTH_K};
+use cartalith_terrain::{trace_boundaries, BoundaryGraph};
+use fixture::{Poly, TraceCase, TRACE_CASES};
 
 /// The mask as the `u8` raster `trace_boundaries` takes.
 fn mask(c: &TraceCase) -> Vec<u8> {
@@ -102,132 +93,4 @@ fn the_fixtures_separate_the_two_predicates() {
     assert!(st.nodes_v210.len() >= 10, "v2.10 cuts the staircase at many false junctions");
     let vp = by("voronoi_plates");
     assert!(vp.nodes_v271.len() * 5 < vp.nodes_v210.len(), "v2.71 {} vs v2.10 {} junctions", vp.nodes_v271.len(), vp.nodes_v210.len());
-}
-
-/// The capture's synthetic inputs (`fields` in `orogeny_v236_capture.js`), rebuilt the same way: each
-/// value computed in f64 and stored as f32, as the reference's `Float32Array` stores it.
-fn fields(w: usize, h: usize) -> (Vec<f32>, Vec<f32>, Vec<f32>) {
-    let (mut stress, mut crust, mut shear) = (vec![0f32; w * h], vec![0f32; w * h], vec![0f32; w * h]);
-    for y in 0..h {
-        for x in 0..w {
-            let i = y * w + x;
-            stress[i] = (0.25 + ((x * 7 + y * 13) % 17) as f64 / 40.0) as f32;
-            crust[i] = ((y as f64 * 4.0 - x as f64 * 3.0 - 8.0) / 64.0) as f32;
-            shear[i] = ((((x * 5 + y * 3) % 11) as f64 - 5.0) / 50.0) as f32;
-        }
-    }
-    (stress, crust, shear)
-}
-
-/// FNV-1a over the little-endian bytes of each f32, the capture's `fnv`.
-fn fnv(v: &[f32]) -> u64 {
-    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for x in v {
-        for b in x.to_le_bytes() {
-            h ^= b as u64;
-            h = h.wrapping_mul(0x0000_0100_0000_01b3);
-        }
-    }
-    h
-}
-
-/// Builds one captured belt case through the port, with the v2.36 switch on.
-fn belt(c: &OroCase) -> (Vec<f32>, Vec<f32>) {
-    let (stress, crust, shear) = fields(c.w, c.h);
-    let pl = BoundaryPolyline { pts: c.pts.to_vec(), length: 0.0, closed: false, curvature: 0.0, kind: c.kind };
-    let p = OrogenyParams {
-        blur_r: c.blur_r,
-        seed: c.seed,
-        shear: Some(&shear),
-        fold_k: c.fold_k,
-        trench_k: c.trench_k,
-        fault_block_k: c.fault_block_k,
-        width_k: c.width_k,
-        thrust_sheets: true,
-    };
-    let raw = build_orogeny_field(&[pl], &stress, &crust, c.w, c.h, &p);
-    let smooth = smooth_orogeny(&raw, c.w, c.h, c.blur_r, false);
-    (raw, smooth)
-}
-
-/// Protects: with `thrust_sheets` on, `build_orogeny_field` and `smooth_orogeny` are v2.71's
-/// `buildOrogenyField` / `smoothOrogeny` to the bit on every captured case: the four-sheet collision
-/// stack at widthK 1, at the half-belt floor (1/16) and at its cap (4), with a negative seed, on a
-/// large belt, and the four other margin types under V8's libm. One case carries whole fields so a
-/// mismatch can be located; every case is pinned by FNV over both fields and every 97th raw cell.
-#[test]
-fn the_thrust_sheet_belt_is_v271s() {
-    assert_eq!(ORO_CASES.len(), 9, "every captured case is checked");
-    for c in ORO_CASES {
-        let (raw, smooth) = belt(c);
-        assert!(raw.iter().any(|&v| v != 0.0), "{}: the port stamped nothing", c.name);
-        assert!(!c.samples.is_empty(), "{}: the fixture carries no samples", c.name);
-        if !c.raw.is_empty() {
-            for (i, (a, b)) in raw.iter().zip(c.raw).enumerate() {
-                assert_eq!(a.to_bits(), b.to_bits(), "{} raw cell {i} ({}, {}): {a} vs {b}", c.name, i % c.w, i / c.w);
-            }
-            for (i, (a, b)) in smooth.iter().zip(c.smooth).enumerate() {
-                assert_eq!(a.to_bits(), b.to_bits(), "{} smooth cell {i}: {a} vs {b}", c.name);
-            }
-        }
-        for &(i, v) in c.samples {
-            assert_eq!(raw[i].to_bits(), v.to_bits(), "{} sample {i}: {} vs {v}", c.name, raw[i]);
-        }
-        assert_eq!(fnv(&raw), c.raw_fnv, "{}: raw field hash", c.name);
-        assert_eq!(fnv(&smooth), c.smooth_fnv, "{}: smoothed field hash", c.name);
-    }
-}
-
-/// Protects: `orogeny_width_scale_k` and `orogen_belt_half_width` are v2.71's
-/// `orogenyWidthScaleK` / `orogenBeltHalfWidth` on their tables: 800 km is exactly 1, a missing or
-/// negative width reads as 800, both clamps (1/16 at 12 800 km and beyond, 16 at 50 km), the
-/// half-width's 8-cell floor, its 0.30 cap, the floor yielding to the cap on a tiny grid, and a
-/// `widthK` of 0 reading as 1.
-#[test]
-fn the_belt_width_helpers_are_v271s() {
-    assert!(WIDTH_K.len() >= 8 && HALF_BELT.len() >= 8, "the tables are populated");
-    for &(km, k) in WIDTH_K {
-        assert_eq!(orogeny_width_scale_k(km).to_bits(), k.to_bits(), "orogenyWidthScaleK({km})");
-    }
-    for &(b, k, w, h, hb) in HALF_BELT {
-        assert_eq!(orogen_belt_half_width(b, k, w, h).to_bits(), hb.to_bits(), "orogenBeltHalfWidth({b}, {k}, {w}, {h})");
-    }
-}
-
-/// Protects: the captured belt cases reach what they are named for, so the parity test above cannot
-/// pass on a fixture that misses the code: the floor case's half-belt is the 8-cell floor and the cap
-/// case's the 0.30 cap, both different from the unclamped width, and the v2.36 stack differs from
-/// the v2.10 single ridge on the same input (the switch is reached). Also the builder's own guard,
-/// `widthK > 0 ? widthK : 1` (reference v2.71 line 3882): a `width_k` of 0 builds the widthK-1 field.
-#[test]
-fn the_belt_cases_reach_the_clamps_and_the_switch() {
-    let by = |n: &str| ORO_CASES.iter().find(|c| c.name == n).expect("case");
-    let fl = by("col_floor");
-    assert_eq!(orogen_belt_half_width(fl.blur_r, fl.width_k, fl.w, fl.h), 8.0, "floor");
-    assert!(fl.blur_r * 1.9 * fl.width_k < 8.0);
-    let cp = by("col_cap");
-    let cap = 0.30 * cp.w.min(cp.h) as f64;
-    assert_eq!(orogen_belt_half_width(cp.blur_r, cp.width_k, cp.w, cp.h), cap, "cap");
-    assert!(cp.blur_r * 1.9 * cp.width_k > cap);
-    let c = by("col_w1");
-    let (stress, crust, shear) = fields(c.w, c.h);
-    let pl = BoundaryPolyline { pts: c.pts.to_vec(), length: 0.0, closed: false, curvature: 0.0, kind: c.kind };
-    let mut p = OrogenyParams {
-        blur_r: c.blur_r,
-        seed: c.seed,
-        shear: Some(&shear),
-        fold_k: c.fold_k,
-        trench_k: c.trench_k,
-        fault_block_k: c.fault_block_k,
-        width_k: c.width_k,
-        thrust_sheets: false,
-    };
-    let old = build_orogeny_field(std::slice::from_ref(&pl), &stress, &crust, c.w, c.h, &p);
-    p.thrust_sheets = true;
-    let new = build_orogeny_field(std::slice::from_ref(&pl), &stress, &crust, c.w, c.h, &p);
-    assert_ne!(fnv(&old), fnv(&new), "the switch must change the collision belt");
-    assert_eq!(c.width_k, 1.0);
-    p.width_k = 0.0;
-    let zero = build_orogeny_field(std::slice::from_ref(&pl), &stress, &crust, c.w, c.h, &p);
-    assert_eq!(fnv(&zero), c.raw_fnv, "a width_k of 0 reads as 1");
 }

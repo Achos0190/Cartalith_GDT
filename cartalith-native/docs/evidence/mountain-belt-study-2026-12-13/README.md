@@ -25,7 +25,7 @@ made. Nothing here is read by a test, and no generation default changed.
 | `tools/` | every script; each opens with what it does and its usage |
 
 Key to the arms: `b1` is the v2.35 tracer, shipped and on. `b2` adds `tect.thrust_sheet_belt`, the v2.36 sheets
-(built, off). `+nr` turns `tect.orogen_relief` off (Ruling CU). `+ns` sets `stream.iters` to 0.
+(built, off; deleted afterwards by owner Ruling KC D3, so the harness no longer has a `b2` arm). `+nr` turns `tect.orogen_relief` off (Ruling CU). `+ns` sets `stream.iters` to 0.
 
 ## Data and credit
 
