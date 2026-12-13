@@ -353,6 +353,8 @@ mod tests {
     use super::*;
     use cartalith_civ::labels::{LabelCandidate, LabelClass};
 
+    /// A bridge holding two generated rows, a lake and a region, placed with the
+    /// cull off so both survive; the tests below find each by its class.
     fn world() -> LabelBridge {
         let mut b = LabelBridge::new();
         let cands = vec![
@@ -364,7 +366,7 @@ mod tests {
         b
     }
 
-    /// Protects the row style's own-edit tier on a generated row: the class ink a generated row carries is not the
+    /// Protects: the row style's own-edit tier on a generated row. the class ink a generated row carries is not the
     /// user's colour (a category colour reaches it), and an override that changed the size keeps it against a category
     /// size. MUTATION: `own_color` for a generated row as `lb.color.is_some()` and the category colour never reaches a
     /// generated lake; this goes red.
@@ -384,7 +386,7 @@ mod tests {
         assert_eq!((rs.color, rs.size), (None, None), "the user's own colour and size stand");
     }
 
-    /// Protects the restamp a class-size write makes (Q4): the generated region row's size follows its slot at once.
+    /// Protects: the restamp a class-size write makes (Q4). the generated region row's size follows its slot at once.
     /// MUTATION: `restamp_class_sizes`' body emptied and this goes red.
     #[test]
     fn a_class_size_write_restamps_the_generated_rows() {

@@ -342,6 +342,8 @@ struct Shared<'a> {
 }
 
 impl<'a> Shared<'a> {
+    /// Copies the shareable references out of `b`; it must never take one of `b`'s closures, which would make
+    /// `Shared` no longer `Sync` and so unusable from the batch's worker threads.
     fn of(b: &TownInputs<'a>) -> Self {
         Shared { params: b.params, resources: b.resources, drawn: b.drawn, setback: b.setback, ways: b.ways }
     }

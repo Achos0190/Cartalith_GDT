@@ -5669,7 +5669,9 @@ mod blur_tests {
     use super::*;
 
     /// The old `box_h`, kept test-only: `((v % w) + w) % w` at every wrap.
-    // `x`/`y` also drive the running-sum updates, as in the originals (an enumerate rewrite is no clearer).
+    /// It must never be changed to match the new code: it is the oracle.
+    /// The `needless_range_loop` allow: `x`/`y` also drive the running-sum updates, as in the originals (an enumerate
+    /// rewrite is no clearer).
     #[allow(clippy::needless_range_loop)]
     fn box_h_reference(src: &[f32], dst: &mut [f32], w: usize, r: i64, wrap: bool) {
         let norm = 1.0 / (2.0 * r as f64 + 1.0);
@@ -5739,6 +5741,9 @@ mod blur_tests {
             .collect()
     }
 
+    /// Equal length and every element equal bit for bit (`to_bits`), so `-0.0`
+    /// against `0.0` and any last-place rounding count as different; this is the
+    /// "bit for bit" the module promises, never an epsilon.
     fn same_bits(a: &[f32], b: &[f32]) -> bool {
         a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits())
     }

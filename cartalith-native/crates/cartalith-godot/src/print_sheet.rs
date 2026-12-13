@@ -54,6 +54,8 @@ const TITLE_W_MM: f64 = 88.0;
 const TITLE_H_MM: f64 = 26.0;
 /// One legend column's width and one row's height, mm (7 pt text, 3 mm swatch).
 const LEGEND_COL_W_MM: f64 = 46.0;
+/// One legend row's height, mm: the 3 mm swatch plus 1.2 mm between rows, which
+/// also clears 7 pt text (about 2.5 mm). Labelled judgement.
 const LEGEND_ROW_H_MM: f64 = 4.2;
 /// Gap between the bottom band and the map frame, and between band blocks, mm.
 const GAP_MM: f64 = 5.0;
@@ -375,6 +377,9 @@ pub fn build(jpeg: &[u8], sheet: &Sheet) -> Result<SheetOut, String> {
     })
 }
 
+/// Tests of the page table, the width ladder, the JPEG frame reader, the scale
+/// arithmetic and the PDF itself (re-read by `lopdf`). They must never write a
+/// file: every sheet is built in memory.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -389,10 +394,14 @@ mod tests {
         out
     }
 
+    /// A three-row biome legend whose labels the parse test looks for in the
+    /// content stream; one of them is white so the swatch stroke matters.
     fn legend() -> Vec<(u8, u8, u8, String)> {
         vec![(40, 120, 60, "Temperate forest".into()), (230, 210, 150, "Desert".into()), (250, 250, 250, "Ice".into())]
     }
 
+    /// A sheet on `page` (mm) for a 4 000 km regional map (not the whole world),
+    /// so the scale tests can check 1 : 4e9 mm over the drawn width by hand.
     fn sheet<'a>(page: (f64, f64), legend: &'a [(u8, u8, u8, String)]) -> Sheet<'a> {
         Sheet {
             page_mm: page,
@@ -405,7 +414,7 @@ mod tests {
         }
     }
 
-    /// Protects the page table: A4/A3/A2/Letter in mm are ISO 216 and ANSI
+    /// Protects: the page table. A4/A3/A2/Letter in mm are ISO 216 and ANSI
     /// literals, and landscape swaps the sides; an unknown name is refused.
     #[test]
     fn page_sizes_are_the_standard_ones() {
@@ -416,7 +425,7 @@ mod tests {
         assert_eq!(page_mm("a5", false), None);
     }
 
-    /// Protects the width choice: the page's map width at 300 dpi rounded UP to
+    /// Protects: the width choice. The page's map width at 300 dpi rounded UP to
     /// the export ladder (A4 landscape 277 mm = 3 272 px -> 4 096; A2 landscape
     /// 574 mm = 6 780 px -> 8 192), and the largest rung when none reaches.
     #[test]
@@ -429,7 +438,7 @@ mod tests {
         assert_eq!(ladder_width(594.0, &[]), None);
     }
 
-    /// Protects the SOF reader against the encoder the export uses: width and
+    /// Protects: the SOF reader, against the encoder the export uses: width and
     /// height in the right order, three components; a non-JPEG is refused.
     #[test]
     fn jpeg_size_reads_the_frame_header() {
@@ -438,7 +447,7 @@ mod tests {
         assert_eq!(jpeg_size(&[]), None);
     }
 
-    /// Protects the 1-2-5 rounding and the ratio text the title block prints.
+    /// Protects: the 1-2-5 rounding and the ratio text the title block prints.
     #[test]
     fn scale_numbers_round_the_printed_way() {
         assert_eq!(nice_floor(737.0), 500.0);
@@ -451,7 +460,7 @@ mod tests {
         assert_eq!(km_text(0.2), "0.2");
     }
 
-    /// Protects the text encoding: Latin-1 passes, typographic dashes and dots
+    /// Protects: the text encoding. Latin-1 passes, typographic dashes and dots
     /// map to WinAnsi codes, anything else is `?` (never dropped silently).
     #[test]
     fn win_ansi_maps_what_it_can() {
@@ -459,6 +468,7 @@ mod tests {
         assert_eq!(win_ansi("Δ"), b"?".to_vec());
     }
 
+    /// Protects: the PDF's structure, read back by a second implementation.
     /// The sheet re-read by `lopdf` (a second PDF implementation): the page's
     /// MediaBox is the A4 landscape size in points, the image XObject is the
     /// JPEG unchanged with its own width and height, and the content stream
@@ -497,7 +507,7 @@ mod tests {
         }
     }
 
-    /// Protects the scale's arithmetic against an independent figure: a 4 000 km
+    /// Protects: the scale's arithmetic, against an independent figure: a 4 000 km
     /// world drawn across the A4 landscape map frame (277 mm wide when the
     /// picture is width-limited, 2:1 here) is 1 : 4e9 mm / 277 mm = 1 : 14 440 433,
     /// and the bar is the largest 1-2-5 km not over 60 mm (866 km -> 500 km).
@@ -513,7 +523,7 @@ mod tests {
         assert!(tall.map_mm.0 < 277.0 && tall.scale_denominator > out.scale_denominator);
     }
 
-    /// Protects the print sheet's symbol rule against hand arithmetic: an 8 192 x 4 096 map with 13 legend rows on A3
+    /// Protects: the print sheet's symbol rule, against hand arithmetic: an 8 192 x 4 096 map with 13 legend rows on A3
     /// landscape is width-limited at 400 mm (the band is 26 mm, the area 246 mm tall), so 8 192 px over 15.748 in is
     /// 520.2 dpi and the gain is 520.2 / 96 = 5.419; on A4 landscape a 4 096 x 2 620 map is height-limited (159 mm tall,
     /// 248.6 mm wide), 418.5 dpi, gain 4.359.
@@ -527,7 +537,7 @@ mod tests {
         assert!((symbol_gain(4096, a4.mw) - 4.359).abs() < 0.001, "{}", symbol_gain(4096, a4.mw));
     }
 
-    /// Protects the refusals: no PNG passed off as a JPEG, no zero-width world,
+    /// Protects: the refusals. No PNG passed off as a JPEG, no zero-width world,
     /// no page too small for its margins.
     #[test]
     fn refuses_what_it_cannot_draw() {

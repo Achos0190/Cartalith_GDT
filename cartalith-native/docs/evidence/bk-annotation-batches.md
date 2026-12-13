@@ -285,3 +285,48 @@ Next: `town_layout_bridge*` once the arm64 town investigation closes, then exten
 `resolve_mod_target` followed only a sibling `x.rs` or `x/mod.rs`, so a `mod tests;` in `foo.rs` whose file is `foo/tests.rs`, or one under `#[path = "..."]`, was counted undocumented even though the file opens with `//!`. It now resolves as rustc does (`#[path]` relative to the declaring file; `foo/x.rs` and `foo/x/mod.rs` for `foo.rs`; the sibling for `mod.rs`, `lib.rs`, `main.rs`).
 
 Re-run (`python -I -X utf8 cartalith-native/tools/find_gaps.py .`), `TOTAL_RUST`, measured on the tree after batch 39 (batches 38 and 39 had already put a `///` above most `mod tests;` lines, so the fix shows less than it would have on the batch 37 tree, where it took items undocumented from 124 to 115): items undocumented 11 to 9, tests without `Protects:` 1 to 1, numeric consts without a source 2 to 2. By crate: only `cartalith-godot` moved; every other crate unchanged (the shell `func` scan stays at 5 of 6 007). The 2 that fell are `mod x;` declarations whose files open with `//!` and were not found; the remaining 9 were not re-read here, and batch 39's figure is the one before this fix.
+
+## Batch 40 (2026-12-13)
+
+Scope: the gaps new code added since batch 39 (label manager, print sheet, river ports, the vault's 6T and Pad fixes, BR-1's coast
+test, the blocked blur's oracle). Comments only; no code line, attribute or test moved.
+
+Counts (`python -I -X utf8 cartalith-native/tools/find_gaps.py .`, measured on `origin/main` `a41cbad9` before and on this tree
+after): Rust **26 items / 31 tests / 4 consts to 12 / 1 / 2**; shell **3 `func`s to 0**. (The OUTSTANDING row's 22 / 28 / 4 and
+shell 2 were the `8d3a5017` re-run; today's commits after it added four items, three tests and one `func`.)
+
+- Tests: most had a "Protects the ..." sentence without the colon the scan and the convention read (`print_sheet.rs`,
+  `label_bridge/style.rs`, `style_api.rs`, `project_bridge.rs`, `civ/labels.rs`, `civ/river_port.rs`, `vault/links.rs`,
+  `coast_detail.rs`'s bar); the colon was added to the existing sentence. New `Protects:` lines: `print_sheet`'s `lopdf`
+  parse test, `lib.rs`'s region-export test (its doc was on the `mod`), and the two ignored measurements
+  (`coast_detail::measure_coast_detail`, `raised_kinds_tests::q7_measure_pilgrimage_sites_moved_by_belief`), which say
+  "Protects: nothing, by design" and what they print.
+- Items: test modules and helpers in `print_sheet.rs`, `label_bridge.rs` (`territory`, `cand`), `style.rs` (`kind`), `style_api.rs`
+  (`world`), `river_port.rs` (`mod tests`), `urban_bridge.rs` (`Shared::of`: must never take a `TownInputs` closure, which is
+  not `Sync`), `terrain/lib.rs`'s `blur_tests` (`box_h_reference`'s allow note became doc; `same_bits`).
+- Consts: `print_sheet::LEGEND_ROW_H_MM` (shared a doc with the column width; now its own, labelled judgement) and
+  `label_bridge::manager_tests::GH` (a fixture size).
+
+Misplaced docs found and moved back (the doc was on the wrong item):
+
+- `cartalith-civ/src/urban_adapter.rs`: `drawn_stretch`'s doc sat stacked above `run_dist_cells`'s, so `drawn_stretch` scanned
+  undocumented; moved, with a "must never" sentence read off its two filters (`bind_cells`, `need_widths`).
+- `shell/vault_window.gd`: `_build_browse_preview`'s doc was displaced by `FIELD_CHIP_CHARS` and `_field_chip` (inserted between
+  it and the function in `51b7076a`), so it read as the chip constant's doc. Moved back above the function; its "outline beside a
+  short excerpt" now says the excerpt shows only when the read failed, which is what the code has done since the Ruling BE render.
+- `shell/markdown_highlighter.gd`: `_get_line_syntax_highlighting`'s doc sat above `var plain`'s; moved down to the function.
+- `shell/engine_bridge.gd`: `vault_file_mentions`'s doc sits above its memo `var`s and `const`; a one-line doc on the function
+  points there.
+
+Skipped: `town_layout_bridge*` (12 gaps: `anchor_json`, `anchor_from`, `report_dict`, `reread`, `POIS`, `no_float`, the census's
+`SEEDS`, `deflated`, `median`, `class` and `town_layout_census` twice; held until TL-5), and the `mod tests` of
+`cartalith-terrain`'s `belt.rs`, `foreland.rs` and `planet_window.rs` (another agent is editing them). Those 15 are the 12 / 1 / 2 left.
+
+Noticed, not fixed (code lines): `civ::urban_adapter::drawn_stretch` takes 8 parameters with no
+`#[allow(clippy::too_many_arguments)]` (clippy's default limit is 7); clippy was not run here.
+
+How it was checked: every changed file equals `HEAD` with its comment lines (`//`, `#`) removed, line for line (14 `.rs`, 3 `.gd`,
+0 differences; moved comment lines are ignored by design). `cargo test --workspace --no-fail-fast` (target under `C:/cw/`): 308 result lines, 10 548 passed, 0 failed. Godot 4.7.2 `--check-only` parse of the three `.gd` files and `shell/app.gd` after an import pass with the freshly built DLL: exit 0, no script or parse error (`project.godot` restored from a copy).
+
+Next: `town_layout_bridge*` once TL-5 closes; the three terrain `mod tests` when their lane lands; then extending the scan to shell
+constants and to what a doc says.

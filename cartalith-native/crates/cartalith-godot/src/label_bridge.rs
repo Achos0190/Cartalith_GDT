@@ -2533,11 +2533,18 @@ mod manager_tests {
 
     /// Territory of a 200 x 60 grid: faction 2 west of x 50, unowned (0) from 50 to 100, faction 7 east of 100.
     const GW: usize = 200;
+    /// The grid's height in cells (see `GW`): a constructed fixture, not a
+    /// measurement, small enough that every expected faction is a literal.
     const GH: usize = 60;
+    /// The territory raster described above `GW`, row-major, one faction id per
+    /// cell (0 unowned). The manager's faction rule reads it, so the three bands
+    /// must never move without rewriting the literal answers below.
     fn territory() -> Vec<i32> {
         (0..GW * GH).map(|i| match i % GW { x if x < 50 => 2, x if x < 100 => 0, _ => 7 }).collect()
     }
 
+    /// A generated label candidate of `class` named `name` at `(x, y)` with cull
+    /// weight `weight`; shorthand only, it sets nothing else.
     fn cand(class: LabelClass, name: &str, x: f64, y: f64, weight: f64) -> LabelCandidate {
         LabelCandidate { class, name: name.into(), x, y, weight }
     }

@@ -9948,6 +9948,8 @@ func vault_file_backlinks(rel: String) -> Array:
 var _mention_memo := {}
 var _mention_memo_key := ""
 const _SafConnect := preload("res://shell/vault_saf_connect.gd")
+## `vault_file_mentions` itself: the doc above `_mention_memo` says what it returns and when it is memoised. Up to
+## `max_rows` rows; `[]` mid-generation or with no engine method, never a stale list from another vault.
 func vault_file_mentions(rel: String, max_rows: int = 12) -> Array:
 	# Mid-generation gate: the worker holds `WorldGen` (see `settlements()`).
 	if generating:

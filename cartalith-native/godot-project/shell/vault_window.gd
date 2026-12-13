@@ -4311,9 +4311,28 @@ func _strip_heading_marker(line: String) -> String:
 	return line
 
 
+## A frontmatter or field chip's longest label, in characters, before it is cut with an ellipsis (the whole text stays in
+## its tooltip). Pad 2026-12-12 and 12-13: a note whose field line was a sentence (`**The note itself is an empty
+## template.**: "..." has only placeholder fields ... so it gives me no deta...`) drew one unwrapped chip wider than the
+## window, and the chip row's minimum width pushed the note pane, "Open to edit" and "Centre on map" past the window's
+## right edge (`device-pad-2026-12-13/frames/f03_filter2.jpg`). A `Button` cannot wrap, and a chip in an `HFlowContainer`
+## is given its minimum width, so the label itself is capped. Labelled judgement: 48 mono characters at `FS_SMALL` is
+## about 330 px, inside the phone's one-pane width (393 dp) with the chip's padding.
+const FIELD_CHIP_CHARS := 48
+
+## One display-only chip for a `key: value` pair, cut to `FIELD_CHIP_CHARS` with "…" and the full pair in its tooltip.
+## Never drops the key, and never cuts a label that fits.
+func _field_chip(flow: Control, key: String, value: String) -> Button:
+	var full := "%s: %s" % [key, value]
+	var b := DccWidgets.chip(flow, full if full.length() <= FIELD_CHIP_CHARS else full.left(FIELD_CHIP_CHARS - 1) + "…", Callable())
+	if full.length() > FIELD_CHIP_CHARS:
+		b.tooltip_text = full
+	return b
+
+
 ## The note itself, read-only: frontmatter (and the author's filled-in
-## template fields) as chips, the heading outline beside a short excerpt that
-## keeps headings out, **Open to edit** and Centre on map, the backlinks line,
+## template fields) as chips, the heading outline (beside a short excerpt only
+## when the read failed, see below), **Open to edit** and Centre on map, the backlinks line,
 ## and then the whole note rendered (`markdown_editor.gd::to_bbcode`, the same
 ## renderer the editor's Preview uses). Ruling BE asked for a rendered note;
 ## the 2026-09-21 pass had kept this a structured summary only.
@@ -4342,25 +4361,6 @@ func _strip_heading_marker(line: String) -> String:
 ## _capital_of` already filters client-side. **Disabled with the reason**,
 ## never invented, when the frontmatter names no settlement or that tid is
 ## not in the currently generated world.
-## A frontmatter or field chip's longest label, in characters, before it is cut with an ellipsis (the whole text stays in
-## its tooltip). Pad 2026-12-12 and 12-13: a note whose field line was a sentence (`**The note itself is an empty
-## template.**: "..." has only placeholder fields ... so it gives me no deta...`) drew one unwrapped chip wider than the
-## window, and the chip row's minimum width pushed the note pane, "Open to edit" and "Centre on map" past the window's
-## right edge (`device-pad-2026-12-13/frames/f03_filter2.jpg`). A `Button` cannot wrap, and a chip in an `HFlowContainer`
-## is given its minimum width, so the label itself is capped. Labelled judgement: 48 mono characters at `FS_SMALL` is
-## about 330 px, inside the phone's one-pane width (393 dp) with the chip's padding.
-const FIELD_CHIP_CHARS := 48
-
-## One display-only chip for a `key: value` pair, cut to `FIELD_CHIP_CHARS` with "…" and the full pair in its tooltip.
-## Never drops the key, and never cuts a label that fits.
-func _field_chip(flow: Control, key: String, value: String) -> Button:
-	var full := "%s: %s" % [key, value]
-	var b := DccWidgets.chip(flow, full if full.length() <= FIELD_CHIP_CHARS else full.left(FIELD_CHIP_CHARS - 1) + "…", Callable())
-	if full.length() > FIELD_CHIP_CHARS:
-		b.tooltip_text = full
-	return b
-
-
 func _build_browse_preview(parent: Control, data: Dictionary) -> void:
 	var g := DccWidgets.group(parent, _pick_file.get_file(), true)
 	g.name = "VaultNote"

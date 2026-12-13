@@ -1084,15 +1084,6 @@ pub struct DrawnRiver {
 /// narrower headwater look). **Must equal** that constant; a test in `cartalith-godot` asserts it.
 pub const STREAM_RANK_U: f32 = 0.5;
 
-/// The part of the drawn river that belongs to the town's bound river, clipped
-/// to the box as the raw path is and in the town's local metres, or `None`
-/// when no run qualifies ([`um_water_ctx_box_smooth`]). `bound` is the traced
-/// vertex the town binds to (traced frame), `at` the settlement's cell. With
-/// it: the map's rank at the bound point, the run's index in `runs`, and the
-/// widest [`DrawnRiver::widths`] entry along the stretch, cells. `nearest`
-/// ([`PlaceOverrides::junction_nearest`]) picks, among the runs that pass the
-/// bound vertex, the one whose centreline runs nearest `at` before the widest
-/// ([`run_dist_cells`]).
 /// How far drawn run `r`'s centreline passes from `at`, grid cells, this adapter's frame (each point
 /// through [`traced_to_cell`]). [`drawn_stretch`]'s junction key with [`PlaceOverrides::junction_nearest`].
 /// `INFINITY` for a run of fewer than two points; must never read a width.
@@ -1105,6 +1096,18 @@ fn run_dist_cells(r: &DrawnRiver, at: (f64, f64)) -> f64 {
     r.pts.windows(2).map(|s| cartalith_urban::geom::dist_pt_seg(c, v(s[0]), v(s[1]))).fold(f64::INFINITY, f64::min)
 }
 
+/// The part of the drawn river that belongs to the town's bound river, clipped
+/// to the box as the raw path is and in the town's local metres, or `None`
+/// when no run qualifies ([`um_water_ctx_box_smooth`]). `bound` is the traced
+/// vertex the town binds to (traced frame), `at` the settlement's cell. With
+/// it: the map's rank at the bound point, the run's index in `runs`, and the
+/// widest [`DrawnRiver::widths`] entry along the stretch, cells. `nearest`
+/// ([`PlaceOverrides::junction_nearest`]) picks, among the runs that pass the
+/// bound vertex, the one whose centreline runs nearest `at` before the widest
+/// ([`run_dist_cells`]).
+/// It must never bind a run that comes no nearer the bound vertex than
+/// `bind_cells`, nor, with `need_widths`, one whose widths do not pair with its
+/// points.
 fn drawn_stretch(
     runs: &[DrawnRiver],
     bound: (f64, f64),

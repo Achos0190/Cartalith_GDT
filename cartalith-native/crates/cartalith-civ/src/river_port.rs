@@ -133,6 +133,8 @@ pub fn river_port_mouth(
     None
 }
 
+/// Ruling JZ's rule on a hand-built strip whose every answer is a literal: the
+/// distance limit, the navigability gate and the refusals.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -154,7 +156,7 @@ mod tests {
         (order, recv, wb, gw, gh)
     }
 
-    /// Protects Ruling JZ's distance rule: a town 20 km up the river (the walk
+    /// Protects: Ruling JZ's distance rule. A town 20 km up the river (the walk
     /// is 20 steps of 1 km) joins with a 20.5 km limit and is refused with a
     /// 19.5 km one; the mouth is the ocean cell. Mutant: drop the `km > max_km`
     /// test and the 19.5 km case answers `Some`, red.
@@ -166,7 +168,7 @@ mod tests {
         assert_eq!(at(19.5), None);
     }
 
-    /// Protects the navigability gate: the same river at order 2 (below
+    /// Protects: the navigability gate. The same river at order 2 (below
     /// `NAVIGABLE_ORDER`, 3) makes no port at any distance.
     #[test]
     fn a_stream_below_navigable_order_is_no_way_to_the_sea() {
@@ -175,7 +177,7 @@ mod tests {
         assert_eq!(river_port_mouth(20, 1, &order, &recv, &wb, gw, gh, false, 1.0, 1, 1e9), None);
     }
 
-    /// Protects "never a guessed mouth": a river ending in a lake (no ocean at
+    /// Protects: "never a guessed mouth". A river ending in a lake (no ocean at
     /// or beside its last cell) and a town with no river in its square both
     /// answer `None`.
     #[test]

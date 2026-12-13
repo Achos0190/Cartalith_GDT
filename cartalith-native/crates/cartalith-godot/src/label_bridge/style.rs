@@ -556,11 +556,14 @@ impl StyleDoc {
 mod tests {
     use super::*;
 
+    /// The `LabelKind` whose key is `k`; panics on an unknown key, so a test
+    /// that names a kind the store no longer has fails loudly instead of
+    /// testing a different kind.
     fn kind(k: &str) -> LabelKind {
         *LabelKind::ALL.iter().find(|x| x.key() == k).unwrap()
     }
 
-    /// Protects LM-5's lock records: locking a category keeps each named label's point (a non-finite one is refused),
+    /// Protects: LM-5's lock records. locking a category keeps each named label's point (a non-finite one is refused),
     /// unlocking deletes that category's records and no other's, and a prune drops a key a regenerate no longer holds.
     /// MUTATIONS (each turns this red): the `keys_of_kind` removal loop dropped (an unlock leaves its records); the
     /// finite check dropped; `retain(|k, _| live.contains(k))` keeping everything.
@@ -615,7 +618,7 @@ mod tests {
         assert_eq!(plain, RowStyle::default(), "no style: the row draws as before");
     }
 
-    /// Protects Q4 (one source): a continent's size, halo and spacing written through the manager land in the class
+    /// Protects: Q4 (one source). a continent's size, halo and spacing written through the manager land in the class
     /// slot the dock's dials write, never in the category store; Unset puts the slot back to the shipped 26 px; a slot
     /// the user set keeps a global size from overriding it. MUTATION: drop the slot branch of `set_style` and the
     /// slot reads 26 after the write.
@@ -633,7 +636,7 @@ mod tests {
         assert_eq!(typo[LabelClass::Continental.index()].size, 26.0);
     }
 
-    /// Protects Ruling JL: a range name's shipped style is larger (16 px against the landmark class's 11), upper case,
+    /// Protects: Ruling JL. A range name's shipped style is larger (16 px against the landmark class's 11), upper case,
     /// spaced 0.30 em and haloed 2.5 px; a landmark's is untouched; the user's category and global styles win over it.
     /// MUTATION: the `if kind == LabelKind::Range` arm removed and this goes red.
     #[test]
@@ -649,7 +652,7 @@ mod tests {
         assert_eq!((r.size, r.case.as_deref()), (Some(13.0), Some("title")));
     }
 
-    /// Protects the setter's refusals: an unbundled face, an unknown case, a colour that is not `#rrggbb`, a NaN and an
+    /// Protects: the setter's refusals. an unbundled face, an unknown case, a colour that is not `#rrggbb`, a NaN and an
     /// unknown field are refused and nothing is stored; a size past the design's 34 px is clamped.
     #[test]
     fn the_setter_refuses_what_the_window_cannot_offer() {
@@ -664,7 +667,7 @@ mod tests {
         assert_eq!(s.size, Some(34.0));
     }
 
-    /// Protects the saved form: nothing set saves nothing (`None`, so an older save re-saves byte-identical); a style,
+    /// Protects: the saved form. Nothing set saves nothing (`None`, so an older save re-saves byte-identical); a style,
     /// a class dial, a placement and a lock survive a JSON round trip exactly; a hand-edited unknown face is dropped on
     /// load. MUTATION: `if store.is_empty() && classes.is_empty() { return None }` removed and the first assert goes red.
     #[test]
@@ -690,7 +693,7 @@ mod tests {
         assert!(b.kinds.is_empty());
     }
 
-    /// Protects LM-5/LM-6 placement storage: a value equal to today's is stored as absent (an untouched category stays
+    /// Protects: LM-5/LM-6 placement storage. a value equal to today's is stored as absent (an untouched category stays
     /// absent, so "Automatic and no setting give today's digest"), the offset is clamped to the scope's -1.5..1.5, and an
     /// unlock deletes the category's records only. MUTATION: `.then_some(x)` -> `Some(x)` stores the river's 0.75 and
     /// the first assert goes red.
@@ -711,7 +714,7 @@ mod tests {
         assert!(!st.kind_place(kind("lake")).lock);
     }
 
-    /// Protects `apply_case`: the drawn string only; title case raises each word's first letter and keeps the rest.
+    /// Protects: `apply_case`, which changes the drawn string only; title case raises each word's first letter and keeps the rest.
     #[test]
     fn case_rules_change_the_drawn_string() {
         assert_eq!(apply_case("Lake of the north", Some("upper")), "LAKE OF THE NORTH");

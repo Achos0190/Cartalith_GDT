@@ -660,6 +660,7 @@ fn the_raised_kinds_place_nothing_on_edge_worlds_and_say_why() {
     check(&generate(&inp, &all, 1), "no territory");
 }
 
+/// Protects: nothing, by design.
 /// Measurement, not a bar (run with `--ignored --nocapture`): Ruling IW Q7 on the three M8 seeds. Each world's belief
 /// layer is seeded from its factions' faiths and diffused `Q7_YEARS` years over its own ways (the shell's
 /// `civ_belief_run` steps with no trade flows and the uniform regime), then the landmark pass runs with

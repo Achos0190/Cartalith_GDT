@@ -1040,7 +1040,7 @@ mod tests {
         }
     }
 
-    /// Protects (6T pass 2026-12-13, defects 5 and 6): the vault connected last is `vaults[0]`, the one every
+    /// Protects: (6T pass 2026-12-13, defects 5 and 6) the vault connected last is `vaults[0]`, the one every
     /// `first()` reader takes for the vault in use, whether it is new or was registered before, and re-connecting
     /// keeps one entry per vault. Before the fix a second vault was pushed behind a stale first one.
     #[test]

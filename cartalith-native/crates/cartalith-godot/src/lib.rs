@@ -31277,6 +31277,8 @@ mod region_export_params_tests {
     use super::*;
     use std::io::Read;
 
+    /// Protects: the region export's `params.json`, as the module doc above says (first entry, and it reads back to
+    /// the exported world).
     #[test]
     fn a_region_export_carries_the_worlds_params_json_first_and_it_round_trips() {
         let (gw, gh) = (64usize, 48usize);

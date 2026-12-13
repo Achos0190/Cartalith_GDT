@@ -9604,7 +9604,7 @@ mod tests {
         assert!(label_from_dto(&back.labels[0]).hidden);
     }
 
-    /// Protects LM-3 (`LABEL_MANAGER_SCOPE.md` 4.4): the `style` member. An older `labels.json` (the pre-change writer's
+    /// Protects: LM-3 (`LABEL_MANAGER_SCOPE.md` 4.4), the `style` member. An older `labels.json` (the pre-change writer's
     /// exact output for one hand label) parses with no style and re-serialises byte-identically; a style written by the
     /// manager survives a JSON round trip of the whole document and lands back in the bridge's store and class slots.
     /// MUTATION: `skip_serializing_if = "Option::is_none"` dropped from `style` writes `"style":null` into every old

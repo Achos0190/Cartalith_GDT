@@ -3412,7 +3412,7 @@ mod tests {
         assert_eq!(line_label_layout(&dome, &adv, -10.0), None);
     }
 
-    /// Protects (`LABEL_MANAGER_SCOPE.md` LM-6): "try other places along the line". The first of `line_label_layouts`
+    /// Protects: (`LABEL_MANAGER_SCOPE.md` LM-6) "try other places along the line". The first of `line_label_layouts`
     /// is `line_label_layout`'s own answer (so "other places" off changes nothing), later ones are other, distinct places
     /// along the same line in rank order, and `max` bounds the count. A straight 100-unit line under a 24-unit name: the
     /// quarter-step grid gives centres 12, 18, ... 84 and the middle, 14 distinct places, all equally straight, tried
@@ -3433,7 +3433,7 @@ mod tests {
         assert!(line_label_layouts(&line, &adv, 0.0, 0).is_empty());
     }
 
-    /// Protects LM-6's "one place is one answer": a 40-unit name on a straight 100-unit line has quarter-step centres 20,
+    /// Protects: LM-6's "one place is one answer". a 40-unit name on a straight 100-unit line has quarter-step centres 20,
     /// 30, ... 80, and the middle (50) pushed after the grid lands on it, so the middle would be offered twice. Seven
     /// distinct places, never eight. MUTATION: `!found.contains(&g)` dropped offers eight (the middle twice); red.
     #[test]
@@ -3446,7 +3446,7 @@ mod tests {
         }
     }
 
-    /// Protects (LM-6): the line offset's sign, the scope's "positive above, negative below". On a line read left to
+    /// Protects: (LM-6) the line offset's sign, the scope's "positive above, negative below". On a line read left to
     /// right (y down, as on screen) an offset of +0.75 em of a 10-unit name puts every glyph 7.5 units above the line
     /// (y 42.5) and -0.75 em 7.5 below (y 57.5); the glyphs stay upright (angle 0). MUTATION: `y: m.1 - offset *
     /// angle.cos()` -> `y: m.1 + offset * angle.cos()` and this goes red.

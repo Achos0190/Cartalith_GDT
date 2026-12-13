@@ -90,7 +90,7 @@ fn coast_dimension(land: &[bool], gw: usize, gh: usize) -> f64 {
     -num / den
 }
 
-/// Protects the BR-1 coast fix (`cartalith_terrain::planet_window::window_crust`'s coast relief): an 800 km World
+/// Protects: the BR-1 coast fix (`cartalith_terrain::planet_window::window_crust`'s coast relief): an 800 km World
 /// Structure region, the app's parameters on a 1 024-cell grid (half the app's, so the suite stays quick), has a coast
 /// whose box-counting dimension is at least 1.08 on seeds 12345 and 4242 (measured 1.100 and 1.120). The bar is above
 /// every dimension this grid reads before BR-1 (0.990-1.067 on the evidence's five seeds) and with BR-1 alone
@@ -110,6 +110,11 @@ fn a_window_coast_is_rough_at_every_scale() {
     }
 }
 
+/// Protects: nothing, by design; it is the measurement the module doc describes and must never assert a number.
+/// For each world named in `COAST_WORLDS` (default `region800,region3200`), each seed in `COAST_SEEDS` (default
+/// [`SEEDS`]) and each arm in `COAST_ARMS` (default `b1;w1`) it generates the terrain and prints the land share, the
+/// height digest and the generation time; with `COAST_FIELDS` it writes the dumps the evidence folder's
+/// `coast_metrics.py` reads.
 #[test]
 #[ignore = "a measurement (coast detail in a planet window), not a check; run with --ignored"]
 fn measure_coast_detail() {
