@@ -1,0 +1,4 @@
+#!/bin/bash
+# ring.sh label chipx chipy : hold at (1750,1000), slide to chip, lift, hash loop
+S=adb-b0d6ef06-c3kA8f._adb-tls-connect._tcp
+adb -s $S shell "input motionevent DOWN 1750 1000; sleep 1.2; input motionevent MOVE 1750 1200; input motionevent MOVE 1750 1400; input motionevent MOVE $2 $3; sleep 1; p=\$(screencap | md5sum | cut -c1-8); t0=\$(cut -d' ' -f1 /proc/uptime | tr -d .); input motionevent UP $2 $3; i=0; q=0; out=''; while [ \$i -lt 120 ]; do h=\$(screencap | md5sum | cut -c1-8); now=\$(( (\$(cut -d' ' -f1 /proc/uptime | tr -d .)-t0)*10 )); if [ \"\$h\" != \"\$p\" ]; then out=\"\$out \$now\"; p=\$h; q=0; else q=\$((q+1)); fi; if [ -n \"\$out\" ] && [ \$q -gt 14 ]; then break; fi; i=\$((i+1)); done; echo \"$1 repaint changes after lift (ms):\$out\"; dumpsys input_method | grep -i mInputShown | head -1"

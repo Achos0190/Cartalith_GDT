@@ -1,0 +1,392 @@
+12-13 10:26:34.627 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:26:51.613 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:27:00.010 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:27:14.840 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:27:31.530 E/godot   (24575): ERROR: Condition "current->type == ITEM_TABLE" is true.
+12-13 10:27:31.530 E/godot   (24575):    at: push_color (scene/gui/rich_text_label.cpp:4920)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:27:31.564 E/godot   (24575): ERROR: Condition "current->type == ITEM_TABLE" is true.
+12-13 10:27:31.564 E/godot   (24575):    at: push_color (scene/gui/rich_text_label.cpp:4920)
+12-13 10:27:31.603 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:27:31.603 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:27:34.707 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:27:41.599 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:27:41.599 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:27:44.767 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:27:50.741 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:27:50.741 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:27:53.815 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:28:25.748 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:28:38.592 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:28:38.592 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:28:41.663 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:28:57.630 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:29:05.541 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:29:05.541 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:29:08.611 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:29:25.795 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:29:32.773 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:29:32.773 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:29:35.852 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:29:43.707 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:29:43.708 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:29:46.784 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:30:05.429 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:30:12.245 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:30:20.188 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:30:34.149 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:30:44.600 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:31:01.855 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:31:15.337 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:31:19.543 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:31:25.153 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:33:47.466 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:33:50.509 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:35:53.009 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:35:56.185 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:36:04.761 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:36:11.978 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:36:17.671 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:36:22.977 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:36:40.719 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:36:50.633 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:36:55.634 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:36:58.801 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:37:15.796 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:37:19.055 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:37:39.537 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:37:45.894 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:37:57.783 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:38:01.318 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:38:08.881 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:38:22.293 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:38:33.051 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:38:40.512 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:38:44.101 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:38:51.900 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:39:06.052 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:39:15.125 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:39:24.914 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:39:35.945 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:39:56.193 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:39:59.802 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:40:04.627 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:40:08.979 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:40:13.714 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:40:17.502 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:40:32.069 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:40:50.434 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:45:39.175 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:47:15.143 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:47:19.636 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:47:22.961 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:47:33.452 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:47:40.448 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:47:47.730 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:47:47.730 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:47:50.786 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:47:55.886 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:48:04.170 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:48:12.273 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:48:17.648 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:48:26.461 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:48:45.839 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:49:09.287 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:49:32.588 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:49:49.068 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:50:08.177 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:50:27.372 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:50:36.906 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:50:41.579 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:50:53.657 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:51:05.956 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:51:13.298 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:51:24.132 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:51:32.911 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:51:38.223 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:51:44.144 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:51:44.144 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:51:47.239 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:51:53.477 E/godot   (24575): ERROR: Condition "current->type == ITEM_TABLE" is true.
+12-13 10:51:53.477 E/godot   (24575):    at: push_color (scene/gui/rich_text_label.cpp:4920)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:51:53.521 E/godot   (24575): ERROR: Condition "current->type == ITEM_TABLE" is true.
+12-13 10:51:53.521 E/godot   (24575):    at: push_color (scene/gui/rich_text_label.cpp:4920)
+12-13 10:51:53.636 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:51:53.636 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:51:56.785 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:52:03.369 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:52:09.977 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:52:22.599 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:52:22.599 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:52:25.782 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:52:32.533 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:52:36.449 E/godot   (24575): ERROR: Condition "current->type == ITEM_TABLE" is true.
+12-13 10:52:36.449 E/godot   (24575):    at: push_color (scene/gui/rich_text_label.cpp:4920)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:52:36.502 E/godot   (24575): ERROR: Condition "current->type == ITEM_TABLE" is true.
+12-13 10:52:36.502 E/godot   (24575):    at: push_color (scene/gui/rich_text_label.cpp:4920)
+12-13 10:52:36.651 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:52:36.651 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:52:39.789 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:52:49.826 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:52:56.385 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:53:02.370 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:53:02.370 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:53:05.432 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:53:09.781 E/godot   (24575): ERROR: Condition "current->type == ITEM_TABLE" is true.
+12-13 10:53:09.781 E/godot   (24575):    at: push_color (scene/gui/rich_text_label.cpp:4920)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: set_cell_border_color (scene/gui/rich_text_label.cpp:5207)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_FRAME" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: set_cell_padding (scene/gui/rich_text_label.cpp:5230)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type != ITEM_TABLE" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: push_cell (scene/gui/rich_text_label.cpp:5241)
+12-13 10:53:09.818 E/godot   (24575): ERROR: Condition "current->type == ITEM_TABLE" is true.
+12-13 10:53:09.818 E/godot   (24575):    at: push_color (scene/gui/rich_text_label.cpp:4920)
+12-13 10:53:09.921 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:53:09.921 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:53:13.063 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:53:19.840 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:53:26.615 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:53:42.774 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:53:42.774 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:53:45.905 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:53:52.695 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:53:52.695 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:53:55.826 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:54:02.600 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:54:02.600 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:54:05.737 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:54:12.115 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:54:12.115 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:54:15.228 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:54:21.733 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:54:21.733 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:54:24.851 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:54:31.366 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:54:31.366 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:54:34.497 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:54:41.059 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:54:41.059 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:54:44.189 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:54:51.386 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:54:51.386 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:54:54.561 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:55:02.487 E/godot   (24575): ERROR: Parameter "get_viewport()" is null.
+12-13 10:55:02.487 E/godot   (24575):    at: get_local_mouse_position (scene/main/canvas_item.cpp:1380)
+12-13 10:55:05.576 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:55:27.304 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:55:37.825 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:55:52.402 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:56:04.628 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:56:12.168 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:56:18.604 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:56:31.745 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:56:35.047 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:56:41.582 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:56:49.213 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:56:55.608 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:02.047 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:05.386 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:12.357 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:19.451 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:26.250 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:33.173 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:37.261 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:50.100 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:57:58.429 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:58:13.917 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:58:25.870 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:58:34.341 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:58:43.393 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:58:53.429 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:59:00.838 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:59:13.471 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:59:31.418 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:59:44.570 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 10:59:55.901 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:00:01.188 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:00:12.931 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:00:33.375 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:00:51.201 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:01:09.307 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:01:16.077 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:01:37.510 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:01:44.865 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:02:32.845 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:02:36.572 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:02:58.274 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:03:02.214 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:03:16.545 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:03:25.935 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:03:30.388 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:03:37.751 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:03:44.416 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:03:53.167 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:03:56.935 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:04:10.379 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:04:26.348 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:04:30.143 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:04:41.183 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:04:45.415 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:04:51.100 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:05:00.037 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:05:07.819 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:05:17.610 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:05:24.945 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:05:33.317 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:05:41.320 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:05:48.651 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575
+12-13 11:06:12.459 W/OplusHecate( 2722): layer[12474] e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher](BLAST)#12474 didn't commit buffer within 3000ms, ownerPid 24575

@@ -981,6 +981,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   vault action on the 203-note vault freezes the screen 1 to 2.5 min (the SAF provider busy); "Save refused: not found"
   after Recreate; the strip leaves out the imported points and ranges; a reopened prompt lights the wrong choice. Not run:
   (a), (b), (f) (they need a fresh connect).
+- **Fourth pass, build v.26.12.13-001 on the Pad (2026-12-13, owner's vault with a test folder; `cartalith-native/docs/evidence/device-pad-2026-12-13/README.md`):** the large-vault freeze is gone: every vault action of the third pass returned in seconds (note select 2.96 to 3.44 s over nine notes, Open to edit 0.58 s, New-note form 3.0 s, Create written in 0.1 to 0.2 s, Rebuild of 205 notes about 6 s of provider CPU, a timeline Import 3.2 s), 0 Syncthing events outside the test folder; "Save refused" after Recreate no longer shows (the status reads "recreated with your text."); the fold, a reopened line's lit choice, the readable Customise row passed; in-app seed 483920 generate 17.3 s three times (warm 2.4 s). Open: a ~3 s delay between a change and its frame on several actions (the ring dock's Assistant chip repaints 2.97 s after the lift, the 12-12 stall did not recur), Godot table and `get_viewport()` errors when a vault note renders, the compact strip drew no imported tick, and four 12-12 smaller findings still present. Not run: the Android connect (a), (b), (f), the timeline Undo, finger input.
 
 ### Performance, GPU and memory
 
