@@ -2968,3 +2968,5 @@ Answering `MOUNTAIN_BELT_REALISM_STUDY.md` §10.6 (commit `39edd042`):
 ## Ruling KF: where BR-2's belts are on (owner, 2026-12-13)
 
 Answering BR-2's 800 km question (commit `24f2d4a7`; `cartalith-native/docs/evidence/mountain-belt-br2-2026-12-13/README.md` section 4): **"3200 km + planet only"**, the recommended default. `tect.belt_zones` goes on for World Structure windows of 3 200 km and larger and for the planet; 800 km windows keep the old stamps until BR-3's fold field gives the high ground structure, when the question is asked again with sheets. LB-4 follows on the same terms.
+
+**Amended the same day:** *"Maybe make it a statistical chance on anything smaller than that size for the switch to flip."* Below 3 200 km the switch is not simply off: each world flips it by a seeded chance (deterministic from the world seed, so a world never changes between loads). The coordinator's default, a labelled judgement for the owner to adjust: chance = window width / 3 200 km (an 800 km window about 1 in 4), so the new belts grow likelier as the window widens. Re-asked with sheets once BR-3 lands.
