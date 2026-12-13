@@ -1,0 +1,69 @@
+FORM booted as tablet at (2560, 1600)
+PASS  H tablet hold >= 500ms: the ring is visible  got=true want=true
+PASS  H tablet hold >= 500ms: the card opened alongside it  got=true want=true
+PASS  H opening the ring+card armed nothing by itself  got=inspect want=inspect
+PASS  T touch ring radius is >= 96 dp  got=true want=true
+PASS  T touch ring radius actually grew off the desktop 60 px figure  got=true want=true
+PASS  Z dead-zone lift: the ring stays open  got=true want=true
+PASS  Z dead-zone lift: the ring is sticky  got=true want=true
+PASS  Z dead-zone lift: the card stays open  got=true want=true
+PASS  Z dead-zone lift: nothing armed  got=inspect want=inspect
+PASS  S slide: hovering W before lift  got=W want=W
+PASS  S slide-to-select: lifting on W armed Region  got=region want=region
+PASS  S slide-to-select: the ring closed (a real pick, not sticky)  got=false want=false
+PASS  K touch mid-slide, short of push-past: no sub-ring yet  got=false want=false
+PASS  K touch: sliding PAST the ring opened Uplift's sub-ring, finger still down  got=true want=true
+PASS  K touch: nothing armed yet  got=inspect want=inspect
+PASS  K touch: hovering the sub-ring's own first item  got=0 want=0
+PASS  K touch: one continuous lift picked it -- Sculpt armed  got=sculpt want=sculpt
+PASS  K touch: ...with Mountains the live feature  got=mountains want=mountains
+PASS  K touch: ...and the ring closed itself  got=false want=false
+PASS  K2 touch: same slide re-opens the sub-ring  got=true want=true
+PASS  K2 touch: lifting in the sub-ring's dead zone -- nothing armed  got=inspect want=inspect
+PASS  K2 touch: ...and the ring stays open, sticky  got=true want=true
+PASS  K2 touch: ...sticky specifically  got=true want=true
+PASS  D right-handed (default): the card docks LEFT of the anchor  got=true want=true
+PASS  O right-handed: the card does not overlap any ring slot  got=false want=false
+PASS  D left-handed: the card docks RIGHT of the anchor  got=true want=true
+PASS  O left-handed: the card does not overlap any ring slot  got=false want=false
+PASS  O right-handed: the ring opened  got=true want=true
+PASS  O right-handed: the card opened alongside it  got=true want=true
+PASS  O right-handed: release opened Uplift's sub-ring  got=true want=true
+PASS  O right-handed: nothing armed yet (a children slot only opens a sub-ring)  got=inspect want=inspect
+PASS  O right-handed: the card still does not overlap the MAIN ring's slots  got=false want=false
+PASS  O right-handed: the card does not overlap the SUB-ring's own slots  got=false want=false
+PASS  O left-handed: the ring opened  got=true want=true
+PASS  O left-handed: the card opened alongside it  got=true want=true
+PASS  O left-handed: release opened Uplift's sub-ring  got=true want=true
+PASS  O left-handed: nothing armed yet (a children slot only opens a sub-ring)  got=inspect want=inspect
+PASS  O left-handed: the card still does not overlap the MAIN ring's slots  got=false want=false
+PASS  O left-handed: the card does not overlap the SUB-ring's own slots  got=false want=false
+PASS  E tablet-left: the touch landed on a real grid cell (card can open)  got=true want=true
+PASS  E tablet-left: the ring's own rect is on screen  got=true want=true
+PASS  E tablet-left: the card's own rect is on screen  got=true want=true
+PASS  E tablet-right: the touch landed on a real grid cell (card can open)  got=true want=true
+PASS  E tablet-right: the ring's own rect is on screen  got=true want=true
+PASS  E tablet-right: the card's own rect is on screen  got=true want=true
+PASS  E tablet-top: the touch landed on a real grid cell (card can open)  got=true want=true
+PASS  E tablet-top: the ring's own rect is on screen  got=true want=true
+PASS  E tablet-top: the card's own rect is on screen  got=true want=true
+PASS  E tablet-bottom: the touch landed on a real grid cell (card can open)  got=true want=true
+PASS  E tablet-bottom: the ring's own rect is on screen  got=true want=true
+PASS  E tablet-bottom: the card's own rect is on screen  got=true want=true
+PASS  G touch disc reaches past the (already 96 dp+) touch ring  got=true want=true
+PASS  G touch centre button grew off the desktop 46/60 figure (not left at desktop size)  got=true want=true
+PASS  L touch main slot N: its label stays inside its own circle  got=true want=true
+PASS  L touch main slot NE: its label stays inside its own circle  got=true want=true
+PASS  L touch main slot E: its label stays inside its own circle  got=true want=true
+PASS  L touch main slot SE: its label stays inside its own circle  got=true want=true
+PASS  L touch main slot S: its label stays inside its own circle  got=true want=true
+PASS  L touch main slot SW: its label stays inside its own circle  got=true want=true
+PASS  L touch main slot W: its label stays inside its own circle  got=true want=true
+PASS  L touch main slot NW: its label stays inside its own circle  got=true want=true
+PASS  L touch sub slot #0: its label stays inside its own circle  got=true want=true
+PASS  L touch sub slot #1: its label stays inside its own circle  got=true want=true
+PASS  L touch sub slot #2: its label stays inside its own circle  got=true want=true
+PASS  L touch sub slot #3: its label stays inside its own circle  got=true want=true
+PASS  L touch sub slot #4: its label stays inside its own circle  got=true want=true
+PASS  L touch sub slot #5: its label stays inside its own circle  got=true want=true
+### CTXTABLET GREEN  67/67 checks passed ###

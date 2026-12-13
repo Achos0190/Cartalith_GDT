@@ -1123,6 +1123,23 @@ real taps and keys, a scratch vault through the SAF handler over `tools/saf_fs_d
   control; a tap climbs), which draws plain ticks, not point or range shapes, by design; its frame shows the three
   markers and two imported ticks, as 599f9ec6 intended.
 
+### Hold cards no wider than the phone (2026-12-13)
+
+Evidence: `cartalith-native/docs/evidence/seacard-width-2026-12-13/README.md`. Off-device; no device used.
+
+- **A sea lane's half card was 1 323 px wide on a 1 080 px phone** (1 481 px on the probe's world). Cause: the half
+  list's rows were unwrapped Buttons, and `_peek_full_scroll` (horizontal scrolling off) passes a row's minimum width up
+  to the panel. Fix, two lines: the rows wrap (`phone_menu.gd::_build_peek_row`), as the reason line under them does. The
+  header title elides, as `_screen_head_title` does, because a long pin name widened the peek card the same way. Desktop and tablet build no `PhoneMenu`.
+- `_ctxphone_probe.gd` leg W holds every hold-card kind and checks both heights against the screen width: settlement,
+  label, road, sea lane, landmark, pin and empty ground. Before the fix: RED at 1080 x 2340 density 2.8125 and at
+  393 x 852. After: GREEN 129/129 on both. Its empty-ground point is now seeded and checked empty for a touch pick
+  (`_find_empty`), so legs D and E no longer go red by chance. Mutants `mut_row` and `mut_title` turn it red.
+  `_ctxcard_probe` desktop 157/157 and `_ctxtablet_probe` 67/67 are GREEN.
+- `_cardbtn_probe.gd` leg P sampled a chip's interior on a wrapped glyph at 393 x 852. It was red before this change and
+  is now sampled 4 px in from the edge. GREEN 41/41 at 1080 x 2340 and at 393 x 852.
+- Owed on the 6T with the next APK: hold a sea lane and a long-named pin, then raise the card.
+
 ### The 6T's 2026-12-13 defects, fixed off-device (2026-12-13)
 
 Evidence: `cartalith-native/docs/evidence/device-6t-fixes-2026-12-13/README.md`; drive `tools/sixt_fix_drive.gd` (the real
@@ -1153,7 +1170,7 @@ shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8
 - **The label hold card (6T 2026-12-12, item 5):** Label manager… is among the first four chips
   (`cartography_workspace.gd`, chip 2) and a swipe up on the peek header raises the full list with Delete label
   (`phone_menu.gd::_on_peek_grab_input`); desktop and tablet cards unchanged.
-- Found: a sea lane's half card is 1 323 px wide on a 1 080 px phone (`_ctxphone_probe` leg R; filed).
+- Found: a sea lane's half card is 1 323 px wide on a 1 080 px phone (`_ctxphone_probe` leg R; fixed the same day, "Hold cards no wider than the phone").
 
 ### The right-button drag under the card, and the desktop town title's T2 (2026-12-13)
 

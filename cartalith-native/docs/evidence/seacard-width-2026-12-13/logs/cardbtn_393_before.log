@@ -1,0 +1,42 @@
+PASS  an empty point exists  got=true want=true
+PASS  peek card open  got=true want=true
+PASS  A four chips  got=4 want=4
+PASS  B 'Start way here' height 44 >= 44 px  got=true want=true
+PASS  B 'Start way here' font >= 12 dp  got=true want=true
+PASS  C 'Start way here' not clip_text (labels up to 34 chars wrap; longer ones elide by design)  got=false want=false
+PASS  C 'Start way here' wrapped text 17 fits chip 44  got=true want=true
+PASS  D 'Start way here' inside the peek panel  got=true want=true
+PASS  B 'Start route here' height 44 >= 44 px  got=true want=true
+PASS  B 'Start route here' font >= 12 dp  got=true want=true
+PASS  C 'Start route here' not clip_text (labels up to 34 chars wrap; longer ones elide by design)  got=false want=false
+PASS  C 'Start route here' wrapped text 17 fits chip 44  got=true want=true
+PASS  D 'Start route here' inside the peek panel  got=true want=true
+PASS  B 'Info here (settlement & ecology)' height 44 >= 44 px  got=true want=true
+PASS  B 'Info here (settlement & ecology)' font >= 12 dp  got=true want=true
+PASS  C 'Info here (settlement & ecology)' not clip_text (labels up to 34 chars wrap; longer ones elide by design)  got=false want=false
+PASS  C 'Info here (settlement & ecology)' wrapped text 34 fits chip 44  got=true want=true
+PASS  D 'Info here (settlement & ecology)' inside the peek panel  got=true want=true
+PASS  B 'Add event' height 44 >= 44 px  got=true want=true
+PASS  B 'Add event' font >= 12 dp  got=true want=true
+PASS  C 'Add event' not clip_text (labels up to 34 chars wrap; longer ones elide by design)  got=false want=false
+PASS  C 'Add event' wrapped text 17 fits chip 44  got=true want=true
+PASS  D 'Add event' inside the peek panel  got=true want=true
+PASS  A 2 columns  got=2 want=2
+PASS  A 2 rows  got=2 want=2
+PASS  D panel inside viewport  got=true want=true
+PASS  P 'Start way here' drawn top border row is lit  got=true want=true
+PASS  P 'Start way here' drawn bottom border row is lit (drawn height 44 px >= 44)  got=true want=true
+PASS  P 'Start route here' drawn top border row is lit  got=true want=true
+PASS  P 'Start route here' drawn bottom border row is lit (drawn height 44 px >= 44)  got=true want=true
+FAIL  P 'Info here (settlement & ecology)' drawn top border row is lit  got=false want=true
+FAIL  P 'Info here (settlement & ecology)' drawn bottom border row is lit (drawn height 44 px >= 44)  got=false want=true
+PASS  P 'Add event' drawn top border row is lit  got=true want=true
+PASS  P 'Add event' drawn bottom border row is lit (drawn height 44 px >= 44)  got=true want=true
+PASS  L long labels: panel inside viewport  got=true want=true
+PASS  L 'Inspect sea lane' is 44 px tall (>= 44) and inside the panel  got=true want=true
+PASS  L 'Delete sea lane' is 44 px tall (>= 44) and inside the panel  got=true want=true
+PASS  L 'Centre view here' is 44 px tall (>= 44) and inside the panel  got=true want=true
+PASS  L 'Measure from here' is 44 px tall (>= 44) and inside the panel  got=true want=true
+PASS  L2 sea-lane chips read 'Inspect sea lane' and 'Delete sea lane'  got=true want=true
+PASS  L2 the full label is the tooltip  got=true want=true
+### CARDBTN RED  39/41 checks passed ###

@@ -25,6 +25,8 @@ extends Node
 ##   R  the peek panel's and the half card's own rects stay inside the phone
 ##      viewport, measured in both px and dp
 ##   X  a scrim tap dismisses the sheet AND clears the map's sample pin
+##   W  every hold-card kind (settlement, label, road, sea lane, landmark, pin, empty ground) at `half` is no wider
+##      than the screen (`_leg_width`)
 ##
 ## CM-5 residuals (`OUTSTANDING_WORK.md`'s "CM-5 residuals" row, left by
 ## `ba01574`): the three legs below.
@@ -74,6 +76,10 @@ const SEED := 552017
 ## sample (territory assignment changed since the 206 above: Ruling HR's border logic), seed 99 leaves 52, seed 1200 leaves 19. Seed 99
 ## is the fixture; `_run()` still asserts the world has some, so a later change fails loudly.
 const ISLAND_SEED := 99
+
+## The seed of the generator the empty-ground fixture point is drawn from (`_run()`): any value gives a fixed point; the
+## point is then checked to be empty, so the seed is a labelled judgement, not a measurement.
+const EMPTY_POINT_SEED := 20261213
 
 var app: Node
 var _vp: SubViewport
@@ -224,24 +230,10 @@ func _run() -> void:
 	var sname := String(app.bridge.settlements()[sk].get("name", "(unnamed)"))
 	print("FIXTURE settlement k=%d name=%s screen=%s" % [sk, sname, spos])
 
-	var epos := Vector2.ZERO
-	var found_empty := false
-	for tries in 400:
-		var cand: Vector2 = inter.position + Vector2(
-			randf() * inter.size.x, randf() * inter.size.y)
-		if ov._hit_test_settlement(cand, inter, rect) != -1:
-			continue
-		var near_settlement := false
-		for i in sets.size():
-			var sp: Vector2 = ov._cell_to_screen(Vector2(sets[i]["x"], sets[i]["y"]), rect)
-			if cand.distance_to(sp) < 80.0:
-				near_settlement = true
-				break
-		if near_settlement:
-			continue
-		epos = cand
-		found_empty = true
-		break
+	var rng := RandomNumberGenerator.new()
+	rng.seed = EMPTY_POINT_SEED
+	var epos := _find_empty(ov, rng)
+	var found_empty := epos.x >= 0.0
 	_ok("an empty cell (no settlement pin) exists", found_empty, true)
 	if not found_empty:
 		return
@@ -609,6 +601,7 @@ func _run() -> void:
 	await _frames(2)
 
 	await _leg_faction(ov)
+	await _leg_width(vis)
 
 
 ## FR: the per-cell faction rows on the phone (`sample_cell`'s
@@ -726,6 +719,159 @@ func _leg_faction(ov: Control) -> void:
 	await _frames(2)
 
 
+## Leg W (2026-12-13, `OUTSTANDING_WORK.md` "Found on the 6T 2026-12-13"): every kind of hold card, raised to `half`,
+## is no wider than the phone. A sea lane's half card measured 1 323 px on a 1 080 px screen (1 481 px on this probe's
+## world): its full-list row "Delete sea lane “A → B” — generated; Generate roads brings it back" was one unwrapped Button
+## line, and a `ScrollContainer` with horizontal scrolling off folds its child's minimum WIDTH into its own, so the panel
+## took it. Runs last, on SEED's world generated again (FR left the island world up), with its landmarks run, a user pin
+## and a label placed on empty ground. Settlements, roads and sea lanes are found on a 40 px lattice in CIVIL, the domain
+## whose card carries their rows; a landmark, the pin and the label are found by a 5 px search round their own anchor
+## (the label in CARTO). Each point is one whose touch pick's FIRST hit is that kind, so the card is that kind's card. A
+## kind with no point is a FAIL, not a skip, so the leg cannot pass by finding nothing. The width bound is the viewport's
+## own width (`--vp`), never a size read off the card under test.
+func _leg_width(vis: Rect2) -> void:
+	var bridge = app.bridge
+	await _regen_world(SEED, 512, 384)
+	await bridge.landmark_run()
+	var t0 := Time.get_ticks_msec()
+	while app.busy_overlay != null and app.busy_overlay.visible and Time.get_ticks_msec() - t0 < 60000:
+		await _frames(10)
+	await _frames(10)
+	app.select_domain("civilization")
+	await _frames(4)
+	var ov: Control = app.viewport.overlay
+	var rect: Rect2 = ov._displayed_rect()
+	var inter: Rect2 = ov._interior_rect(rect)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = EMPTY_POINT_SEED
+	var found := {}
+	## A user pin and a label, each on its own empty point (long names: they are the header the title must elide).
+	var p_at := _find_empty(ov, rng)
+	var pg: Dictionary = ov._grid_point(p_at, rect, inter)
+	var poi_i: int = bridge.poi_add(float(pg["gx"]), float(pg["gy"]), "shop", "Probe pin with a long name for the width leg of the hold card")
+	var l_at := _find_empty(ov, rng)
+	var lg: Dictionary = ov._grid_point(l_at, rect, inter)
+	var lbl_id: int = bridge.label_create(float(lg["gx"]), float(lg["gy"]), "PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG")
+	app.viewport.refresh_annotations()
+	await _frames(6)
+	print("W fixtures: poi=%d at %s, label=%d at %s, landmarks=%d" % [poi_i, p_at, lbl_id, l_at, (bridge.landmarks() as Array).size()])
+	var y := inter.position.y + 30.0
+	while y < inter.end.y - 30.0:
+		var x := inter.position.x + 30.0
+		while x < inter.end.x - 30.0:
+			var c := Vector2(x, y)
+			x += 40.0
+			var key := _first_hit_key(ov, c)
+			if ["settlement", "way:generated", "way:sea_lane"].has(key) and not found.has(key):
+				found[key] = ["civilization", c]
+		y += 40.0
+	var near := _near_kind(ov, "poi", p_at)
+	if near.x >= 0.0:
+		found["poi"] = ["civilization", near]
+	for lm in bridge.landmarks():
+		if found.has("landmark") or not ov._landmark_shown(lm):
+			continue
+		var tip: Vector2 = ov._cell_to_screen(Vector2(float(lm["x"]), float(lm["y"])), rect)
+		if not inter.grow(-60.0).has_point(tip):
+			continue
+		near = _near_kind(ov, "landmark", tip)
+		if near.x >= 0.0:
+			found["landmark"] = ["civilization", near]
+	app.select_domain("cartography")
+	await _frames(4)
+	near = _near_kind(ov, "label", l_at)
+	if near.x >= 0.0:
+		found["label"] = ["cartography", near]
+	app.select_domain("civilization")
+	await _frames(4)
+	var e_at := _find_empty(ov, rng)
+	if e_at.x >= 0.0:
+		found["empty"] = ["civilization", e_at]
+	for key in ["settlement", "label", "way:generated", "way:sea_lane", "landmark", "poi", "empty"]:
+		_ok("W fixture: a '%s' point exists on this world" % key, found.has(key), true)
+		if not found.has(key):
+			continue
+		app.select_domain(String(found[key][0]))
+		await _frames(4)
+		var at: Vector2 = found[key][1]
+		await _hold_wait(ov, at, 0.85)
+		_touch_release(ov, at)
+		await _frames(4)
+		_ok("W %s: the hold opened the card" % key, _menu().peek_card_is_open(), true)
+		var pr: Rect2 = _menu().peek_panel_rect()
+		_shot("w_%s_peek" % key.replace(":", "_"))
+		await _grab_drag(_menu(), -900.0)
+		var hr: Rect2 = _menu().peek_panel_rect()
+		print("W %s at %s title=%s peek=%s half=%s rows=%s" % [key, at, _menu().peek_title_text(), pr, hr,
+			_menu().peek_full_row_labels()])
+		_shot("w_%s_half" % key.replace(":", "_"))
+		_ok("W %s: the card reached half (taller than peek)" % key, hr.size.y > pr.size.y, true)
+		_ok("W %s: the peek card is %d px wide, no wider than the %d px screen" % [key, int(pr.size.x), int(vis.size.x)],
+			pr.size.x <= vis.size.x + 1.0, true)
+		_ok("W %s: the half card is %d px wide, no wider than the %d px screen" % [key, int(hr.size.x), int(vis.size.x)],
+			hr.size.x <= vis.size.x + 1.0, true)
+		_ok("W %s: the half card stays inside the viewport" % key, vis.grow(1.0).encloses(hr), true)
+		_menu().go_back()
+		await _frames(6)
+		ov.clear_sample_pin()
+		await _frames(2)
+
+
+## The kind of the FIRST hit a touch hold at `c` resolves to (`request_at`'s touch pick, the order the card is headed
+## by), with a way's store appended ("way:sea_lane"); "" for no hit.
+func _first_hit_key(ov: Control, c: Vector2) -> String:
+	var hits: Array = ov.request_at(c, "touch").get("hits", [])
+	if hits.is_empty():
+		return ""
+	var h: Dictionary = hits[0]
+	var key := String(h.get("kind", ""))
+	if key == "way":
+		key += ":" + String(h.get("store", ""))
+	return key
+
+
+## A point within 90 px above and 30 px either side or below `anchor` (a pin's head is drawn above its tip) whose first
+## touch hit is `key`, searched on a 5 px step; `(-1, -1)` when none.
+func _near_kind(ov: Control, key: String, anchor: Vector2) -> Vector2:
+	var dy := -90.0
+	while dy <= 30.0:
+		var dx := -30.0
+		while dx <= 30.0:
+			var c := anchor + Vector2(dx, dy)
+			if _first_hit_key(ov, c) == key:
+				return c
+			dx += 5.0
+		dy += 5.0
+	return Vector2(-1, -1)
+
+
+## The empty-ground fixture: a point drawn from `rng` (seeded by the caller with `EMPTY_POINT_SEED`) that no settlement
+## pin is within 80 px of and that a touch pick resolves to nothing. Until 2026-12-13 it came from the unseeded global
+## `randf()` and was tested only against settlements, so on some runs it landed on a sea lane, the card was headed by the
+## lane, and legs D and E ("header is now 'Here'") went red by chance; that is how the sea lane's 1 323 px card was
+## found. `request_at(.., "touch")` is the pick a real hold makes (a finger's wider line reach). `(-1, -1)` when 400
+## draws find none.
+func _find_empty(ov: Control, rng: RandomNumberGenerator) -> Vector2:
+	var rect: Rect2 = ov._displayed_rect()
+	var inter: Rect2 = ov._interior_rect(rect)
+	var sets: Array = ov.get("_settlements")
+	for _tries in 400:
+		var cand: Vector2 = inter.position + Vector2(rng.randf() * inter.size.x, rng.randf() * inter.size.y)
+		if ov._hit_test_settlement(cand, inter, rect) != -1:
+			continue
+		var near_settlement := false
+		for i in sets.size():
+			if cand.distance_to(ov._cell_to_screen(Vector2(sets[i]["x"], sets[i]["y"]), rect)) < 80.0:
+				near_settlement = true
+				break
+		if near_settlement:
+			continue
+		if not (ov.request_at(cand, "touch").get("hits", []) as Array).is_empty():
+			continue
+		return cand
+	return Vector2(-1, -1)
+
+
 ## FR helper: a long-press at `d["pos"]` (a `_find_cell` result, skipped when
 ## empty) must open a sheet whose chips and half-detent list carry neither
 ## faction row, while still listing other rows (the control that the sheet is
@@ -766,9 +912,14 @@ func _labels_have_faction_row(labels: PackedStringArray) -> bool:
 ## SEED's 512x384, so the overlay's displayed rect keeps its shape) and waits
 ## for the generate to land.
 func _regen_island_world() -> void:
+	await _regen_world(ISLAND_SEED, 256, 192)
+
+
+## Generates the world `seed_` at `gw` x `gh` (1 200 km, villages, sea level 0.42: `_ready()`'s recipe) and waits for it.
+func _regen_world(seed_: int, gw: int, gh: int) -> void:
 	var bridge = app.bridge
 	bridge.generate({
-		"seed": ISLAND_SEED, "width_km": 1200.0, "grid_w": 256, "grid_h": 192,
+		"seed": seed_, "width_km": 1200.0, "grid_w": gw, "grid_h": gh,
 		"archetype": "", "villages": true, "sea_level": 0.42,
 	})
 	while bridge.generating:
@@ -826,6 +977,11 @@ func _ready() -> void:
 		if a == "--vp" and i + 1 < args.size():
 			var wh := args[i + 1].split("x")
 			vp_size = Vector2i(int(wh[0]), int(wh[1]))
+			i += 2
+			continue
+		## Read by the shell itself (`DccShell`'s `_user_arg_value("--density")`), so the probe only lets it through: the 6T
+		## is 1080 x 2340 at density 2.8125, and without it a 1080 px viewport boots at another phone scale.
+		if a == "--density" and i + 1 < args.size():
 			i += 2
 			continue
 		if a == "--force-touch":

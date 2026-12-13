@@ -111,7 +111,7 @@ func _run() -> void:
 	_ok("A 2 rows", ys.size(), 2)
 	_ok("D panel inside viewport", vis.grow(1.0).encloses(panel), true)
 	# Pixel check on the rendered frame (a laid-out rect proves nothing if the draw differs): each chip's top and
-	# bottom border rows, sampled 20 px in from its left edge (clear of the label), must be brighter than the chip
+	# bottom border rows, sampled 4 px in from its left edge (clear of the label), must be brighter than the chip
 	# interior, and the border-to-border distance is the chip's drawn height. The frame is saved for looking at.
 	await _frames(2)
 	var img: Image = app.get_viewport().get_texture().get_image()
@@ -119,7 +119,10 @@ func _run() -> void:
 	img.save_png("C:/cw/cardbtn_shots/" + _shot_name)
 	for c in chips:
 		var rr := (c as Button).get_global_rect()
-		var x := int(rr.position.x) + 20
+		## 4 px in from the left edge, inside the chip's 9 dp text margin: at 20 px a chip whose label WRAPS at 393 x 852
+		## ("Info here (settlement & ecology)", centred on two lines) put the "interior" sample on the I's stem, so the
+		## border row compared against a lit glyph and read unlit (red before and after the 2026-12-13 hold-card fix).
+		var x := int(rr.position.x) + 4
 		var top := int(rr.position.y)
 		var bot := int(rr.end.y) - 1
 		var inner := img.get_pixel(x, top + 12).get_luminance()

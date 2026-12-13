@@ -539,6 +539,9 @@ func _build_peek_panel() -> PanelContainer:
 	titles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_peek_title = DccTheme.mono_label("Here", "text_bright", _ps(11), 2, true)
 	_peek_trail = DccTheme.mono_label("", "text_faint", _ps(8), 0)
+	## Elided as `_screen_head_title` is: a long name (a user's pin) set the card's width (1 256 px on a 1 080 px phone,
+	## `_ctxphone_probe.gd` leg W, 2026-12-13).
+	_peek_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	titles.add_child(_peek_title)
 	titles.add_child(_peek_trail)
 	head.add_child(titles)
@@ -911,6 +914,9 @@ func _build_peek_row(a: Dictionary) -> Control:
 	b.flat = true
 	b.disabled = not enabled
 	b.add_theme_font_size_override("font_size", _ps(12))
+	## Wrapped, as the reason line below is: an unwrapped row's label set the card's width (a sea lane's Delete row,
+	## 1 323 px on a 1 080 px phone, `_ctxphone_probe.gd` legs R and W, 2026-12-13).
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if enabled:
 		var cb: Callable = a.get("callable", Callable())
 		b.pressed.connect(func() -> void:

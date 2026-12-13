@@ -1,0 +1,141 @@
+FORM booted as phone at (1080, 2340)
+PASS  a settlement to hold on exists  got=true want=true
+FIXTURE settlement k=0 name=Ushirsrest screen=(831.4352, 1449.492)
+PASS  an empty cell (no settlement pin) exists  got=true want=true
+FIXTURE empty screen=(172.8634, 1111.483)
+PASS  T 400ms: no sample pin yet  got=false want=false
+PASS  T 400ms: no peek sheet yet  got=false want=false
+PASS  T 400ms release (a tap, not a hold): no pin left behind  got=false want=false
+PASS  T 600ms: the sample pin dropped  got=true want=true
+PASS  T 600ms: the peek sheet opened  got=true want=true
+PASS  T 600ms: opened at the peek detent  got=peek want=peek
+PASS  T lift after the hold: the pin is still down (not a swallowed drag)  got=true want=true
+PASS  T lift after the hold: the sheet is still open  got=true want=true
+PASS  S peek header names the settlement  got=Ushirsrest want=Ushirsrest
+PASS  S peek shows at least one chip for a settlement  got=true want=true
+PASS  S peek shows at most four chips (§8.1.2)  got=true want=true
+PASS  H drag-up: the sheet reached the half detent  got=half want=half
+PASS  H half detent: the full row list is non-empty (§8.1.3)  got=true want=true
+PASS  H half detent: at least as many rows as chips  got=true want=true
+PASS  collapsed back to peek before leg D  got=peek want=peek
+PASS  D mid-drag: still no drag emitted to the armed tool (pin claimed the press)  got=true want=true
+PASS  D pin dropped onto the empty cell  got=true want=true
+PASS  D the sheet re-resolved: header is now 'Here' (empty ground)  got=Here want=Here
+PASS  D the sheet stayed at whichever detent it already had (peek)  got=peek want=peek
+PASS  D empty ground still shows at least one chip (global Go/Measure rows)  got=true want=true
+PASS  scrim-tap cleanup before leg E: sheet closed  got=false want=false
+PASS  scrim-tap cleanup before leg E: pin cleared  got=false want=false
+PASS  E empty-ground hold: the pin dropped  got=true want=true
+PASS  E empty-ground header reads 'Here'  got=Here want=Here
+PASS  R peek panel stays inside the viewport  got=true want=true
+PASS  R half card stays inside the viewport  got=true want=true
+PASS  R half card is taller than peek  got=true want=true
+PASS  X scrim tap: the sheet closed  got=false want=false
+PASS  X scrim tap: the sample pin was cleared  got=false want=false
+PASS  SEL fixture: a label and an icon land on the settlement  got=true want=true
+PASS  SEL the stack really is 3+ hits (settlement, label, icon)  got=true want=true
+PASS  SEL a fresh drop over the stack opens the sheet  got=true want=true
+PASS  SEL the FIRST chip is Select ▸ N (§8.1.4)  got=true want=true
+PASS  SEL not yet in the select list before it is opened  got=false want=false
+PASS  SEL found the Select chip's own node  got=true want=true
+PASS  SEL opening the chip forces the half detent (no room for a list at peek)  got=half want=half
+PASS  SEL the sheet is now showing §8.1.4's hit list, not the action rows  got=true want=true
+PASS  SEL one row per hit, plus the ‹ Back row  got=4 want=4
+PASS  SEL found the label's own row in the list  got=true want=true
+PASS  SEL picking the label re-resolves the sheet -- its own name is the header now  got=CTXPHONE FIXTURE want=CTXPHONE FIXTURE
+PASS  SEL the select list closed on re-resolve (a fresh `peek_card()` call)  got=false want=false
+PASS  SEL the resolved sheet now carries the LABEL's own rows (Edit text of...)  got=true want=true
+PASS  PW fixture: a sculpt draft is live  got=true want=true
+PASS  PW the hold opened the phone sheet over the draft  got=true want=true
+PASS  PW the broker's own live merge has rows for this request  got=true want=true
+PASS  PW every row missing from the phone form has a stated touch reason (children/param -- an inline stepper or a submenu the sheet has no row type for)  got=true want=true
+PASS  PW the phone shows the Draft section's Commit/Undo/Discard (plain taps, not gated)  got=true want=true
+PASS  PC the hold opened the phone sheet over the stack  got=true want=true
+PASS  PC every row missing from the phone form has a stated touch reason (View field ▸ / Style preset ▸ carry `children`, a submenu the sheet has no row for)  got=true want=true
+PASS  PC the phone form carries CARTO's label row (Edit text of...)  got=true want=true
+PASS  PC the phone form carries CARTO's icon row (Delete icon...)  got=true want=true
+PASS  STL precondition: the right dock sheet is closed  got=false want=false
+PASS  STL a settlement tap shows the tap chips (`app.gd::_on_element_tapped`)  got=true want=true
+PASS  STL ... and the chips replace the right sheet over the map  got=false want=false
+PASS  STL the right dock's own context is Settlement  got=settlement want=settlement
+PASS  PP fixture: the timeline workspace exists  got=true want=true
+PASS  PP fixture: playback actually started  got=true want=true
+PASS  PP fixture: the play timer exists and is not paused  got=true want=true
+PASS  PP the hold opened the peek sheet  got=true want=true
+PASS  PP peek sheet open pauses the timer  got=true want=true
+PASS  PP ...still reads as playing (held, not stopped)  got=true want=true
+PASS  PP paused: time_left does not advance while the sheet is open  got=0.56556033333333 want=0.56556033333333
+PASS  PP scrim-dismiss closed the sheet  got=false want=false
+PASS  PP sheet close resumes the timer  got=false want=false
+PASS  PP ...playback state untouched by the pause/resume itself  got=true want=true
+PASS  FR fixture: a claimed land cell exists  got=true want=true
+PASS  FR fixture: an ocean cell exists  got=true want=true
+PASS  FR claimed: the long-press opened the sheet  got=true want=true
+PASS  FR claimed: the full list carries 'Open <faction>…'  got=true want=true
+PASS  FR claimed: the full list carries 'Claim for <faction>'  got=true want=true
+PASS  FR precondition: the roster window is parked on another faction  got=2 want=2
+PASS  FR claimed: the Open row is one of the peek chips (an OBJECT row, first four)  got=true want=true
+PASS  FR the Open chip closed the sheet  got=false want=false
+PASS  FR the roster window landed on THAT faction  got=5 want=5
+PASS  FR ... on the Territory tab (FH-1)  got=territory want=territory
+PASS  FR ... showing its inspector, not the master list (phone: the pick IS the navigation)  got=false want=false
+PASS  FR ocean: the long-press opened the sheet (the control: a sheet exists)  got=true want=true
+PASS  FR ocean: neither faction row, in chips or list  got=false want=false
+PASS  FR ocean: the list is not empty (the control: other rows are there)  got=true want=true
+PASS  FR fixture: the island world has an unclaimed land cell  got=true want=true
+PASS  FR fixture: ... and a claimed one beside it (the control)  got=true want=true
+PASS  FR island control: a claimed cell of the new world shows the faction rows  got=true want=true
+PASS  FR unclaimed land: the long-press opened the sheet (the control: a sheet exists)  got=true want=true
+PASS  FR unclaimed land: neither faction row, in chips or list  got=false want=false
+PASS  FR unclaimed land: the list is not empty (the control: other rows are there)  got=true want=true
+W fixtures: poi=0 at (479.1033, 1142.713), label=0 at (81.83145, 832.6454), landmarks=515
+PASS  W fixture: a 'settlement' point exists on this world  got=true want=true
+PASS  W settlement: the hold opened the card  got=true want=true
+W settlement at (771.0938, 816.0938) title=Saemirafaeieldell peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 952.973), S: (1080.0, 1166.027)] rows=["Rename Saemirafaeieldell…", "Edit Saemirafaeieldell", "Move viewer to Saemirafaeieldell", "Open in city viewer…", "Delete Saemirafaeieldell", "Select culture: Sylvan", "Open Mirelle…", "Claim for Mirelle", "Political history of Mirelle", "Note…", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)", "Ask about this", "☆ Bookmark"]
+PASS  W settlement: the card reached half (taller than peek)  got=true want=true
+PASS  W settlement: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W settlement: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W settlement: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'label' point exists on this world  got=true want=true
+PASS  W label: the hold opened the card  got=true want=true
+W label at (51.83145, 817.6454) title=PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 963.913), S: (1080.0, 1155.087)] rows=["Rename “PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG”…", "Move “PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG”", "Edit text of “PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG”…", "Delete label “PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG”", "Label manager…", "Note…", "Add label here…", "Stamp armed icon here", "View field ›", "Style preset ›", "Centre view here", "Measure from here", "Start export region here", "☆ Bookmark"]
+PASS  W label: the card reached half (taller than peek)  got=true want=true
+PASS  W label: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W label: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W label: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'way:generated' point exists on this world  got=true want=true
+PASS  W way:generated: the hold opened the card  got=true want=true
+W way:generated at (531.0938, 816.0938) title=unnamed ancient peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 963.2178), S: (1080.0, 1155.782)] rows=["Inspect unnamed ancient", "Delete unnamed ancient — generated; Generate roads brings it back", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  W way:generated: the card reached half (taller than peek)  got=true want=true
+PASS  W way:generated: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W way:generated: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W way:generated: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'way:sea_lane' point exists on this world  got=true want=true
+PASS  W way:sea_lane: the hold opened the card  got=true want=true
+W way:sea_lane at (611.0938, 936.0938) title=sea lane “Welaorenreveshmill → Tamnessavenreach” peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 949.9944), S: (1481.0, 1169.006)] rows=["Inspect sea lane “Welaorenreveshmill → Tamnessavenreach”", "Delete sea lane “Welaorenreveshmill → Tamnessavenreach” — generated; Generate roads brings it back", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  W way:sea_lane: the card reached half (taller than peek)  got=true want=true
+PASS  W way:sea_lane: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+FAIL  W way:sea_lane: the half card is 1481 px wide, no wider than the 1080 px screen  got=false want=true
+FAIL  W way:sea_lane: the half card stays inside the viewport  got=false want=true
+PASS  W fixture: a 'landmark' point exists on this world  got=true want=true
+PASS  W landmark: the hold opened the card  got=true want=true
+W landmark at (857.4609, 863.7891) title=Peak near Orawynglen peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 947.9536), S: (1080.0, 1171.046)] rows=["Rename Peak near Orawynglen…", "Change kind…", "Inspect Peak", "Why here?", "Inspect unnamed ancient", "Delete unnamed ancient — generated; Generate roads brings it back", "Open Mirelle…", "Claim for Mirelle", "Political history of Mirelle", "Note…", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Why it is here ›", "Select Peak near Orawynglen", "Info here (settlement & ecology)", "Ask about this", "☆ Bookmark"]
+PASS  W landmark: the card reached half (taller than peek)  got=true want=true
+PASS  W landmark: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W landmark: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W landmark: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'poi' point exists on this world  got=true want=true
+PASS  W poi: the hold opened the card  got=true want=true
+W poi at (469.1033, 1107.713) title=Probe pin with a long name for the width leg of the hold card peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 961.5032), S: (1080.0, 1157.497)] rows=["Rename “Probe pin with a long name for the width leg of the hold card”…", "Move “Probe pin with a long name for the width leg of the hold card”", "Change kind…", "Delete “Probe pin with a long name for the width leg of the hold card”", "Note…", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)", "☆ Bookmark"]
+PASS  W poi: the card reached half (taller than peek)  got=true want=true
+PASS  W poi: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W poi: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W poi: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'empty' point exists on this world  got=true want=true
+PASS  W empty: the hold opened the card  got=true want=true
+W empty at (396.6215, 882.335) title=Here peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 952.1389), S: (1080.0, 1166.861)] rows=["Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  W empty: the card reached half (taller than peek)  got=true want=true
+PASS  W empty: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W empty: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W empty: the half card stays inside the viewport  got=true want=true
+### CTXPHONE RED  127/129 checks passed ###

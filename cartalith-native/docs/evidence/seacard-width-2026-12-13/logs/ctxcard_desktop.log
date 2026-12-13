@@ -1,0 +1,161 @@
+FORM booted as desktop at (1600, 900)
+PASS  MODE the broker has a card presenter  got=true want=true
+PASS  a settlement to click exists  got=true want=true
+FIXTURE settlement k=4 name=Ulpaurluciana
+PASS  R press alone opens nothing  got=false want=false
+PASS  R the release opens the card  got=true want=true
+PASS  R a 20 px drag opens nothing (the ring's gesture, CM-3)  got=false want=false
+PASS  R a drag that returns to its start is still a drag  got=false want=false
+PASS  R 5 px of wobble is still a click  got=true want=true
+PASS  A the settlement's own cell is claimed (so the faction rows belong under it)  got=true want=true
+PASS  A the settlement's holder has a culture the engine lists (PC-4 follow-up's INFO row)  got=true want=true
+PASS  A CX-01's five rows + CM-7's three + the vault note row: text, order, section, enabled  got=["Edit Ulpaurluciana [OBJECT]", "Move viewer to Ulpaurluciana [OBJECT]", "Open in city viewer… [OBJECT]", "Select culture: Imperial [OBJECT]", "Open Aurelia… [OBJECT]", "Claim for Aurelia [OBJECT]", "Political history of Aurelia [OBJECT]", "Delete Ulpaurluciana [OBJECT]", "Drop settlement here [PLACE HERE]", "Start way here [PLACE HERE]", "Start route here [PLACE HERE]", "Start conflict here [PLACE HERE]", "Add event to timeline here [PLACE HERE]", "Plan journey from here [GO / MEASURE]", "Journey to here [GO / MEASURE] {disabled}", "Info here (settlement & ecology) [INFO]"] want=["Edit Ulpaurluciana [OBJECT]", "Move viewer to Ulpaurluciana [OBJECT]", "Open in city viewer… [OBJECT]", "Select culture: Imperial [OBJECT]", "Open Aurelia… [OBJECT]", "Claim for Aurelia [OBJECT]", "Political history of Aurelia [OBJECT]", "Delete Ulpaurluciana [OBJECT]", "Drop settlement here [PLACE HERE]", "Start way here [PLACE HERE]", "Start route here [PLACE HERE]", "Start conflict here [PLACE HERE]", "Add event to timeline here [PLACE HERE]", "Plan journey from here [GO / MEASURE]", "Journey to here [GO / MEASURE] {disabled}", "Info here (settlement & ecology) [INFO]"]
+PASS  A the header names the settlement and its class  got=Ulpaurluciana · hamlet want=Ulpaurluciana · hamlet
+PASS  A the header's second line is a readout (has 'cell')  got=true want=true
+FORM desktop  row=(284.0, 28.0)  panel=[P: (493.0, 8.0), S: (294.0, 884.0)]
+PASS  A a row is 28 px tall (desktop)  got=true want=true
+PASS  A a row spans the card's width (less its scroll bar, 8 px)  got=true want=true
+PASS  A Delete sits behind a rule (danger, last in its section)  got=true want=true
+PASS  B an empty land cell exists  got=true want=true
+PASS  B the bare cell is claimed (so the faction rows belong on it)  got=true want=true
+PASS  B CIVIL on an empty cell  got=["Open Aurelia… [OBJECT]", "Claim for Aurelia [OBJECT]", "Political history of Aurelia [OBJECT]", "Drop settlement here [PLACE HERE]", "Start way here [PLACE HERE]", "Start route here [PLACE HERE]", "Start conflict here [PLACE HERE]", "Add event to timeline here [PLACE HERE]", "Plan journey from here [GO / MEASURE]", "Journey to here [GO / MEASURE] {disabled}", "Info here (settlement & ecology) [INFO]"] want=["Open Aurelia… [OBJECT]", "Claim for Aurelia [OBJECT]", "Political history of Aurelia [OBJECT]", "Drop settlement here [PLACE HERE]", "Start way here [PLACE HERE]", "Start route here [PLACE HERE]", "Start conflict here [PLACE HERE]", "Add event to timeline here [PLACE HERE]", "Plan journey from here [GO / MEASURE]", "Journey to here [GO / MEASURE] {disabled}", "Info here (settlement & ecology) [INFO]"]
+PASS  B a bare cell's header is 'Here'  got=Here want=Here
+PASS  F fixture: a claimed land cell exists  got=true want=true
+PASS  F fixture: an ocean cell exists  got=true want=true
+PASS  F the sampled faction name is the roster's own name for that id  got=Aurelia want=Aurelia
+PASS  F ... and it is a real, non-empty name  got=true want=true
+PASS  F precondition: the roster window is parked on another faction  got=2 want=2
+PASS  F a claimed cell carries 'Open <faction>…' (object band)  got=true want=true
+PASS  F a claimed cell carries 'Claim for <faction>' (object band)  got=true want=true
+PASS  F the Open row is on the card  got=true want=true
+PASS  F the click closed the card  got=false want=false
+PASS  F the roster window is showing  got=true want=true
+PASS  F ... and it landed on THAT faction  got=1 want=1
+PASS  F ... on the Territory tab (FH-1)  got=territory want=territory
+PASS  F the Claim row is on the card  got=true want=true
+PASS  F fixture: the civilization workspace is found  got=true want=true
+PASS  F Claim armed the Territory tool  got=territory want=territory
+PASS  F ... with THAT faction picked  got=1 want=1
+PASS  F ocean carries neither faction row  got=false want=false
+PASS  F ... on a card that did open (the control: other CIVIL rows are there)  got=true want=true
+PASS  C the hold opened A's rows  got=["Class [TOOL · SETTLEMENT] {param}", "Edit Ulpaurluciana [OBJECT]", "Move viewer to Ulpaurluciana [OBJECT]", "Open in city viewer… [OBJECT]", "Select culture: Imperial [OBJECT]", "Open Aurelia… [OBJECT]", "Claim for Aurelia [OBJECT]", "Political history of Aurelia [OBJECT]", "Delete Ulpaurluciana [OBJECT]", "Drop settlement here [PLACE HERE]", "Start way here [PLACE HERE]", "Start route here [PLACE HERE]", "Start conflict here [PLACE HERE]", "Add event to timeline here [PLACE HERE]", "Plan journey from here [GO / MEASURE]", "Journey to here [GO / MEASURE] {disabled}", "Info here (settlement & ecology) [INFO]"] want=["Class [TOOL · SETTLEMENT] {param}", "Edit Ulpaurluciana [OBJECT]", "Move viewer to Ulpaurluciana [OBJECT]", "Open in city viewer… [OBJECT]", "Select culture: Imperial [OBJECT]", "Open Aurelia… [OBJECT]", "Claim for Aurelia [OBJECT]", "Political history of Aurelia [OBJECT]", "Delete Ulpaurluciana [OBJECT]", "Drop settlement here [PLACE HERE]", "Start way here [PLACE HERE]", "Start route here [PLACE HERE]", "Start conflict here [PLACE HERE]", "Add event to timeline here [PLACE HERE]", "Plan journey from here [GO / MEASURE]", "Journey to here [GO / MEASURE] {disabled}", "Info here (settlement & ecology) [INFO]"]
+PASS  C the withheld press placed nothing  got=245 want=245
+PASS  X Move viewer to: row found  got=true want=true
+PASS  X the click closed the card  got=false want=false
+PASS  X Move viewer to lands where move_view_to puts it  got=true want=true
+PASS  X Edit opens the place editor  got=true want=true
+PASS  X Delete asks first (the existing confirmation)  got=true want=true
+PASS  X nothing was deleted  got=245 want=245
+PASS  X Info here pins the settlement (status says so)  got=true want=true
+PASS  X a cell no settlement claims exists  got=true want=true
+PASS  X Drop settlement here placed one  got=246 want=246
+PASS  S fixture: a label and an icon on the settlement  got=true want=true
+PASS  S a Select row counts every hit  got=["Select — 3 objects here"] want=["Select — 3 objects here"]
+PASS  S the list names every overlapping hit (settlement, label, icon)  got=true want=true
+PASS  S the list has one row per hit  got=3 want=3
+PASS  S picking the label re-resolves for it (Edit text row)  got=true want=true
+PASS  S ... and not for the settlement any more  got=false want=false
+PASS  S the header follows the pick  got=CTX FIXTURE · label want=CTX FIXTURE · label
+PASS  D Stamp armed icon here is drawn disabled  got=true want=true
+PASS  D its reason is a drawn label with the reason's text  got=true want=true
+PASS  D the reason is inside the card  got=true want=true
+PASS  K Down moves the highlight to another row  got=true want=true
+PASS  K Up moves it back  got=true want=true
+PASS  K typing filters the rows  got=["Info here (settlement & ecology)"] want=["Info here (settlement & ecology)"]
+PASS  K the filter is drawn  got=["info"] want=["info"]
+PASS  K Backspace clears the filter  got=[] want=[]
+PASS  K ... and the rows come back  got=true want=true
+PASS  K Down reaches 'Centre view here'  got=true want=true
+PASS  K Enter ran it (the card closed)  got=false want=false
+PASS  K Enter ran it (the camera moved)  got=true want=true
+PASS  K reopened  got=true want=true
+PASS  K Esc closes  got=false want=false
+PASS  W Measure from here arms Measure  got=measure want=measure
+PASS  W ... with its first point placed  got=1 want=1
+PASS  W Copy coordinate opens its submenu in place (BACK band)  got=["Copy coordinate"] want=["Copy coordinate"]
+PASS  W the km row copied what it shows  got=174.0 km E · 254.7 km S want=174.0 km E · 254.7 km S
+PASS  W View field lists the Layers popover's eight hot-keyed views  got=8 want=8
+PASS  W picking one draws it  got=carto.view.elevation want=carto.view.elevation
+PASS  T a Radius param row is drawn under TOOL · PAINT  got=true want=true
+PASS  T + stepped the brush radius by one  got=7.0 want=7.0
+PASS  T the row shows the new value  got=7 cells want=7 cells
+PASS  T the card stayed open for the step  got=true want=true
+PASS  E map-left edge: the card opens and is on screen  got=true want=true
+PASS  E map-right edge: the card opens and is on screen  got=true want=true
+PASS  E map-top edge: the card opens and is on screen  got=true want=true
+PASS  E map-bottom edge: the card opens and is on screen  got=true want=true
+PASS  E screen-left edge: the card is inside the viewport  got=true want=true
+PASS  E screen-right edge: the card is inside the viewport  got=true want=true
+PASS  E screen-top edge: the card is inside the viewport  got=true want=true
+PASS  E screen-bottom edge: the card is inside the viewport  got=true want=true
+PASS  P palette forced: dark  got=true want=true
+PASS  P dark 'title' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'subtitle' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'highlighted select' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'band OBJECT' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Rename Ulpaurluciana…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Edit Ulpaurluciana' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Rename “CTX FIXTURE”…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Move “CTX FIXTURE”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Move icon “mountain”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Settlement actions in CIVIL ›' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Edit text of “CTX FIXTURE”…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Label manager…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'danger Delete Ulpaurluciana' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'danger Delete label “CTX FIXTURE”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'danger Delete icon “mountain”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'band PLACE & SHOW' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Label this: “Ulpaurluciana”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Add label here…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'disabled Stamp armed icon here' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'reason' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row View field' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Style preset' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'band GO / MEASURE' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Centre view here' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Measure from here' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Start export region here' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'band INFO' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Copy coordinate' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark 'row Ask about this' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P dark control: two ground pixels read below 1.2:1  got=true want=true
+PASS  P dark the ground is the card's own `raised`  got=true want=true
+PASS  P palette forced: light  got=false want=false
+PASS  P light 'title' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'subtitle' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'highlighted select' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'band OBJECT' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Rename Ulpaurluciana…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Edit Ulpaurluciana' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Rename “CTX FIXTURE”…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Move “CTX FIXTURE”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Move icon “mountain”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Settlement actions in CIVIL ›' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Edit text of “CTX FIXTURE”…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Label manager…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'danger Delete Ulpaurluciana' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'danger Delete label “CTX FIXTURE”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'danger Delete icon “mountain”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'band PLACE & SHOW' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Label this: “Ulpaurluciana”' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Add label here…' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'disabled Stamp armed icon here' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'reason' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row View field' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Style preset' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'band GO / MEASURE' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Centre view here' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Measure from here' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Start export region here' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'band INFO' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Copy coordinate' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light 'row Ask about this' reaches 4.5:1 on the card's ground  got=true want=true
+PASS  P light control: two ground pixels read below 1.2:1  got=true want=true
+PASS  P light the ground is the card's own `raised`  got=true want=true
+PASS  P the two palettes draw different grounds (the forcing took)  got=true want=true
+PASS  FU fixture: the island world has an unclaimed land cell  got=true want=true
+PASS  FU fixture: ... and a claimed one beside it (the control)  got=true want=true
+PASS  FU control: a claimed cell of the new world carries the faction rows  got=true want=true
+PASS  FU unclaimed land carries neither faction row  got=false want=false
+PASS  FU ... on a card that did open (the control: other CIVIL rows are there)  got=true want=true
+### CTXCARD GREEN  157/157 checks passed ###
