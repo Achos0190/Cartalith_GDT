@@ -108,7 +108,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   typed chain (`cartalith_terrain::trace_boundaries`, `tect.boundary_crossing_number`; "Multi-ridge belts MRB-1" below);
   a World Structure region is a window onto a planet's plates, so an 800 km map holds one margin crossing it
   instead of a planet's network (`cartalith_terrain::planet_window`, `tect.planet_window`; "Mountain belts BR-1"
-  below); the collision belt itself is still v2.10's single ridge with two satellites (v2.36's four-sheet belt,
+  below), with fractal coasts in Earth's measured range ("BR-1's coasts: detail restored" below); the collision belt itself is still v2.10's single ridge with two satellites (v2.36's four-sheet belt,
   MRB-2, was built and then deleted by owner Ruling KC D3; the km-based belt that replaces it is BR-2 to BR-6 of
   `MOUNTAIN_BELT_REALISM_STUDY.md`). Classic worlds build no orogeny field.
 - **Peak heights.** Peak altitude comes from the tectonics through a fitted law (`cartalith_engine::derived_peak`,
@@ -1033,6 +1033,33 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - Mutants (`mutants.py` in the evidence folder): `no_rmb_release`, `no_rmb_motion`, `no_resize_keep`, all KILLED.
   Evidence `cartalith-native/docs/evidence/rmb-card-handback-2026-12-13/`. Phone 450 x 975 `town_title` edit 29 / 0
   before and after, frames identical but for a 6 x 8 px patch of the top readout. `cargo test --workspace` 0 failures.
+
+### BR-1's coasts: detail restored (2026-12-13)
+
+- **What.** Owner rule *"Make sure image quality isn't any worse"*: BR-1's 800 km coasts were smooth blobs and
+  lozenge seas. `cartalith_terrain::planet_window::window_crust` now reads the continentality field through the
+  margins' fine warp (`CRUST_WARP_SEED`) and returns a coast relief (`coast_detail_km`: octaves 160 km down to two
+  cells, `COAST_DETAIL_K` 0.3, `COAST_DETAIL_H` 0.5, faded to nothing at `COAST_DETAIL_BAND` 0.4 crust units from the
+  coast's level), which `cartalith_engine::tectonic_substrate` adds to the base field after its blur. Window worlds
+  only, behind `tect.planet_window`; no new switch.
+- **Why, by ablation** (`cartalith-native/docs/evidence/br1-coast-detail-2026-12-13/`, section 3): BR-1's one margin
+  leaves most coast far from young crust, where `compute_height`'s age damping cuts the height noise to a quarter
+  (`rug_one`: mean D 1.036 to 1.072), and the crust the coast follows is smooth below about 100 km whether from the
+  continentality field or the plates (1.049, 1.051); the blur and the shelf are not causes. Before BR-1 was smooth
+  too (D 0.997-1.091), so the fix adds the missing scales rather than restoring the old mechanism.
+- **Measured** (five seeds, coast box-counting dimension D over 2-64 cells, one ruler for port and Earth): eight real
+  800 km coasts read 1.01-1.27 (Terrain Tiles); the fix reads 1.054-1.184 at 800 km and 1.171-1.235 at 3 200 km,
+  against 0.996-1.095 before BR-1 and 1.014-1.082 with BR-1, higher than before on every seed (+0.057 to +0.190);
+  islands 32-82 at 800 km (before 1-28, BR-1 4-16); land share within 0.0036 of before (B13); BR-1's bars hold (2
+  plates, 1 margin, 0 junctions at 800 km); the 40 075 km world and Classic worlds byte-identical. Six named mutants
+  red, `revert` (the fix undone) among them. Test `a_window_coast_is_rough_at_every_scale` (D >= 1.08 at 1 024 cells).
+  Sheets: `sheet_coast_800km_before_br1_fix.jpg`, `sheet_coast_3200km_before_br1_fix.jpg`,
+  `sheet_coast_real_vs_fix.jpg`, `sheet_coast_zoom_before_br1_fix.jpg`.
+- **Not met, or left.** At 3 200 km a broad lowland near the coast's level reads lacy (sea pockets, one-cell islets);
+  deep basins keep smooth outlines; the margins' collision/arc split moves with the bent crust (800 km s12345's
+  longest collision run is now arc). A +1 m held flat beside deep water draws cell steps at x16 before BR-1, with it
+  and with the fix alike (the hypsometry remap's coast hold; not this batch's). Saves made with v.26.12.13-001 open
+  unchanged (the height raster is stored); regenerating one gives the new coasts.
 
 ### Mountain belts BR-1: a region is a window onto a planet's plates (2026-12-13)
 

@@ -1,0 +1,6 @@
+MUTANT revert: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 1.80s
+MUTANT coast_k0: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 2.72s
+MUTANT relief_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 2.29s
+MUTANT coast_k0_unit: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 324 filtered out; finished in 0.00s
+MUTANT band_wide: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 324 filtered out; finished in 0.08s
+MUTANT no_warp: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 324 filtered out; finished in 0.00s

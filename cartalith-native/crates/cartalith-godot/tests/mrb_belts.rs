@@ -35,7 +35,8 @@
 //!   (with none, its longest subduction or island-arc margin), chosen on the first arm and kept for every arm so
 //!   frames compare (a planet-window arm, whose plates are other plates, frames its own), through the shipped tile path
 //!   (`pyramid_tile_padded` then `render_biome_tile_rgba_water`, Quality under Satellite), as
-//!   `<world>_s<seed>_<arm>_<view>.png`.
+//!   `<world>_s<seed>_<arm>_<view>.png`. `MRB_FRAME_AT=<fx>,<fy>` (fractions of the map's width and height) puts the
+//!   x4 and x16 frames there instead, on every arm (the BR-1 coast evidence frames a coast, not a margin).
 //! - with `MRB_FIELDS` set, the finished height, the smoothed orogeny field, the flow and the river mask as raw
 //!   rasters plus a JSON sidecar, the mountain-belt study's input (`docs/evidence/mountain-belt-study-2026-12-13/`).
 //!
@@ -487,7 +488,15 @@ fn measure_multi_ridge_belts() {
                 };
                 // Arms on the same plates share the first arm's spot, so before and after frame the same ground; a
                 // planet-window arm has other plates altogether (BR-1), so it frames its own margin.
-                let c = if p.tect.planet_window { pick() } else { *centre.get_or_insert_with(pick) };
+                let at = std::env::var("MRB_FRAME_AT").ok().and_then(|v| {
+                    let (fx, fy) = v.split_once(',')?;
+                    Some((fx.trim().parse::<f64>().ok()? * gw as f64, fy.trim().parse::<f64>().ok()? * gh as f64))
+                });
+                let c = match at {
+                    Some(c) => c,
+                    None if p.tect.planet_window => pick(),
+                    None => *centre.get_or_insert_with(pick),
+                };
                 let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
                 a.npr.peak_m = p.peak_m;
                 let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);

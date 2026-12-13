@@ -24,13 +24,22 @@
 //! sides where it runs ([`crate::compute_stress_typed`]), and erosion resistance reads the same crust
 //! ([`resistance_from_crust`]).
 //!
+//! **Coast.** The continentality field is smooth below about a hundred kilometres (three octaves of value noise across
+//! the map) and the plate-base blur smooths everything below a few cells, so the first BR-1 coasts were the level
+//! sets of a smooth ramp: blobs and lozenge-shaped seas, box-counting dimension 1.01-1.08 where eight real coasts
+//! measure 1.01-1.27, most of them above 1.14 (`cartalith-native/docs/evidence/br1-coast-detail-2026-12-13/`). Two things make a window's coast a
+//! coast ([`window_crust`]): the continentality field is read through the margins' own fine warp, so the crust's
+//! outline bends at 320 to 20 km instead of following a lozenge; and fractal relief ([`coast_detail_km`]) is laid on
+//! the continental margin after the blur, so capes, inlets and islands form at every scale down to two cells, and
+//! nowhere else (it fades out inland and in the deep ocean).
+//!
 //! **Must never.** Run for a world map (`world`), whose plates stay `build_plates`' and `assign_plates`' byte for
 //! byte ([`applies`]). Let the grid's resolution decide where a margin falls: the planet and the window are in
 //! kilometres and the grid only samples them at cell centres, so the New World preview and the peak law's proxy grid
 //! see the same window as the full map (`the_window_is_the_same_window_at_any_resolution`).
 
 use cartalith_jsmath::{js_cos, js_round, js_sin};
-use cartalith_noise::{pfbm, pvnoise};
+use cartalith_noise::{pfbm, pvnoise, vnoise};
 use cartalith_rng::Mulberry32;
 use rayon::prelude::*;
 
@@ -106,6 +115,60 @@ pub const PLATE_CRUST_PULL: f64 = 0.5;
 /// and 661-1 656 m); with the shelf, p10 19-99 and 40-74 m (coastal plains) and median 199-548 and 406-722 m, about
 /// the 420.5 m Earth median the hypsometry remap aims at.
 pub const CONTINENT_PER_LAND: f64 = 1.0 / (1.0 - 0.306);
+
+/// Seed offset of the warp the continentality field is read through ([`window_crust`]), so the crust's outline does
+/// not bend in step with the margins (it is the same octaves, [`fine_warp_km`], on its own noise). An arbitrary
+/// constant.
+const CRUST_WARP_SEED: i32 = 733;
+
+/// The coast detail's top octave, km: [`coast_detail_km`] runs from here down to two cells. Labelled judgement: below
+/// the fine warp's 320 km top, so the warp bends the outline and the detail roughens it; the continentality field's
+/// own finest octave is about 120 km on an 800 km map.
+const COAST_DETAIL_TOP_KM: f64 = 160.0;
+/// The coast detail's top-octave amplitude, in the continentality field's units (`[-1, 1]`, before [`window_crust`]'s
+/// re-cut and scale). Labelled judgement, measured 2026-12-13 on five seeds at 800 and 3 200 km (the coast-detail
+/// evidence, sections 2 and 4): 0.3 puts the coast's box-counting dimension at 1.05-1.18 at 800 km and 1.17-1.24 at
+/// 3 200 km, inside the 1.01-1.27 the same ruler reads on eight real coasts at 800 km, against 1.00-1.10 before BR-1
+/// and 1.01-1.08 with BR-1 alone. 0.4 moved it by under 0.02 and added shoals.
+pub const COAST_DETAIL_K: f64 = 0.3;
+/// The coast detail's Hurst exponent: each octave's amplitude is `2^-H` of the one above, so the fine octaves carry
+/// more of the relief than `fbm`'s halving (`H` = 1, whose level sets are smooth curves). Labelled judgement: at 0.6
+/// the 800 km dimension read 1.04-1.10 on three seeds, about 0.02 under 0.5's; 0.5 is Brownian relief, and the
+/// smooth continental ramp the coast sits on keeps the measured dimension well under Brownian's 1.5.
+const COAST_DETAIL_H: f64 = 0.5;
+/// How far the coast detail reaches from the coast, in crust units (the window's crust is in `[-1, 1]`, continental
+/// from 0): full at the coast's own crust level, fading linearly to nothing this far inland or seaward. Labelled
+/// judgement: without the fade the detail pitted flat interiors with sea-level holes and mottled the ocean floor (the
+/// evidence's section 4); a fade of 0.1 inland (full seaward) gave 1.05-1.10 at 800 km.
+const COAST_DETAIL_BAND: f64 = 0.4;
+/// Seed offset of the coast detail's octaves. An arbitrary constant, clear of [`FINE_WARP_SEED`]'s.
+const COAST_DETAIL_SEED: i32 = 6007;
+
+/// Fractal relief at a map position in km, in the continentality field's units: octaves of value noise from
+/// [`COAST_DETAIL_TOP_KM`] halving down to `min_lambda_km`, the top one [`COAST_DETAIL_K`] in amplitude, each next one
+/// `2^-H` of the one above ([`COAST_DETAIL_H`]). Mean zero.
+fn coast_detail_km(x_km: f64, y_km: f64, seed: i32, min_lambda_km: f64) -> f64 {
+    let (mut lambda, mut amp, mut sum, mut o) = (COAST_DETAIL_TOP_KM, COAST_DETAIL_K, 0.0, 0);
+    let fall = 0.5f64.powf(COAST_DETAIL_H);
+    while lambda >= min_lambda_km {
+        sum += amp * (vnoise(x_km / lambda, y_km / lambda, seed.wrapping_add(COAST_DETAIL_SEED + o)) * 2.0 - 1.0);
+        lambda *= 0.5;
+        amp *= fall;
+        o += 1;
+    }
+    sum
+}
+
+/// Bilinear read of a row-major `gw`-wide field at fractional cell `(fx, fy)`, clamped to the field.
+fn bilinear(f: &[f32], gw: usize, fx: f64, fy: f64) -> f64 {
+    let gh = f.len() / gw;
+    let (fx, fy) = (fx.clamp(0.0, (gw - 1) as f64), fy.clamp(0.0, (gh - 1) as f64));
+    let (x0, y0) = ((fx as usize).min(gw.saturating_sub(2)), (fy as usize).min(gh.saturating_sub(2)));
+    let (x1, y1) = ((x0 + 1).min(gw - 1), (y0 + 1).min(gh - 1));
+    let (tx, ty) = (fx - x0 as f64, fy - y0 as f64);
+    let v = |x: usize, y: usize| f[y * gw + x] as f64;
+    (v(x0, y0) * (1.0 - tx) + v(x1, y0) * tx) * (1.0 - ty) + (v(x0, y1) * (1.0 - tx) + v(x1, y1) * tx) * ty
+}
 
 /// Whether a map is a window onto the planet: it does not wrap and is narrower than the planet. A world map, or a
 /// map with no width, is the whole planet (the `build_plates` path).
@@ -342,26 +405,74 @@ pub fn window_plates(gw: usize, gh: usize, map_width_km: f64, seed: i32, n: usiz
     (plates, plate_id)
 }
 
-/// The window's crust per cell, on `build_plates`' World Structure scale ([`crust_base`]: `0.6..1` continental,
-/// negative oceanic): the region's continentality field `cf` plus [`PLATE_CRUST_PULL`] times the cell's plate's own
-/// crust, re-cut so that the share `continentality * CONTINENT_PER_LAND` (at most all) of the cells is continental,
-/// as `generate_continentality_field` cut `cf` at `continentality` (the cut taken exactly, by selection, where the
-/// reference bins a histogram), and scaled back into `[-1, 1]`. So every window holds the archetype's land on
-/// continental crust with a shelf round it ([`CONTINENT_PER_LAND`]), and the coast leans onto the margins where an
-/// oceanic plate meets a continental one.
+/// The window's crust per cell, and the coast's relief, for a `gw`-wide map of `cell_km` cells.
+///
+/// **Crust** (the first vector), on `build_plates`' World Structure scale ([`crust_base`]: `0.6..1` continental,
+/// negative oceanic): the region's continentality field `cf`, read through the margins' fine warp ([`fine_warp_km`],
+/// on its own seed, [`CRUST_WARP_SEED`]) so its outline bends at 320 to 20 km rather than drawing lozenges, plus
+/// [`PLATE_CRUST_PULL`] times the cell's plate's own crust, re-cut so that the share `continentality *
+/// CONTINENT_PER_LAND` (at most all) of the cells is continental, as `generate_continentality_field` cut `cf` at
+/// `continentality` (the cut taken exactly, by selection, where the reference bins a histogram), and scaled back into
+/// `[-1, 1]`. So every window holds the archetype's land on continental crust with a shelf round it
+/// ([`CONTINENT_PER_LAND`]), and the coast leans onto the margins where an oceanic plate meets a continental one.
+///
+/// **Coast relief** (the second vector), in the base field's units, for the caller to add to the base field *after*
+/// its blur (which would erase every octave finer than a few cells): [`coast_detail_km`] at the cell, times `0.4 /
+/// range` (the continental slope of [`crust_base`] over the re-cut's scale, so it reads as crust), times a weight that
+/// is 1 at the coast's crust level and falls to 0 at [`COAST_DETAIL_BAND`] from it either way. The coast's level is the
+/// crust above which the archetype's land share lies (the land is cut from the height field later, by
+/// `apply_world_structure_sea_level`, so this is where the coast would fall on the crust alone). Zero, and never
+/// computed, outside the band: flat interiors and the ocean floor keep the relief they had.
+///
+/// `cell_km` is the map's real cell size (the New World preview passes the full map's width over its own grid); the
+/// detail's octaves stop at two cells, the warp's at four, so a coarse preview reads the same outline less finely.
 #[must_use]
-pub fn window_crust(cf: &[f32], plate_id: &[u16], plates: &[Plate], continentality: f64, ocean_depth: f64) -> Vec<f32> {
-    let v: Vec<f64> = cf.par_iter().zip(plate_id).map(|(&c, &id)| c as f64 + PLATE_CRUST_PULL * plates[id as usize].base).collect();
+#[allow(clippy::too_many_arguments)]
+pub fn window_crust(
+    cf: &[f32],
+    plate_id: &[u16],
+    plates: &[Plate],
+    continentality: f64,
+    ocean_depth: f64,
+    gw: usize,
+    cell_km: f64,
+    seed: i32,
+) -> (Vec<f32>, Vec<f32>) {
+    let at = |i: usize| ((i % gw) as f64 + 0.5, (i / gw) as f64 + 0.5);
+    let v: Vec<f64> = plate_id
+        .par_iter()
+        .enumerate()
+        .map(|(i, &id)| {
+            let (x, y) = at(i);
+            let (dx, dy) = fine_warp_km(x * cell_km, y * cell_km, seed.wrapping_add(CRUST_WARP_SEED), 4.0 * cell_km);
+            bilinear(cf, gw, x - 0.5 + dx / cell_km, y - 0.5 + dy / cell_km) + PLATE_CRUST_PULL * plates[id as usize].base
+        })
+        .collect();
     let n = v.len();
     if n == 0 {
-        return Vec::new();
+        return (Vec::new(), Vec::new());
     }
     let mut sorted = v.clone();
     let share = (continentality * CONTINENT_PER_LAND).min(1.0);
     let k = (((1.0 - share) * n as f64).floor().max(0.0) as usize).min(n - 1);
     let (_, &mut thresh, _) = sorted.select_nth_unstable_by(k, f64::total_cmp);
     let range = v.iter().fold(1e-6f64, |m, &x| m.max((x - thresh).abs()));
-    v.par_iter().map(|&x| crust_base((x - thresh) / range, ocean_depth) as f32).collect()
+    let kc = (((1.0 - continentality) * n as f64).floor().max(0.0) as usize).min(n - 1);
+    let (_, &mut coast_v, _) = sorted.select_nth_unstable_by(kc, f64::total_cmp);
+    let coast_c = (coast_v - thresh) / range;
+    let relief = v
+        .par_iter()
+        .enumerate()
+        .map(|(i, &x)| {
+            let w = 1.0 - ((x - thresh) / range - coast_c).abs() / COAST_DETAIL_BAND;
+            if w <= 0.0 {
+                return 0.0;
+            }
+            let (cx, cy) = at(i);
+            (w * 0.4 * coast_detail_km(cx * cell_km, cy * cell_km, seed, 2.0 * cell_km) / range) as f32
+        })
+        .collect();
+    (v.par_iter().map(|&x| crust_base((x - thresh) / range, ocean_depth) as f32).collect(), relief)
 }
 
 /// Erosion resistance from per-cell crust and tectonic age: `compute_resistance`'s formula
@@ -451,13 +562,49 @@ mod tests {
         let id: Vec<u16> = (0..gw * gh).map(|i| u16::from(i % gw >= 50)).collect();
         // A slope along y, plus a hair along x so no two cells tie at the cut.
         let cf: Vec<f32> = (0..gw * gh).map(|i| ((i / gw) as f32 / gh as f32) * 1.2 - 0.6 + (i % gw) as f32 * 1e-5).collect();
-        let crust = window_crust(&cf, &id, &plates, 0.2, 0.6);
+        let (crust, _) = window_crust(&cf, &id, &plates, 0.2, 0.6, gw, 8.0, 12345);
         let land = crust.iter().filter(|&&c| c >= 0.0).count();
         // 4 000 - floor((1 - 0.2 / 0.694) * 4 000) = 4 000 - 2 847, with 0.694 = 1 - 0.306 (Cogley 1984).
         assert_eq!(land, 1153, "the archetype's land share plus its shelf");
         let right = crust.iter().enumerate().filter(|&(i, &c)| c >= 0.0 && i % gw >= 50).count();
         assert_eq!(right, land, "every continental cell on the continental plate");
         assert!(crust.iter().all(|&c| (-1.0..=1.0).contains(&c)), "crust_base's scale");
+    }
+
+    /// Protects: the crust's outline is not the continentality field's own (the lozenges of the first BR-1 frames): the
+    /// field is read through the fine warp, so a field whose continental edge is a straight line across the map gives
+    /// a crust whose edge wanders by several cells (an 800 km map, 8 km cells, one plate). MUTATION: reading the field
+    /// at the cell itself (`dx`, `dy` dropped from the bilinear read) leaves the edge on one row and turns this red.
+    #[test]
+    fn the_crust_outline_bends_with_the_margins() {
+        let (gw, gh) = (100usize, 64usize);
+        let plates = [Plate { x: 50.0, y: 32.0, vx: 0.0, vy: 0.0, base: 0.8 }];
+        let id = vec![0u16; gw * gh];
+        // Continental below row 32, a smooth slope across it: the field's own edge is the line y = 32.
+        let cf: Vec<f32> = (0..gw * gh).map(|i| ((i / gw) as f32 - 31.5) / 32.0).collect();
+        let (crust, _) = window_crust(&cf, &id, &plates, 0.35, 0.6, gw, 8.0, 12345);
+        let edge: Vec<usize> = (0..gw).map(|x| (0..gh).find(|&y| crust[y * gw + x] >= 0.0).unwrap_or(gh)).collect();
+        let (lo, hi) = (edge.iter().min().copied().unwrap_or(0), edge.iter().max().copied().unwrap_or(0));
+        assert!(hi - lo >= 4, "the continental edge must bend: rows {lo}..{hi}");
+    }
+
+    /// Protects: the coast relief sits at the coast and nowhere else. A map whose crust climbs steadily from deep ocean
+    /// to continental interior (a y-slope): the relief is non-zero on the row at the coast's crust level (the
+    /// archetype's land share, 0.3, from the top) and exactly zero on the first rows (deep ocean) and the last (the
+    /// interior). MUTATION: `COAST_DETAIL_BAND` 4.0 puts relief on the interior's rows; `COAST_DETAIL_K` 0.0 leaves the
+    /// coast's row flat.
+    #[test]
+    fn the_coast_relief_lives_at_the_coast() {
+        let (gw, gh) = (100usize, 100usize);
+        let plates = [Plate { x: 50.0, y: 50.0, vx: 0.0, vy: 0.0, base: 0.8 }];
+        let id = vec![0u16; gw * gh];
+        let cf: Vec<f32> = (0..gw * gh).map(|i| ((i / gw) as f32 - 49.5) / 50.0).collect();
+        let (_, relief) = window_crust(&cf, &id, &plates, 0.3, 0.6, gw, 8.0, 12345);
+        let row = |y: usize| relief[y * gw..(y + 1) * gw].iter().map(|r| r.abs()).fold(0.0f32, f32::max);
+        // The land share is the top 0.3 of the rows: the coast's level is near row 70.
+        assert!(row(70) > 1e-3, "relief at the coast: {}", row(70));
+        assert_eq!(row(2), 0.0, "deep ocean keeps its floor");
+        assert_eq!(row(98), 0.0, "the interior keeps its relief");
     }
 
     /// Protects: with a crust field, `compute_stress_typed` types a margin by the crust of the two cells it joins, so

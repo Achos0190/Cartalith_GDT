@@ -3716,10 +3716,16 @@ pub(crate) fn tectonic_substrate(
     // CPU on the 6T (648 against 570 ms), and a GPU stage on some devices only
     // would make two worlds again.
     // In a window the margins are typed by the crust they cross (one plate there
-    // spans continent and ocean); `None` is `compute_stress` exactly.
-    let window_crust = window_cf.map(|(ocean_depth, cf)| {
-        cartalith_terrain::planet_window::window_crust(cf, &plate_id, &plates, p.world_structure.continentality, ocean_depth)
-    });
+    // spans continent and ocean); `None` is `compute_stress` exactly. The
+    // window also returns its coast relief, laid on the base field after the
+    // blur below (`planet_window::window_crust`; the BR-1 coast fix, 2026-12-13).
+    let (window_crust, coast_relief) = match window_cf.map(|(ocean_depth, cf)| {
+        let cell_km = window_km / gw as f64;
+        cartalith_terrain::planet_window::window_crust(cf, &plate_id, &plates, p.world_structure.continentality, ocean_depth, gw, cell_km, p.tect.seed)
+    }) {
+        Some((crust, relief)) => (Some(crust), Some(relief)),
+        None => (None, None),
+    };
     let stress = cartalith_terrain::compute_stress_typed(gw, gh, world, &plate_id, &plates, tect_vel, p.tect.blur_r, window_crust.as_deref());
 
     // Flexure is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
@@ -3746,6 +3752,15 @@ pub(crate) fn tectonic_substrate(
         }
     } else {
         gauss_blur(&base_raw, base_blur_r, gw, gh, world)
+    };
+
+    // BR-1's coast (`planet_window::window_crust`): the window's coast relief
+    // goes on after the blur, which would otherwise erase every octave finer
+    // than a few cells and leave the coast the level set of a smooth ramp.
+    // Outside a window there is none and the base field is the blur's.
+    let base_field = match coast_relief {
+        Some(relief) => base_field.iter().zip(&relief).map(|(&b, &r)| b + r).collect(),
+        None => base_field,
     };
 
     let age_field = build_age_field(gw, gh, &stress.boundary_mask);
