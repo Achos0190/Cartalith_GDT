@@ -2941,3 +2941,15 @@ Owner, 2026-12-12, after the build (`6a667516`): older sea lanes re-routing when
 1. **Longship party range: "Wider, 6–40"** (asked whether to keep the 12–30 built in `8805654d`). `LONGSHIP_PARTY_MIN` 6, `LONGSHIP_PARTY_MAX` 40.
 2. **Multi-ridge belts (MRB-2, `96dc7516`, held off; Q2):** shown before/after frames at x4 for an 800 km map and a 40 075 km world, the owner answered *"I'd like you to study real world maps because this doesn't look like anything."* So MRB-2 stays off; the next step is a study of real collisional mountain belts (relief, ridge count and spacing, belt width, how they read on real maps and DEMs) set against the port's frames, before any belt is switched on. Neither the reference's v2.36 shape nor a size gate is accepted as the answer yet.
 3. **Zoom step 3 (bake settled layers): "Build it anyway"**, though step 2 (`ec11fa81`) met the bar — for headroom on slower devices.
+
+## Ruling KC: mountain belts after the realism study (owner, 2026-12-13)
+
+Answering `MOUNTAIN_BELT_REALISM_STUDY.md` §8 (commit `7a1c11e7`), shown its real-vs-port sheets:
+
+- **D1, planform: "Window onto a planet".** A region map is a cut-out of a planet-scale plate layout, so an 800 km window sees only the margins that cross it. Accepted that this changes every World Structure region world (§7p, behind a switch per the usual practice).
+- **D2, belt types: "2, but generative on tectonics".** Belts are typed (fold belt with plateau, narrow fold belt with high core, belt over subduction, and so on), but the type is **not picked from a list**: it emerges from the margin's own tectonics (convergence rate and angle, continental vs oceanic plates, margin age, etc.).
+- **D3, MRB-2: "Remove it".** The v2.36 thrust-sheet belt (`96dc7516`, `tect.thrust_sheet_belt`) is deleted, code, switch and tests; MRB-1 (the junction fix) stays.
+- **D4, Classic worlds: "Later".** Only after the World Structure version is accepted.
+- **D5, the bars:** not asked separately; the study's §7.2 bars stand as the acceptance test unless the owner says otherwise.
+
+Per Ruling KB and the owner's 2026-12-13 word, this work is done **before the refactor**.
