@@ -358,16 +358,52 @@ pub fn window_centre(planet: &[Plate], seed: i32, warp: f64, map_w_km: f64, map_
     (cx, cy)
 }
 
-/// The map's plates and its per-cell plate map, for a `gw` x `gh` map `map_width_km` wide that is a window onto the
-/// planet: `n` plates laid out by [`planet_plates`] on the planet, the window placed by [`window_centre`], and each
-/// cell given the plate nearest its warped planet position (x wrapped round the planet, as `assign_plates` wraps a
-/// world map). The plates come back in the map's cells (most of their centres lie far outside the map), with their
-/// planet velocities and crust, so `compute_stress` and every later reader take them as before.
+/// **Where a map lies on the planet**, in planet kilometres: x east from the date line (unwrapped: a window may run
+/// past it), y south from the north pole, both in the frame the planet layout ([`planet_plates`]) and the foreland
+/// column (`crate::foreland`, LB-1) are written in. A window's frame comes from [`window_plates`]; a world map's is
+/// [`PlanetFrame::world`].
+///
+/// Why: LB-1's column is a function of planet km (study bar LB-B6), so every map must say where its cells are on the
+/// planet; the window's own placement ([`window_centre`]) was internal to [`window_plates`] until 2026-12-13.
+///
+/// Must never be built from a grid index alone: two grids of one map (the New World preview's and the full map's)
+/// must give the same planet km for the same place, which `km` does by working from the cell centre in km.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PlanetFrame {
+    /// Planet km of the map's left edge (x of cell column 0's left side).
+    pub x0_km: f64,
+    /// Planet km of the map's top edge.
+    pub y0_km: f64,
+    /// The map's cell size, km.
+    pub cell_km: f64,
+}
+
+impl PlanetFrame {
+    /// A world map's frame: the map is the planet, the date line at its left edge and the north pole at its top.
+    /// `map_width_km / gw` is its cell size. A wrapping map narrower than [`PLANET_KM`] would read a seam where it
+    /// wraps (the column wraps at the planet's width, not the map's); the app's world maps are the planet's width.
+    #[must_use]
+    pub fn world(map_width_km: f64, gw: usize) -> Self {
+        Self { x0_km: 0.0, y0_km: 0.0, cell_km: map_width_km / gw.max(1) as f64 }
+    }
+
+    /// Planet km of cell `(x, y)`'s centre.
+    #[must_use]
+    pub fn km(&self, x: usize, y: usize) -> (f64, f64) {
+        (self.x0_km + (x as f64 + 0.5) * self.cell_km, self.y0_km + (y as f64 + 0.5) * self.cell_km)
+    }
+}
+
+/// The map's plates, its per-cell plate map and its [`PlanetFrame`], for a `gw` x `gh` map `map_width_km` wide that is
+/// a window onto the planet: `n` plates laid out by [`planet_plates`] on the planet, the window placed by
+/// [`window_centre`], and each cell given the plate nearest its warped planet position (x wrapped round the planet, as
+/// `assign_plates` wraps a world map). The plates come back in the map's cells (most of their centres lie far outside
+/// the map), with their planet velocities and crust, so `compute_stress` and every later reader take them as before.
 ///
 /// `map_width_km` is the map's real width, whatever grid samples it (the New World preview passes the full map's).
 /// Never called for a world map ([`applies`]).
 #[must_use]
-pub fn window_plates(gw: usize, gh: usize, map_width_km: f64, seed: i32, n: usize, lloyd: usize, warp: f64) -> (Vec<Plate>, Vec<u16>) {
+pub fn window_plates(gw: usize, gh: usize, map_width_km: f64, seed: i32, n: usize, lloyd: usize, warp: f64) -> (Vec<Plate>, Vec<u16>, PlanetFrame) {
     let cell_km = map_width_km / gw as f64;
     let planet = planet_plates(seed, n, lloyd);
     let (cx, cy) = window_centre(&planet, seed, warp, map_width_km, cell_km * gh as f64);
@@ -402,7 +438,8 @@ pub fn window_plates(gw: usize, gh: usize, map_width_km: f64, seed: i32, n: usiz
         .iter()
         .map(|pl| Plate { x: (wrap_dx(pl.x - cx) + hw) / s - 0.5, y: (pl.y - cy + hh) / s - 0.5, ..*pl })
         .collect();
-    (plates, plate_id)
+    let ckm = planet_cell_km();
+    (plates, plate_id, PlanetFrame { x0_km: (cx - hw) * ckm, y0_km: (cy - hh) * ckm, cell_km })
 }
 
 /// The window's crust per cell, and the coast's relief, for a `gw`-wide map of `cell_km` cells.
@@ -500,12 +537,23 @@ mod tests {
     /// Protects: the window's plates are the planet's, re-expressed in map cells, and the map's plate map does not
     /// depend on the grid that samples it (the New World preview and the peak law's proxy grid see the same window):
     /// a 256-wide and a 512-wide grid of one 800 km map agree on the plate under every coarse cell but those beside a
-    /// margin. MUTATION: reading the warp at the cell's index instead of its planet position (`l.at(x, y)`) moves
-    /// every margin with the grid and turns this red.
+    /// margin; and the window's [`PlanetFrame`] is the same on both grids and puts each plate at its planet km.
+    /// MUTATION: reading the warp at the cell's index instead of its planet position (`l.at(x, y)`) moves every margin
+    /// with the grid and turns this red; a frame at the window's centre (`x0_km: cx * ckm`) misplaces the plates.
     #[test]
     fn the_window_is_the_same_window_at_any_resolution() {
-        let (pa, ida) = window_plates(256, 164, 800.0, 12345, 16, 1, 0.45);
-        let (pb, idb) = window_plates(512, 328, 800.0, 12345, 16, 1, 0.45);
+        let (pa, ida, fa) = window_plates(256, 164, 800.0, 12345, 16, 1, 0.45);
+        let (pb, idb, fb) = window_plates(512, 328, 800.0, 12345, 16, 1, 0.45);
+        // One map, two grids: the same frame edges, half the cell size.
+        assert_eq!((fa.x0_km, fa.y0_km), (fb.x0_km, fb.y0_km));
+        assert!((fa.cell_km - 2.0 * fb.cell_km).abs() < 1e-12);
+        // The frame puts each plate where the planet has it: map position to planet km, round the planet.
+        let ckm = planet_cell_km();
+        for (a, q) in pa.iter().zip(&planet_plates(12345, 16, 1)) {
+            let dx = (fa.x0_km + (a.x + 0.5) * fa.cell_km - q.x * ckm).rem_euclid(PLANET_KM);
+            assert!(dx.min(PLANET_KM - dx) < 1e-6, "{a:?} {q:?} {fa:?}");
+            assert!((fa.y0_km + (a.y + 0.5) * fa.cell_km - q.y * ckm).abs() < 1e-6, "{a:?} {q:?} {fa:?}");
+        }
         assert_eq!(pa.len(), 16);
         for (a, b) in pa.iter().zip(&pb) {
             // The same planet plate on half-size cells: its distance from the map's middle doubles.
@@ -538,7 +586,7 @@ mod tests {
     #[test]
     fn an_800_km_window_sees_one_or_two_margins() {
         for seed in [12345, 31337, 4242, 810621, 71077345] {
-            let (_, id) = window_plates(256, 164, 800.0, seed, 16, 1, 0.45);
+            let (_, id, _) = window_plates(256, 164, 800.0, seed, 16, 1, 0.45);
             let mut seen = id.clone();
             seen.sort_unstable();
             seen.dedup();

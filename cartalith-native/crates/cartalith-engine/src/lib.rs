@@ -3411,7 +3411,8 @@ pub fn collision_energy_cm_yr(p: &WorldParams) -> f64 {
     // BR-1: a window's plates are the planet's, the same window at any grid
     // (`planet_window::window_plates`); the closing speeds read no crust.
     let (plates, id) = if planet_window_on(p, p.map_width_km) {
-        cartalith_terrain::planet_window::window_plates(gw, gh, p.map_width_km, p.tect.seed, plates_n, p.tect.lloyd, p.tect.warp)
+        let (plates, id, _) = cartalith_terrain::planet_window::window_plates(gw, gh, p.map_width_km, p.tect.seed, plates_n, p.tect.lloyd, p.tect.warp);
+        (plates, id)
     } else {
         let cf = p.world_structure.enabled.then(|| {
             generate_continentality_field(gw, gh, p.world, p.tect.seed, p.world_structure.continentality, p.world_structure.fragmentation)
@@ -3677,7 +3678,7 @@ pub(crate) fn tectonic_substrate(
         .map(|ws| (ws.ocean_depth, ws.continental_field))
         .filter(|_| planet_window_on(p, window_km));
     let (plates, window_id) = if window_cf.is_some() {
-        let (plates, id) = cartalith_terrain::planet_window::window_plates(gw, gh, window_km, p.tect.seed, tect_plates, p.tect.lloyd, p.tect.warp);
+        let (plates, id, _) = cartalith_terrain::planet_window::window_plates(gw, gh, window_km, p.tect.seed, tect_plates, p.tect.lloyd, p.tect.warp);
         (plates, Some(id))
     } else {
         (build_plates(gw, gh, p.tect.seed as u32, tect_plates, p.tect.lloyd, world, world_structure_arg), None)

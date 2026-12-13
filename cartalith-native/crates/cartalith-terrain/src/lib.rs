@@ -16,6 +16,7 @@ pub mod center;
 pub mod edifice_furrows;
 pub mod edifice_pits;
 pub mod fjord;
+pub mod foreland;
 pub mod geology;
 pub mod hypsometry;
 pub mod orogen;

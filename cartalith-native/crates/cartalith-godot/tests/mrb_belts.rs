@@ -517,6 +517,126 @@ fn measure_multi_ridge_belts() {
     }
 }
 
+/// Where a world's cells lie on the planet (LB-1): a window's frame from `window_plates` (the planet layout it is cut
+/// from), a world map's the planet itself.
+fn frame_of(p: &WorldParams) -> cartalith_terrain::planet_window::PlanetFrame {
+    if p.world {
+        cartalith_terrain::planet_window::PlanetFrame::world(p.map_width_km, p.gw)
+    } else {
+        cartalith_terrain::planet_window::window_plates(p.gw, p.gh, p.map_width_km, p.tect.seed, p.tect.plates, p.tect.lloyd, p.tect.warp).2
+    }
+}
+
+/// Protects: nothing (an `#[ignore]`d measurement): **LB-1's foreland column** (`cartalith_terrain::foreland`, owner
+/// Ruling KE) on the app's worlds, the input of `docs/evidence/belt-column-lb1-2026-12-13/`. Arm `w1` (BR-1 on).
+///
+/// - **LB-B1** (`MOUNTAIN_BELT_REALISM_STUDY.md` section 10.5), on the 40 075 km world: along every collision margin
+///   of the traced graph, the runs of one segment (cut by the polyline's ends excluded), their length in km (median,
+///   p25-p75, and the share in 200-600 km), the changes of cover class or detachment per 1 000 km, and the share of
+///   collision-margin length on salt (Ruling KE LD2: about 0.3), on a craton's cover (basement), and thick cover.
+/// - **LB-B6**, an 800 km and a 3 200 km window of one seed: each margin cell of the 800 km window is matched to the
+///   3 200 km window's margin cell nearest it in planet km; prints the share matched within 3 km and, of those, the
+///   share whose column (read at each window's own cell) is the same segment. Both windows are cut from one planet,
+///   so a margin they share must read one column.
+///
+/// Run: `cargo test --release -p cartalith-godot --test mrb_belts measure_foreland_column -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn measure_foreland_column() {
+    use cartalith_terrain::foreland::{column_at, Detachment};
+    let seeds: Vec<i32> = std::env::var("MRB_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| SEEDS.to_vec());
+    for &seed in &seeds {
+        // LB-B1 on the planet world.
+        let p = world_params(seed, 40_075.0, 2048, 1024, true, "w1");
+        let ws = cartalith_engine::generate_terrain(&p);
+        let fr = frame_of(&p);
+        let mut graph = trace_boundaries(&ws.boundary_mask, p.gw, p.gh, true);
+        tag_boundary_types(&mut graph, &ws.boundary_type, p.gw);
+        let (mut total, mut salt, mut base, mut thick, mut changes) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0usize);
+        let mut runs: Vec<f64> = Vec::new();
+        for pl in graph.polylines.iter().filter(|q| q.kind == btype::COLLISION && q.pts.len() >= 2) {
+            let col = |k: usize| {
+                let (x, y) = fr.km(pl.pts[k].0, pl.pts[k].1);
+                column_at(x, y, seed)
+            };
+            let mut prev = col(0);
+            let (mut run, mut first) = (0.0f64, true);
+            for k in 1..pl.pts.len() {
+                let (a, b) = (pl.pts[k - 1], pl.pts[k]);
+                let step = ((a.0 as f64 - b.0 as f64).hypot(a.1 as f64 - b.1 as f64)).min(1.5) * fr.cell_km;
+                let c = col(k);
+                total += step;
+                salt += if c.detachment == Detachment::Salt { step } else { 0.0 };
+                base += if c.detachment == Detachment::Basement { step } else { 0.0 };
+                thick += if c.thick { step } else { 0.0 };
+                run += step;
+                if c.segment != prev.segment {
+                    if !first {
+                        runs.push(run);
+                    }
+                    first = false;
+                    run = 0.0;
+                    changes += usize::from(c.thick != prev.thick || c.detachment != prev.detachment);
+                }
+                prev = c;
+            }
+        }
+        runs.sort_by(f64::total_cmp);
+        let q = |t: f64| runs.get(((runs.len() as f64 - 1.0) * t) as usize).copied().unwrap_or(f64::NAN);
+        let inside = runs.iter().filter(|&&r| (200.0..=600.0).contains(&r)).count() as f64 / runs.len().max(1) as f64;
+        println!(
+            "LB1 world40k s{seed}: collision margin {total:.0} km, {} whole segments, length median {:.0} km (p25 {:.0}, p75 {:.0}), {inside:.2} in 200-600 km | {:.2} class or detachment changes per 1 000 km | salt {:.3}, basement {:.3}, thick {:.3} of the length",
+            runs.len(),
+            q(0.5),
+            q(0.25),
+            q(0.75),
+            1000.0 * changes as f64 / total.max(1e-9),
+            salt / total.max(1e-9),
+            base / total.max(1e-9),
+            thick / total.max(1e-9)
+        );
+        // LB-B6: an 800 km and a 3 200 km window of the same seed.
+        let margin_cells = |p: &WorldParams| {
+            let ws = cartalith_engine::generate_terrain(p);
+            let fr = frame_of(p);
+            let cells: Vec<(f64, f64)> =
+                (0..p.gw * p.gh).filter(|&i| ws.boundary_mask[i] != 0).map(|i| fr.km(i % p.gw, i / p.gw)).collect();
+            cells
+        };
+        let a = margin_cells(&world_params(seed, 800.0, 2048, 1311, false, "w1"));
+        let b = margin_cells(&world_params(seed, 3200.0, 2048, 1311, false, "w1"));
+        // A coarse bucket grid over the 3 200 km window's cells, 10 km buckets.
+        let mut grid: HashMap<(i64, i64), Vec<(f64, f64)>> = HashMap::new();
+        for &(x, y) in &b {
+            grid.entry(((x / 10.0).floor() as i64, (y / 10.0).floor() as i64)).or_default().push((x, y));
+        }
+        let (mut matched, mut same) = (0usize, 0usize);
+        for &(x, y) in &a {
+            let (gx, gy) = ((x / 10.0).floor() as i64, (y / 10.0).floor() as i64);
+            let mut best = (f64::INFINITY, (0.0, 0.0));
+            for dy in -1..=1 {
+                for dx in -1..=1 {
+                    for &(bx, by) in grid.get(&(gx + dx, gy + dy)).map(Vec::as_slice).unwrap_or(&[]) {
+                        let d = (bx - x).hypot(by - y);
+                        if d < best.0 {
+                            best = (d, (bx, by));
+                        }
+                    }
+                }
+            }
+            if best.0 <= 3.0 {
+                matched += 1;
+                same += usize::from(column_at(x, y, seed).segment == column_at(best.1 .0, best.1 .1, seed).segment);
+            }
+        }
+        println!(
+            "LB1 window s{seed}: 800 km margin cells {}, matched within 3 km in the 3 200 km window {:.3}, same segment {:.4} of those",
+            a.len(),
+            matched as f64 / a.len().max(1) as f64,
+            same as f64 / matched.max(1) as f64
+        );
+    }
+}
 /// Writes an RGB PNG with the `png` crate (already a dependency).
 fn write_png(path: &std::path::Path, w: usize, h: usize, rgb: &[u8]) {
     let f = std::io::BufWriter::new(std::fs::File::create(path).expect("create png"));

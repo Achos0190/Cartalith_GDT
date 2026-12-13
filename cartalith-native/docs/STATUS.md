@@ -1019,6 +1019,22 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### Belt lithology LB-1: the foreland column per margin segment (2026-12-13)
+
+- **What.** Owner Ruling KE (LD1-LD3). `cartalith_terrain::foreland`: the rock column a mountain belt and
+  `build_geology` will read, as a pure function of planet km and the seed: patches about 460 km across
+  (`segment_at`), each with thick (8-12 km) or thin (1-5 km) cover alternating across the planet, a detachment
+  (salt, shale, or a craton's cover under 2 km; salt weighted to 10-35 degrees, about 0.3 of the planet) and a
+  competent-layer thickness of 0.19-0.44 km (`column_at`; `factors_at` blends patch edges over about 80 km).
+  `planet_window::PlanetFrame` says where a map lies on the planet; `window_plates` returns it. Read by nothing in
+  generation yet (BR-2 and LB-4 read it); no switch, no world moved.
+- **Measured** (five seeds, the 40 075 km world and 800 and 3 200 km windows,
+  `cartalith-native/docs/evidence/belt-column-lb1-2026-12-13/`): LB-B1 segment runs along the collision margins
+  median 334-425 km and 2.19-2.33 changes of cover class or detachment per 1 000 km (bars 200-600 km and 1-3) on
+  5 of 5; salt 0.21-0.43 of collision-margin length (mean 0.31; 71077345's margins lie mostly inside the salt band);
+  LB-B6 by construction, and on the app's worlds 0.995-0.9996 of the 800 km window's margin cells read the 3 200 km
+  window's segment at the same planet km (within a 3 km matching tolerance). Eight named mutants red.
+
 ### The Pad's 2026-12-13 findings, fixed off-device (2026-12-13)
 
 Evidence: `cartalith-native/docs/evidence/pad-lag-2026-12-13/README.md`; drive `tools/pad_lag_drive.gd` (the real shell,
