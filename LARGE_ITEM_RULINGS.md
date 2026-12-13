@@ -2953,3 +2953,7 @@ Answering `MOUNTAIN_BELT_REALISM_STUDY.md` §8 (commit `7a1c11e7`), shown its re
 - **D5, the bars:** not asked separately; the study's §7.2 bars stand as the acceptance test unless the owner says otherwise.
 
 Per Ruling KB and the owner's 2026-12-13 word, this work is done **before the refactor**.
+
+## Ruling KD: 3D overlays after the refactor (owner, 2026-12-13)
+
+Asked whether the 3D view gets all labels, pins and the rest: *"If not we can add it after the refractor."* None is drawn in 3D today (3D-6 is unbuilt), so **3D-6, overlays, moves to after the refactor**, and it now covers everything the 2D map draws on top of the terrain: labels, settlement and icon billboards, user pins, landmarks, roads, borders, sea lanes and journey routes, and the graticule. 3D-4's remainder, 3D-5, 3D-7 and 3D-8 stay before the refactor.
