@@ -10347,6 +10347,15 @@ func _draw_manual_route_segment(points: PackedVector2Array, start: int, end: int
 ## redraw, and every one of them was re-submitted by the renderer every frame
 ## after it. The dashes, their endpoints, width, colour and antialiasing are the
 ## same; `_zoomcost_probe --shots` before and after is the check.
+##
+## **That one call was still nine canvas primitives per dash** (Ruling JY item 1, step 2,
+## 2026-12-13): Godot 4.7's `canvas_item_add_multiline` with a width calls
+## `canvas_item_add_line` once per dash, and an antialiased line is a core quad plus four
+## feather edges and four feather corners, each re-encoded into the GLES3 instance buffer
+## on every frame. At zoom 3.65 (seed 24601, 2048 x 1311) the village connectors' dashes
+## raised the frame's objects-in-frame counter from about 166 000 to 309 000, and they are
+## what made notch 7's 30-42 ms frames (STATUS "Ruling JY item 1, step 2"). So the dashes now go out through `_add_aa_lines`, the
+## same triangles in ONE polygon command per call (see its note).
 func _draw_dashed_polyline(points: PackedVector2Array, color: Color, width: float, dash_len: float, gap_len: float = -1.0, start_phase: float = 0.0) -> void:
 	if gap_len < 0.0:
 		gap_len = dash_len
@@ -10382,7 +10391,115 @@ func _draw_dashed_polyline(points: PackedVector2Array, color: Color, width: floa
 			traveled += step
 			phase += step
 	if not dashes.is_empty():
-		_cv.draw_multiline(dashes, color, width, true)
+		_add_aa_lines(dashes, color, width)
+
+
+## Godot 4.7's `FEATHER_SIZE` (`servers/rendering/renderer_canvas_cull.h`): the width of
+## an antialiased line's feather, in the line's own units. Read from the engine source of
+## the shipped version, not tuned; `_add_aa_lines` must match the engine exactly.
+const AA_FEATHER := 1.25
+## `CMP_EPSILON` (`core/math/math_defs.h`), used by the engine's width compensation.
+const AA_CMP_EPSILON := 0.00001
+## Scratch for `_f32` / `_half`: one float32 and two bytes.
+var _f32_buf := PackedFloat32Array([0.0])
+var _half_buf := PackedByteArray([0, 0])
+
+
+## `x` rounded to float32, which is what the engine computes in (`real_t`, `float`).
+func _f32(x: float) -> float:
+	_f32_buf[0] = x
+	return _f32_buf[0]
+
+
+## `c` with each channel rounded through a half float, as the GLES3 renderer packs a
+## primitive's vertex colour (`Math::make_half_float`, `rasterizer_canvas_gles3.cpp`'s
+## `TYPE_PRIMITIVE`); `encode_half` is that same function. A polygon keeps float
+## colours, so without this a feather's alpha could land one 8-bit step away.
+func _half(c: Color) -> Color:
+	var o := Color()
+	for i in 4:
+		_half_buf.encode_half(0, c[i])
+		o[i] = _half_buf.decode_half(0)
+	return o
+
+
+## **What `draw_multiline(points, color, width, true)` draws, as one polygon command.**
+## Ruling JY item 1, step 2 (2026-12-13): the engine turns each pair into an antialiased
+## `canvas_item_add_line` (`renderer_canvas_cull.cpp`, Godot 4.7.2), i.e. NINE
+## `CommandPrimitive` quads -- the core, the left, right, top and bottom feathers and the
+## four corner feathers -- and the GLES3 renderer re-encodes every one of them into its
+## instance buffer each frame, two triangles each. This builds the very same quads, in the
+## same order and with the same corners, colours and split (`0,1,2` then `0,2,3`), into one
+## `canvas_item_add_triangle_array`, whose vertices live in a GPU buffer and cost one draw
+## a frame. The timings and the settled-frame diffs against the per-dash path are in STATUS
+## "Ruling JY item 1, step 2" and its evidence folder.
+##
+## Must stay a copy of the engine's arithmetic, step for step, in float32 (`_f32`), and
+## of its half-float colours (`_half`): any change here is a visible change. A Godot
+## upgrade that changes `canvas_item_add_line` must be re-diffed (`_zoomcost_probe
+## --shots` against `draw_multiline`). `width` must be > 0 (every caller's is).
+func _add_aa_lines(pts: PackedVector2Array, color: Color, width: float) -> void:
+	var n := pts.size() >> 1
+	if n == 0:
+		return
+	var w := _f32(width)
+	## `canvas_item_get_compensated_antialiasing_width`.
+	if w <= AA_FEATHER * 2.0 + AA_CMP_EPSILON:
+		w = _f32(w * 0.5)
+	elif w <= AA_FEATHER * 4.0 + AA_CMP_EPSILON:
+		## `Math::remap(w, 2F, 4F, w*0.5, w - F*0.5)`, each step in float32.
+		var o0 := _f32(w * 0.5)
+		var o1 := _f32(w - _f32(AA_FEATHER * 0.5))
+		w = _f32(o0 + _f32(_f32(o1 - o0) * _f32(_f32(w - AA_FEATHER * 2.0) / _f32(AA_FEATHER * 2.0))))
+	else:
+		w = _f32(w - _f32(AA_FEATHER * 0.5))
+	var bsize := AA_FEATHER
+	if w < 1.0:
+		bsize = _f32(bsize * w)
+	var col := _half(color)
+	var clear := _half(Color(color, 0.0))
+	var vp := PackedVector2Array()
+	vp.resize(n * 36)
+	var vc := PackedColorArray()
+	vc.resize(n * 36)
+	vc.fill(clear)
+	var idx := PackedInt32Array()
+	idx.resize(n * 54)
+	var k := 0
+	for v in range(0, n * 36, 4):
+		idx[k] = v; idx[k + 1] = v + 1; idx[k + 2] = v + 2
+		idx[k + 3] = v; idx[k + 4] = v + 2; idx[k + 5] = v + 3
+		k += 6
+	var v := 0
+	for i in n:
+		var a := pts[i * 2]
+		var b := pts[i * 2 + 1]
+		var diff := a - b
+		var dir := diff.orthogonal().normalized()
+		var t := dir * w * 0.5
+		var bl := a + t
+		var br := a - t
+		var el := b + t
+		var er := b - t
+		var bo := dir * bsize
+		var b2 := diff.normalized() * bsize
+		## The nine quads in the engine's order; colours: the core all opaque, an edge
+		## opaque at its corners 0 and 3, a corner only at 0 (the rest stay `clear`).
+		vp[v] = bl; vp[v + 1] = br; vp[v + 2] = er; vp[v + 3] = el
+		vc[v] = col; vc[v + 1] = col; vc[v + 2] = col; vc[v + 3] = col
+		vp[v + 4] = bl; vp[v + 5] = bl + bo; vp[v + 6] = el + bo; vp[v + 7] = el
+		vp[v + 8] = br; vp[v + 9] = br - bo; vp[v + 10] = er - bo; vp[v + 11] = er
+		vp[v + 12] = bl; vp[v + 13] = bl + b2; vp[v + 14] = br + b2; vp[v + 15] = br
+		vp[v + 16] = el; vp[v + 17] = el - b2; vp[v + 18] = er - b2; vp[v + 19] = er
+		for e in range(v + 4, v + 20, 4):
+			vc[e] = col; vc[e + 3] = col
+		vp[v + 20] = bl; vp[v + 21] = bl + b2; vp[v + 22] = bl + bo + b2; vp[v + 23] = bl + bo
+		vp[v + 24] = br; vp[v + 25] = br + b2; vp[v + 26] = br - bo + b2; vp[v + 27] = br - bo
+		vp[v + 28] = el; vp[v + 29] = el - b2; vp[v + 30] = el + bo - b2; vp[v + 31] = el + bo
+		vp[v + 32] = er; vp[v + 33] = er - b2; vp[v + 34] = er - bo - b2; vp[v + 35] = er - bo
+		vc[v + 20] = col; vc[v + 24] = col; vc[v + 28] = col; vc[v + 32] = col
+		v += 36
+	RenderingServer.canvas_item_add_triangle_array(_cv.get_canvas_item(), idx, vp, vc)
 
 
 ## Hover card for a settlement: name and kind, population (`_format_pop`) and the

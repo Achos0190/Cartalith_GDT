@@ -1,0 +1,7 @@
+base sd2 --shots: exit 0  |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+aa sd2 --shots: exit 0  |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+base sd3 --shots: exit 0  |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+base p1 --shots --vp 1080x2340 --force-touch: exit 0  |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+aa p1 --shots --vp 1080x2340 --force-touch: exit 0  |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+base p2 --shots --vp 1080x2340 --force-touch: exit 0  |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+DRIVE1-DONE

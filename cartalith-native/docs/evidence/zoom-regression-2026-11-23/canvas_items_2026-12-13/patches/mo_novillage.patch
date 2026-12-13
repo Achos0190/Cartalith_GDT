@@ -1,0 +1,11 @@
+--- mo_base.gd	2026-12-13 02:21:24.080238800 +0100
++++ mo_novillage.gd	2026-12-13 02:21:24.726131700 +0100
+@@ -115,7 +115,7 @@
+ ## defaults it false): 209 addon villages against 24 real settlements, all 209
+ ## drawn full-size with pins and names from 1.4x zoom. That is the owner's
+ ## "minor settlements are always visible" (2026-08-24).
+-const VILLAGE_ADDON_LOD := 2.4
++const VILLAGE_ADDON_LOD := 2400.0
+ ## An addon village's only signature in `get_settlements()`: `lib.rs` gives it
+ ## an unconditional `pop: 0` (its own comment, and `VillageSettlement`'s in
+ ## `cartalith-civ`), while every base settlement goes through

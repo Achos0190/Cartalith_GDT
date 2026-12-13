@@ -1,0 +1,118 @@
+  notch  1  zoom   1.58 lod false  call   0.30 ms  first   9.18  worst  12.98 (process 136.16)  sharp in  25 frames (overlay 24) /   208.2 ms  tiles in   0 frames /     0.0 ms
+  notch  2  zoom   1.81 lod false  call   0.32 ms  first  11.79  worst  11.79 (process 136.16)  sharp in  28 frames (overlay 27) /   200.4 ms  tiles in   0 frames /     0.0 ms
+  notch  3  zoom   2.09 lod false  call   0.30 ms  first  11.63  worst  11.91 (process 136.16)  sharp in  29 frames (overlay 28) /   210.0 ms  tiles in   0 frames /     0.0 ms
+  notch  4  zoom   2.40 lod true   call  10.31 ms  first  19.68  worst  24.95 (process  16.14)  sharp in 207 frames (overlay 27) /  1150.5 ms  tiles in 206 frames /  1145.4 ms
+  notch  5  zoom   2.76 lod true   call   0.78 ms  first  18.13  worst  19.39 (process  16.14)  sharp in  30 frames (overlay 29) /   313.8 ms  tiles in  25 frames /   274.2 ms
+  notch  6  zoom   3.17 lod true   call   0.76 ms  first  13.53  worst  13.53 (process  16.14)  sharp in  26 frames (overlay 25) /   182.3 ms  tiles in   2 frames /    20.3 ms
+RCPU 4.55 GPU 0.40
+TRACE f0 ms 16.0 dc 1949 obj 82561 prim 294707 lodp 77 ovp 3 tiles { 3: 16, 4: 48 } children=65 building=roads,settlements,top
+RCPU 4.57 GPU 0.39
+TRACE f1 ms 12.1 dc 1949 obj 82561 prim 294707 lodp 77 ovp 3 tiles { 3: 16, 4: 48 } children=65 building=roads,settlements,top
+RCPU 4.53 GPU 0.38
+TRACE f2 ms 7.0 dc 1949 obj 82561 prim 294707 lodp 77 ovp 3 tiles { 3: 16, 4: 48 } children=65 building=roads,settlements,top
+RCPU 4.55 GPU 0.39
+TRACE f3 ms 9.8 dc 1953 obj 82565 prim 294715 lodp 73 ovp 3 tiles { 3: 16, 4: 48, 5: 4 } children=69 building=roads,settlements,top
+RCPU 4.53 GPU 0.39
+TRACE f4 ms 13.5 dc 1953 obj 82565 prim 294715 lodp 73 ovp 3 tiles { 3: 16, 4: 48, 5: 4 } children=69 building=roads,settlements,top
+RCPU 4.47 GPU 0.38
+TRACE f5 ms 15.1 dc 2241 obj 82853 prim 390739 lodp 73 ovp 4 tiles { 3: 16, 4: 48, 5: 4 } children=69 building=sea,roads,settlements,top
+RCPU 6.97 GPU 0.40
+TRACE f6 ms 11.2 dc 2245 obj 82857 prim 390747 lodp 69 ovp 4 tiles { 3: 16, 4: 48, 5: 8 } children=73 building=sea,roads,settlements,top
+RCPU 8.80 GPU 0.40
+TRACE f7 ms 9.5 dc 2246 obj 82858 prim 390749 lodp 68 ovp 4 tiles { 3: 16, 4: 48, 5: 9 } children=74 building=sea,roads,settlements,top
+RCPU 4.15 GPU 0.39
+TRACE f8 ms 10.2 dc 2250 obj 82628 prim 390523 lodp 64 ovp 3 tiles { 3: 16, 4: 48, 5: 13 } children=78 building=roads,settlements,top
+RCPU 6.05 GPU 0.41
+TRACE f9 ms 11.4 dc 2251 obj 82629 prim 390525 lodp 63 ovp 3 tiles { 3: 16, 4: 48, 5: 14 } children=79 building=roads,settlements,top
+RCPU 6.48 GPU 0.40
+TRACE f10 ms 11.4 dc 2251 obj 82629 prim 390525 lodp 63 ovp 3 tiles { 3: 16, 4: 48, 5: 14 } children=79 building=roads,settlements,top
+RCPU 4.28 GPU 1.47
+TRACE f11 ms 11.1 dc 2255 obj 82633 prim 390533 lodp 59 ovp 3 tiles { 3: 16, 4: 48, 5: 18 } children=83 building=roads,settlements,top
+RCPU 6.61 GPU 0.42
+TRACE f12 ms 11.6 dc 2256 obj 82634 prim 390535 lodp 58 ovp 3 tiles { 3: 16, 4: 48, 5: 19 } children=84 building=roads,settlements,top
+RCPU 4.25 GPU 0.40
+TRACE f13 ms 10.2 dc 2256 obj 82634 prim 390535 lodp 58 ovp 3 tiles { 3: 16, 4: 48, 5: 19 } children=84 building=roads,settlements,top
+RCPU 7.10 GPU 0.92
+TRACE f14 ms 8.1 dc 2256 obj 82634 prim 390535 lodp 58 ovp 2 tiles { 3: 16, 4: 48, 5: 19 } children=84 building=settlements,top
+RCPU 7.01 GPU 0.42
+TRACE f15 ms 7.2 dc 2260 obj 82638 prim 390543 lodp 54 ovp 2 tiles { 3: 16, 4: 48, 5: 23 } children=88 building=settlements,top
+RCPU 4.75 GPU 0.42
+TRACE f16 ms 7.7 dc 2260 obj 82638 prim 390543 lodp 54 ovp 2 tiles { 3: 16, 4: 48, 5: 23 } children=88 building=settlements,top
+RCPU 6.16 GPU 0.43
+TRACE f17 ms 8.0 dc 2260 obj 82638 prim 390543 lodp 54 ovp 2 tiles { 3: 16, 4: 48, 5: 23 } children=88 building=settlements,top
+RCPU 6.73 GPU 0.42
+TRACE f18 ms 7.2 dc 2263 obj 82641 prim 390549 lodp 51 ovp 2 tiles { 3: 16, 4: 48, 5: 26 } children=91 building=settlements,top
+RCPU 5.76 GPU 0.42
+TRACE f19 ms 7.5 dc 2263 obj 82641 prim 390549 lodp 51 ovp 2 tiles { 3: 16, 4: 48, 5: 26 } children=91 building=settlements,top
+RCPU 4.62 GPU 0.42
+TRACE f20 ms 19.2 dc 2263 obj 82641 prim 390549 lodp 51 ovp 2 tiles { 3: 16, 4: 48, 5: 26 } children=91 building=settlements,top
+RCPU 6.19 GPU 0.42
+TRACE f21 ms 14.2 dc 2267 obj 82645 prim 390557 lodp 47 ovp 2 tiles { 3: 16, 4: 48, 5: 30 } children=95 building=settlements,top
+RCPU 6.65 GPU 0.42
+TRACE f22 ms 6.9 dc 2267 obj 82645 prim 390557 lodp 47 ovp 2 tiles { 3: 16, 4: 48, 5: 30 } children=95 building=settlements,top
+RCPU 6.36 GPU 0.42
+TRACE f23 ms 11.0 dc 2269 obj 82647 prim 390561 lodp 45 ovp 2 tiles { 3: 16, 4: 48, 5: 32 } children=97 building=settlements,top
+RCPU 5.93 GPU 0.43
+TRACE f24 ms 15.2 dc 2269 obj 82647 prim 390561 lodp 45 ovp 2 tiles { 3: 16, 4: 48, 5: 32 } children=97 building=settlements,top
+RCPU 6.59 GPU 0.87
+TRACE f25 ms 17.5 dc 2273 obj 82651 prim 390569 lodp 41 ovp 2 tiles { 3: 16, 4: 48, 5: 36 } children=101 building=settlements,top
+RCPU 5.22 GPU 0.40
+TRACE f26 ms 15.2 dc 3817 obj 89222 prim 469339 lodp 40 ovp 1 tiles { 3: 16, 4: 48, 5: 37 } children=102 building=top
+RCPU 6.73 GPU 0.41
+TRACE f27 ms 7.5 dc 3817 obj 89222 prim 469339 lodp 40 ovp 1 tiles { 3: 16, 4: 48, 5: 37 } children=102 building=top
+RCPU 5.83 GPU 0.43
+TRACE f28 ms 9.1 dc 3821 obj 89226 prim 469347 lodp 36 ovp 1 tiles { 3: 16, 4: 48, 5: 41 } children=106 building=top
+RCPU 6.24 GPU 0.44
+TRACE f29 ms 20.1 dc 3822 obj 89227 prim 469349 lodp 35 ovp 1 tiles { 3: 16, 4: 48, 5: 42 } children=107 building=top
+RCPU 5.06 GPU 0.42
+TRACE f30 ms 9.1 dc 3824 obj 89229 prim 469353 lodp 33 ovp 1 tiles { 3: 16, 4: 48, 5: 44 } children=109 building=top
+RCPU 6.91 GPU 0.92
+TRACE f31 ms 9.7 dc 3824 obj 89229 prim 469353 lodp 33 ovp 1 tiles { 3: 16, 4: 48, 5: 44 } children=109 building=top
+RCPU 8.98 GPU 0.76
+TRACE f32 ms 13.0 dc 3825 obj 89230 prim 469355 lodp 32 ovp 1 tiles { 3: 16, 4: 48, 5: 45 } children=110 building=top
+RCPU 6.39 GPU 4.15
+TRACE f33 ms 13.2 dc 3829 obj 89234 prim 469363 lodp 28 ovp 1 tiles { 3: 16, 4: 48, 5: 49 } children=114 building=top
+RCPU 7.75 GPU 18.84
+TRACE f34 ms 13.5 dc 3829 obj 89234 prim 469363 lodp 28 ovp 1 tiles { 3: 16, 4: 48, 5: 49 } children=114 building=top
+RCPU 8.11 GPU 3.91
+TRACE f35 ms 13.9 dc 3502 obj 88907 prim 468709 lodp 25 ovp 0 tiles { 3: 16, 4: 48, 5: 52 } children=117 building=
+RCPU 7.87 GPU 4.87
+TRACE f36 ms 9.7 dc 3504 obj 88909 prim 468713 lodp 23 ovp 0 tiles { 3: 16, 4: 48, 5: 54 } children=119 building=
+RCPU 7.97 GPU 7.26
+TRACE f37 ms 8.5 dc 3505 obj 88910 prim 468715 lodp 22 ovp 0 tiles { 3: 16, 4: 48, 5: 55 } children=120 building=
+RCPU 7.36 GPU 4.03
+TRACE f38 ms 9.0 dc 3505 obj 88910 prim 468715 lodp 22 ovp 0 tiles { 3: 16, 4: 48, 5: 55 } children=120 building=
+RCPU 8.41 GPU 3.32
+TRACE f39 ms 9.2 dc 3507 obj 88912 prim 468719 lodp 20 ovp 0 tiles { 3: 16, 4: 48, 5: 57 } children=122 building=
+RCPU 8.04 GPU 6.14
+TRACE f40 ms 9.3 dc 3507 obj 88912 prim 468719 lodp 20 ovp 0 tiles { 3: 16, 4: 48, 5: 57 } children=122 building=
+RCPU 8.14 GPU 1.70
+TRACE f41 ms 8.8 dc 3509 obj 88915 prim 468725 lodp 17 ovp 0 tiles { 3: 16, 4: 48, 5: 60 } children=125 building=
+RCPU 8.33 GPU 5.11
+TRACE f42 ms 9.3 dc 3510 obj 88916 prim 468727 lodp 16 ovp 0 tiles { 3: 16, 4: 48, 5: 61 } children=126 building=
+RCPU 7.18 GPU 5.59
+TRACE f43 ms 9.0 dc 3511 obj 88917 prim 468729 lodp 15 ovp 0 tiles { 3: 16, 4: 48, 5: 62 } children=127 building=
+RCPU 7.76 GPU 1.35
+TRACE f44 ms 8.5 dc 3511 obj 88917 prim 468729 lodp 15 ovp 0 tiles { 3: 16, 4: 48, 5: 62 } children=127 building=
+RCPU 7.99 GPU 0.63
+TRACE f45 ms 8.9 dc 3515 obj 88920 prim 468735 lodp 12 ovp 0 tiles { 3: 16, 4: 48, 5: 65 } children=130 building=
+RCPU 8.07 GPU 0.72
+TRACE f46 ms 9.2 dc 3515 obj 88920 prim 468735 lodp 12 ovp 0 tiles { 3: 16, 4: 48, 5: 65 } children=130 building=
+RCPU 7.58 GPU 2.64
+TRACE f47 ms 10.3 dc 3515 obj 88920 prim 468735 lodp 12 ovp 0 tiles { 3: 16, 4: 48, 5: 65 } children=130 building=
+RCPU 7.97 GPU 2.50
+TRACE f48 ms 9.1 dc 3517 obj 88922 prim 468739 lodp 10 ovp 0 tiles { 3: 16, 4: 48, 5: 67 } children=132 building=
+RCPU 7.56 GPU 2.70
+TRACE f49 ms 7.9 dc 3517 obj 88922 prim 468739 lodp 10 ovp 0 tiles { 3: 16, 4: 48, 5: 67 } children=132 building=
+RCPU 7.40 GPU 6.25
+TRACE f50 ms 8.7 dc 3521 obj 88926 prim 468747 lodp 6 ovp 0 tiles { 3: 16, 4: 48, 5: 71 } children=136 building=
+RCPU 7.56 GPU 2.93
+TRACE f51 ms 8.9 dc 3521 obj 88926 prim 468747 lodp 6 ovp 0 tiles { 3: 16, 4: 48, 5: 71 } children=136 building=
+RCPU 8.13 GPU 2.58
+TRACE f52 ms 8.8 dc 3524 obj 88929 prim 468753 lodp 3 ovp 0 tiles { 3: 16, 4: 48, 5: 74 } children=139 building=
+RCPU 7.40 GPU 2.35
+TRACE f53 ms 6.4 dc 3527 obj 88932 prim 468759 lodp 0 ovp 0 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=
+  notch  7  zoom   3.65 lod true   call   1.39 ms  first  15.98  worst  20.07 (process  24.95)  sharp in  54 frames (overlay 35) /   572.5 ms  tiles in  53 frames /   566.3 ms
+  notch  8  zoom   4.20 lod true   call   1.08 ms  first  14.28  worst  14.28 (process  24.95)  sharp in  37 frames (overlay 36) /   234.7 ms  tiles in   1 frames /    12.2 ms
+  notch  9  zoom   4.82 lod true   call   1.02 ms  first  11.92  worst  11.92 (process  24.95)  sharp in  27 frames (overlay 26) /   184.3 ms  tiles in   1 frames /    10.5 ms
+  frames over 16.7 ms: 7

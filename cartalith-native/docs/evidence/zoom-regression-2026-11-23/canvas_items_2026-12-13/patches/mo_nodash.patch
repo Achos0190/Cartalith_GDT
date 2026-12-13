@@ -1,0 +1,14 @@
+--- mo_base.gd	2026-12-13 02:21:24.080238800 +0100
++++ mo_nodash.gd	2026-12-13 03:15:24.400923400 +0100
+@@ -10130,9 +10130,8 @@
+ 			style["under_w"] * _way_scale * load_k, true)
+ 	for chain in chains:
+ 		var seg := screen_points.slice(chain.x, chain.y + 1)
+-		if dash > 0.0:
+-			_draw_dashed_polyline(seg, _way_ink(style["over"]),
+-				style["over_w"] * _way_scale * load_k, dash, gap, track[chain.x])
++		if false:
++			pass
+ 		else:
+ 			_cv.draw_polyline(seg, _way_ink(style["over"]),
+ 				style["over_w"] * _way_scale * load_k, true)

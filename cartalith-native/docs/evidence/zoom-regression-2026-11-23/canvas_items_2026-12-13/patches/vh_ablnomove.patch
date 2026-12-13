@@ -1,0 +1,12 @@
+--- vh_base.gd	2026-12-13 00:49:39.399799100 +0100
++++ vh_ablnomove.gd	2026-12-13 01:39:18.264898400 +0100
+@@ -5324,8 +5324,7 @@
+ 			front.append(s)
+ 		else:
+ 			mat.set_shader_parameter("under_parent", parents_ready and idx.x == _lod_child_level)
+-	for s in front:
+-		_lod_layer.move_child(s, -1)
++	pass
+ 
+ ## Pushes every tile shallower than `_lod_child_level` to the back of
+ ## `_lod_layer`, so a parent draws *under* its children.

@@ -1,0 +1,37 @@
+--- vh_base.gd	2026-12-13 00:49:39.399799100 +0100
++++ vh_dedup.gd	2026-12-13 00:49:53.077802200 +0100
+@@ -5280,8 +5280,12 @@
+ 		if mat == null:
+ 			continue
+ 		var idx: Vector3i = s.get_meta("lod_idx", Vector3i(-1, 0, 0))
+-		mat.set_shader_parameter("morph", float(_lod_morph.get(idx.x, 1.0)))
+-		mat.set_shader_parameter("under_parent", parents_ready and idx.x == _lod_child_level)
++		_set_if(mat, "morph", float(_lod_morph.get(idx.x, 1.0)))
++		_set_if(mat, "under_parent", parents_ready and idx.x == _lod_child_level)
++
++func _set_if(mat: ShaderMaterial, p: StringName, v: Variant) -> void:
++	if mat.get_shader_parameter(p) != v:
++		mat.set_shader_parameter(p, v)
+ 
+ ## **EF-9.4's half of `_refresh_lod_blend()`, the continuous model**, reached
+ ## only while `_ef9_on`. Every live tile gets the per-pixel weight
+@@ -5316,14 +5320,14 @@
+ 			mat.set_shader_parameter("boost_tex", _ef9_boost_tex)
+ 			mat.set_shader_parameter("boost_n", _ef9_boost_n)
+ 			s.set_meta("ef9_pp", _ef9_boost_key)
+-		mat.set_shader_parameter("lam_zoom", _ef9_lam)
+-		mat.set_shader_parameter("boost_gain", _ef9_gain)
+-		mat.set_shader_parameter("morph", float(_lod_morph.get(idx.x, 1.0)))
++		_set_if(mat, "lam_zoom", _ef9_lam)
++		_set_if(mat, "boost_gain", _ef9_gain)
++		_set_if(mat, "morph", float(_lod_morph.get(idx.x, 1.0)))
+ 		if idx.x > _lod_child_level:
+-			mat.set_shader_parameter("under_parent", true)
++			_set_if(mat, "under_parent", true)
+ 			front.append(s)
+ 		else:
+-			mat.set_shader_parameter("under_parent", parents_ready and idx.x == _lod_child_level)
++			_set_if(mat, "under_parent", parents_ready and idx.x == _lod_child_level)
+ 	for s in front:
+ 		_lod_layer.move_child(s, -1)
+ 

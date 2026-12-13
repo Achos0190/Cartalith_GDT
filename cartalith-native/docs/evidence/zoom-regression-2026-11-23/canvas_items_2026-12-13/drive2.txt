@@ -1,0 +1,6 @@
+mut sd1 --shots: exit 0  |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+base t1 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 191 |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+aa t1 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 2 |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+base pt1 --vp 1080x2340 --force-touch: exit 0  frames over 16.7 ms: 2 |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+aa pt1 --vp 1080x2340 --force-touch: exit 0  frames over 16.7 ms: 2 |  | cargo/rustc before 0 after 0, godot procs before 0 after 0
+DRIVE2-DONE

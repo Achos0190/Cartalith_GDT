@@ -1,0 +1,66 @@
+  notch  1  zoom   1.58 lod false  call   0.29 ms  first  13.71  worst  15.29 (process 139.89)  sharp in  25 frames (overlay 24) /   306.3 ms  tiles in   0 frames /     0.0 ms
+  notch  2  zoom   1.81 lod false  call   0.45 ms  first  16.35  worst  16.35 (process  55.92)  sharp in  25 frames (overlay 24) /   303.5 ms  tiles in   0 frames /     0.0 ms
+  notch  3  zoom   2.09 lod false  call   0.41 ms  first  17.57  worst  17.57 (process  55.92)  sharp in  27 frames (overlay 26) /   333.4 ms  tiles in   0 frames /     0.0 ms
+  notch  4  zoom   2.40 lod true   call  10.84 ms  first  26.95  worst  26.95 (process  55.92)  sharp in 105 frames (overlay 29) /  1177.1 ms  tiles in 104 frames /  1167.1 ms
+  notch  5  zoom   2.76 lod true   call   0.91 ms  first  24.45  worst  24.45 (process  22.90)  sharp in  39 frames (overlay 38) /   531.0 ms  tiles in  20 frames /   312.8 ms
+  notch  6  zoom   3.17 lod true   call   1.02 ms  first  19.18  worst  19.18 (process  22.90)  sharp in  25 frames (overlay 24) /   269.1 ms  tiles in   2 frames /    28.5 ms
+TRACE f0 ms 21.9 dc 1934 obj 166249 prim 340047 lodp 77 ovp 3 tiles { 3: 16, 4: 48 } children=65
+TRACE f1 ms 10.1 dc 1934 obj 166249 prim 340047 lodp 77 ovp 3 tiles { 3: 16, 4: 48 } children=65
+TRACE f2 ms 14.4 dc 1938 obj 166253 prim 340055 lodp 73 ovp 3 tiles { 3: 16, 4: 48, 5: 4 } children=69
+TRACE f3 ms 12.8 dc 1938 obj 166253 prim 340055 lodp 73 ovp 3 tiles { 3: 16, 4: 48, 5: 4 } children=69
+TRACE f4 ms 16.5 dc 1941 obj 166255 prim 340059 lodp 71 ovp 4 tiles { 3: 16, 4: 48, 5: 6 } children=71
+TRACE f5 ms 14.7 dc 1941 obj 166255 prim 340059 lodp 71 ovp 4 tiles { 3: 16, 4: 48, 5: 6 } children=71
+TRACE f6 ms 13.0 dc 1945 obj 166259 prim 340067 lodp 67 ovp 4 tiles { 3: 16, 4: 48, 5: 10 } children=75
+TRACE f7 ms 9.2 dc 1945 obj 166259 prim 340067 lodp 67 ovp 4 tiles { 3: 16, 4: 48, 5: 10 } children=75
+TRACE f8 ms 12.7 dc 1949 obj 166263 prim 340075 lodp 63 ovp 4 tiles { 3: 16, 4: 48, 5: 14 } children=79
+TRACE f9 ms 15.2 dc 1950 obj 166030 prim 339843 lodp 62 ovp 3 tiles { 3: 16, 4: 48, 5: 15 } children=80
+TRACE f10 ms 10.2 dc 1950 obj 166030 prim 339843 lodp 62 ovp 3 tiles { 3: 16, 4: 48, 5: 15 } children=80
+TRACE f11 ms 14.8 dc 1954 obj 166034 prim 339851 lodp 58 ovp 3 tiles { 3: 16, 4: 48, 5: 19 } children=84
+TRACE f12 ms 14.8 dc 1955 obj 166035 prim 339853 lodp 57 ovp 3 tiles { 3: 16, 4: 48, 5: 20 } children=85
+TRACE f13 ms 22.7 dc 1957 obj 166037 prim 339857 lodp 55 ovp 3 tiles { 3: 16, 4: 48, 5: 22 } children=87
+TRACE f14 ms 11.8 dc 1957 obj 166037 prim 339857 lodp 55 ovp 3 tiles { 3: 16, 4: 48, 5: 22 } children=87
+TRACE f15 ms 38.3 dc 2159 obj 309156 prim 522803 lodp 51 ovp 2 tiles { 3: 16, 4: 48, 5: 26 } children=91
+TRACE f16 ms 34.2 dc 2163 obj 309160 prim 522811 lodp 47 ovp 2 tiles { 3: 16, 4: 48, 5: 30 } children=95
+TRACE f17 ms 29.9 dc 2167 obj 309164 prim 522819 lodp 43 ovp 2 tiles { 3: 16, 4: 48, 5: 34 } children=99
+TRACE f18 ms 41.3 dc 2171 obj 309168 prim 522827 lodp 39 ovp 2 tiles { 3: 16, 4: 48, 5: 38 } children=103
+TRACE f19 ms 34.1 dc 2175 obj 309172 prim 522835 lodp 35 ovp 2 tiles { 3: 16, 4: 48, 5: 42 } children=107
+TRACE f20 ms 23.9 dc 2179 obj 309176 prim 522843 lodp 31 ovp 2 tiles { 3: 16, 4: 48, 5: 46 } children=111
+TRACE f21 ms 20.5 dc 2181 obj 309178 prim 522847 lodp 29 ovp 2 tiles { 3: 16, 4: 48, 5: 48 } children=113
+TRACE f22 ms 24.2 dc 2185 obj 309182 prim 522855 lodp 25 ovp 2 tiles { 3: 16, 4: 48, 5: 52 } children=117
+TRACE f23 ms 14.4 dc 2185 obj 309182 prim 522855 lodp 25 ovp 2 tiles { 3: 16, 4: 48, 5: 52 } children=117
+TRACE f24 ms 19.7 dc 2189 obj 309186 prim 522863 lodp 21 ovp 2 tiles { 3: 16, 4: 48, 5: 56 } children=121
+TRACE f25 ms 24.0 dc 2192 obj 309189 prim 522869 lodp 18 ovp 2 tiles { 3: 16, 4: 48, 5: 59 } children=124
+TRACE f26 ms 20.6 dc 2195 obj 309192 prim 522875 lodp 15 ovp 2 tiles { 3: 16, 4: 48, 5: 62 } children=127
+TRACE f27 ms 16.4 dc 2196 obj 309193 prim 522877 lodp 14 ovp 2 tiles { 3: 16, 4: 48, 5: 63 } children=128
+TRACE f28 ms 24.0 dc 2200 obj 309197 prim 522885 lodp 10 ovp 2 tiles { 3: 16, 4: 48, 5: 67 } children=132
+TRACE f29 ms 19.5 dc 2202 obj 309199 prim 522889 lodp 8 ovp 2 tiles { 3: 16, 4: 48, 5: 69 } children=134
+TRACE f30 ms 14.9 dc 2202 obj 309199 prim 522889 lodp 8 ovp 2 tiles { 3: 16, 4: 48, 5: 69 } children=134
+TRACE f31 ms 21.2 dc 2206 obj 309203 prim 522897 lodp 4 ovp 2 tiles { 3: 16, 4: 48, 5: 73 } children=138
+TRACE f32 ms 17.9 dc 2208 obj 309205 prim 522901 lodp 2 ovp 2 tiles { 3: 16, 4: 48, 5: 75 } children=140
+TRACE f33 ms 13.8 dc 2210 obj 309207 prim 522905 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f34 ms 15.1 dc 2210 obj 309207 prim 522905 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f35 ms 17.0 dc 2210 obj 309207 prim 522905 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f36 ms 15.1 dc 2210 obj 309207 prim 522905 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f37 ms 15.4 dc 2210 obj 309207 prim 522905 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f38 ms 16.6 dc 2210 obj 309207 prim 522905 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f39 ms 15.3 dc 2210 obj 309207 prim 522905 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f40 ms 19.7 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f41 ms 16.4 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f42 ms 16.7 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f43 ms 23.6 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f44 ms 16.7 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f45 ms 16.1 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f46 ms 17.1 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f47 ms 13.9 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f48 ms 14.2 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f49 ms 16.3 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f50 ms 14.6 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f51 ms 14.6 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f52 ms 15.3 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f53 ms 16.0 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f54 ms 14.5 dc 3752 obj 315777 prim 601673 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142
+TRACE f55 ms 14.3 dc 3422 obj 315447 prim 601013 lodp 0 ovp 0 tiles { 3: 16, 4: 48, 5: 77 } children=142
+  notch  7  zoom   3.65 lod true   call   1.56 ms  first  21.93  worst  41.32 (process  38.34)  sharp in  56 frames (overlay 55) /  1020.3 ms  tiles in  33 frames /   652.3 ms
+  notch  8  zoom   4.20 lod true   call   1.84 ms  first  18.98  worst  21.09 (process  41.29)  sharp in  47 frames (overlay 46) /   664.3 ms  tiles in   1 frames /    16.4 ms
+  notch  9  zoom   4.82 lod true   call   1.16 ms  first  17.62  worst  17.62 (process  41.29)  sharp in  33 frames (overlay 32) /   385.5 ms  tiles in   1 frames /    16.1 ms
+  frames over 16.7 ms: 43

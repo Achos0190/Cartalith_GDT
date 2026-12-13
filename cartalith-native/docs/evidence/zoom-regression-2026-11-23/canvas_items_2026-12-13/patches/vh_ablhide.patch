@@ -1,0 +1,10 @@
+--- vh_base.gd	2026-12-13 00:49:39.399799100 +0100
++++ vh_ablhide.gd	2026-12-13 01:39:18.263894100 +0100
+@@ -5520,6 +5520,7 @@
+ 	mat.set_shader_parameter("base_uv1", (rect.end - displayed_origin) / displayed_size)
+ 	tile_node.material = mat
+ 	_lod_layer.add_child(tile_node)
++	tile_node.visible = false
+ 	## A parent goes behind its children (`_sink_lod_parents()`'s own note on
+ 	## why this is sibling order and not `z_index`). Done at add time for a
+ 	## tile BUILT as a parent; `_update_lod()` handles the other case, an

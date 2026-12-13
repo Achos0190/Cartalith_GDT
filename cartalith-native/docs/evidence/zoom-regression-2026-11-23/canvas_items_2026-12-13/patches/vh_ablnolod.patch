@@ -1,0 +1,10 @@
+--- vh_base.gd	2026-12-13 00:49:39.399799100 +0100
++++ vh_ablnolod.gd	2026-12-13 01:39:18.267406400 +0100
+@@ -5431,6 +5431,7 @@
+ ## (`MAX_LOD_TILES_PER_UPDATE` per input event, or
+ ## `MAX_LOD_TILES_PER_CATCHUP` per idle frame).
+ func _build_lod_tile(key: String, idx: Vector3i, g: Vector2i, displayed_origin: Vector2, displayed_size: Vector2) -> void:
++	return
+ 	## **LOD-D6, first**: a parked tile for this chunk is already the finished
+ 	## article. Nothing is synthesised, on either thread.
+ 	if _restore_lod_tile(key, idx, g, displayed_origin, displayed_size):

@@ -1,0 +1,82 @@
+Ruling JY item 1, step 2: fewer canvas items per frame. Measured 2026-12-13; LANDED (map_overlay.gd `_add_aa_lines`).
+
+Tree: origin/main 2d3868be, one release DLL built from it under C:/cw (only GDScript differs between arms). Probe:
+`_zoomcost_probe` with this lane's scratch additions (patches/probe_trace.patch: `--trace N` prints every frame of
+notch N -- wall ms, draw calls, objects and primitives in frame, LOD pending, overlay layers building, render CPU/GPU
+time (lags 6 frames); `--settle z,..` traces the tile fill at each zoom; `--shots` waits up to 3000 frames for a
+settled view instead of 300). Desktop 1600x900, vsync off, seed 24601, 2048x1311, 24 notches. Runner: setup.sh,
+run.sh (one run under C:/cw/.win_lock; cargo/rustc processes counted before and after), quiet.sh (waits for 20 s with
+no cargo/rustc), rounds.sh, drive1.sh, drive2.sh; summary analyze.py (analyze_out.txt); diffs diff_shots.py and
+masked_diff.py. Per-run JSON in runs/, per-frame traces in traces/, frames in frames/.
+
+Machine: shared with other lanes (cargo builds, Godot drives, a timeline drive). A run with cargo/rustc at its start
+or end is LOADED and left out: base r1 (754 over) and r4 (1106), nodash r4 (88), and the first dedup/ablnomove/
+ablnolod trace runs. Every other run below started and ended with 0 cargo/rustc processes.
+
+1. The brief's premise was wrong: LOD tile nodes are not the notch-7 cost.
+   Step 1 (STATUS "Ruling JY item 1, step 1") put notch 7's 30-42 ms frames on "drawing both pyramid levels' tile
+   nodes", because they coincided with the tile fill. Traced per frame (traces/base_tr3.txt), they start on the frame
+   the overlay's ROADS layer swaps in its set for the new zoom: objects-in-frame 166 000 -> 309 000, draw calls only
+   +200, and render CPU 20-31 ms (GPU 11-17 ms) for about 6 frames, then 12.5 ms. Ablations (scratch only,
+   patches/):
+     tiles requested and installed but never drawn (vh_ablhide)       notch-7 30-37 ms frames still there
+     tiles drawn with no material (vh_ablnomat)                        the same
+     no tiles at all (vh_ablnolod, traces/ablnolod_tr2.txt)            the 22-30 ms frames still follow the roads swap
+     drain + build + blend timed (vh_tdrain)                           never over 0.5 ms in a frame
+     shader parameters set only when changed (vh_dedup)                no change
+   Full 24-notch runs, frames over 16.7 ms (clean runs only):
+     base 40 38 39 36 38 39 34 39 31 (r2,r3,r5-r11)  ablhide 35 33 41  ablnomat 39 34 37  ablnolod 27 27 22
+   So drawing the tiles is worth at most a few frames, their existence (worker, install) about 10, and with no tiles
+   at all the bar (<= 17) is still missed (22-27, notch-7 worst 30.6-36.7 ms).
+
+2. The cost is the dashed ways.
+     village connectors hidden (mo_novillage: VILLAGE_ADDON_LOD 2400)   frames over 16 11, notch-7 worst 23.4 21.1
+     dashed ways drawn solid (mo_nodash)                                frames over 4, notch-7 worst 17.8, idle 4.3 ms
+   (objects-in-frame at notch 7: base 309 000, nodash 83 000, novillage 121 000; traces/). Notch 7 (zoom 3.65) is
+   where `_camera_zoom / _lod_zoom_base()` crosses VILLAGE_ADDON_LOD (2.4) and the addon villages' connector ways
+   (dashed) join the roads layer. Why dashes cost so much (Godot 4.7.2 source, renderer_canvas_cull.cpp and
+   rasterizer_canvas_gles3.cpp): `draw_multiline(points, color, width, true)` calls `canvas_item_add_line` once per
+   pair, and an antialiased line is NINE CommandPrimitive quads (core, four feather edges, four feather corners);
+   the GLES3 renderer re-encodes each quad as two batched instances with half-float colours on every frame. The
+   2026-09-28 change to "one draw_multiline per call" did not reduce what the renderer does per dash.
+
+3. The change. `MapOverlay._add_aa_lines` builds the same nine quads per dash -- the engine's arithmetic step for
+   step in float32 (`_f32`), its width compensation, its feather (1.25), its corner order and its triangle split
+   (0,1,2 / 0,2,3) -- and the renderer's half-float colours (`_half`, PackedByteArray.encode_half is the engine's
+   make_half_float), into ONE `canvas_item_add_triangle_array` per `_draw_dashed_polyline` call. Its vertices live in
+   a GPU buffer; a frame draws it with one command. Every dashed stroke goes through it (ways, sea lanes, timeline
+   ghost ways). Nothing else changed.
+
+4. Timing, desktop, interleaved base/aa rounds r6-r11, all clean:
+     arm   frames over 16.7 ms (bar <= 17)   notch-7 worst ms          tile fill sum ms         sharp sum ms      idle ms
+     base  36 38 39 34 39 31 (med 37)        36.6 35.4 36.4 38.8 39.9 36.8 (med 36.7)   2795-2847                7057-7172         8.7
+     aa    4 2 1 3 3 3 (med 3)               20.1 20.7 16.0 18.7 24.0 23.5 (med 20.4)   2542-2591   4982-5072   1.5-1.6
+   The bar is met in every run. Tiles fill faster, not slower (the per-notch `tiles in ... ms`, summed: about 9 %
+   less), and the view is sharp about 30 % sooner. Notch 7's worst frame is now its first or the roads swap, 16-24 ms.
+   Tablet (--vp 1280x800 --force-touch, one pair): 191 -> 2 frames over. Phone (--vp 1080x2340): 2 -> 2.
+
+5. Image quality (owner: image quality must not get worse).
+   Settled, desktop (diff_shots.py, inside the map rectangle), base sd2 vs aa sd2:
+     fit x1 x4 x16 x32 x64 pan16: max 0, mean 0, 0.000 % of pixels differ. Control base sd2 vs base sd3: also 0.
+   Settled, phone 1080x2340 (base p1 vs aa p1): the whole-frame diff shows 3.3-12 % differing, all of it in the
+   onboarding toasts that appear in one run and not the other, and the status-bar clock (frames/phone_*_cmp.png).
+   Outside those rectangles (masked_diff.py): every view max 0, 0 pixels differ; base p1 vs base p2: also 0.
+   (aa sd1's x4 differed only because that run captured x4 with 56 tiles pending: its frames are so much faster that
+   the probe's 300-frame wait ran out first. The 3000-frame wait in sd2 is why sd2 is the comparison.)
+   Mid-zoom: x4 -> x16 frames 1, 2, 8, 16 (frames/midc_x4to16_all.jpg, base left, aa right) and notch 7 frame 4
+   (frames/mid_notch7_f04.jpg): the same pictures in the same order -- the stretched old layer for two frames, then
+   the rebuilt one; no holes, no blur or popping that the base does not also show.
+   Tile time to full resolution: faster per the timing rounds (section 4). The `--shots` mid legs read slower in ms
+   (notch 7: 1742/1747 -> 1889/1900 ms) because their ms include the PNG captures, and with faster frames all six
+   captures fall inside the fill instead of five; on the phone the aa notch-7 mid leg read -1 (not filled within 300
+   frames, the probe's frame bound) for the same reason. Not a slower fill.
+
+6. Mutant: AA_FEATHER 1.25 -> 1.5 (mo_mut.gd, one literal). Settled shots against aa sd2: fit max 80 / 0.338 %,
+   x1 73 / 0.257 %, x4 38 / 0.310 %, x16 24 / 0.155 %, x32 19 / 0.110 %, x64 13 / 0.013 % -- the pixel check goes red
+   at every zoom that shows a dash (frames/diff_aa_vs_mutant_fit.png). pan16 shows no dash (0).
+
+7. The phone's fit / x4 views not settling within 300 frames (found by step 1). Not the same cause. Traced
+   (--settle 0,4,1, phone 1080x2340, traces/base_ph1.txt): about 250 tiles are wanted at fit and at x4, the worker
+   runs 4 in flight, and they land at about 0.8 a frame; fit settles at frame 324, x4 at 356. Nothing is stuck or
+   dropped (`dropped` 0, `_process` on until the end). It is the tile count at the phone's fit, not a fault.
+   pan16 kept 4 tiles pending at capture in every phone run, base and aa (a separate leftover, not traced).

@@ -1,0 +1,96 @@
+--- /c/cw/wt_cvitems/cartalith-native/godot-project/_zoomcost_probe.gd	2026-12-13 00:46:55.224854500 +0100
++++ probe_trace.gd	2026-12-13 04:03:19.619840700 +0100
+@@ -118,6 +118,20 @@
+ var _vh: Control
+ var _br: Node
+ var _last_us := 0
++var _trace := -1
++var _settle := ""
++func _tiles_by_level() -> String:
++	var c := {}
++	var vis := 0
++	for k in _vh._lod_tiles.keys():
++		var s = _vh._lod_tiles[k]
++		var z: int = s.get_meta("lod_idx", Vector3i(-1,0,0)).x
++		c[z] = int(c.get(z, 0)) + 1
++	var b := []
++	for nm in _vh.overlay._layers:
++		if _vh.overlay._layers[nm]["building"]:
++			b.append(nm)
++	return str(c) + " children=" + str(_vh._lod_layer.get_child_count()) + " building=" + ",".join(b)
+ 
+ 
+ func _ready() -> void:
+@@ -137,6 +151,8 @@
+ 			"--bank": _bank = args[i + 1] != "off"; i += 1
+ 			"--force-touch": pass
+ 			"--tag": _tag = args[i + 1]; i += 1
++			"--trace": _trace = int(args[i + 1]); i += 1
++			"--settle": _settle = args[i + 1]; i += 1
+ 			"--vp":
+ 				var v := args[i + 1].split("x")
+ 				_vp = SubViewport.new()
+@@ -202,6 +218,7 @@
+ 	while _br.generating:
+ 		await get_tree().create_timer(0.25).timeout
+ 	await get_tree().create_timer(1.5).timeout
++	RenderingServer.viewport_set_measure_render_time(_vp.get_viewport_rid() if _vp != null else get_viewport().get_viewport_rid(), true)
+ 	if not _br.has_world:
+ 		print("PROBE-RESULT: ABORT no world"); return 2
+ 	if not _bank:
+@@ -216,6 +233,25 @@
+ 		"tag": _tag, "vp": [_vh.size.x, _vh.size.y]}
+ 	if _layer_costs:
+ 		return await _run_layer_costs(out)
++	if _settle != "":
++		for l in HIDE:
++			_vh.set_layer_visible(l, true)
++		for z in _settle.split(","):
++			_vh.reset_view()
++			for k in 3:
++				await _frame()
++			if float(z) > 0.0:
++				_vh.zoom_step(float(z) / _vh.zoom())
++			for k in 1500:
++				await _frame()
++				if k % 50 == 0 or _vh.lod_pending() == 0:
++					print("SETTLE z %s f %d pending %d backlog %d tiles %d proc %s stats %s ovp %d" % [z, k, _vh._lod_pending.size(), _vh._lod_backlog.size(), _vh._lod_tiles.size(), str(_vh.is_processing()), str(_vh._bridge.lod_worker_stats()), _ov_pending()])
++				if _vh.lod_pending() == 0:
++					break
++			if _vh.lod_pending() > 0:
++				print("SETTLE-KEYS ", _vh._lod_pending.keys(), " backlog ", _vh._lod_backlog.keys(), " redrops ", _vh._lod_redrops)
++		print("PROBE-RESULT: DONE")
++		return 0
+ 	if _shots:
+ 		return await _run_shots()
+ 
+@@ -256,6 +292,11 @@
+ 		while f < SHARP_FRAMES:
+ 			var fr := await _frame()
+ 			frames.append(fr["ms"]); procs.append(fr["process_ms"])
++			if n + 1 == _trace:
++				var _vr := (_vp.get_viewport_rid() if _vp != null else get_viewport().get_viewport_rid())
++				RenderingServer.viewport_set_measure_render_time(_vr, true)
++				print("RCPU %.2f GPU %.2f" % [RenderingServer.viewport_get_measured_render_time_cpu(_vr) + RenderingServer.get_frame_setup_time_cpu(), RenderingServer.viewport_get_measured_render_time_gpu(_vr)])
++				print("TRACE f%d ms %.1f dc %d obj %d prim %d lodp %d ovp %d tiles %s" % [f, fr["ms"], Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), _vh.lod_pending(), _ov_pending(), _tiles_by_level()])
+ 			f += 1
+ 			if _ov_pending() > 0:
+ 				ov_frames = f
+@@ -397,7 +438,7 @@
+ 			await _frame()
+ 		if float(sh[1]) > 0.0:
+ 			_vh.zoom_step(float(sh[1]) / _vh.zoom())
+-		for k in SHARP_FRAMES:
++		for k in SHARP_FRAMES * 10:
+ 			await _frame()
+ 			if _sharp():
+ 				break
+@@ -405,7 +446,7 @@
+ 			for k in PAN_FRAMES:
+ 				_pan_one()
+ 				await _frame()
+-			for k in SHARP_FRAMES:
++			for k in SHARP_FRAMES * 10:
+ 				if _sharp():
+ 					break
+ 				await _frame()

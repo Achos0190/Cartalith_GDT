@@ -1,0 +1,68 @@
+  notch  1  zoom   1.58 lod false  call   0.30 ms  first  13.72  worst  15.16 (process  55.95)  sharp in  25 frames (overlay 24) /   304.4 ms  tiles in   0 frames /     0.0 ms
+  notch  2  zoom   1.81 lod false  call   0.36 ms  first  16.42  worst  16.42 (process  55.95)  sharp in  25 frames (overlay 24) /   297.5 ms  tiles in   0 frames /     0.0 ms
+  notch  3  zoom   2.09 lod false  call   0.35 ms  first  16.57  worst  16.57 (process  55.95)  sharp in  27 frames (overlay 26) /   333.5 ms  tiles in   0 frames /     0.0 ms
+  notch  4  zoom   2.40 lod true   call  10.70 ms  first  28.33  worst  28.33 (process  22.40)  sharp in 103 frames (overlay 31) /  1149.5 ms  tiles in 102 frames /  1140.0 ms
+  notch  5  zoom   2.76 lod true   call   0.78 ms  first  24.74  worst  24.74 (process  22.40)  sharp in  39 frames (overlay 38) /   521.7 ms  tiles in  20 frames /   314.9 ms
+  notch  6  zoom   3.17 lod true   call   0.85 ms  first  18.52  worst  18.52 (process  23.38)  sharp in  25 frames (overlay 24) /   271.1 ms  tiles in   2 frames /    29.1 ms
+TRACE f0 ms 20.8 dc 1871 obj 166185 prim 339919 lodp 77 ovp 3 tiles { 3: 16, 4: 48 } children=65 building=roads,settlements,top
+TRACE f1 ms 10.3 dc 1871 obj 166185 prim 339919 lodp 77 ovp 3 tiles { 3: 16, 4: 48 } children=65 building=roads,settlements,top
+TRACE f2 ms 14.4 dc 1871 obj 166185 prim 339919 lodp 73 ovp 3 tiles { 3: 16, 4: 48, 5: 4 } children=69 building=roads,settlements,top
+TRACE f3 ms 11.2 dc 1871 obj 166185 prim 339919 lodp 72 ovp 3 tiles { 3: 16, 4: 48, 5: 5 } children=70 building=roads,settlements,top
+TRACE f4 ms 16.4 dc 1871 obj 166185 prim 339919 lodp 71 ovp 4 tiles { 3: 16, 4: 48, 5: 6 } children=71 building=sea,roads,settlements,top
+TRACE f5 ms 20.9 dc 1871 obj 166185 prim 339919 lodp 68 ovp 4 tiles { 3: 16, 4: 48, 5: 9 } children=74 building=sea,roads,settlements,top
+TRACE f6 ms 11.2 dc 1871 obj 166185 prim 339919 lodp 65 ovp 4 tiles { 3: 16, 4: 48, 5: 12 } children=77 building=sea,roads,settlements,top
+TRACE f7 ms 13.1 dc 1871 obj 166185 prim 339919 lodp 61 ovp 4 tiles { 3: 16, 4: 48, 5: 16 } children=81 building=sea,roads,settlements,top
+TRACE f8 ms 14.0 dc 1871 obj 166185 prim 339919 lodp 59 ovp 4 tiles { 3: 16, 4: 48, 5: 18 } children=83 building=sea,roads,settlements,top
+TRACE f9 ms 13.9 dc 1871 obj 166185 prim 339919 lodp 58 ovp 4 tiles { 3: 16, 4: 48, 5: 19 } children=84 building=sea,roads,settlements,top
+TRACE f10 ms 13.3 dc 1870 obj 165951 prim 339685 lodp 54 ovp 3 tiles { 3: 16, 4: 48, 5: 23 } children=88 building=roads,settlements,top
+TRACE f11 ms 13.1 dc 1870 obj 165951 prim 339685 lodp 54 ovp 3 tiles { 3: 16, 4: 48, 5: 23 } children=88 building=roads,settlements,top
+TRACE f12 ms 16.7 dc 1870 obj 165951 prim 339685 lodp 50 ovp 3 tiles { 3: 16, 4: 48, 5: 27 } children=92 building=roads,settlements,top
+TRACE f13 ms 13.5 dc 1870 obj 165951 prim 339685 lodp 50 ovp 3 tiles { 3: 16, 4: 48, 5: 27 } children=92 building=roads,settlements,top
+TRACE f14 ms 12.1 dc 1870 obj 165951 prim 339685 lodp 50 ovp 3 tiles { 3: 16, 4: 48, 5: 27 } children=92 building=roads,settlements,top
+TRACE f15 ms 19.6 dc 1870 obj 165951 prim 339685 lodp 46 ovp 3 tiles { 3: 16, 4: 48, 5: 31 } children=96 building=roads,settlements,top
+TRACE f16 ms 15.1 dc 1870 obj 165951 prim 339685 lodp 46 ovp 3 tiles { 3: 16, 4: 48, 5: 31 } children=96 building=roads,settlements,top
+TRACE f17 ms 36.7 dc 2069 obj 309066 prim 522623 lodp 42 ovp 2 tiles { 3: 16, 4: 48, 5: 35 } children=100 building=settlements,top
+TRACE f18 ms 30.0 dc 2069 obj 309066 prim 522623 lodp 38 ovp 2 tiles { 3: 16, 4: 48, 5: 39 } children=104 building=settlements,top
+TRACE f19 ms 32.5 dc 2069 obj 309066 prim 522623 lodp 34 ovp 2 tiles { 3: 16, 4: 48, 5: 43 } children=108 building=settlements,top
+TRACE f20 ms 32.1 dc 2069 obj 309066 prim 522623 lodp 30 ovp 2 tiles { 3: 16, 4: 48, 5: 47 } children=112 building=settlements,top
+TRACE f21 ms 37.5 dc 2069 obj 309066 prim 522623 lodp 26 ovp 2 tiles { 3: 16, 4: 48, 5: 51 } children=116 building=settlements,top
+TRACE f22 ms 34.2 dc 2069 obj 309066 prim 522623 lodp 22 ovp 2 tiles { 3: 16, 4: 48, 5: 55 } children=120 building=settlements,top
+TRACE f23 ms 19.1 dc 2069 obj 309066 prim 522623 lodp 18 ovp 2 tiles { 3: 16, 4: 48, 5: 59 } children=124 building=settlements,top
+TRACE f24 ms 23.8 dc 2069 obj 309066 prim 522623 lodp 14 ovp 2 tiles { 3: 16, 4: 48, 5: 63 } children=128 building=settlements,top
+TRACE f25 ms 16.7 dc 2069 obj 309066 prim 522623 lodp 14 ovp 2 tiles { 3: 16, 4: 48, 5: 63 } children=128 building=settlements,top
+TRACE f26 ms 20.6 dc 2069 obj 309066 prim 522623 lodp 10 ovp 2 tiles { 3: 16, 4: 48, 5: 67 } children=132 building=settlements,top
+TRACE f27 ms 22.8 dc 2069 obj 309066 prim 522623 lodp 10 ovp 2 tiles { 3: 16, 4: 48, 5: 67 } children=132 building=settlements,top
+TRACE f28 ms 20.2 dc 2069 obj 309066 prim 522623 lodp 6 ovp 2 tiles { 3: 16, 4: 48, 5: 71 } children=136 building=settlements,top
+TRACE f29 ms 16.5 dc 2069 obj 309066 prim 522623 lodp 6 ovp 2 tiles { 3: 16, 4: 48, 5: 71 } children=136 building=settlements,top
+TRACE f30 ms 21.5 dc 2069 obj 309066 prim 522623 lodp 2 ovp 2 tiles { 3: 16, 4: 48, 5: 75 } children=140 building=settlements,top
+TRACE f31 ms 14.3 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f32 ms 16.8 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f33 ms 13.1 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f34 ms 13.0 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f35 ms 14.6 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f36 ms 16.8 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f37 ms 15.0 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f38 ms 16.7 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f39 ms 16.3 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f40 ms 13.8 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f41 ms 14.9 dc 2069 obj 309066 prim 522623 lodp 0 ovp 2 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=settlements,top
+TRACE f42 ms 20.8 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f43 ms 17.2 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f44 ms 16.9 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f45 ms 24.2 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f46 ms 16.6 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f47 ms 16.3 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f48 ms 17.8 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f49 ms 15.7 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f50 ms 15.1 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f51 ms 17.0 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f52 ms 15.4 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f53 ms 14.0 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f54 ms 14.8 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f55 ms 15.8 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f56 ms 16.2 dc 3612 obj 315636 prim 601391 lodp 0 ovp 1 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=top
+TRACE f57 ms 14.4 dc 3282 obj 315306 prim 600731 lodp 0 ovp 0 tiles { 3: 16, 4: 48, 5: 77 } children=142 building=
+  notch  7  zoom   3.65 lod true   call   1.44 ms  first  20.82  worst  37.55 (process  37.47)  sharp in  58 frames (overlay 57) /  1046.0 ms  tiles in  31 frames /   612.5 ms
+  notch  8  zoom   4.20 lod true   call   1.24 ms  first  18.67  worst  18.67 (process  37.47)  sharp in  39 frames (overlay 38) /   523.6 ms  tiles in   1 frames /    16.7 ms
+  notch  9  zoom   4.82 lod true   call   1.10 ms  first  18.20  worst  18.20 (process  37.47)  sharp in  32 frames (overlay 31) /   374.1 ms  tiles in   1 frames /    16.7 ms
+  frames over 16.7 ms: 40

@@ -1,0 +1,22 @@
+--- vh_base.gd	2026-12-13 00:49:39.399799100 +0100
++++ vh_tdrain.gd	2026-12-13 01:34:19.172270400 +0100
+@@ -5572,7 +5572,9 @@
+ 	## **LOD-D6**: collect what the background synthesiser finished, first.
+ 	## Before asking for more, so a frame's `tiles_per_catchup` is spent on
+ 	## tiles that exist rather than on queueing against a full in-flight cap.
++	var _t0 := Time.get_ticks_usec()
+ 	var landed := _drain_lod_tiles()
++	var _t1 := Time.get_ticks_usec()
+ 	var per_frame: int = _lod_budget_value("tiles_per_catchup", MAX_LOD_TILES_PER_CATCHUP)
+ 	var n := 0
+ 	for key in _lod_backlog.keys().duplicate():
+@@ -5590,6 +5592,9 @@
+ 	if landed or n > 0:
+ 		_refresh_lod_blend()
+ 		_lod_debug_dirty()
++	var _t2 := Time.get_ticks_usec()
++	if _t2 - _t0 > 500:
++		print("VHT drain %d build+blend %d landed %s n %d" % [_t1 - _t0, _t2 - _t1, str(landed), n])
+ 	if _lod_backlog.is_empty() and _lod_pending.is_empty() and not info_busy:
+ 		set_process(false)
+ 

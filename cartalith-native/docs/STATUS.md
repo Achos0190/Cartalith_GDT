@@ -229,7 +229,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   ground, so the reading is at the chance floor. Before the fix the same sheet read r <= 0 on all three seeds at 512.
   Tests `the_snow_aspect_knee_is_a_ground_gradient`, `a_km_law_tile_draws_snow_on_its_own_shaded_faces`; JS goldens
   unmoved (`js_reference()` has the term off). Frames: `docs/evidence/snow-aspect-2026-11-30/`.
-- **Open:** the zoom frame-time bar (`OUTSTANDING_WORK.md` "Zoom regression"), snow aspect at planet width, the deep-zoom
+- **Open:** snow aspect at planet width (the zoom frame-time bar is met since 2026-12-13, "Ruling JY item 1, step 2"), the deep-zoom
   diamond lattice re-check, the render target gap list.
 - History: `archive/STATUS_2026-11-29.md` (Phase 3 and LOD ledger groups; "Terrain detail follows the viewed scale";
   3D-0 to 3D-3 entries).
@@ -1051,8 +1051,10 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   probe's fit, x4 and pan views had tiles still pending after 300 frames in both arms, more with the cap (19-24 against
   3-22), so the cap would have shown missing tiles longer there.
 - **Why it cannot help.** Notch 7's 30-42 ms frames last for the whole fill after a level change, at every install rate:
-  their cost is drawing both levels' tile nodes (and the overlay), not installing them. Steps 2 (fewer canvas items per
-  chunk) and 3 (bake settled layers) are still needed. `_zoomcost_probe` now prints each notch's tile fill time
+  their cost is drawing both levels' tile nodes (and the overlay), not installing them. **Corrected by step 2
+  (2026-12-13): the cause was not the tile nodes but the roads layer's dashed strokes, which swap in during the same
+  frames; ablations without any tiles kept the slow frames (step 2 below).** Steps 2 (fewer canvas items per
+  chunk) and 3 (bake settled layers) were still needed then. `_zoomcost_probe` now prints each notch's tile fill time
   (`tiles in <f> frames / <ms> ms`) and `--shots` adds x1, x64 and mid-zoom frames. Evidence:
   `evidence/zoom-regression-2026-11-23/install_budget_2026-12-12/RESULTS.txt` and its `frames/`.
 
@@ -1087,6 +1089,34 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   checks the parallel table against the serial one (mutant: every town's answer written to the first index, KILLED).
   `tools/warm_repro.gd` (headless) checks the warm-up started the job and built nothing in place, and that an exact read
   joined it: PASS on the change, FAIL (2) on the base (the control); mutant with the join removed, FAIL (1).
+
+### Ruling JY item 1, step 2: dashed strokes as one polygon each; the zoom bar is met (2026-12-13)
+
+- **What.** `MapOverlay._draw_dashed_polyline` (every dashed way, sea lane and timeline ghost way) hands its dashes to
+  `MapOverlay._add_aa_lines`, which builds exactly the triangles Godot 4.7.2 makes for `draw_multiline(..., true)` --
+  per dash the core quad, four feather edges and four feather corners, the engine's float32 arithmetic (`_f32`), width
+  compensation, feather `AA_FEATHER` (1.25, `FEATHER_SIZE`) and the GLES3 renderer's half-float colours (`_half`) --
+  into ONE `canvas_item_add_triangle_array` per call. Before, each dash was nine canvas primitives that the renderer
+  re-encoded every frame (`renderer_canvas_cull.cpp` `canvas_item_add_line`, `rasterizer_canvas_gles3.cpp`).
+- **What the cost was.** Not the LOD tile nodes that step 1 and the brief named: per-frame traces and ablations (tiles
+  never drawn, tiles with no material, no tiles at all, shader parameters de-duplicated) all kept notch 7's 30-42 ms
+  frames, and they start when the roads layer swaps in its notch-7 set, where the addon villages' dashed connectors
+  appear (`VILLAGE_ADDON_LOD`): objects in frame 166 000 -> 309 000. Dashes drawn solid: 4 frames over; village
+  connectors hidden: 11-16.
+- **Measured** (`_zoomcost_probe`, desktop 1600x900, release DLL, vsync off, seed 24601, 2048x1311, 24 notches,
+  interleaved, six clean runs each): frames over 16.7 ms 31-39 (median 37) -> 1-4 (median 3), **the bar (17) met in
+  every run**; notch 7's worst frame 35.4-39.9 ms -> 16.0-24.0 (median 20.4); idle at fit 8.7 -> 1.6 ms; tiles filled
+  about 9 % sooner (summed `tiles in` 2795-2847 -> 2542-2591 ms) and the view sharp about 30 % sooner. Tablet
+  (`--vp 1280x800 --force-touch`) 191 -> 2 frames over; phone (`--vp 1080x2340`) 2 -> 2.
+- **Image quality** (owner: must not get worse). Settled desktop frames at fit, x1, x4, x16, x32, x64 and after the
+  pan: max difference 0, 0 pixels. Phone 1080x2340: 0 pixels outside the onboarding toasts and the status-bar clock,
+  which differ between any two runs (base against base the same). Mid-zoom frames after x4 -> x16 and notch 7 show the
+  same pictures in the same order as before. Mutant `AA_FEATHER` 1.25 -> 1.5: settled frames differ at every zoom
+  that shows a dash (up to 0.34 % of pixels, max 80).
+- **Found on the way.** The phone's fit and x4 views settle at frames 324 and 356 (about 250 tiles wanted, landing
+  about 0.8 a frame with 4 in flight); nothing is stuck, it is the phone's tile count. Evidence:
+  `evidence/zoom-regression-2026-11-23/canvas_items_2026-12-13/RESULTS.txt` (runs, traces, frames, patches of every
+  ablation).
 
 ### Ruling JZ: river towns near a coast take a sea route by way of the mouth (2026-12-12)
 

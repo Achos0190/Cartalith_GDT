@@ -1,0 +1,44 @@
+== aa
+  r10 over   3 [0/3/0] notch7 worst  24.0  worst4-11  24.0  tiles-fill sum   2554 ms  sharp sum   5043 ms  max notch fill   697  idle 1.6
+  r11 over   3 [0/3/0] notch7 worst  23.5  worst4-11  23.5  tiles-fill sum   2578 ms  sharp sum   5072 ms  max notch fill   653  idle 1.6
+  r6 over   4 [0/4/0] notch7 worst  20.1  worst4-11  20.1  tiles-fill sum   2553 ms  sharp sum   4982 ms  max notch fill   682  idle 1.6
+  r7 over   2 [0/2/0] notch7 worst  20.7  worst4-11  20.7  tiles-fill sum   2559 ms  sharp sum   4991 ms  max notch fill   691  idle 1.6
+  r8 over   1 [0/1/0] notch7 worst  16.0  worst4-11  18.8  tiles-fill sum   2591 ms  sharp sum   5048 ms  max notch fill   660  idle 1.6
+  r9 over   3 [0/3/0] notch7 worst  18.7  worst4-11  19.2  tiles-fill sum   2542 ms  sharp sum   5056 ms  max notch fill   679  idle 1.5
+  median over 3.0 (range 1-4)  notch7 20.4  tiles-fill sum 2556  sharp sum 5046  max notch fill 681
+== ablhide
+  r1 over  35 [1/34/0] notch7 worst  37.2  worst4-11  37.2  tiles-fill sum   2853 ms  sharp sum   7106 ms  max notch fill  1166  idle 8.8
+  r2 over  33 [0/33/0] notch7 worst  44.6  worst4-11  44.6  tiles-fill sum   2802 ms  sharp sum   7135 ms  max notch fill  1153  idle 8.7
+  r3 over  41 [1/40/0] notch7 worst  38.3  worst4-11  38.3  tiles-fill sum   2799 ms  sharp sum   7141 ms  max notch fill  1156  idle 8.7
+  median over 35 (range 33-41)  notch7 38.3  tiles-fill sum 2802  sharp sum 7135  max notch fill 1156
+== ablnolod
+  r1 over  27 [0/27/0] notch7 worst  31.0  worst4-11  31.0  tiles-fill sum    552 ms  sharp sum   5620 ms  max notch fill   224  idle 8.7
+  r2 over  27 [0/27/0] notch7 worst  36.7  worst4-11  36.7  tiles-fill sum    541 ms  sharp sum   5688 ms  max notch fill   226  idle 8.7
+  r3 over  22 [0/22/0] notch7 worst  30.6  worst4-11  30.6  tiles-fill sum    532 ms  sharp sum   5629 ms  max notch fill   211  idle 8.7
+  median over 27 (range 22-27)  notch7 31.0  tiles-fill sum 541  sharp sum 5629  max notch fill 224
+== ablnomat
+  r1 over  39 [0/39/0] notch7 worst  35.5  worst4-11  35.5  tiles-fill sum   2801 ms  sharp sum   7136 ms  max notch fill  1143  idle 8.7
+  r2 over  34 [1/33/0] notch7 worst  37.9  worst4-11  37.9  tiles-fill sum   2788 ms  sharp sum   7133 ms  max notch fill  1140  idle 8.7
+  r3 over  37 [0/37/0] notch7 worst  41.5  worst4-11  41.5  tiles-fill sum   2771 ms  sharp sum   7044 ms  max notch fill  1122  idle 8.7
+  median over 37 (range 34-39)  notch7 37.9  tiles-fill sum 2788  sharp sum 7133  max notch fill 1140
+== base
+  r10 over  39 [0/39/0] notch7 worst  39.9  worst4-11  39.9  tiles-fill sum   2820 ms  sharp sum   7057 ms  max notch fill  1161  idle 8.7
+  r11 over  31 [0/31/0] notch7 worst  36.8  worst4-11  36.8  tiles-fill sum   2847 ms  sharp sum   7152 ms  max notch fill  1168  idle 8.7
+  r1 over 754 [1/737/15] notch7 worst  46.5  worst4-11  46.5  tiles-fill sum   3424 ms  sharp sum  25370 ms  max notch fill  1300  idle 8.7
+  r2 over  40 [1/39/0] notch7 worst  41.8  worst4-11  41.8  tiles-fill sum   2800 ms  sharp sum   7246 ms  max notch fill  1124  idle 8.7
+  r3 over  38 [0/38/0] notch7 worst  39.0  worst4-11  39.0  tiles-fill sum   2859 ms  sharp sum   7215 ms  max notch fill  1163  idle 8.8
+  r4 over 1106 [308/781/17] notch7 worst  40.6  worst4-11  40.6  tiles-fill sum   3520 ms  sharp sum  33681 ms  max notch fill  1473  idle 15.1
+  r5 over  39 [0/39/0] notch7 worst  35.4  worst4-11  35.4  tiles-fill sum   2804 ms  sharp sum   7155 ms  max notch fill  1144  idle 8.7
+  r6 over  36 [0/36/0] notch7 worst  36.6  worst4-11  36.6  tiles-fill sum   2824 ms  sharp sum   7172 ms  max notch fill  1137  idle 8.8
+  r7 over  38 [1/37/0] notch7 worst  35.4  worst4-11  35.4  tiles-fill sum   2795 ms  sharp sum   7069 ms  max notch fill  1142  idle 8.7
+  r8 over  39 [2/37/0] notch7 worst  36.4  worst4-11  36.4  tiles-fill sum   2840 ms  sharp sum   7077 ms  max notch fill  1128  idle 8.8
+  r9 over  34 [0/34/0] notch7 worst  38.8  worst4-11  38.8  tiles-fill sum   2836 ms  sharp sum   7134 ms  max notch fill  1169  idle 8.7
+  median over 39 (range 31-1106)  notch7 38.8  tiles-fill sum 2836  sharp sum 7155  max notch fill 1161
+== nodash
+  r4 over  88 [19/50/18] notch7 worst  28.6  worst4-11  36.4  tiles-fill sum   3451 ms  sharp sum  12374 ms  max notch fill  1429  idle 10.0
+  r5 over   4 [0/4/0] notch7 worst  17.8  worst4-11  19.5  tiles-fill sum   2732 ms  sharp sum   5661 ms  max notch fill  1154  idle 4.3
+  median over 46.0 (range 4-88)  notch7 23.2  tiles-fill sum 3091  sharp sum 9018  max notch fill 1291
+== novillage
+  r4 over  16 [2/14/0] notch7 worst  23.4  worst4-11  33.0  tiles-fill sum   2737 ms  sharp sum   4946 ms  max notch fill  1148  idle 8.7
+  r5 over  11 [0/11/0] notch7 worst  21.1  worst4-11  27.9  tiles-fill sum   2700 ms  sharp sum   4897 ms  max notch fill  1129  idle 8.7
+  median over 13.5 (range 11-16)  notch7 22.3  tiles-fill sum 2718  sharp sum 4921  max notch fill 1139
