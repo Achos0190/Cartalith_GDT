@@ -39,7 +39,8 @@ Each is hidden (`params::NOT_OFFERED`), on in `params::defaults` (new worlds in 
 `WorldParams::defaults` (every golden) and off for a save without the key:
 
 - `tect.boundary_crossing_number` (MRB-1): the v2.35 tracer.
-- `tect.thrust_sheet_belt` (MRB-2): the v2.36 belt.
+- `tect.thrust_sheet_belt` (MRB-2): the v2.36 belt. **Built, not switched on**: off in `params::defaults` too until
+  the owner answers Q2, because it fails its world-extent bar (section 3.3).
 
 ### 1.4 Batches and their bars
 
@@ -70,8 +71,10 @@ The bars below were written from `RC_ENGINE_CHANGES.md` §6b before the harness 
 
 - Q1. Classic worlds, the app's default, never build the structured orogeny field (reference behaviour), so these
   belts appear only in World Structure worlds. Extend it to Classic? Default: no, as the reference.
-- Q2. At the world extent the belt's sheets fall under the grid (§6b.2 calls it a resolution limit, not a tuning
-  knob). Default: leave it to the world-scale terrain plan's refinement.
+- Q2. **Open, and it holds MRB-2 off** (section 3.4). At the world extent the belt's sheets fall under the grid
+  (§6b.2 calls it a resolution limit, not a tuning knob), and measured, the belt there is one narrow ridge where
+  MRB-1's profile drew a ridge with parallel satellites. Switch `tect.thrust_sheet_belt` on as the reference has it,
+  on only where the sheets resolve, or leave it off? Default while unanswered: off.
 - Q3. MRB-1 diverges from v2.71 in one place, the loop pass (section 2.2). Default: keep the divergence, which is a
   section 7p fix of a reference defect.
 
@@ -143,3 +146,84 @@ ignoring the switch, an all-set ring read as a node, no forward preference, no o
 `(w+h)/8`, no back walk, a back walk allowed beside the first step, the back walk not reversed. The survivor, the
 standard library's `atan2` in place of `js_atan2` in `poly_meta`, is equivalent on every reachable input: a walk
 steps one cell, so the angles are of the eight unit directions, which both libraries round correctly.
+
+## 3. MRB-2: the v2.36 thrust-sheet belt (built 2026-12-13, not switched on)
+
+### 3.1 What was built
+
+`cartalith_terrain::build_orogeny_field` with `OrogenyParams::thrust_sheets` on stamps each collision margin as
+source v2.36's stack (reference v2.71 lines 3865-3990): `BELT_SHEETS` (4) sheets across 1.55 half-belts, each
+`BELT_SIG_K` (0.34) of the spacing wide, sharing one long-wavelength bend (`BELT_BEND_K`, 0.45 of the half-belt),
+each wandering by `BELT_DEV_K` (0.38) of the spacing, under a fold ripple, a hinterland plateau and a foreland basin,
+with radius 2.2 half-belts and no along-strike `aj`. The half-belt is a fixed real width:
+`orogen_belt_half_width(blur_r, width_k, w, h)` = `min(cap, max(min(8, cap), blur_r * 1.9 * width_k))`, `cap` 0.30 of
+the shorter side, with `width_k = orogeny_width_scale_k(map_width_km)` = `clamp(800 / km, 1/16, 16)`. Under the
+switch the whole field runs on V8's `exp`, `cos` and `hypot` (`cartalith_jsmath`), so it is v2.71's to the bit.
+Off, the field is v2.10's byte for byte (the legacy goldens are unchanged). The engine passes
+`tect.thrust_sheet_belt` (hidden). It reaches terrain only with World Structure on.
+
+### 3.2 Parity
+
+- `golden_parity_orogeny_v236.rs`: `the_thrust_sheet_belt_is_v271s` (nine cases from `orogeny_v236_fixture.rs`:
+  collision at widthK 1, at the floor 1/16 and at the cap 4, a negative seed, a large belt, and the four other margin
+  types), bit-exact on the raw and the smoothed field; `the_belt_width_helpers_are_v271s` (the two width tables);
+  `the_belt_cases_reach_the_clamps_and_the_switch` (the floor and the cap are reached, the switch changes the field,
+  and a `width_k` of 0 reads as 1).
+- On all ten real worlds the harness's `raw orogeny digest` (b2 arm) equals the digest of the reference's own
+  `buildOrogenyField` run on the same inputs (`tools/mrb_real_belt_check.js` over the `MRB_DUMP` `.oro` files; output
+  `mrb2_real_belt_check.txt`).
+
+### 3.3 Measured (dev profile; other agents' work was running, so times compare arms within one run only)
+
+Files: `mrb2_harness.txt`, `mrb2_real_belt_check.txt`, `mrb2_mutants.txt`, frames `mrb2_*.jpg` (MRB-1 left, MRB-2
+right, seeds 12345 and 71077345, x1, x4, x16). Crests are counted per station along each collision margin on the
+smoothed field, out to the stamp's own reach (MRB-1: 3.3 `blur_r`; MRB-2: 2.2 half-belts). Region800 seed 31337 has
+no collision margin, so its field is unchanged (equal digests).
+
+| World | Seed | Stations | >=2 / >=3 / >=4 crests, MRB-1 -> MRB-2 | Crest spacing, cells | Stamp ms | Generate ms | Land p50 / p90 / p99 m | RMS m |
+|---|---|---|---|---|---|---|---|---|
+| region800 | 12345 | 136 | 0.97/0.17/0.00 -> 0.96/0.92/0.84 | 18.9 -> 19.2 | 818 -> 997 | 6 832 -> 7 149 | 623/1 994/6 467 -> 621/2 261/6 671 | 410 |
+| region800 | 31337 | 0 | - | - | 620 -> 627 | 6 157 -> 6 320 | 538/2 695/3 609, unchanged | 0 |
+| region800 | 4242 | 78 | 0.99/0.40/0.09 -> 1.00/0.97/0.78 | 20.1 -> 21.0 | 872 -> 1 009 | 5 829 -> 6 032 | 255/1 013/3 346 -> 265/1 084/3 896 | 341 |
+| region800 | 810621 | 60 | 1.00/0.27/0.00 -> 1.00/1.00/0.80 | 20.1 -> 18.9 | 737 -> 848 | 6 051 -> 6 012 | 911/2 838/5 521 -> 950/2 933/5 950 | 349 |
+| region800 | 71077345 | 218 | 1.00/0.37/0.02 -> 0.99/0.97/0.68 | 19.5 -> 19.1 | 765 -> 1 153 | 5 829 -> 6 258 | 635/1 958/3 239 -> 725/2 386/3 666 | 562 |
+| world40k | 12345 | 130 | 0.96/0.35/0.05 -> 0.18/0.02/0.00 | 21.9 -> 6.4 | 710 -> 600 | 5 274 -> 5 336 | 513/2 125/6 254 -> 543/1 727/5 652 | 768 |
+| world40k | 31337 | 47 | 1.00/0.47/0.17 -> 0.09/0.00/0.00 | 20.1 -> 6.4 | 665 -> 621 | 5 380 -> 5 334 | 1 201/1 934/5 541 -> 1 309/2 180/5 729 | 589 |
+| world40k | 4242 | 152 | 0.97/0.22/0.03 -> 0.10/0.00/0.00 | 20.1 -> 9.0 | 701 -> 578 | 5 052 -> 4 952 | 452/1 347/4 830 -> 486/1 440/4 755 | 1 170 |
+| world40k | 810621 | 51 | 1.00/0.10/0.02 -> 0.04/0.00/0.00 | 20.7 -> 4.8 | 840 -> 809 | 5 236 -> 5 294 | 969/1 704/6 917 -> 970/1 551/6 537 | 466 |
+| world40k | 71077345 | 149 | 0.99/0.38/0.12 -> 0.20/0.03/0.00 | 22.5 -> 8.8 | 784 -> 652 | 5 323 -> 5 203 | 516/1 515/4 927 -> 592/1 678/5 171 | 1 487 |
+
+Land share moves at most 0.002 (region800 4242: 0.304 -> 0.302).
+
+Against the bars:
+- **B2.1 holds** (section 3.2).
+- **B2.2 holds**: 0.68-0.84 of 800 km belt stations carry 4 or more crests (MRB-1: 0.00-0.09), at 18.9-21.0 cells
+  apart. The x4 and x16 frames show two to four parallel ranges with valleys between, where MRB-1 drew one.
+- **B2.3 fails.** On the 40 075 km world the half-belt is the 8-cell floor (157 km), the sheets are 5-9 cells
+  apart and `smooth_orogeny` (radius `blur_r`, 18) merges them: 0.04-0.20 of stations keep 2 crests against
+  0.96-1.00 with MRB-1, whose 59-cell reach drew a crest with parallel satellites. The frames show one narrower
+  range (`mrb2_world40k_*_x4`, `_x16`). That is v2.71's own result (the digests match); it is the resolution limit
+  §6b.2 names, now measured.
+- **B2.4 holds on 9 of 10**: land share unchanged; p99 moves -9.6 % to +13.2 %, and +16.4 % on region800 4242.
+- **B2.5 holds on 9 of 10**: the stamp is 0.82-1.22 times MRB-1's, and 1.51 on region800 71077345 (one run, median
+  of three). `generate_terrain` moves -2 % to +7 %.
+
+Mutants (`python mrb_mutants.py b2`, output `mrb2_mutants.txt`): 24 of 27 turn a test red: the sheet count, the
+sheet width, bend and deviation constants, the half-belt factor, cap and floor, the width scale's clamp and its
+missing-width default, the 2.2 radius, `aj` applied to the stack, the bend, deviation and vigour seeds, the vigour
+floor, the taper, the stack offset, the fold ripple's wavelength, the plateau's and the foreland basin's positions,
+the spacing, a zero width read as 2, and the stack or the radius ignoring the switch. A 28th, the belt switched on
+in `params::defaults`, turns `params_mapping`'s app-boundary test red, so holding it off is guarded. The three survivors, the standard library's `exp`, `hypot` and `cos` in place of V8's under the switch, left
+every fixture and four real worlds' digests unchanged (graded again on the harness, recorded at the end of
+`mrb2_mutants.txt`): equivalent on every input measured, not proven equivalent everywhere.
+
+### 3.4 Why it is not switched on
+
+The batch's own world-extent bar (B2.3, written before the harness ran) fails, and B2.4 and B2.5 each fail once by a
+small margin. Switching the belt on would change every World Structure world: 800 km worlds gain the multi-range
+belts the owner asked for; world-extent worlds lose MRB-1's parallel satellites and get one narrower range. That is
+Q2, the owner's call. The candidates:
+- (a) on as the reference has it (v2.71's behaviour at every extent);
+- (b) on only where the sheets resolve, for example where `blur_r * 1.9 * width_k` is at least the 8-cell floor
+  (a map up to about 3 400 km wide at `blur_r` 18), keeping MRB-1's profile beyond; a port divergence under §7p;
+- (c) off (in force).

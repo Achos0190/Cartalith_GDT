@@ -61,6 +61,9 @@ fn build_orogeny_field_collision() {
         fold_k: 0.16,
         trench_k: 1.0,
         fault_block_k: 0.0,
+        // v2.10 belt and the standard library maths, the path these goldens pin.
+        width_k: 1.0,
+        thrust_sheets: false,
     };
     let polylines = vec![polyline(btype::COLLISION)];
     let actual = build_orogeny_field(&polylines, &STRESS, &CRUST, W, H, &p);
@@ -83,6 +86,9 @@ fn build_orogeny_field_subduction_oc() {
         fold_k: 0.16,
         trench_k: 1.0,
         fault_block_k: 0.0,
+        // v2.10 belt and the standard library maths, the path these goldens pin.
+        width_k: 1.0,
+        thrust_sheets: false,
     };
     let polylines = vec![polyline(btype::SUBDUCTION_OC)];
     let actual = build_orogeny_field(&polylines, &STRESS, &CRUST, W, H, &p);
@@ -101,6 +107,9 @@ fn build_orogeny_field_arc_oo() {
         fold_k: 0.16,
         trench_k: 1.0,
         fault_block_k: 0.0,
+        // v2.10 belt and the standard library maths, the path these goldens pin.
+        width_k: 1.0,
+        thrust_sheets: false,
     };
     let polylines = vec![polyline(btype::ARC_OO)];
     let actual = build_orogeny_field(&polylines, &STRESS, &CRUST, W, H, &p);
@@ -119,6 +128,9 @@ fn build_orogeny_field_rift() {
         fold_k: 0.16,
         trench_k: 1.0,
         fault_block_k: 0.5,
+        // v2.10 belt and the standard library maths, the path these goldens pin.
+        width_k: 1.0,
+        thrust_sheets: false,
     };
     let polylines = vec![polyline(btype::RIFT)];
     let actual = build_orogeny_field(&polylines, &STRESS, &CRUST, W, H, &p);
@@ -141,6 +153,9 @@ fn build_orogeny_field_transform() {
         fold_k: 0.16,
         trench_k: 1.0,
         fault_block_k: 0.0,
+        // v2.10 belt and the standard library maths, the path these goldens pin.
+        width_k: 1.0,
+        thrust_sheets: false,
     };
     let polylines = vec![polyline(btype::TRANSFORM)];
     let actual = build_orogeny_field(&polylines, &STRESS, &CRUST, W, H, &p);

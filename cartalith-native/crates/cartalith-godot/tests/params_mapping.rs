@@ -1501,8 +1501,10 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     // And Ruling IQ: a save without the keys had the snowline as a share of the peak and the regular gully lattice.
     expect.passes.glacial_ela = false;
     expect.tect.orogen_gully_irregular = false;
-    // And the multi-ridge port (2026-12-13): a save without the key traced its margins with the raw neighbour count.
+    // And the multi-ridge port (2026-12-13): a save without the keys traced its margins with the raw neighbour count
+    // and stamped v2.10's single collision ridge.
     expect.tect.boundary_crossing_number = false;
+    expect.tect.thrust_sheet_belt = false;
     // And Ruling CO item 2: a save without the key had the 4-cell gully law.
     expect.volc.gully_by_kind = false;
     // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.

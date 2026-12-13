@@ -15,6 +15,11 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   Built: the scope into batches (the evidence README, section 1) and MRB-1, the v2.35 plate-margin tracer under `tect.boundary_crossing_number`
   (hidden), golden against the reference on six masks and digest-equal on ten real worlds, with one loop-pass divergence from v2.71. Left in the
   row: MRB-2 and MRB-1b.
+- Multi-ridge orogenic belts, MRB-2 built and held off (`STATUS.md` "Multi-ridge belts MRB-2"; evidence section 3).
+  The row's text that is done: "**MRB-2**, the v2.36 thrust-sheet collision belt (switch `tect.thrust_sheet_belt`,
+  bars B2.1-B2.5)". Built behind the hidden switch, bit-exact against v2.71 on nine cases and digest-equal on ten
+  real worlds; off at both boundaries because the world-extent bar B2.3 fails. Left in the row: the owner's Q2
+  (switch it on, on where the sheets resolve, or off) and MRB-1b.
 - Small UI defects from the 2026-12-12 device passes (`STATUS.md` "Small UI defects from the 2026-12-12 device passes";
   evidence `cartalith-native/docs/evidence/ui-defects-2026-12-13/`): from the 6T row, items (3) the New settlement label
   placeholder and its keyboard-covered Create, (4) the older-rules card over the top bar, (6) the Map width popup's black

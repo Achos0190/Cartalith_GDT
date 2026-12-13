@@ -24,8 +24,9 @@
 //! traces `stress.boundary_mask` into typed polylines
 //! (`trace_boundaries`/`tag_boundary_types`; the v2.35 crossing-number tracer
 //! under `tect.boundary_crossing_number`, `RC_ENGINE_CHANGES.md` §6b.1) and
-//! stamps `build_orogeny_field` and `smooth_orogeny` (T2+T3, reference HTML
-//! lines 2981-3080) into `oro`,
+//! stamps `build_orogeny_field` (the v2.36 thrust-sheet collision belt under
+//! `tect.thrust_sheet_belt`, §6b.2) and `smooth_orogeny` (T2+T3, reference
+//! HTML lines 2981-3080) into `oro`,
 //! which `compute_height` folds in exactly as `fillHeightRows`'s own
 //! `T=oro?oro[i]+Math.min(sf,0):sf` does — the kept negative (divergent)
 //! stress layered under the structured margin features, not replaced by
@@ -223,7 +224,7 @@ use cartalith_hydrology::{
 use cartalith_terrain::{
     apply_world_structure_sea_level, assign_plates, build_age_field, build_orogeny_field, build_plates,
     compute_flexure, compute_height, compute_heterogeneity, compute_resistance, compute_stress, compute_warp,
-    gauss_blur, generate_continentality_field, normalize_field, smooth_orogeny, stamp_craters,
+    gauss_blur, generate_continentality_field, normalize_field, orogeny_width_scale_k, smooth_orogeny, stamp_craters,
     tag_boundary_types, trace_boundaries,
     HeightParams, OrogenyParams, WorldStructure,
 };
@@ -325,6 +326,22 @@ pub struct TectonicParams {
     /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks it.
     /// `DECISIONS.md` §7p.
     pub boundary_crossing_number: bool,
+    /// **The thrust-sheet collision belt** (source v2.36, `RC_ENGINE_CHANGES.md`
+    /// §6b.2; MRB-2 of the multi-ridge port, owner 2026-12-13): the collision
+    /// margins of the orogeny field are stamped as a stack of four thrust
+    /// sheets across a belt of fixed real width
+    /// ([`cartalith_terrain::orogeny_width_scale_k`] of the map's km, floored
+    /// at 8 cells and capped at 0.30 of the grid) instead of v2.10's one ridge
+    /// with two satellites, and the field's maths runs on V8's libm
+    /// ([`cartalith_terrain::OrogenyParams::thrust_sheets`]).
+    ///
+    /// Reaches terrain only with World Structure on. A hidden key, **built but
+    /// not switched on** (2026-12-13): `false` here and in `cartalith-godot`'s
+    /// `params::defaults` until the owner rules on the world extent, where the
+    /// belt floors at 8 cells and reads as one ridge
+    /// (`docs/evidence/multi-ridge-belts-2026-12-13/README.md` section 3);
+    /// `false` when a save lacks it. `DECISIONS.md` §7p.
+    pub thrust_sheet_belt: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -2209,6 +2226,9 @@ impl WorldParams {
                 // The v2.10 raw neighbour count the goldens were captured at;
                 // on at the app boundary (the multi-ridge port, 2026-12-13).
                 boundary_crossing_number: false,
+                // v2.10's single-ridge collision profile, the goldens' (the
+                // multi-ridge port's MRB-2, 2026-12-13, built, not switched on).
+                thrust_sheet_belt: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -3711,6 +3731,10 @@ pub(crate) fn tectonic_substrate(
             fold_k,
             trench_k,
             fault_block_k,
+            // The reference's call site passes `orogenyWidthScaleK(state.mapWidthKm)`
+            // (v2.71 line 4370); read only under `thrust_sheet_belt`.
+            width_k: orogeny_width_scale_k(p.map_width_km),
+            thrust_sheets: p.tect.thrust_sheet_belt,
         };
         let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
         Some(smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world))

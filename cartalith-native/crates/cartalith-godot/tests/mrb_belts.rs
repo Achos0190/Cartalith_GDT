@@ -5,7 +5,8 @@
 //! "Earth-like", `cartalith-godot`'s `ARCHETYPES` row `earth`) on five seeds, at an 800 km region (2048 x 1311)
 //! and a 40 075 km world (2048 x 1024, wrapped). Arms (`MRB_ARMS`, `;`-separated):
 //! - `base`: the app's parameters with the port's switches off (the world before this work);
-//! - `b1`: `tect.boundary_crossing_number` on (source v2.35, §6b.1).
+//! - `b1`: `tect.boundary_crossing_number` on (source v2.35, §6b.1);
+//! - `b2`: `b1` plus `tect.thrust_sheet_belt` (source v2.36, §6b.2; built, not switched on in the app).
 //!
 //! Per world and arm it prints:
 //! - **the tracer** on the world's own `boundary_mask`: skeleton cells, junction nodes, polylines, points per
@@ -46,7 +47,9 @@ use cartalith_engine::bake::pyramid_tile_padded;
 use cartalith_engine::{WorldParams, WorldStructureParams};
 use cartalith_spatial::pyramid::{pyramid_dims, pyramid_level_for_zoom, pyramid_tile_bounds, ChunkId};
 use cartalith_spatial::{tile_dims, Region};
-use cartalith_terrain::{btype, build_orogeny_field, smooth_orogeny, tag_boundary_types, thin_mask, trace_boundaries, OrogenyParams};
+use cartalith_terrain::{
+    btype, build_orogeny_field, orogen_belt_half_width, orogeny_width_scale_k, smooth_orogeny, tag_boundary_types, thin_mask, trace_boundaries, OrogenyParams,
+};
 use render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};
 
 /// The app's tile edge in pixels (`lod_bridge::TILE_PX`, restated as `iq_snowline_gully.rs` does).
@@ -76,8 +79,9 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
         WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
     cartalith_engine::apply_world_structure_derivation(&mut p);
     match arm {
-        "base" => p.tect.boundary_crossing_number = false,
-        "b1" => p.tect.boundary_crossing_number = true,
+        "base" => (p.tect.boundary_crossing_number, p.tect.thrust_sheet_belt) = (false, false),
+        "b1" => (p.tect.boundary_crossing_number, p.tect.thrust_sheet_belt) = (true, false),
+        "b2" => (p.tect.boundary_crossing_number, p.tect.thrust_sheet_belt) = (true, true),
         other => panic!("unknown arm {other:?}"),
     }
     cartalith_engine::resolve_peak(&mut p);
@@ -243,7 +247,17 @@ fn measure_multi_ridge_belts() {
                 );
                 // The orogeny field, rebuilt from the world's own inputs exactly as `generate_terrain` builds it.
                 let (fold_k, trench_k, fault_block_k) = cartalith_engine::world_structure_orogeny_ks(&p.world_structure);
-                let op = OrogenyParams { blur_r: p.tect.blur_r, seed: p.tect.seed, shear: Some(&ws.shear_field), fold_k, trench_k, fault_block_k };
+                let width_k = orogeny_width_scale_k(p.map_width_km);
+                let op = OrogenyParams {
+                    blur_r: p.tect.blur_r,
+                    seed: p.tect.seed,
+                    shear: Some(&ws.shear_field),
+                    fold_k,
+                    trench_k,
+                    fault_block_k,
+                    width_k,
+                    thrust_sheets: p.tect.thrust_sheet_belt,
+                };
                 // The stamp's time, median of three (`build_orogeny_field` alone, as `generate_terrain` calls it).
                 let mut st = Vec::new();
                 let mut raw = Vec::new();
@@ -254,8 +268,48 @@ fn measure_multi_ridge_belts() {
                 }
                 let (sm, slo, shi) = med(st);
                 println!("MRB {tag} s{seed} {arm}: stamp {sm:.0} ms ({slo:.0}..{shi:.0})");
+                // FNV-1a over the raw field's f32 bits (little-endian), the digest `tools/mrb_real_belt_check.js` prints
+                // for the reference's `buildOrogenyField` on the same inputs, which `MRB_DUMP` writes as
+                // `<world>_s<seed>_<arm>.oro`: u32 w, h, polyline count; f64 blur_r, fold_k, trench_k, fault_block_k,
+                // width_k; i32 seed; the stress, crust and shear fields as f32; then per polyline u32 kind, u32 point
+                // count and u32 x, y per point. All little-endian.
+                let mut rf: u64 = 0xcbf2_9ce4_8422_2325;
+                for v in &raw {
+                    for b in v.to_le_bytes() {
+                        rf ^= b as u64;
+                        rf = rf.wrapping_mul(0x0000_0100_0000_01b3);
+                    }
+                }
+                println!("MRB {tag} s{seed} {arm}: raw orogeny digest {rf:#018x}");
+                if let Ok(d) = std::env::var("MRB_DUMP") {
+                    let mut b: Vec<u8> = Vec::new();
+                    for v in [gw as u32, gh as u32, graph.polylines.len() as u32] {
+                        b.extend(v.to_le_bytes());
+                    }
+                    for v in [op.blur_r, op.fold_k, op.trench_k, op.fault_block_k, op.width_k] {
+                        b.extend(v.to_le_bytes());
+                    }
+                    b.extend(op.seed.to_le_bytes());
+                    for f in [&ws.stress_field, &ws.crust_field, &ws.shear_field] {
+                        for v in f.iter() {
+                            b.extend(v.to_le_bytes());
+                        }
+                    }
+                    for pl in &graph.polylines {
+                        b.extend((pl.kind as u32).to_le_bytes());
+                        b.extend((pl.pts.len() as u32).to_le_bytes());
+                        for &(x, y) in &pl.pts {
+                            b.extend((x as u32).to_le_bytes());
+                            b.extend((y as u32).to_le_bytes());
+                        }
+                    }
+                    std::fs::write(std::path::Path::new(&d).join(format!("{tag}_s{seed}_{arm}.oro")), &b).expect("dump");
+                }
                 let oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, wrap);
-                let reach = p.tect.blur_r * 3.3;
+                // Each station reaches as far as the collision stamp does: `blur_r * 3.3` for v2.10's ridge, 2.2
+                // half-belts for v2.36's stack (`build_orogeny_field`'s own radii, `blur_r` floored at 4 as there).
+                let blur = (if p.tect.blur_r == 0.0 { 18.0 } else { p.tect.blur_r }).max(4.0);
+                let reach = if p.tect.thrust_sheet_belt { orogen_belt_half_width(blur, width_k, gw, gh) * 2.2 } else { blur * 3.3 };
                 let (n, s2, s3, s4, gap) = belt_stations(&graph.polylines, &oro, gw, gh, wrap, reach);
                 println!(
                     "MRB {tag} s{seed} {arm}: belt {n} stations, >=2 crests {:.2}, >=3 {:.2}, >=4 {:.2}, mean crest spacing {:.1} cells ({:.0} km)",

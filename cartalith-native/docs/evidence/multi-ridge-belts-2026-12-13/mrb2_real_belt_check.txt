@@ -1,0 +1,10 @@
+region800_s12345_b2.oro: 2048x1311, 49 polylines, 834291 non-zero cells, raw orogeny digest 0xa38f3fb88837b1e3
+region800_s31337_b2.oro: 2048x1311, 41 polylines, 764233 non-zero cells, raw orogeny digest 0xb2a45244f7e55e83
+region800_s4242_b2.oro: 2048x1311, 45 polylines, 776809 non-zero cells, raw orogeny digest 0x8daff31b15509cf3
+region800_s71077345_b2.oro: 2048x1311, 44 polylines, 910283 non-zero cells, raw orogeny digest 0x0a610012defd6962
+region800_s810621_b2.oro: 2048x1311, 44 polylines, 847985 non-zero cells, raw orogeny digest 0xdf3fe268445948b1
+world40k_s12345_b2.oro: 2048x1024, 57 polylines, 699126 non-zero cells, raw orogeny digest 0xc87de0f25c5a509f
+world40k_s31337_b2.oro: 2048x1024, 68 polylines, 776574 non-zero cells, raw orogeny digest 0x070ef036d2835bcf
+world40k_s4242_b2.oro: 2048x1024, 54 polylines, 688672 non-zero cells, raw orogeny digest 0xf86f885df2ea6649
+world40k_s71077345_b2.oro: 2048x1024, 85 polylines, 720164 non-zero cells, raw orogeny digest 0x9a0d5c95e0e66579
+world40k_s810621_b2.oro: 2048x1024, 76 polylines, 800531 non-zero cells, raw orogeny digest 0x01afb43d14471d75
