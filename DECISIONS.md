@@ -1080,6 +1080,7 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
 - 2026-11-22 - frozen towns are outside the switch story (owner Rulings GZ and HA, `TOWN_LAYOUT_SAVE_SCOPE.md`).
 - 2026-11-28 - `ramp_strength` ships at 0.3 (owner Ruling IC item 6).
 - 2026-11-30 - GF-9 (Ruling EA item 5): the geology processes were re-measured on today's app worlds and **none was switched on**, so no app world moved and Ruling CP's route A deletes nothing (`GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds"). Keys named: `geology_processes`, `relief_model`, `geology_karst`, `geology_carve` (all still off at both boundaries).
+- 2026-12-13 - under World Structure, the plate margins the orogeny field is stamped along are traced with source v2.35's crossing-number junction test and its walk (the owner's "Pull in the multiridge belts", Ruling AP; `RC_ENGINE_CHANGES.md` §6b.1; MRB-1 of `cartalith-native/docs/evidence/multi-ridge-belts-2026-12-13/`), with one divergence from v2.71: its loop pass, which re-walks an open chain from every cell it leaves behind (11 points per skeleton cell on an 800 km world), walks the chain both ways instead. Classic worlds never build the field. Keys named: `tect.boundary_crossing_number` (hidden).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

@@ -53,7 +53,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
   `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
-  `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
+  `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.boundary_crossing_number` (hidden, multi-ridge belts MRB-1), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.cinder_floor_cull` (hidden, Ruling IU item 4), `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
   **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′, the only bar since Ruling IY item 5, 2026-12-06; see
@@ -113,7 +113,10 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Tectonics.** Plates, collision and subduction belts, island arcs, rifts and transforms; plates, drift and volcano
   count stay editable under a World-Structure archetype (`ws_tect_editable`). Mountain belts carry ridged, dissected
   ranges (`tect.orogen_relief`; `cartalith_terrain::orogen::gully_noise`, `breach_belt_pits`; the gully lattice's first
-  cell is at least 6 grid cells, `MIN_LATTICE_CELLS`). The world ceiling is higher (`tect.high_ceiling`).
+  cell is at least 6 grid cells, `MIN_LATTICE_CELLS`). The world ceiling is higher (`tect.high_ceiling`). Under World
+  Structure the plate margins are traced with source v2.35's crossing-number junction test, so each margin is one long
+  typed chain (`cartalith_terrain::trace_boundaries`, `tect.boundary_crossing_number`; "Multi-ridge belts MRB-1" below);
+  the collision belt itself is still v2.10's single ridge with two satellites. Classic worlds build no orogeny field.
 - **Peak heights.** Peak altitude comes from the tectonics through a fitted law (`cartalith_engine::derived_peak`,
   `peak_auto`; Rulings GL F29, GQ, IC item 8), with Earth-summit peaks and volcanic and high-ceiling cones capped near
   1.3x the range peak (`peak_earth`, Ruling IE). Land heights follow Earth's hypsometric curve by a monotone remap that
@@ -999,6 +1002,20 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### Multi-ridge belts MRB-1: the v2.35 plate-margin tracer (2026-12-13)
+
+- **What.** The owner pulled the multi-ridge belts in before the refactor (2026-12-13). MRB-1 ports source v2.35
+  (`RC_ENGINE_CHANGES.md` §6b.1): `cartalith_terrain::trace_boundaries(.., true)` counts branches by the crossing number
+  (`branch_count`) and walks forward-first, orthogonal-first, claiming the stepped-past cell (`walk`); the engine passes
+  `tect.boundary_crossing_number` (hidden; on in `params::defaults`, off in `WorldParams::defaults` and for a save
+  without the key). One divergence from v2.71: when its loop pass meets an open chain, the port walks it both ways
+  instead of re-walking it from every cell it left behind (v2.71: 11.0 points per skeleton cell on an 800 km world).
+- **Checked.** `golden_parity_orogeny_v236.rs` against the reference's own tracers (v2.71 with that one line patched,
+  v2.10 for the switch off) on six masks; on ten real world masks the port's digest equals the reference's
+  (`tools/mrb_real_mask_check.js`). Junctions 3 894-5 789 to 21-46; the orogeny stamp 4-9 times faster.
+- **Left.** MRB-2, the v2.36 thrust-sheet belt, and MRB-1b, a walk that circles a small ring to the cap
+  (`OUTSTANDING_WORK.md`). Scope, bars, measurements and frames: `cartalith-native/docs/evidence/multi-ridge-belts-2026-12-13/`.
 
 ### Ruling JY item 1, step 1: fewer LOD tiles a frame measured, not landed (2026-12-12)
 

@@ -1,0 +1,40 @@
+== region800_s12345_2048x1311
+v2.10: nodes 3894 polylines 3947 points 15518 digest 0x81cb00d5483ae9ba
+v2.71: nodes 27 polylines 710 points 127054 digest 0xfa3c78bfa7a9177c
+v2.71+patch: nodes 27 polylines 49 points 10918 digest 0x31eef2bf774bc320
+== region800_s31337_2048x1311
+v2.10: nodes 4475 polylines 4513 points 16081 digest 0xe8d9eb476956068a
+v2.71: nodes 21 polylines 255 points 36253 digest 0x8d75b646049b2e9b
+v2.71+patch: nodes 21 polylines 41 points 11562 digest 0x29f11b44869aff86
+== region800_s4242_2048x1311
+v2.10: nodes 4378 polylines 4424 points 15895 digest 0xe12c41bcf7ac5ffc
+v2.71: nodes 22 polylines 45 points 18230 digest 0xf5e69c6415bf797f
+v2.71+patch: nodes 22 polylines 45 points 18230 digest 0xf5e69c6415bf797f
+== region800_s71077345_2048x1311
+v2.10: nodes 4523 polylines 4559 points 16402 digest 0x9e1fc37c525cb1e7
+v2.71: nodes 21 polylines 526 points 122754 digest 0xf2d401e3df340484
+v2.71+patch: nodes 21 polylines 44 points 11422 digest 0xafd8d3f80050816b
+== region800_s810621_2048x1311
+v2.10: nodes 4978 polylines 5028 points 17187 digest 0x3bd238a0d3bd87f8
+v2.71: nodes 24 polylines 44 points 11576 digest 0xc51ad92213dd3e47
+v2.71+patch: nodes 24 polylines 44 points 11576 digest 0xc51ad92213dd3e47
+== world40k_s12345_2048x1024
+v2.10: nodes 4121 polylines 4173 points 16038 digest 0xa7c63eeb8300a697
+v2.71: nodes 31 polylines 567 points 86973 digest 0xb364aa1a3bd749f9
+v2.71+patch: nodes 31 polylines 57 points 11580 digest 0xdde046faf16b3017
+== world40k_s31337_2048x1024
+v2.10: nodes 5789 polylines 5857 points 18880 digest 0xd985b2bddde1baa8
+v2.71: nodes 30 polylines 217 points 22228 digest 0xb072fdc4fd4c1a16
+v2.71+patch: nodes 30 polylines 68 points 12128 digest 0x15ce5f83312151e2
+== world40k_s4242_2048x1024
+v2.10: nodes 4997 polylines 5055 points 17176 digest 0xcb6dbf80993b84e2
+v2.71: nodes 24 polylines 590 points 96408 digest 0xad1ddf75d32378d1
+v2.71+patch: nodes 24 polylines 54 points 11714 digest 0x9c87749bcadae7bd
+== world40k_s810621_2048x1024
+v2.10: nodes 5632 polylines 5694 points 18498 digest 0x9123fd34a94468ec
+v2.71: nodes 37 polylines 96 points 15594 digest 0xbbc8458f98cbea2f
+v2.71+patch: nodes 37 polylines 76 points 12744 digest 0x3b9855f9ff307290
+== world40k_s71077345_2048x1024
+v2.10: nodes 4890 polylines 4957 points 17251 digest 0xfca2f7a532b72c93
+v2.71: nodes 46 polylines 1112 points 176020 digest 0xe7701264a17f9aa8
+v2.71+patch: nodes 46 polylines 85 points 11749 digest 0xee13b9aad356d0b7

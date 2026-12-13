@@ -491,6 +491,16 @@ junction.
   walk to the safety cap and produced a 524 290-point polyline — `buildOrogenyField` took 93 885 ms,
   against 6 307 before and 1 878 after the fix.** Claim the skipped cell during the walk. Keep the
   cap proportionate (`2*(W+H)`, not `W*H`): a malformed skeleton should fail fast, not spin.
+- **Two defects v2.71 still ships here, which a faithful port inherits** (measured 2026-12-13 by running v2.71's own
+  `traceBoundaries` on real 2048-cell boundary masks; `cartalith-native/docs/evidence/multi-ridge-belts-2026-12-13/`):
+  - **The loop pass re-walks open chains.** A walk that steps onto a junction claims the cells beside it, which are
+    the first cells of the junction's other branches, so the node pass skips those branches. The loop pass then starts
+    at each one's first unvisited cell in scan order, walks one way to a node, and leaves the cells behind it unvisited,
+    so every next cell starts another walk over the same path: on an 800 km world (seed 12345) 710 polylines, 127 054
+    points, **11.0 per skeleton cell**, one cell walked 478 times, the stamp 6.1 s. The claim fixed the walk, not this.
+    Walking such a chain back from its start as well gives 49 polylines and 0.95 points per cell.
+  - **A walk can circle a small ring to the cap.** A walk that enters a ring not holding its own start never returns to
+    the start and stops only at `2*(W+H)` steps: one world of ten measured, 6 720 points over 14 cells.
 
 ### 6b.2 The collision belt is a stack of thrust sheets (v2.36)
 

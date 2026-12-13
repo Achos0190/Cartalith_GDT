@@ -1,0 +1,397 @@
+//! The multi-ridge belt port (owner 2026-12-13, "Pull in the multiridge belts"; `RC_ENGINE_CHANGES.md` §6b):
+//! an **ignored measurement**, the input of `cartalith-native/docs/evidence/multi-ridge-belts-2026-12-13/`.
+//!
+//! Worlds: Earth-like World Structure (the only path that builds the orogeny field; `new_world_dialog.gd`'s
+//! "Earth-like", `cartalith-godot`'s `ARCHETYPES` row `earth`) on five seeds, at an 800 km region (2048 x 1311)
+//! and a 40 075 km world (2048 x 1024, wrapped). Arms (`MRB_ARMS`, `;`-separated):
+//! - `base`: the app's parameters with the port's switches off (the world before this work);
+//! - `b1`: `tect.boundary_crossing_number` on (source v2.35, §6b.1).
+//!
+//! Per world and arm it prints:
+//! - **the tracer** on the world's own `boundary_mask`: skeleton cells, junction nodes, polylines, points per
+//!   skeleton cell (a retrace shows here: v2.35's shipped defect read 2.86), collision margins and the longest in
+//!   km, and the trace's time (median of five, min..max); and a `trace digest` (FNV-1a over the polylines' points
+//!   and the nodes) that `tools/mrb_real_mask_check.js` prints for the reference's own tracers on the same mask
+//!   (`MRB_DUMP` writes it), so the port is checked against the reference on whole worlds too;
+//! - **the stamp**: `build_orogeny_field`'s time on that graph (median of three, min..max);
+//! - **the belt** on the orogeny field rebuilt from the world's own stress, crust and shear exactly as
+//!   `generate_terrain` builds it: per-station crest counts across every collision margin of 24+ points (stations
+//!   every 8 points, the outer 10 % skipped; the smoothed field sampled along the local normal at half-cell steps;
+//!   a crest is a local maximum above 0 whose prominence is at least 5 % of the station's highest value), as the
+//!   share of stations with >= 2, >= 3 and >= 4 crests and the mean crest spacing in km. Per station, never a mean
+//!   cross-section: §6b.2 records that a mean smears independently wandering crests back into one hump;
+//! - **the terrain**: land share, land heights in metres at p10/p50/p90/p99/max (hypsometry must not be wrecked),
+//!   the RMS change of land height against the first arm and the share of cells that moved, and
+//!   `generate_terrain`'s wall time (one run; the trace timing above is the repeatable one);
+//! - with `MRB_OUT` set, frames at fit, x4 and x16 of fit about the middle of the world's longest collision margin
+//!   (chosen on the first arm, kept for every arm so frames compare), through the shipped tile path
+//!   (`pyramid_tile_padded` then `render_biome_tile_rgba_water`, Quality under Satellite), as
+//!   `<world>_s<seed>_<arm>_<view>.png`.
+//!
+//! Run: `MRB_OUT=<dir> cargo test --release -p cartalith-godot --test mrb_belts -- --ignored --nocapture`.
+//! Must never assert a number.
+
+#[path = "../src/render.rs"]
+#[allow(dead_code)]
+mod render;
+/// The product's parameter table, included by path so the harness generates the app's own default worlds.
+#[path = "../src/params.rs"]
+#[allow(dead_code)]
+mod params;
+
+use std::collections::HashMap;
+use std::time::Instant;
+
+use cartalith_engine::bake::pyramid_tile_padded;
+use cartalith_engine::{WorldParams, WorldStructureParams};
+use cartalith_spatial::pyramid::{pyramid_dims, pyramid_level_for_zoom, pyramid_tile_bounds, ChunkId};
+use cartalith_spatial::{tile_dims, Region};
+use cartalith_terrain::{btype, build_orogeny_field, smooth_orogeny, tag_boundary_types, thin_mask, trace_boundaries, OrogenyParams};
+use render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};
+
+/// The app's tile edge in pixels (`lod_bridge::TILE_PX`, restated as `iq_snowline_gully.rs` does).
+const TILE_PX: usize = 256;
+/// The deepest pyramid level measured (`lod_bridge::BASE_MAX_LEVEL`, restated).
+const MAX_LEVEL: i32 = 10;
+/// Frame width in pixels (`iq_snowline_gully.rs`'s, the map viewport at its window).
+const SCREEN_W: usize = 950;
+/// Frame height in pixels (`iq_snowline_gully.rs`'s; a labelled judgement there).
+const SCREEN_H: usize = 730;
+/// The five seeds: 12345, 31337 and 4242 are the ones §6b.1 quotes margin lengths for; 810621 is the owner's
+/// world-extent seed (`iq_snowline_gully.rs`); 71077345 is the mountain-relief investigation's.
+const SEEDS: [i32; 5] = [12345, 31337, 4242, 810621, 71077345];
+
+/// The app's parameters for one world and arm: `params::defaults()`, the Earth-like archetype applied through
+/// `apply_world_structure_derivation` as the New World dialog does, CPU only, the peak resolved.
+fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str) -> WorldParams {
+    let mut p = params::defaults();
+    p.gw = gw;
+    p.gh = gh;
+    p.tect.seed = seed;
+    p.map_width_km = km;
+    p.world = wrap;
+    p.use_gpu = false;
+    // `ARCHETYPES`' `earth` row (cartalith-godot/src/lib.rs), the reference's own preset.
+    p.world_structure =
+        WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
+    cartalith_engine::apply_world_structure_derivation(&mut p);
+    match arm {
+        "base" => p.tect.boundary_crossing_number = false,
+        "b1" => p.tect.boundary_crossing_number = true,
+        other => panic!("unknown arm {other:?}"),
+    }
+    cartalith_engine::resolve_peak(&mut p);
+    p
+}
+
+/// Median, min and max of a sample, for timings (`MISTAKES.md`: never a point estimate).
+fn med(mut v: Vec<f64>) -> (f64, f64, f64) {
+    v.sort_by(f64::total_cmp);
+    (v[v.len() / 2], v[0], v[v.len() - 1])
+}
+
+/// Bilinear sample of a row-major field, x wrapped on a world and clamped otherwise, y clamped.
+fn sample(f: &[f32], gw: usize, gh: usize, wrap: bool, x: f64, y: f64) -> f64 {
+    let y = y.clamp(0.0, (gh - 1) as f64);
+    let x = if wrap { x.rem_euclid(gw as f64) } else { x.clamp(0.0, (gw - 1) as f64) };
+    let (x0, y0) = (x.floor() as usize % gw, y.floor() as usize);
+    let x1 = if wrap { (x0 + 1) % gw } else { (x0 + 1).min(gw - 1) };
+    let y1 = (y0 + 1).min(gh - 1);
+    let (tx, ty) = (x - x.floor(), y - y.floor());
+    let v = |xx: usize, yy: usize| f[yy * gw + xx] as f64;
+    (v(x0, y0) * (1.0 - tx) + v(x1, y0) * tx) * (1.0 - ty) + (v(x0, y1) * (1.0 - tx) + v(x1, y1) * tx) * ty
+}
+
+/// The crests of one profile: local maxima above 0 whose topographic prominence (height above the higher of the
+/// two lowest points between it and the next higher sample on each side, or the profile's end) is at least
+/// `rel` of the profile's maximum. Returns their indices.
+fn crests(prof: &[f64], rel: f64) -> Vec<usize> {
+    let top = prof.iter().copied().fold(f64::MIN, f64::max);
+    if top <= 0.0 {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for i in 1..prof.len() - 1 {
+        let v = prof[i];
+        if !(v > 0.0 && v >= prof[i - 1] && v > prof[i + 1]) {
+            continue;
+        }
+        let side = |dir: i64| {
+            let mut lo = v;
+            let mut j = i as i64 + dir;
+            while j >= 0 && (j as usize) < prof.len() && prof[j as usize] <= v {
+                lo = lo.min(prof[j as usize]);
+                j += dir;
+            }
+            lo
+        };
+        if v - side(-1).max(side(1)) >= rel * top {
+            out.push(i);
+        }
+    }
+    out
+}
+
+/// Per-station crest statistics across every collision margin: (stations, share >= 2, >= 3, >= 4 crests, mean
+/// adjacent spacing in cells).
+fn belt_stations(polys: &[cartalith_terrain::BoundaryPolyline], f: &[f32], gw: usize, gh: usize, wrap: bool, reach: f64) -> (usize, f64, f64, f64, f64) {
+    let (mut n, mut c2, mut c3, mut c4) = (0usize, 0usize, 0usize, 0usize);
+    let mut gaps: Vec<f64> = Vec::new();
+    for pl in polys.iter().filter(|p| p.kind == btype::COLLISION && p.pts.len() >= 24) {
+        let m = pl.pts.len();
+        let lo = m / 10;
+        let mut k = lo.max(2);
+        while k + 2 < m - lo {
+            let (ax, ay) = (pl.pts[k - 2].0 as f64, pl.pts[k - 2].1 as f64);
+            let (bx, by) = (pl.pts[k + 2].0 as f64, pl.pts[k + 2].1 as f64);
+            let (tx, ty) = (bx - ax, by - ay);
+            let tl = tx.hypot(ty).max(1e-9);
+            let (nx, ny) = (-ty / tl, tx / tl);
+            let (cx, cy) = (pl.pts[k].0 as f64, pl.pts[k].1 as f64);
+            let steps = (reach * 2.0) as i64;
+            let prof: Vec<f64> = (-steps..=steps).map(|s| sample(f, gw, gh, wrap, cx + nx * s as f64 * 0.5, cy + ny * s as f64 * 0.5)).collect();
+            let c = crests(&prof, 0.05);
+            n += 1;
+            c2 += usize::from(c.len() >= 2);
+            c3 += usize::from(c.len() >= 3);
+            c4 += usize::from(c.len() >= 4);
+            gaps.extend(c.windows(2).map(|w| (w[1] - w[0]) as f64 * 0.5));
+            k += 8;
+        }
+    }
+    let share = |c: usize| c as f64 / n.max(1) as f64;
+    let gap = if gaps.is_empty() { f64::NAN } else { gaps.iter().sum::<f64>() / gaps.len() as f64 };
+    (n, share(c2), share(c3), share(c4), gap)
+}
+
+/// Protects: nothing (an `#[ignore]`d measurement, see the module doc).
+#[test]
+#[ignore]
+fn measure_multi_ridge_belts() {
+    let out = std::env::var("MRB_OUT").ok().map(std::path::PathBuf::from);
+    if let Some(o) = &out {
+        std::fs::create_dir_all(o).expect("MRB_OUT");
+    }
+    let worlds: Vec<(&str, f64, usize, usize, bool)> = vec![("region800", 800.0, 2048, 1311, false), ("world40k", 40_075.0, 2048, 1024, true)];
+    let only = std::env::var("MRB_WORLDS").ok();
+    let seeds: Vec<i32> = std::env::var("MRB_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| SEEDS.to_vec());
+    let arms: Vec<String> = std::env::var("MRB_ARMS").unwrap_or_else(|_| "base;b1".into()).split(';').map(str::to_string).collect();
+    let frames: Vec<i32> = std::env::var("MRB_FRAME_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| vec![SEEDS[0]]);
+    for &(tag, km, gw, gh, wrap) in &worlds {
+        if only.as_deref().is_some_and(|o| !o.split(',').any(|w| w == tag)) {
+            continue;
+        }
+        let cell_km = km / gw as f64;
+        for &seed in &seeds {
+            let mut first: Option<(Vec<f32>, f64)> = None;
+            let mut centre: Option<(f64, f64)> = None;
+            for arm in &arms {
+                let p = world_params(seed, km, gw, gh, wrap, arm);
+                let t0 = Instant::now();
+                let ws = cartalith_engine::generate_terrain(&p);
+                let gen_ms = t0.elapsed().as_secs_f64() * 1e3;
+                let crossing = p.tect.boundary_crossing_number;
+                // `MRB_DUMP=<dir>`: the world's boundary mask as raw bytes, so the reference's own tracer can be run
+                // on the same real mask (`tools/mrb_real_mask_check.js`, which prints the reference's
+                // `trace digest` for the same mask).
+                if let Ok(d) = std::env::var("MRB_DUMP") {
+                    std::fs::write(std::path::Path::new(&d).join(format!("{tag}_s{seed}_{gw}x{gh}.mask")), &ws.boundary_mask).expect("dump");
+                }
+                // The tracer, as `generate_terrain` calls it.
+                let skel = thin_mask(&ws.boundary_mask, gw, gh).iter().filter(|&&v| v != 0).count();
+                let mut times = Vec::new();
+                let mut graph = trace_boundaries(&ws.boundary_mask, gw, gh, crossing);
+                for _ in 0..5 {
+                    let t = Instant::now();
+                    graph = trace_boundaries(&ws.boundary_mask, gw, gh, crossing);
+                    times.push(t.elapsed().as_secs_f64() * 1e3);
+                }
+                // FNV-1a over (point count, then x and y of each point) per polyline, then the nodes, each value as
+                // four little-endian bytes: the same digest `tools/mrb_real_mask_check.js` prints for the reference's own
+                // tracer on the dumped mask, so the two can be compared on a real world.
+                let mut fnv: u64 = 0xcbf2_9ce4_8422_2325;
+                let mut mix = |v: u32| {
+                    for b in v.to_le_bytes() {
+                        fnv ^= b as u64;
+                        fnv = fnv.wrapping_mul(0x0000_0100_0000_01b3);
+                    }
+                };
+                for pl in &graph.polylines {
+                    mix(pl.pts.len() as u32);
+                    for &(x, y) in &pl.pts {
+                        mix(x as u32);
+                        mix(y as u32);
+                    }
+                }
+                for &(x, y) in &graph.nodes {
+                    mix(x as u32);
+                    mix(y as u32);
+                }
+                println!("MRB {tag} s{seed} {arm}: trace digest {fnv:#018x}");
+                tag_boundary_types(&mut graph, &ws.boundary_type, gw);
+                let pts: usize = graph.polylines.iter().map(|p| p.pts.len()).sum();
+                let cols: Vec<&cartalith_terrain::BoundaryPolyline> = graph.polylines.iter().filter(|p| p.kind == btype::COLLISION).collect();
+                let longest = cols.iter().max_by(|a, b| a.length.total_cmp(&b.length));
+                let (tm, tlo, thi) = med(times);
+                println!(
+                    "MRB {tag} s{seed} {arm}: trace skeleton {skel} cells, {} junctions, {} polylines, {:.2} points/cell, {} collision margins, longest {:.1} km | trace {tm:.1} ms ({tlo:.1}..{thi:.1})",
+                    graph.nodes.len(),
+                    graph.polylines.len(),
+                    pts as f64 / skel.max(1) as f64,
+                    cols.len(),
+                    longest.map_or(0.0, |l| l.length * cell_km)
+                );
+                // The orogeny field, rebuilt from the world's own inputs exactly as `generate_terrain` builds it.
+                let (fold_k, trench_k, fault_block_k) = cartalith_engine::world_structure_orogeny_ks(&p.world_structure);
+                let op = OrogenyParams { blur_r: p.tect.blur_r, seed: p.tect.seed, shear: Some(&ws.shear_field), fold_k, trench_k, fault_block_k };
+                // The stamp's time, median of three (`build_orogeny_field` alone, as `generate_terrain` calls it).
+                let mut st = Vec::new();
+                let mut raw = Vec::new();
+                for _ in 0..3 {
+                    let t = Instant::now();
+                    raw = build_orogeny_field(&graph.polylines, &ws.stress_field, &ws.crust_field, gw, gh, &op);
+                    st.push(t.elapsed().as_secs_f64() * 1e3);
+                }
+                let (sm, slo, shi) = med(st);
+                println!("MRB {tag} s{seed} {arm}: stamp {sm:.0} ms ({slo:.0}..{shi:.0})");
+                let oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, wrap);
+                let reach = p.tect.blur_r * 3.3;
+                let (n, s2, s3, s4, gap) = belt_stations(&graph.polylines, &oro, gw, gh, wrap, reach);
+                println!(
+                    "MRB {tag} s{seed} {arm}: belt {n} stations, >=2 crests {:.2}, >=3 {:.2}, >=4 {:.2}, mean crest spacing {:.1} cells ({:.0} km)",
+                    s2, s3, s4, gap, gap * cell_km
+                );
+                // The terrain.
+                let sea = ws.sea_level;
+                let mpu = p.peak_m / (1.0 - sea);
+                let f = &ws.field;
+                let mut land: Vec<f64> = f.iter().filter(|&&v| v as f64 > sea).map(|&v| (v as f64 - sea) * mpu).collect();
+                land.sort_by(f64::total_cmp);
+                let q = |t: f64| land.get(((land.len() as f64 - 1.0) * t) as usize).copied().unwrap_or(f64::NAN);
+                let (rms, moved) = match &first {
+                    Some((f0, mpu0)) => {
+                        let (mut s, mut nl, mut mv) = (0.0, 0usize, 0usize);
+                        for i in 0..f.len() {
+                            mv += usize::from(f[i] != f0[i]);
+                            if f[i] as f64 > sea || f0[i] as f64 > sea {
+                                let d = (f[i] as f64 - f0[i] as f64) * mpu0;
+                                s += d * d;
+                                nl += 1;
+                            }
+                        }
+                        ((s / nl.max(1) as f64).sqrt(), mv as f64 / f.len() as f64)
+                    }
+                    None => (0.0, 0.0),
+                };
+                println!(
+                    "MRB {tag} s{seed} {arm}: terrain land {:.3}, land m p10 {:.0} p50 {:.0} p90 {:.0} p99 {:.0} max {:.0} | vs first arm RMS {rms:.1} m, {:.3} of cells moved | generate {gen_ms:.0} ms",
+                    land.len() as f64 / f.len() as f64,
+                    q(0.10),
+                    q(0.50),
+                    q(0.90),
+                    q(0.99),
+                    land.last().copied().unwrap_or(f64::NAN),
+                    moved
+                );
+                if first.is_none() {
+                    first = Some((f.to_vec(), mpu));
+                }
+                let Some(o) = out.as_ref() else { continue };
+                if !frames.contains(&seed) {
+                    continue;
+                }
+                let c = *centre.get_or_insert_with(|| {
+                    longest.map_or((gw as f64 / 2.0, gh as f64 / 2.0), |l| {
+                        let m = l.pts[l.pts.len() / 2];
+                        (m.0 as f64, m.1 as f64)
+                    })
+                });
+                let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
+                a.npr.peak_m = p.peak_m;
+                let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
+                let lakes = render::water_bodies_floored_keep(&ws.field, &ws.rainfall, gw, gh, sea, wrap, None, ws.volcanoes.as_deref().map(|v| v.as_slice())).classification;
+                let pre = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, wrap, &a, Some(km));
+                let ctx = RenderCtx::from_precomputed(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, wrap, 55.0, 5.0, a.clone(), &pre)
+                    .expect("context")
+                    .with_lithology(&lith)
+                    .with_lakes(&lakes);
+                let tf = TileFields::new(&ctx, None);
+                let fit = SCREEN_W as f64 / gw as f64;
+                for (view, k, (cx, cy)) in [("x1", 1.0, (gw as f64 / 2.0, gh as f64 / 2.0)), ("x4", 4.0, c), ("x16", 16.0, c)] {
+                    let rgb = frame(&ctx, &tf, cx, cy, fit * k, p.tect.seed);
+                    write_png(&o.join(format!("{tag}_s{seed}_{arm}_{view}.png")), SCREEN_W, SCREEN_H, &rgb);
+                }
+            }
+        }
+    }
+}
+
+/// Writes an RGB PNG with the `png` crate (already a dependency).
+fn write_png(path: &std::path::Path, w: usize, h: usize, rgb: &[u8]) {
+    let f = std::io::BufWriter::new(std::fs::File::create(path).expect("create png"));
+    let mut enc = png::Encoder::new(f, w as u32, h as u32);
+    enc.set_color(png::ColorType::Rgb);
+    enc.set_depth(png::BitDepth::Eight);
+    enc.write_header().expect("png header").write_image_data(rgb).expect("png data");
+}
+
+/// One tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser); `iq_snowline_gully.rs`'s.
+fn tile(ctx: &RenderCtx, tf: &TileFields, z: i32, col: u32, row: u32, seed: i32) -> (Vec<u8>, usize, usize, TileBounds) {
+    let (gw, gh) = (ctx.gw, ctx.gh);
+    let b = pyramid_tile_bounds(gw, gh, z, col, row);
+    let n = pyramid_dims(z).cols as usize;
+    let d = tile_dims(&Region { x: 0, y: 0, w: gw - 1, h: gh - 1 }, n, n, TILE_PX);
+    let tb = TileBounds { x: b.x, y: b.y, w: b.w, h: b.h };
+    let pad = render::tile_halo_px(ctx, d.w, d.h, tb);
+    let opts = render::tile_amplify_opts(ctx, seed, cartalith_terrain::amplify::z_base_for_tile_size(TILE_PX));
+    let (w, h, data) = pyramid_tile_padded(ctx.field, gw, gh, ChunkId::new(z as u32, col, row), TILE_PX, pad, &opts);
+    let rgba = render::render_biome_tile_rgba_water(ctx, &data, None, w, h, pad, tb, tf, None);
+    assert_eq!(rgba.len(), w * h * 4, "the colouriser refused the tile");
+    (rgba, w, h, tb)
+}
+
+/// The view at `ppc` screen pixels per cell around `(gx, gy)`, child level morphed over its parent as the shell does.
+fn frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32) -> Vec<u8> {
+    let z = pyramid_level_for_zoom(ppc, ctx.gw as f64, TILE_PX as f64, Some(MAX_LEVEL));
+    let want = f64::max(1.0, ctx.gw as f64 * ppc / TILE_PX as f64);
+    let t = (want.log2() - z as f64 + 0.5).clamp(0.0, 1.0);
+    let morph = t * t * (3.0 - 2.0 * t);
+    let child = level_frame(ctx, tf, gx, gy, ppc, seed, z);
+    if z == 0 || morph >= 1.0 {
+        return child;
+    }
+    let parent = level_frame(ctx, tf, gx, gy, ppc, seed, z - 1);
+    child.iter().zip(&parent).map(|(&c, &p)| (p as f64 + (c as f64 - p as f64) * morph).round() as u8).collect()
+}
+
+/// A `SCREEN_W` x `SCREEN_H` RGB frame at pyramid level `z`, bilinear from the level's tiles, wrapped in x on a world.
+fn level_frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32, z: i32) -> Vec<u8> {
+    let (gw, gh) = (ctx.gw, ctx.gh);
+    let n = pyramid_dims(z).cols;
+    let step_x = (gw - 1) as f64 / n as f64;
+    let step_y = (gh - 1) as f64 / n as f64;
+    let mut cache: HashMap<(u32, u32), (Vec<u8>, usize, usize, TileBounds)> = HashMap::new();
+    let mut out = vec![0u8; SCREEN_W * SCREEN_H * 3];
+    for sy in 0..SCREEN_H {
+        let cy = (gy + (sy as f64 + 0.5 - SCREEN_H as f64 / 2.0) / ppc).clamp(0.0, (gh - 1) as f64);
+        let row = ((cy / step_y) as u32).min(n - 1);
+        for sx in 0..SCREEN_W {
+            let mut cx = gx + (sx as f64 + 0.5 - SCREEN_W as f64 / 2.0) / ppc;
+            cx = if ctx.world { cx.rem_euclid((gw - 1) as f64) } else { cx.clamp(0.0, (gw - 1) as f64) };
+            let col = ((cx / step_x) as u32).min(n - 1);
+            let t = cache.entry((col, row)).or_insert_with(|| tile(ctx, tf, z, col, row, seed));
+            let (rgba, w, h, tb) = (&t.0, t.1, t.2, t.3);
+            let fx = ((cx - tb.x) / tb.w * (w - 1) as f64).clamp(0.0, (w - 1) as f64);
+            let fy = ((cy - tb.y) / tb.h * (h - 1) as f64).clamp(0.0, (h - 1) as f64);
+            let (x0, y0) = (fx as usize, fy as usize);
+            let (x1, y1) = ((x0 + 1).min(w - 1), (y0 + 1).min(h - 1));
+            let (tx, ty) = (fx - x0 as f64, fy - y0 as f64);
+            for c in 0..3 {
+                let p = |x: usize, y: usize| rgba[(y * w + x) * 4 + c] as f64;
+                let v = (p(x0, y0) * (1.0 - tx) + p(x1, y0) * tx) * (1.0 - ty) + (p(x0, y1) * (1.0 - tx) + p(x1, y1) * tx) * ty;
+                out[(sy * SCREEN_W + sx) * 3 + c] = v.round().clamp(0.0, 255.0) as u8;
+            }
+        }
+    }
+    out
+}

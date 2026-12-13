@@ -218,7 +218,11 @@ pub fn trace_fault_lines(boundary_mask: &[u8], boundary_type: &[u8], gw: usize, 
     if gw == 0 || gh == 0 || boundary_mask.len() < gw * gh || boundary_type.len() < gw * gh {
         return Vec::new();
     }
-    let mut graph = crate::trace_boundaries(boundary_mask, gw, gh);
+    // The v2.10 branch count: this adapter has no shipped caller (only
+    // `vector_features_real_world.rs` reads it), so it keeps the tracer its
+    // tests were measured on. A shipped fault layer should pass the world's
+    // `tect.boundary_crossing_number` instead.
+    let mut graph = crate::trace_boundaries(boundary_mask, gw, gh, false);
     crate::tag_boundary_types(&mut graph, boundary_type, gw);
     graph
         .polylines

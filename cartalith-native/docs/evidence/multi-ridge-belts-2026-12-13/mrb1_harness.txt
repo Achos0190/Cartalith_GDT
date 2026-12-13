@@ -1,0 +1,100 @@
+MRB region800 s12345 base: trace digest 0x81cb00d5483ae9ba
+MRB region800 s12345 base: trace skeleton 11530 cells, 3894 junctions, 3947 polylines, 1.35 points/cell, 395 collision margins, longest 96.9 km | trace 23.3 ms (21.4..23.7)
+MRB region800 s12345 base: stamp 6037 ms (5110..7162)
+MRB region800 s12345 base: belt 88 stations, >=2 crests 0.80, >=3 0.20, >=4 0.00, mean crest spacing 19.4 cells (8 km)
+MRB region800 s12345 base: terrain land 0.300, land m p10 139 p50 583 p90 1730 p99 6137 max 7639 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 11349 ms
+MRB region800 s12345 b1: trace digest 0x31eef2bf774bc320
+MRB region800 s12345 b1: trace skeleton 11530 cells, 27 junctions, 49 polylines, 0.95 points/cell, 6 collision margins, longest 156.0 km | trace 13.7 ms (13.7..13.8)
+MRB region800 s12345 b1: stamp 720 ms (718..750)
+MRB region800 s12345 b1: belt 136 stations, >=2 crests 0.97, >=3 0.17, >=4 0.00, mean crest spacing 18.9 cells (7 km)
+MRB region800 s12345 b1: terrain land 0.300, land m p10 153 p50 623 p90 1994 p99 6467 max 7639 | vs first arm RMS 463.2 m, 1.000 of cells moved | generate 6137 ms
+MRB region800 s31337 base: trace digest 0xe8d9eb476956068a
+MRB region800 s31337 base: trace skeleton 11541 cells, 4475 junctions, 4513 polylines, 1.39 points/cell, 0 collision margins, longest 0.0 km | trace 12.4 ms (12.2..15.5)
+MRB region800 s31337 base: stamp 4101 ms (3786..4167)
+MRB region800 s31337 base: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region800 s31337 base: terrain land 0.301, land m p10 68 p50 547 p90 2660 p99 3590 max 5658 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9399 ms
+MRB region800 s31337 b1: trace digest 0x29f11b44869aff86
+MRB region800 s31337 b1: trace skeleton 11541 cells, 21 junctions, 41 polylines, 1.00 points/cell, 0 collision margins, longest 0.0 km | trace 11.5 ms (11.5..11.8)
+MRB region800 s31337 b1: stamp 634 ms (625..657)
+MRB region800 s31337 b1: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region800 s31337 b1: terrain land 0.301, land m p10 72 p50 538 p90 2695 p99 3609 max 6014 | vs first arm RMS 499.6 m, 1.000 of cells moved | generate 6216 ms
+MRB region800 s4242 base: trace digest 0xe12c41bcf7ac5ffc
+MRB region800 s4242 base: trace skeleton 11439 cells, 4378 junctions, 4424 polylines, 1.39 points/cell, 231 collision margins, longest 34.9 km | trace 14.7 ms (14.2..16.3)
+MRB region800 s4242 base: stamp 4222 ms (3767..4398)
+MRB region800 s4242 base: belt 53 stations, >=2 crests 0.77, >=3 0.34, >=4 0.08, mean crest spacing 21.1 cells (8 km)
+MRB region800 s4242 base: terrain land 0.303, land m p10 40 p50 225 p90 879 p99 3029 max 7324 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8827 ms
+MRB region800 s4242 b1: trace digest 0xf5e69c6415bf797f
+MRB region800 s4242 b1: trace skeleton 11439 cells, 22 junctions, 45 polylines, 1.59 points/cell, 4 collision margins, longest 162.2 km | trace 14.4 ms (14.4..15.5)
+MRB region800 s4242 b1: stamp 1189 ms (962..1257)
+MRB region800 s4242 b1: belt 78 stations, >=2 crests 0.99, >=3 0.40, >=4 0.09, mean crest spacing 20.1 cells (8 km)
+MRB region800 s4242 b1: terrain land 0.304, land m p10 46 p50 255 p90 1013 p99 3346 max 7344 | vs first arm RMS 490.9 m, 1.000 of cells moved | generate 7091 ms
+MRB region800 s810621 base: trace digest 0x3bd238a0d3bd87f8
+MRB region800 s810621 base: trace skeleton 12125 cells, 4978 junctions, 5028 polylines, 1.42 points/cell, 458 collision margins, longest 19.2 km | trace 14.7 ms (14.6..14.9)
+MRB region800 s810621 base: stamp 5277 ms (5230..5334)
+MRB region800 s810621 base: belt 8 stations, >=2 crests 0.25, >=3 0.00, >=4 0.00, mean crest spacing 20.0 cells (8 km)
+MRB region800 s810621 base: terrain land 0.301, land m p10 474 p50 779 p90 2262 p99 4548 max 7848 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 12340 ms
+MRB region800 s810621 b1: trace digest 0xc51ad92213dd3e47
+MRB region800 s810621 b1: trace skeleton 12125 cells, 24 junctions, 44 polylines, 0.95 points/cell, 2 collision margins, longest 154.1 km | trace 13.8 ms (13.7..14.2)
+MRB region800 s810621 b1: stamp 733 ms (732..736)
+MRB region800 s810621 b1: belt 60 stations, >=2 crests 1.00, >=3 0.27, >=4 0.00, mean crest spacing 20.1 cells (8 km)
+MRB region800 s810621 b1: terrain land 0.301, land m p10 556 p50 911 p90 2838 p99 5521 max 7856 | vs first arm RMS 783.4 m, 1.000 of cells moved | generate 5938 ms
+MRB region800 s71077345 base: trace digest 0x9e1fc37c525cb1e7
+MRB region800 s71077345 base: trace skeleton 11822 cells, 4523 junctions, 4559 polylines, 1.39 points/cell, 424 collision margins, longest 179.0 km | trace 19.2 ms (19.0..19.3)
+MRB region800 s71077345 base: stamp 4575 ms (4572..4603)
+MRB region800 s71077345 base: belt 122 stations, >=2 crests 0.84, >=3 0.28, >=4 0.01, mean crest spacing 18.0 cells (7 km)
+MRB region800 s71077345 base: terrain land 0.300, land m p10 212 p50 562 p90 1741 p99 3031 max 6270 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9726 ms
+MRB region800 s71077345 b1: trace digest 0xafd8d3f80050816b
+MRB region800 s71077345 b1: trace skeleton 11822 cells, 21 junctions, 44 polylines, 0.97 points/cell, 7 collision margins, longest 334.9 km | trace 18.4 ms (18.3..18.4)
+MRB region800 s71077345 b1: stamp 762 ms (759..773)
+MRB region800 s71077345 b1: belt 218 stations, >=2 crests 1.00, >=3 0.37, >=4 0.02, mean crest spacing 19.5 cells (8 km)
+MRB region800 s71077345 b1: terrain land 0.300, land m p10 206 p50 635 p90 1958 p99 3239 max 6206 | vs first arm RMS 314.3 m, 1.000 of cells moved | generate 5754 ms
+MRB world40k s12345 base: trace digest 0xa7c63eeb8300a697
+MRB world40k s12345 base: trace skeleton 11836 cells, 4121 junctions, 4173 polylines, 1.36 points/cell, 389 collision margins, longest 1810.6 km | trace 26.7 ms (26.6..26.9)
+MRB world40k s12345 base: stamp 4061 ms (4044..4062)
+MRB world40k s12345 base: belt 70 stations, >=2 crests 0.71, >=3 0.37, >=4 0.04, mean crest spacing 20.5 cells (401 km)
+MRB world40k s12345 base: terrain land 0.301, land m p10 148 p50 490 p90 1660 p99 5893 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8589 ms
+MRB world40k s12345 b1: trace digest 0xdde046faf16b3017
+MRB world40k s12345 b1: trace skeleton 11836 cells, 31 junctions, 57 polylines, 0.98 points/cell, 6 collision margins, longest 8000.9 km | trace 26.4 ms (26.3..26.5)
+MRB world40k s12345 b1: stamp 690 ms (688..695)
+MRB world40k s12345 b1: belt 130 stations, >=2 crests 0.96, >=3 0.35, >=4 0.05, mean crest spacing 21.9 cells (429 km)
+MRB world40k s12345 b1: terrain land 0.301, land m p10 146 p50 513 p90 2125 p99 6254 max 11055 | vs first arm RMS 634.1 m, 1.000 of cells moved | generate 5250 ms
+MRB world40k s31337 base: trace digest 0xd985b2bddde1baa8
+MRB world40k s31337 base: trace skeleton 12991 cells, 5789 junctions, 5857 polylines, 1.45 points/cell, 186 collision margins, longest 1683.7 km | trace 17.8 ms (17.8..18.0)
+MRB world40k s31337 base: stamp 5770 ms (4670..6868)
+MRB world40k s31337 base: belt 28 stations, >=2 crests 0.64, >=3 0.25, >=4 0.04, mean crest spacing 22.2 cells (435 km)
+MRB world40k s31337 base: terrain land 0.300, land m p10 144 p50 1185 p90 1861 p99 5562 max 7663 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9297 ms
+MRB world40k s31337 b1: trace digest 0x15ce5f83312151e2
+MRB world40k s31337 b1: trace skeleton 12991 cells, 30 junctions, 68 polylines, 0.93 points/cell, 3 collision margins, longest 10462.7 km | trace 17.2 ms (17.0..17.9)
+MRB world40k s31337 b1: stamp 658 ms (652..663)
+MRB world40k s31337 b1: belt 47 stations, >=2 crests 1.00, >=3 0.47, >=4 0.17, mean crest spacing 20.1 cells (392 km)
+MRB world40k s31337 b1: terrain land 0.301, land m p10 126 p50 1201 p90 1934 p99 5541 max 7355 | vs first arm RMS 531.3 m, 1.000 of cells moved | generate 5421 ms
+MRB world40k s4242 base: trace digest 0xcb6dbf80993b84e2
+MRB world40k s4242 base: trace skeleton 12079 cells, 4997 junctions, 5055 polylines, 1.42 points/cell, 768 collision margins, longest 2409.1 km | trace 17.7 ms (17.6..17.8)
+MRB world40k s4242 base: stamp 4837 ms (4836..5001)
+MRB world40k s4242 base: belt 58 stations, >=2 crests 0.62, >=3 0.28, >=4 0.03, mean crest spacing 21.0 cells (410 km)
+MRB world40k s4242 base: terrain land 0.303, land m p10 70 p50 431 p90 1180 p99 4482 max 11091 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9250 ms
+MRB world40k s4242 b1: trace digest 0x9c87749bcadae7bd
+MRB world40k s4242 b1: trace skeleton 12079 cells, 24 junctions, 54 polylines, 0.97 points/cell, 12 collision margins, longest 11026.2 km | trace 17.0 ms (16.9..17.3)
+MRB world40k s4242 b1: stamp 715 ms (708..728)
+MRB world40k s4242 b1: belt 152 stations, >=2 crests 0.97, >=3 0.22, >=4 0.03, mean crest spacing 20.1 cells (393 km)
+MRB world40k s4242 b1: terrain land 0.302, land m p10 66 p50 452 p90 1347 p99 4830 max 11091 | vs first arm RMS 1006.3 m, 1.000 of cells moved | generate 5598 ms
+MRB world40k s810621 base: trace digest 0x9123fd34a94468ec
+MRB world40k s810621 base: trace skeleton 12767 cells, 5632 junctions, 5694 polylines, 1.45 points/cell, 343 collision margins, longest 1786.2 km | trace 20.0 ms (19.9..20.0)
+MRB world40k s810621 base: stamp 5877 ms (5876..5899)
+MRB world40k s810621 base: belt 18 stations, >=2 crests 0.67, >=3 0.17, >=4 0.00, mean crest spacing 21.5 cells (421 km)
+MRB world40k s810621 base: terrain land 0.300, land m p10 558 p50 891 p90 1378 p99 6086 max 8721 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10761 ms
+MRB world40k s810621 b1: trace digest 0x3b9855f9ff307290
+MRB world40k s810621 b1: trace skeleton 12767 cells, 37 junctions, 76 polylines, 1.00 points/cell, 2 collision margins, longest 8794.1 km | trace 18.9 ms (18.8..19.0)
+MRB world40k s810621 b1: stamp 836 ms (829..845)
+MRB world40k s810621 b1: belt 51 stations, >=2 crests 1.00, >=3 0.10, >=4 0.02, mean crest spacing 20.7 cells (404 km)
+MRB world40k s810621 b1: terrain land 0.300, land m p10 612 p50 969 p90 1704 p99 6917 max 8635 | vs first arm RMS 916.5 m, 1.000 of cells moved | generate 5224 ms
+MRB world40k s71077345 base: trace digest 0xfca2f7a532b72c93
+MRB world40k s71077345 base: trace skeleton 12253 cells, 4890 junctions, 4957 polylines, 1.41 points/cell, 625 collision margins, longest 1620.2 km | trace 14.3 ms (14.0..16.8)
+MRB world40k s71077345 base: stamp 4995 ms (4971..5097)
+MRB world40k s71077345 base: belt 66 stations, >=2 crests 0.85, >=3 0.27, >=4 0.00, mean crest spacing 21.0 cells (410 km)
+MRB world40k s71077345 base: terrain land 0.301, land m p10 64 p50 496 p90 1274 p99 5116 max 8805 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9592 ms
+MRB world40k s71077345 b1: trace digest 0xee13b9aad356d0b7
+MRB world40k s71077345 b1: trace skeleton 12253 cells, 46 junctions, 85 polylines, 0.96 points/cell, 23 collision margins, longest 13367.9 km | trace 13.3 ms (13.2..13.7)
+MRB world40k s71077345 b1: stamp 776 ms (770..777)
+MRB world40k s71077345 b1: belt 149 stations, >=2 crests 0.99, >=3 0.38, >=4 0.12, mean crest spacing 22.5 cells (440 km)
+MRB world40k s71077345 b1: terrain land 0.301, land m p10 65 p50 516 p90 1515 p99 4927 max 8747 | vs first arm RMS 541.6 m, 1.000 of cells moved | generate 5347 ms

@@ -22,8 +22,10 @@
 //! derivation (the only trigger this port models — nothing here exposes an
 //! independent toggle, matching JS's own only caller); when enabled, this
 //! traces `stress.boundary_mask` into typed polylines
-//! (`trace_boundaries`/`tag_boundary_types`) and stamps `build_orogeny_field`
-//! and `smooth_orogeny` (T2+T3, reference HTML lines 2981-3080) into `oro`,
+//! (`trace_boundaries`/`tag_boundary_types`; the v2.35 crossing-number tracer
+//! under `tect.boundary_crossing_number`, `RC_ENGINE_CHANGES.md` §6b.1) and
+//! stamps `build_orogeny_field` and `smooth_orogeny` (T2+T3, reference HTML
+//! lines 2981-3080) into `oro`,
 //! which `compute_height` folds in exactly as `fillHeightRows`'s own
 //! `T=oro?oro[i]+Math.min(sf,0):sf` does — the kept negative (divergent)
 //! stress layered under the structured margin features, not replaced by
@@ -308,6 +310,21 @@ pub struct TectonicParams {
     /// in `cartalith-godot`'s `params::defaults`, `false` when a save lacks it.
     /// `DECISIONS.md` §7p.
     pub orogen_gully_irregular: bool,
+    /// **The crossing-number junction predicate** (source v2.35,
+    /// `RC_ENGINE_CHANGES.md` §6b.1; owner, 2026-12-13: "Pull in the
+    /// multiridge belts", scheduled under Ruling AP): trace the plate-boundary
+    /// skeleton with [`cartalith_terrain::trace_boundaries`]'s crossing-number
+    /// branch count and its walk instead of the raw neighbour count, so an
+    /// ordinary diagonal staircase is one margin rather than a chain of
+    /// one-cell "junctions". The orogeny stamp reads each margin's mean stress
+    /// and its ocean side per polyline, so a whole margin now gets one
+    /// amplitude and one side instead of many fragments' own.
+    ///
+    /// Reaches terrain only with World Structure on (the only caller of the
+    /// orogeny field). A hidden key: **`false` here**, `true` in
+    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks it.
+    /// `DECISIONS.md` §7p.
+    pub boundary_crossing_number: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -2189,6 +2206,9 @@ impl WorldParams {
                 orogen_relief: false,
                 // Ruling IQ item 2; on at the app boundary.
                 orogen_gully_irregular: false,
+                // The v2.10 raw neighbour count the goldens were captured at;
+                // on at the app boundary (the multi-ridge port, 2026-12-13).
+                boundary_crossing_number: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -3681,7 +3701,7 @@ pub(crate) fn tectonic_substrate(
     // foldIntensity/trenchDepth from the archetype and `state.tect` carries
     // `faultBlock: 0.6` -- see `world_structure_orogeny_ks` (Ruling AS).
     let oro = if p.world_structure.enabled {
-        let mut graph = trace_boundaries(&stress.boundary_mask, gw, gh);
+        let mut graph = trace_boundaries(&stress.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
         tag_boundary_types(&mut graph, &stress.boundary_type, gw);
         let (fold_k, trench_k, fault_block_k) = world_structure_orogeny_ks(&p.world_structure);
         let oro_params = OrogenyParams {
