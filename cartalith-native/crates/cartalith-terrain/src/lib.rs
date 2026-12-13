@@ -19,6 +19,7 @@ pub mod fjord;
 pub mod geology;
 pub mod hypsometry;
 pub mod orogen;
+pub mod planet_window;
 pub mod infer;
 pub mod landform;
 pub mod region_edit;
@@ -435,20 +436,28 @@ pub fn build_plates(
     }
 
     if let Some(ws) = world_structure {
-        let d_scale = 0.5 + ws.ocean_depth * 0.5;
         for plate in &mut plates {
             let xi = js_round(plate.x).clamp(0.0, gw as f64 - 1.0) as usize;
             let yi = js_round(plate.y).clamp(0.0, gh as f64 - 1.0) as usize;
-            let cval = ws.continental_field[yi * gw + xi] as f64;
-            plate.base = if cval >= 0.0 {
-                0.6 + cval * 0.4
-            } else {
-                -(0.5 + cval.abs() * 0.5) * d_scale
-            };
+            plate.base = crust_base(ws.continental_field[yi * gw + xi] as f64, ws.ocean_depth);
         }
     }
 
     plates
+}
+
+/// A plate's crust ("base") from the continentality value `cval` (in `[-1, 1]`, negative = ocean) where it stands:
+/// `0.6 + 0.4 * cval` on a continent, `-(0.5 + 0.5 * |cval|) * (0.5 + 0.5 * ocean_depth)` at sea (reference HTML
+/// v2.10 lines 2758-2765, `buildPlates`' World Structure branch, which this was lifted out of unchanged so BR-1's window
+/// can set the crust per cell, `planet_window::window_crust`). Must stay the one place this rule is written.
+#[must_use]
+pub fn crust_base(cval: f64, ocean_depth: f64) -> f64 {
+    let d_scale = 0.5 + ocean_depth * 0.5;
+    if cval >= 0.0 {
+        0.6 + cval * 0.4
+    } else {
+        -(0.5 + cval.abs() * 0.5) * d_scale
+    }
 }
 
 /// `assignPlates()` (reference HTML lines 2771-2810): Jump Flood Algorithm
@@ -852,6 +861,25 @@ pub fn compute_stress(
     vel: f64,
     blur_r: f64,
 ) -> StressResult {
+    compute_stress_typed(gw, gh, world, plate_id, plates, vel, blur_r, None)
+}
+
+/// [`compute_stress`], with each margin edge typed by the crust of the two cells it joins when `crust` is given
+/// (negative = oceanic) instead of by the two plates' `base`: BR-1's window (`planet_window`, owner Ruling KC D1),
+/// where one plate spans both continent and ocean, so a margin is a collision where it crosses a continent, a
+/// subduction where it runs along a coast and an island arc at sea. The stress, the shear and the mask never read
+/// the crust, so they are `compute_stress`'s whatever `crust` holds; with `None` this is `compute_stress` exactly.
+#[allow(clippy::too_many_arguments)]
+pub fn compute_stress_typed(
+    gw: usize,
+    gh: usize,
+    world: bool,
+    plate_id: &[u16],
+    plates: &[Plate],
+    vel: f64,
+    blur_r: f64,
+    crust: Option<&[f32]>,
+) -> StressResult {
     let n = gw * gh;
     let mut raw = vec![0f32; n];
     let mut raw_s = vec![0f32; n];
@@ -890,6 +918,7 @@ pub fn compute_stress(
                 boundary_mask[i] = 1;
                 boundary_mask[j] = 1;
                 let (c, s, mag, bt) = stress_edge(&plates[a], &plates[b], vel);
+                let bt = crust.map_or(bt, |cr| classify_boundary(cr[i] < 0.0, cr[j] < 0.0, c, s));
                 // `raw[i] as f64 + c` (not `raw[i] + c as f32`): JS adds
                 // the full f64 C to the f64-promoted array read and
                 // rounds once — truncating c to f32 first would

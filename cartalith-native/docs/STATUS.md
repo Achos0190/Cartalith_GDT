@@ -43,7 +43,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
   `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
-  `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.boundary_crossing_number` (hidden, multi-ridge belts MRB-1), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
+  `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.boundary_crossing_number` (hidden, multi-ridge belts MRB-1), `tect.planet_window` (hidden, mountain belts BR-1), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.cinder_floor_cull` (hidden, Ruling IU item 4), `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
   **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′, the only bar since Ruling IY item 5, 2026-12-06; see
@@ -106,8 +106,10 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   cell is at least 6 grid cells, `MIN_LATTICE_CELLS`). The world ceiling is higher (`tect.high_ceiling`). Under World
   Structure the plate margins are traced with source v2.35's crossing-number junction test, so each margin is one long
   typed chain (`cartalith_terrain::trace_boundaries`, `tect.boundary_crossing_number`; "Multi-ridge belts MRB-1" below);
-  the collision belt itself is still v2.10's single ridge with two satellites (v2.36's four-sheet belt, MRB-2, was
-  built and then deleted by owner Ruling KC D3; the km-based belt that replaces it is BR-1 to BR-6 of
+  a World Structure region is a window onto a planet's plates, so an 800 km map holds one margin crossing it
+  instead of a planet's network (`cartalith_terrain::planet_window`, `tect.planet_window`; "Mountain belts BR-1"
+  below); the collision belt itself is still v2.10's single ridge with two satellites (v2.36's four-sheet belt,
+  MRB-2, was built and then deleted by owner Ruling KC D3; the km-based belt that replaces it is BR-2 to BR-6 of
   `MOUNTAIN_BELT_REALISM_STUDY.md`). Classic worlds build no orogeny field.
 - **Peak heights.** Peak altitude comes from the tectonics through a fitted law (`cartalith_engine::derived_peak`,
   `peak_auto`; Rulings GL F29, GQ, IC item 8), with Earth-summit peaks and volcanic and high-ceiling cones capped near
@@ -1019,6 +1021,29 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - Mutants (`mutants.py` in the evidence folder): `no_rmb_release`, `no_rmb_motion`, `no_resize_keep`, all KILLED.
   Evidence `cartalith-native/docs/evidence/rmb-card-handback-2026-12-13/`. Phone 450 x 975 `town_title` edit 29 / 0
   before and after, frames identical but for a 6 x 8 px patch of the top readout. `cargo test --workspace` 0 failures.
+
+### Mountain belts BR-1: a region is a window onto a planet's plates (2026-12-13)
+
+- **What.** Owner Ruling KC D1 (*"Window onto a planet"*). Under World Structure a region map (no wrap, narrower
+  than 40 075 km) takes its plates from a planet-scale layout (`cartalith_terrain::planet_window`: `planet_plates` on
+  a 512 x 256 planet, `window_centre` on a converging margin with continental crust on one side at least,
+  `window_plates` with a km-based fine warp), its crust per cell with a shelf (`window_crust`, `CONTINENT_PER_LAND`
+  from Cogley 1984), its margins typed by that crust (`compute_stress_typed`) and resistance from it
+  (`resistance_from_crust`); `cartalith_engine::tectonic_substrate`, `collision_energy_cm_yr` and
+  `preview::land_mask` see the same window. Switch `tect.planet_window` (hidden; on in `params::defaults`, off in
+  `WorldParams::defaults` and for a save without the key).
+- **Measured** (five seeds, `cartalith-native/docs/evidence/mountain-belt-br1-2026-12-13/`): an 800 km region holds
+  2 plates, 1 margin and 0 junctions (before 16, 32-34 and 21-27; bar B9 met); plates 2-3 / 5-8 / 16 at 3 200 /
+  12 800 / 40 075 km; the 40 075 km world byte-identical (digests, terrain lines, frames); land share within 0.005;
+  land median 199-548 m at 800 km (before 255-911; Earth 420.5); `generate_terrain` at 800 km 4 416 ms (4 172..4 743) against 5 465 (5 317..5 918), release, five interleaved.
+  Fixed during the batch: cutting the crust at the land share itself put the coast on the crust's step (land p10
+  370-1 060 m at 12 800 km); the shelf brought it to 40-74 m. Eight named mutants red. Sheets:
+  `sheet_br1_800km_real_before_after.jpg`, `sheet_br1_800km_seeds_before_after.jpg`,
+  `sheet_br1_scale_before_after.jpg`, `sheet_br1_zoom_before_after.jpg`.
+- **Not met, or not BR-1's.** B13's land p50 within 15 % fails per seed (the window is another world); junction
+  density at 12 800 km sits below Earth's 0.05-0.20 per million km^2 on 4 of 5 seeds (the 16-plate planet's own
+  density); the belt bars B1-B8 and the planet bars B10-B11 fail as before (BR-2 to BR-5). Classic worlds: later
+  (Ruling KC D4).
 
 ### Multi-ridge belts MRB-2: the v2.36 thrust-sheet belt, built, held off, then deleted (2026-12-13)
 

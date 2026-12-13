@@ -3,9 +3,12 @@
 //!
 //! Worlds: Earth-like World Structure (the only path that builds the orogeny field; `new_world_dialog.gd`'s
 //! "Earth-like", `cartalith-godot`'s `ARCHETYPES` row `earth`) on five seeds, at an 800 km region (2048 x 1311)
-//! and a 40 075 km world (2048 x 1024, wrapped). Arms (`MRB_ARMS`, `;`-separated):
+//! and a 40 075 km world (2048 x 1024, wrapped); `region3200` and `region12800` (2048 x 1311) only when named in
+//! `MRB_WORLDS` (BR-1's plate count against map area). Arms (`MRB_ARMS`, `;`-separated):
 //! - `base`: the app's parameters with the port's switches off (the world before this work);
 //! - `b1`: `tect.boundary_crossing_number` on (source v2.35, §6b.1);
+//! - `w1`: `b1` with `tect.planet_window` on (BR-1, owner Ruling KC D1: a region is a window onto a planet's plates;
+//!   `base` and `b1` hold it off, so they stay the worlds they were);
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
 //!   the orogen relief stage off, `+ns` runs no stream-power erosion (`b1+nr+ns`).
 //!
@@ -29,7 +32,8 @@
 //!   the RMS change of land height against the first arm and the share of cells that moved, and
 //!   `generate_terrain`'s wall time (one run; the trace timing above is the repeatable one);
 //! - with `MRB_OUT` set, frames at fit, x4 and x16 of fit about the middle of the world's longest collision margin
-//!   (chosen on the first arm, kept for every arm so frames compare), through the shipped tile path
+//!   (with none, its longest subduction or island-arc margin), chosen on the first arm and kept for every arm so
+//!   frames compare (a planet-window arm, whose plates are other plates, frames its own), through the shipped tile path
 //!   (`pyramid_tile_padded` then `render_biome_tile_rgba_water`, Quality under Satellite), as
 //!   `<world>_s<seed>_<arm>_<view>.png`.
 //! - with `MRB_FIELDS` set, the finished height, the smoothed orogeny field, the flow and the river mask as raw
@@ -89,8 +93,9 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     // the gully lattice and the dissection), `+ns` runs no stream-power erosion (`stream.iters` 0).
     let mut parts = arm.split('+');
     match parts.next().unwrap_or("") {
-        "base" => p.tect.boundary_crossing_number = false,
-        "b1" => p.tect.boundary_crossing_number = true,
+        "base" => (p.tect.boundary_crossing_number, p.tect.planet_window) = (false, false),
+        "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window) = (true, false),
+        "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window) = (true, true),
         other => panic!("unknown arm {other:?}"),
     }
     for suffix in parts {
@@ -184,6 +189,49 @@ fn belt_stations(polys: &[cartalith_terrain::BoundaryPolyline], f: &[f32], gw: u
     (n, share(c2), share(c3), share(c4), gap)
 }
 
+/// Protects: nothing (an `#[ignore]`d measurement). BR-1's own cost: `planet_window::window_plates` (the planet's
+/// plates, the window's placement and every cell's plate; median of five, min..max) at 800, 3 200, 12 800 and
+/// 39 000 km on 2048 x 1311 and 8192 x 5244, with the Earth-like archetype's 16 plates. The widest window is the
+/// worst case, since its warp lattice is sized in km (`MISTAKES.md`: time a loop whose size is in km at the planet's
+/// width). Then the whole `generate_terrain` at 800 km with the window off (`b1`) and on (`w1`), five each, interleaved.
+/// Run: `cargo test --release -p cartalith-godot --test mrb_belts time_planet_window -- --ignored --nocapture`.
+#[test]
+#[ignore]
+fn time_planet_window() {
+    let p = world_params(12345, 800.0, 2048, 1311, false, "w1");
+    // The Earth-like archetype's plate count, `round(4 + 24 * 0.5)` (`world_structure_derived`).
+    let n = 16usize;
+    for (gw, gh) in [(2048usize, 1311usize), (8192, 5244)] {
+        for km in [800.0, 3200.0, 12_800.0, 39_000.0] {
+            let mut t = Vec::new();
+            for _ in 0..5 {
+                let t0 = Instant::now();
+                let r = cartalith_terrain::planet_window::window_plates(gw, gh, km, p.tect.seed, n, p.tect.lloyd, p.tect.warp);
+                t.push(t0.elapsed().as_secs_f64() * 1e3);
+                std::hint::black_box(r);
+            }
+            let (m, lo, hi) = med(t);
+            println!("BR1 window_plates {gw}x{gh} {km} km: {m:.0} ms ({lo:.0}..{hi:.0})");
+        }
+    }
+    // The whole `generate_terrain` at 800 km with and without the window, the arms interleaved so drift in the
+    // machine's load falls on both.
+    let arms = ["b1", "w1"];
+    let mut ts = [Vec::new(), Vec::new()];
+    for _ in 0..5 {
+        for (k, arm) in arms.iter().enumerate() {
+            let q = world_params(12345, 800.0, 2048, 1311, false, arm);
+            let t0 = Instant::now();
+            std::hint::black_box(cartalith_engine::generate_terrain(&q));
+            ts[k].push(t0.elapsed().as_secs_f64() * 1e3);
+        }
+    }
+    for (k, arm) in arms.iter().enumerate() {
+        let (m, lo, hi) = med(ts[k].clone());
+        println!("BR1 generate_terrain 2048x1311 800 km {arm}: {m:.0} ms ({lo:.0}..{hi:.0})");
+    }
+}
+
 /// Protects: nothing (an `#[ignore]`d measurement, see the module doc).
 #[test]
 #[ignore]
@@ -192,13 +240,20 @@ fn measure_multi_ridge_belts() {
     if let Some(o) = &out {
         std::fs::create_dir_all(o).expect("MRB_OUT");
     }
-    let worlds: Vec<(&str, f64, usize, usize, bool)> = vec![("region800", 800.0, 2048, 1311, false), ("world40k", 40_075.0, 2048, 1024, true)];
+    let worlds: Vec<(&str, f64, usize, usize, bool)> = vec![
+        ("region800", 800.0, 2048, 1311, false),
+        ("world40k", 40_075.0, 2048, 1024, true),
+        ("region3200", 3200.0, 2048, 1311, false),
+        ("region12800", 12_800.0, 2048, 1311, false),
+    ];
     let only = std::env::var("MRB_WORLDS").ok();
     let seeds: Vec<i32> = std::env::var("MRB_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| SEEDS.to_vec());
     let arms: Vec<String> = std::env::var("MRB_ARMS").unwrap_or_else(|_| "base;b1".into()).split(';').map(str::to_string).collect();
     let frames: Vec<i32> = std::env::var("MRB_FRAME_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| vec![SEEDS[0]]);
     for &(tag, km, gw, gh, wrap) in &worlds {
-        if only.as_deref().is_some_and(|o| !o.split(',').any(|w| w == tag)) {
+        // The two wide regions run only when named (BR-1's plate-count scaling).
+        let named = only.as_deref().is_some_and(|o| o.split(',').any(|w| w == tag));
+        if (only.is_some() && !named) || (only.is_none() && tag.starts_with("region") && tag != "region800") {
             continue;
         }
         let cell_km = km / gw as f64;
@@ -248,10 +303,65 @@ fn measure_multi_ridge_belts() {
                     mix(y as u32);
                 }
                 println!("MRB {tag} s{seed} {arm}: trace digest {fnv:#018x}");
+                // BR-1's plate graph: plates present on the map, margins (plate pairs that touch), and the share of
+                // margin cells by type (collision, ocean-continent subduction, island arc, rift, transform).
+                {
+                    let mut present = std::collections::BTreeSet::new();
+                    let mut pairs = std::collections::BTreeSet::new();
+                    for y in 0..gh {
+                        for x in 0..gw {
+                            let a = ws.plate_id[y * gw + x];
+                            present.insert(a);
+                            let mut nb = vec![];
+                            if x + 1 < gw {
+                                nb.push(y * gw + x + 1);
+                            } else if wrap {
+                                nb.push(y * gw);
+                            }
+                            if y + 1 < gh {
+                                nb.push((y + 1) * gw + x);
+                            }
+                            for j in nb {
+                                let b = ws.plate_id[j];
+                                if b != a {
+                                    pairs.insert((a.min(b), a.max(b)));
+                                }
+                            }
+                        }
+                    }
+                    let mut by_type = [0usize; 6];
+                    for &t in &ws.boundary_type {
+                        by_type[(t as usize).min(5)] += 1;
+                    }
+                    let edge_cells: usize = by_type[1..].iter().sum();
+                    let sh = |k: usize| by_type[k] as f64 / edge_cells.max(1) as f64;
+                    let area_m = km * km * gh as f64 / gw as f64 / 1e6;
+                    println!(
+                        "MRB {tag} s{seed} {arm}: plates {} present, {} margins ({:.2} per million km^2) | margin cells: collision {:.3}, subduction {:.3}, arc {:.3}, rift {:.3}, transform {:.3}",
+                        present.len(),
+                        pairs.len(),
+                        pairs.len() as f64 / area_m,
+                        sh(1),
+                        sh(2),
+                        sh(3),
+                        sh(4),
+                        sh(5)
+                    );
+                }
                 tag_boundary_types(&mut graph, &ws.boundary_type, gw);
                 let pts: usize = graph.polylines.iter().map(|p| p.pts.len()).sum();
                 let cols: Vec<&cartalith_terrain::BoundaryPolyline> = graph.polylines.iter().filter(|p| p.kind == btype::COLLISION).collect();
                 let longest = cols.iter().max_by(|a, b| a.length.total_cmp(&b.length));
+                // Where the zoom frames look: the longest collision margin, or on a world with none the longest
+                // subduction or island-arc margin (a BR-1 window's one margin is often an Andean one), so x4 and x16
+                // sit on the world's mountains rather than on the map's middle.
+                let framed = longest.copied().or_else(|| {
+                    graph
+                        .polylines
+                        .iter()
+                        .filter(|p| p.kind == btype::SUBDUCTION_OC || p.kind == btype::ARC_OO)
+                        .max_by(|a, b| a.length.total_cmp(&b.length))
+                });
                 let (tm, tlo, thi) = med(times);
                 println!(
                     "MRB {tag} s{seed} {arm}: trace skeleton {skel} cells, {} junctions, {} polylines, {:.2} points/cell, {} collision margins, longest {:.1} km | trace {tm:.1} ms ({tlo:.1}..{thi:.1})",
@@ -369,12 +479,15 @@ fn measure_multi_ridge_belts() {
                 if !frames.contains(&seed) {
                     continue;
                 }
-                let c = *centre.get_or_insert_with(|| {
-                    longest.map_or((gw as f64 / 2.0, gh as f64 / 2.0), |l| {
+                let pick = || {
+                    framed.map_or((gw as f64 / 2.0, gh as f64 / 2.0), |l| {
                         let m = l.pts[l.pts.len() / 2];
                         (m.0 as f64, m.1 as f64)
                     })
-                });
+                };
+                // Arms on the same plates share the first arm's spot, so before and after frame the same ground; a
+                // planet-window arm has other plates altogether (BR-1), so it frames its own margin.
+                let c = if p.tect.planet_window { pick() } else { *centre.get_or_insert_with(pick) };
                 let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
                 a.npr.peak_m = p.peak_m;
                 let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);

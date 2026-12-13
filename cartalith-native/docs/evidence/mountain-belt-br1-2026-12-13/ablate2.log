@@ -1,0 +1,11 @@
+shelf MRB region800 s12345 w1: terrain land 0.303, land m p10 70 p50 458 p90 1160 p99 3924 max 7749 
+shelf MRB region800 s31337 w1: terrain land 0.300, land m p10 20 p50 533 p90 1158 p99 3963 max 6577 
+shelf MRB region800 s4242 w1: terrain land 0.304, land m p10 45 p50 469 p90 2197 p99 7440 max 7665 
+shelf MRB region800 s810621 w1: terrain land 0.301, land m p10 32 p50 198 p90 1072 p99 3632 max 6112 
+shelf MRB region800 s71077345 w1: terrain land 0.301, land m p10 99 p50 550 p90 1802 p99 4576 max 6361 
+shelf MRB region12800 s12345 w1: terrain land 0.301, land m p10 73 p50 436 p90 1372 p99 4895 max 8690 
+shelf MRB region12800 s31337 w1: terrain land 0.301, land m p10 61 p50 898 p90 3870 p99 6722 max 8088 
+shelf MRB region12800 s4242 w1: terrain land 0.304, land m p10 43 p50 443 p90 1531 p99 5206 max 8488 
+shelf MRB region12800 s810621 w1: terrain land 0.303, land m p10 76 p50 410 p90 1303 p99 4920 max 9066 
+shelf MRB region12800 s71077345 w1: terrain land 0.302, land m p10 58 p50 513 p90 1591 p99 6092 max 8906 
+EXIT 0

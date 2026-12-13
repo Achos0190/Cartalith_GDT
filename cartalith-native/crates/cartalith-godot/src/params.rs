@@ -405,6 +405,10 @@ pub fn defaults() -> WorldParams {
     // (`TectonicParams::boundary_crossing_number`). Off in `WorldParams::defaults`; off when a save lacks the key. Not
     // a user control (`NOT_OFFERED`): a row so a save records which tracer made its world.
     p.tect.boundary_crossing_number = true;
+    // BR-1 (owner Ruling KC D1, 2026-12-13, "Window onto a planet"): a World Structure region's plates come from a
+    // planet-scale layout it is a window onto (`TectonicParams::planet_window`). Off in `WorldParams::defaults`; off
+    // when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records which plates made it.
+    p.tect.planet_window = true;
     // Owner Ruling IU item 4, option E (2026-12-05): scoria cones whose grid floor (2.5 cells) is over 5 km on the
     // ground are not stamped, so only world-extent maps change (`cartalith_terrain::cinder_floor_culled`). Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
@@ -552,9 +556,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1005,6 +1009,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "tect.boundary_crossing_number", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Trace plate margins through diagonal steps", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.boundary_crossing_number), set_fn: |p, v| p.tect.boundary_crossing_number = v != 0.0 },
+    // BR-1 (owner Ruling KC D1, 2026-12-13; `MOUNTAIN_BELT_REALISM_STUDY.md` section 7.1): a World Structure region is a
+    // window onto a planet's plates. ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the
+    // key. Not offered (`NOT_OFFERED`). Reaches terrain only with World Structure on and on a map that does not wrap.
+    ParamSpec { key: "tect.planet_window", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Region plates from a planet's plate layout", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.tect.planet_window), set_fn: |p, v| p.tect.planet_window = v != 0.0 },
 
     // ---- volcanism & impacts --------------------------------------------
     ParamSpec { key: "volc.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 100.0, step: 1.0,
@@ -1803,6 +1813,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("tect.orogen_gully_irregular", ""),
     // v2.35 traces with the crossing number unconditionally, so the reference has no key for it.
     ("tect.boundary_crossing_number", ""),
+    // Port-only (BR-1, Ruling KC D1); the reference lays plates out in the map's own rectangle.
+    ("tect.planet_window", ""),
 
     ("volc.count", "volc.count"),
     ("volc.age", "volc.age"),
@@ -2209,6 +2221,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("tect.orogen_gully_irregular", Value::Bool(false)),
     // The multi-ridge port (2026-12-13): a save without the key traced its margins with the raw neighbour count.
     ("tect.boundary_crossing_number", Value::Bool(false)),
+    // BR-1 (Ruling KC D1, 2026-12-13): a save without the key laid its plates out in the map's own rectangle.
+    ("tect.planet_window", Value::Bool(false)),
     // Ruling IQ item 1 (2026-12-01): a save without the key had the snowline as a share of the peak.
     ("passes.glacial_ela", Value::Bool(false)),
     // The glacial pass (Ruling AU). Every save this port has written since

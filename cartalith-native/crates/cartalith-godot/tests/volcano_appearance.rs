@@ -529,7 +529,12 @@ fn only_active_craters_glow_and_under_the_cap() {
 fn an_active_crater_holds_no_lake_and_glows_on_an_app_world() {
     let w = &WORLDS[1];
     assert_eq!(w.seed, 24601);
-    let p = world_params(w, 2048, 1311);
+    let mut p = world_params(w, 2048, 1311);
+    // The census world as the step and its control were measured: on its own plates. BR-1 (`tect.planet_window`,
+    // owner Ruling KC D1, 2026-12-13) makes this World Structure region a window onto a planet's plates, another set
+    // of edifices on which no active crater pools even with the step off, so the positive control below would have
+    // nothing to show (measured: it read 0; the main bar, no lake in an active summit zone, held).
+    p.tect.planet_window = false;
     let ws = cartalith_engine::generate_terrain(&p);
     let (gw, gh) = (p.gw, p.gh);
     let vt = ws.volcanoes.as_deref().expect("the app records a volcano table");

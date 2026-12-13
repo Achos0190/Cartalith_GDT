@@ -204,7 +204,7 @@ fn gpu_divergence_bench() {
     report("heterogeneity", hg.as_deref(), &het, t_gpu, t_cpu);
 
     // Weather over the CPU substrate's height field.
-    let sub = tectonic_substrate(&WorldParams { use_gpu: false, ..p.clone() }, tect_plates, tect_vel, None, None, &mut Vec::new());
+    let sub = tectonic_substrate(&WorldParams { use_gpu: false, ..p.clone() }, tect_plates, tect_vel, None, p.map_width_km, None, &mut Vec::new());
     let wp = weather_params_for(&p, p.sea_level);
     let (t_cpu, rain) = timed(reps, || simulate_weather_with(gw, gh, &sub.field, p.climate.w_iters, 0.0, &wp, p.climate.rain_upsample()));
     let (t_gpu, rg) = timed(reps, || {

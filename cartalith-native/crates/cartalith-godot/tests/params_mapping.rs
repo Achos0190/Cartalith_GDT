@@ -1503,6 +1503,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.tect.orogen_gully_irregular = false;
     // And the multi-ridge port (2026-12-13): a save without the key traced its margins with the raw neighbour count.
     expect.tect.boundary_crossing_number = false;
+    // And BR-1 (Ruling KC D1): a save without the key laid its plates out in the map's own rectangle.
+    expect.tect.planet_window = false;
     // And Ruling CO item 2: a save without the key had the 4-cell gully law.
     expect.volc.gully_by_kind = false;
     // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.
@@ -1802,6 +1804,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.tect.orogen_relief = false;
     neutral.tect.orogen_gully_irregular = false; // Ruling IQ item 2 (2026-12-01)
     neutral.tect.boundary_crossing_number = false; // the multi-ridge port (2026-12-13)
+    neutral.tect.planet_window = false; // BR-1, Ruling KC D1 (2026-12-13)
     neutral.volc.gully_by_kind = false; // Ruling CO item 2 (2026-12-01)
     neutral.volc.cinder_floor_cull = false; // Ruling IU item 4 (2026-12-05)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)

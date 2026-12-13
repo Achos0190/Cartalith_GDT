@@ -1,0 +1,21 @@
+base_per_plate MRB region800 s12345 w1: terrain land 0.308, land m p10 40 p50 377 p90 1346 p99 3988 max 7346 
+base_per_plate MRB region800 s31337 w1: terrain land 0.304, land m p10 31 p50 427 p90 903 p99 3847 max 7020 
+base_per_plate MRB region800 s4242 w1: terrain land 0.312, land m p10 61 p50 469 p90 2106 p99 6473 max 7649 
+base_per_plate MRB region800 s810621 w1: terrain land 0.302, land m p10 26 p50 154 p90 1353 p99 4054 max 6415 
+base_per_plate MRB region800 s71077345 w1: terrain land 0.305, land m p10 33 p50 401 p90 1247 p99 4371 max 6797 
+base_per_plate MRB region12800 s12345 w1: terrain land 0.303, land m p10 57 p50 447 p90 1536 p99 5904 max 8610 
+base_per_plate MRB region12800 s31337 w1: terrain land 0.300, land m p10 1167 p50 1490 p90 1748 p99 5972 max 10357 
+base_per_plate MRB region12800 s4242 w1: terrain land 0.303, land m p10 59 p50 460 p90 1187 p99 5158 max 10145 
+base_per_plate MRB region12800 s810621 w1: terrain land 0.304, land m p10 51 p50 415 p90 1475 p99 4944 max 8755 
+base_per_plate MRB region12800 s71077345 w1: terrain land 0.303, land m p10 71 p50 433 p90 1514 p99 6080 max 8863 
+resist_old MRB region800 s12345 w1: terrain land 0.301, land m p10 428 p50 743 p90 1798 p99 3773 max 7749 
+resist_old MRB region800 s31337 w1: terrain land 0.300, land m p10 233 p50 694 p90 1431 p99 3064 max 6076 
+resist_old MRB region800 s4242 w1: terrain land 0.301, land m p10 232 p50 598 p90 2315 p99 7353 max 7660 
+resist_old MRB region800 s810621 w1: terrain land 0.301, land m p10 120 p50 336 p90 1127 p99 3629 max 6079 
+resist_old MRB region800 s71077345 w1: terrain land 0.301, land m p10 365 p50 765 p90 2414 p99 4793 max 6421 
+resist_old MRB region12800 s12345 w1: terrain land 0.300, land m p10 601 p50 1003 p90 1463 p99 6090 max 8711 
+resist_old MRB region12800 s31337 w1: terrain land 0.300, land m p10 1060 p50 1656 p90 3745 p99 6979 max 8437 
+resist_old MRB region12800 s4242 w1: terrain land 0.300, land m p10 595 p50 987 p90 1641 p99 6013 max 9035 
+resist_old MRB region12800 s810621 w1: terrain land 0.300, land m p10 370 p50 661 p90 1241 p99 5320 max 9973 
+resist_old MRB region12800 s71077345 w1: terrain land 0.300, land m p10 603 p50 985 p90 1667 p99 6822 max 9008 
+EXIT 0

@@ -1,0 +1,25 @@
+# planet_window probe, 512 x 328, 16 plates; PLATE_CRUST_PULL 0.5 (shipped):
+375 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+60 seeds, 2-plate windows: C-C 18, C-O 28, O-O 0; other plate counts 14
+800 km seed 12345: plates OC; convergent edge cells 328, subduction 238; C-O plate-pair edges 328, crust differs on 238
+800 km seed 31337: plates OC; convergent edge cells 328, subduction 159; C-O plate-pair edges 328, crust differs on 159
+800 km seed 4242: plates CC; convergent edge cells 309, subduction 5; C-O plate-pair edges 0, crust differs on 0
+800 km seed 810621: plates OC; convergent edge cells 328, subduction 160; C-O plate-pair edges 328, crust differs on 160
+800 km seed 71077345: plates OC; convergent edge cells 328, subduction 260; C-O plate-pair edges 328, crust differs on 260
+12800 km seed 12345: plates COOC; convergent edge cells 391, subduction 287; C-O plate-pair edges 390, crust differs on 287
+12800 km seed 31337: plates OCCOC; convergent edge cells 191, subduction 99; C-O plate-pair edges 689, crust differs on 294
+12800 km seed 4242: plates COCCCCO; convergent edge cells 489, subduction 152; C-O plate-pair edges 223, crust differs on 79
+12800 km seed 810621: plates CCOCCCO; convergent edge cells 678, subduction 165; C-O plate-pair edges 751, crust differs on 398
+12800 km seed 71077345: plates COOOCCCC; convergent edge cells 432, subduction 203; C-O plate-pair edges 684, crust differs on 430
+# PLATE_CRUST_PULL 0.0 (ablation):
+60 seeds, 2-plate windows: C-C 18, C-O 28, O-O 0; other plate counts 14
+800 km seed 12345: plates OC; convergent edge cells 328, subduction 1; C-O plate-pair edges 328, crust differs on 1
+800 km seed 31337: plates OC; convergent edge cells 328, subduction 0; C-O plate-pair edges 328, crust differs on 0
+800 km seed 4242: plates CC; convergent edge cells 309, subduction 1; C-O plate-pair edges 0, crust differs on 0
+800 km seed 810621: plates OC; convergent edge cells 328, subduction 0; C-O plate-pair edges 328, crust differs on 0
+800 km seed 71077345: plates OC; convergent edge cells 328, subduction 2; C-O plate-pair edges 328, crust differs on 2
+12800 km seed 12345: plates COOC; convergent edge cells 391, subduction 2; C-O plate-pair edges 390, crust differs on 1
+12800 km seed 31337: plates OCCOC; convergent edge cells 191, subduction 0; C-O plate-pair edges 689, crust differs on 2
+12800 km seed 4242: plates COCCCCO; convergent edge cells 489, subduction 1; C-O plate-pair edges 223, crust differs on 0
+12800 km seed 810621: plates CCOCCCO; convergent edge cells 678, subduction 1; C-O plate-pair edges 751, crust differs on 1
+12800 km seed 71077345: plates COOOCCCC; convergent edge cells 432, subduction 2; C-O plate-pair edges 684, crust differs on 0

@@ -325,6 +325,17 @@ pub struct TectonicParams {
     /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks it.
     /// `DECISIONS.md` §7p.
     pub boundary_crossing_number: bool,
+    /// **A region is a window onto a planet's plates** (BR-1, owner Ruling KC
+    /// D1, 2026-12-13, *"Window onto a planet"*;
+    /// `MOUNTAIN_BELT_REALISM_STUDY.md` section 7.1): under World Structure, a
+    /// map that does not wrap and is narrower than the planet takes its plates,
+    /// its per-cell crust and its margins' types from
+    /// [`cartalith_terrain::planet_window`] instead of `build_plates` and
+    /// `assign_plates` on its own grid, so an 800 km map sees one or two margins
+    /// instead of a planet's network. World maps and Classic worlds never read
+    /// it. A hidden key: **`false` here**, `true` in `cartalith-godot`'s
+    /// `params::defaults`, `false` when a save lacks it. `DECISIONS.md` §7p.
+    pub planet_window: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -2209,6 +2220,8 @@ impl WorldParams {
                 // The v2.10 raw neighbour count the goldens were captured at;
                 // on at the app boundary (the multi-ridge port, 2026-12-13).
                 boundary_crossing_number: false,
+                // BR-1 (Ruling KC D1); on at the app boundary.
+                planet_window: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -3300,7 +3313,7 @@ pub fn orogen_belt_weight(p: &WorldParams) -> Vec<f32> {
     let ws_arg = cf.as_ref().map(|cf| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: cf.as_slice() });
     let gpu_set = open_gpu_set(p);
     let mut unused = Vec::new();
-    let s = tectonic_substrate(p, tect_plates, tect_vel, ws_arg, gpu_set.as_ref(), &mut unused);
+    let s = tectonic_substrate(p, tect_plates, tect_vel, ws_arg, p.map_width_km, gpu_set.as_ref(), &mut unused);
     let t: Vec<f32> = match s.oro.as_deref() {
         Some(o) => o.iter().zip(&s.stress.stress_field).map(|(&o, &st)| (o as f64 + (st as f64).min(0.0)) as f32).collect(),
         None => s.stress.stress_field.clone(),
@@ -3395,17 +3408,24 @@ const PEAK_PROXY_W: usize = 256;
 pub fn collision_energy_cm_yr(p: &WorldParams) -> f64 {
     let (plates_n, vel, _) = world_structure_derived(p);
     let (gw, gh) = (p.gw.min(PEAK_PROXY_W).max(4), (p.gh * p.gw.min(PEAK_PROXY_W) / p.gw.max(1)).max(4));
-    let cf = p.world_structure.enabled.then(|| {
-        generate_continentality_field(gw, gh, p.world, p.tect.seed, p.world_structure.continentality, p.world_structure.fragmentation)
-    });
-    let ws = cf.as_ref().map(|c| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: c.as_slice() });
-    let warp = compute_warp(gw, gh, p.tect.seed, p.tect.warp, p.world);
-    let (wx, wy) = match &warp {
-        Some((a, b)) => (Some(a.as_slice()), Some(b.as_slice())),
-        None => (None, None),
+    // BR-1: a window's plates are the planet's, the same window at any grid
+    // (`planet_window::window_plates`); the closing speeds read no crust.
+    let (plates, id) = if planet_window_on(p, p.map_width_km) {
+        cartalith_terrain::planet_window::window_plates(gw, gh, p.map_width_km, p.tect.seed, plates_n, p.tect.lloyd, p.tect.warp)
+    } else {
+        let cf = p.world_structure.enabled.then(|| {
+            generate_continentality_field(gw, gh, p.world, p.tect.seed, p.world_structure.continentality, p.world_structure.fragmentation)
+        });
+        let ws = cf.as_ref().map(|c| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: c.as_slice() });
+        let warp = compute_warp(gw, gh, p.tect.seed, p.tect.warp, p.world);
+        let (wx, wy) = match &warp {
+            Some((a, b)) => (Some(a.as_slice()), Some(b.as_slice())),
+            None => (None, None),
+        };
+        let plates = build_plates(gw, gh, p.tect.seed as u32, plates_n, p.tect.lloyd, p.world, ws);
+        let id = assign_plates(gw, gh, p.world, &plates, wx, wy);
+        (plates, id)
     };
-    let plates = build_plates(gw, gh, p.tect.seed as u32, plates_n, p.tect.lloyd, p.world, ws);
-    let id = assign_plates(gw, gh, p.world, &plates, wx, wy);
     let mut closing: Vec<f64> = Vec::new();
     for y in 0..gh {
         for x in 0..gw {
@@ -3575,6 +3595,20 @@ pub(crate) struct Substrate {
     /// because the orogen relief term (`TectonicParams::orogen_relief`) rebuilds
     /// `compute_height`'s uplift term `t` from it; dropped right after.
     pub(crate) oro: Option<Vec<f32>>,
+    /// Whether the plates came from BR-1's window onto a planet
+    /// ([`planet_window_on`]); `base_raw` is then the window's per-cell crust,
+    /// and resistance must read it rather than the plates' `base`.
+    pub(crate) window: bool,
+}
+
+/// **BR-1 (owner Ruling KC D1)**: whether a world's plates come from a window
+/// onto a planet ([`cartalith_terrain::planet_window`]): World Structure on,
+/// `tect.planet_window` on, and a map `window_km` wide that does not wrap and
+/// is narrower than the planet. `window_km` is the map's real width, which the
+/// New World preview's parameters do not carry (`preview::preview_params`
+/// scales `map_width_km` with its grid), so callers pass it.
+pub(crate) fn planet_window_on(p: &WorldParams, window_km: f64) -> bool {
+    p.world_structure.enabled && p.tect.planet_window && cartalith_terrain::planet_window::applies(p.world, window_km)
 }
 
 /// **The tectonic substrate** (`buildTectonicSubstrate`, reference HTML lines
@@ -3592,6 +3626,8 @@ pub(crate) struct Substrate {
 ///
 /// - `tect_plates`/`tect_vel`: [`world_structure_derived`]'s, not `p.tect`'s.
 /// - `world_structure_arg`: the continentality field, when World Structure is on.
+/// - `window_km`: the map's real width in km, for BR-1's window
+///   ([`planet_window_on`]); the full map's even when `p` is the preview's.
 /// - `gpu_set`: the device set generation opened, or `None` (every stage then
 ///   runs its CPU function). The GPU branches are additionally gated on
 ///   `p.use_gpu`, exactly as they were inline. Only plate assignment and the
@@ -3609,6 +3645,7 @@ pub(crate) fn tectonic_substrate(
     tect_plates: usize,
     tect_vel: f64,
     world_structure_arg: Option<WorldStructure<'_>>,
+    window_km: f64,
     gpu_set: Option<&cartalith_gpu::GpuDeviceSet>,
     gpu_stages_used: &mut Vec<String>,
 ) -> Substrate {
@@ -3629,13 +3666,30 @@ pub(crate) fn tectonic_substrate(
         None => (None, None),
     };
 
-    let plates = build_plates(gw, gh, p.tect.seed as u32, tect_plates, p.tect.lloyd, world, world_structure_arg);
+    // BR-1 (owner Ruling KC D1): a region under World Structure is a window
+    // onto a planet's plates. Its plates and per-cell plate map come from
+    // `planet_window::window_plates` (CPU: a nearest-plate search at each
+    // cell's planet position, not the JFA), and its crust per cell from
+    // `window_crust`; the map's own warp still shapes heterogeneity and height
+    // below. Off (the switch, a world map, a Classic world) nothing here moves.
+    let window_cf = world_structure_arg
+        .as_ref()
+        .map(|ws| (ws.ocean_depth, ws.continental_field))
+        .filter(|_| planet_window_on(p, window_km));
+    let (plates, window_id) = if window_cf.is_some() {
+        let (plates, id) = cartalith_terrain::planet_window::window_plates(gw, gh, window_km, p.tect.seed, tect_plates, p.tect.lloyd, p.tect.warp);
+        (plates, Some(id))
+    } else {
+        (build_plates(gw, gh, p.tect.seed as u32, tect_plates, p.tect.lloyd, world, world_structure_arg), None)
+    };
 
     // `world` reaches the kernel: a world map's plates wrap at the x seam on
     // the GPU exactly as `assign_plates` wraps them on the CPU. Until
     // 2026-09-24 it was never passed, and the kernel had no wrap, so the
     // shipped shell (GPU on at boot) cut every seam-straddling plate in two.
-    let plate_id = if p.use_gpu {
+    let plate_id = if let Some(id) = window_id {
+        id
+    } else if p.use_gpu {
         let plate_x: Vec<f32> = plates.iter().map(|pl| pl.x as f32).collect();
         let plate_y: Vec<f32> = plates.iter().map(|pl| pl.y as f32).collect();
         gpu_device
@@ -3661,7 +3715,12 @@ pub(crate) fn tectonic_substrate(
     // its GPU form is the same on every device measured but slower than the
     // CPU on the 6T (648 against 570 ms), and a GPU stage on some devices only
     // would make two worlds again.
-    let stress = compute_stress(gw, gh, world, &plate_id, &plates, tect_vel, p.tect.blur_r);
+    // In a window the margins are typed by the crust they cross (one plate there
+    // spans continent and ocean); `None` is `compute_stress` exactly.
+    let window_crust = window_cf.map(|(ocean_depth, cf)| {
+        cartalith_terrain::planet_window::window_crust(cf, &plate_id, &plates, p.world_structure.continentality, ocean_depth)
+    });
+    let stress = cartalith_terrain::compute_stress_typed(gw, gh, world, &plate_id, &plates, tect_vel, p.tect.blur_r, window_crust.as_deref());
 
     // Flexure is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
     // its blur runs at three times the base blur's radius, and the box
@@ -3669,7 +3728,11 @@ pub(crate) fn tectonic_substrate(
     // slower (485 against 369 ms). `flexure_gpu` stays for the bench.
     let flexure_field = compute_flexure(gw, gh, &stress.boundary_mask, &stress.stress_field, p.tect.blur_r, world);
 
-    let base_raw: Vec<f32> = plate_id.iter().map(|&pid| plates[pid as usize].base as f32).collect();
+    let window = window_crust.is_some();
+    let base_raw: Vec<f32> = match window_crust {
+        Some(crust) => crust,
+        None => plate_id.iter().map(|&pid| plates[pid as usize].base as f32).collect(),
+    };
     let base_blur_r = plate_base_blur_r(&p.tect);
     let base_field = if p.use_gpu {
         match gpu_device.and_then(|gpu| {
@@ -3745,7 +3808,7 @@ pub(crate) fn tectonic_substrate(
     );
     let field = normalize_field(&raw_height);
 
-    Substrate { plates, plate_id, stress, base_raw, age_field, field, oro }
+    Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window }
 }
 
 /// **Orogen dissection** (owner Ruling CU item 1; the investigation's H1 step
@@ -3954,11 +4017,12 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // The tectonic substrate, warp to `normalize_field`: one function shared
     // with the New World preview (`preview::land_mask`), so the two can never
     // run different copies of it (`NEW_WORLD_PREVIEW_PROPOSAL.md` §7 risk 2).
-    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro } = tectonic_substrate(
+    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window } = tectonic_substrate(
         p,
         tect_plates,
         tect_vel,
         world_structure_arg,
+        p.map_width_km,
         gpu_set.as_ref(),
         &mut gpu_stages_used,
     );
@@ -4014,7 +4078,12 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // `plates` and `age_field`, all final before it in either position, and
     // nothing in the substrate reads it -- so the order cannot change a byte
     // (verified: `nwprev_generate_identity`, NWP-1 acceptance (i)).
-    let mut resistance_field = compute_resistance(gw, gh, &plate_id, &plates, &age_field);
+    // BR-1: in a window the crust is per cell (`base_raw`), not per plate.
+    let mut resistance_field = if window {
+        cartalith_terrain::planet_window::resistance_from_crust(&base_raw, &age_field)
+    } else {
+        compute_resistance(gw, gh, &plate_id, &plates, &age_field)
+    };
 
     // ---- volcanism + craters (reference HTML lines 3365-3369) ----
     crate::progress::advance(crate::progress::VOLCANISM);
@@ -5519,6 +5588,42 @@ mod tests {
         let raw_on = generate_terrain(&raw);
         assert!(!raw_on.basin_routing, "no fill, no tilt recorded");
         assert!(raw_on.field == raw_off.field && raw_on.flow_discharge == raw_off.flow_discharge, "inert without integrated drainage");
+    }
+
+    /// Protects: BR-1's switch (`TectonicParams::planet_window`, owner Ruling KC D1) moves only a World Structure
+    /// region. It is off in the parity defaults (a literal); on, a Classic world and a World Structure world map are
+    /// bit-identical to off (identity by control flow, [`planet_window_on`]), while a World Structure region takes
+    /// other plates, fewer of them (a window onto a planet's sixteen), and keeps the archetype's land share.
+    /// MUTATION: dropping `applies(p.world, window_km)` from `planet_window_on` moves the world map.
+    #[test]
+    fn the_planet_window_moves_only_world_structure_regions() {
+        let mut classic = WorldParams::defaults(160, 102, 12_345);
+        assert!(!classic.tect.planet_window, "the parity baseline lays plates out in the map's own rectangle");
+        classic.map_width_km = 800.0;
+        let mut on = classic.clone();
+        on.tect.planet_window = true;
+        assert!(generate_terrain(&classic).field == generate_terrain(&on).field, "a Classic world never reads the switch");
+
+        let mut planet = WorldParams::defaults(160, 80, 12_345);
+        planet.world = true;
+        planet.map_width_km = 40_075.0;
+        planet.world_structure.enabled = true;
+        apply_world_structure_derivation(&mut planet);
+        let mut on = planet.clone();
+        on.tect.planet_window = true;
+        let (a, b) = (generate_terrain(&planet), generate_terrain(&on));
+        assert!(a.field == b.field && a.plate_id == b.plate_id, "the planet is not a window onto itself");
+
+        let mut region = classic.clone();
+        region.world_structure.enabled = true;
+        apply_world_structure_derivation(&mut region);
+        let mut on = region.clone();
+        on.tect.planet_window = true;
+        let (a, b) = (generate_terrain(&region), generate_terrain(&on));
+        let plates = |ws: &WorldState| ws.plate_id.iter().collect::<std::collections::BTreeSet<_>>().len();
+        assert!(plates(&b) < plates(&a), "a window holds fewer plates: {} against {}", plates(&b), plates(&a));
+        let land = |ws: &WorldState| ws.field.iter().filter(|&&h| h as f64 >= ws.sea_level).count() as f64 / ws.field.len() as f64;
+        assert!((land(&a) - land(&b)).abs() < 0.01, "the archetype's land share holds: {} against {}", land(&b), land(&a));
     }
 
     /// Protects: both streak-spike ablations (`StreakSpikeParams`) and the

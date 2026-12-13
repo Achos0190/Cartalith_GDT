@@ -169,7 +169,9 @@ pub fn preview_field(p: &WorldParams, preview_w: usize) -> Option<(Vec<f32>, f64
     // appends to is discarded: it describes a generation, and this is not one.
     let gpu_set = open_gpu_set(&q);
     let mut unused_gpu_stages = Vec::new();
-    let s = tectonic_substrate(&q, tect_plates, tect_vel, world_structure_arg, gpu_set.as_ref(), &mut unused_gpu_stages);
+    // BR-1's window is placed by the map's real width, which `q` scales with the
+    // preview grid: pass `p`'s, so the preview shows the window generation makes.
+    let s = tectonic_substrate(&q, tect_plates, tect_vel, world_structure_arg, p.map_width_km, gpu_set.as_ref(), &mut unused_gpu_stages);
     let sea_level = if q.world_structure.enabled {
         apply_world_structure_sea_level(&s.field, q.world_structure.continentality)
     } else {
