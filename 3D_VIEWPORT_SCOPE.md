@@ -514,6 +514,20 @@ back from the GPU under Compatibility means a full-frame
 `context_card.gd`, `MAP_CONTEXT_SCOPE.md`), the measure tools
 (`WorldGen.measure_vertical`), the place editor, and later the brushes.
 
+**As built (3D-5; STATUS "3D-5: picking and the read-only tools").**
+`shell/view3d_pick.gd`, called by `View3D.pick(local)`. Two differences from the
+steps above, both on purpose. The coarse cull is not a per-world min/max
+hierarchy: it is one box per node the quadtree is DRAWING, from the range the
+quadtree already keeps for its own node culling (`_range`), rebuilt when the
+camera pose changes, so it costs nothing at load and is exactly the set of
+nodes the GPU has. The march steps half a patch vertex of ground at a time
+(`STEP_VERTICES`) and bisects 20 times, which is far below the 0.1 cell asked
+for. The surface it casts onto is `view3d_quadtree.gdshader::vertex()` on the CPU,
+triangle for triangle (`_vertex`, `_surface`). Known limits: a single-vertex
+spike narrower than half a vertex can be stepped over; Basic's displaced patch
+(its rim blend has no CPU twin) is not picked (`View3D.pick_note()`); a node's
+skirt counts as surface, as it is drawn.
+
 ### 3.11 Precision at world scale
 
 **The range.** World width goes up to **100 000 km**: `new_world_dialog.gd`'s
@@ -634,7 +648,7 @@ only what's visible" (2026-08-31, `LARGE_ITEM_RULINGS.md`):
 
 | Feature | In 3D | Reason shown |
 |---|---|---|
-| Context card, measure (distance, vertical, cross-section) | works from 3D-5 | — |
+| Context card, measure (distance, vertical, cross-section) | works from 3D-5 (built, Standard and Full) | — |
 | Sculpt brushes, WORLD paint, CARTO colour paint | disabled until a later row | "Brushes paint on the 2D map; switch to 2D to edit." Brushes need ray-picking under a moving camera with a draft preview, which 3D-5 does not build |
 | Lasso, rectangle and region selection | disabled | "Selections are drawn on the 2D map." |
 | Label drag, place moving | disabled | "Drag places on the 2D map." |
@@ -954,6 +968,20 @@ Ray-terrain picking (§3.10), the context card, the measure tools, and the
 disclosures for disabled 2D features (§3.14).
 
 **Acceptance:** B8, and every disabled control carries its reason.
+
+**As built.** A click or tap (travel under 8 px; 28 px for a finger) emits
+`map_clicked(gx, gy)` and goes down the 2D path (`app.gd::_on_map_clicked`, so
+Measure takes the picked cell); a right click, a held finger (500 ms tablet,
+480 ms phone, the 2D map's long-press times) and the keyboard's Menu key emit a context request
+that `ViewportHost.complete_context_3d` finishes and `ContextBroker.resolve`
+presents, the same broker, rows and card as the 2D map's. The card says "Sculpt
+here" and the rows that arm a 2D-only tool are disabled with their reason
+(`GlobalTools.row_3d_reason`); the palette cells of tools 3D cannot run are disabled
+with the reason in their tooltip, `app.arm_tool` refuses them, and entering 3D
+releases one that was armed (`GlobalTools.tool_3d_reason`). The Measure chain is
+drawn over the 3D view (`View3D.project_cell`), the picked points reprojected each
+frame. Not built: hover, markers in 3D (3D-6), the Basic tier's picking.
+Evidence: `cartalith-native/docs/evidence/3d5-picking-2026-12-13/`.
 
 ### 3D-6 · Overlays
 

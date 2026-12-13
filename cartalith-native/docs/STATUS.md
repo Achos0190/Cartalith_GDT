@@ -17,7 +17,7 @@
 - **What it is.** A Rust engine (the Cargo workspace in `cartalith-native/crates/`) inside a Godot 4.7.2 shell
   (`cartalith-native/godot-project/`), ported from the legacy HTML app (`reference/`) and since improved past it under
   `DECISIONS.md` §7p. It runs on Windows (installer, Ruling HH) and on Android phones and tablets (APK).
-- **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-4 of 3D-8 (its light; fog and the Full-tier shadow open);
+- **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light and picking; fog and the Full-tier shadow open);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
 - **Build.** The latest build is **v.26.12.13-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-13
@@ -196,8 +196,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (`shell/view3d_gate.gd` `TIER_NAMES`); Basic draws the terrain with an orbit and top-down camera (3D-2,
   `view3d_camera.gd`, `view3d_terrain.gd`); Standard and Full draw a quadtree streamed from the LOD worker while 2D parks
   (3D-3, `view3d_quadtree.gd`; its CDLOD position morph was removed, Ruling IC item 4). True scale by default, with a
-  3D height control (Ruling CT). The drape is lit (3D-4): a LIGHT azimuth relights it; see "3D-4: the lit drape". 3D-4's
-  fog and Full-tier shadow, and 3D-5 to 3D-8, are open.
+  3D height control (Ruling CT). The drape is lit (3D-4): a LIGHT azimuth relights it; see "3D-4: the lit drape". It is picked (3D-5): a click,
+  tap or hold on the terrain finds the map cell, so Measure and the context card work in 3D; see "3D-5: picking and the
+  read-only tools". 3D-4's fog and Full-tier shadow, and 3D-6 to 3D-8, are open.
 - **Snow follows aspect has a control (2026-12-08, ALIGNMENT_AUDIT D29/H).** CARTO ▸ Relief & light ▸ Ice & snow ▸
   *Snow by slope facing*, 0-4 °C (`TerrainAppearance::TUNABLE` row `snow_aspect_c`, `render_workspace.gd`
   `APPEARANCE_GROUPS`); checked by `godot-project/tools/snow_aspect_drive.gd` (desktop, real clicks).
@@ -1351,6 +1352,39 @@ shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### 3D-5: picking and the read-only tools (2026-12-13)
+
+- **What it does.** In the 3D view (Standard and Full) a click, a tap, a right click, a held finger (500 ms tablet,
+  480 ms phone) and the Menu key find the map cell under the pointer, and the 2D tools take it: Measure puts its point
+  on the picked cell and its chain is drawn over the 3D view; the context card opens for the cell with the 2D card's
+  rows and hits (rivers; the drape draws no markers until 3D-6). `View3D.pick` casts the camera's ray onto the surface as
+  drawn: `shell/view3d_pick.gd` is the vertex shader's height law on the CPU (`level_at`, the geo morph, the mix,
+  `metres()`, the patch's triangles) with a march of half a vertex and 20 bisections, over one box per drawn node. No GPU
+  readback in the shell. Basic's single patch is not picked (`pick_note()`).
+- **2D-only tools in 3D.** Sculpt, Paint, Colour fill, Region, Territory, Lasso, Label, Icon, POI, Move, Settlement,
+  Way, Route and Conflict are disabled in the palette with their reason in the tooltip, refused by `app.arm_tool` with
+  the reason in the status line, and released on entering 3D (`GlobalTools.tool_3d_reason`). The card's rows of the
+  `place`, `draft` and `tool` sections and `world.sculpt_here` and `carto.region_start` are disabled with the reason
+  (`GlobalTools.row_3d_reason`, `ContextBroker._lock_for_3d`). The CommandIndex has no 3D state: a palette row that
+  arms a locked tool is refused at `arm_tool`, not drawn disabled.
+- **B8, measured** (`tools/view3d_pick_drive.gd`, the real shell, real mouse or `InputEventScreenTouch` events,
+  `fennara_drive.py --fresh`). The truth is the GPU's own: `view3d_quadtree.gdshader` debug modes 7 to 9 write the world
+  x, z and y of every fragment as 24 bits of RGB and the drive reads them back (mode 10's ramp calibrates the 8-bit
+  readback, which is not the identity at low values: an uncorrected read put one red-byte unit, 1 556 m, into 37 % of
+  the "truth"). 1 000 random terrain pixels at each of seven poses (top-down x4, orbit 55 degrees x4 and x16, 25 degrees,
+  80 degrees x16, the mesh corner, a steep peak), reprojected error against the drawn surface, bar 95 % within 0.5 px:
+  RESULTS_B8
+- **Features and the card.** A real click on the pixel the GPU drew a settlement at measures its cell within one cell on
+  every form (offsets RESULTS_FEAT); two such picks measure a distance. The card is for the cell under the ray and its
+  rows equal the 2D card's for the same cell (a river card and a plain one on desktop and tablet; the river card on the
+  phone, whose sheet leaves little clear terrain); rows disabled in 3D each carry a reason and no other row differs.
+- **Mutants** (`tools/view3d_pick_mutants.py`, scratch copy): RESULTS_MUT.
+- **2D and cost.** The 2D map at fit, x4 and x16 is RESULTS_2D. The picker costs nothing until a pick: its boxes are
+  rebuilt on the first pick after the camera moves.
+- **Limits.** No hover read-out. Basic's patch is not picked. A spike narrower than half a vertex can be stepped over
+  (`STEP_VERTICES`); a node's skirt counts as surface, as it is drawn. The finger hold was driven by injected
+  `InputEventScreenTouch`, not on glass (3D-7). Frames in `cartalith-native/docs/evidence/3d5-picking-2026-12-13/`.
 
 ### 3D-4: the lit drape (2026-12-12)
 
