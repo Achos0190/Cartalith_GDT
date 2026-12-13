@@ -1,0 +1,41 @@
+# belt_lith_dump.rs on 7ae51c0b (BR-1 on): region800, arms app;geo0;proc
+BLD region800_s12345_app: generated in 4.4 s, 1 collision margins, column true
+BLD region800_s12345_geo0: generated in 4.3 s, 1 collision margins, column false
+BLD region800_s12345_proc: generated in 11.3 s, 1 collision margins, column true
+BLD region800_s31337_app: generated in 31.7 s, 0 collision margins, column true
+BLD region800_s31337_geo0: generated in 23.7 s, 0 collision margins, column false
+BLD region800_s31337_proc: generated in 6.9 s, 0 collision margins, column true
+BLD region800_s4242_app: generated in 18.1 s, 0 collision margins, column true
+BLD region800_s4242_geo0: generated in 47.2 s, 0 collision margins, column false
+BLD region800_s4242_proc: generated in 30.1 s, 0 collision margins, column true
+BLD region800_s810621_app: generated in 36.3 s, 1 collision margins, column true
+BLD region800_s810621_geo0: generated in 5.1 s, 1 collision margins, column false
+BLD region800_s810621_proc: generated in 8.5 s, 1 collision margins, column true
+BLD region800_s71077345_app: generated in 8.2 s, 0 collision margins, column true
+BLD region800_s71077345_geo0: generated in 4.2 s, 0 collision margins, column false
+BLD region800_s71077345_proc: generated in 4.6 s, 0 collision margins, column true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 250.20s
+# on c71dcb25 (before BR-1): region800 arms app;geo0;proc, then world40k app (byte-identical on 7ae51c0b per BR-1's README)
+BLD region800_s12345_app: generated in 5.2 s, 6 collision margins, column true
+BLD region800_s12345_geo0: generated in 5.0 s, 6 collision margins, column false
+BLD region800_s12345_proc: generated in 5.9 s, 6 collision margins, column true
+BLD region800_s31337_app: generated in 5.3 s, 0 collision margins, column true
+BLD region800_s31337_geo0: generated in 5.1 s, 0 collision margins, column false
+BLD region800_s31337_proc: generated in 5.9 s, 0 collision margins, column true
+BLD region800_s4242_app: generated in 5.0 s, 4 collision margins, column true
+BLD region800_s4242_geo0: generated in 4.7 s, 4 collision margins, column false
+BLD region800_s4242_proc: generated in 5.7 s, 4 collision margins, column true
+BLD region800_s810621_app: generated in 5.2 s, 2 collision margins, column true
+BLD region800_s810621_geo0: generated in 4.9 s, 2 collision margins, column false
+BLD region800_s810621_proc: generated in 5.9 s, 2 collision margins, column true
+BLD region800_s71077345_app: generated in 5.1 s, 7 collision margins, column true
+BLD region800_s71077345_geo0: generated in 4.7 s, 7 collision margins, column false
+BLD region800_s71077345_proc: generated in 5.9 s, 7 collision margins, column true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 90.11s
+BLD world40k_s12345_app: generated in 4.5 s, 6 collision margins, column true
+BLD world40k_s31337_app: generated in 4.6 s, 3 collision margins, column true
+BLD world40k_s4242_app: generated in 4.3 s, 12 collision margins, column true
+BLD world40k_s810621_app: generated in 4.5 s, 2 collision margins, column true
+BLD world40k_s71077345_app: generated in 4.5 s, 23 collision margins, column true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.94s
+# generation times are single runs on a machine shared with other agents: not timings

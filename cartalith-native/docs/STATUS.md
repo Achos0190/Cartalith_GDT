@@ -1057,6 +1057,20 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   density); the belt bars B1-B8 and the planet bars B10-B11 fail as before (BR-2 to BR-5). Classic worlds: later
   (Ruling KC D4).
 
+### Mountain belts: the rock under the belt, studied (2026-12-13)
+
+- **What.** The owner asked whether the rock beneath a belt shapes it, whether impacts explain Earth's rock variety,
+  and whether the plates' rock types should be randomised a little. A study, not a build: `MOUNTAIN_BELT_REALISM_STUDY.md`
+  §10; evidence `cartalith-native/docs/evidence/belt-lithology-study-2026-12-13/`. No generation default changed.
+- **Found.** The literature: detachment strength, cover thickness, competent-layer thickness and cover-or-basement
+  shape a belt (cited in §10.1); impacts cover about 0.08 % of the land and are not the cause (§10.2). The port: the
+  rock column (`cartalith_terrain::geology::build_geology`) is built after the belt and no belt stage reads it;
+  measured on today's app worlds (BR-1 on, five seeds, 800 km and 40 075 km), the land within one stress-blur radius of
+  a collision margin is gneiss with 0-1.2 % sedimentary rock, the band is the same on every margin, its width is in
+  grid cells (7 km a side at 800 km, 352 km at 40 075 km), and turning the column off or the rock-aware processes on
+  moves the belt metrics by at most 0.015 in coherence and 0.24 m/km in slope. Proposed: a foreland column per
+  margin segment (LB-1 to LB-4, inside BR-2 and BR-3), not a random rock per plate; decisions LD1-LD6 owed.
+
 ### Multi-ridge belts MRB-2: the v2.36 thrust-sheet belt, built, held off, then deleted (2026-12-13)
 
 - **Deleted (owner Ruling KC D3, "Remove it").** The thrust-sheet branch of `cartalith_terrain::build_orogeny_field`,

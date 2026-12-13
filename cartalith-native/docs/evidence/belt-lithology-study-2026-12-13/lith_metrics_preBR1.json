@@ -1,0 +1,3423 @@
+{
+ "worlds": [
+  {
+   "stem": "region800_s12345_app",
+   "km": 800,
+   "blur_r": 18,
+   "blur_r_km": 7.03125,
+   "land_top": {
+    "granite": 0.4924,
+    "gneiss": 0.0424,
+    "schist": 0.0999,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0001,
+    "andesite": 0.0152,
+    "tuff": 0.0367,
+    "limestone": 0.1826,
+    "sandstone": 0.1308,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.4924,
+    "gneiss": 0.0424,
+    "schist": 0.0999,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0001,
+    "andesite": 0.0152,
+    "tuff": 0.0367,
+    "limestone": 0.1722,
+    "sandstone": 0.1287,
+    "shale": 0.0124,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 0,
+     "land_share": 0.22826976094099305,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.6558255119685913,
+     "granite": 0.6558255119685913,
+     "interior_share": 0.6004089223373826,
+     "interior_granite": 0.8354828192077092,
+     "mix": {
+      "granite": 0.6558,
+      "gneiss": 0.0232,
+      "schist": 0.0764,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0002,
+      "limestone": 0.0826,
+      "sandstone": 0.1617,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 5,
+     "land_share": 0.2507655622957311,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.48684047698011595,
+     "granite": 0.48684047698011595,
+     "interior_share": 0.7313893110122215,
+     "interior_granite": 0.5834077803947048,
+     "mix": {
+      "granite": 0.4868,
+      "gneiss": 0.0573,
+      "schist": 0.1322,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.003,
+      "tuff": 0.0109,
+      "limestone": 0.3098,
+      "sandstone": 0.0,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 6,
+     "land_share": 0.18765989297643917,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.7033178553002342,
+     "granite": 0.7033178553002342,
+     "interior_share": 0.5679181384027199,
+     "interior_granite": 0.824316612119871,
+     "mix": {
+      "granite": 0.7033,
+      "gneiss": 0.017,
+      "schist": 0.0538,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0001,
+      "tuff": 0.0002,
+      "limestone": 0.1001,
+      "sandstone": 0.1256,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 7,
+     "land_share": 0.13748096179698294,
+     "types_ge_1pc": 7,
+     "dominant": "limestone",
+     "dominant_share": 0.3370170734129671,
+     "granite": 0.14708776871890716,
+     "interior_share": 0.5830602128985075,
+     "interior_granite": 0.14921490290811112,
+     "mix": {
+      "granite": 0.1471,
+      "gneiss": 0.0741,
+      "schist": 0.1622,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0516,
+      "tuff": 0.1151,
+      "limestone": 0.337,
+      "sandstone": 0.1128,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 12,
+     "land_share": 0.19582382198985374,
+     "types_ge_1pc": 7,
+     "dominant": "granite",
+     "dominant_share": 0.34968527944522976,
+     "granite": 0.34968527944522976,
+     "interior_share": 0.5397726912569172,
+     "interior_granite": 0.5567090213025812,
+     "mix": {
+      "granite": 0.3497,
+      "gneiss": 0.0479,
+      "schist": 0.0862,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0376,
+      "tuff": 0.0917,
+      "limestone": 0.1069,
+      "sandstone": 0.2801,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.14921490290811112,
+    0.8354828192077092
+   ],
+   "interior_land_share": 0.612897940336413,
+   "interior_granite_all": 0.6202758014504993,
+   "plate_mix_jsd_mean": 0.38940541530833594,
+   "plate_mix_jsd_range": [
+    0.06823609071245804,
+    0.5555323881436741
+   ],
+   "margins": [
+    {
+     "length_km": 64.98255432004979,
+     "stations": 13,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 3.076923076923077,
+      "-0.5": 1.5384615384615385,
+      "0.5": 3.076923076923077,
+      "2.0": 3.3333333333333335
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "sandstone"
+      ],
+      "0.5": [
+       "gneiss",
+       "granite",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.055354436103601634
+    },
+    {
+     "length_km": 156.03070319531759,
+     "stations": 32,
+     "units": [
+      "andesite",
+      "gneiss",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 2.5806451612903225,
+      "-0.5": 1.2903225806451613,
+      "0.5": 1.875,
+      "2.0": 2.5
+     },
+     "core_units": {
+      "-0.5": [
+       "andesite",
+       "gneiss",
+       "tuff"
+      ],
+      "0.5": [
+       "andesite",
+       "gneiss",
+       "tuff"
+      ]
+     },
+     "resist_cv": 0.02780475784515179
+    },
+    {
+     "length_km": 144.6958422801993,
+     "stations": 29,
+     "units": [
+      "andesite",
+      "gneiss",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 2.0689655172413794,
+      "-0.5": 2.0689655172413794,
+      "0.5": 2.0689655172413794,
+      "2.0": 2.0689655172413794
+     },
+     "core_units": {
+      "-0.5": [
+       "andesite",
+       "gneiss",
+       "tuff"
+      ],
+      "0.5": [
+       "andesite",
+       "gneiss",
+       "tuff"
+      ]
+     },
+     "resist_cv": 0.05961781438320445
+    },
+    {
+     "length_km": 131.3915944274471,
+     "stations": 27,
+     "units": [
+      "gneiss",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 3,
+     "changes_per_100km": {
+      "-2.0": 0.0,
+      "-0.5": 0.0,
+      "0.5": 1.4814814814814814,
+      "2.0": 2.4
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss",
+       "tuff"
+      ]
+     },
+     "resist_cv": 0.07062997448731197
+    },
+    {
+     "length_km": 44.4852542944955,
+     "stations": 9,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 5,
+     "changes_per_100km": {
+      "-2.0": 6.666666666666667,
+      "-0.5": 2.2222222222222223,
+      "0.5": 0.0,
+      "2.0": 6.666666666666667
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "schist"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.04536340534258707
+    },
+    {
+     "length_km": 44.4852542944955,
+     "stations": 9,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 5,
+     "changes_per_100km": {
+      "-2.0": 6.666666666666667,
+      "-0.5": 2.2222222222222223,
+      "0.5": 0.0,
+      "2.0": 6.666666666666667
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "schist"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.04536340534258707
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 45948,
+     "km": [
+      0.0,
+      7.03125
+     ],
+     "sedimentary": 0.008009053712892835,
+     "mix": {
+      "granite": 0.004,
+      "gneiss": 0.7377,
+      "schist": 0.0188,
+      "oceanic_basalt": 0.0008,
+      "andesite": 0.1247,
+      "tuff": 0.1059,
+      "sandstone": 0.008
+     }
+    },
+    "1-3": {
+     "cells": 88230,
+     "km": [
+      7.03125,
+      21.09375
+     ],
+     "sedimentary": 0.05462994446333447,
+     "mix": {
+      "granite": 0.0628,
+      "gneiss": 0.0031,
+      "schist": 0.696,
+      "andesite": 0.0712,
+      "tuff": 0.1122,
+      "limestone": 0.0147,
+      "sandstone": 0.0399
+     }
+    },
+    "3-6": {
+     "cells": 132263,
+     "km": [
+      21.09375,
+      42.1875
+     ],
+     "sedimentary": 0.45334674096308114,
+     "mix": {
+      "granite": 0.4132,
+      "schist": 0.022,
+      "andesite": 0.0018,
+      "tuff": 0.1097,
+      "limestone": 0.3659,
+      "sandstone": 0.0874
+     }
+    }
+   }
+  },
+  {
+   "stem": "region800_s31337_app",
+   "km": 800,
+   "blur_r": 18,
+   "blur_r_km": 7.03125,
+   "land_top": {
+    "granite": 0.7962,
+    "gneiss": 0.0,
+    "schist": 0.0122,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0,
+    "andesite": 0.0019,
+    "tuff": 0.0024,
+    "limestone": 0.0434,
+    "sandstone": 0.1439,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.7962,
+    "gneiss": 0.0,
+    "schist": 0.0122,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0,
+    "andesite": 0.0019,
+    "tuff": 0.0024,
+    "limestone": 0.0391,
+    "sandstone": 0.1343,
+    "shale": 0.0139,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 2,
+     "land_share": 0.32874573433777604,
+     "types_ge_1pc": 2,
+     "dominant": "granite",
+     "dominant_share": 0.7956903792481328,
+     "granite": 0.7956903792481328,
+     "interior_share": 0.9649640864937344,
+     "interior_granite": 0.804701069879819,
+     "mix": {
+      "granite": 0.7957,
+      "gneiss": 0.0,
+      "schist": 0.0,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.2043,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 3,
+     "land_share": 0.23547198407155912,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.7648104327706788,
+     "granite": 0.7648104327706788,
+     "interior_share": 0.8786086133459536,
+     "interior_granite": 0.7899512224316965,
+     "mix": {
+      "granite": 0.7648,
+      "gneiss": 0.0,
+      "schist": 0.0104,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.1846,
+      "sandstone": 0.0403,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 7,
+     "land_share": 0.1315569852850131,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.7551554396830028,
+     "granite": 0.7551554396830028,
+     "interior_share": 0.7003021261776803,
+     "interior_granite": 0.8321080572542168,
+     "mix": {
+      "granite": 0.7552,
+      "gneiss": 0.0,
+      "schist": 0.0518,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.193,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 14,
+     "land_share": 0.12846639227747977,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.8475388189029504,
+     "granite": 0.8475388189029504,
+     "interior_share": 0.7091787067112606,
+     "interior_granite": 0.8521568947239664,
+     "mix": {
+      "granite": 0.8475,
+      "gneiss": 0.0,
+      "schist": 0.0232,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.006,
+      "tuff": 0.0184,
+      "limestone": 0.0,
+      "sandstone": 0.1048,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 15,
+     "land_share": 0.17575890402817193,
+     "types_ge_1pc": 2,
+     "dominant": "granite",
+     "dominant_share": 0.8374933953291768,
+     "granite": 0.8374933953291768,
+     "interior_share": 0.8390151114868435,
+     "interior_granite": 0.8628646279409542,
+     "mix": {
+      "granite": 0.8375,
+      "gneiss": 0.0,
+      "schist": 0.0,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.1625,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.7899512224316965,
+    0.8628646279409542
+   ],
+   "interior_land_share": 0.8548151835287242,
+   "interior_granite_all": 0.8191766892298066,
+   "plate_mix_jsd_mean": 0.23557237345709034,
+   "plate_mix_jsd_range": [
+    0.045912180403936846,
+    0.3773720625077026
+   ],
+   "margins": []
+  },
+  {
+   "stem": "region800_s4242_app",
+   "km": 800,
+   "blur_r": 18,
+   "blur_r_km": 7.03125,
+   "land_top": {
+    "granite": 0.8017,
+    "gneiss": 0.0226,
+    "schist": 0.0654,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0,
+    "andesite": 0.0057,
+    "tuff": 0.013,
+    "limestone": 0.0267,
+    "sandstone": 0.0647,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.8017,
+    "gneiss": 0.0226,
+    "schist": 0.0655,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0,
+    "andesite": 0.0057,
+    "tuff": 0.013,
+    "limestone": 0.0239,
+    "sandstone": 0.0615,
+    "shale": 0.0061,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 0,
+     "land_share": 0.060395574645065495,
+     "types_ge_1pc": 7,
+     "dominant": "granite",
+     "dominant_share": 0.6038532594352072,
+     "granite": 0.6038532594352072,
+     "interior_share": 0.5005379945997523,
+     "interior_granite": 0.8281890083147435,
+     "mix": {
+      "granite": 0.6039,
+      "gneiss": 0.0463,
+      "schist": 0.1154,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0168,
+      "tuff": 0.0329,
+      "limestone": 0.0884,
+      "sandstone": 0.0963,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 1,
+     "land_share": 0.1301318214310675,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.9586929484038744,
+     "granite": 0.9586929484038744,
+     "interior_share": 0.6273508461161572,
+     "interior_granite": 0.9520290769276982,
+     "mix": {
+      "granite": 0.9587,
+      "gneiss": 0.0,
+      "schist": 0.0112,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0005,
+      "sandstone": 0.0297,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 6,
+     "land_share": 0.050972751672750324,
+     "types_ge_1pc": 7,
+     "dominant": "granite",
+     "dominant_share": 0.26840180890984316,
+     "granite": 0.26840180890984316,
+     "interior_share": 0.21018955065909747,
+     "interior_granite": 0.7711146715495537,
+     "mix": {
+      "granite": 0.2684,
+      "gneiss": 0.14,
+      "schist": 0.2518,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0503,
+      "tuff": 0.1277,
+      "limestone": 0.0582,
+      "sandstone": 0.1036,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 8,
+     "land_share": 0.051514701933487256,
+     "types_ge_1pc": 6,
+     "dominant": "schist",
+     "dominant_share": 0.3579521112010282,
+     "granite": 0.3457180939686771,
+     "interior_share": 0.14416623030418432,
+     "interior_granite": 0.6338121182103351,
+     "mix": {
+      "granite": 0.3457,
+      "gneiss": 0.1356,
+      "schist": 0.358,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0305,
+      "tuff": 0.0697,
+      "limestone": 0.0606,
+      "sandstone": 0.0,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 10,
+     "land_share": 0.1472547521803689,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.9301064972480578,
+     "granite": 0.9301064972480578,
+     "interior_share": 0.7606518064564477,
+     "interior_granite": 0.9351628864173746,
+     "mix": {
+      "granite": 0.9301,
+      "gneiss": 0.0,
+      "schist": 0.0206,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0493,
+      "sandstone": 0.0,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 11,
+     "land_share": 0.13716613963434296,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.8865458706165247,
+     "granite": 0.8865458706165247,
+     "interior_share": 0.6253028095361539,
+     "interior_granite": 0.9126972781335773,
+     "mix": {
+      "granite": 0.8865,
+      "gneiss": 0.0,
+      "schist": 0.0072,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0037,
+      "tuff": 0.007,
+      "limestone": 0.055,
+      "sandstone": 0.0406,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 12,
+     "land_share": 0.16606116190702733,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.8771218665780632,
+     "granite": 0.8771218665780632,
+     "interior_share": 0.6461180640159486,
+     "interior_granite": 0.9961945901470739,
+     "mix": {
+      "granite": 0.8771,
+      "gneiss": 0.0093,
+      "schist": 0.0651,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0025,
+      "sandstone": 0.046,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 14,
+     "land_share": 0.25650309659589027,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.7985343958087353,
+     "granite": 0.7985343958087353,
+     "interior_share": 0.79875906442253,
+     "interior_granite": 0.8374786053693042,
+     "mix": {
+      "granite": 0.7985,
+      "gneiss": 0.0162,
+      "schist": 0.0426,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.1426,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.6338121182103351,
+    0.9961945901470739
+   ],
+   "interior_land_share": 0.6399684638898051,
+   "interior_granite_all": 0.9019659310151914,
+   "plate_mix_jsd_mean": 0.39192912063372853,
+   "plate_mix_jsd_range": [
+    0.15167885645655566,
+    0.6698790233575238
+   ],
+   "margins": [
+    {
+     "length_km": 84.1001814672976,
+     "stations": 17,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.0,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.0
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.03980216779091547
+    },
+    {
+     "length_km": 162.23470748981325,
+     "stations": 33,
+     "units": [
+      "andesite",
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 6,
+     "changes_per_100km": {
+      "-2.0": 6.206896551724138,
+      "-0.5": 3.0303030303030303,
+      "0.5": 6.0606060606060606,
+      "2.0": 8.75
+     },
+     "core_units": {
+      "-0.5": [
+       "andesite",
+       "gneiss",
+       "sandstone",
+       "tuff"
+      ],
+      "0.5": [
+       "andesite",
+       "gneiss",
+       "granite",
+       "schist",
+       "tuff"
+      ]
+     },
+     "resist_cv": 0.03790124704635069
+    },
+    {
+     "length_km": 90.21614015850558,
+     "stations": 19,
+     "units": [
+      "andesite",
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 6,
+     "changes_per_100km": {
+      "-2.0": 5.2631578947368425,
+      "-0.5": 4.444444444444445,
+      "0.5": 3.3333333333333335,
+      "2.0": 1.25
+     },
+     "core_units": {
+      "-0.5": [
+       "andesite",
+       "gneiss",
+       "schist",
+       "tuff"
+      ],
+      "0.5": [
+       "andesite",
+       "gneiss",
+       "tuff"
+      ]
+     },
+     "resist_cv": 0.07874222335723953
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 27159,
+     "km": [
+      0.0,
+      7.03125
+     ],
+     "sedimentary": 0.009536433594756803,
+     "mix": {
+      "granite": 0.0069,
+      "gneiss": 0.674,
+      "schist": 0.0279,
+      "oceanic_basalt": 0.0005,
+      "andesite": 0.1334,
+      "tuff": 0.1478,
+      "sandstone": 0.0095
+     }
+    },
+    "1-3": {
+     "cells": 42870,
+     "km": [
+      7.03125,
+      21.09375
+     ],
+     "sedimentary": 0.04816888266853277,
+     "mix": {
+      "granite": 0.0952,
+      "gneiss": 0.0034,
+      "schist": 0.7034,
+      "andesite": 0.0135,
+      "tuff": 0.1363,
+      "limestone": 0.0166,
+      "sandstone": 0.0315
+     }
+    },
+    "3-6": {
+     "cells": 60772,
+     "km": [
+      21.09375,
+      42.1875
+     ],
+     "sedimentary": 0.2139801224248009,
+     "mix": {
+      "granite": 0.7608,
+      "schist": 0.0252,
+      "limestone": 0.1138,
+      "sandstone": 0.1002
+     }
+    }
+   }
+  },
+  {
+   "stem": "region800_s810621_app",
+   "km": 800,
+   "blur_r": 18,
+   "blur_r_km": 7.03125,
+   "land_top": {
+    "granite": 0.5467,
+    "gneiss": 0.0171,
+    "schist": 0.0739,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.045,
+    "andesite": 0.0159,
+    "tuff": 0.0344,
+    "limestone": 0.1604,
+    "sandstone": 0.1066,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.5467,
+    "gneiss": 0.0171,
+    "schist": 0.0739,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.045,
+    "andesite": 0.0159,
+    "tuff": 0.0344,
+    "limestone": 0.1511,
+    "sandstone": 0.1035,
+    "shale": 0.0123,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 2,
+     "land_share": 0.273750352914913,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.8693161921665508,
+     "granite": 0.8693161921665508,
+     "interior_share": 0.7312690379680042,
+     "interior_granite": 0.9517593345753195,
+     "mix": {
+      "granite": 0.8693,
+      "gneiss": 0.0,
+      "schist": 0.0916,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0353,
+      "sandstone": 0.0038,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 4,
+     "land_share": 0.15547691115736395,
+     "types_ge_1pc": 7,
+     "dominant": "granite",
+     "dominant_share": 0.35180492913731654,
+     "granite": 0.35180492913731654,
+     "interior_share": 0.5904491629926181,
+     "interior_granite": 0.5331149510785604,
+     "mix": {
+      "granite": 0.3518,
+      "gneiss": 0.0571,
+      "schist": 0.1018,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.016,
+      "tuff": 0.0393,
+      "limestone": 0.2791,
+      "sandstone": 0.1549,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 5,
+     "land_share": 0.33763878584138196,
+     "types_ge_1pc": 7,
+     "dominant": "granite",
+     "dominant_share": 0.46775981362570346,
+     "granite": 0.46775981362570346,
+     "interior_share": 0.6153735458954483,
+     "interior_granite": 0.5125361041062299,
+     "mix": {
+      "granite": 0.4678,
+      "gneiss": 0.0113,
+      "schist": 0.0402,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0239,
+      "tuff": 0.0659,
+      "limestone": 0.2078,
+      "sandstone": 0.183,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 10,
+     "land_share": 0.23313395008634105,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.5563353704903259,
+     "granite": 0.5563353704903259,
+     "interior_share": 0.633694764412651,
+     "interior_granite": 0.6862128121027884,
+     "mix": {
+      "granite": 0.5563,
+      "gneiss": 0.0235,
+      "schist": 0.1024,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0001,
+      "tuff": 0.0035,
+      "limestone": 0.2016,
+      "sandstone": 0.1126,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.5125361041062299,
+    0.9517593345753195
+   ],
+   "interior_land_share": 0.647496109728633,
+   "interior_granite_all": 0.6908744661088104,
+   "plate_mix_jsd_mean": 0.33734319529559037,
+   "plate_mix_jsd_range": [
+    0.18872630923637024,
+    0.5311117925492175
+   ],
+   "margins": [
+    {
+     "length_km": 154.11962809310094,
+     "stations": 31,
+     "units": [
+      "andesite",
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 6,
+     "changes_per_100km": {
+      "-2.0": 3.870967741935484,
+      "-0.5": 2.5806451612903225,
+      "0.5": 3.3333333333333335,
+      "2.0": 6.666666666666667
+     },
+     "core_units": {
+      "-0.5": [
+       "andesite",
+       "gneiss",
+       "granite",
+       "tuff"
+      ],
+      "0.5": [
+       "andesite",
+       "gneiss",
+       "tuff"
+      ]
+     },
+     "resist_cv": 0.07405944179129882
+    },
+    {
+     "length_km": 113.71392489778329,
+     "stations": 23,
+     "units": [
+      "andesite",
+      "gneiss",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 1.7391304347826086,
+      "-0.5": 0.8695652173913043,
+      "0.5": 0.8695652173913043,
+      "2.0": 0.0
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "tuff"
+      ],
+      "0.5": [
+       "gneiss",
+       "tuff"
+      ]
+     },
+     "resist_cv": 0.03864022476725152
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 20701,
+     "km": [
+      0.0,
+      7.03125
+     ],
+     "sedimentary": 0.012076711269986957,
+     "mix": {
+      "granite": 0.0107,
+      "gneiss": 0.6662,
+      "schist": 0.0081,
+      "oceanic_basalt": 0.0017,
+      "andesite": 0.1251,
+      "tuff": 0.1762,
+      "sandstone": 0.0121
+     }
+    },
+    "1-3": {
+     "cells": 39845,
+     "km": [
+      7.03125,
+      21.09375
+     ],
+     "sedimentary": 0.12443217467687288,
+     "mix": {
+      "granite": 0.0513,
+      "gneiss": 0.0015,
+      "schist": 0.6397,
+      "oceanic_basalt": 0.0267,
+      "andesite": 0.0147,
+      "tuff": 0.1416,
+      "limestone": 0.024,
+      "sandstone": 0.1004
+     }
+    },
+    "3-6": {
+     "cells": 58419,
+     "km": [
+      21.09375,
+      42.1875
+     ],
+     "sedimentary": 0.4448723874082062,
+     "mix": {
+      "granite": 0.5251,
+      "schist": 0.0004,
+      "oceanic_basalt": 0.0257,
+      "tuff": 0.0039,
+      "limestone": 0.3165,
+      "sandstone": 0.1284
+     }
+    }
+   }
+  },
+  {
+   "stem": "region800_s71077345_app",
+   "km": 800,
+   "blur_r": 18,
+   "blur_r_km": 7.03125,
+   "land_top": {
+    "granite": 0.3934,
+    "gneiss": 0.0773,
+    "schist": 0.153,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0025,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.1,
+    "sandstone": 0.2737,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.3934,
+    "gneiss": 0.0773,
+    "schist": 0.153,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0025,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0917,
+    "sandstone": 0.2535,
+    "shale": 0.0285,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 2,
+     "land_share": 0.09701372817004575,
+     "types_ge_1pc": 2,
+     "dominant": "granite",
+     "dominant_share": 0.5394949365465966,
+     "granite": 0.5394949365465966,
+     "interior_share": 0.6347519548775798,
+     "interior_granite": 0.2754811478886039,
+     "mix": {
+      "granite": 0.5395,
+      "gneiss": 0.0,
+      "schist": 0.0,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0001,
+      "tuff": 0.0001,
+      "limestone": 0.4604,
+      "sandstone": 0.0,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 7,
+     "land_share": 0.30718941243332715,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.42814403983563754,
+     "granite": 0.42814403983563754,
+     "interior_share": 0.6641175637107058,
+     "interior_granite": 0.5411680798795467,
+     "mix": {
+      "granite": 0.4281,
+      "gneiss": 0.0679,
+      "schist": 0.1386,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0029,
+      "sandstone": 0.3625,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 10,
+     "land_share": 0.22405184345981224,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.5648773610563768,
+     "granite": 0.5648773610563768,
+     "interior_share": 0.6667351231939965,
+     "interior_granite": 0.634968073858859,
+     "mix": {
+      "granite": 0.5649,
+      "gneiss": 0.0488,
+      "schist": 0.1423,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.244,
+      "sandstone": 0.0,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 14,
+     "land_share": 0.16476788710044485,
+     "types_ge_1pc": 4,
+     "dominant": "sandstone",
+     "dominant_share": 0.4815913413640069,
+     "granite": 0.22731938532137788,
+     "interior_share": 0.6975741931588322,
+     "interior_granite": 0.3153219436720297,
+     "mix": {
+      "granite": 0.2273,
+      "gneiss": 0.1058,
+      "schist": 0.1853,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.4816,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 15,
+     "land_share": 0.20697712883637,
+     "types_ge_1pc": 4,
+     "dominant": "sandstone",
+     "dominant_share": 0.4045772172585966,
+     "granite": 0.22487727794367704,
+     "interior_share": 0.6182908437629556,
+     "interior_granite": 0.35438855632434113,
+     "mix": {
+      "granite": 0.2249,
+      "gneiss": 0.1366,
+      "schist": 0.2338,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0002,
+      "sandstone": 0.4046,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.2754811478886039,
+    0.634968073858859
+   ],
+   "interior_land_share": 0.6578826607703147,
+   "interior_granite_all": 0.46180804972287964,
+   "plate_mix_jsd_mean": 0.49965191417007215,
+   "plate_mix_jsd_range": [
+    0.07722772366265966,
+    0.8152621762665788
+   ],
+   "margins": [
+    {
+     "length_km": 171.1405629090412,
+     "stations": 35,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 1.25,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 1.1428571428571428
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.08119125176306503
+    },
+    {
+     "length_km": 334.9100095348446,
+     "stations": 67,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 1.2307692307692308,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 1.2307692307692308
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.06753245136467671
+    },
+    {
+     "length_km": 179.36192275053557,
+     "stations": 36,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.0,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.5555555555555556
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.03420942625424241
+    },
+    {
+     "length_km": 26.243658665653726,
+     "stations": 6,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 3.3333333333333335,
+      "-0.5": 3.3333333333333335,
+      "0.5": 3.3333333333333335,
+      "2.0": 12.0
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "sandstone"
+      ],
+      "0.5": [
+       "gneiss",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.0066618686806273536
+    },
+    {
+     "length_km": 26.243658665653726,
+     "stations": 6,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 3.3333333333333335,
+      "-0.5": 3.3333333333333335,
+      "0.5": 3.3333333333333335,
+      "2.0": 12.0
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "sandstone"
+      ],
+      "0.5": [
+       "gneiss",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.0066618686806273536
+    },
+    {
+     "length_km": 203.74050201947708,
+     "stations": 41,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.0,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 1.951219512195122
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.038310246459894094
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 63311,
+     "km": [
+      0.0,
+      7.03125
+     ],
+     "sedimentary": 0.003301164094707081,
+     "mix": {
+      "gneiss": 0.9755,
+      "schist": 0.0166,
+      "oceanic_basalt": 0.0046,
+      "sandstone": 0.0033
+     }
+    },
+    "1-3": {
+     "cells": 115579,
+     "km": [
+      7.03125,
+      21.09375
+     ],
+     "sedimentary": 0.02206283148322792,
+     "mix": {
+      "granite": 0.0301,
+      "gneiss": 0.0048,
+      "schist": 0.9424,
+      "oceanic_basalt": 0.0006,
+      "limestone": 0.0011,
+      "sandstone": 0.021
+     }
+    },
+    "3-6": {
+     "cells": 152735,
+     "km": [
+      21.09375,
+      42.1875
+     ],
+     "sedimentary": 0.5812682096441548,
+     "mix": {
+      "granite": 0.4049,
+      "schist": 0.0138,
+      "limestone": 0.0698,
+      "sandstone": 0.5115
+     }
+    }
+   }
+  },
+  {
+   "stem": "world40k_s12345_app",
+   "km": 40075,
+   "blur_r": 18,
+   "blur_r_km": 352.2216796875,
+   "land_top": {
+    "granite": 0.5493,
+    "gneiss": 0.0711,
+    "schist": 0.142,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0006,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.1105,
+    "sandstone": 0.1265,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.5493,
+    "gneiss": 0.0711,
+    "schist": 0.142,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0006,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.1087,
+    "sandstone": 0.1204,
+    "shale": 0.0078,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 0,
+     "land_share": 0.20998620610836063,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.7723922623952105,
+     "granite": 0.7723922623952105,
+     "interior_share": 0.5953707413314788,
+     "interior_granite": 0.9662396363682533,
+     "mix": {
+      "granite": 0.7724,
+      "gneiss": 0.0219,
+      "schist": 0.076,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0201,
+      "sandstone": 0.1096,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 2,
+     "land_share": 0.09140000857157823,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.6182594953196366,
+     "granite": 0.6182594953196366,
+     "interior_share": 0.3056390128688283,
+     "interior_granite": 0.7203250184669584,
+     "mix": {
+      "granite": 0.6183,
+      "gneiss": 0.0858,
+      "schist": 0.2036,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0002,
+      "tuff": 0.0003,
+      "limestone": 0.0121,
+      "sandstone": 0.0797,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 5,
+     "land_share": 0.21838952743619333,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.4673687882950655,
+     "granite": 0.4673687882950655,
+     "interior_share": 0.6369100833678579,
+     "interior_granite": 0.5587597571552472,
+     "mix": {
+      "granite": 0.4674,
+      "gneiss": 0.0905,
+      "schist": 0.1544,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.2878,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 6,
+     "land_share": 0.12660697250269448,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.8708516693622196,
+     "granite": 0.8708516693622196,
+     "interior_share": 0.4318526598212159,
+     "interior_granite": 0.9500362897372623,
+     "mix": {
+      "granite": 0.8709,
+      "gneiss": 0.0,
+      "schist": 0.0277,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.1015,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 7,
+     "land_share": 0.14110087636450797,
+     "types_ge_1pc": 4,
+     "dominant": "limestone",
+     "dominant_share": 0.3268235611753589,
+     "granite": 0.28704495342663006,
+     "interior_share": 0.34390046348377806,
+     "interior_granite": 0.08191036964344128,
+     "mix": {
+      "granite": 0.287,
+      "gneiss": 0.1363,
+      "schist": 0.2497,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0001,
+      "tuff": 0.0001,
+      "limestone": 0.3268,
+      "sandstone": 0.0,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 12,
+     "land_share": 0.21251640901666538,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.3675522657843042,
+     "granite": 0.3675522657843042,
+     "interior_share": 0.562857121516548,
+     "interior_granite": 0.5150417346762742,
+     "mix": {
+      "granite": 0.3676,
+      "gneiss": 0.0927,
+      "schist": 0.165,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.2781,
+      "sandstone": 0.0967,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.08191036964344128,
+    0.9662396363682533
+   ],
+   "interior_land_share": 0.5148661325832673,
+   "interior_granite_all": 0.6529226785053645,
+   "plate_mix_jsd_mean": 0.40020242313430143,
+   "plate_mix_jsd_range": [
+    0.17801389267451695,
+    0.6835870787741096
+   ],
+   "margins": [
+    {
+     "length_km": 547.3243662818466,
+     "stations": 110,
+     "units": [
+      "gneiss",
+      "granite",
+      "schist"
+     ],
+     "n_units": 3,
+     "changes_per_100km": {
+      "-2.0": 0.36363636363636365,
+      "-0.5": 0.18181818181818182,
+      "0.5": 0.18181818181818182,
+      "2.0": 0.36363636363636365
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "granite"
+      ],
+      "0.5": [
+       "gneiss",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.03621354058280067
+    },
+    {
+     "length_km": 6004.694901160681,
+     "stations": 1201,
+     "units": [
+      "gneiss",
+      "granite",
+      "schist",
+      "tuff"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 0.2976190476190476,
+      "-0.5": 0.01665278934221482,
+      "0.5": 0.017035775127768313,
+      "2.0": 0.6164383561643836
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "granite"
+      ],
+      "0.5": [
+       "gneiss",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.03643212391379025
+    },
+    {
+     "length_km": 7371.664586160187,
+     "stations": 1475,
+     "units": [
+      "gneiss",
+      "granite",
+      "schist"
+     ],
+     "n_units": 3,
+     "changes_per_100km": {
+      "-2.0": 0.08695652173913043,
+      "-0.5": 0.014005602240896359,
+      "0.5": 0.013559322033898305,
+      "2.0": 0.2576271186440678
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "schist"
+      ],
+      "0.5": [
+       "gneiss",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.022212005592199185
+    },
+    {
+     "length_km": 2636.0011843774832,
+     "stations": 528,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.1702127659574468,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.26515151515151514
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.04442857240741511
+    },
+    {
+     "length_km": 8000.856349818379,
+     "stations": 1601,
+     "units": [
+      "gneiss",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 3,
+     "changes_per_100km": {
+      "-2.0": 0.08174386920980926,
+      "-0.5": 0.012492192379762648,
+      "0.5": 0.0,
+      "2.0": 0.16239850093691444
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "sandstone"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.0661218946021275
+    },
+    {
+     "length_km": 3770.3616834718337,
+     "stations": 755,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 0.07984031936127745,
+      "-0.5": 0.029197080291970802,
+      "0.5": 0.026490066225165563,
+      "2.0": 0.13245033112582782
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "sandstone"
+      ],
+      "0.5": [
+       "gneiss",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.04935881404761861
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 46899,
+     "km": [
+      0.0,
+      352.2216796875
+     ],
+     "sedimentary": 0.00833706475617817,
+     "mix": {
+      "granite": 0.0085,
+      "gneiss": 0.9478,
+      "schist": 0.032,
+      "oceanic_basalt": 0.0024,
+      "andesite": 0.0003,
+      "tuff": 0.0006,
+      "sandstone": 0.0083
+     }
+    },
+    "1-3": {
+     "cells": 80686,
+     "km": [
+      352.2216796875,
+      1056.6650390625
+     ],
+     "sedimentary": 0.04749274967156632,
+     "mix": {
+      "granite": 0.0877,
+      "gneiss": 0.0047,
+      "schist": 0.8599,
+      "oceanic_basalt": 0.0002,
+      "limestone": 0.0157,
+      "sandstone": 0.0318
+     }
+    },
+    "3-6": {
+     "cells": 108404,
+     "km": [
+      1056.6650390625,
+      2113.330078125
+     ],
+     "sedimentary": 0.6290173794324933,
+     "mix": {
+      "granite": 0.3344,
+      "schist": 0.0364,
+      "oceanic_basalt": 0.0001,
+      "limestone": 0.3873,
+      "sandstone": 0.2417
+     }
+    }
+   }
+  },
+  {
+   "stem": "world40k_s31337_app",
+   "km": 40075,
+   "blur_r": 18,
+   "blur_r_km": 352.2216796875,
+   "land_top": {
+    "granite": 0.5105,
+    "gneiss": 0.0277,
+    "schist": 0.0739,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.1209,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0061,
+    "sandstone": 0.2609,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.5105,
+    "gneiss": 0.0277,
+    "schist": 0.0739,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.1209,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0057,
+    "sandstone": 0.249,
+    "shale": 0.0123,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 5,
+     "land_share": 0.23309535325243455,
+     "types_ge_1pc": 5,
+     "dominant": "sandstone",
+     "dominant_share": 0.4407246825642614,
+     "granite": 0.3320687519355838,
+     "interior_share": 0.46237225147104366,
+     "interior_granite": 0.5573007367716009,
+     "mix": {
+      "granite": 0.3321,
+      "gneiss": 0.069,
+      "schist": 0.1286,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0296,
+      "sandstone": 0.4407,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 7,
+     "land_share": 0.1229345181805713,
+     "types_ge_1pc": 4,
+     "dominant": "sandstone",
+     "dominant_share": 0.4260044921387572,
+     "granite": 0.286072901833556,
+     "interior_share": 0.4019730178070729,
+     "interior_granite": 0.5893287561171573,
+     "mix": {
+      "granite": 0.2861,
+      "gneiss": 0.1254,
+      "schist": 0.1621,
+      "plateau_basalt": 0.0004,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.426,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 8,
+     "land_share": 0.21180347513481126,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.6616451662377941,
+     "granite": 0.6616451662377941,
+     "interior_share": 0.582684344165914,
+     "interior_granite": 0.5823499305403231,
+     "mix": {
+      "granite": 0.6616,
+      "gneiss": 0.0,
+      "schist": 0.0898,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.2485,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 14,
+     "land_share": 0.22333552303882998,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.8353885189734307,
+     "granite": 0.8353885189734307,
+     "interior_share": 0.562665653888422,
+     "interior_granite": 0.752322959601327,
+     "mix": {
+      "granite": 0.8354,
+      "gneiss": 0.0,
+      "schist": 0.0191,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.1455,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 15,
+     "land_share": 0.2088311303933529,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.6774489046363912,
+     "granite": 0.6774489046363912,
+     "interior_share": 0.557438534330035,
+     "interior_granite": 0.9610256728264914,
+     "mix": {
+      "granite": 0.6774,
+      "gneiss": 0.0,
+      "schist": 0.0518,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.2708,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.5573007367716009,
+    0.9610256728264914
+   ],
+   "interior_land_share": 0.5226814989135692,
+   "interior_granite_all": 0.7030474204307684,
+   "plate_mix_jsd_mean": 0.29987017968322655,
+   "plate_mix_jsd_range": [
+    0.06435921852871605,
+    0.5125419934687699
+   ],
+   "margins": [
+    {
+     "length_km": 10462.713364476778,
+     "stations": 2093,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 0.15706806282722513,
+      "-0.5": 0.02866698518872432,
+      "0.5": 0.009555661729574774,
+      "2.0": 0.02925402242808386
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "sandstone"
+      ],
+      "0.5": [
+       "gneiss",
+       "granite"
+      ]
+     },
+     "resist_cv": 0.13445639249499738
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 18094,
+     "km": [
+      0.0,
+      352.2216796875
+     ],
+     "sedimentary": 0.011606057256549132,
+     "mix": {
+      "granite": 0.0097,
+      "gneiss": 0.9587,
+      "schist": 0.0148,
+      "oceanic_basalt": 0.0052,
+      "sandstone": 0.0116
+     }
+    },
+    "1-3": {
+     "cells": 34108,
+     "km": [
+      352.2216796875,
+      1056.6650390625
+     ],
+     "sedimentary": 0.11173331769672804,
+     "mix": {
+      "granite": 0.0687,
+      "gneiss": 0.0031,
+      "schist": 0.8026,
+      "oceanic_basalt": 0.0138,
+      "tuff": 0.0001,
+      "limestone": 0.0033,
+      "sandstone": 0.1084
+     }
+    },
+    "3-6": {
+     "cells": 48202,
+     "km": [
+      1056.6650390625,
+      2113.330078125
+     ],
+     "sedimentary": 0.8814986930002905,
+     "mix": {
+      "granite": 0.0613,
+      "schist": 0.0002,
+      "plateau_basalt": 0.0006,
+      "oceanic_basalt": 0.0564,
+      "limestone": 0.076,
+      "sandstone": 0.8055
+     }
+    }
+   }
+  },
+  {
+   "stem": "world40k_s4242_app",
+   "km": 40075,
+   "blur_r": 18,
+   "blur_r_km": 352.2216796875,
+   "land_top": {
+    "granite": 0.6076,
+    "gneiss": 0.0813,
+    "schist": 0.1281,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0001,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0245,
+    "sandstone": 0.1583,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.6076,
+    "gneiss": 0.0813,
+    "schist": 0.1281,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0001,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0214,
+    "sandstone": 0.1497,
+    "shale": 0.0117,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 0,
+     "land_share": 0.05265357160314925,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.3615536655486344,
+     "granite": 0.3615536655486344,
+     "interior_share": 0.36580618112122665,
+     "interior_granite": 0.49300040933278755,
+     "mix": {
+      "granite": 0.3616,
+      "gneiss": 0.1272,
+      "schist": 0.254,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0001,
+      "tuff": 0.0003,
+      "limestone": 0.0,
+      "sandstone": 0.2567,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 1,
+     "land_share": 0.1281790902625898,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.7528447883477469,
+     "granite": 0.7528447883477469,
+     "interior_share": 0.6063181980341744,
+     "interior_granite": 0.8052630511088117,
+     "mix": {
+      "granite": 0.7528,
+      "gneiss": 0.057,
+      "schist": 0.0682,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.1199,
+      "sandstone": 0.0021,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 6,
+     "land_share": 0.03384512041476987,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.30860976518822214,
+     "granite": 0.30860976518822214,
+     "interior_share": 0.0422568020872158,
+     "interior_granite": 1.0,
+     "mix": {
+      "granite": 0.3086,
+      "gneiss": 0.1871,
+      "schist": 0.24,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.2643,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 7,
+     "land_share": 0.14769553898480406,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.38563619669890886,
+     "granite": 0.38563619669890886,
+     "interior_share": 0.5792923793051907,
+     "interior_granite": 0.5998525617397714,
+     "mix": {
+      "granite": 0.3856,
+      "gneiss": 0.1325,
+      "schist": 0.1991,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.017,
+      "sandstone": 0.2657,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 11,
+     "land_share": 0.13947551416546958,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.43528201417702056,
+     "granite": 0.43528201417702056,
+     "interior_share": 0.5925293658779238,
+     "interior_granite": 0.6592890805365286,
+     "mix": {
+      "granite": 0.4353,
+      "gneiss": 0.1104,
+      "schist": 0.1748,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0001,
+      "limestone": 0.0,
+      "sandstone": 0.2795,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 12,
+     "land_share": 0.22159061343492337,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.8097688021689473,
+     "granite": 0.8097688021689473,
+     "interior_share": 0.6059745675269873,
+     "interior_granite": 0.950397501086229,
+     "mix": {
+      "granite": 0.8098,
+      "gneiss": 0.0544,
+      "schist": 0.0719,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0301,
+      "sandstone": 0.0338,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 14,
+     "land_share": 0.27656055113429406,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.6674439819830092,
+     "granite": 0.6674439819830092,
+     "interior_share": 0.6777239295284794,
+     "interior_granite": 0.840147729375936,
+     "mix": {
+      "granite": 0.6674,
+      "gneiss": 0.0506,
+      "schist": 0.1016,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.1803,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.49300040933278755,
+    1.0
+   ],
+   "interior_land_share": 0.5883207213059952,
+   "interior_granite_all": 0.7893745158843537,
+   "plate_mix_jsd_mean": 0.30159239838886254,
+   "plate_mix_jsd_range": [
+    0.07780792887454635,
+    0.5626001442480584
+   ],
+   "margins": [
+    {
+     "length_km": 11026.248285946225,
+     "stations": 2206,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 1.2244897959183674,
+      "-0.5": 0.012239902080783354,
+      "0.5": 0.009086778736937756,
+      "2.0": 0.271985494106981
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "granite"
+      ],
+      "0.5": [
+       "gneiss",
+       "sandstone"
+      ]
+     },
+     "resist_cv": 0.08886764035565402
+    },
+    {
+     "length_km": 4771.919022254429,
+     "stations": 955,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.4166666666666667,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.04040404040404041
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.003912225087737549
+    },
+    {
+     "length_km": 2219.5133082827397,
+     "stations": 444,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 0.17316017316017315,
+      "-0.5": 0.22522522522522523,
+      "0.5": 0.0,
+      "2.0": 0.045454545454545456
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "granite"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.01204489788346411
+    },
+    {
+     "length_km": 5333.248676504035,
+     "stations": 1067,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 0.20752269779507135,
+      "-0.5": 0.02040816326530612,
+      "0.5": 0.0390625,
+      "2.0": 0.255653883972468
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "granite"
+      ],
+      "0.5": [
+       "gneiss",
+       "sandstone",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.05282290473644577
+    },
+    {
+     "length_km": 9444.369446163428,
+     "stations": 1889,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.047365304914150384,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.12094557449147883
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.010577000386807272
+    },
+    {
+     "length_km": 1025.058550125646,
+     "stations": 206,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.410958904109589,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.1941747572815534
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.011677061132235107
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 53359,
+     "km": [
+      0.0,
+      352.2216796875
+     ],
+     "sedimentary": 0.0089394478907026,
+     "mix": {
+      "granite": 0.0098,
+      "gneiss": 0.9618,
+      "schist": 0.0186,
+      "oceanic_basalt": 0.0003,
+      "andesite": 0.0001,
+      "tuff": 0.0004,
+      "sandstone": 0.0089
+     }
+    },
+    "1-3": {
+     "cells": 84162,
+     "km": [
+      352.2216796875,
+      1056.6650390625
+     ],
+     "sedimentary": 0.0904565005584468,
+     "mix": {
+      "granite": 0.1137,
+      "gneiss": 0.0032,
+      "schist": 0.7926,
+      "limestone": 0.0026,
+      "sandstone": 0.0879
+     }
+    },
+    "3-6": {
+     "cells": 125425,
+     "km": [
+      1056.6650390625,
+      2113.330078125
+     ],
+     "sedimentary": 0.49198325692645006,
+     "mix": {
+      "granite": 0.4983,
+      "schist": 0.0096,
+      "oceanic_basalt": 0.0001,
+      "limestone": 0.0436,
+      "sandstone": 0.4484
+     }
+    }
+   }
+  },
+  {
+   "stem": "world40k_s810621_app",
+   "km": 40075,
+   "blur_r": 18,
+   "blur_r_km": 352.2216796875,
+   "land_top": {
+    "granite": 0.5059,
+    "gneiss": 0.0298,
+    "schist": 0.0955,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0096,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0698,
+    "sandstone": 0.2893,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.5059,
+    "gneiss": 0.0298,
+    "schist": 0.0955,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0096,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0691,
+    "sandstone": 0.2784,
+    "shale": 0.0117,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 2,
+     "land_share": 0.24304420691369508,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.5584926327458446,
+     "granite": 0.5584926327458446,
+     "interior_share": 0.5590073177652113,
+     "interior_granite": 0.693060424708146,
+     "mix": {
+      "granite": 0.5585,
+      "gneiss": 0.0,
+      "schist": 0.0118,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.4297,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 4,
+     "land_share": 0.21086369067188415,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.4164796969950488,
+     "granite": 0.4164796969950488,
+     "interior_share": 0.6256474221001954,
+     "interior_granite": 0.5194378935596022,
+     "mix": {
+      "granite": 0.4165,
+      "gneiss": 0.0717,
+      "schist": 0.1234,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.3885,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 5,
+     "land_share": 0.25282056627829586,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.4883313774620191,
+     "granite": 0.4883313774620191,
+     "interior_share": 0.4532145009356465,
+     "interior_granite": 0.4295491763125114,
+     "mix": {
+      "granite": 0.4883,
+      "gneiss": 0.0446,
+      "schist": 0.1478,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.2262,
+      "sandstone": 0.0931,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 10,
+     "land_share": 0.2932715361361249,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.5583863770588622,
+     "granite": 0.5583863770588622,
+     "interior_share": 0.5708926657479713,
+     "interior_granite": 0.6921109599800762,
+     "mix": {
+      "granite": 0.5584,
+      "gneiss": 0.0127,
+      "schist": 0.103,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0455,
+      "sandstone": 0.2804,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.4295491763125114,
+    0.693060424708146
+   ],
+   "interior_land_share": 0.5497983305134353,
+   "interior_granite_all": 0.5961922152474739,
+   "plate_mix_jsd_mean": 0.3410241071821569,
+   "plate_mix_jsd_range": [
+    0.23148529809446133,
+    0.5207403521669276
+   ],
+   "margins": [
+    {
+     "length_km": 8794.120335477224,
+     "stations": 1759,
+     "units": [
+      "gneiss",
+      "granite",
+      "oceanic_basalt",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 0.34110289937464466,
+      "-0.5": 0.02274019329164298,
+      "0.5": 0.04548038658328596,
+      "2.0": 0.13644115974985788
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "granite",
+       "schist"
+      ],
+      "0.5": [
+       "gneiss",
+       "granite",
+       "oceanic_basalt"
+      ]
+     },
+     "resist_cv": 0.08609339171488437
+    },
+    {
+     "length_km": 2789.7628615644876,
+     "stations": 558,
+     "units": [
+      "gneiss",
+      "granite",
+      "schist"
+     ],
+     "n_units": 3,
+     "changes_per_100km": {
+      "-2.0": 0.14336917562724014,
+      "-0.5": 0.0,
+      "0.5": 0.03656307129798903,
+      "2.0": 0.07782101167315175
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.022348132309255198
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 19798,
+     "km": [
+      0.0,
+      352.2216796875
+     ],
+     "sedimentary": 0.0,
+     "mix": {
+      "granite": 0.0197,
+      "gneiss": 0.945,
+      "schist": 0.03,
+      "oceanic_basalt": 0.0053
+     }
+    },
+    "1-3": {
+     "cells": 38684,
+     "km": [
+      352.2216796875,
+      1056.6650390625
+     ],
+     "sedimentary": 0.026962051494157792,
+     "mix": {
+      "granite": 0.1255,
+      "gneiss": 0.0019,
+      "schist": 0.8442,
+      "oceanic_basalt": 0.0015,
+      "limestone": 0.0018,
+      "sandstone": 0.0251
+     }
+    },
+    "3-6": {
+     "cells": 59551,
+     "km": [
+      1056.6650390625,
+      2113.330078125
+     ],
+     "sedimentary": 0.6694262061090493,
+     "mix": {
+      "granite": 0.2643,
+      "schist": 0.0652,
+      "oceanic_basalt": 0.001,
+      "limestone": 0.1086,
+      "sandstone": 0.5608
+     }
+    }
+   }
+  },
+  {
+   "stem": "world40k_s71077345_app",
+   "km": 40075,
+   "blur_r": 18,
+   "blur_r_km": 352.2216796875,
+   "land_top": {
+    "granite": 0.5027,
+    "gneiss": 0.0833,
+    "schist": 0.1723,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0001,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0484,
+    "sandstone": 0.1931,
+    "shale": 0.0,
+    "unconsolidated": 0.0
+   },
+   "land_exposed": {
+    "granite": 0.5027,
+    "gneiss": 0.0833,
+    "schist": 0.1723,
+    "plateau_basalt": 0.0,
+    "oceanic_basalt": 0.0001,
+    "andesite": 0.0,
+    "tuff": 0.0,
+    "limestone": 0.0453,
+    "sandstone": 0.1811,
+    "shale": 0.015,
+    "unconsolidated": 0.0
+   },
+   "plates": [
+    {
+     "plate": 2,
+     "land_share": 0.12598615818404488,
+     "types_ge_1pc": 3,
+     "dominant": "granite",
+     "dominant_share": 0.7043567813320272,
+     "granite": 0.7043567813320272,
+     "interior_share": 0.5775341295856725,
+     "interior_granite": 0.7166467326302055,
+     "mix": {
+      "granite": 0.7044,
+      "gneiss": 0.0,
+      "schist": 0.0434,
+      "plateau_basalt": 0.0003,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.252,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 5,
+     "land_share": 0.22973173965740398,
+     "types_ge_1pc": 4,
+     "dominant": "granite",
+     "dominant_share": 0.7861216337213307,
+     "granite": 0.7861216337213307,
+     "interior_share": 0.6807149252703354,
+     "interior_granite": 0.7808727854056844,
+     "mix": {
+      "granite": 0.7861,
+      "gneiss": 0.0,
+      "schist": 0.0647,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0342,
+      "sandstone": 0.115,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 7,
+     "land_share": 0.2162760008734205,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.4727770217871618,
+     "granite": 0.4727770217871618,
+     "interior_share": 0.6433065566334518,
+     "interior_granite": 0.610785729719894,
+     "mix": {
+      "granite": 0.4728,
+      "gneiss": 0.0648,
+      "schist": 0.1221,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0255,
+      "sandstone": 0.3148,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 10,
+     "land_share": 0.18768097367396733,
+     "types_ge_1pc": 5,
+     "dominant": "granite",
+     "dominant_share": 0.4034093783195913,
+     "granite": 0.4034093783195913,
+     "interior_share": 0.3356011937882543,
+     "interior_granite": 0.533247921219886,
+     "mix": {
+      "granite": 0.4034,
+      "gneiss": 0.1128,
+      "schist": 0.2708,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.1582,
+      "sandstone": 0.0547,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 14,
+     "land_share": 0.07840372912572507,
+     "types_ge_1pc": 4,
+     "dominant": "sandstone",
+     "dominant_share": 0.2862101673023753,
+     "granite": 0.28516074347641823,
+     "interior_share": 0.45363362999737644,
+     "interior_granite": 0.3832191476109974,
+     "mix": {
+      "granite": 0.2852,
+      "gneiss": 0.159,
+      "schist": 0.2697,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0,
+      "sandstone": 0.2862,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    },
+    {
+     "plate": 15,
+     "land_share": 0.16192139848543824,
+     "types_ge_1pc": 5,
+     "dominant": "schist",
+     "dominant_share": 0.3312584282838548,
+     "granite": 0.20459475834033655,
+     "interior_share": 0.3527957472589755,
+     "interior_granite": 0.34204913719081514,
+     "mix": {
+      "granite": 0.2046,
+      "gneiss": 0.2202,
+      "schist": 0.3313,
+      "plateau_basalt": 0.0,
+      "oceanic_basalt": 0.0,
+      "andesite": 0.0,
+      "tuff": 0.0,
+      "limestone": 0.0329,
+      "sandstone": 0.2111,
+      "shale": 0.0,
+      "unconsolidated": 0.0
+     }
+    }
+   ],
+   "interior_granite_range": [
+    0.34204913719081514,
+    0.7808727854056844
+   ],
+   "interior_land_share": 0.5239526074449603,
+   "interior_granite_all": 0.6221835675264317,
+   "plate_mix_jsd_mean": 0.3821667710648798,
+   "plate_mix_jsd_range": [
+    0.17664466101515003,
+    0.5685051882999163
+   ],
+   "margins": [
+    {
+     "length_km": 1871.2249688445445,
+     "stations": 375,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.0,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.0
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.030751365002606227
+    },
+    {
+     "length_km": 7369.121891692383,
+     "stations": 1474,
+     "units": [
+      "gneiss",
+      "granite",
+      "schist"
+     ],
+     "n_units": 3,
+     "changes_per_100km": {
+      "-2.0": 0.14925373134328357,
+      "-0.5": 0.013568521031207599,
+      "0.5": 0.013879250520471894,
+      "2.0": 0.12211668928086838
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "schist"
+      ],
+      "0.5": [
+       "gneiss",
+       "schist"
+      ]
+     },
+     "resist_cv": 0.017225574811606508
+    },
+    {
+     "length_km": 7431.7588452229365,
+     "stations": 1487,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.36314727639542704,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.10759919300605246
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.04591168989247258
+    },
+    {
+     "length_km": 1562.3109686890398,
+     "stations": 313,
+     "units": [
+      "gneiss",
+      "granite",
+      "sandstone",
+      "schist"
+     ],
+     "n_units": 4,
+     "changes_per_100km": {
+      "-2.0": 0.6389776357827476,
+      "-0.5": 0.0664451827242525,
+      "0.5": 0.19169329073482427,
+      "2.0": 0.12779552715654952
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss",
+       "schist"
+      ],
+      "0.5": [
+       "gneiss",
+       "sandstone"
+      ]
+     },
+     "resist_cv": 0.031641924503377036
+    },
+    {
+     "length_km": 13367.91678247912,
+     "stations": 2674,
+     "units": [
+      "gneiss",
+      "granite",
+      "schist"
+     ],
+     "n_units": 3,
+     "changes_per_100km": {
+      "-2.0": 0.2393418100224383,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.14958863126402394
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.014619578774377678
+    },
+    {
+     "length_km": 751.108354813146,
+     "stations": 151,
+     "units": [
+      "gneiss",
+      "schist"
+     ],
+     "n_units": 2,
+     "changes_per_100km": {
+      "-2.0": 0.13245033112582782,
+      "-0.5": 0.0,
+      "0.5": 0.0,
+      "2.0": 0.26490066225165565
+     },
+     "core_units": {
+      "-0.5": [
+       "gneiss"
+      ],
+      "0.5": [
+       "gneiss"
+      ]
+     },
+     "resist_cv": 0.02715880753431465
+    }
+   ],
+   "across_collision": {
+    "0-1": {
+     "cells": 53899,
+     "km": [
+      0.0,
+      352.2216796875
+     ],
+     "sedimentary": 0.00410026160040075,
+     "mix": {
+      "gneiss": 0.9696,
+      "schist": 0.0254,
+      "oceanic_basalt": 0.0008,
+      "sandstone": 0.0041
+     }
+    },
+    "1-3": {
+     "cells": 89097,
+     "km": [
+      352.2216796875,
+      1056.6650390625
+     ],
+     "sedimentary": 0.043143989135436656,
+     "mix": {
+      "granite": 0.0616,
+      "gneiss": 0.0044,
+      "schist": 0.8909,
+      "limestone": 0.0125,
+      "sandstone": 0.0306
+     }
+    },
+    "3-6": {
+     "cells": 106413,
+     "km": [
+      1056.6650390625,
+      2113.330078125
+     ],
+     "sedimentary": 0.6536983263323091,
+     "mix": {
+      "granite": 0.2963,
+      "schist": 0.05,
+      "limestone": 0.164,
+      "sandstone": 0.4897
+     }
+    }
+   }
+  }
+ ],
+ "arms": [
+  {
+   "stem": "region800_s12345_app",
+   "belt": {
+    "coherence_med": 0.6379749708706517,
+    "crests_per_50km_mean": 1.1464646464646464,
+    "ridge_len_p90_km": 368.4691524072506,
+    "ridge_ends_per_100km": 1.0038250532920252,
+    "spacing_med_km": 8.984375,
+    "belt_width_med_km": 60.7421875,
+    "belt_slope_med_m_per_km": 123.8658309077492,
+    "belt_relief_med_m": 4676.970971634037
+   },
+   "belt_zone_cells": 189730,
+   "rms_vs_app_in_belt_m": 0.0,
+   "rms_vs_app_land_m": 0.0
+  },
+  {
+   "stem": "region800_s12345_geo0",
+   "belt": {
+    "coherence_med": 0.6370860158988991,
+    "crests_per_50km_mean": 1.15625,
+    "ridge_len_p90_km": 368.4987608650272,
+    "ridge_ends_per_100km": 1.003090335771109,
+    "spacing_med_km": 9.1796875,
+    "belt_width_med_km": 60.9375,
+    "belt_slope_med_m_per_km": 118.46352092953722,
+    "belt_relief_med_m": 4675.792677794074
+   },
+   "belt_zone_cells": 189730,
+   "rms_vs_app_in_belt_m": 256.6306457519531,
+   "rms_vs_app_land_m": 125.95850372314453
+  },
+  {
+   "stem": "region800_s12345_proc",
+   "belt": {
+    "coherence_med": 0.6444262224561174,
+    "crests_per_50km_mean": 1.1370558375634519,
+    "ridge_len_p90_km": 355.0363351420953,
+    "ridge_ends_per_100km": 1.196772531467555,
+    "spacing_med_km": 8.984375,
+    "belt_width_med_km": 60.7421875,
+    "belt_slope_med_m_per_km": 123.83754330130833,
+    "belt_relief_med_m": 4676.36552696277
+   },
+   "belt_zone_cells": 189730,
+   "rms_vs_app_in_belt_m": 27.500749588012695,
+   "rms_vs_app_land_m": 22.180255889892578
+  },
+  {
+   "stem": "region800_s31337_app",
+   "belt": null,
+   "belt_zone_cells": 4628,
+   "rms_vs_app_in_belt_m": 0.0,
+   "rms_vs_app_land_m": 0.0
+  },
+  {
+   "stem": "region800_s31337_geo0",
+   "belt": null,
+   "belt_zone_cells": 4628,
+   "rms_vs_app_in_belt_m": 43.17096710205078,
+   "rms_vs_app_land_m": 99.5211410522461
+  },
+  {
+   "stem": "region800_s31337_proc",
+   "belt": null,
+   "belt_zone_cells": 4628,
+   "rms_vs_app_in_belt_m": 54.602481842041016,
+   "rms_vs_app_land_m": 47.78639602661133
+  },
+  {
+   "stem": "region800_s4242_app",
+   "belt": {
+    "coherence_med": 0.6580690000185611,
+    "crests_per_50km_mean": 1.1566265060240963,
+    "ridge_len_p90_km": 250.6760342773163,
+    "ridge_ends_per_100km": 2.246239862986089,
+    "spacing_med_km": 7.8125,
+    "belt_width_med_km": 132.421875,
+    "belt_slope_med_m_per_km": 86.6994347401987,
+    "belt_relief_med_m": 7083.590986517675
+   },
+   "belt_zone_cells": 94306,
+   "rms_vs_app_in_belt_m": 0.0,
+   "rms_vs_app_land_m": 0.0
+  },
+  {
+   "stem": "region800_s4242_geo0",
+   "belt": {
+    "coherence_med": 0.6577789255737251,
+    "crests_per_50km_mean": 1.1575757575757575,
+    "ridge_len_p90_km": 250.69958290106229,
+    "ridge_ends_per_100km": 2.2383298009281147,
+    "spacing_med_km": 7.8125,
+    "belt_width_med_km": 132.421875,
+    "belt_slope_med_m_per_km": 88.81560617809554,
+    "belt_relief_med_m": 7083.458887167933
+   },
+   "belt_zone_cells": 94306,
+   "rms_vs_app_in_belt_m": 105.12076568603516,
+   "rms_vs_app_land_m": 47.06625747680664
+  },
+  {
+   "stem": "region800_s4242_proc",
+   "belt": {
+    "coherence_med": 0.6641699685785148,
+    "crests_per_50km_mean": 1.1488095238095237,
+    "ridge_len_p90_km": 251.78466534591598,
+    "ridge_ends_per_100km": 2.1339509967632826,
+    "spacing_med_km": 7.8125,
+    "belt_width_med_km": 132.421875,
+    "belt_slope_med_m_per_km": 86.72799457724373,
+    "belt_relief_med_m": 7089.608101565534
+   },
+   "belt_zone_cells": 94306,
+   "rms_vs_app_in_belt_m": 17.89236831665039,
+   "rms_vs_app_land_m": 17.19462013244629
+  },
+  {
+   "stem": "region800_s810621_app",
+   "belt": {
+    "coherence_med": 0.5039706447334242,
+    "crests_per_50km_mean": 1.1666666666666667,
+    "ridge_len_p90_km": 74.96698664451826,
+    "ridge_ends_per_100km": 4.899446503984891,
+    "spacing_med_km": 7.421875,
+    "belt_width_med_km": 99.609375,
+    "belt_slope_med_m_per_km": 87.53807790531846,
+    "belt_relief_med_m": 4877.910552743527
+   },
+   "belt_zone_cells": 85360,
+   "rms_vs_app_in_belt_m": 0.0,
+   "rms_vs_app_land_m": 0.0
+  },
+  {
+   "stem": "region800_s810621_geo0",
+   "belt": {
+    "coherence_med": 0.503882405423247,
+    "crests_per_50km_mean": 1.1785714285714286,
+    "ridge_len_p90_km": 45.120919861297935,
+    "ridge_ends_per_100km": 5.476919581066621,
+    "spacing_med_km": 7.421875,
+    "belt_width_med_km": 99.609375,
+    "belt_slope_med_m_per_km": 87.52880384964904,
+    "belt_relief_med_m": 4877.514059903879
+   },
+   "belt_zone_cells": 85360,
+   "rms_vs_app_in_belt_m": 12.743898391723633,
+   "rms_vs_app_land_m": 34.27290344238281
+  },
+  {
+   "stem": "region800_s810621_proc",
+   "belt": {
+    "coherence_med": 0.5111773583150498,
+    "crests_per_50km_mean": 1.1686746987951808,
+    "ridge_len_p90_km": 70.1043639870179,
+    "ridge_ends_per_100km": 5.1860154943539625,
+    "spacing_med_km": 7.8125,
+    "belt_width_med_km": 99.21875,
+    "belt_slope_med_m_per_km": 87.57346708758425,
+    "belt_relief_med_m": 4881.281131015077
+   },
+   "belt_zone_cells": 85360,
+   "rms_vs_app_in_belt_m": 28.563261032104492,
+   "rms_vs_app_land_m": 38.199764251708984
+  },
+  {
+   "stem": "region800_s71077345_app",
+   "belt": {
+    "coherence_med": 0.48367836883135673,
+    "crests_per_50km_mean": 1.2831858407079646,
+    "ridge_len_p90_km": 170.2807279510964,
+    "ridge_ends_per_100km": 2.8852388615159557,
+    "spacing_med_km": 7.6171875,
+    "belt_width_med_km": 99.609375,
+    "belt_slope_med_m_per_km": 51.93493674649413,
+    "belt_relief_med_m": 2503.832717623607
+   },
+   "belt_zone_cells": 246160,
+   "rms_vs_app_in_belt_m": 0.0,
+   "rms_vs_app_land_m": 0.0
+  },
+  {
+   "stem": "region800_s71077345_geo0",
+   "belt": {
+    "coherence_med": 0.48280587457224383,
+    "crests_per_50km_mean": 1.2743362831858407,
+    "ridge_len_p90_km": 170.24536521002267,
+    "ridge_ends_per_100km": 2.8847746122444438,
+    "spacing_med_km": 7.421875,
+    "belt_width_med_km": 99.609375,
+    "belt_slope_med_m_per_km": 51.96814731828379,
+    "belt_relief_med_m": 2498.814292678652
+   },
+   "belt_zone_cells": 246160,
+   "rms_vs_app_in_belt_m": 7.930464267730713,
+   "rms_vs_app_land_m": 18.6595458984375
+  },
+  {
+   "stem": "region800_s71077345_proc",
+   "belt": {
+    "coherence_med": 0.4842637830414971,
+    "crests_per_50km_mean": 1.2831858407079646,
+    "ridge_len_p90_km": 170.31721972411822,
+    "ridge_ends_per_100km": 2.880829145513912,
+    "spacing_med_km": 7.6171875,
+    "belt_width_med_km": 99.609375,
+    "belt_slope_med_m_per_km": 52.11475234793319,
+    "belt_relief_med_m": 2504.724755640145
+   },
+   "belt_zone_cells": 246160,
+   "rms_vs_app_in_belt_m": 11.59072494506836,
+   "rms_vs_app_land_m": 29.56269645690918
+  }
+ ]
+}

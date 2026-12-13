@@ -360,3 +360,255 @@ Commands, file by file, are in the evidence README. In short: `MRB_FIELDS=<dir>`
 `b1;b2;b2+nr;b2+nr+ns;b1+nr`) dumps the port's fields; `tools/fetch.py` and `tools/make_windows.py` fetch and
 resample the real relief; `tools/run_real.py`, `run_port.py`, `run_synth.py`, `oro_only.py`, `planet.py`,
 `x16_real.py` measure; `sheets.py` and `profiles.py` draw.
+
+## 10. The rock under the belt (owner, 2026-12-13)
+
+The owner, on the belt work: *"The belts and how they form I believe their own rock composition below ground also
+makes a difference don't it? And we do have something in place for that. Maybe it's also because Earth had major
+impact events that rock layers are so different leading to such vastly different mountain ranges and diversity in
+them. I feel it's a good idea to check that and based on the findings see if we need to randomise a tad the rock
+types in the plates."* This section answers the three parts: what the rock column does to a belt (cited), what the
+impacts explain (cited, with a verdict), and what the port's rock model does today (read at its symbols and measured
+on today's app worlds, BR-1 on). It ends with a proposal, LB-1 to LB-4, that slots into BR-2 and BR-3, and the
+owner's decisions. **It changes no generation default and no golden.** Evidence, scripts and every printed number:
+`cartalith-native/docs/evidence/belt-lithology-study-2026-12-13/` (its README says how to reproduce each file).
+"Measured" below means produced by that folder's scripts on 2026-12-13.
+
+### 10.0 In short
+
+- **Yes: the rock column shapes a belt**, in four ways the literature pins down. (1) How weak the basal detachment is
+  sets the wedge's surface slope, so its width for a given height, and its vergence: in the Zagros the topographic
+  slope is 2 deg where the Hormuz salt is missing (the Dezful embayment) and 1 deg over it (Lorestan, Fars); a salt
+  detachment allows an "extremely narrow" taper and no dominant vergence. (2) How thick the sedimentary cover is sets
+  how wide and how far the belt reaches, segment by segment along strike: Appalachian salients are wider where the
+  cover was thicker, and the detachment cuts into basement where it was thin. (3) The thickness of the dominant
+  competent layer sets the fold wavelength, about 27 times it. (4) Whether there is a cover at all decides thin-skinned
+  folds over thick-skinned, basement-cored arches. Beds that resist erosion stand as ridges and weak beds become
+  valleys (the Valley and Ridge).
+- **Impacts are not why.** The confirmed structures 20 km or more across cover about 0.08 % of the land (0.15 % with
+  the three largest at their original size); their effects are local (an ore body, a preserved basin), and the belts
+  deform them, not the other way round. What makes the column differ from belt to belt is plate tectonics and
+  climate: the rifted margin a belt closes on, accreted terranes, the fill of old basins (salt where a restricted basin
+  dried in an arid belt), the age of the craton (section 10.2).
+- **The port has a rock model, and it cannot reach the belt** (sections 10.3 and 10.4):
+  - the rock column is built after the belt, from the same boundaries, and nothing that shapes the belt reads it.
+    Without the column (no karst or rock carve either) or with the rock-aware processes on, the study's belt metrics
+    move by at most 0.015 in coherence, 0.08 crests per 50 km, 7.4 km in width and 0.24 m/km in slope (measured), far
+    inside the gap to real belts;
+  - along every collision margin the rock is one band: gneiss within one stress-blur radius (57-65 % of land there at
+    800 km, 94-97 % at 40 075 km), schist out to three (78-89 %), **no sedimentary cover within one radius and 2-11 %
+    within three** (measured), where real fold-and-thrust belts are made of the cover;
+  - the band is the same on every margin and every plate: it changes 0-0.23 times per 100 km of margin at planet
+    scale, and at 800 km 2.4-3.4 times, only where a volcano, a patch of oceanic crust or another margin type sits on it;
+  - its widths are fixed in grid cells (18 cells: about 7 km a side at 800 km, 352 km at 40 075 km);
+  - plates differ in their rock mix only by geometry (how much of a plate is near which margin, how much is low
+    ground): the derivation reads no attribute of a plate.
+- **So: vary the rock, but not per plate.** A random rock type per plate would recolour the rock map and move no
+  belt. The variety that matters lies along each margin, in segments a few hundred km long, and it has a cause.
+  Recommended: a **foreland column** per margin segment (cover thickness, detachment, competent-layer thickness),
+  drawn from a seeded margin history in planet kilometres, which BR-2 reads for slope, width and vergence, BR-3 for
+  fold wavelength and style, and the rock column for its units (section 10.5). That is the "tad of randomisation",
+  put where Earth has it.
+
+### 10.1 What the rock column does to a belt (literature)
+
+| Rock attribute | What it does to the belt | Evidence (source) |
+|---|---|---|
+| **Basal detachment strength** (salt, shale, none) | A fold-and-thrust belt is a critically tapered wedge whose taper is set by the strength of its base against its interior. A weak base gives a low surface slope, so a wider belt for the same height, folds of both vergences and a front that runs further | Davis, Suppe & Dahlen 1983 (JGR 88:1153), the critical taper; Davis & Engelder 1985 (Tectonophysics 119:67): "a detachment in salt permits a thrust belt to have an extremely narrow cross-sectional taper" and the stress over salt explains the lack of a consistently dominant vergence (abstract, read through search summaries). Zagros: the Dezful embayment, which lacks an effective Hormuz salt detachment, has a topographic slope of 2 deg against 1 deg in the Lorestan and Fars domains (McQuarrie 2004, J. Struct. Geol. 26:519, quoted by Wikipedia, *Zagros fold and thrust belt*); the salt is thick beneath the salients and thin or missing in the embayments (same page). Sandbox models: low-taper wedges with forward and backward thrusts over a ductile base, steeper forward-vergent imbricates over a frictional one (Cotton & Koyi 2000, GSA Bull. 112:351; Bahroudi & Koyi 2003, J. Geol. Soc. 160:719; abstracts). Jura: detached in Triassic evaporites; the very weak detachment gives a broad belt, a narrow taper and many backthrusts (Univ. Fribourg tectonics pages; EGU2019-5931) |
+| **Cover thickness** (the passive margin's sedimentary wedge) | Sets how far and how wide the belt propagates, segment by segment along strike, and whether the detachment stays in the cover | Thomas 2006 (GSA Today 16(2):4-11, read in full): the Appalachian-Ouachita thrust belt "propagated to a greater width and farther cratonward in salients than in recesses", which "adapted to the greater thickness of sedimentary cover and to greater depth to crystalline basement rocks beneath foreland basins in the embayments"; on promontories "the décollement cuts down from the thick sedimentary cover in embayments along strike into basement rocks beneath a thinner sedimentary cover". Salients sit at the rifted margin's embayments, recesses on its promontories; the paper names four promontories (St. Lawrence, New York, Virginia, Alabama) and four embayments (Quebec, Pennsylvania, Tennessee, Ouachita). A lower-plate rifted margin has a zone of extended crust over 200 km wide with more than 10 km of synrift sediment; transforms are narrow, about 25 km |
+| **Competent-layer thickness and contrast** | Sets the fold wavelength; incompetent layers between competent ones decouple the folds (disharmony) | Currie, Patnode & Trump 1962 (GSA Bull. 73:655, abstract): fold wavelength "approximately equal to 27 times the thickness of the dominant member". Biot 1961 and Ramberg 1964: for a single viscous layer, the dominant wavelength over thickness depends only on the viscosity ratio (search summaries of the theory; the constant was not re-opened here). Zagros: fold wavelength depends on the thickness of the dominant competent layer and on intermediate detachments (Sherkati et al., central Zagros, search summary); Fars wavelength 15.8 +- 5.3 km (Mouthereau et al. 2007, section 1.2) |
+| **Basement or cover** (thick- or thin-skinned) | A thick cover over a weak detachment folds; a thin cover over strong basement makes basement-cored arches | Yonkee, Weil & Wells 2014 (GSA Rocky Mountain Section, abstract 238619): "The Sevier belt comprises a western thrust system with large, thick thrust sheets developed in passive margin strata"; "Laramide arches formed in cratonic basement farther east", "beneath thick cratonic lithosphere"; the review is Yonkee & Weil 2015, Earth-Sci. Rev. 150:531 |
+| **Resistance of each bed** | Resistant beds stand as ridges, weak ones become valleys: the Valley and Ridge | NPS *Valley and Ridge Province*: the ridges and valleys are the eroded expression of anticlines and synclines in early Palaeozoic sedimentary rock; Wikipedia *Tuscarora Sandstone*: the Tuscarora, Pocono and Pottsville are the main ridge-makers; harder sandstone wears down slowly, shale and carbonate form the valleys (Radford University, *Geology of Virginia*). The study measured the Valley and Ridge at 5.5 crests per 50 km and 558 m of relief (section 5.1) |
+| **Inherited structure and accreted terranes** | The older margin's shape templates the belt; accreted blocks make the hinterland a patchwork | Thomas 2006 (above): "The shape of the Iapetan margin, and not the shape of the collider, evidently controlled the orientation of Appalachian-Ouachita foreland structures". Coney, Jones & Monger 1980 (Nature 288:329, abstract): over 70 % of the North American Cordillera is made of "suspect" (accreted) terranes |
+
+URLs: https://en.wikipedia.org/wiki/Critical_taper ; https://pure.psu.edu/en/publications/the-role-of-salt-in-fold-and-thrust-belts/ ;
+https://en.wikipedia.org/wiki/Zagros_fold_and_thrust_belt ; https://khazna.ku.ac.ae/en/publications/modeling-of-thrust-fronts-above-ductile-and-frictional-detachment/ ;
+https://khazna.ku.ac.ae/en/publications/effect-of-spatial-distribution-of-hormuz-salt-on-deformation-styl/ ;
+https://blog.unifr.ch/tectonics/basal-decollement-of-the-alpine-foreland/ ; https://meetingorganizer.copernicus.org/EGU2019/EGU2019-5931.pdf ;
+https://rock.geosociety.org/gsatoday/archive/16/2/pdf/i1052-5173-16-2-4.pdf ; https://synapsesocial.com/papers/W2146934490 (Currie et al. abstract) ;
+https://studio.m-anage.com/gsa/2014RM/webprogram/Paper238619.html ; https://ui.adsabs.harvard.edu/abs/2015ESRv..150..531Y ;
+https://www.nps.gov/articles/valleyandridgeprovince.htm ; https://en.wikipedia.org/wiki/Tuscarora_Sandstone ;
+https://www.radford.edu/jtso/GeologyofVirginia/Physiography/PhysioIntro-4.html ; https://www.nature.com/articles/288329a0 (all accessed 2026-12-13).
+
+Not found, and so not used as a bar: a global count of fold-and-thrust belts detached on salt, and a field
+compilation of surface slopes by detachment type (Dahlen's 1990 review and Hudec & Jackson's 2007 salt review were
+not readable here). The one slope pair used is the Zagros's.
+
+### 10.2 The impact hypothesis
+
+Impacts did make rock: the Earth Impact Database lists 190 confirmed structures (2022; "194+" in 2024), about 50 of them
+listed at 20 km across or more. The largest are Vredefort (about 160 km as eroded, about 250-300 km originally, 2.02
+Ga), Chicxulub (150-180 km, 66 Ma) and Sudbury (130 km now, about 250 km originally, 1.85 Ga) (Wikipedia, *List of
+impact structures on Earth*; Vredefort's original size from the Western Ontario review, Earth-Sci. Rev. 232, 2022,
+104112; Sudbury's from search summaries). **Arithmetic** from those diameters: every listed structure of 20 km or more covers about 122 000 km^2, 0.08
+% of the land (about 149 million km^2); with the three largest at their original size, 0.15 %, an upper bound since
+several lie offshore.
+
+Their effects are local. The Vredefort structure is credited with preserving the Witwatersrand gold basin over its
+long history (McCarthy et al., as cited in the Vredefort literature; UCT and Wits theses), and Sudbury's basin today is a tectonically deformed remnant of a near-circular structure: the belts
+deform the impacts, not the reverse. The one serious claim of a large-scale role concerns the first continents:
+Johnson et al. 2022 (Nature 608:330) read oxygen isotopes in 3.6-3.4 Ga zircons of the Pilbara craton as crust built
+after giant impacts. That is an interpretation, three billion years before any of today's belts, and it acts through
+a craton's age, not through layers a belt detaches on.
+
+What does make the column differ from belt to belt is in section 10.1's sources: the rifted margin the belt closes on
+(Thomas 2006), accreted terranes (over 70 % of the North American Cordillera, Coney et al. 1980), the fill of old
+basins, and the craton's age (the Laramide arches in cratonic basement). Salt in particular comes from basin history
+and climate: the largest evaporite deposits formed where marginal ocean basins were restricted, most commonly during
+rifting or closure, in arid zones (Warren 2010, Earth-Sci. Rev. 98:217, abstract and citing papers).
+
+**Verdict: impacts are a minor, local source of the rock differences that shape belts, and do not need modelling for
+this. The decisive difference is the sedimentary column each colliding margin carries, which plate tectonics and
+climate build.** GEOLOGY_FIRST_SCOPE §9 Q10's default (impact breccia stays a marker, not a rock type) stands.
+
+URLs: https://en.wikipedia.org/wiki/List_of_impact_structures_on_Earth ;
+https://impact.uwo.ca/wp-content/uploads/uwo_earth_science_reviews_232_2022_104112.pdf ;
+https://www.nature.com/articles/s41586-022-04956-y ; https://ui.adsabs.harvard.edu/abs/2010ESRv...98..217W (accessed 2026-12-13).
+
+### 10.3 The port's rock model, read at its symbols
+
+- **The column** (`cartalith_terrain::geology::build_geology`, GF-1, `GEOLOGY_FIRST_SCOPE.md` §2.4): from the crust's
+  sign, the type of and distance to the nearest plate boundary (`labelled_boundary_distance`), structural lows (a wide
+  blur's depression), latitude, a facies `fbm` and volcanism. Continental crust near a `COLLISION` boundary is gneiss
+  within `W_CORE` (1 x `tect.blur_r` cells) and schist within `W_OROGEN` (3 x); sedimentary cover only where the
+  distance to **any** boundary is more than `W_OROGEN`; volcanic overlays where a volcano won the cell. Built in
+  every app world (`geology_model`).
+- **Plates carry nothing.** `GeologyInputs` has no plate field: a plate enters only through its crust's sign.
+  (`GEOLOGY_FIRST_SCOPE.md` §2.1 and §2.4 list plate identity, `plate_id`, among the inputs; the code does not read
+  it.) No plate has an age, an origin or a history.
+- **Widths in grid cells.** The widths are multiples of `tect.blur_r` in cells (18 in the Earth-like archetype at both
+  extents measured), "so belts scale with plate size" (the constants' comment). Since BR-1 a region's plates are a
+  window onto planet-sized plates, so that reasoning no longer holds: the band is 7 km a side at 800 km and 352 km at
+  40 075 km.
+- **Built after the belt.** In `cartalith_engine::generate_terrain` the belt is `build_orogeny_field`, then
+  `compute_height`, the orogen relief (`apply_orogen_relief`) and its dissection (`orogen_dissect`, which passes
+  `resist: 0.0`: "No rock resistance"); `compute_resistance` follows, and `build_geology` comes after volcanism. Nothing
+  that shapes the belt can read the column.
+- **What reads rock in the app.** Karst and the rock-dependent carve (`geology_karst`, `geology_carve`, on since Ruling
+  IU item 1), the Sample panel and the rock layer. Stream power reads `resistance_field` (0.6 x crust + 0.4 x the
+  margin-distance age; per plate before BR-1, per cell since, `resistance_from_crust`); the study found stream power's
+  effect on the belt unmeasurable (section 6, "Not causes"). The rock-aware processes (`geology_processes`,
+  `relief_model`) are off: they fail B1′ (STATUS, Geology).
+
+### 10.4 Measured
+
+Today's app worlds (`params::defaults`, Earth-like World Structure, BR-1 on, `7ae51c0b`), five seeds (12345, 31337,
+4242, 810621, 71077345), at an 800 km region and the 40 075 km world; harness `tools/belt_lith_dump.rs`, measurement
+`tools/belt_lith.py`. Under BR-1 an 800 km region holds two plates, and 2 of the 5 windows have a collision margin of
+24 points or more (647 and 714 km); the others' margin is ocean-continent or an island arc. The same measurement before BR-1
+(`lith_metrics_preBR1.json`, 16 plates in a region) gives the same picture.
+
+**Rock across a collision belt** (share of land by distance from the collision margin's line, in stress-blur radii):
+
+| Band | 800 km (2 margins) | 40 075 km (21 margins) |
+|---|---|---|
+| 0-1 radius (0-7 km; 0-352 km) | gneiss 57-65 %, andesite and tuff 19-29 %, oceanic basalt 11-14 %; **sedimentary 0 %** | gneiss 94-97 %; **sedimentary 0-1.2 %** |
+| 1-3 radii (7-21 km; 352-1 057 km) | schist 78-79 %; sedimentary 1.9-2.6 % | schist 79-89 %; sedimentary 2.7-11.2 % |
+| 3-6 radii (21-42 km; 1 057-2 113 km) | sedimentary 69-80 % (limestone 65-76 %), granite 19-31 % | sedimentary 49-88 % |
+
+**Along strike**: the unit at half a radius from the margin changes 2.4-3.4 times per 100 km at 800 km (only at
+volcanoes and oceanic patches on the margin) and 0-0.23 times per 100 km at 40 075 km; at two radii, 1.2-1.6 and
+0-1.2. The resistance field varies along strike by a coefficient of variation of 0.32-0.49 at 800 km (BR-1's per-cell
+crust; 0.007-0.08 before BR-1) and 0.004-0.13 at 40 075 km.
+
+**Per plate**: 2-6 rock types of 1 % or more per plate; granite is 70-83 % of the land more than three radii from any
+plate boundary at 800 km and 60-79 % at 40 075 km; the plates' rock mixes differ by a mean Jensen-Shannon distance of
+0.09-0.43 (800 km) and 0.30-0.40 (40 075 km), all of it from geometry (section 10.3).
+
+**Does rock reach the belt's shape?** The study's belt metrics (section 4) on three arms of the same worlds: `app`;
+`geo0`, no column (so no karst and no rock carve either); `proc`, the rock-aware processes on.
+
+| World | Arm | Coherence | Crests per 50 km | Ridge p90 km | Ends per 100 km | Width km | Slope m/km | RMS height change in the belt (30 km) / on land, m |
+|---|---|---|---|---|---|---|---|---|
+| 12345 | app | 0.587 | 1.38 | 324 | 1.86 | 132 | 85.9 | - |
+| 12345 | geo0 | 0.598 | 1.36 | 324 | 1.86 | 125 | 85.7 | 167 / 67 |
+| 12345 | proc | 0.596 | 1.36 | 314 | 2.09 | 132 | 85.9 | 31 / 17 |
+| 810621 | app | 0.462 | 1.53 | 67 | 3.07 | 33 | 200.3 | - |
+| 810621 | geo0 | 0.469 | 1.45 | 68 | 3.01 | 29 | 200.2 | 317 / 142 |
+| 810621 | proc | 0.477 | 1.51 | 73 | 2.85 | 33 | 200.4 | 16 / 11 |
+| real range (section 5.1) | | 0.10-0.44 | 3.0-5.8 | 39-61 | 6.9-11.1 | 92-218 | 8-52 | |
+
+The column moves heights in the belt (karst and the carve reshape valleys: up to 317 m RMS), but the belt's form by at
+most 0.015 in coherence, 0.08 crests per 50 km, 10 km of ridge p90, 0.22 ends per 100 km, 7.4 km of width and 0.24
+m/km of slope: noise beside the gap to real belts. Before BR-1 (four seeds with margins) the same: at most 0.007,
+0.01, 30 km (810621's ridge p90, 75 against 45 without the column), 0.58, 0.4 km and 5.4 m/km.
+
+`sheet_rock_maps.png` draws the column for seed 12345 at both extents.
+
+### 10.5 Proposal: the foreland column (LB)
+
+**What a belt should read** (section 10.1), per segment of a collision margin:
+
+| Attribute | Values | Read by |
+|---|---|---|
+| Cover thickness `H_c` (km) | thick (an old embayment: 8-12 km) or thin (a promontory: 2-5 km); under 2 km, a craton's thin cover | BR-2: belt width and how far the front reaches; under 2 km no fold belt (basement-cored arches) |
+| Detachment | salt, shale, or none (thin cover) | BR-2: surface slope (salt about half of shale's), vergence (salt: both; shale: toward the foreland) |
+| Dominant competent member `t_c` (km) and its facies | 0.19-0.44 km; carbonate where the latitude band allows (GF-1's `CARBONATE_LAT_DEG` rule), else sandstone; shale between | BR-3: fold wavelength 27 x `t_c` (5.1-11.9 km, inside bar B5); salt gives long whaleback periclines, shale shorter imbricate ridges; crests on the competent member |
+| Basement | the plate's crust (granite), gneiss and schist only in the core zone | the rock column (LB-4) |
+
+**How it varies, and where the randomness goes.** Not per plate. Each collision margin is cut, in planet kilometres,
+into segments 200-600 km long (a judgement from Thomas 2006's eight promontories and embayments along one margin),
+alternately thick and thin cover, with the phase and lengths drawn from the seed. A segment of thick or thin cover is
+detached on salt with a probability `p_salt` (owner decision LD2), higher between latitudes 10 and 35 deg as a
+stand-in for arid palaeolatitudes (disclosed, as GF-1's carbonate rule is), otherwise on shale. `t_c` is drawn per
+segment. Every value is a function of planet km and the seed, so BR-1's windows at any width, the planet world and a
+zoomed tile read the same column (zoom gains detail; nothing is re-rolled).
+
+**Why this and not a random rock per plate.** A random rock type per plate would recolour the rock map and move no
+belt, because no belt-shaping stage reads rock (section 10.3), and it puts the variety where Earth's is not organised:
+real variety runs along a margin in segments with causes. The foreland column is a few seeded draws per margin, read
+by two stages that are being rebuilt anyway (BR-2, BR-3). It is the "tad of randomisation", placed where it acts.
+
+**Milestones** (all §7p: the reference has no counterpart; each behind its BR switch or its own hidden switch, on in
+`params::defaults`, off in `WorldParams::defaults` and for a save without the key; JS goldens never move):
+
+| Milestone | What | Slots into | Size |
+|---|---|---|---|
+| **LB-0** | this section: literature, measurement, bars | - | done |
+| **LB-1** foreland column | per collision margin, the segments and their four attributes in planet km; data only (read by nothing yet, shown by the harness) | with or before BR-2, which needs it for its types (Ruling KC D2: the type emerges from the margin's tectonics; the detachment is one more input) | small |
+| **LB-2** | BR-2's zones read detachment and cover: surface slope, front width and vergence per segment; thin cover gives basement-cored arches instead of a fold belt | inside BR-2 | inside BR-2's size |
+| **LB-3** | BR-3's fold field reads `t_c` and the detachment: wavelength 27 x `t_c`, pericline style, crests on the competent member (the Valley-and-Ridge effect by construction, not by the rock-aware processes, which stay off) | inside BR-3 | inside BR-3's size |
+| **LB-4** rock follows the belt | `build_geology`'s collision branch takes BR-2's zones in km instead of `W_CORE`/`W_OROGEN` in cells: gneiss and schist in the core, the foreland column's units in the fold belt (competent cap over shale, the contact following the folds), so karst and the carve read the right rock there | after BR-3 | small to medium: moves the rock layer, karst and carve on World Structure worlds with the switch on |
+
+**Bars** (written before any build; read on finished worlds with `belt_lith.py` and the study's `measure.py`; the
+study's B1-B13 still apply, with B1-B5 read on fold-belt segments only, since a thick-skinned segment has few folds):
+
+| Bar | Source | Today (measured) | Bar |
+|---|---|---|---|
+| LB-B1 segments along strike | Thomas 2006 (eight segments along the Appalachian-Ouachita margin); Zagros: Lorestan, Dezful, Fars along about 1 800 km | the band never changes but at volcanoes | segments 200-600 km; 1-3 changes of cover class or detachment per 1 000 km of collision margin, on 4 of 5 seeds at the planet extent |
+| LB-B2 slope by detachment | Zagros 1 deg over salt, 2 deg without (McQuarrie 2004) | no detachment exists | median belt slope of salt segments 0.35-0.65 of shale segments' (judgement band around 0.5), all within B7 |
+| LB-B3 width by cover | Thomas 2006: wider where the cover is thicker | - | median belt width of thick-cover segments at least 1.3 x thin-cover segments' (judgement) |
+| LB-B4 wavelength | Currie et al. 1962: 27 x the dominant member | - | crest spacing over `t_c` within 20-35 per segment (27 +- a quarter, judgement), and inside B5 |
+| LB-B5 rock agrees with the belt | fold-and-thrust belts are folded cover | sedimentary 0 % within one radius, 2-11 % within three; gneiss and schist 57-97 % | in BR-2's fold-belt zone, at least 80 % of land exposes limestone, sandstone or shale and at most 10 % gneiss or schist; in the core zone, gneiss and schist at least 50 % |
+| LB-B6 window consistency | BR-1's window | - | the column's attributes bit-identical at matched planet km in an 800 km window, a 3 200 km window and the planet world |
+| LB-B7 no regression | study B13; GF's own bars | - | B13; Classic worlds byte-identical; karst's B5 and B8 and the carve's B8 (`GEOLOGY_FIRST_SCOPE.md` §5.2) still pass after LB-4 |
+
+Risks: the segments need a margin long enough to hold one (at 800 km a window sees one segment or two, which is
+right); `p_salt` has no global statistic behind it (LD2); LB-4 changes what karst and the carve read, so their bars are
+re-run, not assumed.
+
+### 10.6 Owner decisions owed
+
+Searched `LARGE_ITEM_RULINGS.md` for each (salt, evaporite, terrane, impact, detachment, lithology per plate): none is
+ruled. `GEOLOGY_FIRST_SCOPE.md` §9 Q1 (11 rock types, Ruling BJ) and Q10 (impact breccia: no) bear on LD3 and LD4.
+
+- **LD1. Mechanism.** (a) A random rock mix per plate (the owner's "tad of randomisation"): small; recolours the rock
+  map; moves no belt. (b) **The foreland column per margin segment (recommended)**: seeded variety along each margin,
+  read by BR-2 and BR-3. (c) Neither: belts stay rock-blind and BR-2's tectonic types carry all the variety. Default if
+  unanswered: (b).
+- **LD2. How much salt.** The share of collision-margin length detached on salt. No global statistic was found;
+  recommended 0.3 (a judgement), weighted toward latitudes 10-35 deg. Later, perhaps a World Structure control.
+- **LD3. Evaporite as a twelfth rock type.** Recommended: not now. The detachment is a hidden attribute of the
+  foreland column; salt reaches the surface only in diapirs and salt glaciers (Fars), a later item with the rock
+  layer's palette.
+- **LD4. Impacts.** Recommended: keep them out of the belt work (section 10.2's verdict).
+- **LD5. The rock column's belt widths in km from BR-2's zones (LB-4).** Recommended: yes, under the BR switch; it
+  moves the rock layer, karst and the carve on World Structure worlds.
+- **LD6. Salients and recesses.** Thomas 2006 shows the belt line itself bowing around the old margin's embayments.
+  Recommended: later; LB varies width and style first, and the planform is BR-1's.
+
+### 10.7 Reproduce
+
+The evidence README gives the commands: copy `tools/belt_lith_dump.rs` into `cartalith-godot/tests/` and run it with
+`BLD_OUT`, `BLD_WORLDS` and `BLD_ARMS`; then `MBS_FIELDS=<dumps> python -I tools/belt_lith.py <out>` and
+`tools/rock_maps.py`.
