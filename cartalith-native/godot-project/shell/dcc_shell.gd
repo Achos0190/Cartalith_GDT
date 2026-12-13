@@ -4353,6 +4353,15 @@ var _win_arb_pending := {}
 ## `unit` is 1.0: a window is content-scaled, and the 8 dp slop is in the window's own
 ## pixels (the rule `_touch_arbitrate()`'s header gives for windows).
 func _on_window_node_added(node: Node) -> void:
+	## Pad 2026-12-12 and 12-13 (`device-pad-2026-12-13/README.md` section 4): a dropdown's list (the timeline prompt's
+	## Import choice) pitched its rows at 20.0 dp, because only the menus that call `DccWidgets.style_popup` get the
+	## tablet's 44 px row (`DccTheme.MENU["pitch_t"]`); every `OptionButton` and `MenuButton` built elsewhere kept
+	## Godot's stock popup. One hook styles each such popup as it enters the tree, on the tablet only (the phone
+	## re-presents menus as rows and has its own sheets). A popup already styled carries the meta and is left alone.
+	if node is PopupMenu:
+		if DccTheme.is_tablet() and not _phone and not node.has_meta("_dcc_restyle_on_open"):
+			_style_touch_popup.call_deferred(node)
+		return
 	if not (node is Control):
 		return
 	var vp := node.get_viewport()
@@ -4363,6 +4372,13 @@ func _on_window_node_added(node: Node) -> void:
 		return
 	_win_arb_pending[id] = true
 	_run_window_arbitrate.call_deferred(vp as Window)
+
+## Deferred body of the popup half of `_on_window_node_added()`: the shell's popup style (44 px rows on the tablet),
+## unless the popup was freed or styled by its owner in between. Never restyles a popup twice (`style_popup` marks it
+## and re-applies itself on every open).
+func _style_touch_popup(p: PopupMenu) -> void:
+	if is_instance_valid(p) and p.is_inside_tree() and not p.has_meta("_dcc_restyle_on_open"):
+		DccWidgets.style_popup(p)
 
 ## Deferred body of `_on_window_node_added()`; tolerates a window freed in between.
 func _run_window_arbitrate(w: Window) -> void:

@@ -983,6 +983,11 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (a), (b), (f) (they need a fresh connect).
 - **Fourth pass, build v.26.12.13-001 on the Pad (2026-12-13, owner's vault with a test folder; `cartalith-native/docs/evidence/device-pad-2026-12-13/README.md`):** the large-vault freeze is gone: every vault action of the third pass returned in seconds (note select 2.96 to 3.44 s over nine notes, Open to edit 0.58 s, New-note form 3.0 s, Create written in 0.1 to 0.2 s, Rebuild of 205 notes about 6 s of provider CPU, a timeline Import 3.2 s), 0 Syncthing events outside the test folder; "Save refused" after Recreate no longer shows (the status reads "recreated with your text."); the fold, a reopened line's lit choice, the readable Customise row passed; in-app seed 483920 generate 17.3 s three times (warm 2.4 s). Open: a ~3 s delay between a change and its frame on several actions (the ring dock's Assistant chip repaints 2.97 s after the lift, the 12-12 stall did not recur), Godot table and `get_viewport()` errors when a vault note renders, the compact strip drew no imported tick, and four 12-12 smaller findings still present. Not run: the Android connect (a), (b), (f), the timeline Undo, finger input.
 
+- **The fourth pass's defects, fixed off-device (2026-12-13; see "The Pad's 2026-12-13 findings, fixed off-device"):** the
+  ~3 s repaint delay after a text field's focus change on touch, the table note's 46 RichTextLabel errors, the
+  `get_viewport()` error on a note select, the tablet's 20 dp popup rows, Create keeping the template's name and the
+  note pane pushed past the window by a long field chip. The Pad confirms the delay with the next build.
+
 ### Performance, GPU and memory
 
 - CPU by default on every device; a stored GPU choice still wins and a save carries `use_gpu` (Ruling HP,
@@ -1013,6 +1018,32 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### The Pad's 2026-12-13 findings, fixed off-device (2026-12-13)
+
+Evidence: `cartalith-native/docs/evidence/pad-lag-2026-12-13/README.md`; drive `tools/pad_lag_drive.gd` (the real shell,
+real taps and keys, a scratch vault through the SAF handler over `tools/saf_fs_driver.gd`), run on tablet 1700 x 1000 and
+1524 x 1000 `--force-touch`, desktop, phone and 1280 x 800 `--force-touch` (the phone form).
+
+- **The ~3 s between a tap and its frame (item 1):** every slow action in the stand-in moves a text field's focus (the
+  Assistant chip focuses the Ask field, Create frees the focused Path field, a select out of the search field), every
+  fast one moves none. On Android that is a soft-keyboard request, and the OS waits for a new frame the idle shell had no
+  reason to draw (the Pad's `didn't commit buffer within 3000ms`). `app.gd::_draw_through_ime` keeps frames coming for
+  `IME_DRAW_S` (1 s) after any `LineEdit`/`TextEdit` focus change on the touch forms: 0 frames in the 0.5 s after the
+  Path field's focus before, 30 after; the desktop unchanged. **Owed on the Pad:** the 3 s gone (`pm.sh`), and the
+  new-note form and a plain second select, which move no focus in the stand-in.
+- **The table note's errors (item 2):** a wikilink with an apostrophe (`[[Lumen's Character Sheet]]`) went into an
+  unquoted `[url=...]`; Godot's parser reads `'` as a quote, the tag swallowed its closers and every later `[cell]`
+  failed. `MdEditor._tag_val` quotes every link meta. 27 errors before, 0 after; every cell drawn.
+- **`get_local_mouse_position: get_viewport() is null` (item 3):** the tree's `item_selected` rebuilt the pane, removing
+  the Tree during its own input. `_select_file` is now deferred. The error on a second select before, none after.
+- **Smaller (item 4):** the tablet styles every `PopupMenu` as it enters the tree (`dcc_shell.gd::_style_touch_popup`;
+  21 px rows before, 44 after); Create follows the edited Path (`VaultWindow._create_label`, both forms); a frontmatter
+  or field chip is capped at `FIELD_CHIP_CHARS` with its text in the tooltip (`VaultWindow._field_chip`): the Pad's
+  sentence-long field line was one chip wider than the window, pushing "Open to edit" and "Centre on map" out.
+- **The compact strip after Import (item 5): no gap.** The Pad's strip is the tablet's L0 (no count line, no level
+  control; a tap climbs), which draws plain ticks, not point or range shapes, by design; its frame shows the three
+  markers and two imported ticks, as 599f9ec6 intended.
 
 ### The right-button drag under the card, and the desktop town title's T2 (2026-12-13)
 

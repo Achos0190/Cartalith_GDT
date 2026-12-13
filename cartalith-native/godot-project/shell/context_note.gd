@@ -323,6 +323,9 @@ func _build_create(r: Dictionary) -> void:
 			return
 		_create(r, rels[int(pick["i"])], edit.text.strip_edges()), true)
 	b.name = "NoteCreate"
+	## The label follows the edited Path (the vault window's form had the same stale name, Pad 2026-12-13); the words
+	## are `VaultWindow._create_label`'s, so the two forms cannot drift.
+	edit.text_changed.connect(func(t: String): b.text = VaultWindow._create_label(t))
 	b.tooltip_text = "Creates the note from the chosen template and links it to %s. It never overwrites an existing file." % String(r["name"])
 
 

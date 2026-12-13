@@ -307,7 +307,7 @@ func _ready() -> void:
 	await _frames(4)
 	# The reader pane: its links are classed and followable too.
 	var rendered := _find_named(vw, "VaultNoteRendered") as RichTextLabel
-	_ok("reader pane: links carry wiki: metas", rendered != null and rendered.text.find("url=wiki:Marren") >= 0,
+	_ok("reader pane: links carry wiki: metas", rendered != null and rendered.text.find("url=\"wiki:Marren\"") >= 0,
 		rendered.text.substr(0, 300) if rendered != null else "<none>")
 	var open_btn := _find_button(vw, "Open to edit")
 	_ok("CONTROL: Open to edit is offered", open_btn != null)
@@ -345,11 +345,11 @@ func _ready() -> void:
 	await _press(vw, ed.buttons["preview"])
 	var pv: RichTextLabel = ed.preview
 	var bb := pv.text
-	_ok("a note link is accent and underlined", bb.find("[u][url=wiki:Marren]") >= 0, bb)
-	_ok("an entity link with no note carries the glyph and no underline", bb.find("[url=wiki:%s]⌖ " % ent_name) >= 0 and bb.find("[u][url=wiki:%s]" % ent_name) < 0, bb)
-	_ok("an unresolved link is dim italic", bb.find("[i][url=wiki:Ghost Town]") >= 0, bb)
-	_ok("a Markdown link to a note is a note link", bb.find("[u][url=wiki:Marren]md") >= 0, bb)
-	_ok("an external link is its own meta", bb.find("[url=ext:https://example.org/x]") >= 0, bb)
+	_ok("a note link is accent and underlined", bb.find("[u][url=\"wiki:Marren\"]") >= 0, bb)
+	_ok("an entity link with no note carries the glyph and no underline", bb.find("[url=\"wiki:%s\"]⌖ " % ent_name) >= 0 and bb.find("[u][url=\"wiki:%s\"]" % ent_name) < 0, bb)
+	_ok("an unresolved link is dim italic", bb.find("[i][url=\"wiki:Ghost Town\"]") >= 0, bb)
+	_ok("a Markdown link to a note is a note link", bb.find("[u][url=\"wiki:Marren\"]md") >= 0, bb)
+	_ok("an external link is its own meta", bb.find("[url=\"ext:https://example.org/x\"]") >= 0, bb)
 	await _shot("1_preview_kinds.png")
 	var dir_before := _disk("Places/Kelvhold.md")
 

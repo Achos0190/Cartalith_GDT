@@ -1134,7 +1134,18 @@ func _build_create(parent: Control, open: bool = false) -> void:
 		_pick_file = rel
 		_browse_phone_pane = "preview"
 		_rebuild())
+	## The button names the file the press will create, so it follows the Path as it is typed (Pad 2026-12-12 and 12-13:
+	## "Create Vesorenmere.md" stayed over an edited Path of `.../Pad_test_note.md`). `VaultFolderPick` edits only the
+	## folder part (by `text =`, which emits nothing), and the file name is all this label shows.
+	path_edit.text_changed.connect(func(t: String): create.text = _create_label(t))
 	create.tooltip_text = "Copies the template as Obsidian would -- {{title}} becomes the new note's name, {{date}} and {{time}} today's -- with %s in its name placeholders, then links it to this entity. Refuses if that path already exists -- nothing is ever overwritten." % _entity_label
+
+
+## The Create button's text for a typed Path: "Create <file name>", or a bare "Create" while the Path names no file (an
+## empty field, or one ending in "/"), never a stale or invented name. Static so the Note tab's form uses the same words.
+static func _create_label(path: String) -> String:
+	var f := path.strip_edges().get_file()
+	return "Create" if f == "" else "Create %s" % f
 
 
 ## The vault-relative paths of the vault's templates, in the order `vault_templates` lists them (VE-6's chooser values).
@@ -4187,9 +4198,12 @@ func _build_browse_tree(parent: Control, files: PackedStringArray) -> void:
 		var rel := String(it.get_metadata(0))
 		if rel == "" or rel == _pick_file:
 			return
-		## Synchronous, as it always was: the rebuild frees this Tree with
-		## `queue_free()`, which waits for the signal to return.
-		_select_file(rel))
+		## Deferred (Pad 2026-12-13: `get_local_mouse_position: Parameter "get_viewport()" is null` on every note
+		## select). The rebuild takes this Tree OUT of the scene (`_clear`: `remove_child`, then `queue_free`), and
+		## when that ran inside this signal the Tree's own `gui_input`, which emitted it, carried on with the press
+		## while no longer in a viewport. Deferred, the press finishes first and the rebuild runs at the end of the
+		## same frame, so nothing the user sees changes.
+		_select_file.call_deferred(rel))
 	## VE-6's open edge: rename from the file tree. A right-click on a note or a folder (a long press on touch,
 	## which Godot does not turn into a right-click) or F2 on the selected row opens its menu. The press is
 	## taken before the Tree selects, so asking to rename a row does not also open it; the rename itself is
@@ -4328,6 +4342,25 @@ func _strip_heading_marker(line: String) -> String:
 ## _capital_of` already filters client-side. **Disabled with the reason**,
 ## never invented, when the frontmatter names no settlement or that tid is
 ## not in the currently generated world.
+## A frontmatter or field chip's longest label, in characters, before it is cut with an ellipsis (the whole text stays in
+## its tooltip). Pad 2026-12-12 and 12-13: a note whose field line was a sentence (`**The note itself is an empty
+## template.**: "..." has only placeholder fields ... so it gives me no deta...`) drew one unwrapped chip wider than the
+## window, and the chip row's minimum width pushed the note pane, "Open to edit" and "Centre on map" past the window's
+## right edge (`device-pad-2026-12-13/frames/f03_filter2.jpg`). A `Button` cannot wrap, and a chip in an `HFlowContainer`
+## is given its minimum width, so the label itself is capped. Labelled judgement: 48 mono characters at `FS_SMALL` is
+## about 330 px, inside the phone's one-pane width (393 dp) with the chip's padding.
+const FIELD_CHIP_CHARS := 48
+
+## One display-only chip for a `key: value` pair, cut to `FIELD_CHIP_CHARS` with "…" and the full pair in its tooltip.
+## Never drops the key, and never cuts a label that fits.
+func _field_chip(flow: Control, key: String, value: String) -> Button:
+	var full := "%s: %s" % [key, value]
+	var b := DccWidgets.chip(flow, full if full.length() <= FIELD_CHIP_CHARS else full.left(FIELD_CHIP_CHARS - 1) + "…", Callable())
+	if full.length() > FIELD_CHIP_CHARS:
+		b.tooltip_text = full
+	return b
+
+
 func _build_browse_preview(parent: Control, data: Dictionary) -> void:
 	var g := DccWidgets.group(parent, _pick_file.get_file(), true)
 	g.name = "VaultNote"
@@ -4347,7 +4380,7 @@ func _build_browse_preview(parent: Control, data: Dictionary) -> void:
 				## Display-only chip: `DccWidgets.chip`'s own `on_press` guards
 				## the connect with `is_valid()`, so an empty `Callable()` here
 				## leaves the chip inert rather than silently wired to nothing.
-				DccWidgets.chip(flow, "%s: %s" % [String(k), String(frontmatter[k])], Callable())
+				_field_chip(flow, String(k), String(frontmatter[k]))
 			g.add_child(flow)
 		## The author's filled-in template fields (`**Type:** City`), the other
 		## half of what the removed "What does this note hold?" readout showed.
@@ -4360,7 +4393,7 @@ func _build_browse_preview(parent: Control, data: Dictionary) -> void:
 			fflow.add_theme_constant_override("h_separation", 6)
 			fflow.add_theme_constant_override("v_separation", 6)
 			for k in fields:
-				DccWidgets.chip(fflow, "%s: %s" % [String(k), String(fields[k])], Callable())
+				_field_chip(fflow, String(k), String(fields[k]))
 			g.add_child(fflow)
 
 	var headings := bridge.vault_file_headings(_pick_file)

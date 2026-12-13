@@ -120,7 +120,7 @@ func _init() -> void:
 		"[code]**x**[/code] y")
 	_check("render: a wikilink and a bracket that must be escaped",
 		ED.inline_bbcode("[[Aldenmoor|the town]] [x]", accent),
-		"[color=#abcdef][url=Aldenmoor]the town[/url][/color] [lb]x]")
+		"[color=#abcdef][url=\"Aldenmoor\"]the town[/url][/color] [lb]x]")
 	_check("strip_frontmatter drops the YAML block", ED.strip_frontmatter("---\na: 1\n---\n# H\n"), "# H\n")
 
 	# -- Ruling BF: the toolbar writes Obsidian's own syntax ----------------------------
@@ -150,10 +150,10 @@ func _init() -> void:
 	_check("render: ==highlight==", ED.inline_bbcode("==hi== x", accent), "[bgcolor=#abcdef59]hi[/bgcolor] x")
 	_check("render: [[note#heading]] reads note > heading",
 		ED.inline_bbcode("[[Town#History]]", accent),
-		"[color=#abcdef][url=Town#History]Town > History[/url][/color]")
+		"[color=#abcdef][url=\"Town#History\"]Town > History[/url][/color]")
 	_check("render: [[note#heading|alias]] shows the alias",
 		ED.inline_bbcode("[[Town#History|the past]]", accent),
-		"[color=#abcdef][url=Town#History]the past[/url][/color]")
+		"[color=#abcdef][url=\"Town#History\"]the past[/url][/color]")
 	_check("render: ![[embed]] is a labelled placeholder, not a link",
 		ED.inline_bbcode("![[map.png]]", accent), "[color=#abcdef][i]embedded: map.png[/i][/color]")
 	_check("render: #tags, and what is not a tag",

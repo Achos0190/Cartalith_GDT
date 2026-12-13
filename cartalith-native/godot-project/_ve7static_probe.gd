@@ -125,16 +125,16 @@ func _init() -> void:
 	var W := "[color=#e0a840][i]⚠ "
 	_check("block embed of a note: header, toggle mark, read-only body; the embed inside it is resolved from B",
 		ED.to_bbcode("![[B]]", "abcdef", "123456", Callable(), hooks),
-		"[color=#123456]▪ [url=embed:0]B[/url]   [url=wiki:B]open ›[/url][/color]\n[indent]  ☐  t\nbody [color=#abcdef][u][url=wiki:Dir/C]▪ C[/url][/u][/color][/indent]")
+		"[color=#123456]▪ [url=embed:0]B[/url]   [url=\"wiki:B\"]open ›[/url][/color]\n[indent]  ☐  t\nbody [color=#abcdef][u][url=\"wiki:Dir/C\"]▪ C[/url][/u][/color][/indent]")
 	_check("the chain the host was asked with grows by the embedded note", seen_stacks, [["A.md"], ["A.md", "B.md"]])
 	_check("a heading embed names its heading in the title",
 		ED.to_bbcode("![[Sec]]", "abcdef", "123456", Callable(), hooks),
-		"[color=#123456]▪ [url=embed:0]B › Sec[/url]   [url=wiki:B]open ›[/url][/color]\n[indent][font_size=16][b]Sec[/b][/font_size]\nline[/indent]")
+		"[color=#123456]▪ [url=embed:0]B › Sec[/url]   [url=\"wiki:B\"]open ›[/url][/color]\n[indent][font_size=16][b]Sec[/b][/font_size]\nline[/indent]")
 	_check("a long embed is collapsed to six lines with a toggle, and expands when its key is open",
 		[ED.to_bbcode("![[Long]]", "abcdef", "123456", Callable(), hooks),
 		ED.to_bbcode("![[Long]]", "abcdef", "123456", Callable(), {"stack": ["A.md"], "embed": hooks["embed"], "open": {"A.md>Long": true}})],
-		["[color=#123456]▸ [url=embed:0]Long[/url]   [url=wiki:Long]open ›[/url][/color]\n[indent]1\n2\n3\n4\n5\n6\n[color=#123456]… more in this note[/color][/indent]",
-		"[color=#123456]▾ [url=embed:0]Long[/url]   [url=wiki:Long]open ›[/url][/color]\n[indent]1\n2\n3\n4\n5\n6\n7\n8[/indent]"])
+		["[color=#123456]▸ [url=embed:0]Long[/url]   [url=\"wiki:Long\"]open ›[/url][/color]\n[indent]1\n2\n3\n4\n5\n6\n[color=#123456]… more in this note[/color][/indent]",
+		"[color=#123456]▾ [url=embed:0]Long[/url]   [url=\"wiki:Long\"]open ›[/url][/color]\n[indent]1\n2\n3\n4\n5\n6\n7\n8[/indent]"])
 	_check("the embed keys are numbered in render order", ED.embed_keys, ["A.md>Long"])
 	_check("a missing target", ED.to_bbcode("![[Gone]]", "abcdef", "123456", Callable(), hooks), W + "Embed not found: Gone[/i][/color]")
 	_check("a cycle names the chain", ED.to_bbcode("![[A]]", "abcdef", "123456", Callable(), hooks), W + "Embed skipped, it would repeat itself: A → B → A[/i][/color]")
@@ -155,7 +155,7 @@ func _init() -> void:
 		ED.to_bbcode("see ![[pic.png|200]] and ![alt](pic%20x.png) ok", "abcdef", "123456", Callable(), hooks),
 		"see [img width=200]res://reg/p.png[/img] and [img width=560]res://reg/p.png[/img] ok")
 	_check("a note embed in a sentence is a link, not a block",
-		ED.to_bbcode("x ![[C]] y", "abcdef", "123456", Callable(), hooks), "x [color=#abcdef][u][url=wiki:Dir/C]▪ C[/url][/u][/color] y")
+		ED.to_bbcode("x ![[C]] y", "abcdef", "123456", Callable(), hooks), "x [color=#abcdef][u][url=\"wiki:Dir/C\"]▪ C[/url][/u][/color] y")
 	_check("a picture the host cannot decode is said so",
 		ED.to_bbcode("![[Big]]", "abcdef", "123456", Callable(), {"stack": ["A.md"], "embed": func(_i, _s): return {"ok": true, "kind": "image", "path": "Big.png", "stamp": "1:1"}, "image": hooks["image"]}),
 		W + "Image could not be read: Big[/i][/color]")

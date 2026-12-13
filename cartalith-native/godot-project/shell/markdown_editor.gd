@@ -2718,6 +2718,25 @@ static func _esc(s: String) -> String:
 	return s.replace("[", "[lb]")
 
 
+## A `[url=...]` value (a link's meta: `wiki:<note>`, `ext:<address>`) written as a QUOTED tag value, so it survives any
+## character a note name or address may hold. Unquoted, Godot's BBCode parser reads a `'` in the value as the start of
+## a quoted string and runs on to the next `'`, swallowing the link text and the tags after it: a wikilink to
+## "Lumen's Character Sheet" inside a table cell broke the table, and every later cell logged
+## `rich_text_label.cpp push_cell: current->type != ITEM_TABLE` (Pad 2026-12-13, The Seven Wardens: 46 lines per open);
+## outside a table the same link drew as raw `[url=...]` text. A `]` in an unquoted value also ended the tag early
+## (`_esc`'s `[lb]` is text markup, not a tag-value escape, so it is not used here). Double quotes, or single quotes
+## when the value holds a double quote. A value holding both kinds has no quoting Godot reads: its `"` are dropped so
+## the tag stays well formed (that link then names a note without them, and reads as unresolved rather than breaking
+## the page). Checked against the engine: the meta read back is the value exactly, `'`, `[` and `]` included
+## (`docs/evidence/pad-lag-2026-12-13/README.md`, item 2). Must never return an unquoted value.
+static func _tag_val(s: String) -> String:
+	if not s.contains("\""):
+		return "\"%s\"" % s
+	if not s.contains("'"):
+		return "'%s'" % s
+	return "\"%s\"" % s.replace("\"", "")
+
+
 ## A small Markdown subset rendered as `RichTextLabel` BBCode: ATX headings,
 ## bold, italic, bold-italic, `<u>` underline, `~~` strikethrough,
 ## `==highlight==`, inline code, fenced code, bulleted and numbered lists,
@@ -3053,8 +3072,8 @@ static func _embed_note_block(r: Dictionary, inner: String, accent: String, dim:
 	if r.has("heading"):
 		title += " › " + String(r["heading"])
 	var mark := ("▾" if open else "▸") if long else "▪"
-	var head := "[color=#%s]%s [url=embed:%d]%s[/url]   [url=wiki:%s]open ›[/url][/color]" % [
-		dim, mark, n, _esc(title), _esc(path.trim_suffix(".md"))]
+	var head := "[color=#%s]%s [url=embed:%d]%s[/url]   [url=%s]open ›[/url][/color]" % [
+		dim, mark, n, _esc(title), _tag_val("wiki:" + path.trim_suffix(".md"))]
 	_embed_stack.append(path)
 	_readonly += 1
 	var body := _to_bbcode("\n".join(PackedStringArray(shown)), accent, dim)
@@ -3091,8 +3110,8 @@ static func _embed_inline(inner: String, accent: String) -> String:
 	if bool(r.get("ok", false)):
 		match String(r.get("kind", "")):
 			"note":
-				return "[color=#%s][u][url=wiki:%s]▪ %s[/url][/u][/color]" % [
-					accent, _esc(String(r["path"]).trim_suffix(".md")), _esc(String(r["path"]).get_file().get_basename())]
+				return "[color=#%s][u][url=%s]▪ %s[/url][/u][/color]" % [
+					accent, _tag_val("wiki:" + String(r["path"]).trim_suffix(".md")), _esc(String(r["path"]).get_file().get_basename())]
 			"image":
 				return _embed_image(r, inner)
 	return _embed_notice(r, inner)
@@ -3271,9 +3290,9 @@ static func _wiki_shown(target: String, alias: String) -> String:
 ## the note part only.
 static func _link_bbcode(target: String, shown: String, accent_hex: String, is_markdown_link: bool) -> String:
 	if not _link_ctx.is_valid():
-		return "[color=#%s][url=%s]%s[/url][/color]" % [accent_hex, _esc(target), _esc(shown)]
+		return "[color=#%s][url=%s]%s[/url][/color]" % [accent_hex, _tag_val(target), _esc(shown)]
 	if is_markdown_link and RegEx.create_from_string("^[A-Za-z][A-Za-z0-9+.-]*:").search(target) != null:
-		return "[color=#%s][u][url=ext:%s]%s[/url][/u][/color]" % [accent_hex, _esc(target), _esc(shown)]
+		return "[color=#%s][u][url=%s]%s[/url][/u][/color]" % [accent_hex, _tag_val("ext:" + target), _esc(shown)]
 	var t := target.uri_decode() if is_markdown_link else target
 	if is_markdown_link and t.to_lower().ends_with(".md"):
 		t = t.substr(0, t.length() - 3)
@@ -3283,11 +3302,11 @@ static func _link_bbcode(target: String, shown: String, accent_hex: String, is_m
 	var dim := DccTheme.c("text_dim").to_html(false)
 	match String(info.get("kind", "unresolved")):
 		"note":
-			return "[color=#%s][u][url=wiki:%s]%s[/url][/u][/color]" % [accent_hex, _esc(t), _esc(shown)]
+			return "[color=#%s][u][url=%s]%s[/url][/u][/color]" % [accent_hex, _tag_val("wiki:" + t), _esc(shown)]
 		"entity":
-			return "[color=#%s][url=wiki:%s]\u2316 %s[/url][/color]" % [accent_hex, _esc(t), _esc(shown)]
+			return "[color=#%s][url=%s]\u2316 %s[/url][/color]" % [accent_hex, _tag_val("wiki:" + t), _esc(shown)]
 		_:
-			return "[color=#%s][i][url=wiki:%s]%s[/url][/i][/color]" % [dim, _esc(t), _esc(shown)]
+			return "[color=#%s][i][url=%s]%s[/url][/i][/color]" % [dim, _tag_val("wiki:" + t), _esc(shown)]
 
 
 ## Render one line's inline marks as BBCode: embeds, wikilinks and Markdown links are lifted out

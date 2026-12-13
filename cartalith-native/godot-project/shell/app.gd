@@ -1817,12 +1817,49 @@ func _enable_idle_mode() -> void:
 ## under its title bar and re-centre it. A dialog that already fits is not
 ## touched. The phone presents windows its own way (`phone_present()`).
 func _watch_dialog(n: Node) -> void:
+	if (n is LineEdit or n is TextEdit) and DccTheme.is_touch() and not n.has_meta(_IME_WATCH_META):
+		n.set_meta(_IME_WATCH_META, true)
+		(n as Control).focus_entered.connect(_draw_through_ime)
+		(n as Control).focus_exited.connect(_draw_through_ime)
 	if n is AcceptDialog:
 		## Guarded: a window re-added to the tree (the phone re-opens its settings window) fires `node_added` again
 		## and the bound callable is already connected, which Godot logs as an error each time.
 		var hook := _fit_dialog.bind(n)
 		if not (n as Window).visibility_changed.is_connected(hook):
 			(n as Window).visibility_changed.connect(hook)
+
+## **A text field's focus keeps the frames coming for a moment** (Pad 3, 2026-12-13, build v.26.12.13-001;
+## `docs/evidence/device-pad-2026-12-13/README.md` finding A, `docs/evidence/pad-lag-2026-12-13/README.md`). On the Pad
+## the vault's note select, its new-note form, Create and the dock's Assistant chip showed their result about 3.0 s late,
+## every time, and `OplusHecate ... didn't commit buffer within 3000ms` followed each; a tab switch, Open to edit and the
+## Factions chip were not late. The one thing the slow four do and the fast three do not is move the keyboard focus
+## into or out of a `LineEdit`/`TextEdit` (measured off-device by `tools/pad_lag_drive.gd`), and on Android each such
+## move is a soft-keyboard request (`virtual_keyboard_show` / `_hide`), which the OS answers with a window relayout that
+## waits for the app's surface to post a NEW frame. In low-processor mode (`_enable_idle_mode`) the shell draws only
+## when something changed, and it had already drawn the change before the request reached the OS, so nothing came and
+## the OS waited out its 3 s. This draws a frame each process tick for `IME_DRAW_S` after any such focus move, so the
+## relayout gets its frame. It changes nothing drawn (an empty redraw of the app root) and never touches
+## `OS.low_processor_usage_mode`, which other code saves and restores around its own work (`view3d_gate.gd`).
+## Touch forms only (where a soft keyboard exists; the desktop form keeps its idle frames).
+## What needs the Pad: that the 3 s is gone (the Pad-side loop, `device-pad-2026-12-13/tools/pm.sh`).
+const IME_DRAW_S := 1.0   ## labelled judgement: the keyboard request crosses two threads and the system server (~100s of ms)
+const _IME_WATCH_META := &"_cartalith_ime_watch"
+var _ime_draw_until := 0
+
+## Starts (or extends) the window in which `_ime_draw_tick` asks for a frame every process tick.
+func _draw_through_ime() -> void:
+	var was_idle := Time.get_ticks_msec() >= _ime_draw_until
+	_ime_draw_until = Time.get_ticks_msec() + int(IME_DRAW_S * 1000.0)
+	if was_idle and not get_tree().process_frame.is_connected(_ime_draw_tick):
+		get_tree().process_frame.connect(_ime_draw_tick)
+
+## One requested frame (an empty redraw of the app root marks the canvas changed, which is what low-processor mode
+## draws on); disconnects itself when the window has passed.
+func _ime_draw_tick() -> void:
+	if Time.get_ticks_msec() >= _ime_draw_until:
+		get_tree().process_frame.disconnect(_ime_draw_tick)
+		return
+	queue_redraw()
 
 ## `_watch_dialog()`'s visibility hook: clamps an over-large dialog to the app
 ## window and re-centres it. Skips hidden windows, the phone (it presents windows
@@ -1874,6 +1911,10 @@ func _ready() -> void:
 	undo_groups.app = self
 	year_history.app = self
 	get_tree().node_added.connect(_watch_dialog)
+	## The text fields the frame built before the hook was connected (the IME frame watch, `_draw_through_ime`).
+	for cls in ["LineEdit", "TextEdit"]:
+		for f in get_tree().root.find_children("*", cls, true, false):
+			_watch_dialog(f)
 	_enable_idle_mode()
 	tool_armed.connect(_sync_tool_strip)
 	pen_link = PenLink.new()
