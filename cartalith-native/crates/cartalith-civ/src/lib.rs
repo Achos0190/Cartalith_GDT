@@ -12301,6 +12301,31 @@ pub const DRAFT_MARGIN: f64 = 1.5;
 /// about 40, the Longship's 5 t about 65 and the Keelboat's 12 t about 150.
 pub const JP_PERSON_KG: f64 = 70.0;
 
+/// **Ruling JY item 5** (owner, 2026-12-12): the fewest people in a party the Longship is offered
+/// to, `12`. A labelled judgement anchored on the smallest crew a Viking-ship replica is on record
+/// as sailing, 12 men on the 1893 Gokstad copy *Viking* [recalled, not opened]; below that the 40
+/// hands the table already pays for ([`jp_ship_stats`], crew 40) are a warband for a handful of
+/// travellers, which is not what a longship was for. The Dugout and the Keelboat suit them.
+pub const LONGSHIP_PARTY_MIN: i64 = 12;
+
+/// **Ruling JY item 5**: the most people in a party the Longship is offered to, `30`. Skuldelev 2,
+/// the ocean longship, carried a crew of 65-70 [cited: Viking Ship Museum Roskilde, and Wikipedia
+/// "Skuldelev ships", the same rows as `HULL_TABLE_SCOPE.md` §3]; the table's own crew of 40 is
+/// already aboard, which leaves room for about 25-30 passengers, so the upper end, 30. The Gokstad
+/// ship (32 oars, about 35-70 aboard) and Roskilde 6 (the longest longship, about 100 aboard) are
+/// the same order [recalled, not opened]. A hold-by-weight limit already stops the Longship near 65
+/// passengers ([`JP_PERSON_KG`]); this is the tighter, crew-room limit.
+pub const LONGSHIP_PARTY_MAX: i64 = 30;
+
+/// **Ruling JY item 5**: whether the Longship suits a party of `people`: a party of
+/// [`LONGSHIP_PARTY_MIN`] to [`LONGSHIP_PARTY_MAX`] inclusive. Read only where hulls are
+/// offered and recommended (`river_stretch::jp_rank_river_vessels`), never by the water
+/// calculation, so a journey that already sails a Longship still plans it unchanged. The
+/// table's speed is not read here and does not change.
+pub fn longship_suits_party(people: i64) -> bool {
+    (LONGSHIP_PARTY_MIN..=LONGSHIP_PARTY_MAX).contains(&people)
+}
+
 /// **Ruling IP** (HQ4): the River Barge's ground speed upstream, km/h, towed from
 /// the bank: `3.0`, the scope's horse-towing figure (§3, about 3-4 km/h and
 /// 20-30 km a day; recalled, labelled). There is no towpath model, so the barge
@@ -13802,7 +13827,9 @@ pub struct JpPlan {
     /// [`Self::hull_table_io`]: a new journey takes the world's hidden
     /// `civ.jp_hull_pax_io`, a saved one keeps its own, absent on load reads as off.
     /// Has no effect without `hull_table_io` (no hull is modelled then). `false` is Ruling
-    /// IP as shipped.
+    /// IP as shipped. **Ruling JY item 5** rides the same switch (party against hull): with it on,
+    /// a party outside [`LONGSHIP_PARTY_MIN`]..=[`LONGSHIP_PARTY_MAX`] is not offered the Longship
+    /// ([`longship_suits_party`]); a Longship already chosen on a saved leg is kept.
     pub hull_pax_io: bool,
 }
 

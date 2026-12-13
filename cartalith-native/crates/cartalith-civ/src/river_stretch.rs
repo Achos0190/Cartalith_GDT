@@ -57,7 +57,8 @@
 
 use crate::{
     JP_COST_CREW_DAY, JP_COST_PER_TKM_RIVER, JP_COST_WAGE_DAY, JP_STAGE_PICK_MARGIN, JP_VESSEL_PREFERENCE, JpAnimalResolver, JpJourneyPlan, JpLayovers,
-    JpPlan, JpStage, JpVesselResolver, JpWorld, jp_calc_water_ex, jp_plan_full, river_class,
+    JpPlan, JpStage, JpVesselResolver, JpWorld, jp_calc_water_ex, longship_suits_party, jp_plan_full, river_class,
+    LONGSHIP_PARTY_MAX, LONGSHIP_PARTY_MIN,
 };
 
 /// The least progress along the route, per km of channel, for a stretch to count
@@ -659,6 +660,23 @@ pub fn jp_rank_river_vessels(
         .map(|name| {
             let mut days = 0.0;
             let mut cost = 0.0;
+            // Ruling JY item 5: the Longship is offered only to a party it suits, and so is
+            // never recommended to another. Checked here, in the ranking, and not in
+            // `jp_calc_water_ex`: a leg already saved with a Longship keeps sailing it.
+            if name == "Longship"
+                && let Some((_, eff)) = stages.first()
+                && eff.hull_table_io
+                && eff.hull_pax_io
+                && !longship_suits_party(eff.party.group_size)
+            {
+                return JpVesselRank {
+                    name: name.clone(),
+                    fit: Err(format!(
+                        "not offered to a party of {}: the Longship suits {} to {} people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it",
+                        eff.party.group_size, LONGSHIP_PARTY_MIN, LONGSHIP_PARTY_MAX
+                    )),
+                };
+            }
             for (st, eff) in stages {
                 let p = JpPlan { vessel: name.clone(), ..eff.clone() };
                 match jp_calc_water_ex(st, &p, vessels) {
