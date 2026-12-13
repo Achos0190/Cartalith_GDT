@@ -1,0 +1,25 @@
+12-13 10:21:51.308 I/ActivityManager( 1312): Start proc 10493:org.cartalith.walkingskeleton/u0a320 for top-activity {org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher}
+12-13 10:21:51.728 V/Godot   (10493): OnPause: GodotFragment{2891ef6} (3df1b28a-88fd-425d-ab56-c6ee0b1b87c6 id=0x7f07002c)
+12-13 10:21:51.809 I/godot   (10493): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-13 10:21:51.865 V/Godot   (10493): OnStop: GodotFragment{2891ef6} (3df1b28a-88fd-425d-ab56-c6ee0b1b87c6 id=0x7f07002c)
+12-13 10:21:52.089 W/GLThread(10493): eglSwapBuffers failed: EGL_BAD_SURFACE
+12-13 10:22:33.313 I/ActivityManager( 1312): Start proc 10665:org.cartalith.walkingskeleton/u0a320 for next-top-activity {org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher}
+12-13 10:22:33.481 I/godot   (10665): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-13 10:22:41.874 I/godot   (10665): Cartalith shell build 3e92eb5fc139
+12-13 10:48:09.870 V/Godot   (10665): OnPause: GodotFragment{2891ef6} (444ffbcc-1f75-41c5-96f8-8e8fc149b8fd id=0x7f07002c)
+12-13 10:48:10.536 V/Godot   (10665): OnStop: GodotFragment{2891ef6} (444ffbcc-1f75-41c5-96f8-8e8fc149b8fd id=0x7f07002c)
+12-13 10:48:56.407 V/Godot   (10665): OnPause: GodotFragment{2891ef6} (444ffbcc-1f75-41c5-96f8-8e8fc149b8fd id=0x7f07002c)
+12-13 10:48:57.035 V/Godot   (10665): OnStop: GodotFragment{2891ef6} (444ffbcc-1f75-41c5-96f8-8e8fc149b8fd id=0x7f07002c)
+12-13 10:53:53.465 F/libc    (10665): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x188 in tid 10691 (GLThread 32), pid 10665 (walkingskeleton)
+12-13 10:53:54.512 F/DEBUG   (14671): pid: 10665, tid: 10691, name: GLThread 32  >>> org.cartalith.walkingskeleton <<<
+12-13 10:53:54.513 F/DEBUG   (14671):       #13 pc 000000000200375c  /memfd:jit-cache (deleted) (offset 0x2000000) (org.godotengine.godot.gl.GLSurfaceView$GLThread.guardedRun+3212)
+12-13 10:53:54.513 F/DEBUG   (14671):       #15 pc 000000000023f610  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/oat/arm64/base.vdex (org.godotengine.go
+12-13 10:54:13.238 I/ActivityManager( 1312): Start proc 14726:org.cartalith.walkingskeleton/u0a320 for next-top-activity {org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher}
+12-13 10:54:13.416 I/godot   (14726): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-13 10:54:21.789 I/godot   (14726): Cartalith shell build 3e92eb5fc139
+12-13 10:54:42.352 V/Godot   (14726): OnPause: GodotFragment{2891ef6} (27d345bf-b687-4b56-8974-9b101eddc61e id=0x7f07002c)
+12-13 10:54:42.990 V/Godot   (14726): OnStop: GodotFragment{2891ef6} (27d345bf-b687-4b56-8974-9b101eddc61e id=0x7f07002c)
+12-13 11:01:53.062 F/libc    (14726): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x188 in tid 14752 (GLThread 32), pid 14726 (walkingskeleton)
+12-13 11:01:53.957 F/DEBUG   (15668): pid: 14726, tid: 14752, name: GLThread 32  >>> org.cartalith.walkingskeleton <<<
+12-13 11:01:53.957 F/DEBUG   (15668):       #14 pc 000000000023f140  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/oat/arm64/base.vdex (org.godotengine.go
+12-13 11:01:53.958 F/DEBUG   (15668):       #16 pc 000000000023f610  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/oat/arm64/base.vdex (org.godotengine.go

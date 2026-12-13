@@ -1,0 +1,10 @@
+12-13 10:48:09.921 D/PickerActionHandler(13321): Load last accessed stack.
+12-13 10:48:09.921 D/PickerActionHandler(13321): Attempting to load last used stack for calling package.
+12-13 10:48:56.439 D/PickerActionHandler(13321): Load last accessed stack.
+12-13 10:48:56.439 D/PickerActionHandler(13321): Attempting to load last used stack for calling package.
+12-13 10:49:15.506 D/PickerActionHandler(13321): onFinished() [content://com.android.externalstorage.documents/tree/primary%3ACartalithScratchVault13]
+12-13 10:49:15.647 I/godot   (10665): [vault-saf] connect ok
+12-13 10:50:51.789 I/MediaProvider( 3262): Open with lower FS for /storage/emulated/0/CartalithScratchVault13/Notes/.Alpha.md.cartalith-tmp. Uid: 10099
+12-13 10:50:51.888 W/ModernMediaScanner( 3262): Failed to visit /storage/emulated/0/CartalithScratchVault13/Notes/.Alpha.md.cartalith-tmp: java.nio.file.NoSuchFileException: /storage/emulated/0/CartalithScratchVault13/Notes/.Alpha.md.cartalith-tmp
+12-13 10:54:42.385 D/PickerActionHandler(13321): Load last accessed stack.
+12-13 10:54:42.385 D/PickerActionHandler(13321): Attempting to load last used stack for calling package.

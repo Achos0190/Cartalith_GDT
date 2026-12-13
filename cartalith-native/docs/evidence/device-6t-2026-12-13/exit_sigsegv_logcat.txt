@@ -1,0 +1,93 @@
+12-13 10:53:53.433 D/walkingskeleton(10665): PlayerBase::stop() from IPlayer
+12-13 10:53:53.465 F/libc    (10665): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x188 in tid 10691 (GLThread 32), pid 10665 (walkingskeleton)
+12-13 10:53:54.512 F/DEBUG   (14671): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-13 10:53:54.512 F/DEBUG   (14671): LineageOS Version: '22.2-20261201-NIGHTLY-fajita'
+12-13 10:53:54.512 F/DEBUG   (14671): Build fingerprint: 'OnePlus/OnePlus6T/OnePlus6T:11/RKQ1.201217.002/2111252327:user/release-keys'
+12-13 10:53:54.512 F/DEBUG   (14671): Revision: '0'
+12-13 10:53:54.512 F/DEBUG   (14671): ABI: 'arm64'
+12-13 10:53:54.512 F/DEBUG   (14671): Timestamp: 2026-12-13 10:53:54.055155027+0100
+12-13 10:53:54.512 F/DEBUG   (14671): Process uptime: 1882s
+12-13 10:53:54.512 F/DEBUG   (14671): Cmdline: org.cartalith.walkingskeleton
+12-13 10:53:54.512 F/DEBUG   (14671): pid: 10665, tid: 10691, name: GLThread 32  >>> org.cartalith.walkingskeleton <<<
+12-13 10:53:54.512 F/DEBUG   (14671): uid: 10320
+12-13 10:53:54.512 F/DEBUG   (14671): signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000188
+12-13 10:53:54.512 F/DEBUG   (14671): Cause: null pointer dereference
+12-13 10:53:54.512 F/DEBUG   (14671):     x0  0000000000000188  x1  0000000000000000  x2  00000074a13e7f04  x3  00000071e36b7f68
+12-13 10:53:54.512 F/DEBUG   (14671):     x4  0000000000000050  x5  000000721a46e46c  x6  00000000001f4c21  x7  0000899400008850
+12-13 10:53:54.512 F/DEBUG   (14671):     x8  00000071883fc000  x9  221594537abaeb97  x10 00000074a13e8224  x11 00000000b0868828
+12-13 10:53:54.512 F/DEBUG   (14671):     x12 0000000000050005  x13 00000074a13e8284  x14 0000000000000009  x15 000000000006124d
+12-13 10:53:54.512 F/DEBUG   (14671):     x16 00000071f3972ee8  x17 00000074a1376a58  x18 0000007176a88000  x19 00000073d92d1070
+12-13 10:53:54.512 F/DEBUG   (14671):     x20 00000073d92d1070  x21 0000007279180a90  x22 0000000000000000  x23 00000071e36b8a40
+12-13 10:53:54.512 F/DEBUG   (14671):     x24 00000071884680e8  x25 0000000002bc0710  x26 0000000002bc06f8  x27 0000000000000000
+12-13 10:53:54.512 F/DEBUG   (14671):     x28 0000000000000000  x29 00000071e36b7e70
+12-13 10:53:54.512 F/DEBUG   (14671):     lr  00000071f390bda4  sp  00000071e36b7e70  pc  00000074a1376a64  pst 0000000060000000
+12-13 10:53:54.512 F/DEBUG   (14671): 21 total frames
+12-13 10:53:54.512 F/DEBUG   (14671): backtrace:
+12-13 10:53:54.512 F/DEBUG   (14671):       #00 pc 000000000006ca64  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_mutex_lock+12) (BuildId: c9ff3e86a9eadb1371452e5329642237)
+12-13 10:53:54.512 F/DEBUG   (14671):       #01 pc 00000000000eada0  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libc++_shared.so (offset 0x1b8000) (std::__ndk1::recursive_mutex::lock
+12-13 10:53:54.512 F/DEBUG   (14671):       #02 pc 000000000158e900  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 10:53:54.512 F/DEBUG   (14671):       #03 pc 000000000158ec9c  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 10:53:54.512 F/DEBUG   (14671):       #04 pc 00000000016b8dcc  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 10:53:54.513 F/DEBUG   (14671):       #05 pc 0000000003c0c708  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 10:53:54.513 F/DEBUG   (14671):       #06 pc 0000000001233740  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 10:53:54.513 F/DEBUG   (14671):       #07 pc 0000000001238b38  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 10:53:54.513 F/DEBUG   (14671):       #08 pc 000000000125b31c  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 10:53:54.513 F/DEBUG   (14671):       #09 pc 000000000121229c  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 10:53:54.513 F/DEBUG   (14671):       #10 pc 0000000001212af0  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (Java_org_godotengine_godot_God
+12-13 10:53:54.513 F/DEBUG   (14671):       #11 pc 0000000000d84c6c  /data/misc/apexdata/com.android.art/dalvik-cache/arm64/boot.oat (art_jni_trampoline+108)
+12-13 10:53:54.513 F/DEBUG   (14671):       #12 pc 0000000002002864  /memfd:jit-cache (deleted) (offset 0x2000000) (org.godotengine.godot.gl.GodotRenderer.onDrawFrame+84)
+12-13 10:53:54.513 F/DEBUG   (14671):       #13 pc 000000000200375c  /memfd:jit-cache (deleted) (offset 0x2000000) (org.godotengine.godot.gl.GLSurfaceView$GLThread.guardedRun+3212)
+12-13 10:53:54.513 F/DEBUG   (14671):       #14 pc 00000000007a2fc4  /apex/com.android.art/lib64/libart.so (nterp_helper+3924) (BuildId: 5b5573fcb434f013d5070b0d22a45e52)
+12-13 10:53:54.513 F/DEBUG   (14671):       #15 pc 000000000023f610  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/oat/arm64/base.vdex (org.godotengine.godot.gl.GLSurfaceView$GLThread.run+44)
+12-13 10:53:54.513 F/DEBUG   (14671):       #16 pc 000000000036bd94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+612) (BuildId: 5b5573fcb434f013d5070b0d22a45e52)
+12-13 10:53:54.513 F/DEBUG   (14671):       #17 pc 00000000003a7cb8  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+136) (BuildId: 5b5573fcb434f013d5070b0d
+12-13 10:53:54.513 F/DEBUG   (14671):       #18 pc 000000000054825c  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1004) (BuildId: 5b5573fcb434f013d5070b0d22a45e52)
+12-13 10:53:54.513 F/DEBUG   (14671):       #19 pc 000000000006b6e8  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: c9ff3e86a9eadb1371452e5329642237)
+12-13 10:53:54.513 F/DEBUG   (14671):       #20 pc 000000000005e998  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: c9ff3e86a9eadb1371452e5329642237)
+12-13 11:01:53.033 D/walkingskeleton(14726): PlayerBase::stop() from IPlayer
+12-13 11:01:53.062 F/libc    (14726): Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x188 in tid 14752 (GLThread 32), pid 14726 (walkingskeleton)
+12-13 11:01:53.957 F/DEBUG   (15668): *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-13 11:01:53.957 F/DEBUG   (15668): LineageOS Version: '22.2-20261201-NIGHTLY-fajita'
+12-13 11:01:53.957 F/DEBUG   (15668): Build fingerprint: 'OnePlus/OnePlus6T/OnePlus6T:11/RKQ1.201217.002/2111252327:user/release-keys'
+12-13 11:01:53.957 F/DEBUG   (15668): Revision: '0'
+12-13 11:01:53.957 F/DEBUG   (15668): ABI: 'arm64'
+12-13 11:01:53.957 F/DEBUG   (15668): Timestamp: 2026-12-13 11:01:53.666762657+0100
+12-13 11:01:53.957 F/DEBUG   (15668): Process uptime: 462s
+12-13 11:01:53.957 F/DEBUG   (15668): Cmdline: org.cartalith.walkingskeleton
+12-13 11:01:53.957 F/DEBUG   (15668): pid: 14726, tid: 14752, name: GLThread 32  >>> org.cartalith.walkingskeleton <<<
+12-13 11:01:53.957 F/DEBUG   (15668): uid: 10320
+12-13 11:01:53.957 F/DEBUG   (15668): signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000188
+12-13 11:01:53.957 F/DEBUG   (15668): Cause: null pointer dereference
+12-13 11:01:53.957 F/DEBUG   (15668):     x0  0000000000000188  x1  0000000000000000  x2  00000074a13e6dc4  x3  00000071e3692f88
+12-13 11:01:53.957 F/DEBUG   (15668):     x4  0000000000000080  x5  0000007219fc2d18  x6  0000000000000001  x7  00048f9a000450d6
+12-13 11:01:53.957 F/DEBUG   (15668):     x8  0000007181ffb000  x9  75872f515f050c6e  x10 00000074a13e71dc  x11 00000000e5a0d8c9
+12-13 11:01:53.957 F/DEBUG   (15668):     x12 0000000000080007  x13 00000074a13e70c4  x14 000000000000000b  x15 000000000000bc7c
+12-13 11:01:53.957 F/DEBUG   (15668):     x16 00000071f3962ee8  x17 00000074a1376a58  x18 00000071704cc000  x19 00000073d93240b0
+12-13 11:01:53.957 F/DEBUG   (15668):     x20 00000073d93240b0  x21 00000072b9438180  x22 0000000000000000  x23 00000071e3693a40
+12-13 11:01:53.957 F/DEBUG   (15668):     x24 00000071820670e8  x25 00000071e3693298  x26 000000006a044a38  x27 00000071e3693298
+12-13 11:01:53.957 F/DEBUG   (15668):     x28 0000000000000000  x29 00000071e3692e90
+12-13 11:01:53.957 F/DEBUG   (15668):     lr  00000071f38fbda4  sp  00000071e3692e90  pc  00000074a1376a64  pst 0000000060000000
+12-13 11:01:53.957 F/DEBUG   (15668): 22 total frames
+12-13 11:01:53.957 F/DEBUG   (15668): backtrace:
+12-13 11:01:53.957 F/DEBUG   (15668):       #00 pc 000000000006ca64  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_mutex_lock+12) (BuildId: c9ff3e86a9eadb1371452e5329642237)
+12-13 11:01:53.957 F/DEBUG   (15668):       #01 pc 00000000000eada0  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libc++_shared.so (offset 0x1b8000) (std::__ndk1::recursive_mutex::lock
+12-13 11:01:53.957 F/DEBUG   (15668):       #02 pc 000000000158e900  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 11:01:53.957 F/DEBUG   (15668):       #03 pc 000000000158ec9c  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 11:01:53.957 F/DEBUG   (15668):       #04 pc 00000000016b8dcc  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 11:01:53.957 F/DEBUG   (15668):       #05 pc 0000000003c0c708  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 11:01:53.957 F/DEBUG   (15668):       #06 pc 0000000001233740  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 11:01:53.957 F/DEBUG   (15668):       #07 pc 0000000001238b38  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 11:01:53.957 F/DEBUG   (15668):       #08 pc 000000000125b31c  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 11:01:53.957 F/DEBUG   (15668):       #09 pc 000000000121229c  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (BuildId: 270121fef88100c196435
+12-13 11:01:53.957 F/DEBUG   (15668):       #10 pc 0000000001212af0  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/base.apk!libgodot_android.so (offset 0x1b80000) (Java_org_godotengine_godot_God
+12-13 11:01:53.957 F/DEBUG   (15668):       #11 pc 0000000000d84c6c  /data/misc/apexdata/com.android.art/dalvik-cache/arm64/boot.oat (art_jni_trampoline+108)
+12-13 11:01:53.957 F/DEBUG   (15668):       #12 pc 0000000002002864  /memfd:jit-cache (deleted) (offset 0x2000000) (org.godotengine.godot.gl.GodotRenderer.onDrawFrame+84)
+12-13 11:01:53.957 F/DEBUG   (15668):       #13 pc 00000000007a3e44  /apex/com.android.art/lib64/libart.so (nterp_helper+7636) (BuildId: 5b5573fcb434f013d5070b0d22a45e52)
+12-13 11:01:53.957 F/DEBUG   (15668):       #14 pc 000000000023f140  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/oat/arm64/base.vdex (org.godotengine.godot.gl.GLSurfaceView$GLThread.guardedRun
+12-13 11:01:53.957 F/DEBUG   (15668):       #15 pc 00000000007a2fc4  /apex/com.android.art/lib64/libart.so (nterp_helper+3924) (BuildId: 5b5573fcb434f013d5070b0d22a45e52)
+12-13 11:01:53.958 F/DEBUG   (15668):       #16 pc 000000000023f610  /data/app/~~7fQN6OTvmbDvCRnizU0g3Q==/org.cartalith.walkingskeleton-uw_Z5BhXho-Fe94Hlww0TQ==/oat/arm64/base.vdex (org.godotengine.godot.gl.GLSurfaceView$GLThread.run+44)
+12-13 11:01:53.958 F/DEBUG   (15668):       #17 pc 000000000036bd94  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+612) (BuildId: 5b5573fcb434f013d5070b0d22a45e52)
+12-13 11:01:53.958 F/DEBUG   (15668):       #18 pc 00000000003a7cb8  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+136) (BuildId: 5b5573fcb434f013d5070b0d
+12-13 11:01:53.958 F/DEBUG   (15668):       #19 pc 000000000054825c  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1004) (BuildId: 5b5573fcb434f013d5070b0d22a45e52)
+12-13 11:01:53.958 F/DEBUG   (15668):       #20 pc 000000000006b6e8  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: c9ff3e86a9eadb1371452e5329642237)
+12-13 11:01:53.958 F/DEBUG   (15668):       #21 pc 000000000005e998  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: c9ff3e86a9eadb1371452e5329642237)
