@@ -1,0 +1,17 @@
+completed 
+form: tablet, canvas (1684.0, 1000.0), unit 1.000, phase planner
+ok    a world exists
+METRIC planner open: select_domain_mode 45 ms, view.open 119 ms, first frame after 36 ms
+METRIC planner open parts (ms): { "_refresh_route_choice": 0.748, "_rebuild_party_form": 25.547, "_tool_options_journey": 2.791, "_compute": 4.991, "show_journey": 4.188 }
+ok    the planner offers the crosshair
+ok    the crosshair mode is on
+METRIC crosshair bar [P: (522.0, 848.0), S: (640.0, 140.0)], add [P: (744.0, 882.0), S: (408.0, 44.0)], foot 1000, view (1684.0, 1000.0), unit 1.000
+ok    the bar is on the screen  -- [P: (522.0, 848.0), S: (640.0, 140.0)]
+METRIC diag: bar after a fresh _fit_bar [P: (522.0, 848.0), S: (640.0, 140.0)]; crosshair layer [P: (0.0, 0.0), S: (1684.0, 1000.0)]; pill reserve 0; bottom inset 0
+RECT crosshair 522 848 640 140 of 1684 1000
+RECT crosshair_two 522 848 640 140 of 1684 1000
+ok    Commit journey made a route and reopened the planner  -- 1
+ok    the stage matrix has a mode menu
+METRIC diag: stage picked 1; mode menu fitted false, under the centre panel true, path /root/App/@VBoxContainer@3/@HBoxContainer@32/@PanelContainer@109/@Control@108/@Control@8781/@VBoxContainer@8782/@HBoxContainer@8821/@PanelContainer@8827/@ScrollContainer@8830/@VBoxContainer@8831/@MarginContainer@19306/@GridContainer@19305/@OptionButton@19318
+METRIC mode popup visible true font 14 v_sep 26 row 44 px, popup [P: (846.0, 667.0), S: (224.0, 256.0)]
+checks 6, fails 0

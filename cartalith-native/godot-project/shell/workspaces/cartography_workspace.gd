@@ -1076,7 +1076,10 @@ func context_actions(req: Dictionary) -> Array:
 				_rebuild_label_panel()})
 		## `LABEL_MANAGER_SCOPE.md` Q1 and 4.6 ("opened from ... a label's context card"; the verifier's defect D8): the
 		## manager opens with this label's row selected and in view. Its key is the manager's `h:<label_list index>`.
-		rows.append({"id": "carto.label_manager", "label": "Label manager…", "section": "object",
+		## `chip` 2 (after the note's 1): the phone's hold card leads with it, so the manager is on the card at `peek`; before,
+		## the four chips were Note, Rename, Move and Edit text and the manager was only in the `half` list (6T passes
+		## 2026-12-12 and 2026-12-13, finding 5: "has no Label manager… item").
+		rows.append({"id": "carto.label_manager", "label": "Label manager…", "section": "object", "chip": 2,
 			"enabled": true, "callable": func() -> void:
 				var lm = app.open_label_manager()
 				if lm != null:

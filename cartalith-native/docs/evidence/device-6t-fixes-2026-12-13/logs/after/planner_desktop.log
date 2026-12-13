@@ -1,0 +1,7 @@
+completed 
+form: desktop, canvas (1600.0, 900.0), unit 1.000, phase planner
+ok    a world exists
+METRIC planner open: select_domain_mode 0 ms, view.open 90 ms, first frame after 40 ms
+METRIC planner open parts (ms): { "_refresh_route_choice": 0.784, "_rebuild_party_form": 22.587, "_tool_options_journey": 4.197, "_compute": 1.009, "show_journey": 6.44 }
+desktop: the planner is a window and the crosshair is not offered; nothing more in this phase
+checks 1, fails 0

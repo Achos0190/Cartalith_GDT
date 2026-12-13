@@ -1,0 +1,55 @@
+completed 
+ok    the world generated
+ok    a route is offered a river stretch
+ok    the new journey took civ.jp_hull_table_io
+ok    a plan carrying the rule (hull_pax_io)
+reveal: the wheel did not scroll 6785/@HBoxContainer@26806/@SpinBox@26805; setting scroll_vertical
+party-field candidate 6785/@HBoxContainer@26806/@SpinBox@26805 rect [P: (232.0, 437.0), S: (169.0, 54.0)], hovered 8/@HBoxContainer@13611/@SpinBox@13614/@SpinBoxLineEdit@13612
+party-field candidate 3608/@HBoxContainer@13611/@SpinBox@13614 rect [P: (166.0, 463.0), S: (246.0, 48.0)], hovered 8/@HBoxContainer@13611/@SpinBox@13614/@SpinBoxLineEdit@13612
+group size field rect [P: (166.0, 463.0), S: (246.0, 48.0)], window (450, 975)
+attempt 0: group size field /root/App/@Control@3/@PanelContainer@220/@VBoxContainer@202/@ScrollContainer@219/@VBoxContainer@218/@VBoxContainer@8874/@VBoxContainer@8879/@MarginContainer@13609/@VBoxContainer@13608/@HBoxContainer@13611/@SpinBox@13614 -> text '20' value 20.0, plan group_size 20 (typed 20)
+ok    the Group size field takes 20 by typing
+reveal: the wheel did not scroll @HBoxContainer@28599/@OptionButton@28610; setting scroll_vertical
+reachable? 8592/@HBoxContainer@28599/@OptionButton@28610 (OptionButton) rect [P: (166.0, 196.0), S: (264.0, 48.0)] hovered 8592/@HBoxContainer@28599/@OptionButton@28610
+menu click 0 on @HBoxContainer@28599/@OptionButton@28610: popup row found
+party 20 popup row: ["â˜… Longship Â· 0.3 d Â· draft 0.8 m", false, ""]  recommended=Longship
+ok    party 20: the Longship row is an enabled menu item  -- ["â˜… Longship Â· 0.3 d Â· draft 0.8 m", false, ""]
+ok    party 20: the Longship is the recommended (fastest fitting) hull  -- Longship
+reveal: the wheel did not scroll 8592/@HFlowContainer@28611/@Button@28612; setting scroll_vertical
+reachable? ner@28592/@HFlowContainer@28611/@Button@28612 (Button) rect [P: (14.0, 438.0), S: (115.0, 52.0)] hovered ner@28592/@HFlowContainer@28611/@Button@28612
+ok    a 'use river' button is drawn
+ok    the accepted leg sails the Longship
+party-field candidate 8967/@HBoxContainer@28988/@SpinBox@28987 rect [P: (232.0, 437.0), S: (169.0, 54.0)], hovered 8/@HBoxContainer@13611/@SpinBox@13614/@SpinBoxLineEdit@13612
+party-field candidate 3608/@HBoxContainer@13611/@SpinBox@13614 rect [P: (166.0, 463.0), S: (246.0, 48.0)], hovered 8/@HBoxContainer@13611/@SpinBox@13614/@SpinBoxLineEdit@13612
+group size field rect [P: (166.0, 463.0), S: (246.0, 48.0)], window (450, 975)
+attempt 0: group size field /root/App/@Control@3/@PanelContainer@220/@VBoxContainer@202/@ScrollContainer@219/@VBoxContainer@218/@VBoxContainer@8874/@VBoxContainer@8879/@MarginContainer@13609/@VBoxContainer@13608/@HBoxContainer@13611/@SpinBox@13614 -> text '50' value 50.0, plan group_size 50 (typed 50)
+ok    the Group size field takes 50 by typing
+ok    the journey still plans after the party grew
+ok    the accepted leg STILL sails the Longship (a saved choice is not silently changed)
+ok    the applied leg reports the Longship  -- 1
+reveal: the wheel did not scroll @HBoxContainer@30439/@OptionButton@30450; setting scroll_vertical
+reachable? 0433/@HBoxContainer@30439/@OptionButton@30450 (OptionButton) rect [P: (166.0, 196.0), S: (264.0, 48.0)] hovered 0433/@HBoxContainer@30439/@OptionButton@30450
+menu click 0 on @HBoxContainer@30439/@OptionButton@30450: popup row found
+party 50, applied leg's menu row: ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+ok    party 50: the applied leg's menu shows the Longship disabled with the reason  -- ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+reveal: the wheel did not scroll 0433/@HFlowContainer@30451/@Button@30452; setting scroll_vertical
+reachable? ner@30433/@HFlowContainer@30451/@Button@30452 (Button) rect [P: (14.0, 438.0), S: (143.0, 52.0)] hovered ner@30433/@HFlowContainer@30451/@Button@30452
+ok    the leg is removed (walk instead)
+ok    an offer is back
+reveal: the wheel did not scroll @HBoxContainer@31363/@OptionButton@31374; setting scroll_vertical
+reachable? 1356/@HBoxContainer@31363/@OptionButton@31374 (OptionButton) rect [P: (166.0, 196.0), S: (264.0, 48.0)] hovered 1356/@HBoxContainer@31363/@OptionButton@31374
+menu click 0 on @HBoxContainer@31363/@OptionButton@31374: popup row found
+party 50 popup row: ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]  recommended=Flatboat
+ok    party 50: the Longship row is disabled and reads cannot  -- ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+ok    party 50: the reason names the party and the range  -- ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+ok    party 50: the recommendation is not the Longship  -- Flatboat
+party-field candidate 0871/@HBoxContainer@30892/@SpinBox@30891 rect [P: (232.0, 437.0), S: (169.0, 54.0)], hovered 8/@HBoxContainer@13611/@SpinBox@13614/@SpinBoxLineEdit@13612
+party-field candidate 3608/@HBoxContainer@13611/@SpinBox@13614 rect [P: (166.0, 463.0), S: (246.0, 48.0)], hovered 8/@HBoxContainer@13611/@SpinBox@13614/@SpinBoxLineEdit@13612
+group size field rect [P: (166.0, 463.0), S: (246.0, 48.0)], window (450, 975)
+attempt 0: group size field /root/App/@Control@3/@PanelContainer@220/@VBoxContainer@202/@ScrollContainer@219/@VBoxContainer@218/@VBoxContainer@8874/@VBoxContainer@8879/@MarginContainer@13609/@VBoxContainer@13608/@HBoxContainer@13611/@SpinBox@13614 -> text '4' value 4.0, plan group_size 4 (typed 4)
+ok    the Group size field takes 4 by typing
+reveal: the wheel did not scroll @HBoxContainer@32220/@OptionButton@32231; setting scroll_vertical
+reachable? 2213/@HBoxContainer@32220/@OptionButton@32231 (OptionButton) rect [P: (166.0, 196.0), S: (264.0, 48.0)] hovered 2213/@HBoxContainer@32220/@OptionButton@32231
+menu click 0 on @HBoxContainer@32220/@OptionButton@32231: popup row found
+party 4 popup row: ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+ok    party 4: the Longship row is disabled with the reason  -- ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]

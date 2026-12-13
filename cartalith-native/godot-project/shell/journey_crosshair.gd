@@ -72,6 +72,23 @@ func setup(a: DccApp, b: EngineBridge, p: Node) -> void:
 	visible = false
 	name = "JourneyCrosshair"
 	_build_bar()
+	## 6T pass 2026-12-13 (defect 3): on the phone the bar was drawn at desktop size (its 13 px type and 44 px buttons in
+	## physical px) and over the bottom nav. This control is a child of the app, outside every `phone_fit()` walk, so it
+	## asks for the walk itself (type and tap floor in the phone's unit) and `_fit_bar()` lifts it over the bottom chrome.
+	if _phone():
+		app.phone_fit(_bar, app.phone_scale())
+		app.phone_insets_changed.connect(_fit_bar)
+
+
+## True on the phone composition (the app's `is_phone()`); the bar is sized and lifted in the phone's unit there.
+func _phone() -> bool:
+	return app != null and app.has_method("is_phone") and app.is_phone()
+
+
+## The phone's unit (physical px per authored px), 1.0 elsewhere. Scales the bar's paint, gaps and gutter, which
+## `phone_fit()` does not reach (stylebox margins, container separations, offsets).
+func _unit() -> float:
+	return app.phone_scale() if _phone() else 1.0
 
 
 ## Builds the bottom bar: a readout above two rows of buttons (Undo last and Add waypoint; Cancel and Commit journey),
@@ -83,8 +100,9 @@ func _build_bar() -> void:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = DccTheme.c("bg")
 	sb.bg_color.a = 0.94
-	sb.set_corner_radius_all(14)
-	sb.set_content_margin_all(10)
+	var u := _unit()
+	sb.set_corner_radius_all(int(round(14 * u)))
+	sb.set_content_margin_all(round(10 * u))
 	sb.border_color = DccTheme.c("accent")
 	sb.set_border_width_all(1)
 	_bar.add_theme_stylebox_override("panel", sb)
@@ -100,7 +118,7 @@ func _build_bar() -> void:
 	add_child(_bar)
 	resized.connect(_fit_bar)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
+	col.add_theme_constant_override("separation", int(round(8 * u)))
 	_bar.add_child(col)
 	_readout = DccTheme.label("", "text", DccTheme.FS_BODY)
 	_readout.name = "CrosshairReadout"
@@ -108,13 +126,13 @@ func _build_bar() -> void:
 	_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_readout)
 	var r1 := HBoxContainer.new()
-	r1.add_theme_constant_override("separation", 8)
+	r1.add_theme_constant_override("separation", int(round(8 * u)))
 	col.add_child(r1)
 	_btn_undo = _mk(r1, "Undo last", "CrosshairUndo", _undo)
 	_btn_add = _mk(r1, "Add waypoint", "CrosshairAdd", _add)
 	_btn_add.size_flags_stretch_ratio = 2.0
 	var r2 := HBoxContainer.new()
-	r2.add_theme_constant_override("separation", 8)
+	r2.add_theme_constant_override("separation", int(round(8 * u)))
 	col.add_child(r2)
 	_btn_cancel = _mk(r2, "Cancel", "CrosshairCancel", cancel)
 	_btn_commit = _mk(r2, "Commit journey", "CrosshairCommit", _commit)
@@ -122,13 +140,21 @@ func _build_bar() -> void:
 
 
 ## The bar spans the screen less a 12 px gutter on a phone and is capped at `BAR_MAX_W` and centred on a wide window (a
-## tablet's full-width bar would put the buttons beyond a thumb's reach).
+## tablet's full-width bar would put the buttons beyond a thumb's reach). Gutter and cap are in the phone's unit there.
+## On the phone its foot also clears the bottom chrome: the nav, the timeline, the tool sheet at its detent and the
+## armed-tool strip (`phone_content_insets()["bottom"]` plus `phone_tool_pill_reserve()`, the same lift the zoom row takes);
+## re-run on every `phone_insets_changed`. Off the phone the foot is the 12 px gutter, as before.
 func _fit_bar() -> void:
 	if _bar == null or size.x <= 0.0:
 		return
-	var w := minf(size.x - 24.0, BAR_MAX_W)
+	var u := _unit()
+	var w := minf(size.x - 24.0 * u, BAR_MAX_W * u)
 	_bar.offset_left = -w * 0.5
 	_bar.offset_right = w * 0.5
+	var lift := 0.0
+	if _phone():
+		lift = float(app.phone_content_insets()["bottom"]) + float(app.phone_tool_pill_reserve())
+	_bar.offset_bottom = -12.0 * u - lift
 
 
 ## Makes one bar button with the larger of `MIN_BTN` and the theme's button floor as its height, no focus, expanding
@@ -154,7 +180,12 @@ func begin(reset: bool = true) -> void:
 	_active = true
 	visible = true
 	app.arm_tool("inspect")
-	## Armed Inspect hides the planner's panels; on the phone it also closes the dock sheet the planner raised.
+	## Armed Inspect hides the planner's panels and closes the dock sheet the planner raised. On the phone the domain
+	## sheet (CIVIL) stayed at the detent it had, half or full, over the map's centre, so the crosshair's point was
+	## under it until it was lowered by hand (6T pass 2026-12-13, `f06_crosshair`): it is lowered to its peek strip
+	## here. Never closes the sheet outright; the peek strip is the map's resting state on the phone.
+	if _phone() and not app._phone_sheet_peeked():
+		app._set_phone_detent("peek")
 	_fit_bar()
 	_refresh()
 	queue_redraw()

@@ -859,12 +859,23 @@ impl LinkStore {
         self.snapshots.insert(snapshot_key(entity_key, radius), rel.to_string());
     }
 
-    /// Registers a vault, returning its id. Re-connecting a vault with the
-    /// same display name is idempotent.
+    /// Registers a vault, returning its id, and puts it **first**. Re-connecting a vault with the same
+    /// display name is idempotent (one entry, the same id).
+    ///
+    /// First, because every reader that means "the vault in use" reads `vaults.first()` (`vault_info`'s name, the
+    /// timeline decisions' vault id, the export heading). Pushed to the end, a vault connected while an earlier one
+    /// was still registered (a device-local store remembers a folder that is gone) was never first: the vault window
+    /// named the old vault over the new folder's address and the timeline scan asked the old, unbound one, so the
+    /// "vault timelines new" badge never came until a relaunch (6T pass 2026-12-13, defects 5 and 6). Must never
+    /// drop or duplicate an entry: links name their vault by id, so every registered vault stays.
     pub fn add_vault(&mut self, display_name: &str) -> String {
         let v = VaultRef::new(display_name);
-        if self.vault(&v.id).is_none() {
-            self.vaults.push(v.clone());
+        match self.vaults.iter().position(|e| e.id == v.id) {
+            Some(i) => {
+                let e = self.vaults.remove(i);
+                self.vaults.insert(0, e);
+            }
+            None => self.vaults.insert(0, v.clone()),
         }
         v.id
     }
@@ -1027,6 +1038,22 @@ mod tests {
             edited_text: None,
             imported_data: ImportedData::default(),
         }
+    }
+
+    /// Protects (6T pass 2026-12-13, defects 5 and 6): the vault connected last is `vaults[0]`, the one every
+    /// `first()` reader takes for the vault in use, whether it is new or was registered before, and re-connecting
+    /// keeps one entry per vault. Before the fix a second vault was pushed behind a stale first one.
+    #[test]
+    fn the_vault_connected_last_is_first() {
+        let mut s = LinkStore::default();
+        let old = s.add_vault("CartalithScratchVault12");
+        let new = s.add_vault("CartalithScratchVault13");
+        assert_eq!(s.vaults[0].display_name, "CartalithScratchVault13");
+        assert_eq!(s.vaults[0].id, new);
+        assert_eq!(s.vaults.len(), 2, "the old vault stays registered: links name it by id");
+        assert_eq!(s.add_vault("CartalithScratchVault12"), old);
+        assert_eq!(s.vaults[0].display_name, "CartalithScratchVault12", "re-connecting an old vault puts it first again");
+        assert_eq!(s.vaults.len(), 2, "re-connecting adds no second entry");
     }
 
     /// Protects: a store with a vault and a link round-trips through

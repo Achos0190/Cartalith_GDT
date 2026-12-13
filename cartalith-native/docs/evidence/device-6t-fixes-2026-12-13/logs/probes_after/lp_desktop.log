@@ -1,0 +1,51 @@
+completed 
+ok    the world generated
+ok    a route is offered a river stretch
+ok    the new journey took civ.jp_hull_table_io
+ok    a plan carrying the rule (hull_pax_io)
+party-field candidate 2002/@HBoxContainer@12005/@SpinBox@12008 rect [P: (282.0, 392.0), S: (254.0, 24.0)], hovered 2/@HBoxContainer@12005/@SpinBox@12008/@SpinBoxLineEdit@12006
+group size field rect [P: (282.0, 392.0), S: (254.0, 24.0)], window (1600, 900)
+attempt 0: group size field /root/App/PlannerWindow/@VBoxContainer@8265/PlannerBody/PlannerLeftScroll/PlannerLeft/@VBoxContainer@8200/@VBoxContainer@8205/@MarginContainer@12003/@VBoxContainer@12002/@HBoxContainer@12005/@SpinBox@12008 -> text '20' value 20.0, plan group_size 20 (typed 20)
+ok    the Group size field takes 20 by typing
+reachable? 0772/@HBoxContainer@20779/@OptionButton@20790 (OptionButton) rect [P: (1168.0, 191.0), S: (282.0, 24.0)] hovered 0772/@HBoxContainer@20779/@OptionButton@20790
+menu click 0 on @HBoxContainer@20779/@OptionButton@20790: popup row found
+party 20 popup row: ["â˜… Longship Â· 0.3 d Â· draft 0.8 m", false, ""]  recommended=Longship
+ok    party 20: the Longship row is an enabled menu item  -- ["â˜… Longship Â· 0.3 d Â· draft 0.8 m", false, ""]
+ok    party 20: the Longship is the recommended (fastest fitting) hull  -- Longship
+reachable? ner@20772/@HFlowContainer@20791/@Button@20792 (Button) rect [P: (1028.0, 217.0), S: (96.0, 26.0)] hovered ner@20772/@HFlowContainer@20791/@Button@20792
+ok    a 'use river' button is drawn
+ok    the accepted leg sails the Longship
+party-field candidate 2002/@HBoxContainer@12005/@SpinBox@12008 rect [P: (282.0, 392.0), S: (254.0, 24.0)], hovered 2/@HBoxContainer@12005/@SpinBox@12008/@SpinBoxLineEdit@12006
+group size field rect [P: (282.0, 392.0), S: (254.0, 24.0)], window (1600, 900)
+attempt 0: group size field /root/App/PlannerWindow/@VBoxContainer@8265/PlannerBody/PlannerLeftScroll/PlannerLeft/@VBoxContainer@8200/@VBoxContainer@8205/@MarginContainer@12003/@VBoxContainer@12002/@HBoxContainer@12005/@SpinBox@12008 -> text '20' value 20.0, plan group_size 20 (typed 50)
+party-field candidate 2002/@HBoxContainer@12005/@SpinBox@12008 rect [P: (282.0, 392.0), S: (254.0, 24.0)], hovered 2/@HBoxContainer@12005/@SpinBox@12008/@SpinBoxLineEdit@12006
+group size field rect [P: (282.0, 392.0), S: (254.0, 24.0)], window (1600, 900)
+attempt 1: group size field /root/App/PlannerWindow/@VBoxContainer@8265/PlannerBody/PlannerLeftScroll/PlannerLeft/@VBoxContainer@8200/@VBoxContainer@8205/@MarginContainer@12003/@VBoxContainer@12002/@HBoxContainer@12005/@SpinBox@12008 -> text '50' value 50.0, plan group_size 50 (typed 50)
+ok    the Group size field takes 50 by typing
+ok    the journey still plans after the party grew
+ok    the accepted leg STILL sails the Longship (a saved choice is not silently changed)
+ok    the applied leg reports the Longship  -- 1
+reachable? 2455/@HBoxContainer@22461/@OptionButton@22472 (OptionButton) rect [P: (1156.0, 162.0), S: (294.0, 24.0)] hovered 2455/@HBoxContainer@22461/@OptionButton@22472
+menu click 0 on @HBoxContainer@22461/@OptionButton@22472: popup row found
+party 50, applied leg's menu row: ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+ok    party 50: the applied leg's menu shows the Longship disabled with the reason  -- ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+reachable? ner@22455/@HFlowContainer@22473/@Button@22474 (Button) rect [P: (1016.0, 265.0), S: (119.0, 26.0)] hovered ner@22455/@HFlowContainer@22473/@Button@22474
+ok    the leg is removed (walk instead)
+ok    an offer is back
+reachable? 3296/@HBoxContainer@23303/@OptionButton@23314 (OptionButton) rect [P: (1156.0, 191.0), S: (294.0, 24.0)] hovered 3296/@HBoxContainer@23303/@OptionButton@23314
+menu click 0 on @HBoxContainer@23303/@OptionButton@23314: popup row found
+party 50 popup row: ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]  recommended=Flatboat
+ok    party 50: the Longship row is disabled and reads cannot  -- ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+ok    party 50: the reason names the party and the range  -- ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 50: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+ok    party 50: the recommendation is not the Longship  -- Flatboat
+party-field candidate 2002/@HBoxContainer@12005/@SpinBox@12008 rect [P: (282.0, 392.0), S: (254.0, 24.0)], hovered 2/@HBoxContainer@12005/@SpinBox@12008/@SpinBoxLineEdit@12006
+group size field rect [P: (282.0, 392.0), S: (254.0, 24.0)], window (1600, 900)
+attempt 0: group size field /root/App/PlannerWindow/@VBoxContainer@8265/PlannerBody/PlannerLeftScroll/PlannerLeft/@VBoxContainer@8200/@VBoxContainer@8205/@MarginContainer@12003/@VBoxContainer@12002/@HBoxContainer@12005/@SpinBox@12008 -> text '50' value 50.0, plan group_size 50 (typed 4)
+party-field candidate 2002/@HBoxContainer@12005/@SpinBox@12008 rect [P: (282.0, 392.0), S: (254.0, 24.0)], hovered 2/@HBoxContainer@12005/@SpinBox@12008/@SpinBoxLineEdit@12006
+group size field rect [P: (282.0, 392.0), S: (254.0, 24.0)], window (1600, 900)
+attempt 1: group size field /root/App/PlannerWindow/@VBoxContainer@8265/PlannerBody/PlannerLeftScroll/PlannerLeft/@VBoxContainer@8200/@VBoxContainer@8205/@MarginContainer@12003/@VBoxContainer@12002/@HBoxContainer@12005/@SpinBox@12008 -> text '4' value 4.0, plan group_size 4 (typed 4)
+ok    the Group size field takes 4 by typing
+reachable? 4074/@HBoxContainer@24081/@OptionButton@24092 (OptionButton) rect [P: (1156.0, 191.0), S: (294.0, 24.0)] hovered 4074/@HBoxContainer@24081/@OptionButton@24092
+menu click 0 on @HBoxContainer@24081/@OptionButton@24092: popup row found
+party 4 popup row: ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]
+ok    party 4: the Longship row is disabled with the reason  -- ["Longship Â· cannot Â· draft 0.8 m", true, "not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it"]

@@ -67,6 +67,20 @@ static func tap_h() -> int:
 		return ceili(DccTheme.PHONE_TAP_MIN * DccTheme.phone_scale())
 	return DccTheme.role_px("btn_min_h")
 
+## The tap height INSIDE this prompt: 44 units on the phone, where the prompt is a content-scaled window
+## (`ChronosItems._open_prompt` gives it the phone's scale, so 44 units are 44 dp), and `tap_h()` elsewhere. `tap_h()`
+## itself is in physical px for the strip, which is not scaled; used here it would be scaled twice (about 115 dp).
+## 6T pass 2026-12-13 (defect 4): the prompt was drawn at desktop size on the phone, 150 dp wide with 5 dp text.
+## A button's height floor inside this prompt. Off the phone the larger of its own floor and `_tap()`. On the phone the
+## shell's factories (`DccWidgets.text_button`) have already set a floor in PHYSICAL px (44 dp x the phone's scale), which
+## this content-scaled window would scale a second time: the footer's "Leave the rest as they are" stood 115 dp tall and
+## pushed Done to 300 px (1080 x 2340 at 2.8125, 2026-12-13), so there the floor is `_tap()` units outright.
+static func _tap_floor(h: float) -> float:
+	return float(_tap()) if DccTheme.is_phone() else maxf(h, float(_tap()))
+
+static func _tap() -> int:
+	return DccTheme.PHONE_TAP_MIN if DccTheme.is_phone() else tap_h()
+
 ## `existing` is the strip's events (for the preview's filled marks); `bands`, `lo` and `hi` its period bands and track (the
 ## preview's shared axis).
 func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [], bands: Array = [], lo: int = 0, hi: int = 1) -> void:
@@ -81,6 +95,11 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [],
 	exclusive = false
 	# never wider than the screen it opens on: a content that asks for more wraps or clips inside, never off the edge
 	max_size = Vector2i(mini(760, int(shell.get_viewport_rect().size.x) - 16) if shell != null else 760, 620)
+	# The phone's prompt is content-scaled (`ChronosItems._open_prompt`) and `max_size` is in screen pixels, so 760 x 620
+	# held a 1080 px screen to 290 dp and wrapped each line to 115 dp (1080 x 2340 at 2.8125, 2026-12-13): there the cap is
+	# the screen less 8 px each side.
+	if shell != null and DccTheme.is_phone():
+		max_size = Vector2i(shell.get_viewport_rect().size) - Vector2i(16, 16)
 	name = "ChronosPrompt"
 	ok_button_text = "Done"
 	# AcceptDialog resets the minimum size of every Button in its own button row when its theme applies
@@ -158,7 +177,7 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [],
 	done.pressed.connect(func(): hide())
 	bulk.add_child(done)
 	for b in [keep_all, done]:
-		(b as Button).custom_minimum_size.y = maxf((b as Button).custom_minimum_size.y, float(tap_h()))
+		(b as Button).custom_minimum_size.y = _tap_floor((b as Button).custom_minimum_size.y)
 	_build_cards()
 
 ## Finding R8 (2026-12-12): the window was a fixed 760 x 560, so a short list left half of it empty. It is now as tall as its
@@ -170,7 +189,9 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [],
 func fit_to_list() -> void:
 	if _scroll == null or _cards == null or not is_inside_tree():
 		return
-	var cap := minf(420.0, _view_h() * 0.55)
+	## The list's cap is in this window's own units: the screen's height over the content scale (1 off the phone).
+	var k := maxf(content_scale_factor, 1.0)
+	var cap := minf(420.0, _view_h() / k * 0.55)
 	_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size().y, cap)
 	if not visible:
 		return
@@ -213,7 +234,7 @@ func _link(parent: Control, text: String, on_press: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
 	b.add_theme_color_override("font_color", DccTheme.c("accent"))
 	b.add_theme_color_override("font_hover_color", DccTheme.c("accent_hover"))
-	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, float(tap_h()))
+	b.custom_minimum_size.y = _tap_floor(b.custom_minimum_size.y)
 	return b
 
 ## The shell viewport's height, or 600 px (judgement, source not recorded) when there is no shell, used to cap the
@@ -273,7 +294,7 @@ func _verdict(c: Dictionary) -> String:
 	if bool(c.get("linked", false)):
 		return "already live on the timeline"
 	if c.has("year_min"):
-		return "%d–%d" % [int(c["year_min"]), int(c["year_max"])]
+		return "%d to %d" % [int(c["year_min"]), int(c["year_max"])]  ## "to", not a dash: "-300–-20" read as "-300--20" on the 6T (2026-12-13)
 	return ""
 
 ## Builds one timeline as a line (dot, name, private pill, count and verdict, chevron) and, when it is the open one, its
@@ -304,7 +325,7 @@ func _card(c: Dictionary) -> void:
 	line.flat = true
 	line.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	line.focus_mode = Control.FOCUS_NONE
-	line.custom_minimum_size.y = float(tap_h())
+	line.custom_minimum_size.y = float(_tap())
 	line.add_theme_font_override("font", DccTheme.mono(0, true))
 	line.add_theme_font_size_override("font_size", DccTheme.FS_BODY)
 	line.add_theme_color_override("font_color", DccTheme.c("text_bright"))
@@ -425,7 +446,7 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 		chip.focus_mode = Control.FOCUS_NONE
 		chip.add_theme_font_override("font", DccTheme.mono())
 		chip.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
-		chip.custom_minimum_size.y = float(tap_h())
+		chip.custom_minimum_size.y = float(_tap())
 		row.add_child(chip)
 		chips[w] = chip
 	var paint := func(lit: String):
@@ -440,13 +461,13 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 	box.add_child(pick)
 	var opt := OptionButton.new()
 	opt.name = "Entity"
-	opt.custom_minimum_size.y = float(tap_h())
+	opt.custom_minimum_size.y = float(_tap())
 	_fill_entities(opt, c)
 	pick.add_child(opt)
 	_entity_pick[key] = opt
 	var go := DccWidgets.chip(pick, "Apply", func(): pass, true)
 	go.name = "Apply"
-	go.custom_minimum_size.y = maxf(go.custom_minimum_size.y, float(tap_h()))
+	go.custom_minimum_size.y = _tap_floor(go.custom_minimum_size.y)
 	# the verdict sentence, then "More" as a link on the same line (`.c-meta` + `.lnk`)
 	var vrow := HFlowContainer.new()
 	vrow.name = "VerdictRow"
@@ -645,7 +666,7 @@ func _extras(box: VBoxContainer, c: Dictionary, key: String, stl: Label) -> void
 	found.name = "FoundCheck"
 	found.tooltip_text = "Compare the note's founding events with the chosen settlement's own founding year."
 	for bt in [resync, found]:
-		(bt as Button).custom_minimum_size.y = maxf((bt as Button).custom_minimum_size.y, float(tap_h()))
+		(bt as Button).custom_minimum_size.y = _tap_floor((bt as Button).custom_minimum_size.y)
 	resync.pressed.connect(func(): _show_resync(c, key, out, acts))
 	found.pressed.connect(func(): _show_founding(c, key, out, acts))
 
@@ -771,12 +792,12 @@ func _show_resync(c: Dictionary, key: String, out: Label, acts: Container) -> vo
 		cb.text = "take %s (%d)" % [g[0], g[1]]
 		cb.button_pressed = int(g[1]) > 0
 		cb.disabled = int(g[1]) == 0
-		cb.custom_minimum_size.y = float(tap_h())
+		cb.custom_minimum_size.y = float(_tap())
 		acts.add_child(cb)
 		takes[g[0]] = cb
 	var apply := DccWidgets.chip(acts, "Apply re-sync", func(): pass, true)
 	apply.name = "ApplyResync"
-	apply.custom_minimum_size.y = maxf(apply.custom_minimum_size.y, float(tap_h()))
+	apply.custom_minimum_size.y = _tap_floor(apply.custom_minimum_size.y)
 	apply.pressed.connect(func():
 		var got: Dictionary = b.world_gen.timeline_resync_apply(String(c["rel"]), String(c["form"]), int(c["ordinal"]), String(pk["kind"]), int(pk.get("id", 0)),
 			(takes["added"] as CheckBox).button_pressed, (takes["changed"] as CheckBox).button_pressed, (takes["removed"] as CheckBox).button_pressed)
@@ -788,7 +809,7 @@ func _show_resync(c: Dictionary, key: String, out: Label, acts: Container) -> vo
 		_clear(acts)
 		var undo := DccWidgets.segment(acts, "Undo re-sync", func(): pass)
 		undo.name = "UndoResync"
-		undo.custom_minimum_size.y = maxf(undo.custom_minimum_size.y, float(tap_h()))
+		undo.custom_minimum_size.y = _tap_floor(undo.custom_minimum_size.y)
 		undo.pressed.connect(func():
 			var u: Dictionary = b.world_gen.timeline_resync_undo(String(_resync_undo.get(key, "")))
 			out.text = "Re-sync undone." if bool(u.get("ok", false)) else "could not undo: %s" % String(u.get("error", ""))
@@ -837,7 +858,7 @@ func _show_founding(c: Dictionary, key: String, out: Label, acts: Container) -> 
 	var y := int(conflict["note_year"])
 	var set_btn := DccWidgets.chip(acts, "Set the settlement's founding year to %d" % y, func(): pass, true)
 	set_btn.name = "SetFounded"
-	set_btn.custom_minimum_size.y = maxf(set_btn.custom_minimum_size.y, float(tap_h()))
+	set_btn.custom_minimum_size.y = _tap_floor(set_btn.custom_minimum_size.y)
 	set_btn.pressed.connect(func():
 		var was: Dictionary = all[index]
 		if not b.civ_edit_settlement(index, {"founded": y}):
@@ -848,7 +869,7 @@ func _show_founding(c: Dictionary, key: String, out: Label, acts: Container) -> 
 		_clear(acts)
 		var undo := DccWidgets.segment(acts, "Undo founding year", func(): pass)
 		undo.name = "UndoFounded"
-		undo.custom_minimum_size.y = maxf(undo.custom_minimum_size.y, float(tap_h()))
+		undo.custom_minimum_size.y = _tap_floor(undo.custom_minimum_size.y)
 		undo.pressed.connect(func():
 			var u: Dictionary = _founded_undo.get(key, {})
 			if not u.is_empty():

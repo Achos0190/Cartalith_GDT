@@ -1,0 +1,16 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 43245ed7a6c1
+form: phone, canvas (1080.0, 2340.0), unit 2.621, phase exit
+ok    (1) the folder picker's callback is a plain method Callable, not a lambda  -- custom false
+ok    (1) the document picker's callback is a plain method Callable, not a lambda  -- custom false
+ok    (1) the folder pick reaches on_picked  -- ["content://x/tree/primary%3AV"]
+ok    (1) the pending pick is forgotten after the answer
+ok    (1) a cancel delivers nothing
+checks 5, fails 0
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

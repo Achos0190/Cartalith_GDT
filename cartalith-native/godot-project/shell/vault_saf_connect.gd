@@ -24,16 +24,46 @@ static func should_use_picker() -> bool:
 ## Raises Android's folder picker (`ACTION_OPEN_DOCUMENT_TREE` underneath). `on_picked(uri)` runs with the
 ## `content://` tree address; a cancel or an empty answer runs nothing. A picker that cannot be raised
 ## answers through `on_error(message)`, so it is never silent.
+##
+## **The callback handed to `DisplayServer` is a plain method `Callable` (`_on_dir_picked`), never a lambda**
+## (6T pass 2026-12-13, defect 1). Android's `DisplayServerAndroid` keeps the last picker callback in a member
+## until it is itself destroyed, which `Main::cleanup()` does after the GDScript language is gone. A lambda
+## `Callable` holds a reference to its script, so dropping it there ran `GDScript`'s destructor against a
+## freed `GDScriptLanguage`: every "Discard and exit" after a picker ended in `SIGSEGV` (`pthread_mutex_lock`
+## on a null singleton's mutex at offset 0x188, in the function that prints "orphaned lambdas becoming invalid
+## at destruction of script", read off `libgodot_android.so` build id 270121fe). A static method `Callable` names
+## the script by id only, so its late destruction touches nothing. `on_picked` waits in `_pending_pick`, a static
+## this script owns, which is released while the language is alive. Never pass a lambda, or a `bind()` of one,
+## to a `DisplayServer` callback.
 static func pick(title: String, on_picked: Callable, on_error: Callable) -> void:
+	_pending_pick = on_picked
 	var err := DisplayServer.file_dialog_show(title, "", "", false, DisplayServer.FILE_DIALOG_MODE_OPEN_DIR,
-		PackedStringArray(),
-		func(ok: bool, picked: PackedStringArray, _filter: int):
-			if not ok or picked.is_empty():
-				return
-			if on_picked.is_valid():
-				on_picked.call(String(picked[0])))
-	if err != OK and on_error.is_valid():
-		on_error.call("the Android folder picker could not be opened (error %d)" % err)
+		PackedStringArray(), picker_callback())
+	if err != OK:
+		_pending_pick = Callable()
+		if on_error.is_valid():
+			on_error.call("the Android folder picker could not be opened (error %d)" % err)
+
+
+## What `pick()` hands to `DisplayServer`: a standard (non-custom) `Callable` on this script, which
+## `tools/saf_exit_drive.gd` asserts; see `pick()` for why it must never be a lambda.
+static func picker_callback() -> Callable:
+	return _on_dir_picked
+
+
+## The `on_picked` of the pick in flight, waiting for the picker to answer. Emptied on every answer, so it
+## never outlives one pick.
+static var _pending_pick := Callable()
+
+
+## The picker's answer: a cancel or an empty answer runs nothing; a folder runs the `on_picked` `pick()` kept.
+static func _on_dir_picked(ok: bool, picked: PackedStringArray, _filter: int) -> void:
+	var on_picked := _pending_pick
+	_pending_pick = Callable()
+	if not ok or picked.is_empty():
+		return
+	if on_picked.is_valid():
+		on_picked.call(String(picked[0]))
 
 
 ## What to call an Android folder in the UI: the leaf of its decoded tree address (`.../tree/primary%3ADocuments%2FVault`

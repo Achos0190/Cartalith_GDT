@@ -1,0 +1,9 @@
+completed 
+form: desktop, canvas (1600.0, 900.0), unit 1.000, phase exit
+FAIL  (1) the folder picker's callback is a plain method Callable, not a lambda  -- custom true
+ok    (1) the document picker's callback is a plain method Callable, not a lambda  -- custom false
+ok    (1) the folder pick reaches on_picked  -- ["content://x/tree/primary%3AV"]
+ok    (1) the pending pick is forgotten after the answer
+ok    (1) a cancel delivers nothing
+checks 5, fails 1
+FAIL ctx.error: FAIL 1 of 5 checks

@@ -357,7 +357,18 @@ func _sync_sheet() -> void:
 				_set_level(1))
 		var vp := get_viewport_rect().size
 		if _compact:
-			_sheet.popup_centered(Vector2i(int(vp.x) - 16, int(vp.y * 0.78)))
+			## Fixed between the app bar and the bottom nav, never grown by its content (6T pass 2026-12-13, frame g08):
+			## an AcceptDialog wraps its controls by default, so when the "no Markdown vault" line appeared its wrapped
+			## height was added to the table's and the sheet grew down over the nav. With `wrap_controls` off the table
+			## (EXPAND_FILL) gives up the room instead. The 0.78 height is the earlier judgement, now capped by the chrome.
+			_sheet.wrap_controls = false
+			var top := 0.0
+			var bot := vp.y
+			if _shell != null and _shell.has_method("phone_nav_reserve"):
+				top = float(_shell.phone_content_insets()["top"])
+				bot = vp.y - float(_shell.phone_nav_reserve())
+			var h := minf(vp.y * 0.78, bot - top - 16.0)
+			_sheet.popup(Rect2i(8, int(top + (bot - top - h) * 0.5), int(vp.x) - 16, int(h)))
 		elif DccTheme.is_tablet():
 			_sheet.popup_centered(Vector2i(mini(int(vp.x) - 16, 560), int(vp.y * 0.78)))
 		else:
@@ -943,6 +954,17 @@ func _fill_table() -> void:
 			row.set_text(3, _source_word(d))
 			row.set_text(4, String(d.get("era", "")))
 	_tint_rows()
+	# The When column is as wide as its longest text, never narrower than the 92 px above: a fixed 92 px clipped a range's
+	# end on the phone, whose type is larger ("-150–" for "-150–-20", 6T pass 2026-12-13). Measured in the table's own font
+	# and size, plus the cell's margins (h_separation each side, and 8 px for the clip guard; judgement).
+	var f: Font = _table.get_theme_font("font")
+	var fsz: int = _table.get_theme_font_size("font_size")
+	var when_w := 0.0
+	var wi := root.get_first_child()
+	while wi != null:
+		when_w = maxf(when_w, f.get_string_size(wi.get_text(0), HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x)
+		wi = wi.get_next()
+	_table.set_column_custom_minimum_width(0, maxi(92, ceili(when_w) + 2 * _table.get_theme_constant("h_separation") + 8))
 	# open on the track, not on the world events listed before it (Ruling HF keeps their years, so they sort first; on the
 	# owner's world that was 222 rows before the first vault event): the first row on the track at the top, as the
 	# mockup's table starts at the track's first year
@@ -1148,7 +1170,7 @@ func _update_badge() -> void:
 	head.visible = head.get_children().any(func(n): return n != _spacer and (n as Control).visible)
 
 ## Opens the per-timeline prompt (`ChronosPrompt`) as a child of the shell, giving it the candidates, the change hook,
-## the events, the bands and the year range, centred, 760 px wide (420 on a phone; judgement, source not recorded) and as
+## the events, the bands and the year range, centred, 760 px wide (judgement, source not recorded; on a phone the screen less 16 px, content-scaled) and as
 ## tall as its lines (finding R8, 2026-12-12: a fixed 560 px left half the window empty under a short list; the prompt
 ## fits itself to its list, `ChronosPrompt.fit_to_list`, up to its cap).
 func _open_prompt() -> void:
@@ -1156,7 +1178,17 @@ func _open_prompt() -> void:
 	_shell.add_child(d)
 	var rng: Dictionary = _shell.tl_range()
 	d.setup(_shell, candidates(), _change_hook(_shell), _events, _bands, int(rng["min"]), int(rng["max"]))
-	d.popup_centered(Vector2i(760, 0) if not _shell.is_phone() else Vector2i(420, 0))
+	if _shell.is_phone():
+		## The phone's prompt is content-scaled by the phone's unit and spans the screen less 8 px each side: at a flat
+		## 420 px it was drawn at desktop size, 150 dp wide with 5 dp text (6T pass 2026-12-13, defect 4). Its own tap
+		## floor is in its units for that reason (`ChronosPrompt._tap`); `oversample` keeps the scaled text sharp.
+		d.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+		d.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+		d.content_scale_factor = _shell.phone_scale()
+		DccWidgets.oversample(d)
+		d.popup_centered(Vector2i(int(_shell.get_viewport_rect().size.x) - 16, 0))
+	else:
+		d.popup_centered(Vector2i(760, 0))
 	d.fit_to_list.call_deferred()
 
 ## The prompt's change callback. Made inside a STATIC function, so the lambda is bound to the script and to no ladder

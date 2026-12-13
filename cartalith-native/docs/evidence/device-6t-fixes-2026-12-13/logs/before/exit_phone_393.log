@@ -1,0 +1,5 @@
+completed 
+form: phone, canvas (393.0, 852.0), unit 1.000, phase exit
+FAIL  (1) the pickers hand over a static method Callable (picker_callback / saf_picker_callback exist)
+checks 1, fails 1
+FAIL ctx.error: FAIL 1 of 1 checks

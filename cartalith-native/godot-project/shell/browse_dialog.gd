@@ -198,26 +198,49 @@ static func _saf_choose_file(host: Node, dialog_title: String,
 	## anyway". The typed filter still opens selected, so the default view is
 	## the narrow one.
 	filters.append("*.* ; All files")
+	## The callback is a static method `Callable`, never a lambda, and what it needs waits in `_saf_pending`
+	## (6T pass 2026-12-13, defect 1): Android's `DisplayServer` keeps the last picker callback until
+	## `Main::cleanup()` destroys it after the GDScript language, and a lambda dropped there crashed every
+	## exit after a picker. `vault_saf_connect.gd`'s `pick()` carries the full account.
+	_saf_pending = {"host": host, "exts": exts, "start_dir": start_dir, "on_choose": on_choose}
 	var err := DisplayServer.file_dialog_show(dialog_title, start_dir, "", false,
-		DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, filters,
-		func(ok: bool, picked: PackedStringArray, _filter_index: int):
-			print("[saf] callback ok=%s n=%d %s" % [ok, picked.size(),
-				String(picked[0]) if not picked.is_empty() else ""])
-			if not ok or picked.is_empty():
-				return
-			var local := _saf_materialise(String(picked[0]), exts, start_dir)
-			if local == "":
-				_saf_say(host, "could not read the file that was picked")
-				return
-			if on_choose.is_valid():
-				on_choose.call(local))
+		DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, filters, saf_picker_callback())
 	if err != OK:
+		_saf_pending = {}
 		## Not silence: the picker failing to raise is indistinguishable from a
 		## dead button otherwise, and the in-shell browser is still a real
 		## answer for anything inside the app's own storage.
 		print("[saf] file_dialog_show refused (err %d) -- falling back" % err)
 		_spawn(host, dialog_title, PickKind.FILES, extensions, start_dir,
 			"the device picker was unavailable", on_choose)
+
+## What `_saf_choose_file()` hands to `DisplayServer`: a standard (non-custom) `Callable` on this script,
+## which `tools/saf_exit_drive.gd` asserts. Never a lambda; see `_saf_choose_file()`.
+static func saf_picker_callback() -> Callable:
+	return _saf_on_picked
+
+## The pick in flight (`host`, `exts`, `start_dir`, `on_choose`), emptied on every answer so it never outlives
+## one pick. A static the script owns, so its lambdas are released while the GDScript language is alive.
+static var _saf_pending := {}
+
+## The document picker's answer: a cancel or an empty answer runs nothing; a document is copied to a real
+## file (`_saf_materialise`) and handed to the `on_choose` that `_saf_choose_file()` kept.
+static func _saf_on_picked(ok: bool, picked: PackedStringArray, _filter_index: int) -> void:
+	var pend: Dictionary = _saf_pending
+	_saf_pending = {}
+	print("[saf] callback ok=%s n=%d %s" % [ok, picked.size(),
+		String(picked[0]) if not picked.is_empty() else ""])
+	if not ok or picked.is_empty() or pend.is_empty():
+		return
+	var local := _saf_materialise(String(picked[0]), pend["exts"], String(pend["start_dir"]))
+	if local == "":
+		var host = pend["host"]
+		if is_instance_valid(host):
+			_saf_say(host, "could not read the file that was picked")
+		return
+	var on_choose: Callable = pend["on_choose"]
+	if on_choose.is_valid():
+		on_choose.call(local)
 
 ## Copy a `content://` document to a real file and return that path.
 ##

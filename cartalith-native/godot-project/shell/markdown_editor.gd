@@ -1382,6 +1382,9 @@ func _refresh_undo_state() -> void:
 func set_read_only(why: String) -> void:
 	read_only = true
 	text_edit.editable = false
+	## The header said "EDITING" over a note nothing can write to (6T pass 2026-12-13): it says what the page is now.
+	if _title_label != null:
+		_title_label.text = _title_label.text.replace("EDITING  ", "READ-ONLY  ")
 	text_edit.add_theme_font_override("font", DccTheme.mono())
 	if _hl != null:
 		_hl.plain = true

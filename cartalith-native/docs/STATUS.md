@@ -1076,6 +1076,38 @@ real taps and keys, a scratch vault through the SAF handler over `tools/saf_fs_d
   control; a tap climbs), which draws plain ticks, not point or range shapes, by design; its frame shows the three
   markers and two imported ticks, as 599f9ec6 intended.
 
+### The 6T's 2026-12-13 defects, fixed off-device (2026-12-13)
+
+Evidence: `cartalith-native/docs/evidence/device-6t-fixes-2026-12-13/README.md`; drive `tools/sixt_fix_drive.gd` (the real
+shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8125, 393 x 852, desktop and tablet, before
+(`849d5f4b`, the build the 6T ran) and after. 18 shell mutants and 2 Rust mutants killed. No device was used.
+
+- **Exit crash (item 1), owed on the 6T:** the SAF pickers handed `DisplayServer` a lambda; one freed after GDScript is
+  finalized locks a null mutex. They now pass a static method Callable (`vault_saf_connect.gd::picker_callback`,
+  `browse_dialog.gd::saf_picker_callback`); the drive checks the Callable is standard, delivers a pick once and forgets it.
+- **Spin-box digits (item 2):** `DccShell.phone_fit` scales a `SpinBox`'s internal `LineEdit`, which its walk never
+  reached: Next seed and Group size 10 px against a 29 px label before, 26 px after.
+- **The phone journey planner (item 3):** the crosshair lowers the raised domain sheet to its peek strip
+  (`JourneyCrosshair.begin`); its bar is in the phone's unit and stands above the bottom chrome (`_fit_bar`); the centre
+  panel ends above the nav (`JourneyPlannerView._fit_center_to_chrome`, `DccShell.phone_nav_reserve`); a popup keeps the
+  phone's sizes through `DccWidgets.style_popup`'s restyle on open (meta `_dcc_phone_unit`) and the matrix is refit after
+  a stage pick; the timeline bar's resize and visibility now emit `phone_insets_changed`, so the zoom row clears the tool
+  strip after the planner closes (inset 468 held against 547 live before). Open time on the PC at 1080 x 2340:
+  `view.open` 426 ms median (422..761, 7 runs), desktop 90 ms; the 6T's 6 s is not reproduced and is owed on the device.
+- **The vault-timelines prompt (item 4):** content-scaled to the phone's unit, `max_size` lifted to the screen, its tap
+  floor in its own units (`ChronosPrompt._tap_floor`): 1 080 px wide and Done 44 dp tall, against 760 px and 301 px.
+- **The badge after a mid-session connect and the vault's name (items 5 and 6):** `LinkStore::add_vault` puts the vault
+  connected last first, the one every `vaults.first()` reader takes; `timelines_scan` answers "no vault is connected"
+  while the vault is unbound, which the shell's scan retries. The badge came 2.0 to 2.1 s after the connect (desktop, tablet, phone); the engine
+  and the vault window name the new vault. The Pad's "1. World Manifest" header is likely the same cause, owed on the Pad.
+- **The events sheet (item 7)** stays between the app bar and the nav (`ChronosItems._sync_sheet`, `wrap_controls` off):
+  4 219 px tall before. **Smaller (item 8):** L2's When column is sized from its text; the prompt prints "-300 to -20";
+  the read-only document's header reads "READ-ONLY".
+- **The label hold card (6T 2026-12-12, item 5):** Label manager… is among the first four chips
+  (`cartography_workspace.gd`, chip 2) and a swipe up on the peek header raises the full list with Delete label
+  (`phone_menu.gd::_on_peek_grab_input`); desktop and tablet cards unchanged.
+- Found: a sea lane's half card is 1 323 px wide on a 1 080 px phone (`_ctxphone_probe` leg R; filed).
+
 ### The right-button drag under the card, and the desktop town title's T2 (2026-12-13)
 
 - **Desktop right-button ring gesture through the card.** A still right-button hold opens the context card beside the

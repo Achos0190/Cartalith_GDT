@@ -548,6 +548,11 @@ func _build_peek_panel() -> PanelContainer:
 	hp.add_theme_constant_override("margin_top", _ps(2))
 	hp.add_theme_constant_override("margin_bottom", _ps(2))
 	hp.add_child(head)
+	## The header is a second grab strip (6T passes 2026-12-12 and 2026-12-13): the 14 dp handle above it was the only
+	## place a swipe raised the card, and a swipe on the title did nothing, so the rows past the four chips (a label's
+	## Delete, for one) were never found. A press here that does not move leaves the card where it is.
+	hp.mouse_filter = Control.MOUSE_FILTER_STOP
+	hp.gui_input.connect(_on_peek_grab_input.bind(hp))
 	col.add_child(hp)
 
 	## §8.1.2: "one horizontal row of up to four action chips" -- shown at
@@ -988,7 +993,10 @@ func _set_peek_detent(det: String, animate: bool = true) -> void:
 ## Positions are global `y`, the same reason that function gives: the panel's
 ## own origin moves as its height changes, so a local `y` would drift under a
 ## finger that has not moved.
-func _on_peek_grab_input(event: InputEvent) -> void:
+##
+## `src` is the control the event arrived at (the handle by default, the header when it is bound): positions are local to
+## it, so the global `y` is taken from its own origin.
+func _on_peek_grab_input(event: InputEvent, src: Control = null) -> void:
 	var press_state := 0
 	var moved := false
 	var local_y := 0.0
@@ -1010,7 +1018,7 @@ func _on_peek_grab_input(event: InputEvent) -> void:
 		local_y = (event as InputEventScreenDrag).position.y
 	else:
 		return
-	var gy: float = _peek_grab.global_position.y + local_y
+	var gy: float = (src if src != null else _peek_grab).global_position.y + local_y
 	if press_state == 1:
 		if _peek_tween != null and _peek_tween.is_valid():
 			_peek_tween.kill()

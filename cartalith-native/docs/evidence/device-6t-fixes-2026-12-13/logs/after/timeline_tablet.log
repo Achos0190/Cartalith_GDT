@@ -1,0 +1,29 @@
+completed 
+form: tablet, canvas (1684.0, 1000.0), unit 1.000, phase timeline
+ok    vault A connects
+ok    a world exists
+METRIC vault_info after generate: { "bound": false, "root": "", "display_name": "Scratch vault A", "vault_id": "vault_365dff0f0cc00c6e", "link_count": 0 }
+ok    L2 is open  -- 2
+ok    the no-vault line is shown  -- the consolidated timeline could not be written: no Markdown vault is connected on this device
+ok    vault B connects mid-session  -- { "ok": true, "error": "", "vault_id": "vault_365dfe0f0cc00abb" }
+METRIC vault_info after B: { "bound": true, "root": "C:/cw/6t_vault_b", "display_name": "Scratch vault B", "vault_id": "vault_365dfe0f0cc00abb", "link_count": 0 }
+ok    (6) the engine names the vault just connected (B), not the remembered one (A)  -- Scratch vault B
+METRIC badge after 2.0 s (seen true), attention 1
+ok    (5) a vault connected mid-session raises the 'vault timelines new' badge within 20 s, no relaunch
+RECT badge 14 737 1656 219 of 1684 1000
+METRIC vault window names: âœ“ Connected â€” Scratch vault B
+C:/cw/6t_vault_b | 
+ok    (6) the vault window names B and not A  -- âœ“ Connected â€” Scratch vault B
+C:/cw/6t_vault_b | 
+badge visible true text 'Â· 1 vault timeline new' rect [P: (672.0, 737.0), S: (172.0, 44.0)], attention 1, hovered /root/App/@VBoxContainer@3/@PanelContainer@131/@MarginContainer@130/@HBoxContainer@129/@VBoxContainer@13012/ChronosItems/LadderHead/TimelinesBadge
+ok    pressing the badge opens the prompt
+METRIC prompt [P: (462.0, 286.0), S: (760.0, 136.0)] scale 1.000, line height 44 px, view (1684.0, 1000.0)
+ok    the prompt stays on the screen  -- [P: (462.0, 286.0), S: (760.0, 136.0)]
+METRIC prompt range text ["2 events Â· -300 to -20"]
+ok    (8) the prompt prints the range as '-300 to -20'  -- ["2 events Â· -300 to -20"]
+ok    the range block imports  -- { "ok": true, "error": "", "added": [1, 2], "duplicates": 0, "undo": "{\"ids\":[1,2],\"prev\":null,\"key\":[\"vault_365dfe0f0cc00abb\",\"Ranges.md\",\"chronos\",0]}" }
+METRIC L2 When column 92 px, worst room 21.0 px for '-300â€“-20'
+ok    (8) L2's When column holds a range's whole text ('-300â€“-20')  -- 21.0 px for '-300â€“-20'
+RECT l2_range 570 216 544 656 of 1684 1000
+ok    (8) the read-only document's header does not say EDITING  -- READ-ONLY  _cartalith/Consolidated timeline.md
+checks 14, fails 0

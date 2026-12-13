@@ -1,0 +1,8 @@
+completed 
+form: tablet, canvas (1684.0, 1000.0), unit 1.000, phase spin
+ok    a world exists
+METRIC New World width field font 13
+ok    desktop/tablet: the New World width field's font is unchanged (10 desktop, 13 tablet)  -- 13
+ok    the planner's Group size field is found
+RECT spin_group 202 397 139 44 of 1684 1000
+checks 3, fails 0

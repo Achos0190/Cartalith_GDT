@@ -1,0 +1,6 @@
+completed 
+form: tablet, canvas (1684.0, 1000.0), unit 1.000, phase label
+ok    a world exists
+ok    a hand-placed label exists  -- 0
+ok    desktop/tablet card: Label managerâ€¦ and Delete label are both offered (unchanged)
+checks 3, fails 0

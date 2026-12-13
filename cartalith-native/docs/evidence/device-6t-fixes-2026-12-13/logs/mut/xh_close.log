@@ -1,0 +1,83 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build b1acf13af05b
+form: phone, canvas (1080.0, 2340.0), unit 2.621, phase planner
+ok    welcome: '+ NEW WORLD' pressed
+ok    welcome: 'CANCEL' pressed
+ok    a world exists
+METRIC planner open: select_domain_mode 22 ms, view.open 723 ms, first frame after 237 ms
+METRIC planner open parts (ms): { "_refresh_route_choice": 0.802, "_rebuild_party_form": 33.122, "_tool_options_journey": 6.58, "_compute": 5.349, "show_journey": 4.73, "phone_fit(centre, already fitted)": 0.253 }
+ok    the planner offers the crosshair
+ok    the crosshair mode is on
+FAIL  (3) the CIVIL sheet is closed in crosshair mode (the crosshair's point is on the open map)  -- left false right false dock false detent half
+METRIC crosshair bar [P: (31.4563, 460.5437), S: (1017.087, 362.0)], add [P: (392.4563, 545.5437), S: (630.0, 115.0)], foot 891, view (1080.0, 2340.0), unit 2.621
+ok    (3) the crosshair bar stands above the bottom chrome (nav, timeline, sheet, tool strip)  -- bar end 823, chrome top 891
+ok    (3) the bar's buttons are 44 dp tall  -- 115 px at 2.621 px/dp
+ok    (3) the bar's type is in the phone's unit  -- 31
+ok    the bar is on the screen  -- [P: (31.4563, 460.5437), S: (1017.087, 362.0)]
+METRIC diag: bar after a fresh _fit_bar [P: (31.4563, 497.5437), S: (1017.087, 362.0)]; crosshair layer [P: (0.0, 0.0), S: (1080.0, 2340.0)]; pill reserve 161; bottom inset 1288
+RECT crosshair 31 497 1017 362 of 1080 2340
+RECT crosshair_two 31 456 1017 403 of 1080 2340
+FAIL  Commit journey made a route and reopened the planner  -- 0
+METRIC centre panel [P: (0.0, 220.0), S: (1080.0, 1847.0)], nav top 2067, offset_bottom -273, parent [P: (0.0, 0.0), S: (1080.0, 2340.0)]
+ok    (3) the planner's centre panel ends above the bottom nav (no stage row under it)  -- panel end 2067, nav top 2067
+ok    (3) the centre panel starts under the app bar  -- [P: (0.0, 220.0), S: (1080.0, 1847.0)]
+FAIL  the stage matrix has a mode menu
+METRIC after close: zoom row [P: (694.0, 729.0), S: (515.0, 115.0)], tool strip [P: (31.0, 912.0), S: (1018.0, 135.0)], strip reserve 161, insets { "left": 0.0, "top": 220.0, "right": 0.0, "bottom": 1325.0, "scale": 2.62135922330097 }
+ok    (3) after the planner closes the zoom row clears the tool strip  -- zoom end 844, strip top 912
+METRIC diag: zoom row after a fresh set_safe_insets [P: (694.0, 766.0), S: (515.0, 115.0)], insets { "left": 0.0, "top": 220.0, "right": 0.0, "bottom": 1288.0, "scale": 2.62135922330097 }
+checks 15, fails 3
+FAIL ctx.error: FAIL 3 of 15 checks
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.7 s)
+[INFO cartalith-gen] [generate +0.7 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +1.4 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.6 s)
+[INFO cartalith-gen] [generate +1.4 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +2.1 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.7 s)
+[INFO cartalith-gen] [generate +2.1 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +2.1 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +2.2 s] civ: provinces (previous step 'civ: territory' took 0.1 s)
+[INFO cartalith-gen] [generate +2.2 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +2.2 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.1 s)
+[INFO cartalith-gen] [generate +2.2 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +2.2 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 2.2 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.3 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 247 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 667 ms on the main thread
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 16 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

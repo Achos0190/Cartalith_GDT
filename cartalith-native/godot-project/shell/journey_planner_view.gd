@@ -2596,6 +2596,18 @@ func _phone_refit() -> void:
 func _do_phone_refit() -> void:
 	if _phone and is_instance_valid(_center_panel):
 		app.phone_fit(_center_panel, app.phone_scale())
+		_fit_center_to_chrome()
+
+## Phone only: the centre panel stops under the app bar and above the bottom nav, the timeline and the gesture inset
+## (`phone_content_insets()["top"]`, `phone_nav_reserve()`), instead of filling `viewport_content`, which runs under both:
+## the matrix's last stage row was drawn below the bottom nav (6T pass 2026-12-13, `f16_bottom_strip_crop`). The tool
+## sheet is not reserved: it is dragged over the panel by design. Re-run on `phone_insets_changed` (rotation, the timeline
+## shown or hidden). Must never move the panel off the phone.
+func _fit_center_to_chrome() -> void:
+	if not _phone or not is_instance_valid(_center_panel):
+		return
+	_center_panel.offset_top = float(app.phone_content_insets()["top"])
+	_center_panel.offset_bottom = -app.phone_nav_reserve()
 
 ## `clip_text` + `OVERRUN_TRIM_ELLIPSIS` on a Label, **phone only**, with an
 ## explicit authored-px floor. Returned for chaining.
@@ -2633,6 +2645,8 @@ func _build_center_panel() -> void:
 	_center_panel = Control.new()
 	_center_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	app.viewport_content.add_child(_center_panel)
+	if _phone:
+		app.phone_insets_changed.connect(_fit_center_to_chrome)
 
 	if not _bound:
 		var note := DccTheme.label(
@@ -3280,6 +3294,9 @@ func _on_stage_clicked(idx: int, isolate: bool) -> void:
 	var plan: Dictionary = _last_result.get("plan", {}) if bool(_last_result.get("ok", false)) else {}
 	_rebuild_inspector(plan)
 	_rebuild_matrix(plan)
+	## Both rebuilt from fresh nodes, so the phone walk runs again: a stage picked on the spine left the matrix's mode and
+	## pace menus unfitted, their lists drawn at desktop size (6T pass 2026-12-13, `f19_mode_dd`).
+	_phone_refit()
 	# The trace group traces the SELECTED stage, so it follows the spine.
 	_refresh_side()
 	## OUTSTANDING_WORK.md row, re-derived 2026-09-20 -- `554d953`'s own

@@ -1101,6 +1101,15 @@ static func style_popup(popup: PopupMenu) -> void:
 	## Preferences > Text size: the two font sizes written above are the base ones, and this runs again on every open, so
 	## the factor is re-applied here or an opened menu would draw at 100 % (measured 2026-12-07: fs 11 under a 150 % factor).
 	_TextSize.apply(popup, _TextSize.factor)
+	## A popup `DccShell.phone_fit()` scaled keeps that scale through this re-style: it re-ran on the open and wrote the
+	## desktop 14 px rows back, so a planner stage matrix's mode list opened at desktop size on the phone (6T pass
+	## 2026-12-13, `f19_mode_dd`; 1080 x 2340: font 14, separation 26 after the fit had written 37 and 58). The same two
+	## writes as the fit's own `OptionButton` branch.
+	if popup.has_meta("_dcc_phone_unit"):
+		var pu := float(popup.get_meta("_dcc_phone_unit"))
+		popup.add_theme_constant_override("v_separation", int(round(22.0 * pu)))
+		if pu != 1.0:
+			popup.add_theme_font_size_override("font_size", maxi(1, int(round(popup.get_theme_font_size("font_size") * pu))))
 
 ## Ruling IY item 6 (owner, 2026-12-06): every popup's accelerator column reads "Ctrl+[", "Ctrl+=" and "Ctrl+-" as a
 ## keyboard prints them, where Godot prints its key names ("Ctrl+BracketLeft", "Ctrl+Equal", "Ctrl+Minus"). The engine has

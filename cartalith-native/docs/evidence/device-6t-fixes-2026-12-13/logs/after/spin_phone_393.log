@@ -1,0 +1,13 @@
+completed 
+form: phone, canvas (393.0, 852.0), unit 1.000, phase spin
+ok    a world exists
+ok    the WORLD dock carries the Next seed field
+METRIC Next seed field font 10 px, label font 11 px ('Next seed'), field rect [P: (154.0, 334.0), S: (201.0, 44.0)]
+ok    Next seed: the digits are at least 0.8 of the row label's size  -- field 10, label 11
+RECT spin_seed 154 334 219 44 of 393 852
+ok    Next seed takes typed digits  -- 777777.0
+ok    the planner's Group size field is found
+METRIC Group size field font 10 px, label font 11 px ('Group size'), field rect [P: (154.0, 210.0), S: (201.0, 44.0)]
+ok    Group size: the digits are at least 0.8 of the row label's size  -- field 10, label 11
+RECT spin_group 154 210 219 44 of 393 852
+checks 6, fails 0

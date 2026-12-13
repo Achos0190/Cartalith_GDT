@@ -1,0 +1,13 @@
+completed 
+form: phone, canvas (393.0, 852.0), unit 1.000, phase label
+ok    welcome: '+ NEW WORLD' pressed
+ok    welcome: 'CANCEL' pressed
+ok    a world exists
+ok    a hand-placed label exists  -- 0
+ok    the hold opened the card
+METRIC hold card chips ["Note", "Label managerâ€¦", "Rename â€œTestmarkâ€�â€¦", "Move â€œTestmarkâ€�"]
+ok    hold card: 'Label managerâ€¦' is a chip at peek  -- ["Note", "Label managerâ€¦", "Rename â€œTestmarkâ€�â€¦", "Move â€œTestmarkâ€�"]
+ok    hold card: a swipe up on the header raises it to the full list  -- half
+METRIC full rows ["Rename â€œTestmarkâ€�â€¦", "Move â€œTestmarkâ€�", "Edit text of â€œTestmarkâ€�â€¦", "Delete label â€œTestmarkâ€�", "Label managerâ€¦", "Noteâ€¦", "Add label hereâ€¦", "Stamp armed icon here", "View field â€º", "Style preset â€º", "Centre view here", "Measure from here", "Start export region here", "â˜† Bookmark"]
+ok    hold card: the full list carries Delete label  -- ["Rename â€œTestmarkâ€�â€¦", "Move â€œTestmarkâ€�", "Edit text of â€œTestmarkâ€�â€¦", "Delete label â€œTestmarkâ€�", "Label managerâ€¦", "Noteâ€¦", "Add label hereâ€¦", "Stamp armed icon here", "View field â€º", "Style preset â€º", "Centre view here", "Measure from here", "Start export region here", "â˜† Bookmark"]
+checks 8, fails 0

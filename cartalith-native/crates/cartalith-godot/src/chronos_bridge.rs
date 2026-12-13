@@ -129,7 +129,11 @@ impl WorldGen {
     /// offset rather than concluding "no timeline".
     #[func]
     fn timelines_scan(&self, offset: i64, max_reads: i64) -> VarDictionary {
-        let Some(vid) = self.ct_vault_id() else { return err("no vault is connected") };
+        // Unbound reads as "no vault" too, not only "none registered": a store that remembers a folder that is gone has a
+        // vault id and no binding, and the list below then failed with "no Markdown vault is connected on this device",
+        // which the shell's scan (`chronos_items.gd` `_start_scan`) took for a final error and never looked again, so a vault
+        // connected later raised no badge until a relaunch (6T pass 2026-12-13, defect 5). "no vault" is what it retries on.
+        let Some(vid) = self.ct_vault_id().filter(|_| self.vault.is_bound()) else { return err("no vault is connected") };
         let budget = if max_reads > 0 { max_reads as usize } else { 200 };
         let (scan, next) = match self.vault.scan_timelines(offset.max(0) as usize, budget) {
             Ok(x) => x,

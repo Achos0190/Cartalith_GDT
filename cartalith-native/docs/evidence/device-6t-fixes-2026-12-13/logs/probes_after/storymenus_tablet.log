@@ -1,0 +1,176 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build dfeba9f8f552
+ERROR: Couldn't open directory at path "C:/cw/6t_drive/appdata_pr/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1163)
+       [3] _refresh (res://shell/open_project_dialog.gd:1027)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5574)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2894)
+STORY form=tablet_2560x1600 touch=true
+STORY ok    menu bar titles are ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]  -- ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]
+STORY ok    no menu is titled Data any more  -- ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]
+STORY ok    menu 'File' is drawn inside the 2560px-wide window  -- rect=[P: (107.0, 0.0), S: (53.0, 51.0)] row=[P: (107.0, 0.0), S: (571.0, 51.0)]
+STORY ok    menu 'Edit' is drawn inside the 2560px-wide window  -- rect=[P: (160.0, 0.0), S: (55.0, 51.0)] row=[P: (107.0, 0.0), S: (571.0, 51.0)]
+STORY ok    menu 'Assets' is drawn inside the 2560px-wide window  -- rect=[P: (215.0, 0.0), S: (71.0, 51.0)] row=[P: (107.0, 0.0), S: (571.0, 51.0)]
+STORY ok    menu 'Records' is drawn inside the 2560px-wide window  -- rect=[P: (286.0, 0.0), S: (81.0, 51.0)] row=[P: (107.0, 0.0), S: (571.0, 51.0)]
+STORY ok    menu 'Story' is drawn inside the 2560px-wide window  -- rect=[P: (367.0, 0.0), S: (64.0, 51.0)] row=[P: (107.0, 0.0), S: (571.0, 51.0)]
+STORY ok    menu 'Preferences' is drawn inside the 2560px-wide window  -- rect=[P: (431.0, 0.0), S: (106.0, 51.0)] row=[P: (107.0, 0.0), S: (571.0, 51.0)]
+STORY ok    menu 'Window' is drawn inside the 2560px-wide window  -- rect=[P: (537.0, 0.0), S: (81.0, 51.0)] row=[P: (107.0, 0.0), S: (571.0, 51.0)]
+STORY ok    menu 'Help' is drawn inside the 2560px-wide window  -- rect=[P: (618.0, 0.0), S: (60.0, 51.0)] row=[P: (107.0, 0.0), S: (571.0, 51.0)]
+STORY ok    a Records menu exists
+STORY FAIL  Records' rows are the proposal's §3.2 list, in order (PC-9 signpost)  -- ["⧉ Data manager", "|RECORDS", "Factions…", "Places…", "Markdown vault…", "Browse & edit a note…", "Places without notes…", "World data tables…", "Name styles…", "Label manager…", "|RULES", "Settlement types…", "Generation rules…", "|TOWN LAYOUTS", "Check frozen towns…", "Re-lay all frozen towns…", "|SOURCES & VALIDATION", "Definitions"]
+STORY ok    File's row after New world… is Generate world  -- ["|WORLD", "New world…", "Generate world", "Reset generation parameters"]
+STORY ok    File ▸ Generate world is id 710 with Ctrl+R  -- idx=2
+STORY ok    File ▸ Export is a submenu (SM-3)
+STORY ok    File ▸ Import is a submenu (IA-3)
+STORY ok    Records has no Import ▸ or Sources & validation ▸ submenu (IA-3)
+STORY ok    every DataManagerWindow route row appears exactly once, and no engine-less route is listed (9 routes)  -- [{ 404: 1, 405: 1, 406: 1, 407: 1, 400: 1, 401: 1, 402: 1, 403: 1, 408: 1 }, []]
+STORY ok    route id 400+i carries ROUTES[i]'s label  -- []
+STORY ok    World has no Export ▸ submenu any more (SM-3)
+STORY FAIL  File ▸ Export's rows are the proposal's §3.1 list, in order  -- ["|FOR THE TABLE", "Player map…", "DM / full map…", "|SHARE", "Export map image…", "Print sheet (PDF)…", "|DATA", "Maps   tiles", "GIS / GeoJSON   .geojson", "World Data   map + atlas", "Assets   .zip"]
+STORY ok    Player map… carries Ctrl+Shift+E, rebindable
+STORY ok    Ctrl+Shift+E is used by exactly one row on the whole bar  -- [["File > Export > Player map…", 301989957]]
+STORY ok    Help ▸ Keyboard shortcuts lists Player map…
+STORY ok    VTT battle map (grid + walls)… is not in File ▸ Export (IA-3)
+STORY ok    Print sheet (PDF)… is in File ▸ Export and refused with no world (Ruling JV)  -- 5
+STORY ok    no world: Player / DM are refused with the No-world reason  -- No world yet. Generate or open one, then export it.
+STORY ok    closing File ▸ Export re-enables the preset rows for the keyboard
+STORY ok    Player map…'s tooltip says it hides whole layers, not DM-only items  -- The map image dialog with the players' preset: everything the map shows except Journey routes. This hides whole layers only -- nothing can be marked DM-only one place or label at a time yet, so a secret place on a shown layer still exports. Check the preview before sharing.
+STORY ok    Player map… with no world opens no dialog
+STORY ok    World ▸ Places without notes… is live (SM-5), id 731, with a tooltip  -- Opens the Markdown vault panel on the places that have no linked note -- settlements, provinces, continents or factions -- each with New from template… and Attach existing….
+STORY ok    Places… switches to CIVIL  -- civilization
+STORY ok    Records has no Timeline row or signpost and no row carries 722
+STORY ok    a Story menu exists
+STORY ok    Story's rows are the proposal's §3.3 list, in order  -- ["|TIME", "Timeline", "Political history of the selection", "Faction history…", "|JOURNEYS", "Journey planner", "Saved journeys…", "Travel library…", "|CONFLICTS & CAMPAIGNS", "Conflicts…", "Campaigns*", "|NOTES", "Note for the selection", "Places without notes is in Records", "Ask the assistant about the selection"]
+STORY ok    Story ▸ Saved journeys… is live with id 732 and a tooltip (SM-5/SM-6)  -- Lists every journey saved in this world (name, party, start year, length, mode); a row opens it in the Journey planner. Journeys are saved from the planner.
+STORY ok    Story ▸ Conflicts… is live with id 733 and a tooltip (SM-5/SM-6)  -- Lists every conflict in this world with its kind, years and sides, active or not in the Timeline cursor's year; a row selects it on the map and opens it in the right dock.
+STORY ok    Story ▸ Ask the assistant about the selection (LLM-3's id 901, PC-6's form) is enabled with a tooltip that names the Ask tab and says it is off until turned on  -- Opens the Context panel's Ask tab with the cursor in its input. One conversation lasts the session: it stays while you select other things, and New starts another. The chips above the input show what goes with your next message (the selection and the year), read when you press Send; tick Send: selection and year in Preferences ▸ Application ▸ Assistant to send them. Off until you turn the assistant on there; nothing is sent until then.
+STORY ok    Travel library left Records, the old World (SM-2 moved it to Story)
+STORY ok    Story ▸ Timeline accelerator is Ctrl+Shift+T  -- Ctrl+Shift+T
+STORY ok    Story ▸ Note for the selection accelerator is Ctrl+Shift+N  -- Ctrl+Shift+N
+STORY ok    Story ▸ Travel library… accelerator is Shift+L  -- Shift+L
+STORY ok    Story ▸ Journey planner accelerator is Shift+J  -- Shift+J
+STORY ok    id 723 is rebindable (went through _bind_accelerator)
+STORY ok    id 728 is rebindable (went through _bind_accelerator)
+STORY ok    id 726 is rebindable (went through _bind_accelerator)
+STORY ok    Ctrl+Shift+T is used by exactly one row on the whole bar  -- [["Story > Timeline", 301989972]]
+STORY ok    Ctrl+Shift+N is used by exactly one row on the whole bar  -- [["Story > Note for the selection", 301989966]]
+STORY ok    Ctrl+Shift+M is used by exactly one row on the whole bar  -- [["Window > Session mode", 301989965]]
+STORY ok    Ctrl+Shift+M is Window ▸ Session mode (SM-7), rebindable  -- [["Window > Session mode", 301989965]]
+STORY ok    Help ▸ Keyboard shortcuts lists Story ▸ Timeline  -- 38
+STORY ok    Help ▸ Keyboard shortcuts lists Story ▸ Note for the selection  -- 38
+STORY ok    Help ▸ Keyboard shortcuts lists Story ▸ Journey planner  -- 38
+STORY ok    no world: the place rows are disabled with a reason  -- No world yet. Generate or open one first.
+STORY ok    no world: the campaigns readout prints no count  -- Campaigns this year — no world
+STORY ok    closing Story re-enables the accelerator rows for the keyboard
+STORY ok    generating: the campaigns readout says so  -- Campaigns this year — generating
+STORY ok    generating: the place rows say a generation is running  -- A generation is running. The selection is read when it finishes.
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.2 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.6 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 572 ms on the main thread
+[INFO cartalith-gen] markers job: done
+STORY ok    the probe world has settlements  -- 217
+STORY ok    with a world: Player map… is enabled  -- The map image dialog with the players' preset: everything the map shows except Journey routes. This hides whole layers only -- nothing can be marked DM-only one place or label at a time yet, so a secret place on a shown layer still exports. Check the preview before sharing.
+STORY ok    player preset opens the dialog with switches { "rivers": true, "ways": true, "labels": true, "icons": true, "territory": true, "coast": true, "routes": false, "colour_paint": true }  -- visible=true got={ "rivers": true, "ways": true, "labels": true, "icons": true, "territory": true, "coast": true, "routes": false, "colour_paint": true } title=Export map image · Player map
+STORY SHOT C:/cw/6t_out/probes_after/sm_t/story_tablet_2560x1600_export_player.png
+STORY ok    dm preset opens the dialog with switches { "rivers": true, "ways": true, "labels": true, "icons": true, "territory": true, "coast": true, "routes": true, "colour_paint": true }  -- visible=true got={ "rivers": true, "ways": true, "labels": true, "icons": true, "territory": true, "coast": true, "routes": true, "colour_paint": true } title=Export map image · DM / full map
+STORY ok    Export map image… opens the dialog without a preset title  -- Export map image
+STORY ok    the CIVIL workspace provides the story rows
+STORY ok    card: Open in city viewer… replaces Open city layout  -- Open in city viewer…
+STORY ok    card: the one note row reads Note… / Open note, and civ.vault_note is gone  -- Note…
+STORY ok    card: Add event is in Place here  -- place
+STORY ok    card: Add event to timeline here ▸ Battle · Siege · Front · Arrow  -- ["Battle", "Siege", "Front", "Arrow"]
+STORY ok    card: Add event's tooltip names the gap (Q7)  -- Records a conflict at the Timeline cursor's year: a battle or a siege here, or a front or an arrow starting here. Only these four kinds can be recorded -- free timeline events (a founding, a coronation) have no store yet.
+STORY ok    Add event ▸ Battle records one battle at the cursor's year  -- 0 -> 1 { "id": 1, "name": "", "kind": "battle", "start_year": 0, "sides": [], "outcome": "", "points": [(138.5, 35.5)], "active": true }
+STORY ok    Add event ▸ Front arms the Conflict tool, kind front, first point placed  -- conflict front 1
+STORY ok    card: Plan journey from here is an enabled Go row
+STORY ok    card: Journey to here is disabled with its reason while no start is pending  -- Pick a start first: right-click it ▸ Plan journey from here (or arm the Route tool and click a first stop).
+STORY SHOT C:/cw/6t_out/probes_after/sm_t/story_tablet_2560x1600_card.png
+STORY ok    Plan journey from here arms Route with this cell as its first stop  -- route 1
+STORY ok    with a start pending, Journey to here is enabled
+STORY ok    Journey to here commits the route and opens the planner on it (desktop: its window; touch: the swap)  -- routes 0 -> 1
+STORY ok    world, nothing selected: Note for the selection is disabled with the no-place reason  -- Nothing selected. Select a place, a faction or a conflict on the map or in a list first.
+STORY ok    world: the campaigns readout counts this year  -- Campaigns in year 0: 1
+[WARN cartalith-gen] town tid 1 took 12.83 s in a batch of 1 (overrides 0.00 s, context 0.03 s, callback 12.80 s)
+STORY ok    a settlement is current: both place rows are enabled
+[WARN cartalith-gen] town tid 1 took 11.28 s in a batch of 1 (overrides 0.00 s, context 0.04 s, callback 11.24 s)
+STORY ok    Political history of the selection opens Inspect at its history section (phone: the right sheet)  -- history=InspectHistory:<VBoxContainer#2331110331789>
+STORY ok    Note for the selection opens the Context panel's Note tab (phone: the vault window)  -- note
+STORY ok    note rows: the throw-away vault binds and settlement 0 attaches SmNoteA.md  -- { "ok": true, "error": "", "vault_id": "vault_324a00022ba99b67" }
+[WARN cartalith-gen] town tid 1 took 10.45 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 10.43 s)
+STORY ok    Note for the selection reaches the place's bound vault note (SmNoteA.md)  -- SmNoteA.md pick=SmNoteA.md
+STORY ok    ... and the binding is the vault's own link, not a second store
+STORY ok    note rows: settlement 1 has no note before the row is pressed
+[WARN cartalith-gen] town tid 2 took 1.45 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.44 s)
+STORY ok    a place with no note: the row's Note tab offers Create (nothing created by looking; phone: the vault window opens, nothing bound)
+STORY ok    pressing Create writes the file in the vault and binds it to the place  -- Settlements/Hurngarngarnhaskcairn.md
+STORY ok    Faction history… opens the Factions window
+STORY ok    Story ▸ Timeline switches to CIVIL  -- civilization
+STORY ok    Story has no Draw a conflict row (IA-3)
+STORY ok    the "Draw a conflict" alias is a tool row  -- tool
+STORY ok    and running it arms the CIVIL Conflict tool
+STORY ok    Draw a conflict (alias) arms the CIVIL Conflict tool  -- civilization / conflict
+STORY ok    Travel library… opens its window
+STORY ok    Story ▸ Places without notes is a signpost (PC-9, finding M3)
+STORY ok    Records ▸ Places without notes… opens the vault panel on its section
+STORY ok    Story ▸ Saved journeys… opens its window
+STORY ok    Story ▸ Conflicts… opens its window listing every conflict (1 in the store)  -- rows=1
+STORY ok    Journey planner opens the planner (CIVIL, the planner swaps the dock panel out)  -- civilization
+STORY SHOT C:/cw/6t_out/probes_after/sm_t/story_tablet_2560x1600_world.png
+STORY SHOT C:/cw/6t_out/probes_after/sm_t/story_tablet_2560x1600_story.png
+STORY SHOT C:/cw/6t_out/probes_after/sm_t/story_tablet_2560x1600_file_export.png
+STORY RESULT 99 checks, 2 failed (tablet_2560x1600)
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -3740,6 +3740,15 @@ func phone_fit(node: Node, unit: float, wide: bool = false) -> void:
 				if rich and not scaled_any:
 					ctl.add_theme_font_size_override("normal_font_size",
 						maxi(1, int(round(ctl.get_theme_font_size("normal_font_size") * unit))))
+				## A `SpinBox` draws its digits in its own `LineEdit`, an INTERNAL child that `get_children()` (this
+				## walk) never returns, so its font stayed at `DccWidgets.style_spin()`'s 10 physical px: 6T pass
+				## 2026-12-13 (defect 2), the dock's Next seed and the planner's party counts about 3 dp tall. A
+				## dialog's spin box looked right only because its window's content scale enlarges internal children
+				## too (`unit` is 1.0 there, so this branch leaves it alone). Scaled once, here, with the box.
+				if ctl is SpinBox:
+					var le := (ctl as SpinBox).get_line_edit()
+					le.add_theme_font_size_override("font_size",
+						maxi(1, int(round(le.get_theme_font_size("font_size") * unit))))
 			## Scale whatever the desktop row asked for, then floor anything
 			## tappable at §13's 44 px -- the floor is the half the owner felt.
 			var tap := maxf(1.0, round(DccTheme.PHONE_TAP_MIN * unit))
@@ -3915,6 +3924,9 @@ func phone_fit(node: Node, unit: float, wide: bool = false) -> void:
 				if not wide:
 					(ctl as OptionButton).fit_to_longest_item = false
 				var pop := (ctl as OptionButton).get_popup()
+				## Remembered on the popup: `DccWidgets.style_popup()` re-styles a popup on every open and would put
+				## the desktop sizes back (`_dcc_phone_unit`, read there).
+				pop.set_meta("_dcc_phone_unit", unit)
 				pop.add_theme_constant_override("v_separation", int(round(22.0 * unit)))
 				if unit != 1.0:
 					pop.add_theme_font_size_override("font_size",
@@ -7897,8 +7909,16 @@ func _build_phone_shell() -> void:
 	chrome.add_child(timeline_bar)
 	## The sheet's detent height is read off the bottom chrome (`_phone_nav_reserve()`, the timeline bar included), so a timeline bar
 	## that appears or changes height after the sheet was last seated (CIVIL's, once its row is filled) must seat it again.
-	timeline_bar.resized.connect(func() -> void: _reseat_phone_sheet.call_deferred())
-	timeline_bar.visibility_changed.connect(func() -> void: _reseat_phone_sheet.call_deferred())
+	## The bar is also part of `phone_content_insets()["bottom"]`, so the corner chrome that reads that (the map's zoom row,
+	## the journey crosshair's bar) is told too: the reseat above announces only when the sheet itself moves, and when the
+	## planner closed and CIVIL's timeline came back the zoom row kept the old inset, 79 px too low, half under the tool strip
+	## (6T pass 2026-12-13, `f21_planner_closed`; measured at 1080 x 2340 by `sixt_fix_drive.gd`: insets 468 held, 547 live).
+	timeline_bar.resized.connect(func() -> void:
+		_reseat_phone_sheet.call_deferred()
+		phone_insets_changed.emit.call_deferred())
+	timeline_bar.visibility_changed.connect(func() -> void:
+		_reseat_phone_sheet.call_deferred()
+		phone_insets_changed.emit.call_deferred())
 
 	_phone_menu_bar = _build_phone_menu_bar()
 	chrome.add_child(_phone_menu_bar)
@@ -9974,6 +9994,11 @@ func phone_toggle_tool_options() -> void:
 ## A short self-dismissing sentence over `near` (the shell's phone toast); nothing off the phone.
 func phone_toast(text: String, near: Control = null) -> void:
 	_show_phone_toast(text, near)
+
+## Public read of `_phone_nav_reserve()` for code outside this file that must stop above the bottom chrome (the journey
+## planner's centre panel). Read-only; nothing outside may compute its own.
+func phone_nav_reserve() -> float:
+	return _phone_nav_reserve()
 
 ## The device px the bottom chrome takes off the map: the safe bottom inset, the bottom nav bar when visible (measured by
 ## `_ptap`, not by its size, which is 0 before the first layout) and the timeline bar. Callers lift anything that sits at
