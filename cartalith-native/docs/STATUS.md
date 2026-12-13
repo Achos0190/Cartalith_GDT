@@ -20,24 +20,14 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-4 of 3D-8 (its light; fog and the Full-tier shadow open);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.09-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-09
-  from `49338f03`. Code since v.26.12.08-001: Ruling JW's river names readable on mobile and drawn from x4 whenever
-  their river is on screen, placed over the top layer's chunks (`7d58b95f`, `e906f321`); Ruling JX's river names finding
-  room beside towns, generated names at the phone's size, and names clipped to the map a person can see (`92376375`,
-  `5608c36a`, `9485cec5`); Ruling JT items 2 and 3, a committed sculpt marking the save and Preferences > Performance
-  (`58dbacc4`); Ruling JU's planet look keeping the detail cap at 0.1 (`5ce21c17`); Ruling JV's print sheet (PDF) on
-  `pdf-writer`, then its marks at screen size on paper, the screen's pins and layers chosen from the screen (`dc165a8e`,
-  `7371f6cf`, `78a7aa62`, `22698150`); Preferences fitting at UI scale 150 % (`4a2881fd`); the zoom glyph pre-warm taking
-  the live label cull once, `bank_stale` re-keying the marker layers and river stretches in one transform (`27ef1f33`,
-  `ac856eb5`); the probe single tap, one touch per tap in 15 drives (`46af5ae6`); the label, sculpt, navpad,
-  raised-landmarks, phone-nav and menu-visual drive triage (`b18067e8`, `673b2d55`, `bf02e105`, `9738253a`,
-  `415e1efb`, `49338f03`; probes and docs, no shipped behaviour). Release APK (Gradle route, Godot debug keystore,
-  `apksigner` v2 `CN=Godot`, versionCode 261209001, its `.so` equal to the stripped fresh build; 109 930 727 bytes, md5
-  `676b425da981ef37dfa82f7da417bdb6`), the Windows release export in `Cartalith Windows\` (no console wrapper: the
-  preset makes it debug-only) and the self-signed installer `Cartalith-Setup-v.26.12.09-001.exe` (md5
-  `7d05f130cb146cc1609e181d29cd123e`; scratch install, headless boot and uninstall checked), all in the drop folder
-  (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only when the
-  owner asks.
+- **Build.** The latest build is **v.26.12.13-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-13
+  from `8d3a5017` (the version bump is the commit after it; 39 commits since v.26.12.09-001's `49338f03`, read them in
+  `git log 49338f03..8d3a5017`). Release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, versionCode
+  261213001, its `.so` equal to the stripped fresh build; 110 091 952 bytes, md5 `d0cc35a7165af19a0c22ed5e636461a8`) and
+  the Windows release export in `Cartalith Windows\` (no console wrapper: the preset makes it debug-only; a scratch-profile
+  launch reached `Cartalith shell build 3e92eb5fc139`), both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15) and
+  md5-verified there. No installer was built this time; the v.26.12.09-001 installer is still the one in the folder. Not
+  installed on any device. Builds are made only when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist

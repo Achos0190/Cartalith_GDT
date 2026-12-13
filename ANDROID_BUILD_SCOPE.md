@@ -768,6 +768,11 @@ STYLO2_PEN_PROPOSAL.md section 6.4/6.5 and section 11 are the design; this is th
    succeeded and shipped a **0-byte** `libcartalith_godot.so`. Make the worktree's `cartalith-native/target` a directory
    junction to the shared `target` before exporting (`cmd /c mklink /J <worktree>/cartalith-native/target <checkout>/cartalith-native/target`),
    remove the junction afterwards, and always check the `.so` size inside the APK.
+   Setting `CARGO_TARGET_DIR` to the worktree's own `cartalith-native/target` also works, and needs no junction (2026-12-13).
+   **A fresh worktree also needs the editor's debug DLL** (`cargo build -p cartalith-godot`, `windows.debug.x86_64`)
+   before exporting (2026-12-13). Without it, the headless editor cannot load the extension, and the export logs about 40 script
+   errors (`WorldGen`, `Trace` undeclared) on a project that has never been imported. It still writes an APK, but nothing
+   shows that the APK is sound. Build the debug DLL and export again until the log has no `ERROR` lines.
 
 **Per APK, first:** run `python cartalith-native/tools/bump_version.py` (owner, 2026-11-17): it sets `godot-project/version.txt` to the next `v.YY.MM.DD-NNN` (NNN = that day's build number, from 001) and mirrors it into the preset's `version/name` and `version/code` (`YYMMDDNNN`, always growing, so `adb install -r` accepts it); commit both files with the build. Help > About shows it.
 
