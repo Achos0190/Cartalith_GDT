@@ -1,0 +1,18 @@
+MUTANT upper_arms_swapped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT oc_vote_swapped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT retro_ignores_salt: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT reach_ignored: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT salt_taper_flat: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT arches_flat: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT plateau_slow: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT wedge_cliff: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT arc_on_coast: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT switch_ignored: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 259 filtered out; finished in 1.20s
+MUTANT absent_loads_on: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.00s
+MUTANT default_on: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.00s
+MUTANT coast_open: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT core_stays_sea: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT basin_drowns: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+MUTANT spread_off: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s
+# arches_flat survived the first run: the test's window (-500..-60 km) caught the thick-skinned flank, not the arches. Window moved past the flank's toe (-400..-130 km); rerun alone:
+MUTANT arches_flat: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 337 filtered out; finished in 0.00s

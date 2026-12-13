@@ -1505,6 +1505,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.tect.boundary_crossing_number = false;
     // And BR-1 (Ruling KC D1): a save without the key laid its plates out in the map's own rectangle.
     expect.tect.planet_window = false;
+    // And BR-2 (Rulings KC D2 and KE): a save without the key stamped its belts in grid cells.
+    expect.tect.belt_zones = false;
     // And Ruling CO item 2: a save without the key had the 4-cell gully law.
     expect.volc.gully_by_kind = false;
     // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.

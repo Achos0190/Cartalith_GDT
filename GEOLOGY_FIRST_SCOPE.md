@@ -62,6 +62,15 @@ Where rock reaches the product on 2026-09-27 (the resistance field behind erosio
 
    **No input is a product of erosion or of present climate.** This removes
    the legacy circularity, where "limestone" meant "wet post-erosion lowland".
+
+   **As built (read at `geology::GeologyInputs`, 2026-12-13):** plate
+   identity, convergence stress, shear and `age_field` are **not** inputs.
+   `build_geology` reads the crust, the boundary mask and type, the volcanic
+   field and trace, the pre-erosion field and sea level, the rows' latitude
+   and the blur radius; the margin distance is its own labelled distance
+   transform over the boundary mask. The list above is the design; where it
+   and the struct disagree, the struct is what runs. LB-4
+   (`MOUNTAIN_BELT_REALISM_STUDY.md` §10) would add BR-2's belt zones.
 2. **The column has explicit layers** (§2.5). A caprock over a substrate is
    recorded as such, with the contact's elevation.
 3. **Properties come from one table**, indexed by rock type (§2.3). No
@@ -150,7 +159,9 @@ any figure it cannot verify, and says so. The bibliography is in §11.
 
 ### 2.4 Derivation rules (GF-1)
 
-**Inputs.** All of these exist before erosion:
+**Inputs.** All of these exist before erosion (the design; §2.1 says which
+`build_geology` reads as built, which are fewer: no `plate_id`, stress, shear
+or `age_field`):
 - `crust_field`, `plate_id`
 - `boundary_mask`, `boundary_type`, `stress_field`, `shear_field`
 - `age_field`, the **margin distance**, named as such in the new code

@@ -1,0 +1,63 @@
+# mrb_belts harness, region800, final code (k1 = BR-2 on; w1 = BR-2 off, byte-identical to f760f045's w1)
+MRB region800 s12345 w1: terrain land 0.301, land m p10 120 p50 480 p90 1434 p99 4124 max 7749 | generate 4527 ms
+MRB region800 s12345 k1: terrain land 0.302, land m p10 31 p50 994 p90 4573 p99 5914 max 7749 | generate 5388 ms
+MRB region800 s31337 w1: terrain land 0.302, land m p10 40 p50 478 p90 1071 p99 4167 max 6701 | generate 4422 ms
+MRB region800 s31337 k1: terrain land 0.302, land m p10 404 p50 3089 p90 4048 p99 4684 max 6671 | generate 4933 ms
+MRB region800 s4242 w1: terrain land 0.302, land m p10 69 p50 351 p90 2333 p99 6405 max 7627 | generate 4334 ms
+MRB region800 s4242 k1: terrain land 0.307, land m p10 90 p50 3138 p90 5418 p99 7673 max 7673 | generate 4789 ms
+MRB region800 s810621 w1: terrain land 0.304, land m p10 36 p50 240 p90 1030 p99 3634 max 6103 | generate 4227 ms
+MRB region800 s810621 k1: terrain land 0.303, land m p10 47 p50 469 p90 3590 p99 4958 max 6463 | generate 4665 ms
+MRB region800 s71077345 w1: terrain land 0.301, land m p10 90 p50 559 p90 1814 p99 4561 max 6372 | generate 4095 ms
+MRB region800 s71077345 k1: terrain land 0.303, land m p10 923 p50 2717 p90 4050 p99 5565 max 6264 | generate 4306 ms
+# mrb_belts harness, world40k and region3200, final code
+MRB world40k s12345 w1: terrain land 0.301, land m p10 146 p50 513 p90 2125 p99 6254 max 11055| generate 4394 ms
+MRB world40k s12345 k1: terrain land 0.301, land m p10 126 p50 528 p90 1611 p99 6191 max 11055| generate 4628 ms
+MRB world40k s31337 w1: terrain land 0.301, land m p10 126 p50 1201 p90 1934 p99 5541 max 7355| generate 4913 ms
+MRB world40k s31337 k1: terrain land 0.300, land m p10 126 p50 1250 p90 1848 p99 5548 max 7778| generate 4660 ms
+MRB world40k s4242 w1: terrain land 0.302, land m p10 66 p50 452 p90 1347 p99 4830 max 11091| generate 4443 ms
+MRB world40k s4242 k1: terrain land 0.301, land m p10 54 p50 445 p90 1228 p99 5022 max 11091| generate 4482 ms
+MRB world40k s810621 w1: terrain land 0.300, land m p10 612 p50 969 p90 1704 p99 6917 max 8635| generate 4361 ms
+MRB world40k s810621 k1: terrain land 0.300, land m p10 518 p50 836 p90 1269 p99 6346 max 8629| generate 4768 ms
+MRB world40k s71077345 w1: terrain land 0.301, land m p10 65 p50 516 p90 1515 p99 4927 max 8747| generate 4709 ms
+MRB world40k s71077345 k1: terrain land 0.301, land m p10 51 p50 515 p90 1384 p99 5505 max 10561| generate 4610 ms
+MRB region3200 s12345 w1: terrain land 0.302, land m p10 90 p50 438 p90 1038 p99 3794 max 8648| generate 3855 ms
+MRB region3200 s12345 k1: terrain land 0.304, land m p10 73 p50 441 p90 4440 p99 7751 max 8657| generate 4291 ms
+MRB region3200 s31337 w1: terrain land 0.303, land m p10 35 p50 592 p90 1656 p99 5548 max 10618| generate 4256 ms
+MRB region3200 s31337 k1: terrain land 0.302, land m p10 76 p50 768 p90 5713 p99 7124 max 10893| generate 4997 ms
+MRB region3200 s4242 w1: terrain land 0.303, land m p10 64 p50 430 p90 1398 p99 5935 max 10847| generate 4172 ms
+MRB region3200 s4242 k1: terrain land 0.304, land m p10 50 p50 569 p90 6498 p99 8181 max 10847| generate 4999 ms
+MRB region3200 s810621 w1: terrain land 0.304, land m p10 58 p50 311 p90 1232 p99 4836 max 7087| generate 3825 ms
+MRB region3200 s810621 k1: terrain land 0.305, land m p10 66 p50 422 p90 4804 p99 6428 max 7078| generate 4086 ms
+MRB region3200 s71077345 w1: terrain land 0.302, land m p10 58 p50 477 p90 1666 p99 6465 max 8882| generate 4199 ms
+MRB region3200 s71077345 k1: terrain land 0.304, land m p10 46 p50 624 p90 7072 p99 8176 max 8801| generate 4967 ms
+# coast_detail harness (height digests; w1 digests equal f760f045's at every world)
+COAST region800 s12345 w1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 4141 ms
+COAST region800 s31337 w1: land 0.3021, height digest 0x2322eff054b1a793 | generate 4560 ms
+COAST region800 s4242 w1: land 0.3017, height digest 0xb41c0437e67eaa5b | generate 4182 ms
+COAST region800 s810621 w1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 4088 ms
+COAST region800 s71077345 w1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 3947 ms
+COAST region3200 s12345 w1: land 0.3018, height digest 0x5799fa5efc90f003 | generate 3912 ms
+COAST region3200 s31337 w1: land 0.3026, height digest 0xb1a16d4dbc1a917a | generate 4377 ms
+COAST region3200 s4242 w1: land 0.3034, height digest 0x3cd5e7c2326e0ce4 | generate 4209 ms
+COAST region3200 s810621 w1: land 0.3039, height digest 0x3c4a15638ab146a8 | generate 3807 ms
+COAST region3200 s71077345 w1: land 0.3025, height digest 0x8f4b0d675fc7cacb | generate 4273 ms
+COAST region800 s12345 k1: land 0.3020, height digest 0x89e72bb0e16e62f6 | generate 4522 ms
+COAST region800 s31337 k1: land 0.3016, height digest 0x94e455ddec890074 | generate 4871 ms
+COAST region800 s4242 k1: land 0.3073, height digest 0x93bded0f65ad35b1 | generate 4756 ms
+COAST region800 s810621 k1: land 0.3028, height digest 0x0ea6df45c960293b | generate 5001 ms
+COAST region800 s71077345 k1: land 0.3028, height digest 0xc13952ac6c147bbf | generate 4883 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0x00430a83d515cd7e | generate 4290 ms
+COAST region3200 s31337 k1: land 0.3023, height digest 0xd4e628d2d7f467cf | generate 4965 ms
+COAST region3200 s4242 k1: land 0.3035, height digest 0x47d561852580999b | generate 4438 ms
+COAST region3200 s810621 k1: land 0.3046, height digest 0x79bf174edc374a9b | generate 4071 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0x03b29a0ab6733f0b | generate 4991 ms
+COAST world40k s12345 w1: land 0.3006, height digest 0xbaac6b3f6b4c48bb | generate 4383 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0x71a4a9f0a6feed95 | generate 4637 ms
+COAST world40k s31337 w1: land 0.3006, height digest 0x6172b76e41b3f330 | generate 4438 ms
+COAST world40k s31337 k1: land 0.3002, height digest 0x520193b97b6ef55f | generate 5009 ms
+COAST world40k s4242 w1: land 0.3024, height digest 0xa2c5d512918854aa | generate 4547 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0x970cf7af2c20fdff | generate 4470 ms
+COAST world40k s810621 w1: land 0.3002, height digest 0x5fdf3dea7faaf6e8 | generate 4355 ms
+COAST world40k s810621 k1: land 0.3002, height digest 0xf046797f21ed139e | generate 4548 ms
+COAST world40k s71077345 w1: land 0.3014, height digest 0x101b32588483cd7e | generate 4385 ms
+COAST world40k s71077345 k1: land 0.3005, height digest 0x07cfd90b2db969f7 | generate 4683 ms

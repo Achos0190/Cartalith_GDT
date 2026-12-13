@@ -9,6 +9,8 @@
 //! - `b1`: `tect.boundary_crossing_number` on (source v2.35, §6b.1);
 //! - `w1`: `b1` with `tect.planet_window` on (BR-1, owner Ruling KC D1: a region is a window onto a planet's plates;
 //!   `base` and `b1` hold it off, so they stay the worlds they were);
+//! - `k1`: `w1` with `tect.belt_zones` on (BR-2 and LB-2, owner Rulings KC D2 and KE: belts as zones in km from the
+//!   margin's tectonics and foreland column; every other arm holds it off, so each stays the world it was);
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
 //!   the orogen relief stage off, `+ns` runs no stream-power erosion (`b1+nr+ns`).
 //!
@@ -38,7 +40,9 @@
 //!   `<world>_s<seed>_<arm>_<view>.png`. `MRB_FRAME_AT=<fx>,<fy>` (fractions of the map's width and height) puts the
 //!   x4 and x16 frames there instead, on every arm (the BR-1 coast evidence frames a coast, not a margin).
 //! - with `MRB_FIELDS` set, the finished height, the smoothed orogeny field, the flow and the river mask as raw
-//!   rasters plus a JSON sidecar, the mountain-belt study's input (`docs/evidence/mountain-belt-study-2026-12-13/`).
+//!   rasters plus a JSON sidecar, the mountain-belt study's input (`docs/evidence/mountain-belt-study-2026-12-13/`);
+//!   the sidecar carries the collision and ocean-continent margins' points and LB-1's column code under each
+//!   collision point (`collision_col`). The dumped `oro` is the harness's rebuild of the stamps, not BR-2's belt.
 //!
 //! Run: `MRB_OUT=<dir> cargo test --release -p cartalith-godot --test mrb_belts -- --ignored --nocapture`.
 //! Must never assert a number.
@@ -91,18 +95,21 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     cartalith_engine::apply_world_structure_derivation(&mut p);
     // An arm is `base` or `b1`, optionally followed by ablation suffixes (the mountain-belt study,
     // `MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns the orogen relief stage off (`tect.orogen_relief`, Ruling CU:
-    // the gully lattice and the dissection), `+ns` runs no stream-power erosion (`stream.iters` 0).
+    // the gully lattice and the dissection), `+ns` runs no stream-power erosion (`stream.iters` 0), `+nh` no hypsometry remap (`hypsometry_earth`, Ruling IH;
+    // BR-2's diagnosis of where a belt's measured slope comes from).
     let mut parts = arm.split('+');
     match parts.next().unwrap_or("") {
-        "base" => (p.tect.boundary_crossing_number, p.tect.planet_window) = (false, false),
-        "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window) = (true, false),
-        "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window) = (true, true),
+        "base" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (false, false, false),
+        "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, false, false),
+        "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, false),
+        "k1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
         other => panic!("unknown arm {other:?}"),
     }
     for suffix in parts {
         match suffix {
             "nr" => p.tect.orogen_relief = false,
             "ns" => p.stream.iters = 0,
+            "nh" => p.hypsometry_earth = false,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }
@@ -406,7 +413,8 @@ fn measure_multi_ridge_belts() {
                 let oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, wrap);
                 // `MRB_FIELDS=<dir>` (the mountain-belt study): the finished height field, the smoothed orogeny field and
                 // the flow discharge as little-endian f32 rasters (`<world>_s<seed>_<arm>.{height,oro,flow}.f32`), the
-                // river mask as bytes when the world has one, and a JSON sidecar with the grid, the sea level, the
+                // river mask as bytes when the world has one, the rock map and LB-1's column map as bytes (`.rock.u8`,
+                // `.col.u8`, for BR-2's rock-map sheet), and a JSON sidecar with the grid, the sea level, the
                 // metres per height unit and the collision margins' points, so profiles can be measured outside Rust.
                 if let Ok(d) = std::env::var("MRB_FIELDS") {
                     let dir = std::path::Path::new(&d);
@@ -418,17 +426,57 @@ fn measure_multi_ridge_belts() {
                     if let Some(m) = &ws.river_mask {
                         std::fs::write(dir.join(format!("{stem}.river.u8")), m).expect("dump rivers");
                     }
-                    let margins: Vec<String> = graph
+                    // BR-2's rock-map sheet: the app's rock map (`rock_top`, a `geology::Rock` index; 255 no layer) when
+                    // the world has a geology column, and LB-1's foreland column under every cell (the code below).
+                    if let Some(c) = ws.geology.column() {
+                        std::fs::write(dir.join(format!("{stem}.rock.u8")), &c.rock_top).expect("dump rock");
+                    }
+                    let frame = frame_of(&p);
+                    let column_code = |xk: f64, yk: f64| -> u8 {
+                        let c = cartalith_terrain::foreland::column_at(xk, yk, p.tect.seed);
+                        let det = match c.detachment {
+                            cartalith_terrain::foreland::Detachment::Shale => 0,
+                            cartalith_terrain::foreland::Detachment::Salt => 1,
+                            cartalith_terrain::foreland::Detachment::Basement => 2,
+                        };
+                        2 * det + u8::from(c.thick)
+                    };
+                    let col_map: Vec<u8> = (0..gw * gh)
+                        .map(|i| {
+                            let (xk, yk) = frame.km(i % gw, i / gw);
+                            column_code(xk, yk)
+                        })
+                        .collect();
+                    std::fs::write(dir.join(format!("{stem}.col.u8")), col_map).expect("dump column");
+                    let of_kind = |kind: u8| -> Vec<String> {
+                        graph
+                            .polylines
+                            .iter()
+                            .filter(|pl| pl.kind == kind)
+                            .map(|pl| format!("[{}]", pl.pts.iter().map(|&(x, y)| format!("[{x},{y}]")).collect::<Vec<_>>().join(",")))
+                            .collect()
+                    };
+                    // LB-1's column under each collision point (BR-2 and LB-2's per-class measures): 2 x detachment
+                    // (0 shale, 1 salt, 2 a craton's cover) + 1 where the cover is thick.
+                    let cols: Vec<String> = graph
                         .polylines
                         .iter()
                         .filter(|pl| pl.kind == btype::COLLISION)
-                        .map(|pl| format!("[{}]", pl.pts.iter().map(|&(x, y)| format!("[{x},{y}]")).collect::<Vec<_>>().join(",")))
+                        .map(|pl| {
+                            let codes = pl.pts.iter().map(|&(x, y)| {
+                                let (xk, yk) = frame.km(x, y);
+                                column_code(xk, yk).to_string()
+                            });
+                            format!("[{}]", codes.collect::<Vec<_>>().join(","))
+                        })
                         .collect();
                     let mpu = p.peak_m / (1.0 - ws.sea_level);
                     let json = format!(
-                        "{{\"gw\":{gw},\"gh\":{gh},\"km\":{km},\"wrap\":{wrap},\"sea\":{},\"mpu\":{mpu},\"collision\":[{}]}}",
+                        "{{\"gw\":{gw},\"gh\":{gh},\"km\":{km},\"wrap\":{wrap},\"sea\":{},\"mpu\":{mpu},\"collision\":[{}],\"subduction\":[{}],\"collision_col\":[{}]}}",
                         ws.sea_level,
-                        margins.join(",")
+                        of_kind(btype::COLLISION).join(","),
+                        of_kind(btype::SUBDUCTION_OC).join(","),
+                        cols.join(",")
                     );
                     std::fs::write(dir.join(format!("{stem}.json")), json).expect("dump json");
                 }
@@ -637,6 +685,7 @@ fn measure_foreland_column() {
         );
     }
 }
+
 /// Writes an RGB PNG with the `png` crate (already a dependency).
 fn write_png(path: &std::path::Path, w: usize, h: usize, rgb: &[u8]) {
     let f = std::io::BufWriter::new(std::fs::File::create(path).expect("create png"));

@@ -1019,6 +1019,21 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### Mountain belts BR-2 and LB-2: zones in km, built, not switched on (2026-12-13)
+
+- **What.** Owner Rulings KC D2 and KE. `cartalith_terrain::belt`: under World Structure, on a map with a planet frame
+  (a BR-1 window or the planet), collision and ocean-continent margins drawn as zones in km instead of the stamps:
+  foreland basin, fold belt, internal zone, core, retro slope and plateau (trench, forearc, arc on an ocean-continent
+  margin), the upper plate from crust or push (cause C4), widths and slopes from convergence, obliquity, crust and
+  LB-1's column (LB-2: salt, cover, a craton's arches). `belt::keep_coast` keeps the coast; section parameters spread
+  over 80 km. Switch `tect.belt_zones`, hidden, **off in the app too**: no world in the app moves.
+- **Measured** (five seeds; `cartalith-native/docs/evidence/mountain-belt-br2-2026-12-13/README.md`): on the planet
+  B6 176 km, B7 34 m/km (5 of 5), LB-B2 0.58 (5 of 5), B13 land share and p50 5 of 5, coasts unchanged; at 3 200 km B6
+  183 km but B7 66 m/km and land p50 +30 to +36 % on 4 of 5; at 800 km B6 106 km, B7 163 m/km, land p50 469-3 138 m against
+  240-559 m (real belt windows 314-3 073 m), 4242's land share +0.0056. LB-B3 fails at every scale. Coasts in Earth's
+  range at every scale. Switch-off arm byte-identical on 20 worlds; 16 named mutants red.
+- **Owed.** An owner ruling on the 800 km look (the README's section 4 lists four choices); LB-4 waits for it.
+
 ### Belt lithology LB-1: the foreland column per margin segment (2026-12-13)
 
 - **What.** Owner Ruling KE (LD1-LD3). `cartalith_terrain::foreland`: the rock column a mountain belt and

@@ -8,6 +8,7 @@ use rayon::prelude::*;
 
 pub mod amplify;
 pub mod analysis;
+pub mod belt;
 pub mod volcano_attr;
 pub mod volcano_kinds;
 pub mod lava_flows;

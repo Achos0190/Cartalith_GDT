@@ -1,0 +1,412 @@
+{
+ "region800_s12345_k1": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region800_s12345_w1": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region800_s31337_k1": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 30,
+   "width": 146.484375,
+   "slope": 196.65574142446505,
+   "relief": 13662.567824379777,
+   "long_stations": 30,
+   "long_width": 146.484375,
+   "long_slope": 196.65574142446505
+  }
+ },
+ "region800_s31337_w1": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 30,
+   "width": 128.7109375,
+   "slope": 91.72917992769578,
+   "relief": 6452.062899495576,
+   "long_stations": 30,
+   "long_width": 128.7109375,
+   "long_slope": 91.72917992769578
+  }
+ },
+ "region800_s4242_k1": {
+  "collision": {
+   "stations": 42,
+   "width": 122.8515625,
+   "slope": 170.2636082383039,
+   "relief": 6810.79086921047,
+   "long_stations": 42,
+   "long_width": 122.8515625,
+   "long_slope": 170.2636082383039
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 1,
+   "3": 16,
+   "4": 25,
+   "5": 0
+  },
+  "salt_slope": 162.50701642382802,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": 167.96875,
+  "thin_width": 39.0625,
+  "lbb3_thick_over_thin": 4.3,
+  "basement_width": 58.984375,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region800_s4242_w1": {
+  "collision": {
+   "stations": 42,
+   "width": 31.640625,
+   "slope": 225.89316808953416,
+   "relief": 3629.3345192070624,
+   "long_stations": 42,
+   "long_width": 31.640625,
+   "long_slope": 225.89316808953416
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 1,
+   "3": 16,
+   "4": 25,
+   "5": 0
+  },
+  "salt_slope": 195.75264553977473,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": 81.0546875,
+  "thin_width": 22.65625,
+  "lbb3_thick_over_thin": 3.5775862068965516,
+  "basement_width": 25.390625,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region800_s71077345_k1": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 35,
+   "width": 177.34375,
+   "slope": 185.88741713037194,
+   "relief": 15499.153118007494,
+   "long_stations": 35,
+   "long_width": 177.34375,
+   "long_slope": 185.88741713037194
+  }
+ },
+ "region800_s71077345_w1": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 35,
+   "width": 73.046875,
+   "slope": 164.75890615292928,
+   "relief": 6669.179628004993,
+   "long_stations": 35,
+   "long_width": 73.046875,
+   "long_slope": 164.75890615292928
+  }
+ },
+ "region800_s810621_k1": {
+  "collision": {
+   "stations": 33,
+   "width": 82.03125,
+   "slope": 124.8066298815059,
+   "relief": 7452.700283627921,
+   "long_stations": 33,
+   "long_width": 82.03125,
+   "long_slope": 124.8066298815059
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 9,
+   "4": 24,
+   "5": 0
+  },
+  "salt_slope": 252.18353599446723,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": 54.296875,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": 125.0,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region800_s810621_w1": {
+  "collision": {
+   "stations": 33,
+   "width": 35.15625,
+   "slope": 204.3783792698641,
+   "relief": 3424.7246789452593,
+   "long_stations": 33,
+   "long_width": 35.15625,
+   "long_slope": 204.3783792698641
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 9,
+   "4": 24,
+   "5": 0
+  },
+  "salt_slope": 174.6688512380786,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": 35.546875,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": 34.375,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "pooled_region800_k1_collision": {
+  "stations": 75,
+  "width": 105.859375,
+  "slope": 162.85500734576434,
+  "lbb2": NaN,
+  "lbb3": 3.68,
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 1,
+   "3": 25,
+   "4": 49,
+   "5": 0
+  }
+ },
+ "pooled_region800_k1_subduction": {
+  "stations": 65,
+  "width": 147.65625,
+  "slope": 187.92001518587745,
+  "lbb2": NaN,
+  "lbb3": NaN,
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ },
+ "pooled_region800_w1_collision": {
+  "stations": 75,
+  "width": 33.59375,
+  "slope": 221.16181531286398,
+  "lbb2": NaN,
+  "lbb3": 2.5,
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 1,
+   "3": 25,
+   "4": 49,
+   "5": 0
+  }
+ },
+ "pooled_region800_w1_subduction": {
+  "stations": 65,
+  "width": 118.359375,
+  "slope": 120.29592056408734,
+  "lbb2": NaN,
+  "lbb3": NaN,
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ }
+}

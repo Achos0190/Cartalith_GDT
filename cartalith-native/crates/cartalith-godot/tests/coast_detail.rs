@@ -31,7 +31,8 @@ use cartalith_engine::{WorldParams, WorldStructureParams};
 const SEEDS: [i32; 5] = [12345, 31337, 4242, 810621, 71077345];
 
 /// `mrb_belts.rs`' `world_params`, restated: the app's `params::defaults()`, the Earth-like archetype, CPU only, the
-/// peak resolved. `b1` holds `tect.planet_window` off (the world before BR-1), `w1` on.
+/// peak resolved. `b1` holds `tect.planet_window` off (the world before BR-1), `w1` on; both hold `tect.belt_zones`
+/// off (the worlds they were measured as), and `k1` is `w1` with it on (BR-2, Rulings KC D2 and KE).
 fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str) -> WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
@@ -44,8 +45,9 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
         WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
     cartalith_engine::apply_world_structure_derivation(&mut p);
     match arm {
-        "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window) = (true, false),
-        "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window) = (true, true),
+        "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, false, false),
+        "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, false),
+        "k1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
         other => panic!("unknown arm {other:?}"),
     }
     cartalith_engine::resolve_peak(&mut p);

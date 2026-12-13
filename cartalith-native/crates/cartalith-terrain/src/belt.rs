@@ -1,0 +1,945 @@
+//! **BR-2 and LB-2: mountain belts built as zones in kilometres, generated from each margin's tectonics and its
+//! foreland column** (owner Ruling KC D2, 2026-12-13: *"2, but generative on tectonics"*; Ruling KE LD1 and LD5;
+//! `MOUNTAIN_BELT_REALISM_STUDY.md` sections 6, 7 and 10.5).
+//!
+//! **What.** For every converging margin with continental crust on its upper plate (a collision, or an ocean
+//! subducting under a continent), a cross-section in kilometres and metres from the margin line, on the side the plates
+//! decide ([`build_belt`]):
+//! - a **collision** (continent on both sides): the lower plate carries the foreland basin and the frontal fold-and-
+//!   thrust wedge, rising at its critical-taper slope to an inner front; the crest (the crystalline core) straddles the
+//!   suture; the upper plate carries a plateau where convergence is fast, then a retro slope;
+//! - an **ocean-continent margin**: a trench on the ocean side; on the continent a forearc rising to the volcanic arc
+//!   (the crest), a plateau behind it where convergence is fast, then a retro-arc fold-and-thrust wedge facing the
+//!   craton and its foreland basin.
+//!
+//! What a margin becomes is not picked from a list (Ruling KC D2): it emerges from the margin's convergence rate
+//! (cm/yr, the peak law's own conversion) and obliquity, the crust on its sides, and its foreland column
+//! ([`crate::foreland`], LB-1). Fast and head-on gives a wide core and a plateau (the Himalaya and Tibet; over an ocean,
+//! the central Andes); slow gives a narrow core and no plateau (the Alps; the Cascades); salt under the cover gives a
+//! wide, low wedge with folds of both vergences (the Zagros); a craton's thin cover gives basement-cored arches in the
+//! foreland instead of a fold belt (the Laramide); thick cover a wider wedge than thin (Thomas 2006's salients).
+//!
+//! **Why.** The study measured the port's belts at 61-100 km wide and 52-144 m/km steep against real 92-218 km and
+//! 8-52 m/km (cause C3), their sides set by the tracer's walk rather than the plates (cause C4), and the same on every
+//! margin (section 10.3). Widths in grid cells (`tect.blur_r` multiples) made a belt 7 km a side at 800 km and 352 km
+//! at the planet. Here every width is in km and every side comes from the plates.
+//!
+//! **How the side is decided** (C4). Each margin is a pair of plates. On an ocean-continent margin the continent's
+//! plate is the upper one (the ocean subducts). On a collision the lower plate is the one pushing harder into the
+//! margin (its velocity's component toward the other plate's centre), as India into Eurasia and Arabia into Iran; a
+//! labelled judgement where the literature ties it to the older subduction's polarity, which the port does not model.
+//! A cell on either plate takes its side from its own plate; a cell on a third plate (past a junction) from which side
+//! of the margin it lies on, along the line between the two plates' centres.
+//!
+//! **How a cell reads its margin.** Each margin (plate pair) gets a chamfer distance with the nearest margin cell
+//! ([`crate::geology::labelled_boundary_distance`]); the cell takes that margin cell's cross-section at its signed
+//! distance. Pairs combine by the larger magnitude, as `build_orogeny_field` combines its stamps, so two belts meeting
+//! at a junction overlap rather than cut. The column is read blended across patch edges ([`crate::foreland::factors_at`])
+//! and the ocean-continent share is averaged along the margin over [`OC_SMOOTH_KM`], so no width steps at a line
+//! across the belt; every section parameter is then spread over [`SECTION_BLUR_KM`] (`spread_field`), so a cell
+//! whose nearest margin cell jumps (at a concave bend, 300 km off the margin) does not step either.
+//!
+//! **The coast.** A world's land share is fixed, so a belt that lifts its foreland would drown the lowlands elsewhere
+//! and smooth the coast along a contour of the belt. [`keep_coast`] gives every cell under the sea without the belt its
+//! belt-free height, so the sea level is solved where it was; only the core may rise out of the sea.
+//!
+//! **Units.** The cross-section is in metres, with the crest at `peak_m` times the margin's stress amplitude over the
+//! map's strongest (`build_orogeny_field`'s per-polyline amplitude, the mean |stress| along the margin), so the peak law
+//! still sets relief. It is returned in the orogeny field's units: [`T_PER_CREST`] times the map's strongest amplitude
+//! at a crest of `peak_m`, the old collision stamp's peak, so `compute_height` weighs it as it weighed the stamp.
+//!
+//! **Must never.** Run without a planet frame (the column is in planet km), or on the parity path (the engine reaches
+//! it only through `tect.belt_zones`, off in `WorldParams::defaults`). Read a width in grid cells. Visit a cell outside
+//! a margin's reach box ([`reach_km`]): at the planet extent that box is a band of rows, at 800 km the map.
+
+use std::collections::{BTreeMap, HashMap};
+
+use cartalith_jsmath::{smoothstep, js_round};
+use cartalith_noise::vnoise;
+use rayon::prelude::*;
+
+use crate::foreland::{factors_at, ColumnFactors};
+use crate::geology::labelled_boundary_distance;
+use crate::planet_window::PlanetFrame;
+use crate::{btype, stress_edge, Plate};
+
+/// Zone codes of [`Belt::zone`]: what part of a belt a cell lies in. `NONE` is a cell no belt reaches.
+pub mod zone {
+    pub const NONE: u8 = 0; // no belt here
+    pub const FORELAND_BASIN: u8 = 1; // the flexural basin beyond the wedge's front
+    pub const FOLD_BELT: u8 = 2; // the thin-skinned fold-and-thrust wedge (folded cover)
+    pub const BASEMENT_ARCHES: u8 = 3; // a craton's foreland: basement-cored arches and their basins
+    pub const CORE: u8 = 4; // the crest: crystalline core of a collision, volcanic arc of a subduction margin
+    pub const PLATEAU: u8 = 5; // the high plateau behind the crest
+    pub const RETRO: u8 = 6; // the upper plate's back slope
+    pub const FOREARC: u8 = 7; // between trench and arc
+    pub const TRENCH: u8 = 8; // the ocean side of a subduction margin
+    pub const INTERNAL: u8 = 9; // between the crest and the fold belt: the thrust sheets of the internal zone
+}
+
+/// The crest's width, km, from slow to fast convergence: the study's "core (40-110 km)" (section 7.1, BR-2), from its
+/// measured real belts. Interpolated by [`CORE_CM`].
+pub const CORE_KM: (f64, f64) = (40.0, 110.0);
+/// The convergence, cm/yr, over which the crest widens from [`CORE_KM`]'s first to its second value (smoothstep).
+/// The Alps converge at under 1 cm/yr, the Himalaya at 4-5 (the peak law's own anchors, `cartalith_engine`'s
+/// `PEAK_*` constants, citing Molnar and Tapponnier 1975 and Somoza 1998). Labelled judgement on the ends.
+pub const CORE_CM: (f64, f64) = (0.5, 5.0);
+
+/// The convergence across the margin (its rate times the cosine of its obliquity), cm/yr, over which a plateau grows
+/// behind the crest (smoothstep, 0 to 1 of [`PLATEAU_KM`]): none at the 2-3 cm/yr of most belts (the Alps, the
+/// Zagros, the southern Andes), full at the Nazca-South America 6-8 cm/yr (the Altiplano) and about half at the
+/// India-Eurasia 4-5 (Tibet, which took 50 Myr of it). Labelled judgement on the ends; the first build's (1.5, 4.0)
+/// put a plateau behind every margin of an 800 km window (196-270 km wide at 3.4-3.9 cm/yr, land median 2.1-2.7 km).
+pub const PLATEAU_CM: (f64, f64) = (3.0, 6.5);
+/// The widest plateau, km. Tibet is about 1 000 km across and the Altiplano 300-400 km (common figures, not checked
+/// against a source here); a judgement that an 800 km map should show a plateau as a band, not fill with it.
+pub const PLATEAU_KM: f64 = 250.0;
+/// A plateau's height as a share of the crest's: Tibet's mean of about 5 km behind a Himalayan crest line averaging
+/// about 6 km (common figures). Labelled judgement.
+pub const PLATEAU_SHARE: f64 = 0.8;
+
+/// The fold-and-thrust belt's width, km, from a 2 km to a 12 km cover (linear in between; [`WEDGE_COVER_KM`]): the
+/// outer part of the pro-wedge whose cover is folded (zone `FOLD_BELT`; inside it the internal zone). The study's
+/// "frontal fold belt (40-150 km)" (section 7.1), wider over thicker cover (Thomas 2006: the belt "propagated to a
+/// greater width and farther cratonward in salients", over the thicker cover of the old embayments).
+pub const WEDGE_KM: (f64, f64) = (40.0, 150.0);
+/// The cover thicknesses, km, that [`WEDGE_KM`] and [`COVER_REACH`] run between (`foreland::BASEMENT_COVER_KM` and the
+/// top of `foreland::THICK_COVER_KM`).
+pub const WEDGE_COVER_KM: (f64, f64) = (2.0, 12.0);
+/// How far the pro-wedge reaches over a thin and over a thick cover, as a factor on its length at the critical taper
+/// (`crest / slope`): the same shortening carried in a thicker cover reaches farther cratonward at the same height,
+/// so the wedge's mean slope is lower (Thomas 2006's salients against promontories). Labelled judgement on the ends,
+/// set so a thick-cover segment's belt is about 1.4 times a thin one's at half relief (bar LB-B3 asks at least 1.3).
+pub const COVER_REACH: (f64, f64) = (0.75, 1.35);
+/// How much wider the fold belt (zone) runs over salt: `1 + SALT_WIDEN` times. Davis and Engelder 1985: "a detachment
+/// in salt permits a thrust belt to have an extremely narrow cross-sectional taper"; the Zagros' salt-detached Fars
+/// and Lorestan are its widest domains (250-300 km in Fars against the Dezful embayment's narrower front; study
+/// section 10.1). Labelled judgement on the factor.
+pub const SALT_WIDEN: f64 = 0.5;
+/// The pro-wedge's surface slope over a shale detachment, m/km: 2 degrees (`tan 2 deg = 0.0349`), the Zagros' Dezful
+/// embayment, which lacks the Hormuz salt (McQuarrie 2004, J. Struct. Geol. 26:519, quoted in the study's
+/// section 10.1). One taper from the crest to the toe (critical taper: Davis, Suppe and Dahlen 1983), before
+/// [`COVER_REACH`].
+pub const WEDGE_SLOPE_SHALE: f64 = 34.9;
+/// The pro-wedge's surface slope over salt, m/km: 1 degree, the Zagros' Lorestan and Fars domains over the Hormuz salt
+/// (the same source).
+pub const WEDGE_SLOPE_SALT: f64 = 17.5;
+/// The retro-wedge's slope as a multiple of the pro-wedge's over shale: a doubly vergent wedge's retro side is the
+/// steeper (Willett, Beaumont and Fullsack 1993). Over salt the two sides mirror (both vergences, the study's
+/// section 10.1), so the multiple falls to 1 with the salt share. Labelled judgement on 1.5.
+pub const RETRO_K: f64 = 1.5;
+
+/// The foreland basin's width as a share of the wedge's (flexural: a wider, heavier wedge loads a wider basin). The
+/// Ganges basin is about 200-450 km wide in front of a 100-150 km Siwalik-Lesser Himalaya wedge (common figures);
+/// labelled judgement at 0.5, to keep the basin on an 800 km map.
+pub const BASIN_SHARE: f64 = 0.5;
+/// The basin's depth below the craton beside it, metres: a foreland basin's surface lies a few hundred metres under
+/// the forebulge and craton (the Indo-Gangetic plain at 100-300 m). Labelled judgement.
+pub const BASIN_DEPTH_M: f64 = 300.0;
+
+/// A craton's foreland (cover under 2 km, `Detachment::Basement`): its thick-skinned flank falls at this multiple of
+/// the shale taper (basement faults steepen it: the Laramide ranges' flanks), and basement-cored arches stand in front
+/// of it instead of a fold belt. Labelled judgement.
+pub const BASEMENT_SLOPE_K: f64 = 2.0;
+/// The spacing of basement-cored arches across strike, km: the Laramide uplifts (Bighorn, Wind River, Uinta) stand
+/// some 100-150 km apart with basins between (common figures; Yonkee and Weil 2015 for the style). Labelled judgement.
+pub const ARCH_SPACING_KM: f64 = 120.0;
+/// How many arch spacings of foreland the arches fill. Labelled judgement.
+pub const ARCH_ROWS: f64 = 2.5;
+/// An arch's height as a share of the crest. The Wind River Range's crest stands about 2.5 km above its basins beside
+/// a Sevier belt of similar height (common figures). Labelled judgement.
+pub const ARCH_SHARE: f64 = 0.45;
+/// The arches' size along strike, km: each arch is a dome where a value noise of this wavelength (in planet km) is
+/// high; the Laramide uplifts run 100-200 km long. Labelled judgement.
+pub const ARCH_STRIKE_KM: f64 = 140.0;
+
+/// The volcanic arc's distance from the trench, km: arc-trench gaps run about 100-300 km (the Andes about 200-300,
+/// the Cascades 150-250; common figures). Labelled judgement at 160, so the arc stands inside an 800 km map.
+pub const ARC_TRENCH_KM: f64 = 160.0;
+/// The forearc's height at the trench's landward edge, as a share of the crest (a coastal range). Labelled judgement.
+pub const FOREARC_SHARE: f64 = 0.15;
+/// The trench's half-width and its axis's distance seaward of the margin, km. Labelled judgement (trenches are 50-100
+/// km wide).
+pub const TRENCH_KM: (f64, f64) = (35.0, 40.0);
+
+/// The obliquity's effect on every width: `(1 - OBLIQUE_NARROW) + OBLIQUE_NARROW * cos(obliquity)`. Under oblique
+/// convergence part of the motion goes to strike-slip faults (strain partitioning), and transpressional belts are
+/// narrow (New Zealand's Southern Alps). Labelled judgement.
+pub const OBLIQUE_NARROW: f64 = 0.4;
+
+/// The distance along the margin, km, over which the ocean-continent share is averaged, so a margin that passes from a
+/// collision to a subduction margin (a coast crossing it) changes its cross-section over about twice this. Labelled
+/// judgement.
+pub const OC_SMOOTH_KM: f64 = 60.0;
+
+/// How far a cross-section's parameters are spread over the map, km (`gauss_blur`'s radius, a normalised
+/// convolution over the cells a margin reaches): a cell's section is the blend of its nearby margin points' sections,
+/// not its single nearest one's, so the belt does not step where the nearest margin point jumps (the Voronoi edge off
+/// a concave bend, where two points hundreds of km apart along the margin meet). Measured 2026-12-13 before it: a
+/// 2-3 km cliff across 4242's 800 km window, 300 km off the margin, between a salt wedge reaching 400 km and a
+/// craton's arches. About a segment's blend (`foreland::BLEND_KM2`); labelled judgement.
+pub const SECTION_BLUR_KM: f64 = 80.0;
+
+/// The orogeny field's units: a crest of `peak_m` on the map's strongest margin is `T_PER_CREST` times that margin's
+/// amplitude, the peak of `build_orogeny_field`'s collision profile at its centre (`1 + fold_k` plus `0.15`, about
+/// 1.2 at the Earth-like archetype's `fold_k`), so the belt enters `compute_height` at the weight the stamp had.
+pub const T_PER_CREST: f64 = 1.2;
+
+/// The light blur laid over the finished uplift, km (`gauss_blur`'s radius): it rounds the cross-section's corners
+/// and the chamfer distance's facets (an octagonal metric, up to 8 % off along the diagonals between its axes). Below a
+/// cell (a world map's 20 km cells) it does nothing. Labelled judgement: under the 5 km smoothing the study measures
+/// belts after, doubled for the facets.
+pub const SMOOTH_KM: f64 = 8.0;
+
+/// Seed salt of the arches' along-strike noise. An arbitrary constant.
+const ARCH_SALT: i32 = 0x3a7c;
+
+/// Everything [`build_belt`] reads. All of it exists after the stress stage and before the orogeny field.
+pub struct BeltInputs<'a> {
+    pub gw: usize,
+    pub gh: usize,
+    pub world: bool,
+    /// Where the map lies on the planet (the column is read in planet km).
+    pub frame: PlanetFrame,
+    pub seed: i32,
+    pub plate_id: &'a [u16],
+    /// The map's plates in its own cells (a window's are the planet's, re-expressed; `planet_window::window_plates`).
+    pub plates: &'a [Plate],
+    /// The archetype's plate velocity scale (`world_structure_derived`'s), as `compute_stress` read it.
+    pub vel: f64,
+    /// cm/yr per unit of closing speed: the peak law's `PEAK_CM_PER_UNIT`, so the belt reads convergence on the scale
+    /// the peak was set on.
+    pub cm_per_unit: f64,
+    /// Per-cell crust (`< 0` oceanic), as the margins were typed by.
+    pub crust: &'a [f32],
+    pub boundary_type: &'a [u8],
+    /// `compute_stress`'s normalised stress field.
+    pub stress: &'a [f32],
+    /// The world's peak, metres (the crest of its strongest margin).
+    pub peak_m: f64,
+    /// `world_structure_orogeny_ks`' trench depth, the old stamp's trench weight.
+    pub trench_k: f64,
+}
+
+/// What [`build_belt`] returns: the belt's uplift in the orogeny field's units, and the zone of each cell (the zone of
+/// the margin that won the cell).
+pub struct Belt {
+    pub uplift: Vec<f32>,
+    pub zone: Vec<u8>,
+}
+
+/// One margin point's cross-section, everything in km and metres.
+#[derive(Clone, Copy, Debug)]
+struct Section {
+    /// 0: a collision; 1: an ocean-continent margin; between, blended along strike.
+    oc: f64,
+    crest_m: f64,
+    core_km: f64,
+    plateau_km: f64,
+    /// The fold belt's width (zone `FOLD_BELT`, the pro-wedge's outer part).
+    fold_km: f64,
+    /// The pro-wedge's mean surface slope, m/km (its taper over its detachment, reach over its cover).
+    fore_slope: f64,
+    /// The upper plate's back slope, m/km.
+    retro_slope: f64,
+    basement: f64,
+    trench_m: f64,
+}
+
+/// **The cross-section a margin point gets from its tectonics and its column** (Ruling KC D2, LB-2): a crest of
+/// `crest_m`; the convergence `v_cm` (cm/yr) widening the core and, across the margin (`v_cm * cos_obl`), raising a
+/// plateau; the obliquity narrowing every width ([`OBLIQUE_NARROW`]); the column's detachment setting the taper (salt
+/// halves it and mirrors the back side) and its cover thickness the reach and the fold belt's width; `oc` the
+/// ocean-continent share; `trench_m` the trench's depth.
+fn section(crest_m: f64, v_cm: f64, cos_obl: f64, oc: f64, f: ColumnFactors, trench_m: f64) -> Section {
+    let narrow = (1.0 - OBLIQUE_NARROW) + OBLIQUE_NARROW * cos_obl;
+    let cover_t = ((f.cover_km - WEDGE_COVER_KM.0) / (WEDGE_COVER_KM.1 - WEDGE_COVER_KM.0)).clamp(0.0, 1.0);
+    // The taper over the detachment (LB-2: salt halves it), the reach over the cover (thick reaches farther at the
+    // same height, so its mean slope is lower).
+    let taper = WEDGE_SLOPE_SHALE + (WEDGE_SLOPE_SALT - WEDGE_SLOPE_SHALE) * f.salt;
+    let reach = COVER_REACH.0 + (COVER_REACH.1 - COVER_REACH.0) * cover_t;
+    Section {
+        oc,
+        crest_m,
+        core_km: narrow * (CORE_KM.0 + (CORE_KM.1 - CORE_KM.0) * smoothstep(CORE_CM.0, CORE_CM.1, v_cm)),
+        plateau_km: narrow * PLATEAU_KM * smoothstep(PLATEAU_CM.0, PLATEAU_CM.1, v_cm * cos_obl),
+        fold_km: narrow * (WEDGE_KM.0 + (WEDGE_KM.1 - WEDGE_KM.0) * cover_t) * (1.0 + SALT_WIDEN * f.salt),
+        fore_slope: taper / reach,
+        // Over salt the back side mirrors the front (both vergences); over shale it is `RETRO_K` steeper.
+        retro_slope: taper * (RETRO_K - (RETRO_K - 1.0) * f.salt),
+        basement: f.basement,
+        trench_m,
+    }
+}
+
+/// How far a section reaches from its margin, km, either way: past it nothing is drawn, and a pair's distance
+/// transform covers its margin's box grown by the largest reach.
+fn reach_km(s: &Section) -> f64 {
+    let hc = s.core_km / 2.0;
+    let fore = s.crest_m / s.fore_slope.max(1.0) + BASIN_SHARE * s.fold_km + ARCH_SPACING_KM * ARCH_ROWS;
+    let back = s.plateau_km + s.crest_m / s.retro_slope.max(1.0);
+    hc + ARC_TRENCH_KM + fore.max(back)
+}
+
+/// Descending from a height `top` (metres) into the foreland, `u` km past the point the descent starts: the pro-wedge
+/// at its one taper (`fore_slope`) down to its toe, its inner part the internal zone and its outer `fold_km` the fold
+/// belt, then the foreland basin; on a craton's cover (`basement`) a thick-skinned flank at [`BASEMENT_SLOPE_K`] times
+/// the shale taper and basement-cored arches instead (blended by `basement`). `arch` is the along-strike arch noise at
+/// the cell (0..1).
+fn foreland(u: f64, top: f64, s: &Section, arch: f64) -> (f64, u8) {
+    let thin = {
+        let toe = top / s.fore_slope;
+        let basin = BASIN_SHARE * s.fold_km;
+        if u <= toe {
+            (top - s.fore_slope * u, if u >= toe - s.fold_km { zone::FOLD_BELT } else { zone::INTERNAL })
+        } else if u <= toe + basin {
+            (-BASIN_DEPTH_M * (std::f64::consts::PI * (u - toe) / basin).sin(), zone::FORELAND_BASIN)
+        } else {
+            (0.0, zone::NONE)
+        }
+    };
+    if s.basement <= 0.0 {
+        return thin;
+    }
+    let thick = {
+        let slope = BASEMENT_SLOPE_K * WEDGE_SLOPE_SHALE;
+        let toe = top / slope;
+        if u <= toe {
+            (top - slope * u, zone::BASEMENT_ARCHES)
+        } else if u <= toe + ARCH_SPACING_KM * ARCH_ROWS {
+            // Rows of arches across strike, each a cos^4 bump half a spacing wide, broken into domes along strike.
+            let v = (u - toe) / ARCH_SPACING_KM;
+            let bump = (std::f64::consts::PI * (v - 0.5)).cos().max(0.0).powi(4);
+            (ARCH_SHARE * top * bump * arch, zone::BASEMENT_ARCHES)
+        } else {
+            (0.0, zone::NONE)
+        }
+    };
+    let b = s.basement;
+    let z = if b >= 0.5 { thick.1 } else { thin.1 };
+    ((1.0 - b) * thin.0 + b * thick.0, z)
+}
+
+/// The upper plate's side, `u` km past the crest's edge, from a crest of `top` metres: down at the back slope to the
+/// plateau (if any), the plateau, then the back slope again.
+fn hinterland(u: f64, top: f64, s: &Section) -> (f64, u8) {
+    let plat = if s.plateau_km > 0.0 { PLATEAU_SHARE * top } else { top };
+    let step = (top - plat) / s.retro_slope;
+    if u <= step {
+        (top - s.retro_slope * u, zone::RETRO)
+    } else if u <= step + s.plateau_km {
+        (plat, zone::PLATEAU)
+    } else {
+        let h = plat - s.retro_slope * (u - step - s.plateau_km);
+        if h > 0.0 { (h, zone::RETRO) } else { (0.0, zone::NONE) }
+    }
+}
+
+/// A collision's cross-section at signed distance `x` km (positive toward the upper plate).
+fn collision(x: f64, s: &Section, arch: f64) -> (f64, u8) {
+    let hc = s.core_km / 2.0;
+    if x.abs() <= hc {
+        (s.crest_m, zone::CORE)
+    } else if x < 0.0 {
+        foreland(-x - hc, s.crest_m, s, arch)
+    } else {
+        hinterland(x - hc, s.crest_m, s)
+    }
+}
+
+/// An ocean-continent margin's cross-section at signed distance `x` km (positive into the continent).
+fn subduction(x: f64, s: &Section, arch: f64) -> (f64, u8) {
+    let hc = s.core_km / 2.0;
+    let (tw, toff) = TRENCH_KM;
+    if x < 0.0 {
+        let t = (x + toff) / tw;
+        return (-s.trench_m * (-t * t).exp(), if -x <= toff + 2.0 * tw { zone::TRENCH } else { zone::NONE });
+    }
+    let arc0 = (ARC_TRENCH_KM - hc).max(1.0);
+    if x <= arc0 {
+        let fa = FOREARC_SHARE * s.crest_m;
+        return (fa + (s.crest_m - fa) * x / arc0, zone::FOREARC);
+    }
+    if x <= ARC_TRENCH_KM + hc {
+        return (s.crest_m, zone::CORE);
+    }
+    // Behind the arc: the plateau (if any), then the retro-arc wedge facing the craton.
+    let u = x - ARC_TRENCH_KM - hc;
+    if s.plateau_km > 0.0 {
+        let plat = PLATEAU_SHARE * s.crest_m;
+        let step = (s.crest_m - plat) / s.fore_slope;
+        if u <= step {
+            return (s.crest_m - s.fore_slope * u, zone::INTERNAL);
+        }
+        if u <= step + s.plateau_km {
+            return (plat, zone::PLATEAU);
+        }
+        return foreland(u - step - s.plateau_km, plat, s, arch);
+    }
+    foreland(u, s.crest_m, s, arch)
+}
+
+/// The cross-section's height (metres) and zone at signed distance `x` km: the collision and ocean-continent forms
+/// blended by `s.oc` (the zone of the larger share).
+fn profile(x: f64, s: &Section, arch: f64) -> (f64, u8) {
+    if s.oc <= 0.0 {
+        return collision(x, s, arch);
+    }
+    if s.oc >= 1.0 {
+        return subduction(x, s, arch);
+    }
+    let (a, za) = collision(x, s, arch);
+    let (b, zb) = subduction(x, s, arch);
+    ((1.0 - s.oc) * a + s.oc * b, if s.oc >= 0.5 { zb } else { za })
+}
+
+/// The other plate across a margin cell: its right, down, left and up neighbours in that order (x wrapped on a world
+/// map), the first on another plate.
+fn other_plate(i: usize, inp: &BeltInputs) -> Option<u16> {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let (x, y) = (i % gw, i / gw);
+    let a = inp.plate_id[i];
+    let right = if x + 1 < gw { Some(i + 1) } else if inp.world { Some(y * gw) } else { None };
+    let down = (y + 1 < gh).then(|| i + gw);
+    let left = if x > 0 { Some(i - 1) } else if inp.world { Some(y * gw + gw - 1) } else { None };
+    let up = (y > 0).then(|| i - gw);
+    [right, down, left, up].into_iter().flatten().map(|j| inp.plate_id[j]).find(|&b| b != a)
+}
+
+/// Plate `b` re-expressed at its copy nearest plate `a` across a world map's seam (as `window_centre` does on the
+/// planet), so the pair's normal is the one it has on the sphere.
+fn near_copy(a: &Plate, b: &Plate, inp: &BeltInputs) -> Plate {
+    let mut b = *b;
+    if inp.world {
+        let w = inp.gw as f64;
+        b.x = a.x + ((b.x - a.x) - js_round((b.x - a.x) / w) * w);
+    }
+    b
+}
+
+/// The ocean-continent share of each margin cell, averaged over the pair's margin cells within [`OC_SMOOTH_KM`]
+/// (bucketed by that distance), x wrapped on a world map.
+fn smooth_along_margin(cells: &[usize], raw: &[f64], inp: &BeltInputs) -> Vec<f64> {
+    let r = (OC_SMOOTH_KM / inp.frame.cell_km).max(1.0);
+    let gw = inp.gw as f64;
+    let key = |i: usize| (((i % inp.gw) as f64 / r).floor() as i64, ((i / inp.gw) as f64 / r).floor() as i64);
+    let nbx = (gw / r).ceil() as i64;
+    let mut buckets: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    for (k, &i) in cells.iter().enumerate() {
+        buckets.entry(key(i)).or_default().push(k);
+    }
+    cells
+        .par_iter()
+        .map(|&i| {
+            let (bx, by) = key(i);
+            let (x, y) = ((i % inp.gw) as f64, (i / inp.gw) as f64);
+            let (mut s, mut n) = (0.0f64, 0.0f64);
+            for dy in -1..=1 {
+                for dx in -1..=1 {
+                    let mut kx = bx + dx;
+                    if inp.world {
+                        kx = kx.rem_euclid(nbx);
+                    }
+                    for &k in buckets.get(&(kx, by + dy)).map(Vec::as_slice).unwrap_or(&[]) {
+                        let j = cells[k];
+                        let mut ddx = (j % inp.gw) as f64 - x;
+                        if inp.world {
+                            ddx -= js_round(ddx / gw) * gw;
+                        }
+                        if ddx.hypot((j / inp.gw) as f64 - y) <= r {
+                            s += raw[k];
+                            n += 1.0;
+                        }
+                    }
+                }
+            }
+            s / n.max(1.0)
+        })
+        .collect()
+}
+
+/// **The belt field** (module doc): for each converging margin with continental crust on its upper plate, the
+/// cross-section of [`profile`] at each cell's signed distance from it, combined over margins by the larger
+/// magnitude. Returns the uplift in the orogeny field's units and each cell's zone. Collision and ocean-continent
+/// margins only; island arcs, rifts and transforms are left to `build_orogeny_field`.
+#[must_use]
+pub fn build_belt(inp: &BeltInputs) -> Belt {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let n = gw * gh;
+    let mut uplift = vec![0f32; n];
+    let mut zones = vec![zone::NONE; n];
+
+    // Margin cells by plate pair, in index order (a BTreeMap, so the pairs run in one order on every run).
+    let mut pairs: BTreeMap<(u16, u16), Vec<(usize, u16)>> = BTreeMap::new();
+    for i in 0..n {
+        let t = inp.boundary_type[i];
+        if t != btype::COLLISION && t != btype::SUBDUCTION_OC {
+            continue;
+        }
+        if let Some(b) = other_plate(i, inp) {
+            let a = inp.plate_id[i];
+            pairs.entry((a.min(b), a.max(b))).or_default().push((i, b));
+        }
+    }
+    let amp_of = |cells: &[(usize, u16)]| cells.iter().map(|&(i, _)| (inp.stress[i] as f64).abs()).sum::<f64>() / cells.len().max(1) as f64;
+    let amp_max = pairs.values().map(|c| amp_of(c)).fold(0.0f64, f64::max);
+    if amp_max <= 0.0 {
+        return Belt { uplift, zone: zones };
+    }
+    let peak = inp.peak_m.max(1.0);
+    let t_scale = T_PER_CREST * amp_max / peak;
+
+    for (&(a, b), cells) in &pairs {
+        let (pa, pb) = (inp.plates[a as usize], near_copy(&inp.plates[a as usize], &inp.plates[b as usize], inp));
+        let (c, sh, _, _) = stress_edge(&pa, &pb, inp.vel);
+        if c <= 0.0 {
+            continue;
+        }
+        let v_cm = c * inp.cm_per_unit;
+        let cos_obl = c / c.hypot(sh);
+        let crest_m = peak * amp_of(cells) / amp_max;
+        let (nx, ny) = {
+            let (dx, dy) = (pb.x - pa.x, pb.y - pa.y);
+            let l = dx.hypot(dy).max(1e-9);
+            (dx / l, dy / l)
+        };
+        // The upper plate: on ocean-continent cells the continent's (majority vote); on a collision the plate
+        // pushing less hard into the margin.
+        let (mut vote_a, mut vote_b) = (0usize, 0usize);
+        for &(i, other) in cells {
+            if inp.boundary_type[i] == btype::SUBDUCTION_OC {
+                let cont = if inp.crust[i] >= 0.0 { inp.plate_id[i] } else { other };
+                if cont == a { vote_a += 1 } else { vote_b += 1 }
+            }
+        }
+        let upper = if vote_a + vote_b > 0 {
+            if vote_a >= vote_b { a } else { b }
+        } else {
+            let push_a = pa.vx * nx + pa.vy * ny;
+            let push_b = -(pb.vx * nx + pb.vy * ny);
+            if push_a > push_b { b } else { a }
+        };
+        let lower = if upper == a { b } else { a };
+        let ids: Vec<usize> = cells.iter().map(|&(i, _)| i).collect();
+        let oc_raw: Vec<f64> = cells
+            .iter()
+            .map(|&(i, other)| {
+                let cont = if inp.crust[i] >= 0.0 { inp.plate_id[i] } else { other };
+                f64::from(u8::from(inp.boundary_type[i] == btype::SUBDUCTION_OC && cont == upper))
+            })
+            .collect();
+        let oc = smooth_along_margin(&ids, &oc_raw, inp);
+        let sections: Vec<Section> = ids
+            .par_iter()
+            .zip(&oc)
+            .map(|(&i, &oc)| {
+                let (xk, yk) = inp.frame.km(i % gw, i / gw);
+                section(crest_m, v_cm, cos_obl, oc, factors_at(xk, yk, inp.seed), 0.75 * inp.trench_k * crest_m)
+            })
+            .collect();
+        let slot: HashMap<usize, usize> = ids.iter().enumerate().map(|(k, &i)| (i, k)).collect();
+        let reach = sections.iter().map(reach_km).fold(0.0f64, f64::max);
+        let rc = (reach / inp.frame.cell_km).ceil() as usize + 1;
+
+        // The pair's box, grown by its reach (a world map's box is whole rows: x wraps).
+        let (mut x0, mut x1, mut y0, mut y1) = (gw, 0usize, gh, 0usize);
+        for &i in &ids {
+            let (x, y) = (i % gw, i / gw);
+            x0 = x0.min(x);
+            x1 = x1.max(x);
+            y0 = y0.min(y);
+            y1 = y1.max(y);
+        }
+        let (bx0, bx1) = if inp.world { (0, gw - 1) } else { (x0.saturating_sub(rc), (x1 + rc).min(gw - 1)) };
+        let (by0, by1) = (y0.saturating_sub(rc), (y1 + rc).min(gh - 1));
+        let (bw, bh) = (bx1 - bx0 + 1, by1 - by0 + 1);
+        let mut mask = vec![0u8; bw * bh];
+        for &i in &ids {
+            mask[(i / gw - by0) * bw + (i % gw - bx0)] = 1;
+        }
+        let (dist, src) = labelled_boundary_distance(bw, bh, inp.world, &mask);
+        let to_map = |k: usize| (k / bw + by0) * gw + (k % bw + bx0);
+
+        // The section's parameters as smooth fields over the box (`SECTION_BLUR_KM`): each cell's nearest margin
+        // point's value, blurred where a margin point reaches and divided by the blurred reach (a normalised
+        // convolution, so the field does not sag toward zero at the reach's edge).
+        let r = SECTION_BLUR_KM / inp.frame.cell_km;
+        let weight = crate::gauss_blur(&src.iter().map(|&m| f32::from(u8::from(m != u32::MAX))).collect::<Vec<_>>(), r, bw, bh, inp.world);
+        let spread = |f: fn(&Section) -> f64| -> Vec<f32> {
+            let v: Vec<f32> =
+                src.iter().map(|&m| if m == u32::MAX { 0.0 } else { f(&sections[slot[&to_map(m as usize)]]) as f32 }).collect();
+            spread_field(&v, &weight, r, bw, bh, inp.world)
+        };
+        let p_oc = spread(|s| s.oc);
+        let p_core = spread(|s| s.core_km);
+        let p_plateau = spread(|s| s.plateau_km);
+        let p_fold = spread(|s| s.fold_km);
+        let p_fore = spread(|s| s.fore_slope);
+        let p_retro = spread(|s| s.retro_slope);
+        let p_basement = spread(|s| s.basement);
+
+        let rows: Vec<(usize, Vec<(usize, f32, u8)>)> = (0..bh)
+            .into_par_iter()
+            .map(|ry| {
+                let mut out = Vec::new();
+                for rx in 0..bw {
+                    let k = ry * bw + rx;
+                    if src[k] == u32::MAX {
+                        continue;
+                    }
+                    let m = to_map(src[k] as usize);
+                    let s = &Section {
+                        oc: f64::from(p_oc[k]),
+                        core_km: f64::from(p_core[k]),
+                        plateau_km: f64::from(p_plateau[k]),
+                        fold_km: f64::from(p_fold[k]),
+                        fore_slope: f64::from(p_fore[k]),
+                        retro_slope: f64::from(p_retro[k]),
+                        basement: f64::from(p_basement[k]),
+                        ..sections[slot[&m]]
+                    };
+                    let d_km = (dist[k] as f64 + 0.5) * inp.frame.cell_km;
+                    if d_km > reach_km(s) {
+                        continue;
+                    }
+                    let i = to_map(k);
+                    let pid = inp.plate_id[i];
+                    let up = if pid == upper {
+                        true
+                    } else if pid == lower {
+                        false
+                    } else {
+                        // A third plate: the side of the margin it lies on, along the pair's centre line.
+                        let mut dx = (i % gw) as f64 - (m % gw) as f64;
+                        if inp.world {
+                            dx -= js_round(dx / gw as f64) * gw as f64;
+                        }
+                        let along = dx * nx + ((i / gw) as f64 - (m / gw) as f64) * ny;
+                        (along > 0.0) == (upper == b)
+                    };
+                    let x = if up { d_km } else { -d_km };
+                    let arch = if s.basement > 0.0 {
+                        let (xk, yk) = inp.frame.km(i % gw, i / gw);
+                        smoothstep(0.45, 0.65, vnoise(xk / ARCH_STRIKE_KM, yk / ARCH_STRIKE_KM, inp.seed ^ ARCH_SALT))
+                    } else {
+                        0.0
+                    };
+                    let (h, z) = profile(x, s, arch);
+                    out.push((i, (h * t_scale) as f32, z));
+                }
+                (ry, out)
+            })
+            .collect();
+        for (_, out) in rows {
+            for (i, v, z) in out {
+                if (v as f64).abs() > (uplift[i] as f64).abs() {
+                    uplift[i] = v;
+                    zones[i] = z;
+                }
+            }
+        }
+    }
+    Belt { uplift: crate::gauss_blur(&uplift, SMOOTH_KM / inp.frame.cell_km, gw, gh, inp.world), zone: zones }
+}
+
+/// A normalised convolution: `values` (zero where nothing reaches) blurred by `gauss_blur` at radius `r` cells and
+/// divided by `weight`, the same blur of the reached mask, so a field spreads smoothly without sagging toward zero at
+/// the edge of what reaches it. Zero where nothing reaches within the blur.
+fn spread_field(values: &[f32], weight: &[f32], r: f64, w: usize, h: usize, wrap: bool) -> Vec<f32> {
+    let b = crate::gauss_blur(values, r, w, h, wrap);
+    b.iter().zip(weight).map(|(&x, &wt)| if wt > 1e-6 { x / wt } else { 0.0 }).collect()
+}
+
+/// The share of a land cell's height above the coast that a belt's depression (a foreland basin, a trench reaching
+/// onto land) may not take away in [`keep_coast`]: it may lower the cell to a quarter of its old height above the
+/// coast's level, never under it. Labelled judgement (a gradient, not a flat at the coast).
+pub const COAST_FLOOR_SHARE: f32 = 0.25;
+
+/// **The belt shapes the land; it does not move the coast** (BR-2, owner: "image quality must not get worse").
+/// Stands in for `normalize_field` when a belt is drawn: `raw` is `compute_height`'s field with the belt, `raw0` the
+/// same field without it, `sea_share` the share of cells the sea-level solve will put under the sea
+/// (`1 - continentality`), `zone` the belt's zones ([`Belt::zone`]). The cells under the sea without the belt get
+/// exactly the values `normalize_field(raw0)` gives them, but for the belt's core, which rises out of the sea where
+/// the belt lifts it (a suture is the belt's highest ground, not a strait; an arc offshore is an island arc); every
+/// other cell takes its height with the belt (floored at [`COAST_FLOOR_SHARE`] of its old height
+/// above the coast's level), stretched so the coast's level keeps its value and the highest land reaches 1. The
+/// World Structure solve bins its histogram over the field's min..max (`apply_world_structure_sea_level`), so with
+/// the sea's numbers unchanged it puts the sea level and the coast where it would without the belt, and BR-1's coast
+/// (its warp and fractal relief) survives.
+///
+/// Why: a world's land share is fixed, so a belt that raised 300-500 km of foreland and forearc out of the sea took
+/// that land from the lowlands, whose coast then ran along a smooth contour of the belt (measured 2026-12-13 before
+/// this rule: coast box-counting dimension 0.99-1.01 on three of five 800 km windows, against 1.05-1.18 without the
+/// belt and Earth's 1.01-1.27; islands 55 -> 9 on 4242). Keeping the split in raw heights alone was not enough: the
+/// belt's higher crest squeezed the lowlands in the min-max stretch, so the solve's bins were coarser at the coast
+/// and land share drifted (0.302 -> 0.313 on 4242).
+///
+/// Must never: move a cell outside the core across the coast's level, or give a sea cell outside the core any value
+/// but its belt-free one (the properties the test pins).
+///
+/// # Panics
+/// If the fields differ in length or are empty.
+pub fn keep_coast(raw: &[f32], raw0: &[f32], zone: &[u8], sea_share: f64) -> Vec<f32> {
+    assert!(
+        raw.len() == raw0.len() && zone.len() == raw0.len() && !raw0.is_empty(),
+        "keep_coast: fields of {}, {} and {} cells",
+        raw.len(),
+        raw0.len(),
+        zone.len()
+    );
+    let n = raw0.len();
+    let k = ((sea_share * n as f64).floor().max(0.0) as usize).min(n - 1);
+    let mut order = raw0.to_vec();
+    let coast = f64::from(*order.select_nth_unstable_by(k, f32::total_cmp).1);
+    // The coast's value as `normalize_field(raw0)` puts it.
+    let (mn, mx) = raw0.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| (a.min(f64::from(v)), b.max(f64::from(v))));
+    let range = if mx - mn == 0.0 { 1.0 } else { mx - mn };
+    let c0 = (coast - mn) / range;
+    let lift = |h: f32, h0: f32| f64::from(h).max(coast + f64::from(COAST_FLOOR_SHARE) * (f64::from(h0) - coast));
+    let shaped = |h0: f32, z: u8| f64::from(h0) >= coast || z == zone::CORE;
+    let top = (0..raw.len()).filter(|&i| shaped(raw0[i], zone[i])).map(|i| lift(raw[i], raw0[i])).fold(coast, f64::max);
+    let span = if top > coast { top - coast } else { 1.0 };
+    let mut field = crate::normalize_field(raw0);
+    field.par_iter_mut().zip(raw).zip(raw0).zip(zone).for_each(|(((f, &h), &h0), &z)| {
+        if shaped(h0, z) {
+            *f = (c0 + (1.0 - c0) * (lift(h, h0) - coast) / span) as f32;
+        }
+    });
+    field
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A section for the profile tests: a collision with a 6 km crest, a 60 km core, no plateau, a 100 km fold belt,
+    /// the shale taper (34.9 m/km) and a retro side 1.5 times as steep (52.35 m/km).
+    fn sec() -> Section {
+        Section {
+            oc: 0.0,
+            crest_m: 6000.0,
+            core_km: 60.0,
+            plateau_km: 0.0,
+            fold_km: 100.0,
+            fore_slope: 34.9,
+            retro_slope: 52.35,
+            basement: 0.0,
+            trench_m: 0.0,
+        }
+    }
+
+    /// Protects: the collision's cross-section has its zones in order from the foreland to the hinterland, the
+    /// pro-wedge falls at its taper (a literal: 2 degrees, 34.9 m/km) inside the fold belt, and the profile is
+    /// continuous across every zone edge (no cliff between zones): sampled every 0.5 km, no step over the section's
+    /// steepest slope (the retro side's 52.35 m/km) times 0.5 km. MUTATION: the pro-wedge's
+    /// `top - s.fore_slope * u` as `top` leaves a cliff at the toe.
+    #[test]
+    fn the_collision_section_runs_basin_wedge_core_retro() {
+        let s = sec();
+        let order: Vec<u8> = (-400..=200)
+            .map(|k| profile(k as f64, &s, 0.0).1)
+            .fold(Vec::new(), |mut v, z| {
+                if v.last() != Some(&z) {
+                    v.push(z);
+                }
+                v
+            });
+        assert_eq!(
+            order,
+            vec![zone::NONE, zone::FORELAND_BASIN, zone::FOLD_BELT, zone::INTERNAL, zone::CORE, zone::RETRO, zone::NONE]
+        );
+        // Inside the fold belt (its toe is 30 + 6000 / 34.9 = 201.9 km out): 34.9 m per km.
+        assert_eq!(profile(-150.0, &s, 0.0).1, zone::FOLD_BELT);
+        let slope = profile(-150.0, &s, 0.0).0 - profile(-151.0, &s, 0.0).0;
+        assert!((slope - 34.9).abs() < 1e-6, "{slope}");
+        let mut prev = profile(-500.0, &s, 0.0).0;
+        for k in -999..=600 {
+            let h = profile(k as f64 * 0.5, &s, 0.0).0;
+            assert!((h - prev).abs() <= 52.35 * 0.5 + 1e-6, "step at {} km: {prev} -> {h}", k as f64 * 0.5);
+            prev = h;
+        }
+    }
+
+    /// Protects: a craton's cover replaces the fold belt by basement-cored arches (zone and relief), and a section's
+    /// back side falls at its own retro slope (over salt the pro-wedge's 17.5 m/km). MUTATION: the arches' bump
+    /// `ARCH_SHARE * top * bump * arch` as `0.0` leaves the craton's foreland flat.
+    #[test]
+    fn salt_and_basement_change_the_section() {
+        let mut s = sec();
+        s.fore_slope = WEDGE_SLOPE_SALT;
+        s.retro_slope = WEDGE_SLOPE_SALT;
+        let back = profile(31.0, &s, 0.0).0 - profile(32.0, &s, 0.0).0;
+        assert!((back - 17.5).abs() < 1e-6, "back slope over salt {back}");
+        let mut b = sec();
+        b.basement = 1.0;
+        let zs: Vec<u8> = (-500..-30).map(|k| profile(k as f64, &b, 1.0).1).collect();
+        assert!(zs.contains(&zone::BASEMENT_ARCHES) && !zs.contains(&zone::FOLD_BELT), "{zs:?}");
+        // Past the thick-skinned flank's toe (30 km of half core plus 6000 / 69.8 = 86 km): the arches alone.
+        let arches = (-400..-130).map(|k| profile(k as f64, &b, 1.0).0).fold(0.0f64, f64::max);
+        assert!(arches > 0.3 * 6000.0, "an arch stands {arches} m");
+    }
+
+    /// Protects: LB-2, the column read into the section, as literals: over shale the pro-wedge's taper is 34.9 m/km
+    /// and the back side 1.5 times it; over salt both are 17.5 (McQuarrie 2004's 1 degree, both vergences); a thick
+    /// cover (12 km) reaches 1.35 / 0.75 = 1.8 times as far as a thin one (2 km) at the same height and runs a
+    /// 150 km fold belt against 40; a fast head-on margin (6.5 cm/yr) gets a 250 km plateau and a slow one (2 cm/yr)
+    /// none. MUTATION: `taper / reach` as `taper` makes the thick and thin covers' slopes equal.
+    #[test]
+    fn the_column_and_the_convergence_shape_the_section() {
+        let col = |cover_km: f64, salt: f64| ColumnFactors { cover_km, salt, basement: 0.0 };
+        let shale = section(6000.0, 2.0, 1.0, 0.0, col(12.0, 0.0), 0.0);
+        let salt = section(6000.0, 2.0, 1.0, 0.0, col(12.0, 1.0), 0.0);
+        assert!((shale.fore_slope - 34.9 / 1.35).abs() < 1e-9 && (shale.retro_slope - 52.35).abs() < 1e-9, "{shale:?}");
+        assert!((salt.fore_slope - 17.5 / 1.35).abs() < 1e-9 && (salt.retro_slope - 17.5).abs() < 1e-9, "{salt:?}");
+        let thin = section(6000.0, 2.0, 1.0, 0.0, col(2.0, 0.0), 0.0);
+        assert!((thin.fore_slope / shale.fore_slope - 1.8).abs() < 1e-9, "{thin:?}");
+        assert_eq!((thin.fold_km, shale.fold_km), (40.0, 150.0));
+        assert_eq!(shale.plateau_km, 0.0);
+        assert!((section(6000.0, 6.5, 1.0, 0.0, col(12.0, 0.0), 0.0).plateau_km - 250.0).abs() < 1e-9);
+    }
+
+    /// Protects: the ocean-continent cross-section: a trench seaward (negative), the arc crest `ARC_TRENCH_KM` inland,
+    /// and the forearc between rising from the coast. MUTATION: `ARC_TRENCH_KM` 0.0 puts the crest on the coast.
+    #[test]
+    fn the_subduction_section_has_trench_forearc_arc() {
+        let mut s = sec();
+        s.oc = 1.0;
+        s.trench_m = 4000.0;
+        assert!(profile(-40.0, &s, 0.0).0 < -3000.0, "the trench");
+        assert_eq!(profile(-40.0, &s, 0.0).1, zone::TRENCH);
+        assert_eq!(profile(60.0, &s, 0.0).1, zone::FOREARC);
+        assert_eq!(profile(160.0, &s, 0.0), (6000.0, zone::CORE));
+        assert!(profile(5.0, &s, 0.0).0 < profile(100.0, &s, 0.0).0, "the forearc rises inland");
+    }
+
+    /// Two plates meeting at x = 40 on an 80 x 40 map of 10 km cells, both continental, closing head-on; plate 0 on
+    /// the left moves right (it pushes harder, so it is the lower plate and the foreland is on the left).
+    fn two_plates() -> (Vec<u16>, [Plate; 2], Vec<u8>) {
+        let (gw, gh) = (80usize, 40usize);
+        let plates = [
+            Plate { x: 20.0, y: 20.0, vx: 1.0, vy: 0.0, base: 0.8 },
+            Plate { x: 60.0, y: 20.0, vx: -0.2, vy: 0.0, base: 0.8 },
+        ];
+        let id: Vec<u16> = (0..gw * gh).map(|i| u16::from(i % gw >= 40)).collect();
+        let bt: Vec<u8> = (0..gw * gh).map(|i| if i % gw == 39 || i % gw == 40 { btype::COLLISION } else { btype::NONE }).collect();
+        (id, plates, bt)
+    }
+
+    /// Protects: the side comes from the plates (cause C4), not from any walk direction: the plateau and the back
+    /// slope sit on the upper plate (the one pushing less), the fold belt on the lower; swapping the plates' speeds
+    /// swaps the sides. MUTATION: `if push_a > push_b { b } else { a }` with its arms swapped puts the plateau on the
+    /// lower plate.
+    #[test]
+    fn the_upper_plate_carries_the_hinterland() {
+        let (gw, gh) = (80usize, 40usize);
+        let (id, plates, bt) = two_plates();
+        let crust = vec![0.8f32; gw * gh];
+        let stress = vec![0.5f32; gw * gh];
+        let inp = |plates: &[Plate]| -> Belt {
+            build_belt(&BeltInputs {
+                gw,
+                gh,
+                world: false,
+                frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+                seed: 12345,
+                plate_id: &id,
+                plates,
+                vel: 2.0,
+                cm_per_unit: 2.0,
+                crust: &crust,
+                boundary_type: &bt,
+                stress: &stress,
+                peak_m: 6000.0,
+                trench_k: 1.0,
+            })
+        };
+        let belt = inp(&plates);
+        let row = 20 * gw;
+        let zs: Vec<u8> = (0..gw).map(|x| belt.zone[row + x]).collect();
+        assert!(zs[..35].contains(&zone::FOLD_BELT) || zs[..35].contains(&zone::BASEMENT_ARCHES), "{zs:?}");
+        assert!(zs[45..].contains(&zone::PLATEAU) || zs[45..].contains(&zone::RETRO), "{zs:?}");
+        assert!(!zs[45..].contains(&zone::FOLD_BELT), "{zs:?}");
+        // The other plate pushes harder: the sides swap.
+        let swapped = [Plate { vx: 0.2, ..plates[0] }, Plate { vx: -1.0, ..plates[1] }];
+        let belt = inp(&swapped);
+        let zs: Vec<u8> = (0..gw).map(|x| belt.zone[row + x]).collect();
+        assert!(!zs[..35].contains(&zone::FOLD_BELT), "{zs:?}");
+        assert!(zs[45..].contains(&zone::FOLD_BELT) || zs[45..].contains(&zone::BASEMENT_ARCHES), "{zs:?}");
+    }
+
+    /// Protects: [`keep_coast`] keeps the land/sea split and the sea's numbers: the cells under the coast's level
+    /// get exactly their belt-free normalised values, the land is stretched from the coast's value to 1, and a basin
+    /// cannot sink a land cell under the coast (it stops at a quarter of its height above it); only the core may rise
+    /// out of the sea. MUTATION: `f64::from(h0) >= coast || z == zone::CORE` as `true` lets the belt reshape the sea.
+    #[test]
+    fn the_belt_does_not_move_the_coast() {
+        let raw0: Vec<f32> = (0..10).map(|i| i as f32).collect();
+        let mut raw: Vec<f32> = raw0.iter().map(|&h| h + 5.0).collect();
+        raw[7] = -3.0;
+        let mut zones = vec![zone::FOLD_BELT; 10];
+        zones[3] = zone::CORE;
+        let f = keep_coast(&raw, &raw0, &zones, 0.6);
+        let f0 = crate::normalize_field(&raw0);
+        assert_eq!((&f[..3], &f[4..6]), (&f0[..3], &f0[4..6]), "the sea keeps its numbers");
+        assert!(f[3] > f[5] && (f64::from(f[3]) - (6.0 / 9.0 + (3.0 / 9.0) * 2.0 / 8.0)).abs() < 1e-6, "the core rises: {f:?}");
+        let c0 = 6.0 / 9.0;
+        // The land with the belt runs from the coast (6) to 14: a span of 8.
+        assert!((f64::from(f[9]) - 1.0).abs() < 1e-6, "{f:?}");
+        assert!((f64::from(f[6]) - (c0 + (1.0 - c0) * 5.0 / 8.0)).abs() < 1e-6, "{f:?}");
+        assert!((f64::from(f[7]) - (c0 + (1.0 - c0) * 0.25 / 8.0)).abs() < 1e-6, "a basin stops above the coast: {f:?}");
+        assert!(f[6..].iter().all(|&v| v > f[5]), "{f:?}");
+    }
+
+    /// Protects: [`spread_field`] turns a step in a section parameter (two margin points' values meeting at a Voronoi
+    /// edge) into a ramp, keeps a constant field constant, and does not sag at the edge of the reach. MUTATION:
+    /// `crate::gauss_blur(values, r, w, h, wrap)` as `values.to_vec()` leaves the step.
+    #[test]
+    fn a_section_parameter_spreads_without_a_step() {
+        let (w, h) = (60usize, 10usize);
+        let reached: Vec<f32> = (0..w * h).map(|i| f32::from(u8::from(i % w < 50))).collect();
+        let weight = crate::gauss_blur(&reached, 8.0, w, h, false);
+        let step: Vec<f32> = (0..w * h).map(|i| if i % w >= 50 { 0.0 } else if i % w < 25 { 1.0 } else { 3.0 }).collect();
+        let f = spread_field(&step, &weight, 8.0, w, h, false);
+        let row = &f[5 * w..6 * w];
+        let jump = row[..50].windows(2).map(|p| (p[1] - p[0]).abs()).fold(0.0f32, f32::max);
+        assert!(jump < 0.4, "the step of 2 is spread: largest jump {jump}");
+        assert!((row[2] - 1.0).abs() < 1e-3 && (row[48] - 3.0).abs() < 1e-3, "no sag at either end: {row:?}");
+    }
+
+    /// Protects: on an ocean-continent margin the continent is the upper plate by its crust, whichever plate pushes
+    /// harder: the trench lies on the ocean, the forearc and the arc on the continent, and swapping which side is the
+    /// ocean swaps them. MUTATION: `if vote_a >= vote_b { a } else { b }` with its arms swapped puts the arc on the
+    /// ocean.
+    #[test]
+    fn the_continent_overrides_an_ocean() {
+        let (gw, gh) = (80usize, 40usize);
+        let (id, plates, _) = two_plates();
+        let bt: Vec<u8> =
+            (0..gw * gh).map(|i| if i % gw == 39 || i % gw == 40 { btype::SUBDUCTION_OC } else { btype::NONE }).collect();
+        let stress = vec![0.5f32; gw * gh];
+        let zones = |ocean_left: bool| -> Vec<u8> {
+            let crust: Vec<f32> = (0..gw * gh).map(|i| if (i % gw < 40) == ocean_left { -0.5 } else { 0.8 }).collect();
+            let belt = build_belt(&BeltInputs {
+                gw,
+                gh,
+                world: false,
+                frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+                seed: 12345,
+                plate_id: &id,
+                plates: &plates,
+                vel: 2.0,
+                cm_per_unit: 2.0,
+                crust: &crust,
+                boundary_type: &bt,
+                stress: &stress,
+                peak_m: 6000.0,
+                trench_k: 1.0,
+            });
+            (0..gw).map(|x| belt.zone[20 * gw + x]).collect()
+        };
+        let zs = zones(true);
+        assert!(zs[..40].contains(&zone::TRENCH) && zs[40..].contains(&zone::FOREARC), "{zs:?}");
+        let zs = zones(false);
+        assert!(zs[40..].contains(&zone::TRENCH) && zs[..40].contains(&zone::FOREARC), "{zs:?}");
+    }
+}

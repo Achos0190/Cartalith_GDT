@@ -336,6 +336,20 @@ pub struct TectonicParams {
     /// it. A hidden key: **`false` here**, `true` in `cartalith-godot`'s
     /// `params::defaults`, `false` when a save lacks it. `DECISIONS.md` §7p.
     pub planet_window: bool,
+    /// **Mountain belts as zones in kilometres** (BR-2 and LB-2, owner Rulings
+    /// KC D2 and KE, 2026-12-13; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 7
+    /// and 10.5): under World Structure, on a map with a planet frame (a window,
+    /// [`planet_window_on`], or a world map), collision and ocean-continent
+    /// margins are drawn by [`cartalith_terrain::belt::build_belt`] (foreland
+    /// basin, fold-and-thrust wedge, core, plateau, retro slope, in km, on the
+    /// side the plates decide, shaped by the margin's convergence and its
+    /// foreland column) instead of `build_orogeny_field`'s cell-unit stamps.
+    /// Classic worlds and World Structure regions without a window never read
+    /// it. A hidden key: **`false` here** and, until the owner rules on the
+    /// 800 km look, `false` in `cartalith-godot`'s `params::defaults` too
+    /// (`docs/evidence/mountain-belt-br2-2026-12-13/README.md` section 4);
+    /// `false` when a save lacks it. `DECISIONS.md` §7p.
+    pub belt_zones: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -2222,6 +2236,8 @@ impl WorldParams {
                 boundary_crossing_number: false,
                 // BR-1 (Ruling KC D1); on at the app boundary.
                 planet_window: false,
+                // BR-2 (Rulings KC D2, KE); off at the app boundary too until the owner rules.
+                belt_zones: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -3677,11 +3693,11 @@ pub(crate) fn tectonic_substrate(
         .as_ref()
         .map(|ws| (ws.ocean_depth, ws.continental_field))
         .filter(|_| planet_window_on(p, window_km));
-    let (plates, window_id) = if window_cf.is_some() {
-        let (plates, id, _) = cartalith_terrain::planet_window::window_plates(gw, gh, window_km, p.tect.seed, tect_plates, p.tect.lloyd, p.tect.warp);
-        (plates, Some(id))
+    let (plates, window_id, window_frame) = if window_cf.is_some() {
+        let (plates, id, frame) = cartalith_terrain::planet_window::window_plates(gw, gh, window_km, p.tect.seed, tect_plates, p.tect.lloyd, p.tect.warp);
+        (plates, Some(id), Some(frame))
     } else {
-        (build_plates(gw, gh, p.tect.seed as u32, tect_plates, p.tect.lloyd, world, world_structure_arg), None)
+        (build_plates(gw, gh, p.tect.seed as u32, tect_plates, p.tect.lloyd, world, world_structure_arg), None, None)
     };
 
     // `world` reaches the kernel: a world map's plates wrap at the x seam on
@@ -3779,9 +3795,26 @@ pub(crate) fn tectonic_substrate(
     // actually reaches on that path: `deriveFromWorldStructure` derives
     // foldIntensity/trenchDepth from the archetype and `state.tect` carries
     // `faultBlock: 0.6` -- see `world_structure_orogeny_ks` (Ruling AS).
+    //
+    // BR-2 (`tect.belt_zones`, owner Rulings KC D2 and KE): on a map that knows
+    // where it lies on the planet (a window, or a world map, which is the
+    // planet), collision and ocean-continent margins are drawn as zones in km by
+    // `belt::build_belt` instead of the stamps below, which keep the island arcs,
+    // rifts and transforms. The belt joins the smoothed field by the larger
+    // magnitude, as the stamps join each other. Off, or without a frame, the
+    // stamps run exactly as before.
+    let belt_frame = window_frame
+        .or_else(|| world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
+        .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
+    // The smoothed field before the belt joins it, and the belt's zones, kept when a belt is drawn
+    // (`belt::keep_coast` below).
+    let mut stamps: Option<(Vec<f32>, Vec<u8>)> = None;
     let oro = if p.world_structure.enabled {
         let mut graph = trace_boundaries(&stress.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
         tag_boundary_types(&mut graph, &stress.boundary_type, gw);
+        if belt_frame.is_some() {
+            graph.polylines.retain(|pl| pl.kind != cartalith_terrain::btype::COLLISION && pl.kind != cartalith_terrain::btype::SUBDUCTION_OC);
+        }
         let (fold_k, trench_k, fault_block_k) = world_structure_orogeny_ks(&p.world_structure);
         let oro_params = OrogenyParams {
             blur_r: p.tect.blur_r,
@@ -3792,7 +3825,33 @@ pub(crate) fn tectonic_substrate(
             fault_block_k,
         };
         let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
-        Some(smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world))
+        let mut oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world);
+        if let Some(frame) = belt_frame {
+            let belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs {
+                gw,
+                gh,
+                world,
+                frame,
+                seed: p.tect.seed,
+                plate_id: &plate_id,
+                plates: &plates,
+                vel: tect_vel,
+                cm_per_unit: PEAK_CM_PER_UNIT,
+                crust: &base_raw,
+                boundary_type: &stress.boundary_type,
+                stress: &stress.stress_field,
+                peak_m: p.peak_m,
+                trench_k,
+            });
+            let before = oro.clone();
+            for (o, &b) in oro.iter_mut().zip(&belt.uplift) {
+                if b.abs() > o.abs() {
+                    *o = b;
+                }
+            }
+            stamps = Some((before, belt.zone));
+        }
+        Some(oro)
     } else {
         None
     };
@@ -3809,20 +3868,19 @@ pub(crate) fn tectonic_substrate(
         world,
         ridged: p.tect.ridged,
     };
-    let raw_height = compute_height(
-        gw,
-        gh,
-        &base_field,
-        &stress.stress_field,
-        &flexure_field,
-        &heterogeneity_field,
-        &age_field,
-        warp_x,
-        warp_y,
-        oro.as_deref(),
-        &height_params,
-    );
-    let field = normalize_field(&raw_height);
+    let height = |o: Option<&[f32]>| {
+        compute_height(gw, gh, &base_field, &stress.stress_field, &flexure_field, &heterogeneity_field, &age_field, warp_x, warp_y, o, &height_params)
+    };
+    let raw_height = height(oro.as_deref());
+    // BR-2: the belt shapes the land and does not move the coast (`belt::keep_coast`): the same field without the
+    // belt says which cells the sea-level solve (`apply_world_structure_sea_level`, the archetype's land share) will
+    // put under the sea, and those keep the values they would have had.
+    let field = match &stamps {
+        Some((stamps, zone)) => {
+            cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, 1.0 - p.world_structure.continentality)
+        }
+        None => normalize_field(&raw_height),
+    };
 
     Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window }
 }
@@ -5640,6 +5698,40 @@ mod tests {
         assert!(plates(&b) < plates(&a), "a window holds fewer plates: {} against {}", plates(&b), plates(&a));
         let land = |ws: &WorldState| ws.field.iter().filter(|&&h| h as f64 >= ws.sea_level).count() as f64 / ws.field.len() as f64;
         assert!((land(&a) - land(&b)).abs() < 0.01, "the archetype's land share holds: {} against {}", land(&b), land(&a));
+    }
+
+    /// Protects: BR-2's switch (`TectonicParams::belt_zones`, owner Rulings KC D2 and KE) moves only a World Structure
+    /// map that knows where it lies on the planet. It is off in the parity defaults (a literal); on, a Classic world and
+    /// a World Structure region without a window (no planet frame) are bit-identical to off (identity by control flow,
+    /// `belt_frame` in [`tectonic_substrate`]); a World Structure world map (the planet) moves.
+    /// MUTATION: dropping the `.filter(..)` on `belt_frame` draws the belt with the switch off as well, so the two
+    /// planet arms agree and this goes red.
+    #[test]
+    fn belt_zones_move_only_maps_with_a_planet_frame() {
+        let mut classic = WorldParams::defaults(160, 102, 12_345);
+        assert!(!classic.tect.belt_zones, "the parity baseline stamps its belts in grid cells");
+        classic.map_width_km = 800.0;
+        let mut on = classic.clone();
+        on.tect.belt_zones = true;
+        assert!(generate_terrain(&classic).field == generate_terrain(&on).field, "a Classic world never reads the switch");
+
+        let mut region = classic.clone();
+        region.world_structure.enabled = true;
+        apply_world_structure_derivation(&mut region);
+        let mut on = region.clone();
+        on.tect.belt_zones = true;
+        assert!(generate_terrain(&region).field == generate_terrain(&on).field, "a region that is no window has no frame");
+
+        let mut planet = WorldParams::defaults(160, 80, 12_345);
+        planet.world = true;
+        planet.map_width_km = 40_075.0;
+        planet.world_structure.enabled = true;
+        apply_world_structure_derivation(&mut planet);
+        let mut on = planet.clone();
+        on.tect.belt_zones = true;
+        let (a, b) = (generate_terrain(&planet), generate_terrain(&on));
+        assert!(a.field != b.field, "the planet's belts are drawn in km");
+        assert!(a.plate_id == b.plate_id, "the plates do not move");
     }
 
     /// Protects: both streak-spike ablations (`StreakSpikeParams`) and the
