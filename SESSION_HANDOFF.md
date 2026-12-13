@@ -119,11 +119,14 @@ git log --oneline -5 && git rev-parse --abbrev-ref HEAD
 git status --short | grep -v "__pycache__\|^?? nul"     # real uncommitted work
 git worktree list                                      # leftovers from a killed session
 git log --since="3 days ago" --format="%h %ad %s" --date=short
-cd cartalith-native && CARGO_TARGET_DIR=<your target dir> \
-  cargo test --workspace --no-fail-fast -j 2 2>&1 \
-  | grep -E "^test result:" \
-  | awk -F'[ ;]' '{p+=$4; f+=$6; i+=$8} END{print p" passed; "f" failed; "i" ignored"}'
+cd cartalith-native && CARGO_TARGET_DIR=<your target dir> python -I tools/par_test.py
+# one line: passed / failed / ignored / binaries / doctests / wall; failures print only the failing tests' output.
+# Plain cargo is the same suite, run serially (about 2.5x slower) -- the old one-liner, equal totals:
+#   cargo test --workspace --no-fail-fast -j 2 2>&1 | grep -E "^test result:" \
+#     | awk -F'[ ;]' '{p+=$4; f+=$6; i+=$8} END{print p" passed; "f" failed; "i" ignored"}'
 ```
+
+`tools/par_test.py` (Ruling KH) is the quick way to run the whole workspace and an accepted way to declare green.
 
 Then the backlog. `OUTSTANDING_WORK.md` was rebuilt lean on 2026-11-22: it holds only what is left, by area, one line
 each, and never a "done" column, so there is no closed-row arithmetic to run. Read it for the list; count rows with
@@ -207,7 +210,7 @@ relaunch.
   `project.godot`, any `Cargo.toml` without an owner ruling.
   `export_presets.cfg` is off limits except the owner's two scoped authorisations: the probe-scene `exclude_filter`, and
   the version fields `tools/bump_version.py` writes for a build the owner asked for (2026-11-17).
-- **Declaring green needs both checks**: `cargo test --workspace` (never a crate
+- **Declaring green needs both checks**: `cargo test --workspace` or `python -I tools/par_test.py` (never a crate
   subset) **and** `godot --headless --check-only --script` on every touched `.gd`
   plus `shell/app.gd`, graded on stderr containing "Parse Error" / "Failed to
   load script" — the exit code is unreliable. A visual change also needs its

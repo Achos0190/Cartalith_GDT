@@ -17,7 +17,7 @@ These are project rules, not suggestions. The guard hook refuses the commands th
 - Ruling BK: annotate for a human auditor. Each function, module and type says what it does, why, and what it must never do. Each non-obvious constant names its source. Each test says what it protects.
 
 **Verification**
-- Green means `cargo test --workspace --no-fail-fast` shows 0 failures on the final tree, re-run after your last rebase.
+- Green means `cargo test --workspace --no-fail-fast` or `python -I cartalith-native/tools/par_test.py` (same suite, concurrent, one summary line, doctests included) shows 0 failures on the final tree, re-run after your last rebase. A `--only` or `--no-doc` run is PARTIAL, not green.
 - Tests by tier (owner, Ruling KH): while iterating, run only the targeted tests (`cargo test -p <crate>` or `--test <name>`) with `-q`; run the full workspace only to declare green, before a push or rebase, and after changing a shared crate. Never read a full test log: grep it for `test result`, `FAILED` and `panicked`.
 - Parse-check every touched `.gd` file and `shell/app.gd`.
 - Commit only verified work: no commit that fails a test on its own.

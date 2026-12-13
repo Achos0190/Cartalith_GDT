@@ -32,6 +32,24 @@ rustup target add i686-linux-android
 The last three cover older hardware and emulators. Check `gdext`'s own
 minimum-supported Rust version at setup time.
 
+### Running the whole test suite quickly (Ruling KH)
+
+`cargo test --workspace --no-fail-fast` runs the ~290 test binaries one after another (about 700 s contended, and
+about a megabyte of output). `cartalith-native/tools/par_test.py` runs the same executables several at a time, the
+slowest first, with more test threads for the few heavy ones, and prints one line:
+
+```bash
+cd cartalith-native && CARGO_TARGET_DIR=<your target dir> python -I tools/par_test.py
+# par_test: OK  passed N  failed 0  ignored M  binaries B  wall Ws  (...)  doctests ...
+```
+
+It builds first (`cargo test --no-run`), so it never runs a stale binary; it runs doctests as one more job; and it
+exits non-zero, saying why, if a binary is missing, crashed, or did not print exactly one `test result:` line. On a
+failure it prints only the failing tests' own output. Its counts equal plain cargo's (`par_test.py`'s header and
+`STATUS.md` give the comparison). It is an accepted way to declare green; flags: `--workers`, `--threads`,
+`--heavy-threads`, `--only <substr>` and `--no-doc` (both make the run PARTIAL, and it says so), `--out <dir>`
+(one log per binary), and `-- <args>` for the test binaries.
+
 ## Godot
 
 Install the latest stable Godot 4.x (`DECISIONS.md` §9) and download the matching

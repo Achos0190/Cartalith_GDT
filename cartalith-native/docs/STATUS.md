@@ -1018,6 +1018,16 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `non_finite_float_is_null_not_zero`, mutant `null` back to `0`, red). `chronos_bridge::now_secs` returns `Option<i64>` (`epoch_secs`:
   `None` before 1970), and `TimelineDecision::decided` is `Option<i64>`, absent when unknown (nothing reads it; old saves'
   integers load as `Some`); tests `pre_epoch_clock_is_unknown_not_zero` and `decided_time_may_be_unknown_and_old_saves_load`.
+- **Parallel test runner, Ruling KH item 1 (2026-12-13).** `cartalith-native/tools/par_test.py` (stdlib Python) builds with
+  `cargo test --workspace --no-run`, runs the same 289 executables four at a time, slowest first (order cached in
+  `<target>/par_test_times.json`), runs the doctests as one more job and prints one summary line; a failure prints only the
+  failing tests' output, and it exits non-zero if a binary is missing, crashed or did not print exactly one `test result:` line.
+  Checked at its symbol against plain `cargo test --workspace --no-fail-fast` on the same tree (`8f7ae5dc`): **289 binaries and
+  19 doctest runs on both, equal per binary (a script compared each `Running` block's result line with each `--out` log):
+  10 547 passed / 0 failed / 224 ignored in the binaries plus 1 / 0 / 2 in the doctests = 10 548 / 0 / 226.** Wall, with other
+  agents building the whole time (so contended, not clean): par_test 871 s and 1 140 s (two runs), plain cargo 1 726 s (one run,
+  the CPU busier then); the study measured 704 s plain against 279 s. It is an accepted way to declare green
+  (`.claude/hooks/agent_rules.md`, `SESSION_HANDOFF.md`, `TOOLCHAIN.md`).
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
