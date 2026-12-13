@@ -1,0 +1,2 @@
+binaries 289  result-lines 289  passed 10547  failed 0  ignored 224  wall 399.8s  (workers 4 x threads 4)
+slowest binaries: cartalith_godot-c35be4c53ac4cf9e.exe 282s; multi_gpu-fff76fcb1240a343.exe 184s; cartalith_urban-4fdc2936765c8fad.exe 176s; cartalith_civ-40b5d31278925d6e.exe 165s; cartalith_engine-677eaf4a94de1818.exe 107s

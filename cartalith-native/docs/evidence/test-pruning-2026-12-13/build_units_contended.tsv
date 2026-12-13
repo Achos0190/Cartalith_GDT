@@ -1,0 +1,151 @@
+unit_seconds	package	target
+269.6	godot-core	
+211.5	cartalith-godot	cartalith_godot "lib" (test)
+203.5	cartalith-civ	cartalith_civ "lib" (test)
+162.3	cartalith-civ	
+128.8	cartalith-llm	cartalith_llm "lib" (test)
+126.8	godot-ffi	
+122.3	cartalith-urban	cartalith_urban "lib" (test)
+111.4	wgpu-core	
+97.9	naga	
+96.9	cartalith-knowledge	cartalith_knowledge "lib" (test)
+95.6	cartalith-assets	cartalith_assets "lib" (test)
+89.1	cartalith-vault	cartalith_vault "lib" (test)
+86.0	lopdf	
+80.0	cartalith-knowledge	
+79.8	cartalith-engine	cartalith_engine "lib" (test)
+76.0	cartalith-llm	
+74.1	cartalith-godot	zr0_refine "test" (test)
+72.5	cartalith-io	cartalith_io "lib" (test)
+70.2	cartalith-godot	pack_trait_badges "test" (test)
+70.1	cartalith-godot	pack_compositing "test" (test)
+68.2	cartalith-godot	pack_marker_art "test" (test)
+68.1	cartalith-assets	
+68.0	wgpu-hal	
+67.3	cartalith-terrain	cartalith_terrain "lib" (test)
+66.9	cartalith-godot	golden_parity_tile_biome "test" (test)
+65.4	cartalith-urban	
+64.7	cartalith-gpu	cartalith_gpu "lib" (test)
+64.5	cartalith-godot	lava_flows "test" (test)
+62.7	cartalith-godot	playa_and_lake_depth "test" (test)
+62.2	cartalith-godot	jq_glacier_frames "test" (test)
+60.6	cartalith-vault	
+59.0	cartalith-godot	cel_toon "test" (test)
+58.7	cartalith-godot	appearance_ab_dump "test" (test)
+57.9	cartalith-godot	export_stream "test" (test)
+57.8	cartalith-godot	mrb_belts "test" (test)
+57.4	cartalith-godot	litho_blend "test" (test)
+56.7	cartalith-godot	colour_paint "test" (test)
+55.8	cartalith-godot	sprite_filter "test" (test)
+55.6	cartalith-godot	layer_stack "test" (test)
+55.5	cartalith-godot	lod_d4_ice_and_snow "test" (test)
+55.5	cartalith-godot	volcano_appearance "test" (test)
+55.1	cartalith-terrain	
+55.0	cartalith-godot	appearance_tiers "test" (test)
+54.9	cartalith-godot	ruling_bi_style_presets "test" (test)
+54.3	cartalith-godot	nonsquare "test" (test)
+54.0	cartalith-godot	feature_icon_overlay "test" (test)
+53.2	cartalith-godot	zoom_detail_ladder "test" (test)
+50.6	moxcms	
+50.5	cartalith-godot	satellite_relief "test" (test)
+49.6	cartalith-godot	slope_rock_and_wetness "test" (test)
+49.1	cartalith-godot	canopy_and_mottle "test" (test)
+48.9	cartalith-godot	gf6_rock_ladder "test" (test)
+48.9	cartalith-godot	paint_blend "test" (test)
+48.2	cartalith-godot	paint_preview_cost "test" (test)
+48.2	cartalith-godot	lattice_diag "test" (test)
+45.5	cartalith-io	golden_parity_save_writer "test" (test)
+45.2	cartalith-godot	golden_parity_render "test" (test)
+45.2	cartalith-godot	gf6_rock_detail "test" (test)
+44.5	cartalith-godot	co2_volcano_gullies "test" (test)
+44.0	cartalith-godot	base_lake_stamp "test" (test)
+43.8	cartalith-godot	terrain_streak_spike "test" (test)
+42.9	cartalith-godot	geology_micro_and_sky_fields "test" (test)
+42.6	cartalith-godot	bake_raster "test" (test)
+42.5	zstd-sys	build-script (run)
+42.3	cartalith-godot	sdf_river_and_biome "test" (test)
+42.0	cartalith-godot	hatch_shade_diag "test" (test)
+41.9	cartalith-godot	edifice_furrow_tiles "test" (test)
+41.8	cartalith-godot	gf9_karst_carve "test" (test)
+41.3	cartalith-godot	sculpt_live_l0_bench "test" (test)
+41.2	cartalith-godot	export_bands "test" (test)
+41.0	cartalith-godot	gf0_geology_harness "test" (test)
+41.0	cartalith-godot	iu4_cinder_cull "test" (test)
+40.5	cartalith-godot	lake_balance_generation "test" (test)
+40.3	image	
+40.3	cartalith-godot	river_solid_tile "test" (test)
+40.3	cartalith-godot	tanaka_contours "test" (test)
+40.1	cartalith-godot	project_round_trip "test" (test)
+39.4	cartalith-godot	iq_snowline_gully "test" (test)
+39.1	cartalith-godot	colour_paint_frames "test" (test)
+38.6	cartalith-godot	lod_d5_scale_aware "test" (test)
+38.5	cartalith-godot	tile_shade_exag "test" (test)
+38.4	cartalith-spatial	cartalith_spatial "lib" (test)
+36.7	cartalith-godot	export_options "test" (test)
+36.6	cartalith-godot	color_space "test" (test)
+35.9	cartalith-godot	balanced_lake_shore "test" (test)
+35.8	cartalith-godot	river_lake_followup_measurement "test" (test)
+35.6	cartalith-godot	village_bands "test" (test)
+34.8	cartalith-godot	golden_parity_npr "test" (test)
+34.8	cartalith-civ	ef9_refinement_gain "test" (test)
+33.5	cartalith-erosion	cartalith_erosion "lib" (test)
+33.3	cartalith-godot	project_document_channel "test" (test)
+32.1	cartalith-hydrology	cartalith_hydrology "lib" (test)
+31.7	cartalith-godot	save_round_trip "test" (test)
+30.1	cartalith-godot	lake_candidates_harness "test" (test)
+29.4	cartalith-engine	
+29.3	cartalith-godot	river_realism_measurement "test" (test)
+28.6	cartalith-godot	params_mapping "test" (test)
+28.2	cartalith-godot	world_summary "test" (test)
+27.8	pxfm	
+27.8	cartalith-gpu	
+27.7	windows	
+26.7	cartalith-godot	llm9_corpus "test" (test)
+26.2	cartalith-io	
+25.8	cartalith-godot	ac4_live "test" (test)
+25.7	wgpu	
+24.7	cartalith-climate	cartalith_climate "lib" (test)
+24.6	cartalith-godot	rk7_knowledge_hardening "test" (test)
+24.3	cartalith-godot	ac2_actions "test" (test)
+24.3	cartalith-civ	volcano_cx_bars "test" (test)
+24.2	cartalith-erosion	
+22.4	ash	
+22.2	cartalith-io	legacy_records_import "test" (test)
+19.7	cartalith-godot	river_zoom_measurement "test" (test)
+19.6	cartalith-engine	compute_config_bench "example"
+19.5	cartalith-climate	
+19.4	cartalith-io	golden_parity_real_export "test" (test)
+19.3	cartalith-godot	llm7_corpus "test" (test)
+19.2	cartalith-engine	vector_features_real_world "test" (test)
+19.2	cartalith-godot	river_gate_measurement "test" (test)
+19.1	cartalith-godot	river_basin_routing_measurement "test" (test)
+18.9	cartalith-knowledge	rk9_gate "example"
+18.7	cartalith-civ	ef9_mixed_edges "test" (test)
+18.6	cartalith-trace	
+18.3	cartalith-engine	geology_gf1 "test" (test)
+18.0	cartalith-engine	hypsometry_il "test" (test)
+17.9	cartalith-engine	gf8_rock_paint "test" (test)
+17.7	cartalith-knowledge	knowledge_eval "test" (test)
+17.6	cartalith-civ	ruling_eu_river_legs "test" (test)
+17.4	cartalith-engine	bake_real_world "test" (test)
+16.8	cartalith-engine	golden_parity_pipeline "test" (test)
+16.7	cartalith-spatial	
+16.5	cartalith-godot	planner_audit_journey "test" (test)
+16.4	cartalith-godot	nwprev_cost "test" (test)
+16.0	cartalith-godot	river_comb_harness "test" (test)
+16.0	cartalith-assets	golden_parity_pack_zip "test" (test)
+16.0	cartalith-godot	lake_removed_share_measurement "test" (test)
+15.9	cartalith-hydrology	
+15.6	cartalith-assets	golden_parity_zip_store "test" (test)
+15.4	pdf-writer	
+15.4	cartalith-godot	gf5_karst "test" (test)
+15.4	cartalith-civ	landmark_timing "test" (test)
+15.3	cartalith-godot	river_routing_measurement "test" (test)
+15.1	cartalith-civ	golden_parity_timeline_orchestrator "test" (test)
+14.9	cartalith-godot	pass_relief_measure "test" (test)
+14.8	cartalith-engine	ef3_tile_erosion "test" (test)
+14.8	encoding_rs	
+14.6	godot-core	build-script (run)
+14.6	cartalith-engine	peak_f29 "test" (test)
+14.3	cartalith-civ	golden_parity_faction_aggregates "test" (test)
+14.3	cartalith-civ	golden_parity_village_connect "test" (test)

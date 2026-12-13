@@ -1,0 +1,17 @@
+All runs: RUSTC_BOOTSTRAP=1 (for --report-time), CARGO_TARGET_DIR=C:/cw/testprune_target, tree at c63a2736, 16 logical CPUs,
+CPU already ~95-100 % busy from other agents' builds during every run (27 rustc processes at the start). Wall times are INFLATED.
+
+build   cargo test --workspace --no-run --timings      766.6 s (12m46s) cold, 592 units, 289 test executables
+run1    cargo test --workspace --no-fail-fast -- -Z unstable-options --report-time
+        wall 704 s; sum of per-binary "finished in" 676.5 s; 308 result lines (289 test binaries + 19 doctest runs);
+        10 548 passed, 0 failed, 226 ignored; output 1 030 121 bytes (11 085 "test" lines)
+run2    cargo test --workspace --no-fail-fast -q     (repeat)
+        wall 632 s; sum of "finished in" 605.1 s; 308 result lines; 10 548 passed; output 82 030 bytes
+par1    par_test.py --workers 4 --threads 4                      wall 399.8 s, 289/289 result lines, 10 547 passed (doctest excluded), 0 failed
+par2    par_test.py --workers 4 --threads 4 --heavy-threads 12   wall 279.3 s, 289/289 result lines, 10 547 passed, 0 failed
+doc     cargo test --workspace --doc -q                          wall 44.5 s, 19 doctest binaries, 1 real doctest (cartalith-assets)
+single  knowledge_bridge::tests::every_entity_has_a_document_on_three_seeds --test-threads 1:  15.4 s and 13.2 s (two runs, 3 worlds each)
+merge   (scaffold deleted after the run) 12 cartalith-godot integration files, cold compile+link, load 62-86 %:
+        zz_a 4.7 s, zz_b 5.7 s, zz_c 4.8 s, zz_d 4.7 s (four singles); the same 12 files as ONE binary (render.rs and params.rs once): 6.7 s
+debug   cargo test -p cartalith-terrain --no-run, fresh target dir, back to back, load shared:
+        debug=true 80.6 s / 751 MB;  line-tables-only 116.8 s / 415 MB;  debug=0 75.9 s / 333 MB   (time ordering not established; disk is)

@@ -1,0 +1,4 @@
+cartalith-native/godot-project/_civgpu_probe.gd.uid
+cartalith-native/godot-project/_ct_probe.gd.uid
+cartalith-native/godot-project/shell/quick_bar_phone_list.gd.uid
+cartalith-native/godot-project/shell/quick_bar_phone_row.gd.uid

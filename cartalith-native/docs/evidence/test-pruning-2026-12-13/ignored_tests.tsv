@@ -1,0 +1,225 @@
+file	test	asserts	prints	lines	reason
+cartalith-civ/src/labels.rs	cull_timing_probe	0	1	22	timing probe, not an assertion
+cartalith-civ/src/landmark/m9_tests.rs	delta_plain_share_distribution	0	1	59	measurement; prints the delta plain-share distribution per seed
+cartalith-civ/src/landmark/m9_tests.rs	displacement_of_old_kinds_by_the_new_ones	0	2	42	measurement; prints per-seed displacement of the old kinds
+cartalith-civ/src/landmark/m9_tests.rs	salt_constraint_breakdown	0	2	42	measurement; prints which salt-works constraint refuses candidates
+cartalith-civ/src/landmark/raised_kinds_tests.rs	q7_measure_pilgrimage_sites_moved_by_belief	1	1	48	
+cartalith-civ/tests/ef9_mixed_edges.rs	ef9_3_mixed_edge_measurement	10	25	139	EF-9.3 measurement: minutes in release; run with --release --ignored --nocapture
+cartalith-civ/tests/ef9_refinement_gain.rs	ef9_0_refinement_gain_measurement	2	25	148	EF-9.0 measurement: minutes in release; run with --release --ignored --nocapture
+cartalith-civ/tests/ef9_refinement_gain.rs	ef9_1_importance_fit	1	12	79	EF-9.1 fit: minutes in release; run with --release --ignored --nocapture ef9_1_importance_fit
+cartalith-civ/tests/gf6_carve.rs	gf6_carve_bars	3	7	82	GF-6 carve measurement: minutes at 2048x1311; run alone in release (module doc)
+cartalith-civ/tests/gf6_carve.rs	gf6_carve_identity_hashes	0	1	31	GF-6 carve identity hashes: compare the printout across two builds
+cartalith-civ/tests/gf6_identity_hashes.rs	gf6_identity_hashes	1	3	42	
+cartalith-civ/tests/gf6_karst_landmarks.rs	gf6_measure	1	2	55	
+cartalith-civ/tests/gf6_rock_landmarks.rs	gf6_rock_measure	1	2	48	GF-6 rock measurement: minutes at 2048x1311; run alone in release (module doc)
+cartalith-civ/tests/improved_agrarian_levy_ablation.rs	improved_agrarian_levy_candidates	2	4	149	scratch measurement; pins nothing; run alone
+cartalith-civ/tests/industrial_army_driver_space.rs	industrial_army_driver_space_candidates	1	3	91	scratch measurement for the industrial standing-army row; pins nothing; run alone
+cartalith-civ/tests/industrial_below_band_ablation.rs	industrial_below_band_candidates	2	3	128	scratch measurement; pins nothing; run alone
+cartalith-civ/tests/integrated_drainage.rs	measure_integrated_drainage	0	3	11	measurement: prints §6k's before/after table for four worlds; run in --release
+cartalith-civ/tests/integrated_drainage.rs	time_routing_surface_at_shell_size	1	2	20	measurement: routing-surface wall clock at the shell's 2048x1312; run in --release, alone
+cartalith-civ/tests/iterative_network.rs	measure_duplicate_ways	0	2	34	measurement, prints a table
+cartalith-civ/tests/iterative_network.rs	measure_tier_shift	0	2	25	measurement, prints a table
+cartalith-civ/tests/landmark_timing.rs	derived_build_component_cost	0	7	28	diagnostic timing harness
+cartalith-civ/tests/landmark_timing.rs	geology_inputs_cost	0	2	55	diagnostic timing harness
+cartalith-civ/tests/landmark_timing.rs	landmark_generate_at_the_shipping_default	0	1	3	diagnostic timing harness — the shell's real default world
+cartalith-civ/tests/landmark_timing.rs	landmark_generate_on_a_rough_field	0	3	75	diagnostic timing harness
+cartalith-civ/tests/landmark_timing.rs	landmark_generate_scaling	0	1	8	diagnostic timing harness, minutes long at the top size
+cartalith-civ/tests/landmark_timing.rs	landmark_generate_settlement_scaling	0	1	5	diagnostic timing harness
+cartalith-civ/tests/mountain_relief_civ.rs	mountain_relief_civ_regression	2	1	66	generates eighteen 2048x1311 worlds and runs the civ chain; run explicitly
+cartalith-civ/tests/volcano_cx_bars.rs	va6_late_kind_refusals	0	1	25	generates six 2048x1311 worlds; run explicitly with --release
+cartalith-civ/tests/volcano_cx_bars.rs	va6_rare_kind_census	2	1	30	generates up to 160 1024x656 worlds; run explicitly with --release
+cartalith-civ/tests/volcano_cx_bars.rs	volcano_cx_bars	2	1	85	generates ten 2048x1311 worlds and runs the civ chain; run explicitly with --release
+cartalith-engine/src/erode_op.rs	measured_thermal_gpu_vs_cpu	0	3	51	
+cartalith-engine/src/gpu_divergence_bench.rs	gpu_divergence_bench	0	3	139	a measurement for PERFORMANCE_BENCHMARKS.md §12.6; needs a GPU
+cartalith-engine/src/lib.rs	measured_generate_terrain_gpu_vs_cpu_timing	0	1	42	
+cartalith-engine/src/lib.rs	measured_generate_terrain_reuses_the_gpu_device_across_calls	2	2	29	wants an uncontended device; run alone with --ignored --test-threads=1 --nocapture
+cartalith-engine/src/lib.rs	measured_stress_gpu_vs_cpu	0	3	58	
+cartalith-engine/src/staleness.rs	measured_recompute_stale_vs_a_full_generate	0	1	23	
+cartalith-engine/tests/bake_real_world.rs	a_real_world_bakes_persists_and_round_trips	18	7	111	generates a real world and bakes 85 tiles; run explicitly
+cartalith-engine/tests/ef3_tile_erosion.rs	measure_tile_erosion_cost	0	2	40	timing harness -- run alone, see the doc comment
+cartalith-engine/tests/peak_f29.rs	measure_f29	0	2	31	
+cartalith-engine/tests/peak_f29.rs	sweep_cold_share	0	1	17	
+cartalith-godot/src/bank_site.rs	market_table_cost_at_world_scale	0	1	44	a measurement, minutes long
+cartalith-godot/src/border_harness.rs	border_harness	1	1	35	Ruling GO measurement over generated worlds; run alone with --ignored
+cartalith-godot/src/border_harness.rs	province_harness	3	2	82	Ruling HR measurement over generated worlds; run alone with --ignored
+cartalith-godot/src/bugsweep_seed707.rs	bugsweep_seed707_sea_route	0	0	6	R8 measurement: generates two worlds and prints; pins nothing
+cartalith-godot/src/city_state_bridge/tests.rs	city_states_measure	2	4	57	
+cartalith-godot/src/device_stage_bench.rs	device_stage_bench	0	11	167	a measurement for PERFORMANCE_BENCHMARKS.md §12, minutes long
+cartalith-godot/src/export_raster.rs	bench_finish_rgb_stack_cost	1	1	43	
+cartalith-godot/src/fh_r2_baseline.rs	fh_r2_m1_moves_zero_bytes_against_m0	5	1	29	M0/M1 measurement over 20 generated worlds; run alone with --ignored
+cartalith-godot/src/fh_r2_baseline.rs	fh_r2_m2_belief_cost	0	1	36	M2 timing; run alone with --ignored --release
+cartalith-godot/src/fh_r2_baseline.rs	fh_r2_m2_coexistence_bars	4	2	88	M2 measurement over 20 generated worlds; run alone with --ignored
+cartalith-godot/src/fh_r2_baseline.rs	fh_r2_m3_rite_only	13	1	127	M3 measurement over 10 generated worlds; run alone with --ignored
+cartalith-godot/src/fh_r2_baseline.rs	fh_r2_m5_custom_axes	7	2	57	M5 measurement over 5 generated worlds; run alone with --ignored
+cartalith-godot/src/fh_r2_baseline.rs	fh_r2_m6_policy_bars	3	1	41	R2-6 measurement over 5 generated worlds; run alone with --ignored
+cartalith-godot/src/fh_r2_baseline.rs	fh_r2_urban_breakdown	0	4	82	measurement over 20 generated worlds; see the doc comment
+cartalith-godot/src/g1_baseline.rs	ea0_ecological_ordering_diagnostic	21	9	390	EA-0 diagnostic over 20 generated worlds; run alone with --ignored
+cartalith-godot/src/g1_baseline.rs	g1_0_baseline_columns	13	3	72	G1-0 measurement over 20 generated worlds; run alone with --ignored
+cartalith-godot/src/g1_baseline.rs	g1_comparison_report	6	2	56	G1 build-versus-reference measurement over 20 generated worlds; run alone with --ignored
+cartalith-godot/src/g1_baseline.rs	g1_forced_forms_are_ordered_and_near_their_anchor	7	5	59	G1-1 forced readings over 20 generated worlds; run alone with --ignored
+cartalith-godot/src/g1_baseline.rs	ia_dump_industrial_rows	1	2	51	scratch dump for the industrial standing-army measurement; pins nothing; run alone
+cartalith-godot/src/junction_census.rs	junction_census	0	1	60	measurement: generates 2048-cell worlds
+cartalith-godot/src/knowledge_bridge.rs	measure_knowledge_render_and_index_at_the_default_grid	0	2	41	a measurement: run alone
+cartalith-godot/src/knowledge_bridge.rs	regenerate_knowledge_fixtures	0	1	9	writes the committed fixtures; run deliberately
+cartalith-godot/src/label_bridge.rs	measure_generated_overlap_before_and_after	0	1	57	measurement: generates a 2048x1311 world
+cartalith-godot/src/lod_bridge.rs	deep_tile_cost_by_level	2	3	77	a measurement for PERFORMANCE_BENCHMARKS.md 12.7; run alone, in release
+cartalith-godot/src/lod_bridge.rs	measure_a_stored_pyramid	2	5	86	generates a real world and synthesizes a whole pyramid; run explicitly
+cartalith-godot/src/lod_bridge.rs	the_tile_context_costs_an_order_of_magnitude_more_than_the_tile_it_serves	7	2	74	a real 2048x1311 context; run alone, in release
+cartalith-godot/src/peak_refit_harness.rs	measure_height_distribution	0	2	109	
+cartalith-godot/src/peak_refit_harness.rs	measure_lowland_climate	0	2	66	
+cartalith-godot/src/peak_refit_harness.rs	measure_lowland_lakes	0	2	102	
+cartalith-godot/src/peak_refit_harness.rs	measure_lowland_remap_il	0	2	118	
+cartalith-godot/src/peak_refit_harness.rs	measure_peak_refit	0	1	104	
+cartalith-godot/src/river_leg_current_census.rs	measure_current_model_im6	2	21	365	measurement for RIVER_LEG_CURRENT_SCOPE.md IM-6; run alone in release
+cartalith-godot/src/river_leg_current_census.rs	measure_level_flats	1	2	116	measurement for RIVER_LEG_CURRENT_SCOPE.md IM-1 (Q8); run alone in release
+cartalith-godot/src/river_leg_current_census.rs	measure_river_leg_current	3	23	431	measurement for RIVER_LEG_CURRENT_SCOPE.md; run alone in release
+cartalith-godot/src/sample_bridge.rs	timing_probe_fingerprint	0	1	12	timing probe, not an assertion
+cartalith-godot/src/sample_bridge.rs	timing_probe_jp_compute_core	0	1	31	timing probe, not an assertion
+cartalith-godot/src/sample_bridge.rs	timing_probe_wildlife_regions	0	1	9	timing probe, not an assertion
+cartalith-godot/src/sea_site_census.rs	river_port_census	0	2	108	measurement: generates 2048-cell worlds
+cartalith-godot/src/sea_site_census.rs	sea_lane_census	0	1	22	measurement: generates 2048-cell worlds
+cartalith-godot/src/sea_site_census.rs	site_census	0	1	37	measurement: generates 2048-cell worlds
+cartalith-godot/src/town_layout_bridge/tests/census.rs	town_layout_census	10	10	180	measurement: two worlds, every town laid out up to four times; run alone in release
+cartalith-godot/src/town_river_census.rs	both_banks_audit	0	22	503	measurement; see the doc comment
+cartalith-godot/src/town_river_census.rs	cs0_hazard_census	3	16	520	measurement; COASTAL_SETBACK_RESEARCH.md CS-0
+cartalith-godot/src/town_river_census.rs	harbour_front_audit	0	8	211	measurement; see the doc comment
+cartalith-godot/src/town_river_census.rs	parallel_streets_audit	1	10	204	measurement; PARALLEL_STREETS_SCOPE.md PS-1
+cartalith-godot/src/town_river_census.rs	river_smooth_audit	1	7	172	measurement; RIVER_REALISM_SCOPE.md RR-T1
+cartalith-godot/src/town_river_census.rs	riverbank_gap_audit	0	15	187	measurement; see the doc comment
+cartalith-godot/src/town_river_census.rs	stretch_water_audit	0	3	86	measurement; see the doc comment
+cartalith-godot/src/town_river_census.rs	town_housing_audit	0	3	72	measurement; see the doc comment
+cartalith-godot/src/town_river_census.rs	town_placement_audit	0	24	523	measurement; see the module doc and KINDS
+cartalith-godot/src/town_river_census.rs	town_river_census	0	4	130	measurement; see the module doc
+cartalith-godot/src/wall_gap_census.rs	wall_gap_before_and_after	0	5	78	measurement; see the module doc
+cartalith-godot/src/way_census.rs	diagnose_remaining_overlaps	0	1	42	measurement; run alone in release
+cartalith-godot/src/way_census.rs	diagnose_residual_bundle_pairs	0	2	64	measurement; run alone in release
+cartalith-godot/src/way_census.rs	diagnose_track_detours	0	2	51	measurement; run alone in release
+cartalith-godot/src/way_census.rs	measure_landmarks_on_merged_ways	0	1	49	measurement; run alone in release
+cartalith-godot/src/way_census.rs	measure_track_detours	0	2	53	measurement; run alone in release
+cartalith-godot/src/way_census.rs	measure_way_bundles	1	3	18	measurement; run alone in release
+cartalith-godot/src/way_census.rs	measure_way_bundles_small_worlds	0	4	32	measurement; run alone in release
+cartalith-godot/src/way_census.rs	measure_way_classes_and_sea_lanes	1	3	21	measurement; run alone in release
+cartalith-godot/src/way_census.rs	measure_way_merge_cost	1	1	18	measurement; run alone in release
+cartalith-godot/src/way_census.rs	measure_way_merge_sweep	0	3	41	measurement; run alone in release
+cartalith-godot/src/way_drag_window_census.rs	windowed_router_matches_whole_map_on_generated_worlds	4	2	90	measurement; run alone in release
+cartalith-godot/src/way_join_census.rs	find_v_detours	0	3	108	diagnostic; run alone in release
+cartalith-godot/src/way_join_census.rs	measure_planner_way_join_and_river_offers	4	4	228	measurement; run alone in release
+cartalith-godot/tests/ac2_live.rs	live_runs_with_the_real_local_model	0	2	28	needs LM Studio with qwen3.8-27b loaded on 127.0.0.1:1234 (ROCm only)
+cartalith-godot/tests/ac4_live.rs	live_score_on_ac0s_thirty_tasks	0	2	50	needs LM Studio with a model already loaded on 127.0.0.1:1234 (ROCm only)
+cartalith-godot/tests/appearance_ab_dump.rs	dump_ab_classic_and_archipelago	0	0	12	generates real worlds; run explicitly with --ignored
+cartalith-godot/tests/appearance_ab_dump.rs	hydro_wetness_visibility_by_resolution	1	1	58	generates real worlds; run explicitly with --ignored
+cartalith-godot/tests/co2_volcano_gullies.rs	measure_co2_volcano_gullies	1	5	204	
+cartalith-godot/tests/coast_detail.rs	measure_coast_detail	0	1	41	a measurement (coast detail in a planet window), not a check; run with --ignored
+cartalith-godot/tests/colour_paint_frames.rs	colour_paint_fill_frames	3	2	62	generates two 2048x1311 worlds and renders zoom frames; run explicitly with --release
+cartalith-godot/tests/colour_paint_frames.rs	colour_paint_flatten_cost	1	2	53	generates a 2048x1311 world and times tiles; run explicitly, alone, with --release
+cartalith-godot/tests/colour_paint_frames.rs	colour_paint_frames	1	4	159	generates two 2048x1311 worlds and renders zoom frames; run explicitly with --release
+cartalith-godot/tests/colour_paint_frames.rs	colour_paint_lava_frames	0	1	75	generates two 2048x1311 worlds and renders zoom frames; run explicitly with --release
+cartalith-godot/tests/colour_paint_frames.rs	colour_paint_layer_frames	3	1	64	generates a 2048x1311 world and renders zoom frames; run explicitly with --release
+cartalith-godot/tests/colour_paint_frames.rs	colour_paint_profile	0	2	10	a probe; run explicitly
+cartalith-godot/tests/colour_paint_frames.rs	colour_paint_save_size	0	1	26	a measurement; run explicitly
+cartalith-godot/tests/colour_paint_frames.rs	colour_paint_tile_cost	1	2	92	generates a 2048x1311 world and times tiles; run explicitly, alone, with --release
+cartalith-godot/tests/export_stream.rs	streamed_export_peak_memory_harness	0	1	36	minutes long and allocates ~1-2 GB; run by hand with --ignored
+cartalith-godot/tests/gf0_geology_harness.rs	gf0_b9_cost	1	1	23	GF-0 B9: timing; run ALONE in release (see the module doc)
+cartalith-godot/tests/gf0_geology_harness.rs	gf0_bars	6	30	243	GF-0 measurement: minutes at 2048x1311; run alone in release (see the module doc)
+cartalith-godot/tests/gf0_geology_harness.rs	gf10_b9_cost	0	3	54	GF-10 B9: timing; run ALONE in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf10_bm_prototype	0	21	292	GF-10 measurement: tens of minutes at 2048x1311; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf10_small_lake_diag	0	2	66	GF-10 diagnostic: tau > 1 small lakes; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf11_b9_cost	0	3	64	GF-11 B9: timing; run ALONE in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf11_built_stage_full_size	0	1	30	GF-11 built: identity with the measured arm at 2048x1311; minutes; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf11_construction_alone	1	13	135	GF-11 measurement (construction alone): minutes at 2048x1311; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf11_g3_lake_diag	0	2	57	GF-11 diagnostic: G3's lake cells on river paths; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf11_staircase_diag	0	3	108	Ruling CG item 2 diagnostic: construction's one-cell steps by cause; minutes at 2048x1311; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf11_stranded_diag	0	1	29	GF-11 diagnostic: G4's below-sea non-ocean cells; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf2_arms	5	22	181	GF-2 measurement: control vs treatment; minutes at 2048x1311; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf2_b9_cost	0	4	35	GF-2 B9: timing; run ALONE in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf2_small_lake_diag	0	2	94	GF-2 diagnostic; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf4_b6_moved	2	1	47	GF-4 B6 at the moved position: minutes at 2048x1311; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf7_b9_cost	0	3	34	GF-7 B9: timing; run ALONE in release
+cartalith-godot/tests/gf0_geology_harness.rs	gf7_clock_sweep	2	8	178	GF-7 measurement: tau sweep; many minutes at 2048x1311; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	rr_routing_refresh	0	6	34	§5.11 measurement: minutes at 2048x1311; run alone in release
+cartalith-godot/tests/gf0_geology_harness.rs	rr_routing_refresh_cost	0	4	43	§5.11 timing; run ALONE in release
+cartalith-godot/tests/gf4_glacial_coastal.rs	gf4_bars	5	13	194	GF-4 measurement: minutes at 2048x1311; run alone in release (module doc)
+cartalith-godot/tests/gf4_glacial_coastal.rs	gf4_coastal_cost	0	1	18	GF-4 cost: run alone in release (module doc)
+cartalith-godot/tests/gf5_karst.rs	gf5_bars	5	10	87	GF-5 measurement: minutes at 2048x1311; run alone in release (module doc)
+cartalith-godot/tests/gf5_karst.rs	gf5_identity_hashes	0	1	44	GF-5 identity hashes: compare the printout across two builds
+cartalith-godot/tests/gf6_rock_ladder.rs	gf6_rock_ladder	2	7	82	generates three 2048x1311 processes-on worlds and renders a zoom ladder; run explicitly
+cartalith-godot/tests/gf9_karst_carve.rs	measure_gf9_karst_and_carve_on	1	2	104	
+cartalith-godot/tests/golden_parity_tile_biome.rs	tile_synthesis_cost_at_256_squared_is_over_the_scope_budget	5	4	90	
+cartalith-godot/tests/hatch_shade_diag.rs	hatch_shade_measure	0	1	33	
+cartalith-godot/tests/ice_column_ripple.rs	ripple_ablation	0	2	11	measurement: generates a world per arm
+cartalith-godot/tests/iq_snowline_gully.rs	measure_iq_snowline_and_gullies	0	1	144	
+cartalith-godot/tests/iu4_cinder_cull.rs	measure_iu4_cinder_cull	1	10	155	
+cartalith-godot/tests/jq_glacier_frames.rs	measure_jq_glacier_frames	0	1	74	
+cartalith-godot/tests/lake_balance_generation.rs	lake_balance_remeasure	0	3	61	
+cartalith-godot/tests/lake_balance_harness.rs	lake_balance_measurement	2	5	89	
+cartalith-godot/tests/lake_candidates_harness.rs	lake_candidates_measurement	9	14	205	lake-candidate measurement: two full generations per world, five worlds; run alone
+cartalith-godot/tests/lake_floor_measurement.rs	lake_floor_measurement	13	1	93	lake-floor measurement: two full generations per world, five worlds; run alone, --release
+cartalith-godot/tests/lake_removed_share_measurement.rs	lake_removed_share_by_measure	0	2	26	measurement: generates large worlds; run in release, alone
+cartalith-godot/tests/lake_runoff_measurement.rs	lake_area_before_and_after_the_runoff_share	0	5	58	measurement: generates six large worlds; run in release, alone
+cartalith-godot/tests/lattice_diag.rs	diag_lattice	0	4	31	
+cartalith-godot/tests/lattice_diag.rs	diag_variants	0	2	40	
+cartalith-godot/tests/lava_flows.rs	bench_census	3	2	78	generates 2048x1311 worlds twice; run explicitly with --release
+cartalith-godot/tests/lava_flows.rs	bench_frames	0	1	37	generates a 2048x1311 world twice and renders zoom frames; run explicitly with --release
+cartalith-godot/tests/lava_flows.rs	find_young_shield_worlds	0	1	11	generates many worlds; run explicitly with --release
+cartalith-godot/tests/lava_flows.rs	lava_census	0	11	282	generates 2048x1311 worlds and renders zoom frames; run explicitly with --release
+cartalith-godot/tests/lava_flows.rs	summit_ceiling_census	0	3	53	measurement; run explicitly with --release
+cartalith-godot/tests/lava_flows.rs	summit_ceiling_frames	0	3	58	generates 2048x1311 worlds twice and renders zoom frames; run explicitly with --release
+cartalith-godot/tests/layer_stack.rs	cost_of_the_per_pixel_stack_test	0	4	48	
+cartalith-godot/tests/layer_stack.rs	print_digests	0	2	11	
+cartalith-godot/tests/lod_d4_ice_and_snow.rs	measure_the_aletsch_sheet	1	26	355	generates real worlds; run explicitly
+cartalith-godot/tests/lod_d4_ice_and_snow.rs	measure_the_cost	1	3	63	a timing; run alone
+cartalith-godot/tests/lod_d4_ice_and_snow.rs	measure_the_glacial_default	2	3	70	a timing at 2048x1311; run alone
+cartalith-godot/tests/mountain_relief.rs	mountain_relief_cost	1	1	21	times ten 2048x1311 generations per world; run alone in release
+cartalith-godot/tests/mountain_relief.rs	mountain_relief_hstats	0	1	72	generates up to nine 2048x1311 worlds; run explicitly
+cartalith-godot/tests/mrb_belts.rs	measure_foreland_column	0	2	94	
+cartalith-godot/tests/mrb_belts.rs	measure_multi_ridge_belts	0	7	320	
+cartalith-godot/tests/mrb_belts.rs	time_planet_window	0	2	33	
+cartalith-godot/tests/nonsquare.rs	dump_non_square_pngs	0	1	22	generates real worlds and writes PNGs; run explicitly with --ignored
+cartalith-godot/tests/nwprev_cost.rs	nwprev_cost	1	3	22	measurement: run alone in release (see the module doc)
+cartalith-godot/tests/nwprev_cost.rs	nwprev_generate_identity	1	2	39	measurement: run alone in release (see the module doc)
+cartalith-godot/tests/nwprev_cost.rs	nwprev_overlap	2	15	90	measurement: run alone in release (see the module doc)
+cartalith-godot/tests/paint_preview_cost.rs	paint_preview_cost	0	13	86	allocates at 2048^2 repeatedly; run explicitly with --ignored --nocapture --test-threads=1
+cartalith-godot/tests/paint_preview_cost.rs	the_measured_win	0	5	21	allocates at 4096^2 repeatedly; run explicitly with --ignored --nocapture --test-threads=1
+cartalith-godot/tests/planner_audit_journey.rs	hidden_generated_way_is_still_credited_through_its_edge	0	1	19	measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+cartalith-godot/tests/planner_audit_journey.rs	q1_land_route_follows_a_hand_drawn_way	4	8	65	measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+cartalith-godot/tests/planner_audit_journey.rs	q1_sea_route_follows_a_sea_lane	1	4	47	measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+cartalith-godot/tests/planner_audit_journey.rs	q3_real_river_channel_is_planned_as_land	2	3	68	measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+cartalith-godot/tests/planner_audit_journey.rs	q3_river_condition_reads_elevation_not_flow	1	1	17	measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+cartalith-godot/tests/planner_audit_journey.rs	q4_sea_leg_wind_and_current_both_directions	1	4	61	measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+cartalith-godot/tests/planner_audit_rivers.rs	q3_real_river_with_the_river_network	3	2	116	measurement harness for Ruling CD batch 2; prints, pins nothing
+cartalith-godot/tests/planner_audit_slope.rs	q1_routes_before_and_after_slope	3	8	48	measurement harness for Ruling CD batch 3; prints, pins nothing
+cartalith-godot/tests/planner_audit_slope.rs	slope_distribution_over_land	2	3	32	measurement harness for Ruling CD batch 3; prints, pins nothing
+cartalith-godot/tests/project_round_trip.rs	measure_a_real_save	1	4	68	
+cartalith-godot/tests/river_basin_routing_measurement.rs	basin_routing_before_and_after	1	0	39	measurement: generates eleven large worlds; run in release, alone
+cartalith-godot/tests/river_basin_routing_measurement.rs	floor_tilt_against_breadth_on_the_final_field	0	0	27	measurement: generates four large worlds; run in release, alone
+cartalith-godot/tests/river_comb_harness.rs	river_comb_before_after	7	7	82	before/after comb pictures at 2048x1311; run alone in release (see the doc)
+cartalith-godot/tests/river_comb_harness.rs	river_comb_grid	0	2	38	comb (factor, cap) grid at 2048x1311; run alone in release
+cartalith-godot/tests/river_comb_harness.rs	river_comb_measurement	0	5	25	comb measurement at the owner's 2048x1311 world; run alone in release (see the module doc)
+cartalith-godot/tests/river_comb_harness.rs	river_comb_pair_pictures	0	1	31	pair pictures at the owner's world; run alone in release
+cartalith-godot/tests/river_comb_harness.rs	river_comb_why_not_thinned	0	1	50	diagnostic on the owner's world; run alone in release
+cartalith-godot/tests/river_gap_harness.rs	river_gap_bars	12	0	30	river-gap bars: ~10 s per seed in release; run alone (see the module doc)
+cartalith-godot/tests/river_gap_harness.rs	river_gap_measurement	1	10	73	river-gap measurement: minutes at 2048x1311; run alone in release (see the module doc)
+cartalith-godot/tests/river_gate_measurement.rs	river_chain_breaks	3	15	90	Chain-break diagnosis: 36 generated worlds; run alone in release (see the module doc)
+cartalith-godot/tests/river_gate_measurement.rs	river_gate_measurement	4	11	144	Ruling CF item 6 measurement: 36 generated worlds; run alone in release (see the module doc)
+cartalith-godot/tests/river_lake_followup_measurement.rs	river_lake_followup_measurement	5	5	82	
+cartalith-godot/tests/river_realism_measurement.rs	river_realism_measurement	3	9	185	
+cartalith-godot/tests/river_routing_measurement.rs	river_routing_measurement	1	3	108	Ruling ER measurement: generates large worlds; run alone in release (see the module doc)
+cartalith-godot/tests/river_zoom_measurement.rs	river_zoom_measurement	3	3	94	RZ-0 measurement: dozens of generated worlds; run alone in release (see the module doc)
+cartalith-godot/tests/save_compression_measure.rs	measure_raster_codecs	1	2	32	
+cartalith-godot/tests/sculpt_live_l0_bench.rs	l0_measure	0	8	27	real generate_terrain calls up to 2048^2, several seconds; run explicitly with --ignored --nocapture
+cartalith-godot/tests/terrain_streak_spike.rs	streak_spike_cost	1	1	28	times full generation; run explicitly and alone
+cartalith-godot/tests/terrain_streak_spike.rs	streak_spike_measure	3	5	209	generates 5 worlds x 7 arms at 2048 x 1311; run explicitly (module doc)
+cartalith-godot/tests/terrain_streak_spike.rs	streak_spike_render_ablation	0	2	34	renders ~60 x1 frames per world at 2048 x 1311; run explicitly
+cartalith-godot/tests/volcano_appearance.rs	volcano_census	0	14	241	generates five 2048x1311 worlds and renders zoom frames; run explicitly with --release
+cartalith-godot/tests/zoom_detail_ladder.rs	fg_deep_tile_cost	0	2	39	generates a world and times deep tile synthesis; run explicitly and alone
+cartalith-godot/tests/zoom_detail_ladder.rs	furrow_tile_cost	1	1	37	generates a 2048x1311 world and times tile synthesis; run explicitly and alone
+cartalith-godot/tests/zoom_detail_ladder.rs	zoom_detail_ladder	3	4	144	generates three 2048x1311 worlds and renders a zoom ladder; run explicitly
+cartalith-godot/tests/zoom_detail_ladder.rs	zoom_detail_tile_cost	0	1	37	generates a 2048x1311 world and times tile synthesis; run explicitly and alone
+cartalith-godot/tests/zr0_refine.rs	zr0_bars	1	10	138	generates three worlds and refines and renders them; run explicitly
+cartalith-godot/tests/zr0_refine.rs	zr0_determinism	0	2	25	generates a world and runs the refinement chain three times; run explicitly
+cartalith-godot/tests/zr0_refine.rs	zr0_timing	2	5	85	generates a world and times the refinement chain; run explicitly and alone
+cartalith-gpu/src/lib.rs	measured_device_handshake_and_per_stage_pipeline_build	4	6	63	opens fresh adapters in a loop (that is the cost being measured), and refuses to run without --test-threads=1
+cartalith-knowledge/tests/knowledge_scale.rs	cold_build_and_query_latency_at_2k_5k_10k_notes	3	3	42	a measurement: run alone, release profile (module doc)
+cartalith-llm/tests/ac1_static_sources.rs	regenerate_static_sources	0	0	4	rewrites data/action_static_sources.json; run it after a shell change
+cartalith-urban/src/blocks/tests.rs	measure_parcel_water_footprint_tests	0	2	78	measurement harness for Ruling CF item 7, not a regression test
+cartalith-vault/src/timelines/tests.rs	ct0_corpus_pass_over_a_real_vault	0	2	14	
