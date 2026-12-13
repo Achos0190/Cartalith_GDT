@@ -7208,7 +7208,7 @@ mod tests {
     /// passes the shell runs after it, so the landmark tests read the same rasters
     /// the shell hands them. Slow compared with `world()`; use it only where
     /// "a world nobody shaped for the kind" is the point.
-    fn real_world(gw: usize, gh: usize, seed: i32) -> RealWorld {
+    fn build_real_world(gw: usize, gh: usize, seed: i32) -> RealWorld {
         let mut p = cartalith_engine::WorldParams::defaults(gw, gh, seed);
         p.world = false;
         let ws = cartalith_engine::generate_terrain(&p);
@@ -7426,6 +7426,33 @@ mod tests {
             civ,
             ws,
         }
+    }
+
+    /// [`build_real_world`], generated ONCE per test binary per `(gw, gh, seed)` and shared (Ruling KH item 3: ten tests
+    /// asked for `(256, 192, 24601)` and each paid the whole terrain-plus-civilisation run, about a second apiece).
+    ///
+    /// Why sharing is safe: every caller only reads (`let r = real_world(..)`, never `mut`; the compiler rejects a
+    /// move out of the shared reference), `build_real_world` is deterministic in its arguments, and nothing here is
+    /// mutated after construction. A test that must change a world builds its own with [`build_real_world`].
+    /// Never hold the map's lock while generating: tests of different worlds must stay parallel, so the lock only
+    /// hands out the per-key `OnceLock`, and `get_or_init` makes concurrent askers for one key wait for one build.
+    /// The world is leaked on purpose (`'static` for the process, a test binary): a handful of 256 x 192 worlds.
+    fn real_world(gw: usize, gh: usize, seed: i32) -> &'static RealWorld {
+        use std::sync::{Mutex, OnceLock};
+        type Slot = std::sync::Arc<OnceLock<&'static RealWorld>>;
+        static WORLDS: Mutex<Vec<((usize, usize, i32), Slot)>> = Mutex::new(Vec::new());
+        let slot = {
+            let mut all = WORLDS.lock().unwrap_or_else(|e| e.into_inner());
+            match all.iter().find(|(k, _)| *k == (gw, gh, seed)) {
+                Some((_, s)) => s.clone(),
+                None => {
+                    let s: Slot = Default::default();
+                    all.push(((gw, gh, seed), s.clone()));
+                    s
+                }
+            }
+        };
+        slot.get_or_init(|| Box::leak(Box::new(build_real_world(gw, gh, seed))))
     }
 
     /// The 15 real resource-potential rasters as (key, raster) pairs, in the shape

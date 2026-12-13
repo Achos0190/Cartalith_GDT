@@ -1028,6 +1028,18 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   agents building the whole time (so contended, not clean): par_test 871 s and 1 140 s (two runs), plain cargo 1 726 s (one run,
   the CPU busier then); the study measured 704 s plain against 279 s. It is an accepted way to declare green
   (`.claude/hooks/agent_rules.md`, `SESSION_HANDOFF.md`, `TOOLCHAIN.md`).
+- **Shared test worlds, Ruling KH item 3 (2026-12-13).** Two modules that regenerated one world per test now build it once per
+  test binary with a plain `std::sync::OnceLock`: `cartalith_civ::landmark`'s `real_world` (keyed by `(gw, gh, seed)`; ten tests
+  asked for `(256, 192, 24601)`; every caller only reads) and `cartalith_godot::knowledge_bridge`'s `shared` (the three `SEEDS`;
+  seven read-only tests). The two tests that edit the civ data and the "committed fixture worlds equal the engine today" test keep
+  generating their own. No test or assertion removed or changed: lib tests unchanged at 1 284 passed / 5 ignored (`cartalith_civ`)
+  and 1 559 / 65 (`cartalith_godot`). Measured on the built test exe with a filter, contended CPU (other agents building), CPU
+  seconds are the steadier figure: `landmark::` 31-33 s CPU, 13.6-15.4 s wall before, 13.7-14.7 s CPU, 9.2-10.0 s wall after;
+  `knowledge_bridge::` 203-208 s CPU, 40-80 s wall before, 68-76 s CPU, 14 s wall after (one test thread: 105 s to 44 s, so no
+  order dependence). Mutants: the engine's world input changed (`knowledge_bridge::world` factions 8 to 0) turns the shared tests red
+  (6 of 10, four of them on the shared world); `landmark`'s `build_real_world` seed + 1 turns the same test red before and after
+  sharing (`every_way_graph_kind_places_on_a_world_generate_terrain_really_made`). Not done: `civ_pipeline_tests` (each test varies
+  the parameters) and the urban/town modules (they build towns, not worlds).
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title

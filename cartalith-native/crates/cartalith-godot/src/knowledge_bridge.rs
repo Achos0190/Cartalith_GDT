@@ -723,6 +723,21 @@ mod tests {
         (input, civ, ws, gh)
     }
 
+    /// [`collect`]'s result for one of the three [`SEEDS`], generated ONCE per test binary and shared by reference
+    /// (Ruling KH item 3: seven tests each rebuilt the same three 512-wide worlds, about 4.5 s a world).
+    ///
+    /// Only for a test that READS: the world is behind a shared reference, so mutating it does not compile. A test that
+    /// edits the civilisation data (`relation_documents_...`, `a_site_outside_every_province_...`) keeps the owned
+    /// [`collect`], and `committed_fixture_worlds_equal_...` keeps it too so that test still exercises a fresh generation
+    /// against the committed fixtures. Never share a world a test changes.
+    fn shared(seed: i32) -> (&'static WorldInput, &'static CivData, &'static cartalith_engine::WorldState, usize) {
+        type Fixture = (WorldInput, CivData, cartalith_engine::WorldState, usize);
+        static WORLDS: [std::sync::OnceLock<Fixture>; 3] = [const { std::sync::OnceLock::new() }; 3];
+        let i = SEEDS.iter().position(|&s| s == seed).expect("shared() takes one of SEEDS");
+        let f = WORLDS[i].get_or_init(|| collect(seed));
+        (&f.0, &f.1, &f.2, f.3)
+    }
+
     /// How many rendered documents are of `kind`.
     fn doc_count(docs: &[cartalith_knowledge::model::Document], kind: &str) -> usize {
         docs.iter().filter(|d| d.kind == kind).count()
@@ -735,7 +750,7 @@ mod tests {
     #[test]
     fn every_entity_has_a_document_on_three_seeds() {
         for seed in SEEDS {
-            let (input, civ, ws, _) = collect(seed);
+            let (input, civ, ws, _) = shared(seed);
             let docs = render_documents(&input);
             assert!(civ.settlements.len() >= 10, "seed {seed}: the fixture world must place settlements, got {}", civ.settlements.len());
             assert_eq!(doc_count(&docs, "settlement"), civ.settlements.len(), "seed {seed}");
@@ -765,7 +780,7 @@ mod tests {
     fn document_figures_equal_the_engine_on_three_seeds() {
         let mut on_river_all = 0;
         for seed in SEEDS {
-            let (input, civ, ws, _) = collect(seed);
+            let (input, civ, ws, _) = shared(seed);
             let docs = render_documents(&input);
             let by_id: BTreeMap<&str, &str> = docs.iter().map(|d| (d.id.as_str(), d.body.as_str())).collect();
             for s in &civ.settlements {
@@ -864,7 +879,7 @@ mod tests {
     #[test]
     fn trade_partners_equal_the_flows_on_three_seeds() {
         for seed in SEEDS {
-            let (input, civ, ws, gh) = collect(seed);
+            let (input, civ, ws, gh) = shared(seed);
             let docs = render_documents(&input);
             let net = crate::civ_trade_bridge::trade_network_for(&ws, &civ, GW, gh, ws.sea_level, 800.0, seed, crate::params::defaults().urban_river_kind_map).unwrap();
             let mut want: BTreeMap<u64, BTreeSet<u64>> = BTreeMap::new();
@@ -912,7 +927,7 @@ mod tests {
     #[test]
     fn ownership_faith_and_government_edges_equal_the_roster_on_three_seeds() {
         for seed in SEEDS {
-            let (input, civ, _ws, _) = collect(seed);
+            let (input, civ, _ws, _) = shared(seed);
             let edges = world_edges(&input);
             let has = |f: &str, r: &str, t: &str| edges.iter().any(|e| e.from == f && e.rel == r && e.to == t);
             for s in &civ.settlements {
@@ -949,7 +964,7 @@ mod tests {
             h
         };
         for seed in SEEDS {
-            let (input, ..) = collect(seed);
+            let (input, ..) = shared(seed);
             let (a, b) = (render_documents(&input), render_documents(&input));
             assert!(!a.is_empty());
             assert_eq!(fnv(&a), fnv(&b), "seed {seed}");
@@ -1017,7 +1032,7 @@ mod tests {
     /// outcome is absent (not an empty note), and a landmark names its nearest settlement.
     #[test]
     fn story_rows_convert_with_absent_notes_and_a_nearest_settlement() {
-        let (_, civ, ws, gh) = collect(SEEDS[2]);
+        let (_, civ, ws, gh) = shared(SEEDS[2]);
         let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[2], world: false, peak_m: 1000.0, river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
         let s0 = &civ.settlements[0];
         let lm = cartalith_civ::landmark::Landmark {
@@ -1117,7 +1132,7 @@ mod tests {
     #[test]
     fn eval_prepare_writes_the_vault_and_is_deterministic_on_three_seeds() {
         for seed in SEEDS {
-            let (input, ..) = collect(seed);
+            let (input, ..) = shared(seed);
             let dir = std::env::temp_dir().join(format!("cart-rk8-prepare-{seed}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let (hash, notes, json) = WorldGen::eval_prepare(&input, &dir).unwrap();
