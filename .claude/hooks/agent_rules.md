@@ -18,6 +18,7 @@ These are project rules, not suggestions. The guard hook refuses the commands th
 
 **Verification**
 - Green means `cargo test --workspace --no-fail-fast` shows 0 failures on the final tree, re-run after your last rebase.
+- Tests by tier (owner, Ruling KH): while iterating, run only the targeted tests (`cargo test -p <crate>` or `--test <name>`) with `-q`; run the full workspace only to declare green, before a push or rebase, and after changing a shared crate. Never read a full test log: grep it for `test result`, `FAILED` and `panicked`.
 - Parse-check every touched `.gd` file and `shell/app.gd`.
 - Commit only verified work: no commit that fails a test on its own.
 
