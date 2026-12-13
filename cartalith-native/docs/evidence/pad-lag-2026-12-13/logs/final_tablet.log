@@ -1,0 +1,40 @@
+completed 
+form: tablet  touch=true  low_processor=true
+ok    a scratch vault folder under C:/cw was given  -- C:/cw/padfix_scratch/vault_final_tablet
+ok    connected through the SAF handler  -- { "ok": true, "error": "", "vault_id": "vault_24c0a43412cdf556" }
+ACTION browse open: text_focus=[] children=0 read=7 ms=787 errors=0
+ok    the browse tree is on screen
+ACTION type in the tree's search field: text_focus=["+@LineEdit@8858(LineEdit)"] children=0 read=0 ms=414 errors=0
+ACTION note select (table note): text_focus=["-@LineEdit@8858(LineEdit)"] children=0 read=3 ms=604 errors=0
+ok    the tap opened the table note  -- The Seven Wardens.md
+ok    (2) the table note renders with no RichTextLabel error  -- []
+ok    (3) a note select logs no get_viewport() error  -- []
+ok    (2) the table's cells are all there (Aldric .. Tarn, the alias)  -- The Seven Wardens |  | WardenSeatNoteAldricHarrowmerefirstMarenthe libraryswornAerethPresent at Ostrel. See: Lumen's Character SheetCorvanTarnRhoenRenlast |  | After the table. | 
+ACTION note select (plain note): text_focus=[] children=0 read=3 ms=551 errors=0
+ok    the tap opened the plain note  -- Plain.md
+ok    (3) a second note select logs no get_viewport() error  -- []
+BUTTON Open to edit right=1448 window right=1482 min_w=36
+ok    'Open to edit' ends inside the window's right edge  -- 1448 > 1482
+BUTTON Centre on map right=1448 window right=1482 min_w=36
+ok    'Centre on map' ends inside the window's right edge  -- 1448 > 1482
+ACTION Open to edit: text_focus=[] children=0 read=2 ms=553 errors=0
+ACTION new-note form: text_focus=[] children=1 read=0 ms=487 errors=0
+ok    the form shows a Path field and a Create button
+Create before edit: 'Create Vesorenmere.md'  path 'Settlements/Vesorenmere.md'
+frames drawn in the 0.5 s after the Path field took focus: 30 (focus true)
+ok    (1) touch: frames keep coming after a text field takes focus  -- 30
+ok    the Create button follows the edited Path  -- 'Create Pad_test_note.md'
+ACTION Create: text_focus=["-@LineEdit@9277(LineEdit)"] children=5 read=11 ms=571 errors=0
+ok    Create wrote the edited path
+ACTION window close: text_focus=[] children=0 read=0 ms=547 errors=0
+ok    (3) the window close logs no get_viewport() error  -- []
+ACTION Assistant chip: text_focus=["+@TextEdit@9579(TextEdit)"] children=0 read=10 ms=651 errors=0
+frames drawn in the 0.5 s after the Ask field took focus: 30
+ok    (1) touch: frames keep coming after the Assistant chip focuses the Ask field  -- 30
+ACTION Factions chip: text_focus=[] children=0 read=0 ms=507 errors=0
+dropdown @OptionButton@2225 'LOD 0â€“3   85 tiles' popup row pitch 44.0 px
+dropdown ProfileOption 'Custom settings' popup row pitch 44.0 px
+dropdown @OptionButton@9544 'No note chosen' popup row pitch 44.0 px
+ok    (4) tablet: every dropdown's popup rows are at least 44 px  -- 3 seen, short: []
+SUMMARY select1=["-@LineEdit@8858(LineEdit)"] select2=[] open_to_edit=[] form=[] create=["-@LineEdit@9277(LineEdit)"] assistant=["+@TextEdit@9579(TextEdit)"] factions=[]
+DRIVE PASS (0 failed)

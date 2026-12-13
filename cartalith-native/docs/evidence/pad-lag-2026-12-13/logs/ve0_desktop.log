@@ -1,0 +1,120 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build f92bb6f75eba
+ERROR: Couldn't open directory at path "C:/cw/padfix_scratch/papp2/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5574)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2894)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.2 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.1 s)
+[INFO cartalith-gen] [generate +0.7 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.7 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 236 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 523 ms on the main thread
+[INFO cartalith-gen] markers job: done
+VE0  ok  CONTROL: the world has settlements
+VE0  ok  CONTROL: the fixture vault binds
+VE0  ok  CONTROL: the note is in the tree
+VE0  ok  reader pane: links carry wiki: metas
+VE0  ok  CONTROL: Open to edit is offered
+VE0  ok  a note opens in Write (Ruling DY, VQ4)
+VE0  ok  no Back button before any link is followed
+VE0  ok  a plain click in Write follows nothing
+VE0  ok  Ctrl/Cmd-click on [[Marren]] in Write opens Marren, in Write
+VE0  ok  ... and Back is now offered
+VE0  ok  Back returns to Kelvhold
+VE0  ok  ... and Back is hidden again
+VE0  ok  a note link is accent and underlined
+VE0  ok  an entity link with no note carries the glyph and no underline
+VE0  ok  an unresolved link is dim italic
+VE0  ok  a Markdown link to a note is a note link
+VE0  ok  an external link is its own meta
+VE0  ok  CONTROL: the Marren link can be found by sweeping
+VE0  ok  a 650 ms hover on a link shows the peek card with the note's text
+VE0  ok  moving away hides the card
+VE0  ok  CONTROL: the unresolved link can be found
+VE0  ok  an unresolved link has no peek card
+VE0  ok  following an unresolved link opens a menu
+VE0 menu(unresolved): No note called Ghost Town |  | Create Ghost Town.md from Templates ▸ template-note | Create Ghost Town.md as a blank note
+VE0  ok  ... that names the missing note and offers a template
+VE0  ok  ... and NOTHING was created by following it
+VE0  ok  dismissing the menu created nothing and left the note
+VE0  ok  choosing Create makes the note from the template and opens it
+VE0  ok  ... the file now exists with the template's text
+VE0  ok  ... and is open in Write with Back available
+VE0  ok  Back from the new note returns to Kelvhold
+VE0  ok  CONTROL: the entity link can be found
+VE0  ok  following an entity link opens a menu
+VE0 menu(entity): Sevjuniana is a settlement with no note yet |  | Create Settlements/Sevjuniana.md from Templates ▸ template-note | Create Settlements/Sevjuniana.md as a blank note | Centre on map
+VE0  ok  ... that says it is a settlement with no note and offers Create and Centre on map
+VE0  ok  ... and creating nothing so far
+VE0  ok  clicking a note link in Preview opens the note, in Write
+VE0  ok  CONTROL: [[Kelvhold|the hold]] found
+VE0  ok  the aliased link opens Kelvhold
+VE0  ok  Back trail holds two entries
+VE0  ok  two Backs return to where the trail began
+VE0  ok  CONTROL: [[Twin]] found
+VE0  ok  an ambiguous name asks which note
+VE0  ok  choosing opens that one
+VE0  ok  CONTROL: the same-note link can be found
+VE0  ok  a same-note heading link opens no menu and leaves the note
+VE0  ok  a resolver that cannot answer is `unknown`, never `unresolved`
+VE0  ok  ... and with the engine free the same link is a note again
+VE0  ok  CONTROL: typing reached the editor
+VE0  ok  following a link from a dirty note saves it and follows, with no prompt
+VE0  ok  ... the typed text reached the file on disk
+VE0  ok  Places/Marren.md is byte-identical on disk
+VE0  ok  People/Aldis.md is byte-identical on disk
+VE0  ok  Journal/Thaw.md is byte-identical on disk
+VE0 RESULT 52 checks, 0 failed
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit 0

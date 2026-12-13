@@ -1,0 +1,35 @@
+completed 
+form: phone  touch=true  low_processor=true
+ok    a scratch vault folder under C:/cw was given  -- C:/cw/padfix_scratch/vault_before_phone
+ok    connected through the SAF handler  -- { "ok": true, "error": "", "vault_id": "vault_24c0a43412cdf556" }
+ACTION browse open: text_focus=[] children=0 read=4 ms=789 errors=1
+   error: window.cpp:1160 _set_transient_exclusive_child Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/App/@AcceptDialog@1856, parent window: /root, current exclusive child window: /root/App/PhoneProjectPicker
+ok    the browse tree is on screen
+ACTION type in the tree's search field: text_focus=["+@LineEdit@8960(LineEdit)"] children=0 read=0 ms=366 errors=0
+ACTION note select (table note): text_focus=["-@LineEdit@8960(LineEdit)"] children=0 read=3 ms=580 errors=27
+   error: rich_text_label.cpp:5241 push_cell Condition "current->type != ITEM_TABLE" is true.
+   error: rich_text_label.cpp:5207 set_cell_border_color Condition "current->type != ITEM_FRAME" is true.
+   error: rich_text_label.cpp:5230 set_cell_padding Condition "current->type != ITEM_FRAME" is true.
+   error: rich_text_label.cpp:5241 push_cell Condition "current->type != ITEM_TABLE" is true.
+   error: rich_text_label.cpp:5207 set_cell_border_color Condition "current->type != ITEM_FRAME" is true.
+   error: rich_text_label.cpp:5230 set_cell_padding Condition "current->type != ITEM_FRAME" is true.
+ok    the tap opened the table note  -- The Seven Wardens.md
+FAIL  (2) the table note renders with no RichTextLabel error  -- ["rich_text_label.cpp:5241 push_cell Condition \"current->type != ITEM_TABLE\" is true.", "rich_text_label.cpp:5207 set_cell_border_color Condition \"current->type != ITEM_FRAME\" is true."]
+FAIL  (3) a note select logs no get_viewport() error  -- ["rich_text_label.cpp:5241 push_cell Condition \"current->type != ITEM_TABLE\" is true.", "rich_text_label.cpp:5207 set_cell_border_color Condition \"current->type != ITEM_FRAME\" is true."]
+FAIL  (2) the table's cells are all there (Aldric .. Tarn, the alias)  -- The Seven Wardens |  | WardenSeatNoteAldricHarrowmerefirstMarenthe libraryswornAerethPresent at Ostrel. See: [/i][/color][/center][/cell]CorvanTarnRhoenRenlast
+ACTION note select (plain note): text_focus=[] children=0 read=3 ms=549 errors=1
+   error: canvas_item.cpp:1380 get_local_mouse_position Parameter "get_viewport()" is null.
+ok    the tap opened the plain note  -- Plain.md
+FAIL  (3) a second note select logs no get_viewport() error  -- ["canvas_item.cpp:1380 get_local_mouse_position Parameter \"get_viewport()\" is null."]
+ACTION Open to edit: text_focus=[] children=0 read=0 ms=429 errors=0
+ACTION new-note form: text_focus=[] children=1 read=0 ms=497 errors=0
+phone: the new-note form is not on screen in this pane; form checks skipped
+ACTION window close: text_focus=[] children=0 read=0 ms=551 errors=0
+ok    (3) the window close logs no get_viewport() error  -- []
+ACTION Assistant chip: text_focus=[] children=0 read=8 ms=646 errors=0
+frames drawn in the 0.5 s after the Ask field took focus: 0
+ACTION Factions chip: text_focus=[] children=0 read=0 ms=502 errors=0
+dropdown ProfileOption 'Custom settings' popup row pitch 39.0 px
+dropdown @OptionButton@9298 'No note chosen' popup row pitch 39.0 px
+SUMMARY select1=["-@LineEdit@8960(LineEdit)"] select2=[] open_to_edit=[] form=[] create=[] assistant=[] factions=[]
+DRIVE FAIL (4 failed)

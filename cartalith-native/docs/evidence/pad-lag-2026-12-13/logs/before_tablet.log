@@ -1,0 +1,47 @@
+completed 
+form: tablet  touch=true  low_processor=true
+ok    a scratch vault folder under C:/cw was given  -- C:/cw/padfix_scratch/vault_before_tablet
+ok    connected through the SAF handler  -- { "ok": true, "error": "", "vault_id": "vault_24c0a43412cdf556" }
+ACTION browse open: text_focus=[] children=0 read=7 ms=785 errors=0
+ok    the browse tree is on screen
+ACTION type in the tree's search field: text_focus=["+@LineEdit@8858(LineEdit)"] children=0 read=0 ms=379 errors=0
+ACTION note select (table note): text_focus=["-@LineEdit@8858(LineEdit)"] children=0 read=3 ms=577 errors=27
+   error: rich_text_label.cpp:5241 push_cell Condition "current->type != ITEM_TABLE" is true.
+   error: rich_text_label.cpp:5207 set_cell_border_color Condition "current->type != ITEM_FRAME" is true.
+   error: rich_text_label.cpp:5230 set_cell_padding Condition "current->type != ITEM_FRAME" is true.
+   error: rich_text_label.cpp:5241 push_cell Condition "current->type != ITEM_TABLE" is true.
+   error: rich_text_label.cpp:5207 set_cell_border_color Condition "current->type != ITEM_FRAME" is true.
+   error: rich_text_label.cpp:5230 set_cell_padding Condition "current->type != ITEM_FRAME" is true.
+ok    the tap opened the table note  -- The Seven Wardens.md
+FAIL  (2) the table note renders with no RichTextLabel error  -- ["rich_text_label.cpp:5241 push_cell Condition \"current->type != ITEM_TABLE\" is true.", "rich_text_label.cpp:5207 set_cell_border_color Condition \"current->type != ITEM_FRAME\" is true."]
+FAIL  (3) a note select logs no get_viewport() error  -- ["rich_text_label.cpp:5241 push_cell Condition \"current->type != ITEM_TABLE\" is true.", "rich_text_label.cpp:5207 set_cell_border_color Condition \"current->type != ITEM_FRAME\" is true."]
+FAIL  (2) the table's cells are all there (Aldric .. Tarn, the alias)  -- The Seven Wardens |  | WardenSeatNoteAldricHarrowmerefirstMarenthe libraryswornAerethPresent at Ostrel. See: [/i][/color][/center][/cell]CorvanTarnRhoenRenlast
+ACTION note select (plain note): text_focus=[] children=0 read=3 ms=557 errors=1
+   error: canvas_item.cpp:1380 get_local_mouse_position Parameter "get_viewport()" is null.
+ok    the tap opened the plain note  -- Plain.md
+FAIL  (3) a second note select logs no get_viewport() error  -- ["canvas_item.cpp:1380 get_local_mouse_position Parameter \"get_viewport()\" is null."]
+BUTTON Open to edit right=1896 window right=1482 min_w=36
+FAIL  'Open to edit' ends inside the window's right edge  -- 1896 > 1482
+BUTTON Centre on map right=1896 window right=1482 min_w=36
+FAIL  'Centre on map' ends inside the window's right edge  -- 1896 > 1482
+ACTION Open to edit: text_focus=[] children=0 read=2 ms=564 errors=0
+ACTION new-note form: text_focus=[] children=1 read=0 ms=488 errors=0
+ok    the form shows a Path field and a Create button
+Create before edit: 'Create Vesorenmere.md'  path 'Settlements/Vesorenmere.md'
+frames drawn in the 0.5 s after the Path field took focus: 0 (focus true)
+FAIL  (1) touch: frames keep coming after a text field takes focus  -- 0
+FAIL  the Create button follows the edited Path  -- 'Create Vesorenmere.md'
+ACTION Create: text_focus=["-@LineEdit@9277(LineEdit)"] children=5 read=11 ms=563 errors=0
+ok    Create wrote the edited path
+ACTION window close: text_focus=[] children=0 read=0 ms=540 errors=0
+ok    (3) the window close logs no get_viewport() error  -- []
+ACTION Assistant chip: text_focus=["+@TextEdit@9579(TextEdit)"] children=0 read=10 ms=628 errors=0
+frames drawn in the 0.5 s after the Ask field took focus: 0
+FAIL  (1) touch: frames keep coming after the Assistant chip focuses the Ask field  -- 0
+ACTION Factions chip: text_focus=[] children=0 read=0 ms=502 errors=0
+dropdown @OptionButton@2225 'LOD 0â€“3   85 tiles' popup row pitch 44.0 px
+dropdown ProfileOption 'Custom settings' popup row pitch 21.0 px
+dropdown @OptionButton@9544 'No note chosen' popup row pitch 21.0 px
+FAIL  (4) tablet: every dropdown's popup rows are at least 44 px  -- 3 seen, short: ["ProfileOption 21.0", "@OptionButton@9544 21.0"]
+SUMMARY select1=["-@LineEdit@8858(LineEdit)"] select2=[] open_to_edit=[] form=[] create=["-@LineEdit@9277(LineEdit)"] assistant=["+@TextEdit@9579(TextEdit)"] factions=[]
+DRIVE FAIL (10 failed)

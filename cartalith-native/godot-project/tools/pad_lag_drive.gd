@@ -226,6 +226,7 @@ func run(ctx) -> void:
 		await DriveCtx.click(ctx, _row_point(tree, _tree_item(tree, "Plain.md")))
 		await ctx.wait(0.5))
 	_check(ctx, "the tap opened the plain note", String(vw._pick_file) == "Plain.md", String(vw._pick_file))
+	await ctx.capture("%s_01b_plain_note" % form)
 	_check(ctx, "(3) a second note select logs no get_viewport() error", not _has(_last_errors, "get_viewport"), str(_last_errors.slice(0, 2)))
 	## (4) Open to edit and Centre on map stay inside the window
 	var win_r := DriveCtx.rect_of(vw.get_child(0) as Control) if vw.get_child_count() > 0 and vw.get_child(0) is Control else Rect2()
