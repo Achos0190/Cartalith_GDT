@@ -8,7 +8,7 @@
 
 Rebuilt from the archive on 2026-11-22 at the owner's request (*"Maybe only keep the things that really need to be
 done on the list"*). "(verify)" marks a line that is probably done but not proven at its symbol.
-**Count, a cut of 2026-12-13 (owner's audit; one row per bullet, nested rows counted, group headings not): 8 rows before the refactor (31 moved after it on 2026-12-13 because they change no generation; see "Moved here from before the refactor"), 28 device checks, 56 after the refactor, 13 held by the owner (and 8 blocked on something the owner supplies).** The five lines of "Next, in order" are routing and are not counted. Re-count with the rule in this sentence, not from memory.
+**Count, a cut of 2026-12-13 (owner's audit; one row per bullet, nested rows counted, group headings not): 8 rows before the refactor (31 moved after it on 2026-12-13: 27 that change no generation, and the 4 Towns rows by the owner; see "Moved here from before the refactor"), 28 device checks, 56 after the refactor, 13 held by the owner (and 8 blocked on something the owner supplies).** The five lines of "Next, in order" are routing and are not counted. Re-count with the rule in this sentence, not from memory.
 
 ## Next, in order (owner)
 
