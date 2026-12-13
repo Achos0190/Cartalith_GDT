@@ -220,14 +220,15 @@ fn speed_first_recommends_the_fastest_hull_and_cost_only_breaks_a_tie_in_days() 
     assert!(jp_recommend(&[rank("Refused", Err("no".into()))], true).is_none());
 }
 
-/// Protects: owner Ruling JY item 5 (2026-12-12): the Longship is offered, and so recommended, only to a party of
-/// 12 to 30 people (`LONGSHIP_PARTY_MIN`/`MAX`; `HULL_TABLE_SCOPE.md` §3 rows for Skuldelev 2's 65-70 aboard less the
-/// table's 40 crew). The edges are literals: 11 refused, 12 offered, 30 offered, 31 refused. Its table speed is read
+/// Protects: owner Ruling JY item 5 (2026-12-12) and its follow-up (2026-12-13, "Wider, 6-40"): the Longship is offered,
+/// and so recommended, only to a party of 6 to 40 people (`LONGSHIP_PARTY_MIN`/`MAX`; the range is the owner's decision,
+/// `LARGE_ITEM_RULINGS.md`). The edges are literals taken from that decision, not read back from the constants: 5 refused,
+/// 6 offered, 40 offered, 41 refused (the first build's 11/12/30/31 rows are what this replaces). Its table speed is read
 /// from the ranks' days (unchanged: the Longship still takes the fewest days on this stage when offered), a hull
 /// other than the Longship is not gated, the switch off (`hull_pax_io` false) offers it to any party, and a leg that
 /// is already saved with a Longship still plans it for any party (the rule lives in the ranking, not the water
 /// calculation).
-/// MUTATION: remove the check in `jp_rank_river_vessels` (or set `LONGSHIP_PARTY_MIN` 12 -> 11, `MAX` 30 -> 31) turns the edge rows red.
+/// MUTATION: remove the check in `jp_rank_river_vessels` (or set `LONGSHIP_PARTY_MIN` 6 -> 5, `MAX` 40 -> 41) turns the edge rows red.
 #[test]
 fn the_longship_is_offered_only_to_the_party_sizes_it_suits() {
     use cartalith_civ::river_stretch::jp_recommend;
@@ -239,26 +240,27 @@ fn the_longship_is_offered_only_to_the_party_sizes_it_suits() {
         jp_rank_river_vessels(&[(st.clone(), p)], &names, None)
     };
     let longship = |r: &[JpVesselRank]| r.iter().find(|x| x.name == "Longship").unwrap().fit.clone();
-    for (people, offered) in [(1, false), (4, false), (11, false), (12, true), (20, true), (30, true), (31, false), (40, false), (150, false)] {
+    for (people, offered) in [(1, false), (4, false), (5, false), (6, true), (12, true), (20, true), (30, true), (40, true), (41, false), (50, false), (150, false)] {
         assert_eq!(longship(&ranks(people, true)).is_ok(), offered, "{people} people");
     }
-    let why = longship(&ranks(40, true)).unwrap_err();
-    assert!(why.contains("party of 40") && why.contains("12 to 30"), "{why}");
-    // The recommendation: the fastest fitting hull is the Longship for 20 (5.5 against 5.0 km/h), never for 40.
+    let why = longship(&ranks(50, true)).unwrap_err();
+    assert!(why.contains("party of 50") && why.contains("6 to 40"), "{why}");
+    // The recommendation: the fastest fitting hull is the Longship for 20 (5.5 against 5.0 km/h), never for 50.
     let r20 = ranks(20, true);
     assert_eq!(jp_recommend(&r20, true).map(|r| r.name.as_str()), Some("Longship"));
-    let r40 = ranks(40, true);
-    assert_ne!(jp_recommend(&r40, true).map(|r| r.name.as_str()), Some("Longship"));
-    assert!(jp_recommend(&r40, true).is_some(), "another hull is still offered");
-    // Speed untouched: the Longship's days on this stage are the same for the 20-party as for a 12-party and as the table gives it.
+    let r50 = ranks(50, true);
+    assert_ne!(jp_recommend(&r50, true).map(|r| r.name.as_str()), Some("Longship"));
+    assert!(jp_recommend(&r50, true).is_some(), "another hull is still offered");
+    // Speed untouched: the Longship's days on this stage are the same for the 20-party as for a 6-party and as the table gives it.
     let days = |r: &[JpVesselRank]| r.iter().find(|x| x.name == "Longship").unwrap().fit.clone().unwrap().0;
-    assert_eq!(days(&r20), days(&ranks(12, true)));
+    assert_eq!(days(&r20), days(&ranks(6, true)));
     // The other hulls are not gated by it.
-    assert!(r40.iter().filter(|x| x.name != "Longship").any(|x| x.fit.is_ok()));
-    // Switch off: any party is offered the Longship (Ruling IP as shipped).
-    assert!(longship(&ranks(4, false)).is_ok());
+    assert!(r50.iter().filter(|x| x.name != "Longship").any(|x| x.fit.is_ok()));
+    // Switch off: a party outside the range (3 and 50) is still offered the Longship (Ruling IP as shipped).
+    assert!(longship(&ranks(3, false)).is_ok());
+    assert!(longship(&ranks(50, false)).is_ok());
     // A saved leg with a Longship: the water calculation still plans it for a party outside the range.
-    for people in [4, 40] {
+    for people in [4, 50] {
         let mut p = JpPlan { hull_pax_io: true, ..plan("Longship", true) };
         p.party.group_size = people;
         assert!(jp_calc_water_ex(&st, &p, None).is_ok(), "{people} people");

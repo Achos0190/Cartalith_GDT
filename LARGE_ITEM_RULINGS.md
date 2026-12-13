@@ -2924,6 +2924,8 @@ Owner: *"I believe the scaling of the river text is off, on mobile anyway. It's 
 
 Also 2026-12-12: an owner-only budget override script in `.claude/hooks/` (`e5e29ac3`), and Fable allowed for the timeline visual comparison against `design/timeline-designs-2026-11-22/`.
 
+**Ruling JY item 5 follow-up (owner, 2026-12-13).** Asked whether to keep the first build's range of 12 to 30 people for the Longship (`8805654d`), the owner answered: *"Wider, 6-40"*. `LONGSHIP_PARTY_MIN` is 6 and `LONGSHIP_PARTY_MAX` 40 in `cartalith_civ`; the rule, its switch (`hull_pax_io`) and the table speed are unchanged. The two numbers are the owner's decision, not a measurement; the Skuldelev and Gokstad figures stay in the constants' doc comments as background only. (Also listed as Ruling KB item 1.)
+
 ## Ruling JZ: river towns near a coast take a sea route (owner, 2026-12-12)
 
 Owner report: *"By the river settlements that have their river close to a coast don't draw an ocean route at the moment."* Answer: *"1, but visually it's the same as 2. So whichever is computationally cheaper. And find a proper distance."* A settlement on a river whose mouth lies within a set distance upstream joins the sea routes by way of its river mouth; on the map it reads the same as a port. Build the cheaper of (a) a river leg to the mouth plus the lane and (b) treating the town as a port; choose the upstream distance from cited evidence (historical river ports' distance from the sea, navigable reach) and measure it on several seeds.

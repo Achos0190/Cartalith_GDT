@@ -12301,21 +12301,28 @@ pub const DRAFT_MARGIN: f64 = 1.5;
 /// about 40, the Longship's 5 t about 65 and the Keelboat's 12 t about 150.
 pub const JP_PERSON_KG: f64 = 70.0;
 
-/// **Ruling JY item 5** (owner, 2026-12-12): the fewest people in a party the Longship is offered
-/// to, `12`. A labelled judgement anchored on the smallest crew a Viking-ship replica is on record
-/// as sailing, 12 men on the 1893 Gokstad copy *Viking* [recalled, not opened]; below that the 40
-/// hands the table already pays for ([`jp_ship_stats`], crew 40) are a warband for a handful of
-/// travellers, which is not what a longship was for. The Dugout and the Keelboat suit them.
-pub const LONGSHIP_PARTY_MIN: i64 = 12;
+/// **Ruling JY item 5** (owner, 2026-12-12; range set by the owner's follow-up of 2026-12-13,
+/// `LARGE_ITEM_RULINGS.md` Ruling JY item 5 follow-up, *"Wider, 6-40"*): the fewest people in a
+/// party the Longship is offered to, `6`. The source of the number is the owner's decision, not a
+/// measurement. Background it widens from (the first build, `8805654d`, had `12`): the smallest crew
+/// a Viking-ship replica is on record as sailing was 12 men on the 1893 Gokstad copy *Viking*
+/// [recalled, not opened]; the owner chose to admit smaller parties than that. The table's own 40
+/// hands ([`jp_ship_stats`], crew 40) are paid for whatever the party, so this does not change the
+/// Longship's speed or cost; it only decides which parties the planner offers it to. Never read by
+/// the water calculation (a leg already saved with a Longship keeps sailing it).
+pub const LONGSHIP_PARTY_MIN: i64 = 6;
 
-/// **Ruling JY item 5**: the most people in a party the Longship is offered to, `30`. Skuldelev 2,
-/// the ocean longship, carried a crew of 65-70 [cited: Viking Ship Museum Roskilde, and Wikipedia
-/// "Skuldelev ships", the same rows as `HULL_TABLE_SCOPE.md` §3]; the table's own crew of 40 is
-/// already aboard, which leaves room for about 25-30 passengers, so the upper end, 30. The Gokstad
-/// ship (32 oars, about 35-70 aboard) and Roskilde 6 (the longest longship, about 100 aboard) are
-/// the same order [recalled, not opened]. A hold-by-weight limit already stops the Longship near 65
-/// passengers ([`JP_PERSON_KG`]); this is the tighter, crew-room limit.
-pub const LONGSHIP_PARTY_MAX: i64 = 30;
+/// **Ruling JY item 5** (owner follow-up, 2026-12-13, *"Wider, 6-40"*): the most people in a party
+/// the Longship is offered to, `40`. The source of the number is the owner's decision. Background
+/// it widens from (the first build had `30`): Skuldelev 2, the ocean longship, carried a crew of
+/// 65-70 [cited: Viking Ship Museum Roskilde, and Wikipedia "Skuldelev ships", the same rows as
+/// `HULL_TABLE_SCOPE.md` §3]; the table's own crew of 40 is already aboard, which left room for
+/// about 25-30 passengers. The Gokstad ship (32 oars, about 35-70 aboard) and Roskilde 6 (about
+/// 100 aboard) are the same order [recalled, not opened]. 40 is the table's crew figure, so it
+/// reads as "a party up to the size of the crew it already pays for", above the historical
+/// 25-30 room: the owner's call, taken knowing that. A hold-by-weight limit already stops the
+/// Longship near 65 passengers ([`JP_PERSON_KG`]); this is the tighter limit.
+pub const LONGSHIP_PARTY_MAX: i64 = 40;
 
 /// **Ruling JY item 5**: whether the Longship suits a party of `people`: a party of
 /// [`LONGSHIP_PARTY_MIN`] to [`LONGSHIP_PARTY_MAX`] inclusive. Read only where hulls are

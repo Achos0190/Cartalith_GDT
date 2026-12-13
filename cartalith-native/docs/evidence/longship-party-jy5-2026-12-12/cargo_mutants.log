@@ -1,3 +1,3 @@
 && false -> RED(killed)
-pub const LONGSHIP_PARTY_MIN: i64 = 11; -> RED(killed)
-pub const LONGSHIP_PARTY_MAX: i64 = 31; -> RED(killed)
+pub const LONGSHIP_PARTY_MIN: i64 = 5; -> RED(killed)
+pub const LONGSHIP_PARTY_MAX: i64 = 41; -> RED(killed)
