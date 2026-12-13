@@ -34,6 +34,94 @@ const FLAG_SUPPORTS_MOVE := 256
 
 var driver
 
+## **The listing cache** (2026-12-13, the large-vault freeze on the Pad 3: `cartalith-native/docs/evidence/
+## device-pad-2026-12-12/README.md`, "Third pass", finding 1). Every op used to walk its path from the root through
+## fresh `children` listings, and `list` walked the whole tree, so one vault action that reads or stats each of N notes
+## asked Android's storage provider for O(N x depth) folder listings; on the owner's 203-note vault that held the
+## screen 1 to 2.5 minutes while the provider ran at 60-69 % CPU. Now each folder is listed once and kept here,
+## folder id -> its `children` items, until something says it may have changed:
+##   * this handler's own writes and moves (`_mutate`): they list fresh, then drop every folder they listed;
+##   * a name not found in a kept listing: that folder is listed again before "missing" is answered, so a note made
+##     outside Cartalith is found by the first op that asks for it. Once per folder until `forget` (`_relisted`): link
+##     and embed resolution ask `exists` of many paths that are not there, and each must not cost a listing;
+##   * a kept id the provider no longer answers for (a note deleted or moved outside Cartalith): the op drops the
+##     whole cache and runs once more on fresh listings (`_retry_fresh`), so "missing" is never answered from a stale
+##     listing;
+##   * `forget()`: the app coming back to the front, the vault window's Refresh index, and a new connect (a new handler).
+## What it must never cache: a note's text or its modified time. `read` and `meta` always reach the provider, so the
+## external-edit conflict banner and the deleted-note banner fire exactly as before.
+## ponytail: a note added by a sync client while Cartalith stays in front is listed (in `list`) only after the next
+## return to the front or Refresh index; a per-folder modified-time check in `_op_list` is the upgrade if that bites.
+var _kids := {}
+## True while a write or move runs: every listing goes to the provider and is not kept, as before the cache.
+var _fresh := false
+## Folder ids a write or move listed, dropped from `_kids` when it ends (`_mutate`).
+var _touched := {}
+## Folder ids re-listed after a name was not found, since the last `forget`; each is re-listed at most once.
+var _relisted := {}
+## `can_move`'s answer without the read-only part (the driver's `capabilities` lists the root), kept until `forget`.
+## Null = not asked yet.
+var _can_move = null
+## Bumped whenever the vault may have changed under a cached answer: each write or move through this handler, and each
+## `forget`. `engine_bridge.gd::vault_file_mentions` keys its memo on it (with this handler's instance id), so a
+## whole-vault answer is computed once per vault state instead of on every rebuild.
+var generation := 0
+## How many `children` listings reached the driver. Read by `_vsafcache_probe.gd` and the IO-count drive only.
+var listings := 0
+
+
+## Drops every kept listing, so the next op lists afresh. Never touches the vault itself.
+func forget() -> void:
+	generation += 1
+	_kids.clear()
+	_relisted.clear()
+	_can_move = null
+
+
+## Folder `id`'s items, from the cache unless `refetch` or a write is running. A failed listing is passed through and
+## never kept (an empty list means an empty folder, so a failure must not become one).
+func _children(id: String, refetch: bool = false) -> Dictionary:
+	if not _fresh and not refetch and _kids.has(id):
+		return {"ok": true, "items": _kids[id], "cached": true}
+	listings += 1
+	var k: Dictionary = driver.children(id)
+	if bool(k.get("ok", false)):
+		if _fresh:
+			_touched[id] = true
+		else:
+			_kids[id] = k["items"]
+	return k
+
+
+## Runs a write or move with the cache off, then drops every folder it listed (each may have gained, lost or renamed an
+## entry). `everything` (a folder move) drops the whole cache: the moved subtree's kept ids would otherwise outlive it.
+func _mutate(op: Callable, everything: bool = false) -> Dictionary:
+	_fresh = true
+	_touched.clear()
+	var r: Dictionary = op.call()
+	_fresh = false
+	for id in _touched:
+		_kids.erase(id)
+	_touched.clear()
+	_can_move = null
+	generation += 1
+	if everything:
+		forget()
+	return r
+
+
+## Runs a read-side op; when it fails with kept listings in play, drops them and runs it once more on fresh listings,
+## so a stale id (a note deleted, moved or recreated outside Cartalith) reads as what the vault holds now. A `missing`
+## answer is NOT retried: `_resolve` has already re-listed the folder that lacked the name, so it is the provider's own
+## answer, and retrying it would empty the cache on every probe for a path that does not exist (link and embed
+## resolution ask `exists` of many such paths).
+func _retry_fresh(op: Callable) -> Dictionary:
+	var r: Dictionary = op.call()
+	if bool(r.get("ok", false)) or bool(r.get("missing", false)) or _kids.is_empty():
+		return r
+	forget()
+	return op.call()
+
 
 ## Takes the driver (the Android one, or a probe's fake). With none, every op fails with a reason, so a build with no
 ## driver is loud and not empty.
@@ -51,27 +139,28 @@ func _saf_dispatch(op: String, args: Array) -> Dictionary:
 			var a: Dictionary = driver.available()
 			return {"ok": true, "value": bool(a.get("ok", false)) and bool(a.get("value", false))}
 		"list":
-			return _op_list(int(args[0]) if args.size() > 0 else 0)
+			return _retry_fresh(_op_list.bind(int(args[0]) if args.size() > 0 else 0))
 		"read":
-			return _op_read(String(args[0]))
+			return _retry_fresh(_op_read.bind(String(args[0])))
 		"list_attachments":
-			return _op_list(int(args[0]) if args.size() > 0 else 0, false)
+			return _retry_fresh(_op_list.bind(int(args[0]) if args.size() > 0 else 0, false))
 		"read_bytes":
-			return _op_read_bytes(String(args[0]), int(args[1]) if args.size() > 1 else 0)
+			return _retry_fresh(_op_read_bytes.bind(String(args[0]), int(args[1]) if args.size() > 1 else 0))
 		"meta":
-			return _op_meta(String(args[0]))
+			return _retry_fresh(_op_meta.bind(String(args[0])))
 		"exists":
-			var r := _resolve(String(args[0]))
-			return {"ok": true, "value": bool(r.get("ok", false)) and not bool(r.get("is_dir", false))}
+			return {"ok": true, "value": bool(_retry_fresh(_op_exists.bind(String(args[0]))).get("ok", false))}
 		"write":
-			return _read_only_refusal() if _is_read_only() else _op_write(String(args[0]), String(args[1]))
+			return _read_only_refusal() if _is_read_only() else _mutate(_op_write.bind(String(args[0]), String(args[1])))
 		"can_move":
-			var c: Dictionary = driver.capabilities()
-			return {"ok": true, "value": bool(c.get("ok", false)) and bool(c.get("create", false)) and bool(c.get("delete", false)) and not _is_read_only()}
+			if _can_move == null:
+				var c: Dictionary = driver.capabilities()
+				_can_move = bool(c.get("ok", false)) and bool(c.get("create", false)) and bool(c.get("delete", false))
+			return {"ok": true, "value": bool(_can_move) and not _is_read_only()}
 		"move":
-			return _read_only_refusal() if _is_read_only() else _op_move(String(args[0]), String(args[1]))
+			return _read_only_refusal() if _is_read_only() else _mutate(_op_move.bind(String(args[0]), String(args[1])))
 		"move_dir":
-			return _read_only_refusal() if _is_read_only() else _op_move_dir(String(args[0]), String(args[1]))
+			return _read_only_refusal() if _is_read_only() else _mutate(_op_move_dir.bind(String(args[0]), String(args[1])), true)
 	return _fail("unknown op: %s" % op)
 
 
@@ -116,21 +205,41 @@ func _resolve(rel: String) -> Dictionary:
 	var is_dir := true
 	var flags := 0
 	for seg in segs:
-		var kids: Dictionary = driver.children(cur)
+		var kids := _children(cur)
+		var hit := _named(kids, seg)
+		if hit.is_empty() and bool(kids.get("cached", false)) and not _relisted.has(cur):
+			_relisted[cur] = true
+			kids = _children(cur, true)   ## not in the kept listing: ask the provider before saying "missing"
+			hit = _named(kids, seg)
 		if not bool(kids.get("ok", false)):
 			return kids
-		var found := false
-		for it in kids["items"]:
-			if String(it["name"]) == seg:
-				parent = cur
-				cur = String(it["id"])
-				is_dir = bool(it["is_dir"])
-				flags = int(it.get("flags", 0))
-				found = true
-				break
-		if not found:
+		if hit.is_empty():
 			return {"ok": false, "missing": true, "error": "not found: %s" % rel}
+		parent = cur
+		cur = String(hit["id"])
+		is_dir = bool(hit["is_dir"])
+		flags = int(hit.get("flags", 0))
 	return {"ok": true, "id": cur, "parent_id": parent, "is_dir": is_dir, "flags": flags}
+
+
+## The item of listing `kids` named `name`, or `{}` (also for a failed listing).
+static func _named(kids: Dictionary, name: String) -> Dictionary:
+	if bool(kids.get("ok", false)):
+		for it in kids["items"]:
+			if String(it["name"]) == name:
+				return it
+	return {}
+
+
+## `ok` when `rel` is a file the provider still answers for. A path found in a kept listing is stat-ed (one document,
+## not a listing), so a note deleted outside Cartalith fails here and `_retry_fresh` looks again on fresh listings.
+func _op_exists(rel: String) -> Dictionary:
+	var r := _resolve(rel)
+	if bool(r.get("is_dir", false)) or bool(r.get("missing", false)):
+		return {"ok": false, "missing": true, "error": "not a file: %s" % rel}
+	if not bool(r.get("ok", false)):
+		return r
+	return driver.stat(String(r["id"]))
 
 
 ## Makes every folder of `segs` (missing ones created), answering the last folder's id.
@@ -140,7 +249,7 @@ func _ensure_dirs(segs: PackedStringArray) -> Dictionary:
 		return root
 	var cur := String(root["id"])
 	for seg in segs:
-		var kids: Dictionary = driver.children(cur)
+		var kids := _children(cur)
 		if not bool(kids.get("ok", false)):
 			return kids
 		var next := ""
@@ -175,7 +284,7 @@ func _op_list(limit: int, notes: bool = true) -> Dictionary:
 	var stack: Array = [[String(root["id"]), ""]]
 	while not stack.is_empty():
 		var top: Array = stack.pop_back()
-		var kids: Dictionary = driver.children(String(top[0]))
+		var kids := _children(String(top[0]))
 		if not bool(kids.get("ok", false)):
 			return kids
 		var items: Array = kids["items"].duplicate()
@@ -445,7 +554,7 @@ func _op_move_dir(from: String, to: String) -> Dictionary:
 ## Every file under the folder `dir_id` as `[relative path, id]` pairs, or `{ok: false}` when a listing fails.
 ## `rel` is the path from the folder being copied. Folders are returned as `[rel, id, true]`, parents first.
 func _walk_dir(dir_id: String, rel: String, out: Array) -> Dictionary:
-	var kids: Dictionary = driver.children(dir_id)
+	var kids := _children(dir_id)
 	if not bool(kids.get("ok", false)):
 		return kids
 	for it in kids["items"]:

@@ -452,6 +452,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Android vault connect.** Fixed off-device: a refused connect shows its reason in the vault window, the SAF write is
   atomic through a hidden sibling and refuses a read-only grant, the vault notices an outside change on focus, and the
   folder is named by its leaf (see "Connecting a vault on Android" and "Vault rows"). The device checks are owed.
+  A vault action on a large Android vault no longer lists the vault per note: see "The large-vault freeze on Android".
 - **Retrieval.** BM25 over the vault and the world's own data with contextual headers, link and relation expansion,
   source-labelled citations (`knowledge_bridge.rs`; RK-0 to RK-7 built, RK-8 to RK-11's harnesses built, live runs
   owed).
@@ -1149,6 +1150,34 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
 - **Mutants** (`cartalith-native/tools/timeline_visual_mutants.py`, applied to the scratch copy only): 9 of 9 killed,
   each by its own named check. No Rust changed. What the comparison left is routed in `OUTSTANDING_WORK.md`
   (Timeline and story).
+
+### The large-vault freeze on Android (2026-12-13)
+
+The Pad's third pass (`device-pad-2026-12-12/README.md`, findings 1 and 2) froze 1 to 2.5 min per vault action on the
+owner's 203-note vault. Measured off-device with a counting SAF stand-in (`tools/saf_fs_driver.gd`) under the real
+handler, Rust provider and shell (`tools/vault_io_count_drive.gd`, a 210-note scratch vault): before, one note open
+asked the provider for about 700 folder listings and 216 note reads, and about 2 400 listings and 800 reads once the
+backlink index was built. Three causes, each fixed where every caller routes through it. Shell only; no Rust.
+Evidence, the before/after table and the mutants: `cartalith-native/docs/evidence/vault-saf-freeze-2026-12-13/`.
+
+- **Listing cache** (`vault_saf_handler.gd::_children`, `_mutate`, `_retry_fresh`, `forget`): each folder is listed once
+  and kept; a write or move lists fresh and drops what it listed; a name not found re-lists its folder once; a kept id
+  that no longer answers re-walks fresh. Dropped on `NOTIFICATION_APPLICATION_RESUMED` (`app.gd`) and by Refresh index
+  / Rebuild (`vault_saf_connect.gd::forget_listings`). Note text and modified times are never cached, so the conflict
+  and deleted-note banners fire as before.
+- **Private badges kept across opens** (`vault_window.gd::open_browse`, `open_for` no longer `privacy().clear()`; cleared
+  on a return to the front and Refresh). The assistant's never-send check still decides at the send.
+- **Unlinked mentions memoised on an Android vault** (`engine_bridge.gd::vault_file_mentions`), per note, on the
+  handler's `generation` (bumped by its writes and `forget`).
+- **"Save refused: not found" after Recreate** was the status line from the Save press that found the note deleted,
+  never replaced; Recreate now writes "<name> recreated with your text." The next save after Recreate is accepted.
+- After: an open asks 0 listings and 5 to 9 reads; a write O(path depth) listings; a whole walk only at connect, on a
+  return to the front, or on Refresh; the first open of each note per vault state reads its mention candidates once.
+  Ceiling: a note a sync client adds while Cartalith stays in front is listed after the next return or Refresh.
+- Proof: `_vsafcache_probe.gd` 21/21, six mutants red; the drive PASS after and 13 failures on origin/main's shell, four
+  mutants red; `_vaultpadsaf`, `_vesaf`, `_vesafwrite`, `_vfoldsaf`, `_notefoldersaf`, `_vaultsaf` probes green
+  (`_vfysaf` fails one check on the file picker's copy fallback in `browse_dialog.gd`, which this change does not
+  touch; `_safpick` is windowed only and was not run). **Not run on a device:** the Pad did not answer adb; the timing on the owner's vault is owed.
 
 ### Small UI defects from the 2026-12-12 device passes (2026-12-13)
 

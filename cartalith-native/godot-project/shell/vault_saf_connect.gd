@@ -116,6 +116,14 @@ static func connect_with_driver(bridge, tree_uri: String, display_name: String, 
 	return r
 
 
+## Drops the live Android handler's kept folder listings (`vault_saf_handler.gd::forget`), so the next vault op lists
+## the folder afresh. Called when the app comes back to the front (another app may have added, moved or deleted notes)
+## and by the vault window's Refresh index / Rebuild. A no-op with no Android vault connected; never touches the vault.
+static func forget_listings() -> void:
+	if _live_handler != null:
+		_live_handler.forget()
+
+
 ## Launch-time restore of a saved `content://` binding. Silent when Android no longer holds the grant (the
 ## panel then shows the vault as unbound, the same designed state a missing desktop folder leaves), and
 ## `false` in that case so the caller can say why.

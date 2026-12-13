@@ -1,0 +1,33 @@
+ok    the scratch vault exists  -- C:/cw/vsaf_vault
+ok    connected through the SAF handler  -- { "ok": true, "error": "", "vault_id": "vault_b297d222cb9b0d1f" }
+ACTION browse (first open, walks the tree once): children=670 stat=0 read=214 write=0 create=0 ms=1102
+ACTION browse again: children=670 stat=0 read=214 write=0 create=0 ms=1109
+FAIL  browse again asks at most 8 folder listings  -- 670
+FAIL  browse again reads at most 12 notes  -- 214
+ACTION open a note: children=700 stat=0 read=216 write=0 create=0 ms=1142
+FAIL  open a note asks at most 8 folder listings  -- 700
+FAIL  open a note reads at most 12 notes  -- 216
+ok    the note is open  -- Places/Region 3/Town 3-7.md
+ACTION type and Save now: children=20 stat=0 read=3 write=1 create=1 ms=1087
+ok    type and Save now asks at most 20 folder listings  -- 20
+ok    type and Save now reads at most 12 notes  -- 3
+ok    the save reached the disk
+ACTION open another note: children=696 stat=0 read=216 write=0 create=0 ms=1112
+FAIL  open another note asks at most 8 folder listings  -- 696
+FAIL  open another note reads at most 12 notes  -- 216
+ACTION new-note form (a place's view): children=679 stat=0 read=211 write=0 create=0 ms=1103
+FAIL  new-note form (a place's view) asks at most 8 folder listings  -- 679
+FAIL  new-note form (a place's view) reads at most 12 notes  -- 211
+ACTION Create: children=107 stat=6 read=11 write=1 create=2 ms=1092
+FAIL  Create asks at most 8 folder listings  -- 107
+ok    Create reads at most 12 notes  -- 11
+ACTION Refresh index: children=1955 stat=217 read=432 write=0 create=0 ms=1292
+ACTION back to the front (forget) then open a note: children=2391 stat=4 read=796 write=0 create=0 ms=1390
+ACTION open a new note (index built: its mentions are confirmed once): children=2499 stat=4 read=832 write=0 create=0 ms=1421
+ACTION open another note already seen: children=2391 stat=4 read=796 write=0 create=0 ms=1419
+FAIL  open another note already seen asks at most 8 folder listings  -- 2391
+FAIL  open another note already seen reads at most 12 notes  -- 796
+ACTION that note again: children=2499 stat=4 read=832 write=0 create=0 ms=1460
+FAIL  that note again asks at most 8 folder listings  -- 2499
+FAIL  that note again reads at most 12 notes  -- 832
+DRIVE FAIL (13 failed)

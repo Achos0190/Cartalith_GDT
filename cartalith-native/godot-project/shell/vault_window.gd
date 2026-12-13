@@ -455,7 +455,6 @@ func open_for(kind: String, entity_id: int, label: String) -> void:
 	if _is_dirty():
 		_guard_dirty(func(): open_for(kind, entity_id, label))
 		return
-	privacy().clear()
 	_kind = kind
 	_entity_id = entity_id
 	_entity_label = label
@@ -561,7 +560,6 @@ func open_browse() -> void:
 	if _is_dirty():
 		_guard_dirty(open_browse)
 		return
-	privacy().clear()
 	_kind = ""
 	_entity_id = 0
 	_entity_label = ""
@@ -1909,7 +1907,12 @@ const PRIV_CHUNK := 400
 var _priv_pass := 0
 
 
-## Ruling DP (VE-9): draws the private badge on the browse tree's note rows. The first chunk is decided before the
+## Ruling DP (VE-9): draws the private badge on the browse tree's note rows. The answers are kept across opens
+## (`privacy()` is cleared only when the app comes back to the front, `app.gd::_notification`, and by Refresh index;
+## a save forgets its own note): opening the window used to clear them, so every Browse, note and place view re-read
+## every note's frontmatter, which on an Android vault was most of the 2026-12-12 freeze (203 reads through the
+## storage provider per open; the IO-count drive `tools/vault_io_count_drive.gd` measured 211 reads per open on a
+## 210-note vault). The assistant's never-send check does not use these answers: it re-decides at the send. The first chunk is decided before the
 ## tree is first drawn; the rest follow a frame at a time. A note that could not be decided (unreadable) keeps no
 ## badge, and a pass that decides nothing stops rather than ask again forever.
 func _badge_tree(leaves: Array) -> void:
@@ -3370,6 +3373,10 @@ func _on_banner_choice(key: String) -> void:
 				_checkpoint_history()
 				_editor.hide_banner()
 				_editor.mark_saved(_browse_saved, _saved_stamp)
+				## Replaces the status line's "Save refused: not found: ..." from the Save press that found the note
+				## deleted: on the Pad the window covers the status bar, and that stale line was what showed when the
+				## window closed (2026-12-12 third pass, finding 2), though the note had been recreated.
+				app.set_status("hint", "%s recreated with your text." % _browse_path.get_file(), "text_ghost")
 			elif String(c2.get("kind", "")) == "exists":
 				## Someone put a note back while the banner was up: that is a conflict now, and the
 				## stale hash makes the guard say so.
@@ -6049,9 +6056,15 @@ func _build_index(parent: Control) -> void:
 		DccWidgets.note(sec, _index_feedback)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
-	var refresh := DccWidgets.action(row, "Refresh index", _refresh_index)
+	## A person's Refresh is also the explicit "look at the folder again" for an Android vault: the SAF handler's kept
+	## folder listings are dropped first (`vault_saf_handler.gd`, the listing cache), so a note added by another app
+	## is seen. The automatic refreshes call `_refresh_index` directly and keep them.
+	var refresh := DccWidgets.action(row, "Refresh index", func():
+		SafConnect.forget_listings()
+		_refresh_index())
 	refresh.tooltip_text = "Stats every note and re-reads only the ones whose size or modified time changed. Safe to press whenever; on an untouched vault it opens nothing at all."
 	var rebuild := DccWidgets.action(row, "Rebuild", func():
+		SafConnect.forget_listings()
 		bridge.vault_rebuild_backlinks()
 		_refresh_index())
 	rebuild.tooltip_text = "Throws the index away and reads every note again. Only needed if the index was written by an older build that parsed links differently."

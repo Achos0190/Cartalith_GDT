@@ -4,6 +4,10 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 ## 2026-12-13
 
+- **The large-vault freeze on Android and "Save refused: not found" after Recreate, fixed off-device 2026-12-13** (STATUS "The large-vault freeze on Android"; evidence `cartalith-native/docs/evidence/vault-saf-freeze-2026-12-13/`). The rows read:
+  **Vault actions on a large vault freeze the screen on Android** (found on the Pad 2026-12-12, owner's 203-note vault through SAF; `cartalith-native/docs/evidence/device-pad-2026-12-12/README.md`, "Third pass", finding 1). Opening Browse & edit, opening a note, the New-note form, Create, Open to edit, and a timeline Import or its Undo each left the last frame on screen for about 60 s to 2.5 min while `com.android.externalstorage` ran at 60-69 % CPU and the app idled; taps made meanwhile landed afterwards. Measure where the SAF calls go per action (`vault_saf_android.gd`, `vault_window.gd::_build_browse`, the side panel's unlinked mentions, `chronos_items.gd::_start_scan`) before choosing a fix.
+  **"Save refused: not found" after Recreate with mine** (Pad 2026-12-12, finding 2): closing the vault window after the deleted-note banner's Recreate posted `Save refused: not found: <path>` though the recreated file existed. Check whether a later save of that note fails in the same session (a stale SAF document id is one candidate, not verified). `vault_window.gd::_on_banner_choice`, `_write_now`.
+  The device timing on the owner's vault stays open in `OUTSTANDING_WORK.md`.
 - Small UI defects from the 2026-12-12 device passes (`STATUS.md` "Small UI defects from the 2026-12-12 device passes";
   evidence `cartalith-native/docs/evidence/ui-defects-2026-12-13/`): from the 6T row, items (3) the New settlement label
   placeholder and its keyboard-covered Create, (4) the older-rules card over the top bar, (6) the Map width popup's black

@@ -1,0 +1,8 @@
+python -I probe_mutants.py  (2026-12-13, against _vsafcache_probe.gd; each mutant restored in finally)
+L: no cache exit 1 RED ['FAIL: L1: a second list plus a read and a stat of all 210 notes asks no listing (1232)', 'FAIL: L3: 30 `exists` of absent notes in one folder ask at most one re-listing (90)', 'FAIL: I6a (the documented ceiling): a note synced in while the app stays in front is not in `list` before a forget', 'FAIL: B5: two list calls through the bridge ask at most one walk (24 listings)']
+I5: mutate keeps exit 1 RED ['FAIL: I5c: a move is listed at its new place and not its old: { "ok": true, "method": "move" }', 'FAIL: B4: the next save after Recreate is accepted (no stale \'not found\'): { "ok": false, "error": "not found: Places/Region 2/Town 2-2.md", "kind": "missing" }']
+I1: no relist exit 1 RED ['FAIL: I1: a note added outside Cartalith in a listed folder reads (the folder is re-listed on the miss)']
+I2: no retry exit 1 RED ['FAIL: I2: a note deleted outside Cartalith reads as missing, not as an I/O error: { "ok": false, "error": "the note could not be opened" }', 'FAIL: B2: a save over a note deleted outside is refused as missing (the deleted-note banner): { "ok": false, "error": "the note could not be opened", "kind": "io" }']
+I6: forget no-op exit 1 RED ['FAIL: I2: ...', 'FAIL: I6: after `forget` (return to the front, Refresh index) the list is walked afresh and has it (0 listings)', 'FAIL: B2: ...']
+L3: retry missing exit 1 RED ['FAIL: L3: 30 `exists` of absent notes in one folder ask at most one re-listing (120)']
+Unmutated: vsafcache probe: 21/21 checks held

@@ -1,0 +1,4 @@
+M1 privacy cleared on open RED ['FAIL  browse again reads at most 12 notes  -- 214', 'FAIL  open a note reads at most 12 notes  -- 216', 'FAIL  open another note reads at most 12 notes  -- 216']
+M2 mentions memo off RED ['FAIL  open another note already seen reads at most 12 notes  -- 584', 'FAIL  that note again reads at most 12 notes  -- 620']
+M3 no forget on resume RED ['FAIL  coming back to the front re-lists the vault (the listing cache was dropped)  -- 0']
+M4 no recreate status RED ['FAIL  after Recreate the status line no longer says Save refused  -- Save refused: not found: Places/Region 9/Town 9-9.md']

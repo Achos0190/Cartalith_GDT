@@ -9192,6 +9192,7 @@ func vault_connect(path: String, display_name: String = "") -> Dictionary:
 	if not _has("vault_connect"):
 		return _VAULT_UNAVAILABLE
 	mark_world_dirty()
+	_SafConnect._live_handler = null   ## a folder vault has no SAF handler: `vault_file_mentions` must not memoise on an old one
 	return world_gen.vault_connect(path, display_name)
 
 ## Drops the device-local vault binding (`WorldGen.vault_disconnect`); links survive.
@@ -9204,6 +9205,7 @@ func vault_disconnect() -> void:
 	if _has("vault_disconnect"):
 		mark_world_dirty()
 		world_gen.vault_disconnect()
+		_SafConnect._live_handler = null   ## nothing is bound: drop the handler `vault_file_mentions` keys its memo on
 
 ## `MARKDOWN_VAULT_SCOPE.md` milestone 4 -- the Android Storage Access
 ## Framework half of `vault_connect`. `tree_uri` is a `content://` document
@@ -9927,13 +9929,42 @@ func vault_file_backlinks(rel: String) -> Array:
 
 ## Notes that name this file's own title in prose and do not link to it --
 ## `{rel, excerpt}` -- the path-keyed analogue of `vault_entity_mentions`.
+##
+## **Memoised on an Android vault** (2026-12-13, the large-vault freeze on the Pad 3, `cartalith-native/docs/evidence/
+## device-pad-2026-12-12/README.md` third pass): the engine reads every candidate note to confirm a mention, and one
+## note open asks this three times (the preview and the side panel's two builds), so opening a note read the vault
+## about 600 times through the storage provider (`tools/vault_io_count_drive.gd` measured 203 + 2 x ~200 reads on a
+## 210-note vault). The answer is kept per note until the SAF handler's `generation` moves: any write or move
+## through it, the app coming back to the front, Refresh index. A note changed by another app while Cartalith stays in
+## front keeps its old mention list until then; it is display only (nothing is written from it). A desktop vault
+## (no SAF handler) is not memoised: its reads are local and cheap, and it has no handler to say when it changed.
+var _mention_memo := {}
+var _mention_memo_key := ""
+const _SafConnect := preload("res://shell/vault_saf_connect.gd")
 func vault_file_mentions(rel: String, max_rows: int = 12) -> Array:
 	# Mid-generation gate: the worker holds `WorldGen` (see `settlements()`).
 	if generating:
 		return []
 	if not _has("vault_file_mentions"):
 		return []
-	return world_gen.vault_file_mentions(rel, max_rows)
+	var h = _SafConnect._live_handler
+	if h == null:
+		return world_gen.vault_file_mentions(rel, max_rows)
+	var gen := "%d/%d" % [h.get_instance_id(), int(h.generation)]
+	if gen != _mention_memo_key:
+		_mention_memo.clear()
+		_mention_memo_key = gen
+	## Kept per note with the row cap it was asked at: a smaller cap is the first rows of a larger one (the engine walks
+	## the same candidates in the same order and stops at the cap), so the preview's 12 and the side panel's cap share
+	## one computation.
+	## Asked at least at the side panel's cap (`vault_side_panel.gd::MENTION_MAX`, 40): the preview asks 12 first and
+	## the side panel 40 right after, which would otherwise compute twice.
+	var held: Dictionary = _mention_memo.get(rel, {})
+	if held.is_empty() or int(held["max"]) < max_rows:
+		var ask := maxi(max_rows, 40)
+		held = {"max": ask, "rows": world_gen.vault_file_mentions(rel, ask)}
+		_mention_memo[rel] = held
+	return (held["rows"] as Array).slice(0, max_rows).duplicate(true)
 
 ## `{built, broken: [{source, target}], orphans: [rel]}` -- both halves of
 ## Data ▸ Missing & orphan notes report…, from the one index.

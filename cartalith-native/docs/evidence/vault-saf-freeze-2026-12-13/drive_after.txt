@@ -1,0 +1,37 @@
+ok    the scratch vault exists  -- C:/cw/vsaf_vault
+ok    connected through the SAF handler  -- { "ok": true, "error": "", "vault_id": "vault_b297d222cb9b0d1f" }
+ACTION browse (first open, walks the tree once): children=0 stat=0 read=214 write=0 create=0 ms=1054
+ACTION browse again: children=0 stat=0 read=3 write=0 create=0 ms=1097
+ok    browse again asks at most 8 folder listings  -- 0
+ok    browse again reads at most 12 notes  -- 3
+ACTION open a note: children=0 stat=0 read=5 write=0 create=0 ms=1096
+ok    open a note asks at most 8 folder listings  -- 0
+ok    open a note reads at most 12 notes  -- 5
+ok    the note is open  -- Places/Region 3/Town 3-7.md
+ACTION type and Save now: children=17 stat=0 read=3 write=1 create=1 ms=1089
+ok    type and Save now asks at most 20 folder listings  -- 17
+ok    type and Save now reads at most 12 notes  -- 3
+ok    the save reached the disk
+ACTION open another note: children=0 stat=0 read=5 write=0 create=0 ms=1101
+ok    open another note asks at most 8 folder listings  -- 0
+ok    open another note reads at most 12 notes  -- 5
+ACTION new-note form (a place's view): children=1 stat=0 read=0 write=0 create=0 ms=1108
+ok    new-note form (a place's view) asks at most 8 folder listings  -- 1
+ok    new-note form (a place's view) reads at most 12 notes  -- 0
+ACTION Create: children=5 stat=6 read=11 write=1 create=2 ms=1107
+ok    Create asks at most 8 folder listings  -- 5
+ok    Create reads at most 12 notes  -- 11
+ACTION Refresh index: children=0 stat=217 read=432 write=0 create=0 ms=1108
+ACTION back to the front (forget) then open a note: children=13 stat=4 read=610 write=0 create=0 ms=1104
+ok    coming back to the front re-lists the vault (the listing cache was dropped)  -- 13
+ACTION open a new note (index built: its mentions are confirmed once): children=0 stat=4 read=213 write=0 create=0 ms=1106
+ACTION open another note already seen: children=0 stat=4 read=9 write=0 create=0 ms=1101
+ok    open another note already seen asks at most 8 folder listings  -- 0
+ok    open another note already seen reads at most 12 notes  -- 9
+ACTION that note again: children=0 stat=4 read=9 write=0 create=0 ms=1105
+ok    that note again asks at most 8 folder listings  -- 0
+ok    that note again reads at most 12 notes  -- 9
+ok    a save over a deleted note is refused as missing  -- { "kind": "missing", "error": "not found: Places/Region 9/Town 9-9.md", "actual": "" }
+ok    Recreate wrote the note back
+ok    after Recreate the status line no longer says Save refused  -- Town 9-9.md recreated with your text.
+DRIVE PASS (0 failed)

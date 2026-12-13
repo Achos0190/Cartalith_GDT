@@ -7098,6 +7098,14 @@ func _notification(what: int) -> void:
 		vault_window.flush_for_exit(false)
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
 		## VE-4 (SAF side): another app may have changed the open note while this one was behind it.
+		## Coming back from another app (RESUMED only: a desktop focus change also fires FOCUS_IN, and the
+		## 2026-12-13 IO-count drive saw it re-walk the whole tree on a window's hide) drops the Android handler's
+		## kept folder listings first, so a note added, moved or deleted meanwhile is listed fresh.
+		if what == NOTIFICATION_APPLICATION_RESUMED:
+			VaultWindow.SafConnect.forget_listings()
+		## The private badges are kept across opens of the vault window (`vault_window.gd::_badge_tree`); a note's
+		## frontmatter may have been changed in the other app, so they are asked again from here on.
+		vault_window.privacy().clear()
 		vault_window.check_outside_change()
 
 ## The world on screen is a NEW one, not the project file it replaced: forget that file.
