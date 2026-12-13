@@ -1,0 +1,4 @@
+form: phone=true tablet=false low_processor=true
+ok    low-processor (idle) mode is on, as on the device
+ok    the phone's hold opens no cartwheel (there is no dock gesture to test here)
+RINGDOCK REPAINT PASS (phone: not applicable)
