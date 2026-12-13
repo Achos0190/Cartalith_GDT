@@ -1023,6 +1023,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   on a 40 075 km world the half-belt floors at 8 cells and the belt reads as one narrower range (2-crest share
   0.96-1.00 to 0.04-0.20), failing the batch's world-extent bar. Switching it on is the owner's call (Q2,
   `OUTSTANDING_WORK.md`). Evidence: `cartalith-native/docs/evidence/multi-ridge-belts-2026-12-13/` section 3.
+- **Studied against real belts (Ruling KB item 2).** Neither MRB-1 nor MRB-2 reads as a mountain belt: ridges 125-368 km long at p90 against 39-61, 1.1-1.8 crests per 50 km against 3.0-5.8, and slopes of 52-144 m/km against 8-52. MRB-2 stays off; a km-based belt (BR-1 to BR-6) waits on the owner: `MOUNTAIN_BELT_REALISM_STUDY.md`.
 
 ### Multi-ridge belts MRB-1: the v2.35 plate-margin tracer (2026-12-13)
 

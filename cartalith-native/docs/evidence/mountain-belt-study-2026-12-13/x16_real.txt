@@ -1,0 +1,2 @@
+zagros_whaleback {"spacing_med_km": 1.2105263157894737, "p25": 0.7894736842105263, "p75": 2.052631578947368, "coherence_med": 0.3207195057781229, "stations": 892}
+himalaya_ganesh {"spacing_med_km": 2.5789473684210527, "p25": 1.8421052631578947, "p75": 3.4210526315789473, "coherence_med": 0.17982864852392194, "stations": 388}

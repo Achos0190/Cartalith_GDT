@@ -7,6 +7,8 @@
 //! - `base`: the app's parameters with the port's switches off (the world before this work);
 //! - `b1`: `tect.boundary_crossing_number` on (source v2.35, §6b.1);
 //! - `b2`: `b1` plus `tect.thrust_sheet_belt` (source v2.36, §6b.2; built, not switched on in the app).
+//! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
+//!   the orogen relief stage off, `+ns` runs no stream-power erosion (`b2+nr+ns`).
 //!
 //! Per world and arm it prints:
 //! - **the tracer** on the world's own `boundary_mask`: skeleton cells, junction nodes, polylines, points per
@@ -28,6 +30,8 @@
 //!   (chosen on the first arm, kept for every arm so frames compare), through the shipped tile path
 //!   (`pyramid_tile_padded` then `render_biome_tile_rgba_water`, Quality under Satellite), as
 //!   `<world>_s<seed>_<arm>_<view>.png`.
+//! - with `MRB_FIELDS` set, the finished height, the smoothed orogeny field, the flow and the river mask as raw
+//!   rasters plus a JSON sidecar, the mountain-belt study's input (`docs/evidence/mountain-belt-study-2026-12-13/`).
 //!
 //! Run: `MRB_OUT=<dir> cargo test --release -p cartalith-godot --test mrb_belts -- --ignored --nocapture`.
 //! Must never assert a number.
@@ -78,11 +82,22 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     p.world_structure =
         WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
     cartalith_engine::apply_world_structure_derivation(&mut p);
-    match arm {
+    // An arm is `base`, `b1` or `b2`, optionally followed by ablation suffixes (the mountain-belt study,
+    // `MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns the orogen relief stage off (`tect.orogen_relief`, Ruling CU:
+    // the gully lattice and the dissection), `+ns` runs no stream-power erosion (`stream.iters` 0).
+    let mut parts = arm.split('+');
+    match parts.next().unwrap_or("") {
         "base" => (p.tect.boundary_crossing_number, p.tect.thrust_sheet_belt) = (false, false),
         "b1" => (p.tect.boundary_crossing_number, p.tect.thrust_sheet_belt) = (true, false),
         "b2" => (p.tect.boundary_crossing_number, p.tect.thrust_sheet_belt) = (true, true),
         other => panic!("unknown arm {other:?}"),
+    }
+    for suffix in parts {
+        match suffix {
+            "nr" => p.tect.orogen_relief = false,
+            "ns" => p.stream.iters = 0,
+            other => panic!("unknown arm suffix {other:?}"),
+        }
     }
     cartalith_engine::resolve_peak(&mut p);
     p
@@ -306,6 +321,35 @@ fn measure_multi_ridge_belts() {
                     std::fs::write(std::path::Path::new(&d).join(format!("{tag}_s{seed}_{arm}.oro")), &b).expect("dump");
                 }
                 let oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, wrap);
+                // `MRB_FIELDS=<dir>` (the mountain-belt study): the finished height field, the smoothed orogeny field and
+                // the flow discharge as little-endian f32 rasters (`<world>_s<seed>_<arm>.{height,oro,flow}.f32`), the
+                // river mask as bytes when the world has one, and a JSON sidecar with the grid, the sea level, the
+                // metres per height unit and the collision margins' points, so profiles can be measured outside Rust.
+                if let Ok(d) = std::env::var("MRB_FIELDS") {
+                    let dir = std::path::Path::new(&d);
+                    let stem = format!("{tag}_s{seed}_{arm}");
+                    let f32s = |v: &[f32]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+                    std::fs::write(dir.join(format!("{stem}.height.f32")), f32s(&ws.field)).expect("dump height");
+                    std::fs::write(dir.join(format!("{stem}.oro.f32")), f32s(&oro)).expect("dump oro");
+                    std::fs::write(dir.join(format!("{stem}.flow.f32")), f32s(&ws.flow_discharge)).expect("dump flow");
+                    if let Some(m) = &ws.river_mask {
+                        std::fs::write(dir.join(format!("{stem}.river.u8")), m).expect("dump rivers");
+                    }
+                    let margins: Vec<String> = graph
+                        .polylines
+                        .iter()
+                        .filter(|pl| pl.kind == btype::COLLISION)
+                        .map(|pl| format!("[{}]", pl.pts.iter().map(|&(x, y)| format!("[{x},{y}]")).collect::<Vec<_>>().join(",")))
+                        .collect();
+                    let mpu = p.peak_m / (1.0 - ws.sea_level);
+                    let half = orogen_belt_half_width((if p.tect.blur_r == 0.0 { 18.0 } else { p.tect.blur_r }).max(4.0), width_k, gw, gh);
+                    let json = format!(
+                        "{{\"gw\":{gw},\"gh\":{gh},\"km\":{km},\"wrap\":{wrap},\"sea\":{},\"mpu\":{mpu},\"half_belt\":{half},\"collision\":[{}]}}",
+                        ws.sea_level,
+                        margins.join(",")
+                    );
+                    std::fs::write(dir.join(format!("{stem}.json")), json).expect("dump json");
+                }
                 // Each station reaches as far as the collision stamp does: `blur_r * 3.3` for v2.10's ridge, 2.2
                 // half-belts for v2.36's stack (`build_orogeny_field`'s own radii, `blur_r` floored at 4 as there).
                 let blur = (if p.tect.blur_r == 0.0 { 18.0 } else { p.tect.blur_r }).max(4.0);

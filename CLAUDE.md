@@ -273,6 +273,7 @@ current app**; everything else is in `archive/` (one row below), and a name that
 | `WORLD_EMBOSS_FINDINGS_2026-11-15.md` | why a wide world's terrain detail embossed uniformly, with bars B1-B8 |
 | `ZOOM_REFINEMENT_SCOPE.md` | per-tile zoom refinement generated once and cached; ZR milestones (its §8 records ZR-0's no-go) |
 | `TERRAIN_COMPUTE_METHODS_RESEARCH.md` | sources for cheaper terrain computations at equal fidelity, with licences and exact-vs-§7p verdicts |
+| `MOUNTAIN_BELT_REALISM_STUDY.md` | real collisional belts measured on DEMs (Zagros, Valley and Ridge, Himalaya, Alps, Andes, Rockies) against the port's belts, the causes found by ablation, and a km-based belt design (BR-1…BR-6) with bars and owner decisions (Ruling KB item 2). Evidence in `cartalith-native/docs/evidence/mountain-belt-study-2026-12-13/` |
 | `CODEBASE_REFACTOR_PROPOSAL.md` | the inventory-and-refactor plan: rules, proof gates, agent roles and ready prompts |
 | `CODEBASE_INVENTORY.md` | the refactor's R0 inventory: crate graph, modules, §7p switches read, harnesses, the shell's scripts and menus |
 | `STYLO2_PEN_PROPOSAL.md` | the OnePlus Stylo 2 pen integration (the Kotlin plugin design behind Ruling EK) |
