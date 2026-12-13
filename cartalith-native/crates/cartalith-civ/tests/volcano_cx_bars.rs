@@ -135,6 +135,15 @@ fn arm(p: &mut WorldParams, name: &str) {
             p.volc.kind_supervolcano = true;
             p.volc.kinds_force_rare = true;
         }
+        // The "Volcano leftovers" row (2026-12-13): the app with both of
+        // its switches off (the elliptical caldera, the eight-bearing maar
+        // sites -- the app before the row), or with one of them off.
+        "pre_left" => {
+            p.volc.super_scalloped_rim = false;
+            p.volc.maar_water_sites = false;
+        }
+        "no_rim" => p.volc.super_scalloped_rim = false,
+        "no_maar_water" => p.volc.maar_water_sites = false,
         other => panic!("unknown arm {other:?}"),
     }
 }
@@ -710,7 +719,7 @@ fn va6_late_kind_refusals() {
         let mut f = ws.field.as_ref().clone();
         let chan = ws.channels.as_ref().map(|c| c.chan.as_slice());
         let rep = cartalith_terrain::volcano_kinds::late_kinds(
-            cartalith_terrain::volcano_kinds::LateKinds { dome: true, maar: true },
+            cartalith_terrain::volcano_kinds::LateKinds { dome: true, maar: true, maar_water: p.volc.maar_water_sites },
             &mut rows,
             &mut f,
             p.gw,
@@ -724,5 +733,145 @@ fn va6_late_kind_refusals() {
         );
         let cinders = ws.volcanoes.as_deref().map_or(0, |v| v.iter().filter(|e| e.kind == Some(cartalith_terrain::EdificeKind::Cinder)).count());
         println!("LATE {tag}: cinder cones {cinders}; {rep:?}");
+    }
+}
+
+/// The caldera lake's departure from an ellipse (the "Volcano leftovers"
+/// row, 2026-12-13): the lake cells (`class == 2`) within 1.1 caldera radii
+/// of the supervolcano row's centre, the ellipse with the same area, centroid
+/// and second moments fitted to them (independent of the stamp's own axes),
+/// and three numbers: the symmetric difference between the lake and that
+/// ellipse over the lake's area (0 for an exact ellipse; a cell-quantised
+/// ellipse reads a few per cent), the RMS of the boundary cells' radial
+/// residual `|q - 1|` in the fitted ellipse's normalised radius, and the
+/// lake boundary's length over the fitted ellipse's perimeter (Ramanujan).
+/// Returns `None` when the caldera holds no lake.
+fn caldera_lake_outline(e: &cartalith_terrain::PlacedEdifice, class: &[u8], gw: usize, gh: usize) -> Option<(usize, f64, f64, f64)> {
+    let rim = cartalith_terrain::volcano_attr::zones(e).map_or(0.0, |z| z.1);
+    let rr = e.r * rim * 1.1;
+    let mut cells = Vec::new();
+    for y in ((e.cy - rr).floor().max(0.0) as usize)..=((e.cy + rr).ceil() as usize).min(gh - 1) {
+        for x in ((e.cx - rr).floor().max(0.0) as usize)..=((e.cx + rr).ceil() as usize).min(gw - 1) {
+            if (x as f64 - e.cx).hypot(y as f64 - e.cy) <= rr && class[y * gw + x] == 2 {
+                cells.push((x as f64, y as f64));
+            }
+        }
+    }
+    if cells.len() < 20 {
+        return None;
+    }
+    let n = cells.len() as f64;
+    let (mx, my) = (cells.iter().map(|c| c.0).sum::<f64>() / n, cells.iter().map(|c| c.1).sum::<f64>() / n);
+    let (mut sxx, mut syy, mut sxy) = (0.0, 0.0, 0.0);
+    for &(x, y) in &cells {
+        sxx += (x - mx).powi(2);
+        syy += (y - my).powi(2);
+        sxy += (x - mx) * (y - my);
+    }
+    let (sxx, syy, sxy) = (sxx / n, syy / n, sxy / n);
+    // A solid ellipse's covariance has eigenvalues a^2/4 and b^2/4.
+    let tr = sxx + syy;
+    let det = sxx * syy - sxy * sxy;
+    let disc = (tr * tr / 4.0 - det).max(0.0).sqrt();
+    let (l1, l2) = (tr / 2.0 + disc, tr / 2.0 - disc);
+    let (a, b) = (2.0 * l1.sqrt(), 2.0 * l2.max(1e-9).sqrt());
+    let ang = 0.5 * (2.0 * sxy).atan2(sxx - syy);
+    let q = |x: f64, y: f64| {
+        let (dx, dy) = (x - mx, y - my);
+        let (u, v) = (dx * ang.cos() + dy * ang.sin(), -dx * ang.sin() + dy * ang.cos());
+        ((u / a).powi(2) + (v / b).powi(2)).sqrt()
+    };
+    let set: std::collections::HashSet<(i64, i64)> = cells.iter().map(|&(x, y)| (x as i64, y as i64)).collect();
+    let in_lake_not_ell = cells.iter().filter(|&&(x, y)| q(x, y) > 1.0).count();
+    let rb = a.ceil() as i64 + 2;
+    let mut in_ell_not_lake = 0;
+    for y in (my as i64 - rb)..=(my as i64 + rb) {
+        for x in (mx as i64 - rb)..=(mx as i64 + rb) {
+            if q(x as f64, y as f64) <= 1.0 && !set.contains(&(x, y)) {
+                in_ell_not_lake += 1;
+            }
+        }
+    }
+    let sym = (in_lake_not_ell + in_ell_not_lake) as f64 / n;
+    // Boundary: lake cells with a 4-neighbour outside the lake; edge length
+    // counts the exposed cell sides.
+    let (mut res2, mut nb, mut edges) = (0.0, 0usize, 0usize);
+    for &(x, y) in &cells {
+        let k = [(1, 0), (-1, 0), (0, 1), (0, -1)].iter().filter(|(dx, dy)| !set.contains(&(x as i64 + dx, y as i64 + dy))).count();
+        if k > 0 {
+            res2 += (q(x, y) - 1.0).powi(2);
+            nb += 1;
+            edges += k;
+        }
+    }
+    let h = ((a - b) / (a + b)).powi(2);
+    let perim = std::f64::consts::PI * (a + b) * (1.0 + 3.0 * h / (10.0 + (4.0 - 3.0 * h).sqrt()));
+    // A 4-connected staircase overstates a smooth curve's length by about
+    // 4/pi on average; the ratio is reported against that.
+    let rough = edges as f64 / (perim * 4.0 / std::f64::consts::PI);
+    Some((cells.len(), sym, (res2 / nb.max(1) as f64).sqrt(), rough))
+}
+
+/// Protects: nothing by itself (a measurement): the "Volcano leftovers" row's two
+/// numbers on the six census worlds, per arm (`LEFT_ARMS`, default `app`).
+/// `MAAR` lines: scoria cones, maars placed, cones refused (by the last
+/// bearing's reason) and every refused site by [`MaarRefusal`] reason, from
+/// `late_kinds` run maar-only on the arm's field with its maars off (domes
+/// on, as the app). `CALDERA` lines: the supervolcano caldera lake's outline
+/// measures ([`caldera_lake_outline`]); on a world whose rule admits no
+/// supervolcano the arm is re-run with `kinds_force_rare` so every world
+/// yields a caldera (forced sites are measurement-only).
+#[test]
+#[ignore = "generates up to eighteen 2048x1311 worlds; run explicitly with --release"]
+fn volcano_leftovers_census() {
+    use cartalith_terrain::volcano_kinds::{late_kinds, LateKinds, MaarRefusal};
+    use cartalith_terrain::EdificeKind;
+    let arms = std::env::var("LEFT_ARMS").unwrap_or_else(|_| "app".into());
+    let only = std::env::var("CX_WORLDS").ok();
+    for &(tag, seed, arche) in &WORLDS {
+        if only.as_ref().is_some_and(|o| !tag.starts_with(o.as_str())) {
+            continue;
+        }
+        for arm_name in arms.split(',') {
+            // Maars: the arm's world with maars off, then maars alone.
+            let mut p = world_params(seed, arche, arm_name);
+            p.volc.kind_maar = false;
+            let ws = generate_terrain(&p);
+            let mut rows = ws.volcanoes.as_deref().cloned().unwrap_or_default();
+            let cinders = rows.iter().filter(|e| e.kind == Some(EdificeKind::Cinder)).count();
+            let mut f = ws.field.as_ref().clone();
+            let rep = late_kinds(
+                LateKinds { dome: false, maar: true, maar_water: p.volc.maar_water_sites },
+                &mut rows,
+                &mut f,
+                p.gw,
+                p.gh,
+                ws.sea_level,
+                &ws.rainfall,
+                ws.channels.as_ref().map(|c| c.chan.as_slice()),
+                p.map_width_km / p.gw as f64,
+                p.peak_m / (1.0 - ws.sea_level),
+                f32::MAX,
+            );
+            let hist: Vec<String> = (0..MaarRefusal::COUNT).map(|i| format!("{} {}", MaarRefusal::KEYS[i], rep.maar_site_refusals[i])).collect();
+            println!("MAAR {tag} {arm_name}: cinder cones {cinders}, maars {}, cones refused site {} dry {} steep {}; sites refused: {}", rep.maars, rep.refused_site, rep.refused_dry, rep.refused_steep, hist.join(", "));
+            // The caldera lake.
+            let mut forced = false;
+            let mut ws = generate_terrain(&world_params(seed, arche, arm_name));
+            if !ws.volcanoes.as_deref().is_some_and(|v| v.iter().any(|e| e.kind == Some(EdificeKind::Supervolcano))) {
+                let mut pf = world_params(seed, arche, arm_name);
+                pf.volc.kind_supervolcano = true;
+                pf.volc.kinds_force_rare = true;
+                ws = generate_terrain(&pf);
+                forced = true;
+            }
+            let wb = cartalith_civ::build_water_bodies(&ws.field, p.gw, p.gh, ws.sea_level, p.world, Some(&ws.rainfall));
+            for e in ws.volcanoes.as_deref().map_or(&[][..], |v| v.as_slice()).iter().filter(|e| e.kind == Some(EdificeKind::Supervolcano)) {
+                match caldera_lake_outline(e, &wb.classification, p.gw, p.gh) {
+                    Some((n, sym, rms, rough)) => println!("CALDERA {tag} {arm_name}{}: lake cells {n}, sym diff / area {sym:.3}, boundary RMS |q-1| {rms:.3}, boundary length / ellipse perimeter {rough:.3}", if forced { " (forced)" } else { "" }),
+                    None => println!("CALDERA {tag} {arm_name}{}: no caldera lake", if forced { " (forced)" } else { "" }),
+                }
+            }
+        }
     }
 }

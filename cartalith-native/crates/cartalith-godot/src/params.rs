@@ -473,6 +473,13 @@ pub fn defaults() -> WorldParams {
     p.volc.kind_maar = true;
     p.volc.kind_supervolcano = true;
     p.volc.kind_flood_basalt = true;
+    // The "Volcano leftovers" row (2026-12-13; before the refactor, Ruling KG): the supervolcano's caldera follows a
+    // scalloped, noisy rim instead of an exact ellipse, and a maar's site is chosen by its water setting instead of by
+    // the first of eight bearings to survive the refusals (`VolcanismParams::super_scalloped_rim`,
+    // `maar_water_sites`). Off in `WorldParams::defaults`; off when a save lacks the key. Not user controls
+    // (`NOT_OFFERED`).
+    p.volc.super_scalloped_rim = true;
+    p.volc.maar_water_sites = true;
     // Owner Ruling EU item 1 (2026-11-12, `LARGE_ITEM_RULINGS.md`): the road
     // network's routes share trunks instead of running as parallel strokes
     // (`cartalith_civ::way_merge`). Off in `WorldParams::defaults`, the
@@ -565,7 +572,7 @@ pub fn defaults() -> WorldParams {
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
 /// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2 and KE, 2026-12-13) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1122,6 +1129,14 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.kind_flood_basalt", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A flood-basalt plateau, drawn only (VA-6)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.kind_flood_basalt), set_fn: |p, v| p.volc.kind_flood_basalt = v != 0.0 },
+    // The "Volcano leftovers" row (2026-12-13): ON at the app boundary, OFF in `WorldParams::defaults` and for a save
+    // without the key. Not offered (`NOT_OFFERED`): rows so a save records which rule made its caldera and maars.
+    ParamSpec { key: "volc.super_scalloped_rim", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Supervolcano caldera with a scalloped rim", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.volc.super_scalloped_rim), set_fn: |p, v| p.volc.super_scalloped_rim = v != 0.0 },
+    ParamSpec { key: "volc.maar_water_sites", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Maars sited by groundwater (rivers, lakes, the sea)", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.volc.maar_water_sites), set_fn: |p, v| p.volc.maar_water_sites = v != 0.0 },
     ParamSpec { key: "crater.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 200.0, step: 2.0,
         label: "Craters", unit: "", reference_control: "crat",
         get_fn: |p| Value::Num(p.crater.count as f64), set_fn: |p, v| p.crater.count = v as i32 },
@@ -1861,6 +1876,9 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("volc.kind_caldera", ""),
     ("volc.kind_supervolcano", ""),
     ("volc.kind_flood_basalt", ""),
+    // Port-only (the "Volcano leftovers" row): the reference has no supervolcano or maar.
+    ("volc.super_scalloped_rim", ""),
+    ("volc.maar_water_sites", ""),
     ("crater.count", "crater.count"),
     ("crater.age", "crater.age"),
     // No reference path: the reference has no density model and no geological
@@ -2309,6 +2327,9 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("volc.kind_caldera", Value::Bool(false)),
     ("volc.kind_supervolcano", Value::Bool(false)),
     ("volc.kind_flood_basalt", Value::Bool(false)),
+    // The "Volcano leftovers" row (2026-12-13): the elliptical caldera and the eight-bearing maar sites.
+    ("volc.super_scalloped_rim", Value::Bool(false)),
+    ("volc.maar_water_sites", Value::Bool(false)),
     // The garrison border-exposure scale (Ruling AZ), a setting: a save
     // without `civ.garrison_exposure_scale` at all is either a genuine
     // reference-app export or one written between 382945a and the `CivParams`

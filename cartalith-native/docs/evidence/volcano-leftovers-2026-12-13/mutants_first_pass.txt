@@ -1,0 +1,15 @@
+no_bites: KILLED 
+no_rough: SURVIVED 
+no_fade: KILLED 
+rim_never: KILLED 
+depth_small: KILLED 
+water_never: KILLED 
+water_not_wet: KILLED 
+rank_farthest: SURVIVED 
+water_sea_only: KILLED 
+water_km_tiny: KILLED 
+eng_rim_false: KILLED 
+eng_water_false: KILLED 
+eng_default_on: KILLED 
+app_rim_off: KILLED 
+app_water_off: KILLED 

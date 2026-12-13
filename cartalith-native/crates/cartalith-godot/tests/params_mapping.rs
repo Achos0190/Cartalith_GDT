@@ -1514,6 +1514,10 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.geology_carve = false;
     // And Ruling IU item 4: a save without the key stamped every scoria cone.
     expect.volc.cinder_floor_cull = false;
+    // And the "Volcano leftovers" row (2026-12-13): a save without the keys had the elliptical caldera and the
+    // eight-bearing maar sites.
+    expect.volc.super_scalloped_rim = false;
+    expect.volc.maar_water_sites = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
 
     // Unknown keys, wrong types, and out-of-range values side by side.
@@ -1809,6 +1813,8 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.tect.planet_window = false; // BR-1, Ruling KC D1 (2026-12-13)
     neutral.volc.gully_by_kind = false; // Ruling CO item 2 (2026-12-01)
     neutral.volc.cinder_floor_cull = false; // Ruling IU item 4 (2026-12-05)
+    neutral.volc.super_scalloped_rim = false; // the Volcano leftovers row (2026-12-13)
+    neutral.volc.maar_water_sites = false; // the Volcano leftovers row (2026-12-13)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
     neutral.geology_carve = false; // Ruling IU item 1 (2026-12-05)

@@ -1,0 +1,30 @@
+
+running 1 test
+test volcano_leftovers_census ... MAAR s71077345_classic pre_left: cinder cones 14, maars 1, cones refused site 8 dry 1 steep 4; sites refused: edge 0, sea_centre 54, river 0, sea_crater 5, summit 16, dry 8, steep 23
+CALDERA s71077345_classic pre_left (forced): no caldera lake
+MAAR s71077345_classic app: cinder cones 14, maars 3, cones refused site 10 dry 1 steep 0; sites refused: edge 0, sea_centre 332, river 4, sea_crater 25, summit 96, dry 48, steep 153
+CALDERA s71077345_classic app (forced): no caldera lake
+MAAR s24601_archipelago pre_left: cinder cones 17, maars 0, cones refused site 17 dry 0 steep 0; sites refused: edge 2, sea_centre 126, river 0, sea_crater 3, summit 5, dry 0, steep 0
+CALDERA s24601_archipelago pre_left (forced): lake cells 198, sym diff / area 2.667, boundary RMS |q-1| 0.423, boundary length / ellipse perimeter 1.167
+MAAR s24601_archipelago app: cinder cones 17, maars 0, cones refused site 17 dry 0 steep 0; sites refused: edge 9, sea_centre 771, river 0, sea_crater 9, summit 27, dry 0, steep 0
+CALDERA s24601_archipelago app (forced): lake cells 49, sym diff / area 0.939, boundary RMS |q-1| 0.405, boundary length / ellipse perimeter 1.111
+MAAR s314159_classic pre_left: cinder cones 11, maars 0, cones refused site 2 dry 2 steep 7; sites refused: edge 0, sea_centre 20, river 6, sea_crater 1, summit 7, dry 10, steep 44
+CALDERA s314159_classic pre_left: no caldera lake
+MAAR s314159_classic app: cinder cones 11, maars 2, cones refused site 1 dry 0 steep 8; sites refused: edge 3, sea_centre 117, river 44, sea_crater 5, summit 41, dry 21, steep 293
+CALDERA s314159_classic app: no caldera lake
+MAAR s483920_classic pre_left: cinder cones 14, maars 0, cones refused site 8 dry 1 steep 5; sites refused: edge 0, sea_centre 45, river 2, sea_crater 4, summit 16, dry 8, steep 37
+CALDERA s483920_classic pre_left (forced): no caldera lake
+MAAR s483920_classic app: cinder cones 14, maars 1, cones refused site 8 dry 1 steep 4; sites refused: edge 0, sea_centre 264, river 13, sea_crater 29, summit 96, dry 37, steep 231
+CALDERA s483920_classic app (forced): no caldera lake
+MAAR s246371_classic pre_left: cinder cones 12, maars 0, cones refused site 8 dry 3 steep 1; sites refused: edge 0, sea_centre 0, river 6, sea_crater 0, summit 37, dry 18, steep 35
+CALDERA s246371_classic pre_left: lake cells 11267, sym diff / area 0.034, boundary RMS |q-1| 0.227, boundary length / ellipse perimeter 1.268
+MAAR s246371_classic app: cinder cones 12, maars 3, cones refused site 5 dry 1 steep 3; sites refused: edge 0, sea_centre 0, river 31, sea_crater 0, summit 220, dry 99, steep 214
+CALDERA s246371_classic app: lake cells 12483, sym diff / area 0.098, boundary RMS |q-1| 0.258, boundary length / ellipse perimeter 1.366
+MAAR s8_hawaii pre_left: cinder cones 14, maars 0, cones refused site 14 dry 0 steep 0; sites refused: edge 0, sea_centre 101, river 0, sea_crater 5, summit 6, dry 0, steep 0
+CALDERA s8_hawaii pre_left (forced): no caldera lake
+MAAR s8_hawaii app: cinder cones 14, maars 0, cones refused site 14 dry 0 steep 0; sites refused: edge 10, sea_centre 619, river 0, sea_crater 24, summit 19, dry 0, steep 0
+CALDERA s8_hawaii app (forced): no caldera lake
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 3089.65s
+

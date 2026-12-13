@@ -258,11 +258,62 @@ pub const MAAR_COAST_KM: f64 = 5.0;
 /// depends on this crate, not the other way round.
 const RAIN_MM_FULL: f64 = 3000.0;
 
+/// With `LateKinds::maar_water`: open water (a river cell or the sea) within
+/// this distance of a maar site, km, makes the ground wet and ranks the site.
+/// A labelled judgement on the cited setting: maars form where rising magma
+/// meets groundwater (Lorenz 1975, 1986, via Ross et al. 2011's Pali Aike
+/// review), and the Eifel and Massif Central maars formed where fissures
+/// opened "at the bottom of older valleys", letting stream water reach the
+/// magma (Lorenz 1973, Bull. Volcanol. 37, abstract as indexed by Springer;
+/// full text not read). 3 km is a valley floor's reach from its stream on
+/// an 800 km map (8 cells at 0.39 km a cell).
+pub const MAAR_WATER_KM: f64 = 3.0;
+/// With `LateKinds::maar_water`: the ring-plain radii a maar site is tried
+/// at, in cone radii. The first two span the earlier rule's 1.3-2.0 (Davidson
+/// & De Silva 2000: maars "often on the lower flanks or ring plain", research
+/// §2.2); 2.6 reaches the plain beyond a cone's foot. A labelled judgement.
+pub const MAAR_SITE_T: [f64; 3] = [1.3, 2.0, 2.6];
+/// With `LateKinds::maar_water`: bearings tried at each radius (every
+/// 22.5 degrees, from the cone's hashed bearing). A labelled judgement: twice
+/// the earlier rule's 8, so a river valley a few cells wide is found.
+pub const MAAR_SITE_BEARINGS: usize = 16;
+
 /// Which of the late kinds [`late_kinds`] places.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct LateKinds {
     pub dome: bool,
     pub maar: bool,
+    /// `VolcanismParams::maar_water_sites`: a maar's site chosen by water
+    /// (see [`late_kinds`]); `false` is the eight-bearing rule bit for bit.
+    pub maar_water: bool,
+}
+
+/// The distance in cells from `(sx, sy)` to the nearest open water -- a
+/// river cell of `chan` or a sea cell -- within `reach` cells, or `None`
+/// when there is none in reach (never a stand-in distance). A disc scan;
+/// `reach` is a few cells, so it is cheap per site.
+#[allow(clippy::too_many_arguments)]
+fn nearest_water(field: &[f32], gw: usize, gh: usize, sea: f64, chan: Option<&[u8]>, sx: f64, sy: f64, reach: f64) -> Option<f64> {
+    let r = reach.ceil() as i64;
+    let (cx, cy) = (sx as i64, sy as i64);
+    let mut best: Option<f64> = None;
+    for dy in -r..=r {
+        for dx in -r..=r {
+            let (x, y) = (cx + dx, cy + dy);
+            if x < 0 || y < 0 || x >= gw as i64 || y >= gh as i64 {
+                continue;
+            }
+            let d = ((dx * dx + dy * dy) as f64).sqrt();
+            if d > reach || best.is_some_and(|b| b <= d) {
+                continue;
+            }
+            let i = y as usize * gw + x as usize;
+            if (field[i] as f64) < sea || chan.is_some_and(|c| c.get(i).is_some_and(|&v| v != 0)) {
+                best = Some(d);
+            }
+        }
+    }
+    best
 }
 
 /// What [`late_kinds`] placed, for a census.
@@ -280,6 +331,38 @@ pub struct LateReport {
     /// Cells a dome raised and the pocket cells upslope of a dome that the
     /// local fill raised so no new closed hollow is left behind.
     pub pocket_cells: usize,
+    /// Maars only, a diagnostic: every refused **site** (one cone may refuse
+    /// several), by reason, indexed by [`MaarRefusal`]. Counts candidate
+    /// sites, not cones, so it says which rule does the refusing. Moves no
+    /// cell and changes no placement.
+    pub maar_site_refusals: [usize; MaarRefusal::COUNT],
+}
+
+/// Why a maar site was refused: the index into
+/// [`LateReport::maar_site_refusals`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MaarRefusal {
+    /// The site's crater (plus one cell) leaves the grid.
+    Edge = 0,
+    /// The site's centre is sea.
+    SeaAtCentre,
+    /// A river (channel raster) cell lies inside the crater.
+    RiverInCrater,
+    /// A sea cell lies inside the crater.
+    SeaInCrater,
+    /// The crater overlaps another edifice's summit zone.
+    Summit,
+    /// No groundwater: rain under [`MAAR_WET_MM`] and no sea within [`MAAR_COAST_KM`].
+    Dry,
+    /// The ground falls across the crater by more than half its cut.
+    Steep,
+}
+
+impl MaarRefusal {
+    /// How many reasons there are (the histogram's length).
+    pub const COUNT: usize = 7;
+    /// A short key for census output, in index order.
+    pub const KEYS: [&'static str; Self::COUNT] = ["edge", "sea_centre", "river", "sea_crater", "summit", "dry", "steep"];
 }
 
 /// A 32-bit hash of `(cx, cy)` and a salt in `0..1`, the stamp's own
@@ -311,7 +394,22 @@ fn lerp(r: (f64, f64), u: f64) -> f64 {
 ///
 /// A site on the sea, on a river cell (`chan`, the channel raster) or on a
 /// bigger edifice's summit zone is refused, and each next bearing tried (8 in
-/// all) before the cone is skipped. A dome on a slope can wall off a pocket
+/// all) before the cone is skipped.
+///
+/// **`which.maar_water`** (switch `VolcanismParams::maar_water_sites`, the
+/// "Volcano leftovers" row, 2026-12-13): measured on the six census worlds,
+/// the eight-bearing rule placed one maar in six worlds because most of its
+/// few sites fell on a river, the sea or a steep slope, so maar density came
+/// from accidental refusals. Now a maar's ground counts as wet also where
+/// open water (a river cell or the sea) lies within [`MAAR_WATER_KM`] of the
+/// site -- the phreatomagmatic setting, magma meeting the groundwater of a
+/// valley floor or shore -- and every site of [`MAAR_SITE_BEARINGS`] bearings
+/// at each of the [`MAAR_SITE_T`] radii is tried; of the admissible ones
+/// (the same refusals: on the grid, the crater on land, off rivers and other
+/// summits, not steep) the one nearest open water is kept, then the lowest.
+/// The crater still never sits on a river (owner Ruling DJ item 2).
+///
+/// A dome on a slope can wall off a pocket
 /// upslope: those pocket cells, and only cells that were not already in a
 /// closed hollow, are raised to the pocket's spill level, so a dome leaves
 /// no new pond behind it.
@@ -365,41 +463,67 @@ pub fn late_kinds(
         // below never raises a river or sea cell, so it dams neither.
         let clear_r = if want_dome { r_cells } else { r_cells / MAAR_OUTER };
         // The site: 8 bearings from the hash's own, the first that admits.
+        // With `maar_water` a maar instead tries every site of
+        // `MAAR_SITE_BEARINGS` bearings at each of `MAAR_SITE_T` radii and
+        // keeps the admissible one nearest open water (see the doc).
         let b0 = h01(p.cx, p.cy, salt) * std::f64::consts::TAU;
         let tt = lerp(t_rng, h01(p.cx, p.cy, salt + 1));
+        let by_water = want_maar && which.maar_water;
+        let sites: Vec<(f64, f64)> = if by_water {
+            MAAR_SITE_T
+                .iter()
+                .flat_map(|&t| (0..MAAR_SITE_BEARINGS).map(move |j| (t, b0 + j as f64 * std::f64::consts::TAU / MAAR_SITE_BEARINGS as f64)))
+                .map(|(t, b)| (p.cx + b.cos() * t * p.r, p.cy + b.sin() * t * p.r))
+                .collect()
+        } else {
+            (0..8).map(|j| b0 + j as f64 * std::f64::consts::TAU / 8.0).map(|b| (p.cx + b.cos() * tt * p.r, p.cy + b.sin() * tt * p.r)).collect()
+        };
         // Why the last bearing tried was refused (0 site, 1 dry, 2 steep).
         let mut why = 0u8;
         let mut site = None;
-        for j in 0..8 {
-            let b = b0 + j as f64 * std::f64::consts::TAU / 8.0;
-            let (sx, sy) = (p.cx + b.cos() * tt * p.r, p.cy + b.sin() * tt * p.r);
+        // `by_water`: the best admissible site so far, (water distance in
+        // cells, ground height, site).
+        let mut best: Option<(f64, f64, (f64, f64))> = None;
+        for &(sx, sy) in &sites {
+            // The maar diagnostic: one refused site, by reason.
+            let tally = |rep: &mut LateReport, r: MaarRefusal| {
+                if want_maar {
+                    rep.maar_site_refusals[r as usize] += 1;
+                }
+            };
             if !in_grid(sx, sy, clear_r + 1.0) || !land_at(field, sx, sy) {
+                tally(&mut rep, if in_grid(sx, sy, clear_r + 1.0) { MaarRefusal::SeaAtCentre } else { MaarRefusal::Edge });
                 why = 0;
                 continue;
             }
             let rr = clear_r.ceil() as i64;
-            let mut ok = true;
+            let mut bad = None;
             'cells: for dy in -rr..=rr {
                 for dx in -rr..=rr {
                     if ((dx * dx + dy * dy) as f64).sqrt() > clear_r {
                         continue;
                     }
                     let (x, y) = ((sx as i64 + dx) as usize, (sy as i64 + dy) as usize);
-                    if river_at(x, y) || (field[y * gw + x] as f64) < sea {
-                        ok = false;
+                    if river_at(x, y) {
+                        bad = Some(MaarRefusal::RiverInCrater);
+                        break 'cells;
+                    }
+                    if (field[y * gw + x] as f64) < sea {
+                        bad = Some(MaarRefusal::SeaInCrater);
                         break 'cells;
                     }
                 }
             }
             // Never on another edifice's summit zone (a crater or caldera).
-            if ok
+            if bad.is_none()
                 && edifices[..n0].iter().enumerate().any(|(q, o)| {
                     q != k && crate::volcano_attr::summit_zone_t(o).is_some_and(|zt| (sx - o.cx).hypot(sy - o.cy) < o.r * zt + clear_r)
                 })
             {
-                ok = false;
+                bad = Some(MaarRefusal::Summit);
             }
-            if !ok {
+            if let Some(r) = bad {
+                tally(&mut rep, r);
                 why = 0;
                 continue;
             }
@@ -424,7 +548,13 @@ pub fn late_kinds(
                     }
                     c
                 };
-                if !(wet || coast) {
+                // `maar_water`: the nearest open water (a river cell or the
+                // sea) within `MAAR_WATER_KM` of the site, in cells -- the
+                // phreatomagmatic setting (see the doc); it also makes the
+                // site wet.
+                let water = if by_water { nearest_water(field, gw, gh, sea, chan, sx, sy, MAAR_WATER_KM / cell_km) } else { None };
+                if !(wet || coast || water.is_some()) {
+                    tally(&mut rep, MaarRefusal::Dry);
                     why = 1;
                     continue;
                 }
@@ -446,12 +576,28 @@ pub fn late_kinds(
                     }
                 }
                 if hi - lo > 0.5 * depth_n {
+                    tally(&mut rep, MaarRefusal::Steep);
                     why = 2;
+                    continue;
+                }
+                if by_water {
+                    // Nearest water first; with none in reach (a wet climate
+                    // alone), the lowest ground (the valley floor, where the
+                    // water table is shallowest); the first site tried wins a
+                    // tie. `f64::INFINITY` is "no water in reach", never a
+                    // distance.
+                    let key = (water.unwrap_or(f64::INFINITY), lo);
+                    if best.is_none_or(|b| key.0 < b.0 || (key.0 == b.0 && key.1 < b.1)) {
+                        best = Some((key.0, key.1, (sx, sy)));
+                    }
                     continue;
                 }
             }
             site = Some((sx, sy));
             break;
+        }
+        if by_water {
+            site = best.map(|b| b.2);
         }
         let Some((sx, sy)) = site else {
             match why {
@@ -720,6 +866,62 @@ pub fn supervolcano_site(
     best.map(|b| b.1)
 }
 
+/// How many landslide scallops the scalloped rim carries, at even bearings
+/// with jitter. A labelled judgement on the cited shapes: Crater Lake's wall
+/// is scalloped by debris-avalanche embayments, "hummocky topography ...
+/// below many of the embayments" (Bacon et al. 2002, GSA Bulletin,
+/// "Morphology, volcanism, and mass wasting in Crater Lake, Oregon"; NPS
+/// "Volcanic Processes -- Landslides": landslides make its "distinctive
+/// scalloped caldera walls"), and Toba's 100 x 30 km outline is four
+/// overlapping calderas (NASA Earth Observatory, "Toba Caldera"), so a large
+/// caldera's plan is a chain of arcs, not one ellipse. Nine bites on a
+/// 20-42 km caldera are 7-15 km of rim each.
+pub const SCALLOPS: usize = 9;
+/// A scallop's depth into the wall, in normalised caldera radius. A labelled
+/// judgement: Crater Lake's embayments are a few kilometres deep on a
+/// caldera of 4-5 km radius (Bacon et al. 2002's bathymetry, read, not
+/// measured here); 0.05-0.15 of the radius keeps the bites visible at x4
+/// without merging the caldera with its apron.
+pub const SCALLOP_DEPTH: (f64, f64) = (0.05, 0.15);
+/// A scallop's half-width, radians of the normalised bearing. A labelled
+/// judgement: with [`SCALLOPS`] at 0.70 rad spacing, 0.18-0.42 leaves some
+/// bites overlapping (a cusp between them, the promontory Crater Lake's
+/// rim shows between embayments) and some apart (a stretch of the plain
+/// ring fault between them).
+pub const SCALLOP_HALF_WIDTH: (f64, f64) = (0.18, 0.42);
+/// The rim's fine roughness, normalised radius either way, from 6-octave
+/// value noise whose base wavelength is half the caldera's semi-minor axis.
+/// A labelled judgement: enough to break the arcs into an irregular shore
+/// at x16 without turning the wall into noise.
+pub const RIM_ROUGH: f64 = 0.04;
+
+/// How far the scalloped rim stands out from the stamp's ellipse at a cell,
+/// in normalised radius (the ring fault sits at `q = 1 + rim_push`): the
+/// deepest of the [`SCALLOPS`] circular bites covering the cell's bearing
+/// (each `depth * sqrt(1 - (dphi / half_width)^2)`, an arc in plan), plus
+/// [`RIM_ROUGH`] value noise over the cell's position. Every draw is a hash
+/// of the site's centre (`h01`), never an RNG. `u`, `v` are the cell's
+/// offsets along and across the long axis, in cells. Never below
+/// `-RIM_ROUGH`, so the divided radius stays monotonic along a ray.
+fn rim_push(s: &SuperSite, u: f64, v: f64, x: f64, y: f64) -> f64 {
+    use std::f64::consts::{PI, TAU};
+    let phi = (v / s.b).atan2(u / s.a);
+    let mut bite = 0.0f64;
+    for k in 0..SCALLOPS {
+        let k32 = k as i32;
+        let c = (k as f64 + 0.8 * (h01(s.cx, s.cy, 0x5C00 + k32) - 0.5)) * TAU / SCALLOPS as f64;
+        let w = lerp(SCALLOP_HALF_WIDTH, h01(s.cx, s.cy, 0x5C20 + k32));
+        let d = lerp(SCALLOP_DEPTH, h01(s.cx, s.cy, 0x5C40 + k32));
+        let t = ((phi - c + PI).rem_euclid(TAU) - PI) / w;
+        if t.abs() < 1.0 {
+            bite = bite.max(d * (1.0 - t * t).sqrt());
+        }
+    }
+    let l = (s.b / 2.0).max(1.0);
+    let salt = (h01(s.cx, s.cy, 0x5C60) * 1.0e6) as i32;
+    bite + RIM_ROUGH * 2.0 * (cartalith_noise::fbm(x / l, y / l, salt) - 0.5)
+}
+
 /// Stamps a supervolcano at `s`: an elliptical collapse [`SUPER_DEPTH_M`]
 /// deep with a smooth ring-fault wall, two resurgent domes on the long axis,
 /// and an ash apron thinning outward to [`SUPER_APRON_OUT`] radii. Raises
@@ -735,8 +937,18 @@ pub fn supervolcano_site(
 /// which read as an active vent -- what owner Ruling DJ item 3 rules out.
 /// Inside, the floor blends into the offset profile across the ring-fault
 /// wall, so the stamp is continuous at the rim.
+///
+/// `scalloped` (switch `VolcanismParams::super_scalloped_rim`, the
+/// "Volcano leftovers" row, 2026-12-13): the ring fault no longer follows
+/// the exact ellipse. Every cell's normalised radius is divided by
+/// `1 + rim_push(..) * fade(q)` ([`rim_push`]: landslide scallops plus a
+/// kilometre-scale roughness), so the wall, the floor's edge and the lake
+/// that fills the floor all follow a scalloped, noisy rim; `fade` is 1 inside
+/// the caldera and falls to 0 at the apron's edge, so the stamp still ends at
+/// exactly [`SUPER_APRON_OUT`] and nothing outside it moves. `false` is the
+/// exact ellipse, bit for bit.
 #[allow(clippy::too_many_arguments)]
-pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usize, gh: usize, s: &SuperSite, m_per_unit: f64, top: f32) -> usize {
+pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usize, gh: usize, s: &SuperSite, m_per_unit: f64, top: f32, scalloped: bool) -> usize {
     let m2n = |m: f64| m / m_per_unit.max(1e-6);
     let (ca, sa) = (s.angle.cos(), s.angle.sin());
     let reach = s.a * SUPER_APRON_OUT + 1.0;
@@ -760,6 +972,15 @@ pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usi
             if q > SUPER_APRON_OUT {
                 continue;
             }
+            // The scalloped rim (see the doc): the same profile on a
+            // normalised radius pushed out by the rim's bites, the push
+            // fading to nothing at the apron's edge.
+            let q = if scalloped {
+                let fade = if q <= 1.0 { 1.0 } else { (SUPER_APRON_OUT - q) / (SUPER_APRON_OUT - 1.0) };
+                q / (1.0 + rim_push(s, u, v, x as f64, y as f64) * fade)
+            } else {
+                q
+            };
             // The ring-fault wall: a smoothstep over the caldera's outer
             // 15 % (q 0.85..1), the floor inside it (a judgement: a wall of
             // a few kilometres on a 20-42 km caldera).
@@ -1012,7 +1233,7 @@ mod tests {
     fn a_dormant_arc_cone_grows_one_dome_inside_the_cited_aspect() {
         let (mut f, rain) = flat(0.5);
         let mut rows = vec![ed(EdificeKind::Strato, VolcanicSetting::Arc, 20_000.0, 48.0, 48.0, 30.0)];
-        let rep = late_kinds(LateKinds { dome: true, maar: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        let rep = late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!((rep.domes, rows.len()), (1, 2));
         let d = rows[1];
         assert_eq!(d.kind, Some(EdificeKind::Dome));
@@ -1027,15 +1248,15 @@ mod tests {
         assert!((0.42..=0.65).contains(&t), "on the upper flank, t {t}");
         let (mut f2, _) = flat(0.5);
         let mut rows2 = vec![rows[0]];
-        late_kinds(LateKinds { dome: true, maar: false }, &mut rows2, &mut f2, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut rows2, &mut f2, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!((f2, rows2[1]), (f.clone(), d));
         let (mut f3, _) = flat(0.5);
         let mut ext = vec![ed(EdificeKind::Strato, VolcanicSetting::Arc, 900_000.0, 48.0, 48.0, 30.0)];
-        assert_eq!(late_kinds(LateKinds { dome: true, maar: false }, &mut ext, &mut f3, GW, GH, SEA, &rain, None, KPC, MPU, 2.0).domes, 0);
+        assert_eq!(late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut ext, &mut f3, GW, GH, SEA, &rain, None, KPC, MPU, 2.0).domes, 0);
         let (mut f4, _) = flat(0.5);
         let chan = vec![1u8; GW * GH];
         let mut r4 = vec![rows[0]];
-        let rep4 = late_kinds(LateKinds { dome: true, maar: false }, &mut r4, &mut f4, GW, GH, SEA, &rain, Some(&chan), KPC, MPU, 2.0);
+        let rep4 = late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut r4, &mut f4, GW, GH, SEA, &rain, Some(&chan), KPC, MPU, 2.0);
         assert_eq!((rep4.domes, rep4.refused_site, r4.len()), (0, 1, 1));
         assert!(f4.iter().all(|&v| v == 0.5));
     }
@@ -1051,7 +1272,7 @@ mod tests {
         let cone = ed(EdificeKind::Cinder, VolcanicSetting::Rift, 3_000.0, 48.0, 48.0, 4.0);
         let (mut f, rain) = flat(0.5);
         let mut rows = vec![cone];
-        let rep = late_kinds(LateKinds { dome: false, maar: true }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!(rep.maars, 1);
         let m = rows[1];
         assert_eq!(m.kind, Some(EdificeKind::Maar));
@@ -1062,7 +1283,7 @@ mod tests {
         let (mut fd, _) = flat(0.5);
         let dry = vec![0.1f32; GW * GH];
         let mut rd = vec![cone];
-        let repd = late_kinds(LateKinds { dome: false, maar: true }, &mut rd, &mut fd, GW, GH, SEA, &dry, None, KPC, MPU, 2.0);
+        let repd = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rd, &mut fd, GW, GH, SEA, &dry, None, KPC, MPU, 2.0);
         assert_eq!((repd.maars, repd.refused_dry), (0, 1));
         assert!(fd.iter().all(|&v| v == 0.5));
         let (mut fc, _) = flat(0.5);
@@ -1072,11 +1293,11 @@ mod tests {
             }
         }
         let mut rc = vec![PlacedEdifice { cx: 54.0, ..cone }];
-        assert_eq!(late_kinds(LateKinds { dome: false, maar: true }, &mut rc, &mut fc, GW, GH, SEA, &dry, None, KPC, MPU, 2.0).maars, 1);
+        assert_eq!(late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rc, &mut fc, GW, GH, SEA, &dry, None, KPC, MPU, 2.0).maars, 1);
         // Wet but steep: 0.01 a cell is 69 m a cell, past half any cut.
         let mut fs: Vec<f32> = (0..GW * GH).map(|i| 0.45 + 0.01 * (i % GW) as f32).collect();
         let mut rs = vec![cone];
-        let reps = late_kinds(LateKinds { dome: false, maar: true }, &mut rs, &mut fs, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        let reps = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rs, &mut fs, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!((reps.maars, reps.refused_steep), (0, 1));
     }
 
@@ -1090,11 +1311,11 @@ mod tests {
         let cone = ed(EdificeKind::Strato, VolcanicSetting::Arc, 20_000.0, 48.0, 48.0, 30.0);
         let (mut f0, rain) = flat(0.5);
         let mut r0 = vec![cone];
-        late_kinds(LateKinds { dome: true, maar: false }, &mut r0, &mut f0, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut r0, &mut f0, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         let sy = r0[1].cy;
         let mut f: Vec<f32> = (0..GW * GH).map(|i| (0.45 + 0.0008 * (i % GW) as f64 + 0.002 * ((i / GW) as f64 - sy).abs()) as f32).collect();
         let mut rows = vec![cone];
-        let rep = late_kinds(LateKinds { dome: true, maar: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
+        let rep = late_kinds(LateKinds { dome: true, maar: false, maar_water: false }, &mut rows, &mut f, GW, GH, SEA, &rain, None, KPC, MPU, 2.0);
         assert_eq!(rep.domes, 1);
         assert!(rep.pocket_cells > 0, "the slope walls a pocket behind the dome, which is filled");
         for y in 1..GH - 1 {
@@ -1158,7 +1379,7 @@ mod tests {
         // Where the maar goes on open ground, and its crater radius.
         let (mut f0, rain) = flat(0.5);
         let mut r0 = vec![cone];
-        late_kinds(LateKinds { dome: false, maar: true }, &mut r0, &mut f0, GW, GH, SEA, &rain, None, K, MPU, 2.0);
+        late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut r0, &mut f0, GW, GH, SEA, &rain, None, K, MPU, 2.0);
         let m = r0[1];
         let crater_r = m.r / 1.6;
         // A one-cell river column outside the crater, inside the ring.
@@ -1170,7 +1391,7 @@ mod tests {
         }
         let (mut f, _) = flat(0.5);
         let mut rows = vec![cone];
-        let rep = late_kinds(LateKinds { dome: false, maar: true }, &mut rows, &mut f, GW, GH, SEA, &rain, Some(&chan), K, MPU, 2.0);
+        let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut rows, &mut f, GW, GH, SEA, &rain, Some(&chan), K, MPU, 2.0);
         assert_eq!(rep.maars, 1, "a river across the ring no longer refuses the site");
         assert_eq!((rows[1].cx, rows[1].cy), (m.cx, m.cy), "the same site as on open ground");
         for y in 0..GH {
@@ -1183,8 +1404,132 @@ mod tests {
         let all = vec![1u8; GW * GH];
         let (mut fa, _) = flat(0.5);
         let mut ra = vec![cone];
-        let repa = late_kinds(LateKinds { dome: false, maar: true }, &mut ra, &mut fa, GW, GH, SEA, &rain, Some(&all), K, MPU, 2.0);
+        let repa = late_kinds(LateKinds { dome: false, maar: true, maar_water: false }, &mut ra, &mut fa, GW, GH, SEA, &rain, Some(&all), K, MPU, 2.0);
         assert_eq!((repa.maars, repa.refused_site), (0, 1));
+    }
+
+    /// Protects: the "Volcano leftovers" maar rule (`maar_water`): on dry
+    /// ground far from the sea a scoria cone gets no maar from the
+    /// eight-bearing rule (`refused_dry`), and none from the water rule while
+    /// no water is in reach (dry stays dry: density comes from the setting,
+    /// not from a dropped refusal); with a one-cell river 4.7 km east of the
+    /// cone (12 cells, inside no crater) the water rule places one maar, on
+    /// the river's side, its crater clear of the river and its centre within
+    /// `MAAR_WATER_KM` (3 km, 7.68 cells) of it. On wet ground, where both
+    /// rules place one, the water rule's site is no farther from the river.
+    #[test]
+    fn a_maar_is_sited_by_water_and_dry_ground_stays_dry() {
+        let cone = ed(EdificeKind::Cinder, VolcanicSetting::Rift, 3_000.0, 48.0, 48.0, 4.0);
+        let dry = vec![0.1f32; GW * GH];
+        let rx = 60usize;
+        let mut chan = vec![0u8; GW * GH];
+        for y in 0..GH {
+            chan[y * GW + rx] = 1;
+        }
+        let run = |water: bool, rain: &[f32], ch: Option<&[u8]>| {
+            let (mut f, _) = flat(0.5);
+            let mut rows = vec![cone];
+            let rep = late_kinds(LateKinds { dome: false, maar: true, maar_water: water }, &mut rows, &mut f, GW, GH, SEA, rain, ch, KPC, MPU, 2.0);
+            (rep, rows.get(1).copied(), f)
+        };
+        let (old, _, _) = run(false, &dry, Some(&chan));
+        assert_eq!((old.maars, old.refused_dry), (0, 1), "the eight-bearing rule: dry ground, the river ignored");
+        let (none, _, f_none) = run(true, &dry, None);
+        assert_eq!((none.maars, none.refused_dry), (0, 1), "no water in reach: still no maar");
+        assert!(f_none.iter().all(|&v| v == 0.5));
+        let (rep, m, f) = run(true, &dry, Some(&chan));
+        assert_eq!(rep.maars, 1);
+        let m = m.expect("a maar row");
+        assert!(m.cx > 48.0, "on the river's side: {}", m.cx);
+        let crater_r = m.r / MAAR_OUTER;
+        assert!((rx as f64 - m.cx).abs() > crater_r, "the crater stays off the river: {} vs {crater_r}", m.cx);
+        assert!((rx as f64 - m.cx).abs() <= 7.68 + 1.0, "within 3 km of the river: {}", m.cx);
+        for y in 0..GH {
+            assert_eq!(f[y * GW + rx], 0.5, "river cell {rx},{y} moved");
+        }
+        let (_, flat_rain) = flat(0.5);
+        let (_, mo, _) = run(false, &flat_rain, Some(&chan));
+        let (_, mn, _) = run(true, &flat_rain, Some(&chan));
+        let (mo, mn) = (mo.expect("old rule places one on wet ground"), mn.expect("new rule too"));
+        assert!((rx as f64 - mn.cx).abs() <= (rx as f64 - mo.cx).abs(), "water rule {} vs eight-bearing {}", mn.cx, mo.cx);
+        assert!((rx as f64 - mn.cx).abs() <= 7.68 + 1.0, "on wet ground too the site nearest the river is kept: {}", mn.cx);
+    }
+
+    /// Protects: the "Volcano leftovers" caldera rim (`scalloped`): on flat
+    /// ground (0.6) with a 60 x 31.8-cell caldera, the basin (cells below
+    /// the old ground) ends on an exact ellipse without it -- every basin
+    /// edge cell at normalised radius 0.90-0.95 (the wall's smoothstep
+    /// crosses the old ground at 0.942; a cell inside it is up to one cell,
+    /// 0.031 of the semi-minor axis, short) -- and on a scalloped rim with
+    /// it: edge cells reach past 1.0 (the bites, up to 0.15) and spread over
+    /// more than 0.12 of the radius (bites out, roughness in). Nothing past 2.2 radii moves in either, and
+    /// at 2.15-2.2 the two stamps differ by under 2 m (the push fades out at
+    /// the apron's edge, so the stamp ends without a step).
+    #[test]
+    fn a_scalloped_caldera_departs_from_the_ellipse_and_ends_at_the_apron() {
+        const N: usize = 400;
+        let s = SuperSite { cx: 200.0, cy: 200.0, a: 60.0, b: 31.8, angle: 0.3, by_rule: true, parent: None };
+        let stamp = |sc: bool| {
+            let mut f = vec![0.6f32; N * N];
+            let mut vf = vec![0.0f32; N * N];
+            stamp_supervolcano(&mut f, &mut vf, N, N, &s, MPU, 2.0, sc);
+            f
+        };
+        let (plain, sc) = (stamp(false), stamp(true));
+        let q = |x: usize, y: usize| {
+            let (dx, dy) = (x as f64 - s.cx, y as f64 - s.cy);
+            let (u, v) = (dx * s.angle.cos() + dy * s.angle.sin(), -dx * s.angle.sin() + dy * s.angle.cos());
+            ((u / s.a).powi(2) + (v / s.b).powi(2)).sqrt()
+        };
+        let edge_q = |f: &[f32]| {
+            let mut out = Vec::new();
+            for y in 1..N - 1 {
+                for x in 1..N - 1 {
+                    let i = y * N + x;
+                    let basin = |j: usize| f[j] < 0.6;
+                    if basin(i) && !(basin(i - 1) && basin(i + 1) && basin(i - N) && basin(i + N)) {
+                        out.push(q(x, y));
+                    }
+                }
+            }
+            out
+        };
+        let (ep, es) = (edge_q(&plain), edge_q(&sc));
+        assert!(!ep.is_empty() && !es.is_empty());
+        assert!(ep.iter().all(|&v| (0.90..=0.95).contains(&v)), "the plain rim is the ellipse: {:?}", ep.iter().fold((f64::MAX, f64::MIN), |a, &v| (a.0.min(v), a.1.max(v))));
+        assert!(es.iter().any(|&v| v > 1.0), "a scallop bites past the ellipse");
+        let spread = es.iter().fold(f64::MIN, |a, &v| a.max(v)) - es.iter().fold(f64::MAX, |a, &v| a.min(v));
+        assert!(spread > 0.12, "the scalloped rim's edge spreads over {spread:.3} of the radius");
+        for y in 0..N {
+            for x in 0..N {
+                let (i, qq) = (y * N + x, q(x, y));
+                if qq > SUPER_APRON_OUT {
+                    assert!(plain[i] == 0.6 && sc[i] == 0.6, "moved past the apron at {x},{y}");
+                } else if qq > 2.15 {
+                    assert!(((sc[i] - plain[i]) as f64 * MPU).abs() < 2.0, "a step at the apron's edge at {x},{y}: {} m", (sc[i] - plain[i]) as f64 * MPU);
+                }
+            }
+        }
+    }
+
+    /// Protects: `rim_push`'s roughness term: around the rim (720 bearings at
+    /// the ellipse) the push dips below zero somewhere -- only the roughness
+    /// can, the bites are never negative -- and never below `-RIM_ROUGH`
+    /// (0.04, a literal), so the divided radius stays monotonic.
+    #[test]
+    fn the_rim_roughness_pulls_in_as_well_as_out() {
+        let s = SuperSite { cx: 200.0, cy: 200.0, a: 60.0, b: 31.8, angle: 0.3, by_rule: true, parent: None };
+        let pushes: Vec<f64> = (0..720)
+            .map(|k| {
+                let th = k as f64 * std::f64::consts::TAU / 720.0;
+                let (u, v) = (th.cos() * s.a, th.sin() * s.b);
+                let (x, y) = (s.cx + u * s.angle.cos() - v * s.angle.sin(), s.cy + u * s.angle.sin() + v * s.angle.cos());
+                rim_push(&s, u, v, x, y)
+            })
+            .collect();
+        let lo = pushes.iter().fold(f64::MAX, |a, &v| a.min(v));
+        assert!(lo < -0.002, "the roughness never pulls the rim in: min push {lo}");
+        assert!(lo >= -0.04, "below -RIM_ROUGH: {lo}");
     }
 
     /// A drift of 0 radians: the long axis along +x.

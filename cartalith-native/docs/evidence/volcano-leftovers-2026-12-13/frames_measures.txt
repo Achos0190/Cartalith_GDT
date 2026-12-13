@@ -1,0 +1,221 @@
+   before: pre_left
+   frames: largest = #15 arc strato age 0.173 (17735 yr, dormant) R 61.5 km at (1375, 649)
+     x1  before: n 13546 green 0.12 dark 0.27 L 105.5 colours 8097 grad 9.57 | after: n 13546 green 0.12 dark 0.27 L 105.5 colours 8097 grad 9.57
+     x4  before: n 217854 green 0.12 dark 0.25 L 106.0 colours 66700 grad 2.66 | after: n 217854 green 0.12 dark 0.25 L 106.0 colours 66700 grad 2.66
+     x16 before: n 812941 green 0.34 dark 0.06 L 118.3 colours 231868 grad 6.90 | after: n 812941 green 0.34 dark 0.06 L 118.3 colours 231867 grad 6.90
+     x64 before: n 813293 green 0.38 dark 0.21 L 106.2 colours 81117 grad 5.27 | after: n 813293 green 0.38 dark 0.21 L 106.2 colours 81116 grad 5.27
+   frames: youngest = #8 arc strato age 0.153 (7377 yr, dormant) R 14.8 km at (984, 795)
+     x1  before: n 786 green 0.43 dark 0.15 L 102.8 colours 605 grad 13.19 | after: n 786 green 0.43 dark 0.15 L 102.8 colours 605 grad 13.19
+     x4  before: n 12669 green 0.45 dark 0.12 L 101.2 colours 6662 grad 4.64 | after: n 12669 green 0.45 dark 0.12 L 101.2 colours 6662 grad 4.64
+     x16 before: n 201671 green 0.44 dark 0.16 L 97.5 colours 76018 grad 5.60 | after: n 201671 green 0.44 dark 0.16 L 97.5 colours 76018 grad 5.60
+     x64 before: n 808182 green 0.56 dark 0.32 L 100.2 colours 282151 grad 10.35 | after: n 808182 green 0.56 dark 0.32 L 100.2 colours 282150 grad 10.35
+   frames: oldest = #13 arc strato age 0.256 (507605 yr, extinct) R 16.9 km at (1949, 505)
+     x1  before: n 1024 green 0.00 dark 0.02 L 127.6 colours 963 grad 15.03 | after: n 1024 green 0.00 dark 0.02 L 127.6 colours 963 grad 15.03
+     x4  before: n 16420 green 0.00 dark 0.02 L 126.6 colours 10463 grad 4.34 | after: n 16420 green 0.00 dark 0.02 L 126.6 colours 10463 grad 4.34
+     x16 before: n 261200 green 0.00 dark 0.06 L 119.5 colours 53679 grad 7.99 | after: n 261200 green 0.00 dark 0.06 L 119.5 colours 53681 grad 7.99
+     x64 before: n 813293 green 0.00 dark 0.33 L 112.3 colours 80529 grad 13.14 | after: n 813293 green 0.00 dark 0.33 L 112.3 colours 80527 grad 13.14
+   frames: cinder = #10 arc cinder age 0.260 (512181 yr, extinct) R 1.9 km at (866, 897)
+     x1  before: n 13 green 0.38 dark 0.38 L 94.4 colours 13 grad 32.20 | after: n 13 green 0.38 dark 0.38 L 94.3 colours 13 grad 32.24
+     x4  before: n 208 green 0.56 dark 0.26 L 94.0 colours 203 grad 13.76 | after: n 208 green 0.56 dark 0.26 L 94.0 colours 203 grad 13.75
+     x16 before: n 3412 green 0.45 dark 0.34 L 87.3 colours 2894 grad 9.92 | after: n 3412 green 0.45 dark 0.34 L 87.3 colours 2895 grad 9.91
+     x64 before: n 54532 green 0.34 dark 0.46 L 77.9 colours 25654 grad 10.17 | after: n 54532 green 0.34 dark 0.46 L 77.9 colours 25667 grad 10.16
+   frames: dome = #22 arc dome age 0.173 (17735 yr, dormant) R 0.6 km at (1326, 593)
+     x1  before: n 1 green 0.00 dark 0.00 L 138.0 colours 1 grad 18.92 | after: n 1 green 0.00 dark 0.00 L 138.0 colours 1 grad 18.92
+     x4  before: n 16 green 0.00 dark 0.00 L 183.0 colours 15 grad 13.79 | after: n 16 green 0.00 dark 0.00 L 183.0 colours 15 grad 13.79
+     x16 before: n 316 green 0.00 dark 0.00 L 159.6 colours 296 grad 12.59 | after: n 316 green 0.00 dark 0.00 L 159.8 colours 293 grad 12.61
+     x64 before: n 5048 green 0.00 dark 0.28 L 131.3 colours 2940 grad 13.61 | after: n 5048 green 0.00 dark 0.28 L 132.3 colours 2941 grad 13.71
+   frames: maar = #23 arc maar age 0.345 (631468 yr, extinct) R 1.0 km at (1033, 708)
+     x1  before: n 4 green 1.00 dark 0.00 L 99.8 colours 4 grad 21.37 | after: n 4 green 0.75 dark 0.00 L 101.3 colours 4 grad 20.80
+     x4  before: n 60 green 0.92 dark 0.15 L 93.4 colours 59 grad 9.32 | after: n 60 green 0.87 dark 0.13 L 92.7 colours 57 grad 8.10
+     x16 before: n 944 green 0.86 dark 0.24 L 89.2 colours 814 grad 7.10 | after: n 944 green 0.87 dark 0.25 L 89.5 colours 836 grad 7.42
+     x64 before: n 15124 green 0.83 dark 0.33 L 89.3 colours 11573 grad 9.49 | after: n 15124 green 0.80 dark 0.34 L 88.7 colours 11586 grad 9.93
+   frames: caldera = #15 arc strato age 0.173 (17735 yr, dormant) R 61.5 km at (1375, 649)
+     x1  before: n 13546 green 0.12 dark 0.27 L 105.5 colours 8097 grad 9.57 | after: n 13546 green 0.12 dark 0.27 L 105.5 colours 8097 grad 9.57
+     x4  before: n 217854 green 0.12 dark 0.25 L 106.0 colours 66700 grad 2.66 | after: n 217854 green 0.12 dark 0.25 L 106.0 colours 66700 grad 2.66
+     x16 before: n 812941 green 0.34 dark 0.06 L 118.3 colours 231868 grad 6.90 | after: n 812941 green 0.34 dark 0.06 L 118.3 colours 231867 grad 6.90
+     x64 before: n 813293 green 0.38 dark 0.21 L 106.2 colours 81117 grad 5.27 | after: n 813293 green 0.38 dark 0.21 L 106.2 colours 81116 grad 5.27
+== s24601_archipelago: generated in 54.1s; field fnv 11c8c6c64027fdd1, volcanic_field fnv 2043cd5a2b193d73
+   before: pre_left
+   frames: largest = #22 arc strato age 0.161 (10710 yr, dormant) R 61.5 km at (1295, 418)
+     x1  before: n 12177 green 0.12 dark 0.67 L 67.6 colours 3224 grad 5.28 | after: n 12177 green 0.12 dark 0.67 L 67.6 colours 3224 grad 5.28
+     x4  before: n 195838 green 0.12 dark 0.64 L 68.5 colours 34271 grad 1.69 | after: n 195838 green 0.12 dark 0.64 L 68.5 colours 34271 grad 1.69
+     x16 before: n 813293 green 0.39 dark 0.13 L 105.2 colours 202547 grad 5.80 | after: n 813293 green 0.39 dark 0.13 L 105.2 colours 202547 grad 5.80
+     x64 before: n 813293 green 0.04 dark 0.17 L 116.7 colours 98008 grad 3.42 | after: n 813293 green 0.04 dark 0.17 L 116.7 colours 98008 grad 3.42
+   frames: youngest = #8 arc strato age 0.013 (18 yr, active) R 19.1 km at (42, 470)
+     x1  before: n 1305 green 0.14 dark 0.44 L 82.6 colours 948 grad 11.43 | after: n 1305 green 0.14 dark 0.44 L 82.6 colours 948 grad 11.43
+     x4  before: n 21100 green 0.14 dark 0.42 L 81.7 colours 8524 grad 4.45 | after: n 21100 green 0.14 dark 0.42 L 81.7 colours 8524 grad 4.45
+     x16 before: n 335886 green 0.13 dark 0.45 L 79.6 colours 47295 grad 4.40 | after: n 335886 green 0.13 dark 0.45 L 79.6 colours 47295 grad 4.40
+     x64 before: n 813293 green 0.01 dark 0.24 L 91.4 colours 42622 grad 6.39 | after: n 813293 green 0.01 dark 0.24 L 91.4 colours 42622 grad 6.39
+   frames: oldest = #27 arc strato age 0.352 (642804 yr, extinct) R 49.2 km at (1440, 573)
+     x1  before: n 8186 green 0.14 dark 0.59 L 74.5 colours 2558 grad 7.05 | after: n 8186 green 0.14 dark 0.59 L 74.5 colours 2558 grad 7.05
+     x4  before: n 131707 green 0.15 dark 0.54 L 75.4 colours 28073 grad 2.34 | after: n 131707 green 0.15 dark 0.54 L 75.4 colours 28073 grad 2.34
+     x16 before: n 813293 green 0.30 dark 0.21 L 95.7 colours 164202 grad 4.74 | after: n 813293 green 0.30 dark 0.21 L 95.7 colours 164202 grad 4.74
+     x64 before: n 813293 green 0.64 dark 0.22 L 105.8 colours 125857 grad 5.16 | after: n 813293 green 0.64 dark 0.22 L 105.8 colours 125857 grad 5.16
+   frames: cinder = #3 arc cinder age 0.074 (251 yr, dormant) R 2.4 km at (1589, 637)
+     x1  before: n 22 green 0.14 dark 0.27 L 94.3 colours 22 grad 27.27 | after: n 22 green 0.14 dark 0.27 L 94.3 colours 22 grad 27.27
+     x4  before: n 332 green 0.10 dark 0.42 L 80.4 colours 294 grad 10.16 | after: n 332 green 0.10 dark 0.42 L 80.4 colours 294 grad 10.16
+     x16 before: n 5452 green 0.08 dark 0.44 L 81.0 colours 3144 grad 7.07 | after: n 5452 green 0.08 dark 0.44 L 81.0 colours 3144 grad 7.07
+     x64 before: n 87560 green 0.06 dark 0.46 L 80.0 colours 25814 grad 7.21 | after: n 87560 green 0.06 dark 0.46 L 80.0 colours 25814 grad 7.21
+   frames: dome = #33 arc dome age 0.111 (1226 yr, dormant) R 0.6 km at (805, 381)
+     x1  before: n 1 green 0.00 dark 0.00 L 183.5 colours 1 grad 67.49 | after: n 1 green 0.00 dark 0.00 L 183.5 colours 1 grad 67.49
+     x4  before: n 16 green 0.00 dark 0.00 L 187.3 colours 16 grad 16.69 | after: n 16 green 0.00 dark 0.00 L 187.3 colours 16 grad 16.69
+     x16 before: n 316 green 0.00 dark 0.00 L 173.4 colours 280 grad 11.21 | after: n 316 green 0.00 dark 0.00 L 173.4 colours 280 grad 11.21
+     x64 before: n 5048 green 0.01 dark 0.20 L 138.5 colours 3188 grad 14.92 | after: n 5048 green 0.01 dark 0.20 L 138.5 colours 3188 grad 14.92
+   frames: caldera = #22 arc strato age 0.161 (10710 yr, dormant) R 61.5 km at (1295, 418)
+     x1  before: n 12177 green 0.12 dark 0.67 L 67.6 colours 3224 grad 5.28 | after: n 12177 green 0.12 dark 0.67 L 67.6 colours 3224 grad 5.28
+     x4  before: n 195838 green 0.12 dark 0.64 L 68.5 colours 34271 grad 1.69 | after: n 195838 green 0.12 dark 0.64 L 68.5 colours 34271 grad 1.69
+     x16 before: n 813293 green 0.39 dark 0.13 L 105.2 colours 202547 grad 5.80 | after: n 813293 green 0.39 dark 0.13 L 105.2 colours 202547 grad 5.80
+     x64 before: n 813293 green 0.04 dark 0.17 L 116.7 colours 98008 grad 3.42 | after: n 813293 green 0.04 dark 0.17 L 116.7 colours 98008 grad 3.42
+== s314159_classic: generated in 15.6s; field fnv 96c9e1552e12bc25, volcanic_field fnv 19c268c45595302e
+   before: pre_left
+   frames: largest = #6 hotspot supervolcano age 0.090 (631000 yr, extinct) R 51.9 km at (1113, 136)
+     x1  before: n 9678 green 0.16 dark 0.00 L 142.7 colours 8210 grad 4.12 | after: n 9678 green 0.16 dark 0.00 L 142.5 colours 8201 grad 4.18
+     x4  before: n 155540 green 0.16 dark 0.00 L 143.3 colours 48863 grad 0.95 | after: n 155540 green 0.16 dark 0.00 L 143.1 colours 49300 grad 0.96
+     x16 before: n 813293 green 0.07 dark 0.00 L 138.3 colours 126769 grad 3.45 | after: n 813293 green 0.07 dark 0.00 L 137.3 colours 127582 grad 3.50
+     x64 before: n 813293 green 0.00 dark 0.03 L 131.8 colours 72781 grad 5.69 | after: n 813293 green 0.00 dark 0.02 L 133.0 colours 65544 grad 5.75
+   frames: youngest = #4 rift shield age 0.059 (128 yr, dormant) R 25.7 km at (963, 849)
+     x1  before: n 2373 green 0.14 dark 0.10 L 133.8 colours 2102 grad 26.59 | after: n 2373 green 0.14 dark 0.10 L 133.9 colours 2104 grad 26.58
+     x4  before: n 38112 green 0.15 dark 0.08 L 137.0 colours 23085 grad 7.76 | after: n 38112 green 0.15 dark 0.08 L 137.1 colours 23234 grad 7.76
+     x16 before: n 603454 green 0.14 dark 0.12 L 132.0 colours 121649 grad 7.99 | after: n 603454 green 0.14 dark 0.12 L 132.1 colours 122129 grad 8.00
+     x64 before: n 813293 green 0.00 dark 0.08 L 202.9 colours 53632 grad 7.49 | after: n 813293 green 0.00 dark 0.08 L 202.9 colours 53628 grad 7.49
+   frames: oldest = #11 arc strato age 0.295 (557834 yr, extinct) R 21.1 km at (1144, 981)
+     x1  before: n 1601 green 0.62 dark 0.19 L 110.7 colours 1585 grad 21.09 | after: n 1601 green 0.62 dark 0.19 L 110.7 colours 1587 grad 21.09
+     x4  before: n 25664 green 0.63 dark 0.15 L 110.9 colours 22789 grad 6.65 | after: n 25664 green 0.63 dark 0.15 L 110.9 colours 22795 grad 6.65
+     x16 before: n 408988 green 0.62 dark 0.20 L 105.8 colours 207142 grad 8.43 | after: n 408988 green 0.62 dark 0.20 L 105.8 colours 207153 grad 8.43
+     x64 before: n 813293 green 0.45 dark 0.39 L 100.9 colours 225926 grad 12.58 | after: n 813293 green 0.45 dark 0.39 L 100.9 colours 225931 grad 12.58
+   frames: cinder = #14 arc cinder age 0.051 (89 yr, dormant) R 1.9 km at (1037, 856)
+     x1  before: n 12 green 0.42 dark 0.67 L 66.8 colours 12 grad 26.62 | after: n 12 green 0.42 dark 0.67 L 66.8 colours 12 grad 26.62
+     x4  before: n 201 green 0.36 dark 0.45 L 77.9 colours 199 grad 10.22 | after: n 201 green 0.36 dark 0.45 L 77.9 colours 199 grad 10.22
+     x16 before: n 3214 green 0.37 dark 0.54 L 72.4 colours 2845 grad 8.34 | after: n 3214 green 0.37 dark 0.54 L 72.4 colours 2845 grad 8.34
+     x64 before: n 51609 green 0.28 dark 0.59 L 66.2 colours 25942 grad 9.03 | after: n 51609 green 0.28 dark 0.59 L 66.2 colours 25947 grad 9.03
+   frames: maar = #19 rift maar age 0.266 (520467 yr, extinct) R 1.6 km at (1467, 393)
+     x1  before: n 9 green 0.00 dark 0.00 L 97.2 colours 9 grad 7.78 | after: n 9 green 0.00 dark 0.00 L 93.6 colours 9 grad 14.87
+     x4  before: n 148 green 0.00 dark 0.00 L 106.8 colours 122 grad 2.00 | after: n 148 green 0.00 dark 0.00 L 103.8 colours 136 grad 3.72
+     x16 before: n 2432 green 0.00 dark 0.00 L 106.5 colours 1181 grad 2.13 | after: n 2432 green 0.00 dark 0.02 L 101.5 colours 1937 grad 3.90
+     x64 before: n 38688 green 0.00 dark 0.07 L 104.7 colours 13409 grad 4.02 | after: n 38688 green 0.00 dark 0.24 L 96.2 colours 20223 grad 6.69
+   frames: caldera = #11 arc strato age 0.295 (557834 yr, extinct) R 21.1 km at (1144, 981)
+     x1  before: n 1601 green 0.62 dark 0.19 L 110.7 colours 1585 grad 21.09 | after: n 1601 green 0.62 dark 0.19 L 110.7 colours 1587 grad 21.09
+     x4  before: n 25664 green 0.63 dark 0.15 L 110.9 colours 22789 grad 6.65 | after: n 25664 green 0.63 dark 0.15 L 110.9 colours 22795 grad 6.65
+     x16 before: n 408988 green 0.62 dark 0.20 L 105.8 colours 207142 grad 8.43 | after: n 408988 green 0.62 dark 0.20 L 105.8 colours 207153 grad 8.43
+     x64 before: n 813293 green 0.45 dark 0.39 L 100.9 colours 225926 grad 12.58 | after: n 813293 green 0.45 dark 0.39 L 100.9 colours 225931 grad 12.58
+   frames: supervolcano = #6 hotspot supervolcano age 0.090 (631000 yr, extinct) R 51.9 km at (1113, 136)
+     x1  before: n 9678 green 0.16 dark 0.00 L 142.7 colours 8210 grad 4.12 | after: n 9678 green 0.16 dark 0.00 L 142.5 colours 8201 grad 4.18
+     x4  before: n 155540 green 0.16 dark 0.00 L 143.3 colours 48863 grad 0.95 | after: n 155540 green 0.16 dark 0.00 L 143.1 colours 49300 grad 0.96
+     x16 before: n 813293 green 0.07 dark 0.00 L 138.3 colours 126769 grad 3.45 | after: n 813293 green 0.07 dark 0.00 L 137.3 colours 127582 grad 3.50
+     x64 before: n 813293 green 0.00 dark 0.03 L 131.8 colours 72781 grad 5.69 | after: n 813293 green 0.00 dark 0.02 L 133.0 colours 65544 grad 5.75
+   frames: flood_basalt = #20 hotspot flood_basalt age 0.406 (3162278 yr, extinct) R 178.4 km at (582, 648)
+     x1  before: n 112942 green 0.39 dark 0.23 L 107.5 colours 65789 grad 10.03 | after: n 112942 green 0.39 dark 0.23 L 107.5 colours 65940 grad 10.03
+     x4  before: n 788247 green 0.39 dark 0.26 L 104.5 colours 203412 grad 2.79 | after: n 788247 green 0.39 dark 0.26 L 104.5 colours 203518 grad 2.79
+     x16 before: n 813293 green 0.00 dark 0.02 L 121.9 colours 50675 grad 3.11 | after: n 813293 green 0.00 dark 0.02 L 121.9 colours 50564 grad 3.10
+     x64 before: n 813293 green 0.00 dark 0.09 L 115.0 colours 52973 grad 5.99 | after: n 813293 green 0.00 dark 0.09 L 115.0 colours 52972 grad 5.99
+== s483920_classic: generated in 40.7s; field fnv 537d0c720d29ff34, volcanic_field fnv ff61fa72e5855e81
+   before: pre_left
+   frames: largest = #5 arc strato age 0.111 (1233 yr, dormant) R 27.7 km at (1414, 875)
+     x1  before: n 2753 green 0.04 dark 0.10 L 117.4 colours 2337 grad 12.49 | after: n 2753 green 0.04 dark 0.10 L 117.4 colours 2337 grad 12.49
+     x4  before: n 44303 green 0.04 dark 0.10 L 115.8 colours 22027 grad 3.81 | after: n 44303 green 0.04 dark 0.10 L 115.8 colours 22027 grad 3.81
+     x16 before: n 680346 green 0.03 dark 0.12 L 111.9 colours 126605 grad 6.25 | after: n 680346 green 0.03 dark 0.12 L 111.9 colours 126605 grad 6.25
+     x64 before: n 813293 green 0.01 dark 0.40 L 97.9 colours 89051 grad 12.06 | after: n 813293 green 0.01 dark 0.40 L 97.9 colours 89051 grad 12.06
+   frames: oldest = #7 arc strato age 0.370 (671697 yr, extinct) R 10.1 km at (1601, 176)
+     x1  before: n 2 green 0.00 dark 0.00 L 77.7 colours 2 grad 19.19 | after: n 2 green 0.00 dark 0.00 L 77.7 colours 2 grad 19.19
+     x4  before: n 49 green 0.00 dark 0.67 L 78.8 colours 34 grad 9.64 | after: n 49 green 0.00 dark 0.67 L 78.8 colours 34 grad 9.64
+     x16 before: n 774 green 0.04 dark 0.76 L 77.0 colours 193 grad 2.20 | after: n 774 green 0.04 dark 0.76 L 77.0 colours 193 grad 2.20
+     x64 before: n 12428 green 0.05 dark 0.77 L 77.3 colours 603 grad 0.63 | after: n 12428 green 0.05 dark 0.77 L 77.3 colours 603 grad 0.63
+   frames: cinder = #13 rift cinder age 0.205 (72723 yr, dormant) R 1.8 km at (1232, 236)
+     x1  before: n 11 green 0.64 dark 0.00 L 127.6 colours 11 grad 24.68 | after: n 11 green 0.64 dark 0.00 L 127.6 colours 11 grad 24.68
+     x4  before: n 192 green 0.73 dark 0.01 L 126.9 colours 171 grad 11.89 | after: n 192 green 0.73 dark 0.01 L 126.9 colours 171 grad 11.89
+     x16 before: n 3096 green 0.65 dark 0.06 L 120.0 colours 1921 grad 6.93 | after: n 3096 green 0.65 dark 0.06 L 120.0 colours 1921 grad 6.93
+     x64 before: n 49964 green 0.54 dark 0.14 L 117.9 colours 23651 grad 6.16 | after: n 49964 green 0.54 dark 0.14 L 117.9 colours 23651 grad 6.16
+   frames: dome = #19 arc dome age 0.111 (1233 yr, dormant) R 0.6 km at (1404, 834)
+     x1  before: n 1 green 0.00 dark 0.00 L 208.3 colours 1 grad 43.72 | after: n 1 green 0.00 dark 0.00 L 208.3 colours 1 grad 43.72
+     x4  before: n 24 green 0.00 dark 0.00 L 179.7 colours 24 grad 12.47 | after: n 24 green 0.00 dark 0.00 L 179.7 colours 24 grad 12.47
+     x16 before: n 332 green 0.00 dark 0.00 L 164.6 colours 306 grad 12.66 | after: n 332 green 0.00 dark 0.00 L 164.4 colours 307 grad 12.61
+     x64 before: n 5300 green 0.00 dark 0.32 L 128.8 colours 3147 grad 16.63 | after: n 5300 green 0.00 dark 0.32 L 128.2 colours 3280 grad 16.55
+   frames: maar = #18 arc maar age 0.302 (568235 yr, extinct) R 1.0 km at (1779, 628)
+     x1  before: n 3 green 0.00 dark 0.33 L 109.9 colours 3 grad 26.23 | after: n 3 green 0.00 dark 0.00 L 116.2 colours 3 grad 18.40
+     x4  before: n 60 green 0.02 dark 0.03 L 118.6 colours 59 grad 6.27 | after: n 60 green 0.00 dark 0.00 L 120.0 colours 59 grad 5.94
+     x16 before: n 936 green 0.00 dark 0.04 L 121.7 colours 617 grad 2.34 | after: n 936 green 0.00 dark 0.03 L 123.0 colours 735 grad 2.45
+     x64 before: n 14940 green 0.00 dark 0.05 L 122.1 colours 3525 grad 1.49 | after: n 14940 green 0.00 dark 0.05 L 123.1 colours 4875 grad 1.80
+   frames: caldera = #10 arc strato age 0.335 (615594 yr, extinct) R 19.9 km at (1599, 168)
+     x1  before: n 1327 green 0.09 dark 0.13 L 103.3 colours 1231 grad 17.06 | after: n 1327 green 0.09 dark 0.13 L 103.3 colours 1231 grad 17.06
+     x4  before: n 21354 green 0.10 dark 0.13 L 101.2 colours 12336 grad 5.62 | after: n 21354 green 0.10 dark 0.13 L 101.2 colours 12336 grad 5.62
+     x16 before: n 339927 green 0.09 dark 0.18 L 97.9 colours 61525 grad 6.46 | after: n 339927 green 0.09 dark 0.18 L 97.9 colours 61525 grad 6.46
+     x64 before: n 670114 green 0.02 dark 0.42 L 93.1 colours 35220 grad 11.33 | after: n 670114 green 0.02 dark 0.42 L 93.1 colours 35220 grad 11.33
+== s246371_classic: generated in 14.6s; field fnv 05800889567f6aef, volcanic_field fnv b566dbf1d06c16c0
+   before: pre_left
+   frames: largest = #11 hotspot supervolcano age 0.985 (3050406 yr, extinct) R 77.3 km at (1741, 868)
+     x1  before: n 21453 green 0.76 dark 0.11 L 112.7 colours 17772 grad 18.04 | after: n 21453 green 0.75 dark 0.11 L 112.4 colours 17599 grad 17.79
+     x4  before: n 344968 green 0.77 dark 0.08 L 112.4 colours 130562 grad 5.47 | after: n 344968 green 0.75 dark 0.08 L 112.5 colours 131428 grad 5.37
+     x16 before: n 813293 green 0.29 dark 0.05 L 88.0 colours 122487 grad 2.79 | after: n 813293 green 0.27 dark 0.06 L 89.5 colours 113825 grad 2.54
+     x64 before: n 813293 green 0.00 dark 0.00 L 77.7 colours 47 grad 0.00 | after: n 813293 green 0.00 dark 0.00 L 82.4 colours 38 grad 0.00
+   frames: youngest = #17 arc strato age 0.106 (964 yr, dormant) R 15.9 km at (1574, 1294)
+     x1  before: n 173 green 0.06 dark 0.72 L 67.7 colours 162 grad 8.82 | after: n 173 green 0.06 dark 0.72 L 67.6 colours 162 grad 8.81
+     x4  before: n 2802 green 0.05 dark 0.66 L 66.3 colours 1648 grad 2.68 | after: n 2802 green 0.05 dark 0.66 L 66.3 colours 1624 grad 2.69
+     x16 before: n 44615 green 0.05 dark 0.68 L 65.0 colours 10449 grad 5.16 | after: n 44615 green 0.05 dark 0.68 L 65.0 colours 10449 grad 5.16
+     x64 before: n 673213 green 0.03 dark 0.60 L 62.5 colours 49087 grad 7.25 | after: n 673213 green 0.03 dark 0.60 L 62.5 colours 49107 grad 7.25
+   frames: oldest = #11 hotspot supervolcano age 0.985 (3050406 yr, extinct) R 77.3 km at (1741, 868)
+     x1  before: n 21453 green 0.76 dark 0.11 L 112.7 colours 17772 grad 18.04 | after: n 21453 green 0.75 dark 0.11 L 112.4 colours 17599 grad 17.79
+     x4  before: n 344968 green 0.77 dark 0.08 L 112.4 colours 130562 grad 5.47 | after: n 344968 green 0.75 dark 0.08 L 112.5 colours 131428 grad 5.37
+     x16 before: n 813293 green 0.29 dark 0.05 L 88.0 colours 122487 grad 2.79 | after: n 813293 green 0.27 dark 0.06 L 89.5 colours 113825 grad 2.54
+     x64 before: n 813293 green 0.00 dark 0.00 L 77.7 colours 47 grad 0.00 | after: n 813293 green 0.00 dark 0.00 L 82.4 colours 38 grad 0.00
+   frames: cinder = #5 arc cinder age 0.263 (516356 yr, extinct) R 1.9 km at (342, 1235)
+     x1  before: n 11 green 0.45 dark 0.82 L 57.2 colours 11 grad 21.99 | after: n 11 green 0.45 dark 0.82 L 57.1 colours 11 grad 22.02
+     x4  before: n 157 green 0.55 dark 0.75 L 55.5 colours 154 grad 6.92 | after: n 157 green 0.55 dark 0.75 L 55.6 colours 154 grad 6.90
+     x16 before: n 2430 green 0.48 dark 0.78 L 53.5 colours 2057 grad 6.02 | after: n 2430 green 0.48 dark 0.78 L 53.5 colours 2042 grad 6.02
+     x64 before: n 38892 green 0.28 dark 0.73 L 53.0 colours 15430 grad 7.35 | after: n 38892 green 0.28 dark 0.73 L 53.0 colours 15418 grad 7.35
+   frames: dome = #19 arc dome age 0.168 (14277 yr, dormant) R 0.6 km at (456, 1061)
+     x1  before: n 2 green 0.50 dark 0.00 L 127.7 colours 2 grad 67.07 | after: n 2 green 0.50 dark 0.00 L 127.7 colours 2 grad 67.07
+     x4  before: n 16 green 0.00 dark 0.00 L 171.7 colours 16 grad 13.99 | after: n 16 green 0.00 dark 0.00 L 171.7 colours 16 grad 13.99
+     x16 before: n 316 green 0.00 dark 0.00 L 154.1 colours 309 grad 10.92 | after: n 316 green 0.00 dark 0.00 L 154.1 colours 309 grad 10.92
+     x64 before: n 5048 green 0.00 dark 0.34 L 116.8 colours 3953 grad 15.60 | after: n 5048 green 0.00 dark 0.34 L 116.8 colours 3951 grad 15.60
+   frames: maar = #21 arc maar age 0.370 (670903 yr, extinct) R 1.7 km at (1629, 766)
+     x1  before: n 8 green 1.00 dark 0.00 L 167.2 colours 8 grad 13.83 | after: n 8 green 0.75 dark 0.00 L 140.0 colours 8 grad 45.44
+     x4  before: n 120 green 1.00 dark 0.00 L 170.7 colours 119 grad 4.00 | after: n 120 green 0.75 dark 0.00 L 142.2 colours 103 grad 12.37
+     x16 before: n 1908 green 1.00 dark 0.00 L 166.6 colours 1862 grad 5.57 | after: n 1908 green 0.67 dark 0.00 L 135.8 colours 1331 grad 7.60
+     x64 before: n 30580 green 0.97 dark 0.02 L 156.3 colours 29233 grad 8.54 | after: n 30580 green 0.61 dark 0.13 L 119.7 colours 19393 grad 8.84
+   frames: caldera = #0 arc strato age 0.168 (14277 yr, dormant) R 55.8 km at (525, 1028)
+     x1  before: n 11156 green 0.48 dark 0.33 L 96.3 colours 7223 grad 13.88 | after: n 11156 green 0.48 dark 0.33 L 96.4 colours 7221 grad 13.88
+     x4  before: n 179380 green 0.48 dark 0.28 L 97.2 colours 83018 grad 4.02 | after: n 179380 green 0.48 dark 0.28 L 97.2 colours 83007 grad 4.02
+     x16 before: n 813293 green 0.89 dark 0.14 L 111.5 colours 357764 grad 8.29 | after: n 813293 green 0.89 dark 0.14 L 111.5 colours 357961 grad 8.29
+     x64 before: n 813293 green 1.00 dark 0.00 L 124.8 colours 431 grad 0.03 | after: n 813293 green 1.00 dark 0.00 L 124.8 colours 431 grad 0.03
+   frames: supervolcano = #11 hotspot supervolcano age 0.985 (3050406 yr, extinct) R 77.3 km at (1741, 868)
+     x1  before: n 21453 green 0.76 dark 0.11 L 112.7 colours 17772 grad 18.04 | after: n 21453 green 0.75 dark 0.11 L 112.4 colours 17599 grad 17.79
+     x4  before: n 344968 green 0.77 dark 0.08 L 112.4 colours 130562 grad 5.47 | after: n 344968 green 0.75 dark 0.08 L 112.5 colours 131428 grad 5.37
+     x16 before: n 813293 green 0.29 dark 0.05 L 88.0 colours 122487 grad 2.79 | after: n 813293 green 0.27 dark 0.06 L 89.5 colours 113825 grad 2.54
+     x64 before: n 813293 green 0.00 dark 0.00 L 77.7 colours 47 grad 0.00 | after: n 813293 green 0.00 dark 0.00 L 82.4 colours 38 grad 0.00
+   frames: flood_basalt = #24 hotspot flood_basalt age 0.634 (3162278 yr, extinct) R 178.4 km at (1839, 524)
+     x1  before: n 75499 green 0.30 dark 0.53 L 75.8 colours 30280 grad 6.57 | after: n 75499 green 0.30 dark 0.53 L 75.8 colours 30234 grad 6.57
+     x4  before: n 574576 green 0.51 dark 0.13 L 108.9 colours 150166 grad 3.14 | after: n 574576 green 0.51 dark 0.13 L 109.0 colours 150558 grad 3.14
+     x16 before: n 620838 green 0.05 dark 0.02 L 122.3 colours 72417 grad 2.79 | after: n 620838 green 0.05 dark 0.02 L 122.4 colours 72796 grad 2.79
+     x64 before: n 813293 green 0.00 dark 0.09 L 115.5 colours 59658 grad 5.56 | after: n 813293 green 0.00 dark 0.09 L 115.5 colours 59653 grad 5.56
+== s8_hawaii: generated in 14.4s; field fnv e7b16ff22b1e42e7, volcanic_field fnv 9072c14525de22f6
+   before: pre_left
+   frames: largest = #32 arc strato age 0.225 (172791 yr, dormant) R 44.2 km at (1648, 920)
+     x1  before: n 6985 green 0.08 dark 0.59 L 76.9 colours 2331 grad 6.13 | after: n 6985 green 0.08 dark 0.59 L 76.9 colours 2331 grad 6.13
+     x4  before: n 112150 green 0.09 dark 0.55 L 77.8 colours 21641 grad 2.00 | after: n 112150 green 0.09 dark 0.55 L 77.8 colours 21641 grad 2.00
+     x16 before: n 810602 green 0.17 dark 0.20 L 100.5 colours 183005 grad 3.80 | after: n 810602 green 0.17 dark 0.20 L 100.5 colours 183005 grad 3.80
+     x64 before: n 813293 green 0.01 dark 0.06 L 153.0 colours 64118 grad 1.30 | after: n 813293 green 0.01 dark 0.06 L 153.0 colours 64118 grad 1.30
+   frames: youngest = #29 arc strato age 0.039 (54 yr, dormant) R 24.1 km at (1251, 850)
+     x1  before: n 2035 green 0.01 dark 0.50 L 81.8 colours 778 grad 6.63 | after: n 2035 green 0.01 dark 0.50 L 81.8 colours 778 grad 6.63
+     x4  before: n 32767 green 0.01 dark 0.43 L 82.1 colours 4854 grad 2.12 | after: n 32767 green 0.01 dark 0.43 L 82.1 colours 4854 grad 2.12
+     x16 before: n 521413 green 0.01 dark 0.44 L 81.2 colours 26862 grad 1.78 | after: n 521413 green 0.01 dark 0.44 L 81.2 colours 26862 grad 1.78
+     x64 before: n 809340 green 0.02 dark 0.27 L 105.6 colours 53765 grad 9.86 | after: n 809340 green 0.02 dark 0.27 L 105.6 colours 53765 grad 9.86
+   frames: oldest = #51 arc strato age 0.372 (675352 yr, extinct) R 19.5 km at (1672, 918)
+     x1  before: n 2 green 0.50 dark 0.00 L 139.3 colours 2 grad 13.96 | after: n 2 green 0.50 dark 0.00 L 139.3 colours 2 grad 13.96
+     x4  before: n 29 green 0.17 dark 0.00 L 142.4 colours 29 grad 6.62 | after: n 29 green 0.17 dark 0.00 L 142.4 colours 29 grad 6.62
+     x16 before: n 467 green 0.25 dark 0.02 L 136.2 colours 463 grad 11.04 | after: n 467 green 0.25 dark 0.02 L 136.2 colours 463 grad 11.04
+     x64 before: n 7418 green 0.20 dark 0.21 L 120.0 colours 6657 grad 12.47 | after: n 7418 green 0.20 dark 0.21 L 120.0 colours 6657 grad 12.47
+   frames: cinder = #41 arc cinder age 0.071 (214 yr, dormant) R 3.5 km at (820, 1024)
+     x1  before: n 1 green 0.00 dark 0.00 L 90.5 colours 1 grad 13.15 | after: n 1 green 0.00 dark 0.00 L 90.5 colours 1 grad 13.15
+     x4  before: n 10 green 0.00 dark 0.00 L 89.6 colours 9 grad 5.78 | after: n 10 green 0.00 dark 0.00 L 89.6 colours 9 grad 5.78
+     x16 before: n 155 green 0.00 dark 0.17 L 84.4 colours 155 grad 9.08 | after: n 155 green 0.00 dark 0.17 L 84.4 colours 155 grad 9.08
+     x64 before: n 2489 green 0.00 dark 0.42 L 84.6 colours 2338 grad 10.47 | after: n 2489 green 0.00 dark 0.42 L 84.6 colours 2338 grad 10.47
+   frames: dome = #60 arc dome age 0.208 (81774 yr, dormant) R 0.6 km at (771, 1181)
+     x1  before: n 2 green 0.00 dark 0.00 L 130.2 colours 2 grad 53.64 | after: n 2 green 0.00 dark 0.00 L 130.2 colours 2 grad 53.64
+     x4  before: n 16 green 0.00 dark 0.00 L 163.3 colours 16 grad 16.91 | after: n 16 green 0.00 dark 0.00 L 163.3 colours 16 grad 16.91
+     x16 before: n 316 green 0.00 dark 0.00 L 153.5 colours 267 grad 11.31 | after: n 316 green 0.00 dark 0.00 L 153.5 colours 267 grad 11.31
+     x64 before: n 5048 green 0.00 dark 0.15 L 135.1 colours 2987 grad 13.00 | after: n 5048 green 0.00 dark 0.15 L 135.1 colours 2987 grad 13.00
+   frames: caldera = #32 arc strato age 0.225 (172791 yr, dormant) R 44.2 km at (1648, 920)
+     x1  before: n 6985 green 0.08 dark 0.59 L 76.9 colours 2331 grad 6.13 | after: n 6985 green 0.08 dark 0.59 L 76.9 colours 2331 grad 6.13
+     x4  before: n 112150 green 0.09 dark 0.55 L 77.8 colours 21641 grad 2.00 | after: n 112150 green 0.09 dark 0.55 L 77.8 colours 21641 grad 2.00
+     x16 before: n 810602 green 0.17 dark 0.20 L 100.5 colours 183005 grad 3.80 | after: n 810602 green 0.17 dark 0.20 L 100.5 colours 183005 grad 3.80
+     x64 before: n 813293 green 0.01 dark 0.06 L 153.0 colours 64118 grad 1.30 | after: n 813293 green 0.01 dark 0.06 L 153.0 colours 64118 grad 1.30

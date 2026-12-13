@@ -743,6 +743,12 @@ fn before_arm(p: &mut cartalith_engine::WorldParams, name: &str) {
         }
         "no_super" => p.volc.kind_supervolcano = false,
         "no_flood" => p.volc.kind_flood_basalt = false,
+        // The "Volcano leftovers" row (2026-12-13): the app before it (the
+        // elliptical caldera, the eight-bearing maar sites).
+        "pre_left" => {
+            p.volc.super_scalloped_rim = false;
+            p.volc.maar_water_sites = false;
+        }
         other => panic!("unknown VA_BEFORE arm {other:?}"),
     }
 }

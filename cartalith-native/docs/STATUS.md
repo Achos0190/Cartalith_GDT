@@ -45,7 +45,8 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
   `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.boundary_crossing_number` (hidden, multi-ridge belts MRB-1), `tect.planet_window` (hidden, mountain belts BR-1), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.cinder_floor_cull` (hidden, Ruling IU item 4), `volc.dry_active_craters`, `volc.lava_bench`,
-  `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
+  `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`,
+  `volc.super_scalloped_rim` and `volc.maar_water_sites` (both hidden, the "Volcano leftovers" row, 2026-12-13).
   **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′, the only bar since Ruling IY item 5, 2026-12-06; see
   Terrain, geology and volcanoes),
   and `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below).
@@ -134,7 +135,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds"; harness `gf0_geology_harness.rs`.
 - **Volcanoes.** A per-volcano table (`WorldState::volcanoes`) with type, age and activity: stratocones, scoria cones
   sized for the grid, lava domes, calderas by age, maars, a possible supervolcano and drawn flood basalts
-  (`volc.kind_*`); summit craters from real proportions (`volc.morphometry`), dry active craters, acid crater lakes in
+  (`volc.kind_*`); the supervolcano's caldera has a scalloped, rough rim (`volc.super_scalloped_rim`) and a maar is
+  sited by groundwater near a river or the sea (`volc.maar_water_sites`), "Volcano leftovers" below; summit craters from real proportions (`volc.morphometry`), dry active craters, acid crater lakes in
   Satellite relief, terrain-following lava flows and benches at the sea (`volc.lava_bench`), flank pits filled
   (`volc.fill_edifice_pits`). Volcanoes are excluded from transform boundaries (`volc.exclude_transform`).
 - **Craters** by an area-density law with a size-frequency law and degradation over geological time
@@ -1019,6 +1021,37 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### Volcano leftovers: a scalloped caldera rim, maars sited by water (2026-12-13)
+
+- **What.** The `OUTSTANDING_WORK.md` row "Volcano leftovers" (before the refactor, Ruling KG). Two hidden §7p
+  switches, on in `params::defaults`, off in `WorldParams::defaults` and for a save without the key.
+  `volc.super_scalloped_rim`: `volcano_kinds::stamp_supervolcano` divides each cell's normalised radius by
+  `1 + rim_push * fade` -- nine landslide scallops 0.05-0.15 of the radius deep (Crater Lake's debris-avalanche
+  embayments, Bacon et al. 2002; Toba's chain of overlapping calderas, NASA Earth Observatory) plus value-noise
+  roughness of 0.04, fading to nothing at the apron's edge -- so the wall, the floor's edge and the lake follow a
+  scalloped rim. `volc.maar_water_sites`: `volcano_kinds::late_kinds` with `LateKinds::maar_water` tries 16 bearings at
+  1.3, 2.0 and 2.6 cone radii, counts a site wet also when a river cell or the sea lies within 3 km
+  (`MAAR_WATER_KM`; maars where magma meets groundwater, in valley floors, Lorenz 1973, 1986), and keeps the
+  admissible site nearest water, then the lowest; the crater still never sits on a river (Ruling DJ item 2).
+  `LateReport::maar_site_refusals` counts every refused site by `MaarRefusal` (a diagnostic; moves nothing).
+- **Measured** (`cartalith-native/docs/evidence/volcano-leftovers-2026-12-13/README.md`, six census worlds, 2048 x
+  1311, 800 km, `volcano_cx_bars.rs` `volcano_leftovers_census`): maars **1 -> 9** on 82 scoria cones (per world 1->3,
+  0->0, 0->2, 0->1, 0->3, 0->0). The remaining refusals are the setting's own: on 24601 and the Hawaii-like seed 8 every
+  cone's sites are at sea (island cones), elsewhere the refused cones stand on a parent's flank (steep or in its summit
+  zone). Refused sites by reason before -> after (8 -> 48 sites a cone): sea at centre 346 -> 2 103, steep 139 -> 891,
+  summit 87 -> 499, dry 44 -> 205, river 14 -> 92, sea in crater 18 -> 92, edge 2 -> 22. The caldera lake (246371, the
+  only rule-placed caldera with a lake): symmetric difference from its moment-fitted ellipse **0.034 -> 0.098** of its
+  area, shore length over that ellipse's perimeter 1.268 -> 1.366, 11 267 -> 12 483 lake cells.
+- **Frames** (x1, x4, x16 kept, x64 opened too; before left): coasts, rivers and colours unchanged on all six x1 maps
+  outside the volcanic features; 246371's lake and 314159's dry caldera now scalloped and rough at x4 and x16; new maars
+  beside cones near rivers. Moved besides the targets: one stream near 246371's caldera re-routes (the rim moves the
+  wall before erosion runs). The resurgent-dome islands stay circles (not in the row).
+- **Tests.** `volcano_kinds` 14 (new: `a_maar_is_sited_by_water_and_dry_ground_stays_dry`,
+  `a_scalloped_caldera_departs_from_the_ellipse_and_ends_at_the_apron`, `the_rim_roughness_pulls_in_as_well_as_out`),
+  `cartalith-engine` `volcano_leftovers_switches_reach_generation`, `param_catalogue` (193 rows; both keys not offered,
+  on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
+  killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
 ### Mountain belts BR-2 and LB-2: zones in km, built, not switched on (2026-12-13)
 

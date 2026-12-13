@@ -638,6 +638,30 @@ pub struct VolcanismParams {
     /// most interior continental ground when no hotspot rule admits one, to
     /// measure what one would change. Never on in the app.
     pub kinds_force_rare: bool,
+    /// The "Volcano leftovers" row (2026-12-13; before the refactor under
+    /// Ruling KG because it moves output): the supervolcano's ring fault
+    /// follows a scalloped, noisy rim (`volcano_kinds::rim_push`: landslide
+    /// embayments as at Crater Lake, a chain of arcs as at Toba) instead of
+    /// the exact ellipse, so its caldera lake's shore is no longer an
+    /// ellipse. Inert without `kind_supervolcano`.
+    ///
+    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// (`DECISIONS.md` §7p). A save without the key reloads `false`. Hidden
+    /// (`params::NOT_OFFERED`).
+    pub super_scalloped_rim: bool,
+    /// The "Volcano leftovers" row (2026-12-13): a maar's site is chosen by
+    /// its setting, not by the first of eight bearings that survives the
+    /// refusals: every admissible site on the cone's ring plain is scored by
+    /// groundwater (open water -- a river, a lake or the sea -- near the
+    /// crater, the cited phreatomagmatic setting) and the wettest kept, and
+    /// a cone counts as wet when such water lies within
+    /// `volcano_kinds::MAAR_WATER_KM` as well as on the earlier rain or
+    /// coast rule (`volcano_kinds::late_kinds`). Inert without `kind_maar`.
+    ///
+    /// **`false` here and `true` in `cartalith_godot::params::defaults`**
+    /// (`DECISIONS.md` §7p). A save without the key reloads `false`. Hidden
+    /// (`params::NOT_OFFERED`).
+    pub maar_water_sites: bool,
 }
 
 /// `state.crater` (reference HTML line 2267).
@@ -2284,6 +2308,9 @@ impl WorldParams {
                 kind_supervolcano: false,
                 kind_flood_basalt: false,
                 kinds_force_rare: false,
+                // The "Volcano leftovers" row: off on the parity path (see the fields).
+                super_scalloped_rim: false,
+                maar_water_sites: false,
             },
             // `physical_model: false` HERE and `true` in the shipped app, on
             // purpose. `WorldParams::defaults` is what ~28 golden suites mean
@@ -4427,7 +4454,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         if p.volc.kind_supervolcano
             && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, &field, &base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)
         {
-            cartalith_terrain::volcano_kinds::stamp_supervolcano(&mut field, &mut volcanic_field, gw, gh, &s, m_per_unit, world_top);
+            cartalith_terrain::volcano_kinds::stamp_supervolcano(&mut field, &mut volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim);
             super_site = Some(s);
         }
     }
@@ -5250,7 +5277,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         && let Some(v) = volcanoes.as_mut()
     {
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar };
+        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: p.volc.maar_water_sites };
         let chan = channels.as_ref().map(|c| c.chan.as_slice());
         cartalith_terrain::volcano_kinds::late_kinds(which, Arc::make_mut(v), &mut field, gw, gh, sea_level, &rainfall, chan, p.map_width_km / gw as f64, m_per_unit, world_top);
     }
@@ -5846,6 +5873,49 @@ mod tests {
         }
         assert!(changed > 0, "the law changed no cone");
         assert!(sized >= 2, "only {sized} cones above the floor; the test reaches too little");
+    }
+
+    /// Protects: the "Volcano leftovers" switches reaching generation: off in
+    /// `WorldParams::defaults` (literals); on a 256 x 164, 800 km world with
+    /// a forced supervolcano and maars, the scalloped rim moves the height
+    /// field and the water rule moves a maar (field or table); with neither
+    /// kind on, both are byte-inert.
+    /// MUTATIONS: pass `false` for `p.volc.super_scalloped_rim` into
+    /// `stamp_supervolcano` and the rim arm stops moving; pass `false` for
+    /// `maar_water` into `LateKinds` and the water arm stops moving.
+    #[test]
+    fn volcano_leftovers_switches_reach_generation() {
+        let d = WorldParams::defaults(0, 0, 0);
+        assert!(!d.volc.super_scalloped_rim && !d.volc.maar_water_sites, "the parity baseline keeps the ellipse and the eight bearings");
+        let mut b = WorldParams::defaults(256, 164, 24_601);
+        b.geology_model = true;
+        b.volc.edifice_model = true;
+        b.volc.morphometry = true;
+        b.volc.count = 40;
+        b.map_width_km = 800.0;
+        b.volc.kind_supervolcano = true;
+        b.volc.kinds_force_rare = true;
+        b.volc.kind_maar = true;
+        let run = |rim: bool, water: bool| {
+            let mut p = b.clone();
+            p.volc.super_scalloped_rim = rim;
+            p.volc.maar_water_sites = water;
+            generate_terrain(&p)
+        };
+        let base = run(false, false);
+        let rows = base.volcanoes.as_ref().expect("a table");
+        assert!(rows.iter().any(|e| e.kind == Some(cartalith_terrain::EdificeKind::Supervolcano)), "premise: a (forced) supervolcano");
+        assert_ne!(run(true, false).field, base.field, "the scalloped rim moved no height");
+        let water = run(false, true);
+        assert!(water.field != base.field || water.volcanoes != base.volcanoes, "the water rule moved no maar");
+        // Without their kinds both switches are inert.
+        let mut nk = b.clone();
+        nk.volc.kind_supervolcano = false;
+        nk.volc.kind_maar = false;
+        let mut nk_on = nk.clone();
+        nk_on.volc.super_scalloped_rim = true;
+        nk_on.volc.maar_water_sites = true;
+        assert_eq!(generate_terrain(&nk).field, generate_terrain(&nk_on).field, "inert without the supervolcano and the maar");
     }
 
     /// Protects: owner Ruling IU item 4's cull reaching generation. Off in

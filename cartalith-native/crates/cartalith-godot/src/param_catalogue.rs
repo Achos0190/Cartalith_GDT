@@ -95,6 +95,8 @@ pub const EXCLUDED: &[&str] = &[
     "volc.cinder_floor_cull",
     "lake_inflow_fill",
     "glacier_ela_draw",
+    "volc.super_scalloped_rim",
+    "volc.maar_water_sites",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope
