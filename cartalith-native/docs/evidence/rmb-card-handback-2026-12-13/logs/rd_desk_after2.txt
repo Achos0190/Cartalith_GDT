@@ -1,0 +1,15 @@
+completed 
+form: phone=false tablet=false low_processor=true
+ok    low-processor (idle) mode is on, as on the device
+ok    the hold opened the ring
+ok    the dock holds the Assistant chip  -- dock [[P: (817.0, 640.0), S: (56.0, 40.0)]]
+ok    the slide hovers the dock chip  -- caption 'Dock Â· Assistant'
+ok    the ring closed
+ok    the lift ran the chip: the Ask tab is showing  -- ask
+card visible=true  focus=@TextEdit@11965:<TextEdit#1046495651915>
+ok    frames were drawn after the lift (the ring's hide reached the screen)  -- 1 frame(s) in 1.0 s
+zoom 1.21 -> 1.81
+ok    frames were drawn after a later change  -- 19 frame(s) in 1.0 s
+frames: after lift 1, after zoom 19, after a key 0
+RINGDOCK REPAINT PASS
+exit 0

@@ -5566,11 +5566,17 @@ func way_lod() -> bool:
 ## script's own top comment). Returns `Rect2(origin, displayed_size)`, or
 ## a zero rect if there's nothing to fit yet.
 func _displayed_rect() -> Rect2:
-	if _gw <= 0 or _gh <= 0 or size.x <= 0.0 or size.y <= 0.0:
+	return displayed_rect_for(size)
+
+## The fit rect this control would have at size `sz` (the body `_displayed_rect()` always had, with `size` as `sz`), or
+## `Rect2()` with no world or an empty size. Public for `ViewportHost._keep_view_centre_on_resize`, which needs the fit
+## the map had at the size before a resize; one formula, so the two can never disagree. Must never read `size`.
+func displayed_rect_for(sz: Vector2) -> Rect2:
+	if _gw <= 0 or _gh <= 0 or sz.x <= 0.0 or sz.y <= 0.0:
 		return Rect2()
-	var scale := minf(size.x / float(_gw), size.y / float(_gh))
+	var scale := minf(sz.x / float(_gw), sz.y / float(_gh))
 	var displayed_size := Vector2(_gw, _gh) * scale
-	var origin := (size - displayed_size) * 0.5
+	var origin := (sz - displayed_size) * 0.5
 	return Rect2(origin, displayed_size)
 
 ## Public alias of the above -- `ViewportHost`'s tool overlays (the Measure
@@ -11452,6 +11458,15 @@ func discard_touch_press() -> void:
 ## finger's motion and its lift, can tell whether to hand them back (`context_card.gd::_on_card_window_input`).
 func touch_ring_active() -> bool:
 	return _touch_ring_active
+
+
+## The desktop twin of `touch_ring_active()`: whether a right-button press on this control is still outstanding
+## (`_rmb_press`, set on the press, cleared by its release). After a still hold the ring opens the context card beside
+## it while the button is down, and the card, the focused window, then swallows the right-button drag and release
+## (found 2026-12-13, `docs/evidence/ringdock-repaint-2026-12-13/desktop_01_rmb_slide_swallowed.png`). The card asks
+## this to hand them back (`context_card.gd::_on_card_window_input`). Read-only; must never start or end a gesture.
+func rmb_ring_active() -> bool:
+	return not _rmb_press.is_empty()
 
 
 ## CQ-5: delivers an event the card swallowed to this control as if it had arrived here. `ev` must already be in

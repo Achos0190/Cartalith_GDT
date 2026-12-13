@@ -713,6 +713,16 @@ func _edit_leg() -> void:
 	# T1: a click on the title's text selects the name
 	await _tap(_on_text(box))
 	await _ctx.wait(0.7)
+	# T1c (2026-12-13): on the desktop that click opens the Labels category, the CARTO dock grows 2 px and the map narrows
+	# 950 -> 948; at x64 the map then slid 108 px left under the pointer (the camera was not re-solved on a resize), so T2's
+	# drag pressed on chrome instead of the title. The title must stay where it was clicked, within 3 px
+	# (`ViewportHost._keep_view_centre_on_resize` keeps the map's centre; the dock's 2 px and the 0.2 % re-fit move a point
+	# 412 px off centre by about 1.2 px; the fault moved it 108).
+	# Not the phone: its selecting tap raises the sheet and may re-centre the map on purpose (`_reveal_label_form`).
+	var box_t1 := _title_box(i)
+	if _form != "phone":
+		_check("T1c ... and the click leaves the title where it was (the map does not slide)", box_t1.size.x > 0.0
+			and box_t1.position.distance_to(box.position) <= 3.0, "%s -> %s" % [str(box.position), str(box_t1.position)])
 	_check("T1 a click on the title selects the settlement's name", _carto._auto_sel == key, "selected '%s', wanted '%s'" % [_carto._auto_sel, key])
 	_check("T1b ... and starts no New label, and does not select the pin", _bridge.label_list().size() == n_labels0 and _label_prompt() == ""
 		and (_app.selection as Dictionary).is_empty(), "%s %s" % [_label_prompt(), str(_app.selection)])

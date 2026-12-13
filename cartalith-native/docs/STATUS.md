@@ -1010,6 +1010,26 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### The right-button drag under the card, and the desktop town title's T2 (2026-12-13)
+
+- **Desktop right-button ring gesture through the card.** A still right-button hold opens the context card beside the
+  ring while the button is down; the card (an embedded `PopupPanel`, the focused window) swallowed the drag and the
+  release, so no slot or dock chip lit and the ring stayed open. Confirmed with real mouse events through
+  `Input.parse_input_event` in the windowed shell (`tools/ringdock_repaint_drive.gd`, desktop: 4 FAIL before).
+  `context_card.gd::_on_card_window_input` now hands back right-button motion and the right release while
+  `MapOverlay.rmb_ring_active()` (a right press outstanding), as it already did for the tablet's finger. Desktop
+  PASS after; tablet 1700 x 1000 PASS before and after (frames differ only in the readout row).
+- **The desktop town title's T2 was the shell, not the drive.** The Label tool's first click opens the Labels
+  category, the CARTO dock grows 2 px and the map narrows 950 -> 948 px; the map is fitted to the viewport and the
+  camera was not re-solved on a resize, so at x64 the whole map slid 108 px and T2's press landed on the map's
+  CARTO badge. `ViewportHost._keep_view_centre_on_resize` (first on `resized`) keeps the map point at the view's
+  centre, using the old size's fit (`MapOverlay.displayed_rect_for`, which `_displayed_rect` now calls). New drive
+  check T1c (the click leaves the title within 3 px; not the phone). `town_title_drive.gd` desktop edit **28 / 0**
+  (before 4 failures), reopen **12 / 0**; tablet edit 28 / 0 before and after.
+- Mutants (`mutants.py` in the evidence folder): `no_rmb_release`, `no_rmb_motion`, `no_resize_keep`, all KILLED.
+  Evidence `cartalith-native/docs/evidence/rmb-card-handback-2026-12-13/`. Phone 450 x 975 `town_title` edit 29 / 0
+  before and after, frames identical but for a 6 x 8 px patch of the top readout. `cargo test --workspace` 0 failures.
+
 ### Multi-ridge belts MRB-2: the v2.36 thrust-sheet belt, built and held off (2026-12-13)
 
 - **What.** `cartalith_terrain::build_orogeny_field` with `OrogenyParams::thrust_sheets` stamps each collision margin

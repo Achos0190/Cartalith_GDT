@@ -332,18 +332,30 @@ func _press_outside(ev: InputEvent, same_space: bool) -> void:
 ## card row under the finger does not also fire. Only while the map says the ring gesture is tracking a finger, only
 ## for an emulated (touch) mouse event or on a handset, and only motion and the left button's release; after the lift
 ## the card is an ordinary window again.
+## **The desktop's right button, the same way (2026-12-13).** A still right-button hold opens the card beside the ring
+## while the button is down (`radial_ring.gd`'s `hold_fired`), and the card swallowed the right-button drag and release
+## exactly as it did the finger: no slot or dock chip lit and the release left the ring open (`ringdock_repaint_drive.gd`
+## on the desktop, real mouse events through `Input.parse_input_event`). So, while the map says a right-button press is
+## outstanding (`MapOverlay.rmb_ring_active`), motion with the right button held and the right button's release are
+## handed back too. A real mouse (device 0) is accepted here; the right-button mask on motion keeps a stale press from
+## stealing plain hover over the card's rows.
 func _on_card_window_input(ev: InputEvent) -> void:
 	if not visible or not is_embedded() or app == null:
 		return
 	var mm := ev as InputEventMouseMotion
 	var mb := ev as InputEventMouseButton
-	if mm == null and not (mb != null and mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed):
-		return
-	var device: int = mm.device if mm != null else mb.device
-	if device >= 0 and not OS.has_feature("mobile"):
+	if (mm == null and mb == null) or (mb != null and mb.pressed):
 		return
 	var ov = app.viewport.overlay if app.viewport != null else null
-	if ov == null or not ov.touch_ring_active():
+	if ov == null:
+		return
+	var device: int = mm.device if mm != null else mb.device
+	var touch: bool = ov.touch_ring_active() and (device < 0 or OS.has_feature("mobile")) \
+		and (mm != null or mb.button_index == MOUSE_BUTTON_LEFT)
+	var rmb: bool = ov.rmb_ring_active() and (
+		(mm != null and (mm.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0)
+		or (mb != null and mb.button_index == MOUSE_BUTTON_RIGHT))
+	if not touch and not rmb:
 		return
 	## The event arrives in this window's own canvas; the map wants its local space. The window sits at `position` in
 	## the viewport it is embedded in and draws through its content scale (`get_final_transform()`).

@@ -1153,6 +1153,8 @@ func _ready() -> void:
 	## `size`) -- without this, resizing the window while zoomed in past the
 	## threshold would leave existing tiles positioned against the old
 	## window size until the next zoom/pan event.
+	## First, so `_update_lod()` below positions tiles against the corrected camera.
+	resized.connect(_keep_view_centre_on_resize)
 	resized.connect(_update_lod)
 	## Ruling EQ item 4: the river opening share follows the live window. A resize that moves the river law's fit
 	## re-applies the shader's river parameters and drops the live deep-zoom tiles, which are keyed on it.
@@ -2041,6 +2043,30 @@ func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF) -> void:
 	var local := rect.position + Vector2((gx + 0.5) / float(g.x), (gy + 0.5) / float(g.y)) * rect.size
 	_camera.position = _keep_map_covering((size * 0.5 if at == Vector2.INF else at) - local * _zoom, rect)
 	_update_lod()
+
+
+## The size this node had at its last resize, for `_keep_view_centre_on_resize()`; `Vector2.ZERO` before the first.
+var _fit_size_last := Vector2.ZERO
+
+## **A resize keeps the map point at the view's centre where it was (desktop town-title fault, 2026-12-13).**
+## The map is fitted to this node (`MapOverlay.displayed_rect_for`, scale = min(width / gw, height / gh)), so a resize
+## rescales the whole map about the camera's origin, while `_camera.position` is in screen pixels and was left alone.
+## The view therefore jumped by about camera offset x (old width - new width) / old width: measured by
+## `tools/town_title_drive.gd` on the desktop, the Label tool's first click opened the Labels category, the CARTO
+## dock grew 2 px (map 950 -> 948 px wide) and at x64 (camera -52131 px) the whole map slid 108 px left, carrying
+## the town title out from under the pointer so the following drag missed it
+## (`docs/evidence/rmb-card-handback-2026-12-13/`). This re-solves the camera so the map point that was at the centre
+## is at the new centre, at the same zoom. The overlay is a full-rect grandchild, already at the new size when this
+## runs (measured: host and overlay both 948 px in the same call). Must never change the zoom, never clamp (a user who
+## panned past an edge stays there) and never act without a world.
+func _keep_view_centre_on_resize() -> void:
+	if overlay != null and _fit_size_last != Vector2.ZERO and _fit_size_last != size:
+		var old_rect: Rect2 = overlay.displayed_rect_for(_fit_size_last)
+		var rect: Rect2 = overlay.displayed_rect()
+		if old_rect.size.x > 0.0 and rect.size.x > 0.0:
+			var frac := ((_fit_size_last * 0.5 - _camera.position) / _zoom - old_rect.position) / old_rect.size
+			_camera.position = size * 0.5 - (rect.position + frac * rect.size) * _zoom
+	_fit_size_last = size
 
 ## The grid point under this node's centre, for the touch planner's fixed crosshair (`journey_crosshair.gd`): the inverse of
 ## `move_view_to()`'s centring, in the same continuous coordinates the overlay's own `_grid_point()` answers (no +0.5), so a

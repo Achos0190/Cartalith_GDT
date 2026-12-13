@@ -18,6 +18,11 @@ extends RefCounted
 ## First run 2026-12-13 (`docs/evidence/ringdock-repaint-2026-12-13/`): the tablet passes (the Pad fault needs an
 ## Android-only factor), the desktop fails "the slide hovers the dock chip" (the card swallows the right-button drag,
 ## an `OUTSTANDING_WORK.md` row), and the evidence folder's `mutant_render_stop.py` turns the tablet red.
+## Desktop fixed 2026-12-13 (`context_card.gd::_on_card_window_input` hands the right button's drag and release back while
+## `MapOverlay.rmb_ring_active`): the desktop's "slide hovers the dock chip", "ring closed" and "Ask tab" checks are the
+## fix's checks. The right button goes through `Input.parse_input_event` with the default device (0, a real mouse's id),
+## so Godot routes it through the window and its embedded card exactly as a physical mouse's event would be routed.
+## Mutants: `docs/evidence/rmb-card-handback-2026-12-13/mutants.py`.
 var _fails := 0
 
 
