@@ -251,6 +251,7 @@ fn measure_multi_ridge_belts() {
     let worlds: Vec<(&str, f64, usize, usize, bool)> = vec![
         ("region800", 800.0, 2048, 1311, false),
         ("world40k", 40_075.0, 2048, 1024, true),
+        ("region1600", 1600.0, 2048, 1311, false),
         ("region3200", 3200.0, 2048, 1311, false),
         ("region12800", 12_800.0, 2048, 1311, false),
     ];
@@ -311,6 +312,18 @@ fn measure_multi_ridge_belts() {
                     mix(y as u32);
                 }
                 println!("MRB {tag} s{seed} {arm}: trace digest {fnv:#018x}");
+                // Ruling KF's reading (`belt::window_reading`) of this world, and the gate's decision on it: printed on
+                // every arm (the substrate is the same with `tect.belt_zones` off or on), so `w1` and `k1` read alike;
+                // `k1`'s field differing from `w1`'s must agree with the decision.
+                if let Some((r, on)) = kf_reading(&p, &ws) {
+                    println!(
+                        "KF {tag} s{seed} {arm}: collision {:.0} km, belt width {} km ({} of the window), gate {}",
+                        r.collision_km,
+                        r.width_km.map_or("-".into(), |w| format!("{w:.0}")),
+                        r.width_km.map_or("-".into(), |w| format!("{:.2}", w / r.window_km)),
+                        if on { "on" } else { "off" }
+                    );
+                }
                 // BR-1's plate graph: plates present on the map, margins (plate pairs that touch), and the share of
                 // margin cells by type (collision, ocean-continent subduction, island arc, rift, transform).
                 {
@@ -563,6 +576,43 @@ fn measure_multi_ridge_belts() {
             }
         }
     }
+}
+
+/// Ruling KF's reading of a generated world (`cartalith_terrain::belt::window_reading`) and `belt::belts_on`'s decision,
+/// rebuilt from the world's own substrate outputs (plate map, stress, crust, margin types; the plates from
+/// `window_plates`, as the engine lays them out) exactly as `tectonic_substrate` builds the gate's inputs. `None` off a
+/// planet frame (no window and no world map) or without World Structure.
+fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(cartalith_terrain::belt::WindowReading, bool)> {
+    if !p.world_structure.enabled || !(p.world || p.tect.planet_window) {
+        return None;
+    }
+    let (gw, gh) = (p.gw, p.gh);
+    let (plates, frame) = if p.world {
+        return None; // the planet always draws its belts (Ruling KF); its plates are `build_plates`' and not rebuilt here
+    } else {
+        let (pl, _, fr) = cartalith_terrain::planet_window::window_plates(gw, gh, p.map_width_km, p.tect.seed, p.tect.plates, p.tect.lloyd, p.tect.warp);
+        (pl, fr)
+    };
+    let mut graph = trace_boundaries(&ws.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
+    tag_boundary_types(&mut graph, &ws.boundary_type, gw);
+    let (_, trench_k, _) = cartalith_engine::world_structure_orogeny_ks(&p.world_structure);
+    let inp = cartalith_terrain::belt::BeltInputs {
+        gw,
+        gh,
+        world: p.world,
+        frame,
+        seed: p.tect.seed,
+        plate_id: &ws.plate_id,
+        plates: &plates,
+        vel: p.tect.vel,
+        cm_per_unit: cartalith_engine::PEAK_CM_PER_UNIT,
+        crust: &ws.crust_field,
+        boundary_type: &ws.boundary_type,
+        stress: &ws.stress_field,
+        peak_m: p.peak_m,
+        trench_k,
+    };
+    Some((cartalith_terrain::belt::window_reading(&inp, &graph.polylines, p.map_width_km), cartalith_terrain::belt::belts_on(&inp, &graph.polylines, p.map_width_km)))
 }
 
 /// Where a world's cells lie on the planet (LB-1): a window's frame from `window_plates` (the planet layout it is cut

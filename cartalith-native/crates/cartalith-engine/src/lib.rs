@@ -3839,10 +3839,31 @@ pub(crate) fn tectonic_substrate(
     let oro = if p.world_structure.enabled {
         let mut graph = trace_boundaries(&stress.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
         tag_boundary_types(&mut graph, &stress.boundary_type, gw);
-        if belt_frame.is_some() {
+        let (fold_k, trench_k, fault_block_k) = world_structure_orogeny_ks(&p.world_structure);
+        let belt_inputs = belt_frame.map(|frame| cartalith_terrain::belt::BeltInputs {
+            gw,
+            gh,
+            world,
+            frame,
+            seed: p.tect.seed,
+            plate_id: &plate_id,
+            plates: &plates,
+            vel: tect_vel,
+            cm_per_unit: PEAK_CM_PER_UNIT,
+            crust: &base_raw,
+            boundary_type: &stress.boundary_type,
+            stress: &stress.stress_field,
+            peak_m: p.peak_m,
+            trench_k,
+        });
+        // Ruling KF (owner, 2026-12-13, with both amendments): the planet and windows of 3 200 km and wider always
+        // draw the belts; a narrower window only where it shows a long enough collision margin for a belt of its
+        // width (`belt::belts_on`, a pure function of the map's geometry). Otherwise the stamps, as with the switch
+        // off. `window_km` is the map's real width, so the New World preview reads the same rule.
+        let belt_inputs = belt_inputs.filter(|inp| cartalith_terrain::belt::belts_on(inp, &graph.polylines, window_km));
+        if belt_inputs.is_some() {
             graph.polylines.retain(|pl| pl.kind != cartalith_terrain::btype::COLLISION && pl.kind != cartalith_terrain::btype::SUBDUCTION_OC);
         }
-        let (fold_k, trench_k, fault_block_k) = world_structure_orogeny_ks(&p.world_structure);
         let oro_params = OrogenyParams {
             blur_r: p.tect.blur_r,
             seed: p.tect.seed,
@@ -3853,23 +3874,8 @@ pub(crate) fn tectonic_substrate(
         };
         let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
         let mut oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world);
-        if let Some(frame) = belt_frame {
-            let belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs {
-                gw,
-                gh,
-                world,
-                frame,
-                seed: p.tect.seed,
-                plate_id: &plate_id,
-                plates: &plates,
-                vel: tect_vel,
-                cm_per_unit: PEAK_CM_PER_UNIT,
-                crust: &base_raw,
-                boundary_type: &stress.boundary_type,
-                stress: &stress.stress_field,
-                peak_m: p.peak_m,
-                trench_k,
-            });
+        if let Some(inp) = &belt_inputs {
+            let belt = cartalith_terrain::belt::build_belt(inp);
             let before = oro.clone();
             for (o, &b) in oro.iter_mut().zip(&belt.uplift) {
                 if b.abs() > o.abs() {
@@ -5730,9 +5736,11 @@ mod tests {
     /// Protects: BR-2's switch (`TectonicParams::belt_zones`, owner Rulings KC D2 and KE) moves only a World Structure
     /// map that knows where it lies on the planet. It is off in the parity defaults (a literal); on, a Classic world and
     /// a World Structure region without a window (no planet frame) are bit-identical to off (identity by control flow,
-    /// `belt_frame` in [`tectonic_substrate`]); a World Structure world map (the planet) moves.
-    /// MUTATION: dropping the `.filter(..)` on `belt_frame` draws the belt with the switch off as well, so the two
-    /// planet arms agree and this goes red.
+    /// `belt_frame` in [`tectonic_substrate`]); a World Structure world map (the planet) moves. With BR-1's window on,
+    /// Ruling KF's gate (`cartalith_terrain::belt::belts_on`) decides: a 3 200 km window always moves, and an 800 km
+    /// window that shows too little collision margin for a belt of its width is bit-identical to off (the stamps).
+    /// MUTATIONS: dropping the `.filter(..)` on `belt_frame` draws the belt with the switch off as well, so the two
+    /// planet arms agree and this goes red; dropping the `belts_on` filter draws the 800 km window's belts.
     #[test]
     fn belt_zones_move_only_maps_with_a_planet_frame() {
         let mut classic = WorldParams::defaults(160, 102, 12_345);
@@ -5759,6 +5767,20 @@ mod tests {
         let (a, b) = (generate_terrain(&planet), generate_terrain(&on));
         assert!(a.field != b.field, "the planet's belts are drawn in km");
         assert!(a.plate_id == b.plate_id, "the plates do not move");
+
+        // BR-1's windows, through Ruling KF's gate.
+        let window = |km: f64| {
+            let mut w = region.clone();
+            w.map_width_km = km;
+            w.tect.planet_window = true;
+            let mut on = w.clone();
+            on.tect.belt_zones = true;
+            (generate_terrain(&w), generate_terrain(&on))
+        };
+        let (a, b) = window(3200.0);
+        assert!(a.field != b.field, "a 3 200 km window always draws its belts");
+        let (a, b) = window(800.0);
+        assert!(a.field == b.field, "an 800 km window without a belt-sized collision margin keeps the stamps");
     }
 
     /// Protects: both streak-spike ablations (`StreakSpikeParams`) and the

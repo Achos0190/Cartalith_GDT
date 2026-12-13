@@ -1,0 +1,6 @@
+zagros: land 0.838, land m p10 103 p50 740 p90 1936 p99 3146
+valley_ridge: land 0.641, land m p10 68 p50 255 p90 456 p99 794
+himalaya: land 0.948, land m p10 85 p50 1006 p90 5036 p99 5640
+alps_jura: land 0.622, land m p10 52 p50 224 p90 940 p99 1994
+andes_bolivia: land 0.733, land m p10 129 p50 362 p90 3820 p99 4777
+rockies_canada: land 0.756, land m p10 244 p50 674 p90 1643 p99 2511

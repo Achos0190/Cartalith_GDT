@@ -1,0 +1,13 @@
+{"seed": 12345, "land_p50_w1": 438, "land_p50_k1": 441, "lifted_share_of_land": 0.264, "rest_p50_w1": 417, "rest_p50_k1": 291, "rest_p90_w1": 851, "rest_p90_k1": 651, "rest_moved_over_50m": 0.959}
+{"seed": 31337, "land_p50_w1": 592, "land_p50_k1": 768, "lifted_share_of_land": 0.384, "rest_p50_w1": 817, "rest_p50_k1": 390, "rest_p90_w1": 1733, "rest_p90_k1": 895, "rest_moved_over_50m": 0.944}
+{"seed": 4242, "land_p50_w1": 430, "land_p50_k1": 569, "lifted_share_of_land": 0.397, "rest_p50_w1": 395, "rest_p50_k1": 230, "rest_p90_w1": 1110, "rest_p90_k1": 718, "rest_moved_over_50m": 0.838}
+{"seed": 810621, "land_p50_w1": 311, "land_p50_k1": 422, "lifted_share_of_land": 0.353, "rest_p50_w1": 238, "rest_p50_k1": 235, "rest_p90_w1": 631, "rest_p90_k1": 617, "rest_moved_over_50m": 0.069}
+{"seed": 71077345, "land_p50_w1": 477, "land_p50_k1": 624, "lifted_share_of_land": 0.414, "rest_p50_w1": 363, "rest_p50_k1": 157, "rest_p90_w1": 821, "rest_p90_k1": 451, "rest_moved_over_50m": 0.931}
+{"seed": 123456, "land_p50_w1": 268, "land_p50_k1": 524, "lifted_share_of_land": 0.501, "rest_p50_w1": 238, "rest_p50_k1": 84, "rest_p90_w1": 483, "rest_p90_k1": 231, "rest_moved_over_50m": 0.833}
+{"seed": 12345, "land_p50_w1": 427, "land_p50_k1": 492, "lifted_share_of_land": 0.327, "rest_p50_w1": 402, "rest_p50_k1": 318, "rest_p90_w1": 749, "rest_p90_k1": 620, "rest_moved_over_50m": 0.792}
+{"seed": 810621, "land_p50_w1": 290, "land_p50_k1": 479, "lifted_share_of_land": 0.489, "rest_p50_w1": 255, "rest_p50_k1": 120, "rest_p90_w1": 588, "rest_p90_k1": 313, "rest_moved_over_50m": 0.882}
+{"seed": 12345, "land_p50_w1": 513, "land_p50_k1": 528, "lifted_share_of_land": 0.065, "rest_p50_w1": 500, "rest_p50_k1": 492, "rest_p90_w1": 1723, "rest_p90_k1": 1377, "rest_moved_over_50m": 0.263}
+{"seed": 31337, "land_p50_w1": 1201, "land_p50_k1": 1250, "lifted_share_of_land": 0.037, "rest_p50_w1": 1194, "rest_p50_k1": 1242, "rest_p90_w1": 1752, "rest_p90_k1": 1631, "rest_moved_over_50m": 0.742}
+{"seed": 4242, "land_p50_w1": 452, "land_p50_k1": 445, "lifted_share_of_land": 0.052, "rest_p50_w1": 448, "rest_p50_k1": 426, "rest_p90_w1": 1231, "rest_p90_k1": 1108, "rest_moved_over_50m": 0.174}
+{"seed": 810621, "land_p50_w1": 969, "land_p50_k1": 836, "lifted_share_of_land": 0.022, "rest_p50_w1": 967, "rest_p50_k1": 830, "rest_p90_w1": 1562, "rest_p90_k1": 1214, "rest_moved_over_50m": 0.968}
+{"seed": 71077345, "land_p50_w1": 516, "land_p50_k1": 515, "lifted_share_of_land": 0.063, "rest_p50_w1": 496, "rest_p50_k1": 479, "rest_p90_w1": 1308, "rest_p90_k1": 1181, "rest_moved_over_50m": 0.199}

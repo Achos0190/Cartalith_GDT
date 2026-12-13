@@ -1,0 +1,12 @@
+# tools/mutants.py, run alone after the measurements (2026-12-13). Each named literal mutant must turn its test red.
+MUTANT margin_any: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 339 filtered out; finished in 0.01s
+MUTANT width_any: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 339 filtered out; finished in 0.00s
+MUTANT never_always: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 339 filtered out; finished in 0.04s
+MUTANT planet_gated: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 339 filtered out; finished in 0.00s
+MUTANT width_or: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 339 filtered out; finished in 0.03s
+MUTANT any_step: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 339 filtered out; finished in 0.00s
+MUTANT no_retro: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 339 filtered out; finished in 0.00s
+MUTANT gate_unread: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 259 filtered out; finished in 2.96s
+# default_off first SURVIVED: params_mapping's neutral comparison sets belt_zones off on both sides, so it cannot see the app default flip.
+# Fixed by a direct assert (app on, parity off) in exactly_the_ruled_divergences_ship_at_the_app_boundary; re-run:
+MUTANT default_off: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.00s

@@ -1,0 +1,258 @@
+# mrb_belts harness, this build (KF gate on, no experiment hooks), 2026-12-13: KF readings and land lines
+## r3200
+KF region3200 s12345 w1: collision 930 km, belt width 437 km (0.14 of the window), gate on
+MRB region3200 s12345 w1: terrain land 0.302, land m p10 90 p50 438 p90 1038 p99 3794 max 8648 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 43007 ms
+KF region3200 s12345 k1: collision 930 km, belt width 437 km (0.14 of the window), gate on
+MRB region3200 s12345 k1: terrain land 0.304, land m p10 73 p50 441 p90 4440 p99 7751 max 8657 | vs first arm RMS 2391.4 m, 1.000 of cells moved | generate 33706 ms
+KF region3200 s31337 w1: collision 523 km, belt width 253 km (0.08 of the window), gate on
+MRB region3200 s31337 w1: terrain land 0.303, land m p10 35 p50 592 p90 1656 p99 5548 max 10618 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 18955 ms
+KF region3200 s31337 k1: collision 523 km, belt width 253 km (0.08 of the window), gate on
+MRB region3200 s31337 k1: terrain land 0.302, land m p10 76 p50 768 p90 5713 p99 7124 max 10893 | vs first arm RMS 3514.5 m, 1.000 of cells moved | generate 11376 ms
+KF region3200 s4242 w1: collision 1937 km, belt width 525 km (0.16 of the window), gate on
+MRB region3200 s4242 w1: terrain land 0.303, land m p10 64 p50 430 p90 1398 p99 5935 max 10847 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9516 ms
+KF region3200 s4242 k1: collision 1937 km, belt width 525 km (0.16 of the window), gate on
+MRB region3200 s4242 k1: terrain land 0.304, land m p10 50 p50 569 p90 6498 p99 8181 max 10847 | vs first arm RMS 4285.1 m, 1.000 of cells moved | generate 10657 ms
+KF region3200 s810621 w1: collision 2122 km, belt width 411 km (0.13 of the window), gate on
+MRB region3200 s810621 w1: terrain land 0.304, land m p10 58 p50 311 p90 1232 p99 4836 max 7087 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8129 ms
+KF region3200 s810621 k1: collision 2122 km, belt width 411 km (0.13 of the window), gate on
+MRB region3200 s810621 k1: terrain land 0.305, land m p10 66 p50 422 p90 4804 p99 6428 max 7078 | vs first arm RMS 2995.7 m, 1.000 of cells moved | generate 10396 ms
+KF region3200 s71077345 w1: collision 613 km, belt width 315 km (0.10 of the window), gate on
+MRB region3200 s71077345 w1: terrain land 0.302, land m p10 58 p50 477 p90 1666 p99 6465 max 8882 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7950 ms
+KF region3200 s71077345 k1: collision 613 km, belt width 315 km (0.10 of the window), gate on
+MRB region3200 s71077345 k1: terrain land 0.304, land m p10 46 p50 624 p90 7072 p99 8176 max 8801 | vs first arm RMS 3717.0 m, 1.000 of cells moved | generate 11377 ms
+## planet
+MRB world40k s12345 w1: terrain land 0.301, land m p10 146 p50 513 p90 2125 p99 6254 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6688 ms
+MRB world40k s12345 k1: terrain land 0.301, land m p10 126 p50 528 p90 1611 p99 6191 max 11055 | vs first arm RMS 3338.7 m, 1.000 of cells moved | generate 6542 ms
+MRB world40k s31337 w1: terrain land 0.301, land m p10 126 p50 1201 p90 1934 p99 5541 max 7355 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6942 ms
+MRB world40k s31337 k1: terrain land 0.300, land m p10 126 p50 1250 p90 1848 p99 5548 max 7778 | vs first arm RMS 1039.1 m, 1.000 of cells moved | generate 8702 ms
+MRB world40k s4242 w1: terrain land 0.302, land m p10 66 p50 452 p90 1347 p99 4830 max 11091 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8606 ms
+MRB world40k s4242 k1: terrain land 0.301, land m p10 54 p50 445 p90 1228 p99 5022 max 11091 | vs first arm RMS 2819.4 m, 1.000 of cells moved | generate 6720 ms
+MRB world40k s810621 w1: terrain land 0.300, land m p10 612 p50 969 p90 1704 p99 6917 max 8635 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7848 ms
+MRB world40k s810621 k1: terrain land 0.300, land m p10 518 p50 836 p90 1269 p99 6346 max 8629 | vs first arm RMS 1563.5 m, 1.000 of cells moved | generate 6479 ms
+MRB world40k s71077345 w1: terrain land 0.301, land m p10 65 p50 516 p90 1515 p99 4927 max 8747 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6011 ms
+MRB world40k s71077345 k1: terrain land 0.301, land m p10 51 p50 515 p90 1384 p99 5505 max 10561 | vs first arm RMS 3570.9 m, 1.000 of cells moved | generate 6081 ms
+## r800
+KF region800 s12345 w1: collision 287 km, belt width 334 km (0.42 of the window), gate off
+MRB region800 s12345 w1: terrain land 0.301, land m p10 120 p50 480 p90 1434 p99 4124 max 7749 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5532 ms
+KF region800 s12345 k1: collision 287 km, belt width 334 km (0.42 of the window), gate off
+MRB region800 s12345 k1: terrain land 0.301, land m p10 120 p50 480 p90 1434 p99 4124 max 7749 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 13202 ms
+KF region800 s31337 w1: collision 103 km, belt width 406 km (0.51 of the window), gate off
+MRB region800 s31337 w1: terrain land 0.302, land m p10 40 p50 478 p90 1071 p99 4167 max 6701 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8090 ms
+KF region800 s31337 k1: collision 103 km, belt width 406 km (0.51 of the window), gate off
+MRB region800 s31337 k1: terrain land 0.302, land m p10 40 p50 478 p90 1071 p99 4167 max 6701 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5549 ms
+KF region800 s4242 w1: collision 513 km, belt width 823 km (1.03 of the window), gate off
+MRB region800 s4242 w1: terrain land 0.302, land m p10 69 p50 351 p90 2333 p99 6405 max 7627 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6946 ms
+KF region800 s4242 k1: collision 513 km, belt width 823 km (1.03 of the window), gate off
+MRB region800 s4242 k1: terrain land 0.302, land m p10 69 p50 351 p90 2333 p99 6405 max 7627 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6568 ms
+KF region800 s810621 w1: collision 368 km, belt width 219 km (0.27 of the window), gate off
+MRB region800 s810621 w1: terrain land 0.304, land m p10 36 p50 240 p90 1030 p99 3634 max 6103 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6344 ms
+KF region800 s810621 k1: collision 368 km, belt width 219 km (0.27 of the window), gate off
+MRB region800 s810621 k1: terrain land 0.304, land m p10 36 p50 240 p90 1030 p99 3634 max 6103 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6740 ms
+KF region800 s71077345 w1: collision 241 km, belt width 664 km (0.83 of the window), gate off
+MRB region800 s71077345 w1: terrain land 0.301, land m p10 90 p50 559 p90 1814 p99 4561 max 6372 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6442 ms
+KF region800 s71077345 k1: collision 241 km, belt width 664 km (0.83 of the window), gate off
+MRB region800 s71077345 k1: terrain land 0.301, land m p10 90 p50 559 p90 1814 p99 4561 max 6372 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5007 ms
+KF region800 s123456 w1: collision 532 km, belt width 240 km (0.30 of the window), gate on
+MRB region800 s123456 w1: terrain land 0.304, land m p10 43 p50 268 p90 993 p99 3497 max 5616 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7625 ms
+KF region800 s123456 k1: collision 532 km, belt width 240 km (0.30 of the window), gate on
+MRB region800 s123456 k1: terrain land 0.304, land m p10 31 p50 524 p90 3710 p99 4416 max 5616 | vs first arm RMS 2293.6 m, 1.000 of cells moved | generate 7306 ms
+## r1600
+KF region1600 s12345 w1: collision 651 km, belt width 400 km (0.25 of the window), gate on
+MRB region1600 s12345 w1: terrain land 0.304, land m p10 77 p50 427 p90 1031 p99 4744 max 7919 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6345 ms
+KF region1600 s12345 k1: collision 651 km, belt width 400 km (0.25 of the window), gate on
+MRB region1600 s12345 k1: terrain land 0.312, land m p10 84 p50 492 p90 5378 p99 7258 max 9048 | vs first arm RMS 3582.5 m, 1.000 of cells moved | generate 6863 ms
+KF region1600 s810621 w1: collision 1094 km, belt width 322 km (0.20 of the window), gate on
+MRB region1600 s810621 w1: terrain land 0.303, land m p10 64 p50 290 p90 1298 p99 4505 max 7015 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5109 ms
+KF region1600 s810621 k1: collision 1094 km, belt width 322 km (0.20 of the window), gate on
+MRB region1600 s810621 k1: terrain land 0.305, land m p10 44 p50 479 p90 4793 p99 5769 max 7400 | vs first arm RMS 3097.8 m, 1.000 of cells moved | generate 9253 ms
+## gate800
+KF region800 s12345 w1: collision 287 km, belt width 334 km (0.42 of the window), gate off
+MRB region800 s12345 w1: terrain land 0.301, land m p10 120 p50 480 p90 1434 p99 4124 max 7749 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9634 ms
+KF region800 s12345 k1: collision 287 km, belt width 334 km (0.42 of the window), gate off
+MRB region800 s12345 k1: terrain land 0.301, land m p10 120 p50 480 p90 1434 p99 4124 max 7749 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10990 ms
+KF region800 s31337 w1: collision 103 km, belt width 406 km (0.51 of the window), gate off
+MRB region800 s31337 w1: terrain land 0.302, land m p10 40 p50 478 p90 1071 p99 4167 max 6701 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7753 ms
+KF region800 s31337 k1: collision 103 km, belt width 406 km (0.51 of the window), gate off
+MRB region800 s31337 k1: terrain land 0.302, land m p10 40 p50 478 p90 1071 p99 4167 max 6701 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6812 ms
+KF region800 s4242 w1: collision 513 km, belt width 823 km (1.03 of the window), gate off
+MRB region800 s4242 w1: terrain land 0.302, land m p10 69 p50 351 p90 2333 p99 6405 max 7627 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6846 ms
+KF region800 s4242 k1: collision 513 km, belt width 823 km (1.03 of the window), gate off
+MRB region800 s4242 k1: terrain land 0.302, land m p10 69 p50 351 p90 2333 p99 6405 max 7627 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5683 ms
+KF region800 s810621 w1: collision 368 km, belt width 219 km (0.27 of the window), gate off
+MRB region800 s810621 w1: terrain land 0.304, land m p10 36 p50 240 p90 1030 p99 3634 max 6103 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6973 ms
+KF region800 s810621 k1: collision 368 km, belt width 219 km (0.27 of the window), gate off
+MRB region800 s810621 k1: terrain land 0.304, land m p10 36 p50 240 p90 1030 p99 3634 max 6103 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8228 ms
+KF region800 s71077345 w1: collision 241 km, belt width 664 km (0.83 of the window), gate off
+MRB region800 s71077345 w1: terrain land 0.301, land m p10 90 p50 559 p90 1814 p99 4561 max 6372 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8861 ms
+KF region800 s71077345 k1: collision 241 km, belt width 664 km (0.83 of the window), gate off
+MRB region800 s71077345 k1: terrain land 0.301, land m p10 90 p50 559 p90 1814 p99 4561 max 6372 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5490 ms
+KF region800 s1 w1: collision 312 km, belt width 431 km (0.54 of the window), gate off
+MRB region800 s1 w1: terrain land 0.300, land m p10 46 p50 495 p90 1822 p99 4807 max 6537 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6293 ms
+KF region800 s1 k1: collision 312 km, belt width 431 km (0.54 of the window), gate off
+MRB region800 s1 k1: terrain land 0.300, land m p10 46 p50 495 p90 1822 p99 4807 max 6537 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7054 ms
+KF region800 s2 w1: collision 47 km, belt width 468 km (0.58 of the window), gate off
+MRB region800 s2 w1: terrain land 0.303, land m p10 73 p50 431 p90 1379 p99 4866 max 6699 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 13128 ms
+KF region800 s2 k1: collision 47 km, belt width 468 km (0.58 of the window), gate off
+MRB region800 s2 k1: terrain land 0.303, land m p10 73 p50 431 p90 1379 p99 4866 max 6699 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6555 ms
+KF region800 s3 w1: collision 392 km, belt width 668 km (0.84 of the window), gate off
+MRB region800 s3 w1: terrain land 0.305, land m p10 57 p50 449 p90 1549 p99 3805 max 6483 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6385 ms
+KF region800 s3 k1: collision 392 km, belt width 668 km (0.84 of the window), gate off
+MRB region800 s3 k1: terrain land 0.305, land m p10 57 p50 449 p90 1549 p99 3805 max 6483 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5955 ms
+KF region800 s7 w1: collision 0 km, belt width - km (- of the window), gate off
+MRB region800 s7 w1: terrain land 0.303, land m p10 41 p50 273 p90 1418 p99 3834 max 5240 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 14017 ms
+KF region800 s7 k1: collision 0 km, belt width - km (- of the window), gate off
+MRB region800 s7 k1: terrain land 0.303, land m p10 41 p50 273 p90 1418 p99 3834 max 5240 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 16610 ms
+KF region800 s42 w1: collision 0 km, belt width - km (- of the window), gate off
+MRB region800 s42 w1: terrain land 0.301, land m p10 52 p50 494 p90 1348 p99 3538 max 6553 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 15105 ms
+KF region800 s42 k1: collision 0 km, belt width - km (- of the window), gate off
+MRB region800 s42 k1: terrain land 0.301, land m p10 52 p50 494 p90 1348 p99 3538 max 6553 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 17877 ms
+KF region800 s99 w1: collision 374 km, belt width 271 km (0.34 of the window), gate off
+MRB region800 s99 w1: terrain land 0.305, land m p10 28 p50 259 p90 1196 p99 4081 max 6283 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 12780 ms
+KF region800 s99 k1: collision 374 km, belt width 271 km (0.34 of the window), gate off
+MRB region800 s99 k1: terrain land 0.305, land m p10 28 p50 259 p90 1196 p99 4081 max 6283 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 23308 ms
+KF region800 s2024 w1: collision 0 km, belt width - km (- of the window), gate off
+MRB region800 s2024 w1: terrain land 0.302, land m p10 42 p50 490 p90 1302 p99 3234 max 5492 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 29162 ms
+KF region800 s2024 k1: collision 0 km, belt width - km (- of the window), gate off
+MRB region800 s2024 k1: terrain land 0.302, land m p10 42 p50 490 p90 1302 p99 3234 max 5492 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 36434 ms
+KF region800 s65537 w1: collision 0 km, belt width - km (- of the window), gate off
+MRB region800 s65537 w1: terrain land 0.301, land m p10 54 p50 466 p90 1673 p99 4641 max 6384 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 69947 ms
+KF region800 s65537 k1: collision 0 km, belt width - km (- of the window), gate off
+MRB region800 s65537 k1: terrain land 0.301, land m p10 54 p50 466 p90 1673 p99 4641 max 6384 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 21155 ms
+KF region800 s123456 w1: collision 532 km, belt width 240 km (0.30 of the window), gate on
+MRB region800 s123456 w1: terrain land 0.304, land m p10 43 p50 268 p90 993 p99 3497 max 5616 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 21226 ms
+KF region800 s123456 k1: collision 532 km, belt width 240 km (0.30 of the window), gate on
+MRB region800 s123456 k1: terrain land 0.304, land m p10 31 p50 524 p90 3710 p99 4416 max 5616 | vs first arm RMS 2293.6 m, 1.000 of cells moved | generate 13439 ms
+KF region800 s999 w1: collision 577 km, belt width 379 km (0.47 of the window), gate off
+MRB region800 s999 w1: terrain land 0.303, land m p10 89 p50 421 p90 1612 p99 4593 max 7871 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 14077 ms
+KF region800 s999 k1: collision 577 km, belt width 379 km (0.47 of the window), gate off
+MRB region800 s999 k1: terrain land 0.303, land m p10 89 p50 421 p90 1612 p99 4593 max 7871 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 16908 ms
+## gate1600
+KF region1600 s12345 w1: collision 651 km, belt width 400 km (0.25 of the window), gate on
+MRB region1600 s12345 w1: terrain land 0.304, land m p10 77 p50 427 p90 1031 p99 4744 max 7919 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 37338 ms
+KF region1600 s12345 k1: collision 651 km, belt width 400 km (0.25 of the window), gate on
+MRB region1600 s12345 k1: terrain land 0.312, land m p10 84 p50 492 p90 5378 p99 7258 max 9048 | vs first arm RMS 3582.5 m, 1.000 of cells moved | generate 88522 ms
+KF region1600 s31337 w1: collision 475 km, belt width 705 km (0.44 of the window), gate off
+MRB region1600 s31337 w1: terrain land 0.302, land m p10 40 p50 601 p90 1821 p99 5470 max 9138 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 97985 ms
+KF region1600 s31337 k1: collision 475 km, belt width 705 km (0.44 of the window), gate off
+MRB region1600 s31337 k1: terrain land 0.302, land m p10 40 p50 601 p90 1821 p99 5470 max 9138 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 15128 ms
+KF region1600 s4242 w1: collision 949 km, belt width 666 km (0.42 of the window), gate off
+MRB region1600 s4242 w1: terrain land 0.301, land m p10 58 p50 548 p90 1968 p99 5159 max 9706 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 26955 ms
+KF region1600 s4242 k1: collision 949 km, belt width 666 km (0.42 of the window), gate off
+MRB region1600 s4242 k1: terrain land 0.301, land m p10 58 p50 548 p90 1968 p99 5159 max 9706 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 27792 ms
+KF region1600 s810621 w1: collision 1094 km, belt width 322 km (0.20 of the window), gate on
+MRB region1600 s810621 w1: terrain land 0.303, land m p10 64 p50 290 p90 1298 p99 4505 max 7015 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 19243 ms
+KF region1600 s810621 k1: collision 1094 km, belt width 322 km (0.20 of the window), gate on
+MRB region1600 s810621 k1: terrain land 0.305, land m p10 44 p50 479 p90 4793 p99 5769 max 7400 | vs first arm RMS 3097.8 m, 1.000 of cells moved | generate 125292 ms
+KF region1600 s71077345 w1: collision 391 km, belt width 982 km (0.61 of the window), gate off
+MRB region1600 s71077345 w1: terrain land 0.301, land m p10 65 p50 512 p90 2010 p99 6011 max 8286 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 151713 ms
+KF region1600 s71077345 k1: collision 391 km, belt width 982 km (0.61 of the window), gate off
+MRB region1600 s71077345 k1: terrain land 0.301, land m p10 65 p50 512 p90 2010 p99 6011 max 8286 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 165275 ms
+KF region1600 s1 w1: collision 387 km, belt width 407 km (0.25 of the window), gate off
+MRB region1600 s1 w1: terrain land 0.301, land m p10 76 p50 539 p90 1922 p99 5719 max 8791 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 158801 ms
+KF region1600 s1 k1: collision 387 km, belt width 407 km (0.25 of the window), gate off
+MRB region1600 s1 k1: terrain land 0.301, land m p10 76 p50 539 p90 1922 p99 5719 max 8791 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 231634 ms
+KF region1600 s2 w1: collision 306 km, belt width 482 km (0.30 of the window), gate off
+MRB region1600 s2 w1: terrain land 0.302, land m p10 71 p50 450 p90 2298 p99 6803 max 9762 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 115600 ms
+KF region1600 s2 k1: collision 306 km, belt width 482 km (0.30 of the window), gate off
+MRB region1600 s2 k1: terrain land 0.302, land m p10 71 p50 450 p90 2298 p99 6803 max 9762 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 101293 ms
+KF region1600 s3 w1: collision 565 km, belt width 690 km (0.43 of the window), gate off
+MRB region1600 s3 w1: terrain land 0.302, land m p10 57 p50 556 p90 1568 p99 4009 max 7798 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 51973 ms
+KF region1600 s3 k1: collision 565 km, belt width 690 km (0.43 of the window), gate off
+MRB region1600 s3 k1: terrain land 0.302, land m p10 57 p50 556 p90 1568 p99 4009 max 7798 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 29816 ms
+KF region1600 s7 w1: collision 0 km, belt width - km (- of the window), gate off
+MRB region1600 s7 w1: terrain land 0.301, land m p10 63 p50 421 p90 1570 p99 4185 max 5539 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 12551 ms
+KF region1600 s7 k1: collision 0 km, belt width - km (- of the window), gate off
+MRB region1600 s7 k1: terrain land 0.301, land m p10 63 p50 421 p90 1570 p99 4185 max 5539 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5288 ms
+KF region1600 s42 w1: collision 0 km, belt width - km (- of the window), gate off
+MRB region1600 s42 w1: terrain land 0.301, land m p10 70 p50 489 p90 1399 p99 6128 max 10015 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5796 ms
+KF region1600 s42 k1: collision 0 km, belt width - km (- of the window), gate off
+MRB region1600 s42 k1: terrain land 0.301, land m p10 70 p50 489 p90 1399 p99 6128 max 10015 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 15379 ms
+KF region1600 s99 w1: collision 869 km, belt width 447 km (0.28 of the window), gate on
+MRB region1600 s99 w1: terrain land 0.301, land m p10 68 p50 518 p90 1791 p99 5072 max 9308 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 42802 ms
+KF region1600 s99 k1: collision 869 km, belt width 447 km (0.28 of the window), gate on
+MRB region1600 s99 k1: terrain land 0.303, land m p10 60 p50 538 p90 5370 p99 6959 max 9308 | vs first arm RMS 2270.6 m, 0.667 of cells moved | generate 51286 ms
+KF region1600 s2024 w1: collision 0 km, belt width - km (- of the window), gate off
+MRB region1600 s2024 w1: terrain land 0.302, land m p10 90 p50 577 p90 1601 p99 2485 max 8247 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 44289 ms
+KF region1600 s2024 k1: collision 0 km, belt width - km (- of the window), gate off
+MRB region1600 s2024 k1: terrain land 0.302, land m p10 90 p50 577 p90 1601 p99 2485 max 8247 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 244117 ms
+KF region1600 s65537 w1: collision 0 km, belt width - km (- of the window), gate off
+MRB region1600 s65537 w1: terrain land 0.302, land m p10 63 p50 494 p90 1485 p99 5487 max 7735 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 238187 ms
+KF region1600 s65537 k1: collision 0 km, belt width - km (- of the window), gate off
+MRB region1600 s65537 k1: terrain land 0.302, land m p10 63 p50 494 p90 1485 p99 5487 max 7735 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 208492 ms
+KF region1600 s123456 w1: collision 1059 km, belt width 283 km (0.18 of the window), gate on
+MRB region1600 s123456 w1: terrain land 0.303, land m p10 41 p50 248 p90 1064 p99 4079 max 6745 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 243243 ms
+KF region1600 s123456 k1: collision 1059 km, belt width 283 km (0.18 of the window), gate on
+MRB region1600 s123456 k1: terrain land 0.308, land m p10 60 p50 425 p90 4350 p99 5259 max 6811 | vs first arm RMS 2739.5 m, 1.000 of cells moved | generate 244417 ms
+KF region1600 s999 w1: collision 1143 km, belt width 447 km (0.28 of the window), gate on
+MRB region1600 s999 w1: terrain land 0.304, land m p10 53 p50 412 p90 1478 p99 5625 max 7964 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 141914 ms
+KF region1600 s999 k1: collision 1143 km, belt width 447 km (0.28 of the window), gate on
+MRB region1600 s999 k1: terrain land 0.307, land m p10 55 p50 587 p90 6226 p99 7293 max 8006 | vs first arm RMS 4435.2 m, 1.000 of cells moved | generate 67226 ms
+## forced-open calibration (temporary hook KFX_GATE_ALL, removed before the commit)
+KF region800 s810621 k1: collision 368 km, belt width 219 km (0.27 of the window), gate on
+MRB region800 s810621 k1: terrain land 0.303, land m p10 47 p50 469 p90 3590 p99 4958 max 6463 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 32821 ms
+KF region800 s99 k1: collision 374 km, belt width 271 km (0.34 of the window), gate on
+MRB region800 s99 k1: terrain land 0.305, land m p10 43 p50 1651 p90 4294 p99 5554 max 6718 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 62118 ms
+KF region1600 s1 k1: collision 387 km, belt width 407 km (0.25 of the window), gate on
+MRB region1600 s1 k1: terrain land 0.301, land m p10 76 p50 2910 p90 5330 p99 6956 max 8063 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 26979 ms
+KF region1600 s31337 k1: collision 475 km, belt width 705 km (0.44 of the window), gate on
+MRB region1600 s31337 k1: terrain land 0.302, land m p10 139 p50 2062 p90 4576 p99 6681 max 9057 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6253 ms
+## B13 experiments at 3 200 km (temporary hooks, removed): prot = KFX_PROTECT, crest = KFX_CREST=0.6, both, nh = hypsometry remap off
+### prot
+MRB region3200 s12345 k1: terrain land 0.304, land m p10 73 p50 440 p90 4319 p99 7748 max 8657 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5966 ms
+MRB region3200 s31337 k1: terrain land 0.302, land m p10 73 p50 747 p90 4853 p99 7033 max 10893 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7938 ms
+MRB region3200 s4242 k1: terrain land 0.303, land m p10 51 p50 561 p90 5931 p99 8181 max 10847 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6823 ms
+MRB region3200 s810621 k1: terrain land 0.305, land m p10 66 p50 421 p90 4775 p99 6427 max 7078 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 16343 ms
+MRB region3200 s71077345 k1: terrain land 0.304, land m p10 51 p50 620 p90 6905 p99 8157 max 8801 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9314 ms
+### crest
+MRB region3200 s12345 k1: terrain land 0.304, land m p10 88 p50 464 p90 3153 p99 7238 max 8842 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7230 ms
+MRB region3200 s31337 k1: terrain land 0.302, land m p10 55 p50 793 p90 4804 p99 6456 max 10878 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8724 ms
+MRB region3200 s4242 k1: terrain land 0.303, land m p10 58 p50 564 p90 5804 p99 8079 max 10847 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10396 ms
+MRB region3200 s810621 k1: terrain land 0.303, land m p10 76 p50 429 p90 4099 p99 6230 max 7070 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7949 ms
+MRB region3200 s71077345 k1: terrain land 0.304, land m p10 63 p50 598 p90 6629 p99 7973 max 8733 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 15781 ms
+### both
+MRB region3200 s12345 k1: terrain land 0.304, land m p10 88 p50 464 p90 2924 p99 7228 max 8842 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 12951 ms
+MRB region3200 s31337 k1: terrain land 0.302, land m p10 53 p50 776 p90 3870 p99 6329 max 10878 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 13297 ms
+MRB region3200 s4242 k1: terrain land 0.303, land m p10 60 p50 558 p90 5213 p99 8079 max 10847 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10294 ms
+MRB region3200 s810621 k1: terrain land 0.303, land m p10 77 p50 429 p90 4042 p99 6229 max 7070 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8455 ms
+MRB region3200 s71077345 k1: terrain land 0.304, land m p10 62 p50 596 p90 6438 p99 7915 max 8733 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 11009 ms
+### nh
+MRB region3200 s12345 w1+nh: terrain land 0.301, land m p10 115 p50 507 p90 1136 p99 3797 max 8648 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8799 ms
+MRB region3200 s12345 k1+nh: terrain land 0.303, land m p10 98 p50 521 p90 4451 p99 7752 max 8657 | vs first arm RMS 2359.3 m, 1.000 of cells moved | generate 9608 ms
+MRB region3200 s31337 w1+nh: terrain land 0.302, land m p10 111 p50 1153 p90 2511 p99 5550 max 10618 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8991 ms
+MRB region3200 s31337 k1+nh: terrain land 0.301, land m p10 263 p50 1720 p90 5717 p99 7125 max 10893 | vs first arm RMS 3324.9 m, 1.000 of cells moved | generate 8714 ms
+MRB region3200 s4242 w1+nh: terrain land 0.303, land m p10 79 p50 483 p90 1486 p99 5938 max 10847 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8463 ms
+MRB region3200 s4242 k1+nh: terrain land 0.303, land m p10 137 p50 1027 p90 6504 p99 8181 max 10847 | vs first arm RMS 4330.8 m, 1.000 of cells moved | generate 7097 ms
+MRB region3200 s810621 w1+nh: terrain land 0.303, land m p10 60 p50 312 p90 1235 p99 4839 max 7087 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7740 ms
+MRB region3200 s810621 k1+nh: terrain land 0.303, land m p10 77 p50 449 p90 4814 p99 6429 max 7078 | vs first arm RMS 3000.0 m, 1.000 of cells moved | generate 6098 ms
+MRB region3200 s71077345 w1+nh: terrain land 0.302, land m p10 107 p50 673 p90 1849 p99 6467 max 8882 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7022 ms
+MRB region3200 s71077345 k1+nh: terrain land 0.302, land m p10 153 p50 1163 p90 7076 p99 8177 max 8801 | vs first arm RMS 3636.1 m, 1.000 of cells moved | generate 11612 ms
+## coast_detail, this build: height digests and generate time (another process held about 12 cores; times not clean)
+COAST region800 s12345 k1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 69694 ms
+COAST region800 s31337 w1: land 0.3021, height digest 0x2322eff054b1a793 | generate 17994 ms
+COAST region800 s31337 k1: land 0.3021, height digest 0x2322eff054b1a793 | generate 24026 ms
+COAST region800 s4242 w1: land 0.3017, height digest 0xb41c0437e67eaa5b | generate 25155 ms
+COAST region800 s4242 k1: land 0.3017, height digest 0xb41c0437e67eaa5b | generate 19097 ms
+COAST region800 s810621 w1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 28047 ms
+COAST region800 s810621 k1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 13841 ms
+COAST region800 s71077345 w1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 5637 ms
+COAST region800 s71077345 k1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 5270 ms
+COAST region3200 s12345 w1: land 0.3018, height digest 0x5799fa5efc90f003 | generate 83174 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0x00430a83d515cd7e | generate 51821 ms
+COAST region3200 s31337 w1: land 0.3026, height digest 0xb1a16d4dbc1a917a | generate 16037 ms
+COAST region3200 s31337 k1: land 0.3023, height digest 0xd4e628d2d7f467cf | generate 16863 ms
+COAST region3200 s4242 w1: land 0.3034, height digest 0x3cd5e7c2326e0ce4 | generate 14904 ms
+COAST region3200 s4242 k1: land 0.3035, height digest 0x47d561852580999b | generate 20925 ms
+COAST region3200 s810621 w1: land 0.3039, height digest 0x3c4a15638ab146a8 | generate 24048 ms
+COAST region3200 s810621 k1: land 0.3046, height digest 0x79bf174edc374a9b | generate 15554 ms
+COAST region3200 s71077345 w1: land 0.3025, height digest 0x8f4b0d675fc7cacb | generate 16736 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0x03b29a0ab6733f0b | generate 37001 ms
+COAST world40k s12345 w1: land 0.3006, height digest 0xbaac6b3f6b4c48bb | generate 7944 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0x71a4a9f0a6feed95 | generate 42702 ms
+COAST world40k s31337 w1: land 0.3006, height digest 0x6172b76e41b3f330 | generate 36357 ms
+COAST world40k s31337 k1: land 0.3002, height digest 0x520193b97b6ef55f | generate 46435 ms
+COAST world40k s4242 w1: land 0.3024, height digest 0xa2c5d512918854aa | generate 8558 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0x970cf7af2c20fdff | generate 19264 ms
+COAST world40k s810621 w1: land 0.3002, height digest 0x5fdf3dea7faaf6e8 | generate 15609 ms
+COAST world40k s810621 k1: land 0.3002, height digest 0xf046797f21ed139e | generate 6390 ms
+COAST world40k s71077345 w1: land 0.3014, height digest 0x101b32588483cd7e | generate 17793 ms
+COAST world40k s71077345 k1: land 0.3005, height digest 0x07cfd90b2db969f7 | generate 12712 ms

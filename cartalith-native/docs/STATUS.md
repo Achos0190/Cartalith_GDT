@@ -1053,20 +1053,33 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
-### Mountain belts BR-2 and LB-2: zones in km, built, not switched on (2026-12-13)
+### Mountain belts BR-2 and LB-2: zones in km, on at 3 200 km and the planet, gated below (Ruling KF, 2026-12-13)
 
 - **What.** Owner Rulings KC D2 and KE. `cartalith_terrain::belt`: under World Structure, on a map with a planet frame
   (a BR-1 window or the planet), collision and ocean-continent margins drawn as zones in km instead of the stamps:
   foreland basin, fold belt, internal zone, core, retro slope and plateau (trench, forearc, arc on an ocean-continent
   margin), the upper plate from crust or push (cause C4), widths and slopes from convergence, obliquity, crust and
   LB-1's column (LB-2: salt, cover, a craton's arches). `belt::keep_coast` keeps the coast; section parameters spread
-  over 80 km. Switch `tect.belt_zones`, hidden, **off in the app too**: no world in the app moves.
-- **Measured** (five seeds; `cartalith-native/docs/evidence/mountain-belt-br2-2026-12-13/README.md`): on the planet
+  over 80 km. Switch `tect.belt_zones`, hidden, **on in the app since Ruling KF** (`params::defaults`; off in
+  `WorldParams::defaults` and for a save without the key).
+- **Ruling KF's gate** (`belt::belts_on`, a pure function of the map's geometry): always on for the planet and for
+  windows of 3 200 km and wider. Below that, on only where the traced margins hold at least 400 km of collision
+  (`KF_MARGIN_KM`) and the belt drawn there is at most a third of the window wide (`KF_WIDTH_SHARE`,
+  `belt::window_reading`); otherwise the stamps, byte-identical to the switch-off arm. On 15 seeds 1 of 15 windows
+  opens at 800 km (123456) and 5 of 15 at 1 600 km; the forced-open near misses filled their windows with high ground.
+  Height digests equal BR-2's (k1 at 3 200 km and the planet, w1 at 800 km); 9 named mutants red.
+  Evidence: `cartalith-native/docs/evidence/mountain-belt-kf-2026-12-13/README.md`.
+- **Measured** (five seeds; `cartalith-native/docs/evidence/mountain-belt-br2-2026-12-13/README.md`, re-measured with
+  the switch on in the KF evidence, identical at 3 200 km and the planet): on the planet
   B6 176 km, B7 34 m/km (5 of 5), LB-B2 0.58 (5 of 5), B13 land share and p50 5 of 5, coasts unchanged; at 3 200 km B6
   183 km but B7 66 m/km and land p50 +30 to +36 % on 4 of 5; at 800 km B6 106 km, B7 163 m/km, land p50 469-3 138 m against
   240-559 m (real belt windows 314-3 073 m), 4242's land share +0.0056. LB-B3 fails at every scale. Coasts in Earth's
   range at every scale. Switch-off arm byte-identical on 20 worlds; 16 named mutants red.
-- **Owed.** An owner ruling on the 800 km look (the README's section 4 lists four choices); LB-4 waits for it.
+  With KF: 800 km's one open window B6 288 km and B7 73 m/km; 1 600 km's B6 148 km and B7 105 m/km, and 12345's land
+  share +0.008 (its core closes a strait).
+- **Owed.** B13's land median at 3 200 km (+30 to +36 % on 4 of 5 seeds) is the belt's own land under Ruling IL's
+  quarter keep share, inside real belt windows' 224-1 006 m. The two fixes that need no ruling did not move it; three
+  choices for the owner are in the KF README's section 4. Inside the crest, x16 is a smooth snowfield (BR-3, BR-6).
 
 ### Belt lithology LB-1: the foreland column per margin segment (2026-12-13)
 

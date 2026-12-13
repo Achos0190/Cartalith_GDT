@@ -458,17 +458,28 @@ fn smooth_along_margin(cells: &[usize], raw: &[f64], inp: &BeltInputs) -> Vec<f6
         .collect()
 }
 
-/// **The belt field** (module doc): for each converging margin with continental crust on its upper plate, the
-/// cross-section of [`profile`] at each cell's signed distance from it, combined over margins by the larger
-/// magnitude. Returns the uplift in the orogeny field's units and each cell's zone. Collision and ocean-continent
-/// margins only; island arcs, rifts and transforms are left to `build_orogeny_field`.
-#[must_use]
-pub fn build_belt(inp: &BeltInputs) -> Belt {
-    let (gw, gh) = (inp.gw, inp.gh);
-    let n = gw * gh;
-    let mut uplift = vec![0f32; n];
-    let mut zones = vec![zone::NONE; n];
+/// One margin as [`build_belt`] draws it: a converging plate pair, which of the two is the upper plate, the unit
+/// normal from `a`'s centre toward `b`'s (on a world map, `b`'s copy nearest `a`), and the cross-section of each of its
+/// margin cells (`ids`, index order).
+struct Margin {
+    b: u16,
+    upper: u16,
+    lower: u16,
+    nx: f64,
+    ny: f64,
+    ids: Vec<usize>,
+    sections: Vec<Section>,
+}
 
+/// **The margins a belt is drawn on, and the scale its metres enter the orogeny field at** (the first half of
+/// [`build_belt`], shared with [`window_reading`] so the KF gate reads the very sections the belt would draw): every
+/// plate pair meeting at collision or ocean-continent cells and converging, with its upper plate and the section of each
+/// of its margin cells. The second value is `T_PER_CREST * amp_max / peak` (orogeny units per metre); no margins when
+/// no margin carries stress.
+///
+/// Must never: depend on anything but `inp` (the gate and the belt must see one set of margins).
+fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
+    let (gw, n) = (inp.gw, inp.gw * inp.gh);
     // Margin cells by plate pair, in index order (a BTreeMap, so the pairs run in one order on every run).
     let mut pairs: BTreeMap<(u16, u16), Vec<(usize, u16)>> = BTreeMap::new();
     for i in 0..n {
@@ -484,11 +495,12 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
     let amp_of = |cells: &[(usize, u16)]| cells.iter().map(|&(i, _)| (inp.stress[i] as f64).abs()).sum::<f64>() / cells.len().max(1) as f64;
     let amp_max = pairs.values().map(|c| amp_of(c)).fold(0.0f64, f64::max);
     if amp_max <= 0.0 {
-        return Belt { uplift, zone: zones };
+        return (Vec::new(), 0.0);
     }
     let peak = inp.peak_m.max(1.0);
     let t_scale = T_PER_CREST * amp_max / peak;
 
+    let mut out = Vec::new();
     for (&(a, b), cells) in &pairs {
         let (pa, pb) = (inp.plates[a as usize], near_copy(&inp.plates[a as usize], &inp.plates[b as usize], inp));
         let (c, sh, _, _) = stress_edge(&pa, &pb, inp.vel);
@@ -537,6 +549,23 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                 section(crest_m, v_cm, cos_obl, oc, factors_at(xk, yk, inp.seed), 0.75 * inp.trench_k * crest_m)
             })
             .collect();
+        out.push(Margin { b, upper, lower, nx, ny, ids, sections });
+    }
+    (out, t_scale)
+}
+
+/// **The belt field** (module doc): for each converging margin with continental crust on its upper plate, the
+/// cross-section of [`profile`] at each cell's signed distance from it, combined over margins by the larger
+/// magnitude. Returns the uplift in the orogeny field's units and each cell's zone. Collision and ocean-continent
+/// margins only; island arcs, rifts and transforms are left to `build_orogeny_field`.
+#[must_use]
+pub fn build_belt(inp: &BeltInputs) -> Belt {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let n = gw * gh;
+    let mut uplift = vec![0f32; n];
+    let mut zones = vec![zone::NONE; n];
+    let (margins, t_scale) = margins(inp);
+    for Margin { b, upper, lower, nx, ny, ids, sections } in margins {
         let slot: HashMap<usize, usize> = ids.iter().enumerate().map(|(k, &i)| (i, k)).collect();
         let reach = sections.iter().map(reach_km).fold(0.0f64, f64::max);
         let rc = (reach / inp.frame.cell_km).ceil() as usize + 1;
@@ -640,6 +669,95 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
         }
     }
     Belt { uplift: crate::gauss_blur(&uplift, SMOOTH_KM / inp.frame.cell_km, gw, gh, inp.world), zone: zones }
+}
+
+/// The window width, km, from which a map always draws its belts (owner Ruling KF, 2026-12-13: *"3200 km + planet
+/// only"*, then amended for narrower windows; [`belts_on`]). The ruling's number, not a judgement.
+pub const KF_ALWAYS_KM: f64 = 3200.0;
+/// Below [`KF_ALWAYS_KM`], the least collision margin, km along the traced margin line, a window must show for its
+/// belts to be drawn (Ruling KF's second amendment: *"new belts only where the map shows a wide enough stretch of
+/// collision margin"*). The coordinator's starting value, about one LB-1 segment (`foreland::SEGMENT_KM`, 460 km);
+/// a labelled judgement, calibrated on sheets (`docs/evidence/mountain-belt-kf-2026-12-13/README.md`).
+pub const KF_MARGIN_KM: f64 = 400.0;
+/// Below [`KF_ALWAYS_KM`], the widest belt, as a share of the window's width, that is drawn: a belt wider than this
+/// fills the window instead of crossing it (the BR-2 evidence's 800 km windows, section 4: 300-500 km belts turned
+/// most of the land to high ground). The coordinator's starting value; a labelled judgement, calibrated as
+/// [`KF_MARGIN_KM`].
+pub const KF_WIDTH_SHARE: f64 = 1.0 / 3.0;
+
+/// **A section's full width across strike, km**: the high ground from the pro-wedge's toe through the crest to the
+/// foot of the back slope (a collision: core, wedge, plateau, retro slope), or from the coast through the forearc
+/// and the arc to the retro-arc wedge's toe (an ocean-continent margin), blended by the section's ocean-continent
+/// share; a craton's foreland measured to its thick-skinned flank's toe. The foreland basin (a low) and the
+/// basement arches in front of the flank (separate bumps) are not counted: they do not make the band that reads as
+/// the belt. What [`belts_on`] compares with the window.
+fn full_width_km(s: &Section) -> f64 {
+    let fore = (1.0 - s.basement) * s.crest_m / s.fore_slope.max(1.0) + s.basement * s.crest_m / (BASEMENT_SLOPE_K * WEDGE_SLOPE_SHALE);
+    let collision = s.core_km + fore + s.plateau_km + s.crest_m / s.retro_slope.max(1.0);
+    let subduction = ARC_TRENCH_KM + s.core_km / 2.0 + s.plateau_km + fore;
+    (1.0 - s.oc) * collision + s.oc * subduction
+}
+
+/// What a map shows of its collision margins, for Ruling KF's gate ([`belts_on`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WindowReading {
+    /// The window's width, km: the full map's, whatever grid samples it (the New World preview's is coarser).
+    pub window_km: f64,
+    /// Collision margin inside the map, km: the traced margin lines' steps whose end lies on a collision cell, so a
+    /// margin that is part collision and part arc counts its collision part only (the tracer's per-line tag would
+    /// count all or none of it).
+    pub collision_km: f64,
+    /// The median of [`full_width_km`] over the collision cells' sections, km; `None` when no collision cell
+    /// belongs to a converging margin (no belt width exists to compare).
+    pub width_km: Option<f64>,
+}
+
+/// **Ruling KF's reading of a map**: how much collision margin it shows and how wide a belt it would draw there
+/// (see [`WindowReading`]). `polylines` is the map's traced margin graph (`trace_boundaries`, tagged or not);
+/// `window_km` the map's real width; the sections are the ones [`build_belt`] would draw ([`margins`]).
+#[must_use]
+pub fn window_reading(inp: &BeltInputs, polylines: &[crate::BoundaryPolyline], window_km: f64) -> WindowReading {
+    let gw = inp.gw;
+    let collision = |(x, y): (usize, usize)| inp.boundary_type[y * gw + x] == btype::COLLISION;
+    let cells: f64 = polylines
+        .iter()
+        .flat_map(|pl| pl.pts.windows(2))
+        .filter(|w| collision(w[1]))
+        // `sqrt` of the squared step, not `hypot`: `sqrt` is correctly rounded on every platform, so the same seed
+        // gives the same reading (and the same gate) on the desktop and on Android.
+        .map(|w| ((w[1].0 as f64 - w[0].0 as f64).powi(2) + (w[1].1 as f64 - w[0].1 as f64).powi(2)).sqrt())
+        .sum();
+    let mut widths: Vec<f64> = margins(inp)
+        .0
+        .iter()
+        .flat_map(|m| m.ids.iter().zip(&m.sections))
+        .filter(|&(&i, _)| inp.boundary_type[i] == btype::COLLISION)
+        .map(|(_, s)| full_width_km(s))
+        .collect();
+    let width_km = (!widths.is_empty()).then(|| {
+        let k = widths.len() / 2;
+        *widths.select_nth_unstable_by(k, f64::total_cmp).1
+    });
+    // `+ 0.0`: an empty sum is -0.0 in Rust, which would print as "-0 km".
+    WindowReading { window_km, collision_km: cells * inp.frame.cell_km + 0.0, width_km }
+}
+
+/// **Ruling KF: whether a map with a planet frame draws BR-2's belts** (owner, 2026-12-13, with both amendments).
+/// Always on the planet (a world map) and on windows of [`KF_ALWAYS_KM`] and wider. Below that, on only where the
+/// window shows at least [`KF_MARGIN_KM`] of collision margin and the belt drawn there is no wider than
+/// [`KF_WIDTH_SHARE`] of the window ([`window_reading`]); otherwise the map keeps `build_orogeny_field`'s stamps
+/// (until BR-3, when the owner is asked again). A pure function of the map's own geometry: no random draw, so one seed
+/// is always one world (the owner chose a rule over a seeded chance). `window_km` is the map's real width (the
+/// engine's, never `cell_km * gw` recomputed: on a coarse grid that product can land a hair under 3 200).
+///
+/// Must never: read anything but its arguments, or compute the reading where the size alone decides.
+#[must_use]
+pub fn belts_on(inp: &BeltInputs, polylines: &[crate::BoundaryPolyline], window_km: f64) -> bool {
+    if inp.world || window_km >= KF_ALWAYS_KM {
+        return true;
+    }
+    let r = window_reading(inp, polylines, window_km);
+    r.collision_km >= KF_MARGIN_KM && r.width_km.is_some_and(|w| w <= KF_WIDTH_SHARE * r.window_km)
 }
 
 /// A normalised convolution: `values` (zero where nothing reaches) blurred by `gauss_blur` at radius `r` cells and
@@ -904,6 +1022,96 @@ mod tests {
         let jump = row[..50].windows(2).map(|p| (p[1] - p[0]).abs()).fold(0.0f32, f32::max);
         assert!(jump < 0.4, "the step of 2 is spread: largest jump {jump}");
         assert!((row[2] - 1.0).abs() < 1e-3 && (row[48] - 3.0).abs() < 1e-3, "no sag at either end: {row:?}");
+    }
+
+    /// Protects: a section's full width across strike ([`full_width_km`], what Ruling KF's gate compares with the
+    /// window), as literals on the profile fixture: a collision is its 60 km core, the pro-wedge to its toe
+    /// (6000 / 34.9 = 171.92 km) and the back slope to its foot (6000 / 52.35 = 114.61 km), 346.53 km; a 100 km plateau
+    /// adds 100; an ocean-continent margin is the forearc and half the arc (160 + 30) plus the retro-arc wedge
+    /// (171.92), 361.92 km. MUTATION: dropping `s.crest_m / s.retro_slope.max(1.0)` takes 114.61 km off the collision.
+    #[test]
+    fn a_sections_full_width_runs_toe_to_foot() {
+        let s = sec();
+        assert!((full_width_km(&s) - 346.53).abs() < 0.01, "{}", full_width_km(&s));
+        let plateau = Section { plateau_km: 100.0, ..s };
+        assert!((full_width_km(&plateau) - 446.53).abs() < 0.01, "{}", full_width_km(&plateau));
+        let oc = Section { oc: 1.0, ..s };
+        assert!((full_width_km(&oc) - 361.92).abs() < 0.01, "{}", full_width_km(&oc));
+    }
+
+    /// Protects: Ruling KF's gate ([`belts_on`]): the planet and windows of 3 200 km and wider always draw the belts;
+    /// a narrower window only with at least 400 km of collision margin on its traced lines AND a belt no wider than a
+    /// third of it; and the reading counts collision steps only. On the two-plate fixture (10 km cells, an 800 km
+    /// window, a 590 km collision line, closing slowly enough for no plateau), a 6 km crest's belt is wider than
+    /// 800 / 3 km, so off; a 2 km crest's is narrower, so on; with a 300 km line, off; the same 6 km belt at 3 200 km or on the planet, on. MUTATIONS:
+    /// `KF_MARGIN_KM` 400 as 0 turns the 300 km case on; `KF_WIDTH_SHARE` as 1.0 the wide case; `KF_ALWAYS_KM` 3 200
+    /// as 1e9 turns the 3 200 km case off.
+    #[test]
+    fn the_kf_gate_reads_margin_length_and_belt_width() {
+        let (gw, gh) = (80usize, 60usize);
+        let plates = [
+            Plate { x: 20.0, y: 30.0, vx: 1.0, vy: 0.0, base: 0.8 },
+            Plate { x: 60.0, y: 30.0, vx: -0.2, vy: 0.0, base: 0.8 },
+        ];
+        let id: Vec<u16> = (0..gw * gh).map(|i| u16::from(i % gw >= 40)).collect();
+        let bt: Vec<u8> = (0..gw * gh).map(|i| if i % gw == 39 || i % gw == 40 { btype::COLLISION } else { btype::NONE }).collect();
+        let crust = vec![0.8f32; gw * gh];
+        let stress = vec![0.5f32; gw * gh];
+        let line = |rows: usize| crate::BoundaryPolyline {
+            pts: (0..rows).map(|y| (39usize, y)).collect(),
+            length: (rows - 1) as f64,
+            closed: false,
+            curvature: 0.0,
+            kind: btype::COLLISION,
+        };
+        let gate = |peak_m: f64, world: bool, rows: usize, window_km: f64| -> (bool, WindowReading) {
+            let inp = BeltInputs {
+                gw,
+                gh,
+                world,
+                frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+                seed: 12345,
+                plate_id: &id,
+                plates: &plates,
+                vel: 0.5,
+                cm_per_unit: 2.0,
+                crust: &crust,
+                boundary_type: &bt,
+                stress: &stress,
+                peak_m,
+                trench_k: 1.0,
+            };
+            let pl = [line(rows)];
+            (belts_on(&inp, &pl, window_km), window_reading(&inp, &pl, window_km))
+        };
+        let (on, r) = gate(6000.0, false, 60, 800.0);
+        assert!((r.collision_km - 590.0).abs() < 1e-9, "{r:?}");
+        assert!(!on && r.width_km.is_some_and(|w| w > 800.0 / 3.0), "a 6 km crest's belt fills an 800 km window: {r:?}");
+        let (on, r) = gate(2000.0, false, 60, 800.0);
+        assert!(on && r.width_km.is_some_and(|w| w <= 800.0 / 3.0), "a 2 km crest's belt crosses it: {r:?}");
+        let (on, r) = gate(2000.0, false, 31, 800.0);
+        assert!(!on && (r.collision_km - 300.0).abs() < 1e-9, "300 km of margin is too little: {r:?}");
+        assert!(gate(6000.0, false, 31, 3200.0).0, "3 200 km windows always draw their belts");
+        assert!(gate(6000.0, true, 31, 800.0).0, "the planet always draws its belts");
+        // A line with no collision cell under it: no margin, and the width is absent, not zero.
+        let none = [crate::BoundaryPolyline { pts: vec![(10, 0), (10, 1)], length: 1.0, closed: false, curvature: 0.0, kind: btype::NONE }];
+        let inp = BeltInputs {
+            gw,
+            gh,
+            world: false,
+            frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+            seed: 12345,
+            plate_id: &id,
+            plates: &plates,
+            vel: 2.0,
+            cm_per_unit: 2.0,
+            crust: &crust,
+            boundary_type: &vec![btype::NONE; gw * gh],
+            stress: &stress,
+            peak_m: 6000.0,
+            trench_k: 1.0,
+        };
+        assert_eq!(window_reading(&inp, &none, 800.0), WindowReading { window_km: 800.0, collision_km: 0.0, width_km: None });
     }
 
     /// Protects: on an ocean-continent margin the continent is the upper plate by its crust, whichever plate pushes
