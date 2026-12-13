@@ -141,6 +141,14 @@ var _frame := 0
 ## (Vector3i -> true), how many, and the levels they span.
 var drawn := {}
 var drawn_count := 0
+## 3D-5: the camera pose the last `_write()` drew with, which is the pose of the frame on screen: the camera's world
+## position in metres (x east, y up, z south), the focal length in physical px, and the top-down px per cell (0 in
+## perspective). `pose_serial` counts the writes, so `view3d_pick.gd` knows when its cached vertex heights are
+## stale. The picker evaluates the drawn surface at THIS pose, never at a camera input that arrived after the frame.
+var last_cam: Array = [0.0, 0.0, 0.0]
+var last_f_px := 0.0
+var last_ortho_ppc := 0.0
+var pose_serial := 0
 var level_min := -1
 var level_max := -1
 ## Tiles uploaded so far, and the last frame's selection time in ms.
@@ -840,6 +848,10 @@ func _write(out: Array, cam: Array, f_px: float, ortho_ppc: float) -> bool:
 	_mat.set_shader_parameter("f_px", f_px)
 	_mat.set_shader_parameter("ortho_ppc", ortho_ppc)
 	_mat.set_shader_parameter("debug_levels", debug_levels)
+	last_cam = [float(cam[0]), float(cam[1]), float(cam[2])]
+	last_f_px = f_px
+	last_ortho_ppc = ortho_ppc
+	pose_serial += 1
 	return sig != [drawn_count, level_min, level_max]
 
 ## **An upper bound of the drawn surface's height near `(x_m, z_m)`**, metres

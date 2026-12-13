@@ -127,7 +127,14 @@ uniform float drape_bias = -0.5;
 // the 3D light outright (3D-4's leg M measurement of a shade-free drape); 5
 // writes the relight factor as grey f / 2 and the pixels it calls water pure
 // blue (bar B7's seam measurement; the probe's sea mask), and 6 the same with
-// node borders magenta (where B7 looks for the seams).
+// node borders magenta (where B7 looks for the seams). **3D-5's picking truth** (bar B8,
+// `tools/view3d_pick_drive.gd`): 7, 8 and 9 write the fragment's WORLD x, z and y as a 24-bit
+// number in RGB (`enc24`; x and z as their index-space fraction of the world, y as metres over
+// `peak_m * exag`, lifted so a skirt's negative y reads), so the drive can read back, for any pixel, the surface point the GPU drew
+// there and compare it with the CPU ray's hit; 10 writes a ramp (the byte `x mod 256` at pixel
+// column x, on all three channels), from which the drive learns the framebuffer's byte-to-byte
+// transfer (the 8-bit readback is NOT the identity at low values: measured, bytes 4 5 5 5 5 7
+// for a steady climb) and inverts it when it decodes 7 to 9.
 uniform int debug_levels = 0;
 
 varying vec3 v_rel;
@@ -135,6 +142,8 @@ varying vec2 v_u;
 varying flat vec4 v_inst;
 // 0 on the surface, rising to 1 down a skirt (debug mode 3 only reads it).
 varying float v_skirt;
+// The drawn surface's height above the datum in metres at this vertex (skirt included), for debug mode 9.
+varying float v_wy;
 
 float metres(float h) {
 	return max((h - sea_level) / max(1.0 - sea_level, 1e-6) * peak_m, 0.0) * exag;
@@ -229,6 +238,7 @@ void vertex() {
 		y -= skirt_m;
 	}
 	v_rel = vec3(rel.x, yr, rel.y);
+	v_wy = y + cam_y;
 	v_skirt = skirt ? 1.0 : 0.0;
 	v_u = p;
 	v_inst = inst;
@@ -320,6 +330,18 @@ float light_of(vec3 nM, vec3 nm, vec3 w, vec3 s) {
 	return l;
 }
 
+// A number in [0, 1) as three bytes of a 24-bit integer, as RGB, for debug modes 7 to 9.
+// The value is laid into [0.25, 0.75) first: the framebuffer's 8-bit readback crushes the darkest bytes (a red
+// byte under about 8 reads back as 0, measured), so a value near 0 would lose its whole high byte; the drive
+// undoes the 0.25 + 0.5 v mapping.
+vec3 enc24(float v) {
+	float q = floor((0.25 + 0.5 * clamp(v, 0.0, 1.0)) * 16777216.0);
+	float r = floor(q / 65536.0);
+	float g = floor((q - r * 65536.0) / 256.0);
+	float b = q - r * 65536.0 - g * 256.0;
+	return vec3(r, g, b) / 255.0;
+}
+
 void fragment() {
 	vec4 inst = v_inst;
 	float k = mod(inst.w, 16.0);
@@ -382,6 +404,18 @@ void fragment() {
 	} else if (debug_levels == 5 || debug_levels == 6) {
 		vec2 e = min(v_u, 1.0 - v_u);
 		c = (debug_levels == 6 && min(e.x, e.y) < 0.004) ? vec3(1.0, 0.0, 1.0) : (sea_px ? vec3(0.0, 0.0, 1.0) : srgb_to_linear(vec3(relit_f * 0.5)));
+	}
+	if (debug_levels >= 7 && debug_levels <= 10) {
+		if (debug_levels == 7) {
+			c = enc24(idx.x);
+		} else if (debug_levels == 8) {
+			c = enc24(idx.y);
+		} else if (debug_levels == 9) {
+			// Negative below the datum (a skirt hangs there): lifted by 0.5 over 8 ranges, so -4 to +4 of `peak_m * exag`.
+			c = enc24(0.5 + v_wy / max(8.0 * peak_m * exag, 1e-6));
+		} else {
+			c = vec3(floor(mod(FRAGCOORD.x, 256.0)) / 255.0);
+		}
 	}
 	ALBEDO = c;
 }

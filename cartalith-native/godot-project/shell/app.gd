@@ -256,6 +256,13 @@ static func tool_word(id: String) -> String:
 func arm_tool(id: String) -> void:
 	if armed_tool == id:
 		return
+	## 3D-5 (`3D_VIEWPORT_SCOPE.md` §3.14): the 3D view does not edit the map, so a tool that does is refused here, at the
+	## root every palette cell, key, menu row and card row arms through, and the status line says why. The palette's
+	## cells carry the same reason as a tooltip (`_sync_tool_locks`), so the refusal is never the first the user hears.
+	if viewport != null and viewport.is_3d() and GlobalTools.tool_3d_reason(id) != "":
+		set_status("hint", "%s: %s" % [tool_word(id), GlobalTools.tool_3d_reason(id)], "warn")
+		_sync_tool_strip(armed_tool)
+		return
 	armed_tool = id
 	## Ruling EJ item 2 (MS-5): a tool armed FROM THE MAP (the fan, the strip, the context card) drops the phone
 	## sheet to peek so the map is clear to use it; one armed from the dock leaves the sheet where it is. The flag
@@ -495,6 +502,41 @@ func _sync_tool_strip(id: String) -> void:
 		for b in (row as Control).find_children("*", "Button", true, false):
 			if (b as Button).toggle_mode:
 				(b as Button).set_pressed_no_signal(String(b.get_meta(DccWidgets.TOOL_ID_META, "")) == id)
+	_sync_tool_locks()
+
+## 3D-5: while the 3D view shows, the palette cells of the tools that edit the 2D map are disabled and their tooltip
+## says why (`GlobalTools.tool_3d_reason`); leaving 3D restores them. Never touches a cell's pressed state.
+func _sync_tool_locks() -> void:
+	var in3d: bool = viewport != null and viewport.is_3d()
+	for row in [_tool_strip_row, _phone_tool_palette]:
+		if not is_instance_valid(row):
+			continue
+		for b in (row as Control).find_children("*", "Button", true, false):
+			var tid := String(b.get_meta(DccWidgets.TOOL_ID_META, ""))
+			if tid == "":
+				continue
+			var why := GlobalTools.tool_3d_reason(tid) if in3d else ""
+			var btn := b as Button
+			if why != "":
+				if not btn.has_meta("t3d_tip"):
+					btn.set_meta("t3d_tip", btn.tooltip_text)
+				btn.tooltip_text = "%s: %s" % [String(btn.get_meta("t3d_tip")), why]
+				btn.disabled = true
+				btn.add_theme_color_override("icon_disabled_color", DccTheme.c("text_ghost"))
+			elif btn.has_meta("t3d_tip"):
+				btn.tooltip_text = String(btn.get_meta("t3d_tip"))
+				btn.remove_meta("t3d_tip")
+				btn.disabled = false
+				btn.remove_theme_color_override("icon_disabled_color")
+
+## `viewport.view_mode_changed`: entering 3D disarms a tool 3D cannot run (back to Inspect), then locks the palette;
+## leaving 3D unlocks it.
+func _on_view_mode_changed(on: bool) -> void:
+	if on and GlobalTools.tool_3d_reason(armed_tool) != "":
+		var dropped := armed_tool
+		arm_tool("inspect")
+		set_status("hint", "%s released: %s" % [tool_word(dropped), GlobalTools.tool_3d_reason(dropped)], "warn")
+	_sync_tool_locks()
 
 ## Registers `handler(gx, gy)` as tool `id`'s map-click action. One handler per
 ## id; a later registration replaces the earlier one.
@@ -1733,6 +1775,16 @@ func _open_context_card_from_keyboard() -> void:
 	if context_broker == null or viewport == null or viewport.overlay == null:
 		return
 	var overlay = viewport.overlay
+	## 3D-5: in 3D the 2D overlay is hidden and sees no pointer, so the card opens where the 3D view's pointer is
+	## (its centre when it never moved), by the same ray pick a right click makes.
+	if viewport.is_3d():
+		var v3 = viewport.view3d()
+		var raw3: Dictionary = viewport.complete_context_3d(v3.context_request_at(v3.pointer_local(), "keyboard"))
+		if raw3.is_empty():
+			raw3 = viewport.complete_context_3d(v3.context_request_at(v3.size * 0.5, "keyboard"))
+		if not raw3.is_empty():
+			context_broker.resolve(raw3)
+		return
 	var req: Dictionary = overlay.request_at(overlay.last_mouse_pos(), "keyboard")
 	if req.is_empty():
 		req = overlay.request_at(overlay.size * 0.5, "keyboard")
@@ -3686,10 +3738,14 @@ func _wire_selection() -> void:
 	## still on the rail, and the popover's own footer points at them.
 	viewport.layers_button_pressed.connect(func(): layers_popover.open())
 	viewport.map_clicked.connect(_on_map_clicked)
+	viewport.view_mode_changed.connect(_on_view_mode_changed)
 	viewport.map_dragged.connect(_on_map_dragged)
 	viewport.map_released.connect(_on_map_released)
 	context_broker = ContextBroker.new(self)
 	viewport.overlay.set_context_pick_resolver(context_broker.engine_picks)
+	## 3D-5: the 3D view's context request takes the same engine picks and the same broker, and its marks follow Measure.
+	viewport.set_context_pick_3d(context_broker.engine_picks)
+	viewport.set_armed_tool_source(func() -> String: return armed_tool)
 	viewport.context_requested.connect(context_broker.resolve)
 	## Ruling EO: on touch a tap on an element shows its Move / Rename / Note / Delete chips (the card's own rows
 	## carrying a `tap` key); a long press still opens the full card. `element_chips.gd` has the whole story.

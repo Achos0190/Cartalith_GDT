@@ -895,3 +895,42 @@ static func _region_escape(app) -> void:
 	if btn != null:
 		btn.button_pressed = false
 	app.arm_tool("inspect")
+
+
+# -- 3D-5: what the 3D view will not do, and why --------------------------------
+
+## **The tools and card rows that are 2D-map edits, and the reason 3D gives for each** (`3D_VIEWPORT_SCOPE.md` §3.14's
+## "2D features in 3D" table; every unavailable control carries its reason, the `CommandIndex` convention). The first
+## three strings are the table's own; the fourth is the same thing for the tools that place something with a click.
+## Inspect and Measure work in 3D (a pick feeds them, `ViewportHost`'s `map_clicked`), so they are not listed.
+const REASON_3D_BRUSH := "Brushes paint on the 2D map; switch to 2D to edit."
+const REASON_3D_SELECT := "Selections are drawn on the 2D map."
+const REASON_3D_DRAG := "Drag places on the 2D map."
+const REASON_3D_PLACE := "Places are put down on the 2D map; switch to 2D to place."
+## Tool id -> reason. `colour_fill` is CARTO's colour paint (Ruling CN); `territory` is painted like a brush.
+const TOOLS_LOCKED_IN_3D := {
+	"sculpt": REASON_3D_BRUSH, "paint": REASON_3D_BRUSH, "colour_fill": REASON_3D_BRUSH,
+	"region": REASON_3D_SELECT, "territory": REASON_3D_SELECT, "territory_lasso": REASON_3D_SELECT,
+	"label": REASON_3D_DRAG, "icon": REASON_3D_DRAG, "poi": REASON_3D_DRAG, "move_element": REASON_3D_DRAG,
+	"settlement": REASON_3D_PLACE, "way": REASON_3D_PLACE, "route": REASON_3D_PLACE, "conflict": REASON_3D_PLACE,
+}
+
+## Why tool `id` cannot be armed while 3D shows, or "" when it can (an unlisted tool is allowed: the list is the
+## refusals, so a tool added later is not silently locked).
+static func tool_3d_reason(id: String) -> String:
+	return String(TOOLS_LOCKED_IN_3D.get(id, ""))
+
+## The card sections whose rows edit the map through a 2D tool, and the ids in other sections that arm one and then
+## act on the cell at once (so, with the arm refused, they would edit with no tool armed).
+const CARD_SECTIONS_LOCKED_IN_3D := ["place", "draft", "tool"]
+const CARD_ROWS_LOCKED_IN_3D := {"carto.region_start": REASON_3D_SELECT, "world.sculpt_here": REASON_3D_BRUSH}
+
+## The reason a context-card row is disabled in 3D, or "" when it stays as it is. Rows that only read (Info here,
+## Measure from here, Cross-section from here, a river's Select, notes) are untouched.
+static func row_3d_reason(row: Dictionary) -> String:
+	var id := String(row.get("id", ""))
+	if CARD_ROWS_LOCKED_IN_3D.has(id):
+		return String(CARD_ROWS_LOCKED_IN_3D[id])
+	if CARD_SECTIONS_LOCKED_IN_3D.has(String(row.get("section", ""))):
+		return REASON_3D_PLACE
+	return ""

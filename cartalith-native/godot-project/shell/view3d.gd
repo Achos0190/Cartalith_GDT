@@ -52,12 +52,22 @@ const View3DCamera := preload("res://shell/view3d_camera.gd")
 const View3DTerrain := preload("res://shell/view3d_terrain.gd")
 ## 3D-3's quadtree terrain for Standard and Full, preloaded for the same reason.
 const View3DQuadtree := preload("res://shell/view3d_quadtree.gd")
+## 3D-5's ray-terrain picker (Standard and Full), preloaded for the same reason.
+const View3DPick := preload("res://shell/view3d_pick.gd")
 
 ## The user asked to go back to the 2D map (the card's own button).
 signal exit_requested()
 ## The tier, the forced tier or the disclosure changed (a test finished, a
 ## force was applied or dropped). Menus and the navpad re-read their text here.
 signal state_changed()
+## 3D-5: a click on the terrain (a left press and release that travelled less than `CLICK_SLOP_PX`, or a touch tap), as the
+## map cell it landed on: the same `(gx, gy)` `map_overlay.gd`'s `map_clicked` carries (cell `s` is centred at `s + 0.5`),
+## so the armed tool's click handler needs no 3D knowledge. `ViewportHost` re-emits it as its own `map_clicked`.
+signal map_clicked(gx: float, gy: float)
+## 3D-5: the context gesture (a right click, a touch hold, the keyboard's Menu key) on the terrain, as the raw request
+## `{gx, gy, screen_pos, anchor, source, ppc}` that `ViewportHost` completes with the engine's picks and hands to the
+## context broker, which opens the same card the 2D map does.
+signal context_asked(req: Dictionary)
 
 ## **Ruling CT (owner, 2026-10-19):** the 3D view's vertical exaggeration
 ## defaults to true scale, 1.0x, not 2D's 3.4x relief default, which draws
@@ -81,6 +91,16 @@ const HEIGHT_STEP := 0.25
 const LIGHT_MIN := 0.0
 const LIGHT_MAX := 360.0
 const LIGHT_STEP := 5.0
+## A press that travels less than this many physical px by its release is a click, not a drag (labelled judgement:
+## `map_overlay.gd`'s own `_RMB_CLICK_SLOP`, 8 px, so the card opens on the same hand-tremor the 2D map forgives).
+const CLICK_SLOP_PX := 8.0
+## A touch that travels farther than this before it lifts is a pan, not a tap or a hold: `MapOverlay.TOUCH_SLOP`,
+## the 2D map's slop (28 px), which the host's one-finger pan test uses too.
+const TOUCH_SLOP_PX := 28.0
+## The touch hold's length, as the 2D map's (`map_overlay.gd`'s `_TOUCH_HOLD_MS` 500 on a tablet and
+## `_PHONE_TOUCH_HOLD_MS` 480 on a phone); a labelled copy because those are private there.
+const HOLD_MS_TABLET := 500
+const HOLD_MS_PHONE := 480
 
 ## Card geometry in dp (multiplied by `_unit` on touch). Labelled judgements
 ## read off the shell's own floating chips: a 12 dp inset (`NAVPAD_EDGE`'s
@@ -170,6 +190,24 @@ var _touches := {}
 var _pinch := {}
 ## The mouse drag in progress: the button held, or 0.
 var _drag_button := 0
+## 3D-5's click state. A mouse press is a click (or, on the right button, a context request) only if it travelled less
+## than `CLICK_SLOP_PX` physical px by its release; a one-finger touch is a tap if it did the same in under the hold time,
+## and a hold if it stayed put for `hold_ms()`. `_press_local` is the press in this control's own space.
+var _press_local := Vector2.ZERO
+var _press_travel := 0.0
+var _tap_ok := false
+var _tap_ms := 0
+var _hold: Timer = null
+## The pointer's last place in this control's space (a keyboard-opened card goes there), and whether it was ever seen.
+var _pointer := Vector2.ZERO
+var _pointer_seen := false
+## 3D-5: the picker for the quadtree tiers, made with the quadtree.
+var _picker: View3DPick = null
+var _picker_q: Object = null
+## The measure marks' layer: a child control above the terrain that draws `_marks_source`'s cells projected onto it.
+var _marks: Control = null
+var _marks_source := Callable()
+var _marks_drawn := false
 ## The camera's height above the drawn ground at the last frame, and how many
 ## clamp steps the last frame took: the acceptance probe's B4 readings.
 var last_hag := 0.0
@@ -223,6 +261,17 @@ func _ready() -> void:
 
 	_gate = View3DGate.new()
 	add_child(_gate)
+	## 3D-5: the measure marks' layer (above the terrain, below the card) and the touch hold's timer.
+	_marks = Control.new()
+	_marks.name = "Marks"
+	_marks.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_marks.draw.connect(_draw_marks)
+	add_child(_marks)
+	_hold = Timer.new()
+	_hold.one_shot = true
+	_hold.timeout.connect(_on_hold)
+	add_child(_hold)
 	_build_card()
 	_refresh()
 
@@ -799,6 +848,12 @@ func _process_quad(delta: float) -> void:
 	var ortho_ppc := _vcam.cell_m / maxf(_vcam.metres_per_px(vh), 1e-9) if _vcam.ortho else 0.0
 	if _quad.update(pos, _cam.get_frustum(), f_px, ortho_ppc, _bridge):
 		_refresh()
+	## 3D-5: the measure marks follow the camera, so they are re-projected every frame they exist.
+	if _marks != null and _marks_source.is_valid():
+		var mk: Dictionary = _marks_source.call()
+		if not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty() or _marks_drawn:
+			_marks_drawn = not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty()
+			_marks.queue_redraw()
 
 ## §3.9's input, on this node (it is `MOUSE_FILTER_STOP` and covers the map;
 ## the card and the navpad sit above it and take their own events first).
@@ -812,7 +867,24 @@ func _gui_input(event: InputEvent) -> void:
 		if t.pressed:
 			_touches[t.index] = t.position * f
 		else:
+			## A lone finger that lifts without having panned or waited out the hold is a tap (3D-5).
+			var tapped := _tap_ok and _touches.size() == 1 and _touches.has(t.index) and _hold != null and not _hold.is_stopped()
 			_touches.erase(t.index)
+			_hold.stop()
+			if tapped:
+				_emit_click(t.position)
+			_tap_ok = false
+		if t.pressed:
+			## The first finger starts a tap/hold; a second one ends it (it is a pinch, twist or tilt).
+			_tap_ok = _touches.size() == 1
+			_press_local = t.position
+			_press_travel = 0.0
+			_pointer = t.position
+			_pointer_seen = true
+			if _tap_ok:
+				_hold.start(float(hold_ms()) / 1000.0)
+			else:
+				_hold.stop()
 		## The two-finger baseline is taken as the second finger lands, not on
 		## the first drag after it: a first cut reset it here and lost the
 		## first event's share of a twist (17.5° of 20° in the tablet probe,
@@ -829,6 +901,10 @@ func _gui_input(event: InputEvent) -> void:
 		_touches[d.index] = d.position * f
 		if _touches.size() == 1:
 			_vcam.pan_px(d.position * f - prev, vh)
+			_press_travel += (d.position * f - prev).length()
+			if _press_travel > TOUCH_SLOP_PX:
+				_tap_ok = false
+				_hold.stop()
 		else:
 			_two_finger()
 		accept_event()
@@ -843,18 +919,166 @@ func _gui_input(event: InputEvent) -> void:
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_vcam.zoom(1.0 / ViewportHost.ZOOM_WHEEL_STEP)
 		elif mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
+			_pointer = mb.position
+			_pointer_seen = true
+			if mb.pressed:
+				_press_local = mb.position
+				_press_travel = 0.0
+			elif mb.button_index == _drag_button and _press_travel < CLICK_SLOP_PX:
+				## 3D-5: a press and release that did not drag is a click: the left button's is the armed tool's
+				## (Measure places a point), the right button's the context card. Whatever the 2D map's RMB-hold does
+				## (the cartwheel) has no 3D form; a held right click is still a card, never silence.
+				if mb.button_index == MOUSE_BUTTON_LEFT:
+					_emit_click(mb.position)
+				elif mb.button_index == MOUSE_BUTTON_RIGHT:
+					_emit_context(mb.position, "mouse")
 			_drag_button = mb.button_index if mb.pressed else 0
 		accept_event()
 	elif event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
+		if mm.device >= 0:
+			_pointer = mm.position
+			_pointer_seen = true
 		if mm.device < 0 or _drag_button == 0:
 			return
 		var rel := mm.relative * f
+		_press_travel += rel.length()
 		if _drag_button == MOUSE_BUTTON_RIGHT:
 			_vcam.orbit(-deg_to_rad(rel.x * ORBIT_DEG_PER_PX), deg_to_rad(rel.y * ORBIT_DEG_PER_PX))
 		else:
 			_vcam.pan_px(rel, vh)
 		accept_event()
+
+# -- 3D-5: picking and the read-only tools ----------------------------------------
+
+## The picker's own surface height at world (`x`, `z`) metres (NAN where no drawn node covers it). A probe seam for
+## `tools/view3d_pick_drive.gd`'s diagnostics; nothing in the shell calls it.
+func picker_height(x: float, z: float) -> float:
+	if _picker == null or _picker_q != _quad:
+		return NAN
+	return _picker.height_at(x, z)
+
+## **Ray-terrain picking** (§3.10, bar B8). `local` is a point in this control's own space (a mouse or touch position).
+## Casts the camera's ray through it onto the surface the last frame drew (`View3DPick`, the vertex shader's own
+## height law on the CPU) and answers `{gx, gy, x, y, z, t, ppc}`: the map cell coordinates (cell `s` centred at
+## `s + 0.5`, the 2D map's `gx`/`gy`), the point in metres, the distance along the ray, and the ground scale there
+## in screen px per cell. `{}` when nothing is drawn, the tier draws no quadtree (Basic: see `pick_note()`), or the
+## ray meets no terrain; never a made-up cell.
+func pick(local: Vector2) -> Dictionary:
+	if not draws_terrain() or not uses_quadtree() or _quad == null or int(_quad.pose_serial) == 0 or _sv == null:
+		return {}
+	if size.x <= 0.0 or size.y <= 0.0 or _sv.size.x <= 0:
+		return {}
+	if _picker == null or _picker_q != _quad:
+		_picker = View3DPick.new(_quad)
+		_picker_q = _quad
+	var spx := local * Vector2(_sv.size) / size
+	var o_rel := _cam.project_ray_origin(spx)
+	var d := _cam.project_ray_normal(spx)
+	var c: Array = _quad.last_cam
+	var hit := _picker.pick([float(c[0]) + o_rel.x, float(c[1]) + o_rel.y, float(c[2]) + o_rel.z], d)
+	if hit.is_empty():
+		return {}
+	var cell: float = _quad.cell_m()
+	var ppc: float = _quad.last_ortho_ppc
+	if ppc <= 0.0:
+		ppc = cell * _quad.last_f_px / maxf(cell, float(hit["t"]))
+	return {"gx": float(hit["x"]) / cell + 0.5, "gy": float(hit["z"]) / cell + 0.5, "x": hit["x"], "y": hit["y"],
+		"z": hit["z"], "t": hit["t"], "ppc": ppc}
+
+## Why `pick()` answers nothing at the current tier, for a status line; "" when it can. Basic's single displaced patch
+## (`view3d_terrain.gd`) mixes mip-filtered window and backdrop heights through a rim blend that has no CPU twin yet.
+func pick_note() -> String:
+	if not draws_terrain():
+		return "3D is not drawing terrain"
+	if not uses_quadtree():
+		return "Picking in 3D needs the Standard or Full tier; this device draws Basic"
+	return ""
+
+## The hold that opens the card on a touch, in ms (the 2D map's: 500 on a tablet, 480 on a phone).
+func hold_ms() -> int:
+	return HOLD_MS_TABLET if DccTheme.is_tablet() else HOLD_MS_PHONE
+
+## A left click or tap at `local`: the armed tool's click on the cell under it. Off the terrain (no cell) nothing is sent,
+## the 2D map's "no world coordinate, no click".
+func _emit_click(local: Vector2) -> void:
+	var h := pick(local)
+	if not h.is_empty():
+		map_clicked.emit(float(h["gx"]), float(h["gy"]))
+
+## A context gesture at `local` (`source`: "mouse", "touch" or "keyboard").
+func _emit_context(local: Vector2, source: String) -> void:
+	var req := context_request_at(local, source)
+	if not req.is_empty():
+		context_asked.emit(req)
+
+## The raw request for a context gesture at `local`, or `{}` where the ray meets no terrain. `anchor` is the point in
+## the viewport's own canvas space, where the card is placed.
+func context_request_at(local: Vector2, source: String) -> Dictionary:
+	var h := pick(local)
+	if h.is_empty():
+		return {}
+	return {"gx": h["gx"], "gy": h["gy"], "screen_pos": local, "anchor": get_global_transform_with_canvas() * local,
+		"source": source, "ppc": h["ppc"]}
+
+## The touch hold fired: still one finger, still within the slop. Opens the card there and consumes the finger's tap.
+func _on_hold() -> void:
+	if _tap_ok and _touches.size() == 1:
+		_tap_ok = false
+		_emit_context(_press_local, "touch")
+
+## The pointer's last place in this control's space, or the centre when it was never seen (the keyboard's card).
+func pointer_local() -> Vector2:
+	return _pointer if _pointer_seen else size * 0.5
+
+## The measure marks: `source` is a `Callable() -> {points: PackedVector2Array (cell coordinates), closed: bool}`, read
+## each frame; `{}` or no points draws nothing. Set by `ViewportHost.ensure_view3d()`, so this node knows no tool.
+func set_marks_source(source: Callable) -> void:
+	_marks_source = source
+
+## Where a point of the map is on this control, or `Vector2.INF` when it is off the frame, behind the camera or not
+## covered by a drawn node. `cell` is `(gx, gy)`; the point sits on the drawn surface (`View3DPick.height_at`).
+func project_cell(cell: Vector2) -> Vector2:
+	if _quad == null or _picker == null or _picker_q != _quad or int(_quad.pose_serial) == 0 or _cam == null:
+		return Vector2.INF
+	var cm: float = _quad.cell_m()
+	var x := (cell.x - 0.5) * cm
+	var z := (cell.y - 0.5) * cm
+	var y := _picker.height_at(x, z)
+	if is_nan(y):
+		return Vector2.INF
+	var c: Array = _quad.last_cam
+	var rel := Vector3(x - float(c[0]), y - float(c[1]), z - float(c[2]))
+	if _cam.is_position_behind(rel):
+		return Vector2.INF
+	return _cam.unproject_position(rel) * size / Vector2(_sv.size)
+
+func _draw_marks() -> void:
+	if not _marks_source.is_valid() or _quad == null:
+		return
+	var m: Dictionary = _marks_source.call()
+	var pts: PackedVector2Array = m.get("points", PackedVector2Array())
+	if pts.is_empty():
+		return
+	if _picker == null or _picker_q != _quad:
+		_picker = View3DPick.new(_quad)
+		_picker_q = _quad
+	var ink := DccTheme.c("accent")
+	var screen := PackedVector2Array()
+	for p in pts:
+		var s := project_cell(p)
+		screen.append(s)
+	var r := 5.0 * _unit
+	for i in screen.size():
+		if screen[i] == Vector2.INF:
+			continue
+		var j := i + 1
+		if j < screen.size() and screen[j] != Vector2.INF:
+			_marks.draw_line(screen[i], screen[j], ink, maxf(2.0, 2.0 * _unit))
+		_marks.draw_circle(screen[i], r + 1.5, Color(0, 0, 0, 0.6))
+		_marks.draw_circle(screen[i], r, ink)
+	if bool(m.get("closed", false)) and screen.size() > 2 and screen[0] != Vector2.INF and screen[-1] != Vector2.INF:
+		_marks.draw_line(screen[-1], screen[0], ink, maxf(2.0, 2.0 * _unit))
 
 ## Two fingers: pinch zooms about the pivot, twist turns, and the pair's
 ## centroid moving up or down tilts. Each reading is against the last event's.

@@ -2205,7 +2205,62 @@ func ensure_view3d() -> View3DScene:
 		## 3D-2: the engine, the generate guard and the 2D base map the
 		## backdrop drapes, read live so a regenerate's texture is the one used.
 		_view3d.bind_engine(_bridge, _engine_readable, func(): return map_view.texture)
+		## 3D-5: a click in 3D is the 2D map's click on the cell under the ray, and a context gesture the same card's
+		## request: both leave through the signals every consumer already listens to, under the same generate guard.
+		_view3d.map_clicked.connect(func(gx: float, gy: float):
+			if not _generating(): map_clicked.emit(gx, gy))
+		_view3d.context_asked.connect(func(req: Dictionary): _emit_context_3d(req))
+		_view3d.set_marks_source(_measure_marks_3d)
 	return _view3d
+
+## Completes a 3D context request (`View3D.context_request_at`) with the engine's picks and emits it as the 2D map's
+## own `context_requested`, so `ContextBroker.resolve` opens the same card (3D-5, `3D_VIEWPORT_SCOPE.md` §3.10, §3.14).
+## `{}` in, or a generate running, emits nothing. `hits` holds only what the drape carries: the rivers (their pick
+## is the engine's, `ContextBroker.engine_picks`); labels, icons, settlements, landmarks and ways are 2D overlay layers
+## that 3D-6 draws, so they are not pickable here and say so in `pick_3d_note()`.
+func _emit_context_3d(req: Dictionary) -> void:
+	var raw := complete_context_3d(req)
+	if not raw.is_empty() and not _generating():
+		context_requested.emit(raw)
+
+## `req` (View3D's raw request) plus the hit list and the overlay-local `screen_pos` the broker places a card from.
+func complete_context_3d(req: Dictionary) -> Dictionary:
+	if req.is_empty():
+		return {}
+	var raw := req.duplicate()
+	var hits: Array = []
+	if _context_pick_3d.is_valid() and not _generating():
+		for e in _context_pick_3d.call(float(req["gx"]), float(req["gy"]), float(req.get("ppc", 0.0)), 1.0):
+			if String((e as Dictionary).get("kind", "")) == "river":
+				## The 2D hit's own shape (`map_overlay.gd::_hit`): kind, id, distance, label when it has one.
+				var h := {"kind": "river", "id": int(e["id"]), "dist": 0.0}
+				if e.get("label") != null and String(e["label"]) != "":
+					h["label"] = String(e["label"])
+				hits.append(h)
+	raw["hits"] = hits
+	raw["view3d"] = true
+	raw["screen_pos"] = overlay.get_global_transform_with_canvas().affine_inverse() * Vector2(req["anchor"])
+	raw.erase("ppc")
+	return raw
+
+## The engine-pick resolver `app.gd` hands the overlay (`ContextBroker.engine_picks`), also used for a 3D request's rivers.
+var _context_pick_3d := Callable()
+
+func set_context_pick_3d(cb: Callable) -> void:
+	_context_pick_3d = cb
+
+## The measure tool's chain as the 3D view draws it (`View3D.set_marks_source`): the points while Measure is the armed
+## tool's, none otherwise; `closed` in Area mode. `GlobalTools` holds the chain (`measure_points()`).
+func _measure_marks_3d() -> Dictionary:
+	if _armed_tool_3d.call() != "measure":
+		return {}
+	return {"points": GlobalTools.measure_points(), "closed": GlobalTools.measure_mode() == "area"}
+
+## Which tool is armed, asked of the app (`app.gd` sets it); "" before it does. Keeps this node ignorant of the app.
+var _armed_tool_3d: Callable = func() -> String: return ""
+
+func set_armed_tool_source(cb: Callable) -> void:
+	_armed_tool_3d = cb
 
 ## **3D-1: switch the viewport between the 2D map and the 3D view**
 ## (`Window ▸ 3D view`, the navpad pill; `3D_VIEWPORT_SCOPE.md` §3.14). Entering

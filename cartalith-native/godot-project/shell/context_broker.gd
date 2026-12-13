@@ -264,7 +264,24 @@ func collect(req: Dictionary) -> Array:
 	rows.append_array(note_rows(req))
 	rows.append_array(ask_rows(req))
 	rows.append_array(bookmark_rows(req))
-	return merge(rows)
+	var merged := merge(rows)
+	## 3D-5: a request from the 3D view shows the same rows, with the ones that edit the map through a 2D tool disabled
+	## and their reason attached (`GlobalTools.row_3d_reason`); a read-only row is untouched.
+	if bool(req.get("view3d", false)):
+		_lock_for_3d(merged)
+	return merged
+
+
+## Disables, with a reason, every row (and child row) that is a 2D edit (`GlobalTools.row_3d_reason`). Mutates `rows`.
+func _lock_for_3d(rows: Array) -> void:
+	for r in rows:
+		var row: Dictionary = r
+		var why := GlobalTools.row_3d_reason(row)
+		if why != "":
+			row["enabled"] = false
+			row["reason"] = why
+		if row.has("children"):
+			_lock_for_3d(row["children"])
 
 
 ## The Note-tab logic instance the card's Note section asks (`ContextNote.card_rows`). It holds no frame: `resolve`,
