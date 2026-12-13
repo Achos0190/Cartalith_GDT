@@ -2933,3 +2933,9 @@ Owner report: *"By the river settlements that have their river close to a coast 
 After the Fable comparison (`cartalith-native/docs/evidence/timeline-mockup-compare-2026-12-12/`): (R1) the older rows above the ladder (transport, RECORDED chips, the second year track, DATE, "EVENTS none", layer pills; on the phone the play row and slider) are **folded into one slim row** above the ladder, so the ladder takes most of the strip as in the mockup; nothing is removed. (R5) the read-only consolidated document (L3) **hides its formatting toolbar**.
 
 Owner, 2026-12-12, after the build (`6a667516`): older sea lanes re-routing when a river port joins the network is **fine**; keep one shared lane network (no second routing pass).
+
+## Ruling KB: Longship range, multi-ridge belts, zoom step 3 (owner, 2026-12-13)
+
+1. **Longship party range: "Wider, 6–40"** (asked whether to keep the 12–30 built in `8805654d`). `LONGSHIP_PARTY_MIN` 6, `LONGSHIP_PARTY_MAX` 40.
+2. **Multi-ridge belts (MRB-2, `96dc7516`, held off; Q2):** shown before/after frames at x4 for an 800 km map and a 40 075 km world, the owner answered *"I'd like you to study real world maps because this doesn't look like anything."* So MRB-2 stays off; the next step is a study of real collisional mountain belts (relief, ridge count and spacing, belt width, how they read on real maps and DEMs) set against the port's frames, before any belt is switched on. Neither the reference's v2.36 shape nor a size gate is accepted as the answer yet.
+3. **Zoom step 3 (bake settled layers): "Build it anyway"**, though step 2 (`ec11fa81`) met the bar — for headroom on slower devices.
