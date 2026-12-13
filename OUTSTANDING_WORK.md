@@ -186,6 +186,6 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling KD (2026-12-13); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
 
-- **Belt lithology LD1-LD6** (`MOUNTAIN_BELT_REALISM_STUDY.md` §10.6, 2026-12-13): LD1 the mechanism (a random rock mix per plate, a foreland column per margin segment (recommended), or neither); LD2 how much of the margin length is detached on salt (recommended 0.3); LD3 evaporite as a twelfth rock type (recommended: not now); LD4 impacts (recommended: kept out); LD5 the rock column's belt widths in km (recommended: yes); LD6 salients and recesses (recommended: later).
+None open. (Belt lithology LD1-LD6 answered as Ruling KE, 2026-12-13.)
 
 (Mountain belts D1-D5 answered as Ruling KC, 2026-12-13; Ruling KB answered the Longship range and zoom step 3.)
