@@ -17,6 +17,9 @@ Each mutant names the bar it must break:
   other_diagonal  the patch quad is split on the other diagonal: a sub-triangle error only steep ground shows
   coarse_step     the march steps 50 vertices, not half of one: rays skip thin ridges
   swap_xz         the hit's gx and gy are taken from z and x: every feature click lands in the wrong cell
+  no_marks        the Measure chain is not drawn over the 3D view
+  no_tool_lock    `tool_3d_reason` answers "" for every tool: the palette and `arm_tool` lock nothing
+  no_card_lock    `row_3d_reason` answers "" for every row: the card's 2D-edit rows stay live
 """
 import argparse
 import os
@@ -33,11 +36,15 @@ MUTANTS = {
                       "func _surface(key: Vector3i, b: Array, x: float, z: float) -> float:\n",
                       "func _surface(key: Vector3i, b: Array, x: float, z: float) -> float:\n\treturn 0.0\n",
                       "orbit55_x4,orbit25_oblique"),
-    "other_diagonal": ("shell/view3d_pick.gd", "if fu + fv <= 1.0:", "if fu <= fv:", "orbit80_x16,peak_steep"),
+    "other_diagonal": ("shell/view3d_pick.gd", "if fu + fv <= 1.0:", "if fu <= fv:", "orbit55_x4,orbit80_x16,peak_steep"),
     "coarse_step": ("shell/view3d_pick.gd", "const STEP_VERTICES := 0.5", "const STEP_VERTICES := 50.0",
                     "orbit25_oblique,peak_steep"),
     "swap_xz": ("shell/view3d.gd", '"gx": float(hit["x"]) / cell + 0.5, "gy": float(hit["z"]) / cell + 0.5',
                 '"gx": float(hit["z"]) / cell + 0.5, "gy": float(hit["x"]) / cell + 0.5', "topdown_x4"),
+    "no_marks": ("shell/view3d.gd", "_marks.draw_circle(screen[i], r, ink)", "pass", "topdown_x4"),
+    "no_tool_lock": ("shell/global_tools.gd", 'return String(TOOLS_LOCKED_IN_3D.get(id, ""))', 'return ""', "topdown_x4"),
+    "no_card_lock": ("shell/global_tools.gd", "static func row_3d_reason(row: Dictionary) -> String:\n",
+                     "static func row_3d_reason(row: Dictionary) -> String:\n\treturn \"\"\n", "topdown_x4"),
 }
 
 
@@ -84,6 +91,7 @@ def main() -> int:
             continue
         target.write_bytes(text.replace(old, new).encode("utf-8"))
         log = drive(a.godot, a.dll, root, a.shell, poses, "mut_" + name, out)
+        (out / f"mut_{name}.log").write_text(log, encoding="utf-8")
         fails = [ln for ln in log.splitlines() if "P3D5|FAIL" in ln]
         red = len(fails) > 0
         print(f"MUTANT {name}: {'RED (killed)' if red else 'GREEN (SURVIVED)'}  {len(fails)} failing checks; first: "

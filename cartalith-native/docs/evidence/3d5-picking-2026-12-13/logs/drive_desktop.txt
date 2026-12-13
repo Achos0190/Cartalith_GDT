@@ -1,0 +1,105 @@
+P3D5|FORM|desktop canvas (1600.0, 900.0) touch=false
+P3D5|T|before fit crop (570, 440) saved
+P3D5|T|before x4 crop (570, 440) saved
+P3D5|T|before x16 crop (570, 440) saved
+P3D5|PASS|L: Sculpt armed in 2D
+P3D5|PASS|Window > 3D view reached the 3D view
+P3D5|PASS|L: entering 3D released the armed Sculpt tool (armed=inspect)
+P3D5|PASS|the tier draws the quadtree (tier 3)
+P3D5|PASS|calibration: a row with 256 terrain pixels exists
+P3D5|CAL|byte transfer learned from the ramp; largest correction 7 bytes
+P3D5|B8|topdown_x4|n=1000 within0.5px=1.0000 p50=0.000 p95=0.031 p99=0.125 max=0.232 misses=0  steep n=12 within0.5=1.0000  edge n=32 within0.5=1.0000
+P3D5|PASS|topdown_x4: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|topdown_x4: B8 -- 100.0 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|topdown_x4|height law: n=999 |gpu y - cpu y| p50=0.01 p95=0.92 p99=21.44 max=33.46 m
+P3D5|PASS|topdown_x4: the CPU height law matches the GPU's drawn y to p95 0.92 m (bar 8 m)
+P3D5|B8|topdown_x4|steep-targeted n=150 within0.5=1.0000 p95=0.000 max=0.156
+P3D5|PASS|topdown_x4: B8 on 150 steep-slope pixels (sampled where the surface climbs more than it runs): 100.0 % within 0.5 px
+P3D5|PASS|topdown_x4: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|PASS|topdown_x4: a click on settlement (176, 59) measured cell (176.38, 59.57), offset (-0.12, 0.07) cells (bar: within one cell)
+P3D5|COVER|at view point (25.5, 224.5) the topmost control is /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@103/@Control@102/@Control@140/View3D/@PanelContainer@12822/@VBoxContainer@12823/@VBoxContainer@12834 (VBoxContainer) rect [P: (394.0, 326.0), S: (436.0, 64.0)] filter 1; the view's rect [P: (370.0, 154.0), S: (950.0, 696.0)]
+P3D5|NOTE|topdown_x4: settlement (9, 47) lies under another control; skipped
+P3D5|PASS|topdown_x4: a click on settlement (176, 142) measured cell (176.38, 142.62), offset (-0.12, 0.12) cells (bar: within one cell)
+P3D5|PASS|topdown_x4: a click on settlement (187, 155) measured cell (187.45, 155.54), offset (-0.05, 0.04) cells (bar: within one cell)
+P3D5|PASS|topdown_x4: two picks measured a distance (true)
+P3D5|PASS|topdown_x4: the Measure chain is drawn over the 3D view (3 of 3 uncovered points on screen in the accent ink)
+P3D5|B8|orbit55_x4|n=1000 within0.5px=1.0000 p50=0.001 p95=0.025 p99=0.108 max=0.195 misses=0  steep n=6 within0.5=1.0000  edge n=80 within0.5=1.0000
+P3D5|PASS|orbit55_x4: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit55_x4: B8 -- 100.0 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit55_x4|height law: n=960 |gpu y - cpu y| p50=0.01 p95=1.77 p99=20.50 max=37.25 m
+P3D5|PASS|orbit55_x4: the CPU height law matches the GPU's drawn y to p95 1.77 m (bar 8 m)
+P3D5|B8|orbit55_x4|steep-targeted n=150 within0.5=1.0000 p95=0.024 max=0.102
+P3D5|PASS|orbit55_x4: B8 on 150 steep-slope pixels (sampled where the surface climbs more than it runs): 100.0 % within 0.5 px
+P3D5|PASS|orbit55_x4: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|PASS|orbit55_x4: a click on settlement (176, 59) measured cell (176.69, 59.32), offset (0.19, -0.18) cells (bar: within one cell)
+P3D5|COVER|at view point (164.5, 286.5) the topmost control is /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@103/@Control@102/@Control@140/View3D/@PanelContainer@12822/@VBoxContainer@12823/@HFlowContainer@12843 (HFlowContainer) rect [P: (394.0, 398.0), S: (436.0, 60.0)] filter 1; the view's rect [P: (370.0, 154.0), S: (950.0, 696.0)]
+P3D5|NOTE|orbit55_x4: settlement (9, 47) lies under another control; skipped
+P3D5|PASS|orbit55_x4: a click on settlement (176, 142) measured cell (176.43, 142.35), offset (-0.07, -0.15) cells (bar: within one cell)
+P3D5|PASS|orbit55_x4: a click on settlement (187, 155) measured cell (187.61, 155.59), offset (0.11, 0.09) cells (bar: within one cell)
+P3D5|PASS|orbit55_x4: two picks measured a distance (true)
+P3D5|PASS|orbit55_x4: the Measure chain is drawn over the 3D view (3 of 3 uncovered points on screen in the accent ink)
+P3D5|B8|orbit55_yaw135_x16|n=1000 within0.5px=0.9890 p50=0.001 p95=0.119 p99=0.668 max=1.012 misses=0  steep n=31 within0.5=0.9677  edge n=0 within0.5=1.0000
+P3D5|PASS|orbit55_yaw135_x16: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit55_yaw135_x16: B8 -- 98.9 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit55_yaw135_x16|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=0.09 p99=21.19 max=130.21 m
+P3D5|PASS|orbit55_yaw135_x16: the CPU height law matches the GPU's drawn y to p95 0.09 m (bar 8 m)
+P3D5|B8|orbit55_yaw135_x16|steep-targeted n=150 within0.5=0.9933 p95=0.206 max=0.988
+P3D5|PASS|orbit55_yaw135_x16: B8 on 150 steep-slope pixels (sampled where the surface climbs more than it runs): 99.3 % within 0.5 px
+P3D5|PASS|orbit55_yaw135_x16: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|B8|orbit25_oblique|n=1000 within0.5px=1.0000 p50=0.001 p95=0.068 p99=0.316 max=0.484 misses=0  steep n=0 within0.5=1.0000  edge n=25 within0.5=1.0000
+P3D5|PASS|orbit25_oblique: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit25_oblique: B8 -- 100.0 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit25_oblique|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=0.24 p99=16.95 max=38.47 m
+P3D5|PASS|orbit25_oblique: the CPU height law matches the GPU's drawn y to p95 0.24 m (bar 8 m)
+P3D5|PASS|orbit25_oblique: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|B8|orbit80_x16|n=1000 within0.5px=0.9880 p50=0.001 p95=0.105 p99=0.556 max=0.839 misses=0  steep n=59 within0.5=1.0000  edge n=0 within0.5=1.0000
+P3D5|PASS|orbit80_x16: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit80_x16: B8 -- 98.8 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit80_x16|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=3.80 p99=29.63 max=53.28 m
+P3D5|PASS|orbit80_x16: the CPU height law matches the GPU's drawn y to p95 3.80 m (bar 8 m)
+P3D5|B8|orbit80_x16|steep-targeted n=150 within0.5=0.9867 p95=0.076 max=0.608
+P3D5|PASS|orbit80_x16: B8 on 150 steep-slope pixels (sampled where the surface climbs more than it runs): 98.7 % within 0.5 px
+P3D5|PASS|orbit80_x16: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|B8|corner_edge|n=1000 within0.5px=1.0000 p50=0.001 p95=0.076 p99=0.340 max=0.478 misses=0  steep n=0 within0.5=1.0000  edge n=58 within0.5=1.0000
+P3D5|PASS|corner_edge: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|corner_edge: B8 -- 100.0 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|corner_edge|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=0.17 p99=21.18 max=30.56 m
+P3D5|PASS|corner_edge: the CPU height law matches the GPU's drawn y to p95 0.17 m (bar 8 m)
+P3D5|PASS|corner_edge: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|B8|peak_steep|n=1000 within0.5px=0.9980 p50=0.001 p95=0.090 p99=0.322 max=0.631 misses=0  steep n=1 within0.5=1.0000  edge n=33 within0.5=1.0000
+P3D5|PASS|peak_steep: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|peak_steep: B8 -- 99.8 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|peak_steep|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=5.94 p99=27.03 max=41.07 m
+P3D5|PASS|peak_steep: the CPU height law matches the GPU's drawn y to p95 5.94 m (bar 8 m)
+P3D5|PASS|peak_steep: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|COVER|at view point (17.0, 17.0) the topmost control is /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@103/@Control@102/@Control@140/View3D/@PanelContainer@12822 (PanelContainer) rect [P: (382.0, 128.0), S: (460.0, 304.0)] filter 0; the view's rect [P: (370.0, 116.0), S: (950.0, 734.0)]
+P3D5|COVER|at view point (26.0, 17.0) the topmost control is /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@103/@Control@102/@Control@140/View3D/@PanelContainer@12822 (PanelContainer) rect [P: (382.0, 128.0), S: (460.0, 304.0)] filter 0; the view's rect [P: (370.0, 116.0), S: (950.0, 734.0)]
+P3D5|COVER|at view point (35.0, 17.0) the topmost control is /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@103/@Control@102/@Control@140/View3D/@PanelContainer@12822 (PanelContainer) rect [P: (382.0, 128.0), S: (460.0, 304.0)] filter 0; the view's rect [P: (370.0, 116.0), S: (950.0, 734.0)]
+P3D5|COVER|at view point (44.0, 17.0) the topmost control is /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@103/@Control@102/@Control@140/View3D/@PanelContainer@12822 (PanelContainer) rect [P: (382.0, 128.0), S: (460.0, 304.0)] filter 0; the view's rect [P: (370.0, 116.0), S: (950.0, 734.0)]
+P3D5|PASS|plain: a right click opened a card request
+P3D5|PASS|plain: the card is on screen
+P3D5|PASS|plain: the request is the 3D view's (source mouse)
+P3D5|PASS|plain: the card is for the cell under the ray (128.2, 78.9)
+P3D5|PASS|plain: the hits are the 2D map's ([] vs [])
+P3D5|PASS|plain: the card's rows are the 2D card's rows (5)  -- 3D ["global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"] vs 2D ["global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"]
+P3D5|PASS|plain: 1 rows disabled in 3D, each with its reason; no other row differs from 2D
+P3D5|PASS|a clear terrain point on a river, where 3D and 2D both hit it, exists for the card ((485.0, 368.0))
+P3D5|PASS|river: a right click opened a card request
+P3D5|PASS|river: the card is on screen
+P3D5|PASS|river: the request is the 3D view's (source mouse)
+P3D5|PASS|river: the card is for the cell under the ray (129.7, 79.0)
+P3D5|PASS|river: the hits are the 2D map's (["river"] vs ["river"])
+P3D5|PASS|river: the card's rows are the 2D card's rows (8)  -- 3D ["world.river_inspect", "world.river_trace", "world.river_catchment", "global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"] vs 2D ["world.river_inspect", "world.river_trace", "world.river_catchment", "global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"]
+P3D5|PASS|river: 1 rows disabled in 3D, each with its reason; no other row differs from 2D
+P3D5|PASS|L: 3 palette cells of tools 3D cannot run are disabled with their reason in the tooltip  -- not locked: []
+P3D5|PASS|L: arming sculpt in 3D is refused
+P3D5|PASS|L: arming paint in 3D is refused
+P3D5|PASS|L: arming region in 3D is refused
+P3D5|PASS|L: arming label in 3D is refused
+P3D5|PASS|L: arming way in 3D is refused
+P3D5|PASS|L: arming settlement in 3D is refused
+P3D5|PASS|L: Measure still arms in 3D
+P3D5|T|after fit crop (570, 440) saved
+P3D5|T|after x4 crop (570, 440) saved
+P3D5|T|after x16 crop (570, 440) saved
+P3D5|DONE|PASS

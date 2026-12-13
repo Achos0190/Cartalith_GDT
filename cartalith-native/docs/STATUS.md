@@ -1374,13 +1374,16 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   readback, which is not the identity at low values: an uncorrected read put one red-byte unit, 1 556 m, into 37 % of
   the "truth"). 1 000 random terrain pixels at each of seven poses (top-down x4, orbit 55 degrees x4 and x16, 25 degrees,
   80 degrees x16, the mesh corner, a steep peak), reprojected error against the drawn surface, bar 95 % within 0.5 px:
-  RESULTS_B8
+  **met on all three forms, 0 misses at every pose.** Within 0.5 px, desktop / tablet / phone: top-down x4 100 / 100 /
+  100 %, orbit 55 x4 100 / 100 / 100, orbit 55 yaw 135 x16 98.9 / 98.8 / 99.5, 25 degrees 100 / 99.9 / 100, 80 degrees
+  x16 98.8 / 98.3 / 98.6, corner 100 / 100 / 100, peak 99.8 / 99.7 / 99.7; p95 at most 0.20 px, max 1.03 px. 150 pixels
+  aimed at steep ground per pose: 97.3-100 %. The CPU height law against the GPU's drawn y: p95 0.02-5.94 m (bar 8 m;
+  the `other_diagonal` mutant reads 9-19 m).
 - **Features and the card.** A real click on the pixel the GPU drew a settlement at measures its cell within one cell on
-  every form (offsets RESULTS_FEAT); two such picks measure a distance. The card is for the cell under the ray and its
-  rows equal the 2D card's for the same cell (a river card and a plain one on desktop and tablet; the river card on the
-  phone, whose sheet leaves little clear terrain); rows disabled in 3D each carry a reason and no other row differs.
-- **Mutants** (`tools/view3d_pick_mutants.py`, scratch copy): RESULTS_MUT.
-- **2D and cost.** The 2D map at fit, x4 and x16 is RESULTS_2D. The picker costs nothing until a pick: its boxes are
+  every form (offsets at most 0.19 cell on desktop and tablet, six clicks each, and 0.04 on the phone, four); two such picks measure a distance. The card is for the cell under the ray and its
+  rows equal the 2D card's for the same cell (a river card and a plain one on every form); rows disabled in 3D each carry a reason and no other row differs.
+- **Mutants** (`tools/view3d_pick_mutants.py`, scratch copy): 7 of 7 RED: `ignore_height`, `coarse_step`, `swap_xz`, `no_marks`, `no_tool_lock`, `other_diagonal` (killed by the height-law check) and `no_card_lock` (by the card's `locked >= 1` check). On the phone a chain point under the strip below the tab bar is skipped, not counted: that strip paints over the view but takes no click, which first read as a missing dot.
+- **2D and cost.** The 2D map at fit, x4 and x16 is unchanged: 0 differing pixels against `origin/main` and before 3D against after, desktop and tablet at every zoom and the phone at x16; the phone's fit and x4 differ only inside the rows of the 2D shell's hint toast in the before frame (12 441 and 16 906 px, 0 outside them). The picker costs nothing until a pick: its boxes are
   rebuilt on the first pick after the camera moves.
 - **Limits.** No hover read-out. Basic's patch is not picked. A spike narrower than half a vertex can be stepped over
   (`STEP_VERTICES`); a node's skirt counts as surface, as it is drawn. The finger hold was driven by injected

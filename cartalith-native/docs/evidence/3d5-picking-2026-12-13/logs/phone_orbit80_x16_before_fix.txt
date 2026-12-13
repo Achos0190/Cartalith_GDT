@@ -1,0 +1,60 @@
+P3D5|FORM|phone canvas (393.0, 852.0) touch=true
+P3D5|T|before fit crop (235, 511) saved
+P3D5|T|before x4 crop (235, 511) saved
+P3D5|T|before x16 crop (235, 511) saved
+P3D5|PASS|L: Sculpt armed in 2D
+P3D5|PASS|Window > 3D view reached the 3D view
+P3D5|PASS|L: entering 3D released the armed Sculpt tool (armed=inspect)
+P3D5|PASS|the tier draws the quadtree (tier 3)
+P3D5|PASS|calibration: a row with 256 terrain pixels exists
+P3D5|CAL|byte transfer learned from the ramp; largest correction 7 bytes
+P3D5|B8|orbit80_x16|n=1000 within0.5px=0.9940 p50=0.001 p95=0.085 p99=0.421 max=0.791 misses=0  steep n=74 within0.5=1.0000  edge n=0 within0.5=1.0000
+P3D5|PASS|orbit80_x16: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit80_x16: B8 -- 99.4 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit80_x16|height law: n=999 |gpu y - cpu y| p50=0.01 p95=0.07 p99=21.18 max=37.01 m
+P3D5|PASS|orbit80_x16: the CPU height law matches the GPU's drawn y to p95 0.07 m (bar 8 m)
+P3D5|B8|orbit80_x16|steep-targeted n=150 within0.5=1.0000 p95=0.074 max=0.429
+P3D5|PASS|orbit80_x16: B8 on 150 steep-slope pixels (sampled where the surface climbs more than it runs): 100.0 % within 0.5 px
+P3D5|PASS|orbit80_x16: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|PASS|orbit80_x16: a click on settlement (167, 108) measured cell (167.52, 108.48), offset (0.02, -0.02) cells (bar: within one cell)
+P3D5|COVER|at view point (112.5, 704.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158/@PanelContainer@14664 (PanelContainer) rect [P: (0.0, 675.0), S: (385.0, 52.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|orbit80_x16: settlement (164, 99) lies under another control; skipped
+P3D5|COVER|at view point (253.5, 397.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158/@PanelContainer@14620 (PanelContainer) rect [P: (0.0, 397.0), S: (385.0, 86.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|orbit80_x16: settlement (157, 74) lies under another control; skipped
+P3D5|COVER|at view point (224.5, 635.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158/@PanelContainer@14653 (PanelContainer) rect [P: (0.0, 622.0), S: (385.0, 52.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|orbit80_x16: settlement (167, 90) lies under another control; skipped
+P3D5|PASS|orbit80_x16: a click on settlement (177, 100) measured cell (177.54, 100.51), offset (0.04, 0.01) cells (bar: within one cell)
+P3D5|PASS|orbit80_x16: two picks measured a distance (true)
+P3D5|MARK|orbit80_x16: point (167.5214, 108.4807) at view (64.50005, 828.5) canvas (64.50005, 828.5) pixel (0.1333, 0.1137, 0.0824, 1.0) not accent
+P3D5|MARK|orbit80_x16: point (177.5366, 100.5073) at view (242.5, 838.4999) canvas (242.5, 838.4999) pixel (0.1333, 0.1137, 0.0824, 1.0) not accent
+P3D5|FAIL|orbit80_x16: the Measure chain is drawn over the 3D view (0 of 2 uncovered points on screen in the accent ink)
+P3D5|COVER|at view point (53.0, 8.0) the topmost control is /root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@53/@MarginContainer@47/@HBoxContainer@48/@Control@50 (Control) rect [P: (50.0, 0.0), S: (267.0, 28.0)] filter 0; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|COVER|at view point (62.0, 8.0) the topmost control is /root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@53/@MarginContainer@47/@HBoxContainer@48/@Control@50 (Control) rect [P: (50.0, 0.0), S: (267.0, 28.0)] filter 0; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|COVER|at view point (71.0, 8.0) the topmost control is /root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@53/@MarginContainer@47/@HBoxContainer@48/@Control@50 (Control) rect [P: (50.0, 0.0), S: (267.0, 28.0)] filter 0; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|PASS|plain: a held finger opened a card request
+P3D5|PASS|plain: the card is on screen
+P3D5|PASS|plain: the request is the 3D view's (source touch)
+P3D5|PASS|plain: the card is for the cell under the ray (121.8, 67.1)
+P3D5|PASS|plain: the hits are the 2D map's ([] vs [])
+P3D5|PASS|plain: the card's rows are the 2D card's rows (5)  -- 3D ["global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"] vs 2D ["global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"]
+P3D5|PASS|plain: 1 rows disabled in 3D, each with its reason; no other row differs from 2D
+P3D5|PASS|a clear terrain point on a river, where 3D and 2D both hit it, exists for the card ((206.0, 422.0))
+P3D5|PASS|river: a held finger opened a card request
+P3D5|PASS|river: the card is on screen
+P3D5|PASS|river: the request is the 3D view's (source touch)
+P3D5|PASS|river: the card is for the cell under the ray (129.6, 78.7)
+P3D5|PASS|river: the hits are the 2D map's (["river"] vs ["river"])
+P3D5|PASS|river: the card's rows are the 2D card's rows (8)  -- 3D ["world.river_inspect", "world.river_trace", "world.river_catchment", "global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"] vs 2D ["world.river_inspect", "world.river_trace", "world.river_catchment", "global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"]
+P3D5|PASS|river: 1 rows disabled in 3D, each with its reason; no other row differs from 2D
+P3D5|PASS|L: 3 palette cells of tools 3D cannot run are disabled with their reason in the tooltip  -- not locked: []
+P3D5|PASS|L: arming sculpt in 3D is refused
+P3D5|PASS|L: arming paint in 3D is refused
+P3D5|PASS|L: arming region in 3D is refused
+P3D5|PASS|L: arming label in 3D is refused
+P3D5|PASS|L: arming way in 3D is refused
+P3D5|PASS|L: arming settlement in 3D is refused
+P3D5|PASS|L: Measure still arms in 3D
+P3D5|T|after fit crop (235, 511) saved
+P3D5|T|after x4 crop (235, 511) saved
+P3D5|T|after x16 crop (235, 511) saved
+P3D5|DONE|FAIL: 1 check(s)

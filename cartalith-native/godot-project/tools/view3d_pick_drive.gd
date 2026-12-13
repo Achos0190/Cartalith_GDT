@@ -26,6 +26,7 @@ extends RefCounted
 ## Mutants: `tools/view3d_pick_mutants.py`.
 
 const SEED := 4242
+const HEIGHT_P95_M := 8.0
 var _ctx
 var _app
 var _vp
@@ -362,6 +363,7 @@ func _leg_b(tag: String, n: int) -> Dictionary:
 	var steep_errs: Array = []
 	var edge_errs: Array = []
 	var miss := 0
+	var herr: Array = []
 	var worst := 0
 	var tried := 0
 	var guard := 0
@@ -373,6 +375,10 @@ func _leg_b(tag: String, n: int) -> Dictionary:
 		if p == null:
 			continue
 		tried += 1
+		## The height law itself: the GPU's drawn y against the CPU twin's surface at the GPU's own x, z (metres).
+		var hc: float = _v.picker_height(p.x, p.z)
+		if not is_nan(hc):
+			herr.append(absf(p.y - hc))
 		var hit: Dictionary = _v.pick(_local_of_px(x, y))
 		var e := INF
 		if hit.is_empty():
@@ -426,6 +432,12 @@ func _leg_b(tag: String, n: int) -> Dictionary:
 		tag, errs.size(), s["w05"], s["p50"], s["p95"], s["p99"], s["max"], miss, steep_errs.size(), _stats(steep_errs)["w05"], edge_errs.size(), _stats(edge_errs)["w05"]])
 	_check(errs.size() >= int(n * 0.5), "%s: enough terrain pixels were sampled (%d of %d)" % [tag, errs.size(), n])
 	_check(float(s["w05"]) >= 0.95, "%s: B8 -- %.1f %% of picks within 0.5 screen px of the drawn surface (bar 95 %%)" % [tag, 100.0 * float(s["w05"])])
+	var hs := _stats(herr)
+	_l("B8|%s|height law: n=%d |gpu y - cpu y| p50=%.2f p95=%.2f p99=%.2f max=%.2f m" % [tag, herr.size(), hs["p50"], hs["p95"], hs["p99"], hs["max"]])
+	## 8 m is a labelled judgement between what the real picker measured at the p95 of the height law (0.1 to 5.9 m over
+	## seven poses on desktop) and what the other-diagonal mutant measured (9.2 to 18.7 m over three): screen px alone
+	## cannot see a sub-triangle height error on smooth ground, this can.
+	_check(hs["p95"] <= HEIGHT_P95_M, "%s: the CPU height law matches the GPU's drawn y to p95 %.2f m (bar %.0f m)" % [tag, hs["p95"], HEIGHT_P95_M])
 	if steep_extra.size() >= 20:
 		var se := _stats(steep_extra)
 		_l("B8|%s|steep-targeted n=%d within0.5=%.4f p95=%.3f max=%.3f" % [tag, steep_extra.size(), se["w05"], se["p95"], se["max"]])
@@ -493,6 +505,30 @@ func _clear_at(loc: Vector2) -> bool:
 	return top == _v
 
 
+## The topmost control DRAWN over `loc` (a point in the 3D view's space), whatever its mouse filter, or null when the
+## view's own pixels are what shows there. `_clear_at` asks who takes a click; this asks who paints the pixel, which is
+## a different question: the phone's strip under the tab bar is drawn over the full-height view but ignores the mouse,
+## so a point under it is "clear" for a click yet dimmed on the frame (found 2026-12-13, phone orbit80_x16: both chain
+## dots drawn at y 828 and 838, under that strip). Pre-order over the tree, counting only controls after the view's
+## own subtree (its ancestors are drawn before it) and only kinds that paint something; a bare Control or a layout
+## container paints nothing. One canvas layer is assumed, as in `_clear_at`. Must never count the view or its children
+## (the marks layer is one of them).
+func _drawn_over(loc: Vector2) -> Control:
+	var pt: Vector2 = _v.get_global_rect().position + loc
+	var top: Control = null
+	var after := false
+	for n in _app.find_children("*", "Control", true, false):
+		var c := n as Control
+		if c == _v or _v.is_ancestor_of(c):
+			after = true
+			continue
+		if not after or not c.is_visible_in_tree() or not c.get_global_rect().has_point(pt) or not _unclipped(c, pt):
+			continue
+		if c is Panel or c is PanelContainer or c is ColorRect or c is TextureRect or c is NinePatchRect or c is Label or c is BaseButton:
+			top = c
+	return top
+
+
 ## True when no ancestor of `c` that clips its children (a ScrollContainer always does) hides the point `pt`: a tall
 ## scrolled column reports a rect far past the strip it is cut to.
 static func _unclipped(c: Control, pt: Vector2) -> bool:
@@ -553,6 +589,42 @@ func _leg_f(tag: String) -> int:
 		var res: Dictionary = _app.bridge.measure_result()
 		var segs: Array = res.get("segments", [])
 		_check(not segs.is_empty() and float(segs[0].get("km", 0.0)) > 0.0, "%s: two picks measured a distance (%s)" % [tag, str(segs.size() > 0 and segs[0].get("km", "-"))])
+	if done >= 1:
+		## The chain is drawn over the 3D view: the accent-coloured dot of every point is on the frame where the point
+		## projects (canvas pixels: the view's own rect plus the local point).
+		await _frames(4)
+		var img: Image = _app.get_viewport().get_texture().get_image()
+		var ink: Color = DccTheme.c("accent")
+		var seen := 0
+		var counted := 0
+		var pts2 := GlobalTools.measure_points()
+		for p in pts2:
+			var lp: Vector2 = _v.project_cell(p)
+			if lp == Vector2.INF or not _clear_at(lp):
+				continue  ## a point the shell's own panel now covers (the reading dock opened) cannot show its dot
+			var over := _drawn_over(lp)
+			if over != null:
+				_l("NOTE|%s: chain point %s at view %s is drawn under %s (%s, mouse filter %d); not counted" % [tag, str(p), str(lp), str(over.get_path()), over.get_class(), over.mouse_filter])
+				continue
+			counted += 1
+			var cp: Vector2 = _v.get_global_rect().position + lp
+			var hit := false
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					var px := Vector2i(int(cp.x) + dx, int(cp.y) + dy)
+					if px.x >= 0 and px.y >= 0 and px.x < img.get_width() and px.y < img.get_height():
+						var c := img.get_pixel(px.x, px.y)
+						if absf(c.r - ink.r) + absf(c.g - ink.g) + absf(c.b - ink.b) < 0.12:
+							hit = true
+			if hit:
+				seen += 1
+			else:
+				_l("MARK|%s: point %s at view %s canvas %s pixel %s not accent" % [tag, str(p), str(lp), str(cp), str(img.get_pixel(clampi(int(cp.x), 0, img.get_width() - 1), clampi(int(cp.y), 0, img.get_height() - 1)))])
+		if counted == 0:
+			_l("NOTE|%s: every point of the chain lies under a shell panel; the drawn-dot check is skipped here" % tag)
+		else:
+			_check(seen == counted, "%s: the Measure chain is drawn over the 3D view (%d of %d uncovered points on screen in the accent ink)" % [tag, seen, counted])
+		await _ctx.capture("p3d5_measure_%s_%s" % [_form, tag])
 	GlobalTools._measure_escape(_app)
 	_app.arm_tool("inspect")
 	await _frames(12)
@@ -687,7 +759,9 @@ func _leg_c(tag: String, local: Vector2) -> void:
 						bad += 1
 				elif was_on != now_on:
 					bad += 1
-			_check(bad == 0, "%s: %d rows disabled in 3D, each with its reason; no other row differs from 2D" % [tag, locked])
+			## `locked >= 1` is what keeps this from passing vacuously: every world card carries "Sculpt here", a 2D edit,
+			## so a build that locks nothing finds 0 here and fails.
+			_check(bad == 0 and locked >= 1, "%s: %d rows disabled in 3D, each with its reason; no other row differs from 2D" % [tag, locked])
 		else:
 			_l("NOTE|%s: the 2D request at that cell carries a marker hit; row comparison skipped" % tag)
 	await _ctx.capture("p3d5_card_%s_%s" % [_form, tag])
@@ -699,7 +773,7 @@ func _close_card() -> void:
 	if DccTheme.is_phone():
 		var pm = _app.get("_phone_menu")
 		if pm != null and pm.peek_card_is_open():
-			pm.call("close_peek_card") if pm.has_method("close_peek_card") else null
+			pm.close()
 	else:
 		var c = _app.context_broker.card
 		if c != null and c.visible:

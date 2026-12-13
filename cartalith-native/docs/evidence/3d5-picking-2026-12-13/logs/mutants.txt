@@ -1,0 +1,12 @@
+MUTANT ignore_height: RED (killed)  6 failing checks; first: P3D5|FAIL|orbit55_x4: no ray missed a pixel the GPU drew terrain at (18 missed)
+MUTANT coarse_step: RED (killed)  1 failing checks; first: P3D5|FAIL|orbit25_oblique: no ray missed a pixel the GPU drew terrain at (1 missed)
+MUTANT swap_xz: RED (killed)  3 failing checks; first: P3D5|FAIL|topdown_x4: a click on settlement (176, 59) measured cell (59.57, 176.38), offset (-116.93, 116.88) cells (bar: within one cell)
+MUTANT no_tool_lock: RED (killed)  8 failing checks; first: P3D5|FAIL|L: entering 3D released the armed Sculpt tool (armed=sculpt)
+  mut3: P3D5|FAIL|plain: 0 rows disabled in 3D, each with its reason; no other row differs from 2D
+  mut3: P3D5|FAIL|river: 0 rows disabled in 3D, each with its reason; no other row differs from 2D
+  mut3: P3D5|DONE|FAIL: 2 check(s)
+  mut3: P3D5|FAIL|orbit55_x4: the CPU height law matches the GPU's drawn y to p95 18.68 m (bar 8 m)
+  mut3: P3D5|FAIL|orbit80_x16: the CPU height law matches the GPU's drawn y to p95 9.19 m (bar 8 m)
+  mut3: P3D5|FAIL|peak_steep: the CPU height law matches the GPU's drawn y to p95 9.74 m (bar 8 m)
+  mut3: P3D5|DONE|FAIL: 3 check(s)
+MUTANT no_marks: RED (killed)  1 failing checks; first: P3D5|FAIL|topdown_x4: the Measure chain is drawn over the 3D view (0 of 3 uncovered points on screen in the accent ink)

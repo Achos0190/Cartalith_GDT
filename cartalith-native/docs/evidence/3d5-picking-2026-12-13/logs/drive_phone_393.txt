@@ -1,0 +1,313 @@
+P3D5|FORM|phone canvas (393.0, 852.0) touch=true
+P3D5|T|before fit crop (235, 511) saved
+P3D5|T|before x4 crop (235, 511) saved
+P3D5|T|before x16 crop (235, 511) saved
+P3D5|PASS|L: Sculpt armed in 2D
+P3D5|PASS|Window > 3D view reached the 3D view
+P3D5|PASS|L: entering 3D released the armed Sculpt tool (armed=inspect)
+P3D5|PASS|the tier draws the quadtree (tier 3)
+P3D5|PASS|calibration: a row with 256 terrain pixels exists
+P3D5|CAL|byte transfer learned from the ramp; largest correction 7 bytes
+P3D5|B8|topdown_x4|n=1000 within0.5px=1.0000 p50=0.000 p95=0.019 p99=0.156 max=0.187 misses=0  steep n=18 within0.5=1.0000  edge n=26 within0.5=1.0000
+P3D5|PASS|topdown_x4: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|topdown_x4: B8 -- 100.0 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|topdown_x4|height law: n=999 |gpu y - cpu y| p50=0.01 p95=1.17 p99=24.49 max=58.79 m
+P3D5|PASS|topdown_x4: the CPU height law matches the GPU's drawn y to p95 1.17 m (bar 8 m)
+P3D5|B8|topdown_x4|steep-targeted n=150 within0.5=1.0000 p95=0.019 max=0.219
+P3D5|PASS|topdown_x4: B8 on 150 steep-slope pixels (sampled where the surface climbs more than it runs): 100.0 % within 0.5 px
+P3D5|PASS|topdown_x4: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|COVER|at view point (378.5, 227.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158/@PanelContainer@14592 (PanelContainer) rect [P: (0.0, 187.0), S: (385.0, 69.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|topdown_x4: settlement (173, 30) lies under another control; skipped
+P3D5|COVER|at view point (38.5, 731.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158/@PanelContainer@14671 (PanelContainer) rect [P: (0.0, 728.0), S: (385.0, 52.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|topdown_x4: settlement (88, 156) lies under another control; skipped
+P3D5|COVER|at view point (370.5, 139.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158/@PanelContainer@14585 (PanelContainer) rect [P: (0.0, 117.0), S: (385.0, 69.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|topdown_x4: settlement (171, 8) lies under another control; skipped
+P3D5|COVER|at view point (150.5, 243.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158/@PanelContainer@14592 (PanelContainer) rect [P: (0.0, 187.0), S: (385.0, 69.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|topdown_x4: settlement (116, 34) lies under another control; skipped
+P3D5|COVER|at view point (378.5, 595.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158 (VBoxContainer) rect [P: (0.0, 85.0), S: (385.0, 1193.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|topdown_x4: settlement (173, 122) lies under another control; skipped
+P3D5|COVER|at view point (206.5, 215.5) the topmost control is /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159/@VBoxContainer@158/@PanelContainer@14592 (PanelContainer) rect [P: (0.0, 187.0), S: (385.0, 69.0)] filter 1; the view's rect [P: (0.0, 0.0), S: (393.0, 852.0)]
+P3D5|NOTE|topdown_x4: settlement (130, 27) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (85, 126) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (90, 141) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (91, 147) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (105, 27) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (107, 3) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (111, 141) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (171, 14) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (131, 12) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (118, 152) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (164, 134) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (174, 153) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (158, 11) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (168, 153) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (93, 53) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (158, 110) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (167, 108) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (166, 142) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (172, 51) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (164, 99) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (91, 134) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (105, 131) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (102, 37) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (167, 69) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (95, 40) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (83, 52) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (119, 101) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (157, 74) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (85, 44) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (106, 123) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (83, 17) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (162, 153) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (167, 90) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (90, 20) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (119, 159) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (120, 18) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (81, 144) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (109, 32) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (115, 22) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (81, 28) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (94, 7) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (165, 114) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (113, 8) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (112, 115) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (144, 109) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (84, 35) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (154, 5) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (82, 5) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (170, 23) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (115, 108) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (154, 104) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (143, 4) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (174, 115) lies under another control; skipped
+P3D5|NOTE|topdown_x4: settlement (165, 122) lies under another control; skipped
+P3D5|B8|orbit55_x4|n=1000 within0.5px=1.0000 p50=0.001 p95=0.026 p99=0.130 max=0.184 misses=0  steep n=9 within0.5=1.0000  edge n=49 within0.5=1.0000
+P3D5|PASS|orbit55_x4: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit55_x4: B8 -- 100.0 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit55_x4|height law: n=956 |gpu y - cpu y| p50=0.01 p95=0.39 p99=22.79 max=53.23 m
+P3D5|PASS|orbit55_x4: the CPU height law matches the GPU's drawn y to p95 0.39 m (bar 8 m)
+P3D5|B8|orbit55_x4|steep-targeted n=147 within0.5=1.0000 p95=0.024 max=0.171
+P3D5|PASS|orbit55_x4: B8 on 147 steep-slope pixels (sampled where the surface climbs more than it runs): 100.0 % within 0.5 px
+P3D5|PASS|orbit55_x4: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|NOTE|orbit55_x4: settlement (176, 59) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (176, 142) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (173, 30) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (74, 38) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (88, 156) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (176, 130) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (171, 8) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (78, 123) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (75, 32) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (192, 42) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (116, 34) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (173, 122) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (130, 27) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (182, 11) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (85, 126) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (90, 141) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (72, 19) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (176, 46) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (185, 35) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (73, 116) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (187, 23) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (73, 48) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (91, 147) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (105, 27) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (107, 3) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (68, 7) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (111, 141) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (171, 14) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (180, 155) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (192, 1) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (70, 13) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (131, 12) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (118, 152) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (164, 134) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (199, 8) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (174, 153) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (158, 11) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (168, 153) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (93, 53) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (158, 110) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (167, 108) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (166, 142) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (172, 51) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (164, 99) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (191, 56) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (91, 134) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (73, 25) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (105, 131) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (183, 123) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (102, 37) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (167, 69) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (177, 22) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (189, 14) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (95, 40) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (83, 52) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (119, 101) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (157, 74) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (176, 37) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (85, 44) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (106, 123) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (83, 17) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (162, 153) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (167, 90) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (77, 135) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (90, 20) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (119, 159) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (120, 18) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (81, 144) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (109, 32) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (115, 22) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (177, 100) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (81, 28) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (94, 7) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (165, 114) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (113, 8) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (187, 47) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (112, 115) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (144, 109) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (84, 35) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (154, 5) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (82, 5) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (73, 148) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (170, 23) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (115, 108) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (154, 104) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (143, 4) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (174, 115) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (184, 132) lies under another control; skipped
+P3D5|NOTE|orbit55_x4: settlement (165, 122) lies under another control; skipped
+P3D5|B8|orbit55_yaw135_x16|n=1000 within0.5px=0.9950 p50=0.001 p95=0.080 p99=0.415 max=0.647 misses=0  steep n=32 within0.5=0.9688  edge n=0 within0.5=1.0000
+P3D5|PASS|orbit55_yaw135_x16: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit55_yaw135_x16: B8 -- 99.5 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit55_yaw135_x16|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=0.07 p99=24.64 max=107.78 m
+P3D5|PASS|orbit55_yaw135_x16: the CPU height law matches the GPU's drawn y to p95 0.07 m (bar 8 m)
+P3D5|B8|orbit55_yaw135_x16|steep-targeted n=150 within0.5=0.9733 p95=0.253 max=0.820
+P3D5|PASS|orbit55_yaw135_x16: B8 on 150 steep-slope pixels (sampled where the surface climbs more than it runs): 97.3 % within 0.5 px
+P3D5|PASS|orbit55_yaw135_x16: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|NOTE|orbit55_yaw135_x16: settlement (105, 131) lies under another control; skipped
+P3D5|NOTE|orbit55_yaw135_x16: settlement (119, 101) lies under another control; skipped
+P3D5|NOTE|orbit55_yaw135_x16: settlement (106, 123) lies under another control; skipped
+P3D5|NOTE|orbit55_yaw135_x16: settlement (112, 115) lies under another control; skipped
+P3D5|NOTE|orbit55_yaw135_x16: settlement (115, 108) lies under another control; skipped
+P3D5|B8|orbit25_oblique|n=1000 within0.5px=1.0000 p50=0.001 p95=0.057 p99=0.223 max=0.447 misses=0  steep n=0 within0.5=1.0000  edge n=24 within0.5=1.0000
+P3D5|PASS|orbit25_oblique: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit25_oblique: B8 -- 100.0 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit25_oblique|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=0.05 p99=12.32 max=49.41 m
+P3D5|PASS|orbit25_oblique: the CPU height law matches the GPU's drawn y to p95 0.05 m (bar 8 m)
+P3D5|PASS|orbit25_oblique: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|NOTE|orbit25_oblique: settlement (176, 59) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (176, 142) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (247, 141) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (210, 138) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (176, 130) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (185, 141) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (239, 140) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (230, 118) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (205, 119) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (230, 125) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (197, 133) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (173, 122) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (240, 128) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (236, 146) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (195, 139) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (200, 124) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (202, 151) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (196, 149) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (253, 119) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (209, 158) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (248, 105) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (73, 48) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (217, 158) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (244, 122) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (244, 116) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (93, 53) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (244, 152) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (218, 124) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (251, 150) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (229, 105) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (207, 146) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (216, 137) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (215, 149) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (219, 144) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (183, 123) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (203, 140) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (224, 126) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (214, 118) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (167, 69) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (83, 52) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (119, 101) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (157, 74) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (85, 44) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (218, 106) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (241, 96) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (165, 114) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (115, 108) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (188, 116) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (211, 132) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (174, 115) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (203, 134) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (165, 122) lies under another control; skipped
+P3D5|NOTE|orbit25_oblique: settlement (192, 106) lies under another control; skipped
+P3D5|B8|orbit80_x16|n=1000 within0.5px=0.9860 p50=0.001 p95=0.096 p99=0.583 max=0.776 misses=0  steep n=69 within0.5=0.9710  edge n=0 within0.5=1.0000
+P3D5|PASS|orbit80_x16: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|orbit80_x16: B8 -- 98.6 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|orbit80_x16|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=0.17 p99=28.75 max=180.01 m
+P3D5|PASS|orbit80_x16: the CPU height law matches the GPU's drawn y to p95 0.17 m (bar 8 m)
+P3D5|B8|orbit80_x16|steep-targeted n=150 within0.5=0.9933 p95=0.111 max=0.601
+P3D5|PASS|orbit80_x16: B8 on 150 steep-slope pixels (sampled where the surface climbs more than it runs): 99.3 % within 0.5 px
+P3D5|PASS|orbit80_x16: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|PASS|orbit80_x16: a click on settlement (167, 108) measured cell (167.52, 108.48), offset (0.02, -0.02) cells (bar: within one cell)
+P3D5|NOTE|orbit80_x16: settlement (164, 99) lies under another control; skipped
+P3D5|NOTE|orbit80_x16: settlement (157, 74) lies under another control; skipped
+P3D5|NOTE|orbit80_x16: settlement (167, 90) lies under another control; skipped
+P3D5|PASS|orbit80_x16: a click on settlement (177, 100) measured cell (177.54, 100.51), offset (0.04, 0.01) cells (bar: within one cell)
+P3D5|PASS|orbit80_x16: two picks measured a distance (true)
+P3D5|NOTE|orbit80_x16: chain point (167.5214, 108.4807) at view (64.50005, 828.5) is drawn under /root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@118/@ColorRect@116 (ColorRect, mouse filter 2); not counted
+P3D5|NOTE|orbit80_x16: chain point (177.5366, 100.5073) at view (242.5, 838.4999) is drawn under /root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@118/@ColorRect@116 (ColorRect, mouse filter 2); not counted
+P3D5|NOTE|orbit80_x16: every point of the chain lies under a shell panel; the drawn-dot check is skipped here
+P3D5|B8|corner_edge|n=1000 within0.5px=1.0000 p50=0.001 p95=0.074 p99=0.236 max=0.396 misses=0  steep n=0 within0.5=1.0000  edge n=57 within0.5=1.0000
+P3D5|PASS|corner_edge: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|corner_edge: B8 -- 100.0 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|corner_edge|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=0.02 p99=21.19 max=29.68 m
+P3D5|PASS|corner_edge: the CPU height law matches the GPU's drawn y to p95 0.02 m (bar 8 m)
+P3D5|PASS|corner_edge: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|B8|peak_steep|n=1000 within0.5px=0.9970 p50=0.001 p95=0.109 p99=0.356 max=0.680 misses=0  steep n=0 within0.5=1.0000  edge n=38 within0.5=1.0000
+P3D5|PASS|peak_steep: enough terrain pixels were sampled (1000 of 1000)
+P3D5|PASS|peak_steep: B8 -- 99.7 % of picks within 0.5 screen px of the drawn surface (bar 95 %)
+P3D5|B8|peak_steep|height law: n=1000 |gpu y - cpu y| p50=0.01 p95=4.22 p99=25.12 max=60.88 m
+P3D5|PASS|peak_steep: the CPU height law matches the GPU's drawn y to p95 4.22 m (bar 8 m)
+P3D5|PASS|peak_steep: no ray missed a pixel the GPU drew terrain at (0 missed)
+P3D5|PASS|peak_steep: a click on settlement (230, 59) measured cell (230.52, 59.49), offset (0.02, -0.01) cells (bar: within one cell)
+P3D5|PASS|peak_steep: a click on settlement (243, 51) measured cell (243.47, 51.46), offset (-0.03, -0.04) cells (bar: within one cell)
+P3D5|NOTE|peak_steep: settlement (230, 99) lies under another control; skipped
+P3D5|PASS|peak_steep: two picks measured a distance (true)
+P3D5|PASS|peak_steep: the Measure chain is drawn over the 3D view (2 of 2 uncovered points on screen in the accent ink)
+P3D5|PASS|plain: a held finger opened a card request
+P3D5|PASS|plain: the card is on screen
+P3D5|PASS|plain: the request is the 3D view's (source touch)
+P3D5|PASS|plain: the card is for the cell under the ray (121.8, 67.1)
+P3D5|PASS|plain: the hits are the 2D map's ([] vs [])
+P3D5|PASS|plain: the card's rows are the 2D card's rows (5)  -- 3D ["global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"] vs 2D ["global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"]
+P3D5|PASS|plain: 1 rows disabled in 3D, each with its reason; no other row differs from 2D
+P3D5|PASS|a clear terrain point on a river, where 3D and 2D both hit it, exists for the card ((206.0, 422.0))
+P3D5|PASS|river: a held finger opened a card request
+P3D5|PASS|river: the card is on screen
+P3D5|PASS|river: the request is the 3D view's (source touch)
+P3D5|PASS|river: the card is for the cell under the ray (129.6, 78.7)
+P3D5|PASS|river: the hits are the 2D map's (["river"] vs ["river"])
+P3D5|PASS|river: the card's rows are the 2D card's rows (8)  -- 3D ["world.river_inspect", "world.river_trace", "world.river_catchment", "global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"] vs 2D ["world.river_inspect", "world.river_trace", "world.river_catchment", "global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"]
+P3D5|PASS|river: 1 rows disabled in 3D, each with its reason; no other row differs from 2D
+P3D5|PASS|L: 3 palette cells of tools 3D cannot run are disabled with their reason in the tooltip  -- not locked: []
+P3D5|PASS|L: arming sculpt in 3D is refused
+P3D5|PASS|L: arming paint in 3D is refused
+P3D5|PASS|L: arming region in 3D is refused
+P3D5|PASS|L: arming label in 3D is refused
+P3D5|PASS|L: arming way in 3D is refused
+P3D5|PASS|L: arming settlement in 3D is refused
+P3D5|PASS|L: Measure still arms in 3D
+P3D5|T|after fit crop (235, 511) saved
+P3D5|T|after x4 crop (235, 511) saved
+P3D5|T|after x16 crop (235, 511) saved
+P3D5|DONE|PASS
