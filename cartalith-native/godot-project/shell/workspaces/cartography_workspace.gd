@@ -2450,9 +2450,13 @@ func _prompt_label_name(gx: float, gy: float) -> void:
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 12)
 	var edit := LineEdit.new()
-	edit.placeholder_text = "Region name"
+	## The placeholder names the same role as the title (6T and Pad device passes 2026-12-12: the title read
+	## "New settlement label" over a field saying "Region name", a leftover from when every new label was a region).
+	edit.placeholder_text = "%s name" % role_name
 	edit.custom_minimum_size = Vector2(260, 0)
-	margin.add_child(edit)
+	var create := func():
+		_create_label(gx, gy, edit.text)
+		dlg.queue_free()
 	## Borderless on a phone means no title bar, so the role this label is about
 	## to be created in -- the whole point of the header above -- would vanish
 	## exactly where it matters most.
@@ -2462,14 +2466,23 @@ func _prompt_label_name(gx: float, gy: float) -> void:
 		dlg.add_child(col)
 		DccWidgets.phone_head(col, dlg.title, "")
 		col.add_child(margin)
-		margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		## **Create sits under the field, at the top of the sheet, not in the dialog's bottom bar** (6T device pass
+		## 2026-12-12, frame `s45_place.jpg`: the bottom bar's Create was cut by the keyboard). The bar is placed
+		## above the keyboard height the shell polls (`DccWidgets.phone_present`), and on the 6T's SwiftKey that
+		## reading fell short of the drawn keyboard; a button under the field never reaches the keyboard's half of
+		## the screen whatever the reading. The field keeps its natural height instead of filling the sheet. The
+		## bar's own OK stays the `confirmed` route for code, only hidden.
+		var stack := VBoxContainer.new()
+		stack.add_theme_constant_override("separation", 12)
+		margin.add_child(stack)
+		stack.add_child(edit)
+		DccWidgets.action(stack, "Create", create, true).name = "LabelPromptCreate"
+		dlg.get_ok_button().visible = false
 	else:
+		margin.add_child(edit)
 		dlg.add_child(margin)
 	app.add_child(dlg)
 
-	var create := func():
-		_create_label(gx, gy, edit.text)
-		dlg.queue_free()
 	edit.text_submitted.connect(func(_t: String): create.call())
 	dlg.confirmed.connect(create)
 	dlg.canceled.connect(func(): dlg.queue_free())

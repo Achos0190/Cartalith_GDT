@@ -1125,6 +1125,49 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   each by its own named check. No Rust changed. What the comparison left is routed in `OUTSTANDING_WORK.md`
   (Timeline and story).
 
+### Small UI defects from the 2026-12-12 device passes (2026-12-13)
+
+Eight defects from the 6T and Pad passes (`device-6t-2026-12-12/README.md`, `device-pad-2026-12-12/README.md` "Second
+pass"), each reproduced in the real windowed shell before it was changed. Shell only; no Rust. Evidence, before and
+after frames and the three drive logs: `cartalith-native/docs/evidence/ui-defects-2026-12-13/`.
+
+- **New World keeps the old width (D1).** `menus.gd::_reset_all_params` now also calls
+  `NewWorldDialog.reset_size_to_defaults()` (Province 800 km, 14 plates, 2K, the region aspect). `_update_extent_state`
+  puts the region aspect back when REGION is chosen while the aspect still reads 2:1, the one aspect that exists only
+  for a whole world. The Pad's 2:1 extent was **stale state** left by an earlier WORLD pick, not an intended default:
+  `ASPECT_DEFAULT_INDEX` is the region aspect, and the dialog opened 2:1 only because the chip change never reset it.
+- **The phone dock's seed can now be edited (D2).** `world_workspace.gd`'s phone readout is a `PhoneSeedInput` spin box
+  that writes into New World's seed (`_on_phone_seed_typed`). Desktop and tablet keep the seed in File ▸ New world, as
+  designed. `_eh1_probe.gd` reads the new box.
+- **New settlement label (D3).** The placeholder names the role (`"%s name" % role_name`, was "Region name" always). On
+  the phone, Create sits under the field (`LabelPromptCreate`) instead of in the bottom bar, so the keyboard no longer
+  covers it. Enter and `confirmed` still create the label.
+- **The older-rules card overlapped the top bar (D4).** `app.gd::_place_bank_offer` on the phone keeps the card below
+  `phone_content_insets()`'s top.
+- **Map width dropdown, black rectangle (D5).** `DccWidgets.style_popup` draws no shadow on the phone
+  (`shadow_size` 0). On this PC the shadow is a soft dark band; the 6T drew it solid black. Desktop and tablet keep it.
+- **Recent worlds lists a missing file (D6).** Choice: **remove on pick, not prune at build.** The row stays listed and
+  dimmed, as before, with a tooltip saying that choosing it removes it. `menus.gd::_on_recent_world` then forgets the
+  path and says so in the status line (and a toast on the phone). Nothing on disk is touched, and nothing disappears
+  without the user seeing it: a world on a drive that is unplugged for now is not lost at the next launch.
+- **Quick bar Customise, white on pale tan (D7).** Godot 4.7's ItemList draws a row that is selected and under the
+  pointer with `font_hovered_selected_color` and the `hovered_selected*` styleboxes. Those were left at the default
+  theme's white, and on touch the pointer stays on the row just tapped. `quick_bar_window.gd` sets them to the selected
+  row's tokens, and `dcc_shell.gd::_THEME_COLOR_OVERRIDES` now also recolours `font_selected_color`,
+  `font_hovered_color` and `font_hovered_selected_color` on a palette switch. Measured on the light palette: 1.11:1
+  before, 14.48:1 (Catalogue) and 14.85:1 (Pins) after, with the pointer on and off the row.
+- **Pipeline status rows, one word a line on the tablet (D8).** The "(no dials of its own -- see gap note above)" note
+  for stages 09 and 10 moved from the state label onto its own row under the stage
+  (`world_workspace.gd::_stage_gap_rows`). Row 09 and 10's state now keeps to two lines.
+
+**Verification.** Drive `tools/ui_defects_1212_drive.gd` through `fennara_drive.py --shell --fresh` with real clicks and
+keys, on desktop 1600x900, tablet 1700x1000 and phone 393x852. Before: 16, 10 and 10 failures. After: 51/51, 51/51,
+37/37. D7 and D8 are read on desktop and tablet, the forms where they were found; the phone has no Theme row, and its
+sheet does not show the stage rows. D2 is phone-only by design. **Mutants:** 11 named exact-literal mutants on a scratch
+copy, each restored afterwards (D1a, D1b, D2, D3a, D3b, D4, D5, D6, D7a, D7b, D8). Every one turned its own check red.
+Frames opened: the phone prompt, card, popup and seed; the tablet pipeline and Customise; the desktop New World after
+Reset. **Not checked on a device**: the next 6T pass owes the three phone fixes (keyboard, popup, card).
+
 ### Pre-existing drive failures (c) and (h): the drives' environment and aim, not the shell (2026-12-12)
 
 - **(c) `touch_grab_drive.gd` and `icon_move_drive.gd`, "the fixture asset pack loaded": an unset `TG_PACK`.** Both drives

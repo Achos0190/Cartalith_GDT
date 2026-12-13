@@ -423,11 +423,18 @@ func _make_list(node_name: String) -> ItemList:
 	l.add_theme_color_override("font_color", DccTheme.c("text"))
 	l.add_theme_color_override("font_hovered_color", DccTheme.c("text_bright"))
 	l.add_theme_color_override("font_selected_color", DccTheme.c("text_bright"))
+	## A row that is selected AND under the pointer draws with these two (Godot 4.4+ ItemList items), which were left at
+	## the default theme's white ink on its pale band: unreadable on the light palette, and on touch the emulated
+	## pointer stays over the row just tapped, so every selection looked like that (Pad device pass 2026-12-12,
+	## `b02_selected_row_crop_1to1.png`; measured here 1.11:1, `#ffffff` on `#f4f3ef`). Same tokens as selected.
+	l.add_theme_color_override("font_hovered_selected_color", DccTheme.c("text_bright"))
 	l.add_theme_color_override("guide_color", DccTheme.c("line_soft"))
 	l.add_theme_stylebox_override("panel", DccTheme.field_box("normal", 4, 4))
 	l.add_theme_stylebox_override("focus", DccTheme.empty())
 	l.add_theme_stylebox_override("selected", DccTheme.active_row())
 	l.add_theme_stylebox_override("selected_focus", DccTheme.active_row())
+	l.add_theme_stylebox_override("hovered_selected", DccTheme.active_row())
+	l.add_theme_stylebox_override("hovered_selected_focus", DccTheme.active_row())
 	l.add_theme_stylebox_override("hovered", DccTheme.flat(DccTheme.c("line_soft")))
 	l.add_theme_constant_override("v_separation", TABLET_LIST_SEPARATION if DccTheme.is_tablet() else 3)
 	return l

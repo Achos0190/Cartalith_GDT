@@ -1,0 +1,43 @@
+completed 
+form phone, canvas (393.0, 852.0), dark true
+ok    boot: the worlds list shows + NEW WORLD
+ok    D6 set-up: the missing save is listed
+ok    D6 the phone's Recent worlds shows the missing row
+FAIL  D6 choosing the missing row removes it from Recent worlds  -- ["C:/cw/uidef_root/appdata/Godot/app_userdata/cartalith_drive_scratch/Worlds/t15_483920.zip"]
+ok    D6 and no world was opened from it
+D7 phone: not read (the finding was the tablet's; the phone's Preferences screen has no Theme row to switch)
+ok    D4 set-up: the old save is copied  -- C:/cw/wt_uidef/cartalith-native/crates/cartalith-godot/tests/fixtures/project_384cap_512x328_2026-09-28.zip
+ok    D4 set-up: the old save opens
+ok    D4 the older-rules card is shown
+ok    D4 the top bar's title is on screen
+ok    D4 the card starts below the top bar's title  -- card top 64, title bottom 57
+FAIL  D4 phone: the card clears the reserved top chrome  -- card top 64, reserve 84
+ok    D4 Keep as it is closes the card
+ok    D3 set-up: the CARTO workspace exists
+ok    D3 the New label prompt opens
+ok    D3 the title names the settlement role  -- New settlement label
+FAIL  D3 the placeholder names the same role  -- Region name
+ok    D3 a visible Create button
+FAIL  D3 phone: Create is in the top half, clear of a keyboard  -- bottom 820 of 852
+ok    D3 a real press on Create closes the prompt
+ok    D3 and makes the label  -- 0 -> 1
+ok    D1 File > New world opens the dialog
+ok    D1 the REGION and WORLD chips are there
+ok    D1 WORLD makes it a 2:1 grid  -- 512 x 256
+ok    D5 the Map width popup opens on a click
+ok    D5 positive control: the popup changed the frame  -- 21389 sampled px changed
+FAIL  D5 phone: no shadow band round the popup  -- 1185 sampled px darkened past the panel
+ok    D1 set-up: Map width reads 40 075 km  -- 40075.0
+FAIL  D1 REGION after WORLD puts the region frame back  -- 512 x 256, want 328 rows
+ok    D1 File > Reset generation parameters runs
+ok    D1 New World reopens
+FAIL  D1 after Reset the width is the default 800 km  -- 40075.0
+FAIL  D1 and the plates are the default 14  -- 36
+FAIL  D1 and the grid is 2048 x 1311  -- 512 x 256
+ok    D8 set-up: the dialog's generate button
+pressing 'Discard and create'
+ok    D8 set-up: a small world generates
+D8 phone: not read (the finding was the tablet's; the sheet's rows are not on screen here)
+FAIL  D2 the Generate dock's Run section has a seed field
+UI DEFECTS 1212 (phone): 36 checks, 10 failure(s)
+exit 1

@@ -1354,7 +1354,7 @@ func _refresh_recent_worlds() -> void:
 			label += " — file not found"
 			_recent_popup.add_item(label, ID_LIST_RECENT + i)
 			_recent_popup.set_item_tooltip(i,
-				"%s\nThis file has moved or been deleted since it was last opened." % path)
+				"%s\nThis file has moved or been deleted since it was last opened. Choose this row to remove it from the list; nothing on disk is touched." % path)
 			continue
 		## **The world, not the file.** These read `__diagreview_project__.zip`
 		## until 2026-09-07 -- a filename with its extension -- where the
@@ -1403,9 +1403,22 @@ func _refresh_recent_worlds() -> void:
 ## Opens under the busy overlay (`DccApp.open_project_busy`, 2026-10-12): the result was never read
 ## here, so nothing waits on it. A host without that method (an older or stub host) gets the plain
 ## synchronous open it always had.
+##
+## **A row whose file is gone is removed when chosen, and says so** (6T device pass 2026-12-12, `s94_file.jpg`:
+## `t15_483920 — file not found` sat in the list with no way out but a failed open). Chosen over pruning missing rows
+## when the list is built, which would drop an entry the user never saw go (a save on a card or drive that is only
+## unplugged comes back). The removal is the user's own choice of that row, and the toast names it.
 func _on_recent_world(id: int) -> void:
 	id -= ID_LIST_RECENT   ## IA-0: the row's index (see `ID_LIST_FIRST`)
 	var recents: Array = DccSettings.recent_projects()
+	if id >= 0 and id < recents.size() and not FileAccess.file_exists(String(recents[id])):
+		var gone := String(recents[id])
+		DccSettings.forget_project(gone)
+		var line := "Removed %s from Recent worlds: the file is no longer on disk (nothing on disk was changed)." % gone.get_file()
+		_host.set_status("hint", line, "text_dim")
+		if _host.has_method("phone_toast"):   ## the phone's status line is hidden; the toast draws nothing elsewhere
+			_host.phone_toast(line)
+		return
 	if id >= 0 and id < recents.size():
 		if _host.has_method("open_project_busy"):
 			_host.open_project_busy(String(recents[id]))
@@ -2017,7 +2030,7 @@ func _on_bookmark_pick(id: int) -> void:
 	_host.select(String(marks[i]["kind"]), int(marks[i]["id"]))
 
 ## `WorldGen.reset_params`.
-const RESET_ALL_TIP := "Puts every generation parameter back to the app's own default. It does not regenerate: the settings are read once at the start of a run, so this changes what the next Generate builds and leaves the world on screen alone."
+const RESET_ALL_TIP := "Puts every generation parameter, and File ▸ New world's map width, plates, resolution and aspect, back to the app's own default. It does not regenerate: the settings are read once at the start of a run, so this changes what the next Generate builds and leaves the world on screen alone."
 ## Tooltip for the reset rows while a generation runs: the engine object belongs to the
 ## worker thread, so `reset_params` must not be called.
 const RESET_BUSY_TIP := "A generation is running. The engine object belongs to the worker thread until it finishes, and a reset landing mid-run could not have affected the world being built anyway."
@@ -2178,8 +2191,13 @@ func _on_edit(id: int) -> void:
 func _reset_all_params() -> void:
 	if not _bridge.generating and _bridge.params_available():
 		_bridge.reset_params()
+		## New World's size controls are the dialog's own state, not parameters, so the reset above never reached them:
+		## the dialog kept a planet's 40 075 km and 36 plates (6T device pass 2026-12-12, frames `s105`, `s107`).
+		var nw: Variant = _host.get("new_world_dialog")
+		if nw != null and nw.has_method("reset_size_to_defaults"):
+			nw.reset_size_to_defaults()
 		_host.set_status("hint",
-			"every generation parameter back to default (next Generate)", "text_dim")
+			"every generation parameter and New world's size back to default (next Generate)", "text_dim")
 
 # -- §2.2's clipboard ---------------------------------------------------------
 

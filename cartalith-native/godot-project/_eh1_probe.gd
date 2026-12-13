@@ -11,7 +11,7 @@ extends Node
 ##   route  PAINT segment armed the paint tool             -> L6 the map's tool fan arms Paint; Biomes follows
 ##   route  a map arming (tool bar, hotkey) re-landed the column -> L5/L6 `_follow_tool_to_its_block`
 ##   route  dice (`_pg_roll_seed`: roll + mark stale)      -> L2 the Run section's New seed + seed readout
-##   func   `_pg_seed_row` (the pending seed shown)        -> L2 `PhoneSeedReadout`
+##   func   `_pg_seed_row` (the pending seed shown)        -> L2 `PhoneSeedInput` (a label `PhoneSeedReadout` until 2026-12-12)
 ##   func   `_pg_progress_card` (title, percent, bar, log) -> L3 header subtitle, Pipeline status, map chip
 ##   func   `_pg_idle_block` (stale note, GENERATE WORLD)  -> L3/L7 Run's Generate world, the stale note
 ##   func   `_pg_group` x10 (collapsible dials, stale badge) -> L1/L7 the dock's categories and stage bodies
@@ -319,11 +319,11 @@ func _run(vw: int, vh: int) -> void:
 
 	# L2. The seed: the readout shows the pending seed, New seed rolls it and marks the pipeline stale
 	await _open_category("Generate")
-	var rd := _find_label(_app._phone_dom_host, "SEED  ")
-	_ok(rd != null and rd.name == "PhoneSeedReadout", "L2: the Run section carries the seed readout")
+	var rd: SpinBox = _app._phone_dom_host.find_child("PhoneSeedInput", true, false) as SpinBox
+	_ok(rd != null, "L2: the Run section carries the seed field")
 	var dlg = _app.new_world_dialog
 	var seed0 := int(dlg.request().get("seed", -1))
-	_ok(rd != null and rd.text.begins_with("SEED  %d  " % seed0), "L2: it shows the pending seed %d (%s)" % [seed0, rd.text if rd != null else "no readout"])
+	_ok(rd != null and int(rd.value) == seed0, "L2: it shows the pending seed %d (%s)" % [seed0, str(rd.value) if rd != null else "no field"])
 	var new_seed_btn := _find_button(_app._phone_dom_host, "New seed")
 	if new_seed_btn == null:
 		var gb: Control = _cat_entry(ws, "Generate").get("body") as Control
@@ -342,7 +342,7 @@ func _run(vw: int, vh: int) -> void:
 			seed1 = int(dlg.request().get("seed", -1))
 			tries += 1
 		_ok(seed1 != seed0, "L2: a real tap on New seed rolled the seed (%d -> %d)" % [seed0, seed1])
-		_ok(rd != null and rd.text.begins_with("SEED  %d  " % seed1), "L2: the readout followed (%s)" % (rd.text if rd != null else "no readout"))
+		_ok(rd != null and int(rd.value) == seed1, "L2: the field followed (%s)" % (str(rd.value) if rd != null else "no field"))
 		_ok(int(ws_obj._stale_from_stage) == 0, "L2: the roll marked stage 01 onward stale (%d)" % int(ws_obj._stale_from_stage))
 		_ok(ws_obj._stale_note_label.text.begins_with("Stale from 01"), "L2: the stale note says so (%s)" % ws_obj._stale_note_label.text)
 		# a locked seed: no change, so no stale badge for nothing

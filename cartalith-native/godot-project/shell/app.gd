@@ -6506,7 +6506,13 @@ func _place_bank_offer() -> void:
 	for l in _bank_offer.find_children("*", "Label", true, false):
 		(l as Label).custom_minimum_size.x = w - 24.0
 	_bank_offer.custom_minimum_size.x = w
-	_bank_offer.position = Vector2((screen.x - w) * 0.5, BANK_OFFER_TOP * k)
+	var top: float = BANK_OFFER_TOP * k
+	## The phone's top bar (its title pill under the status row) reaches lower than 64 dp: on the 6T the card was drawn
+	## over the bar's title (device pass 2026-12-12, frame `s08.jpg`). Below the shell's own top reserve, the same
+	## number the map's floating chrome clears (`phone_content_insets`), plus the 8 dp gap a judgement keeps.
+	if _phone:
+		top = maxf(top, float(phone_content_insets()["top"]) + 8.0 * k)
+	_bank_offer.position = Vector2((screen.x - w) * 0.5, top)
 	_bank_offer.reset_size()
 	_bank_offer.reset_size.call_deferred()
 

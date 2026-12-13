@@ -1006,7 +1006,11 @@ static func style_popup(popup: PopupMenu) -> void:
 	panel.border_color = DccTheme.c("border")
 	panel.shadow_color = Color(0, 0, 0, 0.55) if DccTheme.is_dark() \
 		else Color(0.137, 0.141, 0.122, 0.16)
-	panel.shadow_size = 34
+	## No shadow on the phone (6T device pass 2026-12-12, frames `s87_width.jpg`, `s108_dd.jpg`): there the 34 px blur,
+	## at the phone's scale, drew as a solid black block round the Map width list, 44 x 26 x 62 half-frame px on its
+	## left, top and bottom, i.e. the shadow's 34 px less and plus its 14 px offset times the scale. The phone draws
+	## its sheets flat anyway; desktop and tablet keep the canvas shadow, unchanged.
+	panel.shadow_size = 0 if DccTheme.is_phone() else 34
 	panel.shadow_offset = Vector2(0, 14)
 	var pad_y := DccTheme.menu("pad_y", touch)
 	var pad_x := DccTheme.menu("pad_x", touch)

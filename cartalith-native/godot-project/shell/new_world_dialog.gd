@@ -52,6 +52,8 @@ const SIZE_PRESETS: Array = [
 	{"label": "Planet · 40 075 km (Earth's equator)", "km": 40075.0},
 ]
 const SIZE_CUSTOM_INDEX := 6 ## SIZE_PRESETS.size() -- one past the last preset.
+## What the Size picker opens on: Province, 800 km, the reference's own default width (14 plates by `plates_for_km`).
+const SIZE_DEFAULT_INDEX := 1
 
 ## Aspect picker entries: label and width:height ratio. The indices of the first
 ## three (world 2:1, reference region frame) are pinned by `ASPECT_WORLD_INDEX` and
@@ -830,10 +832,10 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	for preset: Dictionary in SIZE_PRESETS:
 		size_labels.append(String(preset["label"]))
 	size_labels.append("Custom")
-	size_preset_input = DccWidgets.choice(size_sec, "Map width", size_labels, 1,
+	size_preset_input = DccWidgets.choice(size_sec, "Map width", size_labels, SIZE_DEFAULT_INDEX,
 		_on_size_preset_selected,
 		"Real-world width of the map. Creation-time only, same as the reference: changing it silently rescales every derived distance, grade, route length and settlement spacing.")
-	width_input = DccWidgets.number(size_sec, "Width (km)", 1.0, 100000.0, 1.0, 800.0,
+	width_input = DccWidgets.number(size_sec, "Width (km)", 1.0, 100000.0, 1.0, float(SIZE_PRESETS[SIZE_DEFAULT_INDEX]["km"]),
 		func(_v: float):
 			if not _restoring:
 				_history_push_pending = true
@@ -2510,11 +2512,30 @@ func _update_extent_state() -> void:
 		## Move off the region default to the world one, once, as a starting
 		## point. A deliberate choice made afterwards is left alone.
 		aspect_input.selected = ASPECT_WORLD_INDEX
+	elif not world and aspect_input.selected == ASPECT_WORLD_INDEX:
+		## The same suggestion back the other way (6T and Pad device passes 2026-12-12): without it REGION after
+		## WORLD kept the world's 2:1 grid, so a "Region" Create made 2048 x 1024 instead of the region frame's
+		## 2048 x 1311, and a second benchmark run was not the first one's shape. Only the world default moves; a
+		## 16:9, a square or a typed row count is a choice and is left alone.
+		aspect_input.selected = ASPECT_REGION_INDEX
 	aspect_input.disabled = false
 	grid_h_input.editable = true
 	extent_note_label.text = EXTENT_NOTE_WORLD if world else EXTENT_NOTE_REGION
 	_set_extent_chips()
 	_refresh_dimensions()
+
+## File ▸ Reset generation parameters' half for this dialog (`menus.gd::_reset_all_params`): width, plates, resolution
+## and aspect back to what a fresh dialog opens on (800 km, 14 plates from the width rule, 2K, the region frame). They
+## are this dialog's own state, not engine parameters, so the engine's reset never reached them and a dialog that had
+## made a planet kept 40 075 km and 36 plates under a REGION chip (6T device pass 2026-12-12, `s105`, `s107`). The
+## extent follows the reset `world` parameter when the dialog next opens (`_sync_from_engine`). Leaves the seed, the
+## archetype and the settlement toggles alone: they are not size. Must never write an engine parameter itself.
+func reset_size_to_defaults() -> void:
+	width_input.set_value_no_signal(float(SIZE_PRESETS[SIZE_DEFAULT_INDEX]["km"]))
+	grid_w_input.set_value_no_signal(RESOLUTION_PRESETS[RESOLUTION_DEFAULT_INDEX])
+	aspect_input.selected = ASPECT_DEFAULT_INDEX
+	_plates_manual = false
+	_update_extent_state()
 
 ## Size preset picker: copy the preset's width in km into the width field
 ## without emitting its signal, then recompute the dependent readout (which

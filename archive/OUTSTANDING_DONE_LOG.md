@@ -2,6 +2,17 @@
 
 Owner, 2026-12-06: done items go to the archive. Each entry is the row as it stood when its built part was moved; the open remainder stays in `OUTSTANDING_WORK.md`, and `cartalith-native/docs/STATUS.md` stays the source of truth for status.
 
+## 2026-12-13
+
+- Small UI defects from the 2026-12-12 device passes (`STATUS.md` "Small UI defects from the 2026-12-12 device passes";
+  evidence `cartalith-native/docs/evidence/ui-defects-2026-12-13/`): from the 6T row, items (3) the New settlement label
+  placeholder and its keyboard-covered Create, (4) the older-rules card over the top bar, (6) the Map width popup's black
+  rectangle (its last row reaching the edge stays open), (7) New World keeping the old width and plates, (8) the dock's
+  seed not editable, (9) Recent worlds' missing file (removed on pick, not pruned); from the Pad's second-pass row, items
+  (3) Quick bar Customise white on pale tan, (4) Pipeline rows one word a line, (5) the label placeholder. Drive
+  `tools/ui_defects_1212_drive.gd` passes on desktop, tablet and phone; 11 named mutants killed. The three phone fixes
+  are owed a 6T check.
+
 ## 2026-12-12
 
 - **6T device pass, 2026-12-12: the VIBRATE permission, the 6T half of SH-0, Ruling IF on the 6T, the Labels category swipe and the phone glass checks that passed** (STATUS "Android and devices"; evidence `cartalith-native/docs/evidence/device-6t-2026-12-12/README.md`): the rows read "The VIBRATE permission on the 6T (`adb logcat | grep -i \"VIBRATE permission\"`); the rest of SH-0 (`wm density`, `getevent -lt`, `dumpsys input`)." and, in the phone-glass row, "(coach tips, card buttons, memory readout, scale bar, long-press pin, asset library persistence, peek sheet tap-through)" and, in the Ruling IF row, "select, drag, resize and hide a settlement's name with the Label tool; the right-click card (hold) on a hand-placed name" on the 6T. Done: the package holds VIBRATE (granted), no `VIBRATE permission` log line, and a hold reached the vibrator manager and played (`finished duration 69ms usage TOUCH`) once the device's own haptic settings were raised; `wm density` 450, size 1080 x 2340, panel `synaptics,s3320`; the Label tool selected, dragged, resized, hid and restored a generated name, and the hold card opened on a hand-placed name; the Labels category was reached by about 8 real swipes; card buttons, the memory readout, the scale bar, the long-press pin and the peek-sheet tap-through passed. What stayed open is in `OUTSTANDING_WORK.md` (the card lacks the Label manager item, a pinch under-responds, coach tips and asset-library persistence were not driven).

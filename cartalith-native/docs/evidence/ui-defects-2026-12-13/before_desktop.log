@@ -1,0 +1,58 @@
+completed 
+form desktop, canvas (1600.0, 900.0), dark true
+ok    boot: the welcome shows Continue without a world
+ok    D6 set-up: the missing save is listed
+ok    D6 File > Recent worlds opens its list
+ok    D6 the missing row says so  -- t15_483920 â€” file not found
+FAIL  D6 choosing the missing row removes it from Recent worlds  -- ["C:/cw/uidef_root/appdata/Godot/app_userdata/cartalith_drive_scratch/Worlds/t15_483920.zip"]
+ok    D6 and no world was opened from it
+ok    D7 set-up: Preferences > Theme > Light switched the palette
+ok    D7 Preferences > Quick bar opens the window
+ok    D7 Catalogue: a real click selects its first row
+FAIL  D7 Catalogue, pointer on the row: the selected row's text clears 4.5:1 against its band  -- ink #ffffff on band #f4f3ef = 1.11:1
+FAIL  D7 Catalogue, pointer on the row: on the light palette the ink is darker than the band
+FAIL  D7 Catalogue, pointer moved off: the selected row's text clears 4.5:1 against its band  -- ink #e8ebec on band #ebe4d6 = 1.06:1
+FAIL  D7 Catalogue, pointer moved off: on the light palette the ink is darker than the band
+ok    D7 Pins: a real click selects its first row
+FAIL  D7 Pins, pointer on the row: the selected row's text clears 4.5:1 against its band  -- ink #ffffff on band #f4f3ef = 1.11:1
+FAIL  D7 Pins, pointer on the row: on the light palette the ink is darker than the band
+FAIL  D7 Pins, pointer moved off: the selected row's text clears 4.5:1 against its band  -- ink #e8ebec on band #ebe4d6 = 1.06:1
+FAIL  D7 Pins, pointer moved off: on the light palette the ink is darker than the band
+ok    D4 set-up: the old save is copied  -- C:/cw/wt_uidef/cartalith-native/crates/cartalith-godot/tests/fixtures/project_384cap_512x328_2026-09-28.zip
+ok    D4 set-up: the old save opens
+ok    D4 the older-rules card is shown
+ok    D4 the top bar's title is on screen
+ok    D4 the card starts below the top bar's title  -- card top 64, title bottom 24
+ok    D4 Keep as it is closes the card
+ok    D3 set-up: the CARTO workspace exists
+ok    D3 the New label prompt opens
+ok    D3 the title names the settlement role  -- New settlement label
+FAIL  D3 the placeholder names the same role  -- Region name
+ok    D3 a visible Create button
+ok    D3 a real press on Create closes the prompt
+ok    D3 and makes the label  -- 0 -> 1
+ok    D1 File > New world opens the dialog
+ok    D1 the REGION and WORLD chips are there
+ok    D1 WORLD makes it a 2:1 grid  -- 512 x 256
+ok    D5 the Map width popup opens on a click
+ok    D5 positive control: the popup changed the frame  -- 18332 sampled px changed
+D5 desktop: 0 sampled px darkened past the panel (the shadow stays on this form)
+ok    D1 set-up: Map width reads 40 075 km  -- 40075.0
+FAIL  D1 REGION after WORLD puts the region frame back  -- 512 x 256, want 328 rows
+ok    D1 File > Reset generation parameters runs
+ok    D1 New World reopens
+FAIL  D1 after Reset the width is the default 800 km  -- 40075.0
+FAIL  D1 and the plates are the default 14  -- 36
+FAIL  D1 and the grid is 2048 x 1311  -- 512 x 256
+ok    D8 set-up: the dialog's generate button
+pressing 'Discard and create'
+ok    D8 set-up: a small world generates
+ok    D8 set-up: the dock's Generate world regenerates it
+ok    D8 the Pipeline status rows exist  -- 10
+ok    D8 row 09 shows a timed done  -- âœ“ done  0.00s  (no dials of its own -- see gap note above)
+FAIL  D8 row 09's state keeps to at most two lines  -- 3 lines, 142 px wide: 'âœ“ done  0.00s  (no dials of its own -- see gap note above)'
+FAIL  D8 row 10's state keeps to at most two lines  -- 3 lines, 136 px wide: 'âœ“ done  44.03s  (no dials of its own -- see gap note above)'
+ok    D8 the gap note is still on screen
+D2 desktop: the dock carries no seed on this form by design (File > New world holds it)
+UI DEFECTS 1212 (desktop): 51 checks, 16 failure(s)
+exit 1

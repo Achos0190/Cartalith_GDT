@@ -269,6 +269,11 @@ var _ecology_body: VBoxContainer
 ## first one there is no frame at all.
 var _crs_body: VBoxContainer
 var _stage_state_labels: Array = []  ## stage index -> the trailing state Label.
+## Stage index (8 and 9 only) -> the line under that row carrying `STAGE_GAP_NOTE`; rebuilt with the rows.
+var _stage_gap_rows: Dictionary = {}
+## Stages 9 and 10's note: they have no dials of their own (see the gap note above the rows, and
+## `cartalith-engine/src/progress.rs` for why they still time). Worded 2026-09-21; on its own line since 2026-12-12.
+const STAGE_GAP_NOTE := "(no dials of its own -- see gap note above)"
 ## The other three columns of `04-left-dock.md` §4.1's stage row -- the
 ## zero-padded number, the state dot and the stage name -- held so
 ## `_paint_stage_rows()` can recolour them per state. The spec colours all four
@@ -957,10 +962,18 @@ func _build_generate_head(parent: Control) -> void:
 	## Ruling EH item 1: the phone's GENERATE column (seed row, dice) is retired and this section is where the
 	## phone now rolls and reads the seed. The readout is phone-only (the desktop's seed lives in File > New
 	## world and the tool bar), so the desktop dock is byte-for-byte what it was.
+	##
+	## 6T device pass 2026-12-12: the readout was a label, so a same-seed rerun needed File ▸ New world and a "Discard
+	## and create". It is a number field now (`PhoneSeedInput`), writing the dialog's seed, the one `request()` reads.
 	if DccTheme.is_phone():
-		_phone_seed_label = DccTheme.mono_label("", "text_secondary", DccTheme.FS_MICRO, 1)
-		_phone_seed_label.name = "PhoneSeedReadout"
-		sec.add_child(_phone_seed_label)
+		_phone_seed_input = DccWidgets.number(sec, "Next seed", 0, NewWorldDialog.SEED_MAX, 1, 0, _on_phone_seed_typed,
+			"The seed the next Generate uses (File ▸ New world's Seed field), not the seed of the world on screen, which the sheet's header shows. Type one, or roll one with New seed.")
+		_phone_seed_input.name = "PhoneSeedInput"
+		## Android's BACK closes the keyboard without an Enter or a focus change, so a typed seed is taken as it is typed,
+		## not only on commit (the same hazard `NewWorldDialog.request()` records for its own field).
+		_phone_seed_input.get_line_edit().text_changed.connect(func(t: String):
+			if t.strip_edges().is_valid_int():
+				_on_phone_seed_typed(float(t.strip_edges().to_int())))
 		refresh_phone_seed_readout()
 	var seed_btn := DccWidgets.action(sec, "New seed", _roll_seed_marking_stale)
 	DccWidgets.as_command(seed_btn, "new_seed")
@@ -997,6 +1010,7 @@ func _build_generate_head(parent: Control) -> void:
 	_stage_dot_labels = []
 	_stage_name_labels = []
 	_stage_number_labels = []
+	_stage_gap_rows = {}
 	for i in STAGES.size():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 6)
@@ -1004,7 +1018,7 @@ func _build_generate_head(parent: Control) -> void:
 		var number_label := DccTheme.mono_label("%02d" % (i + 1),
 			"text_faint", DccTheme.FS_MICRO, 1)
 		number_label.custom_minimum_size.x = 18
-		## Stage 9/10's state label wraps to 3 lines when the dock is narrow
+		## A state label can wrap when the dock is narrow (stage 9/10's did to 3 lines before their gap note moved to its own line)
 		## (see the `state_label` comment below); an HBoxContainer's default
 		## cross-axis behaviour stretches/centres every child to the row's
 		## own tallest member, so the fixed-size number/dot/name columns
@@ -1063,9 +1077,10 @@ func _build_generate_head(parent: Control) -> void:
 		## pushing this label's own first line up past its siblings.
 		state_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		state_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-		## DS-03. Most of this column is two words -- "pending", "no world",
-		## "running...". Two rows are not: stages 9 and 10 append
-		## `_paint_stage_rows()`'s gap note, and the finished string is
+		## DS-03. This column is two words -- "pending", "no world", "running...",
+		## "done  3.83s". Until 2026-12-12 two rows were not: stages 9 and 10
+		## appended their gap note here (it has its own line under the row now,
+		## `_stage_gap_rows`), and the finished string was
 		## "done  3.83s  (no dials of its own -- see gap note above)" (2026-09-21:
 		## reworded from "(no engine work this run -- see gap note above)",
 		## which read as "this stage was skipped" to a PC-screenshot review --
@@ -1078,9 +1093,27 @@ func _build_generate_head(parent: Control) -> void:
 		## fixed siblings -- so with a world generated the left dock was forced
 		## from 400 px to **783** on tablet, taking that width off the map. It
 		## only appears after a generate, which is why the boot-state sweep in
-		## `_ds03fit_probe.gd` misses it and the world sweep does not.
+		## `_ds03fit_probe.gd` misses it and the world sweep does not. The wrap
+		## stays, for a narrow dock's "running...".
 		state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(state_label)
+		## Stages 9 and 10's gap note gets a line of its own under the row, as wide as the section (Pad device pass
+		## 2026-12-12, `h01_ring_world.jpg`: inside the state column, which is what is left beside the unclipped name on
+		## a landscape tablet, about 90 px, it ran down one word per line). Indented to the name column; shown only
+		## while the row reads a timed done (`_paint_stage_rows`).
+		if i == 8 or i == 9:
+			var gap_row := HBoxContainer.new()
+			gap_row.add_theme_constant_override("separation", 0)
+			var indent := Control.new()
+			indent.custom_minimum_size.x = 18 + 6 + 9 + 6
+			gap_row.add_child(indent)
+			var gap := DccTheme.mono_label(STAGE_GAP_NOTE, "text_dim", DccTheme.FS_MICRO, 1)
+			gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			gap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			gap_row.add_child(gap)
+			gap_row.visible = false
+			status.add_child(gap_row)
+			_stage_gap_rows[i] = gap_row
 		_stage_number_labels.append(number_label)
 		_stage_dot_labels.append(dot_label)
 		_stage_name_labels.append(name_label)
@@ -1104,20 +1137,34 @@ func _build_generate_head(parent: Control) -> void:
 		+ "than a stored parameter -- File ▸ New world sets it. Map extent (world "
 		+ "/ region) is the same.")
 
-## The Run section's phone-only seed readout (`PhoneSeedReadout`); null off the phone. It shows the seed the
-## NEXT Generate will use (`NewWorldDialog.request()["seed"]`), which is what the retired GENERATE column's seed
-## row showed, not the seed of the world on screen (the sheet header's subtitle shows that one).
-var _phone_seed_label: Label
+## The Run section's phone-only seed field (`PhoneSeedInput`); null off the phone. It holds the seed the NEXT
+## Generate will use (`NewWorldDialog.request()["seed"]`), which is what the retired GENERATE column's seed row
+## showed, not the seed of the world on screen (the sheet header's subtitle shows that one). Editable since
+## 2026-12-12 (it was a read-only label, `PhoneSeedReadout`).
+var _phone_seed_input: SpinBox
 
-## Rewrites the phone seed readout from `NewWorldDialog.request()`. "Seed --" when there is no dialog yet (a
-## bare shell in a probe), never a made-up number: zero is a legal seed.
+## Puts the dialog's pending seed into the phone seed field. With no dialog yet (a bare shell in a probe) the field
+## is left as it is and made read-only, never given a made-up number: zero is a legal seed.
 func refresh_phone_seed_readout() -> void:
-	if _phone_seed_label == null or not is_instance_valid(_phone_seed_label):
+	if _phone_seed_input == null or not is_instance_valid(_phone_seed_input):
 		return
-	var seed_text := "--"
-	if app != null and app.new_world_dialog != null:
-		seed_text = str(int(app.new_world_dialog.request().get("seed", 0)))
-	_phone_seed_label.text = "SEED  %s  (used by the next Generate)" % seed_text
+	var has_dialog: bool = app != null and app.new_world_dialog != null
+	_phone_seed_input.editable = has_dialog
+	if has_dialog and not _phone_seed_input.get_line_edit().has_focus():
+		_phone_seed_input.set_value_no_signal(float(int(app.new_world_dialog.request().get("seed", 0))))
+
+## A seed typed into the phone field: written into the dialog's own Seed (its `value_changed` redraws the dialog's
+## preview), and stage 01 onward marked stale when it changed, as a roll does (`_roll_seed_marking_stale`). Typing is
+## a deliberate choice, so the seed lock (which stops rolls) does not refuse it. Must never generate.
+func _on_phone_seed_typed(v: float) -> void:
+	if app == null or app.new_world_dialog == null:
+		return
+	var dlg = app.new_world_dialog
+	if int(dlg.request().get("seed", -1)) == int(v):
+		return
+	dlg.seed_input.value = v
+	dlg._seed_dirty = false   ## as `randomise_seed()`: this write is the pending seed, not stale typed text in the dialog
+	_mark_stale_from(0)
 
 ## The Run section's New seed button. Rolls through `app._new_seed()` (the dialog's own `randomise_seed()`, a
 ## no-op while the seed is locked) and, only when the seed value actually changed, marks stage 01 onward stale:
@@ -3015,16 +3062,16 @@ func _reset_stage_progress() -> void:
 func _paint_stage_rows() -> void:
 	for i in _stage_state_labels.size():
 		var lbl: Label = _stage_state_labels[i]
+		if _stage_gap_rows.has(i):
+			(_stage_gap_rows[i] as Control).visible = (bridge.has_world or bridge.generating) \
+				and i < _stage_elapsed_ms.size() and _stage_elapsed_ms[i] >= 0
 		if not bridge.has_world and not bridge.generating:
 			lbl.text = "no world"
 			lbl.add_theme_color_override("font_color", DccTheme.c("text_ghost"))
 		elif i < _stage_elapsed_ms.size() and _stage_elapsed_ms[i] >= 0:
 			## Real timing exists for this stage (`progress_api` true on this
 			## build) -- show it rather than a generic "resolved".
-			var gap_note := "  (no dials of its own -- see gap note above)" \
-				if i == 8 or i == 9 else ""
-			lbl.text = "%s done  %.2fs%s" % [
-				DccIcons.SYMBOLS["tick"], _stage_elapsed_ms[i] / 1000.0, gap_note]
+			lbl.text = "%s done  %.2fs" % [DccIcons.SYMBOLS["tick"], _stage_elapsed_ms[i] / 1000.0]
 			lbl.add_theme_color_override("font_color", DccTheme.c("text_dim"))
 		elif bridge.generating and i < _stage_start_msec.size() and _stage_start_msec[i] >= 0:
 			lbl.text = "%s running…" % DccIcons.SYMBOLS["on"]
