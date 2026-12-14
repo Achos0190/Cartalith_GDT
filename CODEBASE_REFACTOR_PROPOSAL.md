@@ -14,6 +14,12 @@ crates (several flood fills, several distance transforms, several per-cell grids
 several noise and blur paths, several JSON document stores, GDScript widgets rebuilt per panel). After the refactor:
 a shared, tested, annotated core per kind; callers use it; dead and duplicate code is gone; the crate graph is clean.
 
+**Goal, added by Ruling KL (owner, 2026-12-14).** Every simulation layer informs the next correctly. R0 maps the whole
+generation pipeline as a data-flow graph (each stage's reads and writes, and whether it derives from the layer below or adds
+an independent term on top; the Ruling KK audit is the model); R1 orders the stages causally. A stage that ignores its
+inputs or is undone by a later one is reported and routed with a ruling, and a re-ordering that changes worlds lands as its
+own ruled change, not inside a refactor step.
+
 **Non-goals.** No new features. **No behaviour change** -- every world, every golden, every save and every rendered
 frame stays byte-identical unless an owner ruling says otherwise (a discovered bug is reported and routed, not fixed
 inside a refactor step). No change to `reference/` or `html/`. No rewrite of the GDScript shell's design.

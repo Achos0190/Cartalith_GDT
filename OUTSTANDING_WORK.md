@@ -67,6 +67,8 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 
 > Owner, 2026-11-30: *"The llm work can go after but that's it"*; 2026-12-06: Fable is for the refactor and world-scale terrain only; 2026-12-13 (Ruling KD): 3D overlays. Every row here waits for the codebase refactor (Next, item 4); none is scheduled until it lands.
 
+- **Parameter jitter (Ruling KL, owner 2026-12-14).** Generation parameters vary per world within small bands drawn from the seed (reproducible); set the bands, each with its source, after the refactor. `params::defaults`, `WorldParams`.
+
 ### Moved here from before the refactor (owner, 2026-12-13)
 
 > Owner, 2026-12-13, asked which of the before-refactor rows are necessary before the refactor (*"Do so"*): only rows that change generated output or are in flight must land first, because the refactor's gate is "proven identical". These rows change no generation and move here unchanged, grouped by their old area.
