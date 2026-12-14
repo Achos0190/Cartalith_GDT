@@ -17,7 +17,7 @@
 - **What it is.** A Rust engine (the Cargo workspace in `cartalith-native/crates/`) inside a Godot 4.7.2 shell
   (`cartalith-native/godot-project/`), ported from the legacy HTML app (`reference/`) and since improved past it under
   `DECISIONS.md` §7p. It runs on Windows (installer, Ruling HH) and on Android phones and tablets (APK).
-- **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light and picking; fog and the Full-tier shadow open);
+- **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
 - **Build.** The latest build is **v.26.12.14-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-14
@@ -112,9 +112,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   typed chain (`cartalith_terrain::trace_boundaries`, `tect.boundary_crossing_number`; "Multi-ridge belts MRB-1" below);
   a World Structure region is a window onto a planet's plates, so an 800 km map holds one margin crossing it
   instead of a planet's network (`cartalith_terrain::planet_window`, `tect.planet_window`; "Mountain belts BR-1"
-  below), with fractal coasts in Earth's measured range ("BR-1's coasts: detail restored" below); the collision belt itself is still v2.10's single ridge with two satellites (v2.36's four-sheet belt,
-  MRB-2, was built and then deleted by owner Ruling KC D3; the km-based belt that replaces it is BR-2 to BR-6 of
-  `MOUNTAIN_BELT_REALISM_STUDY.md`). Classic worlds build no orogeny field.
+  below), with fractal coasts in Earth's measured range ("BR-1's coasts: detail restored" below); collision belts are the km-based zoned belt with folds (BR-2 and BR-3, on in the app where Ruling KF's gate opens;
+  v2.10's single ridge with two satellites remains where it shuts; v2.36's four-sheet belt, MRB-2, was deleted by Ruling
+  KC D3), and their causal rebuild is `MOUNTAIN_BELT_REALISM_STUDY.md` §11 (Rulings KK, KM). Classic worlds build no orogeny field.
 - **Peak heights.** Peak altitude comes from the tectonics through a fitted law (`cartalith_engine::derived_peak`,
   `peak_auto`; Rulings GL F29, GQ, IC item 8), with Earth-summit peaks and volcanic and high-ceiling cones capped near
   1.3x the range peak (`peak_earth`, Ruling IE). Land heights follow Earth's hypsometric curve by a monotone remap that
