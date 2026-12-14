@@ -1069,6 +1069,73 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   Final tree (after the rebase onto `f6d003f7`): `par_test.py` 433 s and 483 s wall on a quieter machine, 252 binaries (289 - 39 + 2),
   **8 784 passed / 0 failed / 227 ignored** plus doctests 1 / 0 / 2 (the 6 more passed than the 8 778 of the first run and the one more
   ignored are the upstream commits' own new tests).
+- **The rest of the test suite on the same regime, Ruling KH's extension (2026-12-14, owner: "Check all the other tests also and
+  follow the same trimming regime").** No test deleted and no assertion weakened except the ten named below; integration test
+  files became modules of one binary per crate, `tests/<crate>_it/main.rs` (a test is addressed `--test <bin> <file>::<test>`).
+  Integration binaries before to after: assets 12 to 1, climate 11 to 1, erosion 8 to 1, hydrology 5 to 1, io 5 to 1, knowledge 5
+  to 1, llm 6 to 1, noise 2 to 1, rng 2 to 1, spatial 5 to 1 (`<crate>_it`); terrain 24 to 4 (`terrain_it`); engine 27 to 16
+  (`engine_it`); civ 58 to 14 (`civ_it`, which shares one `pre_rv1_world`); godot 58 to 11 (21 more files into `params_it`, 24 into
+  `render_it`, 3 into the new `godot_it`); `cartalith-gpu` (2), `cartalith-llm-loopback` and `cartalith-trace` untouched. Every
+  executable cargo builds: **252 to 79** (the extra one is Ruling KI's `ruling_ki_river_reading`, new upstream).
+  **Held back as their own binaries**, so the lanes that edit them keep a small rebuild: `mrb_belts`, `params_mapping`,
+  `mountain_relief`, `mountain_relief_civ`, `coast_detail`, `volcano_appearance`, `planner_audit_{journey,rivers,slope}` (godot);
+  the three `golden_parity_orogeny*` / `golden_parity_world_structure` files (terrain); `hypsometry_{climate,ih,ii,il}`,
+  `geology_gf{1,2,4,5,6,7,11}`, `gf8_rock_paint`, `world_structure_orogeny` (engine); `ruling_cd_*`, `ruling_eu_river_legs`,
+  `ruling_im_river_current`, `ruling_ki_river_reading`, `ruling_ip_hull_table`, the four `route_*`/`zero_length_route` files,
+  `f33_dominant_stage_biome` (civ); and the two `thread_pool_setter_*` files, which must stay alone because the global rayon pool
+  is built once per process. Fold them in when the lanes close.
+  **Counts, from the per-binary logs of `par_test.py --out` before (`13ed123a`) and after (`par_test.py` on this tree):** the
+  1 057 tests of the merged files are the same multiset of (file, test, outcome) before and after, 0 keys differing; the 105
+  `render::` and 21 `params::` tests that the included sources carry run once per binary instead of 1 521 and 24 times; ignored
+  227 before, 228 after (one new upstream harness). Test runs 8 998 to 7 578 (-1 420: the 8 removed below and the duplicate
+  re-runs of included source tests). Plain `cargo test --workspace --no-fail-fast` on the final tree agrees with `par_test.py`
+  per binary: see the final-tree paragraph at the end of this bullet. **Removed (the only deletions):** the six canary
+  `crate_compiles_and_tests_run` tests (`2 + 2 == 4`) in the lib of climate, erosion, hydrology, noise, rng and spatial (each crate
+  has many other tests), and two body-identical twins in `cartalith-civ/src/timeline.rs`
+  (`catchment_density_mean_returns_zero_when_no_land_cell_is_in_range`,
+  `settlement_population_never_negative_and_nan_norm_b_is_treated_as_zero`); the copies in
+  `tests/civ_it/golden_parity_settlement_population.rs` stay, and its header names the removed twins. The third pair of the study
+  (`ac2_live` / `ac4_live::dechunk_rejects_garbled_bodies`) is **kept**: each calls its own file's `dechunk` helper, so they are
+  different symbols, not one test twice. One test needed a change to keep working: `knowledge_eval::rankings_are_identical_across_two_processes`
+  re-runs the test executable by name, so its child filter is now `knowledge_eval::digest_child` (built from `module_path!()`).
+  **Shared worlds:** only `cartalith-godot`'s `zero_factions_tests` (three read-only tests now read one world per (seed, width)
+  from a `OnceLock`, ~8 generations became 3; 10 tests of that module 8.0 s to 4.6 s on a contended machine). Not done: the
+  urban, engine and civ-pipeline tests, which build towns or vary the parameters per test. **Build**, `measure` of `cargo`'s own
+  fresh units after a one-line edit: `cartalith-godot/src/render.rs` with `cargo test -p cartalith-godot --tests` rebuilds **28 to 4**
+  units (143 s to 19 s wall, contended), and `cartalith-engine/src/lib.rs` with `--workspace` **149 to 46** (303 s to 43 s).
+  **Run time barely moves** (`par_test.py`, same machine, warm builds: 189 s before, 169 s after; the sum of the per-binary
+  times is no lower, 536 s to 670 s, because the merged binaries run their tests at four threads each beside four workers):
+  the wall is set by a few long binaries (`cartalith_godot` lib, `cartalith_engine` lib, `multi_gpu`, `cartalith_urban`), which this
+  pass does not touch. The win is the build and the duplicate re-runs, as for item 4. **Mutants**, each red in the merged
+  binary and restored: `rng_it` (`wrapping_add(0x6D2B79F5` to `...F6`, 1 red), `noise_it` (hash multiplier `374761393.0` to
+  `...394.0`, 3), `spatial_it` (`norm_region` default minimum width 8 to 9, 1), `climate_it` (`lat_at` 180 to 181, 2), `engine_it`
+  (geojson `CRS_NOTE`, 2), `terrain_it` (`gauss_blur`'s `r / 1.6` to `1.7`, 7), `hydrology_it` (the no-rain accumulator seed
+  `acc.fill(1.0)` to `2.0`, 2), `erosion_it` (`erode_thermal`'s talus times 1.01, 2), `civ_it` (the wildlife label `"Grazers"`
+  to `"Grazerz"`, 2), `knowledge_it` (the title field weight 3.0 to 0.0, 4), `llm_it` (`MAX_ID_CHARS` 200 to 201, 1), `assets_it`
+  (the scatter-weight floor 0 to 0.5, 1), `io_it` (`pack_height16`'s alpha 255 to 254, 2), `render_it` (`render::cell_color`
+  red + 9, 53 of 524 red, in 19 of the modules), `params_it` (the `rasters/strahler_order.u8` entry name in `cartalith-io`, 3 red;
+  and `params::defaults`' `crater.physical_model`, 1) and `zero_factions_tests` (the world generated with one faction, 7 of 10
+  red). Six first-choice mutants stayed green and were replaced by one at covered code: a `blur` radius in `analysis.rs`, the
+  hydrology rain floor `0.05`, `HILLSLOPE_STABLE_D`, the bm25 `K1`, `SDF_TOP_MIN` and `SLIPPY_MANIFEST`; those constants are not
+  pinned by a test I found (not measured at the baseline, so whether the merge hid them was not checked).
+  **Citations:** about 610 `tests/<file>.rs` paths and 112 `--test <file>` commands in the live documents, Rust and `.js` comments,
+  two `Cargo.toml` comments and the generated `cartalith-llm/data/action_static_sources.json` (and its twin literal in
+  `llm_it/ac1_static_sources.rs`) now name the new binary. Left stale on purpose: `archive/` (36 files, 353 mentions, mostly
+  `STATUS_2026-11-29.md`, `OUTSTANDING_WORK_ARCHIVE_2026-11-22.md`, `CHANGELOG_native_retired.md`, `GEOLOGY_FIRST_SCOPE_2026-11-29.md`
+  and `UNIFIED_TOOL_PLAN.md`), the evidence logs (`measurements`, `metrics`, `.log`, `workspace_tests.txt`, `ap10_measure.py`: they
+  record what ran then) and the comments in ten `.gd` files (the Godot project was not touched; a path there means a file now in a
+  `*_it` folder). **Probes and drives:** none deleted; `cartalith-native/godot-project/.ignore` makes ripgrep (and the Grep tool) skip
+  `*_probe.gd`, `*_probe.tscn` and `tools/*_drive.gd` (a `glob` argument or `--no-ignore` still finds them); the four orphan
+  `.uid` files (`_civgpu_probe.gd.uid`, `_ct_probe.gd.uid`, `shell/quick_bar_phone_list.gd.uid`, `shell/quick_bar_phone_row.gd.uid`; scripts
+  gone, uid strings cited nowhere, untracked) were deleted. Of 924 probe and drive files one pair duplicates 80 % or more:
+  `tools/dup_verdict_drive.gd` and `tools/ladder_fix_drive.gd` (81 % of lines; next 74 %); reported, not merged. **Output:** every
+  default run is already quiet (a script over the 252 baseline logs found no line other than `test ...`, `running` and
+  `test result`; harness output appears only under `--nocapture`, and `par_test.py` prints one line), so no output was changed.
+  **Final tree (rebased onto `e3aa004b`):** `par_test.py` and plain `cargo test --workspace --no-fail-fast` (4 min 54 s wall,
+  one run) agree per binary on all 79 (a script matched each `Running` block's result line to each `--out` log): **79 binaries
+  7 362 passed / 0 failed / 226 ignored plus doctests 1 / 0 / 2 (19 runs) = 7 363 / 0 / 228**, which is the `par_test.py` line
+  (7 363 passed, 228 ignored, 169 s wall; the same tree before this change at `13ed123a`: 8 784 / 0 / 227 in 189 s). The 6 more
+  passed tests than the 7 357 of the first post-merge run are the two upstream commits' own new tests.
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
