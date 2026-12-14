@@ -1,0 +1,35 @@
+12-14 21:13:42.081  6236 10401 D OplusAtlasAudioDetectionManager: notifyLowdbPlayback: pid: 16828 uid: 10415isLowdBPlayback: true
+12-14 21:18:42.094  6236 10401 D OplusAtlasAudioDetectionManager: notifyLowdbPlayback: pid: 16828 uid: 10415isLowdBPlayback: true
+12-14 21:23:42.092  6236 10401 D OplusAtlasAudioDetectionManager: notifyLowdbPlayback: pid: 16828 uid: 10415isLowdBPlayback: true
+12-14 21:23:54.674 16828 16870 D Vibrator: SystemVibrator Created
+12-14 21:28:42.093  6236 10401 D OplusAtlasAudioDetectionManager: notifyLowdbPlayback: pid: 16828 uid: 10415isLowdBPlayback: true
+12-14 21:33:42.105  6236 10401 D OplusAtlasAudioDetectionManager: notifyLowdbPlayback: pid: 16828 uid: 10415isLowdBPlayback: true
+12-14 21:38:42.108  6236 10401 D OplusAtlasAudioDetectionManager: notifyLowdbPlayback: pid: 16828 uid: 10415isLowdBPlayback: true
+12-14 21:43:04.796 16828 16870 E godot   : ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+12-14 21:43:04.796 16828 16870 E godot   :    at: call (modules/gdscript/gdscript_lambda_callable.cpp:242)
+12-14 21:43:34.604 16828 16870 E godot   : ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+12-14 21:43:34.604 16828 16870 E godot   :    at: call (modules/gdscript/gdscript_lambda_callable.cpp:242)
+12-14 21:43:42.144  6236 10401 D OplusAtlasAudioDetectionManager: notifyLowdbPlayback: pid: 16828 uid: 10415isLowdBPlayback: true
+12-14 21:43:51.117 16828 16836 W walkingskeleton: Reducing the number of considered missed Gc histogram windows from 123 to 100
+12-14 21:43:51.473 16828 16870 E godot   : ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+12-14 21:43:51.473 16828 16870 E godot   :    at: call (modules/gdscript/gdscript_lambda_callable.cpp:242)
+12-14 21:44:14.922 16828 16828 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-14 21:44:14.924 16828 16828 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-14 21:44:25.562 16828 16828 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-14 21:44:25.564 16828 16828 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-14 21:44:36.155 16828 16870 D walkingskeleton: PlayerBase::stop() from IPlayer
+12-14 21:44:36.155 16828 16870 D AudioTrack: [oplusAudioFade]stop mState STATE_ACTIVE, mIsTrackSupportFade 1
+12-14 21:44:36.155 16828 16870 D AudioTrack: stop(145): prior state:STATE_ACTIVE output 13 stream 3 session 2097
+12-14 21:44:36.155 16828 16870 D AudioTrack: stop(145): called with 94997586 frames delivered
+12-14 21:44:36.157 16828 16870 I AudioTrack: stop(145): 0xb400006f60dfc600 stop done
+12-14 21:44:36.157 16828 16870 D AudioTrack: [oplusAudioFade]stop mState STATE_STOPPED, mIsTrackSupportFade 1
+12-14 21:44:36.157 16828 16870 D AudioTrack: stop(145): prior state:STATE_STOPPED output 13 stream 3 session 2097
+12-14 21:44:36.157 16828 16870 D AudioTrack: ~AudioTrack(145), releasing mStatus =0 session id 2097 from 16828 on behalf of 16828
+12-14 21:44:36.158 16828 16870 D AudioTrack: [oplusAudioFade]stop mState STATE_STOPPED, mIsTrackSupportFade 1
+12-14 21:44:36.158 16828 16870 D AudioTrack: stop(145): prior state:STATE_STOPPED output 13 stream 3 session 2097
+12-14 21:44:36.158 16828 16870 I AudioTrack: stopAndJoinCallbacks(145) done
+12-14 21:44:36.181 16828 16870 V Godot   : OnGodotTerminating
+12-14 21:44:36.181 16828 16828 V GodotActivity: Force quitting Godot instance
+12-14 21:44:36.183 16828 16828 I Process : Quit itself,  Pid:16828  StackTrace:org.godotengine.godot.utils.ProcessPhoenix.forceQuit:109 org.godotengine.godot.utils.ProcessPhoenix.forceQuit:100 org.godotengine.godot.GodotActivity.t
+12-14 21:44:36.183 16828 16828 I Process : Sending signal. PID: 16828 SIG: 9
+12-14 21:44:36.362  2443  2443 I Zygote  : Process 16828 exited due to signal 9 (Killed)

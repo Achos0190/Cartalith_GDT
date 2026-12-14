@@ -29,7 +29,7 @@
   `3199bf8e11951cc104f55e3d0214de21`, `cartalith_godot.dll` `386b943f378031bcfce745dbc16bba6a`; a scratch-profile
   headless launch reached `Cartalith shell build 2c7ff808ba2d`), both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15)
   and md5-verified there. The `Cartalith Windows\` folder was missing before this drop and was recreated. No installer was
-  built; the v.26.12.09-001 installer is still the one in the folder. Not installed on any device. Builds are made only
+  built; the v.26.12.09-001 installer is still the one in the folder. Installed on the 6T and the Pad 3 for the 2026-12-14 device passes. Builds are made only
   when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
@@ -980,6 +980,18 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   and 8.77 s. Found: two-finger gestures (pinch, twist, tilt) do nothing in the 3D view while the same injection zooms the 2D map;
   the 3D detail page's header keeps the value from before a pick; the MAP sheet's lower part is a blank panel; the black first
   launch again, with the display awake. Not run: the x16 pan's pending tiles (no read-out on glass).
+- **OnePlus Pad 3 pass, 2026-12-14** (build v.26.12.14-001, no code changed, the 6T not touched; `cartalith-native/docs/evidence/device-pad-2026-12-14/README.md`):
+  passed: exiting (no `Fatal signal`, no new tombstone); the table note's RichTextLabel errors and `get_local_mouse_position` (0 log
+  lines); popup rows 42.9 dp; the Create button following the Path; "Open to edit" and "Centre on map" inside the window; "Label
+  manager..." on a label's hold card; the 3D finger hold, LIGHT (found 0°, restored), fog by eye and the Standard, High and Ultra rows.
+  Measured: the gate picks Standard (test view 23 ms against the 16.7 ms Full needs); the 3D view is vsync-bound, 50.1 fps still and
+  60 Hz panning, median 20.0 ms and p95 20.0 relit and unrelit and at all three details (it meets the 33 ms bar and the numbers cannot
+  rank them); 3D tiles settle in about 11 s; the planner's first open 2.34 s, later opens 0.6 s; generate 18.6 s. **Not fixed on
+  glass:** the ~3 s delay between a tap and its frame (note select 2.7 to 3.1 s, new-note form 3.0 s, Create 3.7 s, ASK tab 3.1 s,
+  Assistant chip 5.4 s, against 0.3 to 0.6 s for a tab switch or a planner reopen); the vault header "1. World Manifest"; the import
+  prompt's list (a scrollbar with two lines). **Found:** two-finger gestures do nothing in 3D on the Pad either; the left dock
+  collapsed during six 3D pans (not reproduced); `Lambda capture at index 1 was freed` three times around a planner reopen; the hold
+  ring stays on screen after the Label manager closes. Syncthing: 4 events after the baseline, all inside the test folder.
 - **Pad ring-dock repaint fault, shell-side check, 2026-12-13** (no code changed; `cartalith-native/docs/evidence/ringdock-repaint-2026-12-13/README.md`): `tools/ringdock_repaint_drive.gd` (real windowed shell, idle mode on, emulated touch through `Input.parse_input_event`) does **not** reproduce it: on the tablet form the lift closes the ring, opens the Ask tab and draws (1 frame after the lift, 18 after a zoom); a render-stop mutant turns the drive red. The fault needs an Android-only factor (hypothesis: the soft keyboard raised by the Ask field's focus while the card is the focused window); re-check on the Pad is a device row. The drive found a desktop fault instead: a right-button hold-drag cannot reach the ring once the card opens (row in `OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (Android build and device group; the 6T and Pad 3 entries).
 
