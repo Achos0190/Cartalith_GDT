@@ -1,0 +1,3 @@
+test g1_baseline::ea0_ecological_ordering_diagnostic ... ok
+test g1_baseline::g1_0_baseline_columns ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1622 filtered out; finished in 367.89s

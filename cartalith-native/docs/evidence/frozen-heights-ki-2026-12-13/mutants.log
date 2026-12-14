@@ -1,0 +1,24 @@
+# Ruling KI mutants (mutants.py), each run alone on the tree rebased onto 13ed123a, restored with a hash check.
+# Clean run first (runs/targeted_clean2): every named test set green.
+knee_q2_not_squared: RED | test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.01s | failing: hypsometry::tests::bounded_blend_caps_each_lift_and_keeps_the_rest, hypsometry::tests::knee_keeps_small_lifts_and_holds_large_ones_under_the_cap, hypsometry::tests::shipped_cap_is_575_m
+knee_one_sqrt: RED | test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.01s | failing: hypsometry::tests::knee_keeps_small_lifts_and_holds_large_ones_under_the_cap, hypsometry::tests::shipped_cap_is_575_m
+knee_no_l_guard: RED | test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.02s | failing: hypsometry::tests::knee_keeps_small_lifts_and_holds_large_ones_under_the_cap
+knee_no_c_guard: RED | test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.12s | failing: hypsometry::tests::knee_keeps_small_lifts_and_holds_large_ones_under_the_cap
+cap_550: RED | test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.02s | failing: hypsometry::tests::shipped_cap_is_575_m
+cap_600: RED | test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.01s | failing: hypsometry::tests::shipped_cap_is_575_m
+cap_over_span: RED | test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.01s | failing: hypsometry::tests::bounded_blend_caps_each_lift_and_keeps_the_rest, hypsometry::tests::shipped_cap_is_575_m
+lift_from_u_not_r: RED | test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 338 filtered out; finished in 0.02s | failing: hypsometry::tests::bounded_blend_caps_each_lift_and_keeps_the_rest, hypsometry::tests::shipped_cap_is_575_m
+engine_default_on: RED | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | failing: 
+call_site_without_il: SURVIVED | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s | failing: 
+call_site_never_caps: RED | test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s | failing: 
+app_default_off: RED | test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.04s | failing: param_catalogue_tests::internal_switches_keep_their_rows_and_are_offered_nowhere
+not_offered_dropped: RED | test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.10s | failing: param_catalogue_tests::internal_switches_keep_their_rows_and_are_offered_nowhere
+excluded_dropped: RED | test result: FAILED. 8 passed; 9 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.02s | failing: param_catalogue_tests::a_broken_catalogue_is_reported, param_catalogue_tests::describe_parameter_equals_the_registry_for_every_offered_key, param_catalogue_tests::every_description_states_both_directions, param_catalogue_tests::every_offered_key_has_a_description_and_no_row_is_stale, param_catalogue_tests::get_parameters_equals_the_registry_for_every_offered_key, param_catalogue_tests::internal_sw
+js_path_dropped: RED | test result: FAILED. 62 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.96s | failing: 
+absent_row_dropped: RED | test result: FAILED. 62 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.44s | failing: 
+bridge_restore_dropped: RED | test result: FAILED. 136 passed; 1 failed; 0 ignored; 0 measured; 1488 filtered out; finished in 256.04s | failing: project_bridge::tests::a_new_world_after_opening_a_pre_ruling_er_archive_is_made_by_the_app_rules
+
+# call_site_without_il is an EQUIVALENT mutant: with hypsometry_il off the share is 0.0, the lift 0 * (u - r) is 0 and
+# ki_lift_knee(0, c) returns 0, so r + 0.0 equals Ruling IH's 0 * u + 1 * r bit for bit. The guard is kept so that
+# identity holds by control flow (MISTAKES: identity by control flow beats identity by arithmetic).
+# 17 mutants: 16 red, 1 equivalent. js_path_dropped and absent_row_dropped: params_mapping 1 of 63 red each.

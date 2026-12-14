@@ -682,3 +682,236 @@ fn measure_lowland_remap_il() {
         }
     }
 }
+
+/// One arm of [`measure_frozen_ki`], from its name: a base world, then `/`-separated changes.
+/// Bases: `off` (no remap), `ii` (Ruling IH + II, base unshifted), `ij` (`ii` with Ruling IJ's base shift), `il` (Ruling
+/// IL's remap, the app before Ruling KI), `ki` (`il` with Ruling KI's bound, the app after it). Changes: `nobelt` / `belt` force `tect.belt_zones` off / on (the mountain-belt
+/// lane's switch), `noglac` turns the glacial erosion pass off (`passes.glacial`), `nokarst` / `nocarve` turn karst and
+/// rock-dependent carving off (`geology_karst`, `geology_carve`), `nobal` the lakes' water balance (`lake_balance`;
+/// the civilisation layer reads it), `nocarveriv` / `novelo` / `nohill` / `nocoast` / `nobasin` / `nointeg` the river carve,
+/// the velocity, hillslope and coastal passes, basin routing and integrated drainage, `nocrater` / `novolc` / `nocaldera`
+/// no impact craters, no volcanoes, no caldera, supervolcano or maar kinds, `noero` / `nodep` no stream-power
+/// iterations, or no deposition in them, `earth` makes the world the New World
+/// dialog's Earth-like World Structure archetype (put it before `nobelt` / `belt`). An unknown name panics, so a typo
+/// never measures the default world under a wrong label.
+fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
+    let mut parts = spec.split('/');
+    let (earth, ii, ij, il, ki) = match parts.next().unwrap_or("") {
+        "off" => (false, false, false, false, false),
+        "ii" => (true, true, false, false, false),
+        "ij" => (true, true, true, false, false),
+        "il" => (true, true, false, true, false),
+        "ki" => (true, true, false, true, true),
+        other => panic!("unknown base arm {other}"),
+    };
+    (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_climate, p.hypsometry_il, p.hypsometry_ki) = (earth, ii, ij, il, ki);
+    for change in parts {
+        match change {
+            "nobelt" => p.tect.belt_zones = false,
+            "belt" => p.tect.belt_zones = true,
+            "noglac" => p.passes.glacial = false,
+            "nokarst" => p.geology_karst = false,
+            "nocarve" => p.geology_carve = false,
+            "nobal" => p.lake_balance = false,
+            // The passes that could breach or fill a basin after the remap, for 83744's and 51203's lakes.
+            "nocarveriv" => p.carve_rivers = false,
+            "novelo" => p.passes.velocity = false,
+            "nohill" => p.passes.hillslope = false,
+            "nocoast" => p.passes.coastal = false,
+            "nobasin" => p.basin_routing = false,
+            "nointeg" => p.integrate_drainage = false,
+            // Basin makers stamped into the field: impact craters, volcano cones and the caldera kinds.
+            "nocrater" => p.crater.count = 0,
+            // The stream-power pass itself, and its deposition alone.
+            "noero" => p.stream.iters = 0,
+            "nodep" => p.stream.deposit = 0.0,
+            "novolc" => p.volc.count = 0,
+            "nocaldera" => (p.volc.kind_caldera, p.volc.kind_supervolcano, p.volc.kind_maar) = (false, false, false),
+            // The New World dialog's Earth-like archetype (`ARCHETYPES`' `earth` row), derived as the dialog does:
+            // the only worlds the belt lane's `tect.belt_zones` reaches (the harness's default is Classic).
+            "earth" => {
+                p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
+                cartalith_engine::apply_world_structure_derivation(p);
+            }
+            other => panic!("unknown arm change {other}"),
+        }
+    }
+}
+
+/// Ruling KI (owner, 2026-12-13, "Fix before refactor"): what lifts frozen land at 800-2 400 km above Ruling II's world,
+/// and what seed 83744's lakes do. Arms (`KI_ARMS`, `;`-separated, [`ki_arm`]'s names; default `off;ii;il;ki`), seeds
+/// (`KI_SEEDS`, default the five of Rulings II and IL), widths (`KI_WIDTHS`, default 800, 1 200, 2 400 km), `KI_GW` cells
+/// wide (default 384), the app's parameters (`params::defaults()`), CPU, six factions.
+///
+/// `KI` rows, per arm: land share of the grid; median and mean land metres; all frozen land (land outside lakes below
+/// 0 C, as `measure_lowland_remap_il`); frozen at and above 3 000 m; over the lowland `L` (land in both `off` and `ii`
+/// that `ii` puts below 1 000 m, chosen on an input) mean temperature and frozen share; the sea's mean temperature;
+/// desert, savanna, tropical (dry + wet), boreal, tundra and ice shares of land; lake cells and lakes, the lake cells of
+/// the same flood without the water balance (`nobal_cells`; the balance reads temperature), the cells pooled deeper than
+/// `cartalith_civ::LAKE_DEPTH` in it (`pooled`), its lake cells at or under the sea's level (`below`), the pooled cells the
+/// rain gate leaves dry (`dry`) and the lakes' mean temperature; the plateau bar
+/// (`measure_lowland_lakes`' cells); the belt skirt's steepest-drop slope, median and 95th percentile (`measure_lowland_lakes`'
+/// cells: off-arm land with belt weight 0.02-0.5); and per height band (0, 250, 500, 1 000, 1 500, 2 000, 3 000 m) the
+/// share of land in it and the frozen share of that band.
+///
+/// `GAIN` rows, per arm against `ii`, over cells that are land outside lakes in both: the cells frozen in the arm and
+/// not in `ii` (gained) and the reverse (lost), against `ii`'s frozen count; over the gained cells the mean height
+/// change, the mean temperature change and the lapse's share of it (`climate.lapse_rate * planet.g * dh`), the share
+/// the lapse alone explains (`T_ii - lapse * dh < 0`), and their split by `ii` height band, by sea-level-equivalent
+/// temperature (`T_ii + lapse * h_ii`, the row's base after currents and albedo), by belt protection (none, skirt
+/// 0-0.5, full) and by height change. Run: `cargo test --release -p cartalith-godot --lib -- --ignored measure_frozen_ki
+/// --nocapture --test-threads=1`.
+///
+/// Protects: nothing: an `#[ignore]`d measurement that asserts nothing, the input of
+/// `docs/evidence/frozen-heights-ki-2026-12-13/`. A regression shows only as a changed table.
+#[test]
+#[ignore]
+fn measure_frozen_ki() {
+    use super::fh_r2_baseline::generate_world_tuned;
+    let gw: usize = std::env::var("KI_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(GW);
+    let widths: Vec<f64> = std::env::var("KI_WIDTHS").ok().map_or(vec![800.0, 1200.0, 2400.0], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    let arms_spec: Vec<String> = std::env::var("KI_ARMS").unwrap_or_else(|_| "off;ii;il;ki".into()).split(';').map(str::to_string).collect();
+    let seeds: Vec<i32> = std::env::var("KI_SEEDS").ok().map_or(vec![483920, 912345, 246371, 83744, 51203], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    const BANDS: [f64; 7] = [0.0, 250.0, 500.0, 1000.0, 1500.0, 2000.0, 3000.0];
+    let band_of = |m: f64| BANDS.iter().rposition(|&b| m >= b).unwrap_or(0);
+    for &seed in &seeds {
+        for &width in &widths {
+            let arms: Vec<_> = arms_spec.iter().map(|spec| (spec.clone(), generate_world_tuned(seed, width, 6, gw, &|p| ki_arm(p, spec)))).collect();
+            let gh = arms[0].1.2;
+            let n = gw * gh;
+            type World = (cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams);
+            let metres = |a: &World| -> Vec<f64> { (0..n).map(|i| (a.0.field[i] as f64 - a.0.sea_level) / (1.0 - a.0.sea_level) * a.3.peak_m).collect() };
+            let base = |name: &str| arms.iter().position(|a| a.0.split('/').next() == Some(name));
+            let off_i = base("off").expect("an off arm");
+            let ii_i = base("ii").expect("an ii arm");
+            let m_off = metres(&arms[off_i].1);
+            let m_ii = metres(&arms[ii_i].1);
+            let low: Vec<usize> = (0..n).filter(|&i| m_off[i] > 0.0 && m_ii[i] > 0.0 && m_ii[i] < 1000.0).collect();
+            let lc = low.len().max(1) as f64;
+            let p0 = &arms[off_i].1.3;
+            let belt = cartalith_engine::orogen_belt_weight(p0);
+            let wbelt = |i: usize| belt.get(i).copied().unwrap_or(0.0);
+            let world = p0.world;
+            let cell_km = p0.map_width_km / gw as f64;
+            let in_grid = |i: usize, dx: i64, dy: i64| -> Option<usize> {
+                let (x, y) = ((i % gw) as i64, (i / gw) as i64);
+                let xx = if world { (x + dx).rem_euclid(gw as i64) } else { x + dx };
+                let yy = y + dy;
+                (xx >= 0 && yy >= 0 && (xx as usize) < gw && (yy as usize) < gh).then(|| yy as usize * gw + xx as usize)
+            };
+            let plat: Vec<usize> = (0..n)
+                .filter(|&i| wbelt(i) >= 0.5 && m_off[i] >= 3000.0)
+                .filter(|&i| (-1..=1).all(|dy| (-1..=1).all(|dx| in_grid(i, dx, dy).is_some_and(|j| m_off[j] >= 3000.0))))
+                .collect();
+            let skirt: Vec<usize> = (0..n).filter(|&i| m_off[i] > 0.0 && wbelt(i) > 0.02 && wbelt(i) < 0.5).collect();
+            let land_of = |a: &World, m: &[f64]| -> Vec<bool> { (0..n).map(|i| a.1.water_bodies[i] == 0 && m[i] > 0.0).collect() };
+            let ii_w = &arms[ii_i].1;
+            let ii_land = land_of(ii_w, &m_ii);
+            for (spec, a) in &arms {
+                let (ws, civ, _, p) = a;
+                let m = metres(a);
+                let land = land_of(a, &m);
+                let nl = land.iter().filter(|&&b| b).count().max(1) as f64;
+                let t = |i: usize| ws.temperature[i] as f64;
+                let frz = (0..n).filter(|&i| land[i] && t(i) < 0.0).count();
+                let c3: Vec<usize> = (0..n).filter(|&i| m[i] >= 3000.0).collect();
+                let f3 = 100.0 * c3.iter().filter(|&&i| t(i) < 0.0).count() as f64 / c3.len().max(1) as f64;
+                let l_t = low.iter().map(|&i| t(i)).sum::<f64>() / lc;
+                let l_fr = 100.0 * low.iter().filter(|&&i| t(i) < 0.0).count() as f64 / lc;
+                let sea: Vec<f64> = (0..n).filter(|&i| m[i] <= 0.0).map(t).collect();
+                let sea_t = sea.iter().sum::<f64>() / sea.len().max(1) as f64;
+                let mut hist = [0usize; 14];
+                for i in (0..n).filter(|&i| land[i]) {
+                    hist[cartalith_civ::classify_biome(t(i), ws.rainfall[i] as f64) as usize] += 1;
+                }
+                // `classify_biome` is 1-based: `BIOME_KEYS[k - 1]`.
+                let bio = |key: &str| 100.0 * hist[cartalith_civ::BIOME_KEYS.iter().position(|&k| k == key).expect("a biome key") + 1] as f64 / nl;
+                let mut lm: Vec<f64> = m.iter().copied().filter(|&x| x > 0.0).collect();
+                lm.sort_by(f64::total_cmp);
+                let med = lm.get(lm.len() / 2).copied().unwrap_or(f64::NAN);
+                let mean = lm.iter().sum::<f64>() / lm.len().max(1) as f64;
+                let pr = plat.iter().map(|&i| m[i]).sum::<f64>() / plat.iter().map(|&i| m_off[i]).sum::<f64>().max(1.0);
+                let still = 100.0 * plat.iter().filter(|&&i| m[i] >= 3000.0).count() as f64 / plat.len().max(1) as f64;
+                let lake_cells = civ.water_bodies.iter().filter(|&&v| v == 2).count();
+                let lakes = lake_components(&civ.water_bodies, gw, gh, world);
+                // The lakes' causes, as `measure_lowland_lakes` separates them: the same flood without the water balance
+                // (Ruling ET; the balance reads temperature), and the above-sea cells pooled deeper than the lake
+                // classifier's fixed depth (`cartalith_civ::LAKE_DEPTH`) in it, rain gate ignored.
+                let sea_n = ws.sea_level;
+                let nobal = crate::render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea_n, world, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), None);
+                let nobal_cells = nobal.classification.iter().filter(|&&v| v == 2).count();
+                let deep = |i: usize| ws.field[i] as f64 > sea_n && (nobal.fill_level[i] - ws.field[i]) as f64 > cartalith_civ::LAKE_DEPTH;
+                let pooled = (0..n).filter(|&i| deep(i)).count();
+                // Where those lakes are: at or under the sea's level (an inland below-sea component, `build_water_bodies`'
+                // first rule), and the deep pooled cells the rain gate (`cartalith_civ::LAKE_RAIN`) leaves dry.
+                let below = (0..n).filter(|&i| nobal.classification[i] == 2 && ws.field[i] as f64 <= sea_n).count();
+                let dry = (0..n).filter(|&i| deep(i) && (ws.rainfall[i] as f64) < cartalith_civ::LAKE_RAIN).count();
+                let lake_t: Vec<f64> = (0..n).filter(|&i| civ.water_bodies[i] == 2).map(t).collect();
+                let lake_t = lake_t.iter().sum::<f64>() / lake_t.len().max(1) as f64;
+                let mut sl: Vec<f64> = skirt
+                    .iter()
+                    .map(|&i| [(-1, 0), (1, 0), (0, -1), (0, 1)].iter().filter_map(|&(dx, dy)| in_grid(i, dx, dy)).map(|j| (m[j].max(0.0) - m[i].max(0.0)).abs()).fold(0.0, f64::max) / cell_km)
+                    .collect();
+                sl.sort_by(f64::total_cmp);
+                let q = |v: &[f64], f: f64| v.get(((v.len() as f64 - 1.0) * f).round() as usize).copied().unwrap_or(f64::NAN);
+                let mut bands = [(0usize, 0usize); 7];
+                for i in (0..n).filter(|&i| land[i]) {
+                    let b = band_of(m[i]);
+                    bands[b].0 += 1;
+                    bands[b].1 += (t(i) < 0.0) as usize;
+                }
+                let bands: Vec<String> = bands.iter().zip(BANDS).map(|(&(c, f), lo)| format!("{lo:.0}:{:.1}/{:.1}", 100.0 * c as f64 / nl, 100.0 * f as f64 / c.max(1) as f64)).collect();
+                println!(
+                    "KI seed {seed} km {width} arm {spec}: peak {:.0} land {:.2}% median_m {med:.0} mean_m {mean:.0} | frozen_land {:.2} ({frz}) F3000 {f3:.1} (n {}) | L_T {l_t:.2} L_frozen {l_fr:.2} | sea_T {sea_t:.2} | desert {:.2} savanna {:.2} trop {:.2} boreal {:.2} tundra {:.2} ice {:.2} | lake_cells {lake_cells} lakes {lakes} nobal_cells {nobal_cells} pooled {pooled} below {below} dry {dry} lake_T {lake_t:.2} | plat {pr:.3} still {still:.1} (n {}) | skirt p50 {:.0} p95 {:.0} (n {}) | bands land%/frozen% {}",
+                    p.peak_m,
+                    100.0 * lm.len() as f64 / n as f64,
+                    100.0 * frz as f64 / nl,
+                    c3.len(),
+                    bio("desert"),
+                    bio("savanna"),
+                    bio("tropDry") + bio("tropWet"),
+                    bio("boreal"),
+                    bio("tundra"),
+                    bio("ice"),
+                    plat.len(),
+                    q(&sl, 0.5),
+                    q(&sl, 0.95),
+                    sl.len(),
+                    bands.join(" "),
+                );
+                if std::ptr::eq(a, ii_w) {
+                    continue;
+                }
+                // Against `ii`: which cells froze, and why.
+                let lapse = p.climate.lapse_rate * p.planet.g / 1000.0;
+                let both: Vec<usize> = (0..n).filter(|&i| land[i] && ii_land[i]).collect();
+                let t_ii = |i: usize| ii_w.0.temperature[i] as f64;
+                let ii_frz = both.iter().filter(|&&i| t_ii(i) < 0.0).count();
+                let gain: Vec<usize> = both.iter().copied().filter(|&i| t(i) < 0.0 && t_ii(i) >= 0.0).collect();
+                let lost = both.iter().filter(|&&i| t(i) >= 0.0 && t_ii(i) < 0.0).count();
+                let g = gain.len().max(1) as f64;
+                let dh = |i: usize| m[i] - m_ii[i];
+                let mean_dh = gain.iter().map(|&i| dh(i)).sum::<f64>() / g;
+                let mean_dt = gain.iter().map(|&i| t(i) - t_ii(i)).sum::<f64>() / g;
+                let by_lapse = 100.0 * gain.iter().filter(|&&i| t_ii(i) - lapse * dh(i) < 0.0).count() as f64 / g;
+                let split = |edges: &[f64], f: &dyn Fn(usize) -> f64| -> String {
+                    let mut c = vec![0usize; edges.len() + 1];
+                    for &i in &gain {
+                        c[edges.iter().filter(|&&e| f(i) >= e).count()] += 1;
+                    }
+                    c.iter().map(|&k| format!("{:.0}", 100.0 * k as f64 / g)).collect::<Vec<_>>().join("/")
+                };
+                println!(
+                    "GAIN seed {seed} km {width} arm {spec} vs ii: ii_frozen {ii_frz} gained {} lost {lost} net {:+.1}% | gained: dh {mean_dh:.0} m dT {mean_dt:.2} lapse {:.2} by_lapse {by_lapse:.0}% | h_ii <250/500/1k/1.5k/2k/3k/+ {} | T0 <0/2/4/6/8/+ {} | belt none/skirt/full {} | dh <100/250/500/1k/+ {}",
+                    gain.len(),
+                    100.0 * (gain.len() as f64 - lost as f64) / ii_frz.max(1) as f64,
+                    -lapse * mean_dh,
+                    split(&BANDS[1..], &|i| m_ii[i]),
+                    split(&[0.0, 2.0, 4.0, 6.0, 8.0], &|i| t_ii(i) + lapse * m_ii[i]),
+                    split(&[1e-6, 0.5], &|i| f64::from(wbelt(i))),
+                    split(&[100.0, 250.0, 500.0, 1000.0], &dh),
+                );
+            }
+        }
+    }
+}

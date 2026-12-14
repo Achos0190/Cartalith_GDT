@@ -1456,6 +1456,19 @@ pub struct WorldParams {
     /// `false` when a save lacks the key. Must never move a world generated with it off, or with
     /// `hypsometry_earth` off. `DECISIONS.md` §7p.
     pub hypsometry_il: bool,
+    /// **Ruling KI: Ruling IL's lift bounded in metres** (owner, 2026-12-13, "Fix before refactor"). Read
+    /// only with [`Self::hypsometry_earth`] and [`Self::hypsometry_il`] on. Ruling IL's keep share lifts each
+    /// unprotected cell by a quarter of the height the curve took off it, so the lift grows with the cell's
+    /// substrate height and with the peak: foothills and the belt's skirt rose 0.3-1 km, by the lapse alone
+    /// into frozen ground, and all frozen land at 800-2 400 km stood 18-33 % above Ruling II's world (seed
+    /// means, 4-72 % per world) against the owner's guide of about 15 %. On, each cell's lift passes
+    /// through a smooth knee that keeps a lowland lift almost whole and holds the largest near
+    /// [`cartalith_terrain::hypsometry::KI_LIFT_CAP_M`] (`remap_land_heights`' `lift_cap_m`,
+    /// [`cartalith_terrain::hypsometry::ki_lift_knee`]). The climate is the unchanged model at those heights
+    /// (Ruling IN item 1). A hidden key (`params::NOT_OFFERED`): **`false` here**, `true` in
+    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a world
+    /// generated with it off, or with `hypsometry_earth` or `hypsometry_il` off. `DECISIONS.md` §7p.
+    pub hypsometry_ki: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -2157,6 +2170,7 @@ impl WorldParams {
             hypsometry_ii: false,
             hypsometry_climate: false,
             hypsometry_il: false,
+            hypsometry_ki: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -4465,6 +4479,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             // Ruling IL (`WorldParams::hypsometry_il`): each unprotected cell keeps a share of its own height;
             // off, 0.0 and Ruling IH's curve bit for bit (`0 * u + 1 * r == r`).
             if p.hypsometry_il { cartalith_terrain::hypsometry::IL_KEEP_SHARE } else { 0.0 },
+            // Ruling KI (`WorldParams::hypsometry_ki`): that share's lift through the knee in metres; `None` (the
+            // switch off, or no Ruling IL share to bound) is Ruling IL's blend bit for bit, by control flow.
+            (p.hypsometry_il && p.hypsometry_ki).then_some(cartalith_terrain::hypsometry::KI_LIFT_CAP_M),
         );
     }
     drop(belt_weight);

@@ -1109,6 +1109,14 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   sandstone over shale. Measured in `cartalith-native/docs/evidence/mountain-belt-lb4-2026-12-13/`: LB-B5 on 13 of 13,
   land and hypsometry unchanged, karst and carve bars pass. The switch-off arm, the parity defaults and Classic worlds
   do not move. No new key: `tect.belt_zones`.
+- 2026-12-14 - new worlds bound the height Ruling IL's kept share adds above the remap: the lift passes through a
+  knee that keeps a small lift almost whole and never lets one pass 575 m (`cartalith_terrain::hypsometry::
+  ki_lift_knee`, `KI_LIFT_CAP_M`; owner Ruling KI, "Fix before refactor"), so foothills and belt skirts no longer climb
+  into the frost line. Fixed on the height side, as Ruling IN item 1 asks: the climate model is untouched. Measured
+  (`cartalith-native/docs/evidence/frozen-heights-ki-2026-12-13/`): frozen land +14.3 / +15.0 / +15.3 % of Ruling II's
+  at 800 / 1 200 / 2 400 km (IL +18.4 / +23.4 / +33.0 %); every newly frozen cell is explained by the lapse rate times
+  the lift. Off in `WorldParams::defaults` and for a save without the key, so the parity path, the goldens and older
+  saves do not move. Keys named: `hypsometry_ki` (hidden; on in the app, off in the parity defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

@@ -42,7 +42,7 @@ Read from `cartalith-native/crates/cartalith-godot/src/params.rs` `defaults()` o
 the app and off in `WorldParams::defaults`** unless marked. This is the one list of them; an area block names a switch only where it explains a feature.
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
-  `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
+  `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `hypsometry_il` (hidden), `hypsometry_ki` (hidden, Ruling KI), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
   `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.boundary_crossing_number` (hidden, multi-ridge belts MRB-1), `tect.planet_window` (hidden, mountain belts BR-1), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.cinder_floor_cull` (hidden, Ruling IU item 4), `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`,
@@ -119,6 +119,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `HEIGHT_DISTRIBUTION_SCOPE.md`); plateaus get no special climate handling. Closed basins keep their depth under the
   remap and the belt's edge is softened (`hypsometry_ii`, Ruling II). The remap is gentler: each unprotected land cell
   keeps a quarter of its own height (`hypsometry_il`, Ruling IL), and the climate is the unchanged model at those heights;
+  the height that quarter adds is bounded by a knee at 575 m, so foothills stay below the frost line (`hypsometry_ki`,
+  Ruling KI; landing "Ruling KI: frozen land held near Ruling II's");
   Ruling IJ's lowered sea-level base (`hypsometry_climate`) is off for new worlds and kept for saves made with it.
 - **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
   processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
@@ -1070,6 +1072,44 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### Ruling KI: frozen land held near Ruling II's (2026-12-14)
+
+- **What.** Ruling KI's climate item (owner 2026-12-13, "Fix before refactor"), the `OUTSTANDING_WORK.md` row "Climate
+  and heights, what is left" (b) and (d). Fixed on the height side; the climate model is untouched (Ruling IN item 1).
+  `cartalith_terrain::hypsometry::remap_land_heights` takes `lift_cap_m`: with it, the lift Ruling IL's kept share adds
+  above the curve passes through `ki_lift_knee(l, c) = l / (1 + (l/c)^4)^(1/4)` at `KI_LIFT_CAP_M` = 575 m (a small lift
+  kept almost whole, none past 575 m; monotone, no libm). Hidden §7p switch `hypsometry_ki`: on in `params::defaults`, off
+  in `WorldParams::defaults` and for a save without the key; read only with `hypsometry_earth` and `hypsometry_il` on.
+- **Cause, by ablation.** Every cell frozen under IL and not under II is explained by the lapse rate times IL's lift (100 %
+  in every arm, seed and width; `GAIN` rows): foothills and belt skirts lifted 0.3-0.9 km. 575 m came from a measured sweep
+  (a smaller share alone keeps the spread with width; caps flatten it; README section 2).
+- **Measured** (`cartalith-native/docs/evidence/frozen-heights-ki-2026-12-13/README.md`, five seeds, 800 / 1 200 / 2 400 km):
+  frozen land **+14.3 / +15.0 / +15.3 %** of II's (IL +18.4 / +23.4 / +33.0; per seed +4..+33); frozen at and above 3 km at
+  or under II's; lowland 0.3-0.9 C warmer than IL; lakes 0.99-1.06 of the switch-off world's; land share equal to IL's;
+  median land 0.82-0.91 km (IL 0.90-1.13; an owner question in the row). On the Earth-like archetype, belts off and at
+  Ruling KF's state, KI equals IL (frozen within 0.1 %, median within 2 m); KF's B13 median does not move.
+- **(d).** 83744's 20 % lake loss was Ruling II's alone: under IL and KI its lakes are 1.06-1.07 of the switch-off
+  world's. II's lost pooled cells are not restored by any one later stage (16 ablations), so that cause is narrowed, not
+  pinned. Seed 51203 is the one losing lakes now: its switch-off lake is a below-sea basin the river carve makes only at
+  that world's relief. The belt skirt's p95 under every remap arm is the switch-off world's own (204 m/km at 800 km).
+- **Frames.** Six before/after sheets (51203, 483920; x1, x4, x16), all opened: coasts unchanged, cold uplands greener,
+  lakes the same shapes, minor river reroutes at x16, no new artefacts.
+- **Pins.** Switch off reproduces origin/main `b1d3a714` byte for byte (FH-R2 7 of 7 on the old pins, the knowledge
+  fixtures). `g1_0_baseline_columns` (707 / 800 km, 2 rows) and EA-0's six sweep hashes were **already red on
+  `b1d3a714`**, moved by the Volcano leftovers (`757efd92`; both pass with its two switches forced off, measured
+  2026-12-14). Re-recorded for Ruling KI with both steps named: FH-R2 relations, belief and urban on 20 of 20 rows (roster
+  none), `G1_0` manpower 20 of 20 (governments none), EA-0 standing (133, 14, 143) -> (137, 8, 145); 12 of 12 ignored
+  baselines pass on the new pins. The three `knowledge_eval_*` fixtures regenerated (settlements 47/45/42 -> 52/42/46).
+- **Tests.** `hypsometry::` 8 (new: `knee_keeps_small_lifts_and_holds_large_ones_under_the_cap`,
+  `bounded_blend_caps_each_lift_and_keeps_the_rest`, `shipped_cap_is_575_m`), `cartalith-engine`
+  `bounded_lift_lowers_the_uplands_between_ii_and_il`, `param_catalogue` (194 rows; not offered, on for new worlds),
+  `params_mapping` (reloads off); `border_harness`'s province-growth fixture moved to seed 483920 (under KI, 912345 has
+  one province per faction and nothing grows; 483920 grows 12 569 cells). 17 named mutants: 16 red, 1 equivalent (dropping `hypsometry_il &&` at the call site:
+  with IL off the lift is zero and the knee returns it, so the output is bit-identical; the guard keeps that identity by
+  control flow; `mutants.log`).
+  Green on the tree rebased onto `e3aa004b` (LB-4): `par_test.py` OK, 8 853 passed, 0 failed, 230 ignored, 255 binaries,
+  doctests 1 passed; the 12 ignored `fh_r2_baseline` / `g1_baseline` tests pass there too.
 
 ### Ruling KI: the river current read round the carved beds (2026-12-13)
 

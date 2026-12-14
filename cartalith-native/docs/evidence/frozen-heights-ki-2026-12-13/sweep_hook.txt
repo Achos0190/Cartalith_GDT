@@ -1,0 +1,31 @@
+Ruling KI: the temporary sweep hooks (never committed)
+
+Sweeps 1 and 2 (sweep1.sh, sweep2.sh; rows/sw1_*.txt, rows/sw2_*.txt) ran on main 0827740c with this hook in
+cartalith_terrain::hypsometry::remap_land_heights, in place of the final blend line. The default path (no
+variable set) was Ruling IL's expression unchanged. Each sweep run's "il" arm is the hook's candidate, renamed
+by the script to the candidate's tag.
+
+    let ki_keep: Option<f64> = std::env::var("KI_KEEP").ok().and_then(|v| v.parse().ok());
+    let keep = if keep > 0.0 { ki_keep.unwrap_or(keep) } else { keep };
+    let ki_cap: Option<f64> = std::env::var("KI_CAP_M").ok().and_then(|v| v.parse::<f64>().ok()).map(|m| m / peak_m);
+    let ki_hard = std::env::var("KI_HARD").is_ok();
+    let ki_p: Option<f64> = std::env::var("KI_P").ok().and_then(|v| v.parse().ok());
+    let new: Vec<f32> = land.iter().map(|&i| {
+        let r = remap(u(i), depth(i), wt(i), gamma);
+        let v = match ki_cap {
+            Some(c) if keep > 0.0 => {
+                let l = keep * (u(i) - r);
+                r + if ki_hard { l.min(c) }
+                    else if let Some(p) = ki_p { l / (1.0 + (l / c).powf(p)).powf(1.0 / p) }
+                    else { c * (l / c).tanh() }
+            }
+            _ => keep * u(i) + (1.0 - keep) * r,
+        };
+        (sea + v * span) as f32
+    }).collect();
+
+Candidates: capNNN = soft tanh cap of NNN m; hard450 = min(lift, 450 m); k020 / k015 = Ruling IL's share at
+0.20 / 0.15 (no cap); p4cNNN / p2cNNN = the p-norm knee l / (1 + (l/c)^p)^(1/p) at NNN m. The shipped form is
+p4 (ki_lift_knee, multiplies and square roots only).
+
+After the choice (p4, 575 m) the hook was removed; the committed rows (rows/final_*.txt) ran on the shipped code.

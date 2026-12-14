@@ -1,0 +1,22 @@
+test fh_r2_baseline::fh_r2_m1_moves_zero_bytes_against_m0 ... FAILED
+test fh_r2_baseline::fh_r2_m2_belief_cost ... ok
+test fh_r2_baseline::fh_r2_m2_coexistence_bars ... ok
+test fh_r2_baseline::fh_r2_m3_rite_only ... ok
+test fh_r2_baseline::fh_r2_m5_custom_axes ... ok
+test fh_r2_baseline::fh_r2_m6_policy_bars ... ok
+test fh_r2_baseline::fh_r2_urban_breakdown ... ok
+test g1_baseline::ea0_ecological_ordering_diagnostic ... FAILED
+test g1_baseline::g1_0_baseline_columns ... FAILED
+test g1_baseline::g1_comparison_report ... ok
+test g1_baseline::g1_forced_forms_are_ordered_and_near_their_anchor ... ok
+test g1_baseline::ia_dump_industrial_rows ... ok
+thread 'fh_r2_baseline::fh_r2_m1_moves_zero_bytes_against_m0' (15356) panicked at crates\cartalith-godot\src\fh_r2_baseline.rs:765:5:
+M1/M2: 20 of 20 worlds moved:
+thread 'g1_baseline::ea0_ecological_ordering_diagnostic' (12796) panicked at crates\cartalith-godot\src\g1_baseline.rs:888:5:
+  left: (137, 8, 145)
+ right: (133, 14, 143)
+G1 positive control: manpower moved on 20 of 20, governments on 20 of 20; 50.1 s
+G1 against G1_0: governments moved on 0 of 20, manpower on 20 of 20; roster disagrees with fh_r2_baseline on 0 of 20
+thread 'g1_baseline::g1_0_baseline_columns' (15536) panicked at crates\cartalith-godot\src\g1_baseline.rs:391:5:
+G1: 20 of 20 worlds moved:
+test result: FAILED. 9 passed; 3 failed; 0 ignored; 0 measured; 1613 filtered out; finished in 682.52s

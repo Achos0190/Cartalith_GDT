@@ -1,0 +1,13 @@
+test g1_baseline::ea0_ecological_ordering_diagnostic ... FAILED
+test g1_baseline::g1_0_baseline_columns ... FAILED
+test g1_baseline::g1_comparison_report ... ok
+test g1_baseline::g1_forced_forms_are_ordered_and_near_their_anchor ... ok
+test g1_baseline::ia_dump_industrial_rows ... ok
+thread 'g1_baseline::ea0_ecological_ordering_diagnostic' (20932) panicked at crates\cartalith-godot\src\g1_baseline.rs:1015:5:
+  left: [1096315131785865631, 13877696735038716789, 15167610327448401126, 4933125811905391617, 4293153095430652862, 979383461395775299]
+ right: [9468234486406360565, 144659155629406467, 647275722266729482, 6289752547138095952, 12989973002495447064, 13550387048590768660]
+G1 positive control: manpower moved on 20 of 20, governments on 20 of 20; 16.0 s
+G1 against G1_0: governments moved on 0 of 20, manpower on 2 of 20; roster disagrees with fh_r2_baseline on 0 of 20
+thread 'g1_baseline::g1_0_baseline_columns' (3756) panicked at crates\cartalith-godot\src\g1_baseline.rs:391:5:
+G1: 2 of 20 worlds moved:
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 1619 filtered out; finished in 248.45s

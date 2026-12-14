@@ -1489,6 +1489,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.hypsometry_climate = false;
     // And Ruling IL: a save without the key had Ruling IH's full remap.
     expect.hypsometry_il = false;
+    // And Ruling KI: a save without the key had Ruling IL's lift unbounded.
+    expect.hypsometry_ki = false;
     // And Ruling IN item 3: a save without the key read its armies with the levy as it was.
     expect.improved_agrarian_levy = false;
     // Ruling GO: a save without the key swept its territory over the road cost.
@@ -1808,6 +1810,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.hypsometry_ii = false; // Ruling II (2026-11-29)
     neutral.hypsometry_climate = false; // Ruling IJ (2026-11-29)
     neutral.hypsometry_il = false; // Ruling IL (2026-11-29)
+    neutral.hypsometry_ki = false; // Ruling KI (2026-12-13)
     neutral.improved_agrarian_levy = false; // Ruling IN item 3 (2026-11-30)
     neutral.civ.border_friction = 0.0; // Ruling GO (2026-11-22)
     neutral.urban_river_stretch = false;
