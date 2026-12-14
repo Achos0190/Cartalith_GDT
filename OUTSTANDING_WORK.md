@@ -70,6 +70,8 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 
 - **Parameter jitter (Ruling KL, owner 2026-12-14).** Generation parameters vary per world within small bands drawn from the seed (reproducible); set the bands, each with its source, after the refactor. `params::defaults`, `WorldParams`.
 
+- **Planner first-open warm-up (owner, 2026-12-14).** The first journey-planner open after a generate took 6.27 s on the 6T; a busy card shows now (`DccApp.open_journey_planner_with_card`, `56a40af2`). Remove the wait with a pure-Rust `WorldGen` warm step at generate time (`jp_compute` panics off the main thread on its dictionary argument; the wildlife forage cache is 15.9 ms of the first compute on the PC).
+
 ### Moved here from before the refactor (owner, 2026-12-13)
 
 > Owner, 2026-12-13, asked which of the before-refactor rows are necessary before the refactor (*"Do so"*): only rows that change generated output or are in flight must land first, because the refactor's gate is "proven identical". These rows change no generation and move here unchanged, grouped by their old area.

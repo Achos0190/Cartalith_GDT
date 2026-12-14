@@ -3024,3 +3024,8 @@ On `MOUNTAIN_BELT_REALISM_STUDY.md` §11.9:
 ## Ruling KN: CB-0's smoothed flanks wait for CB-8 (owner, 2026-12-14)
 
 CB-0 (`05db81f6`) drops the gully term in belt zones behind `tect.belt_causal`; where BR-3 draws no folds or faint ones nothing replaces it (the planet ridge at x4 reads as a smooth tube, the 800 km flank smooths, seed 31337's snowfield loses texture; B1 coherence 4/5 to 1/5; `cartalith-native/docs/evidence/causal-belts-cb0-2026-12-14/README.md` §4). Owner: **"Defer to CB-8".** Rock-aware dissection is what carves that texture back; the image bar for those zones is judged at CB-8, and no gully term is re-added in the meantime. The switch stays off in the app (Ruling KM O4).
+
+## Ruling KO: the phone's MAP tab and the planner's first open (owner, 2026-12-14)
+
+- **The MAP tab keeps switching the domain to CARTO** ("Keep switching to CARTO"), as `_pick_phone_tab` does until MS-3 and `_ms2_probe` leg 11 asserts.
+- **The planner's first open keeps the busy card** (`56a40af2`); the Rust warm step that removes the wait goes after the refactor.
