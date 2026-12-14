@@ -3020,3 +3020,7 @@ On `MOUNTAIN_BELT_REALISM_STUDY.md` §11.9:
 - **O4: "One switch-on at the end".** `tect.belt_causal` stays off in `params::defaults` until CB-9, then is turned on once, after the owner accepts the sheets.
 - **O6: "Keep per map".** The lowland levelling stays fitted per map (Ruling IH).
 - O3 (the planet unit anchor moving metres on land with no belt) is read as covered by Ruling KK item 2's re-baseline; O5 is decided on CB-8's sheets.
+
+## Ruling KN: CB-0's smoothed flanks wait for CB-8 (owner, 2026-12-14)
+
+CB-0 (`05db81f6`) drops the gully term in belt zones behind `tect.belt_causal`; where BR-3 draws no folds or faint ones nothing replaces it (the planet ridge at x4 reads as a smooth tube, the 800 km flank smooths, seed 31337's snowfield loses texture; B1 coherence 4/5 to 1/5; `cartalith-native/docs/evidence/causal-belts-cb0-2026-12-14/README.md` §4). Owner: **"Defer to CB-8".** Rock-aware dissection is what carves that texture back; the image bar for those zones is judged at CB-8, and no gully term is re-added in the meantime. The switch stays off in the app (Ruling KM O4).
