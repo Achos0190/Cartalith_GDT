@@ -345,11 +345,23 @@ pub struct TectonicParams {
     /// side the plates decide, shaped by the margin's convergence and its
     /// foreland column) instead of `build_orogeny_field`'s cell-unit stamps.
     /// Classic worlds and World Structure regions without a window never read
-    /// it. A hidden key: **`false` here** and, until the owner rules on the
-    /// 800 km look, `false` in `cartalith-godot`'s `params::defaults` too
-    /// (`docs/evidence/mountain-belt-br2-2026-12-13/README.md` section 4);
-    /// `false` when a save lacks it. `DECISIONS.md` §7p.
+    /// it. A hidden key: **`false` here**, `true` in `cartalith-godot`'s
+    /// `params::defaults` since owner Ruling KF (2026-12-13), whose gate
+    /// (`belt::belts_on`) draws the belts on the planet, on windows of 3 200 km
+    /// and wider, and below that only where the window shows a long enough
+    /// collision margin; `false` when a save lacks it. `DECISIONS.md` §7p.
     pub belt_zones: bool,
+    /// **The fold field over the belts** (BR-3 and LB-3, owner Rulings KB, KC,
+    /// KE and KF; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 7.1 and 10.5):
+    /// where [`Self::belt_zones`] draws a belt, trains of doubly plunging
+    /// folds parallel to the margin, their wavelength 27 times the foreland
+    /// column's competent member (wider over salt, box folds there), en echelon
+    /// under oblique convergence ([`cartalith_terrain::belt::FOLD_PER_COMPETENT`]
+    /// and its neighbours). Separate from `belt_zones` so a world saved with
+    /// BR-2's belts before the folds existed regenerates as it was saved. A
+    /// hidden key: **`false` here**, `true` in `cartalith-godot`'s
+    /// `params::defaults`, `false` when a save lacks it. `DECISIONS.md` §7p.
+    pub belt_folds: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -2282,8 +2294,10 @@ impl WorldParams {
                 boundary_crossing_number: false,
                 // BR-1 (Ruling KC D1); on at the app boundary.
                 planet_window: false,
-                // BR-2 (Rulings KC D2, KE); off at the app boundary too until the owner rules.
+                // BR-2 (Rulings KC D2, KE); on at the app boundary since Ruling KF.
                 belt_zones: false,
+                // BR-3 and LB-3 (the fold field); on at the app boundary.
+                belt_folds: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -3405,7 +3419,7 @@ pub fn belt_zone_map(p: &WorldParams) -> Option<Vec<u8>> {
     let ws_arg = cf.as_ref().map(|cf| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: cf.as_slice() });
     let gpu_set = open_gpu_set(p);
     let mut unused = Vec::new();
-    tectonic_substrate(p, tect_plates, tect_vel, ws_arg, p.map_width_km, gpu_set.as_ref(), &mut unused).belt_rock.map(|(zone, _)| zone)
+    tectonic_substrate(p, tect_plates, tect_vel, ws_arg, p.map_width_km, gpu_set.as_ref(), &mut unused).belt_rock.map(|(zone, _, _)| zone)
 }
 
 
@@ -3687,7 +3701,8 @@ pub(crate) struct Substrate {
     pub(crate) window: bool,
     /// LB-4: BR-2's zone per cell and where the map lies on the planet, when the belts were drawn (`tect.belt_zones`
     /// on and Ruling KF's gate open); `None` where the stamps ran. `build_geology` draws a collision's rock from it.
-    pub(crate) belt_rock: Option<(Vec<u8>, cartalith_terrain::planet_window::PlanetFrame)>,
+    /// LB-3: with it BR-3's fold field, metres per cell (`belt::Belt::fold`; empty with `tect.belt_folds` off).
+    pub(crate) belt_rock: Option<(Vec<u8>, Vec<f32>, cartalith_terrain::planet_window::PlanetFrame)>,
 }
 
 /// **BR-1 (owner Ruling KC D1)**: whether a world's plates come from a window
@@ -3878,9 +3893,9 @@ pub(crate) fn tectonic_substrate(
     let belt_frame = window_frame
         .or_else(|| world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
         .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
-    // The smoothed field before the belt joins it, and the belt's zones, kept when a belt is drawn
-    // (`belt::keep_coast` below).
-    let mut stamps: Option<(Vec<f32>, Vec<u8>)> = None;
+    // The smoothed field before the belt joins it, and the belt's zones and fold field (BR-3), kept when a belt is
+    // drawn (`belt::keep_coast` below; the zones and the folds for the rock column).
+    let mut stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)> = None;
     let oro = if p.world_structure.enabled {
         let mut graph = trace_boundaries(&stress.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
         tag_boundary_types(&mut graph, &stress.boundary_type, gw);
@@ -3900,6 +3915,7 @@ pub(crate) fn tectonic_substrate(
             stress: &stress.stress_field,
             peak_m: p.peak_m,
             trench_k,
+            folds: p.tect.belt_folds,
         });
         // Ruling KF (owner, 2026-12-13, with both amendments): the planet and windows of 3 200 km and wider always
         // draw the belts; a narrower window only where it shows a long enough collision margin for a belt of its
@@ -3927,7 +3943,7 @@ pub(crate) fn tectonic_substrate(
                     *o = b;
                 }
             }
-            stamps = Some((before, belt.zone));
+            stamps = Some((before, belt.zone, belt.fold));
         }
         Some(oro)
     } else {
@@ -3954,14 +3970,14 @@ pub(crate) fn tectonic_substrate(
     // belt says which cells the sea-level solve (`apply_world_structure_sea_level`, the archetype's land share) will
     // put under the sea, and those keep the values they would have had.
     let field = match &stamps {
-        Some((stamps, zone)) => {
+        Some((stamps, zone, _)) => {
             cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, 1.0 - p.world_structure.continentality)
         }
         None => normalize_field(&raw_height),
     };
 
     // LB-4: the zones the belt drew, with the frame it drew them in, for the rock column.
-    let belt_rock = stamps.map(|(_, zone)| zone).zip(belt_frame);
+    let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
     Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock }
 }
 
@@ -4541,7 +4557,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             row_lat_deg: &row_lat,
             blur_r: p.tect.blur_r,
             // LB-4 (owner Ruling KE LD5): where BR-2's belts were drawn, a collision's rock follows their zones in km.
-            belt: belt_rock.as_ref().map(|(zone, frame)| cartalith_terrain::geology::BeltRock { zone, frame: *frame }),
+            belt: belt_rock.as_ref().map(|(zone, fold, frame)| cartalith_terrain::geology::BeltRock { zone, frame: *frame, fold }),
         })))
     } else {
         Geology::Absent(GeologyAbsent::ModelOff)
@@ -5833,6 +5849,59 @@ mod tests {
         assert!(a.field != b.field, "a 3 200 km window always draws its belts");
         let (a, b) = window(800.0);
         assert!(a.field == b.field, "an 800 km window without a belt-sized collision margin keeps the stamps");
+    }
+
+    /// Protects: BR-3's switch (`TectonicParams::belt_folds`) reaches generation and moves only maps whose belts are
+    /// drawn at a grid fine enough for a fold. Off in the parity defaults (a literal). On: a Classic world is
+    /// bit-identical (no belt); the planet at 160 cells (250 km cells) and a 3 200 km window at 160 cells (20 km) are
+    /// bit-identical to BR-2's belts (folds of 5-14 km are sub-cell there and fade out, `FOLD_MIN_CELLS`); a 3 200 km
+    /// window at 1 024 cells (3.1 km) moves, its fold belt far more than the land no belt reaches, and its rock reads
+    /// the folds (LB-3: shale in the fold belt's synclines, none without the folds). MUTATIONS: `folds: p.tect.belt_folds`
+    /// as `folds: false` in [`tectonic_substrate`] leaves the fine window unmoved; passing `fold: &[]` to `BeltRock` in
+    /// [`generate_terrain_inner`] leaves its synclines capped.
+    #[test]
+    fn belt_folds_move_only_drawn_belts_on_a_fine_grid() {
+        let mut classic = WorldParams::defaults(160, 102, 12_345);
+        assert!(!classic.tect.belt_folds, "the parity baseline draws no folds");
+        classic.map_width_km = 3200.0;
+        let mut on = classic.clone();
+        on.tect.belt_folds = true;
+        assert!(generate_terrain(&classic).field == generate_terrain(&on).field, "a Classic world never reads the switch");
+
+        let ws = |gw: usize, gh: usize, km: f64, world: bool, folds: bool| {
+            let mut p = WorldParams::defaults(gw, gh, 12_345);
+            p.world = world;
+            p.map_width_km = km;
+            p.world_structure.enabled = true;
+            apply_world_structure_derivation(&mut p);
+            p.tect.planet_window = !world;
+            p.tect.belt_zones = true;
+            p.tect.belt_folds = folds;
+            p.geology_model = true;
+            (generate_terrain(&p), p)
+        };
+        assert!(ws(160, 80, 40_075.0, true, false).0.field == ws(160, 80, 40_075.0, true, true).0.field, "no sub-cell folds on the planet");
+        assert!(ws(160, 102, 3200.0, false, false).0.field == ws(160, 102, 3200.0, false, true).0.field, "no sub-cell folds at 20 km cells");
+        let ((a, p), (b, _)) = (ws(1024, 656, 3200.0, false, false), ws(1024, 656, 3200.0, false, true));
+        let zone = belt_zone_map(&p).expect("a 3 200 km window draws its belts (Ruling KF)");
+        // The RMS change in the fold belt against the land no belt reaches: the folds are the belt's (the hypsometry
+        // remap, refitted to the new land, moves the rest a little).
+        let rms = |pick: &dyn Fn(usize) -> bool| {
+            let (s, n) = (0..a.field.len()).filter(|&i| pick(i)).fold((0.0f64, 0usize), |(s, n), i| (s + f64::from(a.field[i] - b.field[i]).powi(2), n + 1));
+            (s / n.max(1) as f64).sqrt()
+        };
+        let fold = rms(&|i| zone[i] == cartalith_terrain::belt::zone::FOLD_BELT);
+        let away = rms(&|i| zone[i] == cartalith_terrain::belt::zone::NONE);
+        assert!(fold > 0.0 && fold > 3.0 * away, "the folds move the fold belt ({fold}) more than the land away from it ({away})");
+        // LB-3: the rock reads the folds: the fold belt's synclines are shale; without the folds none is (LB-4 caps it).
+        let shale = |ws: &WorldState| {
+            let col = ws.geology.column().expect("the geology model is on");
+            (0..zone.len())
+                .filter(|&i| zone[i] == cartalith_terrain::belt::zone::FOLD_BELT && ws.crust_field[i] >= 0.0)
+                .filter(|&i| matches!(col.top(i), Some(cartalith_terrain::geology::Rock::Shale)))
+                .count()
+        };
+        assert!(shale(&a) == 0 && shale(&b) >= 100, "synclines floored with shale: {} without folds, {} with", shale(&a), shale(&b));
     }
 
     /// Protects: LB-4 (owner Ruling KE LD5) reaches generation. On a 3 200 km window with BR-2's belts drawn and the

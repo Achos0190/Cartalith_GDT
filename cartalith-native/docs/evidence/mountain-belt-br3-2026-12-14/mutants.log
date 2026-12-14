@@ -1,0 +1,26 @@
+# BR-3 and LB-3 mutants, final generation code, 2026-12-14 (python -I tools/mutants.py; CARGO_TARGET_DIR under C:/cw).
+MUTANT per_competent_20: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.00s
+MUTANT spacing_off_40: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.09s
+MUTANT forelimb_symmetric: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.00s
+MUTANT no_box_fold: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.03s
+MUTANT box_on_any_grid: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.00s
+MUTANT mean_not_removed: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.02s
+MUTANT short_pieces_folded: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.05s
+MUTANT piece_no_wrap: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.01s
+MUTANT no_fade: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.03s
+MUTANT never_plunges: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.33s
+MUTANT shear_flipped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.28s
+MUTANT theta_doubled: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.26s
+MUTANT side_constant: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.34s
+MUTANT merge_drops_folds: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.19s
+MUTANT folds_not_added: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.13s
+MUTANT rock_crest_valley_swapped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.00s
+MUTANT rock_basin_folded: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 351 filtered out; finished in 0.00s
+MUTANT engine_unwired: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 262 filtered out; finished in 4.67s
+MUTANT rock_unwired: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 262 filtered out; finished in 14.35s
+MUTANT app_default_off: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.00s
+MUTANT absent_key_on: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 62 filtered out; finished in 0.00s
+# spacing_off_40 (FOLD_PER_COMPETENT 27 -> 40 under the head-on fixture) survives by design: that test reads its
+# wavelength from fold_wavelength_km, so the mutant moves the field and the expectation together; the constant is
+# guarded by per_competent_20. It is replaced in tools/mutants.py by phase_stretched (the phase read over 1.5 wavelengths):
+MUTANT phase_stretched: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed

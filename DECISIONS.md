@@ -1117,6 +1117,22 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   at 800 / 1 200 / 2 400 km (IL +18.4 / +23.4 / +33.0 %); every newly frozen cell is explained by the lapse rate times
   the lift. Off in `WorldParams::defaults` and for a save without the key, so the parity path, the goldens and older
   saves do not move. Keys named: `hypsometry_ki` (hidden; on in the app, off in the parity defaults).
+- 2026-12-14 - **BR-3 and LB-3, the fold field, on in the app behind a new key:** where BR-2's belts are drawn (Ruling
+  KF's gate open), the belt carries trains of folds parallel to the margin (owner Rulings KB, KC, KE and KF; BR-3 and
+  LB-3 of `MOUNTAIN_BELT_REALISM_STUDY.md`; `cartalith_terrain::belt::fold_relief`, added after the belt's 8 km blur):
+  - wavelength 27 times the foreland column's competent member (Currie et al. 1962; `FOLD_PER_COMPETENT`), 1.15 times
+    wider over salt, box folds over salt and folds verging away from the margin over shale;
+  - each train broken into doubly plunging periclines by its own along-strike noise (`PERICLINE_KM`, `PLUNGE`);
+  - axes turned by half the obliquity, at most 30 degrees (the transpression's stretching axis), so they step en echelon;
+  - none on a craton's cover, none where the wavelength nears three grid cells (so none on the planet's grid), and the
+    field's mean is removed so the belt's width, slope and land do not move;
+  - the rock reads it (LB-3; `geology::BeltRock::fold`): synclines in the fold belt, internal zone and retro wedge are
+    shale over the competent member, crests the member.
+
+  A new hidden key, `tect.belt_folds`, because a world saved on 2026-12-13 with `tect.belt_zones` on must regenerate
+  as saved: on in `params::defaults`, off in `WorldParams::defaults` and for a save without the key. Measured in
+  `cartalith-native/docs/evidence/mountain-belt-br3-2026-12-14/README.md`. Keys named: `tect.belt_folds` (hidden; on
+  in the app, off in the parity defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

@@ -1511,6 +1511,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.tect.planet_window = false;
     // And BR-2 (Rulings KC D2 and KE): a save without the key stamped its belts in grid cells.
     expect.tect.belt_zones = false;
+    // And BR-3 and LB-3 (2026-12-14): a save without the key drew its belts without folds.
+    expect.tect.belt_folds = false;
     // And Ruling CO item 2: a save without the key had the 4-cell gully law.
     expect.volc.gully_by_kind = false;
     // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.
@@ -1730,6 +1732,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     // The neutral comparison below cannot see this one flip to off (it sets the field off on both sides), so it is
     // asserted directly: the mutant `default_off` in the KF evidence's `tools/mutants.py`.
     assert!(app.tect.belt_zones && !parity.tect.belt_zones, "BR-2's belts in km for new World Structure worlds, Ruling KF (2026-12-13)");
+    assert!(app.tect.belt_folds && !parity.tect.belt_folds, "BR-3's fold field for new worlds (2026-12-14)");
     // The streak spike's two ablations are NOT divergences: off at both
     // boundaries (`StreakSpikeParams`). Literals, not `Default`.
     assert_eq!(app.streak, cartalith_engine::StreakSpikeParams { skip_light_pass: false, skip_channel_carve: false });
@@ -1825,6 +1828,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.tect.boundary_crossing_number = false; // the multi-ridge port (2026-12-13)
     neutral.tect.planet_window = false; // BR-1, Ruling KC D1 (2026-12-13)
     neutral.tect.belt_zones = false; // BR-2, Rulings KC D2, KE and KF (2026-12-13)
+    neutral.tect.belt_folds = false; // BR-3 and LB-3 (2026-12-14)
     neutral.volc.gully_by_kind = false; // Ruling CO item 2 (2026-12-01)
     neutral.volc.cinder_floor_cull = false; // Ruling IU item 4 (2026-12-05)
     neutral.volc.super_scalloped_rim = false; // the Volcano leftovers row (2026-12-13)

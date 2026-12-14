@@ -1,0 +1,10 @@
+region1600_s123456_f1            land 0.308 D 1.190 L {'5': 14825.0, '25': 9500.0, '100': 6400.0} ratio 2.32 islands 79 inlets4 198 inlets16 46 D_shelf 1.081
+region1600_s123456_k1            land 0.308 D 1.193 L {'5': 14815.0, '25': 9450.0, '100': 6400.0} ratio 2.31 islands 78 inlets4 201 inlets16 46 D_shelf 1.081
+region1600_s12345_f1             land 0.312 D 1.203 L {'5': 14210.0, '25': 8700.0, '100': 6600.0} ratio 2.15 islands 107 inlets4 189 inlets16 36 D_shelf 1.172
+region1600_s12345_k1             land 0.312 D 1.201 L {'5': 14160.0, '25': 8725.0, '100': 6600.0} ratio 2.15 islands 96 inlets4 189 inlets16 37 D_shelf 1.172
+region1600_s810621_f1            land 0.305 D 1.146 L {'5': 14345.0, '25': 10125.0, '100': 6800.0} ratio 2.11 islands 84 inlets4 166 inlets16 33 D_shelf 1.111
+region1600_s810621_k1            land 0.305 D 1.137 L {'5': 13975.0, '25': 10100.0, '100': 6800.0} ratio 2.06 islands 80 inlets4 155 inlets16 31 D_shelf 1.111
+region1600_s999_f1               land 0.306 D 1.134 L {'5': 14055.0, '25': 10300.0, '100': 7900.0} ratio 1.78 islands 85 inlets4 128 inlets16 31 D_shelf 1.177
+region1600_s999_k1               land 0.307 D 1.118 L {'5': 13500.0, '25': 10025.0, '100': 7800.0} ratio 1.73 islands 66 inlets4 104 inlets16 26 D_shelf 1.115
+region1600_s99_f1                land 0.302 D 1.177 L {'5': 16660.0, '25': 11250.0, '100': 8300.0} ratio 2.01 islands 99 inlets4 155 inlets16 45 D_shelf 1.076
+region1600_s99_k1                land 0.303 D 1.144 L {'5': 15415.0, '25': 10975.0, '100': 8200.0} ratio 1.88 islands 84 inlets4 127 inlets16 39 D_shelf 1.075

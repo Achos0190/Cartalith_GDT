@@ -11,6 +11,8 @@
 //!   `base` and `b1` hold it off, so they stay the worlds they were);
 //! - `k1`: `w1` with `tect.belt_zones` on (BR-2 and LB-2, owner Rulings KC D2 and KE: belts as zones in km from the
 //!   margin's tectonics and foreland column; every other arm holds it off, so each stays the world it was);
+//! - `f1`: `k1` with `tect.belt_folds` on (BR-3 and LB-3: the fold field over the belts; every other arm holds it
+//!   off);
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
 //!   the orogen relief stage off, `+ns` runs no stream-power erosion (`b1+nr+ns`).
 //!
@@ -103,8 +105,12 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
         "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, false, false),
         "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, false),
         "k1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
+        "f1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
         other => panic!("unknown arm {other:?}"),
     }
+    // BR-3 and LB-3's fold field (`tect.belt_folds`, on in `params::defaults`): only `f1` draws it, so every other arm
+    // stays the world it was measured as.
+    p.tect.belt_folds = arm.split('+').next() == Some("f1");
     for suffix in parts {
         match suffix {
             "nr" => p.tect.orogen_relief = false,
@@ -473,6 +479,21 @@ fn measure_multi_ridge_belts() {
                         })
                         .collect();
                     std::fs::write(dir.join(format!("{stem}.col.u8")), col_map).expect("dump column");
+                    // BR-3 and LB-3 (bar LB-B4): the competent member each cell folds (`foreland::factors_at`, the
+                    // blend the fold field reads, km, f32) and its patch (`column_at`'s segment, u32), so crest spacing
+                    // is read against the member per segment.
+                    let (tc, seg): (Vec<f32>, Vec<u32>) = (0..gw * gh)
+                        .map(|i| {
+                            let (xk, yk) = frame.km(i % gw, i / gw);
+                            (
+                                cartalith_terrain::foreland::factors_at(xk, yk, p.tect.seed).competent_km as f32,
+                                cartalith_terrain::foreland::column_at(xk, yk, p.tect.seed).segment,
+                            )
+                        })
+                        .unzip();
+                    std::fs::write(dir.join(format!("{stem}.tc.f32")), f32s(&tc)).expect("dump competent member");
+                    std::fs::write(dir.join(format!("{stem}.seg.u32")), seg.iter().flat_map(|s| s.to_le_bytes()).collect::<Vec<u8>>())
+                        .expect("dump segment");
                     let of_kind = |kind: u8| -> Vec<String> {
                         graph
                             .polylines
@@ -623,6 +644,7 @@ fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(car
         stress: &ws.stress_field,
         peak_m: p.peak_m,
         trench_k,
+        folds: p.tect.belt_folds,
     };
     Some((cartalith_terrain::belt::window_reading(&inp, &graph.polylines, p.map_width_km), cartalith_terrain::belt::belts_on(&inp, &graph.polylines, p.map_width_km)))
 }

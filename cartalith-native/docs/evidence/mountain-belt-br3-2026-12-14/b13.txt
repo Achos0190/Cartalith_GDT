@@ -1,0 +1,25 @@
+region1600 s99: land 0.303 -> 0.302 (-0.0010), p50 539 -> 531 (-1.5 %), p90 5371 -> 5319, RMS 179 m, moved 0.576, B13 pass, generate 8409 -> 14258 ms
+region1600 s999: land 0.307 -> 0.306 (-0.0010), p50 586 -> 576 (-1.7 %), p90 6226 -> 6225, RMS 330 m, moved 0.704, B13 pass, generate 24178 -> 29962 ms
+region1600 s12345: land 0.312 -> 0.312 (+0.0000), p50 492 -> 489 (-0.6 %), p90 5374 -> 5234, RMS 277 m, moved 0.544, B13 pass, generate 7920 -> 12904 ms
+region1600 s123456: land 0.308 -> 0.308 (+0.0000), p50 425 -> 418 (-1.6 %), p90 4350 -> 4101, RMS 259 m, moved 0.534, B13 pass, generate 7106 -> 15879 ms
+region1600 s810621: land 0.305 -> 0.305 (+0.0000), p50 479 -> 475 (-0.8 %), p90 4793 -> 4630, RMS 275 m, moved 0.593, B13 pass, generate 12624 -> 10099 ms
+region3200 s4242: land 0.304 -> 0.303 (-0.0010), p50 569 -> 564 (-0.9 %), p90 6498 -> 6355, RMS 302 m, moved 0.593, B13 pass, generate 7277 -> 8272 ms
+region3200 s12345: land 0.304 -> 0.304 (+0.0000), p50 441 -> 435 (-1.4 %), p90 4437 -> 4271, RMS 239 m, moved 0.536, B13 pass, generate 8457 -> 13062 ms
+region3200 s31337: land 0.302 -> 0.302 (+0.0000), p50 768 -> 736 (-4.2 %), p90 5713 -> 5395, RMS 402 m, moved 0.624, B13 pass, generate 12518 -> 10306 ms
+region3200 s810621: land 0.305 -> 0.305 (+0.0000), p50 422 -> 414 (-1.9 %), p90 4804 -> 4532, RMS 249 m, moved 0.520, B13 pass, generate 8509 -> 22311 ms
+region3200 s71077345: land 0.304 -> 0.303 (-0.0010), p50 622 -> 604 (-2.9 %), p90 7072 -> 6649, RMS 459 m, moved 0.693, B13 pass, generate 33616 -> 14585 ms
+region800 s4242: land 0.302 -> 0.302 (+0.0000), p50 351 -> 351 (+0.0 %), p90 2333 -> 2333, RMS 0 m, moved 0.000, B13 pass, generate 15699 -> 6944 ms
+region800 s12345: land 0.301 -> 0.301 (+0.0000), p50 480 -> 480 (+0.0 %), p90 1434 -> 1434, RMS 0 m, moved 0.000, B13 pass, generate 13409 -> 9455 ms
+region800 s31337: land 0.302 -> 0.302 (+0.0000), p50 478 -> 478 (+0.0 %), p90 1071 -> 1071, RMS 0 m, moved 0.000, B13 pass, generate 7405 -> 7879 ms
+region800 s123456: land 0.304 -> 0.304 (+0.0000), p50 529 -> 508 (-4.0 %), p90 3710 -> 3681, RMS 234 m, moved 0.601, B13 pass, generate 8172 -> 12559 ms
+region800 s810621: land 0.304 -> 0.304 (+0.0000), p50 240 -> 240 (+0.0 %), p90 1030 -> 1030, RMS 0 m, moved 0.000, B13 pass, generate 17956 -> 19805 ms
+region800 s71077345: land 0.301 -> 0.301 (+0.0000), p50 559 -> 559 (+0.0 %), p90 1814 -> 1814, RMS 0 m, moved 0.000, B13 pass, generate 27120 -> 17230 ms
+world40k s4242: land 0.301 -> 0.301 (+0.0000), p50 445 -> 445 (+0.0 %), p90 1228 -> 1228, RMS 0 m, moved 0.000, B13 pass, generate 7995 -> 7537 ms
+world40k s12345: land 0.301 -> 0.301 (+0.0000), p50 528 -> 528 (+0.0 %), p90 1611 -> 1611, RMS 0 m, moved 0.000, B13 pass, generate 8504 -> 17596 ms
+world40k s31337: land 0.300 -> 0.300 (+0.0000), p50 1250 -> 1250 (+0.0 %), p90 1848 -> 1848, RMS 0 m, moved 0.000, B13 pass, generate 10817 -> 8390 ms
+world40k s810621: land 0.300 -> 0.300 (+0.0000), p50 836 -> 836 (+0.0 %), p90 1269 -> 1269, RMS 0 m, moved 0.000, B13 pass, generate 23978 -> 29963 ms
+world40k s71077345: land 0.301 -> 0.301 (+0.0000), p50 515 -> 515 (+0.0 %), p90 1382 -> 1382, RMS 0 m, moved 0.000, B13 pass, generate 20779 -> 14956 ms
+region1600: generate f1 / k1 median 1.63 (0.80..2.23), 5 pairs
+region3200: generate f1 / k1 median 1.14 (0.43..2.62), 5 pairs
+region800: generate f1 / k1 median 0.88 (0.44..1.54), 6 pairs
+world40k: generate f1 / k1 median 0.94 (0.72..2.07), 5 pairs

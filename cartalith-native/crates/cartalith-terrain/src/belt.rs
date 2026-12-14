@@ -194,6 +194,166 @@ pub const SMOOTH_KM: f64 = 8.0;
 /// Seed salt of the arches' along-strike noise. An arbitrary constant.
 const ARCH_SALT: i32 = 0x3a7c;
 
+// ---- BR-3 and LB-3: the fold field (owner Rulings KB, KC, KE and KF; study sections 7.1 and 10.5) ----
+
+/// The fold wavelength over the dominant competent member's thickness: Currie, Patnode and Trump 1962 (GSA Bull.
+/// 73:655, abstract): the wavelength is "approximately equal to 27 times the thickness of the dominant member" (study
+/// section 10.1). Over LB-1's 0.19-0.44 km member (`foreland::COMPETENT_KM`) that is 5.1-11.9 km, inside bar B5's
+/// 5-12 km; bar LB-B4 reads the ratio back off the finished worlds.
+pub const FOLD_PER_COMPETENT: f64 = 27.0;
+/// How much farther apart folds stand over salt: a thick weak detachment grows detachment folds and box folds with
+/// broad synclines between them, more widely spaced than fault-related folds over shale (Davis and Engelder 1985 for
+/// salt's style; the Fars arc over the Hormuz salt folds at 15.8 +- 5.3 km, Mouthereau et al. 2007, study section
+/// 1.2). Labelled judgement at 1.15, so a salt segment's spacing over its member (31) stays inside LB-B4's 20-35.
+pub const SALT_SPACING_K: f64 = 1.15;
+/// A fold's relief, anticline crest over syncline floor, metres per km of wavelength. Zagros anticlines stand about
+/// 1-1.5 km over their synclines at 12-16 km spacing (up to about 107 m/km); the Valley and Ridge's ridges a few hundred
+/// metres over their valleys at about 9 km (study section 5.1 measured it at 5.5 crests per 50 km and 558 m of belt
+/// relief). Labelled judgement at the Zagros end: the first build's 70 m/km left the folds under the relief stage's
+/// gullies at 3 200 km (the study's ruler read 2.0 crests per 50 km in the fold belt with and without them, spacing
+/// 12.5 km against a 8.5 km design; measured 2026-12-14 on seed 12345).
+pub const FOLD_RELIEF_PER_KM: f64 = 110.0;
+/// The most a fold's relief may be, as a share of the belt's own height at the cell ([`profile`], metres), so the
+/// folds die out toward the wedge's toe (the frontal folds are a belt's lowest) and never reach into the foreland
+/// basin. Labelled judgement (the first build's 0.5 bound most of the fold belt, measured as above).
+pub const FOLD_HEIGHT_SHARE: f64 = 0.8;
+/// The forelimb's share of a wavelength over a shale detachment: folds over a frictional base verge toward the
+/// foreland, with a short steep forelimb and a long gentle backlimb (fault-propagation folds, Suppe 1983; sandbox
+/// wedges over a frictional base build "steeper forward-vergent imbricates", Cotton and Koyi 2000, study section
+/// 10.1). Over salt the fold is a symmetric box fold (both vergences). Labelled judgement at 0.35.
+pub const FORELIMB_SHARE: f64 = 0.35;
+/// The pericline length scale, km: the lattice spacing, in planet km, of the value noise that raises each fold train
+/// and lets it plunge out along strike (study section 7.1, BR-3: doubly plunging periclines, median length 20-30 km;
+/// the real belts' ridge bodies run 39-61 km at the 90th percentile and end 6.9-11.1 times per 100 km of ridge, bars
+/// B3 and B4). Each fold train reads its own noise, so neighbouring periclines end at different places. Labelled
+/// judgement, chosen on the 3 200 km sheets and checked against B3, B4 and LB-B4 (2026-12-14, seeds 12345 and 4242):
+/// - the first build's 40 km with a (0.35, 0.6) band left 39 % of the trains under a quarter height at any station,
+///   and the crests the study's ruler found stood 1.37 times the wavelength apart (LB-B4 31-40 times the member);
+/// - 30 km with (0.2, 0.45) brought LB-B4 in, but the trains ran unbroken for hundreds of km and read as contour lines;
+/// - 18 km with (0.25, 0.5) breaks them into periclines a few tens of km long that step past each other, with LB-B4
+///   between the two (the evidence README's section 2).
+pub const PERICLINE_KM: f64 = 18.0;
+/// The noise band (smoothstep) over which a fold rises from nothing, where it has plunged out, to its full height.
+/// Over value noise 24.3 % of the trains stand under a quarter height at any station and the band's mean is 0.692
+/// (`vnoise` sampled 400 000 times, 2026-12-14; 0.391 and 0.539 for (0.35, 0.6), 0.178 and 0.761 for (0.2, 0.45)).
+/// Labelled judgement ([`PERICLINE_KM`]).
+pub const PLUNGE: (f64, f64) = (0.25, 0.5);
+/// The fold field's mean over a belt, in units of its amplitude, subtracted so the folds carve the belt's envelope as
+/// much as they build on it and the belt's width and slope (B6, B7) stay BR-2's: the profile's mean (0.5, both its
+/// asymmetric and its box form) times the plunge envelope's mean over value noise with [`PLUNGE`]'s band (0.692,
+/// measured on 400 000 samples, 2026-12-14). The test `the_fold_field_has_no_mean` measures it back.
+pub const FOLD_MEAN: f64 = 0.35;
+/// The most a fold axis turns from the belt's strike, degrees. Under oblique convergence the axes turn toward the
+/// direction of greatest stretching, at half the obliquity from the margin (the instantaneous stretching axis of a
+/// transpression, `tan 2 phi = gamma / epsilon`: 45 degrees for a pure wrench, none for head-on shortening; Sanderson
+/// and Marchini 1984, Tikoff and Teyssier 1994), so the folds cross the belt obliquely and step en echelon. Capped at
+/// a labelled 30 degrees: finite strain turns folds back toward the zone, and the real belts' coherence (B1) is linear.
+pub const EN_ECHELON_MAX_DEG: f64 = 30.0;
+/// The wavelength in grid cells over which the fold field fades in (smoothstep): a fold under about three cells
+/// aliases into the grid. So the planet (19.6 km cells at 2 048 wide) draws no folds (study section 7.1, BR-5: "folds
+/// are sub-cell"), and a 3 200 km map's 1.56 km cells draw the longer ones. Labelled judgement.
+pub const FOLD_MIN_CELLS: (f64, f64) = (2.5, 4.0);
+/// The margin-piece length, km, over which the fold trains come in (smoothstep): a fold belt runs along a margin a few
+/// pericline lengths long at least, and around a shorter piece (a ring of collision cells a few tens of km round, as on
+/// 3 200 km seed 12345) the distance contours close, so trains drawn there are concentric rings, seen on the first
+/// sheets (2026-12-14). Labelled judgement; a piece's length is its 8-connected cells times the cell
+/// ([`margin_piece_km`]), which counts a two-cell-thick margin twice, so the bounds sit low.
+pub const FOLD_PIECE_KM: (f64, f64) = (60.0, 200.0);
+/// The wavelength in grid cells over which a salt fold squares off into a box fold (smoothstep); below it a salt fold
+/// is drawn as its symmetric cosine. A box fold's limbs are about a fifth of a wavelength each, so under about ten
+/// cells a limb is one or two cells and the flat crest and flat syncline draw as two hard lines per fold, a terraced
+/// look (seen on the 3 200 km sheets, seed 4242, 1.56 km cells and a 10-11 km salt wavelength, 2026-12-14). Labelled
+/// judgement: at 1 600 km the box folds come in, at 800 km they are full.
+pub const BOX_MIN_CELLS: (f64, f64) = (8.0, 16.0);
+/// Seed salt of the pericline noise. An arbitrary constant.
+const FOLD_SALT: i32 = 0x5f0d;
+
+/// **A fold's wavelength, km** (LB-3): [`FOLD_PER_COMPETENT`] times the competent member, [`SALT_SPACING_K`] times
+/// farther apart over salt (`salt` the blended salt share).
+#[must_use]
+pub fn fold_wavelength_km(competent_km: f64, salt: f64) -> f64 {
+    FOLD_PER_COMPETENT * competent_km * (1.0 + (SALT_SPACING_K - 1.0) * salt)
+}
+
+/// **One fold's cross-section**, 0 at the synclines (`phi` whole) to 1 at the crest, at phase `phi` (wavelengths,
+/// increasing away from the margin). Over shale an asymmetric fold: a cosine rise over the backlimb
+/// (`1 - FORELIMB_SHARE` of the wavelength) and a steeper fall over the forelimb, which faces away from the margin
+/// (toward the foreland on the pro-wedge; toward the upper plate's foreland on a retro wedge). Over salt a box fold: a
+/// symmetric fold squared off at the top and the bottom by `sharp` (1 where the grid resolves it, [`BOX_MIN_CELLS`];
+/// at 0 the symmetric cosine it squares). Blended by `salt`. Continuous with a flat tangent at the crest and at each
+/// syncline, so a train has no kink.
+fn fold_profile(phi: f64, salt: f64, sharp: f64) -> f64 {
+    let f = phi - phi.floor();
+    let rise = |u: f64| 0.5 - 0.5 * (std::f64::consts::PI * u).cos();
+    let c = 1.0 - FORELIMB_SHARE;
+    let asym = if f <= c { rise(f / c) } else { rise((1.0 - f) / FORELIMB_SHARE) };
+    let sym = rise(2.0 * f.min(1.0 - f));
+    let boxed = sharp * smoothstep(0.2, 0.8, sym) + (1.0 - sharp) * sym;
+    (1.0 - salt) * asym + salt * boxed
+}
+
+/// What [`fold_relief`] reads at one cell: where it lies against its margin and what rock it folds.
+#[derive(Clone, Copy, Debug)]
+struct FoldAt {
+    /// Distance from the margin line, km (either side).
+    d_km: f64,
+    /// The cell's planet km along the margin's shear direction (its `t_s`): the along-strike coordinate the axes turn by.
+    s_km: f64,
+    /// `+1` on the side the margin's normal points to (plate `b`'s), `-1` on the other.
+    side: f64,
+    /// The fold axes' turn from the strike, radians ([`EN_ECHELON_MAX_DEG`]).
+    theta: f64,
+    /// The cell's planet km, for the pericline noise.
+    xk: f64,
+    yk: f64,
+    /// The column at the cell (LB-1, blended).
+    competent_km: f64,
+    salt: f64,
+    /// The belt's height at the cell ([`profile`], metres), its section's crest half-width (km) and basement share.
+    top_m: f64,
+    core_half_km: f64,
+    basement: f64,
+    /// The length of the margin piece the cell's nearest margin point lies on, km, spread like the section
+    /// ([`margin_piece_km`], [`FOLD_PIECE_KM`]).
+    piece_km: f64,
+}
+
+/// **The fold field at one cell, metres** (BR-3 and LB-3; study sections 7.1 and 10.5): trains of folds parallel to
+/// the margin (constant phase along a fixed distance from it) at [`fold_wavelength_km`], each train raised and plunged
+/// out along strike by its own value noise ([`PERICLINE_KM`], [`PLUNGE`]) so it breaks into doubly plunging
+/// periclines; under oblique convergence the axes turn by `theta` and the periclines step en echelon. The relief is
+/// [`FOLD_RELIEF_PER_KM`] times the wavelength, capped at [`FOLD_HEIGHT_SHARE`] of the belt's height there, grown from
+/// nothing at the suture to full halfway to the crest's edge (so the crest carries ranges, BR-2's smooth snowfield
+/// broken, and the field is continuous across the margin, where `side` flips), withheld where the cover is a craton's (`basement`, which BR-2
+/// draws as arches), withheld off a margin piece too short to carry fold trains ([`FOLD_PIECE_KM`]: around a short
+/// piece the distance contours close into rings), faded out where the wavelength nears the grid ([`FOLD_MIN_CELLS`]), and centred by
+/// [`FOLD_MEAN`]. A pure function of planet km, the seed and the section, so a finer grid (the tile path, BR-6) can
+/// evaluate the same folds.
+///
+/// Must never: read a grid cell index (only `cell_km` for the fade), or be discontinuous where a fold train ends (each
+/// train's envelope multiplies a profile that is 0 at its synclines).
+fn fold_relief(a: &FoldAt, seed: i32, cell_km: f64) -> f64 {
+    let lam = fold_wavelength_km(a.competent_km, a.salt);
+    let fade = smoothstep(FOLD_MIN_CELLS.0, FOLD_MIN_CELLS.1, lam / cell_km);
+    let w = fade
+        * smoothstep(0.0, 0.5 * a.core_half_km.max(1.0), a.d_km)
+        * (1.0 - a.basement).max(0.0)
+        * smoothstep(FOLD_PIECE_KM.0, FOLD_PIECE_KM.1, a.piece_km);
+    let amp = (FOLD_RELIEF_PER_KM * lam).min(FOLD_HEIGHT_SHARE * a.top_m.max(0.0)) * w;
+    if amp <= 0.0 {
+        return 0.0;
+    }
+    let phi = (a.d_km * a.theta.cos() - a.side * a.s_km * a.theta.sin()) / lam;
+    let train = phi.floor() as i32;
+    let e = smoothstep(
+        PLUNGE.0,
+        PLUNGE.1,
+        vnoise(a.xk / PERICLINE_KM, a.yk / PERICLINE_KM, (seed ^ FOLD_SALT).wrapping_add(train.wrapping_mul(7919))),
+    );
+    let sharp = smoothstep(BOX_MIN_CELLS.0, BOX_MIN_CELLS.1, lam / cell_km);
+    amp * (e * fold_profile(phi, a.salt, sharp) - FOLD_MEAN)
+}
+
 /// Everything [`build_belt`] reads. All of it exists after the stress stage and before the orogeny field.
 pub struct BeltInputs<'a> {
     pub gw: usize,
@@ -219,6 +379,9 @@ pub struct BeltInputs<'a> {
     pub peak_m: f64,
     /// `world_structure_orogeny_ks`' trench depth, the old stamp's trench weight.
     pub trench_k: f64,
+    /// BR-3 and LB-3 (`tect.belt_folds`, hidden, §7p): lay the fold field ([`fold_relief`]) over the belt. Off, the
+    /// belt is BR-2's bit for bit.
+    pub folds: bool,
 }
 
 /// What [`build_belt`] returns: the belt's uplift in the orogeny field's units, and the zone of each cell (the zone of
@@ -226,6 +389,10 @@ pub struct BeltInputs<'a> {
 pub struct Belt {
     pub uplift: Vec<f32>,
     pub zone: Vec<u8>,
+    /// BR-3: the fold field each cell received, metres ([`fold_relief`]; negative in the synclines and where a train has
+    /// plunged out, positive on the crests), read by the rock column (LB-3: crests on the competent member). Empty with
+    /// the folds off.
+    pub fold: Vec<f32>,
 }
 
 /// One margin point's cross-section, everything in km and metres.
@@ -469,6 +636,10 @@ struct Margin {
     ny: f64,
     ids: Vec<usize>,
     sections: Vec<Section>,
+    /// BR-3: the unit direction plate `b`'s side moves along the strike relative to `a`'s (the shear's sense), and the
+    /// fold axes' turn from the strike, radians: half the obliquity ([`EN_ECHELON_MAX_DEG`]).
+    shear_dir: (f64, f64),
+    theta: f64,
 }
 
 /// **The margins a belt is drawn on, and the scale its metres enter the orogeny field at** (the first half of
@@ -549,7 +720,11 @@ fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
                 section(crest_m, v_cm, cos_obl, oc, factors_at(xk, yk, inp.seed), 0.75 * inp.trench_k * crest_m)
             })
             .collect();
-        out.push(Margin { b, upper, lower, nx, ny, ids, sections });
+        // BR-3: `stress_edge`'s shear is `(va - vb)` along `t = (-ny, nx)`, so `b`'s side moves along `-sign(sh) t`;
+        // the axes turn toward the stretching direction by half the obliquity `atan2(|sh|, c)`.
+        let shear_dir = if sh > 0.0 { (ny, -nx) } else { (-ny, nx) };
+        let theta = (0.5 * sh.abs().atan2(c)).min(EN_ECHELON_MAX_DEG.to_radians());
+        out.push(Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta });
     }
     (out, t_scale)
 }
@@ -564,8 +739,11 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
     let n = gw * gh;
     let mut uplift = vec![0f32; n];
     let mut zones = vec![zone::NONE; n];
+    // BR-3: the fold field (metres) of the margin that won each cell, laid over the uplift after its smoothing blur
+    // (which would erase a 5-12 km fold); empty with the folds off.
+    let mut folds = if inp.folds { vec![0f32; n] } else { Vec::new() };
     let (margins, t_scale) = margins(inp);
-    for Margin { b, upper, lower, nx, ny, ids, sections } in margins {
+    for Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta } in margins {
         let slot: HashMap<usize, usize> = ids.iter().enumerate().map(|(k, &i)| (i, k)).collect();
         let reach = sections.iter().map(reach_km).fold(0.0f64, f64::max);
         let rc = (reach / inp.frame.cell_km).ceil() as usize + 1;
@@ -606,8 +784,17 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
         let p_fore = spread(|s| s.fore_slope);
         let p_retro = spread(|s| s.retro_slope);
         let p_basement = spread(|s| s.basement);
+        // BR-3: the length of the margin piece each cell's nearest margin point lies on, spread like the section so
+        // the fold weight it gates has no seam where the nearest point jumps between pieces (only with folds on).
+        let p_piece = if inp.folds {
+            let piece = margin_piece_km(&mask, bw, bh, inp.world, inp.frame.cell_km);
+            let v: Vec<f32> = src.iter().map(|&m| if m == u32::MAX { 0.0 } else { piece[m as usize] }).collect();
+            spread_field(&v, &weight, r, bw, bh, inp.world)
+        } else {
+            Vec::new()
+        };
 
-        let rows: Vec<(usize, Vec<(usize, f32, u8)>)> = (0..bh)
+        let rows: Vec<(usize, Vec<(usize, f32, u8, f32)>)> = (0..bh)
             .into_par_iter()
             .map(|ry| {
                 let mut out = Vec::new();
@@ -654,21 +841,61 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                         0.0
                     };
                     let (h, z) = profile(x, s, arch);
-                    out.push((i, (h * t_scale) as f32, z));
+                    let fold = if inp.folds {
+                        // The fold phase reads the Euclidean distance to the margin cell the transform found (the
+                        // chamfer metric is up to 8 % long on its diagonals, a wavelength at 100 km), and the column
+                        // at the cell itself, as LB-4's rock does.
+                        let mut ddx = (i % gw) as f64 - (m % gw) as f64;
+                        if inp.world {
+                            ddx -= js_round(ddx / gw as f64) * gw as f64;
+                        }
+                        let ddy = (i / gw) as f64 - (m / gw) as f64;
+                        let (xk, yk) = inp.frame.km(i % gw, i / gw);
+                        let col = factors_at(xk, yk, inp.seed);
+                        let at = FoldAt {
+                            d_km: (ddx * ddx + ddy * ddy).sqrt() * inp.frame.cell_km,
+                            s_km: xk * shear_dir.0 + yk * shear_dir.1,
+                            side: if up == (upper == b) { 1.0 } else { -1.0 },
+                            theta,
+                            xk,
+                            yk,
+                            competent_km: col.competent_km,
+                            salt: col.salt,
+                            top_m: h,
+                            core_half_km: s.core_km / 2.0,
+                            basement: s.basement,
+                            piece_km: f64::from(p_piece[k]),
+                        };
+                        fold_relief(&at, inp.seed, inp.frame.cell_km)
+                    } else {
+                        0.0
+                    };
+                    out.push((i, (h * t_scale) as f32, z, fold as f32));
                 }
                 (ry, out)
             })
             .collect();
         for (_, out) in rows {
-            for (i, v, z) in out {
+            for (i, v, z, f) in out {
                 if (v as f64).abs() > (uplift[i] as f64).abs() {
                     uplift[i] = v;
                     zones[i] = z;
+                    if inp.folds {
+                        folds[i] = f;
+                    }
                 }
             }
         }
     }
-    Belt { uplift: crate::gauss_blur(&uplift, SMOOTH_KM / inp.frame.cell_km, gw, gh, inp.world), zone: zones }
+    let mut uplift = crate::gauss_blur(&uplift, SMOOTH_KM / inp.frame.cell_km, gw, gh, inp.world);
+    // BR-3: the folds (metres) join after the blur, in the orogeny field's units; a cell with no fold keeps its value
+    // bit for bit.
+    for (u, &f) in uplift.iter_mut().zip(&folds) {
+        if f != 0.0 {
+            *u += (f64::from(f) * t_scale) as f32;
+        }
+    }
+    Belt { uplift, zone: zones, fold: folds }
 }
 
 /// The window width, km, from which a map always draws its belts (owner Ruling KF, 2026-12-13: *"3200 km + planet
@@ -758,6 +985,51 @@ pub fn belts_on(inp: &BeltInputs, polylines: &[crate::BoundaryPolyline], window_
     }
     let r = window_reading(inp, polylines, window_km);
     r.collision_km >= KF_MARGIN_KM && r.width_km.is_some_and(|w| w <= KF_WIDTH_SHARE * r.window_km)
+}
+
+/// **The length of the margin piece each margin cell lies on, km** (BR-3, [`FOLD_PIECE_KM`]): `mask`'s 8-connected
+/// components (wrapping in x on a world map) and their cell counts times `cell_km`, per cell of the box (0 off the
+/// margin). Must never: be read for anything but the fold field's weight (it over-counts a thick margin).
+fn margin_piece_km(mask: &[u8], w: usize, h: usize, wrap: bool, cell_km: f64) -> Vec<f32> {
+    let mut label = vec![u32::MAX; w * h];
+    let mut out = vec![0.0f32; w * h];
+    let mut stack = Vec::new();
+    let mut members = Vec::new();
+    for start in 0..w * h {
+        if mask[start] == 0 || label[start] != u32::MAX {
+            continue;
+        }
+        label[start] = start as u32;
+        stack.push(start);
+        members.clear();
+        while let Some(k) = stack.pop() {
+            members.push(k);
+            let (x, y) = ((k % w) as i64, (k / w) as i64);
+            for dy in -1i64..=1 {
+                for dx in -1i64..=1 {
+                    let (mut nx, ny) = (x + dx, y + dy);
+                    if ny < 0 || ny >= h as i64 {
+                        continue;
+                    }
+                    if wrap {
+                        nx = nx.rem_euclid(w as i64);
+                    } else if nx < 0 || nx >= w as i64 {
+                        continue;
+                    }
+                    let n = ny as usize * w + nx as usize;
+                    if mask[n] != 0 && label[n] == u32::MAX {
+                        label[n] = start as u32;
+                        stack.push(n);
+                    }
+                }
+            }
+        }
+        let km = (members.len() as f64 * cell_km) as f32;
+        for &k in &members {
+            out[k] = km;
+        }
+    }
+    out
 }
 
 /// A normalised convolution: `values` (zero where nothing reaches) blurred by `gauss_blur` at radius `r` cells and
@@ -904,7 +1176,7 @@ mod tests {
     /// none. MUTATION: `taper / reach` as `taper` makes the thick and thin covers' slopes equal.
     #[test]
     fn the_column_and_the_convergence_shape_the_section() {
-        let col = |cover_km: f64, salt: f64| ColumnFactors { cover_km, salt, basement: 0.0 };
+        let col = |cover_km: f64, salt: f64| ColumnFactors { cover_km, salt, basement: 0.0, competent_km: 0.3 };
         let shale = section(6000.0, 2.0, 1.0, 0.0, col(12.0, 0.0), 0.0);
         let salt = section(6000.0, 2.0, 1.0, 0.0, col(12.0, 1.0), 0.0);
         assert!((shale.fore_slope - 34.9 / 1.35).abs() < 1e-9 && (shale.retro_slope - 52.35).abs() < 1e-9, "{shale:?}");
@@ -969,6 +1241,7 @@ mod tests {
                 stress: &stress,
                 peak_m: 6000.0,
                 trench_k: 1.0,
+                folds: false,
             })
         };
         let belt = inp(&plates);
@@ -1080,6 +1353,7 @@ mod tests {
                 stress: &stress,
                 peak_m,
                 trench_k: 1.0,
+                folds: false,
             };
             let pl = [line(rows)];
             (belts_on(&inp, &pl, window_km), window_reading(&inp, &pl, window_km))
@@ -1110,6 +1384,7 @@ mod tests {
             stress: &stress,
             peak_m: 6000.0,
             trench_k: 1.0,
+            folds: false,
         };
         assert_eq!(window_reading(&inp, &none, 800.0), WindowReading { window_km: 800.0, collision_km: 0.0, width_km: None });
     }
@@ -1142,6 +1417,7 @@ mod tests {
                 stress: &stress,
                 peak_m: 6000.0,
                 trench_k: 1.0,
+                folds: false,
             });
             (0..gw).map(|x| belt.zone[20 * gw + x]).collect()
         };
@@ -1149,5 +1425,248 @@ mod tests {
         assert!(zs[..40].contains(&zone::TRENCH) && zs[40..].contains(&zone::FOREARC), "{zs:?}");
         let zs = zones(false);
         assert!(zs[40..].contains(&zone::TRENCH) && zs[..40].contains(&zone::FOREARC), "{zs:?}");
+    }
+
+    /// Protects: LB-3's wavelength law as literals: 27 times the competent member (Currie et al. 1962), so a 0.3 km
+    /// member folds at 8.1 km, and over salt 1.15 times that, 9.315 km. MUTATION: `FOLD_PER_COMPETENT` 27 as 20 gives
+    /// 6.0 km.
+    #[test]
+    fn the_fold_wavelength_is_27_times_the_member() {
+        assert!((fold_wavelength_km(0.3, 0.0) - 8.1).abs() < 1e-9, "{}", fold_wavelength_km(0.3, 0.0));
+        assert!((fold_wavelength_km(0.3, 1.0) - 9.315).abs() < 1e-9, "{}", fold_wavelength_km(0.3, 1.0));
+    }
+
+    /// Protects: the fold's two styles. Over shale the crest sits at 0.65 of the wavelength from the syncline nearer
+    /// the margin, so the limb facing away from the margin (the forelimb) is the steeper: the profile is 1 at 0.65, and
+    /// half height lies 0.325 behind the crest's syncline but only 0.175 before the next. Over salt a box fold: within
+    /// 0.15 of a wavelength of its crest it stays above 0.99, where the shale fold is already under 0.6; where the grid
+    /// cannot resolve the box (`sharp` 0) the salt fold is the symmetric cosine (0.5 at a quarter wavelength), and
+    /// [`fold_relief`] squares it only at [`BOX_MIN_CELLS`]. MUTATIONS: `FORELIMB_SHARE` 0.35 as 0.5 makes the shale
+    /// fold symmetric (half height at 0.25 and 0.75); the box's `smoothstep` dropped leaves the salt fold round;
+    /// `BOX_MIN_CELLS` as (0.0, 0.1) squares the folds on a 3 200 km map's grid.
+    #[test]
+    fn a_shale_fold_verges_and_a_salt_fold_is_a_box() {
+        assert!((fold_profile(0.65, 0.0, 1.0) - 1.0).abs() < 1e-12);
+        assert!((fold_profile(0.325, 0.0, 1.0) - 0.5).abs() < 1e-12 && (fold_profile(0.825, 0.0, 1.0) - 0.5).abs() < 1e-12);
+        assert!(fold_profile(0.0, 0.0, 1.0).abs() < 1e-12 && fold_profile(3.0, 1.0, 1.0).abs() < 1e-12, "synclines at whole phases");
+        assert!(fold_profile(0.35, 1.0, 1.0) > 0.99 && fold_profile(0.65, 1.0, 1.0) > 0.99, "a box fold's flat top");
+        assert!(fold_profile(0.35, 0.0, 1.0) < 0.6, "the shale fold rounds where the box is flat");
+        assert!((fold_profile(0.25, 1.0, 0.0) - 0.5).abs() < 1e-12 && fold_profile(0.35, 1.0, 0.0) < 0.8, "unresolved, a salt fold is the symmetric cosine");
+        // A salt fold of 10 km on 1.56 km cells (a 3 200 km map) is drawn round: 0.35 of a wavelength stands at the
+        // cosine's 0.794, where the box is already flat (the field is amp * (e * profile - mean), so the profile reads
+        // back from the field's range within one train; a quarter wavelength would not tell them apart, both 0.5).
+        let at = |phi: f64, cell_km: f64| {
+            let lam = fold_wavelength_km(0.32, 1.0);
+            let a = FoldAt { d_km: (20.0 + phi) * lam, s_km: 0.0, side: 1.0, theta: 0.0, xk: 0.0, yk: 0.0, competent_km: 0.32,
+                             salt: 1.0, top_m: 1.0e6, core_half_km: 50.0, basement: 0.0, piece_km: 1.0e4 };
+            fold_relief(&a, 12345, cell_km)
+        };
+        let (lo, hi, q) = (at(0.0, 1.56), at(0.5, 1.56), at(0.35, 1.56));
+        let round = 0.5 - 0.5 * (0.7 * std::f64::consts::PI).cos();
+        assert!(hi - lo > 100.0 && ((q - lo) / (hi - lo) - round).abs() < 0.02, "round on a coarse grid: {lo} {q} {hi}");
+        let (lo, hi, q) = (at(0.0, 0.39), at(0.5, 0.39), at(0.35, 0.39));
+        assert!(hi - lo > 100.0 && (q - lo) / (hi - lo) > 0.98, "squared on a fine grid: {lo} {q} {hi}");
+    }
+
+    /// A [`FoldAt`] deep in a wide fold belt (the amplitude is the wavelength's, not the height cap's), head-on.
+    fn fold_cell(d_km: f64, xk: f64, yk: f64) -> FoldAt {
+        FoldAt {
+            d_km,
+            s_km: yk,
+            side: -1.0,
+            theta: 0.0,
+            xk,
+            yk,
+            competent_km: 0.3,
+            salt: 0.0,
+            top_m: 4000.0,
+            core_half_km: 30.0,
+            basement: 0.0,
+            piece_km: 1.0e4,
+        }
+    }
+
+    /// Protects: the fold field carves the belt's envelope as much as it builds on it ([`FOLD_MEAN`]: so BR-2's width
+    /// and slope, bars B6 and B7, are not moved by it), measured over 200 000 cells of a fold belt 8.1 km in wavelength
+    /// and 891 m in amplitude: the mean is within 3 % of the amplitude of zero, while the field spans most of it. And
+    /// it fades out where the wavelength nears the grid ([`FOLD_MIN_CELLS`]): nothing on the planet's 19.6 km cells.
+    /// No folds off a 40 km margin piece ([`FOLD_PIECE_KM`]). MUTATIONS: `FOLD_PIECE_KM` as (0.0, 1.0) draws them there;
+    /// `FOLD_MEAN` 0.35 as 0.0 leaves a mean of +35 % of the amplitude; `FOLD_MIN_CELLS` as (0.0, 0.1) draws
+    /// folds on the planet.
+    #[test]
+    fn the_fold_field_has_no_mean_and_fades_below_the_grid() {
+        let amp = FOLD_RELIEF_PER_KM * 8.1;
+        let (mut sum, mut lo, mut hi, mut n) = (0.0f64, f64::INFINITY, f64::NEG_INFINITY, 0.0f64);
+        for i in 0..400 {
+            for j in 0..500 {
+                let v = fold_relief(&fold_cell(40.0 + 0.37 * i as f64, 10_000.0 + 0.53 * i as f64, 5_000.0 + 1.9 * j as f64), 12345, 0.5);
+                sum += v;
+                lo = lo.min(v);
+                hi = hi.max(v);
+                n += 1.0;
+            }
+        }
+        assert!((sum / n).abs() < 0.03 * amp, "mean {} of amplitude {amp}", sum / n);
+        assert!(hi - lo > 0.9 * amp, "the field spans its amplitude: {lo}..{hi}");
+        assert_eq!(fold_relief(&fold_cell(100.0, 10_000.0, 5_000.0), 12345, 19.6), 0.0, "sub-cell folds are not drawn");
+        let short = FoldAt { piece_km: 40.0, ..fold_cell(100.0, 10_000.0, 5_000.0) };
+        assert_eq!(fold_relief(&short, 12345, 0.5), 0.0, "no trains off a margin piece too short to carry them");
+    }
+
+    /// Protects: [`margin_piece_km`] measures each margin piece by its own 8-connected cells (a diagonal step joins, a
+    /// gap of one cell parts), and on a world map a piece runs on across the seam. MUTATION: the `rem_euclid` wrap as
+    /// a skip parts the seam's piece.
+    #[test]
+    fn a_margin_piece_is_measured_by_its_own_cells() {
+        let (w, h) = (20usize, 6usize);
+        let mut mask = vec![0u8; w * h];
+        for x in 2..9 {
+            mask[(1 + x % 2) * w + x] = 1; // seven cells stepping diagonally
+        }
+        for x in 11..14 {
+            mask[4 * w + x] = 1; // three cells, one gap from nothing else
+        }
+        mask[w * 5] = 1;
+        mask[w * 5 + w - 1] = 1; // two cells either side of the seam
+        let p = margin_piece_km(&mask, w, h, false, 2.0);
+        assert_eq!((p[w + 2], p[2 * w + 3], p[4 * w + 12], p[0]), (14.0, 14.0, 6.0, 0.0));
+        assert_eq!(p[w * 5], 2.0, "a region map does not wrap");
+        assert_eq!(margin_piece_km(&mask, w, h, true, 2.0)[w * 5], 4.0, "a world map wraps");
+    }
+
+    /// The two-plate fixture at 1 km cells for the fold field: a straight collision at x = 350 on a 700 x 240 map,
+    /// plate 0 (left) pushing harder, so the fold belt lies on the left; `vy0` gives plate 0 a motion along the
+    /// margin (oblique convergence). Returns the belt with the folds off and on, and the metres per orogeny unit.
+    fn fold_fixture(vy0: f64) -> (Belt, Belt, usize, usize) {
+        let (gw, gh) = (700usize, 240usize);
+        let plates = [
+            Plate { x: 175.0, y: 120.0, vx: 1.0, vy: vy0, base: 0.8 },
+            Plate { x: 525.0, y: 120.0, vx: -0.2, vy: 0.0, base: 0.8 },
+        ];
+        let id: Vec<u16> = (0..gw * gh).map(|i| u16::from(i % gw >= 350)).collect();
+        let bt: Vec<u8> = (0..gw * gh).map(|i| if i % gw == 349 || i % gw == 350 { btype::COLLISION } else { btype::NONE }).collect();
+        let crust = vec![0.8f32; gw * gh];
+        let stress = vec![0.5f32; gw * gh];
+        let run = |folds: bool| {
+            build_belt(&BeltInputs {
+                gw,
+                gh,
+                world: false,
+                frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 1.0 },
+                seed: 12345,
+                plate_id: &id,
+                plates: &plates,
+                vel: 2.0,
+                cm_per_unit: 2.0,
+                crust: &crust,
+                boundary_type: &bt,
+                stress: &stress,
+                peak_m: 6000.0,
+                trench_k: 1.0,
+                folds,
+            })
+        };
+        (run(false), run(true), gw, gh)
+    }
+
+    /// The fold field in metres on row `y` of the fixture (folds on minus off; `T_PER_CREST * 0.5 / 6000` orogeny
+    /// units per metre, the fixture's one margin carrying the map's strongest stress).
+    fn fold_row(off: &Belt, on: &Belt, gw: usize, y: usize) -> Vec<f64> {
+        let per_m = T_PER_CREST * 0.5 / 6000.0;
+        (0..gw).map(|x| f64::from(on.uplift[y * gw + x] - off.uplift[y * gw + x]) / per_m).collect()
+    }
+
+    /// The crests of a fold row inside columns `x0..x1`: local maxima standing at least 5 m over the lowest cell within
+    /// three columns (half the shortest wavelength at these 1 km cells), so a low train still counts and a plunged-out
+    /// one (flat) does not.
+    fn crests_of(row: &[f64], x0: usize, x1: usize) -> Vec<usize> {
+        (x0.max(3)..x1.min(row.len() - 3))
+            .filter(|&x| {
+                let lo = row[x - 3..=x + 3].iter().copied().fold(f64::INFINITY, f64::min);
+                row[x] >= row[x - 1] && row[x] > row[x + 1] && row[x] - lo > 5.0
+            })
+            .collect()
+    }
+
+    /// Protects: BR-3 on a head-on collision. The folds lie only on the lower plate's side outside the crest's centre
+    /// and the foreland basin; on every row the crests stand in the same columns (trains parallel to the margin's
+    /// strike); their median spacing is the column's wavelength there (27 times the member, LB-3) within 20 %; and
+    //// each train plunges out along strike: along a crest column the fold falls under 0 m (the field's mean) somewhere and
+    /// rises over 150 m elsewhere. With the folds off the belt is the folds-on belt's envelope bit for bit, the zones identical.
+    /// MUTATIONS: `FOLD_PER_COMPETENT` as 40 moves the spacing off the wavelength; `PLUNGE` as (-1.0, -0.5) keeps every
+    /// train at full height; reading the chamfer `d_km` instead of the Euclidean distance is caught by nothing here
+    /// (the fixture's margin is straight, the two agree); dropping `if inp.folds` from the merge keeps the folds' zero.
+    #[test]
+    fn a_head_on_belt_draws_parallel_plunging_folds_at_the_columns_wavelength() {
+        let (off, on, gw, gh) = fold_fixture(0.0);
+        assert_eq!(off.zone, on.zone, "the folds do not move a zone");
+        let rows: Vec<Vec<f64>> = (0..gh).map(|y| fold_row(&off, &on, gw, y)).collect();
+        let mut spacing: Vec<f64> = Vec::new();
+        for r in &rows {
+            let c = crests_of(r, 0, 330);
+            spacing.extend(c.windows(2).map(|w| (w[1] - w[0]) as f64));
+        }
+        spacing.sort_by(f64::total_cmp);
+        let med = spacing[spacing.len() / 2];
+        let col = crate::foreland::factors_at(10_000.0 + 200.0, 5_000.0 + 120.0, 12345);
+        let lam = fold_wavelength_km(col.competent_km, col.salt);
+        assert!((med - lam).abs() < 0.2 * lam, "median crest spacing {med} km against the wavelength {lam} km");
+        // Parallel: a crest column on one row is a crest (within a cell) on every row where that train stands.
+        let c40 = crests_of(&rows[40], 0, 330);
+        let mut checked = 0;
+        for &x in &c40 {
+            for r in rows.iter().step_by(20) {
+                if r[x] > 100.0 {
+                    let best = (x - 3..=x + 3).max_by(|&a, &b| r[a].total_cmp(&r[b])).unwrap();
+                    assert!(best.abs_diff(x) <= 1, "a crest at {x} on row 40 stands at {best} elsewhere");
+                    checked += 1;
+                }
+            }
+        }
+        assert!(checked >= 20, "too few crest samples ({checked})");
+        // Plunge: along some crest column the train falls to nothing and stands high elsewhere.
+        let plunges = c40.iter().any(|&x| {
+            let col: Vec<f64> = rows.iter().map(|r| r[x]).collect();
+            col.iter().any(|&v| v < 0.0) && col.iter().any(|&v| v > 150.0)
+        });
+        assert!(plunges, "no train plunges out along strike");
+    }
+
+    /// Protects: en-echelon folds under oblique convergence. With plate 0 also moving along the margin (closing 2.4,
+    /// shearing 1.2: obliquity 26.57 degrees), the axes turn by half of it, 13.28 degrees (the transpression's
+    /// stretching axis, `EN_ECHELON_MAX_DEG`'s doc): a crest moves -0.236 columns per row (`-tan 13.28`), measured by
+    /// following each crest row by row (the nearest crest within two columns) over at least 20 rows; head-on it does
+    /// not move. MUTATIONS: `shear_dir` with its arms swapped turns the axes the other way (+0.236);
+    /// `0.5 * sh.abs().atan2(c)` as `sh.abs().atan2(c)` doubles the turn (-0.5).
+    #[test]
+    fn oblique_convergence_turns_the_fold_axes_en_echelon() {
+        let slope_of = |vy0: f64| -> f64 {
+            let (off, on, gw, gh) = fold_fixture(vy0);
+            let rows: Vec<Vec<f64>> = (0..gh).map(|y| fold_row(&off, &on, gw, y)).collect();
+            let mut slopes: Vec<f64> = Vec::new();
+            for &x0 in crests_of(&rows[60], 40, 290).iter().filter(|&&x| rows[60][x] > 100.0) {
+                let (mut x, mut y) = (x0, 60usize);
+                while y + 1 < gh {
+                    let next = crests_of(&rows[y + 1], x - 2, x + 3);
+                    match next.iter().min_by_key(|&&c| c.abs_diff(x)) {
+                        Some(&c) => {
+                            x = c;
+                            y += 1;
+                        }
+                        None => break,
+                    }
+                }
+                if y - 60 >= 20 {
+                    slopes.push((x as f64 - x0 as f64) / (y - 60) as f64);
+                }
+            }
+            slopes.sort_by(f64::total_cmp);
+            assert!(slopes.len() >= 5, "too few crests followed ({})", slopes.len());
+            slopes[slopes.len() / 2]
+        };
+        let head_on = slope_of(0.0);
+        assert!(head_on.abs() < 0.03, "head-on crests do not move: {head_on}");
+        let oblique = slope_of(0.6);
+        assert!((oblique + 0.236).abs() < 0.05, "oblique crests move {oblique} columns per row, -0.236 expected");
     }
 }

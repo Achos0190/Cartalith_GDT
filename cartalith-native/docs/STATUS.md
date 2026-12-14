@@ -1224,6 +1224,35 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
+### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
+
+- **What.** Owner Rulings KB, KC, KE and KF; BR-3 and LB-3 of `MOUNTAIN_BELT_REALISM_STUDY.md`. Where BR-2 draws a belt
+  (Ruling KF's gate open), `cartalith_terrain::belt::fold_relief` adds trains of folds parallel to the margin after the
+  belt's blur: wavelength 27 times LB-1's competent member (`fold_wavelength_km`, Currie et al. 1962; 1.15 times wider
+  over salt), shale folds verging away from the margin and salt box folds where the grid resolves them
+  (`fold_profile`, `BOX_MIN_CELLS`), doubly plunging periclines (`PERICLINE_KM`, `PLUNGE`), axes turned by half the
+  obliquity up to 30 degrees (en echelon), none on a craton's cover, off a margin piece under 60-200 km
+  (`margin_piece_km`) or below 4 cells per wavelength (none on the planet), mean removed. LB-3: the rock reads it
+  (`geology::BeltRock::fold`): synclines shale over the member. `foreland::ColumnFactors` gained `competent_km`;
+  `Belt` gained `fold`. New hidden key `tect.belt_folds` (on in `params::defaults`, off in `WorldParams::defaults`
+  and for a save without it, so a world saved with BR-2's belts regenerates as saved; parameter count 196).
+- **Measured** (`cartalith-native/docs/evidence/mountain-belt-br3-2026-12-14/README.md`; 3 200 km on five seeds, the five
+  gate-open 1 600 km windows, the one gate-open 800 km window, the planet on five seeds), fold-belt bars before -> after:
+  - 3 200 km: crests per 50 km 2 -> 3 (0/5 -> 5/5), spacing 15.6 -> 9.4-12.5 km (0/5 -> 4/5), ridge ends 3.8-4.6 ->
+    5.5-11.1 per 100 km (0/5 -> 3/5), ridge p90 110-147 -> 38-95 km (0/5 -> 2/5); **LB-B4** 0/47 -> 27/52 segments;
+  - 1 600 km: spacing 11.7-12.5 -> 5.5-8.6 km (5/5), ends 5/5, p90 4/5; LB-B4 3/16 -> 11/15;
+  - B6 and B7 unchanged (pooled 183 -> 180 km, 66 -> 64 m/km at 3 200 km); B13 against the folds off: land share
+    within 0.001 and land p50 within 4.2 % on every world; coast D within 0.033, inside Earth's range;
+  - the switch-off arm's digests equal LB-4's on 9 of 9, the planet and the shut 800 km gates bit-identical, Classic
+    and the parity defaults unmoved (engine and `params_mapping` tests); 22 named mutants, 21 red and one
+    self-consistent mutant replaced by a red one.
+  Sheets with the real Zagros and Valley and Ridge at x1/x4/x16; coasts, rivers and the land away from the belts
+  unchanged. Constants chosen on the sheets (section 2 of the README): an earlier build drew unbroken trains that read
+  as contour lines, another rings round short margin pieces.
+- **Seen, not fixed.** Where a collision's core is wide (3 200 km 4242) the crest's inner half is still a smooth
+  snowfield at x16 (BR-6); faint arcs where a margin bends sharply at 1 600 km; ridge p90 over 70 km on the three
+  3 200 km worlds whose fold belts are half or more over salt.
+
 ### Mountain belts BR-2 and LB-2: zones in km, on at 3 200 km and the planet, gated below (Ruling KF, 2026-12-13)
 
 - **What.** Owner Rulings KC D2 and KE. `cartalith_terrain::belt`: under World Structure, on a map with a planet frame
@@ -1250,7 +1279,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   share +0.008 (its core closes a strait).
 - **Owed.** B13's land median at 3 200 km (+30 to +36 % on 4 of 5 seeds) is the belt's own land under Ruling IL's
   quarter keep share, inside real belt windows' 224-1 006 m. The two fixes that need no ruling did not move it; three
-  choices for the owner are in the KF README's section 4. Inside the crest, x16 is a smooth snowfield (BR-3, BR-6).
+  choices for the owner are in the KF README's section 4. Inside the crest, x16 is a smooth snowfield (BR-3 broke it
+  where the core is narrow, 2026-12-14; BR-6).
 
 ### Belt lithology LB-4: the rock column reads the belt's zones in km (2026-12-13)
 
@@ -1268,7 +1298,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   gneiss and schist 0 everywhere, up to 0.81 on the planet before; collision core gneiss and schist 0.818-1.000). LB-B7:
   land share and hypsometry unchanged (p50 within 5 m, no land-sea flip), the switch-off arm's digests equal on 9 of 9,
   Classic byte-identical (engine test), karst's B5 and B8 and the carve's B8 pass in both arms. LB-B6 by construction;
-  LB-B4 waits for BR-3. Generation time: no cost above the noise (paired runs). Two defects on the first sheets were
+  LB-B4 waited for BR-3 (measured there, 2026-12-14). Generation time: no cost above the noise (paired runs). Two defects on the first sheets were
   fixed before the commit: a straight limestone-sandstone contact at 30 degrees (now patch facies) and a granite bar
   where the internal zone's nearest margin cell was an island arc's. 12 named mutants red.
 - **Seen, not fixed.** On planet 4242 an island's coast, gneiss before, erodes to the sea surface as cover and draws

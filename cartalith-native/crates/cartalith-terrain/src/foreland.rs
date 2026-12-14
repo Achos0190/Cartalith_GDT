@@ -224,6 +224,10 @@ pub struct ColumnFactors {
     pub salt: f64,
     /// How much of the place has a craton's cover (no detachment in the cover), 0..1.
     pub basement: f64,
+    /// The dominant competent member's thickness, km, blended as the others are (BR-3 and LB-3 read it for the fold
+    /// wavelength, `belt::FOLD_PER_COMPETENT` times it, so a fold train's spacing changes over a patch edge's 80 km,
+    /// not at a line). Added 2026-12-14 with no new draw: no other attribute moved.
+    pub competent_km: f64,
 }
 
 /// **The column's attributes blended across patch edges**, for a belt whose widths must not step at a patch's edge:
@@ -251,7 +255,7 @@ pub fn factors_at(x_km: f64, y_km: f64, seed: i32) -> ColumnFactors {
         }
     }
     let dmin = sites.iter().map(|s| s.0).fold(f64::INFINITY, f64::min);
-    let (mut wsum, mut cover, mut salt, mut base) = (0.0, 0.0, 0.0, 0.0);
+    let (mut wsum, mut cover, mut salt, mut base, mut comp) = (0.0, 0.0, 0.0, 0.0, 0.0);
     for &(d, sx, sy) in &sites {
         let w = (-(d - dmin) / BLEND_KM2).exp();
         let c = column_at(sx, sy, seed);
@@ -259,8 +263,9 @@ pub fn factors_at(x_km: f64, y_km: f64, seed: i32) -> ColumnFactors {
         cover += w * c.cover_km;
         salt += w * f64::from(u8::from(c.detachment == Detachment::Salt));
         base += w * f64::from(u8::from(c.detachment == Detachment::Basement));
+        comp += w * c.competent_km;
     }
-    ColumnFactors { cover_km: cover / wsum, salt: salt / wsum, basement: base / wsum }
+    ColumnFactors { cover_km: cover / wsum, salt: salt / wsum, basement: base / wsum, competent_km: comp / wsum }
 }
 
 #[cfg(test)]

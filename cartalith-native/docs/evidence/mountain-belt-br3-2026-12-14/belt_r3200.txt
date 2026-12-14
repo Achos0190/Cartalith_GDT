@@ -1,0 +1,14 @@
+region3200_s12345_f1: collision n 0 width nan km slope nan m/km relief nan m | long n 0 width nan slope nan | O-C n 9 width 197 slope 125 | LB-B2 nan (nan/nan) LB-B3 nan (nan/nan) classes {'0': 0, '1': 0, '2': 0, '3': 0, '4': 0, '5': 0}
+region3200_s12345_k1: collision n 0 width nan km slope nan m/km relief nan m | long n 0 width nan slope nan | O-C n 9 width 197 slope 115 | LB-B2 nan (nan/nan) LB-B3 nan (nan/nan) classes {'0': 0, '1': 0, '2': 0, '3': 0, '4': 0, '5': 0}
+region3200_s31337_f1: collision n 0 width nan km slope nan m/km relief nan m | long n 0 width nan slope nan | O-C n 169 width 195 slope 203 | LB-B2 nan (nan/nan) LB-B3 nan (nan/nan) classes {'0': 0, '1': 0, '2': 0, '3': 0, '4': 0, '5': 0}
+region3200_s31337_k1: collision n 0 width nan km slope nan m/km relief nan m | long n 0 width nan slope nan | O-C n 169 width 195 slope 207 | LB-B2 nan (nan/nan) LB-B3 nan (nan/nan) classes {'0': 0, '1': 0, '2': 0, '3': 0, '4': 0, '5': 0}
+region3200_s4242_f1: collision n 161 width 189 km slope 79 m/km relief 7367 m | long n 161 width 189 slope 79 | O-C n 0 width nan slope nan | LB-B2 0.93 (80/87) LB-B3 1.01 (171/169) classes {'0': 0, '1': 55, '2': 45, '3': 27, '4': 34, '5': 0}
+region3200_s4242_k1: collision n 161 width 189 km slope 79 m/km relief 7477 m | long n 161 width 189 slope 79 | O-C n 0 width nan slope nan | LB-B2 0.91 (80/88) LB-B3 1.04 (175/169) classes {'0': 0, '1': 55, '2': 45, '3': 27, '4': 34, '5': 0}
+region3200_s71077345_f1: collision n 28 width 273 km slope 64 m/km relief 8252 m | long n 0 width nan slope nan | O-C n 161 width 198 slope 177 | LB-B2 nan (nan/64) LB-B3 nan (nan/273) classes {'0': 28, '1': 0, '2': 0, '3': 0, '4': 0, '5': 0}
+region3200_s71077345_k1: collision n 28 width 271 km slope 65 m/km relief 8678 m | long n 0 width nan slope nan | O-C n 161 width 197 slope 182 | LB-B2 nan (nan/65) LB-B3 nan (nan/271) classes {'0': 28, '1': 0, '2': 0, '3': 0, '4': 0, '5': 0}
+region3200_s810621_f1: collision n 202 width 170 km slope 56 m/km relief 4940 m | long n 202 width 170 slope 56 | O-C n 0 width nan slope nan | LB-B2 0.86 (48/56) LB-B3 1.17 (192/164) classes {'0': 87, '1': 41, '2': 18, '3': 32, '4': 24, '5': 0}
+region3200_s810621_k1: collision n 202 width 171 km slope 57 m/km relief 5033 m | long n 202 width 171 slope 57 | O-C n 0 width nan slope nan | LB-B2 0.89 (51/57) LB-B3 1.22 (197/161) classes {'0': 87, '1': 41, '2': 18, '3': 32, '4': 24, '5': 0}
+POOLED region3200 f1 collision: n 391 width 180 slope 64 | LB-B2 1.02 (salt n 122, shale n 211) LB-B3 1.04 (thick n 155, thin n 178)
+POOLED region3200 f1 subduction: n 339 width 198 slope 189
+POOLED region3200 k1 collision: n 391 width 183 slope 66 | LB-B2 0.98 (salt n 122, shale n 211) LB-B3 1.05 (thick n 155, thin n 178)
+POOLED region3200 k1 subduction: n 339 width 197 slope 193

@@ -794,6 +794,11 @@ pub struct BeltRock<'a> {
     pub zone: &'a [u8],
     /// Where the map's cells lie on the planet (`cell_km` turns the chamfer distance into km).
     pub frame: crate::planet_window::PlanetFrame,
+    /// LB-3 (BR-3's fold field, [`crate::belt::Belt::fold`], metres): where a fold train's crest stands the cover's
+    /// competent member caps it; where the field is below its mean (a syncline, or a train plunged out) the weak beds
+    /// over the member floor the valley (shale), the Valley-and-Ridge effect by construction (study section 10.5).
+    /// Empty when the folds are off, and then every fold belt cell is capped as LB-4 drew it.
+    pub fold: &'a [f32],
 }
 
 /// §2.4's derivation: labelled boundary distance, basement, sedimentary
@@ -851,8 +856,15 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
                 let c = crate::foreland::column_at(xk, yk, inp.seed);
                 let t_c = c.competent_km * 1000.0;
                 let cap = if c.carbonate { Rock::Limestone } else { Rock::Sandstone };
-                top = if bz == zone::FORELAND_BASIN { Rock::Sandstone } else { cap };
-                sub = Some((Rock::Shale, surface - m(t_c)));
+                if bz != zone::FORELAND_BASIN && b.fold.get(i).is_some_and(|&f| f < 0.0) {
+                    // LB-3: a syncline (or a plunged-out train) holds the weak beds over the member: the valley is
+                    // shale, the member a competent member's thickness below it; the crests stay capped.
+                    top = Rock::Shale;
+                    sub = Some((cap, surface - m(t_c)));
+                } else {
+                    top = if bz == zone::FORELAND_BASIN { Rock::Sandstone } else { cap };
+                    sub = Some((Rock::Shale, surface - m(t_c)));
+                }
             }
         } else {
             top = Rock::Granite;
@@ -1235,6 +1247,11 @@ mod tests {
     /// columns (`zones[x]` for every row), 10 km cells, at a latitude (the frame placed there on the planet too, so the
     /// foreland column's patch is a patch at that latitude: [`belt_y0_km`]), the land from `field_at` over a 0.4 sea.
     fn derive_belt(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32) -> GeologyColumn {
+        derive_belt_folded(zones, lat, margin, field_at, &[])
+    }
+
+    /// [`derive_belt`] with BR-3's fold field (metres per cell, LB-3), or none (`&[]`).
+    fn derive_belt_folded(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32, fold: &[f32]) -> GeologyColumn {
         let (gw, gh) = (64usize, 16usize);
         let n = gw * gh;
         let mut mask = vec![0u8; n];
@@ -1260,7 +1277,7 @@ mod tests {
             volcano: None,
             row_lat_deg: &vec![lat; gh],
             blur_r: 2.0,
-            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 } }),
+            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 }, fold }),
         })
     }
 
@@ -1338,6 +1355,35 @@ mod tests {
                 assert!(matches!(core.top(y * 64 + x), Some(Rock::Gneiss | Rock::Schist)), "x {x} y {y}: {:?}", core.top(y * 64 + x));
             }
         }
+    }
+
+    /// Protects: LB-3 (study section 10.5): with BR-3's fold field the fold belt's crests are the competent member and
+    /// its synclines (the field below its mean) are the weak beds over it, shale with the member beneath, the contact a
+    /// competent member's thickness down; the foreland basin stays clastic fill whatever the field; with no field every
+    /// fold-belt cell is capped (LB-4's rule, bit for bit). On the LB-4 fixture's warm belt: a fold of +200 m on x 8-9
+    /// and -100 m on x 10-11. MUTATIONS: `f < 0.0` as `f > 0.0` swaps crest and valley; dropping
+    /// `bz != zone::FORELAND_BASIN` turns a folded basin cell to shale.
+    #[test]
+    fn folds_put_the_member_on_the_crests_and_shale_in_the_valleys() {
+        use crate::belt::zone;
+        let mut z = [zone::NONE; 64];
+        z[8..12].fill(zone::FOLD_BELT);
+        z[14..18].fill(zone::FORELAND_BASIN);
+        let fold: Vec<f32> = (0..64 * 16)
+            .map(|i| match i % 64 {
+                8 | 9 => 200.0,
+                10 | 11 | 14 => -100.0,
+                _ => 0.0,
+            })
+            .collect();
+        let folded = derive_belt_folded(&z, 10.0, btype::COLLISION, flat, &fold);
+        let plain = derive_belt(&z, 10.0, btype::COLLISION, flat);
+        let row = 8 * 64;
+        assert_eq!([8, 9].map(|x| folded.top(row + x)), [Some(Rock::Limestone); 2], "the crests are the member");
+        assert_eq!([10, 11].map(|x| folded.top(row + x)), [Some(Rock::Shale); 2], "the syncline is shale");
+        assert_eq!(folded.substrate(row + 10).map(|s| s.0), Some(Rock::Limestone), "the member under the valley");
+        assert_eq!(folded.top(row + 14), Some(Rock::Sandstone), "the basin stays clastic fill");
+        assert_eq!([10, 11].map(|x| plain.top(row + x)), [Some(Rock::Limestone); 2], "no field: every cell capped");
     }
 
     /// A featureless field for [`derive`]'s `field_at`, at a height (0.6)
