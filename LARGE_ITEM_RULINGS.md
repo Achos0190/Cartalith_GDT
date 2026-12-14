@@ -2988,3 +2988,10 @@ Answering `TEST_SUITE_PRUNING_STUDY.md` (`3c638ac9`), the owner chose all four o
 - **Hull table (Rulings IO/IP): "Accept as is".** The census shares stand (the Dugout for a 4-person party on 78-80 % of offers; the Longship's table speed unchanged). The row closes; the Travel Library vessel draft field and the vessel reference table's missing rows are feature work and move after the refactor.
 - **Climate and heights: "Fix before refactor".** Bring frozen land at 800-2 400 km toward the owner's guide of about 15 % above Ruling II's (it reads 19-33 %), and find seed 83744's 20 % lake loss, behind a hidden §7p switch.
 - **River current (Ruling IM) and RR-7: "Better reading, RR-7 after".** Improve how the current is read round the carved beds (no generation change, Ruling IO item 3) before the refactor; RR-7, channel heads by area and slope, goes after it.
+
+## Ruling KJ: belt heights, land median, hull shift, GF-1's line (owner, 2026-12-14)
+
+- **B13 at 3 200 km: "Separate target for belt maps".** A window centred on a collision belt is judged against its own land-height target, not within 15 % of the same world with belts off; belt maps may sit higher, as real orogens do. The bar's new target is set by the mountain-belt row, with its source named.
+- **Median land 0.82-0.91 km under Ruling KI's frozen-land fix: accepted.** The band accepted with Ruling IL moves down to include it.
+- **The river-current reading's hull census shift (`0afcc39d`; Longship 25.2 to 21.0 %, Dugout 6.7 to 10.1 % on 9 of 119 cells): accepted.**
+- **GF-1's limestone/sandstone switch at 30 degrees (a straight line on the planet): fixed after the refactor**, reading the foreland facies; worlds unchanged until then.
