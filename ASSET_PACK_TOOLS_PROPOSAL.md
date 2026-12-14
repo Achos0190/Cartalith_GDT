@@ -997,11 +997,11 @@ rediscover it. Status is in `cartalith-native/docs/STATUS.md`, not here.
   thumbnail size over family size, the reference's geometry
   (`ThumbnailRenderer.into`, v2.11 line 27422, renders at the family size and
   shrinks).
-- **Found, not fixed:** `tests/pack_compositing.rs` says its dry corner
+- **Found, not fixed:** `tests/render_it/pack_compositing.rs` says its dry corner
   "forces `shrub`" and so the glyph fallback. With the reference pack no rule
   exists for a slot the manifest omits, and that world places 0 glyphs
   (measured: 29 sprites, 0 glyphs); its region check passes on tree sprites.
-  `tests/feature_icon_overlay.rs` builds its glyph case by adding an
+  `tests/render_it/feature_icon_overlay.rs` builds its glyph case by adding an
   undecodable `shrub` to the manifest.
 - **Owner question (new), Q-P1:** sharpen painted sprites' silhouettes when
   magnified (alpha treated as a distance near 0.5, so the rim stays about
@@ -1121,7 +1121,7 @@ rediscover it. Status is in `cartalith-native/docs/STATUS.md`, not here.
   `pack_report`, `near_dupes` and `lineart::working_image` baked straight
   until 2026-11-17; they now take the session's `bake_filter`
   (`pack_report_with`, `working_image_with`); on opaque art the two are identical.
-- **Measured** (`cartalith-godot/tests/sprite_filter.rs`, a 1024² source
+- **Measured** (`cartalith-godot/tests/render_it/sprite_filter.rs`, a 1024² source
   through the 256² bake into a 40.96 px box, three synthetic samples, view
   ×1/×4/×16/×64 by nearest magnification as `viewport_host.gd` draws the
   base raster), the app's arm against the shipped one: strokes missed

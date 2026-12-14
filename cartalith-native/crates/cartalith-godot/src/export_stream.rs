@@ -39,7 +39,7 @@
 //! pixels decode back.
 //!
 //! Compiled standalone by `tests/export_stream.rs` through the same `#[path]`
-//! trick `tests/export_bands.rs` uses; `crate::render` resolves to that test's
+//! trick `tests/render_it/export_bands.rs` uses; `crate::render` resolves to that test's
 //! own `mod render` there.
 #![allow(dead_code)]
 

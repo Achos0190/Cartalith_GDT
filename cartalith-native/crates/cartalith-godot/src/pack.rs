@@ -120,7 +120,7 @@ use crate::render::{GroundTile, SplatChannel};
 /// ET-E2's colour-managed PNG decode (`EDITING_TOOLS_SCOPE.md` §6). Declared
 /// here, by `#[path]`, rather than in `lib.rs` because `pack.rs` is also
 /// compiled standalone by two integration-test targets
-/// (`tests/pack_compositing.rs`, `tests/pack_trait_badges.rs`) and every pack
+/// (`tests/render_it/pack_compositing.rs`, `tests/render_it/pack_trait_badges.rs`) and every pack
 /// image decodes through it; `lib.rs` and `asset_bridge.rs` reach it as
 /// `crate::pack::colour_import`.
 #[path = "colour_import.rs"]
@@ -925,7 +925,7 @@ pub fn composite_map_icons(bytes: &mut [u8], field: &[f32], temperature: &[f32],
     // take the decisions without the drawing. With `sprites: true` the two
     // halves run exactly the statements this body ran before the split, in
     // the same order, so this path's bytes did not move (identity by control
-    // flow; pinned by `tests/feature_icon_overlay.rs`).
+    // flow; pinned by `tests/render_it/feature_icon_overlay.rs`).
     let placed = place_feature_icons(field, temperature, rainfall, gw, gh, sea_level, seed, pack);
     composite_placed_features(bytes, gw, gh, &placed, pack, true, SpriteFilter::Bilinear);
 }

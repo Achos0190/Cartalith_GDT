@@ -7,7 +7,7 @@
 //! two `#[func]`s that consume it (`export_image`, `export_image_estimate`)
 //! are in `export_raster.rs`, because they need `WorldGen`.
 //!
-//! Compiled standalone by `tests/export_options.rs` through the same `#[path]`
+//! Compiled standalone by `tests/render_it/export_options.rs` through the same `#[path]`
 //! trick `tests/export_stream.rs` uses.
 //!
 //! # What E3 can draw, and what it only records
@@ -56,7 +56,7 @@ pub fn format_name(f: StreamFormat) -> &'static str {
 /// and is **refused, not clamped**, outside it; a quality on PNG or BigTIFF is
 /// a contradiction (both are lossless), refused like a settlement tier with
 /// settlements off, so the dialog cannot believe it set something it did not.
-/// Pure so `tests/export_options.rs` reaches it; `export_raster.rs`' dictionary
+/// Pure so `tests/render_it/export_options.rs` reaches it; `export_raster.rs`' dictionary
 /// reader is its one caller.
 pub fn format_with_quality(format: StreamFormat, quality: Option<i64>) -> Result<StreamFormat, String> {
     let Some(q) = quality else {
@@ -165,7 +165,7 @@ impl SettlementTier {
 /// - A tier with `settlements: false` is a contradiction, refused rather than
 ///   resolved either way, so the dialog cannot silently lose a choice.
 ///
-/// Pure so `tests/export_options.rs` can reach it; `export_raster.rs`'s
+/// Pure so `tests/render_it/export_options.rs` can reach it; `export_raster.rs`'s
 /// dictionary reader is its one caller.
 pub fn settlements_from(flag: Option<bool>, tier: Option<SettlementTier>) -> Result<Option<SettlementTier>, String> {
     match (flag, tier) {

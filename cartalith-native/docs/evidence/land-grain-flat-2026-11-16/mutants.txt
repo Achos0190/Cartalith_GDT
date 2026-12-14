@@ -1,5 +1,5 @@
 Mutation run of the low-relief fade (scripts/fg_mut2.py: exact literal replace, occurs exactly once, restored in a finally, hash checked).
-Test command: cargo test -p cartalith-godot --test canopy_and_mottle. 19 mutants, 18 killed, 1 survived (equivalent).
+Test command: cargo test -p cartalith-godot --test render_it. 19 mutants, 18 killed, 1 survived (equivalent).
 
 far_lo KILLED               (LAND_GRAIN_FAR_KM_PX 0.5 -> 0.4)
 far_hi KILLED               (2.0 -> 3.0)

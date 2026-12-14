@@ -394,8 +394,8 @@ the top — no shipped plan does.
 
 ### 4.3 What was actually measured
 
-A `tests/export_bands.rs` was written against `src/render.rs` (the same
-`#[path]` trick `tests/bake_raster.rs` already uses, so it runs under plain
+A `tests/render_it/export_bands.rs` was written against `src/render.rs` (the same
+`#[path]` trick `tests/render_it/bake_raster.rs` already uses, so it runs under plain
 `cargo test` with no Godot present). Six tests, all passing:
 
 - **A banded render is byte-identical to a monolithic one.** A 61 × 43 fixture
@@ -423,7 +423,7 @@ a width that *can* be run both ways.
 
 *(Everything in this subsection describes the reverted prototype. E1's own
 test file has the same name,
-`cartalith-native/crates/cartalith-godot/tests/export_bands.rs`, and these
+`cartalith-native/crates/cartalith-godot/tests/render_it/export_bands.rs`, and these
 properties are its bar in §7.)*
 
 ---
@@ -652,7 +652,7 @@ Where it stands is `STATUS.md`'s; this records the design the slice chose.
   `settlements: true` with no tier to `SettlementTier::DEFAULT` = `Town`
   (Ruling AZ), not `All`; `export_overlay.gd::overlay_content` mirrors it.
   Re-baselined deliberately: `(settlements: true, no tier)` moved `"all"` ->
-  `"town"`; `tests/export_options.rs::settlements_true_without_a_tier_draws_towns`
+  `"town"`; `tests/render_it/export_options.rs::settlements_true_without_a_tier_draws_towns`
   asserts the literal name, and mutating `DEFAULT` back to `All` turns it red.
 - **The dialog.** `shell/export_dialog.gd`, one script with inline phone and
   desktop branches, opened by `Data ▸ Export ▸ Export map image…`
@@ -865,7 +865,7 @@ reviewable. Where each stands is `cartalith-native/docs/STATUS.md`'s.
 
 - **E1 — the banded terrain renderer.** `ExportBandPlan` + a band entry point in
   `render.rs`, the `apply_local_contrast` / `build_grade_influence` splits of
-  §4.1, and `tests/export_bands.rs`. *Prototyped and green during the pass that
+  §4.1, and `tests/render_it/export_bands.rs`. *Prototyped and green during the pass that
   wrote this document; §4.3 is exactly what was proven, and the bar.* The
   shipped 2K/4K/8K path must come out as one band with a zero apron, i.e.
   unchanged.

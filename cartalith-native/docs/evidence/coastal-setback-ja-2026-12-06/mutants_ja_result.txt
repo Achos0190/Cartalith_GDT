@@ -1,7 +1,7 @@
 CONTROL cartalith-civ --lib -- setback -> GREEN
 CONTROL cartalith-civ --lib -- town_freeze -> GREEN
 CONTROL cartalith-godot --lib -- town_water -> GREEN
-CONTROL cartalith-godot --test param_catalogue -> GREEN
+CONTROL cartalith-godot --test params_it -> GREEN
 CONTROL cartalith-godot --test params_mapping -> GREEN
 CONTROL cartalith-urban --lib -- generate::tests:: -> GREEN
 CONTROL cartalith-urban --lib -- water::tests -> GREEN

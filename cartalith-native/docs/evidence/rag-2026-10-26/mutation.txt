@@ -1,6 +1,6 @@
 Literal mutation run, 2026-10-26, on the final merged tree (origin/main 10653402 plus this change).
 Method: Python harness, exact literal replace that must occur once, BUILD_ERROR classified apart from SURVIVED, file restored in a finally and its sha256 compared, never sed.
-Test commands: cargo test -p cartalith-llm --lib / -p cartalith-knowledge --lib / -p cartalith-godot --lib knowledge_service / --test rk7_knowledge_hardening / --test llm9_corpus.
+Test commands: cargo test -p cartalith-llm --lib / -p cartalith-knowledge --lib / -p cartalith-godot --lib knowledge_service / --test params_it / --test params_it.
 
 M01  KILLED     MAX_LIMIT 8->9
 M02  KILLED     MAX_QUERY_CHARS 200->201

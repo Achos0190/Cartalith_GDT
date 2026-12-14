@@ -5,7 +5,7 @@
 //! `params.rs` are the single source of truth for ranges and labels, and editing
 //! 120 rows to add prose would bury them. This file follows `JS_PATHS`' precedent
 //! (scope s.5b.1): `DESCS` is a side table keyed by the registry key, with a test
-//! (`tests/param_catalogue.rs`) that fails when an offered key has no row, so a
+//! (`tests/params_it/param_catalogue.rs`) that fails when an offered key has no row, so a
 //! new parameter cannot reach a model undescribed. [`build`] joins the live
 //! registry (`params::PARAMS`), the app defaults (`params::defaults()`), the
 //! world's current values (from `WorldGen.get_params()`, passed in), `DESCS`,

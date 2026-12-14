@@ -165,7 +165,7 @@ two of them, and both are owner questions:
   to LOD tiles. It was built outside D0–D7 in `19c38d9`; see LOD-D4. The term
   is 0.0 under `js_reference()`, so `golden_parity_render.rs` and every
   JS-parity golden stayed unedited. What moved were the Rust render hashes
-  (`tests/color_space.rs`'s `FINISHED_RENDER_FNV1A` and its siblings, and
+  (`tests/render_it/color_space.rs`'s `FINISHED_RENDER_FNV1A` and its siblings, and
   `tests/layer_stack.rs`).
 - **No Rust panic crosses the gdext boundary.** Every new `#[func]` returns an
   `Option` or a result the shell can dash with a reason.
@@ -286,7 +286,7 @@ built once per world and appearance.
    reference.
 2. **Screen identity.** With zero detail and `bounds` on integer cells at one pixel
    per cell, tile pixels equal `cell_color` to f32 tightness — the bound
-   `tests/bake_raster.rs` already holds `BakeFields::pixel` to.
+   `tests/render_it/bake_raster.rs` already holds `BakeFields::pixel` to.
 3. **Seams.** Two adjacent tiles agree on their shared column to within 2× the
    interior column-to-column spread.
 

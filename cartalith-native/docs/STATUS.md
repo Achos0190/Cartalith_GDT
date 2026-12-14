@@ -1040,6 +1040,30 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (6 of 10, four of them on the shared world); `landmark`'s `build_real_world` seed + 1 turns the same test red before and after
   sharing (`every_way_graph_kind_places_on_a_world_generate_terrain_really_made`). Not done: `civ_pipeline_tests` (each test varies
   the parameters) and the urban/town modules (they build towns, not worlds).
+- **Merged `cartalith-godot` test binaries, Ruling KH item 4 (2026-12-13).** The 39 run-by-default test files that `#[path]`-include
+  `src/render.rs` or `src/params.rs` (and `pack`, `param_catalogue`, `knowledge_service`, `world_summary`, `export_stream`,
+  `export_options`) are now modules of two binaries, `tests/render_it/main.rs` (31 files) and `tests/params_it/main.rs` (8), each
+  compiling the source modules once; no `Cargo.toml` change. A test is addressed `cargo test -p cartalith-godot --test render_it
+  <file>::<test>` (the three files named like a source module they include are `export_options_tests::`, `param_catalogue_tests::`,
+  `world_summary_tests::`). **Not merged, deliberately:** every file with an `#[ignore]`d harness (cited as `--test <file> --
+  --ignored`), `params_mapping.rs` and `mrb_belts.rs` (the belt lane edits them), and the files that include nothing. **The
+  test count is not identical, and cannot be:** an included `render.rs` carries its own `#[cfg(test)]` tests, so each old binary
+  re-ran them (the 39 files held 365 tests of their own and ran 64 distinct `render::`/`params::` tests 1 834 times in all). Checked
+  from the logs of the run before (`8f7ae5dc`) and after: the 365 own tests are the same multiset of (file, test, outcome); the 64
+  included tests are the same names with the same outcomes, now run once; 2 199 test runs became 429. Those 64 still run in the 26
+  binaries that include `render.rs` and in the lib test, so no distinct test was lost. Build: `cargo test -p cartalith-godot --tests
+  --no-run` after a one-line `render.rs` edit rebuilds 28 units, not 58 (cargo `--timings`: **415 unit-seconds / 33 s wall before; 201
+  and 267 unit-seconds / 26 and 31 s wall after**, two runs; the CPU was shared with other agents, so read the unit counts and the
+  direction, not the seconds); a cold rebuild of the crate's own units (`cargo clean -p cartalith-godot`, dependencies warm) took
+  230 s before and 168 s after (one run each). Less than the study's 12-into-1 trial promised because 26 render-including files stay
+  separate. Mutants, each red in the merged binary: `render::cell_color` red channel + 9 (40 of 350 `render_it` tests red);
+  `param_catalogue`'s hydrology regen row (2 of 79 `params_it` tests red). `--test <file>` citations repointed in the live documents
+  and the evidence logs (14 in 11 files; `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md`'s `ac2_actions` is in `archive/` and stays
+  stale), and 213 `tests/<file>.rs` path mentions outside `archive/` and `docs/evidence/` (the evidence logs keep the paths they ran at;
+  four `godot-project/_*_probe.gd` comments keep the old paths: they are `.gd` and were not touched).
+  Final tree (after the rebase onto `f6d003f7`): `par_test.py` 433 s and 483 s wall on a quieter machine, 252 binaries (289 - 39 + 2),
+  **8 784 passed / 0 failed / 227 ignored** plus doctests 1 / 0 / 2 (the 6 more passed than the 8 778 of the first run and the one more
+  ignored are the upstream commits' own new tests).
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
@@ -3702,7 +3726,7 @@ defaults). Grouping and placement only; no mockup graphics.
   `territory_lasso` tool (the ring's `arm_tool` literal). `actions.rs` describes each: the lasso in `TOOL_REVIEW`,
   `civ.start_conflict` in `CONTEXT_REVIEW` (a draft point only, like `civ.start_way`), `civ.promote_sphere` in
   `DESC_ONLY` (an engine write, listed but not proposable); `civ.conflict_delete` is refused by the guard's "delete"
-  word. `tests/ac2_actions.rs` pins move with them: tools 14 -> 15, context entries 26 -> 28 (34 scanned, 6 refused).
+  word. `tests/params_it/ac2_actions.rs` pins move with them: tools 14 -> 15, context entries 26 -> 28 (34 scanned, 6 refused).
 Checked with real input: `tools/ia5_ring_card_drive.gd` (right-click on desktop, a finger hold on tablet 1700 x 1000 at
 density 1.0 and phone 450 x 975 at density 1.171875; real key events for C, P, ⇧T and the rest, Ctrl+B and the Edit bar
 menu on desktop) green on all three forms. Six mutants (`tools/ia5_mut.py`, desktop, applied to a scratch copy) each

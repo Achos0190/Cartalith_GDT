@@ -226,7 +226,7 @@ use rayon::prelude::*;
 /// **Why here.** ET-C2 puts two stacks on [`TerrainAppearance`] and runs them
 /// inside [`finish_rgb`], so this file has to name the type -- and this file
 /// is `#[path]`-included standalone by some thirty integration targets
-/// (`tests/color_space.rs`, `tests/layer_stack.rs`, every `golden_parity_*`),
+/// (`tests/render_it/color_space.rs`, `tests/layer_stack.rs`, every `golden_parity_*`),
 /// none of which declares a crate-root `adjust`. Declaring it here, by
 /// `#[path]` relative to this file's own directory, compiles the one source
 /// file in every one of those targets with no change to any of them.
@@ -2013,7 +2013,7 @@ pub struct TerrainAppearance {
     // Same rule as the four above, for the same reason: `0.0` in both
     // `default()` and `js_reference()`, each one behind its own `if` rather
     // than an arithmetic no-op, so the shipped image and the golden-verified
-    // reference image are byte-for-byte what they were. `tests/color_space.rs`'s
+    // reference image are byte-for-byte what they were. `tests/render_it/color_space.rs`'s
     // `FINISHED_RENDER_FNV1A` and `tests/layer_stack.rs`'s
     // `the_default_stack_renders_the_pre_change_image` are the guards that say
     // so with a digest rather than with an inference.
@@ -2390,7 +2390,7 @@ pub struct TerrainAppearance {
     /// [`CANOPY_BASE_KM`] -- `default()`, `js_reference()`, Satellite relief
     /// -- is every octave, the texture before this field existed (by the
     /// skip test never firing, and asserted byte-identical in
-    /// `tests/canopy_and_mottle.rs`). Unread while `canopy_texture` is `0.0`.
+    /// `tests/render_it/canopy_and_mottle.rs`). Unread while `canopy_texture` is `0.0`.
     /// Serialized only when it differs from that, so no other look's
     /// fingerprint moves. Must never add octaves coarser than
     /// `CANOPY_BASE_KM` (the walk starts there) and must never change the
@@ -2583,7 +2583,7 @@ pub struct TerrainAppearance {
     /// Never: this does not touch water, the colour grade or any Painter style,
     /// and at `0.0` (`default()`, `js_reference()`, every tier and look) its
     /// branches are never entered, so those images are bit-identical to the
-    /// tree before it existed (`tests/cel_toon.rs` pins the digests).
+    /// tree before it existed (`tests/render_it/cel_toon.rs` pins the digests).
     pub toon_strength: f64,
     /// Opacity of the **toon outline**: a dark keyline on the land side of
     /// every coast and lake shore, [`TOON_OUTLINE_R`] cells (screen/export) or
@@ -2886,7 +2886,7 @@ impl Default for TerrainAppearance {
             ridged_strength: 0.0,
             curve_shade: 0.0,
             // The two remaining reference stages (2026-09-03), at the value
-            // that makes them a no-op — `tests/color_space.rs`'s
+            // that makes them a no-op — `tests/render_it/color_space.rs`'s
             // `FINISHED_RENDER_FNV1A` holds the digest that proves it.
             rock_slope: 0.0,
             wetness: 0.0,
@@ -4459,7 +4459,7 @@ const CREST_SLOPE_HI: f64 = 0.05;
 /// calls are bit-identical to what they were before the parameter existed
 /// (`golden_parity_tile_biome.rs`'s
 /// `build_crest_at_unit_scale_leaves_the_screen_unchanged`, which holds the
-/// screen path, and `tests/lod_d5_scale_aware.rs`'s
+/// screen path, and `tests/render_it/lod_d5_scale_aware.rs`'s
 /// `a_unit_step_is_the_stencil_the_crest_always_had`, which holds the field
 /// itself). A tile drawn at
 /// `cells_per_px < 1` passes a larger step **and scales `sx`/`sy` by the same
@@ -6159,7 +6159,7 @@ impl<'a> RenderCtx<'a> {
     // the same justification it gives there: `sampleArr` at an exact
     // integer coordinate returns the cell value outright, so each of these
     // is bit-identical to the integer method above at every cell — which
-    // `tests/bake_raster.rs` asserts rather than assumes. The reference
+    // `tests/render_it/bake_raster.rs` asserts rather than assumes. The reference
     // stopped at two; this port needs six, because `cell_color` reaches
     // further than `surfaceColor` does (vignette, lithology jitter, paint,
     // and the hachure gradient are all its own).
@@ -6241,7 +6241,7 @@ impl<'a> RenderCtx<'a> {
     /// * `magnified == false` (a pixel covers one grid cell or more): the
     ///   **nearest** cell, exactly as before, so a grid-resolution export and
     ///   a one-pixel-per-cell tile stay the screen's `cell_color` byte for
-    ///   byte (`tests/bake_raster.rs`). This is also the reference's own
+    ///   byte (`tests/render_it/bake_raster.rs`). This is also the reference's own
     ///   `lithB` bake read (`_geoLith[round(gy)*GW+round(gx)]`).
     /// * `magnified == true` (a pixel is smaller than a cell): the four
     ///   cells around the jittered position, each with its **bilinear
@@ -7268,7 +7268,7 @@ pub(crate) const CANOPY_NYQ_PX: f64 = 2.5;
 /// square-mottle lesson ([`land_grain`]) applied from the start.
 const CANOPY_ROT: [(f64, f64); 4] = [(0.923_879_5, 0.382_683_4), (0.382_683_4, 0.923_879_5), (-0.382_683_4, 0.923_879_5), (-0.923_879_5, 0.382_683_4)];
 /// Divides the octave sum so the texture's spread at one pixel per cell is
-/// about one half (0.56 measured at the shipped gain). Measured, not derived: `tests/canopy_and_mottle.rs`'
+/// about one half (0.56 measured at the shipped gain). Measured, not derived: `tests/render_it/canopy_and_mottle.rs`'
 /// `canopy_relief_has_unit_scale_spread` prints the standard deviation of the
 /// unnormalised sum over a 512 x 512 patch of a 0.39 km-per-cell map (the
 /// app's default 800 km / 2048) and pins the normalised one to `0.30..0.60`.
@@ -7802,7 +7802,7 @@ fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64
     // what makes a biome edge ragged, and ragged is right for a smooth blend
     // -- but once [`toon_sharpen_weights`] turns the blend into a crisp edge,
     // the jitter drags that edge back and forth wherever two materials are
-    // near balance. Measured on `tests/cel_toon.rs`'s flat temperate fixture
+    // near balance. Measured on `tests/render_it/cel_toon.rs`'s flat temperate fixture
     // (median 3x3 luma sd, default -> toon):
     //
     // * jitter kept whole: 5.38 -> 9.06 at 128 wide -- MORE mottle than the
@@ -9289,7 +9289,7 @@ pub(crate) fn playa_apply(a: &TerrainAppearance, mask: Option<&[u8]>, c: Rgb, gx
 /// ([`RenderCtx::shelf_km_at`]), `None` whenever
 /// [`TerrainAppearance::sea_shelf`] is off or the scale is unknown -- and
 /// `None` takes the reference expression by control flow. `pub(crate)` for
-/// `tests/satellite_relief.rs`, which checks the shelf's order against the
+/// `tests/render_it/satellite_relief.rs`, which checks the shelf's order against the
 /// surf and tint stages directly.
 pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64, n_low: f64, sh: f64, vig: f64, shelf_km: Option<f64>) -> Rgb {
     let mut wc = if depth < 0.2 {
@@ -9732,7 +9732,7 @@ pub fn local_contrast_rows<'a>(a: &'a TerrainAppearance, rgb: &[u8], gw: usize, 
 /// also runs ET-C2's adjustment stacks. This one has no water decision to
 /// weight them by, so it runs **no adjustment stack** (`layers` `None`) and
 /// is the pre-ET-C2 chain exactly -- which is what the test targets that pin
-/// digests through it (`tests/color_space.rs`, `tests/layer_stack.rs`) need.
+/// digests through it (`tests/render_it/color_space.rs`, `tests/layer_stack.rs`) need.
 #[allow(dead_code)]
 pub fn finish_raster(a: &TerrainAppearance, rgb: &mut [u8], gw: usize, gh: usize, world: bool, influence: &[f32], space: ColorSpace) {
     let lc = local_contrast_rows(a, rgb, gw, gh, 0, gh, world);
@@ -10047,7 +10047,7 @@ fn finish_px(mut c: Rgb, d: f64, g: Option<&GradeAxes>, adj: PxAdjust<'_>, m: Op
 /// [`finish_px`] for a caller outside this file: the unquantised finished
 /// value of one pixel, given its local-contrast `delta` and its grade
 /// influence multiplier `m` (`1.0` = the flat grade). `pub` for
-/// `tests/color_space.rs`, which measures both quantised pipelines against it
+/// `tests/render_it/color_space.rs`, which measures both quantised pipelines against it
 /// — the continuous value is the only honest answer to "which is closer".
 /// Runs no adjustment stack (ET-C2): it has no water weight, and its one
 /// caller measures the grade and the colour space.
@@ -10401,7 +10401,7 @@ pub fn apply_color_grade(a: &TerrainAppearance, rgb: &mut [u8], influence: &[f32
 // discipline this port already uses for `terrain_detail_k` and `_V3D_RATIO0`:
 // `ColorSpace::Srgb` is an **early return**, not a round trip through a matrix
 // that happens to be near-identity, so the default path cannot drift by a
-// rounding decision. `tests/color_space.rs` pins a hash of the finished default
+// rounding decision. `tests/render_it/color_space.rs` pins a hash of the finished default
 // render taken before this block was written.
 
 /// The display device the finished raster is encoded for.
@@ -10481,7 +10481,7 @@ impl ColorSpace {
 /// `color.js` ship, which is the cross-check rather than the source.
 ///
 /// **Two properties of this specific matrix are what make the transform sound
-/// on 8-bit data, and both are asserted in `tests/color_space.rs`:**
+/// on 8-bit data, and both are asserted in `tests/render_it/color_space.rs`:**
 ///
 /// 1. Every entry is non-negative and **every row sums to exactly 1**, so each
 ///    output channel is a convex combination of three values in `[0, 1]` and
@@ -10493,7 +10493,7 @@ impl ColorSpace {
 ///    decode/encode pair round-trips a byte exactly. The paper ground, the
 ///    neatlines and the whole grey hillshade view therefore do not move at all;
 ///    only chroma is re-encoded.
-// `pub` so `tests/color_space.rs` can assert properties 1 and 2 of the matrix
+// `pub` so `tests/render_it/color_space.rs` can assert properties 1 and 2 of the matrix
 // itself rather than only their consequences in the pixels -- a row that stops
 // summing to 1 is a defect whatever the picture happens to look like.
 #[allow(dead_code)]
@@ -10561,7 +10561,7 @@ fn srgb_oetf(v: f64) -> f64 {
 ///
 /// Called on its own, 8 bits in, 8 bits out, so this costs one quantisation. It is bounded and
 /// small — the transform cannot clip (see [`SRGB_TO_P3`]) and it preserves
-/// neutrals exactly, so the error is confined to chroma; `tests/color_space.rs`
+/// neutrals exactly, so the error is confined to chroma; `tests/render_it/color_space.rs`
 /// measures the worst round-trip channel error over the whole 24-bit cube.
 /// The shipped paths no longer call it on its own: since Ruling AN it is the
 /// last stage of [`finish_rgb`], whose input is the *continuous* output of
@@ -10857,7 +10857,7 @@ pub fn cell_color_river(ctx: &RenderCtx, x: usize, y: usize, river: Option<[f32;
 // itself, at `curvatureAtF` (7620), as the reason it could add fractional
 // twins of `curvatureAt`/`aspectFactor` without touching the main map's own
 // per-pixel render. The same property holds here, and
-// `tests/bake_raster.rs` pins it: [`BakeFields::pixel`] at every integer
+// `tests/render_it/bake_raster.rs` pins it: [`BakeFields::pixel`] at every integer
 // cell of a real fixture is **bit-identical** to [`cell_color`] at the same
 // cell. That is the parity check this port can actually make — the
 // reference's `bakePixel` diverges from its own `surfaceColor` in two small
@@ -11022,7 +11022,7 @@ impl BakeFields {
     /// is an identity *except* the three prologue fields below, which are
     /// `f32` here and `f64` in `cell_color` — so the two agree to `f32`
     /// rounding (`< 1e-7`, and at most one quantized level) rather than to
-    /// the bit. `tests/bake_raster.rs` asserts the exact form cell-by-cell
+    /// the bit. `tests/render_it/bake_raster.rs` asserts the exact form cell-by-cell
     /// on a small fixture and the bound on a large one.
     ///
     /// **`f32` for the three prologue fields, not `f64`.** Slope and both
@@ -11280,7 +11280,7 @@ impl BakeFields {
                 // runs `add_zoom_detail`, so the residual the micro band
                 // would read is identically zero and the extra relief the
                 // re-weighting exists to expose is not in this buffer. The
-                // bake's own golden (`tests/bake_raster.rs`) is the second
+                // bake's own golden (`tests/render_it/bake_raster.rs`) is the second
                 // reason: giving it the curve would re-baseline it for a
                 // stage with no input.
                 None,
@@ -12112,7 +12112,7 @@ impl RiverPost {
 // ±radius rows of it vertically, so a band that renders that many apron rows
 // above and below itself — clipped at the image edges, where the whole-raster
 // blur clamps too — and discards them afterwards is **byte-identical** to the
-// monolithic render (§4.2 has the exactness argument; `tests/export_bands.rs`
+// monolithic render (§4.2 has the exactness argument; `tests/render_it/export_bands.rs`
 // measures it). The shipped `export_raster_png` path does not go through here.
 
 /// How an `w × h` export is cut into bands. Every field is derived from the
@@ -12396,7 +12396,7 @@ fn channel_tint(a: &TerrainAppearance, c: (f64, f64, f64), t: f64, gx: f64, gy: 
 //    That one scales `exag` by tile pixels per coarse cell and is exactly `1`
 //    at one pixel per cell or coarser, so it leaves this LOD-entry asymmetry
 //    as it was and removes only the flattening *with zoom*:
-//    `tests/tile_shade_exag.rs` measures both.
+//    `tests/render_it/tile_shade_exag.rs` measures both.
 // 3. **Lakes.** The tile draws above-sea lakes with the v1.05 `_lakeFill`
 //    shoreline (11717-11740); `cell_color` draws them per cell, the v0.103
 //    stamp (8580), once a caller attaches the classification with
@@ -12821,7 +12821,7 @@ pub(crate) fn micro_n_from_residual(residual: f64, full_scale: f64) -> f64 {
 /// A named function rather than an expression at the one call site, so the
 /// headroom constant is reachable by a test: written inline it survives
 /// mutation, because nothing outside the renderer can see the number the
-/// renderer divided by. `tests/lod_d5_scale_aware.rs`'s
+/// renderer divided by. `tests/render_it/lod_d5_scale_aware.rs`'s
 /// `the_micro_band_reads_the_residual_and_saturates_at_a_derived_scale`
 /// asserts this against `zoom_detail_peak_amplitude() / 4.0` with the `4.0`
 /// as a literal.
@@ -12858,7 +12858,7 @@ pub(crate) fn micro_full_scale() -> f64 {
 /// re-running the identical probe gave **1.8361** — no movement. The cap is
 /// kept on its own reasoning and for the detail it recovers (zoom-40 detail
 /// 50.0% -> 50.7% of the zoom-1 value), and the seam rise is **unattributed**;
-/// `tests/lod_d5_scale_aware.rs`'s
+/// `tests/render_it/lod_d5_scale_aware.rs`'s
 /// `which_stage_moves_the_shared_column_between_two_tiles` carries the rest of
 /// that measurement.
 pub(crate) fn crest_step_for_scale(cells_per_px: f64, k: f64, tile_min_dim: usize) -> usize {
@@ -13444,7 +13444,7 @@ pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, boun
 ///
 /// # Why this carries `#[allow(dead_code)]`
 ///
-/// Its only caller is `tests/lod_d5_scale_aware.rs` (checked present
+/// Its only caller is `tests/render_it/lod_d5_scale_aware.rs` (checked present
 /// 2026-09-21), and a test is not part of the lib build — `tile_cryo_samples`
 /// carries the same attribute for the same reason.
 #[allow(dead_code)]
@@ -14767,7 +14767,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                         // `golden_parity_tile_biome.rs`'s reference goldens
                         // and its screen-identity check green rather than
                         // nearly green. Asserted, not claimed, by
-                        // `tests/lod_d5_scale_aware.rs`.
+                        // `tests/render_it/lod_d5_scale_aware.rs`.
                         Some(DetailScale { weights: detail_w, micro_mix, micro_n: micro_n_from_residual(residual, micro_full_scale), micro_tone }),
                         // Ruling AP's snow facing and the slope that scales
                         // it, both from the tile's OWN gradient, the relief

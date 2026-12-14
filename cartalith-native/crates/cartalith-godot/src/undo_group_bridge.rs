@@ -50,7 +50,7 @@ use crate::{context_pick_bridge, params, WorldGen, WorldSource};
 
 /// FNV-1a 64-bit offset basis, from the published definition (Fowler, Noll,
 /// Vo; the same pair `WorldGen::drawn_water_digest` and
-/// `tests/color_space.rs::fnv1a` use).
+/// `tests/render_it/color_space.rs::fnv1a` use).
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 /// FNV-1a 64-bit prime, same source as [`FNV_OFFSET`].
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;

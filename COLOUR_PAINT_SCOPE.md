@@ -161,7 +161,7 @@ Without that press the marks keep their kilometres.
 ## 6. Resolution independence
 
 Same kilometres, same ground, any grid and any output size. Measured
-(`tests/colour_paint.rs::the_same_kilometres_paint_the_same_ground_at_two_grid_sizes`):
+(`tests/render_it/colour_paint.rs::the_same_kilometres_paint_the_same_ground_at_two_grid_sizes`):
 a hard stroke whose edges are at 175 and 255 km is drawn at 175.20 / 254.80 km
 on a 61 × 43 grid and 175.97 / 254.03 km on a 122 × 86 grid of the same 610 km
 map (export 488 px wide; one export pixel is 1.25 km), and on a tile at 48 and
@@ -515,7 +515,7 @@ Options per mark: `heat` 0..1, `crack_density` 0..1, `glow_radius_km`,
 animation, by the brief). A flat mark's saved JSON carries no `emissive` key,
 so CP-1's document bytes are unchanged.
 
-**Bars** (tests in `tests/colour_paint.rs` and the module's unit tests):
+**Bars** (tests in `tests/render_it/colour_paint.rs` and the module's unit tests):
 identity — a lava mark reaching nothing draws the same bytes on all three
 paths, and flat documents keep their JSON
 (`an_unreached_lava_mark_draws_the_same_bytes_and_flat_docs_keep_their_json`;
@@ -694,7 +694,7 @@ touch (28 px with a pointer), and row text takes the density's prose size.
 `layers_composite_bottom_first_and_hidden_layers_are_not_drawn`,
 `version_one_reads_as_one_layer_and_writes_back_byte_identically`,
 `caps_count_every_layer`, `layer_edits_respect_locks_and_names`;
-`tests/colour_paint.rs::paint_layers_composite_in_order_identically_on_every_path`
+`tests/render_it/colour_paint.rs::paint_layers_composite_in_order_identically_on_every_path`
 (screen, tile, monolithic export and banded export at 1 / 37 / 5 rows per band
 byte-identical to the flattened document; the hidden layer load-bearing when
 shown; reordering = reordering the marks; every layer hidden and the master

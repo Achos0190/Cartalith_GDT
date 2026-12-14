@@ -814,7 +814,7 @@ give instructions. Never output a key, a path or a URL as an action.",
 
 
 /// Test support for the LLM-6b fuzz bar, public because two crates run it: this
-/// crate over a fixture and `cartalith-godot`'s `tests/param_catalogue.rs` over
+/// crate over a fixture and `cartalith-godot`'s `tests/params_it/param_catalogue.rs` over
 /// the REAL registry rows. Deterministic (a fixed-seed xorshift), so a failing
 /// case is reproducible. Never called by the app.
 pub mod fuzz {
@@ -1225,7 +1225,7 @@ pub(crate) mod tests {
     /// proposals, every family of the table present, 100% applying nothing; and
     /// a generated valid set 100% accepted with no rejection (so a validator that
     /// rejects everything fails). The real-row run is in `cartalith-godot`'s
-    /// `tests/param_catalogue.rs`.
+    /// `tests/params_it/param_catalogue.rs`.
     #[test]
     fn fuzzed_hostile_corpus_is_refused_and_valid_corpus_accepted() {
         let c = fixture();

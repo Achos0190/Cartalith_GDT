@@ -175,7 +175,7 @@ Contour veins. Where this section says the technique needs aspect against the
 sun per contour pixel, that aspect is the existing render-resolution elevation
 gradient (`grad_at`), with no new field. Its law, constants and limits are
 documented at the symbols (`tanaka_facing`, `tanaka_width_scale`,
-`tanaka_ink`, `tanaka_confidence`); read those, and `tests/tanaka_contours.rs`,
+`tanaka_ink`, `tanaka_confidence`); read those, and `tests/render_it/tanaka_contours.rs`,
 rather than a description here. One departure from Tanaka's original is
 deliberate: the coordinator's variant makes the shadow side thick and the lit
 side thin, where the 1950 method scales both with the aspect cosine.

@@ -21,7 +21,7 @@ old_stream: RESULT: PASS (0 failed) ok=151 SCRIPT_ERROR=0
 == cargo test --workspace --no-fail-fast -j 2
 252 result lines, 7417 passed, 0 failed, 139 ignored
 
-== get_parameters answer sizes (cargo test -p cartalith-godot --test param_catalogue -- --nocapture), bytes of JSON
+== get_parameters answer sizes (cargo test -p cartalith-godot --test params_it param_catalogue_tests:: -- --nocapture), bytes of JSON
 world 749, planet 372, world_structure 769, tectonics 1885, volcanism 2501, erosion 3378, climate 1126, weather 1414, civ 1584; all nine together 13778 (over the 12000 cap, so no-argument is an overview of 504 bytes)
 
 == mutation (exact literal, occurs once, restored in a finally, hashes checked)

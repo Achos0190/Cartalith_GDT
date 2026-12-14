@@ -559,7 +559,7 @@ stepping showed from x7.88, not only at x64, and it is diagnosed and fixed.)*
   lifted each to `SHORE_EPS`, and the contour hugged the water cell centres: straight grid-aligned runs, rectangular
   inlets, square islands. A world the balance classified now contours its lakes by depth alone
   (`shore_margins_with`, `lakes_rain_gated`, the screen, the deep-zoom tiles and both exports). Tested at literals on
-  a dry bowl (`tests/balanced_lake_shore.rs`: the shore crosses 0.6 of a cell where the ground meets the water, where
+  a dry bowl (`tests/render_it/balanced_lake_shore.rs`: the shore crosses 0.6 of a cell where the ground meets the water, where
   it crossed 0.0001 before) and on the tiles (`a_balanced_dry_lake_has_the_same_smooth_shore_in_the_tiles`); a
   rain-test world's field is bit-identical. Looked at in the frames at x7.88, x16 and x64.
 - **The lake growth in the owner's view was understated** (14.6, last paragraph): 2.06x in the window and +52 % on the

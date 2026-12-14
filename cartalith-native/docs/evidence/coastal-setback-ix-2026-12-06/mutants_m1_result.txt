@@ -1,7 +1,7 @@
 CONTROL cartalith-civ --lib -- setback town_freeze -> GREEN
 CONTROL cartalith-godot --lib -- the_setback_riders each_setback_parameter -> GREEN
 CONTROL cartalith-godot --test params_mapping -> GREEN
-CONTROL cartalith-godot --test params_mapping --test param_catalogue -> GREEN
+CONTROL cartalith-godot --test params_mapping --test params_it -> GREEN
 share_0.6 -> KILLED
 share_0.4 -> KILLED
 band_swapped -> KILLED

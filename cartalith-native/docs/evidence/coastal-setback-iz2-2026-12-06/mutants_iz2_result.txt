@@ -2,7 +2,7 @@ CONTROL cartalith-civ --lib -- setback -> GREEN
 CONTROL cartalith-civ --lib -- town_freeze -> GREEN
 CONTROL cartalith-godot --lib -- town_layout_bridge -> GREEN
 CONTROL cartalith-godot --lib -- town_water -> GREEN
-CONTROL cartalith-godot --test param_catalogue -> GREEN
+CONTROL cartalith-godot --test params_it -> GREEN
 CONTROL cartalith-godot --test params_mapping -> GREEN
 CONTROL cartalith-urban --lib -- harbour -> GREEN
 reach_590 -> KILLED

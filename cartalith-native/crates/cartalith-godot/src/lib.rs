@@ -7455,7 +7455,7 @@ struct WorldGen {
     /// session, and `render::apply_color_space` early-returns on it, so an
     /// untouched `WorldGen` emits the same bytes it emitted before this field
     /// existed -- pinned as a hash of the finished default render in
-    /// `tests/color_space.rs`, not merely asserted.
+    /// `tests/render_it/color_space.rs`, not merely asserted.
     ///
     /// **Deliberately not a field on `TerrainAppearance`, and not in
     /// `appearance_over`.** Everything in those describes the *picture*, is
@@ -15716,7 +15716,7 @@ impl WorldGen {
     fn drawn_water_digest(&self) -> VarDictionary {
         let Some(c) = self.drawn_water_classification() else { return VarDictionary::new() };
         // FNV-1a 64: offset basis and prime from the published definition
-        // (Fowler/Noll/Vo), the same pair `tests/color_space.rs::fnv1a` uses.
+        // (Fowler/Noll/Vo), the same pair `tests/render_it/color_space.rs::fnv1a` uses.
         let h = c.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3));
         vdict! { "fnv1a" => format!("{h:016x}"), "cells" => c.len() as i64 }
     }

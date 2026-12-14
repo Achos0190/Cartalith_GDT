@@ -3560,7 +3560,7 @@ mod adjust_census_tests {
     /// has a footprint fine enough to draw an octave of 1 km or less (each
     /// needs `2.5` output pixels per wavelength). The row is a change
     /// detector for the serialized look, not evidence about the texture;
-    /// that is `tests/canopy_and_mottle.rs`'s
+    /// that is `tests/render_it/canopy_and_mottle.rs`'s
     /// `the_coarse_cut_leaves_the_fit_raster_and_moves_a_deep_tile`, on a
     /// 0.39 km-per-cell fixture. "default" is the Quality tier look (canopy off) and did not
     /// move; nor did "graded", "js_reference" or "satellite" (Satellite relief
@@ -3626,7 +3626,7 @@ mod adjust_census_tests {
     /// `6f9734dec5cce1ee` -> `c5590351215fe296`, graded `895fa0ef90c68152` -> `fba8a8db18c5affa`, antique
     /// `b7eacdb1e21f4123` -> `fe7083b9d6bc3e13`, js_reference `fbf5e15d04a0fe8f` -> `138e164241a2280f`, satellite
     /// `b599bc24f6ac0d2b` -> `3ee37200d307e9eb`.
-    /// RE-BASELINED 2026-11-22 (F23, `tests/river_solid_tile.rs`): the TILE column of four rows moved, nothing else. The
+    /// RE-BASELINED 2026-11-22 (F23, `tests/render_it/river_solid_tile.rs`): the TILE column of four rows moved, nothing else. The
     /// deep-zoom tile now takes the crest stroke and the local-contrast delta by one minus the river's coverage on river
     /// pixels, so a river is solid water and not the ground's relief showing through it; this census's tile carries a river
     /// layer, so the pixels under it changed. Old -> new: default `9b391be2e04c9805` -> `1d96c060a1724a0c`, graded
@@ -4275,7 +4275,7 @@ mod ete1_label_tests {
 
 /// **A banded export equals the monolithic one pixel for pixel, rivers and
 /// all** (`EXPORT_SCOPE.md` §4.2's bar, measured through the shipped
-/// functions). `tests/export_bands.rs` proves the identity for the terrain
+/// functions). `tests/render_it/export_bands.rs` proves the identity for the terrain
 /// stages with a stand-in river closure; this module drives the REAL river
 /// rasterizers -- `river_field::PaintSource::raster` for a look that paints
 /// its rivers (the shipped default) and `river_stroke::rasterize_with` for

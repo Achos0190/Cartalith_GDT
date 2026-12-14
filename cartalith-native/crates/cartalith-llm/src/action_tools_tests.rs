@@ -1,6 +1,6 @@
 //! AC-1 / AC-2 unit tests over a small SYNTHETIC catalogue: the rules, the caps and the guard.
 //! The same code over the REAL registry rows and the REAL `CommandIndex` rows is
-//! `cartalith-godot/tests/ac2_actions.rs`.
+//! `cartalith-godot/tests/params_it/ac2_actions.rs`.
 
 use serde_json::{Value, json};
 

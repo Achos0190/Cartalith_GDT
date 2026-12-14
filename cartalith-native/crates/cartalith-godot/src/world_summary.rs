@@ -2,7 +2,7 @@
 //! (`LLM_ASSISTANT_SCOPE.md` s.5b.5, milestone LLM-8): grid size, sea level, land fraction, land
 //! elevation percentiles in metres, and land mean rainfall and temperature.
 //!
-//! Godot-free on purpose (plain slices in, plain numbers out) so `tests/world_summary.rs` can
+//! Godot-free on purpose (plain slices in, plain numbers out) so `tests/params_it/world_summary.rs` can
 //! include this file by path and check it against an independent recount on real generated worlds
 //! (the `tests/params_mapping.rs` pattern). `WorldGen::world_summary` (`lib.rs`) is the thin
 //! `#[func]` over it.
@@ -34,7 +34,7 @@
 //! figure that does not exist.
 
 /// The percentiles reported, in order. Must equal `cartalith_llm::query::SUMMARY_PERCENTILES`
-/// (a test in `tests/world_summary.rs` compares the two, because this file cannot import the crate
+/// (a test in `tests/params_it/world_summary.rs` compares the two, because this file cannot import the crate
 /// without making the godot-free include depend on it).
 pub const PERCENTILES: [u8; 5] = [5, 25, 50, 75, 95];
 

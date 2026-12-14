@@ -1,7 +1,7 @@
 CONTROL cartalith-civ --lib -- setback town_freeze -> GREEN
 CONTROL cartalith-godot --lib -- the_setback_riders each_setback_parameter -> GREEN
 CONTROL cartalith-godot --test params_mapping -> GREEN
-CONTROL cartalith-godot --test params_mapping --test param_catalogue -> GREEN
+CONTROL cartalith-godot --test params_mapping --test params_it -> GREEN
 CONTROL cartalith-urban --lib -- setback -> GREEN
 walk_needs_fine -> KILLED
 walk_always -> KILLED
@@ -25,7 +25,7 @@ Re-run of the two mutants the first run skipped (their strings carried a line en
 CONTROL cartalith-civ --lib -- setback town_freeze -> GREEN
 CONTROL cartalith-godot --lib -- the_setback_riders each_setback_parameter -> GREEN
 CONTROL cartalith-godot --test params_mapping -> GREEN
-CONTROL cartalith-godot --test params_mapping --test param_catalogue -> GREEN
+CONTROL cartalith-godot --test params_mapping --test params_it -> GREEN
 CONTROL cartalith-urban --lib -- setback -> GREEN
 no_reading_on_fine -> KILLED
 no_reading_without_coast -> KILLED

@@ -486,7 +486,7 @@ fn every_tunable_is_load_bearing() {
     // grid path therefore cannot see it, and making it able to would
     // re-baseline every default-appearance render in the tree. The tile check
     // below is where it is proved load-bearing, and
-    // `tests/lod_d5_scale_aware.rs` is where the four stages are held to their
+    // `tests/render_it/lod_d5_scale_aware.rs` is where the four stages are held to their
     // identities and their curves.
     //
     // The seven `river_*` keys (2026-09-27) style the river symbol, and a
@@ -519,7 +519,7 @@ fn every_tunable_is_load_bearing() {
     // -- and the slope stages also need a peak altitude this fixture's
     // `Npr::default()` does not carry (`0`, which the renderer treats as
     // unknown rather than guessing). Their replacement proofs are in
-    // `tests/satellite_relief.rs`: `the_shelf_brightens_the_coast_and_touches_only_the_sea`,
+    // `tests/render_it/satellite_relief.rs`: `the_shelf_brightens_the_coast_and_touches_only_the_sea`,
     // `snow_sheds_from_the_steep_ridge_only` and
     // `the_degree_knee_tints_rock_where_the_ported_knee_barely_does`.
     //
@@ -527,7 +527,7 @@ fn every_tunable_is_load_bearing() {
     // kilometre lattice needs the map width, which this fixture's context
     // does not carry, so it is off by control flow here (the "never a
     // guessed scale" rule). Its replacement proofs are in
-    // `tests/canopy_and_mottle.rs`:
+    // `tests/render_it/canopy_and_mottle.rs`:
     // `canopy_is_off_without_strength_or_scale_and_touches_only_forest` and
     // `the_export_agrees_with_the_screen_and_adds_octaves_when_finer`.
     //
@@ -535,21 +535,21 @@ fn every_tunable_is_load_bearing() {
     // deep-zoom tile stage that needs the world's edifice frame and map
     // width, neither of which this fixture's context carries, so it is off by
     // control flow here. Its replacement proofs are in
-    // `tests/edifice_furrow_tiles.rs`:
+    // `tests/render_it/edifice_furrow_tiles.rs`:
     // `every_gate_leaves_the_tile_untouched_and_all_three_move_it`.
     //
     // `rock_slope_warm_deg` (the 2026-10-19 follow-up to Ruling CU item 1) is
     // the twenty-fifth, for `rock_slope_deg`'s reason: it is read only when
     // `rock_slope_deg` and `rock_slope` are set and the peak altitude is
     // known, none of which this fixture carries. Its replacement proof is in
-    // `tests/satellite_relief.rs`:
+    // `tests/render_it/satellite_relief.rs`:
     // `ground_a_cover_holds_keeps_it_where_the_single_knee_greys_it`.
     //
     // `canopy_coarse_km` (2026-10-24, Natural Vibrant's forest texture) is
     // the twenty-sixth, for `canopy_texture`'s reason and one more: it is
     // read only when the canopy is on, which `default()` is not, and only
     // through a context with a map width. Its replacement proofs are in
-    // `tests/canopy_and_mottle.rs`: `the_coarse_cut_is_a_high_pass_of_one_texture`
+    // `tests/render_it/canopy_and_mottle.rs`: `the_coarse_cut_is_a_high_pass_of_one_texture`
     // and `the_coarse_cut_leaves_the_fit_raster_and_moves_a_deep_tile`.
     //
     // `volcano_look` (Ruling CW, 2026-10-24) is the twenty-seventh: it draws
@@ -583,7 +583,7 @@ fn every_tunable_is_load_bearing() {
     // `cartalith-native/docs/evidence/river-realism-2026-11-12/`.
     // `river_wet_bank`, `playa_tint` and `lake_depth_tone` (Ruling ES/ET follow-ups, 2026-11-12) are the thirty-second to
     // thirty-fourth: `render_serial` has no river layer, lake classification or playa mask. Their proofs are
-    // `tests/playa_and_lake_depth.rs` and `river_field::tests::the_wet_bank_*`.
+    // `tests/render_it/playa_and_lake_depth.rs` and `river_field::tests::the_wet_bank_*`.
     // `zoom_detail_floor_km`, `snow_cell_spread` and `land_data_tint` (planet look, 2026-12-01) are the thirty-fifth
     // to thirty-seventh. `zoom_detail_floor_km` is a tile-law term (`zoom_detail_km`'s reason: the screen raster
     // never runs the law). `snow_cell_spread` needs the real-slope factor, which needs the peak altitude this fixture's
@@ -816,7 +816,7 @@ fn every_tunable_is_load_bearing() {
             }
             // Lakes off: this fixture's field is a ridge lattice with no
             // ocean, so every hollow pools and the tile would draw water --
-            // the same trap `tests/lod_d5_scale_aware.rs` records measuring.
+            // the same trap `tests/render_it/lod_d5_scale_aware.rs` records measuring.
             let tf = render::TileFields::new(&c, None).without_lakes();
             render::render_biome_tile_rgba(&c, &tile, tw, th, bounds, &tf)
         };

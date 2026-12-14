@@ -24,7 +24,7 @@
 //!   of this suite.
 //! - **Every byte.** Each decode is compared in full against the monolithic
 //!   render (`export_raster_png`'s own four calls, transcribed as in
-//!   `tests/export_bands.rs`), not sampled.
+//!   `tests/render_it/export_bands.rs`), not sampled.
 //! - **Several band geometries, short final bands.** Every plan below except
 //!   the controls leaves a final band shorter than the rest, and one control
 //!   divides the height exactly.
@@ -46,14 +46,14 @@ use std::path::PathBuf;
 use export_stream::{StreamFormat, export_banded, write_bands};
 use render::{BakeFields, ColorSpace, ExportBandPlan, ExportRivers, RenderCtx, TerrainAppearance};
 
-/// `tests/export_bands.rs`'s fixture: a 61 × 43 closed-form world.
+/// `tests/render_it/export_bands.rs`'s fixture: a 61 × 43 closed-form world.
 const GW: usize = 61;
-// Fixture grid height (cells); with `GW`, a 61x43 world shared with `tests/export_bands.rs`. Odd and non-square on purpose so band heights never divide it evenly by accident.
+// Fixture grid height (cells); with `GW`, a 61x43 world shared with `tests/render_it/export_bands.rs`. Odd and non-square on purpose so band heights never divide it evenly by accident.
 const GH: usize = 43;
 /// Sea level for the fixture world. Judgement: the project's usual 0.42, so the sea and land paths both run.
 const SEA: f64 = 0.42;
 
-/// The closed-form synthetic world (height, temperature, rainfall, discharge) at `gw`x`gh`; same formulae as `tests/export_bands.rs` and `bake_raster.rs`, independent of the generator, shaped so both land and sea branches run.
+/// The closed-form synthetic world (height, temperature, rainfall, discharge) at `gw`x`gh`; same formulae as `tests/render_it/export_bands.rs` and `bake_raster.rs`, independent of the generator, shaped so both land and sea branches run.
 fn fixture(gw: usize, gh: usize) -> (Vec<f32>, Vec<f32>, Vec<f32>, Vec<f32>) {
     let n = gw * gh;
     let (mut field, mut temp, mut rain, mut flow) = (vec![0f32; n], vec![0f32; n], vec![0f32; n], vec![0f32; n]);

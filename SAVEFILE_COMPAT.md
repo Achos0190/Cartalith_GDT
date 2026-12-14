@@ -3625,7 +3625,7 @@ weaker answer to a question two existing mechanisms already answer.
 - Round-trip coverage lives in `crates/cartalith-io/src/project.rs`'s own test
   module, `crates/cartalith-godot/src/project_bridge.rs`'s,
   `crates/cartalith-godot/tests/project_round_trip.rs`, and — for §6.5 —
-  `crates/cartalith-godot/tests/project_document_channel.rs`, which saves an
+  `crates/cartalith-godot/tests/params_it/project_document_channel.rs`, which saves an
   `entities/journeys.json` carrying an id at §14.1's ceiling and free text with
   escaped quotes and four non-Latin scripts in it, reopens the archive, and
   asserts the text comes back byte for byte. Its fixture is pretty-printed with
