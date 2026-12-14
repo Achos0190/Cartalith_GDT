@@ -419,6 +419,11 @@ pub const W_CORE: f64 = 1.0;
 /// Schist flanks of a collision orogen; also the "active margin" distance
 /// sedimentary cover must clear.
 pub const W_OROGEN: f64 = 3.0;
+/// LB-4: the gneiss core's half-width, km, inside a collision's core zone (BR-2's `CORE`, 40-110 km across,
+/// `belt::CORE_KM`); the rest of the core is schist. The narrowest core's half-width, so every core has a gneiss axis
+/// and the wider ones a schist rim: the Greater Himalaya's high-grade slab is some 20-30 km thick in section beside the
+/// lower-grade rocks around it (common figures). Labelled judgement.
+pub const GNEISS_HALF_KM: f64 = 20.0;
 /// Batholith belt behind a continental arc (granite).
 pub const W_ARC: f64 = 4.0;
 /// Sheared belt along a continental transform (schist).
@@ -772,6 +777,23 @@ pub struct GeologyInputs<'a> {
     /// Latitude in degrees for each row (`cartalith_climate::lat_at`).
     pub row_lat_deg: &'a [f64],
     pub blur_r: f64,
+    /// LB-4 (owner Ruling KE LD5): BR-2's belt, on a world whose belts were drawn (`tect.belt_zones` on and Ruling
+    /// KF's gate open). `None` elsewhere, and then the collision band is GF-1's (`W_CORE`, `W_OROGEN` in cells)
+    /// exactly as before.
+    pub belt: Option<BeltRock<'a>>,
+}
+
+/// **LB-4: what the rock column reads of a drawn belt** (owner Ruling KE LD1 and LD5; `MOUNTAIN_BELT_REALISM_STUDY.md`
+/// section 10.5): the belt's zone per cell ([`crate::belt::zone`]) and where the map lies on the planet, so the foreland
+/// column ([`crate::foreland::column_at`], LB-1) is read at the same planet km the belt read it. With it,
+/// [`build_geology`] draws a collision's rock from the belt's own zones in km instead of `W_CORE` / `W_OROGEN`
+/// multiples of the stress blur in cells: folded cover in the fold belt, the internal zone, the retro wedge and the
+/// foreland basin; gneiss and schist only in a collision's core.
+pub struct BeltRock<'a> {
+    /// [`crate::belt::Belt::zone`].
+    pub zone: &'a [u8],
+    /// Where the map's cells lie on the planet (`cell_km` turns the chamfer distance into km).
+    pub frame: crate::planet_window::PlanetFrame,
 }
 
 /// §2.4's derivation: labelled boundary distance, basement, sedimentary
@@ -810,11 +832,33 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
         // Step 2: basement, and the rift two-layer column.
         let mut top;
         let mut sub = None::<(Rock, f64)>;
+        // LB-4: on a world whose belts were drawn, the cell's belt zone (`NONE` past every belt, and everywhere
+        // without one).
+        let bz = inp.belt.as_ref().map_or(crate::belt::zone::NONE, |b| b.zone[i]);
         if oceanic {
             top = Rock::OceanicBasalt;
+        } else if let Some(b) = inp.belt.as_ref().filter(|_| belt_rock_zone(bz, near_type)) {
+            // LB-4 (owner Ruling KE LD5): the belt's own zones, in km. A collision's core is gneiss along its axis
+            // and schist to its edges; the fold belt, the internal zone and the retro wedge are the foreland
+            // column's folded cover (its competent member over shale, carbonate or not by the patch, LB-1's column);
+            // the foreland basin is clastic fill (sandstone over shale). Why: real fold-and-thrust belts are folded
+            // cover (study section 10.1), and GF-1's cell-width band put gneiss and schist across all of them.
+            use crate::belt::zone;
+            if bz == zone::CORE {
+                top = if d * b.frame.cell_km < GNEISS_HALF_KM { Rock::Gneiss } else { Rock::Schist };
+            } else {
+                let (xk, yk) = b.frame.km(x, y);
+                let c = crate::foreland::column_at(xk, yk, inp.seed);
+                let t_c = c.competent_km * 1000.0;
+                let cap = if c.carbonate { Rock::Limestone } else { Rock::Sandstone };
+                top = if bz == zone::FORELAND_BASIN { Rock::Sandstone } else { cap };
+                sub = Some((Rock::Shale, surface - m(t_c)));
+            }
         } else {
             top = Rock::Granite;
             match near_type {
+                // LB-4: where a belt was drawn, a collision's rock is the belt's (above), never GF-1's cell band.
+                btype::COLLISION if inp.belt.is_some() => {}
                 btype::COLLISION if d < W_CORE * br => top = Rock::Gneiss,
                 btype::COLLISION if d < W_OROGEN * br => top = Rock::Schist,
                 btype::TRANSFORM if d < W_SHEAR * br => top = Rock::Schist,
@@ -828,8 +872,10 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
             }
         }
 
-        // Step 3: sedimentary cover in structural lows away from margins.
-        if !oceanic && sub.is_none() && d > W_OROGEN * br {
+        // Step 3: sedimentary cover in structural lows away from margins. LB-4: where a belt was drawn, a collision
+        // margin's clearance is the belt's own (a cell outside a collision core may hold cover), not `W_OROGEN` cells.
+        let clear = if inp.belt.is_some() && near_type == btype::COLLISION { bz != crate::belt::zone::CORE } else { d > W_OROGEN * br };
+        if !oceanic && sub.is_none() && clear {
             let depression = smooth[i] as f64 - surface;
             if depression > low_th {
                 let facies = if inp.world {
@@ -883,6 +929,23 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
     }
     col
 }
+
+/// LB-4: whether a continental cell's rock comes from the belt's zone: a collision's core (the nearest margin a
+/// collision: an ocean-continent margin's `CORE` is its volcanic arc, left to the arc and volcanic rules), and the
+/// fold belt, the internal zone, the retro wedge and the foreland basin whatever the margin (a retro-arc fold belt
+/// and its internal zone, the Andes' Eastern Cordillera, are folded cover too). The internal zone once asked for a
+/// collision as its nearest margin cell, and a band of it whose nearest margin cell was an island arc's turned granite
+/// across a 1 600 km belt (LB-4's first rock sheet). Everything else (plateau, basement arches, an arc's forearc)
+/// keeps GF-1's rules.
+fn belt_rock_zone(bz: u8, near_type: u8) -> bool {
+    use crate::belt::zone;
+    match bz {
+        zone::FOLD_BELT | zone::INTERNAL | zone::RETRO | zone::FORELAND_BASIN => true,
+        zone::CORE => near_type == btype::COLLISION,
+        _ => false,
+    }
+}
+
 
 /// Unit coverage for the rock property table, the two-layer column API, the
 /// chamfer boundary distance, and `build_geology`'s derivation branches
@@ -1164,7 +1227,117 @@ mod tests {
             volcano: volcano.as_ref(),
             row_lat_deg: &lats,
             blur_r: 2.0,
+            belt: None,
         })
+    }
+
+    /// LB-4's fixture: [`derive`]'s 64 x 16 grid with a margin of type `margin` at x 0 and BR-2's zones laid in
+    /// columns (`zones[x]` for every row), 10 km cells, at a latitude (the frame placed there on the planet too, so the
+    /// foreland column's patch is a patch at that latitude: [`belt_y0_km`]), the land from `field_at` over a 0.4 sea.
+    fn derive_belt(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32) -> GeologyColumn {
+        let (gw, gh) = (64usize, 16usize);
+        let n = gw * gh;
+        let mut mask = vec![0u8; n];
+        let mut bt = vec![0u8; n];
+        for y in 0..gh {
+            mask[y * gw] = 1;
+            bt[y * gw] = margin;
+        }
+        let zone: Vec<u8> = (0..n).map(|i| zones[i % gw]).collect();
+        let field: Vec<f32> = (0..n).map(|i| field_at(i % gw, i / gw)).collect();
+        build_geology(&GeologyInputs {
+            gw,
+            gh,
+            world: false,
+            seed: 7,
+            field: &field,
+            sea_level: 0.4,
+            peak_m: 4000.0,
+            crust: &vec![0.8; n],
+            boundary_mask: &mask,
+            boundary_type: &bt,
+            volcanic_field: &vec![0.0; n],
+            volcano: None,
+            row_lat_deg: &vec![lat; gh],
+            blur_r: 2.0,
+            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 } }),
+        })
+    }
+
+    /// The planet y, km, of [`derive_belt`]'s top row at a latitude (row 0 the north pole, as `foreland::planet_lat_deg`).
+    fn belt_y0_km(lat: f64) -> f64 {
+        (90.0 - lat) / 180.0 * crate::foreland::PLANET_H_KM
+    }
+
+    /// Protects: LB-4 (owner Ruling KE LD5): where a belt was drawn, a collision's rock comes from the belt's zones in
+    /// km, not GF-1's cell band. On 10 km cells from a collision margin at x 0: the core is gneiss within
+    /// `GNEISS_HALF_KM` (20 km: x 0 and 1) and schist beyond (x 2-3); the internal zone, the fold belt and the retro
+    /// wedge are the cover's competent member (limestone at 10 degrees, sandstone at 60) over shale, the contact
+    /// LB-1's `competent_km` below the surface; the foreland basin is sandstone over shale; the basement arches and the
+    /// plateau keep granite; past every zone the old rules (granite beyond GF-1's band). GF-1's band would have put
+    /// gneiss at x 0-1 and schist at x 2-5. On an ocean-continent margin the core zone is the arc, so it keeps GF-1's
+    /// rules (granite), while the internal zone and the fold belt are still cover. A structural low inside a wide collision core takes no
+    /// cover (the belt's clearance, not `W_OROGEN` cells). MUTATIONS: `GNEISS_HALF_KM` 20 as 40 makes x 2-3 gneiss;
+    /// dropping the `btype::COLLISION if inp.belt.is_some() => {}` arm puts GF-1's schist under the plateau at x 4
+    /// (the plateau keeps GF-1's rules) and x 5; `zone::FOLD_BELT` dropped from `belt_rock_zone` leaves x 8 as granite;
+    /// the core read whatever the margin makes the arc's core gneiss; the internal zone asking for a collision again
+    /// makes the arc's x 6 granite; the basin as the cover's cap makes x 14 limestone;
+    /// the contact at a fixed depth moves it off `competent_km`; step 3's clearance as `d > W_OROGEN * br` covers the
+    /// core's low.
+    #[test]
+    fn a_drawn_belt_gives_cover_in_the_fold_belt_and_gneiss_only_in_the_core() {
+        use crate::belt::zone;
+        let mut z = [zone::NONE; 64];
+        z[..4].fill(zone::CORE);
+        z[4..6].fill(zone::PLATEAU);
+        z[6..8].fill(zone::INTERNAL);
+        z[8..12].fill(zone::FOLD_BELT);
+        z[12..14].fill(zone::BASEMENT_ARCHES);
+        z[14..18].fill(zone::FORELAND_BASIN);
+        z[18..20].fill(zone::RETRO);
+        let warm = derive_belt(&z, 10.0, btype::COLLISION, flat);
+        let cold = derive_belt(&z, 60.0, btype::COLLISION, flat);
+        let row = 8 * 64;
+        assert_eq!([0, 1].map(|x| warm.top(row + x)), [Some(Rock::Gneiss); 2], "the core's axis is gneiss");
+        assert_eq!([2, 3].map(|x| warm.top(row + x)), [Some(Rock::Schist); 2], "the core's rim is schist");
+        assert_eq!([4, 5].map(|x| warm.top(row + x)), [Some(Rock::Granite); 2], "the plateau keeps the basement");
+        for x in [6, 7, 8, 11, 18, 19] {
+            assert_eq!(warm.top(row + x), Some(Rock::Limestone), "x {x}: warm folded cover");
+            assert_eq!(cold.top(row + x), Some(Rock::Sandstone), "x {x}: cold folded cover");
+            assert_eq!(warm.substrate(row + x).map(|s| s.0), Some(Rock::Shale), "x {x}: shale beneath");
+        }
+        // The contact sits LB-1's competent member below the surface (0.19-0.44 km; 1 km is 0.6 / 4 = 0.15 here).
+        let t_c = crate::foreland::column_at(5_000.0 + 85.0, belt_y0_km(10.0) + 85.0, 7).competent_km;
+        let (_, c) = warm.substrate(row + 8).expect("two layers");
+        assert!((0.6 - c as f64 - t_c * 0.15).abs() < 1e-4, "contact {c}, t_c {t_c}");
+        assert_eq!([12, 13].map(|x| warm.top(row + x)), [Some(Rock::Granite); 2], "the arches are basement");
+        assert_eq!([14, 17].map(|x| warm.top(row + x)), [Some(Rock::Sandstone); 2], "the basin is clastic fill");
+        assert_eq!(warm.substrate(row + 14).map(|s| s.0), Some(Rock::Shale));
+        // Past every zone, GF-1's rules for a margin cell outside the band: granite.
+        assert_eq!(warm.top(row + 30), Some(Rock::Granite));
+        // Without a belt the same margin keeps GF-1's cell band (gneiss to x 1, schist to x 5).
+        let old = derive(0.8, btype::COLLISION, 0, flat, None, 0.0, 10.0);
+        assert_eq!([1, 2, 5, 6].map(|x| old.top(row + x)), [Some(Rock::Gneiss), Some(Rock::Schist), Some(Rock::Schist), Some(Rock::Granite)]);
+
+        // An ocean-continent margin: its core zone is the arc (GF-1's rules, granite here), its fold belt still cover.
+        let arc = derive_belt(&z, 10.0, btype::SUBDUCTION_OC, flat);
+        assert_eq!([0, 3].map(|x| arc.top(row + x)), [Some(Rock::Granite); 2], "an arc's core is not a collision's");
+        assert_eq!(arc.top(row + 8), Some(Rock::Limestone), "a retro-arc fold belt is cover too");
+        assert_eq!(arc.top(row + 6), Some(Rock::Limestone), "so is a retro-arc internal zone");
+
+        // A 0.1-deep low across x 7-17 inside a 200 km collision core: no cover there, however deep (GF-1's rule
+        // would cover every cell past `W_OROGEN * blur_r` = 6 cells where the facies allows).
+        fn low(x: usize, _: usize) -> f32 {
+            if (7..18).contains(&x) { 0.5 } else { 0.6 }
+        }
+        let mut wide = [zone::NONE; 64];
+        wide[..20].fill(zone::CORE);
+        let core = derive_belt(&wide, 10.0, btype::COLLISION, low);
+        for y in 0..16 {
+            for x in 7..18 {
+                assert!(matches!(core.top(y * 64 + x), Some(Rock::Gneiss | Rock::Schist)), "x {x} y {y}: {:?}", core.top(y * 64 + x));
+            }
+        }
     }
 
     /// A featureless field for [`derive`]'s `field_at`, at a height (0.6)

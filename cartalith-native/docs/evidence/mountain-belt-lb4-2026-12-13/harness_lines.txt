@@ -1,0 +1,241 @@
+# LB-4 harness lines (2026-12-13). before = BR-2 on, GF-1's rock band (b1d3a714, and the hooked dump, equal byte for byte); after = LB-4.
+
+## mrb_belts land lines, before (k1)
+MRB region3200 s12345 k1: terrain land 0.304, land m p10 73 p50 441 p90 4440 p99 7751 max 8657 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 36940 ms
+MRB region3200 s31337 k1: terrain land 0.302, land m p10 76 p50 768 p90 5713 p99 7124 max 10893 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9395 ms
+MRB region3200 s4242 k1: terrain land 0.304, land m p10 50 p50 569 p90 6498 p99 8181 max 10847 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 33818 ms
+MRB region3200 s810621 k1: terrain land 0.305, land m p10 66 p50 422 p90 4804 p99 6428 max 7078 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 13662 ms
+MRB region3200 s71077345 k1: terrain land 0.304, land m p10 46 p50 624 p90 7072 p99 8176 max 8801 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 13333 ms
+MRB world40k s12345 k1: terrain land 0.301, land m p10 126 p50 528 p90 1611 p99 6191 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7499 ms
+MRB world40k s31337 k1: terrain land 0.300, land m p10 126 p50 1250 p90 1848 p99 5548 max 7778 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6636 ms
+MRB world40k s4242 k1: terrain land 0.301, land m p10 54 p50 445 p90 1228 p99 5022 max 11091 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 44208 ms
+MRB world40k s810621 k1: terrain land 0.300, land m p10 518 p50 836 p90 1269 p99 6346 max 8629 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 44211 ms
+MRB world40k s71077345 k1: terrain land 0.301, land m p10 51 p50 515 p90 1384 p99 5505 max 10561 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 70422 ms
+MRB region1600 s12345 k1: terrain land 0.312, land m p10 84 p50 492 p90 5378 p99 7258 max 9048 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6304 ms
+MRB region1600 s810621 k1: terrain land 0.305, land m p10 44 p50 479 p90 4793 p99 5769 max 7400 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10730 ms
+MRB region800 s123456 k1: terrain land 0.304, land m p10 31 p50 524 p90 3710 p99 4416 max 5616 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6424 ms
+
+## mrb_belts land lines, after (w1 and k1)
+MRB region3200 s12345 w1: terrain land 0.302, land m p10 90 p50 438 p90 1038 p99 3794 max 8648 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 23543 ms
+MRB region3200 s12345 k1: terrain land 0.304, land m p10 73 p50 441 p90 4437 p99 7751 max 8657 | vs first arm RMS 2390.4 m, 1.000 of cells moved | generate 38199 ms
+MRB region3200 s31337 w1: terrain land 0.303, land m p10 35 p50 592 p90 1656 p99 5548 max 10618 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8227 ms
+MRB region3200 s31337 k1: terrain land 0.302, land m p10 76 p50 768 p90 5713 p99 7124 max 10893 | vs first arm RMS 3514.5 m, 1.000 of cells moved | generate 21226 ms
+MRB region3200 s4242 w1: terrain land 0.303, land m p10 64 p50 430 p90 1398 p99 5935 max 10847 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5636 ms
+MRB region3200 s4242 k1: terrain land 0.304, land m p10 50 p50 569 p90 6498 p99 8181 max 10847 | vs first arm RMS 4285.2 m, 1.000 of cells moved | generate 7272 ms
+MRB region3200 s810621 w1: terrain land 0.304, land m p10 58 p50 311 p90 1232 p99 4836 max 7087 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5333 ms
+MRB region3200 s810621 k1: terrain land 0.305, land m p10 67 p50 422 p90 4804 p99 6428 max 7078 | vs first arm RMS 2996.2 m, 1.000 of cells moved | generate 16456 ms
+MRB region3200 s71077345 w1: terrain land 0.302, land m p10 58 p50 477 p90 1666 p99 6465 max 8882 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5376 ms
+MRB region3200 s71077345 k1: terrain land 0.304, land m p10 46 p50 622 p90 7072 p99 8176 max 8801 | vs first arm RMS 3716.8 m, 1.000 of cells moved | generate 21981 ms
+MRB world40k s12345 w1: terrain land 0.301, land m p10 146 p50 513 p90 2125 p99 6254 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6000 ms
+MRB world40k s12345 k1: terrain land 0.301, land m p10 126 p50 528 p90 1611 p99 6189 max 11055 | vs first arm RMS 3338.6 m, 1.000 of cells moved | generate 6081 ms
+MRB world40k s31337 w1: terrain land 0.301, land m p10 126 p50 1201 p90 1934 p99 5541 max 7355 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 46803 ms
+MRB world40k s31337 k1: terrain land 0.300, land m p10 126 p50 1250 p90 1848 p99 5548 max 7778 | vs first arm RMS 1039.1 m, 1.000 of cells moved | generate 71542 ms
+MRB world40k s4242 w1: terrain land 0.302, land m p10 66 p50 452 p90 1347 p99 4830 max 11091 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 40966 ms
+MRB world40k s4242 k1: terrain land 0.301, land m p10 54 p50 445 p90 1228 p99 5022 max 11091 | vs first arm RMS 2819.3 m, 1.000 of cells moved | generate 16120 ms
+MRB world40k s810621 w1: terrain land 0.300, land m p10 612 p50 969 p90 1704 p99 6917 max 8635 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 54278 ms
+MRB world40k s810621 k1: terrain land 0.300, land m p10 518 p50 836 p90 1269 p99 6344 max 8629 | vs first arm RMS 1563.5 m, 1.000 of cells moved | generate 25027 ms
+MRB world40k s71077345 w1: terrain land 0.301, land m p10 65 p50 516 p90 1515 p99 4927 max 8747 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8522 ms
+MRB world40k s71077345 k1: terrain land 0.301, land m p10 51 p50 515 p90 1382 p99 5503 max 10561 | vs first arm RMS 3570.7 m, 1.000 of cells moved | generate 8989 ms
+MRB region1600 s12345 w1: terrain land 0.304, land m p10 77 p50 427 p90 1031 p99 4744 max 7919 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10402 ms
+MRB region1600 s12345 k1: terrain land 0.312, land m p10 84 p50 492 p90 5374 p99 7258 max 9048 | vs first arm RMS 3581.2 m, 1.000 of cells moved | generate 8813 ms
+MRB region1600 s810621 w1: terrain land 0.303, land m p10 64 p50 290 p90 1298 p99 4505 max 7015 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10977 ms
+MRB region1600 s810621 k1: terrain land 0.305, land m p10 44 p50 479 p90 4793 p99 5769 max 7400 | vs first arm RMS 3098.3 m, 1.000 of cells moved | generate 11906 ms
+MRB region800 s123456 w1: terrain land 0.304, land m p10 43 p50 268 p90 993 p99 3497 max 5616 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5228 ms
+MRB region800 s123456 k1: terrain land 0.304, land m p10 31 p50 529 p90 3710 p99 4416 max 5616 | vs first arm RMS 2293.9 m, 1.000 of cells moved | generate 5731 ms
+
+## coast_detail height digests, KF build (b1d3a714)
+COAST region800 s12345 w1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 7962 ms
+COAST region800 s12345 k1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 7069 ms
+COAST region800 s4242 w1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 7190 ms
+COAST region800 s4242 k1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 6664 ms
+COAST region800 s71077345 w1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 6403 ms
+COAST region800 s71077345 k1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 6880 ms
+COAST region3200 s12345 w1: land 0.3018, height digest 0x5799fa5efc90f003 | generate 9090 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0x35ca356bebb79703 | generate 6923 ms
+COAST region3200 s4242 w1: land 0.3034, height digest 0x3cd5e7c2326e0ce4 | generate 6552 ms
+COAST region3200 s4242 k1: land 0.3035, height digest 0xd4bd9fb825167428 | generate 6687 ms
+COAST region3200 s71077345 w1: land 0.3025, height digest 0xe5f3d2e41a36719a | generate 6833 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0xb36e2e9931a39334 | generate 7316 ms
+COAST world40k s12345 w1: land 0.3006, height digest 0xbaac6b3f6b4c48bb | generate 7091 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0x71a4a9f0a6feed95 | generate 7587 ms
+COAST world40k s4242 w1: land 0.3024, height digest 0xa2c5d512918854aa | generate 7277 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0x970cf7af2c20fdff | generate 7279 ms
+COAST world40k s71077345 w1: land 0.3014, height digest 0x101b32588483cd7e | generate 23631 ms
+COAST world40k s71077345 k1: land 0.3005, height digest 0x07cfd90b2db969f7 | generate 6375 ms
+
+## coast_detail height digests, LB-4 build (timings contended by another lane's builds)
+COAST region800 s12345 w1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 5928 ms
+COAST region800 s12345 k1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 5758 ms
+COAST region800 s4242 w1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 15557 ms
+COAST region800 s4242 k1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 36791 ms
+COAST region800 s71077345 w1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 69089 ms
+COAST region800 s71077345 k1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 33809 ms
+COAST region3200 s12345 w1: land 0.3018, height digest 0x5799fa5efc90f003 | generate 8069 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0xf406e1298957c5ec | generate 24254 ms
+COAST region3200 s4242 w1: land 0.3034, height digest 0x3cd5e7c2326e0ce4 | generate 17698 ms
+COAST region3200 s4242 k1: land 0.3035, height digest 0xccdb6ff2c7959613 | generate 9498 ms
+COAST region3200 s71077345 w1: land 0.3025, height digest 0xe5f3d2e41a36719a | generate 8828 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0x21e3ac907995c7d9 | generate 9767 ms
+COAST world40k s12345 w1: land 0.3006, height digest 0xbaac6b3f6b4c48bb | generate 13779 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0x406912d10e390201 | generate 13308 ms
+COAST world40k s4242 w1: land 0.3024, height digest 0xa2c5d512918854aa | generate 45031 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0x1c6e8e1a3ce8faa2 | generate 18242 ms
+COAST world40k s71077345 w1: land 0.3014, height digest 0x101b32588483cd7e | generate 17419 ms
+COAST world40k s71077345 k1: land 0.3005, height digest 0x32ecfb3a306d8f5a | generate 18208 ms
+
+## paired generate timings, alternating builds, same load
+KF round 1: region3200 s12345 k1: land 0.3042, height digest 0x35ca356bebb79703 | generate 12679 ms
+KF round 1: world40k s12345 k1: land 0.3006, height digest 0x71a4a9f0a6feed95 | generate 12614 ms
+LB4 round 1: region3200 s12345 k1: land 0.3042, height digest 0xf406e1298957c5ec | generate 8138 ms
+LB4 round 1: world40k s12345 k1: land 0.3006, height digest 0x406912d10e390201 | generate 9647 ms
+KF round 2: region3200 s12345 k1: land 0.3042, height digest 0x35ca356bebb79703 | generate 8242 ms
+KF round 2: world40k s12345 k1: land 0.3006, height digest 0x71a4a9f0a6feed95 | generate 11215 ms
+LB4 round 2: region3200 s12345 k1: land 0.3042, height digest 0xf406e1298957c5ec | generate 10838 ms
+LB4 round 2: world40k s12345 k1: land 0.3006, height digest 0x406912d10e390201 | generate 9883 ms
+KF round 3: region3200 s12345 k1: land 0.3042, height digest 0x35ca356bebb79703 | generate 11828 ms
+KF round 3: world40k s12345 k1: land 0.3006, height digest 0x71a4a9f0a6feed95 | generate 6963 ms
+LB4 round 3: region3200 s12345 k1: land 0.3042, height digest 0xf406e1298957c5ec | generate 12947 ms
+LB4 round 3: world40k s12345 k1: land 0.3006, height digest 0x406912d10e390201 | generate 6328 ms
+
+## gf5_3200, before
+B5 replay: land 202409, exposed limestone 38702, lowered 23645 (mean 1.80 m, max 4.21 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 69 new cells deeper than 0.004 (69 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 0.505 (17043) -> 0.451 (16629); 1-3-cell lakes 6 -> 7; field cells moved 27555
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 2875 cells (two-layer land 52489)
+B5 replay: land 204461, exposed limestone 27597, lowered 27213 (mean 9.82 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 0 new cells deeper than 0.004 (0 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 2.622 (15334) -> 2.574 (15229); 1-3-cell lakes 43 -> 43; field cells moved 28468
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 1629 cells (two-layer land 33576)
+B5 replay: land 202508, exposed limestone 16821, lowered 14085 (mean 6.83 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 0 new cells deeper than 0.004 (0 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 0.721 (16096) -> 0.734 (15800); 1-3-cell lakes 12 -> 12; field cells moved 16041
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 1398 cells (two-layer land 30698)
+B5 replay: land 203986, exposed limestone 31956, lowered 21338 (mean 4.69 m, max 14.48 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 14 new cells deeper than 0.004 (14 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 9.845 (15175) -> 9.502 (14786); 1-3-cell lakes 27 -> 31; field cells moved 34046
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 961 cells (two-layer land 40317)
+B5 replay: land 203131, exposed limestone 0, lowered 0 (mean NaN m, max 0.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 0 new cells deeper than 0.004 (0 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 1.773 (15401) -> 1.823 (14917); 1-3-cell lakes 39 -> 39; field cells moved 1306
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 2295 cells (two-layer land 34888)
+spring line non-empty on at least one seed: PASS
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 636.29s
+
+## gf5_3200, after
+B5 replay: land 202712, exposed limestone 28081, lowered 16541 (mean 1.71 m, max 4.33 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 49 new cells deeper than 0.004 (49 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 0.527 (17093) -> 0.481 (16649); 1-3-cell lakes 6 -> 6; field cells moved 19652
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 4928 cells (two-layer land 72834)
+B5 replay: land 204559, exposed limestone 54650, lowered 48735 (mean 9.39 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 0 new cells deeper than 0.004 (0 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 2.616 (15329) -> 2.618 (15089); 1-3-cell lakes 45 -> 44; field cells moved 55354
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 2384 cells (two-layer land 66446)
+B5 replay: land 202564, exposed limestone 55509, lowered 31957 (mean 5.59 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 0 new cells deeper than 0.004 (0 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 0.722 (16077) -> 0.739 (15687); 1-3-cell lakes 12 -> 12; field cells moved 49092
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 3041 cells (two-layer land 69862)
+B5 replay: land 204045, exposed limestone 65493, lowered 51921 (mean 6.25 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 14 new cells deeper than 0.004 (14 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 9.858 (15155) -> 9.622 (14633); 1-3-cell lakes 26 -> 28; field cells moved 71811
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 2794 cells (two-layer land 82711)
+B5 replay: land 203138, exposed limestone 0, lowered 0 (mean NaN m, max 0.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 0 new cells deeper than 0.004 (0 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 1.771 (15413) -> 1.833 (14842); 1-3-cell lakes 39 -> 39; field cells moved 1574
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 3029 cells (two-layer land 65280)
+spring line non-empty on at least one seed: PASS
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 22.05s
+
+## gf6_3200, before
+thread 'gf6_carve_bars' (11440) panicked at crates\cartalith-civ\tests\gf6_carve.rs:216:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 14.40s
+
+## gf6_3200, after
+thread 'gf6_carve_bars' (11868) panicked at crates\cartalith-civ\tests\gf6_carve.rs:216:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 3.85s
+
+## gf5_800, before
+B5 replay: land 818374, exposed limestone 121948, lowered 107804 (mean 8.79 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 4 new cells deeper than 0.004 (4 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 10.479 (18522) -> 10.164 (18035); 1-3-cell lakes 31 -> 29; field cells moved 124326
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 12560 cells (two-layer land 175169)
+spring line non-empty on at least one seed: PASS
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 164.06s
+
+## gf5_800, after
+B5 replay: land 819761, exposed limestone 39953, lowered 39953 (mean 9.71 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 4 new cells deeper than 0.004 (4 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 10.503 (18528) -> 10.163 (17997); 1-3-cell lakes 33 -> 31; field cells moved 59979
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 9352 cells (two-layer land 372534)
+spring line non-empty on at least one seed: PASS
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 16.43s
+
+## gf6_800, before
+B8 carve off -> on: ocean on paths 0 -> 0; lake % of path 10.213 (18035) -> 10.164 (18035); 1-3-cell lakes 30 -> 29; field cells moved 32944
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+carved cells by exposed rock (omega), off -> on: Granite / granitoid (0.75) 30006 -> 20551; Gneiss (0.80) 161 -> 172; Schist / slate (1.00) 1028 -> 1163; Oceanic basalt (0.85) 66 -> 66; Andesite (0.90) 17 -> 27; Tuff / volcaniclastic (1.25) 62 -> 86; Limestone (0.90) 11072 -> 10530; Sandstone (1.00) 93 -> 161; Shale / mudstone (1.30) 12592 -> 12026; Unconsolidated (1.50) 591 -> 1061;
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 22.29s
+
+## gf6_800, after
+B8 carve off -> on: ocean on paths 0 -> 0; lake % of path 10.213 (17997) -> 10.163 (17997); 1-3-cell lakes 32 -> 31; field cells moved 22774
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+carved cells by exposed rock (omega), off -> on: Granite / granitoid (0.75) 28303 -> 18720; Gneiss (0.80) 1091 -> 1265; Schist / slate (1.00) 250 -> 285; Oceanic basalt (0.85) 66 -> 66; Andesite (0.90) 17 -> 17; Tuff / volcaniclastic (1.25) 62 -> 62; Limestone (0.90) 2816 -> 2532; Sandstone (1.00) 14537 -> 14612; Shale / mudstone (1.30) 8694 -> 8299; Unconsolidated (1.50) 618 -> 1114;
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 15.46s
+
+## gf5_1600, before
+B5 replay: land 837870, exposed limestone 108484, lowered 89650 (mean 6.16 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 53 new cells deeper than 0.004 (53 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 4.925 (24933) -> 4.921 (24427); 1-3-cell lakes 44 -> 46; field cells moved 105589
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 5905 cells (two-layer land 154724)
+B5 replay: land 819377, exposed limestone 164790, lowered 141795 (mean 5.76 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 2 new cells deeper than 0.004 (2 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 3.272 (25456) -> 2.275 (25147); 1-3-cell lakes 56 -> 56; field cells moved 152907
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 8563 cells (two-layer land 219632)
+spring line non-empty on at least one seed: PASS
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 75.71s
+
+## gf5_1600, after
+B5 replay: land 838332, exposed limestone 255729, lowered 233494 (mean 6.78 m, max 15.00 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 53 new cells deeper than 0.004 (53 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 4.935 (24906) -> 4.996 (24181); 1-3-cell lakes 43 -> 45; field cells moved 280466
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 7797 cells (two-layer land 315172)
+B5 replay: land 820420, exposed limestone 71744, lowered 60824 (mean 4.51 m, max 14.50 m), lowered on insoluble rock 0  => exact half PASS
+B5 depressions: 0 new cells deeper than 0.004 (0 soluble)  => not measurable on this seed (< 100)
+B8 karst off -> on: ocean on paths 0 -> 0; lake % of path 3.227 (25503) -> 3.261 (24897); 1-3-cell lakes 53 -> 53; field cells moved 66074
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+spring line: 8289 cells (two-layer land 433062)
+spring line non-empty on at least one seed: PASS
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 33.59s
+
+## gf6_1600, before
+B8 carve off -> on: ocean on paths 0 -> 0; lake % of path 4.278 (24427) -> 4.921 (24427); 1-3-cell lakes 46 -> 46; field cells moved 2844
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+carved cells by exposed rock (omega), off -> on: Granite / granitoid (0.75) 17752 -> 16502; Gneiss (0.80) 126 -> 126; Schist / slate (1.00) 448 -> 448; Oceanic basalt (0.85) 219 -> 219; Limestone (0.90) 4160 -> 4138; Sandstone (1.00) 364 -> 364; Shale / mudstone (1.30) 3698 -> 3567; Unconsolidated (1.50) 489 -> 583;
+B8 carve off -> on: ocean on paths 0 -> 0; lake % of path 2.267 (25147) -> 2.275 (25147); 1-3-cell lakes 56 -> 56; field cells moved 2158
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+carved cells by exposed rock (omega), off -> on: Granite / granitoid (0.75) 12079 -> 11598; Gneiss (0.80) 217 -> 217; Schist / slate (1.00) 861 -> 861; Oceanic basalt (0.85) 352 -> 352; Andesite (0.90) 2 -> 2; Tuff / volcaniclastic (1.25) 82 -> 82; Limestone (0.90) 8741 -> 8730; Sandstone (1.00) 1018 -> 1018; Shale / mudstone (1.30) 3835 -> 3826; Unconsolidated (1.50) 575 -> 574;
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 544.82s
+
+## gf6_1600, after
+B8 carve off -> on: ocean on paths 0 -> 0; lake % of path 4.342 (24181) -> 4.996 (24181); 1-3-cell lakes 45 -> 45; field cells moved 3156
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+carved cells by exposed rock (omega), off -> on: Granite / granitoid (0.75) 16529 -> 15319; Gneiss (0.80) 183 -> 183; Schist / slate (1.00) 428 -> 428; Oceanic basalt (0.85) 223 -> 223; Limestone (0.90) 5032 -> 5027; Sandstone (1.00) 993 -> 1025; Shale / mudstone (1.30) 3918 -> 3792; Unconsolidated (1.50) 482 -> 563;
+B8 carve off -> on: ocean on paths 0 -> 0; lake % of path 3.257 (24897) -> 3.261 (24897); 1-3-cell lakes 53 -> 53; field cells moved 2006
+   bar (ocean 0; lake % <= control + 2 pp; small lakes <= 1.25 x control) => PASS
+carved cells by exposed rock (omega), off -> on: Granite / granitoid (0.75) 10275 -> 9794; Gneiss (0.80) 373 -> 373; Schist / slate (1.00) 128 -> 128; Oceanic basalt (0.85) 352 -> 352; Andesite (0.90) 2 -> 2; Tuff / volcaniclastic (1.25) 85 -> 85; Limestone (0.90) 4009 -> 3998; Sandstone (1.00) 8242 -> 8255; Shale / mudstone (1.30) 3766 -> 3757; Unconsolidated (1.50) 548 -> 560;
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 40.09s
+

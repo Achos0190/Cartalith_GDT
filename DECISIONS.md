@@ -1101,6 +1101,14 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   Still off in `WorldParams::defaults` and for a save without the key, so the parity path, the goldens and older saves
   do not move. Keys named: `tect.belt_zones` (hidden; on in the app, off in the parity defaults).
 - 2026-12-13 - the Journey Planner reads a carve-levelled river's slope on the valley beside it: the bank is the lowest uncarved land in the nearest ring of cells that holds any, out to 2 km (it was the 3 x 3 neighbourhood, which the carve covers at 2048 x 1311), and before the floor slope it reads that bank's fall to the river's mouth (owner Ruling KI, "Better reading, RR-7 after"; no generation change, Ruling IO item 3). Why: on the map's carved network 25.7-31.5 % of navigable km at 2048 read the floor slope and B4's p50 fell to 0.54-0.74 m/s; with it 0 % and 0.99 m/s, 384 unchanged. New journeys only: the flag is copied into each journey (`JpPlan::river_reading_ki`, absent = off). Keys named: `civ.jp_river_reading_ki` (hidden). Evidence: `cartalith-native/docs/evidence/river-reading-ki-2026-12-13/`.
+- 2026-12-13 - **LB-4, behind the same switch:** where BR-2's belts are drawn, the rock column takes a collision's rock
+  from the belt's zones in km instead of GF-1's band of stress-blur cells (owner Ruling KE LD1 and LD5;
+  `cartalith_terrain::geology::build_geology`'s `belt` input): gneiss and schist only in a collision's core (gneiss
+  within 20 km of the margin), the fold belt, internal zone and retro wedge folded cover (LB-1's competent member over
+  shale, limestone or sandstone by the foreland patch's latitude, `ForelandColumn::carbonate`), the foreland basin
+  sandstone over shale. Measured in `cartalith-native/docs/evidence/mountain-belt-lb4-2026-12-13/`: LB-B5 on 13 of 13,
+  land and hypsometry unchanged, karst and carve bars pass. The switch-off arm, the parity defaults and Classic worlds
+  do not move. No new key: `tect.belt_zones`.
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

@@ -3376,6 +3376,24 @@ pub fn orogen_belt_weight(p: &WorldParams) -> Vec<f32> {
     cartalith_terrain::orogen::belt_weight(&t, p.gw, p.gh, r, p.world, &tune)
 }
 
+/// **LB-4's measurement instrument**: BR-2's zone per cell ([`cartalith_terrain::belt::zone`]) as
+/// `generate_terrain(p)` draws it and `build_geology` reads it, or `None` where no belt was drawn (`tect.belt_zones`
+/// off, no planet frame, Ruling KF's gate shut, a Classic world). It re-runs the tectonic substrate, so it is for
+/// harnesses (`mrb_belts`' LB-B5 dumps), never the generation path, and it must never differ from the zones generation
+/// uses: both read the same substrate function.
+#[must_use]
+pub fn belt_zone_map(p: &WorldParams) -> Option<Vec<u8>> {
+    ensure_thread_pool();
+    let (tect_plates, tect_vel, _) = world_structure_derived(p);
+    let cf = p.world_structure.enabled.then(|| {
+        generate_continentality_field(p.gw, p.gh, p.world, p.tect.seed, p.world_structure.continentality, p.world_structure.fragmentation)
+    });
+    let ws_arg = cf.as_ref().map(|cf| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: cf.as_slice() });
+    let gpu_set = open_gpu_set(p);
+    let mut unused = Vec::new();
+    tectonic_substrate(p, tect_plates, tect_vel, ws_arg, p.map_width_km, gpu_set.as_ref(), &mut unused).belt_rock.map(|(zone, _)| zone)
+}
+
 
 /// `deriveFromWorldStructure()` (reference HTML lines 2528-2538): once a
 /// World-Structure archetype is active, plates/velocity/volcano count are
@@ -3653,6 +3671,9 @@ pub(crate) struct Substrate {
     /// ([`planet_window_on`]); `base_raw` is then the window's per-cell crust,
     /// and resistance must read it rather than the plates' `base`.
     pub(crate) window: bool,
+    /// LB-4: BR-2's zone per cell and where the map lies on the planet, when the belts were drawn (`tect.belt_zones`
+    /// on and Ruling KF's gate open); `None` where the stamps ran. `build_geology` draws a collision's rock from it.
+    pub(crate) belt_rock: Option<(Vec<u8>, cartalith_terrain::planet_window::PlanetFrame)>,
 }
 
 /// **BR-1 (owner Ruling KC D1)**: whether a world's plates come from a window
@@ -3925,7 +3946,9 @@ pub(crate) fn tectonic_substrate(
         None => normalize_field(&raw_height),
     };
 
-    Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window }
+    // LB-4: the zones the belt drew, with the frame it drew them in, for the rock column.
+    let belt_rock = stamps.map(|(_, zone)| zone).zip(belt_frame);
+    Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock }
 }
 
 /// **Orogen dissection** (owner Ruling CU item 1; the investigation's H1 step
@@ -4134,7 +4157,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // The tectonic substrate, warp to `normalize_field`: one function shared
     // with the New World preview (`preview::land_mask`), so the two can never
     // run different copies of it (`NEW_WORLD_PREVIEW_PROPOSAL.md` §7 risk 2).
-    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window } = tectonic_substrate(
+    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock } = tectonic_substrate(
         p,
         tect_plates,
         tect_vel,
@@ -4500,6 +4523,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             volcano: volcano_trace.as_ref(),
             row_lat_deg: &row_lat,
             blur_r: p.tect.blur_r,
+            // LB-4 (owner Ruling KE LD5): where BR-2's belts were drawn, a collision's rock follows their zones in km.
+            belt: belt_rock.as_ref().map(|(zone, frame)| cartalith_terrain::geology::BeltRock { zone, frame: *frame }),
         })))
     } else {
         Geology::Absent(GeologyAbsent::ModelOff)
@@ -5791,6 +5816,43 @@ mod tests {
         assert!(a.field != b.field, "a 3 200 km window always draws its belts");
         let (a, b) = window(800.0);
         assert!(a.field == b.field, "an 800 km window without a belt-sized collision margin keeps the stamps");
+    }
+
+    /// Protects: LB-4 (owner Ruling KE LD5) reaches generation. On a 3 200 km window with BR-2's belts drawn and the
+    /// geology model on, the rock column reads the belt's zones ([`belt_zone_map`], the zones generation drew): no
+    /// continental cell of the fold belt has a gneiss or schist top (GF-1's band in cells put both across it), and at
+    /// least 80 % of them carry the cover's limestone or sandstone (LB-B5's share; the rest may be a volcanic cap).
+    /// And a Classic world with the geology model on never reads the switch, its rock included (identity by control
+    /// flow: no planet frame, no belt). MUTATIONS: passing `belt: None` to `build_geology` in
+    /// [`generate_terrain_inner`] puts GF-1's band back and this goes red.
+    #[test]
+    fn a_drawn_belt_reaches_the_rock_column() {
+        use cartalith_terrain::geology::Rock;
+        let mut p = WorldParams::defaults(160, 102, 12_345);
+        p.world_structure.enabled = true;
+        apply_world_structure_derivation(&mut p);
+        p.map_width_km = 3200.0;
+        p.tect.planet_window = true;
+        p.tect.belt_zones = true;
+        p.geology_model = true;
+        let ws = generate_terrain(&p);
+        let zone = belt_zone_map(&p).expect("a 3 200 km window draws its belts (Ruling KF)");
+        let col = ws.geology.column().expect("the geology model is on");
+        let fold: Vec<usize> = (0..zone.len()).filter(|&i| zone[i] == cartalith_terrain::belt::zone::FOLD_BELT && ws.crust_field[i] >= 0.0).collect();
+        assert!(fold.len() >= 20, "the window holds a fold belt: {} cells", fold.len());
+        let met = fold.iter().filter(|&&i| matches!(col.top(i), Some(Rock::Gneiss | Rock::Schist))).count();
+        let cover = fold.iter().filter(|&&i| matches!(col.top(i), Some(Rock::Limestone | Rock::Sandstone))).count();
+        assert_eq!(met, 0, "gneiss or schist in the fold belt ({} cells)", fold.len());
+        assert!(cover * 10 >= fold.len() * 8, "the fold belt is cover: {cover} of {}", fold.len());
+
+        let mut classic = WorldParams::defaults(160, 102, 12_345);
+        classic.map_width_km = 3200.0;
+        classic.geology_model = true;
+        let mut on = classic.clone();
+        on.tect.belt_zones = true;
+        let (a, b) = (generate_terrain(&classic), generate_terrain(&on));
+        let rock = |ws: &WorldState| ws.geology.column().map(|c| c.rock_top.clone());
+        assert!(rock(&a).is_some() && a.field == b.field && rock(&a) == rock(&b), "a Classic world never reads the switch");
     }
 
     /// Protects: both streak-spike ablations (`StreakSpikeParams`) and the

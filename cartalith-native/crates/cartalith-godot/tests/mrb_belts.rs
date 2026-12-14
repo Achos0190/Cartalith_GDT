@@ -443,6 +443,18 @@ fn measure_multi_ridge_belts() {
                     // the world has a geology column, and LB-1's foreland column under every cell (the code below).
                     if let Some(c) = ws.geology.column() {
                         std::fs::write(dir.join(format!("{stem}.rock.u8")), &c.rock_top).expect("dump rock");
+                        // LB-4's bars: the rock exposed at the finished surface (`GeologyColumn::exposed` at
+                        // `R_EXPOSE_M`, what karst, the carve and the rock layer read; 255 where no rock answers).
+                        let r_expose = cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, ws.sea_level, p.peak_m) as f32;
+                        let exposed: Vec<u8> = (0..gw * gh).map(|i| c.exposed(i, ws.field[i], r_expose).map_or(255, |r| r as u8)).collect();
+                        std::fs::write(dir.join(format!("{stem}.exposed.u8")), exposed).expect("dump exposed rock");
+                    }
+                    // LB-4's bars: BR-2's zone per cell as the engine drew it (`cartalith_engine::belt_zone_map`;
+                    // absent where the stamps ran), and each margin cell's type, so a core cell's nearest margin can
+                    // be told apart (an ocean-continent margin's core is its arc, not LB-B5's collision core).
+                    if let Some(z) = cartalith_engine::belt_zone_map(&p) {
+                        std::fs::write(dir.join(format!("{stem}.zone.u8")), z).expect("dump zones");
+                        std::fs::write(dir.join(format!("{stem}.btype.u8")), &ws.boundary_type).expect("dump margin types");
                     }
                     let frame = frame_of(&p);
                     let column_code = |xk: f64, yk: f64| -> u8 {

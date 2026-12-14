@@ -12,7 +12,8 @@
 //! candidates).
 //! `cargo test -j 2 --release -p cartalith-civ --test gf6_carve gf6_carve_bars -- --ignored --nocapture --test-threads 1`
 //! (`GF6_GW` overrides the grid width, default 2048; `GF6_SEEDS` the seeds;
-//! `GF6_PROCESSES=0` keeps `geology_processes` off, Ruling IR item 3).
+//! `GF6_PROCESSES=0` keeps `geology_processes` off, Ruling IR item 3; `GF6_KM` the map width in km;
+//! `GF6_WS=1` the Earth-like World Structure archetype, for LB-4's measurement at 3 200 km).
 //!
 //! `gf6_carve_identity_hashes` uses only API that predates the switch, so the
 //! same file builds against the commit before it: run it on both builds and
@@ -32,7 +33,11 @@ use cartalith_terrain::geology::{m_to_norm, Rock, R_EXPOSE_M};
 /// GEOLOGY_FIRST_SCOPE.md section 5.1's five seeds (the GF-0 harness's SEEDS).
 const SEEDS: [i32; 5] = [483_920, 24_601, 71_077_345, 12_345, 314_159];
 /// Section 5.2: the bars apply at 800 km.
-const KM: f64 = 800.0;
+fn km() -> f64 {
+    // §5.2's 800 km; `GF6_KM` overrides it (LB-4 measured the carve's B8 at 3 200 km, where BR-2's belts and so
+    // LB-4's rock are drawn on every seed; Ruling KF).
+    std::env::var("GF6_KM").map_or(800.0, |v| v.parse().expect("GF6_KM"))
+}
 
 /// FNV-1a over a byte stream: the GF-5 harness's identity hash, copied.
 fn fnv(bytes: impl Iterator<Item = u8>) -> u64 {
@@ -111,8 +116,8 @@ fn b8(ws: &WorldState, class: &[u8], gw: usize, gh: usize) -> (usize, Option<f64
         gw,
         gh,
         1,
-        cartalith_hydrology::river_flow_thresh(gw, gh, gw, KM),
-        cartalith_hydrology::river_width_scale_k(KM),
+        cartalith_hydrology::river_flow_thresh(gw, gh, gw, km()),
+        cartalith_hydrology::river_width_scale_k(km()),
         false,
     );
     let (mut cells, mut ocean, mut lake) = (0usize, 0usize, 0usize);
@@ -171,14 +176,26 @@ fn gf6_carve_bars() {
     let gw = std::env::var("GF6_GW").map(|v| v.parse::<usize>().expect("GF6_GW")).unwrap_or(2048);
     let gh = ((gw as f64 * 0.64).round() as usize).max(4);
     let seeds = env_list("GF6_SEEDS", &SEEDS);
-    println!("GF-6 carve measurement at {KM} km, grid {gw}x{gh}; processes on, relief_model off (Ruling CG)");
+    let width_km = km();
+    println!("GF-6 carve measurement at {width_km} km, grid {gw}x{gh}; processes on, relief_model off (Ruling CG)");
     for &seed in &seeds {
         let mut p = params::defaults();
-        assert!(p.geology_model && !p.geology_processes && !p.relief_model && !p.geology_carve, "the app ships the model on, the rest off");
+        assert!(p.geology_model && !p.geology_processes && !p.relief_model && p.geology_carve, "the app ships the model and the carve on (Ruling IU item 1), the processes and relief off");
+        // The control is the carve off; the treatment turns it back on.
+        p.geology_carve = false;
         p.gw = gw;
         p.gh = gh;
         p.tect.seed = seed;
-        p.map_width_km = KM;
+        p.map_width_km = km();
+        // `GF6_WS=1`: the Earth-like World Structure archetype, CPU only, the peak resolved, exactly as the `mrb_belts`
+        // harness's `world_params` makes its worlds (LB-4 measured these bars at 3 200 km on those worlds, where BR-2's
+        // belts, and so LB-4's rock, are drawn on every seed; Ruling KF). Unset, the Classic world as before.
+        if std::env::var("GF6_WS").is_ok_and(|v| v == "1") {
+            p.use_gpu = false;
+            p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
+            cartalith_engine::apply_world_structure_derivation(&mut p);
+            cartalith_engine::resolve_peak(&mut p);
+        }
         // `GF6_PROCESSES=0` keeps the processes off (the app's setting):
         // Ruling IR item 3's decoupled carve, measured on its own.
         p.geology_processes = std::env::var("GF6_PROCESSES").map_or(true, |v| v != "0");

@@ -34,7 +34,8 @@
 //!
 //! Run (release, alone; minutes at 2048 x 1311):
 //! `cargo test -j 2 --release -p cartalith-godot --test gf5_karst -- --ignored --nocapture --test-threads 1`
-//! `GF5_GW` overrides the grid width, `GF5_SEEDS` the seeds (comma-separated).
+//! `GF5_GW` overrides the grid width, `GF5_SEEDS` the seeds (comma-separated), `GF5_KM` the map width
+//! (km), and `GF5_WS=1` puts the Earth-like World Structure archetype on (LB-4's measurement at 3 200 km).
 #![allow(dead_code)]
 
 #[path = "../src/params.rs"]
@@ -46,8 +47,11 @@ use cartalith_terrain::geology::{m_to_norm, GeologyColumn, Rock, R_EXPOSE_M};
 
 /// `GEOLOGY_FIRST_SCOPE.md` §5.1's five seeds (the GF-0 harness's `SEEDS`).
 const SEEDS: [i32; 5] = [483_920, 24_601, 71_077_345, 12_345, 314_159];
-/// §5.2: the bars apply at 800 km.
-const KM: f64 = 800.0;
+/// §5.2: the bars apply at 800 km. `GF5_KM` overrides it (LB-4 measured them at 3 200 km, where BR-2's belts and
+/// so LB-4's rock are drawn on every seed; Ruling KF).
+fn km() -> f64 {
+    std::env::var("GF5_KM").map_or(800.0, |v| v.parse().expect("GF5_KM"))
+}
 /// A population under this is "not measurable on this seed" (§5.1).
 const MIN_POP: usize = 100;
 /// §5.2 B5: the lake classifier's depression threshold, normalised units.
@@ -70,11 +74,22 @@ fn grid() -> (usize, usize) {
 /// `params::defaults()` at a seed and grid, 800 km, processes on, relief off.
 fn processes_on(seed: i32, gw: usize, gh: usize) -> WorldParams {
     let mut p = params::defaults();
-    assert!(p.geology_model && !p.geology_processes && !p.relief_model && !p.geology_karst, "the app ships the model on, the rest off");
+    assert!(p.geology_model && !p.geology_processes && !p.relief_model && p.geology_karst, "the app ships the model and karst on (Ruling IU item 1), the processes and relief off");
+    // The control is karst off; `gf5_bars` turns it back on for the treatment.
+    p.geology_karst = false;
     p.gw = gw;
     p.gh = gh;
     p.tect.seed = seed;
-    p.map_width_km = KM;
+    p.map_width_km = km();
+    // `GF5_WS=1`: the Earth-like World Structure archetype, CPU only, the peak resolved, exactly as the `mrb_belts`
+    // harness's `world_params` makes its worlds (LB-4 measured these bars at 3 200 km on those worlds, where BR-2's
+    // belts, and so LB-4's rock, are drawn on every seed; Ruling KF). Unset, the Classic world as before.
+    if std::env::var("GF5_WS").is_ok_and(|v| v == "1") {
+        p.use_gpu = false;
+        p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
+        cartalith_engine::apply_world_structure_derivation(&mut p);
+        cartalith_engine::resolve_peak(&mut p);
+    }
     // `GF5_PROCESSES=0` keeps the processes off (the app's setting): Ruling
     // IR item 3's decoupled karst, measured on its own.
     p.geology_processes = std::env::var("GF5_PROCESSES").map_or(true, |v| v != "0");
@@ -100,8 +115,8 @@ fn b8(ws: &WorldState, class: &[u8], gw: usize, gh: usize) -> (usize, Option<f64
         gw,
         gh,
         1,
-        cartalith_hydrology::river_flow_thresh(gw, gh, gw, KM),
-        cartalith_hydrology::river_width_scale_k(KM),
+        cartalith_hydrology::river_flow_thresh(gw, gh, gw, km()),
+        cartalith_hydrology::river_width_scale_k(km()),
         false,
     );
     let (mut cells, mut ocean, mut lake) = (0usize, 0usize, 0usize);
@@ -173,7 +188,8 @@ fn river_cells_by_rock(ws: &WorldState, r_expose: f32) -> [usize; 11] {
 fn gf5_bars() {
     let (gw, gh) = grid();
     let seeds = env_list("GF5_SEEDS", &SEEDS);
-    println!("GF-5 measurement at {KM} km, grid {gw}x{gh}; processes on, relief_model off (Ruling CG); k_k {KARST_DEPTH_M} m, phi {}", cartalith_erosion::karst::PERMEABLE_RUNOFF_LOSS);
+    let width_km = km();
+    println!("GF-5 measurement at {width_km} km, grid {gw}x{gh}; processes on, relief_model off (Ruling CG); k_k {KARST_DEPTH_M} m, phi {}", cartalith_erosion::karst::PERMEABLE_RUNOFF_LOSS);
     let mut springs_any = false;
     for &seed in &seeds {
         let p = processes_on(seed, gw, gh);

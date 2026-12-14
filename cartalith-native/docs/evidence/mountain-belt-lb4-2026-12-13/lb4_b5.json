@@ -1,0 +1,3762 @@
+{
+ "region1600_s12345_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 19463,
+    "sedimentary": 0.803,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.612
+     ],
+     [
+      "granite",
+      0.197
+     ],
+     [
+      "sandstone",
+      0.183
+     ],
+     [
+      "shale",
+      0.008
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 41435,
+    "sedimentary": 0.372,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.628
+     ],
+     [
+      "limestone",
+      0.317
+     ],
+     [
+      "sandstone",
+      0.05
+     ],
+     [
+      "shale",
+      0.005
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 82763,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.975,
+    "top": [
+     [
+      "schist",
+      0.638
+     ],
+     [
+      "gneiss",
+      0.336
+     ],
+     [
+      "granite",
+      0.012
+     ],
+     [
+      "oceanic basalt",
+      0.007
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 102,
+    "sedimentary": 0.118,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.882
+     ],
+     [
+      "limestone",
+      0.118
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 90401,
+    "sedimentary": 0.243,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.757
+     ],
+     [
+      "limestone",
+      0.236
+     ],
+     [
+      "shale",
+      0.007
+     ],
+     [
+      "sandstone",
+      0.0
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 97958,
+    "sedimentary": 0.369,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.631
+     ],
+     [
+      "limestone",
+      0.308
+     ],
+     [
+      "sandstone",
+      0.056
+     ],
+     [
+      "shale",
+      0.005
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 19463,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.998
+     ],
+     [
+      "shale",
+      0.002
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 41435,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.997
+     ],
+     [
+      "shale",
+      0.003
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 82763,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.983,
+    "top": [
+     [
+      "schist",
+      0.506
+     ],
+     [
+      "gneiss",
+      0.477
+     ],
+     [
+      "oceanic basalt",
+      0.007
+     ],
+     [
+      "granite",
+      0.004
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 102,
+    "sedimentary": 0.118,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.882
+     ],
+     [
+      "limestone",
+      0.118
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 90401,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.992
+     ],
+     [
+      "shale",
+      0.008
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 97958,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.997
+     ],
+     [
+      "shale",
+      0.003
+     ]
+    ]
+   }
+  }
+ },
+ "region1600_s810621_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 12842,
+    "sedimentary": 0.892,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.885
+     ],
+     [
+      "granite",
+      0.108
+     ],
+     [
+      "shale",
+      0.007
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 39046,
+    "sedimentary": 0.533,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.527
+     ],
+     [
+      "granite",
+      0.467
+     ],
+     [
+      "shale",
+      0.006
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 119263,
+    "sedimentary": 0.426,
+    "gneiss_schist": 0.07,
+    "top": [
+     [
+      "granite",
+      0.498
+     ],
+     [
+      "limestone",
+      0.349
+     ],
+     [
+      "sandstone",
+      0.072
+     ],
+     [
+      "schist",
+      0.07
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 82215,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.949,
+    "top": [
+     [
+      "gneiss",
+      0.531
+     ],
+     [
+      "schist",
+      0.417
+     ],
+     [
+      "tuff",
+      0.037
+     ],
+     [
+      "andesite",
+      0.015
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 194172,
+    "sedimentary": 0.292,
+    "gneiss_schist": 0.136,
+    "top": [
+     [
+      "granite",
+      0.563
+     ],
+     [
+      "limestone",
+      0.284
+     ],
+     [
+      "schist",
+      0.136
+     ],
+     [
+      "tuff",
+      0.009
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 5613,
+    "sedimentary": 0.018,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "tuff",
+      0.411
+     ],
+     [
+      "andesite",
+      0.336
+     ],
+     [
+      "granite",
+      0.235
+     ],
+     [
+      "limestone",
+      0.018
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 70394,
+    "sedimentary": 0.208,
+    "gneiss_schist": 0.214,
+    "top": [
+     [
+      "granite",
+      0.578
+     ],
+     [
+      "schist",
+      0.214
+     ],
+     [
+      "limestone",
+      0.192
+     ],
+     [
+      "shale",
+      0.016
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 13753,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      1.0
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 39087,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.999
+     ],
+     [
+      "shale",
+      0.001
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 119263,
+    "sedimentary": 0.435,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.559
+     ],
+     [
+      "limestone",
+      0.355
+     ],
+     [
+      "sandstone",
+      0.074
+     ],
+     [
+      "tuff",
+      0.006
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 82215,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.949,
+    "top": [
+     [
+      "gneiss",
+      0.755
+     ],
+     [
+      "schist",
+      0.193
+     ],
+     [
+      "tuff",
+      0.037
+     ],
+     [
+      "andesite",
+      0.015
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 194241,
+    "sedimentary": 0.991,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.987
+     ],
+     [
+      "tuff",
+      0.009
+     ],
+     [
+      "shale",
+      0.004
+     ],
+     [
+      "andesite",
+      0.0
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 5613,
+    "sedimentary": 0.018,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "tuff",
+      0.411
+     ],
+     [
+      "andesite",
+      0.336
+     ],
+     [
+      "granite",
+      0.235
+     ],
+     [
+      "limestone",
+      0.018
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 70609,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.994
+     ],
+     [
+      "shale",
+      0.006
+     ]
+    ]
+   }
+  }
+ },
+ "region3200_s12345_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 25178,
+    "sedimentary": 0.708,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.693
+     ],
+     [
+      "granite",
+      0.292
+     ],
+     [
+      "sandstone",
+      0.01
+     ],
+     [
+      "shale",
+      0.005
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 52106,
+    "sedimentary": 0.405,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.595
+     ],
+     [
+      "limestone",
+      0.381
+     ],
+     [
+      "sandstone",
+      0.017
+     ],
+     [
+      "shale",
+      0.007
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 35382,
+    "sedimentary": 0.007,
+    "gneiss_schist": 0.874,
+    "top": [
+     [
+      "gneiss",
+      0.548
+     ],
+     [
+      "schist",
+      0.326
+     ],
+     [
+      "granite",
+      0.103
+     ],
+     [
+      "oceanic basalt",
+      0.016
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 47,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.894,
+    "top": [
+     [
+      "schist",
+      0.894
+     ],
+     [
+      "granite",
+      0.106
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 46432,
+    "sedimentary": 0.336,
+    "gneiss_schist": 0.238,
+    "top": [
+     [
+      "granite",
+      0.426
+     ],
+     [
+      "limestone",
+      0.331
+     ],
+     [
+      "schist",
+      0.238
+     ],
+     [
+      "shale",
+      0.004
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 17663,
+    "sedimentary": 0.164,
+    "gneiss_schist": 0.064,
+    "top": [
+     [
+      "granite",
+      0.768
+     ],
+     [
+      "limestone",
+      0.162
+     ],
+     [
+      "schist",
+      0.047
+     ],
+     [
+      "gneiss",
+      0.016
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 85518,
+    "sedimentary": 0.177,
+    "gneiss_schist": 0.144,
+    "top": [
+     [
+      "granite",
+      0.677
+     ],
+     [
+      "limestone",
+      0.169
+     ],
+     [
+      "schist",
+      0.144
+     ],
+     [
+      "shale",
+      0.006
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 25178,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.998
+     ],
+     [
+      "shale",
+      0.002
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 52106,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.99
+     ],
+     [
+      "shale",
+      0.008
+     ],
+     [
+      "sandstone",
+      0.002
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 35382,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.974,
+    "top": [
+     [
+      "schist",
+      0.574
+     ],
+     [
+      "gneiss",
+      0.4
+     ],
+     [
+      "oceanic basalt",
+      0.016
+     ],
+     [
+      "granite",
+      0.009
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 47,
+    "sedimentary": 0.149,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.851
+     ],
+     [
+      "limestone",
+      0.149
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 46432,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.917
+     ],
+     [
+      "sandstone",
+      0.069
+     ],
+     [
+      "shale",
+      0.014
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 17663,
+    "sedimentary": 0.168,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.827
+     ],
+     [
+      "limestone",
+      0.166
+     ],
+     [
+      "oceanic basalt",
+      0.005
+     ],
+     [
+      "shale",
+      0.002
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 85518,
+    "sedimentary": 0.998,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.923
+     ],
+     [
+      "sandstone",
+      0.062
+     ],
+     [
+      "shale",
+      0.013
+     ],
+     [
+      "oceanic basalt",
+      0.001
+     ]
+    ]
+   }
+  }
+ },
+ "region3200_s31337_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 31337,
+    "sedimentary": 0.89,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.877
+     ],
+     [
+      "granite",
+      0.11
+     ],
+     [
+      "shale",
+      0.013
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 80104,
+    "sedimentary": 0.522,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.516
+     ],
+     [
+      "granite",
+      0.478
+     ],
+     [
+      "shale",
+      0.006
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 31375,
+    "sedimentary": 0.26,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.74
+     ],
+     [
+      "sandstone",
+      0.256
+     ],
+     [
+      "shale",
+      0.004
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 8041,
+    "sedimentary": 0.001,
+    "gneiss_schist": 0.796,
+    "top": [
+     [
+      "gneiss",
+      0.675
+     ],
+     [
+      "schist",
+      0.121
+     ],
+     [
+      "tuff",
+      0.112
+     ],
+     [
+      "andesite",
+      0.069
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 23,
+    "sedimentary": 0.087,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.913
+     ],
+     [
+      "sandstone",
+      0.087
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 65150,
+    "sedimentary": 0.303,
+    "gneiss_schist": 0.082,
+    "top": [
+     [
+      "granite",
+      0.602
+     ],
+     [
+      "sandstone",
+      0.296
+     ],
+     [
+      "schist",
+      0.077
+     ],
+     [
+      "tuff",
+      0.009
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 69776,
+    "sedimentary": 0.022,
+    "gneiss_schist": 0.002,
+    "top": [
+     [
+      "granite",
+      0.976
+     ],
+     [
+      "sandstone",
+      0.017
+     ],
+     [
+      "limestone",
+      0.005
+     ],
+     [
+      "schist",
+      0.001
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 105574,
+    "sedimentary": 0.087,
+    "gneiss_schist": 0.033,
+    "top": [
+     [
+      "granite",
+      0.88
+     ],
+     [
+      "sandstone",
+      0.081
+     ],
+     [
+      "schist",
+      0.019
+     ],
+     [
+      "gneiss",
+      0.014
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 31337,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.986
+     ],
+     [
+      "shale",
+      0.014
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 80104,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.995
+     ],
+     [
+      "shale",
+      0.005
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 31375,
+    "sedimentary": 0.26,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.74
+     ],
+     [
+      "sandstone",
+      0.256
+     ],
+     [
+      "shale",
+      0.004
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 8041,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.818,
+    "top": [
+     [
+      "gneiss",
+      0.586
+     ],
+     [
+      "schist",
+      0.232
+     ],
+     [
+      "tuff",
+      0.112
+     ],
+     [
+      "andesite",
+      0.069
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 23,
+    "sedimentary": 0.087,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.913
+     ],
+     [
+      "sandstone",
+      0.087
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 65150,
+    "sedimentary": 0.987,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.973
+     ],
+     [
+      "shale",
+      0.014
+     ],
+     [
+      "tuff",
+      0.009
+     ],
+     [
+      "andesite",
+      0.003
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 69776,
+    "sedimentary": 0.022,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.977
+     ],
+     [
+      "sandstone",
+      0.017
+     ],
+     [
+      "limestone",
+      0.005
+     ],
+     [
+      "andesite",
+      0.0
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 105574,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.988
+     ],
+     [
+      "shale",
+      0.012
+     ],
+     [
+      "oceanic basalt",
+      0.0
+     ],
+     [
+      "tuff",
+      0.0
+     ]
+    ]
+   }
+  }
+ },
+ "region3200_s4242_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 11105,
+    "sedimentary": 0.14,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.86
+     ],
+     [
+      "sandstone",
+      0.14
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 27917,
+    "sedimentary": 0.146,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.854
+     ],
+     [
+      "sandstone",
+      0.114
+     ],
+     [
+      "limestone",
+      0.03
+     ],
+     [
+      "shale",
+      0.002
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 58693,
+    "sedimentary": 0.449,
+    "gneiss_schist": 0.184,
+    "top": [
+     [
+      "granite",
+      0.367
+     ],
+     [
+      "sandstone",
+      0.262
+     ],
+     [
+      "schist",
+      0.184
+     ],
+     [
+      "limestone",
+      0.184
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 57879,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.937,
+    "top": [
+     [
+      "gneiss",
+      0.661
+     ],
+     [
+      "schist",
+      0.276
+     ],
+     [
+      "tuff",
+      0.042
+     ],
+     [
+      "andesite",
+      0.019
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 122696,
+    "sedimentary": 0.206,
+    "gneiss_schist": 0.241,
+    "top": [
+     [
+      "granite",
+      0.55
+     ],
+     [
+      "schist",
+      0.241
+     ],
+     [
+      "limestone",
+      0.201
+     ],
+     [
+      "shale",
+      0.005
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 104721,
+    "sedimentary": 0.188,
+    "gneiss_schist": 0.194,
+    "top": [
+     [
+      "granite",
+      0.617
+     ],
+     [
+      "schist",
+      0.194
+     ],
+     [
+      "limestone",
+      0.131
+     ],
+     [
+      "sandstone",
+      0.046
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 11105,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      1.0
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 27917,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.998
+     ],
+     [
+      "shale",
+      0.002
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 58693,
+    "sedimentary": 0.471,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.529
+     ],
+     [
+      "sandstone",
+      0.269
+     ],
+     [
+      "limestone",
+      0.198
+     ],
+     [
+      "shale",
+      0.004
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 57879,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.937,
+    "top": [
+     [
+      "gneiss",
+      0.476
+     ],
+     [
+      "schist",
+      0.461
+     ],
+     [
+      "tuff",
+      0.042
+     ],
+     [
+      "andesite",
+      0.019
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 122696,
+    "sedimentary": 0.997,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.985
+     ],
+     [
+      "shale",
+      0.012
+     ],
+     [
+      "tuff",
+      0.003
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 104721,
+    "sedimentary": 0.999,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.98
+     ],
+     [
+      "shale",
+      0.019
+     ],
+     [
+      "tuff",
+      0.001
+     ]
+    ]
+   }
+  }
+ },
+ "region3200_s71077345_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 22055,
+    "sedimentary": 0.713,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.527
+     ],
+     [
+      "granite",
+      0.287
+     ],
+     [
+      "sandstone",
+      0.172
+     ],
+     [
+      "shale",
+      0.014
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 52166,
+    "sedimentary": 0.677,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.515
+     ],
+     [
+      "granite",
+      0.323
+     ],
+     [
+      "sandstone",
+      0.16
+     ],
+     [
+      "shale",
+      0.003
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 16145,
+    "sedimentary": 0.799,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.79
+     ],
+     [
+      "granite",
+      0.201
+     ],
+     [
+      "shale",
+      0.006
+     ],
+     [
+      "limestone",
+      0.002
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 20992,
+    "sedimentary": 0.023,
+    "gneiss_schist": 0.625,
+    "top": [
+     [
+      "gneiss",
+      0.471
+     ],
+     [
+      "granite",
+      0.352
+     ],
+     [
+      "schist",
+      0.154
+     ],
+     [
+      "limestone",
+      0.021
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 10077,
+    "sedimentary": 0.143,
+    "gneiss_schist": 0.107,
+    "top": [
+     [
+      "granite",
+      0.75
+     ],
+     [
+      "limestone",
+      0.074
+     ],
+     [
+      "gneiss",
+      0.06
+     ],
+     [
+      "sandstone",
+      0.054
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 2871,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.448,
+    "top": [
+     [
+      "granite",
+      0.549
+     ],
+     [
+      "schist",
+      0.448
+     ],
+     [
+      "oceanic basalt",
+      0.003
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 117282,
+    "sedimentary": 0.029,
+    "gneiss_schist": 0.022,
+    "top": [
+     [
+      "granite",
+      0.947
+     ],
+     [
+      "limestone",
+      0.027
+     ],
+     [
+      "schist",
+      0.018
+     ],
+     [
+      "gneiss",
+      0.004
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 139953,
+    "sedimentary": 0.176,
+    "gneiss_schist": 0.111,
+    "top": [
+     [
+      "granite",
+      0.713
+     ],
+     [
+      "schist",
+      0.1
+     ],
+     [
+      "limestone",
+      0.084
+     ],
+     [
+      "sandstone",
+      0.083
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 22055,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.999
+     ],
+     [
+      "shale",
+      0.001
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 52166,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.998
+     ],
+     [
+      "shale",
+      0.002
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 16145,
+    "sedimentary": 0.799,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.79
+     ],
+     [
+      "granite",
+      0.201
+     ],
+     [
+      "shale",
+      0.006
+     ],
+     [
+      "limestone",
+      0.002
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 20992,
+    "sedimentary": 0.002,
+    "gneiss_schist": 0.988,
+    "top": [
+     [
+      "schist",
+      0.647
+     ],
+     [
+      "gneiss",
+      0.341
+     ],
+     [
+      "granite",
+      0.01
+     ],
+     [
+      "limestone",
+      0.002
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 10077,
+    "sedimentary": 0.147,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.853
+     ],
+     [
+      "limestone",
+      0.077
+     ],
+     [
+      "sandstone",
+      0.054
+     ],
+     [
+      "shale",
+      0.016
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 2871,
+    "sedimentary": 0.997,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.952
+     ],
+     [
+      "shale",
+      0.045
+     ],
+     [
+      "oceanic basalt",
+      0.003
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 117282,
+    "sedimentary": 0.031,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.968
+     ],
+     [
+      "limestone",
+      0.028
+     ],
+     [
+      "sandstone",
+      0.002
+     ],
+     [
+      "tuff",
+      0.001
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 139953,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.99
+     ],
+     [
+      "shale",
+      0.01
+     ],
+     [
+      "oceanic basalt",
+      0.0
+     ]
+    ]
+   }
+  }
+ },
+ "region3200_s810621_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 10977,
+    "sedimentary": 0.884,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.88
+     ],
+     [
+      "granite",
+      0.116
+     ],
+     [
+      "shale",
+      0.003
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 27928,
+    "sedimentary": 0.686,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.673
+     ],
+     [
+      "granite",
+      0.314
+     ],
+     [
+      "shale",
+      0.013
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 21409,
+    "sedimentary": 0.397,
+    "gneiss_schist": 0.474,
+    "top": [
+     [
+      "schist",
+      0.445
+     ],
+     [
+      "limestone",
+      0.364
+     ],
+     [
+      "granite",
+      0.129
+     ],
+     [
+      "sandstone",
+      0.032
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 39858,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.995,
+    "top": [
+     [
+      "gneiss",
+      0.995
+     ],
+     [
+      "granite",
+      0.004
+     ],
+     [
+      "tuff",
+      0.001
+     ],
+     [
+      "oceanic basalt",
+      0.0
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 142367,
+    "sedimentary": 0.403,
+    "gneiss_schist": 0.317,
+    "top": [
+     [
+      "limestone",
+      0.395
+     ],
+     [
+      "schist",
+      0.299
+     ],
+     [
+      "granite",
+      0.28
+     ],
+     [
+      "gneiss",
+      0.018
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 4331,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.103,
+    "top": [
+     [
+      "granite",
+      0.895
+     ],
+     [
+      "schist",
+      0.088
+     ],
+     [
+      "gneiss",
+      0.015
+     ],
+     [
+      "tuff",
+      0.001
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 80410,
+    "sedimentary": 0.211,
+    "gneiss_schist": 0.425,
+    "top": [
+     [
+      "schist",
+      0.401
+     ],
+     [
+      "granite",
+      0.364
+     ],
+     [
+      "limestone",
+      0.192
+     ],
+     [
+      "gneiss",
+      0.024
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 11565,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.997
+     ],
+     [
+      "shale",
+      0.003
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 28154,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.998
+     ],
+     [
+      "shale",
+      0.002
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 21409,
+    "sedimentary": 0.484,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.516
+     ],
+     [
+      "limestone",
+      0.414
+     ],
+     [
+      "sandstone",
+      0.063
+     ],
+     [
+      "shale",
+      0.007
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 39858,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.998,
+    "top": [
+     [
+      "gneiss",
+      0.815
+     ],
+     [
+      "schist",
+      0.183
+     ],
+     [
+      "tuff",
+      0.001
+     ],
+     [
+      "granite",
+      0.0
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 142382,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.994
+     ],
+     [
+      "shale",
+      0.006
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 4331,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.998
+     ],
+     [
+      "tuff",
+      0.001
+     ],
+     [
+      "andesite",
+      0.0
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 80535,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.987
+     ],
+     [
+      "shale",
+      0.013
+     ]
+    ]
+   }
+  }
+ },
+ "region800_s123456_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 1497,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      1.0
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 45298,
+    "sedimentary": 0.052,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.948
+     ],
+     [
+      "sandstone",
+      0.029
+     ],
+     [
+      "limestone",
+      0.018
+     ],
+     [
+      "shale",
+      0.006
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 143001,
+    "sedimentary": 0.011,
+    "gneiss_schist": 0.858,
+    "top": [
+     [
+      "schist",
+      0.581
+     ],
+     [
+      "gneiss",
+      0.276
+     ],
+     [
+      "tuff",
+      0.06
+     ],
+     [
+      "granite",
+      0.047
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 190009,
+    "sedimentary": 0.485,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.515
+     ],
+     [
+      "limestone",
+      0.41
+     ],
+     [
+      "sandstone",
+      0.049
+     ],
+     [
+      "shale",
+      0.026
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 71805,
+    "sedimentary": 0.23,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.77
+     ],
+     [
+      "limestone",
+      0.127
+     ],
+     [
+      "sandstone",
+      0.081
+     ],
+     [
+      "shale",
+      0.022
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 1497,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      1.0
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 45298,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.996
+     ],
+     [
+      "shale",
+      0.004
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 143001,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.915,
+    "top": [
+     [
+      "gneiss",
+      0.813
+     ],
+     [
+      "schist",
+      0.102
+     ],
+     [
+      "tuff",
+      0.06
+     ],
+     [
+      "andesite",
+      0.024
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 190009,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.995
+     ],
+     [
+      "shale",
+      0.005
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 71805,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.996
+     ],
+     [
+      "shale",
+      0.004
+     ]
+    ]
+   }
+  }
+ },
+ "world40k_s12345_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 3739,
+    "sedimentary": 0.021,
+    "gneiss_schist": 0.62,
+    "top": [
+     [
+      "gneiss",
+      0.401
+     ],
+     [
+      "granite",
+      0.359
+     ],
+     [
+      "schist",
+      0.22
+     ],
+     [
+      "sandstone",
+      0.021
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 7275,
+    "sedimentary": 0.009,
+    "gneiss_schist": 0.595,
+    "top": [
+     [
+      "gneiss",
+      0.465
+     ],
+     [
+      "granite",
+      0.396
+     ],
+     [
+      "schist",
+      0.13
+     ],
+     [
+      "sandstone",
+      0.009
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 2838,
+    "sedimentary": 0.041,
+    "gneiss_schist": 0.697,
+    "top": [
+     [
+      "gneiss",
+      0.638
+     ],
+     [
+      "granite",
+      0.262
+     ],
+     [
+      "schist",
+      0.059
+     ],
+     [
+      "sandstone",
+      0.039
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 3463,
+    "sedimentary": 0.0,
+    "gneiss_schist": 1.0,
+    "top": [
+     [
+      "gneiss",
+      1.0
+     ],
+     [
+      "sandstone",
+      0.0
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 7628,
+    "sedimentary": 0.0,
+    "gneiss_schist": 1.0,
+    "top": [
+     [
+      "gneiss",
+      0.958
+     ],
+     [
+      "schist",
+      0.042
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 4418,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.003,
+    "top": [
+     [
+      "granite",
+      0.997
+     ],
+     [
+      "schist",
+      0.003
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 8491,
+    "sedimentary": 0.012,
+    "gneiss_schist": 0.57,
+    "top": [
+     [
+      "gneiss",
+      0.536
+     ],
+     [
+      "granite",
+      0.418
+     ],
+     [
+      "schist",
+      0.034
+     ],
+     [
+      "sandstone",
+      0.009
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 3739,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.907
+     ],
+     [
+      "shale",
+      0.093
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 7275,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.625
+     ],
+     [
+      "limestone",
+      0.365
+     ],
+     [
+      "shale",
+      0.009
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 2838,
+    "sedimentary": 0.124,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.876
+     ],
+     [
+      "sandstone",
+      0.078
+     ],
+     [
+      "limestone",
+      0.041
+     ],
+     [
+      "shale",
+      0.005
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 3463,
+    "sedimentary": 0.0,
+    "gneiss_schist": 1.0,
+    "top": [
+     [
+      "gneiss",
+      0.945
+     ],
+     [
+      "schist",
+      0.054
+     ],
+     [
+      "sandstone",
+      0.0
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 7628,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.505
+     ],
+     [
+      "limestone",
+      0.488
+     ],
+     [
+      "shale",
+      0.006
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 4418,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.003,
+    "top": [
+     [
+      "granite",
+      0.997
+     ],
+     [
+      "schist",
+      0.003
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 8491,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.595
+     ],
+     [
+      "limestone",
+      0.393
+     ],
+     [
+      "shale",
+      0.012
+     ],
+     [
+      "oceanic basalt",
+      0.0
+     ]
+    ]
+   }
+  }
+ },
+ "world40k_s31337_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 3222,
+    "sedimentary": 0.02,
+    "gneiss_schist": 0.383,
+    "top": [
+     [
+      "granite",
+      0.592
+     ],
+     [
+      "gneiss",
+      0.28
+     ],
+     [
+      "schist",
+      0.102
+     ],
+     [
+      "sandstone",
+      0.019
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 6342,
+    "sedimentary": 0.014,
+    "gneiss_schist": 0.384,
+    "top": [
+     [
+      "granite",
+      0.593
+     ],
+     [
+      "gneiss",
+      0.331
+     ],
+     [
+      "schist",
+      0.053
+     ],
+     [
+      "oceanic basalt",
+      0.009
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 1563,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.306,
+    "top": [
+     [
+      "granite",
+      0.688
+     ],
+     [
+      "gneiss",
+      0.191
+     ],
+     [
+      "schist",
+      0.115
+     ],
+     [
+      "oceanic basalt",
+      0.006
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 924,
+    "sedimentary": 0.0,
+    "gneiss_schist": 1.0,
+    "top": [
+     [
+      "gneiss",
+      1.0
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 3278,
+    "sedimentary": 0.01,
+    "gneiss_schist": 0.982,
+    "top": [
+     [
+      "gneiss",
+      0.982
+     ],
+     [
+      "oceanic basalt",
+      0.008
+     ],
+     [
+      "sandstone",
+      0.007
+     ],
+     [
+      "shale",
+      0.002
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 6365,
+    "sedimentary": 0.001,
+    "gneiss_schist": 0.011,
+    "top": [
+     [
+      "granite",
+      0.984
+     ],
+     [
+      "schist",
+      0.011
+     ],
+     [
+      "oceanic basalt",
+      0.003
+     ],
+     [
+      "gneiss",
+      0.001
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 5175,
+    "sedimentary": 0.014,
+    "gneiss_schist": 0.543,
+    "top": [
+     [
+      "gneiss",
+      0.519
+     ],
+     [
+      "granite",
+      0.428
+     ],
+     [
+      "schist",
+      0.025
+     ],
+     [
+      "oceanic basalt",
+      0.014
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 3222,
+    "sedimentary": 0.995,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.976
+     ],
+     [
+      "shale",
+      0.019
+     ],
+     [
+      "oceanic basalt",
+      0.005
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 6342,
+    "sedimentary": 0.991,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.77
+     ],
+     [
+      "limestone",
+      0.127
+     ],
+     [
+      "shale",
+      0.095
+     ],
+     [
+      "oceanic basalt",
+      0.009
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 1563,
+    "sedimentary": 0.051,
+    "gneiss_schist": 0.095,
+    "top": [
+     [
+      "granite",
+      0.848
+     ],
+     [
+      "schist",
+      0.095
+     ],
+     [
+      "sandstone",
+      0.051
+     ],
+     [
+      "oceanic basalt",
+      0.006
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 924,
+    "sedimentary": 0.0,
+    "gneiss_schist": 1.0,
+    "top": [
+     [
+      "gneiss",
+      0.985
+     ],
+     [
+      "schist",
+      0.015
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 3278,
+    "sedimentary": 0.992,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.786
+     ],
+     [
+      "limestone",
+      0.153
+     ],
+     [
+      "shale",
+      0.054
+     ],
+     [
+      "oceanic basalt",
+      0.008
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 6365,
+    "sedimentary": 0.001,
+    "gneiss_schist": 0.011,
+    "top": [
+     [
+      "granite",
+      0.985
+     ],
+     [
+      "schist",
+      0.011
+     ],
+     [
+      "oceanic basalt",
+      0.003
+     ],
+     [
+      "shale",
+      0.001
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 5175,
+    "sedimentary": 0.986,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.777
+     ],
+     [
+      "limestone",
+      0.196
+     ],
+     [
+      "oceanic basalt",
+      0.014
+     ],
+     [
+      "shale",
+      0.013
+     ]
+    ]
+   }
+  }
+ },
+ "world40k_s4242_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 5349,
+    "sedimentary": 0.056,
+    "gneiss_schist": 0.62,
+    "top": [
+     [
+      "gneiss",
+      0.511
+     ],
+     [
+      "granite",
+      0.325
+     ],
+     [
+      "schist",
+      0.109
+     ],
+     [
+      "sandstone",
+      0.055
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 9685,
+    "sedimentary": 0.04,
+    "gneiss_schist": 0.593,
+    "top": [
+     [
+      "gneiss",
+      0.549
+     ],
+     [
+      "granite",
+      0.367
+     ],
+     [
+      "schist",
+      0.044
+     ],
+     [
+      "sandstone",
+      0.039
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 2791,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.699,
+    "top": [
+     [
+      "gneiss",
+      0.602
+     ],
+     [
+      "granite",
+      0.3
+     ],
+     [
+      "schist",
+      0.097
+     ],
+     [
+      "andesite",
+      0.0
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 4894,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.997,
+    "top": [
+     [
+      "gneiss",
+      0.997
+     ],
+     [
+      "tuff",
+      0.002
+     ],
+     [
+      "granite",
+      0.001
+     ],
+     [
+      "andesite",
+      0.0
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 13,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.231,
+    "top": [
+     [
+      "granite",
+      0.769
+     ],
+     [
+      "gneiss",
+      0.154
+     ],
+     [
+      "schist",
+      0.077
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 7790,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.998,
+    "top": [
+     [
+      "gneiss",
+      0.977
+     ],
+     [
+      "schist",
+      0.021
+     ],
+     [
+      "andesite",
+      0.001
+     ],
+     [
+      "tuff",
+      0.001
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 3103,
+    "sedimentary": 0.001,
+    "gneiss_schist": 0.02,
+    "top": [
+     [
+      "granite",
+      0.979
+     ],
+     [
+      "gneiss",
+      0.017
+     ],
+     [
+      "schist",
+      0.003
+     ],
+     [
+      "sandstone",
+      0.001
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 8544,
+    "sedimentary": 0.015,
+    "gneiss_schist": 0.565,
+    "top": [
+     [
+      "gneiss",
+      0.536
+     ],
+     [
+      "granite",
+      0.42
+     ],
+     [
+      "schist",
+      0.029
+     ],
+     [
+      "sandstone",
+      0.012
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 5349,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.915
+     ],
+     [
+      "shale",
+      0.085
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 9685,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.518
+     ],
+     [
+      "limestone",
+      0.478
+     ],
+     [
+      "shale",
+      0.004
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 2791,
+    "sedimentary": 0.166,
+    "gneiss_schist": 0.041,
+    "top": [
+     [
+      "granite",
+      0.792
+     ],
+     [
+      "sandstone",
+      0.118
+     ],
+     [
+      "schist",
+      0.041
+     ],
+     [
+      "limestone",
+      0.037
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 4894,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.997,
+    "top": [
+     [
+      "gneiss",
+      0.899
+     ],
+     [
+      "schist",
+      0.098
+     ],
+     [
+      "tuff",
+      0.002
+     ],
+     [
+      "granite",
+      0.001
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 13,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.077,
+    "top": [
+     [
+      "granite",
+      0.923
+     ],
+     [
+      "schist",
+      0.077
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 7790,
+    "sedimentary": 0.999,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.793
+     ],
+     [
+      "limestone",
+      0.203
+     ],
+     [
+      "shale",
+      0.003
+     ],
+     [
+      "andesite",
+      0.001
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 3103,
+    "sedimentary": 0.001,
+    "gneiss_schist": 0.003,
+    "top": [
+     [
+      "granite",
+      0.996
+     ],
+     [
+      "schist",
+      0.003
+     ],
+     [
+      "sandstone",
+      0.001
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 8544,
+    "sedimentary": 0.999,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.671
+     ],
+     [
+      "limestone",
+      0.317
+     ],
+     [
+      "shale",
+      0.011
+     ],
+     [
+      "andesite",
+      0.0
+     ]
+    ]
+   }
+  }
+ },
+ "world40k_s71077345_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 4802,
+    "sedimentary": 0.012,
+    "gneiss_schist": 0.743,
+    "top": [
+     [
+      "gneiss",
+      0.509
+     ],
+     [
+      "granite",
+      0.245
+     ],
+     [
+      "schist",
+      0.234
+     ],
+     [
+      "sandstone",
+      0.011
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 7860,
+    "sedimentary": 0.012,
+    "gneiss_schist": 0.81,
+    "top": [
+     [
+      "gneiss",
+      0.687
+     ],
+     [
+      "granite",
+      0.178
+     ],
+     [
+      "schist",
+      0.122
+     ],
+     [
+      "sandstone",
+      0.011
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 1899,
+    "sedimentary": 0.085,
+    "gneiss_schist": 0.833,
+    "top": [
+     [
+      "gneiss",
+      0.764
+     ],
+     [
+      "granite",
+      0.083
+     ],
+     [
+      "sandstone",
+      0.073
+     ],
+     [
+      "schist",
+      0.068
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 4292,
+    "sedimentary": 0.0,
+    "gneiss_schist": 1.0,
+    "top": [
+     [
+      "gneiss",
+      1.0
+     ],
+     [
+      "schist",
+      0.0
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 555,
+    "sedimentary": 0.0,
+    "gneiss_schist": 1.0,
+    "top": [
+     [
+      "gneiss",
+      0.939
+     ],
+     [
+      "schist",
+      0.061
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 11504,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.993,
+    "top": [
+     [
+      "gneiss",
+      0.907
+     ],
+     [
+      "schist",
+      0.086
+     ],
+     [
+      "granite",
+      0.007
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 3034,
+    "sedimentary": 0.001,
+    "gneiss_schist": 0.002,
+    "top": [
+     [
+      "granite",
+      0.997
+     ],
+     [
+      "schist",
+      0.002
+     ],
+     [
+      "shale",
+      0.001
+     ],
+     [
+      "sandstone",
+      0.0
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 8442,
+    "sedimentary": 0.008,
+    "gneiss_schist": 0.84,
+    "top": [
+     [
+      "gneiss",
+      0.818
+     ],
+     [
+      "granite",
+      0.151
+     ],
+     [
+      "schist",
+      0.023
+     ],
+     [
+      "sandstone",
+      0.008
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 4802,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.813
+     ],
+     [
+      "shale",
+      0.187
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 7860,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.538
+     ],
+     [
+      "sandstone",
+      0.455
+     ],
+     [
+      "shale",
+      0.007
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 1899,
+    "sedimentary": 0.121,
+    "gneiss_schist": 0.016,
+    "top": [
+     [
+      "granite",
+      0.864
+     ],
+     [
+      "sandstone",
+      0.073
+     ],
+     [
+      "limestone",
+      0.032
+     ],
+     [
+      "schist",
+      0.016
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 4292,
+    "sedimentary": 0.0,
+    "gneiss_schist": 1.0,
+    "top": [
+     [
+      "gneiss",
+      0.972
+     ],
+     [
+      "schist",
+      0.028
+     ]
+    ]
+   },
+   "plateau": {
+    "cells": 555,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.061,
+    "top": [
+     [
+      "granite",
+      0.939
+     ],
+     [
+      "schist",
+      0.061
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 11504,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.773
+     ],
+     [
+      "sandstone",
+      0.215
+     ],
+     [
+      "shale",
+      0.012
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 3034,
+    "sedimentary": 0.001,
+    "gneiss_schist": 0.002,
+    "top": [
+     [
+      "granite",
+      0.997
+     ],
+     [
+      "schist",
+      0.002
+     ],
+     [
+      "shale",
+      0.001
+     ],
+     [
+      "sandstone",
+      0.0
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 8442,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.755
+     ],
+     [
+      "sandstone",
+      0.235
+     ],
+     [
+      "shale",
+      0.01
+     ]
+    ]
+   }
+  }
+ },
+ "world40k_s810621_k1": {
+  "before": {
+   "foreland basin": {
+    "cells": 3354,
+    "sedimentary": 0.056,
+    "gneiss_schist": 0.382,
+    "top": [
+     [
+      "granite",
+      0.562
+     ],
+     [
+      "gneiss",
+      0.253
+     ],
+     [
+      "schist",
+      0.13
+     ],
+     [
+      "sandstone",
+      0.045
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 6696,
+    "sedimentary": 0.049,
+    "gneiss_schist": 0.4,
+    "top": [
+     [
+      "granite",
+      0.551
+     ],
+     [
+      "gneiss",
+      0.313
+     ],
+     [
+      "schist",
+      0.088
+     ],
+     [
+      "sandstone",
+      0.048
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 1582,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.558,
+    "top": [
+     [
+      "gneiss",
+      0.487
+     ],
+     [
+      "granite",
+      0.44
+     ],
+     [
+      "schist",
+      0.071
+     ],
+     [
+      "oceanic basalt",
+      0.002
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 1315,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.998,
+    "top": [
+     [
+      "gneiss",
+      0.998
+     ],
+     [
+      "granite",
+      0.002
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 4254,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.998,
+    "top": [
+     [
+      "gneiss",
+      0.99
+     ],
+     [
+      "schist",
+      0.008
+     ],
+     [
+      "granite",
+      0.002
+     ],
+     [
+      "oceanic basalt",
+      0.0
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 4857,
+    "sedimentary": 0.005,
+    "gneiss_schist": 0.006,
+    "top": [
+     [
+      "granite",
+      0.985
+     ],
+     [
+      "gneiss",
+      0.006
+     ],
+     [
+      "oceanic basalt",
+      0.004
+     ],
+     [
+      "shale",
+      0.004
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 11048,
+    "sedimentary": 0.04,
+    "gneiss_schist": 0.273,
+    "top": [
+     [
+      "granite",
+      0.681
+     ],
+     [
+      "gneiss",
+      0.244
+     ],
+     [
+      "sandstone",
+      0.034
+     ],
+     [
+      "schist",
+      0.029
+     ]
+    ]
+   }
+  },
+  "after": {
+   "foreland basin": {
+    "cells": 3354,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.964
+     ],
+     [
+      "shale",
+      0.036
+     ]
+    ]
+   },
+   "fold belt": {
+    "cells": 6696,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.493
+     ],
+     [
+      "limestone",
+      0.487
+     ],
+     [
+      "shale",
+      0.02
+     ]
+    ]
+   },
+   "basement arches": {
+    "cells": 1582,
+    "sedimentary": 0.114,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.884
+     ],
+     [
+      "sandstone",
+      0.111
+     ],
+     [
+      "shale",
+      0.004
+     ],
+     [
+      "oceanic basalt",
+      0.002
+     ]
+    ]
+   },
+   "collision core": {
+    "cells": 1315,
+    "sedimentary": 0.0,
+    "gneiss_schist": 0.998,
+    "top": [
+     [
+      "gneiss",
+      0.901
+     ],
+     [
+      "schist",
+      0.097
+     ],
+     [
+      "granite",
+      0.002
+     ]
+    ]
+   },
+   "retro": {
+    "cells": 4254,
+    "sedimentary": 1.0,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "sandstone",
+      0.941
+     ],
+     [
+      "limestone",
+      0.051
+     ],
+     [
+      "shale",
+      0.008
+     ],
+     [
+      "oceanic basalt",
+      0.0
+     ]
+    ]
+   },
+   "forearc": {
+    "cells": 4857,
+    "sedimentary": 0.005,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "granite",
+      0.991
+     ],
+     [
+      "oceanic basalt",
+      0.004
+     ],
+     [
+      "shale",
+      0.004
+     ],
+     [
+      "sandstone",
+      0.002
+     ]
+    ]
+   },
+   "internal zone": {
+    "cells": 11048,
+    "sedimentary": 0.994,
+    "gneiss_schist": 0.0,
+    "top": [
+     [
+      "limestone",
+      0.602
+     ],
+     [
+      "sandstone",
+      0.376
+     ],
+     [
+      "shale",
+      0.016
+     ],
+     [
+      "oceanic basalt",
+      0.006
+     ]
+    ]
+   }
+  }
+ }
+}

@@ -1143,6 +1143,29 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   quarter keep share, inside real belt windows' 224-1 006 m. The two fixes that need no ruling did not move it; three
   choices for the owner are in the KF README's section 4. Inside the crest, x16 is a smooth snowfield (BR-3, BR-6).
 
+### Belt lithology LB-4: the rock column reads the belt's zones in km (2026-12-13)
+
+- **What.** Owner Ruling KE (LD1, LD5). Where BR-2's belts are drawn (`tect.belt_zones` on and Ruling KF's gate open),
+  `cartalith_terrain::geology::build_geology` takes a collision's rock from the belt's zones in km (`GeologyInputs.belt`,
+  `BeltRock`, `belt_rock_zone`) instead of GF-1's band of `W_CORE` / `W_OROGEN` stress-blur cells: a collision's core
+  gneiss within `GNEISS_HALF_KM` (20 km) of the margin and schist to its edge; the fold belt, internal zone and retro
+  wedge, on any margin, the foreland column's competent member over shale (the contact `competent_km` below the
+  surface), limestone or sandstone by the patch (`foreland::ForelandColumn::carbonate`, the patch site within 30 degrees
+  of the equator); the foreland basin sandstone over shale; plateau, arches, forearc and arc keep GF-1's rules. Step 3's
+  cover in lows is barred only inside a collision core. The engine passes the zones (`Substrate.belt_rock`);
+  `cartalith_engine::belt_zone_map` is the harnesses' instrument. Same switch, no new key.
+- **Measured** (`cartalith-native/docs/evidence/mountain-belt-lb4-2026-12-13/README.md`; 3 200 km and the planet on five
+  seeds, the gate-open 800 and 1 600 km windows): LB-B5 passes on 13 of 13 (fold belt sedimentary 0.009-0.686 -> 0.991-1.000,
+  gneiss and schist 0 everywhere, up to 0.81 on the planet before; collision core gneiss and schist 0.818-1.000). LB-B7:
+  land share and hypsometry unchanged (p50 within 5 m, no land-sea flip), the switch-off arm's digests equal on 9 of 9,
+  Classic byte-identical (engine test), karst's B5 and B8 and the carve's B8 pass in both arms. LB-B6 by construction;
+  LB-B4 waits for BR-3. Generation time: no cost above the noise (paired runs). Two defects on the first sheets were
+  fixed before the commit: a straight limestone-sandstone contact at 30 degrees (now patch facies) and a granite bar
+  where the internal zone's nearest margin cell was an island arc's. 12 named mutants red.
+- **Seen, not fixed.** On planet 4242 an island's coast, gneiss before, erodes to the sea surface as cover and draws
+  cell steps at x16 (the renderer's coast-at-sea-level artefact the mountain row records; such coast cells fall
+  7 638 -> 6 436 over the 13 worlds). GF-1's own cover outside the belts still switches facies at one latitude.
+
 ### Belt lithology LB-1: the foreland column per margin segment (2026-12-13)
 
 - **What.** Owner Ruling KE (LD1-LD3). `cartalith_terrain::foreland`: the rock column a mountain belt and

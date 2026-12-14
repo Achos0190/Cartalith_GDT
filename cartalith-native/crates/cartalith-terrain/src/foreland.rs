@@ -114,6 +114,11 @@ pub struct ForelandColumn {
     pub detachment: Detachment,
     /// The dominant competent member's thickness, km (BR-3 reads it for the fold wavelength, 27 times it).
     pub competent_km: f64,
+    /// Whether the competent member is carbonate (limestone) rather than sandstone: the patch's site lies within
+    /// GF-1's `geology::CARBONATE_LAT_DEG` of the equator (study section 10.1's "carbonate where the latitude band
+    /// allows", read per patch as the salt band is, so a facies contact runs along patch edges, never along one
+    /// latitude). No draw: adding it moved no other attribute. LB-4's rock column reads it.
+    pub carbonate: bool,
 }
 
 /// The lattice's columns and rows: whole numbers of cells round and down the planet, the column count even so the
@@ -178,7 +183,8 @@ pub fn planet_lat_deg(y_km: f64) -> f64 {
 /// - the cover's thickness, uniform in [`THICK_COVER_KM`] or [`THIN_COVER_KM`];
 /// - the detachment: [`Detachment::Basement`] under [`BASEMENT_COVER_KM`], else salt with [`SALT_P_IN_BAND`] or
 ///   [`SALT_P_OUTSIDE`] by the latitude of the patch's site, else shale;
-/// - the competent member's thickness, uniform in [`COMPETENT_KM`].
+/// - the competent member's thickness, uniform in [`COMPETENT_KM`], and its facies: carbonate when the patch's site is
+///   within `geology::CARBONATE_LAT_DEG` of the equator.
 #[must_use]
 pub fn column_at(x_km: f64, y_km: f64, seed: i32) -> ForelandColumn {
     let (segment, i, j) = segment_at(x_km, y_km, seed);
@@ -199,7 +205,8 @@ pub fn column_at(x_km: f64, y_km: f64, seed: i32) -> ForelandColumn {
         Detachment::Shale
     };
     let competent_km = COMPETENT_KM.0 + (COMPETENT_KM.1 - COMPETENT_KM.0) * draw(4);
-    ForelandColumn { segment, thick, cover_km, detachment, competent_km }
+    let carbonate = lat < crate::geology::CARBONATE_LAT_DEG;
+    ForelandColumn { segment, thick, cover_km, detachment, competent_km, carbonate }
 }
 
 /// How sharply [`factors_at`] passes from one patch's column to the next, km^2: a site's weight is
@@ -354,6 +361,31 @@ mod tests {
         assert!((0.25..=0.35).contains(&share), "salt share {share:.3}");
         let in_band = band_salt as f64 / band as f64;
         assert!(in_band > 1.6 * share, "salt in the 10-35 degree band {in_band:.3} against {share:.3} overall");
+    }
+
+    /// Protects: LB-4's cover facies is the patch's, read at its site's latitude, never the point's: along 30 degrees,
+    /// round the planet, both facies occur (patches whose sites lie either side), so a contact follows patch edges and
+    /// never one latitude line; at 15 degrees every patch is carbonate and at 45 none (a patch spans some 4 degrees of
+    /// latitude, its jittered site within it); and a whole patch shares one facies. Five seeds. MUTATIONS: reading the
+    /// point's latitude (`planet_lat_deg(y_km)`) instead of the site's makes 30 degrees all sandstone (the straight
+    /// contact LB-4's first rock sheets showed); the comparison flipped (`>`) turns 15 and 45 red.
+    #[test]
+    fn the_cover_facies_is_the_patchs_and_follows_its_edges() {
+        for seed in [12345, 31337, 4242, 810621, 71077345] {
+            let y_at = |lat: f64| (90.0 - lat) / 180.0 * PLANET_H_KM;
+            let along = |lat: f64| (0..2_000).map(|k| column_at(k as f64 * 20.0, y_at(lat), seed)).collect::<Vec<_>>();
+            let at30 = along(30.0);
+            let lime = at30.iter().filter(|c| c.carbonate).count();
+            assert!(lime > 100 && lime < 1_900, "seed {seed}: {lime} of 2000 carbonate along 30 degrees");
+            assert!(along(15.0).iter().all(|c| c.carbonate), "seed {seed}: 15 degrees");
+            assert!(along(45.0).iter().all(|c| !c.carbonate), "seed {seed}: 45 degrees");
+            assert!(along(-15.0).iter().all(|c| c.carbonate), "seed {seed}: -15 degrees");
+            for w in at30.windows(2) {
+                if w[0].segment == w[1].segment {
+                    assert_eq!(w[0].carbonate, w[1].carbonate, "seed {seed}: one patch, one facies");
+                }
+            }
+        }
     }
 
     /// Protects: the blended view ([`factors_at`]) is within 0.3 km of the patch's own cover at its site (a tenth of
