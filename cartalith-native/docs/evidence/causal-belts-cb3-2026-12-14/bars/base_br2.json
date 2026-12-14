@@ -1,0 +1,922 @@
+{
+ "region3200_s12345_c0": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 9,
+   "width": 196.875,
+   "slope": 99.42252653173409,
+   "relief": 9786.904955467575,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region3200_s12345_f1": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 9,
+   "width": 196.875,
+   "slope": 125.4368909078411,
+   "relief": 12347.693948740609,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region3200_s31337_c0": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 169,
+   "width": 190.625,
+   "slope": 183.6380366714542,
+   "relief": 15523.335452425825,
+   "long_stations": 169,
+   "long_width": 190.625,
+   "long_slope": 183.6380366714542
+  }
+ },
+ "region3200_s31337_f1": {
+  "collision": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": NaN,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": NaN,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 169,
+   "width": 195.3125,
+   "slope": 202.61380899157584,
+   "relief": 18325.548629896533,
+   "long_stations": 169,
+   "long_width": 195.3125,
+   "long_slope": 202.61380899157584
+  }
+ },
+ "region3200_s4242_c0": {
+  "collision": {
+   "stations": 161,
+   "width": 162.5,
+   "slope": 106.78068668948416,
+   "relief": 8417.312703850186,
+   "long_stations": 161,
+   "long_width": 162.5,
+   "long_slope": 106.78068668948416
+  },
+  "classes": {
+   "0": 0,
+   "1": 55,
+   "2": 45,
+   "3": 27,
+   "4": 34,
+   "5": 0
+  },
+  "salt_slope": 104.33387700794742,
+  "shale_slope": 101.45281122436185,
+  "lbb2_salt_over_shale": 1.028398087236973,
+  "thick_width": 156.25,
+  "thin_width": 162.5,
+  "lbb3_thick_over_thin": 0.9615384615384616,
+  "basement_width": 172.65625,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region3200_s4242_f1": {
+  "collision": {
+   "stations": 161,
+   "width": 189.0625,
+   "slope": 78.59145295495775,
+   "relief": 7367.137194537999,
+   "long_stations": 161,
+   "long_width": 189.0625,
+   "long_slope": 78.59145295495775
+  },
+  "classes": {
+   "0": 0,
+   "1": 55,
+   "2": 45,
+   "3": 27,
+   "4": 34,
+   "5": 0
+  },
+  "salt_slope": 80.20033741196912,
+  "shale_slope": 86.61807006178924,
+  "lbb2_salt_over_shale": 0.9259076928723762,
+  "thick_width": 171.09375,
+  "thin_width": 168.75,
+  "lbb3_thick_over_thin": 1.0138888888888888,
+  "basement_width": 200.0,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region3200_s71077345_c0": {
+  "collision": {
+   "stations": 28,
+   "width": 248.4375,
+   "slope": 99.5635204496356,
+   "relief": 8265.855941412769,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 28,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": 99.5635204496356,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": 248.4375,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 161,
+   "width": 200.0,
+   "slope": 163.7777754582612,
+   "relief": 16133.933841862607,
+   "long_stations": 161,
+   "long_width": 200.0,
+   "long_slope": 163.7777754582612
+  }
+ },
+ "region3200_s71077345_f1": {
+  "collision": {
+   "stations": 28,
+   "width": 272.65625,
+   "slope": 64.24858439068925,
+   "relief": 8251.916726581296,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 28,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": 64.24858439068925,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": NaN,
+  "thin_width": 272.65625,
+  "lbb3_thick_over_thin": NaN,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 161,
+   "width": 198.4375,
+   "slope": 177.23084108056776,
+   "relief": 16474.53885134822,
+   "long_stations": 161,
+   "long_width": 198.4375,
+   "long_slope": 177.23084108056776
+  }
+ },
+ "region3200_s810621_c0": {
+  "collision": {
+   "stations": 202,
+   "width": 151.5625,
+   "slope": 73.22324616023238,
+   "relief": 5970.808110506289,
+   "long_stations": 202,
+   "long_width": 151.5625,
+   "long_slope": 73.22324616023238
+  },
+  "classes": {
+   "0": 87,
+   "1": 41,
+   "2": 18,
+   "3": 32,
+   "4": 24,
+   "5": 0
+  },
+  "salt_slope": 88.92885208522932,
+  "shale_slope": 60.8099228699591,
+  "lbb2_salt_over_shale": 1.462406921242147,
+  "thick_width": 156.25,
+  "thin_width": 150.0,
+  "lbb3_thick_over_thin": 1.0416666666666667,
+  "basement_width": 120.3125,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region3200_s810621_f1": {
+  "collision": {
+   "stations": 202,
+   "width": 170.3125,
+   "slope": 55.868444150354335,
+   "relief": 4940.460745886039,
+   "long_stations": 202,
+   "long_width": 170.3125,
+   "long_slope": 55.868444150354335
+  },
+  "classes": {
+   "0": 87,
+   "1": 41,
+   "2": 18,
+   "3": 32,
+   "4": 24,
+   "5": 0
+  },
+  "salt_slope": 48.189714009933695,
+  "shale_slope": 56.2375000673652,
+  "lbb2_salt_over_shale": 0.8568964472497657,
+  "thick_width": 192.1875,
+  "thin_width": 164.0625,
+  "lbb3_thick_over_thin": 1.1714285714285715,
+  "basement_width": 167.1875,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region800_s123456_c0": {
+  "collision": {
+   "stations": 32,
+   "width": 261.9140625,
+   "slope": 85.26377417560765,
+   "relief": 10868.923683960424,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 18,
+   "1": 14,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": 85.26377417560765,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": 60.15625,
+  "thin_width": 285.15625,
+  "lbb3_thick_over_thin": 0.21095890410958903,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "region800_s123456_f1": {
+  "collision": {
+   "stations": 32,
+   "width": 288.0859375,
+   "slope": 73.08979861545906,
+   "relief": 9978.179687353915,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  },
+  "classes": {
+   "0": 18,
+   "1": 14,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  },
+  "salt_slope": NaN,
+  "shale_slope": 73.08979861545906,
+  "lbb2_salt_over_shale": NaN,
+  "thick_width": 69.140625,
+  "thin_width": 306.8359375,
+  "lbb3_thick_over_thin": 0.22533418204964992,
+  "basement_width": NaN,
+  "subduction": {
+   "stations": 0,
+   "width": NaN,
+   "slope": NaN,
+   "relief": NaN,
+   "long_stations": 0,
+   "long_width": NaN,
+   "long_slope": NaN
+  }
+ },
+ "world40k_s12345_c0": {
+  "collision": {
+   "stations": 1408,
+   "width": 156.54296875,
+   "slope": 53.47240461781985,
+   "relief": 3777.797790554219,
+   "long_stations": 1382,
+   "long_width": 156.54296875,
+   "long_slope": 53.937771507063225
+  },
+  "classes": {
+   "0": 287,
+   "1": 520,
+   "2": 203,
+   "3": 200,
+   "4": 198,
+   "5": 0
+  },
+  "salt_slope": 41.11573062407957,
+  "shale_slope": 56.53466854967214,
+  "lbb2_salt_over_shale": 0.7272657942259751,
+  "thick_width": 176.11083984375,
+  "thin_width": 176.11083984375,
+  "lbb3_thick_over_thin": 1.0,
+  "basement_width": 136.97509765625,
+  "subduction": {
+   "stations": 1478,
+   "width": 156.54296875,
+   "slope": 192.34586121282965,
+   "relief": 14521.610525513788,
+   "long_stations": 1478,
+   "long_width": 156.54296875,
+   "long_slope": 192.34586121282965
+  }
+ },
+ "world40k_s12345_f1": {
+  "collision": {
+   "stations": 1408,
+   "width": 176.11083984375,
+   "slope": 40.46322259451149,
+   "relief": 3210.756804137646,
+   "long_stations": 1382,
+   "long_width": 176.11083984375,
+   "long_slope": 41.114614609038966
+  },
+  "classes": {
+   "0": 287,
+   "1": 520,
+   "2": 203,
+   "3": 200,
+   "4": 198,
+   "5": 0
+  },
+  "salt_slope": 27.723146477195716,
+  "shale_slope": 44.565605963463845,
+  "lbb2_salt_over_shale": 0.6220749359926564,
+  "thick_width": 176.11083984375,
+  "thin_width": 176.11083984375,
+  "lbb3_thick_over_thin": 1.0,
+  "basement_width": 136.97509765625,
+  "subduction": {
+   "stations": 1478,
+   "width": 176.11083984375,
+   "slope": 152.8100453343494,
+   "relief": 12931.404566539206,
+   "long_stations": 1478,
+   "long_width": 176.11083984375,
+   "long_slope": 152.8100453343494
+  }
+ },
+ "world40k_s31337_c0": {
+  "collision": {
+   "stations": 522,
+   "width": 215.24658203125,
+   "slope": 61.07262688511605,
+   "relief": 6335.519682168485,
+   "long_stations": 522,
+   "long_width": 215.24658203125,
+   "long_slope": 61.07262688511605
+  },
+  "classes": {
+   "0": 146,
+   "1": 236,
+   "2": 71,
+   "3": 35,
+   "4": 34,
+   "5": 0
+  },
+  "salt_slope": 56.92658209426703,
+  "shale_slope": 62.06933208648907,
+  "lbb2_salt_over_shale": 0.9171450727864127,
+  "thick_width": 215.24658203125,
+  "thin_width": 195.6787109375,
+  "lbb3_thick_over_thin": 1.1,
+  "basement_width": 176.11083984375,
+  "subduction": {
+   "stations": 1601,
+   "width": 136.97509765625,
+   "slope": 121.94823420130209,
+   "relief": 7964.827327472708,
+   "long_stations": 1601,
+   "long_width": 136.97509765625,
+   "long_slope": 121.94823420130209
+  }
+ },
+ "world40k_s31337_f1": {
+  "collision": {
+   "stations": 522,
+   "width": 234.814453125,
+   "slope": 32.52300403577446,
+   "relief": 4091.344212822897,
+   "long_stations": 522,
+   "long_width": 234.814453125,
+   "long_slope": 32.52300403577446
+  },
+  "classes": {
+   "0": 146,
+   "1": 236,
+   "2": 71,
+   "3": 35,
+   "4": 34,
+   "5": 0
+  },
+  "salt_slope": 16.876209258090114,
+  "shale_slope": 34.53841099909318,
+  "lbb2_salt_over_shale": 0.4886214730183506,
+  "thick_width": 234.814453125,
+  "thin_width": 234.814453125,
+  "lbb3_thick_over_thin": 1.0,
+  "basement_width": 195.6787109375,
+  "subduction": {
+   "stations": 1601,
+   "width": 136.97509765625,
+   "slope": 89.06714350537638,
+   "relief": 5970.996643176781,
+   "long_stations": 1601,
+   "long_width": 136.97509765625,
+   "long_slope": 89.06714350537638
+  }
+ },
+ "world40k_s4242_c0": {
+  "collision": {
+   "stations": 1682,
+   "width": 136.97509765625,
+   "slope": 50.16981634875489,
+   "relief": 2740.733490663198,
+   "long_stations": 1682,
+   "long_width": 136.97509765625,
+   "long_slope": 50.16981634875489
+  },
+  "classes": {
+   "0": 316,
+   "1": 523,
+   "2": 273,
+   "3": 328,
+   "4": 242,
+   "5": 0
+  },
+  "salt_slope": 38.783467376520534,
+  "shale_slope": 59.56489551727356,
+  "lbb2_salt_over_shale": 0.651112824755539,
+  "thick_width": 136.97509765625,
+  "thin_width": 136.97509765625,
+  "lbb3_thick_over_thin": 1.0,
+  "basement_width": 117.4072265625,
+  "subduction": {
+   "stations": 834,
+   "width": 156.54296875,
+   "slope": 186.21870971058172,
+   "relief": 14759.04587119766,
+   "long_stations": 834,
+   "long_width": 156.54296875,
+   "long_slope": 186.21870971058172
+  }
+ },
+ "world40k_s4242_f1": {
+  "collision": {
+   "stations": 1682,
+   "width": 156.54296875,
+   "slope": 34.836719960634795,
+   "relief": 2099.1035832365615,
+   "long_stations": 1682,
+   "long_width": 156.54296875,
+   "long_slope": 34.836719960634795
+  },
+  "classes": {
+   "0": 316,
+   "1": 523,
+   "2": 273,
+   "3": 328,
+   "4": 242,
+   "5": 0
+  },
+  "salt_slope": 23.696837587370087,
+  "shale_slope": 39.31429077482895,
+  "lbb2_salt_over_shale": 0.6027537854642423,
+  "thick_width": 156.54296875,
+  "thin_width": 156.54296875,
+  "lbb3_thick_over_thin": 1.0,
+  "basement_width": 117.4072265625,
+  "subduction": {
+   "stations": 834,
+   "width": 176.11083984375,
+   "slope": 158.1400096087184,
+   "relief": 13482.110313502046,
+   "long_stations": 834,
+   "long_width": 176.11083984375,
+   "long_slope": 158.1400096087184
+  }
+ },
+ "world40k_s71077345_c0": {
+  "collision": {
+   "stations": 1608,
+   "width": 176.11083984375,
+   "slope": 48.20397484359633,
+   "relief": 3840.30128744839,
+   "long_stations": 1572,
+   "long_width": 176.11083984375,
+   "long_slope": 48.440393667453634
+  },
+  "classes": {
+   "0": 225,
+   "1": 459,
+   "2": 423,
+   "3": 300,
+   "4": 201,
+   "5": 0
+  },
+  "salt_slope": 38.93047966070552,
+  "shale_slope": 61.58029119536806,
+  "lbb2_salt_over_shale": 0.632190574370551,
+  "thick_width": 176.11083984375,
+  "thin_width": 176.11083984375,
+  "lbb3_thick_over_thin": 1.0,
+  "basement_width": 58.70361328125,
+  "subduction": {
+   "stations": 599,
+   "width": 176.11083984375,
+   "slope": 180.0020866125444,
+   "relief": 15570.989418013418,
+   "long_stations": 599,
+   "long_width": 176.11083984375,
+   "long_slope": 180.0020866125444
+  }
+ },
+ "world40k_s71077345_f1": {
+  "collision": {
+   "stations": 1608,
+   "width": 136.97509765625,
+   "slope": 29.07975137091586,
+   "relief": 2340.5672156914356,
+   "long_stations": 1572,
+   "long_width": 136.97509765625,
+   "long_slope": 29.16820795856487
+  },
+  "classes": {
+   "0": 225,
+   "1": 459,
+   "2": 423,
+   "3": 300,
+   "4": 201,
+   "5": 0
+  },
+  "salt_slope": 22.469805966167815,
+  "shale_slope": 39.763040452832584,
+  "lbb2_salt_over_shale": 0.5650927522210426,
+  "thick_width": 156.54296875,
+  "thin_width": 156.54296875,
+  "lbb3_thick_over_thin": 1.0,
+  "basement_width": 58.70361328125,
+  "subduction": {
+   "stations": 599,
+   "width": 176.11083984375,
+   "slope": 134.412936103033,
+   "relief": 12536.40607373914,
+   "long_stations": 599,
+   "long_width": 176.11083984375,
+   "long_slope": 134.412936103033
+  }
+ },
+ "world40k_s810621_c0": {
+  "collision": {
+   "stations": 576,
+   "width": 176.11083984375,
+   "slope": 69.33617212743235,
+   "relief": 6493.648714052664,
+   "long_stations": 576,
+   "long_width": 176.11083984375,
+   "long_slope": 69.33617212743235
+  },
+  "classes": {
+   "0": 197,
+   "1": 137,
+   "2": 40,
+   "3": 115,
+   "4": 87,
+   "5": 0
+  },
+  "salt_slope": 60.51341425018991,
+  "shale_slope": 70.58843306028803,
+  "lbb2_salt_over_shale": 0.8572709667390794,
+  "thick_width": 176.11083984375,
+  "thin_width": 195.6787109375,
+  "lbb3_thick_over_thin": 0.9,
+  "basement_width": 156.54296875,
+  "subduction": {
+   "stations": 1132,
+   "width": 136.97509765625,
+   "slope": 176.6353155047376,
+   "relief": 11958.47419308752,
+   "long_stations": 1132,
+   "long_width": 136.97509765625,
+   "long_slope": 176.6353155047376
+  }
+ },
+ "world40k_s810621_f1": {
+  "collision": {
+   "stations": 576,
+   "width": 176.11083984375,
+   "slope": 42.43947377578948,
+   "relief": 4084.310185848408,
+   "long_stations": 576,
+   "long_width": 176.11083984375,
+   "long_slope": 42.43947377578948
+  },
+  "classes": {
+   "0": 197,
+   "1": 137,
+   "2": 40,
+   "3": 115,
+   "4": 87,
+   "5": 0
+  },
+  "salt_slope": 23.678811143823694,
+  "shale_slope": 45.05958290272457,
+  "lbb2_salt_over_shale": 0.5255000072890584,
+  "thick_width": 195.6787109375,
+  "thin_width": 176.11083984375,
+  "lbb3_thick_over_thin": 1.1111111111111112,
+  "basement_width": 156.54296875,
+  "subduction": {
+   "stations": 1132,
+   "width": 136.97509765625,
+   "slope": 142.5254752779249,
+   "relief": 9642.254910878513,
+   "long_stations": 1132,
+   "long_width": 136.97509765625,
+   "long_slope": 142.5254752779249
+  }
+ },
+ "pooled_region3200_c0_collision": {
+  "stations": 391,
+  "width": 156.25,
+  "slope": 93.2326470803678,
+  "lbb2": 1.2770072690086258,
+  "lbb3": 1.0,
+  "classes": {
+   "0": 115,
+   "1": 96,
+   "2": 63,
+   "3": 59,
+   "4": 58,
+   "5": 0
+  }
+ },
+ "pooled_region3200_c0_subduction": {
+  "stations": 339,
+  "width": 198.4375,
+  "slope": 168.02726660634437,
+  "lbb2": NaN,
+  "lbb3": NaN,
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ },
+ "pooled_region3200_f1_collision": {
+  "stations": 391,
+  "width": 179.6875,
+  "slope": 64.36043120250942,
+  "lbb2": 1.0206027119603478,
+  "lbb3": 1.0360360360360361,
+  "classes": {
+   "0": 115,
+   "1": 96,
+   "2": 63,
+   "3": 59,
+   "4": 58,
+   "5": 0
+  }
+ },
+ "pooled_region3200_f1_subduction": {
+  "stations": 339,
+  "width": 198.4375,
+  "slope": 189.31234897329696,
+  "lbb2": NaN,
+  "lbb3": NaN,
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ },
+ "pooled_region800_c0_collision": {
+  "stations": 32,
+  "width": 261.9140625,
+  "slope": 85.26377417560765,
+  "lbb2": NaN,
+  "lbb3": 0.21095890410958903,
+  "classes": {
+   "0": 18,
+   "1": 14,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ },
+ "pooled_region800_f1_collision": {
+  "stations": 32,
+  "width": 288.0859375,
+  "slope": 73.08979861545906,
+  "lbb2": NaN,
+  "lbb3": 0.22533418204964992,
+  "classes": {
+   "0": 18,
+   "1": 14,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ },
+ "pooled_world40k_c0_collision": {
+  "stations": 5796,
+  "width": 156.54296875,
+  "slope": 54.55506113932722,
+  "lbb2": 0.6706568899252007,
+  "lbb3": 1.0,
+  "classes": {
+   "0": 1171,
+   "1": 1875,
+   "2": 1010,
+   "3": 978,
+   "4": 762,
+   "5": 0
+  }
+ },
+ "pooled_world40k_c0_subduction": {
+  "stations": 5644,
+  "width": 156.54296875,
+  "slope": 167.7829226247979,
+  "lbb2": NaN,
+  "lbb3": NaN,
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ },
+ "pooled_world40k_f1_collision": {
+  "stations": 5796,
+  "width": 176.11083984375,
+  "slope": 34.1720232586146,
+  "lbb2": 0.5731590162845615,
+  "lbb3": 1.0,
+  "classes": {
+   "0": 1171,
+   "1": 1875,
+   "2": 1010,
+   "3": 978,
+   "4": 762,
+   "5": 0
+  }
+ },
+ "pooled_world40k_f1_subduction": {
+  "stations": 5644,
+  "width": 156.54296875,
+  "slope": 132.59002968798285,
+  "lbb2": NaN,
+  "lbb3": NaN,
+  "classes": {
+   "0": 0,
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0
+  }
+ }
+}

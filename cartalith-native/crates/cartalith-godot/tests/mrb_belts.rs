@@ -114,7 +114,7 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     // other arm stays the world it was measured as.
     p.tect.belt_folds = matches!(arm.split('+').next(), Some("f1" | "c0"));
     // The causal belt pipeline (`tect.belt_causal`, off in `params::defaults` until CB-9): only `c0` runs it, as far as
-    // it is built (CB-0's relief by zone, CB-2's envelope in metres).
+    // it is built (CB-0's relief by zone, CB-2's envelope in metres, CB-3's levelling before it and the planet unit anchor).
     p.tect.belt_causal = arm.split('+').next() == Some("c0");
     for suffix in parts {
         match suffix {
@@ -472,7 +472,7 @@ fn measure_multi_ridge_belts() {
                     // CB-2's bars: the envelope `E` in metres as the engine joined it (`cartalith_engine::belt_envelope`;
                     // absent without the causal switch or where no belt was drawn), and each margin as drawn (bar CB-C2
                     // (a): convergence against crest; bar CB-C4 (b): the summit and `L_s` per pair).
-                    if let Some((env, lines)) = cartalith_engine::belt_envelope(&p) {
+                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, .. }) = cartalith_engine::belt_envelope(&p) {
                         std::fs::write(dir.join(format!("{stem}.env.f32")), f32s(&env)).expect("dump envelope");
                         for l in &lines {
                             println!(
@@ -639,8 +639,9 @@ fn measure_multi_ridge_belts() {
 
 /// Ruling KF's reading of a generated world (`cartalith_terrain::belt::window_reading`) and `belt::belts_on`'s decision,
 /// rebuilt from the world's own substrate outputs (plate map, stress, crust, margin types; the plates from
-/// `window_plates`, as the engine lays them out) exactly as `tectonic_substrate` builds the gate's inputs. `None` off a
-/// planet frame (no window and no world map) or without World Structure.
+/// `window_plates`, as the engine lays them out) exactly as `tectonic_substrate` builds the gate's inputs, the peak
+/// included (`cartalith_engine::gate_peak_m`: the map's own anchor under CB-3's planet anchor). `None` off a planet frame
+/// (no window and no world map) or without World Structure.
 fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(cartalith_terrain::belt::WindowReading, bool)> {
     if !p.world_structure.enabled || !(p.world || p.tect.planet_window) {
         return None;
@@ -668,7 +669,7 @@ fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(car
         crust: &ws.crust_field,
         boundary_type: &ws.boundary_type,
         stress: &ws.stress_field,
-        peak_m: p.peak_m,
+        peak_m: cartalith_engine::gate_peak_m(p),
         trench_k,
         folds: p.tect.belt_folds,
         causal: None,

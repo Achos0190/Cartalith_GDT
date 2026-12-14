@@ -1,0 +1,17 @@
+
+running 1 test
+COAST region800 s123456 f1: land 0.3043, height digest 0x2d1fd59bf5f60933 | generate 6868 ms
+COAST region800 s123456 c0: land 0.3023, height digest 0x5a9baf035efb73ee | generate 6916 ms
+COAST region800 s123456 f1: land 0.3043, height digest 0x2d1fd59bf5f60933 | generate 6477 ms
+COAST region800 s123456 c0: land 0.3023, height digest 0x5a9baf035efb73ee | generate 6501 ms
+COAST region800 s123456 f1: land 0.3043, height digest 0x2d1fd59bf5f60933 | generate 6250 ms
+COAST region800 s123456 c0: land 0.3023, height digest 0x5a9baf035efb73ee | generate 6320 ms
+COAST region800 s123456 f1: land 0.3043, height digest 0x2d1fd59bf5f60933 | generate 6260 ms
+COAST region800 s123456 c0: land 0.3023, height digest 0x5a9baf035efb73ee | generate 6221 ms
+COAST region800 s123456 f1: land 0.3043, height digest 0x2d1fd59bf5f60933 | generate 5998 ms
+test measure_coast_detail has been running for over 60 seconds
+COAST region800 s123456 c0: land 0.3023, height digest 0x5a9baf035efb73ee | generate 6477 ms
+test measure_coast_detail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 65.00s
+

@@ -692,7 +692,8 @@ fn measure_lowland_remap_il() {
 /// the velocity, hillslope and coastal passes, basin routing and integrated drainage, `nocrater` / `novolc` / `nocaldera`
 /// no impact craters, no volcanoes, no caldera, supervolcano or maar kinds, `noero` / `nodep` no stream-power
 /// iterations, or no deposition in them, `earth` makes the world the New World
-/// dialog's Earth-like World Structure archetype (put it before `nobelt` / `belt`). An unknown name panics, so a typo
+/// dialog's Earth-like World Structure archetype (put it before `nobelt` / `belt`), `causal` turns `tect.belt_causal` on
+/// (the causal belt pipeline, CB-3's section 11.6 arm; after `earth`). An unknown name panics, so a typo
 /// never measures the default world under a wrong label.
 fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
     let mut parts = spec.split('/');
@@ -733,6 +734,9 @@ fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
                 p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
                 cartalith_engine::apply_world_structure_derivation(p);
             }
+            // The causal belt pipeline as far as it is built (`tect.belt_causal`, off in `params::defaults` until CB-9,
+            // owner Ruling KM O4): `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.6's switch-on arm. Put it after `earth`.
+            "causal" => p.tect.belt_causal = true,
             other => panic!("unknown arm change {other}"),
         }
     }
@@ -762,8 +766,13 @@ fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
 /// 0-0.5, full) and by height change. Run: `cargo test --release -p cartalith-godot --lib -- --ignored measure_frozen_ki
 /// --nocapture --test-threads=1`.
 ///
+/// `SPLIT` rows (CB-3, `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.6), per arm, only when an arm carries `causal` and
+/// draws a causal belt: the peak, the highest land, and the median metres of land with no belt and of belt land, split
+/// on that arm's envelope (`E` of 1 m or more is belt), with the belt's share of land.
+///
 /// Protects: nothing: an `#[ignore]`d measurement that asserts nothing, the input of
-/// `docs/evidence/frozen-heights-ki-2026-12-13/`. A regression shows only as a changed table.
+/// `docs/evidence/frozen-heights-ki-2026-12-13/` and `docs/evidence/causal-belts-cb3-2026-12-14/`. A regression shows
+/// only as a changed table.
 #[test]
 #[ignore]
 fn measure_frozen_ki() {
@@ -807,6 +816,11 @@ fn measure_frozen_ki() {
             let land_of = |a: &World, m: &[f64]| -> Vec<bool> { (0..n).map(|i| a.1.water_bodies[i] == 0 && m[i] > 0.0).collect() };
             let ii_w = &arms[ii_i].1;
             let ii_land = land_of(ii_w, &m_ii);
+            // `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.6 (CB-3): the land split into belt (`E` of 1 m or more) and no
+            // belt, by the envelope of the first arm carrying `causal` (`cartalith_engine::belt_envelope`); absent when
+            // no such arm draws a causal belt, and then no `SPLIT` row is printed (never a split against nothing).
+            let env: Option<Vec<f32>> =
+                arms.iter().find(|a| a.0.split('/').any(|c| c == "causal")).and_then(|a| cartalith_engine::belt_envelope(&a.1 .3)).map(|b| b.env_m);
             for (spec, a) in &arms {
                 let (ws, civ, _, p) = a;
                 let m = metres(a);
@@ -879,6 +893,25 @@ fn measure_frozen_ki() {
                     sl.len(),
                     bands.join(" "),
                 );
+                // Section 11.6's split (CB-3): the highest land (Ruling IE's summit), and the median of land with no belt
+                // and of the belt's land, with the share of land the belt covers; every arm split on the same cells.
+                if let Some(e) = &env {
+                    let top = (0..n).filter(|&i| land[i]).map(|i| m[i]).fold(f64::NAN, f64::max);
+                    let med_of = |belt: bool| {
+                        let mut v: Vec<f64> = (0..n).filter(|&i| land[i] && (e[i] >= 1.0) == belt).map(|i| m[i]).collect();
+                        v.sort_by(f64::total_cmp);
+                        (v.get(v.len() / 2).copied(), v.len())
+                    };
+                    let ((plain, np), (belt, nb)) = (med_of(false), med_of(true));
+                    let show = |v: Option<f64>| v.map_or("-".to_string(), |v| format!("{v:.0}"));
+                    println!(
+                        "SPLIT seed {seed} km {width} arm {spec}: peak {:.0} top {top:.0} | no-belt median_m {} (n {np}) | belt median_m {} (n {nb}) belt share of land {:.3}",
+                        p.peak_m,
+                        show(plain),
+                        show(belt),
+                        nb as f64 / (np + nb).max(1) as f64
+                    );
+                }
                 if std::ptr::eq(a, ii_w) {
                     continue;
                 }

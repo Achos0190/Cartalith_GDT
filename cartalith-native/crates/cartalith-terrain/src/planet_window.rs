@@ -287,8 +287,10 @@ impl WarpLattice {
 
 /// The planet's plate map on the planet grid ([`PLANET_GW`] x [`PLANET_GH`], x wrapped), with the planet's warp:
 /// `assign_plates` over `compute_warp`'s world branch, exactly as [`window_centre`] has always laid it out (moved here
-/// unchanged on 2026-12-14 so [`planet_margins`] reads the same map). `planet` is in planet cells.
-fn planet_plate_map(planet: &[Plate], seed: i32, warp: f64) -> Vec<u16> {
+/// unchanged on 2026-12-14 so [`planet_margins`] reads the same map; public since CB-3, whose world unit anchor reads
+/// the planet's closing speeds off it, `cartalith_engine::derived_peak_m`). `planet` is in planet cells.
+#[must_use]
+pub fn planet_plate_map(planet: &[Plate], seed: i32, warp: f64) -> Vec<u16> {
     let (gw, gh) = (PLANET_GW, PLANET_GH);
     let grid_warp = compute_warp(gw, gh, seed, warp, true);
     let (wx, wy) = match &grid_warp {

@@ -1,0 +1,19 @@
+# cb3_he_probe (probe/cb3_he_probe.rs pasted into cartalith-engine's `mod tests`, run once in debug, removed), 2026-12-14.
+# 3 200 km windows, World Structure (derived), peak_m 4 000 m (WorldParams::defaults; not the anchor), seed 123456 at
+# 160 x 102 cells, the rest at 320 x 204. Belt = E over 1 km on land; plain = E under 1 m, land on the ground.
+# Medians in metres: S0 = normalize(raw0) above the coast; under = the same without the stamps under the zones;
+# L = the levelled ground; E = the envelope; h = the finished world; h-E = what the belt stands on.
+# Arms: ii = Rulings IH and II; il+ki = Rulings IL and KI on top (the app's levelling); app = il+ki with the orogen relief
+# and Ruling DB's higher ceiling (the app's relief).
+PROBE s123456 ii: belt n 591 | S0 1126 under 1278 L 534 E 1967 h 2453 h-E 513 | plain S0 1036 L 379 h 379 | peak 4000
+PROBE s123456 il+ki: belt n 591 | S0 1126 under 1278 L 718 E 1967 h 2631 h-E 684 | plain S0 1036 L 546 h 532 | peak 4000
+PROBE s123456 app: belt n 591 | S0 1126 under 1278 L 718 E 1967 h 1927 h-E -20 | plain S0 1036 L 546 h 526 | peak 4000
+PROBE s4242 ii: belt n 3392 | S0 2618 under 2686 L 1636 E 2246 h 3834 h-E 939 | plain S0 1064 L 222 h 222 | peak 4000
+PROBE s4242 il+ki: belt n 3392 | S0 2618 under 2686 L 1896 E 2246 h 3973 h-E 1045 | plain S0 1064 L 432 h 419 | peak 4000
+PROBE s4242 app: belt n 3348 | S0 2637 under 2693 L 1910 E 2282 h 3608 h-E 1277 | plain S0 1064 L 432 h 428 | peak 4000
+PROBE s810621 ii: belt n 2805 | S0 1789 under 1820 L 1043 E 2164 h 3266 h-E 938 | plain S0 880 L 306 h 304 | peak 4000
+PROBE s810621 il+ki: belt n 2805 | S0 1789 under 1820 L 1237 E 2164 h 3436 h-E 1098 | plain S0 880 L 449 h 448 | peak 4000
+PROBE s810621 app: belt n 2803 | S0 1790 under 1820 L 1237 E 2163 h 2868 h-E 740 | plain S0 880 L 449 h 451 | peak 4000
+PROBE s31337 ii: belt n 3128 | S0 915 under 1293 L 714 E 2695 h 3557 h-E 366 | plain S0 925 L 373 h 370 | peak 4000
+PROBE s31337 il+ki: belt n 3122 | S0 917 under 1295 L 860 E 2695 h 3633 h-E 444 | plain S0 925 L 511 h 494 | peak 4000
+PROBE s31337 app: belt n 3128 | S0 915 under 1293 L 859 E 2698 h 2808 h-E 59 | plain S0 925 L 511 h 494 | peak 4000

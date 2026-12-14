@@ -1284,7 +1284,7 @@ Off-device fixes for the shell faults the 6T pass of 2026-12-14 found (`cartalit
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
-### Mountain belts, causal pipeline: CB-0, CB-1 and CB-2 built, the switch off (Rulings KK and KM, 2026-12-14)
+### Mountain belts, causal pipeline: CB-0 to CB-3 built, the switch off (Rulings KK and KM, 2026-12-14)
 
 - **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch; the design is
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
@@ -1348,10 +1348,38 @@ Off-device fixes for the shell faults the 6T pass of 2026-12-14 found (`cartalit
   21 named mutants, 20 red; `ground_unused` (the engine wiring of the ground) survives, unguarded at the engine level
   (README section 8). Section 11.2 item 1's world anchor (`peak_m` at the planet's width) is left
   to CB-3 with the levelling.
+- **CB-3, built (the levelling before the envelope, the planet unit anchor).** With the switch on and a causal belt
+  drawn, the ground under it (`belt::ground_field`: `S0` without the stamps under the zones) is levelled with the
+  world's own hypsometry switches and no belt protection (the engine's `level_land`, one body for both sites), then
+  `belt::join_envelope` adds `E` in metres, and the old remap site is skipped. The world's sea level is still solved
+  after the volcanoes (section 11.8's fallback: keeping `S0`'s failed B13a, +0.0101 on 3 200 km 31337). Where
+  `causal_anchor` holds, `derived_peak_m` reads the planet's collision energy at the planet's width, one anchor per
+  seed; Ruling KF's gate reads the map's own (`gate_peak_m`), since the planet's shut it on 800 km 123456. Measured
+  (`cartalith-native/docs/evidence/causal-belts-cb3-2026-12-14/README.md`; 3 200 km five seeds, 800 km 123456, the
+  planet five), f1 / CB-2 -> CB-3:
+  - the switch-off arm bit-identical (`mrb_belts` heights 11 of 11, `coast_detail` digests 18 of 18);
+  - passing: B13a everywhere (within 0.0040); B13c at 800 km (1 260 m, inside the re-derived real 314-3 073 m) and on
+    3 of 4 belt-centred 3 200 km windows; the belt land less `E` halves on the planet (3.0-4.7 -> 0.7-1.8 km);
+    planet CB-S2 3 of 5, B7 50 m/km; B4 5 of 5;
+  - **failing, with numbers:** CB-S2 0 of 5 at 3 200 km (0.74-0.84, 31337 0.31); B7 105 m/km at 3 200 km and
+    131 at 800 km; B10 2 of 5 and B11 2 of 5 (planets 12345 and 71077345: 18 % of land above 2 km); B13b 1 of 5 at
+    3 200 km and on the planet, +139 % at 800 km (plains above the belt-free world's: the anchor at 800 km, and,
+    inferred, `S0` normalised on its own range carried into metres by Ruling IL's share); 31337's high bare north
+    edge higher (rows 0-100 median 1 495 -> 1 908 m: the remap's fixed top is now that edge); section 11.6's Ruling KI
+    guide 29 % at 3 200 km; and section 11.8's anchor kill trips (frozen land at 800 km 12.7 -> 20.2 % where the
+    gate is shut and the stamps scale with the planet's anchor), not reverted: the owner's choice (O3);
+  - the ground under the belts is not low in `S0` (1.7-2.5 times the plains' height on two seeds), so the levelled
+    ground under a belt stays at 1.2-1.9 km at a 4 km peak (README section 5);
+  - frames: 800 km now draws its belt, without CB-2's crest snowfield, but **worse at x16** (smooth crest under the
+    texture); 31337's drowned fold strips gone; planet 12345's thin crest on a broad pale highland;
+  - item 4, the type-end plunge (31337's margin 8-13, 120 m mean crest against a 3 516 m aim): typing the margin on
+    the planet, not small; recorded.
+  21 named mutants, 21 red, CB-2's survivor `ground_unused` among them (README section 8). `par_test.py`: 7 452
+  passed, 0 failed, 230 ignored, 81 binaries.
 - **Also.** BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
   `br4-drainage`; it and BR-5 are replaced by this design.
-- **Next.** CB-3, the levelling moved before the envelope (`OUTSTANDING_WORK.md`, the mountain-belt row), which is
-  what CB-2's height bars wait on.
+- **Next.** The owner's choices CB-3 leaves (`OUTSTANDING_WORK.md`, the mountain-belt row): the anchor (O3), and the
+  ground's scale under a belt (the north edge, B13b, the ground under the belts); then CB-4.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

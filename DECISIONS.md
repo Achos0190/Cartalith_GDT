@@ -1163,6 +1163,28 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   until then the ground under the envelope is unlevelled and the height bars CB-S2, B7, B10 and B11 fail
   (`cartalith-native/docs/evidence/causal-belts-cb2-2026-12-14/README.md`). Keys named: `tect.belt_causal` (hidden;
   off in the app and in the parity defaults).
+- 2026-12-14 - **CB-3, the levelling before the causal belt's envelope and the planet unit anchor, built behind
+  the same switch** (owner Rulings KJ, KK item 2, KM and KN; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1 stage 3,
+  11.2 item 1, 11.5, 11.6 and 11.8). With the switch on and a causal belt drawn:
+  - the ground under the envelope (`belt::ground_field`: `S0` without the stamps under the zones) is levelled with
+    the world's own hypsometry switches and no belt protection (the engine's `level_land`, the one body both sites
+    call), and only then does the envelope join in metres; the old remap site is skipped, so nothing levels the belt;
+  - the world's sea level is solved after the volcanoes as before, not kept from `S0`: kept, it left a rim of low land
+    round the coasts (+0.010 of the map on 3 200 km 31337), over bar B13a, and section 11.8's fallback is taken; the
+    ground stays fitted to `S0`'s level (the level moves by metres, and re-fitting would mean levelling after the
+    volcanoes);
+  - the world's `peak_m` (`derived_peak_m`, where `causal_anchor` holds) is the peak law at the planet's collision
+    energy and the planet's 40 075 km, so one seed has one anchor in every window; Ruling KF's gate still reads the
+    map's own anchor (`gate_peak_m`), because BR-2's section width grows with the crest and the planet's anchor shut
+    the gate on windows it had opened, so which maps draw a causal belt stays Ruling KF's rule until CB-4.
+
+  Section 11.8's early kill for the anchor trips (frozen land on narrow windows where the gate is shut and the
+  stamps scale with the planet's anchor); not reverted: the switch is off in the app and the choice is the owner's
+  (O3). The study's stage 3 assumed the ground under a belt is the plains'; it is not (`S0` stands high under the
+  belts, and the remap's fixed top is now the highest land with no belt), so CB-S2, B7, B10, B11 and B13b still
+  fail, and how to scale that ground is an owner question before CB-4. Measured in
+  `cartalith-native/docs/evidence/causal-belts-cb3-2026-12-14/README.md`. Keys named: `tect.belt_causal` (hidden; off
+  in the app and in the parity defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 
