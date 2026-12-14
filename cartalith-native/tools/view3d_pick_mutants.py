@@ -20,6 +20,10 @@ Each mutant names the bar it must break:
   no_marks        the Measure chain is not drawn over the 3D view
   no_tool_lock    `tool_3d_reason` answers "" for every tool: the palette and `arm_tool` lock nothing
   no_card_lock    `row_3d_reason` answers "" for every row: the card's 2D-edit rows stay live
+  no_hover        the 3D view never emits `hovered` on terrain: leg H's read-out (2026-12-13)
+  no_index_lock   `CommandIndex.lock_3d` answers "": Ctrl+K lists 2D-only tools as runnable in 3D (leg K)
+  basic_ignore_height  Basic's picker casts onto the datum: leg BB's B8
+  basic_no_rim    Basic's picker ignores the window's rim blend into the backdrop: leg BB's height law at the rim
 """
 import argparse
 import os
@@ -45,6 +49,13 @@ MUTANTS = {
     "no_tool_lock": ("shell/global_tools.gd", 'return String(TOOLS_LOCKED_IN_3D.get(id, ""))', 'return ""', "topdown_x4"),
     "no_card_lock": ("shell/global_tools.gd", "static func row_3d_reason(row: Dictionary) -> String:\n",
                      "static func row_3d_reason(row: Dictionary) -> String:\n\treturn \"\"\n", "topdown_x4"),
+    "no_hover": ("shell/view3d.gd", 'hovered.emit(float(h["gx"]), float(h["gy"]), true)', "pass", "topdown_x4"),
+    "no_index_lock": ("shell/command_index.gd", "func lock_3d(row: Dictionary) -> String:\n",
+                      "func lock_3d(row: Dictionary) -> String:\n\treturn \"\"\n", "topdown_x4"),
+    "basic_ignore_height": ("shell/view3d_pick_basic.gd", "func _surface(name: String, e: Dictionary, x: float, z: float) -> float:\n",
+                            "func _surface(name: String, e: Dictionary, x: float, z: float) -> float:\n\treturn 0.0\n", "topdown_x4"),
+    "basic_no_rim": ("shell/view3d_pick_basic.gd", 'if name == "win" and float(e["rim"]) > 0.0 and _s.has("back"):',
+                     "if false:", "topdown_x4"),
 }
 
 

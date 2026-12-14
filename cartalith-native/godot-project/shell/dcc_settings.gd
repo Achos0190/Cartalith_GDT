@@ -1324,6 +1324,29 @@ static func clear_view3d_exaggeration() -> void:
 		_cfg.erase_section_key(_SEC_VIEW3D, "exag")
 	_save()
 
+## **§2.5's 3D detail**, `Preferences ▸ 3D detail` (`DCC_SHELL_SPEC.md` §2.5 "3D viewport defaults ▸ detail"; the
+## reference's `#v3dDetail`, Standard / High / Ultra with High selected): 0, 1 or 2, `VIEW3D_DETAIL_DEFAULT` (High, the
+## tier's own patch, which is what the 3D view drew before this setting existed) until set. Per install, never a
+## world's. Read by `View3D` when it binds the quadtree (`View3DQuadtree.detail_verts`).
+const VIEW3D_DETAIL_DEFAULT := 1
+
+static func view3d_detail() -> int:
+	_ensure_loaded()
+	return clampi(int(_cfg.get_value(_SEC_VIEW3D, "detail", VIEW3D_DETAIL_DEFAULT)), 0, 2)
+
+## Stores the 3D detail (clamped to 0..2) and saves.
+static func set_view3d_detail(v: int) -> void:
+	_ensure_loaded()
+	_cfg.set_value(_SEC_VIEW3D, "detail", clampi(v, 0, 2))
+	_save()
+
+## Erases it, back to the default (for probes, which clear what they assert on).
+static func clear_view3d_detail() -> void:
+	_ensure_loaded()
+	if _cfg.has_section_key(_SEC_VIEW3D, "detail"):
+		_cfg.erase_section_key(_SEC_VIEW3D, "detail")
+	_save()
+
 ## **3D-4: the 3D view's LIGHT azimuth**, `Preferences ▸ Graphics ▸ 3D viewport
 ## defaults ▸ light` (`DCC_SHELL_SPEC.md` §2.5; the reference's `#v3dLightAz`,
 ## 0..360 in steps of 5). Stored only once the user moved the LIGHT row; while

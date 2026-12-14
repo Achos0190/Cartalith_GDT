@@ -489,6 +489,8 @@ const ID_ATLAS_CAP_FIRST := 630     ## rung i is +i (630-636)
 ## Preferences ▸ Graphics ▸ 3D height: rung i is +i, `HEIGHT_RUNGS` (13) long, 680-692. Clear of the layout span at 640
 ## and of the 700s.
 const ID_GFX_H3D_FIRST := 680
+## Preferences ▸ 3D detail (§2.5's 3D viewport detail): Standard, High, Ultra are 693-695, after the 3D height rungs.
+const ID_GFX_D3D_FIRST := 693
 const ID_WIN_LAYOUT_FIRST := 640
 
 ## Tablet-only World menu (`TABLET_UI_SPEC.md` §2.1), 2026-09-12. 710-713 --
@@ -741,6 +743,7 @@ var _reset_stage_popup: PopupMenu
 ## `Relief exaggeration` submenu.
 var _exag_popup: PopupMenu
 var _h3d_popup: PopupMenu  ## Preferences ▸ 3D height rungs (`_build_h3d_menu`)
+var _d3d_popup: PopupMenu  ## Preferences ▸ 3D detail (`_build_d3d_menu`)
 ## `Size cap · GB` submenu of the atlas cache.
 var _atlas_cap_popup: PopupMenu
 ## `Window ▸ Layouts` submenu; rebuilt on every popup because saving adds rows.
@@ -4971,6 +4974,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## (`dcc_shell.gd` renders `String(d.rail).to_upper()`).
 	_signpost(p, "Colour management — CARTO ▸ Colours ▸ Colour management")
 	_build_h3d_menu(p)
+	_build_d3d_menu(p)
 	## IA-3 (Q5): "3D viewport defaults" (a `_todo`: detail and light were not wired; relief exaggeration is 3D height
 	## above) left the menu. Since 3D-4 the light is the 3D card's LIGHT row and the phone MAP sheet's (`View3D.
 	## set_light_az`, remembered per install by `DccSettings.view3d_light_az`); detail is still unwired.
@@ -5408,6 +5412,47 @@ func _refresh_h3d_menu() -> void:
 	var cur := _h3d_current()
 	for i in H3D_RUNGS:
 		_h3d_popup.set_item_checked(i, is_equal_approx(_h3d_rung(i), cur))
+
+## §2.5's detail choices, the reference's `#v3dDetail` labels in its order (index = `DccSettings.view3d_detail`).
+const D3D_NAMES := ["Standard", "High", "Ultra"]
+
+## Builds `Preferences ▸ 3D detail` (`_d3d_popup`): one radio row per `D3D_NAMES` entry. Choosing one stores it
+## (`DccSettings.set_view3d_detail`) and, when the 3D view exists, applies it at once (`View3D.set_detail`). It changes
+## only the 3D mesh's vertices per node (`View3DQuadtree.detail_verts`), never the world, its save or the 2D map.
+func _build_d3d_menu(p: PopupMenu) -> void:
+	_d3d_popup = PopupMenu.new()
+	_d3d_popup.name = "Detail3D"
+	_shell.style_popup(_d3d_popup)
+	for i in D3D_NAMES.size():
+		_d3d_popup.add_radio_check_item(D3D_NAMES[i], ID_GFX_D3D_FIRST + i)
+	_d3d_popup.id_pressed.connect(_on_d3d)
+	_d3d_popup.about_to_popup.connect(_refresh_d3d_menu)
+	p.add_child(_d3d_popup)
+	p.add_submenu_item("3D detail", "Detail3D")
+	p.set_item_tooltip(p.item_count - 1,
+		"The 3D view's mesh smoothness: Standard (lighter), High (default), Ultra (heavier). Remembered on this device. Never the world or its save.")
+	_refresh_d3d_menu()
+
+## Ticks the stored detail.
+func _refresh_d3d_menu() -> void:
+	if _d3d_popup == null:
+		return
+	var cur := DccSettings.view3d_detail()
+	for i in D3D_NAMES.size():
+		_d3d_popup.set_item_checked(i, i == cur)
+
+## Applies a detail row: through the 3D view when it exists (which stores it), else straight to the setting.
+func _on_d3d(id: int) -> void:
+	var i := id - ID_GFX_D3D_FIRST
+	if i < 0 or i >= D3D_NAMES.size():
+		return
+	var vp = _host.viewport if _host != null and "viewport" in _host else null
+	if vp != null and vp.view3d() != null:
+		vp.view3d().set_detail(i)
+	else:
+		DccSettings.set_view3d_detail(i)
+	_refresh_d3d_menu()
+	_host.set_status("hint", "3D detail: %s" % D3D_NAMES[i], "text_dim")
 
 ## Applies a rung through `ViewportHost.ensure_view3d().set_height()`.
 func _on_h3d(id: int) -> void:

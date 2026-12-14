@@ -172,8 +172,23 @@ func _enter_3d() -> void:
 		await _ctx.wait(0.5)
 
 
-## Waits until the quadtree stops changing (no tile asked, the drawn set unchanged for 20 frames).
+## The surface the tier draws: the quadtree (Standard, Full) or Basic's terrain. Both answer `grid()`, `cell_m()`,
+## `exaggeration()` and carry `_peak`, which is all the decode and the poses need.
+func _surf():
+	return _v.quadtree() if _v.uses_quadtree() else _v.terrain()
+
+
+## Waits until the quadtree stops changing (no tile asked, the drawn set unchanged for 20 frames); on Basic, until its
+## window is filled and 20 frames have passed.
 func _settle() -> void:
+	if not _v.uses_quadtree():
+		var quiet := 0
+		for _i in 600:
+			await _frames(1)
+			quiet = 0 if _v.terrain().filling() else quiet + 1
+			if quiet >= 20:
+				return
+		return
 	var q = _v.quadtree()
 	var last := ""
 	var same := 0
@@ -195,8 +210,7 @@ func _settle() -> void:
 ## A pose: `ortho`, pitch and yaw in degrees, the ground scale in screen px per cell at the pivot, the pivot in cells.
 func _pose(ortho: bool, pitch_deg: float, yaw_deg: float, ppc: float, pivot_cell: Vector2) -> void:
 	var c = _v.camera_state()
-	var q = _v.quadtree()
-	var cm: float = q.cell_m()
+	var cm: float = _surf().cell_m()
 	c.tilt_left = 0.0
 	c.pivot_x = (pivot_cell.x - 0.5) * cm
 	c.pivot_z = (pivot_cell.y - 0.5) * cm
@@ -292,6 +306,8 @@ func _calibrate() -> void:
 			row = y
 			break
 	_check(row >= 0, "calibration: a row with 256 terrain pixels exists")
+	if row < 0 and _frames_out != "":
+		img.save_png(_frames_out.path_join("calibration_failed_%s.png" % _form))
 	_lut = []
 	var worst := 0
 	for ch in 3:
@@ -334,7 +350,7 @@ func _gpu_frames() -> Array:
 func _drawn_at(fr: Array, x: int, y: int) -> Variant:
 	if _is_bg(fr[0], x, y):
 		return null
-	var q = _v.quadtree()
+	var q = _surf()
 	var g: Vector2i = q.grid()
 	var cm: float = q.cell_m()
 	return Vector3(_dec(fr[0], x, y) * float(g.x - 1) * cm, (_dec(fr[2], x, y) - 0.5) * 8.0 * q._peak * q.exaggeration(),
@@ -342,7 +358,7 @@ func _drawn_at(fr: Array, x: int, y: int) -> Variant:
 
 
 func _unproj(p: Vector3) -> Vector2:
-	var c: Array = _v.quadtree().last_cam
+	var c: Array = _v.drawn_cam()
 	return _v.camera3d().unproject_position(Vector3(p.x - float(c[0]), p.y - float(c[1]), p.z - float(c[2])))
 
 
@@ -385,10 +401,10 @@ func _leg_b(tag: String, n: int) -> Dictionary:
 			miss += 1
 			if miss <= 4:
 				var spx: Vector2 = _local_of_px(x, y) * Vector2(sv) / _v.size
-				var c: Array = _v.quadtree().last_cam
+				var c: Array = _v.drawn_cam()
 				var orel: Vector3 = _v.camera3d().project_ray_origin(spx)
 				var dd: Vector3 = _v.camera3d().project_ray_normal(spx)
-				_l("MISS|%s px (%d,%d) gpu point %s ray o=(%.1f,%.1f,%.1f) d=%s nodes=%d" % [tag, x, y, str(p), float(c[0]) + orel.x, float(c[1]) + orel.y, float(c[2]) + orel.z, str(dd), _v.quadtree().drawn_count])
+				_l("MISS|%s px (%d,%d) gpu point %s ray o=(%.1f,%.1f,%.1f) d=%s" % [tag, x, y, str(p), float(c[0]) + orel.x, float(c[1]) + orel.y, float(c[2]) + orel.z, str(dd)])
 		else:
 			e = (_unproj(Vector3(hit["x"], hit["y"], hit["z"])) - _unproj(p)).length()
 			if e > 3.0 and worst < 6:
@@ -457,6 +473,129 @@ static func _stats(a: Array) -> Dictionary:
 			w += 1
 	var at := func(f: float) -> float: return float(s[mini(int(f * float(s.size())), s.size() - 1)])
 	return {"w05": float(w) / float(s.size()), "p50": at.call(0.5), "p95": at.call(0.95), "p99": at.call(0.99), "max": float(s[-1])}
+
+
+## ---- leg H: the hover read-out (3D-5's leftover) ----
+
+## A real mouse motion over the 3D view (no button held) must put the cell under the pointer in the map's coordinate
+## read-out, as the 2D map does, and `ViewportHost.cursor_sampled` must carry the same cell `View3D.pick` gives for
+## that point; a motion onto the sky must clear it. Mouse forms only: a finger has no hover (the touch forms log a
+## NOTE and check that a tap leaves no stale hover).
+func _leg_h(centre: Vector2) -> void:
+	await _pose(false, 55.0, 0.0, 6.0, centre)
+	var got: Array = []
+	var sink := func(gx: float, gy: float, valid: bool) -> void: got.append([gx, gy, valid])
+	_vp.cursor_sampled.connect(sink)
+	if _touch:
+		_l("NOTE|H: a touch form has no hover; the read-out is not driven by a finger")
+		_vp.cursor_sampled.disconnect(sink)
+		return
+	var lbl: Label = _vp._coords_label
+	var spots := [_v.size * Vector2(0.5, 0.62), _v.size * Vector2(0.3, 0.75), _v.size * Vector2(0.7, 0.55)]
+	var agreed := 0
+	for s in spots:
+		got.clear()
+		DriveCtx._motion(_ctx, _win_pos(s))
+		await _frames(6)
+		var want: Dictionary = _v.pick(s)
+		if want.is_empty():
+			continue
+		var last: Array = got[-1] if not got.is_empty() else []
+		var ok: bool = not last.is_empty() and bool(last[2]) and absf(float(last[0]) - float(want["gx"])) < 0.01 and absf(float(last[1]) - float(want["gy"])) < 0.01
+		_check(ok, "H: hovering %s reports the picked cell (%.2f, %.2f)" % [str(s.round()), float(want["gx"]), float(want["gy"])], str(last))
+		_check(lbl.text != "" and lbl.is_visible_in_tree(), "H: the coordinate read-out shows over 3D", "'%s'" % lbl.text)
+		agreed += 1 if ok else 0
+	_check(agreed >= 2, "H: at least two hover points were on terrain and agreed (%d)" % agreed)
+	## The sky: pitch the camera low and hover the top row.
+	await _pose(false, 12.0, 0.0, 6.0, centre)
+	got.clear()
+	DriveCtx._motion(_ctx, _win_pos(Vector2(_v.size.x * 0.5, 3.0)))
+	await _frames(6)
+	if _v.pick(Vector2(_v.size.x * 0.5, 3.0)).is_empty():
+		_check(not got.is_empty() and not bool(got[-1][2]) and lbl.text == "", "H: hovering the sky clears the read-out", "%s '%s'" % [str(got), lbl.text])
+	else:
+		_l("NOTE|H: the top row hit terrain at this pose; the sky check did not run")
+	_vp.cursor_sampled.disconnect(sink)
+
+
+## ---- leg K: Ctrl+K in 3D (3D-5's leftover) ----
+
+## The command search (the shell's own, `DccShell._search_results` with the `.` commands scope, the rows Ctrl+K and
+## the phone's search draw) lists every tool row 3D cannot run as unavailable, with `GlobalTools.tool_3d_reason` as its
+## reason, and a press on one changes nothing; in 2D the same rows are available. Read through the shell's own entry
+## (not a CommandIndex built here), after the shell drops its cached index as opening the search does.
+func _leg_k() -> void:
+	var sh = _app
+	sh._reset_place_search_cache()
+	var rows: Array = sh._ensure_command_index().all()
+	var tools := rows.filter(func(r): return String(r.get("kind", "")) == "tool")
+	var locked := 0
+	var wrong := []
+	for r in tools:
+		var why3d := GlobalTools.tool_3d_reason(String(r.get("_tool", "")))
+		if why3d == "":
+			continue
+		if not bool(r.get("available", true)) and String(r.get("why", "")) == why3d:
+			locked += 1
+		else:
+			wrong.append(String(r.get("title", "")))
+	_check(locked >= 3 and wrong.is_empty(), "K: in 3D the search lists every 2D-only tool as unavailable with its reason (%d locked)" % locked, "not locked: %s" % str(wrong))
+	## A press does nothing and says why.
+	var armed_before := String(_app.armed_tool)
+	for r in tools:
+		if GlobalTools.tool_3d_reason(String(r.get("_tool", ""))) != "":
+			var why_press: String = sh._ensure_command_index().run_search(r)
+			_check(why_press != "" and String(_app.armed_tool) == armed_before, "K: pressing '%s' in 3D does not arm it" % String(r.get("title", "")), "'%s' armed=%s" % [why_press, _app.armed_tool])
+			break
+
+
+## Closes the phone's MENU sheet if a leg left it open (2026-12-13: the Window sheet covered the phone's Basic poses and
+## its after frames, which then differed from origin/main everywhere though the map under the sheet was unchanged).
+func _close_phone_menu() -> void:
+	var pm = _app.get("_phone_menu")
+	if pm != null and is_instance_valid(pm) and pm.is_open():
+		pm.close()
+		await _frames(6)
+
+## In 2D (after leaving 3D): the same rows are available again.
+func _leg_k_2d() -> void:
+	var sh = _app
+	sh._reset_place_search_cache()
+	var back := 0
+	for r in sh._ensure_command_index().all():
+		if String(r.get("kind", "")) == "tool" and GlobalTools.tool_3d_reason(String(r.get("_tool", ""))) != "":
+			back += 1 if String(r.get("why", "")) != GlobalTools.tool_3d_reason(String(r.get("_tool", ""))) else 0
+	_check(back >= 3, "K: in 2D the 2D-only tools are no longer locked by 3D (%d)" % back)
+
+
+## ---- leg BB: Basic-tier picking (3D-5's leftover, `view3d_pick_basic.gd`) ----
+
+## Forces the Basic tier (a lower tier than measured needs no confirmation), checks `pick_note()` is now empty, and runs
+## bar B8 at three poses with Basic's own debug modes (`view3d_terrain.gdshader` 7 to 10) as the truth. Restores the
+## automatic tier after.
+func _leg_basic(centre: Vector2) -> void:
+	_v.request_force(1)  # View3DGate.TIER_BASIC (a preload in view3d.gd, not a global class)
+	for _i in 120:
+		if not _v.busy() and _v.draws_terrain() and not _v.uses_quadtree():
+			break
+		await _ctx.wait(0.5)
+	_check(not _v.uses_quadtree() and _v.draws_terrain(), "BB: forced Basic draws its terrain (tier %d)" % _v.tier())
+	if _v.uses_quadtree() or not _v.draws_terrain():
+		_v.request_force(-1)
+		return
+	_check(_v.pick_note() == "", "BB: Basic picks (no 'picking is not available' note)", _v.pick_note())
+	## No new calibration: the byte transfer is the framebuffer's, learned once on the quadtree at the start. A second
+	## one here ran before Basic's window had filled the view (frame `calibration_failed_desktop.png`, 2026-12-13) and
+	## replaced a good table with a broken one.
+	for p in [["basic_topdown_x4", true, 90.0, 0.0, 4.0], ["basic_orbit55_x4", false, 55.0, 0.0, 3.0], ["basic_orbit30_x8", false, 30.0, 200.0, 8.0]]:
+		await _pose(p[1], p[2], p[3], p[4], centre)
+		await _leg_b(String(p[0]), 600)
+		await _ctx.capture("p3d5_pose_%s_%s" % [_form, p[0]])
+	_v.request_force(-1)
+	for _i in 120:
+		if not _v.busy() and _v.uses_quadtree():
+			break
+		await _ctx.wait(0.5)
 
 
 ## ---- leg F: real clicks on settlements ----
@@ -865,6 +1004,9 @@ func run(ctx) -> void:
 		return
 	await _leg_l_entry()
 	await _enter_3d()
+	## The phone enters through the Window sheet, which stays open over the view; close it so the poses and the card see
+	## the view (2026-12-13: with it open, leg C found no clear river point on the 450 x 975 phone form).
+	await _close_phone_menu()
 	_check(_vp.is_3d(), "Window > 3D view reached the 3D view")
 	_check(String(_app.armed_tool) == "inspect", "L: entering 3D released the armed Sculpt tool (armed=%s)" % str(_app.armed_tool))
 	_v = _vp.view3d()
@@ -923,8 +1065,14 @@ func run(ctx) -> void:
 	if rspot.x >= 0.0:
 		await _leg_c("river", rspot)
 	await _leg_l()
+	await _leg_k()
+	await _leg_h(centre)
+	await _close_phone_menu()
+	await _leg_basic(centre)
 	## Back to 2D, and the 2D frames again.
 	_vp.set_3d(false)
+	await _close_phone_menu()
 	await _frames(8)
+	await _leg_k_2d()
 	await _leg_t("after")
 	_l("DONE|%s" % ("FAIL: %d check(s)" % _fails if _fails > 0 else "PASS"))

@@ -47,8 +47,18 @@ uniform sampler2D hfar : filter_linear_mipmap, repeat_disable;
 uniform vec4 hf_xform = vec4(1.0, 1.0, 0.0, 0.0);
 uniform float hf_lod = 0.0;
 uniform float rim = 0.0;
+// 3D-5's picking truth for the Basic tier (as `view3d_quadtree.gdshader`'s modes 7 to 10, for bar B8 in
+// `tools/view3d_pick_drive.gd`): 0 draws the drape; 7, 8 and 9 write the fragment's world x and z as their fraction
+// of the world (`world_m`) and its height over 8 x `peak_m * exag` lifted by a half, each as 24 bits of RGB laid
+// into [0.25, 0.75) (`enc24`); 10 the calibration ramp. `cam_m` is the camera's world position in metres, which the
+// placement subtracted (§3.11), so the fragment's world point is the model point plus it.
+uniform int debug_levels = 0;
+uniform vec3 cam_m = vec3(0.0);
+uniform vec2 world_m = vec2(1.0);
 
 varying vec2 v_patch;
+// The fragment's world point in metres (x east, y up above the datum, z south), for the debug modes only.
+varying vec3 v_world;
 
 float metres(float h) {
 	return max((h - sea_level) / max(1.0 - sea_level, 1e-6) * peak_m, 0.0) * exag;
@@ -65,11 +75,32 @@ void vertex() {
 		y = mix(yf, y, e);
 	}
 	VERTEX.y = y;
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + cam_m;
+}
+
+// As `view3d_quadtree.gdshader::enc24`: a number in [0, 1) as three bytes, laid into [0.25, 0.75) first because the
+// framebuffer's 8-bit readback crushes the darkest bytes.
+vec3 enc24(float v) {
+	float q = floor((0.25 + 0.5 * clamp(v, 0.0, 1.0)) * 16777216.0);
+	float r = floor(q / 65536.0);
+	float g = floor((q - r * 65536.0) / 256.0);
+	float b = q - r * 65536.0 - g * 256.0;
+	return vec3(r, g, b) / 255.0;
 }
 
 void fragment() {
 	if (hole.x <= hole.z && v_patch.x > hole.x && v_patch.x < hole.z && v_patch.y > hole.y && v_patch.y < hole.w) {
 		discard;
 	}
-	ALBEDO = texture(cmap, v_patch * c_xform.xy + c_xform.zw).rgb;
+	vec3 c = texture(cmap, v_patch * c_xform.xy + c_xform.zw).rgb;
+	if (debug_levels == 7) {
+		c = enc24(v_world.x / world_m.x);
+	} else if (debug_levels == 8) {
+		c = enc24(v_world.z / world_m.y);
+	} else if (debug_levels == 9) {
+		c = enc24(0.5 + v_world.y / max(8.0 * peak_m * exag, 1e-6));
+	} else if (debug_levels == 10) {
+		c = vec3(floor(mod(FRAGCOORD.x, 256.0)) / 255.0);
+	}
+	ALBEDO = c;
 }

@@ -1,0 +1,5 @@
+MUTANT shot_no_lod (legs x): RED (killed)  2 failing; first: FAIL  X: oblique the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  1.438 vs 1.438
+MUTANT no_edge_rescale (legs s): GREEN (SURVIVED)  0 failing; first: -
+MUTANT fog_off (legs f): RED (killed)  5 failing; first: FAIL  F: x4 oblique, the fog is on  
+MUTANT fog_in_topdown (legs f): RED (killed)  1 failing; first: FAIL  F: top-down, the fog is off and the frame is byte-identical with and without it  max 207
+MUTANT no_edge_rescale (legs s): RED (killed)  1 failing; first: FAIL  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.957, n 3210

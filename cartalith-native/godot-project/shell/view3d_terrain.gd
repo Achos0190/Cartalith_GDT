@@ -135,6 +135,20 @@ var reason := "no world yet"
 ## camera a few levels coarser and show the drawn level carries more detail.
 ## Nothing in the shell sets it; 0 is the shipped behaviour.
 var debug_level_offset := 0
+## 3D-5's Basic picking: the camera's world position `[x, y, z]` in metres that the last `place()` drew with, and a
+## count of placements, so the picker knows when its cached vertex heights are stale.
+var last_cam: Array = [0.0, 0.0, 0.0]
+var pose_serial := 0
+
+## The picking-truth debug mode (`view3d_terrain.gdshader`'s `debug_levels`: 0 the drape, 7 to 10 world x, z, y and
+## the ramp), on both meshes.
+func set_debug(mode: int) -> void:
+	for m in [_win_mat, _back_mat]:
+		m.set_shader_parameter("debug_levels", mode)
+	debug_mode = mode
+
+## The debug mode last set (0 the drape).
+var debug_mode := 0
 
 ## Builds the one shared flat plane mesh (a patch of `PATCH_VERTS` vertices a side, in a unit square) and the window
 ## material. The plane's box is made very tall because displacement moves vertices far outside it, and Godot would
@@ -460,6 +474,12 @@ func _swap() -> void:
 func place(cam: Array, hag: float) -> void:
 	if _back.is_empty():
 		return
+	## 3D-5: the pose this frame draws with, for the Basic picker (`view3d_pick_basic.gd`), and the debug modes' camera.
+	last_cam = cam.duplicate()
+	pose_serial += 1
+	for m in [_win_mat, _back_mat]:
+		m.set_shader_parameter("cam_m", Vector3(float(cam[0]), float(cam[1]), float(cam[2])))
+		m.set_shader_parameter("world_m", Vector2(float(_gw - 1) * _cell_m, float(_gh - 1) * _cell_m))
 	var sink := maxf(SINK_MIN_M, SINK_FRACTION * maxf(hag, 0.0))
 	## Only the backdrop sinks. The window's rim eases to the backdrop's
 	## unsunk relief, so across the underlap band the window stays `sink`

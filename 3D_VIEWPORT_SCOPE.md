@@ -524,9 +524,13 @@ nodes the GPU has. The march steps half a patch vertex of ground at a time
 (`STEP_VERTICES`) and bisects 20 times, which is far below the 0.1 cell asked
 for. The surface it casts onto is `view3d_quadtree.gdshader::vertex()` on the CPU,
 triangle for triangle (`_vertex`, `_surface`). Known limits: a single-vertex
-spike narrower than half a vertex can be stepped over; Basic's displaced patch
-(its rim blend has no CPU twin) is not picked (`View3D.pick_note()`); a node's
-skirt counts as surface, as it is drawn.
+spike narrower than half a vertex can be stepped over; a node's skirt counts as
+surface, as it is drawn. **Basic picks since 2026-12-13** (STATUS "3D-4's
+remainder and 3D-5's leftovers"): `shell/view3d_pick_basic.gd` is the CPU twin
+of `view3d_terrain.gdshader`, its rim blend into the backdrop included, so
+`View3D.pick_note()` is empty whenever terrain is drawn. The same entry adds the
+hover read-out (one pick a frame after the pose, into the map's coordinate
+read-out).
 
 ### 3.11 Precision at world scale
 
@@ -942,7 +946,7 @@ rounded position.
 - Frames read in every look, including Satellite relief.
 
 **How the build read this milestone (2026-12-12; the numbers are `STATUS.md`'s
-"3D-4: the lit drape").** The light is built; fog and the Full-tier shadow are not (they stay
+"3D-4: the lit drape").** The light is built; the Full-tier shadow is not (fog was added 2026-12-13; the shadow stays
 in `OUTSTANDING_WORK.md`). The build did **not** take the hillshade-off tile
 lit by a `DirectionalLight3D` that §3.4 proposes. It measured it first
 (`_view3d_light_probe.gd` leg M): a shade-free drape times a 3D light at the
@@ -957,7 +961,11 @@ per-tile layer of the heights the colour was lit from (rock-styled under the
 kilometre law, `render::shading_tile`). At the map's sun the branch is skipped and the
 drape is the 2D picture exactly; water (the 2D water classes, a new per-tile
 layer) is never relit. `k` = 0.25 was fitted against a re-bake of the 2D tiles
-at the new sun (leg R), at x4, x16 and x64. "One `DirectionalLight3D`" and
+at the new sun (leg R), at x4, x16 and x64; **re-fitted to 0.4 on 2026-12-13**,
+when the Painter rig (`npr.multi_sun`, on in a fresh session) was modelled: 0.25
+had compensated for the unmodelled rig. The same change added depth fog toward a
+haze (off top-down and in orthographic views) and §2.5's detail; the Full-tier
+shadow is still research only (STATUS "3D-4's remainder and 3D-5's leftovers"). "One `DirectionalLight3D`" and
 "its own cache key" therefore do not exist. Basic stays map-shaded, as §3.4
 says. The LIGHT control is the card's row and the phone MAP sheet's
 (`DCC_SHELL_SPEC.md` §2.5): azimuth only, 0-360 in 5° steps, plus "Map sun".

@@ -1,0 +1,80 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 1dfe81e79d1f
+ERROR: Couldn't open directory at path "C:/cw/t3d_root/appdata/Godot/app_userdata/cartalith_t3d_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1163)
+       [3] _refresh (res://shell/open_project_dialog.gd:1027)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5630)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2946)
+FORM phone=false tablet=true touch=true window=(1280.0, 800.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  F: x4 the control frame has no fog  
+PASS  F: x4 oblique, the fog is on  
+PASS  F: x4 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 1
+F: x4 far terrain rows 167..187: distance to the haze 58.1 without fog, 50.7 with
+PASS  F: x4 the far terrain moves toward the haze (distance down by >= 10 %; the sky is not counted)  58.1 -> 50.7
+PASS  F: x16 the control frame has no fog  
+PASS  F: x16 oblique, the fog is on  
+PASS  F: x16 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 1
+F: x16 far terrain rows 84..121: distance to the haze 67.3 without fog, 26.0 with
+PASS  F: x16 the far terrain moves toward the haze (distance down by >= 10 %; the sky is not counted)  67.3 -> 26.0
+PASS  F: x64 the control frame has no fog  
+PASS  F: x64 oblique, the fog is on  
+PASS  F: x64 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 1
+F: x64 far terrain rows 39..85: distance to the haze 79.3 without fog, 25.0 with
+PASS  F: x64 the far terrain moves toward the haze (distance down by >= 10 %; the sky is not counted)  79.3 -> 25.0
+PASS  F: top-down, the fog is off and the frame is byte-identical with and without it  max 0
+S: summit the factor 1 reads back as grey 54.0 (median of 17760 land px; spread p5..p95 54.0..54.0)
+S: coast the factor 1 reads back as grey 54.0 (median of 8040 land px; spread p5..p95 54.0..54.0)
+S: deviation by px from the border 1..30: 9.67, 9.67, 9.67, 9.68, 9.79, 9.89, 9.94, 10.03, 10.09, 10.12, 10.12, 10.13, 10.14, 10.11, 10.05, 10.03, 10.02, 10.02, 10.02, 10.01, 10.04, 10.07, 10.16, 10.26, 10.30, 10.33, 10.36, 10.34, 10.32, 10.29
+S: factor deviation from 1 beside node borders (1-6 px) 9.728, inside (22-30 px) 10.270 grey levels; ratio 0.947 over 900 sides
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.85)  ratio 0.947, n 900
+PASS  K: High is the default detail  
+PASS  K: Preferences has the 3D detail rows  3 rows
+PASS  K: detail 0 stored and the patch is 33 vertices a side  stored 0, patch 33
+PASS  K: detail 2 stored and the patch is 129 vertices a side  stored 2, patch 129
+PASS  K: detail 1 stored and the patch is 65 vertices a side  stored 1, patch 65
+PASS  K: Ultra's frame differs from Standard's (the mesh changed)  max 122 mean 3.749
+PASS  X: oblique both shots rendered at 2 x the view ((1184, 1110))  1 / 6
+X: oblique tiled vs one pass: mean |dL*| 0.001 p99 0.000 over 328560 px (terrain settled before the shot: false, false)
+PASS  X: oblique the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  0.001
+X: oblique stitch column 394 seam ratio 1.013
+X: oblique stitch column 789 seam ratio 0.998
+X: oblique stitch row 555 seam ratio 1.076
+PASS  X: oblique no seam on any stitch line (B3's seam ratio <= 1.5)  worst 1.076
+X: oblique detail (mean |Laplacian L*|): shot 2.850, the same shot at the screen's levels 1.764, the screen enlarged 0.864
+PASS  X: oblique the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  2.850 vs 1.764
+PASS  X: top both shots rendered at 2 x the view ((1184, 1110))  1 / 6
+X: top tiled vs one pass: mean |dL*| 0.000 p99 0.000 over 328560 px (terrain settled before the shot: true, true)
+PASS  X: top the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  0.000
+X: top stitch column 394 seam ratio 1.127
+X: top stitch column 789 seam ratio 0.915
+X: top stitch row 555 seam ratio 1.148
+PASS  X: top no seam on any stitch line (B3's seam ratio <= 1.5)  worst 1.148
+X: top detail (mean |Laplacian L*|): shot 3.201, the same shot at the screen's levels 1.669, the screen enlarged 0.915
+PASS  X: top the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  3.201 vs 1.669
+PASS  X: the screenshot file is a PNG at 2 x the view with an sRGB chunk   1940454 bytes, sRGB chunk at byte 37
+PASS  leg f ran to its end  
+PASS  leg s ran to its end  
+PASS  leg k ran to its end  
+PASS  leg x ran to its end  
+RESULT checks=37 fail=0
+   at: cleanup (core/object/object.cpp:2536)
+   at: clear (core/io/resource.cpp:822)
+exit 0

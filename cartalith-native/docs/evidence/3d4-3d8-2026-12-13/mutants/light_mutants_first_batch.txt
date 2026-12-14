@@ -1,0 +1,10 @@
+MUTANT fog_off (legs f): RED (killed)  6 failing; first: FAIL  F: x4 oblique, the fog is on  
+MUTANT fog_at_pivot (legs f): RED (killed)  3 failing; first: FAIL  F: x4 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 9
+MUTANT fog_in_topdown (legs f): RED (killed)  1 failing; first: FAIL  F: top-down, the fog is off and the frame is byte-identical with and without it  max 207
+MUTANT no_edge_rescale (legs s): GREEN (SURVIVED)  0 failing; first: -
+MUTANT detail_ignored (legs k): RED (killed)  3 failing; first: FAIL  K: detail 0 stored and the patch is 33 vertices a side  stored 0, patch 65
+MUTANT no_rig_model (legs l): RED (killed)  5 failing; first: FAIL  L: quality_tier with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  5.84 vs 5.84
+MUTANT shot_no_offset (legs x): RED (killed)  2 failing; first: FAIL  X: oblique the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  28.256
+MUTANT shot_no_lod (legs x): GREEN (SURVIVED)  0 failing; first: -
+MUTANT layout_no_capture (legs session): RED (killed)  4 failing; first: SESSION FAIL  kept: the Journey planner opens  -- inspect
+MUTANT layout_no_apply (legs session): RED (killed)  5 failing; first: SESSION FAIL  the gate hides nothing else (15 controls gone)  -- ["@VBoxContainer@/@PanelContainer@", "@VBoxContainer@/@PanelContainer@/@MarginContainer@", "@VBoxContaine

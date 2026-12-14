@@ -23,6 +23,24 @@ extends Node
 ##   the frame changes; a press near an edge of "Map sun" forgets it and gives back the map-sun frame exactly.
 ## - **T. Frame time**, static at one oblique pose, 300 frames each after warm-up, vsync off: unrelit and relit
 ##   (median, min..max, p95), against the desktop Standard bar (p95 <= 16.7 ms).
+## - **F. Fog (3D-4 (a)).** Oblique at x4, x16 and x64 with the fog and with it held off (`View3D.fog_allowed`): the
+##   pivot's neighbourhood is unchanged (max byte step <= 1), the far ground (the top rows of terrain) moves toward the
+##   haze, the fog is off top-down and a top-down frame at fit is byte-identical with and without it (the panel
+##   background beyond the world included: bar B1's view never gets the haze).
+## - **L. Every look, and the Painter rig (3D-4 (c)).** For each of `WorldGen.list_looks()`, oblique x16 and top-down x16
+##   frames at the map's sun and relit, and leg R's re-bake measurement at x16: the relight at least halves the error. The
+##   Painter rig (`npr.multi_sun`, on in a fresh session) is modelled by the shader's `light_of`; where it is on, the
+##   modelled relight must be closer to the re-bake than the same frame with the rig's model switched off (`multi_sun`
+##   uniform 0: one sun, the relight before 2026-12-13) by >= 5 %.
+##   Each round prints a sweep of the exponent, rig modelled and not. Then the default look again with the rig off,
+##   where the two must agree.
+## - **S. The tile-edge stencil rescale (3D-4 (e)).** `normal_at` rescales a one-sided stencil at a tile edge to its full
+##   span. B7 cannot see a missing rescale (both tiles lose the same slope), so this leg draws coarser levels (a texel
+##   about 4 px) and compares the meso slope (debug mode 11) in the `S_NEAR` px beside each node border with the slope
+##   `S_FAR` px in: a missing rescale flattens the near band. Bar: near / far >= `S_RATIO_MIN`.
+## - **K. §2.5's 3D detail.** `Preferences ▸ 3D detail` rows Standard, High and Ultra (through the popup's own
+##   `id_pressed`) store the setting and rebind the quadtree at the patch `View3DQuadtree.detail_verts` gives; the
+##   expected vertices per side are literals per tier; Ultra's frame differs from Standard's, and High is the default.
 ## - **M. The decision's measurement** (§3.4's alternative): the tiles made with the hillshade layer hidden
 ##   (`WorldGen.set_layer_stack`) and lit outright by the same light at the map's sun (debug mode 4), against the
 ##   baked drape at the same top-down pose: mean and p99 |dL*| over land pixels. Printed, not a bar: it is the
@@ -150,9 +168,17 @@ func _ready() -> void:
 			await _leg_t()
 		if not _base and _run("m"):
 			await _leg_m()
+		if not _base and _run("f"):
+			await _leg_f()
+		if not _base and _run("s"):
+			await _leg_s()
+		if not _base and _run("k"):
+			await _leg_k()
+		if not _base and _run("l"):
+			await _leg_l()
 		## Every leg that was asked for must have reached its last line: a script error inside a leg ends that leg
 		## silently and the run would otherwise report only the checks it made before it (seen 2026-12-12).
-		for leg in ["c", "b", "d", "e", "r", "t", "m"]:
+		for leg in ["c", "b", "d", "e", "r", "t", "m", "f", "s", "k", "l"]:
 			var asked: bool = _run(leg) and (leg in ["c", "t"] or not _base)
 			if asked:
 				_ok("leg %s ran to its end" % leg, _done.has(leg))
@@ -161,6 +187,7 @@ func _ready() -> void:
 	DccSettings.clear_view3d_exaggeration()
 	if not _base:
 		_ds.call("clear_view3d_light_az")
+		_ds.call("clear_view3d_detail")
 	print("RESULT checks=%d fail=%d" % [_checks, _fail])
 	get_tree().quit(1 if _fail > 0 else 0)
 
@@ -624,7 +651,7 @@ func _leg_e() -> void:
 ## (`set_appearance({sun_az_deg: opp})`), drawn unrelit. The relit drape (baked at the map's sun, relit to `opp`) must
 ## sit closer to it than the unrelit one does, over the pixels the two suns shade differently. The numbers are printed
 ## (they are the relight's fidelity), the bar is "at least halves the error".
-const SWEEP_K := [1.0, 0.75, 0.5, 0.35, 0.25, 0.15]
+const SWEEP_K := [1.0, 0.75, 0.5, 0.45, 0.4, 0.35, 0.25, 0.15]
 
 func _leg_r() -> void:
 	var q = _q()
@@ -670,9 +697,15 @@ func _leg_r() -> void:
 		for kk in SWEEP_K:
 			var es := _dl(sweep[kk], truth, moved)
 			print("R: %s sweep relight_k %.2f relit vs re-baked mean %.2f p99 %.2f" % [tag, kk, float(es.get("mean", -1)), float(es.get("p99", -1))])
-		var kd: float = RenderingServer.shader_get_parameter_default(q._mat.shader.get_rid(), "relight_k")
-		_ok("R: %s the relit frame was taken at the shader's relight_k (%.2f), the same as the sweep's row for it" % [tag, kd],
-			not sweep.has(kd) or _diff(relit, sweep[kd])["max"] <= 1)
+		var kname := "relight_k"
+		var kd: float = RenderingServer.shader_get_parameter_default(q._mat.shader.get_rid(), kname)
+		## The sweep's row for it, matched within 1e-4: the shader stores a float32, so 0.4 reads back as 0.40000000596.
+		var krow = null
+		for kk in SWEEP_K:
+			if absf(float(kk) - kd) < 1e-4:
+				krow = kk
+		_ok("R: %s the relit frame was taken at the shader's %s (%.2f), the same as the sweep's row for it" % [tag, kname, kd],
+			krow != null and _diff(relit, sweep[krow])["max"] <= 1, "no sweep row for it" if krow == null else "")
 		_ok("R: %s the relight at least halves the error against a re-bake at that sun" % tag, int(e0.get("n", 0)) > 1000 and float(e1["mean"]) <= 0.5 * float(e0["mean"]),
 			"%.2f vs %.2f" % [float(e1.get("mean", -1)), float(e0.get("mean", -1))])
 	_done.append("r")
@@ -735,6 +768,306 @@ func _leg_m() -> void:
 	var dr := _diff(baked, restored)
 	_ok("M: restoring the stack gives the baked drape back", int(dr["max"]) <= 1, "max %d" % dr["max"])
 	_done.append("m")
+
+# -- 3D-4's remainder (2026-12-13): fog, every look, the stencil rescale, the detail ---------------------------------
+
+## The mean distance of a frame's pixels in rows `y0..y1` (every 2nd pixel) from colour `c`, in bytes per channel, over
+## the pixels where `ground` (the frame without fog) is terrain, not its background `bg`: the sky never counts.
+func _dist_to(img: Image, c: Color, y0: int, y1: int, ground: Image, bg: Color) -> float:
+	var s := 0.0
+	var n := 0
+	for y in range(y0, y1, 2):
+		for x in range(0, img.get_width(), 2):
+			var gp := ground.get_pixel(x, y)
+			if absi(gp.r8 - bg.r8) + absi(gp.g8 - bg.g8) + absi(gp.b8 - bg.b8) <= 12:
+				continue
+			var p := img.get_pixel(x, y)
+			s += (absi(p.r8 - c.r8) + absi(p.g8 - c.g8) + absi(p.b8 - c.b8)) / 3.0
+			n += 1
+	return s / maxf(n, 1)
+
+## The first row (from the top) whose middle third is terrain, not the background: where the far ground starts.
+func _first_ground_row(img: Image, bg: Color) -> int:
+	var w := img.get_width()
+	for y in img.get_height():
+		var hits := 0
+		for x in range(w / 3, 2 * w / 3, 4):
+			var p := img.get_pixel(x, y)
+			if absi(p.r8 - bg.r8) + absi(p.g8 - bg.g8) + absi(p.b8 - bg.b8) > 12:
+				hits += 1
+		if hits > (w / 3) / 8:
+			return y
+	return -1
+
+func _leg_f() -> void:
+	var env: Environment = v.environment()
+	for k in POSES:
+		_aim(_peak, _fit_span / k, 25.0, 30.0)
+		v.fog_allowed = false
+		await _settle()
+		var clear := await _shot3d("f_x%d_nofog.png" % k)
+		_ok("F: x%d the control frame has no fog" % k, not env.fog_enabled)
+		v.fog_allowed = true
+		await _frames(4)
+		var fog := await _shot3d("f_x%d_fog.png" % k)
+		_ok("F: x%d oblique, the fog is on" % k, env.fog_enabled)
+		var w := fog.get_width()
+		var h := fog.get_height()
+		## The pivot is the view's centre: a 41 px box round it must be untouched.
+		var mx := 0
+		for y in range(h / 2 - 20, h / 2 + 21):
+			for x in range(w / 2 - 20, w / 2 + 21):
+				var a := clear.get_pixel(x, y)
+				var b := fog.get_pixel(x, y)
+				mx = maxi(mx, maxi(absi(a.r8 - b.r8), maxi(absi(a.g8 - b.g8), absi(a.b8 - b.b8))))
+		_ok("F: x%d the ground at the pivot is untouched by the fog (max byte step <= 1)" % k, mx <= 1, "max %d" % mx)
+		## The far ground: the top tenth of the terrain in the frame without fog.
+		var top := _first_ground_row(clear, DccTheme.c("bg"))
+		var band := maxi(8, (h / 2 - maxi(top, 0)) / 5)
+		if top < 0 or top + band >= h / 2:
+			_ok("F: x%d the frame shows far ground above the pivot" % k, false, "first ground row %d" % top)
+			continue
+		var bg := DccTheme.c("bg")
+		var d0 := _dist_to(clear, View3D.FOG_HAZE, top + 2, top + band, clear, bg)
+		var d1 := _dist_to(fog, View3D.FOG_HAZE, top + 2, top + band, clear, bg)
+		print("F: x%d far terrain rows %d..%d: distance to the haze %.1f without fog, %.1f with" % [k, top + 2, top + band, d0, d1])
+		## 10 % at x16 and x64 (measured 59-69 % on desktop and tablet); the fog_off mutant moves it 0 %. x4 is printed, not
+		## barred: the world's far edge there is little more than the fog's start (FOG_BEGIN) past the pivot, where the
+		## haze is thin by design, and how far depends on the form (measured 18 % desktop, 13 % tablet, 2 % phone).
+		if k > 4:
+			_ok("F: x%d the far terrain moves toward the haze (distance down by >= 10 %%; the sky is not counted)" % k, d1 <= 0.9 * d0,
+				"%.1f -> %.1f" % [d0, d1])
+	## Top-down at fit (the world and the panel background beyond it): the fog and the haze never reach B1's view.
+	_aim_top(_peak, _fit_span * 1.3)
+	v.fog_allowed = false
+	await _settle()
+	var t0 := await _shot3d("f_top_fit_nofog.png")
+	v.fog_allowed = true
+	await _frames(4)
+	var t1 := await _shot3d("f_top_fit.png")
+	var dt := _diff(t0, t1)
+	_ok("F: top-down, the fog is off and the frame is byte-identical with and without it", not env.fog_enabled and int(dt["max"]) == 0, "max %d" % dt["max"])
+	_done.append("f")
+
+## Leg S's bar: the meso slope's mean within `S_NEAR` px of a node border over its mean `S_FAR` px in. The tile-edge
+## rescale keeps it near 1 (a one-sided stencil read at its full span); without it the slope beside the border is the
+## one-sided difference read as if it spanned the full stencil, so it falls. A labelled judgement set between the two
+## measurements it separates (printed by every run: the
+## shader as built and the Python mutant `no_edge_rescale`, `tools/view3d_light_mutants.py`).
+const S_RATIO_MIN := 0.98
+## The level choice's scale during leg S (`View3D._shot_scale`): 0.25 draws the levels a view a quarter the size would,
+## so a tile texel spans about 4 screen px.
+const S_LEVEL_SCALE := 0.25
+## Leg S's bands in screen px from a node border, and how far it walks. Chosen from the printed profile, not from the
+## stencil's reach: the mutant's slope is 6 % low at 1 px and back to the code's by 4-5 px (about one texel at 0.25),
+## and both profiles drift by about 3 % between 10 and 30 px with the ground itself, so the far band sits just past the
+## dip rather than deep inside the node. Measured 2026-12-13, desktop: code 1.007, mutant 0.957.
+const S_NEAR := [1, 2]
+const S_FAR := [4, 8]
+const S_REACH := 30
+
+func _leg_s() -> void:
+	var q = _q()
+	var near_s := 0.0
+	var far_s := 0.0
+	var n := 0
+	var prof := PackedFloat64Array()
+	prof.resize(S_REACH + 1)
+	## Coarser levels than the view would choose (the level choice scaled as for a view a quarter the size), so a tile
+	## texel spans about 4 screen px and the band the rescale acts on is wide enough to sample.
+	v._shot_scale = S_LEVEL_SCALE
+	for pose in ["summit", "coast"]:
+		_aim_top(_peak if pose == "summit" else _coast_cell(), _fit_span / 16)
+		await _settle()
+		## Debug mode 11 writes the meso normal's horizontal length (`normal_at` at reach `ms`, this level only, no blend
+		## with the parent) as a plain grey. An earlier version read the relight factor (mode 5) instead: the factor
+		## divides two lights made from the same normal, which cancels most of the slope, and the mutant moved it by
+		## under 1 % (1.017 against 1.026, and 0.931 against the code's profile at these levels).
+		q.debug_levels = 11
+		await _frames(6)
+		var g := await _shot3d("s_%s_slope.png" % pose)
+		q.debug_levels = 6
+		await _frames(6)
+		var m := await _shot3d("")
+		q.debug_levels = 0
+		await _frames(4)
+		var w := m.get_width()
+		var h := m.get_height()
+		var bad := func(x: int, y: int) -> bool:
+			var c := m.get_pixel(x, y)
+			return (c.r8 > 240 and c.g8 < 20 and c.b8 > 240) or (c.b8 > 240 and c.r8 < 20 and c.g8 < 20)
+		var dev := func(x: int, y: int) -> float:
+			return g.get_pixel(x, y).r * 255.0
+		for y in range(14, h - 14, 3):
+			for x in range(14, w - 14, 3):
+				var c := m.get_pixel(x, y)
+				if not (c.r8 > 240 and c.g8 < 20 and c.b8 > 240):
+					continue
+				for dir: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
+					var a := Vector2i(x, y)
+					while mag_at(m, a - dir):
+						a -= dir
+					var b := Vector2i(x, y)
+					while mag_at(m, b + dir):
+						b += dir
+					if (b - a).x + (b - a).y + 1 > 8:
+						continue
+					for side in [[a, -dir], [b, dir]]:
+						var o: Vector2i = side[0]
+						var d: Vector2i = side[1]
+						var ok := true
+						var ns := 0.0
+						var fs := 0.0
+						var row := PackedFloat64Array()
+						row.resize(S_REACH + 1)
+						for t in range(1, S_REACH + 1):
+							var p: Vector2i = o + d * t
+							if p.x < 0 or p.y < 0 or p.x >= w or p.y >= h or bad.call(p.x, p.y):
+								ok = false
+								break
+							var dv: float = dev.call(p.x, p.y)
+							row[t] = dv
+							if t >= S_NEAR[0] and t <= S_NEAR[1]:
+								ns += dv / float(S_NEAR[1] - S_NEAR[0] + 1)
+							elif t >= S_FAR[0] and t <= S_FAR[1]:
+								fs += dv / float(S_FAR[1] - S_FAR[0] + 1)
+						if ok:
+							near_s += ns
+							far_s += fs
+							n += 1
+							for t in range(1, S_REACH + 1):
+								prof[t] += row[t]
+	v._shot_scale = 1.0
+	var ratio := near_s / maxf(far_s, 1e-6)
+	var pr := PackedStringArray()
+	for t in range(1, S_REACH + 1):
+		pr.append("%.2f" % (prof[t] / maxf(n, 1)))
+	print("S: meso slope (grey) by px from the border 1..%d: %s" % [S_REACH, ", ".join(pr)])
+	print("S: meso slope beside node borders (%d-%d px) %.3f, inside (%d-%d px) %.3f grey levels; ratio %.3f over %d sides" % [S_NEAR[0], S_NEAR[1], near_s / maxf(n, 1), S_FAR[0], S_FAR[1], far_s / maxf(n, 1), ratio, n])
+	_ok("S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= %.2f)" % S_RATIO_MIN, n >= 200 and ratio >= S_RATIO_MIN, "ratio %.3f, n %d" % [ratio, n])
+	_done.append("s")
+
+static func mag_at(m: Image, p: Vector2i) -> bool:
+	if p.x < 0 or p.y < 0 or p.x >= m.get_width() or p.y >= m.get_height():
+		return false
+	var c := m.get_pixel(p.x, p.y)
+	return c.r8 > 240 and c.g8 < 20 and c.b8 > 240
+
+## Expected vertices per side for Standard / High / Ultra, by tier key: literals, `View3DGate.WORKLOADS`' own patch at
+## High, half the steps and twice the steps either side, Ultra capped at Full's 129.
+const DETAIL_VERTS := {"standard_desktop": [33, 65, 129], "standard_phone": [17, 33, 65], "full": [65, 129, 129]}
+
+func _leg_k() -> void:
+	var q = _q()
+	_ok("K: High is the default detail", int(_ds.call("view3d_detail")) == 1 and v.current_detail() == 1 and q.detail() == 1)
+	var pop: PopupMenu = null
+	if "menus" in app and app.menus != null and app.menus.get("_d3d_popup") != null:
+		pop = app.menus._d3d_popup
+	_ok("K: Preferences has the 3D detail rows", pop != null and pop.item_count == 3, "" if pop == null else "%d rows" % pop.item_count)
+	_aim(_peak, _fit_span / 16, 40.0, 30.0)
+	var frames := {}
+	for i in [0, 2, 1]:
+		if pop != null:
+			pop.id_pressed.emit(DccMenus.ID_GFX_D3D_FIRST + i)
+		else:
+			v.set_detail(i)
+		await _frames(3)
+		await _settle()
+		var want: int = DETAIL_VERTS[q.tier_key()][i]
+		_ok("K: detail %d stored and the patch is %d vertices a side" % [i, want], int(_ds.call("view3d_detail")) == i and q.patch_verts() == want and q.detail() == i,
+			"stored %d, patch %d" % [int(_ds.call("view3d_detail")), q.patch_verts()])
+		frames[i] = await _shot3d("k_detail%d.png" % i)
+	var d := _diff(frames[0], frames[2])
+	_ok("K: Ultra's frame differs from Standard's (the mesh changed)", float(d["mean"]) > 0.05, "max %d mean %.3f" % [d["max"], d["mean"]])
+	_done.append("k")
+
+## Leg L: one look's frames and its re-bake measurement at x16 (oblique). `tag` names the files.
+func _look_round(tag: String) -> void:
+	var q = _q()
+	var wg: Object = app.bridge.get("world_gen")
+	var npr: Dictionary = wg.get_npr()
+	var map_az := _map_az()
+	var opp := fposmod(map_az + 180.0, 360.0)
+	_aim_top(_peak, _fit_span / 16)
+	await _settle()
+	await _shot3d("l_%s_top_map.png" % tag)
+	await _light(opp)
+	await _settle()
+	await _shot3d("l_%s_top_relit.png" % tag)
+	v.follow_map_light()
+	_aim(_peak, _fit_span / 16, 40.0, 30.0)
+	await _settle()
+	var unrelit := await _shot3d("l_%s_x16_map.png" % tag)
+	await _light(opp)
+	await _settle()
+	var relit := await _shot3d("l_%s_x16_relit.png" % tag)
+	q._mat.set_shader_parameter("multi_sun", 0.0)
+	await _frames(6)
+	var single := await _shot3d("")
+	q._apply_light()
+	await _frames(4)
+	## The relight's strength swept with the rig modelled and not (printed, not asserted): `relight_k` was fitted in
+	## 3D-4 with one sun modelled, so whether it suits the rig's model is measured here.
+	var sweep := {}
+	for model in [1.0, 0.0]:
+		for kk in SWEEP_K:
+			q._mat.set_shader_parameter("multi_sun", model if bool(npr.get("multi_sun", false)) else 0.0)
+			q._mat.set_shader_parameter("relight_k", kk)
+			await _frames(6)
+			sweep[[model, kk]] = await _shot3d("")
+	q._mat.set_shader_parameter("relight_k", null)
+	q._apply_light()
+	await _frames(4)
+	v.follow_map_light()
+	wg.set_appearance({"sun_az_deg": opp})
+	v.world_changed()
+	await _settle()
+	var truth := await _shot3d("l_%s_x16_rebaked.png" % tag)
+	wg.set_appearance({"sun_az_deg": map_az})
+	v.world_changed()
+	await _settle()
+	var moved := func(x: int, y: int) -> bool:
+		return absf(_lstar(unrelit.get_pixel(x, y)) - _lstar(truth.get_pixel(x, y))) > 1.0
+	var e0 := _dl(unrelit, truth, moved)
+	var e1 := _dl(relit, truth, moved)
+	var e2 := _dl(single, truth, moved)
+	var rig := bool(npr.get("multi_sun", false))
+	for key in sweep:
+		print("L: %s sweep rig model %s relight_k %.2f: relit vs re-baked mean %.2f" % [tag, key[0] > 0.5, key[1], float(_dl(sweep[key], truth, moved).get("mean", -1))])
+	print("L: %s (multi_sun %s) over %d px: unrelit %.2f, relit %.2f, relit without the rig's model %.2f mean |dL*| against the re-bake" % [
+		tag, rig, int(e0.get("n", 0)), float(e0.get("mean", -1)), float(e1.get("mean", -1)), float(e2.get("mean", -1))])
+	_ok("L: %s the relight at least halves the error against a re-bake" % tag, int(e0.get("n", 0)) > 1000 and float(e1["mean"]) <= 0.5 * float(e0["mean"]),
+		"%.2f vs %.2f" % [float(e1.get("mean", -1)), float(e0.get("mean", -1))])
+	if rig:
+		_ok("L: %s with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %%)" % tag,
+			float(e1["mean"]) <= 0.95 * float(e2["mean"]), "%.2f vs %.2f" % [float(e1["mean"]), float(e2["mean"])])
+	else:
+		_ok("L: %s with the Painter rig off, the rig's model changes nothing" % tag, int(_diff(relit, single)["max"]) == 0)
+
+func _leg_l() -> void:
+	var wg: Object = app.bridge.get("world_gen")
+	var looks: Array = app.bridge.looks()
+	var start := String(app.bridge.look())
+	_ok("L: the engine lists its looks", looks.size() >= 4, str(looks))
+	print("L: Painter rig in this session: %s" % wg.get_npr().get("multi_sun"))
+	for lk in looks:
+		_ok("L: look '%s' selected" % lk, app.bridge.set_look(String(lk)))
+		app.viewport.refresh()
+		v.world_changed()
+		await _settle()
+		await _look_round(String(lk).to_lower().replace(" ", "_"))
+	app.bridge.set_look(start)
+	var was := bool(wg.get_npr().get("multi_sun", false))
+	wg.set_npr({"multi_sun": not was})
+	app.viewport.refresh()
+	v.world_changed()
+	await _settle()
+	await _look_round("%s_rig_%s" % [start.to_lower().replace(" ", "_"), "on" if not was else "off"])
+	wg.set_npr({"multi_sun": was})
+	app.viewport.refresh()
+	v.world_changed()
+	await _settle()
+	_done.append("l")
 
 # -- input ------------------------------------------------------------------------
 

@@ -202,7 +202,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (3D-3, `view3d_quadtree.gd`; its CDLOD position morph was removed, Ruling IC item 4). True scale by default, with a
   3D height control (Ruling CT). The drape is lit (3D-4): a LIGHT azimuth relights it; see "3D-4: the lit drape". It is picked (3D-5): a click,
   tap or hold on the terrain finds the map cell, so Measure and the context card work in 3D; see "3D-5: picking and the
-  read-only tools". 3D-4's fog and Full-tier shadow, and 3D-6 to 3D-8, are open.
+  read-only tools". Fog, the Painter rig in the relight, §2.5's detail, Basic picking, a hover read-out and Ctrl+K's
+  3D locks are built (see "3D-4's remainder and 3D-5's leftovers"). The Full-tier shadow (research only), 3D-6 to 3D-8,
+  and the device legs are open.
 - **Snow follows aspect has a control (2026-12-08, ALIGNMENT_AUDIT D29/H).** CARTO ▸ Relief & light ▸ Ice & snow ▸
   *Snow by slope facing*, 0-4 °C (`TerrainAppearance::TUNABLE` row `snow_aspect_c`, `render_workspace.gd`
   `APPEARANCE_GROUPS`); checked by `godot-project/tools/snow_aspect_drive.gd` (desktop, real clicks).
@@ -1640,6 +1642,79 @@ shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### 3D-4's remainder and 3D-5's leftovers: fog, every look, the Painter rig, detail, Basic picking, hover, Ctrl+K (2026-12-13)
+
+- **Fog (3D-4 (a)).** The 3D view's `WorldEnvironment` carries depth fog toward a haze colour (`View3D.FOG_HAZE`),
+  from 1.0 to 4.0 times the camera's distance to its pivot, at most 0.6 opaque (`FOG_BEGIN`, `FOG_END`, `FOG_MAX`,
+  `FOG_CURVE`; labelled judgements, tuned on the frames), with the panel behind the world in the haze colour. It is
+  off top-down, in every debug mode and in orthographic views (`View3D._sync_fog`), so B1's top-down view and the
+  picking truth never see it; it sets the background only when the fog turns on or off and never in a debug mode, so a
+  probe's own background stays (a per-frame write had put the panel colour under the picking drive's magenta, which
+  read as terrain: B8 fell to 25-87 % until fixed). Measured (`_view3d_light_probe.gd` leg F): the 41 px round the pivot is untouched (max byte step <= 1) at x4,
+  x16 and x64 on desktop, tablet and phone; the far terrain's distance to the haze drops 66-69 % at x16 and x64 on
+  desktop (70.3 to 23.6, 81.1 to 25.5), 61-68 % on tablet, 26-68 % on phone; at x4 the world's far edge is little past
+  the fog's start, so it drops 18 % desktop, 13 % tablet, 2 % phone (printed, not barred); top-down at fit the frame is
+  byte-identical with and without fog.
+- **Every look and the Painter rig (3D-4 (c)).** The relight now models the Painter rig (`npr.multi_sun`, on in a fresh
+  session): with it on, the macro shade is `render.rs::multi_sun_from_normal`'s (two lights a quarter turn apart, a
+  zenith term and a floor) and the meso stays single-sun, as the 2D tile renderer does (`view3d_quadtree.gdshader`
+  `msun`, `light_of`; `View3DQuadtree._read_map_light` reads `WorldGen.get_npr`). **The exponent was re-fitted:
+  `relight_k` 0.4, was 0.25.** 0.25 had been fitted on a fresh session, where the rig is on, while the relight
+  modelled one sun, so it compensated for the wrong curve. Leg L's sweep (k 1 / .75 / .5 / .45 / .4 / .35 / .25 / .15,
+  oblique x16, sun 315° to 135°) puts the minimum between 0.35 and 0.5 in all four looks with the rig modelled, and with
+  the rig off. Mean |ΔL*| against a re-bake, relit (rig not modelled, the old relight, in brackets) against not
+  relighting: Quality tier 2.51 (5.84) vs 19.16; Natural Vibrant 2.62 (5.96) vs 18.57; Antique Parchment 3.00 (5.27)
+  vs 19.05; **Satellite relief 6.75 (10.51) vs 18.75** (its rock texture carries baked directional shading the relight
+  cannot move, so it stays the worst look); rig off 3.15 vs 24.78. Leg R at k 0.4 (rig on): x4 1.87 (was 2.38), x16
+  2.27 (was 3.52), x64 0.92 (was 0.92), top-down x16 2.55 (was 3.89); unrelit 6.06, 19.54, 12.60, 18.91. Frames of every
+  look, top-down and oblique, at the map's sun, relit and re-baked, in the evidence folder.
+- **The tile-edge stencil rescale (3D-4 (e)).** Leg S draws coarser levels than the view would (`_shot_scale` 0.25, a
+  texel about 4 px) and compares the meso slope (new debug mode 11, `s / (1 + s)` of `normal_at` at reach `ms`) in the
+  1-2 px beside each node border with the slope 4-8 px in (bands read off the printed profile: the mutant's slope is
+  6 % low at 1 px and back by 4-5 px): code 1.007 desktop, 0.999 tablet; the `no_edge_rescale` mutant 0.957 (bar 0.98). Two earlier designs could not see the mutant
+  and are recorded so they are not rebuilt: the relight factor (mode 5) divides two lights made from the same normal,
+  which cancels most of a slope change (code 1.026, mutant 1.017 at the view's levels; at coarse levels the mutant read
+  0.931 and the code 0.947 on tablet), and its neutral grey had first been ASSUMED 127.5 where a factor of 1 reads back
+  as 54, so the first version read 1.000 for both.
+- **§2.5's detail, wired.** `Preferences ▸ Graphics ▸ 3D detail` (Standard, High, Ultra; High the default, as the
+  reference's `#v3dDetail`) sets the quadtree's patch: Standard halves the vertices a side, Ultra doubles them, clamped
+  to 17-129 (`View3DQuadtree.detail_verts`; desktop Standard 33 / 65 / 129, phone 17 / 33 / 65, Full 65 / 129 / 129),
+  stored as `DccSettings.view3d_detail`. Basic's single patch is unchanged.
+- **Basic picks (3D-5 leftover).** `shell/view3d_pick_basic.gd` is the CPU twin of `view3d_terrain.gdshader`'s window
+  and backdrop: the plane's diagonal read off the mesh, trilinear mip samples at `h_lod`, the rim's blend into the
+  backdrop, the sink and the hole. `View3D.pick` answers on every tier, so Measure and the context card work in
+  Basic; `pick_note()` is now "" whenever terrain is drawn. Basic's shader gained debug modes 7-10 for the truth.
+  B8 on Basic (the drive's leg BB, top-down x4, orbit 55° x4, orbit 30° x8): 100 %, 100 % and 99.5 % of picks within 0.5 px on desktop, 100 / 100 / 99.7 % tablet, 100 / 100 / 99.8 %
+  phone (bar 95 %); the CPU height law matches the drawn y to p95 0.02 m (desktop), 0.13 m (phone). **Open: on tablet,
+  at Basic's top-down x4 pose only, the height law is off by exactly 29.68 m at every sample (two runs)**, the
+  backdrop's sink at that height, so there the picker and the GPU disagree about which of window and backdrop is drawn;
+  the picked cell is right (B8 100 %), the reported height is 30 m off. Not diagnosed. Two bugs found on the way: the
+  picker read `get_shader_parameter` for a uniform never set (null, so `float(null)` stopped it; it now falls back to
+  the shader's declared default), and the drive recalibrated the byte transfer before Basic's window filled the view.
+- **Hover read-out (3D-5 leftover).** Moving the mouse over the 3D view (no button held) or zooming with the wheel
+  picks once per frame after the pose is drawn and puts the cell in the map's coordinate read-out, as the 2D map does
+  (`View3D.hovered` into `ViewportHost._on_sampled`; the label is lifted above the 3D view); off the terrain or out of
+  the view it clears. Touch has no hover. Drive leg H (desktop): three points report the picked cell and the read-out shows over 3D;
+  the sky clears it.
+- **Ctrl+K in 3D (3D-5 leftover).** The command index draws a tool row 3D cannot run as unavailable with
+  `GlobalTools.tool_3d_reason` (`CommandIndex.lock_3d`, also checked live in `search_block`, so a quick-bar chip's row
+  is refused with the reason); back in 2D the rows are available. Drive leg K: all 15 2D-only tool rows are unavailable with their reason in 3D,
+  pressing one arms nothing, and all 15 are available again in 2D.
+- **Mutants, every one RED** (`tools/view3d_light_mutants.py`, `tools/view3d_pick_mutants.py`): `fog_off` (5
+  checks), `fog_at_pivot` (`FOG_BEGIN` 0: the pivot box steps 9 bytes), `fog_in_topdown` (top-down differs, max 207),
+  `no_edge_rescale` (leg S 0.957), `detail_ignored` (3), `no_rig_model` (5: the rig model brings no gain, Satellite
+  relief no longer halves), `no_hover` (7), `no_index_lock` (2), `basic_ignore_height` (5, height law p95 1 025 m),
+  `basic_no_rim` (height law p95 43 m at the rim). The drive itself was red on the fog's per-frame background (B8
+  25-87 %) and on the picker's `float(null)` before the fixes above.
+- **2D.** The 2D map is pixel-identical to `origin/main` (6fd30fd5) at fit, x4 and x16 on desktop, tablet and phone
+  before entering 3D, and on desktop and tablet after leaving it; the phone's after frames differ only in the rows of
+  the 2D shell's own hint toast, as at 3D-5. Static-frame cost (leg R, desktop): p95 13.9 ms unrelit, 12.5 ms relit.
+- **Not built: the Full-tier shadowed light (3D-4 (b)), research only.** Both terrain shaders are `unshaded`, so a
+  `DirectionalLight3D` shadow never reaches them. A shadow would need a lit variant whose `light()` writes only the
+  shadow attenuation onto the baked drape (the drape already holds the map's shading, so any diffuse term shades
+  twice), plus the shadow pass re-running the displaced vertex shader over every drawn node. Not prototyped, so no cost
+  or look is measured; it stays open with the device legs.
 
 ### 3D-5: picking and the read-only tools (2026-12-13)
 

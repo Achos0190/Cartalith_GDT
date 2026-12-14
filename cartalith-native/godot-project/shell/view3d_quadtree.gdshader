@@ -43,10 +43,14 @@
 //   map's sun (the default) the factor is 1 and the branch is not taken at all (`relight` =
 //   0), so the drape is the 2D picture exactly (bar B1). Only the azimuth
 //   moves (`View3D`'s LIGHT row, `DCC_SHELL_SPEC.md` §2.5). Water (the 2D
-//   test's sea and lakes, layer `wtr`) is never relit. Not modelled: the
-//   micro band's noise (read as the macro shade; a ratio cancels what both
-//   suns share) and the Painter rig (`npr.multi_sun`), which a look rarely
-//   sets; both stay exact at the map's sun. Why a ratio and not a shade-free
+//   test's sea and lakes, layer `wtr`) is never relit. The Painter rig
+//   (`npr.multi_sun`, ON in a fresh session: `lib.rs::session_npr`) replaces
+//   the macro shade (and the micro band, which reads the macro) with
+//   `render.rs::multi_sun_from_normal`; when the world has it on, `light_of`
+//   does the same for both suns (`multi_sun`, `ms_*`; built 2026-12-13, before
+//   which the relight modelled one sun only). Not modelled: the micro band's
+//   noise (read as the macro shade; a ratio cancels what both suns share),
+//   exact at the map's sun. Why a ratio and not a shade-free
 //   tile lit in 3D (§3.4's proposal): measured by `_view3d_light_probe.gd`
 //   legs M and R, recorded in `STATUS.md` "3D-4: the lit drape".
 //
@@ -92,7 +96,22 @@ uniform float l_contrast = 0.0;
 // overshoots because the baked colour is not albedo x light alone: it clips
 // at 255 (snow), and the bake mixes toward a grey and a crest tone, so a
 // shadowed pixel holds less of its light than the curve says.
-uniform float relight_k = 0.25;
+uniform float relight_k = 0.4;
+// Re-fitted 2026-12-13 (3D-4 (c)), when the Painter rig was modelled: 0.25 was fitted on a fresh session, where the rig
+// is ON, while the relight still modelled one sun, so it compensated for the wrong light curve. With the light the 2D
+// tile really used, leg L's sweep (every look, oblique x16, sun moved to the opposite side; k 1 / .75 / .5 / .45 / .4 /
+// .35 / .25 / .15) puts the minimum between 0.35 and 0.5 with the rig on (modelled) and with it off (one sun), in every
+// look; 0.4 is that measurement (STATUS "3D-4's remainder", which carries the numbers).
+// The Painter rig (`npr.multi_sun`): 1 when the world draws with it, 0 when not
+// (`View3DQuadtree._read_map_light` reads `WorldGen.get_npr`). The rig's two
+// lights for each sun (`multi_sun_from_normal`: the sun's azimuth at a fixed
+// 45 degrees, and 90 degrees round from it at a fixed 35), as unit vectors in
+// the tile frame, computed by the script with `sun_vector`.
+uniform float multi_sun = 0.0;
+uniform vec3 ms_map_a = vec3(0.0, 0.0, 1.0);
+uniform vec3 ms_map_b = vec3(0.0, 0.0, 1.0);
+uniform vec3 ms_3d_a = vec3(0.0, 0.0, 1.0);
+uniform vec3 ms_3d_b = vec3(0.0, 0.0, 1.0);
 uniform vec3 band_w = vec3(0.4, 0.4, 0.2);
 uniform float band_scale_k = 1.0;
 // Tile pixels per grid cell at level 0 (`(w - 1) / tb_w` of the root tile);
@@ -135,6 +154,8 @@ uniform float drape_bias = -0.5;
 // column x, on all three channels), from which the drive learns the framebuffer's byte-to-byte
 // transfer (the 8-bit readback is NOT the identity at low values: measured, bytes 4 5 5 5 5 7
 // for a steady climb) and inverts it when it decodes 7 to 9.
+// 11 writes the meso slope of the drawn level as a grey s / (1 + s) and water blue: 3D-4 (e)'s
+// measurement of the tile-edge stencil rescale (`_view3d_light_probe.gd` leg S).
 uniform int debug_levels = 0;
 
 varying vec3 v_rel;
@@ -315,16 +336,30 @@ vec3 band_weights(float jlev) {
 	return max(vec3(band_w.x - moved, band_w.y + moved * band_w.y / fine, band_w.z + moved * band_w.z / fine), vec3(0.0));
 }
 
+// `render.rs::multi_sun_from_normal`, the Painter rig's macro shade for normal
+// `n` and the rig's two lights `la` (45 degrees) and `lb` (35 degrees, a
+// quarter turn round): the reference's own 0.40 / 0.30 / 0.20 zenith / 0.10
+// floor, capped at 1.
+float msun(vec3 n, vec3 la, vec3 lb) {
+	return min(0.40 * max(dot(n, la), 0.0) + 0.30 * max(dot(n, lb), 0.0) + 0.20 * max(n.z, 0.0) + 0.10, 1.0);
+}
+
 // The 2D tile's light for one sun (`land_color`): shade = macro x w_macro +
 // meso x w_meso + micro x w_micro, the micro band read as the macro one (its
 // noise does not depend on the sun, and a ratio cancels what it shares), then
 // `relief_ambient + relief_gain * shade^0.85`, then Ruling CU's contrast about
-// flat ground's light when the look sets it.
-float light_of(vec3 nM, vec3 nm, vec3 w, vec3 s) {
-	float shade = clamp(w.x * max(dot(nM, s), 0.0) + w.y * max(dot(nm, s), 0.0) + w.z * max(dot(nM, s), 0.0), 0.0, 1.0);
+// flat ground's light (`render.rs::toon_flat_shade`) when the look sets it.
+// With the Painter rig on, the macro (and so the micro) shade is the rig's,
+// `msun` over `la` / `lb`; the meso stays single-sun, as `RenderCtx::shade`'s
+// `step == 1` rule and the tile renderer's `sh` keep it.
+float light_of(vec3 nM, vec3 nm, vec3 w, vec3 s, vec3 la, vec3 lb) {
+	bool rig = multi_sun > 0.5;
+	float sM = rig ? msun(nM, la, lb) : max(dot(nM, s), 0.0);
+	float shade = clamp(w.x * sM + w.y * max(dot(nm, s), 0.0) + w.z * sM, 0.0, 1.0);
 	float l = l_amb + l_gain * pow(shade, 0.85);
 	if (l_contrast > 0.0) {
-		float pivot = l_amb + l_gain * pow(clamp((w.x + w.y + w.z) * max(s.z, 0.0), 0.0, 1.0), 0.85);
+		float flatM = rig ? msun(vec3(0.0, 0.0, 1.0), la, lb) : max(s.z, 0.0);
+		float pivot = l_amb + l_gain * pow(clamp((w.x + w.z) * flatM + w.y * max(s.z, 0.0), 0.0, 1.0), 0.85);
 		l = max(pivot + (l - pivot) * (1.0 + l_contrast), 0.0);
 	}
 	return l;
@@ -365,6 +400,7 @@ void fragment() {
 	// 3D light outright, for a drape whose tiles were made with the hillshade
 	// layer hidden (the shade-free alternative §3.4 proposed).
 	float relit_f = 1.0;
+	float slope_dbg = 0.0;
 	bool sea_px = false;
 	if (relight > 0.5 || debug_levels >= 4) {
 		vec2 tj = up(v_u, m, bits);
@@ -376,14 +412,18 @@ void fragment() {
 			vec3 bw = band_weights(j);
 			vec3 nM = normal_at(v_u, m, inst, bits, j, 1.0);
 			vec3 nm = normal_at(v_u, m, inst, bits, j, ms);
-			float l3 = light_of(nM, nm, bw, sun_3d);
-			float l2 = light_of(nM, nm, bw, sun_map);
+			float l3 = light_of(nM, nm, bw, sun_3d, ms_3d_a, ms_3d_b);
+			float l2 = light_of(nM, nm, bw, sun_map, ms_map_a, ms_map_b);
+			// Debug mode 11 (leg S only): the meso slope s = |xy| / z of this level's normal, written as s / (1 + s) so
+			// steep ground does not saturate.
+			float s_m = length(nm.xy) / max(nm.z, 1e-6);
+			slope_dbg = s_m / (1.0 + s_m);
 			if (j > 0.0 && m < have) {
 				vec3 bp = band_weights(j - 1.0);
 				vec3 pM = normal_at(v_u, m + 1, inst, bits, j - 1.0, 1.0);
 				vec3 pm = normal_at(v_u, m + 1, inst, bits, j - 1.0, ms);
-				l3 = mix(light_of(pM, pm, bp, sun_3d), l3, ww);
-				l2 = mix(light_of(pM, pm, bp, sun_map), l2, ww);
+				l3 = mix(light_of(pM, pm, bp, sun_3d, ms_3d_a, ms_3d_b), l3, ww);
+				l2 = mix(light_of(pM, pm, bp, sun_map, ms_map_a, ms_map_b), l2, ww);
 			}
 			float f = debug_levels == 4 ? l3 : pow(l3 / l2, relight_k);
 			relit_f = f;
@@ -401,6 +441,8 @@ void fragment() {
 		c = vec3((j + 0.5) / 16.0);
 	} else if (debug_levels == 3 && v_skirt > 0.001) {
 		c = vec3(0.0, 1.0, 0.0);
+	} else if (debug_levels == 11) {
+		c = sea_px ? vec3(0.0, 0.0, 1.0) : vec3(slope_dbg);
 	} else if (debug_levels == 5 || debug_levels == 6) {
 		vec2 e = min(v_u, 1.0 - v_u);
 		c = (debug_levels == 6 && min(e.x, e.y) < 0.004) ? vec3(1.0, 0.0, 1.0) : (sea_px ? vec3(0.0, 0.0, 1.0) : srgb_to_linear(vec3(relit_f * 0.5)));

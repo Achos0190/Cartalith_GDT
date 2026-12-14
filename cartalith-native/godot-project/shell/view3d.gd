@@ -54,6 +54,8 @@ const View3DTerrain := preload("res://shell/view3d_terrain.gd")
 const View3DQuadtree := preload("res://shell/view3d_quadtree.gd")
 ## 3D-5's ray-terrain picker (Standard and Full), preloaded for the same reason.
 const View3DPick := preload("res://shell/view3d_pick.gd")
+## 3D-5's leftover: the Basic tier's picker (`view3d_pick_basic.gd`), preloaded for the same reason.
+const View3DPickBasic := preload("res://shell/view3d_pick_basic.gd")
 
 ## The user asked to go back to the 2D map (the card's own button).
 signal exit_requested()
@@ -68,6 +70,11 @@ signal map_clicked(gx: float, gy: float)
 ## `{gx, gy, screen_pos, anchor, source, ppc}` that `ViewportHost` completes with the engine's picks and hands to the
 ## context broker, which opens the same card the 2D map does.
 signal context_asked(req: Dictionary)
+## 3D-5's leftover, the hover read-out: the mouse rests over the terrain at map cell `(gx, gy)` (`valid`), or left it
+## (`valid` false). Emitted at most once a frame, after the frame's pose, from a pick under the pointer. `ViewportHost`
+## routes it to its own `cursor_sampled` path (the bottom-right coordinate read-out and the dock's Sample section), the
+## 2D map's hover. Never from a finger: a touch has no hover.
+signal hovered(gx: float, gy: float, valid: bool)
 
 ## **Ruling CT (owner, 2026-10-19):** the 3D view's vertical exaggeration
 ## defaults to true scale, 1.0x, not 2D's 3.4x relief default, which draws
@@ -114,8 +121,34 @@ const CARD_GAP := 8
 ## a timing would not describe what the user sees.
 const MIN_PROBE_PX := 64
 
+## **3D-4 (a): the atmosphere** (`3D_VIEWPORT_SCOPE.md` §5 "3D-4": "`WorldEnvironment` fog"). Depth fog, so distant
+## ground fades toward a sky haze (aerial perspective) and an oblique view has a horizon instead of a hard edge
+## against the card background. Every figure is a labelled judgement, read off frames at x4, x16 and x64
+## (`_view3d_light_probe.gd` leg F): the fog starts at `FOG_BEGIN` times the camera's distance to its pivot, so the
+## ground the user is looking at (the pivot and everything nearer) is never touched, and is full at `FOG_END` times
+## it; `FOG_MAX` caps it, so far relief still reads through the haze; `FOG_CURVE` 1 is Godot's plain smoothstep ramp.
+## (A first cut, 1.5 / 10 / curve 1.6, hazed the sky and almost none of the ground: at x16 the world's far edge is
+## about 3 x the pivot distance, where it gave under 2 %; a second, 1.2 / 6, moved x4's far edge 5 %.)
+## Scaling with the pivot distance rather than in fixed kilometres keeps the same look at every zoom: a fixed
+## visibility would hide a continent's far side at x1 and do nothing at x64.
+## Never in the top-down view (`_vcam.ortho`), which bar B1 compares with the 2D map pixel for pixel, and never in a
+## debug mode (`View3DQuadtree.debug_levels`), whose pixels are data (3D-5's picking truth, B7's factor). The haze is a
+## pale blue-grey near a clear sky's horizon, and the perspective background takes it too, so the far edge of the
+## world meets sky rather than the panel colour.
+const FOG_HAZE := Color(0.74, 0.80, 0.87)
+const FOG_BEGIN := 1.0
+const FOG_END := 4.0
+const FOG_MAX := 0.6
+const FOG_CURVE := 1.0
+
 var _box: SubViewportContainer
 var _sv: SubViewport
+## The 3D world's environment (background and 3D-4's fog, `_sync_fog`).
+var _env: Environment
+## §2.5's 3D detail (`DccSettings.view3d_detail`), applied when the quadtree binds; `set_detail` changes it live.
+var _detail := DccSettings.VIEW3D_DETAIL_DEFAULT
+## 3D-4 (a)'s test seam: false keeps the fog off whatever the camera does (the acceptance probe's control frame).
+var fog_allowed := true
 var _cam: Camera3D
 var _gate: View3DGate
 var _card: PanelContainer
@@ -127,6 +160,9 @@ var _retest_btn: Button
 var _force_btn: Button
 ## 3D-2: switches between Orbit and Top-down (§3.9's two modes of this milestone).
 var _mode_btn: Button
+## The factor the terrain's level choice is scaled by (1 normally): `_view3d_light_probe.gd` leg S draws coarser levels
+## with 0.25 so a tile texel spans several screen px.
+var _shot_scale := 1.0
 ## The HEIGHT row (`_build_height_row()`); all null on the phone.
 var _height_box: VBoxContainer
 var _height_slider: HSlider
@@ -201,9 +237,15 @@ var _hold: Timer = null
 ## The pointer's last place in this control's space (a keyboard-opened card goes there), and whether it was ever seen.
 var _pointer := Vector2.ZERO
 var _pointer_seen := false
+## A hover pick is owed: the mouse moved with no button held, or the wheel zoomed under it (`_hover_step`).
+var _hover_due := false
+## Whether the last hover emitted a cell (so leaving the terrain emits one `valid` false, not one a frame).
+var _hover_on := false
 ## 3D-5: the picker for the quadtree tiers, made with the quadtree.
 var _picker: View3DPick = null
 var _picker_q: Object = null
+## The Basic tier's picker (made on the first Basic pick).
+var _bpicker: View3DPickBasic = null
 ## The measure marks' layer: a child control above the terrain that draws `_marks_source`'s cells projected onto it.
 var _marks: Control = null
 var _marks_source := Callable()
@@ -244,6 +286,15 @@ func _ready() -> void:
 	env.environment = Environment.new()
 	env.environment.background_mode = Environment.BG_COLOR
 	env.environment.background_color = DccTheme.c("bg")
+	## 3D-4 (a): the atmosphere, depth fog toward a haze colour (`_sync_fog` sets it per frame; off until then).
+	env.environment.fog_mode = Environment.FOG_MODE_DEPTH
+	env.environment.fog_light_color = FOG_HAZE
+	env.environment.fog_light_energy = 1.0
+	env.environment.fog_sun_scatter = 0.0
+	env.environment.fog_density = FOG_MAX
+	env.environment.fog_depth_curve = FOG_CURVE
+	env.environment.fog_enabled = false
+	_env = env.environment
 	_sv.add_child(env)
 	## Camera-relative from the start (§3.11): the camera stays at the origin
 	## and the world will move under it. Top-down, because entering 3D starts
@@ -258,6 +309,7 @@ func _ready() -> void:
 	_sv.add_child(_terrain)
 	_vcam.min_span_m = ViewportHost.ZOOM_TARGET_SPAN_KM * 1000.0
 	_terrain.set_exaggeration(DccSettings.view3d_exaggeration(VERTICAL_EXAGGERATION_DEFAULT))
+	_detail = DccSettings.view3d_detail()
 
 	_gate = View3DGate.new()
 	add_child(_gate)
@@ -676,11 +728,54 @@ func quad_key() -> String:
 func set_debug_levels(mode: int) -> void:
 	if _quad != null:
 		_quad.debug_levels = mode
+	## Basic draws the picking truth (modes 7 to 10) too, since 2026-12-13; its other modes do not exist.
+	if _terrain != null:
+		_terrain.set_debug(mode if mode >= 7 and mode <= 10 else 0)
 	_refresh()
 
 ## The surface the camera clamps against: the quadtree's or Basic's.
 func _surface_bound(x: float, z: float) -> float:
 	return _quad.surface_bound(x, z) if uses_quadtree() and _quad != null else _terrain.surface_bound(x, z)
+
+## The fog state `_sync_fog` last set the background for: -1 none yet, 0 off, 1 on.
+var _fog_state := -1
+
+## **3D-4 (a)**: the fog and background for this frame's camera (`FOG_*` says why each figure). On in perspective at
+## `FOG_BEGIN`..`FOG_END` x the pivot distance; off, with the panel background, top-down, in a debug mode `dbg` != 0,
+## or when `fog_allowed` is false. Never touches the 2D map: the environment belongs to this view's own World3D.
+## The background is set only when the fog turns on or off (`_fog_state`), and never in a debug mode: the picking drive
+## paints the background magenta for its data frames (`tools/view3d_pick_drive.gd` `_is_bg`) and then sets the mode, and
+## a write here put the panel colour back under it, which the drive read as terrain (measured 2026-12-13: B8 fell to
+## 0-87 %).
+func _sync_fog(dbg: int) -> void:
+	if _env == null:
+		return
+	if dbg != 0:
+		_env.fog_enabled = false
+		return
+	var on := fog_allowed and not _vcam.ortho
+	_env.fog_enabled = on
+	if int(on) != _fog_state:
+		_fog_state = int(on)
+		_env.background_color = FOG_HAZE if on else DccTheme.c("bg")
+	if on:
+		_env.fog_depth_begin = _vcam.dist * FOG_BEGIN
+		_env.fog_depth_end = _vcam.dist * FOG_END
+
+## The environment, for the acceptance probe.
+func environment() -> Environment:
+	return _env
+
+## **§2.5's 3D detail** (Standard 0 / High 1 / Ultra 2): stores it (`DccSettings.view3d_detail`) and rebinds the
+## quadtree at the new patch size on the next frame; the tiles are asked again at the new vertex grid. Basic's single
+## patch is the gate's fixed workload and does not take it.
+func set_detail(d: int) -> void:
+	_detail = clampi(d, 0, 2)
+	DccSettings.set_view3d_detail(_detail)
+
+## The 3D detail in force (0..2).
+func current_detail() -> int:
+	return _detail
 
 ## The 3D camera, for probes.
 func camera3d() -> Camera3D:
@@ -770,7 +865,7 @@ func _process(delta: float) -> void:
 	## The level 2D would draw at this ground scale, through the engine's own
 	## rule (`lod_level_for_zoom`), capped by the engine and the quality tier
 	## exactly as `ViewportHost._update_lod()` caps 2D's.
-	var ppc := _vcam.cell_m / maxf(_vcam.metres_per_px(float(_sv.size.y)), 1e-9)
+	var ppc := _vcam.cell_m / maxf(_vcam.metres_per_px(float(_sv.size.y)), 1e-9) * _shot_scale
 	var z2d: int = _bridge.lod_level_for_zoom(ppc)
 	var max_z: int = _bridge.lod_max_level()
 	var b: Dictionary = _bridge.lod_budget()
@@ -788,6 +883,9 @@ func _process(delta: float) -> void:
 	var near := View3DCamera.near_for(hag)
 	_cam.near = near
 	_cam.far = maxf(_vcam.far_for(pos), near * 2.0)
+	_sync_fog(_terrain.debug_mode)
+	_redraw_marks()
+	_hover_step()
 	if changed:
 		_refresh()
 
@@ -804,8 +902,8 @@ func _process_quad(delta: float) -> void:
 		## 3D-4: the remembered LIGHT azimuth, if the user ever set one; otherwise the 3D sun is the map's.
 		if DccSettings.has_view3d_light_az():
 			_quad.set_light_az(DccSettings.view3d_light_az(0.0))
-	if _quad.tier_key() != quad_key() or not _quad_bound:
-		_quad.bind(wg, _readable, quad_key())
+	if _quad.tier_key() != quad_key() or _quad.detail() != _detail or not _quad_bound:
+		_quad.bind(wg, _readable, quad_key(), _detail)
 		_quad_bound = true
 	if _terrain.window().size() > 0 or _terrain.world_known():
 		_terrain.clear("this tier draws the quadtree")
@@ -844,11 +942,37 @@ func _process_quad(delta: float) -> void:
 	var near := View3DCamera.near_for(hag)
 	_cam.near = near
 	_cam.far = maxf(_vcam.far_for(pos), near * 2.0)
-	var f_px := vh / (2.0 * tan(deg_to_rad(View3DCamera.FOV_DEG) * 0.5))
-	var ortho_ppc := _vcam.cell_m / maxf(_vcam.metres_per_px(vh), 1e-9) if _vcam.ortho else 0.0
+	_sync_fog(_quad.debug_levels)
+	var f_px := vh / (2.0 * tan(deg_to_rad(View3DCamera.FOV_DEG) * 0.5)) * _shot_scale
+	var ortho_ppc := _vcam.cell_m / maxf(_vcam.metres_per_px(vh), 1e-9) * _shot_scale if _vcam.ortho else 0.0
 	if _quad.update(pos, _cam.get_frustum(), f_px, ortho_ppc, _bridge):
 		_refresh()
-	## 3D-5: the measure marks follow the camera, so they are re-projected every frame they exist.
+	_redraw_marks()
+	_hover_step()
+
+## The hover read-out's pick, once a frame after the frame's pose was written (so it picks what is on screen), when one
+## is owed. Off the terrain it emits `valid` false once.
+func _hover_step() -> void:
+	if not _hover_due:
+		return
+	_hover_due = false
+	var h := pick(_pointer)
+	if not h.is_empty():
+		_hover_on = true
+		hovered.emit(float(h["gx"]), float(h["gy"]), true)
+	elif _hover_on:
+		_hover_on = false
+		hovered.emit(0.0, 0.0, false)
+
+## The pointer left the view: the read-out clears, as the 2D map's does off the map.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT and _hover_on:
+		_hover_on = false
+		_hover_due = false
+		hovered.emit(0.0, 0.0, false)
+
+## 3D-5: the measure marks follow the camera, so they are re-projected every frame they exist (both tiers).
+func _redraw_marks() -> void:
 	if _marks != null and _marks_source.is_valid():
 		var mk: Dictionary = _marks_source.call()
 		if not (mk.get("points", PackedVector2Array()) as PackedVector2Array).is_empty() or _marks_drawn:
@@ -916,8 +1040,10 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_vcam.zoom(ViewportHost.ZOOM_WHEEL_STEP)
+			_hover_due = true
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			_vcam.zoom(1.0 / ViewportHost.ZOOM_WHEEL_STEP)
+			_hover_due = true
 		elif mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT]:
 			_pointer = mb.position
 			_pointer_seen = true
@@ -939,6 +1065,8 @@ func _gui_input(event: InputEvent) -> void:
 		if mm.device >= 0:
 			_pointer = mm.position
 			_pointer_seen = true
+			if _drag_button == 0:
+				_hover_due = true
 		if mm.device < 0 or _drag_button == 0:
 			return
 		var rel := mm.relative * f
@@ -954,9 +1082,22 @@ func _gui_input(event: InputEvent) -> void:
 ## The picker's own surface height at world (`x`, `z`) metres (NAN where no drawn node covers it). A probe seam for
 ## `tools/view3d_pick_drive.gd`'s diagnostics; nothing in the shell calls it.
 func picker_height(x: float, z: float) -> float:
+	if not uses_quadtree():
+		return _basic_picker().height_at(x, z) if _terrain != null and int(_terrain.pose_serial) > 0 else NAN
 	if _picker == null or _picker_q != _quad:
 		return NAN
 	return _picker.height_at(x, z)
+
+## The Basic tier's picker, made on first use.
+func _basic_picker() -> View3DPickBasic:
+	if _bpicker == null:
+		_bpicker = View3DPickBasic.new(_terrain)
+	return _bpicker
+
+## The camera's world position `[x, y, z]` in metres that the frame on screen was drawn with (the quadtree's or Basic's
+## last placement): picking and projecting use it, never a camera input that arrived after the frame.
+func drawn_cam() -> Array:
+	return _quad.last_cam if uses_quadtree() and _quad != null else (_terrain.last_cam if _terrain != null else [0.0, 0.0, 0.0])
 
 ## **Ray-terrain picking** (§3.10, bar B8). `local` is a point in this control's own space (a mouse or touch position).
 ## Casts the camera's ray through it onto the surface the last frame drew (`View3DPick`, the vertex shader's own
@@ -965,34 +1106,50 @@ func picker_height(x: float, z: float) -> float:
 ## in screen px per cell. `{}` when nothing is drawn, the tier draws no quadtree (Basic: see `pick_note()`), or the
 ## ray meets no terrain; never a made-up cell.
 func pick(local: Vector2) -> Dictionary:
-	if not draws_terrain() or not uses_quadtree() or _quad == null or int(_quad.pose_serial) == 0 or _sv == null:
+	if not draws_terrain() or _sv == null or size.x <= 0.0 or size.y <= 0.0 or _sv.size.x <= 0:
 		return {}
-	if size.x <= 0.0 or size.y <= 0.0 or _sv.size.x <= 0:
-		return {}
-	if _picker == null or _picker_q != _quad:
-		_picker = View3DPick.new(_quad)
-		_picker_q = _quad
 	var spx := local * Vector2(_sv.size) / size
 	var o_rel := _cam.project_ray_origin(spx)
 	var d := _cam.project_ray_normal(spx)
-	var c: Array = _quad.last_cam
-	var hit := _picker.pick([float(c[0]) + o_rel.x, float(c[1]) + o_rel.y, float(c[2]) + o_rel.z], d)
-	if hit.is_empty():
-		return {}
-	var cell: float = _quad.cell_m()
-	var ppc: float = _quad.last_ortho_ppc
-	if ppc <= 0.0:
-		ppc = cell * _quad.last_f_px / maxf(cell, float(hit["t"]))
+	var hit := {}
+	var cell := 0.0
+	var ppc := 0.0
+	if uses_quadtree():
+		if _quad == null or int(_quad.pose_serial) == 0:
+			return {}
+		if _picker == null or _picker_q != _quad:
+			_picker = View3DPick.new(_quad)
+			_picker_q = _quad
+		var c: Array = _quad.last_cam
+		hit = _picker.pick([float(c[0]) + o_rel.x, float(c[1]) + o_rel.y, float(c[2]) + o_rel.z], d)
+		if hit.is_empty():
+			return {}
+		cell = _quad.cell_m()
+		ppc = _quad.last_ortho_ppc
+		if ppc <= 0.0:
+			ppc = cell * _quad.last_f_px / maxf(cell, float(hit["t"]))
+	else:
+		## Basic (3D-5's leftover): the same ray onto Basic's patch and backdrop, as drawn (`view3d_pick_basic.gd`).
+		if _terrain == null or int(_terrain.pose_serial) == 0 or not _terrain.world_known():
+			return {}
+		var cb: Array = _terrain.last_cam
+		hit = _basic_picker().pick([float(cb[0]) + o_rel.x, float(cb[1]) + o_rel.y, float(cb[2]) + o_rel.z], d)
+		if hit.is_empty():
+			return {}
+		cell = _terrain.cell_m()
+		var vh := float(_sv.size.y)
+		if _vcam.ortho:
+			ppc = cell / maxf(_vcam.metres_per_px(vh), 1e-9)
+		else:
+			ppc = cell * (vh / (2.0 * tan(deg_to_rad(View3DCamera.FOV_DEG) * 0.5))) / maxf(cell, float(hit["t"]))
 	return {"gx": float(hit["x"]) / cell + 0.5, "gy": float(hit["z"]) / cell + 0.5, "x": hit["x"], "y": hit["y"],
 		"z": hit["z"], "t": hit["t"], "ppc": ppc}
 
-## Why `pick()` answers nothing at the current tier, for a status line; "" when it can. Basic's single displaced patch
-## (`view3d_terrain.gd`) mixes mip-filtered window and backdrop heights through a rim blend that has no CPU twin yet.
+## Why `pick()` answers nothing, for a status line; "" when it can. Every tier that draws terrain picks since 2026-12-13
+## (Basic through `view3d_pick_basic.gd`, the CPU twin of its mip-filtered window, backdrop and rim blend).
 func pick_note() -> String:
 	if not draws_terrain():
 		return "3D is not drawing terrain"
-	if not uses_quadtree():
-		return "Picking in 3D needs the Standard or Full tier; this device draws Basic"
 	return ""
 
 ## The hold that opens the card on a touch, in ms (the 2D map's: 500 on a tablet, 480 on a phone).
@@ -1039,28 +1196,36 @@ func set_marks_source(source: Callable) -> void:
 ## Where a point of the map is on this control, or `Vector2.INF` when it is off the frame, behind the camera or not
 ## covered by a drawn node. `cell` is `(gx, gy)`; the point sits on the drawn surface (`View3DPick.height_at`).
 func project_cell(cell: Vector2) -> Vector2:
-	if _quad == null or _picker == null or _picker_q != _quad or int(_quad.pose_serial) == 0 or _cam == null:
+	if _cam == null:
 		return Vector2.INF
-	var cm: float = _quad.cell_m()
+	var cm := 0.0
+	if uses_quadtree():
+		if _quad == null or _picker == null or _picker_q != _quad or int(_quad.pose_serial) == 0:
+			return Vector2.INF
+		cm = _quad.cell_m()
+	else:
+		if _terrain == null or int(_terrain.pose_serial) == 0:
+			return Vector2.INF
+		cm = _terrain.cell_m()
 	var x := (cell.x - 0.5) * cm
 	var z := (cell.y - 0.5) * cm
-	var y := _picker.height_at(x, z)
+	var y := picker_height(x, z)
 	if is_nan(y):
 		return Vector2.INF
-	var c: Array = _quad.last_cam
+	var c: Array = drawn_cam()
 	var rel := Vector3(x - float(c[0]), y - float(c[1]), z - float(c[2]))
 	if _cam.is_position_behind(rel):
 		return Vector2.INF
 	return _cam.unproject_position(rel) * size / Vector2(_sv.size)
 
 func _draw_marks() -> void:
-	if not _marks_source.is_valid() or _quad == null:
+	if not _marks_source.is_valid() or (uses_quadtree() and _quad == null):
 		return
 	var m: Dictionary = _marks_source.call()
 	var pts: PackedVector2Array = m.get("points", PackedVector2Array())
 	if pts.is_empty():
 		return
-	if _picker == null or _picker_q != _quad:
+	if uses_quadtree() and (_picker == null or _picker_q != _quad):
 		_picker = View3DPick.new(_quad)
 		_picker_q = _quad
 	var ink := DccTheme.c("accent")

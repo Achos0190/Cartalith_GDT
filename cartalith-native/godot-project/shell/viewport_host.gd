@@ -2211,6 +2211,13 @@ func ensure_view3d() -> View3DScene:
 			if not _generating(): map_clicked.emit(gx, gy))
 		_view3d.context_asked.connect(func(req: Dictionary): _emit_context_3d(req))
 		_view3d.set_marks_source(_measure_marks_3d)
+		## 3D-5's hover read-out: the mouse over the 3D terrain samples its cell through the 2D map's own path (the
+		## bottom-right coordinate read-out and `cursor_sampled`, which the dock's Sample section listens to). The
+		## read-out label is raised above the 3D view, the one chrome label that describes the cursor rather than the
+		## 2D map; in 2D the hidden view under it changes nothing.
+		_view3d.hovered.connect(_on_sampled)
+		if _coords_label != null:
+			move_child(_coords_label, _view3d.get_index() + 1)
 	return _view3d
 
 ## Completes a 3D context request (`View3D.context_request_at`) with the engine's picks and emits it as the 2D map's

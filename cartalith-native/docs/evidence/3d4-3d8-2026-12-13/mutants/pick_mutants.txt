@@ -1,0 +1,4 @@
+MUTANT no_hover: RED (killed)  7 failing checks; first: P3D5|FAIL|H: hovering (475.0, 455.0) reports the picked cell (128.00, 99.09)  -- []
+MUTANT no_index_lock: RED (killed)  2 failing checks; first: P3D5|FAIL|K: in 3D the search lists every 2D-only tool as unavailable with its reason (0 locked)  -- not locked: ["Region select", "Sculpt", "Biome & Terrain Paint", "Set
+MUTANT basic_ignore_height: RED (killed)  5 failing checks; first: P3D5|FAIL|basic_topdown_x4: the CPU height law matches the GPU's drawn y to p95 1024.78 m (bar 8 m)
+MUTANT basic_no_rim: RED (killed)  1 failing checks; first: P3D5|FAIL|basic_orbit55_x4: the CPU height law matches the GPU's drawn y to p95 43.35 m (bar 8 m)

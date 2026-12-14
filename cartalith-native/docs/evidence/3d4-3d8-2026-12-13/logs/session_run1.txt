@@ -1,0 +1,69 @@
+SESSION form=desktop_1366x768 touch=false
+SESSION ok    boots with Session mode off
+SESSION ok    Window ▸ Session mode is a check row
+SESSION ok    it sits directly after Workspace, below the region toggles (IA-3)
+SESSION ok    its accelerator is Ctrl+Shift+M and it is rebindable  -- Ctrl+Shift+M
+SESSION ok    the row's tooltip names 'New world'
+SESSION ok    the row's tooltip names 'Reset generation parameters'
+SESSION ok    the row's tooltip names 'Workspace ▸ World'
+SESSION ok    the row's tooltip names 'Generate'
+SESSION ok    the row's tooltip names 'Sculpt'
+SESSION ok    the row's tooltip names 'timeline bar'
+SESSION ok    the row's tooltip names 'Journey planner'
+SESSION ok    the row's tooltip names 'Story menu'
+SESSION ok    the row's tooltip names 'Not remembered across restarts'
+SESSION ok    the row's tooltip names 'undo history'
+SESSION ok    Ctrl+Shift+M is used by exactly one row on the whole bar  -- ["Window > Session mode"]
+SESSION ok    Help ▸ Keyboard shortcuts lists Session mode
+SESSION ok    generating: turning Session mode on is refused
+SESSION ok    generating: the refusal says a generation is running  -- A generation is running. Session mode waits for it: turn it on when the run finishes.
+SESSION ok    the probe world exists
+SESSION ok    open sculpt draft: turning Session mode on is refused
+SESSION ok    open sculpt draft: the refusal names the draft  -- A sculpt or paint draft is not committed yet, and its Commit and Discard are in WORLD, which Session mode hides. Commit or discard it first.
+SESSION prior layout {"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true},"view3d":false} modes { "world": "b", "civilization": "landmarks", "cartography": "labels" }
+SESSION SHOT C:/cw/t3d_out/session4_a/session_desktop_1366x768_before.png
+SESSION ok    control state: the WORLD mark is drawn with the gate down (positive control)  -- @VBoxContainer@/@HBoxContainer@/@HBoxContainer@/@PanelContainer@/@VBoxContainer@/@VBoxContainer@/@MarginContainer@/@VBoxContainer@/@Button@
+SESSION ok    control state undone: the arrangement is the prior one again  -- {"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true},"view3d":false}
+SESSION ok    the toggle turned Session mode on  -- Session mode on: WORLD is hidden. Ctrl+Shift+M turns it off.
+SESSION ok    Window ▸ Session mode reads checked
+SESSION ok    the gate hides the WORLD mark  -- @VBoxContainer@/@HBoxContainer@/@HBoxContainer@/@PanelContainer@/@VBoxContainer@/@VBoxContainer@/@MarginContainer@/@VBoxContainer@/@Button@
+SESSION ok    the gate hides the hairline that would lead the rail  -- @VBoxContainer@/@HBoxContainer@/@HBoxContainer@/@PanelContainer@/@VBoxContainer@/@VBoxContainer@/@MarginContainer@/@VBoxContainer@/@ColorRect@
+SESSION FAIL  the gate hides nothing else (15 controls gone)  -- ["@VBoxContainer@/@PanelContainer@", "@VBoxContainer@/@PanelContainer@/@MarginContainer@", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/Slot_pass", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/Slot_pass/@Label@", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/Slot_autosave", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/Slot_autosave/@ColorRect@", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/Slot_autosave/@HBoxContainer@", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/Slot_autosave/@HBoxContainer@/@Label@", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/StatusTail", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/StatusTail/StatusTailRow", "@VBoxContainer@/@PanelContainer@/@MarginContainer@/@HBoxContainer@/StatusTail/StatusTailRow/@Label@"]
+SESSION ok    the gate shows nothing new  -- []
+SESSION ok    the menu rows the gate changed are exactly the listed ones  -- changed=["File > Generate world", "File > New world from selection…", "File > New world…", "File > Reset generation parameters", "File > Reset one stage", "Window > Workspace > World"]
+SESSION ok    each gated row is disabled with the Session reason
+SESSION ok    the shell left WORLD for CIVIL ▸ Journey planner  -- civilization
+SESSION ok    refused: selecting WORLD (rail mark, Window ▸ Workspace, any jump)  -- Session mode is on, so WORLD (generation and sculpt) is hidden. Window ▸ Session mode, Ctrl+Shift+M, turns it off.
+SESSION ok    refused: a WORLD rail node, and WORLD's mode is not rewritten  -- b
+SESSION ok    refused: a jump to a WORLD category
+SESSION ok    refused: New world from a non-menu route (open-project / phone picker tile)  -- Session mode is on, so New world is hidden. Window ▸ Session mode, Ctrl+Shift+M, turns it off.
+SESSION ok    no menu refresher re-enables a gated row  -- []
+SESSION ok    rail expansion: no WORLD header or node is drawn, CIVIL's are
+SESSION SHOT C:/cw/t3d_out/session4_a/session_desktop_1366x768_on_rail_expanded.png
+SESSION ok    kept: the timeline bar
+SESSION ok    kept: the Story menu
+SESSION ok    kept: the map
+SESSION SHOT C:/cw/t3d_out/session4_a/session_desktop_1366x768_on.png
+SESSION FAIL  kept: the Journey planner opens  -- inspect
+SESSION SHOT C:/cw/t3d_out/session4_a/session_desktop_1366x768_on_planner.png
+SESSION SHOT C:/cw/t3d_out/session4_a/session_desktop_1366x768_on_window_menu.png
+SESSION ok    the toggle turned Session mode off  -- Session mode off.
+SESSION ok    off restores the prior layout byte for byte  -- before={"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true},"view3d":false} after={"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true},"view3d":false}
+SESSION ok    off restores every domain's mode  -- { "world": "b", "civilization": "landmarks", "cartography": "labels" }
+SESSION ok    off restores every menu row's disabled state and tooltip  -- []
+SESSION ok    the generation parameters are untouched
+SESSION ok    the undo ledger is untouched
+SESSION ok    off: the WORLD mark is drawn again
+SESSION SHOT C:/cw/t3d_out/session4_a/session_desktop_1366x768_off.png
+SESSION FAIL  the table-side change persisted as the Session layout (status bar hidden)  -- {"detent":"peek","domain":"civilization","mode":"planner","rail_expanded":false,"regions":{"60":true,"61":true,"62":true,"63":true,"64":true},"view3d":false}
+SESSION ok    Session is listed in Window ▸ Layouts
+SESSION FAIL  on again: the stored Session layout is applied (status bar hidden)
+SESSION ok    off again: the prior layout byte for byte
+SESSION ok    a layout captured in 2D records view3d false  -- {"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true},"view3d":false}
+SESSION ok    a layout captured in 3D records view3d true  -- {"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true},"view3d":true}
+SESSION ok    applying a layout saved in 2D leaves 3D
+SESSION ok    applying a layout saved in 3D enters 3D
+SESSION ok    a layout with no view3d key (saved before 3D-8) does not change the view
+SESSION ok    Session mode entered in 3D and left gives back 3D
+SESSION ok    leaving Session mode stores the Session layout with the view it showed (view3d false)
+SESSION RESULT 60 checks, 4 failed (desktop_1366x768)

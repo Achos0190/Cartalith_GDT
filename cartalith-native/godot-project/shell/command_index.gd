@@ -381,7 +381,24 @@ func _add_tools() -> void:
 		if dom != "":
 			row["domain"] = dom
 			row["blurb"] += " (a %s tool: pinned there until you widen it)" % String(QuickBarRing.DOMAIN_NAMES.get(dom, dom))
+		## 3D-5's leftover: while the 3D view shows, a tool 3D cannot run is drawn unavailable with its reason (the
+		## palette's own, `GlobalTools.tool_3d_reason`), the reason `DccApp.arm_tool` would refuse it with. The index is
+		## rebuilt on every open, so leaving 3D brings the row back.
+		var why3d := lock_3d(row)
+		if why3d != "":
+			row["available"] = false
+			row["why"] = why3d
 		_rows.append(row)
+
+## Why `row` cannot run while the 3D view shows, or "" (2D, or a row 3D does not lock): a TOOL row whose tool 3D cannot
+## run (`GlobalTools.tool_3d_reason`). Reads the app's viewport live; an app with no viewport (a stub) locks nothing.
+func lock_3d(row: Dictionary) -> String:
+	if String(row.get("kind", "")) != "tool" or _app == null:
+		return ""
+	var vp = _app.get("viewport")
+	if vp == null or not is_instance_valid(vp) or not vp.has_method("is_3d") or not bool(vp.is_3d()):
+		return ""
+	return GlobalTools.tool_3d_reason(String(row.get("_tool", "")))
 
 ## IA-2 (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 6.4, audit G-7): every workspace's dock commands, read off each
 ## registered dock panel's `Workspace.command_rows()` (WORLD, CIVIL, CARTO; `DccShell._workspace_panels`), as
@@ -845,6 +862,10 @@ func _refresh_popup(popup: PopupMenu) -> void:
 ## effect on the next Generate") is a note, not a block, so availability decides, never `why` alone.
 func search_block(row: Dictionary) -> String:
 	var kind := String(row.get("kind", ""))
+	## Live, not only as built: 3D may have been entered since the list was built (a quick-bar chip's row).
+	var why3d := lock_3d(row)
+	if why3d != "":
+		return why3d
 	if kind == "action":
 		return "%s (This row points to where the command lives; it does not run.)" % String(row.get("blurb", "This is a pointer, not a command."))
 	if kind == "readout":

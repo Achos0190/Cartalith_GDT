@@ -75,6 +75,11 @@ const SKIRT_WIDTH_FRACTION := 0.02
 ## unbiased trilinear lookup would blur the half where it is minified; -0.5
 ## keeps top-down at mip 0, as 2D's unmipped sprites draw.
 const DRAPE_BIAS := -0.5
+## §2.5 detail's bounds on the patch's vertices per side (labelled judgements): 129 is the largest patch the gate has
+## timed (Full's, `View3DGate.WORKLOADS`), so Ultra never asks a device for a workload no tier was measured at; 17 keeps
+## at least 16 steps a node, so a coarse patch still bends over a tile's relief.
+const DETAIL_MAX_VERTS := 129
+const DETAIL_MIN_VERTS := 17
 
 var _wg: Object = null
 var _readable := Callable()
@@ -117,6 +122,12 @@ var _map_az := 0.0
 var _map_alt := 0.0
 var _light_set := false
 var _light_az := 0.0
+## Whether the world draws with the Painter rig (`WorldGen.get_npr()["multi_sun"]`), read with the map's sun; the
+## relight models it when on (the shader's `light_of`).
+var _multi_sun := false
+## §2.5's 3D *detail* (`DccSettings.view3d_detail`): 0 Standard, 1 High (the tier's own patch), 2 Ultra. Applied in
+## `bind`, which picks the patch's vertices per side from it (`detail_verts`).
+var _detail := 1
 ## Tiles asked of the worker and not yet landed.
 var _asked := {}
 ## The level-0 relief (the distance's height reference) and its min/max
@@ -183,12 +194,13 @@ func _ready() -> void:
 
 ## Binds the engine for the tier `tier_key` (a `View3DGate.WORKLOADS` key
 ## other than "basic").
-func bind(wg: Object, readable: Callable, tier_key: String) -> void:
+func bind(wg: Object, readable: Callable, tier_key: String, detail := 1) -> void:
 	_wg = wg
 	_readable = readable
-	if tier_key != _tier_key or _mm.mesh == null:
+	if tier_key != _tier_key or detail != _detail or _mm.mesh == null:
 		_tier_key = tier_key
-		_n = int(View3DGate.WORKLOADS[tier_key]["n"])
+		_detail = detail
+		_n = detail_verts(int(View3DGate.WORKLOADS[tier_key]["n"]), detail)
 		_cap_nodes = int(View3DGate.WORKLOADS[tier_key]["instances"])
 		_cap_layers = int(View3DGate.LAYERS[tier_key])
 		_mm.instance_count = 0
@@ -240,6 +252,23 @@ func exaggeration() -> float:
 ## The `View3DGate.WORKLOADS` key this quadtree was bound for ("" before `bind`).
 func tier_key() -> String:
 	return _tier_key
+
+## The detail `bind` last applied (0 Standard, 1 High, 2 Ultra).
+func detail() -> int:
+	return _detail
+
+## **§2.5's 3D detail**, the reference's `#v3dDetail` (Standard / High / Ultra, High selected: "raises mesh smoothness
+## (heavier)"): the patch's vertices per side for a tier whose own patch is `tier_n` (`View3DGate.WORKLOADS`). High is
+## the tier's own patch, the one the gate timed; Standard halves the vertex step's count (a quarter of the vertices);
+## Ultra doubles it (four times the vertices), capped at `DETAIL_MAX_VERTS`. The patch keeps `2^k + 1` vertices a side,
+## so a coarser patch's vertices sit on a finer one's. Never below `DETAIL_MIN_VERTS`.
+static func detail_verts(tier_n: int, detail: int) -> int:
+	var steps := tier_n - 1
+	if detail <= 0:
+		steps /= 2
+	elif detail >= 2:
+		steps *= 2
+	return clampi(steps + 1, DETAIL_MIN_VERTS, DETAIL_MAX_VERTS)
 
 ## Vertices per side of the shared patch (N), set by the tier in `bind`.
 func patch_verts() -> int:
@@ -396,6 +425,12 @@ func _read_map_light() -> void:
 		if not a.has(k):
 			_apply_light()
 			return
+	## The Painter rig (`npr.multi_sun`) changes the light curve the relight must model (the shader's `light_of`), so
+	## an engine that cannot say whether it is on leaves the relight off too, as a missing look key does.
+	if not _wg.has_method("get_npr") or not (_wg.get_npr() as Dictionary).has("multi_sun"):
+		_apply_light()
+		return
+	_multi_sun = bool(_wg.get_npr()["multi_sun"])
 	_map_az = float(a["sun_az_deg"])
 	_map_alt = float(a["sun_alt_deg"])
 	_map_sun_known = true
@@ -450,6 +485,13 @@ func _apply_light() -> void:
 	if _map_sun_known:
 		_mat.set_shader_parameter("sun_map", sun_vector(_map_az, _map_alt))
 		_mat.set_shader_parameter("sun_3d", sun_vector(light_az(), _map_alt))
+		## The Painter rig's two lights per sun: `multi_sun_from_normal`'s fixed 45 and 35 degree altitudes, the second a
+		## quarter turn round. Its own altitudes, never the look's `sun_alt_deg` (that function's doc says why).
+		_mat.set_shader_parameter("multi_sun", 1.0 if _multi_sun else 0.0)
+		_mat.set_shader_parameter("ms_map_a", sun_vector(_map_az, 45.0))
+		_mat.set_shader_parameter("ms_map_b", sun_vector(_map_az + 90.0, 35.0))
+		_mat.set_shader_parameter("ms_3d_a", sun_vector(light_az(), 45.0))
+		_mat.set_shader_parameter("ms_3d_b", sun_vector(light_az() + 90.0, 35.0))
 
 ## A min/max pyramid over a `w x h` float grid: level 0 is [v, v] per texel,
 ## level m+1 the min and max of 2 x 2 blocks of level m (edges clamped). Used
