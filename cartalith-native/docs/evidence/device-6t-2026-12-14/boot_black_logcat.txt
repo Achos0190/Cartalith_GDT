@@ -1,0 +1,82 @@
+12-14 19:16:41.532 W/ActivityTaskManager( 1312): callingPackage for (uid=2000, pid=21662) has no WPC
+12-14 19:16:41.560 I/ActivityTaskManager( 1312): START u0 {flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher} with LAUNCH_SINGLE_INSTANCE_PER_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-14 19:16:41.563 V/WindowManagerShell( 2335): Transition requested (#91): android.os.BinderProxy@ff38bc7 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=276 effectiveUid=10320 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotApp} topActivity=ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotApp} origActivity=ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotApp} numActivities=1 lastActiveTime=167837953 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@23355f4} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 79 - 0, 0) topActivityInfo=ActivityInfo{2c4211d com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=true locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(266, 602 - 814, 1682) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityLetterboxAppWidth=-1 topActivityLetterboxAppHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 91 }
+12-14 19:16:41.620 I/walkingskeleton(21666): Using CollectorTypeCC GC.
+12-14 19:16:41.632 D/nativeloader(21666): Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-14 19:16:41.655 D/nativeloader(21666): Configuring clns-7 for other apk /data/app/~~ulOhyP68gMtYwz7e4HzDig==/org.cartalith.walkingskeleton-9Vvgrgb0umNqulgaE6qSCQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~ulOhyP68gMtYwz7e4HzDig==/org.cartalith.walkingskeleton-9Vvgrgb0umNqulgaE6qSCQ==/lib/arm64:/data/app/~~ulOhyP68gMtYwz7e4HzDig==/org.cartalith.walkingskeleton-9Vvgrgb0umNqulgaE6qSCQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/org.cartalith.walkingskeleton
+12-14 19:16:41.659 I/walkingskeleton(21666): AssetManager2(0x73c90aae78) locale list changing from [] to [en-US]
+12-14 19:16:41.662 V/GraphicsEnvironment(21666): Currently set values for:
+12-14 19:16:41.662 V/GraphicsEnvironment(21666):   angle_gl_driver_selection_pkgs=[]
+12-14 19:16:41.662 V/GraphicsEnvironment(21666):   angle_gl_driver_selection_values=[]
+12-14 19:16:41.662 V/GraphicsEnvironment(21666): org.cartalith.walkingskeleton is not listed in per-application setting
+12-14 19:16:41.662 V/GraphicsEnvironment(21666): Neither updatable production driver nor prerelease driver is supported.
+12-14 19:16:41.683 V/WindowManager( 1312): Sent Transition (#91) createdAt=12-14 19:16:41.544 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=276 effectiveUid=10320 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher } baseActivity=ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotApp} topActivity=ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotApp} origActivity=ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher} realActivity=ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotApp} numActivities=1 lastActiveTime=167837953 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{2effe89 Task{2198fbf #276 type=standard A=10320:org.cartalith.walkingskeleton}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 79 - 0, 0) topActivityInfo=ActivityInfo{6b34e8e com.godot.game.GodotAppLauncher} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=true locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(266, 602 - 814, 1682) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityLetterboxAppWidth=-1 topActivityLetterboxAppHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 91 }
+12-14 19:16:41.702 I/walkingskeleton(21666): AssetManager2(0x73c90ac138) locale list changing from [] to [en-US]
+12-14 19:16:41.740 D/DesktopModeFlagsUtil(21666): Toggle override initialized to: OVERRIDE_UNSET
+12-14 19:16:41.747 D/GodotActivity(21666): Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-14 19:16:41.748 D/GodotActivity(21666): Launch intent Intent { flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher } with parameters []
+12-14 19:16:41.764 V/GodotActivity(21666): Creating new Godot fragment instance.
+12-14 19:16:41.788 V/Godot   (21666): Initializing Godot plugin registry
+12-14 19:16:41.790 I/GodotPluginRegistry(21666): Registering runtime plugin AndroidRuntime
+12-14 19:16:41.791 I/GodotPluginRegistry(21666): Initializing Godot plugin CartalithPen
+12-14 19:16:41.791 I/GodotPluginRegistry(21666): Completed initialization for Godot plugin CartalithPen
+12-14 19:16:41.791 V/Godot   (21666): InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-14 19:16:41.826 D/nativeloader(21666): Load /data/app/~~ulOhyP68gMtYwz7e4HzDig==/org.cartalith.walkingskeleton-9Vvgrgb0umNqulgaE6qSCQ==/base.apk!/lib/arm64-v8a/libgodot_android.so using class loader ns clns-7 (caller=/data/app/~~ulOhyP68gMtYwz7e4HzDig==/org.cartalith.walkingskeleton-9Vvgrgb0umNqulgaE6qSCQ==/base.apk): ok
+12-14 19:16:41.831 V/Godot   (21666): Godot native layer initialization completed: true
+12-14 19:16:41.831 V/Godot   (21666): Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-14 19:16:41.944 V/Godot   (21666): Godot native layer setup completed
+12-14 19:16:41.945 V/Godot   (21666): OnInitRenderView: GodotFragment{2891ef6} (f9d93d66-82f8-49c9-8d7f-6a731d3367e3 id=0x7f07002c)
+12-14 19:16:41.951 W/HWUI    (21666): Image decoding logging dropped!
+12-14 19:16:41.952 W/HWUI    (21666): Image decoding logging dropped!
+12-14 19:16:41.952 W/HWUI    (21666): Image decoding logging dropped!
+12-14 19:16:41.969 D/Godot   (21666): Render view should be transparent: false
+12-14 19:16:41.970 D/Godot   (21666): renderingDevice: opengl3 (ProjectSettings)
+12-14 19:16:41.970 D/Godot   (21666): 			renderer: gl_compatibility (ProjectSettings)
+12-14 19:16:41.983 W/WindowOnBackDispatcher(21666): OnBackInvokedCallback is not enabled for the application.
+12-14 19:16:41.983 W/WindowOnBackDispatcher(21666): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-14 19:16:41.991 V/Godot   (21666): OnStart: GodotFragment{2891ef6} (f9d93d66-82f8-49c9-8d7f-6a731d3367e3 id=0x7f07002c)
+12-14 19:16:41.999 V/Godot   (21666): OnResume: GodotFragment{2891ef6} (f9d93d66-82f8-49c9-8d7f-6a731d3367e3 id=0x7f07002c)
+12-14 19:16:42.022 D/InsetsController(21666): Setting requestedVisibleTypes to -16 (was -9)
+12-14 19:16:42.037 V/Godot   (21666): OnPause: GodotFragment{2891ef6} (f9d93d66-82f8-49c9-8d7f-6a731d3367e3 id=0x7f07002c)
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): QUALCOMM build                   : 8e5405b, I57aaec3440
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): Build Date                       : 05/21/21
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): OpenGL ES Shader Compiler Version: EV031.32.02.10
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): Local Branch                     : mybranchebba1dbe-451b-f160-ac81-1458d0b52ae8
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): Remote Branch                    : quic/gfx-adreno.lnx.1.0.r135-rel
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): Remote Branch                    : NONE
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): Reconstruct Branch               : NOTHING
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): Build Config                     : S P 10.0.7 AArch64
+12-14 19:16:42.088 I/AdrenoGLES-0(21666): Driver Path                      : /vendor/lib64/egl/libGLESv2_adreno.so
+12-14 19:16:42.092 D/ActivityTaskManager( 1312): Top Process State changed to PROCESS_STATE_TOP
+12-14 19:16:42.095 I/AdrenoGLES-0(21666): PFP: 0x016ee190, ME: 0x00000000
+12-14 19:16:42.102 W/RegularContextFactory(21666): creating OpenGL ES 3.0 context :
+12-14 19:16:42.104 I/godot   (21666): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-14 19:16:42.125 I/Gralloc4(21666): mapper 4.x is not supported
+12-14 19:16:42.127 W/Gralloc3(21666): mapper 3.x is not supported
+12-14 19:16:42.136 I/Gralloc2(21666): Adding additional valid usage bits: 0x8202000
+12-14 19:16:42.148 V/Godot   (21666): OnStop: GodotFragment{2891ef6} (f9d93d66-82f8-49c9-8d7f-6a731d3367e3 id=0x7f07002c)
+12-14 19:16:42.159 V/Godot   (21666): OnStart: GodotFragment{2891ef6} (f9d93d66-82f8-49c9-8d7f-6a731d3367e3 id=0x7f07002c)
+12-14 19:16:42.160 V/Godot   (21666): OnResume: GodotFragment{2891ef6} (f9d93d66-82f8-49c9-8d7f-6a731d3367e3 id=0x7f07002c)
+12-14 19:16:42.163 I/ActivityTaskManager( 1312): Activity reported stop, but no longer stopping: ActivityRecord{176730590 u0 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher t276} RESUMED
+12-14 19:16:42.186 W/ActivityTaskManager( 1312): Request to remove task ignored for non-existent task 275
+12-14 19:16:42.223 I/godot   (21666): OpenGL API OpenGL ES 3.2 V@0502.0 (GIT@8e5405b, I57aaec3440, 1621601959) (Date:05/21/21) - Compatibility - Using Device: Qualcomm - Adreno (TM) 630
+12-14 19:16:42.228 D/AudioSystem(21666): onNewServiceWithAdapter: media.audio_flinger service obtained 0x73191e5890
+12-14 19:16:42.228 D/AudioSystem(21666): getService: checking for service media.audio_flinger: 0x72490bc8d0
+12-14 19:16:42.228 D/walkingskeleton(21666): PlayerBase::PlayerBase()
+12-14 19:16:42.228 D/walkingskeleton(21666): TrackPlayerBase::TrackPlayerBase()
+12-14 19:16:42.228 I/libOpenSLES(21666): Emulating old channel mask behavior (ignoring positional mask 0x3, using default mask 0x3 based on channel count of 2)
+12-14 19:16:42.264 I/godot   (21666): 
+12-14 19:16:42.425 E/BufferQueueProducer(21666): [1b72a3e SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:54a200000001,api:0,p:-1,c:21666) query: BufferQueue has been abandoned
+12-14 19:16:42.425 E/BufferQueueProducer(21666): [1b72a3e SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:54a200000001,api:0,p:-1,c:21666) dequeueBuffer: BufferQueue has been abandoned
+12-14 19:16:42.425 I/Adreno  (21666): DequeueBuffer: dequeueBuffer failed
+12-14 19:16:42.425 E/BufferQueueProducer(21666): [1b72a3e SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:54a200000001,api:0,p:-1,c:21666) query: BufferQueue has been abandoned
+12-14 19:16:42.425 E/BufferQueueProducer(21666): [1b72a3e SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:54a200000001,api:0,p:-1,c:21666) dequeueBuffer: BufferQueue has been abandoned
+12-14 19:16:42.425 I/Adreno  (21666): DequeueBuffer: dequeueBuffer failed
+12-14 19:16:42.425 W/GLThread(21666): eglSwapBuffers failed: EGL_BAD_SURFACE
+12-14 19:16:42.425 W/GLSurfaceView(21666): Warning, !readyToDraw() but waiting for draw finished! Early reporting draw finished.
+12-14 19:16:42.440 I/ActivityTaskManager( 1312): Displayed org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher for user 0: +896ms
+12-14 19:16:42.447 V/WindowManager( 1312):         {WCT{RemoteToken{2effe89 Task{2198fbf #276 type=standard A=10320:org.cartalith.walkingskeleton}}} m=TO_FRONT f=NONE p=WCT{RemoteToken{764f76c DefaultTaskDisplayArea@251555407}} leash=Surface(name=Task=276)/@0xedb9c5a sb=Rect(0, 0 - 1080, 2340) eb=Rect(0, 0 - 1080, 2340) epz=Point(1080, 2340) d=0 taskParent=-1},
+12-14 19:16:42.457 D/InsetsController(21666): hide(ime(), fromIme=false)
+12-14 19:16:42.457 I/ImeTracker(21666): org.cartalith.walkingskeleton:5550d628: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-14 19:16:42.512 W/InteractionJankMonitor(21666): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=org.cartalith.walkingskeleton
+12-14 19:16:47.838 D/ProfileInstaller(21666): Installing profile for org.cartalith.walkingskeleton

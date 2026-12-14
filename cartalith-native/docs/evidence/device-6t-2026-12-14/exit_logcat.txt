@@ -1,0 +1,18 @@
+12-14 19:50:59.090 D/walkingskeleton(21822): PlayerBase::stop() from IPlayer
+12-14 19:50:59.090 D/AudioTrack(21822): stop(45): called with 88573968 frames delivered
+12-14 19:50:59.170 V/Godot   (21822): OnGodotTerminating
+12-14 19:50:59.171 V/GodotActivity(21822): Force quitting Godot instance
+12-14 19:50:59.171 I/Process (21822): Sending signal. PID: 21822 SIG: 9
+12-14 19:51:00.085 I/ActivityManager( 1312): Process org.cartalith.walkingskeleton (pid 21822) has died: fg  TOP 
+12-14 19:51:00.093 I/Zygote  (  966): Process 21822 exited due to signal 9 (Killed)
+12-14 19:51:00.122 W/ActivityManager( 1312): setHasOverlayUi called on unknown pid: 21822
+12-14 19:51:00.218 W/f0      ( 3024): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:911)
+12-14 19:51:58.197 D/walkingskeleton(26833): PlayerBase::stop() from IPlayer
+12-14 19:51:58.197 D/AudioTrack(26833): stop(46): called with 1719908 frames delivered
+12-14 19:51:58.269 V/Godot   (26833): OnGodotTerminating
+12-14 19:51:58.269 V/GodotActivity(26833): Force quitting Godot instance
+12-14 19:51:58.269 I/Process (26833): Sending signal. PID: 26833 SIG: 9
+12-14 19:51:59.241 I/ActivityManager( 1312): Process org.cartalith.walkingskeleton (pid 26833) has died: fg  TOP 
+12-14 19:51:59.252 I/Zygote  (  966): Process 26833 exited due to signal 9 (Killed)
+12-14 19:51:59.261 W/ActivityManager( 1312): setHasOverlayUi called on unknown pid: 26833
+12-14 19:51:59.359 W/f0      ( 3024): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:911)

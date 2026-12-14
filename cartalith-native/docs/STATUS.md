@@ -968,6 +968,17 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   planner; the phone planner's crosshair and bar; the vault-timelines prompt desktop-sized; no vault-timelines badge after a
   mid-session connect; the vault window naming the previously known vault; the events panel overflowing. Labels still land
   about 23 s after the handlers. Not run: the Longship (no river route reached), the owner's world, the older-rules card.
+- **OnePlus 6T pass, 2026-12-14** (build v.26.12.14-001, shell build `2c7ff808ba2d`, no code changed; `cartalith-native/docs/evidence/device-6t-2026-12-14/README.md`):
+  passed: exiting ("Discard and exit" and a Back exit leave no `Fatal signal` and no tombstone; a41cbad9); the label and sea-lane hold
+  cards inside the screen's width, titles elided and rows wrapped, Delete label and Label manager on a hand-placed label's card
+  (f6d003f7, 12-12 finding 5); the 3D finger hold (the card names the cell); 3D detail rows (Standard, High, Ultra) and the LIGHT
+  row on glass. Measured: the planner's first open after a world 6.27 s with no frame between, later opens 0.16 s; the gate picks
+  Standard (Full's test 85 ms a frame); the 3D view draws every frame while still, unrelit 19.7 to 22.7 fps (median 33.4 ms, p95
+  83.4) and relit 18.2 to 18.4 fps (median 50.0, p95 66.7), interleaved; Ultra 14.0 fps; tiles stream for 35 to 55 s after entry
+  or a detail change; the 2D map settles 228 frames (9.2 s) after two zoom notches and 349 frames (14.8 s) after a fit; boot 8.51
+  and 8.77 s. Found: two-finger gestures (pinch, twist, tilt) do nothing in the 3D view while the same injection zooms the 2D map;
+  the 3D detail page's header keeps the value from before a pick; the MAP sheet's lower part is a blank panel; the black first
+  launch again, with the display awake. Not run: the x16 pan's pending tiles (no read-out on glass).
 - **Pad ring-dock repaint fault, shell-side check, 2026-12-13** (no code changed; `cartalith-native/docs/evidence/ringdock-repaint-2026-12-13/README.md`): `tools/ringdock_repaint_drive.gd` (real windowed shell, idle mode on, emulated touch through `Input.parse_input_event`) does **not** reproduce it: on the tablet form the lift closes the ring, opens the Ask tab and draws (1 frame after the lift, 18 after a zoom); a render-stop mutant turns the drive red. The fault needs an Android-only factor (hypothesis: the soft keyboard raised by the Ask field's focus while the card is the focused window); re-check on the Pad is a device row. The drive found a desktop fault instead: a right-button hold-drag cannot reach the ring once the card opens (row in `OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (Android build and device group; the 6T and Pad 3 entries).
 
