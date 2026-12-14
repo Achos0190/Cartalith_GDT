@@ -11,6 +11,9 @@ not a scope: where it is built and how far, read `cartalith-native/docs/STATUS.m
 
 "Measured" below means produced by this study's scripts on 2026-12-13; everything else is quoted with its source.
 
+**Section 11 (owner Ruling KK, 2026-12-14) is the causal pipeline**: the belts rebuilt in causal order behind one
+switch, milestones CB-0 to CB-9. It replaces BR-4's and BR-5's designs in section 7.1.
+
 ## 0. In short
 
 **What a real belt looks like on an 800 km map** (six belts measured on DEMs: Zagros, Appalachian Valley and Ridge,
@@ -297,6 +300,9 @@ Order: BR-1 and BR-2 first (without them nothing reads as a belt at fit), then B
 batch: the harness (`mrb_belts.rs` with `MRB_FIELDS`, then this study's `tools/run_port.py`) on five seeds at 800 km
 and the world extent, frames at x1, x4, x16 opened and compared with this study's sheets, a named mutant per bar,
 and the stamp's time no more than 1.5 times MRB-1's (README B2.5's rule). Agent: Opus at xhigh (owner, 2026-12-06).
+
+**Since owner Ruling KK (2026-12-14), BR-4's and BR-5's rows above are replaced by section 11's causal pipeline**
+(trunk rivers routed on the envelope before the folds; the planet envelope with tapers). BR-6 follows it.
 
 ### 7.2 Bars (written before any build; all in km or metres)
 
@@ -612,3 +618,407 @@ ruled. `GEOLOGY_FIRST_SCOPE.md` §9 Q1 (11 rock types, Ruling BJ) and Q10 (impac
 The evidence README gives the commands: copy `tools/belt_lith_dump.rs` into `cartalith-godot/tests/` and run it with
 `BLD_OUT`, `BLD_WORLDS` and `BLD_ARMS`; then `MBS_FIELDS=<dumps> python -I tools/belt_lith.py <out>` and
 `tools/rock_maps.py`.
+
+## 11. Causal pipeline (Ruling KK, owner, 2026-12-14)
+
+The owner judged the belts as effects stacked on top of each other, not layers that each follow from the one below.
+A read-only audit confirmed it at the symbols; its findings are Ruling KK's text (`LARGE_ITEM_RULINGS.md`). This
+section is the design that ruling asks for. It replaces BR-4's and BR-5's designs in section 7.1 and comes before
+BR-6. **It is a design: it changes no code, no default and no golden.** How far it is built is
+`cartalith-native/docs/STATUS.md`'s.
+
+Opened for this section on 2026-12-14 at `bd105015`: `cartalith_terrain::belt` (`margins`, `section`, `profile`,
+`fold_relief`, `build_belt`, `belts_on`, `keep_coast`), `foreland` (`column_at`, `factors_at`), `planet_window`
+(`window_plates`, `window_crust`), `orogen` (`belt_weight`, `apply_orogen_relief`, `breach_belt_pits`), `hypsometry`
+(`remap_land_heights`), `geology` (`GeologyColumn`, `build_geology`); `cartalith_engine` (`peak_law`,
+`tectonic_substrate`, `orogen_dissect`, `generate_terrain_inner`, `RockContext`); `cartalith_erosion`
+(`stream_power_kernel_rock`, `stream_power_core`). Also the parked BR-4 branch's note, `C:/cw/br4/RESUME.md`.
+
+**Nothing in this section was measured for it.** Every number is quoted with its source: a section of this study, an
+evidence folder, a doc comment, or a paper. A paper marked *recalled* was not opened in this pass; the builder opens
+it before pinning a constant on it.
+
+### 11.0 In short
+
+- One hidden switch, **`tect.belt_causal`** (DECISIONS.md section 7p). Off, every world is today's bit for bit.
+- Eight stages in Ruling KK's order. Each reads only what earlier stages wrote. No later stage raises what an earlier
+  stage cut.
+- Three facts from the parked BR-4 run shape the design (`RESUME.md` sections 4 and 7):
+  1. The closed basins inside belts come from BR-3's fold field. With the relief stage off, closed basins over
+     25 km^2 in the belt go from 24 to 308 and lakes from 354 to 2 248 (3 200 km, seed 12345). Doubly plunging
+     periclines close their own synclines.
+  2. `apply_orogen_relief`'s gully term re-raised ridges across cut gaps.
+  3. A notch cut over finished relief does not capture a river: 0-15 % of gaps carried one (v1), 1 of 16 (v4), even
+     when the cut moved the rest of the world by only 16 m RMS.
+- So the trunk rivers are routed first, on the smooth envelope, and their valleys are part of the ground the folds
+  grow on. Folds are discrete whalebacks that stand on a floor graded to the trunks. Synclines are flat and open.
+- Rock is the bed stack cut by the surface, not paint laid on from the fold's sign.
+- Every belt quantity is in kilometres or metres. Section 11.2 lists the seven that are not, and what each becomes.
+- Milestones CB-0 to CB-9 (section 11.7). The switch stays off in the app until CB-9, so no saved world is made on
+  a half-built pipeline.
+
+### 11.1 Stage order, and what each stage reads and writes
+
+`S0` is the belt-free field: `tectonic_substrate`'s height with the collision and ocean-continent stamps left out.
+It exists today as `keep_coast`'s `raw0`. `L` is `S0` after levelling. `E` is the envelope in metres above `L`.
+
+| # | Stage | Symbol (new unless noted) | Reads | Writes | Must never |
+|---|---|---|---|---|---|
+| 1 | Plates and margins | existing `window_plates`, `compute_stress_typed`, `belt::margins`; new `belt::margin_lines` | planet plates, crust, seed | per margin: a line in planet km with arc length `s`, a strike smoothed along it, the upper plate, convergence across it (cm/yr), obliquity, the plate pair's converging length on the planet `L_s`, and typed ends (junction, coast, margin end) | read the window's size or grid |
+| 2 | Bed stack | `foreland::beds_at`, beside `column_at` | planet km, seed | 3-5 beds top down, each with rock, thickness and erodibility; the detachment; the basement | read a grid, a margin or a height; move any value `column_at` draws today |
+| 3 | Envelope, with the levelling | `belt::envelope`; existing `remap_land_heights`, called earlier | margin lines, `factors_at`, `S0`, the sea level solved on `S0` | `L`; `E`; zone; per cell its margin, signed distance, arc length and strike. `S3 = L + E` | read a fold or a river; pass belt land through the levelling; move the coast |
+| 4 | Trunk rivers | `belt::trunks` | `S3`, zones, margin lines, seed | each trunk as a course in planet km with a floor height, an outlet and a catchment; a corridor weight per cell. `S4` = `S3` with the trunk valleys and each catchment tilted to its trunk | read a fold; cut anything after stage 5 |
+| 5 | Structure | `belt::structure_at`, a function of planet km | `E`, strike, the beds, the corridor weight | `fold_m` (whalebacks, never negative), `fill_m` (the weak fill in synclines), `unroof_m` (beds stripped toward the core). `S5 = S4 + fold_m` | be non-zero where `E` is zero; take strike from a distance contour; raise a trunk floor |
+| 6 | Geology | `geology::intersect_beds`, called by `build_geology` | the beds, `fold_m`, `fill_m`, `unroof_m`, the surface | `GeologyColumn::rock_top`, `rock_sub`, `contact` | read the fold's sign; add a field to the save |
+| 7 | Dissection | engine `belt_dissect`, over `stream_power_core` with rock, pins and refresh together | `S5`, the column, the trunks, `E` | `S7`; the column re-cut at each routing refresh | raise a trunk floor; move the sea or land where `E` is zero; use a mask scaled by a percentile |
+| 8 | Volcanoes, ice, carving | existing stages | `S7` | as today, plus the volcanic overlay as a second pass over the column | level land heights again |
+
+The table has the shape Ruling KL (2026-12-14) asks of the refactor's inventory for the whole pipeline: per stage,
+what it reads, what it writes, and whether it follows from the layer below. This is the belts' part of it. Notes on
+each stage follow.
+
+**Stage 2, the bed stack.** `ForelandColumn` has cover thickness, detachment and one competent member, but no
+sequence. `beds_at` adds it, per foreland patch, from new hash draws, so no existing attribute moves:
+
+| Cover | Beds, top down | Below |
+|---|---|---|
+| 2 km to under 8 km (thin) | weak; competent (`competent_km`, limestone or sandstone by `carbonate`); weak | detachment (salt or shale), basement |
+| 8-12 km (thick) | weak; competent; weak; a second competent member; weak | detachment, basement |
+| under 2 km (a craton) | no stack: basement arches, as BR-2 | basement |
+
+That is Ruling KK's "weak, competent, weak, detachment, basement". A bed's erodibility is its rock's `kappa` in
+`geology::ROCK_PROPS`; no new rock type is added (Ruling KE LD3: salt stays hidden). The mechanical model is the
+Zagros column's classic division into a basement, a lower mobile group (the Hormuz salt), a competent group, an
+upper mobile group and an incompetent group (O'Brien 1957, *recalled*). Thickness shares of the weak beds are
+labelled judgements for CB-1 to set and cite.
+
+**Stage 3, the envelope and the levelling.** Today the belt enters `compute_height` in orogeny units, is
+normalised with the map, lifted by 400 m, and then re-levelled per map by `remap_land_heights`. Under the switch:
+
+1. The sea level is solved once, on `S0`.
+2. `remap_land_heights` runs on `S0`'s land with today's arguments (Rulings IH, II, IL, KI) and no belt
+   protection. This is `L`. A map with no belt is therefore the map it is today.
+3. The envelope is added in metres: `S3 = L + E`. Nothing levels it afterwards. The old call site in
+   `generate_terrain_inner` is skipped by control flow.
+
+`E` at a cell is the section's profile times the along-strike factor `c(s)`:
+
+- **Summit.** Each margin gets its own summit from the existing law's body: `PEAK_BASE_M + PEAK_RANGE_M x
+  sat(convergence) x (1 - e^(-L_s / size))`, with the margin's own convergence and its own length `L_s` in place of
+  the map's energy and the map's width.
+- **Crest.** The envelope's crest is the range's mean crest, not its summits: about 0.6 of the summit, the ratio
+  quoted for Earth's 5 km-smoothed belts in the BR-2 evidence README (section 4, option 4). CB-2 re-measures it on
+  the study's six DEM windows before pinning it. Summits come from stage 7's relief.
+- **Wedge.** The critical-taper slopes stay (17.5 m/km over salt, 34.9 over shale; McQuarrie 2004). The wedge falls
+  to the lowland `L`, not to the sea. Its length is `crest / slope`, bounded by 300 km for the whole section
+  (plateau apart) and by a third of `L_s`. Where a bound binds, the crest is lowered to `slope x length`. A weak
+  base cannot hold a high wedge at a real width: the Fars arc is 250-300 km wide (section 1.2) with 2 329 m of
+  relief (section 5.1).
+- **Along strike.** `c(s)` is a taper times a culmination term. The taper is section 11.4's. The culmination term
+  lowers the crest between high stretches, in arc length. Starting values are a depth of 0.35 over 300 km, a
+  labelled judgement; CB-2 replaces them with the along-strike variation of the crest line measured on the six DEM
+  windows.
+- **Coast.** `keep_coast`'s rule stays: a cell under the sea in `S0` keeps its height unless the crest itself
+  stands above the sea there.
+
+**Stage 4, trunk rivers.** D8 routing on a smooth wedge gives parallel flow lines and no trunks, so the outlets are
+placed by rule and the courses routed to them:
+
+- Outlets stand along the mountain front every `W_fd / 2.1`, where `W_fd` is the front-to-divide distance of the
+  section there (Hovius 1996, section 1.2). Positions are seeded in arc length, so every window places them at the
+  same planet kilometre.
+- Each outlet owns the catchment between its neighbours, from the front to the divide. One in three starts beyond
+  the divide, in the hinterland (antecedent; section 7.1's BR-4, a labelled judgement).
+- The course is a least-cost descent on `S3` plus a low wander term in planet km, so it is not a ruler line
+  (BR-4's defect: `RESUME.md` 4e).
+- The valley is graded: a concave long profile from the head to the lowland at the outlet, with sides at a fixed
+  slope, so its width follows its depth. Channel concavity is 0.4-0.6 in the literature (Whipple and Tucker 1999,
+  *recalled*); CB-5 pins the exponent.
+- Each catchment's ground is tilted toward its trunk along strike at 2 m/km (the parked branch's
+  `GAP_GRADE_M_PER_KM`, a labelled judgement). By arithmetic, on a 100 km wedge that changes the envelope by about
+  50 m at most.
+- Trunks are kept as vectors in planet km. The harness keeps the stage-4 floor for bar CB-C3.
+
+The gap is then the local base level and not a notch (`RESUME.md` section 5, step 2). The parked branch's `front_km`,
+its head picking and its least-climb search are reusable; `cut_gaps` is not.
+
+**Stage 5, structure.** Folds of the beds, as discrete objects:
+
+- **Wavelength** is 27 times the competent member (Currie et al. 1962), 1.15 times wider over salt, as BR-3.
+- **Strike** comes from the margin's smoothed direction, not from the distance field. The across-strike coordinate
+  is the offset from the nearest margin point projected on the smoothed normal. Past a bend or a margin's end the
+  trains run on straight; they cannot close into rings. The smoothing length starts at 150 km, about three long
+  whalebacks, a labelled judgement.
+- **Whalebacks.** Each train holds a seeded row of whalebacks: lengths lognormal with a median of 25 km and a 90th
+  percentile near 50 km (bar B3: 39-61 km; Ramsey et al. 2008: segments of 20-40 km), with relay gaps between them
+  and an offset between neighbouring trains. Each is an anticline that plunges to nothing at both noses. Under
+  oblique convergence the axes turn as in BR-3.
+- **Flat synclines.** Between whalebacks the surface is `S4` itself. It is flat across strike and falls along
+  strike to the trunk. The fold field is never negative, so a syncline cannot be dug below its outlet.
+- **Amplitude** is the smaller of `FOLD_RELIEF_PER_KM` times the wavelength and `FOLD_HEIGHT_SHARE` times `E`. It
+  is a product with `E`, so it decays toward the foreland and is exactly zero on lowland. It is also multiplied by
+  one minus the corridor weight, so a whaleback that would cross a trunk plunges into the valley from both sides.
+  That is a water gap by cause: the river is older than the fold (Oberlander 1965 on the Zagros streams,
+  *recalled*; Ramsey et al. 2008 on drainage diverted round growing fold noses).
+- **Fill.** Beds laid down while a fold grows thin onto its crest and thicken into its syncline (growth strata;
+  Suppe et al. 1992, *recalled*). `fill_m` is that weak fill: zero on a crest, thickest on the floor. It is why the
+  synclines are flat, and it is what stage 6 reads.
+- **Unroofing.** `unroof_m` is zero across the fold belt and grows through the internal zone to the whole cover at
+  the core's edge, so deeper beds, then basement, reach the surface toward the core.
+
+`structure_at` reads no cell index. Section 11.2 says how a raster samples it.
+
+**Stage 6, geology.** `intersect_beds` walks the stack down from the folded top by `unroof_m` plus whatever has
+been eroded since stage 5, and writes the bed at the surface as `rock_top`, the next bed as `rock_sub` and their
+interface as `contact`. On a syncline floor that is weak fill over the competent member; on a crest the member
+over the weak bed below; in the core gneiss and schist, as LB-4. `GeologyColumn` and the save keep their format.
+The stack is not saved: it is a function of planet km and the seed. The volcanic overlay moves to a second pass
+after stage 8's volcanoes.
+
+**Stage 7, dissection.** `orogen_dissect` passes `resist: 0.0` today. Under the switch:
+
+- the kernel reads the column (`kappa` to the power of the contrast, as `RockContext` does);
+- trunk floors, the sea and land where `E` is under a threshold in metres are pinned;
+- the column is cut again at each routing refresh, so a valley that cuts through one bed meets the next;
+- the 400 m lift is gone (the envelope sets heights);
+- the gully term runs only in a collision's crystalline core, on a lattice in planet km. Whether it stays there or
+  goes entirely is decided on CB-8's sheets (Ruling KK: "only in the crystalline core, or removed").
+- `breach_belt_pits` takes its mask from `E`, so it reaches the fold belt. Today's mask misses the 24 basins that
+  remain (`RESUME.md` 7.3).
+
+**Stage 8, and the tile path.** Volcanoes, the soft ceiling, climate, the carve, ice and the coast run as today on
+`S7`. They may lower a trunk; only deposition and volcanic construction may raise ground, each inside its own
+mask. The tile path reads the same functions: `envelope`'s section, `structure_at` and the trunk vectors are all
+functions of planet km, so a finer tile evaluates the same whalebacks and the same valleys. Dissection is not a
+function of position; fine relief on tiles is BR-6's.
+
+### 11.2 Every quantity in kilometres
+
+**The seven map-sized quantities of Ruling KK:**
+
+| # | Today, at its symbol | Becomes |
+|---|---|---|
+| 1 | `peak_law`'s width factor, `1 - e^(-map width / size)` | the same factor on the margin's own length `L_s`: the plate pair's converging boundary on the planet grid (`planet_window::PLANET_GW`), the same in every window. `PEAK_SIZE_KM`'s own comment gives the reason ("a range needs a belt ... to hold its relief"). The world's unit anchor `peak_m` is taken at the planet's width, so one seed has one anchor |
+| 2 | the crest normalised to the map's strongest margin (`margins`: `peak x amp / amp_max`) | each margin's own convergence through the law, times the crest share. No margin reads another |
+| 3 | the per-map remap (`remap_land_heights` fitted after the belts) | fitted on the belt-free land before the envelope (stage 3). Belt heights never pass through it. The lowland fit stays per map, as Ruling IH set it |
+| 4 | `FOLD_MIN_CELLS` and `BOX_MIN_CELLS` | a sampling rule, not a belt quantity. The fold function has no cell term. The raster takes each cell's value through a two-cell tent filter, whose response at wavelength `lambda` is `sinc^2(cell / lambda)`: 0.81 at four cells, 0.41 at two, 0 at one. A finer tile gets more of the same fold |
+| 5 | the gully lattice clamp (`MIN_LATTICE_CELLS`, and `f0` rounded to the map's width) | the lattice in planet km, a whole number of cells round the planet. Octaves under the footprint fade by the same filter response; the wavelength never changes with the grid |
+| 6 | cell-sized stamps on shut-gate maps (`build_orogeny_field` at `tect.blur_r` cells) | the front tier of the same km section (section 11.3) |
+| 7 | `belt_weight`'s 99.5th-percentile normalisation | a weight from `E` in metres through fixed thresholds. It masks the dissection and the breach |
+
+Left in grid cells and named, not fixed here: island arcs, rifts and transforms still use the stamps; GF-1's cover
+outside belts (`W_LOW_BLUR`, `FACIES_CYCLES`; Ruling KJ puts its 30 degree line after the refactor); and the crust
+a window draws is the window's own (`window_crust`), so which stretch of a margin is a collision is not yet a
+function of the planet alone.
+
+**Size targets, each from a real belt:**
+
+| Quantity | Target | Source |
+|---|---|---|
+| Belt width at half relief | 92-218 km | section 5.1, six DEM windows |
+| Whole section, toe to back foot, plateau apart | 150-300 km | section 1.2: Fars 250-300 km, Lurestan 120-130 km, Himalaya 250-300 km, Alps 150-250 km. Ruling KK's audit read 219-982 km today |
+| Belt slope | 8-52 m/km; wedge taper 1 degree over salt, 2 without | section 5.1; McQuarrie 2004 |
+| Front-to-divide distance over outlet spacing | 1.91-2.23, median about 2.1 | Hovius 1996 |
+| Big rivers across the belt line | 0.15-0.74 per 100 km | section 5.1 |
+| Valley spacing at x16 | 1.2-2.6 km | section 2.2, z11 crops (BR-6) |
+| Crest mean against summits | about 0.6 | BR-2 evidence README section 4; re-measured in CB-2 |
+| Fold wavelength | 27 times the competent member; crest spacing 5.5-10.2 km; Fars 15.8 +- 5.3 km | Currie et al. 1962; section 5.1; Mouthereau et al. 2007 |
+| Ridge bodies | median 10-20 km, 90th percentile 39-61 km, 6.9-11.1 ends per 100 km | section 5.1 |
+| Land median of a 3 200 km window centred on a belt | 224-1 006 m | KF evidence README section 4, `kf_real_medians.py` |
+| Plunge at a belt's end | over about one belt width | section 2.2; section 7.1, BR-1 (b). A labelled judgement on the length |
+
+### 11.3 Small maps: reduced belts, and what Ruling KF's gate becomes
+
+Today a window under 3 200 km that fails `belts_on` falls back to the cell-sized stamps: at 800 km, 14 of 15
+measured windows (KF evidence, section 2). Under the switch no framed map draws a collision or ocean-continent
+stamp. The gate stops choosing between two models and chooses how much of one section is drawn:
+
+| Tier | When (Ruling KF's thresholds, unchanged) | What is drawn |
+|---|---|---|
+| Full | the planet; windows of 3 200 km and wider; a narrower window that shows at least 400 km of collision margin and whose belt is at most a third of its width | the whole section |
+| Front | every other framed window | the same section with its summit held at `PEAK_BASE_M` (2 000 m, the law's own value for a belt with no convergence left), the narrowest core, no plateau |
+
+The front tier is a fold belt with its front and a low crest: foreland basin, whalebacks, a crest near 1.2 km mean.
+The critical taper ties width to height, so a lower crest gives a narrower wedge with no width rule. By arithmetic
+from `belt`'s constants that is 25-90 km of wedge in front of a 40 km core and 25-70 km behind it, some 90-200 km
+in all, inside KF's third of an 800 km window (267 km). Real belts of this
+class: the Jura (about 65 km wide, section 1.2) and the Valley and Ridge (558 m of relief, section 5.1). Every
+quantity inside a tier is in km. Only the choice of tier reads the window, and that choice is the owner's rule
+("new belts only where the map shows a wide enough stretch of collision margin").
+
+`belts_on` becomes `belt_tier`, still a pure function of the map's geometry. Its cost is stated plainly: the same
+planet kilometre can draw a full belt in a 3 200 km window and a front belt in an 800 km one. The cause-only
+alternative is to drop the window rule and let section 11.2's bounds alone size each belt. Then one margin draws
+one belt in every window, and an 800 km window that sits on a major collision is mostly high ground, as a real
+window in Tibet is. That is decision O1 (section 11.9). Ruling KF promised the 800 km question again with sheets;
+CB-4 makes them for both.
+
+### 11.4 Belt ends, coasts and the planet envelope
+
+**Ends.** A margin's crest falls to zero over a plunge length at each of its ends: a junction, the margin's own
+end, and the point where its upper plate's crust turns oceanic. The plunge length is the section's own width
+there. Width follows the crest through the taper, so the belt narrows as it plunges. It does not stop at a T
+(section 2.2). The fold amplitude follows `E`, so the last whalebacks plunge out with it.
+
+**Coasts.** Where a margin runs out to sea along strike, the crest plunges from the coast crossing. Islands stand
+where the plunging crest is still above the sea, and `keep_coast` holds every other cell. A belt that runs
+parallel to a coast over a trench (an ocean-continent margin) is not an end and does not plunge.
+
+**The planet envelope (what BR-5 was).** At 19.6 km cells the folds and trunks are under a cell and the sampling
+rule gives them no weight. What the planet shows is the envelope: the crest share, the culminations and the
+tapers. The tapers at junctions are what keeps the high ground from closing into one network 18 000-31 000 km
+long (section 5.3); the crest share is what brings land above 2 km toward Earth's. So BR-5 needs no design of its
+own. It is CB-2 read on planet worlds against B10 and B11.
+
+### 11.5 Acceptance bars
+
+All bars are read on finished worlds unless a stage is named, five seeds (12345, 31337, 4242, 810621, 71077345) at
+800, 1 600 and 3 200 km and the planet. The harness is `cartalith-godot/tests/mrb_belts.rs`, which gains a
+`MRB_STAGES` dump of each stage's output. New scripts go in
+`cartalith-native/docs/evidence/mountain-belt-causal-2026-12-14/tools/`. Each bar gets a named literal mutant.
+
+**Reused:**
+
+| Bar | Status under section 11 | Script |
+|---|---|---|
+| B1-B5 (coherence, crests, ridge length, ridge ends, spacing) | stand, read on fold-belt segments | `mountain-belt-study-2026-12-13/tools/measure.py` through `run_port.py`; `mountain-belt-br3-2026-12-14/tools/br3_measure.py` |
+| B6, B7 (width, slope) | stand, now at every scale. B7 reads 64-66 m/km at 3 200 km today (STATUS, BR-2 and BR-3) | the same |
+| B8 | restated as CB-R1 and CB-R4 | below |
+| B9 (junctions per region) | stands as a regression bar on BR-1 | the same |
+| B10, B11 (planet) | stand; they are CB-2's planet bars | `mountain-belt-study-2026-12-13/tools/planet.py` |
+| B12 (x16 valley spacing) | BR-6's, after section 11 | `x16_real.py` |
+| B13 | restated per Ruling KJ as B13a-c | below |
+| LB-B1, LB-B2, LB-B4, LB-B5, LB-B7 | stand | `belt-lithology-study-2026-12-13/tools/belt_lith.py`; `br3_measure.py` |
+| LB-B3 (thick cover at least 1.3 times as wide) | stands, measured from the zones' toe to the crest. Today's 200 km ruler saturates (the mountain-belt row) | `belt_lith.py`, ruler changed |
+| LB-B6 (window consistency) | extended to the bed stack and the margin lines | `belt_lith.py` |
+
+**New:**
+
+| Bar | Number | Script |
+|---|---|---|
+| **CB-C1** a stage reads only what is before it | change any later stage's switch or constant: 0 cells of an earlier stage's output differ | engine test over the stage dumps; `cb_causal.py identity` |
+| **CB-C2** each output is explained by its inputs | (a) across a planet's margins, Spearman rho of convergence against crest mean at least 0.7 (judgement); (b) `fold_m` at most 0.8 of `E` on every cell, and LB-B4; (c) at stage 6, at least 80 % of whaleback crest cells expose the competent member and at least 80 % of syncline floor cells the weak fill; (d) inside the fold belt, rho of the exposed bed's `kappa` against the depth stage 7 cut at least 0.15, with the rock map permuted under 0.05 (B1' in `GEOLOGY_FIRST_SCOPE.md` section 7, read in the belt) | `cb_causal.py explain` |
+| **CB-C3** a later stage never re-raises an earlier cut | trunk floor cells inside the belt: 0 raised at the end of stage 7; on the finished world at least 99 % within 2 m above their stage-4 floor. With the switch on, no stage changes a cell outside its declared mask (RMS 0) | `cb_causal.py raise` |
+| **CB-C4** kilometres only | (a) the same window at 1 024 and 2 048 cells: `E` at matched km within 25 m RMS, B5-B7 within 10 %; (b) summit, `L_s`, strike and beds bit-identical at matched planet km in an 800 km window, a 3 200 km window and the planet | `cb_window.py` |
+| **CB-R1** rivers cross belts | rivers draining 1 000 km^2 or more cross the front 0.15-0.8 times per 100 km, on 4 of 5 seeds at 3 200 km (real 0.15-0.74) | `measure.py`'s crossing count on the flow dump |
+| **CB-R2** outlet spacing | front-to-divide distance over outlet spacing, median per world, 1.91-2.23 where a belt has 8 or more outlets | `br4_measure.py`, copied from the parked branch |
+| **CB-R3** capture | at least 0.8 of trunk outlets carry, at the outlet cell of the finished world's flow field, half or more of their catchment's area. The parked build read 0-0.15. Measured at the outlet cell, never along the traced path, which cannot see a course that leaves it (`RESUME.md` 7.4) | `cb_rivers.py` |
+| **CB-R4** open synclines | closed basins over 25 km^2 inside the belt: at most 30 on the stage-5 surface of a 3 200 km world, before any dissection (BR-3's field: 308); 0 on the finished world | `br4_basins.py`, copied from the parked branch |
+| **CB-R5** no ruler trenches | no trunk runs straighter than one cell of deviation for more than 20 km; median sinuosity 1.05-1.4 (judgement). Frames at x1, x4 and x16 opened | `cb_rivers.py`; sheets |
+| **CB-F1** no folds on lowland | `fold_m` is 0 on every cell where `E` is 0 (count 0) | `cb_rings.py` |
+| **CB-F2** no rings | at least 95 % of fold crest cells lie within 35 degrees of the smoothed strike; closed crest loops: 0. Read on 3 200 km seed 12345 (the ring of collision cells in BR-3's first sheets) and on the 1 600 km bends | `cb_rings.py` |
+| **CB-S1** section width | toe to back foot, plateau apart, median per world 150-300 km on 4 of 5 seeds | `br2_measure.py`, ruler from the zones |
+| **CB-S2** crest against summits | the belt's 5 km-smoothed crest mean over its 99.9th-percentile height: 0.5-0.7 | `cb_causal.py` |
+| **B13a** land share | within 0.005 of the switch-off arm; Classic worlds byte-identical; coast dimension within BR-1's range | `coast_detail.rs`; `kf_split.py` |
+| **B13b** land with no belt | the median of land where `E` is 0 within 15 % of the same cells of the belt-free world | `kf_split.py`, split on `E` |
+| **B13c** belt-centred maps (Ruling KJ) | where `E` covers 20 % or more of the land: land median inside 224-1 006 m at 3 200 km, the span of the six real belt windows | `kf_real_medians.py`; `kf_split.py` |
+| **CB-T** time | generation at most 1.5 times the switch-off arm (the multi-ridge README's B2.5 rule): median of 5 with min and max, harness alone | `mrb_belts.rs` timing lines |
+
+B13c's 800 km span is an open number: STATUS quotes 314-3 073 m for the real 800 km windows, and CB-3 re-derives
+it with `kf_real_medians.py` before it is a bar.
+
+### 11.6 Re-baselining
+
+**What never moves.** The JS goldens and the parity path (`WorldParams::defaults`: switch off). Classic worlds (D4:
+later). A save without the key. The app's worlds, until CB-9 flips the switch.
+
+**Per milestone.** The switch-off arm is proved bit-identical: `coast_detail`'s digests, the `mrb_belts` harness
+lines against BR-3's rebased record, and the engine's two belt-switch tests.
+
+**At the flip (CB-9).** Every World Structure map with a planet frame moves: region windows and planet worlds.
+The pinned set is derived, not guessed: flip the switch in `params::defaults` on a scratch tree, run
+`python -I cartalith-native/tools/par_test.py`, and sort each failure into a pinned app-world baseline (re-pinned
+with its reason in the same commit) or a bug. Expected in the first group: the parameter count, the `NOT_OFFERED`
+list and the absent-key row in `params_mapping`; `param_catalogue`; the project round trip's restore list; any
+committed fixture world generated under World Structure. The BR-2, BR-3, LB-4 and KF evidence lines become the
+"before" column. Karst's and the carve's bars (LB-B7) are re-run, because stage 6 changes the rock they read.
+
+**Rulings IE to KI's height bars.** `peak_refit_harness`'s measurements default to Classic worlds; Ruling KI's
+constant says so in its doc comment. Classic worlds do not move, so those acceptances stand as measured. What is
+re-measured is a World Structure arm, which `measure_lowland_remap_il` already has and the others gain:
+
+| Ruling | What the owner accepted | Harness function | Re-measured as |
+|---|---|---|---|
+| IE | summits by map width, and the cold land that came with them | `measure_peak_refit` | summit and land below 0 C per width, switch off against on |
+| IH | land median on 420.5 m | `measure_height_distribution` | median of land with no belt, and of all land |
+| II | lake area kept; no wall at a plateau's foot | `measure_lowland_lakes` | lake area and count; seeds 83744 and 51203 watched |
+| IJ | the lowland climate constants (its base shift is off since Ruling IL) | `measure_lowland_climate` | printed only |
+| IL | desert, savanna and frozen guides at a quarter keep share | `measure_lowland_remap_il` | the same guides |
+| KI | frozen land about 15 % above Ruling II's | `measure_frozen_ki` | the same share |
+| KJ | median land 0.82-0.91 km; a separate target for belt maps | - | B13b and B13c |
+
+Each is run with the switch off and on, five seeds, at 800, 1 200, 2 400 and 3 200 km and the planet, with land
+split into belt (`E` above 0) and no belt. Two terms can move land that has no belt: the planet unit anchor
+(section 11.2, row 1), through Ruling IL's keep share and under Ruling KI's cap; and the sea level solved before
+the volcanoes instead of after. CB-3 prints both. No constant is re-fitted unless a guide fails; a re-fit states
+which switches were on (`MISTAKES.md`, *Fit a constant*). The owner re-accepts the table at CB-9 (Ruling KK item 2).
+
+### 11.7 Milestones
+
+One switch, `tect.belt_causal`: hidden (`params::NOT_OFFERED`), off in `WorldParams::defaults`, off for a save
+without the key. **It is also off in `params::defaults` until CB-9**, and each milestone is measured through a
+harness arm. A world saved on a half-built pipeline would regenerate differently one milestone later; BR-2 and
+BR-3 avoided that with a key each, and Ruling KK asks for one switch. On, it takes the causal branch whatever
+`tect.belt_zones` and `tect.belt_folds` say; those two stay for worlds saved before the flip.
+
+Every milestone lands alone: code, tests with named mutants, a harness arm, the switch-off arm bit-identical,
+frames at x1, x4 and x16 opened beside this study's real sheets, and the doc comments Ruling BK asks for.
+
+| Milestone | What | Stage | Size | Needs |
+|---|---|---|---|---|
+| **CB-0** the cheap first step | the switch. With it on, `apply_orogen_relief` weighs the gully term by zone (zero in the fold belt, the internal zone, the retro wedge, the foreland basin and the arches), drops the lift where a zone is drawn, and `breach_belt_pits` takes the zones into its mask | 7, in part | small | - |
+| **CB-1** bed stack | `foreland::beds_at`; data only, printed by the harness | 2 | small | - |
+| **CB-2** envelope | `margin_lines`; `envelope` in metres with each margin's summit, the crest share, culminations, tapers and the coast plunge; joins the field after normalisation, not through `compute_height`. Planet bars B10 and B11 (what BR-5 was) | 1, 3 | large | - |
+| **CB-3** levelling and height target | the remap runs on the belt-free land before the envelope; the old site is skipped; the planet unit anchor; B13a-c; section 11.6's table, first pass | 3 | medium | CB-2 |
+| **CB-4** tiers | `belt_tier` replaces `belts_on`; the front tier replaces the stamps; 800 km sheets for O1 | 3 | small to medium | CB-3 |
+| **CB-5** trunk rivers | `trunks`: outlets, catchments, courses, graded valleys, the tilt. Reuses the parked branch's `front_km`, head picking and search | 4 | medium | CB-2 |
+| **CB-6** structure | `structure_at`: whalebacks, flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8** | 5 | medium to large | CB-1, CB-5 |
+| **CB-7** geology | `intersect_beds`; the volcanic overlay as a second pass; LB-B5 and LB-B7 | 6 | medium | CB-6 |
+| **CB-8** dissection | `belt_dissect`: the rock kernel with trunks pinned and the column re-cut; the lift gone; the gully decision on sheets | 7 | medium to large | CB-7 |
+| **CB-9** order, bars, flip | volcanoes after dissection and the breach mask (stage 8); the tile path's entry points; every bar at every scale; section 11.6's re-baseline; owner acceptance; the switch on in `params::defaults`; STATUS, DECISIONS section 7p, `GENERATION_PARAMETERS.md` | 8 | medium | all |
+| **BR-6** | x16 detail in the tile path, reading `structure_at`, the beds' dip and the trunk vectors (B12; `LOD_DETAIL_SCOPE.md`) | - | medium | CB-9 |
+
+Order: CB-0 and CB-1 first, and they can run side by side (`orogen` against `foreland`). CB-2 to CB-9 are serial:
+nearly all of them edit `belt` and the engine's substrate. Agents: Opus at xhigh, or an Ultracode workflow where a
+milestone needs one (owner, 2026-12-06).
+
+**Why CB-0 is first.** It is a few lines, and it answers two questions before anything large is built: whether
+BR-3's folds read as ridges once the gullies stop burying them (B2-B5 before and after), and how many of the 308
+closed basins the dissection and the wider breach mask drain without the gullies. The second number sizes CB-5
+and CB-6.
+
+### 11.8 Risks, and what to measure early
+
+| Risk | Measure early | Kill or change if |
+|---|---|---|
+| **Rock-aware erosion does nothing.** GF-2's processes fail B1' on 5 of 5 seeds, on worlds with no structure (STATUS, Geology: rho 0.023-0.114 against 0.15) | at CB-7, before CB-8 is built: run the existing rock kernel inside today's `orogen_dissect` on one 3 200 km world and read CB-C2 (d) | rho stays under 0.15 with bed contacts that follow the folds. Then CB-8 ships rock-blind with trunks pinned, and the belt reads from stage 5 alone. Stage 6 still gives the rock map |
+| **Whalebacks dam drainage**, as BR-3's periclines do | at CB-6: CB-R4's count on the stage-5 surface, and CB-R3 on a plain D8 routing of it, before any erosion | more than 30 closed basins, or capture under 0.8. Fix the structure (relay gaps, the tilt), not the breach |
+| **It still does not look like a belt** (the owner's test) | at CB-6: sheets at x1 and x4 beside the real Zagros and Valley and Ridge, with B1-B5 | the sheets read as contour lines or as rings, as two of BR-3's earlier builds did (its evidence README, section 2) |
+| **A day in Python saves a week in Rust** | before CB-5: extend `tools/prototype.py` to a wedge with trunks and whalebacks on a 200 km square, and read CB-R3, CB-R4 and B1-B5 on it | the prototype cannot meet CB-R4 |
+| **The levelling move shifts lowlands and climate** on World Structure regions (the unit anchor) | at CB-3: section 11.6's table on two seeds at 800 and 2 400 km | frozen land or the land median leaves the owner's accepted bands. Fallback: keep the map's own anchor and take O3 to the owner |
+| **The sea level solved before the volcanoes** adds volcanic islands to the land share | at CB-3: B13a | over 0.005. Fallback: take the level again after the volcanoes and re-fit `L` only |
+| **Tapers move coasts** | at CB-2: `coast_detail`'s metrics | coast dimension leaves BR-1's range |
+| **Trunk valleys draw as trenches** | at CB-5: CB-R5 and x4 frames | any straight run over 20 km |
+| **The whole world moves**, as the parked v1 did (RMS 95-340 m, half of all cells) | at CB-5: RMS and share of cells moved where `E` is 0 | over 20 m RMS (the parked v4 held 16 m by cutting after the levelling) |
+| **Cost** | CB-T at every milestone; time the planet for any loop sized in km (`MISTAKES.md`, *Write a loop whose size is in metres*) | over 1.5 times |
+| **The refactor waits on this** (Ruling KG) | - | CB-0 to CB-9 are ten lanes, mostly serial. If CB-6's gate fails twice, stop and return to the owner with the sheets |
+
+### 11.9 Owner decisions owed
+
+- **O1. Ruling KF's gate.** Keep the two thresholds as the choice between the full and the front tier
+  (recommended until CB-4's sheets exist: it is the standing rule), or drop the window rule so one margin draws
+  one belt in every window, and accept that an 800 km window on a major collision is mostly highland.
+- **O2. The belt-map height target** (Ruling KJ left it to this row): a land median of 224-1 006 m for a
+  3 200 km window centred on a belt, from the six real belt windows. The 800 km span follows in CB-3.
+- **O3. The planet unit anchor.** Taking `peak_m` at the planet's width moves metres on World Structure region
+  maps outside the belts too, inside Ruling KI's cap. Ruling KK item 2 allows a re-baseline of the height bars;
+  this confirms it covers land with no belt.
+- **O4. One flip.** The switch stays off in the app until CB-9 and goes on once, with one re-baseline and one
+  acceptance, where the usual practice is on at each landing.
+- **O5. Gullies in the crystalline core.** Kept in km, or removed: decided on CB-8's sheets (Ruling KK leaves both
+  open).
+- **O6. The lowland's levelling stays fitted per map** (Ruling IH's rule, recommended), or becomes one curve per
+  planet. Belt heights are free of it either way.
+
+Standing and not re-asked: Classic worlds later (Ruling KC D4); no new rock type (Ruling KE LD3); GF-1's 30 degree
+line after the refactor (Ruling KJ).

@@ -1230,6 +1230,17 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
+### Mountain belts, causal pipeline: designed, not built (Ruling KK, 2026-12-14)
+
+- **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch. The design is written:
+  `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (eight stages and what each reads and writes; the seven map-sized
+  quantities in km; reduced belts in place of the shut-gate stamps; belt ends and the planet envelope; bars; the
+  re-baseline of Rulings IE to KI's height bars; milestones CB-0 to CB-9; early kills; owner decisions O1-O6).
+- **State.** Documents only. No code, no switch, no default and no golden changed: `tect.belt_causal` does not exist
+  yet (searched `cartalith-native/crates` for the name, 2026-12-14: no match). BR-2, BR-3 and LB-4 below are still
+  what the app draws. BR-4 stays parked on the local branch `br4-drainage`; it and BR-5 are replaced by this design.
+- **Next.** CB-0 and CB-1 (`OUTSTANDING_WORK.md`, the mountain-belt row).
+
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 
 - **What.** Owner Rulings KB, KC, KE and KF; BR-3 and LB-3 of `MOUNTAIN_BELT_REALISM_STUDY.md`. Where BR-2 draws a belt
