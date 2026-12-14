@@ -1246,8 +1246,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   - the switch-off arm's digests equal LB-4's on 9 of 9, the planet and the shut 800 km gates bit-identical, Classic
     and the parity defaults unmoved (engine and `params_mapping` tests); 22 named mutants, 21 red and one
     self-consistent mutant replaced by a red one.
-  Sheets with the real Zagros and Valley and Ridge at x1/x4/x16; coasts, rivers and the land away from the belts
-  unchanged. Constants chosen on the sheets (section 2 of the README): an earlier build drew unbroken trains that read
+  Rebased over Ruling KI's `hypsometry_ki`: 3 200 and 800 km re-run, every fold bar the same (README section 10);
+  `par_test` 7 434 passed, 0 failed. Sheets with the real Zagros and Valley and Ridge at x1/x4/x16; coasts, rivers
+  and the land away from the belts unchanged. Constants chosen on the sheets (section 2 of the README): an earlier build drew unbroken trains that read
   as contour lines, another rings round short margin pieces.
 - **Seen, not fixed.** Where a collision's core is wide (3 200 km 4242) the crest's inner half is still a smooth
   snowfield at x16 (BR-6); faint arcs where a margin bends sharply at 1 600 km; ridge p90 over 70 km on the three

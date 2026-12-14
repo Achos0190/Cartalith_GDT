@@ -1121,11 +1121,12 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   KF's gate open), the belt carries trains of folds parallel to the margin (owner Rulings KB, KC, KE and KF; BR-3 and
   LB-3 of `MOUNTAIN_BELT_REALISM_STUDY.md`; `cartalith_terrain::belt::fold_relief`, added after the belt's 8 km blur):
   - wavelength 27 times the foreland column's competent member (Currie et al. 1962; `FOLD_PER_COMPETENT`), 1.15 times
-    wider over salt, box folds over salt and folds verging away from the margin over shale;
+    wider over salt, box folds over salt where the grid resolves them and folds verging away from the margin over shale;
   - each train broken into doubly plunging periclines by its own along-strike noise (`PERICLINE_KM`, `PLUNGE`);
   - axes turned by half the obliquity, at most 30 degrees (the transpression's stretching axis), so they step en echelon;
-  - none on a craton's cover, none where the wavelength nears three grid cells (so none on the planet's grid), and the
-    field's mean is removed so the belt's width, slope and land do not move;
+  - none on a craton's cover, none off a margin piece under 60-200 km (rings round short pieces), none where the
+    wavelength nears three grid cells (so none on the planet's grid), and the field's mean is removed so the belt's
+    width, slope and land do not move;
   - the rock reads it (LB-3; `geology::BeltRock::fold`): synclines in the fold belt, internal zone and retro wedge are
     shale over the competent member, crests the member.
 

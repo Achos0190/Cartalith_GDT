@@ -79,7 +79,8 @@ the fold field's own regression check, f1 against k1.
 ## 4. Identity
 
 - **Switch-off arm**: `coast_detail` k1 height digests equal LB-4's (`../mountain-belt-lb4-2026-12-13/harness_lines.txt`,
-  LB-4 final) on 9 of 9 (region800, region3200, world40k; seeds 12345, 4242, 71077345): `timing_lines.txt`.
+  LB-4 final) on 9 of 9 (region800, region3200, world40k; seeds 12345, 4242, 71077345) in a first pass and on 8 of 8
+  in the timing pass on the final build (`timing_lines.txt`; both before the rebase, section 10).
 - **Planet**: f1 equals k1 bit for bit on 5 of 5 (RMS 0 m; the folds are sub-cell) and its sheets are the same.
 - **Shut gates**: the five 800 km windows Ruling KF shuts are bit-identical with and without the key.
 - **Classic and the parity defaults**: `cartalith_engine`'s `belt_folds_move_only_drawn_belts_on_a_fine_grid` (Classic
@@ -91,8 +92,10 @@ the fold field's own regression check, f1 against k1.
 ## 5. Generation time
 
 `timing_lines.txt`: `coast_detail` at 2 048 wide, arms k1, f1, k1, f1 interleaved, on a machine other lanes were
-loading at the same time. See the paired ratios there; the harness's own one-pass times (`b13.txt`, bottom) spread
-0.4-2.6 between arms of one world, which is the machine's load, not the code's. The fold field adds one blend of the
+loading at the same time. Where the folds are drawn (3 200 km) f1 over k1 is 1.05-1.11 (median of two each, three
+seeds): about +5 to +11 %. Where they are not (the shut 800 km gates, the planet: identical bytes) the same ratio reads
+0.96-1.34, which is the spread of the machine, so the 3 200 km figure is an upper reading, not a measurement to the
+per cent. The harness's own one-pass times (`b13.txt`, bottom) spread 0.4-2.6 between arms of one world. The fold field adds one blend of the
 foreland column (`factors_at`) and one value-noise read per belt cell, and one connected-component pass per margin.
 
 ## 6. Sheets
@@ -139,7 +142,20 @@ wavelength, where a box and a cosine both stand at 0.5).
 | `timing_lines.txt` | `coast_detail` digests and paired times |
 | `mutants.log` | the mutant run |
 | `tools/` | `br3_real.py`, `br3_measure.py`, `br3_lines.py`, `br3_summary.py`, `br3_sheets.py`, `mutants.py` |
+| `*_rebased.txt` | section 10: 3 200 km and 800 km again on the tree after the rebase |
 
 Reproduce: `cargo test --release -p cartalith-godot --test mrb_belts -- --ignored --nocapture` with `MRB_ARMS="k1;f1"`,
 `MRB_WORLDS` (region800, region1600, region3200, world40k), `MRB_SEEDS`, `MRB_FRAME_SEEDS`, `MRB_OUT` and
 `MRB_FIELDS`; then the tools above on `MRB_FIELDS`.
+
+## 10. After the rebase
+
+Sections 2-7 were measured on `e3aa004b` with this change. The commit was then rebased over `a8e55fca` (owner Ruling
+KI, `hypsometry_ki`, on in the app: it bounds Ruling IL's lift, so it moves heights in both arms) and the Ruling KH
+test moves. The 3 200 km (five seeds) and 800 km (six seeds) harness runs were repeated on the rebased tree
+(`harness_lines_rebased.txt`, `b13_rebased.txt`, `bars_r3200_rebased.txt`, `coast_r3200_rebased.txt`): every fold-belt
+bar and LB-B4 count above is unchanged (LB-B4 27/52 segments, B2 3 on 5 of 5, the same B3, B4 and B5 to the printed
+digit but for 31337's k1, p90 117 -> 118 km and ends 4.4 -> 4.3), B13 passes on all eleven worlds (land p50 within
+4.0 %), coast D is the same to three places, and the five 800 km windows the gate shuts are unmoved by the key (RMS
+0 m, no cell moved to three places; bit-identical by digest before the rebase, section 4).
+The 1 600 km and planet runs were not repeated. Green on the rebased tree: `par_test` 7 434 passed, 0 failed.

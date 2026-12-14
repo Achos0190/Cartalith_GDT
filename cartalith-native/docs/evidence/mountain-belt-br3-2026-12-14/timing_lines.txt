@@ -1,0 +1,38 @@
+# coast_detail at 2 048 wide on the build measured (main e3aa004b + BR-3 v6, before the rebase over a8e55fca),
+# arms k1, f1, k1, f1 interleaved per world (COAST_ARMS="k1;f1;k1;f1"). Stopped after world40k 4242's second k1: from
+# there the full test build of another job held the machine (126 s for one world). LB-4's k1 digests (harness_lines.txt
+# of ../mountain-belt-lb4-2026-12-13, LB-4 final) are matched on every world run: 8 of 8 here and 9 of 9 in the first
+# pass of this session (region800, region3200, world40k on seeds 12345, 4242, 71077345).
+COAST region800 s12345 k1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 15593 ms
+COAST region800 s12345 f1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 17809 ms
+COAST region800 s12345 k1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 14489 ms
+COAST region800 s12345 f1: land 0.3013, height digest 0x756e8d8c9b76c8cf | generate 13423 ms
+COAST region800 s4242 k1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 5751 ms
+COAST region800 s4242 f1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 10400 ms
+COAST region800 s4242 k1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 10091 ms
+COAST region800 s4242 f1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 10900 ms
+COAST region800 s71077345 k1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 9403 ms
+COAST region800 s71077345 f1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 9329 ms
+COAST region800 s71077345 k1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 9465 ms
+COAST region800 s71077345 f1: land 0.3013, height digest 0xfb86792e384e2b25 | generate 9239 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0xf406e1298957c5ec | generate 10034 ms
+COAST region3200 s12345 f1: land 0.3045, height digest 0x475f3dde651429e9 | generate 11124 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0xf406e1298957c5ec | generate 8617 ms
+COAST region3200 s12345 f1: land 0.3045, height digest 0x475f3dde651429e9 | generate 9598 ms
+COAST region3200 s4242 k1: land 0.3035, height digest 0xccdb6ff2c7959613 | generate 8892 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0x3219dad67b8980c4 | generate 9224 ms
+COAST region3200 s4242 k1: land 0.3035, height digest 0xccdb6ff2c7959613 | generate 9204 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0x3219dad67b8980c4 | generate 9773 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0x21e3ac907995c7d9 | generate 9503 ms
+COAST region3200 s71077345 f1: land 0.3034, height digest 0xef4b2bb01c4364ea | generate 10460 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0x21e3ac907995c7d9 | generate 9564 ms
+COAST region3200 s71077345 f1: land 0.3034, height digest 0xef4b2bb01c4364ea | generate 10704 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0x406912d10e390201 | generate 8822 ms
+COAST world40k s12345 f1: land 0.3006, height digest 0x406912d10e390201 | generate 8641 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0x406912d10e390201 | generate 8916 ms
+COAST world40k s12345 f1: land 0.3006, height digest 0x406912d10e390201 | generate 8347 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0x1c6e8e1a3ce8faa2 | generate 8266 ms
+COAST world40k s4242 f1: land 0.3013, height digest 0x1c6e8e1a3ce8faa2 | generate 10200 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0x1c6e8e1a3ce8faa2 | generate 126615 ms
+# Paired (median of two each) f1 / k1: region3200 1.11, 1.05, 1.11; region800 (gate shut, identical bytes) 1.04, 1.34, 0.98;
+# world40k (identical bytes) 0.96.
