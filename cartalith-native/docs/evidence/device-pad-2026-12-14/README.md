@@ -55,7 +55,7 @@ numbers below are from the status bar). Stream from the first launch next time.
 
 ## Defects and observations found (new; none is in the owner's list above)
 
-- **4a. The left dock collapsed and the right dock narrowed during the six interleaved 1.5 s pans.** Between the A3 and B3
+- **4a. (Not a defect: the owner changed the docks during the pass, 2026-12-14.) The left dock collapsed and the right dock narrowed during the six interleaved 1.5 s pans.** Between the A3 and B3
   crops the left dock became a strip ("CARTO ›"), the 3D card moved with it, and the right dock showed "7 stops" in its
   header; the one-finger pan had started at view (707, 707) on the map each time. A3's intervals show one 419 ms gap there.
   Four further pans did not repeat it; `i07_after_pan`, `i08_state2` (the "›" at the strip restores the dock, `i09`).
