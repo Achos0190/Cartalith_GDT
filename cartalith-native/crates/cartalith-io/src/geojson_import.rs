@@ -17,7 +17,7 @@
 //!
 //! **That choice has one cost, and it is paid in the test suite.**
 //! `cartalith-engine` depends on this crate and not the reverse, so no test
-//! here can call `export_geojson`. `tests/reference_geojson_round_trip.rs`
+//! here can call `export_geojson`. `tests/io_it/reference_geojson_round_trip.rs`
 //! therefore imports a *copy* of the exporter's own golden document — the bytes
 //! the reference implementation itself emitted — rather than a live export, and
 //! says so in its own header.

@@ -3,7 +3,7 @@
 The bar (`ZOOM_REFINEMENT_SCOPE.md` §5 ZR-0): an offline-refined tile reaches at least 0.6 of the native map's land
 luma gradient at 0.471 and 0.078 km/px, with `bind_r` within 0.15 of the native map's, for at least one solver, at no
 more than 30 ms per tile on one PC thread. The numbers are in `metrics.txt`. How they were measured is in that file's
-header and in `cartalith-native/crates/cartalith-godot/tests/zr0_refine.rs`.
+header and in `cartalith-native/crates/cartalith-godot/tests/render_it/zr0_refine.rs`.
 
 | km/px | place | native grad / bind_r | FG noise grad (ratio) / bind_r | ZR-BW grad (ratio) / bind_r (diff) | ZR-EF3 grad (ratio) / bind_r (diff) |
 |---|---|---|---|---|---|

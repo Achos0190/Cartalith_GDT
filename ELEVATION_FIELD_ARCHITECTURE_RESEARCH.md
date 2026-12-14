@@ -251,7 +251,7 @@ resolution needs measuring before committing to it) — proposed as a track,
 not designed in detail here, pending owner question 1.
 
 **Built, tested — `cartalith-erosion/src/tile.rs` (`stream_power_kernel_bounded`
-in `lib.rs`, `tile_erode` on top), `cartalith-engine/tests/ef3_tile_erosion.rs`.**
+in `lib.rs`, `tile_erode` on top), `cartalith-engine/tests/engine_it/ef3_tile_erosion.rs`.**
 The mechanism (a pinned base-level ring, bit-identical in/out; an
 `area_seed` inflow in EF-1's own `1/refine²` units so a tile's drainage area
 lands on the world path's own scale; a `k·refine` correction) is
@@ -563,7 +563,7 @@ every milestone:
 
 #### EF-9.0 · What "refines sooner" buys — measurement only, no output change
 
-A re-runnable `#[ignore]`d test, `crates/cartalith-civ/tests/ef9_refinement_gain.rs`, measuring what refining sooner buys; no output change. Built; result in 8.4. Cut 2026-11-29 (Ruling IG); the full text is in `archive/ELEVATION_FIELD_ARCHITECTURE_RESEARCH_2026-11-29.md` under the same heading.
+A re-runnable `#[ignore]`d test, `crates/cartalith-civ/tests/civ_it/ef9_refinement_gain.rs`, measuring what refining sooner buys; no output change. Built; result in 8.4. Cut 2026-11-29 (Ruling IG); the full text is in `archive/ELEVATION_FIELD_ARCHITECTURE_RESEARCH_2026-11-29.md` under the same heading.
 
 #### EF-9.1 · Importance weights, fitted by measurement
 
@@ -610,7 +610,7 @@ level stays EF-0's.
 
 ### 8.4 Findings
 
-**EF-9.0: GO at Q3's gate, marginal at depth** (`cargo test --release -p cartalith-civ --test ef9_refinement_gain -- --ignored --nocapture`, six worlds). The later findings (the weights fitted in EF-9.1, the rule in EF-9.2, the mixed-level edges in EF-9.3, the viewport wiring in EF-9.4 and the budgets per tier) led to Ruling CL: **EF-9 ships on by default on every tier but Performance** (`LodBudget::ef9_refine`, `lod_worker.rs::budget_for_tier`). Every table and command is in the archived original. Cut 2026-11-29 (Ruling IG); the full text is in `archive/ELEVATION_FIELD_ARCHITECTURE_RESEARCH_2026-11-29.md` under the same heading.
+**EF-9.0: GO at Q3's gate, marginal at depth** (`cargo test --release -p cartalith-civ --test civ_it ef9_refinement_gain:: -- --ignored --nocapture`, six worlds). The later findings (the weights fitted in EF-9.1, the rule in EF-9.2, the mixed-level edges in EF-9.3, the viewport wiring in EF-9.4 and the budgets per tier) led to Ruling CL: **EF-9 ships on by default on every tier but Performance** (`LodBudget::ef9_refine`, `lod_worker.rs::budget_for_tier`). Every table and command is in the archived original. Cut 2026-11-29 (Ruling IG); the full text is in `archive/ELEVATION_FIELD_ARCHITECTURE_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 8.5 The continuous effective level -- EF-9.4's display model, redesigned (2026-10-18)
 

@@ -9,7 +9,7 @@ refusals", built before the refactor because it changes generated output (Ruling
 
 ## Measured
 
-Census: `crates/cartalith-civ/tests/volcano_cx_bars.rs` `volcano_leftovers_census` (`LEFT_ARMS=pre_left,app`, release,
+Census: `crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs` `volcano_leftovers_census` (`LEFT_ARMS=pre_left,app`, release,
 six census worlds at 2048 x 1311 over 800 km; `pre_left` is the app with both switches off). Raw output:
 `census_pre_left_vs_app.txt`.
 

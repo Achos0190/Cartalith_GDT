@@ -34,7 +34,7 @@
 //! the region is raised as a flat-topped block with a one-to-two-cell shoulder.
 //!
 //! ## Limits (every one a labelled judgement; the model-facing twins are in
-//! `cartalith_llm::edit_actions`, and `cartalith-godot/tests/region_edit_limits.rs` pins that
+//! `cartalith_llm::edit_actions`, and `cartalith-godot/tests/godot_it/region_edit_limits.rs` pins that
 //! the two sets are equal, because the LLM crate cannot depend on this one)
 //!
 //! MUST NEVER: write a cell outside the region mask; write a non-finite height; accept a region

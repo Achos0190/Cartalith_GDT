@@ -84,7 +84,7 @@ impl WorldGen {
     /// (land cells), `cap_edge`, `ridged` and `terraced` (shares of land: the
     /// cap-edge flag, massive or columnar rock, bedded or fissile rock on a cap
     /// edge -- before the ridge's slope gate, which is per pixel), and the
-    /// targets `tests/gf6_rock_ladder.rs` picks, by the same rule, as
+    /// targets `tests/render_it/gf6_rock_ladder.rs` picks, by the same rule, as
     /// `Vector2i` cells where one exists: `granite` (the steepest granite land
     /// cell with no sea within 20 cells) and `cap` (the steepest bedded
     /// cap-edge cell), each 140 cells from every edge on a 4-cell stride.
@@ -144,7 +144,7 @@ impl WorldGen {
 /// The steepest land cell (grid central difference, unhalved) whose rock byte
 /// passes `keep`, 140 cells from every edge on a 4-cell stride and, with
 /// `inland`, no sea within 20 cells (a 5-cell sampled box) --
-/// `tests/gf6_rock_ladder.rs`' `pick`, restated because a test file cannot be
+/// `tests/render_it/gf6_rock_ladder.rs`' `pick`, restated because a test file cannot be
 /// called from here. `None` when no cell qualifies or the grid is too small.
 fn steepest(f: &[f32], gw: usize, gh: usize, sea: f32, cells: &[u8], inland: bool, keep: impl Fn(u8) -> bool) -> Option<Vector2i> {
     let m = 140usize;

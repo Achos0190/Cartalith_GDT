@@ -17,7 +17,7 @@
  * non-zeros.
  *
  * Usage:  node tools/civ_want_counts_capture.js \
- *           > crates/cartalith-civ/tests/golden_parity_want_counts.rs
+ *           > crates/cartalith-civ/tests/civ_it/golden_parity_want_counts.rs
  * The frozen reference is READ ONLY here.
  */
 'use strict';

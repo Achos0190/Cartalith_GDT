@@ -29,7 +29,7 @@
 //!    the cell size -- is the target grid's and both frequencies match.
 //!
 //! Both are load-bearing, by mutation against `nwprev_overlap`
-//! (`crates/cartalith-godot/tests/nwprev_cost.rs`, 1024 target, 2026-10-12):
+//! (`crates/cartalith-godot/tests/params_it/nwprev_cost.rs`, 1024 target, 2026-10-12):
 //! without `blur_scale` every case but volcanic drops below NWP-1's bar; without
 //! `km_scale` the 200 km region does (min 91.0 %). `km_scale` matters only where
 //! cells are finer than `terrain_detail_k`'s 800 km / 2048 reference, because

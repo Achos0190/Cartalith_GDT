@@ -12,7 +12,7 @@
 //! resolved (Ruling DF rule 4): `host.docker.internal` and `myhost.local`
 //! come back [`HostClass::Unknown`], never guessed. `core::net` is used for
 //! its address *parsers* only; the socket half of the standard library lives in a
-//! different module, which `tests/no_network.rs` forbids this crate to mention.
+//! different module, which `tests/llm_it/no_network.rs` forbids this crate to mention.
 //!
 //! MUST NEVER: resolve a name, open a connection, widen a range (the two
 //! private IPv4 ranges below are exact: `172.16.0.0/12` is `172.16` to

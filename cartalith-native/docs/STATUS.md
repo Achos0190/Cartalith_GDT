@@ -96,7 +96,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Also:** New world from selection (a region of the current world, fidelity A), heightmap import with inferred
   tectonics (`import_heightmap`), Centre the world (`CENTRE_TOOLTIP`), multithreaded stages (Rayon; the big.LITTLE
   thread rule at boot), optional GPU (off by default, Ruling HP).
-- **Fill-to-flow precision guard and crate layering check** (2026-12-06, from `RUSTGIS_STUDY.md` §6/§8; tests only, no behaviour change). `crates/cartalith-hydrology/tests/fill_precision_guard.rs`: RustGIS issue #237 (a filled flat flattened again by a lower-precision store) cannot occur as built, since `build_routing_surface_with` raises by `f32::next_up` and every consumer reads the same `f32` slice; the test fills a wide flat basin and checks every non-seed land cell keeps a strictly lower neighbour through every store, and its negative controls (a `u16` store, 1 mm rounding) go red. `crates/cartalith-rng/tests/crate_layering.rs`: the inter-crate normal-dependency graph as an allow-list (`ALLOWED`); a new edge or crate fails with a message pointing at the list (mutant: `cartalith-hydrology` -> `cartalith-rng`).
+- **Fill-to-flow precision guard and crate layering check** (2026-12-06, from `RUSTGIS_STUDY.md` §6/§8; tests only, no behaviour change). `crates/cartalith-hydrology/tests/hydrology_it/fill_precision_guard.rs`: RustGIS issue #237 (a filled flat flattened again by a lower-precision store) cannot occur as built, since `build_routing_surface_with` raises by `f32::next_up` and every consumer reads the same `f32` slice; the test fills a wide flat basin and checks every non-seed land cell keeps a strictly lower neighbour through every store, and its negative controls (a `u16` store, 1 mm rounding) go red. `crates/cartalith-rng/tests/rng_it/crate_layering.rs`: the inter-crate normal-dependency graph as an allow-list (`ALLOWED`); a new edge or crate fails with a message pointing at the list (mutant: `cartalith-hydrology` -> `cartalith-rng`).
 - History: `archive/STATUS_2026-11-29.md` (Orientation; the "Phase 1" and "Phase 2" ledger groups).
 
 ### Terrain, geology and volcanoes
@@ -215,7 +215,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   the material decisions read from the grid** (pinned by `canopy_and_mottle.rs`, now
   `km_tile_snow_facing_reads_the_tile_gradient`); the grid-facing variant was measured too and fails at 512 and on one
   seed at 2048 and 1024 (+0.186, +0.065). Kept by the owner (Ruling IR, 2026-12-01). Deep-zoom tile digests of the three shipped looks
-  re-baselined in `cel_toon.rs` (old values disclosed there). Bar 1b is read by `tests/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet` as the drawn snow
+  re-baselined in `cel_toon.rs` (old values disclosed there). Bar 1b is read by `tests/render_it/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet` as the drawn snow
   (`CryoSample::snow_drawn`, jitter included) against pole-facing shade (`CryoSample::facing`, hemisphere-aware), band
   chosen by input temperature, within 0.5 °C strata, off the glacier (bar 2's population); the old reading was biased
   (selected by the outcome, unflipped south of the equator, read the tile slope a km-law tile does not draw).
@@ -489,7 +489,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   and Send; live runs against LM Studio through the real panel (2026-11-17).
 - **Open:** live runs on tablet and phone, the hosted wire, AC-6, the request builder's own private-note check
   (`OUTSTANDING_WORK.md`, `LLM_ASSISTANT_SCOPE.md`). The small Cartalith model waits until the rest is done (Ruling ID).
-- **Live checks expect `qwen3.8-27b`** (owner, 2026-11-29: `qwen3-14b` was removed from LM Studio; local models are now `qwen3.8-27b` with its vision `mmproj` and `qwen3.5-0.8b`). Moved: `tests/ac2_live.rs` (default `AC2_LIVE_MODEL`, the `#[ignore]` reason, the `lms load` line), the `_popout_windows` probe's `_lms_up` check, and the defaults or usage lines of `_pc6ask`, `_llmedit_live`, `_asstfix`, `_llmprofiles_live`, `_llmplace_live`, `_llmknow_cli`, `_llmknow_eval_cli` and `tools/rk8_live.sh`. Left as recorded: the `models_lmstudio_*_live_2026-10-26.json` wire fixtures and `models_wires.rs`, dated-run comments, Ollama `qwen3:14b` usage lines, mock-only model-name strings in `_llmprofiles`, `_llmmodels`, `_pc6ask` (non-live part) and `ac2_actions.rs`.
+- **Live checks expect `qwen3.8-27b`** (owner, 2026-11-29: `qwen3-14b` was removed from LM Studio; local models are now `qwen3.8-27b` with its vision `mmproj` and `qwen3.5-0.8b`). Moved: `tests/params_it/ac2_live.rs` (default `AC2_LIVE_MODEL`, the `#[ignore]` reason, the `lms load` line), the `_popout_windows` probe's `_lms_up` check, and the defaults or usage lines of `_pc6ask`, `_llmedit_live`, `_asstfix`, `_llmprofiles_live`, `_llmplace_live`, `_llmknow_cli`, `_llmknow_eval_cli` and `tools/rk8_live.sh`. Left as recorded: the `models_lmstudio_*_live_2026-10-26.json` wire fixtures and `models_wires.rs`, dated-run comments, Ollama `qwen3:14b` usage lines, mock-only model-name strings in `_llmprofiles`, `_llmmodels`, `_pc6ask` (non-live part) and `ac2_actions.rs`.
 - History: `archive/STATUS_2026-11-29.md` (LLM-0 to LLM-11 entries; "Live assistant runs …").
 
 ### Editing tools, colour paint, labels, icons and pins
@@ -2442,7 +2442,7 @@ No generation or save change; one new ignored harness. Opened at the symbols: `c
 apply_lake_balance, RUNOFF_SHARE}`, `render::water_bodies_floored_balanced`, the four existing lake harnesses.
 - **The "93/65/65 vs 74-90 %" row was two measures on different inputs, not two implementations.** Its figures are in no
   log (they first appear in audit C's row, 2026-11-12) and "removed share" was never defined, so the run is not
-  reproducible. `tests/lake_removed_share_measurement.rs` (ignored; asserts that its walk equals `apply_lake_balance`'s own
+  reproducible. `tests/params_it/lake_removed_share_measurement.rs` (ignored; asserts that its walk equals `apply_lake_balance`'s own
   report cell for cell, two mutants killed) prints five readings per world and share. Inputs that differ: the harnesses'
   1 200 km for 483920 and 912345 against the app's 40 075 km, GPU, basin routing (after 2026-11-13) and the share (1.0
   against 0.58). Dried share of the rain-test lake cells on 246371: 58 % (basin routing off, share 1.0), 35 % (on), 73 %
@@ -2510,8 +2510,8 @@ apply_lake_balance, RUNOFF_SHARE}`, `render::water_bodies_floored_balanced`, the
 
 ### Annotation-pass defects fixed (2026-12-07)
 
-- **Built.** `cartalith-godot/tests/ac2_live.rs` and `ac4_live.rs`: `dechunk` returns `Result` and an unparsable chunk length, a chunk cut short or a body with no zero-length chunk is an error (`post` panics with the reason), where a bad length used to read as `0` and end the body as if complete. `cartalith-native/tools/find_gaps.py`: `resolve_mod_target` follows `#[path]` and rustc's `foo/x.rs` layout, so a `mod tests;` whose file opens with `//!` is no longer a false gap.
-- **Checked.** `dechunk_rejects_garbled_bodies` (in both files; runs in `cargo test -p cartalith-godot --test ac2_live --test ac4_live`, the live tests stay `#[ignore]`d) and a mutant restoring `unwrap_or(0)` turns it red. Census re-run: items undocumented 11 to 9 (only `cartalith-godot` moved; 124 to 115 on the pre-batch-38 tree), tests without `Protects:` 1 and numeric consts without a source 2, unchanged (`bk-annotation-batches.md`).
+- **Built.** `cartalith-godot/tests/params_it/ac2_live.rs` and `ac4_live.rs`: `dechunk` returns `Result` and an unparsable chunk length, a chunk cut short or a body with no zero-length chunk is an error (`post` panics with the reason), where a bad length used to read as `0` and end the body as if complete. `cartalith-native/tools/find_gaps.py`: `resolve_mod_target` follows `#[path]` and rustc's `foo/x.rs` layout, so a `mod tests;` whose file opens with `//!` is no longer a false gap.
+- **Checked.** `dechunk_rejects_garbled_bodies` (in both files; runs in `cargo test -p cartalith-godot --test params_it dechunk_rejects_garbled_bodies`, the live tests stay `#[ignore]`d) and a mutant restoring `unwrap_or(0)` turns it red. Census re-run: items undocumented 11 to 9 (only `cartalith-godot` moved; 124 to 115 on the pre-batch-38 tree), tests without `Protects:` 1 and numeric consts without a source 2, unchanged (`bk-annotation-batches.md`).
 
 ### Text size setting (2026-12-07)
 
@@ -3054,7 +3054,7 @@ the on-line guard widened to 1.5 cells (`pin_node_onto_trunk_tests`). The refere
   `G1_0` manpower 20 of 20 (governments none), EA-0 (standing 135/15/140 → 142/12/136, E > 1 115 → 114, six sweep
   hashes, industrial standing 246/1/43 → 252/0/38, industrial mobilization 289/1/0 → 290/0/0, capped 15 → 12), the
   three knowledge fixtures. JS goldens untouched.
-- **Effect** (`tests/gf9_karst_carve.rs`, seed 810621 at 40 075 km and 71077345 at 800 km): B8 holds on both (ocean
+- **Effect** (`tests/render_it/gf9_karst_carve.rs`, seed 810621 at 40 075 km and 71077345 at 800 km): B8 holds on both (ocean
   on paths 0; lake share +0.43 pp at most; 1-3-cell lakes 1.07 x at most); karst moves 7 586 and 2 998 river path
   cells; the 800 km world goes from 51 to 55 lake bodies (16 578 → 19 475 lake cells); the carve changes no cell at
   40 075 km and 737 at 800 km. Frames at x1, x4, x16 opened: lakes merge or shift and rivers re-route; the karst
@@ -3236,7 +3236,7 @@ the share; Ruling JQ item 4 moved them ("Ruling JQ item 4", below).
 spaces flank gullies in km by kind (`gully_spacing_km`: strato 1.5, shield 6, cinder 0.3, labelled judgements),
 fades them below 4 cells at mid-flank and by their converging spacing toward the summit, and cuts them only downward,
 capped at 0.5 of the cone's height (`EDIFICE_GULLY_CONE_CAP`), from a bearing profile with a monotone meander, so on a
-flat plane the gully term leaves 0 hollows (shipped law 529). On today's worlds (`tests/co2_volcano_gullies.rs`) the
+flat plane the gully term leaves 0 hollows (shipped law 529). On today's worlds (`tests/render_it/co2_volcano_gullies.rs`) the
 hollows on edifices went 90/2328/556/92 -> 236/2325/261/72 on four 800 km seeds, and 71077345's big stratocone draws
 straighter spokes at x4/x16, so it is **not switched on**; no app world and no pin moves (the switch is off). Twelve
 literal mutants red (`gully_spacing_km` x3, the fade, the cap x3, the ramp, the meander, the 1.3 relief, the summit
@@ -3949,10 +3949,10 @@ refreshed is gone: the boost field is rebuilt whole off the main thread (Ruling 
 ### Annotation-pass defects and `tile_rivers`' ease (2026-11-29)
 
 Each row of `OUTSTANDING_WORK.md`'s two lines, verified at the symbols:
-- **`GF11_*` constants** (`tests/gf0_geology_harness.rs`): already closed by `876ae9c7`
+- **`GF11_*` constants** (`tests/params_it/gf0_geology_harness.rs`): already closed by `876ae9c7`
   (`gf11_constants_agree_with_the_rule_text` reads each number out of `GF11_RULE`); the row was stale. Mutant
   `GF11_B4_RATIO` 2.0 to 2.1 turns it red.
-- **`lod_d4`'s `the_glacier_field_stays_inside_its_budget`** (`tests/lod_d4_ice_and_snow.rs`): the literal
+- **`lod_d4`'s `the_glacier_field_stays_inside_its_budget`** (`tests/render_it/lod_d4_ice_and_snow.rs`): the literal
   10 739 712 was asserted against `2048 * 1311 * 4`. Now the budget half builds the real field at 2048 x 1311
   (`build_glacier_potential`) and measures `size_of_val` of what it returns; the `TileFields::bytes` accounting half
   is kept.

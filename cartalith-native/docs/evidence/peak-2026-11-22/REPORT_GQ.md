@@ -1,6 +1,6 @@
 # Ruling GQ: the peak law re-fitted, 2026-11-22
 
-Harness: `crates/cartalith-engine/tests/peak_f29.rs` (`measure_f29`, `sweep_cold_share`, both ignored; `cargo test -p cartalith-engine --test peak_f29 --release -- --include-ignored --nocapture`). 384x256 grid, 14 plates unless stated.
+Harness: `crates/cartalith-engine/tests/engine_it/peak_f29.rs` (`measure_f29`, `sweep_cold_share`, both ignored; `cargo test -p cartalith-engine --test engine_it peak_f29:: --release -- --include-ignored --nocapture`). 384x256 grid, 14 plates unless stated.
 
 ## Fit
 Land share below 0 C against a fixed peak (3 000 km, drift 1), `sweep_cold_share`:

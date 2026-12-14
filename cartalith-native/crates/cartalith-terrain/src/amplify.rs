@@ -48,7 +48,7 @@
 //! That is the HTML's own **v2.69** fix (`RC_ENGINE_CHANGES.md` §8.1), landed
 //! here under **Ruling O** (`LARGE_ITEM_RULINGS.md`, owner, 2026-09-21)
 //! against `OUTSTANDING_WORK.md`'s v2.69 row. It re-based goldens in
-//! `tests/golden_parity_amplify.rs`, `tests/golden_parity_zoom_detail.rs` and
+//! `tests/terrain_it/golden_parity_amplify.rs`, `tests/terrain_it/golden_parity_zoom_detail.rs` and
 //! `cartalith-engine`'s `golden_parity_bake.rs` /
 //! `golden_parity_region_export.rs`; each of those files records what moved
 //! and by how much. Read [`clamp_toward_sea`] before changing anything near
@@ -288,7 +288,7 @@ pub const ZOOM_DETAIL_KM_OCTAVE_GAIN: f64 = 0.5;
 /// [`KmZoomDetail::relief_gain`]'s shipped value. **Measured: set so the
 /// 800 km / 2048 anchor keeps Ruling CI's shipped look** (bar B6 of
 /// `WORLD_EMBOSS_FINDINGS_2026-11-15.md`), on the Rust zoom ladder
-/// (`cartalith-godot`'s `tests/zoom_detail_ladder.rs`, `ZD_LAWS=2`, the three
+/// (`cartalith-godot`'s `tests/render_it/zoom_detail_ladder.rs`, `ZD_LAWS=2`, the three
 /// 800 km worlds, 29 crops; median mean-luminance-gradient after / before).
 /// With the floor at 0.0017: gain 5 → x16 0.925, x64 0.827; 7 → 0.965 /
 /// 0.891; 9 → 0.997 / 0.953; 11 → 1.000 / 1.005. With the shipped floor
@@ -502,7 +502,7 @@ pub(crate) use cartalith_jsmath::{js_max, js_min};
 /// **Authorised by `LARGE_ITEM_RULINGS.md`'s Ruling O (owner, 2026-09-21)**,
 /// against `OUTSTANDING_WORK.md`'s v2.69 row. It moves generated pixels near
 /// every coastline. Four golden files were re-based by it —
-/// `tests/golden_parity_amplify.rs`, `tests/golden_parity_zoom_detail.rs` and
+/// `tests/terrain_it/golden_parity_amplify.rs`, `tests/terrain_it/golden_parity_zoom_detail.rs` and
 /// `cartalith-engine`'s `golden_parity_bake.rs` and
 /// `golden_parity_region_export.rs` — and each records what moved at its own
 /// symbol. That list is what `cargo test --workspace` reported failing on the
@@ -1202,7 +1202,7 @@ pub fn sample_elevation_rough(
 /// `sample_elevation`: seam agreement, the halo, the `0/0` NaN case, the
 /// Ruling O sea-level guard's arithmetic, and the EF-0 point-query identity.
 /// The golden-parity byte comparisons against the V8 reference live in
-/// `tests/golden_parity_amplify.rs` and `tests/golden_parity_zoom_detail.rs`;
+/// `tests/terrain_it/golden_parity_amplify.rs` and `tests/terrain_it/golden_parity_zoom_detail.rs`;
 /// this module checks properties a golden hash cannot state on its own.
 #[cfg(test)]
 mod tests {

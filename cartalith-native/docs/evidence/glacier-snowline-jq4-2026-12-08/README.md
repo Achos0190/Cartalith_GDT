@@ -25,11 +25,11 @@ switch, so terrain, flow, climate, civilisation and the JS goldens do not move.
 
 ## Measurement
 
-`crates/cartalith-godot/tests/jq_glacier_frames.rs` (ignored, asserts nothing): seed 810621, `params::defaults()` on the CPU path,
+`crates/cartalith-godot/tests/render_it/jq_glacier_frames.rs` (ignored, asserts nothing): seed 810621, `params::defaults()` on the CPU path,
 the owner's 40 075 km world (2048 x 1024, 36 plates) and an 800 km region (2048 x 1311, 14 plates). `before` is the scalar share
 line, `after` the rows, both through the shipped tile path (`pyramid_tile_padded`, `render_biome_tile_rgba_water`, Quality tier
 under Satellite) with the glacier field attached by `TileFields::with_cryo` as `LodSnapshot::build` does. Run:
-`JQ_OUT=<dir> cargo test --release -p cartalith-godot --test jq_glacier_frames -- --ignored --nocapture`. Output:
+`JQ_OUT=<dir> cargo test --release -p cartalith-godot --test render_it jq_glacier_frames:: -- --ignored --nocapture`. Output:
 `logs/harness_final.txt`; frames in `frames/` at 1600 x 900 (the desktop viewport; the map fills the frame, no overlays or
 labels), 1x, 4x and 16x of fit, centred on the cell the switch moved most between 15 and 65 degrees (150 cells in from a bounded
 map's edge).

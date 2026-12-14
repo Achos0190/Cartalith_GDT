@@ -24,7 +24,7 @@ RUNOFF_SHARE_FILL}`, `WorldParams::lake_inflow_fill`, `render::{LakeBalanceInput
 ## The share: target and result
 
 **Target** (the owner's 2026-11-13 choice of `RUNOFF_SHARE`, `DELTA_GEOMETRY_RESEARCH.md` 14.10): lake area as the app
-draws it (floored, GPU on; `tests/lake_runoff_measurement.rs`) on 246371 (2048 x 1311), 483920 and 912345 (1024 x 656),
+draws it (floored, GPU on; `tests/params_it/lake_runoff_measurement.rs`) on 246371 (2048 x 1311), 483920 and 912345 (1024 x 656),
 all 40 075 km, near its size before basin routing (the owner's bar: within about 20 %). Added for this ruling: near what
 the margin rule draws at 0.58 today, so the switch does not move the calibrated totals.
 
@@ -73,7 +73,7 @@ was re-run alone. `MISTAKES.md`, Mutation-test.)
 
 ## Before and after on the harness worlds: lake cells, pools paid against held
 
-`removed_share_gpu.txt` (`tests/lake_removed_share_measurement.rs`, `LRS_GPU=1`, the rebased tree). Every pool above
+`removed_share_gpu.txt` (`tests/params_it/lake_removed_share_measurement.rs`, `LRS_GPU=1`, the rebased tree). Every pool above
 sea, no area floor, the shipped `lake_pools` under both rules; before = the margin rule at 0.58 (shipped), after = the
 inflow fill at 0.45. "Paid" is what the inflow pays for in pools that do not spill; "held" is what the rule keeps.
 

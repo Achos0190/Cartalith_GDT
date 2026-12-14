@@ -2967,17 +2967,6 @@ mod tests {
         );
     }
 
-    /// Protects: a catchment with no land cell in range has mean 0, not NaN.
-    #[test]
-    fn catchment_density_mean_returns_zero_when_no_land_cell_is_in_range() {
-        let gw = 3usize;
-        let gh = 3usize;
-        let field = vec![0.1f32; gw * gh]; // all sea
-        let dens = vec![5.0f32; gw * gh];
-        let mean = civ_catchment_density_mean(1, 1, 1, &dens, &field, gw, gh, 0.42, false);
-        assert_eq!(mean, 0.0);
-    }
-
     /// Protects: catchment population is the density mean times the kind's catchment km2.
     #[test]
     fn catchment_pop_scales_density_mean_by_catchment_area() {
@@ -3053,30 +3042,6 @@ mod tests {
         );
         assert!((pop_boosted - base * (1.0 + civ_trade_k(kind))).abs() < 1e-6);
         assert!(pop_boosted > pop0, "positive normB must raise population");
-    }
-
-    /// Protects: an all-sea catchment gives population 0, and a NaN trade-concentration
-    /// input does not poison it.
-    #[test]
-    fn settlement_population_never_negative_and_nan_norm_b_is_treated_as_zero() {
-        let gw = 3usize;
-        let gh = 3usize;
-        let field = vec![0.1f32; gw * gh]; // all sea -> zero catchment pop
-        let dens = vec![0.0f32; gw * gh];
-        let pop = civ_settlement_population(
-            SettlementKind::Hamlet,
-            1,
-            1,
-            &dens,
-            &field,
-            gw,
-            gh,
-            0.42,
-            false,
-            800.0,
-            f64::NAN,
-        );
-        assert_eq!(pop, 0.0);
     }
 
     // ---------- food-surplus cluster: soil ref / yield / ratio / place surplus ----------
@@ -3276,7 +3241,7 @@ mod tests {
     /// explicit condition that they would be revisited once
     /// `_civSelectMetropolises` was ported. It now is, so both rows read the
     /// reference's real answer instead. Extracted, not hand-edited:
-    /// `tests/golden_parity_metropolis_recovery.rs`'s own
+    /// `tests/civ_it/golden_parity_metropolis_recovery.rs`'s own
     /// `tier_for_population_matches_the_full_six_tier_reference_table` covers
     /// all thirteen boundary samples straight out of the harness.
     #[test]
@@ -3499,7 +3464,7 @@ mod tests {
 
     // ---------- milestone 2: proximity adjacency / betweenness ----------
     // Golden-parity numbers against the real reference live in
-    // `tests/golden_parity_timeline_graph.rs`; these are structural/self-
+    // `tests/civ_it/golden_parity_timeline_graph.rs`; these are structural/self-
     // consistency checks that don't need the reference to state.
 
     /// Protects: the proximity graph is symmetric: if j is in i's list, i is in j's.
@@ -3560,7 +3525,7 @@ mod tests {
         // directions) passes through node 1, and only node 1 -- raw
         // (un-halved) betweenness is 2, matching this module's own hand
         // derivation (also cross-checked against the reference directly in
-        // `tests/golden_parity_timeline_graph.rs::path_graph_3_matches_the_
+        // `tests/civ_it/golden_parity_timeline_graph.rs::path_graph_3_matches_the_
         // reference_and_a_hand_derivation`).
         let adj = vec![vec![1], vec![0, 2], vec![1]];
         assert_eq!(civ_betweenness_from_adjacency(&adj), vec![0.0, 2.0, 0.0]);
@@ -3579,7 +3544,7 @@ mod tests {
     }
 
     // ---------- milestone 3: collapse/recovery step functions ----------
-    // Reference-exact numbers live in `tests/golden_parity_timeline_collapse.rs`;
+    // Reference-exact numbers live in `tests/civ_it/golden_parity_timeline_collapse.rs`;
     // these are structural/self-consistency checks that don't need the
     // reference to state.
 
@@ -3753,7 +3718,7 @@ mod tests {
 
     // ---------- milestone 4: snapshot data model ----------
     // Reference-exact orchestrator numbers live in
-    // `tests/golden_parity_timeline_orchestrator.rs`; these are the
+    // `tests/civ_it/golden_parity_timeline_orchestrator.rs`; these are the
     // snapshot/diff/resync plumbing's own structural tests -- `civSnapshotSave`/
     // `civSnapshotLoad`/`_civYearDiff`'s semantics don't need the reference to
     // state (they're pure bookkeeping over whatever this port hands them), but

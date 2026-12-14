@@ -74,7 +74,7 @@ lines 4082–4194. It combines three methods:
 - multiple-flow-direction drainage area (Freeman 1991);
 - an optional sediment-deposition pass.
 
-Golden parity is `tests/golden_parity_streampower.rs`, which uses two small
+Golden parity is `tests/erosion_it/golden_parity_streampower.rs`, which uses two small
 fixtures of 12×9 and 11×8.
 
 **Callers.** There are four:

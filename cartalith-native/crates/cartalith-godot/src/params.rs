@@ -153,7 +153,7 @@ pub fn defaults() -> WorldParams {
     // blurred normal stress -- cannot see shear, so a measured 34.3% of the arc
     // pool and 32.3% of the rift pool sat on cells this engine's own
     // `classify_boundary` types as TRANSFORM
-    // (`cartalith-terrain/tests/volcano_transform_boundaries.rs`). With this on
+    // (`cartalith-terrain/tests/terrain_it/volcano_transform_boundaries.rs`). With this on
     // both figures are 0.0% by construction.
     p.volc.exclude_transform = true;
     // Same ruling: a 200 m scoria cone and a 7 000 m shield stop sharing one

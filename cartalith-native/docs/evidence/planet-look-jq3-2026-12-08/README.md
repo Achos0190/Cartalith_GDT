@@ -203,7 +203,7 @@ and EF-0 point query never build one), so no JS golden moves. They are render-si
   bump it. The `export_raster::adjust_census_tests` fingerprint column's rows move (as in the 12-01 round).
 - **Cost to compute.** None: one `tanh` argument and a `powf` per octave that already exist.
 - **Tests that would need to move** (named, not run): the amplify constant pin `ZOOM_DETAIL_KM_CAP_FRAC == 0.1`
-  (a literal, which is the right kind of pin), the anchor test, the B6 ladder (`tests/zoom_detail_ladder.rs`, `ZD_LAWS=2`)
+  (a literal, which is the right kind of pin), the anchor test, the B6 ladder (`tests/render_it/zoom_detail_ladder.rs`, `ZD_LAWS=2`)
   for any arm that touches the anchor.
 
 ## 7. Recommendation

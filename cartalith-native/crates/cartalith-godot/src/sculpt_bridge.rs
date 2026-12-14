@@ -47,7 +47,7 @@
 //! (`SCULPT_GLOBAL_DEF`, the reference's own value, golden-pinned). The
 //! owner has since resolved this: the design numbers were placeholders,
 //! and the engine's own set wins for all eight — on a concrete ground, not
-//! just precedent: `cartalith-engine/tests/golden_parity_sculpt_water.rs`
+//! just precedent: `cartalith-engine/tests/engine_it/golden_parity_sculpt_water.rs`
 //! spreads `..SculptGlobals::default()` into its fixtures, so these eight
 //! numbers are golden-parity *inputs*, and changing even one would
 //! invalidate a pinned test. [`global_controls`] therefore reports the

@@ -144,12 +144,12 @@ pdf-writer = "0.15.0"
 # `LLM_ASSISTANT_SCOPE.md` milestone LLM-2: the settings gate, address
 # classification and the GPU rule are pure functions in the protocol crate; this
 # crate only exposes them to the shell (`llm_bridge.rs`). The crate has no
-# Godot types and no socket (its own `tests/no_network.rs` enforces that).
+# Godot types and no socket (its own `tests/knowledge_it/no_network.rs` enforces that).
 cartalith-llm = { path = "../cartalith-llm" }
 
 # `RAG_KNOWLEDGE_BASE_RESEARCH.md` RK-1 (Ruling DM): `knowledge_bridge.rs` reads the engine's state
 # into this crate's plain input structs and renders the world as retrievable documents. The crate
-# has no Godot type, no model and no socket (its own `tests/no_network.rs` enforces that).
+# has no Godot type, no model and no socket (its own `tests/llm_it/no_network.rs` enforces that).
 cartalith-knowledge = { path = "../cartalith-knowledge" }
 
 # LLM-2, Ruling DD item 4: the Windows Credential Manager half of the key store
@@ -162,10 +162,10 @@ cartalith-knowledge = { path = "../cartalith-knowledge" }
 windows-sys = { version = "0.61.2", default-features = false, features = ["Win32_Security_Credentials", "Win32_Foundation"] }
 
 [dev-dependencies]
-# `tests/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
+# `tests/render_it/export_stream.rs`' own PNG and BigTIFF decoders inflate with it;
 # already in the lockfile through `png`/`zip`.
 flate2 = "1"
-# `tests/export_stream.rs`' JPEG checks (E5) decode with the image-rs
+# `tests/render_it/export_stream.rs`' JPEG checks (E5) decode with the image-rs
 # project's decoder, not the encoder's own author's code -- E2's "decode with a
 # different decoder than the encoder" bar -- and read the embedded ICC profile
 # back through its `icc_profile()`. Test-only and new to the tree; MIT OR
@@ -177,14 +177,14 @@ jpeg-decoder = { version = "0.3.2", default-features = false }
 # page MediaBox, the image's /Width and /Height, and the text in the content
 # stream. Test-only; MIT.
 lopdf = { version = "0.48.0", default-features = false }
-# `tests/gf0_geology_harness.rs` (GEOLOGY_FIRST_SCOPE.md GF-0, bar B6)
+# `tests/params_it/gf0_geology_harness.rs` (GEOLOGY_FIRST_SCOPE.md GF-0, bar B6)
 # re-runs `glacial_kernel` alone on the pre-glacial field, so it measures the
 # kernel's lowering without the isostatic rebound that follows it, and checks
 # kernel + rebound reproduces the generated world bit for bit. Test-only: the
 # shipping crate still reaches erosion through `cartalith-engine` alone.
 cartalith-erosion = { path = "../cartalith-erosion" }
 # `SCULPT_LIVE_SCOPE.md` milestone L0's timing harness
-# (`tests/sculpt_live_l0_bench.rs`) needs `compute_temperature`/
+# (`tests/render_it/sculpt_live_l0_bench.rs`) needs `compute_temperature`/
 # `simulate_weather`/`apply_climate_moisture_correctors` directly to measure
 # a standalone "climate refresh" the same way `generate_terrain` chains
 # them (`cartalith-climate` itself moved to `[dependencies]` above once
@@ -192,7 +192,7 @@ cartalith-erosion = { path = "../cartalith-erosion" }
 # `cartalith-gpu`'s `_with` GPU flow/weather entry points to measure the
 # CPU-vs-GPU comparison the scope asks for -- now a regular dependency
 # above (see its comment there), so it is no longer listed here.
-# `tests/project_round_trip.rs` asserts the project archive's own entry
+# `tests/params_it/project_round_trip.rs` asserts the project archive's own entry
 # names, order and per-entry byte sizes -- the contract a second
 # implementation of `SAVEFILE_COMPAT.md` is written against, so it is
 # checked against the real container rather than against the reader that

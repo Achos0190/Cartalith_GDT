@@ -954,7 +954,7 @@ wrong.** The blocker read that `_um*` runs inside the host's full civ scope
 while the harness slices block 4 only. `cartalith-native/tools/um_block2_capture.js`
 evaluates all four of the reference's `<script>` blocks in a bare `vm` context,
 in the browser's order, with one self-similar `Proxy` standing in for the DOM;
-its fixtures are `crates/cartalith-civ/tests/golden_parity_urban_adapter.rs`. It
+its fixtures are `crates/cartalith-civ/tests/civ_it/golden_parity_urban_adapter.rs`. It
 found two port defects the synthetic-field unit tests had not: `slope_at` on
 `f64::hypot` where the reference uses `Math.hypot`, and `um_site_profile`
 clamping the resource-context centre where the reference passes the raw point.

@@ -190,7 +190,7 @@ river network leaves it at the spill point, and false in the budget sense: nothi
 inflow could fill it, every qualifying pool is brim-full, and an arid basin is either a full lake or no
 lake. No evaporation term reaches lakes anywhere (`grep -rli evaporat crates` hits climate's rainfall
 model, droplet erosion, trade's salt-lake check on an already classed lake, and the ignored prototype
-`cartalith-godot/tests/lake_candidates_harness.rs`, whose candidate 2 is a per-basin balance).
+`cartalith-godot/tests/params_it/lake_candidates_harness.rs`, whose candidate 2 is a per-basin balance).
 
 ### 1.5 Waterfalls, rapids, knickpoints and lithology
 
@@ -697,7 +697,7 @@ Owner Ruling HE (2026-11-22): *"If a river is in fact a stream it should be size
 
 ## 4. Milestones
 
-- **RR-0 — measure before pinning (harness and probe, no app code).** `tests/river_realism_measurement.rs`
+- **RR-0 — measure before pinning (harness and probe, no app code).** `tests/params_it/river_realism_measurement.rs`
   (`#[ignore]`, release, alone, median with min..max) on the 37 RZ-0 worlds plus the owner world: the
   `Q/Q_max` distribution over drawn length and the implied `Q^0.5` widths in cells and in px at x1/x4/x16/x64;
   today's width classes (expected: one, on 40 075 km shapes); the §2.1 km conversion per world; the

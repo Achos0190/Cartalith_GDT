@@ -697,7 +697,7 @@ All figures are the dev desktop (RX 7800 XT, gl_compatibility), debug DLL.
   ok; with the `IJG` line removed it fails on `jpeg-encoder`, so the line is
   what admits it. Default features only (no `simd` AVX2 path), so the bytes do
   not depend on the CPU. Test-only: `jpeg-decoder` 0.3.2 (image-rs, MIT OR
-  Apache-2.0) decodes in `tests/export_stream.rs`.
+  Apache-2.0) decodes in `tests/render_it/export_stream.rs`.
 - **Settings.** Baseline (SOF0, one interleaved scan, standard Huffman tables;
   progressive and optimised tables would make the crate collect every block
   first, so they are never set). **4:4:4 chroma at every quality** (the crate

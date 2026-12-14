@@ -790,7 +790,7 @@ rediscover it. Status is in `cartalith-native/docs/STATUS.md`, not here.
   (pixel-identical to the lab's sources) and a fifth, generated pencil scan
   (`scan2`: the hatched mountain in light graphite on cream paper, fold
   crease, 1.5° skew, fibre, grain, vignette, blur, JPEG q50). Pinned by
-  `tests/lineart_ap10.rs` against the vector truth; figures from
+  `tests/assets_it/lineart_ap10.rs` against the vector truth; figures from
   `ap10_measure.py` over the Rust frames written by the
   `lineart_frames` example (`cartalith-native/docs/evidence/lineart-ap10-2026-10-19/`:
   `ap10_grid_<sample>.png` with today's chain above AP-10 at source, ×1

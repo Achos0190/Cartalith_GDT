@@ -681,7 +681,7 @@ pub fn stream_power_kernel(
 /// Both extras are `None` on the whole-world path, where this is
 /// [`stream_power_kernel`] verbatim — the world entry point above is a
 /// delegation, so the two cannot drift, and the golden-parity fixtures in
-/// `tests/golden_parity_streampower.rs` exercise this body through it. The same
+/// `tests/erosion_it/golden_parity_streampower.rs` exercise this body through it. The same
 /// shape `cartalith_hydrology::build_channels_with_threshold` already uses for
 /// the same reason: a tile needs one world-anchored number supplied rather than
 /// derived, and the ported expression stays untouched.
@@ -775,7 +775,7 @@ pub fn kappa_multiplier(rock: cartalith_terrain::geology::Rock, contrast: f64) -
 /// resistance factor (`GEOLOGY_FIRST_SCOPE.md` §4.1, §4.9).
 ///
 /// Why a separate entry point rather than a flag on the old one: the legacy
-/// body is a golden-verified port (`tests/golden_parity_streampower.rs`), and
+/// body is a golden-verified port (`tests/erosion_it/golden_parity_streampower.rs`), and
 /// with no rock input the shared core takes the legacy arithmetic **by
 /// control flow**, never by an identity of arithmetic (`MISTAKES.md`,
 /// "Change generated output"). The whole-world path only; the tile-bounded
@@ -1596,7 +1596,7 @@ struct StreamPowerRouting {
 /// so [`stream_power_core`] can run it again when a caller asks for a routing
 /// refresh. The statements are the ported ones, unchanged and in the same
 /// order: a caller that builds it once gets the frozen-routing kernel bit for
-/// bit (the golden fixtures in `tests/golden_parity_streampower.rs` pin that).
+/// bit (the golden fixtures in `tests/erosion_it/golden_parity_streampower.rs` pin that).
 ///
 /// **Why it exists.** GF-10's diagnosis (`GEOLOGY_FIRST_SCOPE.md` §5.10) found
 /// the routing frozen across a long call to be the cause of its excess small
@@ -1902,16 +1902,6 @@ pub fn recompute_resistance_after_erosion(resist: &mut [f32], pre: &[f32], post:
 #[cfg(test)]
 mod tests {
     use super::recompute_resistance_after_erosion;
-
-    /// Protects: A trivial smoke test with no relationship to erosion arithmetic.
-    #[test]
-    fn crate_compiles_and_tests_run() {
-        // Protects: the crate builds and its test harness actually runs —
-        // catches a broken build/link before any real assertion below would
-        // even get the chance to run (and, if it silently vanished, would
-        // mean every "N passed" here was 0 tests executed, not 0 failures).
-        assert_eq!(2 + 2, 4);
-    }
 
     // Hand-derived against the JS formula (reference HTML line 3146):
     // `const ex=pre[i]-post[i]; if(ex>0) resist[i]=Math.min(1, resist[i]+k*ex);`

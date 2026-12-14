@@ -289,7 +289,7 @@ Built: the adjustment model and its maths in Rust (`adjust.rs`: levels, curves, 
 
 **Acceptance:**
 - **Byte identity at rest:** `tests/render_it/color_space.rs`'s `FINISHED_RENDER_FNV1A`
-  and `tests/layer_stack.rs`'s digests are unmoved, and every `golden_parity_*`
+  and `tests/render_it/layer_stack.rs`'s digests are unmoved, and every `golden_parity_*`
   is unmoved.
 - A water-only Levels move changes bytes only where `w > 0`. Count the moved
   pixels inside land cells away from the coast band: it must be 0. Count inside

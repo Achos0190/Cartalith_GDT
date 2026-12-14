@@ -214,7 +214,7 @@ decimals of km). Measured: 5 000 marks × 40 points = 6.03 MB at full precision,
 
 ## 10. Cost (measured 2026-10-18, release, this machine, two independent runs)
 
-`tests/colour_paint_frames.rs::colour_paint_tile_cost`, world 71077345 Classic
+`tests/render_it/colour_paint_frames.rs::colour_paint_tile_cost`, world 71077345 Classic
 800 km at 2048 × 1311, Quality tier + Natural Vibrant, 24 tiles per arm,
 alternated; marks are hand-stroke-sized (12 points, about 6-12 km long,
 0.5-3 km radius, the three modes in turn):

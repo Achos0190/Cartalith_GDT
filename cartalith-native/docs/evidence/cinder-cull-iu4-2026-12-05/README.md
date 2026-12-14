@@ -1,7 +1,7 @@
 # Ruling IU item 4, option E: the scoria-cone cull (2026-12-05)
 
-Harness: `crates/cartalith-godot/tests/iu4_cinder_cull.rs` (ignored; `IU4_OUT=<dir> cargo test --release -p cartalith-godot
---test iu4_cinder_cull -- --ignored --nocapture`). Log: `iu4.log`. Arms: `cull_off` is `volc.cinder_floor_cull` forced
+Harness: `crates/cartalith-godot/tests/render_it/iu4_cinder_cull.rs` (ignored; `IU4_OUT=<dir> cargo test --release -p cartalith-godot
+--test render_it iu4_cinder_cull:: -- --ignored --nocapture`). Log: `iu4.log`. Arms: `cull_off` is `volc.cinder_floor_cull` forced
 off (the app as shipped before the ruling), `cull_on` is `params::defaults()`. Seed 71077345, the app's default rules (measured on the tree after GF-9, `7b091d22`).
 
 The rule: with `volc.cinder_grid_law` on, a scoria cone whose floor (`CINDER_MIN_RADIUS_CELLS` 2.5 cells, in km on the

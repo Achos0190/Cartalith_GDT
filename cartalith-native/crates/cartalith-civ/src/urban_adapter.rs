@@ -98,7 +98,7 @@
 //!
 //! The engine underneath this module ([`cartalith_urban`]) is golden-verified
 //! milestone by milestone against the reference, and **as of milestone 17a so
-//! is this module's core**: `tests/golden_parity_urban_adapter.rs`, generated
+//! is this module's core**: `tests/civ_it/golden_parity_urban_adapter.rs`, generated
 //! by `cartalith-native/tools/um_block2_capture.js`, holds bit-exact captures
 //! of [`um_site_box_km`], [`um_water_near_km`], [`um_water_reach_km`],
 //! [`um_infer_age`], [`um_harbour_scale`], [`um_ray_box_exit`],
@@ -2404,7 +2404,7 @@ pub struct SiteProfile {
 /// `if(typeof field==='undefined'||!field||!field.length) return null`.
 ///
 /// **Still the reference's half-cell frame** (golden-verified field by field in
-/// `tests/golden_parity_urban_adapter.rs`, `site_profile_matches_reference`):
+/// `tests/civ_it/golden_parity_urban_adapter.rs`, `site_profile_matches_reference`):
 /// the river distance, order and confluence compare traced points, written at
 /// `col + 0.5`, with the settlement's `col`, so a town on its river reads about
 /// 0.7 cells from it. The layout's own river does not (`um_water_ctx` reads

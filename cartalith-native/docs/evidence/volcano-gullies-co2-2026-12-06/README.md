@@ -6,7 +6,7 @@ at both boundaries; no app world and no pin moves.
 
 ## How it was measured
 
-`crates/cartalith-godot/tests/co2_volcano_gullies.rs` (ignored; release; 96 s alone), the 2026-12-01 worlds and arms
+`crates/cartalith-godot/tests/render_it/co2_volcano_gullies.rs` (ignored; release; 96 s alone), the 2026-12-01 worlds and arms
 (`gully_off` = the app as shipped, `by_kind` = the switch forced on), app parameters, sea 0.42, on `origin/main`
 `69b112cc`. The harness now splits each count of closed hollows (land cells strictly below their four neighbours inside
 an edifice) by the final pit fill's own mask (`edifice_pits::flank_mask_from_volcanic_field`): no recovered edifice,

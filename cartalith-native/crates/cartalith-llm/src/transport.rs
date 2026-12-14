@@ -7,7 +7,7 @@
 //! [`MockTransport`] is the "zero network" guarantee of LLM-1: it replays
 //! scripted bytes and records what it was asked to send.
 //!
-//! MUST NEVER: gain a real socket in this crate. `tests/no_network.rs` fails
+//! MUST NEVER: gain a real socket in this crate. `tests/llm_it/no_network.rs` fails
 //! the build if a networking dependency or a standard-library socket appears.
 
 use std::collections::VecDeque;

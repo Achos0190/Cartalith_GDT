@@ -16,7 +16,7 @@
 //! ## Why a parallel table rather than fields on `Culture`
 //!
 //! [`crate::Culture`] is a *naming pool* — `key`, `syl`, `sfx` — and
-//! `tests/golden_parity_settlement_naming.rs` pins its contents by index
+//! `tests/civ_it/golden_parity_settlement_naming.rs` pins its contents by index
 //! (its own module doc: *"faction 1 -> `CIV_CULTURES[1 % 7]` = imperial"*,
 //! which [`crate::civ_settle_name`]'s callers reach through
 //! [`crate::civ_default_culture`]'s `CIV_CULTURES[faction % 7]` for a faction
@@ -34,7 +34,7 @@
 //! *Citation correction, made in the implementing pass:* the scaffold's doc
 //! cited `golden_parity_settlement_naming` as a test **function**. It is a
 //! test **file**
-//! (`crates/cartalith-civ/tests/golden_parity_settlement_naming.rs`), and the
+//! (`crates/cartalith-civ/tests/civ_it/golden_parity_settlement_naming.rs`), and the
 //! claim it was cited for is real and is quoted above — so the argument
 //! stands unchanged and only the kind of thing being cited is corrected.
 //! `civ_continents_names_a_landmass_in_its_plurality_factions_culture` in

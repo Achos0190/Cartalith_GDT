@@ -17,7 +17,7 @@
 //!
 //! **Deterministic from the heightmap alone** — no RNG, no seed. That is
 //! what makes the whole pass golden-testable end to end
-//! (`tests/golden_parity_infer.rs`), unlike the forward substrate whose
+//! (`tests/terrain_it/golden_parity_infer.rs`), unlike the forward substrate whose
 //! fixtures have to pin a seed first.
 //!
 //! # What this is not

@@ -21,8 +21,8 @@
 //!   move cells.
 //!
 //! The kernel's literal behaviour (κ lookup, contact switch, stripping) is
-//! pinned in `cartalith-erosion/tests/gf2_rock_stream_power.rs`, and the
-//! threshold stage's in `cartalith-erosion/tests/gf3_threshold_hillslope.rs`.
+//! pinned in `cartalith-erosion/tests/erosion_it/gf2_rock_stream_power.rs`, and the
+//! threshold stage's in `cartalith-erosion/tests/erosion_it/gf3_threshold_hillslope.rs`.
 
 use cartalith_engine::{generate_terrain, WorldParams};
 
@@ -145,7 +145,7 @@ fn with_the_switch_on_the_world_changes() {
 // it now runs ahead of the trace on `glacial_kernel_rock`, an input no
 // `WorldState` carries. Its two claims are held elsewhere: the strip and the
 // column lift at that call site by the pipeline replica
-// (`cartalith-godot/tests/gf0_geology_harness.rs`,
+// (`cartalith-godot/tests/params_it/gf0_geology_harness.rs`,
 // `replica_reproduces_generate_terrain`, which compares regolith and contact
 // bit for bit), and `RockContext::glacial`'s own sequence by `lib.rs`'s
 // `gf4_rock_context_glacial_is_the_rock_kernel_strip_and_rebound`.

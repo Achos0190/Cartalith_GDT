@@ -6,7 +6,7 @@
 //! endpoint instead of the app guessing. This module is the protocol half, in the same
 //! hybrid shape as chat (Ruling DD Q4): it BUILDS a `GET` and PARSES the reply bytes; the
 //! shell's `LlmWire` thread moves them. There is no socket here, and
-//! `tests/no_network.rs` keeps it so.
+//! `tests/llm_it/no_network.rs` keeps it so.
 //!
 //! ## The four sources (evidence per field, tagged)
 //!

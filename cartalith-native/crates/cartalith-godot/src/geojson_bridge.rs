@@ -47,7 +47,7 @@
 //! parsing text needs no world state, and reading an outside file is what
 //! `cartalith-io` is for. It **could** have gone next to the writer, and the
 //! price of not doing so is real and recorded at
-//! `cartalith-io/tests/reference_geojson_round_trip.rs` -- a test in that
+//! `cartalith-io/tests/io_it/reference_geojson_round_trip.rs` -- a test in that
 //! crate cannot call `export_geojson`, because `cartalith-engine` depends on
 //! `cartalith-io` and not the reverse, so its round-trip fixture is a copy of
 //! the exporter golden rather than a live call.

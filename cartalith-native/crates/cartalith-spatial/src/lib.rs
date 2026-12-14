@@ -190,13 +190,6 @@ impl DirtyTracker {
 mod tests {
     use super::*;
 
-    /// Protects: nothing behavioural -- a smoke test that the crate
-    /// builds and its test harness runs at all.
-    #[test]
-    fn crate_compiles_and_tests_run() {
-        assert_eq!(2 + 2, 4);
-    }
-
     // ---- DirtyTracker ----
 
     /// Protects: DirtyTracker::new() initialising every tile clean, with

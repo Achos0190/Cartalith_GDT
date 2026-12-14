@@ -201,7 +201,7 @@
 //! relief: `k x refine` 0.54–1.01% at `deposit 0.0` and 0.17–0.39% at `0.3`,
 //! unscaled 0.07–0.26% and 0.03–0.11%.
 //!
-//! The harness is `cartalith-engine/tests/ef3_tile_erosion.rs`'s
+//! The harness is `cartalith-engine/tests/engine_it/ef3_tile_erosion.rs`'s
 //! `tile_erosion_incises_along_a_fixed_drainage_network_only_with_deposition_off`,
 //! which asserts every direction above — including the world control and the
 //! disagreement with the circular measure — and prints these columns on every
@@ -235,7 +235,7 @@
 //!
 //! Measured through [`tile_erode`] itself on a real generated world, release
 //! build, 16 logical cores, `iters: 9`; median of nine with min..max, from
-//! `cartalith-engine/tests/ef3_tile_erosion.rs`'s `measure_tile_erosion_cost`
+//! `cartalith-engine/tests/engine_it/ef3_tile_erosion.rs`'s `measure_tile_erosion_cost`
 //! run **alone** (`MISTAKES.md`'s rule for quoting a timing), across **three
 //! independent runs of the harness, in three separate processes**:
 //!
@@ -385,7 +385,7 @@ pub fn uniform_area_seed(w: usize, h: usize, refine: usize) -> Vec<f32> {
 /// 16x16-coarse tile of relief `0.5654`: the worst ring-to-interior step goes
 /// from `0.002086` before erosion to `0.002751` after, i.e. it opens by 0.12%
 /// of the tile's relief. `two_tiles_agree_with_the_one_tile_that_covers_them`
-/// (`cartalith-engine/tests/ef3_tile_erosion.rs`) is where that is measured,
+/// (`cartalith-engine/tests/engine_it/ef3_tile_erosion.rs`) is where that is measured,
 /// and it holds the lip under 2% of relief so a regression trips it.
 ///
 /// A consumer that cannot spend that cell asks for a tile one coarse cell
@@ -508,7 +508,7 @@ pub fn tile_erode_rock(
 /// [`uniform_area_seed`]) -- the seam guarantee, mass/routing properties on a
 /// synthetic tile, and boundary-condition edge cases. Deliberately
 /// independent of the real EF-1/EF-3 world-tile composition, which
-/// `cartalith-engine/tests/ef3_tile_erosion.rs` alone can see both halves of.
+/// `cartalith-engine/tests/engine_it/ef3_tile_erosion.rs` alone can see both halves of.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -565,7 +565,7 @@ mod tests {
     /// A refined tile: a regional slope with fBm relief on it, at roughly the
     /// amplitude `amplify_region`'s own `detail_amp: 0.14` reaches on sloped
     /// ground. The real-EF-0 composition is checked in
-    /// `cartalith-engine/tests/ef3_tile_erosion.rs`, which is the only crate
+    /// `cartalith-engine/tests/engine_it/ef3_tile_erosion.rs`, which is the only crate
     /// that can see both halves; these tests deliberately stay independent of
     /// it, the same split EF-1's own tests make.
     fn tile(salt: u64) -> Vec<f32> {

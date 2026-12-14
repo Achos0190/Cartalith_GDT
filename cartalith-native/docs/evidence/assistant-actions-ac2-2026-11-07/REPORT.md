@@ -28,7 +28,7 @@ slots have no action: `select`, `selection.back`, `timeline.play`, `timeline.rec
 ## Real model (qwen3-14b, thinking off, LM Studio ROCm, context 8 192, one request at a time)
 
 The model was already loaded by another session at context 8 192 (parallel 4); it was used as found and left loaded.
-Driver: `crates/cartalith-godot/tests/ac2_live.rs` (`--ignored`), the real `ParamsConversation`, `StreamSession`
+Driver: `crates/cartalith-godot/tests/params_it/ac2_live.rs` (`--ignored`), the real `ParamsConversation`, `StreamSession`
 decoder and the guard. Full transcript: `live_qwen3-14b_transcript.txt`.
 
 | Request | What the model did | Server prompt tokens (peak) |

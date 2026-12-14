@@ -584,7 +584,7 @@ pub enum Resolution {
 /// written `[[The Grey Port]]` resolves only to a note of that name.
 /// (`cartalith-knowledge`'s own resolver follows aliases on purpose;
 /// `vault_link_edges_equal_the_backlink_index` in that crate's
-/// `tests/knowledge_graph.rs` pins that this one does not.)
+/// `tests/knowledge_it/knowledge_graph.rs` pins that this one does not.)
 #[derive(Debug, Clone, Default)]
 pub struct Resolver {
     paths: Vec<String>,

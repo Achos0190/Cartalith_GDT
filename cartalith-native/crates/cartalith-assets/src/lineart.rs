@@ -41,7 +41,7 @@
 //! - Link or port potrace (GPL-2.0+; Ruling CR). Nothing here traces curves.
 //! - Use randomness, timing, threads or hash-map iteration order: bar (h) is
 //!   byte-identical output for the same input, pinned by a golden hash per
-//!   fixture in `tests/lineart_ap10.rs`. Every step is integer morphology,
+//!   fixture in `tests/assets_it/lineart_ap10.rs`. Every step is integer morphology,
 //!   an exact EDT or a fixed f64 quantiser, run in one fixed order.
 //! - Persist the SDF. Ruling CR Q-L3: it is a derived cache rebuilt from the
 //!   original, so it adds no save key and no pack key.
@@ -122,7 +122,7 @@ pub const PINHOLE_PX_AT_1024: f64 = 12.0;
 
 /// The illumination range above which [`ScanEvidence`] calls an image a
 /// scan: `(p99 − p1) / p99` of the paper estimate. **Labelled judgement,
-/// calibrated on the fixtures** (`tests/lineart_ap10.rs`,
+/// calibrated on the fixtures** (`tests/assets_it/lineart_ap10.rs`,
 /// `scan_detection_separates_the_fixtures`): the clean and JPEG samples
 /// measure 0.000, the bad scan 0.238 and the pencil scan 0.162 (2026-10-19),
 /// so 0.05 sits far from both sides.
@@ -1155,7 +1155,7 @@ pub fn label_components(on: &[bool], w: usize, h: usize, eight: bool) -> (Vec<u3
 #[cfg(test)]
 mod tests {
     //! Unit tests on small shapes built here. The four research samples and
-    //! the pencil scan, with their numeric bars, are `tests/lineart_ap10.rs`.
+    //! the pencil scan, with their numeric bars, are `tests/assets_it/lineart_ap10.rs`.
     use super::*;
 
     /// A white image with black rectangles `(x0, y0, x1, y1)` (exclusive).

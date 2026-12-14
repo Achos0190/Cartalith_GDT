@@ -21,7 +21,7 @@
 //! # What apply refuses, each with a reason
 //!
 //! No generated world; a baked (finalised) world; a region or an operation list that breaks a limit
-//! (the SAME constants the model-facing validator carries; `tests/region_edit_limits.rs` pins that
+//! (the SAME constants the model-facing validator carries; `tests/godot_it/region_edit_limits.rs` pins that
 //! they are equal); a region that overlaps committed colour paint (Ruling AS clears paint under a
 //! sculpt and the undo cannot bring it back, so the assistant refuses rather than destroy work
 //! the undo cannot restore; the owner can clear the paint first. Owner question E7).

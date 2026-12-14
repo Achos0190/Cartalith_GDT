@@ -29,7 +29,7 @@
 //!   inflow instead of jumping from all playa to all lake.
 //!
 //! **One implementation.** [`lake_pools`] is called by [`apply_lake_balance`]
-//! (generation) and by `cartalith-godot/tests/lake_balance_harness.rs` (the
+//! (generation) and by `cartalith-godot/tests/params_it/lake_balance_harness.rs` (the
 //! measurement), so the harness cannot drift from what ships.
 //!
 //! **A playa** is the dry floor of a pool the balance emptied. It is *not* a
@@ -77,7 +77,7 @@ const T_REF: f64 = 25.0;
 /// identical to a flat 0.5. The constant is the one the owner's target
 /// selects: with it, lake area on the three measured worlds (246371, 483920,
 /// 912345; GPU on) lands within about 20 % of its size before basin routing
-/// (`tests/lake_runoff_measurement.rs`): at 0.58, +7 %, -19 % and +15 %; below
+/// (`tests/params_it/lake_runoff_measurement.rs`): at 0.58, +7 %, -19 % and +15 %; below
 /// about 0.555 seed 483920 is more than 20 % smaller, and at 0.60 a large basin
 /// on 912345 spills and its area jumps +31 %, so the window is narrow and the
 /// constant sits near its top.
@@ -89,7 +89,7 @@ pub const RUNOFF_SHARE: f64 = 0.58;
 /// `docs/evidence/lake-balance-2026-12-07/`), so the share is re-picked for this rule with the same target the
 /// owner set on 2026-11-13: lake area on 246371, 483920 and 912345 (GPU on, floored, as the app draws it) near
 /// its size before basin routing and near what the margin rule draws at [`RUNOFF_SHARE`]. **Calibrated
-/// judgement**, measured on 2026-12-07 by `cartalith-godot/tests/lake_runoff_measurement.rs` (`BR_GPU=1`, its
+/// judgement**, measured on 2026-12-07 by `cartalith-godot/tests/params_it/lake_runoff_measurement.rs` (`BR_GPU=1`, its
 /// "inflow fill share sweep" line over 0.25..0.58): 0.45 is the share whose worst world is closest on both
 /// counts, cells against before basin routing / against the margin rule: 246371 158 633 (+7.1 % / +5.1 %),
 /// 483920 91 321 (+1.7 % / +1.0 %), 912345 17 692 (+2.0 % / -6.8 %). At 0.40 912345 reads -14.4 % against the

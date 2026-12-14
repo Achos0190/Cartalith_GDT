@@ -37,7 +37,7 @@
 //! browser's PNG encoder; this encodes through the `image` crate. Two
 //! conforming PNG encoders disagree on filter choice and deflate stream while
 //! decoding to identical pixels. So the *pixels* are golden-verified byte for
-//! byte (`cartalith-terrain/tests/golden_parity_tile_render.rs`) and the
+//! byte (`cartalith-terrain/tests/terrain_it/golden_parity_tile_render.rs`) and the
 //! container is verified by round trip. The same reasoning already covers
 //! gzip; see `cartalith_io::gzip`.
 //!

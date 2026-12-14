@@ -484,7 +484,7 @@ impl WorldGen {
     /// travels in the `appearance` this function already fetches, and every
     /// pixel of every export below runs through `render::land_color` — the same
     /// function `build_color_texture` calls. Nothing in this file needed a line
-    /// for it. `tests/layer_stack.rs`'s
+    /// for it. `tests/render_it/layer_stack.rs`'s
     /// `every_stack_control_moves_both_consumer_paths` measures that rather
     /// than assuming it, because the last capability this file was supposed to
     /// inherit (`with_ground_tiles`) did **not**, and moved no pixel at the

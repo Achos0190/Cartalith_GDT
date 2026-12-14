@@ -615,7 +615,7 @@ impl AssetDB {
     /// slot — the first one created — rather than erroring or silently
     /// overwriting it. This is real untrusted-input hardening carried over
     /// from the reference (`const existing=fam.slots.find(s=>s.uid===uid); if(existing) return existing;`);
-    /// see `tests/hardening_asset_db.rs`.
+    /// see `tests/assets_it/hardening_asset_db.rs`.
     pub fn add_custom_slot(&mut self, name: &str, set_name: Option<&str>) -> &LibrarySlot {
         let set_name = {
             let s = set_name.unwrap_or("Default").trim();
@@ -656,7 +656,7 @@ impl AssetDB {
     /// returned unchanged — it does not clobber the existing target, and it
     /// does not error. A no-op (returns `uid` unchanged) if `uid` is unknown
     /// or names a frozen (non-custom) slot, since frozen slots cannot be
-    /// renamed at all. See `tests/hardening_asset_db.rs`.
+    /// renamed at all. See `tests/assets_it/hardening_asset_db.rs`.
     pub fn rename_custom_slot(&mut self, uid: &str, new_name: &str) -> String {
         let Some(slot) = self.slots.get(uid) else {
             return uid.to_string();
@@ -1456,7 +1456,7 @@ pub fn parse_library_json(bytes: &[u8]) -> Result<LibraryFile, LibraryError> {
 /// design decisions (the `library.json` reader's leniency, the pack-name
 /// fallback asymmetry read directly out of `_alImportProject`, and the
 /// `slot_title` table's completeness) rather than a captured reference run.
-/// The golden-parity coverage lives in `tests/golden_parity_library.rs`.
+/// The golden-parity coverage lives in `tests/assets_it/golden_parity_library.rs`.
 #[cfg(test)]
 mod tests {
     use super::*;

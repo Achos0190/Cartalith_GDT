@@ -3,7 +3,7 @@
 //! `cartalith-erosion`'s `passes::gf4_rock_tests`; the pass's wiring through
 //! the rock context is `lib.rs`'s
 //! `gf4_rock_context_coastal_reads_rock_and_accounts_debris_as_regolith`;
-//! the measurement is `cartalith-godot/tests/gf4_glacial_coastal.rs`.
+//! the measurement is `cartalith-godot/tests/params_it/gf4_glacial_coastal.rs`.
 
 use cartalith_engine::{generate_terrain, WorldParams};
 

@@ -166,7 +166,7 @@ two of them, and both are owner questions:
   is 0.0 under `js_reference()`, so `golden_parity_render.rs` and every
   JS-parity golden stayed unedited. What moved were the Rust render hashes
   (`tests/render_it/color_space.rs`'s `FINISHED_RENDER_FNV1A` and its siblings, and
-  `tests/layer_stack.rs`).
+  `tests/render_it/layer_stack.rs`).
 - **No Rust panic crosses the gdext boundary.** Every new `#[func]` returns an
   `Option` or a result the shell can dash with a reason.
 - **Android stays viable.** The generation peak on the phone (878–908 MB at
@@ -443,7 +443,7 @@ pass.** The 2026-09-13 note here said a default world had no glacial troughs, be
 `WorldParams::defaults` sets `passes: ErosionPassParams::off()` and the shell's
 `cartalith_godot::params::defaults()` did not override it. It now does (question 3);
 `WorldParams::defaults` and every golden are unchanged. Two things measured on
-2026-09-24 (`tests/lod_d4_ice_and_snow.rs::measure_the_glacial_default`, 2048×1311,
+2026-09-24 (`tests/render_it/lod_d4_ice_and_snow.rs::measure_the_glacial_default`, 2048×1311,
 the shipped defaults, seeds 24601 / 1337 / 987654) correct what this note implied:
 
 - **Ice never depended on the pass.** `build_glacier_potential` gates on height against

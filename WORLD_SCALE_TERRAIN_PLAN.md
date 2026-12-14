@@ -562,7 +562,7 @@ I did not open them, so what I say about their content is `[inference]` (recalle
 
 ### 15.2 Question 1: is H1 plausible, and what differs from ZR-0?
 
-**What ZR-0 ran**, per tile (`cartalith-godot/tests/zr0_refine.rs`, module doc and constants) `[source]`:
+**What ZR-0 ran**, per tile (`cartalith-godot/tests/render_it/zr0_refine.rs`, module doc and constants) `[source]`:
 
 - 2x per level; a 256-texel tile plus a 16-texel halo (`TILE`, `HALO`);
 - upsample, then **one** noise octave per level (`band_delta`, the FG law);

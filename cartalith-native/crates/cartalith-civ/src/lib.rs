@@ -465,7 +465,7 @@ pub fn compute_affordance_fields(
 /// at 2048: 510 of 7 114 raised components hold more than one id), because
 /// `wb_visit` opens a new id for every raised neighbour of a non-raised spill
 /// cell. A consumer must join ids by adjacency before treating an id as a
-/// depression (`cartalith-godot`'s `tests/lake_candidates_harness.rs` and
+/// depression (`cartalith-godot`'s `tests/params_it/lake_candidates_harness.rs` and
 /// [`apply_lake_area_floor`] do).
 #[derive(Clone)]
 pub struct WaterBodies {
@@ -1263,7 +1263,7 @@ pub fn apply_force_lake(classification: &mut [u8], force: &[u8]) {
 pub const LAKE_AREA_FLOOR_REF_CELLS: f64 = 4.0;
 
 /// The grid [`LAKE_AREA_FLOOR_REF_CELLS`] is stated at: `2048 x 1311`, the
-/// harness worlds the owner was shown (`tests/lake_candidates_harness.rs` in
+/// harness worlds the owner was shown (`tests/params_it/lake_candidates_harness.rs` in
 /// `cartalith-godot`, `gh = round(0.64 * gw)`), which is also the app's
 /// default grid.
 pub const LAKE_AREA_FLOOR_REF_GRID: (usize, usize) = (2048, 1311);
@@ -1317,7 +1317,7 @@ pub struct LakeFloorReport {
 /// (`wb.basin != 0`), x wrapping when `world` -- the classifier's own
 /// adjacency (`wb_visit`). [`WaterBodies::basin`] ids alone are NOT one id per
 /// depression (its doc: one depression can carry several), so ids are joined
-/// by adjacency here exactly as `tests/lake_candidates_harness.rs` (the
+/// by adjacency here exactly as `tests/params_it/lake_candidates_harness.rs` (the
 /// prototype the owner ruled on) joins them. Diagonal contact does not join
 /// two depressions, as it does not join two lake bodies in the classifier.
 ///
@@ -6611,7 +6611,7 @@ pub fn civ_want_counts_seed_params(gw: usize, total: usize) -> (f64, f64) {
 /// first tier, capital -> hamlet, with quota left; with every quota spent, a
 /// hamlet. Called once per candidate in rank order by
 /// [`place_settlements_with_counts`]; golden-verified against the reference's
-/// own text in `tests/golden_parity_want_counts.rs`.
+/// own text in `tests/civ_it/golden_parity_want_counts.rs`.
 pub fn civ_quota_tier(quota: &mut [usize; 5], is_capital: bool) -> SettlementKind {
     const TIERS: [SettlementKind; 5] = [
         SettlementKind::Capital,
@@ -9891,7 +9891,7 @@ pub fn civ_seed_villages_on_rivers(
 // with no rounding step anywhere, so a single ULP survives to the result. Case
 // 1's unreachable land route comes out `610.6390435628962` with `f64::hypot`
 // and `610.6390435628963` -- the reference's own value -- with this, and
-// `tests/golden_parity_civ_tools.rs::case1_land_and_water_negative_controls`
+// `tests/civ_it/golden_parity_civ_tools.rs::case1_land_and_water_negative_controls`
 // enforces it.
 //
 // Applied to the path-smoothing chain (`civ_rdp_simplify`,
@@ -30706,7 +30706,7 @@ Isle {name},1
     // ===================== `civ_faction_aggregates` =====================
     //
     // Golden-parity coverage lives in
-    // `tests/golden_parity_faction_aggregates.rs`. These are the cases a
+    // `tests/civ_it/golden_parity_faction_aggregates.rs`. These are the cases a
     // golden fixture built from a real generated world cannot reach: NaN
     // inputs, the pre-world guard, an absent resource field, and the
     // religion flag (the reference's own module-load default is `'none'`

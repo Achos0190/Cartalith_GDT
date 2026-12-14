@@ -1929,7 +1929,7 @@ impl Edifice {
                 // The gullies begin no higher than the summit zone the final
                 // pit fill protects (`edifice_pits::SUMMIT_T`), so every
                 // hollow later stages cut in a gully is one the fill drains.
-                // Measured (2026-12-06, `tests/co2_volcano_gullies.rs`): begun
+                // Measured (2026-12-06, `tests/render_it/co2_volcano_gullies.rs`): begun
                 // at the rim, 71077345's 157-cell stratocone kept 199 closed
                 // hollows at t 0.2-0.4, all inside that zone (with the lump
                 // term removed: 245 in all, so the lumps were not the cause).
@@ -1970,7 +1970,7 @@ impl Edifice {
 /// Geometry of the morphological edifice model. Private items, so these are
 /// unit tests rather than an integration suite; the end-to-end behaviour
 /// (random stream, whole-field divergence) is in
-/// `tests/volcano_edifice.rs`.
+/// `tests/terrain_it/volcano_edifice.rs`.
 #[cfg(test)]
 mod edifice_tests {
     use super::*;
@@ -2132,7 +2132,7 @@ mod edifice_tests {
     /// final pit fill protects (`edifice_pits::SUMMIT_T`), so the fill can
     /// drain every hollow later stages cut in them; begun at the rim, the
     /// 157-cell stratocone of 71077345 kept 199 undrained hollows there
-    /// (2026-12-06, `tests/co2_volcano_gullies.rs`). A stratocone (rim 0.24)
+    /// (2026-12-06, `tests/render_it/co2_volcano_gullies.rs`). A stratocone (rim 0.24)
     /// is checked just inside the zone and just below it.
     /// MUTATION: `self.s.rim.max(crate::edifice_pits::SUMMIT_T)` -> `self.s.rim`
     /// cuts gullies at t 0.38 and this goes red.

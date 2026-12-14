@@ -15,7 +15,7 @@
  *      block-comment balance + orphan-close check, and a purity check --
  *      the convention `tools/um_capture.js` established;
  *   3. read the INPUTS AND THE EXPECTED OUTPUTS back out of the committed
- *      Rust golden `cartalith-climate/tests/golden_parity_deflect_flow.rs`;
+ *      Rust golden `cartalith-climate/tests/climate_it/golden_parity_deflect_flow.rs`;
  *   4. run all three of its cases through the reference's own code in a bare
  *      `vm` context and require BIT-EXACT f32 agreement.
  *

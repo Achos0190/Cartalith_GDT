@@ -19,7 +19,7 @@
 //!
 //! Every constant names its source: a citation (Leopold & Maddock 1953;
 //! Montgomery & Buffington 1997 via Wohl & Merritt 2005), an owner ruling, an
-//! RR-0 measurement (`tests/river_realism_measurement.rs`), or a labelled
+//! RR-0 measurement (`tests/params_it/river_realism_measurement.rs`), or a labelled
 //! judgement.
 
 // ---------------------------------------------------------------------------
@@ -159,7 +159,7 @@ pub const TURBID_MAX: f32 = 0.35;
 /// (`cartalith_civ::landmark::landmark_gradient`), reads as clear mountain
 /// water: the gradient at this percentile of the world's land channel cells is
 /// the "clear" end of [`turbidity`]'s flatness term. **Relative, from RR-0**
-/// (`tests/river_realism_measurement.rs`, 2026-11-12): an absolute gradient is
+/// (`tests/params_it/river_realism_measurement.rs`, 2026-11-12): an absolute gradient is
 /// resolution-bound -- the 75th percentile at drawn points is 0.0016 on the
 /// owner world's 19.6 km cells and 0.024-0.033 on the 1.17 km probe worlds, so
 /// one absolute bound (first tried at 0.01) left every owner-world river turbid
@@ -480,7 +480,7 @@ impl<'a> NetworkInputs<'a> {
     /// measurement harness passes the world's own). `None` for a grid the
     /// fields do not fill (the run is then drawn with no RR-2/RR-4 values,
     /// never with guessed ones). Takes plain slices so this module depends on
-    /// nothing in the cdylib and `tests/river_realism_measurement.rs` can
+    /// nothing in the cdylib and `tests/params_it/river_realism_measurement.rs` can
     /// include it by path and measure the very law the map draws.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn new(

@@ -155,18 +155,18 @@ Depends on: `cartalith-jsmath`, `cartalith-noise`. Used by: `cartalith-engine`, 
 | `src/seamless.rs` | 298 | 2 | 5 / 0 | AP-4 (`ASSET_PACK_TOOLS_PROPOSAL.md` §6, Ruling CQ): make a ground tile |
 | `src/slicer.rs` | 900 | 21 | 22 / 0 | The sprite-sheet slicer's arithmetic and pixel work — the reference's |
 | `src/slots.rs` | 570 | 12 | 9 / 0 | The frozen slot vocabularies an asset pack is written against. |
-| `tests/golden_parity_library.rs` | 563 | 0 | 32 / 0 | Golden-parity tests for `cartalith-assets`' Library model against the |
-| `tests/golden_parity_manual_icons.rs` | 518 | 0 | 7 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's Icon stamp |
-| `tests/golden_parity_pack_manifest.rs` | 575 | 0 | 9 / 0 | Golden-parity tests for `cartalith-assets`' manifest parser against the |
-| `tests/golden_parity_pack_zip.rs` | 283 | 0 | 4 / 0 | Golden-parity test for the pack **archive** layer against a pack the |
-| `tests/golden_parity_placement.rs` | 446 | 0 | 11 / 0 | Golden-parity tests for `cartalith-assets`' rule-driven icon placement |
-| `tests/golden_parity_raster.rs` | 144 | 0 | 2 / 0 | Golden-parity tests for the two milestone-6 (`archive/ASSET_LIBRARY_SCOPE.md`) |
-| `tests/golden_parity_scatter_rules.rs` | 655 | 0 | 11 / 0 | Golden-parity tests for `cartalith-assets`' scatter rules against the |
-| `tests/golden_parity_slicer.rs` | 540 | 0 | 5 / 0 | Golden-parity tests for the sprite-sheet slicer (`archive/ASSET_LIBRARY_SCOPE.md` |
-| `tests/golden_parity_zip_store.rs` | 173 | 0 | 5 / 0 | Golden-parity tests for `zipStore` (reference `Cartalith Gen1 v2.10.html` |
-| `tests/hardening_asset_db.rs` | 252 | 0 | 7 / 0 | `AssetDB`'s own id-slugging and uid-collision hardening, named and pinned |
-| `tests/hardening_v1_27.rs` | 282 | 0 | 4 / 0 | The three v1.27 hardening fixes, each named and each pinned by a test. |
-| `tests/lineart_ap10.rs` | 281 | 0 | 8 / 0 | AP-10's acceptance bars (`ASSET_PACK_TOOLS_PROPOSAL.md` §9.3), checked on |
+| `tests/assets_it/golden_parity_library.rs` | 563 | 0 | 32 / 0 | Golden-parity tests for `cartalith-assets`' Library model against the |
+| `tests/assets_it/golden_parity_manual_icons.rs` | 518 | 0 | 7 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's Icon stamp |
+| `tests/assets_it/golden_parity_pack_manifest.rs` | 575 | 0 | 9 / 0 | Golden-parity tests for `cartalith-assets`' manifest parser against the |
+| `tests/assets_it/golden_parity_pack_zip.rs` | 283 | 0 | 4 / 0 | Golden-parity test for the pack **archive** layer against a pack the |
+| `tests/assets_it/golden_parity_placement.rs` | 446 | 0 | 11 / 0 | Golden-parity tests for `cartalith-assets`' rule-driven icon placement |
+| `tests/assets_it/golden_parity_raster.rs` | 144 | 0 | 2 / 0 | Golden-parity tests for the two milestone-6 (`archive/ASSET_LIBRARY_SCOPE.md`) |
+| `tests/assets_it/golden_parity_scatter_rules.rs` | 655 | 0 | 11 / 0 | Golden-parity tests for `cartalith-assets`' scatter rules against the |
+| `tests/assets_it/golden_parity_slicer.rs` | 540 | 0 | 5 / 0 | Golden-parity tests for the sprite-sheet slicer (`archive/ASSET_LIBRARY_SCOPE.md` |
+| `tests/assets_it/golden_parity_zip_store.rs` | 173 | 0 | 5 / 0 | Golden-parity tests for `zipStore` (reference `Cartalith Gen1 v2.10.html` |
+| `tests/assets_it/hardening_asset_db.rs` | 252 | 0 | 7 / 0 | `AssetDB`'s own id-slugging and uid-collision hardening, named and pinned |
+| `tests/assets_it/hardening_v1_27.rs` | 282 | 0 | 4 / 0 | The three v1.27 hardening fixes, each named and each pinned by a test. |
+| `tests/assets_it/lineart_ap10.rs` | 281 | 0 | 8 / 0 | AP-10's acceptance bars (`ASSET_PACK_TOOLS_PROPOSAL.md` §9.3), checked on |
 
 ### `cartalith-civ`
 
@@ -218,48 +218,48 @@ Depends on: `cartalith-engine`, `cartalith-erosion`, `cartalith-hydrology`, `car
 | `src/way_join.rs` | 1394 | 5 | 22 / 0 | Ruling EU item 2 (owner, 2026-11-12): **a planned route joins a way heading |
 | `src/way_merge.rs` | 1506 | 6 | 21 / 0 | Shared trunks for the generated road network (owner request 2026-11-12, |
 | `src/wildlife.rs` | 964 | 10 | 9 / 0 | Wildlife layer — `buildTRI`/`guildTrophic`/`buildEcoregions`/ |
-| `tests/bugsweep_road_edges.rs` | 191 | 0 | 7 / 0 | Found-bug sweep 2026-10-11, item R2: `RoadEdge::path` holds **routing-grid** |
-| `tests/carve_leaves_no_pits.rs` | 207 | 0 | 4 / 0 | RV-1 (`LARGE_ITEM_RULINGS.md` Ruling BD): the river carve must not leave |
-| `tests/dry_active_craters.rs` | 142 | 0 | 4 / 0 | Owner Ruling CX item 6 (2026-10-24): an active volcano keeps a dry crater; |
-| `tests/ef9_mixed_edges.rs` | 613 | 0 | 1 / 1 | **EF-9.3 -- mixed-level shared edges. Measurement first, no output change.** |
-| `tests/ef9_refinement_gain.rs` | 2391 | 0 | 30 / 2 | **EF-9.0 -- what "refines sooner" buys. Measurement only; no output change.** |
-| `tests/gf6_carve.rs` | 248 | 0 | 2 / 2 | GF-6's carve measurement (`GEOLOGY_FIRST_SCOPE.md` §4.7, §7 GF-6): the |
-| `tests/gf6_identity_hashes.rs` | 73 | 0 | 1 / 1 | GF-6's switch-off identity check for the landmark pass: app worlds |
-| `tests/gf6_karst_landmarks.rs` | 257 | 0 | 4 / 1 | GF-6's landmark half (`GEOLOGY_FIRST_SCOPE.md` §4.11, §7 GF-6): *cave* |
-| `tests/gf6_rock_landmarks.rs` | 170 | 0 | 3 / 1 | GF-6's rock half of the landmarks (`GEOLOGY_FIRST_SCOPE.md` §4.7, §4.11, |
-| `tests/golden_parity_affordance.rs` | 102 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's affordance fields (lithology, |
-| `tests/golden_parity_biome.rs` | 106 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's biome classification |
-| `tests/golden_parity_carrying_capacity.rs` | 302 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's carrying capacity, NPP, and |
-| `tests/golden_parity_centrality_feedback.rs` | 318 | 0 | 20 / 0 | GENERATED by `tools/civ_tier_feedback_capture.js` -- do not hand-edit. |
-| `tests/golden_parity_civ_tools.rs` | 769 | 0 | 16 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone D -- the |
-| `tests/golden_parity_faction_aggregates.rs` | 1345 | 0 | 2 / 0 | Golden-parity tests for `archive/ECONOMY_SCOPE.md`'s last unstarted piece: |
-| `tests/golden_parity_hierarchical_network.rs` | 222 | 0 | 2 / 0 | Golden-parity tests for the civ auto-populate road network's raw |
-| `tests/golden_parity_labels.rs` | 691 | 0 | 21 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's Label tool: |
-| `tests/golden_parity_metropolis_recovery.rs` | 933 | 0 | 27 / 0 | Golden-parity tests for the two v0.75/v0.82 passes ported 2026-08-20 on |
-| `tests/golden_parity_military.rs` | 308 | 0 | 3 / 0 | Golden-parity tests for `archive/GUI_GAP_REGISTER.md` **CV-25**'s three ported |
-| `tests/golden_parity_resource_potentials.rs` | 204 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's resource potentials |
-| `tests/golden_parity_road_consolidation.rs` | 396 | 0 | 4 / 0 | Golden-parity tests for road-corridor consolidation, classification, |
-| `tests/golden_parity_road_network.rs` | 201 | 0 | 2 / 0 | Golden-parity tests for the road network algorithm -- |
-| `tests/golden_parity_roster.rs` | 161 | 0 | 3 / 0 | Golden-parity tests for the two genuinely-ported functions behind |
-| `tests/golden_parity_sea_routes.rs` | 229 | 0 | 2 / 0 | Golden-parity tests for sea-lane routing -- `archive/PHASE2_SCOPE.md` milestone |
-| `tests/golden_parity_settlement_naming.rs` | 450 | 0 | 3 / 0 | Golden-parity tests for settlement population + naming -- |
-| `tests/golden_parity_settlement_placement.rs` | 361 | 0 | 2 / 0 | Golden-parity tests for the pure, non-DOM-coupled core of |
-| `tests/golden_parity_settlement_population.rs` | 313 | 0 | 9 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 1's population- |
-| `tests/golden_parity_settlement_prereqs.rs` | 224 | 0 | 3 / 0 | Golden-parity tests for cartalith-civ's settlement-suitability |
-| `tests/golden_parity_settlement_suitability.rs` | 808 | 0 | 2 / 0 | Golden-parity tests for `buildSettlementSuitability`/`findSettlementSeeds` |
-| `tests/golden_parity_smelting_salt.rs` | 602 | 0 | 4 / 0 | Golden-parity tests for `archive/ECONOMY_SCOPE.md`'s two remaining unblocked |
-| `tests/golden_parity_timeline_collapse.rs` | 619 | 0 | 9 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 3 |
-| `tests/golden_parity_timeline_graph.rs` | 324 | 0 | 6 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 2 |
-| `tests/golden_parity_timeline_orchestrator.rs` | 416 | 0 | 4 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 4's orchestrator: |
-| `tests/golden_parity_urban_adapter.rs` | 1546 | 0 | 9 / 0 | GENERATED by `cartalith-native/tools/um_block2_capture.js` -- do not hand-edit. |
-| `tests/golden_parity_village_connect.rs` | 293 | 0 | 7 / 0 | Golden parity for `_civConnectVillageAddons` (reference v2.11 line 25766) |
-| `tests/golden_parity_village_seeding.rs` | 109 | 0 | 1 / 0 | Golden-parity test for village seeding -- `archive/PHASE2_SCOPE.md` milestone |
-| `tests/golden_parity_want_counts.rs` | 51 | 0 | 1 / 0 | GENERATED by `tools/civ_want_counts_capture.js` -- do not edit by hand. |
-| `tests/golden_parity_waterbodies.rs` | 209 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's water-body classification |
-| `tests/golden_parity_wildlife.rs` | 462 | 0 | 8 / 0 | Golden-parity test for the wildlife / ecoregion layer |
-| `tests/integrated_drainage.rs` | 394 | 0 | 3 / 2 | Integrated drainage (`RC_ENGINE_CHANGES.md` §6g/§6k), measured the way §6g |
-| `tests/iterative_network.rs` | 435 | 0 | 9 / 2 | `civ_iterative_network` -- `_civIterativeAutoWorld`'s centrality -> tier |
-| `tests/landmark_timing.rs` | 433 | 0 | 6 / 6 | Ad-hoc timing harness for `landmark::generate` — diagnostic only. |
+| `tests/civ_it/bugsweep_road_edges.rs` | 191 | 0 | 7 / 0 | Found-bug sweep 2026-10-11, item R2: `RoadEdge::path` holds **routing-grid** |
+| `tests/civ_it/carve_leaves_no_pits.rs` | 207 | 0 | 4 / 0 | RV-1 (`LARGE_ITEM_RULINGS.md` Ruling BD): the river carve must not leave |
+| `tests/civ_it/dry_active_craters.rs` | 142 | 0 | 4 / 0 | Owner Ruling CX item 6 (2026-10-24): an active volcano keeps a dry crater; |
+| `tests/civ_it/ef9_mixed_edges.rs` | 613 | 0 | 1 / 1 | **EF-9.3 -- mixed-level shared edges. Measurement first, no output change.** |
+| `tests/civ_it/ef9_refinement_gain.rs` | 2391 | 0 | 30 / 2 | **EF-9.0 -- what "refines sooner" buys. Measurement only; no output change.** |
+| `tests/civ_it/gf6_carve.rs` | 248 | 0 | 2 / 2 | GF-6's carve measurement (`GEOLOGY_FIRST_SCOPE.md` §4.7, §7 GF-6): the |
+| `tests/civ_it/gf6_identity_hashes.rs` | 73 | 0 | 1 / 1 | GF-6's switch-off identity check for the landmark pass: app worlds |
+| `tests/civ_it/gf6_karst_landmarks.rs` | 257 | 0 | 4 / 1 | GF-6's landmark half (`GEOLOGY_FIRST_SCOPE.md` §4.11, §7 GF-6): *cave* |
+| `tests/civ_it/gf6_rock_landmarks.rs` | 170 | 0 | 3 / 1 | GF-6's rock half of the landmarks (`GEOLOGY_FIRST_SCOPE.md` §4.7, §4.11, |
+| `tests/civ_it/golden_parity_affordance.rs` | 102 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's affordance fields (lithology, |
+| `tests/civ_it/golden_parity_biome.rs` | 106 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's biome classification |
+| `tests/civ_it/golden_parity_carrying_capacity.rs` | 302 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's carrying capacity, NPP, and |
+| `tests/civ_it/golden_parity_centrality_feedback.rs` | 318 | 0 | 20 / 0 | GENERATED by `tools/civ_tier_feedback_capture.js` -- do not hand-edit. |
+| `tests/civ_it/golden_parity_civ_tools.rs` | 769 | 0 | 16 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone D -- the |
+| `tests/civ_it/golden_parity_faction_aggregates.rs` | 1345 | 0 | 2 / 0 | Golden-parity tests for `archive/ECONOMY_SCOPE.md`'s last unstarted piece: |
+| `tests/civ_it/golden_parity_hierarchical_network.rs` | 222 | 0 | 2 / 0 | Golden-parity tests for the civ auto-populate road network's raw |
+| `tests/civ_it/golden_parity_labels.rs` | 691 | 0 | 21 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's Label tool: |
+| `tests/civ_it/golden_parity_metropolis_recovery.rs` | 933 | 0 | 27 / 0 | Golden-parity tests for the two v0.75/v0.82 passes ported 2026-08-20 on |
+| `tests/civ_it/golden_parity_military.rs` | 308 | 0 | 3 / 0 | Golden-parity tests for `archive/GUI_GAP_REGISTER.md` **CV-25**'s three ported |
+| `tests/civ_it/golden_parity_resource_potentials.rs` | 204 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's resource potentials |
+| `tests/civ_it/golden_parity_road_consolidation.rs` | 396 | 0 | 4 / 0 | Golden-parity tests for road-corridor consolidation, classification, |
+| `tests/civ_it/golden_parity_road_network.rs` | 201 | 0 | 2 / 0 | Golden-parity tests for the road network algorithm -- |
+| `tests/civ_it/golden_parity_roster.rs` | 161 | 0 | 3 / 0 | Golden-parity tests for the two genuinely-ported functions behind |
+| `tests/civ_it/golden_parity_sea_routes.rs` | 229 | 0 | 2 / 0 | Golden-parity tests for sea-lane routing -- `archive/PHASE2_SCOPE.md` milestone |
+| `tests/civ_it/golden_parity_settlement_naming.rs` | 450 | 0 | 3 / 0 | Golden-parity tests for settlement population + naming -- |
+| `tests/civ_it/golden_parity_settlement_placement.rs` | 361 | 0 | 2 / 0 | Golden-parity tests for the pure, non-DOM-coupled core of |
+| `tests/civ_it/golden_parity_settlement_population.rs` | 313 | 0 | 9 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 1's population- |
+| `tests/civ_it/golden_parity_settlement_prereqs.rs` | 224 | 0 | 3 / 0 | Golden-parity tests for cartalith-civ's settlement-suitability |
+| `tests/civ_it/golden_parity_settlement_suitability.rs` | 808 | 0 | 2 / 0 | Golden-parity tests for `buildSettlementSuitability`/`findSettlementSeeds` |
+| `tests/civ_it/golden_parity_smelting_salt.rs` | 602 | 0 | 4 / 0 | Golden-parity tests for `archive/ECONOMY_SCOPE.md`'s two remaining unblocked |
+| `tests/civ_it/golden_parity_timeline_collapse.rs` | 619 | 0 | 9 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 3 |
+| `tests/civ_it/golden_parity_timeline_graph.rs` | 324 | 0 | 6 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 2 |
+| `tests/civ_it/golden_parity_timeline_orchestrator.rs` | 416 | 0 | 4 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 4's orchestrator: |
+| `tests/civ_it/golden_parity_urban_adapter.rs` | 1546 | 0 | 9 / 0 | GENERATED by `cartalith-native/tools/um_block2_capture.js` -- do not hand-edit. |
+| `tests/civ_it/golden_parity_village_connect.rs` | 293 | 0 | 7 / 0 | Golden parity for `_civConnectVillageAddons` (reference v2.11 line 25766) |
+| `tests/civ_it/golden_parity_village_seeding.rs` | 109 | 0 | 1 / 0 | Golden-parity test for village seeding -- `archive/PHASE2_SCOPE.md` milestone |
+| `tests/civ_it/golden_parity_want_counts.rs` | 51 | 0 | 1 / 0 | GENERATED by `tools/civ_want_counts_capture.js` -- do not edit by hand. |
+| `tests/civ_it/golden_parity_waterbodies.rs` | 209 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's water-body classification |
+| `tests/civ_it/golden_parity_wildlife.rs` | 462 | 0 | 8 / 0 | Golden-parity test for the wildlife / ecoregion layer |
+| `tests/civ_it/integrated_drainage.rs` | 394 | 0 | 3 / 2 | Integrated drainage (`RC_ENGINE_CHANGES.md` §6g/§6k), measured the way §6g |
+| `tests/civ_it/iterative_network.rs` | 435 | 0 | 9 / 2 | `civ_iterative_network` -- `_civIterativeAutoWorld`'s centrality -> tier |
+| `tests/civ_it/landmark_timing.rs` | 433 | 0 | 6 / 6 | Ad-hoc timing harness for `landmark::generate` — diagnostic only. |
 | `tests/mountain_relief_civ.rs` | 265 | 0 | 1 / 2 | **Ruling CU item 1** -- the regression check the owner asked for on the |
 | `tests/route_km_on_map.rs` | 323 | 0 | 5 / 0 | Route km measures the on-map line the router returns (Ruling CF item 4, |
 | `tests/route_points_in_bounds.rs` | 170 | 0 | 4 / 0 | The Route/Way router's returned points stay on the map (found-bug row of |
@@ -267,10 +267,10 @@ Depends on: `cartalith-engine`, `cartalith-erosion`, `cartalith-hydrology`, `car
 | `tests/ruling_cd_rivers.rs` | 388 | 0 | 10 / 0 | Ruling CD batch 2 (owner, 2026-10-11, item 1): real river travel. Unit tests |
 | `tests/ruling_cd_slope.rs` | 503 | 0 | 15 / 0 | Ruling CD batch 3 (owner, 2026-10-11, item 2 and addendum item 5): slope in |
 | `tests/ruling_eu_river_legs.rs` | 660 | 0 | 22 / 0 | Ruling EU item 3 (owner, 2026-11-12): river stretches offered per stretch, |
-| `tests/volcano_cx_bars.rs` | 723 | 0 | 3 / 4 | **Ruling CX's regression bars** (owner, 2026-10-24): every Ruling CX item |
+| `tests/civ_it/volcano_cx_bars.rs` | 723 | 0 | 3 / 4 | **Ruling CX's regression bars** (owner, 2026-10-24): every Ruling CX item |
 | `tests/zero_length_route.rs` | 143 | 0 | 3 / 0 | A zero-length route is recognised, not planned as a 0-day journey |
 
-Ignored harnesses (26): `src/labels.rs::cull_timing_probe`, `src/landmark/m9_tests.rs::delta_plain_share_distribution`, `src/landmark/m9_tests.rs::displacement_of_old_kinds_by_the_new_ones`, `src/landmark/m9_tests.rs::salt_constraint_breakdown`, `tests/ef9_mixed_edges.rs::ef9_3_mixed_edge_measurement`, `tests/ef9_refinement_gain.rs::ef9_0_refinement_gain_measurement`, `tests/ef9_refinement_gain.rs::ef9_1_importance_fit`, `tests/gf6_carve.rs::gf6_carve_bars`, `tests/gf6_carve.rs::gf6_carve_identity_hashes`, `tests/gf6_identity_hashes.rs::gf6_identity_hashes`, `tests/gf6_karst_landmarks.rs::gf6_measure`, `tests/gf6_rock_landmarks.rs::gf6_rock_measure`, `tests/integrated_drainage.rs::measure_integrated_drainage`, `tests/integrated_drainage.rs::time_routing_surface_at_shell_size`, `tests/iterative_network.rs::measure_duplicate_ways`, `tests/iterative_network.rs::measure_tier_shift`, `tests/landmark_timing.rs::derived_build_component_cost`, `tests/landmark_timing.rs::geology_inputs_cost`, `tests/landmark_timing.rs::landmark_generate_at_the_shipping_default`, `tests/landmark_timing.rs::landmark_generate_on_a_rough_field`, `tests/landmark_timing.rs::landmark_generate_scaling`, `tests/landmark_timing.rs::landmark_generate_settlement_scaling`, `tests/mountain_relief_civ.rs::mountain_relief_civ_regression`, `tests/volcano_cx_bars.rs::va6_late_kind_refusals`, `tests/volcano_cx_bars.rs::va6_rare_kind_census`, `tests/volcano_cx_bars.rs::volcano_cx_bars`.
+Ignored harnesses (26): `src/labels.rs::cull_timing_probe`, `src/landmark/m9_tests.rs::delta_plain_share_distribution`, `src/landmark/m9_tests.rs::displacement_of_old_kinds_by_the_new_ones`, `src/landmark/m9_tests.rs::salt_constraint_breakdown`, `tests/civ_it/ef9_mixed_edges.rs::ef9_3_mixed_edge_measurement`, `tests/civ_it/ef9_refinement_gain.rs::ef9_0_refinement_gain_measurement`, `tests/civ_it/ef9_refinement_gain.rs::ef9_1_importance_fit`, `tests/civ_it/gf6_carve.rs::gf6_carve_bars`, `tests/civ_it/gf6_carve.rs::gf6_carve_identity_hashes`, `tests/civ_it/gf6_identity_hashes.rs::gf6_identity_hashes`, `tests/civ_it/gf6_karst_landmarks.rs::gf6_measure`, `tests/civ_it/gf6_rock_landmarks.rs::gf6_rock_measure`, `tests/civ_it/integrated_drainage.rs::measure_integrated_drainage`, `tests/civ_it/integrated_drainage.rs::time_routing_surface_at_shell_size`, `tests/civ_it/iterative_network.rs::measure_duplicate_ways`, `tests/civ_it/iterative_network.rs::measure_tier_shift`, `tests/civ_it/landmark_timing.rs::derived_build_component_cost`, `tests/civ_it/landmark_timing.rs::geology_inputs_cost`, `tests/civ_it/landmark_timing.rs::landmark_generate_at_the_shipping_default`, `tests/civ_it/landmark_timing.rs::landmark_generate_on_a_rough_field`, `tests/civ_it/landmark_timing.rs::landmark_generate_scaling`, `tests/civ_it/landmark_timing.rs::landmark_generate_settlement_scaling`, `tests/mountain_relief_civ.rs::mountain_relief_civ_regression`, `tests/civ_it/volcano_cx_bars.rs::va6_late_kind_refusals`, `tests/civ_it/volcano_cx_bars.rs::va6_rare_kind_census`, `tests/civ_it/volcano_cx_bars.rs::volcano_cx_bars`.
 
 ### `cartalith-climate`
 
@@ -283,17 +283,17 @@ Depends on: `cartalith-jsmath`, `cartalith-noise`, `cartalith-terrain`. Used by:
 | `src/lib.rs` | 1908 | 17 | 5 / 0 | temperature, wind, rainfall |
 | `src/tides.rs` | 269 | 4 | 4 / 0 | G3 moons & tides — `tidalForcing`/`computeTideField`/`buildTideField`/ |
 | `src/windthrow.rs` | 189 | 1 | 4 / 0 | Wind-throw hazard (reference HTML lines 5599-5636). |
-| `tests/deflect_flow_regression.rs` | 93 | 0 | 2 / 0 | NOT a golden-parity test, and no longer the only coverage `deflect_flow` |
-| `tests/golden_parity_deflect_flow.rs` | 60 | 0 | 3 / 0 | Golden-parity tests for `deflect_flow` (PARITY_TESTING.md). Reference |
-| `tests/golden_parity_geoid.rs` | 235 | 0 | 7 / 0 | Golden-parity test for the G2 geoid (`PARITY_TESTING.md`) — reference |
-| `tests/golden_parity_koppen.rs` | 312 | 0 | 6 / 0 | Golden-parity test for seasons + Köppen–Geiger classification |
-| `tests/golden_parity_moisture_correctors.rs` | 42 | 0 | 2 / 0 | Golden-parity test for apply_climate_moisture_correctors (PARITY_TESTING.md). |
-| `tests/golden_parity_ocean_current.rs` | 54 | 0 | 2 / 0 | Golden-parity tests for `compute_ocean_current` (PARITY_TESTING.md). |
-| `tests/golden_parity_temperature.rs` | 63 | 0 | 3 / 0 | Golden-parity test for compute_temperature (PARITY_TESTING.md). |
-| `tests/golden_parity_tides.rs` | 205 | 0 | 6 / 0 | Golden-parity test for the G3 tidal-range field (`PARITY_TESTING.md`) — |
-| `tests/golden_parity_weather.rs` | 134 | 0 | 4 / 0 | Golden-parity test for simulate_weather (PARITY_TESTING.md). |
-| `tests/golden_parity_windthrow.rs` | 135 | 0 | 4 / 0 | Golden-parity test for the wind-throw hazard field |
-| `tests/ocean_current_regression.rs` | 106 | 0 | 2 / 0 | NOT a golden-parity test, and no longer the only coverage these two |
+| `tests/climate_it/deflect_flow_regression.rs` | 93 | 0 | 2 / 0 | NOT a golden-parity test, and no longer the only coverage `deflect_flow` |
+| `tests/climate_it/golden_parity_deflect_flow.rs` | 60 | 0 | 3 / 0 | Golden-parity tests for `deflect_flow` (PARITY_TESTING.md). Reference |
+| `tests/climate_it/golden_parity_geoid.rs` | 235 | 0 | 7 / 0 | Golden-parity test for the G2 geoid (`PARITY_TESTING.md`) — reference |
+| `tests/climate_it/golden_parity_koppen.rs` | 312 | 0 | 6 / 0 | Golden-parity test for seasons + Köppen–Geiger classification |
+| `tests/climate_it/golden_parity_moisture_correctors.rs` | 42 | 0 | 2 / 0 | Golden-parity test for apply_climate_moisture_correctors (PARITY_TESTING.md). |
+| `tests/climate_it/golden_parity_ocean_current.rs` | 54 | 0 | 2 / 0 | Golden-parity tests for `compute_ocean_current` (PARITY_TESTING.md). |
+| `tests/climate_it/golden_parity_temperature.rs` | 63 | 0 | 3 / 0 | Golden-parity test for compute_temperature (PARITY_TESTING.md). |
+| `tests/climate_it/golden_parity_tides.rs` | 205 | 0 | 6 / 0 | Golden-parity test for the G3 tidal-range field (`PARITY_TESTING.md`) — |
+| `tests/climate_it/golden_parity_weather.rs` | 134 | 0 | 4 / 0 | Golden-parity test for simulate_weather (PARITY_TESTING.md). |
+| `tests/climate_it/golden_parity_windthrow.rs` | 135 | 0 | 4 / 0 | Golden-parity test for the wind-throw hazard field |
+| `tests/climate_it/ocean_current_regression.rs` | 106 | 0 | 2 / 0 | NOT a golden-parity test, and no longer the only coverage these two |
 
 ### `cartalith-engine`
 
@@ -324,8 +324,8 @@ Depends on: `cartalith-assets`, `cartalith-climate`, `cartalith-erosion`, `carta
 | `src/slippy_export.rs` | 241 | 2 | 6 / 0 | A slippy-map tile pyramid export — the LOD pyramid written out under |
 | `src/staleness.rs` | 709 | 4 | 16 / 2 | Cartalith's own generation-stage dependency chain, as a |
 | `src/subdivision.rs` | 1328 | 16 | 27 / 0 | **EF-9.2** -- the subdivision rule: which pyramid tiles of a view to draw, |
-| `tests/bake_real_world.rs` | 168 | 0 | 1 / 2 | The bake, end to end, over a **real generated world** rather than a |
-| `tests/ef3_tile_erosion.rs` | 986 | 0 | 6 / 3 | **EF-3** — tile-bounded erosion (`cartalith_erosion::tile`) against a **real |
+| `tests/engine_it/bake_real_world.rs` | 168 | 0 | 1 / 2 | The bake, end to end, over a **real generated world** rather than a |
+| `tests/engine_it/ef3_tile_erosion.rs` | 986 | 0 | 6 / 3 | **EF-3** — tile-bounded erosion (`cartalith_erosion::tile`) against a **real |
 | `tests/fixtures/pre_rv1_world.rs` | 137 | 0 | 0 / 0 | The generated worlds the JS-parity golden suites were captured against, |
 | `tests/geology_gf1.rs` | 257 | 0 | 5 / 0 | GF-1 of `GEOLOGY_FIRST_SCOPE.md`: the lithology model and column, read by |
 | `tests/geology_gf11.rs` | 161 | 0 | 4 / 0 | GF-11 of `GEOLOGY_FIRST_SCOPE.md` (owner Rulings BM and BY): rock-aware |
@@ -335,20 +335,20 @@ Depends on: `cartalith-assets`, `cartalith-climate`, `cartalith-erosion`, `carta
 | `tests/geology_gf6.rs` | 121 | 0 | 2 / 0 | GF-6 of `GEOLOGY_FIRST_SCOPE.md` (owner Ruling BH): the river carve's |
 | `tests/geology_gf7.rs` | 157 | 0 | 4 / 0 | GF-7 of `GEOLOGY_FIRST_SCOPE.md` (owner Ruling BJ): the geological clock, |
 | `tests/gf8_rock_paint.rs` | 249 | 0 | 5 / 0 | GF-8 of `GEOLOGY_FIRST_SCOPE.md` (owner Ruling BJ): bar B11 (§5) on |
-| `tests/golden_parity_bake.rs` | 278 | 0 | 6 / 0 | Golden-parity tests for the bake's composed half — `pyramidTile` |
-| `tests/golden_parity_carve.rs` | 215 | 0 | 3 / 0 | Golden-parity test for cartalith-engine::generate_terrain's full |
-| `tests/golden_parity_geojson.rs` | 226 | 0 | 2 / 0 | Golden-parity test for `exportGeoJSON` (reference `Cartalith Gen1 v2.10.html` |
-| `tests/golden_parity_pipeline.rs` | 119 | 0 | 2 / 0 | Golden-parity test for cartalith-engine::generate_terrain -- the tectonic |
-| `tests/golden_parity_region_export.rs` | 259 | 0 | 3 / 0 | Golden-parity test for `archive/UNIFIED_TOOL_PLAN.md` milestones E and E2's |
-| `tests/golden_parity_sculpt_water.rs` | 566 | 0 | 11 / 0 | Golden-parity tests for `sculptCommit`'s water hooks — |
-| `tests/non_square_pipeline.rs` | 129 | 0 | 7 / 0 | The full pipeline at non-square grid dimensions. |
+| `tests/engine_it/golden_parity_bake.rs` | 278 | 0 | 6 / 0 | Golden-parity tests for the bake's composed half — `pyramidTile` |
+| `tests/engine_it/golden_parity_carve.rs` | 215 | 0 | 3 / 0 | Golden-parity test for cartalith-engine::generate_terrain's full |
+| `tests/engine_it/golden_parity_geojson.rs` | 226 | 0 | 2 / 0 | Golden-parity test for `exportGeoJSON` (reference `Cartalith Gen1 v2.10.html` |
+| `tests/engine_it/golden_parity_pipeline.rs` | 119 | 0 | 2 / 0 | Golden-parity test for cartalith-engine::generate_terrain -- the tectonic |
+| `tests/engine_it/golden_parity_region_export.rs` | 259 | 0 | 3 / 0 | Golden-parity test for `archive/UNIFIED_TOOL_PLAN.md` milestones E and E2's |
+| `tests/engine_it/golden_parity_sculpt_water.rs` | 566 | 0 | 11 / 0 | Golden-parity tests for `sculptCommit`'s water hooks — |
+| `tests/engine_it/non_square_pipeline.rs` | 129 | 0 | 7 / 0 | The full pipeline at non-square grid dimensions. |
 | `tests/thread_pool_setter_applies_first.rs` | 49 | 0 | 1 / 0 | The other half of `thread_pool_setter_honesty.rs`: `set_configured_thread_ |
 | `tests/thread_pool_setter_honesty.rs` | 67 | 0 | 2 / 0 | `set_configured_thread_count` must not claim a pool it did not build. |
-| `tests/vector_features_real_world.rs` | 298 | 0 | 6 / 2 | EF-6's three tracers against a **real generated world** rather than a |
-| `tests/volcano_record.rs` | 111 | 0 | 3 / 0 | VA-1 of `VOLCANO_APPEARANCE_RESEARCH.md` (owner Ruling CW, 2026-10-24): |
+| `tests/engine_it/vector_features_real_world.rs` | 298 | 0 | 6 / 2 | EF-6's three tracers against a **real generated world** rather than a |
+| `tests/engine_it/volcano_record.rs` | 111 | 0 | 3 / 0 | VA-1 of `VOLCANO_APPEARANCE_RESEARCH.md` (owner Ruling CW, 2026-10-24): |
 | `tests/world_structure_orogeny.rs` | 119 | 0 | 4 / 0 | Ruling AS (2026-09-24): with World Structure on, the orogeny knobs are the |
 
-Ignored harnesses (8): `src/erode_op.rs::measured_thermal_gpu_vs_cpu`, `src/gpu_divergence_bench.rs::gpu_divergence_bench`, `src/lib.rs::measured_generate_terrain_gpu_vs_cpu_timing`, `src/lib.rs::measured_generate_terrain_reuses_the_gpu_device_across_calls`, `src/lib.rs::measured_stress_gpu_vs_cpu`, `src/staleness.rs::measured_recompute_stale_vs_a_full_generate`, `tests/bake_real_world.rs::a_real_world_bakes_persists_and_round_trips`, `tests/ef3_tile_erosion.rs::measure_tile_erosion_cost`.
+Ignored harnesses (8): `src/erode_op.rs::measured_thermal_gpu_vs_cpu`, `src/gpu_divergence_bench.rs::gpu_divergence_bench`, `src/lib.rs::measured_generate_terrain_gpu_vs_cpu_timing`, `src/lib.rs::measured_generate_terrain_reuses_the_gpu_device_across_calls`, `src/lib.rs::measured_stress_gpu_vs_cpu`, `src/staleness.rs::measured_recompute_stale_vs_a_full_generate`, `tests/engine_it/bake_real_world.rs::a_real_world_bakes_persists_and_round_trips`, `tests/engine_it/ef3_tile_erosion.rs::measure_tile_erosion_cost`.
 
 ### `cartalith-erosion`
 
@@ -362,14 +362,14 @@ Depends on: `cartalith-jsmath`, `cartalith-noise`, `cartalith-rng`, `cartalith-t
 | `src/lib.rs` | 2197 | 23 | 8 / 0 | droplet, stream-power, thermal erosion |
 | `src/passes.rs` | 1861 | 15 | 22 / 0 | The reference's **manual** erosion passes — the ones `generate()` never |
 | `src/tile.rs` | 998 | 4 | 8 / 0 | Tile-bounded erosion — EF-3 of `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md`. |
-| `tests/gf2_rock_stream_power.rs` | 243 | 0 | 7 / 0 | GF-2 of `GEOLOGY_FIRST_SCOPE.md` (owner Rulings BH and BJ): stream power |
-| `tests/gf3_threshold_hillslope.rs` | 281 | 0 | 11 / 0 | GF-3 of `GEOLOGY_FIRST_SCOPE.md` (owner Rulings BH and BJ): the |
-| `tests/golden_parity_droplet.rs` | 51 | 0 | 2 / 0 | Golden-parity test for droplet_kernel (PARITY_TESTING.md). |
-| `tests/golden_parity_passes.rs` | 611 | 0 | 26 / 0 | Golden-parity tests for the reference's manual erosion passes |
-| `tests/golden_parity_rebound.rs` | 37 | 0 | 2 / 0 | Golden-parity test for isostatic_rebound (PARITY_TESTING.md). |
-| `tests/golden_parity_streampower.rs` | 60 | 0 | 2 / 0 | Golden-parity test for stream_power_kernel (PARITY_TESTING.md). |
-| `tests/golden_parity_thermal.rs` | 36 | 0 | 2 / 0 | Golden-parity test for erode_thermal (PARITY_TESTING.md). |
-| `tests/stream_power_refresh.rs` | 260 | 0 | 5 / 0 | The stream-power routing refresh (`GEOLOGY_FIRST_SCOPE.md` §5.11): the |
+| `tests/erosion_it/gf2_rock_stream_power.rs` | 243 | 0 | 7 / 0 | GF-2 of `GEOLOGY_FIRST_SCOPE.md` (owner Rulings BH and BJ): stream power |
+| `tests/erosion_it/gf3_threshold_hillslope.rs` | 281 | 0 | 11 / 0 | GF-3 of `GEOLOGY_FIRST_SCOPE.md` (owner Rulings BH and BJ): the |
+| `tests/erosion_it/golden_parity_droplet.rs` | 51 | 0 | 2 / 0 | Golden-parity test for droplet_kernel (PARITY_TESTING.md). |
+| `tests/erosion_it/golden_parity_passes.rs` | 611 | 0 | 26 / 0 | Golden-parity tests for the reference's manual erosion passes |
+| `tests/erosion_it/golden_parity_rebound.rs` | 37 | 0 | 2 / 0 | Golden-parity test for isostatic_rebound (PARITY_TESTING.md). |
+| `tests/erosion_it/golden_parity_streampower.rs` | 60 | 0 | 2 / 0 | Golden-parity test for stream_power_kernel (PARITY_TESTING.md). |
+| `tests/erosion_it/golden_parity_thermal.rs` | 36 | 0 | 2 / 0 | Golden-parity test for erode_thermal (PARITY_TESTING.md). |
+| `tests/erosion_it/stream_power_refresh.rs` | 260 | 0 | 5 / 0 | The stream-power routing refresh (`GEOLOGY_FIRST_SCOPE.md` §5.11): the |
 
 ### `cartalith-godot`
 
@@ -472,10 +472,10 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `src/way_join_census.rs` | 527 | 0 | 2 / 3 | The planner census for owner Ruling EU items 2 and 3 (2026-11-13): how a |
 | `src/world_summary.rs` | 129 | 1 | 0 / 0 | Whole-world summary statistics for the assistant's `get_world_summary` tool |
 | `tests/params_it/ac2_actions.rs` | 1229 | 0 | 26 / 0 | AC-1 and AC-2 over the REAL rows (`ASSISTANT_ACTIONS_PROPOSAL.md` s.4; Ruling DW): the action |
-| `tests/ac2_live.rs` | 243 | 0 | 1 / 2 | AC-2's model-in-the-loop CHECK with the REAL local model (owner rule: no mock models for new checks): |
-| `tests/ac4_live.rs` | 299 | 0 | 1 / 2 | AC-4's model-in-the-loop SCORE (`ASSISTANT_ACTIONS_PROPOSAL.md` AC-4: "pre-retrieval of actions raises |
-| `tests/appearance_ab_dump.rs` | 375 | 0 | 3 / 5 | Deterministic A/B appearance dump — `archive/TERRAIN_APPEARANCE_RESEARCH.md` |
-| `tests/appearance_tiers.rs` | 1536 | 0 | 40 / 1 | `archive/TERRAIN_APPEARANCE_SCOPE.md` milestone 6 — the §29 quality-tier ladder and |
+| `tests/params_it/ac2_live.rs` | 243 | 0 | 1 / 2 | AC-2's model-in-the-loop CHECK with the REAL local model (owner rule: no mock models for new checks): |
+| `tests/params_it/ac4_live.rs` | 299 | 0 | 1 / 2 | AC-4's model-in-the-loop SCORE (`ASSISTANT_ACTIONS_PROPOSAL.md` AC-4: "pre-retrieval of actions raises |
+| `tests/render_it/appearance_ab_dump.rs` | 375 | 0 | 3 / 5 | Deterministic A/B appearance dump — `archive/TERRAIN_APPEARANCE_RESEARCH.md` |
+| `tests/render_it/appearance_tiers.rs` | 1536 | 0 | 40 / 1 | `archive/TERRAIN_APPEARANCE_SCOPE.md` milestone 6 — the §29 quality-tier ladder and |
 | `tests/render_it/bake_raster.rs` | 625 | 0 | 13 / 0 | The export raster (`bakeDims`/`bakePixel`/`bakeSingle`/`bakeTiled`, |
 | `tests/render_it/balanced_lake_shore.rs` | 135 | 0 | 4 / 0 | **A lake the water balance made has a smooth shore** (Ruling ET's balance, RV-4's shoreline; verifier finding, |
 | `tests/render_it/base_lake_stamp.rs` | 70 | 0 | 2 / 0 | `RenderCtx::with_lakes` -- the reference's v0.103 base-map lake stamp |
@@ -483,81 +483,81 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `tests/render_it/cel_toon.rs` | 680 | 0 | 18 / 0 | The **Cel / Toon** style (owner, 2026-09-27: *"cel shading for a bit of a |
 | `tests/render_it/color_space.rs` | 486 | 0 | 12 / 0 | The output colour space on the render target (`LARGE_ITEM_RULINGS.md`, |
 | `tests/render_it/colour_paint.rs` | 740 | 0 | 17 / 0 | Ruling CN's colour-paint layer in the renderer (`COLOUR_PAINT_SCOPE.md` |
-| `tests/colour_paint_frames.rs` | 1165 | 0 | 8 / 9 | Ruling CN's measurement harnesses (`COLOUR_PAINT_SCOPE.md` CP-1): the |
+| `tests/render_it/colour_paint_frames.rs` | 1165 | 0 | 8 / 9 | Ruling CN's measurement harnesses (`COLOUR_PAINT_SCOPE.md` CP-1): the |
 | `tests/render_it/edifice_furrow_tiles.rs` | 147 | 0 | 3 / 0 | Ruling CO item 3 (owner, 2026-10-18): the deep-zoom tiles' volcano flank |
 | `tests/render_it/export_bands.rs` | 299 | 0 | 6 / 0 | The banded export renderer (`EXPORT_SCOPE.md` §4, milestone E1) — |
 | `tests/render_it/export_options.rs` | 335 | 0 | 14 / 0 | The export options (`EXPORT_SCOPE.md` §7, milestone E3) — the Godot-free |
-| `tests/export_stream.rs` | 1003 | 0 | 17 / 2 | The streaming export writer (`EXPORT_SCOPE.md` §7, milestone E2) — |
+| `tests/render_it/export_stream.rs` | 1003 | 0 | 17 / 2 | The streaming export writer (`EXPORT_SCOPE.md` §7, milestone E2) — |
 | `tests/render_it/feature_icon_overlay.rs` | 316 | 0 | 9 / 0 | AP-5 (`ASSET_PACK_TOOLS_PROPOSAL.md`, Ruling CQ Q3): the scattered feature |
 | `tests/fixtures/tile_biome_fixture.rs` | 55 | 0 | 0 / 0 | GENERATED by `cartalith-native/tools/tile_biome_capture.js` -- do not hand-edit. |
 | `tests/render_it/geology_micro_and_sky_fields.rs` | 309 | 0 | 8 / 0 | **The two `OUTSTANDING_WORK.md` §2.5 rows ported 2026-09-03, second pass**: |
-| `tests/gf0_geology_harness.rs` | 5323 | 0 | 29 / 20 | **GF-0: the geology-first measurement harness** (`GEOLOGY_FIRST_SCOPE.md` |
-| `tests/gf4_glacial_coastal.rs` | 485 | 0 | 2 / 2 | GF-4's measurement (`GEOLOGY_FIRST_SCOPE.md` §7 GF-4, bars B6, B7, B8 and |
-| `tests/gf5_karst.rs` | 302 | 0 | 2 / 2 | GF-5's measurement (`GEOLOGY_FIRST_SCOPE.md` §7 GF-5, bars B5 and B8 of |
+| `tests/params_it/gf0_geology_harness.rs` | 5323 | 0 | 29 / 20 | **GF-0: the geology-first measurement harness** (`GEOLOGY_FIRST_SCOPE.md` |
+| `tests/params_it/gf4_glacial_coastal.rs` | 485 | 0 | 2 / 2 | GF-4's measurement (`GEOLOGY_FIRST_SCOPE.md` §7 GF-4, bars B6, B7, B8 and |
+| `tests/params_it/gf5_karst.rs` | 302 | 0 | 2 / 2 | GF-5's measurement (`GEOLOGY_FIRST_SCOPE.md` §7 GF-5, bars B5 and B8 of |
 | `tests/render_it/gf6_rock_detail.rs` | 372 | 0 | 10 / 0 | **GF-6 §4.10: rock-styled deep-zoom detail** (`GEOLOGY_FIRST_SCOPE.md` |
-| `tests/gf6_rock_ladder.rs` | 244 | 0 | 1 / 2 | **GF-6 §4.10's measurement harness** (`GEOLOGY_FIRST_SCOPE.md` §4.10, §7 |
+| `tests/render_it/gf6_rock_ladder.rs` | 244 | 0 | 1 / 2 | **GF-6 §4.10's measurement harness** (`GEOLOGY_FIRST_SCOPE.md` §4.10, §7 |
 | `tests/render_it/golden_parity_npr.rs` | 225 | 0 | 5 / 0 | Golden-parity test for the reference's **NPR block** (`archive/GUI_GAP_REGISTER.md` |
 | `tests/render_it/golden_parity_render.rs` | 100 | 0 | 2 / 0 | Golden-parity test for `render::cell_color` (`PARITY_TESTING.md`). |
-| `tests/golden_parity_tile_biome.rs` | 969 | 0 | 13 / 2 | `render::render_biome_tile_rgba` — the LOD/atlas biome tile |
-| `tests/hatch_shade_diag.rs` | 222 | 0 | 3 / 2 | Measures: the dark diagonal hatching in the base texture (`OUTSTANDING_WORK.md`, |
-| `tests/lake_balance_generation.rs` | 147 | 0 | 2 / 1 | **Ruling ET: the lake water balance in the generation path** |
-| `tests/lake_balance_harness.rs` | 209 | 0 | 1 / 1 | **RR-6: which lakes a water balance would make appear or vanish -- measured, |
-| `tests/lake_candidates_harness.rs` | 725 | 0 | 1 / 1 | **Lake-fill candidates 1 and 2, measured and drawn side by side** (Ruling CA |
-| `tests/lake_floor_measurement.rs` | 222 | 0 | 1 / 1 | **Ruling CC's lake basin-area floor, measured on the lake-candidates |
-| `tests/lake_runoff_measurement.rs` | 158 | 0 | 1 / 1 | **Lake area before and after the runoff share** (owner choice 2026-11-13, *"Runoff share of rain"*; |
-| `tests/lattice_diag.rs` | 219 | 0 | 2 / 4 | SCRATCH diagnosis harness for the "diamond lattice" row. Not a regression test. |
-| `tests/lava_flows.rs` | 1229 | 0 | 16 / 10 | **Terrain-following lava flows** (owner Ruling DA step 1, 2026-10-25; |
-| `tests/layer_stack.rs` | 683 | 0 | 14 / 5 | `archive/GUI_GAP_REGISTER.md` CA-03 / CA-04 and RD-10's precondition — the raster's |
+| `tests/render_it/golden_parity_tile_biome.rs` | 969 | 0 | 13 / 2 | `render::render_biome_tile_rgba` — the LOD/atlas biome tile |
+| `tests/render_it/hatch_shade_diag.rs` | 222 | 0 | 3 / 2 | Measures: the dark diagonal hatching in the base texture (`OUTSTANDING_WORK.md`, |
+| `tests/render_it/lake_balance_generation.rs` | 147 | 0 | 2 / 1 | **Ruling ET: the lake water balance in the generation path** |
+| `tests/params_it/lake_balance_harness.rs` | 209 | 0 | 1 / 1 | **RR-6: which lakes a water balance would make appear or vanish -- measured, |
+| `tests/params_it/lake_candidates_harness.rs` | 725 | 0 | 1 / 1 | **Lake-fill candidates 1 and 2, measured and drawn side by side** (Ruling CA |
+| `tests/params_it/lake_floor_measurement.rs` | 222 | 0 | 1 / 1 | **Ruling CC's lake basin-area floor, measured on the lake-candidates |
+| `tests/params_it/lake_runoff_measurement.rs` | 158 | 0 | 1 / 1 | **Lake area before and after the runoff share** (owner choice 2026-11-13, *"Runoff share of rain"*; |
+| `tests/render_it/lattice_diag.rs` | 219 | 0 | 2 / 4 | SCRATCH diagnosis harness for the "diamond lattice" row. Not a regression test. |
+| `tests/render_it/lava_flows.rs` | 1229 | 0 | 16 / 10 | **Terrain-following lava flows** (owner Ruling DA step 1, 2026-10-25; |
+| `tests/render_it/layer_stack.rs` | 683 | 0 | 14 / 5 | `archive/GUI_GAP_REGISTER.md` CA-03 / CA-04 and RD-10's precondition — the raster's |
 | `tests/render_it/litho_blend.rs` | 169 | 0 | 5 / 0 | The lithology corner blend (Ruling CG addendum 2, owner, 2026-10-12; |
 | `tests/params_it/llm7_corpus.rs` | 388 | 0 | 4 / 0 | LLM-7: the hostile-string corpus for EDIT requests, run as a regression gate |
 | `tests/params_it/llm9_corpus.rs` | 939 | 0 | 8 / 0 | LLM-9: the hostile-string corpus, run as a regression gate over the REAL registry rows |
-| `tests/lod_d4_ice_and_snow.rs` | 1273 | 0 | 19 / 6 | `LOD_DETAIL_SCOPE.md` **LOD-D4** — ice and snow from fields that already |
+| `tests/render_it/lod_d4_ice_and_snow.rs` | 1273 | 0 | 19 / 6 | `LOD_DETAIL_SCOPE.md` **LOD-D4** — ice and snow from fields that already |
 | `tests/render_it/lod_d5_scale_aware.rs` | 855 | 0 | 14 / 0 | **LOD-D5** (`LOD_DETAIL_SCOPE.md`) — *"scale-aware shading weights, and |
 | `tests/mountain_relief.rs` | 498 | 0 | 2 / 5 | **Ruling CU item 1** (`LARGE_ITEM_RULINGS.md`, owner, 2026-10-19) -- the |
-| `tests/nonsquare.rs` | 264 | 0 | 7 / 3 | Non-square grids, end to end: generation, rendering, and sprite |
-| `tests/nwprev_cost.rs` | 466 | 0 | 3 / 4 | **New World seed preview: acceptance harness** (`archive/NEW_WORLD_PREVIEW_PROPOSAL.md` |
+| `tests/render_it/nonsquare.rs` | 264 | 0 | 7 / 3 | Non-square grids, end to end: generation, rendering, and sprite |
+| `tests/params_it/nwprev_cost.rs` | 466 | 0 | 3 / 4 | **New World seed preview: acceptance harness** (`archive/NEW_WORLD_PREVIEW_PROPOSAL.md` |
 | `tests/render_it/pack_compositing.rs` | 174 | 0 | 3 / 0 | Real integration test for `archive/ASSET_LIBRARY_SCOPE.md` milestone 7's sprite |
 | `tests/render_it/pack_marker_art.rs` | 197 | 0 | 7 / 0 | AP-3 (`ASSET_PACK_TOOLS_PROPOSAL.md` §6, Ruling CQ Q2): the engine half of |
 | `tests/render_it/pack_trait_badges.rs` | 370 | 0 | 13 / 0 | `OUTSTANDING_WORK.md` §2.5, sprite half: compositing an imported pack's own |
 | `tests/render_it/paint_blend.rs` | 602 | 0 | 19 / 0 | `landColorCore`'s paint-brush Biome/Terrain tint (reference HTML |
-| `tests/paint_preview_cost.rs` | 667 | 0 | 9 / 5 | `OUTSTANDING_WORK.md` §2.6 — *"Previews re-upload the whole texture, |
+| `tests/render_it/paint_preview_cost.rs` | 667 | 0 | 9 / 5 | `OUTSTANDING_WORK.md` §2.6 — *"Previews re-upload the whole texture, |
 | `tests/params_it/param_catalogue.rs` | 535 | 0 | 15 / 0 | LLM-6a and LLM-6b over the REAL registry rows (`LLM_ASSISTANT_SCOPE.md` |
 | `tests/params_mapping.rs` | 1819 | 0 | 55 / 0 | Unit tests for the generation-parameter table (`src/params.rs`) — the |
-| `tests/pass_relief_measure.rs` | 130 | 0 | 1 / 0 | `DECISIONS.md` §7i, measured on **real generated terrain** rather than a |
+| `tests/godot_it/pass_relief_measure.rs` | 130 | 0 | 1 / 0 | `DECISIONS.md` §7i, measured on **real generated terrain** rather than a |
 | `tests/planner_audit_journey.rs` | 676 | 0 | 6 / 6 | Journey-planner route audit (2026-10-11): measurement harness, **ignored**. |
 | `tests/planner_audit_rivers.rs` | 153 | 0 | 1 / 1 | Ruling CD batch 2 (2026-10-11): River Transport on a real traced river, |
 | `tests/planner_audit_slope.rs` | 269 | 0 | 2 / 2 | Ruling CD batch 3 (2026-10-11): slope in planned land time, and Track's own |
 | `tests/render_it/playa_and_lake_depth.rs` | 339 | 0 | 12 / 0 | Ruling ET's playa follow-up and RR-5 (Ruling ES): the salt-flat tint of a |
 | `tests/params_it/project_document_channel.rs` | 425 | 0 | 6 / 0 | The caller-owned document channel, end to end |
-| `tests/project_round_trip.rs` | 367 | 0 | 5 / 2 | The project archive, end to end over a **real** generated world |
-| `tests/region_edit_limits.rs` | 149 | 0 | 2 / 0 | LLM-7's engine bars that need no Godot (`LLM_ASSISTANT_SCOPE.md` s.5c): the model-facing limits |
-| `tests/river_basin_routing_measurement.rs` | 473 | 0 | 2 / 2 | **Ruling EV: river combs before and after basin routing, measured on the full pipeline** |
-| `tests/river_comb_harness.rs` | 860 | 0 | 7 / 7 | **River comb thinning, measured** (Ruling BW item 3, 2026-10-10: draw-side |
-| `tests/river_entities.rs` | 335 | 0 | 6 / 0 | The river entity on a **real generated world** — `OUTSTANDING_WORK.md` §2.2. |
-| `tests/river_gap_harness.rs` | 1188 | 0 | 4 / 3 | **River-gap measurement** -- `OUTSTANDING_WORK.md` §2.3, "Rivers render as |
-| `tests/river_gate_measurement.rs` | 1224 | 0 | 2 / 2 | **The two river gates, measured before anything changes** (owner, Ruling |
-| `tests/river_lake_followup_measurement.rs` | 181 | 0 | 1 / 1 | **Ruling ES / ET follow-ups, measured: the playa tint, RR-5's lake tone by |
-| `tests/river_realism_measurement.rs` | 272 | 0 | 1 / 1 | **RR-0: river realism measured before anything is pinned** |
-| `tests/river_routing_measurement.rs` | 397 | 0 | 1 / 1 | **Ruling ER: which flow routing breaks the straight river runs?** |
-| `tests/river_zoom_measurement.rs` | 334 | 0 | 1 / 1 | **RZ-0: the three visibility keys, measured before anything is pinned** |
+| `tests/params_it/project_round_trip.rs` | 367 | 0 | 5 / 2 | The project archive, end to end over a **real** generated world |
+| `tests/godot_it/region_edit_limits.rs` | 149 | 0 | 2 / 0 | LLM-7's engine bars that need no Godot (`LLM_ASSISTANT_SCOPE.md` s.5c): the model-facing limits |
+| `tests/params_it/river_basin_routing_measurement.rs` | 473 | 0 | 2 / 2 | **Ruling EV: river combs before and after basin routing, measured on the full pipeline** |
+| `tests/params_it/river_comb_harness.rs` | 860 | 0 | 7 / 7 | **River comb thinning, measured** (Ruling BW item 3, 2026-10-10: draw-side |
+| `tests/godot_it/river_entities.rs` | 335 | 0 | 6 / 0 | The river entity on a **real generated world** — `OUTSTANDING_WORK.md` §2.2. |
+| `tests/params_it/river_gap_harness.rs` | 1188 | 0 | 4 / 3 | **River-gap measurement** -- `OUTSTANDING_WORK.md` §2.3, "Rivers render as |
+| `tests/params_it/river_gate_measurement.rs` | 1224 | 0 | 2 / 2 | **The two river gates, measured before anything changes** (owner, Ruling |
+| `tests/render_it/river_lake_followup_measurement.rs` | 181 | 0 | 1 / 1 | **Ruling ES / ET follow-ups, measured: the playa tint, RR-5's lake tone by |
+| `tests/params_it/river_realism_measurement.rs` | 272 | 0 | 1 / 1 | **RR-0: river realism measured before anything is pinned** |
+| `tests/params_it/river_routing_measurement.rs` | 397 | 0 | 1 / 1 | **Ruling ER: which flow routing breaks the straight river runs?** |
+| `tests/params_it/river_zoom_measurement.rs` | 334 | 0 | 1 / 1 | **RZ-0: the three visibility keys, measured before anything is pinned** |
 | `tests/params_it/rk7_knowledge_hardening.rs` | 462 | 0 | 6 / 0 | RK-7: injection and privacy hardening of the knowledge tools and the pre-retrieval pack |
 | `tests/render_it/ruling_bi_style_presets.rs` | 195 | 0 | 6 / 0 | **Ruling BI** (`LARGE_ITEM_RULINGS.md`, 2026-09-27) — the eight researched |
 | `tests/render_it/satellite_relief.rs` | 656 | 0 | 21 / 0 | **The "Satellite relief" look** (Ruling CI item 2, owner 2026-10-17, and its |
 | `tests/params_it/save_round_trip.rs` | 185 | 0 | 2 / 0 | The end-to-end save round trip (`SAVEFILE_COMPAT.md`, `archive/GUI_GAP_REGISTER.md` |
-| `tests/sculpt_live_l0_bench.rs` | 503 | 0 | 1 / 2 | `archive/SCULPT_LIVE_SCOPE.md` milestone **L0** — measure, don't optimise. |
+| `tests/render_it/sculpt_live_l0_bench.rs` | 503 | 0 | 1 / 2 | `archive/SCULPT_LIVE_SCOPE.md` milestone **L0** — measure, don't optimise. |
 | `tests/render_it/sdf_river_and_biome.rs` | 606 | 0 | 10 / 0 | **The B3/B4 legs of the reference's SDF trio** (`OUTSTANDING_WORK.md` §2.5, |
 | `tests/render_it/slope_rock_and_wetness.rs` | 113 | 0 | 2 / 0 | **The constants of the two reference viz stages ported 2026-09-03** |
 | `tests/render_it/sprite_filter.rs` | 358 | 0 | 3 / 0 | Ruling CR's switched sprite-chain fix (2026-10-18, last paragraph: |
 | `tests/render_it/tanaka_contours.rs` | 448 | 0 | 16 / 0 | Tanaka illuminated contours (Ruling BI, `MAP_STYLE_RESEARCH.md` section 2.2). |
-| `tests/terrain_streak_spike.rs` | 1119 | 0 | 5 / 3 | The terrain-streak measurement spike (`archive/TERRAIN_STREAK_SPIKE_2026-10-18.md` |
+| `tests/render_it/terrain_streak_spike.rs` | 1119 | 0 | 5 / 3 | The terrain-streak measurement spike (`archive/TERRAIN_STREAK_SPIKE_2026-10-18.md` |
 | `tests/render_it/tile_shade_exag.rs` | 256 | 0 | 4 / 0 | v2.25's `tileShadeExag(bounds, W)` (`RC_ENGINE_CHANGES.md` §4, followed |
 | `tests/render_it/village_bands.rs` | 125 | 0 | 2 / 0 | `OUTSTANDING_WORK.md` §2.11, "The Village carto preset still looks harsh |
 | `tests/volcano_appearance.rs` | 1189 | 0 | 15 / 2 | **Volcano appearance** (`VOLCANO_APPEARANCE_RESEARCH.md` §7, VA-0 to VA-4; |
 | `tests/params_it/world_summary.rs` | 144 | 0 | 5 / 0 | LLM-8's `get_world_summary` figures against an independent recount |
-| `tests/zoom_detail_ladder.rs` | 850 | 0 | 4 / 9 | **Ruling CI item 1** (`LARGE_ITEM_RULINGS.md`, owner, 2026-10-17) -- the |
-| `tests/zr0_refine.rs` | 1714 | 0 | 3 / 7 | **ZR-0 of `ZOOM_REFINEMENT_SCOPE.md`** (owner Ruling FH, 2026-11-16: "start |
+| `tests/render_it/zoom_detail_ladder.rs` | 850 | 0 | 4 / 9 | **Ruling CI item 1** (`LARGE_ITEM_RULINGS.md`, owner, 2026-10-17) -- the |
+| `tests/render_it/zr0_refine.rs` | 1714 | 0 | 3 / 7 | **ZR-0 of `ZOOM_REFINEMENT_SCOPE.md`** (owner Ruling FH, 2026-11-16: "start |
 
-Ignored harnesses (147): `src/bugsweep_seed707.rs::bugsweep_seed707_sea_route`, `src/device_stage_bench.rs::device_stage_bench`, `src/export_raster.rs::bench_finish_rgb_stack_cost`, `src/fh_r2_baseline.rs::fh_r2_m1_moves_zero_bytes_against_m0`, `src/fh_r2_baseline.rs::fh_r2_m2_belief_cost`, `src/fh_r2_baseline.rs::fh_r2_m2_coexistence_bars`, `src/fh_r2_baseline.rs::fh_r2_m3_rite_only`, `src/fh_r2_baseline.rs::fh_r2_m5_custom_axes`, `src/fh_r2_baseline.rs::fh_r2_m6_policy_bars`, `src/fh_r2_baseline.rs::fh_r2_urban_breakdown`, `src/g1_baseline.rs::ea0_ecological_ordering_diagnostic`, `src/g1_baseline.rs::g1_0_baseline_columns`, `src/g1_baseline.rs::g1_comparison_report`, `src/g1_baseline.rs::g1_forced_forms_are_ordered_and_near_their_anchor`, `src/knowledge_bridge.rs::measure_knowledge_render_and_index_at_the_default_grid`, `src/knowledge_bridge.rs::regenerate_knowledge_fixtures`, `src/label_bridge.rs::measure_generated_overlap_before_and_after`, `src/lib.rs::landmark_dict_carries_every_contract_key_and_omits_seed`, `src/lib.rs::landmark_funnel_dict_carries_every_contract_key`, `src/lib.rs::landmark_settings_dict_carries_every_contract_key`, `src/lod_bridge.rs::deep_tile_cost_by_level`, `src/lod_bridge.rs::measure_a_stored_pyramid`, `src/lod_bridge.rs::the_tile_context_costs_an_order_of_magnitude_more_than_the_tile_it_serves`, `src/sample_bridge.rs::timing_probe_fingerprint`, `src/sample_bridge.rs::timing_probe_jp_compute_core`, `src/sample_bridge.rs::timing_probe_wildlife_regions`, `src/town_river_census.rs::both_banks_audit`, `src/town_river_census.rs::harbour_front_audit`, `src/town_river_census.rs::riverbank_gap_audit`, `src/town_river_census.rs::town_housing_audit`, `src/town_river_census.rs::town_placement_audit`, `src/town_river_census.rs::town_river_census`, `src/wall_gap_census.rs::wall_gap_before_and_after`, `src/way_census.rs::diagnose_remaining_overlaps`, `src/way_census.rs::diagnose_residual_bundle_pairs`, `src/way_census.rs::diagnose_track_detours`, `src/way_census.rs::measure_landmarks_on_merged_ways`, `src/way_census.rs::measure_track_detours`, `src/way_census.rs::measure_way_bundles`, `src/way_census.rs::measure_way_bundles_small_worlds`, `src/way_census.rs::measure_way_classes_and_sea_lanes`, `src/way_census.rs::measure_way_merge_cost`, `src/way_census.rs::measure_way_merge_sweep`, `src/way_join_census.rs::find_v_detours`, `src/way_join_census.rs::measure_planner_way_join_and_river_offers`, `tests/ac2_live.rs::live_runs_with_the_real_local_model`, `tests/ac4_live.rs::live_score_on_ac0s_thirty_tasks`, `tests/appearance_ab_dump.rs::dump_ab_classic_and_archipelago`, `tests/appearance_ab_dump.rs::hydro_wetness_visibility_by_resolution`, `tests/colour_paint_frames.rs::colour_paint_fill_frames`, `tests/colour_paint_frames.rs::colour_paint_flatten_cost`, `tests/colour_paint_frames.rs::colour_paint_frames`, `tests/colour_paint_frames.rs::colour_paint_lava_frames`, `tests/colour_paint_frames.rs::colour_paint_layer_frames`, `tests/colour_paint_frames.rs::colour_paint_profile`, `tests/colour_paint_frames.rs::colour_paint_save_size`, `tests/colour_paint_frames.rs::colour_paint_tile_cost`, `tests/export_stream.rs::streamed_export_peak_memory_harness`, `tests/gf0_geology_harness.rs::gf0_b9_cost`, `tests/gf0_geology_harness.rs::gf0_bars`, `tests/gf0_geology_harness.rs::gf10_b9_cost`, `tests/gf0_geology_harness.rs::gf10_bm_prototype`, `tests/gf0_geology_harness.rs::gf10_small_lake_diag`, `tests/gf0_geology_harness.rs::gf11_b9_cost`, `tests/gf0_geology_harness.rs::gf11_built_stage_full_size`, `tests/gf0_geology_harness.rs::gf11_construction_alone`, `tests/gf0_geology_harness.rs::gf11_g3_lake_diag`, `tests/gf0_geology_harness.rs::gf11_staircase_diag`, `tests/gf0_geology_harness.rs::gf11_stranded_diag`, `tests/gf0_geology_harness.rs::gf2_arms`, `tests/gf0_geology_harness.rs::gf2_b9_cost`, `tests/gf0_geology_harness.rs::gf2_small_lake_diag`, `tests/gf0_geology_harness.rs::gf4_b6_moved`, `tests/gf0_geology_harness.rs::gf7_b9_cost`, `tests/gf0_geology_harness.rs::gf7_clock_sweep`, `tests/gf0_geology_harness.rs::rr_routing_refresh`, `tests/gf0_geology_harness.rs::rr_routing_refresh_cost`, `tests/gf4_glacial_coastal.rs::gf4_bars`, `tests/gf4_glacial_coastal.rs::gf4_coastal_cost`, `tests/gf5_karst.rs::gf5_bars`, `tests/gf5_karst.rs::gf5_identity_hashes`, `tests/gf6_rock_ladder.rs::gf6_rock_ladder`, `tests/golden_parity_tile_biome.rs::tile_synthesis_cost_at_256_squared_is_over_the_scope_budget`, `tests/hatch_shade_diag.rs::hatch_shade_measure`, `tests/lake_balance_generation.rs::lake_balance_remeasure`, `tests/lake_balance_harness.rs::lake_balance_measurement`, `tests/lake_candidates_harness.rs::lake_candidates_measurement`, `tests/lake_floor_measurement.rs::lake_floor_measurement`, `tests/lake_runoff_measurement.rs::lake_area_before_and_after_the_runoff_share`, `tests/lattice_diag.rs::diag_lattice`, `tests/lattice_diag.rs::diag_variants`, `tests/lava_flows.rs::bench_census`, `tests/lava_flows.rs::bench_frames`, `tests/lava_flows.rs::find_young_shield_worlds`, `tests/lava_flows.rs::lava_census`, `tests/lava_flows.rs::summit_ceiling_census`, `tests/lava_flows.rs::summit_ceiling_frames`, `tests/layer_stack.rs::cost_of_the_per_pixel_stack_test`, `tests/layer_stack.rs::print_digests`, `tests/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet`, `tests/lod_d4_ice_and_snow.rs::measure_the_cost`, `tests/lod_d4_ice_and_snow.rs::measure_the_glacial_default`, `tests/mountain_relief.rs::mountain_relief_cost`, `tests/mountain_relief.rs::mountain_relief_hstats`, `tests/nonsquare.rs::dump_non_square_pngs`, `tests/nwprev_cost.rs::nwprev_cost`, `tests/nwprev_cost.rs::nwprev_generate_identity`, `tests/nwprev_cost.rs::nwprev_overlap`, `tests/paint_preview_cost.rs::paint_preview_cost`, `tests/paint_preview_cost.rs::the_measured_win`, `tests/planner_audit_journey.rs::hidden_generated_way_is_still_credited_through_its_edge`, `tests/planner_audit_journey.rs::q1_land_route_follows_a_hand_drawn_way`, `tests/planner_audit_journey.rs::q1_sea_route_follows_a_sea_lane`, `tests/planner_audit_journey.rs::q3_real_river_channel_is_planned_as_land`, `tests/planner_audit_journey.rs::q3_river_condition_reads_elevation_not_flow`, `tests/planner_audit_journey.rs::q4_sea_leg_wind_and_current_both_directions`, `tests/planner_audit_rivers.rs::q3_real_river_with_the_river_network`, `tests/planner_audit_slope.rs::q1_routes_before_and_after_slope`, `tests/planner_audit_slope.rs::slope_distribution_over_land`, `tests/project_round_trip.rs::measure_a_real_save`, `tests/river_basin_routing_measurement.rs::basin_routing_before_and_after`, `tests/river_basin_routing_measurement.rs::floor_tilt_against_breadth_on_the_final_field`, `tests/river_comb_harness.rs::river_comb_before_after`, `tests/river_comb_harness.rs::river_comb_grid`, `tests/river_comb_harness.rs::river_comb_measurement`, `tests/river_comb_harness.rs::river_comb_pair_pictures`, `tests/river_comb_harness.rs::river_comb_why_not_thinned`, `tests/river_gap_harness.rs::river_gap_bars`, `tests/river_gap_harness.rs::river_gap_measurement`, `tests/river_gate_measurement.rs::river_chain_breaks`, `tests/river_gate_measurement.rs::river_gate_measurement`, `tests/river_lake_followup_measurement.rs::river_lake_followup_measurement`, `tests/river_realism_measurement.rs::river_realism_measurement`, `tests/river_routing_measurement.rs::river_routing_measurement`, `tests/river_zoom_measurement.rs::river_zoom_measurement`, `tests/sculpt_live_l0_bench.rs::l0_measure`, `tests/terrain_streak_spike.rs::streak_spike_cost`, `tests/terrain_streak_spike.rs::streak_spike_measure`, `tests/terrain_streak_spike.rs::streak_spike_render_ablation`, `tests/volcano_appearance.rs::volcano_census`, `tests/zoom_detail_ladder.rs::fg_deep_tile_cost`, `tests/zoom_detail_ladder.rs::furrow_tile_cost`, `tests/zoom_detail_ladder.rs::zoom_detail_ladder`, `tests/zoom_detail_ladder.rs::zoom_detail_tile_cost`, `tests/zr0_refine.rs::zr0_bars`, `tests/zr0_refine.rs::zr0_determinism`, `tests/zr0_refine.rs::zr0_timing`.
+Ignored harnesses (147): `src/bugsweep_seed707.rs::bugsweep_seed707_sea_route`, `src/device_stage_bench.rs::device_stage_bench`, `src/export_raster.rs::bench_finish_rgb_stack_cost`, `src/fh_r2_baseline.rs::fh_r2_m1_moves_zero_bytes_against_m0`, `src/fh_r2_baseline.rs::fh_r2_m2_belief_cost`, `src/fh_r2_baseline.rs::fh_r2_m2_coexistence_bars`, `src/fh_r2_baseline.rs::fh_r2_m3_rite_only`, `src/fh_r2_baseline.rs::fh_r2_m5_custom_axes`, `src/fh_r2_baseline.rs::fh_r2_m6_policy_bars`, `src/fh_r2_baseline.rs::fh_r2_urban_breakdown`, `src/g1_baseline.rs::ea0_ecological_ordering_diagnostic`, `src/g1_baseline.rs::g1_0_baseline_columns`, `src/g1_baseline.rs::g1_comparison_report`, `src/g1_baseline.rs::g1_forced_forms_are_ordered_and_near_their_anchor`, `src/knowledge_bridge.rs::measure_knowledge_render_and_index_at_the_default_grid`, `src/knowledge_bridge.rs::regenerate_knowledge_fixtures`, `src/label_bridge.rs::measure_generated_overlap_before_and_after`, `src/lib.rs::landmark_dict_carries_every_contract_key_and_omits_seed`, `src/lib.rs::landmark_funnel_dict_carries_every_contract_key`, `src/lib.rs::landmark_settings_dict_carries_every_contract_key`, `src/lod_bridge.rs::deep_tile_cost_by_level`, `src/lod_bridge.rs::measure_a_stored_pyramid`, `src/lod_bridge.rs::the_tile_context_costs_an_order_of_magnitude_more_than_the_tile_it_serves`, `src/sample_bridge.rs::timing_probe_fingerprint`, `src/sample_bridge.rs::timing_probe_jp_compute_core`, `src/sample_bridge.rs::timing_probe_wildlife_regions`, `src/town_river_census.rs::both_banks_audit`, `src/town_river_census.rs::harbour_front_audit`, `src/town_river_census.rs::riverbank_gap_audit`, `src/town_river_census.rs::town_housing_audit`, `src/town_river_census.rs::town_placement_audit`, `src/town_river_census.rs::town_river_census`, `src/wall_gap_census.rs::wall_gap_before_and_after`, `src/way_census.rs::diagnose_remaining_overlaps`, `src/way_census.rs::diagnose_residual_bundle_pairs`, `src/way_census.rs::diagnose_track_detours`, `src/way_census.rs::measure_landmarks_on_merged_ways`, `src/way_census.rs::measure_track_detours`, `src/way_census.rs::measure_way_bundles`, `src/way_census.rs::measure_way_bundles_small_worlds`, `src/way_census.rs::measure_way_classes_and_sea_lanes`, `src/way_census.rs::measure_way_merge_cost`, `src/way_census.rs::measure_way_merge_sweep`, `src/way_join_census.rs::find_v_detours`, `src/way_join_census.rs::measure_planner_way_join_and_river_offers`, `tests/params_it/ac2_live.rs::live_runs_with_the_real_local_model`, `tests/params_it/ac4_live.rs::live_score_on_ac0s_thirty_tasks`, `tests/render_it/appearance_ab_dump.rs::dump_ab_classic_and_archipelago`, `tests/render_it/appearance_ab_dump.rs::hydro_wetness_visibility_by_resolution`, `tests/render_it/colour_paint_frames.rs::colour_paint_fill_frames`, `tests/render_it/colour_paint_frames.rs::colour_paint_flatten_cost`, `tests/render_it/colour_paint_frames.rs::colour_paint_frames`, `tests/render_it/colour_paint_frames.rs::colour_paint_lava_frames`, `tests/render_it/colour_paint_frames.rs::colour_paint_layer_frames`, `tests/render_it/colour_paint_frames.rs::colour_paint_profile`, `tests/render_it/colour_paint_frames.rs::colour_paint_save_size`, `tests/render_it/colour_paint_frames.rs::colour_paint_tile_cost`, `tests/render_it/export_stream.rs::streamed_export_peak_memory_harness`, `tests/params_it/gf0_geology_harness.rs::gf0_b9_cost`, `tests/params_it/gf0_geology_harness.rs::gf0_bars`, `tests/params_it/gf0_geology_harness.rs::gf10_b9_cost`, `tests/params_it/gf0_geology_harness.rs::gf10_bm_prototype`, `tests/params_it/gf0_geology_harness.rs::gf10_small_lake_diag`, `tests/params_it/gf0_geology_harness.rs::gf11_b9_cost`, `tests/params_it/gf0_geology_harness.rs::gf11_built_stage_full_size`, `tests/params_it/gf0_geology_harness.rs::gf11_construction_alone`, `tests/params_it/gf0_geology_harness.rs::gf11_g3_lake_diag`, `tests/params_it/gf0_geology_harness.rs::gf11_staircase_diag`, `tests/params_it/gf0_geology_harness.rs::gf11_stranded_diag`, `tests/params_it/gf0_geology_harness.rs::gf2_arms`, `tests/params_it/gf0_geology_harness.rs::gf2_b9_cost`, `tests/params_it/gf0_geology_harness.rs::gf2_small_lake_diag`, `tests/params_it/gf0_geology_harness.rs::gf4_b6_moved`, `tests/params_it/gf0_geology_harness.rs::gf7_b9_cost`, `tests/params_it/gf0_geology_harness.rs::gf7_clock_sweep`, `tests/params_it/gf0_geology_harness.rs::rr_routing_refresh`, `tests/params_it/gf0_geology_harness.rs::rr_routing_refresh_cost`, `tests/params_it/gf4_glacial_coastal.rs::gf4_bars`, `tests/params_it/gf4_glacial_coastal.rs::gf4_coastal_cost`, `tests/params_it/gf5_karst.rs::gf5_bars`, `tests/params_it/gf5_karst.rs::gf5_identity_hashes`, `tests/render_it/gf6_rock_ladder.rs::gf6_rock_ladder`, `tests/render_it/golden_parity_tile_biome.rs::tile_synthesis_cost_at_256_squared_is_over_the_scope_budget`, `tests/render_it/hatch_shade_diag.rs::hatch_shade_measure`, `tests/render_it/lake_balance_generation.rs::lake_balance_remeasure`, `tests/params_it/lake_balance_harness.rs::lake_balance_measurement`, `tests/params_it/lake_candidates_harness.rs::lake_candidates_measurement`, `tests/params_it/lake_floor_measurement.rs::lake_floor_measurement`, `tests/params_it/lake_runoff_measurement.rs::lake_area_before_and_after_the_runoff_share`, `tests/render_it/lattice_diag.rs::diag_lattice`, `tests/render_it/lattice_diag.rs::diag_variants`, `tests/render_it/lava_flows.rs::bench_census`, `tests/render_it/lava_flows.rs::bench_frames`, `tests/render_it/lava_flows.rs::find_young_shield_worlds`, `tests/render_it/lava_flows.rs::lava_census`, `tests/render_it/lava_flows.rs::summit_ceiling_census`, `tests/render_it/lava_flows.rs::summit_ceiling_frames`, `tests/render_it/layer_stack.rs::cost_of_the_per_pixel_stack_test`, `tests/render_it/layer_stack.rs::print_digests`, `tests/render_it/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet`, `tests/render_it/lod_d4_ice_and_snow.rs::measure_the_cost`, `tests/render_it/lod_d4_ice_and_snow.rs::measure_the_glacial_default`, `tests/mountain_relief.rs::mountain_relief_cost`, `tests/mountain_relief.rs::mountain_relief_hstats`, `tests/render_it/nonsquare.rs::dump_non_square_pngs`, `tests/params_it/nwprev_cost.rs::nwprev_cost`, `tests/params_it/nwprev_cost.rs::nwprev_generate_identity`, `tests/params_it/nwprev_cost.rs::nwprev_overlap`, `tests/render_it/paint_preview_cost.rs::paint_preview_cost`, `tests/render_it/paint_preview_cost.rs::the_measured_win`, `tests/planner_audit_journey.rs::hidden_generated_way_is_still_credited_through_its_edge`, `tests/planner_audit_journey.rs::q1_land_route_follows_a_hand_drawn_way`, `tests/planner_audit_journey.rs::q1_sea_route_follows_a_sea_lane`, `tests/planner_audit_journey.rs::q3_real_river_channel_is_planned_as_land`, `tests/planner_audit_journey.rs::q3_river_condition_reads_elevation_not_flow`, `tests/planner_audit_journey.rs::q4_sea_leg_wind_and_current_both_directions`, `tests/planner_audit_rivers.rs::q3_real_river_with_the_river_network`, `tests/planner_audit_slope.rs::q1_routes_before_and_after_slope`, `tests/planner_audit_slope.rs::slope_distribution_over_land`, `tests/params_it/project_round_trip.rs::measure_a_real_save`, `tests/params_it/river_basin_routing_measurement.rs::basin_routing_before_and_after`, `tests/params_it/river_basin_routing_measurement.rs::floor_tilt_against_breadth_on_the_final_field`, `tests/params_it/river_comb_harness.rs::river_comb_before_after`, `tests/params_it/river_comb_harness.rs::river_comb_grid`, `tests/params_it/river_comb_harness.rs::river_comb_measurement`, `tests/params_it/river_comb_harness.rs::river_comb_pair_pictures`, `tests/params_it/river_comb_harness.rs::river_comb_why_not_thinned`, `tests/params_it/river_gap_harness.rs::river_gap_bars`, `tests/params_it/river_gap_harness.rs::river_gap_measurement`, `tests/params_it/river_gate_measurement.rs::river_chain_breaks`, `tests/params_it/river_gate_measurement.rs::river_gate_measurement`, `tests/render_it/river_lake_followup_measurement.rs::river_lake_followup_measurement`, `tests/params_it/river_realism_measurement.rs::river_realism_measurement`, `tests/params_it/river_routing_measurement.rs::river_routing_measurement`, `tests/params_it/river_zoom_measurement.rs::river_zoom_measurement`, `tests/render_it/sculpt_live_l0_bench.rs::l0_measure`, `tests/render_it/terrain_streak_spike.rs::streak_spike_cost`, `tests/render_it/terrain_streak_spike.rs::streak_spike_measure`, `tests/render_it/terrain_streak_spike.rs::streak_spike_render_ablation`, `tests/volcano_appearance.rs::volcano_census`, `tests/render_it/zoom_detail_ladder.rs::fg_deep_tile_cost`, `tests/render_it/zoom_detail_ladder.rs::furrow_tile_cost`, `tests/render_it/zoom_detail_ladder.rs::zoom_detail_ladder`, `tests/render_it/zoom_detail_ladder.rs::zoom_detail_tile_cost`, `tests/render_it/zr0_refine.rs::zr0_bars`, `tests/render_it/zr0_refine.rs::zr0_determinism`, `tests/render_it/zr0_refine.rs::zr0_timing`.
 
 ### `cartalith-gpu`
 
@@ -587,10 +587,10 @@ Depends on: `cartalith-jsmath`, `cartalith-terrain`. Used by: `cartalith-civ`, `
 | `src/lib.rs` | 5961 | 35 | 62 / 0 | flow accumulation, river network, channel width |
 | `src/rough.rs` | 276 | 4 | 4 / 0 | **Rough routing: sub-grid roughness in the choice of where water goes** |
 | `src/tile.rs` | 568 | 6 | 0 / 0 | Tile-bounded hydrology refinement — EF-1 of |
-| `tests/golden_parity_flow.rs` | 58 | 0 | 3 / 0 | Golden-parity test for compute_flow (PARITY_TESTING.md, D8 flow accumulation). |
-| `tests/golden_parity_polylines.rs` | 127 | 0 | 5 / 0 | Golden-parity tests for trace_river_polylines and enforce_channel_descent |
-| `tests/golden_parity_river.rs` | 90 | 0 | 3 / 0 | Golden-parity test for build_channels + strahler_from_receivers (PARITY_TESTING.md). |
-| `tests/tile_hydrology.rs` | 760 | 0 | 7 / 0 | EF-1 — tile-bounded hydrology refinement (`cartalith_hydrology::tile`). |
+| `tests/hydrology_it/golden_parity_flow.rs` | 58 | 0 | 3 / 0 | Golden-parity test for compute_flow (PARITY_TESTING.md, D8 flow accumulation). |
+| `tests/hydrology_it/golden_parity_polylines.rs` | 127 | 0 | 5 / 0 | Golden-parity tests for trace_river_polylines and enforce_channel_descent |
+| `tests/hydrology_it/golden_parity_river.rs` | 90 | 0 | 3 / 0 | Golden-parity test for build_channels + strahler_from_receivers (PARITY_TESTING.md). |
+| `tests/hydrology_it/tile_hydrology.rs` | 760 | 0 | 7 / 0 | EF-1 — tile-bounded hydrology refinement (`cartalith_hydrology::tile`). |
 
 ### `cartalith-io`
 
@@ -607,11 +607,11 @@ Depends on: `cartalith-spatial`. Used by: `cartalith-engine`, `cartalith-godot`.
 | `src/save.rs` | 545 | 2 | 11 / 0 | The **interoperability export** — the flat legacy layout |
 | `src/slippy.rs` | 441 | 7 | 12 / 0 | Slippy-map addressing over the LOD pyramid — XYZ, TMS and WMTS paths, the |
 | `src/tiles.rs` | 627 | 6 | 20 / 0 | Region-export encodings — `archive/UNIFIED_TOOL_PLAN.md` milestone E, the |
-| `tests/golden_parity_real_export.rs` | 88 | 0 | 1 / 0 | Golden-parity test against a **real** HTML-app export, not a synthetic |
-| `tests/golden_parity_save_writer.rs` | 126 | 0 | 2 / 0 | The writer, checked against the same **real** HTML-app export |
-| `tests/golden_parity_tiles.rs` | 245 | 0 | 8 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region-export |
-| `tests/legacy_records_import.rs` | 167 | 0 | 3 / 0 | Owner Ruling AU: a legacy flat `.zip` imports its settlements, labels and |
-| `tests/reference_geojson_round_trip.rs` | 236 | 0 | 12 / 0 | Importing the documents the *reference implementation itself* wrote — |
+| `tests/io_it/golden_parity_real_export.rs` | 88 | 0 | 1 / 0 | Golden-parity test against a **real** HTML-app export, not a synthetic |
+| `tests/io_it/golden_parity_save_writer.rs` | 126 | 0 | 2 / 0 | The writer, checked against the same **real** HTML-app export |
+| `tests/io_it/golden_parity_tiles.rs` | 245 | 0 | 8 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region-export |
+| `tests/io_it/legacy_records_import.rs` | 167 | 0 | 3 / 0 | Owner Ruling AU: a legacy flat `.zip` imports its settlements, labels and |
+| `tests/io_it/reference_geojson_round_trip.rs` | 236 | 0 | 12 / 0 | Importing the documents the *reference implementation itself* wrote — |
 
 ### `cartalith-jsmath`
 
@@ -644,13 +644,13 @@ Depends on: `cartalith-vault`. Used by: `cartalith-godot`.
 | `src/tokenize.rs` | 160 | 3 | 4 / 0 | The tokenizer every index and every query goes through (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.6.4). |
 | `src/vault.rs` | 841 | 19 | 8 / 0 | The Vault side of the knowledge base: heading-aware chunks with free contextual headers, |
 | `src/world.rs` | 1199 | 3 | 7 / 0 | The world as documents (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.4.3, milestone RK-1; Ruling DM item |
-| `tests/knowledge_embed.rs` | 139 | 0 | 4 / 0 | RK-10's bars on three real worlds (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.8 RK-10), at the library level: |
-| `tests/knowledge_eval.rs` | 343 | 0 | 13 / 0 | RK-0 and RK-3 on three real generated worlds (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.8, s.8.1). |
-| `tests/knowledge_graph.rs` | 129 | 0 | 3 / 0 | RK-4's graph bars on a hand-built vault and world (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.8 RK-4): |
-| `tests/knowledge_scale.rs` | 132 | 0 | 1 / 2 | RK-3's cold-build and query-latency bars, and owner answer K9's vault-size measurement |
-| `tests/no_network.rs` | 50 | 0 | 3 / 0 | The knowledge crate has no socket (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.1 hard constraints: "zero |
+| `tests/knowledge_it/knowledge_embed.rs` | 139 | 0 | 4 / 0 | RK-10's bars on three real worlds (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.8 RK-10), at the library level: |
+| `tests/knowledge_it/knowledge_eval.rs` | 343 | 0 | 13 / 0 | RK-0 and RK-3 on three real generated worlds (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.8, s.8.1). |
+| `tests/knowledge_it/knowledge_graph.rs` | 129 | 0 | 3 / 0 | RK-4's graph bars on a hand-built vault and world (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.8 RK-4): |
+| `tests/knowledge_it/knowledge_scale.rs` | 132 | 0 | 1 / 2 | RK-3's cold-build and query-latency bars, and owner answer K9's vault-size measurement |
+| `tests/knowledge_it/no_network.rs` | 50 | 0 | 3 / 0 | The knowledge crate has no socket (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.1 hard constraints: "zero |
 
-Ignored harnesses (1): `tests/knowledge_scale.rs::cold_build_and_query_latency_at_2k_5k_10k_notes`.
+Ignored harnesses (1): `tests/knowledge_it/knowledge_scale.rs::cold_build_and_query_latency_at_2k_5k_10k_notes`.
 
 ### `cartalith-llm`
 
@@ -694,14 +694,14 @@ Depends on: `cartalith-vault`. Used by: `cartalith-godot`, `cartalith-llm-loopba
 | `src/stream.rs` | 398 | 12 | 9 / 0 | One streaming reply, fed by whatever moves the bytes (LLM-3). |
 | `src/transport.rs` | 274 | 8 | 3 / 0 | The transport seam, and the mock that stands in for it in every test. |
 | `src/view_actions.rs` | 948 | 12 | 13 / 0 | View and layer actions the model may PROPOSE (`LLM_ASSISTANT_SCOPE.md` s.5b.8 item 12 and |
-| `tests/ac1_static_sources.rs` | 180 | 0 | 3 / 3 | AC-1 (`ASSISTANT_ACTIONS_PROPOSAL.md` s.4): the static half of the action catalogue generator. |
-| `tests/llm1_bars.rs` | 455 | 0 | 20 / 0 | LLM-1 acceptance bars (LLM_ASSISTANT_SCOPE.md s.3), one test per bar. |
-| `tests/llm3_live_fixtures.rs` | 120 | 0 | 3 / 0 | The decoder against streams RECORDED from a real local server (LLM-3). |
-| `tests/llm4_bars.rs` | 178 | 0 | 8 / 0 | LLM-4 acceptance bars (LLM_ASSISTANT_SCOPE.md s.3), one test per bar, over the |
-| `tests/models_wires.rs` | 381 | 0 | 19 / 0 | The model-list layer (`src/models.rs`), over real recorded replies and hostile ones. |
-| `tests/no_network.rs` | 86 | 0 | 2 / 0 | "Zero network use in tests" (LLM-1 bar) and the stronger claim behind it: |
+| `tests/llm_it/ac1_static_sources.rs` | 180 | 0 | 3 / 3 | AC-1 (`ASSISTANT_ACTIONS_PROPOSAL.md` s.4): the static half of the action catalogue generator. |
+| `tests/llm_it/llm1_bars.rs` | 455 | 0 | 20 / 0 | LLM-1 acceptance bars (LLM_ASSISTANT_SCOPE.md s.3), one test per bar. |
+| `tests/llm_it/llm3_live_fixtures.rs` | 120 | 0 | 3 / 0 | The decoder against streams RECORDED from a real local server (LLM-3). |
+| `tests/llm_it/llm4_bars.rs` | 178 | 0 | 8 / 0 | LLM-4 acceptance bars (LLM_ASSISTANT_SCOPE.md s.3), one test per bar, over the |
+| `tests/llm_it/models_wires.rs` | 381 | 0 | 19 / 0 | The model-list layer (`src/models.rs`), over real recorded replies and hostile ones. |
+| `tests/llm_it/no_network.rs` | 86 | 0 | 2 / 0 | "Zero network use in tests" (LLM-1 bar) and the stronger claim behind it: |
 
-Ignored harnesses (1): `tests/ac1_static_sources.rs::regenerate_static_sources`.
+Ignored harnesses (1): `tests/llm_it/ac1_static_sources.rs::regenerate_static_sources`.
 
 ### `cartalith-llm-loopback`
 
@@ -719,8 +719,8 @@ Depends on: nothing in the workspace. Used by: `cartalith-assets`, `cartalith-ci
 | File | Lines | pub fn | tests / ignored | What it is (first `//!` line) |
 |---|---|---|---|---|
 | `src/lib.rs` | 609 | 14 | 13 / 0 | hash/vnoise/fbm/ridged — hand-ported for parity, not `noise-rs` |
-| `tests/golden_parity.rs` | 393 | 0 | 2 / 0 | Golden-parity test for `hash`, `vnoise`, `fbm`, `ridged` (PARITY_TESTING.md). |
-| `tests/golden_parity_periodic.rs` | 331 | 0 | 1 / 0 | Golden-parity test for `pvnoise`, `pfbm`, `pridged` (world-wrap noise variants, PARITY_TESTING.md). |
+| `tests/noise_it/golden_parity.rs` | 393 | 0 | 2 / 0 | Golden-parity test for `hash`, `vnoise`, `fbm`, `ridged` (PARITY_TESTING.md). |
+| `tests/noise_it/golden_parity_periodic.rs` | 331 | 0 | 1 / 0 | Golden-parity test for `pvnoise`, `pfbm`, `pridged` (world-wrap noise variants, PARITY_TESTING.md). |
 
 ### `cartalith-rng`
 
@@ -729,7 +729,7 @@ Depends on: nothing in the workspace. Used by: `cartalith-civ`, `cartalith-erosi
 | File | Lines | pub fn | tests / ignored | What it is (first `//!` line) |
 |---|---|---|---|---|
 | `src/lib.rs` | 108 | 3 | 3 / 0 | mulberry32, ported exactly (PARITY_TESTING.md) |
-| `tests/golden_parity.rs` | 159 | 0 | 1 / 0 | Golden-parity test for `mulberry32` (PARITY_TESTING.md). |
+| `tests/rng_it/golden_parity.rs` | 159 | 0 | 1 / 0 | Golden-parity test for `mulberry32` (PARITY_TESTING.md). |
 
 ### `cartalith-spatial`
 
@@ -750,11 +750,11 @@ Depends on: `cartalith-jsmath`. Used by: `cartalith-engine`, `cartalith-godot`, 
 | `src/region.rs` | 284 | 3 | 12 / 0 | Region selection geometry — `archive/UNIFIED_TOOL_PLAN.md` milestone E, |
 | `src/staleness.rs` | 592 | 18 | 17 / 0 | `StageGraph` — deferred, lazily-evaluated staleness across a pipeline of |
 | `src/stroke.rs` | 1238 | 7 | 16 / 0 | A deterministic, streamable brush-stroke engine: pointer samples in, dabs |
-| `tests/golden_parity_geo.rs` | 320 | 0 | 8 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E2's raster→vector |
-| `tests/golden_parity_measure_poly.rs` | 278 | 0 | 5 / 0 | Golden-parity tests for the Area tool's three polygon primitives: |
-| `tests/golden_parity_paint.rs` | 279 | 0 | 7 / 0 | Golden-parity tests for the Cartography paint brush — |
-| `tests/golden_parity_pyramid.rs` | 126 | 0 | 4 / 0 | Golden-parity tests for the LOD pyramid's addressing — `pyramidDims` |
-| `tests/golden_parity_region.rs` | 89 | 0 | 2 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region |
+| `tests/spatial_it/golden_parity_geo.rs` | 320 | 0 | 8 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E2's raster→vector |
+| `tests/spatial_it/golden_parity_measure_poly.rs` | 278 | 0 | 5 / 0 | Golden-parity tests for the Area tool's three polygon primitives: |
+| `tests/spatial_it/golden_parity_paint.rs` | 279 | 0 | 7 / 0 | Golden-parity tests for the Cartography paint brush — |
+| `tests/spatial_it/golden_parity_pyramid.rs` | 126 | 0 | 4 / 0 | Golden-parity tests for the LOD pyramid's addressing — `pyramidDims` |
+| `tests/spatial_it/golden_parity_region.rs` | 89 | 0 | 2 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region |
 
 ### `cartalith-terrain`
 
@@ -781,29 +781,29 @@ Depends on: `cartalith-jsmath`, `cartalith-noise`, `cartalith-rng`, `cartalith-s
 | `src/vector.rs` | 663 | 3 | 8 / 0 | **EF-6** — the world's linear features as vectors, beyond the rivers |
 | `src/volcano_attr.rs` | 720 | 24 | 10 / 0 | Per-volcano attributes derived from the edifice record (VA-1, |
 | `src/volcano_kinds.rs` | 1290 | 8 | 11 / 0 | VA-6 of `VOLCANO_APPEARANCE_RESEARCH.md`: new volcano kinds, placed only |
-| `tests/golden_parity.rs` | 55 | 0 | 4 / 0 | Golden-parity test for `compute_warp` (fillWarpRows + computeWarpPrep + warpParams, |
-| `tests/golden_parity_age.rs` | 33 | 0 | 3 / 0 | Golden-parity test for build_age_field (PARITY_TESTING.md). |
-| `tests/golden_parity_amplify.rs` | 290 | 0 | 11 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region-export |
-| `tests/golden_parity_assign.rs` | 51 | 0 | 4 / 0 | Golden-parity test for `assign_plates` (JFA Voronoi, PARITY_TESTING.md). |
-| `tests/golden_parity_blur.rs` | 48 | 0 | 4 / 0 | Golden-parity test for `gauss_blur` (three-pass box blur, PARITY_TESTING.md). |
-| `tests/golden_parity_center.rs` | 170 | 0 | 6 / 0 | Golden-parity test for landmass centering (`PARITY_TESTING.md`) — |
-| `tests/golden_parity_fjord.rs` | 172 | 0 | 6 / 0 | Golden-parity test for fjord masking and carving (`PARITY_TESTING.md`) |
-| `tests/golden_parity_flex_hetero_resist.rs` | 59 | 0 | 5 / 0 | Golden-parity test for compute_flexure, compute_heterogeneity, compute_resistance (PARITY_TESTING.md). |
-| `tests/golden_parity_height.rs` | 68 | 0 | 3 / 0 | Golden-parity test for compute_height + normalize_field (PARITY_TESTING.md). |
-| `tests/golden_parity_infer.rs` | 458 | 0 | 8 / 0 | Golden-parity test for the tectonic-inversion pass (`PARITY_TESTING.md`) |
-| `tests/golden_parity_landform.rs` | 208 | 0 | 6 / 0 | Golden-parity test for R5 landform classification |
+| `tests/terrain_it/golden_parity.rs` | 55 | 0 | 4 / 0 | Golden-parity test for `compute_warp` (fillWarpRows + computeWarpPrep + warpParams, |
+| `tests/terrain_it/golden_parity_age.rs` | 33 | 0 | 3 / 0 | Golden-parity test for build_age_field (PARITY_TESTING.md). |
+| `tests/terrain_it/golden_parity_amplify.rs` | 290 | 0 | 11 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region-export |
+| `tests/terrain_it/golden_parity_assign.rs` | 51 | 0 | 4 / 0 | Golden-parity test for `assign_plates` (JFA Voronoi, PARITY_TESTING.md). |
+| `tests/terrain_it/golden_parity_blur.rs` | 48 | 0 | 4 / 0 | Golden-parity test for `gauss_blur` (three-pass box blur, PARITY_TESTING.md). |
+| `tests/terrain_it/golden_parity_center.rs` | 170 | 0 | 6 / 0 | Golden-parity test for landmass centering (`PARITY_TESTING.md`) — |
+| `tests/terrain_it/golden_parity_fjord.rs` | 172 | 0 | 6 / 0 | Golden-parity test for fjord masking and carving (`PARITY_TESTING.md`) |
+| `tests/terrain_it/golden_parity_flex_hetero_resist.rs` | 59 | 0 | 5 / 0 | Golden-parity test for compute_flexure, compute_heterogeneity, compute_resistance (PARITY_TESTING.md). |
+| `tests/terrain_it/golden_parity_height.rs` | 68 | 0 | 3 / 0 | Golden-parity test for compute_height + normalize_field (PARITY_TESTING.md). |
+| `tests/terrain_it/golden_parity_infer.rs` | 458 | 0 | 8 / 0 | Golden-parity test for the tectonic-inversion pass (`PARITY_TESTING.md`) |
+| `tests/terrain_it/golden_parity_landform.rs` | 208 | 0 | 6 / 0 | Golden-parity test for R5 landform classification |
 | `tests/golden_parity_orogeny.rs` | 149 | 0 | 5 / 0 | Golden-parity tests for `build_orogeny_field`/`smooth_orogeny` (T2+T3, |
-| `tests/golden_parity_plate_circular_mean.rs` | 166 | 0 | 2 / 0 | `JS_SEMANTICS_AUDIT.md` §4.4's `-terrain:372`, closed. |
-| `tests/golden_parity_plates.rs` | 81 | 0 | 5 / 0 | Golden-parity test for `build_plates` (PARITY_TESTING.md). Reference HTML |
-| `tests/golden_parity_sculpt.rs` | 669 | 0 | 23 / 0 | Golden-parity tests for the Sculpt editor's landform stamps — |
-| `tests/golden_parity_stress.rs` | 56 | 0 | 3 / 0 | Golden-parity test for `compute_stress` (PARITY_TESTING.md). Reference |
-| `tests/golden_parity_tile_render.rs` | 260 | 0 | 3 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E2's pixel half: |
-| `tests/golden_parity_volc_craters.rs` | 140 | 0 | 5 / 0 | Golden-parity test for stamp_volcanoes_simple and stamp_craters (PARITY_TESTING.md). |
-| `tests/golden_parity_volc_provinces.rs` | 81 | 0 | 1 / 0 | Golden-parity test for `stamp_volcanoes_provinces` (PARITY_TESTING.md). |
+| `tests/terrain_it/golden_parity_plate_circular_mean.rs` | 166 | 0 | 2 / 0 | `JS_SEMANTICS_AUDIT.md` §4.4's `-terrain:372`, closed. |
+| `tests/terrain_it/golden_parity_plates.rs` | 81 | 0 | 5 / 0 | Golden-parity test for `build_plates` (PARITY_TESTING.md). Reference HTML |
+| `tests/terrain_it/golden_parity_sculpt.rs` | 669 | 0 | 23 / 0 | Golden-parity tests for the Sculpt editor's landform stamps — |
+| `tests/terrain_it/golden_parity_stress.rs` | 56 | 0 | 3 / 0 | Golden-parity test for `compute_stress` (PARITY_TESTING.md). Reference |
+| `tests/terrain_it/golden_parity_tile_render.rs` | 260 | 0 | 3 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E2's pixel half: |
+| `tests/terrain_it/golden_parity_volc_craters.rs` | 140 | 0 | 5 / 0 | Golden-parity test for stamp_volcanoes_simple and stamp_craters (PARITY_TESTING.md). |
+| `tests/terrain_it/golden_parity_volc_provinces.rs` | 81 | 0 | 1 / 0 | Golden-parity test for `stamp_volcanoes_provinces` (PARITY_TESTING.md). |
 | `tests/golden_parity_world_structure.rs` | 50 | 0 | 5 / 0 | Golden-parity tests for generate_continentality_field and |
-| `tests/golden_parity_zoom_detail.rs` | 271 | 0 | 7 / 0 | Golden-parity tests for `addZoomDetail` (reference line 10467) — the |
-| `tests/volcano_edifice.rs` | 312 | 0 | 7 / 0 | End-to-end behaviour of `EdificeModel::Morphological` (Lane 3: the volcanic |
-| `tests/volcano_transform_boundaries.rs` | 314 | 0 | 5 / 0 | Volcanoes must not be placed on transform plate margins. |
+| `tests/terrain_it/golden_parity_zoom_detail.rs` | 271 | 0 | 7 / 0 | Golden-parity tests for `addZoomDetail` (reference line 10467) — the |
+| `tests/terrain_it/volcano_edifice.rs` | 312 | 0 | 7 / 0 | End-to-end behaviour of `EdificeModel::Morphological` (Lane 3: the volcanic |
+| `tests/terrain_it/volcano_transform_boundaries.rs` | 314 | 0 | 5 / 0 | Volcanoes must not be placed on transform plate margins. |
 
 ### `cartalith-urban`
 

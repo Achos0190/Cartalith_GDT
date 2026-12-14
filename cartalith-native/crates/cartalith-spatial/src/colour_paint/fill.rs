@@ -24,7 +24,7 @@
 //!
 //! # Provenance
 //!
-//! The algorithm is the prototype in `cartalith-godot/tests/colour_paint_frames.rs`
+//! The algorithm is the prototype in `cartalith-godot/tests/render_it/colour_paint_frames.rs`
 //! (`crater_fill`, `capped_fill`, `ring_around`, `rays`, written 2026-10-18),
 //! moved here and made total: every out-of-range window returns an error, never
 //! a panic or a wrapped index. The constants below are that prototype's

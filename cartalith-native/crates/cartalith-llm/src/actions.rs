@@ -10,7 +10,7 @@
 //! | view verbs | one per layer, the style preset, zoom, the landmark filter | `view.layer.<id>`, `view.style_preset`, `view.zoom_to`, `view.landmark_filter` | [`ViewCatalogue`] (`shell/llm_view.gd::facts`) |
 //! | windows | the curated read-only windows | `window.<id>` | the same view facts |
 //! | menu rows | every runnable `CommandIndex` row | `menu:<ID_ constant, lower-cased>` | [`ShellFacts`] (`shell/llm_actions.gd`) |
-//! | context-card actions | the literal-labelled dotted ids | `civ.start_way` | `data/action_static_sources.json`, scanned from the shell source by `tests/ac1_static_sources.rs` (which also fails when it goes stale) |
+//! | context-card actions | the literal-labelled dotted ids | `civ.start_way` | `data/action_static_sources.json`, scanned from the shell source by `tests/llm_it/ac1_static_sources.rs` (which also fails when it goes stale) |
 //! | map tools | every `arm_tool("...")` literal | `tool.<id>` | the same data file |
 //! | the year cursor | `timeline.set_year` | `timeline.set_year` | [`ShellFacts`] |
 //!
@@ -58,7 +58,7 @@ pub const MAX_PATH_DEPTH: usize = 3;
 /// The longest entry id. A labelled bound above the longest real id (`param:` + a registry key).
 pub const MAX_ID_CHARS: usize = 64;
 
-/// The embedded static scan (context actions and tools). See `tests/ac1_static_sources.rs`.
+/// The embedded static scan (context actions and tools). See `tests/llm_it/ac1_static_sources.rs`.
 pub const STATIC_SOURCES: &str = include_str!("../data/action_static_sources.json");
 
 /// What kind of function an action is (the `kind` filter of `list_actions`).

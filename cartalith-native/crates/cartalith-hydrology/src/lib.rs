@@ -840,7 +840,7 @@ pub fn build_channels_with_threshold(
 /// whose discharge is below the channel threshold, and the channel breaks
 /// mid-lake. Following the accumulation tree cannot break: the receiver's
 /// discharge is at least the donor's. Measured on four generated worlds
-/// (`cartalith-civ/tests/integrated_drainage.rs`): steering by the real
+/// (`cartalith-civ/tests/civ_it/integrated_drainage.rs`): steering by the real
 /// aspect everywhere left 579 / 1 398 / 4 175 / 2 875 channel mouths ending
 /// on dry, non-channel land against 254 / 221 / 361 / 2 197 without the fill,
 /// and the longest main stem only ×1.22 / ×1.10 / ×1.19 / ×1.20; steepest
@@ -1408,7 +1408,7 @@ pub struct River {
     /// accumulated along `compute_flow`'s plain D8 steepest-descent tree, and
     /// the carve pass then moved the field under both. Those are different
     /// trees, so discharge is **not monotone** down a traced run. Measured on
-    /// a real 192x144 world (`cartalith-godot/tests/river_entities.rs`): a run
+    /// a real 192x144 world (`cartalith-godot/tests/godot_it/river_entities.rs`): a run
     /// whose head carries 11.29 and whose mouth carries 3.32. Reporting the
     /// mouth would have shown a trunk as a trickle.
     pub discharge: f32,
@@ -1566,7 +1566,7 @@ pub fn river_entities(
 ///   projection and the flow tree a D8 steepest descent, two different trees,
 ///   so a traced run routinely stops 1.5-12 cells short of where the water
 ///   goes (measured: 111-150 of 900-1140 drawn runs per world, median undrawn
-///   path 5 cells; `tests/river_gap_harness.rs`).
+///   path 5 cells; `tests/params_it/river_gap_harness.rs`).
 /// * **Parallel.** The channel mask is often more than one cell wide, and
 ///   each column traces as its own run beside the others. Runs are visited
 ///   heaviest first -- weight is the largest `flow` over the run's OWN cells,
@@ -1633,7 +1633,7 @@ pub struct RiverDrawPlan {
 
 /// Most cells [`RiverDrawPlan::extension`] walks downhill from a run's end
 /// before giving up on it. A labelled judgement from the measured undrawn
-/// path lengths (`tests/river_gap_harness.rs`, 2048x1311 at 800 km, three
+/// path lengths (`tests/params_it/river_gap_harness.rs`, 2048x1311 at 800 km, three
 /// seeds): 87-94% of loose ends reach the next river or water within 24 cells
 /// (median 5-6), which was the first cap. The ones that did not were
 /// diagnosed one by one (OUTSTANDING_WORK.md "Residual river loose ends after
@@ -1677,7 +1677,7 @@ pub const PARALLEL_GAP_CELLS: f64 = 2.0;
 /// it. **`2.0` is NOT in the paper**: it is a **labelled judgement**, chosen
 /// from a measured (factor, cap) grid after the owner asked in Ruling CA item
 /// 4 for combs to be thinned MORE strongly than the `0.5` pass did
-/// (`cartalith-godot/tests/river_comb_harness.rs`, `river_comb_grid`, four
+/// (`cartalith-godot/tests/params_it/river_comb_harness.rs`, `river_comb_grid`, four
 /// worlds, 2026-10-11). On seed 246371 (512x328, 40 075 km) factor 1.0 -> 2.0
 /// raised the strands removed from 28 to 52 and cut straight order-1 strips
 /// with a parallel neighbour (within 8 cells) from 54 to 39 (unthinned: 78);
@@ -1710,7 +1710,7 @@ pub const COMB_MAX_SPACING_CELLS: f64 = 32.0;
 
 /// The Ruling BW (2026-10-10) comb parameters, `(factor, cap in cells)`,
 /// before Ruling CA item 4 strengthened them. Kept only so
-/// `cartalith-godot/tests/river_comb_harness.rs` can draw the before/after
+/// `cartalith-godot/tests/params_it/river_comb_harness.rs` can draw the before/after
 /// comparison the owner approves on; the app never uses it.
 pub const COMB_RULING_BW: (f64, f64) = (0.5, 24.0);
 
@@ -1761,7 +1761,7 @@ pub fn river_draw_plan(
 /// [`river_draw_plan`] with the comb spacing `(factor, cap in cells)` given
 /// instead of read from [`COMB_SPACING_FACTOR`] / [`COMB_MAX_SPACING_CELLS`].
 /// Exists only so a measurement can compare two strengths on one world
-/// (`cartalith-godot/tests/river_comb_harness.rs`); the app never calls it.
+/// (`cartalith-godot/tests/params_it/river_comb_harness.rs`); the app never calls it.
 #[allow(clippy::too_many_arguments)]
 pub fn river_draw_plan_with_comb(
     rivers: &[River],
@@ -1779,7 +1779,7 @@ pub fn river_draw_plan_with_comb(
 
 /// The plan as it was before comb thinning: only the hug rule
 /// ([`PARALLEL_GAP_CELLS`]). Exists so a measurement can put the two plans of
-/// one world side by side (`cartalith-godot/tests/river_comb_harness.rs`); the
+/// one world side by side (`cartalith-godot/tests/params_it/river_comb_harness.rs`); the
 /// app never calls it.
 #[allow(clippy::too_many_arguments)]
 pub fn river_draw_plan_unthinned(
@@ -3872,14 +3872,6 @@ mod tests {
         assert_eq!(r.recv[4], 6, "V8 picks cell 6; f64::atan2 picks cell 8");
     }
 
-    /// Protects: A trivial canary: if this fails to compile or run, the harness itself is
-    /// broken and every other result in this file is meaningless.
-    #[test]
-    fn crate_compiles_and_tests_run() {
-        // Protects: the crate's test binary itself builds and runs -- a canary so a broken harness reports zero tests rather than a false green, distinct from every functional test below.
-        assert_eq!(2 + 2, 4);
-    }
-
     /// Protects: enforce_river_channels re-applies a stored river floor after a later
     /// pass (deposition) may have raised the terrain back over it -- see that
     /// function's own doc comment for the deposition-refill problem this guards
@@ -4438,7 +4430,7 @@ mod tests {
     // above-sea lake -- a 4-connected priority flood seeded from the map edge
     // and every sub-sea cell, depth > 0.004 -- re-implemented here because
     // this crate cannot see `cartalith-civ`; the civ-side test
-    // (`cartalith-civ/tests/carve_leaves_no_pits.rs`) runs the real classifier.
+    // (`cartalith-civ/tests/civ_it/carve_leaves_no_pits.rs`) runs the real classifier.
 
     /// Sea level shared by every RV-1 fixture below -- an arbitrary mid-range
     /// value; what matters is that every fixture's land sits above it and every
@@ -5568,7 +5560,7 @@ mod tests {
     /// 2026-10-13) show no cycle either, so it cannot see the guard reverted.
     /// It pins acyclicity against a future change to the steering or the
     /// guard; the guard-off positive control is the real world, in
-    /// `cartalith-godot/tests/river_gap_harness.rs`'s `river_gap_bars`
+    /// `cartalith-godot/tests/params_it/river_gap_harness.rs`'s `river_gap_bars`
     /// (seed 71077345: 8 cycle cells with the guard off, 0 with it on).
     #[test]
     fn the_integrated_combined_receiver_tree_has_no_cycle() {

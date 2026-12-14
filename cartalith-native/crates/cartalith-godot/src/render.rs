@@ -226,7 +226,7 @@ use rayon::prelude::*;
 /// **Why here.** ET-C2 puts two stacks on [`TerrainAppearance`] and runs them
 /// inside [`finish_rgb`], so this file has to name the type -- and this file
 /// is `#[path]`-included standalone by some thirty integration targets
-/// (`tests/render_it/color_space.rs`, `tests/layer_stack.rs`, every `golden_parity_*`),
+/// (`tests/render_it/color_space.rs`, `tests/render_it/layer_stack.rs`, every `golden_parity_*`),
 /// none of which declares a crate-root `adjust`. Declaring it here, by
 /// `#[path]` relative to this file's own directory, compiles the one source
 /// file in every one of those targets with no change to any of them.
@@ -1061,7 +1061,7 @@ impl ElevationRamp {
 // and `light * 255.0 / 255.0` is not `light` to the last ulp. The identity is
 // the branch, not the arithmetic.
 //
-// `tests/layer_stack.rs` pins both halves — a digest literal transcribed from
+// `tests/render_it/layer_stack.rs` pins both halves — a digest literal transcribed from
 // the build *before* this existed, and a separate one for the bake path.
 //
 // # What this deliberately is not
@@ -1180,7 +1180,7 @@ impl BlendMode {
         })
     }
 
-    // `pub(crate)` only so `tests/layer_stack.rs` — which `#[path]`-includes
+    // `pub(crate)` only so `tests/render_it/layer_stack.rs` — which `#[path]`-includes
     // this file as a child module of its own crate root — can assert the five
     // formulas against literal expected values rather than against themselves.
     /// `dst` blended with `src` at `a`, per channel, in 0-255 space.
@@ -1240,7 +1240,7 @@ pub struct LayerStack {
 
 impl LayerStack {
     /// The shipped stack — the one arrangement whose render is the image every
-    /// golden fixture and both digest literals in `tests/layer_stack.rs` pin.
+    /// golden fixture and both digest literals in `tests/render_it/layer_stack.rs` pin.
     ///
     /// A `const` rather than a constructed `Default::default()`, because
     /// [`is_default`](Self::is_default) is called once per pixel and must not
@@ -1602,7 +1602,7 @@ pub struct TerrainAppearance {
     /// look, and there is no meaningful value between the two. `true` in
     /// `default()` (the DCC line's behaviour); `false` in
     /// [`Self::js_reference`], which is the v2.11 `ex = state.exag` that
-    /// `tests/golden_parity_tile_biome.rs` pins byte for byte. **At one tile
+    /// `tests/render_it/golden_parity_tile_biome.rs` pins byte for byte. **At one tile
     /// pixel per coarse cell or coarser the two are identical** — the clamp
     /// makes the factor exactly `1` — so the main map, the screen-identity
     /// check and LOD entry are untouched either way.
@@ -1629,7 +1629,7 @@ pub struct TerrainAppearance {
     /// centre keeps its class (the field's clamp, [`SHORE_EPS`]). A `bool`
     /// rather than a strength: a shoreline is where it is, there is nothing
     /// between. `true` in `default()`; `false` in [`Self::js_reference`], whose
-    /// tile lake band `tests/golden_parity_tile_biome.rs` pins to the
+    /// tile lake band `tests/render_it/golden_parity_tile_biome.rs` pins to the
     /// reference's v1.05 rule byte for byte.
     pub smooth_shores: bool,
 
@@ -1681,7 +1681,7 @@ pub struct TerrainAppearance {
     /// grooves the light stream-power pass leaves (3e-4 to 2.8e-3 deep) at
     /// full strength, and that is the visible hatch.
     ///
-    /// **Measured** (`tests/hatch_shade_diag.rs`, seed 483920 at 1024x768,
+    /// **Measured** (`tests/render_it/hatch_shade_diag.rs`, seed 483920 at 1024x768,
     /// ROI x340-500 y620-740, luminance high-pass RMS): 1.586e-2 with this
     /// off, 6.48e-3 with it on (-59%); seed 4242's same statistic over the
     /// same window 1.987e-2 to 7.25e-3. The sharpness guard (mean Sobel of
@@ -2014,7 +2014,7 @@ pub struct TerrainAppearance {
     // `default()` and `js_reference()`, each one behind its own `if` rather
     // than an arithmetic no-op, so the shipped image and the golden-verified
     // reference image are byte-for-byte what they were. `tests/render_it/color_space.rs`'s
-    // `FINISHED_RENDER_FNV1A` and `tests/layer_stack.rs`'s
+    // `FINISHED_RENDER_FNV1A` and `tests/render_it/layer_stack.rs`'s
     // `the_default_stack_renders_the_pre_change_image` are the guards that say
     // so with a digest rather than with an inference.
     /// `state.viz.rockSlope` (reference HTML 7788-7790, "R2 slope-material
@@ -2489,7 +2489,7 @@ pub struct TerrainAppearance {
     /// shader on screen, and since RIM-7 by the deep-zoom tiles and the export
     /// through `river_field::bank_coverage` and [`river_post_rgb`] (the
     /// painted river's post stage) -- never inside [`render_serial`], which
-    /// cannot see it, so `tests/appearance_tiers.rs` lists it as exempt. Must
+    /// cannot see it, so `tests/render_it/appearance_tiers.rs` lists it as exempt. Must
     /// never move a generated value.
     pub river_bank: f64,
     /// **RR-2 (Ruling ES item 2, "Yes, subtle"): how turbid a river reads**,
@@ -4033,7 +4033,7 @@ fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
 /// resolution, flatten the bathymetry into broad shelf/deep/abyss zones.
 ///
 /// `pub(crate)` rather than private (`SCULPT_LIVE_SCOPE.md` milestone L0):
-/// the L0 timing harness (`tests/sculpt_live_l0_bench.rs`) needs to call
+/// the L0 timing harness (`tests/render_it/sculpt_live_l0_bench.rs`) needs to call
 /// this, `build_ao` and `build_hydro_wetness` in isolation to break down
 /// `with_appearance`'s cost -- the whole point of L0 is measuring whether
 /// these three precomputes really dominate rather than inferring it from
@@ -4063,7 +4063,7 @@ fn blur_once(src: &[f32], gw: usize, gh: usize, rad: i64, world: bool) -> Vec<f3
 }
 
 /// Box radius of each [`relief_lowpass`] pass, in cells. **A labelled
-/// judgement from a measurement** (`tests/hatch_shade_diag.rs`, seed 483920
+/// judgement from a measurement** (`tests/render_it/hatch_shade_diag.rs`, seed 483920
 /// ROI luminance high-pass RMS, baseline 1.586e-2): radius 1 x 1 pass gave
 /// 9.35e-3 (curvature alone), radius 1 x 2 passes 8.87e-3 (curvature) and
 /// 6.48e-3 (curvature and AO), radius 2 x 1 pass 6.40e-3 and radius 1 x 3
@@ -5726,7 +5726,7 @@ impl<'a> RenderCtx<'a> {
     /// layer is not exactly `gw x gh`, so a layer built for another grid cannot
     /// index past it. The app composites its river colour field per pixel
     /// instead (`cell_color_river`), so this is the tests' way in
-    /// (`tests/appearance_tiers.rs`); it must never be attached on a golden or
+    /// (`tests/render_it/appearance_tiers.rs`); it must never be attached on a golden or
     /// export path.
     #[allow(dead_code)]
     pub fn with_river_layer(mut self, layer: &'a RiverLayer) -> Self {
@@ -6649,7 +6649,7 @@ pub(crate) fn apply_ice_cover(mut w: Weights, glacier: f64, slope: f64) -> (Weig
 /// `js_reference()` (where `ice_strength` is `0.0`, so `ice` is always `0.0`)
 /// bit-identical to the renderer before this milestone.
 ///
-/// `pub(crate)` so `tests/lod_d4_ice_and_snow.rs`'s
+/// `pub(crate)` so `tests/render_it/lod_d4_ice_and_snow.rs`'s
 /// `the_ice_sheen_constant_is_pinned` can pin [`ICE_SHEEN`] against an
 /// independently-computed ratio. Mutation-tested 2026-09-21: without that
 /// test, setting `ICE_SHEEN` to `0.0` SURVIVED the whole suite.
@@ -6692,7 +6692,7 @@ fn wetland_col(a: &TerrainAppearance, t: f64, mangrove: bool, tt: f64) -> Rgb {
 
 /// `materialWeights` (7655-7707) — the six material fractions, Σ=1.
 ///
-/// `pub(crate)` so `tests/lod_d4_ice_and_snow.rs` can assert that LOD-D4's
+/// `pub(crate)` so `tests/render_it/lod_d4_ice_and_snow.rs` can assert that LOD-D4's
 /// ice cover preserves that Σ rather than taking the two lines that do it on
 /// trust — the same visibility, for the same reason, as [`geo_exposure`].
 pub(crate) struct Weights {
@@ -9732,7 +9732,7 @@ pub fn local_contrast_rows<'a>(a: &'a TerrainAppearance, rgb: &[u8], gw: usize, 
 /// also runs ET-C2's adjustment stacks. This one has no water decision to
 /// weight them by, so it runs **no adjustment stack** (`layers` `None`) and
 /// is the pre-ET-C2 chain exactly -- which is what the test targets that pin
-/// digests through it (`tests/render_it/color_space.rs`, `tests/layer_stack.rs`) need.
+/// digests through it (`tests/render_it/color_space.rs`, `tests/render_it/layer_stack.rs`) need.
 #[allow(dead_code)]
 pub fn finish_raster(a: &TerrainAppearance, rgb: &mut [u8], gw: usize, gh: usize, world: bool, influence: &[f32], space: ColorSpace) {
     let lc = local_contrast_rows(a, rgb, gw, gh, 0, gh, world);
@@ -12387,7 +12387,7 @@ fn channel_tint(a: &TerrainAppearance, c: (f64, f64, f64), t: f64, gx: f64, gy: 
 //    gradient is therefore about `ms` times stronger than the map's at the
 //    same ground scale. `MISTAKES.md`: *"The reference's errors are part of
 //    the contract"*, so it is transcribed as written and measured rather than
-//    quietly corrected; `tests/golden_parity_tile_biome.rs` attributes the screen-identity
+//    quietly corrected; `tests/render_it/golden_parity_tile_biome.rs` attributes the screen-identity
 //    residual to it by holding the term equal on both sides.
 //
 //    **Not to be confused with the DCC line's v2.25 `tileShadeExag`**, which
@@ -12615,7 +12615,7 @@ impl TileCryo {
 /// so a tile whose `bounds` is `(0, 0, gw - 1, gh - 1)` at `W = gw`, `H = gh`
 /// samples exactly the integer cells `0 ..= gw-1`. That is the reference's own
 /// convention (`cx = bounds.w / max(1, W - 1)`), and it is what makes the
-/// screen-identity check in `tests/golden_parity_tile_biome.rs` expressible at all.
+/// screen-identity check in `tests/render_it/golden_parity_tile_biome.rs` expressible at all.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TileBounds {
     pub x: f64,
@@ -13003,7 +13003,7 @@ impl<'a> TileFields<'a> {
     /// substitute: the band is a property of the *finished colour*, not of the
     /// height field. Pass `None` (or a wrong-length buffer) and the stage is
     /// off for tiles, which is honest rather than approximate — the tile then
-    /// differs from the screen by exactly that stage, and `tests/golden_parity_tile_biome.rs`
+    /// differs from the screen by exactly that stage, and `tests/render_it/golden_parity_tile_biome.rs`
     /// measures it.
     #[allow(dead_code)]
     pub fn new(ctx: &RenderCtx, grid_rgb: Option<&[u8]>) -> TileFields<'static> {
@@ -13241,7 +13241,7 @@ impl<'a> TileFields<'a> {
 /// in tile pixels, before its floor of `2`.
 ///
 /// Named so it can be mutated: it is one of the three free constants this tile
-/// path introduces. Both goldens in `tests/golden_parity_tile_biome.rs` turn
+/// path introduces. Both goldens in `tests/render_it/golden_parity_tile_biome.rs` turn
 /// red when it moves (mutation-tested 64.0 -> 8.0, killed by both).
 const MESO_STEP_DIV: f64 = 64.0;
 
@@ -13267,7 +13267,7 @@ const LAKE_FLAT_EPS: f64 = 0.004;
 ///
 /// # Why this carries `#[allow(dead_code)]`
 ///
-/// Its only callers are `tests/lod_d4_ice_and_snow.rs` (checked present
+/// Its only callers are `tests/render_it/lod_d4_ice_and_snow.rs` (checked present
 /// 2026-09-21) — the harness that measures the scope's four acceptance bars,
 /// and `the_metrics_agree_with_the_picture`, which holds it to the same
 /// answer the renderer gives. A test is not part of the lib build, so the
@@ -13519,7 +13519,7 @@ pub fn add_tile_furrows_scaled(ctx: &RenderCtx, data: &mut [f32], w: usize, h: u
 
 /// **The amplify options a deep-zoom tile is synthesised with** -- the one
 /// place `lod_bridge::tile_heights`, `info_tile.rs` and the zoom-ladder
-/// harness (`tests/zoom_detail_ladder.rs`) get them from, so the drawn
+/// harness (`tests/render_it/zoom_detail_ladder.rs`) get them from, so the drawn
 /// terrain, the info views over it and the measurement cannot disagree.
 ///
 /// `seed` is the world's, `sea` the context's, `z_base` the caller's tile-size
@@ -13573,7 +13573,7 @@ pub(crate) fn coarse_grad_f(ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64) {
 /// The scale at which [`micro_relief_tone`] reaches `tanh(1)`, about three
 /// quarters of its range, in the units of its normalised curvature. A
 /// labelled judgement from a sweep on the 2026-10-18 Rust ladder
-/// (`tests/zoom_detail_ladder.rs`, Natural Vibrant, seeds 24601, 314159 and
+/// (`tests/render_it/zoom_detail_ladder.rs`, Natural Vibrant, seeds 24601, 314159 and
 /// 71077345, frames looked at) with the one-pixel stencil the tile loop uses:
 /// at `0.02` (and at a wider stencil) the tone saturates into a
 /// salt-and-pepper speckle at x64; at `0.08` the forest crops' gain over x4
@@ -13834,7 +13834,7 @@ pub const ROCK_TERRACE_FADE_OUT_PX: (f64, f64) = (40.0, 120.0);
 /// crests (bornhardts and tors, Twidale 1982, *Granite Landforms*); crests are
 /// where the ground is steep. The degree values are a **labelled judgement**
 /// set on the 2026-10-18 slope percentiles of granite land
-/// (`tests/gf6_rock_ladder.rs` prints them) and frames: ridging every granite
+/// (`tests/render_it/gf6_rock_ladder.rs` prints them) and frames: ridging every granite
 /// cell drew a closed crease network over 55-75 % of the land.
 pub const ROCK_RIDGE_SLOPE_DEG: (f64, f64) = (4.0, 12.0);
 /// The largest share of the step function the terrace takes (`< 1`, so the
@@ -14888,7 +14888,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
             // against. `build_color_texture` truncates instead, so a tile and
             // the screen can land one level apart on the same colour; that is
             // the whole of the quantization difference and it is measured in
-            // `tests/golden_parity_tile_biome.rs`.
+            // `tests/render_it/golden_parity_tile_biome.rs`.
             let o = x * 3;
             out[o] = cartalith_jsmath::u8_clamped(cr);
             out[o + 1] = cartalith_jsmath::u8_clamped(cg);

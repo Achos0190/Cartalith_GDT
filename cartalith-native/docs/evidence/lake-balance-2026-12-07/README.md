@@ -3,8 +3,8 @@
 Row: `OUTSTANDING_WORK.md` (Rivers) "Lake balance: the owner's 51203 window not re-measured; removed share 93/65/65 %
 vs harness 74-90 % unexplained; never looked at windowed". Symbols opened: `cartalith_civ::lake_balance::lake_pools`,
 `apply_lake_balance`, `RUNOFF_SHARE` (0.58), `render::water_bodies_floored_balanced`, the harnesses
-`tests/lake_balance_harness.rs`, `lake_balance_generation.rs`, `lake_runoff_measurement.rs`,
-`river_basin_routing_measurement.rs`, and the new `tests/lake_removed_share_measurement.rs`.
+`tests/params_it/lake_balance_harness.rs`, `lake_balance_generation.rs`, `lake_runoff_measurement.rs`,
+`river_basin_routing_measurement.rs`, and the new `tests/params_it/lake_removed_share_measurement.rs`.
 
 ## Where the figures came from
 
@@ -68,10 +68,10 @@ the world is the same one New World makes from the dump, so it is not a lake def
 ## Commands
 
 ```text
-cargo test --release -p cartalith-godot --test lake_removed_share_measurement -- --ignored --nocapture --test-threads=1
+cargo test --release -p cartalith-godot --test params_it lake_removed_share_measurement:: -- --ignored --nocapture --test-threads=1
 LRS_BASIN=0 ... (the 2026-11-12 rules)    LRS_GPU=1 LRS_POOLS=1 LRS_CONFIGS=o51203 ... (the app's 51203, per-pool lines)
 run_arm.sh TAG "k=v,..." --zooms 4,16 --center X,Y     (windowed, under C:/cw/.win_lock)
-cargo test --release -p cartalith-godot --test lake_balance_harness -- --ignored --nocapture --test-threads=1
+cargo test --release -p cartalith-godot --test params_it lake_balance_harness:: -- --ignored --nocapture --test-threads=1
 ```
 The reproduced harness (today, share 1.0, basin routing on): 246371 248 lakes (67 860 cells) to 261 (52 219, -23 %);
 483920 59 to 77 (+77 % cells); 912345 15 to 37 (+55 %).

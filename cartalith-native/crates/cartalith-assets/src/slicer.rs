@@ -28,7 +28,7 @@
 //!
 //! # Golden-verified
 //!
-//! `tests/golden_parity_slicer.rs` carries a Node `vm` extraction of
+//! `tests/assets_it/golden_parity_slicer.rs` carries a Node `vm` extraction of
 //! `computeCells`, `cropCell`'s source-rect rounding, `isBlank` and
 //! `applyChroma`, lifted straight out of the frozen HTML by line range
 //! (27465-27870, the whole object literal — it executes no DOM at definition

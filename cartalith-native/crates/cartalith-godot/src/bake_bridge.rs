@@ -294,7 +294,7 @@ pub struct BakeEstimate {
 /// `(gw-1)/2^z × (gh-1)/2^z`, whose aspect is `(gw-1)/(gh-1)` regardless of
 /// `z`. So the pyramid's height storage is simply `tiles × tw × th × 4`.
 ///
-/// Checked against a real bake (`cartalith-engine/tests/bake_real_world.rs`; the figures here are cited from it, not re-measured) rather than trusting
+/// Checked against a real bake (`cartalith-engine/tests/engine_it/bake_real_world.rs`; the figures here are cited from it, not re-measured) rather than trusting
 /// it: 2048×1311 at 1024 px, depth 3 — 85 chunks, predicted 217.6 MiB of
 /// `rg16`, actual on-disk total 233.7 MiB including the PNGs. Depth 5 at the
 /// same settings would be 1365 chunks and roughly **3.7 GiB**, which is
@@ -341,7 +341,7 @@ pub fn bake_estimate(
 /// See [`bake_estimate`]: PNG bytes as a fraction of `rg16` bytes, measured
 /// on a real 2048×1311 bake rather than assumed.
 /// A cited figure (263 KiB of PNG per 2.56 MiB of `rg16` per chunk, from
-/// `cartalith-engine/tests/bake_real_world.rs`), rounded to a flat 10% as a
+/// `cartalith-engine/tests/engine_it/bake_real_world.rs`), rounded to a flat 10% as a
 /// labelled judgement; not re-measured by this comment.
 pub const PNG_SHARE: f64 = 0.10;
 

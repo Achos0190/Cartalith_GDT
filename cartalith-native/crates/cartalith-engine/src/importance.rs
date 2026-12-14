@@ -21,7 +21,7 @@
 //! # What is fitted, and what is deliberately not
 //!
 //! The *geometric* terms ([`FEATURE_NAMES`]) predict how much new structure a
-//! deeper level adds; the harness `crates/cartalith-civ/tests/ef9_refinement_gain.rs`
+//! deeper level adds; the harness `crates/cartalith-civ/tests/civ_it/ef9_refinement_gain.rs`
 //! fits them (see [`FITTED_WEIGHTS`] for the exact command, seeds and the
 //! held-out score). **Settlement and road terms are not fitted**: EF-9.0
 //! measured Spearman rho 0.015 (settlements) and 0.11 (way length) against
@@ -500,7 +500,7 @@ pub fn policy_rank(p: &PolicyInputs) -> Option<u8> {
 /// cannot be named here (`cartalith-civ` depends on this crate).
 ///
 /// [`Self::inputs`] aggregates them over a tile's [`footprint_cells`] with
-/// EF-9.0's own definitions (`crates/cartalith-civ/tests/ef9_refinement_gain.rs`,
+/// EF-9.0's own definitions (`crates/cartalith-civ/tests/civ_it/ef9_refinement_gain.rs`,
 /// `WorldInputs::features`): the settlement count is the settlements whose cell
 /// lies in the inclusive footprint, and the way length is the summed length of
 /// every segment clipped to the footprint's box `[x0, x1 + 1] x [y0, y1 + 1]`
@@ -548,7 +548,7 @@ impl PolicyField {
 
 /// Length of segment `p -> q` inside the axis-aligned box `[x0, x1] x [y0, y1]`
 /// (Liang-Barsky); `0` when outside or degenerate. Copied verbatim from EF-9.0's
-/// harness (`crates/cartalith-civ/tests/ef9_refinement_gain.rs`,
+/// harness (`crates/cartalith-civ/tests/civ_it/ef9_refinement_gain.rs`,
 /// `clipped_length`) so the live policy term measures roads exactly as the
 /// measurement did. `f64::hypot` as there: this is an order key, not a value
 /// compared against the JS reference, so `js_hypot` is not required.
@@ -617,7 +617,7 @@ pub fn synthesis_order(scores: &[Option<f64>], ranks: &[Option<u8>]) -> Vec<usiz
 /// judgement; the run that produced it is reproducible with
 ///
 /// ```text
-/// cargo test --release -p cartalith-civ --test ef9_refinement_gain -- --ignored --nocapture ef9_1_importance_fit
+/// cargo test --release -p cartalith-civ --test civ_it -- --ignored --nocapture ef9_refinement_gain::ef9_1_importance_fit
 /// ```
 ///
 /// (seeds `483920, 24601, 71077345`; grids `2048x1311` and `512x384`; tile

@@ -11,7 +11,7 @@
 //!   shrink, and a carve-on world is deterministic.
 //!
 //! Identity against a build without the switch (HEAD) cannot be asserted in
-//! one binary; it is the hash printout of `cartalith-civ/tests/gf6_carve.rs`
+//! one binary; it is the hash printout of `cartalith-civ/tests/civ_it/gf6_carve.rs`
 //! `gf6_carve_identity_hashes`, compared across two builds and recorded in
 //! `GEOLOGY_FIRST_SCOPE.md` §7 "GF-6 measured: the carve half". `ω` itself is
 //! pinned on literal fixtures in `cartalith-erosion/src/carve_width.rs`.

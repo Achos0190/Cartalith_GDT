@@ -903,13 +903,13 @@ mod tests {
     use crate::render::{ColorSpace, ExportRivers};
     use crate::river_stroke::{DrawnRun, RiverGeometry};
 
-    /// `tests/export_stream.rs`' 61 × 43 closed-form world, plus a tectonic
+    /// `tests/render_it/export_stream.rs`' 61 × 43 closed-form world, plus a tectonic
     /// substrate (so a lithology exists), a river flag and a paint grid — every
     /// attachment `export_render_with` can make except a pack.
     const GW: usize = 61;
     // Second half of the 61 x 43 fixture size (see `GW`); same source.
     const GH: usize = 43;
-    // Sea level copied from `tests/export_stream.rs` (`const SEA`), so the
+    // Sea level copied from `tests/render_it/export_stream.rs` (`const SEA`), so the
     // fixture's water/land split matches the one that file pins.
     const SEA: f64 = 0.42;
     // Map width in km: a labelled judgement, chosen so the SDF river thresholds

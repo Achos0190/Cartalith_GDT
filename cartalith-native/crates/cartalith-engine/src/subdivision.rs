@@ -86,7 +86,7 @@ use cartalith_spatial::pyramid::{chunk_children, pyramid_tile_bounds, ChunkId};
 /// Percentage of a view's *scored* tiles that may be promoted: **25**.
 ///
 /// **Source: EF-9.0's working point, not a fitted optimum.** The harness
-/// (`crates/cartalith-civ/tests/ef9_refinement_gain.rs`) and EF-9.1's fit are
+/// (`crates/cartalith-civ/tests/civ_it/ef9_refinement_gain.rs`) and EF-9.1's fit are
 /// both scored at the 25 % budget (Q3's gate), which is where the measured
 /// capture (fit 0.579 held out against today's centre-first 0.232) was
 /// recorded. Why a fraction at all, when `budget` already caps the count:
@@ -333,7 +333,7 @@ pub struct Selection {
 ///
 /// This is `viewport_host.gd::_nearest_tiles` at a single level, where the
 /// `prefer` group is constant and the `f` factor is 1. It is the *one*
-/// definition: EF-9.0's harness (`crates/cartalith-civ/tests/ef9_refinement_gain.rs`)
+/// definition: EF-9.0's harness (`crates/cartalith-civ/tests/civ_it/ef9_refinement_gain.rs`)
 /// calls it through [`centre_distance_order`] rather than keeping a copy.
 /// Godot's `sort_custom` is not guaranteed stable, so tie order in the shell is
 /// unspecified; the input-order tie-break here is the deterministic reading.

@@ -601,7 +601,7 @@ tools.rs:973`, `cartalith-godot/src/civ_tools_bridge.rs:345`) calls
 `PaintStamp::ungated` and never `with_falloff`, so it is untouched by this
 entry and stays a hard disc forever, by construction rather than by a
 separate check. Every pre-existing golden/regression test for the hard-disc
-case — `cartalith-spatial/tests/golden_parity_paint.rs`'s 7 cases (checked
+case — `cartalith-spatial/tests/spatial_it/golden_parity_paint.rs`'s 7 cases (checked
 against the reference's own `_paintAt`), `cartalith-civ`'s territory-brush
 suite, and every hard-disc test already in `paint.rs`'s own module — passed
 unchanged; none needed touching.

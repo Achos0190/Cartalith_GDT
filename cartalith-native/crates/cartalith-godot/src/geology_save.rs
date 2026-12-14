@@ -33,7 +33,7 @@
 //! older build's re-save leaves): `Err(reason)`, and the caller keeps
 //! `Restored` and reports the reason. Never a partial column.
 //!
-//! Free of `godot`, so `tests/project_round_trip.rs` includes it by path.
+//! Free of `godot`, so `tests/params_it/project_round_trip.rs` includes it by path.
 
 use cartalith_engine::{Geology, WorldState};
 use cartalith_io::{ProjectData, ProjectWrite, Raster};

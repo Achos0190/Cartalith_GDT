@@ -32,12 +32,12 @@ Evidence only. This file claims no status: `cartalith-native/docs/STATUS.md` hol
 
 ## How it was measured
 
-`crates/cartalith-godot/tests/iq_snowline_gully.rs`, an ignored test that asserts nothing. It generates the owner's
+`crates/cartalith-godot/tests/render_it/iq_snowline_gully.rs`, an ignored test that asserts nothing. It generates the owner's
 world (seed 810621, 2 048 x 1 024, 40 075 km, 36 plates as New World's Classic count writes) and an 800 km region at
 the same seed (2 048 x 1 311, 14 plates) with `params::defaults()` on the CPU path, in four arms: `app` (both on),
 `ela_off`, `gully_off` and `both_off` (the app before the ruling). Run:
 
-`IQ_OUT=<dir> cargo test --release -p cartalith-godot --test iq_snowline_gully -- --ignored --nocapture`
+`IQ_OUT=<dir> cargo test --release -p cartalith-godot --test render_it iq_snowline_gully:: -- --ignored --nocapture`
 
 - **Glaciated share**: the glacial kernel's own gate (`h >= snowline` and `T < 0`) on the final field, with the
   arm's own snowline; on land, by cells and weighted by cos(latitude); and on orogen-belt cells

@@ -28,7 +28,7 @@
 /// generator, so it must reproduce the JS closure's output bit-for-bit — see
 /// the module doc above for why a different (even "better") PRNG would be
 /// wrong here. Must never be swapped for `rand`'s `SmallRng` or any other
-/// generator: golden tests in `tests/golden_parity.rs` pin this exact stream.
+/// generator: golden tests in `tests/rng_it/golden_parity.rs` pin this exact stream.
 pub struct Mulberry32 {
     state: u32,
 }
@@ -61,18 +61,10 @@ impl Mulberry32 {
 
 /// Unit tests for `Mulberry32`'s Rust-only behaviour (state save/restore,
 /// determinism). Bit-for-bit agreement with the JS engine's own output is
-/// tested separately in `tests/golden_parity.rs`, not here.
+/// tested separately in `tests/rng_it/golden_parity.rs`, not here.
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    /// Sanity check that the crate builds and its test harness runs at all.
-    #[test]
-    fn crate_compiles_and_tests_run() {
-        // Protects: nothing behavioural -- a canary that fails loudly if the
-        // crate or its test harness stops compiling/running altogether.
-        assert_eq!(2 + 2, 4);
-    }
 
     /// A stream reconstructed from a saved `state()` word continues exactly
     /// where the original left off.

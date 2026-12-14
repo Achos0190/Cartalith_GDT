@@ -6,7 +6,7 @@
 //! file, ever.** This module is the pure half: the [`KeyStore`] trait (the
 //! Windows Credential Manager implementation lives in `cartalith-godot`, the
 //! only crate allowed a platform dependency, because this crate is held to one
-//! dependency by `tests/no_network.rs`), the resolution order, and the
+//! dependency by `tests/llm_it/no_network.rs`), the resolution order, and the
 //! [`KeyState`] vocabulary the settings screen turns into a named reason.
 //!
 //! MUST NEVER: write a key to a file or to anything but a [`KeyStore`], fall

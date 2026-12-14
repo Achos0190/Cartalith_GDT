@@ -83,7 +83,7 @@
 //!   manifest.
 //! - **Warnings are data, not errors.** They are ordered, and their order is
 //!   golden-verified against the reference
-//!   (`tests/golden_parity_pack_manifest.rs`); a UI reports the count and lets
+//!   (`tests/assets_it/golden_parity_pack_manifest.rs`); a UI reports the count and lets
 //!   the import proceed.
 //!
 //! ## Not in this crate

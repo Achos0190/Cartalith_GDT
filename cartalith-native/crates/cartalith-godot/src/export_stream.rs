@@ -35,10 +35,10 @@
 //! re-cut from the band stream, and the JPEG encoder asks for one row at a
 //! time ([`JpegRows`]) and cuts its own 8-row MCU rows from them, so a band
 //! need not be a multiple of 8 rows. So one export yields the same file bytes at
-//! every band plan — `tests/export_stream.rs` asserts that, not only that the
+//! every band plan — `tests/render_it/export_stream.rs` asserts that, not only that the
 //! pixels decode back.
 //!
-//! Compiled standalone by `tests/export_stream.rs` through the same `#[path]`
+//! Compiled standalone by `tests/render_it/export_stream.rs` through the same `#[path]`
 //! trick `tests/render_it/export_bands.rs` uses; `crate::render` resolves to that test's
 //! own `mod render` there.
 #![allow(dead_code)]
@@ -80,7 +80,7 @@ const D65: moxcms::XyY = moxcms::XyY { x: 0.3127, y: 0.3290, yb: 1.0 };
 /// Built from `moxcms::ColorProfile::new_display_p3()` (its sRGB-shaped
 /// parametric transfer curve on all three channels, its description and
 /// copyright tags), with **three corrections**, each found by parsing the
-/// profile back in `tests/export_stream.rs` and each needed so the profile
+/// profile back in `tests/render_it/export_stream.rs` and each needed so the profile
 /// describes exactly the space `render::SRGB_TO_P3` re-encodes into (P3
 /// primaries `.68/.32 .265/.69 .15/.06` on D65 `.3127/.3290`, sRGB's transfer
 /// function -- that constant's own doc):
@@ -489,7 +489,7 @@ fn write_png<W: Write>(out: W, w: u32, h: u32, space: ColorSpace, bands: &mut dy
 ///   crate's own default is 4:2:0 below quality 90; a map's routes, borders,
 ///   label text and pins are 1-2 px coloured lines, and 4:2:0 stores one
 ///   chroma sample per 2 x 2 pixels, so a 1 px red route over green land is
-///   averaged with its neighbours' hue. `tests/export_stream.rs`
+///   averaged with its neighbours' hue. `tests/render_it/export_stream.rs`
 ///   (`jpeg_444_keeps_a_one_pixel_coloured_line`) measures the difference on
 ///   such a line rather than leaving this as an argument.
 /// - **Quality** as given (`StreamFormat::Jpeg`), default
@@ -769,7 +769,7 @@ fn write_bigtiff<W: Write + Seek>(out: W, w: usize, w32: u32, h32: u32, bands: &
 
 /// ET-E1's test helpers: a PNG chunk walker (lengths, types, CRCs, `IEND`
 /// last) and the Display P3 profile check, shared by `export_raster.rs`'s and
-/// `export_session.rs`'s unit tests and `tests/export_stream.rs`. Written
+/// `export_session.rs`'s unit tests and `tests/render_it/export_stream.rs`. Written
 /// against the PNG and ICC layouts, not against the writers above.
 #[cfg(test)]
 pub(crate) mod png_chunks {

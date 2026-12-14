@@ -55,7 +55,7 @@
 //! cannot execute there. `finalizePackTexture` and `fitToBottom` are the two
 //! functions in this milestone's scope that touch *no* DOM API at all — pure
 //! arithmetic over plain numbers/arrays — so those two, and only those two,
-//! are golden-verified in `tests/golden_parity_raster.rs`, the same way as
+//! are golden-verified in `tests/assets_it/golden_parity_raster.rs`, the same way as
 //! every earlier milestone.
 
 use crate::library::ItemTransform;
@@ -377,7 +377,7 @@ fn thumbnail_32(img: &DecodedImage) -> Vec<u8> {
 /// size)` (line 26769), applied on intake to every `anchor:'bottom'` family
 /// (feature icons only). Mutates `panY`; leaves `panX`/`scale` untouched.
 ///
-/// Golden-verified in `tests/golden_parity_raster.rs` (pure arithmetic, no
+/// Golden-verified in `tests/assets_it/golden_parity_raster.rs` (pure arithmetic, no
 /// DOM — see the module docs on why this one qualifies and `item_hash` does
 /// not).
 pub fn fit_to_bottom(transform: &mut ItemTransform, w: u32, h: u32, size: u32) {
@@ -545,7 +545,7 @@ pub fn render_item_with(img: &DecodedImage, transform: &ItemTransform, size: u32
 /// families would be wrong. Consuming this in the renderer is milestone 7's
 /// job; this is only the arithmetic.
 ///
-/// Golden-verified in `tests/golden_parity_raster.rs` (pure arithmetic, no
+/// Golden-verified in `tests/assets_it/golden_parity_raster.rs` (pure arithmetic, no
 /// DOM).
 pub fn finalize_pack_texture_inv_mean(w: u32, h: u32, rgba: &[u8]) -> [f64; 3] {
     let n = u64::from(w) * u64::from(h);

@@ -1646,7 +1646,7 @@ mod tests {
     /// synthesised here rather than captured: what these tests assert is this
     /// module's own contract (sizes, addressing, determinism, the storage
     /// round trip, detail against depth), and the *colour* is
-    /// `tests/golden_parity_tile_biome.rs`'s job, against the real reference.
+    /// `tests/render_it/golden_parity_tile_biome.rs`'s job, against the real reference.
     ///
     /// The climate is a north-south temperature ramp crossed with an
     /// east-west moisture one, so a tile of any size spans several biomes —

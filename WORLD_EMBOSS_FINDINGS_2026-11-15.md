@@ -197,7 +197,7 @@ and title fonts, not the terrain raster.
 All of it is **render-only**: tile synthesis, tile colour, and the LOD level choice. It does not change
 generation, world data, saves or any JS golden. It is an app-side re-baseline of Ruling CI's tile law under
 `DECISIONS.md` §7p, and it needs an owner ruling, as Ruling CI did. Tile and look fingerprints move;
-`tests/zoom_detail_ladder.rs`, the `lod_bridge` octave-ratio tests and EF-0's `sample_elevation` (it shares
+`tests/render_it/zoom_detail_ladder.rs`, the `lod_bridge` octave-ratio tests and EF-0's `sample_elevation` (it shares
 `km_zoom_detail_sum`, so displayed elevations at deep zoom move) re-baseline.
 
 **F1. Relief-relative amplitude** (`KmZoomDetail`, `km_zoom_detail_sum`, `km_relief_taper`). Keep the km

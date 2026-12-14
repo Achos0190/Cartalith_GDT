@@ -101,7 +101,7 @@
  * row is the one that cost a rewrite: see LARGE's own comment below.
  *
  * Usage:  node tools/um_block2_capture.js \
- *           > ../crates/cartalith-civ/tests/golden_parity_urban_adapter.rs
+ *           > ../crates/cartalith-civ/tests/civ_it/golden_parity_urban_adapter.rs
  * Prints the generated Rust on stdout; diagnostics go to stderr.
  * The frozen reference is READ ONLY here and is never written.
  */

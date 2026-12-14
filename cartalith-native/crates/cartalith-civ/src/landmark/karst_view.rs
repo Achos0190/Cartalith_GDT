@@ -13,14 +13,14 @@
 //!   (`karst_dissolution`, the engine's `k_k` and τ) **replayed on the
 //!   finished surface and rainfall**, in metres per cell. A cave's domain is
 //!   where this is above zero: soluble rock the karst model dissolves. It is
-//!   the same replay GF-5's B5 measured (`cartalith-godot/tests/gf5_karst.rs`),
+//!   the same replay GF-5's B5 measured (`cartalith-godot/tests/params_it/gf5_karst.rs`),
 //!   because the pass's own input surface, inside `generate_terrain` after
 //!   the threshold hillslope, is not observable from a `WorldState`. So it
 //!   reads where the pass acts on the world **as finished** (later stages,
 //!   such as the river carve and the post-carve climate refresh, have moved
 //!   the surface and the rain since), not a record of what the pass did. The
 //!   measured agreement between the two is in `GEOLOGY_FIRST_SCOPE.md` §7
-//!   "GF-6 measured" (`tests/gf6_karst_landmarks.rs`).
+//!   "GF-6 measured" (`tests/civ_it/gf6_karst_landmarks.rs`).
 //! - [`KarstView::spring_line`]: `spring_line_potential` itself, on the
 //!   finished surface.
 //!

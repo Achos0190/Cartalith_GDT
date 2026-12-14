@@ -1,0 +1,14 @@
+# ripgrep / Grep-tool ignore file (Ruling KH, extended 2026-12-14; TEST_SUITE_PRUNING_STUDY.md P5).
+#
+# Why: 37 % of the hits for a shell function name were in the ~800 windowed probes and ~120 drives that prove one change
+# each, not in the shell. A symbol search now skips them; they stay in the tree, stay tracked and stay runnable.
+#
+# What it does NOT do: it does not affect git, Godot, the guard, or running a probe. To search the probes on purpose, add
+# `--no-ignore` (rg) or ask the Grep tool for the probe file by path.
+#
+# Must never list: shell/*.gd, rust sources, or anything a symbol search is expected to find.
+_*_probe.gd
+_*_probe.tscn
+*_probe.gd
+*_probe.tscn
+tools/*_drive.gd

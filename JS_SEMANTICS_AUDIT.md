@@ -381,7 +381,7 @@ grids are 6×5 and 7×6, so their circular means are over a handful of cells and
 land on the same double either way — the *feature* golden, again passing because
 it cannot see the *branch*.
 
-Test added: `cartalith-terrain/tests/golden_parity_plate_circular_mean.rs` —
+Test added: `cartalith-terrain/tests/terrain_it/golden_parity_plate_circular_mean.rs` —
 one FNV-1a hash of all 2 000 `plate.x` values per seed, over two seeds, against
 `node` v24.19.0 running the identical loop; plus assertions that Rust's own
 libm and the `js_atan2`-only partial both produce a *different* hash, so the

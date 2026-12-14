@@ -8,7 +8,7 @@
 //! are in `export_raster.rs`, because they need `WorldGen`.
 //!
 //! Compiled standalone by `tests/render_it/export_options.rs` through the same `#[path]`
-//! trick `tests/export_stream.rs` uses.
+//! trick `tests/render_it/export_stream.rs` uses.
 //!
 //! # What E3 can draw, and what it only records
 //!

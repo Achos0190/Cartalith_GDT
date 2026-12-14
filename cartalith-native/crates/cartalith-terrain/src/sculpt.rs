@@ -10,7 +10,7 @@
 //! *"pure, DOM-free core"* — it touches no DOM, no module globals, no
 //! `field` — which is exactly why the whole of it ports as plain functions
 //! and why it is headlessly golden-verifiable (see
-//! `tests/golden_parity_sculpt.rs`).
+//! `tests/terrain_it/golden_parity_sculpt.rs`).
 //!
 //! ## Where this lives, and why
 //!
@@ -45,7 +45,7 @@
 //! relaxation is scoped to GPU/optimized paths specifically. A sculpt stamp
 //! has a reference ancestor and runs on the CPU, so it must reproduce the
 //! reference's own result bit-for-bit at a given seed — verified, not
-//! assumed, by `tests/golden_parity_sculpt.rs`.
+//! assumed, by `tests/terrain_it/golden_parity_sculpt.rs`.
 //!
 //! A stamp's effective noise seed is derived exactly as the reference does:
 //! `(stamp.seed ^ ((feature_index + 1) * 1013)) >>> 0`, where
@@ -107,7 +107,7 @@ fn lerp(a: f64, b: f64, t: f64) -> f64 {
 // meant to `amplify` and `tile_render`, which both reach it by that path. The
 // honesty note milestone B attached still holds and is worth keeping: swapping
 // this for plain `sqrt(x*x + y*y)` leaves all 23 cases of
-// `tests/golden_parity_sculpt.rs` passing bit-exactly, so it is not
+// `tests/terrain_it/golden_parity_sculpt.rs` passing bit-exactly, so it is not
 // test-enforced *here*; `cartalith-civ` milestone D found the fixture that
 // does enforce it, and `nearest_on_stroke`'s `dist < best` is the comparison
 // that would bite if it were simplified.
@@ -2125,7 +2125,7 @@ impl Stamp for SculptStamp {
 /// geometry helpers, `bbox`/`footprint`, each feature's defining property
 /// (Plateau never lowers, Cliff is one-sided, carve vs. build direction),
 /// determinism, `PassBuffer` integration, and `Falloff`. The bit-exact
-/// per-feature values are `tests/golden_parity_sculpt.rs`'s job, not this
+/// per-feature values are `tests/terrain_it/golden_parity_sculpt.rs`'s job, not this
 /// file's -- these tests check *shape*, not the reference's own numbers.
 #[cfg(test)]
 mod tests {
@@ -2920,7 +2920,7 @@ mod tests {
     /// Protects: the regression this whole enum could cause: `Smooth` must be the ramp
     /// the engine drew before `Falloff` existed, to the bit.
     ///
-    /// The *field-level* proof is `tests/golden_parity_sculpt.rs`, whose 22
+    /// The *field-level* proof is `tests/terrain_it/golden_parity_sculpt.rs`, whose 22
     /// FNV-1a-64 folds over every `f32` bit pattern were taken from the JS
     /// reference and are built through `SculptStamp::new` — i.e. through
     /// `Falloff::Smooth`. This test pins the narrower claim the dispatch adds:

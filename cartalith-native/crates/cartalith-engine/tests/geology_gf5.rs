@@ -12,7 +12,7 @@
 //!   which cells it lowered is measured in the harness, not here.
 //!
 //! Identity against a build without the switch (HEAD) cannot be asserted in
-//! one binary; it is the hash printout of `cartalith-godot/tests/gf5_karst.rs`
+//! one binary; it is the hash printout of `cartalith-godot/tests/params_it/gf5_karst.rs`
 //! `gf5_identity_hashes`, compared across two builds and recorded in
 //! `GEOLOGY_FIRST_SCOPE.md` §7 "GF-5 measured". The pass's B5 exactness is
 //! pinned on literal fixtures in `cartalith-erosion/src/karst.rs`.

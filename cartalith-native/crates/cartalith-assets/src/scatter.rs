@@ -39,7 +39,7 @@
 //! then *propagated* rather than being rejected. v1.27 replaced that with a
 //! `num()` helper that clamps, and falls back only on genuinely non-finite
 //! input. Three concrete failures are named in the reference's own comments;
-//! each is reproduced as a test in `tests/hardening_v1_27.rs`, and each
+//! each is reproduced as a test in `tests/assets_it/hardening_v1_27.rs`, and each
 //! translates differently here:
 //!
 //! 1. **A `NaN` density scattered on every cell.** *Still a real hazard in

@@ -32,7 +32,7 @@ use rayon::prelude::*;
 /// §4.6's `k_k`, as metres of dissolution at unit rain on exposed soluble
 /// rock, over one default world's model time (τ = 1). **Judgement** (§4.6:
 /// "`k_k` and `φ` are judgements, tuned by B5 and B8"), set from
-/// GF-5's measurement (`cartalith-godot/tests/gf5_karst.rs`, `gf5_bars`;
+/// GF-5's measurement (`cartalith-godot/tests/params_it/gf5_karst.rs`, `gf5_bars`;
 /// `GEOLOGY_FIRST_SCOPE.md` §7 "GF-5 measured"). The rate being proportional
 /// to runoff is Ford & Williams (2007), not verified at the source here; the
 /// magnitude is not from any source.

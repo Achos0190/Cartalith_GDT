@@ -1761,14 +1761,6 @@ pub fn apply_climate_moisture_correctors_with(
 mod tests {
     use super::*;
 
-    /// Protects: the crate actually builds and its test harness actually runs
-    /// — a canary that fails loud if the crate stops compiling rather than
-    /// silently reporting zero tests.
-    #[test]
-    fn crate_compiles_and_tests_run() {
-        assert_eq!(2 + 2, 4);
-    }
-
     /// A 12 x 9 coarse grid with one spike, the rest a gentle ramp: enough
     /// structure that a wrong weight or a wrong node index moves a sample.
     fn spike_grid() -> (Vec<f32>, usize, usize) {

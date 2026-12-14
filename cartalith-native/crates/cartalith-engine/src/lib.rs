@@ -419,7 +419,7 @@ pub struct VolcanismParams {
     /// stratocones — but the reference selects arcs on the *sign of the
     /// blurred normal stress*, which cannot see shear, so a measured 34% of
     /// the arc pool and 32% of the rift pool sit on transform boundaries
-    /// (`cartalith-terrain/tests/volcano_transform_boundaries.rs`).
+    /// (`cartalith-terrain/tests/terrain_it/volcano_transform_boundaries.rs`).
     ///
     /// **`false` here and `true` in `cartalith_godot::params::defaults`**, the
     /// same split `crater.physical_model` uses and for the same reason. Turning
@@ -817,7 +817,7 @@ pub struct StreamParams {
 /// with `carve_rivers` on, `coastal` runs ahead of the river trace, not
 /// here, because run after it the pass sank land the traced rivers already
 /// crossed (B8's ocean-on-paths guard, measured in
-/// `cartalith-godot/tests/gf4_glacial_coastal.rs`). With `geology_processes`
+/// `cartalith-godot/tests/params_it/gf4_glacial_coastal.rs`). With `geology_processes`
 /// on, `glacial` runs ahead of the trace too (Ruling CH). The others keep this
 /// position.
 ///
@@ -2109,7 +2109,7 @@ pub struct WorldParams {
 /// The terrain-streak spike's **ablation** switches
 /// (`TERRAIN_STREAK_SPIKE_2026-10-18.md`): each removes one piece of the
 /// generation carve block so the spike harness
-/// (`cartalith-godot/tests/terrain_streak_spike.rs`) can measure what that
+/// (`cartalith-godot/tests/render_it/terrain_streak_spike.rs`) can measure what that
 /// piece contributes to the downslope fine structure. Neither is a variant
 /// and neither is ever meant to ship.
 ///
@@ -2289,7 +2289,7 @@ impl WorldParams {
             },
             // `provinces: true`, matching JS's own literal default.
             // stamp_volcanoes_provinces is golden-verified
-            // (cartalith-terrain/tests/golden_parity_volc_provinces.rs --
+            // (cartalith-terrain/tests/terrain_it/golden_parity_volc_provinces.rs --
             // captured by driving the real reference `generate()` under
             // Node with a small grid, bit-exact), and golden_parity_pipeline.rs
             // has been re-extracted against this default (2026-08-15,
@@ -2642,7 +2642,7 @@ pub struct WorldState {
     ///
     /// Recording only: nothing in generation reads it, so `field` and
     /// `volcanic_field` are the same bytes with or without it (asserted by
-    /// `tests/volcano_record.rs`). The renderer reads it through
+    /// `tests/engine_it/volcano_record.rs`). The renderer reads it through
     /// `cartalith_terrain::volcano_attr::VolcanoIndex` for the Satellite
     /// relief look's volcano colours (VA-2..VA-4).
     pub volcanoes: Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
@@ -3710,7 +3710,7 @@ pub(crate) fn planet_window_on(p: &WorldParams, window_km: f64) -> bool {
 /// (`preview::land_mask`) runs the same code generation runs, not a copy that
 /// could drift. Identity by control flow: `generate_terrain_inner` passes what
 /// it used to compute in place; `nwprev_generate_identity`
-/// (`crates/cartalith-godot/tests/nwprev_cost.rs`) hashes whole worlds before
+/// (`crates/cartalith-godot/tests/params_it/nwprev_cost.rs`) hashes whole worlds before
 /// and after, CPU and GPU.
 ///
 /// - `tect_plates`/`tect_vel`: [`world_structure_derived`]'s, not `p.tect`'s.
@@ -4808,7 +4808,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         // already routed through into sea: measured on the app's own worlds
         // with the pass on, 154 to 1 933 ocean cells on river paths per seed
         // at 2048 x 1311 against B8's hard 0, and 0 on every seed after the
-        // move (`cartalith-godot/tests/gf4_glacial_coastal.rs`, `gf4_bars`;
+        // move (`cartalith-godot/tests/params_it/gf4_glacial_coastal.rs`, `gf4_bars`;
         // `GEOLOGY_FIRST_SCOPE.md` §7 "GF-4 measured"). Off -- the app and the parity path today --
         // nothing here runs. With `carve_rivers` off there is no trace, and
         // the pass stays in the passes block below.

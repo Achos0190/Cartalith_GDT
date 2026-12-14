@@ -436,7 +436,7 @@ pub fn feature_collection(w: &GeoJsonWorld<'_>) -> Json {
 /// These do not call into `cartalith-godot`'s live world state, so they
 /// exercise the document shape and byte-exact number/string rendering with
 /// hand-built fixtures rather than a generated world (that comparison lives
-/// in `tests/golden_parity_geojson.rs`).
+/// in `tests/engine_it/golden_parity_geojson.rs`).
 #[cfg(test)]
 mod tests {
     use super::*;

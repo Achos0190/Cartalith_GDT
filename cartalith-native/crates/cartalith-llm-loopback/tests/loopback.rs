@@ -2,7 +2,7 @@
 //! `cartalith-llm`, driven over a real loopback TCP socket against an in-test
 //! HTTP/1.1 server that streams chunked SSE like a hosted API does.
 //!
-//! WHAT THIS ADDS over `cartalith-llm/tests/llm4_bars.rs` (which uses the in-memory
+//! WHAT THIS ADDS over `cartalith-llm/tests/llm_it/llm4_bars.rs` (which uses the in-memory
 //! `MockTransport`): the request is serialised onto a socket and the server reads
 //! the bytes it was actually sent (so the headers `x-api-key` and
 //! `anthropic-version`, the path and the JSON body are asserted as received, not

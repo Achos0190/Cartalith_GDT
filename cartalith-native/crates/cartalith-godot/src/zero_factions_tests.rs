@@ -36,6 +36,23 @@ fn zero_faction_world(seed: i32, width_km: f64) -> (cartalith_engine::WorldState
     (ws, civ, gh, p)
 }
 
+/// [`zero_faction_world`] for one of the three `(seed, width_km)` pairs the READ-ONLY tests ask for, generated ONCE per test
+/// binary and shared by reference (Ruling KH, extended 2026-12-14: three tests each rebuilt the same three worlds).
+///
+/// Only for a test that reads: the world is behind a shared reference, so a test that mutates it does not compile, and
+/// `CivData` is not `Clone`, so a test that consumes it (`zero_factions_recompute_keeps_the_world_loose` hands it to
+/// `civ_merge`) or edits it (`zero_factions_military_is_...`, `..._timeline_...`, `..._economy_...` call `add()` or
+/// advance the timeline) keeps its own [`zero_faction_world`]. Never share a world a test changes.
+fn shared_zero_faction_world(seed: i32, width_km: f64) -> &'static (cartalith_engine::WorldState, CivData, usize, cartalith_engine::WorldParams) {
+    type Fixture = (cartalith_engine::WorldState, CivData, usize, cartalith_engine::WorldParams);
+    /// The three worlds `zero_factions_generates_on_three_seeds_and_round_trips` and `..._every_settlement_is_in_a_sphere` loop over
+    /// (a wrapped world in the middle); `zero_factions_save_and_reopen` reads the first.
+    const PAIRS: [(i32, f64); 3] = [(12345, 800.0), (707, 40_075.0), (483_920, 800.0)];
+    static WORLDS: [std::sync::OnceLock<Fixture>; 3] = [const { std::sync::OnceLock::new() }; 3];
+    let i = PAIRS.iter().position(|&(s, w)| s == seed && w == width_km).expect("shared_zero_faction_world takes one of PAIRS");
+    WORLDS[i].get_or_init(|| zero_faction_world(seed, width_km))
+}
+
 /// The Ruling GI route: a six-faction world with every faction deleted through `remove_last`.
 fn deleted_world(seed: i32, width_km: f64) -> (cartalith_engine::WorldState, CivData, usize, cartalith_engine::WorldParams) {
     let (ws, mut civ, gh, p) = crate::fh_r2_baseline::generate_world(seed, width_km, 6, GW);
@@ -195,8 +212,9 @@ fn zero_factions_economy_relations_and_knowledge() {
 /// and a faction can be added to the reopened roster.
 #[test]
 fn zero_factions_save_and_reopen() {
-    let (_, civ, gh, _) = zero_faction_world(SEEDS[0], 800.0);
-    let mut back = crate::project_bridge::round_trip_for_tests(&civ, GW, gh);
+    let (_, civ, gh, _) = shared_zero_faction_world(SEEDS[0], 800.0);
+    let (civ, gh) = (civ, *gh);
+    let mut back = crate::project_bridge::round_trip_for_tests(civ, GW, gh);
     assert_eq!(back.faction_roster.0.len(), 1, "Unclaimed alone, not a re-seeded roster");
     assert_eq!(back.faction_roster.count(), 0);
     assert_eq!(back.settlements.len(), civ.settlements.len());
@@ -294,9 +312,10 @@ fn loose_garrisons_is_off_at_the_parity_boundary_and_on_in_the_app() {
 #[test]
 fn zero_factions_generates_on_three_seeds_and_round_trips() {
     for (seed, width) in [(12345, 800.0), (707, 40_075.0), (483_920, 800.0)] {
-        let (_, civ, gh, _) = zero_faction_world(seed, width);
+        let (_, civ, gh, _) = shared_zero_faction_world(seed, width);
+        let gh = *gh;
         assert!(!format!("{:?}", civ.settlements).contains("NaN"), "seed {seed}");
-        let back = crate::project_bridge::round_trip_for_tests(&civ, GW, gh);
+        let back = crate::project_bridge::round_trip_for_tests(civ, GW, gh);
         assert_eq!(back.faction_roster.count(), 0, "seed {seed}");
         assert_eq!(back.settlements.len(), civ.settlements.len());
         assert!(back.settlements.iter().all(|s| s.placement.faction == 0));
@@ -332,9 +351,10 @@ fn zero_view(ws: &cartalith_engine::WorldState, civ: &CivData, gh: usize, p: &ca
 #[test]
 fn zero_factions_every_settlement_is_in_a_sphere() {
     for (seed, width) in [(12345, 800.0), (707, 40_075.0), (483_920, 800.0)] {
-        let (ws, civ, gh, p) = zero_faction_world(seed, width);
+        let (ws, civ, gh, p) = shared_zero_faction_world(seed, width);
+        let gh = *gh;
         assert!(p.civ.city_states, "premise: the app default has city-states on");
-        let v = zero_view(&ws, &civ, gh, &p);
+        let v = zero_view(ws, civ, gh, p);
         let n = civ.settlements.len();
         let inside = civ.settlements.iter().filter(|s| v.aligned.contains_key(&s.tid)).count();
         let minor = v.seats.iter().filter(|s| s.pop < cartalith_civ::city_states::CITY_STATE_MIN_POP).count();

@@ -5124,7 +5124,7 @@ fn coarse_ocean_wind_fields(
 /// Runs the full Phase 2 pipeline (milestones 1-11) over a freshly
 /// generated `WorldState`, in exactly the dependency order each milestone's
 /// own golden test exercises
-/// (`cartalith-civ/tests/golden_parity_settlement_placement.rs`'s
+/// (`cartalith-civ/tests/civ_it/golden_parity_settlement_placement.rs`'s
 /// `compute_placements` helper is the canonical reference for this chain —
 /// mirrored here, not reinvented).
 ///
@@ -13183,7 +13183,7 @@ impl WorldGen {
     /// it at the boundary rather than in the renderer keeps the compositing
     /// loop reading in the direction it composites, and keeps the panel reading
     /// in the direction it draws; the round trip is asserted in
-    /// `tests/layer_stack.rs`.
+    /// `tests/render_it/layer_stack.rs`.
     #[func]
     fn get_layer_stack(&self) -> VarArray {
         let a = self.appearance();
@@ -14007,7 +14007,7 @@ impl WorldGen {
         // and no float is reassociated by the split. Each row writes its own
         // disjoint `gw * 3` bytes, so the output does not depend on how rayon
         // schedules the chunks (verified by
-        // `render_parallel_matches_serial` in `tests/appearance_tiers.rs`).
+        // `render_parallel_matches_serial` in `tests/render_it/appearance_tiers.rs`).
         // §27's determinism therefore holds by construction, not by
         // convention -- the same standard `DECISIONS.md` §7a asks of the
         // parity path.
@@ -16938,7 +16938,7 @@ impl WorldGen {
     /// That paragraph was written from reading the code; it has since been
     /// measured, and the citation is worth carrying because the measurement
     /// is narrower than the prose. `SCULPT_LIVE_SCOPE.md`'s L0 table
-    /// (produced by `tests/sculpt_live_l0_bench.rs`) puts the three
+    /// (produced by `tests/render_it/sculpt_live_l0_bench.rs`) puts the three
     /// precomputes at 55.8% / 67.3% / 64.3% of whole-grid preview cost at
     /// 512² / 1024² / 2048², so "dominant" means about two thirds, not
     /// nearly all, and the per-pixel loop L1 bounds alongside them is the
@@ -18445,10 +18445,10 @@ impl WorldGen {
     /// the *shape* of the work standing in for a measurement of its *size*,
     /// and it does not survive one.
     ///
-    /// Measured 2026-09-04 by `tests/paint_preview_cost.rs`, release,
+    /// Measured 2026-09-04 by `tests/render_it/paint_preview_cost.rs`, release,
     /// `--test-threads=1`, median of 7 with min..max, FFI upload excluded
     /// (it cannot be timed outside a live Godot process — same limit
-    /// `tests/sculpt_live_l0_bench.rs` records). One 20-dab drag at the
+    /// `tests/render_it/sculpt_live_l0_bench.rs` records). One 20-dab drag at the
     /// 40-cell brush ceiling, so the largest footprint a caller can make:
     ///
     /// | grid | this method (`preview_full`) | [`WorldGen::build_paint_preview_patch`] (`preview_patch`) | RGBA bytes crossing the FFI, per dab |

@@ -1,6 +1,6 @@
 # F29 peak altitude from tectonics (Ruling GL), 2026-11-22
 
-Harness: `crates/cartalith-engine/tests/peak_f29.rs`, `measure_f29` (ignored; run `cargo test -p cartalith-engine --test peak_f29 --release -- --include-ignored --nocapture`). 384x256 grid, 14 plates, drift 1.0, 3 000 km unless stated.
+Harness: `crates/cartalith-engine/tests/engine_it/peak_f29.rs`, `measure_f29` (ignored; run `cargo test -p cartalith-engine --test engine_it peak_f29:: --release -- --include-ignored --nocapture`). 384x256 grid, 14 plates, drift 1.0, 3 000 km unless stated.
 
 Law: `peak = 2000 + 7000 (1 - e^(-E/3)) (1 - e^(-W/1000))` m. E = 90th percentile of the closing relative plate speed over plate-boundary cell edges, 2 cm/yr per velocity unit. Anchors (heights and rates recalled, to be confirmed): Himalaya 8 849 m at ~4-5 cm/yr (Molnar & Tapponnier 1975), Andes 6 961 m at 7-8 cm/yr (Somoza 1998), Alps 4 808 m at <1 cm/yr and old, Appalachians 2 037 m, Urals 1 895 m; summit ceiling ~9-10 km (Dalmayrac & Molnar 1981; England & Houseman 1989), glacial buzzsaw (Egholm et al. 2009). The constants are labelled judgements; 2 cm/yr per unit was calibrated by measurement (5 cm/yr gave 7-8 km everywhere and 50 % of land below 0 C).
 

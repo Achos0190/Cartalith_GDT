@@ -18,7 +18,7 @@ has no such measure. Whether a model's answer is grounded is RK-8's measurement 
 
 Baseline: the real `VaultSession::search` queried with the string a person would type (favourable to it);
 it cannot see the world. Controls: no retrieval (every answerable cell is 0) and shuffled ids (collapses).
-Command: `cargo test -p cartalith-knowledge --test knowledge_eval -- --nocapture`.
+Command: `cargo test -p cartalith-knowledge --test knowledge_it knowledge_eval:: -- --nocapture`.
 
 ```
 ==== seed 71077345: 65 questions, 191 notes, 297 indexed chunks, 1037 documents ====
@@ -124,7 +124,7 @@ numbers above are after that fix; before it, figure exp@5 was 0.700 and multi-ho
 Synthetic notes averaging about 5 KB (bar: 4 KB at most, so slightly conservative), 10 chunks per note,
 cold-built from disk (list, read, chunk, tokenize, index), release profile, three runs, run alone as far
 as this shared machine allows.
-Command: `cargo test -p cartalith-knowledge --release --test knowledge_scale -- --ignored --nocapture --test-threads 1`.
+Command: `cargo test -p cartalith-knowledge --release --test knowledge_it knowledge_scale:: -- --ignored --nocapture --test-threads 1`.
 
 | Notes | Chunks | Cold build median (min..max) | Index by field sizes | Process peak working set |
 |---:|---:|---|---:|---:|
@@ -154,7 +154,7 @@ is why ranking cannot move.
 
 Same command, same machine, release profile, three runs (min..max), run before the change (commit `644e398f`) and after
 (`3dab18ef`). The process peak includes the previous build still alive while the next one runs, in both columns, so it
-overstates one index and compares like with like. `cargo test -p cartalith-knowledge --release --test knowledge_scale
+overstates one index and compares like with like. `cargo test -p cartalith-knowledge --release --test knowledge_it knowledge_scale::
 -- --ignored --nocapture --test-threads 1`.
 
 | Notes | Cold build before | after | Index by field sizes before | after | Process peak before | after |

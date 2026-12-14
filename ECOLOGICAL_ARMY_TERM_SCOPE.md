@@ -812,7 +812,7 @@ Not covered by any candidate: the one `Modern mechanized` reading on the sweep (
 
 ### 10.12 Ruling FU item 2: the industrial below-band majority, measured first, nothing built (2026-11-17)
 
-**Rule.** Measure, build nothing. Tree `b32b9116` (C3 built, §10.11), worktree `C:/cw/fu`. Opened at the symbols first: `manpower.rs` `manpower_with_levy_bonus` (`budget_ecology = if e > 1.0 { e.powf(BUDGET_ECOLOGY_EXPONENT) } else { e }`, `standing = non_agricultural * budget_ecology * fee / upkeep`), `ECOLOGICAL_FLOOR` (0.25), `era_for`, `ERA_BANDS`. Scratch only, `#[ignore]`d, pins nothing: `g1_baseline.rs` `ia_dump_industrial_rows` (now all six ag-tech rows), `cartalith-civ/tests/industrial_below_band_ablation.rs`, `evidence/industrial-army-2026-11-17/below_band.py`. Controls: chain 1 reconstructed from the printed drivers equals the model's standing on all 1 740 sweep readings and all 284 240 grid readings, so a re-price that touches only `g(E) = min(E, 1)` is exact.
+**Rule.** Measure, build nothing. Tree `b32b9116` (C3 built, §10.11), worktree `C:/cw/fu`. Opened at the symbols first: `manpower.rs` `manpower_with_levy_bonus` (`budget_ecology = if e > 1.0 { e.powf(BUDGET_ECOLOGY_EXPONENT) } else { e }`, `standing = non_agricultural * budget_ecology * fee / upkeep`), `ECOLOGICAL_FLOOR` (0.25), `era_for`, `ERA_BANDS`. Scratch only, `#[ignore]`d, pins nothing: `g1_baseline.rs` `ia_dump_industrial_rows` (now all six ag-tech rows), `cartalith-civ/tests/civ_it/industrial_below_band_ablation.rs`, `evidence/industrial-army-2026-11-17/below_band.py`. Controls: chain 1 reconstructed from the printed drivers equals the model's standing on all 1 740 sweep readings and all 284 240 grid readings, so a re-price that touches only `g(E) = min(E, 1)` is exact.
 
 **The number moved.** The row's "164 of 290" was read at `7d7cead5`, before C3. At `b32b9116` the industrial sweep reads **121 within / 1 above / 168 below** (C3 lowers the standing army of low-fee factions by `(fee/0.09056)^0.5`, four more fall under the 5 % edge).
 
@@ -860,16 +860,16 @@ The ordering holds on all candidates because the floor is at most 1 and the `E =
 
 #### Evidence
 
-`cartalith-native/docs/evidence/industrial-army-2026-11-17/`: `ea0_run.log` (the existing `ea0_` diagnostic, passing), `ia_dump_run.log` (300 `IA row` and 300 `IA default` lines), `driver_space_run.log` (the grid), `analyse.py` and `analyse_out.txt` (the re-pricing, with its control). Code, ignored and pinning nothing: `g1_baseline.rs` `ia_dump_industrial_rows`; `cartalith-civ/tests/industrial_army_driver_space.rs`. Commands, each run alone:
+`cartalith-native/docs/evidence/industrial-army-2026-11-17/`: `ea0_run.log` (the existing `ea0_` diagnostic, passing), `ia_dump_run.log` (300 `IA row` and 300 `IA default` lines), `driver_space_run.log` (the grid), `analyse.py` and `analyse_out.txt` (the re-pricing, with its control). Code, ignored and pinning nothing: `g1_baseline.rs` `ia_dump_industrial_rows`; `cartalith-civ/tests/civ_it/industrial_army_driver_space.rs`. Commands, each run alone:
 
 - `cargo test -p cartalith-godot --lib ea0_ -j 4 -- --ignored --nocapture --test-threads 1`
 - `cargo test -p cartalith-godot --lib ia_dump -j 4 -- --ignored --nocapture --test-threads 1`
-- `cargo test -p cartalith-civ --test industrial_army_driver_space -- --ignored --nocapture`
+- `cargo test -p cartalith-civ --test civ_it industrial_army_driver_space:: -- --ignored --nocapture`
 - `python -I analyse.py ia_dump_run.log`
 
 Not done (of §10.9 only; §10.11 ran the workspace): no `cargo test --workspace` (no product code changed; the two scratch tests are `#[ignore]`d); no probe; no mutation test (nothing is pinned).
 
-**Evidence for §10.12** (`evidence/industrial-army-2026-11-17/`): `ia6_dump_run.log` (1 800 `IA row tech` lines, six rows, 20 worlds, the model with C3), `below_band.py` and `below_band_out.txt` (the sweep attribution and candidates, with its control), `below_band_grid_out.txt` (the grid, from `industrial_below_band_ablation.rs`). Commands, each run alone: `cargo test -p cartalith-godot --lib ia_dump -j 4 -- --ignored --nocapture --test-threads 1`; `cargo test -p cartalith-civ --test industrial_below_band_ablation -- --ignored --nocapture`; `python -I below_band.py ia6_dump_run.log`. Not done: no product code changed (nothing to mutation-test or probe); the unordered column on `improvedAgrarian`'s grid was not run for the ungated variants.
+**Evidence for §10.12** (`evidence/industrial-army-2026-11-17/`): `ia6_dump_run.log` (1 800 `IA row tech` lines, six rows, 20 worlds, the model with C3), `below_band.py` and `below_band_out.txt` (the sweep attribution and candidates, with its control), `below_band_grid_out.txt` (the grid, from `industrial_below_band_ablation.rs`). Commands, each run alone: `cargo test -p cartalith-godot --lib ia_dump -j 4 -- --ignored --nocapture --test-threads 1`; `cargo test -p cartalith-civ --test civ_it industrial_below_band_ablation:: -- --ignored --nocapture`; `python -I below_band.py ia6_dump_run.log`. Not done: no product code changed (nothing to mutation-test or probe); the unordered column on `improvedAgrarian`'s grid was not run for the ungated variants.
 
 ### 10.15 Ruling DL Q2 and Q8 re-measured on today's default world (2026-11-30)
 
@@ -919,9 +919,9 @@ What each moves: every `improvedAgrarian` (bracket 3) reading's levy and field a
 
 #### Evidence
 
-`cartalith-native/docs/evidence/improved-agrarian-levy-2026-11-30/`: `ea0_run.log` (the shipped `ea0_` diagnostic, passing on `c46c0348`), `ia_dump_run.log` (1 800 `IA row tech` lines, six rows, 20 worlds), `levy_sweep.py` and `levy_sweep_out.txt` (the sweep re-price, with its control), `levy_grid_out.txt` (the grid, from `cartalith-civ/tests/improved_agrarian_levy_ablation.rs`, `#[ignore]`d, pins nothing). Commands, each run alone on a machine also running a release build:
+`cartalith-native/docs/evidence/improved-agrarian-levy-2026-11-30/`: `ea0_run.log` (the shipped `ea0_` diagnostic, passing on `c46c0348`), `ia_dump_run.log` (1 800 `IA row tech` lines, six rows, 20 worlds), `levy_sweep.py` and `levy_sweep_out.txt` (the sweep re-price, with its control), `levy_grid_out.txt` (the grid, from `cartalith-civ/tests/civ_it/improved_agrarian_levy_ablation.rs`, `#[ignore]`d, pins nothing). Commands, each run alone on a machine also running a release build:
 
 - `cargo test -p cartalith-godot --lib ea0_ -j 4 -- --ignored --nocapture --test-threads 1`
 - `cargo test -p cartalith-godot --lib ia_dump -j 4 -- --ignored --nocapture --test-threads 1`
-- `cargo test -p cartalith-civ --test improved_agrarian_levy_ablation -- --ignored --nocapture`
+- `cargo test -p cartalith-civ --test civ_it improved_agrarian_levy_ablation:: -- --ignored --nocapture`
 - `python -I levy_sweep.py ia_dump_run.log 0.305267`

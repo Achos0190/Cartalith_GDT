@@ -15,7 +15,7 @@
 //! half of it that is the same either way.
 //!
 //! Every one is golden-parity tested bit-exact against the frozen reference
-//! (`tests/golden_parity_passes.rs`), `assert_eq!` on `f32`, no tolerance.
+//! (`tests/erosion_it/golden_parity_passes.rs`), `assert_eq!` on `f32`, no tolerance.
 //!
 //! **Mutation sweep: 115 literal sites, 98 killed.** Golden-matching alone is
 //! not sufficient in this project, so every numeric literal in this module was
@@ -702,7 +702,7 @@ pub fn rho_multiplier(rock: cartalith_terrain::geology::Rock, contrast: f64) -> 
 ///   the end, so every read inside a pass sees the same surface): a cap the
 ///   ice cuts through in one pass is eroded as substrate from the next.
 /// - **Why a separate entry point**: the legacy body is a golden-verified
-///   port (`tests/golden_parity_passes.rs`); [`glacial_kernel`] passes no rock
+///   port (`tests/erosion_it/golden_parity_passes.rs`); [`glacial_kernel`] passes no rock
 ///   to the shared core, which then takes the legacy arithmetic by control
 ///   flow, not by an identity of arithmetic (`MISTAKES.md`, "Change generated
 ///   output").
@@ -1081,7 +1081,7 @@ pub fn coastal_process(
 ///   call's net change (`crate::account_regolith` with gains as deposit);
 ///   this kernel never writes the column.
 /// - **Why a separate entry point**: as for [`glacial_kernel_rock`], the
-///   legacy body is golden-verified (`tests/golden_parity_passes.rs`) and
+///   legacy body is golden-verified (`tests/erosion_it/golden_parity_passes.rs`) and
 ///   takes the reference's arithmetic by control flow when no rock is given.
 ///
 /// Must never be called with a column shorter than the grid (it asserts).
@@ -1433,7 +1433,7 @@ pub fn apply_tidal_sedimentation(
 }
 
 /// Unit tests for this module's small internal helpers and one manual pass
-/// each, distinct from the crate-level `tests/golden_parity_passes.rs`
+/// each, distinct from the crate-level `tests/erosion_it/golden_parity_passes.rs`
 /// bit-exact fixtures.
 #[cfg(test)]
 mod tests {

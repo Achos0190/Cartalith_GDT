@@ -5,7 +5,7 @@ Owner Ruling CO (`LARGE_ITEM_RULINGS.md`, 2026-10-18), items 2 and 4, both "meas
 
 ## How it was measured
 
-`crates/cartalith-godot/tests/co2_volcano_gullies.rs` (ignored; release; run alone, 124 s), app parameters
+`crates/cartalith-godot/tests/render_it/co2_volcano_gullies.rs` (ignored; release; run alone, 124 s), app parameters
 (`params::defaults()`), sea 0.42: 71077345, 314159, 24601 (Archipelago) and 483920 at 800 km (2048 x 1311), and
 71077345 at 3 000 km and at 40 075 km (2048 x 1024, a world). Arms: `gully_off` (the app as shipped: the 4-cell law)
 and the by-kind law (`volc.gully_by_kind` forced on). **In `logs/co2_run.txt` that arm is named `app`**: the run was

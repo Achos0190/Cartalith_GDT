@@ -76,7 +76,7 @@ use rayon::prelude::*;
 /// period is one lattice cell, so at 2 cells (a 20 km wavelength on 9.4 km cells) it sat
 /// on the grid's Nyquist limit and drew alternate columns 150 m apart on a 256 x 192
 /// world's high plateau: the vertical streaks on the map's snow. Ablated to this term
-/// (`cartalith-godot/tests/ice_column_ripple.rs`, seed 4242 at 2 400 km: `orogen_relief`
+/// (`cartalith-godot/tests/params_it/ice_column_ripple.rs`, seed 4242 at 2 400 km: `orogen_relief`
 /// off reads 0.64 grid-scale alternation along x, on 1.374). Measured at the first lattice
 /// cell's minimum width 2 / 4 / 5 / 6 / 8 cells: 1.374 / 1.189 / 1.054 / 0.978 / 0.901
 /// (along y 1.224 / 1.140 / 1.052 / 0.973 / 0.914), so 6 is the least that is isotropic

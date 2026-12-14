@@ -2131,7 +2131,7 @@ question by question:
 3. **Q3, waterfalls:** *"Draw them from slope and rock"*. RR-4 is built: rapids and waterfalls drawn on the river from
    x16, the slope test being the waterfall landmark's own constraints, and knickpoints read on any world that has a
    geology column, even with the geology processes off. **The landmark's gate is unchanged.**
-4. **Q4, lake balance:** *"Measure first"*. Only RR-6's harness is built (`tests/lake_balance_harness.rs`): it reports
+4. **Q4, lake balance:** *"Measure first"*. Only RR-6's harness is built (`tests/params_it/lake_balance_harness.rs`): it reports
    the lakes that would appear or vanish on the owner world and two seeds, with a frame. **No switch is flipped**;
    nothing in the water classification moves. **Follow-up:** the owner asked to see the lake frames first and then
    decided; see Ruling ET below.

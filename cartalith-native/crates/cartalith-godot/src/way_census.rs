@@ -5,7 +5,7 @@
 //! **Why here, in `cartalith-godot`, and not in `cartalith-civ`.** The census
 //! must measure the world the app makes. That world is `compute_civilisation`
 //! over `params::defaults()`, with every ruled divergence on; the civ crate's
-//! own mirror (`tests/iterative_network.rs`' `world_placements`) carries four of
+//! own mirror (`tests/civ_it/iterative_network.rs`' `world_placements`) carries four of
 //! them, so a census built on it would measure a world nobody sees
 //! (`DUPLICATE_WAYS_FINDING_2026-10-18.md` noted the same).
 //!
@@ -91,7 +91,7 @@ pub(crate) struct Spec {
 
 /// The owner's world (2048 x 1311, seed 246371, metropolis and villages on,
 /// river density 1.55, `RW_CAP`'s doc) and the two 1024 x 656 river worlds the
-/// river and lake work measured (`tests/lake_balance_harness.rs`' `WORLDS`).
+/// river and lake work measured (`tests/params_it/lake_balance_harness.rs`' `WORLDS`).
 pub(crate) const MAIN: [Spec; 3] = [
     Spec { tag: "owner", seed: 246_371, gw: 2048, gh: 1311, km: 40_075.0, density: 1.55, metropolis: true, villages: true },
     Spec { tag: "483920", seed: 483_920, gw: 1024, gh: 656, km: 1_200.0, density: 1.0, metropolis: false, villages: true },

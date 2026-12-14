@@ -1219,7 +1219,7 @@ impl PaintEditor {
     /// preview_full`]'s at the same offsets — same composite (`PassBuffer::
     /// preview_touched_into`, whose own doc carries the argument), same
     /// packer, asserted byte-for-byte by
-    /// `tests/paint_preview_cost.rs::the_patch_is_byte_identical_to_a_full_reupload`.
+    /// `tests/render_it/paint_preview_cost.rs::the_patch_is_byte_identical_to_a_full_reupload`.
     ///
     /// Biome cells take the frozen table; see [`PaintEditor::preview_patch_with`].
     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
@@ -1325,7 +1325,7 @@ fn pack_window(target: PaintTarget, cells: &[u8], stride: usize, win: Region, pa
 /// **No shipped caller since CA-19's preview routing (2026-09-24)**: the
 /// preview packer reads [`swatch_color_with`] over the live table. This
 /// frozen-table form stays for the tests that pin the reference's own
-/// colours (`tests/paint_preview_cost.rs`, this file's `tests`).
+/// colours (`tests/render_it/paint_preview_cost.rs`, this file's `tests`).
 #[cfg_attr(not(test), allow(dead_code))]
 pub fn swatch_color(target: PaintTarget, index: u8, palette_len: usize) -> (u8, u8, u8) {
     swatch_color_with(target, index, palette_len, &crate::render::CART_BIOME_COLS)

@@ -3212,7 +3212,7 @@ invented.
 An archive with none of these records — the repository's first real export,
 written straight after `generate()` — imports nothing and reports nothing.
 Both cases are tested from real HTML-app exports:
-`crates/cartalith-io/tests/legacy_records_import.rs` against
+`crates/cartalith-io/tests/io_it/legacy_records_import.rs` against
 `real_export_seed24601.zip` and `legacy_records_seed24601.zip`, the second
 written by `tools/legacy_records_capture.js` from the unmodified v2.11
 reference.
@@ -3624,7 +3624,7 @@ weaker answer to a question two existing mechanisms already answer.
   `a_shuffled_raster_round_trips_bit_for_bit_and_is_stored_as_planes`.
 - Round-trip coverage lives in `crates/cartalith-io/src/project.rs`'s own test
   module, `crates/cartalith-godot/src/project_bridge.rs`'s,
-  `crates/cartalith-godot/tests/project_round_trip.rs`, and — for §6.5 —
+  `crates/cartalith-godot/tests/params_it/project_round_trip.rs`, and — for §6.5 —
   `crates/cartalith-godot/tests/params_it/project_document_channel.rs`, which saves an
   `entities/journeys.json` carrying an id at §14.1's ceiling and free text with
   escaped quotes and four non-Latin scripts in it, reopens the archive, and
@@ -3876,7 +3876,7 @@ no civilisation layer), written by this port's real `write_project` before the
 change (at `064b724`, `format_version` 1) and after it (`format_version` 2),
 each archive reopened and its heightmap compared bit for bit before its size
 was recorded. Reproduce with
-`CARTALITH_SAVE_SIZES=512x512,2048x1311,4096x4096 cargo test -p cartalith-godot --release --test project_round_trip -- --ignored --nocapture measure_a_real_save`.
+`CARTALITH_SAVE_SIZES=512x512,2048x1311,4096x4096 cargo test -p cartalith-godot --release --test params_it -- --ignored --nocapture project_round_trip::measure_a_real_save`.
 
 | Grid | v1 archive | **v2 archive** | smaller by | v1 write, median (min..max, 5 runs) | **v2 write** |
 |---|---|---|---|---|---|
@@ -3907,8 +3907,8 @@ direction and a magnitude, not a controlled comparison.
 **Non-normative.** The evidence behind §3.3's method-93 exception and §8.5, written when owner Ruling GX
 (*"update the underlying compression algorithm, keep it backwards compatible, but saves from today
 should use the new compression"*) shipped it. Harness:
-`crates/cartalith-godot/tests/save_compression_measure.rs` (`#[ignore]`d),
-`CARTALITH_SAVE_SIZES=2048x1311,4096x4096 CARTALITH_SAVE_SEEDS=24601,7,424242 cargo test -p cartalith-godot --release --test save_compression_measure -- --ignored --nocapture`.
+`crates/cartalith-godot/tests/params_it/save_compression_measure.rs` (`#[ignore]`d),
+`CARTALITH_SAVE_SIZES=2048x1311,4096x4096 CARTALITH_SAVE_SEEDS=24601,7,424242 cargo test -p cartalith-godot --release --test params_it save_compression_measure:: -- --ignored --nocapture`.
 
 **What was measured.** Real generated worlds (the shell's generator defaults, seeds 24601, 7 and 424242) at
 2048×1311 and 4096², zipping the six core raster payloads (heightmap, temperature, rainfall, volcanic field,

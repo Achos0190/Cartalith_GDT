@@ -384,7 +384,7 @@ pub(crate) fn world_from_project(data: &mut ProjectData, save: &SaveData) -> Res
 
 /// Unit tests for the refusal wording. The raster write/read round trip needs a
 /// whole project archive and is tested in `project_bridge.rs`'s tests and
-/// `tests/project_round_trip.rs`.
+/// `tests/params_it/project_round_trip.rs`.
 #[cfg(test)]
 mod tests {
     use super::*;

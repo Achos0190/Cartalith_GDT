@@ -5,7 +5,7 @@
 //! iterating the manifest's own objects (`for(const k in rawTex)`), and
 //! JavaScript iterates string keys in *insertion* order. A pack's warning list
 //! is therefore a function of the order the author wrote the keys in, and this
-//! port golden-matches those lists exactly (`tests/golden_parity_pack_manifest.rs`).
+//! port golden-matches those lists exactly (`tests/assets_it/golden_parity_pack_manifest.rs`).
 //! `BTreeMap` would sort them; `serde_json::Map` only preserves order behind
 //! serde_json's `preserve_order` feature, which — because Cargo unifies
 //! features across a workspace — would silently change `cartalith-io`'s

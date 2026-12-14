@@ -266,16 +266,18 @@ runs them one at a time under the window lock. So they cost no run time; they co
 
 ## 4. Ranked summary
 
-| # | Proposal | Time per full cycle | Tokens | Risk | Coverage kept by |
-|---|---|---|---|---|---|
-| 1 | P1 concurrent runner | **-425 s run** (704 -> 279; repeat baseline 632) | 257 k -> under 1 k | low | every test still runs; result-line count guard |
-| 2 | P2 share generated worlds | **-500-900 test-s** of 3 645 (estimate; 56 s anchored in one module) | none | low-medium | same tests, same seeds, same assertions |
-| 3 | P3 merge godot binaries | **-250 s unit time build** (arithmetic on a measured 61 -> 6.7 s); one `render.rs` edit stops rebuilding 57 binaries | 57 blocks fewer | medium | same source via `#[path]`; harnesses stay separate |
-| 4 | P5 output cuts + P4 tier rule | agents stop running 704 s where seconds do | **16 k per `git status`**, 250 k per accidental full log, 20 k per warning dump, 37 % of probe-symbol hits | none | full run kept at the gate |
-| 5 | P6 `doctest = false` | -44 s (6 %) | none | low | the one doctest stays |
-| 6 | P8 gate ignored harnesses | -60 s unit time build | none | low | sources kept behind a feature |
-| 7 | P7 duplicates | negligible | negligible | low | the kept twin / `golden_parity_*` |
-| 8 | P9 debug level | disk -56 % to -78 %; time not established | none | low | owner ruling |
+| # | Proposal | Time per full cycle | Tokens | Risk | Coverage kept by | Ruling |
+|---|---|---|---|---|---|---|
+| 1 | P1 concurrent runner | **-425 s run** (704 -> 279; repeat baseline 632) | 257 k -> under 1 k | low | every test still runs; result-line count guard | Ruling KH item 1 (chosen) |
+| 2 | P2 share generated worlds | **-500-900 test-s** of 3 645 (estimate; 56 s anchored in one module) | none | low-medium | same tests, same seeds, same assertions | Ruling KH item 3 (chosen), extended 2026-12-14 |
+| 3 | P3 merge godot binaries | **-250 s unit time build** (arithmetic on a measured 61 -> 6.7 s); one `render.rs` edit stops rebuilding 57 binaries | 57 blocks fewer | medium | same source via `#[path]`; harnesses stay separate | Ruling KH item 4 (chosen), extended 2026-12-14 |
+| 4 | P5 output cuts + P4 tier rule | agents stop running 704 s where seconds do | **16 k per `git status`**, 250 k per accidental full log, 20 k per warning dump, 37 % of probe-symbol hits | none | full run kept at the gate | Ruling KH item 2 (chosen: P4 tier rule and the P5 git exclude) |
+| 5 | P6 `doctest = false` | -44 s (6 %) | none | low | the one doctest stays | not asked; open |
+| 6 | P8 gate ignored harnesses | -60 s unit time build | none | low | sources kept behind a feature | not asked; open |
+| 7 | P7 duplicates | negligible | negligible | low | the kept twin / `golden_parity_*` | extended 2026-12-14 (6 canaries and 2 of 3 twins removed) |
+| 8 | P9 debug level | disk -56 % to -78 %; time not established | none | low | owner ruling | not asked; open |
+
+**Where each proposal stands** is in `cartalith-native/docs/STATUS.md` ("Tooling, tests and discipline"), not here: the *Ruling* column above names only the owner's decision that chose it (`LARGE_ITEM_RULINGS.md`, Ruling KH; on 2026-12-14 the owner extended it to "the rest of the test suite", *"Check all the other tests also and follow the same trimming regime"*). In that extension P5's `.ignore` for probes and drives was added (`cartalith-native/godot-project/.ignore`), and the four orphan `.uid` files were deleted; P6, P8 and P9 remain unasked.
 
 ## 5. What I did not do, and why
 

@@ -1127,7 +1127,7 @@ the switch off.
 ### 5.1 The harness (GF-0)
 
 A Rust test-side harness, run `--ignored` and alone, prints each metric per
-seed and extent. It is `crates/cartalith-godot/tests/gf0_geology_harness.rs`.
+seed and extent. It is `crates/cartalith-godot/tests/params_it/gf0_geology_harness.rs`.
 It lives in `cartalith-godot` because it needs `params::defaults()`, which it
 pulls in by `#[path]`, as `params_mapping.rs` does. The commands are in §5.4.
 
@@ -1407,7 +1407,7 @@ the zero-uplift kernel).
 
 ### 5.4 GF-0 findings: the arm-1 baseline (measured 2026-09-27)
 
-Arm 1 only (today's pipeline at `params::defaults()`, 2048 x 1311, five seeds x three extents, release, `resistance_field` quartiles as the stand-in strength map) gave the baseline every later table is compared with. Commands: `cargo test --release -p cartalith-godot --test gf0_geology_harness -- --ignored --nocapture --test-threads=1 --exact gf0_bars` (and `gf0_b9_cost`). Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
+Arm 1 only (today's pipeline at `params::defaults()`, 2048 x 1311, five seeds x three extents, release, `resistance_field` quartiles as the stand-in strength map) gave the baseline every later table is compared with. Commands: `cargo test --release -p cartalith-godot --test params_it -- --ignored --nocapture --test-threads=1 --exact gf0_geology_harness::gf0_bars` (and `gf0_b9_cost`). Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
 
 ### 5.5 GF-1 findings: the column's first values (measured 2026-09-27)
 
@@ -1532,7 +1532,7 @@ milestone that could move it:
   `golden_parity_flex_hetero_resist.rs` (`compute_resistance`) and
   `golden_parity_age.rs`. The geology stage is new code after them, and the
   labelled transform is a separate function.
-- **`cartalith-engine/tests/golden_parity_pipeline.rs`.** It uses
+- **`cartalith-engine/tests/engine_it/golden_parity_pipeline.rs`.** It uses
   `carve_rivers: false` and no passes, so no erosion runs. GF-1's done-means
   requires that the geology stage leaves `field`, `age_field`,
   `resistance_field`, `volcanic_field` and `impact_field` bit-identical.
@@ -1556,7 +1556,7 @@ generate a world and then test a civ port against a reference capture:
   carries over to the new capture.
 
 **Re-recorded with old → new disclosed in the commit:**
-- `cartalith-engine/tests/golden_parity_carve.rs`'s port-versus-port field
+- `cartalith-engine/tests/engine_it/golden_parity_carve.rs`'s port-versus-port field
   hashes (RV-1 already records its old and new pairs in the file).
 - `cartalith-engine/tests/world_structure_orogeny.rs`'s generated-world hashes.
 - Any test that runs `cartalith_godot::params::defaults` with a value
@@ -2033,7 +2033,7 @@ The deep-zoom artefacts that remained after the staircase fix (the lithology col
 
 ### GF-4 measured, and what of it is built (2026-10-12)
 
-GF-4 (glacial and coastal read rock) measured without construction on `params::defaults()` with `geology_processes` on, `relief_model` off, at 800 km and 2048 x 1311, `c = tect.resist` = 0.5; harness `cartalith-godot/tests/gf4_glacial_coastal.rs` (`gf4_bars`, ignored). Built; the coastal flip stays off. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
+GF-4 (glacial and coastal read rock) measured without construction on `params::defaults()` with `geology_processes` on, `relief_model` off, at 800 km and 2048 x 1311, `c = tect.resist` = 0.5; harness `cartalith-godot/tests/params_it/gf4_glacial_coastal.rs` (`gf4_bars`, ignored). Built; the coastal flip stays off. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
 
 ### GF-4 under Ruling CH: B7 revised, glacial wired, the small lakes traced (2026-10-12)
 
@@ -2057,7 +2057,7 @@ GF-6's landmark half built: cave `buildable` on soluble rock and spring reading 
 
 ### GF-6 measured: the carve and rock half (2026-10-18)
 
-GF-6's carve half built behind `geology_carve` (off in the app): the river carve reads the rock (`omega`, a knickpoint) and `pool_rock_formation` / `pool_waterfall` read the column; harness `cartalith-civ/tests/gf6_carve.rs`, identity hashes `gf6_identity_hashes.rs`. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
+GF-6's carve half built behind `geology_carve` (off in the app): the river carve reads the rock (`omega`, a knickpoint) and `pool_rock_formation` / `pool_waterfall` read the column; harness `cartalith-civ/tests/civ_it/gf6_carve.rs`, identity hashes `gf6_identity_hashes.rs`. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
 
 ### GF-6 measured: rock-styled LOD detail, §4.10 (2026-10-18)
 
@@ -2262,7 +2262,7 @@ industrial standing triple 246/1/43 → 252/0/38, the industrial mobilization tr
 the three knowledge fixtures were regenerated. Each re-recorded row names its old value. No manpower formula moved.
 JS goldens untouched. Logs: `cartalith-native/docs/evidence/gf9-karst-carve-on-2026-12-05/logs/`.
 
-**What the switch-on moves** (`tests/gf9_karst_carve.rs`, two app worlds, `params::defaults()` against both off;
+**What the switch-on moves** (`tests/render_it/gf9_karst_carve.rs`, two app worlds, `params::defaults()` against both off;
 B8 as §5.2 defines it):
 
 | World | Arm | Ocean on river paths | Lake % of path cells | 1-3-cell lakes | Lake bodies (cells) | Cells lowered > 1 m | River path cells moved |

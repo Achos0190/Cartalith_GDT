@@ -10,7 +10,7 @@
 //! (every random draw is `hash(x, y, seed±k)` on a cell coordinate), so a port
 //! either lands icons on the identical cells with the identical sizes, or it
 //! does not — there is no "close enough" the way there sometimes is for a
-//! continuous field. `tests/golden_parity_placement.rs` verifies it against
+//! continuous field. `tests/assets_it/golden_parity_placement.rs` verifies it against
 //! the real reference.
 //!
 //! # The legacy engine is out of scope here
@@ -48,7 +48,7 @@
 //!    Rust too**: nothing about ownership or types makes insertion-order
 //!    dependence go away — a `Vec` iterates in whatever order it was built,
 //!    same as a JS array. This is ported as a real sort, verified by
-//!    `tests/golden_parity_placement.rs`'s `v1_27_fix_proof` case: two rules
+//!    `tests/assets_it/golden_parity_placement.rs`'s `v1_27_fix_proof` case: two rules
 //!    that both match one cell, deliberately inserted with the *less*
 //!    specific one first, are proven to make the winner the *more* specific
 //!    one regardless — and the outcome doesn't flip when the insertion order
@@ -659,7 +659,7 @@ pub fn trait_badge_drop(has_traits: bool, sz: f64, sc: f64) -> f64 {
 /// v1.27 fixes, `biomeOk`/`specificity`/`sizeAt`, `spriteDrawRect`) and the
 /// trait-badge-row geometry (`_civDrawTraitBadges`/`_civTraitDrop`/
 /// `_traitSprite`). Real cell-level parity against the reference lives in
-/// `tests/golden_parity_placement.rs`; this module is unit-level.
+/// `tests/assets_it/golden_parity_placement.rs`; this module is unit-level.
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -385,14 +385,6 @@ pub fn gpu_pfbm(x: f32, y: f32, s: i32, p_x: i32) -> f32 {
 mod tests {
     use super::*;
 
-    /// Sanity check that the crate builds and its test harness runs at all.
-    #[test]
-    fn crate_compiles_and_tests_run() {
-        // Protects: nothing behavioural -- a canary that fails loudly if the
-        // crate or its test harness stops compiling/running altogether.
-        assert_eq!(2 + 2, 4);
-    }
-
     /// `hash`/`fbm` are pure functions of their arguments: same call, same
     /// result, every time.
     #[test]

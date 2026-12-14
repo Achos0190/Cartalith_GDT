@@ -242,7 +242,7 @@ Diagnosed with `river_delta::fan_seen` (per zoom, the fans and channels drawn at
 The owner, on the options in 11.4: *"3, and would it change if we had 32 instead of 8 directions?"* (Ruling ER).
 So both are built, and the question is answered by measurement.
 
-13.1 **The candidates, on the same ground** (`cartalith-godot/tests/river_routing_measurement.rs`, `#[ignore]`d, run
+13.1 **The candidates, on the same ground** (`cartalith-godot/tests/params_it/river_routing_measurement.rs`, `#[ignore]`d, run
 in release). Each world is generated with the app's parameters and `carve_rivers` off, so the field is the eroded
 terrain before any river is cut into it. A carved field would hold the shipped D8 channels as trenches and pull every
 candidate back onto them. Each candidate routes over that field's depression-filled surface, accumulates the world's
@@ -489,7 +489,7 @@ every line resampled at one cell. `straight_stats` (section 11) cannot see a com
 trunk is no comb. `WorldGen.river_comb` applies both to the traced network and to what Ruling EN's law draws at a
 given zoom (`_rivercomb_probe.tscn`).
 
-14.5 **Measured, full pipeline** (`tests/river_basin_routing_measurement.rs`, release, alone, `use_gpu` off; the
+14.5 **Measured, full pipeline** (`tests/params_it/river_basin_routing_measurement.rs`, release, alone, `use_gpu` off; the
 world's own drawn network, traced). Columns: the comb share; the straight share at 0.25 cells with the longest
 stretch; the same on filled ground and elsewhere; lake cells by the rain test and under the lake water balance
 (without Ruling CC's area floor); river mouths; the tilt's largest rise above the spill. `owner` is seed 51203 as the
@@ -595,7 +595,7 @@ new lake: the rest of the drop is the network converging into fewer, larger rive
 
 14.10 **The lake balance counts a runoff share of rain (owner choice 2026-11-13, "Runoff share of rain").** The question
 14.6 left open. Built as `cartalith_civ::lake_balance::RUNOFF_SHARE` (0.58), a factor on every pool's inflow; basin
-routing stays on. Measured with `tests/lake_runoff_measurement.rs` (`BR_GPU=1`, whole map, Ruling CC's area floor
+routing stays on. Measured with `tests/params_it/lake_runoff_measurement.rs` (`BR_GPU=1`, whole map, Ruling CC's area floor
 applied, lake cells / lakes):
 
 | World | before basin routing, whole discharge | basin routing, whole discharge | basin routing, share 0.58 |

@@ -58,7 +58,7 @@
 //! and remains the authority whatever the schema says.
 //!
 //! The same limits are enforced a second time by the engine call (`region_edit::check_ops`);
-//! `cartalith-godot/tests/region_edit_limits.rs` pins that the two sets of constants are equal,
+//! `cartalith-godot/tests/godot_it/region_edit_limits.rs` pins that the two sets of constants are equal,
 //! because this crate cannot depend on the terrain crate (its one-dependency test).
 //!
 //! MUST NEVER: run anything (no setter, no handle to the app); clamp, round or coerce a model's
@@ -81,7 +81,7 @@ pub const OPERATIONS: [&str; 9] = ["raise", "lower", "smooth", "ridge", "cliff",
 
 /// The five stamps (Ruling FW item 1): the sculpt panel's Freehand shapes, each given the largest
 /// change it makes in metres as `amount_m`. Twin of `region_edit::StampKind` (pinned by
-/// `cartalith-godot/tests/region_edit_limits.rs`).
+/// `cartalith-godot/tests/godot_it/region_edit_limits.rs`).
 pub const STAMPS: [&str; 5] = ["ridge", "cliff", "canyon", "mesa", "volcano"];
 
 /// The stamps that follow the painted stroke and so cannot run on a drawn box (R11); mesa and volcano
@@ -1104,7 +1104,7 @@ mod tests {
     }
 
     /// Protects: the limits as LITERALS (the twin set is in `region_edit`, pinned equal by
-    /// `cartalith-godot/tests/region_edit_limits.rs`). MUTATION: change any constant, one fails.
+    /// `cartalith-godot/tests/godot_it/region_edit_limits.rs`). MUTATION: change any constant, one fails.
     #[test]
     fn the_limits_are_literal() {
         assert_eq!((MAX_EDIT_OPS, MAX_AMOUNT_M, MAX_TOTAL_AMOUNT_M, MAX_SMOOTH_PASSES), (3, 500.0, 600.0, 8));

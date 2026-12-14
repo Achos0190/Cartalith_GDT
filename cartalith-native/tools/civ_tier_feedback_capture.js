@@ -20,7 +20,7 @@
  * `civ_network_betweenness` + `civ_centrality_tier_feedback`.
  *
  * Usage:  node tools/civ_tier_feedback_capture.js \
- *           > crates/cartalith-civ/tests/golden_parity_centrality_feedback.rs
+ *           > crates/cartalith-civ/tests/civ_it/golden_parity_centrality_feedback.rs
  * The frozen reference is READ ONLY here.
  */
 'use strict';

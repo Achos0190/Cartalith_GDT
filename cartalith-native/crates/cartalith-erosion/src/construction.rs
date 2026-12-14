@@ -22,7 +22,7 @@
 //! **This is the measured arm, transcribed.** Every expression here is the
 //! harness's `uplift_shape`, `budget_m`, `construct` (step rule, with the
 //! sub-cell edge since Ruling CG item 2: `Breach::StepSubCell`) and
-//! `flood4` (`cartalith-godot/tests/gf0_geology_harness.rs`), in the same
+//! `flood4` (`cartalith-godot/tests/params_it/gf0_geology_harness.rs`), in the same
 //! order, in the same types, so the built stage reproduces the prototype the
 //! bars judged bit for bit. `gf0_geology_harness.rs`'s
 //! `gf11_built_stage_reproduces_the_measured_arm` asserts that on whole
