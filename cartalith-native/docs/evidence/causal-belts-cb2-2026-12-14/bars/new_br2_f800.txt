@@ -1,0 +1,2 @@
+region800_s123456_c0: collision n 32 width 262 km slope 85 m/km relief 10869 m | long n 0 width nan slope nan | O-C n 0 width nan slope nan | LB-B2 nan (nan/85) LB-B3 0.21 (60/285) classes {'0': 18, '1': 14, '2': 0, '3': 0, '4': 0, '5': 0}
+POOLED region800 c0 collision: n 32 width 262 slope 85 | LB-B2 nan (salt n 0, shale n 32) LB-B3 0.21 (thick n 14, thin n 18)

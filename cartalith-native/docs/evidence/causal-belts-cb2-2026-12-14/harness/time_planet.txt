@@ -1,0 +1,17 @@
+
+running 1 test
+COAST world40k s123456 f1: land 0.3004, height digest 0x83b61b6c89e229c8 | generate 6577 ms
+COAST world40k s123456 c0: land 0.3019, height digest 0x009aeabbfdf8dc39 | generate 6236 ms
+COAST world40k s123456 f1: land 0.3004, height digest 0x83b61b6c89e229c8 | generate 5436 ms
+COAST world40k s123456 c0: land 0.3019, height digest 0x009aeabbfdf8dc39 | generate 7638 ms
+COAST world40k s123456 f1: land 0.3004, height digest 0x83b61b6c89e229c8 | generate 9365 ms
+COAST world40k s123456 c0: land 0.3019, height digest 0x009aeabbfdf8dc39 | generate 9494 ms
+COAST world40k s123456 f1: land 0.3004, height digest 0x83b61b6c89e229c8 | generate 9075 ms
+test measure_coast_detail has been running for over 60 seconds
+COAST world40k s123456 c0: land 0.3019, height digest 0x009aeabbfdf8dc39 | generate 9630 ms
+COAST world40k s123456 f1: land 0.3004, height digest 0x83b61b6c89e229c8 | generate 9381 ms
+COAST world40k s123456 c0: land 0.3019, height digest 0x009aeabbfdf8dc39 | generate 9855 ms
+test measure_coast_detail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 83.06s
+

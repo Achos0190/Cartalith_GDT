@@ -1,0 +1,45 @@
+CB-C2 (a): convergence against mean crest, margins of 20 cells or more
+  region3200 s4242: 1 margins, too few to rank
+  region3200 s12345: 3 margins, rho(v, mean crest) 0.500, rho(v, crest target) 1.000
+  region3200 s31337: 2 margins, too few to rank
+  region3200 s810621: 1 margins, too few to rank
+  region3200 s71077345: 3 margins, rho(v, mean crest) 1.000, rho(v, crest target) 1.000
+  region3200h s4242: 1 margins, too few to rank
+  region3200h s12345: 3 margins, rho(v, mean crest) 0.500, rho(v, crest target) 1.000
+  region3200h s31337: 2 margins, too few to rank
+  region3200h s810621: 1 margins, too few to rank
+  region3200h s71077345: 3 margins, rho(v, mean crest) 1.000, rho(v, crest target) 1.000
+  region800 s123456: 1 margins, too few to rank
+  world40k s4242: 8 margins, rho(v, mean crest) 0.524, rho(v, crest target) 0.929
+  world40k s12345: 6 margins, rho(v, mean crest) 0.371, rho(v, crest target) 0.943
+  world40k s31337: 4 margins, rho(v, mean crest) 0.800, rho(v, crest target) 1.000
+  world40k s810621: 5 margins, rho(v, mean crest) 0.800, rho(v, crest target) 1.000
+  world40k s71077345: 7 margins, rho(v, mean crest) 0.143, rho(v, crest target) 0.893
+CB-C4 (b): pairs printed by two worlds of one seed
+  s4242 region3200 / world40k: 1 shared pairs, 0 with v, L_s and summit equal, 1 with L_s equal
+    (7, 11): v 3.19 / 3.191, L_s 8790.8 / 8790.8, summit 8511.9 / 8512.4
+  s4242 region3200 / region3200h: 1 shared pairs, 1 with v, L_s and summit equal, 1 with L_s equal
+  s4242 world40k / region3200h: 1 shared pairs, 0 with v, L_s and summit equal, 1 with L_s equal
+    (7, 11): v 3.191 / 3.19, L_s 8790.8 / 8790.8, summit 8512.4 / 8511.9
+  s12345 region3200 / world40k: 3 shared pairs, 0 with v, L_s and summit equal, 3 with L_s equal
+    (5, 7): v 0.906 / 0.905, L_s 2459.0 / 2459.0, summit 4181.7 / 4180.3
+    (5, 12): v 3.151 / 3.141, L_s 7745.8 / 7745.8, summit 8487.0 / 8480.6
+    (7, 12): v 3.367 / 3.367, L_s 6762.2 / 6762.2, summit 8607.3 / 8607.6
+  s12345 region3200 / region3200h: 3 shared pairs, 3 with v, L_s and summit equal, 3 with L_s equal
+  s12345 world40k / region3200h: 3 shared pairs, 0 with v, L_s and summit equal, 3 with L_s equal
+    (5, 7): v 0.905 / 0.906, L_s 2459.0 / 2459.0, summit 4180.3 / 4181.7
+    (5, 12): v 3.141 / 3.151, L_s 7745.8 / 7745.8, summit 8480.6 / 8487.0
+    (7, 12): v 3.367 / 3.367, L_s 6762.2 / 6762.2, summit 8607.6 / 8607.3
+  s31337 region3200 / world40k: 1 shared pairs, 0 with v, L_s and summit equal, 1 with L_s equal
+    (8, 13): v 1.554 / 1.567, L_s 7807.2 / 7807.2, summit 6169.3 / 6202.5
+  s31337 region3200 / region3200h: 3 shared pairs, 3 with v, L_s and summit equal, 3 with L_s equal
+  s31337 world40k / region3200h: 1 shared pairs, 0 with v, L_s and summit equal, 1 with L_s equal
+    (8, 13): v 1.567 / 1.554, L_s 7807.2 / 7807.2, summit 6202.5 / 6169.3
+  s810621 region3200 / world40k: 1 shared pairs, 0 with v, L_s and summit equal, 1 with L_s equal
+    (4, 5): v 1.909 / 1.907, L_s 8360.5 / 8360.5, summit 6959.4 / 6955.5
+  s810621 region3200 / region3200h: 1 shared pairs, 1 with v, L_s and summit equal, 1 with L_s equal
+  s810621 world40k / region3200h: 1 shared pairs, 0 with v, L_s and summit equal, 1 with L_s equal
+    (4, 5): v 1.907 / 1.909, L_s 8360.5 / 8360.5, summit 6955.5 / 6959.4
+  s71077345 region3200 / world40k: 0 shared pairs, 0 with v, L_s and summit equal, 0 with L_s equal
+  s71077345 region3200 / region3200h: 3 shared pairs, 3 with v, L_s and summit equal, 3 with L_s equal
+  s71077345 world40k / region3200h: 0 shared pairs, 0 with v, L_s and summit equal, 0 with L_s equal

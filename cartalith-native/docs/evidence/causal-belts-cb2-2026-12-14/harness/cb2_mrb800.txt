@@ -1,0 +1,15 @@
+
+running 1 test
+MRB region800 s123456 c0: trace digest 0x1c356c743253eafd
+KF region800 s123456 c0: collision 532 km, belt width 240 km (0.30 of the window), gate on
+MRB region800 s123456 c0: plates 2 present, 1 margins (2.44 per million km^2) | margin cells: collision 0.771, subduction 0.014, arc 0.215, rift 0.000, transform 0.000
+MRB region800 s123456 c0: trace skeleton 1847 cells, 0 junctions, 1 polylines, 0.85 points/cell, 1 collision margins, longest 713.7 km | trace 7.9 ms (7.0..10.3)
+MRB region800 s123456 c0: stamp 152 ms (151..154)
+MRB region800 s123456 c0: raw orogeny digest 0xbc047bab585acccb
+MRB region800 s123456 c0: margin 1-10 upper 10: v 1.437 cm/yr, L_s 6885.1 km, summit 5870.8 m, crest 3346.3 m, mean crest 3228.6 m, 2301 cells
+MRB region800 s123456 c0: belt 158 stations, >=2 crests 1.00, >=3 0.21, >=4 0.00, mean crest spacing 17.6 cells (7 km)
+MRB region800 s123456 c0: terrain land 0.303, land m p10 79 p50 622 p90 4788 p99 5446 max 5616 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5098 ms
+test measure_multi_ridge_belts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 12.82s
+

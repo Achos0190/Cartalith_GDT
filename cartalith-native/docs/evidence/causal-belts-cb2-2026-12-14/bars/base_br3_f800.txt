@@ -1,0 +1,2 @@
+region800_s123456_c0: study coh 0.29 crests 1.0 p90 57 ends 8.1 sp 11.7 | width 288 slope 70 | fold: coh 0.27 crests 3.0 p90 54 ends 9.9 sp 8.6 n 92 | LB-B4 2/2 (drawn whole 2/2) 19(1) 28(59) 24(11)
+region800_s123456_f1: study coh 0.22 crests 1.0 p90 67 ends 7.1 sp 7.4 | width 288 slope 73 | fold: coh 0.17 crests 4.0 p90 50 ends 10.5 sp 7.8 n 55 | LB-B4 2/2 (drawn whole 2/2) 26(30) 17(2) 28(7)

@@ -1,0 +1,1 @@
+region800_s123456_c0: cbs1_width_km 191, cbs1_stations 33, cbs1_drawn_km 191, cbs1_drawn_stations 33, cbs2 0.8401, crest_mean_m 4718, summits_p999_m 5616, land_share 0.3028, land_median_m 621.8, land_above_2km 0.3345, env_cbs2 0.673, env_crest_mean_m 3144, env_land_share 0.8201, env_land_median_m 1115, no_env_land_median_m 130.7, under_env_m 578.7

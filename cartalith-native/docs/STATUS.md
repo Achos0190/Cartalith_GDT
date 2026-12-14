@@ -1254,7 +1254,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
-### Mountain belts, causal pipeline: CB-0 and CB-1 built, the switch off (Rulings KK and KM, 2026-12-14)
+### Mountain belts, causal pipeline: CB-0, CB-1 and CB-2 built, the switch off (Rulings KK and KM, 2026-12-14)
 
 - **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch; the design is
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
@@ -1288,10 +1288,40 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   bed's erodibility is its rock's `kappa`. A pure function of planet km and the seed. Nothing reads it yet but its two
   tests (`the_bed_stack_has_the_designs_shape` over every patch of five planets,
   `the_bed_stack_is_one_per_patch_and_a_function_of_planet_km`); 5 named mutants red (same README, section 5).
+- **CB-2, built (the envelope in metres).** With the switch on and BR-2's zones drawn, each margin draws its own
+  belt in metres (`cartalith_terrain::belt::causal_sections`, `MarginLine`; `planet_window::planet_margins`): the
+  pair's length and junctions on the planet's grid (one length in every map of a seed), the summit at its own
+  convergence and length (never the map's width), the crest at 0.57 of the summit (`SUMMIT_CREST_SHARE`, measured on
+  the study's six DEM windows: 0.504-0.707), culminations on a 150 km planet lattice (`culmination`, measured), the
+  section bounded by 300 km and a third of the length with the crest lowered to fit, and plunges over the section's
+  width at junctions, where the boundary stops being a margin, and seaward at coasts. The envelope joins after the
+  normalisation (`belt::join_envelope`) on `S0` with the drawn zones' stamps taken off (`belt::ground_under`; without
+  it a stamp's trench ran down 12345's crest). Measured (`cartalith-native/docs/evidence/causal-belts-cb2-2026-12-14/README.md`;
+  3 200 km on five seeds, 800 km 123456, the planet on five), f1 -> CB-2:
+  - the switch-off arm bit-identical to origin/main (`mrb_belts` heights 11 of 11; `coast_detail` digests, README
+    section 7); land share within 0.0025, coast D inside Earth's 1.01-1.27 on 5 of 5, generation 0.92-1.05 times f1's;
+  - the envelope alone: B6 138 km and B7 24 m/km at 3 200 km (f1's finished belts 180 km, 64 m/km), 129 km and
+    51 m/km at 800 km, 137 km and 42 m/km on the planet; section width (CB-S1) 2 of 5 at 3 200 km (248, 52, 302, 328,
+    259 km; f1 441-645) and 5 of 5 on the planet (254-294 km; f1 333-411);
+  - **failing, with numbers:** on the finished height CB-S2 0 of 5 at 3 200 km, B7 93 m/km at 3 200 km, B10 above
+    2 km 3 of 5 and above 4 km 1 of 5, B11 1 of 5 (planets 12345 and 71077345: land above 2 km 17 % against f1's 7 %,
+    largest body 28.6 and 26.3 M km^2). The cause is the ground under the envelope: `S0` normalised without the belt
+    spans the whole range, so with the hypsometry remap off planet 12345's land away from every belt doubles (median
+    877 -> 1 773 m), and under the belts it stands 1.2-4.7 km below the surface. Section 11.1 levels that ground
+    before the envelope joins: CB-3. CB-C4 (a) 82-132 m RMS against 25 (the 1 024- and 2 048-cell frames differ by
+    up to 1 km, and each cell-quantised step moves the envelope by its slope); CB-C2 (a) 2 of 5 planets (the plunges
+    decorrelate the mean crest from convergence; the aims rank at 0.89-1.00);
+  - frames: the belts are narrower with one crest and plains either side; where a margin plunges the belt goes
+    (31337's northern snowfield, 12345's southern block); **worse, not Ruling KN's:** 31337 at x1 shows the
+    unlevelled ground as high bare land along the window's north edge, and its south-west arm's tip breaks into
+    parallel strips along the fold axes at x4; the planet's 12345 ridge has long smooth flanks (Ruling KN).
+  21 named mutants, 20 red; `ground_unused` (the engine wiring of the ground) survives, unguarded at the engine level
+  (README section 8). Section 11.2 item 1's world anchor (`peak_m` at the planet's width) is left
+  to CB-3 with the levelling.
 - **Also.** BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
   `br4-drainage`; it and BR-5 are replaced by this design.
-- **Next.** CB-2, the envelope in metres (`OUTSTANDING_WORK.md`, the mountain-belt row), and the owner's call on CB-0's
-  image finding.
+- **Next.** CB-3, the levelling moved before the envelope (`OUTSTANDING_WORK.md`, the mountain-belt row), which is
+  what CB-2's height bars wait on.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

@@ -194,6 +194,84 @@ pub const SMOOTH_KM: f64 = 8.0;
 /// Seed salt of the arches' along-strike noise. An arbitrary constant.
 const ARCH_SALT: i32 = 0x3a7c;
 
+// ---- CB-2: the envelope in metres (owner Rulings KK and KM; study sections 11.1 stage 3, 11.2 and 11.4) ----
+
+/// **The crest's share of the summit**: a margin's envelope crest is this share of its summit (the peak law at its own
+/// convergence and length, [`Causal::summit`]). The envelope is the range's mean crest, not its peaks; the peaks are
+/// relief laid on it later (study section 11.1, stage 3: "Summits come from stage 7's relief"). Measured 2026-12-14 on
+/// the study's six DEM windows (`docs/evidence/causal-belts-cb2-2026-12-14/tools/cb2_real.py`): the mean of the 5
+/// km-smoothed crest line within 50 km of each hand-placed belt line, over the 99.9th percentile of the heights
+/// within 50 km; median 0.567, range 0.504 (Valley and Ridge) to 0.707 (Himalaya). The study's starting value was
+/// "about 0.6" (the BR-2 evidence README's section 4).
+pub const SUMMIT_CREST_SHARE: f64 = 0.57;
+
+/// The widest a section may be, km, toe to back foot with its plateau left out: the Zagros in Fars and the Himalaya
+/// are both "250-300 km wide" (study section 1.2's sources table, the widest collisional belts it lists). That table is
+/// secondary and the primary sources it names were not opened for this constant, so the number stands on the study's
+/// design (section 11.2's size target, 150-300 km), as a judgement. Where a crest would need a wider section at its slopes, the crest is lowered to fit (study section 11.1,
+/// stage 3: "Where a bound binds, the crest is lowered to slope x length"). A weak base cannot hold a high wedge at a
+/// real width: the Fars arc holds 2 329 m of relief (section 5.1).
+pub const SECTION_MAX_KM: f64 = 300.0;
+
+/// The widest a section may be as a share of its margin's length on the planet (study section 11.1, stage 3: "bounded
+/// ... by a third of `L_s`"), so a short margin cannot hold a belt wider than a third of its length. Labelled judgement
+/// of the study's design.
+pub const SECTION_LENGTH_SHARE: f64 = 1.0 / 3.0;
+
+/// The along-strike culmination's lattice, km (the value noise's lattice spacing in planet km, rounded so a whole number
+/// of lattice cells runs round the planet and the noise has no seam at the date line). Measured 2026-12-14 on the six
+/// DEM windows (`cb2_real.py`): the crest line, smoothed over 50 km, first loses its autocorrelation at a median lag of
+/// 145 km (80-190 km over 8 belt lines); value noise on a 150 km lattice, read the same way along straight lines,
+/// loses it at 140 km. Replaces the study's starting value of 300 km (a labelled judgement).
+pub const CULMINATION_KM: f64 = 150.0;
+
+/// The culmination's depth: the crest is `1 + CULMINATION_DEPTH * (1/2 - n)` times its mean along strike, `n` the
+/// culmination noise in `[0, 1]` (mean 1, so [`SUMMIT_CREST_SHARE`] stays the crest's mean). Measured 2026-12-14
+/// (`cb2_real.py`): the 50 km-smoothed crest line's 10th percentile is 0.713 of its 90th (median over 8 belt lines,
+/// 0.439-0.817); this depth gives the noise the same ratio. Replaces the study's starting depth of 0.35.
+pub const CULMINATION_DEPTH: f64 = 0.69;
+
+/// Seed salt of the culmination noise. An arbitrary constant.
+const CULMINATION_SALT: i32 = 0x2c1b;
+
+/// **What the causal envelope reads beyond BR-2's inputs** (CB-2, `tect.belt_causal`; owner Rulings KK and KM). With it,
+/// each margin's crest is its own (no map-wide normalisation), lowered to fit [`SECTION_MAX_KM`] and a third of its
+/// planet length, varied along strike ([`CULMINATION_KM`]), and plunged at its ends and where it runs out to sea.
+#[derive(Clone, Copy)]
+pub struct Causal<'a> {
+    /// The peak law's body, metres, from a margin's convergence (cm/yr) and its length on the planet (km): the engine's
+    /// `peak_from_energy_earth` or `peak_from_energy`, whichever fit the world reads (Ruling IE). The margin's own
+    /// numbers stand in for the map's energy and the map's width (study section 11.1, stage 3).
+    pub summit: fn(f64, f64) -> f64,
+    /// Every plate pair's boundary on the planet ([`crate::planet_window::planet_margins`] for a window; a world map's
+    /// own grid through [`crate::planet_window::pair_margins`]): the margin's length and its junctions, in planet km.
+    pub pairs: &'a crate::planet_window::PlanetMargins,
+    /// Per cell, whether it lies under the sea without the belt (`S0`, the coast [`join_envelope`] keeps): a collision
+    /// crest plunges where its margin runs out to sea (study section 11.4).
+    pub sea: &'a [bool],
+}
+
+/// **One margin as CB-2 drew it**, for the harness (bar CB-C2 (a): convergence against crest) and the evidence.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MarginLine {
+    /// The plate pair, lower id first.
+    pub pair: (u16, u16),
+    /// The upper plate.
+    pub upper: u16,
+    /// The pair's convergence, cm/yr.
+    pub v_cm: f64,
+    /// The pair's boundary length on the planet, km (`L_s`).
+    pub length_km: f64,
+    /// The peak law at `v_cm` and `length_km`, metres.
+    pub summit_m: f64,
+    /// [`SUMMIT_CREST_SHARE`] of the summit: the crest the margin aims at before its bounds, culminations and ends.
+    pub crest_m: f64,
+    /// The crest each margin cell got (bounds, culmination, ends and coast applied), its mean over the cells, metres.
+    pub mean_crest_m: f64,
+    /// The margin's cells in this map.
+    pub cells: usize,
+}
+
 // ---- BR-3 and LB-3: the fold field (owner Rulings KB, KC, KE and KF; study sections 7.1 and 10.5) ----
 
 /// The fold wavelength over the dominant competent member's thickness: Currie, Patnode and Trump 1962 (GSA Bull.
@@ -382,6 +460,9 @@ pub struct BeltInputs<'a> {
     /// BR-3 and LB-3 (`tect.belt_folds`, hidden, §7p): lay the fold field ([`fold_relief`]) over the belt. Off, the
     /// belt is BR-2's bit for bit.
     pub folds: bool,
+    /// CB-2 (`tect.belt_causal`, hidden, §7p): each margin's own crest in metres ([`Causal`]). `None`, the crest is
+    /// BR-2's (`peak_m` times the margin's amplitude over the map's strongest), bit for bit.
+    pub causal: Option<Causal<'a>>,
 }
 
 /// What [`build_belt`] returns: the belt's uplift in the orogeny field's units, and the zone of each cell (the zone of
@@ -393,6 +474,11 @@ pub struct Belt {
     /// plunged out, positive on the crests), read by the rock column (LB-3: crests on the competent member). Empty with
     /// the folds off.
     pub fold: Vec<f32>,
+    /// Orogeny units per metre: `uplift / t_scale` is the belt in metres (the envelope `E`, folds included), which is
+    /// how CB-2 ([`join_envelope`]) reads it. 0 where no margin carries stress (and then `uplift` is all zeros).
+    pub t_scale: f64,
+    /// CB-2: each margin as drawn ([`MarginLine`]); empty without [`BeltInputs::causal`].
+    pub lines: Vec<MarginLine>,
 }
 
 /// One margin point's cross-section, everything in km and metres.
@@ -588,16 +674,29 @@ fn near_copy(a: &Plate, b: &Plate, inp: &BeltInputs) -> Plate {
 /// (bucketed by that distance), x wrapped on a world map.
 fn smooth_along_margin(cells: &[usize], raw: &[f64], inp: &BeltInputs) -> Vec<f64> {
     let r = (OC_SMOOTH_KM / inp.frame.cell_km).max(1.0);
+    mean_within(cells, &vec![r; cells.len()], cells, raw, inp)
+}
+
+/// **The mean of `vals` over the `pool` cells within `r[k]` cells of each target cell** `targets[k]` (bucketed by the
+/// largest radius, x wrapped on a world map): [`smooth_along_margin`]'s average, with a radius per target (CB-2 reads
+/// shares within each margin point's own section width). Each target must be one of the pool's cells, so at least one
+/// cell is always counted (the `n.max(1.0)` is never reached with a well-formed call).
+///
+/// Must never: change [`smooth_along_margin`]'s arithmetic (the switch-off belt is bit-identical through it: one bucket
+/// size, the same visiting order and the same sums when every radius is the same).
+fn mean_within(targets: &[usize], r: &[f64], pool: &[usize], vals: &[f64], inp: &BeltInputs) -> Vec<f64> {
+    let rb = r.iter().copied().fold(1.0f64, f64::max);
     let gw = inp.gw as f64;
-    let key = |i: usize| (((i % inp.gw) as f64 / r).floor() as i64, ((i / inp.gw) as f64 / r).floor() as i64);
-    let nbx = (gw / r).ceil() as i64;
+    let key = |i: usize| (((i % inp.gw) as f64 / rb).floor() as i64, ((i / inp.gw) as f64 / rb).floor() as i64);
+    let nbx = (gw / rb).ceil() as i64;
     let mut buckets: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
-    for (k, &i) in cells.iter().enumerate() {
+    for (k, &i) in pool.iter().enumerate() {
         buckets.entry(key(i)).or_default().push(k);
     }
-    cells
+    targets
         .par_iter()
-        .map(|&i| {
+        .zip(r)
+        .map(|(&i, &r)| {
             let (bx, by) = key(i);
             let (x, y) = ((i % inp.gw) as f64, (i / inp.gw) as f64);
             let (mut s, mut n) = (0.0f64, 0.0f64);
@@ -608,13 +707,13 @@ fn smooth_along_margin(cells: &[usize], raw: &[f64], inp: &BeltInputs) -> Vec<f6
                         kx = kx.rem_euclid(nbx);
                     }
                     for &k in buckets.get(&(kx, by + dy)).map(Vec::as_slice).unwrap_or(&[]) {
-                        let j = cells[k];
+                        let j = pool[k];
                         let mut ddx = (j % inp.gw) as f64 - x;
                         if inp.world {
                             ddx -= js_round(ddx / gw) * gw;
                         }
                         if ddx.hypot((j / inp.gw) as f64 - y) <= r {
-                            s += raw[k];
+                            s += vals[k];
                             n += 1.0;
                         }
                     }
@@ -623,6 +722,111 @@ fn smooth_along_margin(cells: &[usize], raw: &[f64], inp: &BeltInputs) -> Vec<f6
             s / n.max(1.0)
         })
         .collect()
+}
+
+/// **CB-2's along-strike culmination factor** at planet km `(xk, yk)`: `1 + CULMINATION_DEPTH * (1/2 - n)`, `n`
+/// bilinear value noise (`cartalith_noise::vnoise`'s lattice hash and smoothstep) on a lattice of about
+/// [`CULMINATION_KM`], wrapped round the planet in x so a world map has no seam at its date line. Mean 1 over the
+/// planet; read in planet km, so every window gets the same factor at the same place.
+fn culmination(xk: f64, yk: f64, seed: i32) -> f64 {
+    let around = (crate::planet_window::PLANET_KM / CULMINATION_KM).round();
+    let lattice = crate::planet_window::PLANET_KM / around;
+    let (x, y) = (xk / lattice, yk / lattice);
+    let (xf, yf) = (x.floor(), y.floor());
+    let (u, v) = (x - xf, y - yf);
+    let (u, v) = (u * u * (3.0 - 2.0 * u), v * v * (3.0 - 2.0 * v));
+    let (w, s) = (around as i64, seed ^ CULMINATION_SALT);
+    let h = |i: f64, j: f64| cartalith_noise::hash((i as i64).rem_euclid(w) as i32, j as i32, s);
+    let n = h(xf, yf) * (1.0 - u) * (1.0 - v) + h(xf + 1.0, yf) * u * (1.0 - v) + h(xf, yf + 1.0) * (1.0 - u) * v + h(xf + 1.0, yf + 1.0) * u * v;
+    1.0 + CULMINATION_DEPTH * (0.5 - n)
+}
+
+/// **A section's width, km, toe to back foot with its plateau and its forearc left out**: the width CB-2 bounds
+/// ([`SECTION_MAX_KM`]) and the length a crest plunges over at an end (study section 11.4: "The plunge length is the
+/// section's own width there"). A collision: core, pro-wedge (a craton's thick-skinned flank by `basement`) and retro
+/// slope; an ocean-continent margin: half the arc and the retro-arc wedge behind it (the forearc lies mostly under the
+/// sea, between the trench and the arc); blended by the ocean-continent share. Linear in `s.crest_m`.
+fn section_width_km(s: &Section) -> f64 {
+    let fore = (1.0 - s.basement) * s.crest_m / s.fore_slope.max(1.0) + s.basement * s.crest_m / (BASEMENT_SLOPE_K * WEDGE_SLOPE_SHALE);
+    let collision = s.core_km + fore + s.crest_m / s.retro_slope.max(1.0);
+    let subduction = s.core_km / 2.0 + fore;
+    (1.0 - s.oc) * collision + s.oc * subduction
+}
+
+/// **CB-2's sections of one margin** (owner Rulings KK and KM; study sections 11.1 stage 3 and 11.4): per margin cell,
+/// the crest is the margin's own ([`SUMMIT_CREST_SHARE`] of the peak law at the pair's convergence `v_cm` and its
+/// length on the planet `on.length_km`), times its culmination ([`culmination`]); lowered where the section would be
+/// wider than [`SECTION_MAX_KM`] or a third of the margin's length ([`SECTION_LENGTH_SHARE`]); then plunged to zero over
+/// the section's own width ([`section_width_km`]) toward each end: a junction with a third plate (`on.junctions_km`, read
+/// on the planet, so an end outside the window still tapers the belt inside it), and the pair's boundary turning to a
+/// type that is no margin (the upper plate's crust turning oceanic, or a transform), read as the share of the pair's
+/// boundary cells within that width that are collision or ocean-continent cells (`pool`); and, on a collision cell
+/// under the sea in `S0`, plunged from the coast crossing out to sea (the share of the margin's cells within that width
+/// on land; an ocean-continent margin parallel to its coast does not plunge, by its share `oc`).
+///
+/// Returns the sections and the margin's [`MarginLine`].
+///
+/// Must never: read the map's strongest margin or the map's size (study section 11.2, rows 1 and 2), or a width in
+/// cells except through the map's cell size.
+#[allow(clippy::too_many_arguments)]
+fn causal_sections(
+    cz: &Causal,
+    on: &crate::planet_window::PairOnPlanet,
+    ids: &[usize],
+    oc: &[f64],
+    pool: &[(usize, bool)],
+    v_cm: f64,
+    cos_obl: f64,
+    inp: &BeltInputs,
+) -> (Vec<Section>, f64, f64) {
+    let gw = inp.gw;
+    let summit = (cz.summit)(v_cm, on.length_km);
+    let target = SUMMIT_CREST_SHARE * summit;
+    let bound = SECTION_MAX_KM.min(SECTION_LENGTH_SHARE * on.length_km);
+    let period = crate::planet_window::PLANET_KM;
+    // The crest after its culmination and its bound, and the section's width at it (the plunge length).
+    let bounded: Vec<(f64, f64, ColumnFactors)> = ids
+        .par_iter()
+        .zip(oc)
+        .map(|(&i, &oc)| {
+            let (xk, yk) = inp.frame.km(i % gw, i / gw);
+            let f = factors_at(xk, yk, inp.seed);
+            let crest = target * culmination(xk, yk, inp.seed);
+            let w0 = section_width_km(&section(0.0, v_cm, cos_obl, oc, f, 0.0));
+            let w = section_width_km(&section(crest, v_cm, cos_obl, oc, f, 0.0));
+            // Linear in the crest: where the section is too wide, the crest that makes it exactly `bound` wide.
+            let crest = if w > bound && w > w0 { (crest * (bound - w0) / (w - w0)).max(0.0) } else { crest };
+            (crest, section_width_km(&section(crest, v_cm, cos_obl, oc, f, 0.0)), f)
+        })
+        .collect();
+    let r: Vec<f64> = bounded.iter().map(|b| b.1 / inp.frame.cell_km).collect();
+    let pool_ids: Vec<usize> = pool.iter().map(|p| p.0).collect();
+    let typed = mean_within(ids, &r, &pool_ids, &pool.iter().map(|p| f64::from(u8::from(p.1))).collect::<Vec<_>>(), inp);
+    let on_land = mean_within(ids, &r, ids, &ids.iter().map(|&i| f64::from(u8::from(!cz.sea[i]))).collect::<Vec<_>>(), inp);
+    let sections: Vec<Section> = ids
+        .par_iter()
+        .enumerate()
+        .map(|(k, &i)| {
+            let (crest, width, f) = bounded[k];
+            let (xk, yk) = inp.frame.km(i % gw, i / gw);
+            let to_junction = on
+                .junctions_km
+                .iter()
+                .map(|&(jx, jy)| {
+                    let dx = xk - jx;
+                    (dx - period * (dx / period).round()).hypot(yk - jy)
+                })
+                .fold(f64::INFINITY, f64::min);
+            // A straight boundary that stops being a margin `d` km away holds `(width + d) / (2 width)` margin cells
+            // within `width`: this smoothstep is then `smoothstep(0, width, d)`, the plunge the study asks for.
+            let end = smoothstep(0.0, width, to_junction).min(smoothstep(0.5, 1.0, typed[k]));
+            let coast = if cz.sea[i] { oc[k] + (1.0 - oc[k]) * smoothstep(0.0, 0.5, on_land[k]) } else { 1.0 };
+            let crest = crest * end * coast;
+            section(crest, v_cm, cos_obl, oc[k], f, 0.75 * inp.trench_k * crest)
+        })
+        .collect();
+    let mean = sections.iter().map(|s| s.crest_m).sum::<f64>() / sections.len().max(1) as f64;
+    (sections, summit, mean)
 }
 
 /// One margin as [`build_belt`] draws it: a converging plate pair, which of the two is the upper plate, the unit
@@ -640,13 +844,18 @@ struct Margin {
     /// fold axes' turn from the strike, radians: half the obliquity ([`EN_ECHELON_MAX_DEG`]).
     shear_dir: (f64, f64),
     theta: f64,
+    /// CB-2: the margin as drawn; `None` without [`BeltInputs::causal`].
+    line: Option<MarginLine>,
 }
 
 /// **The margins a belt is drawn on, and the scale its metres enter the orogeny field at** (the first half of
 /// [`build_belt`], shared with [`window_reading`] so the KF gate reads the very sections the belt would draw): every
 /// plate pair meeting at collision or ocean-continent cells and converging, with its upper plate and the section of each
 /// of its margin cells. The second value is `T_PER_CREST * amp_max / peak` (orogeny units per metre); no margins when
-/// no margin carries stress.
+/// no margin carries stress. With [`BeltInputs::causal`] (CB-2) each margin's sections come from [`causal_sections`]
+/// instead (its own crest in metres; the map's strongest margin then sets only the orogeny units the relief stage
+/// reads), and a pair the planet's grid does not see meet ([`crate::planet_window::PlanetMargins`]) draws no belt: its
+/// boundary is shorter than a planet cell, so its length, and the bound of a third of it, are nothing.
 ///
 /// Must never: depend on anything but `inp` (the gate and the belt must see one set of margins).
 fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
@@ -670,6 +879,21 @@ fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
     }
     let peak = inp.peak_m.max(1.0);
     let t_scale = T_PER_CREST * amp_max / peak;
+    // CB-2: every boundary cell of each pair, flagged when it is a margin (collision or ocean-continent), for the
+    // share that ends a margin where its boundary turns to another type.
+    let mut pools: BTreeMap<(u16, u16), Vec<(usize, bool)>> = BTreeMap::new();
+    if inp.causal.is_some() {
+        for i in 0..n {
+            let t = inp.boundary_type[i];
+            if t == btype::NONE {
+                continue;
+            }
+            if let Some(b) = other_plate(i, inp) {
+                let a = inp.plate_id[i];
+                pools.entry((a.min(b), a.max(b))).or_default().push((i, t == btype::COLLISION || t == btype::SUBDUCTION_OC));
+            }
+        }
+    }
 
     let mut out = Vec::new();
     for (&(a, b), cells) in &pairs {
@@ -712,19 +936,36 @@ fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
             })
             .collect();
         let oc = smooth_along_margin(&ids, &oc_raw, inp);
-        let sections: Vec<Section> = ids
-            .par_iter()
-            .zip(&oc)
-            .map(|(&i, &oc)| {
-                let (xk, yk) = inp.frame.km(i % gw, i / gw);
-                section(crest_m, v_cm, cos_obl, oc, factors_at(xk, yk, inp.seed), 0.75 * inp.trench_k * crest_m)
-            })
-            .collect();
+        let (sections, line) = if let Some(cz) = &inp.causal {
+            let Some(on) = cz.pairs.get(&(a, b)) else { continue };
+            let (sections, summit_m, mean_crest_m) = causal_sections(cz, on, &ids, &oc, &pools[&(a, b)], v_cm, cos_obl, inp);
+            let line = MarginLine {
+                pair: (a, b),
+                upper,
+                v_cm,
+                length_km: on.length_km,
+                summit_m,
+                crest_m: SUMMIT_CREST_SHARE * summit_m,
+                mean_crest_m,
+                cells: ids.len(),
+            };
+            (sections, Some(line))
+        } else {
+            let sections: Vec<Section> = ids
+                .par_iter()
+                .zip(&oc)
+                .map(|(&i, &oc)| {
+                    let (xk, yk) = inp.frame.km(i % gw, i / gw);
+                    section(crest_m, v_cm, cos_obl, oc, factors_at(xk, yk, inp.seed), 0.75 * inp.trench_k * crest_m)
+                })
+                .collect();
+            (sections, None)
+        };
         // BR-3: `stress_edge`'s shear is `(va - vb)` along `t = (-ny, nx)`, so `b`'s side moves along `-sign(sh) t`;
         // the axes turn toward the stretching direction by half the obliquity `atan2(|sh|, c)`.
         let shear_dir = if sh > 0.0 { (ny, -nx) } else { (-ny, nx) };
         let theta = (0.5 * sh.abs().atan2(c)).min(EN_ECHELON_MAX_DEG.to_radians());
-        out.push(Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta });
+        out.push(Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta, line });
     }
     (out, t_scale)
 }
@@ -743,7 +984,9 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
     // (which would erase a 5-12 km fold); empty with the folds off.
     let mut folds = if inp.folds { vec![0f32; n] } else { Vec::new() };
     let (margins, t_scale) = margins(inp);
-    for Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta } in margins {
+    let mut lines = Vec::new();
+    for Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta, line } in margins {
+        lines.extend(line);
         let slot: HashMap<usize, usize> = ids.iter().enumerate().map(|(k, &i)| (i, k)).collect();
         let reach = sections.iter().map(reach_km).fold(0.0f64, f64::max);
         let rc = (reach / inp.frame.cell_km).ceil() as usize + 1;
@@ -784,6 +1027,9 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
         let p_fore = spread(|s| s.fore_slope);
         let p_retro = spread(|s| s.retro_slope);
         let p_basement = spread(|s| s.basement);
+        // CB-2: the crest varies along the margin (culminations, ends, the coast), so it is spread like the rest; BR-2's
+        // crest is one per margin and is read from the nearest margin point, as before.
+        let p_crest = inp.causal.is_some().then(|| spread(|s| s.crest_m));
         // BR-3: the length of the margin piece each cell's nearest margin point lies on, spread like the section so
         // the fold weight it gates has no seam where the nearest point jumps between pieces (only with folds on).
         let p_piece = if inp.folds {
@@ -804,7 +1050,7 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                         continue;
                     }
                     let m = to_map(src[k] as usize);
-                    let s = &Section {
+                    let mut s = Section {
                         oc: f64::from(p_oc[k]),
                         core_km: f64::from(p_core[k]),
                         plateau_km: f64::from(p_plateau[k]),
@@ -814,6 +1060,11 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                         basement: f64::from(p_basement[k]),
                         ..sections[slot[&m]]
                     };
+                    if let Some(pc) = &p_crest {
+                        s.crest_m = f64::from(pc[k]);
+                        s.trench_m = 0.75 * inp.trench_k * s.crest_m;
+                    }
+                    let s = &s;
                     let d_km = (dist[k] as f64 + 0.5) * inp.frame.cell_km;
                     if d_km > reach_km(s) {
                         continue;
@@ -895,7 +1146,7 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
             *u += (f64::from(f) * t_scale) as f32;
         }
     }
-    Belt { uplift, zone: zones, fold: folds }
+    Belt { uplift, zone: zones, fold: folds, t_scale, lines }
 }
 
 /// The window width, km, from which a map always draws its belts (owner Ruling KF, 2026-12-13: *"3200 km + planet
@@ -1077,14 +1328,7 @@ pub fn keep_coast(raw: &[f32], raw0: &[f32], zone: &[u8], sea_share: f64) -> Vec
         raw0.len(),
         zone.len()
     );
-    let n = raw0.len();
-    let k = ((sea_share * n as f64).floor().max(0.0) as usize).min(n - 1);
-    let mut order = raw0.to_vec();
-    let coast = f64::from(*order.select_nth_unstable_by(k, f32::total_cmp).1);
-    // The coast's value as `normalize_field(raw0)` puts it.
-    let (mn, mx) = raw0.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| (a.min(f64::from(v)), b.max(f64::from(v))));
-    let range = if mx - mn == 0.0 { 1.0 } else { mx - mn };
-    let c0 = (coast - mn) / range;
+    let (coast, c0) = coast_level(raw0, sea_share);
     let lift = |h: f32, h0: f32| f64::from(h).max(coast + f64::from(COAST_FLOOR_SHARE) * (f64::from(h0) - coast));
     let shaped = |h0: f32, z: u8| f64::from(h0) >= coast || z == zone::CORE;
     let top = (0..raw.len()).filter(|&i| shaped(raw0[i], zone[i])).map(|i| lift(raw[i], raw0[i])).fold(coast, f64::max);
@@ -1093,6 +1337,98 @@ pub fn keep_coast(raw: &[f32], raw0: &[f32], zone: &[u8], sea_share: f64) -> Vec
     field.par_iter_mut().zip(raw).zip(raw0).zip(zone).for_each(|(((f, &h), &h0), &z)| {
         if shaped(h0, z) {
             *f = (c0 + (1.0 - c0) * (lift(h, h0) - coast) / span) as f32;
+        }
+    });
+    field
+}
+
+/// The coast's level in `raw0`'s units (its `sea_share` order statistic) and the same level as `normalize_field(raw0)`
+/// puts it: what [`keep_coast`] and [`join_envelope`] hold fixed, so the World Structure solve puts the sea where it
+/// would without the belt.
+fn coast_level(raw0: &[f32], sea_share: f64) -> (f64, f64) {
+    let n = raw0.len();
+    let k = ((sea_share * n as f64).floor().max(0.0) as usize).min(n - 1);
+    let mut order = raw0.to_vec();
+    let coast = f64::from(*order.select_nth_unstable_by(k, f32::total_cmp).1);
+    // The coast's value as `normalize_field(raw0)` puts it.
+    let (mn, mx) = raw0.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| (a.min(f64::from(v)), b.max(f64::from(v))));
+    let range = if mx - mn == 0.0 { 1.0 } else { mx - mn };
+    (coast, (coast - mn) / range)
+}
+
+/// `S0`'s sea per cell: whether `raw0` lies under the coast's level ([`coast_level`]), the cells [`join_envelope`]
+/// keeps and a collision crest plunges over ([`Causal::sea`]).
+///
+/// # Panics
+/// If `raw0` is empty.
+#[must_use]
+pub fn sea_of(raw0: &[f32], sea_share: f64) -> Vec<bool> {
+    assert!(!raw0.is_empty(), "sea_of: an empty field");
+    let (coast, _) = coast_level(raw0, sea_share);
+    raw0.iter().map(|&h| f64::from(h) < coast).collect()
+}
+
+/// **CB-2: the envelope joins the field in metres, after the normalisation** (owner Rulings KK and KM; study section
+/// 11.1, stage 3, and section 11.7's CB-2 row: "joins the field after normalisation, not through `compute_height`").
+/// **The ground a causal belt's envelope stands on** (CB-2, under `tect.belt_causal`): the orogeny field `oro` that
+/// `compute_height` reads, with the stamps taken off where the belt draws its zones, the zone mask blurred over
+/// [`SMOOTH_KM`] so no step stands at a zone's edge. The belt replaces the stamps where it draws (BR-2's rule;
+/// `compute_height`'s field took each cell from the larger of the two), but a margin the tracer tagged as another kind
+/// keeps its stamp in `S0`, and the envelope added on top of it ran that stamp's trench down the crest (3 200 km 12345:
+/// the height 1.7 km below the envelope along the suture, measured 2026-12-14). `zones` are [`Belt::zone`]'s codes.
+///
+/// Must never: change a cell farther than the blur's reach from every drawn zone, or raise a stamp.
+pub fn ground_under(oro: &[f32], zones: &[u8], gw: usize, gh: usize, world: bool, cell_km: f64) -> Vec<f32> {
+    let drawn: Vec<f32> = zones.iter().map(|&z| f32::from(u8::from(z != zone::NONE))).collect();
+    let drawn = crate::gauss_blur(&drawn, SMOOTH_KM / cell_km, gw, gh, world);
+    oro.iter().zip(&drawn).map(|(&s, &w)| s * (1.0 - w.clamp(0.0, 1.0))).collect()
+}
+
+/// Stands in for [`keep_coast`] under `tect.belt_causal`: `raw0` is `compute_height`'s field without the belt (`S0`),
+/// `under` the same with the stamps taken off the cells the belt draws (the ground the envelope stands on; equal to
+/// `raw0` away from the belt), `env_m` the belt in metres ([`Belt::uplift`] over [`Belt::t_scale`]), `zone` its zones,
+/// `sea_share` as [`keep_coast`]'s, `peak_m` the world's metres at the top of the land range.
+///
+/// The field is `normalize_field(raw0)`, and each cell on land in `S0` takes `under` (through the same linear map) with
+/// `env_m` on top in the field's metres (`(1 - c0) / peak_m` field units a metre, `c0` the coast's level: the scale the
+/// finished world reads its heights at, `(v - sea) / (1 - sea) * peak_m`), floored at [`COAST_FLOOR_SHARE`] of its old
+/// height above the coast as [`keep_coast`] floors it. A cell under the sea in `S0` keeps its value, unless it is the
+/// belt's core and the crest carries it above the coast (study section 11.1: "a cell under the sea in `S0` keeps its
+/// height unless the crest itself stands above the sea there"); section 11.4's islands where a plunging crest still
+/// stands above the sea.
+///
+/// Why: in `compute_height` the belt's metres are orogeny units, and `normalize_field` divides them by the map's own
+/// range; added after it, a metre of the envelope is a metre on the map, whatever the map's size (Ruling KK). The land
+/// with no belt is not re-levelled here: that is CB-3's (the remap still runs at its old site).
+///
+/// Must never: move a cell other than the core across the coast's level, or give a sea cell other than an emerging
+/// core any value but its belt-free one.
+///
+/// # Panics
+/// If the fields differ in length or are empty.
+#[must_use]
+pub fn join_envelope(raw0: &[f32], under: &[f32], env_m: &[f32], zone: &[u8], sea_share: f64, peak_m: f64) -> Vec<f32> {
+    assert!(
+        env_m.len() == raw0.len() && under.len() == raw0.len() && zone.len() == raw0.len() && !raw0.is_empty(),
+        "join_envelope: fields of {}, {}, {} and {} cells",
+        raw0.len(),
+        under.len(),
+        env_m.len(),
+        zone.len()
+    );
+    let (coast, c0) = coast_level(raw0, sea_share);
+    let per_m = (1.0 - c0) / peak_m.max(1.0);
+    // `normalize_field(raw0)`'s linear map, which `under` goes through too.
+    let (mn, mx) = raw0.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| (a.min(f64::from(v)), b.max(f64::from(v))));
+    let range = if mx - mn == 0.0 { 1.0 } else { mx - mn };
+    let mut field = crate::normalize_field(raw0);
+    field.par_iter_mut().zip(raw0).zip(under).zip(env_m).zip(zone).for_each(|((((f, &h0), &u), &e), &z)| {
+        let n0 = f64::from(*f);
+        let v = (f64::from(u) - mn) / range + f64::from(e) * per_m;
+        if f64::from(h0) >= coast {
+            *f = v.max(c0 + f64::from(COAST_FLOOR_SHARE) * (n0 - c0)) as f32;
+        } else if z == zone::CORE && v > c0 {
+            *f = v as f32;
         }
     });
     field
@@ -1242,6 +1578,7 @@ mod tests {
                 peak_m: 6000.0,
                 trench_k: 1.0,
                 folds: false,
+                causal: None,
             })
         };
         let belt = inp(&plates);
@@ -1354,6 +1691,7 @@ mod tests {
                 peak_m,
                 trench_k: 1.0,
                 folds: false,
+                causal: None,
             };
             let pl = [line(rows)];
             (belts_on(&inp, &pl, window_km), window_reading(&inp, &pl, window_km))
@@ -1385,6 +1723,7 @@ mod tests {
             peak_m: 6000.0,
             trench_k: 1.0,
             folds: false,
+            causal: None,
         };
         assert_eq!(window_reading(&inp, &none, 800.0), WindowReading { window_km: 800.0, collision_km: 0.0, width_km: None });
     }
@@ -1418,6 +1757,7 @@ mod tests {
                 peak_m: 6000.0,
                 trench_k: 1.0,
                 folds: false,
+                causal: None,
             });
             (0..gw).map(|x| belt.zone[20 * gw + x]).collect()
         };
@@ -1564,6 +1904,7 @@ mod tests {
                 peak_m: 6000.0,
                 trench_k: 1.0,
                 folds,
+                causal: None,
             })
         };
         (run(false), run(true), gw, gh)
@@ -1668,5 +2009,232 @@ mod tests {
         assert!(head_on.abs() < 0.03, "head-on crests do not move: {head_on}");
         let oblique = slope_of(0.6);
         assert!((oblique + 0.236).abs() < 0.05, "oblique crests move {oblique} columns per row, -0.236 expected");
+    }
+
+    // ---- CB-2: the envelope in metres ----
+
+    /// A long collision margin for CB-2's tests: 80 x 120 cells of 10 km (800 x 1 200 km), plate 0 west of column 40
+    /// and plate 1 east of it, converging head-on; the margin cells are columns 39 and 40, every row (`kind` below row
+    /// `type_end`, an island arc from there on). `crust` per cell. Returns the plate map, plates and margin types.
+    fn long_margin(kind: u8, type_end: usize) -> (Vec<u16>, [Plate; 2], Vec<u8>) {
+        let (gw, gh) = (80usize, 120usize);
+        let plates = [Plate { x: 20.0, y: 60.0, vx: 1.0, vy: 0.0, base: 0.8 }, Plate { x: 60.0, y: 60.0, vx: -0.2, vy: 0.0, base: 0.8 }];
+        let id: Vec<u16> = (0..gw * gh).map(|i| u16::from(i % gw >= 40)).collect();
+        let bt: Vec<u8> = (0..gw * gh)
+            .map(|i| match (i % gw, i / gw) {
+                (39 | 40, y) if y < type_end => kind,
+                (39 | 40, _) => btype::ARC_OO,
+                _ => btype::NONE,
+            })
+            .collect();
+        (id, plates, bt)
+    }
+
+    /// The crest of every margin cell in row order (column 39's), metres, from [`margins`] with the causal inputs.
+    #[allow(clippy::too_many_arguments)]
+    fn causal_crests(
+        bt: &[u8],
+        id: &[u16],
+        plates: &[Plate],
+        crust: &[f32],
+        summit: fn(f64, f64) -> f64,
+        on: crate::planet_window::PairOnPlanet,
+        sea: &[bool],
+        peak_m: f64,
+    ) -> (Vec<f64>, Vec<Section>, MarginLine) {
+        let (gw, gh) = (80usize, 120usize);
+        let stress = vec![0.5f32; gw * gh];
+        let pairs: crate::planet_window::PlanetMargins = [((0u16, 1u16), on)].into_iter().collect();
+        let inp = BeltInputs {
+            gw,
+            gh,
+            world: false,
+            frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+            seed: 12345,
+            plate_id: id,
+            plates,
+            vel: 2.0,
+            cm_per_unit: 2.0,
+            crust,
+            boundary_type: bt,
+            stress: &stress,
+            peak_m,
+            trench_k: 1.0,
+            folds: false,
+            causal: Some(Causal { summit, pairs: &pairs, sea }),
+        };
+        let (ms, _) = margins(&inp);
+        assert_eq!(ms.len(), 1, "one margin");
+        let m = &ms[0];
+        let crests = m.ids.iter().zip(&m.sections).filter(|(i, _)| **i % gw == 39).map(|(_, s)| s.crest_m).collect();
+        (crests, m.sections.clone(), m.line.clone().expect("a causal margin has its line"))
+    }
+
+    /// The fixture's planet km of column 39's centre on row `y`.
+    fn km39(y: usize) -> (f64, f64) {
+        PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 }.km(39, y)
+    }
+
+    /// Protects: CB-2's crest is the margin's own (study section 11.2, rows 1 and 2): the peak law at the pair's own
+    /// convergence and its length on the planet, times the crest share (0.57 of a 3 000 m summit is 1 710 m), times
+    /// the culmination; never the map's peak or its strongest margin (the same crest at `peak_m` 6 000 and 9 000).
+    /// MUTATIONS: `let target = SUMMIT_CREST_SHARE * summit;` as `let target = summit;` gives 3 000 m; reading
+    /// `on.length_km` as `0.0` in `(cz.summit)(v_cm, on.length_km)` makes the law see no length.
+    #[test]
+    fn a_margin_reads_its_own_summit_not_the_maps() {
+        let (id, plates, bt) = long_margin(btype::COLLISION, 120);
+        let crust = vec![0.8f32; 80 * 120];
+        let sea = vec![false; 80 * 120];
+        let on = || crate::planet_window::PairOnPlanet { length_km: 3000.0, junctions_km: Vec::new() };
+        let (a, _, line) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, on(), &sea, 6000.0);
+        let (b, _, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, on(), &sea, 9000.0);
+        assert_eq!(a, b, "the map's peak does not reach the crest");
+        for y in [10usize, 60, 110] {
+            let (xk, yk) = km39(y);
+            let mean = a[y] / culmination(xk, yk, 12345);
+            assert!((mean - 1710.0).abs() < 1e-6, "row {y}: crest {} over its culmination is {mean}, 1 710 expected", a[y]);
+        }
+        // The law reads the pair's own convergence and length (a law that writes both into its answer).
+        let (_, _, l) = causal_crests(&bt, &id, &plates, &crust, |v, len| 1000.0 * v + len, on(), &sea, 6000.0);
+        assert_eq!(l.length_km, 3000.0);
+        assert!((l.summit_m - (1000.0 * l.v_cm + 3000.0)).abs() < 1e-9, "{l:?}");
+        assert!(l.v_cm > 0.0 && line.cells == 240, "{line:?}");
+    }
+
+    /// Protects: CB-2's bounds (study section 11.1, stage 3): a crest that would need a section wider than 300 km, or
+    /// wider than a third of its margin's 450 km, is lowered until the section fits (toe to back foot, plateau apart).
+    /// MUTATIONS: `SECTION_MAX_KM` 300 as 400, and `SECTION_LENGTH_SHARE` 1/3 as 1/2, each let a section past its bound.
+    #[test]
+    fn a_section_is_no_wider_than_300_km_or_a_third_of_its_margin() {
+        let (id, plates, bt) = long_margin(btype::COLLISION, 120);
+        let crust = vec![0.8f32; 80 * 120];
+        let sea = vec![false; 80 * 120];
+        for (len, widest) in [(9000.0, 300.0), (450.0, 150.0)] {
+            let on = crate::planet_window::PairOnPlanet { length_km: len, junctions_km: Vec::new() };
+            let (_, secs, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 9000.0, on, &sea, 6000.0);
+            let w = secs.iter().map(section_width_km).fold(0.0f64, f64::max);
+            assert!(w <= widest + 1e-6 && w >= widest - 1.0, "a {len} km margin's widest section is {w:.1} km, {widest} expected");
+        }
+    }
+
+    /// Protects: the ends (study section 11.4). A junction at the margin's north end plunges the crest to nothing
+    /// there and leaves it whole a section's width away; a margin whose boundary turns to an island arc at row 60
+    /// plunges toward row 60 and not toward the map's edge, which is no end. MUTATIONS:
+    /// `smoothstep(0.0, width, to_junction).min(` as `1.0f64.min(` leaves the junction's end whole; `.min(smoothstep(0.5,
+    /// 1.0, typed[k]))` dropped leaves the type end whole.
+    #[test]
+    fn a_crest_plunges_at_a_junction_and_where_the_margin_ends() {
+        let crust = vec![0.8f32; 80 * 120];
+        let sea = vec![false; 80 * 120];
+        let (id, plates, bt) = long_margin(btype::COLLISION, 120);
+        let whole = || crate::planet_window::PairOnPlanet { length_km: 9000.0, junctions_km: Vec::new() };
+        let (free, _, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, whole(), &sea, 6000.0);
+        let junction = crate::planet_window::PairOnPlanet { length_km: 9000.0, junctions_km: vec![(10_400.0, 5_000.0)] };
+        let (j, _, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, junction, &sea, 6000.0);
+        assert!(j[0] < 0.01 * free[0], "at the junction: {} of {}", j[0], free[0]);
+        assert!((j[100] - free[100]).abs() < 1e-9, "1 000 km from it: {} against {}", j[100], free[100]);
+        let (id, plates, bt) = long_margin(btype::COLLISION, 60);
+        let (t, _, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, whole(), &sea, 6000.0);
+        assert!(t[59] < 0.05 * free[59], "where the margin turns to an arc: {} of {}", t[59], free[59]);
+        assert!((t[2] - free[2]).abs() < 1e-9, "at the map's edge: {} against {}", t[2], free[2]);
+    }
+
+    /// Protects: the coast (study section 11.4). A collision running out to sea at row 60 keeps its crest on land and
+    /// at the coast crossing, and plunges to nothing a section's width out; an ocean-continent margin under the same
+    /// sea does not plunge (an arc parallel to its coast is not an end). MUTATION: `if cz.sea[i] {` as `if false {` keeps
+    /// the collision whole out at sea.
+    #[test]
+    fn a_collision_plunges_out_to_sea_and_an_arc_does_not() {
+        let sea: Vec<bool> = (0..80 * 120).map(|i| i / 80 >= 60).collect();
+        let dry = vec![false; 80 * 120];
+        let whole = || crate::planet_window::PairOnPlanet { length_km: 9000.0, junctions_km: Vec::new() };
+        let (id, plates, bt) = long_margin(btype::COLLISION, 120);
+        let crust = vec![0.8f32; 80 * 120];
+        let (land, _, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, whole(), &dry, 6000.0);
+        let (c, _, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, whole(), &sea, 6000.0);
+        assert!((c[40] - land[40]).abs() < 1e-9, "on land: {} against {}", c[40], land[40]);
+        assert!(c[60] > 0.95 * land[60], "at the coast crossing: {} of {}", c[60], land[60]);
+        assert!(c[110] < 1e-9, "500 km out at sea: {}", c[110]);
+        // The continent on plate 1, the ocean on plate 0: an ocean-continent margin with the continent above.
+        let (id, plates, bt) = long_margin(btype::SUBDUCTION_OC, 120);
+        let crust: Vec<f32> = (0..80 * 120).map(|i| if i % 80 >= 40 { 0.8 } else { -0.5 }).collect();
+        let (oc_land, _, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, whole(), &dry, 6000.0);
+        let (oc_sea, _, _) = causal_crests(&bt, &id, &plates, &crust, |_, _| 3000.0, whole(), &sea, 6000.0);
+        assert!((oc_sea[110] - oc_land[110]).abs() < 1e-9 && oc_land[110] > 0.0, "{} against {}", oc_sea[110], oc_land[110]);
+    }
+
+    /// Protects: the culmination (study section 11.1, stage 3): its mean over the planet is 1 (the crest share stays the
+    /// crest's mean), it spans `1 +- 0.345` (the measured depth 0.69), and it has no seam round the planet. MUTATIONS:
+    /// `(0.5 - n)` as `(1.0 - n)` moves the mean; `.rem_euclid(w)` dropped puts a seam at the date line.
+    #[test]
+    fn the_culmination_has_mean_one_and_no_seam() {
+        let (mut sum, mut lo, mut hi, mut n) = (0.0f64, f64::INFINITY, f64::NEG_INFINITY, 0.0f64);
+        for i in 0..400 {
+            for j in 0..100 {
+                let c = culmination(f64::from(i) * 100.3, 1000.0 + f64::from(j) * 97.1, 4242);
+                sum += c;
+                lo = lo.min(c);
+                hi = hi.max(c);
+                n += 1.0;
+            }
+        }
+        assert!((sum / n - 1.0).abs() < 0.02, "mean {}", sum / n);
+        assert!(lo >= 0.655 - 1e-9 && hi <= 1.345 + 1e-9 && hi - lo > 0.5, "range {lo}..{hi}");
+        for y in [500.0, 7000.0] {
+            let (a, b) = (culmination(40_075.0 - 1e-6, y, 4242), culmination(0.0, y, 4242));
+            assert!((a - b).abs() < 1e-6, "seam at the date line: {a} against {b}");
+        }
+    }
+
+    /// Protects: [`ground_under`] takes the stamps off under a drawn belt and nowhere else. A 40 x 10 field of 10 km
+    /// cells, stamps of 1.0 and -0.5 everywhere, zones drawn on columns 10 to 19: inside the zones nothing is left of
+    /// the stamp; ten columns past their edge the stamps are whole; between, the ground ramps and never exceeds the
+    /// stamp's magnitude. MUTATION: `s * (1.0 - w.clamp(0.0, 1.0))` as `s`.
+    #[test]
+    fn the_ground_under_a_belt_loses_its_stamps_and_nothing_else() {
+        let (gw, gh) = (40, 10);
+        let zones: Vec<u8> = (0..gw * gh).map(|i| if (10..20).contains(&(i % gw)) { zone::CORE } else { zone::NONE }).collect();
+        for stamp in [1.0f32, -0.5] {
+            let g = ground_under(&vec![stamp; gw * gh], &zones, gw, gh, false, 10.0);
+            for y in 0..gh {
+                let at = |x: usize| g[y * gw + x];
+                assert!(at(15).abs() < 1e-6 && at(12).abs() < 1e-6, "{stamp}: {} {}", at(15), at(12));
+                assert_eq!(at(30), stamp, "ten columns past the zone");
+                assert!((0..gw).all(|x| at(x).abs() <= stamp.abs() && at(x) * stamp >= 0.0), "{stamp}");
+            }
+        }
+    }
+
+    /// Protects: CB-2's join (study section 11.1, stage 3): on land the envelope adds its metres at `(1 - c0) / peak_m`
+    /// field units a metre (the finished world's scale), a basin cannot take land under a quarter of its height above the
+    /// coast, a sea cell keeps its belt-free value, and the core rises out of the sea only where the crest carries it
+    /// above the coast; the envelope stands on `under` (the stamps it replaces taken off), not on `raw0`. Here `raw0` runs
+    /// 0.0 to 0.9 over ten cells; half are sea, so the coast is 0.5 (`c0` = 5/9) and a metre is `(4/9) / 4 000` field
+    /// units. MUTATIONS: `let per_m = (1.0 - c0) / peak_m.max(1.0);` as `let per_m = 1.0 / peak_m.max(1.0);`; `zone::CORE
+    /// && v > c0` as `zone::CORE`; `(f64::from(u) - mn) / range` as `n0`.
+    #[test]
+    fn the_envelope_joins_in_metres_and_keeps_the_sea() {
+        let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
+        let env = [0.0f32, 1000.0, 1000.0, 0.0, 2000.0, 0.0, 0.0, 1000.0, -5000.0, 0.0];
+        let z = [zone::NONE, zone::CORE, zone::FOLD_BELT, zone::NONE, zone::CORE, zone::NONE, zone::NONE, zone::INTERNAL, zone::FORELAND_BASIN, zone::NONE];
+        let f = join_envelope(&raw0, &raw0, &env, &z, 0.5, 4000.0);
+        // `normalize_field`'s range is the f32 0.9 (`raw0`'s top), not the f64 0.9.
+        let mx = f64::from(raw0[9]);
+        let n0 = |i: usize| f64::from(raw0[i]) / mx;
+        let (c0, per_m) = (f64::from(raw0[5]) / mx, (1.0 - f64::from(raw0[5]) / mx) / 4000.0);
+        let close = |i: usize, want: f64| assert!((f64::from(f[i]) - want).abs() < 1e-6, "cell {i}: {} against {want}", f[i]);
+        close(7, n0(7) + 1000.0 * per_m);
+        close(8, c0 + 0.25 * (n0(8) - c0));
+        close(9, 1.0);
+        for i in [0, 1, 2, 3] {
+            assert_eq!(f[i], n0(i) as f32, "sea cell {i} keeps its value");
+        }
+        close(4, n0(4) + 2000.0 * per_m);
+        assert!(f64::from(f[4]) > c0, "a core crest carried above the coast rises out of the sea");
+        // A stamp taken off cell 7 (0.7 -> 0.6 under the belt): the envelope stands on what is left.
+        let mut under = raw0.clone();
+        under[7] = 0.6;
+        let g = join_envelope(&raw0, &under, &env, &z, 0.5, 4000.0);
+        assert!((f64::from(g[7]) - (0.6f32 as f64 / mx + 1000.0 * per_m)).abs() < 1e-6, "{}", g[7]);
     }
 }

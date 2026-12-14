@@ -1150,6 +1150,19 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   on, the folds read as ridges (B5 5/5, LB-B4 39/50) but too orderly (B1 1/5), closed basins in the belt 193 -> 24 at
   3 200 km, and the planet's ridge worse at x4, where no folds replace the gullies. Keys named: `tect.belt_causal`
   (hidden; off in the app and in the parity defaults).
+- 2026-12-14 - **CB-2, the causal belt's envelope in metres, built behind the same switch** (owner Rulings KK, KM
+  and KN; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1 stage 3, 11.2 items 1 and 2, 11.4). With the switch on and
+  BR-2's zones drawn, no belt quantity reads the map's size: each margin's summit is the peak law at its own
+  convergence and its length on the planet's grid (`planet_window::planet_margins`, read by windows and world maps
+  alike), not at the map's width; its crest is 0.57 of that summit (measured on six DEM windows), with 150 km
+  culminations, a section bounded by 300 km and a third of the length, and plunges at junctions, type ends and
+  coasts (`belt::causal_sections`); no margin's crest is normalised to the map's strongest. The envelope joins after
+  the normalisation in metres (`belt::join_envelope`), standing on the field without the belt and without the stamps
+  under its zones (`belt::ground_under`), instead of through `compute_height`. The switch-off arm is bit-identical.
+  Not moved here: the levelling and the world's `peak_m` anchor (section 11.2 item 1's last sentence), both CB-3;
+  until then the ground under the envelope is unlevelled and the height bars CB-S2, B7, B10 and B11 fail
+  (`cartalith-native/docs/evidence/causal-belts-cb2-2026-12-14/README.md`). Keys named: `tect.belt_causal` (hidden;
+  off in the app and in the parity defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

@@ -113,7 +113,8 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     // BR-3 and LB-3's fold field (`tect.belt_folds`, on in `params::defaults`): only `f1` and `c0` draw it, so every
     // other arm stays the world it was measured as.
     p.tect.belt_folds = matches!(arm.split('+').next(), Some("f1" | "c0"));
-    // The causal belt pipeline (`tect.belt_causal`, off in `params::defaults` until CB-9): only `c0` runs it.
+    // The causal belt pipeline (`tect.belt_causal`, off in `params::defaults` until CB-9): only `c0` runs it, as far as
+    // it is built (CB-0's relief by zone, CB-2's envelope in metres).
     p.tect.belt_causal = arm.split('+').next() == Some("c0");
     for suffix in parts {
         match suffix {
@@ -263,6 +264,8 @@ fn measure_multi_ridge_belts() {
         ("world40k", 40_075.0, 2048, 1024, true),
         ("region1600", 1600.0, 2048, 1311, false),
         ("region3200", 3200.0, 2048, 1311, false),
+        // CB-2's bar CB-C4 (a): the same 3 200 km window on half the grid (kilometres only), run only when named.
+        ("region3200h", 3200.0, 1024, 656, false),
         ("region12800", 12_800.0, 2048, 1311, false),
     ];
     let only = std::env::var("MRB_WORLDS").ok();
@@ -270,7 +273,7 @@ fn measure_multi_ridge_belts() {
     let arms: Vec<String> = std::env::var("MRB_ARMS").unwrap_or_else(|_| "base;b1".into()).split(';').map(str::to_string).collect();
     let frames: Vec<i32> = std::env::var("MRB_FRAME_SEEDS").map(|s| s.split(',').map(|x| x.parse().expect("seed")).collect()).unwrap_or_else(|_| vec![SEEDS[0]]);
     for &(tag, km, gw, gh, wrap) in &worlds {
-        // The two wide regions run only when named (BR-1's plate-count scaling).
+        // The wide regions (BR-1's plate-count scaling) and CB-2's half-grid window run only when named.
         let named = only.as_deref().is_some_and(|o| o.split(',').any(|w| w == tag));
         if (only.is_some() && !named) || (only.is_none() && tag.starts_with("region") && tag != "region800") {
             continue;
@@ -466,6 +469,18 @@ fn measure_multi_ridge_belts() {
                         std::fs::write(dir.join(format!("{stem}.zone.u8")), z).expect("dump zones");
                         std::fs::write(dir.join(format!("{stem}.btype.u8")), &ws.boundary_type).expect("dump margin types");
                     }
+                    // CB-2's bars: the envelope `E` in metres as the engine joined it (`cartalith_engine::belt_envelope`;
+                    // absent without the causal switch or where no belt was drawn), and each margin as drawn (bar CB-C2
+                    // (a): convergence against crest; bar CB-C4 (b): the summit and `L_s` per pair).
+                    if let Some((env, lines)) = cartalith_engine::belt_envelope(&p) {
+                        std::fs::write(dir.join(format!("{stem}.env.f32")), f32s(&env)).expect("dump envelope");
+                        for l in &lines {
+                            println!(
+                                "MRB {tag} s{seed} {arm}: margin {}-{} upper {}: v {:.3} cm/yr, L_s {:.1} km, summit {:.1} m, crest {:.1} m, mean crest {:.1} m, {} cells",
+                                l.pair.0, l.pair.1, l.upper, l.v_cm, l.length_km, l.summit_m, l.crest_m, l.mean_crest_m, l.cells
+                            );
+                        }
+                    }
                     // CB-0's closed-basin and lake counts (the parked BR-4 branch's `br4_measure.py`): the water
                     // classification the lakes are read from (`cartalith_civ::build_water_bodies`: 0 land, 1 sea, 2 lake).
                     let wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, p.world, Some(&ws.rainfall));
@@ -526,8 +541,11 @@ fn measure_multi_ridge_belts() {
                         .collect();
                     let mpu = p.peak_m / (1.0 - ws.sea_level);
                     let json = format!(
-                        "{{\"gw\":{gw},\"gh\":{gh},\"km\":{km},\"wrap\":{wrap},\"sea\":{},\"mpu\":{mpu},\"collision\":[{}],\"subduction\":[{}],\"collision_col\":[{}]}}",
+                        "{{\"gw\":{gw},\"gh\":{gh},\"km\":{km},\"wrap\":{wrap},\"sea\":{},\"mpu\":{mpu},\"frame\":[{},{},{}],\"collision\":[{}],\"subduction\":[{}],\"collision_col\":[{}]}}",
                         ws.sea_level,
+                        frame.x0_km,
+                        frame.y0_km,
+                        frame.cell_km,
                         of_kind(btype::COLLISION).join(","),
                         of_kind(btype::SUBDUCTION_OC).join(","),
                         cols.join(",")
@@ -653,6 +671,7 @@ fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(car
         peak_m: p.peak_m,
         trench_k,
         folds: p.tect.belt_folds,
+        causal: None,
     };
     Some((cartalith_terrain::belt::window_reading(&inp, &graph.polylines, p.map_width_km), cartalith_terrain::belt::belts_on(&inp, &graph.polylines, p.map_width_km)))
 }

@@ -285,6 +285,95 @@ impl WarpLattice {
     }
 }
 
+/// The planet's plate map on the planet grid ([`PLANET_GW`] x [`PLANET_GH`], x wrapped), with the planet's warp:
+/// `assign_plates` over `compute_warp`'s world branch, exactly as [`window_centre`] has always laid it out (moved here
+/// unchanged on 2026-12-14 so [`planet_margins`] reads the same map). `planet` is in planet cells.
+fn planet_plate_map(planet: &[Plate], seed: i32, warp: f64) -> Vec<u16> {
+    let (gw, gh) = (PLANET_GW, PLANET_GH);
+    let grid_warp = compute_warp(gw, gh, seed, warp, true);
+    let (wx, wy) = match &grid_warp {
+        Some((a, b)) => (Some(a.as_slice()), Some(b.as_slice())),
+        None => (None, None),
+    };
+    assign_plates(gw, gh, true, planet, wx, wy)
+}
+
+/// **One plate pair's boundary on the planet** (CB-2 of the causal belt pipeline, owner Rulings KK and KM;
+/// `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1 stage 1, 11.2 row 1 and 11.4), read off [`planet_plate_map`].
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct PairOnPlanet {
+    /// The boundary's length, km: the planet grid's edges between the two plates times the cell, times `pi / 4`. A curve
+    /// of random direction crosses a square grid's edges `4 / pi` times as often as its length in cells (Cauchy and
+    /// Crofton's formula), and a warped plate boundary runs every way; a boundary laid along the grid's axes would be
+    /// under-counted by that factor. The study's `L_s`: the length the summit law and the section's bound read, the
+    /// same in every window cut from this planet.
+    pub length_km: f64,
+    /// Where the boundary meets a third plate, planet km (x east of the date line in `[0, PLANET_KM)`, y south of the
+    /// north pole): the corner of every 2 x 2 block of planet cells holding three plates or more, at which the two
+    /// plates share an edge. A belt plunges to nothing at these points (study section 11.4).
+    pub junctions_km: Vec<(f64, f64)>,
+}
+
+/// Every plate pair's boundary on the planet, keyed `(lower id, higher id)`.
+pub type PlanetMargins = std::collections::BTreeMap<(u16, u16), PairOnPlanet>;
+
+/// **The planet's plate boundaries, pair by pair** (CB-2; see [`PairOnPlanet`]) for a window: `planet` in planet cells
+/// (the window's [`planet_plates`]), laid out by [`planet_plate_map`] with the planet's warp, read by [`pair_margins`].
+///
+/// Why on the planet grid: a margin's summit and the bound on its section's width read the margin's own length
+/// (section 11.2: "the same in every window"), and a window sees only the part of a margin that crosses it. Its ends,
+/// too, may lie outside the window, and the belt must plunge toward them all the same.
+///
+/// Must never read a map's grid or size: two windows cut from one planet get the same answer for the same pair.
+#[must_use]
+pub fn planet_margins(planet: &[Plate], seed: i32, warp: f64) -> PlanetMargins {
+    pair_margins(&planet_plate_map(planet, seed, warp), PLANET_GW, PLANET_GH, planet_cell_km())
+}
+
+/// **Every plate pair's boundary on a wrapping plate map** `id` (`gw` x `gh`, x wrapped, `cell_km` a cell): the
+/// lengths and junctions of [`PairOnPlanet`], in the map's km from its top-left corner. [`planet_margins`] reads the
+/// planet grid with it; a world map, which is the planet, reads its own plate map with it.
+#[must_use]
+pub fn pair_margins(id: &[u16], gw: usize, gh: usize, ckm: f64) -> PlanetMargins {
+    let mut out = PlanetMargins::new();
+    let key = |a: u16, b: u16| (a.min(b), a.max(b));
+    for y in 0..gh {
+        for x in 0..gw {
+            let (tl, tr) = (id[y * gw + x], id[y * gw + (x + 1) % gw]);
+            if tl != tr {
+                out.entry(key(tl, tr)).or_default().length_km += 1.0;
+            }
+            if y + 1 == gh {
+                continue;
+            }
+            let (bl, br) = (id[(y + 1) * gw + x], id[(y + 1) * gw + (x + 1) % gw]);
+            if tl != bl {
+                out.entry(key(tl, bl)).or_default().length_km += 1.0;
+            }
+            // The 2 x 2 block with (x, y) at its top left: three plates or more meet at its centre, which is a junction
+            // of every pair sharing an edge inside the block.
+            let mut seen = [tl, tr, bl, br];
+            seen.sort_unstable();
+            let distinct = 1 + seen.windows(2).filter(|w| w[0] != w[1]).count();
+            if distinct >= 3 {
+                let at = (((x + 1) % gw) as f64 * ckm, (y + 1) as f64 * ckm);
+                for (p, q) in [(tl, tr), (tl, bl), (tr, br), (bl, br)] {
+                    if p != q {
+                        let j = &mut out.entry(key(p, q)).or_default().junctions_km;
+                        if j.last() != Some(&at) {
+                            j.push(at);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    for v in out.values_mut() {
+        v.length_km *= ckm * std::f64::consts::FRAC_PI_4;
+    }
+    out
+}
+
 /// Where the window sits on the planet: its centre in planet cells. A point on a converging margin of the planet's
 /// own plate map (on the planet grid, with the planet's warp; a transform edge does not count), drawn with a weight of
 /// its closing speed, so a window most often shows a margin that builds mountains, and a faster one more often; then moved by up to
@@ -299,12 +388,7 @@ impl WarpLattice {
 #[must_use]
 pub fn window_centre(planet: &[Plate], seed: i32, warp: f64, map_w_km: f64, map_h_km: f64) -> (f64, f64) {
     let (gw, gh) = (PLANET_GW, PLANET_GH);
-    let grid_warp = compute_warp(gw, gh, seed, warp, true);
-    let (wx, wy) = match &grid_warp {
-        Some((a, b)) => (Some(a.as_slice()), Some(b.as_slice())),
-        None => (None, None),
-    };
-    let id = assign_plates(gw, gh, true, planet, wx, wy);
+    let id = planet_plate_map(planet, seed, warp);
     let row0 = js_round(gh as f64 * POLAR_SHARE) as usize;
     let row1 = gh - row0;
     // Each margin edge as (x, y, weight) at the edge's midpoint; the weight is the closing speed on an edge that
@@ -686,6 +770,25 @@ mod tests {
         let r = resistance_from_crust(&[1.0, -0.8, 0.5], &[0.5, 0.5, 1.0]);
         for (got, want) in r.iter().zip([0.8f32, 0.2, 0.7]) {
             assert!((got - want).abs() < 1e-6, "{r:?}");
+        }
+    }
+
+    /// Protects: CB-2's pair lengths and junctions ([`pair_margins`]). On a 4 x 4 wrapping map of 10 km cells, plates 0
+    /// and 1 side by side over plate 2: 0 and 1 meet on 4 edges (two rows, and again across the seam), each meets 2 on
+    /// 2 edges, and the three meet at two corners, one of them on the seam. A boundary's length is its edges times the
+    /// cell times `pi / 4` (Cauchy and Crofton). MUTATIONS: `FRAC_PI_4` as `1.0`; `distinct >= 3` as `distinct >= 4`
+    /// finds no junction.
+    #[test]
+    fn a_pair_is_measured_by_its_edges_and_ends_at_its_junctions() {
+        let id: Vec<u16> = [0, 0, 1, 1, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2].to_vec();
+        let m = pair_margins(&id, 4, 4, 10.0);
+        let pi4 = std::f64::consts::PI / 4.0;
+        assert_eq!(m.len(), 3, "{m:?}");
+        for (pair, edges) in [((0u16, 1u16), 4.0), ((0, 2), 2.0), ((1, 2), 2.0)] {
+            assert!((m[&pair].length_km - edges * 10.0 * pi4).abs() < 1e-9, "{pair:?}: {:?}", m[&pair]);
+            let mut j = m[&pair].junctions_km.clone();
+            j.sort_by(|a, b| a.0.total_cmp(&b.0));
+            assert_eq!(j, vec![(0.0, 20.0), (20.0, 20.0)], "{pair:?}");
         }
     }
 }

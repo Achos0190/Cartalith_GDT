@@ -3439,6 +3439,24 @@ pub fn belt_zone_map(p: &WorldParams) -> Option<Vec<u8>> {
     tectonic_substrate(p, tect_plates, tect_vel, ws_arg, p.map_width_km, gpu_set.as_ref(), &mut unused).belt_rock.map(|(zone, _, _)| zone)
 }
 
+/// **CB-2's measurement instrument**: the envelope `E` in metres per cell and each margin as drawn
+/// ([`cartalith_terrain::belt::MarginLine`]), as `generate_terrain(p)` joins them, or `None` where no causal belt was
+/// drawn (`tect.belt_causal` or `tect.belt_zones` off, no planet frame, Ruling KF's gate shut, a Classic world). Like
+/// [`belt_zone_map`] it re-runs the tectonic substrate, so it is for harnesses (`mrb_belts`' CB-2 lines and dumps),
+/// never the generation path, and it reads the same substrate function generation does.
+#[must_use]
+pub fn belt_envelope(p: &WorldParams) -> Option<(Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>)> {
+    ensure_thread_pool();
+    let (tect_plates, tect_vel, _) = world_structure_derived(p);
+    let cf = p.world_structure.enabled.then(|| {
+        generate_continentality_field(p.gw, p.gh, p.world, p.tect.seed, p.world_structure.continentality, p.world_structure.fragmentation)
+    });
+    let ws_arg = cf.as_ref().map(|cf| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: cf.as_slice() });
+    let gpu_set = open_gpu_set(p);
+    let mut unused = Vec::new();
+    tectonic_substrate(p, tect_plates, tect_vel, ws_arg, p.map_width_km, gpu_set.as_ref(), &mut unused).belt_env
+}
+
 
 /// `deriveFromWorldStructure()` (reference HTML lines 2528-2538): once a
 /// World-Structure archetype is active, plates/velocity/volcano count are
@@ -3720,6 +3738,10 @@ pub(crate) struct Substrate {
     /// on and Ruling KF's gate open); `None` where the stamps ran. `build_geology` draws a collision's rock from it.
     /// LB-3: with it BR-3's fold field, metres per cell (`belt::Belt::fold`; empty with `tect.belt_folds` off).
     pub(crate) belt_rock: Option<(Vec<u8>, Vec<f32>, cartalith_terrain::planet_window::PlanetFrame)>,
+    /// CB-2 (`tect.belt_causal`): the envelope `E` in metres per cell and each margin as drawn, when the belts were
+    /// drawn with the switch on; `None` otherwise. Read only by [`belt_envelope`] (a harness instrument); generation
+    /// has already joined it into `field`.
+    pub(crate) belt_env: Option<(Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>)>,
 }
 
 /// **BR-1 (owner Ruling KC D1)**: whether a world's plates come from a window
@@ -3910,6 +3932,25 @@ pub(crate) fn tectonic_substrate(
     let belt_frame = window_frame
         .or_else(|| world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
         .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
+    // The height formula (reference HTML lines 3361-3363), a pure function of the fields above and the orogeny it is
+    // given; defined here, before the orogeny, so CB-2 can read the field without the belt (`S0`) before drawing it.
+    let height_params = HeightParams {
+        nf: 5.0 * cartalith_terrain::terrain_detail_k(gw, p.map_width_km),
+        seed: p.tect.seed,
+        a: p.tect.alpha,
+        b: p.tect.beta,
+        age_inf: p.tect.age_inf,
+        fwt: p.tect.flexure,
+        hwt: p.tect.hetero,
+        world,
+        ridged: p.tect.ridged,
+    };
+    let height = |o: Option<&[f32]>| {
+        compute_height(gw, gh, &base_field, &stress.stress_field, &flexure_field, &heterogeneity_field, &age_field, warp_x, warp_y, o, &height_params)
+    };
+    // CB-2 (`tect.belt_causal`, owner Rulings KK and KM): the field without the belt (`compute_height` over the stamps
+    // alone), the envelope in metres and the margins as drawn, when the belts are drawn with the switch on.
+    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>)> = None;
     // The smoothed field before the belt joins it, and the belt's zones and fold field (BR-3), kept when a belt is
     // drawn (`belt::keep_coast` below; the zones and the folds for the rock column).
     let mut stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)> = None;
@@ -3933,6 +3974,9 @@ pub(crate) fn tectonic_substrate(
             peak_m: p.peak_m,
             trench_k,
             folds: p.tect.belt_folds,
+            // Ruling KF's gate reads BR-2's sections under CB-2 as well (CB-4 replaces the gate with `belt_tier`); the
+            // causal inputs join below, for the belt itself.
+            causal: None,
         });
         // Ruling KF (owner, 2026-12-13, with both amendments): the planet and windows of 3 200 km and wider always
         // draw the belts; a narrower window only where it shows a long enough collision margin for a belt of its
@@ -3953,7 +3997,30 @@ pub(crate) fn tectonic_substrate(
         let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
         let mut oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world);
         if let Some(inp) = &belt_inputs {
-            let belt = cartalith_terrain::belt::build_belt(inp);
+            let belt = if p.tect.belt_causal {
+                // CB-2: `S0`, the field without the belt, says which cells lie under the sea (a collision crest plunges
+                // where its margin runs out to sea), and each pair's length and junctions come from the planet's grid,
+                // for a window and a world map alike, so a margin's length is one number in every map of the planet
+                // (bar CB-C4 (b); a world map read on its own 2 048-cell grid gave 7 377 km where the windows gave
+                // 7 746 km for one pair, 3 200 km 12345, 2026-12-14).
+                let raw0 = height(Some(&oro));
+                let sea = cartalith_terrain::belt::sea_of(&raw0, 1.0 - p.world_structure.continentality);
+                let planet = cartalith_terrain::planet_window::planet_plates(p.tect.seed, tect_plates, p.tect.lloyd);
+                let pairs = cartalith_terrain::planet_window::planet_margins(&planet, p.tect.seed, p.tect.warp);
+                let summit = if p.peak_earth { peak_from_energy_earth } else { peak_from_energy };
+                let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea };
+                let belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs { causal: Some(causal), ..*inp });
+                // `t_scale` is 0 only where no margin carries stress, and then the uplift is all zeros.
+                let per_m = if belt.t_scale > 0.0 { 1.0 / belt.t_scale } else { 0.0 };
+                let env_m = belt.uplift.iter().map(|&u| (f64::from(u) * per_m) as f32).collect();
+                // The ground the envelope stands on: `S0` with the stamps under the drawn zones taken off
+                // (`belt::ground_under`, which says why).
+                let under = cartalith_terrain::belt::ground_under(&oro, &belt.zone, gw, gh, world, inp.frame.cell_km);
+                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone()));
+                belt
+            } else {
+                cartalith_terrain::belt::build_belt(inp)
+            };
             let before = oro.clone();
             for (o, &b) in oro.iter_mut().zip(&belt.uplift) {
                 if b.abs() > o.abs() {
@@ -3968,34 +4035,27 @@ pub(crate) fn tectonic_substrate(
     };
 
     // ---- height -> normalize (reference HTML lines 3361-3363) ----
-    let height_params = HeightParams {
-        nf: 5.0 * cartalith_terrain::terrain_detail_k(gw, p.map_width_km),
-        seed: p.tect.seed,
-        a: p.tect.alpha,
-        b: p.tect.beta,
-        age_inf: p.tect.age_inf,
-        fwt: p.tect.flexure,
-        hwt: p.tect.hetero,
-        world,
-        ridged: p.tect.ridged,
-    };
-    let height = |o: Option<&[f32]>| {
-        compute_height(gw, gh, &base_field, &stress.stress_field, &flexure_field, &heterogeneity_field, &age_field, warp_x, warp_y, o, &height_params)
-    };
-    let raw_height = height(oro.as_deref());
+    // (`height`, defined above the orogeny so CB-2 can read the field without the belt before drawing it.)
+    let raw_height = if envelope.is_some() { Vec::new() } else { height(oro.as_deref()) };
     // BR-2: the belt shapes the land and does not move the coast (`belt::keep_coast`): the same field without the
     // belt says which cells the sea-level solve (`apply_world_structure_sea_level`, the archetype's land share) will
     // put under the sea, and those keep the values they would have had.
-    let field = match &stamps {
-        Some((stamps, zone, _)) => {
+    // CB-2 (`tect.belt_causal`): the envelope joins in metres after the normalisation (`belt::join_envelope`), not
+    // through `compute_height`; the coast is held as `keep_coast` holds it.
+    let field = match (&stamps, &envelope) {
+        (Some((_, zone, _)), Some((raw0, under, env_m, _))) => {
+            cartalith_terrain::belt::join_envelope(raw0, under, env_m, zone, 1.0 - p.world_structure.continentality, p.peak_m)
+        }
+        (Some((stamps, zone, _)), None) => {
             cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, 1.0 - p.world_structure.continentality)
         }
-        None => normalize_field(&raw_height),
+        (None, _) => normalize_field(&raw_height),
     };
 
     // LB-4: the zones the belt drew, with the frame it drew them in, for the rock column.
     let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
-    Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock }
+    let belt_env = envelope.map(|(_, _, env_m, lines)| (env_m, lines));
+    Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env }
 }
 
 /// **Orogen dissection** (owner Ruling CU item 1; the investigation's H1 step
@@ -4217,7 +4277,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // The tectonic substrate, warp to `normalize_field`: one function shared
     // with the New World preview (`preview::land_mask`), so the two can never
     // run different copies of it (`NEW_WORLD_PREVIEW_PROPOSAL.md` §7 risk 2).
-    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock } = tectonic_substrate(
+    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env: _ } = tectonic_substrate(
         p,
         tect_plates,
         tect_vel,
@@ -5940,14 +6000,16 @@ mod tests {
 
     /// Protects: CB-0's switch (`TectonicParams::belt_causal`, owner Rulings KK and KM; `MOUNTAIN_BELT_REALISM_STUDY.md`
     /// section 11.7) reaches generation through the orogen relief stage and moves only maps whose belts are drawn in
-    /// zones. Off in the parity defaults (a literal). On: a Classic world (no zones) and a 3 200 km window with the
-    /// relief stage off are bit-identical to off (identity by control flow); a 3 200 km window with its belts drawn and
-    /// the relief on moves, and its drawn zones' land stands lower on average by at least 40 m, the lift gone (400 m at
-    /// full belt weight; the breach alone moves a mean by metres). And the late breach's mask takes the zones
-    /// ([`late_breach_cells`]): a zone cell the belt weight leaves out is in, and without zones the mask is the old one.
-    /// MUTATIONS: dropping `.filter(|_| p.tect.belt_causal)` from `causal_zone` takes the causal path with the switch off
-    /// too, so on and off agree and this goes red; `zone: causal_zone` as `zone: None` leaves the lift and the mean;
-    /// `z[i] != ..::NONE` as `z[i] == 255` (no zone code) in `late_breach_cells` leaves the zone cell out.
+    /// zones. Off in the parity defaults (a literal). On: a Classic world (no zones) is bit-identical to off (identity
+    /// by control flow). On a 3 200 km window with its belts drawn, what the relief stage adds to the drawn zones' land
+    /// (relief on minus relief off, mean over the zones' land) is at least 40 m less with the switch than without: the
+    /// lift is gone (400 m at full belt weight; the breach alone moves a mean by metres). Since CB-2 the switch also
+    /// draws the envelope with the relief stage off, so the relief stage's share is read as that difference of
+    /// differences, which CB-2's envelope (present in both switch-on runs) cancels from. And the late breach's mask
+    /// takes the zones ([`late_breach_cells`]): a zone cell the belt weight leaves out is in, and without zones the mask
+    /// is the old one. MUTATIONS: dropping `.filter(|_| p.tect.belt_causal)` from `causal_zone` takes the causal relief
+    /// with the switch off too, so both differences agree and this goes red; `zone: causal_zone` as `zone: None` leaves
+    /// the lift; `z[i] != ..::NONE` as `z[i] == 255` (no zone code) in `late_breach_cells` leaves the zone cell out.
     #[test]
     fn belt_causal_moves_only_belts_drawn_in_zones() {
         use cartalith_terrain::belt::zone;
@@ -5970,21 +6032,79 @@ mod tests {
             p.tect.belt_causal = causal;
             (generate_terrain(&p), p)
         };
-        assert!(window(false, false).0.field == window(false, true).0.field, "no relief stage, nothing reads the zones");
-        let ((a, p), (b, _)) = (window(true, false), window(true, true));
-        assert!(a.field != b.field, "a window with its belts drawn moves");
-        let z = belt_zone_map(&p).expect("a 3 200 km window draws its belts (Ruling KF)");
-        let mpu = p.peak_m / (1.0 - a.sea_level);
-        let drawn: Vec<usize> = (0..z.len()).filter(|&i| z[i] != zone::NONE && f64::from(a.field[i]) > a.sea_level).collect();
-        assert!(drawn.len() >= 100, "the window holds belt land: {} cells", drawn.len());
-        let drop = drawn.iter().map(|&i| f64::from(a.field[i] - b.field[i]) * mpu).sum::<f64>() / drawn.len() as f64;
-        println!("CB-0: drawn-zone land falls by {drop:.1} m on average over {} cells", drawn.len());
-        assert!(drop >= 40.0, "the lift is off the drawn zones: their land falls by {drop:.1} m on average");
+        // What the relief stage adds to the drawn zones' land, metres, mean over the zones' land with the relief on.
+        let relief_adds = |causal: bool| {
+            let ((on, p), (off, _)) = (window(true, causal), window(false, causal));
+            let z = belt_zone_map(&p).expect("a 3 200 km window draws its belts (Ruling KF)");
+            let mpu = p.peak_m / (1.0 - on.sea_level);
+            let drawn: Vec<usize> = (0..z.len()).filter(|&i| z[i] != zone::NONE && f64::from(on.field[i]) > on.sea_level).collect();
+            assert!(drawn.len() >= 100, "the window holds belt land: {} cells", drawn.len());
+            drawn.iter().map(|&i| f64::from(on.field[i] - off.field[i]) * mpu).sum::<f64>() / drawn.len() as f64
+        };
+        let (old, new) = (relief_adds(false), relief_adds(true));
+        println!("CB-0: the relief stage adds {old:.1} m to drawn-zone land without the switch, {new:.1} m with it");
+        assert!(old - new >= 40.0, "the lift is off the drawn zones: {old:.1} m against {new:.1} m");
 
         let belt = [0.0f32, 0.01, 0.5, 0.5];
         let zones = [zone::FOLD_BELT, zone::NONE, zone::NONE, zone::CORE];
         assert_eq!(late_breach_cells(&belt, 0.02, None), vec![0, 0, 1, 1], "without zones, the dissected belt alone");
         assert_eq!(late_breach_cells(&belt, 0.02, Some(&zones)), vec![1, 0, 1, 1], "with them, every zone cell too");
+    }
+
+    /// Protects: CB-2 (`TectonicParams::belt_causal`; owner Rulings KK and KM; `MOUNTAIN_BELT_REALISM_STUDY.md` sections
+    /// 11.1 stage 3 and 11.5's CB-C4 (b)) reaches generation. Off, no envelope ([`belt_envelope`] is `None`). On, a 3 200
+    /// km window draws each margin's own crest: every margin's summit is the peak law at the margin's own convergence
+    /// and planet length (Ruling IC item 8's fit, `peak_earth` being off here; never the map's `peak_m`), and its crest
+    /// aim 0.57 of that (the measured share); the envelope reaches the field with the relief stage off. And an 800 km
+    /// window of the same seed reads the pairs it shares with the 3 200 km one at the same convergence, length and
+    /// summit to the bit (kilometres only: the length is read on the planet's grid, not the window's), and a world map
+    /// reads its lengths from the same grid. MUTATIONS:
+    /// `causal: Some(causal)` as `causal: None` in [`tectonic_substrate`] leaves no margin lines; `if p.peak_earth {
+    /// peak_from_energy_earth } else { peak_from_energy }` with its arms swapped reads the other fit.
+    #[test]
+    fn belt_causal_draws_each_margins_own_crest() {
+        let window = |km: f64, causal: bool| {
+            let mut p = WorldParams::defaults(160, 102, 123_456);
+            p.map_width_km = km;
+            p.world_structure.enabled = true;
+            apply_world_structure_derivation(&mut p);
+            p.tect.planet_window = true;
+            p.tect.belt_zones = true;
+            p.tect.belt_causal = causal;
+            p
+        };
+        assert!(belt_envelope(&window(3200.0, false)).is_none(), "off, no envelope");
+        let p = window(3200.0, true);
+        assert!(!p.peak_earth, "this test reads Ruling IC item 8's fit");
+        let (env, lines) = belt_envelope(&p).expect("a 3 200 km window draws its belts (Ruling KF)");
+        assert!(!lines.is_empty() && env.iter().any(|&e| e > 100.0), "{lines:?}");
+        for l in &lines {
+            assert_eq!(l.summit_m, peak_from_energy(l.v_cm, l.length_km), "{l:?}");
+            assert!((l.crest_m - 0.57 * l.summit_m).abs() < 1e-9, "{l:?}");
+        }
+        assert!(generate_terrain(&window(3200.0, false)).field != generate_terrain(&p).field, "the envelope reaches the field");
+        let (_, small) = belt_envelope(&window(800.0, true)).expect("this 800 km window draws its belts (Ruling KF)");
+        let shared: Vec<_> = small.iter().filter_map(|s| lines.iter().find(|l| l.pair == s.pair).map(|l| (s, l))).collect();
+        println!("CB-2: {} of the 800 km window's {} margins shared with the 3 200 km window", shared.len(), small.len());
+        assert!(!shared.is_empty(), "the two windows share a margin: {small:?} against {lines:?}");
+        for (s, l) in shared {
+            assert!(s.v_cm == l.v_cm && s.length_km == l.length_km && s.summit_m == l.summit_m, "{s:?} against {l:?}");
+        }
+        // A world map reads its pairs' lengths from the planet's grid as the windows do (its convergence comes from its
+        // own plates, relaxed on its own grid, and is not compared): every margin it draws has the planet grid's length.
+        let mut w = WorldParams::defaults(256, 128, 123_456);
+        w.world = true;
+        w.map_width_km = cartalith_terrain::planet_window::PLANET_KM;
+        w.world_structure.enabled = true;
+        apply_world_structure_derivation(&mut w);
+        (w.tect.planet_window, w.tect.belt_zones, w.tect.belt_causal) = (true, true, true);
+        let (_, drawn) = belt_envelope(&w).expect("a world map draws its belts");
+        let planet = cartalith_terrain::planet_window::planet_plates(w.tect.seed, world_structure_derived(&w).0, w.tect.lloyd);
+        let on_planet = cartalith_terrain::planet_window::planet_margins(&planet, w.tect.seed, w.tect.warp);
+        assert!(drawn.iter().any(|l| l.cells > 20), "{drawn:?}");
+        for l in &drawn {
+            assert_eq!(l.length_km, on_planet[&l.pair].length_km, "{l:?}");
+        }
     }
 
     /// Protects: LB-4 (owner Ruling KE LD5) reaches generation. On a 3 200 km window with BR-2's belts drawn and the

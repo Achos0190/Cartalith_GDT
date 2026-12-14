@@ -1,0 +1,2 @@
+region800_s123456_c0             land 0.304 D 1.135 L {'1': 5712.0, '5': 5270.0, '25': 3550.0} ratio 1.61 islands 93 inlets4 118 inlets16 28 D_shelf 1.004
+region800_s123456_f1             land 0.304 D 1.134 L {'1': 5734.0, '5': 5295.0, '25': 3575.0} ratio 1.60 islands 93 inlets4 119 inlets16 29 D_shelf 1.001

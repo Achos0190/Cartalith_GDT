@@ -1,0 +1,57 @@
+
+running 1 test
+MRB region3200h s12345 c0: trace digest 0xed122908777db5ff
+KF region3200h s12345 c0: collision 904 km, belt width 437 km (0.14 of the window), gate on
+MRB region3200h s12345 c0: plates 3 present, 3 margins (0.46 per million km^2) | margin cells: collision 0.266, subduction 0.211, arc 0.523, rift 0.000, transform 0.000
+MRB region3200h s12345 c0: trace skeleton 1068 cells, 1 junctions, 3 polylines, 0.92 points/cell, 0 collision margins, longest 0.0 km | trace 2.3 ms (2.3..2.3)
+MRB region3200h s12345 c0: stamp 74 ms (74..74)
+MRB region3200h s12345 c0: raw orogeny digest 0xeda90c79c764a350
+MRB region3200h s12345 c0: margin 5-7 upper 7: v 0.906 cm/yr, L_s 2459.0 km, summit 4181.7 m, crest 2383.5 m, mean crest 2167.5 m, 125 cells
+MRB region3200h s12345 c0: margin 5-12 upper 12: v 3.151 cm/yr, L_s 7745.8 km, summit 8487.0 m, crest 4837.6 m, mean crest 1411.4 m, 248 cells
+MRB region3200h s12345 c0: margin 7-12 upper 12: v 3.367 cm/yr, L_s 6762.2 km, summit 8607.3 m, crest 4906.2 m, mean crest 2332.2 m, 546 cells
+MRB region3200h s12345 c0: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region3200h s12345 c0: terrain land 0.302, land m p10 83 p50 479 p90 2224 p99 7376 max 8943 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 1436 ms
+MRB region3200h s31337 c0: trace digest 0x8fb8b7f83b258cc7
+KF region3200h s31337 c0: collision 524 km, belt width 258 km (0.08 of the window), gate on
+MRB region3200h s31337 c0: plates 3 present, 3 margins (0.46 per million km^2) | margin cells: collision 0.090, subduction 0.326, arc 0.508, rift 0.000, transform 0.075
+MRB region3200h s31337 c0: trace skeleton 1828 cells, 1 junctions, 4 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 1.9 ms (1.8..2.1)
+MRB region3200h s31337 c0: stamp 99 ms (99..100)
+MRB region3200h s31337 c0: raw orogeny digest 0x02b0b1cf2facb7af
+MRB region3200h s31337 c0: margin 3-8 upper 3: v 3.332 cm/yr, L_s 5717.1 km, summit 8583.2 m, crest 4892.4 m, mean crest 3105.5 m, 1004 cells
+MRB region3200h s31337 c0: margin 3-13 upper 13: v 0.024 cm/yr, L_s 8483.5 km, summit 2011.9 m, crest 1146.8 m, mean crest 0.0 m, 1 cells
+MRB region3200h s31337 c0: margin 8-13 upper 13: v 1.554 cm/yr, L_s 7807.2 km, summit 6169.3 m, crest 3516.5 m, mean crest 133.8 m, 284 cells
+MRB region3200h s31337 c0: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region3200h s31337 c0: terrain land 0.301, land m p10 84 p50 902 p90 4981 p99 7995 max 8930 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 1474 ms
+MRB region3200h s4242 c0: trace digest 0x57b8198fb069f9f3
+KF region3200h s4242 c0: collision 1929 km, belt width 525 km (0.16 of the window), gate on
+MRB region3200h s4242 c0: plates 2 present, 1 margins (0.15 per million km^2) | margin cells: collision 0.585, subduction 0.020, arc 0.396, rift 0.000, transform 0.000
+MRB region3200h s4242 c0: trace skeleton 1000 cells, 0 junctions, 1 polylines, 0.89 points/cell, 1 collision margins, longest 3241.2 km | trace 1.8 ms (1.7..1.9)
+MRB region3200h s4242 c0: stamp 83 ms (83..83)
+MRB region3200h s4242 c0: raw orogeny digest 0xa87989df86d58dff
+MRB region3200h s4242 c0: margin 7-11 upper 11: v 3.190 cm/yr, L_s 8790.8 km, summit 8511.9 m, crest 4851.8 m, mean crest 3219.7 m, 1030 cells
+MRB region3200h s4242 c0: belt 89 stations, >=2 crests 1.00, >=3 0.19, >=4 0.00, mean crest spacing 18.0 cells (56 km)
+MRB region3200h s4242 c0: terrain land 0.302, land m p10 91 p50 819 p90 7346 p99 9934 max 10847 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 1283 ms
+MRB region3200h s810621 c0: trace digest 0x40bb50197fb9350b
+KF region3200h s810621 c0: collision 2128 km, belt width 411 km (0.13 of the window), gate on
+MRB region3200h s810621 c0: plates 2 present, 1 margins (0.15 per million km^2) | margin cells: collision 0.505, subduction 0.041, arc 0.455, rift 0.000, transform 0.000
+MRB region3200h s810621 c0: trace skeleton 1279 cells, 0 junctions, 1 polylines, 0.88 points/cell, 1 collision margins, longest 4089.1 km | trace 2.8 ms (2.8..3.7)
+MRB region3200h s810621 c0: stamp 104 ms (104..105)
+MRB region3200h s810621 c0: raw orogeny digest 0xe71900a611efedf0
+MRB region3200h s810621 c0: margin 4-5 upper 4: v 1.909 cm/yr, L_s 8360.5 km, summit 6959.4 m, crest 3966.9 m, mean crest 3159.9 m, 1170 cells
+MRB region3200h s810621 c0: belt 113 stations, >=2 crests 0.99, >=3 0.34, >=4 0.00, mean crest spacing 18.9 cells (59 km)
+MRB region3200h s810621 c0: terrain land 0.302, land m p10 75 p50 595 p90 5679 p99 7829 max 8546 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 1275 ms
+MRB region3200h s71077345 c0: trace digest 0xcbeff64e6cb44f47
+KF region3200h s71077345 c0: collision 620 km, belt width 322 km (0.10 of the window), gate on
+MRB region3200h s71077345 c0: plates 3 present, 3 margins (0.46 per million km^2) | margin cells: collision 0.100, subduction 0.594, arc 0.306, rift 0.000, transform 0.000
+MRB region3200h s71077345 c0: trace skeleton 1882 cells, 1 junctions, 3 polylines, 0.88 points/cell, 1 collision margins, longest 612.2 km | trace 1.9 ms (1.9..2.0)
+MRB region3200h s71077345 c0: stamp 110 ms (110..110)
+MRB region3200h s71077345 c0: raw orogeny digest 0x2ec9e7d7af23d1d1
+MRB region3200h s71077345 c0: margin 6-9 upper 9: v 3.917 cm/yr, L_s 8913.8 km, summit 8813.0 m, crest 5023.4 m, mean crest 3677.1 m, 1321 cells
+MRB region3200h s71077345 c0: margin 6-11 upper 11: v 0.340 cm/yr, L_s 10143.3 km, summit 2620.2 m, crest 1493.5 m, mean crest 1252.7 m, 553 cells
+MRB region3200h s71077345 c0: margin 9-11 upper 9: v 2.590 cm/yr, L_s 737.7 km, summit 5419.6 m, crest 3089.2 m, mean crest 2758.6 m, 316 cells
+MRB region3200h s71077345 c0: belt 17 stations, >=2 crests 1.00, >=3 0.00, >=4 0.00, mean crest spacing 18.6 cells (58 km)
+MRB region3200h s71077345 c0: terrain land 0.302, land m p10 82 p50 713 p90 6951 p99 9085 max 10032 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 1492 ms
+test measure_multi_ridge_belts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 17.24s
+
