@@ -303,12 +303,19 @@ func _empty() -> void:
 	_ok(pm.find_child("QuickEmptyNote", true, false) != null and pm.find_child("QuickCustomise", true, false) != null, "MORE shows the nothing-pinned note and Customise with an empty bar")
 	pm._push(pm._menu_popup("Preferences", false), "Preferences", pm.SCREEN_LEVEL)
 	await _settle(6)
+	var group := _row_for(pm, "Application")
+	_ok(group != null, "Preferences lists the 'Application' group row on the phone (Ruling JQ item 1)")
+	if group != null:
+		pm._screen_scroll.ensure_control_visible(group)
+		await _settle(4)
+		await _click(group)
+		await _settle(6)
 	var texts := _labels_text(pm)
 	var has_row := false
 	for t in texts:
 		if String(t).begins_with("Quick bar"):
 			has_row = true
-	_ok(has_row, "Preferences lists the 'Quick bar…' row on the phone (the way to a first pin)")
+	_ok(has_row, "Preferences > Application lists the 'Quick bar…' row on the phone (the way to a first pin)")
 	pm.close()
 	await _settle(2)
 
@@ -352,6 +359,19 @@ func _list_hit_height(list: ItemList, i: int) -> float:
 	return float(n) * 0.5
 
 
+## The tappable row (the `PanelContainer` around the label) whose label starts with `prefix` on the phone menu's current screen,
+## or null. "Quick bar..." sits one level down since Ruling JQ item 1 grouped Preferences' application rows into an
+## "Application" row (2026-12), so MENU > Preferences > Application > Quick bar... is the way a user with nothing pinned goes.
+func _row_for(pm: Node, prefix: String) -> Control:
+	for n in pm.find_children("*", "Label", true, false):
+		if (n as Label).text.begins_with(prefix) and (n as Label).is_visible_in_tree():
+			var p: Node = n
+			while p != null and not (p is PanelContainer):
+				p = p.get_parent()
+			return p as Control
+	return null
+
+
 func _first_pin() -> void:
 	print("== 2. the first pin, by hand ==")
 	var idx := _idx()
@@ -363,15 +383,14 @@ func _first_pin() -> void:
 	var pm = _app._phone_menu
 	pm._push(pm._menu_popup("Preferences", false), "Preferences", pm.SCREEN_LEVEL)
 	await _settle(6)
-	var target: Control = null
-	for n in pm.find_children("*", "Label", true, false):
-		if (n as Label).text.begins_with("Quick bar") and (n as Label).is_visible_in_tree():
-			var p: Node = n
-			while p != null and not (p is PanelContainer):
-				p = p.get_parent()
-			target = p as Control
-			break
-	_ok(target != null, "the Preferences screen draws a tappable 'Quick bar…' row")
+	var group := _row_for(pm, "Application")
+	if group != null:
+		pm._screen_scroll.ensure_control_visible(group)
+		await _settle(4)
+		await _click(group)
+		await _settle(6)
+	var target: Control = _row_for(pm, "Quick bar")
+	_ok(target != null, "the Application screen draws a tappable 'Quick bar…' row")
 	if target != null:
 		## The Preferences list is longer than the screen; bring the row into view like a finger would.
 		pm._screen_scroll.ensure_control_visible(target)

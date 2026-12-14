@@ -1968,6 +1968,11 @@ func _ready() -> void:
 		for f in get_tree().root.find_children("*", cls, true, false):
 			_watch_dialog(f)
 	_enable_idle_mode()
+	## The device-log witness for a late answer (`lag_log.gd`): Android, or a probe that sets `CARTALITH_LAGLOG`.
+	if OS.has_feature("android") or OS.get_environment("CARTALITH_LAGLOG") != "":
+		var lag := preload("res://shell/lag_log.gd").new()
+		lag.name = "LagLog"
+		add_child(lag)
 	tool_armed.connect(_sync_tool_strip)
 	pen_link = PenLink.new()
 	pen_link.name = "PenLink"

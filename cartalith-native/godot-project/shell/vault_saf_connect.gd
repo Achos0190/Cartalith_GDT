@@ -82,6 +82,24 @@ static func friendly_name(s: String) -> String:
 	return leaf if leaf != "" else "Android folder"
 
 
+## **What the vault window calls the connected vault: the leaf of the folder it is bound to, not the stored name.**
+## The Pad 2026-12-12, 12-13 and 12-14 drew "Connected - 1. World Manifest" (the browse header: "1. World Manifest · 199 notes")
+## over a folder whose leaf is "Echoes Between Sky and Stone DB". `vault_info().display_name` is `store.vaults.first()`
+## (`vault_bridge.rs::vault_info`), the link store's first vault entry, and the store carries every vault a world or an earlier
+## connect ever named (`LinkStore::add_vault` puts the newest in front, but a store restored from a world file brings its own
+## order), so that entry can be a different folder from the one bound now. Every connect in this build passes no name
+## (`connect_android`, `_browse_vault`), so the stored name is the folder's leaf whenever it is right; the bound root is the
+## ground truth and names itself. Falls back to the stored name only when nothing is bound (the "known but not connected on
+## this device" line). Never shows a `content://` address (`friendly_name`).
+static func vault_label(info: Dictionary) -> String:
+	var root := String(info.get("root", ""))
+	if bool(info.get("bound", false)) and root != "":
+		var leaf := friendly_name(root).replace("\\", "/").trim_suffix("/").get_file()
+		if leaf != "":
+			return leaf
+	return friendly_name(String(info.get("display_name", "")))
+
+
 ## Connects `tree_uri` through the Android driver: prepare, persist the grant, bind. A grant that
 ## cannot be persisted still connects (it works until the app closes) and says so in `warning`. `driver` is
 ## null in the app (the real `vault_saf_android.gd`); the probe passes a mocked one with the same methods.

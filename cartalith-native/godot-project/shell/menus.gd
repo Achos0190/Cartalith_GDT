@@ -4929,7 +4929,10 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	var tiers := _bridge.quality_tiers()
 	var current := _bridge.quality_tier()
 	for i in tiers.size():
-		_quality_popup.add_radio_check_item(tiers[i], ID_LIST_QUALITY + i)
+		## Capitalised for the eye: the engine's tier names are lower case ("quality"), and the Preferences row stamps the
+		## checked row's text after its own label, which read "Render quality   quality" on the Pad 2026-12-14
+		## (`m01_prefs`). The id is the tier's index (`_on_quality`), never this text, so the engine's name is untouched.
+		_quality_popup.add_radio_check_item(String(tiers[i]).capitalize(), ID_LIST_QUALITY + i)
 		_quality_popup.set_item_checked(i, tiers[i] == current)
 	_quality_popup.id_pressed.connect(_on_quality)
 	_shell.style_popup(_quality_popup)

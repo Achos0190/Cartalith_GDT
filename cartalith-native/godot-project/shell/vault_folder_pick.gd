@@ -201,6 +201,18 @@ static func chooser(parent: Control, list: Array, initial: String, excluded: Str
 	well.content_margin_top = 4
 	tree.add_theme_stylebox_override("panel", well)
 	tree.add_theme_stylebox_override("focus", DccThemeRef.empty())
+	## The same row tokens as the file tree (`vault_window.gd::_build_browse_tree`). The Pad 2026-12-14 (`e02_form`) drew the
+	## selected folder's name in Godot's stock white (`font_selected_color`) on the project theme's near-white row, so the
+	## picked folder could not be read; with no overrides the selected row also drew the stock slab. Never leave a Tree's
+	## selected ink or well to the stock theme here: the project theme has no `Tree` entries.
+	var sel := DccThemeRef.flat(DccThemeRef.c("accent_wash"))
+	for slot in ["selected", "selected_focus", "hovered", "hovered_selected", "hovered_selected_focus"]:
+		tree.add_theme_stylebox_override(slot, sel)
+	for slot in ["cursor", "cursor_unfocused"]:
+		tree.add_theme_stylebox_override(slot, DccThemeRef.empty())
+	tree.add_theme_color_override("font_color", DccThemeRef.c("text"))
+	tree.add_theme_color_override("font_hovered_color", DccThemeRef.c("text_bright"))
+	tree.add_theme_color_override("font_selected_color", DccThemeRef.c("text_bright"))
 	tree.tooltip_text = "The vault's folders. Pick one."
 	box.add_child(tree)
 	var new_btn := Button.new()

@@ -984,6 +984,13 @@ func _activate_focused() -> void:
 			if not bool(a.get("enabled", true)):
 				return
 			hide()
+			## A row chosen answers the hold: the ring opened beside this card (a touch hold or a still right-button hold) closes
+			## with it. On the Pad 2026-12-14 (`i01_window_menu`, `i02_3d_enter`) the ring and its hint "ring . centre cancels"
+			## stayed over the Window menu and the 3D view after "Label manager..." was chosen and its window closed, until a
+			## tap on the ring's CLOSE. Before the callable runs, so a callable that opens a window or a mode finds no ring.
+			## `ring_close()` is a no-op when no ring is open (a plain click's card has none).
+			if app != null and app.get("context_broker") != null:
+				app.context_broker.ring_close()
 			(a["callable"] as Callable).call()
 
 

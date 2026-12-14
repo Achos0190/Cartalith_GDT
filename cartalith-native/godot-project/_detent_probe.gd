@@ -82,12 +82,20 @@ func _find_colorrect(root: Node) -> Control:
 			return found
 	return null
 
+## "Fully covered" tolerance in px. The label's rect is a fractional layout (x 1031.816 + w 48.18447 = 1080.00047) and the sheet
+## ends at 1080, so a strict `overlap >= size` read 48.18445 against 48.18447 and failed on 0.0005 px of float noise with the
+## label wholly under the sheet. Half a pixel is far under any real gap the check exists to catch (a label left clear is >= 1 px).
+const COVER_EPS := 0.5
+
 ## Every `Button` under `root` whose own text matches `label`, depth-first --
 ## mirrors `_navcut_probe.gd`'s own `_buttons_with_text` rather than assuming
 ## a fixed parent path (`.claude/resume-2026-09-12/peek_pin_2026-09-12.patch`'s
 ## own `_find_button`, the same technique, reused for the header proof below).
 func _find_button(root: Node, label: String) -> Button:
-	if root is Button and String((root as Button).text) == label:
+	## A button is named by its text, or, for the drawn-icon buttons, by its accessibility name (the header's close circle
+	## draws `DccIcons.rect("close", ...)` and carries "Close" there since ba578eb3 (2026-11-17), so its text is empty; this probe looked
+	## for the old "✕" glyph text and sat red on main until the 2026-12-15 shell lane).
+	if root is Button and (String((root as Button).text) == label or (label == "✕" and String((root as Button).accessibility_name) == "Close")):
 		return root as Button
 	for c in root.get_children():
 		var found := _find_button(c, label)
@@ -295,13 +303,13 @@ func _ready() -> void:
 		## (compares x, only falls to y on a tie), not "both axes at least
 		## this large", and an intersection can never exceed the label's own
 		## size regardless, so this is really an equality check.
-		_check(ov_c.x >= cr_f.size.x and ov_c.y >= cr_f.size.y,
+		_check(ov_c.x >= cr_f.size.x - COVER_EPS and ov_c.y >= cr_f.size.y - COVER_EPS,
 			"S-FULL: full DOES fully cover the coordinate label (by design -- nowhere left to push it)")
 	if scale_lbl != null:
 		var sr_f: Rect2 = scale_lbl.get_global_rect()
 		_log("       scale=%s overlap=%s" % [str(sr_f), str(sheet_full.intersection(sr_f))])
 		var ov_s: Vector2 = sheet_full.intersection(sr_f).size
-		_check(ov_s.x >= sr_f.size.x and ov_s.y >= sr_f.size.y,
+		_check(ov_s.x >= sr_f.size.x - COVER_EPS and ov_s.y >= sr_f.size.y - COVER_EPS,
 			"S-FULL: full DOES fully cover the scale label (by design -- nowhere left to push it)")
 
 	app.set_phone_detent("nonsense")

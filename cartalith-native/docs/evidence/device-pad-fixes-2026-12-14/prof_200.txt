@@ -1,0 +1,8 @@
+PROF browse open: wall 1719 ms, longest frame gap 10 ms, frames drawn 2, provider calls { "available": 213, "root_id": 209, "read": 203 }
+PROF note select 5: wall 1555 ms, longest frame gap 24 ms, frames drawn 2, provider calls { "available": 12, "root_id": 9, "read": 3 }
+PROF note select 41: wall 1576 ms, longest frame gap 31 ms, frames drawn 2, provider calls { "available": 12, "root_id": 9, "read": 3 }
+PROF note select 77: wall 1564 ms, longest frame gap 24 ms, frames drawn 2, provider calls { "available": 12, "root_id": 9, "read": 3 }
+PROF note select 120: wall 1563 ms, longest frame gap 23 ms, frames drawn 2, provider calls { "available": 12, "root_id": 9, "read": 3 }
+PROF note select 33: wall 1555 ms, longest frame gap 23 ms, frames drawn 2, provider calls { "available": 12, "root_id": 9, "read": 3 }
+PROF new-note form: wall 1509 ms, longest frame gap 9 ms, frames drawn 2, provider calls { "available": 12, "root_id": 11, "children": 1 }
+PROF Create: wall 1559 ms, longest frame gap 35 ms, frames drawn 3, provider calls { "available": 23, "root_id": 30, "children": 5, "create": 2, "write": 1, "read": 11, "stat": 6 }

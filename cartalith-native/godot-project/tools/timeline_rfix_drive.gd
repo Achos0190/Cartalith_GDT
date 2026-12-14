@@ -62,6 +62,14 @@ func _prompt_geometry(ctx, p: Window, what: String) -> void:
 	ctx.log("METRIC %s window %s list %.0f content %.0f band %.0f" % [what, str(wr), sc.size.y, content.size.y, band])
 	# R8: no empty band under a list that fits (a list taller than the cap scrolls and has no band at all)
 	_check(ctx, "R8 %s: the window is as tall as its list (no band over 12 px under it)" % what, band <= 12.0, "band %.0f px, list %.0f, content %.0f" % [band, sc.size.y, content.size.y])
+	## The Pad 2026-12-13 and 12-14 (`g04_prompt_crop`): two lines still scrolled, the thumb at 89 % of the track. The scroll's
+	## own panel style takes 12 px off its viewport, so a scroll sized to the bare content was 12 px short. The viewport is the
+	## scroll less that style's margins; while the content fits under the cap (420 px), the bar must be hidden and the thumb absent.
+	var vsb := sc.get_theme_stylebox("panel")
+	var viewport_h := sc.size.y - (vsb.get_minimum_size().y if vsb != null else 0.0)
+	_check(ctx, "R8 %s: a list that fits shows no scrollbar (viewport %.0f of content %.0f)" % [what, viewport_h, content.size.y],
+		content.size.y > 400.0 or (viewport_h >= content.size.y - 0.5 and not sc.get_v_scroll_bar().visible),
+		"viewport %.0f, content %.0f, bar visible %s" % [viewport_h, content.size.y, str(sc.get_v_scroll_bar().visible)])
 	_check(ctx, "R8 %s: the window stays on the screen" % what, wr.position.y >= 0.0 and wr.end.y <= vp.y + 1.0, "%s in %s" % [str(wr), str(vp)])
 	# R9: the last control of every line clears the scrollbar (or the list's edge when none is shown)
 	var bar := sc.get_v_scroll_bar()

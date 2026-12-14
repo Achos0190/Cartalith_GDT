@@ -129,9 +129,24 @@ func _init(p_driver = null) -> void:
 	driver = p_driver
 
 
-## The dispatcher entry point Rust calls. Any op the handler does not know answers `ok: false`, so an
-## older Rust build talking to this one, or the reverse, fails loudly instead of reading as "no such file".
+## Running totals of what the provider cost, for `LagLog`: every dispatched op, and the microseconds the main thread spent in
+## it. On the Pad (2026-12-14) the vault window answered 3 s late and nobody could say whether storage was the 3 s; this
+## says it in the device log. Static, so a probe's second handler adds to the same counters (they are never reset).
+static var stat_calls := 0
+static var stat_usec := 0
+
+
 func _saf_dispatch(op: String, args: Array) -> Dictionary:
+	var t0 := Time.get_ticks_usec()
+	var r := _saf_dispatch_op(op, args)
+	stat_calls += 1
+	stat_usec += Time.get_ticks_usec() - t0
+	return r
+
+
+## The dispatcher entry point Rust calls (through `_saf_dispatch`, which only times it). Any op the handler does not know answers `ok: false`, so an
+## older Rust build talking to this one, or the reverse, fails loudly instead of reading as "no such file".
+func _saf_dispatch_op(op: String, args: Array) -> Dictionary:
 	if driver == null:
 		return _fail("no Android storage driver is connected")
 	match op:

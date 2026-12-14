@@ -711,9 +711,12 @@ func _build_connection(info: Dictionary) -> void:
 		_build_connection_header(info)
 		return
 	var sec := DccWidgets.section(_body, "Vault")
-	var name := SafConnect.friendly_name(String(info.get("display_name", "")))
+	var name := SafConnect.vault_label(info)
 	if bound:
-		DccWidgets.note(sec, "✓ Connected — %s\n%s" % [name, SafConnect.friendly_name(String(info.get("root", "")))])
+		## The second line is the folder's address for a desktop vault; for an Android one it is the same leaf again, so it is
+		## dropped rather than said twice.
+		var where := SafConnect.friendly_name(String(info.get("root", "")))
+		DccWidgets.note(sec, "✓ Connected — %s" % name if where == name else "✓ Connected — %s\n%s" % [name, where])
 	elif name != "":
 		## §27 "Unbound": the project knows the vault, this device does not.
 		DccWidgets.note(sec, "● %s is known to this project but not connected on this device.\nReconnect it to read or write; links and cached text stay readable meanwhile." % name)
@@ -753,7 +756,7 @@ func _build_connection(info: Dictionary) -> void:
 ## `VBoxContainer` fold the outline/excerpt columns use above, is what keeps
 ## every word on screen rather than shrinking type until it happens to fit.
 func _build_connection_header(info: Dictionary) -> void:
-	var name := SafConnect.friendly_name(String(info.get("display_name", "")))
+	var name := SafConnect.vault_label(info)
 	var count := bridge.vault_list_files().size()
 	var head_text := "%s · %d note%s" % [
 		name if name != "" else "vault", count, "" if count == 1 else "s"]

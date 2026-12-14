@@ -192,7 +192,13 @@ func fit_to_list() -> void:
 	## The list's cap is in this window's own units: the screen's height over the content scale (1 off the phone).
 	var k := maxf(content_scale_factor, 1.0)
 	var cap := minf(420.0, _view_h() / k * 0.55)
-	_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size().y, cap)
+	## The scroll's own panel style takes margins off its viewport (6 px above and below in the shell's theme, measured on the
+	## tablet form: scroll 159 px, content 159 px, viewport 147 px). A scroll sized to the bare content left the viewport
+	## 12 px short, so two lines still drew a scrollbar with its thumb at 89-92 % of the track (the Pad 2026-12-13 and 12-14,
+	## `g04_prompt_crop`): R8's "as tall as its list" was met for the band and never for the bar. Add the margins.
+	var sb := _scroll.get_theme_stylebox("panel")
+	var chrome := sb.get_minimum_size().y if sb != null else 0.0
+	_scroll.custom_minimum_size.y = minf(_cards.get_combined_minimum_size().y + chrome, cap)
 	if not visible:
 		return
 	var h := int(get_contents_minimum_size().y)

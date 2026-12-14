@@ -408,8 +408,12 @@ func _leg_f() -> void:
 			if String(r["why"]).strip_edges() != "":
 				with_reason += 1
 	var titles := rows.map(func(r): return String(r["title"]))
-	_ok("F: 3D rows indexed", rows.size() >= 6, "%d rows, %d unavailable, %d with a reason" % [rows.size(), unavailable, with_reason])
-	_ok("F: every unavailable 3D row carries a reason", unavailable == with_reason and unavailable >= 3)
+	## Three rows, none unavailable, since Ruling IK IA-3 (2355d260, 2026-11-30) took the "Anti-aliasing · anisotropy" placeholder
+	## and the "Alternate frames" option out of the menu: they were the three rows this check used to count as unavailable with
+	## the 3D view as their reason, and the probe still asked for six and sat red on main. What it protects now: every 3D row
+	## that exists is indexed, and any row that is unavailable says why (the next line).
+	_ok("F: 3D rows indexed", rows.size() >= 3, "%d rows, %d unavailable, %d with a reason" % [rows.size(), unavailable, with_reason])
+	_ok("F: every unavailable 3D row carries a reason", unavailable == with_reason)
 	_ok("F: 3D view, Re-test 3D and the tier readout are indexed", titles.has("3D view") and titles.has("Re-test 3D") and titles.any(func(t): return String(t).begins_with("3D tier:")))
 	var tier_row: Array = rows.filter(func(r): return String(r["title"]).begins_with("3D tier:"))
 	_ok("F: the tier readout's blurb is the disclosure", tier_row.size() == 1 and String(tier_row[0]["blurb"]) == View3DGate.disclosure(DccSettings.view3d_result(), DccSettings.view3d_forced_tier()),
