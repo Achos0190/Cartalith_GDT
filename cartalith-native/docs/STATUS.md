@@ -1076,7 +1076,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   to 1, llm 6 to 1, noise 2 to 1, rng 2 to 1, spatial 5 to 1 (`<crate>_it`); terrain 24 to 4 (`terrain_it`); engine 27 to 16
   (`engine_it`); civ 58 to 14 (`civ_it`, which shares one `pre_rv1_world`); godot 58 to 11 (21 more files into `params_it`, 24 into
   `render_it`, 3 into the new `godot_it`); `cartalith-gpu` (2), `cartalith-llm-loopback` and `cartalith-trace` untouched. Every
-  executable cargo builds: **252 to 79** (the extra one is Ruling KI's `ruling_ki_river_reading`, new upstream).
+  executable cargo builds: **252 to 79**, 81 on the final tree (`ruling_ki_river_reading`, `hypsometry_ki` and `ki_frames` are new upstream files).
   **Held back as their own binaries**, so the lanes that edit them keep a small rebuild: `mrb_belts`, `params_mapping`,
   `mountain_relief`, `mountain_relief_civ`, `coast_detail`, `volcano_appearance`, `planner_audit_{journey,rivers,slope}` (godot);
   the three `golden_parity_orogeny*` / `golden_parity_world_structure` files (terrain); `hypsometry_{climate,ih,ii,il}`,
@@ -1131,11 +1131,13 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `tools/dup_verdict_drive.gd` and `tools/ladder_fix_drive.gd` (81 % of lines; next 74 %); reported, not merged. **Output:** every
   default run is already quiet (a script over the 252 baseline logs found no line other than `test ...`, `running` and
   `test result`; harness output appears only under `--nocapture`, and `par_test.py` prints one line), so no output was changed.
-  **Final tree (rebased onto `e3aa004b`):** `par_test.py` and plain `cargo test --workspace --no-fail-fast` (4 min 54 s wall,
-  one run) agree per binary on all 79 (a script matched each `Running` block's result line to each `--out` log): **79 binaries
-  7 362 passed / 0 failed / 226 ignored plus doctests 1 / 0 / 2 (19 runs) = 7 363 / 0 / 228**, which is the `par_test.py` line
-  (7 363 passed, 228 ignored, 169 s wall; the same tree before this change at `13ed123a`: 8 784 / 0 / 227 in 189 s). The 6 more
-  passed tests than the 7 357 of the first post-merge run are the two upstream commits' own new tests.
+  **Final tree:** on the tree rebased onto `e3aa004b`, `par_test.py` and plain `cargo test --workspace --no-fail-fast` (4 min
+  54 s wall, one run) agree per binary on all 79 (a script matched each `Running` block's result line to each `--out` log): **79
+  binaries 7 362 passed / 0 failed / 226 ignored plus doctests 1 / 0 / 2 (19 runs) = 7 363 / 0 / 228**, which is the `par_test.py`
+  line (169 s wall on warm builds; the same tree before this change at `13ed123a`: 8 784 / 0 / 227 in 189 s). After the last
+  rebase, onto `a8e55fca` (Ruling KI's frozen-heights commit, which adds the held-back `hypsometry_ki` and the ignored harness
+  `ki_frames`, left alone), `par_test.py` again: **81 binaries, 7 426 passed / 0 failed / 230 ignored** (doctests included).
+  The extra passed tests over the first post-merge run (7 357) are the upstream commits' own new tests.
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
