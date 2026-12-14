@@ -20,14 +20,17 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light and picking; fog and the Full-tier shadow open);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.13-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-13
-  from `8d3a5017` (the version bump is the commit after it; 39 commits since v.26.12.09-001's `49338f03`, read them in
-  `git log 49338f03..8d3a5017`). Release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, versionCode
-  261213001, its `.so` equal to the stripped fresh build; 110 091 952 bytes, md5 `d0cc35a7165af19a0c22ed5e636461a8`) and
-  the Windows release export in `Cartalith Windows\` (no console wrapper: the preset makes it debug-only; a scratch-profile
-  launch reached `Cartalith shell build 3e92eb5fc139`), both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15) and
-  md5-verified there. No installer was built this time; the v.26.12.09-001 installer is still the one in the folder. Not
-  installed on any device. Builds are made only when the owner asks.
+- **Build.** The latest build is **v.26.12.14-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-14
+  from `f2f10e44` (the version bump is the commit after it; 47 commits since v.26.12.13-001's `8d3a5017`, read them in
+  `git log 8d3a5017..f2f10e44`). Release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, versionCode
+  261214001, its `.so` equal to the stripped fresh build, export log with no `ERROR` lines; 110 322 043 bytes, md5
+  `8d299d768245b1281cfce80bc143530f`) and the Windows release export in `Cartalith Windows\` (no console wrapper: the
+  preset makes it debug-only; `Cartalith.exe` md5 `1f2c2f32d0aab8338742a805b8b367b3`, `Cartalith.pck`
+  `3199bf8e11951cc104f55e3d0214de21`, `cartalith_godot.dll` `386b943f378031bcfce745dbc16bba6a`; a scratch-profile
+  headless launch reached `Cartalith shell build 2c7ff808ba2d`), both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15)
+  and md5-verified there. The `Cartalith Windows\` folder was missing before this drop and was recreated. No installer was
+  built; the v.26.12.09-001 installer is still the one in the folder. Not installed on any device. Builds are made only
+  when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
