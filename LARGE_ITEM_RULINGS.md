@@ -3029,3 +3029,10 @@ CB-0 (`05db81f6`) drops the gully term in belt zones behind `tect.belt_causal`; 
 
 - **The MAP tab keeps switching the domain to CARTO** ("Keep switching to CARTO"), as `_pick_phone_tab` does until MS-3 and `_ms2_probe` leg 11 asserts.
 - **The planner's first open keeps the busy card** (`56a40af2`); the Rust warm step that removes the wait goes after the refactor.
+
+## Ruling KP: CB-3's two follow-ups (owner, 2026-12-15)
+
+On CB-3 (`7111185f`, `cartalith-native/docs/evidence/causal-belts-cb3-2026-12-14/README.md`):
+
+- **(a) "Keep planet anchor".** `derived_peak_m` keeps the planet's collision energy under `tect.belt_causal`, although §11.8's early kill trips at 800 km (frozen land 12.7 to 20.2 %, on gate-shut windows whose stamps scale with the anchor); CB-4 replaces those stamps, and the anchor is re-measured after it.
+- **(b) "Scale on the old field".** The belt-free ground S0 is normalised over the stamped field's range (the range the map had with its old mountains), so the plains keep today's heights; B13b, B7, B10, B11 and Ruling KI's guide on belt maps are re-measured after it.
