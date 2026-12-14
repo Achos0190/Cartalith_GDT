@@ -49,7 +49,8 @@
 //! Env: `IM_SEEDS` (comma list, default the five IL seeds), `IM_GW` (default 384),
 //! `IM_KM` (default 800), `IM_ROUTES` (default 10), `IM_REACH_KM` (default [`REACH_KM`]).
 //! `measure_current_model_im6` also reads `HT_HULLS=1` (Ruling IP's table), `HT_GRID=1` with `HT_GROUPS` / `HT_CARGOS` (the hull census over
-//! party size and cargo, the Ruling IP follow-up), `HT_GRID_V=1` (every offer's ranks) and `HT_PAX=0` (plan without `JpPlan::hull_pax_io`).
+//! party size and cargo, the Ruling IP follow-up), `HT_GRID_V=1` (every offer's ranks), `HT_PAX=0` (plan without `JpPlan::hull_pax_io`)
+//! and `KI_READING=1` (Ruling KI's slope reading round carved beds, `JpPlan::river_reading_ki`).
 
 use std::collections::{HashMap, HashSet};
 
@@ -765,6 +766,10 @@ fn measure_current_model_im6() {
     let n_routes: usize = std::env::var("IM_ROUTES").ok().and_then(|v| v.parse().ok()).unwrap_or(10);
     let (mut all_offers, mut all_long, mut slow_up_tracked) = (0usize, 0usize, 0usize);
     let rebuilt_net = std::env::var("IO_REBUILT_NET").is_ok_and(|v| v == "1");
+    // Ruling KI: `KI_READING=1` reads a carved bed's slope on the valley beside it (`JpPlan::river_reading_ki`)
+    // for B1-B4 and every plan; without it, Ruling IO's reading.
+    let ki = std::env::var("KI_READING").is_ok_and(|v| v == "1");
+    println!("KI slope reading: {}", if ki { "Ruling KI's (river_reading_ki on)" } else { "Ruling IO's" });
     // Ruling IP (HT-5): `HT_HULLS=1` plans with the rebalanced hull table (`JpPlan::hull_table_io`) and
     // ranks the new hulls too; bars H1-H4 are printed (`HT` lines). Without it, the IO run as before.
     let ht = std::env::var("HT_HULLS").is_ok_and(|v| v == "1");
@@ -848,7 +853,7 @@ fn measure_current_model_im6() {
             if k <= 0.0 {
                 continue;
             }
-            let Some((kmh, slope, floored)) = world.cell_current(c) else { continue };
+            let Some((kmh, slope, floored)) = world.cell_current(c, ki) else { continue };
             tot += k;
             if kmh <= 0.0 {
                 still_km += k;
@@ -931,7 +936,7 @@ fn measure_current_model_im6() {
         pairs.sort_by(|x, y| x.0.total_cmp(&y.0));
         pairs.truncate(n_routes);
         assert!(!pairs.is_empty(), "seed {seed}: no town pair in range");
-        let walk = JpPlan { transport: "Walking".into(), river_current_im: true, hull_table_io: ht, hull_pax_io: ht && pax, ..JpPlan::default() };
+        let walk = JpPlan { transport: "Walking".into(), river_current_im: true, hull_table_io: ht, hull_pax_io: ht && pax, river_reading_ki: ki, ..JpPlan::default() };
         let hulls = river_stretch::jp_hulls_for(ht);
         // Ruling IP leftover (OUTSTANDING_WORK "Ruling IO / IP"): `HT_GRID=1` re-asks bars H1/H2 over a grid of
         // party sizes (`HT_GROUPS`, default 4,12,40,150) and cargo in kg (`HT_CARGOS`, default 0,100,1000), the
@@ -1123,4 +1128,156 @@ fn measure_current_model_im6() {
         "\nB5 total: offers {all_offers}, Longship {all_long} ({:.1} %); upstream offers where a Keelboat is tracked {slow_up_tracked}",
         100.0 * all_long as f64 / all_offers.max(1) as f64
     );
+}
+
+/// Ruling KI (2026-12-13, "Better reading"): **candidate readings of the channel slope round the carved beds**, on the
+/// map's network (`map_river_net`), before one is built into `JpWorld::channel_slope`. An ignored measurement that pins
+/// nothing. For every navigable cell it prints how far the carve reaches beside the channel (the ring, in cells and km,
+/// of the nearest uncarved land) and, per candidate, the share of km on the floor slope and the km-weighted p10/p50/p90
+/// current: `bed` the shipped ladder (`JpWorld::cell_current`); `ringR` the ladder with the bank read as the lowest
+/// uncarved land within the nearest ring that has one, up to `R` km; `ringR+bm` that plus a bank-to-bank mouth rung.
+/// Env as [`measure_current_model_im6`] (`IM_SEEDS`, `IM_GW`, `IM_KM`).
+/// Protects: nothing, by design; asserts only that a navigable channel exists.
+#[test]
+#[ignore = "measurement for Ruling KI's river reading; run alone in release"]
+fn measure_carved_reading_ki() {
+    let seeds: Vec<i32> = std::env::var("IM_SEEDS").ok().map_or(vec![483920, 912345], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    let gw: usize = std::env::var("IM_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(2048);
+    let km: f64 = std::env::var("IM_KM").ok().and_then(|v| v.parse().ok()).unwrap_or(800.0);
+    for seed in seeds {
+        let (ws, civ, gh, p) = super::fh_r2_baseline::generate_world(seed, km, 6, gw);
+        let n = gw * gh;
+        let cell_km = p.map_width_km / gw as f64;
+        let thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km);
+        let jw = journey_bridge::JourneyWorld::build(
+            &ws.field, &civ.water_bodies, &ws.temperature, &ws.rainfall, gw, gh, p.world, ws.sea_level, &civ.ways, &civ.settlements,
+        );
+        let net = crate::map_river_net(&ws).expect("a traced network");
+        let world = JpWorld {
+            gw, gh, world: p.world, map_width_km: p.map_width_km, sea_level: ws.sea_level, peak_m: p.peak_m, field: &ws.field,
+            cart_biome: &jw.cart_biome, cart_terrain: &jw.cart_terrain, temp: &ws.temperature, rain: &ws.rainfall,
+            flow_field: Some(&ws.flow_discharge), flow_thresh: thresh, water_bodies: Some(&civ.water_bodies), territory: Some(&civ.territory),
+            places: &jw.places, road_cells: &jw.road_cells, ocean_field: None, wind_field: None,
+            river_net: Some(net), measure_slope: true, dominant_stage_biome: false, drawn_rivers: None, carve_mask: ws.river_mask.as_deref(),
+            drawn_net: None,
+        };
+        let mask = ws.river_mask.as_ref().expect("the app carves rivers");
+        let (order, recv) = (net.order, net.recv);
+        let hm = |i: usize| ((ws.field[i] as f64 - ws.sea_level) / (1.0 - ws.sea_level)).max(0.0) * p.peak_m;
+        let land = |c: usize| (1..=13).contains(&jw.cart_biome[c]);
+        let wrap_dx = |dx: f64| if p.world { let w = gw as f64; let m = dx.rem_euclid(w); if m > w / 2.0 { m - w } else { m } } else { dx };
+        let step_km = |a: usize, b: usize| wrap_dx((b % gw) as f64 - (a % gw) as f64).hypot((b / gw) as f64 - (a / gw) as f64) * cell_km;
+        let nav = |c: usize| order[c] >= river_class::NAVIGABLE_ORDER && land(c) && recv[c] >= 0 && recv[c] as usize != c && (recv[c] as usize) < n;
+        // The nearest ring (Chebyshev) holding uncarved land, and the lowest such land in it; `None` past `rmax` cells.
+        let ring_bank = |c: usize, rmax: i64| -> Option<(i64, f64)> {
+            let (x, y) = ((c % gw) as i64, (c / gw) as i64);
+            for r in 1..=rmax {
+                let mut best = f64::INFINITY;
+                for dy in -r..=r {
+                    for dx in -r..=r {
+                        if dx.abs().max(dy.abs()) != r {
+                            continue;
+                        }
+                        let (xx, yy) = (if p.world { (x + dx).rem_euclid(gw as i64) } else { x + dx }, y + dy);
+                        if xx < 0 || yy < 0 || xx >= gw as i64 || yy >= gh as i64 {
+                            continue;
+                        }
+                        let j = yy as usize * gw + xx as usize;
+                        if mask[j] == 0 && land(j) {
+                            best = best.min(hm(j));
+                        }
+                    }
+                }
+                if best.is_finite() {
+                    return Some((r, best));
+                }
+            }
+            None
+        };
+        let walk = |c: usize, lim: f64| -> (usize, f64) {
+            let (mut cur, mut w) = (c, 0.0);
+            for _ in 0..n {
+                let r = recv[cur];
+                if r < 0 || r as usize >= n || r as usize == cur {
+                    break;
+                }
+                w += step_km(cur, r as usize);
+                cur = r as usize;
+                if w >= lim {
+                    break;
+                }
+            }
+            (cur, w)
+        };
+        let mut rings: Vec<(f64, f64)> = Vec::new();
+        let mut cands: Vec<(String, Vec<(f64, f64)>, f64)> = Vec::new();
+        let mut tot = 0.0;
+        let radii = [2.0f64, 5.0, 10.0];
+        let mut res: Vec<(Vec<(f64, f64)>, f64)> = vec![(Vec::new(), 0.0); 1 + 2 * radii.len()];
+        for c in 0..n {
+            if !nav(c) {
+                continue;
+            }
+            let k = step_km(c, recv[c] as usize);
+            let Some((kmh, _, fl)) = world.cell_current(c, false) else { continue };
+            tot += k;
+            res[0].0.push((kmh / 3.6, k));
+            if fl {
+                res[0].1 += k;
+            }
+            let q = ws.flow_discharge[c] as f64 * cell_km * cell_km * river_class::RUNOFF_M3S_PER_KM2;
+            if let Some((r, _)) = ring_bank(c, (20.0 / cell_km).ceil() as i64) {
+                rings.push((r as f64, k));
+            }
+            let (end, walked) = walk(c, river_class::REACH_KM);
+            let (mouth, mw) = walk(c, f64::INFINITY);
+            for (ri, &rk) in radii.iter().enumerate() {
+                let rmax = (rk / cell_km).ceil().max(1.0) as i64;
+                let bank = |i: usize| ring_bank(i, rmax).map_or(hm(i), |b| b.1);
+                let ladder = |with_bank_mouth: bool| -> Option<f64> {
+                    if walked <= 0.0 {
+                        return None;
+                    }
+                    let s1 = (hm(c) - hm(end)) / (walked * 1000.0);
+                    if s1 >= river_class::SLOPE_MIN {
+                        return Some(s1);
+                    }
+                    let s2 = (bank(c) - bank(end)) / (walked * 1000.0);
+                    if s2 >= river_class::SLOPE_MIN {
+                        return Some(s2);
+                    }
+                    let s3 = (hm(c) - hm(mouth)) / (mw * 1000.0);
+                    if s3 >= river_class::SLOPE_MIN {
+                        return Some(s3);
+                    }
+                    if with_bank_mouth {
+                        let s4 = (bank(c) - hm(mouth)) / (mw * 1000.0);
+                        if s4 >= river_class::SLOPE_MIN {
+                            return Some(s4);
+                        }
+                    }
+                    None
+                };
+                for (j, bm) in [(1 + 2 * ri, false), (2 + 2 * ri, true)] {
+                    let s = ladder(bm);
+                    let v = river_class::current_ms(q, s.unwrap_or(river_class::SLOPE_MIN)).unwrap_or(f64::NAN);
+                    res[j].0.push((v, k));
+                    if s.is_none() {
+                        res[j].1 += k;
+                    }
+                }
+            }
+        }
+        assert!(tot > 0.0, "seed {seed}: no navigable channel");
+        cands.push(("bed (shipped)".into(), std::mem::take(&mut res[0].0), res[0].1));
+        for (ri, rk) in radii.iter().enumerate() {
+            cands.push((format!("ring{rk}km"), std::mem::take(&mut res[1 + 2 * ri].0), res[1 + 2 * ri].1));
+            cands.push((format!("ring{rk}km+bankmouth"), std::mem::take(&mut res[2 + 2 * ri].0), res[2 + 2 * ri].1));
+        }
+        println!("\n=== KI seed {seed} {gw}x{gh} (cell {cell_km:.2} km) navigable {tot:.0} km");
+        println!("ring of the nearest uncarved land, cells: {}", pct(&mut rings));
+        for (name, mut v, fl) in cands {
+            println!("{name:24} floor {:5.1} %  v {}", 100.0 * fl / tot, pct(&mut v));
+        }
+    }
 }

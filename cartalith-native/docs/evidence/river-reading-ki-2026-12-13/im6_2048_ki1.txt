@@ -1,0 +1,38 @@
+
+running 1 test
+KI slope reading: Ruling KI's (river_reading_ki on)
+HT hull table: Ruling IP's (hull_table_io on)
+IO network: the map's (stream_order along channels)
+
+=== IM-6 seed 483920 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 2270: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.10 p50 0.99 p90 3.98; slope at the floor on 1 km (0.0 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 582 km 0.90", "o3q2 312 km 0.88", "o3q3 757 km 0.97", "o4q0 279 km 0.92", "o4q3 206 km 0.99", "o4q4 103 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 582 km 0.67", "o3q2 312 km 0.87", "o3q3 757 km 0.73", "o4q0 279 km -0.20", "o4q3 206 km 0.42", "o4q4 103 km 0.51"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 69 km 0.93", "1e-4 613 km 0.86", "1e-3 721 km 0.81", "1e-2 850 km 0.91"]
+HULL Downstream order 4 Q 208 m3/s 81 km currents [Some(10.9), Some(9.4), Some(11.0), Some(10.9), Some(10.1), Some(6.8), Some(8.2), Some(7.8), Some(5.6), Some(6.6), Some(12.1), Some(3.6), Some(13.4), Some(4.6)] rec Flatboat | Keelboat 0.74 d 11.3 dw | River Barge 0.79 d 9.8 dw | River Galley 0.70 d 32.1 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 0.65 d 6.3 dw | Dugout 0.70 d 5.7 dw | Raft 0.68 d 5.6 dw
+B5 offers by recommended hull [("Flatboat", 1)]; offer stage labels [("Downstream Strong Downstream", 14)]
+B6 leg points on the drawn line 838 of 838 (100.0 %); max |leg km - its drawn arc| 8.53e-14 km
+B7 leg km / today's channel km: p10 1.06 p50 1.06 p90 1.06
+
+=== IM-6 seed 912345 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 2317: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.08 p50 0.99 p90 4.00; slope at the floor on 1 km (0.0 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 486 km 0.89", "o3q2 322 km 0.97", "o3q3 593 km 0.98", "o4q0 222 km 0.94", "o4q3 266 km 0.96", "o4q4 54 km 1.00", "o5q0 210 km 0.85", "o5q4 142 km 0.93"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 486 km 0.54", "o3q2 322 km 0.95", "o3q3 593 km 0.53", "o4q0 222 km 0.66", "o4q3 266 km 0.82", "o4q4 54 km 0.05", "o5q0 210 km 0.42", "o5q4 142 km 0.68"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 90 km 0.93", "1e-4 729 km 0.93", "1e-3 881 km 0.85", "1e-2 591 km 0.89"]
+HULL Upstream order 4 Q 174 m3/s 19 km currents [Some(-2.2), Some(-3.4), Some(-4.4)] rec River Barge | Keelboat 1.09 d 16.6 dw | River Barge 0.55 d 6.8 dw | River Galley 1.04 d 48.0 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat -- A Flatboat only goes downstream, and this stage runs against the current (-2.2 km/h). | Dugout 1.04 d 8.6 dw | Raft -- A Raft only goes downstream, and this stage runs against the current (-2.2 km/h).
+HULL Upstream order 4 Q 174 m3/s 18 km currents [Some(-0.9), Some(-3.4), Some(-4.4)] rec River Barge | Keelboat 0.99 d 15.1 dw | River Barge 0.53 d 6.6 dw | River Galley 0.97 d 44.4 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat -- A Flatboat only goes downstream, and this stage runs against the current (-0.9 km/h). | Dugout 0.97 d 7.9 dw | Raft -- A Raft only goes downstream, and this stage runs against the current (-0.9 km/h).
+B5 offers by recommended hull [("River Barge", 2)]; offer stage labels [("Upstream Mild Upstream", 1), ("Upstream Strong Upstream", 5)]
+B6 leg points on the drawn line 375 of 375 (100.0 %); max |leg km - its drawn arc| 1.42e-14 km
+B7 leg km / today's channel km: p10 1.06 p50 1.06 p90 1.06
+
+HULL recommended by (direction, discharge): {("Downstream", "Q100-1000"): {"Flatboat": 1}, ("Upstream", "Q100-1000"): {"River Barge": 2}}
+HULL does not fit (offers): {"Flatboat": 2, "Longship": 3, "Raft": 2}
+HT H3 recommended-hull leg stages with a depth 20, shallower than draft x 1.5 0; a depth refusal: None
+HT H4 Flatboat or Raft recommended upstream: 0
+
+B5 total: offers 3, Longship 0 (0.0 %); upstream offers where a Keelboat is tracked 2
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1624 filtered out; finished in 33.79s
+

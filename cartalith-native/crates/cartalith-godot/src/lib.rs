@@ -23641,6 +23641,7 @@ impl WorldGen {
             river_current_im: self.params.civ.jp_river_current_im,
             hull_table_io: self.params.civ.jp_hull_table_io,
             hull_pax_io: self.params.civ.jp_hull_pax_io,
+            river_reading_ki: self.params.civ.jp_river_reading_ki,
             ..Default::default()
         };
         let mut d = jp_pairs_dict(&journey_bridge::plan_to_pairs(&plan));
@@ -23907,6 +23908,8 @@ impl WorldGen {
         plan.hull_table_io = self.params.civ.jp_hull_table_io;
         // Ruling IP follow-up: likewise the passengers' mass in the hold.
         plan.hull_pax_io = self.params.civ.jp_hull_pax_io;
+        // Ruling KI: likewise the slope reading round carved beds.
+        plan.river_reading_ki = self.params.civ.jp_river_reading_ki;
         let mut d = jp_pairs_dict(&journey_bridge::plan_to_pairs(&plan));
         let party: PackedStringArray =
             journey_bridge::party_count_pairs(&plan.party).iter().map(|(k, _)| GString::from(*k)).collect();

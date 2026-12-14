@@ -1,0 +1,26 @@
+
+running 1 test
+test river_leg_current_census::measure_carved_reading_ki has been running for over 60 seconds
+
+=== KI seed 483920 2048x1311 (cell 0.39 km) navigable 2270 km
+ring of the nearest uncarved land, cells: p10 1.00 p50 2.00 p90 2.00
+bed (shipped)            floor  25.7 %  v p10 0.01 p50 0.74 p90 3.72
+ring2km                  floor   6.5 %  v p10 0.07 p50 0.88 p90 3.68
+ring2km+bankmouth        floor   0.0 %  v p10 0.10 p50 0.99 p90 3.98
+ring5km                  floor   6.5 %  v p10 0.07 p50 0.88 p90 3.68
+ring5km+bankmouth        floor   0.0 %  v p10 0.10 p50 0.99 p90 3.98
+ring10km                 floor   6.5 %  v p10 0.07 p50 0.88 p90 3.68
+ring10km+bankmouth       floor   0.0 %  v p10 0.10 p50 0.99 p90 3.98
+
+=== KI seed 912345 2048x1311 (cell 0.39 km) navigable 2317 km
+ring of the nearest uncarved land, cells: p10 1.00 p50 2.00 p90 2.00
+bed (shipped)            floor  31.5 %  v p10 0.01 p50 0.54 p90 4.00
+ring2km                  floor   8.1 %  v p10 0.06 p50 0.78 p90 4.00
+ring2km+bankmouth        floor   0.0 %  v p10 0.08 p50 0.99 p90 4.00
+ring5km                  floor   8.1 %  v p10 0.06 p50 0.78 p90 4.00
+ring5km+bankmouth        floor   0.0 %  v p10 0.08 p50 0.99 p90 4.00
+ring10km                 floor   8.1 %  v p10 0.06 p50 0.78 p90 4.00
+ring10km+bankmouth       floor   0.0 %  v p10 0.08 p50 0.99 p90 4.00
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1624 filtered out; finished in 173.11s
+

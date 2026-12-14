@@ -1,0 +1,68 @@
+
+running 1 test
+KI slope reading: Ruling KI's (river_reading_ki on)
+HT hull table: Ruling IP's (hull_table_io on)
+IO network: the map's (stream_order along channels)
+
+=== IM-6 seed 483920 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 2270: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.10 p50 0.99 p90 3.98; slope at the floor on 1 km (0.0 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 582 km 0.90", "o3q2 312 km 0.88", "o3q3 757 km 0.97", "o4q0 279 km 0.92", "o4q3 206 km 0.99", "o4q4 103 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 582 km 0.67", "o3q2 312 km 0.87", "o3q3 757 km 0.73", "o4q0 279 km -0.20", "o4q3 206 km 0.42", "o4q4 103 km 0.51"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 69 km 0.93", "1e-4 613 km 0.86", "1e-3 721 km 0.81", "1e-2 850 km 0.91"]
+
+=== IM-6 seed 912345 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 2317: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.08 p50 0.99 p90 4.00; slope at the floor on 1 km (0.0 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 486 km 0.89", "o3q2 322 km 0.97", "o3q3 593 km 0.98", "o4q0 222 km 0.94", "o4q3 266 km 0.96", "o4q4 54 km 1.00", "o5q0 210 km 0.85", "o5q4 142 km 0.93"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 486 km 0.54", "o3q2 322 km 0.95", "o3q3 593 km 0.53", "o4q0 222 km 0.66", "o4q3 266 km 0.82", "o4q4 54 km 0.05", "o5q0 210 km 0.42", "o5q4 142 km 0.68"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 90 km 0.93", "1e-4 729 km 0.93", "1e-3 881 km 0.85", "1e-2 591 km 0.89"]
+test river_leg_current_census::measure_current_model_im6 has been running for over 60 seconds
+
+=== IM-6 seed 246371 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 2974: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.13 p50 1.14 p90 3.65; slope at the floor on 0 km (0.0 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 717 km 0.84", "o3q2 531 km 0.98", "o3q3 1047 km 0.98", "o4q0 187 km 0.91", "o4q3 204 km 0.99", "o4q4 206 km 0.97", "o5q4 53 km 0.93"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 717 km 0.49", "o3q2 531 km 0.62", "o3q3 1047 km 0.50", "o4q0 187 km 0.37", "o4q3 204 km 0.49", "o4q4 206 km 0.01", "o5q4 53 km 0.93"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 106 km 0.86", "1e-4 620 km 0.86", "1e-3 1528 km 0.85", "1e-2 705 km 0.95"]
+
+=== IM-6 seed 83744 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 1778: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.10 p50 1.22 p90 3.75; slope at the floor on 3 km (0.1 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 475 km 0.88", "o3q2 318 km 0.96", "o3q3 745 km 0.98", "o4q0 93 km 0.86", "o4q3 113 km 0.92"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 475 km 0.49", "o3q2 318 km 0.79", "o3q3 745 km 0.37", "o4q0 93 km 0.05", "o4q3 113 km 0.58"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 68 km 0.92", "1e-4 389 km 0.90", "1e-3 839 km 0.68", "1e-2 461 km 0.90"]
+
+=== IM-6 seed 51203 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 1204: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.24 p50 1.84 p90 4.00; slope at the floor on 3 km (0.2 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 181 km 0.86", "o3q2 256 km 0.97", "o3q3 447 km 0.99", "o4q0 114 km 0.83", "o4q3 95 km 0.84", "o4q4 109 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 181 km 0.35", "o3q2 256 km 0.87", "o3q3 447 km 0.43", "o4q0 114 km 0.59", "o4q3 95 km 0.69", "o4q4 109 km 0.13"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 157 km 0.73", "1e-3 553 km 0.71", "1e-2 444 km 0.88"]
+GRID 2048 party 4 cargo 0 kg: offers 10, routes with no on-foot plan 0: Dugout 6 (60 %), Flatboat 1 (10 %), River Barge 3 (30 %)
+GRID 2048 party 4 cargo 100 kg: offers 10, routes with no on-foot plan 0: Dugout 6 (60 %), Flatboat 1 (10 %), River Barge 3 (30 %)
+GRID 2048 party 4 cargo 1000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 4 cargo 4000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 12 cargo 0 kg: offers 11, routes with no on-foot plan 0: Flatboat 1 (9 %), Longship 5 (45 %), River Barge 5 (45 %)
+GRID 2048 party 12 cargo 100 kg: offers 11, routes with no on-foot plan 0: Flatboat 1 (9 %), Longship 5 (45 %), River Barge 5 (45 %)
+GRID 2048 party 12 cargo 1000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 12 cargo 4000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 40 cargo 0 kg: offers 11, routes with no on-foot plan 0: Flatboat 1 (9 %), Longship 5 (45 %), River Barge 5 (45 %)
+GRID 2048 party 40 cargo 100 kg: offers 11, routes with no on-foot plan 0: Flatboat 1 (9 %), Longship 5 (45 %), River Barge 5 (45 %)
+GRID 2048 party 40 cargo 1000 kg: offers 11, routes with no on-foot plan 0: Flatboat 1 (9 %), Longship 5 (45 %), River Barge 5 (45 %)
+GRID 2048 party 40 cargo 4000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 150 cargo 0 kg: offers 11, routes with no on-foot plan 0: Flatboat 6 (55 %), River Barge 5 (45 %)
+GRID 2048 party 150 cargo 100 kg: offers 11, routes with no on-foot plan 0: Flatboat 6 (55 %), River Barge 5 (45 %)
+GRID 2048 party 150 cargo 1000 kg: offers 11, routes with no on-foot plan 0: Flatboat 6 (55 %), River Barge 5 (45 %)
+GRID 2048 party 150 cargo 4000 kg: offers 11, routes with no on-foot plan 0: Flatboat 6 (55 %), River Barge 5 (45 %)
+GRID 2048 pooled over every cell: offers 119: ["Dugout 10.1 %", "Flatboat 26.1 %", "Longship 21.0 %", "River Barge 42.9 %"]
+
+HULL recommended by (direction, discharge): {}
+HULL does not fit (offers): {}
+HT H3 recommended-hull leg stages with a depth 0, shallower than draft x 1.5 0; a depth refusal: None
+HT H4 Flatboat or Raft recommended upstream: 0
+
+B5 total: offers 0, Longship 0 (0.0 %); upstream offers where a Keelboat is tracked 0
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1624 filtered out; finished in 125.72s
+

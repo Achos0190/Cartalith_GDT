@@ -1226,6 +1226,14 @@ pub struct CivParams {
     /// **`false` here, `true` in the shipped app** (`params::defaults`), the `DECISIONS.md`
     /// §7p split; a save without the key loads it off. Hidden (`params::NOT_OFFERED`).
     pub jp_hull_pax_io: bool,
+    /// **Ruling KI** (owner 2026-12-13, "Better reading"): a journey's river current reads its
+    /// slope on the valley beside a carve-levelled bed rather than the floor slope. Read only when
+    /// a journey is **created** (copied into `cartalith_civ::JpPlan::river_reading_ki`); a saved
+    /// journey keeps its own. Changes no world output.
+    ///
+    /// **`false` here, `true` in the shipped app** (`params::defaults`), the `DECISIONS.md`
+    /// §7p split; a save without the key loads it off. Hidden (`params::NOT_OFFERED`).
+    pub jp_river_reading_ki: bool,
     /// Owner findings F16 and F39 (2026-11-21): sea lanes call at the ports they
     /// sail past, stop running side by side, and merge into
     /// shared trunks (`cartalith_civ::sea_lanes`), the treatment
@@ -2417,6 +2425,8 @@ impl WorldParams {
                 jp_hull_table_io: false,
                 // Ruling IP follow-up: the hold is weight of cargo, food and water only.
                 jp_hull_pax_io: false,
+                // Ruling KI: Ruling IO's reading of a carved bed's slope.
+                jp_river_reading_ki: false,
                 // Ruling FO item 1: the reference has no founding year.
                 founding_year: false,
                 // The reference's own default tech level for every faction (`traditionalAgrarian`, index 1).

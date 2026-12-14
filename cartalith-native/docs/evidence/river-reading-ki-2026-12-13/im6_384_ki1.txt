@@ -1,0 +1,80 @@
+
+running 1 test
+KI slope reading: Ruling KI's (river_reading_ki on)
+HT hull table: Ruling IP's (hull_table_io on)
+IO network: the map's (stream_order along channels)
+
+=== IM-6 seed 483920 384x246 800 km (cell 2.08 km)
+B1 navigable km 1650: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.34 p50 1.15 p90 3.24; slope at the floor on 11 km (0.7 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 491 km 0.85", "o3q2 200 km 0.98", "o3q3 568 km 0.96", "o4q0 131 km 0.72", "o4q3 226 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 491 km 0.85", "o3q2 200 km 0.98", "o3q3 568 km 0.96", "o4q0 131 km 0.72", "o4q3 226 km 0.53"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 80 km 0.63", "1e-4 175 km 0.81", "1e-3 1116 km 0.86", "1e-2 280 km 0.91"]
+HULL Downstream order 3 Q 186 m3/s 56 km currents [Some(3.9)] rec Dugout | Keelboat 0.73 d 11.2 dw | River Barge 0.83 d 10.2 dw | River Galley 0.66 d 30.4 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 0.76 d 7.3 dw | Dugout 0.66 d 5.4 dw | Raft 0.83 d 6.8 dw
+B5 offers by recommended hull [("Dugout", 1)]; offer stage labels [("Downstream Strong Downstream", 1)]
+B6 leg points on the drawn line 109 of 109 (100.0 %); max |leg km - its drawn arc| 0.00e0 km
+B7 leg km / today's channel km: p10 1.02 p50 1.02 p90 1.02
+
+=== IM-6 seed 912345 384x246 800 km (cell 2.08 km)
+B1 navigable km 1971: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.39 p50 1.47 p90 2.97; slope at the floor on 0 km (0.0 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 485 km 0.82", "o3q2 150 km 0.90", "o3q3 661 km 0.89", "o4q0 242 km 0.61", "o4q3 128 km 0.71", "o4q4 174 km 0.58"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 485 km 0.82", "o3q2 150 km 0.83", "o3q3 661 km 0.89", "o4q0 242 km 0.63", "o4q3 128 km 0.71", "o4q4 174 km 0.58"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 52 km 0.96", "1e-3 1709 km 0.91", "1e-2 208 km 0.92"]
+HULL Downstream order 3 Q 124 m3/s 112 km currents [Some(6.5), Some(7.0), Some(5.4)] rec Flatboat | Keelboat -- Too shallow for the Keelboat: about 1.2 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 1.2 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 1.2 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 1.05 d 10.1 dw | Dugout 1.07 d 8.8 dw | Raft 1.11 d 9.1 dw
+B5 offers by recommended hull [("Flatboat", 1)]; offer stage labels [("Downstream Strong Downstream", 3)]
+B6 leg points on the drawn line 213 of 213 (100.0 %); max |leg km - its drawn arc| 1.42e-14 km
+B7 leg km / today's channel km: p10 1.04 p50 1.04 p90 1.04
+
+=== IM-6 seed 246371 384x246 800 km (cell 2.08 km)
+B1 navigable km 1891: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.31 p50 1.39 p90 4.00; slope at the floor on 2 km (0.1 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 612 km 0.88", "o3q2 295 km 0.93", "o3q3 552 km 0.95", "o4q0 124 km 0.58", "o4q4 254 km 0.92"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 612 km 0.88", "o3q2 295 km 0.77", "o3q3 552 km 0.95", "o4q0 124 km 0.58", "o4q4 254 km 0.56"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 93 km 0.91", "1e-3 1394 km 0.94", "1e-2 385 km 0.93"]
+HULL Downstream order 3 Q 162 m3/s 86 km currents [Some(5.4)] rec Dugout | Keelboat 0.93 d 14.1 dw | River Barge 1.02 d 12.6 dw | River Galley 0.85 d 38.9 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 0.88 d 8.5 dw | Dugout 0.85 d 6.9 dw | Raft 0.94 d 7.7 dw
+B5 offers by recommended hull [("Dugout", 1)]; offer stage labels [("Downstream Strong Downstream", 1)]
+B6 leg points on the drawn line 159 of 159 (100.0 %); max |leg km - its drawn arc| 0.00e0 km
+B7 leg km / today's channel km: p10 1.02 p50 1.02 p90 1.02
+
+=== IM-6 seed 83744 384x246 800 km (cell 2.08 km)
+B1 navigable km 1637: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.14 p50 1.12 p90 2.91; slope at the floor on 84 km (5.1 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 721 km 0.87", "o3q2 185 km 0.97", "o3q3 615 km 0.97", "o4q3 52 km 0.94"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 721 km 0.87", "o3q2 185 km 0.95", "o3q3 615 km 0.95", "o4q3 52 km 0.94"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 163 km 0.92", "1e-4 109 km 0.86", "1e-3 1098 km 0.87", "1e-2 267 km 0.97"]
+HULL Downstream order 3 Q 133 m3/s 68 km currents [Some(2.4)] rec Dugout | Keelboat 1.11 d 16.8 dw | River Barge 1.29 d 16.0 dw | River Galley 0.97 d 44.5 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 1.33 d 12.8 dw | Dugout 0.97 d 7.9 dw | Raft 1.52 d 12.5 dw
+HULL Downstream order 3 Q 16 m3/s 19 km currents [Some(4.8)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 0.8 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 0.8 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 0.8 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat -- Too shallow for the Flatboat: about 0.8 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.22 d 1.8 dw | Raft 0.25 d 2.0 dw
+HULL Downstream order 3 Q 149 m3/s 87 km currents [Some(3.0)] rec Dugout | Keelboat 1.28 d 19.4 dw | River Barge 1.46 d 18.2 dw | River Galley 1.13 d 52.0 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 1.43 d 13.7 dw | Dugout 1.13 d 9.3 dw | Raft 1.59 d 13.1 dw
+B5 offers by recommended hull [("Dugout", 3)]; offer stage labels [("Downstream Mild Downstream", 1), ("Downstream Strong Downstream", 2)]
+B6 leg points on the drawn line 316 of 316 (100.0 %); max |leg km - its drawn arc| 0.00e0 km
+B7 leg km / today's channel km: p10 1.00 p50 1.00 p90 1.06
+
+=== IM-6 seed 51203 384x246 800 km (cell 2.08 km)
+B1 navigable km 2126: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.04 p50 1.10 p90 4.00; slope at the floor on 325 km (15.3 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 861 km 0.96", "o3q1 54 km 0.97", "o3q2 336 km 0.99", "o3q3 660 km 0.98", "o4q0 88 km 0.94", "o4q3 71 km 0.96"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 861 km 0.94", "o3q1 54 km 0.97", "o3q2 336 km 0.98", "o3q3 660 km 0.98", "o4q0 88 km 0.91", "o4q3 71 km 0.96"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 499 km 0.85", "1e-4 132 km 0.79", "1e-3 918 km 0.91", "1e-2 576 km 0.92"]
+HULL Downstream order 4 Q 174 m3/s 96 km currents [Some(6.0), Some(7.8)] rec Flatboat | Keelboat 0.90 d 13.7 dw | River Barge -- Too shallow for the River Barge: about 1.6 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley 0.83 d 38.3 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 0.81 d 7.8 dw | Dugout 0.83 d 6.8 dw | Raft 0.86 d 7.1 dw
+HULL Downstream order 3 Q 116 m3/s 50 km currents [Some(6.0), Some(10.2)] rec Dugout | Keelboat 0.48 d 7.4 dw | River Barge -- Too shallow for the River Barge: about 1.6 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley 0.45 d 20.5 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 0.45 d 4.3 dw | Dugout 0.45 d 3.7 dw | Raft 0.48 d 3.9 dw
+HULL Downstream order 3 Q 47 m3/s 42 km currents [Some(8.6), Some(9.3), Some(10.3), Some(5.4), Some(5.3)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 1.0 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 1.0 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 1.0 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat -- Too shallow for the Flatboat: about 1.0 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.42 d 3.4 dw | Raft -- Raft cannot navigate River with Rapids.
+HULL Downstream order 4 Q 174 m3/s 46 km currents [Some(7.4)] rec Flatboat | Keelboat 0.42 d 6.4 dw | River Barge 0.46 d 5.6 dw | River Galley 0.39 d 18.0 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 0.37 d 3.6 dw | Dugout 0.39 d 3.2 dw | Raft 0.39 d 3.2 dw
+HULL Downstream order 3 Q 47 m3/s 42 km currents [Some(8.6), Some(9.3), Some(10.3), Some(5.4), Some(5.3)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 1.0 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 1.0 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 1.0 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat -- Too shallow for the Flatboat: about 1.0 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.42 d 3.4 dw | Raft -- Raft cannot navigate River with Rapids.
+HULL Downstream order 4 Q 174 m3/s 53 km currents [Some(7.9)] rec Flatboat | Keelboat 0.46 d 7.0 dw | River Barge 0.49 d 6.1 dw | River Galley 0.43 d 19.7 dw | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat 0.40 d 3.8 dw | Dugout 0.43 d 3.5 dw | Raft 0.42 d 3.4 dw
+HULL Downstream order 3 Q 47 m3/s 42 km currents [Some(8.6), Some(9.3), Some(10.3), Some(5.4), Some(5.3)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 1.0 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 1.0 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 1.0 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat -- Too shallow for the Flatboat: about 1.0 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.42 d 3.4 dw | Raft -- Raft cannot navigate River with Rapids.
+HULL Downstream order 3 Q 80 m3/s 30 km currents [Some(8.4), Some(13.6), Some(9.5)] rec Dugout | Keelboat 0.24 d 3.6 dw | River Barge -- Too shallow for the River Barge: about 1.5 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- River Galley cannot navigate River with Rapids. | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat -- Flatboat cannot navigate River with Rapids. | Dugout 0.23 d 1.8 dw | Raft -- Raft cannot navigate River with Rapids.
+HULL Downstream order 3 Q 47 m3/s 42 km currents [Some(8.6), Some(9.3), Some(10.3), Some(5.4), Some(5.3)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 1.0 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 1.0 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 1.0 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- not offered to a party of 4: the Longship suits 6 to 40 people (a crew of 40 under oars; a larger party does not fit the benches, a smaller one does not man them); a leg already saved with it keeps it | Flatboat -- Too shallow for the Flatboat: about 1.0 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.42 d 3.4 dw | Raft -- Raft cannot navigate River with Rapids.
+B5 offers by recommended hull [("Dugout", 6), ("Flatboat", 3)]; offer stage labels [("Downstream Strong Downstream", 29)]
+B6 leg points on the drawn line 848 of 848 (100.0 %); max |leg km - its drawn arc| 5.68e-14 km
+B7 leg km / today's channel km: p10 1.02 p50 1.05 p90 1.06
+
+HULL recommended by (direction, discharge): {("Downstream", "Q100-1000"): {"Dugout": 5, "Flatboat": 4}, ("Downstream", "Q<100"): {"Dugout": 6}}
+HULL does not fit (offers): {"Flatboat": 6, "Keelboat": 6, "Longship": 15, "Raft": 5, "River Barge": 9, "River Galley": 7}
+HT H3 recommended-hull leg stages with a depth 37, shallower than draft x 1.5 0; a depth refusal: Some("Too shallow for the Keelboat: about 1.2 m deep here, and it draws 0.9 m (it needs 1.35 m).")
+HT H4 Flatboat or Raft recommended upstream: 0
+
+B5 total: offers 15, Longship 0 (0.0 %); upstream offers where a Keelboat is tracked 0
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1624 filtered out; finished in 9.97s
+

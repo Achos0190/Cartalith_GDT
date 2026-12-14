@@ -194,6 +194,17 @@ pub const REACH_KM: f64 = 20.0;
 /// whenever it binds, so the floor is never shown as a measured slope (scope §3.4).
 pub const SLOPE_MIN: f64 = 1e-5;
 
+/// **Ruling KI** (owner 2026-12-13, "Better reading"): how far, km, the planner looks beside a
+/// carve-levelled channel for the uncarved valley floor it reads the slope on
+/// (`JpWorld::channel_slope`'s bank rung, the nearest ring of cells holding uncarved land). `2.0`,
+/// a labelled judgement from a measurement: on 2048 x 1311 worlds of 800 km (0.39 km cells) the
+/// nearest uncarved land is 1-2 cells (0.39-0.78 km) from the navigable channel at p10-p90, and
+/// the floor share and current were the same for 2, 5 and 10 km
+/// (`river_leg_current_census::measure_carved_reading_ki`, 2026-12-13); 2 km keeps the look inside
+/// the river's own valley. At 384 on 800 km (2.08 km cells) it is one ring, Ruling IO's 3 x 3 reading.
+/// Read only under `JpPlan::river_reading_ki`.
+pub const BANK_RING_KM: f64 = 2.0;
+
 /// **Ruling IO item 1**: the most a channel's current reads, m/s: `4.0`. A labelled
 /// judgement at the owner's "about 4 m/s" (Ruling IO, 2026-11-30): IM-6 read 4-8 m/s at
 /// p90 on steep reaches, where a real river's water is broken by rapids and pools rather

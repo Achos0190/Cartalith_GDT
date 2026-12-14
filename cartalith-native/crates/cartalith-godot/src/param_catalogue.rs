@@ -82,6 +82,7 @@ pub const EXCLUDED: &[&str] = &[
     "civ.jp_river_current_im",
     "civ.jp_hull_table_io",
     "civ.jp_hull_pax_io",
+    "civ.jp_river_reading_ki",
     "civ.river_ports",
     "passes.glacial_ela",
     "tect.orogen_gully_irregular",

@@ -54,7 +54,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
   `civ.sea_lanes`, `civ.site_map_terms`, `civ.junction_settlements`, `civ.bank_sites`, `civ.map_crossings`,
-  `civ.port_reach`, `civ.planner_dominant_biome`, `civ.founding_year`, `civ.jp_river_current_im`, `civ.jp_hull_table_io` and `civ.jp_hull_pax_io` (hidden; the journey planner's switches, Rulings IM and IP, the last the 2026-12-07 follow-up), `civ.river_ports` (hidden, Ruling JZ, 2026-12-12).
+  `civ.port_reach`, `civ.planner_dominant_biome`, `civ.founding_year`, `civ.jp_river_current_im`, `civ.jp_hull_table_io`, `civ.jp_hull_pax_io` and `civ.jp_river_reading_ki` (hidden; the journey planner's switches, Rulings IM and IP, the 2026-12-07 follow-up and Ruling KI), `civ.river_ports` (hidden, Ruling JZ, 2026-12-12).
 - **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
@@ -300,6 +300,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   Raft; see "Ruling IP: the river hull table rebalanced". Its follow-up (hidden `civ.jp_hull_pax_io`, per journey): the
   passengers weigh on a hull's hold, and the vessel reference table has a draft column; see "Ruling IP follow-up".
   Ruling JY item 5 (same switch): the Longship is offered only to a party of 6 to 40 (owner, 2026-12-13); see "Ruling JY item 5".
+  Ruling KI (hidden `civ.jp_river_reading_ki`, per journey): a carve-levelled channel's slope is read on the valley
+  beside it (`JpWorld::channel_slope`, `river_class::BANK_RING_KM`), so almost no navigable km reads the floor slope at
+  2048; see "Ruling KI: the river current read round the carved beds".
 - History: `archive/STATUS_2026-11-29.md` ("Shared road trunks (Ruling EU item 1)", "The planner joins ways …",
   Journey Planner and Travel Library groups).
 
@@ -1067,6 +1070,19 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### Ruling KI: the river current read round the carved beds (2026-12-13)
+
+- **What.** Owner Ruling KI (*"Better reading, RR-7 after"*), no generation change (Ruling IO item 3).
+  `JpWorld::channel_slope` with the journey's `JpPlan::river_reading_ki`: the bank rung reads the lowest uncarved land in
+  the nearest ring that holds any, out to `river_class::BANK_RING_KM` (2 km), instead of the 3 x 3 neighbourhood, and a
+  fourth rung reads that bank to the river's mouth before the floor. Hidden §7p switch `civ.jp_river_reading_ki`, on in
+  `params::defaults`, off in `WorldParams::defaults` and when absent on load; a new journey copies it, a saved one keeps
+  its own. Off is Ruling IO's ladder bit for bit (ring 1 is the 3 x 3 set).
+- **Measured** (`cartalith-native/docs/evidence/river-reading-ki-2026-12-13/README.md`): at 2048 x 1311 the floor share
+  25.7 / 31.5 % -> 0.0 / 0.0 %, B4 p50 0.74 / 0.54 -> 0.99 / 0.99 m/s (384 p50 1.15 / 1.47, within 1.5x); at 384 every
+  bar line identical. The IM-6 offers' recommended hulls do not move; the hull census at 2048 moves 9 of 119 offer-cells
+  (pooled Longship 25.2 -> 21.0 %).
 
 ### Volcano leftovers: a scalloped caldera rim, maars sited by water (2026-12-13)
 

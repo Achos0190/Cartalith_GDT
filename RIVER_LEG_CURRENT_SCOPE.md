@@ -225,6 +225,15 @@ model reads is therefore a **ladder**, each rung said in the leg's trace:
 If IM-1 finds the flats are an artefact of generation (the carve's floor lock or the remap), the right fix is upstream of
 the planner and is the owner's call (Q8); this scope does not change generation.
 
+**As built** (`JpWorld::channel_slope`): IM-1 found the flats are the carve's (Q8's default kept: read round them), and the
+ladder became bed reach, bank reach (the lowest uncarved land in the 3 x 3 neighbourhood), bed to mouth, floor. Ruling IO
+moved the planner onto the map's (carved) network and 31-36 % of navigable km at 2048 read the floor. **Ruling KI**
+(owner 2026-12-13, "Better reading", no generation change; per journey, `JpPlan::river_reading_ki`) reads the bank in the
+nearest ring holding uncarved land out to `river_class::BANK_RING_KM` (2 km; at 2048 on 800 km the carve reaches 1-2
+cells past the channel, so the 3 x 3 bank was carved on about half the network) and adds a fourth rung, the bank to the
+mouth, before the floor. A longer reach was not chosen: IM-0's `run3_*_reach50km` / `reach100km` left 31-43 % of km at
+`<= 0` at 2048, because the bed itself is level there; the valley beside it is not.
+
 ## 4. Distance along the drawn river
 
 A leg's km, its stage chunking and its drawn dash must come from **one line: the drawn run** (`river_geometry_any`'s

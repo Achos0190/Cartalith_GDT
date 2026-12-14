@@ -242,6 +242,8 @@ pub fn plan_from_pairs(pairs: &[(String, JpValue)]) -> (JpPlan, Vec<String>) {
             "hull_table_io" => v.flag().map(|b| plan.hull_table_io = b).is_some(),
             // Ruling IP follow-up: the journey's own copy of the passengers-in-the-hold switch (absent = off).
             "hull_pax_io" => v.flag().map(|b| plan.hull_pax_io = b).is_some(),
+            // Ruling KI: the journey's own copy of the slope-reading switch (absent = off).
+            "river_reading_ki" => v.flag().map(|b| plan.river_reading_ki = b).is_some(),
             // ---- party ----
             "group_size" => v.int().map(|n| plan.party.group_size = n).is_some(),
             "cargo_kg" => v.num().map(|n| plan.party.cargo_kg = n).is_some(),
@@ -314,6 +316,10 @@ pub fn plan_to_pairs(plan: &JpPlan) -> Vec<(&'static str, JpValue)> {
     // Ruling IP follow-up: likewise written only when on.
     if plan.hull_pax_io {
         pairs.push(("hull_pax_io", JpValue::Bool(true)));
+    }
+    // Ruling KI: likewise written only when on.
+    if plan.river_reading_ki {
+        pairs.push(("river_reading_ki", JpValue::Bool(true)));
     }
     pairs
 }
@@ -798,6 +804,8 @@ mod tests {
             hull_table_io: true,
             // Ruling IP follow-up: so does the passengers-in-the-hold switch.
             hull_pax_io: true,
+            // Ruling KI: so does the slope-reading switch.
+            river_reading_ki: true,
             party: JpParty { group_size: 12, cargo_kg: 900.0, donkey: 3, mule: 4, camel: 0, horse: 1, carts: 2, wagons: 0, sleds: 1, travois: 5 },
         };
         let (round, rejected) = plan_from_pairs(&flattened(&original));

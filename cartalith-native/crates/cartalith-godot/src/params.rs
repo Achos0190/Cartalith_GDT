@@ -561,6 +561,9 @@ pub fn defaults() -> WorldParams {
     // Ruling IP follow-up (the hull census over party size and cargo): a hull's hold counts the people aboard.
     // Off in `WorldParams::defaults` (section 7p). See `CivParams::jp_hull_pax_io`.
     p.civ.jp_hull_pax_io = true;
+    // Ruling KI (owner 2026-12-13): new journeys read a carved bed's slope on the valley beside it.
+    // Off in `WorldParams::defaults` (section 7p). See `CivParams::jp_river_reading_ki`.
+    p.civ.jp_river_reading_ki = true;
     // Ruling FO item 1 (owner 2026-11-16): settlements carry a founding year. Off in
     // `WorldParams::defaults` (section 7p). See `CivParams::founding_year`.
     p.civ.founding_year = true;
@@ -575,7 +578,7 @@ pub fn defaults() -> WorldParams {
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
 /// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1608,6 +1611,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "civ.jp_hull_pax_io", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "A hull's hold counts the people aboard", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.civ.jp_hull_pax_io), set_fn: |p, v| p.civ.jp_hull_pax_io = v != 0.0 },
+    // Ruling KI (2026-12-13): a journey's current reads a carved bed's slope on the valley beside it. ON at the
+    // app boundary, OFF in `WorldParams::defaults`; no reference control; not offered (`NOT_OFFERED`). A save
+    // without the key loads OFF. Read only when a journey is created (the journey keeps its own copy).
+    ParamSpec { key: "civ.jp_river_reading_ki", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Journeys read a carved river's slope on its valley", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.civ.jp_river_reading_ki), set_fn: |p, v| p.civ.jp_river_reading_ki = v != 0.0 },
     // Ruling FO item 1 (owner 2026-11-16): every generated settlement gets a founding year. ON at the app
     // boundary, OFF in `WorldParams::defaults`; no reference control. A save without the key loads OFF.
     // Read by `compute_civilisation`, which stamps `PlaceExtras::founded`.
@@ -2024,6 +2033,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("civ.jp_hull_table_io", ""),
     // Port-only (Ruling IP follow-up); the reference's hold counts no people.
     ("civ.jp_hull_pax_io", ""),
+    // Port-only (Ruling KI); the reference reads no river slope.
+    ("civ.jp_river_reading_ki", ""),
     // Ruling FO item 1: no reference control; the reference has no founding year.
     ("civ.founding_year", ""),
     ("civ.base_ag_tech", ""),
@@ -2392,6 +2403,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("civ.jp_hull_table_io", Value::Bool(false)),
     // Ruling IP follow-up (2026-12-07): every save without the key made its journeys with a hold that counts no people.
     ("civ.jp_hull_pax_io", Value::Bool(false)),
+    // Ruling KI (2026-12-13): every save without the key made its journeys with Ruling IO's slope reading.
+    ("civ.jp_river_reading_ki", Value::Bool(false)),
     // Ruling FO item 1 (2026-11-16): every save without the key has no founding years, and stays so.
     ("civ.founding_year", Value::Bool(false)),
 ];

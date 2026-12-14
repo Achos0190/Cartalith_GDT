@@ -13838,6 +13838,13 @@ pub struct JpPlan {
     /// a party outside [`LONGSHIP_PARTY_MIN`]..=[`LONGSHIP_PARTY_MAX`] is not offered the Longship
     /// ([`longship_suits_party`]); a Longship already chosen on a saved leg is kept.
     pub hull_pax_io: bool,
+    /// **Ruling KI** (owner 2026-12-13, "Better reading, RR-7 after"): with
+    /// [`Self::river_current_im`], a channel's slope is read round the carve-levelled bed on
+    /// the valley beside it ([`JpWorld::channel_slope`]'s Ruling KI rung) instead of falling to
+    /// the floor. Per journey, exactly as [`Self::hull_table_io`]: a new journey takes the
+    /// world's hidden `civ.jp_river_reading_ki`, a saved one keeps its own, absent on load reads
+    /// as off. Has no effect without `river_current_im`. `false` is Ruling IO's reading as shipped.
+    pub river_reading_ki: bool,
 }
 
 /// One entry of `plan.stageOverrides` (reference: a sparse
@@ -13911,6 +13918,7 @@ impl Default for JpPlan {
             river_current_im: false,
             hull_table_io: false,
             hull_pax_io: false,
+            river_reading_ki: false,
         }
     }
 }
@@ -17693,13 +17701,16 @@ impl<'a> JpWorld<'a> {
     ///    down its receiver chain (or the chain's end), over the km walked, where
     ///    that is at least the floor.
     /// 2. **The bank's reach slope**: the same drop read on the bank -- each end's
-    ///    lowest uncarved land neighbour ([`Self::carve_mask`]) -- where that is at
-    ///    least the floor.
+    ///    lowest uncarved land neighbour ([`Self::carve_mask`]; with `ki`, in the
+    ///    nearest ring holding any, out to [`river_class::BANK_RING_KM`]) -- where
+    ///    that is at least the floor.
     /// 3. **The slope to the mouth**: the drop from `c` to the end of its receiver
     ///    chain (the sea, a lake or a sink) over the whole chain's km, where that
     ///    is at least the floor: a river that reaches the sea drops over its course
     ///    even where its bed is level for tens of km.
-    /// 4. **The floor** [`river_class::SLOPE_MIN`], returned with `true`.
+    /// 4. **With `ki` only, the bank to the mouth**: the drop from `c`'s bank to the
+    ///    chain's end over the whole chain's km, where that is at least the floor.
+    /// 5. **The floor** [`river_class::SLOPE_MIN`], returned with `true`.
     ///
     /// Why the ladder (IM-1, owner question Q8, measured 2026-11-30 with
     /// `river_leg_current_census::measure_level_flats`): every exactly level step
@@ -17713,9 +17724,15 @@ impl<'a> JpWorld<'a> {
     /// of the carve, not of the valley; the bank and the mouth read round it.
     /// Fixing it at generation is the owner's call (Q8's default: read round it).
     ///
+    /// **Ruling KI** (`ki`, the journey's `JpPlan::river_reading_ki`; owner 2026-12-13, "Better
+    /// reading"): rung 2 reads the bank out to [`river_class::BANK_RING_KM`] instead of the 3 x 3
+    /// neighbourhood, and a fourth rung reads the bank to the mouth before the floor. No generation
+    /// changes: the carved bed stays as generated; only where the planner reads it moves. With `ki`
+    /// false the ladder is Ruling IO's bit for bit.
+    ///
     /// Must never return zero or a negative slope (a flowing river never reads
     /// still), and must never walk past `gw * gh` cells (a receiver cycle).
-    fn channel_slope(&self, net: &JpRiverNet, c: usize) -> (f64, bool) {
+    fn channel_slope(&self, net: &JpRiverNet, c: usize, ki: bool) -> (f64, bool) {
         let n = self.gw * self.gh;
         let cell_km = self.cell_km();
         let xy = |i: usize| ((i % self.gw) as f64, (i / self.gw) as f64);
@@ -17738,17 +17755,30 @@ impl<'a> JpWorld<'a> {
             if reach >= river_class::SLOPE_MIN {
                 return (reach, false);
             }
-            if let Some(mask) = self.carve_mask.filter(|m| m.len() == n) {
-                let bank = |i: usize| -> f64 {
-                    let (x, y) = ((i % self.gw) as i64, (i / self.gw) as i64);
+            // The bank: the lowest uncarved land in the nearest ring (Chebyshev) round a cell that
+            // holds any, out to `rings`; the cell's own height where none does. Ruling IO read ring 1
+            // only (the 3 x 3 neighbourhood; the same set, and a minimum does not depend on order, so
+            // `ki` off is that reading bit for bit). Ruling KI reads out to
+            // [`river_class::BANK_RING_KM`]: at 2048 x 1311 on 800 km the carve reaches 1-2 cells past
+            // the channel (p50 2, p90 2; `measure_carved_reading_ki`), so ring 1 found only carved
+            // cells on about half the network and the rung fell through.
+            let rings = if ki { (river_class::BANK_RING_KM / cell_km).ceil().max(1.0) as i64 } else { 1 };
+            let mask = self.carve_mask.filter(|m| m.len() == n);
+            let bank = |i: usize| -> Option<f64> {
+                let mask = mask?;
+                let (x, y) = ((i % self.gw) as i64, (i / self.gw) as i64);
+                for r in 1..=rings {
                     let mut best = f64::INFINITY;
-                    for dy in -1..=1i64 {
-                        for dx in -1..=1i64 {
+                    for dy in -r..=r {
+                        for dx in -r..=r {
+                            if dx.abs().max(dy.abs()) != r {
+                                continue;
+                            }
                             let (mut xx, yy) = (x + dx, y + dy);
                             if self.world {
                                 xx = xx.rem_euclid(self.gw as i64);
                             }
-                            if (dx, dy) == (0, 0) || xx < 0 || yy < 0 || xx >= self.gw as i64 || yy >= self.gh as i64 {
+                            if xx < 0 || yy < 0 || xx >= self.gw as i64 || yy >= self.gh as i64 {
                                 continue;
                             }
                             let j = yy as usize * self.gw + xx as usize;
@@ -17757,9 +17787,14 @@ impl<'a> JpWorld<'a> {
                             }
                         }
                     }
-                    if best.is_finite() { best } else { h(i) }
-                };
-                let s = (bank(c) - bank(cur)) / (walked * 1000.0);
+                    if best.is_finite() {
+                        return Some(best);
+                    }
+                }
+                Some(h(i))
+            };
+            if let (Some(b0), Some(b1)) = (bank(c), bank(cur)) {
+                let s = (b0 - b1) / (walked * 1000.0);
                 if s >= river_class::SLOPE_MIN {
                     return (s, false);
                 }
@@ -17779,6 +17814,15 @@ impl<'a> JpWorld<'a> {
             if mouth >= river_class::SLOPE_MIN {
                 return (mouth, false);
             }
+            // Rung 4, Ruling KI only: the bank to the mouth. The valley beside a carve-levelled bed
+            // still falls to the water the river ends in; on 2048 x 1311 worlds this rung took the
+            // floor share from 6.5-8.1 % (rung 2 at the ring) to 0 % (`measure_carved_reading_ki`).
+            if ki && let Some(b0) = bank(c) {
+                let s = (b0 - h(cur)) / (end_walked * 1000.0);
+                if s >= river_class::SLOPE_MIN {
+                    return (s, false);
+                }
+            }
         }
         (river_class::SLOPE_MIN, true)
     }
@@ -17789,14 +17833,15 @@ impl<'a> JpWorld<'a> {
     /// [`river_class::current_ms`] (x 3.6) of its discharge in m3/s (`flow x cell
     /// km^2 x` [`river_class::RUNOFF_M3S_PER_KM2`]) on its [`Self::channel_slope`].
     /// `None` without a river network sized to the grid, for a cell out of range,
-    /// or a non-finite discharge. Public so the IM-6 harness
+    /// or a non-finite discharge. `ki` is the journey's `JpPlan::river_reading_ki` (Ruling KI's
+    /// reading round carved beds, [`Self::channel_slope`]). Public so the IM-6 harness
     /// (`river_leg_current_census`) measures the planner's own figure.
-    pub fn cell_current(&self, c: usize) -> Option<(f64, f64, bool)> {
+    pub fn cell_current(&self, c: usize, ki: bool) -> Option<(f64, f64, bool)> {
         let (net, flow) = self.river_inputs()?;
         if c >= flow.len() {
             return None;
         }
-        let (slope, floor) = self.channel_slope(&net, c);
+        let (slope, floor) = self.channel_slope(&net, c, ki);
         let q = flow[c] as f64 * self.cell_km() * self.cell_km() * river_class::RUNOFF_M3S_PER_KM2;
         river_class::current_ms(q, slope).map(|v| (v * 3.6, slope, floor))
     }
@@ -17807,7 +17852,7 @@ impl<'a> JpWorld<'a> {
     /// cos(travel, flow)`, with `v_c` the point's [`Self::cell_current`]. `None`
     /// when no point has a channel with a known direction (the caller then keeps
     /// the reference's condition and factor) -- never a still river.
-    fn channel_current(&self, pts: &[(f64, f64)], info: &[JpPointInfo], i0: usize, i1: usize) -> Option<JpCurrent> {
+    fn channel_current(&self, pts: &[(f64, f64)], info: &[JpPointInfo], i0: usize, i1: usize, ki: bool) -> Option<JpCurrent> {
         let (net, flow) = self.river_inputs()?;
         let n = pts.len();
         let (mut acc, mut floored, mut wsum) = (0.0f64, 0.0f64, 0.0f64);
@@ -17837,7 +17882,7 @@ impl<'a> JpWorld<'a> {
             if tl <= 0.0 || fl <= 0.0 {
                 continue;
             }
-            let Some((v_kmh, _, floor)) = self.cell_current(c) else { continue };
+            let Some((v_kmh, _, floor)) = self.cell_current(c, ki) else { continue };
             acc += (tx * fx + ty * fy) / (tl * fl) * v_kmh * tl;
             if floor {
                 floored += tl;
@@ -18416,7 +18461,7 @@ fn jp_derive_stages_core(
             let current = (c.cat == "river"
                 && plan.river_current_im
                 && manual.is_none_or(|m| !jp_route_cond_valid("river", m)))
-            .then(|| world.channel_current(pts, &info, c.i0, c.i1))
+            .then(|| world.channel_current(pts, &info, c.i0, c.i1, plan.river_reading_ki))
             .flatten();
             st.current = current;
             let auto = if let Some(cur) = current
