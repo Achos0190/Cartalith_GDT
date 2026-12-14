@@ -1,0 +1,31 @@
+base desk_r1 : exit 0  frames over 16.7 ms: 4 | idle  idle frame ms: { "median": 1.616, "min": 0.906, "max": 132.599, "n": 60 } | cargo/rustc before 0 after 0
+blank desk_r1 : exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.291, "min": 0.208, "max": 132.331, "n": 60 } | cargo/rustc before 0 after 0
+base tab_r1 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 3 | idle  idle frame ms: { "median": 1.492, "min": 0.793, "max": 136.169, "n": 60 } | cargo/rustc before 0 after 0
+blank tab_r1 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.25, "min": 0.175, "max": 132.531, "n": 60 } | cargo/rustc before 0 after 0
+base ph_r1 --vp 1080x2340: exit 0  frames over 16.7 ms: 18 | idle  idle frame ms: { "median": 2.423, "min": 1.428, "max": 153.154, "n": 60 } | cargo/rustc before 0 after 0
+blank ph_r1 --vp 1080x2340: exit 0  frames over 16.7 ms: 4 | idle  idle frame ms: { "median": 0.642, "min": 0.419, "max": 155.604, "n": 60 } | cargo/rustc before 0 after 0
+base desk_r2 : exit 0  frames over 16.7 ms: 4 | idle  idle frame ms: { "median": 1.59, "min": 0.943, "max": 134.143, "n": 60 } | cargo/rustc before 0 after 0
+blank desk_r2 : exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.283, "min": 0.215, "max": 133.627, "n": 60 } | cargo/rustc before 0 after 0
+base tab_r2 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 41 | idle  idle frame ms: { "median": 2.646, "min": 1.678, "max": 375.419, "n": 60 } | cargo/rustc before 36 after 35
+blank tab_r2 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 1 | idle  idle frame ms: { "median": 0.31, "min": 0.266, "max": 265.941, "n": 60 } | cargo/rustc before 18 after 5
+base ph_r2 --vp 1080x2340: exit 0  frames over 16.7 ms: 3 | idle  idle frame ms: { "median": 2.528, "min": 1.227, "max": 197.912, "n": 60 } | cargo/rustc before 0 after 0
+blank ph_r2 --vp 1080x2340: exit 0  frames over 16.7 ms: 7 | idle  idle frame ms: { "median": 0.545, "min": 0.356, "max": 149.979, "n": 60 } | cargo/rustc before 0 after 0
+base desk_r3 : exit 0  frames over 16.7 ms: 3 | idle  idle frame ms: { "median": 1.583, "min": 0.932, "max": 131.922, "n": 60 } | cargo/rustc before 0 after 0
+blank desk_r3 : exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.276, "min": 0.209, "max": 132.04, "n": 60 } | cargo/rustc before 0 after 0
+base tab_r3 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 2 | idle  idle frame ms: { "median": 1.467, "min": 0.802, "max": 135.04, "n": 60 } | cargo/rustc before 0 after 0
+blank tab_r3 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.247, "min": 0.169, "max": 132.518, "n": 60 } | cargo/rustc before 0 after 0
+base ph_r3 --vp 1080x2340: exit 0  frames over 16.7 ms: 3 | idle  idle frame ms: { "median": 2.46, "min": 1.123, "max": 151.714, "n": 60 } | cargo/rustc before 0 after 0
+blank ph_r3 --vp 1080x2340: exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.604, "min": 0.351, "max": 146.559, "n": 60 } | cargo/rustc before 0 after 0
+base desk_r4 : exit 0  frames over 16.7 ms: 6 | idle  idle frame ms: { "median": 1.527, "min": 0.949, "max": 133.056, "n": 60 } | cargo/rustc before 0 after 0
+blank desk_r4 : exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.281, "min": 0.215, "max": 133.367, "n": 60 } | cargo/rustc before 0 after 0
+base tab_r4 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 3 | idle  idle frame ms: { "median": 1.478, "min": 0.793, "max": 132.333, "n": 60 } | cargo/rustc before 0 after 0
+blank tab_r4 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.246, "min": 0.162, "max": 136.294, "n": 60 } | cargo/rustc before 0 after 2
+base ph_r4 --vp 1080x2340: exit 0  frames over 16.7 ms: 14 | idle  idle frame ms: { "median": 2.257, "min": 1.054, "max": 183.929, "n": 60 } | cargo/rustc before 2 after 2
+blank ph_r4 --vp 1080x2340: exit 0  frames over 16.7 ms: 12 | idle  idle frame ms: { "median": 0.525, "min": 0.409, "max": 175.74, "n": 60 } | cargo/rustc before 7 after 3
+base desk_r5 : exit 0  frames over 16.7 ms: 3 | idle  idle frame ms: { "median": 1.608, "min": 0.967, "max": 137.38, "n": 60 } | cargo/rustc before 0 after 0
+blank desk_r5 : exit 0  frames over 16.7 ms: 1 | idle  idle frame ms: { "median": 0.375, "min": 0.314, "max": 238.06, "n": 60 } | cargo/rustc before 2 after 2
+base tab_r5 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 21 | idle  idle frame ms: { "median": 2.484, "min": 1.72, "max": 300.197, "n": 60 } | cargo/rustc before 10 after 8
+blank tab_r5 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 0 | idle  idle frame ms: { "median": 0.252, "min": 0.188, "max": 134.271, "n": 60 } | cargo/rustc before 0 after 0
+base ph_r5 --vp 1080x2340: exit 0  frames over 16.7 ms: 12 | idle  idle frame ms: { "median": 2.213, "min": 1.158, "max": 160.145, "n": 60 } | cargo/rustc before 0 after 0
+blank ph_r5 --vp 1080x2340: exit 0  frames over 16.7 ms: 6 | idle  idle frame ms: { "median": 0.544, "min": 0.462, "max": 274.008, "n": 60 } | cargo/rustc before 18 after 18
+ROUNDS-DONE 1-5

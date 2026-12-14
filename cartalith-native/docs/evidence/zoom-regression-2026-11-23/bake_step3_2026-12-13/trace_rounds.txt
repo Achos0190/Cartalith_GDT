@@ -1,0 +1,16 @@
+trace desk_t1 : exit 0  frames over 16.7 ms: 9 | idle  idle frame ms: { "median": 1.572, "min": 0.923, "max": 137.842, "n": 60 } | cargo/rustc before 0 after 0
+trace tab_t1 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 2 | idle  idle frame ms: { "median": 1.428, "min": 0.828, "max": 135.506, "n": 60 } | cargo/rustc before 0 after 0
+trace ph_t1 --vp 1080x2340: exit 0  frames over 16.7 ms: 9 | idle  idle frame ms: { "median": 2.25, "min": 1.121, "max": 161.657, "n": 60 } | cargo/rustc before 0 after 0
+trace desk_t2 : exit 0  frames over 16.7 ms: 10 | idle  idle frame ms: { "median": 1.557, "min": 0.91, "max": 149.974, "n": 60 } | cargo/rustc before 0 after 0
+trace tab_t2 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 2 | idle  idle frame ms: { "median": 1.505, "min": 0.782, "max": 134.769, "n": 60 } | cargo/rustc before 0 after 0
+trace ph_t2 --vp 1080x2340: exit 0  frames over 16.7 ms: 13 | idle  idle frame ms: { "median": 2.22, "min": 1.316, "max": 163.634, "n": 60 } | cargo/rustc before 18 after 3
+trace desk_t3 : exit 0  frames over 16.7 ms: 4 | idle  idle frame ms: { "median": 1.604, "min": 0.892, "max": 133.692, "n": 60 } | cargo/rustc before 0 after 0
+trace tab_t3 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 3 | idle  idle frame ms: { "median": 1.496, "min": 0.791, "max": 137.304, "n": 60 } | cargo/rustc before 0 after 0
+trace ph_t3 --vp 1080x2340: exit 0  frames over 16.7 ms: 41 | idle  idle frame ms: { "median": 2.568, "min": 1.664, "max": 304.338, "n": 60 } | cargo/rustc before 24 after 22
+trace desk_t4 : exit 0  frames over 16.7 ms: 16 | idle  idle frame ms: { "median": 2.484, "min": 1.597, "max": 201.882, "n": 60 } | cargo/rustc before 3 after 3
+trace tab_t4 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 19 | idle  idle frame ms: { "median": 2.43, "min": 1.587, "max": 329.549, "n": 60 } | cargo/rustc before 3 after 3
+trace ph_t4 --vp 1080x2340: exit 0  frames over 16.7 ms: 21 | idle  idle frame ms: { "median": 2.179, "min": 1.279, "max": 161.639, "n": 60 } | cargo/rustc before 3 after 3
+trace desk_t5 : exit 0  frames over 16.7 ms: 9 | idle  idle frame ms: { "median": 1.564, "min": 0.928, "max": 159.004, "n": 60 } | cargo/rustc before 3 after 3
+trace tab_t5 --vp 1280x800 --force-touch: exit 0  frames over 16.7 ms: 11 | idle  idle frame ms: { "median": 1.655, "min": 0.877, "max": 151.074, "n": 60 } | cargo/rustc before 0 after 6
+trace ph_t5 --vp 1080x2340: exit 0  frames over 16.7 ms: 8 | idle  idle frame ms: { "median": 2.449, "min": 1.274, "max": 151.748, "n": 60 } | cargo/rustc before 0 after 0
+TRACE-DONE

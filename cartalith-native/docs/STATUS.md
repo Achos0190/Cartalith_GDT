@@ -1601,6 +1601,34 @@ shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8
   `evidence/zoom-regression-2026-11-23/canvas_items_2026-12-13/RESULTS.txt` (runs, traces, frames, patches of every
   ablation).
 
+### Ruling JY item 1, step 3: the overlay baked while moving, prototyped and measured, not shipped (2026-12-14)
+
+- **What was tried** (Ruling KB item 3, owner: "Build it anyway"). The cheapest bake: while the camera moves, the
+  overlay's canvas item (every layer item and the river chunks are its children) is moved into one `SubViewport`'s
+  canvas, rendered once, and shown as one textured quad under the camera; after 100 ms still it goes back and the
+  overlay is live. Re-rendered on a zoom change, when a pan leaves a 25 % margin, on a content change (`_draw`) and on
+  a layer swap. The patch is kept as evidence (`bake_prototype.patch`); **no code was shipped**.
+- **Ceiling first.** Overlay drawing nothing at all (blank arm): desktop frames over 16.7 ms 4 (median) -> 0, idle
+  1.59 -> 0.28 ms. The swap trace (clean runs: desktop 3, tablet 3, phone 2; the rest loaded by other lanes'
+  compiles) puts the remaining over-bar frames on the zoom step's own frame, the roads/settlements swap, and frames
+  during the tile fill; a bake removes none of the first two.
+- **Measured** (`_zoomcost_probe`, release DLL from `a41cbad9`, vsync off, seed 24601, 2048x1311, 24 notches; base
+  and bake interleaved, 5 rounds, runs with cargo/rustc at start or end discarded; median (min-max) of the clean runs):
+  frames over 16.7 ms desktop 5 (5-8, n 3) -> 8.5 (6-11, n 2); tablet 2 (2-2, n 2) -> 2.5 (2-3, n 2); phone 6.5
+  (3-11, n 4) -> 3.5 (1-11, n 4) -- within the spread on every form. Pan at x16, median frame: desktop 2.49 -> 1.17
+  ms, tablet 2.40 -> 1.49, phone 3.37 -> 2.77; worst pan frame 9.0 -> 7.3, 8.9 -> 7.2, 19.6 -> 18.4. The bake halves a
+  pan frame that was already far under 16.7 ms and does not move the bar's count: no material gain.
+- **Image quality.** Settled frames (fit, x1, x4, x16, x32, x64, pan16) on all three forms: max difference 0. Moving
+  frames: the first prototype drew the texture with the ordinary blend and darkened every stroke (dashed lanes solid
+  and dark); with a premultiplied blend the pan frame differs by max 2 (desktop), 0 (tablet), 21 (phone), and the
+  notch frames differ by where each arm's background rebuild has got to, not by blending.
+- **Check and mutant** (prototype only): `bake check` hid the settlements while the bake showed and required the
+  shown frame to change; with `_bake_invalidate()` dropped from `_draw` it went red 3 of 3 (0 px changed).
+- **Found on the way.** A `--shots` capture waits at most 300 frames for sharp; an arm with cheaper frames reached
+  it with tiles pending (bake x4: 16, phone fit and x16 in either arm), so a cross-arm diff needs the longer wait the
+  patch adds (`SHOT_SHARP_FRAMES`). Evidence: `docs/evidence/zoom-regression-2026-11-23/bake_step3_2026-12-13/` (`analyze_bake_out.txt`, `diff_shots_round2.txt`,
+  `mutant_runs.txt`, the frames).
+
 ### Ruling JZ: river towns near a coast take a sea route by way of the mouth (2026-12-12)
 
 - **What.** `cartalith_civ::river_port::river_port_mouth` finds a town's navigable river (Strahler order at or above

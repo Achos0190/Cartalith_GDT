@@ -1,0 +1,6 @@
+  bake check: active true/true content renders 0 changed px 0 (layers building 0)
+FAIL: a content change while the bake shows must change the shown frame (and the bake must be showing)
+  bake check: active true/true content renders 0 changed px 0 (layers building 0)
+FAIL: a content change while the bake shows must change the shown frame (and the bake must be showing)
+  bake check: active true/true content renders 0 changed px 0 (layers building 0)
+FAIL: a content change while the bake shows must change the shown frame (and the bake must be showing)

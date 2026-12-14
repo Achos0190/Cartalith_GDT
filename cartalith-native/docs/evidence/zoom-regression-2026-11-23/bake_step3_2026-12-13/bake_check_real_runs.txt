@@ -1,0 +1,3 @@
+  bake check: active true/true renders 1 changed px 31949 (layers building 0)
+  bake check: active true/true renders 1 changed px 36035 (layers building 0)
+  bake check: active true/true renders 1 changed px 28736 (layers building 0)

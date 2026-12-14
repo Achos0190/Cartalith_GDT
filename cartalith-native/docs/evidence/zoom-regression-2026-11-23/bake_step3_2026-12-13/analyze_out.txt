@@ -1,0 +1,6 @@
+desk base   over 4 4 3 6 3  | clean: over median 4 (3-6), notch7 worst median 24.5 (21.5-29.3), idle median 1.59
+desk blank  over 0 0 0 0 1(LOADED)  | clean: over median 0.0 (0-0), notch7 worst median 7.2 (6.6-9.3), idle median 0.28
+ph   base   over 18 3 3 14(LOADED) 12  | clean: over median 7.5 (3-18), notch7 worst median 11.8 (10.8-12.1), idle median 2.44
+ph   blank  over 4 7 0 12(LOADED) 6(LOADED)  | clean: over median 4 (0-7), notch7 worst median 5.0 (4.9-5.8), idle median 0.60
+tab  base   over 3 41(LOADED) 2 3 21(LOADED)  | clean: over median 3 (2-3), notch7 worst median 19.4 (19.3-19.5), idle median 1.48
+tab  blank  over 0 1(LOADED) 0 0(LOADED) 0  | clean: over median 0 (0-0), notch7 worst median 10.8 (10.8-11.5), idle median 0.25

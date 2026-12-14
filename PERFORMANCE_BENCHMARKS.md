@@ -1179,3 +1179,26 @@ labels and faction colours 229 ms, the territory texture 67 ms, the civ data and
 the handlers is now 0.1 to 0.2 s (the job landing: markers re-asked, roads re-read, labels placed) where it was 0.05 s.
 Not run on a handset: the felt gain there is the busy overlay, which on the 6T held through the whole table (one town
 13.7 to 34.3 s of it); the slowest town still takes its time in the job, so the labels can land that much later.
+
+## 16. Zoom step 3: the overlay baked while the camera moves (2026-12-14, Ruling KB item 3)
+
+Prototype only, not shipped (STATUS "Ruling JY item 1, step 3"): the overlay rendered once into a `SubViewport`
+while the camera moves and live at rest. `_zoomcost_probe` with the patch's `--bake on|off`, release DLL from
+`a41cbad9`, vsync off, seed 24601, 2048x1311, 24 notches. Five interleaved rounds per form (base, bake), each run after
+20 s without cargo/rustc; runs that still saw cargo/rustc at start or end are LOADED and left out, which left 2-4
+clean runs per cell (other lanes were compiling all night). Median (min-max) of the clean runs.
+
+| Form | Arm | n | Frames over 16.7 ms | Notch 7 worst (ms) | Pan x16 median (ms) | Pan x16 worst (ms) |
+|---|---|---|---|---|---|---|
+| Desktop 1600x900 | base | 3 | 5 (5-8) | 23.8 (22.5-24.5) | 2.49 (2.41-2.49) | 9.0 (7.8-10.0) |
+| | bake | 2 | 8.5 (6-11) | 25.8 (25.3-26.3) | 1.17 (1.12-1.23) | 7.3 (7.1-7.4) |
+| Tablet `--vp 1280x800 --force-touch` | base | 2 | 2 (2-2) | 23.0 (19.9-26.0) | 2.40 (2.39-2.41) | 8.9 (8.6-9.2) |
+| | bake | 2 | 2.5 (2-3) | 20.5 (20.3-20.7) | 1.49 (1.45-1.53) | 7.2 (6.5-7.8) |
+| Phone `--vp 1080x2340` | base | 4 | 6.5 (3-11) | 12.5 (11.3-17.0) | 3.37 (3.26-3.54) | 19.6 (18.9-21.3) |
+| | bake | 4 | 3.5 (1-11) | 14.6 (9.6-16.4) | 2.77 (2.69-2.96) | 18.4 (17.9-18.8) |
+
+Reading: the bake halves a pan frame that was already far under budget and leaves the frames over 16.7 ms within
+the run-to-run spread; the over-bar frames are the zoom step's own frame and the layer swaps, which a bake re-renders
+rather than removes. The probe's idle leg starts within 100 ms of a `reset_view`, so with the bake on it is partly
+baked; it is not a rest figure for that arm. Evidence, scripts and every run's JSON:
+`cartalith-native/docs/evidence/zoom-regression-2026-11-23/bake_step3_2026-12-13/`.

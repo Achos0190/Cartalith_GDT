@@ -1,0 +1,12 @@
+desk bkoff over 33(LOADED) 8 5(LOADED) 5 5
+     clean n=3: over 5 (5-8) | notch7 worst 23.8 (22.5-24.5) | idle 1.56 (1.55-1.56) | pan median 2.49 (2.41-2.49) | pan worst 9.0 (7.8-10.0)
+desk bkon  over 6(LOADED) 4(LOADED) 6 11 6(LOADED)
+     clean n=2: over 8.5 (6-11) | notch7 worst 25.8 (25.3-26.3) | idle 1.55 (1.55-1.56) | pan median 1.17 (1.12-1.23) | pan worst 7.3 (7.1-7.4)
+ph   bkoff over 16(LOADED) 8 11 5 3
+     clean n=4: over 6.5 (3-11) | notch7 worst 12.5 (11.3-17.0) | idle 2.42 (2.19-2.47) | pan median 3.37 (3.26-3.54) | pan worst 19.6 (18.9-21.3)
+ph   bkon  over 25(LOADED) 4 3 11 1
+     clean n=4: over 3.5 (1-11) | notch7 worst 14.6 (9.6-16.4) | idle 2.13 (2.05-2.42) | pan median 2.77 (2.69-2.96) | pan worst 18.4 (17.9-18.8)
+tab  bkoff over 3(LOADED) 2(LOADED) 13(LOADED) 2 2
+     clean n=2: over 2 (2-2) | notch7 worst 23.0 (19.9-26.0) | idle 1.43 (1.42-1.44) | pan median 2.40 (2.39-2.41) | pan worst 8.9 (8.6-9.2)
+tab  bkon  over 2(LOADED) 2(LOADED) 3 2 2(LOADED)
+     clean n=2: over 2.5 (2-3) | notch7 worst 20.5 (20.3-20.7) | idle 1.43 (1.42-1.44) | pan median 1.49 (1.45-1.53) | pan worst 7.2 (6.5-7.8)

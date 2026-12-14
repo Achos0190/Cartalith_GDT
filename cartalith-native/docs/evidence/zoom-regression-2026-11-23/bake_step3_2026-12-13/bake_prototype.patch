@@ -1,0 +1,335 @@
+diff --git a/cartalith-native/godot-project/_zoomcost_probe.gd b/cartalith-native/godot-project/_zoomcost_probe.gd
+index a919cfee..00228986 100644
+--- a/cartalith-native/godot-project/_zoomcost_probe.gd
++++ b/cartalith-native/godot-project/_zoomcost_probe.gd
+@@ -9,7 +9,7 @@ extends Node
+ ## MUST run windowed (frame_post_draw never fires under headless):
+ ##   Godot_v4.7.1-stable_win64_console.exe --path . _zoomcost_probe.tscn -- --out DIR
+ ##     [--grid 2048x1311] [--seed 24601] [--vsync off|on] [--overlays shown|hidden]
+-##     [--notches N] [--layer-costs] [--shots] [--bank on|off] [--vp WxH] [--force-touch] [--tag NAME]
++##     [--notches N] [--layer-costs] [--shots] [--bank on|off] [--bake on|off] [--vp WxH] [--force-touch] [--tag NAME]
+ ##
+ ## Every flag above is read in `_ready`; an unknown one aborts. `--force-touch`
+ ## is not read here: `dcc_shell.gd` reads it from the same argument list and
+@@ -91,12 +91,24 @@ extends Node
+ ## `--bank off` (ablation, 2026-11-23): the overlay gets no bank resolver, so `_bank_sync` never calls the engine and every marker
+ ## stands on its cell (Ruling HG's cost removed, to measure it).
+ var _bank := true
++## `--bake on` (Ruling KB item 3, zoom step 3): `MapOverlay.bake_while_moving` on, the overlay rendered once into a
++## texture while the camera moves and live at rest. Off (the default) is the shipped path. With `--shots` it adds a
++## capture during the pan (`pan16mid`, both arms, so moving frames compare too), waits for the overlay to be live
++## before each settled capture, and runs the **bake check**: `bake check: active <a>/<b> renders <n> changed px <d>`,
++## then `FAIL: ...` and exit 1 unless the bake was showing at both captures and a content change made while it was
++## showing (settlements hidden) changed the shown frame. Positive control: the same two captures with the change.
++## Mutant: `_bake_invalidate()` dropped from `MapOverlay._draw` turns it red (the bake keeps showing the old map).
++var _bake := false
+ 
+ const WHEEL := 1.15
+ const PAN_ZOOM := 16.0
+ const PAN_PX := 6.0
+ const PAN_FRAMES := 120
+ const SHARP_FRAMES := 300
++## `--shots`' wait for a settled capture. Longer than `SHARP_FRAMES`: a capture compared across two arms must be sharp
++## in both, and a 300-frame wait ends early in an arm whose frames are cheaper (2026-12-13, zoom step 3: the bake arm's
++## x4 had 16 tiles pending at frame 300, the base arm's none; the phone's fit and x16 settle past 300 in any arm).
++const SHOT_SHARP_FRAMES := 1500
+ const BAR_MS := 1000.0 / 60.0
+ ## `--shots`' mid-zoom capture frames, counted from the move (`_run_shots`).
+ const MID_CAPTURE := [1, 2, 4, 8, 16, 32]
+@@ -135,6 +147,7 @@ func _ready() -> void:
+ 			"--layer-costs": _layer_costs = true
+ 			"--shots": _shots = true
+ 			"--bank": _bank = args[i + 1] != "off"; i += 1
++			"--bake": _bake = args[i + 1] == "on"; i += 1
+ 			"--force-touch": pass
+ 			"--tag": _tag = args[i + 1]; i += 1
+ 			"--vp":
+@@ -206,6 +219,7 @@ func _run() -> int:
+ 		print("PROBE-RESULT: ABORT no world"); return 2
+ 	if not _bank:
+ 		_vh.overlay.set_bank_resolver(Callable())
++	_vh.overlay.bake_while_moving = _bake
+ 	if not _overlays:
+ 		for l in HIDE:
+ 			_vh.set_layer_visible(l, false)
+@@ -397,7 +411,7 @@ func _run_shots() -> int:
+ 			await _frame()
+ 		if float(sh[1]) > 0.0:
+ 			_vh.zoom_step(float(sh[1]) / _vh.zoom())
+-		for k in SHARP_FRAMES:
++		for k in SHOT_SHARP_FRAMES:
+ 			await _frame()
+ 			if _sharp():
+ 				break
+@@ -405,13 +419,19 @@ func _run_shots() -> int:
+ 			for k in PAN_FRAMES:
+ 				_pan_one()
+ 				await _frame()
+-			for k in SHARP_FRAMES:
++				if k == PAN_FRAMES / 2:
++					_grab().save_png(_out.path_join("shot_%s_pan16mid.png" % _tag))
++			for k in SHOT_SHARP_FRAMES:
+ 				if _sharp():
+ 					break
+ 				await _frame()
+ 		for k in 10:
+ 			await _frame()
+-		var img: Image = (_vp.get_texture() if _vp != null else get_viewport().get_texture()).get_image()
++		## A settled capture is the live overlay: wait out the bake's settle time (`MapOverlay.BAKE_SETTLE_MS`).
++		while _vh.overlay.bake_active():
++			await _frame()
++		await _frame()
++		var img: Image = _grab()
+ 		var path := _out.path_join("shot_%s_%s.png" % [_tag, sh[0]])
+ 		img.save_png(path)
+ 		print("  shot %-6s zoom %6.2f sharp %s (tiles pending %d) -> %s" % [sh[0], _vh.zoom(), str(_sharp()), _vh.lod_pending(), path])
+@@ -446,8 +466,66 @@ func _run_shots() -> int:
+ 			if fill_f >= 0 and k >= MID_CAPTURE[MID_CAPTURE.size() - 1]:
+ 				break
+ 		print("  mid %-7s zoom %6.2f tiles filled in %d frames / %.1f ms" % [mv[0], _vh.zoom(), fill_f, fill_ms])
++	var bake_bad := await _check_bake() if _bake else false
+ 	print("PROBE-RESULT: DONE")
+-	return 0
++	return 1 if bake_bad else 0
++
++
++## The frame on screen (the `--vp` host's, or the window's).
++func _grab() -> Image:
++	return (_vp.get_texture() if _vp != null else get_viewport().get_texture()).get_image()
++
++
++## The bake check in `_bake`'s doc comment. At the fit, every layer on: keep the bake showing with a camera-move call
++## per frame (no camera change, so nothing else re-renders it), capture, hide the settlements (a content change), keep
++## it showing, capture again. True when it failed.
++func _check_bake() -> bool:
++	var ov = _vh.overlay
++	_vh.reset_view()
++	for k in SHOT_SHARP_FRAMES:
++		await _frame()
++		if _sharp():
++			break
++	## A try counts only if no camera-move render (`bake_view_renders`) landed between the two captures: one would
++	## re-render the bake with the change whether or not the content hook works (it happened when a capture's read-back
++	## outlasted `BAKE_SETTLE_MS` and the bake restarted), so such a try is discarded and repeated.
++	for attempt in 3:
++		for k in 5:
++			ov.view_changed()
++			await _frame()
++		var a_on: bool = ov.bake_active()
++		var a := _grab()
++		var renders0: int = ov.bake_renders
++		var views0: int = ov.bake_view_renders
++		_vh.set_layer_visible("settlements", false)
++		## Two frames, not more: the content path redraws in its own frame, while a background layer build (whose swap
++		## also re-renders the bake) needs several, so a later capture could pass on a swap with the content hook gone.
++		for k in 2:
++			ov.view_changed()
++			await _frame()
++		var b_on: bool = ov.bake_active()
++		var b := _grab()
++		var renders: int = ov.bake_renders - renders0
++		var views: int = ov.bake_view_renders - views0
++		_vh.set_layer_visible("settlements", true)
++		for k in 3:
++			await _frame()
++		if views > 0:
++			print("  bake check: try %d discarded (a camera-move render landed between the captures)" % attempt)
++			continue
++		var r: Rect2 = _vh.get_global_rect()
++		var changed := 0
++		for y in range(int(r.position.y), int(r.end.y)):
++			for x in range(int(r.position.x), int(r.end.x)):
++				if a.get_pixel(x, y) != b.get_pixel(x, y):
++					changed += 1
++		print("  bake check: active %s/%s content renders %d changed px %d (layers building %d)" % [str(a_on), str(b_on), renders, changed, ov.pending_builds()])
++		var bad := not (a_on and b_on) or changed < 100
++		if bad:
++			print("FAIL: a content change while the bake shows must change the shown frame (and the bake must be showing)")
++		return bad
++	print("FAIL: bake check inconclusive: every try had a camera-move render between its captures")
++	return true
+ 
+ 
+ ## The check in the header: `MapOverlay._river_stretches` against the per-point walk, every river-name row, at the
+diff --git a/cartalith-native/godot-project/map_overlay.gd b/cartalith-native/godot-project/map_overlay.gd
+index d0036322..528165c8 100644
+--- a/cartalith-native/godot-project/map_overlay.gd
++++ b/cartalith-native/godot-project/map_overlay.gd
+@@ -6282,6 +6282,7 @@ func _draw() -> void:
+ 	## (`_warm_step`); what was queued for the old ones is dropped.
+ 	_warm_queue.clear()
+ 	_refresh_layers(true)
++	_bake_invalidate()   ## a baked view must show the new content this frame
+ 
+ 
+ # ── Layer cache ──────────────────────────────────────────────────────────────
+@@ -6576,6 +6577,8 @@ func _ensure_layer_nodes() -> void:
+ func view_changed() -> void:
+ 	var t0 := Time.get_ticks_usec()
+ 	_refresh_layers(false)
++	if bake_while_moving and not _export_mode:
++		_bake_camera_moved()
+ 	_frame_used_us += float(Time.get_ticks_usec() - t0)
+ 
+ 
+@@ -6589,6 +6592,152 @@ func pending_builds() -> int:
+ 	return n
+ 
+ 
++# ── Moving bake (Ruling JY item 1, step 3; Ruling KB item 3) ─────────────────
++#
++# **What.** While the camera moves, the whole overlay (every layer item and the
++# river chunks, which are all children of this control's canvas item) is
++# rendered ONCE into an offscreen texture, and that one texture is shown under
++# the camera in the overlay's place; the overlay's own canvas item is taken out
++# of the screen's canvas meanwhile, so the screen renders one textured quad
++# instead of every recorded stroke. When the camera has been still for
++# `BAKE_SETTLE_MS` the item goes back and the overlay is live again, so a
++# frame at rest is the same live render as without the bake.
++#
++# **Why it exists.** The owner's "Build it anyway" (Ruling KB item 3), after the
++# step-3 ceiling measurement (`docs/evidence/zoom-regression-2026-11-23/
++# bake_step3_2026-12-13/`) put the live overlay's per-frame render at about
++# 1.3 ms of an idle desktop frame (blank-overlay ablation, 1.59 -> 0.28 ms).
++# Only that per-frame render is what a bake can remove: the background layer
++# builds, the zoom step's own call and the layer swaps all still happen.
++#
++# **Switched off** (`bake_while_moving`, false): see `PERFORMANCE_BENCHMARKS.md`
++# "Zoom step 3" for the interleaved base/bake runs that decided it. Must never
++# be on at rest -- a settled frame is always the live overlay -- and must never
++# show a stale map: a content change (`_draw`) or a layer swap (`_chunk_done`'s
++# set swap) re-renders the bake in that frame (`_bake_invalidate`).
++#
++# **Known limit, prototype only.** The two per-move layers ("catchment", "mid":
++# manual routes, conflicts, journeys, town layouts) still redraw on every move,
++# but while baked they show only as of the last render: whatever a move would
++# have changed in them waits for the next render or for the camera to settle.
++# Not checked: the probe world has none of them on screen.
++
++## Ruling KB item 3's prototype switch: bake the overlay while the camera moves.
++## Off: the base path, untouched. `_zoomcost_probe.gd --bake on` sets it.
++var bake_while_moving := false
++## Live again after the camera has been still this long. Labelled judgement:
++## longer than one frame at 60 Hz input on a touch screen (an uncapped frame
++## loop sees several frames between two pointer events, which must not flip the
++## overlay between live and baked), short enough that a notch is live well
++## before its tiles land.
++const BAKE_SETTLE_MS := 100
++## The bake covers the view plus this fraction of its size on each side, so a
++## pan of up to that much needs no re-render. Labelled judgement.
++const BAKE_MARGIN_FRAC := 0.25
++var _bake_vp: SubViewport = null
++var _bake_ci := RID()          ## the textured quad shown in the overlay's place
++var _bake_mat: CanvasItemMaterial = null  ## premultiplied blend for the quad (`_bake_start`)
++var _bake_on := false          ## the overlay's item is in the bake's canvas
++var _bake_xf := Transform2D()  ## camera-local -> bake texture pixels, at the last render
++var _bake_moved_ms := 0
++## Re-renders asked for by a content change or a layer swap (`_bake_invalidate`), and renders for a camera move
++## (`_bake_render`), since start; read by `_zoomcost_probe.gd`'s bake check, which needs to tell them apart.
++var bake_renders := 0
++var bake_view_renders := 0
++
++
++## Whether the overlay is showing its bake (true only while the camera moves).
++func bake_active() -> bool:
++	return _bake_on
++
++
++## A camera move with the switch on: start the bake, or re-render it when the
++## zoom changed or the view left the baked margin. Called from `view_changed()`.
++func _bake_camera_moved() -> void:
++	_bake_moved_ms = Time.get_ticks_msec()
++	var parent := get_parent() as CanvasItem
++	if parent == null:
++		return
++	var vsize := get_viewport_rect().size
++	var m := vsize * BAKE_MARGIN_FRAC
++	var xf := Transform2D(0.0, m) * parent.get_global_transform_with_canvas()
++	if not _bake_on:
++		_bake_start(vsize + 2.0 * m)
++		_bake_render(xf)
++		return
++	## Re-render on a zoom change (a magnified bake would blur) or when the view
++	## nears the baked margin. `d` maps the last render's texture pixels to now's.
++	var d := xf * _bake_xf.affine_inverse()
++	if not is_equal_approx(d.get_scale().x, 1.0) or absf(d.origin.x) > m.x or absf(d.origin.y) > m.y:
++		_bake_render(xf)
++
++
++## Moves this control's canvas item into the bake viewport's canvas and puts the
++## quad in its place among the camera's children (same draw index).
++func _bake_start(tex_size: Vector2) -> void:
++	if _bake_vp == null:
++		_bake_vp = SubViewport.new()
++		_bake_vp.transparent_bg = true
++		_bake_vp.disable_3d = true
++		_bake_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
++		add_child(_bake_vp, false, Node.INTERNAL_MODE_BACK)
++		_bake_ci = RenderingServer.canvas_item_create()
++		## The bake's colours come out premultiplied: Godot's canvas blend writes rgb * a into a transparent target
++		## and accumulates alpha separately, so drawing the texture with the ordinary mix blend multiplies by alpha a
++		## second time (first prototype run: every stroke and halo darker, dashed lanes drawn as dark solid lines).
++		if _bake_mat == null:
++			_bake_mat = CanvasItemMaterial.new()
++			_bake_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
++		RenderingServer.canvas_item_set_material(_bake_ci, _bake_mat.get_rid())
++	_bake_vp.size = Vector2i(tex_size.ceil())
++	var parent := get_parent() as CanvasItem
++	RenderingServer.canvas_item_set_parent(get_canvas_item(), _bake_vp.find_world_2d().canvas)
++	RenderingServer.canvas_item_set_parent(_bake_ci, parent.get_canvas_item())
++	RenderingServer.canvas_item_set_draw_index(_bake_ci, get_index())
++	RenderingServer.canvas_item_set_visible(_bake_ci, true)
++	_bake_on = true
++	if not get_tree().process_frame.is_connected(_bake_tick):
++		get_tree().process_frame.connect(_bake_tick)
++
++
++## Renders the overlay into the bake once, at camera transform `xf` (camera-local
++## to texture pixels), and re-places the quad so texture pixels land where the
++## live overlay would draw them.
++func _bake_render(xf: Transform2D) -> void:
++	_bake_xf = xf
++	_bake_vp.canvas_transform = xf
++	_bake_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
++	RenderingServer.canvas_item_clear(_bake_ci)
++	RenderingServer.canvas_item_set_transform(_bake_ci, xf.affine_inverse())
++	RenderingServer.canvas_item_add_texture_rect(_bake_ci, Rect2(Vector2.ZERO, Vector2(_bake_vp.size)),
++		_bake_vp.get_texture().get_rid())
++	bake_view_renders += 1
++
++
++## A content change or a layer swap while baked: render again this frame, so the
++## bake never shows a map the live overlay no longer draws.
++func _bake_invalidate() -> void:
++	if _bake_on:
++		_bake_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
++		bake_renders += 1
++
++
++## Per frame while baked: after `BAKE_SETTLE_MS` without a camera move, give the
++## overlay's item back to the camera (its draw index still orders it) and hide
++## the quad. Also ends the bake if the switch was turned off.
++func _bake_tick() -> void:
++	if _bake_on and (not bake_while_moving or Time.get_ticks_msec() - _bake_moved_ms >= BAKE_SETTLE_MS):
++		_bake_end()
++
++
++func _bake_end() -> void:
++	_bake_on = false
++	RenderingServer.canvas_item_set_parent(get_canvas_item(), (get_parent() as CanvasItem).get_canvas_item())
++	RenderingServer.canvas_item_set_visible(_bake_ci, false)
++	if get_tree().process_frame.is_connected(_bake_tick):
++		get_tree().process_frame.disconnect(_bake_tick)
++
++
+ ## Brings every layer up to date with the current content and view. `sync`
+ ## (the content path) rebuilds every cached layer into its front set now;
+ ## otherwise only a layer the move made stale is rebuilt, in the background
+@@ -7003,6 +7152,7 @@ func _chunk_done(name: String, slot: int, idx: int, cost_us: float) -> void:
+ 		_set_slot_visible(name, old, false)
+ 		_clear_slot(name, old)
+ 		L["building"] = false
++		_bake_invalidate()   ## the swap changed what the live overlay draws
+ 
+ ## A cached layer's chunk draw (`_LayerItem._draw`). Draws exactly what its
+ ## set's key says -- the zoom and guard it was built for, not whatever the
