@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Mutation check for the 3D view's light probe (`godot-project/_view3d_light_probe.gd`), legs F, S, K and L (3D-4's
-remainder, 2026-12-13).
+"""Mutation check for the 3D view's light probe (`godot-project/_view3d_light_probe.gd`), legs F, S, K, L and X (3D-4's
+remainder and 3D-8's screenshot, 2026-12-13).
 
 A probe that cannot fail proves nothing (MISTAKES.md: a green probe is evidence only if a named mutant turns it red). For
 each mutant this script copies the worktree's shell scripts, shaders and the probe into a SCRATCH project (an imported
@@ -19,6 +19,10 @@ Each mutant names the check it must break:
   no_edge_rescale  `normal_at`'s one-sided stencil is not rescaled at a tile edge: leg S (B7 cannot see it)
   detail_ignored   the detail setting does not reach the patch: leg K's vertices-per-side checks
   no_rig_model     the Painter rig is not modelled by the relight: leg L's rig check
+  shot_no_offset   the screenshot's tiles all use the centre frustum: leg X's stitch and single-pass agreement
+  shot_no_lod      the screenshot keeps the screen's levels: leg X's "gains detail" check
+  layout_no_capture  a layout does not record 3D: `_sessionmode_probe.gd` item 7 (run with that scene, `legs` "session")
+  layout_no_apply    applying a layout does not enter or leave 3D: the same item
 """
 import argparse
 import os
@@ -48,6 +52,10 @@ MUTANTS = {
                          '_n = detail_verts(int(View3DGate.WORKLOADS[tier_key]["n"]), detail)',
                          '_n = int(View3DGate.WORKLOADS[tier_key]["n"])')], "k"),
     "no_rig_model": ([("shell/view3d_quadtree.gdshader", "bool rig = multi_sun > 0.5;", "bool rig = false;")], "l"),
+    "shot_no_offset": ([("shell/view3d.gd", "tcam.frustum_offset = off", "tcam.frustum_offset = Vector2.ZERO")], "x"),
+    "shot_no_lod": ([("shell/view3d.gd", "_shot_scale = float(maxi(scale, 1))", "_shot_scale = 1.0")], "x"),
+    "layout_no_capture": ([("shell/menus.gd", 'out["view3d"] = bool(vp.is_3d())', "pass")], "session"),
+    "layout_no_apply": ([("shell/menus.gd", "vp.set_3d(bool(data[\"view3d\"]))", "pass")], "session"),
 }
 
 
@@ -58,7 +66,8 @@ def sync(proj: pathlib.Path) -> None:
                 t = proj / f.relative_to(PROJECT)
                 t.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(f, t)
-    shutil.copy(PROJECT / "_view3d_light_probe.gd", proj / "_view3d_light_probe.gd")
+    for f in ("_view3d_light_probe.gd", "_sessionmode_probe.gd"):
+        shutil.copy(PROJECT / f, proj / f)
 
 
 def run(godot: str, proj: pathlib.Path, legs: str, res: str, out: pathlib.Path, extra: list) -> str:
@@ -70,7 +79,8 @@ def run(godot: str, proj: pathlib.Path, legs: str, res: str, out: pathlib.Path, 
             time.sleep(5)
     (LOCK / "owner").write_text(f"view3d_light_mutants.py pid {os.getpid()} {proj} {time.ctime()}")
     try:
-        args = ["_view3d_light_probe.tscn", "--", "--out", str(out), "--legs", legs] + extra
+        args = (["_sessionmode_probe.tscn", "--", "--vp", "1366x768", "--out", str(out)] if legs == "session" else
+                ["_view3d_light_probe.tscn", "--", "--out", str(out), "--legs", legs] + extra)
         p = subprocess.Popen([godot, "--path", str(proj), "--resolution", res] + args,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
         try:
@@ -116,7 +126,7 @@ def main() -> int:
             continue
         log = run(a.godot, proj, legs, a.res, out / ("mut_" + name), a.extra)
         (out / f"mut_{name}.log").write_text(log, encoding="utf-8")
-        fails = [ln for ln in log.splitlines() if ln.startswith("FAIL")]
+        fails = [ln for ln in log.splitlines() if ln.startswith("FAIL") or ln.startswith("SESSION FAIL")]
         print(f"MUTANT {name} (legs {legs}): {'RED (killed)' if fails else 'GREEN (SURVIVED)'}  {len(fails)} failing; first: "
               f"{fails[0][:170] if fails else '-'}")
         bad += 0 if fails else 1

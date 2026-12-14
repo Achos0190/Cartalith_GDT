@@ -20892,6 +20892,22 @@ impl WorldGen {
         }
     }
 
+    /// **3D-8: a picture the shell rendered, as an sRGB-tagged PNG** (`3D_VIEWPORT_SCOPE.md` §3.14: the 3D
+    /// screenshot "is written as PNG through `cartalith-assets`'s `PngColour::Srgb` tag, as other picture
+    /// exports are"). `rgb` is `w x h x 3` bytes, row-major, already sRGB-encoded (a Godot framebuffer read).
+    /// Returns the PNG file's bytes, or an empty array when the sizes disagree or the encoder refuses: never a
+    /// PNG of a different size or a blank one. Pure: reads no world state.
+    #[func]
+    fn encode_png_srgb(&self, w: i32, h: i32, rgb: PackedByteArray) -> PackedByteArray {
+        if w <= 0 || h <= 0 || rgb.len() != w as usize * h as usize * 3 {
+            return PackedByteArray::new();
+        }
+        match cartalith_assets::raster::encode_png_rgb8(w as u32, h as u32, rgb.to_vec(), cartalith_assets::raster::PngColour::Srgb) {
+            Ok(png) => PackedByteArray::from(png),
+            Err(_) => PackedByteArray::new(),
+        }
+    }
+
     /// One baked chunk's stored visual, as PNG bytes — the read side of the
     /// cache, and the thing that makes a bake worth doing.
     ///

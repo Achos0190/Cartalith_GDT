@@ -203,8 +203,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   3D height control (Ruling CT). The drape is lit (3D-4): a LIGHT azimuth relights it; see "3D-4: the lit drape". It is picked (3D-5): a click,
   tap or hold on the terrain finds the map cell, so Measure and the context card work in 3D; see "3D-5: picking and the
   read-only tools". Fog, the Painter rig in the relight, §2.5's detail, Basic picking, a hover read-out and Ctrl+K's
-  3D locks are built (see "3D-4's remainder and 3D-5's leftovers"). The Full-tier shadow (research only), 3D-6 to 3D-8,
-  and the device legs are open.
+  3D locks are built (see "3D-4's remainder and 3D-5's leftovers"); so are the tiled 3D screenshot and Session mode's
+  3D (see "3D-8: the 3D screenshot and Session mode"). The Full-tier shadow (research only), 3D-6, 3D-7 and the device
+  legs are open.
 - **Snow follows aspect has a control (2026-12-08, ALIGNMENT_AUDIT D29/H).** CARTO ▸ Relief & light ▸ Ice & snow ▸
   *Snow by slope facing*, 0-4 °C (`TerrainAppearance::TUNABLE` row `snow_aspect_c`, `render_workspace.gd`
   `APPEARANCE_GROUPS`); checked by `godot-project/tools/snow_aspect_drive.gd` (desktop, real clicks).
@@ -1642,6 +1643,47 @@ shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### 3D-8: the 3D screenshot and Session mode (2026-12-13)
+
+- **What it does.** The 3D card's "Screenshot…" saves the 3D view as a PNG at twice the view's pixel size
+  (`View3D.screenshot_3d`, `SHOT_SCALE` 2, a labelled judgement). The terrain first settles at the levels a view that
+  large would draw (`_shot_scale` scales the level choice), so the picture gains detail rather than enlarging the
+  screen's tiles. A second `SubViewport` on the same World3D renders it in tiles of at most 4 096 px
+  (`SHOT_TILE_MAX`, §3.14's judgement), each with the view's camera and an off-axis frustum (`Camera3D.frustum_offset`;
+  top-down, the orthographic camera's `h_offset` / `v_offset`), and the tiles are blitted into one image. It is written
+  through a new `WorldGen.encode_png_srgb` (`cartalith-assets`' `encode_png_rgb8` with `PngColour::Srgb`), whole or
+  not at all. Camera input is ignored while it renders; the status line says where it went.
+- **B6, measured** (`_view3d_light_probe.gd` leg X, x16 oblique and top-down; six tiles, three along the longer side):
+  the tiled and one-pass pictures agree to mean |ΔL*| 0.000-0.001 on desktop (1 900 x 1 468), tablet (1 184 x 1 110 at 1280 x 800) and phone (864 x 1 872 at 432 x 936, density 1.125; cut 2 x 3); B3's
+  seam ratio on every stitch line (the mean |ΔL*| across the line over the mean across the 8 neighbouring lines) is
+  0.95-1.08 desktop, 0.92-1.15 tablet, 0.92-1.09 phone (bar 1.5); the shot's fine detail (mean |Laplacian L*|) against
+  the same shot at the screen's levels is 1.92 / 1.44 oblique and 2.11 / 1.13 top-down on desktop, 2.85 / 1.76 and
+  3.20 / 1.67 on tablet, 2.44 / 1.29 and 2.40 / 1.06 on phone (bar 1.1 x); the file reads back at its size with an `sRGB` chunk.
+- **Finding: level boundaries show in the shot.** At twice the view's levels some nodes reach a deeper level whose
+  drape is the deeper 2D tile, which carries less of the coarse relief shading, and the boundary between levels is hard
+  (frame `x_oblique_tiled.png`). The view itself draws the same boundaries at those levels
+  (`x_oblique_screen_at_shot_levels.png`, the screen with `_shot_scale` 2), so this is the renderer's level transition
+  (3D-6a's territory, B3), not the stitch. And at 2 x the quadtree asks for more tiles than its layer budget holds, so
+  the queue never empties: the shot stops waiting once no tile has arrived for 120 frames (`SHOT_STALL_FRAMES`) and
+  says some tiles were still loading.
+- **Session mode holds the 3D view.** A layout records `view3d` (whether the map shows 3D) and applying it enters or
+  leaves 3D (`menus.gd` `_capture_layout`, `_apply_layout`, and the save modal's "map view" row); a layout saved before
+  this has no key and changes nothing, so the seeded `Session` layout does not move the view until the user has left
+  Session mode once. Session mode entered in 3D gives 3D back when it is left, and that leaves `Session` stored with
+  `view3d` true (what was on screen when the mode was left, as for every other field), so the next entry opens in 3D.
+  `_sessionmode_probe.gd` item 7: 7 checks, all pass on two runs in a row. The probe's other failures (the Journey
+  planner check, and on alternate runs three status-bar checks) fail identically on `origin/main`, so they are not 3D-8's. The probe now restores the stored `Session` it changed: the first run left
+  it in 3D and the next run's gate check (3b) found the 3D view drawn and the Journey planner refused there.
+- **Mutants, every one RED** (`tools/view3d_light_mutants.py`): `shot_no_offset` (tiles without their off-axis
+  frustum: tiled vs one pass mean |ΔL*| 28.3, seam ratio 17.8), `shot_no_lod` (the shot at the screen's levels: detail
+  1.00 x the same shot, 1.44 vs 1.44), `layout_no_capture` (4), `layout_no_apply` (5). `shot_no_lod` survived the first
+  detail bar, which compared against the screen frame enlarged (the mutant still read 1.9 x it); the reference is now
+  the same shot drawn at the screen's levels.
+- **Rust.** `WorldGen.encode_png_srgb` only. `cargo test --workspace --no-fail-fast` after the last rebase, onto
+  a5cc2198: 100 suites, 7 434 passed, 0 failed, 230 ignored. On the tree rebased onto 9379cc08 the light probe (96 checks; leg T
+  failed only while `cargo test` loaded the machine, 18.8 ms, and passed alone, p95 5.3 / 5.7 ms), the pick drive
+  (desktop `DONE|PASS`) and Session item 7 were re-run green.
 
 ### 3D-4's remainder and 3D-5's leftovers: fog, every look, the Painter rig, detail, Basic picking, hover, Ctrl+K (2026-12-13)
 

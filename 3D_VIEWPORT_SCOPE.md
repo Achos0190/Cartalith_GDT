@@ -1019,6 +1019,13 @@ The tiled off-axis screenshot (§3.14) and Session mode layout support.
 **Acceptance:** a stitched 3D screenshot shows no seam at tile boundaries;
 this is B3's metric run on the stitch lines.
 
+**As built (2026-12-13; STATUS "3D-8: the 3D screenshot and Session mode").**
+`View3D.screenshot_3d` at N = 2, the terrain settled at the levels a view that
+large would draw, tiles from a second `SubViewport` on the same World3D, written
+through `WorldGen.encode_png_srgb`. Layouts record `view3d`, so Session mode holds
+the 3D view. The shot shows the renderer's level boundaries at its deeper levels,
+as a view that size would; that is 3D-6a's (B3), not the stitch's.
+
 **Deferred, not scheduled:**
 
 - river ribbons for vector-line looks;

@@ -160,8 +160,12 @@ var _retest_btn: Button
 var _force_btn: Button
 ## 3D-2: switches between Orbit and Top-down (§3.9's two modes of this milestone).
 var _mode_btn: Button
-## The factor the terrain's level choice is scaled by (1 normally): `_view3d_light_probe.gd` leg S draws coarser levels
-## with 0.25 so a tile texel spans several screen px.
+## 3D-8: "Screenshot…" (`_ask_screenshot`).
+var _shot_btn: Button
+## 3D-8: true while `screenshot_3d` renders (camera input is ignored and the button is disabled), and the factor the
+## terrain's level choice is scaled by meanwhile (the shot's pixels are `_shot_scale` times the view's, so the levels
+## must be the ones a view that many times larger would draw: zoom gains detail in a screenshot too).
+var _shooting := false
 var _shot_scale := 1.0
 ## The HEIGHT row (`_build_height_row()`); all null on the phone.
 var _height_box: VBoxContainer
@@ -361,6 +365,8 @@ func _build_card() -> void:
 	col.add_child(row)
 	_back_btn = _button(row, "Back to 2D", func(): exit_requested.emit(), true)
 	_mode_btn = _button(row, "Top-down", func(): set_top_down(not is_top_down()))
+	## 3D-8: the 3D screenshot (`screenshot_3d`), saved where the user picks.
+	_shot_btn = _button(row, "Screenshot…", _ask_screenshot)
 	_levels_btn = _button(row, "Tile levels", func(): set_debug_levels(1 if _quad == null or _quad.debug_levels == 0 else 0))
 	_levels_btn.toggle_mode = true
 	_retest_btn = _button(row, "Re-test 3D", retest)
@@ -641,6 +647,8 @@ func _refresh() -> void:
 	for b in [_back_btn, _retest_btn, _force_btn, _mode_btn]:
 		b.disabled = _busy
 	_mode_btn.visible = tier() != View3DGate.TIER_OFF
+	_shot_btn.visible = tier() != View3DGate.TIER_OFF
+	_shot_btn.disabled = _busy or _shooting
 	_levels_btn.visible = tier() >= View3DGate.TIER_STANDARD
 	_levels_btn.disabled = _busy
 	_levels_btn.set_pressed_no_signal(_quad != null and _quad.debug_levels == 1)
@@ -982,7 +990,7 @@ func _redraw_marks() -> void:
 ## §3.9's input, on this node (it is `MOUSE_FILTER_STOP` and covers the map;
 ## the card and the navpad sit above it and take their own events first).
 func _gui_input(event: InputEvent) -> void:
-	if not draws_terrain():
+	if not draws_terrain() or _shooting:
 		return
 	var f := _phys()
 	var vh := float(_sv.size.y)
@@ -1244,6 +1252,144 @@ func _draw_marks() -> void:
 		_marks.draw_circle(screen[i], r, ink)
 	if bool(m.get("closed", false)) and screen.size() > 2 and screen[0] != Vector2.INF and screen[-1] != Vector2.INF:
 		_marks.draw_line(screen[-1], screen[0], ink, maxf(2.0, 2.0 * _unit))
+
+# -- 3D-8: the 3D screenshot -------------------------------------------------------
+
+## The screenshot's size as a multiple of the view's (labelled judgement: twice the view, so a desktop view of
+## 1 600 x 900 px gives 3 200 x 1 800, a print-sized picture that still fits one tile).
+const SHOT_SCALE := 2
+## The largest tile rendered in one pass, in px (`3D_VIEWPORT_SCOPE.md` §3.14: Compatibility has no texture-limit query,
+## so "tiles of at most 4 096 px are used", a labelled judgement there). A larger shot is cut into tiles of at most this
+## size and stitched.
+const SHOT_TILE_MAX := 4096
+## How long the shot waits for the terrain to settle at the shot's levels before it renders anyway (labelled judgement:
+## a level step over a whole view took under 10 s on this desktop; the shot says when it did not settle).
+const SHOT_SETTLE_S := 30.0
+## Frames with no tile arriving after which the shot stops waiting (labelled judgement: two seconds at 60 fps, against a
+## worker that delivers a tile every frame or two while it has work).
+const SHOT_STALL_FRAMES := 120
+
+## Opens the save picker for the card's "Screenshot…" and renders to the chosen path.
+func _ask_screenshot() -> void:
+	var start := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
+	DccBrowseDialog.choose_save_path(self, "Save 3D screenshot", "png", start,
+		"%d x the view: %d x %d px" % [SHOT_SCALE, _sv.size.x * SHOT_SCALE, _sv.size.y * SHOT_SCALE], "cartalith_3d.png",
+		func(path: String):
+			var r := await screenshot_3d(path)
+			var app := _app_host()
+			if app != null and app.has_method("set_status"):
+				if bool(r.get("ok", false)):
+					app.set_status("hint", "3D screenshot saved: %s (%d x %d px%s)" % [path.get_file(), int(r["w"]), int(r["h"]),
+						"" if bool(r.get("settled", true)) else "; some tiles were still loading"], "text_dim")
+				else:
+					app.set_status("hint", "3D screenshot not saved: %s" % String(r.get("why", "")), "warn"))
+
+## **3D-8: a 3D screenshot** (`3D_VIEWPORT_SCOPE.md` §3.14, §5 "3D-8"). Renders the view as it stands at `scale` times its
+## pixel size and writes it to `path` as an sRGB-tagged PNG (`WorldGen.encode_png_srgb`, `cartalith-assets`'s
+## `PngColour::Srgb`); `path` "" renders without writing (the acceptance probe reads `image`). How:
+## - the terrain first settles at the levels a view `scale` times larger would draw (`_shot_scale` scales the level
+##   choice's focal length), so the picture gains detail with its size rather than enlarging the screen's tiles;
+## - a second `SubViewport` on the same World3D (the same terrain, environment and fog) renders the picture in tiles of
+##   at most `tile_max` px: each tile's camera is the view's, with an OFF-AXIS frustum (`Camera3D.PROJECTION_FRUSTUM`,
+##   `frustum_offset`) covering exactly its rectangle of the whole picture's near plane (top-down: the orthographic
+##   camera's `h_offset` / `v_offset`), so the tiles meet with no overlap and no gap;
+## - the tiles are blitted into one image.
+## Returns `{ok, w, h, tiles, settled, image}` or `{ok: false, why}`. Never writes a partial file: the PNG is encoded
+## whole, then written. Camera input is ignored while it runs.
+## `deeper` false keeps the screen's levels (a test seam: `_view3d_light_probe.gd` leg X's reference for "gains detail").
+func screenshot_3d(path: String, scale: int = SHOT_SCALE, tile_max: int = SHOT_TILE_MAX, deeper := true) -> Dictionary:
+	if _shooting:
+		return {"ok": false, "why": "a screenshot is already rendering"}
+	if not draws_terrain() or _sv == null or _sv.size.x <= 0 or _sv.size.y <= 0:
+		return {"ok": false, "why": "3D is not drawing terrain"}
+	var wg: Object = _bridge.get("world_gen") if _bridge != null else null
+	if path != "" and (wg == null or not wg.has_method("encode_png_srgb")):
+		return {"ok": false, "why": "this engine build has no WorldGen.encode_png_srgb() (rebuild the extension)"}
+	_shooting = true
+	_refresh()
+	var full := Vector2i(_sv.size) * maxi(scale, 1)
+	_shot_scale = float(maxi(scale, 1)) if deeper else 1.0
+	var settled := await _await_terrain_settled(SHOT_SETTLE_S)
+	var tsv := SubViewport.new()
+	tsv.world_3d = _sv.find_world_3d()
+	tsv.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	var tcam := Camera3D.new()
+	tsv.add_child(tcam)
+	add_child(tsv)
+	tcam.current = true
+	var nx := ceili(float(full.x) / float(tile_max))
+	var ny := ceili(float(full.y) / float(tile_max))
+	var img := Image.create_empty(full.x, full.y, false, Image.FORMAT_RGB8)
+	## The whole picture's near-plane height (perspective) or ground span (top-down), in the camera's units.
+	var span := _cam.size if _vcam.ortho else 2.0 * _cam.near * tan(deg_to_rad(_cam.fov) * 0.5)
+	for ty in ny:
+		for tx in nx:
+			var x0 := full.x * tx / nx
+			var x1 := full.x * (tx + 1) / nx
+			var y0 := full.y * ty / ny
+			var y1 := full.y * (ty + 1) / ny
+			tsv.size = Vector2i(x1 - x0, y1 - y0)
+			tcam.transform = _cam.transform
+			tcam.near = _cam.near
+			tcam.far = _cam.far
+			tcam.keep_aspect = Camera3D.KEEP_HEIGHT
+			## The tile's centre against the picture's, in units of the picture's height, y up.
+			var off := Vector2((0.5 * (x0 + x1) - 0.5 * full.x) / float(full.y), -(0.5 * (y0 + y1) - 0.5 * full.y) / float(full.y)) * span
+			var size := span * float(y1 - y0) / float(full.y)
+			if _vcam.ortho:
+				tcam.projection = Camera3D.PROJECTION_ORTHOGONAL
+				tcam.size = size
+				tcam.h_offset = off.x
+				tcam.v_offset = off.y
+			else:
+				tcam.projection = Camera3D.PROJECTION_FRUSTUM
+				tcam.size = size
+				tcam.frustum_offset = off
+			tsv.render_target_update_mode = SubViewport.UPDATE_ONCE
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var t := tsv.get_texture().get_image()
+			t.convert(Image.FORMAT_RGB8)
+			img.blit_rect(t, Rect2i(Vector2i.ZERO, t.get_size()), Vector2i(x0, y0))
+	tsv.queue_free()
+	_shot_scale = 1.0
+	_shooting = false
+	_refresh()
+	var out := {"ok": true, "w": full.x, "h": full.y, "tiles": nx * ny, "settled": settled, "image": img}
+	if path == "":
+		return out
+	var png: PackedByteArray = wg.encode_png_srgb(full.x, full.y, img.get_data())
+	if png.is_empty():
+		return {"ok": false, "why": "the PNG encoder refused the picture"}
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return {"ok": false, "why": "could not open %s for writing" % path.get_file()}
+	f.store_buffer(png)
+	f.close()
+	return out
+
+## Waits until the terrain has nothing outstanding at the current levels (the quadtree asked for no tile for a dozen
+## frames running, or Basic's window is filled), up to `limit_s`. True when it settled. It also stops, false, when no
+## tile has arrived for `SHOT_STALL_FRAMES` while some are still asked: measured 2026-12-13, a 2 x shot at x16 asks for
+## more tiles than the quadtree's layer budget holds, so its queue never empties and the wait would run to `limit_s`
+## for nothing (the picture is then drawn with the coarser parents of the nodes that did not fit, as the screen would).
+func _await_terrain_settled(limit_s: float) -> bool:
+	var t0 := Time.get_ticks_msec()
+	var quiet := 0
+	var idle := 0
+	var seen := -1
+	while Time.get_ticks_msec() - t0 < limit_s * 1000.0:
+		await get_tree().process_frame
+		var busy_t := (_quad != null and not _quad._asked.is_empty()) if uses_quadtree() else (_terrain != null and _terrain.filling())
+		quiet = 0 if busy_t else quiet + 1
+		if quiet >= 12:
+			return true
+		var up: int = _quad.tiles_uploaded if uses_quadtree() and _quad != null else -1
+		idle = idle + 1 if up == seen else 0
+		seen = up
+		if uses_quadtree() and idle >= SHOT_STALL_FRAMES:
+			return false
+	return false
 
 ## Two fingers: pinch zooms about the pivot, twist turns, and the pair's
 ## centroid moving up or down tilts. Each reading is against the last event's.

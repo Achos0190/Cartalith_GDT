@@ -41,6 +41,12 @@ extends Node
 ## - **K. §2.5's 3D detail.** `Preferences ▸ 3D detail` rows Standard, High and Ultra (through the popup's own
 ##   `id_pressed`) store the setting and rebind the quadtree at the patch `View3DQuadtree.detail_verts` gives; the
 ##   expected vertices per side are literals per tier; Ultra's frame differs from Standard's, and High is the default.
+## - **X. The 3D screenshot (3D-8, bar B6).** `View3D.screenshot_3d` at 2 x the view, oblique x16 and top-down x16: cut
+##   into 3 x 2 tiles (`tile_max` a third of the width) and in one pass (`tile_max` 4096) the two pictures agree (mean
+##   |dL*| <= `X_AGREE_MAX`); on the tiled one, B3's seam metric on every stitch line (the mean |dL*| across the line
+##   over the mean across the 8 neighbouring lines, `LOD_DETAIL_SCOPE.md`'s seam ratio) is <= 1.5; the picture gains
+##   detail over the screen frame enlarged 2 x (mean |Laplacian| of L* up by >= `X_DETAIL_GAIN`); the PNG written
+##   through `WorldGen.encode_png_srgb` reads back at the full size and carries an `sRGB` chunk.
 ## - **M. The decision's measurement** (§3.4's alternative): the tiles made with the hillshade layer hidden
 ##   (`WorldGen.set_layer_stack`) and lit outright by the same light at the map's sun (debug mode 4), against the
 ##   baked drape at the same top-down pose: mean and p99 |dL*| over land pixels. Printed, not a bar: it is the
@@ -176,9 +182,11 @@ func _ready() -> void:
 			await _leg_k()
 		if not _base and _run("l"):
 			await _leg_l()
+		if not _base and _run("x"):
+			await _leg_x()
 		## Every leg that was asked for must have reached its last line: a script error inside a leg ends that leg
 		## silently and the run would otherwise report only the checks it made before it (seen 2026-12-12).
-		for leg in ["c", "b", "d", "e", "r", "t", "m", "f", "s", "k", "l"]:
+		for leg in ["c", "b", "d", "e", "r", "t", "m", "f", "s", "k", "l", "x"]:
 			var asked: bool = _run(leg) and (leg in ["c", "t"] or not _base)
 			if asked:
 				_ok("leg %s ran to its end" % leg, _done.has(leg))
@@ -1043,6 +1051,118 @@ func _look_round(tag: String) -> void:
 			float(e1["mean"]) <= 0.95 * float(e2["mean"]), "%.2f vs %.2f" % [float(e1["mean"]), float(e2["mean"])])
 	else:
 		_ok("L: %s with the Painter rig off, the rig's model changes nothing" % tag, int(_diff(relit, single)["max"]) == 0)
+
+## Leg X's bars. `X_AGREE_MAX` (L* units): the tiled and one-pass pictures are the same camera cut differently, so only
+## rasterisation at the cut differs (labelled judgement, above the measured value, below what a wrong offset gives).
+## `X_DETAIL_GAIN`: the shot must carry more fine detail than the same shot at the screen's levels (`deeper` false), the
+## picture a shot that only enlarged the screen's tiles would give. Measured 1.33 x oblique and 1.87 x top-down; the
+## `shot_no_lod` mutant gives 1.00 (labelled judgement between them). The screen frame enlarged 2 x is printed too: it
+## was the first reference and could not tell them apart (the mutant read 1.9 x it).
+const X_AGREE_MAX := 1.0
+const X_DETAIL_GAIN := 1.1
+
+## B3's seam ratio across the stitch line before column (or row) `at` of `img`: mean |dL*| between the line's two
+## sides over the mean of the same difference at the 8 neighbouring lines (4 each side).
+func _seam_ratio(img: Image, at: int, vertical: bool) -> float:
+	var n := img.get_height() if vertical else img.get_width()
+	var step := func(k: int) -> float:
+		var s := 0.0
+		var c := 0
+		for i in range(0, n, 2):
+			var a := img.get_pixel(k - 1, i) if vertical else img.get_pixel(i, k - 1)
+			var b := img.get_pixel(k, i) if vertical else img.get_pixel(i, k)
+			s += absf(_lstar(a) - _lstar(b))
+			c += 1
+		return s / maxf(float(c), 1.0)
+	var nb := 0.0
+	for d in [-4, -3, -2, -1, 1, 2, 3, 4]:
+		nb += float(step.call(at + d))
+	return float(step.call(at)) / maxf(nb / 8.0, 1e-3)
+
+## Mean |Laplacian| of L* over the picture (every 2nd pixel): its fine detail.
+func _detail(img: Image) -> float:
+	var s := 0.0
+	var c := 0
+	for y in range(1, img.get_height() - 1, 2):
+		for x in range(1, img.get_width() - 1, 2):
+			var l := 4.0 * _lstar(img.get_pixel(x, y)) - _lstar(img.get_pixel(x - 1, y)) - _lstar(img.get_pixel(x + 1, y)) \
+				- _lstar(img.get_pixel(x, y - 1)) - _lstar(img.get_pixel(x, y + 1))
+			s += absf(l)
+			c += 1
+	return s / maxf(float(c), 1.0)
+
+func _leg_x() -> void:
+	for pose in ["oblique", "top"]:
+		if pose == "oblique":
+			_aim(_peak, _fit_span / 16, 40.0, 30.0)
+		else:
+			_aim_top(_peak, _fit_span / 16)
+		await _settle()
+		var screen := await _shot3d("x_%s_screen.png" % pose)
+		## The screen at the shot's levels (what a window twice the size would draw), for the eye: a level boundary the
+		## shot shows is then the renderer's at that size, not the screenshot's.
+		v._shot_scale = 2.0
+		await _settle()
+		await _shot3d("x_%s_screen_at_shot_levels.png" % pose)
+		v._shot_scale = 1.0
+		await _settle()
+		var sv: Vector2i = v.subviewport().size
+		var one: Dictionary = await v.screenshot_3d("", 2, 4096)
+		## Six tiles, three along the longer side and two along the shorter (a phone's view is portrait): the tile edge is
+		## the larger of the two cuts.
+		var nc := 3 if sv.x >= sv.y else 2
+		var nr := 5 - nc
+		var tiled: Dictionary = await v.screenshot_3d("", 2, maxi(ceili(float(sv.x * 2) / nc), ceili(float(sv.y * 2) / nr)))
+		_ok("X: %s both shots rendered at 2 x the view (%s)" % [pose, str(sv * 2)], bool(one.get("ok", false)) and bool(tiled.get("ok", false))
+			and int(one["w"]) == sv.x * 2 and int(tiled["h"]) == sv.y * 2 and int(one["tiles"]) == 1 and int(tiled["tiles"]) == 6,
+			"%s / %s" % [str(one.get("tiles", one.get("why"))), str(tiled.get("tiles", tiled.get("why")))])
+		if not (bool(one.get("ok", false)) and bool(tiled.get("ok", false))):
+			continue
+		var a: Image = one["image"]
+		var b: Image = tiled["image"]
+		a.save_png(_out.path_join("x_%s_onepass.png" % pose))
+		b.save_png(_out.path_join("x_%s_tiled.png" % pose))
+		var agree := _dl(a, b, func(_x: int, _y: int) -> bool: return true)
+		print("X: %s tiled vs one pass: mean |dL*| %.3f p99 %.3f over %d px (terrain settled before the shot: %s, %s)" % [pose, float(agree.get("mean", -1)), float(agree.get("p99", -1)), int(agree.get("n", 0)), one["settled"], tiled["settled"]])
+		_ok("X: %s the tiled picture is the one-pass picture (mean |dL*| <= %.1f)" % [pose, X_AGREE_MAX], int(agree.get("n", 0)) > 1000 and float(agree["mean"]) <= X_AGREE_MAX,
+			"%.3f" % float(agree.get("mean", -1)))
+		var worst := 0.0
+		var lines := []
+		## The stitch lines where `screenshot_3d` cuts (its `full * k / n` split).
+		for k in range(1, nc):
+			lines.append([b.get_width() * k / nc, true])
+		for k in range(1, nr):
+			lines.append([b.get_height() * k / nr, false])
+		for ln in lines:
+			var r := _seam_ratio(b, int(ln[0]), bool(ln[1]))
+			print("X: %s stitch %s %d seam ratio %.3f" % [pose, "column" if ln[1] else "row", ln[0], r])
+			worst = maxf(worst, r)
+		_ok("X: %s no seam on any stitch line (B3's seam ratio <= 1.5)" % pose, worst <= 1.5, "worst %.3f" % worst)
+		var up := screen.duplicate()
+		up.convert(Image.FORMAT_RGB8)
+		up.resize(sv.x * 2, sv.y * 2, Image.INTERPOLATE_BILINEAR)
+		var same: Dictionary = await v.screenshot_3d("", 2, 4096, false)
+		var d_shot := _detail(a)
+		var d_up := _detail(up)
+		var d_same := _detail(same["image"]) if bool(same.get("ok", false)) else INF
+		(same.get("image", Image.new()) as Image).save_png(_out.path_join("x_%s_screen_levels_2x.png" % pose))
+		print("X: %s detail (mean |Laplacian L*|): shot %.3f, the same shot at the screen's levels %.3f, the screen enlarged %.3f" % [pose, d_shot, d_same, d_up])
+		_ok("X: %s the shot gains detail over the same shot at the screen's levels (>= %.2f x)" % [pose, X_DETAIL_GAIN], d_shot >= X_DETAIL_GAIN * d_same,
+			"%.3f vs %.3f" % [d_shot, d_same])
+	## The file: written through the engine's sRGB PNG encoder, read back whole.
+	var path := _out.path_join("x_written.png")
+	var w: Dictionary = await v.screenshot_3d(path)
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var back := Image.load_from_file(path)
+	var srgb_at := -1
+	for i in range(8, mini(bytes.size(), 4096) - 4):
+		if bytes[i] == 0x73 and bytes[i + 1] == 0x52 and bytes[i + 2] == 0x47 and bytes[i + 3] == 0x42:
+			srgb_at = i
+			break
+	_ok("X: the screenshot file is a PNG at 2 x the view with an sRGB chunk", bool(w.get("ok", false)) and back != null
+		and back.get_width() == int(w["w"]) and back.get_height() == int(w["h"]) and srgb_at > 0,
+		"%s %d bytes, sRGB chunk at byte %d" % [str(w.get("why", "")), bytes.size(), srgb_at])
+	_done.append("x")
 
 func _leg_l() -> void:
 	var wg: Object = app.bridge.get("world_gen")

@@ -7857,6 +7857,12 @@ func _capture_layout() -> Dictionary:
 	## nothing -- the right answer on desktop, where there is no sheet.
 	if _shell.has_method("phone_detent"):
 		out["detent"] = String(_shell.phone_detent())
+	## 3D-8 (`3D_VIEWPORT_SCOPE.md` §3.14: "a seeded layout may hold the 3D view"): whether the map shows the 3D view,
+	## so a layout, Session mode's included, restores it, and turning Session mode off gives back the view it found.
+	## Written only when the host has a viewport that can say (a bare `DccShell` in a capture probe has none).
+	var vp = _host.get("viewport") if _host != null else null
+	if vp != null and is_instance_valid(vp) and vp.has_method("is_3d"):
+		out["view3d"] = bool(vp.is_3d())
 	return out
 
 ## Applies a stored layout dictionary: toggles each region whose shown state differs (on a
@@ -7902,6 +7908,11 @@ func _apply_layout(data: Dictionary) -> void:
 	_shell.set_rail_expanded(bool(data.get("rail_expanded", false)))
 	if data.has("detent") and _shell.has_method("set_phone_detent"):
 		_shell.set_phone_detent(String(data["detent"]))
+	## 3D-8: the 2D or 3D view the layout was saved in. A layout saved before 3D-8 has no key and changes neither.
+	if data.has("view3d"):
+		var vp = _host.get("viewport") if _host != null else null
+		if vp != null and is_instance_valid(vp) and vp.has_method("set_3d") and bool(vp.is_3d()) != bool(data["view3d"]):
+			vp.set_3d(bool(data["view3d"]))
 
 ## Serves Window ▸ Layouts: Save / Forget open their prompts, index 0 is Default (reset every
 ## region), later ids apply a saved layout by name via `_apply_layout`. An id past the name
@@ -7997,6 +8008,12 @@ func _layout_readout(parent: Control, snap: Dictionary) -> void:
 	## is what makes the row honest on the phone and noise everywhere else.
 	if snap.has("detent") and DccTheme.is_phone():
 		DccWidgets.modal_stat(stats, "tool sheet", String(snap["detent"]))
+	## 3D-8: the map's view, when the snapshot could read it.
+	if snap.has("view3d"):
+		DccWidgets.modal_stat(stats, "map view", "3D" if bool(snap["view3d"]) else "2D")
+	else:
+		DccWidgets.modal_stat_absent(stats, "map view",
+			"Not readable: the snapshot was not taken off a live map, so whether it shows 2D or 3D is unknown here.")
 	## Drawn rather than omitted, on the artboard's own instruction: the docks
 	## are drag-resizable (`DccShell._left_width` / `_right_width`, clamped
 	## between `DccTheme.W_*_DOCK_MIN` and `_MAX` by the drag handler), and

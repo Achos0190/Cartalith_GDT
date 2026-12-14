@@ -30,6 +30,8 @@ extends Node
 ##      parameters and the undo ledger untouched. An arrangement change made in
 ##      the mode persists as the `Session` layout and comes back next time.
 ##   6. It is not persisted: a fresh boot comes up with the mode off.
+##   7. (3D-8, 2026-12-13) A layout records whether the map shows 3D (`view3d`) and applying it enters or leaves 3D;
+##      a layout with no key changes nothing; Session mode entered in 3D gives 3D back when it is left.
 ##
 ## The expected gated rows are literals (the tooltip's own list,
 ## `menus.gd::SESSION_MODE_TIP`), never read back from `menus.gd`.
@@ -592,6 +594,51 @@ func _ready() -> void:
 	await _toggle()
 	_check("off again: the prior layout byte for byte",
 		not app.is_session_mode() and JSON.stringify(menus._capture_layout()) == before_layout)
+
+	## -- 7. 3D-8: a layout holds the 3D view (`3D_VIEWPORT_SCOPE.md` §3.14) ----
+	## The map's 2D or 3D is part of what a layout captures; applying a layout saved in 3D enters 3D, one saved in 2D
+	## leaves it; a layout written before 3D-8 (no key) changes neither; Session mode entered in 3D and left restores 3D.
+	var vp = app.viewport
+	## Item 7 can leave Session mode in 3D, which stores `Session` with `view3d` true (the layout semantics: what was on
+	## screen when the mode was left). Keep the stored one and put it back, so the next run's gate (3b) starts in 2D.
+	var stored_session: Dictionary = DccSettings.layout(DccMenus.SESSION_LAYOUT).duplicate(true)
+	_check("a layout captured in 2D records view3d false", menus._capture_layout().get("view3d", null) == false,
+		JSON.stringify(menus._capture_layout()))
+	vp.set_3d(true)
+	await _frames(6)
+	var in3d: Dictionary = menus._capture_layout()
+	_check("a layout captured in 3D records view3d true", vp.is_3d() and in3d.get("view3d", null) == true, JSON.stringify(in3d))
+	var as2d := in3d.duplicate(true)
+	as2d["view3d"] = false
+	menus._apply_layout(as2d)
+	await _frames(6)
+	_check("applying a layout saved in 2D leaves 3D", not vp.is_3d())
+	menus._apply_layout(in3d)
+	await _frames(6)
+	_check("applying a layout saved in 3D enters 3D", vp.is_3d())
+	var old := in3d.duplicate(true)
+	old.erase("view3d")
+	vp.set_3d(false)
+	await _frames(4)
+	menus._apply_layout(old)
+	await _frames(4)
+	_check("a layout with no view3d key (saved before 3D-8) does not change the view", not vp.is_3d())
+	vp.set_3d(true)
+	await _frames(6)
+	await _toggle()
+	## The stored `Session` decides the view inside the mode (it carries `view3d` once the mode has been left once), so
+	## the view in the mode is read, not assumed; leaving stores what was on screen.
+	var in_mode_3d: bool = vp.is_3d()
+	await _toggle()
+	_check("Session mode entered in 3D and left gives back 3D", not app.is_session_mode() and vp.is_3d())
+	_check("leaving Session mode stores the Session layout with the view it showed (view3d %s)" % in_mode_3d,
+		DccSettings.layout(DccMenus.SESSION_LAYOUT).get("view3d", null) == in_mode_3d)
+	if stored_session.is_empty():
+		DccSettings.forget_layout(DccMenus.SESSION_LAYOUT)
+	else:
+		DccSettings.save_layout(DccMenus.SESSION_LAYOUT, stored_session)
+	vp.set_3d(false)
+	await _frames(4)
 	_finish()
 
 ## Every accelerator on the bar, deep: `[path, accel]`.
