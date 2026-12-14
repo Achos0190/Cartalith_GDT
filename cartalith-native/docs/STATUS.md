@@ -1242,7 +1242,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
-### Mountain belts, causal pipeline: CB-0 built behind a switch that is off (Rulings KK and KM, 2026-12-14)
+### Mountain belts, causal pipeline: CB-0 and CB-1 built, the switch off (Rulings KK and KM, 2026-12-14)
 
 - **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch; the design is
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
@@ -1262,15 +1262,24 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   - closed basins over 25 km^2 in the belt 193 -> 24 at 3 200 km (12345: 24 -> 2); one new 16 692 km^2 flat 3 m deep
     over 4242's arches;
   - land share within 0.0024, coast D within 0.006, B6 and B7 within 5 km and 1 m/km, generation 0.97-1.02 times f1's;
-    the belts 217-301 m lower on
-    average (the lift gone; CB-2 sets the height), the land away from them RMS 8-20 m;
+    the belts 217-301 m lower on average (the lift gone; CB-2 sets the height), the land away from them RMS 8-20 m;
   - frames: at x4 and x16 the fold trains run as ridges where the comb crossed them; **the image is worse where no
     folds replace the gullies**: the planet's ridge at x4 (smooth, its ribs gone), the 800 km fold-belt flank at x4,
     31337's snowfield at x1 (fine relief in those zones 10-29 % less). Not bent; the two ways out are in the
     README, section 4.
-  9 named mutants red. BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
+  9 named mutants red.
+- **CB-1, built (data only).** `cartalith_terrain::foreland::beds_at` gives each foreland patch its bed stack, top down,
+  on the patch's own `column_at` (unmoved): a thin cover shale, the competent member, shale; a thick cover shale,
+  member, shale, a second member (a new draw), shale; a craton's cover none. The member is the column's (limestone or
+  sandstone, the one BR-3 folds); the detachment layer is 0.1 of the cover (`DETACHMENT_SHARE`, a judgement); no weak
+  bed more than twice another (`WEAK_RATIO_MAX`, a judgement); beds and detachment sum to the cover; basement gneiss; a
+  bed's erodibility is its rock's `kappa`. A pure function of planet km and the seed. Nothing reads it yet but its two
+  tests (`the_bed_stack_has_the_designs_shape` over every patch of five planets,
+  `the_bed_stack_is_one_per_patch_and_a_function_of_planet_km`); 5 named mutants red (same README, section 5).
+- **Also.** BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
   `br4-drainage`; it and BR-5 are replaced by this design.
-- **Next.** CB-1 (`OUTSTANDING_WORK.md`, the mountain-belt row), then CB-2.
+- **Next.** CB-2, the envelope in metres (`OUTSTANDING_WORK.md`, the mountain-belt row), and the owner's call on CB-0's
+  image finding.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

@@ -1,15 +1,18 @@
 """Named literal mutants for CB-0 (`cartalith_terrain::orogen`'s zone weights, the engine's wiring and late breach
-mask, the app's switch): exact replace (asserted to occur once, CRLF
+mask, the app's switch) and CB-1 (`cartalith_terrain::foreland::beds_at`): exact replace (asserted to occur once, CRLF
 read as LF), run the test that guards it, expect red (a build error is reported apart, never as KILLED), restore the
 file's original bytes in `finally`. BR-3's `mutants.py`, re-pointed. Usage: python -I mutants.py <name>... (no names:
 all). CARGO_TARGET_DIR under C:/cw. Run alone, never beside another cargo build of this tree."""
 import subprocess, sys, os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))  # cartalith-native/
 O = "crates/cartalith-terrain/src/orogen.rs"
+F = "crates/cartalith-terrain/src/foreland.rs"
 E = "crates/cartalith-engine/src/lib.rs"
 P = "crates/cartalith-godot/src/params.rs"
 T = lambda name: ["-p", "cartalith-terrain", "--lib", name]
 ZONES = T("zones_hold_the_gullies_and_the_lift_off_the_fold_belt")
+SHAPE = T("the_bed_stack_has_the_designs_shape")
+PATCH = T("the_bed_stack_is_one_per_patch_and_a_function_of_planet_km")
 ENG = ["-p", "cartalith-engine", "--lib", "belt_causal_moves_only_belts_drawn_in_zones"]
 APP = ["-p", "cartalith-godot", "--test", "params_mapping", "exactly_the_ruled_divergences_ship_at_the_app_boundary"]
 LOAD = ["-p", "cartalith-godot", "--test", "params_mapping", "a_state_this_port_does_not_recognise_is_survivable"]
@@ -29,6 +32,14 @@ M = {
  "app_default_on": (P, "    p.tect.belt_causal = false;\n", "    p.tect.belt_causal = true;\n", APP),
  "absent_key_on": (P, "    (\"tect.belt_causal\", Value::Bool(false)),", "    (\"tect.belt_causal\", Value::Bool(true)),", LOAD),
  "offered": (P, "\"tect.belt_folds\", \"tect.belt_causal\", \"volc.gully_by_kind\",", "\"tect.belt_folds\", \"volc.gully_by_kind\",", HIDE),
+ # CB-1, the bed stack.
+ "detachment_half": (F, "pub const DETACHMENT_SHARE: f64 = 0.1;", "pub const DETACHMENT_SHARE: f64 = 0.5;", SHAPE),
+ "weak_ratio_4": (F, "pub const WEAK_RATIO_MAX: f64 = 2.0;", "pub const WEAK_RATIO_MAX: f64 = 4.0;", SHAPE),
+ "member_copied": (F, "(COMPETENT_KM.1 - COMPETENT_KM.0) * draw(11));", "(COMPETENT_KM.1 - COMPETENT_KM.0) * draw(4));", SHAPE),
+ "weak_sandstone": (F, "beds.push(Bed { rock: Rock::Shale, thickness_km: weak_km * w / wsum });",
+                    "beds.push(Bed { rock: Rock::Sandstone, thickness_km: weak_km * w / wsum });", SHAPE),
+ "cell_from_point": (F, "let (i, j) = ((c.segment % nx) as i32, (c.segment / nx) as i32);",
+                     "let (i, j) = (((x_km / 500.0) as u32 % nx) as i32, (c.segment / nx) as i32);", PATCH),
 }
 names = sys.argv[1:] or list(M)
 env = dict(os.environ, CARGO_TARGET_DIR=os.environ.get("CARGO_TARGET_DIR", "C:/cw/cb0_target"))

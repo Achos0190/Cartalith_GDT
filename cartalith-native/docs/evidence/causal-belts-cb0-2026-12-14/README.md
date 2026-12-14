@@ -1,6 +1,6 @@
-# CB-0 of the causal belt pipeline (2026-12-14)
+# CB-0 and CB-1 of the causal belt pipeline (2026-12-14)
 
-Owner Rulings KK and KM; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (CB-0 in section 11.7, the bars in
+Owner Rulings KK and KM; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (CB-0 and CB-1 in section 11.7, the bars in
 section 11.5). Arms below: **f1** = BR-3's belts through Ruling KF's gate (the app today), **c0** = f1 with the new
 hidden switch `tect.belt_causal` (CB-0). **k1** = BR-2's belts without folds, run only for the identity bar.
 
@@ -22,6 +22,21 @@ and BR-2's zones drawn (`Substrate::belt_rock`, so only where Ruling KF's gate i
 
 Without zones (Classic worlds, a shut gate, the switch off) every line is the old one: the weights default to 1 and the
 mask is the old mask.
+
+**CB-1, the bed stack** (`cartalith_terrain::foreland::beds_at`, `BedStack`, `Bed`, `DETACHMENT_SHARE`,
+`WEAK_RATIO_MAX`, `BASEMENT_ROCK`). Section 11.1's stage 2, on the patch's own `column_at`, which does not move:
+
+- thin cover (2 km to under 8): shale, the competent member, shale;
+- thick cover (8-12 km): shale, member, shale, a second member, shale;
+- a craton's cover: no stack, the basement only (BR-2's arches);
+- the member is the column's own (limestone where `carbonate`, else sandstone) and the one BR-3 folds; a thick
+  cover's second member is a new draw in `COMPETENT_KM`;
+- the detachment layer is 0.1 of the cover (0.2-1.2 km); the weak beds share what is left, none more than twice
+  another; the beds and the detachment sum to the cover; the basement is gneiss (LB-4's core rock);
+- a bed's erodibility is its rock's `kappa` (`geology::ROCK_PROPS`), read, never stored.
+
+It is data only: nothing reads it but its two tests. Section 11.7's row says "printed by the harness"; the brief for
+this lane said nothing reads it yet but its tests, and the harness prints nothing of it.
 
 ## 2. The switch-off arm is bit-identical
 
@@ -132,8 +147,13 @@ the guarding test run, the file's bytes restored in `finally`, a build error nev
 | `app_default_on` (`params::defaults` sets it true) | `params_mapping::exactly_the_ruled_divergences_ship_at_the_app_boundary` | KILLED |
 | `absent_key_on` (the absent-key row true) | `params_mapping::a_state_this_port_does_not_recognise_is_survivable` | KILLED |
 | `offered` (dropped from `NOT_OFFERED`) | `params_it::internal_switches_keep_their_rows_and_are_offered_nowhere` | KILLED |
+| `detachment_half` (`DETACHMENT_SHARE` 0.5) | `foreland::the_bed_stack_has_the_designs_shape` | KILLED |
+| `weak_ratio_4` (`WEAK_RATIO_MAX` 4.0) | the same | KILLED |
+| `member_copied` (`draw(11)` as the column's own `draw(4)`) | the same | KILLED |
+| `weak_sandstone` (weak beds as sandstone) | the same | KILLED |
+| `cell_from_point` (the patch cell from the point, not the segment) | `foreland::the_bed_stack_is_one_per_patch_and_a_function_of_planet_km` | KILLED |
 
-9 of 9 red. The tree's diff after the run equalled the diff before it.
+14 of 14 red. The tree's diff after the run equalled the diff before it.
 
 ## 6. Time (CB-T)
 
@@ -152,8 +172,10 @@ The bar (at most 1.5) passes. The two 10 km box blurs of the zone masks cost not
 ## 7. Citations
 
 Section 11 names four sources as recalled: O'Brien 1957, Oberlander 1965, Suppe et al. 1992, Whipple and Tucker 1999.
-**No constant here is pinned on any of them, and none was opened.** `ZONE_RAMP_KM` is a labelled judgement in its
-doc comment.
+**No constant here is pinned on any of them, and none was opened.** `ZONE_RAMP_KM`, `DETACHMENT_SHARE` and
+`WEAK_RATIO_MAX` are labelled judgements in their doc comments; `DETACHMENT_SHARE`'s comment names O'Brien's division
+of the Zagros column only as the source of the detachment's place in the stack, marked recalled. The stack's order is
+Ruling KK's own words ("weak, competent, weak, detachment, basement"); the rocks' `kappa` is the existing table.
 
 ## 8. Reproduce
 

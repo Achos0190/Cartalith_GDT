@@ -22,6 +22,12 @@
 //! collision zones (LB-4) read the column of the margin point they are nearest to, so one column decides both the
 //! belt's form and the rock the app shows, karst and the carve read (Ruling KE LD1). Nothing here reads a grid.
 //!
+//! **The bed stack** ([`beds_at`], CB-1 of the causal belt pipeline, owner Rulings KK and KM;
+//! `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.1, stage 2): the column as a sequence of beds, top down, each with its
+//! rock and thickness, over the detachment and the basement, so a later stage can cut it with the surface and expose
+//! weak and competent beds by cause (stage 6) instead of painting rock from a fold's sign. Data only so far: nothing
+//! reads it but its tests.
+//!
 //! **Must never.** Read a grid cell, a map's width or its resolution: every value is a pure function of the planet
 //! position in km and the seed, so an 800 km window, a 3 200 km window and the planet world give the same column at the
 //! same planet kilometre, and a zoomed tile could read it too (study bar LB-B6; Ruling K: zoom gains detail, nothing is
@@ -29,6 +35,7 @@
 
 use cartalith_noise::hash;
 
+use crate::geology::Rock;
 use crate::planet_window::PLANET_KM;
 
 /// The planet's height in km, pole to pole on its equirectangular map: half its circumference (the app's planet is
@@ -268,6 +275,99 @@ pub fn factors_at(x_km: f64, y_km: f64, seed: i32) -> ColumnFactors {
     ColumnFactors { cover_km: cover / wsum, salt: salt / wsum, basement: base / wsum, competent_km: comp / wsum }
 }
 
+/// CB-1: the detachment layer's share of the cover ([`BedStack::detachment_km`]), so 0.2-1.2 km over the 2-12 km
+/// covers that have one. A labelled judgement: the design names the detachment's place in the stack (section 11.1,
+/// after O'Brien 1957's division of the Zagros column, *recalled*, not opened) but no thickness, and nothing reads it
+/// yet; a stage that does (CB-6's unroofing, CB-7's intersection) re-judges it with its source.
+pub const DETACHMENT_SHARE: f64 = 0.1;
+
+/// CB-1: how many times thicker one weak bed of a stack may be than another (each weak bed's share of the weak
+/// thickness is weighted by `1 + (WEAK_RATIO_MAX - 1) * draw`, one draw per bed per patch). A labelled judgement: the
+/// design leaves the weak beds' shares to this milestone (section 11.1, "thickness shares of the weak beds are
+/// labelled judgements"), and 2 keeps each weak bed a real bed, never a sliver beside a thick one.
+pub const WEAK_RATIO_MAX: f64 = 2.0;
+
+/// CB-1: the crystalline basement under every stack: gneiss, LB-4's rock for a collision core's axis
+/// (`geology::GNEISS_HALF_KM`), so the bed under the cover and the core the unroofing exposes (stage 5) are one rock.
+pub const BASEMENT_ROCK: Rock = Rock::Gneiss;
+
+/// CB-1: one bed of a foreland patch's sedimentary stack ([`beds_at`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Bed {
+    /// The bed's rock: shale for a weak bed, the column's competent facies (limestone where
+    /// [`ForelandColumn::carbonate`], else sandstone) for a competent member. Never a new rock type (Ruling KE LD3).
+    pub rock: Rock,
+    /// Its thickness, km.
+    pub thickness_km: f64,
+}
+
+impl Bed {
+    /// The bed's erodibility: its rock's `kappa` in `geology::ROCK_PROPS` (section 11.1: "a bed's erodibility is its
+    /// rock's `kappa`"), the factor the rock-aware stream power already reads. Read from the table, never stored, so a
+    /// bed cannot disagree with its rock.
+    #[must_use]
+    pub fn kappa(&self) -> f32 {
+        self.rock.props().kappa
+    }
+}
+
+/// CB-1: a foreland patch's sedimentary column as beds ([`beds_at`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct BedStack {
+    /// Top down. A thin cover (2 km to under 8): weak, competent, weak. A thick cover (8-12 km): weak, competent, weak,
+    /// a second competent member, weak. Empty on a craton's cover ([`Detachment::Basement`]): the design gives it no
+    /// stack, only BR-2's basement arches (section 11.1's table).
+    pub beds: Vec<Bed>,
+    /// What the stack is detached on: the column's own ([`ForelandColumn::detachment`]). Salt stays an attribute
+    /// here, never a rock (Ruling KE LD3).
+    pub detachment: Detachment,
+    /// The detachment layer's thickness under the beds, km ([`DETACHMENT_SHARE`] of the cover). Zero exactly where the
+    /// detachment is the basement itself: there is no layer, so the beds and it still sum to the stack's thickness.
+    pub detachment_km: f64,
+    /// The crystalline basement under it all ([`BASEMENT_ROCK`]).
+    pub basement: Rock,
+}
+
+/// **CB-1: the bed stack at a planet position in km**, for `seed` (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.1,
+/// stage 2; owner Ruling KK: "weak, competent, weak, detachment, basement"). Built on the patch's own column
+/// ([`column_at`]): its cover thickness, detachment, competent member and facies, unmoved. The beds and the
+/// detachment layer sum to the column's cover. The first competent member is the column's (BR-3 folds it, 27 times
+/// its thickness); a thick cover's second member and the weak beds' shares are new draws from the patch's hash
+/// (`11..`), so no attribute `column_at` draws moves. A whole patch shares one stack.
+///
+/// Must never read a grid, a margin or a height (a pure function of planet km and the seed, as `column_at`, so every
+/// window and a zoomed tile read the same stack: bar LB-B6), and must never move a value `column_at` returns.
+#[must_use]
+pub fn beds_at(x_km: f64, y_km: f64, seed: i32) -> BedStack {
+    let c = column_at(x_km, y_km, seed);
+    if c.detachment == Detachment::Basement {
+        return BedStack { beds: Vec::new(), detachment: c.detachment, detachment_km: 0.0, basement: BASEMENT_ROCK };
+    }
+    // The patch's lattice cell, from its segment number (`segment_at`: `j * nx + i`).
+    let nx = lattice().0 as u32;
+    let (i, j) = ((c.segment % nx) as i32, (c.segment / nx) as i32);
+    let draw = |k: i32| hash(i, j, (seed ^ SALT).wrapping_add(k));
+    let member = if c.carbonate { Rock::Limestone } else { Rock::Sandstone };
+    let detachment_km = DETACHMENT_SHARE * c.cover_km;
+    let mut members = vec![c.competent_km];
+    if c.thick {
+        members.push(COMPETENT_KM.0 + (COMPETENT_KM.1 - COMPETENT_KM.0) * draw(11));
+    }
+    // One weak bed above each member and one below the last; their shares of what the members and the detachment
+    // leave of the cover.
+    let weights: Vec<f64> = (0..=members.len()).map(|k| 1.0 + (WEAK_RATIO_MAX - 1.0) * draw(12 + k as i32)).collect();
+    let weak_km = c.cover_km - detachment_km - members.iter().sum::<f64>();
+    let wsum: f64 = weights.iter().sum();
+    let mut beds = Vec::with_capacity(2 * members.len() + 1);
+    for (k, w) in weights.iter().enumerate() {
+        beds.push(Bed { rock: Rock::Shale, thickness_km: weak_km * w / wsum });
+        if let Some(&t) = members.get(k) {
+            beds.push(Bed { rock: member, thickness_km: t });
+        }
+    }
+    BedStack { beds, detachment: c.detachment, detachment_km, basement: BASEMENT_ROCK }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -449,5 +549,85 @@ mod tests {
         runs.sort_by(f64::total_cmp);
         let med = runs[runs.len() / 2];
         assert!((200.0..=600.0).contains(&med), "median run {med:.0} km over {} runs", runs.len());
+    }
+
+    /// Protects: CB-1's bed stack (`beds_at`; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.1, stage 2) has the design's
+    /// shape on every patch of five planets: a craton's cover no stack and no detachment layer; a thin cover weak,
+    /// competent, weak; a thick cover weak, competent, weak, competent, weak; the weak beds shale and the members the
+    /// column's facies (limestone where carbonate, else sandstone); the first member the column's own (the one BR-3
+    /// folds); the beds and the detachment layer summing to the column's cover; the detachment layer 0.2-1.2 km; no
+    /// weak bed more than twice another; every weak bed more erodible than every member (`kappa`, the rock-aware
+    /// kernel's factor); and a thick cover's second member a draw of its own, not a copy of the first. MUTATIONS:
+    /// `DETACHMENT_SHARE` 0.5 breaks the 0.2-1.2 km band; `WEAK_RATIO_MAX` 4.0 the ratio; `draw(11)` as `draw(4)` (the
+    /// column's own member draw) copies the first member; `Rock::Shale` for the weak beds as `Rock::Sandstone` breaks
+    /// the order and the erodibility.
+    #[test]
+    fn the_bed_stack_has_the_designs_shape() {
+        let (nx, ny, cw, ch) = lattice();
+        let (mut thin, mut thick, mut craton, mut copies) = (0usize, 0usize, 0usize, 0usize);
+        for seed in [12345, 31337, 4242, 810621, 71077345] {
+            for j in 0..ny {
+                for i in 0..nx {
+                    let (sx, sy) = site(i, j, seed, cw, ch);
+                    let (c, s) = (column_at(sx, sy, seed), beds_at(sx, sy, seed));
+                    assert_eq!((s.detachment, s.basement), (c.detachment, Rock::Gneiss), "{c:?}");
+                    if c.detachment == Detachment::Basement {
+                        assert!(s.beds.is_empty() && s.detachment_km == 0.0, "a craton's cover has no stack: {s:?}");
+                        craton += 1;
+                        continue;
+                    }
+                    let m = if c.carbonate { Rock::Limestone } else { Rock::Sandstone };
+                    let want: &[Rock] = if c.thick { &[Rock::Shale, m, Rock::Shale, m, Rock::Shale] } else { &[Rock::Shale, m, Rock::Shale] };
+                    assert_eq!(s.beds.iter().map(|b| b.rock).collect::<Vec<_>>(), want, "{c:?}");
+                    assert_eq!(s.beds[1].thickness_km, c.competent_km, "the first member is the one BR-3 folds");
+                    let total = s.beds.iter().map(|b| b.thickness_km).sum::<f64>() + s.detachment_km;
+                    assert!((total - c.cover_km).abs() < 1e-9, "the stack sums to the cover: {total} against {}", c.cover_km);
+                    assert!((0.2..=1.2).contains(&s.detachment_km), "detachment layer {} km", s.detachment_km);
+                    let weak: Vec<f64> = s.beds.iter().step_by(2).map(|b| b.thickness_km).collect();
+                    let (lo, hi) = weak.iter().fold((f64::INFINITY, 0.0f64), |(lo, hi), &t| (lo.min(t), hi.max(t)));
+                    assert!(lo > 0.0 && hi <= 2.0 * lo, "weak beds {weak:?}");
+                    let (soft, hard) = (s.beds[0].kappa(), s.beds[1].kappa());
+                    assert!(s.beds.iter().step_by(2).all(|b| b.kappa() == soft) && soft > hard, "weak {soft} against member {hard}");
+                    if c.thick {
+                        assert!((0.19..=0.44).contains(&s.beds[3].thickness_km), "{s:?}");
+                        copies += usize::from(s.beds[3].thickness_km == s.beds[1].thickness_km);
+                        thick += 1;
+                    } else {
+                        thin += 1;
+                    }
+                }
+            }
+        }
+        assert!(thin > 100 && thick > 100 && craton > 10, "every class occurs: {thin} thin, {thick} thick, {craton} craton");
+        assert_eq!(copies, 0, "the second member is drawn, not copied");
+    }
+
+    /// Protects: CB-1's stack is a function of planet km and the seed alone (bar LB-B6, extended to the bed stack in
+    /// section 11.5), one per patch: the same one round the planet either way, at every point of a patch (twenty
+    /// points between a site and its neighbours'), and another planet for another seed. MUTATION: `c.segment % nx` as
+    /// `(x_km / 500.0) as u32 % nx` (a lattice column read from the point, not from its patch) gives points of one
+    /// patch, and one point round the planet, different stacks.
+    #[test]
+    fn the_bed_stack_is_one_per_patch_and_a_function_of_planet_km() {
+        for &(x, y) in &[(1_000.0, 5_000.0), (20_000.0, 9_000.0), (39_900.0, 12_000.0)] {
+            let a = beds_at(x, y, 12345);
+            assert_eq!(a, beds_at(x + PLANET_KM, y, 12345), "one planet round to the east");
+            assert_eq!(a, beds_at(x - PLANET_KM, y, 12345), "one planet round to the west");
+        }
+        let (_, _, cw, ch) = lattice();
+        let mut pairs = 0;
+        for k in 0..20 {
+            let (x, y) = (k as f64 * 1_931.0 + 37.0, 2_000.0 + k as f64 * 811.0);
+            let here = column_at(x, y, 31337).segment;
+            for (dx, dy) in [(0.3 * cw, 0.0), (0.0, 0.3 * ch), (-0.3 * cw, 0.2 * ch)] {
+                if column_at(x + dx, y + dy, 31337).segment == here {
+                    assert_eq!(beds_at(x, y, 31337), beds_at(x + dx, y + dy, 31337), "one patch, one stack");
+                    pairs += 1;
+                }
+            }
+        }
+        assert!(pairs >= 10, "the sample holds points of one patch: {pairs}");
+        let differ = (0..200).filter(|k| beds_at(*k as f64 * 197.0, 7_000.0, 1) != beds_at(*k as f64 * 197.0, 7_000.0, 2)).count();
+        assert!(differ > 100, "another seed is another planet: {differ} of 200 differ");
     }
 }
