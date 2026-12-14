@@ -34,7 +34,7 @@ Read: a per-action call count does not depend on the vault's size, opening Brows
 | `_quickbar_phone_probe` (14 of 83) | probe stale | "Quick bar..." is inside Preferences > Application (Ruling JQ item 1); drill in first; the window's index is built on open | 120 checks, 0 failed |
 | `_view3d_probe` F | probe stale | three 3D rows remain since Ruling IK IA-3 | 59 checks, 0 failed |
 | `_view3d_terrain_probe` D | probe stale | the control asks that the unclamped path comes closer than the clamp's floor (min margin 390.5 m against 468.8 m) | 49 checks, 0 failed |
-| `_view3d_light_probe` | long, not red | legs A to X pass; L alone outlasts the 1 500 s limit; run it by legs | see STATUS |
+| `_view3d_light_probe` | long, not red | none: run it by legs (`--legs` takes lower-case letters, `a` always runs) | desktop, debug library: legs `bcdertmfskx` 64 checks, 0 failed, cut by a 1 700 s limit inside leg X; leg `l` alone 20 checks, 0 failed, 1 612 s. Tablet form on main: leg D B7 (coast) p95 7.00 against 4.00 (a failure; desktop green), not investigated |
 
 ## 4. Mutants (one literal each, restored in `finally`; the run is the check named in section 2)
 
