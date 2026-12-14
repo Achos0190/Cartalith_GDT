@@ -1134,6 +1134,22 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   as saved: on in `params::defaults`, off in `WorldParams::defaults` and for a save without the key. Measured in
   `cartalith-native/docs/evidence/mountain-belt-br3-2026-12-14/README.md`. Keys named: `tect.belt_folds` (hidden; on
   in the app, off in the parity defaults).
+- 2026-12-14 - **the causal belt pipeline's switch, `tect.belt_causal`, and its first stage (CB-0), built off
+  everywhere** (owner Rulings KK and KM; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11). Ruling KK asks for the belts
+  rebuilt in causal order behind one hidden switch, and Ruling KM O4 keeps it **off in `params::defaults` as well as
+  in `WorldParams::defaults` and for a save without the key** until CB-9 flips it after the owner's acceptance: a
+  world saved on a half-built pipeline would otherwise regenerate differently one milestone later. With it on, where
+  BR-2's zones are drawn:
+  - the relief stage reads them (`cartalith_terrain::orogen::apply_orogen_relief`, `gully_zone`): no gully term in
+    the fold belt, internal zone, retro wedge, foreland basin and arches, and no 400 m lift where a zone is drawn,
+    both ramped over 10 km (`ZONE_RAMP_KM`, a judgement), so BR-3's folds are not buried under the gully comb;
+  - the late breach takes every zone cell into its mask (the engine's `late_breach_cells`).
+
+  Without zones (Classic worlds, Ruling KF's shut gate) it does nothing. Measured in
+  `cartalith-native/docs/evidence/causal-belts-cb0-2026-12-14/README.md`: the switch-off arm bit-identical; with it
+  on, the folds read as ridges (B5 5/5, LB-B4 39/50) but too orderly (B1 1/5), closed basins in the belt 193 -> 24 at
+  3 200 km, and the planet's ridge worse at x4, where no folds replace the gullies. Keys named: `tect.belt_causal`
+  (hidden; off in the app and in the parity defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

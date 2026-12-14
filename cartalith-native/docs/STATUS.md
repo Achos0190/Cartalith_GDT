@@ -52,7 +52,8 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `volc.super_scalloped_rim` and `volc.maar_water_sites` (both hidden, the "Volcano leftovers" row, 2026-12-13).
   **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′, the only bar since Ruling IY item 5, 2026-12-06; see
   Terrain, geology and volcanoes),
-  and `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below).
+  `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below), and `tect.belt_causal` (hidden, Rulings KK and KM,
+  2026-12-14: off at both boundaries until CB-9; "Mountain belts, causal pipeline" below).
 - **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `lake_inflow_fill` (hidden, Ruling JN), `name_unnamed_kinds`.
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
@@ -1241,16 +1242,35 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
-### Mountain belts, causal pipeline: designed, not built (Ruling KK, 2026-12-14)
+### Mountain belts, causal pipeline: CB-0 built behind a switch that is off (Rulings KK and KM, 2026-12-14)
 
-- **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch. The design is written:
-  `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (eight stages and what each reads and writes; the seven map-sized
-  quantities in km; reduced belts in place of the shut-gate stamps; belt ends and the planet envelope; bars; the
-  re-baseline of Rulings IE to KI's height bars; milestones CB-0 to CB-9; early kills; owner decisions O1-O6).
-- **State.** Documents only. No code, no switch, no default and no golden changed: `tect.belt_causal` does not exist
-  yet (searched `cartalith-native/crates` for the name, 2026-12-14: no match). BR-2, BR-3 and LB-4 below are still
-  what the app draws. BR-4 stays parked on the local branch `br4-drainage`; it and BR-5 are replaced by this design.
-- **Next.** CB-0 and CB-1 (`OUTSTANDING_WORK.md`, the mountain-belt row).
+- **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch; the design is
+  `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
+  early kills, owner decisions O1-O6, answered by Ruling KM).
+- **The switch.** `tect.belt_causal` (hidden; `cartalith_engine::TectonicParams::belt_causal`): **off in
+  `params::defaults`, in `WorldParams::defaults` and for a save without the key** until CB-9 (Ruling KM O4), so no
+  world the app makes moves. Parameter count 197.
+- **CB-0, built.** With the switch on and BR-2's zones drawn (`Substrate::belt_rock`), the relief stage reads them
+  (`cartalith_terrain::orogen::apply_orogen_relief`, `gully_zone`, `ZONE_RAMP_KM`): no gully term in the fold belt,
+  internal zone, retro wedge, foreland basin and arches; no 400 m lift where a zone is drawn; both ramped over 10 km.
+  The late breach takes every zone cell into its mask (the engine's `late_breach_cells`). Measured
+  (`cartalith-native/docs/evidence/causal-belts-cb0-2026-12-14/README.md`; 3 200 km on five seeds, 800 km 123456,
+  the planet), f1 (the app) -> c0:
+  - the switch-off arm bit-identical to origin/main: `coast_detail` digests 18 of 18, `mrb_belts` heights 6 of 6;
+  - fold belt: B5 4/5 -> 5/5, B3 2/5 -> 3/5, B2 and B4 unchanged, LB-B4 27/52 -> 39/50 segments; **B1 coherence 4/5
+    -> 1/5** (the folds alone are more orderly than real belts);
+  - closed basins over 25 km^2 in the belt 193 -> 24 at 3 200 km (12345: 24 -> 2); one new 16 692 km^2 flat 3 m deep
+    over 4242's arches;
+  - land share within 0.0024, coast D within 0.006, B6 and B7 within 5 km and 1 m/km, generation 0.97-1.02 times f1's;
+    the belts 217-301 m lower on
+    average (the lift gone; CB-2 sets the height), the land away from them RMS 8-20 m;
+  - frames: at x4 and x16 the fold trains run as ridges where the comb crossed them; **the image is worse where no
+    folds replace the gullies**: the planet's ridge at x4 (smooth, its ribs gone), the 800 km fold-belt flank at x4,
+    31337's snowfield at x1 (fine relief in those zones 10-29 % less). Not bent; the two ways out are in the
+    README, section 4.
+  9 named mutants red. BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
+  `br4-drainage`; it and BR-5 are replaced by this design.
+- **Next.** CB-1 (`OUTSTANDING_WORK.md`, the mountain-belt row), then CB-2.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

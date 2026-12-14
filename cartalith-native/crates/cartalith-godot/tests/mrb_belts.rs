@@ -13,6 +13,8 @@
 //!   margin's tectonics and foreland column; every other arm holds it off, so each stays the world it was);
 //! - `f1`: `k1` with `tect.belt_folds` on (BR-3 and LB-3: the fold field over the belts; every other arm holds it
 //!   off);
+//! - `c0`: `f1` with `tect.belt_causal` on (the causal belt pipeline as far as it is built, owner Rulings KK and KM:
+//!   CB-0's relief stage reading the belt zones; every other arm holds it off, as `params::defaults` does until CB-9);
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
 //!   the orogen relief stage off, `+ns` runs no stream-power erosion (`b1+nr+ns`).
 //!
@@ -105,12 +107,14 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
         "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, false, false),
         "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, false),
         "k1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
-        "f1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
+        "f1" | "c0" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
         other => panic!("unknown arm {other:?}"),
     }
-    // BR-3 and LB-3's fold field (`tect.belt_folds`, on in `params::defaults`): only `f1` draws it, so every other arm
-    // stays the world it was measured as.
-    p.tect.belt_folds = arm.split('+').next() == Some("f1");
+    // BR-3 and LB-3's fold field (`tect.belt_folds`, on in `params::defaults`): only `f1` and `c0` draw it, so every
+    // other arm stays the world it was measured as.
+    p.tect.belt_folds = matches!(arm.split('+').next(), Some("f1" | "c0"));
+    // The causal belt pipeline (`tect.belt_causal`, off in `params::defaults` until CB-9): only `c0` runs it.
+    p.tect.belt_causal = arm.split('+').next() == Some("c0");
     for suffix in parts {
         match suffix {
             "nr" => p.tect.orogen_relief = false,
@@ -462,6 +466,10 @@ fn measure_multi_ridge_belts() {
                         std::fs::write(dir.join(format!("{stem}.zone.u8")), z).expect("dump zones");
                         std::fs::write(dir.join(format!("{stem}.btype.u8")), &ws.boundary_type).expect("dump margin types");
                     }
+                    // CB-0's closed-basin and lake counts (the parked BR-4 branch's `br4_measure.py`): the water
+                    // classification the lakes are read from (`cartalith_civ::build_water_bodies`: 0 land, 1 sea, 2 lake).
+                    let wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, p.world, Some(&ws.rainfall));
+                    std::fs::write(dir.join(format!("{stem}.water.u8")), &wb.classification).expect("dump water");
                     let frame = frame_of(&p);
                     let column_code = |xk: f64, yk: f64| -> u8 {
                         let c = cartalith_terrain::foreland::column_at(xk, yk, p.tect.seed);

@@ -385,11 +385,44 @@ pub struct OrogenInputs<'a> {
     /// gully point's spacing, turn and strength ([`GULLY_IRREGULAR`]) where
     /// [`MIN_LATTICE_CELLS`] clamps the first lattice. Inert where it does not.
     pub irregular: bool,
+    /// CB-0 of the causal belt pipeline (`WorldParams::tect.belt_causal`, owner Rulings KK and KM;
+    /// `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1, stage 7, and 11.7): the zones the belt drew, per cell
+    /// ([`crate::belt::Belt::zone`]), or `None` for the relief as it was before. With them the gully term is held off
+    /// every zone [`gully_zone`] rejects and the lift off every drawn zone, each ramped in over [`ZONE_RAMP_KM`], so
+    /// BR-3's folds are no longer buried under gullies that read no zone, fold or rock (Ruling KK's audit). A map with
+    /// no zone drawn (`zone::NONE` everywhere) gets exactly the relief it got before.
+    pub zone: Option<&'a [u8]>,
 }
+
+/// CB-0: whether a belt zone keeps the gully term ([`OrogenInputs::zone`]). Not in the fold-and-thrust belt, the
+/// internal zone, the retro wedge, the foreland basin or the basement arches (`MOUNTAIN_BELT_REALISM_STUDY.md`
+/// section 11.7, CB-0's row): those are folded or flat cover, whose ridges are the folds' (BR-3) and whose valleys
+/// the dissection cuts. Kept in the core, the plateau, the forearc and the trench (under the sea, so inert), and where
+/// no belt is drawn (`NONE`: island arcs, rifts and transforms keep their stamps and their gullies). Stage 7 of the
+/// design narrows it to a collision's crystalline core, or removes it, on CB-8's sheets (decision O5). Must never
+/// read anything but the zone code.
+#[must_use]
+pub fn gully_zone(z: u8) -> bool {
+    use crate::belt::zone::{BASEMENT_ARCHES, FOLD_BELT, FORELAND_BASIN, INTERNAL, RETRO};
+    !matches!(z, FOLD_BELT | INTERNAL | RETRO | FORELAND_BASIN | BASEMENT_ARCHES)
+}
+
+/// CB-0: the half-width, km, of the box blur (three passes) that ramps the gully term and the lift in and out at a
+/// zone edge ([`OrogenInputs::zone`]), so neither steps at a line: at full belt weight the gully term stands some
+/// 1 500 m either side of the swell ([`OrogenTuning::gully_amp_m`] peak to trough), and a step that size across one
+/// 1.6 km cell (a 3 200 km map at 2 048 cells) would draw a scarp along every core edge. 10: half the first gully
+/// octave's spacing ([`OrogenTuning::wavelength_km`]), so the ramp spans about one main valley. A labelled judgement,
+/// not a measurement.
+pub const ZONE_RAMP_KM: f64 = 10.0;
 
 /// Adds the belt-localised gully relief to `field` (see the module doc).
 /// Returns the belt weight it used (all zeros when the world has no belt),
 /// so the caller's dissection pass works on exactly the same belt.
+///
+/// With [`OrogenInputs::zone`] (CB-0, `tect.belt_causal`), the lift is held off
+/// every drawn belt zone and the gullies off the zones [`gully_zone`] rejects;
+/// the belt weight returned is unchanged, so the dissection still runs over the
+/// whole belt.
 ///
 /// # Panics
 /// If `t` or `field` is not `gw * gh` long.
@@ -506,6 +539,25 @@ pub fn apply_orogen_relief(field: &mut [f32], inp: &OrogenInputs, tn: &OrogenTun
         swr += w * r[i] as f64;
     }
     let mean = if sw > 0.0 { swr / sw } else { 0.0 };
+    // CB-0 (`zone`): per cell, the weight of the lift (1 where no zone is drawn) and of the gully term (1 in a zone
+    // `gully_zone` keeps), each a 0/1 mask spread by [`ZONE_RAMP_KM`]'s blur. Without zones both are 1, and since a
+    // product with 1.0 is exact, the update below is the one before CB-0 bit for bit.
+    let zone_w = inp.zone.map(|z| {
+        assert!(z.len() == n, "orogen relief: zone is not {gw}x{gh}");
+        let rz = (ZONE_RAMP_KM / cell_km).round().max(0.0) as i64;
+        let ramp = |keep: fn(u8) -> bool| -> Vec<f32> {
+            let mut b: Vec<f32> = z.iter().map(|&v| f32::from(u8::from(keep(v)))).collect();
+            if rz > 0 {
+                let mut tmp = vec![0f32; n];
+                for _ in 0..3 {
+                    crate::box_h(&b, &mut tmp, gw, gh, rz, inp.world);
+                    crate::box_v(&tmp, &mut b, gw, gh, rz);
+                }
+            }
+            b
+        };
+        (ramp(|v| v == crate::belt::zone::NONE), ramp(gully_zone))
+    });
     // Per cell: sea untouched (the `h0 < sea` early-out is also what the coast
     // ramp gives, `g = 0` below sea -- a mutation check found the two
     // equivalent, so the early-out is a statement of intent, not a second
@@ -518,7 +570,8 @@ pub fn apply_orogen_relief(field: &mut [f32], inp: &OrogenInputs, tn: &OrogenTun
             return;
         }
         let g = smoothstep(0.0, 1.0, (h0 - inp.sea) / ramp);
-        let d = m[i] as f64 * g * (lift + (r[i] as f64 - mean));
+        let (wl, wg) = zone_w.as_ref().map_or((1.0, 1.0), |(l, gz)| (l[i] as f64, gz[i] as f64));
+        let d = m[i] as f64 * g * (lift * wl + (r[i] as f64 - mean) * wg);
         *h = (h0 + d).max(floor.min(h0)) as f32;
     });
     m
@@ -900,7 +953,7 @@ mod tests {
     fn inputs(gw: usize, gh: usize, t: &[f32]) -> OrogenInputs<'_> {
         // 720 km over 96 cells: 7.5 km cells, so the 30 km belt blur is a
         // radius of 4 cells and the belt ends well inside the land.
-        OrogenInputs { gw, gh, world: false, seed: 5, map_width_km: 720.0, peak_m: 4000.0, sea: 0.42, t, irregular: false }
+        OrogenInputs { gw, gh, world: false, seed: 5, map_width_km: 720.0, peak_m: 4000.0, sea: 0.42, t, irregular: false, zone: None }
     }
 
     /// Protects: the belt is where `t` is, spread by the blur radius and no
@@ -969,7 +1022,7 @@ mod tests {
         // design, across the regional slope, so only the first is aligned
         // with it.
         let tn = OrogenTuning { gully_h: 8.0, ..OrogenTuning::default() };
-        let inp = OrogenInputs { gw, gh, world: false, seed: 9, map_width_km: 192.0, peak_m: 4000.0, sea: 0.42, t: &t, irregular: false };
+        let inp = OrogenInputs { gw, gh, world: false, seed: 9, map_width_km: 192.0, peak_m: 4000.0, sea: 0.42, t: &t, irregular: false, zone: None };
         let mut on = field0.clone();
         apply_orogen_relief(&mut on, &inp, &tn);
         // The control: the same belt and lift, no gullies; the difference is
@@ -1005,13 +1058,51 @@ mod tests {
         assert!(plateau / 16.0 < 0.05 * dx / 24.0, "the plateau carries gullies: {plateau} vs flanks {dx}");
     }
 
+    /// Protects: CB-0's zones (`OrogenInputs::zone`, `tect.belt_causal`, owner Rulings KK and KM), on the flank
+    /// fixture of `gullies_run_down_the_belt_flanks` (192 km over 96 cells, 2 km cells, a horizontal uplift line):
+    /// (a) a zone map that draws no zone gives the relief without zones bit for bit (the switch moves no map whose belt
+    /// is not drawn in zones); (b) with the west half fold belt and the east half core, the fold belt beyond the ramp's
+    /// reach is untouched (no gully, no lift) and the core beyond it is the relief with the lift at 0 (gullies kept,
+    /// lift dropped), bit for bit; (c) next to the zone edge the ramp has begun: the fold side carries some gully term
+    /// and the core side not yet all of it. The ramp is 10 km / 2 km = 5 cells a pass, three passes, so columns under 33
+    /// and from 63 are beyond it. MUTATIONS: `FOLD_BELT` dropped from `gully_zone`'s list turns (b)'s fold side red;
+    /// `lift * wl` as `lift` turns (b)'s core side red; `ZONE_RAMP_KM` 0.0 (a step at the edge) turns (c) red.
+    #[test]
+    fn zones_hold_the_gullies_and_the_lift_off_the_fold_belt() {
+        use crate::belt::zone::{CORE, FOLD_BELT, NONE};
+        let (gw, gh) = (96usize, 96usize);
+        let field0 = vec![0.45f32; gw * gh];
+        let t: Vec<f32> = (0..gw * gh).map(|i| if i / gw == 48 { 1.0 } else { 0.0 }).collect();
+        let tn = OrogenTuning::default();
+        let run = |zone: Option<&[u8]>, tn: &OrogenTuning| {
+            let mut f = field0.clone();
+            let inp = OrogenInputs { gw, gh, world: false, seed: 9, map_width_km: 192.0, peak_m: 4000.0, sea: 0.42, t: &t, irregular: false, zone };
+            apply_orogen_relief(&mut f, &inp, tn);
+            f
+        };
+        let before = run(None, &tn);
+        assert!(before != field0, "the fixture carries relief");
+        assert!(run(Some(&vec![NONE; gw * gh]), &tn) == before, "(a) no zone drawn: the relief before CB-0");
+        let zone: Vec<u8> = (0..gw * gh).map(|i| if i % gw < 48 { FOLD_BELT } else { CORE }).collect();
+        let on = run(Some(&zone), &tn);
+        let no_lift = run(None, &OrogenTuning { lift_m: 0.0, ..tn });
+        // The bits of columns `xs` of a field, every row.
+        let cols = |f: &[f32], xs: std::ops::Range<usize>| -> Vec<u32> {
+            (0..gh).flat_map(|y| xs.clone().map(move |x| y * gw + x)).map(|i| f[i].to_bits()).collect()
+        };
+        assert!(cols(&on, 0..30) == cols(&field0, 0..30), "(b) the fold belt keeps no gully and no lift");
+        assert!(cols(&on, 66..96) == cols(&no_lift, 66..96), "(b) the core keeps its gullies without the lift");
+        assert!(cols(&on, 47..48) != cols(&field0, 47..48), "(c) the ramp brings some gully term into the fold belt's edge");
+        assert!(cols(&on, 48..49) != cols(&no_lift, 48..49), "(c) the core's edge has not yet all of it");
+    }
+
     /// The gully term's grid-scale alternation: sum |second difference| / sum |first difference| along x, over the
     /// belt cells of a horizontal uplift line on a `gw x gw` grid of `km` kilometres (the gully term alone: the field
     /// with gullies minus the same with `gully_amp_m` 0). Alternate columns read near 2, a resolved stripe well under 1.
     fn gully_alternation(gw: usize, km: f64) -> f64 {
         let field0 = vec![0.45f32; gw * gw];
         let t: Vec<f32> = (0..gw * gw).map(|i| if i / gw == gw / 2 { 1.0 } else { 0.0 }).collect();
-        let inp = OrogenInputs { gw, gh: gw, world: false, seed: 9, map_width_km: km, peak_m: 4000.0, sea: 0.42, t: &t, irregular: false };
+        let inp = OrogenInputs { gw, gh: gw, world: false, seed: 9, map_width_km: km, peak_m: 4000.0, sea: 0.42, t: &t, irregular: false, zone: None };
         let tn = OrogenTuning { gully_h: 8.0, ..OrogenTuning::default() };
         let (mut on, mut off) = (field0.clone(), field0);
         let m = apply_orogen_relief(&mut on, &inp, &tn);
@@ -1056,7 +1147,7 @@ mod tests {
     fn gully_spacing(gw: usize, km: f64, irregular: bool) -> (f64, f64, Vec<f32>) {
         let field0 = vec![0.45f32; gw * gw];
         let t: Vec<f32> = (0..gw * gw).map(|i| if i / gw == gw / 2 { 1.0 } else { 0.0 }).collect();
-        let inp = OrogenInputs { gw, gh: gw, world: false, seed: 9, map_width_km: km, peak_m: 4000.0, sea: 0.42, t: &t, irregular };
+        let inp = OrogenInputs { gw, gh: gw, world: false, seed: 9, map_width_km: km, peak_m: 4000.0, sea: 0.42, t: &t, irregular, zone: None };
         let tn = OrogenTuning::default();
         let mut on = field0;
         let m = apply_orogen_relief(&mut on, &inp, &tn);

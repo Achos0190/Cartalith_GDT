@@ -1,0 +1,7 @@
+region3200_s12345 (box 13 cells): f1: gully off 389 m (209327), gully kept 677 m (86385) | c0: gully off 324 m (210560), gully kept 646 m (86315)
+region3200_s31337 (box 13 cells): f1: gully off 394 m (313155), gully kept 864 m (165370) | c0: gully off 353 m (313775), gully kept 840 m (165346)
+region3200_s4242 (box 13 cells): f1: gully off 509 m (325069), gully kept 452 m (61504) | c0: gully off 413 m (331413), gully kept 435 m (61500)
+region3200_s71077345 (box 13 cells): f1: gully off 379 m (233150), gully kept 627 m (262768) | c0: gully off 337 m (233144), gully kept 603 m (264039)
+region3200_s810621 (box 13 cells): f1: gully off 328 m (284125), gully kept 553 m (53040) | c0: gully off 260 m (284632), gully kept 542 m (53025)
+region800_s123456 (box 51 cells): f1: gully off 520 m (308424), gully kept 473 m (150218) | c0: gully off 441 m (307621), gully kept 447 m (150208)
+world40k_s12345 (box 3 cells): f1: gully off 171 m (29971), gully kept 369 m (10772) | c0: gully off 121 m (29971), gully kept 363 m (10770)

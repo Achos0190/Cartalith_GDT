@@ -1513,6 +1513,9 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.tect.belt_zones = false;
     // And BR-3 and LB-3 (2026-12-14): a save without the key drew its belts without folds.
     expect.tect.belt_folds = false;
+    // And the causal belt pipeline (Rulings KK and KM, 2026-12-14): a save without the key built its belts as stacked
+    // effects.
+    expect.tect.belt_causal = false;
     // And Ruling CO item 2: a save without the key had the 4-cell gully law.
     expect.volc.gully_by_kind = false;
     // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.
@@ -1733,6 +1736,10 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     // asserted directly: the mutant `default_off` in the KF evidence's `tools/mutants.py`.
     assert!(app.tect.belt_zones && !parity.tect.belt_zones, "BR-2's belts in km for new World Structure worlds, Ruling KF (2026-12-13)");
     assert!(app.tect.belt_folds && !parity.tect.belt_folds, "BR-3's fold field for new worlds (2026-12-14)");
+    // Not a divergence yet, and asserted so it cannot become one early: the causal belt pipeline stays off at both
+    // boundaries until CB-9 turns it on once (Ruling KM, O4). MUTATION: `p.tect.belt_causal = true` in
+    // `params::defaults` turns this red.
+    assert!(!app.tect.belt_causal && !parity.tect.belt_causal, "the causal belt pipeline is off for new worlds until CB-9 (Ruling KM, 2026-12-14)");
     // The streak spike's two ablations are NOT divergences: off at both
     // boundaries (`StreakSpikeParams`). Literals, not `Default`.
     assert_eq!(app.streak, cartalith_engine::StreakSpikeParams { skip_light_pass: false, skip_channel_carve: false });

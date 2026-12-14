@@ -1,0 +1,34 @@
+
+running 1 test
+COAST region800 s12345 k1: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 4808 ms
+COAST region800 s12345 f1: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 5196 ms
+COAST region800 s12345 c0: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 4432 ms
+COAST region800 s4242 k1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 4529 ms
+COAST region800 s4242 f1: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 4519 ms
+COAST region800 s4242 c0: land 0.3017, height digest 0x1fcedfdce427ff4c | generate 4439 ms
+COAST region800 s71077345 k1: land 0.3013, height digest 0x13cf259146ce8751 | generate 4879 ms
+COAST region800 s71077345 f1: land 0.3013, height digest 0x13cf259146ce8751 | generate 5804 ms
+COAST region800 s71077345 c0: land 0.3013, height digest 0x13cf259146ce8751 | generate 4205 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0x5e683fd1dea250d2 | generate 4465 ms
+COAST region3200 s12345 f1: land 0.3045, height digest 0x3ea38c35b77cb60a | generate 4629 ms
+COAST region3200 s12345 c0: land 0.3043, height digest 0x9fccfb0e6383d229 | generate 6138 ms
+test measure_coast_detail has been running for over 60 seconds
+COAST region3200 s4242 k1: land 0.3035, height digest 0x1b4e293429fee79f | generate 19902 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0xc85f7afd170556c1 | generate 41218 ms
+COAST region3200 s4242 c0: land 0.3059, height digest 0x6dc47a08b1296598 | generate 15641 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0xa85dc6d95b0653e8 | generate 9297 ms
+COAST region3200 s71077345 f1: land 0.3034, height digest 0xb30b6e84fbdc61a2 | generate 11763 ms
+COAST region3200 s71077345 c0: land 0.3032, height digest 0x1436d664e2853424 | generate 7068 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0xaacaab4da73a1779 | generate 8185 ms
+COAST world40k s12345 f1: land 0.3006, height digest 0xaacaab4da73a1779 | generate 10110 ms
+COAST world40k s12345 c0: land 0.3006, height digest 0x0cac85daf7cb1641 | generate 15052 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0xa6e0ed85c4521825 | generate 9056 ms
+COAST world40k s4242 f1: land 0.3013, height digest 0xa6e0ed85c4521825 | generate 7185 ms
+COAST world40k s4242 c0: land 0.3015, height digest 0x7b0af9b6dcf41381 | generate 6093 ms
+COAST world40k s71077345 k1: land 0.3005, height digest 0xa82dd3461de5f701 | generate 4945 ms
+COAST world40k s71077345 f1: land 0.3005, height digest 0xa82dd3461de5f701 | generate 4724 ms
+COAST world40k s71077345 c0: land 0.3005, height digest 0xd6b1a0c911d63da1 | generate 4859 ms
+test measure_coast_detail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 235.34s
+

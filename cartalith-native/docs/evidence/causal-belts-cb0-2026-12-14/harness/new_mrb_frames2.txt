@@ -1,0 +1,38 @@
+
+running 1 test
+MRB region3200 s31337 f1: trace digest 0x5d164abef8f09d6d
+KF region3200 s31337 f1: collision 523 km, belt width 253 km (0.08 of the window), gate on
+MRB region3200 s31337 f1: plates 3 present, 3 margins (0.46 per million km^2) | margin cells: collision 0.090, subduction 0.324, arc 0.510, rift 0.000, transform 0.075
+MRB region3200 s31337 f1: trace skeleton 3650 cells, 1 junctions, 4 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 15.4 ms (13.0..15.7)
+MRB region3200 s31337 f1: stamp 327 ms (324..333)
+MRB region3200 s31337 f1: raw orogeny digest 0xa226eacdf02596c5
+MRB region3200 s31337 f1: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region3200 s31337 f1: terrain land 0.302, land m p10 72 p50 726 p90 5395 p99 6753 max 10889 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7763 ms
+MRB region3200 s31337 c0: trace digest 0x5d164abef8f09d6d
+KF region3200 s31337 c0: collision 523 km, belt width 253 km (0.08 of the window), gate on
+MRB region3200 s31337 c0: plates 3 present, 3 margins (0.46 per million km^2) | margin cells: collision 0.090, subduction 0.324, arc 0.510, rift 0.000, transform 0.075
+MRB region3200 s31337 c0: trace skeleton 3650 cells, 1 junctions, 4 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 10.2 ms (9.7..15.0)
+MRB region3200 s31337 c0: stamp 203 ms (202..312)
+MRB region3200 s31337 c0: raw orogeny digest 0xa226eacdf02596c5
+MRB region3200 s31337 c0: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region3200 s31337 c0: terrain land 0.302, land m p10 70 p50 716 p90 5003 p99 6364 max 10884 | vs first arm RMS 318.5 m, 0.581 of cells moved | generate 7163 ms
+MRB region3200 s810621 f1: trace digest 0x28cb7fe4ac247b24
+KF region3200 s810621 f1: collision 2122 km, belt width 411 km (0.13 of the window), gate on
+MRB region3200 s810621 f1: plates 2 present, 1 margins (0.15 per million km^2) | margin cells: collision 0.503, subduction 0.042, arc 0.455, rift 0.000, transform 0.000
+MRB region3200 s810621 f1: trace skeleton 2568 cells, 0 junctions, 1 polylines, 0.88 points/cell, 1 collision margins, longest 4097.6 km | trace 22.3 ms (14.3..24.6)
+MRB region3200 s810621 f1: stamp 371 ms (324..379)
+MRB region3200 s810621 f1: raw orogeny digest 0xb32fdafd0bb46d9a
+MRB region3200 s810621 f1: belt 226 stations, >=2 crests 1.00, >=3 0.12, >=4 0.00, mean crest spacing 18.2 cells (28 km)
+MRB region3200 s810621 f1: terrain land 0.305, land m p10 68 p50 414 p90 4532 p99 6106 max 6835 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 5230 ms
+MRB region3200 s810621 c0: trace digest 0x28cb7fe4ac247b24
+KF region3200 s810621 c0: collision 2122 km, belt width 411 km (0.13 of the window), gate on
+MRB region3200 s810621 c0: plates 2 present, 1 margins (0.15 per million km^2) | margin cells: collision 0.503, subduction 0.042, arc 0.455, rift 0.000, transform 0.000
+MRB region3200 s810621 c0: trace skeleton 2568 cells, 0 junctions, 1 polylines, 0.88 points/cell, 1 collision margins, longest 4097.6 km | trace 18.6 ms (17.4..22.8)
+MRB region3200 s810621 c0: stamp 258 ms (221..324)
+MRB region3200 s810621 c0: raw orogeny digest 0xb32fdafd0bb46d9a
+MRB region3200 s810621 c0: belt 226 stations, >=2 crests 1.00, >=3 0.12, >=4 0.00, mean crest spacing 18.2 cells (28 km)
+MRB region3200 s810621 c0: terrain land 0.304, land m p10 66 p50 412 p90 4163 p99 5727 max 6503 | vs first arm RMS 264.3 m, 0.504 of cells moved | generate 5635 ms
+test measure_multi_ridge_belts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 39.12s
+

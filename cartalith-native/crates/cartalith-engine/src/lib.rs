@@ -362,6 +362,20 @@ pub struct TectonicParams {
     /// hidden key: **`false` here**, `true` in `cartalith-godot`'s
     /// `params::defaults`, `false` when a save lacks it. `DECISIONS.md` §7p.
     pub belt_folds: bool,
+    /// **The causal mountain-belt pipeline** (owner Rulings KK and KM,
+    /// 2026-12-14; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11): one switch for
+    /// milestones CB-0 to CB-9, each landing behind it. Built so far, CB-0:
+    /// where [`Self::belt_zones`] draws a belt, the orogen relief stage reads
+    /// its zones (`cartalith_terrain::orogen::OrogenInputs::zone`: no gullies
+    /// in the fold belt, internal zone, retro wedge, foreland basin or
+    /// basement arches; no lift on any drawn zone), and the late breach
+    /// (`orogen::breach_belt_pits`) reaches every zone cell, not only the
+    /// dissected belt. A hidden key: **`false` here, and `false` in
+    /// `cartalith-godot`'s `params::defaults` too until CB-9** (Ruling KM, O4:
+    /// one switch-on at the end, so no world is saved on a half-built
+    /// pipeline); `false` when a save lacks it. Measured only through harness
+    /// arms until then. `DECISIONS.md` §7p.
+    pub belt_causal: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -2298,6 +2312,9 @@ impl WorldParams {
                 belt_zones: false,
                 // BR-3 and LB-3 (the fold field); on at the app boundary.
                 belt_folds: false,
+                // The causal belt pipeline (Rulings KK, KM); off at the app
+                // boundary too until CB-9.
+                belt_causal: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -4052,6 +4069,19 @@ fn orogen_dissect(
     }
 }
 
+/// The cells the late breach (`orogen::breach_belt_pits`, at the end of [`generate_terrain_inner`]) may lower, or
+/// where it must fill raise: 1 for the dissected belt (belt weight at or over `pin`, every cell
+/// [`orogen_dissect`] did not pin), 0 elsewhere. With `zone` (CB-0, `tect.belt_causal`; owner Rulings KK and KM,
+/// `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1 and 11.7) also every cell a belt zone covers: the BR-4 ablation
+/// found the closed basins left in the belts sit in the fold belt, outside the belt weight's reach (`RESUME.md` of the
+/// parked branch, section 7.3). Must never drop a cell the belt weight puts in, so the switch-off mask is the old one.
+fn late_breach_cells(belt: &[f32], pin: f32, zone: Option<&[u8]>) -> Vec<u8> {
+    belt.iter()
+        .enumerate()
+        .map(|(i, &b)| u8::from(b >= pin || zone.is_some_and(|z| z[i] != cartalith_terrain::belt::zone::NONE)))
+        .collect()
+}
+
 /// `generate_terrain`'s body, with one test-only escape hatch:
 /// `force_precarve_flow` restores the reference's own literal call order
 /// (the pre-carve `computeFlow(true)` that the carve path never reads --
@@ -4219,6 +4249,10 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             p.sea_level
         };
         let tune = cartalith_terrain::orogen::OrogenTuning::default();
+        // CB-0 (`tect.belt_causal`, Rulings KK and KM): the zones the belt drew, where one was drawn (`belt_rock` is
+        // `None` on Classic worlds, without a planet frame and where Ruling KF's gate kept the stamps). Off, `None`,
+        // and the relief and the breach below are as before by control flow.
+        let causal_zone = belt_rock.as_ref().filter(|_| p.tect.belt_causal).map(|(zone, _, _)| zone.as_slice());
         let belt = cartalith_terrain::orogen::apply_orogen_relief(
             &mut field,
             &cartalith_terrain::orogen::OrogenInputs {
@@ -4231,13 +4265,12 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
                 sea: sea0,
                 t: &t,
                 irregular: p.tect.orogen_gully_irregular,
+                zone: causal_zone,
             },
             &tune,
         );
         orogen_dissect(&mut field, &belt, gw, gh, world, sea0, p.peak_m, &tune);
-        // The cells the late breach below may lower (or, where it must fill,
-        // raise): the dissected belt (everything the pass did not pin).
-        orogen_belt = Some(belt.iter().map(|&b| u8::from(b >= tune.dissect_pin_below)).collect());
+        orogen_belt = Some(late_breach_cells(&belt, tune.dissect_pin_below, causal_zone));
         if p.hypsometry_earth {
             belt_weight = Some(belt);
         }
@@ -5283,7 +5316,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // basins at x4-x16); the breach notches the sill instead and fills only
     // what it must (below-sea floors, the part of a hollow deeper than the
     // notch cap). Off (`tect.orogen_relief` false: the parity path),
-    // `orogen_belt` is `None`.
+    // `orogen_belt` is `None`. Under CB-0 (`tect.belt_causal`) the mask also
+    // takes every belt zone cell ([`late_breach_cells`]).
     if let Some(belt) = orogen_belt {
         use cartalith_terrain::edifice_pits::{flank_mask_from_volcanic_field, FLANK_CALDERA, FLANK_FLANK, FLANK_NONE};
         let flank = flank_mask_from_volcanic_field(&volcanic_field, gw, gh);
@@ -5902,6 +5936,55 @@ mod tests {
                 .count()
         };
         assert!(shale(&a) == 0 && shale(&b) >= 100, "synclines floored with shale: {} without folds, {} with", shale(&a), shale(&b));
+    }
+
+    /// Protects: CB-0's switch (`TectonicParams::belt_causal`, owner Rulings KK and KM; `MOUNTAIN_BELT_REALISM_STUDY.md`
+    /// section 11.7) reaches generation through the orogen relief stage and moves only maps whose belts are drawn in
+    /// zones. Off in the parity defaults (a literal). On: a Classic world (no zones) and a 3 200 km window with the
+    /// relief stage off are bit-identical to off (identity by control flow); a 3 200 km window with its belts drawn and
+    /// the relief on moves, and its drawn zones' land stands lower on average by at least 40 m, the lift gone (400 m at
+    /// full belt weight; the breach alone moves a mean by metres). And the late breach's mask takes the zones
+    /// ([`late_breach_cells`]): a zone cell the belt weight leaves out is in, and without zones the mask is the old one.
+    /// MUTATIONS: dropping `.filter(|_| p.tect.belt_causal)` from `causal_zone` takes the causal path with the switch off
+    /// too, so on and off agree and this goes red; `zone: causal_zone` as `zone: None` leaves the lift and the mean;
+    /// `z[i] != ..::NONE` as `z[i] == 255` (no zone code) in `late_breach_cells` leaves the zone cell out.
+    #[test]
+    fn belt_causal_moves_only_belts_drawn_in_zones() {
+        use cartalith_terrain::belt::zone;
+        assert!(!WorldParams::defaults(16, 16, 1).tect.belt_causal, "the parity baseline has no causal pipeline");
+        let mut classic = WorldParams::defaults(160, 102, 12_345);
+        classic.map_width_km = 3200.0;
+        classic.tect.orogen_relief = true;
+        let mut on = classic.clone();
+        on.tect.belt_causal = true;
+        assert!(generate_terrain(&classic).field == generate_terrain(&on).field, "a Classic world draws no zones");
+
+        let window = |relief: bool, causal: bool| {
+            let mut p = WorldParams::defaults(160, 102, 12_345);
+            p.map_width_km = 3200.0;
+            p.world_structure.enabled = true;
+            apply_world_structure_derivation(&mut p);
+            p.tect.planet_window = true;
+            p.tect.belt_zones = true;
+            p.tect.orogen_relief = relief;
+            p.tect.belt_causal = causal;
+            (generate_terrain(&p), p)
+        };
+        assert!(window(false, false).0.field == window(false, true).0.field, "no relief stage, nothing reads the zones");
+        let ((a, p), (b, _)) = (window(true, false), window(true, true));
+        assert!(a.field != b.field, "a window with its belts drawn moves");
+        let z = belt_zone_map(&p).expect("a 3 200 km window draws its belts (Ruling KF)");
+        let mpu = p.peak_m / (1.0 - a.sea_level);
+        let drawn: Vec<usize> = (0..z.len()).filter(|&i| z[i] != zone::NONE && f64::from(a.field[i]) > a.sea_level).collect();
+        assert!(drawn.len() >= 100, "the window holds belt land: {} cells", drawn.len());
+        let drop = drawn.iter().map(|&i| f64::from(a.field[i] - b.field[i]) * mpu).sum::<f64>() / drawn.len() as f64;
+        println!("CB-0: drawn-zone land falls by {drop:.1} m on average over {} cells", drawn.len());
+        assert!(drop >= 40.0, "the lift is off the drawn zones: their land falls by {drop:.1} m on average");
+
+        let belt = [0.0f32, 0.01, 0.5, 0.5];
+        let zones = [zone::FOLD_BELT, zone::NONE, zone::NONE, zone::CORE];
+        assert_eq!(late_breach_cells(&belt, 0.02, None), vec![0, 0, 1, 1], "without zones, the dissected belt alone");
+        assert_eq!(late_breach_cells(&belt, 0.02, Some(&zones)), vec![1, 0, 1, 1], "with them, every zone cell too");
     }
 
     /// Protects: LB-4 (owner Ruling KE LD5) reaches generation. On a 3 200 km window with BR-2's belts drawn and the

@@ -1,0 +1,7 @@
+region3200_s12345: land 0.3045 -> 0.3043 (-0.0002, B13a pass) | drawn zones: RMS 432.9 m, mean -216.7 m, moved >1 m 0.973 of 295712 cells | no belt: RMS 9.9 m, mean +3.6 m, moved >1 m 0.954 of 521819 cells
+region3200_s31337: land 0.3016 -> 0.3018 (+0.0002, B13a pass) | drawn zones: RMS 414.2 m, mean -225.2 m, moved >1 m 0.923 of 478525 cells | no belt: RMS 18.8 m, mean +5.9 m, moved >1 m 0.783 of 331230 cells
+region3200_s4242: land 0.3035 -> 0.3059 (+0.0024, B13a pass) | drawn zones: RMS 532.8 m, mean -242.2 m, moved >1 m 0.909 of 386573 cells | no belt: RMS 8.6 m, mean +1.3 m, moved >1 m 0.520 of 428287 cells
+region3200_s71077345: land 0.3034 -> 0.3032 (-0.0002, B13a pass) | drawn zones: RMS 408.7 m, mean -256.7 m, moved >1 m 0.992 of 495918 cells | no belt: RMS 9.4 m, mean +3.6 m, moved >1 m 0.994 of 318594 cells
+region3200_s810621: land 0.3047 -> 0.3037 (-0.0010, B13a pass) | drawn zones: RMS 410.9 m, mean -252.8 m, moved >1 m 0.969 of 337165 cells | no belt: RMS 8.3 m, mean +2.5 m, moved >1 m 0.873 of 480805 cells
+region800_s123456: land 0.3043 -> 0.3040 (-0.0003, B13a pass) | drawn zones: RMS 425.9 m, mean -300.7 m, moved >1 m 0.989 of 458642 cells | no belt: RMS 19.8 m, mean -0.0 m, moved >1 m 0.082 of 358272 cells
+world40k_s12345: land 0.3006 -> 0.3006 (+0.0000, B13a pass) | drawn zones: RMS 313.3 m, mean -182.0 m, moved >1 m 0.949 of 40743 cells | no belt: RMS 8.3 m, mean -0.1 m, moved >1 m 0.043 of 589700 cells

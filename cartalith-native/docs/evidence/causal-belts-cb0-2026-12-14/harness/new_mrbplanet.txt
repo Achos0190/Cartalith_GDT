@@ -1,0 +1,20 @@
+
+running 1 test
+MRB world40k s12345 f1: trace digest 0xdde046faf16b3017
+MRB world40k s12345 f1: plates 16 present, 39 margins (0.05 per million km^2) | margin cells: collision 0.119, subduction 0.132, arc 0.089, rift 0.332, transform 0.328
+MRB world40k s12345 f1: trace skeleton 11836 cells, 31 junctions, 57 polylines, 0.98 points/cell, 6 collision margins, longest 8000.9 km | trace 37.6 ms (37.0..43.1)
+MRB world40k s12345 f1: stamp 842 ms (788..957)
+MRB world40k s12345 f1: raw orogeny digest 0xafcf8fbdf8fda511
+MRB world40k s12345 f1: belt 130 stations, >=2 crests 0.96, >=3 0.35, >=4 0.05, mean crest spacing 21.9 cells (429 km)
+MRB world40k s12345 f1: terrain land 0.301, land m p10 126 p50 528 p90 1609 p99 6189 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6312 ms
+MRB world40k s12345 c0: trace digest 0xdde046faf16b3017
+MRB world40k s12345 c0: plates 16 present, 39 margins (0.05 per million km^2) | margin cells: collision 0.119, subduction 0.132, arc 0.089, rift 0.332, transform 0.328
+MRB world40k s12345 c0: trace skeleton 11836 cells, 31 junctions, 57 polylines, 0.98 points/cell, 6 collision margins, longest 8000.9 km | trace 28.4 ms (26.8..28.9)
+MRB world40k s12345 c0: stamp 801 ms (800..816)
+MRB world40k s12345 c0: raw orogeny digest 0xafcf8fbdf8fda511
+MRB world40k s12345 c0: belt 130 stations, >=2 crests 0.96, >=3 0.35, >=4 0.05, mean crest spacing 21.9 cells (429 km)
+MRB world40k s12345 c0: terrain land 0.301, land m p10 125 p50 528 p90 1605 p99 5851 max 11055 | vs first arm RMS 80.0 m, 0.409 of cells moved | generate 6474 ms
+test measure_multi_ridge_belts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 34.60s
+

@@ -33,7 +33,8 @@ const SEEDS: [i32; 5] = [12345, 31337, 4242, 810621, 71077345];
 /// `mrb_belts.rs`' `world_params`, restated: the app's `params::defaults()`, the Earth-like archetype, CPU only, the
 /// peak resolved. `b1` holds `tect.planet_window` off (the world before BR-1), `w1` on; both hold `tect.belt_zones`
 /// off (the worlds they were measured as), and `k1` is `w1` with it on (BR-2, Rulings KC D2 and KE); `f1` is `k1` with
-/// `tect.belt_folds` on (BR-3 and LB-3), which every other arm holds off.
+/// `tect.belt_folds` on (BR-3 and LB-3), which every other arm holds off; `c0` is `f1` with `tect.belt_causal` on (the
+/// causal belt pipeline, Rulings KK and KM), which every other arm holds off, as `params::defaults` does until CB-9.
 fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str) -> WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
@@ -49,11 +50,13 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
         "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, false, false),
         "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, false),
         "k1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
-        "f1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
+        "f1" | "c0" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
         other => panic!("unknown arm {other:?}"),
     }
-    // BR-3 and LB-3's fold field: only `f1` (`k1` with `tect.belt_folds` on) draws it.
-    p.tect.belt_folds = arm == "f1";
+    // BR-3 and LB-3's fold field: only `f1` (`k1` with `tect.belt_folds` on) and `c0` draw it.
+    p.tect.belt_folds = matches!(arm, "f1" | "c0");
+    // The causal belt pipeline: only `c0`.
+    p.tect.belt_causal = arm == "c0";
     cartalith_engine::resolve_peak(&mut p);
     p
 }
