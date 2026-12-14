@@ -563,6 +563,11 @@ var _phone_height_box: Control
 var _phone_height: Dictionary = {}
 ## 3D-4's phone LIGHT slider, in the same 3D section (`View3D._build_light_row()` says its home here is MAP).
 var _phone_light: Dictionary = {}
+## The phone's "Map sun" button under the LIGHT slider (greyed while no azimuth is stored), or null.
+var _phone_map_sun: Button
+## The share of the row's slack the phone's HEIGHT and LIGHT tracks take against their label's 1 (a labelled judgement:
+## the label is a word, the track is the control, and at 4 the LIGHT track is about 150 dp wide on a 412 dp sheet).
+const PHONE_3D_TRACK_STRETCH := 4.0
 var _phone_app_bar: PanelContainer  ## Held so a probe can measure it and so
 	## `phone_content_insets()` reads its real height rather than recomputing it.
 var _phone_gesture_inset: Control
@@ -8006,6 +8011,9 @@ func _build_phone_shell() -> void:
 	## A method callable connected once: a remount rebuilds the chip, not this connection (`_ms1swap_probe` counts it).
 	if not phone_insets_changed.is_connected(_place_phone_undo_chip):
 		phone_insets_changed.connect(_place_phone_undo_chip)
+	## The gap shrinks and grows with the sheet's detent: the chip is shown only while it fits (`_phone_undo_fits`).
+	if not _phone_content_gap.resized.is_connected(_refresh_phone_undo_chip):
+		_phone_content_gap.resized.connect(_refresh_phone_undo_chip)
 	_place_phone_undo_chip()
 
 	## §6.2's sim strip. In `_phone_content_gap` for the undo chip's reason --
@@ -9677,7 +9685,7 @@ func _sync_dom_rows(on: bool) -> void:
 	if on:
 		_ensure_dom_rows()
 	if _phone_dom_journeys_row != null:
-		_phone_dom_journeys_row.visible = on and _active_domain == "civilization"
+		_phone_dom_journeys_row.get_parent().visible = on and _active_domain == "civilization"
 
 ## MS-3: builds, once, the row that sits above the dock's pieces inside `_phone_dom_host` and moves it to the
 ## front (`reparent()` appended the dock's pieces first). A plain `DccWidgets.action()` button, so
@@ -9688,12 +9696,24 @@ func _sync_dom_rows(on: bool) -> void:
 ## (Ruling EH item 1).
 func _ensure_dom_rows() -> void:
 	if _phone_dom_journeys_row == null:
-		_phone_dom_journeys_row = DccWidgets.action(_phone_dom_host, "Journeys ▸ planner, saved journeys (STORY)", func():
+		## **Inset and spaced like the tool palette above it** (6T 2026-12-14, `g00_mapsheet.jpg`: the pill ran edge to edge
+		## and touched the first dock row, so a row scrolled up under the scroller's top edge read as a row drawn under the
+		## pill). `_pscale(10)` at the sides and `_pscale(4)` above and below are the palette pad's own figures
+		## (`DccApp._sync_phone_tool_palette`). The pad is the node that is shown and hidden (`_sync_dom_rows`); the
+		## button stays `_phone_dom_journeys_row`, which `_ms3b_probe` reads as a `Button`.
+		var pad := MarginContainer.new()
+		pad.name = "DomJourneysPad"
+		for side in ["left", "right"]:
+			pad.add_theme_constant_override("margin_" + side, _pscale(10))
+		pad.add_theme_constant_override("margin_top", _pscale(4))
+		pad.add_theme_constant_override("margin_bottom", _pscale(4))
+		_phone_dom_host.add_child(pad)
+		_phone_dom_journeys_row = DccWidgets.action(pad, "Journeys ▸ planner, saved journeys (STORY)", func():
 			_pick_phone_tab("story")
 			if _phone_menu != null:
 				_phone_menu.open_story("JOURNEYS"))
 		_phone_dom_journeys_row.name = "DomJourneysRow"
-		_phone_dom_host.move_child(_phone_dom_journeys_row, 0)
+		_phone_dom_host.move_child(pad, 0)
 
 ## MS-3 (rewritten 2026-11-13, owner on the OnePlus 6T: *"The drawer for map on mobile is empty"*): the MAP sheet's
 ## own body, `MOBILE_SHELL_PROPOSAL.md` section 2.1's MAP row: the view (Fit world, 2D / 3D), the view field with
@@ -9759,6 +9779,7 @@ func _rebuild_phone_map_body() -> void:
 	_phone_height_box = null
 	_phone_height = {}
 	_phone_light = {}
+	_phone_map_sun = null
 	_phone_map_row = null
 	var vp = get("viewport")
 	var br := _find_engine_bridge()
@@ -9848,7 +9869,28 @@ func _rebuild_phone_map_body() -> void:
 	if vp.view3d() != null and vp.view3d().has_method("current_light_az"):
 		cur_az = vp.view3d().current_light_az()
 	_phone_light = DccWidgets.slider(_phone_height_box, "Light", View3DScript.LIGHT_MIN, View3DScript.LIGHT_MAX,
-		View3DScript.LIGHT_STEP, cur_az, "°", func(v: float): vp.ensure_view3d().set_light_az(v))
+		View3DScript.LIGHT_STEP, cur_az, "°", func(v: float):
+			vp.ensure_view3d().set_light_az(v)
+			if _phone_map_sun != null and is_instance_valid(_phone_map_sun):
+				_phone_map_sun.disabled = false)   ## an azimuth is stored now, so "Map sun" has something to forget
+	## Both tracks take the row's slack (a stretch of 4 against the label's 1), not the 60-unit minimum `DccWidgets.slider()`
+	## gives a phone track: the LIGHT track was about 57 dp between its two 44 dp buttons on the 6T (2026-12-14, finding 4c),
+	## too short to set an azimuth to the 5 degrees a step is. The label keeps its ellipsis, and the minimum stays so the
+	## row never collapses below it.
+	for d3 in [_phone_height, _phone_light]:
+		var tr := d3["slider"] as HSlider
+		tr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tr.size_flags_stretch_ratio = PHONE_3D_TRACK_STRETCH
+	## "Map sun" (`DCC_SHELL_SPEC.md` section 2.5's light: azimuth plus "Map sun"; the card's LIGHT row has it): forgets the
+	## stored azimuth so the 3D sun is the map's again. The 6T had no way back from a moved light but typing 315 by hand
+	## (2026-12-14, finding 4c). Greyed, like the card's, while no azimuth is stored (`_sync_phone_height`).
+	_phone_map_sun = DccWidgets.action(_phone_height_box, "Map sun", func():
+		if vp.view3d() != null:
+			vp.view3d().follow_map_light()
+		_sync_phone_height(vp.is_3d()))
+	_phone_map_sun.name = "PhoneMapSun"
+	_phone_map_sun.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_phone_map_sun.disabled = not DccSettings.has_view3d_light_az()
 	_phone_height_box.visible = vp.is_3d()
 	## 44 dp of REAL density, as the task asks: `phone_fit()`'s floor is 44 phone units (115 px at the 6T's scale,
 	## 40.9 dp at density 2.8125), so the track is raised to the real-dp floor when the density is known.
@@ -9881,6 +9923,8 @@ func _sync_phone_height(is_3d: bool) -> void:
 			var ls := _phone_light["slider"] as HSlider
 			ls.set_value_no_signal(vp.view3d().current_light_az())
 			(_phone_light["readout"] as Label).text = (_phone_light["format"] as Callable).call(ls.value)
+		if _phone_map_sun != null and is_instance_valid(_phone_map_sun):
+			_phone_map_sun.disabled = not DccSettings.has_view3d_light_az()
 
 ## Re-seeds the MAP body's switches after a layer flips anywhere else (`ViewportHost.layer_visibility_changed`).
 ## `set_pressed_no_signal()`, so the write does not echo back into `set_layer_visible()`.
@@ -10165,6 +10209,11 @@ func _set_phone_detent(det: String, animate: bool = true) -> void:
 		_haptic("detent")
 	_refresh_phone_map_row()
 	_sync_dom_host_visible()
+	## The tool-options scroller's visibility is decided in `_refresh_phone_sheet_body()` (hidden on the MAP tab once
+	## the sheet is up, because as an expanding sibling it takes half the sheet from the MAP body). A detent reached by
+	## a drag or a Layouts row never passed through there, so the scroller kept the visibility it had at `peek` and the
+	## MAP sheet's lower part was a blank "CARTOGRAPHY . STYLE" strip (6T 2026-12-14, `device-6t-2026-12-14/g10_mapsheet_3d.jpg`).
+	_refresh_phone_sheet_body()
 	_snap_phone_sheet(animate)
 	phone_detent_changed.emit(det)   ## after the snap, so a listener reading the strip's reserve sees the new layout's inputs
 
@@ -11808,7 +11857,21 @@ func _refresh_phone_undo_chip() -> void:
 	if bridge == null:
 		_phone_undo_chip.visible = false
 		return
-	_phone_undo_chip.visible = bool(call("can_undo_any")) if has_method("can_undo_any") 		else bridge.can_undo()
+	var can: bool = bool(call("can_undo_any")) if has_method("can_undo_any") 		else bridge.can_undo()
+	_phone_undo_chip.visible = can and _phone_undo_fits()
+
+## True when the visible gap between the app bar and the tool sheet is tall enough to hold the undo chip, its 16 dp
+## margin under it, the armed-tool strip it rides above and an 8 dp margin over it. With the sheet at its full detent
+## the gap is about 96 dp (`PHONE_DETENT_FULL_GAP`), less than the chip, and the chip (bottom-anchored in the gap) stood
+## on the app bar over the world's name (6T 2026-12-14, "ITH", `device-6t-2026-12-14/g02_3d_enter.jpg`). A chip that
+## cannot clear the bar is hidden, never drawn over it: the sheet is full, the map is covered, and the same undo is in
+## MENU > Edit. Must never be true on a gap that has not been laid out yet (size 0) without the chip then being shown
+## over the bar; `_phone_content_gap.resized` re-runs `_refresh_phone_undo_chip()` for that.
+func _phone_undo_fits() -> bool:
+	if _phone_content_gap == null or not is_instance_valid(_phone_content_gap):
+		return true
+	var need := float(_ptap(DccTheme.H_PHONE_PILL)) + float(_pscale(16)) + float(_pscale(8)) + phone_tool_pill_reserve()
+	return _phone_content_gap.size.y >= need
 
 ## Lifts the phone undo chip, and its history popover with it, above the armed-tool strip
 ## (`ToolStrip.reserve()` via `phone_tool_pill_reserve()`, 0 while no strip shows), the same lift `ViewportHost`

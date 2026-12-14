@@ -4043,7 +4043,11 @@ func _on_story(id: int) -> void:
 		ID_STORY_JOURNEY_PLANNER:
 			## The text-field guard the old `app.gd` branch had: Shift+J while naming a settlement is the letter J.
 			if not _typed_into_field(id):
-				_host.open_journey_planner()
+				## The first open of a world runs under the busy card (`app.gd::open_journey_planner_with_card`).
+				if _host.has_method("open_journey_planner_with_card"):
+					_host.open_journey_planner_with_card()
+				else:
+					_host.open_journey_planner()
 		ID_TRAVEL_LIBRARY: _host.open_travel_library()
 		## No `ID_PLACES_WITHOUT_NOTES` arm since PC-9: Story's row is a signpost,
 		## and Records' row is dispatched by `_on_data()`.

@@ -2236,9 +2236,28 @@ func _activate(p: PopupMenu, index: int, stay: bool) -> void:
 	p.id_pressed.emit(p.get_item_id(index))
 	p.index_pressed.emit(index)
 	if stay:
+		_retitle_after_pick(p)
 		_render()
 	else:
 		close()
+
+## A page opened from a Preferences row is titled with that row's text, which `menus.gd::_stamp_pref_values` ends with
+## the group's current value ("3D detail   High"). A radio pick on the page leaves the page open (`stay`), and its header
+## kept the value from before the pick (6T 2026-12-14: "3D DETAIL HIGH" over a lit Standard). So the row's own popup is
+## asked to stamp again, through the `about_to_popup` that opening it performs, and the open step takes the new text.
+## Never changes a page that was not opened from a stamped row (no parent popup, or no row naming it): they keep their title.
+func _retitle_after_pick(p: PopupMenu) -> void:
+	var parent := p.get_parent() as PopupMenu
+	if parent == null:
+		return
+	for i in parent.item_count:
+		if parent.get_item_submenu(i) != String(p.name):
+			continue
+		parent.about_to_popup.emit()
+		for s in _stack:
+			if s.popup == p:
+				s.title = _clean(parent.get_item_text(i))
+		return
 
 # -- Row construction ---------------------------------------------------------
 #

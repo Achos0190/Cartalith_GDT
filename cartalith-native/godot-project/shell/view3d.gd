@@ -228,6 +228,10 @@ var _rebind_check_grid := false
 ## distance, angle and centroid.
 var _touches := {}
 var _pinch := {}
+## The last platform pinch and two-finger drag applied, `[process frame, position, factor or delta]`: the repeat guard
+## for Godot 4.7.2's double delivery of a gesture (see the `InputEventMagnifyGesture` arm of `_gui_input`).
+var _last_magnify_sig := []
+var _last_pan_sig := []
 ## The mouse drag in progress: the button held, or 0.
 var _drag_button := 0
 ## 3D-5's click state. A mouse press is a click (or, on the right button, a context request) only if it travelled less
@@ -836,8 +840,10 @@ func _phys() -> float:
 ## camera-relative and set the depth range (§3.11).
 func _process(delta: float) -> void:
 	if not visible or _terrain == null or _bridge == null or not draws_terrain():
+		_render_mode(true)
 		return
 	if not (_readable.is_valid() and bool(_readable.call())):
+		_render_mode(true)
 		return
 	if uses_quadtree():
 		_process_quad(delta)
@@ -850,6 +856,7 @@ func _process(delta: float) -> void:
 		## `update()` reads the world's size off the level-0 tile.
 		_terrain.update(0, 0, Vector2.ZERO)
 		if not _terrain.world_known():
+			_render_mode(true)
 			_refresh()
 			return
 		var g := _terrain.grid()
@@ -896,6 +903,7 @@ func _process(delta: float) -> void:
 	_hover_step()
 	if changed:
 		_refresh()
+	_render_policy(changed or _terrain.filling(), [_terrain.debug_mode, _terrain.exaggeration()])
 
 ## **3D-3's per-frame step for Standard and Full**: the same camera steps as
 ## Basic's (entry pose, tilt, ground clamp, §3.11's depth range), then the
@@ -920,6 +928,7 @@ func _process_quad(delta: float) -> void:
 	if not _quad.world_known() or not _vcam.has_world():
 		_quad.update([0.0, 0.0, 0.0], [], 1.0, 0.0, _bridge)
 		if not _quad.world_known():
+			_render_mode(true)
 			_refresh()
 			return
 		var g := _quad.grid()
@@ -953,10 +962,66 @@ func _process_quad(delta: float) -> void:
 	_sync_fog(_quad.debug_levels)
 	var f_px := vh / (2.0 * tan(deg_to_rad(View3DCamera.FOV_DEG) * 0.5)) * _shot_scale
 	var ortho_ppc := _vcam.cell_m / maxf(_vcam.metres_per_px(vh), 1e-9) * _shot_scale if _vcam.ortho else 0.0
-	if _quad.update(pos, _cam.get_frustum(), f_px, ortho_ppc, _bridge):
+	var quad_changed: bool = _quad.update(pos, _cam.get_frustum(), f_px, ortho_ppc, _bridge)
+	if quad_changed:
 		_refresh()
 	_redraw_marks()
 	_hover_step()
+	_render_policy(quad_changed or not _quad._asked.is_empty(), [_quad.tiles_uploaded, _quad.drawn_count, _quad.debug_levels,
+		_quad.light_az(), _quad.relit(), _quad.exaggeration()])
+
+## **Render on change, not every frame** (6T 2026-12-14, `device-6t-2026-12-14/README.md` finding 4b: the 3D view drew every
+## frame while still, 18 to 22 fps of GPU work on a handset for a picture that was not moving; the 2D map draws nothing
+## when idle). The SubViewport renders while `_render_hold` is above 0 and is `UPDATE_DISABLED` once it has run out; the
+## SubViewportContainer keeps showing its last texture. `_render_policy()` re-arms the hold whenever the frame's
+## signature changed. Every input to the picture is in that signature or in the caller's `extra` list: the camera's
+## transform, projection, size and depth range, this view's pixel size, the fog switch, the quadtree's tile and level
+## counters, the light, the exaggeration and the debug mode; and a tile in flight keeps it rendering. A change made
+## behind this view's back (a probe writing a shader parameter) sets `render_always`; the heartbeat below bounds any
+## other miss. Never drop an input from the signature to "save" a render: a missing one is a stale frame.
+const RENDER_HOLD_FRAMES := 8
+## A frame is drawn anyway after this long still: a safety net for any picture input outside the signature (a labelled
+## judgement: 2 s is half a frame in 120 at 60 fps and keeps a stale picture short-lived).
+const RENDER_HEARTBEAT_MS := 2000
+var _render_hold := RENDER_HOLD_FRAMES
+var _render_sig := 0
+var _render_active := true
+var _render_beat_ms := 0
+## Frames the SubViewport was asked to draw (the count `tools/sixt3_drive.gd` reads to show a still view stopped drawing).
+var render_requests := 0
+## **Probe seam only**: true draws every frame, as before the render-on-change policy. A probe that writes a shader
+## parameter or the camera behind this view's back sets it; nothing in the shell does.
+var render_always := false
+
+## Sets the SubViewport's update mode, writing only on a change. `true` draws every frame.
+func _render_mode(active: bool) -> void:
+	if active:
+		_render_hold = RENDER_HOLD_FRAMES
+	if active == _render_active:
+		return
+	_render_active = active
+	_sv.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if active else SubViewport.UPDATE_DISABLED
+
+## The end of a frame: arm the hold when the signature moved (or `busy`: tiles still arriving), count it down
+## otherwise, and let the SubViewport sleep when it ran out. While the gate's probe or a 3D screenshot has the
+## SubViewport (`_busy`, `_shooting`) it is left drawing.
+func _render_policy(busy: bool, extra: Array) -> void:
+	var sig := hash([_cam.global_transform, _cam.projection, _cam.size, _cam.near, _cam.far, _sv.size, fog_allowed, extra])
+	var now := Time.get_ticks_msec()
+	var beat := now - _render_beat_ms >= RENDER_HEARTBEAT_MS
+	if sig != _render_sig or busy or _busy or _shooting or render_always or beat:
+		_render_sig = sig
+		_render_beat_ms = now
+		_render_mode(true)
+		## The heartbeat is one frame, not a whole hold: with nothing changed it must not cost nine.
+		if beat and not busy and not _busy and not _shooting and not render_always:
+			_render_hold = 1
+	elif _render_hold > 0:
+		_render_hold -= 1
+	else:
+		_render_mode(false)
+	if _render_active:
+		render_requests += 1
 
 ## The hover read-out's pick, once a frame after the frame's pose was written (so it picks what is on screen), when one
 ## is owed. Off the terrain it emits `valid` false once.
@@ -974,6 +1039,11 @@ func _hover_step() -> void:
 
 ## The pointer left the view: the read-out clears, as the 2D map's does off the map.
 func _notification(what: int) -> void:
+	## A texture that slept through a pause, a resume, a focus change or a hide may have been dropped by the GPU
+	## context: draw again (the render-on-change policy, `_render_policy()`).
+	if what in [NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN,
+			NOTIFICATION_WM_WINDOW_FOCUS_IN, NOTIFICATION_RESIZED] and _sv != null:
+		_render_mode(true)
 	if what == NOTIFICATION_MOUSE_EXIT and _hover_on:
 		_hover_on = false
 		_hover_due = false
@@ -1039,6 +1109,36 @@ func _gui_input(event: InputEvent) -> void:
 				_hold.stop()
 		else:
 			_two_finger()
+		accept_event()
+	elif event is InputEventMagnifyGesture:
+		## **The phone's pinch.** On Android, with `input_devices/pointing/android/enable_pan_and_scale_gestures` on
+		## (`project.godot`), the platform's gesture detector consumes the two-pointer case: two `InputEventScreenTouch`
+		## fingers never reach `_two_finger()`, and the pair arrives as one `InputEventMagnifyGesture` (factor) plus an
+		## `InputEventPanGesture` (the centroid's move), exactly what `ViewportHost._input` zooms and pans the 2D map by.
+		## The 6T's paced two-finger injections did nothing here for want of these two arms (`device-6t-2026-12-14/
+		## README.md` finding 4e; the same injection zoomed the 2D map). One pinch of factor f is zoom x f once: the
+		## 2D arm's repeat guard (Godot 4.7.2 hands a gesture sent through `Input.parse_input_event` to every handler
+		## twice in one frame as two equal events, `tools/pinch_drive.gd`) is applied here for the same reason.
+		## Never both: while two ScreenTouch fingers are tracked (a desktop touch screen delivers them) `_two_finger()`
+		## has the gesture, and a gesture on top of it would zoom twice.
+		var mg := event as InputEventMagnifyGesture
+		var msig := [Engine.get_process_frames(), mg.position, mg.factor]
+		if msig != _last_magnify_sig and _touches.size() < 2:
+			_last_magnify_sig = msig
+			_vcam.zoom(mg.factor)
+			_hover_due = true
+		accept_event()
+	elif event is InputEventPanGesture:
+		## The two-finger drag. The detector reports `delta` as old focus minus new, so it points against the fingers
+		## (`ViewportHost`'s pan arm subtracts it for the same reason). A drag UP lowers the camera toward the horizon
+		## and a drag DOWN raises it, as `_two_finger()`'s centroid does, and a drag sideways turns the view: the
+		## detector gives no twist angle, so on the phone the sideways drag is the rotate (the same turn the right-button
+		## drag makes with x). A labelled judgement: the same ORBIT_DEG_PER_PX as the mouse and the touch screen's pair.
+		var pg := event as InputEventPanGesture
+		var psig := [Engine.get_process_frames(), pg.position, pg.delta]
+		if psig != _last_pan_sig and _touches.size() < 2:
+			_last_pan_sig = psig
+			_vcam.orbit(deg_to_rad(pg.delta.x * ORBIT_DEG_PER_PX), -deg_to_rad(pg.delta.y * ORBIT_DEG_PER_PX))
 		accept_event()
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton

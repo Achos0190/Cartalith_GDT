@@ -1172,6 +1172,18 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### The 6T's 2026-12-14 shell defects, fixed off-device (2026-12-14)
+
+Off-device fixes for the shell faults the 6T pass of 2026-12-14 found (`cartalith-native/docs/evidence/device-6t-2026-12-14/README.md`); each needs a glass re-check, and nothing here was installed on a device. Checked at the symbols and by `tools/sixt3_drive.gd` (one phase per defect, run on the phone form, 1080 x 2340 at 2.8125, and where relevant the tablet and desktop forms), each phase red on the tree before the change and green after; the numbers, the frames and the mutants are in `cartalith-native/docs/evidence/device-6t-fixes-2026-12-14/README.md`.
+
+- **3D two-finger gestures.** `View3D._gui_input` handles `InputEventMagnifyGesture` (zoom by the factor) and `InputEventPanGesture` (the delta tilts and turns), because on Android the platform gesture detector consumes the two-pointer case and sends only those two events (as `ViewportHost._input` already handled for the 2D map). A repeat guard on frame, position and value stops Godot's double delivery; the two-touch path is kept and a platform gesture while two touches are held adds nothing. The detector gives no twist angle, so a two-finger sideways drag is the rotate.
+- **3D renders on change.** `View3D._render_policy` puts the SubViewport on `UPDATE_DISABLED` after `RENDER_HOLD_FRAMES` (8) frames in which the camera, size, tile counters, light and exaggeration are unchanged, wakes it on any change, on visibility, focus and resize, and draws once every `RENDER_HEARTBEAT_MS` (2 s) as a safety net. `render_always` is the seam for a probe that writes a shader parameter or the camera behind the view's back (`_view3d_light_probe`, `_view3d_quadtree_probe` and `_view3d_terrain_probe` set it). Phone form: 1 109 renders in a 3 s still window before, 2 after.
+- **Preferences > 3D detail** page header follows the pick (`PhoneMenu._retitle_after_pick`).
+- **MAP sheet (phone).** `_set_phone_detent` now refreshes the sheet body, so a detent reached by a drag no longer leaves the tool-options strip drawn under the MAP body (blank lower part: 401 px at half, 848 px at full before); `_phone_undo_fits()` hides the undo chip when the gap cannot clear the app bar (it covered the top bar's title at full). The MAP tab still selects CARTOGRAPHY: left as shipped, owner question in `OUTSTANDING_WORK.md`.
+- **CIVIL sheet's Journeys door** is inset and spaced like the palette above it (`DomJourneysPad`). Its layout never overlapped the dock: the "Relationships" row was a scrolled row cut by the scroller's top edge, which touched the pill.
+- **3D LIGHT row (phone).** The Height and Light tracks are about 189 dp wide (56 dp before; `PHONE_3D_TRACK_STRETCH`), and the phone has a "Map sun" button (`_phone_map_sun`) that forgets the stored azimuth.
+- **First planner open.** Not reproduced on the PC (the first `open_journey_planner()` is no slower than later ones on the phone form; the first `jp_compute` costs 67 ms against 3 ms, 15.9 ms of it the wildlife cache). The first open of a world from the Story row now shows the busy card at once on the phone and tablet (`DccApp.open_journey_planner_with_card`, `_planner_cold`). The cause on the 6T is not attributed and the stall itself is not removed: `jp_compute` cannot run on the generate worker (its dictionary argument panics off the main thread).
+
 ### Ruling KI: frozen land held near Ruling II's (2026-12-14)
 
 - **What.** Ruling KI's climate item (owner 2026-12-13, "Fix before refactor"), the `OUTSTANDING_WORK.md` row "Climate

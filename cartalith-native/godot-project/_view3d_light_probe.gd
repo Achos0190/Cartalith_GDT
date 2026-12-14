@@ -339,6 +339,9 @@ func _enter() -> bool:
 	else:
 		vp.set_3d(true)
 	v = vp.view3d()
+	# The view renders only on a change now (`View3D._render_policy`); this probe writes shader parameters or the camera behind the view's back and reads the frame, so it asks for every frame (`render_always`, the seam made for exactly this).
+	if v != null:
+		v.render_always = true
 	var t0 := Time.get_ticks_msec()
 	while v != null and v.busy() and Time.get_ticks_msec() - t0 < 120000:
 		await get_tree().process_frame

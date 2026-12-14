@@ -2012,6 +2012,8 @@ func _ready() -> void:
 	## S4.2 they were connected only `if _quick_bar != null`, so a phone boot had none; the two it now has
 	## are no-ops there (`S4_INVENTORY.md` section 3.2).
 	bridge.world_loaded.connect(func(): _refresh_quick_bar_deferred())
+	bridge.world_loaded.connect(_arm_planner_cold)
+	bridge.generation_finished.connect(_arm_planner_cold)
 	bridge.generation_finished.connect(func(_ok: bool): _refresh_quick_bar_deferred())
 	bridge.landmark_finished.connect(func(_r: Dictionary): _flush_deferred_arm.call_deferred())
 	bridge.landmark_refine_finished.connect(func(_r: Dictionary): _flush_deferred_arm.call_deferred())
@@ -8435,6 +8437,28 @@ func open_journey_planner() -> void:
 	if not planner_in_window():
 		select_domain_mode("civilization", "planner")
 	journey_planner_view.open()
+	_planner_cold = false
+
+## **True until the planner has opened once for the current world** (6T 2026-12-14: the first open after a generate drew no
+## frame for 6.27 s on the OnePlus 6T, later opens 0.16 s; `device-6t-2026-12-14/README.md`). The first open is where the
+## engine's lazily built planner inputs are paid for (the first `jp_compute`: 15 ms of the wildlife forage cache and about
+## 50 ms more for the route on the PC, measured by `tools/sixt3_drive.gd` `planner1`), on the main thread, and they cannot be
+## moved to the generate's worker from the shell: `jp_compute` takes a Godot dictionary, which a worker may not touch
+## (`godot-ffi`'s single-thread guard panics). Re-armed by every generate and every open of a world (`_arm_planner_cold`).
+var _planner_cold := true
+
+func _arm_planner_cold(_arg = null) -> void:
+	_planner_cold = true
+
+## `open_journey_planner()` for the menu rows: the first open of a world on the phone and tablet (the swap form; the desktop's
+## window opens on its own) runs under the busy card, so the screen says something while the planner's inputs are built
+## instead of showing the pressed row for seconds. Later opens, which are fast, open at once with no card to flash.
+## A coroutine only on the cold path; callers that do not `await` it still open the planner.
+func open_journey_planner_with_card() -> void:
+	if _planner_cold and not planner_in_window():
+		await busy_run("Opening the journey planner", open_journey_planner)
+	else:
+		open_journey_planner()
 
 ## As `open_journey_planner()`, but seeds the planner's own committed-route
 ## selection first -- `right_dock.gd`'s "Plan a journey" button's entry point
