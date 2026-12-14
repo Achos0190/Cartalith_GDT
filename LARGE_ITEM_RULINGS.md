@@ -3010,3 +3010,13 @@ The owner, after Ruling KK: *"For the refactor I'd like to make sure that every 
 
 1. **Layer order is a refactor deliverable.** R0's inventory maps the whole generation pipeline as a data-flow graph: for every stage, what it reads, what it writes, and whether it derives from the layer below or adds an independent term on top (the Ruling KK audit's table, extended past the belts to climate, hydrology, erosion, ice, volcanoes, vegetation and the tile path). R1's design orders the stages causally. A stage found to ignore its inputs, or to be undone by a later one, is reported and routed with a ruling; the refactor's no-behaviour-change rule still holds for each step, so a re-ordering that changes worlds lands as its own ruled change.
 2. **Parameter jitter, after the refactor.** Generation parameters vary per world within small bands around their set values. The variation is drawn from the world seed, so a seed still reproduces its world exactly (the reproducibility rule behind Ruling KF's amendment). The bands are set after the refactor, each with its source.
+
+## Ruling KM: the causal pipeline's owner decisions (owner, 2026-12-14)
+
+On `MOUNTAIN_BELT_REALISM_STUDY.md` §11.9:
+
+- **O1: "Keep thresholds as tier choice".** Ruling KF's two thresholds choose the full belt or the front tier; the stamp fallback goes. Re-judged on CB-4's sheets.
+- **O2: "Accept 224-1 006 m".** The land median target for a 3 200 km belt-centred window (Ruling KJ), from the six real belt windows; the 800 km span is re-derived in CB-3.
+- **O4: "One switch-on at the end".** `tect.belt_causal` stays off in `params::defaults` until CB-9, then is turned on once, after the owner accepts the sheets.
+- **O6: "Keep per map".** The lowland levelling stays fitted per map (Ruling IH).
+- O3 (the planet unit anchor moving metres on land with no belt) is read as covered by Ruling KK item 2's re-baseline; O5 is decided on CB-8's sheets.
