@@ -1100,9 +1100,10 @@ to the prototype:
 5. **Harness dump, proposed** (not made; `mrb_belts.rs`, beside the `.env.f32` dump of `BeltEnvelope::env_m`): write
    `BeltEnvelope::ground` (`L`, in the field's units) as `<stem>.ground.f32` in metres above the sea with the same
    `sea` and `mpu` the sidecar carries for `.height.f32`, so Python takes `S3 = L + E` exactly as stage 3 forms it
-   and no longer low-passes CB-4's finished world. Also write `BeltEnvelope::lines` (the margin lines: points in
-   planet km, strike, upper plate, convergence, `L_s`) as `<stem>.lines.json`, so the margins are the engine's and
-   not cut from `btype` cells. Both are values `belt_envelope(&p)` already returns; the dump adds no engine code.
+   and no longer low-passes CB-4's finished world. Also write `BeltEnvelope::lines` (the margin lines) as `<stem>.lines.json`.
+   **Correction (2026-12-15, the re-run `e4fe871c`):** `cartalith_terrain::belt::MarginLine` carries no points in
+   planet km and no strike, so the dump holds only the struct's fields and the prototype still cuts the margins from
+   `btype` cells; giving the engine's margins as km lines is a change to `MarginLine` itself. Both are values `belt_envelope(&p)` already returns; the dump adds no engine code.
    Two limits of the prototype go with them: the strips there are cut on `E`'s crest over a low-passed ground, so
    part of a strip drained to the other side and counted against capture; and the prototype could not say how
    much of its 27-40 % loss that was. On `S3 = L + E` the divide is `E`'s crest by construction.
