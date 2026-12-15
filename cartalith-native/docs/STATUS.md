@@ -1502,9 +1502,14 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
     on plains and as thin straight spits into the forearc sea (800 km seeds 1 and 2, 1 600 km 71077345 at x1 and x4),
     and the crest is smooth at x16 on every front window (Ruling KN's). Ruling KM O1 is re-judged on the sheets by the
     owner.
-  39 named mutants, 37 red; the two survivors are named in the README (`sea_wiring_off` is guarded by the harness's
-  B13a, `deep_sea_ungated` by the identity digests). `par_test.py` on the rebased tree: 7 459
-  passed, 0 failed, 230 ignored, 81 binaries.
+  39 named mutants, 38 red; the one survivor, `sea_wiring_off`, is guarded by the harness's B13a (README section 8).
+  Opus verifier (2026-12-15): re-ran the switch-off identity (`coast_detail` k1 and f1, 18 of 18 digests equal to
+  CB-3b's), B13a on the five 3 200 km seeds and five 800 km seeds, B13b at 800 km and the 800 km `ki` frozen land
+  (8.26 %, 4.35..20.95), each equal to the README's to the digit; moved the breach's deep-sea rule into
+  `breach_leaves_deep_sea` with its own test, which kills `deep_sea_ungated` (the builder's second survivor); found
+  the 800 km spits are core-zone cells (90-99 % of the land gained over f1 on seeds 1-3) that `belt::join_envelope`
+  lets stand out of `S0`'s sea, striped by the fold field. `par_test.py` on the final tree, rebased on `c74a9167`: 7 461 passed, 0 failed,
+  230 ignored, 81 binaries.
 - **Also.** BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
   `br4-drainage`; it and BR-5 are replaced by this design.
 - **Next.** CB-5 (trunk rivers). For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against

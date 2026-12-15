@@ -14,6 +14,7 @@ ENGF = G("belt_causal_draws_the_front_tier_where_the_gate_is_shut")
 ENGS = G("the_exact_sea_level_is_used_only_under_a_causal_belt")
 FRONT = T("the_front_tier_reads_no_convergence_and_draws_no_plateau")
 DEEP = G("belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach")
+DEEPG = G("the_late_breach_leaves_deep_sea_alone_only_under_a_causal_belt")
 EXACT = T("exact_sea_level_leaves_exactly_the_promised_share_on_land")
 L = "crates/cartalith-terrain/src/lib.rs"
 JOIN = T("the_envelope_joins_in_metres_and_keeps_the_sea")
@@ -42,8 +43,8 @@ M = {
  "sea_wiring_off": (E, "world_sea_level(causal_sea.is_some(), f,", "world_sea_level(false, f,", ENG3),
  # CB-4: an enclosed sea deeper than the notch cap is not breach ground (800 km seed 2's forearc: land 0.30 -> 0.336).
  "deep_sea_kept": (E, " && !open_sea[i] && !deep_sea(i) {", " && !open_sea[i] {", DEEP),
- # Expected to SURVIVE the engine test (the switch-off arm's mask is the identity digests' to guard, not a unit test's).
- "deep_sea_ungated": (E, "let deep_sea = |i: usize| causal_drawn && f64::from(field[i])", "let deep_sea = |i: usize| f64::from(field[i])", DEEP),
+ # Survived the generation test (the switch-off arm's mask); killed by the verifier's unit test on the extracted rule.
+ "deep_sea_ungated": (E, "    causal_drawn && f64::from(h) < sea_level - max_depth\n", "    f64::from(h) < sea_level - max_depth\n", DEEPG),
  # CB-3b (Ruling KP (b)): the ground read at the stamped field's scale.
  "top_own_range": (B, "    let span = f64::from(top.max(own_top)) - coast;\n", "    let span = f64::from(own_top) - coast;\n", STAMP),
  "top_own_range_eng": (B, "    let span = f64::from(top.max(own_top)) - coast;\n", "    let span = f64::from(own_top) - coast;\n", ENG3B),

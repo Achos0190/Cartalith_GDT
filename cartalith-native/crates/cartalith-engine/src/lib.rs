@@ -4102,8 +4102,8 @@ pub(crate) fn tectonic_substrate(
             peak_m: p.peak_m,
             trench_k,
             folds: p.tect.belt_folds,
-            // Ruling KF's gate reads BR-2's sections under CB-2 as well (CB-4 replaces the gate with `belt_tier`); the
-            // causal inputs join below, for the belt itself.
+            // Ruling KF's gate reads BR-2's sections under CB-2 as well (since CB-4 it chooses the tier, `front` below, and
+            // stays `belt::belts_on`); the causal inputs join below, for the belt itself.
             causal: None,
         });
         // Ruling KF (owner, 2026-12-13, with both amendments): the planet and windows of 3 200 km and wider always
@@ -4229,6 +4229,15 @@ fn world_sea_level(exact: bool, field: &[f32], continentality: f64) -> f64 {
     } else {
         apply_world_structure_sea_level(field, continentality)
     }
+}
+
+/// **Whether the late breach leaves a cell out of its mask as deep sea** (CB-4, `tect.belt_causal`): true only where a
+/// causal belt was drawn (`causal_drawn`) and the cell `h` lies more than the notch cap `max_depth` (field units, the
+/// 50 m `OrogenTuning::breach_max_depth_m`) under `sea_level`: an enclosed forearc sea is a sea, not a hollow for
+/// `orogen::breach_belt_pits` to fill (800 km seed 2, `generate_terrain_inner`'s late breach says more). Must never
+/// answer true with `causal_drawn` false: the switch-off arm's mask is the old one, bit for bit.
+fn breach_leaves_deep_sea(causal_drawn: bool, h: f32, sea_level: f64, max_depth: f64) -> bool {
+    causal_drawn && f64::from(h) < sea_level - max_depth
 }
 
 /// **Orogen dissection** (owner Ruling CU item 1; the investigation's H1 step
@@ -5598,9 +5607,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         // 800 km window whose ocean-continent margin shut off 3.5 % of the map, which the fill raised out of the sea,
         // land share 0.30 -> 0.336, 800 km seed 2; `cartalith-native/docs/evidence/causal-belts-cb4-2026-12-15/README.md`
         // section 2). The hollows this mask is for (a carved gorge floor dropping under the sea inland) are within the
-        // cap of it. Off, `deep_sea` is false everywhere and the mask is the old one.
+        // cap of it. Off, `deep_sea` is false everywhere and the mask is the old one ([`breach_leaves_deep_sea`]).
         let causal_drawn = causal_sea.is_some();
-        let deep_sea = |i: usize| causal_drawn && f64::from(field[i]) < sea_level - max_depth;
+        let deep_sea = |i: usize| breach_leaves_deep_sea(causal_drawn, field[i], sea_level, max_depth);
         let mask: Vec<u8> = (0..gw * gh)
             .map(|i| {
                 if flank[i] == FLANK_CALDERA {
@@ -6354,6 +6363,18 @@ mod tests {
         assert_eq!(land(world_sea_level(true, &field, 0.3)), 300, "exact: the promised 30 %");
         assert!(land(world_sea_level(false, &field, 0.3)) > 350, "the reference gives the coast's bin to land");
         assert_eq!(world_sea_level(false, &field, 0.3), apply_world_structure_sea_level(&field, 0.3), "off, the reference's own");
+    }
+
+    /// Protects: CB-4's late-breach rule reaches only a world with a causal belt ([`breach_leaves_deep_sea`]): with
+    /// `causal_drawn` false no cell, however deep, leaves the mask (the switch-off arm's mask is the old one, which no
+    /// generation test of the switched arm reads); with it true a cell more than the cap under the sea leaves it and a
+    /// cell within the cap (a gorge floor dipping just under the sea) stays. Sea 0.4, cap 0.01. MUTATIONS: `causal_drawn
+    /// && ` dropped from [`breach_leaves_deep_sea`] (the off arm leaves a deep cell out: red); `<` as `>` (red).
+    #[test]
+    fn the_late_breach_leaves_deep_sea_alone_only_under_a_causal_belt() {
+        assert!(!breach_leaves_deep_sea(false, 0.1, 0.4, 0.01), "off: a deep cell stays breach ground");
+        assert!(breach_leaves_deep_sea(true, 0.1, 0.4, 0.01), "on: a cell 0.3 under the sea is a sea");
+        assert!(!breach_leaves_deep_sea(true, 0.395, 0.4, 0.01), "on: a cell within the cap stays breach ground");
     }
 
     /// Protects: CB-4's late breach mask (`tect.belt_causal`, a causal belt drawn): an enclosed sea deeper than the notch

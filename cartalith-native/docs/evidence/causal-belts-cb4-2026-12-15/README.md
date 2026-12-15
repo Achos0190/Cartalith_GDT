@@ -182,7 +182,10 @@ draws a belt, so "a belt is drawn" no longer told the full tier from the front.
 - `deep_sea_ungated` (the breach's `deep_sea` without `causal_drawn &&`) changes only the switch-off arm's mask, which
   no unit test of the switched arm reads; the identity digests (section 3) are its guard, and they ran on the final
   tree (18 of 18). Not demonstrated red here: it would take a rebuild of the 16-minute `cartalith-godot` harness per
-  mutant.
+  mutant. **Verifier, 2026-12-15:** the rule is now the pure function `breach_leaves_deep_sea` (the closure calls it,
+  same expression) with its own test, `tests::the_late_breach_leaves_deep_sea_alone_only_under_a_causal_belt`; the
+  mutant, re-pointed at the function's body, is **killed** (`tools/mutants.py deep_sea_ungated`). So 39 mutants, 38 red,
+  `sea_wiring_off` the one expected survivor.
 
 CB-3b's `gate_reads_anchor` survived the first run and was **killed** after the gate test was made to read the tier
 (above).
@@ -198,6 +201,12 @@ CB-3b's `gate_reads_anchor` survived the first run and was **killed** after the 
   bay. Both are `fold_relief` (BR-3) reading a front section's whole width; neither shows at 3 200 km or the planet
   (the full tier) where the belt is a ridge with a flank. I did not tune it: it is the front tier as designed (a fold
   belt with its front), at a scale where the fold wavelength (about 8 km) is a visible share of a 100 km belt.
+  **Verifier, 2026-12-15, on the spits:** the land the switch-on arm gains over f1 on 800 km seeds 1, 2 and 3 lies in
+  the `CORE` zone for 92 %, 91 % and 99 % of its cells (13 074 of 14 145, 17 169 of 18 961, 7 163 of 7 216; zone dump
+  against the f1 height, verifier's own run). So the spits are the arc core under `S0`'s sea that `belt::join_envelope`
+  lets stand where the crest clears the coast (study section 11.4's islands rule), striped by the fold field where its
+  troughs drop back under the sea: the fold field shapes them, the emergence rule makes them land. Design, not a code
+  fault; whether a front-tier arc core should emerge at all is part of the owner's O1 look.
 - **`E` covers 0.56-0.89 of the land of four of the five 800 km windows** (the belt is most of the island there), and
   B13b reads seed 1 at -17 % over a plains median of 172 m.
 - Verify: `late_breach` mask's `deep_sea` (an 800 km seed 2 world with the term removed reads 0.336); the front
