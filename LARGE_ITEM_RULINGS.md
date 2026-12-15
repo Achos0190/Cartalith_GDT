@@ -3077,3 +3077,11 @@ The owner, on being told that `ViewportHost.set_layer_visible("rivers", false)` 
 - **(b) Probes.** Deleted because on/off was their subject: `_riverzoom_probe`, `_riverstroke_probe`, `_mouthstep_probe`. Rewritten without a switch: `_rivlake_probe` (geometry plus two pixel checks, a named mutant for each turns it red). The off frame of `_bankframes`, `_rivcolour`, `_rivstyle` and `_shorestep` is the river water removed by `river_opacity` 0, a look value (a Style slider). `_rv3shade` takes one frame per target. Only the layer call was removed from `_fgui4`, `_overlaystyle`, `_rv3cost`, `_gf6lod`, `_rivercomb`, `_small3`, `_rivergap`, `_zoomdetail`, `_lodsweep`, `_ac4` (rivers became roads in its assistant layer test), `_gsw`, `_infotiles`, `_mapdata`, `_zoomcost`, `_p13fix` and `_etf1`.
 - **(c) Not cut.** The export dialog's Rivers checkbox stays (it leaves rivers out of an export; the owner is asked whether to keep it), `get_rivers`, river styles, names and the `min_order` filters.
 - **(d) Left on purpose.** The Rust `#[func]` diagnostics whose only caller was a deleted probe (`river_rank_cost`, `river_visibility_stats`, `river_realism_stats`, `river_paint_stats`, `river_straightness`, `river_deltas`, `playa_stats`, `set_river_realism_marks`) stay with their Rust tests; one `OUTSTANDING_WORK.md` line asks whether to keep them.
+
+## Ruling KV: the unfinished new mountain ranges can be tried in the app (owner, 2026-12-15)
+
+The owner: "what is still outstanding? Because I love the new mountain range work and I'd like to see incorporated what we got so far". Read as:
+
+- **(a) `tect.belt_causal` is offered**, as World ▸ Tectonics ▸ "New mountain ranges (early version)" and to the assistant. It runs what is built: CB-0 to CB-4.
+- **(b) It stays off for new worlds** until CB-9 turns it on once (Ruling KM O4 stands), and off for a save without the key. Ruling KS (e) stands too: CB-6 and CB-8 still do not land with a river comb; this version has one on some flanks, and the owner is told so.
+- **(c) No promise of a stable world.** Later milestones change what the switch generates, so a world made with it on will not regenerate the same after them.

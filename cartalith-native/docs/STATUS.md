@@ -51,7 +51,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `volc.super_scalloped_rim` and `volc.maar_water_sites` (both hidden, the "Volcano leftovers" row, 2026-12-13).
   **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′, the only bar since Ruling IY item 5, 2026-12-06; see
   Terrain, geology and volcanoes),
-  `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below), and `tect.belt_causal` (hidden, Rulings KK and KM,
+  `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below), and `tect.belt_causal` (offered since Ruling KV, Rulings KK and KM,
   2026-12-14: off at both boundaries until CB-9; "Mountain belts, causal pipeline" below).
 - **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `lake_inflow_fill` (hidden, Ruling JN), `name_unnamed_kinds`.
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
@@ -1455,7 +1455,9 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
 - **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch; the design is
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
   early kills, owner decisions O1-O6, answered by Ruling KM).
-- **The switch.** `tect.belt_causal` (hidden; `cartalith_engine::TectonicParams::belt_causal`): **off in
+- **Offered since Ruling KV (2026-12-15):** World ▸ Tectonics ▸ "New mountain ranges (early version)", still off by default;
+  arc cores, folds (CB-6) and CB-7 to CB-9 are not in it.
+- **The switch.** `tect.belt_causal` (hidden until Ruling KV; `cartalith_engine::TectonicParams::belt_causal`): **off in
   `params::defaults`, in `WorldParams::defaults` and for a save without the key** until CB-9 (Ruling KM O4), so no
   world the app makes moves. Parameter count 197.
 - **CB-0, built.** With the switch on and BR-2's zones drawn (`Substrate::belt_rock`), the relief stage reads them

@@ -154,7 +154,7 @@ const STAGES: Array = [
 	 ## With World Structure on, `world_structure_orogeny_ks` derives the fold
 	 ## and trench strengths the way v2.10 `deriveFromWorldStructure` does
 	 ## (2536-2538) and carries faultBlock 0.6 (2265) — ported under Ruling AS.
-	 "gap": "Mountain-belt shaping (fold intensity, trench depth, fault blocks) has no dials. With World Structure on, fold and trench strength are derived from the world's structure settings, and block-faulted (horst-and-graben) terrain forms at rifts."},
+	 "gap": "Mountain-belt shaping (fold intensity, trench depth, fault blocks) has no dials. With World Structure on, fold and trench strength are derived from the world's structure settings, and block-faulted (horst-and-graben) terrain forms at rifts. New mountain ranges also needs World Structure on (every world type but Classic); it is unfinished, and later versions will draw the same world differently."},
 	{"name": "Volcanism & impacts", "needs": "04 Tectonics",
 	 "produces": "cones, provinces, craters → 06 Erosion",
 	 "groups": ["volcanism"], "keys": [], "gap": ""},

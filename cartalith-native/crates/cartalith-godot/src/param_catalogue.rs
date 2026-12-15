@@ -134,6 +134,7 @@ pub const INERT_WHEN: &[(&str, &str, bool, &str)] = &[
     ("world_structure.tectonic_energy", "world_structure.enabled", true, "continental steering is off"),
     ("world_structure.ocean_depth", "world_structure.enabled", true, "continental steering is off"),
     ("world_structure.hotspot_density", "world_structure.enabled", true, "continental steering is off"),
+    ("tect.belt_causal", "world_structure.enabled", true, "continental steering is off"),
     ("tect.high_ceiling", "tect.orogen_relief", true, "orogen relief is off"),
     ("volc.fill_edifice_pits", "volc.edifice_model", true, "shaped edifices are off"),
     ("volc.morphometry", "volc.edifice_model", true, "shaped edifices are off"),
