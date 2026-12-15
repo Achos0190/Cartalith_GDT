@@ -685,7 +685,7 @@ fn measure_lowland_remap_il() {
 
 /// One arm of [`measure_frozen_ki`], from its name: a base world, then `/`-separated changes.
 /// Bases: `off` (no remap), `ii` (Ruling IH + II, base unshifted), `ij` (`ii` with Ruling IJ's base shift), `il` (Ruling
-/// IL's remap, the app before Ruling KI), `ki` (`il` with Ruling KI's bound, the app after it). Changes: `nobelt` / `belt` force `tect.belt_zones` off / on (the mountain-belt
+/// IL's remap, the app before Ruling KI), `ki` (`il` with Ruling KI's bound), `kq` (`ki` with Ruling KQ (d)'s refit of mostly protected worlds, the app's state). Changes: `nobelt` / `belt` force `tect.belt_zones` off / on (the mountain-belt
 /// lane's switch), `noglac` turns the glacial erosion pass off (`passes.glacial`), `nokarst` / `nocarve` turn karst and
 /// rock-dependent carving off (`geology_karst`, `geology_carve`), `nobal` the lakes' water balance (`lake_balance`;
 /// the civilisation layer reads it), `nocarveriv` / `novelo` / `nohill` / `nocoast` / `nobasin` / `nointeg` the river carve,
@@ -702,10 +702,12 @@ fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
         "ii" => (true, true, false, false, false),
         "ij" => (true, true, true, false, false),
         "il" => (true, true, false, true, false),
-        "ki" => (true, true, false, true, true),
+        "ki" | "kq" => (true, true, false, true, true),
         other => panic!("unknown base arm {other}"),
     };
     (p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_climate, p.hypsometry_il, p.hypsometry_ki) = (earth, ii, ij, il, ki);
+    // Ruling KQ (d): `kq` is `ki` with the refit for mostly protected worlds (the app's state); every other base is without it.
+    p.hypsometry_kq = spec.split('/').next() == Some("kq");
     for change in parts {
         match change {
             "nobelt" => p.tect.belt_zones = false,
@@ -755,7 +757,8 @@ fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
 /// `cartalith_civ::LAKE_DEPTH` in it (`pooled`), its lake cells at or under the sea's level (`below`), the pooled cells the
 /// rain gate leaves dry (`dry`) and the lakes' mean temperature; the plateau bar
 /// (`measure_lowland_lakes`' cells); the belt skirt's steepest-drop slope, median and 95th percentile (`measure_lowland_lakes`'
-/// cells: off-arm land with belt weight 0.02-0.5); and per height band (0, 250, 500, 1 000, 1 500, 2 000, 3 000 m) the
+/// cells: off-arm land with belt weight 0.02-0.5); the median of the land outside the belt (`plain_m`, the `off` arm's
+/// belt weight under 0.02, the same cells in every arm); and per height band (0, 250, 500, 1 000, 1 500, 2 000, 3 000 m) the
 /// share of land in it and the frozen share of that band.
 ///
 /// `GAIN` rows, per arm against `ii`, over cells that are land outside lakes in both: the cells frozen in the arm and
@@ -844,6 +847,11 @@ fn measure_frozen_ki() {
                 lm.sort_by(f64::total_cmp);
                 let med = lm.get(lm.len() / 2).copied().unwrap_or(f64::NAN);
                 let mean = lm.iter().sum::<f64>() / lm.len().max(1) as f64;
+                // Ruling KQ (d): the median of the land outside the belt (the `off` arm's belt weight under 0.02, the skirt's
+                // own floor), on the same cells in every arm; NaN, never a height, where the map has none.
+                let mut plain: Vec<f64> = (0..n).filter(|&i| m[i] > 0.0 && wbelt(i) < 0.02).map(|i| m[i]).collect();
+                plain.sort_by(f64::total_cmp);
+                let plain_m = plain.get(plain.len() / 2).copied().unwrap_or(f64::NAN);
                 let pr = plat.iter().map(|&i| m[i]).sum::<f64>() / plat.iter().map(|&i| m_off[i]).sum::<f64>().max(1.0);
                 let still = 100.0 * plat.iter().filter(|&&i| m[i] >= 3000.0).count() as f64 / plat.len().max(1) as f64;
                 let lake_cells = civ.water_bodies.iter().filter(|&&v| v == 2).count();
@@ -876,7 +884,7 @@ fn measure_frozen_ki() {
                 }
                 let bands: Vec<String> = bands.iter().zip(BANDS).map(|(&(c, f), lo)| format!("{lo:.0}:{:.1}/{:.1}", 100.0 * c as f64 / nl, 100.0 * f as f64 / c.max(1) as f64)).collect();
                 println!(
-                    "KI seed {seed} km {width} arm {spec}: peak {:.0} land {:.2}% median_m {med:.0} mean_m {mean:.0} | frozen_land {:.2} ({frz}) F3000 {f3:.1} (n {}) | L_T {l_t:.2} L_frozen {l_fr:.2} | sea_T {sea_t:.2} | desert {:.2} savanna {:.2} trop {:.2} boreal {:.2} tundra {:.2} ice {:.2} | lake_cells {lake_cells} lakes {lakes} nobal_cells {nobal_cells} pooled {pooled} below {below} dry {dry} lake_T {lake_t:.2} | plat {pr:.3} still {still:.1} (n {}) | skirt p50 {:.0} p95 {:.0} (n {}) | bands land%/frozen% {}",
+                    "KI seed {seed} km {width} arm {spec}: peak {:.0} land {:.2}% median_m {med:.0} mean_m {mean:.0} | frozen_land {:.2} ({frz}) F3000 {f3:.1} (n {}) | L_T {l_t:.2} L_frozen {l_fr:.2} | sea_T {sea_t:.2} | desert {:.2} savanna {:.2} trop {:.2} boreal {:.2} tundra {:.2} ice {:.2} | lake_cells {lake_cells} lakes {lakes} nobal_cells {nobal_cells} pooled {pooled} below {below} dry {dry} lake_T {lake_t:.2} | plat {pr:.3} still {still:.1} (n {}) | skirt p50 {:.0} p95 {:.0} (n {}) | plain_m {plain_m:.0} | bands land%/frozen% {}",
                     p.peak_m,
                     100.0 * lm.len() as f64 / n as f64,
                     100.0 * frz as f64 / nl,

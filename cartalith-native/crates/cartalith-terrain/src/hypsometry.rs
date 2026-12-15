@@ -52,6 +52,13 @@
 //! Everything Ruling IL keeps is still kept: the knee is strictly increasing, never above the lift, and zero
 //! where the lift is zero.
 //!
+//! **Ruling KQ (d): a world its belts mostly protect keeps its lakes** (owner, 2026-12-15;
+//! `WorldParams::hypsometry_kq`, off unless asked for). Where the protected land alone holds the land median above the
+//! target, no gamma reaches it: the fit ran to [`GAMMA_MAX`], every unprotected cell fell to about
+//! [`LINEAR_SHARE`] of its height, and the shallow basins left were drained by the later passes (51203, Earth-like,
+//! 2 400 km: 1 177 lake cells without the remap, 1 with it). With `refit_free` such a world, and no other, is
+//! fitted over the land the curve can move ([`remap_land_heights`]).
+//!
 //! **What it must never do.**
 //! - Move a cell across the land/sea split at this stage: a sea cell is never touched, and the curve
 //!   is positive for every `u > 0` (a cell that f32 rounding would put on the sea keeps its height).
@@ -194,10 +201,20 @@ pub struct BasinGrid {
 /// comes out unchanged. The curve and its fit are the
 /// same either way.
 ///
+/// `refit_free` (Ruling KQ (d), `WorldParams::hypsometry_kq`; `false` for every earlier remap) changes only a world
+/// whose land median cannot reach the target at any gamma up to [`GAMMA_MAX`], because protected cells hold it up: the
+/// fit is then taken over the cells the curve can move (weight under 1), so they get Earth's median and their own
+/// land's relief instead of being flattened to pay for the belt. The whole land's median then stands above
+/// `target_m`, as it did before (it was out of reach). It may answer 1.0, no cell moved, when the movable land is
+/// already at or under the target. Why not every world: fitting each on its movable land lifts the medians and the
+/// frozen land the owner accepted with Rulings KI and KJ (measured,
+/// `docs/evidence/belt-lakes-51203-2026-12-15/`). With no `protect`, or a reachable target, it is bit for bit the
+/// remap without it.
+///
 /// # Panics
 /// If `protect` is given and is not `field.len()` long, or `basins` does not describe `field`.
-#[allow(clippy::too_many_arguments)] // Ruling KI's bound is one more scalar beside Ruling IL's share; a struct for two numbers is not worth a type.
-pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<BasinGrid>, target_m: f64, keep: f64, lift_cap_m: Option<f64>) -> f64 {
+#[allow(clippy::too_many_arguments)] // Rulings IL, KI and KQ each add one scalar; a struct with one production caller is not worth a type.
+pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<BasinGrid>, target_m: f64, keep: f64, lift_cap_m: Option<f64>, refit_free: bool) -> f64 {
     if let Some(w) = protect {
         assert_eq!(w.len(), field.len(), "hypsometry: protect weight is not the field's size");
     }
@@ -247,13 +264,22 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
         }
     };
     let step = (land.len() / FIT_SAMPLES).max(1);
-    let sample: Vec<(f64, f64, f64)> = land.iter().step_by(step).map(|&i| (u(i), depth(i), wt(i))).collect();
-    let median = |gamma: f64| {
+    let mut sample: Vec<(f64, f64, f64)> = land.iter().step_by(step).map(|&i| (u(i), depth(i), wt(i))).collect();
+    let median_of = |sample: &[(f64, f64, f64)], gamma: f64| {
         let mut v: Vec<f64> = sample.iter().map(|&(ui, d, w)| remap(ui, d, w, gamma)).collect();
         let k = v.len() / 2;
         *v.select_nth_unstable_by(k, f64::total_cmp).1
     };
     let target = target_m / peak_m;
+    // Ruling KQ (d): protected land holds the median out of reach, so fit the land the curve can move instead.
+    if refit_free && median_of(&sample, GAMMA_MAX) >= target {
+        let free: Vec<_> = sample.iter().copied().filter(|&(_, _, w)| w < 1.0).collect();
+        // Nothing movable: the curve moves no cell whatever gamma is, so the whole sample stands.
+        if !free.is_empty() {
+            sample = free;
+        }
+    }
+    let median = |gamma: f64| median_of(&sample, gamma);
     if median(1.0) <= target {
         return 1.0;
     }
@@ -419,7 +445,7 @@ mod tests {
         let mut w = vec![0f32; f.len()];
         w[900] = 0.5; // one protected high cell, at exactly the full-protection weight
         w[950] = 0.25; // and one half protected
-        let g = remap_land_heights(&mut f, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None);
+        let g = remap_land_heights(&mut f, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
         assert!(g > 1.0 && g < GAMMA_MAX, "a fitted curve: {g}");
         for i in 0..f.len() {
             assert_eq!(before[i] as f64 > sea, f[i] as f64 > sea, "land mask moved at {i}");
@@ -458,8 +484,8 @@ mod tests {
         let g = BasinGrid { gw, gh, wrap: false };
         let ramp: Vec<f32> = (0..gw * gh).map(|i| (0.41 + 0.59 * (i % gw) as f64 / (gw - 1) as f64) as f32).collect();
         let (mut a, mut b) = (ramp.clone(), ramp.clone());
-        let ga = remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M, 0.0, None);
-        let gb = remap_land_heights(&mut b, sea, peak, None, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None);
+        let ga = remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        let gb = remap_land_heights(&mut b, sea, peak, None, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None, false);
         assert_eq!(ga, gb);
         assert_eq!(a, b, "a field with no basin must not move under the basin rule");
         let mut f = ramp.clone();
@@ -472,8 +498,8 @@ mod tests {
         let gradient: Vec<f32> = (0..gw * gh).map(|i| 0.5 * (i % gw) as f32 / (gw - 1) as f32).collect();
         for protect in [None, Some(gradient.as_slice())] {
             let (mut with, mut without) = (f.clone(), f.clone());
-            remap_land_heights(&mut with, sea, peak, protect, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None);
-            remap_land_heights(&mut without, sea, peak, protect, None, EARTH_MEDIAN_LAND_M, 0.0, None);
+            remap_land_heights(&mut with, sea, peak, protect, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None, false);
+            remap_land_heights(&mut without, sea, peak, protect, None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
             assert!(depth(&without) < 0.002, "premise: the curve alone flattens the basin ({})", depth(&without));
             assert!((depth(&with) - 0.004).abs() < 1e-4, "the basin keeps its 0.004 below its sill: {}", depth(&with));
             for i in 0..f.len() {
@@ -511,8 +537,8 @@ mod tests {
         let mut w = vec![0f32; ramp.len()];
         w[900] = 0.5;
         let (mut a, mut b) = (ramp.clone(), ramp.clone());
-        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None);
-        let gb = remap_land_heights(&mut b, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None);
+        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        let gb = remap_land_heights(&mut b, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None, false);
         assert_eq!(ga, gb, "the curve is fitted before the blend");
         let med = |f: &[f32]| {
             let mut m: Vec<f64> = f.iter().filter(|&&h| h as f64 > sea).map(|&h| (h as f64 - sea) / (1.0 - sea) * peak).collect();
@@ -578,9 +604,9 @@ mod tests {
         w[900] = 0.5;
         let cap_m = 300.0;
         let (mut a, mut il, mut ki) = (ramp.clone(), ramp.clone(), ramp.clone());
-        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None);
-        remap_land_heights(&mut il, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None);
-        let gk = remap_land_heights(&mut ki, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, Some(cap_m));
+        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        remap_land_heights(&mut il, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None, false);
+        let gk = remap_land_heights(&mut ki, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, Some(cap_m), false);
         assert_eq!(ga, gk, "the curve is fitted before the bound");
         assert_ne!(il, ki, "premise: the ramp's upper lifts exceed the cap");
         let m = |h: f32| (h as f64 - sea) / (1.0 - sea) * peak;
@@ -606,7 +632,7 @@ mod tests {
         assert_eq!(ki[999], ramp[999], "the crest moved");
         // `keep` at 0: a cap has nothing to bound, and the curve comes out bit for bit.
         let mut zero = ramp.clone();
-        remap_land_heights(&mut zero, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, Some(cap_m));
+        remap_land_heights(&mut zero, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M, 0.0, Some(cap_m), false);
         assert_eq!(zero, a, "a cap with no share moved the curve");
     }
 
@@ -619,9 +645,9 @@ mod tests {
         let (sea, peak) = (0.4, 6000.0);
         let ramp: Vec<f32> = (0..1000).map(|i| (0.3 + 0.7 * i as f64 / 999.0) as f32).collect();
         let (mut a, mut il, mut ki) = (ramp.clone(), ramp.clone(), ramp.clone());
-        remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M, 0.0, None);
-        remap_land_heights(&mut il, sea, peak, None, None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None);
-        remap_land_heights(&mut ki, sea, peak, None, None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, Some(KI_LIFT_CAP_M));
+        remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        remap_land_heights(&mut il, sea, peak, None, None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, None, false);
+        remap_land_heights(&mut ki, sea, peak, None, None, EARTH_MEDIAN_LAND_M, IL_KEEP_SHARE, Some(KI_LIFT_CAP_M), false);
         let m = |h: f32| (h as f64 - sea) / (1.0 - sea) * peak;
         let mut past_knee = 0;
         for i in (0..ramp.len()).filter(|&i| ramp[i] as f64 > sea) {
@@ -633,13 +659,45 @@ mod tests {
         assert!(past_knee > 10, "premise: the ramp's lifts reach past the cap ({past_knee} cells)");
     }
 
+    /// Protects: Ruling KQ (d)'s refit in `remap_land_heights`. Where protected land alone keeps the median out of reach
+    /// (60 % of the land protected, at 1 500 m and over) the fit without it stops at the literal 8 and flattens the free
+    /// land; with `refit_free` the free land's own median lands on Earth's 420.5 m, at a smaller gamma, and protected
+    /// cells, the crest, the coast and the sea still do not move. A world whose median is reachable is bit for bit the
+    /// same either way. MUTATIONS: `w < 1.0` as `w >= 0.0` (the whole land again) or as `w >= 1.0`, or dropping
+    /// `median_of(&sample, GAMMA_MAX) >= target` (every world refitted), and this goes red.
+    #[test]
+    fn a_mostly_protected_world_is_fitted_on_its_free_land() {
+        let (sea, peak) = (0.4, 6000.0);
+        let m = |h: f32| (h as f64 - sea) / (1.0 - sea) * peak;
+        // 100 sea cells, 400 free land cells from 10 m to 4 000 m, 600 protected from 1 500 m to the crest.
+        let at = |metres: f64| (sea + metres / peak * (1.0 - sea)) as f32;
+        let mut f = vec![0.3f32; 100];
+        f.extend((0..400).map(|i| at(10.0 + 3990.0 * i as f64 / 399.0)));
+        f.extend((0..600).map(|i| at(1500.0 + 4500.0 * i as f64 / 599.0)));
+        let w: Vec<f32> = (0..f.len()).map(|i| if i >= 500 { 0.5 } else { 0.0 }).collect();
+        let (mut old, mut new) = (f.clone(), f.clone());
+        assert_eq!(remap_land_heights(&mut old, sea, peak, Some(&w), None, 420.5, 0.0, None, false), 8.0, "premise: the whole land's median is out of reach");
+        let g = remap_land_heights(&mut new, sea, peak, Some(&w), None, 420.5, 0.0, None, true);
+        assert!(g > 1.0 && g < 4.0, "a fitted curve: {g}");
+        assert!((m(new[300]) - 420.5).abs() < 10.0, "the free land's median {:.0} m is not Earth's", m(new[300]));
+        assert!(m(old[300]) < 150.0, "premise: the old fit flattens the free land ({:.0} m)", m(old[300]));
+        assert_eq!((&new[..100], &new[500..]), (&f[..100], &f[500..]), "a sea or protected cell moved");
+        assert!((100..500).all(|i| new[i] as f64 > sea && new[i] <= f[i]), "a free cell rose or reached the sea");
+        // Reachable: 20 % protected. The switch moves nothing.
+        let w: Vec<f32> = (0..f.len()).map(|i| if i >= 900 { 0.5 } else { 0.0 }).collect();
+        let (mut a, mut b) = (f.clone(), f.clone());
+        let ga = remap_land_heights(&mut a, sea, peak, Some(&w), None, 420.5, 0.0, None, false);
+        assert!(ga < 8.0, "premise: the median is reachable ({ga})");
+        assert_eq!((ga, a), (remap_land_heights(&mut b, sea, peak, Some(&w), None, 420.5, 0.0, None, true), b), "a reachable world moved");
+    }
+
     /// A world already at or under the target is not touched (no lifting toward it).
     /// Protects: the remap's no-lift rule: a world already at or under the target median is returned unchanged (the call answers 1.0), so the remap only ever lowers land.
     #[test]
     fn low_world_is_untouched() {
         let mut f: Vec<f32> = (0..100).map(|i| (0.4 + 0.05 * i as f64 / 99.0) as f32).collect();
         let before = f.clone();
-        assert_eq!(remap_land_heights(&mut f, 0.4, 6000.0, None, None, EARTH_MEDIAN_LAND_M, 0.0, None), 1.0);
+        assert_eq!(remap_land_heights(&mut f, 0.4, 6000.0, None, None, EARTH_MEDIAN_LAND_M, 0.0, None, false), 1.0);
         assert_eq!(f, before);
     }
 }

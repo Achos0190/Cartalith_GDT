@@ -202,6 +202,12 @@ pub fn defaults() -> WorldParams {
     // in `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
     // records which remap made its world.
     p.hypsometry_ki = true;
+    // Owner Ruling KQ (d) (2026-12-15): a world whose km belts protect so much land that the height remap cannot reach
+    // Earth's median is fitted on the land the curve can move (`WorldParams::hypsometry_kq`,
+    // `hypsometry::remap_land_heights`' `refit_free`), so it keeps its lakes (seed 51203, Earth-like, 2 400 km: 1 lake
+    // cell to 1 203; `docs/evidence/belt-lakes-51203-2026-12-15/`). No other world moves. Off in `WorldParams::defaults`;
+    // off when a save lacks the key. Not a user control (`NOT_OFFERED`).
+    p.hypsometry_kq = true;
     // Owner Ruling ER (2026-11-11; `DELTA_GEOMETRY_RESEARCH.md` section 13):
     // new worlds route flow and channels with a seeded sub-grid roughness, so
     // rivers crossing planar slopes wander instead of running as ruler lines
@@ -596,10 +602,10 @@ pub fn defaults() -> WorldParams {
 /// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
-/// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL), `hypsometry_ki` (Ruling KI) and `urban_snap_inputs`
+/// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL), `hypsometry_ki` (Ruling KI), `hypsometry_kq` (Ruling KQ (d)) and `urban_snap_inputs`
 /// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `tect.belt_folds` (BR-3 and LB-3, 2026-12-14) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) and `tect.belt_causal` (Rulings KK and KM, 2026-12-14, off until CB-9) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -652,6 +658,11 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "hypsometry_ki", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Remapped uplands keep a bounded share of their height", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.hypsometry_ki), set_fn: |p, v| p.hypsometry_ki = v != 0.0 },
+    // Ruling KQ (d) (2026-12-15): mostly protected belt worlds fitted on their free land (`WorldParams::hypsometry_kq`).
+    // ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
+    ParamSpec { key: "hypsometry_kq", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Worlds full of mountain belts keep their lowland relief", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.hypsometry_kq), set_fn: |p, v| p.hypsometry_kq = v != 0.0 },
     ParamSpec { key: "carve_rivers", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Carve river valleys on generation", unit: "", reference_control: "carveRiversChk",
         get_fn: |p| Value::Bool(p.carve_rivers), set_fn: |p, v| p.carve_rivers = v != 0.0 },
@@ -1771,6 +1782,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("hypsometry_il", ""),
     // Port-only (Ruling KI); the reference has no remap whose lift to bound.
     ("hypsometry_ki", ""),
+    // Port-only (Ruling KQ (d)); the reference has neither the remap nor belts in km.
+    ("hypsometry_kq", ""),
     // Port-only (Ruling ER); the reference routes plain D8.
     ("rough_routing", ""),
     // Port-only (F28); the reference's sliders simply stay editable.
@@ -2356,6 +2369,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("hypsometry_il", Value::Bool(false)),
     // Ruling KI (2026-12-13): a save without the key had Ruling IL's lift unbounded.
     ("hypsometry_ki", Value::Bool(false)),
+    // Ruling KQ (d) (2026-12-15): a save without the key had its median fitted over the whole land, protected or not.
+    ("hypsometry_kq", Value::Bool(false)),
     // GF-6's carve switch: a save without the key was generated with every
     // valley at the rock-blind width.
     ("geology_carve", Value::Bool(false)),

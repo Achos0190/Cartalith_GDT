@@ -1499,6 +1499,16 @@ pub struct WorldParams {
     /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a world
     /// generated with it off, or with `hypsometry_earth` or `hypsometry_il` off. `DECISIONS.md` §7p.
     pub hypsometry_ki: bool,
+    /// **Ruling KQ (d): a world its belts mostly protect keeps its lakes** (owner, 2026-12-15). Read only with
+    /// [`Self::hypsometry_earth`] on, and acts only where belts are drawn in km ([`TectonicParams::belt_zones`], Ruling
+    /// KF's gate open) and protect so much land that no curve puts the whole land's median on Earth's. There the fit ran
+    /// to `hypsometry::GAMMA_MAX`, flattened the unprotected land and lost the lakes (seed 51203, Earth-like, 2 400 km:
+    /// 1 lake cell of 1 177). On, such a world is fitted over the land the curve can move (`remap_land_heights`'
+    /// `refit_free`). Classic worlds, shut gates, reachable medians and the causal belts' own levelling
+    /// (`tect.belt_causal`, no protection) are bit-identical either way. A hidden key (`params::NOT_OFFERED`):
+    /// **`false` here**, `true` in `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never
+    /// move a world generated with it off. `DECISIONS.md` §7p.
+    pub hypsometry_kq: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -2201,6 +2211,7 @@ impl WorldParams {
             hypsometry_climate: false,
             hypsometry_il: false,
             hypsometry_ki: false,
+            hypsometry_kq: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -3847,10 +3858,13 @@ pub(crate) struct Substrate {
 /// substrate, on the ground under a causal belt before its envelope joins (study section 11.1, stage 3: "with today's
 /// arguments ... and no belt protection").
 ///
+/// `refit_free` is Ruling KQ (d)'s fit for a world its belts mostly protect; the old site decides it, because only it
+/// protects anything (with `protect` `None` it changes nothing, so the substrate's site passes `false`).
+///
 /// Must never run twice on one world (the old site is skipped where the substrate's site ran), or change a cell
 /// under `sea` (the remap's own rule).
 #[allow(clippy::too_many_arguments)] // the grid's three numbers and the remap's inputs; a struct for one private call pair is not worth a type.
-fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f32]>, gw: usize, gh: usize, world: bool) {
+fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f32]>, refit_free: bool, gw: usize, gh: usize, world: bool) {
     if !p.hypsometry_earth {
         return;
     }
@@ -3868,6 +3882,7 @@ fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f3
         // Ruling KI (`WorldParams::hypsometry_ki`): that share's lift through the knee in metres; `None` (the
         // switch off, or no Ruling IL share to bound) is Ruling IL's blend bit for bit, by control flow.
         (p.hypsometry_il && p.hypsometry_ki).then_some(cartalith_terrain::hypsometry::KI_LIFT_CAP_M),
+        refit_free,
     );
 }
 
@@ -4203,7 +4218,7 @@ pub(crate) fn tectonic_substrate(
     let field = match (&stamps, envelope) {
         (Some((_, zone, _)), Some((raw0, under, env_m, lines, top, front))) => {
             let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, share, top);
-            level_land(p, &mut ground, sea, None, gw, gh, world);
+            level_land(p, &mut ground, sea, None, false, gw, gh, world);
             let field = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, share, p.peak_m);
             belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front });
             field
@@ -4776,7 +4791,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             Some(b) => b.iter().zip(&volcanic_field).map(|(&b, &v)| b.max(v)).collect(),
             None => volcanic_field.clone(),
         };
-        level_land(p, &mut field, sea_level, Some(&protect), gw, gh, world);
+        // Ruling KQ (d) (`WorldParams::hypsometry_kq`): only where belts were drawn in km. Classic worlds and shut gates
+        // also reach `GAMMA_MAX` now and then, and their heights are the ones Rulings KI and KJ accepted.
+        level_land(p, &mut field, sea_level, Some(&protect), p.hypsometry_kq && belt_rock.is_some(), gw, gh, world);
     }
     drop(belt_weight);
 
@@ -6442,7 +6459,7 @@ mod tests {
     /// land again afterwards: with the app's levelling (Ruling IL's share and KI's bound on) the land with no belt (`E`
     /// under 1 m) has its finished median within 30 m of the levelled ground's (432 m levelled, 429 m finished as built;
     /// 356 m finished with the old remap site run again, 2026-12-15. At CB-3's scale the bound was 80 m, with 546 / 527 /
-    /// 358 m: CB-3b's ground stands lower, so the old site's second pass moves it less). MUTATIONS: `level_land(p, &mut ground, sea, None, gw, gh, world);` deleted in
+    /// 358 m: CB-3b's ground stands lower, so the old site's second pass moves it less). MUTATIONS: `level_land(p, &mut ground, sea, None, false, gw, gh, world);` deleted in
     /// [`tectonic_substrate`] (a, c); `if p.hypsometry_earth && causal_sea.is_none() {` as `if p.hypsometry_earth {` in
     /// `generate_terrain_inner` (d); `let sea_level = if let Some(s) = early_sea {` as `let sea_level = if let Some(s) =
     /// early_sea.or(causal_sea) {` there, and `Some(if p.world_structure.enabled {` as `Some(if let Some(s) = causal_sea

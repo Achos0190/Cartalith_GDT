@@ -6,7 +6,9 @@
 //! resolved as `WorldGen::generate_sized` does, at the widths in `KI_FRAME_KM` (default 800, 1 200, 2 400 km),
 //! `KI_FRAME_GW` cells wide (default 2048; the reference grid's height), on the seeds in `KI_FRAME_SEEDS` (default
 //! 51203, 483920). `KI_FRAME_EARTH=1` makes them the New World dialog's Earth-like World Structure archetype instead.
-//! Arms: `before` (`hypsometry_ki` off: the app before Ruling KI) and `after` (on).
+//! Arms: `before` (`hypsometry_ki` off: the app before Ruling KI) and `after` (on). `KI_FRAME_KQ=1` switches
+//! `hypsometry_kq` between the arms instead (Ruling KQ (d); KI on in both) and centres `lake` on the `after` arm's
+//! largest lake, because `before` has lost its lakes there (`docs/evidence/belt-lakes-51203-2026-12-15/`).
 //!
 //! Per world and arm it writes frames through the shipped tile path (`pyramid_tile_padded`, then
 //! `render_biome_tile_rgba_water`, Quality tier, Satellite look, the world's lakes drawn as the app classifies them, water balance included), with the river network
@@ -49,9 +51,9 @@ const SCREEN_H: usize = 730;
 /// x4 frame's width at 2048 cells (950 px / (950 / 2048 x 4) = 512 cells), so a sixteenth of it.
 const BLOCK: usize = 32;
 
-/// The app's parameters for one world: `params::defaults()` (or the Earth-like archetype), CPU, the KI switch as the
-/// arm says, the peak resolved.
-fn world_params(seed: i32, km: f64, gw: usize, gh: usize, earth: bool, ki: bool) -> WorldParams {
+/// The app's parameters for one world: `params::defaults()` (or the Earth-like archetype), CPU, the switch under test
+/// (`kq`: Ruling KQ (d)'s, else Ruling KI's) as the arm says (`on`), the peak resolved.
+fn world_params(seed: i32, km: f64, gw: usize, gh: usize, earth: bool, kq: bool, on: bool) -> WorldParams {
     let mut p = params::defaults();
     (p.gw, p.gh, p.tect.seed, p.map_width_km, p.use_gpu) = (gw, gh, seed, km, false);
     if earth {
@@ -59,7 +61,11 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, earth: bool, ki: bool)
         p.world_structure = cartalith_engine::WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
         cartalith_engine::apply_world_structure_derivation(&mut p);
     }
-    p.hypsometry_ki = ki;
+    if kq {
+        p.hypsometry_kq = on;
+    } else {
+        p.hypsometry_ki = on;
+    }
     cartalith_engine::resolve_peak(&mut p);
     p
 }
@@ -75,14 +81,15 @@ fn ki_frames() {
     let kms = list("KI_FRAME_KM", "800,1200,2400");
     let gw = list("KI_FRAME_GW", "2048").first().map_or(2048, |&g| g as usize);
     let earth = std::env::var("KI_FRAME_EARTH").is_ok_and(|v| v == "1");
+    let kq = std::env::var("KI_FRAME_KQ").is_ok_and(|v| v == "1");
     // The reference grid's height for a region (`reference_grid_h`: 2048 x 1311), restated.
     let gh = (gw as f64 * 1311.0 / 2048.0).round() as usize;
     for &seed in &seeds {
         for &km in &kms {
             let arms: Vec<(&str, WorldParams, WorldState)> = [("before", false), ("after", true)]
                 .into_iter()
-                .map(|(name, ki)| {
-                    let p = world_params(seed as i32, km, gw, gh, earth, ki);
+                .map(|(name, on)| {
+                    let p = world_params(seed as i32, km, gw, gh, earth, kq, on);
                     let ws = cartalith_engine::generate_terrain(&p);
                     (name, p, ws)
                 })
@@ -111,12 +118,15 @@ fn ki_frames() {
             }
             let best = (0..count.len()).max_by_key(|&b| count[b]).unwrap_or(0);
             let cold = (((best % bw) * BLOCK + BLOCK / 2) as f64, ((best / bw) * BLOCK + BLOCK / 2) as f64);
-            // `lake`: the middle cell of the before arm's largest lake (4-connected).
-            let lake = largest_lake_middle(&lakes[0], gw, gh).unwrap_or((gw as f64 / 2.0, gh as f64 / 2.0));
+            // `lake`: the middle cell of the before arm's (Ruling KQ: the after arm's) largest lake (4-connected).
+            let lake = largest_lake_middle(&lakes[usize::from(kq)], gw, gh).unwrap_or((gw as f64 / 2.0, gh as f64 / 2.0));
             for (k, (name, p, ws)) in arms.iter().enumerate() {
                 let sea = ws.sea_level;
                 let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
                 a.npr.peak_m = p.peak_m;
+                // As the app does: which rule classified the lakes. Without it the tile path reads the rain gate and
+                // leaves a balanced lake in dry country undrawn (the Ruling KI sheets were made without it).
+                (a.lake_balance, a.lake_inflow_fill) = (p.lake_balance, p.lake_inflow_fill);
                 let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
                 let pre = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, &a, Some(km));
                 let ctx = RenderCtx::from_precomputed(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, 55.0, 5.0, a.clone(), &pre)

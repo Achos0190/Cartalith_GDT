@@ -55,6 +55,7 @@ mod ac4_live;
 mod gf0_geology_harness;
 mod gf4_glacial_coastal;
 mod gf5_karst;
+mod hypsometry_kq;
 mod ice_column_ripple;
 mod lake_balance_harness;
 mod lake_candidates_harness;

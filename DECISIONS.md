@@ -1224,6 +1224,17 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   (the anchor) and 3 of 5 at 800 km, the front belts' fold trains read as a washboard and spits at x1 on some windows,
   and Ruling KM O1 is re-judged on the sheets. Keys named: `tect.belt_causal` (hidden; off in the app and in the parity
   defaults).
+- 2026-12-15 - **a world its km belts mostly protect keeps its lakes** (owner Ruling KQ (d);
+  `cartalith_terrain::hypsometry::remap_land_heights`' `refit_free`). Where protected belt land alone holds the land
+  median above Earth's, no curve reaches it: the fit ran to `GAMMA_MAX`, took the land outside the belts down to about
+  60-250 m and the later passes drained its basins (seed 51203, Earth-like, 2 400 km at 384 cells: 1 lake cell of
+  1 177). Such a world, where belts are drawn in km, is now fitted on the land the curve can move: 1 203 lake cells,
+  the land outside the belts at 434 m. What beat what: refitting every world that way lifts the Classic medians to
+  1.0-1.6 km and their frozen land past Ruling KI's guide; a lower `GAMMA_MAX` for all moves Classic worlds too (they
+  fit 2.8-8); scaling the late breach's cap to the lake depth restored no cell, so it was not built. Cost: the whole
+  land's median rises on the worlds it moves, at 3 200 km past Ruling KM O2's 1 006 m. Measured in
+  `cartalith-native/docs/evidence/belt-lakes-51203-2026-12-15/README.md`. Off in `WorldParams::defaults` and for a save without
+  the key. Keys named: `hypsometry_kq` (hidden; on in the app, off in the parity defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

@@ -1,0 +1,8 @@
+KIF 2400 km s51203 before: land 30.07% frozen_land 32.85% lake_cells 1 rivers 61 | cold at 240,240 (1 cells change) lake at 321,123
+KIF 2400 km s51203 after: land 28.80% frozen_land 34.29% lake_cells 1203 rivers 61 | cold at 240,240 (1 cells change) lake at 321,123
+KIF 3200 km s909090 before: land 30.63% frozen_land 31.34% lake_cells 403 rivers 92 | cold at 144,16 (40 cells change) lake at 43,170
+KIF 3200 km s909090 after: land 30.66% frozen_land 31.60% lake_cells 1028 rivers 95 | cold at 144,16 (40 cells change) lake at 43,170
+KIF 3200 km s42 before: land 30.28% frozen_land 29.08% lake_cells 10 rivers 84 | cold at 368,144 (1 cells change) lake at 352,210
+KIF 3200 km s42 after: land 30.19% frozen_land 29.17% lake_cells 128 rivers 75 | cold at 368,144 (1 cells change) lake at 352,210
+KIF 3200 km s2 before: land 30.48% frozen_land 40.70% lake_cells 3958 rivers 58 | cold at 848,432 (185 cells change) lake at 1028,1155
+KIF 3200 km s2 after: land 30.45% frozen_land 41.06% lake_cells 17038 rivers 61 | cold at 848,432 (185 cells change) lake at 1028,1155

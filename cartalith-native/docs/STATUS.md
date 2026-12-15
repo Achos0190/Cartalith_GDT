@@ -44,7 +44,7 @@ Read from `cartalith-native/crates/cartalith-godot/src/params.rs` `defaults()` o
 the app and off in `WorldParams::defaults`** unless marked. This is the one list of them; an area block names a switch only where it explains a feature.
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
-  `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `hypsometry_il` (hidden), `hypsometry_ki` (hidden, Ruling KI), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
+  `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `hypsometry_il` (hidden), `hypsometry_ki` (hidden, Ruling KI), `hypsometry_kq` (hidden, Ruling KQ (d)), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
   `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.boundary_crossing_number` (hidden, multi-ridge belts MRB-1), `tect.planet_window` (hidden, mountain belts BR-1), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.cinder_floor_cull` (hidden, Ruling IU item 4), `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`,
@@ -123,7 +123,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   remap and the belt's edge is softened (`hypsometry_ii`, Ruling II). The remap is gentler: each unprotected land cell
   keeps a quarter of its own height (`hypsometry_il`, Ruling IL), and the climate is the unchanged model at those heights;
   the height that quarter adds is bounded by a knee at 575 m, so foothills stay below the frost line (`hypsometry_ki`,
-  Ruling KI; landing "Ruling KI: frozen land held near Ruling II's");
+  Ruling KI; landing "Ruling KI: frozen land held near Ruling II's"). Where km belts protect so much land that no
+  curve reaches Earth's median, the remap is fitted on the rest of the land, so those worlds keep their lakes
+  (`hypsometry_kq`, Ruling KQ (d); landing "Ruling KQ (d): belt worlds keep their lakes");
   Ruling IJ's lowered sea-level base (`hypsometry_climate`) is off for new worlds and kept for saves made with it.
 - **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
   processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
@@ -1273,6 +1275,28 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
 - **Not passed:** a paced two-finger spread does nothing in 3D (it zooms the 2D map 338 to 541 %), so `View3D._gui_input`'s gesture arms are not reached on the 6T; a still 3D view presents 14-16 fps with the app at 270-300 % CPU and its tile counter stuck for minutes (33, then 20 tiles), so tiles stay in flight and `_render_policy` keeps drawing (2D idle: 0 presents, 13 % CPU); the planner's busy card shows 2.1 s after the tap, not at once, and the first planner frame comes 10.8 s after the tap (second open 0.9 s).
 - **Lag log on the 6T** (`shell/lag_log.gd`): the ASK tab 3.1 s in one stall (provider 0.5 s; the panel's place facts 2.27 s); Browse 0.9 s and the selection's note 0.95 s (provider 0.2-0.4 s); Create 1.6 s with no line; note select 0.17 s. Every bottom-nav tab and sheet switch stalls about 2 s with storage 0 (STORY 2.07-2.27 s, MAP 2.54 s, 2D/3D 2.90 s). The log skips a second long gap after one input (the planner's 8.7 s card period printed nothing).
 - **Also seen:** the black surface on a first launch again; boot stall 8.43 s; one generate of seed 483920 at 60.6 s, handlers 9 969 ms, tap to poll end 119.6 s (52.6 s, 8 200 ms, 99.5 s on 2026-12-14; one run, not attributed); after a raised label card closes the undo chip sits over INSPECT. What is left is in `OUTSTANDING_WORK.md` (the 3D row, the planner row, "Found on the 6T 2026-12-15").
+
+### Ruling KQ (d): belt worlds keep their lakes (2026-12-15)
+
+Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/docs/evidence/belt-lakes-51203-2026-12-15/README.md`.
+
+- **Cause, confirmed by lifting it.** Where the km belts protect most of the land, no curve brings the land median to
+  Earth's, so `hypsometry::remap_land_heights` ran to `GAMMA_MAX` = 8 and flattened the land outside the belts. Capping
+  gamma at 1.5 gives seed 51203 (Earth-like, 2 400 km, 384 cells) 1 190 lake cells, against 1 before and 1 177 without the remap.
+- **Built: `hypsometry_kq`** (hidden §7p switch; on in `params::defaults`, off in `WorldParams::defaults` and on load when
+  absent). Where belts are drawn in km and the median is out of reach at `GAMMA_MAX`, the fit uses only the land the
+  curve can move. 51203: 1 to 1 203 lake cells, frozen land 32.85 to 34.29 %. Scaling the late breach's cap
+  (the row's second candidate) restored no cell and was not built.
+- **Who moves (384 cells):** 21 of 90 Earth-like worlds (30 seeds at 1 600-3 200 km); 0 of 40 Classic, 0 of 24 with the
+  belts off. Ruling KI's frozen guide holds (largest +10.6 %) and KJ's Classic medians do not move. No pin re-recorded.
+- **For the owner, not accepted here:** the land median rises on the moved worlds; at 3 200 km seeds 42 (603 to
+  1 118 m), 1 (960 to 1 617) and 300125 (977 to 1 680) leave Ruling KM O2's 224-1 006 m.
+- **Limits.** Which seeds are hit depends on the grid: at 2048 cells 51203 at 2 400 km never lost its lakes and is
+  unchanged, while seed 2 at 3 200 km goes from 3 958 to 17 038 cells. Worlds whose median is just reachable keep the old fit (31337 at
+  3 200 km keeps 673 of 1 777). `tect.belt_causal`'s second `level_land` call is untouched.
+- Harness fix: `ki_frames.rs` now draws balanced lakes; Ruling KI's sheets were made without them.
+- Tests: `params_it::hypsometry_kq` (2), `hypsometry::tests::a_mostly_protected_world_is_fitted_on_its_free_land`,
+  mutants red. `par_test.py` on the final tree: 7 464 passed, 0 failed.
 
 ### Ruling KI: frozen land held near Ruling II's (2026-12-14)
 
