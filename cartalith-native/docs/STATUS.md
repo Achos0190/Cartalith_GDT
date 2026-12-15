@@ -20,16 +20,16 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.15-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-15
-  from `2896386f` (the version bump is the commit after it; 40 commits since v.26.12.14-001's `f2f10e44`, read them in
-  `git log f2f10e44..2896386f`). Release APK (Gradle route, Godot debug keystore, versionCode 261215001, its `.so` equal
-  to the stripped fresh build, export log with no `ERROR` lines; 110 423 004 bytes, md5
-  `e7d458bd2a4d472262bb1b3b0c13b324`) and the Windows release export in `Cartalith Windows\` (no console wrapper: the
-  preset makes it debug-only; `Cartalith.exe` md5 `1f2c2f32d0aab8338742a805b8b367b3`, `Cartalith.pck`
-  `97c9f5640f9ac51006017787dfe6ed3c`, `cartalith_godot.dll` `21ca7f2123456b797c70dfc16f432dc2`, equal to the fresh
-  release build), both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. No installer was
-  built; the v.26.12.09-001 installer is still the one in the folder. Not installed on any device. Builds are made only
-  when the owner asks.
+- **Build.** The latest build is **v.26.12.16-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-16
+  with Godot 4.8 (Ruling KT) from `814019d4` (since v.26.12.15-001's `2896386f`: `git log 2896386f..814019d4`). Release
+  APK (Gradle route, Godot debug keystore, versionCode 261216001, its `.so` equal to the stripped fresh build; the only
+  `ERROR` line is 4.8's harmless `shutdown_adb_on_exit`; 103 243 966 bytes, md5 `7b14bc5541f30a79edf005e131b665d5`) and
+  the Windows release export in `Cartalith Windows\` (`Cartalith.exe` md5 `f6227c4e3e7fad8304545f656ff401a3`,
+  `Cartalith.pck` `d7827d50a0a4accb0026d78af010b215`, `cartalith_godot.dll` `1589343a0c2561cf94ff0dd20b48a883`, equal to
+  the fresh release build; the exe started and logged its shell build), both in the drop folder
+  (`ANDROID_BUILD_SCOPE.md` section 3.15) and md5-verified there. No installer was built; the v.26.12.09-001 installer is
+  still the one in the folder. Not installed on any device, and nothing built with 4.8 has run on one. Builds are made
+  only when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
