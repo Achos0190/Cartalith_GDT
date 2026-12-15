@@ -330,6 +330,43 @@ pub fn apply_world_structure_sea_level(field: &[f32], continentality: f64) -> f6
     thresh.clamp(0.05, 0.95)
 }
 
+/// **The World Structure sea level on an exact order statistic** (CB-4, `tect.belt_causal` only; owner decision of
+/// 2026-12-15 under the realism rule; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.8, the B13a kill row). The same job as
+/// [`apply_world_structure_sea_level`], the level that puts `1 - continentality` of the cells under the sea, without its
+/// 2 000-bin histogram. That solve returns the *lower edge of the bin* where the sea's count is reached, so every cell of
+/// the coast's bin (a few metres to about fifteen, by the map's peak) goes to land: on a 3 200 km window whose lowland sits near the coast the
+/// land share ran +0.0073 over the archetype's (31337, CB-3b's README section 9), and bar B13a allows 0.005.
+///
+/// The level is the midpoint between the `target`-th and the `target + 1`-th smallest values, `target =
+/// floor((1 - continentality) n)` as the histogram's own: exactly `target` cells lie under it and the rest above it, so
+/// a comparison with `<`, `<=`, `>` or `>=` classifies every cell alike (unless two cells tie at the coast, which then
+/// both sit on the same side). Clamped to `0.05..=0.95` as the reference's is, so a degenerate archetype keeps its
+/// bounds. A field with no sea (`target` 0) or all sea (`target >= n`) answers its lowest or highest value, then clamped.
+///
+/// The switch-off path keeps [`apply_world_structure_sea_level`], golden-pinned: nothing calls this unless the causal
+/// belt was drawn. Must never be called on an empty field.
+///
+/// # Panics
+/// If `field` is empty.
+pub fn exact_world_structure_sea_level(field: &[f32], continentality: f64) -> f64 {
+    assert!(!field.is_empty(), "exact_world_structure_sea_level: an empty field");
+    let n = field.len();
+    let target = (((1.0 - continentality) * n as f64).floor().max(0.0) as usize).min(n);
+    let mut order = field.to_vec();
+    let level = if target == 0 {
+        f64::from(order.iter().copied().fold(f32::INFINITY, f32::min))
+    } else if target >= n {
+        f64::from(order.iter().copied().fold(f32::NEG_INFINITY, f32::max))
+    } else {
+        // `select_nth_unstable_by(target)` puts the `target + 1`-th smallest at `target` and every smaller value left
+        // of it, so the `target`-th smallest is the largest of the left part.
+        let (left, hi, _) = order.select_nth_unstable_by(target, f32::total_cmp);
+        let lo = left.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        (f64::from(lo) + f64::from(*hi)) / 2.0
+    };
+    level.clamp(0.05, 0.95)
+}
+
 /// `buildPlates()` (reference HTML, lines 2740-2766): seeds `n` plates at
 /// random positions/velocities/crust type, then relaxes their positions
 /// toward their own Voronoi-cell centroids for `lloyd_iters` iterations
@@ -4762,6 +4799,35 @@ pub fn smooth_orogeny(u: &[f32], w: usize, h: usize, blur_r: f64, wrap: bool) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Protects: CB-4's exact sea level ([`exact_world_structure_sea_level`], under `tect.belt_causal` only): exactly
+    /// `floor((1 - continentality) n)` cells lie under it, whatever the field's shape, where the reference's 2 000-bin
+    /// solve ([`apply_world_structure_sea_level`], which the switch-off path keeps) returns the lower edge of the coast's
+    /// bin and puts the whole bin on land. The fixture is the bad case: the 700th smallest value and a hundred cells
+    /// just under it share one bin, so the reference leaves 300 + that bin on land while the exact level leaves 300
+    /// (30.0 % of the map, the archetype's). Also pins the level between the two neighbouring values (a `<` or a `<=`
+    /// classifies alike) and the degenerate ends. MUTATIONS: the midpoint `(lo + hi) / 2.0` as `lo` or as `hi`
+    /// (a cell classified by `>=` then lands on the wrong side: the strict-between check); `select_nth_unstable_by(target`
+    /// as `(target - 1` (one cell off: the 300 count); the `.floor()` of `target` dropped (a fraction of a cell rounds up).
+    #[test]
+    fn exact_sea_level_leaves_exactly_the_promised_share_on_land() {
+        // 600 ocean cells spread out, then a hundred crowded just under the coast (the 700th smallest is the top of the
+        // crowd), then 300 land cells.
+        let mut field: Vec<f32> = (0..600).map(|i| 0.10 + 0.4 * i as f32 / 600.0).collect();
+        field.extend((0..100).map(|i| 0.5 + 0.000_000_2 * i as f32));
+        field.extend((0..300).map(|i| 0.7 + 0.2 * i as f32 / 300.0));
+        let land = |sea: f64| field.iter().filter(|&&v| f64::from(v) > sea).count();
+        let exact = exact_world_structure_sea_level(&field, 0.3);
+        assert_eq!(land(exact), 300, "exact level {exact}");
+        assert_eq!(field.iter().filter(|&&v| f64::from(v) >= exact).count(), 300, "no cell sits on the level");
+        assert!(f64::from(field[699]) < exact && exact < f64::from(field[700]), "between the 700th and the 701st: {exact}");
+        let binned = apply_world_structure_sea_level(&field, 0.3);
+        assert!(land(binned) > 350, "the reference's bin gives the coast's whole bin to land: {} cells", land(binned));
+        // Degenerate ends: no sea, all sea (the reference's own clamp holds both).
+        assert_eq!(exact_world_structure_sea_level(&[0.2, 0.4, 0.6], 1.0), f64::from(0.2f32));
+        assert_eq!(exact_world_structure_sea_level(&[0.2, 0.4, 0.6], 0.0), f64::from(0.6f32));
+        assert_eq!(exact_world_structure_sea_level(&[0.0, 0.0, 0.0], 0.5), 0.05);
+    }
 
     /// Protects: compute_warp's `amp < 0.5` early-out returns None
     /// rather than a negligible field.

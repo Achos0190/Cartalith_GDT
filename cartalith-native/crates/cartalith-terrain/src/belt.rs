@@ -249,6 +249,13 @@ pub struct Causal<'a> {
     /// Per cell, whether it lies under the sea without the belt (`S0`, the coast [`join_envelope`] keeps): a collision
     /// crest plunges where its margin runs out to sea (study section 11.4).
     pub sea: &'a [bool],
+    /// **CB-4's front tier** (study section 11.3; owner Ruling KM O1): the window fails Ruling KF's gate ([`belts_on`]), so
+    /// each margin is drawn as the front of a fold belt and nothing more: its sections are read at no convergence
+    /// (`v_cm` 0), which is the peak law's own value for a belt with no convergence left (`PEAK_BASE_M`, 2 000 m, whatever
+    /// the margin really does) and, through [`section`], the narrowest core and no plateau. Everything else is the full
+    /// tier's: the margin's own length bound, culmination, ends and coast plunge, in km. False on the planet and on every
+    /// window the gate opens, where the margin is drawn whole. Must never read the window: only the choice of tier does.
+    pub front: bool,
 }
 
 /// **One margin as CB-2 drew it**, for the harness (bar CB-C2 (a): convergence against crest) and the evidence.
@@ -780,6 +787,9 @@ fn causal_sections(
     inp: &BeltInputs,
 ) -> (Vec<Section>, f64, f64) {
     let gw = inp.gw;
+    // CB-4: the front tier reads the margin at no convergence (see [`Causal::front`]); `v_cm` only enters the summit and
+    // the section's core and plateau, and a belt with no convergence left has `PEAK_BASE_M`, the narrowest core, no plateau.
+    let v_cm = if cz.front { 0.0 } else { v_cm };
     let summit = (cz.summit)(v_cm, on.length_km);
     let target = SUMMIT_CREST_SHARE * summit;
     let bound = SECTION_MAX_KM.min(SECTION_LENGTH_SHARE * on.length_km);
@@ -2091,7 +2101,8 @@ mod tests {
         (id, plates, bt)
     }
 
-    /// The crest of every margin cell in row order (column 39's), metres, from [`margins`] with the causal inputs.
+    /// The crest of every margin cell in row order (column 39's), metres, from [`margins`] with the causal inputs (the
+    /// full tier: [`causal_crests_at`] with `front` false).
     #[allow(clippy::too_many_arguments)]
     fn causal_crests(
         bt: &[u8],
@@ -2102,6 +2113,22 @@ mod tests {
         on: crate::planet_window::PairOnPlanet,
         sea: &[bool],
         peak_m: f64,
+    ) -> (Vec<f64>, Vec<Section>, MarginLine) {
+        causal_crests_at(bt, id, plates, crust, summit, on, sea, peak_m, false)
+    }
+
+    /// [`causal_crests`] at a tier: `front` is [`Causal::front`] (CB-4's front tier).
+    #[allow(clippy::too_many_arguments)]
+    fn causal_crests_at(
+        bt: &[u8],
+        id: &[u16],
+        plates: &[Plate],
+        crust: &[f32],
+        summit: fn(f64, f64) -> f64,
+        on: crate::planet_window::PairOnPlanet,
+        sea: &[bool],
+        peak_m: f64,
+        front: bool,
     ) -> (Vec<f64>, Vec<Section>, MarginLine) {
         let (gw, gh) = (80usize, 120usize);
         let stress = vec![0.5f32; gw * gh];
@@ -2122,7 +2149,7 @@ mod tests {
             peak_m,
             trench_k: 1.0,
             folds: false,
-            causal: Some(Causal { summit, pairs: &pairs, sea }),
+            causal: Some(Causal { summit, pairs: &pairs, sea, front }),
         };
         let (ms, _) = margins(&inp);
         assert_eq!(ms.len(), 1, "one margin");
@@ -2160,6 +2187,33 @@ mod tests {
         assert_eq!(l.length_km, 3000.0);
         assert!((l.summit_m - (1000.0 * l.v_cm + 3000.0)).abs() < 1e-9, "{l:?}");
         assert!(l.v_cm > 0.0 && line.cells == 240, "{line:?}");
+    }
+
+    /// Protects: CB-4's front tier (study section 11.3; owner Ruling KM O1): with `Causal::front` the law is read at no
+    /// convergence, whatever the pair really converges at, so the summit is the law's own base (here a stand-in law
+    /// `2 000 + 1 000 v`, which reads 2 000 m at `v` 0, where the full tier's reads its real convergence), and the section
+    /// is the narrowest core (`CORE_KM.0` 40 km narrowed by the fixture's obliquity) with no plateau, where the full tier's
+    /// faster convergence widens the core and raises one. Everything else is the full tier's: the same margin, its own
+    /// length bound and its junction taper. MUTATIONS: `let v_cm = if cz.front { 0.0 } else { v_cm };` as `let v_cm = v_cm;`
+    /// (the front tier reads the real convergence: summit and plateau).
+    #[test]
+    fn the_front_tier_reads_no_convergence_and_draws_no_plateau() {
+        let (id, plates, bt) = long_margin(btype::COLLISION, 120);
+        let crust = vec![0.8f32; 80 * 120];
+        let sea = vec![false; 80 * 120];
+        let on = || crate::planet_window::PairOnPlanet { length_km: 9000.0, junctions_km: Vec::new() };
+        let law = |v: f64, _len: f64| 2000.0 + 1000.0 * v;
+        let (_, full, lf) = causal_crests_at(&bt, &id, &plates, &crust, law, on(), &sea, 6000.0, false);
+        let (_, front, lt) = causal_crests_at(&bt, &id, &plates, &crust, law, on(), &sea, 6000.0, true);
+        assert!(lf.v_cm > 1.0 && lf.summit_m > 3000.0, "the fixture converges: {lf:?}");
+        assert_eq!(lt.summit_m, 2000.0, "the front tier's summit is the law's base: {lt:?}");
+        assert_eq!(lt.v_cm, lf.v_cm, "the line still reports the pair's real convergence");
+        let mid = |secs: &[Section]| secs[secs.len() / 2];
+        let (f, t) = (mid(&full), mid(&front));
+        assert!(f.plateau_km > 10.0 && f.core_km > t.core_km, "the full tier widens the core and raises a plateau: {f:?}");
+        assert_eq!(t.plateau_km, 0.0, "no plateau on the front tier: {t:?}");
+        assert!(t.core_km > 0.0 && t.core_km <= CORE_KM.0, "the narrowest core, 40 km at most: {t:?}");
+        assert!(t.crest_m > 0.0 && t.crest_m < f.crest_m, "a lower crest, still a crest: {t:?} against {f:?}");
     }
 
     /// Protects: CB-2's bounds (study section 11.1, stage 3): a crest that would need a section wider than 300 km, or

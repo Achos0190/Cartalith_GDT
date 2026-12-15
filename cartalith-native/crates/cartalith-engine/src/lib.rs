@@ -374,7 +374,11 @@ pub struct TectonicParams {
     /// `cartalith-godot`'s `params::defaults` too until CB-9** (Ruling KM, O4:
     /// one switch-on at the end, so no world is saved on a half-built
     /// pipeline); `false` when a save lacks it. Measured only through harness
-    /// arms until then. `DECISIONS.md` §7p.
+    /// arms until then. CB-4 adds the **tiers**: where Ruling KF's gate is shut
+    /// the world draws the front tier (fold belt and front, no plateau, the
+    /// summit held at `PEAK_BASE_M`) in place of the old stamps, and the sea
+    /// level is solved on an exact order statistic
+    /// ([`cartalith_terrain::exact_world_structure_sea_level`]). `DECISIONS.md` §7p.
     pub belt_causal: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
@@ -3459,12 +3463,15 @@ pub struct BeltEnvelope {
     /// The sea level solved on `S0` (`belt::ground_field`), in the field's units: the level the ground was levelled
     /// against. The world solves its own again after the volcanoes, as before CB-3 (study section 11.8's fallback).
     pub sea: f64,
+    /// CB-4: Ruling KF's gate was shut and the margins were drawn as the front tier (`belt::Causal::front`); false where
+    /// the gate was open or the map is the planet, and the margins were drawn whole.
+    pub front: bool,
 }
 
 /// **CB-2's and CB-3's measurement instrument**: stage 3 of the causal belt ([`BeltEnvelope`]: the envelope `E` in
 /// metres, each margin as drawn, `S0`, the ground, the levelled ground and the sea level), as `generate_terrain(p)`
-/// joins them, or `None` where no causal belt was drawn (`tect.belt_causal` or `tect.belt_zones` off, no planet frame,
-/// Ruling KF's gate shut, a Classic world). Like [`belt_zone_map`] it re-runs the tectonic substrate, so it is for
+/// joins them, or `None` where no causal belt was drawn (`tect.belt_causal` or `tect.belt_zones` off, no planet frame, a
+/// Classic world). Ruling KF's gate shut is no longer one of them since CB-4: the map draws the front tier ([`BeltEnvelope::front`]). Like [`belt_zone_map`] it re-runs the tectonic substrate, so it is for
 /// harnesses (`mrb_belts`' CB-2 lines and dumps) and tests, never the generation path, and it reads the same substrate
 /// function generation does.
 #[must_use]
@@ -4071,7 +4078,7 @@ pub(crate) fn tectonic_substrate(
     // CB-2 (`tect.belt_causal`, owner Rulings KK and KM): the field without the belt (`compute_height` over the stamps
     // alone), the envelope in metres and the margins as drawn, when the belts are drawn with the switch on.
     // CB-3b: with the stamped field's top (`stamped_top` below), the scale the ground is read at.
-    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32)> = None;
+    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32, bool)> = None;
     // The smoothed field before the belt joins it, and the belt's zones and fold field (BR-3), kept when a belt is
     // drawn (`belt::keep_coast` below; the zones and the folds for the rock column).
     let mut stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)> = None;
@@ -4102,12 +4109,19 @@ pub(crate) fn tectonic_substrate(
         // Ruling KF (owner, 2026-12-13, with both amendments): the planet and windows of 3 200 km and wider always
         // draw the belts; a narrower window only where it shows a long enough collision margin for a belt of its
         // width (`belt::belts_on`, a pure function of the map's geometry). Otherwise the stamps, as with the switch
-        // off. `window_km` is the map's real width, so the New World preview reads the same rule.
+        // off (CB-4: the front tier under the switch, below). `window_km` is the map's real width, so the New World
+        // preview reads the same rule.
         // CB-3: under the planet unit anchor the gate reads BR-2's sections at the map's own anchor ([`gate_peak_m`]).
         let gate_peak = gate_peak_m(p);
-        let belt_inputs = belt_inputs.filter(|inp| {
+        let gate_open = belt_inputs.as_ref().is_some_and(|inp| {
             cartalith_terrain::belt::belts_on(&cartalith_terrain::belt::BeltInputs { peak_m: gate_peak, ..*inp }, &graph.polylines, window_km)
         });
+        // CB-4 (`tect.belt_causal`; owner Ruling KM O1, study section 11.3): the gate no longer chooses between the belt and
+        // the stamps but between the full tier and the front tier, so under the switch every framed map draws its collision
+        // and ocean-continent margins as a km belt (`front` marks the shut gate); the cell-sized stamps for those margins
+        // are gone. With the switch off, as before: the belt where the gate is open and the stamps where it is shut.
+        let front = !gate_open && p.tect.belt_causal;
+        let belt_inputs = belt_inputs.filter(|_| gate_open || front);
         let oro_params = OrogenyParams {
             blur_r: p.tect.blur_r,
             seed: p.tect.seed,
@@ -4120,8 +4134,8 @@ pub(crate) fn tectonic_substrate(
         // the stamped field, `compute_height` over the orogeny with every margin's old stamp (the collision and
         // ocean-continent stamps the belt replaces included, before they are dropped below): the field the map had with
         // its old mountains, the belt-free world bar B13b compares with. `belt::ground_field` reads the causal belt's
-        // ground at its scale. `Some` exactly where the switch is on and the gate open, which is the causal branch's
-        // condition below; nothing else reads it, so the switch off computes nothing more.
+        // ground at its scale. `Some` exactly where the switch is on and a belt is drawn (either tier, CB-4), which is the
+        // causal branch's condition below; nothing else reads it, so the switch off computes nothing more.
         let stamped_top = belt_inputs.as_ref().filter(|_| p.tect.belt_causal).map(|_| {
             let old = smooth_orogeny(&build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params), gw, gh, p.tect.blur_r, world);
             height(Some(&old)).into_iter().fold(f32::NEG_INFINITY, f32::max)
@@ -4143,7 +4157,7 @@ pub(crate) fn tectonic_substrate(
                 let planet = cartalith_terrain::planet_window::planet_plates(p.tect.seed, tect_plates, p.tect.lloyd);
                 let pairs = cartalith_terrain::planet_window::planet_margins(&planet, p.tect.seed, p.tect.warp);
                 let summit = if p.peak_earth { peak_from_energy_earth } else { peak_from_energy };
-                let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea };
+                let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea, front };
                 let belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs { causal: Some(causal), ..*inp });
                 // `t_scale` is 0 only where no margin carries stress, and then the uplift is all zeros.
                 let per_m = if belt.t_scale > 0.0 { 1.0 / belt.t_scale } else { 0.0 };
@@ -4151,7 +4165,7 @@ pub(crate) fn tectonic_substrate(
                 // The ground the envelope stands on: `S0` with the stamps under the drawn zones taken off
                 // (`belt::ground_under`, which says why).
                 let under = cartalith_terrain::belt::ground_under(&oro, &belt.zone, gw, gh, world, inp.frame.cell_km);
-                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top));
+                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top, front));
                 belt
             } else {
                 cartalith_terrain::belt::build_belt(inp)
@@ -4187,11 +4201,11 @@ pub(crate) fn tectonic_substrate(
     let share = 1.0 - p.world_structure.continentality;
     let mut belt_env = None;
     let field = match (&stamps, envelope) {
-        (Some((_, zone, _)), Some((raw0, under, env_m, lines, top))) => {
+        (Some((_, zone, _)), Some((raw0, under, env_m, lines, top, front))) => {
             let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, share, top);
             level_land(p, &mut ground, sea, None, gw, gh, world);
             let field = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, share, p.peak_m);
-            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea });
+            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front });
             field
         }
         (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, share),
@@ -4201,6 +4215,20 @@ pub(crate) fn tectonic_substrate(
     // LB-4: the zones the belt drew, with the frame it drew them in, for the rock column.
     let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
     Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env }
+}
+
+/// **The World Structure sea level a world is split at** (CB-4): the reference's 2 000-bin solve
+/// ([`apply_world_structure_sea_level`], golden-pinned) everywhere, and the exact order statistic
+/// ([`cartalith_terrain::exact_world_structure_sea_level`]) where `exact` (a causal belt was drawn,
+/// `tect.belt_causal`; owner decision of 2026-12-15 under the realism rule), so the land share matches the archetype's to
+/// the cell and not to the coast's bin (B13a on 3 200 km 31337: +0.0081 with the bin, CB-3b's README section 9). Must
+/// never be exact where the switch is off: the parity path's sea level is the reference's.
+fn world_sea_level(exact: bool, field: &[f32], continentality: f64) -> f64 {
+    if exact {
+        cartalith_terrain::exact_world_structure_sea_level(field, continentality)
+    } else {
+        apply_world_structure_sea_level(field, continentality)
+    }
 }
 
 /// **Orogen dissection** (owner Ruling CU item 1; the investigation's H1 step
@@ -4434,10 +4462,16 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let mut field = field;
     // CB-3 (`tect.belt_causal`, a causal belt drawn): the sea level the substrate levelled the ground against (study
     // section 11.1, stage 3, step 1, `S0`'s), `None` everywhere else. The world does not keep it: every level below is
-    // solved as before CB-3, after the volcanoes (section 11.8's fallback for bar B13a: kept, `S0`'s level left a rim of
-    // land a few metres high round the coasts, +0.010 of the map on 3 200 km 31337 and +0.007 on 71077345, measured
-    // 2026-12-14, against 0.005). Read only to skip the old remap site; the rest of stage 3's record is a harness's.
+    // solved after the volcanoes (section 11.8's fallback for bar B13a: kept, `S0`'s level left a rim of land a few metres
+    // high round the coasts, +0.010 of the map on 3 200 km 31337 and +0.007 on 71077345, measured 2026-12-14, against
+    // 0.005), on the exact order statistic under the switch (`solve_sea` below). Read to skip the old remap site and to
+    // choose the solve; the rest of stage 3's record is a harness's.
     let causal_sea = belt_env.map(|b| b.sea);
+    // CB-4 (`tect.belt_causal`, a causal belt drawn; owner decision 2026-12-15): the world's own sea level, solved after
+    // the volcanoes, is the exact order statistic (`cartalith_terrain::exact_world_structure_sea_level`) and not the
+    // reference's 2 000-bin histogram, whose coast bin goes whole to land (B13a on 3 200 km 31337: +0.0073 at the solve).
+    // Every other world, the switch off included, keeps the reference's solve, golden-pinned, by control flow.
+    let solve_sea = |f: &[f32]| world_sea_level(causal_sea.is_some(), f, p.world_structure.continentality);
     // ---- OROGEN RELIEF (Ruling CU item 1; `TectonicParams::orogen_relief`) ----
     // After the substrate and before volcanism, so the cones stand on the
     // ridged belt. Off (the parity path) nothing here runs. The term reads
@@ -4660,7 +4694,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
                 .iter()
                 .map(|&v| (cartalith_terrain::orogen::soft_ceiling(v as f64) as f32).clamp(0.0, 1.0))
                 .collect();
-            apply_world_structure_sea_level(&old_top, p.world_structure.continentality)
+            solve_sea(&old_top)
         } else {
             p.sea_level
         })
@@ -4695,7 +4729,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let sea_level = if let Some(s) = early_sea {
         s
     } else if p.world_structure.enabled {
-        apply_world_structure_sea_level(&field, p.world_structure.continentality)
+        solve_sea(&field)
     } else {
         p.sea_level
     };
@@ -5519,7 +5553,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // what it must (below-sea floors, the part of a hollow deeper than the
     // notch cap). Off (`tect.orogen_relief` false: the parity path),
     // `orogen_belt` is `None`. Under CB-0 (`tect.belt_causal`) the mask also
-    // takes every belt zone cell ([`late_breach_cells`]).
+    // takes every belt zone cell ([`late_breach_cells`]); and, with a causal belt drawn (CB-4), a cell more than the notch cap
+    // under the sea is left out of the mask whatever put it in (an enclosed forearc sea is a sea, not a hollow to fill).
     if let Some(belt) = orogen_belt {
         use cartalith_terrain::edifice_pits::{flank_mask_from_volcanic_field, FLANK_CALDERA, FLANK_FLANK, FLANK_NONE};
         let flank = flank_mask_from_volcanic_field(&volcanic_field, gw, gh);
@@ -5556,19 +5591,27 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             }
             sea_open
         };
+        let tune = cartalith_terrain::orogen::OrogenTuning::default();
+        let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea_level, p.peak_m);
+        // CB-4 (`tect.belt_causal`, a causal belt drawn): a below-sea cell deeper than the notch cap under the sea is a
+        // sea, not a hollow, even where the belt's arc and the continent enclose it (the front tier's forearc basin: an
+        // 800 km window whose ocean-continent margin shut off 3.5 % of the map, which the fill raised out of the sea,
+        // land share 0.30 -> 0.336, 800 km seed 2; `cartalith-native/docs/evidence/causal-belts-cb4-2026-12-15/README.md`
+        // section 2). The hollows this mask is for (a carved gorge floor dropping under the sea inland) are within the
+        // cap of it. Off, `deep_sea` is false everywhere and the mask is the old one.
+        let causal_drawn = causal_sea.is_some();
+        let deep_sea = |i: usize| causal_drawn && f64::from(field[i]) < sea_level - max_depth;
         let mask: Vec<u8> = (0..gw * gh)
             .map(|i| {
                 if flank[i] == FLANK_CALDERA {
                     FLANK_CALDERA
-                } else if belt[i] != 0 && !open_sea[i] {
+                } else if belt[i] != 0 && !open_sea[i] && !deep_sea(i) {
                     FLANK_FLANK
                 } else {
                     FLANK_NONE
                 }
             })
             .collect();
-        let tune = cartalith_terrain::orogen::OrogenTuning::default();
-        let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea_level, p.peak_m);
         cartalith_terrain::orogen::breach_belt_pits(gw, gh, &mut field, &mask, sea_level, max_depth);
     }
     // Ruling DJ item 3: the supervolcano stamped above becomes its hotspot
@@ -6254,6 +6297,94 @@ mod tests {
         }
     }
 
+    /// An 800 km window of Earth-like World Structure on the planet's plates, the causal switch as given: 160 x 102 cells,
+    /// the seed named. Seed 4242 fails Ruling KF's gate here and seed 123 456 passes it (both measured 2026-12-15, the
+    /// summit and the zone checks below read the tier either way).
+    fn cb4_window(seed: i32, causal: bool) -> WorldParams {
+        let mut p = WorldParams::defaults(160, 102, seed);
+        p.map_width_km = 800.0;
+        p.world_structure.enabled = true;
+        apply_world_structure_derivation(&mut p);
+        (p.tect.planet_window, p.tect.belt_zones, p.tect.belt_causal) = (true, true, causal);
+        p
+    }
+
+    /// Protects: CB-4's front tier (owner Rulings KM O1 and KP (a); `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.3). Where
+    /// Ruling KF's gate is shut (800 km, seed 4242) the switch on draws the front tier in place of the stamps: a belt
+    /// ([`belt_envelope`] is `Some`, `front`), every margin's summit the peak law's own base (`PEAK_BASE_M`, no
+    /// convergence left), its crest 0.57 of that, a zone map with a core and no plateau, and a crest under 1 700 m (0.57 of
+    /// 2 000 times the culmination's 1.345 at most); and the field is not the switch-off field (the stamps are gone).
+    /// Where the gate is open (123 456) the tier is the full one: not `front`, the summit the law's at the margin's own
+    /// convergence. The switch off draws no belt in either. MUTATIONS: `let front = !gate_open && p.tect.belt_causal;` as
+    /// `let front = false;` (and `belt_inputs.filter(|_| gate_open || front)` then shuts the window: no envelope);
+    /// `let v_cm = if cz.front { 0.0 } else { v_cm };` in `belt::causal_sections` as `let v_cm = v_cm;` (the front tier
+    /// reads its real convergence: summit and plateau); `front` dropped from `Causal { .., front }` in [`tectonic_substrate`]
+    /// as `front: false`.
+    #[test]
+    fn belt_causal_draws_the_front_tier_where_the_gate_is_shut() {
+        assert!(belt_envelope(&cb4_window(4242, false)).is_none(), "off, no envelope");
+        let p = cb4_window(4242, true);
+        let b = belt_envelope(&p).expect("a gate-shut window draws the front tier under the switch");
+        assert!(b.front && !b.lines.is_empty(), "{:?}", b.lines);
+        for l in &b.lines {
+            assert_eq!(l.summit_m, PEAK_BASE_M, "the front tier's summit is the law's base: {l:?}");
+            assert!((l.crest_m - 0.57 * PEAK_BASE_M).abs() < 1e-9, "{l:?}");
+        }
+        let top = b.env_m.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        assert!(top > 400.0 && top < 1700.0, "a low belt, still a belt: crest {top} m");
+        let zones = belt_zone_map(&p).expect("zones under the front tier");
+        assert!(zones.contains(&cartalith_terrain::belt::zone::CORE), "a core");
+        assert!(!zones.contains(&cartalith_terrain::belt::zone::PLATEAU), "no plateau on the front tier");
+        assert!(generate_terrain(&cb4_window(4242, false)).field != generate_terrain(&p).field, "the stamps are gone");
+        let open = belt_envelope(&cb4_window(123_456, true)).expect("an open gate draws the full tier");
+        assert!(!open.front && open.lines.iter().any(|l| l.summit_m > PEAK_BASE_M + 500.0), "{:?}", open.lines);
+    }
+
+    /// Protects: CB-4's exact sea level reaches generation only under a causal belt ([`world_sea_level`]): exact, the
+    /// level leaves exactly `floor((1 - continentality) n)` cells under it; the reference's, on the same crowded coast,
+    /// leaves more cells on land than the archetype promises. MUTATIONS: `if exact {` as `if !exact {` in
+    /// [`world_sea_level`]; `solve_sea`'s `causal_sea.is_some()` argument as `false` is the wiring's, caught by the B13a
+    /// bar in the harness and not here.
+    #[test]
+    fn the_exact_sea_level_is_used_only_under_a_causal_belt() {
+        let mut field: Vec<f32> = (0..600).map(|i| 0.10 + 0.4 * i as f32 / 600.0).collect();
+        field.extend((0..100).map(|i| 0.5 + 0.000_000_2 * i as f32));
+        field.extend((0..300).map(|i| 0.7 + 0.2 * i as f32 / 300.0));
+        let land = |sea: f64| field.iter().filter(|&&v| f64::from(v) > sea).count();
+        assert_eq!(land(world_sea_level(true, &field, 0.3)), 300, "exact: the promised 30 %");
+        assert!(land(world_sea_level(false, &field, 0.3)) > 350, "the reference gives the coast's bin to land");
+        assert_eq!(world_sea_level(false, &field, 0.3), apply_world_structure_sea_level(&field, 0.3), "off, the reference's own");
+    }
+
+    /// Protects: CB-4's late breach mask (`tect.belt_causal`, a causal belt drawn): an enclosed sea deeper than the notch
+    /// cap is a sea, not a hollow. 800 km seed 2 on 1 024 x 656 cells, the app's height flags (Rulings IE to KI and the
+    /// relief stage, restated here because this crate cannot read `cartalith-godot`'s `params::defaults`) draws the front
+    /// tier over an ocean-continent margin whose forearc basin the arc and the continent enclose: 3.5 % of the map, which
+    /// the breach's fill raised out of the sea (land share 0.30 -> 0.336) until the mask left deep sea out. The finished
+    /// land share is the archetype's 0.30 (as built: 0.3012 with the switch against 0.3009 without; 0.3357 without the
+    /// rule), bar B13a's own reading, within 0.005. MUTATIONS: `&& !deep_sea(i)` dropped from the mask in
+    /// [`generate_terrain_inner`]'s late breach (0.3357: red).
+    #[test]
+    fn belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach() {
+        let mut p = WorldParams::defaults(1024, 656, 2);
+        p.map_width_km = 800.0;
+        p.world_structure = WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
+        apply_world_structure_derivation(&mut p);
+        (p.tect.planet_window, p.tect.belt_zones, p.tect.belt_folds, p.tect.boundary_crossing_number) = (true, true, true, true);
+        (p.peak_auto, p.peak_earth, p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (true, true, true, true, true, true);
+        (p.tect.orogen_relief, p.tect.orogen_gully_irregular, p.tect.high_ceiling, p.geology_model) = (true, true, true, true);
+        p.use_gpu = false;
+        let mut land = |causal: bool| {
+            p.tect.belt_causal = causal;
+            resolve_peak(&mut p);
+            let ws = generate_terrain(&p);
+            ws.field.iter().filter(|&&v| f64::from(v) > ws.sea_level).count() as f64 / ws.field.len() as f64
+        };
+        let (off, on) = (land(false), land(true));
+        println!("CB-4: finished land share {off:.4} without the switch, {on:.4} with it");
+        assert!((on - off).abs() < 0.005, "land share {on:.4} with the switch against {off:.4} without");
+    }
+
     /// The 3 200 km window CB-3's tests read: [`belt_causal_draws_each_margins_own_crest`]'s (160 x 102, seed 123456,
     /// Earth-like World Structure derived, BR-1's window, BR-2's zones) with `tect.belt_causal` on and Ruling IH's
     /// levelling with Ruling II's basins (Ruling IL's share and KI's bound off, so the levelled land's median is the
@@ -6474,7 +6605,7 @@ mod tests {
         println!("CB-3: 800 km anchor {:.0} m off, {:.0} m on", off.peak_m, on.peak_m);
         assert!(on.peak_m > off.peak_m + 3000.0, "the planet's anchor is the higher here: {} against {}", on.peak_m, off.peak_m);
         assert!(belt_zone_map(&off).is_some(), "the gate opens with the switch off");
-        assert!(belt_envelope(&on).is_some(), "and with it on, where a causal belt is drawn");
+        assert!(belt_envelope(&on).is_some_and(|e| !e.front), "and with it on, where the full tier is drawn (not the front tier CB-4 gives a shut gate)");
     }
 
     /// Protects: LB-4 (owner Ruling KE LD5) reaches generation. On a 3 200 km window with BR-2's belts drawn and the

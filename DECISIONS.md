@@ -1200,6 +1200,30 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   fails on 31337 (+0.0081, the reference's 2 000-bin sea solve, not the ground), and B13b's two remaining failures are
   the planet anchor's (`cartalith-native/docs/evidence/causal-belts-cb3b-2026-12-15/README.md`). The switch-off arm
   is bit-identical. Keys named: `tect.belt_causal` (hidden; off in the app and in the parity defaults).
+- 2026-12-15 - **CB-4, the tiers in place of the stamp fallback, and an exact sea level, built behind the same switch**
+  (owner Rulings KM O1 and KP (a); `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.3). Where Ruling KF's gate is shut and
+  `tect.belt_causal` is on, the world draws the **front tier**: the section's fold belt and front, the summit held at
+  `PEAK_BASE_M`, the narrowest core, no plateau (`belt::Causal::front`: `causal_sections` reads the margin at
+  `v_cm = 0`, so the peak law, the core and the plateau give the front tier by arithmetic and every bound, culmination
+  and end stay the full tier's). It replaces the cell-sized collision and ocean-continent stamps, which the planet
+  anchor scaled and which drove section 11.8's 800 km frozen-land jump (12.7 -> 20.2 %). The gate's thresholds are
+  unchanged and choose the tier; `belts_on` stays the function (study 11.3 names it `belt_tier`; a `bool` beside it is
+  the smaller change). Under the switch the world's sea level is solved on an **exact order statistic**
+  (`cartalith_terrain::exact_world_structure_sea_level`), not the reference's 2 000-bin histogram that gives the coast's
+  whole bin to land (B13a on 3 200 km 31337, +0.0081 in CB-3b); the reference solve stays everywhere else, golden-
+  pinned, and the volcano estimate and the relief stage's `sea0` keep it. What beat what: keeping the stamps where the
+  gate is shut (the anchor kill stays), or a cause-only rule with no window gate (study 11.3's alternative, Ruling KM
+  O1 chose the thresholds); accepting the bin as a resolution effect (the owner's other option in CB-3b's section 10)
+  was not taken because the exact solve is one small function and the bar is the owner's realism rule. The exact solve
+  exposed one thing: on 800 km seed 2 the front tier's enclosed forearc sea (3.5 % of the map) was a hollow to the late
+  breach (`orogen::breach_belt_pits`), which filled it into land (finished land share 0.336); with a causal belt drawn
+  a cell more than the 50 m notch cap under the sea is now left out of the breach mask. Measured
+  (`cartalith-native/docs/evidence/causal-belts-cb4-2026-12-15/README.md`): B13a 5 of 5 at 3 200 km (31337 +0.0009) and
+  within 0.0035 on every 800, 1 600 km and planet window; 800 km frozen land 8.3 % against f1's 12.7 and CB-3b's 20.2;
+  the switch-off arm bit-identical (digests 18 of 18); CB-T 0.86-1.32. Open, with numbers there: B13b +23.7 % on 810621
+  (the anchor) and 3 of 5 at 800 km, the front belts' fold trains read as a washboard and spits at x1 on some windows,
+  and Ruling KM O1 is re-judged on the sheets. Keys named: `tect.belt_causal` (hidden; off in the app and in the parity
+  defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

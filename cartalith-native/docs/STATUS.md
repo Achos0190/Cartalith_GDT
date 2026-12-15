@@ -1357,7 +1357,7 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
-### Mountain belts, causal pipeline: CB-0 to CB-3b built, the switch off (Rulings KK, KM and KP, 2026-12-15)
+### Mountain belts, causal pipeline: CB-0 to CB-4 built, the switch off (Rulings KK, KM and KP, 2026-12-15)
 
 - **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch; the design is
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
@@ -1474,10 +1474,41 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
   - frames: planet 12345's pale highland either side of the crest is gone (the ridge stands on the plains as f1's);
     800 km's lowland is green again, its belt lower and smoother than CB-3's at x16 (the gullies are Ruling KN's).
   27 named mutants, 27 red (README section 8). `par_test.py`: 7 454 passed, 0 failed, 230 ignored, 81 binaries.
+- **CB-4, built (the tiers in place of the stamp fallback, and an exact sea level).** Under the switch, where Ruling
+  KF's gate is shut the world draws the **front tier**: the section's fold belt and front only, the summit held at
+  `PEAK_BASE_M`, the narrowest core, no plateau (`belt::Causal::front`; `causal_sections` reads the margin at
+  `v_cm = 0`). The old collision and ocean-continent stamps are no longer drawn there. The gate's thresholds are
+  unchanged and choose the tier (Ruling KM O1). The world's sea level is solved on an exact order statistic
+  (`cartalith_terrain::exact_world_structure_sea_level`, the engine's `world_sea_level`) under the switch only. The
+  exact solve exposed a bug the stamps hid: the late breach (`orogen::breach_belt_pits`) read the front tier's enclosed
+  forearc sea as a hollow and filled it into land (800 km seed 2: land share 0.336); with a causal belt drawn a cell more
+  than the 50 m notch cap under the sea is left out of the breach mask (`deep_sea`). Measured
+  (`cartalith-native/docs/evidence/causal-belts-cb4-2026-12-15/README.md`; 800 km 123456, 1, 2, 3, 4, 1 600 km 31337,
+  4242, 71077345, 3 200 km five seeds, the planet five), CB-3b -> CB-4:
+  - the switch-off arm bit-identical (`coast_detail` digests 18 of 18 on the final binary);
+  - **B13a 5 of 5 at 3 200 km** (31337 +0.0081 -> +0.0009; the largest is -0.0035) and within 0.0035 on every 800 km,
+    1 600 km and planet window; section 11.8's B13a kill cured;
+  - section 11.8's anchor kill (800 km frozen land 12.7 -> 20.2 %) cured and reversed: 8.3 % (4.3..20.9) on `ki`, with
+    the land median 504 -> 908 m (CB-3b 602); Ruling KI's guide on belt maps +16 % at 800 km, +10 % at 3 200 km, +7 %
+    on the planet; frozen land is now below the app's on four of five seeds at 800 and 1 200 km (whether that is in the
+    owner's accepted bands is the owner's);
+  - 3 200 km and the planet as CB-3b to rounding (B6, B7 77 m/km, B10, B11, B1, CB-S2, coast D); CB-T 0.86-1.32;
+  - **failing, with numbers:** B13b +23.7 % on 3 200 km 810621 and 800 km 3 of 5 (123456 +66 %, seed 1 -17 %: the planet
+    anchor, Ruling KP (a), and a front belt that covers 0.89 of the island); the front belts' bars at 800 km: CB-S2 4 of
+    5, B2 3 of 5, B3 2 of 5 (ridges 14-20 km on seeds 2-4), B4 2 of 5, CB-S1 2 of 5 (B6, B7 read nothing on a front
+    window); the land median 280-350 m above CB-3b's on 800 km seeds 1 and 2;
+  - frames (13 sheets opened): 3 200 km and the planet as CB-3b; the gate-shut windows replace the stamp's thin ridge
+    with a belt of real width (800 km seed 4 and 1 600 km 4242 better), but the regular fold trains read as a washboard
+    on plains and as thin straight spits into the forearc sea (800 km seeds 1 and 2, 1 600 km 71077345 at x1 and x4),
+    and the crest is smooth at x16 on every front window (Ruling KN's). Ruling KM O1 is re-judged on the sheets by the
+    owner.
+  39 named mutants, 37 red; the two survivors are named in the README (`sea_wiring_off` is guarded by the harness's
+  B13a, `deep_sea_ungated` by the identity digests). `par_test.py` on the rebased tree: 7 459
+  passed, 0 failed, 230 ignored, 81 binaries.
 - **Also.** BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
   `br4-drainage`; it and BR-5 are replaced by this design.
-- **Next.** CB-4. For the owner: B13a on 31337 (an exact order statistic for the sea level under the switch, or accept
-  the bin; CB-3b's README section 10).
+- **Next.** CB-5 (trunk rivers). For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against
+  the stamp; the fold-train washboard is the open point).
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

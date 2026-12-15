@@ -1,0 +1,61 @@
+
+running 1 test
+MRB region1600 s31337 c0: trace digest 0xd94405e31693d454
+KF region1600 s31337 c0: collision 475 km, belt width 705 km (0.44 of the window), gate off
+MRB region1600 s31337 c0: plates 3 present, 3 margins (1.83 per million km^2) | margin cells: collision 0.158, subduction 0.611, arc 0.223, rift 0.000, transform 0.009
+MRB region1600 s31337 c0: trace skeleton 3618 cells, 1 junctions, 4 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 53.1 ms (49.3..56.1)
+MRB region1600 s31337 c0: stamp 299 ms (299..300)
+MRB region1600 s31337 c0: raw orogeny digest 0x93516f1bc1b0dad9
+MRB region1600 s31337 c0: margin 3-8 upper 3: v 3.332 cm/yr, L_s 5717.1 km, summit 2000.0 m, crest 1140.0 m, mean crest 993.1 m, 4203 cells
+MRB region1600 s31337 c0: margin 3-13 upper 13: v 0.024 cm/yr, L_s 8483.5 km, summit 2000.0 m, crest 1140.0 m, mean crest 0.0 m, 1 cells
+MRB region1600 s31337 c0: margin 8-13 upper 13: v 1.554 cm/yr, L_s 7807.2 km, summit 2000.0 m, crest 1140.0 m, mean crest 484.1 m, 476 cells
+MRB region1600 s31337 c0: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region1600 s31337 c0: terrain land 0.301, land m p10 56 p50 728 p90 1458 p99 3065 max 8426 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6662 ms
+MRB region1600 s31337 f1: trace digest 0xd94405e31693d454
+KF region1600 s31337 f1: collision 475 km, belt width 705 km (0.44 of the window), gate off
+MRB region1600 s31337 f1: plates 3 present, 3 margins (1.83 per million km^2) | margin cells: collision 0.158, subduction 0.611, arc 0.223, rift 0.000, transform 0.009
+MRB region1600 s31337 f1: trace skeleton 3618 cells, 1 junctions, 4 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 33.7 ms (27.4..56.5)
+MRB region1600 s31337 f1: stamp 306 ms (296..308)
+MRB region1600 s31337 f1: raw orogeny digest 0x93516f1bc1b0dad9
+MRB region1600 s31337 f1: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region1600 s31337 f1: terrain land 0.302, land m p10 40 p50 601 p90 1821 p99 5470 max 9138 | vs first arm RMS 990.3 m, 1.000 of cells moved | generate 5369 ms
+MRB region1600 s4242 c0: trace digest 0x359971482eaec285
+KF region1600 s4242 c0: collision 949 km, belt width 666 km (0.42 of the window), gate off
+MRB region1600 s4242 c0: plates 2 present, 1 margins (0.61 per million km^2) | margin cells: collision 0.490, subduction 0.018, arc 0.492, rift 0.000, transform 0.000
+MRB region1600 s4242 c0: trace skeleton 2416 cells, 0 junctions, 1 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 7.0 ms (6.8..8.0)
+MRB region1600 s4242 c0: stamp 177 ms (176..177)
+MRB region1600 s4242 c0: raw orogeny digest 0x33416ea399826200
+MRB region1600 s4242 c0: margin 7-11 upper 11: v 3.190 cm/yr, L_s 8790.8 km, summit 2000.0 m, crest 1140.0 m, mean crest 1064.0 m, 2082 cells
+MRB region1600 s4242 c0: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region1600 s4242 c0: terrain land 0.301, land m p10 46 p50 621 p90 2535 p99 4951 max 11089 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6837 ms
+test measure_multi_ridge_belts has been running for over 60 seconds
+MRB region1600 s4242 f1: trace digest 0x359971482eaec285
+KF region1600 s4242 f1: collision 949 km, belt width 666 km (0.42 of the window), gate off
+MRB region1600 s4242 f1: plates 2 present, 1 margins (0.61 per million km^2) | margin cells: collision 0.490, subduction 0.018, arc 0.492, rift 0.000, transform 0.000
+MRB region1600 s4242 f1: trace skeleton 2416 cells, 0 junctions, 1 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 6.9 ms (6.8..7.3)
+MRB region1600 s4242 f1: stamp 296 ms (296..297)
+MRB region1600 s4242 f1: raw orogeny digest 0x33416ea399826200
+MRB region1600 s4242 f1: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region1600 s4242 f1: terrain land 0.301, land m p10 58 p50 548 p90 1966 p99 5159 max 9706 | vs first arm RMS 809.0 m, 0.619 of cells moved | generate 4925 ms
+MRB region1600 s71077345 c0: trace digest 0x9952c8e958fb0f83
+KF region1600 s71077345 c0: collision 391 km, belt width 982 km (0.61 of the window), gate off
+MRB region1600 s71077345 c0: plates 3 present, 2 margins (1.22 per million km^2) | margin cells: collision 0.112, subduction 0.736, arc 0.152, rift 0.000, transform 0.000
+MRB region1600 s71077345 c0: trace skeleton 3832 cells, 0 junctions, 2 polylines, 0.87 points/cell, 0 collision margins, longest 0.0 km | trace 13.8 ms (13.6..13.8)
+MRB region1600 s71077345 c0: stamp 504 ms (470..528)
+MRB region1600 s71077345 c0: raw orogeny digest 0xc5f3d924585f665b
+MRB region1600 s71077345 c0: margin 6-9 upper 9: v 3.917 cm/yr, L_s 8913.8 km, summit 2000.0 m, crest 1140.0 m, mean crest 1157.5 m, 3533 cells
+MRB region1600 s71077345 c0: margin 6-11 upper 11: v 0.340 cm/yr, L_s 10143.3 km, summit 2000.0 m, crest 1140.0 m, mean crest 1079.3 m, 1758 cells
+MRB region1600 s71077345 c0: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region1600 s71077345 c0: terrain land 0.301, land m p10 98 p50 848 p90 1898 p99 4195 max 7644 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7454 ms
+MRB region1600 s71077345 f1: trace digest 0x9952c8e958fb0f83
+KF region1600 s71077345 f1: collision 391 km, belt width 982 km (0.61 of the window), gate off
+MRB region1600 s71077345 f1: plates 3 present, 2 margins (1.22 per million km^2) | margin cells: collision 0.112, subduction 0.736, arc 0.152, rift 0.000, transform 0.000
+MRB region1600 s71077345 f1: trace skeleton 3832 cells, 0 junctions, 2 polylines, 0.87 points/cell, 0 collision margins, longest 0.0 km | trace 7.5 ms (7.3..8.0)
+MRB region1600 s71077345 f1: stamp 284 ms (283..292)
+MRB region1600 s71077345 f1: raw orogeny digest 0xc5f3d924585f665b
+MRB region1600 s71077345 f1: belt 0 stations, >=2 crests 0.00, >=3 0.00, >=4 0.00, mean crest spacing NaN cells (NaN km)
+MRB region1600 s71077345 f1: terrain land 0.301, land m p10 65 p50 512 p90 2010 p99 6011 max 8286 | vs first arm RMS 1357.9 m, 1.000 of cells moved | generate 4238 ms
+test measure_multi_ridge_belts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 106.51s
+

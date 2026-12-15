@@ -422,7 +422,8 @@ pub fn defaults() -> WorldParams {
     // windows of 3 200 km and wider, and on a narrower window only where it shows a belt-sized stretch of collision
     // margin (`cartalith_terrain::belt::belts_on`); elsewhere the old stamps, because at 800 km a window's land is
     // pinned at its archetype's share and belts of real width turned most of it to high ground (the BR-2 evidence
-    // README, section 4). Evidence: `cartalith-native/docs/evidence/mountain-belt-kf-2026-12-13/`. Off in
+    // README, section 4). Under the hidden `tect.belt_causal` (off here until CB-9) the shut gate draws the narrow
+    // front tier instead of the stamps (CB-4, Ruling KM O1). Evidence: `cartalith-native/docs/evidence/mountain-belt-kf-2026-12-13/`. Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
     // records which belts made it.
     p.tect.belt_zones = true;
