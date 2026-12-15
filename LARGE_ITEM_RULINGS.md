@@ -3043,3 +3043,11 @@ On CB-3 (`7111185f`, `cartalith-native/docs/evidence/causal-belts-cb3-2026-12-14
 - **(b) Small maps (Ruling KM O1): "Show me the pictures first".** CB-4's 800 km sheets were sent the same evening; whether a front-tier core may rise out of the sea stays open, and CB-4 stays as built behind its switch.
 - **(c) Frozen land at 800 km: "Accept 8.3 %"** under CB-4, against 12.7 % in the app; no tuning step.
 - **(d) Seed 51203's lakes: "Now, before the refactor".** The fix (`5f5ed043`'s diagnosis) is built behind a §7p switch, checked on several seeds, and the owner sees before and after pictures.
+
+## Ruling KR: small maps' arc cores, judged by realism (owner, 2026-12-15)
+
+Asked, after CB-4's 800 km sheets, whether the mountain core should rise out of the sea on small maps with the washboard ridges fixed in CB-6, the owner answered: "As said the goal is realism". Read as:
+
+- **(a) Yes, a front-tier arc core may rise above sea level** (this closes Ruling KM O1 and KQ (b)), as real island arcs do (Japan, the Aleutians). The bar is a realistic arc, so a chain of islands with gaps passes; matching the old map's unbroken land bridge is not required.
+- **(b) The washboard ridges on low plains are a defect**, fixed in CB-6 (folds).
+- **(c) Realism decides later look questions of this kind** without asking again; the owner is shown the sheets.
