@@ -1,6 +1,6 @@
 """Mutant for `tools/market_terrain_drive.gd` (queue item 2a (a), 2026-11-29): the shell never lands the markers' jobs.
 
-  python -I cartalith-native/tools/market_terrain_mutant.py <godot 4.7.2 console exe> <scratch root> <dll> <out dir> [desktop|tablet|phone]
+  python -I cartalith-native/tools/market_terrain_mutant.py <godot 4.8 console exe> <scratch root> <dll> <out dir> [desktop|tablet|phone]
 
 `<scratch root>` is a root `fennara_drive.scratch_shell` made (its `godot-project` copy is mutated, never the repository's).
 The one exact literal of `EngineBridge._market_poll` that ends the wait only when neither job runs

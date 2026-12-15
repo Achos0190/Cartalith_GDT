@@ -12,7 +12,7 @@
 #
 # WHAT it never does: load, unload or switch a model (the owner loads the model in LM Studio first and
 # sets thinking off in its profile; a hosted model is reached with --key-env VAR). It does not pass --fake.
-# Set GODOT to the Godot 4.7.2 console executable if `godot` is not on the PATH.
+# Set GODOT to the Godot 4.8 console executable if `godot` is not on the PATH.
 set -euo pipefail
 if [ "$#" -lt 4 ]; then
   sed -n "2,16p" "$0"

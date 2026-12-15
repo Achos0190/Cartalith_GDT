@@ -1959,6 +1959,8 @@ func _ready() -> void:
 		trace_level = DccSettings.trace_level()
 	if trace_level != "":
 		Trace.start(trace_level, ProjectSettings.globalize_path("user://logs"))
+	## Before `super._ready()`: it must be the root window's first listener (see the function).
+	DccWidgets.drop_long_press_touch(get_tree().root)
 	super._ready()
 	undo_groups.app = self
 	year_history.app = self

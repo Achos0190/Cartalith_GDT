@@ -3043,6 +3043,8 @@ class TouchScroll extends RefCounted:
 	## proxy's `slop` is 8 dp in the caller's pixels, so `slop / 8` is one dp -- no second density source.
 	const FLING_MIN_DP := 50.0
 	const FLING_MAX_DP := 8000.0
+	## Whether this engine's `PopupMenu` follows a finger drag by itself (4.8 on). Read once: the engine cannot change.
+	static var POPUP_SCROLLS_ITSELF: bool = int(Engine.get_version_info()["hex"]) >= 0x040800
 
 	## Recent drag samples of the current stroke: Vector2(seconds, y in the caller's pixels).
 	var _samples: Array = []
@@ -3230,7 +3232,11 @@ class TouchScroll extends RefCounted:
 			_samples.append(Vector2(_now(), p.y))
 			if _samples.size() > 16:
 				_samples.pop_front()
-			_scroll_by(-dy)
+			## Godot 4.8's `PopupMenu` scrolls its own list under a finger (godotengine PR 123576); scrolling it here as
+			## well moved a dropdown at nearly twice the finger (2026-12-15: 380 px for 200). The engine gives it no
+			## fling, so the coast, the samples above and the veto stay this proxy's on both versions.
+			if not (target is PopupMenu and POPUP_SCROLLS_ITSELF):
+				_scroll_by(-dy)
 
 	## Starts the hold timer for a control that can be lifted. Nothing is armed for a target without `LIFT_META`.
 	func _arm_lift() -> void:
@@ -3545,6 +3551,25 @@ static func touch_list(c: Control, slop_px: float) -> bool:
 	c.set_meta("_touch_scroll", ts)       ## Keeps the RefCounted alive with the node.
 	c.gui_input.connect(ts.on_control_input)
 	return true
+
+## Keeps the shell's touch input as it was before Godot 4.8 (2026-12-15). From 4.8 on, Android sends a SECOND
+## `InputEventScreenTouch` with `pressed` AND `long_press` set while a finger rests (godotengine PR 122865; its handler
+## cannot be switched off). Every hold in this shell runs its own timer from the one real press, so a second press
+## restarted the tool fan and the phone rows' hold, and would close a card that the hold had just opened.
+##
+## Connect it once, on the ROOT window, before anything else listens there: `window_input` is emitted before the event
+## is routed, with the same object, so turning it here into the cancelled release of a finger that does not exist
+## reaches no control. It must never touch an ordinary press, release or drag. A no-op on 4.7, which has no
+## `long_press` property (`get()` answers null). Checked by `_longpress48_probe.gd`.
+static func drop_long_press_touch(root: Window) -> void:
+	root.window_input.connect(func(ev: InputEvent) -> void:
+		var t := ev as InputEventScreenTouch
+		if t == null or t.get("long_press") != true:
+			return
+		t.pressed = false
+		t.canceled = true
+		t.index = 99                         ## Android's pointer ids stop at 31, so no finger owns this one.
+		t.position = Vector2(-1e6, -1e6))    ## On no control and off the map.
 
 ## Gives a `PopupMenu` (an `OptionButton`'s or `MenuButton`'s list) release-select
 ## and a touch drag scroll. See `TouchScroll.on_popup_input`.

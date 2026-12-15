@@ -55,7 +55,14 @@ failure it prints only the failing tests' own output. Its counts equal plain car
 Install the latest stable Godot 4.x (`DECISIONS.md` §9) and download the matching
 **export templates** — no platform export works without them.
 
-*As of 2026-10-26 this machine has Godot 4.7.2 with the 4.7.2 export templates installed; the WinGet `godot4.cmd` shim still points to 4.7.1, so call the 4.7.2 console exe by its full path (see `ANDROID_BUILD_SCOPE.md` section 1.1).*
+*As of 2026-12-15 (Ruling KT) the editor is Godot 4.8, pinned outside WinGet at
+`C:\Users\Vincent\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe`, with its templates in
+`%APPDATA%\Godot\export_templates\4.8.stable`. Both come from the `4.8-stable` release on godotengine's GitHub, checked against its
+`SHA512-SUMS.txt`. Call the exe by its full path: WinGet's copy changes version by itself, and an editor without templates of exactly
+its own version cannot export.*
+
+*4.8 needs gdext **0.5.6** or newer: 0.5.5 panics at load in the editor (`Failed to load class method GDScriptTextDocument::foldingRange`),
+because it binds a method 4.8 removed. 0.5.6 with `api-4-7` loads in 4.7.1 and in 4.8.*
 
 Godot ships a **headless build** for CI-style exports without a display. Confirm
 it can drive Windows and Android exports non-interactively before assuming the

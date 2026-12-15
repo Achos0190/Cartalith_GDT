@@ -281,8 +281,8 @@ No hash or count here; derive them.
 **Derive the state:** `git fetch; git log --oneline -30 origin/main`; `git worktree list`; `git status`; read
 `cartalith-native/docs/STATUS.md` (Orientation) and `OUTSTANDING_WORK.md` (the owner's next-in-order list).
 
-**Godot:** the editor is 4.7.2 with 4.7.2 export templates. The WinGet `godot4.cmd` shim still points to 4.7.1, so call
-`C:\Users\Vincent\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`.
+**Godot:** the editor is 4.8 with 4.8 export templates (Ruling KT), pinned outside WinGet. Call
+`C:\Users\Vincent\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe`.
 
 **Grey window after a pull:** rebuild the debug DLL (`cargo build -p cartalith-godot`) and run a headless `--import`.
 The import strips the `;` comments from `project.godot`: back it up first and diff it afterwards. The owner has

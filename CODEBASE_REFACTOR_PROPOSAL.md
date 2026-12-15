@@ -117,7 +117,7 @@ independent review.
 ### 7.2 Fable: lead architect for R0 judgement and R1 design
 
 > You are the lead architect for Cartalith's codebase refactor (the owner's world-building app: a Rust workspace in
-> `cartalith-native/crates/` plus a Godot 4.7.2 GDScript shell in `cartalith-native/godot-project/`). **Read-only: change
+> `cartalith-native/crates/` plus a Godot 4.8 GDScript shell in `cartalith-native/godot-project/`). **Read-only: change
 > no code; write documents only.** Do not spawn agents.
 >
 > Read first: `CODEBASE_REFACTOR_PROPOSAL.md` (this plan; follow its rules in section 2), `CODEBASE_INVENTORY.md` (the

@@ -9,7 +9,7 @@ android {
     namespace = "org.cartalith.pen"
     compileSdk = 36
     defaultConfig {
-        // 24 equals Godot 4.7.2's template minSdk, so the manifest merge accepts it. The client's API-33 GATT
+        // 24 equals Godot 4.8's template minSdk, so the manifest merge accepts it. The client's API-33 GATT
         // calls and API-31 permission are guarded at run time instead (PenSupport), never by raising the app's minSdk.
         minSdk = 24
     }
@@ -21,7 +21,7 @@ android {
 }
 
 dependencies {
-    compileOnly("org.godotengine:godot:4.7.2.stable")
+    compileOnly("org.godotengine:godot:4.8.0.stable")
     // FileProvider for File > Share project. compileOnly for the same reason as Godot: the app's own build already
     // carries androidx.core (through Godot's fragment dependency), and a second copy would clash.
     compileOnly("androidx.core:core:1.13.1")

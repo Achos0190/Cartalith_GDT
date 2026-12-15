@@ -16,7 +16,7 @@ Design: `archive/TOOLING_PLAN.md` (M3). Read `MISTAKES.md`'s preflight first; it
 
 ## Before any run
 1. `cargo build -p cartalith-godot` if any `.rs` changed. A probe loads `target/debug/cartalith_godot.dll`, and `cargo test` does not rebuild it (a stale dll tests the previous engine). Compare mtimes and say so.
-2. Parse-check every `.gd` touched plus `shell/app.gd`: `Godot_v4.7.2-stable_win64_console.exe --headless --check-only --script <f>`; grade on stderr "Parse Error" / "Failed to load script", not the exit code. A probe with a parse error hangs while holding the lock.
+2. Parse-check every `.gd` touched plus `shell/app.gd`: `C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe --headless --check-only --script <f>`; grade on stderr "Parse Error" / "Failed to load script", not the exit code. A probe with a parse error hangs while holding the lock.
 3. Copy the project to a scratch dir with its own `config/name`; run with `APPDATA=<empty dir>` so the owner's settings, worlds and Vault are never read, and restore any setting the probe changes on every exit path.
 
 ## The run
@@ -34,7 +34,7 @@ Walk menus (`_fgui2_walk_probe.gd` presses every window-opening command), then e
 
 ## Driving the real shell without writing a probe (TP-2/TP-3, built 2026-11-22; full usage in `archive/TOOLING_PLAN.md`)
 ```
-python -I cartalith-native/tools/fennara_drive.py <godot 4.7.2 console exe> --shell desktop|tablet|phone res://tools/my_script.gd        --dll <target>/debug/cartalith_godot.dll --out <dir>
+python -I cartalith-native/tools/fennara_drive.py <godot 4.8 console exe> --shell desktop|tablet|phone res://tools/my_script.gd        --dll <target>/debug/cartalith_godot.dll --out <dir>
 ```
 It copies `godot-project` to a scratch root (`C:/cw/drive_scratch`: own `config/name`, empty `APPDATA`; delete it after a `.rs` or
 dll change), runs the real shell at that form (desktop 1600x900; tablet 1700x1000 `--force-touch --density=1.0`; phone 450x975

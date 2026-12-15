@@ -3061,3 +3061,10 @@ Asked "Do you approve changing the order in your Ruling KK to folds first, then 
 - **(c) Put to the owner with the question, and binding on CB-8:** it must show that erosion keeps those rivers and that they hold still between map resolutions. The fallback is to fix their courses in place, as the prototype's pinned trunks did.
 - **(d) CB-6 must fix** the folds that read as contour lines (seeds 12345 and 31337) and the comb of parallel rivers (31337).
 - **(e) No river comb** (owner, the same evening: "Watch out for the river combing though, i see it popped up again in the prototype"). It stops CB-6 and CB-8 from landing: no flank of any test world may drain as a comb. CB-R2 is read per flank as well as per world, because a world's median can hide one bad flank, and the frames of every seed are opened for it.
+
+## Ruling KT: Godot 4.8 (owner, 2026-12-15)
+
+WinGet had replaced the machine's Godot 4.7.2 exe with 4.8 in place, and 4.8 cannot export with 4.7.2's templates. Offered a return to 4.7.2, the owner answered: "id rather we update to 4.8 in that case". Read as:
+
+- **(a) The project's editor and export templates are Godot 4.8 stable**, from godotengine's GitHub release only, checked against its SHA-512 list. The editor is kept outside WinGet so it cannot change version by itself (`TOOLCHAIN.md`, "Godot").
+- **(b) This is a move, not a feature pass.** Only what 4.8 breaks is changed; new 4.8 features are separate work.

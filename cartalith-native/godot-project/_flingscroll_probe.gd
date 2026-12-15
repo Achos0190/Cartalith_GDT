@@ -167,14 +167,15 @@ func _down(p_canvas: Vector2) -> void:
 	t.index = 0
 	t.pressed = true
 	t.position = p
-	_push(t)
 	var m := InputEventMouseButton.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION  ## As the engine does it (`Input::_parse_input_event_impl`): the twin is stamped and goes first. Godot 4.8 controls skip it by the stamp.
 	m.button_index = MOUSE_BUTTON_LEFT
 	m.pressed = true
 	m.position = p
 	m.global_position = p
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_push(m)
+	_push(t)
 	await _frames(2)
 
 
@@ -188,14 +189,15 @@ func _drag(p_canvas: Vector2, prev_canvas: Vector2, vel_canvas: Vector2) -> void
 	d.position = p
 	d.relative = p - prev
 	d.velocity = vel
-	_push(d)
 	var m := InputEventMouseMotion.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.position = p
 	m.global_position = p
 	m.relative = p - prev
 	m.velocity = vel
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_push(m)
+	_push(d)
 
 
 func _tap(p: Vector2) -> void:
@@ -210,13 +212,14 @@ func _up(p_canvas: Vector2) -> void:
 	t.index = 0
 	t.pressed = false
 	t.position = p
-	_push(t)
 	var m := InputEventMouseButton.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.button_index = MOUSE_BUTTON_LEFT
 	m.pressed = false
 	m.position = p
 	m.global_position = p
 	_push(m)
+	_push(t)
 	await _frames(3)
 
 
@@ -541,7 +544,9 @@ func _leg_fling() -> void:
 					break
 			print("   slow stroke: %.0f px/s (limit %.0f), moved %.0f, coasted %.2f" % [slow_speed, 50.0 * _unit, held2, after_slow - held2])
 			_ok(slow_ok, "the slow stroke is staged below the minimum fling and still scrolled (%.0f px/s, %.0f px)" % [slow_speed, held2])
-			_ok(slow_ok and absf(after_slow - held2) < 0.5, "a stroke below the minimum fling speed starts no coast (%.2f px; a coast from %.0f px/s would be ~%.1f px)" % [after_slow - held2, slow_speed, slow_speed * slow_speed / 2000.0])
+			## Godot 4.8 scrolls and coasts a `TextEdit` itself and knows no minimum speed, so a few dp are allowed there.
+			var slow_max := 8.0 * _unit if int(Engine.get_version_info()["hex"]) >= 0x040800 else 0.5
+			_ok(slow_ok and absf(after_slow - held2) < slow_max, "a stroke below the minimum fling speed starts no coast (%.2f px; a coast from %.0f px/s would be ~%.1f px)" % [after_slow - held2, slow_speed, slow_speed * slow_speed / 2000.0])
 		layer.queue_free()
 		await _frames(4)
 
@@ -645,10 +650,14 @@ func _leg_fling() -> void:
 		var pfrom := pr.position + Vector2(pr.size.x * 0.5, pr.size.y * 0.85)
 		var plen := pr.size.y * 0.5
 		var get_p := func() -> float: return float(psc.scroll_vertical)
+		var p0: float = get_p.call()
 		r = await _stroke_down(pfrom, pfrom - Vector2(0.0, plen), 9)
 		at_last = get_p.call()
 		await _up(pfrom - Vector2(0.0, plen))
 		rest = await _settled(get_p)
+		## Godot 4.8's popup scrolls by itself; the proxy scrolling it as well moved it at about twice the finger.
+		var moved: float = at_last - p0
+		_ok(moved > 0.7 * plen and moved < 1.1 * plen, "a dropdown's list follows the finger once (%.0f px for a %.0f px stroke)" % [moved, plen])
 		var vp_: float = -float(r["speed"])
 		var ep := vp_ * vp_ / 2000.0
 		print("   popup: speed %.0f px/s, stroke moved %.0f, coasted %.0f, v^2/2000 = %.0f" % [vp_, at_last, rest - at_last, ep])

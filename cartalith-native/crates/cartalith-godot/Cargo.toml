@@ -11,7 +11,10 @@ name = "cartalith_godot"
 crate-type = ["cdylib"]
 
 [dependencies]
-godot = { version = "0.5.5", features = ["api-4-7"] }
+# 0.5.6 is the floor for Godot 4.8 (2026-12-15): 0.5.5 binds the editor stub `GDScriptTextDocument::foldingRange`, which
+# 4.8 removed, so the editor and every headless run panicked at load and had no `WorldGen`. `api-4-7` stays: no released
+# gdext has an `api-4-8` level, and a 4.7-level extension loads in 4.8.
+godot = { version = "0.5.6", features = ["api-4-7"] }
 cartalith-engine = { path = "../cartalith-engine" }
 cartalith-io = { path = "../cartalith-io" }
 cartalith-noise = { path = "../cartalith-noise" }

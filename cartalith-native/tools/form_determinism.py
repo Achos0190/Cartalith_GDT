@@ -27,7 +27,7 @@ import json, os, pathlib, shutil, subprocess, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import fennara_drive as fd  # noqa: E402  (the launcher this repository already has)
 
-GODOT = os.environ.get("GODOT_EXE", "")   # the Godot 4.7.2 console exe; required (`run` refuses without it)
+GODOT = os.environ.get("GODOT_EXE", "")   # the Godot 4.8 console exe; required (`run` refuses without it)
 NATIVE = pathlib.Path(__file__).resolve().parents[1]
 DLL = os.environ.get("CARTALITH_DLL", str(NATIVE / "target" / "debug" / "cartalith_godot.dll"))
 ROOT = pathlib.Path(os.environ.get("FORMDET_ROOT", "C:/cw/formdet_scratch"))
@@ -44,7 +44,7 @@ DEFAULT_NEW = 'static func default_gpu_on() -> bool:\n\treturn not ("--force-tou
 def run(tag, gpu, form, out):
     """One form's run. True only when the run completed, no check failed, and it wrote a fresh dump."""
     if not GODOT:
-        sys.exit("set GODOT_EXE to the Godot 4.7.2 console exe")
+        sys.exit("set GODOT_EXE to the Godot 4.8 console exe")
     dump = pathlib.Path(out) / tag / f"{form}.json"
     dump.unlink(missing_ok=True)   # a stale dump from an earlier run must never be read as this one's
     proj = fd.scratch_shell(DLL, ROOT)

@@ -102,14 +102,15 @@ func _down(p: Vector2) -> void:
 	t.index = 0
 	t.pressed = true
 	t.position = p
-	_vp.push_input(t)
 	var m := InputEventMouseButton.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION  ## As the engine does it (`Input::_parse_input_event_impl`): the twin is stamped and goes first. Godot 4.8 controls skip it by the stamp.
 	m.button_index = MOUSE_BUTTON_LEFT
 	m.pressed = true
 	m.position = p
 	m.global_position = p
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_vp.push_input(m)
+	_vp.push_input(t)
 	await _frames(2)
 
 
@@ -119,13 +120,14 @@ func _step(p: Vector2, prev: Vector2) -> void:
 	d.position = p
 	d.relative = p - prev
 	d.velocity = (p - prev) * 60.0
-	_vp.push_input(d)
 	var m := InputEventMouseMotion.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.position = p
 	m.global_position = p
 	m.relative = p - prev
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_vp.push_input(m)
+	_vp.push_input(d)
 	await _frames(1)
 
 
@@ -134,13 +136,14 @@ func _up(p: Vector2) -> void:
 	t.index = 0
 	t.pressed = false
 	t.position = p
-	_vp.push_input(t)
 	var m := InputEventMouseButton.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.button_index = MOUSE_BUTTON_LEFT
 	m.pressed = false
 	m.position = p
 	m.global_position = p
 	_vp.push_input(m)
+	_vp.push_input(t)
 	await _frames(3)
 
 

@@ -14,7 +14,7 @@
 
 ## Orientation
 
-- **What it is.** A Rust engine (the Cargo workspace in `cartalith-native/crates/`) inside a Godot 4.7.2 shell
+- **What it is.** A Rust engine (the Cargo workspace in `cartalith-native/crates/`) inside a Godot 4.8 shell
   (`cartalith-native/godot-project/`), ported from the legacy HTML app (`reference/`) and since improved past it under
   `DECISIONS.md` §7p. It runs on Windows (installer, Ruling HH) and on Android phones and tablets (APK).
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-5 of 3D-8 (its light, fog and picking; the Full-tier shadow is research only);
@@ -1172,6 +1172,23 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### Godot 4.8 (Ruling KT, 2026-12-15)
+
+The editor, the export templates and the Android build template are 4.8 stable; the recipe is `ANDROID_BUILD_SCOPE.md` §3.14 and
+the editor's path is in `TOOLCHAIN.md`. Both trial exports work: the Windows release starts to the shell, and the release APK has
+the permissions, signer, launcher, pen plugin and minSdk/targetSdk of the 4.7.2 build and carries the fresh `.so`. **Nothing built
+with 4.8 has run on a phone or tablet yet** (`OUTSTANDING_WORK.md`, "Device passes"); the last shipped build is a 4.7.2 one.
+
+- **gdext 0.5.6** (`cartalith-godot/Cargo.toml`): 0.5.5 panics when the 4.8 editor loads the extension.
+- **A dropdown's list** moved at nearly twice the finger, because 4.8's `PopupMenu` now scrolls itself and the shell's proxy did
+  too. `DccWidgets.TouchScroll.POPUP_SCROLLS_ITSELF` leaves the drag to the engine; the coast is still the proxy's, since the
+  engine gives a popup none. Check: `_flingscroll_probe`, "follows the finger once".
+- **A resting finger** gets a second touch press from 4.8 on Android (`long_press`), which closed a held tool fan and restarted
+  the phone rows' hold. `DccWidgets.drop_long_press_touch`, the root window's first listener, removes it. Check:
+  `_longpress48_probe` (`--mutate` turns it red); the press itself is made by the probe, so a real hold is still owed.
+- **A `TextEdit`** now scrolls and coasts by the engine's own code under a finger; the proxy's coast steps aside.
+- Synthetic gestures still arrive twice from `Input.parse_input_event`, so the gesture guards stay.
 
 ### The Pad's 2026-12-14 shell defects, fixed off-device (2026-12-14)
 

@@ -13,7 +13,7 @@ a `finally`, and ROOT gets the restored copy back. Prints `MUT|<name>|KILLED|SUR
 import os, pathlib, shutil, subprocess, sys
 
 SRC = pathlib.Path("C:/cw/ia3_wt/cartalith-native/godot-project")
-GODOT = "C:/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+GODOT = "C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe"
 RUN = "C:/cw/ia3_scratch/run.sh"
 BEFORE = pathlib.Path("C:/cw/ia3_wt/cartalith-native/docs/evidence/menu-reorg-ia2/dump_desktop.txt")
 
