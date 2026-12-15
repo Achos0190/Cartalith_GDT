@@ -246,11 +246,11 @@ Each criterion fails on 3 of 3 seeds, and every cap and structure arm fails too.
 **Causes, in order of how much they decide:**
 
 1. **Stage 3's surface is not drainable.** `S3 = L + E` holds 148-292 closed basins in the belt at 3 200 km before
-   anything is added. Most come from the levelled ground `L` under the envelope (61-275 on its own), and on 12345
-   also from the foreland moat where `E < 0`. Plain D8 ends almost every path in one of them, so CB-R3 is 0.00-0.06
+   anything is added. The levelled ground `L` under the envelope holds 61 of 148, 133 of 194 and 275 of 292 on its
+   own. On 12345, 56 % of the basin cells also lie over the foreland moat, where `E < 0`. Plain D8 ends almost every path in one of them, so CB-R3 is 0.00-0.06
    with no trunks and stays near 0 with them.
-   - **This was measured, but the cause is only partly shown.** `L` alone accounts for the counts, but the run did not
-     separate how `L`'s pits and `E`'s moat combine.
+   - **This was measured, but the cause is only partly shown.** The counts were measured. How `L`'s pits and `E`'s
+     moat combine into `S3`'s basins was not separated.
    - The first run's stand-in, CB-4 low-passed at 28 km, held 1, 14 and 9 basins, so it hid this.
    - The risk row "the prototype's surface is not the engine's" fires. CB-R3 moved from 0.63/0.65/0.82 (`syn`, first
      run) to 0.07/0.25/0.00 (`stag_c2`). The routing also changed, from priority flood to plain D8, so not all of that
