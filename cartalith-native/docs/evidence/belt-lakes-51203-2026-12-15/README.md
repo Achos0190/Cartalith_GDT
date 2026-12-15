@@ -113,6 +113,9 @@ Brown and white bands above and below the x1 maps are the frame's stretched edge
 
 `ki_frames.rs` did not tell the renderer that the lakes were balanced, so it left lakes in dry country undrawn; fixed here.
 The Ruling KI sheets were made with that fault.
+It also drew the traced river chains straight across lakes (owner, 2026-12-15: a lake is one sheet of water); `draw_rivers` now
+draws nothing on water and the four sheets were re-rendered. The app cuts its strokes at the shore (`river_stroke::stroke_pieces`)
+and never had this fault in code; older sheets from this harness did.
 
 ## 9. Checks
 

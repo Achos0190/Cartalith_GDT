@@ -161,7 +161,7 @@ fn ki_frames() {
                     let ppc = fit * z;
                     let (cx, cy) = (keep_in(cx, SCREEN_W as f64 / 2.0 / ppc, gw), keep_in(cy, SCREEN_H as f64 / 2.0 / ppc, gh));
                     let mut rgb = frame(&ctx, &tf, cx, cy, ppc, seed as i32);
-                    draw_rivers(&mut rgb, &rivers, cx, cy, ppc, z);
+                    draw_rivers(&mut rgb, &rivers, |x, y| lakes[k][(y as usize).min(gh - 1) * gw + (x as usize).min(gw - 1)] != 0, cx, cy, ppc, z);
                     write_png(&out.join(format!("{km}_s{seed}_{name}_{view}.png")), SCREEN_W, SCREEN_H, &rgb);
                 }
             }
@@ -204,8 +204,10 @@ fn largest_lake_middle(wb: &[u8], gw: usize, gh: usize) -> Option<(f64, f64)> {
 
 /// Draws river polylines (cell coordinates) into an RGB frame centred on `(gx, gy)` at `ppc` pixels per cell, in a
 /// river blue, with a square brush of radius `floor(zoom / 8)` pixels (one pixel at x1 and x4, five at x16), so before
-/// and after frames show their networks in the same ink.
-fn draw_rivers(rgb: &mut [u8], rivers: &[Vec<(f64, f64)>], gx: f64, gy: f64, ppc: f64, zoom: f64) {
+/// and after frames show their networks in the same ink. `wet` says whether a point (cell coordinates) lies on a lake or
+/// the sea: nothing is drawn there, because a lake is one sheet of water. The traced chain itself runs on across a lake to
+/// its outflow; the app cuts its strokes at the shore the same way (`river_stroke::stroke_pieces`).
+fn draw_rivers(rgb: &mut [u8], rivers: &[Vec<(f64, f64)>], wet: impl Fn(f64, f64) -> bool, gx: f64, gy: f64, ppc: f64, zoom: f64) {
     let r = (zoom / 8.0).floor() as i64;
     let to_px = |(x, y): (f64, f64)| ((x - gx) * ppc + SCREEN_W as f64 / 2.0, (y - gy) * ppc + SCREEN_H as f64 / 2.0);
     for line in rivers {
@@ -214,6 +216,9 @@ fn draw_rivers(rgb: &mut [u8], rivers: &[Vec<(f64, f64)>], gx: f64, gy: f64, ppc
             let steps = ((b.0 - a.0).abs().max((b.1 - a.1).abs()).ceil() as usize).max(1);
             for s in 0..=steps {
                 let t = s as f64 / steps as f64;
+                if wet(seg[0].0 + (seg[1].0 - seg[0].0) * t, seg[0].1 + (seg[1].1 - seg[0].1) * t) {
+                    continue;
+                }
                 let (px, py) = ((a.0 + (b.0 - a.0) * t).round() as i64, (a.1 + (b.1 - a.1) * t).round() as i64);
                 for dy in -r..=r {
                     for dx in -r..=r {
