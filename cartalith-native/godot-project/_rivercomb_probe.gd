@@ -177,7 +177,6 @@ func _ready() -> void:
 	_check(differ.is_empty(), "every parameter reads back as asked after the run (%d checked; differing %s)" % [table.size(), str(differ)])
 	for l in HIDE:
 		_vh.set_layer_visible(l, false)
-	_vh.set_layer_visible("rivers", true)
 	## The place and region names too (`labels.rs`' list; nothing re-sets it until a world or annotation edit).
 	_vh.overlay.set_labels([])
 	_vh.set_debug_layer("off")

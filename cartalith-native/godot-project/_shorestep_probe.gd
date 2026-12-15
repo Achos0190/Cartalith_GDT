@@ -56,7 +56,7 @@ extends Node
 ##     nothing but shore pixels, so every preset's colours, the paper and the
 ##     grade are untouched), and band pixels move (positive control). Skipped
 ##     -- not passed -- on a build without the material (HEAD).
-##  R. fit, the Rivers layer on vs off with the river painted into the map
+##  R. fit, the river's water on vs removed (`_river_water`) with the river painted into the map
 ##     (RIM-1): no open-water pixel moves, land pixels do (positive control).
 ##     Protects `map_shore.gdshader`'s "river is composed under the water".
 ##
@@ -84,7 +84,7 @@ extends Node
 
 const PRESETS := ["Default", "Ink"]
 const HIDE := ["territory", "provinces", "settlements", "roads", "sea_routes",
-	"landmarks", "landmark_rejects", "urban_layouts", "conflict", "rivers"]
+	"landmarks", "landmark_rejects", "urban_layouts", "conflict"]
 ## The zooms below the deep-zoom switch, as multiples of the fit zoom: the
 ## opening view and x1.4, the owner's reported range.
 const FIT_ZOOMS := [1.0, 1.4]
@@ -729,7 +729,7 @@ func _fit_legs(pname: String, z: float, visits: Array) -> void:
 			_ok(band_moved > 1000, "I %s: the smoothing moves shoreline pixels (positive control, %d > 1000)" % [pname, band_moved])
 			_ok(out_moved == 0, "I %s: no pixel away from a shoreline moves (%d)" % [pname, out_moved])
 	## R: the painted river (RIM-1, `map_shore.gdshader`) lies on land only. The
-	## Rivers layer on vs off, with the smoothing on: no pixel inside open water
+	## River water on vs removed, with the smoothing on: no pixel inside open water
 	## (a square whose four corners are all one water kind) may move -- the
 	## river is composed under the shore's water, never on it -- and land pixels
 	## do move (positive control). Fit only; skipped, not passed, where no river
@@ -738,12 +738,14 @@ func _fit_legs(pname: String, z: float, visits: Array) -> void:
 		if not _br.rivers_painted():
 			print("SHORESTEP  R %s: SKIPPED -- the rivers are not painted into the map (stroke path)" % pname)
 		else:
-			_vh.set_layer_visible("rivers", true)
+			_river_water(true)
 			await _frames(4)
 			var r_on := await _grab_full()
-			_vh.set_layer_visible("rivers", false)
+			_river_water(false)
 			await _frames(4)
 			var r_off := await _grab_full()
+			_river_water(true)
+			await _frames(4)
 			var RA := r_on.get_data(); var RB := r_off.get_data()
 			var RW := r_on.get_width()
 			var wet_moved := 0; var land_moved := 0; var wet_px := 0
@@ -757,10 +759,10 @@ func _fit_legs(pname: String, z: float, visits: Array) -> void:
 						wet_moved += int(moved)
 					elif c == 0:
 						land_moved += int(moved)
-			print("SHORESTEP  R %s: river layer on vs off -- open-water px moved %d of %d, land px moved %d" % [pname, wet_moved, wet_px, land_moved])
+			print("SHORESTEP  R %s: river water on vs removed -- open-water px moved %d of %d, land px moved %d" % [pname, wet_moved, wet_px, land_moved])
 			_report["R_%s" % pname] = {"open_water_moved": wet_moved, "open_water_px": wet_px, "land_moved": land_moved}
 			_ok(wet_px > 1000, "R %s: open water to test (%d px > 1000)" % [pname, wet_px])
-			_ok(land_moved > 500, "R %s: the river layer paints land (positive control, %d > 500)" % [pname, land_moved])
+			_ok(land_moved > 500, "R %s: the river water paints land (positive control, %d > 500)" % [pname, land_moved])
 			_ok(wet_moved == 0, "R %s: the painted river never lies on open water (%d px moved)" % [pname, wet_moved])
 	## Crops around each visit.
 	for vi in visits.size():
@@ -774,6 +776,21 @@ func _fit_legs(pname: String, z: float, visits: Array) -> void:
 		var sub := real.get_region(r)
 		sub.resize(sub.get_width() * 8, sub.get_height() * 8, Image.INTERPOLATE_NEAREST)
 		sub.save_png("%s/%s_%s%d_%s.png" % [_out, pname.to_snake_case(), v["kind"], vi, zs])
+
+
+## The river's WATER removed, for leg R: river opacity 0 is a look value (a Style slider), not a switch -- rivers always
+## draw (F23; owner, 2026-12-15) -- and it leaves the floodplain tint and bank line, so a frame diffed against it is the
+## water alone. `on` drops the override: the look's own opacity returns.
+func _river_water(on: bool) -> void:
+	if on:
+		_br.drop_appearance_overrides(PackedStringArray(["river_opacity"]))
+	else:
+		_br.set_appearance({"river_opacity": 0.0})
+	_vh.map_view.texture = _br.color_texture()
+	_vh._apply_shore_field()
+	_vh._apply_river_paint()
+	_vh.overlay.queue_redraw()
+	_vh.invalidate_lod_tiles()
 
 
 func _deep_legs(pname: String, visits: Array) -> void:

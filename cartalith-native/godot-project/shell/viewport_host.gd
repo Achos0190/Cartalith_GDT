@@ -739,11 +739,6 @@ var _engine_skipped := false
 ## Narrower than `_engine_skipped`: a Layers pick (`_debug_view`) that `set_debug_layer()` could
 ## not build yet. Kept apart so a skipped camera move does not re-render a field raster.
 var _debug_pick_deferred := false
-## The last `rivers_in_map()` the engine answered. `layer_visible("rivers")` is asked by the
-## Layers checkboxes at any time and the engine cannot answer mid-run, so it reports this
-## rather than a made-up value; refreshed on every successful read.
-var _rivers_in_map_seen := true
-
 ## **§2.5's "Tiled LOD — `auto on zoom` (default) · `manual`", the reference's
 ## `state.lodAuto` (line 13479).**
 ##
@@ -905,10 +900,8 @@ func _apply_river_paint() -> void:
 	var fld: Texture2D = _bridge.river_field_texture() if _bridge.has_method("river_field_texture") else null
 	var col: Texture2D = _bridge.river_color_texture() if fld != null else null
 	var params: Dictionary = _bridge.river_paint_params() if fld != null and _bridge.has_method("river_paint_params") else {}
-	## `fld` is null while `generating` (the three river reads above are gated), so the
-	## `rivers_in_map()` `#[func]` is only reached with the engine readable -- short-circuit,
-	## made explicit by `_engine_readable()` rather than left to read-order (2026-10-12).
-	var on := fld != null and col != null and not params.is_empty() 		and _engine_readable() and _bridge.rivers_in_map() and _debug_view == "off"
+	## `fld` is null while `generating` (the three river reads above are gated).
+	var on := fld != null and col != null and not params.is_empty() 		and _engine_readable() and _debug_view == "off"
 	mat.set_shader_parameter("river_field", fld)
 	mat.set_shader_parameter("river_color", col)
 	mat.set_shader_parameter("river_width", float(params.get("width", 1.0)))
@@ -4083,23 +4076,8 @@ func set_layer_visible(layer: String, shown: bool) -> void:
 		## history: a `ZOOM_MAX`-clamped camera used to make the ported km
 		## band unreachable).
 		"urban_layouts": overlay.set_show_urban_layouts(shown)
-		## The river layer. Since 2026-09-27 (owner: *"they're drawn on top of
-		## the style"*) the rivers take the style: below the deep-zoom switch
-		## the overlay draws RV-2's vector stroke textured with the engine's
-		## styled river colour, and every deep-zoom tile rasterizes its own.
-		## The engine holds the switch (both read it); the overlay redraws and
-		## the tiles are rebuilt in place (`lod_cache_key` carries it). The
-		## base texture holds no river, so it is not re-rendered, and the
-		## camera does not move.
-		"rivers":
-			## F23 (2026-11-21): rivers always draw -- there is no Layers row, and an off from an old caller (the
-			## assistant's layer tool, a probe) is ignored, so the engine's switch can never be left off.
-			shown = true
-			_bridge.set_rivers_in_map(shown)
-			_apply_river_paint()
-			overlay.queue_redraw()
-			if _engine_readable():
-				invalidate_lod_tiles()
+		## There is no "rivers" layer: rivers always draw (F23, 2026-11-21; owner, 2026-12-15: "Rivers cant be
+		## off"), so the id falls to the unknown-layer error below, as the assistant's layer list never offers it.
 		## CARTO ▸ Conflict (Ruling AW). Guarded on the method like the
 		## landmark arms. Off means not drawn *and* not pulled, so turning it
 		## on re-reads the cursor's year rather than showing a stale one.
@@ -4123,13 +4101,6 @@ func layer_visible(layer: String) -> bool:
 	match layer:
 		"territory": return territory_view.visible
 		"provinces": return province_view.visible
-		## Engine state since the rivers moved into the map (2026-09-27).
-		"rivers":
-			## `rivers_in_map()` is a `#[func]` on `WorldGen`: mid-run, answer with the last
-			## value the engine gave rather than one invented for the moment.
-			if _engine_readable():
-				_rivers_in_map_seen = _bridge.rivers_in_map()
-			return _rivers_in_map_seen
 		_: return overlay.layer_visible(layer)
 
 ## Answers `map_overlay.gd`'s one-batch-at-a-time request for town layouts.

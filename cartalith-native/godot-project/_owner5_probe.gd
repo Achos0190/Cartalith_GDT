@@ -8,7 +8,7 @@ extends Node
 ## MODE (one of; none = the zoom ladder 1..32 on a town):
 ## (`--rivdbg` was removed 2026-09-27: it rewrote `map_overlay.gd`'s river list
 ## and read its one-width stroke helpers, which RV-2 retired and the style
-## lane removed; `_riverzoom_probe.gd` and `_rivstyle_probe.gd` measure rivers.)
+## lane removed; `_riverzoom_probe.gd` (since deleted) and `_rivstyle_probe.gd` measure rivers.)
 ##   --presets  zoom ladder, then Watercolor -> Village -> Natural Vibrant -> Default
 ##   --lake     fixed-ground crops of one lake shore across 2x..12x (flicker)
 ##   --town     largest interior town at 8..200x: urban-layout alpha/cache/reveal

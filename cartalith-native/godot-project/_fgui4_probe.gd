@@ -134,7 +134,7 @@ func _river_cell() -> Vector2:
 func _leg_f23() -> void:
 	var rc := _river_cell()
 	print("F4 river cell %s" % str(rc))
-	## The Layers rows: rivers always draw, so there is no row, and an off request is ignored.
+	## The Layers rows: rivers always draw, so there is no row.
 	var ids: Array = []
 	for l in CartographyWorkspace.LIVE_LAYERS:
 		ids.append(String((l as Dictionary)["id"]))
@@ -154,9 +154,6 @@ func _leg_f23() -> void:
 			rivers_rows += 1
 	_check("the Layers popover lists layers but no row named Rivers", all.contains("Landmarks") and rivers_rows == 0, "%d rows; %s" % [rivers_rows, all.left(160)])
 	app.layers_popover.hide()
-	vp.set_layer_visible("rivers", false)
-	await _frames(4)
-	_check("an off request for rivers is ignored (still drawn)", vp.layer_visible("rivers") and bridge.rivers_in_map())
 	for k in [4, 16, 64]:
 		await _set_2d(rc, float(k))
 		await _shot("rivers_x%d" % k)

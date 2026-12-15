@@ -76,7 +76,7 @@ impl WorldFacts for NoWorld {
 /// View facts of a real world, as the shell reports them: the ten layers with their states, the presets,
 /// the ten curated windows (the same scan the real-row tests use).
 fn view() -> ViewCatalogue {
-    let ids = ["settlements", "roads", "sea_routes", "urban_layouts", "landmarks", "rivers", "territory", "provinces", "conflict", "labels"];
+    let ids = ["settlements", "roads", "sea_routes", "urban_layouts", "landmarks", "coast", "territory", "provinces", "conflict", "labels"];
     let layers: Vec<Value> = ids.iter().map(|i| json!({"id": i, "label": i.replace('_', " "), "on": true})).collect();
     ViewCatalogue::from_json(&json!({
         "layers": layers,
@@ -240,7 +240,7 @@ fn live_runs_with_the_real_local_model() {
     let actions = ActionCatalogue::build(Some(&cat), Some(&view()), &facts);
     let prompts: Vec<String> = std::env::var("AC2_LIVE_PROMPTS")
         .map(|s| s.split('|').map(str::to_owned).collect())
-        .unwrap_or_else(|_| vec!["turn off the rivers layer".into(), "open the faction roster".into(), "what can I do with the vault?".into()]);
+        .unwrap_or_else(|_| vec!["turn off the coast layer".into(), "open the faction roster".into(), "what can I do with the vault?".into()]);
     let mut out = String::new();
     for p in &prompts {
         let r = run_one(&addr, &model, p, &actions, &cat);

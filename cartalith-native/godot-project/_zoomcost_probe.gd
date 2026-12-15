@@ -117,7 +117,7 @@ var _timeouts: Array[String] = []
 ## `--shots`' mid-zoom capture frames, counted from the move (`_run_shots`).
 const MID_CAPTURE := [1, 2, 4, 8, 16, 32]
 const HIDE := ["territory", "provinces", "settlements", "roads", "sea_routes",
-	"landmarks", "landmark_rejects", "urban_layouts", "rivers", "conflict"]
+	"landmarks", "landmark_rejects", "urban_layouts", "conflict"]
 
 var _out := "user://zoomcost/"
 var _grid := Vector2i(2048, 1311)

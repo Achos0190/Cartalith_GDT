@@ -2289,7 +2289,7 @@ fn draw_plan(
 /// **Why the plan reads it** (2026-10-12, after the Ruling CF addendum's
 /// receiver guard; `RIVER_GATE_MEASUREMENTS.md` "After the fix"): the plan
 /// used to skip the downhill walk for any end with water anywhere in its 3x3,
-/// trusting `coast_end` to reach it. Three ends `_riverzoom_probe` found (seed
+/// trusting `coast_end` to reach it. Three ends `_riverzoom_probe` (since deleted) found (seed
 /// 483920 at 512x328, two on the owner's world) were tributaries ending on a
 /// trunk the plan had hidden as a parallel run, beside a lake cell behind or
 /// beside them; `coast_end` rightly refused that water, the walk never ran,
@@ -5898,7 +5898,7 @@ mod tests {
     }
 
     /// Protects: the 2026-10-12 fix for ends left half a cell short of water
-    /// (`_riverzoom_probe`, seed 483920 at 512x328 and the owner's world). A
+    /// (`_riverzoom_probe` (since deleted), seed 483920 at 512x328 and the owner's world). A
     /// run whose mouth has water only BEHIND or BESIDE it (a lake it passed),
     /// while its receiver leads on over land, is walked downhill like any loose
     /// end -- before, any water in the 3x3 skipped the walk and `coast_end`

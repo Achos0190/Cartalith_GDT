@@ -49,7 +49,7 @@ extends Node
 
 ## Overlays hidden for the pixel legs, so a pixel is the map's own.
 const HIDE := ["territory", "provinces", "settlements", "roads", "sea_routes",
-	"landmarks", "landmark_rejects", "urban_layouts", "conflict", "rivers", "labels"]
+	"landmarks", "landmark_rejects", "urban_layouts", "conflict", "labels"]
 ## The deep zoom the tiles draw at (the owner's z16).
 const DEEP := 16.0
 ## `cartalith_civ::LAKE_RAIN` is 0.22: ground drier than this never pools

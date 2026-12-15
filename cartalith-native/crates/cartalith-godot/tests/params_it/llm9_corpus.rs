@@ -92,7 +92,7 @@ const PINNED_IDS: [&str; 99] = [
 /// The values are written out here, not read from the app, so a test over them cannot agree with a bug
 /// in the shell by construction.
 fn view_facts() -> Value {
-    let layers: Vec<Value> = ["settlements", "roads", "sea_routes", "urban_layouts", "landmarks", "landmark_rejects", "conflict", "rivers", "provinces", "territory"]
+    let layers: Vec<Value> = ["settlements", "roads", "sea_routes", "urban_layouts", "landmarks", "landmark_rejects", "conflict", "coast", "provinces", "territory"]
         .iter()
         .enumerate()
         .map(|(i, id)| json!({"id": id, "label": id, "on": i % 2 == 0}))

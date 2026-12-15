@@ -5,7 +5,7 @@
 //! **What this is.** One answer to "where, beside the drawn river, does the
 //! settlement at this cell stand?", read by everything that shows a settlement
 //! on the map. The river is the one the map draws ([`RiverGeometry`], the
-//! geometry `WorldGen::river_geometry_any` hands the strokes, the tiles and the
+//! geometry `WorldGen::river_geometry` hands the strokes, the tiles and the
 //! exports), and its edge is the drawn stroke's edge: half of
 //! [`river_px_width`], the one seam that decides how wide a river is in a
 //! raster, of every drawn stroke in reach. Not the cell centre and not the
@@ -1223,7 +1223,7 @@ impl WorldGen {
     /// The index of the drawn river for [`bank_point`], built once per drawn
     /// network (cached on `river_network_key_str`, like the geometry itself).
     fn bank_index(&self) -> Option<(std::sync::Arc<RiverGeometry>, std::sync::Arc<StrokeIndex>)> {
-        let geom = self.river_geometry_any()?;
+        let geom = self.river_geometry()?;
         let key = self.river_network_key_str();
         if let Some((k, ix)) = self.bank_index_cache.borrow().as_ref()
             && *k == key
@@ -2345,7 +2345,7 @@ impl WorldGen {
     /// - `i`, `kind`, `village` (the village `tid` flag: a seeded village or a
     ///   junction hamlet), `x`, `y`;
     /// - `d` to the nearest drawn centreline, `w` that stroke's full width
-    ///   (`river_geometry_any` widths times the look's `river_width`), `rank`,
+    ///   (`river_geometry` widths times the look's `river_width`), `rank`,
     ///   in cells; `nx`, `ny` the bank the centre is on: all **absent** with no
     ///   drawn river within two cells;
     /// - `in_w` (`d < w / 2`), `in_x1`, `in_x4` (inside ANY stroke drawn at

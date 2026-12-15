@@ -11,7 +11,7 @@ extends Node
 ##      none with it off.
 ##   2. THE CENSUS AGREES WITH THE RASTER: the framed settlements are ones the engine's census (`bank_census`) says are
 ##      inside a drawn stroke; with the switch off the map's own river water is under their marker point (the positive
-##      control: the frame with the engine's rivers on differs from the frame with them off at that pixel), and with it
+##      control: the frame with the river's water differs from the frame without it at that pixel), and with it
 ##      on the water is under NONE of them, at x1, x4 and x16.
 ##   3. ONE POINT: with the switch on, the hit test finds each framed settlement at its drawn point.
 ##   4. SNAP TO WATER: a settlement dropped by hand with "Snap to water" whose cell is in a drawn river is drawn on
@@ -29,7 +29,8 @@ extends Node
 
 const ZOOMS := [1.0, 4.0, 16.0]
 const TOWNS_FRAMED := 5
-## A pixel is river WATER where the Rivers-on and Rivers-off frames differ by more than this (summed over RGB, 0..3).
+## A pixel is river WATER where the frame and the same frame with the river's water removed (`_rivers`) differ by more
+## than this (summed over RGB, 0..3).
 ## A difference of two frames of the same view, so it holds on either palette. A labelled judgement: the river's
 ## water against the ground under it measures 0.4 to 1.2 on this world, while the floodplain tint and the wet-bank
 ## darkening the same layer paints just OUTSIDE the edge stay under 0.15 (the first run of this probe read them as
@@ -97,12 +98,17 @@ func _view(k: int, z: float) -> void:
 		host.move_view_to(float(s["x"]), float(s["y"]))
 	await _frames(45)
 
-## The engine's river switch, for the water test only. The shell itself can no longer turn rivers off (finding F23:
-## `ViewportHost.set_layer_visible("rivers", false)` is ignored), so the probe sets the engine's switch and repaints
-## as that arm does. Always left on.
+## The river's WATER removed, for the water test only: river opacity 0 is a look value (a Style slider), not a switch --
+## rivers always draw (F23; owner, 2026-12-15) -- and leaves the floodplain tint and bank line, so a frame diffed against
+## it is the water alone. `on` drops the override, so the look's own opacity is back. Always left on.
 func _rivers(on: bool) -> void:
 	var host = _app.viewport
-	_app.bridge.set_rivers_in_map(on)
+	if on:
+		_app.bridge.drop_appearance_overrides(PackedStringArray(["river_opacity"]))
+	else:
+		_app.bridge.set_appearance({"river_opacity": 0.0})
+	host.map_view.texture = _app.bridge.color_texture()
+	host._apply_shore_field()
 	host._apply_river_paint()
 	host.overlay.queue_redraw()
 	host.invalidate_lod_tiles()
@@ -264,7 +270,7 @@ func _ready() -> void:
 		var cells: Array = []
 		for z in ([16.0] if _quick else ZOOMS):
 			await _view(k, z)
-			## The map's own river water: Rivers on against Rivers off, with the settlements and the ways hidden for
+			## The map's own river water: the frame against the same frame without the water, with the settlements and the ways hidden for
 			## both (roads meet at a settlement's cell, and a road drawn over the river there reads as "no water": the
 			## third run of this probe counted two such towns as clear).
 			for layer in ["settlements", "roads", "sea_routes"]:
@@ -297,7 +303,7 @@ func _ready() -> void:
 							print("  NOTE: the press at #%d's point found #%d" % [k, hit])
 				else:
 					ink_off[z] += int(inked)
-					## The control for the ink test itself: the Rivers switch moved pixels in this crop.
+					## The control for the ink test itself: removing the water moved pixels in this crop.
 					var moved_px := 0
 					for yy in range(crop_at.y - half.y, crop_at.y + half.y, 2):
 						for xx in range(crop_at.x - half.x, crop_at.x + half.x, 2):
@@ -312,7 +318,7 @@ func _ready() -> void:
 	await _set_bank(true)
 	var n := towns.size()
 	var crops := n * (1 if _quick else ZOOMS.size())
-	_ok(toggled == crops, "control: the Rivers switch moved pixels in every crop (%d of %d): the water test can see a river" % [toggled, crops])
+	_ok(toggled == crops, "control: removing the river's water moved pixels in every crop (%d of %d): the water test can see a river" % [toggled, crops])
 	for z in ZOOMS:
 		print("  x%d: marker point in the river's water, switch off %d of %d, on %d of %d" % [int(z), ink_off[z], n, ink_on[z], n])
 	_ok(ink_off[1.0] + ink_off[4.0] + ink_off[16.0] >= 3, "control: with the switch off the map's river water is under the marker point (x1 %d, x4 %d of %d each): the census and the raster agree" % [ink_off[1.0], ink_off[4.0], n])

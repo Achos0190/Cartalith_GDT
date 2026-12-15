@@ -66,7 +66,7 @@ use crate::params;
 use cartalith_engine::{WorldState, generate_terrain};
 use cartalith_hydrology::{PARALLEL_GAP_CELLS, River, river_draw_plan, river_entities, river_flow_thresh, river_width_scale_k};
 
-/// `_riverzoom_probe`'s three seeds, the ones the RV-1 and GF-0 measurements
+/// `_riverzoom_probe` (since deleted)'s three seeds, the ones the RV-1 and GF-0 measurements
 /// already use (`GEOLOGY_FIRST_SCOPE.md` §5.1), so numbers line up across
 /// documents.
 const SEEDS: [i32; 3] = [483_920, 24_601, 71_077_345];

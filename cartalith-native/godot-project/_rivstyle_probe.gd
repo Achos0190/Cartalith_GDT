@@ -16,19 +16,18 @@ extends Node
 ##      not: at known river cells (a render point within 0.3 cells of a cell
 ##      centre, full width >= 2.4 cells; the cell and its eight neighbours dry
 ##      land) the two differ a lot, and the map texture is byte-identical with
-##      the Rivers layer on and off;
+##      the river's water on and removed (`_river_water`);
 ##   B. for each preset in PRESETS the river pixel carries THAT preset's river
 ##      colour -- each against a literal bar written from the preset's intent,
 ##      never against the preset's own constant (see `_judge`);
 ##   C. a deep-zoom tile at the same cell carries the same colour as the base
 ##      texture (the tile path draws the rivers too, at its own resolution);
-##   D. the Rivers switch's cost: `set_layer_visible("rivers", ...)` timed
-##      end to end (engine + base re-render), and `color_texture()` alone with
-##      rivers on vs off, each a median with min..max over REPS runs.
+##   D. the cost of `color_texture()`, one fit-view `river_view_mesh` and the colour field's memory, each a median with
+##      min..max over REPS runs.
 ##   S. the DRAWN river on SCREEN (see `_screen_leg`): at fit and at x1.4, for
 ##      SCREEN_PRESETS, the viewport's own pixels on the stroke's solid core
 ##      carry the river colour texture's colour, within a tolerance measured
-##      from a control (the same pixels with the Rivers layer off against the
+##      from a control (the same pixels with the river's water removed against the
 ##      map texture), and meet the preset's intent bar -- both right after the
 ##      preset is applied and after a repaint the way half the shell does it
 ##      (`map_view.texture = bridge.color_texture()`, no overlay redraw).
@@ -52,7 +51,7 @@ extends Node
 ##   --no-zoom     skip section C (the deep-zoom tile check)
 ##   --presets a,b only these presets (names as in PRESETS); default all
 ##   --grid WxH    world size (default 1024x656)
-##   --timing-only only section D, the Rivers switch's cost
+##   --timing-only only section D, the costs
 ##   --screen-only only section S, the drawn river on screen
 ##   --mouth-only  only section M, river mouths on screen
 ##   --mouths FILE section M's z16 visits from an earlier run's mouths.json
@@ -64,8 +63,7 @@ extends Node
 ## options `--seed N` (default 483920), `--no-zoom`, `--presets a,b`, `--grid WxH` (default 1024x656), `--timing-only`,
 ## `--screen-only`, `--mouth-only`, `--mouths FILE`, `--mask FILE`; an unknown argument aborts. Prints `RIVSTYLE  ok
 ## |FAIL  <what>` rows, per-section measurement lines (`RIVSTYLE  E:`, `M1`, `M2`, `M3`, `S`, timing in ms) and `RIVSTYLE
-## === <n> failures ===`; stderr carries `PROBE-CANNOT-RUN: ...` (headless, bad argument, 1800 s watchdog, a binary
-## without `set_rivers_in_map`). It writes PNGs and `rivstyle.json` into `--out`. Exit 0 every assertion held, 1 one
+## === <n> failures ===`; stderr carries `PROBE-CANNOT-RUN: ...` (headless, bad argument, 1800 s watchdog). It writes PNGs and `rivstyle.json` into `--out`. Exit 0 every assertion held, 1 one
 ## failed, 2 could not run, as the header states.
 
 const PRESETS := ["Natural Vibrant", "Default", "Antique", "Ink", "Woodcut",
@@ -184,10 +182,6 @@ func _ready() -> void:
 	_br = _app.bridge
 	if _app.open_project_dialog != null:
 		_app.open_project_dialog.hide()
-	if not _br.world_gen.has_method("set_rivers_in_map"):
-		printerr("PROBE-CANNOT-RUN: the loaded binary has no set_rivers_in_map -- stale .dll")
-		get_tree().quit(2)
-		return
 	_br.generate({"seed": _seed, "width_km": 1200.0, "grid_w": GRID.x, "grid_h": GRID.y,
 		"archetype": "", "villages": true, "sea_level": 0.42})
 	var spins := 0
@@ -197,8 +191,6 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	for l in HIDE:
 		_vh.set_layer_visible(l, false)
-	_vh.set_layer_visible("rivers", true)
-	_ok(_vh.layer_visible("rivers"), "the Rivers layer reads back on")
 
 	if _timing_only:
 		await _timing()
@@ -244,15 +236,15 @@ func _ready() -> void:
 		await _frames(6)
 		var on := _river_image()
 		var off := _tex_image()
-		_vh.set_layer_visible("rivers", false)
+		_river_water(false)
 		await _frames(2)
 		var off2 := _tex_image()
-		_vh.set_layer_visible("rivers", true)
+		_river_water(true)
 		await _frames(2)
 		_ok(on != null and off != null, "%s: river colour texture and map texture readable" % pname)
 		if on == null or off == null:
 			continue
-		_ok(off2 != null and off2.get_data() == off.get_data(), "%s: the map texture holds no river (identical with the layer off)" % pname)
+		_ok(off2 != null and off2.get_data() == off.get_data(), "%s: the map texture holds no river (identical with the water removed)" % pname)
 		var m := _measure(on, off, samples)
 		results[pname] = m
 		print("RIVSTYLE  %-15s on median %s  off median %s  |on-off| median %.1f  luma on %.0f off %.0f  chroma on %.0f"
@@ -280,24 +272,27 @@ func _ready() -> void:
 	_finish()
 
 
-## Section D: the Rivers switch's cost, `color_texture()` (map plus river
-## colour texture), one fit-view `river_view_mesh`, and the colour field's
-## memory -- each a median with min..max of REPS runs, printed and written to
-## the JSON. Asserts nothing: these are measurements for the report.
+## The river's WATER removed, for the off-frames of sections A, C, S and M: river opacity 0 is a look value (a Style slider), not a switch -- rivers always
+## draw (F23; owner, 2026-12-15) -- and it leaves the floodplain tint and bank line, so a frame diffed against it is the
+## water alone. `on` drops the override: the look's own opacity returns.
+func _river_water(on: bool) -> void:
+	if on:
+		_br.drop_appearance_overrides(PackedStringArray(["river_opacity"]))
+	else:
+		_br.set_appearance({"river_opacity": 0.0})
+	_vh.map_view.texture = _br.color_texture()
+	_vh._apply_shore_field()
+	_vh._apply_river_paint()
+	_vh.overlay.queue_redraw()
+	_vh.invalidate_lod_tiles()
+
+
+## Section D: `color_texture()` (map plus river colour texture), one fit-view
+## `river_view_mesh`, and the colour field's memory -- each a median with
+## min..max of REPS runs, printed and written to the JSON. Asserts nothing:
+## these are measurements for the report. (The Rivers switch's own cost went
+## with the switch: rivers always draw, F23.)
 func _timing() -> void:
-	## The switch: engine flag + overlay redraw + tile rebuild request. The
-	## base texture is not re-rendered any more (it holds no river).
-	var t_off := PackedFloat64Array()
-	var t_on := PackedFloat64Array()
-	for r in REPS:
-		var t0 := Time.get_ticks_usec()
-		_vh.set_layer_visible("rivers", false)
-		t_off.append((Time.get_ticks_usec() - t0) / 1000.0)
-		await _frames(2)
-		t0 = Time.get_ticks_usec()
-		_vh.set_layer_visible("rivers", true)
-		t_on.append((Time.get_ticks_usec() - t0) / 1000.0)
-		await _frames(2)
 	## `color_texture()` now also builds the river colour texture.
 	var b := PackedFloat64Array()
 	for r in REPS:
@@ -323,13 +318,10 @@ func _timing() -> void:
 		_br.rivers(1)
 		t_gr.append((Time.get_ticks_usec() - t0) / 1000.0)
 	_report["get_rivers_1_ms"] = _stats(t_gr)
-	_report["toggle_off_ms"] = _stats(t_off)
-	_report["toggle_on_ms"] = _stats(t_on)
 	_report["color_texture_ms"] = _stats(b)
 	_report["view_mesh_ms"] = _stats(mesh_ms)
 	_report["field"] = st
 	print("RIVSTYLE  get_rivers(1) ms (the refresh no longer calls it) %s" % str(_report["get_rivers_1_ms"]))
-	print("RIVSTYLE  toggle OFF ms %s   toggle ON ms %s" % [str(_report["toggle_off_ms"]), str(_report["toggle_on_ms"])])
 	print("RIVSTYLE  color_texture ms (map + river colour texture) %s" % str(_report["color_texture_ms"]))
 	print("RIVSTYLE  river_view_mesh ms at fit %s, %d triangles" % [str(_report["view_mesh_ms"]), nidx / 3])
 	print("RIVSTYLE  colour field: %d px covered of %d, %.1f MB in blocks" % [int(st.get("covered", 0)), g.x * g.y, float(st.get("allocated_bytes", 0)) / 1048576.0])
@@ -418,7 +410,7 @@ func _edit_check(samples: Array) -> void:
 ## to make sure they actually end in the ocean/lake. And the ocean texture
 ## should be drawn above the river graphic."*). For each of MOUTH_PRESETS:
 ##
-##  M1. fit view, the whole viewport: no pixel the Rivers layer changes
+##  M1. fit view, the whole viewport: no pixel the river's water changes
 ##      (|ON - OFF| above the control) lies on OPEN water -- a pixel the map
 ##      draws as water whose four neighbours it also draws as water.
 ##      Protects: water drawn above the base view's stroke
@@ -426,7 +418,7 @@ func _edit_check(samples: Array) -> void:
 ##  M2. fit view, every shore end on screen: walking the stroke's end
 ##      direction, the last land pixel before the first water pixel carries
 ##      the stroke. Protects: the stroke reaching the shoreline pixel.
-##  M3. z16 at up to MOUTH_VISITS mouths (sea and lake): no pixel the layer
+##  M3. z16 at up to MOUTH_VISITS mouths (sea and lake): no pixel the water
 ##      changes lies where all four surrounding cell centres are water -- the
 ##      region every drawing path draws as water (`river_stroke.rs`, "River
 ##      mouths"). Protects: the tiles keeping water above the overshoot.
@@ -442,8 +434,8 @@ func _edit_check(samples: Array) -> void:
 ## every path draws as water (`river_stroke::shore_reach`), and the tile hides
 ## the river on its own water pixels -- and by the z16 crops, looked at.
 ##
-## "The layer changes it" is judged against a CONTROL, never a chosen number:
-## the largest per-pixel difference between two captures with the layer off
+## "The water changes it" is judged against a CONTROL, never a chosen number:
+## the largest per-pixel difference between two captures with the water removed
 ## at the same view (and at z16 also the largest change on pixels far from
 ## every river, see `REACH_FAR`). Water at fit is the SCREEN's own mask (the
 ## drawn-water mask shown through the map's `TextureRect`); open water at z16
@@ -503,7 +495,7 @@ func _mouth_leg(tiles: Array) -> void:
 		var bad3 := 0; var seen := 0
 		for vi in visits.size():
 			var r: Dictionary = await _mouth_deep(pname, vi, visits[vi])
-			## A view where the layer moved nothing measured nothing (the
+			## A view where removing the water moved nothing measured nothing (the
 			## positive control): it is not counted as a pass.
 			if r.is_empty() or int(r["changed"]) == 0:
 				continue
@@ -561,7 +553,7 @@ func _open_water(p: Vector2) -> bool:
 ## water) qualify, so the two are sampled alike.
 ##
 ## An end another drawn river's stroke passes through (within 0.05 cells --
-## `_riverzoom_probe`'s own join test) is left out: a confluence, a
+## `_riverzoom_probe` (since deleted)'s own join test) is left out: a confluence, a
 ## continuation onto the next run's head, or two runs sharing an end. Those
 ## meet a river, not the water, and are never carried into it.
 func _shore_ends(rivers: Array) -> Array:
@@ -717,7 +709,7 @@ func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 	var xf: Transform2D = ov.get_global_transform_with_canvas()
 	var inv := xf.affine_inverse()
 	var on_img := await _grab_full()
-	_vh.set_layer_visible("rivers", false)
+	_river_water(false)
 	await _frames(3)
 	var off_img := await _grab_full()
 	await _frames(2)
@@ -739,7 +731,7 @@ func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 	off_img.save_png("%s/m_%s_fit_full_off.png" % [_out, pname.to_snake_case()])
 	_vh.overlay.visible = true
 	_vh.map_view.texture = map_tex
-	_vh.set_layer_visible("rivers", true)
+	_river_water(true)
 	await _frames(3)
 	var W := on_img.get_width()
 	var host := Rect2i(Vector2i(_vh.global_position.round()), Vector2i(_vh.size.round())).intersection(Rect2i(Vector2i.ZERO, on_img.get_size()))
@@ -789,10 +781,10 @@ func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 			if wet_px.call(q) and wet_px.call(q + Vector2i.LEFT) and wet_px.call(q + Vector2i.RIGHT) 					and wet_px.call(q + Vector2i.UP) and wet_px.call(q + Vector2i.DOWN):
 				on_water += 1
 				if worst.size() < 8:
-					## The pixel, its ground position and how far the layer moved it.
+					## The pixel, its ground position and how far removing the water moved it.
 					worst.append([Vector2i(x, y), p.snapped(Vector2(0.01, 0.01)), _dd(A, B, (y * W + x) * 3)])
 	print("RIVSTYLE  M1 %-8s fit: control %d, river pixels %d, of them on water %d  e.g. %s" % [pname, ctl, changed, on_water, str(worst)])
-	_ok(changed > 1000, "M1 %s: the Rivers layer draws at fit (positive control, %d px > 1000)" % [pname, changed])
+	_ok(changed > 1000, "M1 %s: the river's water draws at fit (positive control, %d px > 1000)" % [pname, changed])
 	_ok(on_water == 0, "M1 %s: no river pixel on an open-water pixel at fit (%d)" % [pname, on_water])
 	## Where the map's `TextureRect` really draws the texture: Godot truncates
 	## a KEEP_ASPECT_CENTERED fit to whole pixels (measured here: a pixel the
@@ -885,19 +877,19 @@ func _mouth_deep(pname: String, vi: int, v: Dictionary) -> Dictionary:
 	var xf: Transform2D = ov.get_global_transform_with_canvas()
 	var inv := xf.affine_inverse()
 	var on_img := await _grab_full()
-	_vh.set_layer_visible("rivers", false)
+	_river_water(false)
 	await _settle_tiles()
 	var off_img := await _grab_full()
 	await _frames(2)
 	var off2 := await _grab_full()
-	_vh.set_layer_visible("rivers", true)
+	_river_water(true)
 	await _settle_tiles()
 	var W := on_img.get_width()
 	var host := Rect2i(Vector2i(_vh.global_position.round()), Vector2i(_vh.size.round())).intersection(Rect2i(Vector2i.ZERO, on_img.get_size()))
 	var A := on_img.get_data(); var B := off_img.get_data(); var C := off2.get_data()
-	## The control. Toggling the layer rebuilds every tile, and that moves
+	## The control. Removing the water rebuilds every tile, and that moves
 	## pixels no stroke reaches by 1-6 levels (measured on HEAD, whole frame),
-	## so "the layer changed it" is judged against the largest change on
+	## so "the water changed it" is judged against the largest change on
 	## pixels FAR from every drawn river -- more than half its width plus
 	## `REACH_FAR` cells from any render point -- as well as against two
 	## layer-off captures.
@@ -992,12 +984,12 @@ func _screen_leg(tiles: Array) -> void:
 
 ## One case of section S. Takes the solid core of the stroke the overlay drew
 ## (`_solid_core_pixels`, off the same `river_view_mesh` call `_draw_rivers`
-## makes), grabs the viewport with the Rivers layer on and then off, and judges
+## makes), grabs the viewport with the river's water on and then removed, and judges
 ## the ON pixels:
 ##
 ##  - **against the river colour texture** at each pixel's cell: the stroke is
 ##    textured with it, so the drawn pixel must be that colour. The tolerance
-##    is the CONTROL's 90th percentile: the same pixels with the layer off
+##    is the CONTROL's 90th percentile: the same pixels with the water removed
 ##    against the map texture at the same cells -- the display path's own
 ##    error (filtering, resampling) measured on this run, not a number chosen.
 ##  - **against the preset's intent**, the same literal bars `_judge` holds the
@@ -1018,10 +1010,10 @@ func _screen_case(pname: String, z: float, when: String) -> void:
 	var mesh: Dictionary = _br.river_view_mesh(sc, rect.position * k, Rect2(vis.position * k, vis.size * k))
 	var xf: Transform2D = ov.get_global_transform_with_canvas()
 	var on_img := await _grab_full()
-	_vh.set_layer_visible("rivers", false)
+	_river_water(false)
 	await _frames(3)
 	var off_img := await _grab_full()
-	_vh.set_layer_visible("rivers", true)
+	_river_water(true)
 	await _frames(3)
 	var riv := _river_image()
 	var map := _tex_image()
@@ -1307,7 +1299,7 @@ func _judge(r: Dictionary) -> void:
 
 
 ## Section C: the deep-zoom tile at a sample cell carries the base texture's
-## river colour, and loses it with the layer off.
+## river colour, and loses it with the water removed.
 func _zoom_tile_check(pname: String, river_img: Image, samples: Array) -> void:
 	var s: Dictionary = samples[samples.size() / 2]
 	_vh.reset_view()
@@ -1317,11 +1309,11 @@ func _zoom_tile_check(pname: String, river_img: Image, samples: Array) -> void:
 	await _settle_tiles()
 	var on := await _grab_centre()
 	var shot_on := await _grab()
-	_vh.set_layer_visible("rivers", false)
+	_river_water(false)
 	await _settle_tiles()
 	var off := await _grab_centre()
 	var shot_off := await _grab()
-	_vh.set_layer_visible("rivers", true)
+	_river_water(true)
 	await _settle_tiles()
 	if shot_on != null:
 		shot_on.save_png("%s/%s_z%d_on.png" % [_out, pname.to_snake_case(), int(ZOOM)])
@@ -1336,7 +1328,7 @@ func _zoom_tile_check(pname: String, river_img: Image, samples: Array) -> void:
 	print("RIVSTYLE  %-15s z%d tile centre on %s off %s  base %s  |tile-base| %.1f  |on-off| %.1f  lod=%s"
 		% [pname, int(ZOOM), str(on), str(off), str(base), dt, doff, str(_vh.lod_active())])
 	_ok(_vh.lod_active(), "%s: the deep-zoom tiles are up at z%d" % [pname, int(ZOOM)])
-	_ok(doff > 25.0, "%s: the tile at the river cell changes with the Rivers layer (%.1f > 25)" % [pname, doff])
+	_ok(doff > 25.0, "%s: the tile at the river cell changes with the river's water (%.1f > 25)" % [pname, doff])
 	_ok(dt < 30.0, "%s: the tile's river is the base texture's river colour (%.1f < 30 levels/channel)" % [pname, dt])
 	_vh.reset_view()
 	await _frames(3)

@@ -1131,7 +1131,7 @@ seed and extent. It is `crates/cartalith-godot/tests/params_it/gf0_geology_harne
 It lives in `cartalith-godot` because it needs `params::defaults()`, which it
 pulls in by `#[path]`, as `params_mapping.rs` does. The commands are in §5.4.
 
-- **Seeds:** 483920, 24601 and 71077345, which are `_riverzoom_probe`'s and
+- **Seeds:** 483920, 24601 and 71077345, which are `_riverzoom_probe` (since deleted)'s and
   the RV-1 measurement's. Plus 12345 and 314159, the golden seeds.
 - **Extents:** 80, 800 and 8 000 km at the app's default grid.
 - **Parameters:** `cartalith_godot::params::defaults`.
@@ -1295,7 +1295,7 @@ raised, and the change is disclosed.
   pass forced on (§5.4).
 
 **B8 — no hydrology regression**, against RV-1's own metrics
-(`_riverzoom_probe`):
+(`_riverzoom_probe` (since deleted)):
 - ocean cells on channels = **0** (hard);
 - river cells that are lake ≤ control + 2 percentage points;
 - 1–3-cell lakes ≤ 1.25 × control.
@@ -1569,7 +1569,7 @@ generate a world and then test a civ port against a reference capture:
     values, and so are expected not to move.
 - The measured figures other documents quote from generated worlds. Each is
   re-measured, and old → new is disclosed where the figure lives:
-  - RV-1's `_riverzoom_probe` numbers;
+  - RV-1's `_riverzoom_probe` (since deleted) numbers;
   - the LOD-D4 bars;
   - `PERFORMANCE_BENCHMARKS.md`'s generation times;
   - `GENERATION_PARAMETERS.md`'s cost of the deliberate divergences.
@@ -1606,7 +1606,7 @@ Ruling BM: *"They re-baseline app worlds when switched on, with disclosure."*
   `geology_processes` and `relief_model` on in
   `cartalith_godot::params::defaults()` only if every bar of §7's GF-13 entry
   passes. It records old → new for every figure other documents quote from an
-  app world, the same list §6.2 gives (RV-1's `_riverzoom_probe` numbers, the
+  app world, the same list §6.2 gives (RV-1's `_riverzoom_probe` (since deleted) numbers, the
   LOD-D4 bars, `PERFORMANCE_BENCHMARKS.md`'s generation times,
   `GENERATION_PARAMETERS.md`'s divergence costs), and it names the change
   in `GENERATION_PARAMETERS.md`'s deliberate-divergence list.

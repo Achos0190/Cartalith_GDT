@@ -447,14 +447,13 @@ impl WorldGen {
     }
 
     /// **The vector rivers an export draws** (RV-5, Ruling AZ): the network
-    /// the screen strokes and the tiles rasterize (`river_geometry_any`,
-    /// cached on the same key), whatever the Layers panel's Rivers switch says
-    /// -- an export's rivers are its own `content.rivers` option, as they
-    /// always were. `None` for a loaded save (its flag is
+    /// the screen strokes and the tiles rasterize (`river_geometry`,
+    /// cached on the same key). An export's rivers are its own `content.rivers`
+    /// option. `None` for a loaded save (its flag is
     /// [`Self::save_river_flag`]) and before any world.
     pub(crate) fn export_river_geometry(&self) -> Option<std::sync::Arc<river_stroke::RiverGeometry>> {
         match self.source.as_ref()? {
-            WorldSource::Generated(_) => self.river_geometry_any(),
+            WorldSource::Generated(_) => self.river_geometry(),
             WorldSource::Loaded(_) => None,
         }
     }
@@ -3090,7 +3089,7 @@ mod own_look_tests {
     /// through to the appearance an export renders with** -- the pure half of
     /// `WorldGen::export_appearance` (`style.apply_edits(appearance_rebased(..))`;
     /// the `WorldGen` half reads session fields and is a `GodotClass`, so it is
-    /// covered by `_riverzoom_probe.gd --vx`, not here). A painting base
+    /// covered by `_riverzoom_probe.gd --vx` (since deleted), not here). A painting base
     /// (the shipped look) stays painted and a stroking base (the reference
     /// look a preset file would carry) stays stroked after `apply_edits`, with
     /// an empty style and with a `river_bank` tunable alike; the tunable
@@ -3252,7 +3251,7 @@ mod own_look_tests {
     /// export-pixel box of the geometry grown by a margin, never in the far
     /// terrain. (`export_snapshot_png` itself is a `WorldGen` method, a
     /// `GodotClass`; its call-site argument is pinned by
-    /// `_riverzoom_probe.gd --vx`'s S1/S2 legs.)
+    /// `_riverzoom_probe.gd --vx` (since deleted)'s S1/S2 legs.)
     #[test]
     fn a_painted_crop_differs_from_a_stroke_crop_only_along_the_river() {
         let w = world();
@@ -3318,7 +3317,7 @@ mod own_look_tests {
     /// wrong look is the session's, which a unit test cannot construct. It
     /// reads this file's source, so it fails on the call the swap would need,
     /// and on a renamed method (the markers must be found). The end-to-end
-    /// leg is `_riverzoom_probe.gd --vx`.
+    /// leg is `_riverzoom_probe.gd --vx` (since deleted).
     #[test]
     fn the_export_methods_never_reread_the_sessions_look() {
         let needle = ["self", ".appearance", "()"].concat();

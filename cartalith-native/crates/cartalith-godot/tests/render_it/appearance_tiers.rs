@@ -503,7 +503,7 @@ fn every_tunable_is_load_bearing() {
     // `render_serial`, the tiles nor the export read it (tiles and export are
     // RIM-7's). It is proved where it lives: `river_field.rs`'s
     // `bank_coverage` tests and the shader-constant mirror, and the default
-    // render matching HEAD (exact on 27 of 32 frames, 1 pixel off by 1 LSB on the other 5) is `_riverzoom_probe.gd --rim2`'s.
+    // render matching HEAD (exact on 27 of 32 frames, 1 pixel off by 1 LSB on the other 5) is `_riverzoom_probe.gd --rim2` (since deleted)'s.
     //
     // `zoom_detail_km` (Ruling CI, 2026-10-17) is the seventeenth, for
     // `detail_scale_strength`'s reason: it steers `add_zoom_detail`, which

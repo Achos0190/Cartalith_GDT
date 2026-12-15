@@ -227,7 +227,7 @@ x1/x4 and GAP at x16/x64 ("wide, uniform, pale strokes: about 8 px") and lakes P
 ### 1.7 Frames of the current look
 
 Captured windowed on this build (origin/main `823a8147`, `cargo build -p cartalith-godot` in a detached
-worktree, `_riverzoom_probe.gd --rz-frames`, 1600×1000 window, floodplain on, the view on the map centre
+worktree, `_riverzoom_probe.gd --rz-frames` (since deleted), 1600×1000 window, floodplain on, the view on the map centre
 at x1 and on the widest trunk above), under `C:/cw/.win_lock` with owner file `owner_realism`, in
 `cartalith-native/docs/evidence/river-realism-2026-11-12/`:
 
@@ -426,7 +426,7 @@ Each proposal says what it changes, whether it is render-only or moves generated
 moves the network or the water classification needs an owner ruling and a disclosed re-baseline), its
 bar at x1, x4, x16 and x64 on the owner world (fit 0.46 px per cell) and on the probe's 1024×656 worlds
 (the owner's hard rule: zoom gains detail at every level), and its cost. Bars are measured by
-`_riverzoom_probe.gd` legs (windowed; `ImageTexture.update()` is a no-op headless) and by `#[ignore]`d
+`_riverzoom_probe.gd` (since deleted) legs (windowed; `ImageTexture.update()` is a no-op headless) and by `#[ignore]`d
 Rust harnesses beside `river_zoom_measurement.rs`; every constant below is a **labelled judgement** until
 RR-0 measures it, and the measurement, not this text, pins it.
 
@@ -634,7 +634,7 @@ judgement's requirement is that **the town and the map share one curve**. Design
 takes the traced vertices near the box, `cartalith_urban::riverbank::fine_river_path` resamples it linearly every 8 m
 (`RIVER_STEP`), and nothing rounds it. The map draws the same river through `river_render_polyline` (`civ_rdp_simplify` at
 `RIVER_RDP_EPS_CELLS` 0.5 cell, pinned at junctions, then `civ_catmull_rom_sample` every 0.25 cell) and then `river_meander::display_meander`
-(under a third of a cell), and the strokes, tiles and exports all rasterize that one geometry (`river_geometry_any`). So the town's
+(under a third of a cell), and the strokes, tiles and exports all rasterize that one geometry (`river_geometry`). So the town's
 river is the raw trace and the map's is a different, smoother curve up to about half a cell away from it: at 384 cells over 800 km a
 cell is 2.1 km, wider than the 1.7 km town box.
 
@@ -653,7 +653,7 @@ x4, so the disagreement is the size of the town at every zoom, not a sub-pixel d
 
 **Design.** The smallest change that makes one curve is to give the town the map's own polyline rather than build a second smoother
 one that would drift from the first. `PlaceOverrides::river_smooth` carries the polylines the map draws (the host hands
-`river_geometry_any`'s runs, whole, in grid cells); `um_water_ctx_box_smooth` picks the run that passes within `DRAWN_BIND_CELLS`
+`river_geometry`'s runs, whole, in grid cells); `um_water_ctx_box_smooth` picks the run that passes within `DRAWN_BIND_CELLS`
 (0.75 cell) of the traced vertex the town binds to, clips it to the box exactly as the raw path is clipped, and uses it as the town's
 `river_path`. `fine_river_path` then resamples it every 8 m as before, so every consumer (the site, the embankment, the bank classes,
 the bridge search, the stamped band) reads one curve through the existing code. With no run within that distance the raw path is kept. A river carried on to its

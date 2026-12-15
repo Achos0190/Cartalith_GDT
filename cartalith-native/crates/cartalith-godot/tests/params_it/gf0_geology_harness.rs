@@ -122,7 +122,7 @@ use crate::params;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 
-/// `_riverzoom_probe`'s three seeds (also the RV-1 measurement's), then the
+/// `_riverzoom_probe` (since deleted)'s three seeds (also the RV-1 measurement's), then the
 /// two golden seeds. `GEOLOGY_FIRST_SCOPE.md` §5.1.
 const SEEDS: [i32; 5] = [483_920, 24_601, 71_077_345, 12_345, 314_159];
 /// The map extents in km the bars are measured at: the scope's three scales (80, 800 and
@@ -663,7 +663,7 @@ fn b7(s: &[f32], coast: &[usize], lost: &[usize]) -> Reading {
 /// `(ocean cells on river paths, % of river path cells that are lake,
 /// count of 4-connected lakes of 1-3 cells, river path cells)`.
 ///
-/// One disclosed difference from `_riverzoom_probe`: the probe skips rivers
+/// One disclosed difference from `_riverzoom_probe` (since deleted): the probe skips rivers
 /// the Godot-side draw plan marks `parallel_of` or leaves without
 /// `width_cells`. That plan is built in `lib.rs` from `WorldGen` state a test
 /// cannot construct, so this counts every traced run -- a superset.
@@ -5327,7 +5327,7 @@ fn light_pass_rr(p: &WorldParams, pre: &WorldState, processes: bool, tau: f64, e
 /// are its maximal runs of at least two consecutive dry traced points
 /// (water-body class 0), the cuts being spans of lake or ocean cells.
 ///
-/// A **proxy** for `_riverzoom_probe`'s "rivers in 3+ pieces", which reads
+/// A **proxy** for `_riverzoom_probe` (since deleted)'s "rivers in 3+ pieces", which reads
 /// `river_stroke::stroke_pieces` on the render curve (it drops spans the
 /// spline never touches, so it counts fewer); the two are not the same number
 /// and must never be compared across. Counts every run `river_entities`

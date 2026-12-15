@@ -26,7 +26,7 @@ extends Node
 ## leg"): generates seed 24601 at 1024x656, finds an inland cell far from
 ## every traced river, sculpts a straight River-feature channel there
 ## (`CHANNEL_CELLS` long), commits it as the shell does, and frames it at x4
-## and x8 with the Rivers layer off. Reported: whether any drawn river passes
+## and x8 (rivers are always drawn; none passes near the channel, which the next line reports). Reported: whether any drawn river passes
 ## within 3 cells of the channel (the leg is only meaningful when none does),
 ## and the channel's shading relief -- the range of its along-averaged luma
 ## cross-section (`_relief`) against the same on a parallel control line
@@ -253,7 +253,6 @@ func _sculpt() -> int:
 	print("  drawn river points within 3 cells of the channel: %d" % drawn_near)
 	var rows := []
 	for z in [4.0, 8.0]:
-		_vh.set_layer_visible("rivers", false)
 		_vh.overlay.set_labels([])
 		_vh.reset_view()
 		await _settle(3)

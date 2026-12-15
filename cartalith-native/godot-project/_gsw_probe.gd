@@ -14,7 +14,7 @@ extends Node
 ##   D  Edit > Redo (menus._on_edit(ID_REDO) -> app.redo_last)     -> refused with a hint
 ##   W  the bridge read wrappers (settlements, roads, label_*, paint_*, icon_*, civ year ...) -> empty default, 0 panics
 ##   Y  callers of the deliberately-ungated reads (batch 2026-10-12 follow-up): viewport _apply_river_paint /
-##      visible_grid_rect / layer_visible("rivers") / _lod_tile_rect, the cartography label drag, the atlas tile-size
+##      visible_grid_rect / _lod_tile_rect, the cartography label drag, the atlas tile-size
 ##      menu, the Bake button, the ring's finalized flag and the vault info / backlink reads -> no panic, last-seen
 ##      values (never invented ones) where the bridge caches
 ##   P  menus._paste_clipboard / _cut / _copy / _select_all        -> refused, clipboard kept, paste replays after
@@ -576,7 +576,6 @@ func _leg_callers() -> void:
 	var vp = app.viewport
 	_fire("Y viewport._apply_river_paint", func(): vp._apply_river_paint())
 	_check(vp.visible_grid_rect().get("ok", true) == false, "Y: visible_grid_rect answers {ok:false} mid-run")
-	_fire("Y viewport.layer_visible(rivers)", func(): vp.layer_visible("rivers"))
 	var img := Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
 	var small := ImageTexture.create_from_image(img)
 	var holder: Array = ["unset"]

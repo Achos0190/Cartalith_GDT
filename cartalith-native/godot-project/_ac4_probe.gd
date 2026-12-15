@@ -311,13 +311,13 @@ func _ready() -> void:
 	var cp := _action_card()
 	_ok(await _click(cp.get("apply")) and is_equal_approx(float(_bridge.param_get("peak_m")), peak1), "a setting card applied (peak %s -> %s)" % [str(peak0), str(_bridge.param_get("peak_m"))])
 	_ok(String(_app.undo_target_label()) != "", "an undo step now exists: %s" % _app.undo_target_label())
-	var rivers0: bool = _app.viewport.layer_visible("rivers")
-	n = await _ask([{"calls": [{"name": "search_actions", "args": {"query": "undo"}}, {"name": "search_actions", "args": {"query": "rivers layer"}}]},
-		{"name": "propose_actions", "args": {"summary": "both", "actions": [{"id": "view.layer.rivers", "args": {"visible": false}}, {"id": "edit.undo"}]}}], "hide the rivers and undo")
+	var roads0: bool = _app.viewport.layer_visible("roads")
+	n = await _ask([{"calls": [{"name": "search_actions", "args": {"query": "undo"}}, {"name": "search_actions", "args": {"query": "roads layer"}}]},
+		{"name": "propose_actions", "args": {"summary": "both", "actions": [{"id": "view.layer.roads", "args": {"visible": false}}, {"id": "edit.undo"}]}}], "hide the roads and undo")
 	var cb := _action_card()
 	_ok(not cb.is_empty() and cb["apply"] != null and cb["apply"].disabled and String(cb["reason"].text).contains("Undo takes a card to itself"), "Undo beside another action: refused C8 on the card, Apply off: %s" % String(cb["reason"].text).left(70))
 	await _click(cb.get("apply"))
-	_ok(_app.viewport.layer_visible("rivers") == rivers0 and cb["state"] == "new", "clicking the disabled Apply changed nothing")
+	_ok(_app.viewport.layer_visible("roads") == roads0 and cb["state"] == "new", "clicking the disabled Apply changed nothing")
 
 	i0 = _server.requests.size()
 	n = await _ask([{"name": "propose_actions", "args": {"summary": "undo", "actions": [{"id": "edit.undo"}]}}], "undo that")

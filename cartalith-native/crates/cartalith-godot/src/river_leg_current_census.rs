@@ -752,7 +752,7 @@ fn wspearman(v: &[(f64, f64, f64)]) -> Option<f64> {
 /// `IO_REBUILT_NET=1` measures the rebuilt one), B1-B4 walk that same network, and each offer's
 /// hull choice is printed (`HULL` lines) for `HULL_TABLE_SCOPE.md`. Approximation, said: the drawn
 /// line is this harness's (`river_render_polyline` then `display_meander` with no
-/// widths, as IM-0 drew it), not `WorldGen::river_geometry_any`, which a lib test
+/// widths, as IM-0 drew it), not `WorldGen::river_geometry`, which a lib test
 /// cannot build. Run alone, release:
 /// `cargo test --release -p cartalith-godot --lib river_leg_current_census::measure_current_model_im6 -- --ignored --nocapture --exact`.
 /// Env as [`measure_river_leg_current`].

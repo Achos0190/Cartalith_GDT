@@ -3,7 +3,7 @@
 //! rivers must always be smooth, never *"the pixilated depressions that are
 //! either yes or no connected all the way to nonsensical partial lines."*
 //!
-//! `_riverzoom_probe.gd` measured three causes in the one drawn river, the
+//! `_riverzoom_probe.gd` (since deleted) measured three causes in the one drawn river, the
 //! vector stroke drawn from `get_rivers(1)` (then by `map_overlay.gd` over the
 //! finished map; since 2026-09-27 tiles rasterize it
 //! ([`rasterize`]) and the base view textures it ([`rasterize_colour_field`],
@@ -55,7 +55,7 @@ pub const MIN_STROKE_PX: f32 = 1.0;
 /// wrong: a 1 px stroke became a 2 px tent peaking at full alpha only on its
 /// centreline, so wherever the line fell between two pixel centres both got
 /// half alpha, and at the opening view a dark-blue trunk read as a pale,
-/// washed band (`_riverzoom_probe`, seed 483920, x1, before/after PNGs). A
+/// washed band (`_riverzoom_probe` (since deleted), seed 483920, x1, before/after PNGs). A
 /// solid core keeps every stroke at its colour; this is also how Godot's own
 /// antialiased `draw_polyline`, which drew these rivers before, feathers.
 pub const EDGE_FRINGE_PX: f32 = 1.0;
@@ -227,7 +227,7 @@ pub fn coast_end(
 /// when the run carried on *into* is itself capped by the trunk it joins, the
 /// incoming run is capped to match rather than stepping down at the bridge
 /// (measured before this: 22 / 19 / 9 continuations per world narrowed there,
-/// `_riverzoom_probe`). Doing both in one loop could oscillate on a run that is
+/// `_riverzoom_probe` (since deleted)). Doing both in one loop could oscillate on a run that is
 /// both continued into and capped.
 pub fn settle_join_widths(profiles: &mut [Option<Vec<f64>>], joins: &[Option<(usize, usize)>]) {
     let n = profiles.len().min(joins.len());
@@ -298,7 +298,7 @@ pub struct StrokePieces {
 /// **Why the traced run, not every render point.** A stroke that tests each
 /// render point on its own cuts wherever its spline grazes a water cell's
 /// corner, and then drops any piece of one point -- the fragmentation
-/// `_riverzoom_probe` counted. Here a gap exists only for a *span* of
+/// `_riverzoom_probe` (since deleted) counted. Here a gap exists only for a *span* of
 /// consecutive wet traced points, i.e. where the river actually runs through
 /// a lake. Within the render points belonging to that span (`u` within one
 /// traced step of it), the gap runs from the first to the last point that is
@@ -410,7 +410,7 @@ pub fn stroke_pieces(rp: &[(f64, f64)], u: &[f64], traced_wet: &[bool], wet: imp
 // drawn a bit longer to make sure they actually end in the ocean/lake. And the
 // ocean texture should be drawn above the river graphic."* Before this, a
 // stroke ended ON the shoreline (a lake inlet, [`stroke_pieces`]) or at the
-// field's sea-level crossing ([`coast_end`]), and `_riverzoom_probe` measured
+// field's sea-level crossing ([`coast_end`]), and `_riverzoom_probe` (since deleted) measured
 // 76-100 free ends per world stopping short of the water beside them (median
 // 0.31-0.37 cells): with a flat end cap, any end that meets the shore at an
 // angle, or a shore drawn a little further out than the cut, leaves a sliver
@@ -841,7 +841,7 @@ pub fn stroke_mesh(
 /// tributary's end with its own bank; drawn first, the tributary's lighter
 /// colour lies across the trunk as a tab -- half the trunk's width, which is
 /// 100+ px at deep zoom. The list's own order drew about 94% of confluences
-/// the wrong way round (`_riverzoom_probe`, three worlds, before RV-2).
+/// the wrong way round (`_riverzoom_probe` (since deleted), three worlds, before RV-2).
 ///
 /// **Topological, not by Strahler order -- the first build sorted by
 /// `own_order` and the probe refuted it:** on seed 71077345 an order-3 run
@@ -1993,7 +1993,7 @@ pub fn rasterize(geom: &RiverGeometry, a: &render::TerrainAppearance, w: usize, 
 /// The fans are a second geometry rather than runs copied in front of the
 /// network so that nothing copies the network: measured on the owner's world
 /// (seed 246371, 2048x1311) before this form, the copy was 34.5 MB of point
-/// arrays and 16.8 ms on the main thread (`_riverzoom_probe.gd --rim7`,
+/// arrays and 16.8 ms on the main thread (`_riverzoom_probe.gd --rim7` (since deleted),
 /// 2026-10-05). `fans = None` is [`rasterize`] exactly: the same spans in the
 /// same order. Must never be handed fans the screen does not paint (the gate
 /// is `river_delta::fans_drawn`; callers take them from
@@ -2208,25 +2208,6 @@ pub fn detail_px(layer: &render::RiverLayer, x: usize, y: usize) -> [f32; 3] {
 
 #[godot_api(secondary)]
 impl WorldGen {
-    /// The Layers panel's Rivers switch: whether the base view draws its
-    /// river stroke ([`Self::river_view_mesh`]) and the deep-zoom tiles draw
-    /// theirs (painted or stroked, RIM-7). The tile cache key carries it (`lod_cache_key`); the
-    /// caller redraws the overlay and invalidates the tiles
-    /// (`viewport_host.gd::set_layer_visible`). The base texture itself
-    /// never holds a river, so it is not re-rendered. Must never change any
-    /// generated data: it is a view switch.
-    #[func]
-    fn set_rivers_in_map(&mut self, shown: bool) {
-        self.rivers_in_map = shown;
-    }
-
-    /// Read-back for [`Self::set_rivers_in_map`], for the Layers checkbox
-    /// (`viewport_host.gd::layer_visible`). Reads only.
-    #[func]
-    fn rivers_in_map(&self) -> bool {
-        self.rivers_in_map
-    }
-
     /// **The base view's rivers** (below the deep-zoom switch): RV-2's
     /// stroke in SCREEN pixels, one triangle list, each vertex carrying the
     /// UV of its own ground position in the map texture, for
@@ -2244,7 +2225,7 @@ impl WorldGen {
     /// pixels per cell, exactly as a tile's go through it at the tile's.
     /// Vertex colour is white at the seam's alpha (the order-1 de-emphasis);
     /// the preset's opacity is already in the colour texture. Empty (all
-    /// three arrays) with the Rivers layer off, before any world, and for a
+    /// three arrays) before any world and for a
     /// loaded save. Must never be called mid-generation (the bridge's
     /// wrapper refuses, for the `Gd<T>::bind()` reason `get_rivers()` has).
     #[func]
@@ -2280,17 +2261,16 @@ impl WorldGen {
     /// `(gx, gy)` at `ppc` screen pixels per grid cell?** The pick calls this
     /// beside `river_at` and refuses a river the zoom rule hides, so a click
     /// never selects what the map does not show. `true` when there is no
-    /// network to ask (never hides a river for lack of data) and regardless of
-    /// the Rivers layer switch, which is not what hides a pick. Reads only.
+    /// network to ask (never hides a river for lack of data). Reads only.
     #[func]
     fn river_visible_near(&self, gx: f64, gy: f64, radius_cells: f64, ppc: f64) -> bool {
-        self.river_geometry_any().is_none_or(|g| visible_near(&g, gx, gy, radius_cells, ppc as f32))
+        self.river_geometry().is_none_or(|g| visible_near(&g, gx, gy, radius_cells, ppc as f32))
     }
 
     /// **RZ-7 measurement: the rank sort's cost.** Rebuilds the traced network `repeats` times (`river_draws(1)`, which
     /// ranks every run) and returns the milliseconds the `visibility_ranks` call alone took in each, then the whole
     /// `river_draws` build in each, as `{rank_ms: [..], draws_ms: [..]}`. Wall-clock on whatever machine runs it.
-    /// Read-only; for `_riverzoom_probe.gd`.
+    /// Read-only. Its one caller, `_riverzoom_probe.gd`, was deleted 2026-12-15 (Ruling KU): nothing calls it now.
     #[func]
     fn river_rank_cost(&self, repeats: i64) -> VarDictionary {
         let (mut rank, mut whole) = (PackedFloat32Array::new(), PackedFloat32Array::new());
@@ -2308,11 +2288,11 @@ impl WorldGen {
 
     /// **RZ-3 measurement** ([`visibility_stats`]): `{total, visible, full, gone_vs_prev, fragments}` in grid cells for the
     /// drawn network at `ppc`, `gone_vs_prev` against `ppc_prev` (0 or less: not asked). Empty when there is no network.
-    /// Read-only; for `_riverzoom_probe.gd`, nothing in the shell calls it.
+    /// Read-only. Its one caller, `_riverzoom_probe.gd`, was deleted 2026-12-15 (Ruling KU): nothing calls it now.
     #[func]
     fn river_visibility_stats(&self, ppc: f64, ppc_prev: f64) -> VarDictionary {
         let mut d = VarDictionary::new();
-        if let Some(g) = self.river_geometry_any() {
+        if let Some(g) = self.river_geometry() {
             let (fit, start) = scale();
             let (t, v, f, gone, fr) = visibility_stats(&g, ppc as f32, ppc_prev as f32, fit, start);
             d.set("fit_ppc", fit as f64);
@@ -2535,8 +2515,7 @@ impl WorldGen {
     /// shore field both built), which is the one condition under which
     /// `map_overlay.gd` stops drawing the vector stroke (RIM-6). Hit-testing
     /// (`get_rivers`, `river_catchment`, the picks) never reads this: it is
-    /// geometry, not drawing. The Rivers layer switch is not an input -- off,
-    /// the shader paints nothing and the stroke is empty either way.
+    /// geometry, not drawing.
     #[func]
     fn rivers_painted(&self) -> bool {
         self.river_field_tex.borrow().is_some() && self.shore_field_tex.borrow().is_some()
@@ -2657,7 +2636,7 @@ impl WorldGen {
         self.river_marks_off.set(!on);
     }
 
-    /// **The drawn water's playa count** (diagnostic, for `_riverzoom_probe.gd --fu-frames`):
+    /// **The drawn water's playa count** (diagnostic; its one caller, `_riverzoom_probe.gd --fu-frames`, was deleted 2026-12-15, Ruling KU):
     /// `playa_cells` (the mask's set cells; the key is omitted when the mask is absent, i.e. the balance is off
     /// or the world is a loaded save -- never a plausible 0), `lake_cells` (class 2) and `fill_len`
     /// (`WaterBodies::fill_level`'s length). Empty with no world.
@@ -2704,14 +2683,14 @@ impl WorldGen {
     }
 
     /// **RR-4's counts from the last network build** (diagnostic, for
-    /// `_riverzoom_probe.gd --rr`): `white_points` (traced points marked as
+    /// `_riverzoom_probe.gd --rr` (since deleted)): `white_points` (traced points marked as
     /// white water), `falls`, `falls_knick`, `falls_hanging`, `rock` (whether
     /// the world had a rock column to read knickpoints from), and `w_max_cells`
     /// (RR-1's scale in force). Builds the network if it is not cached.
     #[func]
     fn river_realism_stats(&self) -> VarDictionary {
         // Building the geometry runs `river_draws`, which records the counts.
-        let _ = self.river_geometry_any();
+        let _ = self.river_geometry();
         let (w, f, k, h, rock) = self.river_rr_counts.get();
         vdict! {
             "white_points" => w as i64,
@@ -2760,7 +2739,7 @@ impl WorldGen {
         put("spline", straight_stats(spline.iter().map(|v| v.as_slice()), min_len_cells, tol_cells));
         let rdp: Vec<Vec<(f64, f64)>> = rivers.iter().map(|r| crate::river_render_polyline(&r.pts, |_| false)).collect();
         put("rdp", straight_stats(rdp.iter().map(|v| v.as_slice()), min_len_cells, tol_cells));
-        if let Some(g) = self.river_geometry_any() {
+        if let Some(g) = self.river_geometry() {
             let (fit, _) = scale();
             let mut drawn: Vec<Vec<(f64, f64)>> = Vec::new();
             let mut open: Vec<Vec<(f64, f64)>> = Vec::new();
@@ -2885,7 +2864,7 @@ impl WorldGen {
             put("traced_lake", &cut(lake));
         }
         put("traced", &cut(traced));
-        if let Some(g) = self.river_geometry_any() {
+        if let Some(g) = self.river_geometry() {
             let (fit, _) = scale();
             for &z in zooms.as_slice() {
                 let mut seen: Vec<Vec<(f64, f64)>> = Vec::new();

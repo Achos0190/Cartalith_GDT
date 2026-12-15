@@ -3068,3 +3068,12 @@ WinGet had replaced the machine's Godot 4.7.2 exe with 4.8 in place, and 4.8 can
 
 - **(a) The project's editor and export templates are Godot 4.8 stable**, from godotengine's GitHub release only, checked against its SHA-512 list. The editor is kept outside WinGet so it cannot change version by itself (`TOOLCHAIN.md`, "Godot").
 - **(b) This is a move, not a feature pass.** Only what 4.8 breaks is changed; new 4.8 features are separate work.
+
+## Ruling KU: rivers cannot be off, so what only served "off" is cut (owner, 2026-12-15)
+
+The owner, on being told that `ViewportHost.set_layer_visible("rivers", false)` had been ignored since F23 (2026-11-21) and that ten probes compared a frame with itself through it: "Rivesr cant be off. So anything that uses that can be cut." Read as:
+
+- **(a) The switch is gone.** `set_rivers_in_map` / `rivers_in_map` (engine and `engine_bridge.gd`), the `"rivers"` arms of `ViewportHost.set_layer_visible` / `layer_visible`, `river_geometry`'s `None` when off, the `rv{}` term of the tile cache key, and `river_geometry_any` (now plain `river_geometry`, the cached one) no longer exist. A saved world or style that carries an old rivers flag still loads, with the rivers drawn (the key was already ignored).
+- **(b) Probes.** Deleted because on/off was their subject: `_riverzoom_probe`, `_riverstroke_probe`, `_mouthstep_probe`. Rewritten without a switch: `_rivlake_probe` (geometry plus two pixel checks, a named mutant for each turns it red). The off frame of `_bankframes`, `_rivcolour`, `_rivstyle` and `_shorestep` is the river water removed by `river_opacity` 0, a look value (a Style slider). `_rv3shade` takes one frame per target. Only the layer call was removed from `_fgui4`, `_overlaystyle`, `_rv3cost`, `_gf6lod`, `_rivercomb`, `_small3`, `_rivergap`, `_zoomdetail`, `_lodsweep`, `_ac4` (rivers became roads in its assistant layer test), `_gsw`, `_infotiles`, `_mapdata`, `_zoomcost`, `_p13fix` and `_etf1`.
+- **(c) Not cut.** The export dialog's Rivers checkbox stays (it leaves rivers out of an export; the owner is asked whether to keep it), `get_rivers`, river styles, names and the `min_order` filters.
+- **(d) Left on purpose.** The Rust `#[func]` diagnostics whose only caller was a deleted probe (`river_rank_cost`, `river_visibility_stats`, `river_realism_stats`, `river_paint_stats`, `river_straightness`, `river_deltas`, `playa_stats`, `set_river_realism_marks`) stay with their Rust tests; one `OUTSTANDING_WORK.md` line asks whether to keep them.

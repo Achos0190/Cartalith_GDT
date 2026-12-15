@@ -1349,9 +1349,8 @@ var _show_settlements := true
 var _show_roads := true
 var _show_sea_routes := true
 ## The engine bridge the base view's river stroke is asked of
-## (`_build_river_chunk`), set by `viewport_host.gd::refresh()`. The Rivers switch
-## lives in the engine (`set_rivers_in_map`), which answers an empty mesh
-## while it is off.
+## (`_build_river_chunk`), set by `viewport_host.gd::refresh()`. It answers an empty
+## mesh only before a world exists: rivers have no off switch (F23).
 var _river_source: Node = null
 ## The river colour texture each river chunk set was built with is held in
 ## that set's `_layers["rivers"]["tex"][slot]` for as long as the set stands.

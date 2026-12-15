@@ -287,7 +287,7 @@ func _map_box() -> Rect2i:
 
 
 func _hide_overlays(hide: bool) -> void:
-	for l in ["settlements", "roads", "sea_routes", "provinces", "rivers"]:
+	for l in ["settlements", "roads", "sea_routes", "provinces"]:
 		_vh.set_layer_visible(l, not hide)
 	_ov.set_labels([] if hide else bridge.labels_render_list())
 	_ov.queue_redraw()

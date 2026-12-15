@@ -2033,7 +2033,7 @@ mod tests {
     /// tiles drew the network alone and a delta vanished past the switch
     /// (measured 0 px ON-vs-OFF at z3); a tile path that drops the fans fails
     /// the count. An empty fan geometry draws the network's tile byte for
-    /// byte, and fans with the Rivers layer off (no network) draw nothing.
+    /// byte, and fans with no network draw nothing.
     #[test]
     fn a_tile_strokes_the_delta_fans_of_a_river_mouth() {
         // Land west of x = 160, sea east of it; one order-4 river due east
@@ -2074,7 +2074,7 @@ mod tests {
         let (with, _, _) = synthesize_tile_rgba_rivers(&ctx, &tf, 2, 2, 2, 1234, Some(&g), Some(&fans), None).unwrap();
         let (none, _, _) = synthesize_tile_rgba_rivers(&ctx, &tf, 2, 2, 2, 1234, Some(&g), Some(&crate::river_stroke::RiverGeometry { runs: Vec::new() }), None).unwrap();
         assert_eq!(none, net, "an empty fan geometry: the network's own tile, byte for byte");
-        // Fans with no network to sit on are never drawn (the Rivers switch off).
+        // Fans with no network to sit on are never drawn (no network).
         let (bare, _, _) = synthesize_tile_rgba_rivers(&ctx, &tf, 2, 2, 2, 1234, None, Some(&fans), None).unwrap();
         let (plain, _, _) = synthesize_tile_rgba(&ctx, &tf, 2, 2, 2, 1234).unwrap();
         assert_eq!(bare, plain, "fans without the network draw nothing");

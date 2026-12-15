@@ -1063,7 +1063,7 @@ impl WorldGen {
     }
 
     /// RR-T1 (`urban_river_smooth`): the polylines the map draws the rivers with
-    /// (`river_geometry_any`, the one geometry the strokes, tiles and exports
+    /// (`river_geometry`, the one geometry the strokes, tiles and exports
     /// rasterize), whole runs in grid cells, for [`urban_adapter::PlaceOverrides::river_smooth`].
     /// Empty when the switch is off or there is no drawn network (a loaded save).
     /// Ruling HM: with `civ.bank_sites` on each run carries the width the map draws it with, so a
@@ -1072,7 +1072,7 @@ impl WorldGen {
         if !self.params.urban_river_smooth {
             return Vec::new();
         }
-        self.river_geometry_any().map_or_else(Vec::new, |g| g.runs.iter().map(|r| urban_adapter::DrawnRiver { pts: r.pts.iter().map(|&(x, y)| (f64::from(x), f64::from(y))).collect(), ranks: r.ranks.clone(), widths: if self.params.civ.bank_sites { r.widths.clone() } else { Vec::new() } }).collect())
+        self.river_geometry().map_or_else(Vec::new, |g| g.runs.iter().map(|r| urban_adapter::DrawnRiver { pts: r.pts.iter().map(|&(x, y)| (f64::from(x), f64::from(y))).collect(), ranks: r.ranks.clone(), widths: if self.params.civ.bank_sites { r.widths.clone() } else { Vec::new() } }).collect())
     }
 
     /// The [`urban_adapter::PlaceOverrides`] settlement `s` is laid out with

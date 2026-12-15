@@ -7,7 +7,7 @@ extends Node
 ## MUST run windowed (frame_post_draw / get_image are dead under headless):
 ##   Godot_v4.7.1-stable_win64_console.exe --path . _zoomdetail_probe.tscn -- \
 ##       --out DIR --targets targets.json [--law 0|1] [--tag NAME] [--grid 2048x1311] [--vp 1600x1000]
-##       [--rivers on|off] [--only target,target] [--look NAME]
+##       [--only target,target] [--look NAME]
 ##
 ## `--look NAME` (Ruling CU, 2026-10-19: the Satellite relief land tone pass)
 ## selects a named look by `EngineBridge.set_look` after generating, before the
@@ -28,8 +28,7 @@ extends Node
 ## recognised and the run says so; that is how a HEAD DLL is recorded). Every
 ## capture is the map viewport only, at camera zoom 1 / 4 / 16 / 64 (the
 ## assessment's ladder: `reset_view`, `zoom_step`, `move_view_to`, then until
-## `lod_pending() == 0`), with every overlay but rivers hidden (rivers too under
-## `--rivers off`) and the labels
+## `lod_pending() == 0`), with every overlay but rivers hidden (they always draw) and the labels
 ## cleared, as the assessment did. Writes `<world>_<target>_x<zoom>_<tag>.png` and
 ## `zoomdetail_<tag>.json` (px per cell, LOD state, viewport size per capture).
 ##
@@ -44,7 +43,6 @@ var _law := -1.0
 var _tag := "run"
 var _grid := Vector2i(2048, 1311)
 var _vp := Vector2i(1600, 1000)
-var _rivers := true
 var _look := ""
 var _only: PackedStringArray = []
 var _app: Node
@@ -71,14 +69,7 @@ func _ready() -> void:
 				var p := args[i + 1].split("x"); _grid = Vector2i(int(p[0]), int(p[1])); i += 1
 			"--vp":
 				var v := args[i + 1].split("x"); _vp = Vector2i(int(v[0]), int(v[1])); i += 1
-			## EDIFICE_AND_STREAKS_2026-10-18.md: `--rivers off` hides the river layer
-			## (overlay stroke and in-tile river paint, `set_layer_visible("rivers")`)
-			## so terrain streaks can be told from river strokes; `--only a,b` keeps
-			## those targets. Defaults keep the assessment's own run.
-			"--rivers":
-				if args[i + 1] != "on" and args[i + 1] != "off":
-					printerr("--rivers expects on|off"); get_tree().quit(2); return
-				_rivers = args[i + 1] == "on"; i += 1
+			## `--only a,b` keeps those targets. (`--rivers on|off` went with the Rivers switch, F23.)
 			"--only":
 				_only = args[i + 1].split(","); i += 1
 			"--look":
@@ -130,8 +121,6 @@ func _run_world(wtag: String, spec: Dictionary) -> void:
 		_vh.map_view.texture = _br.color_texture()
 	for l in HIDE:
 		_vh.set_layer_visible(l, false)
-	_vh.set_layer_visible("rivers", _rivers)
-	rec["rivers"] = _rivers
 	_vh.overlay.set_labels([])
 	var picks := _pick_targets()
 	if not _only.is_empty():
@@ -229,7 +218,7 @@ func _grab() -> Image:
 
 
 ## Until the deep-zoom pyramid has caught up (`lod_pending() == 0`) and its
-## per-tile morph has run; 20 s cap. `_riverzoom_probe.gd`'s own method.
+## per-tile morph has run; 20 s cap. `_riverzoom_probe.gd` (since deleted)'s own method.
 func _settle_lod() -> void:
 	await _settle(6)
 	var t0 := Time.get_ticks_msec()

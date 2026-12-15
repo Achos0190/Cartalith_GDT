@@ -38,7 +38,7 @@
 //! screen's own at every zoom.
 //!
 //! **Which mouths** (unchanged by the redesign; `OUTSTANDING_WORK.md`'s Part A,
-//! measured with `_riverzoom_probe.gd --rim4-mouths`). A river is a delta mouth
+//! measured with `_riverzoom_probe.gd --rim4-mouths` (since deleted)). A river is a delta mouth
 //! when the LAST piece of its run ends meeting water (`DrawnRun::reach`'s tail
 //! -- never an inlet part-way along a run that goes on through a lake), its
 //! `own_order` is at least [`MIN_ORDER`] and its discharge over that piece is
@@ -82,7 +82,7 @@ use std::collections::HashMap;
 use crate::river_stroke::{DrawnRun, RiverGeometry, EDGE_FRINGE_PX, FIELD_VIEW_PX, MIN_STROKE_PX};
 
 /// The least own Strahler order of a river that gets a fan. **Labelled
-/// judgement, from the data.** Part A (`_riverzoom_probe.gd --rim4-mouths`) on
+/// judgement, from the data.** Part A (`_riverzoom_probe.gd --rim4-mouths` (since deleted)) on
 /// three worlds -- the owner's 2048x1311 (seed 246371, density 1.55, geology
 /// model), 1024x656 (483920) and 1536x983 (912345) -- found 2203, 171 and 69
 /// river mouths, of which 138 (6.3 %), 10 (5.8 %) and 9 (13.0 %) are own order
@@ -100,7 +100,7 @@ use crate::river_stroke::{DrawnRun, RiverGeometry, EDGE_FRINGE_PX, FIELD_VIEW_PX
 pub const MIN_ORDER: i16 = 3;
 
 /// The least discharge, as a fraction of the grid's cell count, a mouth needs
-/// to get a fan. **Labelled judgement, from the data** (`_riverzoom_probe.gd
+/// to get a fan. **Labelled judgement, from the data** (`_riverzoom_probe.gd (since deleted)
 /// --rim4-mouths`): order alone admits topological stubs -- the order >= 3
 /// mouths of the three Part A worlds read down to 6.5, 147 and 2989 cells. 2e-4
 /// is the owner world's own 90th percentile of the discharge of ALL its 2203

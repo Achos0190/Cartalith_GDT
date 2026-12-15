@@ -79,7 +79,7 @@ impl WorldFacts for NoWorld {
 /// View facts of a real world, as the shell reports them: the ten layers with their states, the presets,
 /// the ten curated windows (the same scan the real-row tests use).
 fn view() -> ViewCatalogue {
-    let ids = ["settlements", "roads", "sea_routes", "urban_layouts", "landmarks", "rivers", "territory", "provinces", "conflict", "labels"];
+    let ids = ["settlements", "roads", "sea_routes", "urban_layouts", "landmarks", "coast", "territory", "provinces", "conflict", "labels"];
     let layers: Vec<Value> = ids.iter().map(|i| json!({"id": i, "label": i.replace('_', " "), "on": true})).collect();
     ViewCatalogue::from_json(&json!({
         "layers": layers,

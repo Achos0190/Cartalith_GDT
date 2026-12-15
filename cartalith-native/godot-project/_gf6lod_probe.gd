@@ -211,7 +211,6 @@ func _generate(processes: bool) -> bool:
 	await get_tree().create_timer(1.0).timeout
 	for l in HIDE:
 		_vh.set_layer_visible(l, false)
-	_vh.set_layer_visible("rivers", true)
 	_vh.overlay.set_labels([])
 	return true
 

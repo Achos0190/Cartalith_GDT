@@ -219,7 +219,7 @@ unsafe impl ExtensionLibrary for CartalithExtension {
     ///
     /// A thread still executing this DLL's code when Godot unmaps it dies
     /// with an access violation after the program has otherwise finished --
-    /// the exit crash `_riverstroke_probe` showed (exit 139 after ALL PASS)
+    /// the exit crash `_riverstroke_probe` (since deleted) showed (exit 139 after ALL PASS)
     /// because it quits with deep-zoom tiles still being synthesised.
     /// `lod_worker::shutdown_pool` waits those jobs out and joins the pool's
     /// threads.
@@ -7468,14 +7468,6 @@ struct WorldGen {
     /// app, working space = document"*. So this is session state, no save
     /// format changes, and `project_bridge.rs` needed no edit.
     color_space: render::ColorSpace,
-    /// Whether the rivers are drawn -- the Layers panel's Rivers switch
-    /// (`viewport_host.gd::set_layer_visible("rivers")`). Read by the base
-    /// view's river stroke (`river_view_mesh`, empty while off) and by every
-    /// deep-zoom tile (`river_geometry`, `lod_cache_key`). The map texture
-    /// holds no river either way, so the switch never re-renders it.
-    /// `true` on a fresh session, as the layer always was. Session state like
-    /// `color_space`: a view choice, not part of a look.
-    rivers_in_map: bool,
     /// `build_color_texture`'s river colour texture (`river_color_texture`).
     /// A `RefCell` because the builder takes `&self`, like the `lod` slot's
     /// `grid_rgb` beside it.
@@ -7521,7 +7513,7 @@ struct WorldGen {
     /// **Probe-only switch** (`debug_set_river_paint`): when set, every
     /// appearance this object builds has `rivers_as_water` forced off, so the
     /// stroke path renders the same world for a before/after pixel comparison
-    /// (`_riverzoom_probe.gd`). `false` in a session; nothing in the shell sets it,
+    /// (`_riverzoom_probe.gd` (since deleted)). `false` in a session; nothing in the shell sets it,
     /// and it must never be wired to the UI or settings.
     river_paint_off: std::cell::Cell<bool>,
     /// **RIM-4's single off switch** (`set_river_deltas`): when set, the
@@ -8429,7 +8421,6 @@ impl IRefCounted for WorldGen {
             appearance_water_adjust: None,
             appearance_preset: None,
             color_space: render::ColorSpace::Srgb,
-            rivers_in_map: true,
             river_color_tex: std::cell::RefCell::new(None),
             river_water_mask_tex: std::cell::RefCell::new(None),
             shore_field_tex: std::cell::RefCell::new(None),
@@ -13874,7 +13865,7 @@ impl WorldGen {
             let fresh = self.river_field_key.borrow().as_deref() == Some(key.as_str()) && self.river_field_tex.borrow().is_some();
             if !fresh {
                 let t0 = std::time::Instant::now();
-                let built = self.river_geometry_any().and_then(|g| river_field::build_with(&g, delta_fans.as_deref(), gw, gh, rw, &|x, y| render::border_cover_f(&appearance, x, y, gw, gh)));
+                let built = self.river_geometry().and_then(|g| river_field::build_with(&g, delta_fans.as_deref(), gw, gh, rw, &|x, y| render::border_cover_f(&appearance, x, y, gw, gh)));
                 *self.river_field_tex.borrow_mut() = built.as_ref().and_then(|f| {
                     let bytes: Vec<u8> = f.bits.iter().flat_map(|v| v.to_le_bytes()).collect();
                     Image::create_from_data(f.w as i32, f.h as i32, false, Format::RGBAH, &PackedByteArray::from(bytes)).and_then(|i| ImageTexture::create_from_image(&i))
@@ -13889,13 +13880,11 @@ impl WorldGen {
         }
         // The river colour field (`river_stroke::rasterize_colour_field`):
         // every river at full coverage in its styled colour, a band wider than
-        // any base-view stroke. Built whether or not the Rivers layer is on
-        // (`river_geometry_any`), so the switch never needs this function
-        // again. `None` for a loaded save, which keeps `chan_mask` instead.
+        // any base-view stroke. `None` for a loaded save, which keeps `chan_mask` instead.
         // RIM-7: cached on its inputs, so the tiles and the export of this
         // look sample the very layer the screen's colour texture is made from
         // ([`Self::river_colour_field`]); the bytes are the uncached build's.
-        let field_layer = self.river_geometry_any().map(|g| self.river_colour_field(&appearance, &g, delta_fans.as_deref()));
+        let field_layer = self.river_geometry().map(|g| self.river_colour_field(&appearance, &g, delta_fans.as_deref()));
         self.river_field_stats.set(field_layer.as_ref().map_or((0, 0), |l| (l.covered(), l.allocated_bytes())));
         // RR-3/RR-4 (Ruling ES): the detail field as an RGBA8 texture for the
         // painted river's shader (`river_detail`: R white water, G a fall's
@@ -13903,7 +13892,7 @@ impl WorldGen {
         // texel with no river holds `DETAIL_NONE` (calm, full weight), so the
         // shader's linear read beside a river never invents a fade.
         *self.river_detail_tex.borrow_mut() = if want_river_field {
-            self.river_geometry_any().and_then(|g| self.river_detail_field(&g, delta_fans.as_deref())).and_then(|layer| {
+            self.river_geometry().and_then(|g| self.river_detail_field(&g, delta_fans.as_deref())).and_then(|layer| {
                 let q = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
                 // Row-parallel (2026-12-01): each texel is a pure read of the layer at its own cell, written into its
                 // own four bytes, so the bytes are the serial loop's whatever the schedule.
@@ -15373,35 +15362,6 @@ impl WorldGen {
         Some((rivers, draws))
     }
 
-    /// The drawn network as owned geometry, in draw order, for
-    /// `river_stroke::rasterize` -- the screen texture's rivers
-    /// (`build_color_texture`) and every deep-zoom tile's
-    /// (`lod_snapshot_inputs`). `min_order` 1, every headwater, as the map
-    /// always drew them. Runs `get_rivers()` documents as not drawn (a
-    /// `parallel_of` run, a run with no `widths`) are left out here rather
-    /// than skipped by the consumer.
-    ///
-    /// `None` when rivers are switched off in the Layers panel
-    /// ([`Self::set_rivers_in_map`]) or `river_draws` has none.
-    ///
-    /// **Cached**, unlike `get_rivers()`: building the network costs about as
-    /// much as `get_rivers(1)` itself (measured 360 ms median at 2048x1312,
-    /// `_rivstyle_probe.gd --timing-only`), and every re-render of the map --
-    /// a style preset, a slider, the LOD snapshot -- would otherwise pay it
-    /// again for the same rivers. The key is every input the network is a
-    /// function of, taken from the definition: `river_draws` reads the field,
-    /// the rainfall (`drawn_water_classification`), the flow, the channel
-    /// tree and the stream order, the sea level, the wrap, the grid and the
-    /// map width -- so the world epoch, the height, climate and hydrology
-    /// stage versions (summed over every tile -- see the key), and those four
-    /// scalars.
-    pub(crate) fn river_geometry(&self) -> Option<std::sync::Arc<river_stroke::RiverGeometry>> {
-        if !self.rivers_in_map {
-            return None;
-        }
-        self.river_geometry_any()
-    }
-
     /// **RIM-4: the delta fans of the drawn network** ([`river_delta::delta_fans`]),
     /// cached on the network's key and the preset's river width -- the water the
     /// fans are cut at is `drawn_water_classification`'s, the one the network's
@@ -15419,7 +15379,7 @@ impl WorldGen {
             }
         }
         let t0 = std::time::Instant::now();
-        let geom = self.river_geometry_any()?;
+        let geom = self.river_geometry()?;
         let water = self.drawn_water_classification()?;
         let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
         if water.len() < gw * gh {
@@ -15466,7 +15426,7 @@ impl WorldGen {
     /// tiles and the export sample it for the painted river's colour
     /// ([`river_field::PaintSource`]), so the three take the river's colour
     /// from one layer. `geom` and `fans` must be the network and the fans look
-    /// `a` draws (`river_geometry_any`, `delta_fans_for`).
+    /// `a` draws (`river_geometry`, `delta_fans_for`).
     pub(crate) fn river_colour_field(&self, a: &render::TerrainAppearance, geom: &river_stroke::RiverGeometry, fans: Option<&river_stroke::RiverGeometry>) -> std::sync::Arc<render::RiverLayer> {
         let key = self.river_paint_key(a, fans.is_some());
         if let Some((k, l)) = self.river_colour_cache.borrow().as_ref() {
@@ -15513,7 +15473,7 @@ impl WorldGen {
         if !river_field::painted(a, gw, gh) {
             return None;
         }
-        let geom = self.river_geometry_any()?;
+        let geom = self.river_geometry()?;
         let fans = self.delta_fans_for(a);
         let key = self.river_paint_key(a, fans.is_some());
         if let Some((k, p, _)) = self.river_paint_cache.borrow().as_ref() {
@@ -15529,10 +15489,28 @@ impl WorldGen {
         Some(src)
     }
 
-    /// [`Self::river_geometry`] whatever the Rivers switch says -- for the
-    /// river colour texture, which is built with the map so the switch never
-    /// has to re-render it.
-    pub(crate) fn river_geometry_any(&self) -> Option<std::sync::Arc<river_stroke::RiverGeometry>> {
+    /// The drawn network as owned geometry, in draw order, for
+    /// `river_stroke::rasterize` -- the screen texture's rivers
+    /// (`build_color_texture`) and every deep-zoom tile's
+    /// (`lod_snapshot_inputs`). `min_order` 1, every headwater, as the map
+    /// always drew them. Runs `get_rivers()` documents as not drawn (a
+    /// `parallel_of` run, a run with no `widths`) are left out here rather
+    /// than skipped by the consumer.
+    ///
+    /// `None` when `river_draws` has none (no world, or no drawn river).
+    ///
+    /// **Cached**, unlike `get_rivers()`: building the network costs about as
+    /// much as `get_rivers(1)` itself (measured 360 ms median at 2048x1312,
+    /// `_rivstyle_probe.gd --timing-only`), and every re-render of the map --
+    /// a style preset, a slider, the LOD snapshot -- would otherwise pay it
+    /// again for the same rivers. The key is every input the network is a
+    /// function of, taken from the definition: `river_draws` reads the field,
+    /// the rainfall (`drawn_water_classification`), the flow, the channel
+    /// tree and the stream order, the sea level, the wrap, the grid and the
+    /// map width -- so the world epoch, the height, climate and hydrology
+    /// stage versions (summed over every tile -- see the key), and those four
+    /// scalars.
+    pub(crate) fn river_geometry(&self) -> Option<std::sync::Arc<river_stroke::RiverGeometry>> {
         let key = self.river_network_key_str();
         if let Some((k, g)) = self.river_geom_cache.borrow().as_ref() {
             if *k == key {
@@ -15577,9 +15555,7 @@ impl WorldGen {
     /// water, and that key already covers every input of the network and the
     /// water (the height stage version moves with every edit that rewrites the
     /// field or the carve mask -- `sculpt_commit`, `erode`, `undo`/`redo` --
-    /// and the forced-lake epoch with a press). The Rivers layer switch is not
-    /// an input: the valley is terrain, and stays when the stroke is hidden,
-    /// as the carve did.
+    /// and the forced-lake epoch with a press).
     pub(crate) fn valley_shade_field(&self, a: &render::TerrainAppearance) -> Option<std::sync::Arc<Vec<f32>>> {
         if !a.smooth_valleys {
             return None;
@@ -15598,7 +15574,7 @@ impl WorldGen {
             }
         }
         let t0 = std::time::Instant::now();
-        let geom = self.river_geometry_any()?;
+        let geom = self.river_geometry()?;
         let water = self.drawn_water_classification()?;
         let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
         let t1 = std::time::Instant::now();
@@ -15635,7 +15611,7 @@ impl WorldGen {
     /// - the drawn water flood ([`Self::drawn_water_bodies`]): the
     ///   classification into `drawn_water_cache`, the `fill_level` into the
     ///   one-shot [`Self::prewarm_fill`] slot (see its doc for why one-shot);
-    /// - the drawn river network ([`Self::river_geometry_any`]) and the RV-3
+    /// - the drawn river network ([`Self::river_geometry`]) and the RV-3
     ///   shading height ([`Self::valley_shade_field`]) for the current look;
     /// - RIM-7's river colour field ([`Self::river_colour_field`]) with the
     ///   delta fans the render would draw for this look
@@ -15678,7 +15654,7 @@ impl WorldGen {
         gen_watch::mark("warm: valley shading");
         let _ = self.valley_shade_field(&a);
         gen_watch::mark("warm: river network");
-        if let Some(geom) = self.river_geometry_any() {
+        if let Some(geom) = self.river_geometry() {
             gen_watch::mark("warm: delta fans");
             let fans = if a.smooth_shores && a.rivers_as_water { self.delta_fans_for(&a) } else { None };
             gen_watch::mark("warm: river colour field");
@@ -15784,7 +15760,7 @@ impl WorldGen {
         GString::from(self.river_network_key_str().as_str())
     }
 
-    /// [`Self::river_geometry_any`]'s build: `river_draws(1)` filtered to the
+    /// [`Self::river_geometry`]'s build: `river_draws(1)` filtered to the
     /// drawn runs, sorted into draw order, converted to owned `f32` geometry.
     /// A run whose arrays disagree in length is dropped rather than drawn
     /// misaligned. Must only be called through the cache.
@@ -22326,37 +22302,32 @@ impl WorldGen {
         lod_bridge::tier_max_for_map(tier_max, self.lod_map_max_level())
     }
 
-    /// The key a built tile is stored and matched under: [`Self::lod_key_with`] at the live Rivers-in-map and delta-off
-    /// switches. It must carry every input a tile's bytes read; the grid raster uses [`Self::lod_grid_key`] instead, which holds those two switches fixed.
+    /// The key a built tile is stored and matched under: [`Self::lod_key_with`] at the live delta-off switch.
+    /// It must carry every input a tile's bytes read; the grid raster uses [`Self::lod_grid_key`] instead, which holds that switch fixed.
     fn lod_cache_key(&self) -> String {
-        self.lod_key_with(self.rivers_in_map, self.river_delta_off.get())
+        self.lod_key_with(self.river_delta_off.get())
     }
 
     /// **The key the finished grid raster (`grid_rgb`) is stored and matched
-    /// under** -- [`Self::lod_cache_key`] with the Rivers switch and the delta
-    /// switch held at fixed values, because `build_color_texture`'s `bytes`
-    /// read neither: the map texture holds no river either way (the river
-    /// colour texture and the painted field are separate textures, built
-    /// from `river_geometry_any`, which ignores the switch). Must never
-    /// leave out a term those bytes DO read.
+    /// under** -- [`Self::lod_cache_key`] with the delta switch held at a
+    /// fixed value, because `build_color_texture`'s `bytes` do not read it:
+    /// the map texture holds no river (the river colour texture and the
+    /// painted field are separate textures, built from `river_geometry`).
+    /// Must never leave out a term those bytes DO read.
     ///
-    /// Why (2026-10-12, found by `_riverstroke_probe`'s colour leg): the
-    /// bytes were stored under the full tile key, which carries `rv`. A
-    /// re-render of the map with Rivers off (any style change, or a
-    /// `color_texture()` call) stored them under the rivers-off key; turning
-    /// Rivers on moved the tile key, the match failed, and every deep-zoom
-    /// tile lost its local-contrast band (`TileFields::new` with `None`)
-    /// until the next re-render. Measured on seed 20260824 at zoom 15: tile
-    /// river pixels off the base view's river colour by up to 7.2 levels
-    /// (0.6-2.4 without the toggle), the ground beside them by 1-2.
+    /// Why (2026-10-12, found by `_riverstroke_probe` (since deleted)'s colour leg, with a
+    /// Rivers switch that F23 has since removed): the bytes were stored
+    /// under a key that moved with a view switch, so flipping it made the
+    /// match fail and every deep-zoom tile lost its local-contrast band
+    /// (`TileFields::new` with `None`) until the next re-render. The delta
+    /// switch is such a switch still.
     fn lod_grid_key(&self) -> String {
-        self.lod_key_with(true, false)
+        self.lod_key_with(false)
     }
 
-    /// [`Self::lod_cache_key`]'s body with its two view switches given:
-    /// `rivers` for `rv` (`rivers_in_map`) and `deltas_off` for `dl`
-    /// (`river_delta_off`). Everything else is read from `self`.
-    fn lod_key_with(&self, rivers: bool, deltas_off: bool) -> String {
+    /// [`Self::lod_cache_key`]'s body with its view switch given:
+    /// `deltas_off` for `dl` (`river_delta_off`). Everything else is read from `self`.
+    fn lod_key_with(&self, deltas_off: bool) -> String {
         let a = self.appearance();
         format!(
             // LOD-D4 added four inputs to what a cached `TileFields` is a
@@ -22382,10 +22353,9 @@ impl WorldGen {
             // `appearance_fingerprint`, so flipping ice back on changes the
             // key on its own and the next build reads the CURRENT
             // `glacial_snowline`, never a stale one.
-            // `rv`: whether the rivers are drawn into the tiles
-            // (`river_geometry`). Their shape is a function of the world and
-            // the map width, both keyed above; their style is part of the
-            // appearance fingerprint.
+            // The rivers drawn into the tiles (`river_geometry`) are a
+            // function of the world and the map width, both keyed above;
+            // their style is part of the appearance fingerprint.
             // `fl`: the forced-lake mask (Ruling BO), applied to every tile's
             // classification (`TileFields::with_forced_lakes`) and moving no
             // stage version, so a press must change the key on its own.
@@ -22403,7 +22373,7 @@ impl WorldGen {
             // visibility reads; a resize that moves it is a new snapshot (its cost: `DELTA_GEOMETRY_RESEARCH.md` 12).
             // `rr`: RR-1's width scale and RR-3/RR-4's marks switch (Ruling ES; `set_river_width_max_cells`,
             // `set_river_realism_marks`), which the tiles' river geometry reads and no stage version moves.
-            "e{};h{};c{};y{};{}x{};s{};w{};n{};u{};km{};a{:016x};cs{:?};pk{};pt{};gl{};ge{};pm{};lr{};gg{};rv{};fl{};dl{};rd{}{};vf{:08x};rr{:016x}{}",
+            "e{};h{};c{};y{};{}x{};s{};w{};n{};u{};km{};a{:016x};cs{:?};pk{};pt{};gl{};ge{};pm{};lr{};gg{};fl{};dl{};rd{}{};vf{:08x};rr{:016x}{}",
             self.world_epoch,
             self.stages.version(PipelineStage::Height.id(), 0),
             self.stages.version(PipelineStage::Climate.id(), 0),
@@ -22425,7 +22395,6 @@ impl WorldGen {
             self.params.peak_m.to_bits(),
             self.params.climate.lapse_rate.to_bits(),
             self.params.planet.g.to_bits(),
-            rivers,
             self.forced_lakes_epoch,
             u8::from(deltas_off),
             u8::from(self.rock_detail_wanted()),
@@ -22580,14 +22549,14 @@ impl WorldGen {
             // RIM-7: the delta fans the screen paints under this look
             // (`delta_fans_for`, the one gate), stroked before the network in
             // every tile (`river_stroke::rasterize_with`), so a delta does not
-            // vanish past the deep-zoom switch. Only with the network drawn
-            // (the Rivers switch), and `None` for a fan geometry with no run,
+            // vanish past the deep-zoom switch. Only with the network drawn,
+            // and `None` for a fan geometry with no run,
             // so a world without fans fingerprints exactly as before RIM-7.
             river_fans: self.river_geometry().and_then(|_| self.delta_fans_for(&self.appearance())).filter(|f| !f.runs.is_empty()),
             // RIM-7, the painted river: for a look that paints its rivers the
             // tiles paint them by the screen's own law (`river_field::PaintSource`)
-            // instead of stroking `rivers` -- only with the network drawn (the
-            // Rivers switch). `None` strokes, exactly as before.
+            // instead of stroking `rivers` -- only with the network drawn.
+            // `None` strokes, exactly as before.
             river_paint: self.river_geometry().and_then(|_| self.river_paint_source(&self.appearance())),
             // Ruling BO: the forced lakes `drawn_water_bodies` applies to the
             // base map, so a tile draws the same water.

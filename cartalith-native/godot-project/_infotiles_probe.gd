@@ -41,7 +41,7 @@ const SAMPLES_PER_VIEW := 15
 ## the pixel comparison.
 const OVERLAY_LAYERS: PackedStringArray = [
 	"territory", "provinces", "settlements", "roads", "sea_routes",
-	"landmarks", "landmark_rejects", "urban_layouts", "rivers", "conflict",
+	"landmarks", "landmark_rejects", "urban_layouts", "conflict",
 ]
 
 ## The views the module tiles, in `info_tile::TILED_VIEWS` order, and the ones

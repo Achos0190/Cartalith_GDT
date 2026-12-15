@@ -30,7 +30,7 @@ match for being plausible. Every image named below is in
   **Natural Vibrant**, tier **quality**. It hides every overlay except rivers and
   clears the generated labels (`MapOverlay.set_labels([])`). It grabs the map
   viewport, which is 950 × 858 px because the docks take the rest of the window.
-  The zoom steps reuse `_riverzoom_probe.gd`'s `_grab` / `_settle_lod` method:
+  The zoom steps reuse `_riverzoom_probe.gd` (since deleted)'s `_grab` / `_settle_lod` method:
   `reset_view`, `zoom_step`, `move_view_to`, then wait until `lod_pending() == 0`.
 - **Zoom ladder.** Camera zoom **1** (the shell's opening view: `reset_view()` is a
   *cover* fit, measured at 141 %, 0.65 px per cell), then **×4** (1.9 px per cell),
@@ -39,7 +39,7 @@ match for being plausible. Every image named below is in
   ×4, ×16 and ×64.
 - **Crops.** Each world has five targets. Mountain is the highest cell from a
   `sample_cell` scan at an 8-cell stride. River is the widest drawn trunk at 70 %
-  of its length (`_riverzoom_probe.gd`'s rule). Coast, forest and ice were
+  of its length (`_riverzoom_probe.gd` (since deleted)'s rule). Coast, forest and ice were
   picked by eye from the 1-px-per-cell colour raster. **The ×1 crops are not
   centred:** at cover zoom, `move_view_to` cannot centre near an edge, so those
   frames include the void and the parchment frame.

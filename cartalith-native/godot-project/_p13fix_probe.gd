@@ -344,7 +344,7 @@ func _run(vw: int, vh: int) -> void:
 	var toggles: Dictionary = _app._phone_map_toggles
 	_ok(toggles.size() == 11, "MAP: ten visible-layer switches plus the chunk-grid switch (got %d: %s)" % [toggles.size(), str(toggles.keys())])
 	_ok(toggles.has("lod_grid"), "MAP: the chunk-grid switch is there (the desktop has no North up or scale-bar control to mirror)")
-	for id in ["settlements", "roads", "landmarks", "rivers", "provinces", "territory"]:
+	for id in ["settlements", "roads", "landmarks", "provinces", "territory"]:
 		_ok(toggles.has(id), "MAP: a switch for '%s'" % id)
 	var opts: Array = []
 	_find_class(body, "OptionButton", opts)

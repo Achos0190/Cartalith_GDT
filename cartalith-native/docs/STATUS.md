@@ -168,6 +168,19 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   width from volume, subtle colour, falls from slope and rock (Ruling ES, RR-0 to RR-4, RR-6, RR-8; `channel_disc`);
   deltas readable at x16; short stubs hidden. River towns and the map share one smoothed river curve (RR-T1).
 - **Named features.** Rivers and other unnamed features get names in the world's naming style (`name_unnamed_kinds`).
+- **Rivers cannot be off** (Ruling KU, owner 2026-12-15: "Rivesr cant be off"). Rivers have drawn in every state since
+  F23; the machinery that pretended otherwise is cut: `set_rivers_in_map` / `rivers_in_map` (`river_stroke.rs`,
+  `engine_bridge.gd`), the `"rivers"` arms of `ViewportHost.set_layer_visible` / `layer_visible`, `river_geometry`'s
+  `None` when off, the `rv{}` cache-key term (`lod_key_with`), and `river_geometry_any` (now `river_geometry`, the
+  cached one). Probes: `_riverzoom`, `_riverstroke` and `_mouthstep` deleted (on/off was their subject);
+  `_rivlake_probe` asks "is a river drawn across a lake?" by geometry (`get_rivers()` pieces against the traced run,
+  `SHORE_SLACK` 1 against a measured 0, control 6 against `DEPTH_CONTROL` 2) plus two pixel checks, and goes red under
+  both of its named mutants and under a product mutant (the lake cut bypassed in `stroke_pieces`); `_bankframes`,
+  `_rivcolour`, `_rivstyle`, `_shorestep` take their "water off" frame with `river_opacity` 0; `_rv3shade` takes one
+  frame per target. Frames at x1, x4 and x16 on seeds 483920 and 9137 (desktop form) are identical inside the map
+  area before and after; the shell's bars differ only in timing text. Kept: the export dialog's Rivers checkbox
+  (owner to be asked), saved worlds with an old rivers flag (nothing read it). Left: eight Rust `#[func]` diagnostics
+  with no caller (`OUTSTANDING_WORK.md`).
 - **Open:** basin capture and the confluence knots (`DELTA_GEOMETRY_RESEARCH.md` §14.8),
   RR milestones not built (`OUTSTANDING_WORK.md`). The shallow-pool cliff measured 2026-12-07 ("Lake balance
   re-measured") is fixed by Ruling JN.

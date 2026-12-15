@@ -1700,15 +1700,6 @@ func line_label_layout(points: PackedVector2Array, advances: PackedFloat64Array,
 		return PackedFloat64Array()
 	return world_gen.line_label_layout(points, advances, offset)
 
-## The Layers panel's Rivers switch: whether the base view draws its river
-## stroke and the deep-zoom tiles rasterize theirs (`river_stroke.rs`). The
-## caller redraws and rebuilds the tiles (`viewport_host.gd::set_layer_visible`). Refused mid-generation
-## for the `Gd<T>::bind()` reason `rivers()` above is.
-func set_rivers_in_map(shown: bool) -> void:
-	if generating or not _has("set_rivers_in_map"):
-		return
-	world_gen.set_rivers_in_map(shown)
-
 ## The base view's river stroke (`WorldGen::river_view_mesh`): RV-2's
 ## triangle strip in screen pixels, with each vertex's UV into
 ## `river_color_texture()`. `{}` mid-generation (the `Gd<T>::bind()` reason
@@ -1894,13 +1885,6 @@ func set_river_view_size(sz: Vector2) -> bool:
 	if generating or not _has("set_river_view_size"):
 		return false
 	return bool(world_gen.set_river_view_size(sz.x, sz.y))
-
-## Read-back for `set_rivers_in_map()`. `true` against a binary built before
-## it existed, which draws its rivers whatever this says.
-func rivers_in_map() -> bool:
-	if not _has("rivers_in_map"):
-		return true
-	return bool(world_gen.rivers_in_map())
 
 ## Town layouts for the given settlement indices (`urban_bridge.rs`). Shorter
 ## than `indices` whenever the engine refuses a settlement -- a pin in open

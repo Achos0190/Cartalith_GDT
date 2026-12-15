@@ -11374,7 +11374,7 @@ pub struct RasterRect {
 }
 
 /// Rasterizes the world's vector rivers for one [`RasterRect`] under one look
-/// -- in the app, `river_stroke::rasterize_with` over `WorldGen::river_geometry_any`
+/// -- in the app, `river_stroke::rasterize_with` over `WorldGen::river_geometry`
 /// for a look that strokes its rivers, and `river_field::PaintSource::raster`
 /// (RIM-7, a layer with a post plane, [`RiverLayer`]) for one that paints them
 /// (this file compiles standalone for its tests, so it cannot name those

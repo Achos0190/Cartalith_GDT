@@ -39,7 +39,7 @@ costs nothing". **On a channel that is not what the code does**, and the measure
   the flow (inferred, not traced). On those, upstream costs nothing.
 - **Distances.** `river_stretch::jp_river_candidates` walks the planner's own channel chain
   (`fresh_river_channels_with`, the receiver tree `JpWorld::river_net` carries) and measures `channel_km` as the sum of
-  cell steps (`step_km`). The map draws a different object: `river_geometry_any` → `river_geometry_uncached` →
+  cell steps (`step_km`). The map draws a different object: `river_geometry` → `river_geometry_uncached` →
   `river_draws(1)`, i.e. `cartalith_hydrology::river_entities` over `ws.stream_order` / `ws.channels`, smoothed by
   `river_render_polyline` (RDP at 0.5 cell, then the way spline) and displaced by `river_meander::display_meander`.
   `urban_bridge::drawn_river_runs` hands those runs to the towns (only under `urban_river_smooth`).
@@ -236,7 +236,7 @@ mouth, before the floor. A longer reach was not chosen: IM-0's `run3_*_reach50km
 
 ## 4. Distance along the drawn river
 
-A leg's km, its stage chunking and its drawn dash must come from **one line: the drawn run** (`river_geometry_any`'s
+A leg's km, its stage chunking and its drawn dash must come from **one line: the drawn run** (`river_geometry`'s
 `DrawnRun::pts`, the curve the map, tiles and exports rasterize). The design:
 
 1. **Stretches are found on the drawn runs**, not on `fresh_river_channels_with`'s chain. Each drawn run carries its

@@ -307,7 +307,6 @@ func _ready() -> void:
 	_vh.refresh_annotations()
 	for l in ["settlements", "roads", "sea_routes", "provinces"]:
 		_vh.set_layer_visible(l, true)
-	_vh.set_layer_visible("rivers", false)
 	print("OVERLAYSTYLE  world: %d settlements, %d roads, %d sea routes, %d provinces, %d labels" % [
 		_br.settlements().size(), _br.roads().size(), _br.sea_routes().size(),
 		_br.provinces().size(), _br.labels_render_list().size()])

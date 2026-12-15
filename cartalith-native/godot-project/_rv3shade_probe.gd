@@ -12,13 +12,12 @@ extends Node
 ## MUST run windowed (frame_post_draw / get_image are dead under headless):
 ##   Godot_v4.7.1-stable_win64_console.exe --path . _rv3shade_probe.tscn -- --out DIR
 ##
-## Per seed: the river layer is switched OFF (the stroke would otherwise cover
-## the ground being measured), every other overlay is hidden, and two targets
+## Per seed: every overlay is hidden (rivers always draw, F23: the stroke covers
+## the ground it lies on, which only `on_line` below reads), and two targets
 ## are visited at each zoom in `--zooms`:
 ##  - `trunk`: the widest drawn river, 70% of the way down;
 ##  - `undrawn`: the middle of the longest traced run the map does not draw.
-## Each frame is saved (`s<seed>_<target>_z<zoom>_off.png`, plus `_on.png`
-## with the layer on, for looking).
+## Each frame is saved (`s<seed>_<target>_z<zoom>.png`).
 ##
 ## Every resampled pixel (see "Dark" below) is mapped to its grid position
 ## (`visible_grid_rect`) and classified from grid data (`get_rivers(1)`):
@@ -36,9 +35,9 @@ extends Node
 ## minus the image) exceeds `GROOVE_T` levels -- a dark line narrower than
 ## about three cells, whatever the style's brightness or the slope's shade.
 ## The reported figure is each class's dark fraction; `off_carve` minus
-## `control` is the excess dark shading off the drawn river. `on_line` is the
-## positive control: the valley along the drawn line must stay shaded (a fix
-## that flattened every valley would also read "no excess").
+## `control` is the excess dark shading off the drawn river. `on_line` was the
+## positive control, read on a frame with the river's stroke left out; rivers always draw (F23), so it would read the
+## stroke, not the valley, and is no longer printed (it is still in the JSON).
 ##
 ## Grid statistics (no pixels): traced runs vs drawn runs, traced cells of
 ## undrawn runs farther than 1.5 cells from every drawn line, and the traced
@@ -48,8 +47,8 @@ extends Node
 ## before/after pair frames the same ground.
 ## Result: a measurement; windowed only ("MUST run windowed"). Command per the header: `_rv3shade_probe.tscn -- --out
 ## DIR` (also `--seeds`, `--zooms`, `--targets FILE`). Prints `======== seed <n>  grid <w>x<h> ========`, `  grid: ...`
-## and per-zoom rows `dark: on_line ... off_carve ... control ... excess ...`, and ends `PROBE-RESULT: DONE`; it writes
-## `rv3shade.json` and `<tag>_on.png` / `_off.png` into `--out`. Exit 0 when it finishes whatever it measured, 2 for
+## and per-zoom rows `dark: off_carve ... control ... excess ...`, and ends `PROBE-RESULT: DONE`; it writes
+## `rv3shade.json` and `<tag>.png` into `--out`. Exit 0 when it finishes whatever it measured, 2 for
 ## headless or an unknown argument.
 
 const K_PX_PER_CELL := 3.0 ## the frame is box-resampled to this many px per cell
@@ -141,7 +140,6 @@ func _run_seed(seed_v: int) -> void:
 		var p: Vector2 = targets[name]
 		var rows: Array = []
 		for z: float in _zooms:
-			_vh.set_layer_visible("rivers", false)
 			## Generated place names are drawn over the terrain and read as
 			## dark strokes; they are no layer switch, so they are cleared.
 			_vh.overlay.set_labels([])
@@ -151,22 +149,17 @@ func _run_seed(seed_v: int) -> void:
 			_vh.move_view_to(p.x, p.y)
 			await _settle(30)
 			await _settle_lod()
-			var off := await _grab()
-			_vh.set_layer_visible("rivers", true)
-			await _settle_lod()
-			var on := await _grab()
-			_vh.set_layer_visible("rivers", false)
-			if off == null or on == null:
+			var shot := await _grab()
+			if shot == null:
 				continue
 			var tag := "s%d_%s_z%06.2f" % [seed_v, name, z]
-			off.save_png(_out.path_join(tag + "_off.png"))
-			on.save_png(_out.path_join(tag + "_on.png"))
-			var m := _measure(off, geo, water)
+			shot.save_png(_out.path_join(tag + ".png"))
+			var m := _measure(shot, geo, water)
 			m["zoom"] = z
 			m["lod"] = _vh.lod_active()
 			if m.has("off_carve") and m.has("control"):
-				print("    %-8s z %5.1f lod=%-5s ppc %5.1f  dark: on_line %.3f (n %d)  off_carve %.3f (n %d)  control %.3f (n %d)  excess %+.3f"
-					% [name, z, str(m["lod"]), m["ppc"], m["on_line"]["dark"], m["on_line"]["n"],
+				print("    %-8s z %5.1f lod=%-5s ppc %5.1f  dark: off_carve %.3f (n %d)  control %.3f (n %d)  excess %+.3f"
+					% [name, z, str(m["lod"]), m["ppc"],
 					m["off_carve"]["dark"], m["off_carve"]["n"], m["control"]["dark"], m["control"]["n"],
 					float(m["off_carve"]["dark"]) - float(m["control"]["dark"])])
 			else:

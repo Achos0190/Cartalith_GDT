@@ -38,8 +38,8 @@ extends Node
 ##  - SCREEN: at each target and zoom, the frame with rivers ON is saved; the
 ##    target river's centreline is sampled every 1 cell for +-TARGET_SPAN cells
 ##    around the target and the largest colour change between consecutive
-##    samples is reported (`max_step`), beside the same walk over the rivers-OFF
-##    frame (`max_step_off`, the ground's own variation -- the control). Only
+##    samples is reported (`max_step`), beside the same walk over the frame without
+##    the river's water (`max_step_off`, the ground's own variation -- the control). Only
 ##    stroke pixels are sampled (see `_walk`).
 ##    With no defect to target (the healthy case since 2026-09-28) the walk
 ##    runs on a `course` control target, the longest drawn river's midpoint.
@@ -73,8 +73,8 @@ const ABRUPT_LEVELS := 15.0
 ## Cells either side of a target the screen walk covers -- labelled judgement,
 ## wide enough to hold a whole colour ramp either side of the step.
 const TARGET_SPAN := 14
-## Levels by which a pixel must differ between the rivers-on and rivers-off
-## frames to count as stroke -- `_riverzoom_probe.gd`'s own diff threshold (24).
+## Levels by which a pixel must differ between the frame and the frame without the river's water (`_water`)
+## to count as stroke -- the deleted `_riverzoom_probe.gd`'s own diff threshold (24).
 const STROKE_LEVELS := 24.0
 ## Cells around a drawn river end the screen walk skips (see `_walk`) --
 ## labelled judgement: a cap of the widest trunk here (~3 cells) plus the
@@ -144,7 +144,6 @@ func _run_seed(seed_v: int) -> void:
 		await _settle(8)
 	for l in HIDE:
 		_vh.set_layer_visible(l, false)
-	_vh.set_layer_visible("rivers", true)
 	var rivers: Array = _br.rivers(1)
 	var sr := _data_stats(rivers)
 	sr["path"] = "paint" if _br.world_gen.rivers_painted() else "stroke"
@@ -173,10 +172,10 @@ func _run_seed(seed_v: int) -> void:
 			_vh.move_view_to(cell.x, cell.y)
 			await _settle_lod()
 			var on := await _grab()
-			_vh.set_layer_visible("rivers", false)
+			_water(false)
 			await _settle_lod()
 			var off := await _grab()
-			_vh.set_layer_visible("rivers", true)
+			_water(true)
 			await _settle_lod()
 			if on == null or off == null:
 				continue
@@ -419,6 +418,21 @@ func _grab() -> Image:
 	var sub := img.get_region(r)
 	sub.convert(Image.FORMAT_RGBA8)
 	return sub
+
+
+## The river's WATER removed, for the screen walk's stroke mask only: river opacity 0 is a look value (a Style slider), not a switch -- rivers always
+## draw (F23; owner, 2026-12-15) -- and it leaves the floodplain tint and bank line, so a frame diffed against it is the
+## water alone. `on` drops the override: the look's own opacity returns.
+func _water(on: bool) -> void:
+	if on:
+		_br.drop_appearance_overrides(PackedStringArray(["river_opacity"]))
+	else:
+		_br.set_appearance({"river_opacity": 0.0})
+	_vh.map_view.texture = _br.color_texture()
+	_vh._apply_shore_field()
+	_vh._apply_river_paint()
+	_vh.overlay.queue_redraw()
+	_vh.invalidate_lod_tiles()
 
 
 func _settle_lod() -> void:

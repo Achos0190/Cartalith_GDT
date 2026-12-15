@@ -312,7 +312,7 @@ resolve.
 - **Not changed.** A heightmap import routes plain D8 (its relief is data). The rock-paint pass's local coastal
   discharge is plain D8 too: it is a sub-window estuary cut, and the noise is defined on the world's grid.
 
-13.4 **In the app, full pipeline** (`_riverzoom_probe.gd --stats-only --straight`, windowed). Before is the same
+13.4 **In the app, full pipeline** (`_riverzoom_probe.gd --stats-only --straight` (since deleted), windowed). Before is the same
 build with `--rough-off`. Neither has the display meander of 13.5.
 
 | World | traced D8 run share | shipped curve | **drawn** | drawn at opening view | longest drawn stretch | traced length | drawn length | lakes |
@@ -346,7 +346,7 @@ The owner world's "before" reproduces section 11 exactly (58.1 % and 44.5 %).
 - **One law.** The meander is part of the one drawn geometry (`RiverGeometry`) that the screen's field, the deep-zoom
   tiles, the export and picking all read, so they agree, and the visibility law is untouched. No shader changed.
 - **Render only.** No world field, save key or golden. A probe switch (`WorldGen::set_river_meander`, in the
-  network's cache key; `_riverzoom_probe.gd --meander-off`) draws without it.
+  network's cache key; `_riverzoom_probe.gd --meander-off` (since deleted)) draws without it.
 
 13.6 **Verified.**
 - `cargo test --workspace` (separate target dir): 268 result lines, 7 850 passed, 0 failed, 147 ignored.
@@ -359,7 +359,7 @@ The owner world's "before" reproduces section 11 exactly (58.1 % and 44.5 %).
     switches with no GUI control.
   - `gf0_geology_harness`'s replica routes with the same roughness as `generate_terrain`.
   - The knowledge fixtures were regenerated, and the on-river guard now applies across the three seeds.
-- `_riverzoom_probe.gd` and `shell/app.gd` pass `--check-only`. Every probe above ran windowed.
+- `_riverzoom_probe.gd` (since deleted) and `shell/app.gd` pass `--check-only`. Every probe above ran windowed.
 
 13.7 **The metric and the meander.** With the meander on, the probe's `drawn` stage reads 0.7 % straight on the owner
 world and 0.5 % on 483920. That is an artefact of the metric's 0.25-cell tolerance against a 0.3-cell wander, which

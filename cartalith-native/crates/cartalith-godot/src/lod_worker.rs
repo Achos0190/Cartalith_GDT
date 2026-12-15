@@ -351,7 +351,7 @@ pub struct SnapshotInputs {
     /// screen path draws below the deep-zoom switch is still there above it.
     /// A second `Arc` beside the network rather than runs copied into it, so
     /// nothing copies the network. `None` -- never an empty geometry -- with
-    /// the switch off, a look that draws no fan, the Rivers layer off, or a
+    /// the switch off, a look that draws no fan, or a
     /// world with no fan; [`Self::fingerprint`] then reads exactly what it
     /// read before RIM-7.
     pub river_fans: Option<Arc<crate::river_stroke::RiverGeometry>>,
@@ -363,8 +363,7 @@ pub struct SnapshotInputs {
     /// [`Self::rivers`] -- one width taper, colour, floodplain, bank line and
     /// headwater fade across the deep-zoom switch. Built from the same
     /// [`Self::rivers`] and [`Self::river_fans`] (which stay the hashed inputs).
-    /// `None` -- the stroke, exactly as before -- for a look that strokes, the
-    /// Rivers layer off, a grid over the field's budget, or no network.
+    /// `None` -- the stroke, exactly as before -- for a look that strokes, a grid over the field's budget, or no network.
     pub river_paint: Option<Arc<crate::river_field::PaintSource>>,
     /// Ruling BO: the forced-lake mask (`WorldGen::forced_lake_mask`), drawn
     /// into every tile as lake (`TileFields::with_forced_lakes`) so a tile
@@ -1390,7 +1389,7 @@ fn pool() -> Option<Arc<rayon::ThreadPool>> {
 /// **Why the handles are kept.** Without them nothing can wait for the pool's
 /// threads to *finish*, and that is the exit crash `OUTSTANDING_WORK.md`
 /// filed as "several probes crash with an access violation at exit": a probe
-/// that quits right after queueing tiles (`_riverstroke_probe` flips the
+/// that quits right after queueing tiles (`_riverstroke_probe` (since deleted) flips the
 /// rivers layer, which re-queues the view, and then quits) leaves these
 /// threads inside `LodSnapshot::render_tile` while Godot unloads this
 /// library. Their code is unmapped under them and the process dies with

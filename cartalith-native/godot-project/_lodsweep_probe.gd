@@ -41,11 +41,6 @@ extends Node
 ##   --plant            run the planted-defect positive controls INSTEAD of the
 ##                      baseline sweep.  Every metric must detect its defect.
 ##   --no-sheet         skip the Aletsch comparison sheet.
-##   --rivers-on        keep the Rivers layer ON.  Since 2026-09-27 the rivers
-##                      are rasterized INTO the tiles (`river_stroke.rs`), so
-##                      they are tile content, not an overlay, and this is how
-##                      the seam bar is measured with them in.  Default off, so
-##                      a run without the flag reads what every earlier run read.
 ##   --ef9 on|off       EF-9.4 (`ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md` §8.3):
 ##                      force importance-driven refinement on or off for the
 ##                      session (`viewport_host.gd::set_ef9_refine`).  Default:
@@ -77,7 +72,7 @@ extends Node
 ## Result: a measurement harness with assertions, windowed only. Command per the header: `_lodsweep_probe.tscn -- --out
 ## C:/some/scratch/dir`. Flags (an unknown one aborts): `--out DIR`, `--seeds a,b,c` (default 483920,24601,71077345),
 ## `--grids WxH,...` (default 2048x1311,512x384), `--vp WxH` (default 1600x1000), `--width-km F`, `--zoom-step F`
-## (default 1.02), `--tests sweep|pan|zoompan`, `--theme dark|light`, `--plant`, `--no-sheet`, `--rivers-on`, `--ef9
+## (default 1.02), `--tests sweep|pan|zoompan`, `--theme dark|light`, `--plant`, `--no-sheet`, `--ef9
 ## on|off`, `--frames DIR`, `--dump-run DIR`. Prints `out: <dir>`, `palette forced: ...`, per world `================ seed <n>   grid
 ## <w>x<h> ================`, the zoom-ladder readings, `wrote <path>` for its JSON report and `PROBE-RESULT: PASS|FAIL`;
 ## failures go to stderr as `ASSERT-FAILED: <what>` and setup failures as `PROBE-CANNOT-RUN: ...`. Exit status as the
@@ -129,13 +124,14 @@ const LOD_PX_PER_CELL_THRESHOLD := 1.0
 ## the same frame with rivers hidden read 0.146 / 0.164 at the boundary --
 ## no seam in the tiles at all. The scope's own wording is *"with overlays
 ## hidden"*. **Since 2026-09-27 the rivers are no longer an overlay**: they
-## are rasterized into every tile at the tile's own resolution, so `rivers`
-## stays in this list only so a default run reads the terrain alone, as every
-## earlier baseline did; `--rivers-on` keeps them, which is the bar for the
-## tiles as the user sees them.
+## are rasterized into every tile at the tile's own resolution. Until F23
+## (2026-11-21) `rivers` stayed in this list so a default run read the terrain
+## alone, as every earlier baseline did, and `--rivers-on` kept them; they now
+## always draw, so every run measures the tiles as the user sees them and
+## `rivers` is gone from the list, with the flag.
 const OVERLAY_LAYERS: PackedStringArray = [
 	"territory", "provinces", "settlements", "roads", "sea_routes",
-	"landmarks", "landmark_rejects", "urban_layouts", "rivers", "conflict",
+	"landmarks", "landmark_rejects", "urban_layouts", "conflict",
 ]
 
 const WATCHDOG_S := 3600
@@ -155,7 +151,6 @@ var _tests: Array[String] = []
 var _want_dark := true
 var _plant := false
 var _sheet := true
-var _rivers_on := false
 ## `--ef9`: `-1` not given (the tier's default), `0` off, `1` on.
 var _ef9 := -1
 ## `--frames`: where the settled identity captures go; `""` = the normal run.
@@ -294,7 +289,6 @@ func _parse_args() -> bool:
 				i += 1
 			"--plant": _plant = true
 			"--no-sheet": _sheet = false
-			"--rivers-on": _rivers_on = true
 			"--ef9":
 				if not has_next: return _argfail(a)
 				if args[i + 1] not in ["on", "off"]: return _argfail(a)
@@ -415,10 +409,10 @@ func _load_world(seed_v: int, grid: Vector2i) -> bool:
 		return false
 	await get_tree().create_timer(1.0).timeout
 	for l in OVERLAY_LAYERS:
-		_vh.set_layer_visible(l, _rivers_on and l == "rivers")
+		_vh.set_layer_visible(l, false)
 	await _settle()
-	print("  generated in %.1f s; overlays hidden%s; zoom_max = %.1f"
-		% [(Time.get_ticks_msec() - t0) / 1000.0, " (rivers ON, in the tiles)" if _rivers_on else "", _vh._zoom_max])
+	print("  generated in %.1f s; overlays hidden (rivers drawn, in the tiles); zoom_max = %.1f"
+		% [(Time.get_ticks_msec() - t0) / 1000.0, _vh._zoom_max])
 	return true
 
 

@@ -396,8 +396,9 @@ func _tier_index(tier_name: String) -> int:
 
 ## The live map's layer switch behind each export switch that has one (`ViewportHost.layer_visible`'s keys). The
 ## export's `icons` draws landmarks with the hand-placed icons, so it follows the Landmarks layer; `labels`,
-## `routes` and `colour_paint` have no live switch and keep what the user last set.
-const SCREEN_LAYERS := {"ways": "roads", "territory": "territory", "coast": "coast", "icons": "landmarks", "rivers": "rivers"}
+## `routes` and `colour_paint` have no live switch and keep what the user last set. `rivers` has none either: the
+## screen always draws them (F23), so `match_screen` ticks it.
+const SCREEN_LAYERS := {"ways": "roads", "territory": "territory", "coast": "coast", "icons": "landmarks"}
 
 ## Owner, 2026-12-08: an export opened plainly (no preset) starts from what the screen shows -- every switch with a
 ## live layer behind it (`SCREEN_LAYERS`, plus Settlements and its tier) is set from that layer. Does nothing without a map view
@@ -410,6 +411,8 @@ func match_screen() -> void:
 		if _layer_boxes.has(k):
 			(_layer_boxes[k] as CheckBox).button_pressed = bool(vp.layer_visible(SCREEN_LAYERS[k]))
 	_settle.button_pressed = bool(vp.layer_visible("settlements"))
+	if _layer_boxes.has("rivers"):
+		(_layer_boxes["rivers"] as CheckBox).button_pressed = true
 	## The tier: the smallest settlement class the screen shows (its per-class filter, `_hidden_settlement_kinds`), so
 	## the export draws the same kinds of pin; unchanged when the overlay does not say.
 	var hidden = vp.overlay.get("_hidden_settlement_kinds") if vp.get("overlay") != null else null

@@ -2,7 +2,7 @@
 //! closed depressions along its channels, because `build_water_bodies`
 //! classifies every one of them as a lake.
 //!
-//! Measured before the fix by `_riverzoom_probe` and by the scratch harness
+//! Measured before the fix by `_riverzoom_probe` (since deleted) and by the scratch harness
 //! disclosed in `STATUS.md`: 10-15% of traced river cells were lake-class on
 //! the probe's worlds, and most of those lakes were 1-3 cells. These fixtures
 //! reproduce each mechanism in a few hundred cells and run the REAL classifier
@@ -60,7 +60,7 @@ fn old_carve(fld: &mut [f32], w: usize, h: usize, polys: &[Vec<(f64, f64)>], hal
 }
 
 /// Classification (`0` land, `1` ocean, `2` lake) at each cell of the runs,
-/// last point of each run excluded as `_riverzoom_probe` excludes it.
+/// last point of each run excluded as `_riverzoom_probe` (since deleted) excludes it.
 fn on_path(cls: &[u8], w: usize, polys: &[Vec<(f64, f64)>]) -> Vec<u8> {
     polys
         .iter()

@@ -263,7 +263,6 @@ func _shoot(vh: Control, site: Vector2, tag: String) -> void:
 		vh.zoom_step(z / vh.zoom())
 		vh.move_view_to(site.x, site.y)
 		await _settle(60)
-		vh.set_layer_visible("rivers", true)
 		await _settle(4)
 		get_viewport().get_texture().get_image().save_png("%s%s_z%d.png" % [_out, tag, int(z)])
 

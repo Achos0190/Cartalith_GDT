@@ -209,7 +209,7 @@ pub(crate) struct JpWorldParts {
     /// the planner's navigable cells are the Route tool's.
     river_order: Vec<i16>,
     river_recv: Vec<i32>,
-    /// Ruling IM (IM-4): the drawn river (`WorldGen::river_geometry_any`'s pieces, in
+    /// Ruling IM (IM-4): the drawn river (`WorldGen::river_geometry`'s pieces, in
     /// the planner's coordinates) for legs measured along it; `None` when the world
     /// has no drawn network (a loaded save never reaches here).
     drawn: Option<cartalith_civ::river_stretch::JpDrawnRivers>,
@@ -359,7 +359,7 @@ impl WorldGen {
         // Ruling IM (IM-4): the drawn river, each drawn piece one line, moved from the
         // renderer's cell-corner space (a centre at `x + 0.5`) to the planner's (a
         // centre at the integer). Built per compute from the cached geometry.
-        let drawn = self.river_geometry_any().map(|g| {
+        let drawn = self.river_geometry().map(|g| {
             let lines = g
                 .runs
                 .iter()

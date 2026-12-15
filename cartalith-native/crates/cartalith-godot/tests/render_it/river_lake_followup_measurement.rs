@@ -13,7 +13,7 @@
 //!   of today's);
 //! * and writes the probe's `--targets` file (`targets_<label>.json`): the
 //!   largest playa, the largest lake's deepest cell and the widest trunk, for
-//!   `_riverzoom_probe.gd --fu-frames`.
+//!   `_riverzoom_probe.gd --fu-frames` (since deleted).
 //!
 //! **What it must never do.** Change generated output or pin a value; its
 //! assertions only guard that the fixture reached the code (a playa, a lake and

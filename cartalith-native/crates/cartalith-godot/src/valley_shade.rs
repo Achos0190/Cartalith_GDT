@@ -8,7 +8,7 @@
 //! carved field, and Ruling BD keeps it. But the carve follows the traced D8
 //! cells, which are a stair of whole cells, and the map draws each river as a
 //! smooth vector line (RV-2) that drifts from those cells (measured with
-//! `_riverzoom_probe`: median 0.14-0.16 cells, p90 0.57-1.19, per world). The
+//! `_riverzoom_probe` (since deleted): median 0.14-0.16 cells, p90 0.57-1.19, per world). The
 //! carve also digs every traced run, and about a third more runs are traced
 //! than are drawn (1637 / 1219, 1670 / 1245, 1201 / 908 on the probe's three
 //! worlds). The renderer shaded the carve as it stood, so the map showed
@@ -160,7 +160,7 @@ const DEPTH_SMOOTH_CELLS: f64 = 1.5;
 ///   `gw * gh`, or `None` when the world has none -- the fill then starts
 ///   from the cell's current height, which is the floor itself on a world
 ///   nothing has edited since the carve.
-/// - `runs`: the drawn river network (`WorldGen::river_geometry_any`), whose
+/// - `runs`: the drawn river network (`WorldGen::river_geometry`), whose
 ///   render points are in grid-cell space with a cell's centre at `x + 0.5`.
 ///
 /// - `recut`: whether the smooth valley is cut along the drawn lines at all.
