@@ -105,3 +105,14 @@ The `_ms3` failure is **not from this change**: the same probe against `origin/m
 `shell/` file) fails the same check with the same rectangle, (0, 1684, 1080 x 303). It is on `OUTSTANDING_WORK.md` as a stale or
 failing probe, not fixed here. `_ms9`, `_detent`, `_nwsize`, `_sheetgrab` and the other probes that name `_phone_dom_host` were not re-run
 (window-lock contention with the 3D lanes); every one that asserts the dock's parent or visibility reads the host, which is unchanged.
+
+## Mutants (`cartalith-native/tools/tabs_mutants.py`, phone 393, exact-literal edits to the scratch root, restored after)
+
+Baselines were the green drive runs above. Killed (the named drive turned red): `dock_reparent_back` (tabswitch: 8 477 nodes added on STORY #1),
+`strip_visibility_silent` (after_delete: chip and zoom row meet the strip), `lag_chain_off` (lag_chain leg B), `lag_chain_unbounded` (leg C: 30 lines),
+`card_row_margin_zero` (margin 15 px worse than allowed), `height_wrappers_left_visible` (2D shows the heading), `vault_pill_sentence` (3 lines).
+Not finished when this landed: `right_dock_unheld`, `lag_idle_blamed`, `lag_steps_unfiltered`, `dock_host_not_synced` (the queue was still running behind the
+3D lanes' use of the window); their guards are unproven by a mutant. `dock_host_not_synced` guards the blank domain sheet this lane's own drive found
+and fixed once (the domain tab drew no dock until `_sync_dom_host_visible()` was called after a no-op mount).
+
+`par_test.py` on the rebased tree: 7 464 passed, 0 failed (no Rust changed).
