@@ -1,0 +1,8 @@
+world40k_s12345_c0+nf: S3 basins 61; L alone 41; E alone 28
+  moat removed: basins 63; rms change 70 m in zones, 0.0 m outside
+  moat ramp: basins 60; rms change 60 m in zones, 0.0 m outside
+  L relief out: basins 62; rms change 64 m in zones, 0.0 m outside
+  L relief out + ramp: basins 63; rms change 89 m in zones, 0.0 m outside
+  fill: basins 0; rms change 81 m in zones, 352.2 m outside; filled 10.4 % of zones, 25176928 km2 outside
+  fill own basins: basins 11; rms change 44 m in zones, 1.2 m outside; filled 7.2 % of zones, 47480 km2 outside
+  all three: basins 10; rms change 94 m in zones, 1.4 m outside; filled 4.7 % of zones, 61264 km2 outside

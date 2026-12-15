@@ -11,6 +11,12 @@ pass the gate.** The first failure is stage 3's own surface. Before any trunk or
 `S3 = L + E` holds 148, 194 and 292 closed basins over 25 km^2 touching the belt at 3 200 km. CB-R4 allows 30. The
 levelled ground `L` alone holds 61, 133 and 275 of them. Section 6 has the detail.
 
+**Correction (2026-12-15, `../causal-belts-cb5-stage3-2026-12-15/README.md` section 3).** Two faults below, found by
+the run that followed. The dumped `S3` was not `L + E`: it carried BR-3's folds, which `tect.belt_folds` still adds under
+the switch. Without them `S3` holds 45, 93 and 93 closed basins, not 148, 194 and 292. And `stag_whalebacks` makes each
+row one whaleback shorter than the last, so far rows stop inside the belt: the low basin counts of the `stag` arms (1 on
+seed 4242) are not the structure's. The no-go stands.
+
 Contents: 1 what was run; 2 the harness dump; 3 the prototype; 4 the numbers; 5 frames, opened and judged; 6 verdict
 and causes; 7 limits; 8 reproduce.
 

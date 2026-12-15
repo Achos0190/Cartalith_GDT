@@ -1,0 +1,1 @@
+world40k_s12345_c0+nf s3: no trunk kept, 715 dropped by the two-cell rule (CB-R6)

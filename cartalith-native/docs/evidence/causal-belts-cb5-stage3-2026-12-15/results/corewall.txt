@@ -1,0 +1,5 @@
+region3200_s12345: 10397 lifted old-sea core cells; 1706 shared edges; step up from old land, m, p10/p50/p90 [-65.0, 775.0, 1060.0]
+region3200_s31337: 26290 lifted old-sea core cells; 1122 shared edges; step up from old land, m, p10/p50/p90 [-81.0, -27.0, 1369.0]
+region3200_s4242: 58 lifted old-sea core cells; 78 shared edges; step up from old land, m, p10/p50/p90 [-1284.0, -814.0, -320.0]
+region1600_s12345: 793 lifted old-sea core cells; 380 shared edges; step up from old land, m, p10/p50/p90 [-1284.0, -560.0, -61.0]
+region1600_s31337: 11879 lifted old-sea core cells; 1037 shared edges; step up from old land, m, p10/p50/p90 [-27.0, -2.0, 1303.0]

@@ -1,0 +1,8 @@
+region3200_s12345_c0+nf: S3 basins 45; L alone 61; E alone 0
+  moat removed: basins 48; rms change 58 m in zones, 0.0 m outside
+  moat ramp: basins 46; rms change 50 m in zones, 0.0 m outside
+  L relief out: basins 20; rms change 232 m in zones, 0.2 m outside
+  L relief out + ramp: basins 20; rms change 241 m in zones, 0.2 m outside
+  fill: basins 0; rms change 37 m in zones, 18.1 m outside; filled 6.0 % of zones, 12344 km2 outside
+  fill own basins: basins 1; rms change 10 m in zones, 0.3 m outside; filled 3.8 % of zones, 2646 km2 outside
+  all three: basins 0; rms change 241 m in zones, 0.6 m outside; filled 1.7 % of zones, 2639 km2 outside

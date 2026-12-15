@@ -1537,13 +1537,27 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
     CB-R5 21-29 straight runs over 20 km. CB-R6's cap is broken on 26-68 trunks a world. The RMS move where `E` is 0
     is under 1 m.
   - The planet keeps no trunk: all 715 corridors are under two cells.
-  - **The engine's `S3` alone holds 148/194/292 closed basins in the belt** (61/133/275 in `L` alone). The first run's
-    low-passed stand-in held 1/14/9, so it hid this.
+  - **The dumped `S3` alone holds 148/194/292 closed basins in the belt** (61/133/275 in `L` alone). The first run's
+    low-passed stand-in held 1/14/9, so it hid this. **Corrected by the next run:** that dump carried BR-3's folds;
+    stage 3 itself holds 45/93/93.
   - Diagnostics on filled `S3`: staggered relays cut the basins to 109/89/1 (random relays 276/335/526). The first
     run's corridor hold lifts delivery from 0.57/0.68/0.37 to 0.80/0.86/0.81. Neither reaches its bar.
-- **Next.** CB-5's Rust does not start. The owner is asked (`OUTSTANDING_WORK.md`, owner questions) whether to make
-  stage 3 drainable first, whether to keep a held corridor at stage 4, and O7. For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against the stamp;
-  the fold-train washboard is the open point).
+- **Stage 3 drained, then CB-5's trunks a third time (Ruling KQ (a)), 2026-12-15: no-go. Python only, no Rust changed.**
+  `cartalith-native/docs/evidence/causal-belts-cb5-stage3-2026-12-15/` (`stage3_drain.py`, `trunks.py`), on run 2's
+  worlds with BR-3's folds off. No held corridor and no O7, as ruled.
+  - **The fill works.** Raising only the belt's own closed basins, to real foreland river grades, leaves 1/4/3 of them at
+    3 200 km (seeds 12345, 31337, 4242), 1/0 at 1 600 km (12345, 31337) and 11 on the planet, from 45/93/93, 12/15 and 61.
+    Ground outside the belt zones moves 1.2 m rms at most. The basins come from `L`'s relief; the moat makes almost none.
+  - **The trunks fail.** CB-R3b (own-course share, at least 0.8) reads 0.16/0.44/0.21 and 0.16/0.18, about the same as
+    without the fill. CB-R4 on the stage-5 surface reads 106/101/210 and 51/24 (at most 30 at 3 200 km). CB-R3a 0.91-0.96,
+    CB-R5 0-2 straight runs and CB-R6 0-3 trunks over the cap are near their limits after course fixes. The planet keeps
+    no trunk.
+  - **Cause.** The folds send the water into pits between whalebacks or out between the trunks.
+  - **Found beside it, not changed:** `belt::join_envelope` adds `E` to un-levelled ground on old sea cells that the core
+    lifts, beside levelled ground on old land, so a wall runs through the core (a median 775 m on 3 200 km 12345).
+- **Next.** CB-5's Rust does not start. The owner is asked whether the rivers should choose the gaps (study section 11.9,
+  O8; `OUTSTANDING_WORK.md`, owner questions). Stage 3's fill is ready to build and waits with it. The front-tier arc
+  core (Ruling KR) is a later lane, and the wall above is in the function it changes.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

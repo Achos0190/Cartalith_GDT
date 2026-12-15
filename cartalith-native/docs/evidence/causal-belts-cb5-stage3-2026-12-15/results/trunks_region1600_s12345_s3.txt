@@ -1,0 +1,7 @@
+region1600_s12345_c0+nf s3: 13 trunks, 0 dropped; CB-R5 sinuosity 1.10, 0 straight over 20 km (longest 16); CB-R6 0 cells below the cap on 0 trunks; median incision 495 m
+  stage 5: CB-R3a 0.92  CB-R3b 0.13  CB-R3 0.08  any course 0.13  CB-R4 57  | water ends: own 0.14 other 0.00 pit in belt 0.66 leaves belt 0.20
+  stage 5 + graded synclines (diagnostic): CB-R3a 0.85  CB-R3b 0.34  CB-R3 0.62  any course 0.42  CB-R4 0  | water ends: own 0.37 other 0.06 pit in belt 0.06 leaves belt 0.50
+    the same with the synclines tilted to the trunk x1 (diagnostic): CB-R3a 0.85  CB-R3b 0.41  CB-R3 0.77  any course 0.52  CB-R4 0  | water ends: own 0.41 other 0.05 pit in belt 0.06 leaves belt 0.48
+    the same with the synclines tilted to the trunk x4 (diagnostic): CB-R3a 0.85  CB-R3b 0.45  CB-R3 0.62  any course 0.46  CB-R4 0  | water ends: own 0.47 other 0.03 pit in belt 0.04 leaves belt 0.46
+  no trunks, whalebacks + graded synclines: 10 outlets carry 50 % of the belt, 29 carry 80 %; 13 trunks were placed
+  ground to its own trunk along strike: 12 / 20 / 30 km at the 50th / 75th / 90th percentile
