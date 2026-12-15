@@ -1,0 +1,535 @@
+{
+ "res": {
+  "stem": "region1600_s12345_c0",
+  "cell_km": 0.78125,
+  "trunks": 12,
+  "dropped_under_2_cells": 0,
+  "antecedent": 4,
+  "lam_med_km": 9.575565844774246,
+  "s3_minus_L_plus_E_median_abs_m": 0.104736328125,
+  "caps": {
+   "c8": {
+    "cb_r6_cells_over_cap": 846,
+    "floor_depth_median_m": 132.02550691433248,
+    "cb_r6_trunks_over_cap": 12
+   },
+   "c4": {
+    "cb_r6_cells_over_cap": 799,
+    "floor_depth_median_m": 263.5885268501936,
+    "cb_r6_trunks_over_cap": 10
+   },
+   "c2": {
+    "cb_r6_cells_over_cap": 728,
+    "floor_depth_median_m": 515.3827689124745,
+    "cb_r6_trunks_over_cap": 10
+   },
+   "unc": {
+    "cb_r6_cells_over_cap": 0,
+    "floor_depth_median_m": 572.2153974987922,
+    "cb_r6_trunks_over_cap": null
+   },
+   "c2_f": {
+    "cb_r6_cells_over_cap": 705,
+    "floor_depth_median_m": 513.4980815948646,
+    "s3_fill_rms_belt_m": 45.03133591261785,
+    "s3_fill_share_belt": 0.1259968547685381
+   }
+  },
+  "sinuosity_median": 1.0542593931559139,
+  "sinuosity_p10_p90": [
+   1.023073558325471,
+   1.1327594830082162
+  ],
+  "straight_runs_over_20km": 0,
+  "straight_run_max_km": 15.87512868381514,
+  "catch_area_median_km2": 1903.076171875,
+  "arms": {
+   "s3": {
+    "cb_r3": 0.0,
+    "cb_r3a": 0.08333333333333333,
+    "cb_r3b": 0.08378684709407659,
+    "into_any_median": 0.09288861615847488,
+    "basins_belt": 64,
+    "basins_belt_km2": 10797.7294921875,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "rand0": {
+    "cb_r3": 0.0,
+    "cb_r3a": 0.16666666666666666,
+    "cb_r3b": 0.06783253207934556,
+    "into_any_median": 0.06783253207934556,
+    "basins_belt": 206,
+    "basins_belt_km2": 20746.4599609375,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag0": {
+    "cb_r3": 0.0,
+    "cb_r3a": 0.08333333333333333,
+    "cb_r3b": 0.08278724693414057,
+    "into_any_median": 0.09188901599853885,
+    "basins_belt": 89,
+    "basins_belt_km2": 13330.6884765625,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "rand_c8": {
+    "cb_r3": 0.0,
+    "cb_r3a": 0.4166666666666667,
+    "cb_r3b": 0.12157456294590598,
+    "into_any_median": 0.12346828336938317,
+    "basins_belt": 187,
+    "basins_belt_km2": 18167.1142578125,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag_c8": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.4166666666666667,
+    "cb_r3b": 0.12642156249206402,
+    "into_any_median": 0.14872950541231977,
+    "basins_belt": 81,
+    "basins_belt_km2": 12130.7373046875,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag_fall_c8": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.4166666666666667,
+    "cb_r3b": 0.14605312493476505,
+    "into_any_median": 0.15506694258229856,
+    "basins_belt": 89,
+    "basins_belt_km2": 12183.837890625,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5334474746239453
+   },
+   "rand_c4": {
+    "cb_r3": 0.0,
+    "cb_r3a": 0.5,
+    "cb_r3b": 0.12201986675209435,
+    "into_any_median": 0.12393807537226073,
+    "basins_belt": 187,
+    "basins_belt_km2": 18167.1142578125,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag_c4": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.5,
+    "cb_r3b": 0.12664195626226676,
+    "into_any_median": 0.14902938546030056,
+    "basins_belt": 81,
+    "basins_belt_km2": 12130.7373046875,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag_fall_c4": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.5,
+    "cb_r3b": 0.14639846872495982,
+    "into_any_median": 0.15519189260229055,
+    "basins_belt": 89,
+    "basins_belt_km2": 12183.837890625,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5334474746239453
+   },
+   "rand_c2": {
+    "cb_r3": 0.0,
+    "cb_r3a": 0.5,
+    "cb_r3b": 0.12221727774753552,
+    "into_any_median": 0.12413548636770191,
+    "basins_belt": 187,
+    "basins_belt_km2": 18167.1142578125,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag_c2": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.5,
+    "cb_r3b": 0.12683786183578033,
+    "into_any_median": 0.14980073430237933,
+    "basins_belt": 81,
+    "basins_belt_km2": 12130.7373046875,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag_fall_c2": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.5,
+    "cb_r3b": 0.14661936430247177,
+    "into_any_median": 0.15591326143637252,
+    "basins_belt": 89,
+    "basins_belt_km2": 12183.837890625,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5334474746239453
+   },
+   "rand_unc": {
+    "cb_r3": 0.0,
+    "cb_r3a": 0.6666666666666666,
+    "cb_r3b": 0.12246215971442748,
+    "into_any_median": 0.12438036833459387,
+    "basins_belt": 187,
+    "basins_belt_km2": 18167.1142578125,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag_unc": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.6666666666666666,
+    "cb_r3b": 0.12708274380267232,
+    "into_any_median": 0.1522133430578386,
+    "basins_belt": 81,
+    "basins_belt_km2": 12130.7373046875,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5095593330887449
+   },
+   "stag_fall_unc": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.6666666666666666,
+    "cb_r3b": 0.14681526987598534,
+    "into_any_median": 0.16287704973720818,
+    "basins_belt": 89,
+    "basins_belt_km2": 12183.837890625,
+    "rms_move_noE_m": 0.0,
+    "moved_noE_share": 0.0,
+    "syncline_monotone_share": 0.5334474746239453
+   },
+   "s3f": {
+    "cb_r3": 0.0,
+    "cb_r3a": 0.08333333333333333,
+    "cb_r3b": 0.3527555900529825,
+    "into_any_median": 0.42627779837156915,
+    "basins_belt": 0,
+    "basins_belt_km2": 0.0,
+    "rms_move_noE_m": 13.390288416405076,
+    "moved_noE_share": 0.12132763806280798,
+    "syncline_monotone_share": 0.5166931637519873
+   },
+   "rand_c2_f": {
+    "cb_r3": 0.16666666666666666,
+    "cb_r3a": 0.4166666666666667,
+    "cb_r3b": 0.18542501533539962,
+    "into_any_median": 0.18557194451553477,
+    "basins_belt": 174,
+    "basins_belt_km2": 12447.509765625,
+    "rms_move_noE_m": 13.390288416405076,
+    "moved_noE_share": 0.12132763806280798,
+    "syncline_monotone_share": 0.5166931637519873
+   },
+   "stag_c2_f": {
+    "cb_r3": 0.25,
+    "cb_r3a": 0.4166666666666667,
+    "cb_r3b": 0.38847122128431477,
+    "into_any_median": 0.4632031185669703,
+    "basins_belt": 35,
+    "basins_belt_km2": 3104.248046875,
+    "rms_move_noE_m": 13.390288416405076,
+    "moved_noE_share": 0.12132763806280798,
+    "syncline_monotone_share": 0.5166931637519873
+   },
+   "stag_fall_c2_f": {
+    "cb_r3": 0.08333333333333333,
+    "cb_r3a": 0.5,
+    "cb_r3b": 0.24331913820817053,
+    "into_any_median": 0.26704789814746793,
+    "basins_belt": 61,
+    "basins_belt_km2": 4464.7216796875,
+    "rms_move_noE_m": 13.390288416405076,
+    "moved_noE_share": 0.12132763806280798,
+    "syncline_monotone_share": 0.5375647140353023
+   },
+   "stag_c2_fh": {
+    "cb_r3": 0.5,
+    "cb_r3a": 0.8333333333333334,
+    "cb_r3b": 0.3167950711690288,
+    "into_any_median": 0.47753982775614656,
+    "basins_belt": 39,
+    "basins_belt_km2": 3567.5048828125,
+    "rms_move_noE_m": 13.390288416405076,
+    "moved_noE_share": 0.12132763806280798,
+    "syncline_monotone_share": 0.5166931637519873
+   }
+  }
+ },
+ "trunks": [
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": 1,
+   "s": 34.094604997365444,
+   "wfd": 28.639468197786975,
+   "spacing": 13.637841998946177,
+   "ante": false,
+   "outlet": 2087818,
+   "head": 2087806,
+   "area": 438.232421875,
+   "corridor_cells": 24.512002487182617,
+   "tid0": 0,
+   "len_km": 9.580941900991812,
+   "sinuosity": 1.0219671361057934,
+   "straight_km": 9.025327433699829,
+   "viol": {
+    "0.125": 3,
+    "0.25": 3,
+    "0.5": 3
+   }
+  },
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": 1,
+   "s": 47.73244699631162,
+   "wfd": 28.639468197786975,
+   "spacing": 13.637841998946177,
+   "ante": true,
+   "outlet": 2036645,
+   "head": 1991502,
+   "area": 1019.287109375,
+   "corridor_cells": 24.51487609863281,
+   "tid0": 1,
+   "len_km": 75.16489302758625,
+   "sinuosity": 1.0721268286353376,
+   "straight_km": 10.2672694314403,
+   "viol": {
+    "0.125": 75,
+    "0.25": 70,
+    "0.5": 53
+   }
+  },
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": 1,
+   "s": 61.3702889952578,
+   "wfd": 40.73160861263108,
+   "spacing": 19.396004101252892,
+   "ante": false,
+   "outlet": 1993650,
+   "head": 1993616,
+   "area": 791.015625,
+   "corridor_cells": 24.512137413024902,
+   "tid0": 2,
+   "len_km": 27.90319781594653,
+   "sinuosity": 1.0504733295415165,
+   "straight_km": 9.186978404347206,
+   "viol": {
+    "0.125": 20,
+    "0.25": 18,
+    "0.5": 12
+   }
+  },
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": 1,
+   "s": 143.97407141464956,
+   "wfd": 46.00236292773028,
+   "spacing": 21.90588710844299,
+   "ante": false,
+   "outlet": 1940443,
+   "head": 1878953,
+   "area": 1378.7841796875,
+   "corridor_cells": 24.509705657958985,
+   "tid0": 3,
+   "len_km": 48.43004782381407,
+   "sinuosity": 1.0476803830229942,
+   "straight_km": 13.823101459134197,
+   "viol": {
+    "0.125": 28,
+    "0.25": 26,
+    "0.5": 21
+   }
+  },
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": 1,
+   "s": 165.87995852309254,
+   "wfd": 48.84374146204741,
+   "spacing": 23.25892450573686,
+   "ante": true,
+   "outlet": 1954799,
+   "head": 1762207,
+   "area": 1733.3984375,
+   "corridor_cells": 24.51158946990967,
+   "tid0": 4,
+   "len_km": 100.68611386796648,
+   "sinuosity": 1.044104738122282,
+   "straight_km": 10.620487130188389,
+   "viol": {
+    "0.125": 98,
+    "0.25": 98,
+    "0.5": 99
+   }
+  },
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": 1,
+   "s": 416.1918612994834,
+   "wfd": 186.82690135178711,
+   "spacing": 88.96519111989862,
+   "ante": false,
+   "outlet": 1424603,
+   "head": 1334228,
+   "area": 8737.79296875,
+   "corridor_cells": 29.467557947158813,
+   "tid0": 5,
+   "len_km": 225.95589961807244,
+   "sinuosity": 1.0799670035083562,
+   "straight_km": 14.688305956000871,
+   "viol": {
+    "0.125": 241,
+    "0.25": 226,
+    "0.5": 180
+   }
+  },
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": -1,
+   "s": 122.80794967195122,
+   "wfd": 139.94879794158868,
+   "spacing": 66.64228473408984,
+   "ante": false,
+   "outlet": 1657657,
+   "head": 1895299,
+   "area": 12211.9140625,
+   "corridor_cells": 24.516375732421874,
+   "tid0": 6,
+   "len_km": 121.92659409281073,
+   "sinuosity": 1.1342535941481384,
+   "straight_km": 13.450750170032133,
+   "viol": {
+    "0.125": 67,
+    "0.25": 65,
+    "0.5": 57
+   }
+  },
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": -1,
+   "s": 321.92262074058976,
+   "wfd": 33.82272158690825,
+   "spacing": 16.106057898527737,
+   "ante": false,
+   "outlet": 1471326,
+   "head": 1514344,
+   "area": 1143.798828125,
+   "corridor_cells": 24.51685260772705,
+   "tid0": 7,
+   "len_km": 19.503383428960632,
+   "sinuosity": 1.0330313583025703,
+   "straight_km": 6.956053131999239,
+   "viol": {
+    "0.125": 14,
+    "0.25": 0,
+    "0.5": 0
+   }
+  },
+  {
+   "margin": 0,
+   "kind": "collision",
+   "side": -1,
+   "s": 395.8170514040667,
+   "wfd": 87.53286121948507,
+   "spacing": 41.68231486642146,
+   "ante": false,
+   "outlet": 1284973,
+   "head": 1303448,
+   "area": 3585.205078125,
+   "corridor_cells": 24.47993133544922,
+   "tid0": 8,
+   "len_km": 36.313909886698184,
+   "sinuosity": 1.0580454567703113,
+   "straight_km": 12.219925639430317,
+   "viol": {
+    "0.125": 12,
+    "0.25": 10,
+    "0.5": 8
+   }
+  },
+  {
+   "margin": 2,
+   "kind": "collision",
+   "side": 1,
+   "s": 33.02845567822028,
+   "wfd": 138.7195138485252,
+   "spacing": 66.05691135644057,
+   "ante": true,
+   "outlet": 2608149,
+   "head": 2605904,
+   "area": 12462.158203125,
+   "corridor_cells": 22.4776936340332,
+   "tid0": 9,
+   "len_km": 180.14926573175808,
+   "sinuosity": 1.1704979154766264,
+   "straight_km": 11.719640466918841,
+   "viol": {
+    "0.125": 183,
+    "0.25": 181,
+    "0.5": 176
+   }
+  },
+  {
+   "margin": 2,
+   "kind": "collision",
+   "side": 1,
+   "s": 186.97754815206224,
+   "wfd": 46.73611980229846,
+   "spacing": 22.255295143951646,
+   "ante": true,
+   "outlet": 2245399,
+   "head": 2243350,
+   "area": 2072.75390625,
+   "corridor_cells": 24.473969879150392,
+   "tid0": 10,
+   "len_km": 2.242444845304898,
+   "sinuosity": 1.0148146921932235,
+   "straight_km": 2.209708691207961,
+   "viol": {
+    "0.125": 1,
+    "0.25": 0,
+    "0.5": 0
+   }
+  },
+  {
+   "margin": 2,
+   "kind": "collision",
+   "side": -1,
+   "s": 55.922071624533956,
+   "wfd": 113.47159171826861,
+   "spacing": 54.03409129441362,
+   "ante": false,
+   "outlet": 2562840,
+   "head": 2515846,
+   "area": 2500.0,
+   "corridor_cells": 22.547216491699217,
+   "tid0": 11,
+   "len_km": 98.2711094401514,
+   "sinuosity": 1.1193124827489158,
+   "straight_km": 15.87512868381514,
+   "viol": {
+    "0.125": 104,
+    "0.25": 102,
+    "0.5": 96
+   }
+  }
+ ]
+}

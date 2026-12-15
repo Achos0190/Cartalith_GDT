@@ -1,0 +1,35 @@
+MRB region1600 s12345 c0: plates 2 present, 1 margins (0.61 per million km^2) | margin cells: collision 0.519, subduction 0.023, arc 0.459, rift 0.000, transform 0.000
+MRB region1600 s12345 c0: trace skeleton 1489 cells, 0 junctions, 2 polylines, 0.95 points/cell, 2 collision margins, longest 1200.5 km | trace 16.6 ms (12.8..18.8)
+MRB region1600 s12345 c0: margin 7-12 upper 12: v 3.367 cm/yr, L_s 6762.2 km, summit 8607.3 m, crest 4906.2 m, mean crest 3429.9 m, 1491 cells
+MRB region1600 s31337 c0: plates 3 present, 3 margins (1.83 per million km^2) | margin cells: collision 0.158, subduction 0.611, arc 0.223, rift 0.000, transform 0.009
+MRB region1600 s31337 c0: trace skeleton 3618 cells, 1 junctions, 4 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 64.7 ms (63.8..66.5)
+MRB region1600 s31337 c0: margin 3-8 upper 3: v 3.332 cm/yr, L_s 5717.1 km, summit 2000.0 m, crest 1140.0 m, mean crest 993.1 m, 4203 cells
+MRB region1600 s31337 c0: margin 3-13 upper 13: v 0.024 cm/yr, L_s 8483.5 km, summit 2000.0 m, crest 1140.0 m, mean crest 0.0 m, 1 cells
+MRB region1600 s31337 c0: margin 8-13 upper 13: v 1.554 cm/yr, L_s 7807.2 km, summit 2000.0 m, crest 1140.0 m, mean crest 484.1 m, 476 cells
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 43.25s
+MRB region3200 s12345 c0: plates 3 present, 3 margins (0.46 per million km^2) | margin cells: collision 0.267, subduction 0.210, arc 0.523, rift 0.000, transform 0.000
+MRB region3200 s12345 c0: trace skeleton 2153 cells, 1 junctions, 4 polylines, 0.93 points/cell, 1 collision margins, longest 22.3 km | trace 17.3 ms (9.0..18.3)
+MRB region3200 s12345 c0: margin 5-7 upper 7: v 0.906 cm/yr, L_s 2459.0 km, summit 4181.7 m, crest 2383.5 m, mean crest 2172.0 m, 252 cells
+MRB region3200 s12345 c0: margin 5-12 upper 12: v 3.151 cm/yr, L_s 7745.8 km, summit 8487.0 m, crest 4837.6 m, mean crest 1393.1 m, 496 cells
+MRB region3200 s12345 c0: margin 7-12 upper 12: v 3.367 cm/yr, L_s 6762.2 km, summit 8607.3 m, crest 4906.2 m, mean crest 2331.1 m, 1092 cells
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 25.80s
+MRB region3200 s31337 c0: plates 3 present, 3 margins (0.46 per million km^2) | margin cells: collision 0.090, subduction 0.324, arc 0.510, rift 0.000, transform 0.075
+MRB region3200 s31337 c0: trace skeleton 3650 cells, 1 junctions, 4 polylines, 0.89 points/cell, 0 collision margins, longest 0.0 km | trace 19.5 ms (17.1..21.9)
+MRB region3200 s31337 c0: margin 3-8 upper 3: v 3.332 cm/yr, L_s 5717.1 km, summit 8583.2 m, crest 4892.4 m, mean crest 3103.1 m, 2007 cells
+MRB region3200 s31337 c0: margin 3-13 upper 13: v 0.024 cm/yr, L_s 8483.5 km, summit 2011.9 m, crest 1146.8 m, mean crest 0.0 m, 1 cells
+MRB region3200 s31337 c0: margin 8-13 upper 13: v 1.554 cm/yr, L_s 7807.2 km, summit 6169.3 m, crest 3516.5 m, mean crest 119.7 m, 562 cells
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 27.05s
+MRB region3200 s4242 c0: plates 2 present, 1 margins (0.15 per million km^2) | margin cells: collision 0.585, subduction 0.019, arc 0.396, rift 0.000, transform 0.000
+MRB region3200 s4242 c0: trace skeleton 1998 cells, 0 junctions, 1 polylines, 0.89 points/cell, 1 collision margins, longest 3251.9 km | trace 14.0 ms (13.7..17.9)
+MRB region3200 s4242 c0: margin 7-11 upper 11: v 3.190 cm/yr, L_s 8790.8 km, summit 8511.9 m, crest 4851.8 m, mean crest 3212.9 m, 2060 cells
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 24.12s
+MRB world40k s12345 c0: plates 16 present, 39 margins (0.05 per million km^2) | margin cells: collision 0.119, subduction 0.132, arc 0.089, rift 0.332, transform 0.328
+MRB world40k s12345 c0: trace skeleton 11836 cells, 31 junctions, 57 polylines, 0.98 points/cell, 6 collision margins, longest 8000.9 km | trace 39.0 ms (35.6..41.6)
+MRB world40k s12345 c0: margin 0-5 upper 0: v 0.833 cm/yr, L_s 3381.1 km, summit 4051.7 m, crest 2309.5 m, mean crest 2249.1 m, 330 cells
+MRB world40k s12345 c0: margin 2-3 upper 2: v 2.698 cm/yr, L_s 4856.5 km, summit 8094.8 m, crest 4614.0 m, mean crest 4373.8 m, 511 cells
+MRB world40k s12345 c0: margin 2-11 upper 2: v 0.168 cm/yr, L_s 9835.9 km, summit 2221.1 m, crest 1266.0 m, mean crest 0.0 m, 1 cells
+MRB world40k s12345 c0: margin 5-7 upper 5: v 0.905 cm/yr, L_s 2459.0 km, summit 4180.3 m, crest 2382.8 m, mean crest 2074.5 m, 218 cells
+MRB world40k s12345 c0: margin 5-12 upper 5: v 3.141 cm/yr, L_s 7745.8 km, summit 8480.6 m, crest 4833.9 m, mean crest 3894.0 m, 711 cells
+MRB world40k s12345 c0: margin 6-15 upper 6: v 2.692 cm/yr, L_s 11249.8 km, summit 8112.0 m, crest 4623.8 m, mean crest 4491.6 m, 1115 cells
+MRB world40k s12345 c0: margin 7-12 upper 12: v 3.367 cm/yr, L_s 6762.2 km, summit 8607.6 m, crest 4906.3 m, mean crest 3317.9 m, 673 cells
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 61 filtered out; finished in 31.93s

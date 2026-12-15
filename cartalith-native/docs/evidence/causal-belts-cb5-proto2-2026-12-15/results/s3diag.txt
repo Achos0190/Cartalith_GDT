@@ -1,0 +1,12 @@
+region3200_s12345_c0 basins 148 cells 9406 share of basin cells with E<0: 0.56, E<=10: 0.56, E>200: 0.43
+basin max depth m: median 161 p90 322; basin E min median 1703, E max median 1896
+zones of basin cells: {0: 2827, 1: 2475, 2: 680, 4: 3123, 6: 173, 7: 60, 9: 68}
+L alone: basins over 25 km2 touching the belt 61
+region3200_s31337_c0 basins 194 cells 7411 share of basin cells with E<0: 0.00, E<=10: 0.19, E>200: 0.73
+basin max depth m: median 105 p90 267; basin E min median 2944, E max median 3154
+zones of basin cells: {0: 904, 1: 9, 2: 279, 3: 832, 4: 4310, 6: 385, 7: 440, 9: 252}
+L alone: basins over 25 km2 touching the belt 133
+region3200_s4242_c0 basins 292 cells 12441 share of basin cells with E<0: 0.09, E<=10: 0.22, E>200: 0.58
+basin max depth m: median 118 p90 273; basin E min median 1453, E max median 1642
+zones of basin cells: {0: 1251, 1: 20, 2: 2008, 3: 4366, 4: 3168, 6: 1195, 9: 433}
+L alone: basins over 25 km2 touching the belt 275

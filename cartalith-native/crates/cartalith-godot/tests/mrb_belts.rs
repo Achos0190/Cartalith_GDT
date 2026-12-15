@@ -489,8 +489,34 @@ fn measure_multi_ridge_belts() {
                     // CB-2's bars: the envelope `E` in metres as the engine joined it (`cartalith_engine::belt_envelope`;
                     // absent without the causal switch or where no belt was drawn), and each margin as drawn (bar CB-C2
                     // (a): convergence against crest; bar CB-C4 (b): the summit and `L_s` per pair).
-                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, .. }) = cartalith_engine::belt_envelope(&p) {
+                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front }) = cartalith_engine::belt_envelope(&p) {
                         std::fs::write(dir.join(format!("{stem}.env.f32")), f32s(&env)).expect("dump envelope");
+                        // CB-5's second prototype (study section 11.8, "Harness dump"): the levelled ground `L`
+                        // (`BeltEnvelope::ground`) as `<stem>.ground.f32`, and stage 3's surface `S3` exactly as the
+                        // engine joins it (`belt::join_envelope` over the same inputs, with `belt_zone_map`'s zones)
+                        // as `<stem>.s3.f32`, both in metres above the sea through the sidecar's `sea` and `mpu`, the
+                        // conversion `.height.f32` is read with, so Python no longer low-passes CB-4's finished world.
+                        // The margin lines go to `<stem>.lines.json`: `MarginLine` carries no points or strike, so
+                        // what it holds is written, with the sea `L` was levelled against (`env_sea`, field units).
+                        // Measurement only: nothing here feeds generation.
+                        let mpu = p.peak_m / (1.0 - ws.sea_level);
+                        let to_m = |v: &[f32]| v.iter().map(|&g| ((f64::from(g) - ws.sea_level) * mpu) as f32).collect::<Vec<f32>>();
+                        std::fs::write(dir.join(format!("{stem}.ground.f32")), f32s(&to_m(&ground))).expect("dump ground");
+                        if let Some(z) = cartalith_engine::belt_zone_map(&p) {
+                            let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env, &z, 1.0 - p.world_structure.continentality, p.peak_m);
+                            std::fs::write(dir.join(format!("{stem}.s3.f32")), f32s(&to_m(&s3))).expect("dump S3");
+                        }
+                        let ls: Vec<String> = lines
+                            .iter()
+                            .map(|l| {
+                                format!(
+                                    "{{\"pair\":[{},{}],\"upper\":{},\"v_cm\":{},\"length_km\":{},\"summit_m\":{},\"crest_m\":{},\"mean_crest_m\":{},\"cells\":{}}}",
+                                    l.pair.0, l.pair.1, l.upper, l.v_cm, l.length_km, l.summit_m, l.crest_m, l.mean_crest_m, l.cells
+                                )
+                            })
+                            .collect();
+                        let lj = format!("{{\"env_sea\":{env_sea},\"sea\":{},\"mpu\":{mpu},\"front\":{front},\"lines\":[{}]}}", ws.sea_level, ls.join(","));
+                        std::fs::write(dir.join(format!("{stem}.lines.json")), lj).expect("dump margin lines");
                         for l in &lines {
                             println!(
                                 "MRB {tag} s{seed} {arm}: margin {}-{} upper {}: v {:.3} cm/yr, L_s {:.1} km, summit {:.1} m, crest {:.1} m, mean crest {:.1} m, {} cells",

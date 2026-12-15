@@ -1527,8 +1527,23 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
 - **Section 11 revised for it (2026-12-15, docs only).** Pinned floors as km vectors at a capped depth, no tilt,
   strips drained along strike by staggered whalebacks (CB-R3 read at CB-6; CB-5 judged on CB-R3a delivery and
   CB-R3b own-course share; no trunk under two cells); not yet run. Owner decision O7 (section 11.9) is not adopted.
-- **Next.** The revised prototype run (section 11.8, "the next prototype run", with a proposed `S3` harness dump),
-  then CB-5 (trunk rivers) in Rust only if it passes. For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against the stamp;
+- **CB-5's revised prototype re-run (section 11.8's "next prototype run"), 2026-12-15: no-go on every criterion.**
+  No app or engine code changed. `mrb_belts` (test code) now dumps `.ground.f32` (`L`), `.s3.f32` (stage 3 as
+  `belt::join_envelope` forms it) and `.lines.json` (`MarginLine`, which carries no points or strike) beside `.env.f32`.
+  The prototype is `cartalith-native/docs/evidence/causal-belts-cb5-proto2-2026-12-15/` (`cb5_proto2.py`); it ran on
+  `c0` dumps of 3 200 km seeds 12345, 31337 and 4242, 1 600 km seeds 12345 and 31337, and planet seed 12345. Its
+  courses are smoothed km polylines with curvature noise; its floors are capped at 1/8, 1/4 or 1/2 of the fold
+  amplitude, with no sides and no tilt; its structure arms are `rand`, `stag` and `stag_fall`; it routes by plain D8.
+  - At 3 200 km: CB-R3 is 0.07/0.25/0.00 (`stag_c2`); CB-R3a at most 0.69; CB-R3b at most 0.28; CB-R4 202-588 basins;
+    CB-R5 21-29 straight runs over 20 km. CB-R6's cap is broken on 26-68 trunks a world. The RMS move where `E` is 0
+    is under 1 m.
+  - The planet keeps no trunk: all 715 corridors are under two cells.
+  - **The engine's `S3` alone holds 148/194/292 closed basins in the belt** (61/133/275 in `L` alone). The first run's
+    low-passed stand-in held 1/14/9, so it hid this.
+  - Diagnostics on filled `S3`: staggered relays cut the basins to 109/89/1 (random relays 276/335/526). The first
+    run's corridor hold lifts delivery from 0.57/0.68/0.37 to 0.80/0.86/0.81. Neither reaches its bar.
+- **Next.** CB-5's Rust does not start. The owner is asked (`OUTSTANDING_WORK.md`, owner questions) whether to make
+  stage 3 drainable first, whether to keep a held corridor at stage 4, and O7. For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against the stamp;
   the fold-train washboard is the open point).
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
