@@ -234,6 +234,43 @@ pub const CULMINATION_DEPTH: f64 = 0.69;
 /// Seed salt of the culmination noise. An arbitrary constant.
 const CULMINATION_SALT: i32 = 0x2c1b;
 
+// ---- CB-4b: island arcs on small maps (owner Ruling KR; study section 11.3) ----
+
+/// **Where along the arc an island stands is a value noise of this wavelength** (planet km), CB-4b. Volcanic centres of
+/// an arc stand about 50 km apart along the Alaska Peninsula (the Alaska Science Forum's note on volcano spacing, citing
+/// Ten Brink 1991, *Geology*: spacing "fairly uniform" and not set by the plate's rigidity) and 35 km on the Honshu arc
+/// (2.8 volcanoes per 100 km, arXiv 2310.19326, my arithmetic). Islands are fewer than centres: where the noise is
+/// high enough for the edifice to clear the sea ([`ARC_ISLE_BAND`]) an island stands about one wavelength long, with
+/// about one wavelength of strait to the next. Labelled judgement at 45 km, checked on the sheets and in
+/// `causal-belts-arc-cores-2026-12-15/` against the Aleutians (a 1 740 km arc, NOAA; passes under 20 km wide in the
+/// east and 80 km at Amchitka Pass, NOAA's pass study; about 14 large islands, recalled, not checked).
+pub const ARC_ISLE_KM: f64 = 45.0;
+/// The value-noise band (smoothstep) over which an arc's volcanic edifice grows from [`ARC_ISLE_GAIN`]'s low end to its
+/// high end, so a strait deepens and an island rises over a few km, not as a step. Labelled judgement: the first
+/// build's (0.45, 0.75) with a gain to 1.55 and a 1 000 m shelf left 0-5 islets on 800 km seeds 1 and 2; this band
+/// stands the edifice over the sea along roughly a third of the arc.
+pub const ARC_ISLE_BAND: (f64, f64) = (0.35, 0.60);
+/// The edifice's height over the fold-free envelope `E`, as a multiple of it, where the noise is low (a drowned ridge
+/// between two islands) and where it is high. Aleutian cones stand 1-2.9 km (Shishaldin 2 857 m, Makushin 2 036 m, recalled)
+/// and the envelope is the arc's mean crest (0.57 of the summit, 1 140 m at the front tier), so the peaks stand above it.
+/// Labelled judgement: 2.2 puts the highest islands near 2 km (the sheets' peaks read 1-2.2 km).
+pub const ARC_ISLE_GAIN: (f64, f64) = (0.25, 2.2);
+/// The depth of the arc shelf's top under the sea, metres: arc crust is thickened (20-35 km against 7 km of ocean
+/// crust, recalled), so a volcanic ridge stands on a shelf far above the abyssal plain, and the passes between islands
+/// run 76-1 800 m deep at Amchitka Pass and under 100 m on the eastern sills (NOAA, "Size of Alaska's Western Aleutian
+/// Island Passes", 2021). Labelled judgement at 600 m, inside that range. It is measured from the sea, not from the
+/// floor `under` reads: the port's abyssal floor under an arc is 6-13 km down in the field's metres (the cause, README).
+pub const ARC_SHELF_M: f64 = 600.0;
+/// The envelope height, metres, at which the shelf has risen to its full height under the arc (smoothstep from 0): the
+/// shelf follows the arc's own cross-section and fades out with the crest at the arc's ends. Labelled judgement: the
+/// front tier's mean crest (`SUMMIT_CREST_SHARE` of `PEAK_BASE_M`, 1 140 m).
+pub const ARC_SHELF_REF_M: f64 = 1000.0;
+/// The ocean-continent share above which a cell belongs to an arc (below it the margin is a collision or a blend of the
+/// two, which grows no volcanic edifice). Labelled judgement.
+pub const ARC_OC_MIN: f64 = 0.5;
+/// Seed salt of the island noise. An arbitrary constant.
+const ARC_ISLE_SALT: i32 = 0x51de;
+
 /// **What the causal envelope reads beyond BR-2's inputs** (CB-2, `tect.belt_causal`; owner Rulings KK and KM). With it,
 /// each margin's crest is its own (no map-wide normalisation), lowered to fit [`SECTION_MAX_KM`] and a third of its
 /// planet length, varied along strike ([`CULMINATION_KM`]), and plunged at its ends and where it runs out to sea.
@@ -255,6 +292,8 @@ pub struct Causal<'a> {
     /// the margin really does) and, through [`section`], the narrowest core and no plateau. Everything else is the full
     /// tier's: the margin's own length bound, culmination, ends and coast plunge, in km. False on the planet and on every
     /// window the gate opens, where the margin is drawn whole. Must never read the window: only the choice of tier does.
+    /// CB-4b (Ruling KR): the front tier also draws ocean-ocean margins ([`btype::ARC_OO`]) as arcs and gives every arc
+    /// an island chain ([`Arcs`]); the full tier is unchanged.
     pub front: bool,
 }
 
@@ -486,6 +525,25 @@ pub struct Belt {
     pub t_scale: f64,
     /// CB-2: each margin as drawn ([`MarginLine`]); empty without [`BeltInputs::causal`].
     pub lines: Vec<MarginLine>,
+    /// CB-4b: the island arcs' volcanic edifices ([`Arcs`]); empty unless [`Causal::front`]: the full tier and the
+    /// switch-off belt carry none.
+    pub arc: Arcs,
+}
+
+/// **The island arcs of one belt** (CB-4b), per cell, both empty off the front tier. An arc cell is one whose margin
+/// section is mostly ocean-continent ([`ARC_OC_MIN`]); on every other cell `top_m` is `NAN` (a sentinel for "not an arc":
+/// no number is a plausible stand-in) and `weight` is 0. Only arc cells can grow an island in [`join_envelope`], so a
+/// collision, or a continental margin whose section is a blend, sprouts none.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Arcs {
+    /// The top of the volcanic edifice standing on the arc's shelf, metres above the sea: the fold-free envelope `E` times
+    /// the island noise's edifice factor ([`arc_isle_factor`]), less the shelf's depth ([`ARC_SHELF_M`]); negative where the
+    /// noise is low (a pass between two islands) and positive where an island stands.
+    pub top_m: Vec<f32>,
+    /// How far the sea floor has risen onto the arc's shelf here, 0 to 1: a smoothstep of the fold-free `E` from half of
+    /// [`ARC_SHELF_REF_M`] to all of it, so the shelf is as wide as the arc's own flank and fades out with the crest at
+    /// the arc's ends.
+    pub weight: Vec<f32>,
 }
 
 /// One margin point's cross-section, everything in km and metres.
@@ -870,11 +928,14 @@ struct Margin {
 /// Must never: depend on anything but `inp` (the gate and the belt must see one set of margins).
 fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
     let (gw, n) = (inp.gw, inp.gw * inp.gh);
+    // CB-4b: the front tier draws an island arc (ocean-ocean convergence, `btype::ARC_OO`) as the arc it is, and a
+    // continental arc that runs on into one does not end there ([`Causal::front`]).
+    let island_arcs = inp.causal.is_some_and(|c| c.front);
     // Margin cells by plate pair, in index order (a BTreeMap, so the pairs run in one order on every run).
     let mut pairs: BTreeMap<(u16, u16), Vec<(usize, u16)>> = BTreeMap::new();
     for i in 0..n {
         let t = inp.boundary_type[i];
-        if t != btype::COLLISION && t != btype::SUBDUCTION_OC {
+        if t != btype::COLLISION && t != btype::SUBDUCTION_OC && !(island_arcs && t == btype::ARC_OO) {
             continue;
         }
         if let Some(b) = other_plate(i, inp) {
@@ -900,7 +961,8 @@ fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
             }
             if let Some(b) = other_plate(i, inp) {
                 let a = inp.plate_id[i];
-                pools.entry((a.min(b), a.max(b))).or_default().push((i, t == btype::COLLISION || t == btype::SUBDUCTION_OC));
+                let margin = t == btype::COLLISION || t == btype::SUBDUCTION_OC || (island_arcs && t == btype::ARC_OO);
+                pools.entry((a.min(b), a.max(b))).or_default().push((i, margin));
             }
         }
     }
@@ -942,7 +1004,13 @@ fn margins(inp: &BeltInputs) -> (Vec<Margin>, f64) {
             .iter()
             .map(|&(i, other)| {
                 let cont = if inp.crust[i] >= 0.0 { inp.plate_id[i] } else { other };
-                f64::from(u8::from(inp.boundary_type[i] == btype::SUBDUCTION_OC && cont == upper))
+                let arc = match inp.boundary_type[i] {
+                    btype::SUBDUCTION_OC => cont == upper,
+                    // An island arc is all arc: no continent, so no collision share to blend with.
+                    btype::ARC_OO => island_arcs,
+                    _ => false,
+                };
+                f64::from(u8::from(arc))
             })
             .collect();
         let oc = smooth_along_margin(&ids, &oc_raw, inp);
@@ -993,6 +1061,9 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
     // BR-3: the fold field (metres) of the margin that won each cell, laid over the uplift after its smoothing blur
     // (which would erase a 5-12 km fold); empty with the folds off.
     let mut folds = if inp.folds { vec![0f32; n] } else { Vec::new() };
+    // CB-4b: the ocean-continent share of the margin section that won each cell (front tier only), for the arc.
+    let arcs = inp.causal.is_some_and(|c| c.front);
+    let mut oc_at = if arcs { vec![0f32; n] } else { Vec::new() };
     let (margins, t_scale) = margins(inp);
     let mut lines = Vec::new();
     for Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta, line } in margins {
@@ -1050,7 +1121,7 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
             Vec::new()
         };
 
-        let rows: Vec<(usize, Vec<(usize, f32, u8, f32)>)> = (0..bh)
+        let rows: Vec<(usize, Vec<(usize, f32, u8, f32, f32)>)> = (0..bh)
             .into_par_iter()
             .map(|ry| {
                 let mut out = Vec::new();
@@ -1131,18 +1202,21 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                     } else {
                         0.0
                     };
-                    out.push((i, (h * t_scale) as f32, z, fold as f32));
+                    out.push((i, (h * t_scale) as f32, z, fold as f32, s.oc as f32));
                 }
                 (ry, out)
             })
             .collect();
         for (_, out) in rows {
-            for (i, v, z, f) in out {
+            for (i, v, z, f, oc) in out {
                 if (v as f64).abs() > (uplift[i] as f64).abs() {
                     uplift[i] = v;
                     zones[i] = z;
                     if inp.folds {
                         folds[i] = f;
+                    }
+                    if arcs {
+                        oc_at[i] = oc;
                     }
                 }
             }
@@ -1156,7 +1230,41 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
             *u += (f64::from(f) * t_scale) as f32;
         }
     }
-    Belt { uplift, zone: zones, fold: folds, t_scale, lines }
+    let arc = if arcs { arc_field(&zones, &oc_at, &uplift, &folds, t_scale, inp) } else { Arcs::default() };
+    Belt { uplift, zone: zones, fold: folds, t_scale, lines, arc }
+}
+
+/// **The island noise at planet km `(xk, yk)`** (CB-4b), in `[0, 1]`: bilinear value noise of wavelength
+/// [`ARC_ISLE_KM`], read in planet km so one place has one value in every window (bar CB-C4). Two lattices beat
+/// (`n(L)` and `n(2.7 L)`, 2:1) so neither the islands' lengths nor their gaps are one number.
+fn arc_isle_noise(xk: f64, yk: f64, seed: i32) -> f64 {
+    let s = seed ^ ARC_ISLE_SALT;
+    (2.0 * vnoise(xk / ARC_ISLE_KM, yk / ARC_ISLE_KM, s) + vnoise(xk / (2.7 * ARC_ISLE_KM), yk / (2.7 * ARC_ISLE_KM), s ^ 0x1f)) / 3.0
+}
+
+/// **The edifice factor of an arc cell** (CB-4b): [`ARC_ISLE_GAIN`]'s two ends over [`ARC_ISLE_BAND`] of the island noise.
+/// Where it is low the arc is a drowned ridge on its shelf (a pass); where high a volcano stands over the sea. Must never
+/// leave `ARC_ISLE_GAIN`'s range.
+fn arc_isle_factor(noise: f64) -> f64 {
+    ARC_ISLE_GAIN.0 + (ARC_ISLE_GAIN.1 - ARC_ISLE_GAIN.0) * smoothstep(ARC_ISLE_BAND.0, ARC_ISLE_BAND.1, noise)
+}
+
+/// **[`Belt::arc`]**: for each cell the belt drew whose margin section is mostly ocean-continent ([`ARC_OC_MIN`]), the
+/// edifice's top and the shelf weight ([`Arcs`]), from the envelope **without its folds** (`uplift` over `t_scale` less
+/// `folds`, metres): a fold train is a thrust belt's, and on a volcanic arc it ran washboard stripes across the sea and
+/// the islands (the first build, seeds 1 and 2 at 800 km). Read in planet km. Must never mark a cell no belt reaches.
+fn arc_field(zones: &[u8], oc_at: &[f32], uplift: &[f32], folds: &[f32], t_scale: f64, inp: &BeltInputs) -> Arcs {
+    let cell = |i: usize| -> (f32, f32) {
+        if zones[i] == zone::NONE || f64::from(oc_at[i]) <= ARC_OC_MIN || t_scale <= 0.0 {
+            return (f32::NAN, 0.0);
+        }
+        let e = f64::from(uplift[i]) / t_scale - folds.get(i).map_or(0.0, |&f| f64::from(f));
+        let (xk, yk) = inp.frame.km(i % inp.gw, i / inp.gw);
+        let a = arc_isle_factor(arc_isle_noise(xk, yk, inp.seed));
+        ((e * a - ARC_SHELF_M) as f32, smoothstep(0.5 * ARC_SHELF_REF_M, ARC_SHELF_REF_M, e) as f32)
+    };
+    let (top_m, weight) = (0..zones.len()).into_par_iter().map(cell).unzip();
+    Arcs { top_m, weight }
 }
 
 /// The window width, km, from which a map always draws its belts (owner Ruling KF, 2026-12-13: *"3200 km + planet
@@ -1400,6 +1508,18 @@ fn norm_map(raw0: &[f32]) -> (f64, f64) {
     (mn, if mx - mn == 0.0 { 1.0 } else { mx - mn })
 }
 
+/// **Whether [`ground_field`] and [`join_envelope`] read a cell as ground** (the wall fix, owner Ruling KR's related
+/// finding): a cell on land in `S0` (`h0` at or over the coast), or the belt's core under `S0`'s sea whose ground with the
+/// stamps taken off (`under`) stands at or over the coast. The second kind is a cell `S0` sank under the sea only by a
+/// stamp (a rift's or a trench's) that the belt replaces; the old coast ran through the core there. It is read as the
+/// land it is, at the stamped field's scale and levelled with the rest ([`ground_field`], the engine's `level_land`),
+/// so no step stands in the core where the coast ran: the 3 200 km 12345 core held a wall a median 736 m high between
+/// these cells (read unlevelled, `S0`'s scale) and their levelled neighbours (measured 2026-12-15, README section 7).
+/// Must never read a cell outside the core as ground, or one whose `under` is under the coast (an arc offshore).
+fn on_ground(h0: f32, under: f32, z: u8, coast: f64) -> bool {
+    f64::from(h0) >= coast || (z == zone::CORE && f64::from(under) >= coast)
+}
+
 /// **The ground under a causal belt, before the envelope joins it, and the sea level it is levelled against** (CB-3 and
 /// CB-3b, under `tect.belt_causal`; owner Rulings KK item 2, KM O6 and KP (b); `MOUNTAIN_BELT_REALISM_STUDY.md` section
 /// 11.1, stage 3, steps 1 and 2). `raw0` is `compute_height`'s field without the belt (`S0`), `under` the same with the
@@ -1435,8 +1555,8 @@ fn norm_map(raw0: &[f32]) -> (f64, f64) {
 /// # Panics
 /// If the fields differ in length or are empty.
 #[must_use]
-pub fn ground_field(raw0: &[f32], under: &[f32], sea_share: f64, top: f32) -> (Vec<f32>, f64) {
-    assert!(under.len() == raw0.len() && !raw0.is_empty(), "ground_field: fields of {} and {} cells", raw0.len(), under.len());
+pub fn ground_field(raw0: &[f32], under: &[f32], zone: &[u8], sea_share: f64, top: f32) -> (Vec<f32>, f64) {
+    assert!(under.len() == raw0.len() && zone.len() == raw0.len() && !raw0.is_empty(), "ground_field: fields of {}, {} and {} cells", raw0.len(), under.len(), zone.len());
     let (coast, c0) = coast_level(raw0, sea_share);
     // The stamped field's height above the coast, never less than `S0`'s own (the ground is never stretched past it).
     let own_top = raw0.iter().copied().fold(f32::NEG_INFINITY, f32::max);
@@ -1444,8 +1564,8 @@ pub fn ground_field(raw0: &[f32], under: &[f32], sea_share: f64, top: f32) -> (V
     let span = if span > 0.0 { span } else { 1.0 };
     let at_scale = |v: f32| c0 + (1.0 - c0) * (f64::from(v) - coast) / span;
     let mut ground = crate::normalize_field(raw0);
-    ground.par_iter_mut().zip(raw0).zip(under).for_each(|((g, &h0), &u)| {
-        if f64::from(h0) >= coast {
+    ground.par_iter_mut().zip(raw0).zip(under).zip(zone).for_each(|(((g, &h0), &u), &z)| {
+        if on_ground(h0, u, z, coast) {
             *g = at_scale(u).max(c0 + f64::from(COAST_FLOOR_SHARE) * (at_scale(h0) - c0)) as f32;
         }
     });
@@ -1460,23 +1580,28 @@ pub fn ground_field(raw0: &[f32], under: &[f32], sea_share: f64, top: f32) -> (V
 ///
 /// The field is `normalize_field(raw0)`, and each cell on land in `S0` takes `ground` with `env_m` on top in the field's
 /// metres (`(1 - c0) / peak_m` field units a metre, `c0` the coast's level: the scale the finished world reads its
-/// heights at, `(v - sea) / (1 - sea) * peak_m`), floored at [`COAST_FLOOR_SHARE`] of the ground's height above the
+/// heights at, `(v - sea) / (1 - sea) * peak_m`; "on land" is [`on_ground`]'s), floored at [`COAST_FLOOR_SHARE`] of the ground's height above the
 /// coast, so a foreland basin (a negative `env_m`) cannot take land into the sea. A cell under the sea in `S0` keeps
 /// its value, unless it is the belt's core and the crest, on `under`, carries it above the coast (study section 11.1:
 /// "a cell under the sea in `S0` keeps its height unless the crest itself stands above the sea there"); section 11.4's
 /// islands where a plunging crest still stands above the sea.
 ///
+/// **CB-4b (owner Ruling KR), the island arc**: at the front tier a sea cell on a drawn ocean-ocean or ocean-continent
+/// arc ([`Arcs`], from [`build_belt`]) also rises, from its floor toward the arc's edifice top on the arc's shelf, by the
+/// arc's weight: the stretches where the island noise ([`arc_isle_noise`]) is high stand above the coast as islands, the
+/// rest stays a drowned shelf. `arc` is empty (the default) at every other tier, so nothing else moves.
+///
 /// Why: in `compute_height` the belt's metres are orogeny units, and `normalize_field` divides them by the map's own
 /// range; added after it, a metre of the envelope is a metre on the map, whatever the map's size (Ruling KK). Added on
 /// the levelled ground, the belt's heights never pass through the per-map levelling (CB-3).
 ///
-/// Must never: move a cell other than the core across the coast's level, or give a sea cell other than an emerging
-/// core any value but its belt-free one.
+/// Must never: move a cell other than the core or an arc's across the coast's level, or give a sea cell other than an
+/// emerging core or an arc any value but its belt-free one.
 ///
 /// # Panics
 /// If the fields differ in length or are empty.
 #[must_use]
-pub fn join_envelope(raw0: &[f32], under: &[f32], ground: &[f32], env_m: &[f32], zone: &[u8], sea_share: f64, peak_m: f64) -> Vec<f32> {
+pub fn join_envelope(raw0: &[f32], under: &[f32], ground: &[f32], env_m: &[f32], zone: &[u8], arc: &Arcs, sea_share: f64, peak_m: f64) -> Vec<f32> {
     assert!(
         env_m.len() == raw0.len() && under.len() == raw0.len() && ground.len() == raw0.len() && zone.len() == raw0.len() && !raw0.is_empty(),
         "join_envelope: fields of {}, {}, {}, {} and {} cells",
@@ -1490,15 +1615,26 @@ pub fn join_envelope(raw0: &[f32], under: &[f32], ground: &[f32], env_m: &[f32],
     let per_m = (1.0 - c0) / peak_m.max(1.0);
     let (mn, range) = norm_map(raw0);
     let mut field = crate::normalize_field(raw0);
-    field.par_iter_mut().zip(raw0).zip(under).zip(ground).zip(env_m).zip(zone).for_each(|(((((f, &h0), &u), &g), &e), &z)| {
-        let e = f64::from(e) * per_m;
-        if f64::from(h0) >= coast {
+    field.par_iter_mut().enumerate().zip(raw0).zip(under).zip(ground).zip(env_m).zip(zone).for_each(|((((((i, f), &h0), &u), &g), &e_m), &z)| {
+        let e = f64::from(e_m) * per_m;
+        if on_ground(h0, u, z, coast) {
             let g = f64::from(g);
             *f = (g + e).max(c0 + f64::from(COAST_FLOOR_SHARE) * (g - c0)) as f32;
         } else {
             let v = (f64::from(u) - mn) / range + e;
             if z == zone::CORE && v > c0 {
                 *f = v as f32;
+            }
+            // CB-4b: an arc's volcanic edifice stands on its shelf (not on the abyssal floor `under` reads), so the
+            // islands rise where the island noise is high and a pass stays drowned where it is low.
+            if let Some(&top_m) = arc.top_m.get(i).filter(|a| a.is_finite()) {
+                // The sea floor rises onto the arc's shelf by `weight` of the way to the edifice's top; a cell off the
+                // arc keeps its floor.
+                let (cur, t) = (f64::from(*f), f64::from(arc.weight[i]));
+                let top = c0 + f64::from(top_m) * per_m;
+                if t > 0.0 && top > cur {
+                    *f = (cur + t * (top - cur)) as f32;
+                }
             }
         }
     });
@@ -2301,6 +2437,195 @@ mod tests {
         }
     }
 
+
+    // ---- CB-4b: island arcs on small maps (owner Ruling KR) ----
+
+    /// [`build_belt`] over [`long_margin`]'s fixture at a tier, for CB-4b's tests: `crust` per cell, `folds` the BR-3
+    /// switch.
+    fn arc_belt(bt: &[u8], crust: &[f32], front: bool, folds: bool) -> Belt {
+        let (id, plates, _) = long_margin(btype::COLLISION, 120);
+        let (gw, gh) = (80usize, 120usize);
+        let stress = vec![0.5f32; gw * gh];
+        let sea = vec![false; gw * gh];
+        let on = crate::planet_window::PairOnPlanet { length_km: 6000.0, junctions_km: Vec::new() };
+        let pairs: crate::planet_window::PlanetMargins = [((0u16, 1u16), on)].into_iter().collect();
+        build_belt(&BeltInputs {
+            gw,
+            gh,
+            world: false,
+            frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+            seed: 12345,
+            plate_id: &id,
+            plates: &plates,
+            vel: 2.0,
+            cm_per_unit: 2.0,
+            crust,
+            boundary_type: bt,
+            stress: &stress,
+            peak_m: 6000.0,
+            trench_k: 1.0,
+            folds,
+            causal: Some(Causal { summit: |_, _| 3000.0, pairs: &pairs, sea: &sea, front }),
+        })
+    }
+
+    /// Protects: CB-4b's arcs belong to the front tier and to margins that are arcs. An ocean-ocean margin (the fixture's
+    /// rows 0-119 as `ARC_OO`) at the front tier carries arc cells (a finite `top_m`, a weight between 0 and 1, the
+    /// weight 1 where the envelope reaches the shelf's reference height); the same margin at the full tier carries
+    /// none (empty `Arcs`); a collision at the front tier carries none (every `top_m` `NAN`, every weight 0).
+    /// MUTATIONS: `let arcs = inp.causal.is_some_and(|c| c.front);` as `let arcs = inp.causal.is_some();` (the full tier
+    /// grows arcs); `f64::from(oc_at[i]) <= ARC_OC_MIN` as `false` (a collision grows them).
+    #[test]
+    fn only_an_arc_at_the_front_tier_carries_an_island_arc() {
+        let crust: Vec<f32> = (0..80 * 120).map(|i| if i % 80 >= 40 { 0.8 } else { -0.5 }).collect();
+        let (_, _, oo) = long_margin(btype::ARC_OO, 120);
+        let front = arc_belt(&oo, &crust, true, false);
+        let finite: Vec<usize> = (0..front.arc.top_m.len()).filter(|&i| front.arc.top_m[i].is_finite()).collect();
+        assert!(finite.len() > 1000, "an island arc draws arc cells: {}", finite.len());
+        assert!(front.arc.weight.iter().all(|w| (0.0..=1.0).contains(w)));
+        assert!(finite.iter().any(|&i| front.arc.weight[i] > 0.999), "the shelf reaches its full height under the crest");
+        assert!(front.arc.top_m.iter().zip(&front.arc.weight).all(|(t, &w)| t.is_finite() || w == 0.0), "NaN cells weigh nothing");
+        assert_eq!(arc_belt(&oo, &crust, false, false).arc, Arcs::default(), "the full tier draws no island arc");
+        let (_, _, col) = long_margin(btype::COLLISION, 120);
+        let crust0 = vec![0.8f32; 80 * 120];
+        let coll = arc_belt(&col, &crust0, true, false);
+        assert!(coll.arc.top_m.iter().all(|t| t.is_nan()) && coll.arc.weight.iter().all(|&w| w == 0.0), "a collision sprouts none");
+    }
+
+    /// Protects: an island arc is read from the envelope without its folds. A fold train is a thrust belt's: laid on a
+    /// volcanic arc it ran washboard stripes across the sea and the islands (800 km seeds 1 and 2, the first build).
+    /// [`arc_field`] on a 10 x 10 window with `E` 1 100 m under the folds, folds of +-400 m on alternate cells and the
+    /// uplift carrying both: every cell's `top_m` is the same as with no folds, and the shelf weight too. MUTATION: `-
+    /// folds.get(i).map_or(0.0, |&f| f64::from(f))` dropped from `arc_field`.
+    #[test]
+    fn an_island_arc_does_not_read_the_fold_field() {
+        let (gw, gh, t_scale) = (10usize, 10usize, 0.01f64);
+        let (zones, oc) = (vec![zone::CORE; gw * gh], vec![1.0f32; gw * gh]);
+        let folds: Vec<f32> = (0..gw * gh).map(|i| if i % 2 == 0 { 400.0 } else { -400.0 }).collect();
+        let with_folds: Vec<f32> = folds.iter().map(|&f| ((1100.0 + f64::from(f)) * t_scale) as f32).collect();
+        let bare: Vec<f32> = vec![(1100.0 * t_scale) as f32; gw * gh];
+        let inp = BeltInputs {
+            gw,
+            gh,
+            world: false,
+            frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+            seed: 12345,
+            plate_id: &[],
+            plates: &[],
+            vel: 2.0,
+            cm_per_unit: 2.0,
+            crust: &[],
+            boundary_type: &[],
+            stress: &[],
+            peak_m: 6000.0,
+            trench_k: 1.0,
+            folds: true,
+            causal: None,
+        };
+        let (a, b) = (arc_field(&zones, &oc, &with_folds, &folds, t_scale, &inp), arc_field(&zones, &oc, &bare, &[], t_scale, &inp));
+        let worst = a.top_m.iter().zip(&b.top_m).map(|(x, y)| (x - y).abs()).fold(0.0f32, f32::max);
+        assert!(worst < 0.5, "the folds reach the arc: {worst} m");
+        assert_eq!(a.weight, b.weight);
+        assert!(a.top_m.iter().any(|&t| t != a.top_m[0]), "the island noise varies the edifice over the window");
+    }
+
+    /// Protects: the front tier draws an island arc as an arc and does not end a continental arc where it runs into
+    /// one (the Alaska Peninsula runs on into the Aleutians). The fixture's ocean-continent margin turns to an island arc
+    /// at row 60: at the full tier only rows 0-59 are margin cells and the crest plunges toward row 60 (the existing
+    /// test); at the front tier all 120 rows are, and a row on each side of the change, away from the map's ends, stands
+    /// at the same crest over its culmination. MUTATIONS: `|| (island_arcs && t == btype::ARC_OO)` dropped from the
+    /// `pools` flag (the crest plunges toward row 60); `&& !(island_arcs && t == btype::ARC_OO)` dropped from the
+    /// `pairs` filter (only 60 rows); `btype::ARC_OO => island_arcs,` in `oc_raw` as `=> false` (an island arc blended
+    /// toward a collision: `oc` 0).
+    #[test]
+    fn a_continental_arc_runs_on_into_an_island_arc_at_the_front_tier() {
+        let (id, plates, bt) = long_margin(btype::SUBDUCTION_OC, 60);
+        let crust: Vec<f32> = (0..80 * 120).map(|i| if i % 80 >= 40 { 0.8 } else { -0.5 }).collect();
+        let sea = vec![false; 80 * 120];
+        let on = || crate::planet_window::PairOnPlanet { length_km: 9000.0, junctions_km: Vec::new() };
+        let (full, _, _) = causal_crests_at(&bt, &id, &plates, &crust, |_, _| 3000.0, on(), &sea, 6000.0, false);
+        let (front, secs, _) = causal_crests_at(&bt, &id, &plates, &crust, |_, _| 3000.0, on(), &sea, 6000.0, true);
+        assert_eq!((full.len(), front.len()), (60, 120), "the island-arc rows are margin cells at the front tier only");
+        // The margin's cells are columns 39 and 40 of every row, in index order: an island arc is all arc (`oc` 1).
+        assert!(secs[2 * 100].oc > 0.99 && secs[2 * 100 + 1].oc > 0.99, "row 100 is an island arc: oc {}", secs[2 * 100].oc);
+        let share = |y: usize| {
+            let (xk, yk) = km39(y);
+            front[y] / culmination(xk, yk, 12345)
+        };
+        for y in [20usize, 55, 59, 64, 100] {
+            assert!((share(y) - share(30)).abs() < 1e-6 * share(30), "row {y}: {} against {}", share(y), share(30));
+        }
+    }
+
+    /// Protects: [`join_envelope`]'s arcs. Ten cells, the lowest five sea (`raw0` as the join test above, the coast 0.5,
+    /// `c0` 5/9, a metre `(4/9) / 4 000` field units): an arc cell's floor rises by its `weight` of the way to the edifice's
+    /// top, measured from the sea and not from the floor (cell 0, a floor far under the shelf: top 400 m, weight 1, stands
+    /// at `c0` + 400 m; cell 1, a pass: top -300 m, weight 1, stands at `c0` - 300 m, still a sea; cell 2, weight 0.5,
+    /// halfway between its floor and its top); a cell with no arc (`NAN`, cell 3) keeps its floor; and the arc never sinks a
+    /// floor that stands higher than its shelf (cell 4, a floor just under the coast, top 3 000 m down). MUTATIONS: `top >
+    /// cur` as `true` sinks cell 4; `cur + t * (top - cur)` as `top` drops the weight (cell 2); `c0 + f64::from(top_m) * per_m` as
+    /// `f64::from(top_m) * per_m` reads the top from the floor's zero (cells 0 and 1).
+    #[test]
+    fn an_arc_rises_from_its_shelf_not_from_the_abyssal_floor() {
+        let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
+        let z = [zone::NONE; 10];
+        let env = [0.0f32; 10];
+        let mut arc = Arcs { top_m: vec![f32::NAN; 10], weight: vec![0.0; 10] };
+        for (i, top, w) in [(0, 400.0, 1.0), (1, -300.0, 1.0), (2, 400.0, 0.5), (4, -3000.0, 1.0)] {
+            arc.top_m[i] = top;
+            arc.weight[i] = w;
+        }
+        let plain = join_envelope(&raw0, &raw0, &ground_field(&raw0, &raw0, &z, 0.5, raw0[9]).0, &env, &z, &Arcs::default(), 0.5, 4000.0);
+        let f = join_envelope(&raw0, &raw0, &ground_field(&raw0, &raw0, &z, 0.5, raw0[9]).0, &env, &z, &arc, 0.5, 4000.0);
+        let mx = f64::from(raw0[9]);
+        let (c0, per_m) = (f64::from(raw0[5]) / mx, (1.0 - f64::from(raw0[5]) / mx) / 4000.0);
+        let close = |i: usize, want: f64| assert!((f64::from(f[i]) - want).abs() < 1e-6, "cell {i}: {} against {want}", f[i]);
+        close(0, c0 + 400.0 * per_m);
+        close(1, c0 - 300.0 * per_m);
+        close(2, f64::from(plain[2]) + 0.5 * (c0 + 400.0 * per_m - f64::from(plain[2])));
+        assert_eq!(f[3], plain[3], "a cell with no arc keeps its floor");
+        assert_eq!(f[4], plain[4], "a floor above its shelf is not sunk");
+        assert!(f64::from(f[0]) > c0 && f64::from(f[1]) < c0, "an island stands over the sea and a pass stays under it");
+        for i in 5..10 {
+            assert_eq!(f[i], plain[i], "cell {i}: land is as without arcs");
+        }
+    }
+
+    /// Protects: the island noise is a pure function of planet km and the seed (one place, one value in every window,
+    /// bar CB-C4), stays in `[0, 1]`, and varies: over a 6 000 km strip it spans at least 0.3 to 0.7, and the stretches
+    /// above its 60th percentile (the islands' share) run 20-150 km, at least 25 of them, and are not one length (the
+    /// standard deviation of the run lengths is at least a third of their mean).
+    /// It is also not its first lattice alone (a third of the samples differ from it by over 0.02: the second lattice
+    /// counts). MUTATIONS: the second lattice read as the first (`vnoise(xk / (2.7 * ARC_ISLE_KM), yk / (2.7 *
+    /// ARC_ISLE_KM), s ^ 0x1f)` as `vnoise(xk / ARC_ISLE_KM, yk / ARC_ISLE_KM, s)`: one lattice twice); the noise
+    /// replaced by a constant.
+    #[test]
+    fn the_island_noise_is_in_planet_km_and_not_evenly_spaced() {
+        let n: Vec<f64> = (0..12_000).map(|i| arc_isle_noise(7_000.0 + f64::from(i) * 0.5, 3_000.0, 99)).collect();
+        assert_eq!(n[17], arc_isle_noise(7_000.0 + 17.0 * 0.5, 3_000.0, 99));
+        assert!(n.iter().all(|v| (0.0..=1.0).contains(v)));
+        let first = |i: usize| vnoise((7_000.0 + i as f64 * 0.5) / ARC_ISLE_KM, 3_000.0 / ARC_ISLE_KM, 99 ^ ARC_ISLE_SALT);
+        assert!((0..n.len()).filter(|&i| (n[i] - first(i)).abs() > 0.02).count() > n.len() / 3, "the second lattice does nothing");
+        let (lo, hi) = (n.iter().copied().fold(1.0, f64::min), n.iter().copied().fold(0.0, f64::max));
+        assert!(lo < 0.3 && hi > 0.7, "range {lo}..{hi}");
+        let mut sorted = n.clone();
+        sorted.sort_by(f64::total_cmp);
+        let cut = sorted[sorted.len() * 6 / 10];
+        let mut runs = Vec::new();
+        let mut len = 0usize;
+        for &v in &n {
+            if v > cut {
+                len += 1;
+            } else if len > 0 {
+                runs.push(len as f64 * 0.5);
+                len = 0;
+            }
+        }
+        let mean = runs.iter().sum::<f64>() / runs.len() as f64;
+        let sd = (runs.iter().map(|r| (r - mean).powi(2)).sum::<f64>() / runs.len() as f64).sqrt();
+        assert!(runs.len() >= 25 && (20.0..150.0).contains(&mean) && sd > mean / 3.0, "{} runs, mean {mean} km, sd {sd}", runs.len());
+    }
+
     /// Protects: [`ground_under`] takes the stamps off under a drawn belt and nowhere else. A 40 x 10 field of 10 km
     /// cells, stamps of 1.0 and -0.5 everywhere, zones drawn on columns 10 to 19: inside the zones nothing is left of
     /// the stamp; ten columns past their edge the stamps are whole; between, the ground ramps and never exceeds the
@@ -2334,7 +2659,7 @@ mod tests {
         let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
         let env = [0.0f32, 1000.0, 1000.0, 0.0, 2000.0, 0.0, 0.0, 1000.0, -5000.0, 0.0];
         let z = [zone::NONE, zone::CORE, zone::FOLD_BELT, zone::NONE, zone::CORE, zone::NONE, zone::NONE, zone::INTERNAL, zone::FORELAND_BASIN, zone::NONE];
-        let join = |under: &[f32]| join_envelope(&raw0, under, &ground_field(&raw0, under, 0.5, raw0[9]).0, &env, &z, 0.5, 4000.0);
+        let join = |under: &[f32]| join_envelope(&raw0, under, &ground_field(&raw0, under, &z, 0.5, raw0[9]).0, &env, &z, &Arcs::default(), 0.5, 4000.0);
         let f = join(&raw0);
         // `normalize_field`'s range is the f32 0.9 (`raw0`'s top), not the f64 0.9.
         let mx = f64::from(raw0[9]);
@@ -2356,6 +2681,38 @@ mod tests {
         assert!((f64::from(g[7]) - (0.6f32 as f64 / mx + 1000.0 * per_m)).abs() < 1e-6, "{}", g[7]);
     }
 
+    /// Protects: the wall fix (owner Ruling KR's related finding, `on_ground`). A core cell `S0` put under the sea only by a
+    /// stamp (its `under`, the stamps taken off, stands over the coast) is ground like its neighbours: [`ground_field`]
+    /// reads it at the stamped scale (cell 4: `under` 0.8, `S0` 0.4), and [`join_envelope`] stands the envelope on the
+    /// levelled ground the engine gives it (here 0.6, as if levelled down), not on the unlevelled `under`; so it matches the
+    /// land cell beside it (cell 5, the same levelled ground and envelope) to the digit. A cell outside the core with the
+    /// same `under` (cell 3) and a core cell whose `under` stays under the coast (cell 2, an arc offshore) keep their
+    /// sea values. MUTATIONS: `z == zone::CORE && ` dropped from `on_ground` (cell 3 becomes ground); `&& f64::from(under)
+    /// >= coast` as `&& true` (cell 2 becomes ground); `if on_ground(h0, u, z, coast) {` as `if f64::from(h0) >= coast {`
+    /// in [`join_envelope`] (cell 4 stands on the unlevelled `under`).
+    #[test]
+    fn a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it() {
+        let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
+        let mut z = [zone::NONE; 10];
+        (z[2], z[3], z[4], z[5]) = (zone::CORE, zone::NONE, zone::CORE, zone::CORE);
+        let mut under = raw0.clone();
+        (under[3], under[4]) = (0.8, 0.8);
+        let (mut ground, sea) = ground_field(&raw0, &under, &z, 0.5, raw0[9]);
+        let mx = f64::from(raw0[9]);
+        let n0 = |i: usize| f64::from(raw0[i]) / mx;
+        let at_scale = |v: f64| sea + (1.0 - sea) * (v - 0.5) / (mx - 0.5);
+        assert!((f64::from(ground[4]) - at_scale(0.8)).abs() < 1e-6, "read at the stamped scale: {}", ground[4]);
+        assert_eq!((ground[2], ground[3]), (n0(2) as f32, n0(3) as f32), "cells 2 and 3 are still sea floor");
+        ground[4] = 0.6;
+        ground[5] = 0.6;
+        let env = [0.0f32, 0.0, 0.0, 0.0, 1000.0, 1000.0, 0.0, 0.0, 0.0, 0.0];
+        let f = join_envelope(&raw0, &under, &ground, &env, &z, &Arcs::default(), 0.5, 4000.0);
+        let per_m = (1.0 - sea) / 4000.0;
+        assert!((f64::from(f[4]) - (0.6 + 1000.0 * per_m)).abs() < 1e-6, "levelled ground plus the envelope: {}", f[4]);
+        assert_eq!(f[4], f[5], "no wall where the coast ran");
+        assert_eq!((f[2], f[3]), (n0(2) as f32, n0(3) as f32), "the sea keeps its value");
+    }
+
     /// Protects: CB-3's order (owner Ruling KK item 2; study section 11.1, stage 3: "`remap_land_heights` runs on `S0`'s
     /// land ... This is `L`. ... `S3 = L + E`. Nothing levels it afterwards"). [`ground_field`] gives the sea level as the
     /// coast's level in `normalize_field(raw0)`'s units (5/9 here, `raw0` as the test above) and never sinks a land cell
@@ -2375,7 +2732,7 @@ mod tests {
         let n0 = |i: usize| f64::from(raw0[i]) / mx;
         let mut under = raw0.clone();
         under[6] = -1.0;
-        let (mut ground, sea) = ground_field(&raw0, &under, 0.5, raw0[9]);
+        let (mut ground, sea) = ground_field(&raw0, &under, &[zone::NONE; 10], 0.5, raw0[9]);
         assert_eq!(sea, f64::from(raw0[5]) / mx, "the sea level is the coast's, in the normalised field");
         assert!((f64::from(ground[6]) - (sea + 0.25 * (n0(6) - sea))).abs() < 1e-6, "a stamp taken off keeps land above the coast: {}", ground[6]);
         for i in 0..5 {
@@ -2388,7 +2745,7 @@ mod tests {
         ground[2] = 0.99;
         let env = [0.0f32, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1000.0, -5000.0, 0.0];
         let z = [zone::NONE, zone::NONE, zone::NONE, zone::NONE, zone::NONE, zone::NONE, zone::NONE, zone::FOLD_BELT, zone::FORELAND_BASIN, zone::NONE];
-        let f = join_envelope(&raw0, &under, &ground, &env, &z, 0.5, 4000.0);
+        let f = join_envelope(&raw0, &under, &ground, &env, &z, &Arcs::default(), 0.5, 4000.0);
         let per_m = (1.0 - sea) / 4000.0;
         let close = |i: usize, want: f64| assert!((f64::from(f[i]) - want).abs() < 1e-6, "cell {i}: {} against {want}", f[i]);
         assert_eq!(f[9], ground[9], "no envelope: the levelled ground itself");
@@ -2414,7 +2771,7 @@ mod tests {
         let mut under = raw0.clone();
         under[6] = -1.0;
         let close = |g: &[f32], i: usize, want: f64| assert!((f64::from(g[i]) - want).abs() < 1e-6, "cell {i}: {} against {want}", g[i]);
-        let (g, sea) = ground_field(&raw0, &under, 0.5, 1.3);
+        let (g, sea) = ground_field(&raw0, &under, &[zone::NONE; 10], 0.5, 1.3);
         assert!((sea - 5.0 / 9.0).abs() < 1e-6, "the coast's level does not move: {sea}");
         close(&g, 9, 7.0 / 9.0);
         close(&g, 7, 2.0 / 3.0);
@@ -2424,7 +2781,7 @@ mod tests {
             assert_eq!(g[i], (f64::from(raw0[i]) / f64::from(raw0[9])) as f32, "sea cell {i} keeps S0's value");
         }
         // A stamped top under S0's own (0.7 < 0.9): S0's own range, never a stretch past it.
-        let (g, _) = ground_field(&raw0, &raw0, 0.5, 0.7);
+        let (g, _) = ground_field(&raw0, &raw0, &[zone::NONE; 10], 0.5, 0.7);
         close(&g, 9, 1.0);
         close(&g, 7, 7.0 / 9.0);
     }

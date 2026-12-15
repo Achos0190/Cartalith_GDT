@@ -489,7 +489,7 @@ fn measure_multi_ridge_belts() {
                     // CB-2's bars: the envelope `E` in metres as the engine joined it (`cartalith_engine::belt_envelope`;
                     // absent without the causal switch or where no belt was drawn), and each margin as drawn (bar CB-C2
                     // (a): convergence against crest; bar CB-C4 (b): the summit and `L_s` per pair).
-                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front }) = cartalith_engine::belt_envelope(&p) {
+                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front, arc }) = cartalith_engine::belt_envelope(&p) {
                         std::fs::write(dir.join(format!("{stem}.env.f32")), f32s(&env)).expect("dump envelope");
                         // CB-5's second prototype (study section 11.8, "Harness dump"): the levelled ground `L`
                         // (`BeltEnvelope::ground`) as `<stem>.ground.f32`, and stage 3's surface `S3` exactly as the
@@ -502,8 +502,12 @@ fn measure_multi_ridge_belts() {
                         let mpu = p.peak_m / (1.0 - ws.sea_level);
                         let to_m = |v: &[f32]| v.iter().map(|&g| ((f64::from(g) - ws.sea_level) * mpu) as f32).collect::<Vec<f32>>();
                         std::fs::write(dir.join(format!("{stem}.ground.f32")), f32s(&to_m(&ground))).expect("dump ground");
+                        // CB-4b (arc cores): `S0` (`raw0`) and the ground with the stamps taken off (`under`), both in the
+                        // engine's raw units, so Python can say how deep the sea floor under a core lay. Measurement only.
+                        std::fs::write(dir.join(format!("{stem}.raw0.f32")), f32s(&raw0)).expect("dump S0");
+                        std::fs::write(dir.join(format!("{stem}.under.f32")), f32s(&under)).expect("dump under");
                         if let Some(z) = cartalith_engine::belt_zone_map(&p) {
-                            let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env, &z, 1.0 - p.world_structure.continentality, p.peak_m);
+                            let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env, &z, &arc, 1.0 - p.world_structure.continentality, p.peak_m);
                             std::fs::write(dir.join(format!("{stem}.s3.f32")), f32s(&to_m(&s3))).expect("dump S3");
                         }
                         let ls: Vec<String> = lines

@@ -1,0 +1,13 @@
+MUTANT collision_arcs: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.01s
+    thread 'belt::tests::only_an_arc_at_the_front_tier_carries_an_island_arc' (17008) panicked at crates\cartalith-terrain\src\belt.rs:2492:9: | a collision sprouts none
+MUTANT folds_read: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.00s
+    thread 'belt::tests::an_island_arc_does_not_read_the_fold_field' (14844) panicked at crates\cartalith-terrain\src\belt.rs:2527:9: | the folds reach the arc: 880 m
+MUTANT type_end_kept: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.00s
+    thread 'belt::tests::a_continental_arc_runs_on_into_an_island_arc_at_the_front_tier' (15344) panicked at crates\cartalith-terrain\src\belt.rs:2556:13: | row 55: 787.5623268698057 against 1709.9999999999998
+MUTANT island_arc_not_a_margin: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.00s
+    thread 'belt::tests::a_continental_arc_runs_on_into_an_island_arc_at_the_front_tier' (18344) panicked at crates\cartalith-terrain\src\belt.rs:2548:9: | assertion `left == right` failed: the island-arc rows are margin cells at the front tier only
+Traceback (most recent call last):
+  File "C:\cw\arc\cartalith-native\docs\evidence\causal-belts-arc-cores-2026-12-15\tools\mutants.py", line 42, in <module>
+    assert lf.count(a) == 1, (n, lf.count(a))
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('island_arc_not_arc', 2)

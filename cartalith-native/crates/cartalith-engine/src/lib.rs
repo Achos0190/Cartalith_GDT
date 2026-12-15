@@ -3477,6 +3477,8 @@ pub struct BeltEnvelope {
     /// CB-4: Ruling KF's gate was shut and the margins were drawn as the front tier (`belt::Causal::front`); false where
     /// the gate was open or the map is the planet, and the margins were drawn whole.
     pub front: bool,
+    /// CB-4b: the island arcs' edifices (`belt::Belt::arc`); empty off the front tier.
+    pub arc: cartalith_terrain::belt::Arcs,
 }
 
 /// **CB-2's and CB-3's measurement instrument**: stage 3 of the causal belt ([`BeltEnvelope`]: the envelope `E` in
@@ -4093,7 +4095,7 @@ pub(crate) fn tectonic_substrate(
     // CB-2 (`tect.belt_causal`, owner Rulings KK and KM): the field without the belt (`compute_height` over the stamps
     // alone), the envelope in metres and the margins as drawn, when the belts are drawn with the switch on.
     // CB-3b: with the stamped field's top (`stamped_top` below), the scale the ground is read at.
-    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32, bool)> = None;
+    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32, bool, cartalith_terrain::belt::Arcs)> = None;
     // The smoothed field before the belt joins it, and the belt's zones and fold field (BR-3), kept when a belt is
     // drawn (`belt::keep_coast` below; the zones and the folds for the rock column).
     let mut stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)> = None;
@@ -4156,7 +4158,12 @@ pub(crate) fn tectonic_substrate(
             height(Some(&old)).into_iter().fold(f32::NEG_INFINITY, f32::max)
         });
         if belt_inputs.is_some() {
-            graph.polylines.retain(|pl| pl.kind != cartalith_terrain::btype::COLLISION && pl.kind != cartalith_terrain::btype::SUBDUCTION_OC);
+            // CB-4b: the front tier draws island arcs (ocean-ocean margins) as the belt's arcs, so their stamps go too.
+            graph.polylines.retain(|pl| {
+                pl.kind != cartalith_terrain::btype::COLLISION
+                    && pl.kind != cartalith_terrain::btype::SUBDUCTION_OC
+                    && !(front && pl.kind == cartalith_terrain::btype::ARC_OO)
+            });
         }
         let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
         let mut oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world);
@@ -4180,7 +4187,7 @@ pub(crate) fn tectonic_substrate(
                 // The ground the envelope stands on: `S0` with the stamps under the drawn zones taken off
                 // (`belt::ground_under`, which says why).
                 let under = cartalith_terrain::belt::ground_under(&oro, &belt.zone, gw, gh, world, inp.frame.cell_km);
-                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top, front));
+                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top, front, belt.arc.clone()));
                 belt
             } else {
                 cartalith_terrain::belt::build_belt(inp)
@@ -4216,11 +4223,11 @@ pub(crate) fn tectonic_substrate(
     let share = 1.0 - p.world_structure.continentality;
     let mut belt_env = None;
     let field = match (&stamps, envelope) {
-        (Some((_, zone, _)), Some((raw0, under, env_m, lines, top, front))) => {
-            let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, share, top);
+        (Some((_, zone, _)), Some((raw0, under, env_m, lines, top, front, arc))) => {
+            let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, zone, share, top);
             level_land(p, &mut ground, sea, None, false, gw, gh, world);
-            let field = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, share, p.peak_m);
-            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front });
+            let field = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
+            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc });
             field
         }
         (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, share),
@@ -6364,6 +6371,27 @@ mod tests {
         assert!(generate_terrain(&cb4_window(4242, false)).field != generate_terrain(&p).field, "the stamps are gone");
         let open = belt_envelope(&cb4_window(123_456, true)).expect("an open gate draws the full tier");
         assert!(!open.front && open.lines.iter().any(|l| l.summit_m > PEAK_BASE_M + 500.0), "{:?}", open.lines);
+    }
+
+    /// Protects: CB-4b's island arcs reach the finished world (owner Ruling KR; study section 11.3): on the 800 km seed-2
+    /// window (the front tier, an island arc to the south-west), the switch on carries arc cells, and some of the cells
+    /// that stood under the sea in `S0` finish above it (islands) while most of the arc's S0-sea cells stay under it
+    /// (straits: a chain, not a wall). The same window with the switch off, and a window whose gate is open (the full
+    /// tier), carry no arcs. MUTATIONS: `belt.arc.clone()` in [`tectonic_substrate`] as `Default::default()` (no island
+    /// stands); `top > cur` in `belt::join_envelope` as `true` is the belt test's.
+    #[test]
+    fn belt_causal_stands_an_island_chain_on_the_front_tier_arc() {
+        let p = cb4_window(2, true);
+        let b = belt_envelope(&p).expect("the front tier");
+        assert!(b.front);
+        let ws = generate_terrain(&p);
+        let sea0 = cartalith_terrain::belt::sea_of(&b.raw0, 1.0 - p.world_structure.continentality);
+        let arc: Vec<usize> = (0..b.arc.top_m.len()).filter(|&i| b.arc.top_m[i].is_finite() && sea0[i]).collect();
+        let up = arc.iter().filter(|&&i| f64::from(ws.field[i]) > ws.sea_level).count();
+        assert!(arc.len() > 300, "the arc has sea cells: {}", arc.len());
+        assert!(up >= 5 && up * 5 < arc.len() * 2, "islands over the sea, as a chain with straits: {up} of {}", arc.len());
+        assert!(belt_envelope(&cb4_window(2, false)).is_none());
+        assert!(belt_envelope(&cb4_window(123_456, true)).expect("full tier").arc == cartalith_terrain::belt::Arcs::default());
     }
 
     /// Protects: CB-4's exact sea level reaches generation only under a causal belt ([`world_sea_level`]): exact, the

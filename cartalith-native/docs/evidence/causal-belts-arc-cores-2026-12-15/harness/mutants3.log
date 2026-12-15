@@ -1,0 +1,20 @@
+MUTANT island_arc_not_arc: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.05s
+    thread 'belt::tests::a_continental_arc_runs_on_into_an_island_arc_at_the_front_tier' (17768) panicked at crates\cartalith-terrain\src\belt.rs:2550:9: | row 100 is an island arc: oc 0
+MUTANT join_sinks_floor: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.07s
+    thread 'belt::tests::an_arc_rises_from_its_shelf_not_from_the_abyssal_floor' (15568) panicked at crates\cartalith-terrain\src\belt.rs:2587:9: | assertion `left == right` failed: a floor above its shelf is not sunk
+MUTANT join_weight_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.04s
+    thread 'belt::tests::an_arc_rises_from_its_shelf_not_from_the_abyssal_floor' (14104) panicked at crates\cartalith-terrain\src\belt.rs:2582:43: | cell 2: 0.6 against 0.41111112601227245
+MUTANT join_top_from_zero: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.01s
+    thread 'belt::tests::an_arc_rises_from_its_shelf_not_from_the_abyssal_floor' (18080) panicked at crates\cartalith-terrain\src\belt.rs:2582:43: | cell 0: 0.04444444 against 0.6000000132454769
+MUTANT noise_one_lattice: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.00s
+MUTANT noise_constant: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.01s
+    thread 'belt::tests::the_island_noise_is_in_planet_km_and_not_evenly_spaced' (8244) panicked at crates\cartalith-terrain\src\belt.rs:2606:9: | range 0.367208575539584..0.6557114746316635
+MUTANT engine_arcs_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 274 filtered out; finished in 1.03s
+    thread 'tests::belt_causal_stands_an_island_chain_on_the_front_tier_arc' (11980) panicked at crates\cartalith-engine\src\lib.rs:6374:9: | the arc has sea cells: 0
+MUTANT engine_oo_stamp_kept: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 274 filtered out; finished in 5.06s
+MUTANT ground_not_core_only: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.01s
+    thread 'belt::tests::a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it' (21432) panicked at crates\cartalith-terrain\src\belt.rs:2705:9: | assertion `left == right` failed: cells 2 and 3 are still sea floor
+MUTANT ground_core_any_depth: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.01s
+    thread 'belt::tests::a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it' (12496) panicked at crates\cartalith-terrain\src\belt.rs:2705:9: | assertion `left == right` failed: cells 2 and 3 are still sea floor
+MUTANT ground_not_wall_fixed: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 375 filtered out; finished in 0.00s
+    thread 'belt::tests::a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it' (16260) panicked at crates\cartalith-terrain\src\belt.rs:2704:9: | read at the stamped scale: 0.44444448

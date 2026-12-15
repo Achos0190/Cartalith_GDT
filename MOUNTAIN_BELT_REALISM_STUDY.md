@@ -940,6 +940,22 @@ one belt in every window, and an 800 km window that sits on a major collision is
 window in Tibet is. That is decision O1 (section 11.9). Ruling KF promised the 800 km question again with sheets;
 CB-4 makes them for both.
 
+**Island arcs at the front tier (CB-4b, Ruling KR, 2026-12-15).** CB-4's front belt lost the island chains that
+the f1 build showed at 800 km seed 2 and the land bridge at seed 1. Two causes, found by dumping the stages:
+(a) the arc crest is 1.1 km (`SUMMIT_CREST_SHARE` times the front's 2 000 m summit) but the sea floor under the core,
+which `join_envelope` read as `under + E`, stands 2-6 km below the coast in the field's metres (the sea heights are
+scaled as land, so the abyssal floor is exaggerated); 9-22 % of core cells emerged; (b) where the boundary turns from
+ocean-continent to ocean-ocean (`btype::ARC_OO`, the true island arc, e.g. the Aleutians) `margins()` drew nothing, the
+crest plunged to zero over a section width (`typed`) and `ground_under` wiped the old stamp. The fix at the front
+tier only: draw `ARC_OO` margins as arcs; carry per cell an `Arcs` field (edifice top measured from an arc shelf
+`ARC_SHELF_M` = 600 m under the coast, a judgement, not from the abyssal floor; the fold-free `E`, so no washboard
+rides the islands); and multiply the edifice by an island noise (`arc_isle_noise`, wavelength `ARC_ISLE_KM` = 45 km, two
+octaves, seeded from the world) so islands stand where the noise is high and straits stay where it is low: not a wall,
+not even beads. Real spacings: Alaska Peninsula volcanoes about 50 km apart, the Honshu arc 2.8 volcanoes per 100 km,
+the Aleutians' passes under 20 km in the east to 80 km at Amchitka over 1 740 km (sources in
+`cartalith-native/docs/evidence/causal-belts-arc-cores-2026-12-15/README.md`). Full tier, planet, collision margins:
+unchanged. Work in progress (paused 2026-12-15): see `RESUME.md` in that folder for what is verified and the open sea-level problem.
+
 ### 11.4 Belt ends, coasts and the planet envelope
 
 **Ends.** A margin's crest falls to zero over a plunge length at each of its ends: a junction, the margin's own
