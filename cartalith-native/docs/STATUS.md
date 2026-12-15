@@ -1524,8 +1524,11 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
   V-gorges; 19-25 courses per world straight for over 20 km). The planet gains 400-odd one-cell pits. What would
   change is the README's section 6: CB-R3 read at CB-6; structure that drains the strips along strike; pinned floors in
   place of carved valleys; courses as km vectors; no cut under two cells.
-- **Next.** CB-5 (trunk rivers), its brief revised per the prototype's section 6 and re-run through the prototype
-  before any Rust. For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against the stamp;
+- **Section 11 revised for it (2026-12-15, docs only).** Pinned floors as km vectors at a capped depth, no tilt,
+  strips drained along strike by staggered whalebacks (CB-R3 read at CB-6; CB-5 judged on CB-R3a delivery and
+  CB-R3b own-course share; no trunk under two cells); not yet run. Owner decision O7 (section 11.9) is not adopted.
+- **Next.** The revised prototype run (section 11.8, "the next prototype run", with a proposed `S3` harness dump),
+  then CB-5 (trunk rivers) in Rust only if it passes. For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against the stamp;
   the fold-train washboard is the open point).
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)

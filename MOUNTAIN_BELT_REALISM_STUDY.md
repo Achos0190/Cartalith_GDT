@@ -650,8 +650,16 @@ it before pinning a constant on it.
   2. `apply_orogen_relief`'s gully term re-raised ridges across cut gaps.
   3. A notch cut over finished relief does not capture a river: 0-15 % of gaps carried one (v1), 1 of 16 (v4), even
      when the cut moved the rest of the world by only 16 m RMS.
-- So the trunk rivers are routed first, on the smooth envelope, and their valleys are part of the ground the folds
-  grow on. Folds are discrete whalebacks that stand on a floor graded to the trunks. Synclines are flat and open.
+- So the trunk rivers are routed first, on the smooth envelope, as courses with pinned floors, and the ground the
+  folds grow on is that surface. Folds are discrete whalebacks, staggered so that the strips between trunks drain
+  along strike through the synclines. Synclines are flat and open.
+- **Revised 2026-12-15 after CB-5's prototype** (no-go as the first draft of stage 4 stated it; its evidence
+  README, `cartalith-native/docs/evidence/causal-belts-cb5-proto-2026-12-15/README.md`, section 6). Stage 4 and
+  stage 5 below are the revised design, and **it is untested**: the prototype run it asks for is section 11.8's
+  "next prototype run", and no Rust starts before that run passes. What changed: trunks are pinned floors in km
+  vectors, not carved valleys; the 2 m/km tilt is gone; the strips drain along strike by staggered whalebacks;
+  CB-R3 is read at CB-6 on the stage-5 surface; CB-5 is judged on delivery and own-course share; no trunk under
+  two cells.
 - Rock is the bed stack cut by the surface, not paint laid on from the fold's sign.
 - Every belt quantity is in kilometres or metres. Section 11.2 lists the seven that are not, and what each becomes.
 - Milestones CB-0 to CB-9 (section 11.7). The switch stays off in the app until CB-9, so no saved world is made on
@@ -667,7 +675,7 @@ It exists today as `keep_coast`'s `raw0`. `L` is `S0` after levelling. `E` is th
 | 1 | Plates and margins | existing `window_plates`, `compute_stress_typed`, `belt::margins`; new `belt::margin_lines` | planet plates, crust, seed | per margin: a line in planet km with arc length `s`, a strike smoothed along it, the upper plate, convergence across it (cm/yr), obliquity, the plate pair's converging length on the planet `L_s`, and typed ends (junction, coast, margin end) | read the window's size or grid |
 | 2 | Bed stack | `foreland::beds_at`, beside `column_at` | planet km, seed | 3-5 beds top down, each with rock, thickness and erodibility; the detachment; the basement | read a grid, a margin or a height; move any value `column_at` draws today |
 | 3 | Envelope, with the levelling | `belt::envelope`; existing `remap_land_heights`, called earlier | margin lines, `factors_at`, `S0`, the sea level solved on `S0` | `L`; `E`; zone; per cell its margin, signed distance, arc length and strike. `S3 = L + E` | read a fold or a river; pass belt land through the levelling; move the coast |
-| 4 | Trunk rivers | `belt::trunks` | `S3`, zones, margin lines, seed | each trunk as a course in planet km with a floor height, an outlet and a catchment; a corridor weight per cell. `S4` = `S3` with the trunk valleys and each catchment tilted to its trunk | read a fold; cut anything after stage 5 |
+| 4 | Trunk rivers | `belt::trunks` | `S3`, zones, margin lines, seed | each trunk as a smoothed line in planet km with a bounded-depth floor pin along it, an outlet and a catchment; a corridor weight per cell. `S4` = `S3` with the floors pinned: no valley sides, no tributaries, no tilt | read a fold; carve a valley shape; cut anything after stage 5 |
 | 5 | Structure | `belt::structure_at`, a function of planet km | `E`, strike, the beds, the corridor weight | `fold_m` (whalebacks, never negative), `fill_m` (the weak fill in synclines), `unroof_m` (beds stripped toward the core). `S5 = S4 + fold_m` | be non-zero where `E` is zero; take strike from a distance contour; raise a trunk floor |
 | 6 | Geology | `geology::intersect_beds`, called by `build_geology` | the beds, `fold_m`, `fill_m`, `unroof_m`, the surface | `GeologyColumn::rock_top`, `rock_sub`, `contact` | read the fold's sign; add a field to the save |
 | 7 | Dissection | engine `belt_dissect`, over `stream_power_core` with rock, pins and refresh together | `S5`, the column, the trunks, `E` | `S7`; the column re-cut at each routing refresh | raise a trunk floor; move the sea or land where `E` is zero; use a mask scaled by a percentile |
@@ -721,23 +729,57 @@ normalised with the map, lifted by 400 m, and then re-levelled per map by `remap
 - **Coast.** `keep_coast`'s rule stays: a cell under the sea in `S0` keeps its height unless the crest itself
   stands above the sea there.
 
-**Stage 4, trunk rivers.** D8 routing on a smooth wedge gives parallel flow lines and no trunks, so the outlets are
-placed by rule and the courses routed to them:
+**Stage 4, trunk rivers (revised 2026-12-15).** D8 routing on a smooth wedge gives parallel flow lines down the
+dip and no trunks, so the outlets are placed by rule and the courses routed to them. What a real fold belt does
+with its water is the model for what stages 4 and 5 together must draw:
 
-- Outlets stand along the mountain front every `W_fd / 2.1`, where `W_fd` is the front-to-divide distance of the
+- **Real belts drain as a trellis.** Long streams run along strike in the synclines, collect from both flanks, and
+  leave the belt through a few water gaps that cross the structure at right angles. In Valley and Ridge the main
+  stream runs parallel to the valleys and ridges with short tributaries at near right angles (Radford University,
+  *Geology of Virginia*, Weathering and Landforms; USGS Ground Water Atlas HA-730-L, ch. L: trellis drainage), and
+  the Susquehanna, Lehigh, Delaware and part of the Potomac cut straight across the ridges as superimposed
+  streams, the Susquehanna crossing six major ridges in 50 miles above Harrisburg (the Atlas, via a search
+  summary; section 1.2). In the Zagros the river network is read as a trellis, with main valleys in the synclines
+  and rivers that sometimes cut through anticlines; rivers of Fars mostly run parallel to the folds, the Mand and
+  the Kul being the main exceptions (a Zagros river-network paper among the search results, probably Collignon et al.
+  2016, `hal-insu-01358818` by its file name; the summary did not tie the sentence to one file and the file would
+  not open here). Wind gaps through fold crests, 35 water gaps and 34 wind gaps counted in
+  the internally draining part of Fars, are read as an older through-going system abandoned as folds grew (a
+  *Geological Magazine* paper on ancestral drainage patterns of Fars, by title and a search summary; its authors
+  and year not read). **Every figure in this paragraph is from a search summary: none of the six full texts
+  opened (an access wall or a 403), so they are marked recalled and the builder opens them before pinning a
+  constant on them.**
+- **So the trunks are the few water gaps, and what drains the strips between them is the syncline.** The
+  prototype's river overlay showed the failure the other way round: with nothing closing a syncline down-dip, the
+  strips between trunks ran straight down the dip in parallel streams and left the belt between outlets
+  (prototype section 6). In a real belt that water runs along strike to the next gap. That is stage 5's job
+  (staggered whalebacks, below). Stage 4's is to place the gaps and pin their floors.
+- **Outlets** stand along the mountain front every `W_fd / 2.1`, where `W_fd` is the front-to-divide distance of the
   section there (Hovius 1996, section 1.2). Positions are seeded in arc length, so every window places them at the
-  same planet kilometre.
+  same planet kilometre. The ratio of 2.1 is the main rivers' (section 1.2); the real belts' big rivers across the
+  belt line are 0.15-0.74 per 100 km (section 5.1), so the transverse trunks are few.
 - Each outlet owns the catchment between its neighbours, from the front to the divide. One in three starts beyond
   the divide, in the hinterland (antecedent; section 7.1's BR-4, a labelled judgement).
-- The course is a least-cost descent on `S3` plus a low wander term in planet km, so it is not a ruler line
-  (BR-4's defect: `RESUME.md` 4e).
-- The valley is graded: a concave long profile from the head to the lowland at the outlet, with sides at a fixed
-  slope, so its width follows its depth. Channel concavity is 0.4-0.6 in the literature (Whipple and Tucker 1999,
-  *recalled*); CB-5 pins the exponent.
-- Each catchment's ground is tilted toward its trunk along strike at 2 m/km (the parked branch's
-  `GAP_GRADE_M_PER_KM`, a labelled judgement). By arithmetic, on a 100 km wedge that changes the envelope by about
-  50 m at most.
-- Trunks are kept as vectors in planet km. The harness keeps the stage-4 floor for bar CB-C3.
+- **The course is a smoothed line in planet km, not a grid path.** A least-cost descent on `S3` plus a low wander
+  term (the prototype's: a 25 km wavelength noise) gives the guide; the stored course is that guide smoothed and
+  given curvature noise in km. Rasterising it is the sampling rule's (section 11.2), so a finer tile draws the same
+  line. The prototype's 8-connected paths ran straight for more than 20 km (longest 52-67 km) with right-angle jogs on 19 to 25 trunks of
+  every 3 200 km world, which smoothing ends (bar CB-R5, measured on the polyline).
+- **CB-5 pins a floor, at a bounded depth only.** Along the course the floor is a concave long profile (slope
+  proportional to `(x + 2 km)^(-1.67 x 0.45)` from the head: Hack's exponent and a concavity of 0.45; concavity is
+  0.4-0.6 in the literature, Whipple and Tucker 1999, *recalled*), held under the envelope and never rising
+  toward the outlet. **Its depth below `S3` is capped**, at first at half the local fold amplitude (a labelled
+  judgement; the re-run sets it, section 11.8). The prototype's uncapped graded floor was 1.4-1.9 km below the
+  ground at mid-course and with fixed 250 m/km sides drew a straight planar V-gorge. **No valley sides and no
+  tributaries are carved at stage 4.** The valley's shape, width and side streams come from CB-8's dissection
+  working on pins, as stage 7 says.
+- **No tilt.** The parked branch's 2 m/km tilt toward the trunk is dropped. It cannot turn water off a wedge that
+  dips 17-35 m/km: over `W_fd` a stream drifts along strike by `W_fd x tilt / dip`, `W_fd/9` to `W_fd/17`, where
+  reaching a trunk takes up to half a spacing, `W_fd/4.2` (arithmetic, prototype section 6). A 10 m/km tilt
+  gained 0 to 0.04 on the prototype's capture, and no single structural fix tried gained more than 0.10-0.14.
+- **Trunks are kept as vectors in planet km** (the line, its floor profile, its outlet). The harness keeps the
+  stage-4 floor for bar CB-C3.
+- **No trunk narrower than about two cells** (section 11.2): none at the planet.
 
 The gap is then the local base level and not a notch (`RESUME.md` section 5, step 2). The parked branch's `front_km`,
 its head picking and its least-climb search are reusable; `cut_gaps` is not.
@@ -753,8 +795,23 @@ its head picking and its least-climb search are reusable; `cut_gaps` is not.
   percentile near 50 km (bar B3: 39-61 km; Ramsey et al. 2008: segments of 20-40 km), with relay gaps between them
   and an offset between neighbouring trains. Each is an anticline that plunges to nothing at both noses. Under
   oblique convergence the axes turn as in BR-3.
-- **Flat synclines.** Between whalebacks the surface is `S4` itself. It is flat across strike and falls along
-  strike to the trunk. The fold field is never negative, so a syncline cannot be dug below its outlet.
+- **Flat synclines.** Between whalebacks the surface is `S4` itself. It is flat across strike. The fold field is
+  never negative, so a syncline cannot be dug below its outlet.
+- **Synclines drain along strike, through staggered whalebacks (revised 2026-12-15).** A syncline's water must
+  reach a trunk along the syncline, not leave over the next train's relay gap and run down the dip. So the relay
+  gaps are staggered, not random: a gap in train `k` is covered in the next train down the dip by a whaleback
+  that spans the gap and a nose's length beyond it on each side (a labelled judgement), and the gaps of
+  neighbouring trains differ in along-strike phase by at least half a median whaleback, so no chain of gaps lines
+  up across more than two trains. A relay gap then drains into the next syncline, and the water walks the
+  zigzag of synclines along strike to a trunk's corridor. This is the Valley and Ridge's zigzag of plunging folds
+  (section 1.2) read as a drainage rule, and the reverse of BR-3's periclines, which closed their own synclines
+  (section 11.0). **There is no tilt to do it.** What gives a syncline floor its fall along strike is `S3`'s own:
+  the culmination term lowers the crest between high stretches (section 11.1, stage 3, 0.35 over 300 km), and
+  every whaleback plunges at its noses. Whether that is a steady fall to the trunk is the re-run's measure, not an
+  assumption (section 11.8). One honest caveat: real synclines are not all open. Fars holds internally draining
+  basins, and a numerical Zagros study found transverse drainage only under low uplift rates and low incision
+  ratios (both from the search summaries above). CB-R4's "no closed basin" is a choice for a map that must route
+  to the sea, not a measurement of the Zagros.
 - **Amplitude** is the smaller of `FOLD_RELIEF_PER_KM` times the wavelength and `FOLD_HEIGHT_SHARE` times `E`. It
   is a product with `E`, so it decays toward the foreland and is exactly zero on lowland. It is also multiplied by
   one minus the corridor weight, so a whaleback that would cross a trunk plunges into the valley from both sides.
@@ -811,6 +868,14 @@ outside belts (`W_LOW_BLUR`, `FACIES_CYCLES`; Ruling KJ puts its 30 degree line 
 a window draws is the window's own (`window_crust`), so which stretch of a margin is a collision is not yet a
 function of the planet alone.
 
+**Trunks follow the same sampling rule** (owner, 2026-12-15, from CB-5's prototype). A trunk is cut only where its
+corridor (floor and its corridor weight's reach) is at least about two cells wide at the raster being drawn; under
+that it has no weight. At the planet (19.6 km cells, section 11.4) there are none: the prototype's 724 planet
+trunks each notched a one-to-two-cell ridge as a one-cell saw-tooth and made 412 new one-cell pits (383 km^2 a
+cell) against 33 without. Whether any trunk survives the rule at 3 200 km under the bounded floor depth is read in
+the re-run (section 11.8), because a shallow floor is also a narrow one. A finer tile that is wide enough evaluates
+the same vector.
+
 **Size targets, each from a real belt:**
 
 | Quantity | Target | Source |
@@ -865,7 +930,7 @@ where the plunging crest is still above the sea, and `keep_coast` holds every ot
 parallel to a coast over a trench (an ocean-continent margin) is not an end and does not plunge.
 
 **The planet envelope (what BR-5 was).** At 19.6 km cells the folds and trunks are under a cell and the sampling
-rule gives them no weight. What the planet shows is the envelope: the crest share, the culminations and the
+rule gives them no weight (trunks included, section 11.2). What the planet shows is the envelope: the crest share, the culminations and the
 tapers. The tapers at junctions are what keeps the high ground from closing into one network 18 000-31 000 km
 long (section 5.3); the crest share is what brings land above 2 km toward Earth's. So BR-5 needs no design of its
 own. It is CB-2 read on planet worlds against B10 and B11.
@@ -902,9 +967,12 @@ All bars are read on finished worlds unless a stage is named, five seeds (12345,
 | **CB-C4** kilometres only | (a) the same window at 1 024 and 2 048 cells: `E` at matched km within 25 m RMS, B5-B7 within 10 %; (b) summit, `L_s`, strike and beds bit-identical at matched planet km in an 800 km window, a 3 200 km window and the planet | `cb_window.py` |
 | **CB-R1** rivers cross belts | rivers draining 1 000 km^2 or more cross the front 0.15-0.8 times per 100 km, on 4 of 5 seeds at 3 200 km (real 0.15-0.74) | `measure.py`'s crossing count on the flow dump |
 | **CB-R2** outlet spacing | front-to-divide distance over outlet spacing, median per world, 1.91-2.23 where a belt has 8 or more outlets | `br4_measure.py`, copied from the parked branch |
-| **CB-R3** capture | at least 0.8 of trunk outlets carry, at the outlet cell of the finished world's flow field, half or more of their catchment's area. The parked build read 0-0.15. Measured at the outlet cell, never along the traced path, which cannot see a course that leaves it (`RESUME.md` 7.4) | `cb_rivers.py` |
+| **CB-R3** capture, **judged at CB-6, on the stage-5 surface** (revised 2026-12-15) | at least 0.8 of trunk outlets carry, at the outlet cell of a plain D8 routing of the stage-5 surface (`S3` with the trunks pinned plus whalebacks, before any erosion), half or more of their catchment's area, on every one of the three 3 200 km seeds the prototype ran (12345, 31337, 4242) and on 4 of 5 of the full set. Definition unchanged: the parked build read 0-0.15, and the prototype 0.63, 0.65, 0.82 with a tilt and random relays. Measured at the outlet cell, never along the traced path, which cannot see a course that leaves it (`RESUME.md` 7.4). Section 11.9's O7 is the option that would change the definition; it is not adopted | `cb_rivers.py` |
+| **CB-R3a** outlet delivery, judged at CB-5 | at least 0.95 of trunks: the flow at the outlet cell is at least 0.95 of the most flow anywhere on the course (the prototype read 1.00 on every world, so the courses and their pinned floors deliver what they collect) | `cb_rivers.py` |
+| **CB-R3b** own-course share, judged at CB-5 | median over trunks of the share of a catchment's area whose water first meets its own course is at least 0.8. A labelled judgement: CB-R3's number carried over; the prototype read 0.46-0.51 with a tilt, so the first re-run says whether it is reachable, and an unreachable number returns to the owner. It is read on the CB-5 surface plus the prototype's staggered whalebacks until CB-6 exists, and the Rust CB-5 prints it on the smooth `S4`, where it is expected to read low (nothing there yet closes a syncline) | `cb_rivers.py` |
+| **CB-R6** bounded floors | a trunk floor lies below `S3` by at most the cap of section 11.1 stage 4 (half the local fold amplitude at first; the re-run fixes it) at every course cell, and no trunk is cut under two cells' width | `cb_rivers.py` |
 | **CB-R4** open synclines | closed basins over 25 km^2 inside the belt: at most 30 on the stage-5 surface of a 3 200 km world, before any dissection (BR-3's field: 308); 0 on the finished world | `br4_basins.py`, copied from the parked branch |
-| **CB-R5** no ruler trenches | no trunk runs straighter than one cell of deviation for more than 20 km; median sinuosity 1.05-1.4 (judgement). Frames at x1, x4 and x16 opened | `cb_rivers.py`; sheets |
+| **CB-R5** no ruler trenches | on the stored polyline, no trunk runs straighter than one cell of deviation for more than 20 km, at every scale where a trunk is cut (none is at the planet); median sinuosity 1.05-1.4 (judgement; the prototype's grid paths read 1.06-1.15 and failed the run rule on all four worlds). Frames at x1, x4 and x16 opened | `cb_rivers.py`; sheets |
 | **CB-F1** no folds on lowland | `fold_m` is 0 on every cell where `E` is 0 (count 0) | `cb_rings.py` |
 | **CB-F2** no rings | at least 95 % of fold crest cells lie within 35 degrees of the smoothed strike; closed crest loops: 0. Read on 3 200 km seed 12345 (the ring of collision cells in BR-3's first sheets) and on the 1 600 km bends | `cb_rings.py` |
 | **CB-S1** section width | toe to back foot, plateau apart, median per world 150-300 km on 4 of 5 seeds | `br2_measure.py`, ruler from the zones |
@@ -971,10 +1039,10 @@ frames at x1, x4 and x16 opened beside this study's real sheets, and the doc com
 | **CB-2** envelope | `margin_lines`; `envelope` in metres with each margin's summit, the crest share, culminations, tapers and the coast plunge; joins the field after normalisation, not through `compute_height`. Planet bars B10 and B11 (what BR-5 was) | 1, 3 | large | - |
 | **CB-3** levelling and height target | the remap runs on the belt-free land before the envelope; the old site is skipped; the planet unit anchor; B13a-c; section 11.6's table, first pass | 3 | medium | CB-2 |
 | **CB-4** tiers | `belt_tier` replaces `belts_on`; the front tier replaces the stamps; 800 km sheets for O1 | 3 | small to medium | CB-3 |
-| **CB-5** trunk rivers | `trunks`: outlets, catchments, courses, graded valleys, the tilt. Reuses the parked branch's `front_km`, head picking and search | 4 | medium | CB-2 |
-| **CB-6** structure | `structure_at`: whalebacks, flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8** | 5 | medium to large | CB-1, CB-5 |
+| **CB-5** trunk rivers | `trunks`: outlets, catchments, courses as smoothed lines in planet km, bounded-depth floor pins, the corridor weight. No tilt, no valley sides, no tributaries, none under two cells. Judged on CB-R3a, CB-R3b, CB-R5, CB-R6 and the whole-world RMS, not on CB-R3. Reuses the parked branch's `front_km`, head picking and search. **Starts only after the revised prototype run passes (section 11.8)** | 4 | medium | CB-2; the prototype run |
+| **CB-6** structure | `structure_at`: whalebacks with staggered relay gaps (synclines drain along strike), flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8, and where CB-R3 and CB-R4 are judged** | 5 | medium to large | CB-1, CB-5 |
 | **CB-7** geology | `intersect_beds`; the volcanic overlay as a second pass; LB-B5 and LB-B7 | 6 | medium | CB-6 |
-| **CB-8** dissection | `belt_dissect`: the rock kernel with trunks pinned and the column re-cut; the lift gone; the gully decision on sheets | 7 | medium to large | CB-7 |
+| **CB-8** dissection | `belt_dissect`: the rock kernel with trunks pinned and the column re-cut, which is where a trunk valley gets its shape, width and tributaries; the lift gone; the gully decision on sheets | 7 | medium to large | CB-7 |
 | **CB-9** order, bars, flip | volcanoes after dissection and the breach mask (stage 8); the tile path's entry points; every bar at every scale; section 11.6's re-baseline; owner acceptance; the switch on in `params::defaults`; STATUS, DECISIONS section 7p, `GENERATION_PARAMETERS.md` | 8 | medium | all |
 | **BR-6** | x16 detail in the tile path, reading `structure_at`, the beds' dip and the trunk vectors (B12; `LOD_DETAIL_SCOPE.md`) | - | medium | CB-9 |
 
@@ -992,16 +1060,52 @@ and CB-6.
 | Risk | Measure early | Kill or change if |
 |---|---|---|
 | **Rock-aware erosion does nothing.** GF-2's processes fail B1' on 5 of 5 seeds, on worlds with no structure (STATUS, Geology: rho 0.023-0.114 against 0.15) | at CB-7, before CB-8 is built: run the existing rock kernel inside today's `orogen_dissect` on one 3 200 km world and read CB-C2 (d) | rho stays under 0.15 with bed contacts that follow the folds. Then CB-8 ships rock-blind with trunks pinned, and the belt reads from stage 5 alone. Stage 6 still gives the rock map |
-| **Whalebacks dam drainage**, as BR-3's periclines do | at CB-6: CB-R4's count on the stage-5 surface, and CB-R3 on a plain D8 routing of it, before any erosion | more than 30 closed basins, or capture under 0.8. Fix the structure (relay gaps, the tilt), not the breach |
+| **Whalebacks dam drainage**, as BR-3's periclines do | at CB-6: CB-R4's count on the stage-5 surface, and CB-R3 on a plain D8 routing of it, before any erosion | more than 30 closed basins, or capture under 0.8. Fix the structure (the relay staggering, the syncline floors' fall along strike), not the breach and not a tilt |
 | **It still does not look like a belt** (the owner's test) | at CB-6: sheets at x1 and x4 beside the real Zagros and Valley and Ridge, with B1-B5 | the sheets read as contour lines or as rings, as two of BR-3's earlier builds did (its evidence README, section 2) |
-| **A day in Python saves a week in Rust** | before CB-5: extend `tools/prototype.py` to a wedge with trunks and whalebacks on a 200 km square, and read CB-R3, CB-R4 and B1-B5 on it | the prototype cannot meet CB-R4 |
+| **A day in Python saves a week in Rust** | **done once, 2026-12-15: no-go as first drafted** (CB-R3 0.63, 0.65, 0.82; basins 13-42 on the stage-5 stand-in, 4242 over 30; trenches; evidence README above). The revised design is read through the prototype again before CB-5's Rust: the brief below | the re-run fails CB-R3 on 2 of 3 seeds, or CB-R4 on any: stop, and bring O7 and the sheets to the owner |
+| **The prototype's surface is not the engine's.** It ran on CB-4's finished world low-passed, because the engine's `S3 = L + E` is not dumped | the re-run reads the engine's own `S3` once the harness dump below exists | CB-R3 or the own-course share moves by more than 0.1 on any seed between the stand-in and `S3` |
+| **Own-course share at CB-5 reads low on a smooth `S4`** | CB-R3b is read in Python on `S3` plus staggered whalebacks, and printed by Rust CB-5 | the Python reading is under 0.8 on any seed |
 | **The levelling move shifts lowlands and climate** on World Structure regions (the unit anchor) | at CB-3: section 11.6's table on two seeds at 800 and 2 400 km | frozen land or the land median leaves the owner's accepted bands. Fallback: keep the map's own anchor and take O3 to the owner |
 | **The sea level solved before the volcanoes** adds volcanic islands to the land share | at CB-3: B13a | over 0.005. Fallback: take the level again after the volcanoes and re-fit `L` only |
 | **Tapers move coasts** | at CB-2: `coast_detail`'s metrics | coast dimension leaves BR-1's range |
-| **Trunk valleys draw as trenches** | at CB-5: CB-R5 and x4 frames | any straight run over 20 km |
+| **Trunk valleys draw as trenches** | at CB-5: CB-R5 on the polyline, CB-R6 and x4 frames. The prototype's grid paths with uncapped graded floors failed (19-25 straight runs over 20 km per 3 200 km world; 1.4-1.9 km deep) | any straight run over 20 km, or a floor below its cap |
 | **The whole world moves**, as the parked v1 did (RMS 95-340 m, half of all cells) | at CB-5: RMS and share of cells moved where `E` is 0 | over 20 m RMS (the parked v4 held 16 m by cutting after the levelling) |
 | **Cost** | CB-T at every milestone; time the planet for any loop sized in km (`MISTAKES.md`, *Write a loop whose size is in metres*) | over 1.5 times |
 | **The refactor waits on this** (Ruling KG) | - | CB-0 to CB-9 are ten lanes, mostly serial. If CB-6's gate fails twice, stop and return to the owner with the sheets |
+
+**The next prototype run (the revised brief, 2026-12-15; Python, no Rust).** Run `cb5_proto.py`'s successor (a
+new script in the same evidence folder, or a sibling folder dated for the re-run) on the same three 3 200 km seeds
+(12345, 31337, 4242) and the planet seed 12345, plus 1 600 km seeds 12345 and 31337 (the prototype skipped 800
+and 1 600 km). It is cheap (the prototype took 20-60 s a world), so it is the next step before any Rust. Changes
+to the prototype:
+
+1. **Courses** are smoothed polylines in km with curvature noise, rasterised for routing; the grid path is the guide
+   only. **Floors** are pins at a capped depth, swept over three caps (an eighth, a quarter and a half of the
+   local fold amplitude) and the uncapped graded floor kept as the comparator. **No valley sides, no tilt.**
+2. **Structure arms** on the same `S3` (all with trunks): `rand` (today's random relays, no tilt, the baseline),
+   `stag` (relay gaps staggered as stage 5 states), and `stag_fall` (`stag` with the syncline floors' along-strike
+   fall from the culmination term made explicit and measured). The old tilt arms, the terrace and the rim are
+   not repeated.
+3. **Measure**: CB-R3 on a plain D8 of each stage-5 surface (the definition unchanged), CB-R3a and CB-R3b, the
+   share meeting any course, CB-R4's count on the stage-5 surface (the whaleback field alone broke it on 4242 with
+   61), CB-R5 on the polylines, CB-R6, the whole-world RMS where `E` is 0, and the share of syncline-floor cells
+   whose fall along strike reaches a trunk monotonically. Trunks narrower than two cells are dropped, and the
+   number dropped is printed per scale. Frames at x1 and x4, with the river overlay, **opened and judged against
+   the real Zagros and Valley and Ridge sheets**: a trellis reads as long strike-parallel streams joined by a few
+   right-angle crossings, and a comb of parallel down-dip streams is the failure.
+4. **Go**: CB-R3 at least 0.8 on all three 3 200 km seeds; CB-R3a at least 0.95; CB-R3b at least 0.8; CB-R4 at
+   most 30 on every seed with the trunks in; the planet and any world with no trunk wider than two cells: no new
+   closed basin against no trunks. **No-go on 2 of 3 seeds**: do not start CB-5's Rust. Bring the sheets and O7
+   (section 11.9) to the owner.
+5. **Harness dump, proposed** (not made; `mrb_belts.rs`, beside the `.env.f32` dump of `BeltEnvelope::env_m`): write
+   `BeltEnvelope::ground` (`L`, in the field's units) as `<stem>.ground.f32` in metres above the sea with the same
+   `sea` and `mpu` the sidecar carries for `.height.f32`, so Python takes `S3 = L + E` exactly as stage 3 forms it
+   and no longer low-passes CB-4's finished world. Also write `BeltEnvelope::lines` (the margin lines: points in
+   planet km, strike, upper plate, convergence, `L_s`) as `<stem>.lines.json`, so the margins are the engine's and
+   not cut from `btype` cells. Both are values `belt_envelope(&p)` already returns; the dump adds no engine code.
+   Two limits of the prototype go with them: the strips there are cut on `E`'s crest over a low-passed ground, so
+   part of a strip drained to the other side and counted against capture; and the prototype could not say how
+   much of its 27-40 % loss that was. On `S3 = L + E` the divide is `E`'s crest by construction.
 
 ### 11.9 Owner decisions owed
 
@@ -1019,6 +1123,27 @@ and CB-6.
   open).
 - **O6. The lowland's levelling stays fitted per map** (Ruling IH's rule, recommended), or becomes one curve per
   planet. Belt heights are free of it either way.
+
+- **O7. Would you change what CB-R3 counts? (New, 2026-12-15, from CB-5's prototype. Not adopted: CB-R3 stands as
+  written, and nothing is asked unless the re-run in section 11.8 fails.)** The option: place outlets denser than
+  Hovius's main rivers, and count the strips between the trunks as small front catchments that real belts have.
+  CB-R3 would then take only trunk catchments above a size (a tenth of the median trunk catchment, a labelled
+  judgement), and the small ones would be excluded from its denominator by definition. Capture would pass
+  easily, because the strips would drain to their own short outlets.
+  - **For, on realism.** Real fronts shed water by many short streams as well as a few big ones: the Hovius ratio
+    is a statement about the main outlets (section 1.2), and small front catchments between them are ordinary
+    (recalled, not read here). Counting them as such would be honest about the structure, would need no tilt and no
+    contrived whaleback staggering, and would put the bar on the trunks it was written for. It is also the
+    cheaper design.
+  - **Against, on realism.** The owner's goal is trellis drainage: along strike in the synclines, then across at a
+    water gap. Denser outlets with short down-dip streams are the comb of parallel streams that the prototype's
+    river overlay shows as its failure, and they are what the Zagros's strike-parallel Fars rivers and the Valley
+    and Ridge's superimposed rivers are not (section 11.1, stage 4, with its sources marked recalled). It would
+    also turn CB-R3 from a test of drainage integration into a test of where small outlets are defined, make it
+    pass on a comb, and dilute CB-R2, which reads main outlets only. The structure route (staggered whalebacks) is
+    the one that makes the belt look like the real ones.
+  - **Recommendation, not a ruling.** Keep CB-R3 and test the structural route first. If the re-run fails on 2
+    of 3 seeds, this is the choice to put to the owner, with the sheets.
 
 Standing and not re-asked: Classic worlds later (Ruling KC D4); no new rock type (Ruling KE LD3); GF-1's 30 degree
 line after the refactor (Ruling KJ).
