@@ -3815,6 +3815,16 @@ var _last_workspace_mode := ""
 ## mode) -- tool-options row, rail foot, left-dock readout -- via `_workspace_panels`.
 ## Skips the writes that reflect the active tool when the call changed neither
 ## the pair nor the armed tool (`re_entry`); see the in-body comment.
+## `DccShell._hold_dock_rebuilds()`: the right dock redraws once for a whole `workspace_changed` emit.
+func _hold_dock_rebuilds(hold: bool) -> void:
+	if right_dock_ctrl == null:
+		return
+	if hold:
+		right_dock_ctrl.hold_rebuilds()
+	else:
+		right_dock_ctrl.release_rebuilds()
+
+
 func _on_workspace_changed(id: String) -> void:
 	## Was `id in ["civilization", "infrastructure"]` -- INFRA merged into
 	## CIVIL 2026-08-20 (`dcc_shell.gd`'s `DOMAINS` doc comment), so the one
@@ -3856,8 +3866,12 @@ func _on_workspace_changed(id: String) -> void:
 	## Only Journey ever borrows `timeline_row` (JP-13's own header) -- no
 	## other tool has ever touched it -- so this one write is gated on that
 	## specific tool rather than "any tool", unlike the two below.
+	LagLog.step_begin("timeline_strip")
 	if not (re_entry and armed_tool == "journey"):
 		_fill_timeline_strip()
+	LagLog.step_end()
+	LagLog.step_begin("right_dock_contexts")
+	right_dock_ctrl.hold_rebuilds()   ## three of these four calls are plain rebuilds of one state: one redraw below
 	if id != "world":
 		right_dock_ctrl.leave_sculpt_context()
 		## Biome & Terrain Paint is a WORLD-only tool (`world_workspace.gd`'s own TOOLS
@@ -3874,6 +3888,9 @@ func _on_workspace_changed(id: String) -> void:
 		right_dock_ctrl.show_stops()
 	elif id != "cartography":
 		right_dock_ctrl.leave_stops_context()
+	right_dock_ctrl.release_rebuilds()
+	LagLog.step_end()
+	LagLog.step_begin("tool_options")
 	if not re_entry:
 		match id:
 			"world": _tool_options_generate()
@@ -3927,6 +3944,7 @@ func _on_workspace_changed(id: String) -> void:
 				## POI is not offered: it has no engine call (`civ_tools_bridge.rs`).
 				"Settlement, Territory, Way and Route tools are armed from the tool bar above. Pins cannot be placed yet.")
 		_refresh_rail_foot()
+	LagLog.step_end()
 	## The collapsed left dock's line, from whichever dock is now in the frame.
 	## `WorldWorkspace` was the shell's only writer of it until 2026-09-05, so
 	## collapsing in CIVIL or CARTO showed WORLD's last word -- see
@@ -3934,8 +3952,10 @@ func _on_workspace_changed(id: String) -> void:
 	## Dispatched off `_workspace_panels`, `_select_domain()`'s own map, rather
 	## than a `match` here that would have to be extended with each domain.
 	var panel: Control = _workspace_panels.get(id)
+	LagLog.step_begin("dock_readout")
 	if panel != null and panel.has_method("push_dock_readout"):
 		panel.call("push_dock_readout")
+	LagLog.step_end()
 
 ## Appends a small mono context label (e.g. "CIVIL · INSPECT") in colour token
 ## `token` to a tool-options `row`.
@@ -8441,9 +8461,15 @@ func reveal_on_disk(path: String) -> bool:
 ## Journey planner node still lights its own node, because its press handler
 ## writes the mode before calling here (`dcc_shell.gd::_on_rail_node_pressed`).
 func open_journey_planner() -> void:
+	## Named steps for the device lag log: the planner's first open adds about 9 700 controls outside any named step on the PC
+	## (`tools/tabswitch_drive.gd`), so a phone run should say which of these two it is.
 	if not planner_in_window():
+		LagLog.step_begin("planner/select_domain_mode")
 		select_domain_mode("civilization", "planner")
+		LagLog.step_end()
+	LagLog.step_begin("planner/open")
 	journey_planner_view.open()
+	LagLog.step_end()
 	_planner_cold = false
 
 ## **True until the planner has opened once for the current world** (6T 2026-12-14: the first open after a generate drew no

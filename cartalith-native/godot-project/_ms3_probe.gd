@@ -288,7 +288,9 @@ func _run(vw: int, vh: int) -> void:
 	# 3. leaving the domain tab returns the dock
 	await _tap(_centre("story"), true)
 	await _settle()
-	_ok(not _in_sheet(), "STORY open: the dock is back in its own column")
+	## Changed 2026-12-15 (6T: a tab switch reparented the dock's 8 448 controls out and back, about 2 s): the dock stays in
+	## the sheet's host while STORY is up, hidden, and goes back to its own column only for Window > Left dock (checked above).
+	_ok(not _dock_scroll().is_visible_in_tree(), "STORY open: the dock is not shown (it stays in the hidden host)")
 	await _tap(_centre("story"), true)
 	await _settle()
 

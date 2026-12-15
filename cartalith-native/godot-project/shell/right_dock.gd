@@ -2779,6 +2779,10 @@ func _palette_first() -> bool:
 func _rebuild() -> void:
 	if app == null:
 		return
+	## Held by `hold_rebuilds()`: remember that one is owed and let `release_rebuilds()` pay it once.
+	if _rebuild_hold > 0:
+		_rebuild_held = true
+		return
 	## **While a worker owns the engine, draw nothing and say so.** `_dispatch`,
 	## `_append_tool` and `_push_dock_readout` below all query `bridge.world_gen`
 	## (`sample_cell`, `sculpt_get_globals`, `sculpt_stamp_count`), and the
@@ -3234,6 +3238,25 @@ func _sculpt_draft_backstop() -> void:
 	if bridge.sculpt_stamp_count() == _sculpt_drawn_stamps:
 		return
 	_rebuild()
+
+## **Several rebuilds in one handler cost one** (6T 2026-12-15: every bottom-nav switch stalled about 2 s; counted on the PC, a
+## domain pick rebuilt this dock four times in a row, 172 controls each: `leave_sculpt_context()`, `leave_paint_context()`,
+## `show_stops()` or `leave_stops_context()`, then this dock's own `workspace_changed` handler, and each rebuild draws
+## from the same state, so the last one alone is the one that shows). `hold_rebuilds()` and `release_rebuilds()` bracket the
+## handler; the calls nest, and the one rebuild owed (if any call asked for one) runs when the outermost releases. A held
+## rebuild is never dropped and the state each call sets is still set at once; only the redraw waits. Never hold across a frame.
+var _rebuild_hold := 0
+var _rebuild_held := false
+
+func hold_rebuilds() -> void:
+	_rebuild_hold += 1
+
+
+func release_rebuilds() -> void:
+	_rebuild_hold = maxi(0, _rebuild_hold - 1)
+	if _rebuild_hold == 0 and _rebuild_held:
+		_rebuild_held = false
+		_rebuild()
 
 ## A `_rebuild()` / `_sculpt_draft_backstop()` that arrived while `bridge.generating`
 ## and was skipped. Cleared by the call that finally runs. Read only by

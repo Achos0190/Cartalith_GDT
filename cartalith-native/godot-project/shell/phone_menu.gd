@@ -852,6 +852,7 @@ func _build_peek_select_row(h: Dictionary) -> Control:
 	b.focus_mode = Control.FOCUS_NONE
 	b.flat = true
 	b.add_theme_font_size_override("font_size", _ps(12))
+	_inset_peek_row(b)
 	b.pressed.connect(func() -> void:
 		_reselect_from_peek(h))
 	wrap.add_child(b)
@@ -872,6 +873,7 @@ func _build_peek_back_row() -> Control:
 	b.flat = true
 	b.add_theme_font_size_override("font_size", _ps(12))
 	b.add_theme_color_override("font_color", DccTheme.c("accent"))
+	_inset_peek_row(b)
 	b.pressed.connect(func() -> void:
 		_peek_select_mode = false
 		_rebuild_peek_full_rows(_peek_actions))
@@ -902,6 +904,19 @@ static func _same_peek_hit(a: Dictionary, b: Dictionary) -> bool:
 ## §8.1.3's 46 dp row: label left, and a disabled row's reason drawn as a
 ## second line under it -- `MAP_CONTEXT_SCOPE.md` §4.2's disabled-with-reason
 ## rule, which the phone's card owes the same as the desktop one.
+## Starts a raised card's row text at the same 16 dp as the header, chips and detail lines above and below it. The rows were bare flat
+## `Button`s whose text began at the theme's own 4 px content margin, 13 px (4.6 dp) from the 6T's left edge while every sibling
+## sat 16 dp in (6T 2026-12-14 item 5, still open 2026-12-15). Every state's box is copied from the theme with only the side
+## margins changed, so hover and press draw as before and the text does not jump under the finger (a `Button` re-lays its
+## content out when its state's margins differ). Never touches the row's height or its action.
+func _inset_peek_row(b: Button) -> void:
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var sb: StyleBox = b.get_theme_stylebox(state).duplicate()
+		sb.content_margin_left = _ps(16)
+		sb.content_margin_right = _ps(16)
+		b.add_theme_stylebox_override(state, sb)
+
+
 func _build_peek_row(a: Dictionary) -> Control:
 	var enabled: bool = bool(a.get("enabled", true))
 	var wrap := VBoxContainer.new()
@@ -914,6 +929,7 @@ func _build_peek_row(a: Dictionary) -> Control:
 	b.flat = true
 	b.disabled = not enabled
 	b.add_theme_font_size_override("font_size", _ps(12))
+	_inset_peek_row(b)
 	## Wrapped, as the reason line below is: an unwrapped row's label set the card's width (a sea lane's Delete row,
 	## 1 323 px on a 1 080 px phone, `_ctxphone_probe.gd` legs R and W, 2026-12-13).
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

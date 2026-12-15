@@ -3,6 +3,8 @@ class_name JourneyPlannerView
 
 ## The one route name (Ruling FO item 2): "Route N" from 1, a typed name wins.
 const RouteName := preload("res://shell/route_name.gd")
+## Named steps for the device lag log (`lag_log.gd`), used by `_recompute_visibility()`.
+const LagLog := preload("res://shell/lag_log.gd")
 ## The touch forms' crosshair for dropping waypoints (`journey_crosshair.gd`; no `class_name`, so no import pass).
 const CROSSHAIR := preload("res://shell/journey_crosshair.gd")
 
@@ -1133,10 +1135,16 @@ func _recompute_visibility() -> void:
 			_reassert_shown()
 		return
 	_active = should_show
+	## Named steps (6T 2026-12-15: closing the planner stalled about 2.5 s, opening it 2.1 s then 8.7 s with no frame): the PC
+	## counts 9 700 controls built in `show` and none in `hide`, so a phone run says which of the two holds the time.
 	if _active:
+		LagLog.step_begin("planner_show")
 		_show()
+		LagLog.step_end()
 	else:
+		LagLog.step_begin("planner_hide")
 		_hide()
+		LagLog.step_end()
 
 ## The cheap half of `_show()` -- the three visibility writes only, never
 ## `_compute()` / `_rebuild_party_form()` / `_tool_options_journey()`, which

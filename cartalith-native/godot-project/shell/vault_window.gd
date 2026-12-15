@@ -5533,11 +5533,23 @@ func _build_overview() -> void:
 		var kind := String(d.get("entity_kind", ""))
 		var eid := int(d.get("entity_id", 0))
 		var label := String(d.get("entity_label", ""))
-		var b := DccWidgets.action(sec, "%s %s — %s (%s)%s" % [
-			kind.capitalize(), label, String(d.get("path", "")),
-			String(STATUS_TEXT.get(String(d.get("status", "")), "")),
-			privacy().badged(String(d.get("path", "")), "")],
-			func(): open_for(kind, eid, label))
+		var status := String(STATUS_TEXT.get(String(d.get("status", "")), ""))
+		var path := String(d.get("path", ""))
+		## **Two lines on the phone, not three** (6T 2026-12-15, `device-6t-2026-12-15/p05_disconnected.jpg`: "Settlement
+		## Nyma'elilyhollow — Settlements/Nyma'elilyhollow.md (● Vault not connected on this device)" wrapped to three lines
+		## inside a pill built for one, its text touching the rim). The sentence form is kept on the desktop and tablet, which
+		## have the width; the phone names the entity on the first line and the path on the second, and says the status as
+		## its leading glyph (the first character of `STATUS_TEXT`, `✓`, `●` or `✕`) with the words in the tooltip.
+		var b: Button
+		if DccTheme.is_phone():
+			b = DccWidgets.action(sec, "%s%s %s\n%s%s" % [status.substr(0, 1) + " " if status != "" else "",
+				kind.capitalize(), label, path, privacy().badged(path, "")],
+				func(): open_for(kind, eid, label))
+			b.tooltip_text = status
+		else:
+			b = DccWidgets.action(sec, "%s %s — %s (%s)%s" % [kind.capitalize(), label, path, status,
+				privacy().badged(path, "")],
+				func(): open_for(kind, eid, label))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 

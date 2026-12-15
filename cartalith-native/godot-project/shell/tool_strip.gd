@@ -39,6 +39,8 @@ extends PanelContainer
 ## show a Commit as live when the draft is known to be empty (`can`).
 
 const ToolFan := preload("res://shell/tool_fan.gd")
+## Named steps for the device lag log (`lag_log.gd`), used by `_on_disarm_pressed()`.
+const LagLog := preload("res://shell/lag_log.gd")
 ## The pin palette's table and pictures (PP-6): the strip's recents row draws the same icons.
 const PinPalette := preload("res://shell/pin_palette.gd")
 
@@ -189,6 +191,15 @@ func setup(app_ref, fan_ref, host: Control) -> void:
 	## re-reads that only on `phone_insets_changed`, so a height change must say so (found by `_ms5b_probe`: the
 	## row overlapped a two-row strip by 14 px).
 	resized.connect(func() -> void: app.phone_insets_changed.emit())
+	## **A strip that comes back says so** (6T 2026-12-15, `device-6t-2026-12-15/l07_label_deleted.jpg`: after a label was deleted
+	## from a raised card the undo chip sat over INSPECT and the zoom pill under the strip, two seconds later still). `ToolFan`'s
+	## per-frame poll hides the whole strip while a card or the menu covers the screen and shows it when that closes, and that
+	## flip announced nothing: the chip and the zoom row had been placed for `reserve()` 0 (hidden) and stayed there under a strip
+	## that now reserved 62 px (reproduced on the PC with `tools/after_delete_drive.gd`). `_gate_height()` announced its own flips;
+	## this covers every other writer of `visible`. Must never be the only announcement of a height change (`resized` above).
+	visibility_changed.connect(func() -> void:
+		if app != null and is_instance_valid(app):
+			app.phone_insets_changed.emit())
 	if app.has_signal("tool_armed"):
 		app.tool_armed.connect(func(_id: String) -> void: refresh())
 	## Ruling JY item 2: a sheet detent change shows or hides the option row (`_options_in_sheet`).
@@ -471,7 +482,10 @@ func _run_verb(cb: Callable) -> void:
 ## EJ item 2).
 func _on_disarm_pressed() -> void:
 	## Ruling EJ item 2: the return arrow arms a tool from the map, so it drops the sheet to peek.
+	## A named step: closing the journey planner stalled about 2.5 s on the 6T (2026-12-15) with no node churn on the PC (0 added).
+	LagLog.step_begin("disarm")
 	app.call_arming_from_map(fan.toggle_inspect)
+	LagLog.step_end()
 
 
 ## Polls about every `POLL_S` while visible: redraws when the strip's signature changed (so a value changed elsewhere

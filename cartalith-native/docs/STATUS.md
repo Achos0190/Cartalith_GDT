@@ -1297,6 +1297,28 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
 - **Lag log on the 6T** (`shell/lag_log.gd`): the ASK tab 3.1 s in one stall (provider 0.5 s; the panel's place facts 2.27 s); Browse 0.9 s and the selection's note 0.95 s (provider 0.2-0.4 s); Create 1.6 s with no line; note select 0.17 s. Every bottom-nav tab and sheet switch stalls about 2 s with storage 0 (STORY 2.07-2.27 s, MAP 2.54 s, 2D/3D 2.90 s). The log skips a second long gap after one input (the planner's 8.7 s card period printed nothing).
 - **Also seen:** the black surface on a first launch again; boot stall 8.43 s; one generate of seed 483920 at 60.6 s, handlers 9 969 ms, tap to poll end 119.6 s (52.6 s, 8 200 ms, 99.5 s on 2026-12-14; one run, not attributed); after a raised label card closes the undo chip sits over INSPECT. What is left is in `OUTSTANDING_WORK.md` (the 3D row, the planner row, "Found on the 6T 2026-12-15").
 
+### 6T 2026-12-15 faults worked with no phone (2026-12-15)
+
+Evidence `cartalith-native/docs/evidence/device-6t-2026-12-15-offdevice/README.md`. Run on the PC at 393 x 852, 1080 x 2340 at density 2.8125,
+tablet and desktop with real input (Godot 4.7.1: the 4.7.2 console exe was gone; the APK is 4.7.2). **No phone, no timing quoted, and the 2 s tab stall is
+not claimed fixed**: what is recorded is work removed, counted as node entries.
+
+- **Tab and sheet switches (`_refresh_phone_sheet_body`, `_phone_dom_on`).** Every STORY, MAP and domain press reparented the whole dock
+  (`_mount_dock_in_sheet`), about 8 450 control re-entries per press, the same on the first and the second switch. Now the dock stays in its
+  hidden host unless a domain sheet shows it: STORY 29 / 5, MAP 281 / 275, domain tab 191 per press. The four right-dock rebuilds a domain
+  pick ran are one (`RightDock.hold_rebuilds`, `release_rebuilds`, `_hold_dock_rebuilds`). Left: one 172-node right-dock rebuild, the MAP body's 100, and the
+  planner's first open, 9 208 controls inside `journey_planner_view.open()` before `_show`. The 2D/3D switch is the 3D lane's and was only counted.
+- **The lag log names the step** (`LagLog.step_begin`, `step_end`): `, steps: <path> <ms> ms` on a stall line, for the tab press and its sub-calls,
+  `_on_workspace_changed`, `ViewportHost.set_3d`, `open_journey_planner`, `planner_show`, `planner_hide`.
+- **Lag log, second gap (`LagLog._process`).** A gap that begins where a printed stall ended, inside the input window, is blamed on the input; bounded by
+  the window itself (thirty 300 ms stalls print at most 21 lines).
+- **Undo chip over INSPECT (`ToolStrip`'s `visibility_changed`).** `ToolFan._process` shows the strip again with no re-inset, so the chip and the zoom pill were
+  placed for the hidden strip. Reproduced on the PC and fixed there.
+- **Cosmetics.** The vault pill on two lines (`vault_window.gd`, phone form); `_set_phone_height_visible` hides the 3D HEIGHT heading and its wrappers in 2D;
+  `PhoneMenu._inset_peek_row` gives the raised card's rows the title's margin.
+- Drives `tabswitch_drive`, `lag_chain_drive`, `after_delete_drive`, `cosmetics_1215_drive`; mutants in `tools/tabs_mutants.py`. What the next phone run must check is
+  in `OUTSTANDING_WORK.md`'s 2026-12-15 row.
+
 ### Ruling KQ (d): belt worlds keep their lakes (2026-12-15)
 
 Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/docs/evidence/belt-lakes-51203-2026-12-15/README.md`.

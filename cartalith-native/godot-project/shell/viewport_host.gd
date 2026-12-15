@@ -92,6 +92,8 @@ const OVERLAY_SCRIPT := preload("res://map_overlay.gd")
 ## `class_name` so this file parses in a tree whose `.godot` class cache
 ## predates 3D-1 (a new `class_name` registers only on an import pass).
 const View3DScene := preload("res://shell/view3d.gd")
+## Named steps for the device lag log (`lag_log.gd`), used by `set_3d()`.
+const LagLog := preload("res://shell/lag_log.gd")
 ## Preferences > Text size: the phone's HUD labels write their authored size on every re-inset, so they re-apply the factor
 ## after that write (`DccTextSize.apply` rebases on a size it did not write), or the next inset would reset them to 100 %.
 const _TextSize := preload("res://shell/dcc_text_size.gd")
@@ -2278,23 +2280,37 @@ func set_armed_tool_source(cb: Callable) -> void:
 func set_3d(on: bool) -> void:
 	if on == is_3d():
 		return
+	## Named steps for the device lag log (`lag_log.gd`; the 6T's 2D / 3D switch stalled about 2.9 s, 2026-12-15): which of these
+	## calls the time goes in is what a phone run says. They change nothing.
+	LagLog.step_begin("set_3d " + ("on" if on else "off"))
 	if on:
+		LagLog.step_begin("ensure_view3d")
 		var v := ensure_view3d()
+		LagLog.step_end()
 		v.visible = true
 		if _panning:
 			_panning = false
+		LagLog.step_begin("set_entry_view")
 		v.set_entry_view(view_for_3d())
+		LagLog.step_end()
 		## 3D-3 (§3.12, "the 2D tiles give way in 3D"): 2D's deep-zoom tiles
 		## and their parked cache are freed while 3D shows, so 3D's layer
 		## budget replaces 2D's rather than adding to it; `_update_lod()`
 		## builds nothing until 3D is left, which rebuilds them.
 		_lod_parked_3d = true
 		_lod_parents_due_parked = _lod_parents_due
+		LagLog.step_begin("free_2d_tiles")
 		_set_lod_active(false)
+		LagLog.step_end()
+		LagLog.step_begin("view_mode_changed")
 		view_mode_changed.emit(true)
+		LagLog.step_end()
+		LagLog.step_begin("view3d.entered")
 		v.entered()
+		LagLog.step_end()
 	else:
 		if _view3d == null:
+			LagLog.step_end()
 			return
 		_view3d.visible = false
 		_lod_parked_3d = false
@@ -2304,8 +2320,13 @@ func set_3d(on: bool) -> void:
 		## `_view3d_quadtree_probe.gd` leg H, 2026-11-13). Leaving 3D is not a
 		## new entry, so the flag comes back as it was.
 		_lod_parents_due = _lod_parents_due_parked
+		LagLog.step_begin("update_lod")
 		_update_lod()
+		LagLog.step_end()
+		LagLog.step_begin("view_mode_changed")
 		view_mode_changed.emit(false)
+		LagLog.step_end()
+	LagLog.step_end()
 
 ## The navpad's ⌖ and every "fit the map" command. 3D-2 (Ruling EB item 4):
 ## while 3D shows it frames the world in 3D and leaves the hidden 2D view as it

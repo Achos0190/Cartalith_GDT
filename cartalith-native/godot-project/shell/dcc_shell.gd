@@ -542,11 +542,16 @@ var _phone_sheet_col: VBoxContainer
 ## move into it while a WORLD, CIVIL or CARTO domain sheet is up (WORLD since Ruling EH item 1) (`_mount_dock_in_sheet()`). The dock is the
 ## builder (`_build_left_dock()`, `register_workspace()`, `apply_mode()`), so nothing is rebuilt for the
 ## phone: the mode switch and the category scroller are the same nodes, reparented, and returned to the
-## dock's own column when the sheet leaves (so Window > Left dock keeps working).
+## dock's own column only when Window > Left dock opens the left sheet (`_set_sheet_open()`); while STORY, MAP or MENU is up
+## they stay in the hidden host (`_phone_dom_on`), because a reparent re-enters every control in the dock.
 var _phone_dom_host: VBoxContainer
 var _left_dock_mode_switch: Control
 var _left_dock_col: VBoxContainer
 var _dock_in_sheet := false
+## Whether the sheet's body is the dock right now (the last `dom` of `_refresh_phone_sheet_body()`). `_dock_in_sheet` says where
+## the dock IS; this says whether the sheet SHOWS it, so the dock can sit hidden in the host while STORY, MAP or MENU is up
+## instead of being reparented out and back on every switch (`_refresh_phone_sheet_body()`).
+var _phone_dom_on := false
 ## MS-3: the rows the domain sheet carries above the dock's own pieces, built lazily on first need (so the
 ## `_on_phone_node_added()` hook that fits them is the real path, not a build-time accident):
 ## CIVIL's door to STORY > Journeys, and the MAP sheet's row. (WORLD's "back to the three columns" row went
@@ -715,6 +720,8 @@ var _tool_fan: ToolFan
 ## MS-5: the phone's tool strip (`tool_strip.gd`), mounted in `_phone_content_gap`. Preloaded, not a `class_name`
 ## (the project's rule for a script that would need an import pass to register one).
 const ToolStrip := preload("res://shell/tool_strip.gd")
+## Named steps for the device lag log (`lag_log.gd`): a bottom-nav switch names which of its calls the 6T spent its 2 s in.
+const LagLog := preload("res://shell/lag_log.gd")
 var _tool_strip: ToolStrip
 ## True while the left dock is up as a phone sheet; written by `_set_sheet_open()`.
 var _left_sheet_open := false
@@ -1130,6 +1137,7 @@ func _unmount_composition() -> void:
 	_left_dock_mode_switch = null
 	_left_dock_col = null
 	_dock_in_sheet = false
+	_phone_dom_on = false
 	_mode_switch_row = null
 	_mode_switch_pill = null
 	_mode_switch_buttons.clear()
@@ -5448,6 +5456,7 @@ func _select_domain(id: String) -> void:
 	if _session_refuses(id):
 		return
 	_active_domain = id
+	LagLog.step_begin("domain_inks")
 	for key in _domain_buttons:
 		var b: Button = _domain_buttons[key]
 		var on: bool = key == id
@@ -5477,8 +5486,11 @@ func _select_domain(id: String) -> void:
 		if marks.has("icon"):
 			(marks["icon"] as CanvasItem).modulate = \
 				DccTheme.c("accent") if on else DccTheme.c(off)
+	LagLog.step_end()
+	LagLog.step_begin("panel_visibility")
 	for key in _workspace_panels:
 		(_workspace_panels[key] as Control).visible = key == id
+	LagLog.step_end()
 	## **The §3 gate, applied at the one choke point every route reaches.**
 	## `select_domain_mode()`, `select_domain_category()`, `select_domain()`,
 	## `Window ▸ Workspace`, the phone tabs and every in-shell "→ Cartography ▸ …"
@@ -5493,11 +5505,15 @@ func _select_domain(id: String) -> void:
 	## by making sure one *visible* category is open, and "visible" is read off
 	## the wraps it has just set, not off the panel -- so it is safe either way,
 	## but a reader looking for the gate should find it beside the thing it gates.
+	LagLog.step_begin("apply_mode")
 	for key in _workspace_panels:
 		var p: Control = _workspace_panels[key]
 		if p.has_method("apply_mode"):
 			p.call("apply_mode", String(_domain_mode.get(key, "")))
+	LagLog.step_end()
+	LagLog.step_begin("mode_switch")
 	_refresh_mode_switch()
+	LagLog.step_end()
 	for d in DOMAINS:
 		if d.id == id:
 			left_dock_title.text = String(d.label).to_upper()
@@ -5506,8 +5522,10 @@ func _select_domain(id: String) -> void:
 	## column (`ENV:2054`: `{domain:d, railExp:false}`) -- both are part of the
 	## same state write in the prototype, so both happen here rather than at the
 	## two call sites that reach `_select_domain()`.
+	LagLog.step_begin("rail")
 	_paint_rail_nodes()
 	set_rail_expanded(false)
+	LagLog.step_end()
 	## The phone's bottom bar names four TASKS, not the three domains, so a
 	## domain change that did not come from a tab press used to leave it lit on
 	## wherever the user last WAS -- most visibly MORE, which stayed lit after
@@ -5518,24 +5536,39 @@ func _select_domain(id: String) -> void:
 	## "→ Cartography ▸ ..." jump), rather than at each of those callers.
 	if _phone:
 		_phone_tab = _phone_tab_for_domain(id)
+		LagLog.step_begin("phone_tabs")
 		_refresh_phone_tabs()
+		LagLog.step_end()
 		## The tab can change here without any tab having been pressed -- MORE ▸
 		## Workspace, `select_domain()` from a menu row, or any in-shell jump --
 		## so the sheet's contents have to follow the same write, not only the
 		## press. Second of the two call sites; see the function's own doc.
+		LagLog.step_begin("sheet_body")
 		_refresh_phone_sheet_body()
+		LagLog.step_end()
 	## §5.2's chip reads the domain and its mode, and `select_domain_mode()`
 	## writes the mode before calling here -- so this one call site covers both.
 	## No-op until the viewport exists (`DccShell._ready()` runs as
 	## `super._ready()`, before `app.gd` builds it); the deferred call at the foot
 	## of `_ready()` is what draws it the first time.
+	LagLog.step_begin("viewport_context")
 	_refresh_viewport_context()
+	LagLog.step_end()
 	## MS-1 S4.2: not while a composition is being mounted. `_mount_composition()` calls `_select_domain()` before
 	## the app's workspaces and right dock exist, and a boot has no listener yet; a remount has them all (the app's
 	## `_on_workspace_changed()` reads `right_dock_ctrl`), so the mount holds the signal back and the caller makes
 	## the one call the listeners need once everything is built (`DccApp._remount_composition()`).
 	if not _mounting_composition:
+		LagLog.step_begin("workspace_changed")
+		_hold_dock_rebuilds(true)   ## the right dock redraws once for the whole emit, not once per listener (`RightDock.hold_rebuilds()`)
 		workspace_changed.emit(id)
+		_hold_dock_rebuilds(false)
+		LagLog.step_end()
+
+## Hook for `DccApp`: holds (`true`) or releases (`false`) the right dock's rebuilds around a `workspace_changed` emit. The shell
+## alone has no right dock, so this does nothing here.
+func _hold_dock_rebuilds(_hold: bool) -> void:
+	pass
 
 ## True from after `_unmount_composition()` to the end of the mount: `_select_domain()` then does not emit
 ## `workspace_changed`. Written only by a remount (boot never sets it: nothing listens that early).
@@ -8698,7 +8731,10 @@ func _pick_phone_tab(id: String, toggle: bool = true) -> void:
 		return
 	## MS-11: a tab press closes an open quick drawer (it is a surface over the map; MENU or STORY would otherwise
 	## draw over it and the world would stay paused under it).
+	LagLog.step_begin("tab " + id)
+	LagLog.step_begin("quick_drawer")
 	_close_quick_drawer_for_back()
+	LagLog.step_end()
 	var was_tab := _phone_tab
 	if (id == "menu" or id == "story") and was_tab != "menu" and was_tab != "story":
 		_phone_tab_under_overlay = was_tab
@@ -8707,36 +8743,55 @@ func _pick_phone_tab(id: String, toggle: bool = true) -> void:
 		_dismiss_coach_tips()   ## a live tip must not stay over the sheet this tab opens
 	match id:
 		"menu":
+			LagLog.step_begin("toggle_overflow")
 			_toggle_overflow()
+			LagLog.step_end()
 		"story":
 			## A second tap on the lit STORY tab closes it, as MENU's does (a departure from draft 03, which
 			## only opened). `_close_all_phone_overlays()` first, as `_toggle_overflow()` does, so no dock
 			## sheet is left behind it.
 			var story_was_open: bool = _phone_menu != null and _phone_menu.is_open() and was_tab == "story"
+			LagLog.step_begin("close_overlays")
 			_close_all_phone_overlays()
+			LagLog.step_end()
 			if _phone_menu != null and not story_was_open:
+				LagLog.step_begin("open_story")
 				_phone_menu.open_story()
+				LagLog.step_end()
 		"map":
 			if _phone_menu != null and _phone_menu.is_open():
 				_phone_menu.close()
 			## MS-3 builds the MAP sheet: view, fields and layers (proposal section 5). Until it lands, MAP
 			## keeps the shipped behaviour of selecting CARTOGRAPHY, which the old `map` row did.
+			LagLog.step_begin("pick_bar_domain")
 			_pick_bar_domain("cartography")
+			LagLog.step_end()
 		"domain":
 			if _phone_menu != null and _phone_menu.is_open():
 				_phone_menu.close()
+			LagLog.step_begin("pick_bar_domain")
 			_pick_bar_domain(_active_domain)
+			LagLog.step_end()
+	LagLog.step_begin("detent")
 	if _phone_tab_drives_sheet(id):
 		if toggle and was_tab == id and _phone_detent != "peek":
 			_set_phone_detent("peek")
 		elif _phone_detent == "peek":
 			_set_phone_detent("half")
+	LagLog.step_end()
+	LagLog.step_begin("refresh_tabs")
 	_refresh_phone_tabs()
+	LagLog.step_end()
+	LagLog.step_begin("sheet_header")
 	_refresh_phone_sheet_header()
+	LagLog.step_end()
 	## After the detent, not before: `_refresh_phone_sheet_body()` mounts the dock's scroller, whose height the
 	## detent has just set, and a mount against the old height leaves it measured for the wrong box on its
 	## first frame.
+	LagLog.step_begin("sheet_body")
 	_refresh_phone_sheet_body()
+	LagLog.step_end()
+	LagLog.step_end()
 
 ## `sheetTitle`/`sheetSub` (`AND:181-182`) for whichever tab is lit -- the
 ## canvas's own per-tab `titles` table, quoted (`AND:1466`):
@@ -9209,8 +9264,12 @@ func _phone_bar_cell(caption: String, glyph: String, tip: String,
 ## so the result is visible immediately -- the canvas's "the map never leaves
 ## the screen" rule.
 func _pick_bar_domain(id: String) -> void:
+	LagLog.step_begin("close_overlays")
 	_close_all_phone_overlays()
+	LagLog.step_end()
+	LagLog.step_begin("select_domain")
 	_select_domain(id)
+	LagLog.step_end()
 
 ## §13: "tool options become a bottom sheet", now with
 ## `docs/ANDROID_UI_SPEC.md`'s three detents behind it.
@@ -9610,13 +9669,29 @@ func _refresh_phone_sheet_body() -> void:
 	## PP-6: while the Pins tool is armed the sheet's body is the pin palette (the tool-options row), on the domain tab too.
 	if dom and String(get("armed_tool")) == "poi":
 		dom = false
-	_mount_dock_in_sheet(dom)
+	## **The dock is moved INTO the sheet when a domain sheet shows it, and is NOT moved back out when anything else is up**
+	## (6T 2026-12-15: every tab switch stalled about 2 s). A reparent re-enters every control under it, and the dock holds
+	## 8 448 of them on a new world: each STORY, MAP or domain tab press moved all of them out and the next moved them back
+	## (`_mount_dock_in_sheet(false)` ran on every body refresh that was not a domain sheet), where the dock was hidden either
+	## way. It now stays in `_phone_dom_host`, which is hidden unless `_phone_dom_on` (`_sync_dom_host_visible()`); the one
+	## caller that needs it back in its own column is `_set_sheet_open("left", true)`, which still asks for that explicitly.
+	## `_phone_dom_on` is written first so the mount's own visibility sync reads the new answer.
+	_phone_dom_on = dom
+	LagLog.step_begin("mount_dock")
+	if dom:
+		_mount_dock_in_sheet(true)
+	_sync_dom_host_visible()   ## a no-op mount (the dock never left the host) does not sync it, so this always does
+	LagLog.step_end()
 	if _dock_in_sheet and dom:
 		_sync_dom_rows(true)
 	## Ruling FL item 1: the domain's tool palette heads the sheet while the dock is in it (see `DccApp._sync_phone_tool_palette`).
+	LagLog.step_begin("tool_palette")
 	if has_method("_sync_phone_tool_palette"):
 		call("_sync_phone_tool_palette", _dock_in_sheet and dom)
+	LagLog.step_end()
+	LagLog.step_begin("map_row")
 	_refresh_phone_map_row()
+	LagLog.step_end()
 	if _phone_tool_scroll != null and is_instance_valid(_phone_tool_scroll):
 		## On the MAP tab with the idle Inspect tool the tool-options row holds only a caption, and as an expanding
 		## sibling it took the room the MAP body needs; it comes back when a drawing tool is armed (`armed_tool`).
@@ -9674,7 +9749,7 @@ func _sync_dom_host_visible() -> void:
 	if _phone_dom_host == null:
 		return
 	## Reads `_phone_sheet_peeked()`, which now holds in both orientations (see that function).
-	_phone_dom_host.visible = _dock_in_sheet and not _phone_sheet_peeked()
+	_phone_dom_host.visible = _dock_in_sheet and _phone_dom_on and not _phone_sheet_peeked()
 
 ## Builds (once) and shows or hides the door row above the mounted dock for the CURRENT domain. Split out of
 ## `_mount_dock_in_sheet()` by Ruling EH item 1: WORLD now mounts the dock too, so a domain change from WORLD to
@@ -9777,6 +9852,7 @@ func _rebuild_phone_map_body() -> void:
 		c.queue_free()
 	_phone_map_toggles.clear()
 	_phone_height_box = null
+	_phone_height_wrappers = []
 	_phone_height = {}
 	_phone_light = {}
 	_phone_map_sun = null
@@ -9858,6 +9934,9 @@ func _rebuild_phone_map_body() -> void:
 	## view that is not on screen is a control that does nothing visible); re-seeded from the view on every entry.
 	## Never the world or its save. `phone_fit()` below gives the track its touch floor (`touch_slider()`).
 	_phone_height_box = DccWidgets.section(body, "3D height · 1× is true scale")
+	## `section()` puts the heading and the box in two wrappers of `body`; hiding the box alone left a bare heading at the foot
+	## of the 2D sheet (6T 2026-12-15, `g02_mapsheet_bottom.jpg`), so `_sync_phone_height()` hides all three together.
+	_phone_height_wrappers = [body.get_child(_phone_height_box.get_parent().get_index() - 1), _phone_height_box.get_parent()]
 	var cur_h: float = DccSettings.view3d_exaggeration(View3DScript.VERTICAL_EXAGGERATION_DEFAULT)
 	if vp.view3d() != null and vp.view3d().has_method("current_height"):
 		cur_h = vp.view3d().current_height()
@@ -9891,7 +9970,7 @@ func _rebuild_phone_map_body() -> void:
 	_phone_map_sun.name = "PhoneMapSun"
 	_phone_map_sun.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_phone_map_sun.disabled = not DccSettings.has_view3d_light_az()
-	_phone_height_box.visible = vp.is_3d()
+	_set_phone_height_visible(vp.is_3d())
 	## 44 dp of REAL density, as the task asks: `phone_fit()`'s floor is 44 phone units (115 px at the 6T's scale,
 	## 40.9 dp at density 2.8125), so the track is raised to the real-dp floor when the density is known.
 	var dv: Dictionary = _density()
@@ -9906,12 +9985,23 @@ func _rebuild_phone_map_body() -> void:
 			var hs := d["slider"] as HSlider
 			hs.custom_minimum_size.y = maxf(hs.custom_minimum_size.y, float(hs.get_meta("dp_floor_px")))
 
+## The "3D height" section's heading wrapper and its box's wrapper (see `_rebuild_phone_map_body()`), hidden with the box.
+var _phone_height_wrappers: Array = []
+
+## Shows or hides the whole 3D section: its box and the two wrappers `DccWidgets.section()` put the heading and the box in.
+## Must never leave the heading shown over a hidden box (a bare heading at the foot of the 2D MAP sheet).
+func _set_phone_height_visible(on: bool) -> void:
+	_phone_height_box.visible = on
+	for w in _phone_height_wrappers:
+		if is_instance_valid(w):
+			(w as Control).visible = on
+
 ## Shows the phone 3D section while 3D does and re-seeds its HEIGHT and LIGHT sliders from the view's own values
 ## (`set_value_no_signal()`, so the seed does not echo back into `set_height()`).
 func _sync_phone_height(is_3d: bool) -> void:
 	if _phone_height_box == null or not is_instance_valid(_phone_height_box):
 		return
-	_phone_height_box.visible = is_3d
+	_set_phone_height_visible(is_3d)
 	var vp = get("viewport")
 	## Re-seeds whether or not 3D is showing: Preferences ▸ 3D height can move the value while 2D is up, and the slider
 	## must read it the next time the section shows.

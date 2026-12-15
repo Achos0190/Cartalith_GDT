@@ -292,7 +292,8 @@ func _run(vw: int, vh: int) -> void:
 		await _settle()
 		_ok(_app._phone_menu.is_open() and _app._phone_tab == "story", "CIVIL Journeys: STORY is open (tab %s)" % _app._phone_tab)
 		_ok(_menu_has("Journey planner"), "CIVIL Journeys: the planner row is on screen (STORY > Journeys)")
-		_ok(not _in_sheet(), "CIVIL Journeys: the dock went back to its own column")
+		## Changed 2026-12-15: the dock stays in the hidden host while STORY is up (no reparent), so the check is that it is hidden.
+		_ok(not _dock_scroll().is_visible_in_tree(), "CIVIL Journeys: the dock is not shown while STORY is up")
 		await _tap(_centre("story"), true)
 		await _settle()
 		_ok(not _app._phone_menu.is_open(), "STORY closes on a second tap")
