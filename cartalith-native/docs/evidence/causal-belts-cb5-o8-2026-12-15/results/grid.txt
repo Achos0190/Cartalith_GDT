@@ -1,0 +1,5 @@
+{"world": "region3200_s12345", "rivers": 37, "rivers_coarse": 41, "same_gap": 0.54, "same_gap_by_area": 0.53, "over_km2": 1000.0}
+{"world": "region3200_s31337", "rivers": 81, "rivers_coarse": 70, "same_gap": 0.57, "same_gap_by_area": 0.62, "over_km2": 1000.0}
+{"world": "region3200_s4242", "rivers": 73, "rivers_coarse": 89, "same_gap": 0.64, "same_gap_by_area": 0.76, "over_km2": 1000.0}
+{"world": "region1600_s12345", "rivers": 23, "rivers_coarse": 22, "same_gap": 0.78, "same_gap_by_area": 0.88, "over_km2": 1000.0}
+{"world": "region1600_s31337", "rivers": 25, "rivers_coarse": 23, "same_gap": 0.76, "same_gap_by_area": 0.89, "over_km2": 1000.0}

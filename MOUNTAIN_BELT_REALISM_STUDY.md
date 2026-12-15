@@ -664,6 +664,9 @@ it before pinning a constant on it.
   one to read: `cartalith-native/docs/evidence/causal-belts-cb5-stage3-2026-12-15/README.md`. Stage 3 can be drained by
   filling the belt's own basins; the trunks still collect 0.16-0.44 of their ground (CB-R3b) because the folds decide
   where the water goes. The next step is a question for the owner, section 11.9's O8.
+- **A fourth run tried O8's order in Python (2026-12-15): folds first, then the rivers that form.** It meets CB-5's bars,
+  and pinning the trunks adds almost nothing to the pattern the folds already make: `cartalith-native/docs/evidence/causal-belts-cb5-o8-2026-12-15/README.md`.
+  **O8 is still open, and sections 11.1 and 11.7 are unchanged by it.**
 - Rock is the bed stack cut by the surface, not paint laid on from the fold's sign.
 - Every belt quantity is in kilometres or metres. Section 11.2 lists the seven that are not, and what each becomes.
 - Milestones CB-0 to CB-9 (section 11.7). The switch stays off in the app until CB-9, so no saved world is made on
@@ -1050,7 +1053,7 @@ frames at x1, x4 and x16 opened beside this study's real sheets, and the doc com
 | **CB-2** envelope | `margin_lines`; `envelope` in metres with each margin's summit, the crest share, culminations, tapers and the coast plunge; joins the field after normalisation, not through `compute_height`. Planet bars B10 and B11 (what BR-5 was) | 1, 3 | large | - |
 | **CB-3** levelling and height target | the remap runs on the belt-free land before the envelope; the old site is skipped; the planet unit anchor; B13a-c; section 11.6's table, first pass | 3 | medium | CB-2 |
 | **CB-4** tiers | `belt_tier` replaces `belts_on`; the front tier replaces the stamps; 800 km sheets for O1 | 3 | small to medium | CB-3 |
-| **CB-5** trunk rivers | `trunks`: outlets, catchments, courses as smoothed lines in planet km, bounded-depth floor pins, the corridor weight. No tilt, no valley sides, no tributaries, none under two cells. Judged on CB-R3a, CB-R3b, CB-R5, CB-R6 and the whole-world RMS, not on CB-R3. Reuses the parked branch's `front_km`, head picking and search. **Starts only after the revised prototype run passes (section 11.8)**; it has failed, and failed again on a drained stage 3, so it waits on O8 (section 11.9) | 4 | medium | CB-2; the prototype run |
+| **CB-5** trunk rivers | `trunks`: outlets, catchments, courses as smoothed lines in planet km, bounded-depth floor pins, the corridor weight. No tilt, no valley sides, no tributaries, none under two cells. Judged on CB-R3a, CB-R3b, CB-R5, CB-R6 and the whole-world RMS, not on CB-R3. Reuses the parked branch's `front_km`, head picking and search. **Starts only after the revised prototype run passes (section 11.8)**; it has failed, and failed again on a drained stage 3. With the folds first it passes, but that is O8's order, not this one, so the row waits on O8 (section 11.9) | 4 | medium | CB-2; the prototype run |
 | **CB-6** structure | `structure_at`: whalebacks with staggered relay gaps (synclines drain along strike), flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8, and where CB-R3 and CB-R4 are judged** | 5 | medium to large | CB-1, CB-5 |
 | **CB-7** geology | `intersect_beds`; the volcanic overlay as a second pass; LB-B5 and LB-B7 | 6 | medium | CB-6 |
 | **CB-8** dissection | `belt_dissect`: the rock kernel with trunks pinned and the column re-cut, which is where a trunk valley gets its shape, width and tributaries; the lift gone; the gully decision on sheets | 7 | medium to large | CB-7 |
@@ -1075,7 +1078,7 @@ and CB-6.
 | **It still does not look like a belt** (the owner's test) | at CB-6: sheets at x1 and x4 beside the real Zagros and Valley and Ridge, with B1-B5 | the sheets read as contour lines or as rings, as two of BR-3's earlier builds did (its evidence README, section 2) |
 | **A day in Python saves a week in Rust** | **done once, 2026-12-15: no-go as first drafted** (CB-R3 0.63, 0.65, 0.82; basins 13-42 on the stage-5 stand-in, 4242 over 30; trenches; evidence README above). The revised design is read through the prototype again before CB-5's Rust: the brief below | the re-run fails CB-R3 on 2 of 3 seeds, or CB-R4 on any: stop, and bring O7 and the sheets to the owner |
 | **The prototype's surface is not the engine's.** It ran on CB-4's finished world low-passed, because the engine's `S3 = L + E` is not dumped | the re-run reads the engine's own `S3` once the harness dump below exists | CB-R3 or the own-course share moves by more than 0.1 on any seed between the stand-in and `S3` |
-| **Own-course share at CB-5 reads low on a smooth `S4`** | **read, 2026-12-15: 0.16-0.44 on a drained `S3` plus staggered whalebacks, five worlds of five under 0.8.** Filling and tilting the synclines as well lifts it to 0.23-0.58 | the Python reading is under 0.8 on any seed: **it is**, so CB-5 stops here and O8 goes to the owner |
+| **Own-course share at CB-5 reads low on a smooth `S4`** | **read, 2026-12-15: 0.16-0.44 on a drained `S3` plus staggered whalebacks, five worlds of five under 0.8.** Filling and tilting the synclines as well lifts it to 0.23-0.58 | the Python reading is under 0.8 on any seed: **it is**, so CB-5 stops here and O8 goes to the owner. With the folds first (run 4 below) the share is 1 by construction; on ground fixed beforehand it reads 0.15-0.37, where the Zagros reads 0.44 and the Valley and Ridge 0.60, so 0.8 is above both real belts |
 | **The levelling move shifts lowlands and climate** on World Structure regions (the unit anchor) | at CB-3: section 11.6's table on two seeds at 800 and 2 400 km | frozen land or the land median leaves the owner's accepted bands. Fallback: keep the map's own anchor and take O3 to the owner |
 | **The sea level solved before the volcanoes** adds volcanic islands to the land share | at CB-3: B13a | over 0.005. Fallback: take the level again after the volcanoes and re-fit `L` only |
 | **Tapers move coasts** | at CB-2: `coast_detail`'s metrics | coast dimension leaves BR-1's range |
@@ -1125,6 +1128,24 @@ to the prototype:
    45 / 93 / 93 closed basins at 3 200 km, not 148 / 194 / 292. And run 2's staggered whaleback rows ran out inside the
    belt, so its lowest basin counts are not the structure's. CB-6 must take `fold_relief` out before it adds its own
    folds.
+7. **Run 4, 2026-12-15: O8's order, the last prototype round on this idea** (`cartalith-native/docs/evidence/causal-belts-cb5-o8-2026-12-15/README.md`,
+   same worlds, drained stage 3). Folds first, sediment on the syncline floors, then the trunks taken from the rivers that
+   form. Nothing is adopted by it.
+   - **Every gap chosen by the rivers (arm A) meets every bar CB-5 is judged on**, on all five regional worlds: closed basins
+     1 / 4 / 3 and 1 / 0, CB-R3a 0.98-1.00, CB-R5 sinuosity 1.19-1.32 with no straight run, CB-R6 0 cells, RMS outside
+     the belts 3-7 m. CB-R3b is 0.99-1.00 **by construction**, and the basins are gone because the fill removes them
+     (sediment on 4-8 % of the belt, 17-35 m thick at the median).
+   - **Against the Zagros and the Valley and Ridge, read by one code on one grid:** channels along strike 0.45-0.52 at 3 200 km
+     (real 0.50, 0.51), junction angles 58-68 degrees at the median (real 59, 72), rivers over 1 000 km^2 across the
+     belt 0.67 / 0.40 / 1.03 per 100 km (real 0.74, 0.50; CB-R1's limit 0.8). **Short of real:** the belt's water
+     gathers into big rivers 0.13-0.34 (real 0.35, 0.61), and CB-R2 reads 2.7-5.0 where Hovius's band is 1.91-2.23.
+   - **Older rivers across the folds (arm B; about one in three, and about one in two) change the pattern little.** They
+     collect 0.26-0.60 of their own ground and read as scratches. No source gives their share; one in three is a judgement.
+   - **Pinning the trunks changes the pattern little too**: the folds and the filled synclines make it before a trunk is cut.
+   - **Frames:** seed 4242 reads as a trellis beside the Zagros. One flank of 31337 is a comb. The whalebacks are no
+     longer equal pills, but on 12345 and 31337 they read as contour lines, which is CB-6's kill sign above.
+   - **The grid chooses too.** On cells twice as wide, 54-64 % of the big rivers at 3 200 km leave by the same gap. Placed
+     trunks do not have this fault (section 11.2).
 
 ### 11.9 Owner decisions owed
 
@@ -1164,7 +1185,8 @@ to the prototype:
   - **Recommendation, not a ruling.** Keep CB-R3 and test the structural route first. If the re-run fails on 2
     of 3 seeds, this is the choice to put to the owner, with the sheets.
 
-- **O8. Should the rivers choose the gaps? (New, 2026-12-15, from CB-5's third prototype run. Not adopted.)** Today the
+- **O8. Should the rivers choose the gaps? (New, 2026-12-15, from CB-5's third prototype run. Still open: tried in Python
+  the same day, section 11.8's run 4, and not adopted.)** Today the
   trunks are placed first, by Hovius's spacing, and the folds grow round them (Ruling KK's order). Three runs have
   now shown that the folds send the water elsewhere. The option: build the folds with sediment-floored synclines,
   route the water on that surface, take the trunks from the largest rivers that form, and pin their floors as now.
@@ -1174,8 +1196,17 @@ to the prototype:
   - **Against, on realism.** Some great rivers are older than the folds and cut straight across them (the Susquehanna;
     section 11.1). This order would give few of those, unless one in three is still placed as an antecedent river.
   - **What it costs.** It changes Ruling KK's order, and CB-R3b would hold by construction, so CB-R1, CB-R2, CB-R3a,
-    CB-R4, CB-R5, CB-R6 and the frames would judge it. **It is untested**; the next step would be one more Python run.
-  - **Recommendation, not a ruling.** Try it in Python, with the antecedent third kept.
+    CB-R4, CB-R5, CB-R6 and the frames would judge it.
+  - **Measured (2026-12-15, section 11.8's run 4).** It meets CB-5's bars, and its drainage pattern is close to the Zagros
+    and the Valley and Ridge by angle and direction. It gathers the water about half as well, and its rivers depend on the
+    grid they are found on. Older rivers kept across the folds, and the trunks' own pins, both changed the pattern little.
+  - **Recommendation, not a ruling.** Say yes to the order and make it simpler: the folds and their sediment first, no
+    separate trunk stage and no fixed share of older rivers, and CB-8's dissection carves the rivers that form. Two
+    things it must then show: that erosion keeps those rivers (the prototype stops before erosion; its pinned trunks are
+    the fallback), and that they stay put when the map is zoomed (find them once on one grid and keep them as lines).
+  - **The sheets:** `cartalith-native/docs/evidence/causal-belts-cb5-o8-2026-12-15/frames/real_region3200_s4242.jpg`
+    (beside the two real belts) and `arms_region3200_s4242.jpg` (with and without older rivers); the weakest world is
+    `real_region3200_s31337.jpg`.
 
 Standing and not re-asked: Classic worlds later (Ruling KC D4); no new rock type (Ruling KE LD3); GF-1's 30 degree
 line after the refactor (Ruling KJ).

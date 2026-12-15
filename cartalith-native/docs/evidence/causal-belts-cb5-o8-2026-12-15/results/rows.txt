@@ -1,0 +1,6 @@
+run 3, row 0: 13 / 24 / 41 km, spread 0.56
+run 3, row 1: 16 / 24 / 41 km, spread 0.42
+run 3, row 5: 18 / 26 / 37 km, spread 0.32
+run 3, row 10: 19 / 26 / 37 km, spread 0.27
+run 3, row 20: 20 / 26 / 36 km, spread 0.22
+this run, every row: 7 / 20 / 61 km, spread 0.97

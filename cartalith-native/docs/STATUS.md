@@ -1555,8 +1555,19 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
   - **Cause.** The folds send the water into pits between whalebacks or out between the trunks.
   - **Found beside it, not changed:** `belt::join_envelope` adds `E` to un-levelled ground on old sea cells that the core
     lifts, beside levelled ground on old land, so a wall runs through the core (a median 775 m on 3 200 km 12345).
+- **O8's order measured (folds first, then the rivers that form), 2026-12-15. Python only, no Rust changed, nothing
+  adopted.** `cartalith-native/docs/evidence/causal-belts-cb5-o8-2026-12-15/` (`o8.py`, `pattern.py`, `grid.py`), on the same worlds and the drained stage 3.
+  - **The rivers choosing every gap meets every bar CB-5 is judged on** on the five regional worlds (12345, 31337, 4242 at
+    3 200 km; 12345, 31337 at 1 600 km): closed basins 1/4/3/1/0, CB-R3a 1.00/0.98/0.99/1.00/1.00, CB-R5 and CB-R6
+    clean, RMS outside the belts 3-7 m. CB-R3b is true by construction in this order. The planet draws no fold and no trunk.
+  - **Beside the Zagros and the Valley and Ridge** the junction angles and the share of streams along strike match; the water
+    gathers into big rivers about half as much, CB-R2 misses on every world, and CB-R1 is over on 4242 (1.03; limit 0.8).
+  - **Older rivers kept across the folds** (about one in three; a judgement, no source found) and **the trunks' own pins**
+    both change the pattern little.
+  - Not shown: whether erosion keeps these rivers. Found beside it: on cells twice as wide, 54-64 % of the big rivers at
+    3 200 km leave by the same gap.
 - **Next.** CB-5's Rust does not start. The owner is asked whether the rivers should choose the gaps (study section 11.9,
-  O8; `OUTSTANDING_WORK.md`, owner questions). Stage 3's fill is ready to build and waits with it. The front-tier arc
+  O8; `OUTSTANDING_WORK.md`, owner questions), now with that measurement. Stage 3's fill is ready to build and waits with it. The front-tier arc
   core (Ruling KR) is a later lane, and the wall above is in the function it changes.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
