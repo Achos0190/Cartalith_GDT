@@ -786,7 +786,7 @@ release keystore *before* it builds, so unlike the prebuilt route it leaves no u
 
 This is the same debug certificate the `apksigner` step used (Ruling 23 stands: still no release keystore). No scene path is
 on the command line. The export writes the APK and then does not exit by itself (observed: it ran to the 5 and 10 minute
-timeouts after `export DONE`); the APK is complete at that point. The `.so` inside is stripped by Gradle, so compare it to
+timeouts after `export DONE`); the APK is complete at that point. **Do not wait for the literal text `export DONE`**: Godot prints it with colour codes as `[ DONE ] export`, so a grep for `export DONE` never matches (a build stalled two hours on that, 2026-12-15); wait for the APK file, or match `DONE` and `export` separately. The `.so` inside is stripped by Gradle, so compare it to
 `llvm-strip --strip-unneeded` of the built file, not to the file itself.
 
 **Measured 2026-11-09 (one build, no repeat):** a 105 892 442-byte APK, against about 57 MB for the prebuilt route (the Gradle template
