@@ -3060,3 +3060,4 @@ Asked "Do you approve changing the order in your Ruling KK to folds first, then 
 - **(b) CB-5 (separately placed trunk rivers) is dropped**, with no fixed share of older rivers. The sediment fill of Ruling KQ (a) moves into CB-6.
 - **(c) Put to the owner with the question, and binding on CB-8:** it must show that erosion keeps those rivers and that they hold still between map resolutions. The fallback is to fix their courses in place, as the prototype's pinned trunks did.
 - **(d) CB-6 must fix** the folds that read as contour lines (seeds 12345 and 31337) and the comb of parallel rivers (31337).
+- **(e) No river comb** (owner, the same evening: "Watch out for the river combing though, i see it popped up again in the prototype"). It stops CB-6 and CB-8 from landing: no flank of any test world may drain as a comb. CB-R2 is read per flank as well as per world, because a world's median can hide one bad flank, and the frames of every seed are opened for it.
