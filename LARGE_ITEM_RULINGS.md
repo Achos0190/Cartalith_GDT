@@ -3036,3 +3036,10 @@ On CB-3 (`7111185f`, `cartalith-native/docs/evidence/causal-belts-cb3-2026-12-14
 
 - **(a) "Keep planet anchor".** `derived_peak_m` keeps the planet's collision energy under `tect.belt_causal`, although §11.8's early kill trips at 800 km (frozen land 12.7 to 20.2 %, on gate-shut windows whose stamps scale with the anchor); CB-4 replaces those stamps, and the anchor is re-measured after it.
 - **(b) "Scale on the old field".** The belt-free ground S0 is normalised over the stamped field's range (the range the map had with its old mountains), so the plains keep today's heights; B13b, B7, B10, B11 and Ruling KI's guide on belt maps are re-measured after it.
+
+## Ruling KQ: the overnight questions of 2026-12-15 (owner, 2026-12-15)
+
+- **(a) CB-5's foreland trough: "Fill and drain it".** Stage 3 is made drainable before CB-5 is tried again: sediment fills the foreland moat and a river drains it along its length, as the Ganges and the Po do. A held corridor and O7 are not taken.
+- **(b) Small maps (Ruling KM O1): "Show me the pictures first".** CB-4's 800 km sheets were sent the same evening; whether a front-tier core may rise out of the sea stays open, and CB-4 stays as built behind its switch.
+- **(c) Frozen land at 800 km: "Accept 8.3 %"** under CB-4, against 12.7 % in the app; no tuning step.
+- **(d) Seed 51203's lakes: "Now, before the refactor".** The fix (`5f5ed043`'s diagnosis) is built behind a §7p switch, checked on several seeds, and the owner sees before and after pictures.
