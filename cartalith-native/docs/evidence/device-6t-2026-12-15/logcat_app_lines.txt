@@ -1,0 +1,125 @@
+12-15 02:12:00.828 I/godot   (13527): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-15 02:12:27.540 I/godot   (13656): Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-15 02:12:35.973 I/godot   (13656): Cartalith shell build bb7a43eaca82
+12-15 02:13:20.351 I/cartalith_godot::gen_watch(13656): generate started
+12-15 02:13:20.352 I/cartalith_godot::gen_watch(13656): [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+12-15 02:13:25.352 W/cartalith_godot::gen_watch(13656): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 4 Tectonics; 8 rayon threads)
+12-15 02:13:30.352 W/cartalith_godot::gen_watch(13656): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 10 s (generate running 10 s; engine stage 4 Tectonics; 8 rayon threads)
+12-15 02:13:35.353 W/cartalith_godot::gen_watch(13656): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 15 s (generate running 15 s; engine stage 5 Volcanism & impacts; 8 rayon threads)
+12-15 02:13:40.353 W/cartalith_godot::gen_watch(13656): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 20 s (generate running 20 s; engine stage 6 Erosion; 8 rayon threads)
+12-15 02:13:45.354 W/cartalith_godot::gen_watch(13656): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 25 s (generate running 25 s; engine stage 8 Climate; 8 rayon threads)
+12-15 02:13:50.354 W/cartalith_godot::gen_watch(13656): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 30 s (generate running 30 s; engine stage 8 Climate; 8 rayon threads)
+12-15 02:13:52.150 I/cartalith_godot::gen_watch(13656): [generate +31.8 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 31.8 s)
+12-15 02:13:52.250 I/cartalith_godot::gen_watch(13656): [generate +31.9 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.1 s)
+12-15 02:13:52.250 I/cartalith_godot::gen_watch(13656): [generate +31.9 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+12-15 02:13:53.813 I/cartalith_godot::gen_watch(13656): [generate +33.5 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 1.6 s)
+12-15 02:13:54.615 I/cartalith_godot::gen_watch(13656): [generate +34.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.8 s)
+12-15 02:13:55.354 W/cartalith_godot::gen_watch(13656): STILL IN 'civ: corridors, landmass, coast reach, flood' for 1 s (generate running 35 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-15 02:13:55.813 I/cartalith_godot::gen_watch(13656): [generate +35.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 1.2 s)
+12-15 02:13:55.912 I/cartalith_godot::gen_watch(13656): [generate +35.6 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.1 s)
+12-15 02:13:57.168 I/cartalith_godot::gen_watch(13656): [generate +36.8 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 1.3 s)
+12-15 02:14:00.354 W/cartalith_godot::gen_watch(13656): STILL IN 'civ: settlement placement and road network (civ_iterative_network_with)' for 3 s (generate running 40 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-15 02:14:05.355 W/cartalith_godot::gen_watch(13656): STILL IN 'civ: settlement placement and road network (civ_iterative_network_with)' for 8 s (generate running 45 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-15 02:14:10.355 W/cartalith_godot::gen_watch(13656): STILL IN 'civ: settlement placement and road network (civ_iterative_network_with)' for 13 s (generate running 50 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-15 02:14:12.582 I/cartalith_godot::gen_watch(13656): [generate +52.2 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 15.4 s)
+12-15 02:14:12.669 I/cartalith_godot::gen_watch(13656): [generate +52.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.1 s)
+12-15 02:14:12.915 I/cartalith_godot::gen_watch(13656): [generate +52.6 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.2 s)
+12-15 02:14:12.997 I/cartalith_godot::gen_watch(13656): [generate +52.6 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.1 s)
+12-15 02:14:14.178 I/cartalith_godot::gen_watch(13656): [generate +53.8 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 1.2 s)
+12-15 02:14:15.355 W/cartalith_godot::gen_watch(13656): STILL IN 'civ: territory' for 1 s (generate running 55 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-15 02:14:19.109 I/cartalith_godot::gen_watch(13656): [generate +58.8 s] civ: provinces (previous step 'civ: territory' took 4.9 s)
+12-15 02:14:19.109 I/cartalith_godot::gen_watch(13656): [generate +58.8 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+12-15 02:14:20.355 W/cartalith_godot::gen_watch(13656): STILL IN 'civ: continents, ports, sea routes' for 1 s (generate running 60 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-15 02:14:20.915 I/cartalith_godot::gen_watch(13656): [generate +60.6 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 1.8 s)
+12-15 02:14:20.946 I/cartalith_godot::gen_watch(13656): [generate +60.6 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+12-15 02:14:20.959 I/cartalith_godot::gen_watch(13656): [generate +60.6 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+12-15 02:14:20.959 I/cartalith_godot::gen_watch(13656): generate finished in 60.6 s
+12-15 02:14:20.959 I/cartalith_godot::gen_watch(13656): warm started
+12-15 02:14:20.960 I/cartalith_godot::gen_watch(13656): [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+12-15 02:14:22.255 I/cartalith_godot::gen_watch(13656): [warm +1.3 s] warm: valley shading (previous step 'warm: drawn water bodies' took 1.3 s)
+12-15 02:14:23.781 I/cartalith_godot::gen_watch(13656): [warm +2.8 s] warm: river network (previous step 'warm: valley shading' took 1.5 s)
+12-15 02:14:23.781 I/cartalith_godot::gen_watch(13656): [warm +2.8 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+12-15 02:14:23.793 I/cartalith_godot::gen_watch(13656): [warm +2.8 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+12-15 02:14:24.302 I/cartalith_godot::gen_watch(13656): [warm +3.3 s] warm: river detail field (previous step 'warm: river colour field' took 0.5 s)
+12-15 02:14:24.814 I/cartalith_godot::gen_watch(13656): [warm +3.9 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.5 s)
+12-15 02:14:24.814 I/cartalith_godot::gen_watch(13656): [warm +3.9 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+12-15 02:14:25.960 W/cartalith_godot::gen_watch(13656): STILL IN 'warm: town water, setback fields, bank index' for 1 s (warm running 5 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-15 02:14:26.602 I/cartalith_godot::gen_watch(13656): [warm +5.6 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 1.8 s)
+12-15 02:14:26.602 I/cartalith_godot::gen_watch(13656): [warm +5.6 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+12-15 02:14:26.602 I/cartalith_godot::gen_watch(13656): [warm +5.6 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+12-15 02:14:26.610 I/cartalith_godot::gen_watch(13656): [warm +5.7 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+12-15 02:14:26.613 I/cartalith_godot::gen_watch(13656): [warm +5.7 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+12-15 02:14:26.614 I/cartalith_godot::gen_watch(13656): warm finished in 5.7 s
+12-15 02:14:26.614 I/cartalith_godot::gen_watch(13656): markers job: drawn water and setback fields
+12-15 02:14:26.614 I/cartalith_godot::gen_watch(13656): markers job: table
+12-15 02:14:26.622 I/cartalith_godot::progress_bridge(13656): shell: generate: the worker returned (ok=true); the main thread's handlers start
+12-15 02:14:33.319 I/cartalith_godot::gen_watch(13656): town origins: drawn river index
+12-15 02:14:33.319 I/cartalith_godot::gen_watch(13656): town origins: town water
+12-15 02:14:33.319 I/cartalith_godot::gen_watch(13656): town origins: origins
+12-15 02:14:36.591 I/cartalith_godot::progress_bridge(13656): shell: generate: generation_finished handlers done after 9969 ms on the main thread
+12-15 02:14:45.404 I/cartalith_godot::gen_watch(13656): markers job: done
+12-15 02:14:54.754 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 5 s (markers job 0, bank job 2, roads pending true)
+12-15 02:14:54.826 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 5 s
+12-15 02:14:56.078 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 6 s (markers job 0, bank job 2, roads pending true)
+12-15 02:14:56.137 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 6 s
+12-15 02:14:57.389 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 7 s (markers job 0, bank job 2, roads pending true)
+12-15 02:14:57.451 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 7 s
+12-15 02:14:58.860 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 8 s (markers job 0, bank job 2, roads pending true)
+12-15 02:14:58.928 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 8 s
+12-15 02:15:00.204 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 9 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:00.289 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 9 s
+12-15 02:15:01.832 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 10 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:01.928 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 10 s
+12-15 02:15:03.183 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 11 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:03.234 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 11 s
+12-15 02:15:04.377 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 12 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:04.442 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 12 s
+12-15 02:15:05.705 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 13 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:05.759 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 13 s
+12-15 02:15:06.901 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 14 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:06.960 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 14 s
+12-15 02:15:08.043 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 15 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:08.100 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 15 s
+12-15 02:15:09.207 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 16 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:09.265 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 16 s
+12-15 02:15:10.364 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 17 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:10.423 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 17 s
+12-15 02:15:11.502 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 18 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:11.558 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 18 s
+12-15 02:15:12.784 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 19 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:12.836 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 19 s
+12-15 02:15:13.879 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 20 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:13.935 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 20 s
+12-15 02:15:15.031 I/cartalith_godot::progress_bridge(13656): shell: markers poll still waiting after 21 s (markers job 0, bank job 2, roads pending true)
+12-15 02:15:15.116 I/cartalith_godot::progress_bridge(13656): shell: labels still waiting for the markers' table after 21 s
+12-15 02:15:19.186 I/cartalith_godot::progress_bridge(13656): shell: markers poll ended after 21 s
+12-15 02:15:42.372 I/godot   (13656): [cartalith-lag] frame gap 2267 ms, last input 63 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:15:57.075 I/godot   (13656): [cartalith-lag] frame gap 2069 ms, last input 2040 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:16:57.841 I/godot   (13656): [cartalith-lag] frame gap 2093 ms, last input 54 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:17:34.618 I/godot   (13656): [cartalith-lag] frame gap 2098 ms, last input 2088 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:18:36.910 I/godot   (13656): [cartalith-lag] frame gap 2501 ms, last input 260 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:18:51.905 I/godot   (13656): [cartalith-lag] frame gap 2110 ms, last input 55 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:19:02.306 I/godot   (13656): [cartalith-lag] frame gap 913 ms, last input 503 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:20:02.976 I/godot   (13656): [cartalith-lag] frame gap 2537 ms, last input 260 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:20:49.990 I/godot   (13656): [cartalith-lag] frame gap 2898 ms, last input 123 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:28:09.167 I/godot   (13656): [cartalith-lag] frame gap 405 ms, last input 989 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:28:09.600 I/godot   (13656): [cartalith-lag] frame gap 260 ms, last input 270 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:28:51.189 I/godot   (13656): [cartalith-lag] frame gap 577 ms, last input 16 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:32:08.216 I/godot   (13656): [cartalith-lag] frame gap 343 ms, last input 355 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:35:50.502 I/godot   (13656): [cartalith-lag] frame gap 505 ms, last input 51 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:36:04.928 I/godot   (13656): [cartalith-lag] frame gap 504 ms, last input 497 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:36:32.525 I/godot   (13656): [cartalith-lag] frame gap 499 ms, last input 56 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:36:58.834 I/godot   (13656): [cartalith-lag] frame gap 691 ms, last input 593 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:37:29.520 I/godot   (13656): [cartalith-lag] frame gap 572 ms, last input 16 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:38:09.427 I/godot   (13656): [cartalith-lag] frame gap 583 ms, last input 543 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:38:49.013 I/godot   (13656): [cartalith-lag] frame gap 655 ms, last input 630 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:39:38.279 I/godot   (13656): [vault-saf] connect ok
+12-15 02:40:21.335 I/godot   (13656): [cartalith-lag] frame gap 876 ms, last input 846 ms ago, storage 12 calls / 217 ms since the last frame
+12-15 02:42:28.173 I/godot   (13656): [cartalith-lag] frame gap 384 ms, last input 671 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:42:46.291 I/godot   (13656): [cartalith-lag] frame gap 1941 ms, last input 501 ms ago, storage 1 calls / 11 ms since the last frame
+12-15 02:44:14.446 I/godot   (13656): [cartalith-lag] frame gap 3101 ms, last input 3072 ms ago, storage 34 calls / 499 ms since the last frame
+12-15 02:44:50.730 I/godot   (13656): [cartalith-lag] frame gap 946 ms, last input 932 ms ago, storage 42 calls / 432 ms since the last frame
+12-15 02:45:36.785 I/godot   (13656): [cartalith-lag] frame gap 476 ms, last input 451 ms ago, storage 16 calls / 142 ms since the last frame
+12-15 02:46:22.007 I/godot   (13656): [cartalith-lag] frame gap 5352 ms, last input 136 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:47:56.725 I/godot   (13656): [cartalith-lag] frame gap 444 ms, last input 62 ms ago, storage 0 calls / 0 ms since the last frame
+12-15 02:48:29.147 I/godot   (13656): [cartalith-lag] frame gap 562 ms, last input 534 ms ago, storage 0 calls / 0 ms since the last frame

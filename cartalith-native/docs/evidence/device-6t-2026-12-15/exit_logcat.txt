@@ -1,0 +1,17 @@
+12-15 02:48:50.734 D/walkingskeleton(13656): PlayerBase::stop() from IPlayer
+12-15 02:48:50.734 D/AudioTrack(13656): stop(48): called with 94721516 frames delivered
+12-15 02:48:50.810 V/Godot   (13656): OnGodotTerminating
+12-15 02:48:50.811 V/GodotActivity(13656): Force quitting Godot instance
+12-15 02:48:50.811 I/Process (13656): Sending signal. PID: 13656 SIG: 9
+12-15 02:48:52.610 W/InputDispatcher( 1312): channel '355e936 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-15 02:48:52.610 E/InputDispatcher( 1312): channel '355e936 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher' ~ Channel is unrecoverably broken and will be disposed!
+12-15 02:48:52.611 I/WindowManager( 1312): WINDOW DIED Window{355e936 u0 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher}
+12-15 02:48:52.611 I/ActivityManager( 1312): Process org.cartalith.walkingskeleton (pid 13656) has died: fg  TOP 
+12-15 02:48:52.615 I/ImeTracker( 1312): org.cartalith.walkingskeleton:d3c1bd8e: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-15 02:48:52.615 I/ImeTracker( 1312): org.cartalith.walkingskeleton:d3c1bd8e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-15 02:48:52.625 I/libprocessgroup( 1312): Removed cgroup /sys/fs/cgroup/uid_10320/pid_13656
+12-15 02:48:52.626 I/Zygote  (  966): Process 13656 exited due to signal 9 (Killed)
+12-15 02:48:52.626 W/ActivityTaskManager( 1312): Force removing ActivityRecord{132485244 u0 org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher t282}: app died, no saved state
+12-15 02:48:52.637 W/ActivityManager( 1312): setHasOverlayUi called on unknown pid: 13656
+12-15 02:48:52.639 V/WindowManagerShell( 2335): Transition requested (#115): android.os.BinderProxy@ce40b2d TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=282 effectiveUi
+12-15 02:48:52.680 V/WindowManager( 1312): Sent Transition (#115) createdAt=12-15 02:48:52.626 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=282 effectiveUid

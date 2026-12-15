@@ -1,0 +1,6 @@
+#!/bin/bash
+# usage: shot.sh NAME : screencap -> half-size jpg in evidence dir, full png kept in tools dir
+S=192.168.1.37:42589; T=C:/cw/g6t15tools; E=C:/cw/g6t/cartalith-native/docs/evidence/device-6t-2026-12-15
+MSYS_NO_PATHCONV=1 adb -s $S exec-out screencap -p > $T/$1.png
+python -I $T/half.py $T/$1.png $E/$1.jpg
+echo $E/$1.jpg
