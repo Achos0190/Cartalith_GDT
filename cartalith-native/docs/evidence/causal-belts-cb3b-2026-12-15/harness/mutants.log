@@ -1,0 +1,98 @@
+MUTANT top_own_range: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.00s
+    thread 'belt::tests::the_ground_reads_at_the_stamped_scale' (13632) panicked at crates\cartalith-terrain\src\belt.rs:2359:54: | cell 9: 1 against 0.7777777777777778
+MUTANT top_own_range_eng: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 10.04s
+    CB-3b: plains at 0.2641 of the land range against the stamped world's 0.0830 (+218.0 %) over 11607 cells
+    thread 'tests::belt_causal_reads_the_ground_at_the_stamped_scale' (21840) panicked at crates\cartalith-engine\src\lib.rs:6450:9: | the plains keep the stamped world's scale: +218.0 %
+MUTANT top_unclamped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.00s
+    thread 'belt::tests::the_ground_reads_at_the_stamped_scale' (9396) panicked at crates\cartalith-terrain\src\belt.rs:2359:54: | cell 9: 1.4444444 against 1
+MUTANT floor_own_scale: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.03s
+    thread 'belt::tests::the_ground_reads_at_the_stamped_scale' (19764) panicked at crates\cartalith-terrain\src\belt.rs:2359:54: | cell 6: 0.5833334 against 0.5694444444444444
+MUTANT top_not_passed: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 8.31s
+    CB-3b: plains at 0.2641 of the land range against the stamped world's 0.0830 (+218.0 %) over 11607 cells
+    thread 'tests::belt_causal_reads_the_ground_at_the_stamped_scale' (9504) panicked at crates\cartalith-engine\src\lib.rs:6450:9: | the plains keep the stamped world's scale: +218.0 %
+Traceback (most recent call last):
+  File "C:\cw\cb3b\cartalith-native\docs\evidence\causal-belts-cb3b-2026-12-15\tools\mutants.py", line 78, in <module>
+    assert lf.count(a) == 1, (n, lf.count(a))
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('stamped_without_stamps', 2)
+MUTANT stamped_without_stamps: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 2.72s
+    CB-3b: plains at 0.2641 of the land range against the stamped world's 0.0830 (+218.0 %) over 11607 cells
+    thread 'tests::belt_causal_reads_the_ground_at_the_stamped_scale' (12468) panicked at crates\cartalith-engine\src\lib.rs:6450:9: | the plains keep the stamped world's scale: +218.0 %
+MUTANT no_level: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 3.45s
+    CB-3: levelled ground median 594 m; belt land less E, median 637 m over 591 cells; sea 0.6705203911755016 / 0.6708892039893315
+    thread 'tests::belt_causal_levels_the_ground_before_the_envelope' (15148) panicked at crates\cartalith-engine\src\lib.rs:6306:9: | the ground is levelled: median 594 m
+MUTANT old_site_again: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 269 filtered out; finished in 9.88s
+    CB-3: levelled ground median 420 m; belt land less E, median 384 m over 591 cells; sea 0.6700204221181048 / 0.6708892039893315
+    CB-3: land share 0.3026 on, 0.3026 off
+    CB-3: land share 0.3018 on, 0.3028 off, with the early level
+    CB-3: IL+KI no-belt land median 432 m levelled, 356 m finished, over 3700 cells; all land 464 / 435 m
+MUTANT sea_kept: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 4.05s
+    CB-3: levelled ground median 420 m; belt land less E, median 451 m over 591 cells; sea 0.6708892039893315 / 0.6708892039893315
+    CB-3: land share 0.3006 on, 0.3026 off
+    thread 'tests::belt_causal_levels_the_ground_before_the_envelope' (14524) panicked at crates\cartalith-engine\src\lib.rs:6319:9: | the world keeps the archetype's land share (B13a): 0.3006 against 0.3026
+MUTANT early_sea_kept: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 7.83s
+    CB-3: levelled ground median 420 m; belt land less E, median 462 m over 591 cells; sea 0.6700204221181048 / 0.6708892039893315
+    CB-3: land share 0.3028 on, 0.3026 off
+    CB-3: land share 0.3005 on, 0.3028 off, with the early level
+    thread 'tests::belt_causal_levels_the_ground_before_the_envelope' (5592) panicked at crates\cartalith-engine\src\lib.rs:6328:9: | the early level keeps the land share (B13a): 0.3005 against 0.3028
+MUTANT anchor_map_width: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 1.23s
+    CB-3: anchor on [5912.961497766412, 8361.817348178676, 8530.34021765594], off [5902.060232820013, 8344.093724653967]
+    thread 'tests::belt_causal_takes_the_planets_unit_anchor' (21892) panicked at crates\cartalith-engine\src\lib.rs:6398:9: | one seed, one anchor: [5912.961497766412, 8361.817348178676, 8530.34021765594]
+MUTANT anchor_window_energy: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 1.46s
+    CB-3: anchor on [8512.14710000236, 8512.14710000236, 8531.454051979093], off [5902.060232820013, 8344.093724653967]
+    thread 'tests::belt_causal_takes_the_planets_unit_anchor' (8556) panicked at crates\cartalith-engine\src\lib.rs:6398:9: | one seed, one anchor: [8512.14710000236, 8512.14710000236, 8531.454051979093]
+MUTANT gate_reads_anchor: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 2.70s
+    CB-3: 800 km anchor 4320 m off, 8039 m on
+    thread 'tests::belt_causal_anchor_leaves_ruling_kf_gate_alone' (6808) panicked at crates\cartalith-engine\src\lib.rs:6475:9: | and with it on, where a causal belt is drawn
+MUTANT anchor_ungated: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 1.53s
+    CB-3: anchor on [8530.34021765594, 8530.34021765594, 8530.34021765594], off [8530.34021765594, 8530.34021765594]
+    thread 'tests::belt_causal_takes_the_planets_unit_anchor' (6344) panicked at crates\cartalith-engine\src\lib.rs:6402:13: | assertion `left == right` failed: off: the map's own law at 800 km
+MUTANT env_on_unlevelled: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.02s
+    thread 'belt::tests::the_envelope_stands_on_the_levelled_ground' (7164) panicked at crates\cartalith-terrain\src\belt.rs:2337:9: | assertion `left == right` failed: no envelope: the levelled ground itself
+MUTANT floor_unlevelled: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.00s
+    thread 'belt::tests::the_envelope_stands_on_the_levelled_ground' (22356) panicked at crates\cartalith-terrain\src\belt.rs:2336:43: | cell 8: 0.6388889 against 0.5972222448499117
+MUTANT ground_floor_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.12s
+    thread 'belt::tests::the_envelope_stands_on_the_levelled_ground' (18372) panicked at crates\cartalith-terrain\src\belt.rs:2323:9: | a stamp taken off keeps land above the coast: -1.1111112
+MUTANT sea_not_coast: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.01s
+    thread 'belt::tests::the_envelope_stands_on_the_levelled_ground' (20484) panicked at crates\cartalith-terrain\src\belt.rs:2322:9: | assertion `left == right` failed: the sea level is the coast's, in the normalised field
+MUTANT metre_unscaled: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.00s
+    thread 'belt::tests::the_envelope_joins_in_metres_and_keeps_the_sea' (21136) panicked at crates\cartalith-terrain\src\belt.rs:2286:43: | cell 7: 1.0277778 against 0.888888892568188
+MUTANT core_always: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.02s
+    thread 'belt::tests::the_envelope_joins_in_metres_and_keeps_the_sea' (12064) panicked at crates\cartalith-terrain\src\belt.rs:2291:13: | assertion `left == right` failed: sea cell 1 keeps its value
+Traceback (most recent call last):
+  File "C:\cw\cb3b\cartalith-native\docs\evidence\causal-belts-cb3b-2026-12-15\tools\mutants.py", line 78, in <module>
+    assert lf.count(a) == 1, (n, lf.count(a))
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('ground_on_raw0', 2)
+MUTANT old_site_again: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 7.94s
+    CB-3: levelled ground median 420 m; belt land less E, median 384 m over 591 cells; sea 0.6700204221181048 / 0.6708892039893315
+    CB-3: land share 0.3026 on, 0.3026 off
+    CB-3: land share 0.3018 on, 0.3028 off, with the early level
+    CB-3: IL+KI no-belt land median 432 m levelled, 356 m finished, over 3700 cells; all land 464 / 435 m
+    thread 'tests::belt_causal_levels_the_ground_before_the_envelope' (3384) panicked at crates\cartalith-engine\src\lib.rs:6345:9: | the land with no belt is levelled once: median 432 m levelled, 356 m finished
+MUTANT sea_kept: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 3.24s
+    CB-3: levelled ground median 420 m; belt land less E, median 451 m over 591 cells; sea 0.6708892039893315 / 0.6708892039893315
+    CB-3: land share 0.3006 on, 0.3026 off
+    thread 'tests::belt_causal_levels_the_ground_before_the_envelope' (8128) panicked at crates\cartalith-engine\src\lib.rs:6321:9: | the world keeps the archetype's land share (B13a): 0.3006 against 0.3026
+MUTANT early_sea_kept: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 6.99s
+    CB-3: levelled ground median 420 m; belt land less E, median 462 m over 591 cells; sea 0.6700204221181048 / 0.6708892039893315
+    CB-3: land share 0.3028 on, 0.3026 off
+    CB-3: land share 0.3005 on, 0.3028 off, with the early level
+    thread 'tests::belt_causal_levels_the_ground_before_the_envelope' (20172) panicked at crates\cartalith-engine\src\lib.rs:6330:9: | the early level keeps the land share (B13a): 0.3005 against 0.3028
+MUTANT ground_on_raw0: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 367 filtered out; finished in 0.02s
+    thread 'belt::tests::the_envelope_joins_in_metres_and_keeps_the_sea' (18136) panicked at crates\cartalith-terrain\src\belt.rs:2299:9: | 0.8888889
+MUTANT ground_unused: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 4.45s
+    CB-3: the ground lost a stamp on 0 cells
+    thread 'tests::belt_causal_ground_loses_the_stamps_under_its_zones' (22164) panicked at crates\cartalith-engine\src\lib.rs:6373:9: | the ground under the zones has lost the stamps they replace
+MUTANT causal_not_passed: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 2.02s
+    thread 'tests::belt_causal_draws_each_margins_own_crest' (22956) panicked at crates\cartalith-engine\src\lib.rs:6227:9: | []
+MUTANT summit_fit_swapped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 0.60s
+    thread 'tests::belt_causal_draws_each_margins_own_crest' (2508) panicked at crates\cartalith-engine\src\lib.rs:6229:13: | assertion `left == right` failed: MarginLine { pair: (1, 10), upper: 10, v_cm: 1.4372021555945558, length_km: 6885.119368345911, summit_m: 5870.752633742795, crest_m: 3346.3290012333932, mean_crest_m: 2933.878475031345, cells: 173 }
+MUTANT world_own_grid: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 8.88s
+    thread 'tests::belt_causal_draws_each_margins_own_crest' (19296) panicked at crates\cartalith-engine\src\lib.rs:6253:13: | assertion `left == right` failed: MarginLine { pair: (0, 8), upper: 8, v_cm: 2.600530158545036, length_km: 9221.14201117756, summit_m: 6607.999305688033, crest_m: 3766.5596042421785, mean_crest_m: 2803.4068097125137, cells: 106 }
+MUTANT causal_unfiltered: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 8.01s
+    CB-0: the relief stage raises 0.019 of drawn-zone land by over 100 m without the switch, 0.028 with it
+    thread 'tests::belt_causal_moves_only_belts_drawn_in_zones' (3964) panicked at crates\cartalith-engine\src\lib.rs:6193:9: | the lift is off the drawn zones: 0.028 raised with the switch against 0.019 without
+MUTANT zone_not_passed: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 269 filtered out; finished in 8.99s
+    CB-0: the relief stage raises 0.059 of drawn-zone land by over 100 m without the switch, 0.057 with it
+    thread 'tests::belt_causal_moves_only_belts_drawn_in_zones' (18448) panicked at crates\cartalith-engine\src\lib.rs:6193:9: | the lift is off the drawn zones: 0.057 raised with the switch against 0.059 without

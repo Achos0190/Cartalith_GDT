@@ -1383,46 +1383,60 @@ pub fn ground_under(oro: &[f32], zones: &[u8], gw: usize, gh: usize, world: bool
 }
 
 /// `normalize_field(raw0)`'s linear map, `(min, range)`: a value `v` goes to `(v - min) / range` (a flat field's range
-/// is 1, as there), so `under` and `S0` share one scale in [`ground_field`] and [`join_envelope`].
+/// is 1, as there), so `under` and `S0` share one scale where [`join_envelope`] lifts a core cell out of `S0`'s sea.
+/// (Land is read at the stamped field's scale since CB-3b, [`ground_field`].)
 fn norm_map(raw0: &[f32]) -> (f64, f64) {
     let (mn, mx) = raw0.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &v| (a.min(f64::from(v)), b.max(f64::from(v))));
     (mn, if mx - mn == 0.0 { 1.0 } else { mx - mn })
 }
 
-/// **The ground under a causal belt, before the envelope joins it, and the sea level it is levelled against** (CB-3,
-/// under `tect.belt_causal`; owner Rulings KK item 2 and KM O6; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.1, stage 3,
-/// steps 1 and 2). `raw0` is `compute_height`'s field without the belt (`S0`), `under` the same with the stamps taken off the
-/// cells the belt draws ([`ground_under`]; equal to `raw0` away from the belt), `sea_share` as [`keep_coast`]'s.
+/// **The ground under a causal belt, before the envelope joins it, and the sea level it is levelled against** (CB-3 and
+/// CB-3b, under `tect.belt_causal`; owner Rulings KK item 2, KM O6 and KP (b); `MOUNTAIN_BELT_REALISM_STUDY.md` section
+/// 11.1, stage 3, steps 1 and 2). `raw0` is `compute_height`'s field without the belt (`S0`), `under` the same with the
+/// stamps taken off the cells the belt draws ([`ground_under`]; equal to `raw0` away from the belt), `sea_share` as
+/// [`keep_coast`]'s, and `top` the highest value of the **stamped field** in the same units: `compute_height` over the
+/// orogeny with every margin's old stamp, the collision and ocean-continent stamps the belt replaces included, the field
+/// the map had with its old mountains (the belt-free world bar B13b compares with).
 ///
-/// Returns the ground in `normalize_field(raw0)`'s units and the sea level in the same units: each cell on land in `S0`
-/// takes `under` through that linear map, never under [`COAST_FLOOR_SHARE`] of its `S0` height above the coast (a
-/// stamp taken off does not sink land into the sea); a cell under the sea in `S0` keeps `normalize_field(raw0)`'s
-/// value. The sea level is the coast's level ([`coast_level`]), the `sea_share` order statistic of `S0` (the study's
-/// "the sea level is solved once, on `S0`"). The engine levels the ground against it and then, by the study's section
-/// 11.8 fallback for bar B13a, solves the world's own level again after the volcanoes, as before CB-3.
+/// Returns the ground in `normalize_field(raw0)`'s units and the sea level in the same units. The sea level is the
+/// coast's level ([`coast_level`]), the `sea_share` order statistic of `S0` (the study's "the sea level is solved once,
+/// on `S0`"); a cell under the sea in `S0` keeps `normalize_field(raw0)`'s value. **Each cell on land in `S0` is read
+/// at the stamped field's scale** (CB-3b, Ruling KP (b): "scale on the old field"): its height above the coast over
+/// the stamped field's height above the coast, `c0 + (1 - c0) (u - coast) / (top - coast)` with `c0` the coast's level,
+/// so a metre of plain is the metre it is in the stamped world (the finished world reads `(v - sea) / (1 - sea)` of its
+/// peak), never under [`COAST_FLOOR_SHARE`] of its `S0` height above the coast at the same scale (a stamp taken off does
+/// not sink land into the sea). A `top` under `S0`'s own highest value counts as that value, so the ground is never
+/// stretched past `S0`'s own range; at `S0`'s own top the map is `normalize_field(raw0)`'s, CB-3's scale.
 ///
-/// Why a function of its own: the engine levels this ground (`hypsometry::remap_land_heights`, Rulings IH, II, IL and
-/// KI, fitted per map as Ruling KM O6 keeps it) and only then adds the envelope ([`join_envelope`]), so the levelling
-/// is fitted on the land with no belt and no belt height passes through it (study section 11.2, row 3). Before CB-3
-/// the envelope stood on this ground unlevelled and the remap ran later over the finished field: the land away from
-/// every belt stood at about twice its height (planet 12345, remap off: median 877 m on the switch-off world, 1 773 m)
-/// and the ground under the belts 1.2-4.7 km above the levelled plains (CB-2's evidence README, section 4).
+/// Why the stamped field's scale (CB-3b): CB-3 read the ground on `S0`'s own range, and `S0` has no collision crest, so
+/// its top was the highest land with no belt (3 200 km 31337: the north edge, 4.1 km), every plain stood higher in the
+/// field's units than in the stamped world, and the levelling carried that into metres: land with no belt stood 6-71 %
+/// above the belt-free world's at 3 200 km (bar B13b). CB-3b's ablation on CB-3's worlds (its evidence README, section
+/// 2) put the stretch before the levelling: with no levelling the same plains stood 26-231 % above, the levelling
+/// (Rulings IH and II) took most of it back, and Ruling IL's keep share, a quarter of each cell's own height, carried
+/// the rest into metres (-13 to +23 % with that share off). The engine
+/// levels this ground (`hypsometry::remap_land_heights`, Rulings IH, II, IL and KI, fitted per map as Ruling KM O6 keeps
+/// it) and only then adds the envelope ([`join_envelope`]), so no belt height passes through the levelling (study
+/// section 11.2, row 3).
 ///
-/// Must never: move a cell across the coast's level, or give a cell under the sea in `S0` any value but its
-/// `normalize_field(raw0)` one.
+/// Must never: move a cell across the coast's level, give a cell under the sea in `S0` any value but its
+/// `normalize_field(raw0)` one, or stand land higher than `S0`'s own range puts it.
 ///
 /// # Panics
 /// If the fields differ in length or are empty.
 #[must_use]
-pub fn ground_field(raw0: &[f32], under: &[f32], sea_share: f64) -> (Vec<f32>, f64) {
+pub fn ground_field(raw0: &[f32], under: &[f32], sea_share: f64, top: f32) -> (Vec<f32>, f64) {
     assert!(under.len() == raw0.len() && !raw0.is_empty(), "ground_field: fields of {} and {} cells", raw0.len(), under.len());
     let (coast, c0) = coast_level(raw0, sea_share);
-    let (mn, range) = norm_map(raw0);
+    // The stamped field's height above the coast, never less than `S0`'s own (the ground is never stretched past it).
+    let own_top = raw0.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let span = f64::from(top.max(own_top)) - coast;
+    let span = if span > 0.0 { span } else { 1.0 };
+    let at_scale = |v: f32| c0 + (1.0 - c0) * (f64::from(v) - coast) / span;
     let mut ground = crate::normalize_field(raw0);
     ground.par_iter_mut().zip(raw0).zip(under).for_each(|((g, &h0), &u)| {
         if f64::from(h0) >= coast {
-            let n0 = f64::from(*g);
-            *g = ((f64::from(u) - mn) / range).max(c0 + f64::from(COAST_FLOOR_SHARE) * (n0 - c0)) as f32;
+            *g = at_scale(u).max(c0 + f64::from(COAST_FLOOR_SHARE) * (at_scale(h0) - c0)) as f32;
         }
     });
     (ground, c0)
@@ -2257,15 +2271,16 @@ mod tests {
     /// coast, a sea cell keeps its belt-free value, and the core rises out of the sea only where the crest carries it
     /// above the coast; the envelope stands on `under` (the stamps it replaces taken off), not on `raw0`. Here `raw0` runs
     /// 0.0 to 0.9 over ten cells; half are sea, so the coast is 0.5 (`c0` = 5/9) and a metre is `(4/9) / 4 000` field
-    /// units. The ground is [`ground_field`]'s, unlevelled (CB-3's levelling is the next test's). MUTATIONS: `let per_m =
-    /// (1.0 - c0) / peak_m.max(1.0);` as `let per_m = 1.0 / peak_m.max(1.0);`; `zone::CORE && v > c0` as `zone::CORE`;
-    /// `*g = ((f64::from(u) - mn) / range)` as `*g = (n0)` in [`ground_field`].
+    /// units. The ground is [`ground_field`]'s, unlevelled (CB-3's levelling is the next test's), at `S0`'s own top, so
+    /// its scale is `normalize_field(raw0)`'s (CB-3b's stamped scale is [`the_ground_reads_at_the_stamped_scale`]'s).
+    /// MUTATIONS: `let per_m = (1.0 - c0) / peak_m.max(1.0);` as `let per_m = 1.0 / peak_m.max(1.0);`; `zone::CORE && v >
+    /// c0` as `zone::CORE`; `*g = at_scale(u).max(` as `*g = at_scale(h0).max(` in [`ground_field`].
     #[test]
     fn the_envelope_joins_in_metres_and_keeps_the_sea() {
         let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
         let env = [0.0f32, 1000.0, 1000.0, 0.0, 2000.0, 0.0, 0.0, 1000.0, -5000.0, 0.0];
         let z = [zone::NONE, zone::CORE, zone::FOLD_BELT, zone::NONE, zone::CORE, zone::NONE, zone::NONE, zone::INTERNAL, zone::FORELAND_BASIN, zone::NONE];
-        let join = |under: &[f32]| join_envelope(&raw0, under, &ground_field(&raw0, under, 0.5).0, &env, &z, 0.5, 4000.0);
+        let join = |under: &[f32]| join_envelope(&raw0, under, &ground_field(&raw0, under, 0.5, raw0[9]).0, &env, &z, 0.5, 4000.0);
         let f = join(&raw0);
         // `normalize_field`'s range is the f32 0.9 (`raw0`'s top), not the f64 0.9.
         let mx = f64::from(raw0[9]);
@@ -2295,9 +2310,10 @@ mod tests {
     /// ground, one with 1 000 m is that plus 1 000 m, a foreland basin is floored at a quarter of its levelled height above
     /// the coast, and a levelling that wrongly touched a sea cell does not reach the field. The stand-in levelling halves
     /// every land cell's height above the coast (the real one, `hypsometry::remap_land_heights`, is the engine's).
-    /// MUTATIONS: `let g = f64::from(g);` as `let g = f64::from(*f);` (the envelope on the unlevelled field);
-    /// `(g - c0)) as f32` as `(f64::from(*f) - c0)) as f32` (the floor read off the unlevelled field); the floor in
-    /// [`ground_field`] dropped (`.max(c0 + f64::from(COAST_FLOOR_SHARE) * (n0 - c0))` removed).
+    /// The ground is read at `S0`'s own top here (CB-3's scale). MUTATIONS: `let g = f64::from(g);` as `let g =
+    /// f64::from(*f);` (the envelope on the unlevelled field); `(g - c0)) as f32` as `(f64::from(*f) - c0)) as f32` (the
+    /// floor read off the unlevelled field); the floor in [`ground_field`] dropped (`.max(c0 +
+    /// f64::from(COAST_FLOOR_SHARE) * (at_scale(h0) - c0))` removed).
     #[test]
     fn the_envelope_stands_on_the_levelled_ground() {
         let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
@@ -2305,7 +2321,7 @@ mod tests {
         let n0 = |i: usize| f64::from(raw0[i]) / mx;
         let mut under = raw0.clone();
         under[6] = -1.0;
-        let (mut ground, sea) = ground_field(&raw0, &under, 0.5);
+        let (mut ground, sea) = ground_field(&raw0, &under, 0.5, raw0[9]);
         assert_eq!(sea, f64::from(raw0[5]) / mx, "the sea level is the coast's, in the normalised field");
         assert!((f64::from(ground[6]) - (sea + 0.25 * (n0(6) - sea))).abs() < 1e-6, "a stamp taken off keeps land above the coast: {}", ground[6]);
         for i in 0..5 {
@@ -2325,5 +2341,37 @@ mod tests {
         close(7, f64::from(ground[7]) + 1000.0 * per_m);
         close(8, sea + 0.25 * (f64::from(ground[8]) - sea));
         assert_eq!(f[2], n0(2) as f32, "a sea cell keeps its belt-free value whatever the ground says");
+    }
+
+    /// Protects: CB-3b (owner Ruling KP (b), "scale on the old field"): [`ground_field`] reads land at the stamped
+    /// field's scale, a cell's height above the coast over the stamped field's height above the coast, so the plains
+    /// keep the metres they had with the old mountains; the coast's level, the sea and the floor keep their rules at that
+    /// scale, and a stamped top under `S0`'s own counts as `S0`'s own. `raw0` runs 0.0 to 0.9 over ten cells, half under
+    /// the sea (coast 0.5, `c0` = 5/9); the stamped field's top is 1.3, so land spans 0.8 above the coast where `S0`'s
+    /// own range gave 0.4: `S0`'s top cell (0.9) stands at 5/9 + 4/9 x 0.4 / 0.8 = 7/9 (1 at `S0`'s own scale), 0.7 at
+    /// 2/3, the coast at 5/9, and a cell whose stamp took it under the sea (0.6 -> -1.0) at the floor, 5/9 + 1/4 x 4/9 x
+    /// 0.1 / 0.8 = 41/72. Literals, worked by hand. MUTATIONS: `let span = f64::from(top.max(own_top)) - coast;` as `let
+    /// span = f64::from(own_top) - coast;` (CB-3's own range); as `let span = f64::from(top) - coast;` (the clamp gone,
+    /// a stamped top of 0.7 stretches the ground past `S0`'s range); `(at_scale(h0) - c0)` as `(f64::from(*g) - c0)`
+    /// (the floor read at `S0`'s own scale).
+    #[test]
+    fn the_ground_reads_at_the_stamped_scale() {
+        let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
+        let mut under = raw0.clone();
+        under[6] = -1.0;
+        let close = |g: &[f32], i: usize, want: f64| assert!((f64::from(g[i]) - want).abs() < 1e-6, "cell {i}: {} against {want}", g[i]);
+        let (g, sea) = ground_field(&raw0, &under, 0.5, 1.3);
+        assert!((sea - 5.0 / 9.0).abs() < 1e-6, "the coast's level does not move: {sea}");
+        close(&g, 9, 7.0 / 9.0);
+        close(&g, 7, 2.0 / 3.0);
+        close(&g, 5, 5.0 / 9.0);
+        close(&g, 6, 41.0 / 72.0);
+        for i in 0..5 {
+            assert_eq!(g[i], (f64::from(raw0[i]) / f64::from(raw0[9])) as f32, "sea cell {i} keeps S0's value");
+        }
+        // A stamped top under S0's own (0.7 < 0.9): S0's own range, never a stretch past it.
+        let (g, _) = ground_field(&raw0, &raw0, 0.5, 0.7);
+        close(&g, 9, 1.0);
+        close(&g, 7, 7.0 / 9.0);
     }
 }

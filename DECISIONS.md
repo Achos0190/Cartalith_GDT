@@ -1185,6 +1185,21 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   fail, and how to scale that ground is an owner question before CB-4. Measured in
   `cartalith-native/docs/evidence/causal-belts-cb3-2026-12-14/README.md`. Keys named: `tect.belt_causal` (hidden; off
   in the app and in the parity defaults).
+- 2026-12-15 - **CB-3b, the causal belt's ground read at the stamped field's scale, built behind the same switch**
+  (owner Ruling KP; `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1 stage 3 and 11.5's B13b). CB-3 normalised the
+  ground on `S0`'s own range; `S0` has no collision crest, so its top was the highest land with no belt and every
+  plain stood higher in the field's units than in the stamped world. An ablation on CB-3's worlds confirmed it before
+  anything was built (no levelling: plains 26-231 % above the belt-free world's at 3 200 km; Ruling IL's keep share
+  carried the rest through the remap). Now `belt::ground_field` reads each land cell as its height above the coast
+  over the **stamped field's** (the field the map had with its old collision and ocean-continent stamps, its top
+  computed in `tectonic_substrate` before the stamps are dropped), so the plains keep the heights they had with the
+  old mountains; the sea and the coast do not move, and the map never stretches the ground past `S0`'s own range.
+  The planet anchor stays (Ruling KP (a)). What beat what: a second remap top on belt maps (the other option CB-3
+  named) would have moved the levelling, which Rulings IH to KI fixed, where this moves only the ground's units.
+  Measured: B13b 1 -> 4 of 5 at 3 200 km and 5 of 5 on the planet, B10 and B11 on the planet much nearer f1; B13a
+  fails on 31337 (+0.0081, the reference's 2 000-bin sea solve, not the ground), and B13b's two remaining failures are
+  the planet anchor's (`cartalith-native/docs/evidence/causal-belts-cb3b-2026-12-15/README.md`). The switch-off arm
+  is bit-identical. Keys named: `tect.belt_causal` (hidden; off in the app and in the parity defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

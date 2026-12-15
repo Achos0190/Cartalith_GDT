@@ -16,7 +16,9 @@
 //! - `c0`: `f1` with `tect.belt_causal` on (the causal belt pipeline as far as it is built, owner Rulings KK and KM:
 //!   CB-0's relief stage reading the belt zones; every other arm holds it off, as `params::defaults` does until CB-9);
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
-//!   the orogen relief stage off, `+ns` runs no stream-power erosion (`b1+nr+ns`).
+//!   the orogen relief stage off, `+ns` runs no stream-power erosion, `+nh` no hypsometry remap (`b1+nr+ns`); and
+//!   CB-3b's: `+nil` turns Ruling IL's keep share off, `+ma` keeps the map's own unit anchor under the causal switch
+//!   (`c0+ma+nil`; `causal-belts-cb3b-2026-12-15/README.md` section 2).
 //!
 //! (A `b2` arm, the v2.36 thrust-sheet belt `tect.thrust_sheet_belt`, was measured here until the owner had MRB-2
 //! removed, Ruling KC D3, 2026-12-13; its numbers stay in the two evidence folders.)
@@ -114,17 +116,32 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     // other arm stays the world it was measured as.
     p.tect.belt_folds = matches!(arm.split('+').next(), Some("f1" | "c0"));
     // The causal belt pipeline (`tect.belt_causal`, off in `params::defaults` until CB-9): only `c0` runs it, as far as
-    // it is built (CB-0's relief by zone, CB-2's envelope in metres, CB-3's levelling before it and the planet unit anchor).
+    // it is built (CB-0's relief by zone, CB-2's envelope in metres, CB-3's levelling before it and the planet unit anchor,
+    // CB-3b's ground read at the stamped field's scale).
     p.tect.belt_causal = arm.split('+').next() == Some("c0");
+    // CB-3b's ablation (`causal-belts-cb3b-2026-12-15/README.md` section 2): `+nil` turns Ruling IL's keep share off
+    // (`hypsometry_il`, and with it Ruling KI's bound, which bounds that share's lift); `+ma` keeps the map's own unit
+    // anchor under the causal switch (the peak resolved as with `tect.belt_causal` off), so the planet anchor's share of
+    // a difference can be read apart from the ground's normalisation.
+    let mut map_anchor = false;
     for suffix in parts {
         match suffix {
             "nr" => p.tect.orogen_relief = false,
             "ns" => p.stream.iters = 0,
             "nh" => p.hypsometry_earth = false,
+            "nil" => p.hypsometry_il = false,
+            "ma" => map_anchor = true,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }
-    cartalith_engine::resolve_peak(&mut p);
+    if map_anchor {
+        let mut q = p.clone();
+        q.tect.belt_causal = false;
+        cartalith_engine::resolve_peak(&mut q);
+        p.peak_m = q.peak_m;
+    } else {
+        cartalith_engine::resolve_peak(&mut p);
+    }
     p
 }
 

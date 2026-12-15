@@ -1,0 +1,509 @@
+{
+ "region3200_s12345_c0": {
+  "study": {
+   "coherence_med": 0.713862932369913,
+   "crests_per_50km_med": 1.0,
+   "crests_per_50km_mean": 1.5452847805788983,
+   "ridge_len_p90_km": 75.48326002849169,
+   "ridge_ends_per_100km": 4.944553428417861,
+   "spacing_med_km": 9.375,
+   "belt_width_med_km": NaN,
+   "belt_slope_med_m_per_km": NaN,
+   "stations": 1071,
+   "belt_rows": 0
+  },
+  "fold_zone_land_cells": 30268,
+  "fold": {
+   "mask_cells": 30268,
+   "coherence_med": 0.6100537313751502,
+   "crests_per_50km_med": 4.0,
+   "crests_per_50km_mean": 3.6671001300390116,
+   "spacing_med_km": 9.375,
+   "stations": 769,
+   "ridge_n": 173,
+   "ridge_len_p90_km": 75.54724634358116,
+   "ridge_ends_per_100km": 6.4004887202350496
+  },
+  "lbb4": {
+   "2386": {
+    "n": 432,
+    "ratio_med": 26.439779288829662,
+    "cells_per_wavelength": 6.115087909698486
+   },
+   "2474": {
+    "n": 120,
+    "ratio_med": 25.696097223012153,
+    "cells_per_wavelength": 5.617479600906372
+   },
+   "2561": {
+    "n": 126,
+    "ratio_med": 49.826475018924114,
+    "cells_per_wavelength": 3.412301330566406
+   }
+  },
+  "lbb4_segments_judged": 3,
+  "lbb4_segments_in_20_35": 2,
+  "lbb4_drawn_judged": 2,
+  "lbb4_drawn_in_20_35": 2
+ },
+ "region3200_s31337_c0": {
+  "study": {
+   "coherence_med": 0.6115645750010081,
+   "crests_per_50km_med": 1.0,
+   "crests_per_50km_mean": 1.2585170340681362,
+   "ridge_len_p90_km": 99.76702767830884,
+   "ridge_ends_per_100km": 4.017828152498804,
+   "spacing_med_km": 12.5,
+   "belt_width_med_km": NaN,
+   "belt_slope_med_m_per_km": NaN,
+   "stations": 998,
+   "belt_rows": 0
+  },
+  "fold_zone_land_cells": 39172,
+  "fold": {
+   "mask_cells": 39172,
+   "coherence_med": 0.37418450687483307,
+   "crests_per_50km_med": 5.0,
+   "crests_per_50km_mean": 4.657381615598886,
+   "spacing_med_km": 7.8125,
+   "stations": 718,
+   "ridge_n": 448,
+   "ridge_len_p90_km": 40.5067084499114,
+   "ridge_ends_per_100km": 11.473015312627338
+  },
+  "lbb4": {
+   "2990": {
+    "n": 406,
+    "ratio_med": 35.04225591589734,
+    "cells_per_wavelength": 3.3342271614074708
+   },
+   "2991": {
+    "n": 31,
+    "ratio_med": 14.21082153601506,
+    "cells_per_wavelength": 6.720859107971191
+   },
+   "3078": {
+    "n": 186,
+    "ratio_med": 27.69491608378118,
+    "cells_per_wavelength": 5.3604590034484865
+   },
+   "3076": {
+    "n": 27,
+    "ratio_med": 21.11848097488652,
+    "cells_per_wavelength": 6.385756874084473
+   },
+   "3077": {
+    "n": 21,
+    "ratio_med": 36.88916532747184,
+    "cells_per_wavelength": 7.318739719390869
+   }
+  },
+  "lbb4_segments_judged": 5,
+  "lbb4_segments_in_20_35": 2,
+  "lbb4_drawn_judged": 4,
+  "lbb4_drawn_in_20_35": 2
+ },
+ "region3200_s4242_c0": {
+  "study": {
+   "coherence_med": 0.8642865475151413,
+   "crests_per_50km_med": 1.0,
+   "crests_per_50km_mean": 1.10479375696767,
+   "ridge_len_p90_km": 245.4995590513871,
+   "ridge_ends_per_100km": 2.1734010739258864,
+   "spacing_med_km": 9.375,
+   "belt_width_med_km": 156.25,
+   "belt_slope_med_m_per_km": 86.47190895524882,
+   "stations": 897,
+   "belt_rows": 161
+  },
+  "fold_zone_land_cells": 52087,
+  "fold": {
+   "mask_cells": 52087,
+   "coherence_med": 0.7013785660646463,
+   "crests_per_50km_med": 4.0,
+   "crests_per_50km_mean": 3.915492957746479,
+   "spacing_med_km": 7.8125,
+   "stations": 1349,
+   "ridge_n": 252,
+   "ridge_len_p90_km": 88.31934621984387,
+   "ridge_ends_per_100km": 5.705360562341106
+  },
+  "lbb4": {
+   "2948": {
+    "n": 625,
+    "ratio_med": 26.45573138635057,
+    "cells_per_wavelength": 6.136863498687744
+   },
+   "3037": {
+    "n": 620,
+    "ratio_med": 29.495470211987033,
+    "cells_per_wavelength": 4.576538314819336
+   },
+   "3125": {
+    "n": 4,
+    "ratio_med": 65.80930610055333,
+    "cells_per_wavelength": 5.188548803329468
+   }
+  },
+  "lbb4_segments_judged": 2,
+  "lbb4_segments_in_20_35": 2,
+  "lbb4_drawn_judged": 2,
+  "lbb4_drawn_in_20_35": 2
+ },
+ "region3200_s71077345_c0": {
+  "study": {
+   "coherence_med": 0.5916800422381757,
+   "crests_per_50km_med": 1.0,
+   "crests_per_50km_mean": 1.5698663426488457,
+   "ridge_len_p90_km": 86.44040830007653,
+   "ridge_ends_per_100km": 3.7624620415669994,
+   "spacing_med_km": 12.5,
+   "belt_width_med_km": 251.5625,
+   "belt_slope_med_m_per_km": 80.85775790710676,
+   "stations": 1646,
+   "belt_rows": 28
+  },
+  "fold_zone_land_cells": 100584,
+  "fold": {
+   "mask_cells": 100584,
+   "coherence_med": 0.7007462606524302,
+   "crests_per_50km_med": 3.0,
+   "crests_per_50km_mean": 3.6949416342412453,
+   "spacing_med_km": 9.375,
+   "stations": 2570,
+   "ridge_n": 585,
+   "ridge_len_p90_km": 69.55257970712366,
+   "ridge_ends_per_100km": 6.782301219245062
+  },
+  "lbb4": {
+   "1511": {
+    "n": 434,
+    "ratio_med": 32.26514519147943,
+    "cells_per_wavelength": 3.3481165409088134
+   },
+   "1510": {
+    "n": 337,
+    "ratio_med": 28.35026516336149,
+    "cells_per_wavelength": 5.28515853881836
+   },
+   "1509": {
+    "n": 265,
+    "ratio_med": 34.96293415878383,
+    "cells_per_wavelength": 6.879677124023438
+   },
+   "1594": {
+    "n": 24,
+    "ratio_med": 18.88573959191408,
+    "cells_per_wavelength": 5.5881991481781
+   },
+   "1593": {
+    "n": 102,
+    "ratio_med": 21.318738979772387,
+    "cells_per_wavelength": 5.006693487167358
+   },
+   "1598": {
+    "n": 91,
+    "ratio_med": 23.4930932100733,
+    "cells_per_wavelength": 6.801001453399659
+   },
+   "1597": {
+    "n": 532,
+    "ratio_med": 34.748449895687884,
+    "cells_per_wavelength": 6.2209289932250975
+   },
+   "1596": {
+    "n": 100,
+    "ratio_med": 35.07404298213061,
+    "cells_per_wavelength": 6.159406156539918
+   },
+   "1684": {
+    "n": 1,
+    "ratio_med": 19.38533798202628,
+    "cells_per_wavelength": 5.571220893859863
+   },
+   "1769": {
+    "n": 433,
+    "ratio_med": 28.079103155824953,
+    "cells_per_wavelength": 6.736348800659179
+   },
+   "1768": {
+    "n": 101,
+    "ratio_med": 34.66546695077742,
+    "cells_per_wavelength": 5.465048160552978
+   },
+   "1770": {
+    "n": 9,
+    "ratio_med": 41.72198856021029,
+    "cells_per_wavelength": 3.882890224456787
+   }
+  },
+  "lbb4_segments_judged": 11,
+  "lbb4_segments_in_20_35": 8,
+  "lbb4_drawn_judged": 9,
+  "lbb4_drawn_in_20_35": 7
+ },
+ "region3200_s810621_c0": {
+  "study": {
+   "coherence_med": 0.6994425170726055,
+   "crests_per_50km_med": 3.0,
+   "crests_per_50km_mean": 3.732385466034755,
+   "ridge_len_p90_km": 62.10414933102946,
+   "ridge_ends_per_100km": 7.984425766332722,
+   "spacing_med_km": 9.375,
+   "belt_width_med_km": 147.65625,
+   "belt_slope_med_m_per_km": 71.67412494032413,
+   "stations": 3165,
+   "belt_rows": 202
+  },
+  "fold_zone_land_cells": 61710,
+  "fold": {
+   "mask_cells": 61710,
+   "coherence_med": 0.6476855449287116,
+   "crests_per_50km_med": 4.0,
+   "crests_per_50km_mean": 4.172510518934081,
+   "spacing_med_km": 9.375,
+   "stations": 1426,
+   "ridge_n": 556,
+   "ridge_len_p90_km": 54.12203895230768,
+   "ridge_ends_per_100km": 9.014816964599841
+  },
+  "lbb4": {
+   "3042": {
+    "n": 280,
+    "ratio_med": 24.56728639857586,
+    "cells_per_wavelength": 6.496970014572144
+   },
+   "3043": {
+    "n": 423,
+    "ratio_med": 24.762824198634956,
+    "cells_per_wavelength": 7.072252864837647
+   },
+   "3044": {
+    "n": 44,
+    "ratio_med": 27.206009925138456,
+    "cells_per_wavelength": 6.341931209564208
+   },
+   "3131": {
+    "n": 103,
+    "ratio_med": 25.128151874709435,
+    "cells_per_wavelength": 6.436650695800782
+   },
+   "3132": {
+    "n": 462,
+    "ratio_med": 30.951794810879733,
+    "cells_per_wavelength": 5.669481925964355
+   },
+   "3133": {
+    "n": 49,
+    "ratio_med": 30.78430487093121,
+    "cells_per_wavelength": 5.023929748535156
+   }
+  },
+  "lbb4_segments_judged": 6,
+  "lbb4_segments_in_20_35": 6,
+  "lbb4_drawn_judged": 6,
+  "lbb4_drawn_in_20_35": 6
+ },
+ "region800_s123456_c0": {
+  "study": {
+   "coherence_med": 0.7787992505959709,
+   "crests_per_50km_med": 1.0,
+   "crests_per_50km_mean": 1.1382978723404256,
+   "ridge_len_p90_km": 67.62937464612688,
+   "ridge_ends_per_100km": 7.462454885978527,
+   "spacing_med_km": 8.203125,
+   "belt_width_med_km": 293.1640625,
+   "belt_slope_med_m_per_km": 112.90640719986988,
+   "stations": 94,
+   "belt_rows": 32
+  },
+  "fold_zone_land_cells": 110621,
+  "fold": {
+   "mask_cells": 110621,
+   "coherence_med": 0.2977275471605021,
+   "crests_per_50km_med": 4.0,
+   "crests_per_50km_mean": 3.4239130434782608,
+   "spacing_med_km": 8.3984375,
+   "stations": 92,
+   "ridge_n": 50,
+   "ridge_len_p90_km": 57.70730533368768,
+   "ridge_ends_per_100km": 8.111248824508923
+  },
+  "lbb4": {
+   "692": {
+    "n": 2,
+    "ratio_med": 15.187271140258424,
+    "cells_per_wavelength": 24.89382511138916
+   },
+   "691": {
+    "n": 59,
+    "ratio_med": 27.48512014442709,
+    "cells_per_wavelength": 22.933973693847655
+   },
+   "780": {
+    "n": 11,
+    "ratio_med": 24.45294377793017,
+    "cells_per_wavelength": 21.083264923095705
+   }
+  },
+  "lbb4_segments_judged": 2,
+  "lbb4_segments_in_20_35": 2,
+  "lbb4_drawn_judged": 2,
+  "lbb4_drawn_in_20_35": 2
+ },
+ "world40k_s12345_c0": {
+  "study": {
+   "coherence_med": 0.857095123930269,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.3657047381340374,
+   "ridge_len_p90_km": 163.26289740794547,
+   "ridge_ends_per_100km": 2.5316969883891214,
+   "spacing_med_km": NaN,
+   "belt_width_med_km": 117.4072265625,
+   "belt_slope_med_m_per_km": 54.901276348330484,
+   "stations": 48479,
+   "belt_rows": 1408
+  },
+  "fold_zone_land_cells": 10093,
+  "fold": {
+   "mask_cells": 10093,
+   "coherence_med": 0.7409587485807021,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.1087477843811907,
+   "spacing_med_km": NaN,
+   "stations": 9591,
+   "ridge_n": 353,
+   "ridge_len_p90_km": 251.85249986309879,
+   "ridge_ends_per_100km": 1.8345995122078445
+  },
+  "lbb4": {},
+  "lbb4_segments_judged": 0,
+  "lbb4_segments_in_20_35": 0,
+  "lbb4_drawn_judged": 0,
+  "lbb4_drawn_in_20_35": 0
+ },
+ "world40k_s31337_c0": {
+  "study": {
+   "coherence_med": 0.8444289014097576,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.42488674116581093,
+   "ridge_len_p90_km": 188.52195847977694,
+   "ridge_ends_per_100km": 1.932413062968603,
+   "spacing_med_km": NaN,
+   "belt_width_med_km": 195.6787109375,
+   "belt_slope_med_m_per_km": 43.035302109931095,
+   "stations": 33110,
+   "belt_rows": 522
+  },
+  "fold_zone_land_cells": 8219,
+  "fold": {
+   "mask_cells": 8219,
+   "coherence_med": 0.7499394285825111,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.07656731757451182,
+   "spacing_med_km": NaN,
+   "stations": 7784,
+   "ridge_n": 275,
+   "ridge_len_p90_km": 192.2619673620567,
+   "ridge_ends_per_100km": 2.0753514526137646
+  },
+  "lbb4": {},
+  "lbb4_segments_judged": 0,
+  "lbb4_segments_in_20_35": 0,
+  "lbb4_drawn_judged": 0,
+  "lbb4_drawn_in_20_35": 0
+ },
+ "world40k_s4242_c0": {
+  "study": {
+   "coherence_med": 0.8584404532269968,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.38029254755343134,
+   "ridge_len_p90_km": 175.6121258265229,
+   "ridge_ends_per_100km": 2.6115029946108654,
+   "spacing_med_km": NaN,
+   "belt_width_med_km": 117.4072265625,
+   "belt_slope_med_m_per_km": 49.75012034809121,
+   "stations": 51889,
+   "belt_rows": 1682
+  },
+  "fold_zone_land_cells": 11556,
+  "fold": {
+   "mask_cells": 11556,
+   "coherence_med": 0.7513939666227083,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.10199253935037758,
+   "spacing_med_km": NaN,
+   "stations": 10991,
+   "ridge_n": 337,
+   "ridge_len_p90_km": 253.64916470332489,
+   "ridge_ends_per_100km": 1.6719556243270757
+  },
+  "lbb4": {},
+  "lbb4_segments_judged": 0,
+  "lbb4_segments_in_20_35": 0,
+  "lbb4_drawn_judged": 0,
+  "lbb4_drawn_in_20_35": 0
+ },
+ "world40k_s71077345_c0": {
+  "study": {
+   "coherence_med": 0.8745062344755139,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.4062535574697378,
+   "ridge_len_p90_km": 185.4526575982779,
+   "ridge_ends_per_100km": 2.3870501485716282,
+   "spacing_med_km": NaN,
+   "belt_width_med_km": 117.4072265625,
+   "belt_slope_med_m_per_km": 47.47966953746666,
+   "stations": 52706,
+   "belt_rows": 1608
+  },
+  "fold_zone_land_cells": 10198,
+  "fold": {
+   "mask_cells": 10198,
+   "coherence_med": 0.7429828311972906,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.10200686284704169,
+   "spacing_med_km": NaN,
+   "stations": 9617,
+   "ridge_n": 400,
+   "ridge_len_p90_km": 257.10184379897265,
+   "ridge_ends_per_100km": 2.074800416661452
+  },
+  "lbb4": {},
+  "lbb4_segments_judged": 0,
+  "lbb4_segments_in_20_35": 0,
+  "lbb4_drawn_judged": 0,
+  "lbb4_drawn_in_20_35": 0
+ },
+ "world40k_s810621_c0": {
+  "study": {
+   "coherence_med": 0.8236968532394621,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.3910172958899014,
+   "ridge_len_p90_km": 224.96270134552591,
+   "ridge_ends_per_100km": 1.9952687418157167,
+   "spacing_med_km": NaN,
+   "belt_width_med_km": 97.83935546875,
+   "belt_slope_med_m_per_km": 69.02446811097572,
+   "stations": 32262,
+   "belt_rows": 576
+  },
+  "fold_zone_land_cells": 8880,
+  "fold": {
+   "mask_cells": 8880,
+   "coherence_med": 0.7672914253117042,
+   "crests_per_50km_med": 0.0,
+   "crests_per_50km_mean": 0.10810171496156121,
+   "spacing_med_km": NaN,
+   "stations": 8455,
+   "ridge_n": 172,
+   "ridge_len_p90_km": 304.3381313186196,
+   "ridge_ends_per_100km": 1.2360101119018698
+  },
+  "lbb4": {},
+  "lbb4_segments_judged": 0,
+  "lbb4_segments_in_20_35": 0,
+  "lbb4_drawn_judged": 0,
+  "lbb4_drawn_in_20_35": 0
+ }
+}

@@ -1284,7 +1284,7 @@ Off-device fixes for the shell faults the 6T pass of 2026-12-14 found (`cartalit
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
-### Mountain belts, causal pipeline: CB-0 to CB-3 built, the switch off (Rulings KK and KM, 2026-12-14)
+### Mountain belts, causal pipeline: CB-0 to CB-3b built, the switch off (Rulings KK, KM and KP, 2026-12-15)
 
 - **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch; the design is
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
@@ -1376,10 +1376,35 @@ Off-device fixes for the shell faults the 6T pass of 2026-12-14 found (`cartalit
     the planet, not small; recorded.
   21 named mutants, 21 red, CB-2's survivor `ground_unused` among them (README section 8). `par_test.py`: 7 452
   passed, 0 failed, 230 ignored, 81 binaries.
+- **CB-3b, built (the causal ground read at the stamped field's scale, Ruling KP).** Ruling KP (2026-12-15): (a) keep
+  the planet anchor; (b) read `S0` over the stamped field's range. The ablation ran first, on CB-3's worlds, and
+  confirmed CB-3's inference: with no levelling the plains stood 26-231 % above the belt-free world's at 3 200 km;
+  the remap took most back, and Ruling IL's keep share carried the rest (-13 to +23 % with it off). Built:
+  `belt::ground_field` takes `top`, the stamped field's highest value (`compute_height` over every margin's old
+  stamp, computed in `tectonic_substrate` before the stamps are dropped, only under the switch), and reads land as
+  its height above the coast over the stamped field's; the sea and the coast are untouched, and the map never
+  stretches past `S0`'s own range. Measured (`cartalith-native/docs/evidence/causal-belts-cb3b-2026-12-15/README.md`;
+  3 200 km five seeds, 800 km 123456, the planet five), CB-3 -> CB-3b:
+  - the switch-off arm bit-identical (`coast_detail` digests 18 of 18, `mrb_belts` dumps 4 of 4);
+  - passing now: B13b 1 -> 4 of 5 at 3 200 km and 1 -> 5 of 5 on the planet (within 1.3 %); B10 above 2 km 2 -> 4 of
+    5 and above 4 km 2 -> 5 of 5; B11's largest bodies on planets 12345 and 71077345 30.5 and 24.2 -> 6.4 and 8.6 M
+    km^2; B13c 3 -> 4 of 4; CB-S2 at 800 km 0.51 (in); 31337's north edge 1 908 -> 1 256 m (the belt-free world's
+    1 221 m; f1 813 m); Ruling KI's guide on belt maps 29 -> 9 % at 3 200 km; the belt land less `E` 0.25-1.2 km on
+    the planet;
+  - **failing, with numbers:** B13a on 31337 +0.0081 (CB-3 +0.0040; band 0.005; section 11.8's B13a kill trips): the
+    reference's 2 000-bin sea solve puts the coast's whole bin on land, 0.3073 at the solve against 0.3000, and the
+    lower plains fill that bin (README section 9); B13b on 810621 +25 % and at 800 km +67 %: the planet anchor alone
+    (0 % and -3 % with the map's own), kept by Ruling KP (a); CB-S2 1 of 5 at 3 200 km and on the planet (crests now
+    under half their summits on three worlds); B7 77 m/km at 3 200 km and 113 at 800 km (CB-3 105 and 131); B11 2 of
+    5 (as f1); B1 1 of 5 (Ruling KN's);
+  - section 11.8's anchor kill (800 km frozen land 12.7 -> 20.2 %) unchanged, accepted by Ruling KP (a); CB-T 1.00-1.12;
+  - frames: planet 12345's pale highland either side of the crest is gone (the ridge stands on the plains as f1's);
+    800 km's lowland is green again, its belt lower and smoother than CB-3's at x16 (the gullies are Ruling KN's).
+  27 named mutants, 27 red (README section 8). `par_test.py`: 7 454 passed, 0 failed, 230 ignored, 81 binaries.
 - **Also.** BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
   `br4-drainage`; it and BR-5 are replaced by this design.
-- **Next.** The owner's choices CB-3 leaves (`OUTSTANDING_WORK.md`, the mountain-belt row): the anchor (O3), and the
-  ground's scale under a belt (the north edge, B13b, the ground under the belts); then CB-4.
+- **Next.** CB-4. For the owner: B13a on 31337 (an exact order statistic for the sea level under the switch, or accept
+  the bin; CB-3b's README section 10).
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

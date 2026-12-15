@@ -1,0 +1,27 @@
+
+running 1 test
+COAST region3200 s12345 f1: land 0.3045, height digest 0x3ea38c35b77cb60a | generate 9216 ms
+COAST region3200 s12345 c0: land 0.3051, height digest 0x78a76d44e95310f6 | generate 9137 ms
+COAST region3200 s12345 f1: land 0.3045, height digest 0x3ea38c35b77cb60a | generate 9074 ms
+COAST region3200 s12345 c0: land 0.3051, height digest 0x78a76d44e95310f6 | generate 9427 ms
+COAST region3200 s12345 f1: land 0.3045, height digest 0x3ea38c35b77cb60a | generate 9113 ms
+COAST region3200 s12345 c0: land 0.3051, height digest 0x78a76d44e95310f6 | generate 9176 ms
+test measure_coast_detail has been running for over 60 seconds
+COAST region3200 s12345 f1: land 0.3045, height digest 0x3ea38c35b77cb60a | generate 8831 ms
+COAST region3200 s12345 c0: land 0.3051, height digest 0x78a76d44e95310f6 | generate 9098 ms
+COAST region3200 s12345 f1: land 0.3045, height digest 0x3ea38c35b77cb60a | generate 10078 ms
+COAST region3200 s12345 c0: land 0.3051, height digest 0x78a76d44e95310f6 | generate 11832 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0xc85f7afd170556c1 | generate 11503 ms
+COAST region3200 s4242 c0: land 0.3028, height digest 0x3c10a5bf2106dcd8 | generate 11018 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0xc85f7afd170556c1 | generate 10986 ms
+COAST region3200 s4242 c0: land 0.3028, height digest 0x3c10a5bf2106dcd8 | generate 10538 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0xc85f7afd170556c1 | generate 10821 ms
+COAST region3200 s4242 c0: land 0.3028, height digest 0x3c10a5bf2106dcd8 | generate 11001 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0xc85f7afd170556c1 | generate 10882 ms
+COAST region3200 s4242 c0: land 0.3028, height digest 0x3c10a5bf2106dcd8 | generate 10901 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0xc85f7afd170556c1 | generate 10221 ms
+COAST region3200 s4242 c0: land 0.3028, height digest 0x3c10a5bf2106dcd8 | generate 6582 ms
+test measure_coast_detail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 202.50s
+
