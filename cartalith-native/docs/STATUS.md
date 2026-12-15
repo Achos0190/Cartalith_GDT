@@ -1590,6 +1590,19 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     both change the pattern little.
   - Not shown: whether erosion keeps these rivers. Found beside it: on cells twice as wide, 54-64 % of the big rivers at
     3 200 km leave by the same gap.
+- **CB-6's fold shapes, 2026-12-15: not settled after two rounds. Python only, no Rust changed.**
+  `cartalith-native/docs/evidence/causal-belts-cb6-shapes-2026-12-15/` (`folds.py`, `flank.py`, `read.py`); the design so far is
+  `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10. Five tuning worlds, two held-out seeds (71077345, 483920), the 800 km worlds, the planet.
+  - **Washboard fixed** (Ruling KR (b)): it was `fold_relief` on the forearc. With folds only where a fold belt belongs, RMS outside the
+    belts falls from 3-7 m to under 1 m on the tuning worlds.
+  - **31337's western comb halved, not gone:** 28 big rivers before, 12-15 after; CB-R2 9.63 before, 2.31-4.37 after (limit 1.91-2.23).
+  - **Flanks without folds comb, and there are more of them now.** Over CB-R2's limit at 3 200 km: 39 of 42 flanks, old prototype 12 of 14. After a
+    stand-in for erosion 32 of 36 against 9 of 14, so the new design is worse there. `orogen_dissect`'s algorithm does not cure a comb on smooth ground.
+  - **The contour look stays** before erosion: coherence 0.74-0.90, real belts 0.18-0.60.
+  - Closed basins 0-4, CB-F1, CB-C2 (b) and closed crest loops clean. 72-90 % of big rivers at 3 200 km leave by the same gap on
+    cells twice as wide (57-76 % before).
+  - **None of six real belts lies inside CB-R2's limit** when the same code reads them (1.56-6.91; only the Alps have the 8 outlets it asks
+    for, at 1.56). The limit was not moved; section 11.9's O9.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) comes first, and the wall above is in the
   function it changes.

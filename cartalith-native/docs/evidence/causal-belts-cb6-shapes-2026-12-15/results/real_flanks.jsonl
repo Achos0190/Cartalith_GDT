@@ -1,0 +1,6 @@
+{"name": "zagros", "n": 5, "R2": 6.91, "worst8": 6.91, "mean": 1.48, "worst8_mean": 1.48, "wfd": 217, "front": 589}
+{"name": "valley_ridge", "n": 4, "R2": 3.02, "worst8": 3.02, "mean": 1.24, "worst8_mean": 1.24, "wfd": 158, "front": 381}
+{"name": "himalaya", "n": 7, "R2": 1.59, "worst8": 1.59, "mean": 1.32, "worst8_mean": 1.32, "wfd": 167, "front": 758}
+{"name": "alps_south", "n": 9, "R2": 1.56, "worst8": 1.59, "mean": 1.65, "worst8_mean": 1.79, "wfd": 97, "front": 471}
+{"name": "andes_bolivia", "n": 5, "R2": 2.48, "worst8": 2.48, "mean": 2.5, "worst8_mean": 2.5, "wfd": 335, "front": 535}
+{"name": "rockies_canada", "n": 5, "R2": 1.7, "worst8": 1.7, "mean": 1.22, "worst8_mean": 1.22, "wfd": 95, "front": 312}
