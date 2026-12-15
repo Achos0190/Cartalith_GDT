@@ -51,7 +51,7 @@ extends Node
 ##   it on every move).
 ## - `notch`: from fit, `--notches` wheel notches (`ZOOM_WHEEL_STEP`, 1.15, at
 ##   the viewport centre -- the navpad's `zoom_step`), each followed by frames
-##   until every requested deep-zoom tile has landed ("sharpened") or 300
+##   until every requested deep-zoom tile has landed ("sharpened") or `SHARP_FRAMES`
 ##   frames. Per notch: the synchronous `zoom_step` call, the first frame after
 ##   it, the worst frame while sharpening, frames and wall time to sharp.
 ## - `pan`: 120 frames of a 6 px/frame pan at zoom 16 (the pyramid is up),
@@ -87,6 +87,13 @@ extends Node
 ## **Tile fill time** (2026-12-12, Ruling JY item 1): each notch row also prints `tiles in <f> frames / <ms> ms`, the last
 ## frame on which `lod_pending()` was non-zero -- the deep-zoom tile fill alone (the `sharp` time also waits for the overlay).
 ## Measurement only, no check: a time to full detail is judged against another arm, never against a fixed figure.
+## **Fourth check: no wait may time out** (2026-12-15, MISTAKES.md "a timed-out wait must print or fail"). Every wait
+## for `_sharp()` (each notch, the pan's start and settle, every `--shots` view and mid move, `--layer-costs`' zoom) is
+## at most `SHARP_FRAMES`; one that runs out prints `WAIT-TIMEOUT <where>: <limit> frames, tiles pending <n>, overlay
+## pending <m>`, and the run ends `FAIL: <k> wait(s) timed out ...`, exit 1, after `PROBE-RESULT: DONE`. Before, the
+## phone's (`--vp 1080x2340`) fit and x16 shots, its pan16 start and the x4-to-x16 mid move ran out at 300 frames and
+## were captured or timed with 30-62 tiles missing, silently; the limit is now 900 (`SHARP_FRAMES`).
+## `--shots` also prints each view's `settled in <f> frames` (0 for `pan16` when the pan ended sharp).
 
 ## `--bank off` (ablation, 2026-11-23): the overlay gets no bank resolver, so `_bank_sync` never calls the engine and every marker
 ## stands on its cell (Ruling HG's cost removed, to measure it).
@@ -96,8 +103,17 @@ const WHEEL := 1.15
 const PAN_ZOOM := 16.0
 const PAN_PX := 6.0
 const PAN_FRAMES := 120
-const SHARP_FRAMES := 300
+## The most frames any wait for `_sharp()` runs (the fourth check in the header). 900 since 2026-12-15, 300 before: the
+## phone form (`--vp 1080x2340`, the desktop shell in a 1080x2340 view) needs 360-470 frames to fill its fit (172
+## tiles, zoom 7.9) and its x16 view (179 tiles), measured on this PC with vsync off at 3-4 ms a frame, debug and
+## release DLL alike; the tile worker is busy the whole time (cap full, synthesis-bound). 900 is about twice the worst
+## of those, a labelled margin, and costs nothing on a view that settles sooner (every wait ends at `_sharp()`).
+const SHARP_FRAMES := 900
 const BAR_MS := 1000.0 / 60.0
+## Every wait that ran out of frames before the view was sharp, as `<where>: <state>` (see `_timed_out`). A
+## non-empty list prints `FAIL: ... wait(s) timed out` and exits 1 at the end of every mode (MISTAKES.md, "a
+## timed-out wait must print or fail": until 2026-12-15 a 300-frame wait here ran out silently and the run passed).
+var _timeouts: Array[String] = []
 ## `--shots`' mid-zoom capture frames, counted from the move (`_run_shots`).
 const MID_CAPTURE := [1, 2, 4, 8, 16, 32]
 const HIDE := ["territory", "provinces", "settlements", "roads", "sea_routes",
@@ -188,6 +204,34 @@ func _sharp() -> bool:
 	return _vh.lod_pending() == 0 and _ov_pending() == 0
 
 
+## Records and prints one wait that reached its frame limit with the view not sharp: the place, the limit and what
+## was still outstanding, so a reader sees a timeout instead of a number that is secretly the limit. Must be called
+## only when the wait really ran out (never for a wait that ended sharp).
+func _timed_out(where: String, limit: int) -> void:
+	var what := "%s: %d frames, tiles pending %d, overlay pending %d" % [where, limit, _vh.lod_pending(), _ov_pending()]
+	_timeouts.append(what)
+	print("  WAIT-TIMEOUT ", what)
+
+
+## Waits up to `limit` frames for `_sharp()`. Returns the frames waited; a wait that runs out is recorded by
+## `_timed_out(where, ...)`. The single wait every leg but the notch loop (which times its own frames) uses.
+func _wait_sharp(where: String, limit: int = SHARP_FRAMES) -> int:
+	for k in range(1, limit + 1):
+		await _frame()
+		if _sharp():
+			return k
+	_timed_out(where, limit)
+	return limit
+
+
+## The exit code every mode ends with: 1 when any wait timed out (printed as one `FAIL:` line), else `code`.
+func _verdict(code: int) -> int:
+	if not _timeouts.is_empty():
+		print("FAIL: %d wait(s) timed out before the view was sharp: %s" % [_timeouts.size(), "; ".join(_timeouts)])
+		return 1
+	return code
+
+
 func _stats(v: PackedFloat64Array) -> Dictionary:
 	if v.is_empty():
 		return {}
@@ -264,6 +308,8 @@ func _run() -> int:
 				lod_ms = (Time.get_ticks_usec() - t_start) / 1000.0
 			if _sharp():
 				break
+		if not _sharp():
+			_timed_out("notch %d" % (n + 1), SHARP_FRAMES)
 		var row := {"notch": n + 1, "zoom": _vh.zoom(), "lod": _vh.lod_active(), "call_ms": call_ms,
 			"first_frame_ms": frames[0], "worst_frame_ms": _stats(frames)["max"],
 			"worst_process_ms": _stats(procs)["max"], "frames_to_sharp": f, "overlay_frames": ov_frames,
@@ -289,10 +335,7 @@ func _run() -> int:
 	for k in 3:
 		await _frame()
 	_vh.zoom_step(PAN_ZOOM / _vh.zoom())
-	for k in SHARP_FRAMES:
-		await _frame()
-		if _sharp():
-			break
+	await _wait_sharp("pan start x16")
 	var pan := PackedFloat64Array()
 	var pan_proc := PackedFloat64Array()
 	for k in PAN_FRAMES:
@@ -311,6 +354,8 @@ func _run() -> int:
 		settle.append(fr["ms"])
 		if fr["ms"] > BAR_MS:
 			breaches.append({"leg": "pan_settle", "frame": k, "ms": fr["ms"], "process_ms": fr["process_ms"]})
+	if not _sharp():
+		_timed_out("pan settle", SHARP_FRAMES)
 	out["pan"] = _stats(pan)
 	out["pan_process"] = _stats(pan_proc)
 	out["pan_settle"] = _stats(settle)
@@ -335,7 +380,7 @@ func _run() -> int:
 	var f := FileAccess.open(_out.path_join("zoomcost_%s_%dx%d_%s.json" % [_tag, _grid.x, _grid.y, "ov" if _overlays else "noov"]), FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "  "))
 	print("PROBE-RESULT: DONE")
-	return 1 if stretch_bad or redraw_bad or warm_bad else 0
+	return _verdict(1 if stretch_bad or redraw_bad or warm_bad else 0)
 
 
 ## `--layer-costs`: which overlay layer the per-move redraw belongs to.
@@ -347,10 +392,7 @@ func _run_layer_costs(out: Dictionary) -> int:
 			await _frame()
 		if z > 1.0:
 			_vh.zoom_step(z / _vh.zoom())
-			for k in SHARP_FRAMES:
-				await _frame()
-				if _vh.lod_pending() == 0:
-					break
+			await _wait_sharp("layer costs x%d" % int(z))
 		for layer in ["none"] + HIDE:
 			for l in HIDE:
 				_vh.set_layer_visible(l, l == layer)
@@ -367,7 +409,7 @@ func _run_layer_costs(out: Dictionary) -> int:
 	var f := FileAccess.open(_out.path_join("zoomcost_layers_%s_%dx%d.json" % [_tag, _grid.x, _grid.y]), FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "  "))
 	print("PROBE-RESULT: DONE")
-	return 0
+	return _verdict(0)
 
 
 ## One step of the pan leg: `_lodsweep_probe.gd`'s own 6 px/frame diagonal,
@@ -397,24 +439,18 @@ func _run_shots() -> int:
 			await _frame()
 		if float(sh[1]) > 0.0:
 			_vh.zoom_step(float(sh[1]) / _vh.zoom())
-		for k in SHARP_FRAMES:
-			await _frame()
-			if _sharp():
-				break
+		var waited := await _wait_sharp("shot %s" % sh[0])
 		if sh[0] == "pan16":
 			for k in PAN_FRAMES:
 				_pan_one()
 				await _frame()
-			for k in SHARP_FRAMES:
-				if _sharp():
-					break
-				await _frame()
+			waited = 0 if _sharp() else await _wait_sharp("shot pan16 after the pan")
 		for k in 10:
 			await _frame()
 		var img: Image = (_vp.get_texture() if _vp != null else get_viewport().get_texture()).get_image()
 		var path := _out.path_join("shot_%s_%s.png" % [_tag, sh[0]])
 		img.save_png(path)
-		print("  shot %-6s zoom %6.2f sharp %s (tiles pending %d) -> %s" % [sh[0], _vh.zoom(), str(_sharp()), _vh.lod_pending(), path])
+		print("  shot %-6s zoom %6.2f sharp %s (tiles pending %d) settled in %d frames -> %s" % [sh[0], _vh.zoom(), str(_sharp()), _vh.lod_pending(), waited, path])
 	## **Mid-zoom frames** (Ruling JY item 1, 2026-12-12, the owner's "image quality isn't any worse"): from a
 	## settled view, one move, then frames captured while the tiles install (`MID_CAPTURE` frame numbers), and the
 	## frames and ms until `lod_pending()` reaches 0 -- how long the view shows a coarser level after the move.
@@ -425,10 +461,7 @@ func _run_shots() -> int:
 		for k in 3:
 			await _frame()
 		_vh.zoom_step(float(mv[1]) / _vh.zoom())
-		for k in SHARP_FRAMES:
-			await _frame()
-			if _sharp():
-				break
+		await _wait_sharp("mid %s start" % mv[0])
 		for k in 10:
 			await _frame()
 		var t0 := Time.get_ticks_usec()
@@ -445,9 +478,11 @@ func _run_shots() -> int:
 				mi.save_png(_out.path_join("shot_%s_%s_f%02d.png" % [_tag, mv[0], k]))
 			if fill_f >= 0 and k >= MID_CAPTURE[MID_CAPTURE.size() - 1]:
 				break
+		if fill_f < 0:
+			_timed_out("mid %s fill" % mv[0], SHARP_FRAMES)
 		print("  mid %-7s zoom %6.2f tiles filled in %d frames / %.1f ms" % [mv[0], _vh.zoom(), fill_f, fill_ms])
 	print("PROBE-RESULT: DONE")
-	return 0
+	return _verdict(0)
 
 
 ## The check in the header: `MapOverlay._river_stretches` against the per-point walk, every river-name row, at the

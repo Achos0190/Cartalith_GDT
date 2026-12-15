@@ -1,0 +1,184 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 2fbea68b709d
+ERROR: Couldn't open directory at path "C:/cw/zp_scratch/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5637)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2953)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +4.9 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 4.9 s)
+[INFO cartalith-gen] [generate +5.0 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +5.0 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[WARN cartalith-gen] STILL IN 'civ: water bodies, biome, soil, carrying capacity' for 0 s (generate running 5 s; engine stage 10 Resources & soils; 16 rayon threads)
+[INFO cartalith-gen] [generate +5.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.4 s)
+[INFO cartalith-gen] [generate +5.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.2 s)
+[INFO cartalith-gen] [generate +5.6 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.1 s)
+[INFO cartalith-gen] [generate +5.7 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +5.9 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.2 s)
+[INFO cartalith-gen] [generate +7.1 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 1.2 s)
+[INFO cartalith-gen] [generate +7.1 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.1 s)
+[INFO cartalith-gen] [generate +8.7 s] civ: trade balances (previous step 'civ: consolidate ways' took 1.6 s)
+[INFO cartalith-gen] [generate +8.7 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +9.1 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.3 s)
+[INFO cartalith-gen] [generate +9.7 s] civ: provinces (previous step 'civ: territory' took 0.6 s)
+[INFO cartalith-gen] [generate +9.7 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +9.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.2 s)
+[INFO cartalith-gen] [generate +9.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +9.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 9.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.3 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: river network (previous step 'warm: valley shading' took 0.5 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +1.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.3 s)
+[INFO cartalith-gen] [warm +1.4 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.3 s)
+[INFO cartalith-gen] [warm +1.4 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +1.8 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.4 s)
+[INFO cartalith-gen] [warm +1.8 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +1.8 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +1.8 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +1.9 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] warm finished in 1.9 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 244 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 1638 ms on the main thread
+  shot fit    zoom   1.37 sharp true (tiles pending 0) settled in 1 frames -> C:/cw/zp_out/shots_fix/shot_desk_fit.png
+  shot x1     zoom   1.00 sharp true (tiles pending 0) settled in 52 frames -> C:/cw/zp_out/shots_fix/shot_desk_x1.png
+  shot x4     zoom   4.00 sharp true (tiles pending 0) settled in 354 frames -> C:/cw/zp_out/shots_fix/shot_desk_x4.png
+  shot x16    zoom  16.00 sharp true (tiles pending 0) settled in 38 frames -> C:/cw/zp_out/shots_fix/shot_desk_x16.png
+  shot x32    zoom  32.00 sharp true (tiles pending 0) settled in 35 frames -> C:/cw/zp_out/shots_fix/shot_desk_x32.png
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6052)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7704)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7670)
+       [4] _draw_chunk (res://map_overlay.gd:7041)
+       [5] _draw (res://map_overlay.gd:6486)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6052)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7704)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7670)
+       [4] _draw_chunk (res://map_overlay.gd:7041)
+       [5] _draw (res://map_overlay.gd:6486)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6052)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7704)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7670)
+       [4] _draw_chunk (res://map_overlay.gd:7041)
+       [5] _draw (res://map_overlay.gd:6486)
+  shot x64    zoom  64.00 sharp true (tiles pending 0) settled in 37 frames -> C:/cw/zp_out/shots_fix/shot_desk_x64.png
+  shot pan16  zoom  16.00 sharp true (tiles pending 0) settled in 3 frames -> C:/cw/zp_out/shots_fix/shot_desk_pan16.png
+  mid notch7  zoom   3.65 tiles filled in 68 frames / 1856.3 ms
+  mid x4to16  zoom  16.00 tiles filled in 25 frames / 397.4 ms
+PROBE-RESULT: DONE
+WARNING: 35 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+ERROR: 1 shaders of type CanvasShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:838)
+ERROR: Texture with GL ID of 941: leaked 10735737 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 886: leaked 349524 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1080: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1081: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1082: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1083: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1085: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1086: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1087: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1088: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1089: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1090: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1091: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1092: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1093: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1094: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1095: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1096: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1097: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1098: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1099: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1100: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1101: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1102: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1103: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1104: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1105: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1108: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1109: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1110: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1111: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1112: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1113: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1114: leaked 223820 bytes.
+   at: ~UERROR: 35 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 37 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+tilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1116: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1117: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 1118: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+WARNING: 118 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit 0

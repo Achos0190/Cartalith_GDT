@@ -5097,7 +5097,14 @@ func _update_lod() -> void:
 	_lod_backlog_grid = g
 	_lod_backlog_origin = displayed_origin
 	_lod_backlog_size = displayed_size
-	set_process(not _lod_backlog.is_empty())
+	## **Always on here; `_process()` turns itself off** once nothing is owed (no backlog, nothing pending, no info
+	## tiles, no EF-9 boost wait). Until 2026-12-15 this was `set_process(not _lod_backlog.is_empty())`, which ignored
+	## `_lod_pending`: a call that requested nothing new (every missing tile already in flight, the common case on the
+	## last frame of a pan) switched `_process()` off with tiles in flight, so `_drain_lod_tiles()` never collected them.
+	## They sat in the worker's ready list until the next camera move, the base map showing in their place (tablet
+	## 1280x800 pan at x16: 4 tiles, worker `waiting 4`, for 900 frames, `_zoomcost_probe --shots`). It also cancelled
+	## `_ef9_plan()`'s own `set_process(true)` for a boost still building. Must never turn processing off.
+	set_process(true)
 
 	_apply_lod_tiles(wanted, build_keys, g, displayed_origin, displayed_size)
 	_set_lod_active(true)

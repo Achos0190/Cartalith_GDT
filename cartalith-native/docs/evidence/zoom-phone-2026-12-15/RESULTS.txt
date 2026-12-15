@@ -1,0 +1,101 @@
+Zoom, phone leftovers (OUTSTANDING_WORK.md "Zoom, phone leftovers"), 2026-12-15, PC only, no device.
+Worktree C:/cw/zp from origin/main c74a9167. Seed 24601, 2048x1311, vsync off. Godot 4.7.2 console.
+DLL: release build of cartalith-godot (copied over target/debug, as the 2026-12-12/13 runs did) unless marked debug.
+Forms: desktop 1600x1000 window; tablet --vp 1280x800 --force-touch; phone --vp 1080x2340 (the desktop shell, as the row measured).
+
+1. The stuck tiles after a pan at x16 (the row's "4 tiles pending at capture, not traced").
+   Reproduced on the TABLET form today (phone: 0 pending at pan16 in 5 of 5 runs on today's layout).
+   Scratch trace (_zpdiag.gd, per-frame shell + worker counters), tablet, before the fix:
+     panend: pend 4 backlog 0 live 12 | worker in_flight 0 waiting 4 built 87
+     pan16 TIMEOUT 600 frames pending ["5,19,16", "5,19,17", "5,19,18", "5,19,19"] backlog []
+     (every 25-frame sample the same: the four tiles were finished and waiting in the worker's ready list)
+   Cause: ViewportHost._update_lod() ended with set_process(not _lod_backlog.is_empty()). The pan's last call
+   requested nothing new (all four missing tiles already in flight), so it switched _process() off with
+   _lod_pending non-empty; _drain_lod_tiles() never ran, the tiles were never installed, lod_pending() stayed 4
+   until the next camera move. Same line also cancelled _ef9_plan()'s set_process(true) for a boost still building.
+   Not the 3D quadtree's churn (8a8f3600): no landed tile was evicted or re-asked; landed-and-dropped tiles
+   were 0 of 172 at the phone fit and 4 of 183 at x16 (the previous leg's in-flight tiles, dropped by design).
+   Fix: set_process(true) there; _process() already turns itself off when nothing is owed.
+   After: tablet pan16 settles in 1 frame (diag) / 0 frames after the pan (probe), live 16 tiles (12 before).
+   Mutant: the old line restored -> `_zoomcost_probe --shots` tablet: WAIT-TIMEOUT shot pan16 after the pan:
+   900 frames, tiles pending 4 ... FAIL, exit 1 (mut_setprocess.log).
+
+2. What limits the phone's settle (fit zoom 7.90: 172 tiles, level 4 x64 + EF-9 level 5 x108; x16: 179 tiles).
+   Worker counters every 25 frames: in_flight at the cap (4, or 8 in the experiment) in every sample, waiting 0-3,
+   the shell backlog draining steadily: the tile synthesis is the limit, not the drain (6 a frame) or the cap.
+   Experiment (not kept): Quality max_in_flight 4 -> 8, debug DLL: fit 1333 ms / 407 frames vs base
+   1408-1582 ms / 360-426 frames; x16 1277 ms / 458 frames vs 1296-1417 ms / 385-469 frames: no gain.
+   So no small shell change makes the fill faster; not shipped. (A faster fill needs cheaper synthesis.)
+   x4 on today's phone form: LOD is off there (map host 430 canvas px wide, 0.84 px per cell at zoom 4,
+   under LOD_PX_PER_CELL_THRESHOLD), so x4 settles in 48-54 frames with no tiles; the row's "x4 at 356" was an
+   older layout.
+
+3. Frames to settle (release DLL, --shots "settled in" column; 900-frame limit):
+   phone, after the fix:
+     shot fit    zoom   7.90 sharp true (tiles pending 0) settled in 417 frames
+     shot x1     zoom   1.00 sharp true (tiles pending 0) settled in 28 frames
+     shot x4     zoom   4.00 sharp true (tiles pending 0) settled in 52 frames
+     shot x16    zoom  16.00 sharp true (tiles pending 0) settled in 437 frames
+     shot x32    zoom  32.00 sharp true (tiles pending 0) settled in 92 frames
+     shot x64    zoom  64.00 sharp true (tiles pending 0) settled in 51 frames
+     shot pan16  zoom  16.00 sharp true (tiles pending 0) settled in 78 frames
+     mid notch7  zoom   3.65 tiles filled in 1 frames / 4.3 ms
+     mid x4to16  zoom  16.00 tiles filled in 344 frames / 1795.2 ms
+   tab, after the fix:
+     shot fit    zoom   1.46 sharp true (tiles pending 0) settled in 1 frames
+     shot x1     zoom   1.00 sharp true (tiles pending 0) settled in 36 frames
+     shot x4     zoom   4.00 sharp true (tiles pending 0) settled in 276 frames
+     shot x16    zoom  16.00 sharp true (tiles pending 0) settled in 36 frames
+     shot x32    zoom  32.00 sharp true (tiles pending 0) settled in 39 frames
+     shot x64    zoom  64.00 sharp true (tiles pending 0) settled in 40 frames
+     shot pan16  zoom  16.00 sharp true (tiles pending 0) settled in 0 frames
+     mid notch7  zoom   3.65 tiles filled in 9 frames / 513.7 ms
+     mid x4to16  zoom  16.00 tiles filled in 11 frames / 236.3 ms
+   desk, after the fix:
+     shot fit    zoom   1.37 sharp true (tiles pending 0) settled in 1 frames
+     shot x1     zoom   1.00 sharp true (tiles pending 0) settled in 52 frames
+     shot x4     zoom   4.00 sharp true (tiles pending 0) settled in 354 frames
+     shot x16    zoom  16.00 sharp true (tiles pending 0) settled in 38 frames
+     shot x32    zoom  32.00 sharp true (tiles pending 0) settled in 35 frames
+     shot x64    zoom  64.00 sharp true (tiles pending 0) settled in 37 frames
+     shot pan16  zoom  16.00 sharp true (tiles pending 0) settled in 3 frames
+     mid notch7  zoom   3.65 tiles filled in 68 frames / 1856.3 ms
+     mid x4to16  zoom  16.00 tiles filled in 25 frames / 397.4 ms
+   tablet before the fix (pan16 stuck):
+     WAIT-TIMEOUT shot pan16 after the pan: 900 frames, tiles pending 4, overlay pending 0
+     shot pan16  zoom  16.00 sharp false (tiles pending 4) settled in 900 frames
+   FAIL: 1 wait(s) timed out before the view was sharp: shot pan16 after the pan: 900 frames, tiles pending 4, overlay pending 0
+   phone, HEAD's probe (300-frame wait, silent): 
+     shot fit    zoom   7.90 sharp false (tiles pending 30)
+     shot x16    zoom  16.00 sharp false (tiles pending 37)
+   exit 0 (it passed)
+
+4. _zoomcost_probe: a timed-out wait now prints WAIT-TIMEOUT and fails (exit 1); SHARP_FRAMES 300 -> 900.
+   Mutant SHARP_FRAMES 900 -> 300 on the phone: 4 WAIT-TIMEOUTs (fit 54, x16 60, pan16 start 67, x4to16 fill 45
+   tiles pending), FAIL, exit 1 (mut_sharp300.log). Final: exit 0 on all three forms.
+
+5. Image: settled shots before (probe change only) vs after the fix, map rect only, pixels differing > 8:
+   desk  fit    max   0  px>8       0 (0.000 %)
+   desk  x1     max 202  px>8   17636 (2.226 %)
+   desk  x4     max   0  px>8       0 (0.000 %)
+   desk  x16    max   0  px>8       0 (0.000 %)
+   desk  x32    max   0  px>8       0 (0.000 %)
+   desk  x64    max   0  px>8       0 (0.000 %)
+   desk  pan16  max   0  px>8       0 (0.000 %)
+   tab   fit    max   0  px>8       0 (0.000 %)
+   tab   x1     max   0  px>8       0 (0.000 %)
+   tab   x4     max   0  px>8       0 (0.000 %)
+   tab   x16    max   0  px>8       0 (0.000 %)
+   tab   x32    max   0  px>8       0 (0.000 %)
+   tab   x64    max   0  px>8       0 (0.000 %)
+   tab   pan16  max   1  px>8       0 (0.000 %)
+   phone fit    max   0  px>8       0 (0.000 %)
+   phone x1     max   0  px>8       0 (0.000 %)
+   phone x4     max   0  px>8       0 (0.000 %)
+   phone x16    max   0  px>8       0 (0.000 %)
+   phone x32    max   0  px>8       0 (0.000 %)
+   phone x64    max   0  px>8       0 (0.000 %)
+   phone pan16  max   0  px>8       0 (0.000 %)
+   desk x1 (no tiles at x1): the before run captured during an overlay rebuild (it printed "sharp false" at capture);
+   label and marker placement differ, the map does not. Tablet pan16: the four installed tiles are at the view's
+   edge and change no pixel over 1 grey level here; the fix is that the worker's finished tiles are collected.

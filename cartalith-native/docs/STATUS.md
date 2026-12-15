@@ -1889,6 +1889,28 @@ shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8
   `evidence/zoom-regression-2026-11-23/canvas_items_2026-12-13/RESULTS.txt` (runs, traces, frames, patches of every
   ablation).
 
+### Zoom, phone leftovers: finished tiles left uncollected after a pan, fixed off-device (2026-12-15)
+
+- **Fixed: tiles finished but never installed.** `ViewportHost._update_lod()` ended with `set_process(not
+  _lod_backlog.is_empty())`; a call that requested nothing new (every missing tile already in flight, typical of a
+  pan's last frame) switched `_process()` off with tiles in flight, so `_drain_lod_tiles()` never collected them and
+  the base map showed in their place until the next camera move. Now `set_process(true)`; `_process()` already
+  turns itself off when nothing is owed. Reproduced at the tablet form (`--vp 1280x800 --force-touch`, pan at x16:
+  4 tiles finished and waiting in the worker for 900 frames); after: settled at the pan's end. Not the 3D quadtree's
+  churn (`8a8f3600`): no landed tile was evicted (dropped landings 0 of 172 at the phone fit, 4 of 183 at x16, the
+  previous view's). On today's phone form pan16 had 0 pending in 5 of 5 runs. **Needs a glass re-check.**
+- **The phone's fill speed is synthesis-bound, unchanged.** Worker counters: the in-flight cap full in every sample,
+  0-3 tiles waiting; Quality's cap 4 -> 8 (experiment, not kept) gave no gain (fit 1333 ms against 1408-1582).
+  Phone fit (zoom 7.9, 172 tiles) settles in 376-437 frames, x16 (179 tiles) 394-469, pan16 74-121 (release and
+  debug DLL, vsync off, 3-4 ms frames). x4 has no tiles at this form (0.84 px per cell, under the LOD threshold).
+- **`_zoomcost_probe`: a timed-out wait prints `WAIT-TIMEOUT` and fails** (exit 1, MISTAKES "a timed-out wait must
+  print or fail"); `SHARP_FRAMES` 300 -> 900 and `--shots` prints `settled in <f> frames`. HEAD's probe passed the
+  phone with 30 and 37 tiles missing in its fit and x16 shots.
+- **Image.** Settled shots before and after, three forms, seven views: 0 pixels over 8 grey levels except desktop
+  x1 (no tiles there; the before run was captured during an overlay rebuild). **Mutants:** the old `set_process`
+  line -> tablet pan16 `WAIT-TIMEOUT ... tiles pending 4`, exit 1; `SHARP_FRAMES` back to 300 -> phone 4 timeouts,
+  exit 1. Evidence: `cartalith-native/docs/evidence/zoom-phone-2026-12-15/RESULTS.txt`.
+
 ### Ruling JY item 1, step 3: the overlay baked while moving, prototyped and measured, not shipped (2026-12-14)
 
 - **What was tried** (Ruling KB item 3, owner: "Build it anyway"). The cheapest bake: while the camera moves, the
