@@ -111,8 +111,7 @@ failing probe, not fixed here. `_ms9`, `_detent`, `_nwsize`, `_sheetgrab` and th
 Baselines were the green drive runs above. Killed (the named drive turned red): `dock_reparent_back` (tabswitch: 8 477 nodes added on STORY #1),
 `strip_visibility_silent` (after_delete: chip and zoom row meet the strip), `lag_chain_off` (lag_chain leg B), `lag_chain_unbounded` (leg C: 30 lines),
 `card_row_margin_zero` (margin 15 px worse than allowed), `height_wrappers_left_visible` (2D shows the heading), `vault_pill_sentence` (3 lines).
-Not finished when this landed: `right_dock_unheld`, `lag_idle_blamed`, `lag_steps_unfiltered`, `dock_host_not_synced` (the queue was still running behind the
-3D lanes' use of the window); their guards are unproven by a mutant. `dock_host_not_synced` guards the blank domain sheet this lane's own drive found
-and fixed once (the domain tab drew no dock until `_sync_dom_host_visible()` was called after a no-op mount).
+Also killed, after the push: `right_dock_unheld` (797 nodes on MAP #1), `lag_idle_blamed` (leg D prints for an idle gap), `lag_steps_unfiltered`
+(a 5 ms step listed), `dock_host_not_synced` (the domain tab draws no dock: the blank sheet this lane's own drive found and fixed once). All 11 mutants killed.
 
 `par_test.py` on the rebased tree: 7 464 passed, 0 failed (no Rust changed).
