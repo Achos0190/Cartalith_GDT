@@ -1,0 +1,65 @@
+PASS  A: no View3D node before first entry  
+PASS  A: Window ▸ 3D view row exists  index 5 · bar: File, Edit, Assets, Records, Story, Preferences, Window, Help
+PASS  A: its tooltip says untested before any run  3D has not been tested on this device yet. Opening the 3D view runs a short test first (about 3 seconds).
+PASS  A: the row built and showed the 3D view  
+PASS  B: a result was stored  probe took 2459 ms wall
+PASS  B: VTF positive control moved pixels  moved 0.2469
+PASS  B: array positive control moved pixels  moved 0.0708
+PASS  B: tier at least Basic on this desktop  tier Full cause ''
+PASS  B: stored identity matches this device  
+PASS  B: layer read-back sees the marked layer  {"allocated":true,"layers":64,"ok":true,"read_back":true,"video_mem_after_mb":161.699758529663,"video_mem_before_mb":117.950849533081}
+PASS  B: layer read-back refuses an unmarked layer  {"allocated":true,"layers":64,"ok":false,"read_back":false,"video_mem_after_mb":161.695249557495,"video_mem_before_mb":161.699758529663}
+PASS  B: the card shows the disclosure  3D Full: its test view of 16 777 216 triangles took 4.9 ms per frame, within 16.7 ms.
+PASS  B: the card's text is on screen  ink 7257
+PASS  A: the row is checked while 3D shows  
+FAIL  A: 2D map byte-identical after a 3D round trip  181161 map pixels differ in [P: (0, 0), S: (1684, 1000)]; whole frame: 181161
+PASS  C: stubbed VTF fails the VTF control  moved 0.0000
+PASS  C: stubbed VTF fails the array control  moved 0.0000
+PASS  C: tier Off, cause vtf  
+PASS  C: no workload was timed after a failed control  
+PASS  C: the card says why  3D is off on this device: drawing terrain from height textures did not work here (renderer: gl_compatibility, ATI Technologies Inc. 3.3.0 Core Profile Context 26.7.1.260716).
+PASS  D: classify(vtf) -> Off  { "tier": 0, "cause": "vtf" }
+PASS  D: disclosure renders (vtf)  ink 11753 · 3D is off on this device: drawing terrain from height textures did not work here (renderer: gl_compatibility, TestVendor 4.6).
+PASS  D: classify(basic_slow) -> Off  { "tier": 0, "cause": "basic_slow" }
+PASS  D: disclosure renders (basic_slow)  ink 9065 · 3D is off on this device: a test view of 131 072 triangles took 48 ms per frame; it needs 33.0 ms or less.
+PASS  D: classify(array) -> Basic  { "tier": 1, "cause": "array" }
+PASS  D: disclosure renders (array)  ink 15803 · 3D runs in Basic mode here: updating one layer of a terrain texture array did not change the picture, and Standard needs it (renderer: gl_compatibility, TestVendor 4.6).
+PASS  D: classify(standard_slow) -> Basic  { "tier": 1, "cause": "standard_slow" }
+PASS  D: disclosure renders (standard_slow)  ink 13216 · 3D runs in Basic mode here: for Standard, a test view of 4 194 304 triangles took 41 ms per frame; it needs 16.7 ms or less. Re-test, or force Standard.
+PASS  D: classify(standard_memory) -> Basic  { "tier": 1, "cause": "standard_memory" }
+PASS  D: disclosure renders (standard_memory)  ink 11492 · 3D runs in Basic mode here: the 256 terrain layers Standard keeps could not be stored and read back on the graphics card.
+PASS  D: classify(full_slow) -> Standard  { "tier": 2, "cause": "full_slow" }
+PASS  D: disclosure renders (full_slow)  ink 9070 · 3D Standard. For Full, a test view of 16 777 216 triangles took 22 ms per frame; it needs 16.7 ms or less.
+PASS  D: classify(full_memory) -> Standard  { "tier": 2, "cause": "full_memory" }
+PASS  D: disclosure renders (full_memory)  ink 10124 · 3D Standard. Full keeps 512 terrain layers, and they could not be stored and read back on the graphics card.
+PASS  D: classify(full) -> Full  { "tier": 3, "cause": "" }
+PASS  D: disclosure renders ()  ink 7229 · 3D Full: its test view of 16 777 216 triangles took 3.1 ms per frame, within 16.7 ms.
+PASS  D: untested disclosure  3D has not been tested on this device yet. Opening the 3D view runs a short test first (about 3 seconds).
+PASS  D: forced disclosure names both tiers  3D Standard, forced. The test chose Basic: 3D runs in Basic mode here: for Standard, a test view of 4 194 304 triangles took 41 ms per frame; it needs 16.7 ms or less. Re-test, or force Standard.
+PASS  D: could-not-run is Off with its reason  3D is off: the test could not run here (headless has no rasteriser).
+PASS  E: forcing above the measured tier asks first  FORCE 3D FULL? This device passed the test for Basic, not Full. Forcing a higher tier can freeze the app or reset the graphics driver; both have happened on test hardware (a Vulkan device loss, and a crash on an AMD card under this renderer). If Full fails here, 3D drops one tier and tells you why.
+PASS  E: asking changed nothing yet  
+PASS  E: forced Full that fails drops one tier to Standard  Forced Full did not hold: one frame took 300 ms, over the 250 ms limit. 3D dropped to Standard. 3D Standard, forced. The test chose Basic: 3D runs in Basic mode here: for Standard, a test view of 4 194 304 triangles took 41 ms per frame; it needs 16.7 ms or less. Re-test, or force Standard.
+PASS  E: the drop is named on the card, with its measured frame and the limit  Forced Full did not hold: one frame took 300 ms, over the 250 ms limit. 3D dropped to Standard. 3D Standard, forced. The test chose Basic: 3D runs in Basic mode here: for Standard, a test view of 4 194 304 triangles took 41 ms per frame; it needs 16.7 ms or less. Re-test, or force Standard.
+PASS  E: two failures drop to the measured tier and clear the force  Forced Full did not hold: one frame took 300 ms, over the 250 ms limit. 3D dropped to Standard. Forced Standard did not hold: one frame took 300 ms, over the 250 ms limit. 3D dropped to Basic. 3D runs in Basic mode here: for Standard, a test view of 4 194 304 triangles took 41 ms per frame; it needs 16.7 ms or less. Re-test, or force Standard.
+PASS  E: both drops are named  Forced Full did not hold: one frame took 300 ms, over the 250 ms limit. 3D dropped to Standard. Forced Standard did not hold: one frame took 300 ms, over the 250 ms limit. 3D dropped to Basic. 3D runs in Basic mode here: for Standard, a test view of 4 194 304 triangles took 41 ms per frame; it needs 16.7 ms or less. Re-test, or force Standard.
+PASS  E: forcing Off applies at once  
+PASS  E: Automatic clears the force  
+PASS  E: still alive and back in 2D  
+PASS  F: 3D rows indexed  3 rows, 0 unavailable, 0 with a reason
+PASS  F: every unavailable 3D row carries a reason  
+PASS  F: 3D view, Re-test 3D and the tier readout are indexed  
+PASS  F: the tier readout's blurb is the disclosure  3D Full: its test view of 16 777 216 triangles took 4.9 ms per frame, within 16.7 ms.
+PASS  G: matching identity is current  
+PASS  G: adapter change re-measures  
+PASS  G: driver change re-measures  
+PASS  G: godot change re-measures  
+PASS  G: probe_version change re-measures  
+PASS  G: never tested re-measures  
+PASS  H: the navpad has no 3D pill  
+PASS  H: set_3d(true) opens 3D  
+PASS  H: the 3D card is on screen on touch  
+PASS  H: the card starts below the app bar (inside the safe insets)  title y 58, inset top 0
+PASS  H: card buttons clear the touch floor  (211.0, 107.0)
+PASS  H: set_3d(false) returns to 2D  
+RESULT checks=64 fail=1

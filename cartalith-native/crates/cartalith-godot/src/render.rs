@@ -13243,7 +13243,7 @@ impl<'a> TileFields<'a> {
 /// Named so it can be mutated: it is one of the three free constants this tile
 /// path introduces. Both goldens in `tests/render_it/golden_parity_tile_biome.rs` turn
 /// red when it moves (mutation-tested 64.0 -> 8.0, killed by both).
-const MESO_STEP_DIV: f64 = 64.0;
+pub(crate) const MESO_STEP_DIV: f64 = 64.0;
 
 /// The bilinear lake-membership fraction below which the v1.05 shoreline stops
 /// cutting water, and the pooled depth below which a lake counts as flat or

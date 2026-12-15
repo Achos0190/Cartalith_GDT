@@ -2259,6 +2259,39 @@ mod tests {
     /// `render_tile`'s bytes for every tile asked, its heights are one per
     /// pixel, and `sea_and_peak` reports the fixture's sea level and peak. No
     /// tile may be empty, so the comparison cannot pass vacuously.
+    /// Protects B7 (2026-12-15, `docs/evidence/probe-health-2026-12-15/README.md` §1): a relief tile's shading heights
+    /// carry the meso reach of halo on every side, and that halo is the neighbouring tile's own ground, so the 3D relight's
+    /// meso stencil reads both sides of a tile edge as the 2D tile's light does. Adjacent tiles share their edge pixel
+    /// (`tile_bounds`), so tile `c`'s padded column `w - 1 + k` must be tile `c + 1`'s core column `k`, for `k` up to the
+    /// pad, bit for bit (and likewise rows). The pad is pinned to the reference's meso step for these tile sizes,
+    /// `max(2, trunc(min(w, h) / 64))` (reference 11672), as a literal. Red when the shade is cropped to the core.
+    #[test]
+    fn relief_shade_carries_the_neighbours_ground_across_the_seam() {
+        let snap = LodSnapshot::build(inputs_with_litho(96, 72)).expect("snapshot");
+        let (z, c, r) = (2, 1, 1);
+        let a = snap.render_tile_relief(z, c, r).expect("tile");
+        let e = snap.render_tile_relief(z, c + 1, r).expect("east neighbour");
+        let s = snap.render_tile_relief(z, c, r + 1).expect("south neighbour");
+        let want = ((a.w.min(a.h) / 64) as usize).max(2);
+        assert_eq!(a.shade_pad, want, "the halo is the meso reach");
+        let (sp, sw) = (a.shade_pad, a.w + 2 * a.shade_pad);
+        let at = |t: &crate::lod_bridge::TileRelief, x: usize, y: usize| t.shade[(y + t.shade_pad) * (t.w + 2 * t.shade_pad) + x + t.shade_pad];
+        let mut n = 0;
+        for y in 0..a.h {
+            for k in 0..=sp {
+                assert_eq!(a.shade[(y + sp) * sw + a.w - 1 + k + sp].to_bits(), at(&e, k, y).to_bits(), "row {y}, {k} past the east edge");
+                n += 1;
+            }
+        }
+        for x in 0..a.w {
+            for k in 0..=sp {
+                assert_eq!(a.shade[(a.h - 1 + k + sp) * sw + x + sp].to_bits(), at(&s, x, k).to_bits(), "column {x}, {k} past the south edge");
+                n += 1;
+            }
+        }
+        assert!(n > 2 * (a.w + a.h) && a.shade.iter().any(|v| *v != a.shade[0]), "the comparison is not vacuous");
+    }
+
     #[test]
     fn relief_tile_colour_is_the_2d_tile_byte_for_byte() {
         let snap = LodSnapshot::build(inputs_with_litho(96, 72)).expect("snapshot");
@@ -2279,10 +2312,13 @@ mod tests {
             // tile's own value where no rock styling applies (this fixture
             // attaches no `RockDetail`, so `shading_tile` is `None` and the
             // two must agree exactly on every land pixel).
-            assert_eq!(relief.shade.len(), relief.w * relief.h, "tile {:?}: one shading height per pixel", (z, c, r));
+            // B7 (2026-12-15): plus `shade_pad` pixels of halo on every side.
+            let (sp, sw) = (relief.shade_pad, relief.w + 2 * relief.shade_pad);
+            assert_eq!(relief.shade.len(), sw * (relief.h + 2 * sp), "tile {:?}: one shading height per padded pixel", (z, c, r));
             for (k, &cls) in relief.water.iter().enumerate() {
                 if cls == 0 {
-                    assert_eq!(relief.shade[k].to_bits(), relief.height[k].to_bits(), "tile {:?} pixel {k}: unstyled land shades from its own height", (z, c, r));
+                    let (x, y) = (k % relief.w, k / relief.w);
+                    assert_eq!(relief.shade[(y + sp) * sw + x + sp].to_bits(), relief.height[k].to_bits(), "tile {:?} pixel {k}: unstyled land shades from its own height", (z, c, r));
                 }
             }
             assert!(relief.water.iter().all(|&k| k <= 2), "tile {:?}: classes are 0 land, 1 sea, 2 lake", (z, c, r));
@@ -3632,9 +3668,15 @@ mod tests {
         let plain = LodSnapshot::build(inputs(gw, gh)).expect("snapshot").render_tile_relief(5, 16, 16).expect("relief tile");
         let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
         assert_eq!(bits(&styled.height), bits(&plain.height), "the geometry's heights must not take the styling");
-        let moved = (0..styled.shade.len()).filter(|&k| styled.water[k] == 0 && styled.shade[k] != styled.height[k]).count();
+        // `shade` carries a halo of `shade_pad` pixels (B7, 2026-12-15); its core is what lines up with `height`.
+        let core = |r: &crate::lod_bridge::TileRelief| -> Vec<f32> {
+            let (p, sw) = (r.shade_pad, r.w + 2 * r.shade_pad);
+            (0..r.h).flat_map(|y| (0..r.w).map(move |x| (y + p) * sw + x + p)).map(|k| r.shade[k]).collect()
+        };
+        let (sc, pc) = (core(&styled), core(&plain));
+        let moved = (0..sc.len()).filter(|&k| styled.water[k] == 0 && sc[k] != styled.height[k]).count();
         assert!(moved > 0, "the rock styling must reach the shading heights of a deep land tile (0 land pixels moved)");
-        assert_eq!(bits(&plain.shade), bits(&plain.height), "unstyled, a land tile shades from its own height");
+        assert_eq!(bits(&pc), bits(&plain.height), "unstyled, a land tile shades from its own height");
     }
 
     /// A lava mark over the centre of the [`inputs`] world, as CP-2's binding

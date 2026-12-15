@@ -37,7 +37,9 @@ extends Node
 ## - **S. The tile-edge stencil rescale (3D-4 (e)).** `normal_at` rescales a one-sided stencil at a tile edge to its full
 ##   span. B7 cannot see a missing rescale (both tiles lose the same slope), so this leg draws coarser levels (a texel
 ##   about 4 px) and compares the meso slope (debug mode 11) in the `S_NEAR` px beside each node border with the slope
-##   `S_FAR` px in: a missing rescale flattens the near band. Bar: near / far >= `S_RATIO_MIN`.
+##   `S_FAR` px in: a missing rescale flattens the near band. Bar: near / far >= `S_RATIO_MIN`. Since 2026-12-15 (B7) the
+##   shading heights carry the meso reach of halo (`hgt_pad`), so the stencil is no longer one-sided at a tile edge and the
+##   rescale is not reached; the leg now guards that the edge band keeps its slope with the halo read.
 ## - **K. §2.5's 3D detail.** `Preferences ▸ 3D detail` rows Standard, High and Ultra (through the popup's own
 ##   `id_pressed`) store the setting and rebind the quadtree at the patch `View3DQuadtree.detail_verts` gives; the
 ##   expected vertices per side are literals per tier; Ultra's frame differs from Standard's, and High is the default.

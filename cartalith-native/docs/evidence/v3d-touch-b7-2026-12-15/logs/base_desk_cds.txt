@@ -1,0 +1,27 @@
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  C: x4 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x4 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 136 mean 6.89
+PASS  C: x4, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x16 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 145 mean 36.10
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x64 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x64 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 115 mean 26.93
+PASS  C: x64, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 145 mean 43.72
+LEG c took 19 s
+PASS  D: coastal water (sea and lakes) is never relit  993 coastal water px, 0 changed
+B7 coast: largest neighbour step across a border median 1.00 p95 3.00 (n 674); inside median 1.00 p95 3.00 (n 666), grey levels of f/2
+PASS  D: B7 (coast) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 1.00 vs 1.00, p95 3.00 vs 3.00
+B7 summit: largest neighbour step across a border median 4.00 p95 15.00 (n 1666); inside median 3.00 p95 10.00 (n 1638), grey levels of f/2
+PASS  D: B7 (summit) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 4.00 vs 3.00, p95 15.00 vs 10.00
+LEG d took 5 s
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 1.008, n 3276
+LEG s took 2 s
+PASS  leg c ran to its end  
+PASS  leg d ran to its end  
+PASS  leg s ran to its end  
+RESULT checks=21 fail=0

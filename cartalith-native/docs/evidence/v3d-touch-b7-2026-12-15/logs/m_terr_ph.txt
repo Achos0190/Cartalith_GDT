@@ -1,0 +1,46 @@
+PASS  A: Window ▸ 3D view row exists  
+PASS  A: the gate ran and measured at least Basic  tier Full, cause ''
+PASS  A: opens at the 2D view's centre  pivot 598828.1,448828.1 m vs 2D centre (256.0, 192.0) cells x 2343.750 m
+PASS  A: opens at the 2D view's ground scale  3D span 900000 m vs 2D 900000 m
+PASS  A: opens straight down, then tilts  pitch 83.4°
+PASS  A: the tilt ends at 55° within 0.9 s  pitch 55.00°
+PASS  A: a tile window is drawn  {"c0":0,"k":2,"last_fill_ms":54.5,"mosaic":"511x383","r0":0,"tiles_built":5,"z":1}
+PASS  A: true scale by default (Ruling CT)  1.00
+PASS  A: terrain covers the 3D view  background 0.0 % of the 3D frame
+PASS  A: the card names the tile level  Basic terrain, tile level 1. Heights at 1.00× (1× is true scale).
+PASS  B: x4: the window is one level below 2D's, 4 tiles a side  z 2, 2D z 3, k 4
+PASS  B: x4: no hole in the drawn ground (no crack at the window's rim)  0 px
+PASS  B: x4: the drawn level carries more detail than two levels coarser  z2 3.051 vs z0 2.219
+PASS  B: x16: the window is one level below 2D's, 4 tiles a side  z 4, 2D z 5, k 4
+PASS  B: x16: no hole in the drawn ground (no crack at the window's rim)  0 px
+PASS  B: x16: the drawn level carries more detail than two levels coarser  z4 3.108 vs z2 0.654
+PASS  B: x64: the window is one level below 2D's, 4 tiles a side  z 6, 2D z 7, k 4
+PASS  B: x64: no hole in the drawn ground (no crack at the window's rim)  0 px
+PASS  B: x64: the drawn level carries more detail than two levels coarser  z6 1.230 vs z4 0.141
+PASS  B: the level rises at every zoom step  [2, 4, 6]
+PASS  C: 1x against 4x moves pixels (heights reach the vertices)  135274 px moved
+PASS  D: control: without the clamp the path comes closer to the ground than the clamp's floor  unclamped min margin 410.0 m against the floor 468.8 m; {"below":0,"clamped":0,"frames":180,"min_clamped_hag":1e99999,"min_margin":409.990725658787,"sky_frames":0}
+PASS  D: B4: no frame below the drawn ground  min margin 480.8 m over 180 frames
+PASS  D: B4: no frame sees through the ground  {"below":0,"clamped":7,"frames":180,"min_clamped_hag":617.642885088731,"min_margin":480.827354553388,"sky_frames":0}
+PASS  D: the clamp acted on the path  7 frames clamped
+PASS  D: a clamped camera keeps 2 cells x 0.1 above the drawn ground (§3.9)  min 617.6 m against 468.8 m
+PASS  E: B5 at the highest altitude: two static frames identical  0 px differ
+PASS  E: the near plane low down is 5 % of the height above ground (§3.11)  near 30.203 m at 604.1 m above ground
+PASS  E: B5 at the lowest altitude over a coast: two static frames identical  0 px differ, near 30.20 m far 921130 m
+PASS  F: the near plane is 5 % of the height above ground, 1 m..1 km (§3.11)  near 1000.000 m at 130249.9 m above ground
+PASS  F: the far plane reaches the farthest world corner  far 1021011 m, corner 972391 m
+PASS  F: the patch is 257 x 257 vertices, 131 072 triangles (§3.12's Basic row)  131072 triangles in the patch; 332509 primitives in the frame
+PASS  F: Basic's frame bar, static: p95 <= 33 ms  p95 2.023 ms
+PASS  G: the navpad's −, + and ⌖ are on screen over 3D  
+PASS  G: + moves the 3D camera in by ZOOM_BUTTON_STEP  ratio 1.350000
+PASS  G: − moves it out by the same step  ratio 1.350000
+PASS  G: ⌖ frames the world  pivot 600000,450000 of 1200000 x 900000 m
+PASS  G: the hidden 2D zoom did not move  2.8889 vs 2.8889
+PASS  G: one finger pans (the ground follows)  781985.3 -> 747263.1 m
+PASS  G: spreading two fingers zooms in  348482 -> 174241 m (fingers 160 -> 320 px)
+PASS  G: twisting two fingers turns the camera  yaw moved -20.00°
+PASS  G: two fingers moving up together tilt toward the horizon  pitch 50.0° -> 30.0°
+PASS  G: none of it moved the hidden 2D zoom  
+PASS  I: no HEIGHT row in the phone's card  
+FAIL  H: leaving 3D gives back the 2D map byte-identical  239380 px differ
+RESULT checks=45 fail=1

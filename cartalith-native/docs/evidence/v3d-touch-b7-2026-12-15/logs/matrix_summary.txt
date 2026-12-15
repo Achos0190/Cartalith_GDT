@@ -1,0 +1,12 @@
+m_light_ph exit=0 fails=0 RESULT checks=64 fail=0
+m_qt_desk exit=0 fails=0 RESULT checks=31 fail=0
+m_qt_tab exit=1 fails=5 RESULT checks=31 fail=5
+m_qt_ph exit=1 fails=1 RESULT checks=31 fail=1
+m_v3d_desk exit=0 fails=0 RESULT checks=59 fail=0
+m_v3d_tab exit=1 fails=1 RESULT checks=64 fail=1
+m_v3d_ph exit=1 fails=1 RESULT checks=64 fail=1
+m_terr_desk exit=0 fails=0 RESULT checks=49 fail=0
+m_terr_tab exit=1 fails=8 RESULT checks=45 fail=8
+m_terr_ph exit=1 fails=1 RESULT checks=45 fail=1
+m_p3dh_ph exit=0 fails=0 RESULT: PASS (0 failed, 25 checks)
+MATRIX DONE

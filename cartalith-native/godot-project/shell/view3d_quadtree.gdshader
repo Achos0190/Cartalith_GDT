@@ -69,6 +69,9 @@ uniform sampler2DArray col : source_color, filter_linear_mipmap, repeat_disable;
 // heights its colour was lit from, normalised, sea unflattened), one layer per
 // tile, laid out as `col`; the relight's normals only.
 uniform sampler2DArray hgt : filter_linear, repeat_disable;
+// B7 (2026-12-15): `hgt`'s border, in texels on each side of the colour tile's `col_px` core: the tile's own halo, so
+// `normal_at` reads across a tile edge. 0 means no border (the edge rescale below then applies).
+uniform float hgt_pad = 0.0;
 // 3D-4: each tile's 2D water classes (`view3d_take_ready`'s `water`, R8 bytes
 // 0 land, 1 sea, 2 lake), laid out as `col`: the relight shades land only.
 uniform sampler2DArray wtr : filter_nearest, repeat_disable;
@@ -280,9 +283,10 @@ vec4 col_at(vec2 u, int m, vec4 inst, vec4 bits) {
 	return texture(col, uvl, drape_bias);
 }
 
-// The tile's height at pixel coordinate `px` (0 .. col_px - 1) of layer `layer`.
+// The tile's height at pixel coordinate `px` (core 0 .. col_px - 1; -hgt_pad .. col_px - 1 + hgt_pad with the border)
+// of layer `layer`.
 float hgt_px(vec2 px, float layer) {
-	return textureLod(hgt, vec3((0.5 + px) / col_px, layer), 0.0).r;
+	return textureLod(hgt, vec3((0.5 + hgt_pad + px) / (col_px + 2.0 * hgt_pad), layer), 0.0).r;
 }
 
 // 3D-4: a 2D tile normal at patch coordinate `u`, `m` levels up, in the tile
@@ -291,16 +295,17 @@ float hgt_px(vec2 px, float layer) {
 // `r - l` spans `2r` texels and is NOT divided by `r` (the 2D meso normal's
 // own "no `/ ms`"), and `ex` = `tile_shade_exag(exag, bounds_w, w)` =
 // `shade_ex * max(1, px per cell)`. r = 1 is the macro normal, r = `ms` the
-// meso one. At a tile edge the stencil is one-sided and rescaled to its full
-// span, so the two tiles either side of a seam read the same slope there (B7)
-// rather than one of them half of it.
+// meso one. Since 2026-12-15 the stencil reaches `hgt_pad` texels past the tile
+// edge into the neighbour's ground (the tile's halo), so it stays centred and
+// the two tiles either side of a seam read the same slope there (B7). Only past
+// that border is it one-sided and rescaled to its full span.
 vec3 normal_at(vec2 u, int m, vec4 inst, vec4 bits, float jlev, float r) {
 	vec2 t = up(u, m, bits);
 	float layer = layer_of(inst, m);
 	vec2 lim = col_px - 1.0;
 	vec2 p = t * lim;
-	vec2 p0 = max(p - r, vec2(0.0));
-	vec2 p1 = min(p + r, lim);
+	vec2 p0 = max(p - r, vec2(-hgt_pad));
+	vec2 p1 = min(p + r, lim + hgt_pad);
 	float gx = (hgt_px(vec2(p1.x, p.y), layer) - hgt_px(vec2(p0.x, p.y), layer)) * 2.0 * r / max(p1.x - p0.x, 1e-6);
 	float gy = (hgt_px(vec2(p.x, p1.y), layer) - hgt_px(vec2(p.x, p0.y), layer)) * 2.0 * r / max(p1.y - p0.y, 1e-6);
 	float ex = shade_ex * max(1.0, px_per_cell0 * exp2(jlev));

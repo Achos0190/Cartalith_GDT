@@ -1,0 +1,27 @@
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  C: x4 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x4 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 140 mean 7.03
+PASS  C: x4, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x16 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 145 mean 36.75
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x64 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x64 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 116 mean 26.82
+PASS  C: x64, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 145 mean 42.22
+LEG c took 20 s
+PASS  D: coastal water (sea and lakes) is never relit  1038 coastal water px, 0 changed
+B7 coast: largest neighbour step across a border median 1.00 p95 4.00 (n 715); inside median 1.00 p95 4.00 (n 708), grey levels of f/2
+PASS  D: B7 (coast) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 1.00 vs 1.00, p95 4.00 vs 4.00
+B7 summit: largest neighbour step across a border median 2.00 p95 9.00 (n 502); inside median 2.00 p95 10.00 (n 498), grey levels of f/2
+PASS  D: B7 (summit) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 2.00 vs 2.00, p95 9.00 vs 10.00
+LEG d took 5 s
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.995, n 3041
+LEG s took 1 s
+PASS  leg c ran to its end  
+PASS  leg d ran to its end  
+PASS  leg s ran to its end  
+RESULT checks=21 fail=0

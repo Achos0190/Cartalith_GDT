@@ -763,12 +763,20 @@ pub fn synthesize_tile_rgba_and_relief(
             height.push(if mask[y * t.w + x] == render::TILE_SEA { sea } else { v });
         }
     }
-    // 3D-4: the heights the colour tile's light was shaded from, over the core.
-    let shade = match render::shading_tile(ctx, &t.tile, t.w, t.h, t.pad, t.tb) {
-        Some(s) => (0..t.h).flat_map(|y| (0..t.w).map(move |x| (y, x))).map(|(y, x)| s[(y + t.pad) * pw + x + t.pad]).collect(),
-        None => (0..t.h).flat_map(|y| (0..t.w).map(move |x| (y, x))).map(|(y, x)| t.tile[(y + t.pad) * pw + x + t.pad]).collect(),
-    };
-    Some(TileRelief { rgba, w: t.w, h: t.h, tb: t.tb, height, water: mask, shade })
+    // 3D-4: the heights the colour tile's light was shaded from, over the core plus `sp` pixels of the halo on every
+    // side (B7, 2026-12-15). The 2D tile shades its edge pixels from this padded buffer; cropping it to the core left
+    // the 3D relight's meso stencil one-sided at each tile edge, so the two tiles of a seam read two different slopes
+    // (`docs/evidence/probe-health-2026-12-15/README.md` §1). `sp` is the meso reach `view3d_quadtree.gdshader` reads,
+    // `max(2, trunc(min(w, h) / MESO_STEP_DIV))`; `tile_halo_px` makes `t.pad` at least that, and `min` keeps the read
+    // inside the buffer if it ever were not (the shader then falls back to its edge rescale).
+    let sp = ((t.w.min(t.h) as f64 / render::MESO_STEP_DIV).trunc() as usize).max(2).min(t.pad);
+    let (sw, sh) = (t.w + 2 * sp, t.h + 2 * sp);
+    let o = t.pad - sp;
+    let src: &[f32] = &t.tile;
+    let styled = render::shading_tile(ctx, &t.tile, t.w, t.h, t.pad, t.tb);
+    let s = styled.as_deref().unwrap_or(src);
+    let shade = (0..sh).flat_map(|y| (0..sw).map(move |x| (y, x))).map(|(y, x)| s[(y + o) * pw + x + o]).collect();
+    Some(TileRelief { rgba, w: t.w, h: t.h, tb: t.tb, height, water: mask, shade, shade_pad: sp })
 }
 
 /// What [`synthesize_tile_rgba_and_relief`] returns: one plain tile's colour
@@ -789,12 +797,18 @@ pub struct TileRelief {
     /// water test: `0` land, `1` sea, `2` lake. 3D-4's relight shades land
     /// only (`view3d_quadtree.gdshader`).
     pub water: Vec<u8>,
-    /// `w * h` heights the colour tile's light was shaded from
+    /// `(w + 2 shade_pad) * (h + 2 shade_pad)` heights the colour tile's light was shaded from
     /// ([`render::shading_tile`]: the rock-styled tile under the kilometre
-    /// law, else the tile itself), unflattened. 3D-4's relight takes its
+    /// law, else the tile itself), unflattened: the core plus `shade_pad`
+    /// pixels of the neighbouring ground on every side. 3D-4's relight takes its
     /// normals from these, never `height`, whose sea is flattened and whose
     /// rock is not styled (a styled summit would keep the map's shading).
+    /// Core pixel `(x, y)` is at `(y + shade_pad) * (w + 2 shade_pad) + x + shade_pad`.
     pub shade: Vec<f32>,
+    /// The border `shade` carries on each side (B7, 2026-12-15): the relight's
+    /// meso reach, so a normal at a tile edge reads both sides of it as the 2D
+    /// tile's light did. Never larger than the tile's own halo.
+    pub shade_pad: usize,
 }
 
 /// **3D-3: a relief tile low-passed onto a `g × g` vertex grid**

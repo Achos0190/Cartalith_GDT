@@ -560,10 +560,18 @@ static func _detail_scale(z: int) -> float:
 	return 1.0 - t * t * (3.0 - 2.0 * t)
 
 ## The boost field at a screen point of the B1 crop (`BoostField::sample`).
+## How far the middle of the map's visible part `r2` sits from the middle of the 2D host, in window px. `view_for_3d()`'s
+## `centre` is the cell at the HOST's middle; a pixel `sp` of `r2` is `sp - r2.size / 2 + this` from it. 0 on the
+## desktop; on the tablet composition the docks' insets are not symmetric (r2 starts 243 px in and is 666 px wide in a
+## 1 684 px host), and leaving it out looked the EF-9 boost up at the wrong cells: B1 x4's 4 308 "finer" and part of its
+## "coarser" misses, 2026-12-15.
+func _r2_off(r2: Rect2) -> Vector2:
+	return r2.get_center() - vp.get_global_rect().get_center() * get_viewport().get_final_transform().x.x
+
 func _boost_at(img: Image, sp: Vector2, r2: Rect2, expect: Dictionary) -> float:
 	if img == null:
 		return 0.0
-	var cell: Vector2 = expect["centre"] + (sp - r2.size * 0.5) / float(expect["px_per_cell"])
+	var cell: Vector2 = expect["centre"] + (sp - r2.size * 0.5 + _r2_off(r2)) / float(expect["px_per_cell"])
 	var u := Vector2((cell.x - 0.5) / (_grid.x - 1.0), (cell.y - 0.5) / (_grid.y - 1.0))
 	var bn := img.get_width()
 	var p := u * bn - Vector2(0.5, 0.5)
@@ -610,7 +618,7 @@ func _level_agreement(lv: Image, inner: Rect2, r2: Rect2, expect: Dictionary, la
 			for x in range(0, lv.get_width(), 3):
 				## Screen px -> cell coordinate -> sample -> index space.
 				var sp := inner.position + Vector2(x, y) + Vector2(0.5, 0.5)
-				var cell := centre + (sp - r2.size * 0.5) / ppc
+				var cell := centre + (sp - r2.size * 0.5 + _r2_off(r2)) / ppc
 				var u := Vector2((cell.x - 0.5) / (gw - 1.0), (cell.y - 0.5) / (gh - 1.0))
 				if u.x < 0.0 or u.y < 0.0 or u.x > 1.0 or u.y > 1.0:
 					continue
@@ -809,11 +817,41 @@ func _leg_e() -> void:
 	await _shot3d("e_low_orbit_4x.png")
 	v.set_height(1.0)
 
+## The first point of a 9 x 9 lattice over the 3D view (its middle first) where GUI picking lands on the view itself at the
+## point and at leg G's finger positions around it, found by real mouse motions and `gui_get_hovered_control()`, in window
+## px. A failed check if none is.
+func _free_point() -> Vector2:
+	var f := get_viewport().get_final_transform().x.x
+	var r := v.get_global_rect()
+	var pts: Array[Vector2] = [r.get_center() * f]
+	for j in 9:
+		for i in 9:
+			pts.append((r.position + r.size * Vector2((i + 0.5) / 9.0, (j + 0.5) / 9.0)) * f)
+	for p in pts:
+		## The point and where leg G's fingers go from it: 150 px either side (the pinch) and 130 px down (the pan).
+		var free := true
+		for q in [p, p - Vector2(150, 0), p + Vector2(150, 0), p + Vector2(0, 130)]:
+			var mm := InputEventMouseMotion.new()
+			mm.position = q
+			mm.global_position = q
+			Input.parse_input_event(mm)
+			await _frames(2)
+			free = free and get_viewport().gui_get_hovered_control() == v
+		if free:
+			print("G: touches at %s (the 3D view takes it)" % p)
+			return p
+	_ok("G: some point of the 3D view is not under a dock", false)
+	return r.get_center() * f
+
 func _leg_g() -> void:
 	var c: View3DCamera = v.camera_state()
 	_aim(_land_cell(), _fit_span / 4.0, 50.0)
 	await _frames(4)
-	var centre := v.get_global_rect().get_center() * get_viewport().get_final_transform().x.x
+	## A point where the 3D view itself takes the finger (`_free_point`), not the middle of its rect: on the tablet
+	## composition the view spans the window under the rail, the 3D card and the sheet, and its middle is a dock's
+	## (`HFlowContainer`), the visible map's middle the card's (a Button), 2026-12-15, so the gestures went to them, as a
+	## user's finger would (G red on the tablet on main).
+	var centre := await _free_point()
 	if not _touch:
 		var d0 := c.dist
 		_mouse(centre, MOUSE_BUTTON_WHEEL_UP, true)

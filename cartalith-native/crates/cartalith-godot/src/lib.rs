@@ -21957,8 +21957,8 @@ impl WorldGen {
     /// **3D-3: collect up to `max` finished relief tiles**, as `{z, col, row,
     /// grid, w, h, rgba: Image RGBA8 w×h, height: Image RF w×h, water: Image R8
     /// w×h (3D-4: the 2D water classes, 0 land, 1 sea, 2 lake), geo: Image RF
-    /// grid×grid, shade: Image RF w×h (3D-4: the heights the colour was lit
-    /// from), geo_min, geo_max, tb_x, tb_y, tb_w, tb_h}`. A tile whose
+    /// grid×grid, shade: Image RF (w+2p)×(h+2p) (3D-4: the heights the colour was lit
+    /// from, with `p` = `TileRelief::shade_pad` pixels of halo per side, B7), geo_min, geo_max, tb_x, tb_y, tb_w, tb_h}`. A tile whose
     /// images cannot be made is dropped, never returned half-filled
     /// (`MISTAKES.md`: omit, don't fake).
     #[func]
@@ -21971,7 +21971,9 @@ impl WorldGen {
             let Some(height) = Image::create_from_data(w, h, false, Format::RF, &f32_bytes(&t.tile.height)) else { continue };
             let Some(geo) = Image::create_from_data(g, g, false, Format::RF, &f32_bytes(&t.geo)) else { continue };
             let Some(water) = Image::create_from_data(w, h, false, Format::R8, &PackedByteArray::from(t.tile.water)) else { continue };
-            let Some(shade) = Image::create_from_data(w, h, false, Format::RF, &f32_bytes(&t.tile.shade)) else { continue };
+            // B7 (2026-12-15): `shade` carries `shade_pad` pixels of halo on every side (`lod_bridge::TileRelief`).
+            let sp = t.tile.shade_pad as i32;
+            let Some(shade) = Image::create_from_data(w + 2 * sp, h + 2 * sp, false, Format::RF, &f32_bytes(&t.tile.shade)) else { continue };
             out.push(&dict! {
                 "z" => t.z, "col" => t.col, "row" => t.row, "grid" => g, "w" => w, "h" => h,
                 "rgba" => &rgba, "height" => &height, "water" => &water, "shade" => &shade, "geo" => &geo,

@@ -232,6 +232,13 @@ var _pinch := {}
 ## for Godot 4.7.2's double delivery of a gesture (see the `InputEventMagnifyGesture` arm of `_gui_input`).
 var _last_magnify_sig := []
 var _last_pan_sig := []
+## True once a two-finger `InputEventScreenDrag` has moved `_two_finger()` in the current touch, false when fewer than
+## two fingers are down. It, not the number of fingers held, is what stops a platform gesture applying on top of the
+## raw pair: Android delivers both fingers' `InputEventScreenTouch` presses (`ACTION_DOWN`, `ACTION_POINTER_DOWN`) and
+## then, while its scale detector has the pair, only `InputEventMagnifyGesture` / `InputEventPanGesture`, no drags. The
+## 2026-12-14 guard `_touches.size() < 2` therefore dropped every gesture on the phone (6T glass re-check, 2026-12-15,
+## `device-6t-2026-12-15/README.md`: the spread left 3D unchanged and zoomed 2D, whose `_input` has no such guard).
+var _raw_pair := false
 ## The mouse drag in progress: the button held, or 0.
 var _drag_button := 0
 ## 3D-5's click state. A mouse press is a click (or, on the right button, a context request) only if it travelled less
@@ -1094,6 +1101,8 @@ func _gui_input(event: InputEvent) -> void:
 		_pinch = {}
 		if _touches.size() >= 2:
 			_two_finger()
+		else:
+			_raw_pair = false
 		accept_event()
 	elif event is InputEventScreenDrag:
 		var d := event as InputEventScreenDrag
@@ -1108,6 +1117,7 @@ func _gui_input(event: InputEvent) -> void:
 				_tap_ok = false
 				_hold.stop()
 		else:
+			_raw_pair = true
 			_two_finger()
 		accept_event()
 	elif event is InputEventMagnifyGesture:
@@ -1119,11 +1129,13 @@ func _gui_input(event: InputEvent) -> void:
 		## README.md` finding 4e; the same injection zoomed the 2D map). One pinch of factor f is zoom x f once: the
 		## 2D arm's repeat guard (Godot 4.7.2 hands a gesture sent through `Input.parse_input_event` to every handler
 		## twice in one frame as two equal events, `tools/pinch_drive.gd`) is applied here for the same reason.
-		## Never both: while two ScreenTouch fingers are tracked (a desktop touch screen delivers them) `_two_finger()`
-		## has the gesture, and a gesture on top of it would zoom twice.
+		## Never both: once the raw pair has moved by ScreenDrag in this touch (`_raw_pair`: a desktop touch screen,
+		## or Android when one finger was already dragging as the second landed) `_two_finger()` has the gesture,
+		## and a gesture on top of it would zoom twice. Fingers merely held do not block it: Android holds both
+		## presses while it sends the gesture (`_raw_pair`'s doc).
 		var mg := event as InputEventMagnifyGesture
 		var msig := [Engine.get_process_frames(), mg.position, mg.factor]
-		if msig != _last_magnify_sig and _touches.size() < 2:
+		if msig != _last_magnify_sig and not _raw_pair:
 			_last_magnify_sig = msig
 			_vcam.zoom(mg.factor)
 			_hover_due = true
@@ -1136,7 +1148,7 @@ func _gui_input(event: InputEvent) -> void:
 		## drag makes with x). A labelled judgement: the same ORBIT_DEG_PER_PX as the mouse and the touch screen's pair.
 		var pg := event as InputEventPanGesture
 		var psig := [Engine.get_process_frames(), pg.position, pg.delta]
-		if psig != _last_pan_sig and _touches.size() < 2:
+		if psig != _last_pan_sig and not _raw_pair:
 			_last_pan_sig = psig
 			_vcam.orbit(deg_to_rad(pg.delta.x * ORBIT_DEG_PER_PX), -deg_to_rad(pg.delta.y * ORBIT_DEG_PER_PX))
 		accept_event()
@@ -1491,8 +1503,10 @@ func _await_terrain_settled(limit_s: float) -> bool:
 			return false
 	return false
 
-## Two fingers: pinch zooms about the pivot, twist turns, and the pair's
-## centroid moving up or down tilts. Each reading is against the last event's.
+## Two fingers: pinch zooms about the pivot, twist turns, the pair's centroid
+## moving up or down tilts and moving sideways turns (the phone's `InputEventPanGesture` arm's sideways rotate, same
+## sign and rate, 2026-12-15: a twist keeps the centroid still, so the two turns never count one motion twice).
+## Each reading is against the last event's.
 func _two_finger() -> void:
 	var keys := _touches.keys()
 	var a: Vector2 = _touches[keys[0]]
@@ -1501,8 +1515,9 @@ func _two_finger() -> void:
 	var ang := (b - a).angle()
 	var mid := (a + b) * 0.5
 	if not _pinch.is_empty() and dist > 1.0 and float(_pinch["dist"]) > 1.0:
+		var dm: Vector2 = mid - (_pinch["mid"] as Vector2)
 		_vcam.zoom(dist / float(_pinch["dist"]))
-		_vcam.orbit(-wrapf(ang - float(_pinch["ang"]), -PI, PI), deg_to_rad((mid.y - (_pinch["mid"] as Vector2).y) * ORBIT_DEG_PER_PX))
+		_vcam.orbit(-wrapf(ang - float(_pinch["ang"]), -PI, PI) - deg_to_rad(dm.x * ORBIT_DEG_PER_PX), deg_to_rad(dm.y * ORBIT_DEG_PER_PX))
 	_pinch = {"dist": dist, "ang": ang, "mid": mid}
 
 ## Runs the §4.2 probe now and stores what it measured. The user's forced tier

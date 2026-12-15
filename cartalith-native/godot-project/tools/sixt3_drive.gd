@@ -6,6 +6,8 @@ extends "res://tools/sixt_fix_drive.gd"
 ##                    pinch zooms about once, a drag tilts and turns), the older two-touch path still works, and a still 3D
 ##                    view stops rendering (`View3D.render_requests`, and the frame's draw calls) while a change, the light
 ##                    or a gesture, still reaches the picture within a few frames;
+##   v3dtouch (1')    added 2026-12-15 after the 6T glass re-check: two fingers held while the platform's gestures arrive
+##                    (Android's real sequence), raw two-index ScreenDrag spread, tilt and turn, and no double count;
 ##   detail   (3)     `Preferences > 3D detail`: the page header names the value just picked;
 ##   mapsheet (4)     the phone's MAP sheet fills its sheet (no blank tool-options strip under the body), the undo chip stays
 ##                    off the app bar's title with the sheet full, and the MAP tab leaves the domain tab where it was;
@@ -304,6 +306,152 @@ func _phase_v3d(ctx) -> void:
 	var dz := _img_diff(zoom0, _frame_image())
 	_check(ctx, "(2) a pinch after the idle changes the picture (mean channel step %.2f)" % dz, dz > 0.3, "%.3f" % dz)
 	await ctx.capture("v3d_after_gestures")
+
+
+# ---- v3dtouch: the 2026-12-15 glass re-check's failure (`device-6t-2026-12-15/README.md`) -------------------------------
+
+## One finger event as Android hands it to Godot: the `InputEventScreenTouch` and, for index 0, the emulated LEFT mouse
+## button (`emulate_mouse_from_touch`, device -1) that `Input` would add, so a handler that let the emulated press eat the
+## touch would show here.
+func _finger(ctx, ix: int, pos: Vector2, down: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.index = ix
+	t.pressed = down
+	t.position = pos
+	app.get_viewport().push_input(t)
+	if ix == 0:
+		var m := InputEventMouseButton.new()
+		m.device = -1
+		m.button_index = MOUSE_BUTTON_LEFT
+		m.pressed = down
+		m.position = pos
+		m.global_position = pos
+		app.get_viewport().push_input(m)
+
+
+## Both fingers move by `step` per event, `n` events (`InputEventScreenDrag`, two indices, as a raw multi-touch delivers).
+func _drag_pair(ctx, a: Vector2, b: Vector2, step_a: Vector2, step_b: Vector2, n: int) -> void:
+	for k in n:
+		a += step_a
+		b += step_b
+		for ix in [0, 1]:
+			var dr := InputEventScreenDrag.new()
+			dr.index = ix
+			dr.position = a if ix == 0 else b
+			dr.relative = step_a if ix == 0 else step_b
+			app.get_viewport().push_input(dr)
+		await ctx.wait(0.05)
+
+
+## The 3D view's two-finger input as a handset delivers it. (A) Android's path while its scale detector has the pair: both
+## fingers' presses arrive, then only `InputEventMagnifyGesture` / `InputEventPanGesture` (no drags): pinch zooms by the
+## factor, a drag tilts and turns. Red on `8a8f3600`, whose gesture arms ignored any gesture while two touches were held.
+## (B) the raw path (`InputEventScreenDrag` on two indices, a one-finger drag already in progress on Android, or a touch
+## screen): a spread zooms, both fingers down tilts, both sideways turns. (C) never both: a gesture after the raw pair moved
+## adds nothing.
+func _phase_v3dtouch(ctx) -> void:
+	await _generate(ctx, 256, 160)
+	for dlg in app.get_tree().root.find_children("*", "AcceptDialog", true, false):
+		if (dlg as AcceptDialog).visible and (dlg as AcceptDialog).title == "Open project":
+			(dlg as AcceptDialog).hide()
+	await ctx.wait(0.5)
+	await _enter_3d(ctx)
+	var c = _v3.camera_state()
+	c.tilt_left = 0.0
+	c.ortho = false
+	c.yaw = 0.0
+	c.pitch = deg_to_rad(55.0)
+	c.dist = clampf(c.dist, c.min_dist() * 4.0, c.max_dist() * 0.4)
+	await _settle(ctx)
+	var at := _centre_3d()
+	var pose0 := {"dist": float(c.dist), "pitch": float(c.pitch), "yaw": 0.0, "px": float(c.pivot_x), "pz": float(c.pivot_z)}
+	ctx.log("METRIC 3D view rect %s, dist %.0f m, pitch %.1f" % [str(DriveCtx.rect_of(_v3)), c.dist, rad_to_deg(c.pitch)])
+	var a := at - Vector2(30, 0)
+	var b := at + Vector2(30, 0)
+
+	# (A) Android: two presses held, then the platform's gestures
+	var d0: float = c.dist
+	await _finger(ctx, 0, a, true)
+	await _finger(ctx, 1, b, true)
+	await ctx.wait(0.1)
+	var mg := InputEventMagnifyGesture.new()
+	mg.position = at
+	mg.factor = 1.3
+	await _gesture(ctx, mg)
+	_check(ctx, "(A) with two fingers held, a platform pinch of 1.3 brings the camera to 1/1.3", absf(float(c.dist) / d0 - 1.0 / 1.3) < 0.02, "ratio %.4f (want %.4f)" % [c.dist / d0, 1.0 / 1.3])
+	var p0: float = rad_to_deg(c.pitch)
+	var pg := InputEventPanGesture.new()
+	pg.position = at
+	pg.delta = Vector2(0, -40)
+	await _gesture(ctx, pg)
+	_check(ctx, "(A) with two fingers held, a platform two-finger drag down raises the camera by 10 degrees", absf(rad_to_deg(c.pitch) - p0 - 10.0) < 0.6, "pitch %.2f -> %.2f" % [p0, rad_to_deg(c.pitch)])
+	var y0: float = rad_to_deg(c.yaw)
+	var ps := InputEventPanGesture.new()
+	ps.position = at
+	ps.delta = Vector2(40, 0)
+	await _gesture(ctx, ps)
+	_check(ctx, "(A) with two fingers held, a platform sideways drag turns the view by 10 degrees", absf(absf(wrapf(rad_to_deg(c.yaw) - y0, -180.0, 180.0)) - 10.0) < 0.6, "yaw %.2f -> %.2f" % [y0, rad_to_deg(c.yaw)])
+	await _finger(ctx, 1, b, false)
+	await _finger(ctx, 0, a, false)
+	await ctx.wait(0.2)
+	_restore_pose(c, pose0)
+
+	# (B) raw: spread 60 px -> 180 px
+	d0 = c.dist
+	await _finger(ctx, 0, a, true)
+	await _finger(ctx, 1, b, true)
+	await ctx.wait(0.1)
+	await _drag_pair(ctx, a, b, Vector2(-10, 0), Vector2(10, 0), 6)
+	await _finger(ctx, 0, a - Vector2(60, 0), false)
+	await _finger(ctx, 1, b + Vector2(60, 0), false)
+	await ctx.wait(0.2)
+	_check(ctx, "(B) a raw two-finger spread (60 to 180 px) brings the camera in", float(c.dist) / d0 < 0.5, "ratio %.3f" % (c.dist / d0))
+	_restore_pose(c, pose0)
+	# (B) raw: both fingers 60 px down tilts, and neither zooms nor turns
+	d0 = c.dist
+	p0 = rad_to_deg(c.pitch)
+	y0 = rad_to_deg(c.yaw)
+	await _finger(ctx, 0, a, true)
+	await _finger(ctx, 1, b, true)
+	await ctx.wait(0.1)
+	await _drag_pair(ctx, a, b, Vector2(0, 10), Vector2(0, 10), 6)
+	await _finger(ctx, 0, a + Vector2(0, 60), false)
+	await _finger(ctx, 1, b + Vector2(0, 60), false)
+	await ctx.wait(0.2)
+	var dp: float = rad_to_deg(c.pitch) - p0
+	_check(ctx, "(B) a raw two-finger drag down raises the camera (pitch up > 2 degrees), no zoom, no turn", dp > 2.0 and absf(float(c.dist) / d0 - 1.0) < 0.01 and absf(wrapf(rad_to_deg(c.yaw) - y0, -180.0, 180.0)) < 0.5, "pitch %+.2f, dist ratio %.4f, yaw %+.2f" % [dp, c.dist / d0, wrapf(rad_to_deg(c.yaw) - y0, -180.0, 180.0)])
+	_restore_pose(c, pose0)
+	# (B) raw: both fingers 60 px right turns the view the way the platform's sideways drag does (the pan arm's sign:
+	# its delta is old minus new, so fingers right is delta.x < 0, which turns yaw down)
+	p0 = rad_to_deg(c.pitch)
+	y0 = rad_to_deg(c.yaw)
+	await _finger(ctx, 0, a, true)
+	await _finger(ctx, 1, b, true)
+	await ctx.wait(0.1)
+	await _drag_pair(ctx, a, b, Vector2(10, 0), Vector2(10, 0), 6)
+	await _finger(ctx, 0, a + Vector2(60, 0), false)
+	await _finger(ctx, 1, b + Vector2(60, 0), false)
+	await ctx.wait(0.2)
+	var dyw: float = wrapf(rad_to_deg(c.yaw) - y0, -180.0, 180.0)
+	_check(ctx, "(B) a raw two-finger drag right turns the view (yaw down > 2 degrees), no tilt", dyw < -2.0 and absf(rad_to_deg(c.pitch) - p0) < 0.5, "yaw %+.2f, pitch %+.2f" % [dyw, rad_to_deg(c.pitch) - p0])
+	_restore_pose(c, pose0)
+
+	# (C) never both: once the raw pair has moved, a platform pinch on top adds nothing
+	await _finger(ctx, 0, a, true)
+	await _finger(ctx, 1, b, true)
+	await ctx.wait(0.1)
+	await _drag_pair(ctx, a, b, Vector2(-10, 0), Vector2(10, 0), 3)
+	var d1: float = c.dist
+	var on := InputEventMagnifyGesture.new()
+	on.position = at
+	on.factor = 1.5
+	await _gesture(ctx, on)
+	_check(ctx, "(C) a platform pinch after the raw pair moved adds nothing", absf(float(c.dist) / d1 - 1.0) < 0.01, "ratio %.4f" % (c.dist / d1))
+	await _finger(ctx, 0, a - Vector2(30, 0), false)
+	await _finger(ctx, 1, b + Vector2(30, 0), false)
+	await ctx.wait(0.2)
+	_restore_pose(c, pose0)
+	await ctx.capture("v3dtouch_end")
 
 
 # ---- phone chrome helpers -------------------------------------------------------------------------------------------
@@ -633,6 +781,7 @@ func run(ctx) -> void:
 	await _past_welcome(ctx)
 	match phase:
 		"v3d": await _phase_v3d(ctx)
+		"v3dtouch": await _phase_v3dtouch(ctx)
 		"detail": await _phase_detail(ctx)
 		"mapsheet": await _phase_mapsheet(ctx)
 		"civil": await _phase_civil(ctx)

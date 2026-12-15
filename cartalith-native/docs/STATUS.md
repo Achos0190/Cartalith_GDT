@@ -1220,11 +1220,39 @@ logs and mutants in `cartalith-native/docs/evidence/probe-health-2026-12-15/READ
   crops `TileRelief::shade` to the tile's core, so `view3d_quadtree.gdshader::normal_at`'s meso stencil is one-sided at a
   tile edge and the two tiles read the slope 3 texels apart; the 2D tile shades from the padded buffer and has no seam.
   The fix is Rust (keep the pad, offset the read): routed in `OUTSTANDING_WORK.md`. The probe stays red on the tablet.
+  (Fixed later the same day: "3D two-finger touch, the B7 seam and the quadtree probe at the tablet size" below.)
 - **A drive cannot read green after a SCRIPT ERROR** (`tools/fennara_drive.py::drive`). A GDScript runtime error ends only
   its own function, so a drive whose helper died still printed "checks N, fails 0"; `--shell` exited 1 but ended on that
   line, the legacy form had no exit code, and the run scripts that import `drive` judge on `startswith("FAIL")`. Any
   `SCRIPT ERROR` line now appends a last `FAIL N SCRIPT ERROR line(s) ...` line, and the legacy form exits 1 on a FAIL.
   `tools/script_error_drive.gd` errors on purpose: exit 1 on desktop, tablet and phone; `drive_proof.gd` still exits 0.
+
+### 3D two-finger touch, the B7 seam and the quadtree probe at the tablet size (2026-12-15)
+
+Off-device (no handset); numbers, frames, logs and mutants in
+`cartalith-native/docs/evidence/v3d-touch-b7-2026-12-15/README.md`.
+
+- **Two-finger gestures reach the 3D view on Android: fixed off-device, needs a glass re-check.** Android delivers both
+  fingers' presses and then, while its scale detector has the pair, only magnify and pan gestures; `View3D._gui_input`
+  dropped any gesture while two touches were held, so the 6T's spread did nothing in 3D (2026-12-15 glass re-check). The
+  guard is now `_raw_pair` (the raw pair has moved by `ScreenDrag` in this touch); the raw path also turns on a sideways
+  drag. `sixt3_drive.gd` phase `v3dtouch` (both fingers held plus the gestures, raw two-index spread, tilt and turn, no
+  double count): main 4 red on the phone and tablet hosts (pinch ratio 1.0000, no tilt, no turn), the fix 0; phase `v3d`
+  green after. Mutant (main's guard back) killed.
+- **B7, the relight's seam at tile edges: fixed.** `lod_bridge::TileRelief::shade` keeps `shade_pad` (the meso reach,
+  `max(2, trunc(min(w, h) / 64))`) pixels of the tile's halo on every side; `view3d_quadtree.gd` sizes the `hgt` layers to
+  it and `normal_at` reads across the edge (`hgt_pad`). Tablet B7 coast p95 7.00 -> 4.00 (bar met), summit 12 -> 9; the
+  seam rows' factor step 4.36 -> 1.44 against 1.34-1.56 beside them; desktop B7 passes as before. Relit frames at x4,
+  x16, x64 and top-down x16 differ from main only on tile edges (0.10-0.59 % of pixels), where main drew a step line;
+  map-sun frames unchanged. New test `relief_shade_carries_the_neighbours_ground_across_the_seam` (red with the crop back).
+- **`_view3d_quadtree_probe` at 1700 x 1000 `--force-touch`, decided.** G was the probe's (it touched the 3D card's
+  button row, not the view; `_free_point` now finds where the view takes the finger): passes. B1's EF-9 boost was looked
+  up off-centre (the visible map is not centred in the host; `_r2_off`): B1 x4 0.4393 -> 0.9615. What is left is the
+  app's: Standard's 256 layers are full at every pose of a 1 684 x 1 000 top-down view, so 3D draws coarser than 2D (Full,
+  512, passes B1 x16 and x64); and B6's crop is the probe's (off the aimed cell, over chrome). Both routed.
+- The 3D probes on the final tree: desktop all green (light 71, quadtree 31, `_view3d_probe` 59, terrain 49 checks); the
+  light probe green on the tablet (72) and phone (64), `_p3dheight_probe` green (25). The tablet and phone reds left in the
+  quadtree, `_view3d_probe` and terrain probes are the same on main (never run at those compositions before; routed).
 
 ### The 6T's 2026-12-14 shell defects, fixed off-device (2026-12-14)
 

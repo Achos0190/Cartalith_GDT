@@ -1,0 +1,12 @@
+ok    a world exists
+METRIC settled after 0.9 s, 61 tiles uploaded
+METRIC settled after 0.5 s, 61 tiles uploaded
+METRIC 3D view rect [P: (368.0, 164.0), S: (1012.0, 755.0)], dist 536127 m, pitch 55.0
+ok    (A) with two fingers held, a platform pinch of 1.3 brings the camera to 1/1.3  -- ratio 0.7692 (want 0.7692)
+ok    (A) with two fingers held, a platform two-finger drag down raises the camera by 10 degrees  -- pitch 55.00 -> 65.00
+ok    (A) with two fingers held, a platform sideways drag turns the view by 10 degrees  -- yaw 0.00 -> 10.00
+ok    (B) a raw two-finger spread (60 to 180 px) brings the camera in  -- ratio 0.333
+ok    (B) a raw two-finger drag down raises the camera (pitch up > 2 degrees), no zoom, no turn  -- pitch +15.00, dist ratio 1.0000, yaw +0.00
+ok    (B) a raw two-finger drag right turns the view (yaw down > 2 degrees), no tilt  -- yaw -15.00, pitch +0.00
+ok    (C) a platform pinch after the raw pair moved adds nothing  -- ratio 1.0000
+checks 8, fails 0

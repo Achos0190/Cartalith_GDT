@@ -103,6 +103,9 @@ var _exag := 1.0
 ## Tile dimensions, from the first tile (every tile of one world has them).
 var _tw := 0
 var _th := 0
+## B7 (2026-12-15): the shading heights' border on each side of the core, in pixels (`TileRelief::shade_pad`, read off the
+## `shade` image as `(its width - the colour tile's) / 2`). 0 only before the first tile.
+var _sp := 0
 
 ## Resident tiles: Vector3i(z, c, r) -> {layer, geo: PackedFloat32Array,
 ## gmin, gmax, used}.
@@ -110,8 +113,9 @@ var _tiles := {}
 var _free_layers: Array[int] = []
 var _geo_arr: Texture2DArray = null
 var _col_arr: Texture2DArray = null
-## 3D-4: each tile's shading heights (RF, the colour tile's size: the heights
-## its colour was lit from), for the relight's normals (shader `hgt`).
+## 3D-4: each tile's shading heights (RF: the heights its colour was lit from), for the relight's normals (shader `hgt`).
+## Since 2026-12-15 (B7) each layer is the colour tile plus `_sp` pixels of the neighbouring ground on every side, so the
+## meso normal at a tile edge reads both sides of the edge as the 2D tile's light did.
 var _hgt_arr: Texture2DArray = null
 ## 3D-4: each tile's 2D water classes (R8: 0 land, 1 sea, 2 lake), so the relight never shades water (shader `wtr`).
 var _wtr_arr: Texture2DArray = null
@@ -583,14 +587,15 @@ func _boost_live() -> bool:
 
 ## Allocates the four layer arrays at the tier's capacity, once per tile size
 ## (kept across `clear()`, so re-entering 3D does not reallocate them).
-func _ensure_arrays(cw: int, ch: int) -> void:
-	if _col_arr != null and _tw == cw and _th == ch:
+func _ensure_arrays(cw: int, ch: int, sp: int) -> void:
+	if _col_arr != null and _tw == cw and _th == ch and _sp == sp:
 		return
 	_tw = cw
 	_th = ch
+	_sp = sp
 	var c := Image.create_empty(cw, ch, true, Image.FORMAT_RGBA8)
 	var g := Image.create_empty(_n, _n, false, Image.FORMAT_RF)
-	var h := Image.create_empty(cw, ch, false, Image.FORMAT_RF)
+	var h := Image.create_empty(cw + 2 * sp, ch + 2 * sp, false, Image.FORMAT_RF)
 	var wt := Image.create_empty(cw, ch, false, Image.FORMAT_R8)
 	var cs: Array[Image] = []
 	var gs: Array[Image] = []
@@ -614,6 +619,7 @@ func _ensure_arrays(cw: int, ch: int) -> void:
 	_mat.set_shader_parameter("geo", _geo_arr)
 	_mat.set_shader_parameter("hgt", _hgt_arr)
 	_mat.set_shader_parameter("col_px", Vector2(cw, ch))
+	_mat.set_shader_parameter("hgt_pad", float(sp))
 
 # -- streaming -------------------------------------------------------------------
 
@@ -631,10 +637,17 @@ func _drain() -> bool:
 		## Every tile of one world has one size; a different size is only
 		## legitimate while nothing is resident (a new world), when the arrays
 		## are reallocated for it.
-		if not _tiles.is_empty() and (rgba.get_width() != _tw or rgba.get_height() != _th):
-			reason = "tile %s is %d x %d, not %d x %d" % [key, rgba.get_width(), rgba.get_height(), _tw, _th]
+		var shade: Image = d["shade"]
+		var sp := (shade.get_width() - rgba.get_width()) / 2
+		## The shading border must be the same on both axes and the same for every tile of the world, or the layer
+		## cannot hold it: such a tile is not drawn, never drawn with a misread border.
+		if sp < 0 or shade.get_height() != rgba.get_height() + 2 * sp:
+			reason = "tile %s shade is %d x %d for a %d x %d tile" % [key, shade.get_width(), shade.get_height(), rgba.get_width(), rgba.get_height()]
 			continue
-		_ensure_arrays(rgba.get_width(), rgba.get_height())
+		if not _tiles.is_empty() and (rgba.get_width() != _tw or rgba.get_height() != _th or sp != _sp):
+			reason = "tile %s is %d x %d (border %d), not %d x %d (border %d)" % [key, rgba.get_width(), rgba.get_height(), sp, _tw, _th, _sp]
+			continue
+		_ensure_arrays(rgba.get_width(), rgba.get_height(), sp)
 		var layer := _alloc_layer()
 		if layer < 0:
 			continue
@@ -643,7 +656,7 @@ func _drain() -> bool:
 		var geo: Image = d["geo"]
 		_geo_arr.update_layer(geo, layer)
 		## The heights the colour was lit from (`shade`), not the flattened geometry heights: the relight's normals.
-		_hgt_arr.update_layer(d["shade"], layer)
+		_hgt_arr.update_layer(shade, layer)
 		_wtr_arr.update_layer(d["water"], layer)
 		_tiles[key] = {"layer": layer, "geo": geo.get_data().to_float32_array(),
 			"gmin": float(d["geo_min"]), "gmax": float(d["geo_max"]), "used": _frame}

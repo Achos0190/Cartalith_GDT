@@ -1,0 +1,34 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  44 nodes, levels 2..3, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_desktop)  8704 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 44 tiles at levels 2–3. Heights at 1.00× (1× is true scale).
+DIAG B x4 settled true asked 0 tiles 256 cap 256 drawn 148 levels 5..6 sv (1684, 1000) r2 [P: (243.0, 0.0), S: (666.0, 951.0)] lam 4.718
+B1 x4 colour agreement not barred (F20, level 6 scale 0.26): mean 5.082, p99 52.751
+B1 x4 own-level pixels only (2D weight 1, no blend partner): 681 px, mean 4.553, p99 43.735
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.740 vs 2D 3.802
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..6
+FAIL  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.4393 away from ties (0.4371 raw) of 34632 px, decode linear; misses {"coarser":15188,"finer":4308,"tie":181}
+B1 x4 level share away from ties 0.9948
+DIAG B x16 settled true asked 0 tiles 256 cap 256 drawn 125 levels 7..8 sv (1684, 1000) r2 [P: (243.0, 0.0), S: (666.0, 951.0)] lam 6.718
+B1 x16 colour agreement not barred (F20, level 8 scale 0.00): mean 22.570, p99 87.463
+B1 x16 own-level pixels only (2D weight 1, no blend partner): 0 px, mean 0.000, p99 -1.000
+FAIL  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.885 vs 2D 5.933
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..8
+FAIL  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.2476 away from ties (0.2476 raw) of 34632 px, decode linear; misses {"coarser":26057,"finer":0,"tie":0}
+B1 x16 level share away from ties 1.0000
+DIAG B x64 settled true asked 0 tiles 256 cap 256 drawn 131 levels 9..10 sv (1684, 1000) r2 [P: (243.0, 0.0), S: (666.0, 951.0)] lam 8.718
+B1 x64 colour agreement not barred (F20, level 10 scale 0.00): mean 23.022, p99 88.110
+B1 x64 own-level pixels only (2D weight 1, no blend partner): 0 px, mean 0.000, p99 -1.000
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 0.549 vs 2D 4.143
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..10
+FAIL  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.2928 away from ties (0.2928 raw) of 34632 px, decode linear; misses {"coarser":24492,"finer":0,"tie":0}
+B1 x64 level share away from ties 1.0000
+DIAG G centre (842.0, 500.0) v rect [P: (0.0, 0.0), S: (1684.0, 1000.0)] win (1684, 1000) final [X: (1.0, 0.0), Y: (0.0, 1.0), O: (0.0, 0.0)]
+DIAG G hovered @HFlowContainer@12860:<HFlowContainer#1218747331430>
+FAIL  G: one finger pans  pivot moved 0 m
+FAIL  G: two fingers pinch the 3D camera in  241257 -> 241257 m
+PASS  G: the quadtree still draws after the gestures  
+RESULT checks=19 fail=7
