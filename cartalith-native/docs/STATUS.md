@@ -1512,8 +1512,21 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
   230 ignored, 81 binaries.
 - **Also.** BR-2, BR-3 and LB-4 below are still what the app draws. BR-4 stays parked on the local branch
   `br4-drainage`; it and BR-5 are replaced by this design.
-- **Next.** CB-5 (trunk rivers). For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against
-  the stamp; the fold-train washboard is the open point).
+- **CB-5's Python prototype (section 11.8), run 2026-12-15: no-go as section 11.1 states it.** No code changed.
+  `cartalith-native/docs/evidence/causal-belts-cb5-proto-2026-12-15/` (`cb5_proto.py` on `mrb_belts` `c0` dumps of
+  `b8b934b4`: 3 200 km seeds 12345, 31337 and 4242, planet 12345). Trunks were routed on the envelope (Hovius outlets,
+  one in three antecedent, a graded concave floor, a 2 m/km tilt) under synthesised whalebacks. CB-R3, the share of
+  outlets that carry half their catchment at the outlet cell: 0.63, 0.65, 0.82 against 0.00-0.07 with no trunks
+  (planet 0.89). The courses deliver what they collect (course to outlet 1.00). 27-40 % of each strip drains past every
+  course, straight down-dip; a 2 m/km tilt cannot turn a 17-35 m/km wedge. Tilts of 10 m/km, terraced synclines, long
+  whalebacks and a frontal ridge reach 0.65-0.89 by seed, never 0.8 on all three, and add closed basins. On CB-4's own
+  relief, trunks raise the belt's closed basins from 2-5 to 32-73. The valleys read as trenches (1.4-1.9 km deep planar
+  V-gorges; 19-25 courses per world straight for over 20 km). The planet gains 400-odd one-cell pits. What would
+  change is the README's section 6: CB-R3 read at CB-6; structure that drains the strips along strike; pinned floors in
+  place of carved valleys; courses as km vectors; no cut under two cells.
+- **Next.** CB-5 (trunk rivers), its brief revised per the prototype's section 6 and re-run through the prototype
+  before any Rust. For the owner: Ruling KM O1 on CB-4's 800 km and 1 600 km sheets (the front tier against the stamp;
+  the fold-train washboard is the open point).
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 
