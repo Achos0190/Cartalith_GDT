@@ -60,6 +60,16 @@ func _settle_lod(host: Node) -> void:
 	await RenderingServer.frame_post_draw
 
 
+## Turns the engine's own river switch and redraws what reads it. `set_layer_visible("rivers", false)` cannot do it:
+## since F23 (2026-11-21) the shell ignores an off, so this probe compared rivers on with rivers on -- its lake check
+## passed on nothing and only the dry-ground control showed it (found 2026-12-15).
+func _rivers(host: Node, shown: bool) -> void:
+	host._bridge.set_rivers_in_map(shown)
+	host._apply_river_paint()
+	host.overlay.queue_redraw()
+	host.invalidate_lod_tiles()
+
+
 ## Worst per-channel difference at one pixel, in 0-255 levels.
 func _worst(a: Image, b: Image, x: int, y: int) -> float:
 	var pa := a.get_pixel(x, y)
@@ -81,10 +91,10 @@ func _box_diff(ov: Control, g: Vector2, half: int) -> int:
 		host = host.get_parent()
 	await _settle_lod(host)
 	var a := get_viewport().get_texture().get_image()
-	host.set_layer_visible("rivers", false)
+	_rivers(host, false)
 	await _settle_lod(host)
 	var b := get_viewport().get_texture().get_image()
-	host.set_layer_visible("rivers", true)
+	_rivers(host, true)
 	await _settle_lod(host)
 	var cc := get_viewport().get_texture().get_image()
 	var d := 0
