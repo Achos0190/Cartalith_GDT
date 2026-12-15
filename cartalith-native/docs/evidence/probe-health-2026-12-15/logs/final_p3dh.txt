@@ -1,0 +1,2 @@
+RESULT: PASS (0 failed, 25 checks)
+EXIT 0 SECONDS 16

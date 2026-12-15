@@ -1,0 +1,2 @@
+MUTANT kid_not_kept: RED (killed); FAIL  C: x16 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled false, asked 2, built 140
+MUTANT no_default_row: RED (killed); FAIL  R: x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  no sweep row for it

@@ -1,0 +1,5 @@
+completed 
+SCRIPT ERROR: Cannot call method 'get_child_count' on a null value.
+ok    the drive went on after the error (the case the launcher must catch)
+checks 1, fails 0
+exit 1

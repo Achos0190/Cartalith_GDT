@@ -1,0 +1,42 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  44 nodes, levels 2..3, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_desktop)  8704 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 44 tiles at levels 2–3. Heights at 1.00× (1× is true scale).
+B1 x4 colour agreement not barred (F20, level 6 scale 0.26): mean 5.082, p99 52.751
+B1 x4 own-level pixels only (2D weight 1, no blend partner): 681 px, mean 4.553, p99 43.735
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.740 vs 2D 3.802
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..6
+FAIL  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.4393 away from ties (0.4371 raw) of 34632 px, decode linear; misses {"coarser":15188,"finer":4308,"tie":181}
+B1 x4 level share away from ties 0.9948
+B1 x16 colour agreement not barred (F20, level 8 scale 0.00): mean 22.570, p99 87.463
+B1 x16 own-level pixels only (2D weight 1, no blend partner): 0 px, mean 0.000, p99 -1.000
+FAIL  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.885 vs 2D 5.933
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..8
+FAIL  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.2476 away from ties (0.2476 raw) of 34632 px, decode linear; misses {"coarser":26057,"finer":0,"tie":0}
+B1 x16 level share away from ties 1.0000
+B1 x64 colour agreement not barred (F20, level 10 scale 0.00): mean 23.022, p99 88.110
+B1 x64 own-level pixels only (2D weight 1, no blend partner): 0 px, mean 0.000, p99 -1.000
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 0.549 vs 2D 4.143
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..10
+FAIL  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.2928 away from ties (0.2928 raw) of 34632 px, decode linear; misses {"coarser":24492,"finer":0,"tie":0}
+B1 x64 level share away from ties 1.0000
+PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00007
+PASS  B2: no hole on any frame of a descent through level changes  0 hole px over 48 frames, level spans ["1-3", "2-3", "3-3", "2-4", "3-4", "4-4", "4-5", "3-5", "2-5", "5-5", "4-6", "3-6"]
+PASS  B2: the path crossed level changes  ["1-3", "2-3", "3-3", "2-4", "3-4", "4-4", "4-5", "3-5", "2-5", "5-5", "4-6", "3-6"]
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 78 change frames
+PASS  B3: the dolly changed the selection  78 change frames
+PASS  B4: no frame below the drawn surface (quadtree, 4x, 8° pitch)  0 below, min margin 698.1 m
+FAIL  G: one finger pans  pivot moved 0 m
+FAIL  G: two fingers pinch the 3D camera in  241257 -> 241257 m
+PASS  G: the quadtree still draws after the gestures  
+FRAME static median=4.854 min=4.446 max=7.377 p95=5.419 ms primitives=1052796 draws=1866 nodes=110 levels=5..7 resident=256 select_ms=2.09
+PASS  F: Standard frame bar, static: p95 <= 16.7 ms  p95 5.419 ms
+FRAME orbiting median=5.637 min=3.390 max=13.075 p95=8.287 ms
+PASS  F: frame bar, orbiting: p95 <= 16.7 ms  p95 8.287 ms
+FRAME zooming (level changes) median=4.568 min=2.069 max=15.491 p95=8.316 ms tiles_uploaded=128
+PASS  F: frame bar, zooming through levels: p95 <= 16.7 ms  p95 8.316 ms, 128 tiles landed
+PASS  F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %  -55.8 MB vs 149.6 MB
+EXIT 127 SECONDS 575

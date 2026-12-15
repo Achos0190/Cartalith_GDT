@@ -24,6 +24,10 @@ pushed "+ NEW WORLD" below the fold, so the next drive's boot check failed (2026
 ("reopen") that reads what the first one saved.
 
 Never point it at the owner's APPDATA: use a project copy with its own config/name (SESSION_HANDOFF.md).
+
+Verdict (both forms, and any script importing `drive` or `drive_shell`): a run fails on a `FAIL` line, a status other than
+`completed`, or an engine `SCRIPT ERROR` line, which `drive` turns into a last `FAIL ... SCRIPT ERROR ...` line (2026-12-15:
+a drive's own count read green after one). `godot-project/tools/script_error_drive.gd` is the control that must exit 1.
 """
 import json, os, pathlib, shutil, subprocess, sys, tempfile, time
 
@@ -73,6 +77,13 @@ def drive(godot, proj, script, scene="res://main.tscn", game_args=(), timeout=30
         return l
     lines = [msg(l) for l in log.read_text(errors="replace").splitlines()
              if l.startswith(("FENNARA_SCRIPT_LOG", "FENNARA_SCRIPT_ERROR")) or "SCRIPT ERROR" in l]
+    # A GDScript runtime error ends only the function it happens in: the caller goes on, and a drive whose helper died
+    # still prints its own "checks N, fails 0" after the error (pad_fix_drive, 2026-12-14). So the drive's count is not
+    # the verdict: any engine SCRIPT ERROR line in the run fails it, and the last line says so, where a reader looks.
+    # Proof: `tools/script_error_drive.gd` errors on purpose and must exit 1; with this rule removed it reads green.
+    errs = sum("SCRIPT ERROR" in l for l in lines)
+    if errs:
+        lines.append(f"FAIL {errs} SCRIPT ERROR line(s) in the run: the drive's own check count above is not its verdict")
     if out: pathlib.Path(out).mkdir(parents=True, exist_ok=True); shutil.copy(log, pathlib.Path(out) / "game.log")
     shutil.rmtree(work, ignore_errors=True)
     return st, lines
@@ -166,4 +177,7 @@ if __name__ == "__main__":
     else:
         rest = a[3:]; scene = "res://main.tscn"
         if rest[:1] == ["--scene"]: scene, rest = rest[1], rest[2:]
-        print(*drive(a[0], a[1], a[2], scene, rest[1:] if rest[:1] == ["--"] else rest), sep="\n")
+        st, lines = drive(a[0], a[1], a[2], scene, rest[1:] if rest[:1] == ["--"] else rest)
+        print(st, *lines, sep="\n")
+        # The same verdict as `--shell` (a FAIL line, which includes the SCRIPT ERROR summary `drive` appends).
+        sys.exit(0 if st["status"] == "completed" and not any("FAIL" in l for l in lines) else 1)

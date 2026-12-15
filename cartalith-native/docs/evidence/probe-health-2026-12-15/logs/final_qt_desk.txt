@@ -1,0 +1,36 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  16 nodes, levels 2..2, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_desktop)  8704 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 16 tiles at level 2. Heights at 1.00× (1× is true scale).
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.281 vs 2D 2.394
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (0.9984 raw) of 36239 px, decode linear; misses {"coarser":40,"finer":18,"tie":58}
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.533 vs 2D 7.630
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36239 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+PASS  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.990 vs 2D 4.724
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+PASS  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36239 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00003
+PASS  B2: no hole on any frame of a descent through level changes  0 hole px over 48 frames, level spans ["1-3", "2-3", "2-4", "3-4", "3-5", "2-5", "4-5", "3-6", "4-6", "5-6"]
+PASS  B2: the path crossed level changes  ["1-3", "2-3", "2-4", "3-4", "3-5", "2-5", "4-5", "3-6", "4-6", "5-6"]
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 77 change frames
+PASS  B3: the dolly changed the selection  77 change frames
+PASS  B4: no frame below the drawn surface (quadtree, 4x, 8° pitch)  0 below, min margin 698.1 m
+PASS  G: the wheel zooms the 3D camera in  248537 -> 216119 m
+PASS  G: a right drag orbits  yaw 0.0° -> -25.0°
+PASS  G: the quadtree still draws after the gestures  
+FRAME static median=3.347 min=2.990 max=7.740 p95=5.274 ms primitives=1073766 draws=2077 nodes=112 levels=5..7 resident=256 select_ms=2.27
+PASS  F: Standard frame bar, static: p95 <= 16.7 ms  p95 5.274 ms
+FRAME orbiting median=5.510 min=3.132 max=23.752 p95=10.730 ms
+PASS  F: frame bar, orbiting: p95 <= 16.7 ms  p95 10.730 ms
+FRAME zooming (level changes) median=4.970 min=3.268 max=27.068 p95=10.784 ms tiles_uploaded=122
+PASS  F: frame bar, zooming through levels: p95 <= 16.7 ms  p95 10.784 ms, 122 tiles landed
+PASS  F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %  -23.6 MB vs 149.6 MB
+PASS  H: 2D's tiles are freed while 3D shows  115 live before, 0 in 3D
+PASS  H: leaving 3D rebuilds 2D's deep-zoom frame byte-identical  0 px differ; 115 tiles before, 115 after
+RESULT checks=31 fail=0
+EXIT 0 SECONDS 79

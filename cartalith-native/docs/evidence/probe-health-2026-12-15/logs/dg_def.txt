@@ -1,0 +1,35 @@
+LEG c took 10 s
+LEG b took 1 s
+LEG d took 5 s
+LEG e took 2 s
+LEG r took 17 s
+LEG t took 2 s
+LEG m took 5 s
+SETTLE timed out after 60 s: 1 tiles asked
+DIAGS asked { (6, 40, 11): 19429 } tiles 256 free 0 drawn 146 stats { "in_flight": 1, "waiting": 0, "built": 4810, "dropped": 0 } frame 19429
+DIAGS sibs [[(6, 40, 10), true, 19428, false], [(6, 41, 10), true, 19428, false], [(6, 40, 11), false, -1, true], [(6, 41, 11), true, 19428, false]] parent resident true parent used 19429
+LEG f took 60 s
+LEG s took 1 s
+SETTLE timed out after 60 s: 1 tiles asked
+DIAGS asked { (7, 82, 31): 36312 } tiles 256 free 0 drawn 115 stats { "in_flight": 1, "waiting": 0, "built": 9093, "dropped": 0 } frame 36312
+DIAGS sibs [[(7, 82, 30), true, 36311, false], [(7, 83, 30), true, 36311, false], [(7, 82, 31), false, -1, true], [(7, 83, 31), true, 36311, false]] parent resident true parent used 36312
+LEG k took 66 s
+SETTLE timed out after 60 s: 1 tiles asked
+DIAGS asked { (7, 83, 31): 60114 } tiles 256 free 0 drawn 115 stats { "in_flight": 1, "waiting": 0, "built": 15285, "dropped": 0 } frame 60115
+DIAGS sibs [[(7, 82, 30), true, 60115, false], [(7, 83, 30), true, 60115, false], [(7, 82, 31), true, 60115, false], [(7, 83, 31), false, -1, true]] parent resident true parent used 60115
+LEG l took 87 s
+SETTLE timed out after 60 s: 1 tiles asked
+DIAGS asked { (7, 83, 31): 75885 } tiles 256 free 0 drawn 115 stats { "in_flight": 1, "waiting": 0, "built": 19225, "dropped": 0 } frame 75885
+DIAGS sibs [[(7, 82, 30), true, 75884, false], [(7, 83, 30), true, 75884, false], [(7, 82, 31), true, 75884, false], [(7, 83, 31), false, -1, true]] parent resident true parent used 75885
+SETTLE timed out after 60 s: 1 tiles asked
+DIAGS asked { (7, 83, 31): 88258 } tiles 256 free 0 drawn 115 stats { "in_flight": 1, "waiting": 0, "built": 22807, "dropped": 0 } frame 88259
+DIAGS sibs [[(7, 82, 30), true, 88259, false], [(7, 83, 30), true, 88259, false], [(7, 82, 31), true, 88259, false], [(7, 83, 31), false, -1, true]] parent resident true parent used 88259
+SETTLE timed out after 60 s: 1 tiles asked
+DIAGS asked { (7, 83, 31): 101260 } tiles 256 free 0 drawn 115 stats { "in_flight": 1, "waiting": 0, "built": 26122, "dropped": 0 } frame 101261
+DIAGS sibs [[(7, 82, 30), true, 101261, false], [(7, 83, 30), true, 101261, false], [(7, 82, 31), true, 101261, false], [(7, 83, 31), false, -1, true]] parent resident true parent used 101261
+SETTLE timed out after 60 s: 1 tiles asked
+DIAGS asked { (8, 164, 61): 118131 } tiles 256 free 0 drawn 126 stats { "in_flight": 1, "waiting": 0, "built": 30151, "dropped": 0 } frame 118133
+DIAGS sibs [[(8, 164, 60), true, 118133, false], [(8, 165, 60), true, 118133, false], [(8, 164, 61), false, -1, true], [(8, 165, 61), true, 118133, false]] parent resident true parent used 118133
+LEG x took 269 s
+RESULT checks=71 fail=0
+EXIT 0 SECONDS 542

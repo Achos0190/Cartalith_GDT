@@ -1,0 +1,12 @@
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+FAIL  C: x16 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled false, asked 2, built 140
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 145 mean 36.10
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 145 mean 43.72
+LEG c took 127 s
+PASS  leg c ran to its end  
+RESULT checks=9 fail=1
+EXIT 1 SECONDS 137

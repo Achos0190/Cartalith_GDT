@@ -1188,7 +1188,43 @@ Off-device fixes for the defects the Pad pass of 2026-12-14 found (`cartalith-na
   - `_quickbar_phone_probe`: "Quick bar..." lives inside Preferences > Application since Ruling JQ item 1; the probe now drills in first (83 checks became 120, all green).
   - `_view3d_probe` F: asked for six indexed 3D rows, three of them unavailable; Ruling IK IA-3 (`2355d260`) removed the "Anti-aliasing . anisotropy" and "Alternate frames" rows, three remain.
   - `_view3d_terrain_probe` D: the unclamped orbit no longer goes below the ground (min margin 390.5 m, `below` 0) so "goes below" can never pass; the control now asks that the unclamped path comes closer than the clamp's own floor (0.2 cell, 468.8 m), which it does, and the clamped path holds above it.
-  - `_view3d_light_probe`: only long, not red. On this tree (desktop 1600 x 900, debug library) legs b to x run 64 checks with no failure and were cut by a 1 700 s limit inside leg X, and leg L alone (`--legs l`; every look, x16 oblique and top-down, a sweep each) is 20 checks, 0 failed, in 1 612 s: about 55 minutes in one process against the harness's 1 500 s. The probe's own `--legs` flag (lower-case letters; `a` always runs) splits it. A shorter run is owed; the tablet form's leg D B7 (coast) read p95 7.00 against 4.00 on main (desktop is green) and is owed a look.
+  - `_view3d_light_probe`: only long, not red. On this tree (desktop 1600 x 900, debug library) legs b to x run 64 checks with no failure and were cut by a 1 700 s limit inside leg X, and leg L alone (`--legs l`; every look, x16 oblique and top-down, a sweep each) is 20 checks, 0 failed, in 1 612 s: about 55 minutes in one process against the harness's 1 500 s. The probe's own `--legs` flag (lower-case letters; `a` always runs) splits it. Both followed up 2026-12-15: "Probe health (2026-12-15)" below (the length was the 3D view re-asking tiles without end; B7 is a real seam).
+
+### Probe health (2026-12-15)
+
+The three items of the Pad fix lane's "Probe health" row, worked off-device on the PC (no device used); numbers, frames,
+logs and mutants in `cartalith-native/docs/evidence/probe-health-2026-12-15/README.md`.
+
+- **A still 3D view no longer re-asks tiles without end** (`view3d_quadtree.gd::update`). A node splits only when its four
+  kids are resident, but a landed kid was not visited until the split, so it was the LRU victim of its sibling's landing
+  and was asked for again: at x16 oblique on seed 483920 the worker built about 5 000 tiles a minute with the camera
+  still, 4 to 6 tiles were always outstanding, and `_render_policy` (busy while anything is asked) kept the view drawing.
+  The resident kids of a node that will split are now kept like visited nodes; a prefetched kid is evicted after every
+  tile no longer wanted and is never evicted for another prefetch (`room_pre`). Against main at the light probe's leg C
+  poses: x4, x64 and top-down x16 byte-identical; x16 oblique draws its deepest level on 39 % of the frame against 21 %
+  (the level `L_3d` asks for; 115 nodes against 106), tiles built at the shot 404 against 5 364. The quadtree probe at the
+  tablet composition draws the same frames as main (within 3 grey levels); its B1, B6 and touch G checks fail there on
+  main and after (1700 x 1000 `--force-touch`, not the probe's own 1080 x 2340), routed. Guarded by leg C's new
+  check (a still view settles: nothing asked, 0 tiles built over 120 frames), red on main's quadtree. The 6T's "draws every
+  frame while still" and "tiles stream for 35-55 s" (2026-12-14) may be this; not checked on glass.
+- **`_view3d_light_probe` runs in minutes.** Its 55 min were `_settle` running to its 60 s limit on every pose (the item
+  above). Each leg now prints `LEG <letter> took N s`; the default run checks every bar once per kind of view, and `--full`
+  adds every pose of legs C, F and R, every look of leg L and the printed-only `relight_k` sweeps. Desktop, debug library:
+  `--full` 99 checks, 0 failed, 259-316 s; default 71 checks, 0 failed, 123-139 s; tablet default 72 checks, 1 failed
+  (B7 below), 126-133 s; phone default 64 checks, 0 failed, 93-118 s (two runs each). Nothing runs probes by default (`par_test.py` is the cargo suite;
+  `view3d_light_mutants.py` passes `--legs`, so it takes the default run).
+- **B7 (coast) on the tablet is a real seam in the relight, not a stale probe; not fixed.** The relit factor steps 4.4 grey
+  levels across two tile edges in that frame against 1.3 beside them, from the meso band only, and the relit colour 10
+  against 5.7 where the map-sun frame does not step; the desktop has the same seam (row 298, 4.6 against 1.3) and passes
+  only because its seam samples are under 5 % of its border samples. Cause: `lod_bridge::synthesize_tile_rgba_and_relief`
+  crops `TileRelief::shade` to the tile's core, so `view3d_quadtree.gdshader::normal_at`'s meso stencil is one-sided at a
+  tile edge and the two tiles read the slope 3 texels apart; the 2D tile shades from the padded buffer and has no seam.
+  The fix is Rust (keep the pad, offset the read): routed in `OUTSTANDING_WORK.md`. The probe stays red on the tablet.
+- **A drive cannot read green after a SCRIPT ERROR** (`tools/fennara_drive.py::drive`). A GDScript runtime error ends only
+  its own function, so a drive whose helper died still printed "checks N, fails 0"; `--shell` exited 1 but ended on that
+  line, the legacy form had no exit code, and the run scripts that import `drive` judge on `startswith("FAIL")`. Any
+  `SCRIPT ERROR` line now appends a last `FAIL N SCRIPT ERROR line(s) ...` line, and the legacy form exits 1 on a FAIL.
+  `tools/script_error_drive.gd` errors on purpose: exit 1 on desktop, tablet and phone; `drive_proof.gd` still exits 0.
 
 ### The 6T's 2026-12-14 shell defects, fixed off-device (2026-12-14)
 

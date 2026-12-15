@@ -1,0 +1,26 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+DIAG x4 tiles 213 free 43 asked 0 drawn 80 cap_layers 256 stats { "in_flight": 0, "waiting": 0, "built": 213, "dropped": 0 }
+PASS  C: x4 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 136 mean 6.89
+PASS  C: x4, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+DIAG x16 tiles 256 free 0 asked 0 drawn 115 cap_layers 256 stats { "in_flight": 0, "waiting": 0, "built": 404, "dropped": 0 }
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 145 mean 36.10
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+DIAG x64 tiles 256 free 0 asked 0 drawn 94 cap_layers 256 stats { "in_flight": 0, "waiting": 0, "built": 536, "dropped": 0 }
+PASS  C: x64 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 115 mean 26.93
+PASS  C: x64, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 145 mean 43.72
+LEG c took 13 s
+PASS  T: a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+FRAME unrelit median=2.549 min=2.501 max=4.772 p95=2.713 ms
+PASS  T: unrelit static p95 <= 16.7 ms  p95 2.713
+FRAME relit median=2.538 min=2.515 max=4.509 p95=2.698 ms
+PASS  T: relit static p95 <= 16.7 ms  p95 2.698
+LEG t took 3 s
+PASS  leg c ran to its end  
+PASS  leg t ran to its end  
+RESULT checks=16 fail=0
+EXIT 0 SECONDS 26

@@ -1,0 +1,19 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+DIAG settle timed out: q true drawn 106 asked [(6, 37, 6), (6, 38, 6), (6, 42, 4), (6, 37, 7)] stats { "in_flight": 4, "waiting": 0, "built": 5208, "dropped": 0 } frame 3632 asked_at [3630, 3632, 3632, 3632]
+PASS  E: the card shows the LIGHT row  
+PASS  E: the row opens at the map's sun  slider 315.0 map 315.0
+PASS  E: the drag moved the row off the map's sun and stored it  
+PASS  E: the drape is relit for it  
+DIAG settle timed out: q true drawn 106 asked [(6, 36, 7), (6, 36, 6), (6, 35, 9), (7, 83, 32), (6, 35, 10)] stats { "in_flight": 4, "waiting": 1, "built": 10437, "dropped": 0 } frame 7252 asked_at [7246, 7251, 7251, 7251, 7252]
+PASS  E: the frame changed (mean byte step > 1)  mean 35.05
+PASS  E: Map sun is enabled once a LIGHT is stored  
+PASS  E: a press near Map sun's edge forgets the stored LIGHT  
+PASS  E: and the frame is the map-sun frame again exactly  max 0
+LEG e took 123 s
+PASS  leg e ran to its end  
+RESULT checks=13 fail=0
+EXIT 0 SECONDS 139

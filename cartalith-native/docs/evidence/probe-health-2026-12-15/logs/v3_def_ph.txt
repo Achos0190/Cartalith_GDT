@@ -1,0 +1,104 @@
+FORM phone=true tablet=false touch=true window=(432.0, 936.0)
+PASS  A: the quadtree draws at the forced Standard tier  26 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  C: x16 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 145 mean 15.45
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 147 mean 23.43
+LEG c took 8 s
+PASS  B: control -- the forced relight with the opposite sun changes the frame  mean 12.86
+PASS  B: no double shading -- the relight at the map's own sun gives the baked drape back (max <= 2, mean < 0.2)  max 1 mean 0.000
+LEG b took 0 s
+PASS  D: coastal water (sea and lakes) is never relit  451 coastal water px, 0 changed
+B7 coast: largest neighbour step across a border median 0.00 p95 1.00 (n 429); inside median 0.00 p95 1.00 (n 426), grey levels of f/2
+PASS  D: B7 (coast) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 0.00 vs 0.00, p95 1.00 vs 1.00
+B7 summit: largest neighbour step across a border median 7.00 p95 27.00 (n 368); inside median 5.00 p95 19.00 (n 368), grey levels of f/2
+PASS  D: B7 (summit) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 7.00 vs 5.00, p95 27.00 vs 19.00
+LEG d took 3 s
+PASS  E: the phone's card has no LIGHT row (its home is the MAP sheet)  
+LEG e took 0 s
+PASS  R: x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x16 over 70022 px the sun moves: unrelit vs re-baked mean |dL*| 9.28 p99 44.32; relit vs re-baked mean 2.49 p99 11.94
+R: x16 sweep relight_k 0.40 relit vs re-baked mean 2.49 p99 11.94
+PASS  R: x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  2.49 vs 9.28
+PASS  R: top_x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: top_x16 over 74612 px the sun moves: unrelit vs re-baked mean |dL*| 12.55 p99 46.94; relit vs re-baked mean 2.52 p99 11.64
+R: top_x16 sweep relight_k 0.40 relit vs re-baked mean 2.52 p99 11.64
+PASS  R: top_x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  2.52 vs 12.55
+LEG r took 14 s
+FRAME unrelit median=1.870 min=1.844 max=3.496 p95=1.989 ms
+PASS  T: unrelit static p95 <= 16.7 ms  p95 1.989
+FRAME relit median=1.870 min=1.849 max=2.040 p95=1.893 ms
+PASS  T: relit static p95 <= 16.7 ms  p95 1.893
+LEG t took 2 s
+PASS  M: the engine takes the stack with the hillshade hidden  
+PASS  M: the hillshade-hidden tiles reached the 3D view (positive control: albedo differs from baked)  mean 7.04
+M: shade-free drape x the 3D light at the map's sun vs the baked drape, land pixels: n 91538 mean |dL*| 11.43 p99 30.89 (B1's bar: mean <= 1.0, p99 <= 4.0)
+PASS  M: restoring the stack gives the baked drape back  max 0
+LEG m took 4 s
+PASS  F: x16 the control frame has no fog  
+PASS  F: x16 oblique, the fog is on  
+PASS  F: x16 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 1
+F: x16 far terrain rows 222..269: distance to the haze 66.3 without fog, 49.1 with
+PASS  F: x16 the far terrain moves toward the haze (distance down by >= 10 %; the sky is not counted)  66.3 -> 49.1
+PASS  F: top-down, the fog is off and the frame is byte-identical with and without it  max 0
+LEG f took 1 s
+S: meso slope (grey) by px from the border 1..30: 36.92, 36.87, 36.87, 36.86, 36.88, 36.90, 36.95, 36.99, 37.00, 37.08, 37.17, 37.17, 37.17, 37.16, 37.18, 37.19, 37.22, 37.31, 37.42, 37.46, 37.49, 37.43, 37.28, 37.27, 37.38, 37.56, 37.78, 37.97, 38.06, 38.23
+S: meso slope beside node borders (1-2 px) 36.896, inside (4-8 px) 36.917 grey levels; ratio 0.999 over 1236 sides
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.999, n 1236
+LEG s took 0 s
+PASS  K: High is the default detail  
+PASS  K: Preferences has the 3D detail rows  3 rows
+PASS  K: detail 0 stored and the patch is 33 vertices a side  stored 0, patch 33
+PASS  K: detail 2 stored and the patch is 129 vertices a side  stored 2, patch 129
+PASS  K: detail 1 stored and the patch is 65 vertices a side  stored 1, patch 65
+PASS  K: Ultra's frame differs from Standard's (the mesh changed)  max 130 mean 2.392
+LEG k took 8 s
+PASS  L: the engine lists its looks  ["Quality tier", "Natural Vibrant", "Antique Parchment", "Satellite relief"]
+L: Painter rig in this session: true
+PASS  L: look 'Natural Vibrant' selected  
+L: natural_vibrant (multi_sun true) over 70022 px: unrelit 9.28, relit 2.49, relit without the rig's model 4.38 mean |dL*| against the re-bake
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  2.49 vs 9.28
+PASS  L: natural_vibrant with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  2.49 vs 4.38
+L: natural_vibrant_rig_off (multi_sun false) over 71764 px: unrelit 12.02, relit 2.68, relit without the rig's model 2.68 mean |dL*| against the re-bake
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  2.68 vs 12.02
+PASS  L: natural_vibrant_rig_off with the Painter rig off, the rig's model changes nothing  
+LEG l took 23 s
+PASS  X: oblique both shots rendered at 2 x the view ((864, 1872))  1 / 6
+X: oblique tiled vs one pass: mean |dL*| 0.000 p99 0.000 over 404352 px (terrain settled before the shot: true, true)
+PASS  X: oblique the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  0.000
+X: oblique stitch column 432 seam ratio 0.941
+X: oblique stitch row 624 seam ratio 1.057
+X: oblique stitch row 1248 seam ratio 1.034
+PASS  X: oblique no seam on any stitch line (B3's seam ratio <= 1.5)  worst 1.057
+X: oblique detail (mean |Laplacian L*|): shot 2.495, the same shot at the screen's levels 1.313, the screen enlarged 0.750
+PASS  X: oblique the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  2.495 vs 1.313
+PASS  X: top both shots rendered at 2 x the view ((864, 1872))  1 / 6
+X: top tiled vs one pass: mean |dL*| 0.000 p99 0.000 over 404352 px (terrain settled before the shot: true, true)
+PASS  X: top the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  0.000
+X: top stitch column 432 seam ratio 1.072
+X: top stitch row 624 seam ratio 1.038
+X: top stitch row 1248 seam ratio 1.047
+PASS  X: top no seam on any stitch line (B3's seam ratio <= 1.5)  worst 1.072
+X: top detail (mean |Laplacian L*|): shot 2.409, the same shot at the screen's levels 1.066, the screen enlarged 0.705
+PASS  X: top the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  2.409 vs 1.066
+PASS  X: the screenshot file is a PNG at 2 x the view with an sRGB chunk   2215459 bytes, sRGB chunk at byte 37
+LEG x took 15 s
+PASS  leg c ran to its end  
+PASS  leg b ran to its end  
+PASS  leg d ran to its end  
+PASS  leg e ran to its end  
+PASS  leg r ran to its end  
+PASS  leg t ran to its end  
+PASS  leg m ran to its end  
+PASS  leg f ran to its end  
+PASS  leg s ran to its end  
+PASS  leg k ran to its end  
+PASS  leg l ran to its end  
+PASS  leg x ran to its end  
+RESULT checks=64 fail=0
+EXIT 0 SECONDS 93

@@ -1,0 +1,256 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  C: x4 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x4 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 136 mean 6.89
+PASS  C: x4, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x16 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 145 mean 36.10
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: x64 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x64 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 115 mean 26.93
+PASS  C: x64, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 145 mean 43.72
+LEG c took 18 s
+PASS  B: control -- the forced relight with the opposite sun changes the frame  mean 30.10
+PASS  B: no double shading -- the relight at the map's own sun gives the baked drape back (max <= 2, mean < 0.2)  max 1 mean 0.000
+LEG b took 1 s
+PASS  D: coastal water (sea and lakes) is never relit  993 coastal water px, 0 changed
+B7 coast: largest neighbour step across a border median 1.00 p95 3.00 (n 674); inside median 1.00 p95 3.00 (n 666), grey levels of f/2
+PASS  D: B7 (coast) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 1.00 vs 1.00, p95 3.00 vs 3.00
+B7 summit: largest neighbour step across a border median 4.00 p95 15.00 (n 1666); inside median 3.00 p95 10.00 (n 1638), grey levels of f/2
+PASS  D: B7 (summit) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 4.00 vs 3.00, p95 15.00 vs 10.00
+LEG d took 5 s
+PASS  E: the card shows the LIGHT row  
+PASS  E: the row opens at the map's sun  slider 315.0 map 315.0
+PASS  E: the drag moved the row off the map's sun and stored it  
+PASS  E: the drape is relit for it  
+PASS  E: the frame changed (mean byte step > 1)  mean 33.19
+PASS  E: Map sun is enabled once a LIGHT is stored  
+PASS  E: a press near Map sun's edge forgets the stored LIGHT  
+PASS  E: and the frame is the map-sun frame again exactly  max 0
+LEG e took 2 s
+PASS  R: x4 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x4 over 91635 px the sun moves: unrelit vs re-baked mean |dL*| 6.04 p99 36.76; relit vs re-baked mean 1.95 p99 10.17
+R: x4 sweep relight_k 1.00 relit vs re-baked mean 5.38 p99 36.94
+R: x4 sweep relight_k 0.75 relit vs re-baked mean 3.69 p99 25.85
+R: x4 sweep relight_k 0.50 relit vs re-baked mean 2.14 p99 10.88
+R: x4 sweep relight_k 0.45 relit vs re-baked mean 1.97 p99 9.68
+R: x4 sweep relight_k 0.40 relit vs re-baked mean 1.95 p99 10.17
+R: x4 sweep relight_k 0.35 relit vs re-baked mean 2.17 p99 11.41
+R: x4 sweep relight_k 0.25 relit vs re-baked mean 3.11 p99 16.55
+R: x4 sweep relight_k 0.15 relit vs re-baked mean 4.25 p99 23.68
+PASS  R: x4 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  
+PASS  R: x4 the relight at least halves the error against a re-bake at that sun  1.95 vs 6.04
+PASS  R: x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x16 over 125629 px the sun moves: unrelit vs re-baked mean |dL*| 19.08 p99 45.92; relit vs re-baked mean 2.29 p99 11.41
+R: x16 sweep relight_k 1.00 relit vs re-baked mean 11.69 p99 41.45
+R: x16 sweep relight_k 0.75 relit vs re-baked mean 8.76 p99 33.64
+R: x16 sweep relight_k 0.50 relit vs re-baked mean 3.51 p99 17.20
+R: x16 sweep relight_k 0.45 relit vs re-baked mean 2.57 p99 13.83
+R: x16 sweep relight_k 0.40 relit vs re-baked mean 2.29 p99 11.41
+R: x16 sweep relight_k 0.35 relit vs re-baked mean 3.21 p99 12.06
+R: x16 sweep relight_k 0.25 relit vs re-baked mean 7.39 p99 21.45
+R: x16 sweep relight_k 0.15 relit vs re-baked mean 12.18 p99 31.80
+PASS  R: x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  2.29 vs 19.08
+PASS  R: x64 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: x64 over 105878 px the sun moves: unrelit vs re-baked mean |dL*| 12.59 p99 32.07; relit vs re-baked mean 0.92 p99 10.88
+R: x64 sweep relight_k 1.00 relit vs re-baked mean 3.00 p99 31.52
+R: x64 sweep relight_k 0.75 relit vs re-baked mean 2.23 p99 22.99
+R: x64 sweep relight_k 0.50 relit vs re-baked mean 1.31 p99 14.37
+R: x64 sweep relight_k 0.45 relit vs re-baked mean 1.11 p99 12.62
+R: x64 sweep relight_k 0.40 relit vs re-baked mean 0.92 p99 10.88
+R: x64 sweep relight_k 0.35 relit vs re-baked mean 0.81 p99 9.16
+R: x64 sweep relight_k 0.25 relit vs re-baked mean 1.45 p99 10.20
+R: x64 sweep relight_k 0.15 relit vs re-baked mean 4.71 p99 18.28
+PASS  R: x64 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  
+PASS  R: x64 the relight at least halves the error against a re-bake at that sun  0.92 vs 12.59
+PASS  R: top_x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+R: top_x16 over 146831 px the sun moves: unrelit vs re-baked mean |dL*| 18.98 p99 45.97; relit vs re-baked mean 2.63 p99 11.91
+R: top_x16 sweep relight_k 1.00 relit vs re-baked mean 15.43 p99 44.06
+R: top_x16 sweep relight_k 0.75 relit vs re-baked mean 10.69 p99 33.91
+R: top_x16 sweep relight_k 0.50 relit vs re-baked mean 4.27 p99 17.86
+R: top_x16 sweep relight_k 0.45 relit vs re-baked mean 3.16 p99 14.69
+R: top_x16 sweep relight_k 0.40 relit vs re-baked mean 2.63 p99 11.91
+R: top_x16 sweep relight_k 0.35 relit vs re-baked mean 3.20 p99 11.57
+R: top_x16 sweep relight_k 0.25 relit vs re-baked mean 6.81 p99 20.09
+R: top_x16 sweep relight_k 0.15 relit vs re-baked mean 11.51 p99 30.49
+PASS  R: top_x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  2.63 vs 18.98
+LEG r took 56 s
+FRAME unrelit median=2.546 min=2.507 max=4.154 p95=2.721 ms
+PASS  T: unrelit static p95 <= 16.7 ms  p95 2.721
+FRAME relit median=2.532 min=2.505 max=3.429 p95=2.568 ms
+PASS  T: relit static p95 <= 16.7 ms  p95 2.568
+LEG t took 2 s
+PASS  M: the engine takes the stack with the hillshade hidden  
+PASS  M: the hillshade-hidden tiles reached the 3D view (positive control: albedo differs from baked)  mean 7.56
+M: shade-free drape x the 3D light at the map's sun vs the baked drape, land pixels: n 155716 mean |dL*| 8.91 p99 29.45 (B1's bar: mean <= 1.0, p99 <= 4.0)
+PASS  M: restoring the stack gives the baked drape back  max 0
+LEG m took 5 s
+PASS  F: x4 the control frame has no fog  
+PASS  F: x4 oblique, the fog is on  
+PASS  F: x4 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 1
+F: x4 far terrain rows 204..235: distance to the haze 63.1 without fog, 51.9 with
+PASS  F: x16 the control frame has no fog  
+PASS  F: x16 oblique, the fog is on  
+PASS  F: x16 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 1
+F: x16 far terrain rows 99..151: distance to the haze 70.0 without fog, 23.5 with
+PASS  F: x16 the far terrain moves toward the haze (distance down by >= 10 %; the sky is not counted)  70.0 -> 23.5
+PASS  F: x64 the control frame has no fog  
+PASS  F: x64 oblique, the fog is on  
+PASS  F: x64 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 1
+F: x64 far terrain rows 48..110: distance to the haze 78.6 without fog, 24.9 with
+PASS  F: x64 the far terrain moves toward the haze (distance down by >= 10 %; the sky is not counted)  78.6 -> 24.9
+PASS  F: top-down, the fog is off and the frame is byte-identical with and without it  max 0
+LEG f took 6 s
+S: meso slope (grey) by px from the border 1..30: 104.80, 104.68, 104.34, 103.89, 103.74, 103.87, 104.04, 104.20, 104.20, 104.22, 103.99, 103.85, 103.75, 103.89, 104.14, 104.49, 104.99, 105.40, 105.85, 106.16, 106.53, 106.85, 107.38, 107.57, 107.78, 107.78, 107.72, 107.38, 107.17, 106.99
+S: meso slope beside node borders (1-2 px) 104.735, inside (4-8 px) 103.947 grey levels; ratio 1.008 over 3276 sides
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 1.008, n 3276
+LEG s took 1 s
+PASS  K: High is the default detail  
+PASS  K: Preferences has the 3D detail rows  3 rows
+PASS  K: detail 0 stored and the patch is 33 vertices a side  stored 0, patch 33
+PASS  K: detail 2 stored and the patch is 129 vertices a side  stored 2, patch 129
+PASS  K: detail 1 stored and the patch is 65 vertices a side  stored 1, patch 65
+PASS  K: Ultra's frame differs from Standard's (the mesh changed)  max 150 mean 4.652
+LEG k took 9 s
+PASS  L: the engine lists its looks  ["Quality tier", "Natural Vibrant", "Antique Parchment", "Satellite relief"]
+L: Painter rig in this session: true
+PASS  L: look 'Quality tier' selected  
+L: quality_tier sweep rig model true relight_k 1.00: relit vs re-baked mean 11.89
+L: quality_tier sweep rig model true relight_k 0.75: relit vs re-baked mean 8.58
+L: quality_tier sweep rig model true relight_k 0.50: relit vs re-baked mean 3.32
+L: quality_tier sweep rig model true relight_k 0.45: relit vs re-baked mean 2.33
+L: quality_tier sweep rig model true relight_k 0.40: relit vs re-baked mean 2.27
+L: quality_tier sweep rig model true relight_k 0.35: relit vs re-baked mean 3.85
+L: quality_tier sweep rig model true relight_k 0.25: relit vs re-baked mean 8.34
+L: quality_tier sweep rig model true relight_k 0.15: relit vs re-baked mean 12.92
+L: quality_tier sweep rig model false relight_k 1.00: relit vs re-baked mean 14.47
+L: quality_tier sweep rig model false relight_k 0.75: relit vs re-baked mean 12.49
+L: quality_tier sweep rig model false relight_k 0.50: relit vs re-baked mean 8.29
+L: quality_tier sweep rig model false relight_k 0.45: relit vs re-baked mean 6.97
+L: quality_tier sweep rig model false relight_k 0.40: relit vs re-baked mean 5.55
+L: quality_tier sweep rig model false relight_k 0.35: relit vs re-baked mean 4.20
+L: quality_tier sweep rig model false relight_k 0.25: relit vs re-baked mean 4.04
+L: quality_tier sweep rig model false relight_k 0.15: relit vs re-baked mean 9.59
+L: quality_tier (multi_sun true) over 127822 px: unrelit 19.34, relit 2.27, relit without the rig's model 5.55 mean |dL*| against the re-bake
+PASS  L: quality_tier the relight at least halves the error against a re-bake  2.27 vs 19.34
+PASS  L: quality_tier with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  2.27 vs 5.55
+PASS  L: look 'Natural Vibrant' selected  
+L: natural_vibrant sweep rig model true relight_k 1.00: relit vs re-baked mean 11.50
+L: natural_vibrant sweep rig model true relight_k 0.75: relit vs re-baked mean 8.62
+L: natural_vibrant sweep rig model true relight_k 0.50: relit vs re-baked mean 3.51
+L: natural_vibrant sweep rig model true relight_k 0.45: relit vs re-baked mean 2.63
+L: natural_vibrant sweep rig model true relight_k 0.40: relit vs re-baked mean 2.41
+L: natural_vibrant sweep rig model true relight_k 0.35: relit vs re-baked mean 3.34
+L: natural_vibrant sweep rig model true relight_k 0.25: relit vs re-baked mean 7.38
+L: natural_vibrant sweep rig model true relight_k 0.15: relit vs re-baked mean 11.98
+L: natural_vibrant sweep rig model false relight_k 1.00: relit vs re-baked mean 13.88
+L: natural_vibrant sweep rig model false relight_k 0.75: relit vs re-baked mean 12.05
+L: natural_vibrant sweep rig model false relight_k 0.50: relit vs re-baked mean 8.34
+L: natural_vibrant sweep rig model false relight_k 0.45: relit vs re-baked mean 7.10
+L: natural_vibrant sweep rig model false relight_k 0.40: relit vs re-baked mean 5.73
+L: natural_vibrant sweep rig model false relight_k 0.35: relit vs re-baked mean 4.37
+L: natural_vibrant sweep rig model false relight_k 0.25: relit vs re-baked mean 3.69
+L: natural_vibrant sweep rig model false relight_k 0.15: relit vs re-baked mean 8.57
+L: natural_vibrant (multi_sun true) over 126496 px: unrelit 18.66, relit 2.41, relit without the rig's model 5.73 mean |dL*| against the re-bake
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  2.41 vs 18.66
+PASS  L: natural_vibrant with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  2.41 vs 5.73
+PASS  L: look 'Antique Parchment' selected  
+L: antique_parchment sweep rig model true relight_k 1.00: relit vs re-baked mean 11.08
+L: antique_parchment sweep rig model true relight_k 0.75: relit vs re-baked mean 7.78
+L: antique_parchment sweep rig model true relight_k 0.50: relit vs re-baked mean 2.90
+L: antique_parchment sweep rig model true relight_k 0.45: relit vs re-baked mean 2.48
+L: antique_parchment sweep rig model true relight_k 0.40: relit vs re-baked mean 2.88
+L: antique_parchment sweep rig model true relight_k 0.35: relit vs re-baked mean 4.21
+L: antique_parchment sweep rig model true relight_k 0.25: relit vs re-baked mean 8.21
+L: antique_parchment sweep rig model true relight_k 0.15: relit vs re-baked mean 12.68
+L: antique_parchment sweep rig model false relight_k 1.00: relit vs re-baked mean 13.79
+L: antique_parchment sweep rig model false relight_k 0.75: relit vs re-baked mean 11.78
+L: antique_parchment sweep rig model false relight_k 0.50: relit vs re-baked mean 7.60
+L: antique_parchment sweep rig model false relight_k 0.45: relit vs re-baked mean 6.33
+L: antique_parchment sweep rig model false relight_k 0.40: relit vs re-baked mean 5.01
+L: antique_parchment sweep rig model false relight_k 0.35: relit vs re-baked mean 3.87
+L: antique_parchment sweep rig model false relight_k 0.25: relit vs re-baked mean 4.22
+L: antique_parchment sweep rig model false relight_k 0.15: relit vs re-baked mean 9.34
+L: antique_parchment (multi_sun true) over 126699 px: unrelit 19.18, relit 2.88, relit without the rig's model 5.01 mean |dL*| against the re-bake
+PASS  L: antique_parchment the relight at least halves the error against a re-bake  2.88 vs 19.18
+PASS  L: antique_parchment with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  2.88 vs 5.01
+PASS  L: look 'Satellite relief' selected  
+L: satellite_relief sweep rig model true relight_k 1.00: relit vs re-baked mean 20.34
+L: satellite_relief sweep rig model true relight_k 0.75: relit vs re-baked mean 12.53
+L: satellite_relief sweep rig model true relight_k 0.50: relit vs re-baked mean 6.16
+L: satellite_relief sweep rig model true relight_k 0.45: relit vs re-baked mean 6.00
+L: satellite_relief sweep rig model true relight_k 0.40: relit vs re-baked mean 6.48
+L: satellite_relief sweep rig model true relight_k 0.35: relit vs re-baked mean 7.66
+L: satellite_relief sweep rig model true relight_k 0.25: relit vs re-baked mean 10.94
+L: satellite_relief sweep rig model true relight_k 0.15: relit vs re-baked mean 14.17
+L: satellite_relief sweep rig model false relight_k 1.00: relit vs re-baked mean 26.72
+L: satellite_relief sweep rig model false relight_k 0.75: relit vs re-baked mean 22.41
+L: satellite_relief sweep rig model false relight_k 0.50: relit vs re-baked mean 13.91
+L: satellite_relief sweep rig model false relight_k 0.45: relit vs re-baked mean 11.87
+L: satellite_relief sweep rig model false relight_k 0.40: relit vs re-baked mean 10.00
+L: satellite_relief sweep rig model false relight_k 0.35: relit vs re-baked mean 8.50
+L: satellite_relief sweep rig model false relight_k 0.25: relit vs re-baked mean 7.74
+L: satellite_relief sweep rig model false relight_k 0.15: relit vs re-baked mean 11.33
+L: satellite_relief (multi_sun true) over 134156 px: unrelit 18.59, relit 6.48, relit without the rig's model 10.00 mean |dL*| against the re-bake
+PASS  L: satellite_relief the relight at least halves the error against a re-bake  6.48 vs 18.59
+PASS  L: satellite_relief with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  6.48 vs 10.00
+L: natural_vibrant_rig_off sweep rig model true relight_k 1.00: relit vs re-baked mean 12.41
+L: natural_vibrant_rig_off sweep rig model true relight_k 0.75: relit vs re-baked mean 10.08
+L: natural_vibrant_rig_off sweep rig model true relight_k 0.50: relit vs re-baked mean 4.48
+L: natural_vibrant_rig_off sweep rig model true relight_k 0.45: relit vs re-baked mean 3.25
+L: natural_vibrant_rig_off sweep rig model true relight_k 0.40: relit vs re-baked mean 2.88
+L: natural_vibrant_rig_off sweep rig model true relight_k 0.35: relit vs re-baked mean 4.04
+L: natural_vibrant_rig_off sweep rig model true relight_k 0.25: relit vs re-baked mean 9.75
+L: natural_vibrant_rig_off sweep rig model true relight_k 0.15: relit vs re-baked mean 16.15
+L: natural_vibrant_rig_off sweep rig model false relight_k 1.00: relit vs re-baked mean 12.41
+L: natural_vibrant_rig_off sweep rig model false relight_k 0.75: relit vs re-baked mean 10.08
+L: natural_vibrant_rig_off sweep rig model false relight_k 0.50: relit vs re-baked mean 4.48
+L: natural_vibrant_rig_off sweep rig model false relight_k 0.45: relit vs re-baked mean 3.25
+L: natural_vibrant_rig_off sweep rig model false relight_k 0.40: relit vs re-baked mean 2.88
+L: natural_vibrant_rig_off sweep rig model false relight_k 0.35: relit vs re-baked mean 4.04
+L: natural_vibrant_rig_off sweep rig model false relight_k 0.25: relit vs re-baked mean 9.75
+L: natural_vibrant_rig_off sweep rig model false relight_k 0.15: relit vs re-baked mean 16.15
+L: natural_vibrant_rig_off (multi_sun false) over 128422 px: unrelit 24.85, relit 2.88, relit without the rig's model 2.88 mean |dL*| against the re-bake
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  2.88 vs 24.85
+PASS  L: natural_vibrant_rig_off with the Painter rig off, the rig's model changes nothing  
+LEG l took 113 s
+PASS  X: oblique both shots rendered at 2 x the view ((1900, 1468))  1 / 6
+X: oblique tiled vs one pass: mean |dL*| 0.000 p99 0.000 over 697300 px (terrain settled before the shot: true, true)
+PASS  X: oblique the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  0.000
+X: oblique stitch column 633 seam ratio 1.028
+X: oblique stitch column 1266 seam ratio 0.966
+X: oblique stitch row 734 seam ratio 1.042
+PASS  X: oblique no seam on any stitch line (B3's seam ratio <= 1.5)  worst 1.042
+X: oblique detail (mean |Laplacian L*|): shot 2.023, the same shot at the screen's levels 1.493, the screen enlarged 0.743
+PASS  X: oblique the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  2.023 vs 1.493
+PASS  X: top both shots rendered at 2 x the view ((1900, 1468))  1 / 6
+X: top tiled vs one pass: mean |dL*| 0.000 p99 0.000 over 697300 px (terrain settled before the shot: true, true)
+PASS  X: top the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  0.000
+X: top stitch column 633 seam ratio 0.993
+X: top stitch column 1266 seam ratio 0.952
+X: top stitch row 734 seam ratio 1.079
+PASS  X: top no seam on any stitch line (B3's seam ratio <= 1.5)  worst 1.079
+X: top detail (mean |Laplacian L*|): shot 2.117, the same shot at the screen's levels 1.130, the screen enlarged 0.686
+PASS  X: top the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  2.117 vs 1.130
+PASS  X: the screenshot file is a PNG at 2 x the view with an sRGB chunk   3464649 bytes, sRGB chunk at byte 37
+LEG x took 24 s
+PASS  leg c ran to its end  
+PASS  leg b ran to its end  
+PASS  leg d ran to its end  
+PASS  leg e ran to its end  
+PASS  leg r ran to its end  
+PASS  leg t ran to its end  
+PASS  leg m ran to its end  
+PASS  leg f ran to its end  
+PASS  leg s ran to its end  
+PASS  leg k ran to its end  
+PASS  leg l ran to its end  
+PASS  leg x ran to its end  
+RESULT checks=99 fail=0
+EXIT 0 SECONDS 259

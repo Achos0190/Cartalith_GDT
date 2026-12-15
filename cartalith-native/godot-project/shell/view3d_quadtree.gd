@@ -19,7 +19,9 @@ extends Node3D
 ## boost bounded by the boost field's maximum over the node) and all four
 ## children are resident; otherwise it is drawn, and its missing children are
 ## asked for. Children are asked for already when `L_3d` comes within
-## `PREFETCH_LEVELS` of the split (§3.13 step 2). A node is never drawn
+## `PREFETCH_LEVELS` of the split (§3.13 step 2). The resident children of a
+## node that will split are kept; prefetched ones give way to them, and a
+## still view asks for nothing once settled (2026-12-15). A node is never drawn
 ## without its tile, and its parent and grandparent tiles are resident by
 ## construction (they are on its path from the root): that is LOD-D3's parent
 ## fallback, carried to 3D.
@@ -782,6 +784,8 @@ func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Ob
 	var t0 := Time.get_ticks_usec()
 	var out: Array = []
 	var want: Array = []
+	## Resident prefetched kids (see the kid loop): room for a split's kid, never for another prefetch.
+	var pre_res := 0
 	var queue: Array = [Vector3i.ZERO]
 	var head := 0
 	while head < queue.size():
@@ -804,10 +808,24 @@ func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Ob
 				for i in 2:
 					kids.append(Vector3i(key.x + 1, key.y * 2 + i, key.z * 2 + j))
 		var all_in := not kids.is_empty()
+		## Whether this node may split once its four kids are resident (the two budgets below).
+		var split_ok := split and queue.size() - head + out.size() + 4 <= _cap_nodes and queue.size() + 4 <= _cap_layers
 		for kk in kids:
 			if not _tiles.has(kk):
 				all_in = false
-				want.append([key.x + 1, lmax, kk])
+				want.append([key.x + 1, lmax, kk, split_ok])
+			elif split_ok:
+				## A resident kid of a node that will split when its siblings land is kept like a visited node.
+				## Left unmarked (before 2026-12-15) it was the LRU victim of its own sibling's landing, asked for
+				## again, and a still view re-synthesised tiles without end: about 5 000 tiles a minute at x16
+				## oblique, and every `_settle` of `_view3d_light_probe.gd` ran to its 60 s limit
+				## (`cartalith-native/docs/evidence/probe-health-2026-12-15/README.md`).
+				_tiles[kk]["used"] = _frame
+			else:
+				## A prefetched kid (its node is within `PREFETCH_LEVELS` of a split, or may not split for the
+				## budgets): evictable, but after every tile no longer wanted, and never by another prefetch.
+				_tiles[kk]["used"] = maxi(int(_tiles[kk]["used"]), _frame - 2)
+				pre_res += 1
 		## Two budgets bound a split: the drawn nodes (the tier's instance
 		## row) and the resident tiles, because every node visited (each drawn
 		## node and all its ancestors) must hold a layer. A first cut bounded
@@ -815,7 +833,7 @@ func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Ob
 		## wanted set outgrew the cache and tiles were synthesised, evicted and
 		## asked for again without end (`_view3d_quadtree_probe.gd` leg F,
 		## 2026-11-13: 3 222 CPU-seconds in five minutes).
-		if split and all_in and queue.size() - head + out.size() + 4 <= _cap_nodes and queue.size() + 4 <= _cap_layers:
+		if split_ok and all_in:
 			queue.append_array(kids)
 		else:
 			out.append([key, skirt])
@@ -825,13 +843,24 @@ func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Ob
 	## already asked for. Asking beyond that only evicts what the next frame
 	## asks for again.
 	want.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and float(a[1]) > float(b[1])))
-	var room := _free_layers.size() + (_tiles.size() - queue.size()) - _asked.size()
+	## The kept tiles (every visited node and every resident kid of a node that will split) are not room. A kid that
+	## completes a split may take a prefetched kid's layer; a prefetch may only take a free layer or one no longer
+	## wanted (`room_pre`), so prefetches cannot evict one another in a loop.
+	var kept := 0
+	for k in _tiles:
+		if int(_tiles[k]["used"]) == _frame:
+			kept += 1
+	var room := _free_layers.size() + (_tiles.size() - kept) - _asked.size()
+	var room_pre := room - pre_res
 	for w in want:
 		if room <= 0:
 			break
+		if not bool(w[3]) and room_pre <= 0:
+			continue
 		if not _ask(w[2]):
 			break
 		room -= 1
+		room_pre -= 1
 	var moved := _write(out, cam, f_px, ortho_ppc)
 	last_select_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	reason = ""

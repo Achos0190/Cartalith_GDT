@@ -1,0 +1,19 @@
+FORM phone=false tablet=false touch=false window=(1600.0, 900.0)
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+DIAG x4 tiles 213 free 43 asked 0 drawn 80 cap_layers 256 stats { "in_flight": 0, "waiting": 0, "built": 213, "dropped": 0 }
+PASS  C: x4 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 136 mean 6.89
+PASS  C: x4, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+DIAG x16 tiles 256 free 0 asked 0 drawn 104 cap_layers 256 stats { "in_flight": 0, "waiting": 0, "built": 384, "dropped": 0 }
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 145 mean 37.36
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+DIAG x64 tiles 256 free 0 asked 0 drawn 89 cap_layers 256 stats { "in_flight": 0, "waiting": 0, "built": 519, "dropped": 0 }
+PASS  C: x64 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 115 mean 26.87
+PASS  C: x64, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 145 mean 43.72
+LEG c took 13 s
+PASS  leg c ran to its end  
+RESULT checks=12 fail=0
+EXIT 0 SECONDS 24

@@ -1,0 +1,9 @@
+completed 
+ok    welcome card shows Continue
+ok    welcome card gone after the click
+ok    menu_open File > New world
+ok    New World screen shows a seed field
+ok    dump_ui reads the typed seed back  -- before=952141 typed-return=424242 dump=424242
+ok    positive control: the field really changed
+PROOF PASS
+exit 0

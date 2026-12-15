@@ -1,0 +1,14 @@
+PASS  A: the quadtree draws at the forced Standard tier  16 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  R: x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+FAIL  R: x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  no sweep row for it
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  2.29 vs 19.08
+PASS  R: top_x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+FAIL  R: top_x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  no sweep row for it
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  2.63 vs 18.98
+LEG r took 21 s
+PASS  leg r ran to its end  
+RESULT checks=11 fail=2
+EXIT 1 SECONDS 31

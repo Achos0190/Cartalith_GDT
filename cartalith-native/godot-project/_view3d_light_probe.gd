@@ -58,7 +58,17 @@ extends Node
 ##   godot --path . --resolution 432x936 _view3d_light_probe.tscn -- --force-touch --density 1.125 --out DIR
 ## Flags (unknown aborts with exit 2): `--out DIR` (required), `--force-touch`, `--density X` / `--density=X` (read
 ## by the shell; accepted here), `--seed N` (483920), `--grid WxH` (512x384), `--base` (a tree without 3D-4: only the
-## map-sun frames and the timing), `--legs LETTERS` (after A), `--mutate nodiv`.
+## map-sun frames and the timing), `--legs LETTERS` (after A), `--full`, `--mutate nodiv`.
+## **Run length.** The whole run took about 55 min in one process on the desktop (2026-12-14,
+## `device-pad-fixes-2026-12-14/README.md`), past the 1 500 s a harness run is given, because a still view never settled
+## and every `_settle` ran to its 60 s limit (`view3d_quadtree.gd::update` asked for a waiting split's kids again without
+## end; fixed 2026-12-15, guarded by leg C's still-view check). Measured 2026-12-15 on the desktop with the debug
+## library: `--full` 259 s (99 checks), the default 123 s (71 checks). The default run checks every bar once per kind of
+## view and `--full` adds the rest: leg R at oblique x16 and top-down x16 (`--full`: also x4 and x64), leg L on the
+## session's own look and the Painter-rig round (`--full`: every look), legs C and F at x16 (`--full`: also x4 and x64), and the
+## `relight_k` sweeps of R and L, which print the numbers the exponent was fitted on and assert nothing, only with
+## `--full` (leg R keeps the sweep row at the shader's own `relight_k`, which its check compares the relit frame with).
+## Each leg prints `LEG <letter> took N s`.
 ## Result line `RESULT checks=N fail=M`; exit 0 all held, 1 a check failed, 2 could not run.
 
 const View3DGate := preload("res://shell/view3d_gate.gd")
@@ -78,6 +88,9 @@ var _grid := Vector2i(512, 384)
 var _seed := 483920
 var _base := false
 var _legs := ""
+## `--full`: every pose of legs C, F and R, every look of leg L and the printed-only `relight_k` sweeps (the header's
+## "Run length").
+var _full := false
 ## The legs that reached their last line (see the check after the legs).
 var _done: Array[String] = []
 var _mutate := ""
@@ -115,6 +128,8 @@ func _parse() -> bool:
 			i += 1
 		elif s == "--base":
 			_base = true
+		elif s == "--full":
+			_full = true
 		elif s == "--legs":
 			_legs = a[i + 1] if i + 1 < a.size() else ""
 			i += 1
@@ -158,6 +173,7 @@ func _ready() -> void:
 			app.get(k).hide()
 	await _frames(10)
 	print("FORM phone=%s tablet=%s touch=%s window=%s" % [DccTheme.is_phone(), DccTheme.is_tablet(), DccTheme.is_touch(), get_viewport().get_visible_rect().size])
+	_lap_ms = Time.get_ticks_msec()
 	if await _leg_a():
 		if _run("c"):
 			await _leg_c()
@@ -201,6 +217,15 @@ func _ready() -> void:
 
 # -- helpers --------------------------------------------------------------------
 
+## Marks leg `leg` as having reached its last line (the check after the legs reads `_done`) and prints how long it took
+## since the previous leg ended (or since the world was generated), so a run's length can be read leg by leg.
+var _lap_ms := 0
+func _leg_done(leg: String) -> void:
+	_done.append(leg)
+	var now := Time.get_ticks_msec()
+	print("LEG %s took %d s" % [leg, (now - _lap_ms) / 1000])
+	_lap_ms = now
+
 func _run(leg: String) -> bool:
 	return _legs == "" or _legs.contains(leg)
 
@@ -234,6 +259,8 @@ func _settle(limit_s := 60.0, quiet := 8) -> bool:
 				return true
 		else:
 			still = 0
+	## Never silent: every settle on main timed out for 60 s, unseen, until 2026-12-15 (`MISTAKES.md`, a probe "only long").
+	print("SETTLE timed out after %.0f s: %d tiles asked" % [limit_s, _q()._asked.size() if _q() != null else -1])
 	return false
 
 func _await_placed(limit_s := 60.0) -> void:
@@ -386,16 +413,32 @@ func _leg_a() -> bool:
 		_ok("A: the shader's relight switch is off", float(q._mat.get_shader_parameter("relight")) == 0.0)
 	return true
 
-## The poses legs C and B share: three distances along one oblique line (fit/4, /16, /64 of ground in view).
+## The poses legs C and F take: three distances along one oblique line (fit/4, /16, /64 of ground in view).
 const POSES := [4, 16, 64]
 
+## `POSES` with `--full`; the default run takes x16 alone, where every bar of C and F applies (F bars its haze at x16
+## and x64 only), to stay inside a harness run (the header's "Run length").
+func _poses() -> Array:
+	return POSES if _full else [16]
+
 func _leg_c() -> void:
-	for k in POSES:
+	for k in _poses():
 		_aim(_peak, _fit_span / k, 40.0, 30.0)
-		await _settle()
+		var settled := await _settle()
 		var base := await _shot3d("c_x%d_map.png" % k)
 		if _base:
 			continue
+		## A still view must stop streaming: once settled, nothing asked and no tile built over 120 frames. Before
+		## 2026-12-15 a resident kid of a node about to split was the LRU victim of its own sibling's landing and was
+		## asked for again without end (about 5 000 tiles a minute at x16 here, and every `_settle` in this probe ran to
+		## its 60 s limit; `view3d_quadtree.gd::update`).
+		var wg: Object = app.bridge.get("world_gen")
+		var b0 := int(wg.view3d_stats()["built"])
+		for i in 120:
+			await get_tree().process_frame
+		var b1 := int(wg.view3d_stats()["built"])
+		_ok("C: x%d a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)" % k,
+			settled and _q()._asked.is_empty() and b1 == b0, "settled %s, asked %d, built %d" % [settled, _q()._asked.size(), b1 - b0])
 		var opp := fposmod(_map_az() + 180.0, 360.0)
 		await _light(opp)
 		await _settle()
@@ -430,7 +473,7 @@ func _leg_c() -> void:
 		_ok("C: top-down x16, the opposite sun relights it", float(dt["mean"]) > 1.0, "max %d mean %.2f" % [dt["max"], dt["mean"]])
 		v.follow_map_light()
 		await _frames(4)
-	_done.append("c")
+	_leg_done("c")
 
 func _leg_b() -> void:
 	var q = _q()
@@ -458,7 +501,7 @@ func _leg_b() -> void:
 	var d := _diff(base, same)
 	_ok("B: no double shading -- the relight at the map's own sun gives the baked drape back (max <= 2, mean < 0.2)",
 		int(d["max"]) <= 2 and float(d["mean"]) < 0.2, "max %d mean %.3f" % [d["max"], d["mean"]])
-	_done.append("b")
+	_leg_done("b")
 
 var _d_map: Image
 var _d_lit: Image
@@ -534,7 +577,7 @@ func _leg_d() -> void:
 	v.follow_map_light()
 	await _frames(4)
 	_b7(g2, m2, "summit")
-	_done.append("d")
+	_leg_done("d")
 
 ## **B7** on one pose: `g` is the factor frame (mode 5, grey f/2), `m` the same with node borders magenta (mode 6).
 ## Across each border (a magenta run of at most 8 px), the largest step between neighbouring pixels of `g` from just
@@ -611,7 +654,7 @@ func _b7(g: Image, m: Image, where: String) -> void:
 func _leg_e() -> void:
 	if DccTheme.is_phone():
 		_ok("E: the phone's card has no LIGHT row (its home is the MAP sheet)", v._light_box == null)
-		_done.append("e")
+		_leg_done("e")
 		return
 	_aim(_peak, _fit_span / 16, 40.0, 30.0)
 	await _settle()
@@ -656,7 +699,7 @@ func _leg_e() -> void:
 	var back := await _shot3d("")
 	var d2 := _diff(base, back)
 	_ok("E: and the frame is the map-sun frame again exactly", int(d2["max"]) == 0, "max %d" % d2["max"])
-	_done.append("e")
+	_leg_done("e")
 
 ## **R. Relight against a re-bake.** The truth for a sun at azimuth `opp` is the 2D tiles shaded with that sun
 ## (`set_appearance({sun_az_deg: opp})`), drawn unrelit. The relit drape (baked at the map's sun, relit to `opp`) must
@@ -669,8 +712,10 @@ func _leg_r() -> void:
 	var wg: Object = app.bridge.get("world_gen")
 	var map_az := _map_az()
 	var opp := fposmod(map_az + 180.0, 360.0)
-	## Oblique at x4, x16 and x64, then top-down at x16 (`-16`), where the summit's rock-styled shading is in view.
-	for k in [4, 16, 64, -16]:
+	## Oblique at x4, x16 and x64, then top-down at x16 (`-16`), where the summit's rock-styled shading is in view. Each
+	## pose re-bakes the world twice, so the default run takes oblique x16 and top-down x16, one of each kind of view,
+	## and `--full` all four (the header's "Run length").
+	for k in ([4, 16, 64, -16] if _full else [16, -16]):
 		var tag := ("x%d" % k) if k > 0 else ("top_x%d" % -k)
 		if k > 0:
 			_aim(_peak, _fit_span / k, 40.0, 30.0)
@@ -681,9 +726,13 @@ func _leg_r() -> void:
 		await _light(opp)
 		await _settle()
 		var relit := await _shot3d("r_%s_relit_az%d.png" % [tag, int(opp)])
-		## A sweep of the relight's strength (`relight_k`), to fit it against the re-bake; printed, not asserted.
+		## A sweep of the relight's strength (`relight_k`), to fit it against the re-bake; printed, not asserted. Without
+		## `--full` only the row at the shader's own default is taken (the check below compares the relit frame with it).
+		var kname := "relight_k"
+		var kd: float = RenderingServer.shader_get_parameter_default(q._mat.shader.get_rid(), kname)
+		var ks: Array = SWEEP_K if _full else SWEEP_K.filter(func(kk): return absf(float(kk) - kd) < 1e-4)
 		var sweep := {}
-		for kk in SWEEP_K:
+		for kk in ks:
 			q._mat.set_shader_parameter("relight_k", kk)
 			await _frames(6)
 			sweep[kk] = await _shot3d("")
@@ -705,21 +754,19 @@ func _leg_r() -> void:
 		var e1 := _dl(relit, truth, moved)
 		print("R: %s over %d px the sun moves: unrelit vs re-baked mean |dL*| %.2f p99 %.2f; relit vs re-baked mean %.2f p99 %.2f" % [
 			tag, int(e0.get("n", 0)), float(e0.get("mean", -1)), float(e0.get("p99", -1)), float(e1.get("mean", -1)), float(e1.get("p99", -1))])
-		for kk in SWEEP_K:
+		for kk in ks:
 			var es := _dl(sweep[kk], truth, moved)
 			print("R: %s sweep relight_k %.2f relit vs re-baked mean %.2f p99 %.2f" % [tag, kk, float(es.get("mean", -1)), float(es.get("p99", -1))])
-		var kname := "relight_k"
-		var kd: float = RenderingServer.shader_get_parameter_default(q._mat.shader.get_rid(), kname)
 		## The sweep's row for it, matched within 1e-4: the shader stores a float32, so 0.4 reads back as 0.40000000596.
 		var krow = null
-		for kk in SWEEP_K:
+		for kk in ks:
 			if absf(float(kk) - kd) < 1e-4:
 				krow = kk
 		_ok("R: %s the relit frame was taken at the shader's %s (%.2f), the same as the sweep's row for it" % [tag, kname, kd],
 			krow != null and _diff(relit, sweep[krow])["max"] <= 1, "no sweep row for it" if krow == null else "")
 		_ok("R: %s the relight at least halves the error against a re-bake at that sun" % tag, int(e0.get("n", 0)) > 1000 and float(e1["mean"]) <= 0.5 * float(e0["mean"]),
 			"%.2f vs %.2f" % [float(e1.get("mean", -1)), float(e0.get("mean", -1))])
-	_done.append("r")
+	_leg_done("r")
 
 func _leg_t() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -732,7 +779,7 @@ func _leg_t() -> void:
 	print("FRAME unrelit median=%.3f min=%.3f max=%.3f p95=%.3f ms" % [off["median"], off["min"], off["max"], off["p95"]])
 	_ok("T: unrelit static p95 <= 16.7 ms", float(off["p95"]) <= 16.7, "p95 %.3f" % off["p95"])
 	if _base:
-		_done.append("t")
+		_leg_done("t")
 		return
 	await _light(fposmod(_map_az() + 90.0, 360.0))
 	for i in 60:
@@ -742,7 +789,7 @@ func _leg_t() -> void:
 	_ok("T: relit static p95 <= 16.7 ms", float(on["p95"]) <= 16.7, "p95 %.3f" % on["p95"])
 	v.follow_map_light()
 	await _frames(4)
-	_done.append("t")
+	_leg_done("t")
 
 func _leg_m() -> void:
 	var q = _q()
@@ -778,7 +825,7 @@ func _leg_m() -> void:
 	print("M: shade-free drape x the 3D light at the map's sun vs the baked drape, land pixels: n %d mean |dL*| %.2f p99 %.2f (B1's bar: mean <= 1.0, p99 <= 4.0)" % [int(r.get("n", 0)), float(r.get("mean", -1.0)), float(r.get("p99", -1.0))])
 	var dr := _diff(baked, restored)
 	_ok("M: restoring the stack gives the baked drape back", int(dr["max"]) <= 1, "max %d" % dr["max"])
-	_done.append("m")
+	_leg_done("m")
 
 # -- 3D-4's remainder (2026-12-13): fog, every look, the stencil rescale, the detail ---------------------------------
 
@@ -812,7 +859,7 @@ func _first_ground_row(img: Image, bg: Color) -> int:
 
 func _leg_f() -> void:
 	var env: Environment = v.environment()
-	for k in POSES:
+	for k in _poses():
 		_aim(_peak, _fit_span / k, 25.0, 30.0)
 		v.fog_allowed = false
 		await _settle()
@@ -858,7 +905,7 @@ func _leg_f() -> void:
 	var t1 := await _shot3d("f_top_fit.png")
 	var dt := _diff(t0, t1)
 	_ok("F: top-down, the fog is off and the frame is byte-identical with and without it", not env.fog_enabled and int(dt["max"]) == 0, "max %d" % dt["max"])
-	_done.append("f")
+	_leg_done("f")
 
 ## Leg S's bar: the meso slope's mean within `S_NEAR` px of a node border over its mean `S_FAR` px in. The tile-edge
 ## rescale keeps it near 1 (a one-sided stencil read at its full span); without it the slope beside the border is the
@@ -956,7 +1003,7 @@ func _leg_s() -> void:
 	print("S: meso slope (grey) by px from the border 1..%d: %s" % [S_REACH, ", ".join(pr)])
 	print("S: meso slope beside node borders (%d-%d px) %.3f, inside (%d-%d px) %.3f grey levels; ratio %.3f over %d sides" % [S_NEAR[0], S_NEAR[1], near_s / maxf(n, 1), S_FAR[0], S_FAR[1], far_s / maxf(n, 1), ratio, n])
 	_ok("S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= %.2f)" % S_RATIO_MIN, n >= 200 and ratio >= S_RATIO_MIN, "ratio %.3f, n %d" % [ratio, n])
-	_done.append("s")
+	_leg_done("s")
 
 static func mag_at(m: Image, p: Vector2i) -> bool:
 	if p.x < 0 or p.y < 0 or p.x >= m.get_width() or p.y >= m.get_height():
@@ -990,7 +1037,7 @@ func _leg_k() -> void:
 		frames[i] = await _shot3d("k_detail%d.png" % i)
 	var d := _diff(frames[0], frames[2])
 	_ok("K: Ultra's frame differs from Standard's (the mesh changed)", float(d["mean"]) > 0.05, "max %d mean %.3f" % [d["max"], d["mean"]])
-	_done.append("k")
+	_leg_done("k")
 
 ## Leg L: one look's frames and its re-bake measurement at x16 (oblique). `tag` names the files.
 func _look_round(tag: String) -> void:
@@ -1019,8 +1066,9 @@ func _look_round(tag: String) -> void:
 	await _frames(4)
 	## The relight's strength swept with the rig modelled and not (printed, not asserted): `relight_k` was fitted in
 	## 3D-4 with one sun modelled, so whether it suits the rig's model is measured here.
+	## Printed only, so taken only with `--full` (the header's "Run length").
 	var sweep := {}
-	for model in [1.0, 0.0]:
+	for model in ([1.0, 0.0] if _full else []):
 		for kk in SWEEP_K:
 			q._mat.set_shader_parameter("multi_sun", model if bool(npr.get("multi_sun", false)) else 0.0)
 			q._mat.set_shader_parameter("relight_k", kk)
@@ -1165,7 +1213,7 @@ func _leg_x() -> void:
 	_ok("X: the screenshot file is a PNG at 2 x the view with an sRGB chunk", bool(w.get("ok", false)) and back != null
 		and back.get_width() == int(w["w"]) and back.get_height() == int(w["h"]) and srgb_at > 0,
 		"%s %d bytes, sRGB chunk at byte %d" % [str(w.get("why", "")), bytes.size(), srgb_at])
-	_done.append("x")
+	_leg_done("x")
 
 func _leg_l() -> void:
 	var wg: Object = app.bridge.get("world_gen")
@@ -1173,7 +1221,9 @@ func _leg_l() -> void:
 	var start := String(app.bridge.look())
 	_ok("L: the engine lists its looks", looks.size() >= 4, str(looks))
 	print("L: Painter rig in this session: %s" % wg.get_npr().get("multi_sun"))
-	for lk in looks:
+	## Each look's round re-bakes the world three times, so the default run takes the session's own look (and the rig
+	## round below, which flips the Painter rig on it); `--full` every look.
+	for lk in (looks if _full else [start]):
 		_ok("L: look '%s' selected" % lk, app.bridge.set_look(String(lk)))
 		app.viewport.refresh()
 		v.world_changed()
@@ -1190,7 +1240,7 @@ func _leg_l() -> void:
 	app.viewport.refresh()
 	v.world_changed()
 	await _settle()
-	_done.append("l")
+	_leg_done("l")
 
 # -- input ------------------------------------------------------------------------
 
