@@ -3065,6 +3065,14 @@ class TouchScroll extends RefCounted:
 	## Empty when none was taken. Taken from whichever of the touch press and the emulated mouse press arrives
 	## first, because the box's own mouse handling runs after this signal and moves the caret.
 	var _snap := {}
+	## When the text box last gained focus (`_now()` seconds). The engine sends a touch's mouse twin first and gives the
+	## box focus before any `gui_input`, so on a press `has_focus()` is already true; a focus younger than 50 ms (the
+	## window in which one touch's two presses count as one) came from that press (2026-12-15).
+	var _focus_t := -1.0
+
+	## `focus_entered` of a proxied `TextEdit` (`touch_list`): stamps `_focus_t`, nothing else.
+	func _note_focus() -> void:
+		_focus_t = _now()
 
 	## How long a finger must rest on a control that carries `DccWidgets.LIFT_META` before it is picked up for a
 	## drag-and-drop. Android's `ViewConfiguration.getLongPressTimeout()` default, 400 ms (recalled, labelled); it sits
@@ -3118,7 +3126,7 @@ class TouchScroll extends RefCounted:
 			if _snap.is_empty() or now - float(_snap["t"]) > 0.05:
 				_snap = {"t": now, "line": te.get_caret_line(), "col": te.get_caret_column(),
 					"sel": te.has_selection(), "oline": te.get_selection_origin_line(),
-					"ocol": te.get_selection_origin_column(), "focus": te.has_focus()}
+					"ocol": te.get_selection_origin_column(), "focus": te.has_focus() and now - _focus_t > 0.05}
 		elif scrolling and _down and ev is InputEventMouseMotion:
 			te.accept_event()
 
@@ -3550,6 +3558,8 @@ static func touch_list(c: Control, slop_px: float) -> bool:
 	ts.slop = maxf(1.0, slop_px)
 	c.set_meta("_touch_scroll", ts)       ## Keeps the RefCounted alive with the node.
 	c.gui_input.connect(ts.on_control_input)
+	if c is TextEdit:
+		c.focus_entered.connect(ts._note_focus)
 	return true
 
 ## Keeps the shell's touch input as it was before Godot 4.8 (2026-12-15). From 4.8 on, Android sends a SECOND

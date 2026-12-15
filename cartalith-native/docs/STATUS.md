@@ -1188,6 +1188,10 @@ with 4.8 has run on a phone or tablet yet** (`OUTSTANDING_WORK.md`, "Device pass
   the phone rows' hold. `DccWidgets.drop_long_press_touch`, the root window's first listener, removes it. Check:
   `_longpress48_probe` (`--mutate` turns it red); the press itself is made by the probe, so a real hold is still owed.
 - **A `TextEdit`** now scrolls and coasts by the engine's own code under a finger; the proxy's coast steps aside.
+- **A scroll that starts in an unfocused note or text box no longer leaves it focused** (and the keyboard up). Not a 4.8 change: the
+  probes had sent the touch before its mouse twin and hid it; the engine's order showed it on 4.7.1 too. `TouchScroll._note_focus`.
+- **Compared with 4.7.1** on one seed, desktop, tablet and phone (boot, the map at three zooms, the Window menu on the phone, the 3D
+  view, the Vault): the same pictures but for timing texts, and a dark seam through the phone's round buttons that 4.8 no longer draws.
 - Synthetic gestures still arrive twice from `Input.parse_input_event`, so the gesture guards stay.
 
 ### The Pad's 2026-12-14 shell defects, fixed off-device (2026-12-14)

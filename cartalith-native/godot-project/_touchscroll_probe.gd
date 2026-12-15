@@ -257,6 +257,8 @@ func _hit(p: Vector2) -> Control:
 func _non_value(sc: ScrollContainer, p: Vector2) -> Vector2:
 	for dx in [0.0, 50.0, -50.0, 100.0, -100.0, 25.0, -25.0]:
 		var q := p + Vector2(dx * _dens, 0.0)
+		if not sc.get_global_rect().has_point(q):
+			continue  ## 50 px left of the first column is the rail, not the sheet: a stroke there scrolls nothing.
 		var h := _hit(q)
 		if h == null or not _is_value_ctl(h):
 			return q
