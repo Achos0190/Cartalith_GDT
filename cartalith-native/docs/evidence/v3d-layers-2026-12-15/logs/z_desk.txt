@@ -1,0 +1,55 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  16 nodes, levels 2..2, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_desktop)  8704 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 16 tiles at level 2. Heights at 1.00× (1× is true scale).
+PASS  B x4: a chrome-free crop of at least 200 x 150 px  [P: (370.0, 460.0), S: (944.0, 344.0)]
+LAYERS x4 view (950, 734) cap 256 resident 161 needed 161 drawn 72 levels 5..5
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36225 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.475 vs 2D 2.583
+PASS  B x16: a chrome-free crop of at least 200 x 150 px  [P: (370.0, 460.0), S: (944.0, 344.0)]
+LAYERS x16 view (950, 734) cap 256 resident 185 needed 185 drawn 81 levels 7..7
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36225 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.487 vs 2D 6.793
+PASS  B x64: a chrome-free crop of at least 200 x 150 px  [P: (370.0, 460.0), S: (944.0, 344.0)]
+LAYERS x64 view (950, 734) cap 256 resident 181 needed 181 drawn 81 levels 9..9
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+PASS  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36225 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+PASS  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.042 vs 2D 4.862
+PASS  B2: skirt shows on at most 0.0010 of pixels (gaps the skirts cover)  0.00002
+PASS  B2: no hole on any frame of a descent through level changes  0 hole px over 48 frames, level spans ["2-3", "2-4", "3-4", "3-5", "2-5", "4-5", "5-5", "4-6", "5-6", "3-6"]
+PASS  B2: the path crossed level changes  ["2-3", "2-4", "3-4", "3-5", "2-5", "4-5", "5-5", "4-6", "5-6", "3-6"]
+PASS  B3: no pop at a selection change (T_i <= 1.5 x neighbours, unreprojected)  0 of 77 change frames
+PASS  B3: the dolly changed the selection  77 change frames
+PASS  B4: no frame below the drawn surface (quadtree, 4x, 8° pitch)  0 below, min margin 698.1 m
+PASS  K: with Full too slow the gate says Standard and has stored and read back Full's layers  tier 2 cause full_slow memory {"full":{"allocated":true,"layers":512,"ok":true,"read_back":true,"video_mem_after_mb":552.107936859131,"video_mem_before_mb":205.914794921875},"standard_desktop":{"allocated":true,"layers":256,"ok":true,"read_back":true,"video_mem_after_mb":378.796413421631,"video_mem_befor
+PASS  K: layers for standard_desktop at 0.70 million px, 512 held: true  256
+PASS  K: layers for standard_desktop at 1.68 million px, 512 held: true  512
+PASS  K: layers for standard_desktop at 1.68 million px, 512 held: false  256
+PASS  K: layers for standard_phone at 2.53 million px, 512 held: true  64
+PASS  K: layers for full at 0.12 million px, 512 held: true  512
+PASS  K: closing the docks changed what covers or bounds the view  view (950, 734) -> (1560, 734)
+PASS  K: the quadtree settles after the docks close  
+AGREE k_levels_closed.png 1.0000 of 127400 px, misses {"coarser":0,"finer":0,"tie":0}; view (1560, 734) cap 512 resident 265 needed 265
+PASS  K: the whole view is at 2D's level after the docks close  1.0000
+PASS  K: the layers follow the view's size  512 for 1.15 million px
+AGREE k_levels_panned.png 1.0000 of 127400 px, misses {"coarser":0,"finer":0,"tie":0}; view (1560, 734) cap 512 resident 297 needed 265
+PASS  K: the whole view is at 2D's level after a pan  1.0000
+PASS  K: re-entering 3D with the docks back gives their layers back  256, view (950, 734)
+LAYER MEMORY 512 -> 256 layers at (950, 734): 137.1 MB freed of 361.2
+PASS  K: the 256 borrowed layers cost no more than §3.12's 136 MB + 10 %  137.1 MB
+PASS  G: the wheel zooms the 3D camera in  248537 -> 216119 m
+PASS  G: a right drag orbits  yaw 0.0° -> -25.0°
+PASS  G: the quadtree still draws after the gestures  
+PASS  F: Standard frame bar, static: p95 <= 16.7 ms  p95 3.042 ms
+PASS  F: frame bar, orbiting: p95 <= 16.7 ms  p95 10.898 ms
+PASS  F: frame bar, zooming through levels: p95 <= 16.7 ms  p95 9.589 ms, 123 tiles landed
+MEMORY 2D steady 247.1 MB, 3D steady 223.8 MB, 3D above 2D -23.3 MB (bar 149.6 MB), layers 256
+PASS  F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %  -23.3 MB vs 149.6 MB
+PASS  H: 2D's tiles are freed while 3D shows  115 live before, 0 in 3D
+PASS  H: leaving 3D rebuilds 2D's deep-zoom frame byte-identical  0 px differ; 115 tiles before, 115 after
+RESULT checks=47 fail=0

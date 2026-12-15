@@ -1,0 +1,25 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  16 nodes, levels 2..2, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_phone)  2304 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 16 tiles at level 2. Heights at 1.00× (1× is true scale).
+PASS  B x4: a chrome-free crop of at least 200 x 150 px  [P: (848.0, 204.0), S: (512.0, 616.0)]
+LAYERS x4 view (996, 755) cap 64 resident 64 needed 61 drawn 24 levels 3..4
+PASS  B1 x4: mean |dL*| <= 1.0  mean 0.696, p99 11.229, 78848 px
+FAIL  B1 x4: p99 |dL*| <= 4.0  p99 11.229
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 3..4
+FAIL  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.7425 away from ties (0.7400 raw) of 35226 px, decode linear; misses {"coarser":9160,"finer":0,"tie":118}
+FAIL  B6 x4: 3D detail >= 2D detail at the same px per cell  3D 2.166 vs 2D 2.296
+PASS  B x16: a chrome-free crop of at least 200 x 150 px  [P: (848.0, 204.0), S: (512.0, 616.0)]
+LAYERS x16 view (996, 755) cap 64 resident 64 needed 61 drawn 16 levels 5..6
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 5..6
+FAIL  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.0000 away from ties (0.0000 raw) of 35226 px, decode linear; misses {"coarser":35226,"finer":0,"tie":0}
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.130 vs 2D 7.755
+PASS  B x64: a chrome-free crop of at least 200 x 150 px  [P: (848.0, 204.0), S: (512.0, 616.0)]
+LAYERS x64 view (996, 755) cap 64 resident 64 needed 61 drawn 14 levels 7..8
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 7..8
+FAIL  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.0000 away from ties (0.0000 raw) of 35226 px, decode linear; misses {"coarser":35226,"finer":0,"tie":0}
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.637 vs 2D 4.729
+RESULT checks=21 fail=6

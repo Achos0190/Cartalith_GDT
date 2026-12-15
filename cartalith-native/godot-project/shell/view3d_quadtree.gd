@@ -39,7 +39,7 @@ extends Node3D
 ## and (3D-4) one of shading heights for the light's normals (RF, as large as
 ## the colour tile's mip 0: 256 KiB a layer at 256²) and one of the 2D water
 ## classes (R8, 64 KiB a layer),
-## `View3DGate.LAYERS[...]` layers each, allocated once; a tile out of use for
+## `View3DGate.layers_for(...)` layers each, allocated once per `bind`; a tile out of use for
 ## `PARK_FRAMES` is the first evicted, and a tile in use this frame (every
 ## drawn node and its ancestors) never is.
 ##
@@ -85,7 +85,7 @@ const DETAIL_MIN_VERTS := 17
 
 var _wg: Object = null
 var _readable := Callable()
-## The tier's workload key in `View3DGate.WORKLOADS` / `LAYERS`.
+## The tier's workload key in `View3DGate.WORKLOADS`.
 var _tier_key := "standard_desktop"
 var _n := 65
 var _cap_nodes := 512
@@ -199,16 +199,16 @@ func _ready() -> void:
 	add_child(_mmi)
 
 ## Binds the engine for the tier `tier_key` (a `View3DGate.WORKLOADS` key
-## other than "basic").
-func bind(wg: Object, readable: Callable, tier_key: String, detail := 1) -> void:
+## other than "basic") with `layers` tile layers (`View3DGate.layers_for`).
+func bind(wg: Object, readable: Callable, tier_key: String, detail: int, layers: int) -> void:
 	_wg = wg
 	_readable = readable
-	if tier_key != _tier_key or detail != _detail or _mm.mesh == null:
+	if tier_key != _tier_key or detail != _detail or layers != _cap_layers or _mm.mesh == null:
 		_tier_key = tier_key
 		_detail = detail
 		_n = detail_verts(int(View3DGate.WORKLOADS[tier_key]["n"]), detail)
 		_cap_nodes = int(View3DGate.WORKLOADS[tier_key]["instances"])
-		_cap_layers = int(View3DGate.LAYERS[tier_key])
+		_cap_layers = layers
 		_mm.instance_count = 0
 		_mm.mesh = make_patch(_n)
 		_mm.instance_count = _cap_nodes
@@ -284,7 +284,7 @@ func patch_verts() -> int:
 func node_cap() -> int:
 	return _cap_nodes
 
-## How many tile layers (texture-array slices) the tier holds resident.
+## How many tile layers (texture-array slices) the quadtree was bound with.
 func layer_cap() -> int:
 	return _cap_layers
 

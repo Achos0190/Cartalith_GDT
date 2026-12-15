@@ -1,0 +1,228 @@
+diff --git a/cartalith-native/godot-project/shell/view3d.gd b/cartalith-native/godot-project/shell/view3d.gd
+index 849f385c..8004478f 100644
+--- a/cartalith-native/godot-project/shell/view3d.gd
++++ b/cartalith-native/godot-project/shell/view3d.gd
+@@ -969,7 +969,10 @@ func _process_quad(delta: float) -> void:
+ 	_sync_fog(_quad.debug_levels)
+ 	var f_px := vh / (2.0 * tan(deg_to_rad(View3DCamera.FOV_DEG) * 0.5)) * _shot_scale
+ 	var ortho_ppc := _vcam.cell_m / maxf(_vcam.metres_per_px(vh), 1e-9) * _shot_scale if _vcam.ortho else 0.0
+-	var quad_changed: bool = _quad.update(pos, _cam.get_frustum(), f_px, ortho_ppc, _bridge)
++	## The covering chrome is looked for only while the last selection ran out of layers, and never for a screenshot,
++	## whose picture has no chrome over it.
++	var covers := _cover_volumes() if _quad.capped and not _shooting else []
++	var quad_changed: bool = _quad.update(pos, _cam.get_frustum(), f_px, ortho_ppc, _bridge, covers)
+ 	if quad_changed:
+ 		_refresh()
+ 	_redraw_marks()
+@@ -977,6 +980,80 @@ func _process_quad(delta: float) -> void:
+ 	_render_policy(quad_changed or not _quad._asked.is_empty(), [_quad.tiles_uploaded, _quad.drawn_count, _quad.debug_levels,
+ 		_quad.light_az(), _quad.relit(), _quad.exaggeration()])
+ 
++## The smallest side, in physical px, a chrome rectangle needs to matter to `_cover_rects`. A labelled judgement: a
++## top-down node is at least 181 x 136 px (a 256 x 192 tile at 0.71 px per texel), so nothing smaller can hide one; half
++## that leaves room for a tilted view's foreshortened nodes.
++const COVER_MIN_PX := 64.0
++
++## **The opaque chrome drawn over this view**, as rectangles in the SubViewport's px: the status card, and whatever the
++## shell lays over the map (on the phone its rail, sheets and bars; on the desktop and the tablet the docks sit beside
++## the map and only floating cards count). Found by what is drawn, not by name, so a new dock needs no entry here:
++## every panel above this node in drawing order whose `StyleBoxFlat` fills its rectangle at full opacity. Read live each
++## time, so a dock that opens, moves or closes counts from the next frame. It must never report ground a person can
++## see: anything it is unsure of (translucent, textured, faded, behind) is left out, which only loses a saving.
++func _cover_rects() -> Array[Rect2]:
++	var out: Array[Rect2] = []
++	var to_px := Transform2D.IDENTITY.scaled(Vector2.ONE * _phys()) * get_global_transform_with_canvas().affine_inverse()
++	var n: Node = _box
++	while n != null and not (n is Viewport) and not (n is CanvasLayer):
++		var p := n.get_parent()
++		if p == null:
++			break
++		for i in range(n.get_index() + 1, p.get_child_count()):
++			_collect_covers(p.get_child(i), to_px, Rect2(Vector2.ZERO, Vector2(_sv.size)), out)
++		n = p
++	return out
++
++## `_cover_rects`'s walk of one node drawn above the view: appends its rectangle when it is an opaque panel, otherwise
++## looks inside it. `clip` is the part of the view its clipping ancestors leave. A rounded panel is drawn in by
++## 0.3 of its largest corner radius (1 - 1/sqrt 2: the square inside the arc) and one px of edge smoothing.
++func _collect_covers(n: Node, to_px: Transform2D, clip: Rect2, out: Array[Rect2]) -> void:
++	if n is CanvasLayer:
++		if not (n as CanvasLayer).visible or (n as CanvasLayer).layer <= 0:
++			return
++	elif not (n is CanvasItem):
++		return
++	else:
++		var ci := n as CanvasItem
++		if not ci.visible or ci.z_index < 0 or ci.modulate.a < 0.999:
++			return
++		if n is Control:
++			var c := n as Control
++			var r := ((to_px * c.get_global_transform_with_canvas()) * Rect2(Vector2.ZERO, c.size)).intersection(clip)
++			if minf(r.size.x, r.size.y) < COVER_MIN_PX:
++				return
++			if (c is PanelContainer or c is Panel) and c.self_modulate.a >= 0.999:
++				var sb := c.get_theme_stylebox("panel") as StyleBoxFlat
++				if sb != null and sb.draw_center and sb.bg_color.a >= 0.999:
++					var rad := maxi(maxi(sb.corner_radius_top_left, sb.corner_radius_top_right), maxi(sb.corner_radius_bottom_left, sb.corner_radius_bottom_right))
++					out.append(r.grow(-(ceilf(0.3 * rad * _phys()) + 1.0)))
++					return
++			if c.clip_contents:
++				clip = r
++	for ch in n.get_children():
++		_collect_covers(ch, to_px, clip, out)
++
++## `_cover_rects` as view volumes for `View3DQuadtree.covered`: per rectangle, the four planes through its sides as the
++## camera sees them, in camera-relative space with their normals out, like `Camera3D.get_frustum()`'s. Built from the
++## camera's own rays, so top-down and perspective need no separate case.
++func _cover_volumes() -> Array:
++	var out := []
++	for r in _cover_rects():
++		if not r.has_area():
++			continue
++		var mid := _cam.project_ray_origin(r.get_center()) + _cam.project_ray_normal(r.get_center())
++		var pts := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
++		var planes := []
++		for i in 4:
++			var a: Vector2 = pts[i]
++			var b: Vector2 = pts[(i + 1) % 4]
++			var oa := _cam.project_ray_origin(a)
++			var na := _cam.project_ray_normal(a)
++			var pl := Plane(oa + na, _cam.project_ray_origin(b) + _cam.project_ray_normal(b), oa + 2.0 * na)
++			planes.append(-pl if pl.distance_to(mid) > 0.0 else pl)
++		out.append(planes)
++	return out
++
+ ## **Render on change, not every frame** (6T 2026-12-14, `device-6t-2026-12-14/README.md` finding 4b: the 3D view drew every
+ ## frame while still, 18 to 22 fps of GPU work on a handset for a picture that was not moving; the 2D map draws nothing
+ ## when idle). The SubViewport renders while `_render_hold` is above 0 and is `UPDATE_DISABLED` once it has run out; the
+diff --git a/cartalith-native/godot-project/shell/view3d_quadtree.gd b/cartalith-native/godot-project/shell/view3d_quadtree.gd
+index 9ccdd0c1..dec34f62 100644
+--- a/cartalith-native/godot-project/shell/view3d_quadtree.gd
++++ b/cartalith-native/godot-project/shell/view3d_quadtree.gd
+@@ -26,6 +26,11 @@ extends Node3D
+ ## construction (they are on its path from the root): that is LOD-D3's parent
+ ## fallback, carried to 3D.
+ ##
++## When the tier's layers do not cover the whole view (`capped`), the ground wholly under opaque chrome (`covers`, from
++## `view3d.gd`) is refined last, with the layers the visible ground left over (2026-12-15: a 1 684 x 1 000 view needed
++## more than Standard's 256, and about a third of it lay under the rail, the 3D card and the tool sheet, so the
++## visible ground was drawn coarser than 2D). A view that fits is selected exactly as before.
++##
+ ## The light (3D-4, §3.4): the drape is the 2D tile, already shaded by the
+ ## look's sun, so it is drawn as is while the 3D sun is the map's; a LIGHT
+ ## azimuth set in 3D relights it (`set_light_az`, the shader's header says how).
+@@ -171,6 +176,9 @@ var level_max := -1
+ ## Tiles uploaded so far, and the last frame's selection time in ms.
+ var tiles_uploaded := 0
+ var last_select_ms := 0.0
++## Whether the last selection refused a split for want of layers or nodes. `view3d.gd` looks for covering chrome only
++## then, so a view that fits its budget pays nothing and draws as it always did.
++var capped := false
+ ## Why no terrain is drawn, when none is ("" while it is drawn).
+ var reason := "no world yet"
+ ## The node-level debug view (§5): 0 off, 1 tint by level, 2 level index,
+@@ -776,12 +784,29 @@ static func outside(planes: Array, lo: Vector3, hi: Vector3) -> bool:
+ 			return true
+ 	return false
+ 
++## Whether a node's box lies wholly inside one of the view volumes `covers` (each four side planes, normals out, of one
++## opaque chrome rectangle: `view3d.gd::_cover_volumes`), so no pixel of it is on screen. The converse of `outside`: the
++## corner furthest ALONG each normal must still be behind it. Never true for a box that shows by any amount.
++static func covered(covers: Array, lo: Vector3, hi: Vector3) -> bool:
++	for planes in covers:
++		var inside := true
++		for pl in planes:
++			var p: Plane = pl
++			var c := Vector3(hi.x if p.normal.x > 0.0 else lo.x, hi.y if p.normal.y > 0.0 else lo.y, hi.z if p.normal.z > 0.0 else lo.z)
++			if p.distance_to(c) > 0.0:
++				inside = false
++				break
++		if inside:
++			return true
++	return false
++
+ ## **The per-frame step.** `cam` is `View3DCamera.position()`, `planes` the
+ ## camera's frustum in camera-relative space, `f_px` the focal length in
+ ## physical px and `ortho_ppc` the top-down px per cell (0 in perspective).
+ ## Uploads landed tiles, selects the nodes, asks for the missing ones and
+-## writes the instance buffer. True when anything drawn changed.
+-func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Object) -> bool:
++## writes the instance buffer. True when anything drawn changed. `covers` is the chrome over the view (`covered`),
++## empty when there is none or the budget does not need it; a covered node is drawn, only refined last.
++func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Object, covers: Array = []) -> bool:
+ 	_frame += 1
+ 	if not _ensure_world():
+ 		return false
+@@ -801,7 +826,23 @@ func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Ob
+ 	var pre_res := 0
+ 	var queue: Array = [Vector3i.ZERO]
+ 	var head := 0
+-	while head < queue.size():
++	## Covered nodes wait in `deferred` until every visible node has been chosen; `late` is that second pass.
++	var deferred: Array = []
++	var late := false
++	## Nodes visited or queued (each holds a layer), and layers promised to splits still waiting for their kids. Without
++	## the promise every waiting split passes the budget test alone, and together they ask for more than there is: each
++	## then held one to three kids and none could finish (2026-12-15: 256 layers resident, 179 of them drawn from).
++	var visited := 1
++	var reserved := 0
++	capped = false
++	while true:
++		if head >= queue.size():
++			if deferred.is_empty():
++				break
++			late = true
++			queue = deferred
++			deferred = []
++			head = 0
+ 		var key: Vector3i = queue[head]
+ 		head += 1
+ 		_tiles[key]["used"] = _frame
+@@ -812,6 +853,9 @@ func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Ob
+ 		var hi := Vector3(f.x + f.z - float(cam[0]), metres(r.y) - float(cam[1]), f.y + f.w - float(cam[2]))
+ 		if outside(planes, lo, hi):
+ 			continue
++		if not late and not covers.is_empty() and covered(covers, lo, hi):
++			deferred.append(key)
++			continue
+ 		var lmax := node_level_bound(key, cam, f_px, ortho_ppc)
+ 		var split := key.x < _max_level and lmax >= key.x + 0.5
+ 		var pre := key.x < _max_level and lmax >= key.x + 0.5 - PREFETCH_LEVELS
+@@ -822,11 +866,12 @@ func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Ob
+ 					kids.append(Vector3i(key.x + 1, key.y * 2 + i, key.z * 2 + j))
+ 		var all_in := not kids.is_empty()
+ 		## Whether this node may split once its four kids are resident (the two budgets below).
+-		var split_ok := split and queue.size() - head + out.size() + 4 <= _cap_nodes and queue.size() + 4 <= _cap_layers
++		var split_ok := split and queue.size() - head + out.size() + deferred.size() + 4 <= _cap_nodes and visited + reserved + 4 <= _cap_layers
++		capped = capped or (split and not split_ok)
+ 		for kk in kids:
+ 			if not _tiles.has(kk):
+ 				all_in = false
+-				want.append([key.x + 1, lmax, kk, split_ok])
++				want.append([key.x + 1, lmax, kk, split_ok, late])
+ 			elif split_ok:
+ 				## A resident kid of a node that will split when its siblings land is kept like a visited node.
+ 				## Left unmarked (before 2026-12-15) it was the LRU victim of its own sibling's landing, asked for
+@@ -848,14 +893,20 @@ func update(cam: Array, planes: Array, f_px: float, ortho_ppc: float, bridge: Ob
+ 		## 2026-11-13: 3 222 CPU-seconds in five minutes).
+ 		if split_ok and all_in:
+ 			queue.append_array(kids)
++			visited += 4
+ 		else:
+ 			out.append([key, skirt])
+-	## Coarse first, then the most wanted: missing tiles nearest a split first.
++			if split_ok:
++				reserved += 4
++	## Visible ground first, then coarse first, then the most wanted: missing tiles nearest a split first.
+ 	## Only as many as there is room for: free layers plus the tiles not read
+ 	## this frame (every visited node was marked used above), less those
+ 	## already asked for. Asking beyond that only evicts what the next frame
+ 	## asks for again.
+-	want.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and float(a[1]) > float(b[1])))
++	want.sort_custom(func(a, b):
++		if a[4] != b[4]:
++			return b[4]
++		return a[0] < b[0] or (a[0] == b[0] and float(a[1]) > float(b[1])))
+ 	## The kept tiles (every visited node and every resident kid of a node that will split) are not room. A kid that
+ 	## completes a split may take a prefetched kid's layer; a prefetch may only take a free layer or one no longer
+ 	## wanted (`room_pre`), so prefetches cannot evict one another in a loop.

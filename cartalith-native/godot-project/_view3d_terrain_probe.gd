@@ -49,9 +49,10 @@ extends Node
 ## Result line: `RESULT checks=N fail=M`. Exit 0 all held, 1 a check failed,
 ## 2 could not run.
 
-const ARGS: Array[String] = ["--out", "--force-touch", "--grid", "--seed", "--timing-only"]
+const ARGS: Array[String] = ["--out", "--force-touch", "--grid", "--seed", "--timing-only", "--density"]
 const View3DGate := preload("res://shell/view3d_gate.gd")
 const View3D := preload("res://shell/view3d.gd")
+const Util := preload("res://_view3d_probe_util.gd")
 const View3DCamera := preload("res://shell/view3d_camera.gd")
 
 var app: Node
@@ -79,6 +80,8 @@ func _parse() -> bool:
 			"--out":
 				_out = a[i + 1] if i + 1 < a.size() else ""
 				i += 1
+			"--density":
+				i += 1   ## The shell reads it (`DccShell._density`): 1700x1000 is a tablet at 1.0, a landscape phone without it.
 			"--force-touch":
 				_touch = true
 			"--grid":
@@ -220,23 +223,6 @@ func _holes(img: Image) -> int:
 			elif seen:
 				n += 1
 	return n
-
-## Waits until no first-run coach mark is on screen (the phone shows three in
-## turn, 3.6 s each), so the 2D captures of legs A and H are of the map, not of
-## a hint that happened to be up for one of them.
-func _wait_no_coach(limit_s := 30.0) -> void:
-	var marks: Array = load("res://shell/dcc_shell.gd").get_script_constant_map().get("_COACH_MARKS", [])
-	var texts: Array = marks.map(func(m): return String(m.get("text", "")))
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < limit_s * 1000.0:
-		var up := false
-		for l in app.find_children("*", "Label", true, false):
-			if (l as Label).is_visible_in_tree() and texts.has((l as Label).text):
-				up = true
-				break
-		if not up:
-			return
-		await get_tree().create_timer(0.25).timeout
 
 func _crop(img: Image, r: Rect2) -> Image:
 	var ri := Rect2i(r).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
@@ -415,8 +401,9 @@ func _park_pointer() -> void:
 		await _frames(4)
 
 func _leg_a() -> bool:
-	await _wait_no_coach()
+	await Util.wait_no_coach(self, app)
 	await _park_pointer()
+	_ok("A: the 2D map is at rest before the frame leg H compares", await Util.settle_2d(self, vp))
 	_before2d = _crop(await _shot("00_2d_before.png"), _rect2d())
 	var expect := vp.view_for_3d()
 	_mem_2d = Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
@@ -474,10 +461,11 @@ func _win_summary() -> Dictionary:
 	return {"z": w["z"], "c0": w["c0"], "r0": w["r0"], "k": w["k"], "mosaic": "%dx%d" % [w["mx"], w["my"]],
 		"tiles_built": v.terrain().tiles_built, "last_fill_ms": snappedf(v.terrain().last_fill_ms, 0.1)}
 
-## The near field: the lower-middle of the 3D frame, clear of the card.
-func _near(img: Image) -> Rect2:
-	var s := Vector2(img.get_size())
-	return Rect2(s.x * 0.25, s.y * 0.55, s.x * 0.5, s.y * 0.35)
+## The ground no chrome covers, in window pixels: where leg B reads detail and leg G puts its fingers. A fixed share of
+## the safe-inset rect, as this was until 2026-12-15, is the 3D card on the landscape phone (the same 2.201 "detail" at
+## every level, and fingers the card took).
+func _clear() -> Rect2:
+	return Util.clear_rect(vp, Util.chrome_rects(app, vp)) * get_viewport().get_final_transform()
 
 func _leg_b() -> void:
 	var peak := _highest_cell()
@@ -493,15 +481,16 @@ func _leg_b() -> void:
 		var n_tiles := 1 << z
 		_ok("B: x%d: the window is one level below 2D's, 4 tiles a side" % k, z == maxi(z2d - 1, 0) and int(v.terrain().window()["k"]) == mini(4, n_tiles),
 			"z %d, 2D z %d, k %d" % [z, z2d, int(v.terrain().window()["k"])])
-		var img := _crop(await _shot("02_x%d_drawn_z%d.png" % [k, z]), _rect3d())
-		var dd := _detail(img, _near(img))
+		var full := await _shot("02_x%d_drawn_z%d.png" % [k, z])
+		var img := _crop(full, _rect3d())
+		var near := _clear()
+		var dd := _detail(full, near)
 		var holes := _holes(img)
 		_ok("B: x%d: no hole in the drawn ground (no crack at the window's rim)" % k, holes == 0, "%d px" % holes)
 		v.terrain().debug_level_offset = -2
 		await _settle()
 		var zc := int(v.terrain().window().get("z", -1))
-		var imc := _crop(await _shot("02_x%d_coarse_z%d.png" % [k, zc]), _rect3d())
-		var dc := _detail(imc, _near(imc))
+		var dc := _detail(await _shot("02_x%d_coarse_z%d.png" % [k, zc]), near)
 		v.terrain().debug_level_offset = 0
 		await _settle()
 		print("DETAIL x%d z=%d %.3f vs z=%d %.3f (%.2fx) window %s" % [k, z, dd, zc, dc, dd / maxf(dc, 1e-6), JSON.stringify(_win_summary())])
@@ -725,8 +714,8 @@ func _tap(pos: Vector2) -> void:
 
 func _leg_g() -> void:
 	var c: View3DCamera = v.camera_state()
-	var r := _rect3d()
-	var mid := r.get_center() + Vector2(0, r.size.y * 0.1)
+	var mid := _clear().get_center()
+	print("G: input at %s, chrome-free ground %s" % [mid, _clear()])
 	_aim(_highest_cell() + Vector2(3.0, 3.0), _fit_span / 8.0, 50.0)
 	await _settle()
 	var zoom2d: float = vp._zoom
@@ -900,8 +889,9 @@ func _leg_i() -> void:
 
 func _leg_h() -> void:
 	vp.set_3d(false)
-	await _wait_no_coach()
+	await Util.wait_no_coach(self, app)
 	await _park_pointer()
+	_ok("H: 2D came to rest after leaving 3D", await Util.settle_2d(self, vp))
 	var after := _crop(await _shot("07_2d_after.png"), _rect2d())
 	var n := _diff_px(_before2d, after)
 	_ok("H: leaving 3D gives back the 2D map byte-identical", n == 0, "%d px differ" % n)

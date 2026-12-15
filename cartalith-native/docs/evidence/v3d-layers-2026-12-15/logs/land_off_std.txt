@@ -1,0 +1,23 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  44 nodes, levels 2..3, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_desktop)  8704 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 44 tiles at levels 2–3. Heights at 1.00× (1× is true scale).
+PASS  B x4: a chrome-free crop of at least 200 x 150 px  [P: (920.0, 144.0), S: (760.0, 640.0)]
+LAYERS x4 view (1684, 1000) cap 256 resident 256 needed 219 (under chrome 44) drawn 156 levels 5..6 capped true select_ms 1.61 covers [[P: (250.0, 36.12621), S: (652.0, 682.2524)], [P: (284.0, 812.0), S: (584.0, 103.0)], [P: (69.0, 1.0), S: (173.0, 949.0)], [P: (910.0, 792.0), S: (773.0, 158.0)], [P: (949.0, 28.0), S: (512.0, 79.0)]]
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 3.454 vs 2D 3.767
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..6
+FAIL  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.9785 away from ties (0.9778 raw) of 54356 px, decode linear; misses {"coarser":1207,"finer":0,"tie":40}
+PASS  B x16: a chrome-free crop of at least 200 x 150 px  [P: (920.0, 144.0), S: (760.0, 640.0)]
+LAYERS x16 view (1684, 1000) cap 256 resident 256 needed 179 (under chrome 0) drawn 116 levels 7..8 capped true select_ms 1.84 covers [[P: (250.0, 36.12621), S: (652.0, 682.2524)], [P: (284.0, 812.0), S: (584.0, 103.0)], [P: (69.0, 1.0), S: (173.0, 949.0)], [P: (910.0, 792.0), S: (773.0, 158.0)], [P: (949.0, 28.0), S: (512.0, 79.0)]]
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 3.448 vs 2D 6.684
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..8
+FAIL  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.4931 away from ties (0.4931 raw) of 54356 px, decode linear; misses {"coarser":27554,"finer":0,"tie":0}
+PASS  B x64: a chrome-free crop of at least 200 x 150 px  [P: (920.0, 144.0), S: (760.0, 640.0)]
+LAYERS x64 view (1684, 1000) cap 256 resident 256 needed 210 (under chrome 4) drawn 147 levels 9..10 capped true select_ms 1.74 covers [[P: (250.0, 36.12621), S: (652.0, 682.2524)], [P: (284.0, 812.0), S: (584.0, 103.0)], [P: (69.0, 1.0), S: (173.0, 949.0)], [P: (910.0, 792.0), S: (773.0, 158.0)], [P: (949.0, 28.0), S: (512.0, 79.0)]]
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.366 vs 2D 4.013
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..10
+FAIL  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.5322 away from ties (0.5322 raw) of 54356 px, decode linear; misses {"coarser":25428,"finer":0,"tie":0}
+RESULT checks=19 fail=4

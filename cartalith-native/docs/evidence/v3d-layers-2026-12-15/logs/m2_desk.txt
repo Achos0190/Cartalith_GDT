@@ -1,0 +1,23 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  16 nodes, levels 2..2, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_desktop)  8704 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 16 tiles at level 2. Heights at 1.00× (1× is true scale).
+PASS  K: with Full too slow the gate says Standard and has stored and read back Full's layers  tier 2 cause full_slow memory {"full":{"allocated":true,"layers":512,"ok":true,"read_back":true,"video_mem_after_mb":539.774152755737,"video_mem_before_mb":193.581010818481},"standard_desktop":{"allocated":true,"layers":256,"ok":true,"read_back":true,"video_mem_after_mb":366.462629318237,"video_mem_befor
+PASS  K: layers for standard_desktop at 0.70 million px, 512 held: true  256
+PASS  K: layers for standard_desktop at 1.68 million px, 512 held: true  512
+PASS  K: layers for standard_desktop at 1.68 million px, 512 held: false  256
+PASS  K: layers for standard_phone at 2.53 million px, 512 held: true  64
+PASS  K: layers for full at 0.12 million px, 512 held: true  512
+PASS  K: closing the docks changed what covers or bounds the view  view (950, 734) -> (1560, 734)
+PASS  K: the quadtree settles after the docks close  
+AGREE k_levels_closed.png 1.0000 of 127400 px, misses {"coarser":0,"finer":0,"tie":0}; view (1560, 734) cap 256 resident 256 needed 253
+PASS  K: the whole view is at 2D's level after the docks close  1.0000
+FAIL  K: the layers follow the view's size  256 for 1.15 million px
+AGREE k_levels_panned.png 0.9923 of 127400 px, misses {"coarser":986,"finer":0,"tie":18}; view (1560, 734) cap 256 resident 256 needed 253
+FAIL  K: the whole view is at 2D's level after a pan  0.9924
+PASS  K: re-entering 3D with the docks back gives their layers back  256, view (950, 734)
+LAYER MEMORY 256 -> 256 layers at (950, 734): 210.4 -> 210.4 MB
+RESULT checks=19 fail=2

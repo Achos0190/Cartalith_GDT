@@ -40,10 +40,11 @@ extends Node
 ## Result line: `RESULT checks=N fail=M`. Exit 0 all held, 1 a check failed,
 ## 2 could not run.
 
-const ARGS: Array[String] = ["--out", "--force-touch"]
+const ARGS: Array[String] = ["--out", "--force-touch", "--density"]
 ## The 3D-1 scripts carry no `class_name` (each user preloads them).
 const View3DGate := preload("res://shell/view3d_gate.gd")
 const View3D := preload("res://shell/view3d.gd")
+const Util := preload("res://_view3d_probe_util.gd")
 
 var app: Node
 var vp: ViewportHost
@@ -66,6 +67,8 @@ func _parse() -> bool:
 			"--out":
 				_out = a[i + 1] if i + 1 < a.size() else ""
 				i += 1
+			"--density":
+				i += 1   ## The shell reads it (`DccShell._density`): 1700x1000 is a tablet at 1.0, a landscape phone without it.
 			"--force-touch":
 				_touch = true
 			_:
@@ -202,6 +205,9 @@ func _ink(img: Image, r: Rect2) -> int:
 
 func _leg_a_and_b() -> void:
 	_ok("A: no View3D node before first entry", vp.view3d() == null and vp.get_node_or_null("View3D") == null)
+	## Both frames at rest: a first-run hint (landscape phone) or deep tiles still landing (phone) made them differ, 2026-12-15.
+	await Util.wait_no_coach(self, app)
+	_ok("A: the 2D map is at rest before 3D", await Util.settle_2d(self, vp))
 	var before := await _shot("00_2d_before.png")
 	var win := _window_popup()
 	var idx := win.get_item_index(DccMenus.ID_WIN_VIEW_3D) if win != null else -1
@@ -241,6 +247,8 @@ func _leg_a_and_b() -> void:
 	_ok("B: the card's text is on screen", _ink(img, v._status.get_global_rect()) > 50, "ink %d" % _ink(img, v._status.get_global_rect()))
 	_ok("A: the row is checked while 3D shows", win.is_item_checked(idx))
 	vp.set_3d(false)
+	await Util.wait_no_coach(self, app)
+	_ok("A: the 2D map is at rest after 3D", await Util.settle_2d(self, vp))
 	var after := await _shot("02_2d_after.png")
 	## Compared over the MAP's own rect (the viewport host), which is what
 	## "2D is unchanged" means. The whole frame is printed as information

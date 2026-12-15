@@ -48,7 +48,8 @@ const TIER_NAMES: Array[String] = ["Off", "Basic", "Standard", "Full"]
 ## an older probe is re-measured instead of trusted (§4.2: "re-runs when ... the
 ## app version changes"; this shell has no app-version string of its own, so
 ## the probe's own version plus Godot's stands in for it -- stated, not hidden).
-const PROBE_VERSION := 1
+## 2 (2026-12-15): the Standard desktop row also stores Full's layers when Full's workload was too slow (`layers_for`).
+const PROBE_VERSION := 2
 
 ## §4.1 bars, in milliseconds of frame time at the 95th percentile.
 ## 33 ms is LOD-D6's phone bar ("p99 frame <= 33 ms"); 16.7 ms is one 60 Hz
@@ -85,6 +86,10 @@ const WORKLOADS := {
 ## §3.12's layer capacity per tier, allocated and read back by step 4. Basic
 ## keeps one layer pair, so it has no memory step of its own.
 const LAYERS := {"standard_phone": 64, "standard_desktop": 256, "full": 512}
+## Tile layers the quadtree needs per million px of view to draw 2D's levels everywhere: 473 over 1 684 x 1 000 px, the
+## most of the poses measured top-down at x4, x16 and x64 (`_view3d_quadtree_probe.gd` leg B, seed 483920, 2026-12-15:
+## 381 / 473 / 393 there, 161 to 185 over the desktop's 950 x 734 and the tablet's 996 x 755).
+const LAYERS_PER_MPX := 281.0
 ## §3.12's layer geometry: a 256^2 RGBA8 colour tile, and a height tile padded
 ## by `render::tile_halo_px` (a few texels; 2 here, as in 3D-0's tiles).
 const TILE_PX := 256
@@ -186,6 +191,18 @@ static func classify(r: Dictionary) -> Dictionary:
 	if not bool((mem.get("full", {}) as Dictionary).get("ok", false)):
 		return {"tier": TIER_STANDARD, "cause": "full_memory"}
 	return {"tier": TIER_FULL, "cause": ""}
+
+## **The tile layers a quadtree of row `key` gets for a view of `view_px` pixels.** A tier row's `LAYERS`, except that the
+## desktop's Standard takes Full's when its own cannot cover the view (above about 0.91 million px: a 1600 x 900 window with
+## the docks closed, or the landscape phone form off a device, whose 3D view runs under the chrome). Before 2026-12-15 such a view
+## ran out of layers and drew coarser than 2D. `full_stored` is this device's own measurement that Full's layers can be
+## stored and read back (`run()`'s `memory.full`); without it the row stands. The phone's row never grows: its 64 layers
+## are §3.12's memory bar, not a fit to the view. Two sizes, not a sliding one, because every change reloads the tiles.
+static func layers_for(key: String, view_px: int, full_stored: bool) -> int:
+	var row := int(LAYERS[key])
+	if key != "standard_desktop" or not full_stored or view_px / 1.0e6 * LAYERS_PER_MPX <= row:
+		return row
+	return int(LAYERS["full"])
 
 ## A measured frame time as text, e.g. "48" in "48 ms per frame": rounded to a
 ## whole millisecond above 10 ms and to 0.1 ms below, since §4.3's drafts quote
@@ -621,7 +638,8 @@ func run(sv: SubViewport) -> Dictionary:
 				mem[sk] = await _memory(int(LAYERS[sk]))
 				if bool(mem[sk]["ok"]):
 					w["full"] = await _workload("full", TIER_FULL, WARM_FRAMES, TIMED_FRAMES)
-					if workload_passes(w["full"]):
+					## On the desktop also when Full is too slow: a large Standard view borrows its layers (`layers_for`).
+					if workload_passes(w["full"]) or not bool(r["phone"]):
 						mem["full"] = await _memory(int(LAYERS["full"]))
 	r["workloads"] = w
 	r["memory"] = mem

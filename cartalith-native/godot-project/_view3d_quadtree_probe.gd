@@ -37,6 +37,9 @@ extends Node
 ## - Touch here is a composition (`--force-touch`) on this OS: the tier row is
 ##   chosen by `View3DGate.phone_class(OS.get_name())`, so the phone's Standard
 ##   row (33², 64 layers) runs only on an Android device.
+## - **K. A dock moves.** The docks (the phone's sheet) are closed with the shell's own control at a top-down x16: the ground
+##   they covered or took from the view is at 2D's level once settled, and so is the view after a finger or a drag pans it;
+##   the quadtree holds `View3DGate.layers_for`'s layers for the size the view has then.
 ## - **H. Leaving 3D** gives back 2D's frame byte-identical once its parked
 ##   tiles have rebuilt.
 ##
@@ -53,10 +56,11 @@ extends Node
 ## Result line: `RESULT checks=N fail=M`. Exit 0 all held, 1 a check failed,
 ## 2 could not run.
 
-const ARGS: Array[String] = ["--out", "--force-touch", "--grid", "--seed", "--tier", "--timing-only", "--legs"]
+const ARGS: Array[String] = ["--out", "--force-touch", "--grid", "--seed", "--tier", "--timing-only", "--legs", "--density"]
 const View3DGate := preload("res://shell/view3d_gate.gd")
 const View3D := preload("res://shell/view3d.gd")
 const View3DCamera := preload("res://shell/view3d_camera.gd")
+const Util := preload("res://_view3d_probe_util.gd")
 ## Triangles per patch by tier row, literals: 2(n-1)^2 surface + 8(n-1) skirt.
 const PATCH_TRIS := {"standard_phone": 2304, "standard_desktop": 8704, "full": 33792}
 ## §3.12's GPU tile memory per row (MB, decimal), the memory bar's base.
@@ -112,6 +116,8 @@ func _parse() -> bool:
 				i += 1
 			"--timing-only":
 				_timing_only = true
+			"--density":
+				i += 1   ## The shell reads it (`DccShell._density`): 1700x1000 is a tablet at 1.0 and a landscape phone without it.
 			"--legs":
 				_legs = a[i + 1] if i + 1 < a.size() else ""
 				if _legs == "":
@@ -150,7 +156,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.6).timeout
 	app.open_project_dialog.hide()
 	await _frames(10)
-	await _wait_no_coach()
+	await Util.wait_no_coach(self, app)
 	await _park_pointer()
 	var ok := await _leg_a()
 	if ok:
@@ -163,6 +169,8 @@ func _ready() -> void:
 				await _leg_d()
 			if _run("e"):
 				await _leg_e()
+			if _run("k"):
+				await _leg_k()
 			if _run("g"):
 				await _leg_g()
 		if _run("f"):
@@ -207,20 +215,6 @@ func _rect2d() -> Rect2:
 	var ins: Dictionary = vp._safe_insets
 	return vp.get_global_rect().grow_individual(-float(ins.get("left", 0.0)), -float(ins.get("top", 0.0)),
 		-float(ins.get("right", 0.0)), -float(ins.get("bottom", 0.0))) * get_viewport().get_final_transform()
-
-func _wait_no_coach(limit_s := 30.0) -> void:
-	var marks: Array = load("res://shell/dcc_shell.gd").get_script_constant_map().get("_COACH_MARKS", [])
-	var texts: Array = marks.map(func(m): return String(m.get("text", "")))
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < limit_s * 1000.0:
-		var up := false
-		for l in app.find_children("*", "Label", true, false):
-			if (l as Label).is_visible_in_tree() and texts.has((l as Label).text):
-				up = true
-				break
-		if not up:
-			return
-		await get_tree().create_timer(0.25).timeout
 
 func _park_pointer() -> void:
 	if not _touch:
@@ -461,6 +455,38 @@ func _set_2d(cell: Vector2, zoom: float) -> void:
 		await _frames(2)
 	await _settle_2d()
 
+## The fit scale of the 950 x 734 px desktop map (950 px over 512 cells), where B6's floors were measured: B6 compares at
+## `k` times this on every form. A form's own "x64" is another ground scale (54 to 166 px per cell against 119), and F20
+## leaves 3D less of 2D's detail the closer the ground, so the floor would judge the window's shape.
+const B6_PX_PER_CELL := 950.0 / 512.0
+
+## The same chrome-free ground in 2D and in 3D, `zoom` x the 2D fit, with map cell `at` in its middle: `{two, three}` (the
+## crops), `crop` (window px), `in3d` (the same rectangle in the 3D view's px) and `expect` (`view_for_3d()`). Leaves 3D
+## showing and settled. The middle of the host is under the 3D card on the landscape phone (2026-12-15), so it is the
+## middle of the largest rectangle no chrome touches in either mode that is aimed and cropped.
+func _pair(at: Vector2, zoom: float, chrome3d: Array[Rect2], tag: String) -> Dictionary:
+	v.set_debug_levels(0)
+	vp.set_3d(false)
+	vp.overlay.visible = false
+	await _set_2d(at, zoom)
+	var f := get_viewport().get_final_transform().x.x
+	var clear := Util.clear_rect(vp, chrome3d + Util.chrome_rects(app, vp))
+	vp.move_view_to(at.x, at.y, clear.get_center() - vp.get_global_rect().position)
+	await _settle_2d()
+	var crop := Rect2(clear.position * f, clear.size * f)
+	var two := _crop(await _shot("b_2d_%s.png" % tag), crop)
+	two.save_png(_out.path_join("b_crop_2d_%s.png" % tag))
+	var expect := vp.view_for_3d()
+	vp.set_3d(true)
+	await _await_placed()
+	v.camera_state().enter_from_2d(expect["centre"], float(expect["px_per_cell"]), float(v.subviewport().size.y), false)
+	v._refresh()
+	await _settle()
+	var in3d := Rect2(crop.position - v.get_global_rect().position * f, crop.size)
+	var three := _crop(await _shot3d("b_3d_%s.png" % tag), in3d)
+	three.save_png(_out.path_join("b_crop_3d_%s.png" % tag))
+	return {"two": two, "three": three, "crop": crop, "in3d": in3d, "expect": expect}
+
 func _leg_b() -> void:
 	## On the highest ground, so the frames carry relief and colour detail
 	## (a first run centred on the land cell nearest the middle framed mostly
@@ -468,30 +494,18 @@ func _leg_b() -> void:
 	var land := _highest_cell() + Vector2(4.0, 4.0)
 	var ef9: bool = vp._ef9_enabled()
 	var prev_deep := -1
+	var chrome3d := Util.chrome_rects(app, vp)
 	for k in [4, 16, 64]:
-		v.set_debug_levels(0)
-		vp.set_3d(false)
-		vp.overlay.visible = false
-		await _set_2d(land, float(k))
-		var r2 := _rect2d()
-		var two := _crop(await _shot("b_2d_x%d.png" % k), r2)
-		var expect := vp.view_for_3d()
+		var pr := await _pair(land, float(k), chrome3d, "x%d" % k)
+		var a: Image = pr["two"]
+		var b: Image = pr["three"]
+		var crop: Rect2 = pr["crop"]
+		var expect: Dictionary = pr["expect"]
+		_ok("B x%d: a chrome-free crop of at least 200 x 150 px" % k, crop.size.x >= 200.0 and crop.size.y >= 150.0, str(crop))
 		var lam: float = vp._bridge.lod_continuous_level(float(expect["px_per_cell"]))
 		var gain: float = vp._ef9_gain if ef9 else 0.0
-		vp.set_3d(true)
-		await _await_placed()
-		var c: View3DCamera = v.camera_state()
-		c.enter_from_2d(expect["centre"], float(expect["px_per_cell"]), float(v.subviewport().size.y), false)
-		v._refresh()
-		await _settle()
-		var three_full := await _shot3d("b_3d_x%d.png" % k)
-		## The same pixels: the 3D view covers the host, so crop it by the 2D
-		## rect's offset inside the host.
-		var off := r2.position - v.get_global_rect().position * get_viewport().get_final_transform().x.x
-		var three := _crop(three_full, Rect2(off, r2.size))
-		var inner := Rect2(Vector2(two.get_size()) * 0.15, Vector2(two.get_size()) * 0.7)
-		var a := _crop(two, inner)
-		var b := _crop(three, inner)
+		print("LAYERS x%d view %s cap %d resident %d needed %d drawn %d levels %d..%d" % [k, v.subviewport().size, _q().layer_cap(),
+			_q().resident(), _layers_needed(), _q().drawn_count, _q().level_min, _q().level_max])
 		var dl := PackedFloat32Array()
 		var own := PackedFloat32Array()
 		var boost_img: Image = null
@@ -503,7 +517,7 @@ func _leg_b() -> void:
 				dl.append(d)
 				## 2D's own-level weight here: 1 means no blend partner (base map
 				## in 2D's entry band, parent tile in 3D) contributes.
-				var lf := lam + gain * _boost_at(boost_img, inner.position + Vector2(x, y) + Vector2(0.5, 0.5), r2, expect)
+				var lf := lam + gain * _boost_at(boost_img, _cell_at(crop.position + Vector2(x, y) + Vector2(0.5, 0.5), expect))
 				if smoothstep(0.0, 1.0, lf - floor(lf + 0.5) + 0.5) >= 0.999:
 					own.append(d)
 		dl.sort()
@@ -526,23 +540,15 @@ func _leg_b() -> void:
 		for d in own:
 			om += d
 		print("B1 x%d own-level pixels only (2D weight 1, no blend partner): %d px, mean %.3f, p99 %.3f" % [k, own.size(), om / maxf(own.size(), 1), own[mini(own.size() - 1, int(own.size() * 0.99))] if own.size() > 0 else -1.0])
-		var d2 := _detail(a)
-		var d3 := _detail(b)
-		if faded:
-			## The floor under F20's fade: the ground is not blank (measured 0.97, 0.70 and 0.47 of 2D's at x4, x16 and
-			## x64 on seed 483920; a labelled bar of 0.4).
-			_ok("B6 x%d: 3D detail >= 0.4 x 2D detail (F20 fade)" % k, d3 >= d2 * 0.4, "3D %.3f vs 2D %.3f" % [d3, d2])
-		else:
-			_ok("B6 x%d: 3D detail >= 2D detail at the same px per cell" % k, d3 >= d2 * 0.98, "3D %.3f vs 2D %.3f" % [d3, d2])
 		var q = _q()
 		_ok("B6 x%d: the deepest drawn level rises with the zoom" % k, q.level_max > prev_deep, "levels %d..%d" % [q.level_min, q.level_max])
 		prev_deep = q.level_max
 		## The level index per pixel: debug mode 2 writes (j + 0.5) / 16.
 		v.set_debug_levels(2)
 		await _frames(4)
-		var lv := _crop(_crop(await _shot3d(""), Rect2(off, r2.size)), inner)
+		var lv := _crop(await _shot3d("b_levels_x%d.png" % k), pr["in3d"])
 		v.set_debug_levels(0)
-		var agree := _level_agreement(lv, inner, r2, expect, lam, gain)
+		var agree := _level_agreement(lv, crop.position, expect, lam, gain)
 		## A pixel whose L is within 0.01 of a half-integer is a rounding tie
 		## between the GPU's float32 and this f64 reference (on a boost plateau,
 		## b = 1, a whole region can sit on one); it is reported, not counted.
@@ -551,7 +557,32 @@ func _leg_b() -> void:
 		_ok("B1 x%d: level index per pixel equals 2D's on >= 99.9 %% away from rounding ties" % k, fr_away >= 0.999,
 			"%.4f away from ties (%.4f raw) of %d px, decode %s; misses %s" % [fr_away, agree.x, int(agree.y), "srgb" if agree.z > 0.5 else "linear", JSON.stringify(_miss)])
 		print("B1 x%d level share away from ties %.4f" % [k, away])
+		var z6: float = k * k * B6_PX_PER_CELL / float(expect["px_per_cell"])
+		if absf(z6 / k - 1.0) > 0.01:
+			pr = await _pair(land, z6, chrome3d, "b6_x%d" % k)
+			a = pr["two"]
+			b = pr["three"]
+		var d2 := _detail(a)
+		var d3 := _detail(b)
+		if faded:
+			## The floor under F20's fade: the ground is not blank (measured 0.97, 0.70 and 0.47 of 2D's at x4, x16 and
+			## x64 on seed 483920; a labelled bar of 0.4).
+			_ok("B6 x%d: 3D detail >= 0.4 x 2D detail (F20 fade)" % k, d3 >= d2 * 0.4, "3D %.3f vs 2D %.3f" % [d3, d2])
+		else:
+			_ok("B6 x%d: 3D detail >= 2D detail at the same px per cell" % k, d3 >= d2 * 0.98, "3D %.3f vs 2D %.3f" % [d3, d2])
 	vp.overlay.visible = true
+
+## Layers the drawn set needs: the root and four kids for every split node, those outside the view included, because a split
+## waits for all four.
+func _layers_needed() -> int:
+	var q = _q()
+	var split := {}
+	for d in q.drawn:
+		var k: Vector3i = d
+		while k.x > 0:
+			k = Vector3i(k.x - 1, k.y >> 1, k.z >> 1)
+			split[k] = true
+	return 1 + 4 * split.size()
 
 ## Mirrors `lod_bridge::view3d_detail_scale` (literals 4 and 7, the smoothstep between): the factor on the 3D relief
 ## tile's zoom-detail law at pyramid level `z`. A GDScript copy because the function is not a `#[func]`.
@@ -559,19 +590,14 @@ static func _detail_scale(z: int) -> float:
 	var t := clampf((float(z) - 4.0) / 3.0, 0.0, 1.0)
 	return 1.0 - t * t * (3.0 - 2.0 * t)
 
-## The boost field at a screen point of the B1 crop (`BoostField::sample`).
-## How far the middle of the map's visible part `r2` sits from the middle of the 2D host, in window px. `view_for_3d()`'s
-## `centre` is the cell at the HOST's middle; a pixel `sp` of `r2` is `sp - r2.size / 2 + this` from it. 0 on the
-## desktop; on the tablet composition the docks' insets are not symmetric (r2 starts 243 px in and is 666 px wide in a
-## 1 684 px host), and leaving it out looked the EF-9 boost up at the wrong cells: B1 x4's 4 308 "finer" and part of its
-## "coarser" misses, 2026-12-15.
-func _r2_off(r2: Rect2) -> Vector2:
-	return r2.get_center() - vp.get_global_rect().get_center() * get_viewport().get_final_transform().x.x
+## The map cell drawn at window px `p`. `view_for_3d()`'s `centre` is the cell at the HOST's middle.
+func _cell_at(p: Vector2, expect: Dictionary) -> Vector2:
+	return expect["centre"] + (p - vp.get_global_rect().get_center() * get_viewport().get_final_transform().x.x) / float(expect["px_per_cell"])
 
-func _boost_at(img: Image, sp: Vector2, r2: Rect2, expect: Dictionary) -> float:
+## The boost field at a map cell (`BoostField::sample`).
+func _boost_at(img: Image, cell: Vector2) -> float:
 	if img == null:
 		return 0.0
-	var cell: Vector2 = expect["centre"] + (sp - r2.size * 0.5 + _r2_off(r2)) / float(expect["px_per_cell"])
 	var u := Vector2((cell.x - 0.5) / (_grid.x - 1.0), (cell.y - 0.5) / (_grid.y - 1.0))
 	var bn := img.get_width()
 	var p := u * bn - Vector2(0.5, 0.5)
@@ -587,11 +613,11 @@ func _boost_at(img: Image, sp: Vector2, r2: Rect2, expect: Dictionary) -> float:
 ## many of them sit within 0.01 level of a rounding boundary (a float tie).
 var _miss := {}
 
-## Fraction of pixels whose drawn level equals 2D's `round(L)` there:
+## Fraction of pixels of `lv` (its top left at window px `at`) whose drawn level equals 2D's `round(L)` there:
 ## `L = lam + gain * b(x)` (`continuous_lod::effective_level`), b sampled from
 ## the boost texture as `BoostField::sample`. Returns (fraction, pixels,
 ## 1 = sRGB decode).
-func _level_agreement(lv: Image, inner: Rect2, r2: Rect2, expect: Dictionary, lam: float, gain: float) -> Vector3:
+func _level_agreement(lv: Image, at: Vector2, expect: Dictionary, lam: float, gain: float) -> Vector3:
 	var boost: Image = null
 	var bn := 0
 	if gain > 0.0:
@@ -599,8 +625,6 @@ func _level_agreement(lv: Image, inner: Rect2, r2: Rect2, expect: Dictionary, la
 		if bt != null:
 			boost = bt.get_image()
 			bn = boost.get_width()
-	var ppc := float(expect["px_per_cell"])
-	var centre: Vector2 = expect["centre"]
 	var zcap: int = _q().max_level()
 	var gw := float(_grid.x)
 	var gh := float(_grid.y)
@@ -609,7 +633,7 @@ func _level_agreement(lv: Image, inner: Rect2, r2: Rect2, expect: Dictionary, la
 		var lin := (j + 0.5) / 16.0
 		tables[0].append(int(round(lin * 255.0)))
 		tables[1].append(int(round(Color(lin, lin, lin).linear_to_srgb().r * 255.0)))
-	var best := Vector3(0, 0, 0)
+	var best := Vector3(-1, 0, 0)   ## Below any share, so a run where nothing agrees reports its own pixels and misses.
 	for ti in 2:
 		var n := 0
 		var eq := 0
@@ -617,8 +641,7 @@ func _level_agreement(lv: Image, inner: Rect2, r2: Rect2, expect: Dictionary, la
 		for y in range(0, lv.get_height(), 3):
 			for x in range(0, lv.get_width(), 3):
 				## Screen px -> cell coordinate -> sample -> index space.
-				var sp := inner.position + Vector2(x, y) + Vector2(0.5, 0.5)
-				var cell := centre + (sp - r2.size * 0.5 + _r2_off(r2)) / ppc
+				var cell := _cell_at(at + Vector2(x, y) + Vector2(0.5, 0.5), expect)
 				var u := Vector2((cell.x - 0.5) / (gw - 1.0), (cell.y - 0.5) / (gh - 1.0))
 				if u.x < 0.0 or u.y < 0.0 or u.x > 1.0 or u.y > 1.0:
 					continue
@@ -891,6 +914,120 @@ func _leg_g() -> void:
 	await _settle()
 	_ok("G: the quadtree still draws after the gestures", _q().drawn_count > 0)
 
+## The share of the whole 3D view drawn at 2D's level for the camera as it stands (ties excluded, as B1), chrome or not:
+## the ground under a dock counts, because it is what shows when the dock goes.
+func _view_agreement(name: String) -> float:
+	var c: View3DCamera = v.camera_state()
+	var expect := {"centre": Vector2(c.pivot_x, c.pivot_z) / c.cell_m + Vector2(0.5, 0.5),
+		"px_per_cell": c.cell_m / c.metres_per_px(float(v.subviewport().size.y))}
+	v.set_debug_levels(2)
+	await _frames(4)
+	var lv := await _shot3d(name)
+	v.set_debug_levels(0)
+	var at: Vector2 = v.get_global_rect().position * get_viewport().get_final_transform().x.x
+	var r := _level_agreement(lv, at, expect, vp._bridge.lod_continuous_level(float(expect["px_per_cell"])), vp._ef9_gain if vp._ef9_enabled() else 0.0)
+	print("AGREE %s %.4f of %d px, misses %s; view %s cap %d resident %d needed %d" % [name, r.x, int(r.y), JSON.stringify(_miss), v.subviewport().size, _q().layer_cap(), _q().resident(), _layers_needed()])
+	return r.x * r.y / maxf(r.y - float(_miss.get("tie", 0)), 1.0)
+
+## One finger down on the middle of `c`, `up` of the window's height upward, and off, then a second for what it moves.
+func _tap_on(c: Control, up := 0.0) -> void:
+	var p := c.get_global_rect().get_center() * get_viewport().get_final_transform().x.x
+	_touch_ev(0, p, true)
+	await _frames(2)
+	for i in (10 if up > 0.0 else 0):
+		var step := Vector2(0.0, -up * DisplayServer.window_get_size().y / 10.0)
+		p += step
+		_drag_ev(0, p, step)
+		await _frames(1)
+	_touch_ev(0, p, false)
+	await get_tree().create_timer(1.0).timeout
+
+## `Window ▸` left and right dock, pressed as rows (the desktop's and the tablet's docks sit beside the map).
+func _toggle_docks() -> void:
+	for id in [DccMenus.ID_WIN_LEFT, DccMenus.ID_WIN_RIGHT]:
+		for ch in app.menu_bar_row.get_children():
+			if ch is MenuButton and _find_id((ch as MenuButton).get_popup(), id) != null:
+				_find_id((ch as MenuButton).get_popup(), id).id_pressed.emit(id)
+				break
+
+func _leg_k() -> void:
+	## A device whose Full is too slow still measures whether Full's layers can be held: that is who borrows them.
+	v.gate().debug_fail_from_tier = View3DGate.TIER_FULL
+	await v.retest()
+	v.gate().debug_fail_from_tier = -1
+	var r := DccSettings.view3d_result()
+	_ok("K: with Full too slow the gate says Standard and has stored and read back Full's layers", int(r.get("tier", -1)) == View3DGate.TIER_STANDARD
+		and bool(((r.get("memory", {}) as Dictionary).get("full", {}) as Dictionary).get("ok", false)), "tier %s cause %s memory %s" % [r.get("tier"), r.get("cause"), JSON.stringify(r.get("memory"))])
+	## Literals: 256 covers the desktop's 950 x 734, not 1 684 x 1 000; a device that could not hold 512 keeps 256; the
+	## phone's 64 and Full's 512 never move.
+	for t in [["standard_desktop", 950 * 734, true, 256], ["standard_desktop", 1684 * 1000, true, 512],
+			["standard_desktop", 1684 * 1000, false, 256], ["standard_phone", 1080 * 2340, true, 64], ["full", 400 * 300, true, 512]]:
+		_ok("K: layers for %s at %.2f million px, 512 held: %s" % [t[0], t[1] / 1e6, t[2]], View3DGate.layers_for(t[0], t[1], t[2]) == t[3], "%d" % View3DGate.layers_for(t[0], t[1], t[2]))
+	vp.set_3d(false)
+	await _set_2d(_highest_cell() + Vector2(4.0, 4.0), 16.0)
+	var expect := vp.view_for_3d()
+	vp.set_3d(true)
+	await _await_placed()
+	v.camera_state().enter_from_2d(expect["centre"], float(expect["px_per_cell"]), float(v.subviewport().size.y), false)
+	await _settle()
+	if DccTheme.is_phone():
+		## The sheet rests at its peek; dragged up by its handle it opens, its close button puts it back.
+		await _tap_on(app._phone_sheet_grab, 0.35)
+		_ok("K: the sheet opens at its handle", app.phone_detent() != "peek", app.phone_detent())
+		await _settle()
+	var before := Util.chrome_rects(app, vp)
+	var size0 := v.subviewport().size
+	await _shot("k_docks_open.png")
+	if DccTheme.is_phone():
+		for b in app._phone_tool_sheet.find_children("*", "Button", true, false):
+			if (b as Button).is_visible_in_tree() and (b as Button).accessibility_name == "Close":
+				await _tap_on(b)
+				break
+	else:
+		_toggle_docks()
+	await get_tree().create_timer(1.0).timeout
+	_ok("K: closing the docks changed what covers or bounds the view", Util.chrome_rects(app, vp) != before or v.subviewport().size != size0, "view %s -> %s" % [size0, v.subviewport().size])
+	_ok("K: the quadtree settles after the docks close", await _settle())
+	await _shot("k_docks_closed.png")
+	var a := await _view_agreement("k_levels_closed.png")
+	_ok("K: the whole view is at 2D's level after the docks close", a >= 0.999, "%.4f" % a)
+	var px := v.subviewport().size.x * v.subviewport().size.y
+	_ok("K: the layers follow the view's size", _q().layer_cap() == (512 if _tier == View3DGate.TIER_FULL or px > 911000 else 256) or View3DGate.phone_class(OS.get_name()), "%d for %.2f million px" % [_q().layer_cap(), px / 1e6])
+	var at := await _free_point()
+	if _touch:
+		_touch_ev(0, at, true)
+		for i in 10:
+			_drag_ev(0, at + Vector2(0, 12 * (i + 1)), Vector2(0, 12))
+			await get_tree().process_frame
+		_touch_ev(0, at + Vector2(0, 120), false)
+	else:
+		_mouse(at, MOUSE_BUTTON_LEFT, true)
+		for i in 10:
+			_motion(at + Vector2(0, 12 * (i + 1)), Vector2(0, 12), MOUSE_BUTTON_MASK_LEFT)
+			await get_tree().process_frame
+		_mouse(at + Vector2(0, 120), MOUSE_BUTTON_LEFT, false)
+	await _settle()
+	a = await _view_agreement("k_levels_panned.png")
+	_ok("K: the whole view is at 2D's level after a pan", a >= 0.999, "%.4f" % a)
+	if not DccTheme.is_phone():
+		## Back as they were: the larger layer set stays while 3D is open and is given back on the next entry.
+		_toggle_docks()
+		await get_tree().create_timer(1.0).timeout
+		await _settle()
+		var held := _q().layer_cap()
+		var mem := Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
+		vp.set_3d(false)
+		vp.set_3d(true)
+		await _await_placed()
+		_ok("K: re-entering 3D with the docks back gives their layers back", await _settle() and _q().layer_cap() == (512 if _tier == View3DGate.TIER_FULL else 256), "%d, view %s" % [_q().layer_cap(), v.subviewport().size])
+		## The same view either side, so the difference is the layers' own memory: §3.12's 136 MB for 256 of them, with F's
+		## 10 %. F cannot give it: by then the arrays already stand in what F calls 2D's steady state. Full keeps 512 throughout.
+		await get_tree().create_timer(1.0).timeout
+		var freed := (mem - Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / 1e6
+		print("LAYER MEMORY %d -> %d layers at %s: %.1f MB freed of %.1f" % [held, _q().layer_cap(), v.subviewport().size, freed, mem / 1e6])
+		if _tier != View3DGate.TIER_FULL:
+			_ok("K: the 256 borrowed layers cost no more than §3.12's 136 MB + 10 %", held == 512 and freed > 0.0 and freed <= 136.0 * 1.1, "%.1f MB" % freed)
+
 func _leg_f() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	OS.low_processor_usage_mode = false
@@ -926,7 +1063,8 @@ func _leg_f() -> void:
 	print("FRAME zooming (level changes) median=%.3f min=%.3f max=%.3f p95=%.3f ms tiles_uploaded=%d" % [zf["median"], zf["min"], zf["max"], zf["p95"], q.tiles_uploaded - up0])
 	_ok("F: frame bar, zooming through levels: p95 <= %.1f ms" % bar, float(zf["p95"]) <= bar, "p95 %.3f ms, %d tiles landed" % [float(zf["p95"]), q.tiles_uploaded - up0])
 	var mb := (mem3d - mem2d) / 1e6
-	var cap: float = float(TIER_MB[q.tier_key()]) * 1.1
+	## A large Standard view holds Full's layers (`View3DGate.layers_for`), so it answers to Full's figure.
+	var cap: float = float(TIER_MB["full" if q.layer_cap() == 512 else q.tier_key()]) * 1.1
 	print("MEMORY 2D steady %.1f MB, 3D steady %.1f MB, 3D above 2D %.1f MB (bar %.1f MB), layers %d" % [mem2d / 1e6, mem3d / 1e6, mb, cap, q.layer_cap()])
 	_ok("F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %", mb <= cap, "%.1f MB vs %.1f MB" % [mb, cap])
 	var peak := _highest_cell() + Vector2(4.0, 4.0)

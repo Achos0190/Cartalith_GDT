@@ -1262,6 +1262,20 @@ logs and mutants in `cartalith-native/docs/evidence/probe-health-2026-12-15/READ
   `SCRIPT ERROR` line now appends a last `FAIL N SCRIPT ERROR line(s) ...` line, and the legacy form exits 1 on a FAIL.
   `tools/script_error_drive.gd` errors on purpose: exit 1 on desktop, tablet and phone; `drive_proof.gd` still exits 0.
 
+### 3D view: enough tile layers for a large view (2026-12-15)
+
+Off-device, final runs on Godot 4.8; numbers, frames, mutants in `cartalith-native/docs/evidence/v3d-layers-2026-12-15/README.md`.
+
+- **A large Standard view no longer runs out of tile layers: fixed on the PC.** Above about 0.91 million px a Standard view borrows
+  Full's 512 layers (`View3DGate.layers_for`), only where the gate stored them on that device. Landscape phone form, 1684 x 1000:
+  share of pixels at 2D's level 0.9785 / 0.4931 / 0.5322 -> 1.0000 at x4 / x16 / x64; the desktop with its docks closed had it too
+  (0.9924 -> 1.0000). Cost 137 MB of graphics memory, for those views only; the other forms keep their 256 layers. A view that
+  grows past the limit reloads its tiles once. The 3D test runs once more on first entry (`PROBE_VERSION` 2).
+- **Not refining ground under the docks: rejected, measured** (it frees 24 to 52 of the 381 to 473 layers needed).
+- **Android's Standard stays at 64 layers**, so 3D on the Pad and 6T is still coarser than 2D (owner question).
+- **The 3D probes' standing reds were the probes'** (`_view3d_quadtree_probe` B6, `_view3d_probe` A, `_view3d_terrain_probe` H, G,
+  B): crops and touches over chrome, and frames taken before 2D settled. No limit was loosened. New quadtree leg K closes the docks.
+
 ### 3D two-finger touch, the B7 seam and the quadtree probe at the tablet size (2026-12-15)
 
 Off-device (no handset); numbers, frames, logs and mutants in

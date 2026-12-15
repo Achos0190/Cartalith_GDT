@@ -1,0 +1,23 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  26 nodes, levels 2..3, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_phone)  2304 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 26 tiles at levels 2–3. Heights at 1.00× (1× is true scale).
+PASS  B x4: a chrome-free crop of at least 200 x 150 px  [P: (0.0, 336.0), S: (432.0, 280.0)]
+LAYERS x4 view (432, 936) cap 64 resident 64 needed 61 drawn 24 levels 4..5
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 4..5
+FAIL  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.6136 away from ties (0.6129 raw) of 13536 px, decode linear; misses {"coarser":5240,"finer":0,"tie":15}
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 3.279 vs 2D 3.939
+PASS  B x16: a chrome-free crop of at least 200 x 150 px  [P: (0.0, 336.0), S: (432.0, 280.0)]
+LAYERS x16 view (432, 936) cap 64 resident 64 needed 57 drawn 10 levels 6..6
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 6..6
+FAIL  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.0000 away from ties (0.0000 raw) of 13536 px, decode linear; misses {"coarser":13536,"finer":0,"tie":0}
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.376 vs 2D 7.220
+PASS  B x64: a chrome-free crop of at least 200 x 150 px  [P: (0.0, 336.0), S: (432.0, 280.0)]
+LAYERS x64 view (432, 936) cap 64 resident 64 needed 61 drawn 9 levels 7..8
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 7..8
+FAIL  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  0.0000 away from ties (0.0000 raw) of 13536 px, decode linear; misses {"coarser":13536,"finer":0,"tie":0}
+FAIL  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 1.080 vs 2D 4.402
+RESULT checks=19 fail=4

@@ -689,6 +689,7 @@ func entered() -> void:
 		_terrain.clear("waiting for the first tile")
 	if _quad != null:
 		_quad.clear("waiting for the first tile")
+		_quad_bound = false   ## The layer count is chosen again for the view as it is now (`quad_layers`).
 	_place_pending = true
 
 # -- 3D-2: terrain and camera ---------------------------------------------------
@@ -741,6 +742,12 @@ func quad_key() -> String:
 	if tier() >= View3DGate.TIER_FULL:
 		return "full"
 	return View3DGate.standard_key(View3DGate.phone_class(OS.get_name()))
+
+## The tile layers this view needs at its size now (`View3DGate.layers_for`), with Full's only where this device's stored
+## test held them.
+func quad_layers() -> int:
+	var full: Dictionary = (result().get("memory", {}) as Dictionary).get("full", {})
+	return View3DGate.layers_for(quad_key(), _sv.size.x * _sv.size.y, bool(full.get("ok", false)))
 
 ## The node-level debug view (§5, 3D-3): 0 off, 1 tint each node by its level,
 ## 2 the per-pixel level index (the B1 probe's).
@@ -925,8 +932,11 @@ func _process_quad(delta: float) -> void:
 		## 3D-4: the remembered LIGHT azimuth, if the user ever set one; otherwise the 3D sun is the map's.
 		if DccSettings.has_view3d_light_az():
 			_quad.set_light_az(DccSettings.view3d_light_az(0.0))
-	if _quad.tier_key() != quad_key() or _quad.detail() != _detail or not _quad_bound:
-		_quad.bind(wg, _readable, quad_key(), _detail)
+	## A view that outgrows its layers (a dock closed, the window enlarged) rebinds with more and reloads its tiles; one
+	## that shrinks keeps them until 3D is entered again, so a dock opened and closed reloads nothing.
+	var layers := quad_layers()
+	if _quad.tier_key() != quad_key() or _quad.detail() != _detail or not _quad_bound or layers > _quad.layer_cap():
+		_quad.bind(wg, _readable, quad_key(), _detail, layers)
 		_quad_bound = true
 	if _terrain.window().size() > 0 or _terrain.world_known():
 		_terrain.clear("this tier draws the quadtree")

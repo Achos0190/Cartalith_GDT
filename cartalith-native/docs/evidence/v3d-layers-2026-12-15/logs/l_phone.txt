@@ -1,0 +1,65 @@
+PASS  A: the quadtree draws at the forced Standard tier  26 nodes, reason ''
+PASS  A: the map's sun was read from the engine  map azimuth 315.0
+PASS  A: with no LIGHT stored the drape is not relit  
+PASS  A: the shader's relight switch is off  
+PASS  C: x16 a still view settles and stops streaming (nothing asked, 0 tiles built over 120 frames)  settled true, asked 0, built 0
+PASS  C: x16 oblique, the sun at 135° relights the frame (mean byte step > 1)  max 145 mean 15.46
+PASS  C: x16, back to the map's sun gives the map-sun frame exactly  max 0 mean 0.000
+PASS  C: top-down x16, the opposite sun relights it  max 147 mean 23.43
+PASS  B: control -- the forced relight with the opposite sun changes the frame  mean 12.86
+PASS  B: no double shading -- the relight at the map's own sun gives the baked drape back (max <= 2, mean < 0.2)  max 1 mean 0.000
+PASS  D: coastal water (sea and lakes) is never relit  451 coastal water px, 0 changed
+PASS  D: B7 (coast) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 0.00 vs 0.00, p95 1.00 vs 1.00
+PASS  D: B7 (summit) -- the relight factor's step across node borders <= 1.5 x its step inside (median and p95)  median 6.00 vs 5.00, p95 18.00 vs 19.00
+PASS  E: the phone's card has no LIGHT row (its home is the MAP sheet)  
+PASS  R: x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+PASS  R: x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  
+PASS  R: x16 the relight at least halves the error against a re-bake at that sun  2.48 vs 9.28
+PASS  R: top_x16 the re-bake took the new sun (the quadtree's map sun reads 135)  
+PASS  R: top_x16 the relit frame was taken at the shader's relight_k (0.40), the same as the sweep's row for it  
+PASS  R: top_x16 the relight at least halves the error against a re-bake at that sun  2.50 vs 12.55
+PASS  T: unrelit static p95 <= 16.7 ms  p95 3.257
+PASS  T: relit static p95 <= 16.7 ms  p95 3.177
+PASS  M: the engine takes the stack with the hillshade hidden  
+PASS  M: the hillshade-hidden tiles reached the 3D view (positive control: albedo differs from baked)  mean 7.04
+PASS  M: restoring the stack gives the baked drape back  max 0
+PASS  F: x16 the control frame has no fog  
+PASS  F: x16 oblique, the fog is on  
+PASS  F: x16 the ground at the pivot is untouched by the fog (max byte step <= 1)  max 1
+PASS  F: x16 the far terrain moves toward the haze (distance down by >= 10 %; the sky is not counted)  66.3 -> 49.1
+PASS  F: top-down, the fog is off and the frame is byte-identical with and without it  max 0
+PASS  S: the one-sided stencil keeps the slope at tile edges (near/far deviation >= 0.98)  ratio 0.991, n 1236
+PASS  K: High is the default detail  
+PASS  K: Preferences has the 3D detail rows  3 rows
+PASS  K: detail 0 stored and the patch is 33 vertices a side  stored 0, patch 33
+PASS  K: detail 2 stored and the patch is 129 vertices a side  stored 2, patch 129
+PASS  K: detail 1 stored and the patch is 65 vertices a side  stored 1, patch 65
+PASS  K: Ultra's frame differs from Standard's (the mesh changed)  max 130 mean 2.392
+PASS  L: the engine lists its looks  ["Quality tier", "Natural Vibrant", "Antique Parchment", "Satellite relief"]
+PASS  L: look 'Natural Vibrant' selected  
+PASS  L: natural_vibrant the relight at least halves the error against a re-bake  2.48 vs 9.28
+PASS  L: natural_vibrant with the Painter rig on, modelling it brings the relight closer to the re-bake (by >= 5 %)  2.48 vs 4.37
+PASS  L: natural_vibrant_rig_off the relight at least halves the error against a re-bake  2.67 vs 12.02
+PASS  L: natural_vibrant_rig_off with the Painter rig off, the rig's model changes nothing  
+PASS  X: oblique both shots rendered at 2 x the view ((864, 1872))  1 / 6
+PASS  X: oblique the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  0.000
+PASS  X: oblique no seam on any stitch line (B3's seam ratio <= 1.5)  worst 1.057
+PASS  X: oblique the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  2.495 vs 1.313
+PASS  X: top both shots rendered at 2 x the view ((864, 1872))  1 / 6
+PASS  X: top the tiled picture is the one-pass picture (mean |dL*| <= 1.0)  0.000
+PASS  X: top no seam on any stitch line (B3's seam ratio <= 1.5)  worst 1.072
+PASS  X: top the shot gains detail over the same shot at the screen's levels (>= 1.10 x)  2.409 vs 1.066
+PASS  X: the screenshot file is a PNG at 2 x the view with an sRGB chunk   2215459 bytes, sRGB chunk at byte 37
+PASS  leg c ran to its end  
+PASS  leg b ran to its end  
+PASS  leg d ran to its end  
+PASS  leg e ran to its end  
+PASS  leg r ran to its end  
+PASS  leg t ran to its end  
+PASS  leg m ran to its end  
+PASS  leg f ran to its end  
+PASS  leg s ran to its end  
+PASS  leg k ran to its end  
+PASS  leg l ran to its end  
+PASS  leg x ran to its end  
+RESULT checks=64 fail=0

@@ -1,0 +1,23 @@
+PASS  A: the forced tier is in force  tier Standard
+PASS  A: the quadtree draws  16 nodes, levels 2..2, reason ''
+PASS  A: Basic's patch is not drawn under it  
+PASS  A: the patch is the tier's row (standard_desktop)  8704 triangles per patch
+PASS  A: 2D's LOD tiles are parked while 3D shows (§3.12)  0 live, 0 cached
+PASS  A: a 2D update while 3D shows builds no 2D tile  0 live, 0 pending
+PASS  A: the card names the tiles and levels  Standard terrain, 16 tiles at level 2. Heights at 1.00× (1× is true scale).
+PASS  B x4: a chrome-free crop of at least 200 x 150 px  [P: (370.0, 460.0), S: (944.0, 344.0)]
+LAYERS x4 view (950, 734) cap 256 resident 161 needed 161 drawn 72 levels 5..5
+PASS  B6 x4: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.589 vs 2D 2.730
+PASS  B6 x4: the deepest drawn level rises with the zoom  levels 5..5
+PASS  B1 x4: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36225 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+PASS  B x16: a chrome-free crop of at least 200 x 150 px  [P: (370.0, 460.0), S: (944.0, 344.0)]
+LAYERS x16 view (950, 734) cap 256 resident 185 needed 185 drawn 81 levels 7..7
+PASS  B6 x16: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 4.440 vs 2D 6.920
+PASS  B6 x16: the deepest drawn level rises with the zoom  levels 7..7
+PASS  B1 x16: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36225 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+PASS  B x64: a chrome-free crop of at least 200 x 150 px  [P: (370.0, 460.0), S: (944.0, 344.0)]
+LAYERS x64 view (950, 734) cap 256 resident 181 needed 181 drawn 81 levels 9..9
+PASS  B6 x64: 3D detail >= 0.4 x 2D detail (F20 fade)  3D 2.040 vs 2D 4.886
+PASS  B6 x64: the deepest drawn level rises with the zoom  levels 9..9
+PASS  B1 x64: level index per pixel equals 2D's on >= 99.9 % away from rounding ties  1.0000 away from ties (1.0000 raw) of 36225 px, decode linear; misses {"coarser":0,"finer":0,"tie":0}
+RESULT checks=19 fail=0

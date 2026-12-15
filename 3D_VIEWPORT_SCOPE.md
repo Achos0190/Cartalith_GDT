@@ -577,7 +577,7 @@ copies for picking add the height half again.
 |---|---|---|---|---|---|---|
 | Basic | one 257² mesh over a level-z world texture | 1 | 131 k | 1 + 1 | ≈ 1 MB | Research milestone 1; measured 0.13 ms in §2.4 |
 | Standard (phone) | 33² | ≤ 256 | ≤ 0.5 M | 64 | ≈ 34 MB | Fits LOD-D6's *"steady memory at most 60 MiB above the recorded steady state"* bar; 64 is a labelled judgement |
-| Standard (desktop) | 65² | ≤ 512 | ≤ 4.2 M | 256 | ≈ 136 MB | Labelled judgement; §2.4 measured 1 024 × 65² at 1.9 ms |
+| Standard (desktop) | 65² | ≤ 512 | ≤ 4.2 M | 256; 512 for a view above about 0.91 million px (`View3DGate.layers_for`, 2026-12-15) | ≈ 136 MB; ≈ 273 MB | Labelled judgement; §2.4 measured 1 024 × 65² at 1.9 ms. The second size: 281 layers per million px, measured |
 | Full | 129² | ≤ 512 | ≤ 17 M | 512 | ≈ 272 MB | Labelled judgement; §2.4 measured 33.5 M triangles at 6.0 ms |
 
 **The 2D tiles give way in 3D.** While 3D is on, 2D's LOD tiles are parked, so
