@@ -1566,9 +1566,9 @@ A test APK built from `origin/main` at `5dab3feb` (no version bump, so it still 
     both change the pattern little.
   - Not shown: whether erosion keeps these rivers. Found beside it: on cells twice as wide, 54-64 % of the big rivers at
     3 200 km leave by the same gap.
-- **Next.** CB-5's Rust does not start. The owner is asked whether the rivers should choose the gaps (study section 11.9,
-  O8; `OUTSTANDING_WORK.md`, owner questions), now with that measurement. Stage 3's fill is ready to build and waits with it. The front-tier arc
-  core (Ruling KR) is a later lane, and the wall above is in the function it changes.
+- **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
+  built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) comes first, and the wall above is in the
+  function it changes.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

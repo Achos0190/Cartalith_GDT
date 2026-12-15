@@ -666,7 +666,7 @@ it before pinning a constant on it.
   where the water goes. The next step is a question for the owner, section 11.9's O8.
 - **A fourth run tried O8's order in Python (2026-12-15): folds first, then the rivers that form.** It meets CB-5's bars,
   and pinning the trunks adds almost nothing to the pattern the folds already make: `cartalith-native/docs/evidence/causal-belts-cb5-o8-2026-12-15/README.md`.
-  **O8 is still open, and sections 11.1 and 11.7 are unchanged by it.**
+  **Adopted the same day by Ruling KS: folds first, no separate trunk stage.**
 - Rock is the bed stack cut by the surface, not paint laid on from the fold's sign.
 - Every belt quantity is in kilometres or metres. Section 11.2 lists the seven that are not, and what each becomes.
 - Milestones CB-0 to CB-9 (section 11.7). The switch stays off in the app until CB-9, so no saved world is made on
@@ -687,6 +687,10 @@ It exists today as `keep_coast`'s `raw0`. `L` is `S0` after levelling. `E` is th
 | 6 | Geology | `geology::intersect_beds`, called by `build_geology` | the beds, `fold_m`, `fill_m`, `unroof_m`, the surface | `GeologyColumn::rock_top`, `rock_sub`, `contact` | read the fold's sign; add a field to the save |
 | 7 | Dissection | engine `belt_dissect`, over `stream_power_core` with rock, pins and refresh together | `S5`, the column, the trunks, `E` | `S7`; the column re-cut at each routing refresh | raise a trunk floor; move the sea or land where `E` is zero; use a mask scaled by a percentile |
 | 8 | Volcanoes, ice, carving | existing stages | `S7` | as today, plus the volcanic overlay as a second pass over the column | level land heights again |
+
+**Amended by Ruling KS (2026-12-15): stage 4 (trunk rivers) is dropped.** Stage 3 gains the sediment fill (its item 4 below),
+stage 5 builds the folds on `S3` with sediment-floored synclines, and stage 7's erosion carves the rivers that form.
+Where the table or a later note names a trunk, a corridor weight or `S4`, read it as the design before that ruling.
 
 The table has the shape Ruling KL (2026-12-14) asks of the refactor's inventory for the whole pipeline: per stage,
 what it reads, what it writes, and whether it follows from the layer below. This is the belts' part of it. Notes on
@@ -1053,10 +1057,10 @@ frames at x1, x4 and x16 opened beside this study's real sheets, and the doc com
 | **CB-2** envelope | `margin_lines`; `envelope` in metres with each margin's summit, the crest share, culminations, tapers and the coast plunge; joins the field after normalisation, not through `compute_height`. Planet bars B10 and B11 (what BR-5 was) | 1, 3 | large | - |
 | **CB-3** levelling and height target | the remap runs on the belt-free land before the envelope; the old site is skipped; the planet unit anchor; B13a-c; section 11.6's table, first pass | 3 | medium | CB-2 |
 | **CB-4** tiers | `belt_tier` replaces `belts_on`; the front tier replaces the stamps; 800 km sheets for O1 | 3 | small to medium | CB-3 |
-| **CB-5** trunk rivers | `trunks`: outlets, catchments, courses as smoothed lines in planet km, bounded-depth floor pins, the corridor weight. No tilt, no valley sides, no tributaries, none under two cells. Judged on CB-R3a, CB-R3b, CB-R5, CB-R6 and the whole-world RMS, not on CB-R3. Reuses the parked branch's `front_km`, head picking and search. **Starts only after the revised prototype run passes (section 11.8)**; it has failed, and failed again on a drained stage 3. With the folds first it passes, but that is O8's order, not this one, so the row waits on O8 (section 11.9) | 4 | medium | CB-2; the prototype run |
-| **CB-6** structure | `structure_at`: whalebacks with staggered relay gaps (synclines drain along strike), flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8, and where CB-R3 and CB-R4 are judged** | 5 | medium to large | CB-1, CB-5 |
+| **CB-5** trunk rivers (**dropped by Ruling KS, 2026-12-15; kept as the record**) | `trunks`: outlets, catchments, courses as smoothed lines in planet km, bounded-depth floor pins, the corridor weight. No tilt, no valley sides, no tributaries, none under two cells. Judged on CB-R3a, CB-R3b, CB-R5, CB-R6 and the whole-world RMS, not on CB-R3. Reuses the parked branch's `front_km`, head picking and search. **Starts only after the revised prototype run passes (section 11.8)**; it has failed, and failed again on a drained stage 3. With the folds first it passes, but that is O8's order, not this one, so the row waits on O8 (section 11.9) | 4 | medium | CB-2; the prototype run |
+| **CB-6** structure | **First, by Ruling KS: take `fold_relief` out of the envelope, then stage 3's sediment fill and sediment-floored synclines (prototype: `causal-belts-cb5-o8-2026-12-15`); no trunks to plunge into.** `structure_at`: whalebacks with staggered relay gaps (synclines drain along strike), flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8, and where CB-R3 and CB-R4 are judged** | 5 | medium to large | CB-1, CB-4 |
 | **CB-7** geology | `intersect_beds`; the volcanic overlay as a second pass; LB-B5 and LB-B7 | 6 | medium | CB-6 |
-| **CB-8** dissection | `belt_dissect`: the rock kernel with trunks pinned and the column re-cut, which is where a trunk valley gets its shape, width and tributaries; the lift gone; the gully decision on sheets | 7 | medium to large | CB-7 |
+| **CB-8** dissection | **By Ruling KS the rivers that form are carved here: show that erosion keeps them and that they hold still between resolutions; pinned courses are the fallback.** `belt_dissect`: the rock kernel with trunks pinned and the column re-cut, which is where a trunk valley gets its shape, width and tributaries; the lift gone; the gully decision on sheets | 7 | medium to large | CB-7 |
 | **CB-9** order, bars, flip | volcanoes after dissection and the breach mask (stage 8); the tile path's entry points; every bar at every scale; section 11.6's re-baseline; owner acceptance; the switch on in `params::defaults`; STATUS, DECISIONS section 7p, `GENERATION_PARAMETERS.md` | 8 | medium | all |
 | **BR-6** | x16 detail in the tile path, reading `structure_at`, the beds' dip and the trunk vectors (B12; `LOD_DETAIL_SCOPE.md`) | - | medium | CB-9 |
 
@@ -1185,8 +1189,8 @@ to the prototype:
   - **Recommendation, not a ruling.** Keep CB-R3 and test the structural route first. If the re-run fails on 2
     of 3 seeds, this is the choice to put to the owner, with the sheets.
 
-- **O8. Should the rivers choose the gaps? (New, 2026-12-15, from CB-5's third prototype run. Still open: tried in Python
-  the same day, section 11.8's run 4, and not adopted.)** Today the
+- **O8. Should the rivers choose the gaps? Answered yes by Ruling KS (2026-12-15), as recommended below. (From CB-5's
+  third prototype run; tried in Python the same day, section 11.8's run 4.)** Today the
   trunks are placed first, by Hovius's spacing, and the folds grow round them (Ruling KK's order). Three runs have
   now shown that the folds send the water elsewhere. The option: build the folds with sediment-floored synclines,
   route the water on that surface, take the trunks from the largest rivers that form, and pin their floors as now.

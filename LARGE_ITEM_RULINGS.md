@@ -3051,3 +3051,12 @@ Asked, after CB-4's 800 km sheets, whether the mountain core should rise out of 
 - **(a) Yes, a front-tier arc core may rise above sea level** (this closes Ruling KM O1 and KQ (b)), as real island arcs do (Japan, the Aleutians). The bar is a realistic arc, so a chain of islands with gaps passes; matching the old map's unbroken land bridge is not required.
 - **(b) The washboard ridges on low plains are a defect**, fixed in CB-6 (folds).
 - **(c) Realism decides later look questions of this kind** without asking again; the owner is shown the sheets.
+
+## Ruling KS: folds first, then the rivers that form; CB-5 dropped (owner, 2026-12-15)
+
+Asked "Do you approve changing the order in your Ruling KK to folds first, then rivers, and dropping CB-5's separate main rivers?", with the prototype's sheets (`cartalith-native/docs/evidence/causal-belts-cb5-o8-2026-12-15/`), the owner answered: "Yes sure". This answers O8 (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.9) and amends Ruling KK's order:
+
+- **(a) New order:** plates, bed stack, envelope with its basins filled by sediment, folds with sediment-floored synclines, geology, then erosion, which carves the rivers that form.
+- **(b) CB-5 (separately placed trunk rivers) is dropped**, with no fixed share of older rivers. The sediment fill of Ruling KQ (a) moves into CB-6.
+- **(c) Put to the owner with the question, and binding on CB-8:** it must show that erosion keeps those rivers and that they hold still between map resolutions. The fallback is to fix their courses in place, as the prototype's pinned trunks did.
+- **(d) CB-6 must fix** the folds that read as contour lines (seeds 12345 and 31337) and the comb of parallel rivers (31337).
