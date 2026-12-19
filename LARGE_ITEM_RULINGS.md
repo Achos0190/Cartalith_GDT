@@ -3085,3 +3085,12 @@ The owner: "what is still outstanding? Because I love the new mountain range wor
 - **(a) `tect.belt_causal` is offered**, as World ▸ Tectonics ▸ "New mountain ranges (early version)" and to the assistant. It runs what is built: CB-0 to CB-4.
 - **(b) It stays off for new worlds** until CB-9 turns it on once (Ruling KM O4 stands), and off for a save without the key. Ruling KS (e) stands too: CB-6 and CB-8 still do not land with a river comb; this version has one on some flanks, and the owner is told so.
 - **(c) No promise of a stable world.** Later milestones change what the switch generates, so a world made with it on will not regenerate the same after them.
+
+## Ruling KW: four owner questions of 2026-12-19
+
+Asked the open owner questions before the refactor, the owner answered:
+
+- **(a) The export dialog's Rivers checkbox goes** ("Remove it"). With Ruling KU, rivers are never left out of a map or an export.
+- **(b) Android's 3D tile-layer memory** (`View3DGate.LAYERS["standard_phone"]`, 34 MB): "3, but instead of testing step by step we should see if we can just tie it to a percentage of available memory". Read as: decided after the refactor with 3D-7, and the budget is to be designed as a share of the device's available memory rather than a fixed figure tuned step by step.
+- **(c) The eight river diagnostics with no caller since Ruling KU are cut** ("Cut them"): `river_rank_cost`, `river_visibility_stats`, `river_realism_stats`, `river_paint_stats`, `river_straightness`, `river_deltas`, `playa_stats`, `set_river_realism_marks`.
+- **(d) Fix before CB-9:** the belt worlds that `hypsometry_kq` lifts above Ruling KM O2's span (seeds 42, 1 and 300125 at 3 200 km, 1.12-1.68 km median) are brought back inside 224-1 006 m while keeping their lakes, before the new ranges become the default.
