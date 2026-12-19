@@ -57,6 +57,15 @@ inside a refactor step). No change to `reference/` or `html/`. No rewrite of the
 | `engineering:tech-debt` / `engineering:architecture` | the inventory report and the ADR for the target crate graph |
 | `code-review` (high) | the coordinator's review of each landed step (owner opts into max/ultra only explicitly) |
 
+### 3.1 Owner-supplied Rust engineering standards (2026-12-19)
+
+The owner supplied a general Rust standards document on 2026-12-19 ("Might be worth looking into"); it was pasted in chat and is summarised here, not copied. Read against this project, most of it is already a rule here (measure first; correctness before speed; no `unsafe` to dodge the borrow checker; determinism under Rayon; cache invalidation is correctness; never claim an optimisation without evidence; smallest coherent change). Where it conflicts, **this project wins**: JS parity overrides its "prefer the mathematically better expression" spirit (§2 rules 3-4), and §5's byte-identity proof gates are stricter than its "preserve behaviour". What it adds, for R0 to take up:
+
+- **Baselines R0 should record:** the `cargo clippy --workspace --all-targets` warning count, so the refactor does not add any; `cargo deny check` (installed, `deny.toml` exists) and a RustSec advisory read (`cargo audit` is not installed).
+- **Repeatable benchmarks for the hot paths** (generation stages, `lod_worker` tile synthesis), so a refactor step can show it did not get slower; the repo has none in Criterion form today.
+- **Release profile:** `lto = "fat"`, `codegen-units = 1` today; the document suggests thin LTO as a baseline to measure against. Profile choice and PGO are measured trials, not R0 work.
+- **Data layout and allocation in hot loops** (its sections 4-5) and FFI batching at the gdext boundary (16.3) are review criteria for the R1 design, judged with measurements.
+
 ## 4. Phases
 
 **R0 Inventory (read-only).** Census every crate and the shell: modules, public items, dependencies, LOC, test counts,
