@@ -80,6 +80,15 @@ const SCREEN_PRESETS := ["Default", "Blueprint", "Ink", "Night"]
 ## view, and x1.4, the owner's reported range below the deep-zoom switch.
 const SCREEN_ZOOMS := [1.0, 1.4]
 
+## The full width, in grid cells, of this world's largest river, handed to `WorldGen::set_river_width_max_cells` before
+## the world is generated. **Why a probe fixture and not the app's default:** since RR-1 (Ruling ES) a river's drawn
+## width is `W_MAX_CELLS * sqrt(Q / Q_max)` with `W_MAX_CELLS` 1.0, so on a 1024-cell world NO drawn point is 2.4 cells
+## wide (measured 2026-12-19, seed 483920: widest point 1.000 of 32390), and `_pick_samples` -- written when
+## `channel_disc` floored every river at a wide bracket -- found 0 of 12 cells on a solid core. A solid core needs a
+## stroke at least 2.4 cells wide at the cell raster, so the probe asks for a world whose trunks are that wide; the
+## default look is the app's, judged by the Rust width tests and by section S's screen pixels. 8.0 is a labelled
+## judgement: wide enough that 12 samples exist at the default grid, narrow enough to stay a river.
+const SOLID_CORE_RIVER_W_CELLS := 8.0
 var _out := ""
 var _seed := 483920
 var _zoom_check := true
@@ -182,6 +191,10 @@ func _ready() -> void:
 	_br = _app.bridge
 	if _app.open_project_dialog != null:
 		_app.open_project_dialog.hide()
+	if not _br.world_gen.has_method("set_river_width_max_cells") or not _br.world_gen.set_river_width_max_cells(SOLID_CORE_RIVER_W_CELLS):
+		printerr("PROBE-CANNOT-RUN: this build cannot set the river width scale (set_river_width_max_cells)")
+		get_tree().quit(2)
+		return
 	_br.generate({"seed": _seed, "width_km": 1200.0, "grid_w": GRID.x, "grid_h": GRID.y,
 		"archetype": "", "villages": true, "sea_level": 0.42})
 	var spins := 0
@@ -1191,7 +1204,10 @@ func _pick_samples(rivers: Array) -> Array:
 				continue
 			seen[c] = true
 			out.append({"cell": c, "p": rp[i], "rv2": cols[i]})
-			if out.size() >= 80:
+			## 400, not 80: `_pick_samples` walks the rivers in order, so a cap of 80 filled up on the first river or two
+			## (all west of x = 200 on seed 483920 once the widest trunks are the only solid cores), and section E
+			## needs a sample at x and y above 200 to dig at (measured 2026-12-19: 80 left E red, 400 reaches it).
+			if out.size() >= 400:
 				return out
 	return out
 
@@ -1320,7 +1336,7 @@ func _zoom_tile_check(pname: String, river_img: Image, samples: Array) -> void:
 	if shot_off != null:
 		shot_off.save_png("%s/%s_z%d_off.png" % [_out, pname.to_snake_case(), int(ZOOM)])
 	## The river colour texture at THIS sample's cell -- not the preset's
-	## median over all 80 samples, which a palette that varies by order
+	## median over all samples, which a palette that varies by order
 	## (Natural Vibrant's) does not share with any one cell.
 	var base := _px(river_img, s["cell"])
 	var dt := (absf(on.x - base.x) + absf(on.y - base.y) + absf(on.z - base.z)) / 3.0

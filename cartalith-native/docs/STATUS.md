@@ -186,6 +186,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   re-measured") is fixed by Ruling JN.
 - History: `archive/STATUS_2026-11-29.md` ("River combs resolved (Ruling EV)", "Lake water balance (Ruling ET)",
   "River realism (Ruling ES)", "Zoom-dependent river drawing (Ruling EN …)").
+- **Two river probes red on main, read at their symbols (2026-12-19).** Both were the probes, not the app, and no Rust changed. `_shorestep_probe` leg I: the shader paints rivers only while the smoothing is on, so its off capture lost every river (29109 px, frames opened); leg I now holds the river painting out of all three captures and reads 0 off-band px moved at Default and Ink. `_rivstyle_probe`: RR-1's widest drawn river is 1.0 cell, so the 2.4-cell solid core it samples never existed; it now generates with `set_river_width_max_cells(8.0)` and takes up to 400 samples; sections A, B, C, E and S pass. M2 and M3 behind that gate are still red and stay in `OUTSTANDING_WORK.md`.
 
 ### Climate and ecology
 

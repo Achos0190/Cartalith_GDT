@@ -55,7 +55,10 @@ extends Node
 ##     again: every pixel outside the band is identical (the shader touches
 ##     nothing but shore pixels, so every preset's colours, the paper and the
 ##     grade are untouched), and band pixels move (positive control). Skipped
-##     -- not passed -- on a build without the material (HEAD).
+##     -- not passed -- on a build without the material (HEAD). The captures
+##     hold the river painting out (`river_on` false): the shader paints rivers only while the smoothing is on,
+##     so smoothing off alone also removes every river from the frame (29109 px away from a shoreline at
+##     Default before this was held out). Crops `<preset>_I_on.png` and `_I_off.png`.
 ##  R. fit, the river's water on vs removed (`_river_water`) with the river painted into the map
 ##     (RIM-1): no open-water pixel moves, land pixels do (positive control).
 ##     Protects `map_shore.gdshader`'s "river is composed under the water".
@@ -705,14 +708,28 @@ func _fit_legs(pname: String, z: float, visits: Array) -> void:
 		if mat == null:
 			print("SHORESTEP  I %s: SKIPPED -- no shore material on the map (a build before RV-4)" % pname)
 		else:
+			## The shader paints the rivers only while `shore_on` is true (RIM-1: `paint` needs `shore`), so
+			## switching the smoothing off also takes every river, its floodplain and its bank out of the
+			## frame -- 29109 px away from any shoreline at Default, all of them river pixels (frames looked
+			## at, 2026-12-19). That is the app's documented off state, not a leak of the shore branch, so
+			## this leg holds the painting out of all three captures (`river_on` false, restored below) and
+			## measures the shore branch alone.
+			var river_was: Variant = mat.get_shader_parameter("river_on")
+			mat.set_shader_parameter("river_on", false)
+			await _frames(3)
+			var base := await _grab_full()
 			mat.set_shader_parameter("shore_on", false)
 			await _frames(3)
 			var off := await _grab_full()
 			mat.set_shader_parameter("shore_on", _br.shore_field_texture() != null)
 			await _frames(3)
 			var on2 := await _grab_full()
-			var A := real.get_data(); var B := off.get_data(); var C := on2.get_data()
-			var W := real.get_width()
+			mat.set_shader_parameter("river_on", river_was)
+			await _frames(3)
+			base.save_png("%s/%s_I_on.png" % [_out, pname.to_snake_case()])
+			off.save_png("%s/%s_I_off.png" % [_out, pname.to_snake_case()])
+			var A := base.get_data(); var B := off.get_data(); var C := on2.get_data()
+			var W := base.get_width()
 			var out_moved := 0; var band_moved := 0; var repeat_moved := 0
 			for y in host.size.y:
 				for x in host.size.x:
