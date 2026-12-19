@@ -57,6 +57,8 @@ extends Node
 ##   --mouths FILE section M's z16 visits from an earlier run's mouths.json
 ##   --mask FILE   section M's drawn-water mask from an earlier run's
 ##                 water_mask.png (for a build without the binding)
+##   --vp WxH      the window's size (default 1600x1000, the desktop form)
+##   --force-touch, --density D   read by the shell, accepted here: the tablet and phone forms
 ##
 ## Exit status: 0 every assertion held, 1 one failed, 2 could not run.
 ## Result: an assertion with a JSON report, windowed only. Command per the header: `_rivstyle_probe.tscn -- --out DIR`;
@@ -99,6 +101,9 @@ var _mouth_only := false
 ## `--mouths FILE`: a previous run's `mouths.json`, so the z16 views and the
 ## crops of a before/after pair frame the same ground.
 var _mouth_file := ""
+## The window's size, `--vp WxH` (default the desktop form's 1600x1000); a tablet or phone form is `--vp` plus
+## `--force-touch` and, for the phone, `--density`.
+var _vp := Vector2i(1600, 1000)
 ## Section M's presets: the default look and a dark pen line (a second,
 ## far-apart river colour, so a leak is visible whatever the palette).
 const MOUTH_PRESETS := ["Default", "Ink"]
@@ -159,6 +164,12 @@ func _parse_args() -> bool:
 				_mouth_file = args[i + 1]; i += 1
 			"--mask":
 				_mask_file = args[i + 1]; i += 1
+			"--force-touch":
+				pass   ## The shell reads it (`DccShell`): a tablet or phone form is its own launch.
+			"--density":
+				i += 1   ## The shell reads it too; it must only not abort here.
+			"--vp":
+				var vp := args[i + 1].split("x"); _vp = Vector2i(int(vp[0]), int(vp[1])); i += 1
 			"--grid":
 				var p := args[i + 1].split("x"); GRID = Vector2i(int(p[0]), int(p[1])); i += 1
 			_:
@@ -182,7 +193,7 @@ func _ready() -> void:
 		return
 	get_tree().create_timer(1800.0).timeout.connect(func() -> void:
 		printerr("PROBE-CANNOT-RUN: watchdog"); get_tree().quit(2))
-	DisplayServer.window_set_size(Vector2i(1600, 1000))
+	DisplayServer.window_set_size(_vp)
 	await _frames(2)
 	_app = load("res://shell/app.tscn").instantiate()
 	add_child(_app)
@@ -428,9 +439,12 @@ func _edit_check(samples: Array) -> void:
 ##      draws as water whose four neighbours it also draws as water.
 ##      Protects: water drawn above the base view's stroke
 ##      (`map_overlay.gd::_draw_rivers`' water mask).
-##  M2. fit view, every shore end on screen: walking the stroke's end
-##      direction, the last land pixel before the first water pixel carries
-##      the stroke. Protects: the stroke reaching the shoreline pixel.
+##  M2. fit view, every shore end the map DRAWS (`river_visible_near`; the
+##      visibility rule hides most of them at the opening view): walking in
+##      from the water along the stroke's own polyline, the first land pixel
+##      or one of its eight neighbours carries the stroke. Judges at least
+##      a third of the drawn ends, a bar read off the visibility rule's own
+##      count. Protects: the stroke reaching the shoreline pixel.
 ##  M3. z16 at up to MOUTH_VISITS mouths (sea and lake): no pixel the water
 ##      changes lies where all four surrounding cell centres are water -- the
 ##      region every drawing path draws as water (`river_stroke.rs`, "River
@@ -633,8 +647,48 @@ func _shore_ends(rivers: Array) -> Array:
 				var plen := 0.0
 				for j in range(a, b - 1):
 					plen += rp[j].distance_to(rp[j + 1])
+				## `path`: the piece's render points from this end inward, until the walk has gone `WALK_BACK_CELLS` of
+				## length (or the piece ends), end first -- the polyline M2 walks.
+				var path: Array = [e]
+				var back := 0.0
+				var j2 := (b - 2) if tail else (a + 1)
+				while j2 >= a and j2 < b and back < WALK_BACK_CELLS:
+					back += rp[j2].distance_to(path[-1])
+					path.append(rp[j2])
+					j2 += -1 if tail else 1
 				out.append({"p": e, "d": d, "kind": "ocean" if kind == 1 else "lake", "w": float(w[b - 1] if tail else w[a]),
-					"tail": tail, "pts": near_pts, "len": plen})
+					"tail": tail, "pts": near_pts, "len": plen, "path": path})
+	return out
+
+
+## How far, in cells of polyline, M2 walks in from a drawn end looking for the shore pixel. **Labelled judgement**: past
+## the carry into the water (`river_stroke.rs::shore_reach` stops once a zero-width cap fits two wet cells across, about
+## sqrt(2) cells) and the one-cell band the shoreline's sub-cell position varies in, with room to spare.
+const WALK_BACK_CELLS := 6.0
+## M2: how close to the end, in cells, the shore's land pixel must lie to count. **Labelled judgement**: the end is
+## carried into the water by at most about two cells (`shore_reach`: a zero-width cap fits two wet cells across) and the
+## shoreline's sub-cell position varies in one more; two cells to spare.
+const SHORE_NEAR_CELLS := 4.0
+## M2: a pixel whose centre is within this many pixels of a texel edge is undecidable (the stroke's shader and the map's
+## `TextureRect` may round the nearest texel opposite ways). **Measured**: up to ~0.13 px (2026-09-28, in the comment
+## below); rounded up to 0.15. The old 0.25 (twice the measurement) left 11 of 103 drawn ends decidable on the tablet,
+## where a pixel spans more than a cell; the one-pixel neighbourhood the stroke is looked for in absorbs the rest.
+const EDGE_BAND_PX := 0.15
+
+
+## Points, in river space, for M2 to walk from an end inward: `e["path"]` (the stroke's polyline, end first), at most
+## `step` cells apart. **Never past the end:** a first version also walked one cell of the end's straight ray beyond it,
+## and on the phone form a lake outlet's ray ended on land beside the pond (a land pixel two pixels from where the
+## stroke meets the lake, frames opened, 2026-12-19) and was judged as the shore.
+func _walk_points(e: Dictionary, step: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var path: Array = e["path"]
+	for k in range(path.size() - 1):
+		var a0: Vector2 = path[k]; var a1: Vector2 = path[k + 1]
+		var m := maxi(1, int(ceil(a0.distance_to(a1) / step)))
+		for i in m:
+			out.append(a0.lerp(a1, float(i) / float(m)))
+	out.append(path[-1])
 	return out
 
 
@@ -710,12 +764,37 @@ func _dd(a: PackedByteArray, b: PackedByteArray, i: int) -> int:
 	return absi(a[i] - b[i]) + absi(a[i + 1] - b[i + 1]) + absi(a[i + 2] - b[i + 2])
 
 
+## Screen pixels per grid cell the way the app asks the visibility rule (`right_dock.gd::_river_px_per_cell`): the
+## contain fit of the viewport times the camera zoom.
+func _app_px_per_cell(g: Vector2i) -> float:
+	var drawn_w := minf(maxf(1.0, _vh.size.x), maxf(1.0, _vh.size.y) * float(g.x) / float(g.y))
+	return drawn_w * maxf(0.01, _vh.zoom()) / float(g.x)
+
+
+## Does the river's water change a pixel of the 3 x 3 around `c` (more than the control `ctl`)? M2's "the stroke is
+## there": a one-pixel neighbourhood, because the display meander (`river_stroke.rs`, RR-3/RR-4 detail) moves the
+## stroke a fraction of a cell off the end's straight ray, which at the opening view is about a pixel. Wider would
+## let a stroke that stops a cell or two short of the shore pass.
+func _stroke_within(a: PackedByteArray, b: PackedByteArray, w: int, c: Vector2i, ctl: int) -> bool:
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			if _dd(a, b, ((c.y + dy) * w + c.x + dx) * 3) > ctl:
+				return true
+	return false
+
+
 ## M1 and M2 at the fit view, plus the fit crops.
 func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 	_vh.reset_view()
+	## The phone's opening view is already past the deep-zoom switch (camera zoom 3.38, 3.57 px per cell, 2026-12-19:
+	## `reset_view` fits the world to the sheet-free window), where the rivers are tiles and not the stroke M1 and M2
+	## judge. Zoom out to the whole-world view (zoom 1, below the switch) so this section still means what it says.
+	if _vh.lod_active():
+		_vh.zoom_step(1.0 / _vh.zoom())
+		await _frames(6)
 	_no_labels()
 	await _frames(6)
-	_ok(not _vh.lod_active(), "M %s: fit is below the deep-zoom switch" % pname)
+	_ok(not _vh.lod_active(), "M %s: fit is below the deep-zoom switch (camera zoom %.2f, %.2f px per cell, window %s)" % [pname, _vh.zoom(), _app_px_per_cell(_br.grid_size()), str(DisplayServer.window_get_size())])
 	var ov: Control = _vh.overlay
 	var rect: Rect2 = ov.displayed_rect()
 	var g: Vector2i = _br.grid_size()
@@ -754,9 +833,9 @@ func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 	## this shell), except where something is drawn OVER the map: measured, a
 	## translucent readout chip read 174 and the river showed through it. So
 	## a pixel counts as water only where it reads the water level exactly in
-	## all three channels, as land only where it reads exactly 0, and as
-	## neither elsewhere (chrome, or an edge the screen blends): excluded from
-	## both M1 and M2 rather than guessed.
+	## all three channels, and as neither elsewhere (chrome, or an edge the
+	## screen blends): excluded from M1 rather than guessed. (M2 reads land
+	## from the mask itself, `cell_state` below: the screen's land is shaded.)
 	var hist := PackedInt32Array(); hist.resize(256)
 	for y in range(host.position.y, host.end.y, 3):
 		for x in range(host.position.x, host.end.x, 3):
@@ -769,7 +848,6 @@ func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 		var i: int = (q.y * W + q.x) * 3
 		return M[i] == v and M[i + 1] == v and M[i + 2] == v
 	var wet_px := func(q: Vector2i) -> bool: return exact.call(q, hi)
-	var dry_px := func(q: Vector2i) -> bool: return exact.call(q, 0)
 	print("RIVSTYLE  M %s fit: screen water level %d (land 0)" % [pname, hi])
 	var ctl := 0
 	for y in range(host.position.y, host.end.y):
@@ -809,53 +887,88 @@ func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 	if float(tw) > ms.x:
 		tw = int(ms.x); th = int(float(g.y) * float(tw) / float(g.x))
 	var tex_rect := Rect2((ms.x - tw) / 2.0, (ms.y - th) / 2.0, tw, th)
-	## M2: the last land pixel before the water, along each end's direction.
+	## M2: the last land pixel before the water, along the stroke's own polyline at each drawn end.
+	##
+	## **Why the polyline and not the end's straight ray** (2026-12-19): an end is carried on into the water until
+	## the centreline stands on open water (`river_stroke.rs::extend_shore_ends`), which can be more than the 1.5 cells
+	## the old straight walk started back, so 92 of 93 drawn ends began the walk already on water and had no land
+	## pixel to test (measured by counting `nodry` below); and the display meander moves the stroke off the ray.
+	## The walk starts at the end, goes in along `e["path"]` (the traced render points, the data the mesh is built
+	## from) and stops at the first land pixel: the shore pixel nearest the end.
 	var ppc: float = (_to_screen(Vector2(1, 0), xf, rect, g) - _to_screen(Vector2.ZERO, xf, rect, g)).length()
 	var tried := 0; var reached := 0; var missed: Array = []
 	var short_pieces := 0
+	## What the map draws at a viewport pixel, for the walk: 1 water, 0 land, -1 not decidable. Read from the drawn-water
+	## mask itself (`_mask_img`) through the `TextureRect`'s own fit (`tex_rect`), NOT from the screen capture above:
+	## the capture's land is shaded by whatever the map draws over it (measured 2026-12-19: values 198 down to 105 on
+	## land beside a river, never the exact 0 `dry_px` wants), so the walk found water and no land pixel at 92 of 93
+	## drawn ends. **Never a pixel within `EDGE_BAND_PX` of a texel edge** (see there): "land" there would be the map's word
+	## against the shader's. The lookup goes through the map's own transform (`inv_map`), the space `tex_rect` is in.
+	var inv_map: Transform2D = _vh.map_view.get_global_transform_with_canvas().affine_inverse()
+	var cell_state := func(px: Vector2i) -> int:
+		var rq := _to_river(px, inv_map, tex_rect, g)
+		if minf(absf(rq.x - roundf(rq.x)), absf(rq.y - roundf(rq.y))) * ppc < EDGE_BAND_PX:
+			return -1
+		var c := Vector2i(int(floor(rq.x)), int(floor(rq.y)))
+		if not Rect2i(Vector2i.ZERO, g).has_point(c):
+			return -1
+		return 1 if _mask_img.get_pixel(c.x, c.y).r > 0.5 else 0
+	## Which ends the map DRAWS at this view: the app's own rule, `river_visible_near` (RZ-6, the one a click is
+	## refused by), asked at the density the pick asks at (`right_dock.gd::_river_px_per_cell`). An end the visibility
+	## rule hides (RZ-1/RZ-2) has no stroke to reach the shore, so it is counted and not judged -- never counted as a
+	## miss or as a pass. `drawn` counts every drawn end the walk could be asked about: the bar below is read off it.
+	var vis_ppc := _app_px_per_cell(g)
+	var hidden := 0; var drawn := 0; var unjudged := 0
 	for e: Dictionary in ends:
-		var p0: Vector2 = e["p"]; var d: Vector2 = e["d"]
-		## The walk starts 1.5 cells back from the end, so a piece shorter than
-		## that (a sliver between two water crossings) has no stroke along
-		## the walk to find: counted, not judged.
+		var p0: Vector2 = e["p"]
+		if not _br.world_gen.river_visible_near(p0.x, p0.y, 0.0, vis_ppc):
+			hidden += 1
+			continue
+		drawn += 1
+		## A piece too short to hold the walk (a sliver between two water crossings) has no stroke along it to find.
 		if float(e.get("len", 99.0)) < 1.5:
 			short_pieces += 1
 			continue
-		var last_dry := Vector2i(-1, -1); var hit := false; var prev := Vector2i(-99999, -99999)
-		var s := -1.5
-		while s <= 3.0:
-			var sp := _to_screen(p0 + d * s, xf, rect, g)
+		var last_dry := Vector2i(-1, -1); var prev := Vector2i(-99999, -99999)
+		for q: Vector2 in _walk_points(e, 0.25 / maxf(ppc, 0.01)):
+			var sp := _to_screen(q, xf, rect, g)
 			var px := Vector2i(int(floor(sp.x)), int(floor(sp.y)))
-			s += 0.25 / maxf(ppc, 0.01)
 			if px == prev:
 				continue
 			prev = px
 			if not host.grow(-2).has_point(px):
-				last_dry = Vector2i(-1, -1)
 				break
-			if wet_px.call(px):
-				hit = true
-				break
-			## The last land pixel, but never one whose centre sits within a
-			## quarter pixel of a texel edge: there the stroke's shader and the
-			## map's `TextureRect` may round the nearest texel opposite ways
-			## (measured: up to ~0.13 px, so a quarter pixel is twice that --
-			## labelled judgement), and "land" would be the map's word against
-			## the shader's.
-			var rq := _to_river(px, inv, tex_rect, g)
-			var edge := minf(absf(rq.x - roundf(rq.x)), absf(rq.y - roundf(rq.y))) * ppc
-			if dry_px.call(px) and edge >= 0.25:
+			if cell_state.call(px) != 0:
+				continue
+			## The first land pixel inward of the end -- but only if it IS the shore's: within SHORE_NEAR_CELLS of
+			## the end. Every end was chosen with water at it or 0.75 cells ahead (`_shore_ends`), so the first
+			## decidable land pixel on the walk is at the shore; a farther one means the shore pixels were all
+			## undecidable (edge pixels at a low px per cell) and a stroke 5 cells inland would pass a stop-short
+			## mutant: unjudged, not a pass.
+			if q.distance_to(p0) <= SHORE_NEAR_CELLS:
 				last_dry = px
-		if not hit or last_dry.x < 0:
+			break
+		if last_dry.x < 0:
+			unjudged += 1
 			continue
 		tried += 1
-		if _dd(A, B, (last_dry.y * W + last_dry.x) * 3) > ctl:
+		if _stroke_within(A, B, W, last_dry, ctl):
 			reached += 1
 		elif missed.size() < 6:
 			missed.append([e["kind"], p0, last_dry, "tail" if e.get("tail", true) else "head", e.get("pts", [])])
-	print("RIVSTYLE  M2 %-8s fit: shore ends on screen %d, stroke on the last land pixel %d (pieces under 1.5 cells, not judged: %d), missed e.g. %s" % [pname, tried, reached, short_pieces, str(missed)])
-	_ok(tried >= 20, "M2 %s: enough shore ends on screen at fit (%d >= 20)" % [pname, tried])
-	_ok(reached == tried, "M2 %s: the stroke reaches the shoreline pixel at every end at fit (%d of %d)" % [pname, reached, tried])
+	print("RIVSTYLE  M2 %-8s fit: drawn shore ends %d, judged %d, stroke at the last land pixel %d (hidden by the visibility rule: %d; piece under 1.5 cells: %d; no shore pixel on the walk: %d), missed e.g. %s" % [pname, drawn, tried, reached, hidden, short_pieces, unjudged, str(missed)])
+	## **The bar, derived** (not a figure of this world): at least a third of the ends the app's own visibility rule says
+	## are drawn here must have been judged. It is read off `drawn`, which comes from `river_visible_near` and not from
+	## the walk, so a walk that quietly stops finding land pixels (it found one at 1 of 93 drawn ends before the walk
+	## followed the polyline and read the mask, 2026-12-19) fails it instead of passing at 0 of 0 -- the old `>= 20`
+	## was a count of the 26 ends of ALL 302 that happened to qualify. The unjudged are pieces under 1.5 cells, and ends
+	## whose walk leaves the window or finds no decidable pixel (an edge pixel, `cell_state`, or none within
+	## SHORE_NEAR_CELLS). Judged, of the drawn ends on seed 483920: 97 of 102 at 1600x1000, 72 of 103 on the tablet form
+	## (1280x800, 0.85 px per cell), 46 of 90 on the phone form (1080x2340, 1.05 px per cell): a pixel spans a cell or
+	## more there and most are edge pixels. A third leaves the phone's 51 % a margin and still fails the collapse it is
+	## here for. A third is a labelled judgement.
+	_ok(drawn > 0 and tried * 3 >= drawn, "M2 %s: at least a third of the DRAWN shore ends were judged at fit (%d of %d)" % [pname, tried, drawn])
+	_ok(reached == tried, "M2 %s: the stroke reaches the shoreline pixel at every judged end at fit (%d of %d)" % [pname, reached, tried])
 	_report["M_fit_" + pname] = {"control": ctl, "river_px": changed, "on_water": on_water, "ends": tried, "reached": reached}
 	## Crops for looking at.
 	for vi in visits.size():

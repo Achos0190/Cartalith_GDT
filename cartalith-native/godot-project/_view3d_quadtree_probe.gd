@@ -28,7 +28,7 @@ extends Node
 ## - **F. Standard's (or Full's) frame and memory bars.** Static, orbiting and
 ##   zooming through level changes, 300 frames each after warm-up, vsync off:
 ##   median, min..max, p95 (bar p95 <= 16.7 ms desktop, 33 ms phone). Video
-##   memory in 3D minus 2D's steady state at the same view <= the tier's §3.12
+##   memory in 3D minus 2D's steady state (read before 3D is first entered, `_baseline_2d`) <= the tier's §3.12
 ##   figure + 10 %.
 ## - **G. Controls with real input** (`Input.parse_input_event`): desktop wheel
 ##   and right drag; touch one-finger pan and two-finger pinch. The navpad's
@@ -158,6 +158,9 @@ func _ready() -> void:
 	await _frames(10)
 	await Util.wait_no_coach(self, app)
 	await _park_pointer()
+	## 2D's steady state is read HERE, before 3D is first entered, for leg F's memory bar (see `_baseline_2d`).
+	if _run("f"):
+		await _baseline_2d()
 	var ok := await _leg_a()
 	if ok:
 		if not _timing_only:
@@ -403,7 +406,25 @@ var _skirt_share := 0.0
 ## (mutant m8), because with low-passed geometry its visible share is
 ## about 125 pixels in 11 million on this path.
 const SKIRT_SHARE_MAX := 0.001
-var _mem_2d := 0.0
+## Video memory (bytes) with 2D at x16 and its tiles settled, read before 3D is first entered; -1.0 until `_baseline_2d` has
+## run. **Why it is read in `_ready` and not in leg F:** 3D's tile arrays stay allocated after `vp.set_3d(false)`, so a "2D
+## steady state" read in leg F (which runs after A's entry) already holds them, and F's `3D above 2D` read -15 to -5 MB on
+## every form (2026-12-19): the memory check could not fail. The old value is the "no value" the check must never read: F
+## fails when this is still -1.0 rather than comparing against it.
+var _mem_2d := -1.0
+
+## 2D at x16 about the world's centre, tiles settled, before any 3D: the baseline for leg F's `3D above 2D`.
+## **Labelled judgement:** the world's centre, not leg F's land cell (`_land_cell` reads the quadtree, which does not exist
+## yet); the deep-zoom tiles are fixed-size textures laid over the view, so their memory does not depend on the ground.
+func _baseline_2d() -> void:
+	await _set_2d(Vector2(_grid) * 0.5, 16.0)
+	await _frames(20)
+	_mem_2d = Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
+	print("MEMORY 2D baseline before 3D: %.1f MB (textures %.1f, buffers %.1f), %d tiles live, window %s" % [_mem_2d / 1e6,
+		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1e6, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1e6,
+		vp._lod_tiles.size(), str(get_viewport().get_visible_rect().size)])
+	vp._reset_view_2d()
+	await _frames(4)
 
 func _leg_a() -> bool:
 	if not await _enter():
@@ -1021,7 +1042,8 @@ func _leg_k() -> void:
 		await _await_placed()
 		_ok("K: re-entering 3D with the docks back gives their layers back", await _settle() and _q().layer_cap() == (512 if _tier == View3DGate.TIER_FULL else 256), "%d, view %s" % [_q().layer_cap(), v.subviewport().size])
 		## The same view either side, so the difference is the layers' own memory: §3.12's 136 MB for 256 of them, with F's
-		## 10 %. F cannot give it: by then the arrays already stand in what F calls 2D's steady state. Full keeps 512 throughout.
+		## 10 %. F reads 3D's whole cost against a baseline taken before 3D was entered; this reads only the borrowed layers'
+		## share, as the difference of the same view with and without them. Full keeps 512 throughout.
 		await get_tree().create_timer(1.0).timeout
 		var freed := (mem - Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / 1e6
 		print("LAYER MEMORY %d -> %d layers at %s: %.1f MB freed of %.1f" % [held, _q().layer_cap(), v.subviewport().size, freed, mem / 1e6])
@@ -1032,10 +1054,10 @@ func _leg_f() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	OS.low_processor_usage_mode = false
 	var land := _land_cell()
-	## 2D's steady state at the view the 3D one starts from (2D at x16).
+	## 2D's steady state is `_mem_2d`, read before 3D was first entered; here 2D only goes back to the view 3D starts from.
 	vp.set_3d(false)
 	await _set_2d(land, 16.0)
-	var mem2d := Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)
+	var mem2d := _mem_2d
 	var expect := vp.view_for_3d()
 	vp.set_3d(true)
 	await _await_placed()
@@ -1065,8 +1087,10 @@ func _leg_f() -> void:
 	var mb := (mem3d - mem2d) / 1e6
 	## A large Standard view holds Full's layers (`View3DGate.layers_for`), so it answers to Full's figure.
 	var cap: float = float(TIER_MB["full" if q.layer_cap() == 512 else q.tier_key()]) * 1.1
-	print("MEMORY 2D steady %.1f MB, 3D steady %.1f MB, 3D above 2D %.1f MB (bar %.1f MB), layers %d" % [mem2d / 1e6, mem3d / 1e6, mb, cap, q.layer_cap()])
-	_ok("F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %", mb <= cap, "%.1f MB vs %.1f MB" % [mb, cap])
+	print("MEMORY 2D steady %.1f MB, 3D steady %.1f MB, 3D above 2D %.1f MB (bar %.1f MB), layers %d; 3D view %s, textures %.1f, buffers %.1f MB" % [mem2d / 1e6, mem3d / 1e6, mb, cap, q.layer_cap(),
+		str(v.subviewport().size), Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1e6, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1e6])
+	_ok("F: 2D's steady state was read before 3D was entered", mem2d >= 0.0, "%.1f MB" % (mem2d / 1e6))
+	_ok("F: 3D video memory above 2D's steady state <= the tier's §3.12 figure + 10 %", mem2d >= 0.0 and mb <= cap, "%.1f MB vs %.1f MB" % [mb, cap])
 	var peak := _highest_cell() + Vector2(4.0, 4.0)
 	for k in [4, 16, 64]:
 		_aim(peak, _fit_span / k, 40.0, 30.0)
