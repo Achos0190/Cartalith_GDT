@@ -343,9 +343,12 @@ fn eval_window(segs: &[Seg], ids: &[u32], pl: Place, raster: (usize, usize), win
 pub struct RiverField {
     pub w: usize,
     pub h: usize,
+    /// Texels per cell. Read by the tests only now (`WorldGen::river_paint_stats`, which read it, was cut: Ruling KW (c)).
+    #[allow(dead_code)]
     pub scale: usize,
     /// How many straight segments the network flattened to (mouth extensions
-    /// included): the work the build binned, for `WorldGen::river_paint_stats`.
+    /// included): the work the build binned. Read by the delta tests only (same cut).
+    #[allow(dead_code)]
     pub segments: usize,
     /// `w * h * CHANNELS` half-float bit patterns, little-endian when written
     /// out for a texture.
@@ -709,11 +712,6 @@ impl PaintSource {
             out[k] = top + (bot - top) * ty;
         }
         out
-    }
-
-    /// How many straight segments the network and fans flattened to.
-    pub fn segment_count(&self) -> usize {
-        self.segs.len()
     }
 
     /// The segment ids whose bins meet the river-space rectangle

@@ -1,4 +1,4 @@
-//! **Straight river runs, measured** (owner, 2026-11-11). A diagnostic for the probe (`WorldGen::river_straightness`);
+//! **Straight river runs, measured** (owner, 2026-11-11). A diagnostic for the probe (`WorldGen::river_comb`; its `river_straightness` was cut, Ruling KW (c));
 //! nothing draws from it.
 
 /// **Straight river runs, measured** (owner, 2026-11-11: *"Investigate why sometimes we still get straight

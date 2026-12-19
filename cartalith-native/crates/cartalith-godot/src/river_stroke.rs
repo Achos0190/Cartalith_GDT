@@ -2266,83 +2266,6 @@ impl WorldGen {
     fn river_visible_near(&self, gx: f64, gy: f64, radius_cells: f64, ppc: f64) -> bool {
         self.river_geometry().is_none_or(|g| visible_near(&g, gx, gy, radius_cells, ppc as f32))
     }
-
-    /// **RZ-7 measurement: the rank sort's cost.** Rebuilds the traced network `repeats` times (`river_draws(1)`, which
-    /// ranks every run) and returns the milliseconds the `visibility_ranks` call alone took in each, then the whole
-    /// `river_draws` build in each, as `{rank_ms: [..], draws_ms: [..]}`. Wall-clock on whatever machine runs it.
-    /// Read-only. Its one caller, `_riverzoom_probe.gd`, was deleted 2026-12-15 (Ruling KU): nothing calls it now.
-    #[func]
-    fn river_rank_cost(&self, repeats: i64) -> VarDictionary {
-        let (mut rank, mut whole) = (PackedFloat32Array::new(), PackedFloat32Array::new());
-        for _ in 0..repeats.clamp(1, 20) {
-            let t = std::time::Instant::now();
-            let _ = self.river_draws(1);
-            whole.push((t.elapsed().as_secs_f64() * 1e3) as f32);
-            rank.push((crate::LAST_RANK_NS.load(std::sync::atomic::Ordering::Relaxed) as f64 / 1e6) as f32);
-        }
-        let mut d = VarDictionary::new();
-        d.set("rank_ms", &rank);
-        d.set("draws_ms", &whole);
-        d
-    }
-
-    /// **RZ-3 measurement** ([`visibility_stats`]): `{total, visible, full, gone_vs_prev, fragments}` in grid cells for the
-    /// drawn network at `ppc`, `gone_vs_prev` against `ppc_prev` (0 or less: not asked). Empty when there is no network.
-    /// Read-only. Its one caller, `_riverzoom_probe.gd`, was deleted 2026-12-15 (Ruling KU): nothing calls it now.
-    #[func]
-    fn river_visibility_stats(&self, ppc: f64, ppc_prev: f64) -> VarDictionary {
-        let mut d = VarDictionary::new();
-        if let Some(g) = self.river_geometry() {
-            let (fit, start) = scale();
-            let (t, v, f, gone, fr) = visibility_stats(&g, ppc as f32, ppc_prev as f32, fit, start);
-            d.set("fit_ppc", fit as f64);
-            d.set("start_share", start as f64);
-            d.set("total", t); d.set("visible", v); d.set("full", f); d.set("gone_vs_prev", gone); d.set("fragments", fr as i64);
-        }
-        d
-    }
-}
-
-/// **RZ-3 measurement (Ruling EN): what the visibility rule draws at `ppc`**, read from the drawn network
-/// itself, in grid cells. A segment (two neighbouring points of one piece) counts as *visible* when
-/// [`river_visibility`] of its midpoint rank is at least [`PICK_MIN_VISIBILITY`], the same half-opacity
-/// line the pick uses. Returns `(total_len, visible_len, full_len, gone_vs_prev, fragments)`:
-/// drawn length of every piece; length visible at `ppc`; length at full alpha (>= 0.99); the length
-/// visible at `ppc_prev` but NOT at `ppc` (the "no previously visible river is gone" count, 0 when
-/// `ppc_prev <= 0`); and the number of pieces whose visible
-/// part is a nonzero stretch under 3 cells while the piece is longer (the research's "isolated fragment
-/// of fewer than 3 cells" bar). Labelled proxies, measuring the law over the real geometry, never a
-/// replacement for the pixels. Reads only; an unranked run counts as fully visible, as it is drawn.
-pub fn visibility_stats(geom: &RiverGeometry, ppc: f32, ppc_prev: f32, fit: f32, start: f32) -> (f64, f64, f64, f64, usize) {
-    let (mut total, mut vis, mut full, mut gone, mut frags) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0usize);
-    for run in &geom.runs {
-        let pieces: Vec<(usize, usize)> = if run.pieces.is_empty() { vec![(0, run.pts.len())] } else { run.pieces.clone() };
-        for (a, b) in pieces {
-            let (mut plen, mut pvis) = (0.0f64, 0.0f64);
-            for k in a..b.saturating_sub(1) {
-                let (p, q) = (run.pts[k], run.pts[k + 1]);
-                let len = (((q.0 - p.0) as f64).powi(2) + ((q.1 - p.1) as f64).powi(2)).sqrt();
-                let u = if run.ranks.is_empty() { f32::NAN } else { 0.5 * (run.ranks.get(k).copied().unwrap_or(0.0) + run.ranks.get(k + 1).copied().unwrap_or(0.0)) };
-                let al = river_visibility_at(u, ppc, fit, start);
-                plen += len;
-                if al >= PICK_MIN_VISIBILITY {
-                    pvis += len;
-                }
-                if al >= 0.99 {
-                    full += len;
-                }
-                if ppc_prev > 0.0 && river_visibility_at(u, ppc_prev, fit, start) >= PICK_MIN_VISIBILITY && al < PICK_MIN_VISIBILITY {
-                    gone += len;
-                }
-            }
-            total += plen;
-            vis += pvis;
-            if pvis > 0.0 && pvis < 3.0 && plen > pvis + 1e-6 {
-                frags += 1;
-            }
-        }
-    }
-    (total, vis, full, gone, frags)
 }
 
 /// The base view's stroke over the runs `runs` as flat arrays -- the whole of
@@ -2628,149 +2551,6 @@ impl WorldGen {
         true
     }
 
-    /// **RR-3/RR-4's probe switch**: `on = false` draws the rivers with no head
-    /// fade, white water or fall (`DrawnRun::detail` empty), the "before" of
-    /// their frames. In the network's cache key. Never wired to the UI or saved.
-    #[func]
-    fn set_river_realism_marks(&self, on: bool) {
-        self.river_marks_off.set(!on);
-    }
-
-    /// **The drawn water's playa count** (diagnostic; its one caller, `_riverzoom_probe.gd --fu-frames`, was deleted 2026-12-15, Ruling KU):
-    /// `playa_cells` (the mask's set cells; the key is omitted when the mask is absent, i.e. the balance is off
-    /// or the world is a loaded save -- never a plausible 0), `lake_cells` (class 2) and `fill_len`
-    /// (`WaterBodies::fill_level`'s length). Empty with no world.
-    #[func]
-    fn playa_stats(&self) -> VarDictionary {
-        let Some(b) = self.drawn_water_bodies() else { return VarDictionary::new() };
-        let mut d = vdict! {
-            "lake_cells" => b.classification.iter().filter(|&&c| c == 2).count() as i64,
-            "fill_len" => b.fill_level.len() as i64,
-        };
-        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
-        if !b.playa.is_empty() {
-            d.set("playa_cells", b.playa.iter().filter(|&&c| c != 0).count() as i64);
-            // The densest 16 x 16 block of the mask, and its playa cell nearest the block's centre: where a probe frames the salt flat.
-            if gw > 0 && b.playa.len() == gw * gh {
-                let bw = gw.div_ceil(16);
-                let mut count = vec![0u32; bw * gh.div_ceil(16)];
-                for (i, &p) in b.playa.iter().enumerate() {
-                    if p != 0 {
-                        count[(i / gw / 16) * bw + (i % gw) / 16] += 1;
-                    }
-                }
-                if let Some((bi, &n)) = count.iter().enumerate().max_by_key(|&(_, &n)| n).filter(|&(_, &n)| n > 0) {
-                    let (cx, cy) = (((bi % bw) * 16 + 8) as f64, ((bi / bw) * 16 + 8) as f64);
-                    let best = (0..b.playa.len()).filter(|&i| b.playa[i] != 0).min_by(|&a, &c| ((a % gw) as f64 - cx).hypot((a / gw) as f64 - cy).total_cmp(&((c % gw) as f64 - cx).hypot((c / gw) as f64 - cy)));
-                    if let Some(i) = best {
-                        d.set("playa_target", Vector2::new((i % gw) as f32 + 0.5, (i / gw) as f32 + 0.5));
-                        d.set("playa_block_cells", n as i64);
-                    }
-                }
-            }
-        }
-        // The deepest above-sea lake cell (`fill_level - field`), where RR-5's tone is strongest.
-        if let Some(crate::WorldSource::Generated(ws)) = self.source.as_ref() {
-            if gw > 0 && b.fill_level.len() == gw * gh && ws.field.len() == gw * gh {
-                let deepest = (0..gw * gh).filter(|&i| b.classification[i] == 2 && f64::from(ws.field[i]) > self.sea_level).max_by(|&a, &c| (b.fill_level[a] - ws.field[a]).total_cmp(&(b.fill_level[c] - ws.field[c])));
-                if let Some(i) = deepest {
-                    d.set("lake_target", Vector2::new((i % gw) as f32 + 0.5, (i / gw) as f32 + 0.5));
-                    d.set("lake_depth_units", f64::from(b.fill_level[i] - ws.field[i]) / cartalith_civ::LAKE_DEPTH);
-                }
-            }
-        }
-        d
-    }
-
-    /// **RR-4's counts from the last network build** (diagnostic, for
-    /// `_riverzoom_probe.gd --rr` (since deleted)): `white_points` (traced points marked as
-    /// white water), `falls`, `falls_knick`, `falls_hanging`, `rock` (whether
-    /// the world had a rock column to read knickpoints from), and `w_max_cells`
-    /// (RR-1's scale in force). Builds the network if it is not cached.
-    #[func]
-    fn river_realism_stats(&self) -> VarDictionary {
-        // Building the geometry runs `river_draws`, which records the counts.
-        let _ = self.river_geometry();
-        let (w, f, k, h, rock) = self.river_rr_counts.get();
-        vdict! {
-            "white_points" => w as i64,
-            "falls" => f as i64,
-            "falls_knick" => k as i64,
-            "falls_hanging" => h as i64,
-            "rock" => rock,
-            "w_max_cells" => self.river_width_max_cells.get(),
-        }
-    }
-
-    /// Whether the painted river draws delta fans ([`Self::set_river_deltas`]);
-    /// `true` by default. This is the switch, not whether the current world
-    /// has any fan -- `river_delta_stats` answers that.
-    #[func]
-    fn river_deltas(&self) -> bool {
-        !self.river_delta_off.get()
-    }
-
-    /// **Straight river runs, measured by cause** (owner, 2026-11-11: *"Investigate why sometimes we still get
-    /// straight lines for rivers"*; `DELTA_GEOMETRY_RESEARCH.md` section 11), for a probe:
-    /// `river_straight::straight_stats` over each stage of the drawn river, so an ablation shows which stage makes a
-    /// run straight. Keys `<stage>_total`, `_straight`, `_count`, `_axis`, `_longest` (cells) for: `traced` (the
-    /// D8 cell path, `rivers_now(1)`), `traced_const` (its runs of one repeated step, the pure D8 signature, measured
-    /// with tolerance 0), `spline` (a Catmull-Rom through every traced cell, no simplification), `rdp` (the shipped
-    /// curve: `river_render_polyline`, simplification then spline, no pins), `drawn` (the drawn pieces as the
-    /// rasters stroke them) and `drawn_open` (their points visible at the opening fit view by Ruling EN's law), and
-    /// `fans` (the delta fans, when built). `min_len_cells` and `tol_cells` are the metric's (a stretch at least
-    /// that long whose points all lie within that distance of its chord). Diagnostic; nothing in the shell reads it.
-    #[func]
-    fn river_straightness(&self, min_len_cells: f64, tol_cells: f64) -> VarDictionary {
-        use crate::river_straight::{straight_stats, StraightStats};
-        let mut d = VarDictionary::new();
-        let mut put = |k: &str, s: StraightStats| {
-            d.set(format!("{k}_total").as_str(), s.total);
-            d.set(format!("{k}_straight").as_str(), s.straight);
-            d.set(format!("{k}_count").as_str(), s.count as i64);
-            d.set(format!("{k}_axis").as_str(), s.axis);
-            d.set(format!("{k}_longest").as_str(), s.longest);
-        };
-        let rivers = self.rivers_now(1);
-        let traced: Vec<&[(f64, f64)]> = rivers.iter().map(|r| r.pts.as_slice()).collect();
-        put("traced", straight_stats(traced.iter().copied(), min_len_cells, tol_cells));
-        put("traced_const", straight_stats(traced.iter().copied(), min_len_cells, 1e-9));
-        let spline: Vec<Vec<(f64, f64)>> = rivers.iter().map(|r| crate::way_render_polyline(&r.pts, &[]).0).collect();
-        put("spline", straight_stats(spline.iter().map(|v| v.as_slice()), min_len_cells, tol_cells));
-        let rdp: Vec<Vec<(f64, f64)>> = rivers.iter().map(|r| crate::river_render_polyline(&r.pts, |_| false)).collect();
-        put("rdp", straight_stats(rdp.iter().map(|v| v.as_slice()), min_len_cells, tol_cells));
-        if let Some(g) = self.river_geometry() {
-            let (fit, _) = scale();
-            let mut drawn: Vec<Vec<(f64, f64)>> = Vec::new();
-            let mut open: Vec<Vec<(f64, f64)>> = Vec::new();
-            for r in &g.runs {
-                for &(a, b) in &r.pieces {
-                    let b = b.min(r.pts.len());
-                    drawn.push(r.pts[a..b].iter().map(|p| (p.0 as f64, p.1 as f64)).collect());
-                    let mut cur: Vec<(f64, f64)> = Vec::new();
-                    for k in a..b {
-                        let u = r.ranks.get(k).copied().unwrap_or(0.0);
-                        if river_visibility(u, fit) > 0.0 {
-                            cur.push((r.pts[k].0 as f64, r.pts[k].1 as f64));
-                        } else if !cur.is_empty() {
-                            open.push(std::mem::take(&mut cur));
-                        }
-                    }
-                    if !cur.is_empty() {
-                        open.push(cur);
-                    }
-                }
-            }
-            put("drawn", straight_stats(drawn.iter().map(|v| v.as_slice()), min_len_cells, tol_cells));
-            put("drawn_open", straight_stats(open.iter().map(|v| v.as_slice()), min_len_cells, tol_cells));
-        }
-        if let Some(f) = self.river_delta_cache.borrow().as_ref().map(|c| c.1.clone()) {
-            let fans: Vec<Vec<(f64, f64)>> = f.runs.iter().map(|r| r.pts.iter().map(|p| (p.0 as f64, p.1 as f64)).collect()).collect();
-            put("fans", straight_stats(fans.iter().map(|v| v.as_slice()), min_len_cells, tol_cells));
-        }
-        d
-    }
-
     /// **Parallel river combs, measured on the drawn map** (owner, 2026-11-13: *"Still see some heavy combing"*;
     /// `DELTA_GEOMETRY_RESEARCH.md` section 14), for a probe. `river_straight::comb_stats` and `straight_stats`
     /// (stretches of at least 8 cells within 0.5 cells of their chord: the display meander moves a ruler line by
@@ -2893,8 +2673,7 @@ impl WorldGen {
     /// The last [`Self::river_delta_fans`] build, for a probe: `{built, mouths,
     /// eligible, no_discharge, fans, branches, dropped_dry, collided, splits,
     /// kind_river, kind_lobate, kind_wave, skipped, min_order,
-    /// min_discharge_frac, ms}` (`ms` is the derivation time, which
-    /// `river_paint_stats`' own `ms` excludes), plus the fans' measured shape
+    /// min_discharge_frac, ms}` (`ms` is the derivation time), plus the fans' measured shape
     /// (`river_delta::shape_of`: `shape_channels`, `sinuosity_p10/p50/p90`,
     /// `parallel_frac`, `shape_splits`, `split_angle_mean/sd`,
     /// `minor_share_mean`; a NaN statistic -- no channel or no split to
@@ -2962,27 +2741,6 @@ impl WorldGen {
     #[func]
     fn debug_set_river_paint(&self, on: bool) {
         self.river_paint_off.set(!on);
-    }
-
-    /// The last uncached river-field build, for a probe: `{built, ms, w, h,
-    /// scale, segments, bytes}`. `ms` includes fetching the drawn network when
-    /// its cache was cold. Diagnostic; nothing in the shell reads it.
-    ///
-    /// RIM-7: plus, once the tiles or an export have asked for one, the last
-    /// paint source (`WorldGen::river_paint_source`): `source_segments` (the
-    /// network and fans it indexed) and `source_ms` (its build, the colour
-    /// field included when that was not already cached). Absent -- never a
-    /// plausible 0 -- before any was built.
-    #[func]
-    fn river_paint_stats(&self) -> VarDictionary {
-        let (ms, w, h, scale, segs) = self.river_field_build.get();
-        let mut d = vdict! { "built" => self.river_field_tex.borrow().is_some(), "ms" => ms, "w" => w as i64, "h" => h as i64,
-            "scale" => scale as i64, "segments" => segs as i64, "bytes" => (w * h * crate::river_field::CHANNELS * 2) as i64 };
-        if let Some((_, src, sms)) = self.river_paint_cache.borrow().as_ref() {
-            d.set("source_segments", src.segment_count() as i64);
-            d.set("source_ms", *sms);
-        }
-        d
     }
 }
 
@@ -3602,29 +3360,6 @@ mod tests {
         assert!(visible_near(&g, 10.0, 10.0, 1.0, 0.1), "the largest river is always pickable");
         g.runs[0].ranks = Vec::new();
         assert!(visible_near(&g, 10.0, 10.0, 1.0, 0.1), "an unranked run is drawn, so it is pickable");
-    }
-
-    /// Protects: `visibility_stats` (RZ-3's measurement) over a hand-built run of 20 one-cell segments whose rank falls
-    /// linearly from 1 (head) to 0 (mouth), at the owner world's scale (fit 0.46, start 0.06) given as LITERALS so a
-    /// changed law moves a number. A segment is visible while its midpoint rank is at most 1.25 f (the band's half
-    /// opacity). At ppc 10 (f = 0.4818, threshold 0.602) 12 cells are visible; at ppc 30 (zoom 65, past Z_FULL) all 20,
-    /// at full alpha; going from ppc 30 out to 10 loses exactly the 8 head cells and going in loses none; at ppc 0.3
-    /// (f = 0.0449, threshold 0.056) only the last cell stays, one fragment under 3 cells.
-    #[test]
-    fn visibility_stats_counts_what_the_law_draws() {
-        let mut g = one_run((0..=20).map(|i| (5.0 + i as f32, 10.0)).collect(), 1.0, [0.5, 0.5, 0.5], false);
-        g.runs[0].ranks = (0..=20).map(|k| 1.0 - k as f32 / 20.0).collect();
-        let (fit, start) = (0.46, 0.06);
-        let (t, v, _f, gone, fr) = visibility_stats(&g, 10.0, 0.0, fit, start);
-        assert!((t - 20.0).abs() < 1e-4 && (v - 12.0).abs() < 1e-4 && gone == 0.0 && fr == 0, "{t} {v} {gone} {fr}");
-        let (_, v, f, _, _) = visibility_stats(&g, 30.0, 0.0, fit, start);
-        assert!((v - 20.0).abs() < 1e-4 && (f - 20.0).abs() < 1e-4, "all drawn, at full alpha, from Z_FULL: {v} {f}");
-        let (_, _, _, gone, _) = visibility_stats(&g, 10.0, 30.0, fit, start);
-        assert!((gone - 8.0).abs() < 1e-4, "zooming out loses the 8 head cells: {gone}");
-        let (_, _, _, gone, _) = visibility_stats(&g, 30.0, 10.0, fit, start);
-        assert_eq!(gone, 0.0, "zooming in loses none");
-        let (_, v, _, _, fr) = visibility_stats(&g, 0.3, 0.0, fit, start);
-        assert!((v - 1.0).abs() < 1e-4 && fr == 1, "a 1-cell stub of a 20-cell river is one fragment: {v} {fr}");
     }
 
     /// Protects: `visibility_ranks` -- length-weighted, ties sharing a rank,

@@ -172,6 +172,8 @@ func _ready() -> void:
 	_ok(o["content"].get("settlements") == true and o["content"].get("settlement_tier") == "town",
 		"settlements on at towns: %s" % o["content"])
 	_ok(o["color_space"] == "sRGB", "colour space defaults to sRGB")
+	## Ruling KW (a): there is no Rivers switch; an export always draws them (the engine default), so the dialog sends no `rivers` key.
+	_ok(not o["content"].has("rivers") and not d._layer_boxes.has("rivers"), "no Rivers switch, no rivers key sent: %s" % o["content"])
 	_ok(d.export_refusal() == "Choose where to save the image.", "no destination: '%s'" % d.export_refusal())
 	bridge.generating = true
 	_ok(d.export_refusal().contains("generation"), "while generating: '%s'" % d.export_refusal())

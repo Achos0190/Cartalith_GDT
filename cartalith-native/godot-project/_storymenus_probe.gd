@@ -495,9 +495,9 @@ func _sm3_presets() -> void:
 	fexp.popup_hide.emit()
 	## `coast` (the export's own province line, `1d00869f`) is on in both presets: the Player preset hides Journey
 	## routes only (`EXPORT_PLAYER_TIP`). This list missed it until IA-3's run of the probe (stale since that commit).
-	for preset in [["player", DccMenus.ID_EXPORT_PLAYER, {"rivers": true, "ways": true, "labels": true,
+	for preset in [["player", DccMenus.ID_EXPORT_PLAYER, {"ways": true, "labels": true,
 			"icons": true, "territory": true, "coast": true, "routes": false, "colour_paint": true}],
-			["dm", DccMenus.ID_EXPORT_DM, {"rivers": true, "ways": true, "labels": true,
+			["dm", DccMenus.ID_EXPORT_DM, {"ways": true, "labels": true,
 			"icons": true, "territory": true, "coast": true, "routes": true, "colour_paint": true}]]:
 		fexp.id_pressed.emit(int(preset[1]))
 		await _frames(4)

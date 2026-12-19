@@ -3592,8 +3592,8 @@ func _add_route_rows(sub: PopupMenu, group: String) -> void:
 		sub.set_item_tooltip(sub.item_count - 1, String(route.get("sub", "")))
 
 ## What the Player preset turns off today, on the row itself (Q4; §7 risk 7:
-## "do not relabel it safe for players"). `export_dialog.gd::LAYERS` has six
-## switches -- rivers, ways, labels, icons, territory, routes -- and of those
+## "do not relabel it safe for players"). `export_dialog.gd::LAYERS` has
+## switches for ways, labels, icons, territory, coast, routes and colour paint (no Rivers: Ruling KW (a)) -- and of those
 ## only Journey routes is a planning layer a DM would hide; nothing in the
 ## engine or the save marks a single place, label or icon "DM only"
 ## (`grep -rn dm_only` over the shell and the crates, 2026-10-17, found none).

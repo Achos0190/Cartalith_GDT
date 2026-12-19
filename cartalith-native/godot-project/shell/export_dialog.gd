@@ -130,7 +130,6 @@ const DEFAULT_TIER := "town"
 ## since the owner listed them as the export's content; `routes` (journey
 ## routes, not in AZ's list) defaults off. Labelled judgement for the defaults.
 const LAYERS := [
-	["rivers", "Rivers", true, "The vector river line, painted with the terrain."],
 	["ways", "Roads and ways", true, "The road and way network."],
 	["labels", "Labels", true, "Place names."],
 	["icons", "Icons", true, "Landmark and settlement icons."],
@@ -396,8 +395,9 @@ func _tier_index(tier_name: String) -> int:
 
 ## The live map's layer switch behind each export switch that has one (`ViewportHost.layer_visible`'s keys). The
 ## export's `icons` draws landmarks with the hand-placed icons, so it follows the Landmarks layer; `labels`,
-## `routes` and `colour_paint` have no live switch and keep what the user last set. `rivers` has none either: the
-## screen always draws them (F23), so `match_screen` ticks it.
+## `routes` and `colour_paint` have no live switch and keep what the user last set. There is no Rivers switch: an
+## export always draws them, as the screen does (Ruling KU; the checkbox went with Ruling KW (a), and a saved bag that
+## still carries a `rivers` key is skipped by `represent_restore`, which keeps only the keys that have a box).
 const SCREEN_LAYERS := {"ways": "roads", "territory": "territory", "coast": "coast", "icons": "landmarks"}
 
 ## Owner, 2026-12-08: an export opened plainly (no preset) starts from what the screen shows -- every switch with a
@@ -411,8 +411,6 @@ func match_screen() -> void:
 		if _layer_boxes.has(k):
 			(_layer_boxes[k] as CheckBox).button_pressed = bool(vp.layer_visible(SCREEN_LAYERS[k]))
 	_settle.button_pressed = bool(vp.layer_visible("settlements"))
-	if _layer_boxes.has("rivers"):
-		(_layer_boxes["rivers"] as CheckBox).button_pressed = true
 	## The tier: the smallest settlement class the screen shows (its per-class filter, `_hidden_settlement_kinds`), so
 	## the export draws the same kinds of pin; unchanged when the overlay does not say.
 	var hidden = vp.overlay.get("_hidden_settlement_kinds") if vp.get("overlay") != null else null

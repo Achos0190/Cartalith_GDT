@@ -405,7 +405,7 @@ pub fn detail_tint(rgb: [f32; 3], white: f32, lip: f32, z: f32) -> [f32; 3] {
 /// detail texture holds where no river is.
 pub const DETAIL_NONE: [f32; 3] = [0.0, 0.0, 1.0];
 
-/// RR-4's per-run counts, for the measurement harness and the probe.
+/// RR-4's per-run counts, for the measurement harness.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct ReachCounts {
     /// Traced points marked as white water (rapids or cascade).
@@ -465,7 +465,8 @@ pub(crate) struct RunRealism {
     /// Cells of arc from a TRUE head per point, for [`head_ramp`]; a run whose
     /// head meets water or another river reads far past the ramp everywhere.
     pub arc: Vec<f64>,
-    /// What was marked, for `river_realism_stats` and the harness.
+    /// What was marked, for the measurement harness.
+    #[allow(dead_code)] // Read by `tests/params_it/river_realism_measurement.rs`; the shell's diagnostic that read it was cut (Ruling KW (c)).
     pub counts: ReachCounts,
 }
 
@@ -563,7 +564,8 @@ impl<'a> NetworkInputs<'a> {
         (p.1.max(0.0) as usize).min(self.gh - 1) * self.gw + (p.0.max(0.0) as usize).min(self.gw - 1)
     }
 
-    /// Whether the knickpoints were readable on this world (a rock column).
+    /// Whether the knickpoints were readable on this world (a rock column). Read by the measurement harness only.
+    #[allow(dead_code)] // Read by `tests/params_it/river_realism_measurement.rs`; the diagnostic that read it was cut (Ruling KW (c)).
     pub(crate) fn has_rock(&self) -> bool {
         self.knick.is_some()
     }

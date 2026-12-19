@@ -448,7 +448,7 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `src/river_field.rs` | 2003 | 23 | 32 / 0 | **RIM-1: the river as water in the map's own per-pixel field** |
 | `src/river_meander.rs` | 269 | 2 | 6 / 0 | **The display meander: a bounded wander on the drawn river for close zoom** |
 | `src/river_realism.rs` | 838 | 20 | 12 / 0 | **River realism (RR, `RIVER_REALISM_SCOPE.md`; owner Ruling ES, 2026-11-12).** |
-| `src/river_straight.rs` | 303 | 2 | 3 / 0 | **Straight river runs, measured** (owner, 2026-11-11). A diagnostic for the probe (`WorldGen::river_straightness`); |
+| `src/river_straight.rs` | 303 | 2 | 3 / 0 | **Straight river runs, measured** (owner, 2026-11-11). A diagnostic for the probe (`WorldGen::river_comb`); |
 | `src/river_stroke.rs` | 4215 | 51 | 44 / 0 | RV-2 -- the drawn river stroke's geometry (`OUTSTANDING_WORK.md`, "RV-2, |
 | `src/rock_detail_bridge.rs` | 183 | 2 | 0 / 0 | **GF-6 §4.10** -- rock-styled deep-zoom detail, wired to the world |
 | `src/sample_bridge.rs` | 4365 | 37 | 38 / 6 | Per-cell field sampling and the debug-view raster palette — |

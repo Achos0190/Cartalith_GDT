@@ -178,9 +178,23 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   both of its named mutants and under a product mutant (the lake cut bypassed in `stroke_pieces`); `_bankframes`,
   `_rivcolour`, `_rivstyle`, `_shorestep` take their "water off" frame with `river_opacity` 0; `_rv3shade` takes one
   frame per target. Frames at x1, x4 and x16 on seeds 483920 and 9137 (desktop form) are identical inside the map
-  area before and after; the shell's bars differ only in timing text. Kept: the export dialog's Rivers checkbox
-  (owner to be asked), saved worlds with an old rivers flag (nothing read it). Left: eight Rust `#[func]` diagnostics
-  with no caller (`OUTSTANDING_WORK.md`).
+  area before and after; the shell's bars differ only in timing text. Kept: saved worlds with an old rivers flag (nothing read it).
+  The export dialog's Rivers checkbox and eight Rust `#[func]` diagnostics with no caller were left for the owner's
+  answer and went with Ruling KW (2026-12-19), next entry.
+- **Export always draws rivers; eight idle river diagnostics cut (Ruling KW (a) and (c), 2026-12-19).** The export
+  dialog has no Rivers checkbox (`export_dialog.gd` `LAYERS`, `match_screen`) and so sends no `content.rivers`;
+  `export_raster.rs` keeps that option, default true, for the engine's own tests and probes. A saved bag that still
+  carries a `rivers` key loads (`represent_restore` skips keys with no box), rivers drawn. Cut in `river_stroke.rs`:
+  `river_rank_cost`, `river_visibility_stats` (and `visibility_stats` with its test), `river_realism_stats`,
+  `river_paint_stats`, `river_straightness`, `river_deltas`, `playa_stats`, `set_river_realism_marks`; and what only
+  they used: `LAST_RANK_NS`, `river_rr_counts`, `river_field_build`, the paint cache's build-time term,
+  `PaintSource::segment_count`, and the `river_marks_off` switch (never settable again; its `mk` and `rr` cache-key
+  terms went too). Kept for test or probe readers, with an `allow(dead_code)` saying so: `RunRealism::counts`,
+  `NetworkInputs::has_rock`, `RiverField::scale` and `segments`. One test removed (net 1: only
+  `visibility_stats_counts_what_the_law_draws` was theirs). Checked: `_exportdialog_probe` desktop and phone, the 2048
+  PNG it exports with default options is byte-identical before and after (md5 `65237ef42dccba89206542a42726e50d`), the
+  dialog frames show no Rivers row (desktop 1600x1000 and phone 393x852), and its new check goes red when the row is
+  put back; `_storymenus_probe`'s preset leg (the Player and DM presets' switches) passes without `rivers`.
 - **Open:** basin capture and the confluence knots (`DELTA_GEOMETRY_RESEARCH.md` §14.8),
   RR milestones not built (`OUTSTANDING_WORK.md`). The shallow-pool cliff measured 2026-12-07 ("Lake balance
   re-measured") is fixed by Ruling JN.

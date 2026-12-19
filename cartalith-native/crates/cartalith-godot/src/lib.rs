@@ -17,9 +17,6 @@ use godot::classes::{IRefCounted, INode, Image, ImageTexture, Node, RefCounted};
 use godot::init::{ExtensionLibrary, InitStage, gdextension};
 use godot::prelude::*;
 
-/// RZ-7 measurement: nanoseconds the last `river_draws` spent in `river_stroke::visibility_ranks` (0 before the first).
-static LAST_RANK_NS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-
 // The adjustment stacks (ET-C1/C2) are `render::adjust`, declared inside
 // `render.rs` so that file's standalone `#[path]` test targets compile them
 // too; see that declaration's doc.
@@ -7505,11 +7502,8 @@ struct WorldGen {
     river_field_key: std::cell::RefCell<Option<String>>,
     /// The width multiplier the field was built for, clamped as the stroke
     /// law clamps it (`river_stroke::river_width_factor`), handed to the shader
-    /// so the two agree; and the last uncached build's `(ms, w, h, scale,
-    /// segments)` for `river_paint_stats`. A rendering input only.
+    /// so the two agree. A rendering input only.
     river_field_width: std::cell::Cell<f32>,
-    /// See [`Self::river_field_width`].
-    river_field_build: std::cell::Cell<(f64, usize, usize, usize, usize)>,
     /// **Probe-only switch** (`debug_set_river_paint`): when set, every
     /// appearance this object builds has `rivers_as_water` forced off, so the
     /// stroke path renders the same world for a before/after pixel comparison
@@ -7534,13 +7528,6 @@ struct WorldGen {
     /// comparison (Ruling ES item 1). A view setting, never a world field and
     /// never saved; part of the network's cache key.
     river_width_max_cells: std::cell::Cell<f64>,
-    /// **RR-3/RR-4 probe switch** (`set_river_realism_marks`): `true` draws no
-    /// head fade, white water or fall (the "before" of their frames). `false`
-    /// is the default render path; never saved; part of the network's key.
-    river_marks_off: std::cell::Cell<bool>,
-    /// What the last `river_draws` marked (RR-4 counts), for
-    /// `river_realism_stats`. Diagnostic only.
-    river_rr_counts: std::cell::Cell<(usize, usize, usize, usize, bool)>,
     /// Ruling EQ item 4: the live map view's size in pixels, the window the river visibility law's opening fit is
     /// taken in (`river_stroke::fit_ppc_in`); [`river_stroke::REF_VIEW_PX`] until the shell reports one
     /// ([`Self::set_river_view_size`]). A view setting: never saved.
@@ -7569,9 +7556,8 @@ struct WorldGen {
     /// (`river_detail_texture`), built by `build_color_texture` beside the river field.
     river_detail_tex: std::cell::RefCell<Option<Gd<ImageTexture>>>,
     /// **RIM-7**: [`Self::river_paint_source`]'s cache: the key (as the colour
-    /// field's), the source, and the milliseconds its last build took
-    /// (`river_paint_stats`' `source_ms`). A rendering input only.
-    river_paint_cache: std::cell::RefCell<Option<(String, std::sync::Arc<river_field::PaintSource>, f64)>>,
+    /// field's) and the source. A rendering input only.
+    river_paint_cache: std::cell::RefCell<Option<(String, std::sync::Arc<river_field::PaintSource>)>>,
     /// The last colour field's `(covered pixels, allocated bytes)`, for
     /// `river_field_stats` (a probe's memory reading).
     river_field_stats: std::cell::Cell<(usize, usize)>,
@@ -8432,8 +8418,6 @@ impl IRefCounted for WorldGen {
             river_delta_off: std::cell::Cell::new(false),
             river_meander_off: std::cell::Cell::new(false),
             river_width_max_cells: std::cell::Cell::new(river_realism::W_MAX_CELLS),
-            river_marks_off: std::cell::Cell::new(false),
-            river_rr_counts: std::cell::Cell::new((0, 0, 0, 0, false)),
             river_view_px: std::cell::Cell::new(river_stroke::REF_VIEW_PX),
             rock_lod_detail_off: std::cell::Cell::new(false),
             river_delta_cache: std::cell::RefCell::new(None),
@@ -8441,7 +8425,6 @@ impl IRefCounted for WorldGen {
             river_detail_cache: std::cell::RefCell::new(None),
             river_detail_tex: std::cell::RefCell::new(None),
             river_paint_cache: std::cell::RefCell::new(None),
-            river_field_build: std::cell::Cell::new((0.0, 0, 0, 0, 0)),
             river_field_stats: std::cell::Cell::new((0, 0)),
             river_geom_cache: std::cell::RefCell::new(None),
             bank_index_cache: std::cell::RefCell::new(None),
@@ -13864,13 +13847,11 @@ impl WorldGen {
             );
             let fresh = self.river_field_key.borrow().as_deref() == Some(key.as_str()) && self.river_field_tex.borrow().is_some();
             if !fresh {
-                let t0 = std::time::Instant::now();
                 let built = self.river_geometry().and_then(|g| river_field::build_with(&g, delta_fans.as_deref(), gw, gh, rw, &|x, y| render::border_cover_f(&appearance, x, y, gw, gh)));
                 *self.river_field_tex.borrow_mut() = built.as_ref().and_then(|f| {
                     let bytes: Vec<u8> = f.bits.iter().flat_map(|v| v.to_le_bytes()).collect();
                     Image::create_from_data(f.w as i32, f.h as i32, false, Format::RGBAH, &PackedByteArray::from(bytes)).and_then(|i| ImageTexture::create_from_image(&i))
                 });
-                self.river_field_build.set(built.as_ref().map_or((t0.elapsed().as_secs_f64() * 1e3, 0, 0, 0, 0), |f| (t0.elapsed().as_secs_f64() * 1e3, f.w, f.h, f.scale, f.segments)));
                 self.river_field_width.set(rw);
                 *self.river_field_key.borrow_mut() = Some(key);
             }
@@ -15150,7 +15131,6 @@ impl WorldGen {
             .collect();
         let mut rank_order: Vec<usize> = (0..rank_q.len()).collect();
         rank_order.sort_by_key(|&i| draw_rank[i]);
-        let rank_t0 = std::time::Instant::now();
         let mut traced_ranks = river_stroke::visibility_ranks(&rank_in, &rank_order);
         // RR-2 (Ruling ES item 2): the colour is keyed on the rank BEFORE the
         // short-stub hold below, which is a visibility device, not a volume.
@@ -15166,8 +15146,6 @@ impl WorldGen {
         // until the zoom makes it long enough on screen (`river_stroke::hide_short_stubs`), by raising its ranks: the
         // one law then hides it on the screen, the tiles and the export alike.
         river_stroke::hide_short_stubs(&mut traced_ranks, &rank_step, river_stroke::start_share(self.map_width_km as f32));
-        // RZ-7 measurement: the rank sort's own wall time, kept for `river_rank_ms` (a probe reads it; nothing else does).
-        LAST_RANK_NS.store(rank_t0.elapsed().as_nanos() as u64, std::sync::atomic::Ordering::Relaxed);
         // RR-1 (Ruling ES item 1): a width at every traced point from the
         // discharge it carries, `w = W_MAX_CELLS * sqrt(Q / Q_max)`
         // (`river_realism::hydraulic_half_width_profile`), over the SAME
@@ -15203,7 +15181,6 @@ impl WorldGen {
         // (Ruling ES item 3; `RockView::drawing_knickpoints`, the landmark's own
         // gate untouched).
         let realism = river_realism::NetworkInputs::new(f.gw, f.gh, f.sea_level, f.peak_m, f.field, f.rainfall, f.flow_discharge, ws, &self.recompute_params(), self.map_width_km);
-        self.river_rr_counts.set((0, 0, 0, 0, realism.as_ref().is_some_and(|r| r.has_rock())));
         let draws = (0..rivers.len())
             .map(|i| {
                 // `river_draw_plan`: a run continued past a land pit onto the
@@ -15330,22 +15307,11 @@ impl WorldGen {
                 // RR-2 / RR-3 / RR-4 per render point, from the traced point nearest
                 // it: turbidity, and `[white, lip, head]`.
                 let rr = realism.as_ref().filter(|_| plan.parallel_of[i].is_none()).map(|ri| ri.run(pts, rivers[i].pts.len(), joins[i].is_some() && plan.bridge[i].is_none(), !continued_into.contains(&i) && !headed, &traced_wet));
-                let marks = !self.river_marks_off.get();
                 let (turbidity, detail) = match rr {
                     Some(rr) => {
-                        let mut c = self.river_rr_counts.get();
-                        c.0 += rr.counts.white_points;
-                        c.1 += rr.counts.falls;
-                        c.2 += rr.counts.falls_knick;
-                        c.3 += rr.counts.falls_hanging;
-                        self.river_rr_counts.set(c);
                         (
                             near.iter().map(|&k| rr.turbidity[k]).collect(),
-                            if marks {
-                                s.u.iter().zip(&near).map(|(&uu, &k)| [rr.white[k], rr.lip[k], river_realism::head_ramp(river_stroke::sample_at(&rr.arc, uu))]).collect()
-                            } else {
-                                Vec::new()
-                            },
+                            s.u.iter().zip(&near).map(|(&uu, &k)| [rr.white[k], rr.lip[k], river_realism::head_ramp(river_stroke::sample_at(&rr.arc, uu))]).collect(),
                         )
                     }
                     None => (Vec::new(), Vec::new()),
@@ -15442,7 +15408,7 @@ impl WorldGen {
 
     /// **RR-3/RR-4 (Ruling ES): the detail field of the drawn network and the
     /// fans** ([`river_stroke::rasterize_detail_field`]), cached on the
-    /// network's key (which carries the marks switch) and whether fans are
+    /// network's key and whether fans are
     /// drawn -- the only inputs it reads besides the grid. `None` when no run
     /// carries detail. The screen's `river_detail` texture and the tiles' and
     /// the export's [`river_field::PaintSource`] read this one layer.
@@ -15476,16 +15442,15 @@ impl WorldGen {
         let geom = self.river_geometry()?;
         let fans = self.delta_fans_for(a);
         let key = self.river_paint_key(a, fans.is_some());
-        if let Some((k, p, _)) = self.river_paint_cache.borrow().as_ref() {
+        if let Some((k, p)) = self.river_paint_cache.borrow().as_ref() {
             if *k == key {
                 return Some(p.clone());
             }
         }
-        let t0 = std::time::Instant::now();
         let colour = self.river_colour_field(a, &geom, fans.as_deref());
         let detail = self.river_detail_field(&geom, fans.as_deref());
         let src = std::sync::Arc::new(river_field::PaintSource::new(&geom, fans.as_deref(), gw, gh, a, colour)?.with_detail(detail));
-        *self.river_paint_cache.borrow_mut() = Some((key, src.clone(), t0.elapsed().as_secs_f64() * 1000.0));
+        *self.river_paint_cache.borrow_mut() = Some((key, src.clone()));
         Some(src)
     }
 
@@ -15734,8 +15699,8 @@ impl WorldGen {
             // stroke at the drawn water (`drawn_water_classification`), which
             // a forced lake moves without moving any stage version.
             // `m`: the display meander's probe switch (Ruling ER part B).
-            // `wm`/`mk`: RR-1's width scale and RR-3/RR-4's marks switch (Ruling ES).
-            "e{};h{};c{};y{};{}x{};s{};w{};km{};f{};m{};wm{:016x};mk{}",
+            // `wm`: RR-1's width scale (Ruling ES).
+            "e{};h{};c{};y{};{}x{};s{};w{};km{};f{};m{};wm{:016x}",
             self.world_epoch,
             vsum(PipelineStage::Height),
             vsum(PipelineStage::Climate),
@@ -15748,7 +15713,6 @@ impl WorldGen {
             self.forced_lakes_epoch,
             u8::from(self.river_meander_off.get()),
             self.river_width_max_cells.get().to_bits(),
-            u8::from(self.river_marks_off.get()),
         )
     }
 
@@ -22371,9 +22335,9 @@ impl WorldGen {
             // `set_rock_lod_detail` without a regeneration.
             // `vf`: Ruling EQ item 4 -- the river law's opening fit, from the live window, which every tile's river
             // visibility reads; a resize that moves it is a new snapshot (its cost: `DELTA_GEOMETRY_RESEARCH.md` 12).
-            // `rr`: RR-1's width scale and RR-3/RR-4's marks switch (Ruling ES; `set_river_width_max_cells`,
-            // `set_river_realism_marks`), which the tiles' river geometry reads and no stage version moves.
-            "e{};h{};c{};y{};{}x{};s{};w{};n{};u{};km{};a{:016x};cs{:?};pk{};pt{};gl{};ge{};pm{};lr{};gg{};fl{};dl{};rd{}{};vf{:08x};rr{:016x}{}",
+            // `rr`: RR-1's width scale (Ruling ES; `set_river_width_max_cells`), which the tiles' river geometry reads
+            // and no stage version moves.
+            "e{};h{};c{};y{};{}x{};s{};w{};n{};u{};km{};a{:016x};cs{:?};pk{};pt{};gl{};ge{};pm{};lr{};gg{};fl{};dl{};rd{}{};vf{:08x};rr{:016x}",
             self.world_epoch,
             self.stages.version(PipelineStage::Height.id(), 0),
             self.stages.version(PipelineStage::Climate.id(), 0),
@@ -22404,7 +22368,6 @@ impl WorldGen {
             self.colour_paint_key_term(),
             river_stroke::fit_ppc_in(self.river_view_px.get(), self.gw.max(0) as usize, self.gh.max(0) as usize).to_bits(),
             self.river_width_max_cells.get().to_bits(),
-            u8::from(self.river_marks_off.get()),
         )
     }
 
