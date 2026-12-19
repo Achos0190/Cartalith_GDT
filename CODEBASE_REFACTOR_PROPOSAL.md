@@ -129,6 +129,25 @@ independent review.
 | R3 optimise | **Opus** | measurement plus subtle determinism |
 | Final review | **Fable** | owner's preferred judge |
 
+### 6.1 Model, effort and cost per phase (owner, 2026-12-19; supersedes the table above where they differ)
+
+Asked by the owner on 2026-12-19, from independent sources first (OpenRouter and price trackers; Artificial Analysis; Vals.ai; Braintrust; paddo.dev's 52 tasks on a 3 700-file codebase; Zapier AutomationBench; arXiv 2611.33893), each re-found by a verifier. Anthropic's own figures were used only as a cross-check. What they agree on: Fable 5.2 costs about 1.6-3.6x Opus 5.5 per task (2x per token, more tokens) for about +2 points on coding evals. At medium effort, on the largest real-codebase test, Opus matched or beat Fable on pass rate. Fable's measured edge is judgement: catching an unasked-for gap in review (4 of 4 against 1 of 4). Max effort is poor value on both, and Fable peaks at xhigh. Multi-agent teams of Opus cost 2.2-5.1x with no gain that held up. **Thin:** no independent test on Rust, Godot or a behaviour-preserving refactor, and no measured cost for Ultracode. This project has recorded no per-run cost of its own.
+
+| Phase | Model and effort | Workflow? | Why |
+|---|---|---|---|
+| R0 inventory | Opus high; Sonnet high for plain listing; then one **Fable high** read of the finished inventory | A small workflow of readers is allowed, on Opus or Sonnet only | reading needs no premium model; Fable judges a small summary |
+| R1 design | **Fable xhigh**, one run, plus an independent **Opus xhigh** second opinion; then to the owner | No, one agent each | highest-leverage step, done once; xhigh is Fable's best setting |
+| R2 coding moves | **Opus high**; Opus xhigh for families with subtle float, order or cross-crate issues, or after a family fails its gate twice | No, one builder per family | the byte-identity gate (section 5) catches mistakes for free; Fable would cost about 3x per step for about +2 points |
+| Verification per step | section 5's gates, then a fresh **Opus high** verifier | No | fresh context, not a stronger model |
+| Phase-gate review (every few families, and R4) | **Fable high** on the combined diff and the design | No | where Fable's edge is measured; short, and can be parked on a 529 |
+| R3 optimise | Opus xhigh; Fable high only to judge a risky design choice | No | |
+
+**Never run Ultracode with Fable as the session model:** workflow agents inherit the parent's model and effort, so every helper would run as Fable at xhigh. That is the costliest setup, the one most exposed to 529 overloads, and at about 10x or more an all-Opus run it would reach the 97 % weekly stop before the refactor ends. If a workflow is used, its stages name Opus or Sonnet explicitly.
+
+**Relative cost, rough (one Opus-high agent = 1, from tokens and list prices, not bills):** Opus xhigh about 1.7x; Fable high about 3.3x; Fable xhigh about 5.5x. For the whole refactor: this mix about 1.3-1.5x all-Opus-high; all coding on Fable 3-5x; Fable on Ultracode throughout 10x or more.
+
+**Measure our own:** record the weekly and 5-hour meters before and after the first R2 family and the first Fable review, and adjust this table from those readings.
+
 ## 7. The prompts
 
 ### 7.1 Coordinator kick-off (paste to a fresh session when the time comes)
