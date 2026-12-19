@@ -75,19 +75,19 @@ Set this with `/goal` so it persists across check-ins.
 
   Use the model that actually wrote the change and the session URL the harness
   gives you.
-- **Push after every verified commit, never force** (no `--force`, no
-  `--force-with-lease`). Rebase onto the remote first (owner, 2026-11-12: two branches, never four; the guard refuses any
-  other):
+- **Push to the working branch; main moves only after verification** (owner, 2026-12-19: *"we don't automatically
+  push to main? Only when it's been verified"*). Never force (no `--force`, no `--force-with-lease`); two branches,
+  never four (owner, 2026-11-12; the guard refuses any other). Builders and agents push only the working branch:
 
   ```bash
   git fetch origin
-  git rebase origin/main
-  git push origin HEAD:main HEAD:claude/cartalith-rust-godot-setup-lhgtgh
-  git fetch origin && git merge-base --is-ancestor HEAD origin/main
+  git rebase origin/claude/cartalith-rust-godot-setup-lhgtgh
+  git push origin HEAD:claude/cartalith-rust-godot-setup-lhgtgh
   ```
 
-  The two branches are kept at the same commit. If a push is rejected, rebase again; if it stays rejected, stop and
-  report; do not rewrite history.
+  The coordinator moves `main` once a change is verified (an independent verifier, or its own checks for docs),
+  by fast-forward only: `git push origin <verified-commit>:main`. Every commit at or before that one must be
+  verified too. If a push is rejected, rebase again; if it stays rejected, stop and report; do not rewrite history.
 - **Work in a worktree with a short path** (`C:/cw/<short-name>`), not under
   the repository's own long path — Windows path-length limits bite deep
   `target/` and `.godot/` trees (a standing session rule; the reason is a

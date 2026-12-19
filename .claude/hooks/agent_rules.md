@@ -24,7 +24,7 @@ These are project rules, not suggestions. The guard hook refuses the commands th
 
 **Git, files and processes**
 - \* Never `git stash`, `git reset --hard`, `git clean -f`, `git checkout -- .`, `git commit -a` or a force-push.
-- \* Rebase onto `origin/main`, then push only with `git push origin HEAD:main HEAD:claude/cartalith-rust-godot-setup-lhgtgh`; then `git fetch` and `git merge-base --is-ancestor HEAD origin/main`. No other branch, ever.
+- \* **Never push to `main`** (owner, 2026-12-19: main moves only after verification, and the coordinator moves it). Rebase onto `origin/claude/cartalith-rust-godot-setup-lhgtgh`, push only with `git push origin HEAD:claude/cartalith-rust-godot-setup-lhgtgh`, then `git fetch` and `git merge-base --is-ancestor HEAD origin/claude/cartalith-rust-godot-setup-lhgtgh`. No other branch, ever.
 - \* Stage explicit paths only. Never stage `.import`, `.uid` or `project.godot`.
 - \* Never edit `reference/`, `html/`, the retired `cartalith-native/docs/CHANGELOG.md`, or anything in `archive/` except `archive/OUTSTANDING_DONE_LOG.md`.
 - \* Owner saves (`D:\...\Writing\CARTALITH`) are read-only. Work on copies in `C:/cw/owner_repro`.
