@@ -1,0 +1,2 @@
+MUTANT engine_islands_counted: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 275 filtered out; finished in 0.87s
+MUTANT engine_oo_stamp_kept: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 275 filtered out; finished in 1.18s

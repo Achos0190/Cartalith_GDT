@@ -4253,6 +4253,17 @@ fn world_sea_level(exact: bool, field: &[f32], continentality: f64) -> f64 {
     }
 }
 
+/// **The exact World Structure sea level with the island arcs' cells left out of the pool** (CB-4b, owner Ruling KR):
+/// [`world_sea_level`] (exact) over the cells of `field` that `islands` ([`cartalith_terrain::belt::arc_islands`]) does not
+/// mark, so the plains' sea level is the one the map would have without the arc's islands, which stand on arc crust and
+/// not on the continent (`arc_islands` has the measurements). The islands are then land in addition to the archetype's
+/// share (800 km seed 4: about +0.01 of the map). Must never be used where no island arc was drawn (the switch-off arm
+/// keeps the reference's solve), and must never read an island cell.
+fn world_sea_level_without(islands: &[bool], field: &[f32], continentality: f64) -> f64 {
+    let pool: Vec<f32> = field.iter().zip(islands).filter(|&(_, &k)| !k).map(|(&v, _)| v).collect();
+    world_sea_level(true, &pool, continentality)
+}
+
 /// **Whether the late breach leaves a cell out of its mask as deep sea** (CB-4, `tect.belt_causal`): true only where a
 /// causal belt was drawn (`causal_drawn`) and the cell `h` lies more than the notch cap `max_depth` (field units, the
 /// 50 m `OrogenTuning::breach_max_depth_m`) under `sea_level`: an enclosed forearc sea is a sea, not a hollow for
@@ -4497,12 +4508,22 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // high round the coasts, +0.010 of the map on 3 200 km 31337 and +0.007 on 71077345, measured 2026-12-14, against
     // 0.005), on the exact order statistic under the switch (`solve_sea` below). Read to skip the old remap site and to
     // choose the solve; the rest of stage 3's record is a harness's.
+    // CB-4b (owner Ruling KR): the cells an island arc raised out of `S0`'s sea stand on arc crust, so the solve leaves
+    // them out of its pool (`belt::arc_islands` says why); empty off the front tier.
+    let arc_islands: Option<Vec<bool>> = belt_env
+        .as_ref()
+        .filter(|b| b.front)
+        .map(|b| cartalith_terrain::belt::arc_islands(&b.raw0, &field, &b.arc, b.sea, 1.0 - p.world_structure.continentality))
+        .filter(|m| m.iter().any(|&k| k));
     let causal_sea = belt_env.map(|b| b.sea);
     // CB-4 (`tect.belt_causal`, a causal belt drawn; owner decision 2026-12-15): the world's own sea level, solved after
     // the volcanoes, is the exact order statistic (`cartalith_terrain::exact_world_structure_sea_level`) and not the
     // reference's 2 000-bin histogram, whose coast bin goes whole to land (B13a on 3 200 km 31337: +0.0073 at the solve).
     // Every other world, the switch off included, keeps the reference's solve, golden-pinned, by control flow.
-    let solve_sea = |f: &[f32]| world_sea_level(causal_sea.is_some(), f, p.world_structure.continentality);
+    let solve_sea = |f: &[f32]| match &arc_islands {
+        Some(m) => world_sea_level_without(m, f, p.world_structure.continentality),
+        None => world_sea_level(causal_sea.is_some(), f, p.world_structure.continentality),
+    };
     // ---- OROGEN RELIEF (Ruling CU item 1; `TectonicParams::orogen_relief`) ----
     // After the substrate and before volcanism, so the cones stand on the
     // ridged belt. Off (the parity path) nothing here runs. The term reads
@@ -6378,7 +6399,7 @@ mod tests {
     /// that stood under the sea in `S0` finish above it (islands) while most of the arc's S0-sea cells stay under it
     /// (straits: a chain, not a wall). The same window with the switch off, and a window whose gate is open (the full
     /// tier), carry no arcs. MUTATIONS: `belt.arc.clone()` in [`tectonic_substrate`] as `Default::default()` (no island
-    /// stands); `top > cur` in `belt::join_envelope` as `true` is the belt test's.
+    /// stands).
     #[test]
     fn belt_causal_stands_an_island_chain_on_the_front_tier_arc() {
         let p = cb4_window(2, true);
@@ -6392,6 +6413,23 @@ mod tests {
         assert!(up >= 5 && up * 5 < arc.len() * 2, "islands over the sea, as a chain with straits: {up} of {}", arc.len());
         assert!(belt_envelope(&cb4_window(2, false)).is_none());
         assert!(belt_envelope(&cb4_window(123_456, true)).expect("full tier").arc == cartalith_terrain::belt::Arcs::default());
+    }
+
+    /// Protects: the island arcs' cells stay out of the sea-level solve ([`world_sea_level_without`]). A field of 110
+    /// cells: 100 plains 0.00 to 0.99 and 10 island cells at 1.5, a land share of 0.3. Solved with the islands counted,
+    /// 33 cells are over the level, 23 of them plains; with the islands left out, the plains keep their 30 (29 to 31: the
+    /// target is a floored float product) and the 10 islands stand over the level as well. MUTATION: `.filter(|&(_, &k)|
+    /// !k)` as `.filter(|_| true)` in [`world_sea_level_without`].
+    #[test]
+    fn island_cells_are_left_out_of_the_sea_level_solve() {
+        let field: Vec<f32> = (0..110).map(|i| if i < 100 { i as f32 / 100.0 } else { 1.5 }).collect();
+        let islands: Vec<bool> = (0..110).map(|i| i >= 100).collect();
+        let plains_over = |s: f64| field[..100].iter().filter(|&&v| f64::from(v) > s).count();
+        let counted = plains_over(world_sea_level(true, &field, 0.3));
+        assert!((22..=24).contains(&counted), "counted, the islands take a share of the land: {counted} plains over");
+        let s = world_sea_level_without(&islands, &field, 0.3);
+        assert!((29..=31).contains(&plains_over(s)), "left out, the plains keep their 30 %: {}", plains_over(s));
+        assert!(field[100..].iter().all(|&v| f64::from(v) > s), "and the islands stand over the level");
     }
 
     /// Protects: CB-4's exact sea level reaches generation only under a causal belt ([`world_sea_level`]): exact, the

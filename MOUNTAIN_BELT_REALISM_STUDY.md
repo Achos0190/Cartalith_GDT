@@ -940,21 +940,25 @@ one belt in every window, and an 800 km window that sits on a major collision is
 window in Tibet is. That is decision O1 (section 11.9). Ruling KF promised the 800 km question again with sheets;
 CB-4 makes them for both.
 
-**Island arcs at the front tier (CB-4b, Ruling KR, 2026-12-15).** CB-4's front belt lost the island chains that
-the f1 build showed at 800 km seed 2 and the land bridge at seed 1. Two causes, found by dumping the stages:
-(a) the arc crest is 1.1 km (`SUMMIT_CREST_SHARE` times the front's 2 000 m summit) but the sea floor under the core,
-which `join_envelope` read as `under + E`, stands 2-6 km below the coast in the field's metres (the sea heights are
-scaled as land, so the abyssal floor is exaggerated); 9-22 % of core cells emerged; (b) where the boundary turns from
-ocean-continent to ocean-ocean (`btype::ARC_OO`, the true island arc, e.g. the Aleutians) `margins()` drew nothing, the
-crest plunged to zero over a section width (`typed`) and `ground_under` wiped the old stamp. The fix at the front
-tier only: draw `ARC_OO` margins as arcs; carry per cell an `Arcs` field (edifice top measured from an arc shelf
-`ARC_SHELF_M` = 600 m under the coast, a judgement, not from the abyssal floor; the fold-free `E`, so no washboard
-rides the islands); and multiply the edifice by an island noise (`arc_isle_noise`, wavelength `ARC_ISLE_KM` = 45 km, two
-octaves, seeded from the world) so islands stand where the noise is high and straits stay where it is low: not a wall,
-not even beads. Real spacings: Alaska Peninsula volcanoes about 50 km apart, the Honshu arc 2.8 volcanoes per 100 km,
-the Aleutians' passes under 20 km in the east to 80 km at Amchitka over 1 740 km (sources in
-`cartalith-native/docs/evidence/causal-belts-arc-cores-2026-12-15/README.md`). Full tier, planet, collision margins:
-unchanged. Work in progress (paused 2026-12-15): see `RESUME.md` in that folder for what is verified and the open sea-level problem.
+**Island arcs at the front tier (CB-4b, Ruling KR, built 2026-12-19, behind `tect.belt_causal`).** CB-4's front belt lost
+the island chains that the f1 build showed at 800 km seed 2. Two causes, found by dumping the stages: (a) the arc crest
+is 1.1 km (`SUMMIT_CREST_SHARE` times the front's 2 000 m summit) but the sea floor under the core, which `join_envelope`
+read as `under + E`, stands 2-6 km below the coast in the field's metres (the sea heights are scaled as land, so the
+abyssal floor is exaggerated); 9-22 % of core cells emerged; (b) where the boundary turns from ocean-continent to
+ocean-ocean (`btype::ARC_OO`, the true island arc, e.g. the Aleutians) `margins()` drew nothing, the crest plunged to
+zero over a section width and `ground_under` wiped the old stamp. The fix, front tier only: draw `ARC_OO` margins as arcs
+(and drop their old stamps in `S0`, so the old ridge and the new arc are not both drawn: a realism choice, Ruling KR
+(c)); carry per cell an `Arcs` field (an edifice measured from a shelf `ARC_SHELF_M` = 600 m under the coast, not from the
+abyssal floor; the fold-free `E`, so no washboard rides the islands); multiply it by an island noise (`arc_isle_noise`,
+wavelength `ARC_ISLE_KM` = 45 km) gated to the arc's crest (a Gaussian of `ARC_EDGE_KM` over the core mask), so islands
+stand where the noise is high and straits stay where it is low, and no forearc rises; and leave the cells the arc raised
+out of the sea-level pool (`belt::arc_islands`), so the plains' coast is the one the map would have without them. The
+cost is stated in the evidence README: the islands are land in addition to the archetype's share (B13a +0.002 to +0.010 at
+the front tier, 800 km seed 4 and 1 600 km 31337 over the 0.005 bar), and the first build's finding that counting them
+raised the sea level 100 m and took B13b to -32..-45 % is why. Spacing and area are checked against the Alaska Peninsula
+(volcanoes about 50 km apart) and the Aleutians (about 10 km^2 of land per km of arc; sources and what was not re-checked
+in the README). Full tier, planet, collision margins: unchanged. Open: the arcs are straight-edged bands where the arc is
+straight (800 km seed 4), and a gap is only a strait where the noise puts one.
 
 ### 11.4 Belt ends, coasts and the planet envelope
 

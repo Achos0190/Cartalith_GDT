@@ -15,6 +15,10 @@ JOIN = T("an_arc_rises_from_its_shelf_not_from_the_abyssal_floor")
 NOISE = T("the_island_noise_is_in_planet_km_and_not_evenly_spaced")
 WALL = T("a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it")
 CHAIN = G("belt_causal_stands_an_island_chain_on_the_front_tier_arc")
+CREST = T("only_the_arc_crest_grows_an_edifice")
+COREARC = T("the_core_rule_does_not_run_on_an_arc")
+ISLES = T("the_islands_are_the_arc_cells_raised_over_the_coast")
+POOL = G("island_cells_are_left_out_of_the_sea_level_solve")
 M = {
  "arcs_every_tier": (B, "    let arcs = inp.causal.is_some_and(|c| c.front);\n    let mut oc_at", "    let arcs = inp.causal.is_some();\n    let mut oc_at", ONLY),
  "collision_arcs": (B, "zones[i] == zone::NONE || f64::from(oc_at[i]) <= ARC_OC_MIN ||", "zones[i] == zone::NONE || false ||", ONLY),
@@ -31,7 +35,16 @@ M = {
  "ground_not_core_only": (B, "f64::from(h0) >= coast || (z == zone::CORE && f64::from(under) >= coast)", "f64::from(h0) >= coast || f64::from(under) >= coast", WALL),
  "ground_core_any_depth": (B, "f64::from(h0) >= coast || (z == zone::CORE && f64::from(under) >= coast)", "f64::from(h0) >= coast || z == zone::CORE", WALL),
  "ground_not_wall_fixed": (B, "f64::from(h0) >= coast || (z == zone::CORE && f64::from(under) >= coast)", "f64::from(h0) >= coast", WALL),
- # Expected to survive every test (no unit test reads the stamps left in `S0`); the harness sheets are its guard.
+ "crest_gate_dropped": (B, "(n - ARC_ISLE_GAIN.0) * smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, f64::from(crest[i]));", "(n - ARC_ISLE_GAIN.0) * 1.0;", CREST),
+ "core_rule_on_arc": (B, "if z == zone::CORE && v > c0 && !on_arc {", "if z == zone::CORE && v > c0 {", COREARC),
+ "isles_sea_dropped": (B, ".map(|i| sea[i] && arc.top_m.get(i)", ".map(|i| arc.top_m.get(i)", ISLES),
+ "isles_weight_dropped": (B, " && arc.weight[i] > 0.0 && f64::from(field[i]) > c0)", " && f64::from(field[i]) > c0)", ISLES),
+ "isles_over_coast_dropped": (B, " && arc.weight[i] > 0.0 && f64::from(field[i]) > c0)", " && arc.weight[i] > 0.0)", ISLES),
+ "isles_not_arc": (B, "arc.top_m.get(i).is_some_and(|t| t.is_finite()) && arc.weight[i] > 0.0", "arc.weight[i] > -1.0", ISLES),
+ "pool_keeps_islands": (E, ".filter(|&(_, &k)| !k).map(|(&v, _)| v).collect();", ".map(|(&v, _)| v).collect();", POOL),
+ "engine_islands_counted": (E, ".filter(|m| m.iter().any(|&k| k));\n    let causal_sea", ".filter(|_| false);\n    let causal_sea", CHAIN),
+ # Expected to survive every test: no unit test reads the stamps left in `S0` (`engine_oo_stamp_kept`; the sheets are its guard) and the
+ # tiny test window cannot tell a solve that counts its 90 island cells (`engine_islands_counted`; B13b on the harness worlds is its guard).
  "engine_oo_stamp_kept": (E, "                    && !(front && pl.kind == cartalith_terrain::btype::ARC_OO)\n", "", CHAIN),
 }
 names = sys.argv[1:] or list(M)

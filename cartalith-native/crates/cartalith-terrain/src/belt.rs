@@ -236,30 +236,39 @@ const CULMINATION_SALT: i32 = 0x2c1b;
 
 // ---- CB-4b: island arcs on small maps (owner Ruling KR; study section 11.3) ----
 
-/// **Where along the arc an island stands is a value noise of this wavelength** (planet km), CB-4b. Volcanic centres of
-/// an arc stand about 50 km apart along the Alaska Peninsula (the Alaska Science Forum's note on volcano spacing, citing
-/// Ten Brink 1991, *Geology*: spacing "fairly uniform" and not set by the plate's rigidity) and 35 km on the Honshu arc
-/// (2.8 volcanoes per 100 km, arXiv 2310.19326, my arithmetic). Islands are fewer than centres: where the noise is
-/// high enough for the edifice to clear the sea ([`ARC_ISLE_BAND`]) an island stands about one wavelength long, with
-/// about one wavelength of strait to the next. Labelled judgement at 45 km, checked on the sheets and in
-/// `causal-belts-arc-cores-2026-12-15/` against the Aleutians (a 1 740 km arc, NOAA; passes under 20 km wide in the
-/// east and 80 km at Amchitka Pass, NOAA's pass study; about 14 large islands, recalled, not checked).
+/// **Where along the arc an island stands is a value noise of this wavelength** (planet km), CB-4b. Volcanoes down the
+/// Alaska Peninsula stand "about 50 km (30 miles) apart", relatively evenly (the Geophysical Institute's Alaska Science
+/// Forum, "Volcano spacing", citing ten Brink 1991, *Geology* 19:397-400, whose abstract says arc spacing is "fairly
+/// uniform"; the 50 km is the Forum's, not the abstract's). Islands are fewer than centres: where the noise is high
+/// enough for the edifice to clear the sea ([`ARC_ISLE_BAND`]) an island stands about one wavelength long, with about one
+/// wavelength of strait to the next. Labelled judgement at 45 km, checked on the sheets and in
+/// `causal-belts-arc-cores-2026-12-15/` against the Aleutians (about 17 700 km^2 of land along some 1 800 km of arc, Wikipedia,
+/// Britannica: 10 km^2 per km of arc; Unimak 4 070 km^2 and Unalaska 2 720 km^2, Wikipedia; Amchitka Pass 80 km wide, 76 to
+/// 1 800 m deep, Wikipedia, citing Zimmermann & Prescott 2021, *Fish. Oceanogr.*).
 pub const ARC_ISLE_KM: f64 = 45.0;
 /// The value-noise band (smoothstep) over which an arc's volcanic edifice grows from [`ARC_ISLE_GAIN`]'s low end to its
-/// high end, so a strait deepens and an island rises over a few km, not as a step. Labelled judgement: the first
-/// build's (0.45, 0.75) with a gain to 1.55 and a 1 000 m shelf left 0-5 islets on 800 km seeds 1 and 2; this band
-/// stands the edifice over the sea along roughly a third of the arc.
-pub const ARC_ISLE_BAND: (f64, f64) = (0.35, 0.60);
+/// high end, so a strait deepens and an island rises over a few km, not as a step. Labelled judgement, fitted on 800 km
+/// seeds 1, 2 and 4 and 1 600 km 71077345 so the islands' area stays under the land share's budget (README): the first
+/// build's (0.45, 0.75) left 0-5 islets, (0.35, 0.60) stood 25 000-58 000 cells over the coast, this one 8 000-45 000.
+pub const ARC_ISLE_BAND: (f64, f64) = (0.45, 0.65);
 /// The edifice's height over the fold-free envelope `E`, as a multiple of it, where the noise is low (a drowned ridge
-/// between two islands) and where it is high. Aleutian cones stand 1-2.9 km (Shishaldin 2 857 m, Makushin 2 036 m, recalled)
-/// and the envelope is the arc's mean crest (0.57 of the summit, 1 140 m at the front tier), so the peaks stand above it.
-/// Labelled judgement: 2.2 puts the highest islands near 2 km (the sheets' peaks read 1-2.2 km).
+/// between two islands) and where it is high. The envelope is the arc's mean crest (0.57 of the summit, 1 140 m at the
+/// front tier), so the peaks stand above it. Labelled judgement: 2.2 puts the highest islands near 2.5 km (the sheets'
+/// peaks read 0.8-2.8 km; Aleutian cones stand 1-2.9 km, recalled, not re-checked).
 pub const ARC_ISLE_GAIN: (f64, f64) = (0.25, 2.2);
+/// **How far in from the core's edge an island stands**: the arc's crest (zone `CORE`) mask is blurred with a Gaussian of
+/// this sigma, km, and the island noise takes over from the drowned ridge where the blurred share runs over
+/// [`ARC_CORE_BAND`]. A mask edge reads 0.5, so a 40 km core (the front tier's narrowest) carries islands over its inner
+/// 16-32 km (full inside 16 km, none past 32: my arithmetic from the Gaussian) and a cone-like cross-section, not a slab with the zone's straight edges (the first two builds: a zone test
+/// drew rectangles, an envelope test raised 38 000 forearc cells, which ramp up to the crest over 120+ km). Labelled
+/// judgement, checked on the island census (README) against the Aleutians' 10 km^2 of land per km of arc.
+pub const ARC_EDGE_KM: f64 = 10.0;
+/// The blurred crest share over which the island noise takes over (smoothstep from the first value to the second).
+pub const ARC_CORE_BAND: (f64, f64) = (0.65, 0.88);
 /// The depth of the arc shelf's top under the sea, metres: arc crust is thickened (20-35 km against 7 km of ocean
 /// crust, recalled), so a volcanic ridge stands on a shelf far above the abyssal plain, and the passes between islands
-/// run 76-1 800 m deep at Amchitka Pass and under 100 m on the eastern sills (NOAA, "Size of Alaska's Western Aleutian
-/// Island Passes", 2021). Labelled judgement at 600 m, inside that range. It is measured from the sea, not from the
-/// floor `under` reads: the port's abyssal floor under an arc is 6-13 km down in the field's metres (the cause, README).
+/// run 76-1 800 m deep at Amchitka Pass (Wikipedia, above). Labelled judgement at 600 m, inside that range. It is measured from the sea, not from
+/// the floor `under` reads: the port's abyssal floor under an arc is 6-13 km down in the field's metres (the cause, README).
 pub const ARC_SHELF_M: f64 = 600.0;
 /// The envelope height, metres, at which the shelf has risen to its full height under the arc (smoothstep from 0): the
 /// shelf follows the arc's own cross-section and fades out with the crest at the arc's ends. Labelled judgement: the
@@ -1254,13 +1263,18 @@ fn arc_isle_factor(noise: f64) -> f64 {
 /// `folds`, metres): a fold train is a thrust belt's, and on a volcanic arc it ran washboard stripes across the sea and
 /// the islands (the first build, seeds 1 and 2 at 800 km). Read in planet km. Must never mark a cell no belt reaches.
 fn arc_field(zones: &[u8], oc_at: &[f32], uplift: &[f32], folds: &[f32], t_scale: f64, inp: &BeltInputs) -> Arcs {
+    let core: Vec<f32> = zones.iter().map(|&z| if z == zone::CORE { 1.0 } else { 0.0 }).collect();
+    let crest = crate::gauss_blur(&core, 1.6 * ARC_EDGE_KM / inp.frame.cell_km, inp.gw, inp.gh, inp.world);
     let cell = |i: usize| -> (f32, f32) {
         if zones[i] == zone::NONE || f64::from(oc_at[i]) <= ARC_OC_MIN || t_scale <= 0.0 {
             return (f32::NAN, 0.0);
         }
         let e = f64::from(uplift[i]) / t_scale - folds.get(i).map_or(0.0, |&f| f64::from(f));
         let (xk, yk) = inp.frame.km(i % inp.gw, i / inp.gw);
-        let a = arc_isle_factor(arc_isle_noise(xk, yk, inp.seed));
+        // Only the arc's crest grows an edifice (`ARC_EDGE_KM` says how far in): the forearc and the back slope stay a
+        // shelf, so no forearc rises out of the sea (the first build raised 17 500 of them at 800 km, and the sea level).
+        let n = arc_isle_factor(arc_isle_noise(xk, yk, inp.seed));
+        let a = ARC_ISLE_GAIN.0 + (n - ARC_ISLE_GAIN.0) * smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, f64::from(crest[i]));
         ((e * a - ARC_SHELF_M) as f32, smoothstep(0.5 * ARC_SHELF_REF_M, ARC_SHELF_REF_M, e) as f32)
     };
     let (top_m, weight) = (0..zones.len()).into_par_iter().map(cell).unzip();
@@ -1486,6 +1500,31 @@ pub fn sea_of(raw0: &[f32], sea_share: f64) -> Vec<bool> {
     raw0.iter().map(|&h| f64::from(h) < coast).collect()
 }
 
+/// **The cells an island arc raised out of `S0`'s sea** (CB-4b, owner Ruling KR), for the engine's sea-level solve: a
+/// cell under the coast in `S0` ([`sea_of`] at `sea_share`) that lies on an arc with weight ([`Arcs`]) and stands above
+/// `c0` (the coast's level in the field's units, as [`ground_field`] returns it) in `field`, the joined field
+/// ([`join_envelope`]).
+///
+/// Why: the arc's islands stand on an island arc's crust, not on the continent; a sea level solved with them counted as
+/// land lifts the coast of every plain on the map (+0.1 on the sea level of 800 km seed 4, +45 000 cells over the coast
+/// on seed 1) and the plains' metres fall against the belt-free world (bar B13b -32 to -45 %). The engine leaves these
+/// cells out of the pool the exact solve reads, so the plains' sea level is the one the map would have without the
+/// arc's islands.
+///
+/// Must never mark a cell that is on land in `S0`, or one that is off an arc (a collision core that emerged by CB-4's
+/// rule keeps counting as land), or answer anything but all-false when `arc` is empty.
+///
+/// # Panics
+/// If `raw0` is empty or `field` and `raw0` differ in length.
+#[must_use]
+pub fn arc_islands(raw0: &[f32], field: &[f32], arc: &Arcs, c0: f64, sea_share: f64) -> Vec<bool> {
+    assert_eq!(field.len(), raw0.len(), "arc_islands: fields of {} and {} cells", field.len(), raw0.len());
+    let sea = sea_of(raw0, sea_share);
+    (0..raw0.len())
+        .map(|i| sea[i] && arc.top_m.get(i).is_some_and(|t| t.is_finite()) && arc.weight[i] > 0.0 && f64::from(field[i]) > c0)
+        .collect()
+}
+
 /// **The ground a causal belt's envelope stands on** (CB-2, under `tect.belt_causal`): the orogeny field `oro` that
 /// `compute_height` reads, with the stamps taken off where the belt draws its zones, the zone mask blurred over
 /// [`SMOOTH_KM`] so no step stands at a zone's edge. The belt replaces the stamps where it draws (BR-2's rule;
@@ -1622,7 +1661,10 @@ pub fn join_envelope(raw0: &[f32], under: &[f32], ground: &[f32], env_m: &[f32],
             *f = (g + e).max(c0 + f64::from(COAST_FLOOR_SHARE) * (g - c0)) as f32;
         } else {
             let v = (f64::from(u) - mn) / range + e;
-            if z == zone::CORE && v > c0 {
+            // CB-4's rule: the core emerges where its crest carries it over the coast. Not on an island arc, whose
+            // islands are the arc's own (below): on the arc this drew straight-edged slabs of fold stripes.
+            let on_arc = arc.top_m.get(i).is_some_and(|a| a.is_finite());
+            if z == zone::CORE && v > c0 && !on_arc {
                 *f = v as f32;
             }
             // CB-4b: an arc's volcanic edifice stands on its shelf (not on the abyssal floor `under` reads), so the
@@ -2589,6 +2631,98 @@ mod tests {
         for i in 5..10 {
             assert_eq!(f[i], plain[i], "cell {i}: land is as without arcs");
         }
+    }
+
+    /// Protects: only the arc's crest grows an edifice. A forearc (which ramps up to the crest over 120+ km), a back slope
+    /// and the edge of the core stay a drowned shelf whatever the envelope and the island noise say (800 km 2026-12-18:
+    /// 17 500 forearc cells rose over the coast and took the sea level with them; an envelope test raised 38 000). [`arc_field`]
+    /// on a 60 x 60 window (10 km cells) at `E` 3 000 m: all `CORE`, the islands stand (some `top_m` over 2 000 m: the noise
+    /// varies the edifice up to 2.2 times `E`); all `FOREARC`, every `top_m` is `E` times the gain's low end less the shelf,
+    /// 3 000 x 0.25 - 600 = 150 m; and in a `CORE` strip two cells wide (20 km, the blurred share under [`ARC_CORE_BAND`]
+    /// at its middle) the same 150 m. MUTATION: `smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, f64::from(crest[i]))` as `1.0`
+    /// in `arc_field`.
+    #[test]
+    fn only_the_arc_crest_grows_an_edifice() {
+        let (gw, gh, t_scale) = (60usize, 60usize, 0.01f64);
+        let oc = vec![1.0f32; gw * gh];
+        let up = vec![(3000.0 * t_scale) as f32; gw * gh];
+        let inp = BeltInputs {
+            gw,
+            gh,
+            world: false,
+            frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+            seed: 12345,
+            plate_id: &[],
+            plates: &[],
+            vel: 2.0,
+            cm_per_unit: 2.0,
+            crust: &[],
+            boundary_type: &[],
+            stress: &[],
+            peak_m: 6000.0,
+            trench_k: 1.0,
+            folds: true,
+            causal: None,
+        };
+        let top = |z: &[u8]| arc_field(z, &oc, &up, &[], t_scale, &inp).top_m;
+        let high = top(&vec![zone::CORE; gw * gh]);
+        assert!(high.iter().any(|&t| t > 2000.0), "the crest's islands stand high: {:?}", high.iter().copied().fold(f32::MIN, f32::max));
+        let shelf_only = |t: &[f32], what: &str| assert!(t.iter().all(|&v| (v - 150.0).abs() < 0.5), "{what}: {:?}", t.iter().copied().fold(f32::MIN, f32::max));
+        shelf_only(&top(&vec![zone::FOREARC; gw * gh]), "a forearc");
+        let strip: Vec<u8> = (0..gw * gh).map(|i| if (29..31).contains(&(i % gw)) { zone::CORE } else { zone::FOREARC }).collect();
+        shelf_only(&top(&strip), "a strip two cells wide");
+    }
+
+    /// Protects: CB-4's rule that a core under `S0`'s sea emerges where its crest carries it over the coast does not run
+    /// on an island arc, whose islands are the arc's own (it drew straight-edged slabs of fold stripes on the arc). Ten
+    /// cells as the join tests (the lowest five sea, `c0` 5/9, a metre `(4/9) / 4 000`): cells 0 and 1 are `CORE` with a
+    /// 4 000 m envelope on a floor `under` at the coast's level, so the old rule lifts both over `c0`; cell 1 is an arc
+    /// cell with weight 0 (its top under the sea) and stays at its floor, cell 0 is no arc and emerges. MUTATION: `&&
+    /// !on_arc` dropped from `join_envelope`.
+    #[test]
+    fn the_core_rule_does_not_run_on_an_arc() {
+        let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
+        let mut z = [zone::NONE; 10];
+        z[0] = zone::CORE;
+        z[1] = zone::CORE;
+        let mut env = [0.0f32; 10];
+        env[0] = 4000.0;
+        env[1] = 4000.0;
+        let mut arc = Arcs { top_m: vec![f32::NAN; 10], weight: vec![0.0; 10] };
+        arc.top_m[1] = -300.0;
+        let mut under = raw0.clone();
+        under[0] = 0.49;
+        under[1] = 0.49;
+        let g = ground_field(&raw0, &raw0, &z, 0.5, raw0[9]).0;
+        let f = join_envelope(&raw0, &under, &g, &env, &z, &arc, 0.5, 4000.0);
+        let c0 = f64::from(raw0[5]) / f64::from(raw0[9]);
+        assert!(f64::from(f[0]) > c0, "a core with no arc emerges: {}", f[0]);
+        assert_eq!(f[1], crate::normalize_field(&raw0)[1], "a core on an arc stays at its floor: {}", f[1]);
+    }
+
+    /// Protects: the cells the engine leaves out of the sea-level solve ([`arc_islands`]) are exactly the arc's sea cells
+    /// that stand over `c0`. Ten cells, the lowest five sea (`raw0` as the join tests, coast 0.5, `c0` 5/9): cell 0 an arc
+    /// cell above `c0` (an island: true), cell 1 an arc cell under it (a pass: false), cell 2 above `c0` with no arc
+    /// (CB-4's own emerging core: false), cell 3 an arc cell above `c0` with weight 0 (false), cell 7 an arc cell on land
+    /// (false). MUTATIONS: `sea[i] &&` dropped (cell 7 true); `arc.weight[i] > 0.0` dropped (cell 3 true); `f64::from(field[i])
+    /// > c0` dropped (cell 1 true); `.is_some_and(|t| t.is_finite())` as `true` (cell 2 true).
+    #[test]
+    fn the_islands_are_the_arc_cells_raised_over_the_coast() {
+        let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
+        let c0 = f64::from(raw0[5]) / f64::from(raw0[9]);
+        let mut arc = Arcs { top_m: vec![f32::NAN; 10], weight: vec![0.0; 10] };
+        for (i, w) in [(0, 1.0), (1, 1.0), (3, 0.0), (7, 1.0)] {
+            arc.top_m[i] = 100.0;
+            arc.weight[i] = w;
+        }
+        let mut field = vec![0.0f32; 10];
+        for i in [0, 2, 3, 7] {
+            field[i] = (c0 + 0.05) as f32;
+        }
+        field[1] = (c0 - 0.05) as f32;
+        let m = arc_islands(&raw0, &field, &arc, c0, 0.5);
+        assert_eq!(m, [true, false, false, false, false, false, false, false, false, false]);
+        assert!(arc_islands(&raw0, &field, &Arcs { top_m: vec![f32::NAN; 10], weight: vec![0.0; 10] }, c0, 0.5).iter().all(|&k| !k));
     }
 
     /// Protects: the island noise is a pure function of planet km and the seed (one place, one value in every window,

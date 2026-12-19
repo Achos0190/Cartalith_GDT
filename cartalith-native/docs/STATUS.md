@@ -1472,7 +1472,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
   early kills, owner decisions O1-O6, answered by Ruling KM).
 - **Offered since Ruling KV (2026-12-15):** World ▸ Tectonics ▸ "New mountain ranges (early version)", still off by default;
-  arc cores, folds (CB-6) and CB-7 to CB-9 are not in it.
+  folds (CB-6) and CB-7 to CB-9 are not in it; the arc cores are built (entry "island arcs on the front tier") and join it when they land after the Opus check.
 - **The switch.** `tect.belt_causal` (hidden until Ruling KV; `cartalith_engine::TectonicParams::belt_causal`): **off in
   `params::defaults`, in `WorldParams::defaults` and for a save without the key** until CB-9 (Ruling KM O4), so no
   world the app makes moves. Parameter count 197.
@@ -1726,8 +1726,24 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     The fan of folds turning in step is broken, and the whalebacks run oblique and varied. Ridge length at the 90th percentile
     falls from 69.6 to 58.3 km (the Zagros: 61). Round 3's dashed seam and S-swirl both came from `lic`, which was not kept.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
-  built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) comes first, and the wall above is in the
-  function it changes.
+  built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
+
+### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
+
+- **What.** Under `tect.belt_causal` (hidden by default, offered since Ruling KV, still off) a front-tier window (Ruling KF's
+  gate shut) draws ocean-ocean margins (`btype::ARC_OO`) as arcs and stands volcanic islands on an arc shelf 600 m under the
+  coast (`belt::Arcs`, `arc_field`, `join_envelope`): an island noise of 45 km wavelength, gated to the arc's crest by a Gaussian
+  of the core mask (`ARC_EDGE_KM`), so islands stand where the noise is high, straits where low, no forearc rises and no fold
+  stripes ride them. The old `ARC_OO` polyline stamps are dropped from `S0` there (a realism choice, Ruling KR (c)). The
+  cells the arc raised out of the sea are left out of the sea-level solve (`belt::arc_islands`, `world_sea_level_without`):
+  counting them put the coast 100 m up and B13b at -32..-45 % (the first build, 2026-12-15). Also the wall fix:
+  `belt::on_ground` reads a core cell that a stamp alone sank as ground (3 200 km 12345's median 736 m step is gone).
+- **Verified** (`cartalith-native/docs/evidence/causal-belts-arc-cores-2026-12-15/README.md`): B13b on 800 km seeds 1-4 and 1 600 km
+  71077345 within the bar or no worse than CB-4's (seed 1 -16.1 %, CB-4's own -17.0 %); 3 200 km and the planet bit-identical to
+  the wall-fix-only build; switch-off `coast_detail` digests 18/18 equal to CB-4's; sheets opened; island census; mutants (README 6).
+- **Not within CB-4's bars:** B13a on 800 km seed 4 (+0.0104) and 1 600 km 31337 (+0.0058): the islands are land on top of the
+  archetype's share, by design. Arcs on a straight margin are straight-edged bands of even width. Not pushed: the Opus check
+  comes first.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 
