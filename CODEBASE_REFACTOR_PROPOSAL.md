@@ -66,6 +66,22 @@ The owner supplied a general Rust standards document on 2026-12-19 ("Might be wo
 - **Release profile:** `lto = "fat"`, `codegen-units = 1` today; the document suggests thin LTO as a baseline to measure against. Profile choice and PGO are measured trials, not R0 work.
 - **Data layout and allocation in hot loops** (its sections 4-5) and FFI batching at the gdext boundary (16.3) are review criteria for the R1 design, judged with measurements.
 
+### 3.2 Owner-supplied refactoring directive (2026-12-19): what this plan lacked
+
+The owner supplied a general refactoring directive on 2026-12-19 and asked what it adds; summarised, not copied. Its phases match R0-R4 and its "preserve behaviour, evidence first, one subsystem at a time, approval before breaking changes" matches sections 1, 2 and 5. Taken up, as additions to the phases below:
+
+1. **A functional baseline, not only output gates (R0).** A feature inventory per subsystem (start from `FEATURES.md`, re-verified at the symbols) and a behavioural contract for each critical component: inputs, outputs, side effects, state it owns, error cases. Section 5 proves outputs identical; this names *what* must keep working, including the critical **end-to-end workflows** (New world, generate, civilisation passes, save, reopen, export, the vault, the assistant) driven in the real app on desktop, tablet and phone forms before and after each family.
+2. **Dead code by dynamic reference (R0, R2).** In this project a symbol is reached by name as well as by call: GDScript `has_method`/`call`/`connect` by string, `.tscn` script and node paths, `project.godot` autoloads and `class_name`s, `#[func]` names read from GDScript, the assistant's action catalogue (`evidence/assistant-actions-ac0-2026-10-31/tools/tasks.json`), probes and drives. `rg` for unused `pub` items is not enough; every deletion checks these.
+3. **Data compatibility beyond saves (section 5).** Also user settings (`DccSettings`), the vault (notes, pins, timelines), frozen town layouts (`entities/town_layouts.json`), export formats and presets, and Android storage paths: each opened from an old copy and written back unchanged.
+4. **Performance baseline before R2, not only in R3.** Generation stages and `lod_worker` tile synthesis timed (medians with spread, PC and 6T) on the tree R0 inventories, and every R2 step shown not slower; R3 still does the optimising.
+5. **Per-migration rollback and acceptance (R1 ADRs).** Each family's ADR also states the alternatives considered, its acceptance criteria and its rollback (a step is one revertible commit series that leaves main green).
+6. **Concurrency and reliability review (R1, R4).** Shared mutable state, worker-thread ownership (the generate worker, `lod_worker`, Rayon), panics at the gdext boundary, resource release; a refactor step must not widen any of them.
+7. **Structure metrics (R0 baseline, R4 compare).** Dependency cycles, fan-in/fan-out per crate and module, duplication per family, largest modules; read as evidence, never as targets.
+8. **Dependency upgrades are never part of a structural step;** each is its own change (as Ruling KT did for gdext).
+9. **R0 ends with missing information and open questions** for the owner, and a stated strategy: targeted refactoring, subsystem restructuring, or both.
+
+**Deliberately not adopted:** a separate `REFACTORING_STATUS.md`. Progress lives in `cartalith-native/docs/STATUS.md` (owner decision, 2026-08-31: one place holds state); the refactor gets its own section there, the technical-debt register is R0's inventory, and decisions go to ADRs and `DECISIONS.md`.
+
 ## 4. Phases
 
 **R0 Inventory (read-only).** Census every crate and the shell: modules, public items, dependencies, LOC, test counts,
