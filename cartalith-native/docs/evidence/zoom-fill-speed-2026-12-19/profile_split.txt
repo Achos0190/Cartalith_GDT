@@ -1,0 +1,27 @@
+test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 11.6 s
+PROF world40k x4 conform00: refine=4.5 zoomdetail=5.2 opts=1.0 furrows=0.3 watertile=0.0 conformH=0.0 riverraster=0.0 colourise=34.2 -=0.0 -=0.0 conformC=0.0 shadingtile=0.0 prologue=0.5 mainloop=33.5 crest=0.5 coast=0.0
+BENCH world40k x4 z5 conform00: per-tile median 46.9 ms (tile medians 14.9..58.4, 12 tiles, 3 reps)
+PROF world40k x4 conformff: refine=5.2 zoomdetail=5.3 opts=1.1 furrows=0.3 watertile=0.0 conformH=2.7 riverraster=0.0 colourise=36.6 -=0.0 -=0.0 conformC=0.8 shadingtile=0.0 prologue=0.6 mainloop=35.8 crest=0.6 coast=0.0
+BENCH world40k x4 z5 conformff: per-tile median 50.9 ms (tile medians 14.6..62.5, 12 tiles, 3 reps)
+PROF world40k x16 conform00: refine=4.2 zoomdetail=10.8 opts=1.0 furrows=0.3 watertile=0.0 conformH=0.0 riverraster=0.0 colourise=40.3 -=0.0 -=0.0 conformC=0.0 shadingtile=0.0 prologue=0.4 mainloop=39.7 crest=0.4 coast=0.0
+BENCH world40k x16 z7 conform00: per-tile median 57.3 ms (tile medians 52.3..59.6, 12 tiles, 3 reps)
+PROF world40k x16 conformff: refine=5.0 zoomdetail=12.3 opts=1.0 furrows=0.4 watertile=0.0 conformH=5.5 riverraster=0.0 colourise=48.5 -=0.0 -=0.0 conformC=0.8 shadingtile=0.0 prologue=0.5 mainloop=47.9 crest=0.5 coast=0.0
+BENCH world40k x16 z7 conformff: per-tile median 66.2 ms (tile medians 59.6..75.5, 12 tiles, 3 reps)
+PROF world40k x64 conform00: refine=4.1 zoomdetail=14.9 opts=0.9 furrows=1.2 watertile=0.0 conformH=0.0 riverraster=0.0 colourise=42.9 -=0.0 -=0.0 conformC=0.0 shadingtile=0.0 prologue=0.3 mainloop=42.5 crest=0.3 coast=0.0
+BENCH world40k x64 z9 conform00: per-tile median 65.5 ms (tile medians 58.6..69.3, 12 tiles, 3 reps)
+PROF world40k x64 conformff: refine=4.7 zoomdetail=16.7 opts=0.9 furrows=1.4 watertile=0.0 conformH=7.5 riverraster=0.0 colourise=48.8 -=0.0 -=0.0 conformC=0.9 shadingtile=0.0 prologue=0.4 mainloop=48.3 crest=0.4 coast=0.0
+BENCH world40k x64 z9 conformff: per-tile median 76.9 ms (tile medians 67.6..83.9, 12 tiles, 3 reps)
+BENCH region800: generated in 15.8 s
+PROF region800 x4 conform00: refine=5.4 zoomdetail=1.4 opts=1.2 furrows=11.7 watertile=0.0 conformH=0.0 riverraster=0.0 colourise=49.2 -=0.0 -=0.0 conformC=0.0 shadingtile=0.0 prologue=0.7 mainloop=48.3 crest=0.7 coast=0.0
+BENCH region800 x4 z5 conform00: per-tile median 70.5 ms (tile medians 52.8..83.5, 12 tiles, 3 reps)
+PROF region800 x4 conformff: refine=6.0 zoomdetail=1.6 opts=1.4 furrows=12.5 watertile=0.0 conformH=3.1 riverraster=0.0 colourise=56.3 -=0.0 -=0.0 conformC=1.0 shadingtile=0.0 prologue=0.8 mainloop=55.3 crest=0.8 coast=0.0
+BENCH region800 x4 z5 conformff: per-tile median 72.4 ms (tile medians 57.3..76.7, 12 tiles, 3 reps)
+PROF region800 x16 conform00: refine=5.1 zoomdetail=9.7 opts=1.1 furrows=11.0 watertile=0.0 conformH=0.0 riverraster=0.0 colourise=44.3 -=0.0 -=0.0 conformC=0.0 shadingtile=0.0 prologue=0.6 mainloop=43.6 crest=0.6 coast=0.0
+BENCH region800 x16 z7 conform00: per-tile median 76.9 ms (tile medians 57.6..80.4, 12 tiles, 3 reps)
+PROF region800 x16 conformff: refine=6.1 zoomdetail=10.9 opts=1.3 furrows=13.0 watertile=0.0 conformH=5.3 riverraster=0.0 colourise=51.8 -=0.0 -=0.0 conformC=1.0 shadingtile=0.0 prologue=0.8 mainloop=50.9 crest=0.8 coast=0.0
+BENCH region800 x16 z7 conformff: per-tile median 84.4 ms (tile medians 64.7..92.0, 12 tiles, 3 reps)
+PROF region800 x64 conform00: refine=5.3 zoomdetail=15.3 opts=1.1 furrows=0.6 watertile=0.0 conformH=0.0 riverraster=0.0 colourise=44.2 -=0.0 -=0.0 conformC=0.0 shadingtile=0.0 prologue=0.5 mainloop=43.6 crest=0.4 coast=0.0
+BENCH region800 x64 z9 conform00: per-tile median 65.5 ms (tile medians 64.1..70.6, 12 tiles, 3 reps)
+PROF region800 x64 conformff: refine=5.9 zoomdetail=16.8 opts=1.3 furrows=0.7 watertile=0.0 conformH=7.0 riverraster=0.0 colourise=48.9 -=0.0 -=0.0 conformC=1.0 shadingtile=0.0 prologue=0.6 mainloop=48.2 crest=0.6 coast=0.0
+BENCH region800 x64 z9 conformff: per-tile median 74.3 ms (tile medians 71.8..85.4, 12 tiles, 3 reps)
+BENCH digest-of-digests bb48a72cde97ceea

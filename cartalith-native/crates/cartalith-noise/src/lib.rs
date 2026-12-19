@@ -50,11 +50,75 @@ pub fn vnoise(x: f64, y: f64, s: i32) -> f64 {
     let v = yf * yf * (3.0 - 2.0 * yf);
     let xi = xi as i32;
     let yi = yi as i32;
-    let a = hash(xi, yi, s);
-    let b = hash(xi + 1, yi, s);
-    let c = hash(xi, yi + 1, s);
-    let d = hash(xi + 1, yi + 1, s);
+    let [a, b, c, d] = corners(xi, yi, s);
     a * (1.0 - u) * (1.0 - v) + b * u * (1.0 - v) + c * (1.0 - u) * v + d * u * v
+}
+
+/// One remembered lattice cell of [`corners`]: its key `(xi, yi, s)` and its
+/// four corner hashes. `live` is false until the slot is first written, so no
+/// key, however extreme, can match an empty slot.
+#[derive(Clone, Copy)]
+struct CornerSlot {
+    live: bool,
+    key: (i32, i32, i32),
+    h: [f64; 4],
+}
+
+/// Slots in each thread's [`corners`] memo. 64 is a labelled judgement: a
+/// deep-zoom tile pixel draws about thirty value-noise lookups at a dozen
+/// seeds and frequencies, and a slot per lookup site with room for collisions
+/// keeps the memo inside a few KiB of L1.
+const CORNER_SLOTS: usize = 64;
+
+thread_local! {
+    /// Each thread's [`corners`] memo. Per thread, so the row-parallel tile
+    /// loops never share or lock it.
+    static CORNER_MEMO: [std::cell::Cell<CornerSlot>; CORNER_SLOTS] =
+        const { [const { std::cell::Cell::new(CornerSlot { live: false, key: (0, 0, 0), h: [0.0; 4] }) }; CORNER_SLOTS] };
+}
+
+/// The memo slot of lattice cell `(xi, yi)` at seed `s`: a multiplicative
+/// mix of all three (the constants are the 32-bit golden-ratio and Murmur3
+/// finaliser multipliers, chosen only to spread nearby keys), top six bits.
+/// Collisions are allowed -- they cost a recompute, never a wrong value.
+#[inline]
+fn corner_slot(xi: i32, yi: i32, s: i32) -> usize {
+    (((xi as u32).wrapping_mul(0x9E37_79B1) ^ (yi as u32).wrapping_mul(0x85EB_CA77) ^ (s as u32).wrapping_mul(0xC2B2_AE3D)) >> 26) as usize
+}
+
+/// **The four corner hashes of lattice cell `(xi, yi)` at seed `s`**, in
+/// [`vnoise`]'s order `(xi, yi)`, `(xi+1, yi)`, `(xi, yi+1)`, `(xi+1, yi+1)`.
+///
+/// Why memoised (zoom fill speed, 2026-12-19): a deep-zoom tile samples its
+/// noise many pixels per lattice cell -- at x64 a 256-pixel tile spans a
+/// fraction of one cell of the coarser octaves -- so consecutive lookups at one
+/// site keep asking for the same cell, and `hash` was most of each lookup's
+/// cost. A hit returns the very `f64`s a miss computes: [`hash`] is a pure
+/// function of `(x, y, s)` and the slot is keyed on all three, so the noise is
+/// the same bits whether or not the memo hits (`vnoise_memo_returns_the_
+/// unmemoised_bits` pins it).
+///
+/// Must never return a slot whose key differs from `(xi, yi, s)`, and must
+/// never be keyed on less than all three: either would return another cell's
+/// corners.
+#[inline]
+fn corners(xi: i32, yi: i32, s: i32) -> [f64; 4] {
+    let slot = corner_slot(xi, yi, s);
+    let compute = || [hash(xi, yi, s), hash(xi + 1, yi, s), hash(xi, yi + 1, s), hash(xi + 1, yi + 1, s)];
+    CORNER_MEMO
+        .try_with(|m| {
+            let cell = &m[slot % CORNER_SLOTS];
+            let e = cell.get();
+            if e.live && e.key == (xi, yi, s) {
+                return e.h;
+            }
+            let h = compute();
+            cell.set(CornerSlot { live: true, key: (xi, yi, s), h });
+            h
+        })
+        // A thread being torn down has no memo left: compute, which is
+        // always correct, only slower.
+        .unwrap_or_else(|_| compute())
 }
 
 /// `fbm(x, y, s)` — 6-octave fractal Brownian motion over `vnoise`.
@@ -383,6 +447,66 @@ pub fn gpu_pfbm(x: f32, y: f32, s: i32, p_x: i32) -> f32 {
 /// continuity properties rather than bit-parity (`DECISIONS.md` §7c).
 #[cfg(test)]
 mod tests {
+
+    /// `vnoise` with no memo: the pre-2026-12-19 body, the oracle for
+    /// `vnoise_memo_returns_the_unmemoised_bits`.
+    fn vnoise_unmemoised(x: f64, y: f64, s: i32) -> f64 {
+        let (xi, yi) = (x.floor(), y.floor());
+        let (xf, yf) = (x - xi, y - yi);
+        let u = xf * xf * (3.0 - 2.0 * xf);
+        let v = yf * yf * (3.0 - 2.0 * yf);
+        let (xi, yi) = (xi as i32, yi as i32);
+        let (a, b, c, d) = (hash(xi, yi, s), hash(xi + 1, yi, s), hash(xi, yi + 1, s), hash(xi + 1, yi + 1, s));
+        a * (1.0 - u) * (1.0 - v) + b * u * (1.0 - v) + c * (1.0 - u) * v + d * u * v
+    }
+
+    /// Protects: the corner memo (zoom fill speed, 2026-12-19) never changes
+    /// a noise value. Lookups that hit (many samples per cell, as a deep tile
+    /// asks), lookups that alternate seeds on one cell, negative cells, and
+    /// cells far apart that share a slot all return the unmemoised bits, and
+    /// so do `fbm` and `ridged` built on them. Mutant: key the slot on
+    /// `(xi, yi)` alone -> the alternating-seed case goes red.
+    #[test]
+    fn vnoise_memo_returns_the_unmemoised_bits() {
+        let mut n = 0;
+        for k in 0..20_000 {
+            let (x, y) = (-40.0 + (k % 200) as f64 * 0.013 + (k / 200) as f64 * 1.7, 5.5 - (k / 200) as f64 * 0.031 + (k % 7) as f64 * 0.002);
+            for s in [11, 23, 31, 33, 71, -5, 11 + (k % 3)] {
+                assert_eq!(vnoise(x, y, s).to_bits(), vnoise_unmemoised(x, y, s).to_bits(), "k={k} s={s}");
+                n += 1;
+            }
+        }
+        // One cell at two seeds that share a slot, interleaved: the memo
+        // must tell them apart by the seed in its key.
+        let s2 = (12..100_000).find(|&t| corner_slot(3, -2, t) == corner_slot(3, -2, 11)).expect("a colliding seed");
+        for k in 0..64 {
+            let (x, y) = (3.0 + k as f64 / 64.0, -2.0 + k as f64 / 80.0);
+            for s in [11, s2] {
+                assert_eq!(vnoise(x, y, s).to_bits(), vnoise_unmemoised(x, y, s).to_bits(), "seed {s}");
+            }
+        }
+        // Distant cells: the slot index wraps, so collisions are certain here.
+        for k in 0..5_000 {
+            let (x, y) = (k as f64 * 977.25 - 2.0e6, (k * 31 % 4093) as f64 * -613.5);
+            assert_eq!(vnoise(x, y, 7).to_bits(), vnoise_unmemoised(x, y, 7).to_bits());
+        }
+        let fbm_ref = |x: f64, y: f64, s: i32| {
+            let (mut amp, mut freq, mut sum, mut nrm) = (0.5, 1.0, 0.0, 0.0);
+            for o in 0..6i32 {
+                sum += amp * vnoise_unmemoised(x * freq, y * freq, s.wrapping_add(o.wrapping_mul(131)));
+                nrm += amp;
+                amp *= 0.5;
+                freq *= 2.0;
+            }
+            sum / nrm
+        };
+        for k in 0..2_000 {
+            let (x, y) = (k as f64 * 0.0123, 3.0 + k as f64 * 0.0071);
+            assert_eq!(fbm(x, y, 235).to_bits(), fbm_ref(x, y, 235).to_bits());
+        }
+        assert!(n > 100_000);
+    }
+
     use super::*;
 
     /// `hash`/`fbm` are pure functions of their arguments: same call, same

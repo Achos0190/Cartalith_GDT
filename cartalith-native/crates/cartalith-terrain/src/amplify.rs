@@ -369,47 +369,91 @@ fn smooth01(t: f64) -> f64 {
 /// it). Returns `0.0` for a non-finite or non-positive cell size and for a
 /// level with no octave inside both cut-offs.
 pub fn km_zoom_detail_sum(cx: f64, cy: f64, z: i32, opts: &AmplifyOpts, km: &KmZoomDetail) -> f64 {
-    let l = km.km_per_cell;
-    if !(l.is_finite() && l > 0.0) || km.max_octaves == 0 {
-        return 0.0;
-    }
-    // Ground position, km. The lattice is fixed in km, so this is the only
-    // place the grid's own resolution enters the noise.
-    let (gx, gy) = (cx * l, cy * l);
-    let lam_ref = ZOOM_DETAIL_REF_CELL_KM * 0.5;
-    // The bottom fade's full-weight wavelength: the reference's finest octave
-    // (`2^(z_base − z)` cells), raised by the margin.
-    let lam_min = l * f64::powi(2.0, opts.z_base - z) * km.nyquist_margin.exp2();
-    // Lattice indices whose wavelength lies strictly inside (λ_min/2, L):
-    // λ_j < L  ⇔ j > log2(λ_ref/L);  λ_j > λ_min/2 ⇔ j < log2(2·λ_ref/λ_min).
-    let j_lo = (lam_ref / l).log2().floor() as i32 + 1;
-    let j_hi = (2.0 * lam_ref / lam_min).log2().ceil() as i32 - 1;
-    if j_hi < j_lo {
-        return 0.0;
-    }
-    let j_hi = j_hi.min(j_lo + km.max_octaves as i32 - 1);
-    // `H`, from the gain: `(λ_j/L)^H = gain^(log2(L/λ_j))`.
-    let h_exp = -km.octave_gain.log2();
-    let mut sum = 0.0;
-    for j in j_lo..=j_hi {
-        let lam = lam_ref * f64::powi(2.0, -j);
-        // Top fade: 1 at λ <= L/2, 0 at λ >= L. Bottom fade: 1 at λ >= λ_min,
-        // 0 at λ <= λ_min/2. Both in log2 wavelength.
-        let w = smooth01((l / lam).log2()) * smooth01((lam / lam_min).log2() + 1.0);
-        if w <= 0.0 {
-            continue;
+    KmOctavePlan::new(z, opts, km).sum(cx, cy)
+}
+
+/// **[`km_zoom_detail_sum`] split into its per-level and per-texel halves**
+/// (zoom fill speed, 2026-12-19). Everything in the octave loop except the
+/// noise lookup -- the octave range, each octave's wavelength, fade weight,
+/// lattice rotation and `(λ/L)^H` -- depends on `z`, `opts` and `km` only, never
+/// on the texel; a tile used to recompute it at every texel (two `log2`, a
+/// `sin_cos` and a `powf` per octave per texel). [`KmOctavePlan::new`] computes
+/// those once with the very expressions the loop used, and
+/// [`KmOctavePlan::sum`] runs the per-texel remainder in the same order, so
+/// the result is the same `f64` bit for bit (the same operations on the same
+/// operands; nothing is reassociated: the term is still `(n · p) · w`).
+///
+/// [`km_zoom_detail_sum`] is `new(..).sum(..)`, so the point query and the
+/// tile still share one body. Must never take a texel-dependent input into
+/// `new`, and must never reorder the accumulation in `sum`: either would move
+/// pixels (`km_octave_plan_is_the_per_texel_sum_bit_for_bit` pins it).
+pub struct KmOctavePlan {
+    /// Kilometres per coarse cell (`KmZoomDetail::km_per_cell`).
+    l: f64,
+    /// Per drawn octave, in loop order: wavelength `λ_j` (km), the lattice
+    /// rotation's `sin` and `cos`, `(λ_j / L)^H`, the fade weight `w_j`, and
+    /// the octave's noise seed. Octaves whose `w_j <= 0` are left out, as the
+    /// loop's `continue` left them out.
+    oct: Vec<(f64, f64, f64, f64, f64, i32)>,
+}
+
+impl KmOctavePlan {
+    /// The per-level half of [`km_zoom_detail_sum`]; an empty plan where that
+    /// function returned `0.0` before reaching the noise.
+    pub fn new(z: i32, opts: &AmplifyOpts, km: &KmZoomDetail) -> Self {
+        let l = km.km_per_cell;
+        let mut oct = Vec::new();
+        if !(l.is_finite() && l > 0.0) || km.max_octaves == 0 {
+            return Self { l, oct };
         }
-        // `j + 1`, not `j`: octave 0 must not keep the axis-aligned lattice
-        // (measured under Ruling CI: it did, and coastal flats showed a
-        // square checker).
-        let (s, c) = ((j + 1) as f64 * KM_OCTAVE_ROTATION).sin_cos();
-        let (u, v) = ((gx * c - gy * s) / lam, (gx * s + gy * c) / lam);
-        // A seed per octave, offset from the reference branch's `seed + 1 + o`
-        // so the two laws never draw the same lattice by accident.
-        let n = cartalith_noise::vnoise(u, v, opts.seed.wrapping_add(7919).wrapping_add(j.wrapping_mul(131))) - 0.5;
-        sum += n * (lam / l).powf(h_exp) * w;
+        let lam_ref = ZOOM_DETAIL_REF_CELL_KM * 0.5;
+        // The bottom fade's full-weight wavelength: the reference's finest octave
+        // (`2^(z_base − z)` cells), raised by the margin.
+        let lam_min = l * f64::powi(2.0, opts.z_base - z) * km.nyquist_margin.exp2();
+        // Lattice indices whose wavelength lies strictly inside (λ_min/2, L):
+        // λ_j < L  ⇔ j > log2(λ_ref/L);  λ_j > λ_min/2 ⇔ j < log2(2·λ_ref/λ_min).
+        let j_lo = (lam_ref / l).log2().floor() as i32 + 1;
+        let j_hi = (2.0 * lam_ref / lam_min).log2().ceil() as i32 - 1;
+        if j_hi < j_lo {
+            return Self { l, oct };
+        }
+        let j_hi = j_hi.min(j_lo + km.max_octaves as i32 - 1);
+        // `H`, from the gain: `(λ_j/L)^H = gain^(log2(L/λ_j))`.
+        let h_exp = -km.octave_gain.log2();
+        for j in j_lo..=j_hi {
+            let lam = lam_ref * f64::powi(2.0, -j);
+            // Top fade: 1 at λ <= L/2, 0 at λ >= L. Bottom fade: 1 at λ >= λ_min,
+            // 0 at λ <= λ_min/2. Both in log2 wavelength.
+            let w = smooth01((l / lam).log2()) * smooth01((lam / lam_min).log2() + 1.0);
+            if w <= 0.0 {
+                continue;
+            }
+            // `j + 1`, not `j`: octave 0 must not keep the axis-aligned lattice
+            // (measured under Ruling CI: it did, and coastal flats showed a
+            // square checker).
+            let (s, c) = ((j + 1) as f64 * KM_OCTAVE_ROTATION).sin_cos();
+            // A seed per octave, offset from the reference branch's `seed + 1 + o`
+            // so the two laws never draw the same lattice by accident.
+            let seed = opts.seed.wrapping_add(7919).wrapping_add(j.wrapping_mul(131));
+            oct.push((lam, s, c, (lam / l).powf(h_exp), w, seed));
+        }
+        Self { l, oct }
     }
-    sum
+
+    /// The per-texel half: the octave sum at coarse coordinate `(cx, cy)`.
+    #[inline]
+    pub fn sum(&self, cx: f64, cy: f64) -> f64 {
+        // Ground position, km. The lattice is fixed in km, so this is the only
+        // place the grid's own resolution enters the noise.
+        let (gx, gy) = (cx * self.l, cy * self.l);
+        let mut sum = 0.0;
+        for &(lam, s, c, p, w, seed) in &self.oct {
+            let (u, v) = ((gx * c - gy * s) / lam, (gx * s + gy * c) / lam);
+            let n = cartalith_noise::vnoise(u, v, seed) - 0.5;
+            sum += n * p * w;
+        }
+        sum
+    }
 }
 
 /// The height band above sea level, in normalised height, over which the
@@ -974,6 +1018,9 @@ pub fn add_zoom_detail_km_padded(
     assert!(data.len() >= pw * ph, "add_zoom_detail data is too short");
     assert!(cw > 0 && ch > 0 && coarse.len() >= cw * ch, "add_zoom_detail coarse is too short");
     let sea = opts.sea;
+    // The octave schedule is the same for every texel of the tile: built once
+    // (`KmOctavePlan`), the per-texel sum unchanged bit for bit.
+    let plan = KmOctavePlan::new(z, opts, &km);
     data[..pw * ph].par_chunks_mut(pw).enumerate().for_each(|(oy, row)| {
         let oy = oy as f64 - padf;
         let cy = b.y + if h > 1 { oy / (h as f64 - 1.0) * b.h } else { 0.0 };
@@ -985,7 +1032,7 @@ pub fn add_zoom_detail_km_padded(
             }
             let ox = ox as f64 - padf;
             let cx = b.x + if w > 1 { ox / (w as f64 - 1.0) * b.w } else { 0.0 };
-            let sum = km_zoom_detail_sum(cx, cy, z, opts, &km);
+            let sum = plan.sum(cx, cy);
             if sum == 0.0 {
                 continue;
             }
@@ -1974,6 +2021,66 @@ mod tests {
             assert!((got - want).abs() < 1e-12, "k={k}: {got} vs {want}");
             assert!(got != 0.0);
         }
+    }
+
+    /// The per-texel octave loop as it stood before `KmOctavePlan` (zoom fill
+    /// speed, 2026-12-19), transcribed verbatim: the independent oracle the
+    /// hoist is checked against.
+    fn km_sum_before_the_hoist(cx: f64, cy: f64, z: i32, opts: &AmplifyOpts, km: &KmZoomDetail) -> f64 {
+        let l = km.km_per_cell;
+        if !(l.is_finite() && l > 0.0) || km.max_octaves == 0 {
+            return 0.0;
+        }
+        let (gx, gy) = (cx * l, cy * l);
+        let lam_ref = ZOOM_DETAIL_REF_CELL_KM * 0.5;
+        let lam_min = l * f64::powi(2.0, opts.z_base - z) * km.nyquist_margin.exp2();
+        let j_lo = (lam_ref / l).log2().floor() as i32 + 1;
+        let j_hi = (2.0 * lam_ref / lam_min).log2().ceil() as i32 - 1;
+        if j_hi < j_lo {
+            return 0.0;
+        }
+        let j_hi = j_hi.min(j_lo + km.max_octaves as i32 - 1);
+        let h_exp = -km.octave_gain.log2();
+        let mut sum = 0.0;
+        for j in j_lo..=j_hi {
+            let lam = lam_ref * f64::powi(2.0, -j);
+            let w = smooth01((l / lam).log2()) * smooth01((lam / lam_min).log2() + 1.0);
+            if w <= 0.0 {
+                continue;
+            }
+            let (s, c) = ((j + 1) as f64 * KM_OCTAVE_ROTATION).sin_cos();
+            let (u, v) = ((gx * c - gy * s) / lam, (gx * s + gy * c) / lam);
+            let n = cartalith_noise::vnoise(u, v, opts.seed.wrapping_add(7919).wrapping_add(j.wrapping_mul(131))) - 0.5;
+            sum += n * (lam / l).powf(h_exp) * w;
+        }
+        sum
+    }
+
+    /// Protects: the zoom-fill hoist (2026-12-19) moved no pixel.
+    /// `KmOctavePlan::sum` (and `km_zoom_detail_sum`, which is it) equals the
+    /// pre-hoist per-texel loop **bit for bit** over four cell sizes (the
+    /// anchor, an 800 km and a 40 075 km map on 2048 cells, and a degenerate
+    /// one), every level from `z_base` to 12 and 200 coordinates each, with at
+    /// least one non-zero sum so the check cannot pass on empty plans.
+    /// Mutant: `sum += n * (p * w)` in `KmOctavePlan::sum` turns it red.
+    #[test]
+    fn km_octave_plan_is_the_per_texel_sum_bit_for_bit() {
+        let opts = AmplifyOpts { seed: 810621, z_base: 4, ..Default::default() };
+        let mut nonzero = 0;
+        for l in [ZOOM_DETAIL_REF_CELL_KM, 800.0 / 2048.0, 40_075.0 / 2048.0, 0.0] {
+            let km = km_at(l);
+            for z in 4..=12 {
+                let plan = KmOctavePlan::new(z, &opts, &km);
+                for k in 0..200 {
+                    let (cx, cy) = (1.0 + k as f64 * 7.31, 2.0 + k as f64 * 3.77);
+                    let want = km_sum_before_the_hoist(cx, cy, z, &opts, &km);
+                    assert_eq!(plan.sum(cx, cy).to_bits(), want.to_bits(), "l={l} z={z} k={k}");
+                    assert_eq!(km_zoom_detail_sum(cx, cy, z, &opts, &km).to_bits(), want.to_bits());
+                    nonzero += usize::from(want != 0.0);
+                }
+            }
+        }
+        assert!(nonzero > 1000, "too few non-zero sums ({nonzero}) for the check to mean anything");
     }
 
     /// Protects: the kilometre keying of the lattice. The same ground on a

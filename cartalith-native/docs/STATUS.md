@@ -2119,6 +2119,20 @@ shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8
   `evidence/zoom-regression-2026-11-23/canvas_items_2026-12-13/RESULTS.txt` (runs, traces, frames, patches of every
   ablation).
 
+### Zoom fill speed: deep-zoom tiles cheaper to synthesise, no pixel moved (2026-12-19)
+
+- **Profiled** (`lod_tile_bench.rs`, an ignored harness: two generated worlds, 144 tiles at the levels of x4, x16 and
+  x64, one thread). Per tile, the colouriser's per-pixel loop is about two thirds of the time and `land_color`'s
+  value-noise lookups most of that; the kilometre zoom detail was next (15 ms of about 65 at x64), recomputing
+  per-tile constants at every texel.
+- **Changed, output-preserving:** `amplify::KmOctavePlan` (the octave schedule built once per tile, the per-texel sum
+  unchanged bit for bit) and a per-thread corner-hash memo in `cartalith_noise::vnoise` (shared code; every noise
+  caller gets it, with no output change). Tests `km_octave_plan_is_the_per_texel_sum_bit_for_bit` and
+  `vnoise_memo_returns_the_unmemoised_bits` (mutant: key without the seed, red).
+- **Identity:** all 144 tile digests equal to `18c269b8`'s; frames opened. **Speed on the PC:** per-tile time
+  after/before, paired runs under shared load, median 0.81 (0.42..1.67, 36 pairs). The aarch64 build passes; **no
+  glass number** (no device). Evidence: `cartalith-native/docs/evidence/zoom-fill-speed-2026-12-19/README.md`.
+
 ### Zoom, phone leftovers: finished tiles left uncollected after a pan, fixed off-device (2026-12-15)
 
 - **Fixed: tiles finished but never installed.** `ViewportHost._update_lod()` ended with `set_process(not

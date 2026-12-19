@@ -39,6 +39,10 @@ mod fh_r2_baseline;
 // generation timing for the PC and the handsets, an ignored measurement.
 #[cfg(test)]
 mod device_stage_bench;
+// Zoom fill speed (2026-12-19): deep-zoom tile synthesis time and byte
+// digests, an ignored measurement (`lod_tile_bench.rs`).
+#[cfg(test)]
+mod lod_tile_bench;
 // G1-0 (GOVERNMENTS_SCOPE.md §8, Ruling CZ): the roster-government and
 // manpower columns over the same 20 worlds, an ignored measurement.
 #[cfg(test)]

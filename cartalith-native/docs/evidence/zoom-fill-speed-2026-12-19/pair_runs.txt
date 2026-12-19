@@ -1,0 +1,90 @@
+after r1 test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 22.4 s
+after r1 BENCH world40k x4 z5 conform00: per-tile median 57.1 ms (tile medians 12.8..67.0, 12 tiles, 5 reps)
+after r1 BENCH world40k x4 z5 conformff: per-tile median 62.2 ms (tile medians 23.2..159.1, 12 tiles, 5 reps)
+after r1 BENCH world40k x16 z7 conform00: per-tile median 120.6 ms (tile medians 51.2..197.2, 12 tiles, 5 reps)
+after r1 BENCH world40k x16 z7 conformff: per-tile median 62.7 ms (tile medians 55.7..198.9, 12 tiles, 5 reps)
+after r1 BENCH world40k x64 z9 conform00: per-tile median 62.5 ms (tile medians 47.0..141.0, 12 tiles, 5 reps)
+after r1 BENCH world40k x64 z9 conformff: per-tile median 77.5 ms (tile medians 58.1..171.9, 12 tiles, 5 reps)
+after r1 BENCH region800: generated in 23.9 s
+after r1 BENCH region800 x4 z5 conform00: per-tile median 77.2 ms (tile medians 60.3..88.2, 12 tiles, 5 reps)
+after r1 BENCH region800 x4 z5 conformff: per-tile median 87.7 ms (tile medians 53.7..117.1, 12 tiles, 5 reps)
+after r1 BENCH region800 x16 z7 conform00: per-tile median 75.6 ms (tile medians 56.3..84.1, 12 tiles, 5 reps)
+after r1 BENCH region800 x16 z7 conformff: per-tile median 95.1 ms (tile medians 58.1..153.3, 12 tiles, 5 reps)
+after r1 BENCH region800 x64 z9 conform00: per-tile median 106.9 ms (tile medians 87.2..211.2, 12 tiles, 5 reps)
+after r1 BENCH region800 x64 z9 conformff: per-tile median 142.9 ms (tile medians 92.2..205.5, 12 tiles, 5 reps)
+after r1 BENCH digest-of-digests bb48a72cde97ceea
+after r2 test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 24.1 s
+after r2 BENCH world40k x4 z5 conform00: per-tile median 74.8 ms (tile medians 11.8..170.8, 12 tiles, 5 reps)
+after r2 BENCH world40k x4 z5 conformff: per-tile median 70.8 ms (tile medians 41.7..143.8, 12 tiles, 5 reps)
+after r2 BENCH world40k x16 z7 conform00: per-tile median 53.2 ms (tile medians 44.3..121.4, 12 tiles, 5 reps)
+after r2 BENCH world40k x16 z7 conformff: per-tile median 104.2 ms (tile medians 53.9..180.4, 12 tiles, 5 reps)
+after r2 BENCH world40k x64 z9 conform00: per-tile median 55.4 ms (tile medians 45.4..115.6, 12 tiles, 5 reps)
+after r2 BENCH world40k x64 z9 conformff: per-tile median 83.3 ms (tile medians 51.7..175.7, 12 tiles, 5 reps)
+after r2 BENCH region800: generated in 21.5 s
+after r2 BENCH region800 x4 z5 conform00: per-tile median 104.7 ms (tile medians 65.9..126.8, 12 tiles, 5 reps)
+after r2 BENCH region800 x4 z5 conformff: per-tile median 69.9 ms (tile medians 54.7..141.8, 12 tiles, 5 reps)
+after r2 BENCH region800 x16 z7 conform00: per-tile median 80.7 ms (tile medians 50.3..148.5, 12 tiles, 5 reps)
+after r2 BENCH region800 x16 z7 conformff: per-tile median 114.0 ms (tile medians 55.5..255.8, 12 tiles, 5 reps)
+after r2 BENCH region800 x64 z9 conform00: per-tile median 110.6 ms (tile medians 49.5..174.8, 12 tiles, 5 reps)
+after r2 BENCH region800 x64 z9 conformff: per-tile median 126.1 ms (tile medians 58.7..224.2, 12 tiles, 5 reps)
+after r2 BENCH digest-of-digests bb48a72cde97ceea
+after r3 test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 34.2 s
+after r3 BENCH world40k x4 z5 conform00: per-tile median 113.8 ms (tile medians 34.6..240.9, 12 tiles, 5 reps)
+after r3 BENCH world40k x4 z5 conformff: per-tile median 121.9 ms (tile medians 22.5..315.4, 12 tiles, 5 reps)
+after r3 BENCH world40k x16 z7 conform00: per-tile median 106.4 ms (tile medians 70.6..320.3, 12 tiles, 5 reps)
+after r3 BENCH world40k x16 z7 conformff: per-tile median 102.3 ms (tile medians 80.5..338.8, 12 tiles, 5 reps)
+after r3 BENCH world40k x64 z9 conform00: per-tile median 94.2 ms (tile medians 72.1..120.6, 12 tiles, 5 reps)
+after r3 BENCH world40k x64 z9 conformff: per-tile median 150.3 ms (tile medians 98.1..250.2, 12 tiles, 5 reps)
+after r3 BENCH region800: generated in 51.1 s
+after r3 BENCH region800 x4 z5 conform00: per-tile median 113.3 ms (tile medians 87.3..221.0, 12 tiles, 5 reps)
+after r3 BENCH region800 x4 z5 conformff: per-tile median 134.5 ms (tile medians 89.2..235.2, 12 tiles, 5 reps)
+after r3 BENCH region800 x16 z7 conform00: per-tile median 124.5 ms (tile medians 82.2..202.0, 12 tiles, 5 reps)
+after r3 BENCH region800 x16 z7 conformff: per-tile median 176.0 ms (tile medians 101.9..603.3, 12 tiles, 5 reps)
+after r3 BENCH region800 x64 z9 conform00: per-tile median 185.5 ms (tile medians 82.0..808.6, 12 tiles, 5 reps)
+after r3 BENCH region800 x64 z9 conformff: per-tile median 169.9 ms (tile medians 97.7..221.3, 12 tiles, 5 reps)
+after r3 BENCH digest-of-digests bb48a72cde97ceea
+before r1 test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 22.3 s
+before r1 BENCH world40k x4 z5 conform00: per-tile median 64.4 ms (tile medians 15.9..70.6, 12 tiles, 5 reps)
+before r1 BENCH world40k x4 z5 conformff: per-tile median 68.9 ms (tile medians 48.8..199.1, 12 tiles, 5 reps)
+before r1 BENCH world40k x16 z7 conform00: per-tile median 72.3 ms (tile medians 61.1..248.2, 12 tiles, 5 reps)
+before r1 BENCH world40k x16 z7 conformff: per-tile median 75.2 ms (tile medians 63.1..238.3, 12 tiles, 5 reps)
+before r1 BENCH world40k x64 z9 conform00: per-tile median 138.3 ms (tile medians 63.4..190.0, 12 tiles, 5 reps)
+before r1 BENCH world40k x64 z9 conformff: per-tile median 88.8 ms (tile medians 75.9..199.1, 12 tiles, 5 reps)
+before r1 BENCH region800: generated in 23.2 s
+before r1 BENCH region800 x4 z5 conform00: per-tile median 79.8 ms (tile medians 54.4..151.9, 12 tiles, 5 reps)
+before r1 BENCH region800 x4 z5 conformff: per-tile median 93.5 ms (tile medians 71.8..151.2, 12 tiles, 5 reps)
+before r1 BENCH region800 x16 z7 conform00: per-tile median 128.6 ms (tile medians 79.2..156.2, 12 tiles, 5 reps)
+before r1 BENCH region800 x16 z7 conformff: per-tile median 218.5 ms (tile medians 160.1..332.9, 12 tiles, 5 reps)
+before r1 BENCH region800 x64 z9 conform00: per-tile median 140.2 ms (tile medians 102.6..285.6, 12 tiles, 5 reps)
+before r1 BENCH region800 x64 z9 conformff: per-tile median 239.4 ms (tile medians 109.9..348.7, 12 tiles, 5 reps)
+before r1 BENCH digest-of-digests bb48a72cde97ceea
+before r2 test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 23.5 s
+before r2 BENCH world40k x4 z5 conform00: per-tile median 106.8 ms (tile medians 16.6..207.7, 12 tiles, 5 reps)
+before r2 BENCH world40k x4 z5 conformff: per-tile median 89.4 ms (tile medians 37.0..140.5, 12 tiles, 5 reps)
+before r2 BENCH world40k x16 z7 conform00: per-tile median 70.2 ms (tile medians 53.3..128.0, 12 tiles, 5 reps)
+before r2 BENCH world40k x16 z7 conformff: per-tile median 136.9 ms (tile medians 67.9..184.2, 12 tiles, 5 reps)
+before r2 BENCH world40k x64 z9 conform00: per-tile median 68.0 ms (tile medians 60.6..162.9, 12 tiles, 5 reps)
+before r2 BENCH world40k x64 z9 conformff: per-tile median 90.5 ms (tile medians 72.5..195.1, 12 tiles, 5 reps)
+before r2 BENCH region800: generated in 22.7 s
+before r2 BENCH region800 x4 z5 conform00: per-tile median 74.2 ms (tile medians 64.8..90.2, 12 tiles, 5 reps)
+before r2 BENCH region800 x4 z5 conformff: per-tile median 147.0 ms (tile medians 74.3..259.5, 12 tiles, 5 reps)
+before r2 BENCH region800 x16 z7 conform00: per-tile median 95.8 ms (tile medians 61.6..255.8, 12 tiles, 5 reps)
+before r2 BENCH region800 x16 z7 conformff: per-tile median 185.3 ms (tile medians 80.5..318.2, 12 tiles, 5 reps)
+before r2 BENCH region800 x64 z9 conform00: per-tile median 124.7 ms (tile medians 102.5..430.9, 12 tiles, 5 reps)
+before r2 BENCH region800 x64 z9 conformff: per-tile median 177.7 ms (tile medians 113.0..451.9, 12 tiles, 5 reps)
+before r2 BENCH digest-of-digests bb48a72cde97ceea
+before r3 test lod_tile_bench::lod_tile_bench ... BENCH world40k: generated in 34.3 s
+before r3 BENCH world40k x4 z5 conform00: per-tile median 143.4 ms (tile medians 78.1..380.9, 12 tiles, 5 reps)
+before r3 BENCH world40k x4 z5 conformff: per-tile median 100.7 ms (tile medians 69.5..350.7, 12 tiles, 5 reps)
+before r3 BENCH world40k x16 z7 conform00: per-tile median 223.6 ms (tile medians 87.9..392.5, 12 tiles, 5 reps)
+before r3 BENCH world40k x16 z7 conformff: per-tile median 154.9 ms (tile medians 98.9..317.6, 12 tiles, 5 reps)
+before r3 BENCH world40k x64 z9 conform00: per-tile median 131.3 ms (tile medians 110.2..213.7, 12 tiles, 5 reps)
+before r3 BENCH world40k x64 z9 conformff: per-tile median 147.5 ms (tile medians 122.1..185.4, 12 tiles, 5 reps)
+before r3 BENCH region800: generated in 50.9 s
+before r3 BENCH region800 x4 z5 conform00: per-tile median 126.5 ms (tile medians 90.4..145.6, 12 tiles, 5 reps)
+before r3 BENCH region800 x4 z5 conformff: per-tile median 163.2 ms (tile medians 122.9..282.5, 12 tiles, 5 reps)
+before r3 BENCH region800 x16 z7 conform00: per-tile median 154.4 ms (tile medians 109.2..378.8, 12 tiles, 5 reps)
+before r3 BENCH region800 x16 z7 conformff: per-tile median 418.5 ms (tile medians 159.9..1254.0, 12 tiles, 5 reps)
+before r3 BENCH region800 x64 z9 conform00: per-tile median 155.3 ms (tile medians 113.6..237.1, 12 tiles, 5 reps)
+before r3 BENCH region800 x64 z9 conformff: per-tile median 190.8 ms (tile medians 134.9..327.9, 12 tiles, 5 reps)
+before r3 BENCH digest-of-digests bb48a72cde97ceea
