@@ -988,7 +988,7 @@ All bars are read on finished worlds unless a stage is named, five seeds (12345,
 | **CB-C3** a later stage never re-raises an earlier cut | trunk floor cells inside the belt: 0 raised at the end of stage 7; on the finished world at least 99 % within 2 m above their stage-4 floor. With the switch on, no stage changes a cell outside its declared mask (RMS 0) | `cb_causal.py raise` |
 | **CB-C4** kilometres only | (a) the same window at 1 024 and 2 048 cells: `E` at matched km within 25 m RMS, B5-B7 within 10 %; (b) summit, `L_s`, strike and beds bit-identical at matched planet km in an 800 km window, a 3 200 km window and the planet | `cb_window.py` |
 | **CB-R1** rivers cross belts | rivers draining 1 000 km^2 or more cross the front 0.15-0.8 times per 100 km, on 4 of 5 seeds at 3 200 km (real 0.15-0.74) | `measure.py`'s crossing count on the flow dump |
-| **CB-R2** outlet spacing (**the comb's bar; Ruling KS (e): a miss stops CB-6 and CB-8, and it is read per flank too**; the folds-first prototype read 2.7-5.0 at 3 200 km, grouped by the side of the margin, which hid its worst flank; per flank, `flank.py` of `causal-belts-cb6-shapes-2026-12-15` is the reader. **Six real belts read by it lie at 1.56-6.91, none inside the limit; only the Alps have 8 outlets, at 1.56: O9**) | front-to-divide distance over outlet spacing, median per world, 1.91-2.23 where a belt has 8 or more outlets | `br4_measure.py`, copied from the parked branch |
+| **CB-R2** outlet spacing (**the comb's bar; Ruling KS (e): a miss stops CB-6 and CB-8, and it is read per flank too**; the folds-first prototype read 2.7-5.0 at 3 200 km, grouped by the side of the margin, which hid its worst flank; per flank, `flank.py` of `causal-belts-cb6-shapes-2026-12-15` is the reader. **Six real belts read by it lie at 1.56-6.91, none inside the limit; only the Alps have 8 outlets, at 1.56. Three real flanks without folds read 2.50-5.80 (2026-12-19): O9**) | front-to-divide distance over outlet spacing, median per world, 1.91-2.23 where a belt has 8 or more outlets | `br4_measure.py`, copied from the parked branch |
 | **CB-R3** capture, **judged at CB-6, on the stage-5 surface** (revised 2026-12-15) | at least 0.8 of trunk outlets carry, at the outlet cell of a plain D8 routing of the stage-5 surface (`S3` with the trunks pinned plus whalebacks, before any erosion), half or more of their catchment's area, on every one of the three 3 200 km seeds the prototype ran (12345, 31337, 4242) and on 4 of 5 of the full set. Definition unchanged: the parked build read 0-0.15, and the prototype 0.63, 0.65, 0.82 with a tilt and random relays. Measured at the outlet cell, never along the traced path, which cannot see a course that leaves it (`RESUME.md` 7.4). Section 11.9's O7 is the option that would change the definition; it is not adopted | `cb_rivers.py` |
 | **CB-R3a** outlet delivery, judged at CB-5 | at least 0.95 of trunks: the flow at the outlet cell is at least 0.95 of the most flow anywhere on the course (the prototype read 1.00 on every world, so the courses and their pinned floors deliver what they collect) | `cb_rivers.py` |
 | **CB-R3b** own-course share, judged at CB-5 | median over trunks of the share of a catchment's area whose water first meets its own course is at least 0.8. A labelled judgement: CB-R3's number carried over; the prototype read 0.46-0.51 with a tilt, so the first re-run says whether it is reachable, and an unreachable number returns to the owner. It is read on the CB-5 surface plus the prototype's staggered whalebacks until CB-6 exists, and the Rust CB-5 prints it on the smooth `S4`, where it is expected to read low (nothing there yet closes a syncline) | `cb_rivers.py` |
@@ -1188,11 +1188,26 @@ to the prototype:
 - **O6. The lowland's levelling stays fitted per map** (Ruling IH's rule, recommended), or becomes one curve per
   planet. Belt heights are free of it either way.
 
-- **O9. How the river comb is judged (new, 2026-12-15, from run 5).** Two questions, and the first needs a measurement
-  before it is asked. (a) If real flanks without folds drain side by side, such as the Pacific side of Peru (recalled, not measured),
-  does "no comb on any flank" still hold for ours? (b) No real belt we read lies inside CB-R2 as written. The same distance over the **mean** outlet spacing is
-  steadier, and real belts span 1.22-2.50 on it. Recommended: measure two real bare flanks with `flank.py`, then take both to the owner.
-  Until then CB-R2 stands as written.
+- **O9. How is the river comb judged? (New 2026-12-15; measured and ready to ask 2026-12-19.)** Evidence:
+  `cartalith-native/docs/evidence/causal-belts-cb6-flanks-2026-12-19/README.md` sections 1, 2 and 4, and the sheet
+  `frames/real_bare_flanks.jpg`.
+  - **(a) Real flanks without folds drain as parallel rivers.** Peru's Pacific side, the Sierra Nevada's west side and central
+    Chile's Andean flank each send 13-19 rivers of 1 000 km2 or more side by side, one every 41-56 km. So "no comb on any flank"
+    can only mean "no closer together than real flanks have them", not "no parallel rivers". Agree? Recommended: yes.
+  - **(b) Which reading judges it?** CB-R2 as written puts all nine real flanks read by our code outside 1.91-2.23: the three bare
+    flanks at 2.50-5.80, the six belts at 1.56-6.91. Its metric is not Hovius's, in two ways. It divides by the nearest outlet where
+    he used the mean spacing. It counts only rivers of 1 000 km2, which misses most of a comb's teeth. Its band is also narrower
+    than this code's own spread on real belts. The options:
+    1. Hovius's own reading: half-width over the mean spacing of the catchments that reach the divide, of any size. Real bare flanks
+       read 1.45-1.86 on it; the limit would be 1.86. Its half-width must first be fixed for flanks that end in a prong.
+    2. The same half-width over the mean spacing of big rivers. Real flanks read 1.22-2.50; the limit would be 2.50. It is simple, but
+       it is blind to small teeth: 31337's comb without folds reads 2.41 on it.
+    3. Keep CB-R2 as written. No real flank passes it.
+
+    Recommended: 1, with the frames.
+  - **(c) May the comb on flanks without folds become CB-8's?** Neither highs and lows in `E` nor the engine's own erosion gather a
+    flank without folds (round 3). The proposal: CB-6 is judged on its folded flanks, and the comb on bare flanks moves to CB-8,
+    if a network-growth erosion is shown in Python to gather them. This changes Ruling KS (e).
 - **O7. Would you change what CB-R3 counts? (New, 2026-12-15, from CB-5's prototype. Not adopted: CB-R3 stands as
   written, and nothing is asked unless the re-run in section 11.8 fails.)** The option: place outlets denser than
   Hovius's main rivers, and count the strips between the trunks as small front catchments that real belts have.
@@ -1271,14 +1286,27 @@ river is placed or pinned.
 Where ridges overlap the highest wins. `fold_m` is never negative. **Must never:** read a river; stand where `E` is 0 or in a forearc; be
 placed again on a finer grid; dig a syncline below `S3`.
 
+**Round 3 (2026-12-19), not settled either.** Scripts and sheets: `cartalith-native/docs/evidence/causal-belts-cb6-flanks-2026-12-19/`.
+Step 1 measured real flanks without folds; they drain as parallel rivers and fail CB-R2 as written (O9). Two rounds of changes followed,
+with the held-out seeds run once the design was frozen:
+
+| Idea | Kept | Result |
+|---|---|---|
+| Wider ridges: spacing x 1.3, half-width 0.30-0.45 of the spacing, the amplitude cap unchanged | **yes**: replaces rows 4 (spacing) and 6 (half-width) above | ridges 4.4-6.1 km wide at the median (real 2.9-7.5), 12.5 km apart (real 10.9-14.1), 603-668 m high (real 138-694). No change to the comb or the contour look |
+| Highs and lows of `E` along the margin's arc length, one low each 64 km, 0.10 of `E` at the divide rising to 0.29 at half-flank (medians of nine real windows) | no | the arc length jumps at concave bends and drew creases |
+| The same as noise in km drawn out along the fall of `E`, no seam; also with lows spaced at half-width / 2 | no | helped the tuning worlds' bare flanks, made the held-out ones worse; with folds, inside the spread between draws |
+
+The engine's own finished world combs as much as the smooth surface: on 31337's west, 26 big rivers against 15.
+
 **Open, in the order to try:**
 
-1. **What a bare flank looks like.** Read two real ones first (O9). Then give `E` highs and lows along strike, spaced as cross-strike
-   structures are (one each 57-71 km: 8-10 km zones over 14 % of the belt, Wheeler 1980; the spacing is our arithmetic), with a height read from
-   real crest profiles. Judge every flank, after the erosion stand-in as well. If erosion is what gathers a bare flank's rivers, that is CB-8's.
-2. **The contour look.** Fewer and wider ridges. Then decide whether CB-6 is judged on the bare folds or after CB-8, because erosion brings
-   coherence into the real range.
-3. **CB-R2's reading** (O9).
+1. **O9** (section 11.9): which reading judges the comb, and whether the comb on flanks without folds becomes CB-8's.
+2. **The comb on flanks without folds.** Neither folds, highs and lows in `E`, the stand-in nor the engine's erosion gather it. Next:
+   whether a network-growth erosion gathers a smooth flank into Hovius's spacing, in Python. That means stream power with
+   hillslope diffusion over many steps, and a router that does not cut D8 lines.
+3. **The contour look.** It is unchanged by width and by the envelope. All folds take their direction from one smooth strike field.
+   Erosion brings coherence into the real range (0.28-0.40 after the stand-in).
 
 **Tried and dropped, do not repeat without a new reason:** folds that end together at cross-strike zones, outer folds buried by sediment,
-uneven heights, wider spacing over salt. The README's section 4 has their numbers.
+uneven heights, wider spacing over salt (round 2's README, section 4); highs and lows of `E` by the margin's arc length or as noise
+drawn out along the fall line, at 64 km or at half the half-width (round 3's README, section 3).

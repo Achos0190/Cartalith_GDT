@@ -1676,6 +1676,21 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     cells twice as wide (57-76 % before).
   - **None of six real belts lies inside CB-R2's limit** when the same code reads them (1.56-6.91; only the Alps have the 8 outlets it asks
     for, at 1.56). The limit was not moved; section 11.9's O9.
+- **CB-6's fold shapes, round 3, 2026-12-19: not settled. Python only, no Rust changed.**
+  `cartalith-native/docs/evidence/causal-belts-cb6-flanks-2026-12-19/` (`hov.py`, `cb6f.py`, `crest.py`, `finished.py`); the study's
+  sections 11.9 (O9) and 11.10. Tuned on the same five worlds; the held-out seeds 71077345 and 483920 were run once the design was frozen.
+  - **Real flanks without folds drain as parallel rivers.** Peru's Pacific side, the Sierra Nevada's west side and central Chile send
+    13-19 big rivers side by side, one every 41-56 km. CB-R2 as written reads them 5.80, 2.99 and 2.50, so it fails them. It puts all
+    nine real flanks read outside its band. Its metric is not Hovius's: it uses the nearest outlet and counts big rivers only. Its band
+    is narrower than this code's spread on real belts. **O9 is ready to ask.**
+  - **Wider ridges are ready for CB-6** (spacing x 1.3, half-width 0.30-0.45): 4.4-6.1 km wide at the median and 12.5 km apart, both
+    inside the real range. Coherence is unchanged (0.80-0.84 at 3 200 km; real 0.18-0.60).
+  - **Highs and lows of `E` along strike are not kept.** Their amplitude was read from nine real windows: 0.10 of `E` at the divide,
+    0.29 at half-flank. Laid along the margin's arc length, they drew creases. Laid as seamless noise, they helped the tuning worlds'
+    bare flanks and made the held-out ones worse.
+  - **The engine's finished world combs too.** On 31337's west it sends out 26 big rivers, against 15 on the smooth surface. 31337's
+    west with the round's design: 13 big rivers (28 in the first prototype), inside the real span by mean spacing, about 1.6 times
+    the real top by Hovius's reading.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) comes first, and the wall above is in the
   function it changes.
