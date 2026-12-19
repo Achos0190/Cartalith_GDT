@@ -1,0 +1,348 @@
+12-19 21:53:13.731 D/nativeloader(13491): Configuring clns-7 for other apk /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/lib/arm64:/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/org.cartalith.walkingskeleton
+12-19 21:53:13.742 V/GraphicsEnvironment(13491): org.cartalith.walkingskeleton is not listed in per-application setting
+12-19 21:53:13.830 D/DesktopModeFlagsUtil(13491): Toggle override initialized to: OVERRIDE_UNSET
+12-19 21:53:13.838 D/GodotActivity(13491): Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 21:53:13.838 D/GodotActivity(13491): Launch intent Intent { flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher } with parameters []
+12-19 21:53:13.855 V/GodotActivity(13491): Creating new Godot fragment instance.
+12-19 21:53:13.879 V/Godot   (13491): Initializing Godot plugin registry
+12-19 21:53:13.881 I/GodotPluginRegistry(13491): Registering runtime plugin AndroidRuntime
+12-19 21:53:13.882 I/GodotPluginRegistry(13491): Initializing Godot plugin CartalithPen
+12-19 21:53:13.882 I/GodotPluginRegistry(13491): Completed initialization for Godot plugin CartalithPen
+12-19 21:53:13.882 V/Godot   (13491): InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 21:53:13.915 D/nativeloader(13491): Load /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a/libgodot_android.so using class loader ns clns-7 (caller=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk): ok
+12-19 21:53:13.920 V/Godot   (13491): Godot native layer initialization completed: true
+12-19 21:53:13.920 V/Godot   (13491): Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-19 21:53:14.037 V/Godot   (13491): Godot native layer setup completed
+12-19 21:53:14.038 V/Godot   (13491): OnInitRenderView: GodotFragment{e02476} (6b4c644c-c08d-4b5a-a274-6f84dafbcab0 id=0x7f07002c)
+12-19 21:53:14.065 D/Godot   (13491): Render view should be transparent: false
+12-19 21:53:14.066 D/Godot   (13491): renderingDevice: opengl3 (ProjectSettings)
+12-19 21:53:14.066 D/Godot   (13491): 			renderer: gl_compatibility (ProjectSettings)
+12-19 21:53:14.087 V/Godot   (13491): OnStart: GodotFragment{e02476} (6b4c644c-c08d-4b5a-a274-6f84dafbcab0 id=0x7f07002c)
+12-19 21:53:14.094 V/Godot   (13491): OnResume: GodotFragment{e02476} (6b4c644c-c08d-4b5a-a274-6f84dafbcab0 id=0x7f07002c)
+12-19 21:53:14.201 I/godot   (13491): Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-19 21:53:14.247 V/Godot   (13491): OnPause: GodotFragment{e02476} (6b4c644c-c08d-4b5a-a274-6f84dafbcab0 id=0x7f07002c)
+12-19 21:53:14.274 V/Godot   (13491): OnResume: GodotFragment{e02476} (6b4c644c-c08d-4b5a-a274-6f84dafbcab0 id=0x7f07002c)
+12-19 21:53:14.307 I/ImeTracker(13491): org.cartalith.walkingskeleton:f1c6eb51: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 21:53:14.662 W/InteractionJankMonitor(13491): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=org.cartalith.walkingskeleton
+12-19 21:53:15.203 E/SurfaceSyncGroup(13491): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-19 21:53:15.203 E/SurfaceSyncGroup(13491): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-19 21:53:15.204 E/SurfaceSyncGroup(13491): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#0) as ready
+12-19 21:53:15.371 I/godot   (13491): OpenGL API OpenGL ES 3.2 V@0502.0 (GIT@8e5405b, I57aaec3440, 1621601959) (Date:05/21/21) - Compatibility - Using Device: Qualcomm - Adreno (TM) 630
+12-19 21:53:15.430 I/godot   (13491): 
+12-19 21:53:19.608 D/ProfileInstaller(13491): Installing profile for org.cartalith.walkingskeleton
+12-19 21:53:23.579 V/Godot   (13491): OnGodotSetupCompleted
+12-19 21:53:23.631 I/godot   (13491): Cartalith shell build 9620916bc21a
+12-19 21:53:27.617 V/Godot   (13491): OnGodotMainLoopStarted
+12-19 21:53:54.543 D/nativeloader(13804): Configuring clns-7 for other apk /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/lib/arm64:/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/org.cartalith.walkingskeleton
+12-19 21:53:54.550 V/GraphicsEnvironment(13804): org.cartalith.walkingskeleton is not listed in per-application setting
+12-19 21:53:54.578 D/DesktopModeFlagsUtil(13804): Toggle override initialized to: OVERRIDE_UNSET
+12-19 21:53:54.580 D/GodotActivity(13804): Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 21:53:54.580 D/GodotActivity(13804): Launch intent Intent { flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher } with parameters []
+12-19 21:53:54.582 V/GodotActivity(13804): Creating new Godot fragment instance.
+12-19 21:53:54.589 V/Godot   (13804): Initializing Godot plugin registry
+12-19 21:53:54.590 I/GodotPluginRegistry(13804): Registering runtime plugin AndroidRuntime
+12-19 21:53:54.590 I/GodotPluginRegistry(13804): Initializing Godot plugin CartalithPen
+12-19 21:53:54.590 I/GodotPluginRegistry(13804): Completed initialization for Godot plugin CartalithPen
+12-19 21:53:54.590 V/Godot   (13804): InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 21:53:54.599 D/nativeloader(13804): Load /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a/libgodot_android.so using class loader ns clns-7 (caller=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk): ok
+12-19 21:53:54.601 V/Godot   (13804): Godot native layer initialization completed: true
+12-19 21:53:54.601 V/Godot   (13804): Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-19 21:53:54.638 V/Godot   (13804): Godot native layer setup completed
+12-19 21:53:54.638 V/Godot   (13804): OnInitRenderView: GodotFragment{e02476} (278afc7f-514b-422f-9300-441f43875f5e id=0x7f07002c)
+12-19 21:53:54.646 D/Godot   (13804): Render view should be transparent: false
+12-19 21:53:54.646 D/Godot   (13804): renderingDevice: opengl3 (ProjectSettings)
+12-19 21:53:54.646 D/Godot   (13804): 			renderer: gl_compatibility (ProjectSettings)
+12-19 21:53:54.650 V/Godot   (13804): OnStart: GodotFragment{e02476} (278afc7f-514b-422f-9300-441f43875f5e id=0x7f07002c)
+12-19 21:53:54.652 V/Godot   (13804): OnResume: GodotFragment{e02476} (278afc7f-514b-422f-9300-441f43875f5e id=0x7f07002c)
+12-19 21:53:54.687 I/godot   (13804): Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-19 21:53:54.761 I/godot   (13804): OpenGL API OpenGL ES 3.2 V@0502.0 (GIT@8e5405b, I57aaec3440, 1621601959) (Date:05/21/21) - Compatibility - Using Device: Qualcomm - Adreno (TM) 630
+12-19 21:53:54.785 I/godot   (13804): 
+12-19 21:53:54.786 I/ImeTracker(13804): org.cartalith.walkingskeleton:5ced6b39: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 21:53:55.090 W/InteractionJankMonitor(13804): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=org.cartalith.walkingskeleton
+12-19 21:53:59.866 D/ProfileInstaller(13804): Installing profile for org.cartalith.walkingskeleton
+12-19 21:54:02.751 V/Godot   (13804): OnGodotSetupCompleted
+12-19 21:54:02.795 I/godot   (13804): Cartalith shell build 9620916bc21a
+12-19 21:54:06.688 V/Godot   (13804): OnGodotMainLoopStarted
+12-19 21:54:14.588 D/nativeloader(14099): Configuring clns-7 for other apk /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/lib/arm64:/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/org.cartalith.walkingskeleton
+12-19 21:54:14.596 V/GraphicsEnvironment(14099): org.cartalith.walkingskeleton is not listed in per-application setting
+12-19 21:54:14.622 D/DesktopModeFlagsUtil(14099): Toggle override initialized to: OVERRIDE_UNSET
+12-19 21:54:14.625 D/GodotActivity(14099): Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 21:54:14.625 D/GodotActivity(14099): Launch intent Intent { flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher } with parameters []
+12-19 21:54:14.627 V/GodotActivity(14099): Creating new Godot fragment instance.
+12-19 21:54:14.636 V/Godot   (14099): Initializing Godot plugin registry
+12-19 21:54:14.636 I/GodotPluginRegistry(14099): Registering runtime plugin AndroidRuntime
+12-19 21:54:14.636 I/GodotPluginRegistry(14099): Initializing Godot plugin CartalithPen
+12-19 21:54:14.636 I/GodotPluginRegistry(14099): Completed initialization for Godot plugin CartalithPen
+12-19 21:54:14.636 V/Godot   (14099): InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 21:54:14.646 D/nativeloader(14099): Load /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a/libgodot_android.so using class loader ns clns-7 (caller=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk): ok
+12-19 21:54:14.648 V/Godot   (14099): Godot native layer initialization completed: true
+12-19 21:54:14.648 V/Godot   (14099): Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-19 21:54:14.685 V/Godot   (14099): Godot native layer setup completed
+12-19 21:54:14.685 V/Godot   (14099): OnInitRenderView: GodotFragment{e02476} (86d5e3c5-bc37-404d-b4fe-0dcadd7b8b5f id=0x7f07002c)
+12-19 21:54:14.693 D/Godot   (14099): Render view should be transparent: false
+12-19 21:54:14.693 D/Godot   (14099): renderingDevice: opengl3 (ProjectSettings)
+12-19 21:54:14.693 D/Godot   (14099): 			renderer: gl_compatibility (ProjectSettings)
+12-19 21:54:14.697 V/Godot   (14099): OnStart: GodotFragment{e02476} (86d5e3c5-bc37-404d-b4fe-0dcadd7b8b5f id=0x7f07002c)
+12-19 21:54:14.699 V/Godot   (14099): OnResume: GodotFragment{e02476} (86d5e3c5-bc37-404d-b4fe-0dcadd7b8b5f id=0x7f07002c)
+12-19 21:54:14.737 I/godot   (14099): Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-19 21:54:14.808 I/godot   (14099): OpenGL API OpenGL ES 3.2 V@0502.0 (GIT@8e5405b, I57aaec3440, 1621601959) (Date:05/21/21) - Compatibility - Using Device: Qualcomm - Adreno (TM) 630
+12-19 21:54:14.833 I/godot   (14099): 
+12-19 21:54:14.836 I/ImeTracker(14099): org.cartalith.walkingskeleton:2dc88c9d: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 21:54:15.140 W/InteractionJankMonitor(14099): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=org.cartalith.walkingskeleton
+12-19 21:54:19.662 D/ProfileInstaller(14099): Installing profile for org.cartalith.walkingskeleton
+12-19 21:54:22.859 V/Godot   (14099): OnGodotSetupCompleted
+12-19 21:54:22.902 I/godot   (14099): Cartalith shell build 9620916bc21a
+12-19 21:54:26.858 V/Godot   (14099): OnGodotMainLoopStarted
+12-19 21:54:34.492 D/nativeloader(14352): Configuring clns-7 for other apk /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/lib/arm64:/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/org.cartalith.walkingskeleton
+12-19 21:54:34.504 V/GraphicsEnvironment(14352): org.cartalith.walkingskeleton is not listed in per-application setting
+12-19 21:54:34.535 D/DesktopModeFlagsUtil(14352): Toggle override initialized to: OVERRIDE_UNSET
+12-19 21:54:34.537 D/GodotActivity(14352): Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 21:54:34.537 D/GodotActivity(14352): Launch intent Intent { flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher } with parameters []
+12-19 21:54:34.539 V/GodotActivity(14352): Creating new Godot fragment instance.
+12-19 21:54:34.547 V/Godot   (14352): Initializing Godot plugin registry
+12-19 21:54:34.548 I/GodotPluginRegistry(14352): Registering runtime plugin AndroidRuntime
+12-19 21:54:34.548 I/GodotPluginRegistry(14352): Initializing Godot plugin CartalithPen
+12-19 21:54:34.548 I/GodotPluginRegistry(14352): Completed initialization for Godot plugin CartalithPen
+12-19 21:54:34.548 V/Godot   (14352): InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 21:54:34.558 D/nativeloader(14352): Load /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a/libgodot_android.so using class loader ns clns-7 (caller=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk): ok
+12-19 21:54:34.561 V/Godot   (14352): Godot native layer initialization completed: true
+12-19 21:54:34.561 V/Godot   (14352): Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-19 21:54:34.598 V/Godot   (14352): Godot native layer setup completed
+12-19 21:54:34.598 V/Godot   (14352): OnInitRenderView: GodotFragment{e02476} (fd6cd915-914e-4176-a07b-7c706ab52e7c id=0x7f07002c)
+12-19 21:54:34.606 D/Godot   (14352): Render view should be transparent: false
+12-19 21:54:34.606 D/Godot   (14352): renderingDevice: opengl3 (ProjectSettings)
+12-19 21:54:34.606 D/Godot   (14352): 			renderer: gl_compatibility (ProjectSettings)
+12-19 21:54:34.610 V/Godot   (14352): OnStart: GodotFragment{e02476} (fd6cd915-914e-4176-a07b-7c706ab52e7c id=0x7f07002c)
+12-19 21:54:34.612 V/Godot   (14352): OnResume: GodotFragment{e02476} (fd6cd915-914e-4176-a07b-7c706ab52e7c id=0x7f07002c)
+12-19 21:54:34.641 I/godot   (14352): Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-19 21:54:34.712 I/godot   (14352): OpenGL API OpenGL ES 3.2 V@0502.0 (GIT@8e5405b, I57aaec3440, 1621601959) (Date:05/21/21) - Compatibility - Using Device: Qualcomm - Adreno (TM) 630
+12-19 21:54:34.740 I/ImeTracker(14352): org.cartalith.walkingskeleton:5e41f315: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 21:54:34.740 I/godot   (14352): 
+12-19 21:54:35.040 W/InteractionJankMonitor(14352): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=org.cartalith.walkingskeleton
+12-19 21:54:40.337 D/ProfileInstaller(14352): Installing profile for org.cartalith.walkingskeleton
+12-19 21:54:42.690 V/Godot   (14352): OnGodotSetupCompleted
+12-19 21:54:42.733 I/godot   (14352): Cartalith shell build 9620916bc21a
+12-19 21:54:46.653 V/Godot   (14352): OnGodotMainLoopStarted
+12-19 21:55:10.492 I/ImeTracker(14352): org.cartalith.walkingskeleton:51b608ae: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-19 21:55:40.352 E/FrameTracker(14352): force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@org.cartalith.walkingskeleton>
+12-19 21:56:06.463 I/ImeTracker(14352): org.cartalith.walkingskeleton:629391cb: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-19 21:56:06.464 I/ImeTracker(14352): org.cartalith.walkingskeleton:629391cb: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 21:56:06.519 I/cartalith_godot::gen_watch(14352): generate started
+12-19 21:56:06.519 I/cartalith_godot::gen_watch(14352): [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+12-19 21:56:11.520 W/cartalith_godot::gen_watch(14352): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 4 Tectonics; 8 rayon threads)
+12-19 21:56:16.520 W/cartalith_godot::gen_watch(14352): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 10 s (generate running 10 s; engine stage 4 Tectonics; 8 rayon threads)
+12-19 21:56:21.520 W/cartalith_godot::gen_watch(14352): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 15 s (generate running 15 s; engine stage 5 Volcanism & impacts; 8 rayon threads)
+12-19 21:56:26.521 W/cartalith_godot::gen_watch(14352): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 20 s (generate running 20 s; engine stage 6 Erosion; 8 rayon threads)
+12-19 21:56:31.521 W/cartalith_godot::gen_watch(14352): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 25 s (generate running 25 s; engine stage 8 Climate; 8 rayon threads)
+12-19 21:56:34.710 I/cartalith_godot::gen_watch(14352): [generate +28.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 28.2 s)
+12-19 21:56:34.795 I/cartalith_godot::gen_watch(14352): [generate +28.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.1 s)
+12-19 21:56:34.795 I/cartalith_godot::gen_watch(14352): [generate +28.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+12-19 21:56:36.206 I/cartalith_godot::gen_watch(14352): [generate +29.7 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 1.4 s)
+12-19 21:56:36.521 W/cartalith_godot::gen_watch(14352): STILL IN 'civ: resource potentials' for 0 s (generate running 30 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-19 21:56:36.648 I/cartalith_godot::gen_watch(14352): [generate +30.1 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.4 s)
+12-19 21:56:37.259 I/cartalith_godot::gen_watch(14352): [generate +30.7 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.6 s)
+12-19 21:56:37.359 I/cartalith_godot::gen_watch(14352): [generate +30.8 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.1 s)
+12-19 21:56:38.272 I/cartalith_godot::gen_watch(14352): [generate +31.8 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.9 s)
+12-19 21:56:41.521 W/cartalith_godot::gen_watch(14352): STILL IN 'civ: settlement placement and road network (civ_iterative_network_with)' for 3 s (generate running 35 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-19 21:56:44.977 I/cartalith_godot::gen_watch(14352): [generate +38.5 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 6.7 s)
+12-19 21:56:45.005 I/cartalith_godot::gen_watch(14352): [generate +38.5 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+12-19 21:56:45.221 I/cartalith_godot::gen_watch(14352): [generate +38.7 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.2 s)
+12-19 21:56:45.303 I/cartalith_godot::gen_watch(14352): [generate +38.8 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.1 s)
+12-19 21:56:46.427 I/cartalith_godot::gen_watch(14352): [generate +39.9 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 1.1 s)
+12-19 21:56:46.521 W/cartalith_godot::gen_watch(14352): STILL IN 'civ: territory' for 0 s (generate running 40 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-19 21:56:49.053 I/cartalith_godot::gen_watch(14352): [generate +42.5 s] civ: provinces (previous step 'civ: territory' took 2.6 s)
+12-19 21:56:49.053 I/cartalith_godot::gen_watch(14352): [generate +42.5 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+12-19 21:56:50.282 I/cartalith_godot::gen_watch(14352): [generate +43.8 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 1.2 s)
+12-19 21:56:50.313 I/cartalith_godot::gen_watch(14352): [generate +43.8 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+12-19 21:56:50.326 I/cartalith_godot::gen_watch(14352): [generate +43.8 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+12-19 21:56:50.326 I/cartalith_godot::gen_watch(14352): generate finished in 43.8 s
+12-19 21:56:50.326 I/cartalith_godot::gen_watch(14352): warm started
+12-19 21:56:50.326 I/cartalith_godot::gen_watch(14352): [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+12-19 21:56:51.594 I/cartalith_godot::gen_watch(14352): [warm +1.3 s] warm: valley shading (previous step 'warm: drawn water bodies' took 1.3 s)
+12-19 21:56:53.028 I/cartalith_godot::gen_watch(14352): [warm +2.7 s] warm: river network (previous step 'warm: valley shading' took 1.4 s)
+12-19 21:56:53.028 I/cartalith_godot::gen_watch(14352): [warm +2.7 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+12-19 21:56:53.040 I/cartalith_godot::gen_watch(14352): [warm +2.7 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+12-19 21:56:53.548 I/cartalith_godot::gen_watch(14352): [warm +3.2 s] warm: river detail field (previous step 'warm: river colour field' took 0.5 s)
+12-19 21:56:54.058 I/cartalith_godot::gen_watch(14352): [warm +3.7 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.5 s)
+12-19 21:56:54.059 I/cartalith_godot::gen_watch(14352): [warm +3.7 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+12-19 21:56:55.327 W/cartalith_godot::gen_watch(14352): STILL IN 'warm: town water, setback fields, bank index' for 1 s (warm running 5 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-19 21:56:55.710 I/cartalith_godot::gen_watch(14352): [warm +5.4 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 1.7 s)
+12-19 21:56:55.710 I/cartalith_godot::gen_watch(14352): [warm +5.4 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+12-19 21:56:55.710 I/cartalith_godot::gen_watch(14352): [warm +5.4 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+12-19 21:56:55.719 I/cartalith_godot::gen_watch(14352): [warm +5.4 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+12-19 21:56:55.721 I/cartalith_godot::gen_watch(14352): [warm +5.4 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+12-19 21:56:55.723 I/cartalith_godot::gen_watch(14352): warm finished in 5.4 s
+12-19 21:56:55.723 I/cartalith_godot::gen_watch(14352): markers job: drawn water and setback fields
+12-19 21:56:55.723 I/cartalith_godot::gen_watch(14352): markers job: table
+12-19 21:56:55.724 I/cartalith_godot::progress_bridge(14352): shell: generate: the worker returned (ok=true); the main thread's handlers start
+12-19 21:57:00.732 I/cartalith_godot::gen_watch(14352): town origins: drawn river index
+12-19 21:57:00.732 I/cartalith_godot::gen_watch(14352): town origins: town water
+12-19 21:57:00.732 I/cartalith_godot::gen_watch(14352): town origins: origins
+12-19 21:57:00.740 I/cartalith_godot::bank_site(14352): town origins: 44 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+12-19 21:57:03.407 I/cartalith_godot::progress_bridge(14352): shell: generate: generation_finished handlers done after 7683 ms on the main thread
+12-19 21:57:11.732 W/cartalith_godot::urban_bridge(14352): town tid 31 took 15.50 s in a batch of 44 (overrides 0.00 s, context 0.01 s, callback 15.49 s)
+12-19 21:57:11.735 I/cartalith_godot::gen_watch(14352): markers job: done
+12-19 21:57:19.216 I/cartalith_godot::progress_bridge(14352): shell: markers poll still waiting after 5 s (markers job 0, bank job 2, roads pending true)
+12-19 21:57:19.263 I/cartalith_godot::progress_bridge(14352): shell: labels still waiting for the markers' table after 5 s
+12-19 21:57:20.514 I/cartalith_godot::progress_bridge(14352): shell: markers poll still waiting after 6 s (markers job 0, bank job 2, roads pending true)
+12-19 21:57:20.581 I/cartalith_godot::progress_bridge(14352): shell: labels still waiting for the markers' table after 6 s
+12-19 21:57:21.849 I/cartalith_godot::progress_bridge(14352): shell: markers poll still waiting after 7 s (markers job 0, bank job 2, roads pending true)
+12-19 21:57:21.916 I/cartalith_godot::progress_bridge(14352): shell: labels still waiting for the markers' table after 7 s
+12-19 21:57:23.184 I/cartalith_godot::progress_bridge(14352): shell: markers poll still waiting after 8 s (markers job 0, bank job 2, roads pending true)
+12-19 21:57:23.251 I/cartalith_godot::progress_bridge(14352): shell: labels still waiting for the markers' table after 8 s
+12-19 21:57:27.091 I/cartalith_godot::progress_bridge(14352): shell: markers poll ended after 8 s
+12-19 22:02:13.507 I/godot   (14352): [cartalith-lag] frame gap 709 ms, last input 700 ms ago, storage 0 calls / 0 ms since the last frame, steps: tab map 582 ms, tab map/detent 511 ms, tab map/pick_bar_domain 69 ms, tab map/pick_bar_domain/select_domain 53 ms, tab map/pick_bar_domain/select_domain/workspace_changed 45 ms
+12-19 22:02:22.697 I/godot   (14352): [cartalith-lag] frame gap 630 ms, last input 622 ms ago, storage 0 calls / 0 ms since the last frame, steps: tab map 566 ms, tab map/detent 496 ms, tab map/pick_bar_domain 68 ms, tab map/pick_bar_domain/select_domain 52 ms, tab map/pick_bar_domain/select_domain/workspace_changed 48 ms
+12-19 22:02:31.687 I/godot   (14352): [cartalith-lag] frame gap 619 ms, last input 611 ms ago, storage 0 calls / 0 ms since the last frame, steps: tab map 555 ms, tab map/detent 486 ms, tab map/pick_bar_domain 67 ms, tab map/pick_bar_domain/select_domain 51 ms, tab map/pick_bar_domain/select_domain/workspace_changed 47 ms
+12-19 22:04:30.250 I/godot   (14352): [cartalith-lag] frame gap 2411 ms, last input 2404 ms ago, storage 0 calls / 0 ms since the last frame, steps: disarm 2155 ms, disarm/mount_dock 1969 ms
+12-19 22:04:55.619 I/godot   (14352): [cartalith-lag] frame gap 2819 ms, last input 494 ms ago, storage 0 calls / 0 ms since the last frame, steps: planner/open 2277 ms, planner/open/planner_show 171 ms, planner/select_domain_mode 39 ms, planner/select_domain_mode/workspace_changed 33 ms
+12-19 22:05:15.770 I/godot   (14352): [cartalith-lag] frame gap 400 ms, last input 391 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:06:02.988 I/godot   (14352): [cartalith-lag] frame gap 4807 ms, last input 4787 ms ago, storage 0 calls / 0 ms since the last frame, steps: planner/open 2248 ms, planner/select_domain_mode 2032 ms, planner/select_domain_mode/sheet_body 2006 ms, planner/select_domain_mode/sheet_body/mount_dock 2001 ms, planner/open/planner_show 169 ms
+12-19 22:06:19.287 I/godot   (14352): [cartalith-lag] frame gap 625 ms, last input 618 ms ago, storage 0 calls / 0 ms since the last frame, steps: tab map 553 ms, tab map/detent 494 ms, tab map/pick_bar_domain 58 ms, tab map/pick_bar_domain/select_domain 39 ms, tab map/pick_bar_domain/select_domain/workspace_changed 30 ms
+12-19 22:06:36.835 I/godot   (14352): [cartalith-lag] frame gap 533 ms, last input 527 ms ago, storage 0 calls / 0 ms since the last frame, steps: disarm 293 ms, disarm/right_dock_contexts 42 ms
+12-19 22:07:47.405 I/godot   (14352): [cartalith-lag] frame gap 321 ms, last input 519 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:08:02.096 I/godot   (14352): [cartalith-lag] frame gap 472 ms, last input 323 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:08:17.103 I/godot   (14352): [cartalith-lag] frame gap 399 ms, last input 210 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:08:40.225 I/godot   (14352): [cartalith-lag] frame gap 541 ms, last input 531 ms ago, storage 0 calls / 0 ms since the last frame, steps: disarm 297 ms, disarm/right_dock_contexts 43 ms
+12-19 22:08:51.672 I/godot   (14352): [cartalith-lag] frame gap 415 ms, last input 222 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:09:17.434 I/godot   (14352): [cartalith-lag] frame gap 549 ms, last input 522 ms ago, storage 0 calls / 0 ms since the last frame, steps: disarm 284 ms, disarm/right_dock_contexts 42 ms
+12-19 22:09:49.196 I/godot   (14352): [cartalith-lag] frame gap 286 ms, last input 1588 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:10:26.790 I/godot   (14352): [cartalith-lag] frame gap 337 ms, last input 11 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:11:46.378 I/ImeTracker(14352): org.cartalith.walkingskeleton:8e0b89da: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-19 22:11:46.393 I/godot   (14352): [cartalith-lag] frame gap 264 ms, last input 234 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:11:46.710 I/ImeTracker(14352): org.cartalith.walkingskeleton:8e0b89da: onShown
+12-19 22:11:56.951 E/FrameTracker(14352): force finish cuj, time out: J<IME_INSETS_SHOW_ANIMATION::0@1@org.cartalith.walkingskeleton>
+12-19 22:11:58.599 I/ImeTracker(14352): org.cartalith.walkingskeleton:1fc6471e: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-19 22:11:58.599 I/ImeTracker(14352): org.cartalith.walkingskeleton:1fc6471e: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-19 22:12:04.645 I/ImeTracker(14352): org.cartalith.walkingskeleton:29da7553: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-19 22:12:04.646 I/ImeTracker(14352): org.cartalith.walkingskeleton:29da7553: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-19 22:12:04.728 I/ImeTracker(14352): org.cartalith.walkingskeleton:801c3e37: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-19 22:12:04.728 I/ImeTracker(14352): org.cartalith.walkingskeleton:801c3e37: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-19 22:12:13.990 I/ImeTracker(14352): org.cartalith.walkingskeleton:9ff71b53: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-19 22:12:25.005 E/FrameTracker(14352): force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@org.cartalith.walkingskeleton>
+12-19 22:12:49.250 I/godot   (14352): [cartalith-lag] frame gap 288 ms, last input 1682 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:13:39.560 I/godot   (14352): [cartalith-lag] frame gap 290 ms, last input 770 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:13:56.848 I/godot   (14352): [cartalith-lag] frame gap 363 ms, last input 924 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:13:58.475 I/godot   (14352): [cartalith-lag] frame gap 528 ms, last input 1094 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:14:19.658 I/ImeTracker(14352): org.cartalith.walkingskeleton:184a60d9: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 22:14:20.468 E/SurfaceSyncGroup(14352): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#6) as ready
+12-19 22:14:20.468 E/SurfaceSyncGroup(14352): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#7) as ready
+12-19 22:14:20.469 E/SurfaceSyncGroup(14352): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#5) as ready
+12-19 22:14:26.223 E/SurfaceSyncGroup(14352): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#11) as ready
+12-19 22:14:26.224 E/SurfaceSyncGroup(14352): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#12) as ready
+12-19 22:14:26.225 E/SurfaceSyncGroup(14352): Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#10) as ready
+12-19 22:14:26.380 I/ImeTracker(14352): org.cartalith.walkingskeleton:2be40f09: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 22:14:52.550 I/godot   (14352): [cartalith-lag] frame gap 288 ms, last input 46 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:15:02.224 I/godot   (14352): [cartalith-lag] frame gap 338 ms, last input 679 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:15:05.571 I/godot   (14352): [cartalith-lag] frame gap 506 ms, last input 3287 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:15:24.412 I/godot   (14352): [cartalith-lag] frame gap 455 ms, last input 51 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:15:34.548 I/ImeTracker(14352): org.cartalith.walkingskeleton:d697fb88: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+12-19 22:15:34.870 I/ImeTracker(14352): org.cartalith.walkingskeleton:d697fb88: onShown
+12-19 22:15:34.934 I/godot   (14352): [cartalith-lag] frame gap 423 ms, last input 415 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:15:43.700 I/ImeTracker(14352): org.cartalith.walkingskeleton:92c7877c: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+12-19 22:15:52.970 I/godot   (14352): [cartalith-lag] frame gap 397 ms, last input 51 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:15:54.682 E/FrameTracker(14352): force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@org.cartalith.walkingskeleton>
+12-19 22:16:06.874 I/godot   (14352): [cartalith-lag] frame gap 582 ms, last input 548 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:16:19.034 I/godot   (14352): [cartalith-lag] frame gap 660 ms, last input 650 ms ago, storage 0 calls / 0 ms since the last frame, steps: tab map 581 ms, tab map/detent 511 ms, tab map/pick_bar_domain 69 ms, tab map/pick_bar_domain/select_domain 51 ms, tab map/pick_bar_domain/select_domain/workspace_changed 48 ms
+12-19 22:17:02.628 I/godot   (14352): [cartalith-lag] frame gap 765 ms, last input 748 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:17:20.643 I/godot   (14352): [cartalith-lag] frame gap 402 ms, last input 516 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:17:37.092 I/godot   (14352): [cartalith-lag] frame gap 541 ms, last input 737 ms ago, storage 0 calls / 0 ms since the last frame
+12-19 22:19:42.330 V/Godot   (14352): OnGodotTerminating
+12-19 22:19:42.330 V/GodotActivity(14352): Force quitting Godot instance
+12-19 22:19:42.331 I/Process (14352): Sending signal. PID: 14352 SIG: 9
+12-19 22:19:50.835 D/nativeloader(18631): Configuring clns-7 for other apk /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/lib/arm64:/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/org.cartalith.walkingskeleton
+12-19 22:19:50.848 V/GraphicsEnvironment(18631): org.cartalith.walkingskeleton is not listed in per-application setting
+12-19 22:19:50.875 D/DesktopModeFlagsUtil(18631): Toggle override initialized to: OVERRIDE_UNSET
+12-19 22:19:50.877 D/GodotActivity(18631): Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 22:19:50.877 D/GodotActivity(18631): Launch intent Intent { flg=0x10000000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher } with parameters []
+12-19 22:19:50.879 V/GodotActivity(18631): Creating new Godot fragment instance.
+12-19 22:19:50.888 V/Godot   (18631): Initializing Godot plugin registry
+12-19 22:19:50.888 I/GodotPluginRegistry(18631): Registering runtime plugin AndroidRuntime
+12-19 22:19:50.888 I/GodotPluginRegistry(18631): Initializing Godot plugin CartalithPen
+12-19 22:19:50.888 I/GodotPluginRegistry(18631): Completed initialization for Godot plugin CartalithPen
+12-19 22:19:50.888 V/Godot   (18631): InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-19 22:19:50.900 D/nativeloader(18631): Load /data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk!/lib/arm64-v8a/libgodot_android.so using class loader ns clns-7 (caller=/data/app/~~XMnMw_1F5HbJ5TN_DALBSA==/org.cartalith.walkingskeleton-i5Z1nHpkxJY2ER8FGxiBwQ==/base.apk): ok
+12-19 22:19:50.902 V/Godot   (18631): Godot native layer initialization completed: true
+12-19 22:19:50.902 V/Godot   (18631): Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-19 22:19:50.939 V/Godot   (18631): Godot native layer setup completed
+12-19 22:19:50.939 V/Godot   (18631): OnInitRenderView: GodotFragment{e02476} (82b54901-0569-4b5b-939f-d19520af279e id=0x7f07002c)
+12-19 22:19:50.946 D/Godot   (18631): Render view should be transparent: false
+12-19 22:19:50.947 D/Godot   (18631): renderingDevice: opengl3 (ProjectSettings)
+12-19 22:19:50.947 D/Godot   (18631): 			renderer: gl_compatibility (ProjectSettings)
+12-19 22:19:50.950 V/Godot   (18631): OnStart: GodotFragment{e02476} (82b54901-0569-4b5b-939f-d19520af279e id=0x7f07002c)
+12-19 22:19:50.953 V/Godot   (18631): OnResume: GodotFragment{e02476} (82b54901-0569-4b5b-939f-d19520af279e id=0x7f07002c)
+12-19 22:19:50.988 I/godot   (18631): Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-19 22:19:51.060 I/godot   (18631): OpenGL API OpenGL ES 3.2 V@0502.0 (GIT@8e5405b, I57aaec3440, 1621601959) (Date:05/21/21) - Compatibility - Using Device: Qualcomm - Adreno (TM) 630
+12-19 22:19:51.075 I/ImeTracker(18631): org.cartalith.walkingskeleton:6d145d6c: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 22:19:51.088 I/godot   (18631): 
+12-19 22:19:51.382 W/InteractionJankMonitor(18631): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=org.cartalith.walkingskeleton
+12-19 22:19:56.894 D/ProfileInstaller(18631): Installing profile for org.cartalith.walkingskeleton
+12-19 22:19:58.874 V/Godot   (18631): OnGodotSetupCompleted
+12-19 22:19:58.917 I/godot   (18631): Cartalith shell build 9620916bc21a
+12-19 22:20:02.763 V/Godot   (18631): OnGodotMainLoopStarted
+12-19 22:20:34.925 I/cartalith_godot::gen_watch(18631): generate started
+12-19 22:20:34.926 I/cartalith_godot::gen_watch(18631): [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+12-19 22:20:39.926 W/cartalith_godot::gen_watch(18631): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 4 Tectonics; 8 rayon threads)
+12-19 22:20:44.927 W/cartalith_godot::gen_watch(18631): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 10 s (generate running 10 s; engine stage 4 Tectonics; 8 rayon threads)
+12-19 22:20:49.927 W/cartalith_godot::gen_watch(18631): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 15 s (generate running 15 s; engine stage 5 Volcanism & impacts; 8 rayon threads)
+12-19 22:20:54.927 W/cartalith_godot::gen_watch(18631): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 20 s (generate running 20 s; engine stage 7 Hydrology; 8 rayon threads)
+12-19 22:20:59.927 W/cartalith_godot::gen_watch(18631): STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 25 s (generate running 25 s; engine stage 8 Climate; 8 rayon threads)
+12-19 22:21:01.833 I/cartalith_godot::gen_watch(18631): [generate +26.9 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 26.9 s)
+12-19 22:21:01.914 I/cartalith_godot::gen_watch(18631): [generate +27.0 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.1 s)
+12-19 22:21:01.915 I/cartalith_godot::gen_watch(18631): [generate +27.0 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+12-19 22:21:03.512 I/cartalith_godot::gen_watch(18631): [generate +28.6 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 1.6 s)
+12-19 22:21:03.921 I/cartalith_godot::gen_watch(18631): [generate +29.0 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.4 s)
+12-19 22:21:04.440 I/cartalith_godot::gen_watch(18631): [generate +29.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.5 s)
+12-19 22:21:04.527 I/cartalith_godot::gen_watch(18631): [generate +29.6 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.1 s)
+12-19 22:21:04.928 W/cartalith_godot::gen_watch(18631): STILL IN 'civ: settlement suitability' for 0 s (generate running 30 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-19 22:21:05.334 I/cartalith_godot::gen_watch(18631): [generate +30.4 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.8 s)
+12-19 22:21:09.813 I/cartalith_godot::gen_watch(18631): [generate +34.9 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 4.5 s)
+12-19 22:21:09.834 I/cartalith_godot::gen_watch(18631): [generate +34.9 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+12-19 22:21:09.928 W/cartalith_godot::gen_watch(18631): STILL IN 'civ: consolidate ways' for 0 s (generate running 35 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-19 22:21:10.141 I/cartalith_godot::gen_watch(18631): [generate +35.2 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+12-19 22:21:10.214 I/cartalith_godot::gen_watch(18631): [generate +35.3 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.1 s)
+12-19 22:21:11.334 I/cartalith_godot::gen_watch(18631): [generate +36.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 1.1 s)
+12-19 22:21:13.029 I/cartalith_godot::gen_watch(18631): [generate +38.1 s] civ: provinces (previous step 'civ: territory' took 1.7 s)
+12-19 22:21:13.029 I/cartalith_godot::gen_watch(18631): [generate +38.1 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+12-19 22:21:14.928 W/cartalith_godot::gen_watch(18631): STILL IN 'civ: continents, ports, sea routes' for 2 s (generate running 40 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-19 22:21:16.399 I/cartalith_godot::gen_watch(18631): [generate +41.5 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 3.4 s)
+12-19 22:21:16.429 I/cartalith_godot::gen_watch(18631): [generate +41.5 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+12-19 22:21:16.441 I/cartalith_godot::gen_watch(18631): [generate +41.5 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+12-19 22:21:16.442 I/cartalith_godot::gen_watch(18631): generate finished in 41.5 s
+12-19 22:21:16.442 I/cartalith_godot::gen_watch(18631): warm started
+12-19 22:21:16.442 I/cartalith_godot::gen_watch(18631): [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+12-19 22:21:17.936 I/cartalith_godot::gen_watch(18631): [warm +1.5 s] warm: valley shading (previous step 'warm: drawn water bodies' took 1.5 s)
+12-19 22:21:19.225 I/cartalith_godot::gen_watch(18631): [warm +2.8 s] warm: river network (previous step 'warm: valley shading' took 1.3 s)
+12-19 22:21:19.225 I/cartalith_godot::gen_watch(18631): [warm +2.8 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+12-19 22:21:19.236 I/cartalith_godot::gen_watch(18631): [warm +2.8 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+12-19 22:21:19.679 I/cartalith_godot::gen_watch(18631): [warm +3.2 s] warm: river detail field (previous step 'warm: river colour field' took 0.4 s)
+12-19 22:21:20.123 I/cartalith_godot::gen_watch(18631): [warm +3.7 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.4 s)
+12-19 22:21:20.123 I/cartalith_godot::gen_watch(18631): [warm +3.7 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+12-19 22:21:21.442 W/cartalith_godot::gen_watch(18631): STILL IN 'warm: town water, setback fields, bank index' for 1 s (warm running 5 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-19 22:21:21.922 I/cartalith_godot::gen_watch(18631): [warm +5.5 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 1.8 s)
+12-19 22:21:21.922 I/cartalith_godot::gen_watch(18631): [warm +5.5 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+12-19 22:21:21.922 I/cartalith_godot::gen_watch(18631): [warm +5.5 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+12-19 22:21:21.931 I/cartalith_godot::gen_watch(18631): [warm +5.5 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+12-19 22:21:21.933 I/cartalith_godot::gen_watch(18631): [warm +5.5 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+12-19 22:21:21.934 I/cartalith_godot::gen_watch(18631): warm finished in 5.5 s
+12-19 22:21:21.934 I/cartalith_godot::gen_watch(18631): markers job: drawn water and setback fields
+12-19 22:21:21.934 I/cartalith_godot::gen_watch(18631): markers job: table
+12-19 22:21:21.935 I/cartalith_godot::progress_bridge(18631): shell: generate: the worker returned (ok=true); the main thread's handlers start
+12-19 22:21:26.622 I/cartalith_godot::gen_watch(18631): town origins: drawn river index
+12-19 22:21:26.622 I/cartalith_godot::gen_watch(18631): town origins: town water
+12-19 22:21:26.622 I/cartalith_godot::gen_watch(18631): town origins: origins
+12-19 22:21:26.629 I/cartalith_godot::bank_site(18631): town origins: 43 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+12-19 22:21:26.897 W/cartalith_godot::urban_bridge(18631): town tid 22 took 4.90 s in a batch of 43 (overrides 0.00 s, context 0.04 s, callback 4.86 s)
+12-19 22:21:26.926 I/cartalith_godot::gen_watch(18631): markers job: done
+12-19 22:21:29.075 I/cartalith_godot::progress_bridge(18631): shell: generate: generation_finished handlers done after 7139 ms on the main thread
+12-19 22:21:41.959 I/cartalith_godot::progress_bridge(18631): shell: markers poll still waiting after 5 s (markers job 0, bank job 2, roads pending false)
+12-19 22:21:42.013 I/cartalith_godot::progress_bridge(18631): shell: labels still waiting for the markers' table after 5 s
+12-19 22:21:43.232 I/cartalith_godot::progress_bridge(18631): shell: markers poll still waiting after 6 s (markers job 0, bank job 2, roads pending false)
+12-19 22:21:43.298 I/cartalith_godot::progress_bridge(18631): shell: labels still waiting for the markers' table after 6 s
+12-19 22:21:44.566 I/cartalith_godot::progress_bridge(18631): shell: markers poll still waiting after 7 s (markers job 0, bank job 2, roads pending false)
+12-19 22:21:44.633 I/cartalith_godot::progress_bridge(18631): shell: labels still waiting for the markers' table after 7 s
+12-19 22:21:48.522 I/cartalith_godot::progress_bridge(18631): shell: markers poll ended after 7 s
+12-19 22:23:21.531 I/godot   (18631): [cartalith-lag] frame gap 2358 ms, last input 2353 ms ago, storage 0 calls / 0 ms since the last frame, steps: mount_dock 1958 ms
+12-19 22:23:43.072 V/Godot   (18631): OnGodotTerminating
+12-19 22:23:43.072 V/GodotActivity(18631): Force quitting Godot instance
+12-19 22:23:43.073 I/Process (18631): Sending signal. PID: 18631 SIG: 9

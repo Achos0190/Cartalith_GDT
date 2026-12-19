@@ -1,0 +1,40 @@
+12-19 21:53:51.175 D/ViewRootImpl( 5286): Skipping stats log for color mode
+12-19 21:53:51.363 D/InsetsController( 5286): hide(ime(), fromIme=false)
+12-19 21:53:51.363 I/ImeTracker( 5286): com.sleekbit.dormi:22d7df59: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 21:53:51.848 W/InteractionJankMonitor( 5286): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.sleekbit.dormi
+12-19 21:53:55.042 D/VRI[BmActivity]( 5286): visibilityChanged oldVisibility=true newVisibility=false
+12-19 21:54:10.673 D/nativeloader( 5286): Load /data/app/~~wyGoJ-2x5VvkltM6nvsdAw==/com.sleekbit.dormi-Q97Zm02t2ELLnVsjufykOg==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libopus_controller.so using class loader ns clns-7 (caller=/data/app/~~wyGoJ-2x5VvkltM6nvsdAw==/com.sleekbit.dormi-Q97Zm02t2ELLnVsjufykOg==/base.apk): ok
+12-19 21:54:10.675 I/>>> JniOpus <<<( 5286): Opus JNI loaded.
+12-19 21:54:10.679 I/>>> JniOpus <<<( 5286): OpusEncoder created successfully: reference=493042839824
+12-19 21:54:11.088 D/ViewRootImpl( 5286): Skipping stats log for color mode
+12-19 21:54:11.247 D/InsetsController( 5286): hide(ime(), fromIme=false)
+12-19 21:54:11.247 I/ImeTracker( 5286): com.sleekbit.dormi:2f7cad08: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 21:54:15.078 D/VRI[BmActivity]( 5286): visibilityChanged oldVisibility=true newVisibility=false
+12-19 21:54:17.742 I/>>> JniOpus <<<( 5286): OpusEncoder destroyed successfully: reference=493042839824
+12-19 21:54:31.161 D/ViewRootImpl( 5286): Skipping stats log for color mode
+12-19 21:54:31.341 D/InsetsController( 5286): hide(ime(), fromIme=false)
+12-19 21:54:31.341 I/ImeTracker( 5286): com.sleekbit.dormi:d321af64: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 21:54:34.992 D/VRI[BmActivity]( 5286): visibilityChanged oldVisibility=true newVisibility=false
+12-19 22:06:35.682 I/>>> JniOpus <<<( 5286): OpusEncoder created successfully: reference=493042840048
+12-19 22:06:41.807 I/>>> JniOpus <<<( 5286): OpusEncoder destroyed successfully: reference=493042840048
+12-19 22:15:47.324 I/>>> JniOpus <<<( 5286): OpusEncoder created successfully: reference=493042858416
+12-19 22:15:48.760 E/DORMI.hr( 5286): 476.328 Saving report, type: ISSUE, file: issue_info_1797714948757
+12-19 22:15:48.760 E/DORMI.hr( 5286): java.lang.RuntimeException: NO_STREAMING_DATA on child
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at pn.p1(Unknown Source:211)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at kd0.run(Unknown Source:511)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at android.os.Handler.handleCallback(Handler.java:991)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at android.os.Handler.dispatchMessage(Handler.java:102)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at android.os.Looper.loopOnce(Looper.java:232)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at android.os.Looper.loop(Looper.java:317)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at android.app.ActivityThread.main(ActivityThread.java:8934)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at java.lang.reflect.Method.invoke(Native Method)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:591)
+12-19 22:15:48.760 E/DORMI.hr( 5286): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:911)
+12-19 22:15:53.507 I/>>> JniOpus <<<( 5286): OpusEncoder destroyed successfully: reference=493042858416
+12-19 22:19:44.253 D/InsetsController( 5286): hide(ime(), fromIme=false)
+12-19 22:19:44.253 I/ImeTracker( 5286): com.sleekbit.dormi:4ead9dec: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-19 22:19:51.319 D/VRI[BmActivity]( 5286): visibilityChanged oldVisibility=true newVisibility=false
+12-19 22:21:57.320 W/.sleekbit.dormi( 5286): Reducing the number of considered missed Gc histogram windows from 246 to 100
+12-19 22:23:45.464 D/ViewRootImpl( 5286): Skipping stats log for color mode
+12-19 22:23:45.623 D/InsetsController( 5286): hide(ime(), fromIme=false)
+12-19 22:23:45.624 I/ImeTracker( 5286): com.sleekbit.dormi:b757f74f: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
