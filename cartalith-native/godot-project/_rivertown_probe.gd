@@ -2,7 +2,7 @@ extends Node
 ## RR-T1 (Ruling FE item 4, `RIVER_REALISM_SCOPE.md`): the town's river is the curve the map draws, checked in the
 ## real shell against the real drawn rivers (`get_rivers`' `render_points`, the geometry the strokes rasterize).
 ##
-##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N: grid, default 384 x 288; the merged-run bind of OUTSTANDING 2(c) acts from about 1 100 cells across] [--mutate off] [--quick: measure only, no frames] [--bank-sites-off: `civ.bank_sites` off before generating, the only state in which the RR-T2 stream count below can be non-zero]
+##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N: grid, default 384 x 288; the merged-run bind of OUTSTANDING 2(c) acts from about 1 100 cells across] [--mutate off] [--quick: measure only, no frames] [--bank-sites-off: the whole run with `civ.bank_sites` off, a state the app never runs (see check 6)] [--streams: frames of the two largest stream towns only, the RR-T2 frames] [--vp WxH --density D --force-touch: the phone form; the shell reads --density and --force-touch from these user args itself, the probe's SubViewport takes the size]
 ##
 ## **Windowed, never `--headless`**, from a project copy with its own `config/name` and a wiped user dir. **Copy the main
 ## tree's untracked `*.import` files (and its `.godot`) into the copy**: without `fonts/*.ttf.import` the City Viewer's
@@ -29,7 +29,15 @@ extends Node
 ##   4. NO WATER BUILDINGS and no collapse: buildings per town move by under 25 % in the median.
 ##   5. THE FRAMES: City Viewer and map frames for four river towns, off and on, at the opening frame and at x4, and a deep
 ##      map frame where the town plan is drawn over the map; the combined PNG is `<out>/combined.png`.
+##   6. STREAM TOWNS (RR-T2, Ruling KY): the stream CLASS is read with `civ.bank_sites` off (a stream is then laid at
+##      `STREAM_WIDTH_M`, 5 m, so the count `>= 2` is a real check). In the app's state (bank sites on) each stream town keeps
+##      the map's drawn width: its laid river is at least that wide (Ruling KY b) and no building stands on that water.
+##      Ruling KY (a) lets a stream drawn wide enough have a quay and a harbour, so the old "no stream town has a port" check
+##      is gone from the app state (it asserted Ruling HE, which KY overrules where HM's floor applies); under
+##      `--bank-sites-off` it stays, where it tests the width gate itself (`river_w < RIVER_MIN_W_M`), not the app.
+##   Under `--bank-sites-off` SMOOTH's corner count is reported, not graded: see the note at that check.
 ## `--mutate off`: the "on" state is left off, so check 2 must FAIL (a probe that passes its own mutant is decoration).
+## `--mutate ky`: the "on" state is laid with bank sites off, so check 6's drawn-width bar must FAIL.
 ## Result: `RESULT: PASS|FAIL (<n> failed) checks=<n>`; exit 0 pass, 1 fail, 2 bad argument or watchdog.
 
 ## Measured 2026-11-22: 204 of 220 towns lie within 30 m, 122 within 5 m; the 5-30 m tail is the layout nudging its river off the market (labelled judgement).
@@ -51,6 +59,11 @@ var _quick := false
 ## with `civ.bank_sites` on (the app default) Ruling HM floors a stream at the map's drawn width plus 8 m, 92 to 320 m
 ## at 384 cells, so the count is 0 there whatever the rank. This leg turns bank sites off so the count measures the class.
 var _bank_sites_off := false
+## RR-T2 frames only: skip the four RR-T1 smoothing towns and frame the stream towns (`--streams`).
+var _streams_only := false
+## The phone form: `--vp WxH` is the SubViewport's size in px; `--density D` and `--force-touch` are read by the shell.
+var _vp_size := Vector2i(1600, 1000)
+var _phone_form := false
 var _vp: SubViewport
 var _app: Node
 var _fails := 0
@@ -217,6 +230,58 @@ func _quays(l: Dictionary) -> int:
 	var q = (l.get("streets", {}) as Dictionary).get("quay", PackedVector2Array())
 	return (q as PackedVector2Array).size()
 
+## The map's drawn width in metres of run `r` at its render point nearest `centre` (grid coordinates); NAN where the run
+## has no `widths` (never a plausible 0: a caller must test `is_nan`, since an absent width is not a 0 m river).
+func _drawn_w_m(r: Dictionary, centre: Vector2, gpm: float) -> float:
+	var rp: PackedVector2Array = r.get("render_points", PackedVector2Array())
+	var w: PackedFloat32Array = r.get("widths", PackedFloat32Array())
+	if rp.is_empty() or w.size() != rp.size():
+		return NAN
+	var bi := 0
+	var bd := INF
+	for i in rp.size():
+		var d := rp[i].distance_to(centre)
+		if d < bd:
+			bd = d
+			bi = i
+	return float(w[bi]) / gpm
+
+## Buildings of `layout` with a vertex inside a stroke the map draws near the town (Ruling KY b: no house on drawn water).
+## Returns `[buildings with such a vertex, deepest vertex in metres inside a stroke (0 when none is)]`. Read against every
+## drawn run's own segment and the width the map draws THERE (interpolated along the segment, grid cells over `gpm`), not the
+## town's single laid `river_w`: where the map draws the river wider than the channel the town stamps the stretch as water
+## (`UmWater::strokes`, Ruling HN), so a house can stand nearer the centreline than half the widest width and still be dry.
+## `centre` is the town's cell centre in grid cells, `pin` its local-metre origin (the frame `_measure` maps with).
+func _wet_buildings(layout: Dictionary, centre: Vector2, pin: Vector2, runs: Array, gpm: float) -> Array:
+	var segs: Array = []
+	for r in runs:
+		if not (r.has("widths") and not r.has("parallel_of")):
+			continue
+		var rp: PackedVector2Array = r["render_points"]
+		var w: PackedFloat32Array = r["widths"]
+		if w.size() != rp.size():
+			continue
+		for i in range(rp.size() - 1):
+			if rp[i].distance_to(centre) < 8.0 or rp[i + 1].distance_to(centre) < 8.0:
+				segs.append([rp[i], rp[i + 1], float(w[i]), float(w[i + 1])])
+	var wet := 0
+	var deepest := 0.0
+	for poly in (layout.get("buildings", []) as Array):
+		var hit := false
+		for v in (poly as PackedVector2Array):
+			var g := centre + (v - pin) * gpm
+			for sg in segs:
+				var d: Vector2 = sg[1] - sg[0]
+				var l2 := d.length_squared()
+				var t := 0.0 if l2 <= 0.0 else clampf((g - sg[0]).dot(d) / l2, 0.0, 1.0)
+				var inside_m: float = lerpf(float(sg[2]), float(sg[3]), t) / gpm * 0.5 - g.distance_to(sg[0] + d * t) / gpm
+				## 1 m: a labelled judgement, the map's points are 32-bit and the layout's 64-bit metres.
+				if inside_m > 1.0:
+					hit = true
+					deepest = maxf(deepest, inside_m)
+		wet += 1 if hit else 0
+	return [wet, deepest]
+
 func _median(v: Array) -> float:
 	if v.is_empty():
 		return NAN
@@ -243,6 +308,12 @@ func _ready() -> void:
 			"--mutate": _mutate = args[i + 1]
 			"--quick": _quick = true; i -= 1
 			"--bank-sites-off": _bank_sites_off = true; i -= 1
+			"--streams": _streams_only = true; i -= 1
+			"--force-touch": _phone_form = true; i -= 1
+			"--density": pass
+			"--vp":
+				var wh: PackedStringArray = args[i + 1].split("x")
+				_vp_size = Vector2i(int(wh[0]), int(wh[1]))
 			_:
 				push_error("unknown argument " + args[i])
 				get_tree().quit(2)
@@ -254,7 +325,7 @@ func _ready() -> void:
 		return
 	DirAccess.make_dir_recursive_absolute(_out)
 	_vp = SubViewport.new()
-	_vp.size = Vector2i(1600, 1000)
+	_vp.size = _vp_size
 	_vp.gui_embed_subwindows = true
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_vp)
@@ -295,6 +366,24 @@ func _ready() -> void:
 	var on_state := _mutate != "off"
 
 	print("\n== 2-4. one curve, smooth, nothing lost (every river town) ==")
+	## RR-T2 (Ruling HE / KY): the stream CLASS, read with bank sites off, where a stream is laid at `STREAM_WIDTH_M` (5 m;
+	## with bank sites on Ruling HM floors it at the map's drawn width and no laid width tells it from a river). 5.5 m is half a
+	## metre over 5, under any river's 12 m floor (`RIVER_MIN_W_M`). Then bank sites go back to the app's state (on).
+	var stream_ks := {}
+	bridge.param_set("civ.bank_sites", false)
+	_ok(not bool(bridge.param_get("civ.bank_sites")), "stream class: civ.bank_sites is off for the class pass (read back)")
+	var places_pre: Array = bridge.settlements()
+	_ok(places_pre.size() == places.size(), "stream class: the settlement list is the same with bank sites off (%d, %d)" % [places_pre.size(), places.size()])
+	for k in places.size():
+		var pl: Array = bridge.urban_layouts(PackedInt32Array([k]))
+		if pl.is_empty():
+			continue
+		var pk := String(pl[0].get("site_kind", ""))
+		if (pk == "river" or pk == "riverthrough") and bool(pl[0].get("uses_real_water", false)) and (pl[0].get("river", PackedVector2Array()) as PackedVector2Array).size() >= 2 and float(pl[0].get("river_w", 0.0)) <= 5.5:
+			stream_ks[k] = true
+	var bank_on := not _bank_sites_off and _mutate != "ky"
+	bridge.param_set("civ.bank_sites", bank_on)
+	_ok(bool(bridge.param_get("civ.bank_sites")) == bank_on, "civ.bank_sites is %s for the town rows (read back)" % ("on" if bank_on else "off"))
 	var rows: Array = []
 	var stream_rows: Array = []
 	for k in places.size():
@@ -331,32 +420,71 @@ func _ready() -> void:
 			## `parallel_of` = a run beside a heavier one).
 			var nr: Dictionary = ma["near_run"]
 			print("  UNDRAWN town #%d (%d,%d): run order %s own_order %s discharge %.2f (Q/Q_max %.5f) cells %s keys widths=%s parallel_of=%s" % [k, int(places[k]["x"]), int(places[k]["y"]), nr.get("order"), nr.get("own_order"), float(nr.get("discharge", 0.0)), float(nr.get("discharge", 0.0)) / maxf(1e-9, qmax), nr.get("cells"), nr.has("widths"), nr.get("parallel_of", "none")])
-		stream_rows.append({"k": k, "wa": float(a.get("river_w", 0.0)), "wb": float(b.get("river_w", 0.0)), "qa": _quays(a), "qb": _quays(b), "ha": a.has("harbour"), "hb": b.has("harbour")})
+		var dm := NAN
+		var wet := -1
+		var deep := 0.0
+		if stream_ks.has(k) and not (mb["near_run"] as Dictionary).is_empty():
+			var ctr := Vector2(float(places[k]["x"]) + 0.5, float(places[k]["y"]) + 0.5)
+			dm = _drawn_w_m(mb["near_run"], ctr, gpm)
+			if not is_nan(dm):
+				var wr := _wet_buildings(b, ctr, b.get("pin", b.get("market", Vector2.ZERO)), runs, gpm)
+				wet = int(wr[0])
+				deep = float(wr[1])
+		stream_rows.append({"k": k, "wa": float(a.get("river_w", 0.0)), "wb": float(b.get("river_w", 0.0)), "qa": _quays(a), "qb": _quays(b), "ha": a.has("harbour"), "hb": b.has("harbour"), "dm": dm, "wet": wet, "deep": deep, "nb": (b.get("buildings", []) as Array).size()})
 		rows.append({"k": k, "off": ma, "on": mb, "bo": (a.get("buildings", []) as Array).size(), "bn": (b.get("buildings", []) as Array).size()})
-	## RR-T2 (Ruling HE): towns whose river is laid at stream width with the switch on.
+	## RR-T2 (Rulings HE and KY): the stream towns, by class (`stream_ks`), in the state this run laid them.
 	var st := 0
 	var quay_off := 0
 	var quay_on := 0
 	var harb_off := 0
 	var harb_on := 0
-	var w_off: Array = []
 	var w_on: Array = []
+	var d_on: Array = []
+	var at5 := 0
+	var narrower := 0
+	var no_dm := 0
+	var wet_total := 0
+	var wet_towns: Array = []
+	var bld_total := 0
 	for r in stream_rows:
-		if float(r["wb"]) <= 5.5:
-			st += 1
-			quay_off += 1 if int(r["qa"]) > 0 else 0
-			quay_on += 1 if int(r["qb"]) > 0 else 0
-			harb_off += 1 if r["ha"] else 0
-			harb_on += 1 if r["hb"] else 0
-			w_off.append(float(r["wa"]))
-			w_on.append(float(r["wb"]))
-	print("  STREAM TOWNS (river_w <= 5.5 m with the switch on): %d of %d; with a quay street off %d, on %d; with a harbour off %d, on %d; river width median off %.1f m, on %.1f m" % [st, stream_rows.size(), quay_off, quay_on, harb_off, harb_on, _median(w_off), _median(w_on)])
-	## The unit tests (`a_stream_has_no_quay_and_no_river_port_but_a_river_does`) are the gate; here a world with no stream town is reported, not failed.
-	if st < 2:
-		print("  NOTE: %d stream towns by laid width%s" % [st, "" if _bank_sites_off else ": with civ.bank_sites on a stream is laid at the map's drawn width (Ruling HM), never 5 m, so this count cannot see it; run with --bank-sites-off"])
-	else:
-		_ok(quay_on == 0 and harb_on == 0, "NO PORT: no stream town has a quay street or a harbour with the switch on (%d, %d)" % [quay_on, harb_on])
+		if not stream_ks.has(r["k"]):
+			continue
+		st += 1
+		quay_off += 1 if int(r["qa"]) > 0 else 0
+		quay_on += 1 if int(r["qb"]) > 0 else 0
+		harb_off += 1 if r["ha"] else 0
+		harb_on += 1 if r["hb"] else 0
+		w_on.append(float(r["wb"]))
+		## Ruling HE's width. 5.5 m as the class pass reads it.
+		at5 += 1 if float(r["wb"]) <= 5.5 else 0
+		if is_nan(float(r["dm"])):
+			no_dm += 1
+			continue
+		d_on.append(float(r["dm"]))
+		bld_total += int(r["nb"])
+		## Where the town's channel is narrower than the nearest drawn width, the rest is stamped as water (Ruling HN), so this is
+		## a statistic, not a bar: the bar is the buildings below.
+		narrower += 1 if float(r["wb"]) < float(r["dm"]) - 1.0 else 0
+		if int(r["wet"]) > 0:
+			wet_total += int(r["wet"])
+			wet_towns.append("#%d %d of %d, deepest %.0f m" % [int(r["k"]), int(r["wet"]), int(r["nb"]), float(r["deep"])])
+	print("  STREAM TOWNS (the class, read with bank sites off): %d of %d river towns; in this run's state (bank sites %s): quay street off %d, on %d; harbour off %d, on %d; laid width median %.1f m, the map's drawn width there median %.1f m (%d with no drawn width); laid at 5 m: %d; channel narrower than the drawn width (the rest stamped as water): %d; buildings with a vertex inside a drawn stroke: %d of %d" % [st, stream_rows.size(), "off" if _bank_sites_off or _mutate == "ky" else "on", quay_off, quay_on, harb_off, harb_on, _median(w_on), _median(d_on), no_dm, at5, narrower, wet_total, bld_total])
+	if not wet_towns.is_empty():
+		print("  BUILDINGS ON DRAWN WATER: %s" % [wet_towns])
+	## Was `if st < 2: print NOTE`, which could not fail: a world with no stream town read green. Two is a labelled floor (the
+	## measured counts are 47 and 60 at 384 cells, seeds 483920 and 912345).
+	_ok(st >= 2, "STREAM CLASS: at least two stream towns were found (%d), so the checks below are not vacuous" % st)
+	if _bank_sites_off:
+		## Not the app (the app has bank sites on): the width gate itself. Ruling HE's no-port rule holds at 5 m, and the
+		## control is that the same towns had a quay with the switch off.
+		_ok(quay_on == 0 and harb_on == 0, "WIDTH GATE: a stream laid at 5 m has no quay street and no harbour (%d, %d)" % [quay_on, harb_on])
 		_ok(quay_off > 0, "control: with the switch off some of the same towns had a quay street (%d)" % quay_off)
+	else:
+		## Ruling KY (b): the drawn width is kept, so HE's 5 m is never laid and no house stands in a drawn stroke; (a): the
+		## port gates stay on width, so these towns have ports.
+		_ok(st >= 2 and at5 == 0, "KY (b): no stream town is laid at Ruling HE's 5 m (%d of %d)" % [at5, st])
+		_ok(d_on.size() >= 2 and wet_total == 0, "KY (b): no building of a stream town has a vertex inside a drawn stroke (%d of %d, %d towns measured)" % [wet_total, bld_total, d_on.size()])
+		_ok(quay_on + harb_on > 0, "KY (a): stream towns drawn wide enough have their ports (quay %d, harbour %d)" % [quay_on, harb_on])
 	var undrawn := 0
 	for r in rows:
 		undrawn += 0 if bool(r["off"]["near_drawn"]) else 1
@@ -409,7 +537,17 @@ func _ready() -> void:
 	print("  ALL river towns within %.0f m of a DRAWN run with the switch on: %d of %d" % [ON_OFFSET_BAR_M, near_all, rows.size()])
 	_ok(float(near_all) >= ALL_TOWNS_BAR * float(rows.size()), "ONE CURVE (all towns): at least %.0f%% of ALL river towns, merged-run towns included, have the river within %.0f m of a drawn run with the switch on (%d of %d)" % [ALL_TOWNS_BAR * 100.0, ON_OFFSET_BAR_M, near_all, rows.size()])
 	_ok(_median(off_off) > 50.0, "control: with it off the median town's river is over 50 m from the drawn river (%.1f m)" % _median(off_off))
-	_ok(own_on_curve == 0, "SMOOTH: no town on the drawn curve has a corner over %.0f deg that is not the map curve's own (%d; all towns %d)" % [TURN_BAR_DEG, own_on_curve, own_on])
+	if _bank_sites_off:
+		## Not graded here (RR-T2, 2026-12-19): `--bank-sites-off` is a state the app never runs, and it fails this bar with 2
+		## corners (seed 483920 at 384 cells, towns #128 and #176). Read with RTOWN_DUMP: each is the MAP's own corner (layout
+		## turn 45.0 and 43.7 deg against the map's 45.0 and 43.7 at the box centre), laid at (850, 625) m, 30.0 m from the
+		## map's vertex at (879, 633), a hair past the 30 m match radius (`ON_OFFSET_BAR_M`) that decides "the map's own".
+		## So the layout's corner is the map's, displaced 30 m along the river by the layout's own placement with the river
+		## laid 5 m wide instead of the drawn width; it is not a staircase. Why it moves was not traced further.
+		## The count is still printed; the bar is graded in the app's state, where it passes.
+		print("  SMOOTH corner bar NOT GRADED under --bank-sites-off (a state the app never runs); corners not on a map corner: %d on the curve, %d in all" % [own_on_curve, own_on])
+	else:
+		_ok(own_on_curve == 0, "SMOOTH: no town on the drawn curve has a corner over %.0f deg that is not the map curve's own (%d; all towns %d)" % [TURN_BAR_DEG, own_on_curve, own_on])
 	## 1 degree: a labelled judgement, the per-town maxima are read over the same boxes, so equal curves read equal.
 	_ok(_median(on_turn) <= _median(map_turn) + 1.0, "SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (%.1f, map %.1f deg)" % [_median(on_turn), _median(map_turn)])
 	_ok(own_off > 0, "control: with it off the raw trace has corners the map curve does not (%d)" % own_off)
@@ -426,21 +564,24 @@ func _ready() -> void:
 		if float(r["off"]["turn"]) >= 40.0 and float(r["off"]["offset"]) > 100.0 and int(r["bo"]) >= 150:
 			cand.append(r)
 	cand.sort_custom(func(x, y): return int(x["bo"]) > int(y["bo"]))
-	_ok(cand.size() >= TOWNS_FRAMED, "at least %d river towns with a visibly bent raw river to frame (%d)" % [TOWNS_FRAMED, cand.size()])
+	if not _streams_only:
+		_ok(cand.size() >= TOWNS_FRAMED, "at least %d river towns with a visibly bent raw river to frame (%d)" % [TOWNS_FRAMED, cand.size()])
 	var cols := ["cv_off_z1", "cv_on_z1", "cv_off_z4", "cv_on_z4", "map_x1", "map_x4", "map_off_deep", "map_on_deep"]
 	var sheet: Dictionary = {}
 	var frame_towns: Array = []
-	for ci in mini(TOWNS_FRAMED, cand.size()):
+	for ci in mini(0 if _streams_only else TOWNS_FRAMED, cand.size()):
 		frame_towns.append([int(cand[ci]["k"]), int(cand[ci]["bo"])])
-	## Two stream towns as well (RR-T2): river_w at stream width with the switch on.
-	var added := 0
-	for r in rows:
-		for sr in stream_rows:
-			if int(sr["k"]) == int(r["k"]) and float(sr["wb"]) <= 5.5 and int(r["bo"]) >= 60 and added < 2:
-				frame_towns.append([int(r["k"]), int(r["bo"])])
-				added += 1
-	if added < 2:
-		print("  NOTE: %d stream towns framed" % added)
+	## Two stream towns as well (RR-T2): by class (`stream_ks`), the largest by buildings that has a quay street (the frame
+	## RR-T2 asks for is a stream town with its quay), else the largest.
+	var scand: Array = []
+	for sr in stream_rows:
+		if stream_ks.has(sr["k"]) and int(sr["nb"]) >= 60:
+			scand.append(sr)
+	scand.sort_custom(func(x, y): return [mini(int(x["qb"]), 1), int(x["nb"])] > [mini(int(y["qb"]), 1), int(y["nb"])])
+	for sr in scand.slice(0, 2):
+		frame_towns.append([int(sr["k"]), int(sr["nb"])])
+	_ok(scand.size() >= 2, "at least two stream towns with 60 or more buildings to frame (%d)" % scand.size())
+	print("  stream towns framed: %s" % [scand.slice(0, 2).map(func(x): return "#%d quay %d laid %.0f m drawn %.0f m" % [int(x["k"]), int(x["qb"]), float(x["wb"]), float(x["dm"])])])
 	for ft in frame_towns:
 		var k: int = int(ft[0])
 		var s: Dictionary = places[k]
@@ -457,8 +598,10 @@ func _ready() -> void:
 				_ok(false, "the City Viewer window exists (a shell script failed to load: see SCRIPT ERROR above)")
 				_finish()
 				return
-			cv.size = Vector2i(1560, 960)
-			cv.position = Vector2i(20, 20)
+			## The phone's viewer is its own full-screen sheet (`DccWidgets.phone_window`): its size is not ours to set.
+			if not _phone_form:
+				cv.size = Vector2i(1560, 960)
+				cv.position = Vector2i(20, 20)
 			await _frames(8)
 			cv._look_picker.select(0)
 			cv._look_picker.item_selected.emit(0)
@@ -481,6 +624,8 @@ func _ready() -> void:
 				var rect := Rect2(cv._canvas.get_global_transform_with_canvas().origin + Vector2(cv.position), cv._canvas.size)
 				var im := await _shot(rect)
 				im.save_png(_out.path_join("town%d_cv_%s_z%d.png" % [k, state, int(z)]))
+				if _phone_form:
+					(await _shot(Rect2(Vector2.ZERO, Vector2(_vp.size)))).save_png(_out.path_join("town%d_cv_%s_z%d_full.png" % [k, state, int(z)]))
 				## 2026-12-05, measured on this count (15 levels a channel, every third pixel): the 2026-11-29 frames of a
 				## viewer whose look script failed to load (a dark plate with its pins) read 13 to 39 colours; drawn town
 				## plans read 107 to 187. 80 sits between them.

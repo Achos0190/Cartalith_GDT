@@ -1,0 +1,15 @@
+#!/bin/bash
+# rt2b_run.sh <tag> [probe args]: one windowed _rivertown_probe run in C:/cw/rt2b under C:/cw/.win_lock, scratch APPDATA.
+G="C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe"
+TAG=$1; shift
+S=C:/cw/rt2b_scratch
+A=$S/app_$TAG; rm -rf $A; mkdir -p $A $S/out/$TAG
+GOT=0; for i in $(seq 1 120); do if mkdir C:/cw/.win_lock 2>/dev/null; then GOT=1; break; fi; sleep 5; done
+[ $GOT = 1 ] || { echo "no lock" > $S/out/$TAG/log.txt; exit 3; }
+echo rt2b > C:/cw/.win_lock/owner_rt2b
+cd C:/cw/rt2b/cartalith-native/godot-project
+APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg env ${ENVX} "$G" --path . --resolution ${RES:-1600x1000} _rivertown_probe.tscn -- --out $S/out/$TAG "$@" > $S/out/$TAG/log.txt 2>&1 &
+echo $! > $S/out/$TAG/pid
+wait $!
+echo "rc $?" >> $S/out/$TAG/log.txt
+[ -f C:/cw/.win_lock/owner_rt2b ] && rm -f C:/cw/.win_lock/owner_rt2b && rmdir C:/cw/.win_lock

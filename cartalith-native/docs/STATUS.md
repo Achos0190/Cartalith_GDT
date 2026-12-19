@@ -5082,8 +5082,8 @@ page's Move row (`GlobalTools._icon_rows`, the callable the card carries) with a
 
 The harbour-front sea reach starts on the map's drawn river curve, and a town on a merged `parallel_of` run binds to
 the nearest drawn run within `PARENT_BIND_CELLS` / `PARENT_BIND_M` (`urban_adapter` `um_water_ctx_box_smooth`,
-`drawn_stretch`; `URBAN_RULES_VERSION` 11, with `urban_river_smooth` on). RR-T2 has no world with stream towns to run
-on. Evidence `docs/evidence/river-followups-2026-11-29/`.
+`drawn_stretch`; `URBAN_RULES_VERSION` 11, with `urban_river_smooth` on). (RR-T2's "no world with stream towns" was wrong: see
+2026-12-19 below.) Evidence `docs/evidence/river-followups-2026-11-29/`.
 
 **2026-12-05, the probe's three failures decided** (`docs/evidence/river-probe-bars-2026-12-05/`). The near-empty City
 Viewer frames were the scratch copy missing `fonts/*.ttf.import` (the viewer's look script did not compile); seeded, the
@@ -5103,6 +5103,19 @@ Ruling HM floors that width at the map's drawn width plus 8 m. Stream-ranked tow
 **Ruling HE's "no port" does not hold in the app**; with bank sites off it does (56 stream towns, 0 quays, 0
 harbours). Not fixed here; owner question in `OUTSTANDING_WORK.md`. `_rivertown_probe.gd --bank-sites-off` counts
 the class.
+
+**2026-12-19, RR-T2 closed by Ruling KY and the frames** (`docs/evidence/rr-t2-stream-towns-2026-12-19/`, "Ruling KY and
+the second pass"). Ruling KY (owner): the port gates stay on width, so a stream drawn wide enough has a quay and harbour,
+and a stream keeps the map's drawn width (no house on drawn water); no generation change. Frames of two stream towns
+(seed 483920, 384 cells; #3 and #0, quay streets) on the desktop and the phone form (450 x 975, density 1.094) were opened:
+houses, streets and wall stop at the water in every one. `_rivertown_probe.gd` (probe and docs only): the stream CLASS is read
+by a bank-sites-off pre-pass and `st >= 2` is now a check (it was a NOTE that could not fail; 56 at 384); NO PORT stays only
+under `--bank-sites-off` (the width gate), and in the app state three Ruling KY checks replace it (no stream town laid at 5 m;
+no building vertex inside a drawn stroke, 0 of 14 859; stream towns have ports, 37 quay streets and 34 harbours of 56), with
+`--mutate ky` (bank sites off: 56 of 56 at 5 m, 12 074 of 15 921 buildings in a stroke) and a class-bar mutant red. SMOOTH
+under `--bank-sites-off` is printed, not graded: its 2 corners are the map's own corners laid 30.0 m from the map's vertex. Not
+done: a stream frame at 2 048 cells (the debug run did not reach its frames inside the probe's watchdog); a map-edge framing
+oddity at town #0 (8 cells from the west edge), cause not traced.
 
 ### Town boxes after a single regenerate; rules revert keeps the stage status (2026-11-29)
 
