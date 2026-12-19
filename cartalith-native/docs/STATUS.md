@@ -1740,7 +1740,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   `belt::on_ground` reads a core cell that a stamp alone sank as ground (3 200 km 12345's median 736 m step is gone).
 - **Verified** (`cartalith-native/docs/evidence/causal-belts-arc-cores-2026-12-15/README.md`): B13b on 800 km seeds 1-4 and 1 600 km
   71077345 within the bar or no worse than CB-4's (seed 1 -16.1 %, CB-4's own -17.0 %); 3 200 km and the planet bit-identical to
-  the wall-fix-only build; switch-off `coast_detail` digests 18/18 equal to CB-4's; sheets opened; island census; mutants (README 6).
+  the wall-fix-only build; switch-off `coast_detail` digests 18/18 equal to CB-4's; sheets opened; island census; mutants (22 killed, 2 expected survivors, README 6); `par_test.py` on the rebased tree: 7 474 passed, 0 failed.
 - **Not within CB-4's bars:** B13a on 800 km seed 4 (+0.0104) and 1 600 km 31337 (+0.0058): the islands are land on top of the
   archetype's share, by design. Arcs on a straight margin are straight-edged bands of even width. Not pushed: the Opus check
   comes first.

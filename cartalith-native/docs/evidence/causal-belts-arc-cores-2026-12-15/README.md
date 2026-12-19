@@ -114,7 +114,7 @@ areas, +23 % for Amchitka). **Dropped, not re-checked:** "Honshu 2.8 volcanoes p
 ## 6. Tests and mutants
 
 - `cargo test --release -p cartalith-terrain --lib belt::` and `-p cartalith-engine --lib belt_causal` green after the final
-  code; `python -I cartalith-native/tools/par_test.py` on the rebased final tree: see STATUS.md.
+  code; `python -I cartalith-native/tools/par_test.py` on the final tree rebased onto origin/main 20c54fec: 7 474 passed, 0 failed, 230 ignored, 81 binaries, doctests 1 passed.
 - New tests: `only_the_arc_crest_grows_an_edifice`, `the_core_rule_does_not_run_on_an_arc`,
   `the_islands_are_the_arc_cells_raised_over_the_coast` (terrain), `island_cells_are_left_out_of_the_sea_level_solve` and
   the land-over-the-share assertion in `belt_causal_stands_an_island_chain_on_the_front_tier_arc` (engine).
