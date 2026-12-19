@@ -1,0 +1,24 @@
+5c5
+< ##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N: grid, default 384 x 288; the merged-run bind of OUTSTANDING 2(c) acts from about 1 100 cells across] [--mutate off] [--quick: measure only, no frames] [--bank-sites-off: `civ.bank_sites` off before generating, the only state in which the RR-T2 stream count below can be non-zero]
+---
+> ##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N: grid, default 384 x 288; the merged-run bind of OUTSTANDING 2(c) acts from about 1 100 cells across] [--mutate off] [--quick: measure only, no frames]
+50,53d49
+< ## RR-T2 (2026-12-19, `docs/evidence/rr-t2-stream-towns-2026-12-19/`): the stream count reads `river_w <= 5.5 m`, and
+< ## with `civ.bank_sites` on (the app default) Ruling HM floors a stream at the map's drawn width plus 8 m, 92 to 320 m
+< ## at 384 cells, so the count is 0 there whatever the rank. This leg turns bank sites off so the count measures the class.
+< var _bank_sites_off := false
+245d240
+< 			"--bank-sites-off": _bank_sites_off = true; i -= 1
+265,267c260,261
+< 	if _bank_sites_off:
+< 		## Read back, not assumed: a setter that ignores the name would make this leg vacuous (MISTAKES, "Set a setting by its string name").
+< 		_ok(bridge.param_set("civ.bank_sites", false), "--bank-sites-off: civ.bank_sites written")
+---
+> 	if OS.get_environment("RRT2_BANKSITES_OFF") != "":
+> 		print("RRT2 bank_sites off: %s" % bridge.param_set("civ.bank_sites", false))
+333a328
+> 		print("RRT2 row #%d (%d,%d) w off %.1f on %.1f quays off %d on %d harbour off %s on %s order %s" % [k, int(places[k]["x"]), int(places[k]["y"]), float(a.get("river_w", 0.0)), float(b.get("river_w", 0.0)), _quays(a), _quays(b), a.has("harbour"), b.has("harbour"), a.get("river_order", "?")])
+356c351
+< 		print("  NOTE: %d stream towns by laid width%s" % [st, "" if _bank_sites_off else ": with civ.bank_sites on a stream is laid at the map's drawn width (Ruling HM), never 5 m, so this count cannot see it; run with --bank-sites-off"])
+---
+> 		print("  NOTE: %d stream towns in this world: the in-app stream measurements need a world with at least two" % st)

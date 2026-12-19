@@ -5036,6 +5036,15 @@ sea started behind it and the river doubled back (180 deg at seed 483920 #61 and
 the curve's end, forward (`um_water_ctx_box_smooth`; `URBAN_RULES_VERSION` 13, `urban_river_smooth` on only, fixtures
 unmoved). Probe PASS at 384 and 2 048 (483920) and on six more worlds.
 
+**2026-12-19, RR-T2: why no world showed stream towns** (`docs/evidence/rr-t2-stream-towns-2026-12-19/`). They
+were there all along. The probe found a stream town by its laid width (5 m), and with `civ.bank_sites` on (the app)
+Ruling HM floors that width at the map's drawn width plus 8 m. Stream-ranked towns (`u >= 0.5`): 47 of 214 on seed
+483920 at 384, 60 of 210 on 912345, 24 of 188 on 483920 at 2 048. They are laid 100 to 320 m wide at 384 and 28 to
+56 m at 2 048, so the 12 m port gates pass them, and 29 of the 47 on 483920 have a quay street and 25 a harbour.
+**Ruling HE's "no port" does not hold in the app**; with bank sites off it does (56 stream towns, 0 quays, 0
+harbours). Not fixed here; owner question in `OUTSTANDING_WORK.md`. `_rivertown_probe.gd --bank-sites-off` counts
+the class.
+
 ### Town boxes after a single regenerate; rules revert keeps the stage status (2026-11-29)
 
 Two rows closed, each re-opened at its symbol first. (1) `ViewportHost.forget_urban_layout(index)` now calls

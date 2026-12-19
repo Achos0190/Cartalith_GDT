@@ -1,0 +1,17 @@
+import re,sys,statistics as st
+for path in sys.argv[1:]:
+    s=open(path,encoding='utf-8',errors='replace').read()
+    towns={}
+    for m in re.finditer(r"RRT2 town \(([\d.\-]+),([\d.\-]+)\) rank (\S+) wide_cells (\S+) gpm (\S+) parent (\S+) order (\S+)",s):
+        towns[(m[1],m[2])]=(float(m[3]),float(m[4]),float(m[5]),m[6],m[7])
+    rows=re.findall(r"RRT2 row #(\d+) \((\d+),(\d+)\) w off (\S+) on (\S+) quays off (\d+) on (\d+) harbour off (\S+) on (\S+)",s)
+    r=sorted(v[0] for v in towns.values() if v[0]==v[0])
+    nan=sum(1 for v in towns.values() if v[0]!=v[0])
+    q=lambda p:r[min(len(r)-1,int(p*len(r)))] if r else float('nan')
+    print(path.split('/')[-2], "bound towns",len(towns),"nan",nan,"rank q10/50/90/max %.3f %.3f %.3f %.3f"%(q(.1),q(.5),q(.9),r[-1] if r else -1),
+          ">=0.5:",sum(1 for x in r if x>=0.5),">=0.4:",sum(1 for x in r if x>=0.4),">=0.3:",sum(1 for x in r if x>=0.3))
+    for k,v in towns.items():
+        if not v[0]<0.5: print("  STREAM-RANKED",k,v,"drawn width m %.0f"%(v[1]/v[2]) if v[2] else "")
+    print("  probe rows",len(rows),"w_on<=5.5:",sum(1 for x in rows if float(x[4])<=5.5),"w_on<12:",sum(1 for x in rows if float(x[4])<12))
+    for x in rows:
+        if float(x[4])<12: print("   row",x)

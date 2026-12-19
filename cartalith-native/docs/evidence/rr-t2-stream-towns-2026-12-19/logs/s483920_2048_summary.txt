@@ -1,0 +1,28 @@
+s483920_2048 rows 189 matched 188 unmatched 1
+ stream-ranked (u>=0.5) 24 w_on median 40 min 28 max 56 quay on 17 harbour on 12 | off: quay 17 harbour 6
+ river-ranked 164 w_on median 103 min 48 max 398 quay on 117 harbour on 124 | off: quay 120 harbour 110
+   #4 (1413,1374) u 0.92 map width 21 m  river_w on 29.3 quays on 52 harbour on true
+   #39 (1677,489) u 0.60 map width 32 m  river_w on 40.1 quays on 0 harbour on true
+   #44 (64,263) u 0.64 map width 30 m  river_w on 38.4 quays on 16 harbour on true
+   #72 (1228,1417) u 0.82 map width 24 m  river_w on 32.5 quays on 0 harbour on true
+   #91 (523,826) u 0.52 map width 37 m  river_w on 45.1 quays on 16 harbour on true
+   #108 (363,459) u 0.74 map width 43 m  river_w on 51.1 quays on 14 harbour on true
+   #122 (378,210) u 0.94 map width 20 m  river_w on 28.2 quays on 10 harbour on true
+   #131 (308,533) u 1.00 map width 21 m  river_w on 28.8 quays on 0 harbour on false
+   #151 (1393,255) u 0.84 map width 24 m  river_w on 32.0 quays on 12 harbour on true
+   #165 (492,967) u 0.67 map width 30 m  river_w on 37.5 quays on 12 harbour on true
+   #174 (763,942) u 0.85 map width 24 m  river_w on 31.7 quays on 0 harbour on false
+   #182 (1451,155) u 0.67 map width 37 m  river_w on 45.3 quays on 4 harbour on true
+   #187 (117,449) u 0.55 map width 35 m  river_w on 42.7 quays on 2 harbour on false
+   #189 (18,338) u 0.64 map width 31 m  river_w on 38.7 quays on 4 harbour on false
+   #199 (323,101) u 0.91 map width 21 m  river_w on 29.5 quays on 12 harbour on true
+   #202 (274,457) u 0.96 map width 20 m  river_w on 27.6 quays on 2 harbour on false
+   #206 (1377,1061) u 0.53 map width 43 m  river_w on 51.0 quays on 4 harbour on false
+   #208 (177,610) u 0.61 map width 32 m  river_w on 39.9 quays on 2 harbour on false
+   #209 (490,46) u 0.50 map width 38 m  river_w on 46.1 quays on 0 harbour on false
+   #214 (1352,1133) u 0.52 map width 37 m  river_w on 45.0 quays on 4 harbour on true
+   #223 (1513,103) u 0.57 map width 34 m  river_w on 42.1 quays on 0 harbour on false
+   #231 (54,656) u 0.78 map width 27 m  river_w on 35.1 quays on 2 harbour on false
+   #234 (5,714) u 0.59 map width 48 m  river_w on 55.8 quays on 2 harbour on false
+   #235 (497,149) u 0.56 map width 44 m  river_w on 52.1 quays on 0 harbour on false
+s483920_2048 bound towns 188 nan 0 rank q10/50/90/max 0.066 0.182 0.561 1.000 >=0.5: 24 >=0.4: 36 >=0.3: 63

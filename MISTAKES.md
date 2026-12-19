@@ -45,7 +45,7 @@ Grouped by the action you are about to take; `×N` is how often it has been repe
 - *Attribute a number to a cause* — measuring the number is not measuring the cause
 
 **Changing behaviour, output, formats, caches**
-- *Change behaviour* — hunt the prose describing the old behaviour and re-run every drive naming it (×48)
+- *Change behaviour* — hunt the prose describing the old behaviour and re-run every drive naming it (×49)
 - *Change generated output* — §7p: ships false in `WorldParams::defaults()`, true in `params::defaults()`; goldens never move
 - *Add a capability, or write a staleness* — derive the list from the definition: every consumer path and arm
 - *Change a file format's codec* — grep every reader in every language (the shell's `ZIPReader` is deflate only)
@@ -412,9 +412,11 @@ Format 3 (Ruling GX) made every raster Zstandard. `cargo test --workspace` was g
 
 **Verify:** `grep -nE "unwrap_or\(0\.|get\(.*, ?0\.0\)|get\(.*, ?1\.0\)"` over the diff, then render over real data and count.
 
-### [2026-09-03] Leaving prose that describes the old behaviour ×48
+### [2026-09-03] Leaving prose that describes the old behaviour ×49
 
 **Mistake:** Controls disabled by reasons that had become false; `render.rs`'s module doc listing `rockSlope` refinement as **excluded** in the file that had just implemented it; `STATUS.md` naming three deleted probes as "present and uncalled"; a panel formula inverted against its engine. ...
+
+2026-12-19: Ruling HM (a town's river never narrower than the map draws it) floored a stream's width at 92 m or more, and `_rivertown_probe.gd` kept finding stream towns by `river_w <= 5.5 m`, so for four weeks it reported "no world has stream towns" while 47 of 214 had one and most kept the port Ruling HE removed (`docs/evidence/rr-t2-stream-towns-2026-12-19/`). A probe that selects by a proxy for a class must be re-checked when a later rule moves the proxy.
 
 **Cause:** Behaviour and the prose describing it live apart; one gets edited. The prose was true when written and nothing re-reads a comment because a *different* crate landed.
 

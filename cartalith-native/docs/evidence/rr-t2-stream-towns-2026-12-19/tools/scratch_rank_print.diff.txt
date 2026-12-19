@@ -1,0 +1,12 @@
+diff --git a/cartalith-native/crates/cartalith-civ/src/urban_adapter.rs b/cartalith-native/crates/cartalith-civ/src/urban_adapter.rs
+index 7f61fe7c..0757c729 100644
+--- a/cartalith-native/crates/cartalith-civ/src/urban_adapter.rs
++++ b/cartalith-native/crates/cartalith-civ/src/urban_adapter.rs
+@@ -1354,6 +1354,7 @@ fn um_water_ctx_box_smooth_in(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm
+                                         // A parent-bound town's water is the parent's: no raw reach to the sea beside it.
+                                     }
+                                     // `!(rank < ..)`: a NaN rank (a run with no discharge reading) is a stream too.
++                                    if std::env::var_os("RRT2_RANK").is_some() { eprintln!("RRT2 town ({px:.1},{py:.1}) rank {rank} wide_cells {wide} gpm {gpm} parent {used_parent} order {river_order}"); }
+                                     if !(rank < STREAM_RANK_U) {
+                                         river_width_m = STREAM_WIDTH_M;
+                                     }

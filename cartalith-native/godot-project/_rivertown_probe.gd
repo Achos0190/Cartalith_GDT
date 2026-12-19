@@ -2,7 +2,7 @@ extends Node
 ## RR-T1 (Ruling FE item 4, `RIVER_REALISM_SCOPE.md`): the town's river is the curve the map draws, checked in the
 ## real shell against the real drawn rivers (`get_rivers`' `render_points`, the geometry the strokes rasterize).
 ##
-##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N: grid, default 384 x 288; the merged-run bind of OUTSTANDING 2(c) acts from about 1 100 cells across] [--mutate off] [--quick: measure only, no frames]
+##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N: grid, default 384 x 288; the merged-run bind of OUTSTANDING 2(c) acts from about 1 100 cells across] [--mutate off] [--quick: measure only, no frames] [--bank-sites-off: `civ.bank_sites` off before generating, the only state in which the RR-T2 stream count below can be non-zero]
 ##
 ## **Windowed, never `--headless`**, from a project copy with its own `config/name` and a wiped user dir. **Copy the main
 ## tree's untracked `*.import` files (and its `.godot`) into the copy**: without `fonts/*.ttf.import` the City Viewer's
@@ -47,6 +47,10 @@ var _gw := 384
 var _gh := 288
 var _mutate := ""
 var _quick := false
+## RR-T2 (2026-12-19, `docs/evidence/rr-t2-stream-towns-2026-12-19/`): the stream count reads `river_w <= 5.5 m`, and
+## with `civ.bank_sites` on (the app default) Ruling HM floors a stream at the map's drawn width plus 8 m, 92 to 320 m
+## at 384 cells, so the count is 0 there whatever the rank. This leg turns bank sites off so the count measures the class.
+var _bank_sites_off := false
 var _vp: SubViewport
 var _app: Node
 var _fails := 0
@@ -238,6 +242,7 @@ func _ready() -> void:
 			"--gh": _gh = int(args[i + 1])
 			"--mutate": _mutate = args[i + 1]
 			"--quick": _quick = true; i -= 1
+			"--bank-sites-off": _bank_sites_off = true; i -= 1
 			_:
 				push_error("unknown argument " + args[i])
 				get_tree().quit(2)
@@ -257,6 +262,9 @@ func _ready() -> void:
 	_vp.add_child(_app)
 	await get_tree().create_timer(1.0).timeout
 	var bridge = _app.bridge
+	if _bank_sites_off:
+		## Read back, not assumed: a setter that ignores the name would make this leg vacuous (MISTAKES, "Set a setting by its string name").
+		_ok(bridge.param_set("civ.bank_sites", false), "--bank-sites-off: civ.bank_sites written")
 	bridge.generate({"seed": _seed, "width_km": 800.0, "grid_w": _gw, "grid_h": _gh, "archetype": "", "villages": true})
 	while bridge.generating:
 		await get_tree().create_timer(0.25).timeout
@@ -345,7 +353,7 @@ func _ready() -> void:
 	print("  STREAM TOWNS (river_w <= 5.5 m with the switch on): %d of %d; with a quay street off %d, on %d; with a harbour off %d, on %d; river width median off %.1f m, on %.1f m" % [st, stream_rows.size(), quay_off, quay_on, harb_off, harb_on, _median(w_off), _median(w_on)])
 	## The unit tests (`a_stream_has_no_quay_and_no_river_port_but_a_river_does`) are the gate; here a world with no stream town is reported, not failed.
 	if st < 2:
-		print("  NOTE: %d stream towns in this world: the in-app stream measurements need a world with at least two" % st)
+		print("  NOTE: %d stream towns by laid width%s" % [st, "" if _bank_sites_off else ": with civ.bank_sites on a stream is laid at the map's drawn width (Ruling HM), never 5 m, so this count cannot see it; run with --bank-sites-off"])
 	else:
 		_ok(quay_on == 0 and harb_on == 0, "NO PORT: no stream town has a quay street or a harbour with the switch on (%d, %d)" % [quay_on, harb_on])
 		_ok(quay_off > 0, "control: with the switch off some of the same towns had a quay street (%d)" % quay_off)

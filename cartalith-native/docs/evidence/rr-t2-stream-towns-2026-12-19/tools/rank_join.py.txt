@@ -1,0 +1,19 @@
+import re,sys
+# For each probe row, the stream rank of the town bound at (nearly) the same cell; report widths, quays and harbours.
+s=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+towns={}
+for m in re.finditer(r"RRT2 town \(([\d.\-]+),([\d.\-]+)\) rank (\S+) wide_cells (\S+) gpm (\S+)",s):
+    towns[(float(m[1]),float(m[2]))]=(float(m[3]),float(m[4])/float(m[5]))
+rows=re.findall(r"RRT2 row #(\d+) \((\d+),(\d+)\) w off (\S+) on (\S+) quays off (\d+) on (\d+) harbour off (\S+) on (\S+)",s)
+st=[];rv=[];un=0
+for r in rows:
+    x,y=int(r[1]),int(r[2])
+    best=min(towns.items(),key=lambda kv:(kv[0][0]-x)**2+(kv[0][1]-y)**2,default=None)
+    if best is None or (best[0][0]-x)**2+(best[0][1]-y)**2>1.5**2: un+=1; continue
+    (st if not best[1][0]<0.5 else rv).append((r,best[1]))
+def summ(name,L):
+    w=sorted(float(r[4]) for r,_ in L)
+    print(name,len(L),"w_on median %.0f min %.0f max %.0f"%(w[len(w)//2],w[0],w[-1]) if w else "", "quay on",sum(1 for r,_ in L if int(r[6])>0),"harbour on",sum(1 for r,_ in L if r[8]=='true'),"| off: quay",sum(1 for r,_ in L if int(r[5])>0),"harbour",sum(1 for r,_ in L if r[7]=='true'))
+print(sys.argv[1].split('/')[-2],"rows",len(rows),"matched",len(st)+len(rv),"unmatched",un)
+summ(" stream-ranked (u>=0.5)",st); summ(" river-ranked",rv)
+for r,b in st[:60]: print("   #%s (%s,%s) u %.2f map width %.0f m  river_w on %s quays on %s harbour on %s"%(r[0],r[1],r[2],b[0],b[1],r[4],r[6],r[8]))
