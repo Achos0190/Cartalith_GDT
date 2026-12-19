@@ -4159,11 +4159,7 @@ pub(crate) fn tectonic_substrate(
         });
         if belt_inputs.is_some() {
             // CB-4b: the front tier draws island arcs (ocean-ocean margins) as the belt's arcs, so their stamps go too.
-            graph.polylines.retain(|pl| {
-                pl.kind != cartalith_terrain::btype::COLLISION
-                    && pl.kind != cartalith_terrain::btype::SUBDUCTION_OC
-                    && !(front && pl.kind == cartalith_terrain::btype::ARC_OO)
-            });
+            graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, front));
         }
         let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
         let mut oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world);
@@ -4251,6 +4247,15 @@ fn world_sea_level(exact: bool, field: &[f32], continentality: f64) -> f64 {
     } else {
         apply_world_structure_sea_level(field, continentality)
     }
+}
+
+/// **Whether a causal belt takes a margin's old stamp off** (CB-4 and CB-4b): a collision and an ocean-continent margin
+/// always (the belt draws them), an ocean-ocean margin (an island arc) only at the front tier (`front`), where the belt
+/// draws it as an arc; every other kind keeps its stamp. Why the island arc's goes: kept, its ridge stays ground in `S0` and
+/// the arc's own edifice stands on it, a continuous ridge and not a chain (`causal-belts-arc-cores-2026-12-15/README.md`,
+/// section 3). Must never drop a stamp the belt does not replace.
+fn belt_replaces_stamp(kind: u8, front: bool) -> bool {
+    kind == cartalith_terrain::btype::COLLISION || kind == cartalith_terrain::btype::SUBDUCTION_OC || (front && kind == cartalith_terrain::btype::ARC_OO)
 }
 
 /// **The exact World Structure sea level with the island arcs' cells left out of the pool** (CB-4b, owner Ruling KR):
@@ -6415,6 +6420,42 @@ mod tests {
         assert!(belt_envelope(&cb4_window(123_456, true)).expect("full tier").arc == cartalith_terrain::belt::Arcs::default());
     }
 
+    /// Protects: which margins' old stamps a causal belt takes off (CB-4 and CB-4b): a collision's and an ocean-continent
+    /// margin's always (the belt draws them), an ocean-ocean margin's (an island arc) only at the front tier, where the belt
+    /// draws it as an arc; at the full tier the island arc keeps its stamp, and every other kind (a rift, a transform, no
+    /// margin) keeps its stamp at both. Why the island arc's stamp goes at the front tier: kept, its ridge stays ground in
+    /// `S0` and the arc's own edifice stands on it, a continuous ridge and not a chain (README of the arc cores, section 3).
+    /// MUTATIONS: the island-arc arm dropped from [`belt_replaces_stamp`] (the stamp stays at the front tier); the arm read without `front` (the full tier loses it); the collision arm dropped.
+    #[test]
+    fn a_belt_takes_the_island_arc_stamp_off_at_the_front_tier_only() {
+        use cartalith_terrain::btype::{ARC_OO, COLLISION, SUBDUCTION_OC};
+        for front in [false, true] {
+            assert!(belt_replaces_stamp(COLLISION, front) && belt_replaces_stamp(SUBDUCTION_OC, front), "front {front}");
+            assert!(!belt_replaces_stamp(0, front) && !belt_replaces_stamp(4, front) && !belt_replaces_stamp(5, front), "front {front}");
+        }
+        assert!(belt_replaces_stamp(ARC_OO, true), "the front tier draws the island arc itself");
+        assert!(!belt_replaces_stamp(ARC_OO, false), "the full tier keeps the island arc's stamp");
+    }
+
+    /// Protects: the island arcs' cells are left out of the world's sea-level solve where it counts (the wiring of
+    /// `arc_islands` in [`generate_terrain`]; the unit test below covers the solve itself). The 800 km seed-2 window (160 x
+    /// 102 cells, an island arc to the south-west) has 91 island cells ([`cartalith_terrain::belt::arc_islands`], 2026-12-19);
+    /// the exact solve leaves the plains their land share and the islands stand over the level in addition, so the cells
+    /// over the sea level run over the archetype's share by about the islands (100 measured, 2026-12-19). Counted in the pool, the
+    /// islands take a share of the land and the excess is the volcanoes' alone. MUTATION: `.filter(|m| m.iter().any(|&k| k));
+    /// let causal_sea` as `.filter(|_| false); let causal_sea` in `generate_terrain`.
+    #[test]
+    fn the_island_cells_stand_over_the_land_share_in_the_generated_world() {
+        let p = cb4_window(2, true);
+        let b = belt_envelope(&p).expect("the front tier");
+        let ws = generate_terrain(&p);
+        let isl = cartalith_terrain::belt::arc_islands(&b.raw0, &ws.field, &b.arc, b.sea, 1.0 - p.world_structure.continentality).iter().filter(|&&k| k).count();
+        assert!(isl >= 60, "island cells over the coast: {isl}");
+        let over = ws.field.iter().filter(|&&v| f64::from(v) > ws.sea_level).count();
+        let share = (p.world_structure.continentality * ws.field.len() as f64) as usize;
+        assert!(over >= share + isl * 3 / 4, "{over} cells over the level, the share {share}, islands {isl}");
+    }
+
     /// Protects: the island arcs' cells stay out of the sea-level solve ([`world_sea_level_without`]). A field of 110
     /// cells: 100 plains 0.00 to 0.99 and 10 island cells at 1.5, a land share of 0.3. Solved with the islands counted,
     /// 33 cells are over the level, 23 of them plains; with the islands left out, the plains keep their 30 (29 to 31: the
@@ -6466,7 +6507,9 @@ mod tests {
     /// tier over an ocean-continent margin whose forearc basin the arc and the continent enclose: 3.5 % of the map, which
     /// the breach's fill raised out of the sea (land share 0.30 -> 0.336) until the mask left deep sea out. The finished
     /// land share is the archetype's 0.30 (as built: 0.3012 with the switch against 0.3009 without; 0.3357 without the
-    /// rule), bar B13a's own reading, within 0.005. MUTATIONS: `&& !deep_sea(i)` dropped from the mask in
+    /// rule), bar B13a's own reading, within 0.005, **over the cells that are not island arcs' (CB-4b, Ruling KR)**: the
+    /// islands are land in addition to the archetype's share by design (the arc-cores README, section 2), +0.0064 of this
+    /// map with the 2026-12-19 islands, and this test is about the breach's fill, which they are not. MUTATIONS: `&& !deep_sea(i)` dropped from the mask in
     /// [`generate_terrain_inner`]'s late breach (0.3357: red).
     #[test]
     fn belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach() {
@@ -6482,7 +6525,11 @@ mod tests {
             p.tect.belt_causal = causal;
             resolve_peak(&mut p);
             let ws = generate_terrain(&p);
-            ws.field.iter().filter(|&&v| f64::from(v) > ws.sea_level).count() as f64 / ws.field.len() as f64
+            let over = ws.field.iter().filter(|&&v| f64::from(v) > ws.sea_level).count();
+            let isles = belt_envelope(&p).filter(|b| b.front).map_or(0, |b| {
+                cartalith_terrain::belt::arc_islands(&b.raw0, &ws.field, &b.arc, b.sea, 1.0 - p.world_structure.continentality).iter().filter(|&&k| k).count()
+            });
+            (over - isles) as f64 / (ws.field.len() - isles) as f64
         };
         let (off, on) = (land(false), land(true));
         println!("CB-4: finished land share {off:.4} without the switch, {on:.4} with it");

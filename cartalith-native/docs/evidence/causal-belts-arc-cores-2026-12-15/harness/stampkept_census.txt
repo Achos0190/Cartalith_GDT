@@ -1,0 +1,15 @@
+800 km seed 4, c0 arm: the front tier with the ARC_OO stamps kept (stampkept) and dropped (the follow-up, fin2_f).
+Emerged cells = over the sea level and under S0's coast; thin component = extent over 40 km, mean width under 4 km.
+stampkept emerged km2 4227 components>=8km2 6
+   area   1747 km2  extent    97 km  mean width  18.0 km  peak   2209 m
+   area   1110 km2  extent   295 km  mean width   3.8 km  peak   9352 m
+   area    712 km2  extent    42 km  mean width  17.0 km  peak   1630 m
+   area    370 km2  extent    36 km  mean width  10.4 km  peak   1882 m
+   area     73 km2  extent    16 km  mean width   4.7 km  peak    814 m
+   area     25 km2  extent    11 km  mean width   2.2 km  peak    992 m
+fin2_f emerged km2 3223 components>=8km2 5
+   area   1756 km2  extent    98 km  mean width  18.0 km  peak   2216 m
+   area    717 km2  extent    42 km  mean width  17.1 km  peak   1637 m
+   area    375 km2  extent    36 km  mean width  10.4 km  peak   1919 m
+   area     77 km2  extent    17 km  mean width   4.7 km  peak    855 m
+   area      9 km2  extent     6 km  mean width   1.7 km  peak    290 m

@@ -1,5 +1,10 @@
 # Arc cores on the front tier (CB-4b, Ruling KR): islands without the sea level moving
 
+**Follow-up, built and measured 2026-12-19 (section 9): the islands are smaller (4-9 km^2 of land per km of arc on the harness
+worlds, against 3-17), the shores are ragged, B13a is within 0.005 on every harness world, and the two mutants that survived the
+first build have guards.** Sections 1 to 8 are the first build as it landed in `2a5b56b0`; where section 9 changes a number or a
+reading it says so.
+
 Everything here is behind `tect.belt_causal` (hidden by default; offered in the app since Ruling KV, still off by
 default), at the front tier only (windows under 3 200 km whose Ruling-KF gate is shut). Built 2026-12-19 on `origin/main`
 18c269b8, continuing the WIP of 2026-12-15 (`RESUME.md`, kept: it is the record of the first build and its cause).
@@ -56,14 +61,16 @@ Also retuned: `ARC_ISLE_BAND` (0.35, 0.60) to (0.45, 0.65) so the islands' area 
 
 ## 3. The stamp-drop question (Ruling KR (c)), decided by realism
 
-Dropping the `ARC_OO` polyline stamps from `S0` at the front tier is **kept**. With the stamps kept, the stamped ridge
-(land in `S0`) stays ground in `join_envelope`, floored at a quarter of its stamped height, and the arc's 1.1 km
-envelope stands on top of it: a continuous mountain ridge, the opposite of a chain with straits, and a second source for
-one feature. With them dropped the arc is the only source, as the collision stamps already are under the switch. The cost
-is that `S0` changes on seeds 3 and 4 (above) and that `engine_oo_stamp_kept` survives every unit test (below): the
-sheets and B13b guard it.
+Dropping the `ARC_OO` polyline stamps from `S0` at the front tier is **kept** (the rule is `belt_replaces_stamp` in the
+engine). The first build's rationale, "a continuous mountain ridge", is replaced by what the render shows (section 9.5,
+`sheets/stamp_kept_vs_dropped_s4.jpg`, 800 km seed 4, the same tree and constants with only the stamps' retention changed): see
+there. In short, with the stamps kept the stamped ridge is land in `S0` and stays ground in `join_envelope`; the arc's envelope
+then stands on it, so the arc is one source stacked on another, and the result is not a continuous mountain range (the first
+build's wording) but a hairline wall of land, 295 km long and 3.8 km wide on seed 4, peaking at 9.4 km. With them dropped the arc is the only source, as the collision stamps already are under the switch. The cost is that
+`S0` changes on seeds 3 and 4 (above): the field's sea level in its own units moves, the metres B13b reads hold. The rule is
+now guarded by `a_belt_takes_the_island_arc_stamp_off_at_the_front_tier_only` (the truth table of `belt_replaces_stamp`).
 
-## 4. Sheets (opened and looked at)
+## 4. Sheets (opened and looked at; the first build's, the follow-up's are in section 9.4)
 
 `sheets/<world>_s<seed>_f1_cb4_arc_x1.jpg`: the renderer's x1 frame, panels f1 | CB-4 | here, 800 km seeds 1-4 and 1 600 km
 71077345. `sheets/np_<world>_s<seed>_{full,arc_crop}.jpg`: the same three arms shaded by `tools/rend.py` (numpy, crude
@@ -82,7 +89,7 @@ copied) are centred on the map, not the arc. What they show:
   had open sea. **Seed 3:** the arc is off the crop; the land and coast are CB-4's (the stripes on the land at the top right
   are the folds, CB-6's washboard, not this lane's). No fold stripes ride any island (change 2).
 
-## 5. Island census (`harness/island_census.txt`, `tools/isl2.py`)
+## 5. Island census, first build (`harness/island_census.txt`, `tools/isl2.py`; the follow-up's census is in section 9.3)
 
 Connected components of the cells that are land in the finished world and sea in `S0` (all of them: arc islands, islets,
 and CB-4's own emerged core cells off the arcs), 8-neighbour, 8 km^2 and over; length is 4 sigma of the principal axis.
@@ -120,10 +127,8 @@ areas, +23 % for Amchitka). **Dropped, not re-checked:** "Honshu 2.8 volcanoes p
   the land-over-the-share assertion in `belt_causal_stands_an_island_chain_on_the_front_tier_arc` (engine).
 - Named mutants (`tools/mutants.py`, log `harness/mutants_final.log`): 22 named mutants, 22 killed (`harness/mutants_final.log`: the 15
   first-build mutants re-run on the final code, the log stops at a duplicated anchor; `mutants_final2.log`: the 7 new ones; the first log stops at a
-  duplicated anchor, fixed in `mutants.py`). **Two survive, as expected:** `engine_oo_stamp_kept` (no unit test reads the stamps left
-  in `S0`; the sheets and B13b guard it) and `engine_islands_counted` (the engine's test window is 128 x 128 cells with about
-  90 island cells, too few to tell a solve that counts them: land over the share reads +65 with the exclusion and +42 without;
-  B13b on the harness worlds is its guard; `harness/mutants_final3.log`).
+  duplicated anchor, fixed in `mutants.py`). **Two survived the first build** (`engine_oo_stamp_kept`, `engine_islands_counted`;
+  `harness/mutants_final3.log`): both have a guard since the follow-up, section 9.6.
 
 ## 7. Reproducing
 
@@ -133,7 +138,165 @@ As CB-4's README section 11: `cargo test --release -p cartalith-godot --test mrb
 `harness/id_new_coast_digests_final.txt` (18 lines, `coast_detail` k1 and f1 on region800, region3200 and world40k, seeds
 12345, 4242, 71077345) is equal line for line to CB-4's `id_new_coast.txt` (diff, 2026-12-19).
 
+The follow-up: build the harness (`cargo test --release -p cartalith-godot --test mrb_belts --no-run`), run arm `c0` (and `f1;w1` for the
+held-out seeds) with `MRB_FIELDS`, then `python -I tools/arc_score.py <c0 dir> <CB-4's bs_f dir>` (B13a, emerged area, islands, km^2
+per km), `cb3b_split.py` (B13a/B13b), `tools/isl2.py` (census), `tools/sheets3.py` (sheets); the stamp render is the same run with the
+`ARC_OO` arm of `belt_replaces_stamp` removed from the engine. The `coast_detail` digests: `COAST_WORLDS=region800,region3200,world40k
+COAST_SEEDS=12345,4242,71077345 COAST_ARMS="k1;f1" cargo test --release -p cartalith-godot --test coast_detail -- --ignored --nocapture`.
+Section 4's sheets were overwritten by the follow-up's (four panels, f1 | CB-4 | first cores | follow-up; git has the first build's).
+
 ## 8. Left
 
-Rounded, uneven islands on a straight arc (section 4); B13a on seeds with a wide core (section 2); the arc-centred x4/x16
-renderer frames; a 3 200 km view of the same arcs is the full tier's and unchanged.
+First build's list, as it stood: rounded, uneven islands on a straight arc and B13a on seeds with a wide core (both done in
+section 9); the arc-centred x4/x16 renderer frames (still open); a 3 200 km view of the same arcs is the full tier's and
+unchanged. Section 9.7 has what is left now.
+
+## 9. The follow-up (2026-12-19): smaller islands, ragged shores, guards (Ruling KR (c))
+
+Fitted on the harness worlds with a scratch environment hook in `arc_field` (a comma list of the constants, removed before the
+commit), judged on the sheets; the final constants are in `belt.rs` with their reasoning. Harness binary built from the final
+tree; all numbers below are read from this folder's files.
+
+### 9.1 What changed
+
+| Constant | First build | Follow-up | Why |
+|---|---|---|---|
+| `ARC_ISLE_KM` (along-arc island noise, km) | 45 | 30 | islands were 130-155 km bars on seed 4; a finer noise averages over more islands, so land per km of arc is within 4-9 on the harness worlds (2-17 before) |
+| `ARC_ISLE_BAND` | (0.45, 0.65) | (0.52, 0.72) | the share of the arc that stands |
+| `ARC_ISLE_GAIN` | (0.25, 2.2) | (0.25, 2.0) | a lower cone has a narrower footprint; the highest islands read 2.2-2.3 km |
+| `ARC_CORE_BAND` | (0.65, 0.88) | (0.72, 0.92) | islands over the crest's inner part only |
+| `ARC_SHELF_M` | 600 | 650 | inside Amchitka Pass's 76-1 800 m |
+| `ARC_EDGE_NOISE_KM`, `ARC_EDGE_JITTER` | none | 20 km, 0.35 | the crest gate's edge moved by a value noise (`arc_edge_noise`), so shores are ragged |
+
+The edge noise is read in planet km (one place, one value in every window, bar CB-C4). Fitting on seed 4's sheet: jitter 0.15
+changed nothing visible; 0.5 at 12 km gave hooks and lagoons; 0.3-0.4 at 20 km gave bays and capes; 28 km gave smooth ovals.
+The finer noise alone (jitter 0.15, 0.5, 0.35) does not change the islands' area; the area came from the four constants above.
+
+### 9.2 Bars, first build against follow-up (`bars/b13_split_final.jsonl`, `bars/b13_split_arc2.jsonl`; `harness/arc_per_km_before_after.txt`)
+
+Arc length is the area of the S0-sea crest mask over four times the mean distance of its cells to its edge (`tools/arc_score.py`;
+no skeleton, so no scikit-image); the Aleutians read about 10 km^2 per km (section 5). `emerged` is every cell that stands over
+the sea and was under S0's coast: the arc's islands and CB-4's own emerged collision cores, so the 1 600 km worlds'
+km^2 per km is an upper bound for the arcs.
+
+| World | B13a before | B13a now | B13b before | B13b now | emerged km^2 before | now | km^2 per km before | now | islands >= 8 km^2 before | now |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 800 km 123456 (full tier) | -0.0029 | -0.0029 | +65.7 % | +65.7 % | - | - | - | - | - | - |
+| 800 km seed 1 | +0.0034 | +0.0022 | -16.1 % | -15.7 % | 1 972 | 1 340 | 6.2 | 4.2 | 3 | 2 |
+| 800 km seed 2 | -0.0006 | +0.0040 | -4.6 % | -4.1 % | 1 281 | 3 608 | 2.8 | 7.9 | 3 | 7 |
+| 800 km seed 3 | -0.0028 | -0.0027 | +4.4 % | +4.4 % | 1 034 | 1 047 | 6.0 | 6.1 | 4 | 5 |
+| 800 km seed 4 | **+0.0104** | +0.0038 | +2.5 % | +4.0 % | 6 924 | 3 223 | 16.8 | 7.8 | 10 | 5 |
+| 1 600 km 31337 | **+0.0058** | +0.0015 | +6.2 % | +6.2 % | 17 126 | 7 617 | 14.3 | 6.3 | 18 | 32 |
+| 1 600 km 4242 | +0.0023 | +0.0016 | -4.2 % | -4.1 % | 7 206 | 5 812 | 8.5 | 6.8 | 20 | 26 |
+| 1 600 km 71077345 | +0.0019 | +0.0023 | -2.7 % | -2.8 % | 5 306 | 6 216 | 5.8 | 6.8 | 18 | 19 |
+
+- **B13a is within 0.005 on every harness world** (largest +0.0040, seed 2). **B13b is within 15 % wherever it was**; seed 1's
+  -15.7 % is CB-4's own (-17.0 %), a hair better than the first build's -16.1 %. 123 456 is the full tier and untouched.
+- **Seed 3 barely moves** (emerged 1 034 -> 1 047 km^2): its emerged cells are mostly CB-4's own emerged cores, which the follow-up
+  does not touch (I did not separate the two kinds here).
+- Seed 2 and 71077345 got more land per km than before, because the finer noise puts more islands where the first build's
+  coarse noise had left a gap; the worlds' spread is the point: 4-9 against 3-17. The Aleutians' 10 sits above all of them; B13a
+  is what keeps the islands here under it (the Kurils and the Lesser Antilles, which look denser than the Aleutians, are not
+  sourced in this lane).
+- **Held-out worlds, not used to fit** (800 km seeds 5-10, `bars/b13_split_heldout_arc2.jsonl` against the first build's
+  `bars/b13_split_heldout_firstcores.jsonl`; f1 and w1 from `ho_f`): B13a first build -> now: seed 5 -0.0006 -> -0.0025, 6 +0.0031 ->
+  -0.0005, 7 **+0.0162** -> +0.0041, 8 -0.0058 -> **-0.0095**, 9 -0.0020 -> -0.0030, 10 +0.0056 -> +0.0015. The first build was
+  over the bar on seeds 7 and 10 and fell; seed 8 is under the bar on the other side, and it is CB-4's: with no islands at all
+  (arc gain set to its low end, same tree) seed 8's B13a is -0.0107, so the front belt's land share is the cause, and the
+  first build's larger islands hid it. B13b (first build -> now): seed 5 +6.6 -> +8.9 %, 6 -11.4 -> -11.4 %, 7 +2.1 -> +7.7 %, 8
+  +15.5 -> +15.9 %, 9 +50.9 -> +51.3 %, 10 +22.1 -> +22.3 %: seeds 8-10 are over 15 % in both builds, by CB-4's plains and not by
+  the arcs (moved by 0.4 points). Land per km on 5-10: 3.9, 2.7, 6.6, 3.8, 9.4, 5.9.
+- **3 200 km and the planet are bit-identical to the first build** (`np.array_equal` on the finished height, 5 + 5 worlds), and
+  800 km 123 456 too; the switch-off `coast_detail` digests are 18 of 18 equal line for line to `harness/id_new_coast_digests_final.txt`
+  (`harness/id_new_coast_digests_arc2.txt`). The islands on the front tier change the whole map's heights through the
+  field's normalisation (the highest peak), so 800 and 1 600 km differ almost everywhere by small amounts.
+
+### 9.3 Census (`harness/island_census_arc2.txt`, `tools/isl2.py`)
+
+| World | cells (km^2) | islands | area median (max) km^2 | length median (max) km | peak median (max) m | nearest-neighbour median km |
+|---|---|---|---|---|---|---|
+| 800 km seed 1 | 8 779 (1 340) | 2 | 603 (1 154) | 38 (64) | 1 723 (2 085) | 102 |
+| 800 km seed 2 | 23 644 (3 608) | 7 | 177 (1 533) | 27 (111) | 1 897 (2 177) | 69 |
+| 800 km seed 3 | 6 862 (1 047) | 5 | 39 (379) | 16 (26) | 641 (1 713) | 171 |
+| 800 km seed 4 | 21 124 (3 223) | 5 | 375 (1 756) | 26 (92) | 1 637 (2 216) | 169 |
+| 1 600 km 71077345 | 10 184 (6 216) | 19 | 40 (2 617) | 14 (153) | 498 (5 151) | 39 |
+| 1 600 km 31337 | 12 480 (7 617) | 32 | 34 (1 169) | 14 (57) | 255 (6 092) | 44 |
+| 1 600 km 4242 | 9 523 (5 812) | 26 | 16 (1 733) | 10 (119) | 125 (2 547) | 51 |
+
+Seed 4's largest island fell from 3 832 to 1 756 km^2 (Unalaska is 2 720, Unimak 4 070); lengths top out at 92 km (the first
+build's 155). The peaks of 5-6 km on the 1 600 km worlds are collision cores, not arcs.
+
+### 9.4 Sheets (opened and looked at)
+
+`sheets/np_<world>_s<seed>_{full,arc_crop}.jpg`, four panels each: f1 (the old stamps) | CB-4 | first arc cores | follow-up
+(`tools/sheets3.py`, numpy relief); `sheets/<world>_s<seed>_f1_cb4_arc_x1.jpg`, the renderer's x1 frames, f1 | CB-4 | follow-up;
+`sheets/np_heldout_region800_s{7,10}_arc_crop.jpg`, first build | follow-up on held-out worlds.
+
+- **Seed 4:** the two straight bars (130 and 155 km) are gone. In their place: a rounded 25 km island at the arc's west end, a 90 km
+  island with bays and capes (peak 2.2 km), the mainland-joined stretch ragged, and two islets south of the map's cape. Unequal
+  sizes, straits of several tens of km. Not an Aleutian chain (five islands), but the shores and the sizes read as an arc.
+- **Seed 2:** the clearest: a chain of four or five elongated islands strung SW-NE along the shelf, 20-100 km each, ragged shores, straits
+  between (the first build had three).
+- **1 600 km 71077345:** sparser than the first build: a few thin islets on the shelf across the bay mouth; the big bar is gone.
+  **31337:** the arc's islands are small and many, the folds on the mainland (CB-6's washboard) are not this lane's.
+- **Held-out seed 7:** the first build's bar in the bay is replaced by open sea and a few islets; a couple of the smallest read as
+  round pimples (a single noise peak), the one remaining blemish.
+- The renderer's x1 frames show the islands at the same positions as the numpy sheets; the x4 and x16 frames are not copied (800
+  MB; centred on the map, not the arc).
+
+### 9.5 The stamp-drop render (the README section 3 rationale, backed)
+
+`sheets/stamp_kept_vs_dropped_s4.jpg` (left: the stamps kept, the engine's `belt_replaces_stamp` arm for `ARC_OO` removed; right:
+the follow-up, same constants, seed 4 at 800 km; `harness/stampkept_census.txt`). On the left a hairline of land runs across the sea
+at the top left and again at the bottom right, one or two cells wide; as a census component it is **295 km long, 3.8 km wide on
+average, 1 110 km^2, peak 9 352 m** (six components over 8 km^2; the follow-up has five, none over 98 km of extent or 2.2 km high). Right: no such wall, the islands only. This is the old stamp's own ridge (a cell-sized
+polyline stamp, the f1 build's "one-cell ridge" of section 4) standing on top of the arc's envelope: two sources for one feature,
+and the first one is the wrong shape and 7 km too high. The 800 km seed 2 window has a continental arc and no `ARC_OO` stamp, so
+it is identical both ways (checked: same emerged area), and the change shows where an ocean-ocean margin crosses the window.
+Kept, B13a reads +0.0037 against +0.0038 (the hairline's cells are few); the bars do not see it, the render does.
+
+### 9.6 Tests and mutants (`harness/mutants_arc2*.log`)
+
+- New: `the_crest_gates_edge_is_rough_where_the_island_stands` (a straight strip, the island standing: the shore's width takes at
+  least four values), `the_edge_noise_is_in_planet_km_and_varies` (planet-km purity, range, second lattice, 8-60 km stretches);
+  engine: `a_belt_takes_the_island_arc_stamp_off_at_the_front_tier_only` (the truth table of `belt_replaces_stamp`, extracted from
+  `tectonic_substrate`'s inline `retain`) and `the_island_cells_stand_over_the_land_share_in_the_generated_world` (800 km seed 2:
+  over the share by at least three quarters of the island cells; counted in the pool it reads 26 over the share against 100).
+  `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach` now reads the land share over the cells that are not island arcs'
+  (**why it changed**: B13a on that 1 024 x 656 world reads +0.0064 with the islands, over its 0.005 bar by design of section 2;
+  the test is about the breach's fill, 0.3357 without the rule, which still turns it red).
+  `only_the_arc_crest_grows_an_edifice` expects 100 m (3 000 x 0.25 - 650).
+- Named mutants, each killed in isolation (`tools/mutants.py`; `harness/mutants_arc2.log` the first two, `mutants_arc2b.log` the
+  rest, `mutants_arc2c.log` the first build's 22 re-run on the final code): `edge_jitter_dropped`, `edge_jitter_const_zero`,
+  `edge_noise_one_lattice`, `edge_noise_constant`, `edge_noise_wavelength_tiny` (survived until the 8-60 km check was added,
+  then killed; also `_long`), `edge_jitter_huge`, `isle_km_long`, `engine_oo_stamp_kept`, `engine_oo_stamp_dropped_full_tier`,
+  `engine_stamp_collision_kept`, `engine_islands_counted`. The two survivors of the first build are the last two groups' guards.
+  Not guarded by any unit test: the fitted values themselves (`ARC_ISLE_BAND`, `ARC_CORE_BAND`, `ARC_ISLE_GAIN`, `ARC_SHELF_M`,
+  the edge constants' exact values): they are labelled judgement, guarded by the bars and the census here.
+
+### 9.7 Whole-land median, the wall fix (`harness/land_median_wall_fix.txt`)
+
+Median height of the land above the sea, metres, by build (the CB-4 tree, the wall fix alone, the first arc cores, the follow-up):
+
+| World | CB-4 | wall fix | first cores | follow-up |
+|---|---|---|---|---|
+| 800 km 123456 | 811 | 811 | 811 | 811 |
+| 800 km seed 1 | 797 | 895 | 930 | 934 |
+| 800 km seed 2 | 778 | 803 | 870 | 858 |
+| 800 km seed 3 | 514 | 589 | 588 | 588 |
+| 800 km seed 4 | 512 | 629 | 659 | 638 |
+| 1 600 km 31337 | 728 | 735 | 759 | 755 |
+| 1 600 km 4242 | 621 | 684 | 618 | 617 |
+| 1 600 km 71077345 | 848 | 851 | 841 | 841 |
+
+The wall fix (`belt::on_ground`: a core cell that a stamp alone sank is ground like the land beside it) raised the front tier's
+whole-land median by 25-117 m on seeds 1-4 and 1 600 km 4242 (seed 3 514 -> 589 m, seed 4 512 -> 629 m) because the core stood
+on a wall of un-levelled ground before; the full tier (123 456) and 71077345 hardly move. This is the intended consequence of the
+fix and not a regression: the wall was the bug (RESUME item 3). The 1 600 km 4242 median then falls back by 66 m with the first
+arcs (684 -> 618); the cause is not isolated here. 3 200 km and the planet have no front-tier cores, so no shift.
+
+### 9.8 Left
+
+The arc-centred x4 and x16 renderer frames; seed 8's B13a (-0.0095, CB-4's, section 9.2) and B13b on held-out seeds 8-10 (over
+15 %, CB-4's); a few round single-peak islets on the smallest islands (held-out seed 7); Kurils and Lesser Antilles checks
+against real arc land per km, which are recalled here, not sourced. CB-6's Rust follows in `belt.rs`.

@@ -1,0 +1,9 @@
+MUTANT edge_jitter_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 381 filtered out; finished in 0.90s
+    thread 'belt::tests::the_crest_gates_edge_is_rough_where_the_island_stands' (20732) panicked at crates\cartalith-terrain\src\belt.rs:2750:9: | the shore is as straight as the strip: widths {3, 4} over 75 rows
+MUTANT edge_jitter_const_zero: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 381 filtered out; finished in 0.02s
+    thread 'belt::tests::the_crest_gates_edge_is_rough_where_the_island_stands' (17748) panicked at crates\cartalith-terrain\src\belt.rs:2750:9: | the shore is as straight as the strip: widths {3, 4} over 75 rows
+Traceback (most recent call last):
+  File "C:\cw\arc2\cartalith-native\docs\evidence\causal-belts-arc-cores-2026-12-15\tools\mutants.py", line 71, in <module>
+    assert lf.count(a) == 1, (n, lf.count(a))
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('edge_noise_one_lattice', 2)

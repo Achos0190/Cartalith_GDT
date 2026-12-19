@@ -1,0 +1,21 @@
+region800 s1: cell 0.391 km; emerged cells 8779 (1340 km2); components >=8 km2: 2
+  area km2 p10/50/90 [161.0, 603.0, 1044.0] max 1154 | length km [17.0, 38.0, 59.0] max 64 | peak m [1434.0, 1723.0, 2013.0] max 2085 | total area 1205
+  nearest-neighbour spacing km p10/50/90 [102.0, 102.0, 102.0]
+region800 s2: cell 0.391 km; emerged cells 23644 (3608 km2); components >=8 km2: 7
+  area km2 p10/50/90 [13.0, 177.0, 1352.0] max 1533 | length km [12.0, 27.0, 100.0] max 111 | peak m [58.0, 1897.0, 2103.0] max 2177 | total area 3436
+  nearest-neighbour spacing km p10/50/90 [37.0, 69.0, 124.0]
+region800 s3: cell 0.391 km; emerged cells 6862 (1047 km2); components >=8 km2: 5
+  area km2 p10/50/90 [11.0, 39.0, 346.0] max 379 | length km [9.0, 16.0, 24.0] max 26 | peak m [34.0, 641.0, 1521.0] max 1713 | total area 738
+  nearest-neighbour spacing km p10/50/90 [127.0, 171.0, 248.0]
+region800 s4: cell 0.391 km; emerged cells 21124 (3223 km2); components >=8 km2: 5
+  area km2 p10/50/90 [37.0, 375.0, 1340.0] max 1756 | length km [9.0, 26.0, 68.0] max 92 | peak m [516.0, 1637.0, 2097.0] max 2216 | total area 2935
+  nearest-neighbour spacing km p10/50/90 [24.0, 169.0, 269.0]
+region1600 s71077345: cell 0.781 km; emerged cells 10184 (6216 km2); components >=8 km2: 19
+  area km2 p10/50/90 [9.0, 40.0, 757.0] max 2617 | length km [6.0, 14.0, 62.0] max 153 | peak m [13.0, 498.0, 2701.0] max 5151 | total area 5681
+  nearest-neighbour spacing km p10/50/90 [16.0, 39.0, 220.0]
+region1600 s31337: cell 0.781 km; emerged cells 12480 (7617 km2); components >=8 km2: 32
+  area km2 p10/50/90 [10.0, 34.0, 579.0] max 1169 | length km [6.0, 14.0, 40.0] max 57 | peak m [9.0, 255.0, 2098.0] max 6092 | total area 6728
+  nearest-neighbour spacing km p10/50/90 [11.0, 44.0, 105.0]
+region1600 s4242: cell 0.781 km; emerged cells 9523 (5812 km2); components >=8 km2: 26
+  area km2 p10/50/90 [10.0, 16.0, 644.0] max 1733 | length km [6.0, 10.0, 40.0] max 119 | peak m [6.0, 125.0, 2024.0] max 2547 | total area 5175
+  nearest-neighbour spacing km p10/50/90 [8.0, 51.0, 93.0]

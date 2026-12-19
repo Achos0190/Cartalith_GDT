@@ -1734,19 +1734,26 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 
 - **What.** Under `tect.belt_causal` (hidden by default, offered since Ruling KV, still off) a front-tier window (Ruling KF's
-  gate shut) draws ocean-ocean margins (`btype::ARC_OO`) as arcs and stands volcanic islands on an arc shelf 600 m under the
-  coast (`belt::Arcs`, `arc_field`, `join_envelope`): an island noise of 45 km wavelength, gated to the arc's crest by a Gaussian
-  of the core mask (`ARC_EDGE_KM`), so islands stand where the noise is high, straits where low, no forearc rises and no fold
-  stripes ride them. The old `ARC_OO` polyline stamps are dropped from `S0` there (a realism choice, Ruling KR (c)). The
-  cells the arc raised out of the sea are left out of the sea-level solve (`belt::arc_islands`, `world_sea_level_without`):
-  counting them put the coast 100 m up and B13b at -32..-45 % (the first build, 2026-12-15). Also the wall fix:
-  `belt::on_ground` reads a core cell that a stamp alone sank as ground (3 200 km 12345's median 736 m step is gone).
-- **Verified** (`cartalith-native/docs/evidence/causal-belts-arc-cores-2026-12-15/README.md`): B13b on 800 km seeds 1-4 and 1 600 km
-  71077345 within the bar or no worse than CB-4's (seed 1 -16.1 %, CB-4's own -17.0 %); 3 200 km and the planet bit-identical to
-  the wall-fix-only build; switch-off `coast_detail` digests 18/18 equal to CB-4's; sheets opened; island census; mutants (22 killed, 2 expected survivors, README 6); `par_test.py` on the rebased tree: 7 474 passed, 0 failed.
-- **Not within CB-4's bars:** B13a on 800 km seed 4 (+0.0104) and 1 600 km 31337 (+0.0058): the islands are land on top of the
-  archetype's share, by design. Arcs on a straight margin are straight-edged bands of even width. Not pushed: the Opus check
-  comes first.
+  gate shut) draws ocean-ocean margins (`btype::ARC_OO`) as arcs and stands volcanic islands on an arc shelf 650 m under the
+  coast (`belt::Arcs`, `arc_field`, `join_envelope`): an island noise of 30 km wavelength, gated to the arc's crest by a Gaussian
+  of the core mask (`ARC_EDGE_KM`) whose edge a 20 km value noise moves (`arc_edge_noise`, `ARC_EDGE_JITTER`), so islands stand
+  where the noise is high, straits where low, shores are ragged, no forearc rises and no fold stripes ride them. The old
+  `ARC_OO` polyline stamps are dropped from `S0` there (`engine`'s `belt_replaces_stamp`; a realism choice, Ruling KR (c), backed by a
+  render). The cells the arc raised out of the sea are left out of the sea-level solve (`belt::arc_islands`,
+  `world_sea_level_without`): counting them put the coast 100 m up and B13b at -32..-45 % (the first build, 2026-12-15). Also the
+  wall fix: `belt::on_ground` reads a core cell that a stamp alone sank as ground (3 200 km 12345's median 736 m step is gone).
+- **Follow-up, built 2026-12-19, awaiting the Opus check** (`cartalith-native/docs/evidence/causal-belts-arc-cores-2026-12-15/README.md`
+  section 9): constants `ARC_ISLE_KM` 45 to 30, `ARC_ISLE_BAND` (0.52, 0.72), `ARC_ISLE_GAIN` high end 2.0, `ARC_CORE_BAND`
+  (0.72, 0.92), `ARC_SHELF_M` 650, new `ARC_EDGE_NOISE_KM` 20 and `ARC_EDGE_JITTER` 0.35. Island land per km of arc on the harness
+  worlds 4-9 km^2 against 3-17 (the Aleutians about 10); **B13a within 0.005 on every harness world** (largest +0.0040, was
+  +0.0104 and +0.0058 on 800 km seed 4 and 1 600 km 31337); B13b within 15 % wherever it was (seed 1 -15.7 %, CB-4's own
+  -17.0 %). Held-out 800 km seeds 5-10 are in the README: seed 8's B13a -0.0095 is CB-4's own (-0.0107 with no islands).
+  3 200 km and the planet and 800 km 123 456 bit-identical; switch-off `coast_detail` digests 18/18. Sheets opened; whole-land
+  median shift from the wall fix on 800 km seeds 1-4 (+25 to +117 m; seed 3 514 to 589 m) is tabulated there. The two mutants that survived the
+  first build (`engine_oo_stamp_kept`, `engine_islands_counted`) have guards. One existing test's measurement changed:
+  `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach` reads the land share over the cells that are not island arcs'
+  (B13a on that world reads +0.0064 with the islands, by design).
+- **Not within CB-4's bars:** arc-centred x4/x16 renderer frames not made; a few round single-peak islets on the smallest islands.
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

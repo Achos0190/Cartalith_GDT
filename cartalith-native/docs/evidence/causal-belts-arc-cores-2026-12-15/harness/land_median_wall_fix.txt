@@ -1,0 +1,9 @@
+Whole-land median height above the sea level (m), c0 arm, per build: CB-4 tree | wall fix only | first arc cores | arc follow-up
+region800 s123456:    811 |    811 |    811 |    811
+region800 s1:    797 |    895 |    930 |    934
+region800 s2:    778 |    803 |    870 |    858
+region800 s3:    514 |    589 |    588 |    588
+region800 s4:    512 |    629 |    659 |    638
+region1600 s31337:    728 |    735 |    759 |    755
+region1600 s4242:    621 |    684 |    618 |    617
+region1600 s71077345:    848 |    851 |    841 |    841

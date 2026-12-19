@@ -19,6 +19,10 @@ CREST = T("only_the_arc_crest_grows_an_edifice")
 COREARC = T("the_core_rule_does_not_run_on_an_arc")
 ISLES = T("the_islands_are_the_arc_cells_raised_over_the_coast")
 POOL = G("island_cells_are_left_out_of_the_sea_level_solve")
+EDGE = T("the_crest_gates_edge_is_rough_where_the_island_stands")
+EDGEN = T("the_edge_noise_is_in_planet_km_and_varies")
+STAMP = G("a_belt_takes_the_island_arc_stamp_off_at_the_front_tier_only")
+LAND = G("the_island_cells_stand_over_the_land_share_in_the_generated_world")
 M = {
  "arcs_every_tier": (B, "    let arcs = inp.causal.is_some_and(|c| c.front);\n    let mut oc_at", "    let arcs = inp.causal.is_some();\n    let mut oc_at", ONLY),
  "collision_arcs": (B, "zones[i] == zone::NONE || f64::from(oc_at[i]) <= ARC_OC_MIN ||", "zones[i] == zone::NONE || false ||", ONLY),
@@ -35,17 +39,26 @@ M = {
  "ground_not_core_only": (B, "f64::from(h0) >= coast || (z == zone::CORE && f64::from(under) >= coast)", "f64::from(h0) >= coast || f64::from(under) >= coast", WALL),
  "ground_core_any_depth": (B, "f64::from(h0) >= coast || (z == zone::CORE && f64::from(under) >= coast)", "f64::from(h0) >= coast || z == zone::CORE", WALL),
  "ground_not_wall_fixed": (B, "f64::from(h0) >= coast || (z == zone::CORE && f64::from(under) >= coast)", "f64::from(h0) >= coast", WALL),
- "crest_gate_dropped": (B, "(n - ARC_ISLE_GAIN.0) * smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, f64::from(crest[i]));", "(n - ARC_ISLE_GAIN.0) * 1.0;", CREST),
+ "crest_gate_dropped": (B, "(n - ARC_ISLE_GAIN.0) * smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, g);", "(n - ARC_ISLE_GAIN.0) * 1.0;", CREST),
  "core_rule_on_arc": (B, "if z == zone::CORE && v > c0 && !on_arc {", "if z == zone::CORE && v > c0 {", COREARC),
  "isles_sea_dropped": (B, ".map(|i| sea[i] && arc.top_m.get(i)", ".map(|i| arc.top_m.get(i)", ISLES),
  "isles_weight_dropped": (B, " && arc.weight[i] > 0.0 && f64::from(field[i]) > c0)", " && f64::from(field[i]) > c0)", ISLES),
  "isles_over_coast_dropped": (B, " && arc.weight[i] > 0.0 && f64::from(field[i]) > c0)", " && arc.weight[i] > 0.0)", ISLES),
  "isles_not_arc": (B, "arc.top_m.get(i).is_some_and(|t| t.is_finite()) && arc.weight[i] > 0.0", "arc.weight[i] > -1.0", ISLES),
  "pool_keeps_islands": (E, ".filter(|&(_, &k)| !k).map(|(&v, _)| v).collect();", ".map(|(&v, _)| v).collect();", POOL),
- "engine_islands_counted": (E, ".filter(|m| m.iter().any(|&k| k));\n    let causal_sea", ".filter(|_| false);\n    let causal_sea", CHAIN),
- # Expected to survive every test: no unit test reads the stamps left in `S0` (`engine_oo_stamp_kept`; the sheets are its guard) and the
- # tiny test window cannot tell a solve that counts its 90 island cells (`engine_islands_counted`; B13b on the harness worlds is its guard).
- "engine_oo_stamp_kept": (E, "                    && !(front && pl.kind == cartalith_terrain::btype::ARC_OO)\n", "", CHAIN),
+ "engine_islands_counted": (E, ".filter(|m| m.iter().any(|&k| k));\n    let causal_sea", ".filter(|_| false);\n    let causal_sea", LAND),
+ # The follow-up (shore roughness, CB-4b Ruling KR (c)); the two mutants that survived the first build now have guards (STAMP, LAND).
+ "edge_jitter_dropped": (B, "ARC_EDGE_JITTER * (2.0 * arc_edge_noise(xk, yk, inp.seed) - 1.0)", "0.0", EDGE),
+ "edge_jitter_const_zero": (B, "pub const ARC_EDGE_JITTER: f64 = 0.35;", "pub const ARC_EDGE_JITTER: f64 = 0.0;", EDGE),
+ "edge_noise_one_lattice": (B, "vnoise(xk / fine, yk / fine, s ^ 0x2b)", "vnoise(xk / ARC_EDGE_NOISE_KM, yk / ARC_EDGE_NOISE_KM, s)", EDGEN),
+ "edge_noise_constant": (B, "(2.0 * vnoise(xk / ARC_EDGE_NOISE_KM, yk / ARC_EDGE_NOISE_KM, s) + ", "(2.0 * 0.5 + ", EDGEN),
+ "edge_noise_wavelength_tiny": (B, "pub const ARC_EDGE_NOISE_KM: f64 = 20.0;", "pub const ARC_EDGE_NOISE_KM: f64 = 0.5;", EDGEN),
+ "edge_noise_wavelength_long": (B, "pub const ARC_EDGE_NOISE_KM: f64 = 20.0;", "pub const ARC_EDGE_NOISE_KM: f64 = 400.0;", EDGEN),
+ "edge_jitter_huge": (B, "pub const ARC_EDGE_JITTER: f64 = 0.35;", "pub const ARC_EDGE_JITTER: f64 = 5.0;", CREST),
+ "isle_km_long": (B, "pub const ARC_ISLE_KM: f64 = 30.0;", "pub const ARC_ISLE_KM: f64 = 300.0;", NOISE),
+ "engine_oo_stamp_kept": (E, " || (front && kind == cartalith_terrain::btype::ARC_OO)\n}", "\n}", STAMP),
+ "engine_oo_stamp_dropped_full_tier": (E, "(front && kind == cartalith_terrain::btype::ARC_OO)", "kind == cartalith_terrain::btype::ARC_OO", STAMP),
+ "engine_stamp_collision_kept": (E, "kind == cartalith_terrain::btype::COLLISION || ", "", STAMP),
 }
 names = sys.argv[1:] or list(M)
 env = dict(os.environ, CARGO_TARGET_DIR=os.environ.get("CARGO_TARGET_DIR", "C:/cw/arc_target"))

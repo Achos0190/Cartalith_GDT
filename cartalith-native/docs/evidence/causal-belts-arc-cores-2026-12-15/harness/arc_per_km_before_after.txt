@@ -1,0 +1,16 @@
+== C:/cw/arc_out/fin_f
+  800 s1         b13a +0.0034 emerged   1972 km2 isl  3 max  1396 med  460 L  319 km    6.2 km2/km
+  800 s2         b13a -0.0006 emerged   1281 km2 isl  3 max  1027 med   16 L  459 km    2.8 km2/km
+  800 s3         b13a -0.0028 emerged   1034 km2 isl  4 max   379 med  168 L  172 km    6.0 km2/km
+  800 s4         b13a +0.0104 emerged   6924 km2 isl 10 max  3832 med   14 L  413 km   16.8 km2/km
+ 1600 s31337     b13a +0.0058 emerged  17126 km2 isl 18 max  9219 med   29 L 1201 km   14.3 km2/km
+ 1600 s4242      b13a +0.0023 emerged   7206 km2 isl 20 max  3679 med   13 L  852 km    8.5 km2/km
+ 1600 s71077345  b13a +0.0019 emerged   5306 km2 isl 18 max  1995 med   44 L  910 km    5.8 km2/km
+== C:/cw/arc2_out/fin2_f
+  800 s1         b13a +0.0022 emerged   1340 km2 isl  2 max  1154 med  603 L  319 km    4.2 km2/km
+  800 s2         b13a +0.0040 emerged   3608 km2 isl  7 max  1533 med  177 L  459 km    7.9 km2/km
+  800 s3         b13a -0.0027 emerged   1047 km2 isl  5 max   379 med   39 L  172 km    6.1 km2/km
+  800 s4         b13a +0.0038 emerged   3223 km2 isl  5 max  1756 med  375 L  413 km    7.8 km2/km
+ 1600 s31337     b13a +0.0015 emerged   7617 km2 isl 32 max  1169 med   34 L 1201 km    6.3 km2/km
+ 1600 s4242      b13a +0.0016 emerged   5812 km2 isl 26 max  1733 med   16 L  852 km    6.8 km2/km
+ 1600 s71077345  b13a +0.0023 emerged   6216 km2 isl 19 max  2617 med   40 L  910 km    6.8 km2/km

@@ -948,17 +948,22 @@ abyssal floor is exaggerated); 9-22 % of core cells emerged; (b) where the bound
 ocean-ocean (`btype::ARC_OO`, the true island arc, e.g. the Aleutians) `margins()` drew nothing, the crest plunged to
 zero over a section width and `ground_under` wiped the old stamp. The fix, front tier only: draw `ARC_OO` margins as arcs
 (and drop their old stamps in `S0`, so the old ridge and the new arc are not both drawn: a realism choice, Ruling KR
-(c)); carry per cell an `Arcs` field (an edifice measured from a shelf `ARC_SHELF_M` = 600 m under the coast, not from the
+(c), backed by a render in the evidence README section 9.5); carry per cell an `Arcs` field (an edifice measured from a shelf `ARC_SHELF_M` = 650 m under the coast, not from the
 abyssal floor; the fold-free `E`, so no washboard rides the islands); multiply it by an island noise (`arc_isle_noise`,
-wavelength `ARC_ISLE_KM` = 45 km) gated to the arc's crest (a Gaussian of `ARC_EDGE_KM` over the core mask), so islands
+wavelength `ARC_ISLE_KM` = 30 km after the follow-up, 45 km in the first build) gated to the arc's crest (a Gaussian of `ARC_EDGE_KM` over the core mask), so islands
 stand where the noise is high and straits stay where it is low, and no forearc rises; and leave the cells the arc raised
 out of the sea-level pool (`belt::arc_islands`), so the plains' coast is the one the map would have without them. The
-cost is stated in the evidence README: the islands are land in addition to the archetype's share (B13a +0.002 to +0.010 at
-the front tier, 800 km seed 4 and 1 600 km 31337 over the 0.005 bar), and the first build's finding that counting them
-raised the sea level 100 m and took B13b to -32..-45 % is why. Spacing and area are checked against the Alaska Peninsula
-(volcanoes about 50 km apart) and the Aleutians (about 10 km^2 of land per km of arc; sources and what was not re-checked
-in the README). Full tier, planet, collision margins: unchanged. Open: the arcs are straight-edged bands where the arc is
-straight (800 km seed 4), and a gap is only a strait where the noise puts one.
+cost is stated in the evidence README: the islands are land in addition to the archetype's share, and the first build's finding
+that counting them in the sea-level solve raised the sea level 100 m and took B13b to -32..-45 % is why they are left out of it.
+**Follow-up, 2026-12-19 (Ruling KR (c)):** the first build's islands were up to twice the Aleutians' land per km of arc (16.8
+and 14.3 km^2 per km on 800 km seed 4 and 1 600 km 31337 against about 10; B13a +0.0104 and +0.0058). A finer along-arc island
+noise (30 km), narrower crest gating, a slightly lower cone and a deeper shelf bring the harness worlds to 4-9 km^2 per km, B13a
+within 0.005 on all of them (largest +0.0040) and B13b within the bar wherever it was (seed 1's -15.7 % is CB-4's own); a value
+noise of 20 km moves the crest gate's edge so shores are ragged and islands unequal (seed 4's two straight bars of 130 and
+155 km are now five islands, the largest 1 756 km^2; seed 2 a chain of four or five). Full tier, planet, collision margins:
+unchanged, bit-identical; 800 km held-out seeds 5-10 are in the README (seed 8's B13a of -0.0095 is CB-4's own: -0.0107 with
+no islands). The wall fix raised the front tier's whole-land median by 25-117 m on 800 km seeds 1-4 (seed 3 514 to 589 m). Open:
+the arc-centred x4 and x16 renderer frames; a few single-peak round islets on the smallest islands.
 
 ### 11.4 Belt ends, coasts and the planet envelope
 

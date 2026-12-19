@@ -241,35 +241,43 @@ const CULMINATION_SALT: i32 = 0x2c1b;
 /// Forum, "Volcano spacing", citing ten Brink 1991, *Geology* 19:397-400, whose abstract says arc spacing is "fairly
 /// uniform"; the 50 km is the Forum's, not the abstract's). Islands are fewer than centres: where the noise is high
 /// enough for the edifice to clear the sea ([`ARC_ISLE_BAND`]) an island stands about one wavelength long, with about one
-/// wavelength of strait to the next. Labelled judgement at 45 km, checked on the sheets and in
+/// wavelength of strait to the next. Labelled judgement at 30 km (45 km in the first build; its islands were 130-155 km bars and
+/// one world's land per km of arc ran 2-17 against the Aleutians' 10, README section 9: a finer along-arc noise averages over
+/// more islands, so the worlds' land per km of arc is within 4-9), checked on the sheets and in
 /// `causal-belts-arc-cores-2026-12-15/` against the Aleutians (about 17 700 km^2 of land along some 1 800 km of arc, Wikipedia,
 /// Britannica: 10 km^2 per km of arc; Unimak 4 070 km^2 and Unalaska 2 720 km^2, Wikipedia; Amchitka Pass 80 km wide, 76 to
 /// 1 800 m deep, Wikipedia, citing Zimmermann & Prescott 2021, *Fish. Oceanogr.*).
-pub const ARC_ISLE_KM: f64 = 45.0;
+pub const ARC_ISLE_KM: f64 = 30.0;
 /// The value-noise band (smoothstep) over which an arc's volcanic edifice grows from [`ARC_ISLE_GAIN`]'s low end to its
 /// high end, so a strait deepens and an island rises over a few km, not as a step. Labelled judgement, fitted on 800 km
 /// seeds 1, 2 and 4 and 1 600 km 71077345 so the islands' area stays under the land share's budget (README): the first
-/// build's (0.45, 0.75) left 0-5 islets, (0.35, 0.60) stood 25 000-58 000 cells over the coast, this one 8 000-45 000.
-pub const ARC_ISLE_BAND: (f64, f64) = (0.45, 0.65);
+/// build's (0.45, 0.75) left 0-5 islets, (0.35, 0.60) stood 25 000-58 000 cells over the coast, (0.45, 0.65) 8 000-45 000; the
+/// follow-up's (0.52, 0.72) with [`ARC_ISLE_KM`] 30 km, [`ARC_ISLE_GAIN`] and [`ARC_CORE_BAND`] below puts the worlds' islands
+/// at 4-9 km^2 of land per km of arc (README section 9).
+pub const ARC_ISLE_BAND: (f64, f64) = (0.52, 0.72);
 /// The edifice's height over the fold-free envelope `E`, as a multiple of it, where the noise is low (a drowned ridge
 /// between two islands) and where it is high. The envelope is the arc's mean crest (0.57 of the summit, 1 140 m at the
-/// front tier), so the peaks stand above it. Labelled judgement: 2.2 puts the highest islands near 2.5 km (the sheets'
-/// peaks read 0.8-2.8 km; Aleutian cones stand 1-2.9 km, recalled, not re-checked).
-pub const ARC_ISLE_GAIN: (f64, f64) = (0.25, 2.2);
+/// front tier), so the peaks stand above it. Labelled judgement: 2.0 puts the highest islands near 2.3 km (the sheets'
+/// peaks read 0.8-2.8 km; Aleutian cones stand 1-2.9 km, recalled, not re-checked). Lowered from 2.2 in the follow-up with
+/// the island area, a lower cone has a narrower footprint over the same shelf.
+pub const ARC_ISLE_GAIN: (f64, f64) = (0.25, 2.0);
 /// **How far in from the core's edge an island stands**: the arc's crest (zone `CORE`) mask is blurred with a Gaussian of
 /// this sigma, km, and the island noise takes over from the drowned ridge where the blurred share runs over
 /// [`ARC_CORE_BAND`]. A mask edge reads 0.5, so a 40 km core (the front tier's narrowest) carries islands over its inner
-/// 16-32 km (full inside 16 km, none past 32: my arithmetic from the Gaussian) and a cone-like cross-section, not a slab with the zone's straight edges (the first two builds: a zone test
+/// part only (the first build's band put them over 16-32 km of it, my arithmetic from the Gaussian; the follow-up's narrower
+/// [`ARC_CORE_BAND`] and its edge noise ([`ARC_EDGE_JITTER`]) move that edge by a few km, measured on the sheets, README section 9) and a cone-like cross-section, not a slab with the zone's straight edges (the first two builds: a zone test
 /// drew rectangles, an envelope test raised 38 000 forearc cells, which ramp up to the crest over 120+ km). Labelled
 /// judgement, checked on the island census (README) against the Aleutians' 10 km^2 of land per km of arc.
 pub const ARC_EDGE_KM: f64 = 10.0;
-/// The blurred crest share over which the island noise takes over (smoothstep from the first value to the second).
-pub const ARC_CORE_BAND: (f64, f64) = (0.65, 0.88);
+/// The blurred crest share over which the island noise takes over (smoothstep from the first value to the second); the
+/// follow-up moved it from (0.65, 0.88) to narrow the islands (an island stands over the crest's inner part). Labelled
+/// judgement, fitted with [`ARC_ISLE_BAND`] (README section 9).
+pub const ARC_CORE_BAND: (f64, f64) = (0.72, 0.92);
 /// The depth of the arc shelf's top under the sea, metres: arc crust is thickened (20-35 km against 7 km of ocean
 /// crust, recalled), so a volcanic ridge stands on a shelf far above the abyssal plain, and the passes between islands
-/// run 76-1 800 m deep at Amchitka Pass (Wikipedia, above). Labelled judgement at 600 m, inside that range. It is measured from the sea, not from
+/// run 76-1 800 m deep at Amchitka Pass (Wikipedia, above). Labelled judgement at 650 m (600 in the first build), inside that range. It is measured from the sea, not from
 /// the floor `under` reads: the port's abyssal floor under an arc is 6-13 km down in the field's metres (the cause, README).
-pub const ARC_SHELF_M: f64 = 600.0;
+pub const ARC_SHELF_M: f64 = 650.0;
 /// The envelope height, metres, at which the shelf has risen to its full height under the arc (smoothstep from 0): the
 /// shelf follows the arc's own cross-section and fades out with the crest at the arc's ends. Labelled judgement: the
 /// front tier's mean crest (`SUMMIT_CREST_SHARE` of `PEAK_BASE_M`, 1 140 m).
@@ -279,6 +287,19 @@ pub const ARC_SHELF_REF_M: f64 = 1000.0;
 pub const ARC_OC_MIN: f64 = 0.5;
 /// Seed salt of the island noise. An arbitrary constant.
 const ARC_ISLE_SALT: i32 = 0x51de;
+/// **The wavelength of the noise that roughens an island's shore**, planet km (CB-4b follow-up): the first octave of
+/// [`arc_edge_noise`], a second 2.6 times finer on top. The first build's shores were the Gaussian-blurred zone mask's
+/// straight iso-lines, so seed 4's islands were even-width bars with rounded ends (the verifier, 2026-12-19). Real arc
+/// islands have bays and capes a few to a few tens of km across (Unalaska, Unimak, the Kuril islands; recalled, not
+/// measured). Labelled judgement fitted on the sheets: 12 km gave hooks and lagoons, 28 km smooth ovals, 20 km bays and
+/// capes (README section 9).
+pub const ARC_EDGE_NOISE_KM: f64 = 20.0;
+/// **How far the edge noise moves the crest gate**, in the blurred crest share ([`ARC_CORE_BAND`]'s units; the share falls
+/// from 1 to 0 over about 30 km across the crest's edge, so 0.35 is a few km of shore either way). Labelled judgement
+/// fitted on the sheets: 0.15 changed nothing visible, 0.5 tore the shore into hooks (README section 9).
+pub const ARC_EDGE_JITTER: f64 = 0.35;
+/// Seed salt of the edge noise. An arbitrary constant.
+const ARC_EDGE_SALT: i32 = 0x2e7a;
 
 /// **What the causal envelope reads beyond BR-2's inputs** (CB-2, `tect.belt_causal`; owner Rulings KK and KM). With it,
 /// each margin's crest is its own (no map-wide normalisation), lowered to fit [`SECTION_MAX_KM`] and a third of its
@@ -1258,6 +1279,16 @@ fn arc_isle_factor(noise: f64) -> f64 {
     ARC_ISLE_GAIN.0 + (ARC_ISLE_GAIN.1 - ARC_ISLE_GAIN.0) * smoothstep(ARC_ISLE_BAND.0, ARC_ISLE_BAND.1, noise)
 }
 
+/// **The crest gate's edge noise at planet km `(xk, yk)`** (CB-4b follow-up), in `[0, 1]`: bilinear value noise of
+/// wavelength [`ARC_EDGE_NOISE_KM`] beaten with one 2.6 times finer, read in planet km so one place has one value in every
+/// window (bar CB-C4). It moves the gate's edge ([`ARC_EDGE_JITTER`]) so an island's shore is not the blurred zone mask's
+/// straight line. Must never read outside `[0, 1]` (the jitter is bounded by it).
+fn arc_edge_noise(xk: f64, yk: f64, seed: i32) -> f64 {
+    let s = seed ^ ARC_EDGE_SALT;
+    let fine = ARC_EDGE_NOISE_KM / 2.6;
+    (2.0 * vnoise(xk / ARC_EDGE_NOISE_KM, yk / ARC_EDGE_NOISE_KM, s) + vnoise(xk / fine, yk / fine, s ^ 0x2b)) / 3.0
+}
+
 /// **[`Belt::arc`]**: for each cell the belt drew whose margin section is mostly ocean-continent ([`ARC_OC_MIN`]), the
 /// edifice's top and the shelf weight ([`Arcs`]), from the envelope **without its folds** (`uplift` over `t_scale` less
 /// `folds`, metres): a fold train is a thrust belt's, and on a volcanic arc it ran washboard stripes across the sea and
@@ -1274,7 +1305,9 @@ fn arc_field(zones: &[u8], oc_at: &[f32], uplift: &[f32], folds: &[f32], t_scale
         // Only the arc's crest grows an edifice (`ARC_EDGE_KM` says how far in): the forearc and the back slope stay a
         // shelf, so no forearc rises out of the sea (the first build raised 17 500 of them at 800 km, and the sea level).
         let n = arc_isle_factor(arc_isle_noise(xk, yk, inp.seed));
-        let a = ARC_ISLE_GAIN.0 + (n - ARC_ISLE_GAIN.0) * smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, f64::from(crest[i]));
+        // The gate's edge is jittered by a finer noise (`ARC_EDGE_JITTER`): ragged shores, unequal widths, pinched straits.
+        let g = f64::from(crest[i]) + ARC_EDGE_JITTER * (2.0 * arc_edge_noise(xk, yk, inp.seed) - 1.0);
+        let a = ARC_ISLE_GAIN.0 + (n - ARC_ISLE_GAIN.0) * smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, g);
         ((e * a - ARC_SHELF_M) as f32, smoothstep(0.5 * ARC_SHELF_REF_M, ARC_SHELF_REF_M, e) as f32)
     };
     let (top_m, weight) = (0..zones.len()).into_par_iter().map(cell).unzip();
@@ -2637,9 +2670,9 @@ mod tests {
     /// and the edge of the core stay a drowned shelf whatever the envelope and the island noise say (800 km 2026-12-18:
     /// 17 500 forearc cells rose over the coast and took the sea level with them; an envelope test raised 38 000). [`arc_field`]
     /// on a 60 x 60 window (10 km cells) at `E` 3 000 m: all `CORE`, the islands stand (some `top_m` over 2 000 m: the noise
-    /// varies the edifice up to 2.2 times `E`); all `FOREARC`, every `top_m` is `E` times the gain's low end less the shelf,
-    /// 3 000 x 0.25 - 600 = 150 m; and in a `CORE` strip two cells wide (20 km, the blurred share under [`ARC_CORE_BAND`]
-    /// at its middle) the same 150 m. MUTATION: `smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, f64::from(crest[i]))` as `1.0`
+    /// varies the edifice up to 2.0 times `E`); all `FOREARC`, every `top_m` is `E` times the gain's low end less the shelf,
+    /// 3 000 x 0.25 - 650 = 100 m; and in a `CORE` strip two cells wide (20 km, the blurred share under [`ARC_CORE_BAND`]
+    /// at its middle) the same 100 m. MUTATION: `smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, f64::from(crest[i]))` as `1.0`
     /// in `arc_field`.
     #[test]
     fn only_the_arc_crest_grows_an_edifice() {
@@ -2667,10 +2700,80 @@ mod tests {
         let top = |z: &[u8]| arc_field(z, &oc, &up, &[], t_scale, &inp).top_m;
         let high = top(&vec![zone::CORE; gw * gh]);
         assert!(high.iter().any(|&t| t > 2000.0), "the crest's islands stand high: {:?}", high.iter().copied().fold(f32::MIN, f32::max));
-        let shelf_only = |t: &[f32], what: &str| assert!(t.iter().all(|&v| (v - 150.0).abs() < 0.5), "{what}: {:?}", t.iter().copied().fold(f32::MIN, f32::max));
+        let shelf_only = |t: &[f32], what: &str| assert!(t.iter().all(|&v| (v - 100.0).abs() < 0.5), "{what}: {:?}", t.iter().copied().fold(f32::MIN, f32::max));
         shelf_only(&top(&vec![zone::FOREARC; gw * gh]), "a forearc");
         let strip: Vec<u8> = (0..gw * gh).map(|i| if (29..31).contains(&(i % gw)) { zone::CORE } else { zone::FOREARC }).collect();
         shelf_only(&top(&strip), "a strip two cells wide");
+    }
+
+    /// Protects: the crest gate's edge is rough (CB-4b follow-up; the first build's islands were even-width bars with rounded
+    /// ends). [`arc_field`] on a straight `CORE` strip eight cells wide and 800 long (5 km cells), `E` 1 140 m everywhere, so the
+    /// gate's share along the strip is the same on every row and only the island noise and the edge noise vary: on the rows
+    /// where the island noise is above its band ([`ARC_ISLE_BAND`]), the edifice stands in full, so the width of the cells
+    /// over the sea (`top_m` over 0) is the gate's alone. At least 30 such rows, and their widths take at least four
+    /// different values (with no jitter they are one value, the strip's). MUTATION: `ARC_EDGE_JITTER * (2.0 *
+    /// arc_edge_noise(xk, yk, inp.seed) - 1.0)` as `0.0` in `arc_field`.
+    #[test]
+    fn the_crest_gates_edge_is_rough_where_the_island_stands() {
+        let (gw, gh, t_scale) = (40usize, 800usize, 0.01f64);
+        let oc = vec![1.0f32; gw * gh];
+        let up = vec![(1140.0 * t_scale) as f32; gw * gh];
+        let inp = BeltInputs {
+            gw,
+            gh,
+            world: false,
+            frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 5.0 },
+            seed: 12345,
+            plate_id: &[],
+            plates: &[],
+            vel: 2.0,
+            cm_per_unit: 2.0,
+            crust: &[],
+            boundary_type: &[],
+            stress: &[],
+            peak_m: 6000.0,
+            trench_k: 1.0,
+            folds: true,
+            causal: None,
+        };
+        let zones: Vec<u8> = (0..gw * gh).map(|i| if (16..24).contains(&(i % gw)) { zone::CORE } else { zone::FOREARC }).collect();
+        let top = arc_field(&zones, &oc, &up, &[], t_scale, &inp).top_m;
+        let mut widths = std::collections::BTreeSet::new();
+        let mut rows = 0;
+        for y in 0..gh {
+            let (xk, yk) = inp.frame.km(20, y);
+            if arc_isle_noise(xk, yk, inp.seed) > ARC_ISLE_BAND.1 {
+                rows += 1;
+                widths.insert((0..gw).filter(|&x| top[y * gw + x] > 0.0).count());
+            }
+        }
+        assert!(rows >= 30, "rows with an island standing: {rows}");
+        assert!(widths.len() >= 4, "the shore is as straight as the strip: widths {widths:?} over {rows} rows");
+    }
+
+    /// Protects: the edge noise is a pure function of planet km and the seed (one place, one value in every window, bar
+    /// CB-C4), stays in `[0, 1]`, varies (over a 3 000 km strip it spans under 0.3 and over 0.7), and is not its first
+    /// lattice alone (a third of the samples differ from it by over 0.02). MUTATIONS: the second lattice read as the first
+    /// (the finer octave sampled at the first's wavelength and salt); the noise
+    /// replaced by a constant (the first octave's weight on a fixed 0.5); `ARC_EDGE_NOISE_KM` 20 km as 0.5 km (the stretches
+    /// above the median run about 1 km).
+    #[test]
+    fn the_edge_noise_is_in_planet_km_and_varies() {
+        let n: Vec<f64> = (0..6_000).map(|i| arc_edge_noise(7_000.0 + f64::from(i) * 0.5, 3_000.0, 99)).collect();
+        assert_eq!(n[17], arc_edge_noise(7_000.0 + 17.0 * 0.5, 3_000.0, 99));
+        assert!(n.iter().all(|v| (0.0..=1.0).contains(v)));
+        let first = |i: usize| vnoise((7_000.0 + i as f64 * 0.5) / ARC_EDGE_NOISE_KM, 3_000.0 / ARC_EDGE_NOISE_KM, 99 ^ ARC_EDGE_SALT);
+        assert!((0..n.len()).filter(|&i| (n[i] - first(i)).abs() > 0.02).count() > n.len() / 3, "the finer lattice does nothing");
+        let (lo, hi) = (n.iter().copied().fold(1.0, f64::min), n.iter().copied().fold(0.0, f64::max));
+        assert!(lo < 0.3 && hi > 0.7, "range {lo}..{hi}");
+        // The shore's bays and capes are a few to a few tens of km (`ARC_EDGE_NOISE_KM`): the stretches above the median run
+        // 8-60 km on average (30.6 km measured, 2026-12-19), not the sub-km speckle of a tiny wavelength or the smooth ovals of a long one.
+        let mut sorted = n.clone();
+        sorted.sort_by(f64::total_cmp);
+        let med = sorted[sorted.len() / 2];
+        let starts = n.windows(2).filter(|w| w[0] <= med && w[1] > med).count().max(1);
+        let mean_run_km = n.iter().filter(|&&v| v > med).count() as f64 * 0.5 / starts as f64;
+        assert!((8.0..60.0).contains(&mean_run_km), "stretches above the median run {mean_run_km} km on average");
     }
 
     /// Protects: CB-4's rule that a core under `S0`'s sea emerges where its crest carries it over the coast does not run
