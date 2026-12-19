@@ -3100,7 +3100,7 @@ Asked the open owner questions before the refactor, the owner answered:
 Shown that real mountain flanks without folds (Peru's Pacific side, the Sierra Nevada's west side, central Chile) also drain as parallel rivers, one big river every 41-56 km, and that no real flank passed CB-R2 as written (`cartalith-native/docs/evidence/causal-belts-cb6-flanks-2026-12-19/`), the owner chose:
 
 - **(a) A comb is drainage denser than real flanks.** Parallel rivers pass when they are no closer together than on real mountainsides. This refines Ruling KS (e).
-- **(b) CB-R2 is read as Hovius defined it** (mean outlet spacing over flank half-width), with the limit **1.86**, the top of the real readings. The old reading and its 1.91-2.23 band are retired.
+- **(b) CB-R2 is read as Hovius defined it** (flank half-width over mean outlet spacing; *corrected 2026-12-19: first recorded inverted, as "mean outlet spacing over flank half-width"*), with the limit **1.86**, the top of the real readings. The old reading and its 1.91-2.23 band are retired.
 - **(c) Flanks without folds move to CB-8.** CB-6 is judged on its folded flanks; bare flanks must pass at CB-8 (erosion carves the rivers), and CB-9 still does not switch on until every flank of every test world passes.
 
 ## Ruling KY: a stream town keeps the map's drawn width and its ports (owner, 2026-12-19; answers the RR-T2 question)
@@ -3109,3 +3109,7 @@ Shown that stream-ranked river towns are common (47-60 per world at 384 cells; `
 
 - **(a) Keep as is:** the port gates stay on width, so a stream drawn wide enough gets a quay and harbour. Ruling HM wins over HE's "a stream gets no port" where they meet. No generation change.
 - **(b) A stream keeps the map's drawn width inside the town;** no house sits on drawn water.
+
+## Ruling KZ: CB-R2 does not judge a coast that cuts across the folds (owner, 2026-12-19; answers O10)
+
+Shown that CB-6 round 4 passes CB-R2 (limit 1.86) on every folded flank but one, 1 600 km seed 12345 `0+`, whose front is a bay coast cutting the belt across the strike so the synclines reach the sea side by side (`cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/`), the owner chose: **CB-R2 does not apply to a front that cuts across the strike** (a ria coast: south-west Ireland, Galicia). Hovius measured fronts that run along the strike. Such flanks are judged by eye on the frames. CB-6 may be built in Rust from `MOUNTAIN_BELT_REALISM_STUDY.md` §11.10 round 4.
