@@ -274,6 +274,9 @@ Kept, B13a reads +0.0037 against +0.0038 (the hairline's cells are few); the bar
   Not guarded by any unit test: the fitted values themselves (`ARC_ISLE_BAND`, `ARC_CORE_BAND`, `ARC_ISLE_GAIN`, `ARC_SHELF_M`,
   the edge constants' exact values): they are labelled judgement, guarded by the bars and the census here.
 
+`python -I cartalith-native/tools/par_test.py` on the final tree rebased onto origin 41441f32: 7 480 passed, 0 failed, 231 ignored,
+81 binaries, doctests 1 passed (the same run before the rebase: 7 478).
+
 ### 9.7 Whole-land median, the wall fix (`harness/land_median_wall_fix.txt`)
 
 Median height of the land above the sea, metres, by build (the CB-4 tree, the wall fix alone, the first arc cores, the follow-up):

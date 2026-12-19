@@ -1750,7 +1750,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   -17.0 %). Held-out 800 km seeds 5-10 are in the README: seed 8's B13a -0.0095 is CB-4's own (-0.0107 with no islands).
   3 200 km and the planet and 800 km 123 456 bit-identical; switch-off `coast_detail` digests 18/18. Sheets opened; whole-land
   median shift from the wall fix on 800 km seeds 1-4 (+25 to +117 m; seed 3 514 to 589 m) is tabulated there. The two mutants that survived the
-  first build (`engine_oo_stamp_kept`, `engine_islands_counted`) have guards. One existing test's measurement changed:
+  first build (`engine_oo_stamp_kept`, `engine_islands_counted`) have guards. `par_test.py` on the tree rebased onto origin 41441f32: 7 480 passed, 0 failed. One existing test's measurement changed:
   `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach` reads the land share over the cells that are not island arcs'
   (B13a on that world reads +0.0064 with the islands, by design).
 - **Not within CB-4's bars:** arc-centred x4/x16 renderer frames not made; a few round single-peak islets on the smallest islands.
