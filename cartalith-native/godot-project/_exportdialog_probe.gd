@@ -19,7 +19,9 @@ extends Node
 ##   3. sizes: every ladder width listed, 2048 enabled on this world, a refused
 ##      size carries its reason (`size_refusal` over a forced unaffordable
 ##      estimate; nothing refused when the platform reports no memory);
-##   4. defaults: settlements on at towns (Ruling AZ), sRGB; Export disabled
+##   4. defaults: settlements on, the tier taken from the screen (`match_screen`,
+##      2026-12-08: every class shown is "hamlet", a filtered screen gives its
+##      smallest shown class; Ruling AZ's "town" is only the dialog's own start), sRGB; Export disabled
 ##      until a destination is chosen, and with the busy reason while
 ##      `bridge.generating`;
 ##   5. a SMALL real export (2048 px) end to end through `ExportOverlay.run`,
@@ -169,8 +171,21 @@ func _ready() -> void:
 
 	print("== 4. defaults and refusals ==")
 	var o: Dictionary = d.options()
-	_ok(o["content"].get("settlements") == true and o["content"].get("settlement_tier") == "town",
-		"settlements on at towns: %s" % o["content"])
+	## `match_screen` (EXPORT_SCOPE §7, 2026-12-08) starts a plain open from what the screen shows: this fresh world shows
+	## every settlement class, so the tier is the smallest, "hamlet". This read "town" (Ruling AZ's own start, the
+	## dialog's `DEFAULT_TIER`) until 2026-12-19, when the probe, not the dialog, was found stale.
+	_ok(o["content"].get("settlements") == true and o["content"].get("settlement_tier") == "hamlet",
+		"settlements on, tier from the screen (every class shown -> hamlet): %s" % o["content"])
+	## The positive control: a screen that hides villages and hamlets gives "town", so the tier really follows it.
+	var ovl: Node = app.viewport.overlay
+	ovl.set_settlement_kind_visible("village", false)
+	ovl.set_settlement_kind_visible("hamlet", false)
+	d.match_screen()
+	_ok(d.options()["content"].get("settlement_tier") == "town",
+		"villages and hamlets hidden on the screen -> tier town: %s" % d.options()["content"])
+	ovl.set_settlement_kind_visible("village", true)
+	ovl.set_settlement_kind_visible("hamlet", true)
+	d.match_screen()
 	_ok(o["color_space"] == "sRGB", "colour space defaults to sRGB")
 	## Ruling KW (a): there is no Rivers switch; an export always draws them (the engine default), so the dialog sends no `rivers` key.
 	_ok(not o["content"].has("rivers") and not d._layer_boxes.has("rivers"), "no Rivers switch, no rivers key sent: %s" % o["content"])
@@ -286,8 +301,11 @@ func _ready() -> void:
 	var fmt: OptionButton = d.get("_format")
 	var qrow: Control = d.get("_quality_row")
 	var qs: HSlider = d.get("_quality")
-	_ok(fmt != null and fmt.item_count == 2 and fmt.get_item_text(0) == "PNG" and fmt.get_item_text(1) == "JPEG"
-		and fmt.selected == 0, "FORMAT: PNG (default) and JPEG")
+	## Ruling JV (2026-12-08) added a third row, the print sheet; this read `item_count == 2` until 2026-12-19. The PDF
+	## row's own legs are `tools/print_sheet_drive.gd`'s.
+	_ok(fmt != null and fmt.item_count == 3 and fmt.get_item_text(0) == "PNG" and fmt.get_item_text(1) == "JPEG"
+		and fmt.get_item_text(2) == "Print sheet (PDF)" and fmt.selected == 0,
+		"FORMAT: PNG (default), JPEG and Print sheet (PDF)")
 	_ok(not qrow.visible and d.options().get("format") == "png" and not d.options().has("quality"),
 		"PNG: quality hidden, sends format png and no quality: %s" % d.options())
 	var jpath := dir.path_join("dlg_%s_j.png" % mode)

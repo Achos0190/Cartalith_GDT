@@ -2,6 +2,11 @@
 
 Owner, 2026-12-06: done items go to the archive. Each entry is the row as it stood when its built part was moved; the open remainder stays in `OUTSTANDING_WORK.md`, and `cartalith-native/docs/STATUS.md` stays the source of truth for status.
 
+## 2026-12-19
+
+- **Two shell probes red on main: closed, both probes were stale and the app was right** (STATUS "Saves, files and export"). The row read:
+  **Two shell probes red on main, found 2026-12-19** (by the Ruling KW clean-up, `fc11bc1b`, not caused by it): `_exportdialog_probe` fails "settlements on at towns" (the tier now reads "hamlet") and "FORMAT: PNG (default) and JPEG"; `_storymenus_probe` fails two menu-row list checks. Probe or app: read at the symbols, then fix the side that is wrong. Owner: agent.
+
 ## 2026-12-13
 
 - **Ruling IM, what is left: closed by Ruling KI** (owner 2026-12-13, *"Better reading, RR-7 after"*; STATUS "Ruling KI: the river current read round the carved beds"; evidence `cartalith-native/docs/evidence/river-reading-ki-2026-12-13/README.md`). Built: the bank read in the nearest ring of uncarved land out to 2 km and a bank-to-mouth rung (`JpWorld::channel_slope`, hidden per-journey `civ.jp_river_reading_ki`); at 2048 B4's p50 0.74 / 0.54 -> 0.99 / 0.99 m/s and the floor share 25.7 / 31.5 % -> 0 %. B5 (the hull table) was closed by Ruling KI's "Accept as is". Not a bar failure, noted: at 384 seed 51203 still reads 15.3 % of navigable km on the floor (chains ending in a lake or sink no lower than the valley). The row read:

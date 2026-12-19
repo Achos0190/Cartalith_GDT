@@ -80,15 +80,19 @@ var world_p: PopupMenu
 ## (separators by caption). Travel library… closed RECORDS until SM-2 moved it.
 ## IA-3 (Ruling IK): no signposts; World data tables… and Name styles… close RECORDS; RULES and TOWN LAYOUTS
 ## bands; Import moved to File; SOURCES & VALIDATION is Definitions alone (the five gap routes left, Q5).
+## Ruling JK (2026-12-07, `LABEL_MANAGER_SCOPE.md` Q1): Label manager… closes RECORDS, after Name styles…
+## (`menus.gd::ID_LABEL_MANAGER`); this list lacked it until 2026-12-19, so the probe sat red on main.
 const WORLD_ROWS: Array = ["⧉ Data manager", "|RECORDS", "Factions…", "Places…",
 	"Markdown vault…", "Browse & edit a note…", "Places without notes…",
-	"World data tables…", "Name styles…", "|RULES", "Settlement types…", "Generation rules…",
+	"World data tables…", "Name styles…", "Label manager…", "|RULES", "Settlement types…", "Generation rules…",
 	"|TOWN LAYOUTS", "Check frozen towns…", "Re-lay all frozen towns…", "|SOURCES & VALIDATION", "Definitions"]
 
 ## File ▸ Export ▸'s rows, the proposal's §3.1 table in A2's order. The DATA
 ## band is the four `ROUTES` Export rows as `_add_route_rows` labels them.
+## Ruling JV (2026-12-08): Print sheet (PDF)… follows Export map image… in SHARE (`menus.gd::ID_EXPORT_PRINT_SHEET`);
+## this list lacked it until 2026-12-19.
 const FILE_EXPORT_ROWS: Array = ["|FOR THE TABLE", "Player map…", "DM / full map…",
-	"|SHARE", "Export map image…",
+	"|SHARE", "Export map image…", "Print sheet (PDF)…",
 	"|DATA", "Maps   tiles", "GIS / GeoJSON   .geojson", "World Data   map + atlas", "Assets   .zip"]
 
 ## Story's rows, the proposal's §3.3 table in the mockup's (A2) order. The
