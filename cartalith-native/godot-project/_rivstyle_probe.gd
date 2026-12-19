@@ -68,6 +68,7 @@ extends Node
 ## === <n> failures ===`; stderr carries `PROBE-CANNOT-RUN: ...` (headless, bad argument, 1800 s watchdog). It writes PNGs and `rivstyle.json` into `--out`. Exit 0 every assertion held, 1 one
 ## failed, 2 could not run, as the header states.
 
+const Util := preload("res://_view3d_probe_util.gd")
 const PRESETS := ["Natural Vibrant", "Default", "Antique", "Ink", "Woodcut",
 	"Blueprint", "Ink wash", "Vintage atlas", "Night"]
 const HIDE := ["territory", "provinces", "settlements", "roads", "sea_routes",
@@ -448,7 +449,11 @@ func _edit_check(samples: Array) -> void:
 ##  M3. z16 at up to MOUTH_VISITS mouths (sea and lake): no pixel the water
 ##      changes lies where all four surrounding cell centres are water -- the
 ##      region every drawing path draws as water (`river_stroke.rs`, "River
-##      mouths"). Protects: the tiles keeping water above the overshoot.
+##      mouths") -- and where every pixel within OPEN_WATER_MARGIN_PX of it is
+##      too, so the one-pixel rim where the picture turns from water to the
+##      shore (the tile's own lake contour, drawn through a linear filter) is
+##      not read as river on open water. Protects: the tiles keeping water above
+##      the overshoot.
 ##
 ## **No z16 reach leg, and why** (tried three ways, each refuted by its own
 ## trace): the tile's shoreline cannot be read off its pixels. Its sea is the
@@ -727,6 +732,38 @@ func _pick_visits(ends: Array) -> Array:
 ## one-cell band to open water) with two cells to spare.
 const REACH_FAR := 4.0
 
+## M3: how far, in screen pixels, a changed pixel must lie inside the open water (every pixel within this many of it is open water
+## by `_open_water` too) to count as "river on open water". **Why a margin and not the bare cell rule** (OUTSTANDING_WORK.md
+## "`_rivstyle_probe` M3", read 2026-12-19): the tile classes a pixel as lake by its own four corner cells
+## (`render.rs::is_lake_pixel`) and then by the shore-depth contour, at a sample position half a tile texel from the screen
+## pixel's, and `lod_tile.gdshader` draws the tile with a linear filter. So the picture's water-to-shore turn can sit a pixel
+## or two inside the box of four water cell centres, and the river (drawn on the land texels beside it) shows in that rim (which of the two, the half-texel offset or the filter, was not separated): 19
+## pixels at 4 lake mouths on the desktop form, every one within 1 px (one at 2 px) of a pixel `_open_water` calls shore, 0.07
+## to 0.13 cell inside the box edge, none further in. Removing the river's water cannot move a lake pixel of the tile itself:
+## `render_biome_tile_rgba_water` returns a lake pixel's colour before the river layer is read. **Labelled judgement from the
+## filter's reach:** a tile texel is 0.7 to 1.4 screen pixels (`lod_bridge::level_for_zoom` picks the level within half an
+## octave of the screen's pixels per cell), so a texel's reach plus the half-texel offset is under 2 pixels; a real leak (the
+## stroke over the lake) is cells wide, and mutant `is_lake_pixel` "four lake corners is land" still turns M3 red.
+const OPEN_WATER_MARGIN_PX := 2
+
+## The phone shell's status-bar clock (`dcc_shell.gd::_refresh_phone_status_glyphs`, the real system time) hidden, for M3: the
+## judged rect is the whole window, the status bar is inside it, and a minute turning between the two captures changed 38 to 57
+## digit pixels at the window's top-left (2026-12-19, phone form 1080 x 2340, Default's visit 1; frames opened: "00:14" and
+## "00:15"), which read as river pixels on open water. Nothing else of the shell changes between two captures.
+func _hide_phone_clock() -> void:
+	for n in ["_phone_clock_label", "_phone_side_clock_label"]:
+		var l: Variant = _app.get(n)   ## `app.gd` extends `DccShell`, which owns them.
+		if l is Label:
+			(l as Label).visible = false
+
+## `_open_water` at screen pixel `x, y` and at every pixel within `OPEN_WATER_MARGIN_PX` of it.
+func _open_water_inside(x: int, y: int, inv: Transform2D, rect: Rect2, g: Vector2i) -> bool:
+	for dy in range(-OPEN_WATER_MARGIN_PX, OPEN_WATER_MARGIN_PX + 1):
+		for dx in range(-OPEN_WATER_MARGIN_PX, OPEN_WATER_MARGIN_PX + 1):
+			if not _open_water(_to_river(Vector2i(x + dx, y + dy), inv, rect, g)):
+				return false
+	return true
+
 ## Cells within half a river's width plus REACH_FAR of any drawn render point
 ## of `get_rivers(1)`, over the river-space box `lo`..`hi` (grown by 8 cells).
 func _near_rivers(lo: Vector2, hi: Vector2) -> Dictionary:
@@ -988,6 +1025,7 @@ func _mouth_fit(pname: String, ends: Array, visits: Array) -> void:
 ## be measured (the mouth off screen, the tiles not up).
 func _mouth_deep(pname: String, vi: int, v: Dictionary) -> Dictionary:
 	var p0: Vector2 = v["p"]; var d: Vector2 = v["d"]
+	_hide_phone_clock()
 	_vh.reset_view()
 	await _frames(3)
 	_vh.zoom_step(ZOOM / _vh.zoom())
@@ -1002,9 +1040,15 @@ func _mouth_deep(pname: String, vi: int, v: Dictionary) -> Dictionary:
 	var g: Vector2i = _br.grid_size()
 	var xf: Transform2D = ov.get_global_transform_with_canvas()
 	var inv := xf.affine_inverse()
+	## A first-run coach mark (the phone shows three in turn, 3.6 s each) is a toast over the view, and a different one in two
+	## compared frames reads as "the river's water changed it" (phone form 1080 x 2340, Default's visit 0, 2026-12-19: control
+	## 412 where every other view reads 0, 2 753 "on open water" pixels, 8 433 changed against 260 000 elsewhere; frames opened,
+	## "Drag this handle to expand tool options." in one and "Tap selects..." in the other): wait it out before each capture.
+	await Util.wait_no_coach(self, _app)
 	var on_img := await _grab_full()
 	_river_water(false)
 	await _settle_tiles()
+	await Util.wait_no_coach(self, _app)
 	var off_img := await _grab_full()
 	await _frames(2)
 	var off2 := await _grab_full()
@@ -1040,16 +1084,19 @@ func _mouth_deep(pname: String, vi: int, v: Dictionary) -> Dictionary:
 			if not near.has(Vector2i(int(floor(q.x)), int(floor(q.y)))):
 				ctl = maxi(ctl, _dd(A, B, i))
 	## M3: changed pixels on open water, over the whole view.
-	var changed := 0; var on_open := 0
+	var changed := 0; var on_open := 0; var rim := 0
 	for y in range(host.position.y, host.end.y):
 		for x in range(host.position.x, host.end.x):
 			if _dd(A, B, (y * W + x) * 3) <= ctl:
 				continue
 			changed += 1
 			if _open_water(_to_river(Vector2i(x, y), inv, rect, g)):
-				on_open += 1
-	print("RIVSTYLE  M3 %-8s z%d mouth %d (%s, w %.2f): control %d, river px %d, on open water %d"
-		% [pname, int(ZOOM), vi, v["kind"], v["w"], ctl, changed, on_open])
+				if _open_water_inside(x, y, inv, rect, g):
+					on_open += 1
+				else:
+					rim += 1
+	print("RIVSTYLE  M3 %-8s z%d mouth %d (%s, w %.2f): control %d, river px %d, on open water %d (rim of the water, within %d px of shore, not counted: %d)"
+		% [pname, int(ZOOM), vi, v["kind"], v["w"], ctl, changed, on_open, OPEN_WATER_MARGIN_PX, rim])
 	var c := Vector2i(_to_screen(p0, xf, rect, g).round())
 	var r := Rect2i(c - Vector2i(300, 220), Vector2i(600, 440)).intersection(host)
 	on_img.get_region(r).save_png("%s/m_%s_%d_%s_z%d_on.png" % [_out, pname.to_snake_case(), vi, v["kind"], int(ZOOM)])
