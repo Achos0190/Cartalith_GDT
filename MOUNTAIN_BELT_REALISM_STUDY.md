@@ -988,7 +988,7 @@ All bars are read on finished worlds unless a stage is named, five seeds (12345,
 | **CB-C3** a later stage never re-raises an earlier cut | trunk floor cells inside the belt: 0 raised at the end of stage 7; on the finished world at least 99 % within 2 m above their stage-4 floor. With the switch on, no stage changes a cell outside its declared mask (RMS 0) | `cb_causal.py raise` |
 | **CB-C4** kilometres only | (a) the same window at 1 024 and 2 048 cells: `E` at matched km within 25 m RMS, B5-B7 within 10 %; (b) summit, `L_s`, strike and beds bit-identical at matched planet km in an 800 km window, a 3 200 km window and the planet | `cb_window.py` |
 | **CB-R1** rivers cross belts | rivers draining 1 000 km^2 or more cross the front 0.15-0.8 times per 100 km, on 4 of 5 seeds at 3 200 km (real 0.15-0.74) | `measure.py`'s crossing count on the flow dump |
-| **CB-R2** outlet spacing (**the comb's bar; Ruling KS (e): a miss stops CB-6 and CB-8, and it is read per flank too**; the folds-first prototype read 2.7-5.0 at 3 200 km, grouped by the side of the margin, which hid its worst flank; per flank, `flank.py` of `causal-belts-cb6-shapes-2026-12-15` is the reader. **Six real belts read by it lie at 1.56-6.91, none inside the limit; only the Alps have 8 outlets, at 1.56. Three real flanks without folds read 2.50-5.80 (2026-12-19): O9**) | front-to-divide distance over outlet spacing, median per world, 1.91-2.23 where a belt has 8 or more outlets | `br4_measure.py`, copied from the parked branch |
+| **CB-R2** outlet spacing (**the comb's bar. Ruling KS (e): a miss stops CB-6 and CB-8. Ruling KX (2026-12-19): read as Hovius defined it, CB-6 judged on its folded flanks, flanks without folds at CB-8, and CB-9 not before every flank of every test world passes.** The old reading, front-to-divide distance over the nearest outlet among rivers of 1 000 km2 with the band 1.91-2.23, is retired: no real flank passed it) | per flank: the half-width over the mean spacing of its transverse outlets, at most **1.86** on every flank with 3 or more of them. (Ruling KX's text names the two the other way round; the ratio is Hovius's, half-width over spacing.) The half-width is the front-to-divide distance, the 98th percentile of each 50 km station of the flank's own ground (ground connected to its divide). A transverse outlet drains a catchment of any size that reaches within 0.15 half-widths of the divide, lies at least 0.5 half-widths from it (at the front, not the flank's end), and merges with any within 10 km. A flank is folded when half or more of its own ground is in the zones that carry folds or thrust sheets. Real, by this reader: Himalaya 0.54, Alps 0.74-0.85, Peru 1.67-1.71, Sierra Nevada 1.84-1.86, Chile 1.45-1.67; the Zagros, the Valley and Ridge, Bolivia and the Rockies have 1-2 transverse outlets and no reading. A front across the strike: O10 | `causal-belts-cb6-folded-2026-12-19/hk.py` (`world_flanks`; `real` for the real windows) |
 | **CB-R3** capture, **judged at CB-6, on the stage-5 surface** (revised 2026-12-15) | at least 0.8 of trunk outlets carry, at the outlet cell of a plain D8 routing of the stage-5 surface (`S3` with the trunks pinned plus whalebacks, before any erosion), half or more of their catchment's area, on every one of the three 3 200 km seeds the prototype ran (12345, 31337, 4242) and on 4 of 5 of the full set. Definition unchanged: the parked build read 0-0.15, and the prototype 0.63, 0.65, 0.82 with a tilt and random relays. Measured at the outlet cell, never along the traced path, which cannot see a course that leaves it (`RESUME.md` 7.4). Section 11.9's O7 is the option that would change the definition; it is not adopted | `cb_rivers.py` |
 | **CB-R3a** outlet delivery, judged at CB-5 | at least 0.95 of trunks: the flow at the outlet cell is at least 0.95 of the most flow anywhere on the course (the prototype read 1.00 on every world, so the courses and their pinned floors deliver what they collect) | `cb_rivers.py` |
 | **CB-R3b** own-course share, judged at CB-5 | median over trunks of the share of a catchment's area whose water first meets its own course is at least 0.8. A labelled judgement: CB-R3's number carried over; the prototype read 0.46-0.51 with a tilt, so the first re-run says whether it is reachable, and an unreachable number returns to the owner. It is read on the CB-5 surface plus the prototype's staggered whalebacks until CB-6 exists, and the Rust CB-5 prints it on the smooth `S4`, where it is expected to read low (nothing there yet closes a syncline) | `cb_rivers.py` |
@@ -1062,7 +1062,7 @@ frames at x1, x4 and x16 opened beside this study's real sheets, and the doc com
 | **CB-3** levelling and height target | the remap runs on the belt-free land before the envelope; the old site is skipped; the planet unit anchor; B13a-c; section 11.6's table, first pass | 3 | medium | CB-2 |
 | **CB-4** tiers | `belt_tier` replaces `belts_on`; the front tier replaces the stamps; 800 km sheets for O1 | 3 | small to medium | CB-3 |
 | **CB-5** trunk rivers (**dropped by Ruling KS, 2026-12-15; kept as the record**) | `trunks`: outlets, catchments, courses as smoothed lines in planet km, bounded-depth floor pins, the corridor weight. No tilt, no valley sides, no tributaries, none under two cells. Judged on CB-R3a, CB-R3b, CB-R5, CB-R6 and the whole-world RMS, not on CB-R3. Reuses the parked branch's `front_km`, head picking and search. **Starts only after the revised prototype run passes (section 11.8)**; it has failed, and failed again on a drained stage 3. With the folds first it passes, but that is O8's order, not this one, so the row waits on O8 (section 11.9) | 4 | medium | CB-2; the prototype run |
-| **CB-6** structure | **First, by Ruling KS: take `fold_relief` out of the envelope, then stage 3's sediment fill and sediment-floored synclines (prototype: `causal-belts-cb5-o8-2026-12-15`); no trunks to plunge into. Its Rust has not started: the shapes are not settled after two rounds in Python (section 11.8 item 8; the design so far and what is open, section 11.10).** `structure_at`: whalebacks with staggered relay gaps (synclines drain along strike), flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8, and where CB-R3 and CB-R4 are judged** | 5 | medium to large | CB-1, CB-4 |
+| **CB-6** structure | **First, by Ruling KS: take `fold_relief` out of the envelope, then stage 3's sediment fill and sediment-floored synclines (prototype: `causal-belts-cb5-o8-2026-12-15`); no trunks to plunge into. Its Rust has not started. After four Python rounds the specification is section 11.10's round 4; it waits for the owner's answer to O10 (section 11.9).** `structure_at`: whalebacks with staggered relay gaps (synclines drain along strike), flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8, and where CB-R3 and CB-R4 are judged** | 5 | medium to large | CB-1, CB-4 |
 | **CB-7** geology | `intersect_beds`; the volcanic overlay as a second pass; LB-B5 and LB-B7 | 6 | medium | CB-6 |
 | **CB-8** dissection | **By Ruling KS the rivers that form are carved here: show that erosion keeps them and that they hold still between resolutions; pinned courses are the fallback.** `belt_dissect`: the rock kernel with trunks pinned and the column re-cut, which is where a trunk valley gets its shape, width and tributaries; the lift gone; the gully decision on sheets | 7 | medium to large | CB-7 |
 | **CB-9** order, bars, flip | volcanoes after dissection and the breach mask (stage 8); the tile path's entry points; every bar at every scale; section 11.6's re-baseline; owner acceptance; the switch on in `params::defaults`; STATUS, DECISIONS section 7p, `GENERATION_PARAMETERS.md` | 8 | medium | all |
@@ -1188,7 +1188,21 @@ to the prototype:
 - **O6. The lowland's levelling stays fitted per map** (Ruling IH's rule, recommended), or becomes one curve per
   planet. Belt heights are free of it either way.
 
-- **O9. How is the river comb judged? (New 2026-12-15; measured and ready to ask 2026-12-19.)** Evidence:
+- **O10. Does CB-R2 apply where a flank's front is a coast across the strike? (New 2026-12-19, CB-6 round 4.)** Evidence:
+  `cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/README.md` section 5, and the sheet
+  `frames/worst_region1600_s12345.jpg`. Every folded flank passes CB-R2 except one: 1 600 km 12345's flank `0+`. Its folded
+  share is 0.59, it has 3-5 outlets, and it reads 1.52-3.74 against 1.86 on both designs, over in 1-2 of 4 draws. Its front
+  is a bay coast that cuts the belt across the strike, so the synclines reach the sea one per fold spacing. Without folds
+  the same flank reads 1.60, and 3.28 after the erosion stand-in.
+  1. CB-R2 skips the outlets of a front that runs across the strike. Real coasts that cut a fold belt across its strike
+     drown the synclines the same way (a ria coast; textbook geomorphology, not measured here). Hovius measured linear belts
+     whose fronts run along the strike. The angle that counts as "across" would be set on the real windows first.
+  2. Keep it. CB-6 then takes another round, for example folds that plunge out before such a coast (section 11.7's CB-6 row
+     already names plunge into coasts).
+
+  Recommended: 1. A miss stops CB-6 (Ruling KS (e)), so it is yours.
+- **O9. How is the river comb judged? Answered 2026-12-19 as Ruling KX: Hovius's reading, limit 1.86; CB-6 is judged on
+  its folded flanks; the comb on bare flanks moves to CB-8. (New 2026-12-15.)** Evidence:
   `cartalith-native/docs/evidence/causal-belts-cb6-flanks-2026-12-19/README.md` sections 1, 2 and 4, and the sheet
   `frames/real_bare_flanks.jpg`.
   - **(a) Real flanks without folds drain as parallel rivers.** Peru's Pacific side, the Sierra Nevada's west side and central
@@ -1255,11 +1269,11 @@ to the prototype:
 Standing and not re-asked: Classic worlds later (Ruling KC D4); no new rock type (Ruling KE LD3); GF-1's 30 degree
 line after the refactor (Ruling KJ).
 
-### 11.10 CB-6's fold design so far: not settled, not a build specification (2026-12-15)
+### 11.10 CB-6's fold design: the build specification is round 4's, held for O10 (2026-12-15, round 4 2026-12-19)
 
 From run 5 (section 11.8 item 8). `folds.py` in `cartalith-native/docs/evidence/causal-belts-cb6-shapes-2026-12-15/` is the reference
-implementation. **Do not start CB-6's Rust from this table while its last part is open.** It is written down so that the next round
-starts here. Under `tect.belt_causal` only; the switch-off arm stays bit-identical.
+implementation. **The build specification is this table with round 4's rows (the end of this section) in place. Do not start CB-6's
+Rust before the owner answers O10 (section 11.9).** Under `tect.belt_causal` only; the switch-off arm stays bit-identical.
 
 **Order inside the stage.** (1) Stop `belt::fold_relief` from adding to the envelope under the switch. (2) Fill stage 3's own basins with
 sediment. (3) Choose where ridges stand. (4) Strike and spacing. (5) Place the whalebacks once. (6) Draw them. (7) Fill the synclines. No
@@ -1300,13 +1314,60 @@ The engine's own finished world combs as much as the smooth surface: on 31337's 
 
 **Open, in the order to try:**
 
-1. **O9** (section 11.9): which reading judges the comb, and whether the comb on flanks without folds becomes CB-8's.
-2. **The comb on flanks without folds.** Neither folds, highs and lows in `E`, the stand-in nor the engine's erosion gather it. Next:
+1. **O9** (section 11.9): which reading judges the comb, and whether the comb on flanks without folds becomes CB-8's. Answered as
+   Ruling KX; round 4 below.
+2. **The comb on flanks without folds** (CB-8's since Ruling KX (c)). Neither folds, highs and lows in `E`, the stand-in nor the engine's erosion gather it. Next:
    whether a network-growth erosion gathers a smooth flank into Hovius's spacing, in Python. That means stream power with
    hillslope diffusion over many steps, and a router that does not cut D8 lines.
 3. **The contour look.** It is unchanged by width and by the envelope. All folds take their direction from one smooth strike field.
-   Erosion brings coherence into the real range (0.28-0.40 after the stand-in).
+   Erosion brings coherence into the real range (0.28-0.40 after the stand-in). Round 4 below turns the strike by smooth noise and stiffens the axes.
 
 **Tried and dropped, do not repeat without a new reason:** folds that end together at cross-strike zones, outer folds buried by sediment,
 uneven heights, wider spacing over salt (round 2's README, section 4); highs and lows of `E` by the margin's arc length or as noise
 drawn out along the fall line, at 64 km or at half the half-width (round 3's README, section 3).
+
+**Round 4 (2026-12-19): the build specification.** Scripts, tables and sheets:
+`cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/`. Under Ruling KX, CB-R2 is read by Hovius's ratio on
+folded flanks, with the reader fixed (section 11.5's CB-R2 row). Two rounds of changes followed, then the held-out seeds.
+CB-6 passes on its folded flanks except one: 1 600 km 12345 `0+`, a front across the strike, which is O10. Coherence reaches
+the real span only after dissection, so it is CB-8's (B1 is read on finished worlds). The Rust waits for O10.
+
+**Rows that replace or join the table above:**
+
+| # | What | Rule or constant | Source | Measured (four draws on the tuning worlds, two on the held-out) |
+|---|---|---|---|---|
+| 4 | Spacing `lambda` | 27 x the competent member x **1.3**, x 1.15 over salt; x 2 for thrust sheets; each whaleback's own `lambda x N(1, 0.21)`, clipped to 0.5-1.6 | Currie et al. 1962 and BR-3; the 1.3 is round 3's, which brought 7.8-10.9 km into the real 10.9-14.1 | 12.5 km at the median (per world 9.4-16.4) |
+| 4 | Strike, turned | row 4's strike, then turned at every point by `15 degrees x n / (26/35)`, `n` clipped to `+-2 x 26/35` (so at most 30 degrees). `n`: unit normal values on a 30 km lattice in planet km, eased by `t^2 (3 - 2t)` between them, hashed from the world seed, salt 93 and the lattice | 15 degrees and 30 km: judgements from round B (25 degrees is wormy; a 120 km strike runs straight across bulges). 26/35 is the standard deviation of that noise. The prototype divided by the map's own, 0.727-0.743; the constant draws the same strike on every window. The clip keeps CB-F2's 35 degrees | CB-F2 0.991-0.999 of crest cells within 35 degrees of the strike before the turn; 0 rings |
+| 5 | Placing | row 5's, except the axis no longer takes the local strike at each 0.5 km step: it turns toward it by `0.5 / 40` of the angle between them (a 40 km relaxation). Each fold's own `N(0, 6 degrees)` stays | 40 km: judgement (round A, round B). A fold is a gently curved whaleback that does not bend in step with its neighbours | ridge length 18.9 km at the median, 58.3 at the 90th percentile (the Zagros: 20.2 and 61) |
+| 6 | Cross-section | `cos^2`, half-width **0.30-0.45** of the spacing, uniform | round 3; real widths 2.9-7.5 km | 4.55 km at the median (per world 3.6-5.5) |
+| 6 | Amplitude | `min(110 m/km x the cover's lambda before the 1.3, 0.8 E)`, then as row 6: the cap does not grow with the wider spacing | BR-3's two constants, round 3 | 322-616 m at the median per world (real 138-694); 0 cells over 0.8 `E` |
+
+Not kept, do not repeat without a new reason: `env`, `lic` and `licw` (round 3; `lic` also drew round 3's dashed seam on 31337
+and the S-swirl in 71077345's core: round 4's README section 4); a stop where the axis has turned 30 degrees; each fold's own
+turn at 12 degrees; the strike averaged over 120 km; the turn at 25 degrees.
+
+**What the Rust must meet,** on `mrb_belts.rs`'s stage-5 dump (`MRB_STAGES`), at 3 200 and 1 600 km on the seeds of section
+11.5, each bar with a named literal mutant. The Python is the reference for the design, not a cell-for-cell oracle: its
+random draws are numpy's, so the Rust is judged on the bars and the frames.
+
+| Bar | Number | Prototype | Mutant that must turn it red |
+|---|---|---|---|
+| CB-R2 | every folded flank with 3 or more transverse outlets at most 1.86 by `hk.py` (section 11.5); O10 decides fronts across the strike | held out 0 of 14 over; tuning 1-2 of 46-48, all on 1 600 km 12345 `0+` | fold amplitude 0 (the bare belt: 6 of 13 folded-ground flanks over) |
+| CB-R4 | at most 30 closed basins over 25 km2 inside the belt on stage 5 at 3 200 km | 5 at most | the syncline fill (row 7) skipped |
+| CB-F1 | 0 fold cells where `E` is 0 | 0 | the `E` > 10 m test dropped |
+| CB-F2 | at least 95 % of crest cells within 35 degrees of the strike before the turn; 0 closed crest loops | 0.991-0.999; 0 | the turn's 15 degrees to 45 |
+| CB-C2(b) | `fold_m` at most 0.8 `E` on every cell | 0 cells over | 0.8 to 1.2 |
+| CB-C3 | stage 5 changes no cell outside fold ground and the basins its fill takes | the folds add 0-1.8 m RMS outside the belts to stage 3's own fill (0-14.3 m) | the ground test dropped |
+| B3, B5, width | pooled over the tuning worlds: ridge width 2.9-7.5 km and spacing 10.9-14.1 km at the median; ridge length within 25 % of 20.2 km at the median and 61 km at the 90th percentile (the 25 % is a judgement) | 4.55, 12.5, 18.9 and 58.3 km | spacing factor 1.3 to 1.0 (round 2: 7.8-10.9 km); half-width 0.30-0.45 to 0.10-0.15 |
+| CB-R3 | as section 11.5 | not read in round 4 | as section 11.5 |
+| B1 | coherence 0.18-0.60 on finished worlds, after CB-8 | stage 5: 0.68-0.90. After the stand-in: 0.32-0.60 tuning, 0.29-0.72 held out (0.66-0.72 on 1 600 km 483920, where the stand-in, counting in cells, cuts half as far) | CB-8's |
+| Determinism | the same seed draws the same axes on every window and grid: the noise in planet km, the axes placed once on the 3.125 km grid (row 5) | - | the noise anchored to the map's corner |
+
+The mutants are proposals. One that stays green means the bar cannot see that fault: choose another and say so.
+
+**Switch-off identity.** With `tect.belt_causal` off, every output is bit-identical to today's on every test world and scale (the
+harness's switch-off arm, every dump hashed). With it on and the folds left out (a harness arm), stage 5 equals stage 3's filled
+surface bit for bit.
+
+**Where it goes.** `belt::structure_at` and the stage-5 call, after the arc-core lane's `belt.rs` has landed (they edit the same
+file). Opus at xhigh.

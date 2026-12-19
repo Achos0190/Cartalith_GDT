@@ -1,0 +1,9 @@
+{"name": "zagros", "own": null, "own_n": 1, "own_half_km": 275, "station": null, "station_n": 1, "station_half_km": 265, "station_front": null, "station_front_n": 2, "station_front_half_km": 227}
+{"name": "valley_ridge", "own": null, "own_n": 1, "own_half_km": 151, "station": null, "station_n": 1, "station_half_km": 160, "station_front": null, "station_front_n": 1, "station_front_half_km": 160}
+{"name": "himalaya", "own": 0.54, "own_n": 3, "own_half_km": 167, "station": 0.54, "station_n": 3, "station_half_km": 165, "station_front": 0.54, "station_front_n": 3, "station_front_half_km": 165}
+{"name": "alps_south", "own": 0.78, "own_n": 4, "own_half_km": 64, "station": 0.85, "station_n": 4, "station_half_km": 71, "station_front": 0.74, "station_front_n": 5, "station_front_half_km": 79}
+{"name": "andes_bolivia", "own": null, "own_n": 2, "own_half_km": 347, "station": null, "station_n": 2, "station_half_km": 337, "station_front": null, "station_front_n": 2, "station_front_half_km": 337}
+{"name": "rockies_canada", "own": null, "own_n": 1, "own_half_km": 89, "station": null, "station_n": 1, "station_half_km": 89, "station_front": null, "station_front_n": 1, "station_front_half_km": 89}
+{"name": "peru_pacific", "own": 1.71, "own_n": 13, "own_half_km": 102, "station": 1.67, "station_n": 14, "station_half_km": 100, "station_front": 1.67, "station_front_n": 14, "station_front_half_km": 100}
+{"name": "sierra_west", "own": 1.86, "own_n": 10, "own_half_km": 97, "station": 1.84, "station_n": 10, "station_half_km": 97, "station_front": 1.84, "station_front_n": 10, "station_front_half_km": 97}
+{"name": "chile_central", "own": 1.45, "own_n": 11, "own_half_km": 95, "station": 1.67, "station_n": 12, "station_half_km": 107, "station_front": 1.67, "station_front_n": 12, "station_front_half_km": 107}

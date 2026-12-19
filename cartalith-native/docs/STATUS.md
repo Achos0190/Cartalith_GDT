@@ -1706,6 +1706,25 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - **The engine's finished world combs too.** On 31337's west it sends out 26 big rivers, against 15 on the smooth surface. 31337's
     west with the round's design: 13 big rivers (28 in the first prototype), inside the real span by mean spacing, about 1.6 times
     the real top by Hovius's reading.
+- **CB-6's fold shapes, round 4, 2026-12-19: passes on its folded flanks except one; the build specification is written and
+  waits for O10. Python only, no Rust changed.** `cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/` (`hk.py`,
+  `k6.py`, `tab.py`); the study's sections 11.5 (CB-R2), 11.9 (O10) and 11.10 (round 4). Under Ruling KX; tuned on the same five
+  worlds, the held-out seeds run once the design was frozen.
+  - **The Hovius reader had two faults, fixed in `hk.py`.** It took a flank's half-width from belt ground the flank does not reach:
+    on 31337 at 3 200 km, two mainland ridges 300-400 km behind the island arc gave the arc's inner flank 368 km, so it read 10-12
+    on every arm. It also counted outlets at a flank's lateral end. Round 3's "1.6 times the real top" on 31337's west was that
+    reader's. Real flanks by the fixed reader: Himalaya 0.54, Alps 0.74-0.85, Peru 1.67-1.71, Sierra Nevada 1.84-1.86, Chile
+    1.45-1.67; all at or under 1.86.
+  - **Folded flanks pass CB-R2 but one.** Held out: 0 of 14 over 1.86, before and after the erosion stand-in. Tuning, four draws:
+    1-2 of 46-48, all on 1 600 km 12345 `0+`, a half-bare flank (0.59) whose front is a bay across the strike. The bare belt
+    fails there too (3.28 after the stand-in). **O10 is ready to ask.** CB-F1, CB-F2 (0.991-0.999), CB-C2(b) and CB-R4 (5 at
+    most) pass.
+  - **Coherence is CB-8's.** Every kept design reads 0.68-0.90 on the stage-5 surface (real 0.18-0.60). After the stand-in it
+    reads 0.32-0.60 on the tuning worlds, and 0.66-0.72 on held-out 1 600 km 483920, where the stand-in, counting in cells,
+    cuts half as far.
+  - **The contour look: the strike turned by smooth noise (15 degrees, 30 km lattice) and axes that turn toward it over 40 km.**
+    The fan of folds turning in step is broken, and the whalebacks run oblique and varied. Ridge length at the 90th percentile
+    falls from 69.6 to 58.3 km (the Zagros: 61). Round 3's dashed seam and S-swirl both came from `lic`, which was not kept.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) comes first, and the wall above is in the
   function it changes.

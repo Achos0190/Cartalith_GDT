@@ -268,3 +268,18 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-19 (Ruling KW (a) and (c), done)
 
 - **Ruling KW (2026-12-19), small: done 2026-12-19** (STATUS "Export always draws rivers; eight idle river diagnostics cut"). The row as it stood: "(a) remove the export dialog's Rivers checkbox (`export_dialog.gd`; the export always draws rivers, Ruling KU) and (c) cut the eight river diagnostics with no caller (`river_stroke.rs`: `river_rank_cost`, `river_visibility_stats`, `river_realism_stats`, `river_paint_stats`, `river_straightness`, `river_deltas`, `playa_stats`, `set_river_realism_marks`, with their tests). Sonnet; nothing on screen may change."
+
+## 2026-12-19 (CB-6's fold shapes, round 4)
+
+- **Mountain belts, CB-6's fold shapes: round 4 under Ruling KX is done; CB-6 passes on its folded flanks except one, and its
+  build specification is written, held for O10** (STATUS "CB-6's fold shapes, round 4";
+  `cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/README.md`; `MOUNTAIN_BELT_REALISM_STUDY.md` §11.10). The
+  Hovius reader's half-width was fixed (own ground) and its outlets limited to the front; the folded flanks were re-judged before
+  and after the erosion stand-in; the strike is turned by smooth noise and the axes stiffened. Original text, from the mountain
+  row: "Round 3 (2026-12-19, `cartalith-native/docs/evidence/causal-belts-cb6-flanks-2026-12-19/README.md`; its three steps are
+  in the done log): wider ridges are ready (spacing x 1.3, half-width 0.30-0.45, §11.10); highs and lows in `E` and the engine's
+  own erosion do not gather a bare flank. Next: **O9 to the owner first** (§11.9); then, in Python on Opus xhigh, whether a
+  network-growth erosion gathers a smooth bare flank into Hovius's spacing (CB-8's, if O9 (c) says so), and the contour look
+  (all folds follow one smooth strike field)." From Owner questions: "**Mountain belts, the causal pipeline:** O9 answered
+  2026-12-19 as **Ruling KX** (a comb is drainage denser than real flanks; CB-R2 read as Hovius, limit 1.86; bare flanks move
+  to CB-8). Round 4 runs under it."
