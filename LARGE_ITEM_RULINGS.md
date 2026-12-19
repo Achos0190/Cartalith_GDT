@@ -3102,3 +3102,10 @@ Shown that real mountain flanks without folds (Peru's Pacific side, the Sierra N
 - **(a) A comb is drainage denser than real flanks.** Parallel rivers pass when they are no closer together than on real mountainsides. This refines Ruling KS (e).
 - **(b) CB-R2 is read as Hovius defined it** (mean outlet spacing over flank half-width), with the limit **1.86**, the top of the real readings. The old reading and its 1.91-2.23 band are retired.
 - **(c) Flanks without folds move to CB-8.** CB-6 is judged on its folded flanks; bare flanks must pass at CB-8 (erosion carves the rivers), and CB-9 still does not switch on until every flank of every test world passes.
+
+## Ruling KY: a stream town keeps the map's drawn width and its ports (owner, 2026-12-19; answers the RR-T2 question)
+
+Shown that stream-ranked river towns are common (47-60 per world at 384 cells; `cartalith-native/docs/evidence/rr-t2-stream-towns-2026-12-19/`) and that with `civ.bank_sites` on (the default) Ruling HM's width floor gives them the map's drawn width, so they pass the quay and harbour gates (`build_embankment_with`, `build_harbour`, `river_w < 12 m`) that Ruling HE meant to close to streams, the owner chose:
+
+- **(a) Keep as is:** the port gates stay on width, so a stream drawn wide enough gets a quay and harbour. Ruling HM wins over HE's "a stream gets no port" where they meet. No generation change.
+- **(b) A stream keeps the map's drawn width inside the town;** no house sits on drawn water.
