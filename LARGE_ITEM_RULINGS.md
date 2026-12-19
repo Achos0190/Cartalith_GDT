@@ -3094,3 +3094,11 @@ Asked the open owner questions before the refactor, the owner answered:
 - **(b) Android's 3D tile-layer memory** (`View3DGate.LAYERS["standard_phone"]`, 34 MB): "3, but instead of testing step by step we should see if we can just tie it to a percentage of available memory". Read as: decided after the refactor with 3D-7, and the budget is to be designed as a share of the device's available memory rather than a fixed figure tuned step by step.
 - **(c) The eight river diagnostics with no caller since Ruling KU are cut** ("Cut them"): `river_rank_cost`, `river_visibility_stats`, `river_realism_stats`, `river_paint_stats`, `river_straightness`, `river_deltas`, `playa_stats`, `set_river_realism_marks`.
 - **(d) Fix before CB-9:** the belt worlds that `hypsometry_kq` lifts above Ruling KM O2's span (seeds 42, 1 and 300125 at 3 200 km, 1.12-1.68 km median) are brought back inside 224-1 006 m while keeping their lakes, before the new ranges become the default.
+
+## Ruling KX: what "no river comb" means (owner, 2026-12-19; answers O9)
+
+Shown that real mountain flanks without folds (Peru's Pacific side, the Sierra Nevada's west side, central Chile) also drain as parallel rivers, one big river every 41-56 km, and that no real flank passed CB-R2 as written (`cartalith-native/docs/evidence/causal-belts-cb6-flanks-2026-12-19/`), the owner chose:
+
+- **(a) A comb is drainage denser than real flanks.** Parallel rivers pass when they are no closer together than on real mountainsides. This refines Ruling KS (e).
+- **(b) CB-R2 is read as Hovius defined it** (mean outlet spacing over flank half-width), with the limit **1.86**, the top of the real readings. The old reading and its 1.91-2.23 band are retired.
+- **(c) Flanks without folds move to CB-8.** CB-6 is judged on its folded flanks; bare flanks must pass at CB-8 (erosion carves the rivers), and CB-9 still does not switch on until every flank of every test world passes.
