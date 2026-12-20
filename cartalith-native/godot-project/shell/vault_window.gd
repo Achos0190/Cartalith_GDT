@@ -4268,15 +4268,7 @@ func _build_browse_tree(parent: Control, files: PackedStringArray) -> void:
 ## first lines were the fence and the raw `key: value` pairs a second time,
 ## which is not the *body* the mockup asks for.
 func _strip_frontmatter(text: String) -> String:
-	if not text.begins_with("---"):
-		return text
-	var lines := text.split("\n")
-	if lines.is_empty() or String(lines[0]).strip_edges() != "---":
-		return text
-	for i in range(1, lines.size()):
-		if String(lines[i]).strip_edges() == "---":
-			return "\n".join(PackedStringArray(lines.slice(i + 1)))
-	return text
+	return MdEditor.strip_frontmatter(text) # the one rule, shared with Write and Preview
 
 
 ## First `n` non-blank lines of `text`, joined with a space — the excerpt's

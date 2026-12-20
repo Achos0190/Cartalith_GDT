@@ -79,6 +79,11 @@ var fence_source: Callable = Callable()
 var _palette: Dictionary = {}
 var _kinds := PackedInt32Array()
 var _kinds_version := -1
+## `body_start` of the text `_kinds` was read from (the front matter's extent), or -1 before the first read.
+var _front_end := -1
+## Set by `_sync_kinds` when the front matter's extent differs from the last read, so the next `refresh` knows the
+## `TextEdit`'s cache holds colours for lines ABOVE the edit that are now wrong. Consumed (cleared) by `refresh`.
+var _front_moved := false
 
 static var _re: Dictionary = {}
 
@@ -92,7 +97,7 @@ func _init() -> void:
 ## rebuilds the vault window, which builds a new editor.
 func refresh_palette() -> void:
 	_palette = palette()
-	clear_highlighting_cache()
+	drop_drawn_colours()
 
 
 ## The colour the highlighter uses for `role`, as an editor probe or a contrast check reads it.
@@ -104,16 +109,43 @@ func color_of(role: int) -> Color:
 ## It clears no cache, deliberately: with the explicit clears removed, lines below a newly typed fence and
 ## lines whose find hits changed were still redrawn in their new colours (`_ve3_probe.gd`, two survivors
 ## of the literal mutants), so the `TextEdit` is not serving stale colours for either.
+##
+## **One exception, the front matter** (verifier 2026-12-20 on `0a25ca17`): the `TextEdit` drops cached colours only from
+## one line above the edited line DOWN, but a front matter that opens or closes at line `n` recolours lines 0..n-1 too
+## (delete the closing `---` and every `key: value` above it stops being front matter). When the front matter's extent
+## has changed, `drop_drawn_colours` makes the `TextEdit` re-ask for every line. That is done here, outside painting
+## (`_get_line_syntax_highlighting` must not do it), and it is cheap: colours are read lazily, per drawn line, and only
+## an edit that moves the extent pays.
 func refresh() -> void:
 	var te := get_text_edit()
-	if te != null:
-		_sync_kinds(te)
+	if te == null:
+		return
+	_sync_kinds(te)
+	if _front_moved:
+		_front_moved = false
+		drop_drawn_colours()
 
 
 ## Forgets the cached line kinds and colours: the fence hook changed, so the same text now reads differently.
 func invalidate() -> void:
 	_kinds_version = -1
+	_front_end = -1
+	drop_drawn_colours()
+
+
+## Makes the `TextEdit` ask for every line's colours again the next time it draws. **`clear_highlighting_cache()` alone
+## does not do this on Godot 4.8**: it empties the highlighter's own cache, but the `TextEdit` keeps a second cache of
+## what it was served and keeps drawing from it (measured 2026-12-20 on 4.8 with a counting highlighter and the drawn
+## pixel: after `clear_highlighting_cache()` and `queue_redraw()` no line was asked for again and the old colour stayed
+## on screen; a theme change or assigning the highlighter again re-asked every line). Re-assigning is the cheap form
+## (colours are read lazily, per drawn line). Safe outside painting only: never call this from
+## `_get_line_syntax_highlighting`.
+func drop_drawn_colours() -> void:
 	clear_highlighting_cache()
+	var te := get_text_edit()
+	if te != null:
+		te.syntax_highlighter = null
+		te.syntax_highlighter = self
 
 
 ## The kind (`K_*`) of line `line`: `K_NORMAL` for an ordinary Markdown line. The editor's smart keys
@@ -126,22 +158,29 @@ func kind_at(line: int) -> int:
 	return _kinds[line] if line >= 0 and line < _kinds.size() else K_NORMAL
 
 
-## Re-reads the line kinds when the text has changed since they were read. No cache handling is needed
-## here: the `TextEdit` drops the cached colours of the edited line and every line below it itself
-## (measured: with an explicit clear removed, a line below a newly typed fence still turned to code
-## colour in the probe), so a fence opened above recolours what follows.
+## Re-reads the line kinds when the text has changed since they were read. It clears no cache itself: the `TextEdit`
+## drops the cached colours of the line before the edit and every line from it DOWN (measured on 4.8: an edit on line 2
+## re-asks lines 1.. and keeps line 0), so a fence opened above recolours what follows. It does NOT drop the lines further
+## ABOVE the edit, which is why a moved front-matter extent is recorded in `_front_moved` for `refresh` to act on (the
+## earlier "no cache handling is needed" was false for those lines; `_fence_probe.gd`, "fm cache").
 func _sync_kinds(te: TextEdit) -> void:
 	if _kinds_version == te.get_version() and _kinds.size() == te.get_line_count():
 		return
 	var lines := PackedStringArray()
 	for i in te.get_line_count():
 		lines.append(te.get_line(i))
-	## One crate call per text version (the cache key above), not per painted line: 0.64 ms on a 2 979-line note
-	## (OUTSTANDING row, builder of 5603c363), so typing stays cheap. The crate reads the note as Preview does: after the
-	## front matter, which `line_kinds` finds itself.
+	## One crate call per text version (the cache key above), not per painted line, so typing stays cheap. Timing: the
+	## whole re-read (join plus crate call plus `line_kinds`) took a median of 0.70-1.28 ms (min 0.72-1.25, max 1.10-1.98)
+	## on a 3 022-line note, measured by the verifier of `0a25ca17` on 2026-12-20 on a desktop under load from other
+	## agents' builds; the builder of 5603c363 had read 0.64 ms on a 2 979-line note on a quiet machine. The crate reads
+	## the note as Preview does: after the front matter, which `body_start` finds.
+	var front_end := body_start(lines)
+	if front_end != _front_end:
+		_front_moved = _front_end >= 0
+		_front_end = front_end
 	var spans: Variant = null
 	if fence_source.is_valid():
-		spans = fence_source.call("\n".join(lines.slice(body_start(lines))))
+		spans = fence_source.call("\n".join(lines.slice(front_end)))
 	_kinds = line_kinds(lines, spans)
 	_kinds_version = te.get_version()
 
@@ -188,7 +227,14 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 # -- Pure ---------------------------------------------------------------------
 
 ## The first line after the front matter: the block opened by a `---` on line 0 and closed by the next `---` or `...`
-## (delimiters included in it), or 0 when the note has none.
+## (delimiters included in it), or 0 when the note has none. **The one rule for the whole editor**: `MdEditor.strip_frontmatter`
+## (Preview) calls this, so Write and Preview cannot disagree about what is front matter. A delimiter is the line's
+## text with trailing whitespace (and a CR) dropped, no leading whitespace allowed. Source of the rule: the vault crate's
+## own reader, `cartalith_vault::markdown::frontmatter_end` and `frontmatter.rs` (`trim_end` is `---` or `...`), which
+## every other consumer of a note (links, sections, attach, the Chronos scan) already follows, so the editor agrees
+## with them. Obsidian's help page ("Properties", obsidian.md/help/properties, read 2026-12-20) says only "Type `---` at
+## the very beginning of a file" and shows a closing `---`; it is silent on a `...` closer and on whitespace, so those
+## two are the crate's (YAML's document-end marker is `...`), a labelled judgement, not an Obsidian citation.
 static func body_start(lines: PackedStringArray) -> int:
 	if lines.size() > 0 and lines[0].strip_edges(false, true) == "---":
 		var j := 1
@@ -248,7 +294,7 @@ static func line_roles(text: String, kind: int, links: Array = [], matches: Arra
 	var r := PackedInt32Array()
 	r.resize(n)
 	if kind == K_FRONT:
-		var d := text.strip_edges() in ["---", "..."]
+		var d := text.strip_edges(false, true) in ["---", "..."] # the delimiter rule of `body_start`
 		for i in n:
 			r[i] = MARKER if d else FRONT
 		return _paint_matches(r, matches)

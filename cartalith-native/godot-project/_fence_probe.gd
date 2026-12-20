@@ -140,6 +140,46 @@ func _kinds() -> String:
 	return out
 
 
+## The colours the `TextEdit` serves for every line through its own highlighter (the cache the painter reads).
+func _served(te: TextEdit) -> Array:
+	var out := []
+	for i in te.get_line_count():
+		out.append(te.syntax_highlighter.get_line_syntax_highlighting(i))
+	return out
+
+
+## The same text read by a brand-new highlighter with the editor's hooks on a scratch `TextEdit`: no cache to be stale.
+## (The dark palette, which the scratch APPDATA boots: ink is the brightest pixel, ground the darkest.)
+## The brightest pixel of the drawn frame over the first columns of line `line` of `te`: what the screen shows for that
+## line's ink (the cache can read fresh while the screen is stale, as it did: `drop_drawn_colours`). Windowed only.
+func _ink(te: TextEdit, line: int) -> Color:
+	await RenderingServer.frame_post_draw
+	var img := _vp.get_texture().get_image()
+	var r := te.get_rect_at_line_column(line, 0)
+	var o: Vector2 = Vector2(vw.position) + (te.get_global_rect().position + Vector2(r.position)) * vw.content_scale_factor
+	var best := Color.BLACK
+	for x in range(int(o.x), int(o.x) + 30):
+		for y in range(int(o.y), int(o.y) + int(r.size.y * vw.content_scale_factor)):
+			var c := img.get_pixel(x, y)
+			if c.r + c.g + c.b > best.r + best.g + best.b:
+				best = c
+	return best
+
+
+func _fresh(te: TextEdit) -> Array:
+	var scratch := TextEdit.new()
+	add_child(scratch)
+	scratch.text = te.text
+	var h = Highlighter.new()
+	h.fence_source = te.syntax_highlighter.fence_source
+	h.link_source = te.syntax_highlighter.link_source
+	h.match_source = te.syntax_highlighter.match_source
+	scratch.syntax_highlighter = h
+	var out := _served(scratch)
+	scratch.queue_free()
+	return out
+
+
 func _ready() -> void:
 	var known := ["--vp", "--touch", "--shots", "--force-touch", "--density", "--mutate", "--root"]
 	for a in OS.get_cmdline_user_args():
@@ -196,6 +236,11 @@ func _ready() -> void:
 		"unclosed": "# Unclosed\n\n```chronos\n" + ev,
 		"indent": "# Indent\n\n````chronos\n- [100] A\n  ```\n- [250] B\n````\n\ntail-indent\n",
 		"indtab": "# Indtab\n\n````chronos\n- [100] A\n\t```\n- [250] B\n````\n\ntail-indtab\n",
+		## Front matter (verifier 2026-12-20 on `0a25ca17`): a `...` closer, a closer with trailing whitespace, and the
+		## note whose closing `---` the Write-cache check below deletes and retypes.
+		"dots": "---\na: 1\n...\n# Dots\n\ntail-dots\n",
+		"trail": "---  \na: 1\n---\t\n# Trail\n\ntail-trail\n",
+		"fmcache": "---\na: 1\nb: 2\n---\n# Fm\n\ntail-fm\n",
 		"code": "# Code\n\n```rust\nfn main() {\n    let x = 1;\n}\n```\n\n~~~\ntilde code line\n~~~\n\ntail-code\n",
 	}
 	for k in notes:
@@ -303,6 +348,81 @@ func _ready() -> void:
 			ed._hl.kind_at(i)
 		_ok("write cache: one edit asks it once more", calls[0] == 2, str(calls[0]))
 		ed.fence_source = real
+
+	# == Front matter: Write and Preview read ONE rule (verifier 2026-12-20, follow-up 2) =====
+	## Pure: literals written by hand (the rule is `Highlighter.body_start`, source in its doc comment).
+	var sf := Ed.strip_frontmatter
+	_ok("fm rule: a --- closer", sf.call("---\na: 1\n---\n# H\n") == "# H\n")
+	_ok("fm rule: a ... closer (the crate's `frontmatter_end` accepts it; Preview used to keep the block)", sf.call("---\na: 1\n...\n# H\n") == "# H\n")
+	_ok("fm rule: trailing whitespace and CR on the delimiters", sf.call("---  \r\na: 1\r\n---\t\r\n# H\r\n") == "# H\r\n")
+	_ok("fm rule: a LEADING-space --- is not a closer (Preview used to strip both sides)", sf.call("---\na: 1\n  ---\n# H\n") == "---\na: 1\n  ---\n# H\n")
+	_ok("fm rule: a leading-space opener is not front matter", sf.call("  ---\na: 1\n---\n# H\n") == "  ---\na: 1\n---\n# H\n")
+	_ok("fm rule: an unclosed opener is no front matter", sf.call("---\na: 1\n# H\n") == "---\na: 1\n# H\n")
+	_ok("fm rule: the vault window's excerpt reader is the same function", vw._strip_frontmatter("---\na: 1\n...\n# H\n") == "# H\n")
+	## In the real editor: Write's line kinds and Preview's text agree on both notes.
+	await _drawn("Dots")
+	## Preview draws the front matter as ONE dim `[code]` block holding the block as written (`to_bbcode`), so a closer
+	## Preview did not know (`...`) left `---` drawn as a rule and `a: 1` as prose.
+	var bb_dots: String = Ed.to_bbcode(ed.text_edit.text, "", "", Callable(), ed._render_hooks())
+	_ok("fm dots: Preview draws the block, through the ... closer, as one dim code block", bb_dots.contains("[code]---\na: 1\n...[/code]") and bb_dots.contains("tail-dots"), bb_dots)
+	_ok("fm dots: Write reads it as front matter to the ... line", _kinds() == "MMMNNNN", _kinds())
+	await _drawn("Trail")
+	var bb_trail: String = Ed.to_bbcode(ed.text_edit.text, "", "", Callable(), ed._render_hooks())
+	_ok("fm trail: Preview draws the block as one dim code block", bb_trail.contains("[code]---  \na: 1\n---[/code]") and bb_trail.contains("tail-trail"), bb_trail)
+	_ok("fm trail: Write reads it as front matter", _kinds() == "MMMNNNN", _kinds())
+
+	# == Write: colours above an edit that moves the front matter (follow-up 1) ==============
+	## The TextEdit drops cached colours from one line above the edited line DOWN only (measured on 4.8: an edit at
+	## line 2 recomputes lines 1.. and keeps line 0). Delete the closing --- (line index 3) and `a: 1` (index 1, two above
+	## the edit) stops being front matter; retype it and it is front matter again. The colours the TextEdit serves for
+	## EVERY line must equal a fresh highlighter's over the same text, after each step.
+	await _drawn("Fmcache")
+	ed.set_mode("write")
+	await _frames(3)
+	var te: TextEdit = ed.text_edit
+	var primed := _served(te) # fills the TextEdit's colour cache for every line, as painting would
+	_ok("fm cache CONTROL: before any edit the served colours equal a fresh highlighter's", str(primed) == str(_fresh(te)), str(primed))
+	await _frames(3) # drawn once, so the TextEdit holds its own copy of every line's colours too
+	var ink1_pre: Color = await _ink(te, 1)
+	var ink2_pre: Color = await _ink(te, 2)
+	_ok("fm cache CONTROL: drawn, lines 1 and 2 (both front matter) show the same ink, the front-matter role's", absf(ink1_pre.r - ink2_pre.r) < 0.06 and absf(ink1_pre.r - ed._hl.color_of(Highlighter.FRONT).r) < 0.06, "%s %s" % [ink1_pre, ink2_pre])
+	te.grab_focus()
+	te.set_caret_line(3)
+	te.set_caret_column(3)
+	for _i in 3:
+		te.backspace()
+	await _frames(3)
+	_ok("fm cache CONTROL: the edit happened and removed the closer", te.get_line(3) == "" and te.get_line_count() == 8, te.text)
+	var after_del := _served(te)
+	var fresh_del := _fresh(te)
+	_ok("fm cache CONTROL: the edit moved line 1's colour (so the check below can fail)", str(fresh_del[1]) != str(primed[1]), str(primed[1]))
+	var bad := []
+	for i in te.get_line_count():
+		if str(after_del[i]) != str(fresh_del[i]):
+			bad.append(i)
+	_ok("fm cache: after deleting the closing ---, every line's served colour equals a fresh highlighter's", bad.is_empty(), "stale lines %s" % [bad])
+	## The drawn frame, which is what the owner sees: line 1 is two lines above the edit (the TextEdit re-asks from line 2),
+	## line 2 is redrawn by the engine, so after the edit they must show the same ink, now the body's, not the dim one.
+	var ink1_del: Color = await _ink(te, 1)
+	var ink2_del: Color = await _ink(te, 2)
+	_ok("fm cache CONTROL: the edit changed line 2's drawn ink (dim to body)", absf(ink2_del.r - ink2_pre.r) > 0.1, "%s -> %s" % [ink2_pre, ink2_del])
+	_ok("fm cache: after deleting the closing ---, line 1 is DRAWN in the same ink as line 2 (the screen, not the cache)", absf(ink1_del.r - ink2_del.r) < 0.06, "line 1 %s line 2 %s" % [ink1_del, ink2_del])
+	te.set_caret_line(3)
+	te.set_caret_column(0)
+	te.insert_text_at_caret("---")
+	await _frames(3)
+	var after_ret := _served(te)
+	var fresh_ret := _fresh(te)
+	bad = []
+	for i in te.get_line_count():
+		if str(after_ret[i]) != str(fresh_ret[i]):
+			bad.append(i)
+	_ok("fm cache: after retyping it, every line's served colour equals a fresh highlighter's", bad.is_empty(), "stale lines %s" % [bad])
+	_ok("fm cache: and line 1 is front matter colour again", str(after_ret[1]) == str(primed[1]), str(after_ret[1]))
+	var ink1_ret: Color = await _ink(te, 1)
+	var ink2_ret: Color = await _ink(te, 2)
+	_ok("fm cache: after retyping it, line 1 is DRAWN dim again, as line 2 is", absf(ink1_ret.r - ink2_ret.r) < 0.06 and absf(ink1_ret.r - ink1_pre.r) < 0.06, "line 1 %s line 2 %s, before %s" % [ink1_ret, ink2_ret, ink1_pre])
+	await _shot("fmcache_write")
 
 	# == BOM: the vault's read may drop it, so draw the text directly with the real hooks ==
 	var bom := "\ufeff```chronos\n" + ev + "```\n\ntail-bom\n"

@@ -1406,7 +1406,7 @@ func set_read_only(why: String) -> void:
 	text_edit.add_theme_font_override("font", DccTheme.mono())
 	if _hl != null:
 		_hl.plain = true
-		_hl.clear_highlighting_cache() # the TextEdit keeps each line's colours until told
+		_hl.drop_drawn_colours() # the TextEdit keeps each line's colours until told (`drop_drawn_colours`: `clear_highlighting_cache` alone does not reach them)
 		text_edit.queue_redraw()
 	for b in [save_button, revert_button]:
 		(b as Button).disabled = true
@@ -2723,15 +2723,14 @@ static func tag(text: String, from: int, to: int) -> Dictionary:
 # -- Rendering (Markdown -> BBCode) -------------------------------------------
 
 ## Drops a leading YAML frontmatter block -- the vault window shows it as
-## chips, so rendering it again as prose would say it twice.
+## chips, so rendering it again as prose would say it twice. The block is exactly what Write colours as front matter:
+## `Highlighter.body_start` is the one rule (opener `---`, closer `---` or `...`, trailing whitespace allowed, see
+## there for its source), so the two tabs cannot disagree. A note whose opener never closes has no front matter and is
+## returned whole.
 static func strip_frontmatter(text: String) -> String:
 	var lines := text.split("\n")
-	if lines.is_empty() or String(lines[0]).strip_edges() != "---":
-		return text
-	for i in range(1, lines.size()):
-		if String(lines[i]).strip_edges() == "---":
-			return "\n".join(PackedStringArray(lines.slice(i + 1)))
-	return text
+	var n := Highlighter.body_start(lines)
+	return text if n == 0 else "\n".join(PackedStringArray(lines.slice(n)))
 
 
 ## Escape the one BBCode-significant character, `[`, as `[lb]` so note text can never open a tag in

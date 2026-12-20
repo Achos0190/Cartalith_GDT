@@ -142,7 +142,19 @@ func _mouse(vw: Window, local: Vector2, pressed: bool) -> void:
 	ev.global_position = p
 	if _touch:
 		ev.device = InputEvent.DEVICE_ID_EMULATION
-	_vp.push_input(ev)
+		## A finger delivers the emulated mouse press AND an `InputEventScreenTouch`, the twin first (`MISTAKES.md`, "Send a
+		## finger from a probe through `push_input`"). A bare emulated press pushed alone never reached a Button's
+		## `button_down` on 4.8 (measured on a plain Button in a SubViewport with no app: press alone 0, with the touch 1),
+		## so "Open to edit" did nothing: the phone leg's one red check, "the note opens in Write", 1 of 78 (verifier
+		## 2026-12-20 on `0a25ca17`). The engine's, so the probe was the wrong side; it now sends the pair a finger does.
+		_vp.push_input(ev)
+		var st := InputEventScreenTouch.new()
+		st.index = 0
+		st.pressed = pressed
+		st.position = p
+		_vp.push_input(st)
+	else:
+		_vp.push_input(ev)
 	await _frames(2)
 
 
