@@ -1276,6 +1276,20 @@ to the prototype:
   take, per failure: sheets for the two width failures (option 2 there); option 3 or Ruling KZ's eye for a front on
   enclosed seas; and the held-out regression, which no option above covers.
 
+  **Early uplift (`pre`) on column 4, every flank, 2026-12-20 (Ruling LA (c); section 11.10, "Early uplift"): no value
+  passes both ways.** `pre` 0.75 fixes 71077345 `1+` (0.89 on all three surfaces) but takes 800 km 12345 `0-` and `1-`
+  over 1.86 (1.93, 1.99). `pre` 0.25 is clean and leaves `1+` at 1.93-2.19. These are the numbers your two open points
+  need, not a decision on them (`cartalith-native/docs/evidence/causal-belts-cb8-pre-2026-12-20/`, README section 6):
+  - **Exempting 12345 `2+`** (2.46-2.72 on 12-14 outlets; 10-12 of its 15-17 transverse outlets drain into enclosed
+    seas) passes the tuning worlds in column 4 and at `pre` 0.25. Held out, it still fails 71077345 `1+` at `pre` up to
+    0.5 and 483920 `0+` draw 1 (2.25 on 5 outlets) at every `pre`. Ruling KZ's wording (a front across the strike) does
+    not cover it as written.
+  - **A minimum outlet count before a flank is read:**
+    - 4 removes no failure, and loses the Himalaya's reading (3 outlets on the same reader).
+    - 6 removes 71077345 `1+` and 483920 `0+` at `pre` 0.25 (5 outlets each), but also the southern Alps' reading (5) and
+      half of ours.
+    - At `pre` 0 alone, 5 removes 483920 (4 outlets).
+
 - **O10. Does CB-R2 apply where a flank's front is a coast across the strike? Answered 2026-12-19 as Ruling KZ: no; CB-R2
   does not judge a front that cuts across the strike, such flanks are judged by eye on the frames, and CB-6 may be built
   from section 11.10 round 4 (option 1 below). (New 2026-12-19, CB-6 round 4.)** Evidence:
@@ -1554,3 +1568,32 @@ low and hard to see.
 
 **Next:** O11, with this round's split of the four failures (section 11.9). `pre` is a CB-8 item, to run on every flank
 before it is taken.
+
+**Early uplift (`pre`) on column 4, in Python (2026-12-20, Ruling LA (c)): no value fixes 71077345 `1+` without
+regressing a passing flank; no build specification.** Scripts, tables and frames:
+`cartalith-native/docs/evidence/causal-belts-cb8-pre-2026-12-20/` (`pre.py`, README, `results/tables.md`). Column 4 is
+stage 5 + the sheets (`sh=110+in=0.5+long=1`) + CB-8's candidate. `pre` 0.25, 0.5 and 0.75 were each applied to every
+flank: the eight tuning worlds first, then the held-out 71077345 and 483920 at three scales on three surfaces.
+
+| | column 4 | `pre` 0.25 (chosen on the tuning worlds) | 0.5 | 0.75 |
+|---|---|---|---|---|
+| 1 600 km 71077345 `1+`, three surfaces | 2.26-2.41 | 1.93-2.19 | 1.95-2.05 | **0.89** |
+| 3 200 km 12345 `2+` | 2.46 | 2.72 | 2.62 | 2.55 |
+| 1 600 km 483920 `0+`, held out, draw 1 | 2.99 (4 outlets) | 2.25 (5) | 2.25 (5) | 2.25 (5) |
+| passing flanks taken over 1.86 | - | none | 3 200 km 31337 `0+` (2.18), 800 km 12345 `1-` (1.99) | 800 km 12345 `0-` (1.93) and `1-` (1.99) |
+
+- **`pre` 0.75 fixes `1+`** but takes two folded 800 km flanks over the bar. Both were already near it in column 4 (1.76 and
+  1.82), on 4-6 outlets.
+- **`pre` 0.25 regresses nothing** and fixes nothing held out. The value was chosen by a rule written before the held-out
+  seeds were read.
+- B13a and B13b are 0 everywhere. Coherence on the fold ground stays in span on every tuning surface and on 15-16 of 18
+  held-out ones.
+- 12345 `2+` keeps 10-12 of 15-17 outlets on enclosed seas at every `pre`.
+- **Asymmetric sheets** (forelimb 0.35 of the width, the engine's `belt::FORELIMB_SHARE`; a fault-bend fold's forelimb is
+  the steeper, Suppe 1983) change no verdict at `pre` 0.25. 800 km sheet coherence stays at 0.68-0.77.
+- **That coherence follows the erosion's depth:** `K t` 4 at 800 km (a median cut of 210 m against 72 m) reads 0.42, with
+  no CB-R2 change on that world. That is CB-8's grid dependence, not the sheets' shape.
+- **The straight ruled river strokes in the frames are the frames' D8 over planar ground**, mostly off the belt, not
+  valleys in the surface. On the eroded belt the few left are channels the erosion's D8 cut.
+
+The numbers for the owner's two open points are in section 11.9 (O11).

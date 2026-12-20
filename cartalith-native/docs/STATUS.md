@@ -1814,6 +1814,24 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - No folded flank changes; B13a and B13b are 0; coherence on the sheets is 0.24-0.75 (over 0.60 on two 800 km worlds).
   - **Multiple flow directions** (`cb8.py`'s `mfd`) fix neither the grid dependence (half the cell size still cuts 0.58-0.59
     as deep) nor `1+` (2.21).
+- **Early uplift (`pre`) on column 4 in Python, 2026-12-20 (Ruling LA (c)): no value fixes 71077345 `1+` without
+  regressing a passing flank, so no build specification. Python only, no Rust changed.**
+  `cartalith-native/docs/evidence/causal-belts-cb8-pre-2026-12-20/` (`pre.py`, README, `results/tables.md`); the study's
+  section 11.10 ("Early uplift") and 11.9 (O11). The setup:
+  - column 4 is stage 5 + the sheets + CB-8's candidate;
+  - `pre` 0.25, 0.5 and 0.75 were each applied to every flank: the tuning worlds first, then held-out 71077345 and 483920
+    at 800, 1 600 and 3 200 km on three surfaces.
+  - **`pre` 0.75 fixes 1 600 km 71077345 `1+`** (2.26-2.41 to 0.89 on all three surfaces), but takes 800 km 12345 `0-`
+    and `1-` over the bar (1.76 to 1.93 and 1.82 to 1.99).
+  - **`pre` 0.25, chosen on the tuning worlds by a rule written before the held-out seeds were read,** regresses
+    nothing and leaves `1+` at 1.93-2.19.
+  - 12345 `2+` reads worse at every value (2.55-2.72). Held-out 483920 `0+` draw 1 reads 2.25 at every value (2.99 in
+    column 4).
+  - B13a and B13b are 0.
+  - **Asymmetric sheets** (forelimb 0.35, `sheets.py`'s new `fl`) change no verdict at `pre` 0.25. They leave 800 km sheet
+    coherence at 0.68-0.77.
+  - `K t` 4 at 800 km brings 800 km sheet coherence into span (0.75 to 0.42): CB-8's grid dependence.
+  - **The frames' straight ruled river strokes are the frames' D8 over planar ground**, not valleys in the surface.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 

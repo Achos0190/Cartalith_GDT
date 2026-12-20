@@ -15,6 +15,9 @@ most 1.86, Ruling KX) once CB-8's candidate erosion has run over it?
 - `sh=<W0>+in=<f>`: the same flanks, sheets from `f` of the half-width off the divide (the outer part);
 - `+k=<x>`: the sheets' spacing times `x` of the cover's (round 4's row 4 has 2);
 - `+long=1`: the sheets' lengths scaled by the same `k` (round 2: a sheet is a fold scaled `k` times in plan);
+- `+fl=<share>` (added 2026-12-20 by the early-uplift round, `causal-belts-cb8-pre-2026-12-20/`): each sheet drawn
+  asymmetric, its forelimb (the side down the envelope, toward its own front) `share` of the sheet's width and its
+  backlimb the rest, crest on the axis and the width unchanged (`_draw_asym`); absent: round 4's symmetric lens;
 - `<arm>@<consts>`: extra erosion constants added to CB-8's candidate (`CANDIDATE`), e.g. `off@mfd=1.1`, `off@pre=0.75`;
   every arm is eroded by the candidate, never another erosion.
 
@@ -29,10 +32,13 @@ CB-R2's reader or limit; be read as engine code. Nothing here is engine code.
 """
 import copy
 import json
+import math
 import os
 import sys
 
 import numpy as np
+from numba import njit
+from scipy import ndimage as ndi
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "causal-belts-cb8-erosion-2026-12-20"))
@@ -46,6 +52,58 @@ CANDIDATE = "grow+K=2+D=0.5+keep=1"   # CB-8's best erosion (its README, section
 SHEET_ROLL = 20                       # sheets draw with `folds.draws`' salt 66 + 20 + k, apart from the folds' 66 + k
 RIDGES = folds.FOLDED + folds.SHEETS  # where round 4 already places a ridge: no sheet there
 STIFF_KM, WOB_DEG = 40.0, 15.0        # round 4's `stiff` and `wob` (its rows 5 and 4), so sheets and folds share a strike
+SADDLE_KM = folds.SADDLE_KM   # a chain's saddle half-length, read once for `_draw_asym` (numba takes it as a constant)
+FRONT_KM = 10.0   # `fl`: the envelope is smoothed over this (gaussian sigma) before its fall gives each sheet its front
+                  # side (judgement: about a sheet's half-width, so a single cell's step does not flip a sheet's vergence)
+
+
+@njit(cache=True)
+def _draw_asym(X, Y, T, F, half, high, length, many, knot, low, c, gw, gh, wrap, ux, uy, fl):
+    """`folds._draw` with each sheet asymmetric: across its axis the cos^2 lens runs `2 fl` of the half-width on the
+    front side (`ux, uy`: the unit fall of the smoothed envelope at the axis point) and `2 (1 - fl)` on the back side,
+    so the crest stays on the axis, the width is unchanged and the forelimb is the steeper (a fault-bend or
+    fault-propagation fold's steep, short forelimb over its long backlimb: Suppe 1983; the engine's
+    `belt::FORELIMB_SHARE` 0.35 shapes BR-3's folds the same way). At `fl` 0.5 it is `folds._draw` to rounding. Must
+    never move a crest, change a sheet's height or change its full width across the axis (front plus back is always the
+    symmetric lens's; the back reaches `2 (1 - fl)` of the half-width past the axis, beyond the symmetric footprint)."""
+    out = np.zeros((gh, gw))
+    kb, kf = 2.0 * (1.0 - fl), 2.0 * fl
+    for e in range(len(X)):
+        nose = math.sin(math.pi * T[e]) ** 0.7
+        f = F[e]
+        for q in range(many[f] - 1):
+            nose *= 1 - (1 - low[q, f]) * math.exp(-((T[e] * length[f] - knot[q, f]) / SADDLE_KM) ** 2)
+        lens = half[f] * math.sqrt(nose)
+        hw = max(lens, c)
+        i0, j0 = int(X[e] / c), int(Y[e] / c)
+        ja = min(max(j0, 0), gh - 1)
+        ia = i0 % gw if wrap else min(max(i0, 0), gw - 1)
+        fx, fy = ux[ja, ia], uy[ja, ia]
+        r = int(hw * max(kb, kf) / c) + 1
+        for j in range(max(j0 - r, 0), min(j0 + r + 1, gh)):
+            for i in range(i0 - r, i0 + r + 1):
+                ii = i % gw if wrap else i
+                if ii < 0 or ii >= gw:
+                    continue
+                dx, dy = (i + 0.5) * c - X[e], (j + 0.5) * c - Y[e]
+                s = dx * fx + dy * fy
+                k = kf if s > 0 else kb
+                d = math.sqrt(max(dx * dx + dy * dy - s * s, 0.0) + (s / k) ** 2)
+                if d < hw:
+                    v = high[f] * nose * lens / hw * math.cos(math.pi * d / (2 * hw)) ** 2
+                    if v > out[j, ii]:
+                        out[j, ii] = v
+    return out
+
+
+def front_dir(w):
+    """(ux, uy): per cell, the unit vector down the envelope `E` smoothed over `FRONT_KM`, toward the flank's own front on
+    either side of a divide; (0, 0) where it has no fall, which draws that sheet symmetric."""
+    Es = ndi.gaussian_filter(np.maximum(w.E, 0.0).astype(float), FRONT_KM / w.c, mode="nearest")
+    gy, gx = np.gradient(Es)
+    n = np.hypot(gx, gy)
+    ok = n > 1e-9
+    return np.where(ok, -gx / np.where(ok, n, 1), 0.0), np.where(ok, -gy / np.where(ok, n, 1), 0.0)
 
 
 def parse(arm):
@@ -70,19 +128,24 @@ def ground(w, g, share, p):
     return out & (w.E > cb8.E_TOE_M) & (w.S3 >= 0) & ~np.isin(w.zone, RIDGES)
 
 
-def sheet_field(w, g, on, k, roll, long=False):
+def sheet_field(w, g, on, k, roll, long=False, fl=None):
     """The sheets in metres: `folds.whalebacks` on a copy of the world whose only sheet ground is `on` (zone 3, so its
     spacing is `k` x the cover's), with round 4's `wide` constants, stiff axes and turned strike. The copy keeps the core
     and the plateau flat (zone 5) and clears the other zones, so the strike is the folds' own. `long`: the lengths (the
     ridge-body draw, its clip, a chain's longest, the shortest kept) are scaled by `k` too, so a sheet is a fold scaled
     `k` times in plan and keeps the fold's aspect (round 2; without it a sheet 2 spacings apart keeps the fold's 20 km
-    median length and `o8.FULL_ASPECT` lowers it to about a third)."""
+    median length and `o8.FULL_ASPECT` lowers it to about a third). `fl`: each sheet asymmetric, its forelimb that share of
+    its width (`_draw_asym`); None draws round 4's symmetric lens through `folds._draw` itself."""
     if not on.any():
         return np.zeros(w.E.shape), 0, None
     u = copy.copy(w)
     u.zone = np.where(on, 3, np.where(np.isin(w.zone, (4, 5)), 5, 0)).astype(w.zone.dtype)
     u.tc = w.tc * cb6f.WIDE_K
     saved = (o8.HALF_WIDTH, p1.FOLD_RELIEF_PER_KM, folds._place, folds.strike, o8.LEN_MED_KM, o8.LEN_KM, folds.CHAIN_KM, folds.MIN_KM)
+    draw = folds._draw
+    if fl is not None:
+        ux, uy = front_dir(w)
+        folds._draw = lambda *a: _draw_asym(*a, ux, uy, float(fl))
     o8.HALF_WIDTH, p1.FOLD_RELIEF_PER_KM = cb6f.WIDE_HALF, p1.FOLD_RELIEF_PER_KM / cb6f.WIDE_K
     if long:
         o8.LEN_MED_KM, o8.LEN_KM = o8.LEN_MED_KM * k, (o8.LEN_KM[0] * k, o8.LEN_KM[1] * k)
@@ -96,6 +159,7 @@ def sheet_field(w, g, on, k, roll, long=False):
         fold, got, room, _ = folds.whalebacks(u, g, strike_on=kw.pop("strike", 0), roll=SHEET_ROLL + roll, **kw)
     finally:
         o8.HALF_WIDTH, p1.FOLD_RELIEF_PER_KM, folds._place, folds.strike, o8.LEN_MED_KM, o8.LEN_KM, folds.CHAIN_KM, folds.MIN_KM = saved
+        folds._draw = draw
     return np.where(on, fold, 0.0), len(got), room
 
 
@@ -107,7 +171,7 @@ def build(w, g, stem, surface, arm, share):
     fold = z["fold"].astype(float)
     on = ground(w, g, share, p)
     roll = int(surface.partition("_")[2] or 0)
-    sh, n, room = sheet_field(w, g, on, p.get("k", folds.SHEET_K), roll, p.get("long", 0) > 0)
+    sh, n, room = sheet_field(w, g, on, p.get("k", folds.SHEET_K), roll, p.get("long", 0) > 0, p.get("fl"))
     ridge = np.maximum(fold, sh)
     S = np.where(w.S3 >= 0, w.S3 + ridge, w.S3)
     S = o8.syncline_fill(w, S, np.zeros(S.shape, bool))
