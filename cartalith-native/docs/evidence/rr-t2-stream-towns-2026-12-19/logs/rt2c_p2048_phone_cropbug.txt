@@ -1,0 +1,359 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards balanced)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:288)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:808)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:339)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build ade60f46dad8
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[WARN cartalith-gen] STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 8 Climate; 16 rayon threads)
+[INFO cartalith-gen] [generate +5.4 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 5.4 s)
+[INFO cartalith-gen] [generate +5.4 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +5.4 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +5.8 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.4 s)
+[INFO cartalith-gen] [generate +6.0 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.2 s)
+[INFO cartalith-gen] [generate +6.1 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.1 s)
+[INFO cartalith-gen] [generate +6.1 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +6.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.2 s)
+[INFO cartalith-gen] [generate +7.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 1.3 s)
+[INFO cartalith-gen] [generate +7.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +8.9 s] civ: trade balances (previous step 'civ: consolidate ways' took 1.4 s)
+[INFO cartalith-gen] [generate +9.0 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +9.3 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.4 s)
+[WARN cartalith-gen] STILL IN 'civ: territory' for 1 s (generate running 10 s; engine stage 10 Resources & soils; 16 rayon threads)
+[INFO cartalith-gen] [generate +10.1 s] civ: provinces (previous step 'civ: territory' took 0.8 s)
+[INFO cartalith-gen] [generate +10.1 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +10.3 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.2 s)
+[INFO cartalith-gen] [generate +10.3 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +10.3 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 10.3 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.4 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: river network (previous step 'warm: valley shading' took 0.5 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +1.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.2 s)
+[INFO cartalith-gen] [warm +1.2 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.2 s)
+[INFO cartalith-gen] [warm +1.2 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +1.6 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.4 s)
+[INFO cartalith-gen] [warm +1.6 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +1.6 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +1.6 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +1.6 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] warm finished in 1.6 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 241 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 1638 ms on the main thread
+
+== 1. the switch is live ==
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (542)
+  drawn strokes (widths, not parallel_of): off 491, on 491 (new 0); runs with parallel_of AND widths: off 0, on 0
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (491 -> 491)
+
+== 2-4. one curve, smooth, nothing lost (every river town) ==
+  PASS  stream class: civ.bank_sites is off for the class pass (read back)
+  PASS  stream class: the settlement list is the same with bank sites off (241, 241)
+[WARN cartalith-gen] town tid 1 took 1.50 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.49 s)
+[WARN cartalith-gen] town tid 5 took 7.70 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 7.70 s)
+[INFO cartalith-gen] markers job: done
+[WARN cartalith-gen] town tid 2 took 2.11 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.11 s)
+[WARN cartalith-gen] town tid 5 took 3.31 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 3.30 s)
+[WARN cartalith-gen] town tid 11 took 1.69 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.68 s)
+[WARN cartalith-gen] town tid 18 took 4.14 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 4.14 s)
+[WARN cartalith-gen] town tid 19 took 2.71 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.70 s)
+[WARN cartalith-gen] town tid 26 took 4.19 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.18 s)
+[WARN cartalith-gen] town tid 155 took 1.48 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.48 s)
+  PASS  civ.bank_sites is on for the town rows (read back)
+[WARN cartalith-gen] town tid 1 took 19.98 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 19.97 s)
+[WARN cartalith-gen] town tid 1 took 4.18 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.17 s)
+  town #0 (1409,551) nearest run drawn=true at 0.00 cells: offset off 186.0 on 0.1 m | turn off 90.0 on 56.2 | river vertices in box off 402 on 173 | corners off 2 on 2, not the map's on 0; map corners 4, map turn 56.2 | river[0] off (3206.2, 862.5) on (2131.5, 1452.6)
+[WARN cartalith-gen] town tid 2 took 8.70 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 8.69 s)
+[WARN cartalith-gen] town tid 2 took 2.63 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.62 s)
+  town #1 (96,381) nearest run drawn=true at 0.00 cells: offset off 166.4 on 0.0 m | turn off 45.0 on 73.3 | river vertices in box off 372 on 213 | corners off 2 on 6, not the map's on 0; map corners 7, map turn 73.3 | river[0] off (2972.1, 2166.3) on (1328.2, 2101.6)
+[WARN cartalith-gen] town tid 3 took 1.77 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.77 s)
+[WARN cartalith-gen] town tid 3 took 2.90 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.90 s)
+  town #2 (13,291) nearest run drawn=true at 0.00 cells: offset off 97.1 on 0.1 m | turn off 45.0 on 15.2 | river vertices in box off 286 on 287 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 15.2 | river[0] off (2536.9, 626.5) on (2723.6, 644.7)
+[WARN cartalith-gen] town tid 4 took 9.15 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 9.14 s)
+[WARN cartalith-gen] town tid 4 took 2.66 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.65 s)
+  town #3 (115,172) nearest run drawn=true at 0.00 cells: offset off 212.1 on 0.1 m | turn off 45.0 on 23.6 | river vertices in box off 338 on 228 | corners off 5 on 0, not the map's on 0; map corners 0, map turn 23.6 | river[0] off (503.9, -316.3) on (646.4, -660.9)
+[WARN cartalith-gen] town tid 5 took 5.67 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 5.67 s)
+[WARN cartalith-gen] town tid 5 took 8.51 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 8.50 s)
+  town #4 (1413,1374) nearest run drawn=true at 0.52 cells: offset off 97.8 on 0.1 m | turn off 0.0 on 53.9 | river vertices in box off 42 on 293 | corners off 0 on 3, not the map's on 0; map corners 3, map turn 54.1 | river[0] off (68.8, 1406.3) on (97.5, 1593.9)
+[WARN cartalith-gen] town tid 6 took 1.54 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.54 s)
+[WARN cartalith-gen] town tid 6 took 3.91 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 3.91 s)
+  town #5 (1505,606) nearest run drawn=true at 0.00 cells: offset off 126.4 on 0.1 m | turn off 45.0 on 33.4 | river vertices in box off 289 on 303 | corners off 4 on 1, not the map's on 0; map corners 1, map turn 33.5 | river[0] off (2118.6, 494.7) on (2282.1, 346.4)
+[WARN cartalith-gen] town tid 7 took 8.73 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 8.72 s)
+[WARN cartalith-gen] town tid 7 took 6.03 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 6.01 s)
+  town #6 (32,598) nearest run drawn=true at 0.00 cells: offset off 254.5 on 0.1 m | turn off 90.0 on 80.5 | river vertices in box off 405 on 356 | corners off 4 on 8, not the map's on 0; map corners 8, map turn 80.6 | river[0] off (2579.1, -636.1) on (1969.9, -234.5)
+[WARN cartalith-gen] town tid 8 took 1.48 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.48 s)
+[WARN cartalith-gen] town tid 8 took 2.16 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.15 s)
+  town #7 (1304,406) nearest run drawn=true at 0.71 cells: offset off 74.0 on 71.3 m | turn off 45.0 on 45.0 | river vertices in box off 79 on 97 | corners off 1 on 1, not the map's on 1; map corners 0, map turn 18.0 | river[0] off (2021.9, 1015.6) on (2090.9, 1084.6)
+  OWN CORNERS town #7 (1304,406): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 71.3 m, max turn on 45.0, map turn 18.0
+  town #8 (1313,509) nearest run drawn=true at 0.02 cells: offset off 39.9 on 0.1 m | turn off 45.0 on 14.2 | river vertices in box off 189 on 199 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 17.8 | river[0] off (2185.7, 622.7) on (2367.3, 507.7)
+[WARN cartalith-gen] town tid 10 took 1.85 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.84 s)
+  town #9 (1278,1397) nearest run drawn=true at 0.00 cells: offset off 77.9 on 0.1 m | turn off 45.0 on 9.9 | river vertices in box off 270 on 284 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 12.1 | river[0] off (523.7, 2251.8) on (468.9, 2239.6)
+[WARN cartalith-gen] town tid 11 took 14.06 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 14.05 s)
+[WARN cartalith-gen] town tid 11 took 4.19 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.17 s)
+  town #10 (815,1480) nearest run drawn=true at 0.00 cells: offset off 373.6 on 0.1 m | turn off 45.0 on 17.0 | river vertices in box off 378 on 260 | corners off 3 on 0, not the map's on 0; map corners 2, map turn 35.8 | river[0] off (-649.3, 1610.5) on (-458.3, 614.5)
+  town #11 (1129,1319) nearest run drawn=true at 0.60 cells: offset off 110.1 on 0.1 m | turn off 45.0 on 97.5 | river vertices in box off 199 on 254 | corners off 2 on 5, not the map's on 0; map corners 5, map turn 97.5 | river[0] off (1631.3, -156.2) on (1614.4, -515.0)
+[WARN cartalith-gen] town tid 16 took 2.80 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.80 s)
+  OWN CORNERS town #15 (1250,160): 2 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 83.7 m, max turn on 90.0, map turn 55.2
+[WARN cartalith-gen] town tid 18 took 2.21 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.20 s)
+[WARN cartalith-gen] town tid 18 took 5.60 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.59 s)
+[WARN cartalith-gen] town tid 19 took 5.29 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.29 s)
+[WARN cartalith-gen] town tid 19 took 1.44 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.43 s)
+[WARN cartalith-gen] town tid 22 took 2.62 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.62 s)
+[WARN cartalith-gen] town tid 26 took 8.66 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 8.65 s)
+[WARN cartalith-gen] town tid 26 took 6.65 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 6.64 s)
+  OWN CORNERS town #39 (1677,489): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 454.4 m, max turn on 180.0, map turn 75.2
+[WARN cartalith-gen] town tid 43 took 5.31 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 5.31 s)
+[WARN cartalith-gen] town tid 44 took 3.00 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.99 s)
+[WARN cartalith-gen] town tid 47 took 1.36 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.36 s)
+[WARN cartalith-gen] town tid 48 took 1.11 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.11 s)
+[WARN cartalith-gen] town tid 49 took 2.23 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.23 s)
+[WARN cartalith-gen] town tid 54 took 2.33 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.33 s)
+[WARN cartalith-gen] town tid 63 took 1.14 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.13 s)
+[WARN cartalith-gen] town tid 70 took 1.76 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.76 s)
+[WARN cartalith-gen] town tid 75 took 1.56 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.56 s)
+[WARN cartalith-gen] town tid 76 took 2.32 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.32 s)
+  UNDRAWN town #88 (1143,1480): run order 3 own_order 2 discharge 15411.41 (Q/Q_max 0.03325) cells 13 keys widths=false parallel_of=497
+[WARN cartalith-gen] town tid 98 took 1.63 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.63 s)
+[WARN cartalith-gen] town tid 129 took 1.43 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.43 s)
+  UNDRAWN town #135 (584,824): run order 2 own_order 1 discharge 4819.34 (Q/Q_max 0.01040) cells 6 keys widths=false parallel_of=316
+[WARN cartalith-gen] town tid 155 took 1.04 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.04 s)
+[WARN cartalith-gen] town tid 155 took 1.56 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.55 s)
+  UNDRAWN town #196 (1371,270): run order 3 own_order 1 discharge 37917.01 (Q/Q_max 0.08180) cells 6 keys widths=false parallel_of=73
+  UNDRAWN town #197 (286,75): run order 2 own_order 1 discharge 1115.41 (Q/Q_max 0.00241) cells 4 keys widths=false parallel_of=12
+[WARN cartalith-gen] town tid 204 took 1.56 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.55 s)
+[WARN cartalith-gen] town tid 238 took 1.01 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.01 s)
+  STREAM TOWNS (the class, read with bank sites off): 35 of 189 river towns; in this run's state (bank sites on): quay street off 25, on 28; harbour off 13, on 23; laid width median 45.3 m, the map's drawn width there median 39.7 m (0 with no drawn width); laid at 5 m: 0; channel narrower than the drawn width (the rest stamped as water): 6; buildings with a vertex inside a drawn stroke: 0 of 12120
+  PASS  STREAM CLASS: at least two stream towns were found (35), so the checks below are not vacuous
+  PASS  KY (b): no stream town is laid at Ruling HE's 5 m (0 of 35)
+  PASS  KY (b): no building of a stream town has a vertex inside a drawn stroke (0 of 12120, 35 towns measured)
+  PASS  KY (a): stream towns drawn wide enough have their ports (quay 28, harbour 23)
+  189 river towns measured, 4 of them beside a river the map does not draw (no channel width, or a parallel run)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  offset to the drawn river, per-town max (m): median off 163.3, on 0.1; towns on the curve (<= 30 m): 180 of 189
+  sharpest turn: median off 45.0, on 50.4 deg; staircase vertices over 30 deg: off 381, on 539
+  the MAP curve's own: sharpest turn median 51.5 deg, corners over 30 deg in the boxes 594; layout corners not on a map corner: off 317, on 4 (0 of them in towns on the curve); corners where a drawn run ends (a reach to the sea, a trunk joined), on 1
+  buildings moved by (median share): 0.113
+  PASS  ONE CURVE: at least 85% (Ruling JC) of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (180 of 185; the others sit on a run the map merged into a heavier one)
+  ALL river towns within 30 m of a DRAWN run with the switch on: 183 of 189
+  PASS  ONE CURVE (all towns): at least 85% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (183 of 189)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (163.3 m)
+  PASS  SMOOTH: no town on the drawn curve has a corner over 30 deg that is not the map curve's own (0; all towns 4)
+  PASS  SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (50.4, map 51.5 deg)
+  PASS  control: with it off the raw trace has corners the map curve does not (317)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.113)
+
+== 5. the frames ==
+  stream towns skipped as under the plate frame (the map covers them with bare paper, so no map frame can show them): [189, 234]
+  PASS  at least two stream towns with 60 or more buildings to frame (33)
+  stream towns framed: ["#4 quay 52 laid 29 m drawn 21 m", "#6 quay 10 laid 202 m drawn 191 m"]
+  town #4 (1413, 1374), 4124 buildings
+  PASS  town #4 stands inside the plate interior, so its map frames can show it (RR-T2 map-edge framing)
+[WARN cartalith-gen] town tid 5 took 6.31 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 6.31 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[WARN cartalith-gen] town tid 40 took 1.47 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 1.47 s)
+  FAIL  town #4 City Viewer frame (off, x1) drew a town plan (32 colours)
+  PASS  town #4 City Viewer frame (off, x4) drew a town plan (112 colours)
+[WARN cartalith-gen] town tid 5 took 5.40 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 5.40 s)
+[INFO cartalith-gen] markers job: done
+[WARN cartalith-gen] town tid 5 took 6.44 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 6.44 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #4 deep map (off) drew (352 colours, 12 zoom steps)
+[WARN cartalith-gen] town tid 5 took 10.30 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 10.29 s)
+[WARN cartalith-gen] town tid 5 took 6.78 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 6.78 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  FAIL  town #4 City Viewer frame (on, x1) drew a town plan (65 colours)
+  PASS  town #4 City Viewer frame (on, x4) drew a town plan (113 colours)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #4 deep map (on) drew (372 colours, 12 zoom steps)
+  PASS  town #4: the City Viewer frames differ off to on (249 sampled pixels; control)
+  town #6 (32, 598), 3339 buildings
+  PASS  town #6 stands inside the plate interior, so its map frames can show it (RR-T2 map-edge framing)
+[WARN cartalith-gen] town tid 7 took 3.93 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.92 s)
+[WARN cartalith-gen] town tid 5 took 8.05 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 8.04 s)
+[INFO cartalith-gen] markers job: done
+[WARN cartalith-gen] town tid 5 took 4.56 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 4.55 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  FAIL  town #6 City Viewer frame (off, x1) drew a town plan (34 colours)
+  FAIL  town #6 City Viewer frame (off, x4) drew a town plan (34 colours)
+[WARN cartalith-gen] town tid 7 took 4.61 s in a batch of 2 (overrides 0.00 s, context 0.01 s, callback 4.60 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #6 deep map (off) drew (207 colours, 12 zoom steps)
+[WARN cartalith-gen] town tid 7 took 4.51 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.51 s)
+[WARN cartalith-gen] town tid 7 took 3.79 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.78 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  FAIL  town #6 City Viewer frame (on, x1) drew a town plan (62 colours)
+  FAIL  town #6 City Viewer frame (on, x4) drew a town plan (49 colours)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #6 deep map (on) drew (218 colours, 12 zoom steps)
+  PASS  town #6: the City Viewer frames differ off to on (234 sampled pixels; control)
+RESULT: FAIL (6 failed) checks=37
+[WARN cartalith-gen] town tid 7 took 3.87 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.86 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+[WARN cartalith-gen] town tid 5 took 8.37 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 8.37 s)
+[INFO cartalith-gen] markers job: done
+ERROR: 3 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+ERROR: 1 shaders of type CanvasShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:851)
+ERROR: Texture with GL ID of 1777: leaked 12582909 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 514: leaked 349524 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 517: leaked 262140 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 518: leaked 262140 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 691: leaked 262140 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+rc 1

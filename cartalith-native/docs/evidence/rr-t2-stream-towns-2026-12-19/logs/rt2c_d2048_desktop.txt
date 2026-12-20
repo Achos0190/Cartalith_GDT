@@ -1,0 +1,629 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards balanced)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:288)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:808)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:339)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build ade60f46dad8
+ERROR: Couldn't open directory at path "C:/cw/rt2c_scratch/app_d2048b/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5659)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[WARN cartalith-gen] STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 8 Climate; 16 rayon threads)
+[INFO cartalith-gen] [generate +5.6 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 5.6 s)
+[INFO cartalith-gen] [generate +5.7 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +5.7 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +6.1 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.4 s)
+[INFO cartalith-gen] [generate +6.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.2 s)
+[INFO cartalith-gen] [generate +6.4 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.1 s)
+[INFO cartalith-gen] [generate +6.4 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +6.6 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.2 s)
+[INFO cartalith-gen] [generate +7.9 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 1.3 s)
+[INFO cartalith-gen] [generate +7.9 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +9.3 s] civ: trade balances (previous step 'civ: consolidate ways' took 1.4 s)
+[INFO cartalith-gen] [generate +9.3 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +9.7 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.4 s)
+[WARN cartalith-gen] STILL IN 'civ: territory' for 0 s (generate running 10 s; engine stage 10 Resources & soils; 16 rayon threads)
+[INFO cartalith-gen] [generate +10.5 s] civ: provinces (previous step 'civ: territory' took 0.8 s)
+[INFO cartalith-gen] [generate +10.5 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +10.6 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.2 s)
+[INFO cartalith-gen] [generate +10.6 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +10.6 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 10.6 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.4 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: river network (previous step 'warm: valley shading' took 0.5 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.8 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +1.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.2 s)
+[INFO cartalith-gen] [warm +1.2 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.2 s)
+[INFO cartalith-gen] [warm +1.2 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +1.7 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.4 s)
+[INFO cartalith-gen] [warm +1.7 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +1.7 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +1.7 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +1.7 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] warm finished in 1.7 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 241 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 1521 ms on the main thread
+
+== 1. the switch is live ==
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (542)
+  drawn strokes (widths, not parallel_of): off 491, on 491 (new 0); runs with parallel_of AND widths: off 0, on 0
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (491 -> 491)
+
+== 2-4. one curve, smooth, nothing lost (every river town) ==
+  PASS  stream class: civ.bank_sites is off for the class pass (read back)
+  PASS  stream class: the settlement list is the same with bank sites off (241, 241)
+[WARN cartalith-gen] town tid 1 took 1.49 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.49 s)
+[WARN cartalith-gen] town tid 5 took 7.02 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 7.02 s)
+[INFO cartalith-gen] markers job: done
+[WARN cartalith-gen] town tid 2 took 2.11 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.11 s)
+[WARN cartalith-gen] town tid 5 took 3.27 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 3.27 s)
+[WARN cartalith-gen] town tid 11 took 1.70 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.70 s)
+[WARN cartalith-gen] town tid 18 took 4.17 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 4.17 s)
+[WARN cartalith-gen] town tid 19 took 2.71 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.70 s)
+[WARN cartalith-gen] town tid 26 took 4.21 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.21 s)
+  PASS  civ.bank_sites is on for the town rows (read back)
+[WARN cartalith-gen] town tid 1 took 10.83 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 10.82 s)
+[WARN cartalith-gen] town tid 1 took 2.34 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.33 s)
+  town #0 (1409,551) nearest run drawn=true at 0.00 cells: offset off 186.0 on 0.1 m | turn off 90.0 on 56.2 | river vertices in box off 402 on 173 | corners off 2 on 2, not the map's on 0; map corners 4, map turn 56.2 | river[0] off (3206.2, 862.5) on (2131.5, 1452.6)
+[WARN cartalith-gen] town tid 2 took 4.57 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.56 s)
+[WARN cartalith-gen] town tid 2 took 1.45 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.44 s)
+  town #1 (96,381) nearest run drawn=true at 0.00 cells: offset off 166.4 on 0.0 m | turn off 45.0 on 73.3 | river vertices in box off 372 on 213 | corners off 2 on 6, not the map's on 0; map corners 7, map turn 73.3 | river[0] off (2972.1, 2166.3) on (1328.2, 2101.6)
+[WARN cartalith-gen] town tid 3 took 1.56 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.56 s)
+  town #2 (13,291) nearest run drawn=true at 0.00 cells: offset off 97.1 on 0.1 m | turn off 45.0 on 15.2 | river vertices in box off 286 on 287 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 15.2 | river[0] off (2536.9, 626.5) on (2723.6, 644.7)
+[WARN cartalith-gen] town tid 4 took 5.01 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.01 s)
+[WARN cartalith-gen] town tid 4 took 1.41 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.40 s)
+  town #3 (115,172) nearest run drawn=true at 0.00 cells: offset off 212.1 on 0.1 m | turn off 45.0 on 23.6 | river vertices in box off 338 on 228 | corners off 5 on 0, not the map's on 0; map corners 0, map turn 23.6 | river[0] off (503.9, -316.3) on (646.4, -660.9)
+[WARN cartalith-gen] town tid 5 took 3.28 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 3.28 s)
+[WARN cartalith-gen] town tid 5 took 6.77 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 6.77 s)
+  town #4 (1413,1374) nearest run drawn=true at 0.52 cells: offset off 97.8 on 0.1 m | turn off 0.0 on 53.9 | river vertices in box off 42 on 293 | corners off 0 on 3, not the map's on 0; map corners 3, map turn 54.1 | river[0] off (68.8, 1406.3) on (97.5, 1593.9)
+[WARN cartalith-gen] town tid 6 took 2.13 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.13 s)
+  town #5 (1505,606) nearest run drawn=true at 0.00 cells: offset off 126.4 on 0.1 m | turn off 45.0 on 33.4 | river vertices in box off 289 on 303 | corners off 4 on 1, not the map's on 0; map corners 1, map turn 33.5 | river[0] off (2118.6, 494.7) on (2282.1, 346.4)
+[WARN cartalith-gen] town tid 7 took 4.82 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.81 s)
+[WARN cartalith-gen] town tid 7 took 3.34 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.33 s)
+  town #6 (32,598) nearest run drawn=true at 0.00 cells: offset off 254.5 on 0.1 m | turn off 90.0 on 80.5 | river vertices in box off 405 on 356 | corners off 4 on 8, not the map's on 0; map corners 8, map turn 80.6 | river[0] off (2579.1, -636.1) on (1969.9, -234.5)
+[WARN cartalith-gen] town tid 8 took 1.24 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.24 s)
+  town #7 (1304,406) nearest run drawn=true at 0.71 cells: offset off 74.0 on 71.3 m | turn off 45.0 on 45.0 | river vertices in box off 79 on 97 | corners off 1 on 1, not the map's on 1; map corners 0, map turn 18.0 | river[0] off (2021.9, 1015.6) on (2090.9, 1084.6)
+  OWN CORNERS town #7 (1304,406): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 71.3 m, max turn on 45.0, map turn 18.0
+  town #8 (1313,509) nearest run drawn=true at 0.02 cells: offset off 39.9 on 0.1 m | turn off 45.0 on 14.2 | river vertices in box off 189 on 199 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 17.8 | river[0] off (2185.7, 622.7) on (2367.3, 507.7)
+[WARN cartalith-gen] town tid 10 took 1.02 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.02 s)
+  town #9 (1278,1397) nearest run drawn=true at 0.00 cells: offset off 77.9 on 0.1 m | turn off 45.0 on 9.9 | river vertices in box off 270 on 284 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 12.1 | river[0] off (523.7, 2251.8) on (468.9, 2239.6)
+[WARN cartalith-gen] town tid 11 took 7.80 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 7.80 s)
+[WARN cartalith-gen] town tid 11 took 3.22 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.21 s)
+  town #10 (815,1480) nearest run drawn=true at 0.00 cells: offset off 373.6 on 0.1 m | turn off 45.0 on 17.0 | river vertices in box off 378 on 260 | corners off 3 on 0, not the map's on 0; map corners 2, map turn 35.8 | river[0] off (-649.3, 1610.5) on (-458.3, 614.5)
+  town #11 (1129,1319) nearest run drawn=true at 0.60 cells: offset off 110.1 on 0.1 m | turn off 45.0 on 97.5 | river vertices in box off 199 on 254 | corners off 2 on 5, not the map's on 0; map corners 5, map turn 97.5 | river[0] off (1631.3, -156.2) on (1614.4, -515.0)
+[WARN cartalith-gen] town tid 15 took 1.25 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.25 s)
+[WARN cartalith-gen] town tid 16 took 1.06 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.05 s)
+[WARN cartalith-gen] town tid 16 took 3.29 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.29 s)
+  OWN CORNERS town #15 (1250,160): 2 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 83.7 m, max turn on 90.0, map turn 55.2
+[WARN cartalith-gen] town tid 18 took 3.05 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.04 s)
+[WARN cartalith-gen] town tid 18 took 9.90 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 9.88 s)
+[WARN cartalith-gen] town tid 19 took 6.33 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 6.32 s)
+[WARN cartalith-gen] town tid 19 took 1.50 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.49 s)
+[WARN cartalith-gen] town tid 22 took 3.22 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.22 s)
+[WARN cartalith-gen] town tid 26 took 11.16 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 11.15 s)
+[WARN cartalith-gen] town tid 26 took 9.45 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 9.43 s)
+[WARN cartalith-gen] town tid 30 took 1.36 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.35 s)
+[WARN cartalith-gen] town tid 40 took 1.54 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.54 s)
+[WARN cartalith-gen] town tid 40 took 1.46 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.45 s)
+  OWN CORNERS town #39 (1677,489): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 454.4 m, max turn on 180.0, map turn 75.2
+[WARN cartalith-gen] town tid 43 took 4.65 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 4.65 s)
+[WARN cartalith-gen] town tid 44 took 2.51 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.51 s)
+[WARN cartalith-gen] town tid 47 took 1.12 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.12 s)
+[WARN cartalith-gen] town tid 49 took 1.92 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.92 s)
+[WARN cartalith-gen] town tid 54 took 1.97 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.97 s)
+[WARN cartalith-gen] town tid 75 took 1.02 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.02 s)
+[WARN cartalith-gen] town tid 76 took 1.36 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.36 s)
+  UNDRAWN town #88 (1143,1480): run order 3 own_order 2 discharge 15411.41 (Q/Q_max 0.03325) cells 13 keys widths=false parallel_of=497
+  UNDRAWN town #135 (584,824): run order 2 own_order 1 discharge 4819.34 (Q/Q_max 0.01040) cells 6 keys widths=false parallel_of=316
+  UNDRAWN town #196 (1371,270): run order 3 own_order 1 discharge 37917.01 (Q/Q_max 0.08180) cells 6 keys widths=false parallel_of=73
+  UNDRAWN town #197 (286,75): run order 2 own_order 1 discharge 1115.41 (Q/Q_max 0.00241) cells 4 keys widths=false parallel_of=12
+[WARN cartalith-gen] town tid 204 took 1.52 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.52 s)
+  STREAM TOWNS (the class, read with bank sites off): 35 of 189 river towns; in this run's state (bank sites on): quay street off 25, on 28; harbour off 13, on 23; laid width median 45.3 m, the map's drawn width there median 39.7 m (0 with no drawn width); laid at 5 m: 0; channel narrower than the drawn width (the rest stamped as water): 6; buildings with a vertex inside a drawn stroke: 0 of 12120
+  PASS  STREAM CLASS: at least two stream towns were found (35), so the checks below are not vacuous
+  PASS  KY (b): no stream town is laid at Ruling HE's 5 m (0 of 35)
+  PASS  KY (b): no building of a stream town has a vertex inside a drawn stroke (0 of 12120, 35 towns measured)
+  PASS  KY (a): stream towns drawn wide enough have their ports (quay 28, harbour 23)
+  189 river towns measured, 4 of them beside a river the map does not draw (no channel width, or a parallel run)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  offset to the drawn river, per-town max (m): median off 163.3, on 0.1; towns on the curve (<= 30 m): 180 of 189
+  sharpest turn: median off 45.0, on 50.4 deg; staircase vertices over 30 deg: off 381, on 539
+  the MAP curve's own: sharpest turn median 51.5 deg, corners over 30 deg in the boxes 594; layout corners not on a map corner: off 317, on 4 (0 of them in towns on the curve); corners where a drawn run ends (a reach to the sea, a trunk joined), on 1
+  buildings moved by (median share): 0.113
+  PASS  ONE CURVE: at least 85% (Ruling JC) of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (180 of 185; the others sit on a run the map merged into a heavier one)
+  ALL river towns within 30 m of a DRAWN run with the switch on: 183 of 189
+  PASS  ONE CURVE (all towns): at least 85% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (183 of 189)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (163.3 m)
+  PASS  SMOOTH: no town on the drawn curve has a corner over 30 deg that is not the map curve's own (0; all towns 4)
+  PASS  SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (50.4, map 51.5 deg)
+  PASS  control: with it off the raw trace has corners the map curve does not (317)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.113)
+
+== 5. the frames ==
+  stream towns skipped as under the plate frame (the map covers them with bare paper, so no map frame can show them): [189, 234]
+  PASS  at least two stream towns with 60 or more buildings to frame (33)
+  stream towns framed: ["#4 quay 52 laid 29 m drawn 21 m", "#6 quay 10 laid 202 m drawn 191 m"]
+  town #4 (1413, 1374), 4124 buildings
+  PASS  town #4 stands inside the plate interior, so its map frames can show it (RR-T2 map-edge framing)
+[WARN cartalith-gen] town tid 5 took 3.47 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 3.47 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[WARN cartalith-gen] town tid 40 took 1.39 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 1.38 s)
+  PASS  town #4 City Viewer frame (off, x1) drew a town plan (151 colours)
+  PASS  town #4 City Viewer frame (off, x4) drew a town plan (131 colours)
+[WARN cartalith-gen] town tid 5 took 4.29 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 4.29 s)
+[INFO cartalith-gen] markers job: done
+[WARN cartalith-gen] town tid 5 took 3.61 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 3.60 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #4 deep map (off) drew (310 colours, 15 zoom steps)
+[WARN cartalith-gen] town tid 5 took 7.33 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 7.33 s)
+[WARN cartalith-gen] town tid 5 took 7.24 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 7.24 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #4 City Viewer frame (on, x1) drew a town plan (137 colours)
+  PASS  town #4 City Viewer frame (on, x4) drew a town plan (119 colours)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+  PASS  town #4 deep map (on) drew (315 colours, 15 zoom steps)
+  PASS  town #4: the City Viewer frames differ off to on (25685 sampled pixels; control)
+  town #6 (32, 598), 3339 buildings
+  PASS  town #6 stands inside the plate interior, so its map frames can show it (RR-T2 map-edge framing)
+[WARN cartalith-gen] town tid 7 took 4.11 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.10 s)
+[WARN cartalith-gen] town tid 5 took 7.81 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 7.81 s)
+[INFO cartalith-gen] markers job: done
+[WARN cartalith-gen] town tid 5 took 3.65 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 3.65 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #6 City Viewer frame (off, x1) drew a town plan (151 colours)
+  PASS  town #6 City Viewer frame (off, x4) drew a town plan (125 colours)
+[WARN cartalith-gen] town tid 7 took 4.12 s in a batch of 2 (overrides 0.00 s, context 0.01 s, callback 4.11 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #6 deep map (off) drew (196 colours, 15 zoom steps)
+[WARN cartalith-gen] town tid 7 took 3.49 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.48 s)
+[WARN cartalith-gen] town tid 7 took 3.44 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.43 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #6 City Viewer frame (on, x1) drew a town plan (138 colours)
+  PASS  town #6 City Viewer frame (on, x4) drew a town plan (115 colours)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+  PASS  town #6 deep map (on) drew (185 colours, 15 zoom steps)
+  PASS  town #6: the City Viewer frames differ off to on (51888 sampled pixels; control)
+RESULT: PASS (0 failed) checks=37
+[WARN cartalith-gen] town tid 7 took 3.45 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.45 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6051)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7703)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7669)
+       [4] _draw_chunk (res://map_overlay.gd:7040)
+       [5] _draw (res://map_overlay.gd:6485)
+[WARN cartalith-gen] town tid 5 took 7.70 s in a batch of 241 (overrides 0.00 s, context 0.00 s, callback 7.69 s)
+[INFO cartalith-gen] markers job: done
+rc 0

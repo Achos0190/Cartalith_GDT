@@ -5169,6 +5169,20 @@ under `--bank-sites-off` is printed, not graded: its 2 corners are the map's own
 done: a stream frame at 2 048 cells (the debug run did not reach its frames inside the probe's watchdog); a map-edge framing
 oddity at town #0 (8 cells from the west edge), cause not traced.
 
+**2026-12-20, RR-T2's leftovers: the 2 048 frames, the map edge and the 30 m corner**
+(`docs/evidence/rr-t2-stream-towns-2026-12-19/`, "Third pass"). Probe and docs only; no app code changed. (1) A release dll
+brought `_rivertown_probe.gd` to its frames at 2 048 cells (483920): #4 (quay street 52 points, laid 29 m, drawn 21 m) and #6
+(laid 202 m), desktop and the phone form (1080 x 2340, density 2.8125), opened; houses, streets and wall stop at the water.
+(2) The map-edge oddity is not a mis-centring: at town #0 (8, 49) the camera's `grid_to_view` is the view centre exactly, and
+the town stands under the plate border the raster paints over its outer `border_width_cells` (10 cells at 384, 28.7 at 2 048),
+where `MapOverlay._interior_rect` draws nothing. The probe now skips stream towns under the frame (8 of 48 at 384, 2 of 33 at
+2 048) with a check and a `--mutate frame` mutant; **owner question left in `OUTSTANDING_WORK.md`**: generation places towns in
+that band, where the map shows no pin or plan. (3) The 30 m corner under `--bank-sites-off` is the reference's 30 m channel
+nudge (`generate`, `ring`) moving the market off a wet box centre, with `Town::pin` following it: a registration offset, the
+layout's corner is at the box centre. Also fixed in the probe: the phone-form City Viewer crop was in logical px (a header
+patch, 32 to 65 colours on full plans); it is scaled, the phone colour bar is 50, and `--mutate phonecrop` fails the new crop
+width check.
+
 ### Town boxes after a single regenerate; rules revert keeps the stage status (2026-11-29)
 
 Two rows closed, each re-opened at its symbol first. (1) `ViewportHost.forget_urban_layout(index)` now calls

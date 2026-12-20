@@ -38,6 +38,8 @@ extends Node
 ##   Under `--bank-sites-off` SMOOTH's corner count is reported, not graded: see the note at that check.
 ## `--mutate off`: the "on" state is left off, so check 2 must FAIL (a probe that passes its own mutant is decoration).
 ## `--mutate ky`: the "on" state is laid with bank sites off, so check 6's drawn-width bar must FAIL.
+## `--mutate phonecrop` (with `--force-touch`): the phone City Viewer frames are cropped in logical px, so the crop-width check must FAIL.
+## `--mutate frame` (with `--streams`): stream towns under the plate frame are framed anyway, so the "stands inside the plate interior" check must FAIL (seed 483920 at 384 cells: town #0).
 ## Result: `RESULT: PASS|FAIL (<n> failed) checks=<n>`; exit 0 pass, 1 fail, 2 bad argument or watchdog.
 
 ## Measured 2026-11-22: 204 of 220 towns lie within 30 m, 122 within 5 m; the 5-30 m tail is the layout nudging its river off the market (labelled judgement).
@@ -97,6 +99,17 @@ func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 	var l2 := d.length_squared()
 	var t := 0.0 if l2 <= 0.0 else clampf((p - a).dot(d) / l2, 0.0, 1.0)
 	return p.distance_to(a + d * t)
+
+## Whether settlement `s` stands under the plate frame: the cell centre's place on the map is outside
+## `MapOverlay._interior_rect`, the part of the fit rect the terrain raster does not cover with bare paper and neatlines
+## (`render.rs::apply_border`, at least 10 cells deep). The camera centres such a town exactly (`move_view_to` maps the whole
+## fit rect, as the pins do) and the map then shows the frame, not the town: seed 483920's town #0 at (8, 49) in 384 x 288
+## (2026-12-20). Must never read the camera, so it holds at any zoom.
+func _under_frame(s: Dictionary) -> bool:
+	var ov = _app.viewport.overlay
+	var rect: Rect2 = ov.displayed_rect()
+	var at: Vector2 = rect.position + Vector2((float(s["x"]) + 0.5) / float(_gw), (float(s["y"]) + 0.5) / float(_gh)) * rect.size
+	return not ov._interior_rect(rect).has_point(at)
 
 ## Metres from each in-box vertex of `layout["river"]` to the nearest drawn river segment near the settlement;
 ## the per-town max, and the sharpest turn (degrees) over the in-box vertices.
@@ -542,8 +555,13 @@ func _ready() -> void:
 		## corners (seed 483920 at 384 cells, towns #128 and #176). Read with RTOWN_DUMP: each is the MAP's own corner (layout
 		## turn 45.0 and 43.7 deg against the map's 45.0 and 43.7 at the box centre), laid at (850, 625) m, 30.0 m from the
 		## map's vertex at (879, 633), a hair past the 30 m match radius (`ON_OFFSET_BAR_M`) that decides "the map's own".
-		## So the layout's corner is the map's, displaced 30 m along the river by the layout's own placement with the river
-		## laid 5 m wide instead of the drawn width; it is not a staircase. Why it moves was not traced further.
+		## Traced 2026-12-20 (read at the symbols, `cartalith-urban/src/generate.rs`, `generate`): the corner IS at the box
+		## centre (850, 625) m in both dumps, which is where the settlement's cell and the map's vertex are. With the river
+		## laid 5 m wide the centre is water (`site.is_water(mc)`), so the reference's channel nudge (`ring`, first radius 30 m,
+		## first angle 1/24 turn: 30 cos 15 = 28.98, 30 sin 15 = 7.76 = the pin's offset) moves the market, and `Town::pin`,
+		## which is the market when no rule set it, follows. The layout's river stays in the box frame, this probe maps
+		## layout points through `pin`, so the corner reads 30.0 m from the map's. Not a staircase and not a displaced corner:
+		## a registration offset that exists only when the settlement cell is inside the laid channel, i.e. with bank sites off.
 		## The count is still printed; the bar is graded in the app's state, where it passes.
 		print("  SMOOTH corner bar NOT GRADED under --bank-sites-off (a state the app never runs); corners not on a map corner: %d on the curve, %d in all" % [own_on_curve, own_on])
 	else:
@@ -574,9 +592,16 @@ func _ready() -> void:
 	## Two stream towns as well (RR-T2): by class (`stream_ks`), the largest by buildings that has a quay street (the frame
 	## RR-T2 asks for is a stream town with its quay), else the largest.
 	var scand: Array = []
+	var under_frame: Array = []
 	for sr in stream_rows:
 		if stream_ks.has(sr["k"]) and int(sr["nb"]) >= 60:
+			## A town under the plate frame is not framed: the map draws bare paper over it (see `_under_frame`).
+			if _mutate != "frame" and _under_frame(places[int(sr["k"])]):
+				under_frame.append(int(sr["k"]))
+				continue
 			scand.append(sr)
+	if not under_frame.is_empty():
+		print("  stream towns skipped as under the plate frame (the map covers them with bare paper, so no map frame can show them): %s" % [under_frame])
 	scand.sort_custom(func(x, y): return [mini(int(x["qb"]), 1), int(x["nb"])] > [mini(int(y["qb"]), 1), int(y["nb"])])
 	for sr in scand.slice(0, 2):
 		frame_towns.append([int(sr["k"]), int(sr["nb"])])
@@ -586,6 +611,7 @@ func _ready() -> void:
 		var k: int = int(ft[0])
 		var s: Dictionary = places[k]
 		print("  town #%d (%d, %d), %d buildings" % [k, int(s["x"]), int(s["y"]), int(ft[1])])
+		_ok(not _under_frame(s), "town #%d stands inside the plate interior, so its map frames can show it (RR-T2 map-edge framing)" % k)
 		var cvs := {}
 		for state in ["off", "on"]:
 			bridge.param_set("urban_river_smooth", on_state if state == "on" else false)
@@ -622,6 +648,12 @@ func _ready() -> void:
 				cv._canvas.queue_redraw()
 				await _frames(4)
 				var rect := Rect2(cv._canvas.get_global_transform_with_canvas().origin + Vector2(cv.position), cv._canvas.size)
+				## The phone sheet is laid out in logical px (`visible`, 412 wide at --vp 1080x2340) and the SubViewport is `--vp` px:
+				## a crop in logical px reads a corner of the sheet, a 412 x 330 patch of header (RR-T2, 2026-12-20: 32 to 65 colours
+				## on frames that show a full plan). Scale by the sheet's own ratio. 1.0 off the phone form (desktop frames unchanged).
+				if _phone_form:
+					var k_px: float = 1.0 if _mutate == "phonecrop" else float(_vp.size.x) / cv._canvas.get_viewport().get_visible_rect().size.x
+					rect = Rect2(rect.position * k_px, rect.size * k_px)
 				var im := await _shot(rect)
 				im.save_png(_out.path_join("town%d_cv_%s_z%d.png" % [k, state, int(z)]))
 				if _phone_form:
@@ -629,7 +661,11 @@ func _ready() -> void:
 				## 2026-12-05, measured on this count (15 levels a channel, every third pixel): the 2026-11-29 frames of a
 				## viewer whose look script failed to load (a dark plate with its pins) read 13 to 39 colours; drawn town
 				## plans read 107 to 187. 80 sits between them.
-				_ok(_distinct(im) > 80, "town #%d City Viewer frame (%s, x%d) drew a town plan (%d colours)" % [k, state, int(z), _distinct(im)])
+				## The phone form's bar is 50: measured 2026-12-20 on correctly cropped phone frames of full plans and of a hamlet at
+				## x4 (65 to 69 colours, flat ground and few roofs); the dark-plate figure above is the desktop's. The crop itself is
+				## checked by its width (`--mutate phonecrop` reads the logical crop and must fail both).
+				_ok(_distinct(im) > (50 if _phone_form else 80), "town #%d City Viewer frame (%s, x%d) drew a town plan (%d colours)" % [k, state, int(z), _distinct(im)])
+				_ok(not _phone_form or im.get_width() * 10 >= _vp.size.x * 9, "town #%d phone City Viewer crop spans the sheet (%d of %d px wide)" % [k, im.get_width(), _vp.size.x])
 				cvs["%s_z%d" % [state, int(z)]] = im
 			cv.hide()
 			await _frames(4)

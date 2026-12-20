@@ -116,5 +116,78 @@ Viewer frames of #0 are right); a map-edge framing question for whoever owns the
 
 ## Not done
 
-A stream frame at 2 048 cells; the cause of the 30 m placement in the bank-sites-off SMOOTH state (not a state the app
-runs); the map-edge framing above. "Not river-front typed" towns are open by design (`OUTSTANDING_WORK.md`).
+"Not river-front typed" towns are open by design (`OUTSTANDING_WORK.md`). The three items this section used to list (a
+2 048-cell stream frame, the 30 m corner, the map-edge framing) are closed in the third pass below; one question that pass
+found is open for the owner (towns under the plate frame).
+
+## Third pass (2026-12-20): the 2 048 frames, the map edge, the 30 m corner
+
+Seed 483920, Godot 4.8, **a release dll** (`cargo build --release -p cartalith-godot`, copied to the debug path the
+`.gdextension` reads for an editor run) built from origin `76208600`, scratch APPDATA, `tools/run_rt2c.sh.txt`. The release
+build is what brought the 2 048-cell run inside the probe's 1 500 s watchdog; nothing in the probe's limits changed.
+
+The desktop runs below were made before the phone-only edits of section 4 (they change nothing off the phone form); the phone runs are on the final probe.
+
+### 1. The 2 048-cell stream frames (`frames_desktop_2048/`, `frames_phone_2048/`)
+
+At 2 048 cells one cell is about 390 m and the probe's pick is a real stream: **#4 Zafashkadrest** (quay street of 52
+points, laid 29 m, drawn 21 m) and **#6 Hurnmorgbrukpeak** (quay street of 10, laid 202 m, drawn 191 m, the wide end of the
+class). Desktop run `logs/rt2c_d2048_desktop.txt`: `RESULT: PASS (0 failed) checks=37`; 35 stream towns of 189 river towns,
+0 laid at 5 m, 0 of 12 120 buildings with a vertex in a drawn stroke, 28 quay streets and 23 harbours among them.
+Opened and looked at (City Viewer x1 and x4, the map at x4 and at the deep level where the plan draws, desktop and the phone
+sheet): in #4 the wall and every house stand on the east bank of the 29 m stream, none in the water, with the sea on the other
+side of the town; in #6 the river is 200 m wide, the wall hugs the bank, the quay lies between wall and water and the port
+reaches into the river. Houses, streets and wall stop at the water in every frame. Phone form (`logs/rt2c_p2048_phone.txt`, `frames_phone_2048/`, the sheet at 1080 x 2340): `RESULT: PASS (0 failed) checks=45`, 124 to 222 colours; the same plans. The deep map frames of #4 show blocky
+rectangles of ground colour beside the plan (the deep tile pass's coarse tiles before refinement); not this lane's, noted for
+whoever owns `render.rs`.
+
+### 2. Map-edge framing: the app is right and the town is under the frame
+
+`move_view_to` does not mis-centre. A temporary print after the deep zoom (`logs/rt2c_edgediag_384.txt`, `EDGEDIAG`; the
+print is not kept) read, for town #0 at (8, 49): zoom 105.41, `displayed_rect` (0, 60.25, 950 x 712.5), and
+`grid_to_view(8.5, 49.5)` = (475.0, 416.5), the view's centre exactly. `_keep_map_covering` is not in play (the town is
+2 000 px inside the near edge at that zoom). What the frame shows is the map itself: the terrain raster paints a plate border
+over its outermost `border_width_cells` cells (`render.rs`, `border_width_cells` = max(0.014 x gw, 10): **10 cells at 384,
+28.7 at 2 048**), bare paper with a thick and a thin neatline, and `MapOverlay._interior_rect` (its doc: "nothing drawn from
+world data belongs on it") hides pins and town plans there. Town #0 at x = 8 is inside the 10 cells. The numbers agree: at
+x4 the stripes are 116 px wide at 11.56 px a cell, 10.0 cells; at the deep level the centre cell is 1.5 cells inside the
+border's soft inner edge. `frames_desktop_384/town0_map_x1.png` (new) shows the frame and its neatlines at the opening view.
+
+So the probe framed a town the map cannot show. **Probe change** (`_rivertown_probe.gd`): `_under_frame(s)` reads the
+settlement's cell centre against `_interior_rect`; `--streams` skips stream towns under the frame and prints which, and every
+framed town gets the check "stands inside the plate interior, so its map frames can show it". Seed 483920 at 384 cells
+skips #0, 39, 45, 88, 108, 146, 176 and 223: **8 of the 48 stream towns with 60 or more buildings are under the frame**; at
+2 048 cells 2 of 33 (#189, #234). The pick becomes **#3 Orenelywash and #128 Hurnmorgbrakstone** (a hamlet at a river
+corner, quay of 4 points, laid 194 m, drawn 186 m), `frames_desktop_384_framed/`; desktop `PASS checks=37`
+(`logs/rt2c_f384_desktop.txt`). Mutant `--mutate frame` (the skip off): `FAIL town #0 stands inside the plate interior`, the
+only failure, `RESULT: FAIL (1 failed)` (`logs/rt2c_f384_mut_frame.txt`).
+
+**Open for the owner, not fixed:** generation places settlements inside the border band (nothing in `cartalith-civ` reads
+`border_width_cells`), so such a town has no pin, no plan and no click target on the map. 8 of 48 here is a share of the
+stream towns that have a plan, not of all settlements. Whether to keep placement out of the band, or to keep the plate
+frame off the outer cells, is a design call.
+
+### 3. The 30 m corner: a registration offset, not a displaced corner
+
+Read at `cartalith-urban/src/generate.rs` (`generate`, the market placement) and `cartalith-civ`'s
+`urban_adapter::um_water_ctx_box_smooth_in`; nothing in `cartalith-urban` was edited. In both dumps
+(`logs/kb_bsoff_dump.txt`) the layout's river has a vertex at exactly (850.0, 625.0) m, the box centre, where the settlement
+cell and the map's vertex are, and the turn there is the map's. With the river laid 5 m wide (bank sites off) that centre is
+water (`site.is_water(mc)`), so the reference's channel nudge moves the market: `ring`, first radius 30 m, first of 24
+angles (15 deg), giving an offset of (30 cos 15, 30 sin 15) = (28.98, 7.76). `Town::pin` is the market when no rule set it,
+so the pin is (878.98, 632.76), which is the number in the dump (878.9778, 632.7646). The layout's river stays in the box
+frame; the probe maps layout points to the map through the pin (as a renderer anchors the plan), so the corner reads 30.0 m
+from the map's. With bank sites on, the origin is stood off the centreline, the centre is dry, nothing is nudged and the bar
+passes. The probe's SMOOTH note now says this; the bar stays reported, not graded, under `--bank-sites-off`.
+
+### 4. A phone-form crop bug in the probe, found and fixed on the way
+
+The first phone run at 2 048 cells (`--vp 1080x2340 --density 2.8125`, `logs/rt2c_p2048_phone_cropbug.txt`) failed 6
+"drew a town plan" checks (32 to 65 colours) on frames that show full plans. The sheet is laid out in logical px (412 wide
+here) and the SubViewport is 1 080 px, so the crop read a 412 x 330 patch of the header. The crop is now scaled by the
+sheet's own ratio, the phone form's colour bar is 50 (measured on the corrected frames: 65 to 221, the hamlet at x4 the
+lowest), and a crop-width check was added. Phone runs at 384 cells (`logs/rt2c_p384_phone.txt`, frames in
+`frames_phone_384_1080/`): `RESULT: PASS (0 failed) checks=45`, 65 to 221 colours. `--mutate phonecrop` (the logical crop;
+`logs/rt2c_p384_mut_phonecrop.txt`): `RESULT: FAIL (12 failed)`, 8 of them the crop-width check ("412 of 1080 px wide") and 4
+the colour bar, which the logical crop had been failing all along. The earlier 450 x 975 phone frames in `frames_phone_384/`
+(density 1.094) were opened in the first pass and show their plans; that run's crop was not re-measured.
