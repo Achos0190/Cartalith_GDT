@@ -1,5 +1,5 @@
 //! **CB-8: a causal belt's dissection, rock-free** (owner Rulings KS (a)-(c), KX (c) and LA (e), (f), (i), (l)-(n);
-//! `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, "CB-8's build specification, rock-free", rows D1-D12; the Python
+//! `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, "CB-8's build specification, rock-free", rows D1-D13; the Python
 //! prototype is `cartalith-native/docs/evidence/causal-belts-cb8-erosion-2026-12-20/cb8.py`'s erosion
 //! `grow+K=2+D=0.5+keep=1+net=1.5625+smooth=1`, read with `../causal-belts-cb8-cells-2026-12-20/`).
 //!
@@ -13,7 +13,9 @@
 //! erosion cuts as deep at every map scale (the cell-size round: 0.92-1.04 at half the cell size, against 0.50-0.58 on
 //! the map's own cells). It carves only inside the belt's drawn zones and fades out over [`FADE_KM`] beyond them (D12,
 //! Ruling LA (ac)): `K` and `D` are scaled by each cell's weight ([`fade`]), and a cell [`FADE_KM`] or more from every
-//! zone is not its ground.
+//! zone is not its ground. It cuts only to the sea level: a receiver or a creep neighbour in the ocean is read at the
+//! sea, not at its floor (D2's base level, Ruling LA (ag) (1)); and an inland hollow under the sea is a lake the water
+//! crosses at its spill, never a destination (D13, Ruling LA (ae)).
 //!
 //! **Why.** Ruling KS (a): the rivers form after the folds, carved by erosion; Ruling KX (c) gives the bare flanks'
 //! comb to CB-8; Ruling LA (l) chose `net+smooth` as the erosion. Today's dissection stand-in (`orogen_dissect` in
@@ -27,7 +29,8 @@
 //! height, so the run does not depend on the unit); the floor comes in the same units from the caller.
 //!
 //! **Must never:** read a river or the rock; move a cell off its ground ([`dissect`]'s D1), and so never a cell
-//! [`FADE_KM`] or more from every drawn zone; leave a cell under `min(its input height, floor)`; place the network on a
+//! [`FADE_KM`] or more from every drawn zone, nor a cell under the sea (an inland hollow is routed across, never
+//! written); leave a cell under `min(its input height, floor)`; place the network on a
 //! grid finer than [`NET_KM`]; read anything but its inputs, or the host's libm (`+ - * /` and `sqrt` only, so a seed
 //! erodes the same on every platform); run on the parity path (the engine reaches it only under `tect.belt_causal`).
 
@@ -177,6 +180,47 @@ fn fade(inp: &DissectInputs) -> Vec<f64> {
             1.0 - smoothstep(0.0, FADE_KM, (dx * dx + dy * dy).sqrt() * c)
         })
         .collect()
+}
+
+/// **D13, the inland hollows** (Ruling LA (ae)): the cells under `sea` (`field < sea`) that are not the ocean, with the
+/// ocean as the finished world's water bodies define it (`cartalith_civ::build_water_bodies`): the 4-connected
+/// components of cells under the sea; on a region every component touching the map's edge (its first or last row, or its
+/// first or last column), or the largest where none does; on a world map (`world`) the largest alone; ties to the
+/// component met first in index order. [`dissect`] routes the water across these cells at their spill, so none is a
+/// destination.
+///
+/// How it may differ from the finished world's: it reads the relief stage's sea and surface (`sea0`), before volcanism,
+/// the late erosion, the hypsometry remap and the final sea solve, so a hollow here may stand over the finished sea, or
+/// join the ocean there, and the reverse. Must never mark a cell at or over `sea`, or an ocean cell.
+fn inland(field: &[f32], gw: usize, gh: usize, sea: f64, world: bool) -> Vec<bool> {
+    let below = |i: usize| f64::from(field[i]) < sea;
+    let mut comp = vec![NONE; gw * gh];
+    let (mut size, mut edge, mut stack) = (Vec::new(), Vec::new(), Vec::new());
+    for s in 0..gw * gh {
+        if comp[s] != NONE || !below(s) {
+            continue;
+        }
+        let id = size.len() as u32;
+        comp[s] = id;
+        stack.push(s);
+        let (mut cells, mut touches) = (0usize, false);
+        while let Some(i) = stack.pop() {
+            cells += 1;
+            let (x, y) = (i % gw, i / gw);
+            touches |= y == 0 || y + 1 == gh || (!world && (x == 0 || x + 1 == gw));
+            for (j, _) in neighbours(i, gw, gh, world).filter(|&(_, diag)| !diag) {
+                if comp[j] == NONE && below(j) {
+                    comp[j] = id;
+                    stack.push(j);
+                }
+            }
+        }
+        size.push(cells);
+        edge.push(touches);
+    }
+    let largest = (0..size.len()).fold(None, |b: Option<usize>, c| if b.is_some_and(|b| size[b] >= size[c]) { b } else { Some(c) });
+    let ocean: Vec<bool> = if !world && edge.contains(&true) { edge } else { (0..size.len()).map(|c| Some(c) == largest).collect() };
+    comp.iter().map(|&c| c != NONE && !ocean[c as usize]).collect()
 }
 
 /// A total order on `f64` as `u64` keys (no NaN reaches it: every height is finite).
@@ -468,13 +512,22 @@ fn nearest_free(fb: &[bool], bw: usize, bh: usize) -> Vec<u32> {
     near
 }
 
-/// **CB-8's erosion over a causal belt's ground** (D1-D12; module note for the what, why and must-never). Moves only
-/// D1's ground; every other cell keeps its value bit for bit. `K` and `D` are scaled per cell by D12's fade ([`fade`]),
-/// which is 1 on every zone cell, so a zone cell erodes exactly as D2-D9 state.
+/// **CB-8's erosion over a causal belt's ground** (D1-D13; module note for the what, why and must-never): [`erode`] with
+/// D12's fade ([`fade`]). Moves only D1's ground; every other cell keeps its value bit for bit.
 ///
 /// # Panics
 /// If a per-cell input's length is not `gw * gh`, or the map holds more than `u32::MAX` cells.
 pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
+    erode(field, inp, &fade(inp));
+}
+
+/// The run (D1-D11, D13) with each cell's share of the erosion `w` given (D12). `K` and `D` are scaled per cell by `w`;
+/// where `w` is 1 the products are exact, so such a cell erodes as D2-D9 state. Split from [`dissect`] so a test can set
+/// `w` by hand. Must never move a cell off D1's ground, or read `w` anywhere but as that scale.
+///
+/// # Panics
+/// As [`dissect`].
+fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) {
     let (gw, gh, c) = (inp.gw, inp.gh, inp.cell_km);
     let n = gw * gh;
     assert!(
@@ -485,17 +538,20 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
         inp.rise.len(),
         inp.zone.len()
     );
-    // D12: each cell's share of the erosion; D1's ground is where it is over 0.
-    let w = fade(inp);
-    let free = ground(field, inp, &w);
+    // D1's ground is where D12's share is over 0.
+    let free = ground(field, inp, w);
     if !free.iter().any(|&f| f) {
         return;
     }
     let s: Vec<f64> = field.iter().map(|&v| f64::from(v)).collect();
     // D5: the run starts each ground cell at its stage-5 height less its rise; D10's floor is per cell.
     let mut h: Vec<f64> = (0..n).map(|i| if free[i] { s[i] - f64::from(inp.rise[i]) } else { s[i] }).collect();
-    let mut router = Router::new(free, gw, gh, inp.world, &h);
-    let cells = router.cells.clone();
+    // D13: the inland hollows are routed with the ground (each a lake the flood fills to its spill, draining on to the
+    // cell it was flooded from), so none is a destination; they are never stepped, crept, floored or written.
+    let lake = inland(field, gw, gh, inp.sea, inp.world);
+    let lakes: Vec<u32> = (0..n).filter(|&i| lake[i]).map(|i| i as u32).collect();
+    let cells: Vec<u32> = (0..n).filter(|&i| free[i]).map(|i| i as u32).collect();
+    let mut router = Router::new((0..n).map(|i| free[i] || lake[i]).collect(), gw, gh, inp.world, &h);
     let k = (NET_KM / c).round() as usize;
     let mut net = (k > 1).then(|| Net::new(&router.free, gw, gh, k));
     let dt = 1.0 / STEPS as f64;
@@ -514,7 +570,16 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
         for &i in &cells {
             h[i as usize] += f64::from(inp.rise[i as usize]) * share;
         }
+        // D13: each lake routed from its own floor, then held at the level the flood filled it to (its spill, found
+        // again each step as its outlet is cut): the ground draining into it is graded to that level, not to its floor,
+        // so the finished world's lake rule finds no carved valley under the spill to pool.
+        for &i in &lakes {
+            h[i as usize] = s[i as usize];
+        }
         router.route(&h);
+        for &i in &lakes {
+            h[i as usize] = router.fill[i as usize];
+        }
         // D7, D8: `A^m` from the network grid where it is coarser than the map's cells, else the map's own area.
         match net.as_mut() {
             Some(net) => net.sqrt_area(&h, gw, gh, c, &cells, &mut am),
@@ -525,26 +590,35 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
                 }
             }
         }
-        // D2: one implicit stream-power step, downstream first, `K` scaled by D12's fade (1 on a zone cell: the product
-        // is exact, so a zone cell's step is the unfaded one bit for bit).
+        // D2: one implicit stream-power step, downstream first, `K` scaled by D12's share (1: the product is exact, so
+        // the step is the unfaded one bit for bit). The receiver's base level is its height, but a fixed receiver under
+        // the sea (the ocean, as D13 leaves it) stands at the sea (Ruling LA (ag) (1)): its floor's depth pulled a
+        // coastal cell to D10's floor even at a share of 0.01 (a 172 m step on 1 600 km 4242). A lake is routed, never
+        // stepped.
         for &i in &router.order {
             let (i, r) = (i as usize, router.rec[i as usize]);
-            if r == NONE {
+            if r == NONE || lake[i] {
                 continue;
             }
             let r = r as usize;
+            let base = if router.free[r] { h[r] } else { h[r].max(inp.sea) };
             let step = if i / gw == r / gw || i % gw == r % gw { c } else { c * DIAG };
             let f = kdt * w[i] * am[i] / step;
-            h[i] = (h[i] + f * h[r]) / (1.0 + f);
+            h[i] = (h[i] + f * base) / (1.0 + f);
         }
-        // D9: creep, Jacobi: every cell reads the heights before the sub-step; `D` scaled by D12's fade as `K` is.
+        // D9: creep, Jacobi: every cell reads the heights before the sub-step; `D` scaled by D12's fade as `K` is, in the
+        // cell-weight form `h_i += D dt w_i lap h_i` (the updated cell's own share), not a flux form `div(w D grad h)`,
+        // which would weight each face and conserve mass across the fade: a judgement, the Python's form with `w` 1. A
+        // neighbour off the ground under the sea (the ocean) is read at the sea, as D2's receiver is (Ruling LA (ag)
+        // (1)): its floor's depth crept the coast down (on 1 600 km 4242 the coastal cells beside deep sea were cut a
+        // median 350 m with the step's base level alone, 320 m with the creep's too).
         for _ in 0..subs {
             let next: Vec<f64> = cells
                 .par_iter()
                 .map(|&i| {
                     let i = i as usize;
                     let (x, y) = (i % gw, i / gw);
-                    let at = |j: Option<usize>| j.map_or(h[i], |j| h[j]);
+                    let at = |j: Option<usize>| j.map_or(h[i], |j| if router.free[j] { h[j] } else { h[j].max(inp.sea) });
                     let west = if x > 0 { Some(i - 1) } else { inp.world.then(|| i + gw - 1) };
                     let east = if x + 1 < gw { Some(i + 1) } else { inp.world.then(|| i + 1 - gw) };
                     let north = (y > 0).then(|| i - gw);

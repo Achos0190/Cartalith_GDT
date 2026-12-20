@@ -30,6 +30,15 @@ fn run(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: 
     run_zoned(field, gw, gh, world, cell_km, env, rise, &vec![zone::FOLD_BELT; field.len()]);
 }
 
+/// [`dissect`] as `fixture.py` ran the Python: 48 x 32 cells, every cell zoned, floor 10 m, and the sea level at the
+/// fixture's sea row (-50 m), so the row stands at the sea and D2's base level (`max(h_r, sea)`, Ruling LA (ag) (1)) is
+/// the row's own height, as the Python read it. Every other cell stands over 0 m, so the ground is the same as at sea 0.
+/// The base level's own test is `a_share_scales_k_and_the_ocean_stands_at_the_sea`.
+fn run_python(field: &mut [f32], cell_km: f64, env: &[f32], rise: &[f32]) {
+    let zone = vec![zone::FOLD_BELT; field.len()];
+    dissect(field, &DissectInputs { gw: 48, gh: 32, world: false, cell_km, env_m: env, zone: &zone, rise, sea: -50.0, floor: 10.0 });
+}
+
 /// [`dissect`] with sea 0 and floor 10 m over the drawn zones `zone`.
 #[allow(clippy::too_many_arguments)]
 fn run_zoned(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: &[f32], rise: &[f32], zone: &[u8]) {
@@ -60,7 +69,7 @@ fn the_erosion_matches_the_python_on_a_small_flank() {
     ];
     for (c, sum, want) in python {
         let mut f = s.clone();
-        run(&mut f, 48, 32, false, c, &env, &r);
+        run_python(&mut f, c, &env, &r);
         // The Python sums float64 heights; the Rust writes f32, so the sum is compared at f32's resolution per cell.
         let got: f64 = f.iter().map(|&v| f64::from(v)).sum();
         assert!((got - sum).abs() < 0.05, "cell {c} km: the surface sums to {got:.4} m, the Python's to {sum:.4} m");
@@ -101,7 +110,7 @@ fn the_erosion_matches_the_python_where_the_flood_ties() {
     ];
     for (c, sum, want) in python {
         let mut f = s.clone();
-        run(&mut f, 48, 32, false, c, &env, &r);
+        run_python(&mut f, c, &env, &r);
         let got: f64 = f.iter().map(|&v| f64::from(v)).sum();
         assert!((got - sum).abs() < 0.05, "bench, cell {c} km: the surface sums to {got:.4} m, the Python's to {sum:.4} m");
         for (&(y, x), w) in probes.iter().zip(want) {
@@ -404,13 +413,16 @@ fn the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km() {
 /// own) and a zone on its west third (columns 0-15). Every cell 20 km or more from the zone (column 28 on) keeps its value
 /// bit for bit, though `E` stands over the toe there; the zone is cut by tens of metres; and in the fade `K` and `D` are
 /// scaled by the cell's share, so column 27 (a share of 0.011, beside the flank's trough at column 24, where the area is
-/// largest) moves by under 5 % of the zone's median cut (a judgement: about four times its share, as it drains toward
-/// cells the zone's cut lowered; measured 2026-12-20: 2.3 m against a median of 159 m). And a cell 20 km or more from
+/// largest) moves by under 2.5 % of the zone's median cut (a judgement: about twice its share, as it drains toward
+/// cells the zone's cut lowered; measured 2026-12-20: 2.3 m against a median of 159 m, and 1.49 m against 158 m since
+/// the sea's base level reads the flank's sea row at the sea, so the bound went from 5 % to 2.5 % to keep `D` unscaled
+/// red). And a cell 20 km or more from
 /// every zone is fixed whatever its envelope, so it drains nothing into the run: with the zone on the flank's lower rows
 /// (24-31) and the rise on, the upland 20 km or more above it (rows 1-11) drains toward the zone, and the run is the same
 /// bit for bit when `E` there is dropped under the toe. MUTATIONS: the fade dropped from D1's ground (`&& fade[i] > 0.0`
 /// removed: the upland's area reaches the zone; with no rise and no share, the far cells themselves stay put); `K`
-/// unscaled (`kdt * w[i] * am[i]` as `kdt * am[i]`: 188 m); `D` unscaled (`a_creep * w[i] *` as `a_creep *`: 16 m).
+/// unscaled (`kdt * w[i] * am[i]` as `kdt * am[i]`: 188 m); `D` unscaled (`a_creep * w[i] *` as `a_creep *`: 16 m
+/// before the sea's base level, 7.2 m since).
 #[test]
 fn it_carves_only_inside_the_zones_and_fades_out_beyond() {
     let (s, _) = python_flank();
@@ -429,7 +441,7 @@ fn it_carves_only_inside_the_zones_and_fades_out_beyond() {
     let edge = (1..gh - 1).map(|y| cut(27, y).abs()).fold(0.0, f64::max);
     println!("CB-8 fade: the zone cut by a median of {median:.1} m; column 27 (share 0.011) moves by at most {edge:.4} m");
     assert!(median > 20.0, "the zone is eroded: median cut {median:.1} m");
-    assert!(edge < 0.05 * median, "column 27 carries 0.011 of the erosion and moved by {edge:.3} m (zone median {median:.1} m)");
+    assert!(edge < 0.025 * median, "column 27 carries 0.011 of the erosion and moved by {edge:.3} m (zone median {median:.1} m)");
 
     let (s, r) = python_flank();
     let south: Vec<u8> = (0..gw * gh).map(|i| if i / gw >= 24 { zone::FOLD_BELT } else { zone::NONE }).collect();
@@ -456,4 +468,163 @@ fn it_erodes_the_same_on_one_thread_and_many() {
     let one = rayon::ThreadPoolBuilder::new().num_threads(1).build().expect("a one-thread pool").install(go);
     let many = go();
     assert!(one.iter().zip(&many).all(|(a, b)| a.to_bits() == b.to_bits()), "the thread count changed a cell");
+}
+
+/// Protects: D1's "at or over the sea" (the verifier's V1, 2026-12-20): a cell standing exactly at the sea level is the
+/// belt's ground, as the specification states; a cell under it is not, nor one on the map's edge. MUTATION: `>= inp.sea`
+/// as `> inp.sea`.
+#[test]
+fn a_cell_at_the_sea_level_is_ground() {
+    let mut f = vec![100f32; 25];
+    (f[12], f[13]) = (0.0, -1.0);
+    let (env, zone, rise) = (vec![1000f32; 25], vec![zone::FOLD_BELT; 25], vec![0f32; 25]);
+    let inp = DissectInputs { gw: 5, gh: 5, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0 };
+    let g = ground(&f, &inp, &[1.0; 25]);
+    assert!(g[12], "a cell at the sea level is ground");
+    assert!(!g[13] && !g[0] && g[6], "under the sea, on the edge: not ground; over the sea inside: ground");
+}
+
+/// Protects: D2 with D12's share and the sea's base level (Ruling LA (ag) (1)), on one cell where the step can be worked
+/// by hand: a 3 x 3 map of 100 km cells (no network grid; creep `0.5 / 120 / 100²` a step, about 0.1 m in all here), the
+/// centre at 100 m with a share of 0.5 draining to its south-west corner, the other neighbours at 1 000 m, no rise, the
+/// floor at 0 m. Each step is `h' = h / (1 + f)` with `f = (2 / 120) * 0.5 * 100 / (100 * sqrt 2)` = 0.005 893, so after
+/// 120 steps `h` = 100 / 1.005 893^120 = 49.41 m (worked by hand, plus the creep's tenth of a metre). The corner is
+/// first at 0 m (land at the sea), then at -2 000 m (the ocean): a receiver in the sea stands at the sea, so both read
+/// the same. Then the ocean is the centre's west neighbour (its receiver, and a neighbour its creep reads) at -1 m and at
+/// -2 000 m: both read the sea, so the centre ends bit for bit the same. MUTATIONS: the share squared (`kdt * w[i] * am[i]`
+/// as `kdt * w[i] * w[i] * am[i]`: 70.25 m, the verifier's surviving mutant); the ocean read at its floor (`h[r].max(inp.sea)`
+/// as `h[r]`: the centre is pulled to the floor, 0 m); the creep reading the ocean at its floor (`h[j].max(inp.sea)` as
+/// `h[j]` in the creep: the two west cases differ).
+#[test]
+fn a_share_scales_k_and_the_ocean_stands_at_the_sea() {
+    for corner in [0f32, -2000.0] {
+        let mut f = vec![1000f32; 9];
+        (f[0], f[4]) = (corner, 100.0);
+        let (env, zone, rise) = (vec![1000f32; 9], vec![zone::FOLD_BELT; 9], vec![0f32; 9]);
+        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0 };
+        let mut w = vec![0.0; 9];
+        w[4] = 0.5;
+        erode(&mut f, &inp, &w);
+        println!("CB-8 one cell, share 0.5, corner at {corner} m: {:.3} m (by hand 49.41 m plus the creep)", f[4]);
+        assert!((f64::from(f[4]) - 49.41).abs() < 0.3, "corner at {corner} m: the centre ends at {} m, by hand 49.41 m", f[4]);
+        assert!(f[0].to_bits() == corner.to_bits(), "the corner is fixed");
+    }
+    let west = [-1f32, -2000.0].map(|sea_floor| {
+        let mut f = vec![1000f32; 9];
+        (f[3], f[4]) = (sea_floor, 100.0);
+        let (env, zone, rise) = (vec![1000f32; 9], vec![zone::FOLD_BELT; 9], vec![0f32; 9]);
+        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0 };
+        let mut w = vec![0.0; 9];
+        w[4] = 0.5;
+        erode(&mut f, &inp, &w);
+        f[4]
+    });
+    println!("CB-8 one cell, the ocean to the west at -1 m and -2000 m: {:.4} m and {:.4} m", west[0], west[1]);
+    assert!(west[0].to_bits() == west[1].to_bits() && west[0] > 1.0, "the ocean's depth reaches the centre: {west:?}");
+}
+
+/// The 4-neighbour priority flood of the finished world's lake rule (`cartalith_civ::build_water_bodies`), from the map's
+/// edge: each cell's fill, the level water stands to there. Test-only.
+fn flood_from_edge(h: &[f32], gw: usize, gh: usize) -> Vec<f64> {
+    let mut fill: Vec<f64> = h.iter().map(|&v| f64::from(v)).collect();
+    let mut done = vec![false; h.len()];
+    let mut heap = BinaryHeap::new();
+    for i in (0..h.len()).filter(|&i| i % gw == 0 || i % gw + 1 == gw || i / gw == 0 || i / gw + 1 == gh) {
+        done[i] = true;
+        heap.push(Reverse((key(fill[i]), i)));
+    }
+    while let Some(Reverse((_, i))) = heap.pop() {
+        for (j, _) in neighbours(i, gw, gh, false).filter(|&(_, d)| !d) {
+            if !done[j] {
+                done[j] = true;
+                fill[j] = fill[j].max(fill[i]);
+                heap.push(Reverse((key(fill[j]), j)));
+            }
+        }
+    }
+    fill
+}
+
+/// Protects: D13 (Ruling LA (ae)): an inland hollow under the sea is crossed at its spill, not used as a destination. A
+/// 40 x 40 map of 1.5625 km cells, all zoned, sea 0, floor 10 m, no rise: the ocean along the last row (-50 m), a 3 x 3
+/// hollow at -100 m in the middle of a bowl rising 25 m a cell from it, and a notch south from the hollow to the ocean
+/// whose top (60 m) is the hollow's spill. Read with the lake rule's flood from the edge: the land pooled with the hollow
+/// (filled over 0.5 m and connected to it) after the run is no more than before it (none), so the carving left no
+/// valley under the spill to pool, where the 1 600 km 483920 build's router carved its network toward
+/// three such hollows and left a 3 703 km² dendritic lake; and the hollow keeps its cells bit for bit. MUTATIONS: no
+/// hollow routed (`let lake = inland(..)` as `vec![false; n]`: the hollow is a destination again); the lake read at its
+/// floor (`h[i as usize] = router.fill[i as usize]` as `= s[i as usize]`).
+#[test]
+fn an_inland_hollow_is_crossed_at_its_spill() {
+    let (gw, gh) = (40usize, 40usize);
+    let jitter = |x: usize, y: usize| ((7 * x + 13 * y) % 11) as f64 * 0.5;
+    let s: Vec<f32> = (0..gw * gh)
+        .map(|i| {
+            let (x, y) = (i % gw, i / gw);
+            let r = ((x as f64 - 19.0).powi(2) + (y as f64 - 19.0).powi(2)).sqrt();
+            (if y + 1 == gh {
+                -50.0
+            } else if (18..=20).contains(&x) && (18..=20).contains(&y) {
+                -100.0
+            } else if x == 19 && y > 20 {
+                60.0 - 2.0 * (y - 21) as f64 + jitter(x, y) * 0.1
+            } else {
+                20.0 + 25.0 * r + jitter(x, y)
+            }) as f32
+        })
+        .collect();
+    let (env, zone, rise) = (vec![1000f32; s.len()], vec![zone::FOLD_BELT; s.len()], vec![0f32; s.len()]);
+    // The land the lake rule pools with the hollow: the 4-connected region of cells under the sea or filled over 0.5 m
+    // that holds the hollow's centre, less the cells under the sea. (The run's other closed pits, which the engine's
+    // late breach takes, are not the hollow's and are not read.)
+    let pooled = |h: &[f32]| {
+        let fill = flood_from_edge(h, gw, gh);
+        let wet = |i: usize| h[i] < 0.0 || fill[i] - f64::from(h[i]) > 0.5;
+        let (mut seen, mut stack, mut land) = (vec![false; h.len()], vec![19 * gw + 19], 0);
+        seen[19 * gw + 19] = true;
+        while let Some(i) = stack.pop() {
+            land += usize::from(h[i] >= 0.0);
+            for (j, _) in neighbours(i, gw, gh, false).filter(|&(_, d)| !d) {
+                if !seen[j] && wet(j) {
+                    seen[j] = true;
+                    stack.push(j);
+                }
+            }
+        }
+        land
+    };
+    let mut f = s.clone();
+    dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 10.0 });
+    let (before, after) = (pooled(&s), pooled(&f));
+    println!("CB-8 inland hollow: land pooled with the hollow {before} cells before the run, {after} after");
+    assert!((0..s.len()).filter(|&i| s[i] == -100.0).all(|i| f[i].to_bits() == s[i].to_bits()), "the hollow keeps its cells");
+    assert!(f.iter().zip(&s).any(|(a, b)| a != b), "the bowl erodes");
+    assert!(after <= before, "the run left {after} land cells in a closed depression, {before} before it");
+}
+
+/// Protects: D13's ocean is the finished world's (`cartalith_civ::build_water_bodies`): on a region every 4-connected
+/// component under the sea that touches the map's edge, or the largest where none does; on a world map the largest
+/// alone, whatever it touches. MUTATIONS: 8-connected (`.filter(|&(_, diag)| !diag)` dropped: the diagonal cell joins
+/// the edge's ocean); the region's fallback dropped (`if !world && edge.contains(&true) { edge }` as `if !world { edge }`:
+/// no ocean, every pool inland); a world map read as a region (`!world &&` dropped from that choice: its edge-touching
+/// pool is the ocean).
+#[test]
+fn the_ocean_is_the_water_bodies_ocean() {
+    let map = |wet: &[(usize, usize)]| -> Vec<f32> {
+        let mut f = vec![10f32; 64];
+        for &(y, x) in wet {
+            f[y * 8 + x] = -5.0;
+        }
+        f
+    };
+    let at = |v: &[bool], y: usize, x: usize| v[y * 8 + x];
+    let region = inland(&map(&[(0, 0), (1, 1), (4, 4)]), 8, 8, 0.0, false);
+    assert!(!at(&region, 0, 0) && at(&region, 1, 1) && at(&region, 4, 4), "the edge's pool is the ocean, a diagonal cell is not part of it");
+    let shut = inland(&map(&[(2, 2), (2, 3), (2, 4), (5, 5)]), 8, 8, 0.0, false);
+    assert!(!at(&shut, 2, 3) && at(&shut, 5, 5), "none at the edge: the largest is the ocean");
+    let world = inland(&map(&[(3, 0), (3, 1), (5, 5)]), 8, 8, 0.0, true);
+    assert!(!at(&world, 3, 0) && !at(&world, 3, 1) && at(&world, 5, 5), "a world map: the largest");
+    let world = inland(&map(&[(0, 3), (3, 0), (5, 4), (5, 5), (6, 5)]), 8, 8, 0.0, true);
+    assert!(at(&world, 0, 3) && at(&world, 3, 0) && !at(&world, 5, 5), "a world map: neither the first row nor the side column makes an ocean");
+    assert!(inland(&map(&[]), 8, 8, 0.0, false).iter().all(|&v| !v), "no sea, no hollow");
 }

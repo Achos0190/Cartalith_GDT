@@ -1,0 +1,15 @@
+{"build": "base (no CB-8)", "stem": "region1600_s483920_c0", "lake_cells": 11097, "lakes": 66, "largest_cells": 4069, "largest_km2": 2484, "largest_rows": [327, 407], "largest_cols": [320, 428]}
+{"build": "fade", "stem": "region1600_s483920_c0", "lake_cells": 15611, "lakes": 76, "largest_cells": 6067, "largest_km2": 3703, "largest_rows": [721, 951], "largest_cols": [558, 712]}
+{"build": "this", "stem": "region1600_s483920_c0", "lake_cells": 8335, "lakes": 72, "largest_cells": 4072, "largest_km2": 2485, "largest_rows": [327, 407], "largest_cols": [320, 428]}
+{"build": "base (no CB-8)", "stem": "region1600_s71077345_c0", "lake_cells": 2432, "lakes": 53, "largest_cells": 949, "largest_km2": 579, "largest_rows": [1145, 1297], "largest_cols": [1937, 2027]}
+{"build": "fade", "stem": "region1600_s71077345_c0", "lake_cells": 2476, "lakes": 51, "largest_cells": 957, "largest_km2": 584, "largest_rows": [1145, 1297], "largest_cols": [1937, 2027]}
+{"build": "this", "stem": "region1600_s71077345_c0", "lake_cells": 2011, "lakes": 48, "largest_cells": 954, "largest_km2": 582, "largest_rows": [1145, 1297], "largest_cols": [1937, 2027]}
+{"build": "base (no CB-8)", "stem": "region800_s4242_c0", "lake_cells": 35455, "lakes": 93, "largest_cells": 27525, "largest_km2": 4200, "largest_rows": [1035, 1306], "largest_cols": [1366, 1683]}
+{"build": "fade", "stem": "region800_s4242_c0", "lake_cells": 42088, "lakes": 96, "largest_cells": 30772, "largest_km2": 4695, "largest_rows": [1037, 1307], "largest_cols": [1367, 1701]}
+{"build": "this", "stem": "region800_s4242_c0", "lake_cells": 32788, "lakes": 98, "largest_cells": 23299, "largest_km2": 3555, "largest_rows": [1042, 1306], "largest_cols": [1471, 1690]}
+{"build": "base (no CB-8)", "stem": "region800_s71077345_c0", "lake_cells": 4228, "lakes": 18, "largest_cells": 1881, "largest_km2": 287, "largest_rows": [382, 417], "largest_cols": [1783, 1863]}
+{"build": "fade", "stem": "region800_s71077345_c0", "lake_cells": 7162, "lakes": 14, "largest_cells": 4732, "largest_km2": 722, "largest_rows": [791, 887], "largest_cols": [1054, 1167]}
+{"build": "this", "stem": "region800_s71077345_c0", "lake_cells": 680, "lakes": 12, "largest_cells": 231, "largest_km2": 35, "largest_rows": [835, 868], "largest_cols": [1080, 1143]}
+{"build": "base (no CB-8)", "stem": "region1600_s4242_c0", "lake_cells": 22682, "lakes": 295, "largest_cells": 8377, "largest_km2": 5113, "largest_rows": [1146, 1281], "largest_cols": [1496, 1711]}
+{"build": "fade", "stem": "region1600_s4242_c0", "lake_cells": 24323, "lakes": 290, "largest_cells": 9506, "largest_km2": 5802, "largest_rows": [1133, 1282], "largest_cols": [1496, 1711]}
+{"build": "this", "stem": "region1600_s4242_c0", "lake_cells": 23592, "lakes": 287, "largest_cells": 8894, "largest_km2": 5428, "largest_rows": [1143, 1282], "largest_cols": [1496, 1711]}

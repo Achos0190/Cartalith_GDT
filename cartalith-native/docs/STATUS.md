@@ -2256,6 +2256,41 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   Opus check owed.
 - **Not in it:** the lake fix (the owner's); CB-T re-measured; column 4 with the sheets on.
 
+### Mountain belts: CB-8 routes across the inland hollows and cuts only to the sea (Ruling LA (ae), (ag), 2026-12-20)
+
+- **What.** Under `tect.belt_causal` (off by default), in `cartalith_terrain::belt::dissect`; study §11.10 rows D2, D9,
+  D12 and the new D13:
+  - **D13** (`inland`): a cell under the relief stage's sea that is not the ocean is a lake. The ocean is
+    `cartalith_civ::build_water_bodies`'s, read on `sea0`. CB-8 routes the lakes with its ground, held each step at the
+    flood's fill (their spill), and never writes them, so no hollow is a destination and the land share does not move.
+  - **The sea's base level** (Ruling LA (ag) (1)): D2's receiver and D9's creep neighbour read the ocean at the sea
+    (`max(h, sea)`), not at its floor.
+  - `erode` is split from `dissect` so a test sets the fade by hand; the creep's form is named (cell-weight, not flux).
+  - **Ruling LA (ag) (2), the warped outline, was built and measured, and not landed:** the carved texture's straight
+    stop follows the stage-5 rise and the envelope, not D12's fade. Bending it means warping the zones and `E` where the
+    belt draws them (as CB-7's G-R10 (b)), which moves stage 5: the owner's to schedule. Kept as a diff in the evidence.
+- **Measured** (`cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md` section 13; against the fade
+  build and base `b68d6f6a`):
+  - **The 1 600 km 483920 dendritic lake is gone.** Lake cells 15 611 to 8 335 (base 11 097); the largest lake is
+    base's 4 072-cell lake again, not the 6 067-cell (3 703 km²) carved network. Lake cells against base on four more
+    worlds: 2 011 (2 432), 23 592 (22 682), 32 788 (35 455) and 680 (4 228) on 1 600 km 71077345 and 4242 and 800 km
+    4242 and 71077345. Land and lakes together are within 0.0004 of base on all five. The fall below base is closed
+    depressions over the sea that CB-8 grades through; the stage-5 hollows stay lakes.
+  - **The coastal step** at 1 600 km 4242 (rows 719-720, column 819): 172.5 m to 25.5 m (stage 5's own is 9.6 m); the
+    largest change in cut across the 20 km line there 182.1 to 35.1 m. Land beside sea deeper than 200 m is cut a median
+    743 to 702 m, 370 to 320 m and 845 to 718 m on 800 km 4242, 1 600 km 4242 and 3 200 km 12345. Land 15-20 km out cut
+    over 50 m: 235 to 185, 238 to 227 and 22 to 21; the rest are rivers leaving the zones through the rise.
+  - **No seam:** the frames at 800 and 1 600 km 4242's zone edge, opened, read as the fade build's; CB-8 moves no cell
+    20 km or more from every zone on five worlds.
+  - **At 3 200 km on the four design worlds:** coherence 0.28-0.38 (unchanged within 0.01); depth at half the cell
+    0.933-0.959 (0.921-0.951 before); CB-R2 unchanged within 0.1 except **12345 `2+`, 2.09 on 9 to 2.75 on 11**, over
+    1.86, judged by eye (Ruling LA (h)); the lowland among its 32 below-sea pockets is cut up to a mean 532 m less.
+- **Unchanged with the switch off:** the 18 `coast_detail` digests identical to the switch-off file.
+- **Verified by:** four new tests (`a_cell_at_the_sea_level_is_ground`, `a_share_scales_k_and_the_ocean_stands_at_the_sea`,
+  `an_inland_hollow_is_crossed_at_its_spill`, `the_ocean_is_the_water_bodies_ocean`); 16 named mutants each red alone
+  (the verifier's V1 and `K x w²` among them); `par_test.py` on the tree rebased onto origin `2d40d7f6`: 7 569 passed,
+  0 failed, 232 ignored, 81 binaries (doctests 1 passed); the aarch64 build finishes. Opus check owed.
+
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 
 - **What.** Under `tect.belt_causal` (hidden by default, offered since Ruling KV, still off) a front-tier window (Ruling KF's

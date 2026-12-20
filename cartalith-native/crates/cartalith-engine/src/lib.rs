@@ -4453,7 +4453,8 @@ struct Cb8Ground<'a> {
 /// 2. the stand-in is pinned on every drawn zone cell (it still dissects outside them: the belts the causal pipeline does
 ///    not draw, and the fade band below);
 /// 3. CB-8 erodes the belt's ground inside the zones, fading out over `belt::dissect::FADE_KM` past them (D12, Ruling
-///    LA (ac)), floored at `sea + tune.floor_m` (D10, the stand-in's floor).
+///    LA (ac)), cutting only to the sea level (Ruling LA (ag) (1)) and routing across the inland hollows under the sea
+///    at their spill (D13, Ruling LA (ae)), floored at `sea + tune.floor_m` (D10, the stand-in's floor).
 ///
 /// Why a function: so a test can run the stage's own wiring with a `tune` of its choosing (the call-site wirings were
 /// untested: two mutants survived the build and a third the verifier's run, 2026-12-20). Without `cb8` every statement is

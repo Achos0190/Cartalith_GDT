@@ -454,3 +454,11 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   `cartalith-native/docs/evidence/causal-belts-cb7-study-2026-12-20/README.md` section 13; STATUS "CB-7's wider-outcrop
   study". The text as it stood:
   **CB-7's spec review (2026-12-20, study §11.11; README section 12.5 of `cartalith-native/docs/evidence/causal-belts-cb7-study-2026-12-20/`; frames `frames/review_*.jpg`):** (1) the isograd band fixes the knife-edge strike valley on 71077345 (339 to 56 m; blind 289) but puts schist on 31.6 % of its fold belt against LB-B5's 10 %, and no width tried meets both: count only gneiss in LB-B5 (an arc's metamorphosed inner fold belt), or keep LB-B5 and soften the contact another way? (2) fractured crystalline rock `F`: 0.5 (the cited halving; forearc relief 301 m) or 0.8 (336 m; blind 376)? (3) the member's one-cell outcrop and the band's edge read as thin etched lines at 1 600 km: accept as hogbacks, or study a wider outcrop? (4) the basement arch's straight edge moves only if the warp reaches `belt::foreland`'s basement test: build that and frame it, or accept the edge?
+
+## 2026-12-20 (CB-8: the inland hollows and the sea's base level)
+
+- **CB-8's owed (a) and (e).** Built under `tect.belt_causal`: D13 routes the inland hollows under the sea at their
+  spill, and D2 and D9 read the ocean at the sea (Ruling LA (ae), (ag) (1)); V1 tested at the boundary. The 1 600 km
+  483920 dendritic lake is gone. Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`
+  section 13; STATUS "CB-8 routes across the inland hollows". The text as it stood:
+  (a) **the 1 600 km 483920 dendritic lake** (3 703 km², spill 672 m) stays, byte-identical with and without the fade: CB-8's router (D4) drains that network into three small below-sea hollows that are not the ocean, and the finished world's lake rule, which drains only to the ocean, pools the carved valleys; the owner's choice: route D4 only to the ocean-connected sea, or fill or breach such hollows before CB-8 (`causal-belts-cb8-rust-2026-12-20/README.md` section 12); (e) the verifier's V1 (D1's ground `>=` as `>` the sea) still survives, untested at the boundary.

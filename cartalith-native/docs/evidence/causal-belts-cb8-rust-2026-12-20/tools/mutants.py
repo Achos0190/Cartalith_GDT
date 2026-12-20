@@ -5,7 +5,8 @@ literal replaced (it must occur once), the targeted tests run, the file written 
 
 2026-12-20, D12 (Ruling LA (ac)): the engine's three call-site mutants follow the relief stage into
 `orogen_relief_stage`, and are read by its own test; the fade's mutants and the sheets' three guards (`belt::structure`,
-section 12 of the README) are added at the end.
+section 12 of the README) are added at the end. 2026-12-20, Ruling LA (ae), (ag) (1): D13, the sea's base level, V1
+and `K x w^2` after them (README section 13).
 
 Prints one line a mutant: KILLED (a test failed), SURVIVED, or BUILD (it did not compile, which is not a kill). Never run it
 on a tree another cargo run is using. Nothing here is engine code.
@@ -79,6 +80,21 @@ MUTANTS = [
     ("sheets: the join a sum (join_sum)", STRUCTURE, "fold_m[i].max(sheet_m[i])", "fold_m[i] + sheet_m[i]", T_STRUCTURE),
     ("sheets: no wrap in S1 (world_wrap)", FLANK, "let images = if inp.world { &images[..] } else { &images[1..2] };",
      "let images = &images[1..2];", T_STRUCTURE),
+    # 2026-12-20, Ruling LA (ae), (ag) (1) and the verifier's notes: D13's lakes, the sea's base level, V1 and the
+    # verifier's surviving `K x w^2` (README section 13).
+    ("V1: D1's ground over the sea, not at it", DISSECT, "f64::from(field[i]) >= inp.sea && fade[i] > 0.0",
+     "f64::from(field[i]) > inp.sea && fade[i] > 0.0", T_TERRAIN),
+    ("D12: K x w^2", DISSECT, "let f = kdt * w[i] * am[i] / step;", "let f = kdt * w[i] * w[i] * am[i] / step;", T_TERRAIN),
+    ("ag1: the creep reads the ocean at its floor", DISSECT,
+     "j.map_or(h[i], |j| if router.free[j] { h[j] } else { h[j].max(inp.sea) })", "j.map_or(h[i], |j| h[j])", T_TERRAIN),
+    ("ag1: the ocean read at its floor", DISSECT, "let base = if router.free[r] { h[r] } else { h[r].max(inp.sea) };",
+     "let base = h[r];", T_TERRAIN),
+    ("D13: no hollow routed", DISSECT, "let lake = inland(field, gw, gh, inp.sea, inp.world);", "let lake = vec![false; n];", T_TERRAIN),
+    ("D13: the lake read at its floor", DISSECT, "h[i as usize] = router.fill[i as usize];", "h[i as usize] = s[i as usize];", T_TERRAIN),
+    ("D13: the ocean 8-connected", DISSECT, ".filter(|&(_, diag)| !diag)", ".filter(|&(_, _diag)| true)", T_TERRAIN),
+    ("D13: no largest-pool fallback", DISSECT, "if !world && edge.contains(&true) { edge }", "if !world { edge }", T_TERRAIN),
+    ("D13: a world map read as a region", DISSECT, "if !world && edge.contains(&true) { edge }", "if edge.contains(&true) { edge }",
+     T_TERRAIN),
 ]
 
 
