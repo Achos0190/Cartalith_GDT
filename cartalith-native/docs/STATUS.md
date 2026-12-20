@@ -1887,8 +1887,8 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   seed 1 40 of 38 266 land forearc cells carry any fold (lens edges), no fold train.
 - **Verified by:** 23 unit tests in `belt::structure::tests`, `Belt::normal`'s, the engine's
   `belt_causal_stage_5_stands_whalebacks_on_the_joined_field`. 70 of 73 named mutants were killed, one at a time
-  (README section 6). Of the three that survive, one is equivalent and two are out of a synthetic map's reach. `par_test.py`
-  was run on the rebased tree (below). `cargo ndk -t arm64-v8a build --release` of `cartalith-terrain` and
+  (README section 6). Of the three that survive, one is equivalent and two are out of a synthetic map's reach. `par_test.py` on
+  the tree rebased onto origin `7d1e81b7`: 7 537 passed, 0 failed. `cargo ndk -t arm64-v8a build --release` of `cartalith-terrain` and
   `cartalith-engine` finishes.
 - **Not in it:** the thrust sheets on wide bare flanks (O11, Ruling LA (c)); CB-7's rock (under the switch the rock column
   no longer reads BR-3's fold field, so LB-3's syncline shale is gone there until CB-7 reads `BeltEnvelope::structure`);
