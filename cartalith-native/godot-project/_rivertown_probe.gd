@@ -379,7 +379,7 @@ func _ready() -> void:
 		if pl.is_empty():
 			continue
 		var pk := String(pl[0].get("site_kind", ""))
-		if (pk == "river" or pk == "riverthrough") and bool(pl[0].get("uses_real_water", false)) and (pl[0].get("river", PackedVector2Array()) as PackedVector2Array).size() >= 2 and float(pl[0].get("river_w", 0.0)) <= 5.5:
+		if (pk == "river" or pk == "riverthrough") and bool(pl[0].get("uses_real_water", false)) and (pl[0].get("river", PackedVector2Array()) as PackedVector2Array).size() >= 2 and pl[0].has("river_w") and float(pl[0]["river_w"]) <= 5.5:  # absent width is not "narrow" (MISTAKES: never read "no value" as a plausible value; verifier 2026-12-20)
 			stream_ks[k] = true
 	var bank_on := not _bank_sites_off and _mutate != "ky"
 	bridge.param_set("civ.bank_sites", bank_on)
