@@ -1406,7 +1406,9 @@ func set_read_only(why: String) -> void:
 	text_edit.add_theme_font_override("font", DccTheme.mono())
 	if _hl != null:
 		_hl.plain = true
-		_hl.drop_drawn_colours() # the TextEdit keeps each line's colours until told (`drop_drawn_colours`: `clear_highlighting_cache` alone does not reach them)
+		## No `drop_drawn_colours()` here: the font override above already makes the `TextEdit` re-ask every line at its next
+		## draw, even when the font is the one it had (measured on 4.8 with a counting highlighter, 2026-12-20: 3 lines, 3
+		## asks, for a new font and for the same one), and `plain` is set before that draw. Verifier 2026-12-20 on `cd0d7d05`.
 		text_edit.queue_redraw()
 	for b in [save_button, revert_button]:
 		(b as Button).disabled = true

@@ -226,6 +226,26 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 
 # -- Pure ---------------------------------------------------------------------
 
+## `s` without its trailing whitespace, trimmed exactly as Rust's `str::trim_end` trims: `char::is_whitespace`, the Unicode
+## White_Space property (U+0009-000D, 0020, 0085, 00A0, 1680, 2000-200A, 2028, 2029, 202F, 205F, 3000), which is what the
+## crate's `frontmatter_end` uses on a delimiter line. **Why not `strip_edges(false, true)`**: Godot's set differs (measured by
+## `_fence_probe.gd`, "fm rule": it strips U+0001-0008 and 000E-001F, which Rust keeps, and keeps U+00A0, 0085, 3000, which
+## Rust strips), so `---` plus one of those was front matter to one reader and prose to the other (verifier 2026-12-20 on
+## `cd0d7d05`). Must never be used for anything but the delimiter rule: it is not Godot's whitespace.
+static func trim_end_rust(s: String) -> String:
+	var n := s.length()
+	while n > 0 and _is_rust_white_space(s.unicode_at(n - 1)):
+		n -= 1
+	return s if n == s.length() else s.substr(0, n)
+
+
+## Whether code point `c` has the Unicode White_Space property (source: Unicode PropList.txt, the list Rust's
+## `char::is_whitespace` is generated from).
+static func _is_rust_white_space(c: int) -> bool:
+	return (c >= 0x09 and c <= 0x0D) or c == 0x20 or c == 0x85 or c == 0xA0 or c == 0x1680 \
+		or (c >= 0x2000 and c <= 0x200A) or c == 0x2028 or c == 0x2029 or c == 0x202F or c == 0x205F or c == 0x3000
+
+
 ## The first line after the front matter: the block opened by a `---` on line 0 and closed by the next `---` or `...`
 ## (delimiters included in it), or 0 when the note has none. **The one rule for the whole editor**: `MdEditor.strip_frontmatter`
 ## (Preview) calls this, so Write and Preview cannot disagree about what is front matter. A delimiter is the line's
@@ -236,9 +256,9 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 ## the very beginning of a file" and shows a closing `---`; it is silent on a `...` closer and on whitespace, so those
 ## two are the crate's (YAML's document-end marker is `...`), a labelled judgement, not an Obsidian citation.
 static func body_start(lines: PackedStringArray) -> int:
-	if lines.size() > 0 and lines[0].strip_edges(false, true) == "---":
+	if lines.size() > 0 and trim_end_rust(lines[0]) == "---":
 		var j := 1
-		while j < lines.size() and lines[j].strip_edges(false, true) not in ["---", "..."]:
+		while j < lines.size() and trim_end_rust(lines[j]) not in ["---", "..."]:
 			j += 1
 		if j < lines.size():
 			return j + 1
@@ -294,7 +314,7 @@ static func line_roles(text: String, kind: int, links: Array = [], matches: Arra
 	var r := PackedInt32Array()
 	r.resize(n)
 	if kind == K_FRONT:
-		var d := text.strip_edges(false, true) in ["---", "..."] # the delimiter rule of `body_start`
+		var d := trim_end_rust(text) in ["---", "..."] # the delimiter rule of `body_start`
 		for i in n:
 			r[i] = MARKER if d else FRONT
 		return _paint_matches(r, matches)

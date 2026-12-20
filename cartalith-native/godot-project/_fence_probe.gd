@@ -359,6 +359,24 @@ func _ready() -> void:
 	_ok("fm rule: a leading-space opener is not front matter", sf.call("  ---\na: 1\n---\n# H\n") == "  ---\na: 1\n---\n# H\n")
 	_ok("fm rule: an unclosed opener is no front matter", sf.call("---\na: 1\n# H\n") == "---\na: 1\n# H\n")
 	_ok("fm rule: the vault window's excerpt reader is the same function", vw._strip_frontmatter("---\na: 1\n...\n# H\n") == "# H\n")
+	## Non-ASCII and control trailing characters on a delimiter (verifier 2026-12-20 on `cd0d7d05`): Write/Preview must read
+	## `---` + c exactly as the crate's `frontmatter_end` (`str::trim_end`, Unicode White_Space) does. Compared LIVE with the
+	## crate through the host's `word_counter` (`vault_word_count`, frontmatter excluded): the body below has 3 words, and
+	## if the crate took the block for front matter it counts 3, else 5 (alpha, beta and the body). The literals in
+	## `crate_fm` are what that count gave when this was written (NBSP, NEL, U+3000 and U+2003 are White_Space; U+0001 and
+	## U+200B are not), kept so a probe run without a live counter still checks a rule, not nothing.
+	var crate_fm := {0xA0: true, 0x85: true, 0x3000: true, 0x2003: true, 0x01: false, 0x200B: false}
+	_ok("fm rule: the host's live crate counter is wired (else the live half below would pass vacuously)", ed != null and ed.word_counter.is_valid())
+	for cp in crate_fm:
+		var c := String.chr(cp)
+		for where in ["opener", "closer"]:
+			var doc: String = ("---" + c + "\nalpha beta\n---\ngamma delta epsilon") if where == "opener" else ("---\nalpha beta\n---" + c + "\ngamma delta epsilon")
+			var mine: bool = sf.call(doc) == "gamma delta epsilon"
+			var tag := "fm rule: U+%04X on the %s" % [cp, where]
+			_ok(tag + " is read as the crate's literal says (%s)" % crate_fm[cp], mine == crate_fm[cp], sf.call(doc))
+			if ed != null and ed.word_counter.is_valid():
+				var live: bool = int(ed.word_counter.call(doc)) == 3
+				_ok(tag + " is read as the live crate reads it", mine == live, "live front matter=%s" % live)
 	## In the real editor: Write's line kinds and Preview's text agree on both notes.
 	await _drawn("Dots")
 	## Preview draws the front matter as ONE dim `[code]` block holding the block as written (`to_bbcode`), so a closer
