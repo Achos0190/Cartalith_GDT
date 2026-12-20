@@ -1754,6 +1754,23 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - **The contour look: the strike turned by smooth noise (15 degrees, 30 km lattice) and axes that turn toward it over 40 km.**
     The fan of folds turning in step is broken, and the whalebacks run oblique and varied. Ridge length at the 90th percentile
     falls from 69.6 to 58.3 km (the Zagros: 61). Round 3's dashed seam and S-swirl both came from `lic`, which was not kept.
+- **CB-8 in Python, 2026-12-20: no erosion passes every bare flank yet; no build specification; O11 is owed. Python only,
+  no Rust changed.** `cartalith-native/docs/evidence/causal-belts-cb8-erosion-2026-12-20/` (`cb8.py`, `cells.py`, README);
+  the study's sections 11.7 (CB-8 row), 11.8 (rock row), 11.9 (O11) and 11.10 ("CB-8 in Python"). Tuned on eight worlds at
+  800, 1 600 and 3 200 km; the held-out seeds 71077345 and 483920 were run once the design was frozen.
+  - **The best erosion is network growth with the folds kept** (`grow+K=2+D=0.5+keep=1`: stream power in km with creep,
+    the belt rising from its belt-free ground). It passes the folded flanks (1 over of 34, Ruling KZ's flank) and brings
+    coherence into 0.18-0.60 on 17 of 20 surfaces (held-out 483920 at 800 and 1 600 km reads 0.63-0.69).
+  - **It fails four bare flanks, all 117-239 km wide** (2.0-2.47 against 1.86), and breaks one that stage 5 passed
+    (1 600 km 71077345 `1+`, 0.91 to 2.41). Every bare flank narrower than 117 km passes. The real bare flanks that read
+    are 97-107 km wide, and every real flank wider than that is folded. Stream power without uplift combs.
+  - **No erosion tried is grid-independent, the stand-in included:** at half the cell size the cut is 0.55-0.75 as deep. The
+    cause is the D8 router on slopes where the flow has not gathered, not area counted in cells as round 4 said.
+  - **Round 4's CB-R2 readings were taken on surfaces with internal pits** (2-55 % of a belt uncounted). Drained, its
+    folded verdict holds. Some bare readings move a long way: 1 600 km 12345 `0+` bare reads 0.66 and 0.90, not 1.60 and 3.28.
+  - **Rock-aware erosion does something** (section 11.8's early check, 3 200 km 4242, a stand-in rock map that follows the
+    folds). CB-C2 (d) reads 0.18 with limestone crests and 0.125 with sandstone at the engine's contrast 0.5, and 0.39 at 1.0.
+    The kill condition is not met for carbonate cover.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 

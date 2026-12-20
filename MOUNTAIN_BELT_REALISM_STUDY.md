@@ -1102,7 +1102,7 @@ frames at x1, x4 and x16 opened beside this study's real sheets, and the doc com
 | **CB-5** trunk rivers (**dropped by Ruling KS, 2026-12-15; kept as the record**) | `trunks`: outlets, catchments, courses as smoothed lines in planet km, bounded-depth floor pins, the corridor weight. No tilt, no valley sides, no tributaries, none under two cells. Judged on CB-R3a, CB-R3b, CB-R5, CB-R6 and the whole-world RMS, not on CB-R3. Reuses the parked branch's `front_km`, head picking and search. **Starts only after the revised prototype run passes (section 11.8)**; it has failed, and failed again on a drained stage 3. With the folds first it passes, but that is O8's order, not this one, so the row waits on O8 (section 11.9) | 4 | medium | CB-2; the prototype run |
 | **CB-6** structure | **First, by Ruling KS: take `fold_relief` out of the envelope, then stage 3's sediment fill and sediment-floored synclines (prototype: `causal-belts-cb5-o8-2026-12-15`); no trunks to plunge into. Its Rust has not started. After four Python rounds the specification is section 11.10's round 4; it waits for the owner's answer to O10 (section 11.9).** `structure_at`: whalebacks with staggered relay gaps (synclines drain along strike), flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8, and where CB-R3 and CB-R4 are judged** | 5 | medium to large | CB-1, CB-4 |
 | **CB-7** geology | `intersect_beds`; the volcanic overlay as a second pass; LB-B5 and LB-B7 | 6 | medium | CB-6 |
-| **CB-8** dissection | **By Ruling KS the rivers that form are carved here: show that erosion keeps them and that they hold still between resolutions; pinned courses are the fallback.** `belt_dissect`: the rock kernel with trunks pinned and the column re-cut, which is where a trunk valley gets its shape, width and tributaries; the lift gone; the gully decision on sheets | 7 | medium to large | CB-7 |
+| **CB-8** dissection | **By Ruling KS the rivers that form are carved here: show that erosion keeps them and that they hold still between resolutions; pinned courses are the fallback.** `belt_dissect`: the rock kernel with trunks pinned and the column re-cut, which is where a trunk valley gets its shape, width and tributaries; the lift gone; the gully decision on sheets. **Python round 2026-12-20 (section 11.10, "CB-8 in Python"): no erosion passes every bare flank yet. The best, network growth with the folds kept, passes the folded flanks and brings coherence into span on 17 of 20 surfaces. It fails four bare flanks 117-239 km wide; O11 (section 11.9) comes first** | 7 | medium to large | CB-7 |
 | **CB-9** order, bars, flip | volcanoes after dissection and the breach mask (stage 8); the tile path's entry points; every bar at every scale; section 11.6's re-baseline; owner acceptance; the switch on in `params::defaults`; STATUS, DECISIONS section 7p, `GENERATION_PARAMETERS.md` | 8 | medium | all |
 | **BR-6** | x16 detail in the tile path, reading `structure_at`, the beds' dip and the trunk vectors (B12; `LOD_DETAIL_SCOPE.md`) | - | medium | CB-9 |
 
@@ -1119,7 +1119,7 @@ and CB-6.
 
 | Risk | Measure early | Kill or change if |
 |---|---|---|
-| **Rock-aware erosion does nothing.** GF-2's processes fail B1' on 5 of 5 seeds, on worlds with no structure (STATUS, Geology: rho 0.023-0.114 against 0.15) | at CB-7, before CB-8 is built: run the existing rock kernel inside today's `orogen_dissect` on one 3 200 km world and read CB-C2 (d) | rho stays under 0.15 with bed contacts that follow the folds. Then CB-8 ships rock-blind with trunks pinned, and the belt reads from stage 5 alone. Stage 6 still gives the rock map |
+| **Rock-aware erosion does nothing.** GF-2's processes fail B1' on 5 of 5 seeds, on worlds with no structure (STATUS, Geology: rho 0.023-0.114 against 0.15). **Run 2026-12-20 on 3 200 km 4242 (section 11.10, "CB-8 in Python"), with a stand-in rock map whose contacts follow round 4's folds: not met for carbonate cover.** CB-C2 (d) reads 0.18 with limestone crests and 0.125 with sandstone at the engine's contrast 0.5, and 0.39 at 1.0; every permuted control is under 0.005. CB-8 may be rock-aware, with its contrast set against this bar | at CB-7, before CB-8 is built: run the existing rock kernel inside today's `orogen_dissect` on one 3 200 km world and read CB-C2 (d) | rho stays under 0.15 with bed contacts that follow the folds. Then CB-8 ships rock-blind with trunks pinned, and the belt reads from stage 5 alone. Stage 6 still gives the rock map |
 | **Whalebacks dam drainage**, as BR-3's periclines do | at CB-6: CB-R4's count on the stage-5 surface, and CB-R3 on a plain D8 routing of it, before any erosion | more than 30 closed basins, or capture under 0.8. Fix the structure (the relay staggering, the syncline floors' fall along strike), not the breach and not a tilt |
 | **It still does not look like a belt** (the owner's test) | at CB-6: sheets at x1 and x4 beside the real Zagros and Valley and Ridge, with B1-B5 | the sheets read as contour lines or as rings, as two of BR-3's earlier builds did (its evidence README, section 2) |
 | **A day in Python saves a week in Rust** | **done once, 2026-12-15: no-go as first drafted** (CB-R3 0.63, 0.65, 0.82; basins 13-42 on the stage-5 stand-in, 4242 over 30; trenches; evidence README above). The revised design is read through the prototype again before CB-5's Rust: the brief below | the re-run fails CB-R3 on 2 of 3 seeds, or CB-R4 on any: stop, and bring O7 and the sheets to the owner |
@@ -1225,6 +1225,29 @@ to the prototype:
   open).
 - **O6. The lowland's levelling stays fitted per map** (Ruling IH's rule, recommended), or becomes one curve per
   planet. Belt heights are free of it either way.
+
+- **O11. Bare flanks wider than any real bare flank: what judges them? (New 2026-12-20, CB-8 in Python.)** Evidence:
+  `cartalith-native/docs/evidence/causal-belts-cb8-erosion-2026-12-20/README.md` sections 1, 3, 4 and 8, and the frames
+  `frames/cb8_12345_worst.jpg` and `frames/cb8_outlets_region1600_s71077345_1plus.png`.
+
+  Network growth with the folds kept passes every bare flank narrower than 117 km. It fails four that are 117-239 km wide:
+  3 200 km 12345 `2+`, 3 200 km 31337 `0+`, 800 km 71077345 `0-` and 1 600 km 71077345 `1+`. They read 2.0-2.47 against 1.86.
+
+  On the real side, by the same reader:
+  - the bare flanks that read are 97-107 km wide (Peru, the Sierra Nevada, Chile);
+  - every real flank wider than that is folded or thrust and drains along strike to 1-2 gaps, so it has no reading.
+
+  A wide bare flank dissects into many short coastal catchments, and the few that reach the divide sit on one part of the
+  front. The options:
+  1. CB-2/CB-3 give a bare flank no more than the real bare width, about 110 km, so a wider envelope carries folds or thrust
+     sheets.
+  2. Stage 5 puts thrust sheets or piggyback basins on any flank wider than that, so it drains along strike like real wide
+     flanks.
+  3. CB-R2 reads only flanks within the measured real width, and wider bare flanks are judged by eye. This changes Ruling
+     KX (c).
+
+  Recommended: 2, which keeps every flank under the bar and follows what real wide flanks are. A miss stops CB-8 (Ruling KS
+  (e)), so it is yours.
 
 - **O10. Does CB-R2 apply where a flank's front is a coast across the strike? (New 2026-12-19, CB-6 round 4.)** Evidence:
   `cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/README.md` section 5, and the sheet
@@ -1354,9 +1377,9 @@ The engine's own finished world combs as much as the smooth surface: on 31337's 
 
 1. **O9** (section 11.9): which reading judges the comb, and whether the comb on flanks without folds becomes CB-8's. Answered as
    Ruling KX; round 4 below.
-2. **The comb on flanks without folds** (CB-8's since Ruling KX (c)). Neither folds, highs and lows in `E`, the stand-in nor the engine's erosion gather it. Next:
-   whether a network-growth erosion gathers a smooth flank into Hovius's spacing, in Python. That means stream power with
-   hillslope diffusion over many steps, and a router that does not cut D8 lines.
+2. **The comb on flanks without folds** (CB-8's since Ruling KX (c)). Neither folds, highs and lows in `E`, the stand-in nor the engine's erosion gather it.
+   Network growth was tried in Python on 2026-12-20 ("CB-8 in Python", the end of this section). It gathers every bare flank
+   narrower than 117 km, and fails four that are 117-239 km wide, wider than any real bare flank measured. O11 (section 11.9).
 3. **The contour look.** It is unchanged by width and by the envelope. All folds take their direction from one smooth strike field.
    Erosion brings coherence into the real range (0.28-0.40 after the stand-in). Round 4 below turns the strike by smooth noise and stiffens the axes.
 
@@ -1398,7 +1421,7 @@ random draws are numpy's, so the Rust is judged on the bars and the frames.
 | CB-C3 | stage 5 changes no cell outside fold ground and the basins its fill takes | the folds add 0-1.8 m RMS outside the belts to stage 3's own fill (0-14.3 m) | the ground test dropped |
 | B3, B5, width | pooled over the tuning worlds: ridge width 2.9-7.5 km and spacing 10.9-14.1 km at the median; ridge length within 25 % of 20.2 km at the median and 61 km at the 90th percentile (the 25 % is a judgement) | 4.55, 12.5, 18.9 and 58.3 km | spacing factor 1.3 to 1.0 (round 2: 7.8-10.9 km); half-width 0.30-0.45 to 0.10-0.15 |
 | CB-R3 | as section 11.5 | not read in round 4 | as section 11.5 |
-| B1 | coherence 0.18-0.60 on finished worlds, after CB-8 | stage 5: 0.68-0.90. After the stand-in: 0.32-0.60 tuning, 0.29-0.72 held out (0.66-0.72 on 1 600 km 483920, where the stand-in, counting in cells, cuts half as far) | CB-8's |
+| B1 | coherence 0.18-0.60 on finished worlds, after CB-8 | stage 5: 0.68-0.90. After the stand-in: 0.32-0.60 tuning, 0.29-0.72 held out (0.66-0.72 on 1 600 km 483920, where the stand-in cuts half as far; the cause is the D8 router on slopes where the flow has not gathered, not area counted in cells: "CB-8 in Python" below) | CB-8's |
 | Determinism | the same seed draws the same axes on every window and grid: the noise in planet km, the axes placed once on the 3.125 km grid (row 5) | - | the noise anchored to the map's corner |
 
 The mutants are proposals. One that stays green means the bar cannot see that fault: choose another and say so.
@@ -1409,3 +1432,52 @@ surface bit for bit.
 
 **Where it goes.** `belt::structure_at` and the stage-5 call, after the arc-core lane's `belt.rs` has landed (they edit the same
 file). Opus at xhigh.
+
+**CB-8 in Python (2026-12-20): no erosion passes every bare flank; the best is the starting point, and O11 comes first.**
+Scripts, tables and frames: `cartalith-native/docs/evidence/causal-belts-cb8-erosion-2026-12-20/` (`cb8.py`, `cells.py`,
+README). The question was round 4's "Next" item 2 above. Does an erosion that grows a drainage network gather a smooth bare
+flank into Hovius's spacing (CB-R2 at most 1.86), and bring coherence into 0.18-0.60 at 800, 1 600 and 3 200 km? Two
+rounds were run on the tuning worlds, then the held-out seeds 71077345 and 483920 at every scale, two draws each.
+
+Every surface was drained (an ε priority flood) before it was read. This stands in for the engine's late `breach_belt_pits`.
+Without it, 2-55 % of a belt drains into pits and the reader does not count that ground. Round 4's readings had that
+fault: its folded-flank verdict holds once drained (0 over after the stand-in), but some bare readings move a long way.
+1 600 km 12345 `0+` on the bare belt reads 0.66 before the stand-in and 0.90 after, not 1.60 and 3.28.
+
+| Erosion (round 4's folds) | Bare flanks over, tuning + held out | Folded over | Coherence | Seen |
+|---|---|---|---|---|
+| none (stage 5) | 7 / 25 | 2 / 37 | 0.48-0.89 | straight D8 rivers on the filled flats |
+| the stand-in (`orogen_dissect`) | 7 / 24 | 0 / 36 | 0.25-0.77 (5 of 12 held out over 0.60) | keeps the folds; hatches steep flanks with straight parallel gullies |
+| stream power in km, no uplift | 4 / 10 (tuning) | 0 / 17 | 0.26-0.53 | a comb of radial trenches |
+| network growth, the folds rising with the belt | 2 / 7 (tuning) | 5 / 18 | 0.22-0.55 | dendritic, but it cuts across the folds |
+| **network growth, the folds kept** (`grow+K=2+D=0.5+keep=1`) | 6 / 23 | 1 / 34 (Ruling KZ's flank) | 0.24-0.69 (17 of 20 in span) | the folds kept, trellis between them, dendritic valleys on the coastal flanks |
+
+**The candidate.** Stream power `dh/dt = U - K A^m S + D lap h`, with area in km² and lengths in km, n = 1 (implicit, Braun
+and Willett 2013), and m = 0.5, so `K t` (2) and `D t` (0.5 km²) mean the same at every scale. The rules:
+- routing is a priority flood rebuilt every step, over 120 steps;
+- every free cell starts on the belt-free ground and is lifted back to its surface over the run (Castelltort and Simpson
+  2006; Willett et al. 2014), with the folds and the syncline fill standing from the start;
+- no cell is cut below `min(S, 10 m)` (`OrogenTuning::floor_m`).
+
+**What it does not do:**
+- **Four bare flanks, 117-239 km wide, stay over** (2.0-2.47). Every bare flank narrower than 117 km passes. Real bare
+  flanks that read are 97-107 km wide, and every wider real flank is folded and has no reading. That question is O11.
+- **One bare flank it breaks:** 1 600 km 71077345 `1+`, from 0.91 to 2.41. The southern half drains in short coastal streams
+  that stop short of the divide, so the counted outlets cluster on the inner bay.
+- **It is not grid-independent, and neither is any erosion tried, the stand-in included.** On a synthetic flank, half the
+  cell size cuts 0.55-0.75 as deep. At m = 0.5 the coefficient is scale-free even in cells. The cause is the D8 router: a
+  cell on a slope where the flow has not gathered drains a strip one cell wide. Round 4's "counting in cells" names the
+  wrong cause.
+
+**Rock (section 11.8's row):** CB-C2 (d) reads 0.18 with limestone crests, 0.125 with sandstone and 0.39 at contrast 1.0;
+the permuted controls are under 0.005. The kill condition is not met for carbonate cover.
+
+**Next, in order:**
+1. O11.
+2. Then, by its answer, the width rule in CB-2/CB-3 or thrust sheets on wide flanks in CB-6. Either is a Python round first,
+   re-read with this candidate.
+3. A router that spreads flow on hillslopes (multiple directions or D-infinity), measured with `cells.py` before CB-8's
+   Rust.
+4. CB-8's contrast, set on CB-7's real rock map.
+
+CB-8 has no build specification yet. The candidate's constants above are its starting point.
