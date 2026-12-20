@@ -7,6 +7,25 @@ worldbuilding tool, to a Rust engine inside Godot 4 — shipping a Windows
 The frozen source lives in `reference/`; it is never modified. The port's own
 code is the Cargo workspace in `cartalith-native/`.
 
+## What the program is
+
+Cartalith is a worldbuilding tool. One **Generate** turns a set of parameters into a whole world, in causal order:
+plates and mountain belts, volcanoes, rock, erosion, rivers and lakes, climate, and then, in the civilisation layer,
+biomes, factions and borders, towns with their own street layouts, roads, sea lanes and landmarks. On that world the user
+plots stories on a timeline, keeps notes in a Markdown Vault, plans journeys, edits the terrain and the map's look, zooms
+in through tiles re-synthesised per level or opens a 3D view, exports print-size maps, and can ask an optional assistant (off by default)
+about the world. One Godot shell serves desktop, tablet and phone, switching form live from the window's size.
+
+Under it, a Rust engine does every computation and the Godot shell does windows, input and drawing; only
+`cartalith-godot` touches Godot. The engine was first proved number for number against the JS original (golden-value
+parity, `DECISIONS.md` §7), and deliberate improvements since then ship as switches that are on in the app and off in
+the golden baseline (`DECISIONS.md` §7p), so the parity tests never move.
+
+**For the whole picture, read `PROGRAM_OUTLINE.md`**: what Cartalith is and why it exists, the generation pipeline stage
+by stage, and the features by domain (WORLD, CIVIL, CARTO, Vault, assistant, export, devices), each naming its crate,
+module and main functions and the ruling or research behind it, checked at the code of one named commit. It is a map,
+not a status file.
+
 ## Where things stand
 
 **In `cartalith-native/docs/STATUS.md`, and only there** (owner decision, 2026-08-31). Read it before starting work.
@@ -20,6 +39,7 @@ This file carries no phase table and no progress claim: a second place to look d
 | What is a milestone, and why is it shaped that way? | the owning `*_SCOPE.md`, indexed in `CLAUDE.md`'s Contents table |
 | What goes wrong here, and how is it avoided? | `MISTAKES.md`, its preflight table first |
 | What happened, and when? | `git log` (the retired port CHANGELOG is `archive/CHANGELOG_native_retired.md`, historical only) |
+| What does the program do, and where is each part in the code? | `PROGRAM_OUTLINE.md` |
 | How is the code laid out, and how do I work in it? | the rest of this file |
 
 **Standing decisions that are not status.** The UI hold was lifted by the owner on 2026-08-18 (wording and scope at the
@@ -62,6 +82,7 @@ no Godot type, no model and no socket. It depends on `cartalith-vault`.
 |---|---|
 | `CLAUDE.md` | the standing constraints, and the Contents table that indexes every current root document |
 | `MISTAKES.md` | the preflight table: what you are about to get wrong |
+| `PROGRAM_OUTLINE.md` | what the program is and how it works, stage by stage and domain by domain, with the code for each |
 | `cartalith-native/docs/STATUS.md` | what is built |
 | `OUTSTANDING_WORK.md` | what is left, by area |
 | `DECISIONS.md` | every choice, what it beat, and why, including §7d, the rule that behaviour is the contract and implementation is not |

@@ -1100,6 +1100,11 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   literal mutants. Ruling BK's annotation pass over existing code is open; its known defects are listed in
   `OUTSTANDING_WORK.md` (see "Rust annotation pass"). Batch 41 (2026-12-20) improved the docs of 19 `cartalith-civ` files (comments
   only, proved by a comment-stripped diff and `cargo test -p cartalith-civ`); the log is `docs/evidence/bk-annotation-batches.md`.
+- **Program outline drafted (2026-12-20, `OUTSTANDING_WORK.md` item 4a, started early by the owner).** `PROGRAM_OUTLINE.md`
+  at the root describes `main` at `8b2fc431`: what the program is, the generation pipeline stage by stage, the features by
+  domain, each at a named symbol, with its unchecked claims listed as UNVERIFIED in its last section. `README.md` now opens
+  with a picture of the program and links it. Not yet done: the Fable read for gaps, and a refresh after CB-9 (the causal
+  belts are off at `8b2fc431`).
 - Annotation-pass defects fixed 2026-11-30: `cartalith-trace`'s `write_f64` (used by `Fields::record_f64`) writes a NaN or infinity
   as JSON `null`, not `0` (`tools/trace_report.py` only prints or string-compares values, so it tolerates it; test
   `non_finite_float_is_null_not_zero`, mutant `null` back to `0`, red). `chronos_bridge::now_secs` returns `Option<i64>` (`epoch_secs`:
