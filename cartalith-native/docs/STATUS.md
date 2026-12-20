@@ -1292,6 +1292,7 @@ but which reached about 5.4 m past it. About ten houses for 140 m were built und
   from round 1's re-platting; no building that stood inside before stands outside now.
 - **472 of 474 towns** are byte-identical to before the work.
 - **Rules version:** 30.
+- **par_test** on the rebased tree: 7 538 passed, 0 failed.
 - **Evidence:** the README's "Round 4" section.
 
 ### Godot 4.8 (Ruling KT, 2026-12-15)
