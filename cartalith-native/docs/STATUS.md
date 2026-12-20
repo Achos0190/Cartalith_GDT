@@ -2388,7 +2388,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - a lake's spill falls as its outlet is cut (dropping the per-step reset is red);
   - the 12345 `2+` wording is corrected (entry "CB-8 routes across the inland hollows").
 - **Verified by:** 15 new tests (beds 7, structure 4, dissect 3 including CB-8's two, belt 1); 26 unit mutants, each red
-  alone; seven world mutants (G3, G5, G6, G13, G14 red; G10 already red, and no band reads it shallower, 1.35 against 1.63; G15's fade mutant stays green, since the bar is a ratio of two arms that both take it); [PAR STATUS]. Opus check owed.
+  alone; seven world mutants (G3, G5, G6, G13, G14 red; G10 already red, and no band reads it shallower, 1.35 against 1.63; G15's fade mutant stays green, since the bar is a ratio of two arms that both take it); `par_test.py` on the tree rebased onto origin `8b2fc431`: 7 587 passed, 0 failed, 231 ignored, 81 binaries (doctests 1 passed); the aarch64 build (`cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot`) finishes. Opus check owed.
 
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 

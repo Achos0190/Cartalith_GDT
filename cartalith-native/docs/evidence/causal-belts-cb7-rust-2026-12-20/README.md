@@ -254,6 +254,9 @@ either way, and CB-8 still reads none.
 LB-B7 (karst's and the carve's bars) was not re-run: those bars read the finished world with
 `geology_karst`/`geology_carve`, and with G10, G7 and G14 open the owner may change the rock first.
 
+**Green:** `par_test.py` on the tree rebased onto origin `8b2fc431`: 7 587 passed, 0 failed, 231 ignored, 81 binaries
+(doctests 1 passed). The aarch64 build (`cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot`) finishes.
+
 ## 9. Reproduce
 
 ```
