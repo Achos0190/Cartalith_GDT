@@ -3484,6 +3484,11 @@ pub struct BeltEnvelope {
     /// draws the island arc itself, and the margin's own at the full tier. Lets a test see the call in
     /// [`tectonic_substrate`], not only the rule.
     pub arc_stamps: usize,
+    /// CB-6 (study section 11.10, round 4): stage 5's record ([`cartalith_terrain::belt::structure::Structure`]): the
+    /// whalebacks in metres and their axes in planet km (both empty with `tect.belt_folds` off). Its `field`, stage 5's
+    /// surface in the field's units, is filled by [`belt_envelope`] only; generation takes it as the substrate's field
+    /// and leaves this one empty, so no second copy of the map is held.
+    pub structure: cartalith_terrain::belt::structure::Structure,
 }
 
 /// **CB-2's and CB-3's measurement instrument**: stage 3 of the causal belt ([`BeltEnvelope`]: the envelope `E` in
@@ -3502,7 +3507,12 @@ pub fn belt_envelope(p: &WorldParams) -> Option<BeltEnvelope> {
     let ws_arg = cf.as_ref().map(|cf| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: cf.as_slice() });
     let gpu_set = open_gpu_set(p);
     let mut unused = Vec::new();
-    tectonic_substrate(p, tect_plates, tect_vel, ws_arg, p.map_width_km, gpu_set.as_ref(), &mut unused).belt_env
+    let Substrate { field, belt_env, .. } = tectonic_substrate(p, tect_plates, tect_vel, ws_arg, p.map_width_km, gpu_set.as_ref(), &mut unused);
+    // CB-6: stage 5's surface, the substrate's own field.
+    belt_env.map(|mut b| {
+        b.structure.field = field;
+        b
+    })
 }
 
 
@@ -4100,7 +4110,9 @@ pub(crate) fn tectonic_substrate(
     // CB-2 (`tect.belt_causal`, owner Rulings KK and KM): the field without the belt (`compute_height` over the stamps
     // alone), the envelope in metres and the margins as drawn, when the belts are drawn with the switch on.
     // CB-3b: with the stamped field's top (`stamped_top` below), the scale the ground is read at.
-    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32, bool, cartalith_terrain::belt::Arcs)> = None;
+    // CB-6: with the margin's normal per cell (`belt::Belt::normal`), which stage 5's strike reads.
+    #[allow(clippy::type_complexity)] // one private hand-off from the orogeny to the join, named field by field where it is read
+    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32, bool, cartalith_terrain::belt::Arcs, Vec<[f32; 2]>)> = None;
     // The smoothed field before the belt joins it, and the belt's zones and fold field (BR-3), kept when a belt is
     // drawn (`belt::keep_coast` below; the zones and the folds for the rock column).
     let mut stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)> = None;
@@ -4124,7 +4136,10 @@ pub(crate) fn tectonic_substrate(
             stress: &stress.stress_field,
             peak_m: p.peak_m,
             trench_k,
-            folds: p.tect.belt_folds,
+            // CB-6 (`tect.belt_causal`; study section 11.10, step 1): under the causal switch BR-3's fold field does not
+            // join the envelope; `tect.belt_folds` there turns CB-6's whalebacks on instead (`belt::structure`, below).
+            // Off, BR-3's field as before, by control flow.
+            folds: p.tect.belt_folds && !p.tect.belt_causal,
             // Ruling KF's gate reads BR-2's sections under CB-2 as well (since CB-4 it chooses the tier, `front` below, and
             // stays `belt::belts_on`); the causal inputs join below, for the belt itself.
             causal: None,
@@ -4183,14 +4198,15 @@ pub(crate) fn tectonic_substrate(
                 let pairs = cartalith_terrain::planet_window::planet_margins(&planet, p.tect.seed, p.tect.warp);
                 let summit = if p.peak_earth { peak_from_energy_earth } else { peak_from_energy };
                 let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea, front };
-                let belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs { causal: Some(causal), ..*inp });
+                let mut belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs { causal: Some(causal), ..*inp });
                 // `t_scale` is 0 only where no margin carries stress, and then the uplift is all zeros.
                 let per_m = if belt.t_scale > 0.0 { 1.0 / belt.t_scale } else { 0.0 };
                 let env_m = belt.uplift.iter().map(|&u| (f64::from(u) * per_m) as f32).collect();
                 // The ground the envelope stands on: `S0` with the stamps under the drawn zones taken off
                 // (`belt::ground_under`, which says why).
                 let under = cartalith_terrain::belt::ground_under(&oro, &belt.zone, gw, gh, world, inp.frame.cell_km);
-                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top, front, belt.arc.clone()));
+                let normal = std::mem::take(&mut belt.normal);
+                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top, front, belt.arc.clone(), normal));
                 belt
             } else {
                 cartalith_terrain::belt::build_belt(inp)
@@ -4226,11 +4242,30 @@ pub(crate) fn tectonic_substrate(
     let share = 1.0 - p.world_structure.continentality;
     let mut belt_env = None;
     let field = match (&stamps, envelope) {
-        (Some((_, zone, _)), Some((raw0, under, env_m, lines, top, front, arc))) => {
+        (Some((_, zone, _)), Some((raw0, under, env_m, lines, top, front, arc, normal))) => {
             let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, zone, share, top);
             level_land(p, &mut ground, sea, None, false, gw, gh, world);
-            let field = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps });
+            let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
+            // CB-6 (study section 11.10, round 4; Rulings KS, KX and KZ): stage 5 over stage 3, in metres on the join's
+            // own scale (`per_m` is `join_envelope`'s): stage 3's own basins filled, then with `tect.belt_folds` the
+            // whalebacks and their synclines filled. `belt_frame` is `Some` wherever a belt was drawn (`stamps` is).
+            let frame = belt_frame.expect("a causal belt is drawn only with a planet frame");
+            let mut structure = cartalith_terrain::belt::structure::build_structure(&cartalith_terrain::belt::structure::StructureInputs {
+                gw,
+                gh,
+                world,
+                frame,
+                seed: p.tect.seed,
+                field: &s3,
+                c0: sea,
+                per_m: (1.0 - sea) / p.peak_m.max(1.0),
+                env_m: &env_m,
+                zone,
+                normal: &normal,
+                folds: p.tect.belt_folds,
+            });
+            let field = std::mem::take(&mut structure.field);
+            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps, structure });
             field
         }
         (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, share),
@@ -6603,6 +6638,39 @@ mod tests {
         (p.tect.orogen_relief, p.tect.orogen_gully_irregular, p.tect.high_ceiling, p.geology_model) = (true, true, true, true);
         p.use_gpu = false;
         p
+    }
+
+    /// Protects: CB-6's wiring (study section 11.10, round 4; Rulings KS, KX and KZ) on the 800 km window at 2.5 km cells
+    /// (seed 123 456, the full tier): (step 1) under the causal switch the envelope carries no BR-3 fold field, so `E` is
+    /// the same bit for bit with `tect.belt_folds` on and off; (stage 5) with it on, the whalebacks stand (fold cells,
+    /// axes) and stage 5 raises the joined field `S3` and never lowers it (recomputed here from the envelope's own
+    /// pieces, as the harness does); with it off, stage 5 carries no fold and no axis; and the generated world differs
+    /// between the two (stage 5 reaches it). MUTATIONS: `folds: p.tect.belt_folds && !p.tect.belt_causal` as
+    /// `folds: p.tect.belt_folds` (BR-3's field joins `E`); `folds: p.tect.belt_folds,` in the stage-5 call as
+    /// `folds: false,` (no whalebacks); the match arm's `field` as `s3` (stage 5 never reaches the world).
+    #[test]
+    fn belt_causal_stage_5_stands_whalebacks_on_the_joined_field() {
+        let window = |folds: bool| {
+            let mut p = WorldParams::defaults(320, 204, 123_456);
+            p.map_width_km = 800.0;
+            p.world_structure.enabled = true;
+            apply_world_structure_derivation(&mut p);
+            (p.tect.planet_window, p.tect.belt_zones, p.tect.belt_causal, p.tect.belt_folds) = (true, true, true, folds);
+            p
+        };
+        let (on, off) = (window(true), window(false));
+        let b = belt_envelope(&on).expect("a belt on the window");
+        let b0 = belt_envelope(&off).expect("the same belt");
+        assert!(b.env_m.iter().zip(&b0.env_m).all(|(a, c)| a.to_bits() == c.to_bits()), "E carries no fold field under the switch");
+        let s = &b.structure;
+        assert!(!s.axes.is_empty() && s.fold_m.iter().filter(|&&f| f > 50.0).count() > 100, "whalebacks: {} axis points", s.axes.len());
+        let zone = belt_zone_map(&on).expect("zones");
+        let s3 = cartalith_terrain::belt::join_envelope(&b.raw0, &b.under, &b.ground, &b.env_m, &zone, &b.arc, 1.0 - on.world_structure.continentality, on.peak_m);
+        assert_eq!(s.field.len(), s3.len());
+        assert!(s.field.iter().zip(&s3).all(|(f, g)| *f >= *g - 1e-6), "stage 5 lowers no cell of S3");
+        assert!(s.field.iter().zip(&s3).filter(|(f, g)| *f > *g).count() > 100, "stage 5 raises the folds");
+        assert!(b0.structure.fold_m.is_empty() && b0.structure.axes.is_empty(), "no whalebacks with the folds off");
+        assert!(generate_terrain(&on).field != generate_terrain(&off).field, "stage 5 reaches the world");
     }
 
     /// The 3 200 km window CB-3's tests read: [`belt_causal_draws_each_margins_own_crest`]'s (160 x 102, seed 123456,

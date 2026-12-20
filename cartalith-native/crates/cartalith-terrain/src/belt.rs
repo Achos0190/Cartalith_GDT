@@ -63,6 +63,11 @@ use crate::geology::labelled_boundary_distance;
 use crate::planet_window::PlanetFrame;
 use crate::{btype, stress_edge, Plate};
 
+/// CB-6, stage 5 of the causal belt (study section 11.10, round 4): the sediment fill, the whaleback folds and their
+/// syncline fill over stage 3's joined field. Its own file because it reads the belt's output and nothing in this one
+/// reads it.
+pub mod structure;
+
 /// Zone codes of [`Belt::zone`]: what part of a belt a cell lies in. `NONE` is a cell no belt reaches.
 pub mod zone {
     pub const NONE: u8 = 0; // no belt here
@@ -584,6 +589,12 @@ pub struct Belt {
     /// CB-4b: the island arcs' volcanic edifices ([`Arcs`]); empty unless [`Causal::front`]: the full tier and the
     /// switch-off belt carry none.
     pub arc: Arcs,
+    /// CB-6 (`tect.belt_causal`): per cell, the unit vector from the margin cell that won it toward the cell, in grid
+    /// cells (x right, y down): the margin's normal there, read by [`structure::build_structure`]'s strike where the
+    /// envelope is flat (the core and the plateau, study section 11.10 row 4). `[0, 0]` on a margin cell itself and on
+    /// every cell no belt reached: no direction is a plausible stand-in there, and the strike's double-angle average
+    /// gives a zero vector no weight. Empty without [`BeltInputs::causal`], so the switch-off belt stores nothing.
+    pub normal: Vec<[f32; 2]>,
 }
 
 /// **The island arcs of one belt** (CB-4b), per cell, both empty off the front tier. An arc cell is one whose margin
@@ -1120,6 +1131,9 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
     // CB-4b: the ocean-continent share of the margin section that won each cell (front tier only), for the arc.
     let arcs = inp.causal.is_some_and(|c| c.front);
     let mut oc_at = if arcs { vec![0f32; n] } else { Vec::new() };
+    // CB-6: the margin normal at each cell (`Belt::normal`), under the causal switch only.
+    let causal = inp.causal.is_some();
+    let mut normal = if causal { vec![[0f32; 2]; n] } else { Vec::new() };
     let (margins, t_scale) = margins(inp);
     let mut lines = Vec::new();
     for Margin { b, upper, lower, nx, ny, ids, sections, shear_dir, theta, line } in margins {
@@ -1177,7 +1191,7 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
             Vec::new()
         };
 
-        let rows: Vec<(usize, Vec<(usize, f32, u8, f32, f32)>)> = (0..bh)
+        let rows: Vec<(usize, Vec<(usize, f32, u8, f32, f32, [f32; 2])>)> = (0..bh)
             .into_par_iter()
             .map(|ry| {
                 let mut out = Vec::new();
@@ -1258,16 +1272,31 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                     } else {
                         0.0
                     };
-                    out.push((i, (h * t_scale) as f32, z, fold as f32, s.oc as f32));
+                    // CB-6: the unit vector from the margin cell to this one (`Belt::normal`), `[0, 0]` on the margin.
+                    let nrm = if causal {
+                        let mut ddx = (i % gw) as f64 - (m % gw) as f64;
+                        if inp.world {
+                            ddx -= js_round(ddx / gw as f64) * gw as f64;
+                        }
+                        let ddy = (i / gw) as f64 - (m / gw) as f64;
+                        let d = ddx.hypot(ddy);
+                        if d > 0.0 { [(ddx / d) as f32, (ddy / d) as f32] } else { [0.0; 2] }
+                    } else {
+                        [0.0; 2]
+                    };
+                    out.push((i, (h * t_scale) as f32, z, fold as f32, s.oc as f32, nrm));
                 }
                 (ry, out)
             })
             .collect();
         for (_, out) in rows {
-            for (i, v, z, f, oc) in out {
+            for (i, v, z, f, oc, nrm) in out {
                 if (v as f64).abs() > (uplift[i] as f64).abs() {
                     uplift[i] = v;
                     zones[i] = z;
+                    if causal {
+                        normal[i] = nrm;
+                    }
                     if inp.folds {
                         folds[i] = f;
                     }
@@ -1287,7 +1316,7 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
         }
     }
     let arc = if arcs { arc_field(&zones, &oc_at, &uplift, &folds, t_scale, inp) } else { Arcs::default() };
-    Belt { uplift, zone: zones, fold: folds, t_scale, lines, arc }
+    Belt { uplift, zone: zones, fold: folds, t_scale, lines, arc, normal }
 }
 
 /// **The island noise at planet km `(xk, yk)`** (CB-4b), in `[0, 1]`: bilinear value noise of wavelength
@@ -2620,6 +2649,55 @@ mod tests {
         let crust0 = vec![0.8f32; 80 * 120];
         let coll = arc_belt(&col, &crust0, true, false);
         assert!(coll.arc.top_m.iter().all(|t| t.is_nan()) && coll.arc.weight.iter().all(|&w| w == 0.0), "a collision sprouts none");
+    }
+
+    /// Protects: CB-6's margin normal ([`Belt::normal`], which stage 5's strike reads where `E` is flat: the core and the
+    /// plateau). On [`long_margin`]'s collision (the margin on columns 39-40), every cell off the margin's columns on rows
+    /// 20-99 that the belt reached carries a unit vector pointing away from the margin, along x within 25 degrees (`nx`
+    /// over 0.9 east of it, under -0.9 west); every cell it did not reach carries `[0, 0]`; without the causal inputs the
+    /// belt stores none. MUTATIONS: `normal[i] = nrm;` dropped from the winner loop (no normal reaches the belt);
+    /// `(i % gw) as f64 - (m % gw) as f64` as `(m % gw) as f64 - (i % gw) as f64` (the normal points at the margin).
+    #[test]
+    fn a_causal_belt_records_its_margins_normal() {
+        let crust = vec![0.8f32; 80 * 120];
+        let (id, plates, bt) = long_margin(btype::COLLISION, 120);
+        let b = arc_belt(&bt, &crust, false, false);
+        assert_eq!(b.normal.len(), 80 * 120);
+        let mut seen = 0;
+        for y in 20..100 {
+            for x in (0..80).filter(|x| !(38..=41).contains(x)) {
+                let i = y * 80 + x;
+                let [nx, ny] = b.normal[i];
+                if b.uplift[i] == 0.0 {
+                    assert_eq!(b.normal[i], [0.0; 2], "no belt, no normal at ({x}, {y})");
+                    continue;
+                }
+                seen += 1;
+                assert!((nx.hypot(ny) - 1.0).abs() < 1e-5, "a unit vector at ({x}, {y}): {nx}, {ny}");
+                assert!(if x > 40 { nx > 0.9 } else { nx < -0.9 }, "away from the margin at ({x}, {y}): {nx}, {ny}");
+            }
+        }
+        assert!(seen > 1000, "the belt reaches the fixture: {seen} cells");
+        let stress = vec![0.5f32; 80 * 120];
+        let off = build_belt(&BeltInputs {
+            gw: 80,
+            gh: 120,
+            world: false,
+            frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+            seed: 12345,
+            plate_id: &id,
+            plates: &plates,
+            vel: 2.0,
+            cm_per_unit: 2.0,
+            crust: &crust,
+            boundary_type: &bt,
+            stress: &stress,
+            peak_m: 6000.0,
+            trench_k: 1.0,
+            folds: false,
+            causal: None,
+        });
+        assert!(off.normal.is_empty() && off.uplift.iter().any(|&v| v != 0.0), "the switch-off belt stores no normal");
     }
 
     /// Protects: an island arc is read from the envelope without its folds. A fold train is a thrust belt's: laid on a

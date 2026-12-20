@@ -1551,7 +1551,8 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
   early kills, owner decisions O1-O6, answered by Ruling KM).
 - **Offered since Ruling KV (2026-12-15):** World ▸ Tectonics ▸ "New mountain ranges (early version)", still off by default;
-  folds (CB-6) and CB-7 to CB-9 are not in it; the arc cores are built (entry "island arcs on the front tier") and join it when they land after the Opus check.
+  CB-6's folded part is in it since 2026-12-20 (entry "CB-6's stage 5"; the app's `tect.belt_folds` is on, which turns the
+  whalebacks on under the switch); CB-6's thrust sheets and CB-7 to CB-9 are not; the arc cores are built (entry "island arcs on the front tier") and join it when they land after the Opus check.
 - **The switch.** `tect.belt_causal` (hidden until Ruling KV; `cartalith_engine::TectonicParams::belt_causal`): **off in
   `params::defaults`, in `WorldParams::defaults` and for a save without the key** until CB-9 (Ruling KM O4), so no
   world the app makes moves. Parameter count 197.
@@ -1855,7 +1856,43 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - `K t` 4 at 800 km brings 800 km sheet coherence into span (0.75 to 0.42): CB-8's grid dependence.
   - **The frames' straight ruled river strokes are the frames' D8 over planar ground**, not valleys in the surface.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
-  built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
+  built. Stage 3's fill moved into CB-6, which is built with its folds (entry below); the thrust sheets wait on O11. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
+
+### Mountain belts: CB-6's stage 5, the folded flanks (Rulings KS, KX and KZ, 2026-12-20)
+
+- **What.** Under `tect.belt_causal` (off by default) the engine builds stage 5 of `MOUNTAIN_BELT_REALISM_STUDY.md`
+  section 11.10's round 4 over the joined field `S3` (`cartalith_terrain::belt::structure::build_structure`, called after
+  `join_envelope` in `tectonic_substrate`): stage 3's own basins filled at a graded 0.2-1.5 m/km (`fill_own`); with
+  `tect.belt_folds` (on in the app) whalebacks on the fold belt, internal zone and retro wedge, thrust sheets twice as far
+  apart on the arches, the core and basement columns, along a strike across the fall of `E` (the margin's normal on the
+  core and plateau, `belt::Belt::normal`) turned by 15 degrees of smooth noise, placed once longest first on a 3.125 km
+  grid from candidates in planet km, drawn as lenses under BR-3's cap and 0.8 of `E`; then the synclines filled at
+  0.5 m/km. `BeltEnvelope::structure` records the whalebacks (metres) and their axes (planet km). Under the switch BR-3's
+  `fold_relief` no longer joins the envelope (`folds: p.tect.belt_folds && !p.tect.belt_causal`), which ends the forearc
+  washboard. (f4): `level_land`'s second call site needs nothing (stage 5 is added after the levelling, in metres).
+- **The prototype's fault, not ported.** Round 4's `k6._place2` and `folds._place` numbered each fold's forward half
+  backwards (`T = (total - 0.5 - e) / total` in storage order): every prototype whaleback dipped just past its middle and
+  ended blunt at one tip. The Rust numbers tip to tip (`place`; test and mutant). Round 4 re-run with only that line fixed
+  moves ridge length p50 / p90 from 18.4 / 69.4 to 20.4 / 72.3 km on the tuning worlds (drained, today's dumps); round 4's
+  README's 18.9 / 58.3 km was read on the faulty prototype's undrained surfaces.
+- **Python against Rust** (`cartalith-native/docs/evidence/causal-belts-cb6-rust-2026-12-20/README.md` section 3; every
+  surface drained, same geometry): folded flanks over Hovius's 1.86, round 4 as committed / fixed / Rust: tuning 0 of 13,
+  0 of 12, 0 of 12; held out (71077345, 483920 at 3 200 and 1 600 km) 0 of 6 each; Rust's highest folded reading 1.65.
+  Coherence 0.85 (0.72-0.91, real 0.18-0.60: CB-8's), ridge width 4.7-4.9 km, spacing 12.5-14.1 km, length p50 / p90
+  19.2 / 69.6 and 21.1 / 80.1 km, as Python's. Bare flanks unchanged (CB-8's and O11's). CB-F2 0.996-1.000, no closed
+  crest, CB-F1 and CB-C2 (b) 0 cells.
+- **Unchanged:** switch-off `coast_detail` digests 18/18 identical to the arc cores' final file (3 200 km and the planet
+  included; no golden moved); B13a within 0.005 and B13b within 1.7 points of the arc follow-up on its eight B13 worlds.
+- **Frames opened** (x1 and x4, 31337 west, 12345, held-out 71077345, 800 km seed 1's front tier): as Python's; on 800 km
+  seed 1 40 of 38 266 land forearc cells carry any fold (lens edges), no fold train.
+- **Verified by:** 23 unit tests in `belt::structure::tests`, `Belt::normal`'s, the engine's
+  `belt_causal_stage_5_stands_whalebacks_on_the_joined_field`. 70 of 73 named mutants were killed, one at a time
+  (README section 6). Of the three that survive, one is equivalent and two are out of a synthetic map's reach. `par_test.py`
+  was run on the rebased tree (below). `cargo ndk -t arm64-v8a build --release` of `cartalith-terrain` and
+  `cartalith-engine` finishes.
+- **Not in it:** the thrust sheets on wide bare flanks (O11, Ruling LA (c)); CB-7's rock (under the switch the rock column
+  no longer reads BR-3's fold field, so LB-3's syncline shale is gone there until CB-7 reads `BeltEnvelope::structure`);
+  CB-8's erosion.
 
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 
@@ -1903,7 +1940,8 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   (`margin_piece_km`) or below 4 cells per wavelength (none on the planet), mean removed. LB-3: the rock reads it
   (`geology::BeltRock::fold`): synclines shale over the member. `foreland::ColumnFactors` gained `competent_km`;
   `Belt` gained `fold`. New hidden key `tect.belt_folds` (on in `params::defaults`, off in `WorldParams::defaults`
-  and for a save without it, so a world saved with BR-2's belts regenerates as saved; parameter count 196).
+  and for a save without it, so a world saved with BR-2's belts regenerates as saved; parameter count 196). Under
+  `tect.belt_causal` the fold field is not drawn; the key turns CB-6's whalebacks on there (entry "CB-6's stage 5").
 - **Measured** (`cartalith-native/docs/evidence/mountain-belt-br3-2026-12-14/README.md`; 3 200 km on five seeds, the five
   gate-open 1 600 km windows, the one gate-open 800 km window, the planet on five seeds), fold-belt bars before -> after:
   - 3 200 km: crests per 50 km 2 -> 3 (0/5 -> 5/5), spacing 15.6 -> 9.4-12.5 km (0/5 -> 4/5), ridge ends 3.8-4.6 ->

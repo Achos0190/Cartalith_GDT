@@ -1,0 +1,31 @@
+MUTANT relax_none: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::an_axis_turns_into_a_bend_over_forty_km' (7004) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:464:5: | turned 1.000 of the way at 5 km, 1.000 at 30 km
+MUTANT min_km_long: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::a_whaleback_shorter_than_six_km_is_dropped' (1944) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:440:5: | assertion `left == right` failed: kept at 10.5 km, dropped at 5.5 km
+MUTANT syncline_grade_flat: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_synclines_fill_to_a_graded_floor' (20280) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:489:13: | a flat filled cell at (93, 7)
+MUTANT toe_zero: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::folds_stand_only_on_ground_that_folds' (9060) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:230:5: | assertion `left == right` failed: no fold where E is at the toe
+MUTANT salt_ignored: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_spacing_reads_the_salt' (14100) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:509:9: | salt true at (97, 0) km: 1
+MUTANT strike_e_km_huge: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 408 filtered out
+MUTANT strike_e_km_tiny: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_strike_weighs_the_wedge_and_averages_over_forty_km' (4572) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:549:5: | the ripple turns 18576 of 18576 cells
+MUTANT strike_km_tiny: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_strike_weighs_the_wedge_and_averages_over_forty_km' (5932) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:535:5: | 10 km into the fold belt: turned past halfway (0.00000008742278000372475)
+MUTANT wedge_tiny: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_strike_weighs_the_wedge_and_averages_over_forty_km' (13792) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:535:5: | 10 km into the fold belt: turned past halfway (0.00000008742278000372475)
+MUTANT nose_blunt: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_nose_is_the_sine_to_the_seven_tenths' (11876) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:585:5: | 0.8891975069802559
+MUTANT half_width_wide: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_candidates_draw_round_4s_numbers' (20160) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:574:5: | half-widths
+MUTANT len_med_long: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_candidates_draw_round_4s_numbers' (15600) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:566:5: | lengths 199.28788234303738 / 200
+MUTANT link_always: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::the_candidates_draw_round_4s_numbers' (15004) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:568:5: | chains grow: 0.9990666666666667
+MUTANT place_km_coarse: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::folds_stand_only_on_ground_that_folds' (11932) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:222:9: | an axis point on the forearc at AxisPoint { x_km: 5174.841509939577, y_km: 3003.1650744910294, t: 0.0034482758620689655, fold: 2, strike: 3.1415927 }
+MUTANT folds_on_forearc: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 408 filtered out
+    thread 'belt::structure::tests::folds_stand_only_on_ground_that_folds' (17436) panicked at crates\cartalith-terrain\src\belt\structure\tests.rs:222:9: | an axis point on the forearc at AxisPoint { x_km: 5274.339814390599, y_km: 3015.389522885498, t: 0.0023584905660377358, fold: 4, strike: 3.1415927 }
+MUTANT write_back_all: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 408 filtered out
+MUTANT fill_lowland_steep: SURVIVED (exit 0) test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 408 filtered out

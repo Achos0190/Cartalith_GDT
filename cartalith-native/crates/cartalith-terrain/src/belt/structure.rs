@@ -1,0 +1,955 @@
+//! **CB-6: a causal belt's structure, stage 5 of the causal pipeline** (owner Rulings KK, KS (a) and (b), KX and KZ;
+//! `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, round 4, the build specification; prototype
+//! `cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/`, `k6.py` arm `new+wide+wob=15+stiff=40` over
+//! `../causal-belts-cb6-shapes-2026-12-15/folds.py` and `../causal-belts-cb6-flanks-2026-12-19/cb6f.py`).
+//!
+//! **What.** Over stage 3's joined field (`S3`, [`super::join_envelope`]), in the order the specification sets:
+//! 1. (in the engine) the envelope `E` carries no BR-3 fold field under the causal switch;
+//! 2. stage 3's own basins are filled with sediment ([`fill_own`] at [`FILL_GRADE_AXIAL`] to [`FILL_GRADE_FAN`]);
+//! 3. the ground that carries folds ([`FOLDED`]) or thrust sheets of the basement ([`SHEETS`]) is chosen;
+//! 4. each cell gets a spacing ([`WIDE_K`] times BR-3's wavelength) and a strike (across the fall of `E`, turned by a
+//!    smooth random angle, [`WOBBLE_DEG`]);
+//! 5. whalebacks are placed once, longest first, on a grid of their own ([`PLACE_KM`]) from candidates on a lattice in
+//!    planet km ([`LATTICE_KM`]); each is traced along the strike and stops where it meets a neighbour;
+//! 6. each is drawn as a lens (`cos^2` across, a nose along) with dips at its chain's links;
+//! 7. the synclines between them are filled with sediment ([`SYNCLINE_GRADE`]).
+//! No river is placed or pinned (Ruling KS (b): the rivers form, and CB-8 carves them).
+//!
+//! **Why.** Ruling KS (a): folds first, with sediment-floored synclines, then the rivers that form; round 4 is the
+//! design whose folded flanks pass CB-R2 by Hovius under Ruling KX (every one but a front across the strike, which
+//! Ruling KZ takes out). BR-3's fold field drew trains parallel to the margin's distance contour, which read as contour
+//! lines (Ruling KS (d)) and as a washboard on the front tier's forearcs; whalebacks along the fall-line strike, each
+//! its own object, replace it under the switch.
+//!
+//! **The prototype's one fault, not ported** (found 2026-12-20, this lane's evidence README section 2): `folds._place`
+//! and `k6._place2` number each fold's axis points `T = 1 - (e + 0.5) / n` in storage order (middle, forward half,
+//! backward half), so the forward half runs from the middle at `T` near 1 to its tip at about one half. Drawn, every
+//! fold has a dip just past its middle and a blunt full-height end where it should plunge. The specification's text
+//! ("height times the nose `sin(pi t)^0.7` along the axis") is the design; [`place`] numbers the points from one tip to
+//! the other.
+//!
+//! **Units.** Everything is in kilometres and metres: grades in m/km, spacings and lengths in km, the lattices in planet
+//! km ([`PlanetFrame`]). Heights are read from and written to the field through `c0` (the coast's level in field units)
+//! and `per_m` (field units per metre), [`super::join_envelope`]'s own scale.
+//!
+//! **Must never:** read a river; stand a fold where `E` is at most [`E_TOE_M`], on a forearc, a trench, a foreland basin
+//! or a plateau, or under the sea; be placed again on a finer grid (the axes are lines in km, [`Structure::axes`]); lower
+//! any cell (both fills and the folds only raise, so no syncline is dug below `S3`); move a cell across the coast (the
+//! sea is never raised); change a cell outside fold ground and the basins its fills take (bar CB-C3); or run on the
+//! parity path (the engine reaches it only under `tect.belt_causal`).
+
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+use cartalith_jsmath::smoothstep;
+use rayon::prelude::*;
+
+use super::{zone, FOLD_HEIGHT_SHARE, FOLD_PER_COMPETENT, FOLD_RELIEF_PER_KM, SALT_SPACING_K};
+use crate::foreland::{column_at, factors_at, Detachment};
+use crate::planet_window::PlanetFrame;
+
+// ---- Step 2 and 7: sediment fills (study section 11.10 rows 2 and 7; run 3's numbers, unchanged) ----
+
+/// The belt's toe, metres of `E`: no fold stands where the envelope is this low or lower (round 4's `p1.E_TOE_M`, a
+/// judgement of CB-5's first prototype; it also bounds the ground CB-R2 and the erosion stand-in read).
+pub const E_TOE_M: f64 = 10.0;
+/// Stage 3's fill grade along a basin's axis, m/km: the middle Po's bed is 0.11-0.28 m/km (study section 11.10 row 2,
+/// run 3's `stage3_drain.AXIAL_M_KM`).
+pub const FILL_GRADE_AXIAL: f64 = 0.2;
+/// Stage 3's fill grade where `E` reaches [`FILL_FAN_E_M`], m/km: gravel fans fall 1-2 m/km over 10-40 km (Dingle et
+/// al. 2020; run 3's `FAN_M_KM`).
+pub const FILL_GRADE_FAN: f64 = 1.5;
+/// The envelope height, metres, at which stage 3's fill grade reaches [`FILL_GRADE_FAN`] (a smoothstep from 0; run 3's
+/// judgement).
+pub const FILL_FAN_E_M: f64 = 200.0;
+/// The fill grade outside every belt zone, m/km: a token fall, so a fill adds no hill of its own there (run 3's
+/// `LOWLAND_M_KM`, a judgement).
+pub const FILL_GRADE_LOWLAND: f64 = 0.02;
+/// The grade's spread by the wander noise, as factors at the noise's 0 and 1, so a filled plain drains along wandering
+/// lines and not straight down a ruled surface (run 3's `0.4 + 1.2 n`, a judgement).
+pub const FILL_NOISE: (f64, f64) = (0.4, 1.6);
+/// A basin is the belt's to fill when more than this share of its cells lie in a belt zone (any zone but none, the
+/// foreland basin included); a belt can seal a whole continent's interior, and that keeps its own lakes (run 3's
+/// `OWN_SHARE`, a judgement).
+pub const OWN_SHARE: f64 = 0.5;
+/// The syncline fill's grade inside the zones, m/km: the Kosi megafan runs 0.8 to 0.06 m/km (study section 11.10 row 7;
+/// run 3's `trunks.SYNCLINE_M_KM`).
+pub const SYNCLINE_GRADE: f64 = 0.5;
+/// The smallest raise a fill counts as filling, metres (run 3's `1e-6`): under it a cell is the ground it was.
+const FILL_EPS_M: f64 = 1e-6;
+/// The wander noise's wavelength, km, before each wave's own factor ([`WANDER_SPREAD`]): about two whaleback lengths
+/// (CB-5's first prototype, `cb5_proto.WANDER_KM`, a judgement).
+pub const WANDER_KM: f64 = 25.0;
+/// The spread of each wave's wavelength, as factors of [`WANDER_KM`] (`cb5_proto.wander_noise`, a judgement).
+pub const WANDER_SPREAD: (f64, f64) = (0.8, 1.25);
+/// The wander noise's salt (the prototype's `seed ^ 0x51`). An arbitrary constant.
+const WANDER_SALT: u64 = 0x51;
+
+// ---- Step 3: where ridges stand (row 3) ----
+
+/// Zones whose cover folds (`belt::zone`): the fold belt, the internal zone and the retro wedge. A forearc, a trench, a
+/// foreland basin and a plateau carry no fold train (structure; study section 11.10 row 3): no folds on the forearc is
+/// what ends the front tier's washboard (Ruling KR (b)).
+pub const FOLDED: [u8; 3] = [zone::FOLD_BELT, zone::INTERNAL, zone::RETRO];
+/// Zones whose ridges are thrust sheets of the basement: the basement arches and the crystalline core (row 3, a
+/// judgement: "helps 4242 only"), drawn [`SHEET_K`] times as far apart. Every [`FOLDED`] cell whose column has no cover
+/// to slide on ([`Detachment::Basement`]) carries sheets too.
+pub const SHEETS: [u8; 2] = [zone::BASEMENT_ARCHES, zone::CORE];
+
+// ---- Step 4: spacing and strike (row 4) ----
+
+/// Round 3's widening of the spacing, kept by round 4: BR-3's wavelength (27 times the competent member, Currie et al.
+/// 1962) times this brought the prototype's 7.8-10.9 km into the real 10.9-14.1 km (round 3's README). The amplitude's
+/// cap does not grow with it ([`build_structure`] reads the wavelength before it).
+pub const WIDE_K: f64 = 1.3;
+/// Thrust sheets of the basement stand this many times farther apart than folds of the cover: a judgement bounded by
+/// the crystalline belts' measured spacing, 75th percentile 14-17 km (study section 11.10 row 4).
+pub const SHEET_K: f64 = 2.0;
+/// The spread of a whaleback's own spacing about its cell's, a standard deviation as a share: 14 +- 3 km in Fars
+/// (search summary, study section 11.10 row 4; the prototype's `o8.SPACING_SD`, 3/14).
+pub const SPACING_SD: f64 = 3.0 / 14.0;
+/// A whaleback's spacing factor is clipped to this range (row 4; a judgement).
+pub const SPACING_CLIP: (f64, f64) = (0.5, 1.6);
+/// The sampling rule, cells: no fold stands where its spacing is under this many of the map's cells (study section
+/// 11.2), so the planet, at 19.6 km cells, draws none.
+pub const MIN_CELLS: f64 = 2.0;
+/// The smoothing of `E` before its fall is read for the strike, km (a Gaussian standard deviation; row 4, a judgement).
+pub const STRIKE_E_KM: f64 = 8.0;
+/// The distance over which the strike is averaged as a direction (double angle), km, a Gaussian standard deviation
+/// (row 4, a judgement: 15 and 80 km read like 40, 150 km does not; without it 31337's west had 23-24 outlets, not
+/// 12-15).
+pub const STRIKE_KM: f64 = 40.0;
+/// Where `E` is flat (the core and the plateau) the margin's normal counts as this slope, m/km, so both weigh alike
+/// in the average: a wedge's surface slope (row 4, a judgement).
+pub const WEDGE_M_KM: f64 = 20.0;
+/// The strike's smooth random turn, degrees per standard deviation of its noise ([`WOBBLE_SD`]): round 4's round B
+/// (15 degrees kept; 25 read as wormy). A judgement.
+pub const WOBBLE_DEG: f64 = 15.0;
+/// The turn's noise lattice, km in planet km: about two and a half fold spacings, so a few neighbouring folds turn
+/// together (round 4's `k6.WOB_KM`, a judgement; a 120 km strike ran straight across bulges).
+pub const WOBBLE_KM: f64 = 30.0;
+/// The standard deviation of the turn's noise: unit normal values on a lattice, eased by `s = t^2 (3 - 2t)` between
+/// them, keep `E[(1 - s)^2 + s^2] = 1 - 2 E[s] + 2 E[s^2] = 26/35` of their variance in each axis' blend (`E[s] = 1/2`,
+/// `E[s^2] = 13/35`), so `(26/35)^2` in two and a standard deviation of 26/35 (0.743). The prototype divided by each map's
+/// own (0.727-0.743); the constant draws the same strike on every window (row 4).
+pub const WOBBLE_SD: f64 = 26.0 / 35.0;
+/// The turn's noise is clipped at this many standard deviations, so the turn is at most 30 degrees and stays inside
+/// CB-F2's 35 (row 4).
+pub const WOBBLE_CLIP: f64 = 2.0;
+/// The turn noise's salt (round 4's `k6.WOB_SALT`). An arbitrary constant.
+const WOBBLE_SALT: u64 = 93;
+
+// ---- Step 5: candidates and placing (row 5) ----
+
+/// One candidate whaleback in each square this wide of a lattice in planet km (a judgement: about 45 candidates to the
+/// place one median fold takes).
+pub const LATTICE_KM: f64 = 2.0;
+/// Ridge bodies' median length, km: the study's own DEM measurement of the Zagros (section 5.1, `o8.LEN_MED_KM`).
+pub const LEN_MED_KM: f64 = 20.2;
+/// Ridge bodies' 90th percentile length, km (the same window, `o8.LEN_P90_KM`).
+pub const LEN_P90_KM: f64 = 61.0;
+/// The standard normal's 90th percentile, for the lognormal spread that gives [`LEN_P90_KM`].
+const Z90: f64 = 1.281_551_565_544_600_5;
+/// A whaleback's length is clipped to this, km: one fold wide; Kabir Kuh, about 200 km (search summary; `o8.LEN_KM`).
+pub const LEN_KM: (f64, f64) = (6.0, 200.0);
+/// The chance that a whaleback is linked by a saddle to the next along strike (row 5, a judgement: 0.5 and 0.85 read
+/// like 0.7).
+pub const LINK: f64 = 0.7;
+/// The most whalebacks in one chain (row 5, a judgement: 0.7^11, 2 %, would go on).
+pub const MOST: usize = 12;
+/// The longest chain, km: Kabir Kuh (row 5, search summary).
+pub const CHAIN_KM: f64 = 200.0;
+/// The grid whalebacks are placed on, km (row 5, a judgement: two cells of a 3 200 km map). Placing is greedy, so it
+/// runs once per world on this grid and never again on a finer one (placed again from a grid twice as coarse, 17-19 %
+/// of the fold cells agreed at 3 200 km). The grid is every `round(PLACE_KM / cell)`-th cell of the map.
+pub const PLACE_KM: f64 = 3.125;
+/// The step along a fold's axis while it is traced, km (a third of a 3 200 km map's cell).
+pub const STEP_KM: f64 = 0.5;
+/// Each whaleback turns off the strike by its own normal angle with this standard deviation, degrees (row 5, a
+/// judgement).
+pub const TURN_DEG: f64 = 6.0;
+/// The axis turns toward the local strike over this distance, km, by `STEP_KM / RELAX_KM` of the angle at each step,
+/// so a fold is a gently curved whaleback that does not bend in step with its neighbours (round 4's row 5, a
+/// judgement from rounds A and B).
+pub const RELAX_KM: f64 = 40.0;
+/// Closest approach across the strike, as a share of the two spacings' mean: folds placed no closer stand about one
+/// spacing apart (0.71-1.26 measured, row 5). Jobard and Lefer 1997 place lines one at a time at a set distance.
+pub const PACK: f64 = 0.85;
+/// Two folds in line stand this many spacings apart, tip to tip (row 5: the middle of `o8.RELAY`, 0.2-0.8).
+pub const TIP_GAP: f64 = 0.45;
+/// The shortest whaleback kept, km: one fold wide (row 5).
+pub const MIN_KM: f64 = 6.0;
+/// And at least this many of its spacings long, after a neighbour cut it short (row 5, a judgement).
+pub const ASPECT_MIN: f64 = 1.5;
+
+// ---- Step 6: drawing (row 6, round 4's) ----
+
+/// An anticline's half-width as a share of its spacing, drawn uniformly between these (round 3's, kept by round 4:
+/// ridges 4.4-6.1 km wide at the median against real 2.9-7.5 km).
+pub const HALF_WIDTH: (f64, f64) = (0.30, 0.45);
+/// The nose's exponent along the axis: the height is `sin(pi t)^NOSE` and the width its square root (runs 3 and 4).
+pub const NOSE: f64 = 0.7;
+/// A chain's saddle at a link, as a share of the crest (row 6, a judgement).
+pub const SADDLE: (f64, f64) = (0.35, 0.65);
+/// A saddle's Gaussian half-width along the axis, km (row 6, a judgement: about half a fold's width).
+pub const SADDLE_KM: f64 = 3.0;
+/// A whaleback's height as a share of its amplitude cap: Zagros relief "typically reaches 1000 m" (Mouthereau and
+/// Yamato 2011) and runs down to about 500 m (search summary; `o8.HEIGHT`).
+pub const HEIGHT: (f64, f64) = (0.5, 1.0);
+/// A whaleback shorter than this many spacings is lower in proportion (`o8.FULL_ASPECT`; the study's median aspect is
+/// 2.8).
+pub const FULL_ASPECT: f64 = 2.5;
+
+/// The candidates' draws' salt (the prototype's 66). An arbitrary constant.
+const CANDIDATE_SALT: u64 = 66;
+/// Draw rows of one candidate (the prototype's `draws` order): x, y, (an unused draw kept so the rows below keep their
+/// place), width, links, spacing, turn, height, then [`MOST`] lengths and [`MOST`] saddles.
+const DRAW_X: u64 = 0;
+const DRAW_Y: u64 = 1;
+const DRAW_WIDTH: u64 = 3;
+const DRAW_LINKS: u64 = 4;
+const DRAW_SPACING: u64 = 5;
+const DRAW_TURN: u64 = 6;
+const DRAW_HEIGHT: u64 = 7;
+const DRAW_LENGTHS: u64 = 8;
+const DRAW_SADDLES: u64 = 8 + MOST as u64;
+
+/// Everything [`build_structure`] reads. All of it exists once stage 3 has joined.
+pub struct StructureInputs<'a> {
+    pub gw: usize,
+    pub gh: usize,
+    /// The map wraps east-west (a world map).
+    pub world: bool,
+    /// Where the map lies on the planet: every lattice is in planet km, so one place draws the same in every window.
+    pub frame: PlanetFrame,
+    pub seed: i32,
+    /// Stage 3's field (`S3`), in the field's units ([`super::join_envelope`]'s output).
+    pub field: &'a [f32],
+    /// The coast's level in the field's units (`belt::ground_field`'s sea): under it a cell is sea.
+    pub c0: f64,
+    /// Field units per metre: `(1 - c0) / peak_m`, [`super::join_envelope`]'s scale.
+    pub per_m: f64,
+    /// The envelope `E`, metres per cell, with no fold field in it.
+    pub env_m: &'a [f32],
+    /// The belt's zones ([`super::Belt::zone`]).
+    pub zone: &'a [u8],
+    /// The margin's normal per cell ([`super::Belt::normal`]).
+    pub normal: &'a [[f32; 2]],
+    /// Steps 3-7 (`tect.belt_folds` under the causal switch). Off, stage 5 is stage 3's filled surface bit for bit.
+    pub folds: bool,
+}
+
+/// One point of a whaleback's axis, as placed (step 5). The axes are the folds' record in km: a finer raster draws
+/// these lines, never places them again.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AxisPoint {
+    /// Planet km.
+    pub x_km: f64,
+    pub y_km: f64,
+    /// Share of the whaleback's traced length from one tip, 0..1, rising along the axis.
+    pub t: f64,
+    /// The whaleback's index in placing order.
+    pub fold: u32,
+    /// The strike before the turn ([`WOBBLE_DEG`]) at the point's map cell, radians: what bar CB-F2 reads the axis
+    /// against.
+    pub strike: f32,
+}
+
+/// What [`build_structure`] returns.
+#[derive(Clone, Debug, Default)]
+pub struct Structure {
+    /// Stage 5's field in the field's units: stage 3's with its own basins filled, the whalebacks on top and their
+    /// synclines filled. A cell none of these raised keeps its `S3` value bit for bit.
+    pub field: Vec<f32>,
+    /// The whalebacks, metres per cell (never negative; 0 off them). Empty with the folds off.
+    pub fold_m: Vec<f32>,
+    /// Every whaleback's axis points, in placing order and tip to tip. Empty with the folds off.
+    pub axes: Vec<AxisPoint>,
+}
+
+/// **Stage 5** (study section 11.10, round 4). Steps 2-7 of the module note; see it for the what, why and must-never.
+/// With `inp.folds` off only step 2 runs, so the field is stage 3's filled surface.
+///
+/// # Panics
+/// If a per-cell input's length is not `gw * gh`.
+#[must_use]
+pub fn build_structure(inp: &StructureInputs) -> Structure {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let n = gw * gh;
+    assert!(
+        inp.field.len() == n && inp.env_m.len() == n && inp.zone.len() == n && inp.normal.len() == n,
+        "build_structure: {} x {} map with fields of {}, {}, {} and {} cells",
+        gw,
+        gh,
+        inp.field.len(),
+        inp.env_m.len(),
+        inp.zone.len(),
+        inp.normal.len()
+    );
+    let c = inp.frame.cell_km;
+    let per_m = inp.per_m.max(f64::MIN_POSITIVE);
+    // `S3` in metres over the coast; a cell under it is sea, and no step here raises one.
+    let s3: Vec<f64> = inp.field.iter().map(|&f| (f64::from(f) - inp.c0) / per_m).collect();
+    let sea: Vec<bool> = inp.field.iter().map(|&f| f64::from(f) < inp.c0).collect();
+    let e = |i: usize| f64::from(inp.env_m[i]);
+    let noise = wander_noise(inp);
+    let factor = |i: usize| FILL_NOISE.0 + (FILL_NOISE.1 - FILL_NOISE.0) * noise[i];
+    // Step 2: stage 3's own basins, at the axial grade rising to the fan's where `E` is high.
+    let grade3: Vec<f64> = (0..n)
+        .map(|i| {
+            let g = if inp.zone[i] == zone::NONE {
+                FILL_GRADE_LOWLAND
+            } else {
+                FILL_GRADE_AXIAL + (FILL_GRADE_FAN - FILL_GRADE_AXIAL) * smoothstep(0.0, FILL_FAN_E_M, e(i).max(0.0))
+            };
+            g * factor(i)
+        })
+        .collect();
+    let s3f = fill_own(&s3, &sea, inp.zone, &grade3, gw, gh, inp.world, c);
+    if !inp.folds {
+        return Structure { field: write_back(inp, &s3, &s3f), fold_m: Vec::new(), axes: Vec::new() };
+    }
+    // Steps 3-6: the whalebacks.
+    let (fold_m, axes) = whalebacks(inp, &sea);
+    // Step 7: the synclines between them, filled.
+    let folded: Vec<f64> = (0..n).map(|i| s3f[i] + f64::from(fold_m[i])).collect();
+    let grade7: Vec<f64> =
+        (0..n).map(|i| if inp.zone[i] == zone::NONE { FILL_GRADE_LOWLAND } else { SYNCLINE_GRADE } * factor(i)).collect();
+    let s5 = fill_own(&folded, &sea, inp.zone, &grade7, gw, gh, inp.world, c);
+    Structure { field: write_back(inp, &s3, &s5), fold_m, axes }
+}
+
+/// The field with every cell `after` raised over `before` (metres) written back in field units; every other cell keeps
+/// `inp.field`'s value bit for bit (bar CB-C3).
+fn write_back(inp: &StructureInputs, before: &[f64], after: &[f64]) -> Vec<f32> {
+    let per_m = inp.per_m.max(f64::MIN_POSITIVE);
+    inp.field
+        .iter()
+        .zip(before.iter().zip(after))
+        .map(|(&f, (&b, &a))| if a > b { (inp.c0 + a * per_m) as f32 } else { f })
+        .collect()
+}
+
+/// **The wander noise per cell, 0..1** (the fills' grade spread, [`FILL_NOISE`]): three plane waves of wavelength
+/// [`WANDER_KM`] times a factor in [`WANDER_SPREAD`], in seeded directions and phases, read in planet km, summed and
+/// mapped from their bounds (-3..3) to 0..1, so the same planet km reads the same value in every window. The prototype
+/// stretched each map's own minimum and maximum to 0..1 (`cb5_proto.wander_noise`), which a window cannot share.
+fn wander_noise(inp: &StructureInputs) -> Vec<f64> {
+    let waves: Vec<(f64, f64, f64)> = (0..3u64)
+        .map(|k| {
+            let d = |r: u64| draw(inp.seed, WANDER_SALT, 0, 0, 3 * k + r);
+            let a = std::f64::consts::PI * d(0);
+            let ph = std::f64::consts::TAU * d(1);
+            let kk = std::f64::consts::TAU / (WANDER_KM * (WANDER_SPREAD.0 + (WANDER_SPREAD.1 - WANDER_SPREAD.0) * d(2)));
+            (a.cos() * kk, a.sin() * kk, ph)
+        })
+        .collect();
+    (0..inp.gw * inp.gh)
+        .into_par_iter()
+        .map(|i| {
+            let (xk, yk) = inp.frame.km(i % inp.gw, i / inp.gw);
+            let s: f64 = waves.iter().map(|&(kx, ky, ph)| (kx * xk + ky * yk + ph).cos()).sum();
+            (s + 3.0) / 6.0
+        })
+        .collect()
+}
+
+/// **A graded fill of the basins a belt owns** (steps 2 and 7): a priority flood from the sea and the map's edge in
+/// which every cell stands at least `grade` (m/km, per cell) times the step above the cell it is flooded from, so plain
+/// D8 finds no pit and no flat (`stage3_drain.graded_fill`); then each connected (8-neighbour) patch of raised cells is
+/// kept only where more than [`OWN_SHARE`] of it lies in a belt zone, and the rest keeps its own ground (lakes). `s` in
+/// metres over the coast, `sea` the cells never raised.
+///
+/// Must never: lower a cell, raise a sea cell, or raise a patch the belt does not own.
+#[allow(clippy::too_many_arguments)] // the grid's four numbers beside the three fields the fill reads
+fn fill_own(s: &[f64], sea: &[bool], zones: &[u8], grade: &[f64], gw: usize, gh: usize, wrap: bool, c: f64) -> Vec<f64> {
+    let filled = graded_fill(s, sea, grade, gw, gh, wrap, c);
+    let raised: Vec<bool> = filled.iter().zip(s).map(|(&f, &v)| f > v + FILL_EPS_M).collect();
+    let (label, sizes) = components(&raised, gw, gh, wrap);
+    let mut inside = vec![0usize; sizes.len()];
+    for (i, &l) in label.iter().enumerate() {
+        if l != u32::MAX && zones[i] != zone::NONE {
+            inside[l as usize] += 1;
+        }
+    }
+    let keep: Vec<bool> = inside.iter().zip(&sizes).map(|(&k, &n)| k as f64 > OWN_SHARE * n as f64).collect();
+    (0..s.len()).map(|i| if label[i] != u32::MAX && keep[label[i] as usize] { filled[i] } else { s[i] }).collect()
+}
+
+/// The 8 neighbours of cell `i`, x wrapping on a world map.
+fn neighbours(i: usize, gw: usize, gh: usize, wrap: bool) -> impl Iterator<Item = (usize, f64)> {
+    let (x, y) = ((i % gw) as i64, (i / gw) as i64);
+    (-1i64..=1).flat_map(move |dy| (-1i64..=1).map(move |dx| (dx, dy))).filter_map(move |(dx, dy)| {
+        if dx == 0 && dy == 0 {
+            return None;
+        }
+        let yy = y + dy;
+        if yy < 0 || yy >= gh as i64 {
+            return None;
+        }
+        let mut xx = x + dx;
+        if wrap {
+            xx = xx.rem_euclid(gw as i64);
+        } else if xx < 0 || xx >= gw as i64 {
+            return None;
+        }
+        Some((yy as usize * gw + xx as usize, ((dx * dx + dy * dy) as f64).sqrt()))
+    })
+}
+
+/// A total order on `f64` as `u64`, for the flood's heap (no NaN reaches it: every height is finite).
+fn key(v: f64) -> u64 {
+    let b = v.to_bits();
+    if b >> 63 == 1 {
+        !b
+    } else {
+        b | (1 << 63)
+    }
+}
+
+/// The graded priority flood ([`fill_own`]'s first half): seeds are the land cells beside the sea (8-neighbour) and on
+/// the map's edge; each popped cell raises every unvisited neighbour to at least its own level plus the neighbour's
+/// grade times the step in km. Ties pop by cell index, so the result does not depend on the heap's internals.
+fn graded_fill(s: &[f64], sea: &[bool], grade: &[f64], gw: usize, gh: usize, wrap: bool, c: f64) -> Vec<f64> {
+    let mut out = s.to_vec();
+    let mut done: Vec<bool> = sea.to_vec();
+    let mut heap = BinaryHeap::new();
+    for i in 0..s.len() {
+        if sea[i] {
+            continue;
+        }
+        let (x, y) = (i % gw, i / gw);
+        let edge = y == 0 || y + 1 == gh || (!wrap && (x == 0 || x + 1 == gw));
+        if edge || neighbours(i, gw, gh, wrap).any(|(j, _)| sea[j]) {
+            done[i] = true;
+            heap.push(Reverse((key(out[i]), i)));
+        }
+    }
+    while let Some(Reverse((_, i))) = heap.pop() {
+        let f = out[i];
+        for (j, step) in neighbours(i, gw, gh, wrap) {
+            if done[j] {
+                continue;
+            }
+            done[j] = true;
+            out[j] = out[j].max(f + grade[j] * c * step);
+            heap.push(Reverse((key(out[j]), j)));
+        }
+    }
+    out
+}
+
+/// 8-connected components of `on` (x wrapping on a world map): each cell's label (`u32::MAX` off `on`) and each
+/// component's size.
+fn components(on: &[bool], gw: usize, gh: usize, wrap: bool) -> (Vec<u32>, Vec<usize>) {
+    let mut label = vec![u32::MAX; on.len()];
+    let mut sizes = Vec::new();
+    let mut stack = Vec::new();
+    for start in 0..on.len() {
+        if !on[start] || label[start] != u32::MAX {
+            continue;
+        }
+        let l = sizes.len() as u32;
+        let mut size = 0usize;
+        label[start] = l;
+        stack.push(start);
+        while let Some(i) = stack.pop() {
+            size += 1;
+            for (j, _) in neighbours(i, gw, gh, wrap) {
+                if on[j] && label[j] == u32::MAX {
+                    label[j] = l;
+                    stack.push(j);
+                }
+            }
+        }
+        sizes.push(size);
+    }
+    (label, sizes)
+}
+
+// ---- Steps 3-6 ----
+
+/// The cover's fold wavelength at a place, km, before [`WIDE_K`]: BR-3's 27 times the competent member, 1.15 times
+/// over salt (`belt::fold_wavelength_km` on LB-1's column, the salt read as the patch's detachment, as the prototype's
+/// `col // 2 == 1`), and whether its column has no cover to slide on.
+fn cover_at(xk: f64, yk: f64, seed: i32) -> (f64, bool) {
+    let col = column_at(xk, yk, seed);
+    let salt = if col.detachment == Detachment::Salt { SALT_SPACING_K } else { 1.0 };
+    (FOLD_PER_COMPETENT * factors_at(xk, yk, seed).competent_km * salt, col.detachment == Detachment::Basement)
+}
+
+/// **Steps 3-6**: the whalebacks in metres per cell and their axes. `sea` is `S3`'s sea, which no fill moves.
+fn whalebacks(inp: &StructureInputs, sea: &[bool]) -> (Vec<f32>, Vec<AxisPoint>) {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let n = gw * gh;
+    let c = inp.frame.cell_km;
+    // Step 3 and 4's spacing: the cover's wavelength and the spacing on every cell that may carry a ridge (NaN where
+    // none may: no spacing is a plausible stand-in).
+    let ground: Vec<(f64, f64)> = (0..n)
+        .into_par_iter()
+        .map(|i| {
+            let z = inp.zone[i];
+            let on = f64::from(inp.env_m[i]) > E_TOE_M && !sea[i] && (FOLDED.contains(&z) || SHEETS.contains(&z));
+            if !on {
+                return (f64::NAN, f64::NAN);
+            }
+            let (xk, yk) = inp.frame.km(i % gw, i / gw);
+            let (cover, base) = cover_at(xk, yk, inp.seed);
+            let sheet = base || SHEETS.contains(&z);
+            let lam = WIDE_K * cover * if sheet { SHEET_K } else { 1.0 };
+            // Section 11.2's sampling rule.
+            if lam >= MIN_CELLS * c {
+                (cover, lam)
+            } else {
+                (f64::NAN, f64::NAN)
+            }
+        })
+        .collect();
+    let mut fold_m = vec![0f32; n];
+    if ground.iter().all(|g| g.1.is_nan()) {
+        return (fold_m, Vec::new());
+    }
+    let (strike0, strike) = strike_field(inp);
+    // Step 5: the placing grid, every k-th cell of the map from k/2, so its cell `i` covers `[i, i + 1) * cp` km.
+    let k = (PLACE_KM / c).round().max(1.0) as usize;
+    let cp = k as f64 * c;
+    let (gwp, ghp) = ((gw - k / 2).div_ceil(k), (gh - k / 2).div_ceil(k));
+    let pick = |ip: usize, jp: usize| (k / 2 + jp * k) * gw + k / 2 + ip * k;
+    let lam_p: Vec<f64> = (0..gwp * ghp).map(|q| ground[pick(q % gwp, q / gwp)].1).collect();
+    let dir_p: Vec<f32> = (0..gwp * ghp).map(|q| strike[pick(q % gwp, q / gwp)]).collect();
+    let cands = candidates(inp, &lam_p, gwp, ghp, cp);
+    let placed = place(&cands, &lam_p, &dir_p, gwp, ghp, cp, inp.world);
+    // Step 6: each whaleback as a lens, the highest wins where two overlap.
+    let mut share = vec![0f64; n];
+    let mut axes = Vec::new();
+    for (f, (cand, pts)) in placed.iter().enumerate() {
+        let got = pts.len() as f64 * STEP_KM;
+        let high = crest_share(cand, got);
+        for &(x, y, t) in pts {
+            let nose = nose(cand, t, got);
+            let lens = cand.half * nose.sqrt();
+            // Under a cell the ridge is drawn a cell wide and lower in proportion: `cos^2` at a half-width of one cell
+            // sums to 1 across any grid, so a crest does not break into beads (row 6).
+            let hw = lens.max(c);
+            let r = (hw / c) as i64 + 1;
+            let (i0, j0) = ((x / c).floor() as i64, (y / c).floor() as i64);
+            for j in (j0 - r).max(0)..=(j0 + r).min(gh as i64 - 1) {
+                for i in i0 - r..=i0 + r {
+                    let ii = if inp.world { i.rem_euclid(gw as i64) } else { i };
+                    if ii < 0 || ii >= gw as i64 {
+                        continue;
+                    }
+                    let d = ((i as f64 + 0.5) * c - x).hypot((j as f64 + 0.5) * c - y);
+                    if d < hw {
+                        let v = high * nose * lens / hw * (std::f64::consts::PI * d / (2.0 * hw)).cos().powi(2);
+                        let cell = &mut share[j as usize * gw + ii as usize];
+                        if v > *cell {
+                            *cell = v;
+                        }
+                    }
+                }
+            }
+            let cell = ((y / c) as usize).min(gh - 1) * gw + ((x / c) as usize).min(gw - 1);
+            let (xk, yk) = (x + inp.frame.x0_km, y + inp.frame.y0_km);
+            axes.push(AxisPoint { x_km: xk, y_km: yk, t, fold: f as u32, strike: strike0[cell] });
+        }
+    }
+    // The amplitude: BR-3's two constants on the cover's wavelength before the widening (the cap does not grow with
+    // it), at most 0.8 of `E`, and only on land.
+    fold_m.par_iter_mut().enumerate().for_each(|(i, out)| {
+        if share[i] <= 0.0 || sea[i] {
+            return;
+        }
+        let cover = if ground[i].0.is_nan() {
+            let (xk, yk) = inp.frame.km(i % gw, i / gw);
+            cover_at(xk, yk, inp.seed).0
+        } else {
+            ground[i].0
+        };
+        let cap = (FOLD_RELIEF_PER_KM * cover).min(FOLD_HEIGHT_SHARE * f64::from(inp.env_m[i]).max(0.0));
+        *out = (share[i] * cap) as f32;
+    });
+    (fold_m, axes)
+}
+
+/// A whaleback's crest as a share of its amplitude cap: its drawn height, lower in proportion when it was traced shorter
+/// than [`FULL_ASPECT`] spacings (`got` km).
+fn crest_share(cand: &Candidate, got: f64) -> f64 {
+    cand.high * (got / (FULL_ASPECT * cand.sp)).min(1.0)
+}
+
+/// The height along a whaleback's axis at `t` (0..1 from one tip) as a share of its crest: the nose `sin(pi t)^NOSE`,
+/// dipped to the chain's saddle share over [`SADDLE_KM`] at each link inside the chain (`knot[q]` km from its start; the
+/// last knot is the chain's end, not a link). `got` is the length traced, km.
+fn nose(cand: &Candidate, t: f64, got: f64) -> f64 {
+    let mut v = (std::f64::consts::PI * t).sin().max(0.0).powf(NOSE);
+    for q in 0..cand.many.saturating_sub(1) {
+        v *= 1.0 - (1.0 - cand.low[q]) * (-((t * got - cand.knot[q]) / SADDLE_KM).powi(2)).exp();
+    }
+    v
+}
+
+/// **The strike, radians per cell, before and after the turn** (step 4): the direction across the fall of `E`
+/// (smoothed at [`STRIKE_E_KM`]), weighted as a slope over [`WEDGE_M_KM`], or the margin's normal where `E` is flat (the
+/// core and the plateau), averaged as a direction (the double angle's tensor) over [`STRIKE_KM`]; the strike is
+/// perpendicular to it. Then turned by [`WOBBLE_DEG`] times smooth unit normal noise on a [`WOBBLE_KM`] lattice in
+/// planet km over [`WOBBLE_SD`], clipped at [`WOBBLE_CLIP`] of it. "A wedge moves down its own slope" (row 4): the
+/// folds lie across that fall, not along the margin's distance contour.
+fn strike_field(inp: &StructureInputs) -> (Vec<f32>, Vec<f32>) {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let c = inp.frame.cell_km;
+    // `crate::gauss_blur`'s radius is 1.6 times its standard deviation in cells (three box passes of half-width
+    // `round(r / 1.6)`).
+    let blur = |v: &[f32], sd_km: f64| crate::gauss_blur(v, 1.6 * sd_km / c, gw, gh, inp.world);
+    let e: Vec<f32> = inp.env_m.iter().map(|&v| v.max(0.0)).collect();
+    let es = blur(&e, STRIKE_E_KM);
+    let at = |x: i64, y: usize| -> f64 {
+        let x = if inp.world { x.rem_euclid(gw as i64) } else { x.clamp(0, gw as i64 - 1) } as usize;
+        f64::from(es[y * gw + x].max(0.0))
+    };
+    let (mut xx, mut yy, mut xy) = (vec![0f32; gw * gh], vec![0f32; gw * gh], vec![0f32; gw * gh]);
+    for i in 0..gw * gh {
+        let (x, y) = (i % gw, i / gw);
+        let z = inp.zone[i];
+        let (ax, ay) = if z == zone::CORE || z == zone::PLATEAU {
+            (f64::from(inp.normal[i][0]), f64::from(inp.normal[i][1]))
+        } else {
+            // Central differences, one-sided at an edge that does not wrap (`np.gradient`), m/km.
+            let (xl, xr) = (x as i64 - 1, x as i64 + 1);
+            let span_x = if inp.world || (x > 0 && x + 1 < gw) { 2.0 } else { 1.0 };
+            let gx = (at(xr, y) - at(xl, y)) / (span_x * c);
+            let (yl, yr) = (y.saturating_sub(1), (y + 1).min(gh - 1));
+            let gy = (at(x as i64, yr) - at(x as i64, yl)) / ((yr - yl).max(1) as f64 * c);
+            (gx / WEDGE_M_KM, gy / WEDGE_M_KM)
+        };
+        xx[i] = (ax * ax) as f32;
+        yy[i] = (ay * ay) as f32;
+        xy[i] = (ax * ay) as f32;
+    }
+    let (xx, yy, xy) = (blur(&xx, STRIKE_KM), blur(&yy, STRIKE_KM), blur(&xy, STRIKE_KM));
+    let wob = WOBBLE_DEG.to_radians();
+    (0..gw * gh)
+        .into_par_iter()
+        .map(|i| {
+            // The fall's direction, then the strike a quarter turn from it.
+            let th = 0.5 * f64::from(2.0 * xy[i]).atan2(f64::from(xx[i] - yy[i]));
+            let s0 = th + std::f64::consts::FRAC_PI_2;
+            let (xk, yk) = inp.frame.km(i % gw, i / gw);
+            let n = turn_noise(xk, yk, inp.seed);
+            let a = wob * (n / WOBBLE_SD).clamp(-WOBBLE_CLIP, WOBBLE_CLIP);
+            (s0 as f32, (s0 + a) as f32)
+        })
+        .unzip()
+}
+
+/// The turn's noise at planet km `(xk, yk)`: unit normal values on a [`WOBBLE_KM`] lattice, hashed from the seed, eased
+/// by `t^2 (3 - 2t)` between them (`cb6f.value_noise`, in planet km).
+fn turn_noise(xk: f64, yk: f64, seed: i32) -> f64 {
+    let (x, y) = (xk / WOBBLE_KM, yk / WOBBLE_KM);
+    let (ix, iy) = (x.floor(), y.floor());
+    let ease = |t: f64| t * t * (3.0 - 2.0 * t);
+    let (tx, ty) = (ease(x - ix), ease(y - iy));
+    let l = |dx: i64, dy: i64| ndtri(draw(seed, WOBBLE_SALT, ix as i64 + dx, iy as i64 + dy, 0));
+    let top = l(0, 0) * (1.0 - tx) + l(1, 0) * tx;
+    let bot = l(0, 1) * (1.0 - tx) + l(1, 1) * tx;
+    top * (1.0 - ty) + bot * ty
+}
+
+/// One candidate whaleback (step 5): where it starts, in the map's km, and its own draws.
+#[derive(Clone, Debug)]
+struct Candidate {
+    x: f64,
+    y: f64,
+    /// The length it is traced to, km: its chain's, at most [`CHAIN_KM`].
+    want: f64,
+    /// Its spacing, km.
+    sp: f64,
+    /// Its own turn off the strike, radians.
+    turn: f64,
+    /// Its half-width, km.
+    half: f64,
+    /// Its height as a share of the amplitude cap, before the short-fold rule.
+    high: f64,
+    /// How many whalebacks its chain holds, where each link lies along it (km from its start) and each saddle's share.
+    many: usize,
+    knot: [f64; MOST],
+    low: [f64; MOST],
+}
+
+/// **The candidates** (step 5): one per [`LATTICE_KM`] square of a lattice in planet km, its draws hashed from (seed,
+/// lattice square), so one place draws the same whatever the window or the grid; kept where it lands on ground that may
+/// carry a ridge; longest chain first (ties keep the lattice's row-major order).
+fn candidates(inp: &StructureInputs, lam_p: &[f64], gwp: usize, ghp: usize, cp: f64) -> Vec<Candidate> {
+    let c = inp.frame.cell_km;
+    let (w_km, h_km) = (inp.gw as f64 * c, inp.gh as f64 * c);
+    let (x0, y0) = (inp.frame.x0_km, inp.frame.y0_km);
+    let (i0, i1) = ((x0 / LATTICE_KM).floor() as i64, ((x0 + w_km) / LATTICE_KM).floor() as i64);
+    let (j0, j1) = ((y0 / LATTICE_KM).floor() as i64, ((y0 + h_km) / LATTICE_KM).floor() as i64);
+    let sigma = (LEN_P90_KM / LEN_MED_KM).ln() / Z90;
+    let mut out: Vec<Candidate> = (j0..=j1)
+        .into_par_iter()
+        .flat_map_iter(|j| {
+            (i0..=i1).filter_map(move |i| {
+                let u = |r: u64| draw(inp.seed, CANDIDATE_SALT, i, j, r);
+                let (x, y) = ((i as f64 + u(DRAW_X)) * LATTICE_KM - x0, (j as f64 + u(DRAW_Y)) * LATTICE_KM - y0);
+                if x < 0.0 || y < 0.0 || x >= w_km || y >= h_km {
+                    return None;
+                }
+                let (ip, jp) = ((x / cp) as usize, (y / cp) as usize);
+                if ip >= gwp || jp >= ghp || lam_p[jp * gwp + ip].is_nan() {
+                    return None;
+                }
+                let lam = lam_p[jp * gwp + ip];
+                // The chain: one whaleback, then each further one with chance `LINK`, at most `MOST`.
+                let many = ((1.0 + (u(DRAW_LINKS).ln() / LINK.ln()).floor()) as usize).clamp(1, MOST);
+                let mut knot = [0f64; MOST];
+                let mut low = [0f64; MOST];
+                let mut sum = 0.0;
+                for q in 0..MOST {
+                    sum += (LEN_MED_KM * (sigma * ndtri(u(DRAW_LENGTHS + q as u64))).exp()).clamp(LEN_KM.0, LEN_KM.1);
+                    knot[q] = sum;
+                    low[q] = SADDLE.0 + (SADDLE.1 - SADDLE.0) * u(DRAW_SADDLES + q as u64);
+                }
+                let sp = lam * (1.0 + SPACING_SD * ndtri(u(DRAW_SPACING))).clamp(SPACING_CLIP.0, SPACING_CLIP.1);
+                Some(Candidate {
+                    x,
+                    y,
+                    want: knot[many - 1].min(CHAIN_KM),
+                    sp,
+                    turn: TURN_DEG.to_radians() * ndtri(u(DRAW_TURN)),
+                    half: (HALF_WIDTH.0 + (HALF_WIDTH.1 - HALF_WIDTH.0) * u(DRAW_WIDTH)) * sp,
+                    high: HEIGHT.0 + (HEIGHT.1 - HEIGHT.0) * u(DRAW_HEIGHT),
+                    many,
+                    knot,
+                    low,
+                })
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| b.want.total_cmp(&a.want));
+    out
+}
+
+/// One accepted axis point while placing: where it is (map km), its unit direction and its fold's spacing.
+#[derive(Clone, Copy)]
+struct Placed {
+    x: f64,
+    y: f64,
+    tx: f64,
+    ty: f64,
+    sp: f64,
+}
+
+/// **Placing** (step 5; `k6._place2` with `relax` [`RELAX_KM`] and no stop on a turn): each candidate in order is
+/// traced both ways from its middle in [`STEP_KM`] steps, its axis turning toward the local strike (turned by its own
+/// angle) by `STEP_KM / RELAX_KM` of the angle between them, until it has half its length each way, leaves the ground
+/// or comes within [`PACK`] of the mean of the two spacings across the strike ([`TIP_GAP`] along it) of a point already
+/// placed. One shorter than [`MIN_KM`] or [`ASPECT_MIN`] spacings is dropped. Returns each accepted candidate with its
+/// points `(x, y, t)` in map km, `t` rising from one tip to the other.
+fn place<'a>(
+    cands: &'a [Candidate],
+    lam_p: &[f64],
+    dir_p: &[f32],
+    gwp: usize,
+    ghp: usize,
+    cp: f64,
+    wrap: bool,
+) -> Vec<(&'a Candidate, Vec<(f64, f64, f64)>)> {
+    let big = 1.01 * cands.iter().map(|c| c.sp).fold(0.0f64, f64::max).max(cp);
+    let (w_km, h_km) = (gwp as f64 * cp, ghp as f64 * cp);
+    let (nbx, nby) = ((w_km / big) as usize + 3, (h_km / big) as usize + 3);
+    let mut head = vec![u32::MAX; nbx * nby];
+    let mut next: Vec<u32> = Vec::new();
+    let mut pts: Vec<Placed> = Vec::new();
+    let bucket = |x: f64, y: f64| ((y / big) as usize + 1) * nbx + (x / big) as usize + 1;
+    let k_relax = (STEP_KM / RELAX_KM).min(1.0);
+    let mut out = Vec::new();
+    let mut trace: Vec<(f64, f64, f64, f64)> = Vec::new();
+    for cand in cands {
+        let (ct, st) = (cand.turn.cos(), cand.turn.sin());
+        trace.clear();
+        let mut left = 0usize;
+        for way in [1.0f64, -1.0] {
+            let (mut x, mut y) = (cand.x, cand.y);
+            let (mut ux, mut uy) = (0.0f64, 0.0f64);
+            for it in 0..=((0.5 * cand.want / STEP_KM) as usize) {
+                if wrap {
+                    x = x.rem_euclid(w_km);
+                }
+                if x < 0.0 || y < 0.0 || x >= w_km || y >= h_km {
+                    break;
+                }
+                let q = (y / cp) as usize * gwp + (x / cp) as usize;
+                if lam_p[q].is_nan() {
+                    break;
+                }
+                let a = f64::from(dir_p[q]);
+                let (sx, sy) = (a.cos(), a.sin());
+                let (mut ax, mut ay) = (sx * ct - sy * st, sx * st + sy * ct);
+                if it == 0 {
+                    ax *= way;
+                    ay *= way;
+                } else {
+                    if ax * ux + ay * uy < 0.0 {
+                        ax = -ax;
+                        ay = -ay;
+                    }
+                    ax = ux + k_relax * (ax - ux);
+                    ay = uy + k_relax * (ay - uy);
+                    let nn = ax.hypot(ay);
+                    ax /= nn;
+                    ay /= nn;
+                }
+                // The packing test against every point already placed in the 3 x 3 buckets about this one.
+                let (qx, qy) = ((x / big) as usize + 1, (y / big) as usize + 1);
+                let mut free = true;
+                'scan: for b in qy - 1..=(qy + 1).min(nby - 1) {
+                    for a2 in qx - 1..=(qx + 1).min(nbx - 1) {
+                        let mut e = head[b * nbx + a2];
+                        while e != u32::MAX {
+                            let p = &pts[e as usize];
+                            let (dx, dy) = (x - p.x, y - p.y);
+                            let half = 0.5 * (cand.sp + p.sp);
+                            let al = (dx * p.tx + dy * p.ty) / (TIP_GAP * half);
+                            let ac = (dx * p.ty - dy * p.tx) / (PACK * half);
+                            if al * al + ac * ac < 1.0 {
+                                free = false;
+                                break 'scan;
+                            }
+                            e = next[e as usize];
+                        }
+                    }
+                }
+                if !free {
+                    break;
+                }
+                // The middle is stored once, on the way out.
+                if !(way < 0.0 && it == 0) {
+                    trace.push((x, y, ax, ay));
+                    if way > 0.0 {
+                        left += 1;
+                    }
+                }
+                ux = ax;
+                uy = ay;
+                x += ax * STEP_KM;
+                y += ay * STEP_KM;
+            }
+            if trace.is_empty() {
+                break;
+            }
+        }
+        let total = trace.len();
+        if (total as f64) * STEP_KM < MIN_KM.max(ASPECT_MIN * cand.sp) {
+            continue;
+        }
+        // `trace` holds the middle and the forward half outward (`e < left`), then the backward half outward. From the
+        // backward tip, a forward point `e` stands at `total - left + e` and a backward one at `total - 1 - e`.
+        let mut mine = Vec::with_capacity(total);
+        for (e, &(x, y, tx, ty)) in trace.iter().enumerate() {
+            let pos = if e < left { total - left + e } else { total - 1 - e };
+            mine.push((x, y, (pos as f64 + 0.5) / total as f64));
+            let q = bucket(x, y);
+            next.push(head[q]);
+            head[q] = pts.len() as u32;
+            pts.push(Placed { x, y, tx, ty, sp: cand.sp });
+        }
+        mine.sort_by(|a, b| a.2.total_cmp(&b.2));
+        out.push((cand, mine));
+    }
+    out
+}
+
+/// **A uniform draw in (0, 1)** hashed from `(seed, salt, i, j, r)`: SplitMix64's finaliser (Steele, Lea and Flood
+/// 2014) chained over the key, its top 53 bits centred in their step so neither 0 nor 1 is reached (`ln` and [`ndtri`]
+/// read it). Must never read the map's grid: `i` and `j` are lattice squares in planet km.
+fn draw(seed: i32, salt: u64, i: i64, j: i64, r: u64) -> f64 {
+    let mix = |mut z: u64| {
+        z = z.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^ (z >> 31)
+    };
+    let mut h = mix(u64::from(seed as u32) ^ salt.rotate_left(32));
+    h = mix(h ^ i as u64);
+    h = mix(h ^ j as u64);
+    h = mix(h ^ r);
+    ((h >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+}
+
+/// **The standard normal's quantile** at `p` in (0, 1): Acklam's rational approximation (P. J. Acklam, "An algorithm
+/// for computing the inverse normal cumulative distribution function", 2003; relative error under 1.15e-9), so each
+/// lognormal length and normal spread is drawn from one uniform as the prototype's `scipy.special.ndtri` draws it.
+fn ndtri(p: f64) -> f64 {
+    const A: [f64; 6] = [-3.969_683_028_665_376e1, 2.209_460_984_245_205e2, -2.759_285_104_469_687e2, 1.383_577_518_672_69e2, -3.066_479_806_614_716e1, 2.506_628_277_459_239];
+    const B: [f64; 5] = [-5.447_609_879_822_406e1, 1.615_858_368_580_409e2, -1.556_989_798_598_866e2, 6.680_131_188_771_972e1, -1.328_068_155_288_572e1];
+    const C: [f64; 6] = [-7.784_894_002_430_293e-3, -3.223_964_580_411_365e-1, -2.400_758_277_161_838, -2.549_732_539_343_734, 4.374_664_141_464_968, 2.938_163_982_698_783];
+    const D: [f64; 4] = [7.784_695_709_041_462e-3, 3.224_671_290_700_398e-1, 2.445_134_137_142_996, 3.754_408_661_907_416];
+    const LOW: f64 = 0.024_25;
+    let tail = |q: f64| (((((C[0] * q + C[1]) * q + C[2]) * q + C[3]) * q + C[4]) * q + C[5]) / ((((D[0] * q + D[1]) * q + D[2]) * q + D[3]) * q + 1.0);
+    if p < LOW {
+        tail((-2.0 * p.ln()).sqrt())
+    } else if p > 1.0 - LOW {
+        -tail((-2.0 * (1.0 - p).ln()).sqrt())
+    } else {
+        let q = p - 0.5;
+        let r = q * q;
+        (((((A[0] * r + A[1]) * r + A[2]) * r + A[3]) * r + A[4]) * r + A[5]) * q / (((((B[0] * r + B[1]) * r + B[2]) * r + B[3]) * r + B[4]) * r + 1.0)
+    }
+}
+
+/// **Bar CB-F2's share** (study section 11.10): of every step between two neighbouring axis points of one whaleback, the
+/// share whose direction lies within `deg` degrees of the strike before the turn ([`AxisPoint::strike`]). For the
+/// harness and the tests.
+#[must_use]
+pub fn strike_share(axes: &[AxisPoint], deg: f64) -> f64 {
+    let lim = deg.to_radians().cos();
+    let (mut ok, mut all) = (0usize, 0usize);
+    for w in axes.windows(2) {
+        if w[0].fold != w[1].fold {
+            continue;
+        }
+        let (dx, dy) = (w[1].x_km - w[0].x_km, w[1].y_km - w[0].y_km);
+        let d = dx.hypot(dy);
+        if d <= 0.0 {
+            continue;
+        }
+        let s = f64::from(w[1].strike);
+        all += 1;
+        ok += usize::from((dx * s.cos() + dy * s.sin()).abs() / d >= lim);
+    }
+    if all == 0 {
+        1.0
+    } else {
+        ok as f64 / all as f64
+    }
+}
+
+/// **Bar CB-F2's closed crest loops** (`folds.rings`): whalebacks whose axis turns through more than 270 degrees from
+/// tip to tip.
+#[must_use]
+pub fn crest_loops(axes: &[AxisPoint]) -> usize {
+    let mut loops = 0;
+    let mut start = 0;
+    while start < axes.len() {
+        let mut end = start;
+        while end < axes.len() && axes[end].fold == axes[start].fold {
+            end += 1;
+        }
+        let f = &axes[start..end];
+        let mut turn = 0.0f64;
+        for k in 2..f.len() {
+            let a0 = (f[k - 1].y_km - f[k - 2].y_km).atan2(f[k - 1].x_km - f[k - 2].x_km);
+            let a1 = (f[k].y_km - f[k - 1].y_km).atan2(f[k].x_km - f[k - 1].x_km);
+            let mut d = a1 - a0;
+            d -= (d / std::f64::consts::TAU).round() * std::f64::consts::TAU;
+            turn += d;
+        }
+        loops += usize::from(turn.abs() > 270f64.to_radians());
+        start = end;
+    }
+    loops
+}
+
+#[cfg(test)]
+mod tests;

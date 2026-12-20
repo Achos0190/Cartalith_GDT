@@ -344,3 +344,21 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Write tab colours fences by its own simplified rule** (filed by the builder of `5603c363`). Done: `markdown_highlighter.gd` colours from the crate's `vault_note_fences` spans (the editor's `fence_source`), with the labelled plain rule as the no-hook fallback, one crate call per text version; proved by `_fence_probe.gd` on desktop and the phone form with a mutant for the hook and one for the cache. STATUS "Write colours fences by the crate's spans". The row as it stood: ***Write tab colours fences by its own simplified rule** (`markdown_editor.gd` Preview now follows the crate, STATUS "Preview draws fences by the crate's one rule"): `markdown_highlighter.gd` `line_kinds` closes a fence at any fence line (no same-character or same-length match), reads no callout fence and no info string, so a ````md example holding a ``` block, or a `~~~` block holding a ``` line, is coloured as code only up to the inner line. Fix: colour from the same crate spans (`vault_note_fences`, `open`/`close` give the line range) or port the CommonMark closer rule there. Small GUI lane, windowed probe on the Write tab; Sonnet.*
 - **F1 (verifier 2026-12-20 on `5603c363`):** an indented inner fence in a ````chronos block closed the re-fenced block (`_chronos_bbcode` counted backtick runs only at column 0). Done: runs counted on the stripped line; `_fence_probe.gd` notes `indent` and `indtab`, mutant red. Same STATUS entry.
 - **`_view3d_quadtree_probe` silent waits** (verifier 2026-12-20 on `612c5203`): `_settle_2d`, `_await_placed` and the `busy()` loop timed out silently. Done: all count and print, with an INFO line for the unsettled skirt share; STATUS "`_view3d_quadtree_probe`: every wait that can time out now counts". The B6 x64 row stays in `OUTSTANDING_WORK.md` (not reproduced).
+
+## 2026-12-20 (CB-6's Rust, the folded flanks)
+
+- **Mountain belts, CB-6's Rust: stage 5's folded part is built behind `tect.belt_causal`, Opus check owed** (STATUS "CB-6's
+  stage 5"; `cartalith-native/docs/evidence/causal-belts-cb6-rust-2026-12-20/README.md`): stage 3's fill, the whalebacks and the
+  synclines' fill in `cartalith_terrain::belt::structure`; `fold_relief` out of the envelope under the switch; no folds on the
+  forearc; (f4) decided, no change. Folded flanks over Hovius's 1.86: 0 of 12 tuning and 0 of 6 held out, as round 4's Python.
+  Left: the thrust sheets on wide bare flanks (O11, Ruling LA (c)). Original text, from the mountain row: "For CB-6: take
+  `fold_relief` out of the envelope first (`tect.belt_folds` still adds it under the switch)." and "**CB-6** whaleback structure
+  (medium to large; §11.8's kill gate; **its Rust waits for O10** (§11.9); the build specification is §11.10's round 4, STATUS
+  "CB-6's fold shapes, round 4", scripts and sheets in `cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/`;
+  rounds 1-4 are in the done log). Next: CB-6's Rust from the specification on Opus xhigh (O10 answered as Ruling KZ,
+  2026-12-19), after the arc-core lane has landed in `belt.rs`." and "The washboard's fix is ready: no folds on the forearc,".
+  From Climate and heights: "(f4) `tect.belt_causal`'s levelling runs without belt protection (`level_land`'s second call site),
+  so `hypsometry_kq` does not reach it: decide with CB-6." Decided: no change; the levelling acts on the belt-free ground before
+  the envelope joins, and stage 5 adds its fill and folds afterwards, in metres, so `protect` `None` has nothing of stage 5's to
+  protect. From Owner questions: "**Next, in `belt.rs`:** **CB-6's Rust** (Opus xhigh) from §11.10 round 4." From Overnight
+  2026-12-15: "the washboard ridges on low plains stay in CB-6;".

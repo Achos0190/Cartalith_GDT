@@ -131,6 +131,10 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
             "nh" => p.hypsometry_earth = false,
             "nil" => p.hypsometry_il = false,
             "ma" => map_anchor = true,
+            // CB-6 (study section 11.10): `tect.belt_folds` off. Under the causal switch that leaves CB-6's whalebacks out
+            // (stage 5 is stage 3's filled surface, the switch-off-identity arm of the specification); on any other arm
+            // it is BR-3's fold field off. Was an uncommitted line in rounds 1-4 of the Python prototype.
+            "nf" => p.tect.belt_folds = false,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }
@@ -489,7 +493,7 @@ fn measure_multi_ridge_belts() {
                     // CB-2's bars: the envelope `E` in metres as the engine joined it (`cartalith_engine::belt_envelope`;
                     // absent without the causal switch or where no belt was drawn), and each margin as drawn (bar CB-C2
                     // (a): convergence against crest; bar CB-C4 (b): the summit and `L_s` per pair).
-                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front, arc, .. }) = cartalith_engine::belt_envelope(&p) {
+                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front, arc, structure, .. }) = cartalith_engine::belt_envelope(&p) {
                         std::fs::write(dir.join(format!("{stem}.env.f32")), f32s(&env)).expect("dump envelope");
                         // CB-5's second prototype (study section 11.8, "Harness dump"): the levelled ground `L`
                         // (`BeltEnvelope::ground`) as `<stem>.ground.f32`, and stage 3's surface `S3` exactly as the
@@ -509,6 +513,36 @@ fn measure_multi_ridge_belts() {
                         if let Some(z) = cartalith_engine::belt_zone_map(&p) {
                             let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env, &z, &arc, 1.0 - p.world_structure.continentality, p.peak_m);
                             std::fs::write(dir.join(format!("{stem}.s3.f32")), f32s(&to_m(&s3))).expect("dump S3");
+                            // `MRB_STAGES` (CB-6, study section 11.10's "What the Rust must meet"): stage 5's surface
+                            // (`<stem>.s5.f32`, metres as `.s3.f32`), the whalebacks (`<stem>.fold.f32`, metres; not
+                            // written with the folds off) and bars CB-F1, CB-F2 and CB-C2 (b) read on the axes and the
+                            // fold field. Measurement only.
+                            if std::env::var("MRB_STAGES").is_ok() {
+                                std::fs::write(dir.join(format!("{stem}.s5.f32")), f32s(&to_m(&structure.field))).expect("dump S5");
+                                if !structure.fold_m.is_empty() {
+                                    std::fs::write(dir.join(format!("{stem}.fold.f32")), f32s(&structure.fold_m)).expect("dump folds");
+                                }
+                                use cartalith_terrain::belt::structure::{crest_loops, strike_share, E_TOE_M};
+                                let f = &structure.fold_m;
+                                let on_low = (0..f.len()).filter(|&i| f[i] > 0.0 && env[i] <= 0.0).count();
+                                let over = (0..f.len()).filter(|&i| f64::from(f[i]) > 0.8 * f64::from(env[i].max(0.0)) + 1e-3).count();
+                                let sf = frame_of(&p);
+                                let off_toe = structure
+                                    .axes
+                                    .iter()
+                                    .filter(|a| {
+                                        let (x, y) = (((a.x_km - sf.x0_km) / sf.cell_km) as usize, ((a.y_km - sf.y0_km) / sf.cell_km) as usize);
+                                        f64::from(env[y.min(gh - 1) * gw + x.min(gw - 1)]) <= E_TOE_M
+                                    })
+                                    .count();
+                                let folds = structure.axes.last().map_or(0, |a| a.fold + 1);
+                                println!(
+                                    "MRB {tag} s{seed} {arm}: stage 5 whalebacks {folds}, axis points {}, CB-F2 within 35 deg {:.3}, loops {}, CB-F1 fold cells where E <= 0 {on_low}, axis points at E <= toe {off_toe}, CB-C2(b) cells over 0.8 E {over}",
+                                    structure.axes.len(),
+                                    strike_share(&structure.axes, 35.0),
+                                    crest_loops(&structure.axes)
+                                );
+                            }
                         }
                         let ls: Vec<String> = lines
                             .iter()
