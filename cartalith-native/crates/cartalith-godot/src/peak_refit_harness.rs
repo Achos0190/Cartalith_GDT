@@ -693,7 +693,8 @@ fn measure_lowland_remap_il() {
 /// no impact craters, no volcanoes, no caldera, supervolcano or maar kinds, `noero` / `nodep` no stream-power
 /// iterations, or no deposition in them, `earth` makes the world the New World
 /// dialog's Earth-like World Structure archetype (put it before `nobelt` / `belt`), `causal` turns `tect.belt_causal` on
-/// (the causal belt pipeline, CB-3's section 11.6 arm; after `earth`). An unknown name panics, so a typo
+/// (the causal belt pipeline, CB-3's section 11.6 arm; after `earth`), `cb9` turns it on with `tect.belt_sheets` and
+/// `tect.belt_rock` (what CB-9 ships; after `earth`). An unknown name panics, so a typo
 /// never measures the default world under a wrong label.
 fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
     let mut parts = spec.split('/');
@@ -739,6 +740,9 @@ fn ki_arm(p: &mut cartalith_engine::WorldParams, spec: &str) {
             // The causal belt pipeline as far as it is built (`tect.belt_causal`, off in `params::defaults` until CB-9,
             // owner Ruling KM O4): `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.6's switch-on arm. Put it after `earth`.
             "causal" => p.tect.belt_causal = true,
+            // What CB-9 will ship (Ruling KW (d)): the causal pipeline with its thrust sheets and rock types
+            // (`tect.belt_sheets`, `tect.belt_rock`; folds are already on in `params::defaults`). Put it after `earth`.
+            "cb9" => (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (true, true, true),
             other => panic!("unknown arm change {other}"),
         }
     }
