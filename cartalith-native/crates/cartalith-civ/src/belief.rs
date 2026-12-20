@@ -982,8 +982,9 @@ impl BeliefRegime {
         }
     }
 
-    /// True when no settlement reads anything but the base. Why it exists: the caller (`cartalith-godot`'s religion bridge) uses
-    /// it to know that no per-settlement table is needed and the world computes exactly as one with no custom religions.
+    /// True when no settlement reads anything but the base. Why it exists: it states the "no custom religions" case as one
+    /// check; today only the religion bridge's tests (`civ_religion_bridge.rs`) assert it, and `cartalith-godot`'s `lib.rs`
+    /// names it in its belief-regime doc. Production code reads `terms_for`'s fallback instead (verifier 2026-12-20).
     /// Must never be true while a settlement maps to a table.
     pub fn is_uniform(&self) -> bool {
         self.terms.is_empty() || self.of.iter().all(Option::is_none)
