@@ -7323,25 +7323,18 @@ func tl_toggle_layer(id: String) -> void:
 
 ## The six toggles persist, which is the half of `BUILD_ANSWERS.md` §3 that is
 ## real: they record a choice, and a choice that forgot itself on restart would
-## record nothing. Written straight through `ConfigFile` on
-## `DccSettings.CONFIG_PATH` rather than through a `DccSettings` accessor, the
-## same way `_set_coach_mark_seen()` a few hundred lines below does -- and for
-## the same reason, that `dcc_settings.gd` is not this pass's file to extend.
+## record nothing. Read and written through `DccSettings.shell_flag()` /
+## `set_shell_flag()`, the same store `_set_coach_mark_seen()` uses.
 func _tl_load_layers() -> void:
-	var cfg := ConfigFile.new()
-	cfg.load(DccSettings.CONFIG_PATH)
 	tl_layers = {}
 	for row in TL_LAYERS:
-		tl_layers[row[0]] = bool(cfg.get_value("timeline", String(row[0]), row[1]))
+		tl_layers[row[0]] = bool(DccSettings.shell_flag("timeline", String(row[0]), row[1]))
 
-## Writes every timeline layer toggle into the `timeline` section of the user config file.
-## Loads the file first so unrelated sections are preserved; must never replace the whole file.
+## Writes every timeline layer toggle into the `timeline` section of the user config file, through `DccSettings`' cached
+## config and its atomic writer (a second `ConfigFile` here was non-atomic and overwrote keys set since the file was read).
 func _tl_save_layers() -> void:
-	var cfg := ConfigFile.new()
-	cfg.load(DccSettings.CONFIG_PATH)
 	for id in tl_layers:
-		cfg.set_value("timeline", String(id), bool(tl_layers[id]))
-	cfg.save(DccSettings.CONFIG_PATH)
+		DccSettings.set_shell_flag("timeline", String(id), bool(tl_layers[id]))
 
 # -- §11 Status bar -----------------------------------------------------------
 #
@@ -12867,41 +12860,19 @@ func _show_next_coach_mark(i: int) -> void:
 	_set_coach_mark_seen(id)
 	get_tree().create_timer(3.6).timeout.connect(_show_next_coach_mark.bind(i + 1))
 
-## `DccSettings` (`shell/dcc_settings.gd`) exposes only named sections --
-## storage roots, recent projects, GPU, autosave -- no generic flag store, and
-## this task's file ownership is `dcc_shell.gd` alone, so adding one there is
-## out of scope for this pass. This reads/writes the SAME store
-## (`DccSettings.CONFIG_PATH`, its own public constant) in a section of its
-## own ("coach_marks") instead of inventing a second file, which is what the
-## brief actually rules out.
-##
-## Known rough edge, stated rather than hidden: `DccSettings` caches its own
-## `ConfigFile` in memory for the process's whole lifetime (`_ensure_loaded()`'s
-## `_loaded` guard) and never re-reads disk, so if it calls its own `_save()`
-## AFTER this section is written -- `remember_project()` on the next `.zip`
-## load, a GPU or autosave change -- that save serialises `DccSettings`' own
-## in-memory copy, which never learned this section exists, and this section
-## is lost from disk until this code writes it again. Worst case: a coach
-## mark reappears once, in a session that also touches one of those settings
-## after dismissing it; never data loss, and self-correcting the next time
-## either mark is shown. The clean fix is a real flag API on `DccSettings`
-## itself -- a change to a file this task's ownership boundary does not
-## permit making here.
+## Whether coach mark `id` was shown before: this session, or in the `coach_marks` section of the user config, read through
+## `DccSettings.shell_flag()` (the cached store; the second `ConfigFile` this once used could lose the section to the next
+## `DccSettings` save, and wrote non-atomically).
 func _coach_mark_seen(id: String) -> bool:
 	if _coach_seen_session.has(id):
 		return true
-	var cfg := ConfigFile.new()
-	cfg.load(DccSettings.CONFIG_PATH)
-	return bool(cfg.get_value("coach_marks", id, false))
+	return bool(DccSettings.shell_flag("coach_marks", id, false))
 
 ## Persists that coach mark `id` has been shown (`coach_marks` section of the user config), so it
-## is never shown again. Preserves other config sections.
+## is never shown again. Goes through `DccSettings`' cached config and atomic writer.
 func _set_coach_mark_seen(id: String) -> void:
 	_coach_seen_session[id] = true
-	var cfg := ConfigFile.new()
-	cfg.load(DccSettings.CONFIG_PATH)
-	cfg.set_value("coach_marks", id, true)
-	cfg.save(DccSettings.CONFIG_PATH)
+	DccSettings.set_shell_flag("coach_marks", id, true)
 
 ## Kept under its old name so `_shot_phone.gd --overflow` and anything else
 ## already driving it keeps working; what it opens is now `PhoneMenu`'s L2 root

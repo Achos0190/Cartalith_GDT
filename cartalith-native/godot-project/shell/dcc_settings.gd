@@ -162,6 +162,10 @@ static func _ensure_loaded() -> void:
 	## A missing file is the expected first-run state, not an error worth surfacing -- every
 	## read below falls back to its default.
 	var err := _cfg.load(CONFIG_PATH)
+	## Verifier 2026-12-20: Godot's rename on Windows removes the target and then moves, so a crash between the two leaves
+	## only `<path>.tmp` (the complete new text) -- without this the next start read "no file" and silently reset to defaults.
+	if err == ERR_FILE_NOT_FOUND and _recover_tmp(CONFIG_PATH, _cfg):
+		err = OK
 	## PC-10 (2026-11-08): a file that EXISTS and does not parse is not a first run. Every read
 	## then falls back as before, but the next `_save()` from any setter would write this
 	## session's few values over the user's whole file, so the unreadable bytes are copied aside
@@ -240,6 +244,42 @@ static func reset_to_defaults() -> Dictionary:
 		return {"ok": false, "backup": ProjectSettings.globalize_path(RESET_BACKUP_PATH), "error": "the new settings file could not be written"}
 	return {"ok": true, "backup": ProjectSettings.globalize_path(RESET_BACKUP_PATH) if had_file else "", "error": ""}
 
+## The load-side half of `write_text_atomic`'s gap: when `path` is missing and `<path>.tmp` exists and parses into `into`, the
+## temporary is the whole new file, so it is promoted to `path` (renamed) and true is returned. Never touches a `path` that
+## exists (then a leftover temporary is the half of a write that never finished) and never deletes a temporary it cannot parse.
+static func _recover_tmp(path: String, into: ConfigFile) -> bool:
+	var tmp := path + ".tmp"
+	if FileAccess.file_exists(path) or not FileAccess.file_exists(tmp) or into.load(tmp) != OK:
+		return false
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
+	return true
+
+## Sections the shell's own small flag stores live in, reached only through `shell_flag()` / `set_shell_flag()` (the
+## `[llm]` pattern: an allow-list, so no caller invents a section). `timeline`: the Chronos layer toggles
+## (`DccShell._tl_save_layers`); `coach_marks`: the one-time hints already shown (`DccShell._set_coach_mark_seen`).
+## Both used a second `ConfigFile` on this path before 2026-12-20, which wrote non-atomically and from a copy that
+## missed whatever the cached `_cfg` had set since (verifier of `4c5357cd`).
+const SHELL_FLAG_SECTIONS := ["timeline", "coach_marks"]
+
+## One value of a `SHELL_FLAG_SECTIONS` section, or `dflt` when never stored (or the section is not allow-listed).
+static func shell_flag(section: String, key: String, dflt):
+	_ensure_loaded()
+	if section not in SHELL_FLAG_SECTIONS:
+		return dflt
+	return _cfg.get_value(section, key, dflt)
+
+## Stores `value` in the cached config and saves atomically with every other key. False for a section not in
+## `SHELL_FLAG_SECTIONS`.
+static func set_shell_flag(section: String, key: String, value) -> bool:
+	_ensure_loaded()
+	if section not in SHELL_FLAG_SECTIONS:
+		return false
+	if _cfg.has_section_key(section, key) and _cfg.get_value(section, key) == value:
+		return true
+	_cfg.set_value(section, key, value)
+	_save()
+	return true
+
 ## Writes `_cfg` back to `CONFIG_PATH`. Callers must have run
 ## `_ensure_loaded()` first (`_cfg` is null otherwise). The save result is not
 ## checked, so an unwritable `user://` fails silently (intent unverified).
@@ -251,7 +291,9 @@ static func _save() -> void:
 ## file untouched and the temporary removed, if any step fails. The program outline's finding of 2026-12-20: a plain
 ## `FileAccess.WRITE` (and `ConfigFile.save`) truncates the file first. Labelled limit: Godot's `DirAccess.rename_absolute`
 ## replaces an existing file on Windows by removing it and then moving, so a crash in that instant leaves the complete
-## `<path>.tmp` and no `path` (the Rust writer, `cartalith_io::write_atomic`, has no such gap). Used for the user's
+## `<path>.tmp` and no `path`: the settings load recovers it (`_recover_tmp`), and a failed move keeps the temporary when the
+## target is gone. The temporary's name stays the fixed `<path>.tmp` (one process, one writer; the recovery looks for it),
+## unlike the Rust writer's per-process-unique one (`cartalith_io::temp_sibling`). Used for the user's
 ## settings and the vault's link store; the shell's other small writes are listed in `OUTSTANDING_WORK.md`.
 static func write_text_atomic(path: String, text: String) -> bool:
 	var tmp := path + ".tmp"
@@ -263,10 +305,20 @@ static func write_text_atomic(path: String, text: String) -> bool:
 	f.flush()
 	var write_err := f.get_error()
 	f.close()
-	if write_err != OK or DirAccess.rename_absolute(tmp_os, ProjectSettings.globalize_path(path)) != OK:
+	if write_err != OK:
 		DirAccess.remove_absolute(tmp_os)
 		return false
+	if DirAccess.rename_absolute(tmp_os, ProjectSettings.globalize_path(path)) != OK:
+		_drop_tmp_unless_sole_copy(tmp, path)
+		return false
 	return true
+
+## After a failed rename of `tmp` over `path`: removes `tmp`, unless `path` is gone (Windows' rename deletes the target and
+## then moves, so a failed move can leave the temporary as the only copy of the new text; `_recover_tmp` restores it at the next
+## load). A directory standing at `path` counts as present: that is a refused target, not a lost one.
+static func _drop_tmp_unless_sole_copy(tmp: String, path: String) -> void:
+	if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(path)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp))
 
 ## Ruling GT, T4: the timeline ladder's resting level on this device (`[timeline_items] level`, 0 or 1), or `dflt` when
 ## none was saved. Through this store, not a second `ConfigFile` on the same path: the ladder's own load-and-save was

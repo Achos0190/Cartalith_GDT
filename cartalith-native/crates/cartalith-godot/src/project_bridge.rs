@@ -3627,8 +3627,8 @@ impl WorldGen {
     ///
     /// Returns `{ok, error, entries, bytes}`. On any failure `ok` is
     /// `false`, `error` says why, and **any existing file at `path` is
-    /// untouched**: the archive is built in memory, written to a sibling
-    /// `<path>.tmp`, flushed, and only then renamed over `path`
+    /// untouched**: the archive is built in memory, written to a unique sibling
+    /// `<path>.<pid>.<n>.tmp`, flushed, and only then renamed over `path`
     /// (`cartalith_io::write_atomic`), so a crash or a full disk cannot leave
     /// a half-written save where a good one used to be (`SAVEFILE_COMPAT.md`
     /// §3.2). Until 2026-12-20 this was a plain `std::fs::write` over the

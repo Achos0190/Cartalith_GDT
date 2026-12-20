@@ -15,11 +15,19 @@
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 
-/// The sibling temporary's name: the target's file name plus `.tmp` (the asset library's store sweeps stale `*.tmp` at open).
-fn tmp_path(path: &Path) -> PathBuf {
+/// Makes [`temp_sibling`]'s names differ between two writes in one process (the other half of the name is the process id).
+static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
+
+/// A temporary's path beside `path`: `<path>.<pid>.<n>.tmp`, unique across processes (the pid) and across writes inside one
+/// (a counter), so two writers of one target never share, truncate or delete each other's temporary. Ends in `.tmp` so the asset
+/// library's open-time sweep of stale `*.tmp` still finds a crashed writer's leftover. (The shell's GDScript writer,
+/// `DccSettings.write_text_atomic`, keeps the fixed `<path>.tmp`: it is single-threaded in one process and its load-side
+/// fallback looks for exactly that name.) Also the temporary of the streamed 16K/32K exports (`export_stream`).
+pub fn temp_sibling(path: &Path) -> PathBuf {
     let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
+    tmp.push(format!(".{}.{}.tmp", std::process::id(), TEMP_COUNTER.fetch_add(1, Ordering::Relaxed)));
     PathBuf::from(tmp)
 }
 
@@ -32,7 +40,7 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
 /// `fill` (or from the flush or the rename) removes the temporary and leaves `path` exactly as it was. The tests use this to
 /// fail half way through the bytes.
 pub fn write_atomic_with(path: &Path, fill: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
-    let tmp = tmp_path(path);
+    let tmp = temp_sibling(path);
     let result = (|| {
         let mut f = File::create(&tmp)?;
         fill(&mut f)?;
@@ -94,6 +102,19 @@ mod tests {
         assert_eq!(fs::read(&f).unwrap(), old, "the original must be byte-identical");
         assert_eq!(names(&d), ["world.zip"], "no temporary may be left");
         let _ = fs::remove_dir_all(&d);
+    }
+
+    /// Protects the cross-process safety of the temporary's name: two writes of one target get different temporaries, each
+    /// carrying this process's id and ending in `.tmp`. The old fixed `<path>.tmp` reds on the inequality.
+    #[test]
+    fn temporaries_are_unique_per_write() {
+        let p = Path::new("w.zip");
+        let (a, b) = (temp_sibling(p), temp_sibling(p));
+        assert_ne!(a, b);
+        for t in [&a, &b] {
+            let n = t.to_string_lossy().into_owned();
+            assert!(n.starts_with("w.zip.") && n.ends_with(".tmp") && n.contains(&std::process::id().to_string()), "{n}");
+        }
     }
 
     /// Protects the rename-failure path: a target that cannot be replaced (a directory stands there) errors, the target is

@@ -254,7 +254,10 @@ pub fn export_banded(ctx: &RenderCtx, bf: &BakeFields, rivers: ExportRivers<'_>,
     {
         std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
     }
-    let file = File::create(path).map_err(|e| format!("could not create {}: {e}", path.display()))?;
+    // Streamed into a temporary beside the file and renamed at the end, so a crash or a failure never leaves a truncated image
+    // where a finished one stood (the program outline's finding, 2026-12-20).
+    let tmp = cartalith_io::temp_sibling(path);
+    let file = File::create(&tmp).map_err(|e| format!("could not create {}: {e}", tmp.display()))?;
     // Built once per export and shared by every band (E1's contract).
     let cells = render::build_grade_influence_cells(ctx);
     let bands = plan.bands().map(|band| render::bake_export_band(ctx, bf, rivers, plan, band, &cells, space));
@@ -268,10 +271,12 @@ pub fn export_banded(ctx: &RenderCtx, bf: &BakeFields, rivers: ExportRivers<'_>,
         None => write_bands(&mut out, format, space, plan.w, plan.h, bands),
     }
         .and_then(|()| out.flush().map_err(|e| format!("could not write {}: {e}", path.display())))
-        .and_then(|()| out.get_ref().metadata().map(|m| m.len()).map_err(|e| format!("could not stat {}: {e}", path.display())));
+        .and_then(|()| out.get_ref().metadata().map(|m| m.len()).map_err(|e| format!("could not stat {}: {e}", path.display())))
+        .and_then(|len| out.get_ref().sync_all().map(|()| len).map_err(|e| format!("could not flush {}: {e}", path.display())));
+    drop(out);
+    let result = result.and_then(|len| std::fs::rename(&tmp, path).map(|()| len).map_err(|e| format!("could not replace {}: {e}", path.display())));
     if result.is_err() {
-        drop(out);
-        let _ = std::fs::remove_file(path);
+        let _ = std::fs::remove_file(&tmp);
     }
     result
 }
@@ -288,13 +293,15 @@ pub fn export_banded(ctx: &RenderCtx, bf: &BakeFields, rivers: ExportRivers<'_>,
 ///
 /// **A file is either finished or removed.** [`Self::finish`] returns the
 /// bytes written; a writer error, [`Self::abort`] and a drop without `finish`
-/// all join the writer and delete the partial file — the same rule
+/// all join the writer and delete the partial temporary (the target is only ever replaced by a finished file) — the same rule
 /// [`export_banded`] applies inline, duplicated here because this writer
 /// outlives any one call.
 pub struct BandSink {
     tx: Option<std::sync::mpsc::SyncSender<Vec<u8>>>,
     writer: Option<std::thread::JoinHandle<Result<u64, String>>>,
     path: std::path::PathBuf,
+    /// Where the writer streams: beside `path`, renamed over it by a clean [`Self::finish`], removed otherwise.
+    tmp: std::path::PathBuf,
 }
 
 impl BandSink {
@@ -317,7 +324,8 @@ impl BandSink {
         {
             std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
         }
-        let file = File::create(path).map_err(|e| format!("could not create {}: {e}", path.display()))?;
+        let tmp = cartalith_io::temp_sibling(path);
+        let file = File::create(&tmp).map_err(|e| format!("could not create {}: {e}", tmp.display()))?;
         let (tx, rx) = std::sync::mpsc::sync_channel::<Vec<u8>>(1);
         let shown = path.display().to_string();
         let spawned = std::thread::Builder::new().name("cartalith-export-writer".into()).spawn(move || {
@@ -331,11 +339,12 @@ impl BandSink {
             }
             .and_then(|()| out.flush().map_err(|e| format!("could not write {shown}: {e}")))
                 .and_then(|()| out.get_ref().metadata().map(|m| m.len()).map_err(|e| format!("could not stat {shown}: {e}")))
+                .and_then(|len| out.get_ref().sync_all().map(|()| len).map_err(|e| format!("could not flush {shown}: {e}")))
         });
         match spawned {
-            Ok(writer) => Ok(BandSink { tx: Some(tx), writer: Some(writer), path: path.to_path_buf() }),
+            Ok(writer) => Ok(BandSink { tx: Some(tx), writer: Some(writer), path: path.to_path_buf(), tmp }),
             Err(e) => {
-                let _ = std::fs::remove_file(path);
+                let _ = std::fs::remove_file(&tmp);
                 Err(format!("could not start the export writer: {e}"))
             }
         }
@@ -377,8 +386,10 @@ impl BandSink {
             None => Err("the export writer is already closed".into()),
             Some(h) => h.join().unwrap_or_else(|_| Err("the export writer panicked".into())),
         };
+        // The writer closed its file on return, so the temporary can be renamed over the target (or removed) here.
+        let result = result.and_then(|len| std::fs::rename(&self.tmp, &self.path).map(|()| len).map_err(|e| format!("could not replace {}: {e}", self.path.display())));
         if result.is_err() {
-            let _ = std::fs::remove_file(&self.path);
+            let _ = std::fs::remove_file(&self.tmp);
         }
         result
     }
@@ -393,7 +404,7 @@ impl BandSink {
         if let Some(h) = self.writer.take() {
             let _ = h.join();
         }
-        let _ = std::fs::remove_file(&self.path);
+        let _ = std::fs::remove_file(&self.tmp);
     }
 }
 

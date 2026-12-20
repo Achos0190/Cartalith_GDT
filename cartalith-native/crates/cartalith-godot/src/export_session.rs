@@ -1633,6 +1633,16 @@ mod tests {
 
     // -- property 3: every refusal and every abandonment leaves no file ---
 
+    /// Whether a streaming temporary (`<name>.<pid>.<n>.tmp`, `cartalith_io::temp_sibling`) stands beside `path`: since
+    /// 2026-12-20 a session streams into one and renames it over `path` only when finished.
+    fn has_tmp(path: &std::path::Path) -> bool {
+        let stem = path.file_name().unwrap().to_string_lossy().into_owned();
+        std::fs::read_dir(path.parent().unwrap()).unwrap().filter_map(|e| e.ok()).any(|e| {
+            let n = e.file_name().to_string_lossy().into_owned();
+            n.starts_with(&format!("{stem}.")) && n.ends_with(".tmp")
+        })
+    }
+
     /// Begin a session at `name` over the fixture and complete its first band.
     fn opened(name: &str) -> (ExportSessionCore, ExportBandPlan, std::path::PathBuf) {
         let w = world();
@@ -1640,7 +1650,7 @@ mod tests {
         let path = scratch(name);
         let mut core = ExportSessionCore::default();
         core.begin(snapshot(&w), p, StreamFormat::Png, ColorSpace::Srgb, &path).expect("begin");
-        assert!(path.exists(), "begin opens the file");
+        assert!(has_tmp(&path), "begin opens a temporary beside the file");
         let b = p.bands().next().expect("band 0");
         let accepted = core.submit_tile(0, 0, 0, p.w as i64, b.rows as i64, &vec![0u8; p.w * b.rows * 4]).expect("band 0");
         assert_eq!(accepted, TileAccepted { band_complete: true, next_band: 1 });
@@ -1921,7 +1931,7 @@ mod tests {
         let path = scratch("feed_nobuild");
         let mut core = ExportSessionCore::default();
         core.begin_with(Box::new(|| None), p, StreamFormat::Png, ColorSpace::Srgb, &path).expect("begin");
-        assert!(path.exists(), "begin opens the file");
+        assert!(has_tmp(&path), "begin opens a temporary beside the file");
         let t0 = std::time::Instant::now();
         let e = loop {
             match core.poll() {
@@ -2065,5 +2075,38 @@ mod tests {
         let _ = sink.push(vec![0u8; w * 3]);
         assert!(sink.finish().is_err());
         assert!(!bad.exists());
+    }
+
+    /// Protects the atomic export (the program outline's finding, 2026-12-20): a sink that fails (a short stream) or is aborted
+    /// leaves a finished image already at its path byte-identical and no `.tmp` beside it, while a finished sink replaces it.
+    /// The old `File::create(path)` truncated the finished image the moment the sink opened, so this reds on it.
+    #[test]
+    fn band_sink_failure_leaves_an_existing_file_and_no_temporary() {
+        let (w, h) = (5usize, 4usize);
+        let rows = |n: usize| -> Vec<u8> { (0..w * 3 * n).map(|i| i as u8).collect() };
+        let dir = scratch("sink_atomic_dir");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("map.png");
+        std::fs::write(&path, b"a finished image").unwrap();
+        let leftovers = |p: &std::path::Path| -> usize {
+            std::fs::read_dir(p.parent().unwrap()).unwrap().filter_map(|e| e.ok()).filter(|e| e.file_name().to_string_lossy().ends_with(".tmp")).count()
+        };
+        let mut sink = BandSink::open(&path, StreamFormat::Png, ColorSpace::Srgb, w, h).expect("open");
+        sink.push(rows(3)).expect("push");
+        assert_eq!(std::fs::read(&path).unwrap(), b"a finished image", "opening a sink must not touch the target");
+        assert!(sink.finish().is_err(), "three of four rows is not an image");
+        assert_eq!(std::fs::read(&path).unwrap(), b"a finished image", "a failed export left the original");
+        let mut sink = BandSink::open(&path, StreamFormat::Png, ColorSpace::Srgb, w, h).expect("open");
+        sink.push(rows(2)).expect("push");
+        sink.abort();
+        assert_eq!(std::fs::read(&path).unwrap(), b"a finished image", "an aborted export left the original");
+        assert_eq!(leftovers(&path), 0, "a temporary was left");
+        let mut sink = BandSink::open(&path, StreamFormat::Png, ColorSpace::Srgb, w, h).expect("open");
+        sink.push(rows(4)).expect("push");
+        sink.finish().expect("finish");
+        assert!(std::fs::read(&path).unwrap().starts_with(b"\x89PNG"), "a finished export replaces the file");
+        assert_eq!(leftovers(&path), 0, "a temporary was left");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

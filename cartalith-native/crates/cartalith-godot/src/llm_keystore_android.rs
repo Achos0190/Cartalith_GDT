@@ -490,12 +490,9 @@ mod jvm_side {
         drop(env);
         let dir = path.parent().ok_or(StoreError::Failed("the app storage folder is not known"))?;
         std::fs::create_dir_all(dir).map_err(|_| StoreError::Failed("could not create the key folder"))?;
-        let tmp = path.with_extension("tmp");
-        std::fs::write(&tmp, &encoded).map_err(|_| StoreError::Failed("could not write the encrypted key"))?;
-        std::fs::rename(&tmp, &path).map_err(|_| {
-            let _ = std::fs::remove_file(&tmp);
-            StoreError::Failed("could not write the encrypted key")
-        })
+        // The shared atomic writer: a unique temporary beside the file, `sync_all`, then the rename (the program outline's
+        // finding of 2026-12-20 added the sync this used to lack: a power cut could leave an empty "encrypted key").
+        cartalith_io::write_atomic(&path, &encoded).map_err(|_| StoreError::Failed("could not write the encrypted key"))
     }
 
     /// Read and decrypt; `Ok(None)` when nothing is saved for `account`.

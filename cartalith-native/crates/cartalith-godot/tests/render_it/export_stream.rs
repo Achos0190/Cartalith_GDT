@@ -555,6 +555,33 @@ fn bands_that_do_not_tile_the_image_are_refused() {
     assert!(err.is_err());
 }
 
+/// Protects the atomic export (the program outline's finding, 2026-12-20): an export that cannot replace its target (a directory
+/// stands at the path, so the final rename fails after the whole image streamed into the temporary) is an `Err`, the target is
+/// untouched and no `.tmp` stays beside it. A writer that went straight onto the path would have failed at `File::create`
+/// instead and a half-written file would be the failure mode this guards against: the sibling listing is the check.
+#[test]
+fn export_banded_failure_leaves_the_target_and_no_temporary() {
+    let dir = scratch("atomic_dir");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("map.png")).unwrap();
+    let (field, temp, rain, flow) = fixture(GW, GH);
+    let a = appearance();
+    let ctx = RenderCtx::with_appearance(&field, &temp, &rain, Some(&flow), GW, GH, SEA, false, 55.0, 5.0, a.clone());
+    let plan = ExportBandPlan::with_rows(&a, 64, 45, 16);
+    let err = export_banded(&ctx, &BakeFields::new(&ctx), ExportRivers::default(), &plan, StreamFormat::Png, ColorSpace::Srgb, &dir.join("map.png"));
+    assert!(err.is_err(), "a directory cannot be replaced by a file");
+    assert!(dir.join("map.png").is_dir(), "the target is untouched");
+    let names: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    assert_eq!(names, ["map.png"], "a temporary was left");
+    // A good run replaces a stale file in place and leaves nothing else.
+    let _ = std::fs::remove_dir_all(dir.join("map.png"));
+    std::fs::write(dir.join("map.png"), b"old").unwrap();
+    export_banded(&ctx, &BakeFields::new(&ctx), ExportRivers::default(), &plan, StreamFormat::Png, ColorSpace::Srgb, &dir.join("map.png")).unwrap();
+    assert!(std::fs::read(dir.join("map.png")).unwrap().starts_with(b"\x89PNG"));
+    assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Protects: nothing by assertion -- an `#[ignore]`d manual harness that streams one large export and prints the plan so a host-measured peak memory can be read against it.
 ///
 /// **The peak-memory harness, not a test.** Streams one large export of a

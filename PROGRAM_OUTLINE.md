@@ -551,11 +551,12 @@ open from `menus.gd::ID_PREF_ASSISTANT`. Consent, gate order, retry and profiles
   - **`entities/town_layouts.json`** (`SLOT_TOWN_LAYOUTS`, TL-2, Ruling GZ): the frozen towns, written only when a town is
     frozen (`town_layout_bridge::save_text` returns `None` otherwise), so older archives stay byte-identical.
   - **Write safety.** The archive is built whole in memory (`project::write_project` into a `Vec<u8>`) and then written
-    once with `std::fs::write`; the shell also checks free space first (`app.gd::_save_blocked_by_space`). An error
-    during serialisation leaves the existing file alone. **A plain `std::fs::write` is not a temp-file-and-rename**, so
-    the "existing file untouched" claim in the doc comments holds for every failure *before* the write, not for one in the
-    middle of it: that reading is mine, and I did not test a failed write (**UNVERIFIED**). On `Ok` the ledger's committed
-    boundary moves (`mark_saved_now`).
+    through `cartalith_io::write_atomic` (a unique sibling `<path>.<pid>.<n>.tmp`, `sync_all`, then `rename` over the
+    target; the temporary is removed on any failure), so a crash or a full disk leaves the old save or the whole new one,
+    never half; the shell also checks free space first (`app.gd::_save_blocked_by_space`). This replaced a plain
+    `std::fs::write` on 2026-12-20 (the finding this outline first made; it was not a temp-and-rename, so the old "existing
+    file untouched" claim held only for failures before the write). The streamed 16K/32K exports use the same
+    temporary-and-rename (`export_stream.rs`). On `Ok` the ledger's committed boundary moves (`mark_saved_now`).
   - **Open.** `project_open(path)` reads both layouts, calls `load_save` first, then rebuilds the full `WorldState` when
     the archive carries the substrate and restores each document; it returns `{ok, documents, layout, warnings,
     restored, ...}`. A tree archive's Zstandard raster entries cannot be read by Godot's `ZIPReader`, so the gallery
