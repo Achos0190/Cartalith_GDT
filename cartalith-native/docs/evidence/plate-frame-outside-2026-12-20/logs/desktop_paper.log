@@ -1,0 +1,109 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 50032f17b26f
+ERROR: Couldn't open directory at path "C:/cw/bord_run/appdata/Godot/app_userdata/bord_probe_copy/Worlds".
+   GDScript backtrace (most recent call first):
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.5 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.5 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +1.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.3 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 238 built in 0.02 s (drawn river index 0.00 s, town water 0.00 s, origins 0.02 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 749 ms on the main thread
+
+== 1. the frame exists, outside the map ==
+  PASS  plate_margin_cells() > 0 under the default look (10)
+  PASS  plate_frame_images() is four strips sized [(404, 10), (404, 10), (10, 288), (10, 288)] ([(404, 10), (404, 10), (10, 288), (10, 288)])
+
+== 2. fit shows the frame ==
+  reset side top: 58 frame samples, 100 % with the rule darker than the paper
+  reset side bottom: 58 frame samples, 100 % with the rule darker than the paper
+  reset side left: 0 frame samples, 0 % with the rule darker than the paper
+  reset side right: 0 frame samples, 0 % with the rule darker than the paper
+  PASS  after reset_view() the frame's rule shows on two opposite sides (the tight axis): [0, 1]
+
+== 3. the map's edge is terrain, not paper ==
+  FAIL  the map's outer 10 cells are terrain: 61 % of 352 edge-band samples are the frame's paper (bar 30 %)
+
+== 4. border 0 is the same map ==
+  PASS  with border 0 every sampled framebuffer pixel over the map is unchanged (0 of 183051 differ)
+  PASS  control: with border 0 the frame's pixels outside the map do change (12133 differ)
+
+== 2b. zoomed to contain, the whole plate shows ==
+  zoomed out side top: 61 frame samples, 100 % with the rule darker than the paper
+  zoomed out side bottom: 64 frame samples, 100 % with the rule darker than the paper
+  zoomed out side left: 64 frame samples, 98 % with the rule darker than the paper
+  zoomed out side right: 64 frame samples, 100 % with the rule darker than the paper
+  PASS  zoomed to contain the plate, the frame's rule shows on all four sides: [0, 1, 2, 3]
+
+== 5. the edge town ==
+  PASS  a settlement stands at (8, 49) (#0)
+  town #0 Sevjuniana (capital) at local (21.02861, 183.2109); pick { "s": 0, "l": -1, "i": -1, "p": -1 }
+  PASS  town #0's marker point lies inside the map's interior
+  PASS  town #0's pin is the hit target at its point
+[WARN cartalith-gen] town tid 1 took 3.62 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 3.60 s)
+  PASS  a real click on town #0 fires settlement_selected for it ([0])
+[WARN cartalith-gen] town tid 1 took 3.82 s in a batch of 2 (overrides 0.00 s, context 0.02 s, callback 3.81 s)
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+  PASS  zoomed in (15 steps), town #0's plan is drawn (draw list [0])
+
+== 6. exports grow by the margin ==
+  framed { "ok": true, "path": "C:/cw/bord_scratch/probe/desktop_paper/export_framed.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3574904, "bands": 1, "ms": 545.4538 }; border 0 { "ok": true, "path": "C:/cw/bord_scratch/probe/desktop_paper/export_border0.png", "width": 2048, "height": 1536, "margin_px": 0, "format": "png", "color_space": "sRGB", "bytes": 3374052, "bands": 1, "ms": 581.3488 }; monolithic { "ok": true, "path": "C:/cw/bord_scratch/probe/desktop_paper/export_mono_framed.png", "width": 2048, "height": 1536, "margin_px": 53, "color_space": "sRGB", "files": ["C:/cw/bord_scratch/probe/desktop_paper/export_mono_framed.png"], "bytes": 3575034, "ms": 592.0232 }
+  PASS  export_image under the default look reports margin_px > 0 (53)
+  PASS  the framed export is the map plus the margin on each side ((2154, 1642), map 2048x1536)
+  PASS  with border_width_frac 0 the export is the map alone ((2048, 1536), margin 0)
+  PASS  the framed export's map region is the border-0 export byte for byte (0 of 9437184 bytes differ)
+  PASS  export_raster_png writes the same padded size ((2154, 1642), margin 53)
+  settled grabs that ran out of tries: 0
+RESULT: FAIL (1 failed) checks=17

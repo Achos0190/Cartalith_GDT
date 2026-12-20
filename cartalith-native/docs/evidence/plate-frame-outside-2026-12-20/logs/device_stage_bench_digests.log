@@ -1,0 +1,12 @@
+new 483920: CONFIG gw=384 gh=246 seed=483920 use_gpu=false reps=1 warm=0 rayon_threads=16 available_parallelism=Some(16)
+new 483920: DIGEST terrain=f154c50766454a68 civ=789f61a58d524ef1 settlements=31 ways=59 gpu_stages_used=[]
+new 12345: CONFIG gw=384 gh=246 seed=12345 use_gpu=false reps=1 warm=0 rayon_threads=16 available_parallelism=Some(16)
+new 12345: DIGEST terrain=65f3f9f88a9d3ff3 civ=58c44d994a98436b settlements=32 ways=50 gpu_stages_used=[]
+new 777: CONFIG gw=384 gh=246 seed=777 use_gpu=false reps=1 warm=0 rayon_threads=16 available_parallelism=Some(16)
+new 777: DIGEST terrain=eea4abfb53315ab2 civ=a4df8e1e3c75a5a6 settlements=33 ways=47 gpu_stages_used=[]
+base 483920: CONFIG gw=384 gh=246 seed=483920 use_gpu=false reps=1 warm=0 rayon_threads=16 available_parallelism=Some(16)
+base 483920: DIGEST terrain=f154c50766454a68 civ=789f61a58d524ef1 settlements=31 ways=59 gpu_stages_used=[]
+base 12345: CONFIG gw=384 gh=246 seed=12345 use_gpu=false reps=1 warm=0 rayon_threads=16 available_parallelism=Some(16)
+base 12345: DIGEST terrain=65f3f9f88a9d3ff3 civ=58c44d994a98436b settlements=32 ways=50 gpu_stages_used=[]
+base 777: CONFIG gw=384 gh=246 seed=777 use_gpu=false reps=1 warm=0 rayon_threads=16 available_parallelism=Some(16)
+base 777: DIGEST terrain=eea4abfb53315ab2 civ=a4df8e1e3c75a5a6 settlements=33 ways=47 gpu_stages_used=[]

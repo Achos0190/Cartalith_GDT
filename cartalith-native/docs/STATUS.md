@@ -1224,6 +1224,20 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### Ruling LA (a): the plate frame outside the world (2026-12-20)
+
+The plate frame is drawn **outside** the world and covers no cell (owner, Ruling LA (a)). Every in-map render is now the
+border-0 path (`render.rs`: `apply_border`, `border_cover`, `border_cover_f` and their fades removed); the frame is
+`render::plate_frame_rect`, drawn by `viewport_host.gd`'s `_frame_layer` as four strips around the map
+(`WorldGen.plate_frame_images`, `get_plate_margin_cells`) and written around an export's map by `render::PlateFrame`
+(streamed, session and monolithic), so an export is the map plus `margin_px` on each side (53 at 2 048 wide) and its map
+pixels equal the border-0 export's. `MapOverlay._interior_rect` is the whole map (no inset, no clip); reset covers the
+plate; the print sheet's scale is measured across the map. Seed 483920's town #0 at (8, 49) has its pin, click and plan
+on desktop and the phone form (`_plateframe_probe.gd`, mutants `cover` and `paper` red; `_rivertown_probe.gd`'s
+`_under_frame` is now a check). Default-look render goldens re-baselined, old values at each pin; `js_reference` and every
+border-0 column unmoved; world digests identical on three seeds. Unmasked tile-edge differences are filed in
+`OUTSTANDING_WORK.md`. Evidence: `cartalith-native/docs/evidence/plate-frame-outside-2026-12-20/`.
+
 ### Straight-shore wall (2026-12-20)
 
 **Not in the code at present (2026-12-20, Ruling LA (g)):** the wall code was restored to its pre-wall state by `c2ee1561` after rounds 1-3 failed verification (round 3: a wall under a row of houses on 483920 #7); the text below describes the reverted rounds. *Round 4 (below) re-applies rounds 1-4 on top of that restore, `URBAN_RULES_VERSION` 30, awaiting verification.*
@@ -5381,6 +5395,9 @@ nudge (`generate`, `ring`) moving the market off a wet box centre, with `Town::p
 layout's corner is at the box centre. Also fixed in the probe: the phone-form City Viewer crop was in logical px (a header
 patch, 32 to 65 colours on full plans); it is scaled, the phone colour bar is 50, and `--mutate phonecrop` fails the new crop
 width check.
+
+**2026-12-20, the owner question answered: Ruling LA (a).** The frame is drawn outside the world, so no town stands under
+it; see "Ruling LA (a): the plate frame outside the world".
 
 ### Town boxes after a single regenerate; rules revert keeps the stage status (2026-11-29)
 
