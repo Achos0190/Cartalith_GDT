@@ -776,6 +776,7 @@ func _ready() -> void:
 	_ok(int(est0.get("margin_px", -1)) == 0 and int(est0.get("pixels", 0)) == w * h and int(est.get("file_bytes", 0)) > int(est0.get("file_bytes", 0)), "with border 0 the estimate is the map alone, and the framed file is priced larger (%d > %d bytes)" % [int(est.get("file_bytes", 0)), int(est0.get("file_bytes", 0))])
 	_ok(bool(r2.get("ok", false)) and int(r2.get("margin_px", -1)) == big and i2 != null and i2.get_size() == Vector2i(w + 2 * big, h + 2 * big), "export_raster_png writes the same padded size (%s, margin %d)" % [i2.get_size() if i2 else "none", int(r2.get("margin_px", -1))])
 	await _check_export_labels()
+	_check_symbol_cap()
 	_finish()
 
 ## Check 9. Plate frame follow-ups, edge-name slide item 1 (verifier 2026-12-20): `_plate_cells` was copied into the export
@@ -840,6 +841,66 @@ func _check_export_labels() -> void:
 	_ok(would >= 1, "control: handed the live plate margin, the export-sized copy slides >= 1 label (%d)" % would)
 	for cp in copies:
 		cp.free()
+
+## Check 11. Ruling LA (al) (owner, 2026-12-20): an export past 8K keeps 8K's symbol size. For exports of 2048, 4096, 8192,
+## 16384 and 32768 px (the shell's `ExportOverlay.layout` + `symbol_gain` + `prepare_export`, as `setup` runs them) it reads,
+## on the copy, a zoom label's and a fixed label's box size, settlement pin head radii (tiers 4 and 9) and the way-stroke scale. Bars: (a) at 16K and 32K each
+## equals the 8K value (label box +-1 px, head radius +-1 px, way scale +-1 %); (b) at 2048 and 4096 the gain is the old
+## uncapped `size.x / live_w` of the layout (an export under 8K is unchanged) and 8K's gain is the same formula; (c) control:
+## 8K's label and head are larger than 2048's, so a cap that flattened everything would fail. The mutant (the source's
+## `SYMBOL_CAP_EXPORT_W` raised) reds (a) alone. Copies are never put in the tree, as in check 9.
+func _check_symbol_cap() -> void:
+	print("\n== 11. exports past 8K keep 8K's symbol size ==")
+	var ov: Control = _app.viewport.overlay
+	var live_w: float = ov.displayed_rect().size.x
+	var gw: int = int(ov._gw)
+	var gh: int = int(ov._gh)
+	## One label of each size mode: "zoom" labels grow with the rect (`_sym_w`), "fixed" ones with the gain.
+	var lb_ref := {}
+	var lb_fixed := {}
+	for lb: Dictionary in ov._labels:
+		if String(lb.get("text", "")).is_empty() or ov._label_hidden(lb) or lb.has(ov.LIVE_CULL_KEY) or lb.has(ov.LIVE_LINE_KEY):
+			continue
+		if lb["size_mode"] == "fixed":
+			if lb_fixed.is_empty():
+				lb_fixed = lb
+		elif lb_ref.is_empty():
+			lb_ref = lb
+	_ok(not lb_ref.is_empty() and not lb_fixed.is_empty(), "control: a zoom label and a fixed label to measure")
+	var res := {}
+	for w: int in [2048, 4096, 8192, 16384, 32768]:
+		var h := int(round(float(w) * float(gh) / float(gw)))
+		var lay := ExportOverlay.layout(w, h, gw, gh)
+		var gain := ExportOverlay.symbol_gain(lay, live_w)
+		var cp: Control = ov.get_script().new()
+		cp.copy_state_from(ov)
+		cp.size = lay["size"]
+		cp.prepare_export(gain, {"labels": true}, ExportOverlay.symbol_cap_w(lay))
+		var rect: Rect2 = cp.displayed_rect()
+		var box: Rect2 = cp._label_local_box(lb_ref, rect) if not lb_ref.is_empty() else Rect2()
+		var fbox: Rect2 = cp._label_local_box(lb_fixed, rect) if not lb_fixed.is_empty() else Rect2()
+		res[w] = {"gain": gain, "box": box.size, "fbox": fbox.size, "head": cp._pin_head_r(4.0, rect), "head9": cp._pin_head_r(9.0, rect), "way": float(cp._way_scale), "uncapped": (lay["size"] as Vector2).x / live_w}
+		if w <= 8192:
+			## An export at or under 8K is unchanged: the same copy with NO cap (what it was before LA (al)) measures the same.
+			var cp0: Control = ov.get_script().new()
+			cp0.copy_state_from(ov)
+			cp0.size = lay["size"]
+			cp0.prepare_export(gain, {"labels": true})
+			var r0: Rect2 = cp0.displayed_rect()
+			_ok(cp0._label_local_box(lb_ref, r0).size == box.size and cp0._label_local_box(lb_fixed, r0).size == fbox.size and cp0._pin_head_r(4.0, r0) == res[w]["head"] and cp0._pin_head_r(9.0, r0) == res[w]["head9"], "%d px: boxes and heads are bit-identical to the uncapped copy's" % w)
+			cp0.free()
+		print("  %5d px: gain %.3f (uncapped %.3f), zoom label box %s, fixed label box %s, head r %.2f / tier-9 %.2f, way scale %.3f" % [w, gain, res[w]["uncapped"], box.size, fbox.size, res[w]["head"], res[w]["head9"], res[w]["way"]])
+		cp.free()
+	for w: int in [2048, 4096, 8192]:
+		_ok(is_equal_approx(float(res[w]["gain"]), float(res[w]["uncapped"])), "%d px: the gain is the layout's own size.x / live width, unchanged (%.4f vs %.4f)" % [w, res[w]["gain"], res[w]["uncapped"]])
+	var b: Dictionary = res[8192]
+	_ok((b["box"] as Vector2).x > (res[2048]["box"] as Vector2).x and float(b["head"]) > float(res[2048]["head"]), "control: 8K's label and pin head are larger than 2048's")
+	for w: int in [16384, 32768]:
+		var r: Dictionary = res[w]
+		_ok(absf((r["box"] as Vector2).x - (b["box"] as Vector2).x) <= 1.0 and absf((r["box"] as Vector2).y - (b["box"] as Vector2).y) <= 1.0, "%d px: the label box %s equals 8K's %s (+-1 px)" % [w, r["box"], b["box"]])
+		_ok(absf((r["fbox"] as Vector2).x - (b["fbox"] as Vector2).x) <= 1.0 and absf((r["fbox"] as Vector2).y - (b["fbox"] as Vector2).y) <= 1.0, "%d px: the fixed label box %s equals 8K's %s (+-1 px)" % [w, r["fbox"], b["fbox"]])
+		_ok(absf(float(r["head"]) - float(b["head"])) <= 1.0 and absf(float(r["head9"]) - float(b["head9"])) <= 1.0, "%d px: the pin head radii %.2f / %.2f equal 8K's %.2f / %.2f (+-1 px)" % [w, r["head"], r["head9"], b["head"], b["head9"]])
+		_ok(absf(float(r["way"]) / float(b["way"]) - 1.0) <= 0.01, "%d px: the way-stroke scale %.3f equals 8K's %.3f" % [w, r["way"], b["way"]])
 
 func _finish() -> void:
 	print("  settled grabs that ran out of tries: %d" % _unsettled)

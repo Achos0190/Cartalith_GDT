@@ -28,7 +28,7 @@ extends Node
 ## urban-layout culler reads around (same point).
 ##
 ## **Uniform magnification** (owner, 2026-09-23, §5 point 4): the copy is the
-## live overlay's fit view (camera zoom 1) at `symbol_gain()` times its size;
+## live overlay's fit view (camera zoom 1) at `symbol_gain()` times its size (held at 8K's value past 8K, Ruling LA (al));
 ## `map_overlay.gd::prepare_export` carries the gain into every size the live
 ## overlay holds constant in screen pixels.
 ##
@@ -144,12 +144,32 @@ static func layout(export_w: int, export_h: int, gw: int, gh: int) -> Dictionary
 static func texture_to_export(u: Vector2, lay: Dictionary) -> Vector2:
 	return (u - Vector2(0.5, 0.5)) * (lay["q"] as Vector2)
 
-## Uniform magnification: the export rect's width over the live overlay's
-## displayed rect width. `0.0` when the live overlay has no rect yet.
+## The widest export whose symbols still grow with the image (Ruling LA (al), owner 2026-12-20, after the all-layers 32K
+## export: "No labels should be smaller. I believe the same size as at 8k would be okay"). Past it the symbols stay at
+## the pixel size an 8 192 px export of the same grid gives them, so a 16K or 32K export shows more map around the same
+## names, pins, icons and marks. Two quantities carry it, both from `symbol_cap_w`: the gain (`symbol_gain`, what the live
+## overlay holds constant in screen pixels) and the overlay's own `_sym_w_cap` (what grows with the rect's width: the tier
+## pin size and the "zoom" labels, `map_overlay.gd::_sym_w`). Strokes (`_way_scale`) take the gain, so they are capped
+## with the rest: at 8K they are already ~8x their screen width, so a capped stroke at 32K stays several pixels wide and
+## cannot vanish (a judgement, in the commit message; no stroke keeps scaling).
+const SYMBOL_CAP_EXPORT_W := 8192
+
+## The rect width (`layout`'s `size.x`) an export of `SYMBOL_CAP_EXPORT_W` px gets on this layout's grid: `gw * 8191 /
+## (gw - 1)`, with `gw` recovered from the layout (`size.x = gw * q.x`).
+static func symbol_cap_w(lay: Dictionary) -> float:
+	var gw := (lay["size"] as Vector2).x / (lay["q"] as Vector2).x
+	return gw * float(SYMBOL_CAP_EXPORT_W - 1) / (gw - 1.0)
+
+## Uniform magnification: the export rect's width over the live overlay's displayed rect width, held at the 8 192 px
+## export's value past 8K (`SYMBOL_CAP_EXPORT_W`). An export at or under 8K is unchanged: below the cap the rect's own
+## width is used as it was (the tolerance only keeps 8 192 itself from taking a rounding step). `0.0` when the live
+## overlay has no rect yet.
 static func symbol_gain(lay: Dictionary, live_rect_w: float) -> float:
 	if lay.is_empty() or live_rect_w <= 0.0:
 		return 0.0
-	return (lay["size"] as Vector2).x / live_rect_w
+	var w := (lay["size"] as Vector2).x
+	var cap := symbol_cap_w(lay)
+	return (w if w <= cap * (1.0 + 1e-9) else cap) / live_rect_w
 
 ## `export_options.rs`'s `content` dictionary as `map_overlay.gd::prepare_export`
 ## reads it. The one translation: `settlements: true` with no tier means towns,
@@ -217,7 +237,8 @@ func setup(live: Control, export_w: int, export_h: int, content: Dictionary, bor
 				_borders.append(t)
 	overlay = OVERLAY_SCRIPT.new()
 	overlay.copy_state_from(live)
-	overlay.prepare_export(gain, overlay_content(content))
+	## The print sheet's own gain (`symbol_gain_override`) keeps its physical-size law and is not capped.
+	overlay.prepare_export(gain, overlay_content(content), 0.0 if symbol_gain_override > 0.0 else symbol_cap_w(lay))
 	overlay.position = Vector2.ZERO
 	overlay.size = lay["size"]
 	_clip_px = clip_pixels(overlay.export_clip_rect(), lay, export_w, export_h)

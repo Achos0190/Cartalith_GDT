@@ -5981,7 +5981,7 @@ func _settlement_hidden(s: Dictionary) -> bool:
 ## the same "drawn size is picked size" invariant this function already
 ## keeps for the full pin.
 func _settlement_pin_radius(kind: String, rect: Rect2) -> float:
-	var sc: float = (rect.size.x / PIN_SCALE_REF_PX) * _civ_zoom_k()
+	var sc: float = (_sym_w(rect) / PIN_SCALE_REF_PX) * _civ_zoom_k()
 	if _settlement_below_lod(kind):
 		return LOD_DOT_RADIUS_SC * sc
 	var klass: Dictionary = SETTLEMENT_CLASS.get(kind, SETTLEMENT_CLASS["town"])
@@ -6024,7 +6024,7 @@ func _settlement_head_r(kind: String, rect: Rect2) -> float:
 ## by `SETTLE_PIN_RANK_GROW` per tier above 4 (capped at the metropolis tier), whichever is larger. An export has no camera and takes
 ## the tier size floored at the magnified floor. Never reads generation data.
 func _pin_head_r(size_units: float, rect: Rect2, floored: bool = true) -> float:
-	var sc: float = (rect.size.x / PIN_SCALE_REF_PX) * _civ_zoom_k()
+	var sc: float = (_sym_w(rect) / PIN_SCALE_REF_PX) * _civ_zoom_k()
 	var r := size_units * sc
 	if not floored:
 		return r
@@ -7515,7 +7515,7 @@ func _settlement_plan_begin(rect: Rect2, revealed: Array) -> Dictionary:
 	## the loop already reuses `sc` for the glyph and label sizing below it
 	## too, exactly like the reference's own `sc` feeds icon, way and label
 	## sizing from one shared value (reference line 15165).
-	var sc: float = (rect.size.x / PIN_SCALE_REF_PX) * _civ_zoom_k()
+	var sc: float = (_sym_w(rect) / PIN_SCALE_REF_PX) * _civ_zoom_k()
 	## Local px -> screen px for this draw's text. See `_crisp_begin()`.
 	var k := maxf(_camera_zoom, 0.001)
 	var font := get_theme_default_font()
@@ -7707,7 +7707,7 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 func _draw_settlements_chunk(rect: Rect2, interior: Rect2, plan: Array, idx: int, count: int) -> void:
 	if not _show_settlements:
 		return
-	var sc: float = (rect.size.x / PIN_SCALE_REF_PX) * _civ_zoom_k()
+	var sc: float = (_sym_w(rect) / PIN_SCALE_REF_PX) * _civ_zoom_k()
 	var k := maxf(_camera_zoom, 0.001)
 	var font := get_theme_default_font()
 	var n := plan.size()
@@ -9529,7 +9529,7 @@ func _label_font_px(lb: Dictionary, rect: Rect2) -> int:
 	if lb["size_mode"] == "fixed":
 		px = size * _sym_gain * form
 	else:
-		px = size * (rect.size.x / float(_gw)) / LABEL_ZOOM_BASE_PX_PER_CELL * form
+		px = size * (_sym_w(rect) / float(_gw)) / LABEL_ZOOM_BASE_PX_PER_CELL * form
 	return int(clampf(px, LABEL_FONT_PX_MIN * _sym_gain * form, LABEL_FONT_PX_MAX * _sym_gain * form))
 
 
@@ -12188,16 +12188,26 @@ func _draw_urban_layouts(rect: Rect2) -> void:
 # `EXPORT_SCOPE.md` §5 point 4):** symbols keep their proportion to the map, as
 # on a poster. The copy is laid out at the export's own pixel size, so the pins
 # (sized from `rect.size.x / PIN_SCALE_REF_PX`), "zoom" labels and town plans
-# already grow with it; what the live overlay sizes in constant screen pixels --
+# already grow with it (up to the 8K export's rect, `_sym_w`, Ruling LA (al)); what the live overlay sizes in constant screen pixels --
 # ways (`_way_scale`), "fixed" labels and the label clamps, icons and landmark
 # rings -- is multiplied by `_sym_gain`, the export rect's width over the live
-# rect's. The export is the live overlay's FIT view (camera zoom 1) magnified.
+# rect's (past 8K, the 8K export's: Ruling LA (al)). The export is the live overlay's FIT view (camera zoom 1) magnified.
 
 ## E4's uniform-magnification factor: the export rect's width over the live
 ## overlay's displayed rect width (`prepare_export`). Multiplies every size the
 ## live overlay holds constant in screen pixels. `1.0` on the live overlay,
 ## where each product it enters is exact.
 var _sym_gain := 1.0
+## Ruling LA (al): the widest rect (local px) the symbols that grow with the rect read (`_sym_w`); `0.0` = no cap, the
+## live overlay and every export at or under 8K. `ExportOverlay.symbol_cap_w` supplies it, `prepare_export` stores it.
+var _sym_w_cap := 0.0
+
+## The rect width every symbol that grows with the map reads instead of `rect.size.x`: the tier pin size
+## (`rect.size.x / PIN_SCALE_REF_PX`) and the "zoom" labels (`_label_font_px`). Equals `rect.size.x` with no cap, so the
+## live map and an export at or under 8K are unchanged to the bit; past 8K it stops at the 8K export's width (Ruling LA
+## (al)), so a 32K export draws them at 8K's pixel size. Must never be given a rect that is not the displayed one.
+func _sym_w(rect: Rect2) -> float:
+	return rect.size.x if _sym_w_cap <= 0.0 else minf(rect.size.x, _sym_w_cap)
 ## True only on an export copy (`prepare_export`). Replaces the zoom-based
 ## settlement LOD with the export's tier (`_settlement_below_lod`,
 ## `_settlement_hidden`); a flat image has no zoom to gate on.
@@ -12226,7 +12236,7 @@ const EXPORT_STATE_SKIP := [
 	"_sea_boxes", "_sea_boxes_src", "_warm_key", "_warm_queue", "_visible_local",
 	"_river_material", "_urban_pending", "_urban_revealed", "_urban_draw_list",
 	"_jl_memo", "_jl_memo_key",
-	"_sym_gain", "_export_mode", "_export_show_addons",
+	"_sym_gain", "_sym_w_cap", "_export_mode", "_export_show_addons",
 	## The plate margin: the live overlay's scissor and edge-name slide (`_plate_clip_rect`, `_into_plate`). An export
 	## image's edge is its own plate and Rust writes the frame around it, so a copied margin would slide names toward a
 	## plate outside the image (2 labels at 2048x1536, 201 905 -> 206 451 px of ink). Left at 0, a copy slides nothing.
@@ -12270,6 +12280,9 @@ func copy_state_from(live: Control) -> void:
 ## (the national and province lines) and `coast` (Ruling HV's coastline). A
 ## missing key is `false`.
 ##
+## `sym_w_cap` (Ruling LA (al)): the widest rect `_sym_w` lets the rect-driven symbols read (`ExportOverlay.symbol_cap_w`, the
+## 8 192 px export's rect); `0.0` for none. The caller passes the same cap it derived `gain` from.
+##
 ## Always cleared, whatever `content` says, because none of it is the map: the
 ## hover and sample pins, the selection, the river trace and catchment, the
 ## debug and deep-zoom switches, the timeline's ghosts and highlights, journey
@@ -12277,8 +12290,9 @@ func copy_state_from(live: Control) -> void:
 ## source is dropped too: an export's rivers are the vector line the terrain
 ## band paints (`export_session.rs`, RV-5; Ruling AZ), so the overlay must not
 ## draw them a second time.
-func prepare_export(gain: float, content: Dictionary) -> void:
+func prepare_export(gain: float, content: Dictionary, sym_w_cap: float = 0.0) -> void:
 	_export_mode = true
+	_sym_w_cap = sym_w_cap   ## Ruling LA (al): 0 = uncapped (the print sheet, and the default for a caller that does not say)
 	## Ruling JK item 2: the selection glow is the user's, not the map's.
 	_sel_label_keys = PackedStringArray()
 	_sel_label_rows = {}

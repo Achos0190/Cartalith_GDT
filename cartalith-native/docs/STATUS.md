@@ -793,6 +793,15 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   one), tile sets (XYZ, TMS, WMTS) and GeoJSON; the export no longer stalls when the window is not presented; GeoJSON
   import creates an unknown faction (Ruling V); the Data manager is one window for import, export and validation
   (`data_manager_window.gd`).
+- **Exports past 8K keep 8K's symbol size (Ruling LA (al), 2026-12-20).** `ExportOverlay.symbol_gain` stops at the gain an
+  8 192 px export of the same grid gets (`SYMBOL_CAP_EXPORT_W`, `symbol_cap_w`), and `MapOverlay._sym_w` (set by
+  `prepare_export`'s `sym_w_cap`) holds the rect width the tier pin size and the "zoom" labels read to the same 8K rect;
+  so at 16K and 32K labels, pins, icons, marks and **every stroke** (roads and ways take the gain, `_way_scale`) draw at 8K's
+  pixel size (strokes are capped with the rest: at 8K they are ~8x the screen width, so they stay several px wide and cannot
+  vanish). Exports at or under 8K are bit-identical (`_plateframe_probe.gd` check 11: boxes and heads equal the uncapped copy's;
+  16K/32K equal 8K's within 1 px; mutants `SYMBOL_CAP_EXPORT_W` raised and `_sym_w` uncapped each red). The print sheet keeps its
+  own physical-size gain (`symbol_gain_override`, no cap). Real File > Export path, 3 200 km 4242 all layers: the capital pin
+  ring is 270 px at 8K and 273 px at 32K, names and the province name the same size. The size estimate does not read the gain.
 - **Print sheet (PDF), step one (Ruling JV, 2026-12-08):** `File ▸ Export ▸ Print sheet (PDF)…`, one page (A4, A3, A2,
   Letter) with the map, title, date, scale, scale bar and biome legend, on the `pdf-writer` crate (`print_sheet.rs`);
   "Ruling JV: the print sheet (PDF), step one" below. A vector sheet and SVG are open.
