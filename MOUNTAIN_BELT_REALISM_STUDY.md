@@ -973,7 +973,7 @@ by 0.10 in value (`ARC_WARP_KM`, `ARC_ISLE_JITTER`, both from the edge noise's t
 (volcano centres about 50 km apart) and the band (0.56, 0.76): islands are ragged teardrops and hooks in chains (islands of 8 km^2 or
 more per 100 km of arc, mean 2.6 to 3.8 over 13 worlds; land per km of arc 3.7-8.9; seed 2 loses its SW chain). B13a is within 0.005 on the
 app's own 1 024 x 656 world (seed 2 +0.0064 to +0.0031) and on every harness and held-out world but 800 km seed 8 (-0.0075, its baseline's
-bin, not the arcs'); B13b as before (the app world's -15.0 % and -23.0 % on seeds 2 and 7 are CB-4's front tier). 3 200 km, the planet and
+bin, not the arcs'); B13b as before (the app world's -15.0 % and -23.0 % on seeds 2 and 7 are CB-4's, plus up to about 20 points from the earlier arc commits on some seeds, per the 2026-12-20 verifier: app-flag seed 8 -5.1 % to +15.5 %, seed 1 +15.6 % to +20.3 % against the pre-arc CB-4 tree). 3 200 km, the planet and
 the switch-off digests unchanged. Three tests that could not fail were fixed: the late breach now reads the enclosed sea itself (4 079
 deep cells, 530 without the rule), the stamp call is read through `BeltEnvelope::arc_stamps`, and the crest test uses a strip of one cell
 over 40 seeds (a 20 km strip can sprout under the edge noise, by design).

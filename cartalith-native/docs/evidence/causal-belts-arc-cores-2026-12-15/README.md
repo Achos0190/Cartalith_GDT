@@ -420,7 +420,7 @@ All 45 mutants in `tools/mutants.py` run, one at a time, each **KILLED** (`harne
 `an_islands_ends_are_ragged_not_cliffs`), `jitter_dropped`, `warp_y_is_x`, `warp_not_read`, `jitter_not_read`, `warp_doubled`, `warp_noise_constant` (all
 `the_island_warp_and_jitter_are_bounded_pure_and_read`), `engine_stamp_call_front_false` and `..._true` (the call itself, `the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only`),
 `engine_late_breach_deep_sea_dropped` (finding 1's named mutant, `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach`), `isle_band_first_build` (a band of (0.35, 0.60) on the same test's B13a).
-`isle_km_long`'s literal was updated (30.0 to 24.0). Known limit: no single constant reds the enclosed-sea read alone; a wide `ARC_ISLE_BAND` is caught by its B13a leg.
+`isle_km_long`'s literal was updated (30.0 to 24.0). Correction (2026-12-20 verifier): `engine_late_breach_deep_sea_dropped` reds the enclosed-sea read alone too (530 cells against the 2 000 bound, with the B13a leg disabled in a scratch copy); a wide `ARC_ISLE_BAND` is caught by the B13a leg.
 The ragged-end test does not catch the jitter alone (9 of 1 080 cliffs against 6 of 1 100); `the_island_warp_and_jitter_are_bounded_pure_and_read` does.
 
 ### 10.5a `par_test.py`
@@ -450,5 +450,5 @@ The ragged-end test does not catch the jitter alone (9 of 1 080 cliffs against 6
 ### 10.8 Left
 
 Seed 2's SW chain; the arc-centred x4/x16 renderer frames; seed 8's B13a (-0.0075, a baseline 0.0118 over the archetype) and seeds 8-10's B13b (CB-4's plains); the
-app-flag world's B13b (-15.0 % seed 2, -23.0 % seed 7: CB-4's front tier). No flank slope was measured. The sources of the arc land per km (Kurils, Lesser Antilles) are
+app-flag world's B13b (-15.0 % seed 2, -23.0 % seed 7: CB-4's, plus up to about 20 points from the earlier arc commits on some seeds; verifier 2026-12-20). No flank slope was measured. The sources of the arc land per km (Kurils, Lesser Antilles) are
 still recalled, not cited.
