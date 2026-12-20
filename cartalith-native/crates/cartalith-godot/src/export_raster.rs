@@ -192,54 +192,62 @@ const PEAK_BYTES_PER_PIXEL: u64 = 3 + 4 + 16;
 const HEIGHTMAP_PEAK_BYTES_PER_PIXEL: u64 = 2 + 2;
 
 /// Ruling 26's *"we should just inform the user of the expected file size"*,
-/// as a two-constant power law fitted to **measured exports of this renderer**
-/// rather than to a textbook PNG figure — which the ruling explicitly warns
-/// against, and which was wrong here by the factor §6.3's own row records.
+/// as a three-constant power law fitted to **measured exports of this renderer**
+/// rather than to a textbook PNG figure -- which the ruling explicitly warns
+/// against.
 ///
-/// # What was measured
+/// bytes per written pixel = [`FILE_BYTES_PER_PX`] x `(w / 2048)^-`[`FILE_BYTES_WIDTH_DECAY`]
+/// x `(gw / 2048)^`[`FILE_BYTES_GRID_EXPONENT`], where `w` is the written file's width
+/// (map plus plate frame) and `gw` the grid's.
 ///
-/// `_export16k_probe.gd` and `_exportbig_probe.gd`, three worlds (seeds
-/// 20260906 / 7 / 991733) on a `2048 × 1311` grid at the default appearance.
-/// Bytes on disk ÷ output pixels, median (min .. max):
+/// # What was measured, and what the first model missed
 ///
-/// | width | upsample | bytes/px | file, median |
-/// |---|---|---|---|
-/// | 2 048 | 1× | 1.1641 (1.1363 .. 1.1860) | 3.13 MB |
-/// | 4 096 | 2× | 0.8646 (0.8582 .. 0.8933) | 9.29 MB |
-/// | 8 192 | 4× | 0.6544 (0.6512 .. 0.6905) | 28.11 MB |
-/// | 16 384 | 8× | 0.4678 (0.4619 .. 0.5018) | 80.38 MB |
-/// | 32 768 | 16× | 0.3112 (0.3030 .. 0.3343) | 213.93 MB |
+/// The first model (2026-09-06, a power law in `w / gw`, "the information in the picture is bounded
+/// by the grid, interpolation compresses for free") was fitted at one grid width, 2048, on an
+/// earlier renderer. Re-measured 2026-12-20 on this one
+/// (`_exportestimate_probe.gd`, written file against `export_image_estimate`, three worlds, seeds
+/// 20260906 / 7 / 991733, grids 384 x 288, 1024 x 656 and 2048 x 1311, default look with the plate
+/// frame; table and logs in `evidence/export-estimate-2026-12-20/README.md`): the written size
+/// barely depends on the grid. A 2048 px export is 3.0 - 3.5 MB on a 384-cell grid and 3.1 - 3.5 MB
+/// on a 2048-cell one; at 4096 px 11.1 - 13.6 MB against 10.9 - 12.6 MB. What the picture holds
+/// at the export's own pixel scale (the renderer's per-pixel terrain detail, hillshade and
+/// grain) is the larger part of the bytes, not what the grid holds, so the old
+/// `w / gw` variable made a 384-cell grid's 2048 px file 2x too small, and it had also drifted at
+/// 2048 cells (the old table's 8192 px file was 28.1 MB; today's is 39 - 48 MB). **Which part of the
+/// renderer carries the detail was not isolated by ablation**: the claim is the measured
+/// independence, not the mechanism.
 ///
-/// **`EXPORT_SCOPE.md` §6.3's "500 MB - 1 GB" landing zone for 32K was the
-/// textbook figure, and it is 2.3–4.7× too high.** The measurement replaces it.
+/// Per pixel the cost still falls with width (a wider export spends more of its pixels
+/// on smooth interpolation between the same detail) and, a little, with a smaller grid (0.89
+/// B/px at 384 cells against 1.11 at 2048 for the seed 20260906 world at 2048 px). Least
+/// squares on `ln` of every written file (29 PNGs, 6 more with the frame off) gives 1.1374,
+/// 0.1620 and 0.1055, rounded here to 1.137, 0.162 and 0.11. Residuals (model over file):
+/// **-17.8 % .. +10.7 %** over the 29 framed PNGs, **-4.0 % .. +6.2 %** over the six unframed,
+/// inside the world-to-world spread (seed 7 is 10 - 20 % above the other two), which is the honest
+/// bar for a number labelled an estimate. `estimate_file_bytes_tracks_the_measured_exports` re-checks
+/// every row against the table in the test module.
 ///
-/// # Why the upsample ratio and not the pixel count
-///
-/// The information in the picture is bounded by the grid; every pixel past
-/// that is interpolation, and interpolation is what a PNG filter predicts
-/// almost for free. So bytes/px falls as the export outruns the grid, and the
-/// variable that governs it is `width / gw`. Least squares on `log₂` of the
-/// five medians gives an exponent of −0.469 and a 1× intercept of 1.199,
-/// rounded here to −0.47 and 1.20. Residuals against the five measurements:
-/// **+3.1 %, +0.2 %, −4.4 %, −3.5 %, +4.8 %** — inside the world-to-world spread
-/// (up to +7.3 % at 16K, where seed 7 measured 0.5018 against the 0.4678
-/// median), which is the honest bar for a number labelled an estimate.
-/// `estimate_file_bytes_tracks_the_five_measured_exports` re-checks every one
-/// of those residuals rather than leaving them as prose.
-///
-/// **Fitted at one grid width.** `gw = 2048` is the app's own default and the
-/// grid `EXPORT_SCOPE.md` §6's dimensions come from; whether the same curve
-/// holds at `gw = 1024` or `4096` was not measured, and the claim being made is
-/// that the ratio is the governing variable, not that it has been checked at a
-/// second grid.
-const FILE_BYTES_AT_GRID_WIDTH: f64 = 1.20;
+/// **Not re-measured**: widths past 16 384 (one world, grids 384 and 2048) and grids past 2048;
+/// the model extrapolates there.
+const FILE_BYTES_PER_PX: f64 = 1.137;
 
-/// The exponent of [`FILE_BYTES_AT_GRID_WIDTH`]'s power law — see its doc for
-/// the five measurements this was fitted to.
-const FILE_BYTES_UPSAMPLE_DECAY: f64 = 0.47;
+/// The exponent of [`FILE_BYTES_PER_PX`]'s width term -- see its doc for the measurements.
+const FILE_BYTES_WIDTH_DECAY: f64 = 0.162;
+
+/// The exponent of [`FILE_BYTES_PER_PX`]'s grid term: a coarser grid writes a little less per pixel.
+const FILE_BYTES_GRID_EXPONENT: f64 = 0.11;
+
+/// The width and grid width every term of the two file-size models is relative to (the app's own
+/// default grid, and the first rung of the export ladder).
+const FILE_MODEL_REF: f64 = 2048.0;
+
+/// `(w / 2048)^-decay x (gw / 2048)^grid_exp`, the width and grid terms both file-size models share.
+fn file_model_scale(w: usize, gw: usize, decay: f64, grid_exp: f64) -> f64 {
+    (w as f64 / FILE_MODEL_REF).powf(-decay) * (gw as f64 / FILE_MODEL_REF).powf(grid_exp)
+}
 
 /// The estimated size on disk of the finished PNG, from the model
-/// [`FILE_BYTES_AT_GRID_WIDTH`] documents.
+/// [`FILE_BYTES_PER_PX`] documents. `w x h` is the written file (map plus frame), `gw` the grid's width.
 ///
 /// `0` for a degenerate input rather than a plausible-looking number, since
 /// the caller has already returned an empty `Dictionary` in that case.
@@ -247,42 +255,27 @@ fn estimate_file_bytes(w: usize, h: usize, gw: usize) -> u64 {
     if w == 0 || h == 0 || gw == 0 {
         return 0;
     }
-    let upsample = w as f64 / gw as f64;
-    let per_px = FILE_BYTES_AT_GRID_WIDTH * upsample.powf(-FILE_BYTES_UPSAMPLE_DECAY);
-    ((w as f64) * (h as f64) * per_px) as u64
+    ((w as f64) * (h as f64) * FILE_BYTES_PER_PX * file_model_scale(w, gw, FILE_BYTES_WIDTH_DECAY, FILE_BYTES_GRID_EXPONENT)) as u64
 }
 
-/// **The JPEG file-size model (E5)**, quality 90, on the same footing as
-/// [`FILE_BYTES_AT_GRID_WIDTH`]'s PNG model: bytes/px = this ×
-/// `(width / gw)^-`[`JPEG_Q90_UPSAMPLE_DECAY`].
+/// **The JPEG file-size model (E5)**, quality 90, in the same form as the PNG model
+/// ([`FILE_BYTES_PER_PX`]): bytes/px = this x `(w / 2048)^-`[`JPEG_Q90_WIDTH_DECAY`] x
+/// `(gw / 2048)^`[`JPEG_Q90_GRID_EXPONENT`] x [`jpeg_quality_factor`].
 ///
-/// Fitted 2026-10-18 by least squares on `log` of the medians of three worlds
-/// (seeds 20260906 / 7 / 991733, the PNG table's, `2048 x 1311` grid, default
-/// appearance, terrain-only `export_image`, measured with
-/// `_exportjpeg_probe.gd`):
-///
-/// | width | bytes/px, median (min .. max) |
-/// |---|---|
-/// | 2 048 | 0.2294 (0.2171 .. 0.2431) |
-/// | 4 096 | 0.1533 (0.1447 .. 0.1608) |
-/// | 8 192 | 0.1057 (0.1002 .. 0.1100) |
-/// | 16 384 | 0.0778 (0.0745 .. 0.0800) |
-///
-/// The fit gives 0.2243 and an exponent of −0.5214, rounded here to 0.224 and
-/// 0.521. Residuals against the four medians: **−2.3 %, +1.9 %, +2.9 %,
-/// −2.6 %**, inside the world-to-world spread (up to ±8 %). JPEG's bytes/px
-/// falls with upsampling for PNG's reason (the picture's information is bounded
-/// by the grid), a little faster. **32K was not measured**: there the model
-/// extrapolates, and the estimate says so ([`jpeg_estimate_is_extrapolated`]).
-/// **Fitted at one grid width (2048)**, like the PNG model: on a 384 x 288
-/// grid a 2048 px q90 export with overlays measured 0.70-0.78 MB against an
-/// estimate of 0.3 MB (`_exportdialog_probe.gd` section 8, 2026-10-18), so
-/// small grids are under-estimated by about 2.5x. Recorded, not corrected.
-/// `jpeg_file_bytes_track_the_measured_exports` re-checks every residual.
-const JPEG_Q90_BYTES_AT_GRID_WIDTH: f64 = 0.224;
+/// Refitted 2026-12-20 on the same 29 exports as the PNG model (same harness, written JPEG q90
+/// against the estimate; `evidence/export-estimate-2026-12-20/README.md`): 0.2006, 0.1187, 0.1003,
+/// rounded to 0.201, 0.119, 0.10. Residuals (model over file): **-20.5 % .. +16.7 %** over the 29
+/// framed files, **-2.1 % .. +17.7 %** over the six unframed. The model it replaces (a power law in
+/// `w / gw`, 0.224 and -0.521, fitted 2026-10-18 at 2048 cells) had noted a 2.5x miss on a 384 x 288
+/// grid and had drifted +/-45 % at 2048 cells with the renderer. **32K was not measured**: there the
+/// model extrapolates, and the estimate says so ([`jpeg_estimate_is_extrapolated`]).
+const JPEG_Q90_BYTES_PER_PX: f64 = 0.201;
 
-/// The exponent of [`JPEG_Q90_BYTES_AT_GRID_WIDTH`]'s power law.
-const JPEG_Q90_UPSAMPLE_DECAY: f64 = 0.521;
+/// The exponent of [`JPEG_Q90_BYTES_PER_PX`]'s width term.
+const JPEG_Q90_WIDTH_DECAY: f64 = 0.119;
+
+/// The exponent of [`JPEG_Q90_BYTES_PER_PX`]'s grid term.
+const JPEG_Q90_GRID_EXPONENT: f64 = 0.10;
 
 /// **How a JPEG's size moves with quality**, relative to quality 90:
 /// `(quality, factor at 1× upsample, factor at 4× upsample)`, each the
@@ -313,8 +306,8 @@ const JPEG_QUALITY_FACTORS: [(u8, f64, f64); 10] = [
     (100, 4.00517, 4.65370),
 ];
 
-/// The upsample range the JPEG model was measured over: 2048 to 16384 px on a
-/// 2048-wide grid. Outside it the estimate is an extrapolation.
+/// The width range (over 2048) the JPEG model was measured over: 2048 to 16384 px.
+/// Outside it the estimate is an extrapolation.
 const JPEG_MEASURED_UPSAMPLE: std::ops::RangeInclusive<f64> = 1.0..=8.0;
 
 /// [`JPEG_QUALITY_FACTORS`] at `quality` and `upsample` (see its doc for the
@@ -338,24 +331,24 @@ fn jpeg_quality_factor(quality: u8, upsample: f64) -> f64 {
 }
 
 /// The estimated size on disk of a JPEG export at `quality`, from
-/// [`JPEG_Q90_BYTES_AT_GRID_WIDTH`]'s power law times
-/// [`jpeg_quality_factor`]. `0` for a degenerate input, as
-/// [`estimate_file_bytes`] does.
+/// [`JPEG_Q90_BYTES_PER_PX`]'s power law times [`jpeg_quality_factor`] (whose
+/// "upsample" column variable is the width over 2048, the width it was
+/// measured at). `0` for a degenerate input, as [`estimate_file_bytes`] does.
 fn estimate_jpeg_file_bytes(w: usize, h: usize, gw: usize, quality: u8) -> u64 {
     if w == 0 || h == 0 || gw == 0 {
         return 0;
     }
-    let upsample = w as f64 / gw as f64;
-    let per_px = JPEG_Q90_BYTES_AT_GRID_WIDTH * upsample.powf(-JPEG_Q90_UPSAMPLE_DECAY) * jpeg_quality_factor(quality, upsample);
+    let per_px = JPEG_Q90_BYTES_PER_PX * file_model_scale(w, gw, JPEG_Q90_WIDTH_DECAY, JPEG_Q90_GRID_EXPONENT) * jpeg_quality_factor(quality, w as f64 / FILE_MODEL_REF);
     ((w as f64) * (h as f64) * per_px) as u64
 }
 
-/// Whether a JPEG estimate at `w` over a `gw`-wide grid lies outside the
-/// upsamples it was measured at ([`JPEG_MEASURED_UPSAMPLE`]) -- 32K on the
-/// default grid -- so the dialog can say "extrapolated" rather than present it
-/// like the measured rungs.
-fn jpeg_estimate_is_extrapolated(w: usize, gw: usize) -> bool {
-    gw == 0 || !JPEG_MEASURED_UPSAMPLE.contains(&(w as f64 / gw as f64))
+/// Whether a JPEG estimate at map width `w` lies outside the widths it was
+/// measured at ([`JPEG_MEASURED_UPSAMPLE`], 2048 to 16384 px) -- 32K, or
+/// below 2048 -- so the dialog can say "extrapolated" rather than present it
+/// like the measured rungs. The grid is no part of it: the size does not
+/// depend on the grid enough to matter (see [`FILE_BYTES_PER_PX`]).
+fn jpeg_estimate_is_extrapolated(w: usize) -> bool {
+    !JPEG_MEASURED_UPSAMPLE.contains(&(w as f64 / FILE_MODEL_REF))
 }
 
 /// What the platform says is available to allocate right now, or `None` when
@@ -699,7 +692,7 @@ impl WorldGen {
             }
             StreamFormat::Jpeg { quality } => {
                 out.set("file_bytes", estimate_jpeg_file_bytes(fw, fh, gw, quality) as i64);
-                if jpeg_estimate_is_extrapolated(w, gw) {
+                if jpeg_estimate_is_extrapolated(w) {
                     out.set("file_bytes_extrapolated", true);
                 }
             }
@@ -1264,11 +1257,11 @@ impl WorldGen {
     /// # The file size is ruling 26's instruction, not a nicety
     ///
     /// *"We should just inform the user of the expected file size."* It comes
-    /// from [`estimate_file_bytes`], whose doc carries the five measured
-    /// widths it was fitted to. **`peak_bytes` and `file_bytes` are the same
-    /// order of magnitude at 8K and two orders apart at 32K** (943 MB against
-    /// 28 MB; 15 GB against 214 MB), so the user needs both and neither
-    /// stands in for the other.
+    /// from [`estimate_file_bytes`], whose doc carries the measured exports it
+    /// was fitted to (three grids, widths 2048 to 16384, one 32K check).
+    /// **`peak_bytes` and `file_bytes` are the same order of magnitude at 8K and
+    /// more than an order apart at 32K** (943 MB against ~40 MB; 15 GB against
+    /// ~530 MB), so the user needs both and neither stands in for the other.
     ///
     /// # The plate frame (Ruling LA (a))
     ///
@@ -2357,68 +2350,123 @@ impl AtlasFields {
 mod tests {
     use super::*;
 
-    /// The five real exports [`FILE_BYTES_AT_GRID_WIDTH`]'s doc tabulates,
-    /// as `(width, height, measured bytes on disk)` — median of three worlds,
-    /// `2048 x 1311` grid, seeds 20260906 / 7 / 991733, taken on 2026-09-06
-    /// with `_export16k_probe.gd` and `_exportbig_probe.gd`.
+    /// The written files [`FILE_BYTES_PER_PX`]'s doc fits: `(gw, seed, written width, written height, PNG bytes,
+    /// JPEG q90 bytes)`, one row per world, default look with the plate frame, `_exportestimate_probe.gd` on
+    /// 2026-12-20 (grids 384 x 288, 1024 x 656, 2048 x 1311, world 1200 km; the width and height are the file's,
+    /// map plus frame). The 16 384 px rows are one world each, and the 32 768 px row (PNG only, grid 384) was
+    /// **not** in the fit: it is the held-out check. `None`: not measured (never a 0).
     ///
-    /// **These are measurements, not model outputs.** That is what makes the
-    /// test below an independent check rather than the constant asserted
-    /// against itself.
-    const MEASURED: [(usize, usize, u64); 5] = [
-        (2048, 1311, 3_125_614),
-        (4096, 2622, 9_285_851),
-        (8192, 5244, 28_113_105),
-        (16384, 10488, 80_383_779),
-        (32768, 20976, 213_925_342),
+    /// **These are measurements, not model outputs** (`evidence/export-estimate-2026-12-20/README.md` has the
+    /// logs), which is what makes the tests below an independent check rather than the constants asserted against
+    /// themselves.
+    #[allow(clippy::type_complexity)]
+    const MEASURED: [(usize, u64, usize, usize, u64, Option<u64>); 30] = [
+        (384, 7, 2154, 1642, 3449146, Some(632504)),
+        (384, 991733, 2154, 1642, 2997977, Some(516214)),
+        (384, 20260906, 2154, 1642, 3138921, Some(563295)),
+        (384, 7, 4310, 3286, 13648134, Some(2475551)),
+        (384, 991733, 4310, 3286, 11070419, Some(1980185)),
+        (384, 20260906, 4310, 3286, 11618221, Some(2139696)),
+        (384, 7, 8620, 6572, 50586176, Some(9700749)),
+        (384, 991733, 8620, 6572, 39146619, Some(7905110)),
+        (384, 20260906, 8620, 6572, 41272152, Some(8343712)),
+        (384, 20260906, 17240, 13144, 146821458, Some(31412977)),
+        (384, 20260906, 34480, 26288, 532129603, None),
+        (1024, 7, 2106, 1370, 3415042, Some(678134)),
+        (1024, 991733, 2106, 1370, 2966244, Some(548346)),
+        (1024, 20260906, 2106, 1370, 3067370, Some(588603)),
+        (1024, 7, 4210, 2738, 12193919, Some(2111591)),
+        (1024, 991733, 4210, 2738, 10278337, Some(1737659)),
+        (1024, 20260906, 4210, 2738, 10387580, Some(1813219)),
+        (1024, 7, 8422, 5478, 47012903, Some(8612076)),
+        (1024, 991733, 8422, 5478, 37556286, Some(7215703)),
+        (1024, 20260906, 8422, 5478, 37317819, Some(7139759)),
+        (2048, 7, 2106, 1369, 3541044, Some(713771)),
+        (2048, 991733, 2106, 1369, 3122152, Some(577702)),
+        (2048, 20260906, 2106, 1369, 3210792, Some(618990)),
+        (2048, 7, 4210, 2736, 12558661, Some(2186455)),
+        (2048, 991733, 4210, 2736, 10867941, Some(1820164)),
+        (2048, 20260906, 4210, 2736, 10860855, Some(1883960)),
+        (2048, 7, 8422, 5474, 48468615, Some(8820165)),
+        (2048, 991733, 8422, 5474, 39931844, Some(7449522)),
+        (2048, 20260906, 8422, 5474, 39160987, Some(7323091)),
+        (2048, 20260906, 16842, 10946, 138430842, Some(28064706)),
     ];
 
-    /// The q90 JPEG exports [`JPEG_Q90_BYTES_AT_GRID_WIDTH`]'s doc tabulates,
-    /// as `(width, height, measured bytes)`: the median of the three worlds at
-    /// each width, `_exportjpeg_probe.gd`, 2026-10-18. Measurements, not model
-    /// outputs.
-    const MEASURED_JPEG_Q90: [(usize, usize, u64); 4] = [(2048, 1311, 615_804), (4096, 2622, 1_645_956), (8192, 5244, 4_541_565), (16384, 10488, 13_370_870)];
-
-    /// Held-out JPEG exports at other qualities and widths -- `(width, height,
-    /// quality, measured bytes)`, seed 20260906, 2026-10-18 -- none of which
-    /// built [`JPEG_QUALITY_FACTORS`] (that table came from 2048 and 8192 px).
-    const MEASURED_JPEG_HELD_OUT: [(usize, usize, u8, u64); 6] = [
-        (4096, 2622, 30, 567_512),
-        (4096, 2622, 75, 993_862),
-        (4096, 2622, 95, 2_479_855),
-        (16384, 10488, 30, 6_114_152),
-        (16384, 10488, 75, 8_637_012),
-        (16384, 10488, 95, 20_863_531),
+    /// The same measurement with the plate frame off (`border_width_frac` 0): `(gw, width, height, PNG bytes, JPEG
+    /// q90 bytes)`, seed 20260906. The written file is the map alone, the case "framed and unframed alike" asks for.
+    const MEASURED_UNFRAMED: [(usize, usize, usize, u64, u64); 6] = [
+        (384, 2048, 1536, 2937835, 472119),
+        (384, 4096, 3072, 11078964, 1873654),
+        (1024, 2048, 1312, 2915451, 514921),
+        (1024, 4096, 2624, 9938316, 1639616),
+        (2048, 2048, 1311, 3020823, 542568),
+        (2048, 4096, 2622, 10276275, 1689172),
     ];
 
-    /// Protects: the JPEG file-size model (E5) against measured files -- the
-    /// four q90 medians within 3.5 % (residuals -2.3 / +1.9 / +2.9 / -2.6 %)
-    /// and the six held-out quality points within 3.5 % (+2.8 / +3.1 / +2.7 /
-    /// -2.5 / -2.7 / -3.1 %); the 3.5 % bar is a labelled judgement just
-    /// outside the largest residual, inside the ±8 % world-to-world spread.
-    /// Mutating either power-law constant, a table row used by a held-out
-    /// point, or the upsample interpolation turns this red.
+    /// Held-out JPEG qualities, never fitted: `(gw, written width, written height, quality, bytes)`, seed 20260906,
+    /// 2026-12-20, framed. (The quality table was built in 2026-10 at a 2048-cell grid; these check it still holds
+    /// on this renderer and on a small grid.)
+    const MEASURED_JPEG_HELD_OUT: [(usize, usize, usize, u8, u64); 8] = [
+        (384, 2154, 1642, 50, 250_676),
+        (384, 4310, 3286, 50, 888_876),
+        (2048, 2106, 1369, 50, 251_953),
+        (2048, 4210, 2736, 50, 750_754),
+        (384, 2154, 1642, 95, 830_745),
+        (384, 4310, 3286, 95, 3_218_146),
+        (2048, 2106, 1369, 95, 921_133),
+        (2048, 4210, 2736, 95, 2_863_980),
+    ];
+
+    /// The bar the owner set for the estimate (brief of 2026-12-20): within +-25 % of the written file on grids
+    /// 384, 1024 and 2048 at export widths 2048 and 4096, PNG and JPEG. Applied here to every written file.
+    const ESTIMATE_BAR: f64 = 0.25;
+
+    /// Protects: the PNG and JPEG q90 models against every measured file (`MEASURED`, `MEASURED_UNFRAMED`): each
+    /// within [`ESTIMATE_BAR`] (the fit's residuals are -20.5 % .. +17.7 %), on all three grids, framed and
+    /// unframed; the 32 768 px PNG, which the fit never saw, within 5 % (+2.0 %).
     #[test]
-    fn jpeg_file_bytes_track_the_measured_exports() {
-        for (w, h, measured) in MEASURED_JPEG_Q90 {
-            let got = estimate_jpeg_file_bytes(w, h, 2048, 90) as f64;
-            let r = got / measured as f64 - 1.0;
-            println!("q90 {w}: model {got:.0} vs measured {measured} ({:+.1} %)", r * 100.0);
-            assert!(r.abs() < 0.035, "q90 at {w}: {:+.1} %", r * 100.0);
+    fn the_estimates_track_every_measured_file() {
+        let mut worst: f64 = 0.0;
+        let mut check = |what: String, got: u64, measured: u64| {
+            let r = got as f64 / measured as f64 - 1.0;
+            worst = worst.max(r.abs());
+            assert!(r.abs() < ESTIMATE_BAR, "{what}: model {got} B vs written {measured} B, {:+.1} %", r * 100.0);
+        };
+        for (gw, seed, w, h, png, jpeg) in MEASURED {
+            if w == 34480 {
+                let r = estimate_file_bytes(w, h, gw) as f64 / png as f64 - 1.0;
+                assert!(r.abs() < 0.05, "held-out 32K PNG: {:+.1} %", r * 100.0);
+                continue;
+            }
+            check(format!("PNG grid {gw} seed {seed} {w}x{h}"), estimate_file_bytes(w, h, gw), png);
+            if let Some(j) = jpeg {
+                check(format!("JPEG grid {gw} seed {seed} {w}x{h}"), estimate_jpeg_file_bytes(w, h, gw, 90), j);
+            }
         }
-        for (w, h, q, measured) in MEASURED_JPEG_HELD_OUT {
-            let got = estimate_jpeg_file_bytes(w, h, 2048, q) as f64;
-            let r = got / measured as f64 - 1.0;
-            println!("q{q} {w}: model {got:.0} vs measured {measured} ({:+.1} %)", r * 100.0);
-            assert!(r.abs() < 0.035, "q{q} at {w}: {:+.1} %", r * 100.0);
+        for (gw, w, h, png, jpeg) in MEASURED_UNFRAMED {
+            check(format!("unframed PNG grid {gw} {w}x{h}"), estimate_file_bytes(w, h, gw), png);
+            check(format!("unframed JPEG grid {gw} {w}x{h}"), estimate_jpeg_file_bytes(w, h, gw, 90), jpeg);
+        }
+        // Not vacuous: the table does carry files the model is several percent away from.
+        assert!(worst > 0.10, "the worst residual {worst:.3} is suspiciously small: is the table the model's own output?");
+    }
+
+    /// Protects: the JPEG quality table against files it was not built from -- q50 and q95, at 384 and 2048 cells,
+    /// at 2048 and 4096 px (`MEASURED_JPEG_HELD_OUT`), each within [`ESTIMATE_BAR`] (residuals -8.4 % .. +23.4 %).
+    #[test]
+    fn jpeg_quality_holds_on_held_out_files() {
+        for (gw, w, h, q, measured) in MEASURED_JPEG_HELD_OUT {
+            let r = estimate_jpeg_file_bytes(w, h, gw, q) as f64 / measured as f64 - 1.0;
+            assert!(r.abs() < ESTIMATE_BAR, "q{q} grid {gw} {w}x{h}: {:+.1} %", r * 100.0);
         }
     }
 
     /// Protects: the JPEG model's shape -- size rises strictly with quality at
-    /// every measured upsample; below the table's lowest quality the estimate
+    /// every measured width; below the table's lowest quality the estimate
     /// is held at q10's (it over-estimates rather than inventing a smaller
-    /// number); the measured widths are not flagged as extrapolated and 32K on
-    /// the default grid is; degenerate inputs give 0.
+    /// number); the measured widths are not flagged as extrapolated and 32K and
+    /// 1K are; degenerate inputs give 0.
     #[test]
     fn the_jpeg_model_is_monotone_and_flags_what_it_did_not_measure() {
         for w in [2048usize, 8192, 16384, 32768] {
@@ -2432,68 +2480,46 @@ mod tests {
             assert_eq!(estimate_jpeg_file_bytes(w, h, 2048, 1), estimate_jpeg_file_bytes(w, h, 2048, 10));
         }
         for w in [2048usize, 4096, 8192, 16384] {
-            assert!(!jpeg_estimate_is_extrapolated(w, 2048), "{w} was measured");
+            assert!(!jpeg_estimate_is_extrapolated(w), "{w} was measured");
         }
-        assert!(jpeg_estimate_is_extrapolated(32768, 2048), "32K was not measured");
-        assert!(jpeg_estimate_is_extrapolated(1024, 2048), "below the grid was not measured");
+        assert!(jpeg_estimate_is_extrapolated(32768), "32K JPEG was not measured");
+        assert!(jpeg_estimate_is_extrapolated(1024), "below 2048 was not measured");
         assert_eq!(estimate_jpeg_file_bytes(0, 5244, 2048, 90), 0);
         assert_eq!(estimate_jpeg_file_bytes(8192, 5244, 0, 90), 0);
     }
 
-    /// Protects: that the file-size model stays within 5.5 % of all five measured
-    /// exports (`MEASURED`), an independent check rather than the constant
-    /// asserted against itself.
+    /// The change detector the loose bar above cannot be: it pins the models' own output, so moving a constant by
+    /// 1 % turns this red. Both tests are needed -- this one alone would happily pass on a model that has drifted
+    /// away from reality together with its literals, and the one above alone survives a 1 % mutation.
+    /// Protects: the six model constants themselves, by pinning bytes-per-pixel at five (width, grid) points to
+    /// literals (tolerance 5e-4), PNG and JPEG q90.
     #[test]
-    fn estimate_file_bytes_tracks_the_five_measured_exports() {
-        for (w, h, measured) in MEASURED {
-            let got = estimate_file_bytes(w, h, 2048) as f64;
-            let err = (got - measured as f64) / measured as f64;
-            assert!(
-                err.abs() < 0.055,
-                "{w}x{h}: model {got:.0} B vs measured {measured} B, {:.1}% out -- \
-                 the five residuals were +3.1 / +0.2 / -4.4 / -3.5 / +4.8 %",
-                err * 100.0
-            );
-        }
-    }
-
-    /// The change detector the loose 5.5 % bound above cannot be: it pins the
-    /// model's own output, so moving either constant by even 1 % turns this
-    /// red. Both tests are needed -- this one alone would happily pass on a
-    /// model that has drifted away from reality together with its literals,
-    /// and the one above alone survives a 1 % mutation.
-    /// Protects: the two model constants themselves, by pinning the model's
-    /// bytes-per-pixel at the five measured widths to literals (tolerance 5e-4).
-    #[test]
-    fn the_two_model_constants_are_pinned() {
-        let bpp = |w: usize, h: usize| estimate_file_bytes(w, h, 2048) as f64 / (w as f64 * h as f64);
-        for (w, h, want) in [
-            (2048usize, 1311usize, 1.200_0f64),
-            (4096, 2622, 0.866_4),
-            (8192, 5244, 0.625_5),
-            (16384, 10488, 0.451_6),
-            (32768, 20976, 0.326_0),
+    fn the_model_constants_are_pinned() {
+        let png = |w: usize, gw: usize| estimate_file_bytes(w, 1000, gw) as f64 / (w as f64 * 1000.0);
+        let jpg = |w: usize, gw: usize| estimate_jpeg_file_bytes(w, 1000, gw, 90) as f64 / (w as f64 * 1000.0);
+        for (w, gw, want_png, want_jpg) in [
+            (2048usize, 2048usize, 1.137_0f64, 0.201_0f64),
+            (4096, 2048, 1.016_2, 0.185_1),
+            (8192, 1024, 0.841_6, 0.159_0),
+            (16384, 384, 0.675_3, 0.132_7),
+            (32768, 2048, 0.725_6, 0.144_5),
         ] {
-            let got = bpp(w, h);
-            assert!((got - want).abs() < 5e-4, "{w} px: {got:.6} B/px, expected {want:.4}");
+            assert!((png(w, gw) - want_png).abs() < 5e-4, "PNG {w} px on {gw} cells: {:.6} B/px, expected {want_png}", png(w, gw));
+            assert!((jpg(w, gw) - want_jpg).abs() < 5e-4, "JPEG {w} px on {gw} cells: {:.6} B/px, expected {want_jpg}", jpg(w, gw));
         }
     }
 
-    /// The estimate is a function of the **upsample ratio**, which is the
-    /// claim `FILE_BYTES_AT_GRID_WIDTH`'s doc makes and the reason it takes
-    /// `gw` at all. Halving the grid under a fixed export width has to make
-    /// the picture cheaper per pixel, not leave it alone.
-    /// Protects: the upsample-ratio dependence -- a coarser grid under the same
-    /// export width must give a smaller estimate, by the ratio the fitted exponent
-    /// implies.
+    /// The grid term is the small one the measurement found (a coarser grid writes a little less per pixel), not
+    /// the old `w / gw` dependence that made a 384-cell export 2x too small.
+    /// Protects: that a 384-cell grid's file is within 20 % of a 2048-cell grid's at the same width (the measured
+    /// files differ by 5 - 15 %), and not larger.
     #[test]
-    fn a_coarser_grid_makes_the_same_export_smaller() {
-        let fine = estimate_file_bytes(8192, 5244, 2048);
-        let coarse = estimate_file_bytes(8192, 5244, 1024);
-        assert!(coarse < fine, "coarse {coarse} should be under fine {fine}");
-        // 2^-0.47 = 0.722, so exactly one doubling of the ratio.
-        let r = coarse as f64 / fine as f64;
-        assert!((r - 0.721_966).abs() < 1e-3, "ratio {r:.6}");
+    fn the_grid_barely_moves_the_estimate() {
+        for w in [2048usize, 4096, 8192] {
+            let small = estimate_file_bytes(w, 1000, 384) as f64;
+            let big = estimate_file_bytes(w, 1000, 2048) as f64;
+            assert!(small <= big && small > 0.8 * big, "{w} px: 384 cells {small}, 2048 cells {big}");
+        }
     }
 
     /// Protects: that a zero width, height or grid width gives an estimate of

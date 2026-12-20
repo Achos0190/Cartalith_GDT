@@ -1301,13 +1301,43 @@ Names near the map's edge are no longer cut mid-word by the plate scissor (`iana
 skipped) the least distance that puts it wholly inside the plate (3 screen px of halo room); a name that fits and border 0
 are unchanged (an export copy was NOT, until the entry below: it inherited `_plate_cells`); the scissor stays as the net.
 Not nudged: names along a river, lake axis or crest (a point-label lake name IS nudged, like any label),
-journey labels, and pins (a first-row pin's head still loses 15 px past the plate's top edge). `_plateframe_probe.gd`
+journey labels, and pins (a first-row pin's head lost 15 px past the plate's top edge until the entry below). `_plateframe_probe.gd`
 check 8 (every name's footprint inside the plate zoomed out, at x4 and at x1.6 with the west edge panned in; at x1.6 with
 the scissor off, 0 px of ink west of the plate; controls: a name was slid, ink inside) is green on desktop (32 checks) and
 phone (31); dropping the label nudge, the settlement nudge or both turns it red alone, and `--mutate noclip` reds on a
 stray child the scissor alone hides. Check 4 grabs with the overlay hidden (border 0 has no plate to slide names into).
 Evidence: `cartalith-native/docs/evidence/plate-frame-outside-2026-12-20/README.md`, "Follow-up: edge names slid inside the
 plate".
+
+### Export estimate on small grids; first-row pin heads (2026-12-20)
+
+**Estimate.** `export_estimate`'s `file_bytes` (PNG `estimate_file_bytes`, JPEG `estimate_jpeg_file_bytes`) was a power law in
+`width / grid width` fitted at 2048 cells on an earlier renderer: about 2x low on a 384-cell grid (-40 % at 2048 px, -53 % at
+4096) and, at 2048 cells, +3 % at 2048 px and -20 % at 4096 (the old table had drifted: 8192 px wrote 28 MB then, 39 - 48 MB
+now). Measured (`_exportestimate_probe.gd`, headless, written file against the estimate, 3 worlds x 3 grids x PNG and JPEG
+q90, widths 2048 to 16384, plus frame off, one 32K PNG and JPEG q50 and q95): **the written size barely depends on the grid**
+(a 384-cell grid's 2048 px file is as large as a 2048-cell one's, 3.0 - 3.5 MB each), so the `w / gw` variable was the miss.
+Refit: bytes/px = A x (w / 2048)^-B x (gw / 2048)^C on the written width (PNG 1.137 / 0.162 / 0.11, JPEG 0.201 / 0.119 / 0.10;
+`gw` kept as a small term, a coarser grid writing 0.80 - 0.87 of a 2048-cell file per pixel). Residuals over every written file:
+PNG -17.8 .. +10.7 % framed, -4.0 .. +6.2 % unframed; JPEG -20.5 .. +16.7 % and -2.1 .. +17.7 %; held out (not fitted): 32K PNG
+on 384 cells +2.0 %, JPEG q50 and q95 -8.4 .. +23.4 %. Inside +-25 % at grids 384, 1024, 2048 and widths 2048, 4096, both
+formats. The JPEG "extrapolated" flag is now by width alone (2048 to 16384 measured). The dialog's `size_text` is unchanged
+and reads as before ("about 3.3 MB (estimate)"; 32K PNG "about 540 MB"). `cargo test -p cartalith-godot --lib export` (78) and
+`par_test.py` (7565 passed, 0 failed) green; `the_estimates_track_every_measured_file` holds every written file to the bar,
+`the_model_constants_are_pinned` pins the six constants. Not measured: JPEG 32K, grids past 2048, PNG 32K on a larger grid.
+Evidence: `cartalith-native/docs/evidence/export-estimate-2026-12-20/README.md` (table, fit, logs).
+
+**Pins.** A first-row pin's head is no longer cut by the plate scissor: `MapOverlay._plate_scissor_rect` is `_plate_clip_rect`
+plus a pin-head allowance at the top only (`PLATE_PIN_ALLOWANCE_K` 1.25 x the tallest tier's pin height); names are still
+slid inside the plate itself (`_into_plate` reads `_plate_clip_rect`), so no name reaches the allowance. `_plateframe_probe.gd`
+check 10 (the topmost drawn pin rises past the plate's top edge, control, and the overlay's ink fills its head's strip: 782 of 782
+px on the phone, 0 of 782 with `PLATE_PIN_ALLOWANCE_K` set to 0) and check 7's outside-ink measure now starts at the scissor's top
+edge. Probe (windowed, scratch APPDATA, the worktree's own DLL): desktop 40 checks
+green; phone (`--vp 1080x2340 --force-touch --density 2.8125`) 39 checks, one red that does not belong to this change: check 9's
+control ("handed the live plate margin, the export-sized copy slides >= 1 label") reads 0 on the phone, and reads 0 with the
+allowance at 0 too (check 9 reads label boxes, not the scissor); not triaged. With the literal `PLATE_PIN_ALLOWANCE_K := 1.25` ->
+`0.0` (scratch edit, restored) check 10 reds on both forms (phone 0 of 473 px of ink, desktop 0 of 12). Check 10 zooms to 0.6 of
+the contain zoom, where a desktop head rises 7.5 fb px past the plate (at the contain zoom it just fits).
 
 ### Export copies slide no edge name (2026-12-20)
 

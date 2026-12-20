@@ -1,0 +1,13 @@
+  ROW grid 384 seed 20260906 png 2048 margin 0 est 1718751 file 2937835 err -41.5%
+  ROW grid 384 seed 20260906 jpeg 2048 margin 0 est 294579 file 472119 err -37.6%
+  ROW grid 384 seed 20260906 png 4096 margin 0 est 4963510 file 11078964 err -55.2%
+  ROW grid 384 seed 20260906 jpeg 4096 margin 0 est 821157 file 1873654 err -56.2%
+  ROW grid 1024 seed 20260906 png 2048 margin 0 est 2327881 file 2915451 err -20.2%
+  ROW grid 1024 seed 20260906 jpeg 2048 margin 0 est 419445 file 514921 err -18.5%
+  ROW grid 1024 seed 20260906 png 4096 margin 0 est 6722593 file 9938316 err -32.4%
+  ROW grid 1024 seed 20260906 jpeg 4096 margin 0 est 1169226 file 1639616 err -28.7%
+  ROW grid 2048 seed 20260906 png 2048 margin 0 est 3221913 file 3020823 err +6.7%
+  ROW grid 2048 seed 20260906 jpeg 2048 margin 0 est 601423 file 542568 err +10.8%
+  ROW grid 2048 seed 20260906 png 4096 margin 0 est 9304430 file 10276275 err -9.5%
+  ROW grid 2048 seed 20260906 jpeg 4096 margin 0 est 1676501 file 1689172 err -0.8%
+RESULT: PASS

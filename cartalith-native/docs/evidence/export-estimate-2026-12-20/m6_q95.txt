@@ -1,0 +1,5 @@
+  ROW grid 384 seed 20260906 jpeg 2048 margin 53 est 497963 file 830745 err -40.1%
+  ROW grid 384 seed 20260906 jpeg 4096 margin 107 est 1404287 file 3218146 err -56.4%
+  ROW grid 2048 seed 20260906 jpeg 2048 margin 29 est 956911 file 921133 err +3.9%
+  ROW grid 2048 seed 20260906 jpeg 4096 margin 57 est 2693687 file 2863980 err -5.9%
+RESULT: PASS

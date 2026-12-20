@@ -50,6 +50,11 @@ extends Node
 ##   check 3 must FAIL.
 ## `--mutate exportleak`: the export copy of check 9 is handed the live overlay's plate margin after `copy_state_from` (what a
 ##   missing `EXPORT_STATE_SKIP` entry for `_plate_cells` does), so check 9 must FAIL.
+## Check 10's mutant is a scratch-copy literal one (no flag): `MapOverlay.PLATE_PIN_ALLOWANCE_K := 1.25` -> `0.0` puts the scissor
+##   back at the plate's own top edge, and check 10 must FAIL (the head's strip is cut: 0 ink).
+##  10. A FIRST-ROW PIN DRAWS WHOLE (2026-12-20): the topmost drawn settlement pin (on the map's first rows) rises past the plate's top
+##      edge (control) and the overlay's ink fills its head's strip there; the plate scissor carries a pin-head allowance at the
+##      top (`MapOverlay._plate_scissor_rect`). Checks 7's ink-outside measure is taken from the scissor's top edge for this reason.
 ## `--before`: frames only, for a binary from before Ruling LA (a) (it has no `plate_margin_cells`); checks are reported
 ##   but the run's verdict is not the point.
 ## Result: `RESULT: PASS|FAIL (<n> failed) checks=<n>`; exit 0 pass, 1 fail, 2 bad argument or watchdog.
@@ -59,6 +64,7 @@ const EDGE_TOWN := Vector2i(8, 49)
 ## A side "shows the frame" when at least this share of its in-view samples has the thick rule darker than the paper
 ## beside it by `RULE_DARKER` in luminance. Labelled judgement: the rule's ink noise varies its strength by 20 %
 ## (`render::frame_rgb`), and chrome over a sample makes both pixels equal, never darker.
+const PinMarker := preload("res://shell/pin_marker.gd")
 const SIDE_SHARE := 0.6
 const RULE_DARKER := 0.06
 ## Check 3's bar: the share of edge-band samples within `PAPER_NEAR` (sum of channel differences) of the paper colour.
@@ -233,6 +239,11 @@ func _ink_outside_plate(label: String, force_noclip: bool = false) -> Array:
 	ov.visible = true
 	await _frames(4)
 	var plate: Rect2 = host._plate_rect(ov.displayed_rect())
+	## The top edge is the SCISSOR's: the plate's plus the pin-head allowance (`_plate_scissor_rect`), where a first-row
+	## pin's head may rise. Names are held inside the plate itself by check 8's box test, so this leg still sees ink on
+	## the other three sides and a stray thing past the top allowance.
+	var up: float = ov._plate_clip_rect(ov.displayed_rect()).position.y - ov._plate_scissor_rect(ov.displayed_rect()).position.y
+	plate = Rect2(plate.position - Vector2(0.0, up), plate.size + Vector2(0.0, up))
 	var a := _px(plate.position)
 	var b := _px(plate.end)
 	var pp := Rect2(Vector2(a), Vector2(b - a))
@@ -649,6 +660,81 @@ func _ready() -> void:
 		var nb16 := _name_boxes_vs_plate()
 		_ok(nb16[2] > 0, "control: at x1.6 at least one name was slid inside the plate by the nudge (%d)" % int(nb16[2]))
 		_ok(nb16[1] == 0, "at x1.6, every name lies wholly inside the plate (%d checked, %d cut)" % [nb16[0], nb16[1]])
+
+	print("\n== 10. a first-row pin draws whole ==")
+	## Verifier 2026-12-20: a pin on the map's first row lost up to ~15 px of its head to the plate scissor (the frame band is
+	## thinner than a floored head on the phone). The topmost drawn (non-dot) settlement pin is centred at the contain zoom
+	## with the plate's top edge in view; its head must reach past the plate's top edge (control: otherwise the leg is
+	## vacuous) and the overlay's ink must fill the head's whole height there (framebuffer pixels the overlay changes, in the
+	## strip between the head's top and the plate's top edge). The mutant is a scratch-copy literal one (see the header).
+	for pop in _vp.find_children("*", "Popup", true, false):
+		if (pop as Window).visible:
+			(pop as Window).hide()
+	if _touch and _app.has_method("_set_sheet_open"):
+		_app._set_sheet_open("right", false)
+	host.reset_view()
+	await _frames(6)
+	## The contain zoom first (the plan the pins are drawn from is laid out at the zoom the leg measures at).
+	var pl10: Rect2 = host._plate_rect(ov.displayed_rect())
+	## 0.6 of the contain zoom: a pin is a fixed number of SCREEN px and the frame band shrinks with the zoom, so zoomed out
+	## the head rises past the plate on the desktop form too (at the contain zoom a desktop head just fits: control below).
+	var contain10: float = 0.6 * 0.95 * minf(host.size.x / pl10.size.x, host.size.y / pl10.size.y)
+	host._zoom_at(host.size * 0.5, contain10 / host._zoom)
+	host.move_view_to(float(_gw) * 0.5, float(_gh) * 0.5)
+	await _frames(12)
+	## A zoom re-lays the pins in the background and the old layout stays on screen until the new one lands
+	## (`_pump_builds`): settle first, so the plan read below is the one the grabs show.
+	await _settled()
+	## The drawn pin whose head rises highest (`_settlement_pin_geom`, tilt and lift included): the plan's own entries, so
+	## it is where the pin is drawn.
+	var r10: Rect2 = ov.displayed_rect()
+	var sc10: float = (r10.size.x / ov.PIN_SCALE_REF_PX) * ov._civ_zoom_k()
+	var Lt: Dictionary = ov._layers.get("settlements", {})
+	var top_s: Dictionary = {}
+	var head := Vector2.ZERO
+	var rh := 0.0
+	if not Lt.is_empty() and Lt["plan"][int(Lt["front"])] != null:
+		for en: Dictionary in Lt["plan"][int(Lt["front"])]["entries"]:
+			if bool(en["dot"]):
+				continue
+			var cand: Dictionary = ov._settlements[int(en["i"])]
+			var g: Dictionary = ov._settlement_pin_geom(int(en["i"]), cand, en["pos"], r10, sc10)
+			if top_s.is_empty() or float(g["head"].y) - float(g["r"]) < head.y - rh:
+				top_s = cand
+				head = g["head"]
+				rh = float(g["r"])
+	_ok(not top_s.is_empty(), "a drawn pin stands on the map's first rows (%s at y %s)" % [top_s.get("name", "?"), top_s.get("y", "?")])
+	if not top_s.is_empty():
+		var head_top: float = head.y - rh
+		var plate_top: float = ov._plate_clip_rect(r10).position.y
+		var rise: float = plate_top - head_top
+		print("  pin '%s' head %s radius %.1f, head top %.1f, plate top %.1f: rises %.1f local px past the plate" % [top_s["name"], head, rh, head_top, plate_top, rise])
+		var rise_px: float = rise * host._zoom * _kpx()
+		_ok(rise_px > 6.0, "control: the first-row pin's head rises past the plate's top edge (%.1f framebuffer px)" % rise_px)
+		await _frames(4)
+		var shown10 := await _settled()
+		shown10.save_png(_out.path_join("first_row_pin.png"))
+		ov.visible = false
+		await _frames(4)
+		var bare10 := await _settled()
+		ov.visible = true
+		await _frames(4)
+		## The strip above the plate's top edge down the head's centre line (+-0.15 head radius, from 0.9 radius above the
+		## centre: all of it is head, where a wider box would take in the circle's corners), less 2 px at the plate edge
+		## (the scissor's rounding); ink = pixels the overlay changes; a whole head is over 90 % ink there, a cut one 0 %.
+		var a10 := _px(Vector2(head.x - rh * 0.15, head.y - rh * 0.9))
+		var b10 := _px(Vector2(head.x + rh * 0.15, plate_top))
+		var ink10 := 0
+		var n10 := 0
+		for y in range(a10.y, b10.y - 2):
+			for x in range(a10.x, b10.x):
+				var p10 := Vector2i(x, y)
+				if _inside(shown10, p10) and _inside(bare10, p10):
+					n10 += 1
+					if shown10.get_pixelv(p10) != bare10.get_pixelv(p10):
+						ink10 += 1
+		print("  head strip %s .. %s: %d of %d px are overlay ink" % [a10, b10, ink10, n10])
+		_ok(n10 > 10 and ink10 > 0.9 * n10, "the first-row pin's head draws whole above the plate's top edge (%d of %d px are ink)" % [ink10, n10])
 
 	print("\n== 6. exports grow by the margin ==")
 	var wg = bridge.world_gen

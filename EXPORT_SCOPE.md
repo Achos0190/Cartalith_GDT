@@ -841,6 +841,9 @@ filter predicts almost for free. `export_raster_estimate` now returns
 `file_bytes` from a two-constant power law fitted to those five rows
 (`FILE_BYTES_AT_GRID_WIDTH` / `FILE_BYTES_UPSAMPLE_DECAY`, residuals +3.1 /
 +0.2 / −4.4 / −3.5 / +4.8 %, inside the ±7.3 % world-to-world spread).
+**Superseded 2026-12-20:** the bytes are nearly independent of the grid (a 384-cell grid's 2048 px file is as large as a 2048-cell grid's), the old
+table had drifted with the renderer (8192 px: 28 MB then, 39 - 48 MB now) and the model is refitted (`FILE_BYTES_PER_PX`, a width and a grid term;
+`cartalith-native/docs/evidence/export-estimate-2026-12-20/README.md`).
 
 Lossy JPEG XL at visually-lossless quality could plausibly reach 100-200 MB,
 but that is a quality trade on his linework, it is his call, and — see above —

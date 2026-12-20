@@ -5630,6 +5630,25 @@ func _plate_clip_rect(rect: Rect2) -> Rect2:
 		return Rect2()
 	return rect.grow(float(_plate_cells) * rect.size.x / float(_gw))
 
+## **The rect the overlay's scissor is laid at**: [`_plate_clip_rect`] with a pin-head allowance added at the TOP only
+## (`PLATE_PIN_ALLOWANCE_K` pin heights of the tallest tier, `_pin_head_r(9.0)`). A pin's tip stands on its cell and its head
+## rises above it, so a town on the map's first row lost up to ~15 px of head to the plate's top edge (phone form, where the
+## frame band is thinner than a floored head; verifier 2026-12-20, OUTSTANDING). Names are not affected: they are slid inside
+## the PLATE itself by `_into_plate`, which reads `_plate_clip_rect`, so no name or label can reach the allowance; only a
+## thing the nudge does not move (a pin, a river name along its line) can. `Rect2()` when there is no frame. Must never be
+## smaller than `_plate_clip_rect`, and must never extend any side but the top.
+func _plate_scissor_rect(rect: Rect2) -> Rect2:
+	var plate := _plate_clip_rect(rect)
+	if not plate.has_area():
+		return plate
+	var up := (PinMarker.STEM_RATIO + 1.0) * _pin_head_r(9.0, rect) * PLATE_PIN_ALLOWANCE_K
+	return Rect2(plate.position - Vector2(0.0, up), plate.size + Vector2(0.0, up))
+
+## Slack over the metropolis pin's own height for the things that make a pin taller than its tier's head: the hover growth
+## (`+1.5 sc`), an icon pin's bigger head and the outer-ring lift. A labelled judgement; the probe's top-row check
+## (`_plateframe_probe.gd`, check 10) is what sees a pin cut.
+const PLATE_PIN_ALLOWANCE_K := 1.25
+
 ## Edge labels cut mid-word (OUTSTANDING, verifier 2026-12-20 on `35308b4c`): `box`, a name's footprint in this control's
 ## local px, moved the least distance that puts all of it inside the plate (`_plate_clip_rect`) less `PLATE_NUDGE_PAD_PX`
 ## screen px of room for the halo -- the way `_draw_card` keeps a card on the screen. Returns `box` itself when it already
@@ -6289,14 +6308,14 @@ func _draw() -> void:
 	var rect := _displayed_rect()
 	## The plate scissor (Plate frame follow-ups item 1, 2026-12-20). Ruling LA (a) moved the frame outside the map and
 	## dropped the old inner-neatline scissor with it, after which edge town names and province labels ran across the
-	## frame and off the plate. One scissor rect at the plate's OUTER edge (`_plate_clip_rect`): names may sit on the
+	## frame and off the plate. One scissor rect at the plate's OUTER edge (`_plate_scissor_rect`: `_plate_clip_rect` plus a pin-head allowance at the top): names may sit on the
 	## frame band, nothing draws past it. `Control` re-sets custom rect and clip from its own rect on every
 	## `NOTIFICATION_DRAW`, which fires just before `_draw()`, so this lasts until the next content draw; a camera move
 	## does not come here and need not, since the rect is in this control's local space, which the camera carries. It
 	## clips the layer items too: a canvas item's clip bounds its children (`RendererCanvasCull` hands a clipping parent
 	## down as their clip owner). **Not on an export copy**: the export writes the frame in Rust around the map's pixels
 	## (`render::PlateFrame`), and its image edge is the plate's.
-	var plate := _plate_clip_rect(rect)
+	var plate := _plate_scissor_rect(rect)
 	if plate.has_area() and not _export_mode:
 		var ci := get_canvas_item()
 		RenderingServer.canvas_item_set_custom_rect(ci, true, plate)

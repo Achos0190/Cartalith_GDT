@@ -1,0 +1,2 @@
+  ROW grid 384 seed 20260906 png 32768 margin 856 est 131366646 file 532129603 err -75.3%
+RESULT: PASS
