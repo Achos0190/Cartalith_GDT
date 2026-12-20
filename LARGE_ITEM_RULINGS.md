@@ -3140,3 +3140,6 @@ Asked in the morning of 2026-12-20 after the night's lanes (Fable advised on (a)
 - **(s) BR-6 (close-up belt detail, including valleys finer than 1.5625 km, item (m)) moves to after the refactor,** beside world-scale terrain and zoom detail (owner, 2026-12-20). Before the refactor the mountain chain is CB-8 and the sheets in Rust, CB-7 (study first, (r)), KW (d) heights, then CB-9.
 - **(t) The sheets' forelimb bar is read only on sheets over 50 m** (owner, 2026-12-20): on 12345 the sheets stand at a median 17 m on flat ground and read 0.95-0.99 (the prototype fails too); sheets that low are invisible on the map.
 - **(u) The sheets' CB-R4 bar counts closed-basin area on sheet ground, which must not grow** (sheets on minus off), not the basin count: a sheet that splits a basin passes (1 600 km 31337: 441 → 413 km²), a new hollow fails.
+- **(v) Forearcs depend on trench sediment** (owner, 2026-12-20; Clift and Vannucchi 2004): about 4 in 10 margins are accretionary (thrust sheets, prism rock), the rest a bare crystalline forearc; this takes sheets off some wide flanks that O11's sheets now cover. CB-7 §11.11 carries it.
+- **(w) CB-7's erosion contrast is c = 1** (the literature's landscape range; G6 passes on 3 of 3 worlds).
+- **(x) The mature look stays:** 39-84 % of fold crests breached is accepted; LB-1's competent member keeps its thickness.
