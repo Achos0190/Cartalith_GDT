@@ -1,0 +1,45 @@
+"""vover2.py DIR_A DIR_B town...: per street class, metres of street edge outside the ring whose drawn stroke touches
+the wall's drawn stroke: centreline within (wall half + street drawn half) of the ring's centreline, with the street's
+drawn half from urban_layout_draw.gd (W_FILL/2 + casing 1.2) and wall half from WALL_W (curtain 2.25 assumed unless
+--half given). Also the fixed 4.55 m measure of the first verifier, and street metres within (3.6 + street half) of a
+ring vertex (curtain towers, WALL_TOWER_R_M)."""
+import json, sys, os, numpy as np
+FILL = {"primary": 6.0, "ringroad": 4.6, "quay": 4.6, "street": 3.2, "lane": 1.8}
+def segd(P, a, b):
+    ab = b - a; l2 = max(ab @ ab, 1e-12); t = np.clip(((P - a) @ ab) / l2, 0, 1)[:, None]
+    return np.hypot(*(P - (a + ab * t)).T)
+def pipv(P, R):
+    x, y = P[:, 0][:, None], P[:, 1][:, None]; x1, y1 = R[:, 0][None], R[:, 1][None]
+    x2, y2 = np.roll(R[:, 0], -1)[None], np.roll(R[:, 1], -1)[None]
+    m = (y1 > y) != (y2 > y); xs = (x2 - x1) * (y - y1) / np.where(y2 == y1, 1e-12, y2 - y1) + x1
+    return ((m & (x < xs)).sum(1) % 2) == 1
+def run(f, wh):
+    d = json.load(open(f)); R = np.array(d.get("ring") or [], float)
+    if len(R) < 3: return None
+    band = {}; fixed = {}; tower = {}
+    for e in d["edges"]:
+        cls = e[4]
+        if cls == "bank": hs = None
+        elif MAP: hs = FILL.get(cls, 3.0) * 1.25 / 2 + 1.0
+        else: hs = FILL.get(cls, 3.0) / 2 + 1.2
+        a = np.array(e[:2]); b = np.array(e[2:4]); L = np.hypot(*(b - a)); m = max(1, int(L * 2))
+        S = a + (b - a) * (np.arange(m + 1)[:, None] / m)
+        out = ~pipv(S, R)
+        dm = np.min([segd(S, R[k], R[(k + 1) % len(R)]) for k in range(len(R))], 0)
+        dv = np.min(np.hypot(*(S[:, None, :] - R[None]).transpose(2, 0, 1)), 1)
+        fixed[cls] = fixed.get(cls, 0.0) + L * float(((dm < 4.55)).mean())
+        if hs is not None:
+            band[cls] = band.get(cls, 0.0) + L * float(((dm < wh + hs - 1e-6) & out).mean())
+            tower[cls] = tower.get(cls, 0.0) + L * float(((dv < TR + hs) & out).mean())
+    r = lambda D: {k: round(v) for k, v in D.items() if v >= 1}
+    return r(band), r(fixed), r(tower)
+wh = 2.25; MAP = False; TR = 3.6
+args = sys.argv[1:]
+if args[0] == "--map": MAP = True; wh = 4.0; TR = 4.5; args = args[1:]
+if args[0] == "--half": wh = float(args[1]); args = args[2:]
+A, B = args[0], args[1]
+for t in args[2:]:
+    s, k = t.split("_")
+    for tag, D in (("A", A), ("B", B)):
+        r = run(os.path.join(D, s, "town_%s_%s.json" % (s, k)), wh)
+        print("%-10s %s band(outside)=%s fixed4.55=%s tower(outside)=%s" % (t, tag, *(r or (None, None, None))))

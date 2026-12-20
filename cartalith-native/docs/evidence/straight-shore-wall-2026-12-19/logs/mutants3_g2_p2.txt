@@ -1,0 +1,3 @@
+G2 line_clears give dropped -> KILLED | thread 'wallhug::tests::a_line_that_touches_a_street_stroke_does_not_clear' (6432) panicked at crates\cartalith-urban\src\wallhug\tests.rs:1181:5: | test result: FAILED. 53 passed; 1 failed; 0 ignored; 0 measured; 555 filtered out; finished in 2.60s | error: test failed, to rerun pass `-p cartalith-urban --lib`
+P2 loose drop always (untangle path) -> SURVIVED | test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 555 filtered out; finished in 2.71s
+restored b9219bb35847

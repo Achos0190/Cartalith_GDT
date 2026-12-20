@@ -1239,8 +1239,9 @@ of quay. It also kept V's at lane heads (73.7 degrees on #3; 62 and 68 on #7) an
 - **Simplify.** It only moves the line inland.
 - **Lane heads.** The line rises behind a lane head with a flat top.
 - **Riverbanks.** It runs in front of a riverbank's house line.
-- **Short sides.** No side is under `SETTLE_LOCAL_MIN_SIDE_M` (7.2 m), enforced by `merge_short_sides` and
-  `drop_loose_ends`.
+- **Short sides.** No side of a run the street-following line lays is under `SETTLE_LOCAL_MIN_SIDE_M`, enforced by
+  `merge_short_sides` and `drop_loose_ends`. Runs the earlier candidates lay keep their own sides (483920 #0 and 912345
+  #8 keep 1.4 m ones).
 
 **Measures.** Both seeds, all towns at 384 x 288, measured on the waterfront wall:
 
@@ -1255,6 +1256,24 @@ of quay. It also kept V's at lane heads (73.7 degrees on #3; 62 and 68 on #7) an
 - **Rules version:** 28.
 - **Checks:** `_rivertown_probe --quick` passes 20 of 20 in app state, and `par_test` is green.
 - **Evidence:** the README's "Follow-up" section.
+
+**Round 3 (2026-12-20, second verifier).** The bands were the ink plan's, but the default map look draws wider, and in
+it the wall still covered 147 m of #3's quay. Now:
+
+- **Bands.** They come from the wider of the two looks (`drawn_street_half_m`, `drawn_wall_half_m`, citing
+  `urban_layout_look.gd` and `urban_layout_draw.gd`).
+- **Shortest side.** `SETTLE_LOCAL_MIN_SIDE_M` is 9 m.
+- **Test.** A new test pins the find's `clears` check (483920 #5's gate case).
+
+Results:
+
+- **#3's quay overlap is 0 m** in both looks: 43 m in the map look before the work, 147 m after round 2.
+- **No class is worse than before** in either look, on the six towns.
+- **912345 #8 and #10** fall back to their walls from before the work.
+- **470 of 474 towns** are byte-identical to before the work.
+- **Waterfront turns:** ra 25, t60 62, teeth 30, 660 deg/km (before: 55, 92, 55, 749).
+- **Rules version:** 29.
+- **Evidence:** the README's "Round 3" section.
 
 ### Godot 4.8 (Ruling KT, 2026-12-15)
 

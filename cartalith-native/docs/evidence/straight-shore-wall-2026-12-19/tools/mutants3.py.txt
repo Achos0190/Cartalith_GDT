@@ -1,0 +1,49 @@
+"""mutants2.py: each mutant an exact literal replace in wallhug.rs (occurs once, asserted), the wallhug tests run,
+the file restored in `finally` and its hash checked."""
+import hashlib, subprocess, os
+P = r"C:/cw/sw/cartalith-native/crates/cartalith-urban/src/wallhug.rs"
+M = [
+    ("A local candidates dropped", ".filter(|_| behind > f64::NEG_INFINITY)\n                        .map(|t| {", ".filter(|_| false)\n                        .map(|t| {"),
+    ("B slant 0.0", "(q.dist(f) - flat_half(c)).max(0.0) * (SETTLE_REACH_M / SETTLE_TAPER_M)", "(q.dist(f) - flat_half(c)).max(0.0) * 0.0"),
+    ("C band dropped from the clearance", "(q, d, c.max(b)))", "(q, d, c.max(0.0 * b)))"),
+    ("E flat top dropped", "(q.dist(f) - flat_half(c)).max(0.0) *", "q.dist(f) *"),
+    ("E2 flat top not widened", "c.max(SETTLE_LOCAL_MIN_SIDE_M / 2.0) + SHORE_STEP_M", "c"),
+    ("F banks kept outside", "stands_with(l, true)", "stands_with(l, false)"),
+    ("G line_clears always true", "dist_pt_seg(p, w[0], w[1]) >= b - 1e-6))", "true))"),
+    ("G2 line_clears give dropped", "dist_pt_seg(p, w[0], w[1]) >= b - 1e-6))", "dist_pt_seg(p, w[0], w[1]) >= b))"),
+    ("H clears not judged in find", "stands_with(l, true) && clears(&l.1) &&", "stands_with(l, true) &&"),
+    ("I min side 0", "pub const SETTLE_LOCAL_MIN_SIDE_M: f64 = 2.0 * 3.6 * 1.25;", "pub const SETTLE_LOCAL_MIN_SIDE_M: f64 = 0.0;"),
+    ("J merge not called", "merge_short_sides(&simplify_out(&line, SETTLE_LOCAL_SIMPLIFY_M, -orient, false), orient, &clears)", "simplify_out(&line, SETTLE_LOCAL_SIMPLIFY_M, -orient, false)"),
+    ("J2 merge ignores its check", "ok(&c).then_some(c)", "Some(c)"),
+    ("J3 merge order reversed", "vec![k + 1, k]", "vec![k, k + 1]"),
+    ("S plain simplify", "merge_short_sides(&simplify_out(&line, SETTLE_LOCAL_SIMPLIFY_M, -orient, false)", "merge_short_sides(&simplify(&line, SETTLE_LOCAL_SIMPLIFY_M)"),
+    ("K bank arm dropped", "crate::riverbank::BANK_CLASS => return None,", ""),
+    ("L turn guard dropped", "&& total_turn(&l.1) < total_turn(&old_line))", ")"),
+    ("N lot under the wall not exempt", "let under = |p: Vec2| local && new.windows(2)", "let under = |p: Vec2| false && new.windows(2)"),
+    ("O loose test dropped", "if short && loose.contains(&v) && dist_pt_seg", "if short && dist_pt_seg"),
+    ("O2 loose bend tolerance infinite", "loose.contains(&v) && dist_pt_seg(v, a, b) < SETTLE_LOCAL_SIMPLIFY_M", "loose.contains(&v) && dist_pt_seg(v, a, b) < f64::INFINITY"),
+    ("P loose drop always", "then_some(if by_local_any { drop_loose_ends(out, &loose) } else { out })", "then_some(drop_loose_ends(out, &loose))"),
+    ("Q map look's street term dropped", "Some(f64::max(fill / 2.0 + DRAWN_CASING_HALF_M, fill * MAP_LOOK_FILL_SCALE / 2.0 + MAP_LOOK_CASING_HALF_M))", "Some(fill / 2.0 + DRAWN_CASING_HALF_M)"),
+    ("Q2 map look's curtain dropped", "_ => (4.5 * 1.2 + 2.0 * 1.3) / 2.0,", "_ => 2.25,"),
+    ("Q3 min side the ink plan's", "pub const SETTLE_LOCAL_MIN_SIDE_M: f64 = 2.0 * 3.6 * 1.25;", "pub const SETTLE_LOCAL_MIN_SIDE_M: f64 = 2.0 * 3.6;"),
+    ("M floor dropped", ".fold(SETTLE_INSET_M, f64::max)\n}", ".fold(f64::NEG_INFINITY, f64::max)\n}"),
+]
+orig = open(P, "rb").read()
+h0 = hashlib.sha256(orig).hexdigest()
+crlf = b"\r\n" in orig
+env = dict(os.environ, CARGO_TARGET_DIR="C:/cw/sw_t")
+for name, a, b in M:
+    s = orig.decode()
+    if crlf:
+        a, b = a.replace("\n", "\r\n"), b.replace("\n", "\r\n")
+    assert s.count(a) == 1, (name, s.count(a))
+    try:
+        open(P, "wb").write(s.replace(a, b).encode())
+        r = subprocess.run(["cargo", "test", "-q", "-p", "cartalith-urban", "--lib", "wallhug"], cwd="C:/cw/sw/cartalith-native", capture_output=True, text=True, env=env)
+        out = r.stdout + r.stderr
+        res = [l for l in out.splitlines() if "test result" in l or "panicked at" in l or l.startswith("error")]
+        print(name, "->", "KILLED" if r.returncode != 0 else "SURVIVED", "|", " | ".join(res)[:500], flush=True)
+    finally:
+        open(P, "wb").write(orig)
+assert hashlib.sha256(open(P, "rb").read()).hexdigest() == h0
+print("restored", h0[:12])

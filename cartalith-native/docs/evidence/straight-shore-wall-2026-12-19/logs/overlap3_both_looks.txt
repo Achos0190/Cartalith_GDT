@@ -1,0 +1,50 @@
+== look ink plan (default arguments)
+483920_0   before band(outside)={'primary': 55, 'street': 9} fixed4.55={'primary': 116, 'street': 90, 'lane': 56, 'ringroad': 12} tower(outside)={'primary': 23}
+483920_0   after1 band(outside)={'primary': 55, 'street': 9} fixed4.55={'primary': 116, 'street': 90, 'lane': 56, 'ringroad': 11} tower(outside)={'primary': 23}
+483920_3   before band(outside)={'primary': 24, 'street': 4, 'quay': 14} fixed4.55={'primary': 37, 'street': 55, 'quay': 5, 'bank': 6} tower(outside)={'primary': 7, 'street': 3, 'quay': 18}
+483920_3   after1 band(outside)={'primary': 24, 'street': 105, 'quay': 176} fixed4.55={'primary': 28, 'street': 115, 'quay': 164, 'bank': 189} tower(outside)={'primary': 11, 'street': 35, 'quay': 55}
+483920_7   before band(outside)={'primary': 18, 'street': 14} fixed4.55={'primary': 22, 'street': 134, 'lane': 1} tower(outside)={'primary': 16, 'street': 14}
+483920_7   after1 band(outside)={'primary': 19, 'street': 14} fixed4.55={'primary': 22, 'street': 117} tower(outside)={'primary': 20, 'street': 14}
+483920_10  before band(outside)={'primary': 29} fixed4.55={'primary': 46, 'street': 12, 'lane': 2} tower(outside)={'primary': 23}
+483920_10  after1 band(outside)={'primary': 29} fixed4.55={'primary': 44, 'street': 10, 'lane': 1} tower(outside)={'primary': 23}
+912345_8   before band(outside)={'primary': 13, 'street': 16} fixed4.55={'primary': 19, 'street': 41} tower(outside)={'primary': 14, 'street': 10}
+912345_8   after1 band(outside)={'primary': 13, 'street': 16} fixed4.55={'primary': 19, 'street': 33} tower(outside)={'primary': 14, 'street': 10}
+912345_10  before band(outside)={'primary': 24} fixed4.55={'primary': 33, 'street': 5} tower(outside)={}
+912345_10  after1 band(outside)={'primary': 24} fixed4.55={'primary': 33, 'street': 3} tower(outside)={}
+483920_0   after2 band(outside)={'primary': 55, 'street': 9} fixed4.55={'primary': 116, 'street': 90, 'lane': 56, 'ringroad': 11} tower(outside)={'primary': 23}
+483920_0   after3 band(outside)={'primary': 55, 'street': 9} fixed4.55={'primary': 116, 'street': 90, 'lane': 56, 'ringroad': 11} tower(outside)={'primary': 23}
+483920_3   after2 band(outside)={'primary': 20} fixed4.55={'primary': 27, 'street': 14} tower(outside)={'primary': 7, 'quay': 36}
+483920_3   after3 band(outside)={'primary': 20} fixed4.55={'primary': 27, 'street': 9} tower(outside)={'primary': 7}
+483920_7   after2 band(outside)={'primary': 14, 'street': 14} fixed4.55={'primary': 20, 'street': 113} tower(outside)={'primary': 16, 'street': 14}
+483920_7   after3 band(outside)={'primary': 14, 'street': 14} fixed4.55={'primary': 20, 'street': 113} tower(outside)={'primary': 16, 'street': 14}
+483920_10  after2 band(outside)={'primary': 29} fixed4.55={'primary': 47, 'street': 7, 'lane': 2} tower(outside)={'primary': 23}
+483920_10  after3 band(outside)={'primary': 29} fixed4.55={'primary': 49, 'street': 7, 'lane': 2} tower(outside)={'primary': 23}
+912345_8   after2 band(outside)={'primary': 13, 'street': 16} fixed4.55={'primary': 19, 'street': 22} tower(outside)={'primary': 14, 'street': 10}
+912345_8   after3 band(outside)={'primary': 13, 'street': 16} fixed4.55={'primary': 19, 'street': 41} tower(outside)={'primary': 14, 'street': 10}
+912345_10  after2 band(outside)={'primary': 24} fixed4.55={'primary': 33, 'street': 3} tower(outside)={}
+912345_10  after3 band(outside)={'primary': 24} fixed4.55={'primary': 33, 'street': 5} tower(outside)={}
+== look --map
+483920_0   before band(outside)={'primary': 60, 'street': 14} fixed4.55={'primary': 116, 'street': 90, 'lane': 56, 'ringroad': 12} tower(outside)={'primary': 29, 'street': 3}
+483920_0   after1 band(outside)={'primary': 60, 'street': 14, 'quay': 7} fixed4.55={'primary': 116, 'street': 90, 'lane': 56, 'ringroad': 11} tower(outside)={'primary': 29, 'street': 3, 'quay': 9}
+483920_3   before band(outside)={'primary': 33, 'street': 38, 'quay': 43} fixed4.55={'primary': 37, 'street': 55, 'quay': 5, 'bank': 6} tower(outside)={'primary': 9, 'street': 8, 'quay': 25}
+483920_3   after1 band(outside)={'primary': 33, 'street': 107, 'quay': 189} fixed4.55={'primary': 28, 'street': 115, 'quay': 164, 'bank': 189} tower(outside)={'primary': 14, 'street': 43, 'quay': 68}
+483920_7   before band(outside)={'primary': 25, 'street': 14} fixed4.55={'primary': 22, 'street': 134, 'lane': 1} tower(outside)={'primary': 19, 'street': 14}
+483920_7   after1 band(outside)={'primary': 26, 'street': 14} fixed4.55={'primary': 22, 'street': 117} tower(outside)={'primary': 25, 'street': 14}
+483920_10  before band(outside)={'primary': 40} fixed4.55={'primary': 46, 'street': 12, 'lane': 2} tower(outside)={'primary': 28}
+483920_10  after1 band(outside)={'primary': 40} fixed4.55={'primary': 44, 'street': 10, 'lane': 1} tower(outside)={'primary': 28}
+912345_8   before band(outside)={'primary': 18, 'street': 19} fixed4.55={'primary': 19, 'street': 41} tower(outside)={'primary': 17, 'street': 14}
+912345_8   after1 band(outside)={'primary': 18, 'street': 19} fixed4.55={'primary': 19, 'street': 33} tower(outside)={'primary': 17, 'street': 14}
+912345_10  before band(outside)={'primary': 33} fixed4.55={'primary': 33, 'street': 5} tower(outside)={'primary': 4}
+912345_10  after1 band(outside)={'primary': 33} fixed4.55={'primary': 33, 'street': 3} tower(outside)={'primary': 4}
+483920_0   after2 band(outside)={'primary': 60, 'street': 14} fixed4.55={'primary': 116, 'street': 90, 'lane': 56, 'ringroad': 11} tower(outside)={'primary': 29, 'street': 3, 'quay': 2}
+483920_0   after3 band(outside)={'primary': 60, 'street': 14} fixed4.55={'primary': 116, 'street': 90, 'lane': 56, 'ringroad': 11} tower(outside)={'primary': 29, 'street': 3, 'quay': 2}
+483920_3   after2 band(outside)={'primary': 29, 'street': 3, 'quay': 147} fixed4.55={'primary': 27, 'street': 14} tower(outside)={'primary': 9, 'quay': 54}
+483920_3   after3 band(outside)={'primary': 27} fixed4.55={'primary': 27, 'street': 9} tower(outside)={'primary': 9, 'quay': 3}
+483920_7   after2 band(outside)={'primary': 21, 'street': 14} fixed4.55={'primary': 20, 'street': 113} tower(outside)={'primary': 19, 'street': 14}
+483920_7   after3 band(outside)={'primary': 19, 'street': 14} fixed4.55={'primary': 20, 'street': 113} tower(outside)={'primary': 19, 'street': 14}
+483920_10  after2 band(outside)={'primary': 40} fixed4.55={'primary': 47, 'street': 7, 'lane': 2} tower(outside)={'primary': 28}
+483920_10  after3 band(outside)={'primary': 40} fixed4.55={'primary': 49, 'street': 7, 'lane': 2} tower(outside)={'primary': 28}
+912345_8   after2 band(outside)={'primary': 18, 'street': 19} fixed4.55={'primary': 19, 'street': 22} tower(outside)={'primary': 17, 'street': 14}
+912345_8   after3 band(outside)={'primary': 18, 'street': 19} fixed4.55={'primary': 19, 'street': 41} tower(outside)={'primary': 17, 'street': 14}
+912345_10  after2 band(outside)={'primary': 33} fixed4.55={'primary': 33, 'street': 3} tower(outside)={'primary': 4}
+912345_10  after3 band(outside)={'primary': 33} fixed4.55={'primary': 33, 'street': 5} tower(outside)={'primary': 4}

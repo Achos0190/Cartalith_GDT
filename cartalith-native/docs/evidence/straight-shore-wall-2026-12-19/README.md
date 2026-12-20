@@ -131,7 +131,8 @@ The verifier found five things wrong with the change above. Each is fixed in `wa
   - `drawn_wall_half_m`: curtain 2.25, palisade 1.1, ditch 0.8 m.
   - `drawn_street_half_m`: half of `W_FILL`, plus the casing's 1.2 m. Primary 4.2, ringroad and quay 3.5, street
     2.8, lane 2.1 m.
-  - Both come from `godot-project/shell/urban_layout_draw.gd`'s `WALL_W`, `W_FILL` and the 2.4 m casing.
+  - Both come from `godot-project/shell/urban_layout_draw.gd`'s `WALL_W`, `W_FILL` and the 2.4 m casing: the ink
+    plan only. *Round 3 widens them to the default map look's, which draws wider (below).*
   - A riverbank house line (`BANK_CLASS`) is not drawn, so it has no band. The line may run in front of it, and a
     riverbank's houses come inside the wall.
 - **`line_clears`** judges every street sample against the drawn line. A line that comes within a sample's band is
@@ -139,9 +140,10 @@ The verifier found five things wrong with the change above. Each is fixed in `wa
 - **The simplify only moves inland.** It is now `simplify_out` turned to the land, and its result must still clear.
 - **Flat tops.** `local_offset`'s plateau is at least half of `SETTLE_LOCAL_MIN_SIDE_M` wide, so the line rises
   behind a lane head with a flat top, not a point. This is what removes the V's.
-- **No side shorter than two tower radii** (`SETTLE_LOCAL_MIN_SIDE_M` = 7.2 m).
+- **No side shorter than two tower radii** (`SETTLE_LOCAL_MIN_SIDE_M` = 7.2 m, the ink plan's towers; round 3 makes
+  it 9.0 m, the map look's), on the runs the street-following line lays.
   - `merge_short_sides` drops the vertex of a short side, outer first. It only keeps a result that still clears.
-  - `drop_loose_ends` closes up a run's end vertex that makes a short side and lies within 1.5 m of the chord.
+  - `drop_loose_ends` closes up a run's end vertex that makes a short side and lies within `SETTLE_LOCAL_SIMPLIFY_M` (2 m) of the chord. *(Corrected in round 3: this said 1.5 m.)*
   - Both run only where the street-following line laid a run. This keeps every ring the earlier candidates settle
     unchanged.
 - **Lots under the wall:** a lot within the wall's drawn half-width of the new line is not "left outside".
@@ -245,12 +247,144 @@ Pixels that differ from the `after` frames:
   isolation with the exact literal, then restored, with the hash checked.
   - **Killed:** A, B, C, E, E2, F, G, G2, I, J, J2, J3, S, K, L, M, N, O, O2, P.
   - **Survived:**
-    - **H:** `clears` dropped from the `find`. The simplify and the merge already check `clears`, and the offset
-      clearance enforces the band on the samples, so the extra check is a backstop.
+    - **H:** `clears` dropped from the `find`. *Corrected in round 3:* this said the check was a backstop because the
+      simplify already checks `clears`. The simplify does not; only the merge does. Without the check, 483920 #5's
+      line came within 0.55 m of the primary beside both gates. Round 3 adds the test that kills H.
     - **P2:** the gate on `drop_loose_ends` on the untangle path. No fixture reaches that path with a loose end.
 - **`_rivertown_probe.gd --quick`**, app state: `RESULT: PASS (0 failed) checks=20` (`logs/rivertown_quick_after2.txt`; the probe file as of the rebase onto `addca596`).
 - **`python -I cartalith-native/tools/par_test.py`** on the rebased commit: OK, passed 7 509, failed 0, ignored 231,
   81 binaries, doctests 1 / 0 (`logs/par_test_after2.txt`). Clippy reports nothing new in `wallhug` or `town_freeze`.
+
+## Round 3 (2026-12-20, second verifier)
+
+The second verifier's files are in `C:/cw/vsw_scr/`, outside the tree. Its `vover2.py` is kept here as
+`tools/vover2.py.txt`.
+
+### What was wrong
+
+- **The default look still drew the wall over #3's quay.**
+  - Round 2's bands came from the ink plan (`urban_layout_draw.gd`).
+  - The default map look (`urban_layout_look.gd`, Ruling FF) draws wider:
+    - `_draw_curtain`: a band of `WALL_W` x 1.2 (5.4 m) with a 1.3 m outline each side, 4.0 m a side;
+    - `_draw_streets`: a fill of `W_FILL` x 1.25 with a 2.0 m casing (quay 3.875 m a side);
+    - towers of radius `WALL_TOWER_R_M` x 1.25 (4.5 m).
+  - Quay metres touching the wall on #3 in the map look: 43 before the work, 189 after round 1, 147 after round 2.
+- **Mutant H was not a backstop.** Dropping the find's `clears` changes 483920 #5: its line came within 0.55 m of the
+  primary beside both gates. The README's claim that "the simplify already checks `clears`" was false.
+- **Prose:**
+  - this README gave `drop_loose_ends` 1.5 m (the code uses `SETTLE_LOCAL_SIMPLIFY_M`, 2 m);
+  - `DRAWN_CASING_HALF_M` said "never more than 2.4 m", which a pixel floor breaks below about 0.42 px/m;
+  - "from `urban_layout_draw.gd`" and "no two towers overlap" held for the ink plan only;
+  - `STATUS.md`'s "No side is under 7.2 m" was false for 483920 #0 and 912345 #8.
+
+### Change
+
+- **Bands.** `drawn_street_half_m` and `drawn_wall_half_m` take the wider of the two looks, and cite both.
+  - In practice that is the map look: curtain 4.0; primary 4.75, ringroad and quay 3.875, street 3.0, lane 2.125,
+    other 2.875 m a side.
+  - Palisade (1.1) and ditch (0.8) stay the ink plan's widths, because the map look draws those styles with the ink
+    plan's strokes.
+  - A bastioned wall takes the curtain's 4.0 m, a judgement erring wide.
+  - `SETTLE_LOCAL_MIN_SIDE_M` is 9.0 m: twice the map look's tower radius.
+  - The docs now say a band in metres cannot follow either look's pixel floors at low zoom.
+- **H.** New test `a_street_following_line_beside_a_gate_street_is_refused`. It has a primary leaving beside a run's
+  end, as on #5, and only the find's `clears` turns it red.
+- **#5 is not changed.** It keeps its tower-every-few-metres wall. Re-ending runs at gates is not small, so it is a row
+  in `OUTSTANDING_WORK.md`.
+- **Tests.**
+  - `a_waterfront_primary_sets_the_band_past_the_clearance`: a band past the 8 m clearance (mutant C).
+  - A rounding case in `a_line_that_touches_a_street_stroke_does_not_clear` (mutant G2).
+  - The fixtures now pass the map look's wall half-width.
+- **Rules version.** `URBAN_RULES_VERSION` is 29. The pinned hashes are unchanged.
+
+### Which towns fall back
+
+The wider bands refuse the street-following line on **912345 #8 and #10**. Both fall back to their wall from before
+this work, byte-identical to `3a282bfb`'s:
+
+- 912345 #10's kink (369 -> 446 deg/km in round 2) goes with it.
+- So does its small gain: one right-angle turn comes back, 567 deg/km.
+
+Over the 474 towns, **470 are byte-identical to before this work**. The four that change are 483920 #0, #3, #7 and
+#10.
+
+### Measures (`logs/metric3_*.txt`, `logs/overlap3_both_looks.txt`)
+
+Waterfront wall over both seeds, 384 x 288:
+
+| | ra | t60 | teeth | deg/km |
+|---|---|---|---|---|
+| before | 55 | 92 | 55 | 749 |
+| after round 1 | 23 | 65 | 32 | 651 |
+| after round 2 | 22 | 59 | 25 | 645 |
+| after round 3 | 25 | 62 | 30 | 660 |
+
+Round 3 is slightly behind round 2 because 912345 #8 and #10 return to their walls from before the work.
+
+**Stroke overlap.** Metres of street outside the ring whose drawn stroke touches the wall's, from `vover2.py`, ink plan
+(`ink`) and `--map` (`map`). Not shown: 483920 #0, unchanged from before in both looks (ink primary 55, street 9; map
+primary 60, street 14), and 912345 #8 and #10, identical to before in both looks.
+
+**Quay** (the verifier's measure):
+
+| town | look | before | round 1 | round 2 | round 3 |
+|---|---|---|---|---|---|
+| 483920 #3 | ink | 14 | 176 | 0 | **0** |
+| 483920 #3 | map | 43 | 189 | 147 | **0** |
+
+**Primary and street**, before against round 3:
+
+| town | look | primary before | primary round 3 | street before | street round 3 |
+|---|---|---|---|---|---|
+| 483920 #3 | ink | 24 | 20 | 4 | 0 |
+| 483920 #3 | map | 33 | 27 | 38 | 0 |
+| 483920 #7 | ink | 18 | 14 | 14 | 14 |
+| 483920 #7 | map | 25 | 19 | 14 | 14 |
+| 483920 #10 | ink | 29 | 29 | 0 | 0 |
+| 483920 #10 | map | 40 | 40 | 0 | 0 |
+
+No class in either look is worse than before. #7's and #10's remaining metres are no more than before the work; I
+did not trace where along the ring they lie.
+
+**Shortest waterfront side:** #3 12.0 m, #10 10.4 m. #7 keeps a row of 7.7 m sides along a stretch that is
+unchanged from before the work, not on its street-following run. **Drawn water:** `wetv` 0 in every changed town.
+
+**Turns that remain** (≥ 45 degrees, flanked by opposite turns):
+
+| town | where | turn | change |
+|---|---|---|---|
+| 483920 #3 | (1273, 1197) | 70 degrees | 60 in round 2 |
+| 483920 #7 | (1595, 1708) | 57 degrees | new |
+| 483920 #10 | (1351, 1642) | 72 degrees | unchanged |
+
+- **#3:** a dip between two lane heads.
+- **#7:** the 9 m minimum side merged the 6 m flat bottom of a dip toward the water into a point.
+
+### Frames (opened and looked at)
+
+- **Map look:** `*_after3.png`.
+- **Ink plan:** `ink_*_before.png` (pre-change DLL) and `ink_*_after3.png`.
+- **Both forms:** desktop (`frames_desktop/`) and phone (`frames_phone/`, the full sheet).
+- **Runs:** every run ended `rc 0` (`logs/frames_r3*` and `logs/frames_pre_L1_*`). The probe copy takes `SWALL_LOOK`
+  (0 for the map look, 1 for the ink plan): `tools/_swall_probe.gd.txt`.
+- **#3:** in both looks the wall runs straight behind the quay, which is clear of it, with one notch at the lane head.
+- **#7:** the landing as in round 2.
+- **#10:** a short stretch at the crop's lower-left edge.
+- **#1:** 0 pixels differ, in both looks and both forms.
+
+### Checks
+
+- **Unit tests:** 54 wallhug tests.
+- **Mutants:** each run in isolation (`tools/mutants3.py.txt`, `logs/mutants3_result.txt`; G2 and P2 alone,
+  `logs/mutants3_g2_p2.txt`).
+  - **Killed:** A, B, C, E, E2, F, G, G2, H, I, J, J2, J3, S, K, L, N, O, O2, P, Q, Q2, Q3, M.
+    - Q drops the map look's street term.
+    - Q2 drops the map look's curtain.
+    - Q3 sets the minimum side to the ink plan's.
+    - G2 was killed after the rounding case was added.
+  - **Survived:** P2, on the untangle path, as in round 2.
+- **`_rivertown_probe.gd --quick`**, app state: see `logs/rivertown_quick_after3.txt`.
+- **`par_test`:** `logs/par_test_after3.txt`.
 
 ## Not done
 

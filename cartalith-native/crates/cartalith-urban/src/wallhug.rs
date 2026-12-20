@@ -1653,26 +1653,50 @@ pub const SETTLE_SIMPLIFY_M: f64 = 0.5;
 pub const SETTLE_LOCAL_SIMPLIFY_M: f64 = SETTLE_STREET_CLEAR_M / 4.0;
 
 /// The shortest side, metres, of a line [`settle_on_shore`] lays behind each
-/// street ([`local_offset`]): two closer vertices are merged into one at their
-/// midpoint. Twice the City Viewer's tower radius (`urban_layout_draw.gd`'s
-/// `WALL_TOWER_R_M`, 3.6 m; a tower is drawn at every curtain vertex), so no
-/// two towers on such a line overlap; the first cut of this row left sides of
-/// 3.8 m (483920 #10) and 4.0 m (#7) at 384 x 288 (verifier, 2026-12-20).
-pub const SETTLE_LOCAL_MIN_SIDE_M: f64 = 2.0 * 3.6;
+/// street ([`local_offset`]); [`merge_short_sides`] and [`drop_loose_ends`]
+/// close up a shorter one by dropping a vertex. Twice the larger drawn tower
+/// radius of the City Viewer's two looks, since a tower is drawn at every
+/// curtain vertex in both: the ink plan's (`urban_layout_draw.gd`'s
+/// `WALL_TOWER_R_M`, 3.6 m) and the default map look's
+/// (`urban_layout_look.gd`'s `_draw_curtain`, `WALL_TOWER_R_M * 1.25`,
+/// 4.5 m), so no two towers on such a line overlap in either look at a zoom
+/// where the towers are drawn to scale (below about one pixel a metre each
+/// look's pixel floors widen them further). The first cut of this row left
+/// sides of 3.8 m (483920 #10) and 4.0 m (#7) at 384 x 288 (verifier,
+/// 2026-12-20). **Must never** be read as a bound on the whole ring: runs the
+/// earlier candidates lay keep their own sides.
+pub const SETTLE_LOCAL_MIN_SIDE_M: f64 = 2.0 * 3.6 * 1.25;
 
-/// Half the drawn width, metres, of a street's ink casing in the City Viewer:
-/// `urban_layout_draw.gd`'s casing adds `2.4 * m_scale` to the fill (capped
-/// in pixels, so never more than 2.4 m of model width), half of it each side.
+/// Half the drawn width, metres, a street's edge ("casing") adds each side of
+/// its fill: the larger of the City Viewer's two looks at a zoom where both
+/// draw to scale. The ink plan (`urban_layout_draw.gd`) adds `2.4 * m_scale`
+/// (1.2 m a side); the default map look (`urban_layout_look.gd`'s
+/// `_draw_streets`, Ruling FF) adds `2.0 * m_scale` (1.0 m a side) to a fill
+/// already 1.25 times wider, which [`drawn_street_half_m`] counts. Both
+/// casings are clamped in pixels (the map look's to between 1 and 4 pixel
+/// floors), so below about half a pixel a metre a stroke is wider than this
+/// in model metres; a band in metres cannot follow a pixel floor.
 pub const DRAWN_CASING_HALF_M: f64 = 1.2;
 
+/// The map look's street casing, metres a side (`urban_layout_look.gd`'s
+/// `_draw_streets`: `2.0 * m_scale` in all); see [`DRAWN_CASING_HALF_M`].
+const MAP_LOOK_CASING_HALF_M: f64 = 1.0;
+
+/// The map look's street fill over the ink plan's `W_FILL`
+/// (`urban_layout_look.gd`'s `_draw_streets`, `W_FILL * 1.25`).
+const MAP_LOOK_FILL_SCALE: f64 = 1.25;
+
 /// Half the drawn width, metres, of a street of class `cls` in the City
-/// Viewer: half `urban_layout_draw.gd`'s `W_FILL` (primary 6, ringroad and
-/// quay 4.6, street 3.2, lane 1.8; 3.0 for a class it does not list) plus
-/// [`DRAWN_CASING_HALF_M`]. `None` for a [`crate::riverbank::BANK_CLASS`]
-/// edge, which no renderer draws (the riverside houses' revetment line).
-/// For [`settle_wall_on_shore`], which keeps a wall laid behind each street
-/// off the street's drawn stroke. **Must never** return a width for a bank
-/// edge: it is not a street a wall should stand back from.
+/// Viewer, the wider of its two looks: the ink plan's half `W_FILL` (primary
+/// 6, ringroad and quay 4.6, street 3.2, lane 1.8; 3.0 for a class it does not
+/// list) plus [`DRAWN_CASING_HALF_M`], or the map look's `W_FILL * 1.25` / 2
+/// plus [`MAP_LOOK_CASING_HALF_M`] (the map look's is the wider for every
+/// class: primary 4.75, ringroad and quay 3.875, street 3.0, lane 2.125 m).
+/// `None` for a [`crate::riverbank::BANK_CLASS`] edge, which neither look
+/// draws (the riverside houses' revetment line). For
+/// [`settle_wall_on_shore`], which keeps a wall laid behind each street off
+/// the street's drawn stroke. **Must never** return a width for a bank edge:
+/// it is not a street a wall should stand back from.
 pub fn drawn_street_half_m(cls: &str) -> Option<f64> {
     let fill = match cls {
         crate::riverbank::BANK_CLASS => return None,
@@ -1682,17 +1706,25 @@ pub fn drawn_street_half_m(cls: &str) -> Option<f64> {
         "lane" => 1.8,
         _ => 3.0,
     };
-    Some(fill / 2.0 + DRAWN_CASING_HALF_M)
+    Some(f64::max(fill / 2.0 + DRAWN_CASING_HALF_M, fill * MAP_LOOK_FILL_SCALE / 2.0 + MAP_LOOK_CASING_HALF_M))
 }
 
 /// Half the drawn width, metres, of a wall of style `style` in the City
-/// Viewer: half `urban_layout_draw.gd`'s `WALL_W` (curtain 4.5, palisade 2.2,
-/// ditch 1.6; the curtain's 4.5 for any other style, as the draw does).
+/// Viewer, the wider of its two looks. A curtain (and any style the draws do
+/// not name): the map look's (`urban_layout_look.gd`'s `_draw_curtain`, a
+/// band of `WALL_W["curtain"] * 1.2` = 5.4 m with a 1.3 m outline each side:
+/// 4.0 m a side), wider than the ink plan's half `WALL_W` (2.25 m). A
+/// palisade or a ditch: the ink plan's half `WALL_W` (palisade 2.2, ditch
+/// 1.6), which the map look draws with the ink plan's own strokes. A
+/// bastioned wall (both looks: `urban_layout_draw.gd`'s
+/// `_draw_bastioned_wall`, a curtain-width line with bastions) takes the
+/// curtain's 4.0 m, a labelled judgement erring wide for its bastions. All
+/// are pixel-floored at low zoom, as [`DRAWN_CASING_HALF_M`] says.
 pub fn drawn_wall_half_m(style: &str) -> f64 {
     match style {
         "palisade" => 1.1,
         "ditch" => 0.8,
-        _ => 2.25,
+        _ => (4.5 * 1.2 + 2.0 * 1.3) / 2.0,
     }
 }
 

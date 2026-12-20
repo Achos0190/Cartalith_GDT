@@ -78,8 +78,9 @@ func _ready() -> void:
 			cv.size = Vector2i(1560, 960)
 			cv.position = Vector2i(20, 20)
 		await _frames(8)
-		cv._look_picker.select(0)
-		cv._look_picker.item_selected.emit(0)
+		var look_i := int(OS.get_environment("SWALL_LOOK")) if OS.has_environment("SWALL_LOOK") else 0
+		cv._look_picker.select(look_i)
+		cv._look_picker.item_selected.emit(look_i)
 		await _frames(3)
 		var ring: PackedVector2Array = cv._layout.get("wall_ring", PackedVector2Array())
 		var rs := []
