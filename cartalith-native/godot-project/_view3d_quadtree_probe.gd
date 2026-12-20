@@ -182,6 +182,7 @@ func _ready() -> void:
 			await _leg_f()
 		if _run("h"):
 			await _leg_h()
+	_ok("no wait for the quadtree to settle timed out", _settle_timeouts == 0, "%d timeouts" % _settle_timeouts)
 	DccSettings.set_view3d_result({})
 	DccSettings.set_view3d_forced_tier(-1)
 	DccSettings.clear_view3d_exaggeration()
@@ -230,8 +231,13 @@ func _park_pointer() -> void:
 func _q():
 	return v.quadtree()
 
+## Waits that ran out (`_settle`), each printed as it happens and failed once at the end (`_ready`): a frame taken after a
+## timed-out wait shows tiles still arriving, which reads as the app's fault (B6 x64's 0.154 and B2's skirt share on a loaded
+## PC, 2026-12-20) and must never pass unseen.
+var _settle_timeouts := 0
+
 ## Waits until the quadtree has drawn something and nothing it asked for is
-## outstanding, for `quiet` frames running (or times out).
+## outstanding, for `quiet` frames running. A timeout is counted and printed, never silent (`_settle_timeouts`).
 func _settle(limit_s := 60.0, quiet := 8) -> bool:
 	var t0 := Time.get_ticks_msec()
 	var still := 0
@@ -245,6 +251,8 @@ func _settle(limit_s := 60.0, quiet := 8) -> bool:
 				return true
 		else:
 			still = 0
+	_settle_timeouts += 1
+	print("SETTLE TIMEOUT after %.0f s (drawn %d, asked %d)" % [limit_s, _q().drawn_count if _q() != null else -1, _q()._asked.size() if _q() != null else -1])
 	return false
 
 ## Waits until the 3D view has placed its own entry pose (it does so once the
@@ -792,7 +800,10 @@ func _leg_c() -> void:
 		lv["%d-%d" % [_q().level_min, _q().level_max]] = true
 	## The same path again with skirts painted green (debug mode 3): how much
 	## skirt shows, i.e. how much gap between nodes the skirts are covering
-	## (see `SKIRT_SHARE_MAX` for what it can and cannot see).
+	## (see `SKIRT_SHARE_MAX` for what it can and cannot see). **Each step settles first** (`_settle`): the path above runs
+	## in real time, and on a loaded PC its frames catch a finer node drawn beside coarse neighbours that are still loading,
+	## the skirt doing its job for a few frames and not a gap at rest (0.00142 against 0.00001 on the same tree, 2026-12-20).
+	## The bar is for the gaps between nodes that stay.
 	v.set_debug_levels(3)
 	var green := 0
 	var total := 0
@@ -800,6 +811,7 @@ func _leg_c() -> void:
 		var t := i / 47.0
 		_aim(peak + Vector2(6.0, 6.0), _fit_span / pow(2.0, 1.0 + 6.0 * t), lerpf(60.0, 20.0, t), 360.0 * t)
 		await _frames(2)
+		await _settle(30.0, 4)
 		var img := await _shot3d("c_skirt_%02d.png" % i if i % 24 == 0 else "")
 		var d := img.get_data()
 		for p in range(0, d.size(), 4 * 3):
