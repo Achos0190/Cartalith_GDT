@@ -1,0 +1,19 @@
+#!/bin/bash
+# frames.sh ROOT DLL TAG [phone]: windowed _swall_probe frames of 483920 #3,#7,#10,#1 under C:/cw/.win_lock, scratch APPDATA.
+G="C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe"
+ROOT=$1; DLL=$2; TAG=$3; PH=$4
+S=C:/cw/sw_scratch/t2
+A=$S/app_f_$TAG; O=$S/frames/$TAG; rm -rf $A $O; mkdir -p $A $O
+cp "$DLL" $ROOT/cartalith-native/target/debug/cartalith_godot.dll || exit 4
+GOT=0; for i in $(seq 1 180); do if mkdir C:/cw/.win_lock 2>/dev/null; then GOT=1; break; fi; sleep 5; done
+[ $GOT = 1 ] || { echo "no lock" > $O/log.txt; exit 3; }
+echo swall2 > C:/cw/.win_lock/owner_swall2
+cd $ROOT/cartalith-native/godot-project
+export SWALL_FOCUS_3=1480,1165 SWALL_FOCUS_7=1590,1400 SWALL_FOCUS_10=1452,1474
+if [ "$PH" = phone ]; then
+  APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg "$G" --path . --resolution 450x975 _swall_probe.tscn -- --out $O --seed 483920 --towns ${TOWNS:-3,7,10,1} --vp 450x975 --density 1.094 --force-touch > $O/log.txt 2>&1
+else
+  APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg "$G" --path . --resolution 1600x1000 _swall_probe.tscn -- --out $O --seed 483920 --towns ${TOWNS:-3,7,10,1} > $O/log.txt 2>&1
+fi
+echo "rc $?" >> $O/log.txt
+rm -f C:/cw/.win_lock/owner_swall2 && rmdir C:/cw/.win_lock

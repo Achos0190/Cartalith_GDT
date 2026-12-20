@@ -1,0 +1,10 @@
+== before -> round 3
+483920_0 ink in 74->74 out 70->70 outside 564->565 map in 111->113 out 122->120 outside 564->565
+483920_3 ink in 44->35 out 21->12 outside 1203->1174 map in 105->97 out 51->44 outside 1203->1174
+483920_7 ink in 37->21 out 61->71 outside 1096->1108 map in 55->39 out 63->75 outside 1096->1108
+483920_10 ink in 72->66 out 25->31 outside 1585->1582 map in 109->101 out 70->69 outside 1585->1582
+== before -> round 4
+483920_0 ink in 74->74 out 70->70 outside 564->565 map in 111->113 out 122->120 outside 564->565
+483920_3 ink in 44->35 out 21->12 outside 1203->1174 map in 105->97 out 51->44 outside 1203->1174
+483920_7 ink in 37->37 out 61->61 outside 1096->1096 map in 55->55 out 63->63 outside 1096->1096
+483920_10 ink in 72->72 out 25->25 outside 1585->1585 map in 109->109 out 70->70 outside 1585->1585

@@ -1,0 +1,20 @@
+"""covered.py DIR_A DIR_B town...: buildings under the wall's drawn band, both looks (ink 2.25, map 4.0): `in` with the
+centroid inside the ring, `out` outside (the verifier's `under`), and all buildings outside the ring."""
+import json, sys, os, numpy as np
+exec(open("C:/cw/v3_scr/ov.py").read().split("def run")[0].split('"""', 2)[2])
+def cov(f):
+    d = json.load(open(f)); R = np.array(d["ring"], float); r = {}
+    for look, wh in (("ink", 2.25), ("map", 4.0)):
+        i = o = oc = 0
+        for b in d.get("buildings", []):
+            P = np.array(b if isinstance(b, list) else b.get("poly", []), float)
+            if len(P) < 3: continue
+            inside = pip(P.mean(0)[None], R)[0]; near = segd(P, R).min() < wh
+            if inside and near: i += 1
+            if not inside: oc += 1; o += near
+        r[look] = (i, o, oc)
+    return r
+A, B = sys.argv[1], sys.argv[2]
+for t in sys.argv[3:]:
+    s, k = t.split("_"); a = cov(os.path.join(A, s, "town_%s_%s.json" % (s, k))); b = cov(os.path.join(B, s, "town_%s_%s.json" % (s, k)))
+    print(t, " ".join("%s in %d->%d out %d->%d outside %d->%d" % (l, a[l][0], b[l][0], a[l][1], b[l][1], a[l][2], b[l][2]) for l in ("ink", "map")))

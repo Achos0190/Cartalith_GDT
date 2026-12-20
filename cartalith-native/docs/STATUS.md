@@ -1272,12 +1272,27 @@ it the wall still covered 147 m of #3's quay. Now:
 Results:
 
 - **#3's quay overlap is 0 m** in both looks: 43 m in the map look before the work, 147 m after round 2.
-- **No class is worse than before** in either look, on the six towns.
+- **No street class is worse than before** in either look, on the four towns that change. *Corrected in round 4:*
+  the round-3 line put a row of houses under the wall on #7 (third verifier); see round 4 below.
 - **912345 #8 and #10** fall back to their walls from before the work.
 - **470 of 474 towns** are byte-identical to before the work.
 - **Waterfront turns:** ra 25, t60 62, teeth 30, 660 deg/km (before: 55, 92, 55, 749).
 - **Rules version:** 29.
 - **Evidence:** the README's "Round 3" section.
+
+**Round 4 (2026-12-20, third verifier).** On 483920 #7 the round-3 line spared lots whose centres lay under its stroke
+but which reached about 5.4 m past it. About ten houses for 140 m were built under the wall and outside it.
+
+- **Change.** A lot is now spared only where all of it that the line leaves outside lies under the stroke
+  (`wallhug::lot_under_stroke`, checked against the parcels' polygons).
+- **#7 and #10** fall back to their walls from before the work. Their houses under the wall are as before.
+- **#3 keeps its straight wall.** Its houses under the wall are fewer than before the work in both looks: ink outside
+  21 -> 12, map outside 51 -> 44.
+- **#0 still has one more building outside** (564 -> 565) and two more under the map look's stroke inside. These come
+  from round 1's re-platting; no building that stood inside before stands outside now.
+- **472 of 474 towns** are byte-identical to before the work.
+- **Rules version:** 30.
+- **Evidence:** the README's "Round 4" section.
 
 ### Godot 4.8 (Ruling KT, 2026-12-15)
 

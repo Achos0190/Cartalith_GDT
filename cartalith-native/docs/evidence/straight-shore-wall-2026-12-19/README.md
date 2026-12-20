@@ -250,7 +250,8 @@ Pixels that differ from the `after` frames:
     - **H:** `clears` dropped from the `find`. *Corrected in round 3:* this said the check was a backstop because the
       simplify already checks `clears`. The simplify does not; only the merge does. Without the check, 483920 #5's
       line came within 0.55 m of the primary beside both gates. Round 3 adds the test that kills H.
-    - **P2:** the gate on `drop_loose_ends` on the untangle path. No fixture reaches that path with a loose end.
+    - **P2:** the gate on `drop_loose_ends` on the untangle path. *Corrected in round 4:* a fixture reaches that
+      path once, but never where the gate changes the result.
 - **`_rivertown_probe.gd --quick`**, app state: `RESULT: PASS (0 failed) checks=20` (`logs/rivertown_quick_after2.txt`; the probe file as of the rebase onto `addca596`).
 - **`python -I cartalith-native/tools/par_test.py`** on the rebased commit: OK, passed 7 509, failed 0, ignored 231,
   81 binaries, doctests 1 / 0 (`logs/par_test_after2.txt`). Clippy reports nothing new in `wallhug` or `town_freeze`.
@@ -343,7 +344,8 @@ primary 60, street 14), and 912345 #8 and #10, identical to before in both looks
 | 483920 #10 | ink | 29 | 29 | 0 | 0 |
 | 483920 #10 | map | 40 | 40 | 0 | 0 |
 
-No class in either look is worse than before. #7's and #10's remaining metres are no more than before the work; I
+No street class in either look is worse than before. *(Round 4: this covers streets only; the houses under the wall on
+#7 were worse, see round 4.)* #7's and #10's remaining metres are no more than before the work; I
 did not trace where along the ring they lie.
 
 **Shortest waterfront side:** #3 12.0 m, #10 10.4 m. #7 keeps a row of 7.7 m sides along a stretch that is
@@ -382,10 +384,129 @@ unchanged from before the work, not on its street-following run. **Drawn water:*
     - Q2 drops the map look's curtain.
     - Q3 sets the minimum side to the ink plan's.
     - G2 was killed after the rounding case was added.
-  - **Survived:** P2, on the untangle path, as in round 2.
+  - **Survived:** P2, on the untangle path: reached once by the fixtures, never where it changes the result.
 - **`_rivertown_probe.gd --quick`**, app state: `RESULT: PASS (0 failed) checks=20` (`logs/rivertown_quick_after3.txt`).
 - **`par_test`**, on the rebased commit: OK, passed 7 512, failed 0, ignored 231, 81 binaries, doctests 1 / 0
   (`logs/par_test_after3.txt`). Clippy reports nothing new.
+
+## Round 4 (2026-12-20, third verifier)
+
+The third verifier's files are in `C:/cw/v3_scr/`, outside the tree. Its `ov.py` is kept here as `tools/ov.py.txt`.
+
+### What was wrong
+
+- **#7, north of the landing.** The round-3 ring ran 4-7 m inland of the old wall (old `x = 1562.5`; new
+  `(1562.5, 1094) -> (1567.4, 1117) -> (1569.4, 1232)`). It lay under a row of about ten houses for about 140 m. In
+  the map look their roofs covered the wall; in the ink plan they drew red, as outside.
+- **Cause:** the lot rule spared a lot whose centre lay under the new line's drawn stroke (within `wall_half`). It
+  looked only at the lot's centre. Those lots reached about 5.4 m past the line. Their houses are built to the lot's
+  edge after the wall, so they ended up under the wall and outside it.
+  - My frames missed this because they were centred on the landing.
+  - The verifier's mutant V1 (spare at 2.25 m) left #7 unchanged, because those centres were 1.2 m past the line.
+- **Prose:**
+  - `drawn_wall_half_m` called the bastioned wall "a curtain-width line". Its trace is drawn 5.5 m wide, and
+    `settle_wall_on_shore` returns before any bastioned wall, so that arm is never reached.
+  - STATUS's round 3 said "No class is worse" on six towns. Only four change, and #7's houses were worse.
+  - The "no class worse" line in this README covers street classes only.
+  - P2's path is reached once by the fixtures, though never where the gate changes the result.
+
+### Change
+
+- **Footprint check.** A lot is spared only where every corner of it that the line leaves outside lies within
+  `wall_half` of the line (`lot_under_stroke`), so all of it is inside the wall or under its stroke.
+  - `settle_on_shore` takes the lots' polygons as `plots`, in the order of `lots`. `settle_wall_on_shore` passes the
+    parcels' polygons.
+  - `wall_half` is the map look's, the wider look's, so the check holds in both looks.
+- **Two rules tried and dropped.** Both made all four towns fall back to their walls from before the work, #3 included:
+  - refusing a line that cuts more lots than the old run did, counted over the run;
+  - refusing a line that cuts any lot the old run did not.
+- **Rules version.** `URBAN_RULES_VERSION` is 30. The pinned hashes are unchanged.
+
+### Result
+
+- **#7 and #10 fall back to their walls from before the work.** With the footprint check, every line laid behind
+  their streets leaves a lot reaching past the stroke.
+  - Their dumps are byte-identical to `3a282bfb`'s.
+  - Their ink-plan frames are pixel-identical to the frames from before the work (0 pixels differ, desktop and phone).
+  - Their straightening is lost with it: #7's three right-angle turns and #10's two are back.
+- **483920 #0 and #3 still change.**
+- **Unchanged towns.** Over the 474 towns, **472 are byte-identical to before the work**.
+
+**Houses under the wall** (`tools/covered.py.txt`, `logs/houses_under_wall_r3_r4.txt`). Each cell gives before →
+round 3 → round 4.
+
+- **under, inside:** buildings with their centre inside the ring and within the wall's drawn half-width of it (ink
+  2.25 m, map 4.0 m).
+- **under, outside:** the same with the centre outside, the verifier's `under`.
+- **outside:** every building with its centre outside the ring.
+
+| town | look | under, inside | under, outside | outside |
+|---|---|---|---|---|
+| 483920 #0 | ink | 74 → 74 → 74 | 70 → 70 → 70 | 564 → 565 → 565 |
+| 483920 #0 | map | 111 → 113 → 113 | 122 → 120 → 120 | 564 → 565 → 565 |
+| 483920 #3 | ink | 44 → 35 → 35 | 21 → 12 → 12 | 1203 → 1174 → 1174 |
+| 483920 #3 | map | 105 → 97 → 97 | 51 → 44 → 44 | 1203 → 1174 → 1174 |
+| 483920 #7 | ink | 37 → 21 → **37** | 61 → 71 → **61** | 1096 → 1108 → **1096** |
+| 483920 #7 | map | 55 → 39 → **55** | 63 → 75 → **63** | 1096 → 1108 → **1096** |
+| 483920 #10 | ink | 72 → 66 → **72** | 25 → 31 → **25** | 1585 → 1582 → **1585** |
+| 483920 #10 | map | 109 → 101 → **109** | 70 → 69 → **70** | 1585 → 1582 → **1585** |
+
+**#0 is not clean.** Its change dates from round 1 and is the same in rounds 3 and 4. Against before the work, it has
+one more building outside (564 → 565) and two more inside under the map look's stroke (111 → 113).
+
+- The ring moves at nine vertices, near `(1671, 1386)` to `(1694, 1430)`, and 180 buildings downstream are re-platted.
+- No building that stood inside before stands outside now.
+- One house, at `(1660.7, 1405.5)`, is newly within 4.0 m of the ring (3.1 m).
+- The other differences are re-platted lots, among them the faubourg.
+- The verifier's `under` is 2 lower in the map look.
+- This is listed in `OUTSTANDING_WORK.md`.
+
+**Why #3 may rely on sparing a lot under the stroke.** The verifier found that with 2.25 m (V1), #3 falls back
+entirely.
+
+- #3's line is laid right behind the lots that front its waterfront street. Some of those lots' centres fall just
+  past it.
+- With the footprint check, a spared lot lies wholly inside the wall or under its drawn stroke in the default map
+  look (4.0 m a side). It is not left outside the wall in that look.
+- In the ink plan (2.25 m a side), up to 1.75 m of such a lot shows past the drawn wall. That is a judgement.
+- The measure bears it out: #3's houses under the wall and outside it are fewer than before the work in both looks.
+
+**#3's 70-degree dip** at `(1273, 1197)` is still there. The footprint check does not remove it: the line there passes
+the check. I did not trace it further. In the ink plan, the U's bottom row
+still draws outside (`ink_town3_z1_after4.png`). Listed in `OUTSTANDING_WORK.md`.
+
+**Waterfront turns** over both seeds:
+
+| | ra | t60 | teeth | deg/km |
+|---|---|---|---|---|
+| before | 55 | 92 | 55 | 749 |
+| round 3 | 25 | 62 | 30 | 660 |
+| round 4 | 30 | 67 | 32 | 674 |
+
+**Street overlap** in both looks (`logs/overlap4_both_looks.txt`): #3 as in round 3, with quay 0 in both looks. #0 is
+unchanged from before but for 2 m of quay near a tower in the map look.
+
+### Frames (opened and looked at)
+
+- **What:** each changed town's whole waterfront (x1 frames), with #7 and #10 as well, in both looks (map look
+  `*_after4.png`, ink plan `ink_*_after4.png`), desktop and phone.
+- **#0 before:** in both looks (`town0_*_before.png`, `ink_town0_*_before.png`).
+- **Runs:** every run ended `rc 0` (`logs/frames_r4_*`, `logs/frames_pre0_*`). The towns are chosen with
+  `tools/frames4.sh.txt`'s `TOWNS`.
+- **#7 and #10:** the old walls. Their ink frames are pixel-identical to before the work.
+- **#0:** one short stretch changes, at the east end of the shore.
+- **#3:** as in round 3.
+
+### Checks
+
+- **Unit tests:** 55 wallhug tests. The new test `a_lot_reaching_past_the_wall_refuses_the_street_following_line` is
+  the only test that turns red when the footprint check is dropped (mutant R).
+- **Mutants:** each run in isolation (`tools/mutants4.py.txt`, `logs/mutants4_result.txt`, `logs/mutants4_g2_p2.txt`).
+  - **Killed:** A, B, C, E, E2, F, G, G2, H, I, J, J2, J3, S, K, L, N, O, O2, P, Q, Q2, Q3, R, R2, M.
+  - **Survived:** P2.
+- **`_rivertown_probe.gd --quick`**, app state: `RESULT: PASS (0 failed) checks=20`
+  (`logs/rivertown_quick_after4.txt`).
+- **`par_test`:** `logs/par_test_after4.txt`.
 
 ## Not done
 

@@ -1,0 +1,8 @@
+483920_0   ink BEFORE band={'primary': 55, 'street': 9} tower={'primary': 23} under=70 out=564
+483920_0   ink AFTER  band={'primary': 55, 'street': 9} tower={'primary': 23} under=70 out=565
+483920_0   map BEFORE band={'primary': 60, 'street': 14} tower={'primary': 29, 'street': 3} under=122 out=564
+483920_0   map AFTER  band={'primary': 60, 'street': 14} tower={'primary': 29, 'street': 3, 'quay': 2} under=120 out=565
+483920_3   ink BEFORE band={'primary': 24, 'street': 4, 'quay': 14} tower={'primary': 7, 'street': 3, 'quay': 18} under=21 out=1203
+483920_3   ink AFTER  band={'primary': 20} tower={'primary': 7} under=12 out=1174
+483920_3   map BEFORE band={'primary': 33, 'street': 38, 'quay': 43} tower={'primary': 9, 'street': 8, 'quay': 25} under=51 out=1203
+483920_3   map AFTER  band={'primary': 27} tower={'primary': 9, 'quay': 3} under=44 out=1174

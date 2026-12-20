@@ -1,0 +1,56 @@
+"""ov.py BEFORE_DIR AFTER_DIR town...: verifier (round 3) own overlap measure, both looks.
+Per street class: metres of street (0.5 m samples, outside the ring) whose drawn stroke touches the wall band
+(centreline distance < wall_half + street_half) and the towers (distance to a ring vertex < tower_r + street_half).
+Ink plan: wall 2.25, tower 3.6, street W_FILL/2 + 1.2. Map look: wall 4.0, tower 4.5, street W_FILL*1.25/2 + 1.0.
+Also: buildings whose centroid is outside the ring and whose polygon comes within wall_half of the ring (houses under
+the wall's drawn band), and buildings with centroid outside the ring."""
+import json, sys, os, numpy as np
+FILL = {"primary": 6.0, "ringroad": 4.6, "quay": 4.6, "street": 3.2, "lane": 1.8}
+LOOK = {"ink": (2.25, 3.6, lambda c: FILL.get(c, 3.0) / 2 + 1.2), "map": (4.0, 4.5, lambda c: FILL.get(c, 3.0) * 1.25 / 2 + 1.0)}
+
+def segd(P, R):
+    A = R; B = np.roll(R, -1, 0); ab = B - A
+    l2 = np.maximum((ab * ab).sum(1), 1e-12)
+    t = np.clip((((P[:, None, :] - A[None]) * ab[None]).sum(2)) / l2[None], 0, 1)
+    Q = A[None] + ab[None] * t[..., None]
+    return np.sqrt(((P[:, None, :] - Q) ** 2).sum(2)).min(1)
+
+def pip(P, R):
+    x, y = P[:, 0][:, None], P[:, 1][:, None]; x1, y1 = R[:, 0][None], R[:, 1][None]
+    x2, y2 = np.roll(R[:, 0], -1)[None], np.roll(R[:, 1], -1)[None]
+    m = (y1 > y) != (y2 > y); xs = (x2 - x1) * (y - y1) / np.where(y2 == y1, 1e-12, y2 - y1) + x1
+    return ((m & (x < xs)).sum(1) % 2) == 1
+
+def run(f):
+    d = json.load(open(f)); R = np.array(d.get("ring") or [], float)
+    if len(R) < 3: return None
+    out = {}
+    for look, (wh, tr, sh) in LOOK.items():
+        band = {}; tow = {}
+        for e in d["edges"]:
+            cls = e[4]
+            if cls == "bank": continue
+            a = np.array(e[:2], float); b = np.array(e[2:4], float); L = float(np.hypot(*(b - a)))
+            m = max(1, int(L * 2)); S = a + (b - a) * (np.arange(m + 1)[:, None] / m)
+            o = ~pip(S, R); hs = sh(cls)
+            dm = segd(S, R); dv = np.sqrt(((S[:, None] - R[None]) ** 2).sum(2)).min(1)
+            band[cls] = band.get(cls, 0) + L * float(((dm < wh + hs - 1e-6) & o).mean())
+            tow[cls] = tow.get(cls, 0) + L * float(((dv < tr + hs - 1e-6) & o).mean())
+        under = 0; outc = 0
+        for bpoly in d.get("buildings", []):
+            pts = bpoly if isinstance(bpoly, list) else bpoly.get("poly", [])
+            if not pts or not isinstance(pts[0], list): continue
+            P = np.array(pts, float); c = P.mean(0)[None]
+            if not pip(c, R)[0]:
+                outc += 1
+                if segd(P, R).min() < wh: under += 1
+        out[look] = ({k: round(v) for k, v in band.items() if v >= 0.5}, {k: round(v) for k, v in tow.items() if v >= 0.5}, under, outc)
+    return out
+
+A, B = sys.argv[1], sys.argv[2]
+for t in sys.argv[3:]:
+    s, k = t.split("_")
+    ra = run(os.path.join(A, s, "town_%s_%s.json" % (s, k))); rb = run(os.path.join(B, s, "town_%s_%s.json" % (s, k)))
+    for look in ("ink", "map"):
+        print("%-10s %-3s BEFORE band=%s tower=%s under=%d out=%d" % (t, look, *ra[look]))
+        print("%-10s %-3s AFTER  band=%s tower=%s under=%d out=%d" % (t, look, *rb[look]))
