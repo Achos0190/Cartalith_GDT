@@ -1,17 +1,23 @@
 # Cartalith — program outline
 
-> **Describes `main` at commit `8b2fc431`** (2026-12-20). It is a map of what the program is and where each part lives,
-> not a status file: how far anything has got is `cartalith-native/docs/STATUS.md`'s answer, and where this outline and
-> `STATUS.md` disagree, `STATUS.md` wins.
+> **Describes the working branch at commit `9e8e37ca`** (2026-12-20; `main` was at `42f2b1a6`, and the branch carries four
+> commits beyond it, marked **branch only** below). The first draft and its gap read were made at `8b2fc431`; section 3's
+> causal-belt text, section 4.6's write-safety text and the export symbol cap were re-checked at the symbols of this
+> commit. Everything else is as of `8b2fc431` and was not re-read. It is a map of what the program is and where each part
+> lives, not a status file: how far anything has got is `cartalith-native/docs/STATUS.md`'s answer, and where this outline
+> and `STATUS.md` disagree, `STATUS.md` wins.
 >
-> **Known to move soon.** The causal mountain belts (`tect.belt_causal`, milestones CB-0 to CB-9, Rulings KK and KM) are
-> still behind a switch that is off in the shipped app; CB-7 to CB-9 are being built on the working branch after this
-> commit. This outline will be updated after CB-9 (`OUTSTANDING_WORK.md` item 4a).
+> **Known to move soon, written for the refactor.** Two changes are **pending, not built**, and are named as such where
+> they touch the text. **CB-9** turns the causal mountain belts (`tect.belt_causal`, milestones CB-0 to CB-9, Rulings KK and
+> KM) on by default; today the switch is off in `params::defaults`, and `main` has no belt-on world by default. **Ruling LA
+> (ao)** (CB-6's `fill_own` keeping the lakes of high basins inside belts) is decided and not yet in the code; another lane
+> is changing `fill_own` now, so this outline does not describe its new behaviour. Refresh the belt text once both have
+> landed (`OUTSTANDING_WORK.md` item 4a).
 >
 > **Gap read applied (2026-12-20).** A Fable read found the first draft too thin to serve as the refactor's functional
 > baseline (`CODEBASE_REFACTOR_PROPOSAL.md` §3.2 items 1-6). Sections 2.4, 2.5, 3 (stage list, 3.1 output contract, 3.2
 > civilisation pipeline, 3.3 editing subsystems), 4.6 (the two save paths) and 4.8 (workflows) were added or rewritten, each
-> claim re-opened at the code of `8b2fc431` in a read-only worktree. What was read and what was not is in sections 5 and 6.
+> claim re-opened at the code of `8b2fc431` in a read-only worktree (the refresh above re-opened its own additions at `9e8e37ca`). What was read and what was not is in sections 5 and 6.
 >
 > **How it was made.** Readers split by area opened the code at `8b2fc431`, an independent verifier re-opened each claim
 > at its symbol, and the writer re-checked the additions. Every claim names the symbol it was checked at
@@ -85,13 +91,15 @@ Each switch in `params::defaults` carries a comment naming its ruling.
 
 - **Hidden switches.** `params::NOT_OFFERED` lists a subset of the keys with no GUI control (for example `peak_earth`,
   the `hypsometry_*` keys, `tect.planet_window`, `tect.belt_zones`, `tect.belt_folds`, `tect.belt_sheets`,
-  `volc.gully_by_kind`, `geology_karst`, `geology_carve`, `lake_inflow_fill`, `passes.glacial_ela`). It is not the whole
+  `tect.belt_rock`, `volc.gully_by_kind`, `geology_karst`, `geology_carve`, `lake_inflow_fill`, `passes.glacial_ela`). It is not the whole
   hidden set: other keys (`tect.belt_causal`, `geology_model`, `geology_processes`, `relief_model`) have
   `params::ParamSpec` entries instead.
-- **Built but off in the app** (`params::defaults`): `tect.belt_causal` (off until CB-9, Ruling KM O4),
-  `tect.belt_sheets` (Ruling LA (e)), `geology_processes`, `relief_model`, `hypsometry_climate`; `volc.gully_by_kind`
+- **Built but off in the app** (`params::defaults`): `tect.belt_causal` (off until CB-9, Ruling KM O4; the switch is offered
+  as "New mountain ranges (early version)"), `tect.belt_sheets` (Ruling LA (e)), `tect.belt_rock` (CB-7, Ruling LA (r); off
+  at both boundaries, read only with `belt_causal` and `belt_folds`), `geology_processes`, `relief_model`, `hypsometry_climate`; `volc.gully_by_kind`
   is documented there as built, not yet switched on.
-- **On in the app:** among them `geology_model`, `geology_karst`, `geology_carve`, `lake_inflow_fill`,
+- **On in the app:** among them `hypsometry_kq` (Ruling KQ (d); it does not run under `belt_causal`, section 3 step 5),
+  `geology_model`, `geology_karst`, `geology_carve`, `lake_inflow_fill`,
   `passes.glacial_ela`, `climate.rain_bspline`.
 - **The tuning surface.** `params::ParamSpec { key, group, kind, min, max, step, get_fn, set_fn }`. The setters of
   `world_structure.enabled` and `ws_tect_editable` also call `cartalith_engine::apply_world_structure_derivation`.
@@ -186,10 +194,29 @@ The stages, in the order `generate_terrain_inner` runs them:
      are pure functions of planet kilometres and seed, so zooming never re-rolls them (Ruling K).
    - **Orogen relief and dissection (Rulings CU item 1, DB item 3, IQ item 2).** `cartalith_engine::orogen_relief_stage`
      drives `cartalith_terrain::orogen::apply_orogen_relief`.
-   - **Causal belts (off; Rulings KK, KM).** With `tect.belt_causal` on, belts are rebuilt in causal order through
-     `cartalith_engine::{belt_envelope, cb8_relief_zones, late_breach_cells}`,
-     `cartalith_terrain::belt::structure::build_structure` and `belt::dissect` (carving only inside drawn zones, never
-     below sea, on a `NET_KM` grid). Off in the shipped app; see the note at the top.
+   - **Causal belts (off in the app until CB-9, which is pending; Rulings KK, KM).** With `tect.belt_causal` on (and
+     `belt_zones`, a planet frame, and `tect.belt_folds` for the folded stages) the belts are rebuilt in causal order inside
+     `tectonic_substrate` and the relief stage, in this order:
+     1. the belt's envelope in metres, `cartalith_engine::belt_envelope` / `cartalith_terrain::belt::{build_belt, join_envelope}`
+        (CB-2), the ground it stands on (`belt::ground_under`, `ground_field`);
+     2. **the land is levelled here, once**: `level_land` over the ground, with no belt protection, passing
+        `remap_land_heights_on`'s `basin_ref` (read with `hypsometry_ii`) set to the surface with the envelope joined. **Branch only
+        (`ee86f99b`, Ruling LA (an)), under verification:** that argument makes the levelling keep the depth of a hollow the
+        belt rims, which the levelling had flattened (`hypsometry::remap_land_heights_on` documents `basin_ref`);
+     3. the envelope is joined to the levelled ground (CB-3) and **nothing levels it again**;
+     4. `cartalith_terrain::belt::structure::build_structure` (CB-6): stage 3's own basins filled by `fill_own`, then the
+        folds (`belt_folds`) and the thrust sheets (`belt_sheets`, off);
+     5. with `tect.belt_rock` (CB-7, off at both boundaries) and the folds and `orogen_relief`: stage 6,
+        `cartalith_terrain::geology::beds::BeltBeds` (a bed stack per cell from `foreland`'s column, moved by
+        `foreland::warp_km`, intersected with stage 5's surface), and the zones and `E` themselves are read through the same
+        warp (`belt::Causal::warp`). The finished geology reads it through `geology::{BeltRock, Cb7Rock}` and the erosion
+        through `belt::dissect`, whose per-rock coefficient is averaged over the network's blocks (`RockNet`);
+     6. `cartalith_engine::orogen_relief_stage` (CB-8) dissects the ground inside the drawn zones only, never below sea, on a
+        `NET_KM` grid (`belt::dissect`), before volcanism; the late breach (step 9) is widened by `late_breach_cells`.
+     **Pending (not built):** CB-9 (the switch on by default); Ruling LA (ao), which changes what `fill_own` does to enclosed
+     high basins inside belts.
+     CB-7's tests are the unit tests in `geology/beds/tests.rs`, `belt/dissect/tests.rs` and `belt/structure/tests.rs` and
+     the `mrb_belts.rs` harness in `cartalith-godot/tests`; each says its mutants. Off, none of it runs.
    - **Arc islands.** `cartalith_terrain::belt::arc_islands(&b.raw0, &field, &b.arc, b.sea, ...)`, computed in
      `generate_terrain_inner` when belts are drawn in km (empty off the front tier); the sea-level solve
      (`world_sea_level_without`) then leaves those islands out of its pool.
@@ -204,11 +231,16 @@ The stages, in the order `generate_terrain_inner` runs them:
 
 5. **Earth-like heights** (`p.hypsometry_earth`; Rulings IH, II, IL, KI, KQ). `cartalith_engine::level_land` calls
    `cartalith_terrain::hypsometry::remap_land_heights`, a monotone remap of land heights toward Earth's curve
-   (`HEIGHT_DISTRIBUTION_SCOPE.md`). **Where it sits:** after the volcano and crater stamping and the soft ceiling of step 4,
-   and before the old volcano kinds, the geology column, erosion, rivers, lakes and climate. It is **not** before every stage
+   (`HEIGHT_DISTRIBUTION_SCOPE.md`). **Where it sits, belts off (the app today):** after the volcano and crater stamping and
+   the soft ceiling of step 4, and before the old volcano kinds, the geology column, erosion, rivers, lakes and climate. It is **not** before every stage
    that reads relief: the late volcano kinds and terrain edits of step 9 read and move the field after it, and the end of
    `generate_terrain_inner` re-lifts any cell that was land at the remap but is under the sea by then to one metre above it
-   (`land_at_remap`). Its constants were not re-opened: **UNVERIFIED**.
+   (`land_at_remap`). **With a causal belt drawn this site does nothing:** `generate_terrain_inner` runs it only when
+   `causal_sea` is `None`, because the substrate already levelled the land (step 3, causal belts, item 2), so the
+   `hypsometry_kq` refit (`level_land`'s `refit_free`, passed only from this site) does **not** run under `belt_causal`; the
+   substrate's call passes `false` for it (Ruling LA (an), KW (d), measured 2026-12-20 in
+   `cartalith-native/docs/evidence/kw-d-heights-2026-12-20/`). The coast re-lift at the end still runs. Its constants were
+   not re-opened: **UNVERIFIED**.
 
    **Old volcano kinds (VA-6), still before geology.** With `p.volc.kind_caldera` (and `edifice_model` and `morphometry`)
    `cartalith_terrain::volcano_kinds::reprofile_calderas`; with `kind_supervolcano` a site from `supervolcano_site` and
@@ -291,8 +323,8 @@ area through `cartalith_erosion::tile::tile_erode_rock` (with `uniform_area_seed
 
 ### 3.2 After the terrain: the civilisation pipeline
 
-**Entry.** `WorldGen::generate` calls `generate_sized(seed, width_km, grid_w, grid_h)`: it refuses (prints and returns,
-leaving the previous world) when `bake.check(Mutation::Generation)` fails because the world is finalized; otherwise
+**Entry.** `WorldGen::generate` calls `generate_sized(seed, width_km, grid_w, grid_h)`: it refuses (prints, returns `false` and
+leaves the previous world) when `bake.check(Mutation::Generation)` fails because the world is finalized; otherwise
 `call_params`, `resolve_peak`, `release_world`, `generate_terrain(&p)`, then **`WorldGen::absorb(ws, &p, seed,
 ORIGIN_GENERATED)`**. `absorb` stores the world, computes `coarse_ocean_wind_fields`, and calls
 **`compute_civilisation(&ws, ...)`** itself, so every generate yields a civilisation layer with no separate call. It then
@@ -390,15 +422,16 @@ All are `WorldGen` `#[func]`s unless noted, and all need a generated world; open
   `civ_run_collapse_simulation(request) -> dict` (`timeline_bridge::run_collapse_simulation`): it reports a clobber as
   `{ok: false, needs_confirm: true, clobber_years}` instead of blocking, to be re-sent with `confirm_overwrite: true`, and
   leaves the cursor at `end_year`.
-- **Error contracts.** `generate`/`generate_sized` return nothing: a finalize refusal prints and returns with the previous
-  world intact. `generate_world_structure*` and `import_heightmap` return `bool`. `engine_bridge.gd::_finish` turns a
-  false or a `get_width() <= 0` into `generation_finished(false)` and restores the new-world rules; the VRAM refusal is
-  decided in the shell before the worker starts. `load_save` returns **`false` and leaves the previous `source`
-  untouched** on a finalize refusal, an open failure or a parse failure (its doc says it matches `generate`'s
-  fail-quietly shape); it drops the outgoing civ, sculpt, icons, POIs, pins and frozen towns only after the file read.
-  `save_project` returns `false` with no world or on a serialise or write error. `project_save*` and `project_open`
-  return `{ok, error, ...}`. **Not traced:** whether a shell path can reach `generate_sized` on a finalized world (which
-  would reach `_finish` with `ok` true, because the engine call has no return value): **UNVERIFIED**.
+- **Error contracts.** `generate`/`generate_sized` return `bool` since `4c5357cd`: `false` when the finalize refusal
+  generated nothing (the previous world intact), `true` otherwise; `engine_bridge.gd::_worker` turns a `false` into `ok =
+  false` (an older library that returns nothing is not a refusal), and `_finish` then reports `finalize_check("generation")`
+  as the summary instead of a bare failure. `generate_world_structure*` and `import_heightmap` return `bool`.
+  `engine_bridge.gd::_finish` turns a false or a `get_width() <= 0` into `generation_finished(false)` and restores the
+  new-world rules; the VRAM refusal is decided in the shell before the worker starts. `load_save` returns **`false` and
+  leaves the previous `source` untouched** on a finalize refusal, an open failure or a parse failure (its doc says it matches
+  `generate`'s fail-quietly shape); it drops the outgoing civ, sculpt, icons, POIs, pins and frozen towns only after the file
+  read. `save_project` returns `false` with no world or on a serialise or write error. `project_save*` and `project_open`
+  return `{ok, error, ...}`.
 
 ## 4. Features by domain
 
@@ -521,6 +554,12 @@ open from `menus.gd::ID_PREF_ASSISTANT`. Consent, gate order, retry and profiles
 - **Big images.** Banded streaming export: `render::{ExportBandPlan, bake_export_band}` and
   `export_stream::export_banded` (`EXPORT_SCOPE.md`); colour tagging `export_stream::{display_p3_icc, check_format_space}`
   (ET-E1). Overlays are composited in `export_session.rs` (structs **UNVERIFIED**).
+- **Export symbol size (Ruling LA (al), `e3ca4ec9`/`f22f26d9`, on main).** Past 8K the symbols stop growing: a 16K or 32K
+  export shows more map around names, pins, icons and marks of the size an 8 192 px export of the same grid gives them.
+  `export_overlay.gd::symbol_cap_w(layout)` is the rect width of an 8 192 px export on that grid (`SYMBOL_CAP_EXPORT_W`), and
+  `symbol_gain` holds the gain at it; `map_overlay.gd::prepare_export` stores the cap as `_sym_w_cap`, and `_sym_w(rect)` is
+  what the tier pin size and the "zoom" label size read instead of the rect's width (`0.0` = no cap: the live overlay and
+  every export at or under 8K are unchanged). Strokes (`_way_scale`) take the capped gain too.
 - **Print sheet** (Ruling JV): `print_sheet::build(jpeg, sheet) -> SheetOut`; the gamut warning is
   `print_gamut::{check, ciede2000, IN_GAMUT_MAX_DE00}` (ET-E3).
 - **Saves** (`SAVEFILE_COMPAT.md`; `DECISIONS.md` §7h, the save is a tree). `cartalith_io::project`:
@@ -550,13 +589,29 @@ open from `menus.gd::ID_PREF_ASSISTANT`. Consent, gate order, retry and profiles
     refused if the shell supplies it (`caller_slot_refusal`); an unregistered slot refuses the whole save.
   - **`entities/town_layouts.json`** (`SLOT_TOWN_LAYOUTS`, TL-2, Ruling GZ): the frozen towns, written only when a town is
     frozen (`town_layout_bridge::save_text` returns `None` otherwise), so older archives stay byte-identical.
-  - **Write safety.** The archive is built whole in memory (`project::write_project` into a `Vec<u8>`) and then written
-    through `cartalith_io::write_atomic` (a unique sibling `<path>.<pid>.<n>.tmp`, `sync_all`, then `rename` over the
-    target; the temporary is removed on any failure), so a crash or a full disk leaves the old save or the whole new one,
-    never half; the shell also checks free space first (`app.gd::_save_blocked_by_space`). This replaced a plain
-    `std::fs::write` on 2026-12-20 (the finding this outline first made; it was not a temp-and-rename, so the old "existing
-    file untouched" claim held only for failures before the write). The streamed 16K/32K exports use the same
-    temporary-and-rename (`export_stream.rs`). On `Ok` the ledger's committed boundary moves (`mark_saved_now`).
+  - **Write safety (atomic since `4c5357cd` and `5068848d`, both on main).** One shared Rust writer,
+    `cartalith_io::write_atomic` (and `write_atomic_with`, which takes a fill closure), serves every overwrite of a user file:
+    the bytes go to `cartalith_io::temp_sibling(path)` (`<path>.<pid>.<n>.tmp`, unique per process and per write, in the
+    target's own directory), `sync_all`, then `rename` over the target; the temporary is removed on any failure, so a crash or
+    a full disk leaves the old file or the whole new one, never half (a parent-directory fsync is deliberately not done: a
+    power cut may lose the rename, never produce a half file). Callers read at their symbols: `project_save*` (the archive is
+    built whole in memory by `project::write_project` into a `Vec<u8>`, then written), `WorldGen::save_project`,
+    `save_appearance_preset`, the raster and PDF exports in `export_raster.rs`, the asset store (`asset_store.rs`) and the
+    Android key store (`llm_keystore_android.rs`). The streamed 16K/32K exports do not buffer: `export_stream::export_banded`
+    and the incremental writer the export session drives (`export_stream.rs`, its `finish`) stream into a `temp_sibling`,
+    `sync_all`, and rename it over the image only when the last band is written; a failed or abandoned run removes it. The shell side is GDScript and uses its own writer,
+    `DccSettings.write_text_atomic(path, text)`: `<path>.tmp` beside the file, flushed, then `DirAccess.rename_absolute`, with
+    the old file untouched on a failed step. Its fixed temp name is deliberate (one process, one writer), and because Godot's
+    rename on Windows removes the target before moving, `DccSettings._recover_tmp` (called from the settings load when the
+    file is missing and a parseable `<path>.tmp` stands) promotes that temporary. `write_text_atomic` carries the settings
+    file and the Vault's backlink index, device-local write preferences and link store (`vault_store.gd`); the shell's small
+    flag stores (the Chronos layer toggles and the coach marks) go through `DccSettings.shell_flag` / `set_shell_flag` over an
+    allow-list of sections, so they share the one cached `ConfigFile` instead of a second writer on the same path. The Vault
+    provider's note writer (`cartalith-vault`'s `provider.rs`) repeats the same temp, `sync_all`, rename recipe with its own
+    `.cartalith-tmp` name, because that crate does not depend on `cartalith-io`. The shell also checks free space before a
+    project save (`app.gd::_save_blocked_by_space`). On `Ok` the ledger's committed boundary moves (`mark_saved_now`). Other
+    small shell writes are listed in `OUTSTANDING_WORK.md`, not here; `DccSettings._save` does not check its result
+    (documented there as a silent failure on an unwritable `user://`).
   - **Open.** `project_open(path)` reads both layouts, calls `load_save` first, then rebuilds the full `WorldState` when
     the archive carries the substrate and restores each document; it returns `{ok, documents, layout, warnings,
     restored, ...}`. A tree archive's Zstandard raster entries cannot be read by Godot's `ZIPReader`, so the gallery
@@ -625,7 +680,7 @@ containers, and which container each form uses is what was verified. Behaviour o
 
 The readers opened symbols, not every function body. Not covered here: the GDScript halves of the 3D view, the quick
 bar, stylus input and the right dock; the internal order of `tectonic_substrate`; the erosion passes' bodies; the
-assistant's consent and retry flow; the Vault's write safety; `sea_live_bridge` (live sea level, Ruling AQ); the bodies of `compute_civilisation`'s sub-steps
+assistant's consent and retry flow; the assistant's write paths and the Vault's provider beyond its note writer; `sea_live_bridge` (live sea level, Ruling AQ); the bodies of `compute_civilisation`'s sub-steps
 and of the civilisation modules in the table of section 3.2; the per-form layouts in section 4.8. For any of
 these, open the symbol before relying on a description elsewhere.
 
@@ -641,7 +696,9 @@ Each was asserted by a reader or a document but not checked at the code for this
 5. `tectonic_substrate`'s internal step order (warp, plates, stress, flexure, blur, age, heterogeneity, height).
 6. Constants: the planet window's 40 075 km and margin placement; `SECTION_BLUR_KM` and the belt internals; foreland
    `SEGMENT_KM` and wavelength; orogen relief's percentile and ceiling; hypsometry's median and gamma; `ROCK_COUNT`.
-7. Causal-belt specifics: thrust sheets, and whether the late breach reaches every zone cell.
+7. Causal-belt specifics: thrust sheets, whether the late breach reaches every zone cell, and CB-7's constants (the bed
+   stacks, the warp reach, the band widths); that the branch-only `basin_ref` levelling holds is under verification
+   (`ee86f99b`).
 8. The erosion kernels' numerical behaviour. (The *order* of the erosion tick and of the manual passes block is verified
    in section 3, step 8; which manual passes besides `glacial` are on in the app is not.)
 9. Biome classification symbols (`classify_biome`, `build_biome_raster`).
@@ -653,13 +710,15 @@ Each was asserted by a reader or a document but not checked at the code for this
 14. `world_workspace.gd::_regenerate_live` prompting via `_authored_inventory`.
 15. `export_dialog.gd` output formats; `export_session.rs` struct names; colour paint internals; other asset modules.
 16. `sea_live_bridge`; `cartalith_trace` beyond its two symbols; the Rust label bridge and route maths.
-17. The assistant's consent, gate order, retry and profiles; the Vault's write safety; `PhoneMenu::_fill_root`;
+17. The assistant's consent, gate order, retry and profiles; the Vault provider's write paths other than the note writer;
+    `PhoneMenu::_fill_root`;
     the Chronos read model's code.
 18. How many of the 929 `#[func]`s the shell reaches (the 468-function census recorded in `WalkingSkeleton`'s comment was
     not repeated).
-19. `load_save`/`project_open` back-compat when a failure hits mid-way; whether a failed `std::fs::write` can truncate an
-    existing save (the code is a plain write, the docs promise "untouched").
-20. Whether a shell path can start `generate_sized` on a finalized world (the engine call returns nothing).
+19. `load_save`/`project_open` back-compat when a failure hits mid-way. (The failed-write question this item asked is
+    closed: saves are atomic, section 4.6; only the unchecked `DccSettings._save` result and the shell's other small writes
+    remain, in `OUTSTANDING_WORK.md`.)
+20. (Closed: `generate_sized` now answers `false` on a finalized world and the worker reports it, section 3.1.)
 21. Whether `cartalith-godot`'s tests or other crates still call `place_settlements`, `build_road_network` and
     `civ_sea_routes`; the bodies of the civilisation modules in the table of section 3.2.
 22. Which `passes.*` besides `glacial` and `glacial_ela` are on in the app; `autosave`'s target and cadence; the reconciliation

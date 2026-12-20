@@ -23,8 +23,9 @@ the golden baseline (`DECISIONS.md` §7p), so the parity tests never move.
 
 **For the whole picture, read `PROGRAM_OUTLINE.md`**: what Cartalith is and why it exists, the generation pipeline stage
 by stage, and the features by domain (WORLD, CIVIL, CARTO, Vault, assistant, export, devices), each naming its crate,
-module and main functions and the ruling or research behind it, checked at the code of one named commit. It is a map,
-not a status file.
+module and main functions and the ruling or research behind it, checked at the code of named commits. It is a map,
+not a status file, and it names what is still pending (CB-9, belts on by default, and Ruling LA (ao)'s basin lakes) rather
+than describing them as built.
 
 ## Where things stand
 
