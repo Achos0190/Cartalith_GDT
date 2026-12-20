@@ -1941,8 +1941,11 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
 - **Frames opened** (x1 and x4, 31337 west, 12345, held-out 71077345, 800 km seed 1's front tier): as Python's; on 800 km
   seed 1 40 of 38 266 land forearc cells carry any fold (lens edges), no fold train.
 - **Verified by:** 23 unit tests in `belt::structure::tests`, `Belt::normal`'s, the engine's
-  `belt_causal_stage_5_stands_whalebacks_on_the_joined_field`. 70 of 73 named mutants were killed, one at a time
-  (README section 6). Of the three that survive, one is equivalent and two are out of a synthetic map's reach. `par_test.py` on
+  `belt_causal_stage_5_stands_whalebacks_on_the_joined_field`. 71 of 73 named mutants are killed, one at a time
+  (README section 6; `fill_lowland_steep` since 2026-12-20, by `a_plain_that_drains_already_is_not_raised_by_the_lowland_grade`: a
+  sea, a zone-NONE plain at 0.5 m/km, a larger zone pit). Of the two that survive, `write_back_all` is equivalent (at or above about 1e-8
+  and at 0) and `strike_e_km_huge` needs a bent `E`. `StructureInputs`, `AxisPoint::y_km` and the `DRAW_*` rows are documented; no
+  behaviour changed (the source diff is doc comments only). `par_test.py` on
   the tree rebased onto origin `7d1e81b7`: 7 537 passed, 0 failed. `cargo ndk -t arm64-v8a build --release` of `cartalith-terrain` and
   `cartalith-engine` finishes.
 - **Not in it:** the thrust sheets on wide bare flanks (O11, Ruling LA (c)); CB-7's rock (under the switch the rock column

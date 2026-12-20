@@ -210,10 +210,14 @@ file's bytes restored after each).
 - **Second run** (`harness/mutants_round2.log`): the 15 survivors re-targeted at the new tests, `folds_on_forearc`
   again, and one new mutant (`strike_e_km_tiny`). 14 killed, 3 survive.
 - **In all, 70 of 73 killed.** The three survivors:
-  - `write_back_all` (`a > b` to `a >= b`) is equivalent. A cell no fill raised has `a == b` exactly, and an f32 read
-    into f64 metres and back rounds to the same f32.
-  - `fill_lowland_steep` (`FILL_GRADE_LOWLAND` 0.02 to 2.0): step 7 reaches a cell outside the zones only where a
-    syncline's basin crosses the belt's edge. No synthetic map here builds one; CB-R4 on the worlds reads it.
+  - `write_back_all` (`a > b` to `a >= b`) is equivalent. A cell no fill raised has `a == b` exactly, and `>=` then
+    rewrites it through f32, f64 metres and f32 again, which gives the same bits for a field value equivalent at or
+    above about 1e-8 and at 0 (not for 1e-12 or 1e-30, which change bits; a stage-3 field sits at `c0` plus a height,
+    so none does).
+  - `fill_lowland_steep` (`FILL_GRADE_LOWLAND` 0.02 to 2.0) survived both rounds: its tests built no zone-NONE plain.
+    **Killed afterwards (2026-12-20)** by `a_plain_that_drains_already_is_not_raised_by_the_lowland_grade` (a sea, a
+    NONE plain at 0.5 m/km, a larger zone pit), because step 2 also uses that grade on zone-NONE cells; run alone,
+    `python -I tools/mutants.py fill_lowland_steep` reports KILLED. So 71 of 73 are killed now.
   - `strike_e_km_huge` (`STRIKE_E_KM` 8 to 400 km): blurring a uniform ramp keeps its fall's direction. The scale's
     small side is guarded (`strike_e_km_tiny` killed); its large side shows only on a belt whose `E` bends within
     tens of km, so the frames judge it.

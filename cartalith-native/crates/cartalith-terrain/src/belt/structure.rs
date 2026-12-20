@@ -204,24 +204,37 @@ pub const FULL_ASPECT: f64 = 2.5;
 const CANDIDATE_SALT: u64 = 66;
 /// Draw rows of one candidate (the prototype's `draws` order): x, y, (an unused draw kept so the rows below keep their
 /// place), width, links, spacing, turn, height, then [`MOST`] lengths and [`MOST`] saddles.
+/// Row 0: where the candidate lies along x inside its lattice square (a share of [`LATTICE_KM`]).
 const DRAW_X: u64 = 0;
+/// Row 1: where it lies along y inside its lattice square (a share of [`LATTICE_KM`]).
 const DRAW_Y: u64 = 1;
+/// Row 3 (row 2 is the unused draw): its half-width, a share of [`HALF_WIDTH`]'s span, times its spacing.
 const DRAW_WIDTH: u64 = 3;
+/// Row 4: how many whalebacks its chain holds, a geometric count with chance [`LINK`] of each further one.
 const DRAW_LINKS: u64 = 4;
+/// Row 5: its spacing's draw, read as a standard normal ([`ndtri`]) of [`SPACING_SD`] about the cover's wavelength.
 const DRAW_SPACING: u64 = 5;
+/// Row 6: its own turn off the strike, read as a standard normal of [`TURN_DEG`] degrees.
 const DRAW_TURN: u64 = 6;
+/// Row 7: its height, a share of [`HEIGHT`]'s span, as a share of the amplitude cap.
 const DRAW_HEIGHT: u64 = 7;
+/// Rows 8 to 8 + [`MOST`] - 1: the chain's links' lengths, log-normal about [`LEN_MED_KM`] ([`ndtri`] of the draw).
 const DRAW_LENGTHS: u64 = 8;
+/// The next [`MOST`] rows: each link's saddle, a share of [`SADDLE`]'s span.
 const DRAW_SADDLES: u64 = 8 + MOST as u64;
 
 /// Everything [`build_structure`] reads. All of it exists once stage 3 has joined.
 pub struct StructureInputs<'a> {
+    /// The map's width in cells; every per-cell input is `gw * gh` long, row-major ([`build_structure`] panics if not).
     pub gw: usize,
+    /// The map's height in cells.
     pub gh: usize,
     /// The map wraps east-west (a world map).
     pub world: bool,
     /// Where the map lies on the planet: every lattice is in planet km, so one place draws the same in every window.
     pub frame: PlanetFrame,
+    /// The world's seed: it keys the wander noise, the candidates' draws and the foreland column, each hashed from
+    /// planet km so one place reads the same in every window. Never a map-local number.
     pub seed: i32,
     /// Stage 3's field (`S3`), in the field's units ([`super::join_envelope`]'s output).
     pub field: &'a [f32],
@@ -243,8 +256,9 @@ pub struct StructureInputs<'a> {
 /// these lines, never places them again.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AxisPoint {
-    /// Planet km.
+    /// Planet km, east.
     pub x_km: f64,
+    /// Planet km down from the north pole (the map's row axis, rising with the row: [`PlanetFrame::km`]'s y).
     pub y_km: f64,
     /// Share of the whaleback's traced length from one tip, 0..1, rising along the axis.
     pub t: f64,
@@ -320,7 +334,10 @@ pub fn build_structure(inp: &StructureInputs) -> Structure {
 }
 
 /// The field with every cell `after` raised over `before` (metres) written back in field units; every other cell keeps
-/// `inp.field`'s value bit for bit (bar CB-C3).
+/// `inp.field`'s value bit for bit (bar CB-C3). The `a > b` test is what keeps it so: `a >= b` would rewrite unraised
+/// cells through f32, f64 metres and f32 again, which gives the same bits for a value equivalent at or above about
+/// 1e-8 and at 0 but not for 1e-12 or 1e-30 (the `write_back_all` mutant; a stage-3 field sits at `c0` plus a height,
+/// so none lies there).
 fn write_back(inp: &StructureInputs, before: &[f64], after: &[f64]) -> Vec<f32> {
     let per_m = inp.per_m.max(f64::MIN_POSITIVE);
     inp.field

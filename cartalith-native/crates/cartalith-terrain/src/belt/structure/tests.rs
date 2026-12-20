@@ -182,6 +182,40 @@ fn the_fill_takes_the_belts_own_basins_and_leaves_lakes_outside() {
     }
 }
 
+/// Protects: [`FILL_GRADE_LOWLAND`], the token fill grade outside every belt zone (step 2's grade on zone-NONE cells,
+/// and step 7's): a plain beside the sea that falls to the sea at 0.5 m/km (a judgement, the order of a real lowland's
+/// fall: the middle Po's bed is 0.11-0.28 m/km, study section 11.10 row 2) already drains, so a fill that adds only 0.008-0.032 m/km there (0.02 x [`FILL_NOISE`]'s 0.4-1.6) leaves it bit for bit. The
+/// plain lies between the sea and a 30 m zone pit that is larger than it, so the plain is in the pit's raised patch and
+/// is kept whenever the fill raises it: a lowland grade above the plain's 0.5 m/km (the mutant's 2.0 m/km, 0.8 at the
+/// noise's least) raises the whole plain with the pit, so the plain no longer comes back unchanged. The pit itself is
+/// filled over its rim, so the patch is the belt's.
+#[test]
+fn a_plain_that_drains_already_is_not_raised_by_the_lowland_grade() {
+    let step = 0.5 * CELL; // 0.5 m/km over one cell, metres
+    let plain_end = 50.0 + step * 9.0;
+    // Row 0 sea; rows 1-9 the zone-NONE plain; rows 10-38 a zone pit 30 m under the plain's end (still over the coast,
+    // since under it a cell is sea), ringed (x = 0 and 47, row 39) by ground 100 m over that end, so the pit cannot
+    // drain across the map's edge.
+    let m = Map::new(48, 40, CELL, |x, y| {
+        let s = match y {
+            0 => -100.0,
+            1..=9 => 50.0 + step * y as f64,
+            _ if x == 0 || x == 47 || y == 39 => plain_end + 100.0,
+            _ => plain_end - 30.0,
+        };
+        (s, 0.0, if y <= 9 { zone::NONE } else { zone::FOLD_BELT })
+    });
+    let out = build_structure(&m.inputs(false));
+    for y in 0..=9 {
+        for x in 0..48 {
+            let i = y * 48 + x;
+            assert_eq!(out.field[i].to_bits(), m.field[i].to_bits(), "the plain that drains already is unchanged at ({x}, {y})");
+        }
+    }
+    let pit = 20 * 48 + 24;
+    assert!(m.m(out.field[pit]) > plain_end, "the belt's pit is filled over its rim {plain_end}: {}", m.m(out.field[pit]));
+}
+
 /// Protects: the fills' wander noise ([`FILL_NOISE`]'s spread): over a 200 x 200 km map it spans at least 0.4 of its
 /// range, so the grade wanders, and changes by at most 0.3 from one 1.56 km cell to the next, so it is smooth at the
 /// fill's scale (waves of 20-31 km); it is read in planet km (two windows agree where they overlap).

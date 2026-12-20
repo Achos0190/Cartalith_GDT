@@ -42,6 +42,7 @@ SALT = T("the_spacing_reads_the_salt")
 WEIGH = T("the_strike_weighs_the_wedge_and_averages_over_forty_km")
 CANDS = T("the_candidates_draw_round_4s_numbers")
 NOSE_T = T("the_nose_is_the_sine_to_the_seven_tenths")
+LOWLAND = T("a_plain_that_drains_already_is_not_raised_by_the_lowland_grade")
 M = {
     # placing (row 5) and the prototype's fault
     "t_prototype_order": (S, "let pos = if e < left { total - left + e } else { total - 1 - e };", "let pos = total - 1 - e;", TIP),
@@ -60,8 +61,10 @@ M = {
     "draw_seed_ignored": (S, "    let mut h = mix(u64::from(seed as u32) ^ salt.rotate_left(32));", "    let mut h = mix(salt.rotate_left(32));", DRAW),
     # the switch and the fills (rows 2 and 7)
     "folds_off_ignored": (S, "    if !inp.folds {", "    if false {", OFF),
-    # Equivalent, expected to survive: a cell no fill raised has `a == b` exactly, and an f32 read into f64 metres and
-    # back rounds to the same f32, so `>=` writes the same bits.
+    # Equivalent, expected to survive: a cell no fill raised has `a == b` exactly, and `>=` then rewrites it through
+    # f32 -> f64 metres -> f32, which gives the same bits for a field value at or above about 1e-8 and for 0; it would
+    # not for a value near 1e-12 or 1e-30 (verifier 2026-12-20: those change bits). A stage-3 field holds the coast level
+    # `c0` plus a height, so none lies there.
     "write_back_all": (S, "if a > b { (inp.c0 + a * per_m) as f32 } else { f }", "if a >= b { (inp.c0 + a * per_m) as f32 } else { f }", OFF),
     "own_share_all": (S, "pub const OWN_SHARE: f64 = 0.5;", "pub const OWN_SHARE: f64 = -1.0;", FILL),
     "own_share_none": (S, "pub const OWN_SHARE: f64 = 0.5;", "pub const OWN_SHARE: f64 = 1.0;", FILL),
@@ -72,9 +75,10 @@ M = {
     "fill_fan_axial": (S, "pub const FILL_GRADE_FAN: f64 = 1.5;", "pub const FILL_GRADE_FAN: f64 = 0.2;", FILL),
     "fill_fan_far": (S, "pub const FILL_FAN_E_M: f64 = 200.0;", "pub const FILL_FAN_E_M: f64 = 2000.0;", FILL),
     "fill_noise_flat": (S, "pub const FILL_NOISE: (f64, f64) = (0.4, 1.6);", "pub const FILL_NOISE: (f64, f64) = (0.0, 0.0);", FILL),
-    # Expected to survive the unit tests: step 7 reaches a cell outside the zones only where a syncline's basin crosses
-    # the belt's edge, which no synthetic map here builds; judged by CB-R4 on the worlds (README section 6).
-    "fill_lowland_steep": (S, "pub const FILL_GRADE_LOWLAND: f64 = 0.02;", "pub const FILL_GRADE_LOWLAND: f64 = 2.0;", FILL),
+    # Killed by LOWLAND (added after the verifier's note, 2026-12-20): FILL_GRADE_LOWLAND is also step 2's grade on
+    # zone-NONE cells, so a sea, a NONE plain falling at 0.5 m/km and a larger zone pit show it (the first round's FILL
+    # test builds no plain, so it survived there).
+    "fill_lowland_steep": (S, "pub const FILL_GRADE_LOWLAND: f64 = 0.02;", "pub const FILL_GRADE_LOWLAND: f64 = 2.0;", LOWLAND),
     "syncline_grade_flat": (S, "pub const SYNCLINE_GRADE: f64 = 0.5;", "pub const SYNCLINE_GRADE: f64 = 0.0;", SYNC),
     "wander_km_tiny": (S, "pub const WANDER_KM: f64 = 25.0;", "pub const WANDER_KM: f64 = 0.5;", WANDER),
     "wander_km_huge": (S, "pub const WANDER_KM: f64 = 25.0;", "pub const WANDER_KM: f64 = 2500.0;", WANDER),

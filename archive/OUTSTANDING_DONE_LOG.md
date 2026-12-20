@@ -376,3 +376,11 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   drained 18.4 / 69.4 km and the tip-to-tip 20.4 / 72.3 km (`causal-belts-cb6-rust-2026-12-20/README.md` section 2); the
   dated round 4 README is left as it was. The text as it stood: "the study's and round 4 README's ridge-length figures
   (18.9/58.3 km) were read on the buggy, undrained prototype: drained 18.4/69.4 km, 20.4/72.3 km with the bug fixed."
+
+## 2026-12-20 (CB-6 Rust follow-ups, `belt::structure`)
+
+- **CB-6 Rust follow-ups.** Done: the test `a_plain_that_drains_already_is_not_raised_by_the_lowland_grade` (sea, zone-NONE plain at
+  0.5 m/km, a larger zone pit) kills `fill_lowland_steep`, now run from `tools/mutants.py` (`LOWLAND`) and reported KILLED alone;
+  the `write_back_all` text (mutants.py, README, `write_back`'s doc) now says "equivalent at or above about 1e-8 and at 0";
+  `AxisPoint::y_km`, `StructureInputs`' `gw`/`gh`/`seed` and each `DRAW_*` row have doc comments. The source diff is doc comments
+  only. The text as it stood: **CB-6 Rust follow-ups** (verifier 2026-12-20 on `425ee97a`, README of `causal-belts-cb6-rust-2026-12-20`, "Verifier" section): a test for `fill_lowland_steep` (sea, zone-NONE plain at ~0.5 m/km, zone pit); `write_back_all`'s doc to "equivalent at or above ~1e-8 and at 0"; doc comments on `AxisPoint::y_km` and `StructureInputs` fields. Small; Sonnet.
