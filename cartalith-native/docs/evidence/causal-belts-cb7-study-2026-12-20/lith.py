@@ -25,7 +25,10 @@ SEGMENT_JITTER = 0.8
 THICK_COVER_KM = (8.0, 12.0)
 THIN_COVER_KM = (1.0, 5.0)
 BASEMENT_COVER_KM = 2.0
-COMPETENT_KM = (0.19, 0.44)
+import os
+COMP_SCALE = float(os.environ.get("COMP_SCALE", "1"))   # CB-7 review (Ruling LA (z)): LB-1's competent member times this; 1 is the
+                                                       # study's draw, `cb7r.py` sets 1.3
+COMPETENT_KM = (0.19 * COMP_SCALE, 0.44 * COMP_SCALE)
 SALT_LAT_DEG = (10.0, 35.0)
 SALT_P_IN_BAND = 0.63
 SALT_P_OUTSIDE = 0.23

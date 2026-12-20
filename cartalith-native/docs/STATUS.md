@@ -1997,6 +1997,23 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - **Found:** the engine's forearc is granite (85-99 %), so rock moves the cut onto the fold belt; a straight-edged gap
     in the sheet ground became a straight scarp, fixed in the prototype by giving the prism's rock to the whole outer
     forearc. Owner questions owed: forearcs by trench sediment, the contrast `c`, crest breaching (OUTSTANDING).
+- **CB-7's spec review, 2026-12-20 (Ruling LA (r), (v), (w), (y), (z), (aa), (ab)): study §11.11 revised to the owner's
+  settings and Fable's four faults prototyped; not ready to build. Python and docs only, no Rust changed; not built.**
+  `cartalith-native/docs/evidence/causal-belts-cb7-study-2026-12-20/` README section 12, `cb7r.py`, `results/review.jsonl`,
+  `frames/review_*.jpg` (3 200 km 4242 and 1 600 km 71077345, blind, before and after, opened).
+  - **Settings applied:** `c` 1; forearcs by trench sediment (G-R6: accretionary on 0.43 of margin points, mutant 1.0);
+    the member 1.3 times with folds and sheets widened with it (G-R9, one constant, every reader).
+  - **Gaps fixed in the text:** `t0` defined; G-R4 named as replacing LB-3's syncline contact; G4 true only with the new
+    level at zero and outside the isograd band.
+  - **Faults:** (1) the knife-edge strike valley at the core's edge: an isograd band (G-R11) takes it from 339 to 56 m on
+    71077345 (blind 289; `ISO_KM` 0 mutant 239) but fails LB-B5 there (31.6 % schist); (2) speckle 0.114 to 0.003 on
+    4242 (G-R12; mutant 0.096) and the member in synclines and round noses (G-R13; stage-6 synclines weak 0.639, mutant
+    0.933), proud of its neighbours on 4242 (32 m against blind's 11) but not on 71077345 (2.8 m, as blind), its one-cell
+    rings reading as etched lines at 1 600 km; (3) the rock's straight edges gone (G-R10), the basement arch's zone edge
+    not (unmeasurable without Rust); (4) forearc relief p50 259 m with (v) alone to 301 m with fractured crystalline rock
+    (G-R14, F 0.5; blind 376; mutant 247).
+  - **No regression found:** no binding CB-R2 failure; coherence 0.28 and 0.35; B13a 0.
+  - **Owner questions owed** (OUTSTANDING): the band against LB-B5; F 0.5 or 0.8; the one-cell outcrop; the arch's edge.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moved into CB-6, which is built with its folds (entry below); the thrust sheets wait on O11. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 

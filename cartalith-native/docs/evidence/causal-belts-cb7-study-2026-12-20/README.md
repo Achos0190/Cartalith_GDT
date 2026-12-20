@@ -2,8 +2,9 @@
 
 Ruling LA (r) (owner, 2026-12-20): **CB-7's rock types also drive what the tectonics generate (folds against thrust
 sheets, their spacing, width, wavelength, vergence), not only how erosion cuts; a short sourced study first.** This folder
-is that study. Its draft build specification is the study's section 11.11 (`MOUNTAIN_BELT_REALISM_STUDY.md`), marked
-draft, for an independent review.
+is that study. Its build specification is the study's section 11.11 (`MOUNTAIN_BELT_REALISM_STUDY.md`); the
+independent review of 2026-12-20 (section 12 here) revised it and found it **not yet ready to build** (owner questions in
+12.5).
 
 It covers:
 1. a sourced review, each claim with what was read and where (section 2);
@@ -11,7 +12,8 @@ It covers:
 3. the lithology field the engine has, what it must gain, and its stage order under Ruling BH (section 4);
 4. the erosion coefficient by rock for CB-8 (section 5);
 5. a Python prototype on three worlds, with its frames (sections 6-8);
-6. where this touches the CB-6 sheets and CB-8 lanes being built in Rust now (section 9).
+6. where this touches the CB-6 sheets and CB-8 lanes being built in Rust now (section 9);
+7. the independent review: the owner's settings, Fable's four faults, frames and owner questions (section 12).
 
 Python only; no engine code changed. Nothing here is a ruling. Every number marked measured was produced by this folder's
 scripts on 2026-12-20; everything else names its source.
@@ -297,6 +299,119 @@ py -3.11 cb7.py sheet <name> <stem> <y,x> <saved>...          # windows 463,1310
 
 Each erosion run takes 3-5 minutes on 2048-cell worlds. No Rust, no test run: no engine code changed.
 
+## 12. Independent review (2026-12-20): the owner's settings and Fable's four faults
+
+Brief: bring section 11.11 in line with Ruling LA (r), (v), (w), (y), (z), (aa) and (ab), prototype a fix for each of
+the four faults Fable named (ab), frame 3 200 km 4242 and 1 600 km 71077345 before and after, and mark the spec ready
+only if all four are fixed in the frames. Tool: `cb7r.py` (imports `cb7.py`; `lith.py` gained `COMP_SCALE`, default 1,
+so sections 1-11 reproduce unchanged). Every number below is in `results/review.jsonl` (one line per run or read,
+tagged; scratch paths shown as `<scratch>`). **Verdict: not ready to build.** Faults 1 and 2 are fixed in the frames with
+side effects, 3 and 4 only in part, and 71077345 is not yet clearly as good as rock-blind; section 12.5 lists the owner
+questions.
+
+### 12.1 Settings, and what the draft lacked for a builder working from its text alone
+
+The chosen settings: `c` = 1 (`rock=1`, LA (w)); LB-1's competent member 1.3 times its draw (0.25-0.57 km, `COMP_SCALE`,
+LA (z)) **with the spacing coupled**: `w.tc`, which every spacing reads, is scaled before round 4's folds and the sheets
+are drawn (`folds.stage3` patched), so folds and sheets widen 1.3 times and the amplitude cap
+`FOLD_RELIEF_PER_KM x cover` rises with them where it binds; `cb8.FOLD_KM` (the prototype's window for a fold's
+amplitude, 12.5 km) is widened 1.3 times too. Rebuilt folds: 4242 96 719 fold cells (p50 154 m), 71077345 88 823 (p50
+114 m). In Rust one constant moves all of it (`foreland::COMPETENT_KM`: `structure::cover_at`, the sheets' spacing, the
+cap, LB-4's cap depth, `beds_at`); the draft said none of this.
+
+Gaps a builder would have hit (fixed in section 11.11's revision):
+- **`t0` was undefined.** It is the stack's first bed's thickness when that bed is weak, 0 when the stack starts with the
+  member (`stacks`: 0.0-2.7 km; p50 2.25 km on 4242's fold ground). The member's top is at depth `t0`.
+- **G-R4 contradicts the built LB-3.** LB-3 (`geology::build_geology`) puts the member one `competent_km` below a
+  syncline floor; G-R4 puts it `t0` below. Under the switch G-R4 governs; LB-3's own test (the syncline is shale) still
+  holds.
+- **G-R6 is replaced** by LA (v) (12.2, fault-4 row), and **G4 holds only with the new level term at zero and outside
+  the isograd band** (with both: crests on the member 0.514 at stage 6 on 4242, 0.088 on 71077345).
+- **The two `share`s.** G-R4's share is `ridge / A` against `RIDGE_SHARE x A`; `A` is the winning lens's own peak (G-R2),
+  which the prototype estimates with a maximum filter: the Rust must export it, not re-estimate it.
+
+### 12.2 The faults: cause, fix, and each fix read alone
+
+Arms: **blind** (rock-blind), **before** (`rock=1+prism=1`, the draft at the chosen settings), **after**
+(`rock=1+prism=1+sed=1+warp=40+iso=1+frac=0.5+sub=1+strip=-1.0`). A mutant is one literal of `cb7r.py` changed in a copy
+(`mutant`), the source untouched. Runs tagged `c_` in `results/review.jsonl` carry `strip=-1`, which a sign error at the
+time read as level 0: they are the level-off arms, and are labelled so below.
+
+| Fault | Cause found | Fix (option) | Read: blind / before / after | Fix removed |
+|---|---|---|---|---|
+| 1 knife-edge strike valley at the core's edge (71077345) | kappa steps 8.3x at a mask edge (granite 0.30 to shale 2.5 at `c` 1); the trunk river locks onto the step | isograds (`iso`): the core grades into its cover through a schist band `ISO_KM x 2 n` wide (0-30 km), the collision core's gneiss edge moved by `GNEISS_HALF_KM x (n - 0.5)` | strike-valley depth p50 at the core's edge 289 / 339 / **56 m**; 4242 225 / 66 / 77 m | `ISO_KM` 15.0 to 0.0: **239 m**; band 10 km (`isokm=5`) 159 m, 16 km 158 m |
+| 2 speckle, no paired limbs, no synclinal mountains (4242) | the member (0.25-0.57 km) is thinner than one cell's depth span on a limb, so sampling cell centres leaves dots; and `strat0` exposes one structural level only (crests at the member's top, synclines `t0` = 2.25 km above it, cut p50 0.74 km): synclines can never reach the member | `sub` (the member wherever its slot overlaps the cell's depth span) and `strip=-1.0` (a structural level `t0 x n`, value noise on 250 km: culminations and depressions along strike) | speckle share 0.081 / 0.114 / **0.003** (71077345 0.025 / 0.031 / 0.001); stage-6 syncline floors weak 4242 0.639, 71077345 0.742; member proud of its 3 x 3 (m) 4242 11.4 / 18.2 / **32.1**, 71077345 2.8 / 9.3 / **2.8** | `sub`'s span collapsed (`d_hi, d_lo = d, d`): speckle 0.096 and 0.041; the level to 0: syncline floors weak 0.933 and 0.948 |
+| 3 ruler-straight contacts | the rock reads its patch and latitude at the cell's own point: patch edges and the carbonate row are straight; the basement arches (zone 3) are a structural zone with the same straight edge | `warp=40`: the patch and latitude read at a point displaced by two octaves of value noise (120 km x 1.0, 30 km x 0.25 of 40 km) | frames only: the straight-edged limestone trapezoid on 4242 is gone; **the zone-3 arch's edge stays straight** (the prototype reads zones from the harness dumps and cannot move them) | `warp=0` is the before column |
+| 4 blank granite forearc (71077345) | granite's kappa (0.30, 0.375 of the reference at `c` 1) leaves the stage-5 forearc almost uncut; (v) makes it worse (an erosive margin keeps bare granite: relief p50 259 m) | `frac=0.5`: crystalline rock in the active belt (zones 3, 4, 7, 9) erodes as fractured rock, `kappa_ref^F kappa^(1-F)` (Zondervan et al.'s range halved; Molnar, Anderson and Anderson 2007) | forearc 9 x 9 relief p50 376 / 335 / **301 m**; `frac=0.8` 336 m | the fractured-granite literal to granite's own kappa: **247 m** |
+
+Tried and not kept: `lim` (the cut smoothed before the rock is read) raised the speckle (static sweep on before's
+surface: 0.114 at 0, 0.130 at 2 km, 0.138 at 4, 0.160 at 7); a structural-relief factor (`sk`) and stripping only the
+synclines (`unroof`) changed nothing useful and were removed; `grade=1` (the band's schist eroding from schist's kappa at
+the core to shale's at its edge) softened the band's edge but brought a valley back inside the band (71077345 174 m, 4242
+262 m).
+
+**Side effects found.** The schist band puts gneiss and schist on 31.6 % of 71077345's fold-belt land (LB-B5 allows 10 %;
+4242 7.2 %); every band width that fixes the valley fails LB-B5 (16 km 17.9 %, 10 km 11.8 %). The band's outer edge, a
+schist-shale step of 3.1x, draws a thin bright ridge along its length. The member's outcrop is one cell wide, so at
+1 600 km its rings read as etched lines.
+
+**No regression found** (`col4.LIMIT` 1.86, `col4.BIND` 6): no binding CB-R2 failure on either world in any arm;
+71077345 `1+` reads 1.54 on 6 outlets after (before 1.07 on 6, blind 2.17 on 5); coherence 0.28 and 0.35 after (blind
+0.31 and 0.38, before 0.28 and 0.58); B13a 0; `stuck` 0.511 on 4242 and 0.682 on 71077345 (blind 0.441 and 0.583,
+before 0.501 and 0.720).
+
+**Sediment rule (v).** `noise`: over 400 000 planet points on 40 seeds the margin is accretionary (trench fill over 1 km)
+on 0.43; the mutant `ACCRETE_AT` 0.5433 to 0.0 reads 1.0. 71077345's margin reads 0.672 accretionary (one draw);
+`sed` cut its forearc sheets from 126 332 to 42 108 cells and its prism from 46 950 to 10 803.
+
+### 12.3 Frames, opened and looked at
+
+- `frames/review_region3200_s4242.jpg` (blind, before, after; x1, x4 from 598,894, x4 rock). After: the limestone
+  trapezoid is gone; the gneiss and schist ribbons vary in width; the fold belt's member is continuous rings closing
+  round the folds' noses instead of orange dots; a broad sandstone plateau where the level is high on the outer belt.
+  The relief at x4 is close to before's; the straight edge of the basement arch (red against the cover, top centre)
+  remains.
+- `frames/review_crop_region3200_s4242.jpg` (cells 660-780 x 1190-1370, 3x; plain and member-tinted). Before: member
+  dots; after: rings with strike-parallel ridges along them, at the 1.56 km cell's limit.
+- `frames/review_region1600_s71077345.jpg` (window 463,1310). After: the knife-edge at the granite contact is gone; the
+  schist band (green) lies between the arc and the fold belt; the forearc is cut by dendritic valleys like blind's, where
+  before's was smooth; limestone replaces sandstone in the forearc's lows (the carbonate line read at the warped point).
+- `frames/review_crop_region1600_s71077345.jpg` (cells 540-720 x 1380-1640). Before: a narrow trench along the red
+  contact. After: no strong contact at the core's edge and no trench; new thin bright lines (the band's outer edge, the
+  member's rings). Blind is smoother and rounder than after.
+
+**Judgement (LA (y)).** 71077345's after is not clearly as good as its rock-blind version: the knife-edge is fixed, but
+the band's edge and the member's rings add etched lines blind does not have. 4242's after is better than before
+(speckle, trapezoid) and close to it in relief.
+
+### 12.4 Reproduce
+
+```
+set COMP_SCALE=1.3                (cb7r.py sets it by default)
+set CB5_FIELDS=<harness dumps>    CB5_OUT=<scratch with round 4's d3_ and f6_ files, rebuilt by `fold` and `surf`>
+set CB7R_SED=1                    (for `fold`, `surf` and `run` on a sed arm; its own CB5_OUT)
+py -3.11 -I cb7r.py fold <stem> && py -3.11 -I cb7r.py surf <stem>
+py -3.11 -I cb7r.py run <stem> <arm>                  # 3-5 minutes per arm on 2048 cells
+py -3.11 -I cb7r.py frame review_<world> <stem> 598,894 <out_a>:blind <out_a>:rock=1+prism=1 <out_b>:<after arm>
+py -3.11 -I cb7r.py mutant ISO_KM "ISO_KM = 15.0 " "ISO_KM = 0.0 " run <stem> <after arm>   (its own CB5_OUT)
+py -3.11 -I cb7r.py noise
+```
+
+### 12.5 Owner questions from the review
+
+1. **The isograd band against LB-B5.** The band fixes the knife-edge (339 to 56 m; blind 289) but puts schist on 31.6 %
+   of 71077345's fold belt (LB-B5: at most 10 %), and no width tried fixes one without failing the other. Keep the
+   band and let LB-B5 count gneiss only (a fold belt's inner edge next to an arc is metamorphosed in real belts), or
+   keep LB-B5 and look for another way to soften the contact?
+2. **Fractured crystalline rock, `F`.** 0.5 (Zondervan et al.'s halving; forearc relief 301 m against blind's 376 and
+   before's 335) or 0.8 (336 m; past the cited range, a judgement)?
+3. **The member's one-cell outcrop.** At 1 600 km the member's rings and the band's edge read as thin etched lines.
+   Accept them as hogbacks at this scale, or widen the outcrop (a gentler implied dip than `t0` over the fold's half
+   width), which needs another study round?
+4. **The basement arch's straight edge** (fault 3) needs the warp inside `foreland::factors_at` and `column_at`, so
+   `belt::foreland`'s basement test moves with the rock; only a Rust build can show it. Build that first and frame it,
+   or accept the edge?
+
 ## Sources
 
 Dahlen 1990: https://planetarygeoscience.uchicago.edu (the PDF, opened 2026-12-20); Schmalholz and Mancktelow 2016:
@@ -306,3 +421,8 @@ https://www.rocscience.com/assets/resources/learning/hoek/Practical-Estimates-of
 Sherkati et al. 2006: doi:10.1029/2004TC001766 ; Costa and Vendeville 2002, Stewart 1996, Sklar and Dietrich 2001,
 Stock and Montgomery 1999, Zondervan et al. 2020, Currie et al. 1962: abstracts through search; Boyer 1995 and
 Pfiffner 2006: records only, not used for any number.
+Review (section 12): Molnar, Anderson and Anderson 2007, JGR 112, F03014, doi:10.1029/2005JF000433 (search summary only:
+tectonics acts on erosion through fracturing); US National Park Service, "Valley and Ridge Province"
+(nps.gov/articles/valley-and-ridge-province.htm, read: plunging folds, resistant sandstones and conglomerates hold the
+ridges, limestones and shales the valleys, trellis drainage, water gaps); Hack 1960 (Fable's citation for synclinal
+mountains) not opened.
