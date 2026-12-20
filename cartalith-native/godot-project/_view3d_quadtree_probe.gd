@@ -236,6 +236,14 @@ func _q():
 ## PC, 2026-12-20) and must never pass unseen.
 var _settle_timeouts := 0
 
+## Counts and prints one wait that ran out. **Every wait in this probe that can time out goes through here** (`_settle`,
+## `_settle_2d`, `_await_placed`, the 3D view's `busy()` wait in `_enter_3d`): they used to fall through silently, so a
+## frame taken after one of them showed tiles still arriving and read as the app's fault (the verifier's reading of B6 x64's
+## one-off 0.154, 2026-12-20, on `612c5203`). All feed the one end-of-run check in `_ready`.
+func _wait_timed_out(what: String, limit_s: float, detail := "") -> void:
+	_settle_timeouts += 1
+	print("WAIT TIMEOUT %s after %.0f s%s" % [what, limit_s, (" (" + detail + ")") if detail != "" else ""])
+
 ## Waits until the quadtree has drawn something and nothing it asked for is
 ## outstanding, for `quiet` frames running. A timeout is counted and printed, never silent (`_settle_timeouts`).
 func _settle(limit_s := 60.0, quiet := 8) -> bool:
@@ -251,28 +259,35 @@ func _settle(limit_s := 60.0, quiet := 8) -> bool:
 				return true
 		else:
 			still = 0
-	_settle_timeouts += 1
-	print("SETTLE TIMEOUT after %.0f s (drawn %d, asked %d)" % [limit_s, _q().drawn_count if _q() != null else -1, _q()._asked.size() if _q() != null else -1])
+	_wait_timed_out("_settle", limit_s, "drawn %d, asked %d" % [_q().drawn_count if _q() != null else -1, _q()._asked.size() if _q() != null else -1])
 	return false
 
 ## Waits until the 3D view has placed its own entry pose (it does so once the
 ## root tile lands), so a pose the probe sets afterwards is not overwritten.
 func _await_placed(limit_s := 60.0) -> void:
 	var t0 := Time.get_ticks_msec()
+	var placed := false
 	while Time.get_ticks_msec() - t0 < limit_s * 1000.0:
 		await get_tree().process_frame
 		if _q() != null and _q().world_known() and not v._place_pending and not v._frame_world_pending:
+			placed = true
 			break
+	if not placed:
+		_wait_timed_out("_await_placed", limit_s)
 	await get_tree().process_frame
 
 ## Waits until 2D's deep-zoom tiles have all landed.
 func _settle_2d(limit_s := 60.0) -> void:
 	var t0 := Time.get_ticks_msec()
 	await _frames(4)
+	var landed := false
 	while Time.get_ticks_msec() - t0 < limit_s * 1000.0:
 		if vp.lod_pending() == 0:
+			landed = true
 			break
 		await get_tree().process_frame
+	if not landed:
+		_wait_timed_out("_settle_2d", limit_s, "%d tiles pending" % vp.lod_pending())
 	await _frames(8)
 
 ## Mean absolute luminance step between neighbours, 0..255: LOD-D0's detail
@@ -393,6 +408,8 @@ func _enter() -> bool:
 	var t0 := Time.get_ticks_msec()
 	while v != null and v.busy() and Time.get_ticks_msec() - t0 < 120000:
 		await get_tree().process_frame
+	if v != null and v.busy():
+		_wait_timed_out("busy()", 120.0)
 	return v != null
 
 func _find_id(p: PopupMenu, id: int) -> PopupMenu:
@@ -807,18 +824,31 @@ func _leg_c() -> void:
 	v.set_debug_levels(3)
 	var green := 0
 	var total := 0
+	## The same count over the steps whose settle timed out, for the INFO line below: no bar, only the reading of how
+	## much of the share came from frames the quadtree had not finished.
+	var green_unsettled := 0
+	var total_unsettled := 0
+	var steps_unsettled := 0
 	for i in 48:
 		var t := i / 47.0
 		_aim(peak + Vector2(6.0, 6.0), _fit_span / pow(2.0, 1.0 + 6.0 * t), lerpf(60.0, 20.0, t), 360.0 * t)
 		await _frames(2)
-		await _settle(30.0, 4)
+		var settled := await _settle(30.0, 4)
+		if not settled:
+			steps_unsettled += 1
 		var img := await _shot3d("c_skirt_%02d.png" % i if i % 24 == 0 else "")
 		var d := img.get_data()
 		for p in range(0, d.size(), 4 * 3):
 			total += 1
+			if not settled:
+				total_unsettled += 1
 			if d[p] < 10 and d[p + 1] > 245 and d[p + 2] < 10:
 				green += 1
+				if not settled:
+					green_unsettled += 1
 	v.set_debug_levels(0)
+	print("INFO skirt share on the %d of 48 steps whose settle timed out: %s (%d of %d sampled pixels; no bar)" % [
+		steps_unsettled, "-" if total_unsettled == 0 else "%.5f" % (float(green_unsettled) / float(total_unsettled)), green_unsettled, total_unsettled])
 	_skirt_share = float(green) / maxf(total, 1)
 	print("SKIRT share of sampled pixels over the path: %.5f (%d of %d)" % [_skirt_share, green, total])
 	_ok("B2: skirt shows on at most %.4f of pixels (gaps the skirts cover)" % SKIRT_SHARE_MAX, _skirt_share <= SKIRT_SHARE_MAX, "%.5f" % _skirt_share)

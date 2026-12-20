@@ -17,8 +17,10 @@ extends SyntaxHighlighter
 ## ## Where each rule lives
 ##
 ## - **Links come from the Rust crate** (`link_source`, the editor's hook onto `vault_link_spans`), so
-##   GDScript keeps no second link parser (s.5). Everything else here is lexical colouring of a line
-##   (a bold marker, a `#tag`, a fence), which the crate does not model and does not need to.
+##   GDScript keeps no second link parser (s.5). **Fences come from the crate too** (`fence_source`, the hook onto
+##   `vault_note_fences`: Write colours a block where Preview draws it); the plain rule in `line_kinds` is only the
+##   no-hook fallback. Everything else here is lexical colouring of a line (a bold marker, a `#tag`), which the crate
+##   does not model and does not need to.
 ## - **Line state** (front matter, fenced code) needs more than one line: `line_kinds` is one pure
 ##   pass over the lines, and `_get_line_syntax_highlighting` re-reads it whenever the `TextEdit`'s
 ##   edit `get_version()` moves.
@@ -66,6 +68,13 @@ var link_source: Callable = Callable()
 ## Host hook: `match_source(line_text: String) -> Array` of `Vector2i(from, to)` columns of the
 ## find bar's matches in that line. Without it nothing is marked.
 var match_source: Callable = Callable()
+## Host hook: `fence_source(note_text: String) -> Variant`, the editor's route to `vault_note_fences` (the crate's one
+## fence reader, `cartalith_vault::chronos::fences`): an `Array` of `{open, close, closed, ...}` spans, or `null`
+## when the host has no reader. With it Write colours a fenced block exactly where Preview and the Chronos scan find
+## one (tildes, a longer outer fence, an info string, a callout, an example holding a fence); without it (`null`, or
+## no hook) `line_kinds` keeps its labelled plain rule. `null` and not `[]` is "no reader": `[]` is the crate saying
+## the note holds no fence, which is a real answer.
+var fence_source: Callable = Callable()
 
 var _palette: Dictionary = {}
 var _kinds := PackedInt32Array()
@@ -101,6 +110,12 @@ func refresh() -> void:
 		_sync_kinds(te)
 
 
+## Forgets the cached line kinds and colours: the fence hook changed, so the same text now reads differently.
+func invalidate() -> void:
+	_kinds_version = -1
+	clear_highlighting_cache()
+
+
 ## The kind (`K_*`) of line `line`: `K_NORMAL` for an ordinary Markdown line. The editor's smart keys
 ## use it to leave fences and the front matter alone.
 func kind_at(line: int) -> int:
@@ -121,7 +136,13 @@ func _sync_kinds(te: TextEdit) -> void:
 	var lines := PackedStringArray()
 	for i in te.get_line_count():
 		lines.append(te.get_line(i))
-	_kinds = line_kinds(lines)
+	## One crate call per text version (the cache key above), not per painted line: 0.64 ms on a 2 979-line note
+	## (OUTSTANDING row, builder of 5603c363), so typing stays cheap. The crate reads the note as Preview does: after the
+	## front matter, which `line_kinds` finds itself.
+	var spans: Variant = null
+	if fence_source.is_valid():
+		spans = fence_source.call("\n".join(lines.slice(body_start(lines))))
+	_kinds = line_kinds(lines, spans)
 	_kinds_version = te.get_version()
 
 
@@ -166,23 +187,44 @@ func _get_line_syntax_highlighting(line: int) -> Dictionary:
 
 # -- Pure ---------------------------------------------------------------------
 
-## The kind of every line (`K_*`): front matter is the block opened by a `---` on line 0 and closed
-## by the next `---` or `...`; a fence is opened and closed by a line starting with three backticks or
-## three tildes (up to three spaces of indent). A fence the text never closes runs to the end, as in
-## CommonMark. A labelled simplification: the closing fence is any fence line, not one of the same
-## character and at least the same length.
-static func line_kinds(lines: PackedStringArray) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	out.resize(lines.size())
-	var i := 0
+## The first line after the front matter: the block opened by a `---` on line 0 and closed by the next `---` or `...`
+## (delimiters included in it), or 0 when the note has none.
+static func body_start(lines: PackedStringArray) -> int:
 	if lines.size() > 0 and lines[0].strip_edges(false, true) == "---":
 		var j := 1
 		while j < lines.size() and lines[j].strip_edges(false, true) not in ["---", "..."]:
 			j += 1
 		if j < lines.size():
-			for k in range(0, j + 1):
-				out[k] = K_FRONT
-			i = j + 1
+			return j + 1
+	return 0
+
+
+## The kind of every line (`K_*`): front matter is `body_start`'s block. **With `spans`** (an Array from the host's
+## `fence_source`, taken over `lines` from `body_start` on, as Preview reads a note) a fence is exactly what the
+## crate's rule found: the opener and a found closer are `K_FENCE`, the lines between (to the last content line of
+## an unclosed block) `K_CODE`. **Without** (`null`) the plain fallback applies: a fence is opened and closed by a line
+## starting with three backticks or three tildes (up to three spaces of indent), a block the text never closes
+## runs to the end, as in CommonMark. A labelled simplification: the closing fence is any fence line, not one of the
+## same character and at least the same length, and it knows no callout or info string.
+static func line_kinds(lines: PackedStringArray, spans: Variant = null) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(lines.size())
+	var i := body_start(lines)
+	for k in range(0, i):
+		out[k] = K_FRONT
+	if spans is Array:
+		for f in (spans as Array):
+			var d: Dictionary = f
+			var o := i + int(d["open"])
+			var c := i + int(d["close"])
+			if o < 0 or o >= lines.size():
+				continue
+			out[o] = K_FENCE
+			for k in range(o + 1, mini(c + 1, lines.size())):
+				out[k] = K_CODE
+			if bool(d["closed"]) and c > o and c < lines.size():
+				out[c] = K_FENCE
+		return out
 	var in_fence := false
 	while i < lines.size():
 		var l := lines[i]

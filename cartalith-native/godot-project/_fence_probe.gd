@@ -21,19 +21,31 @@ extends Node
 ##   example   ````md holding a ```chronos block            -> code showing the example, NO timeline
 ##   unclosed  ```chronos with no closer                    -> a timeline to the end of the note
 ##   code      ```rust ... ``` and ~~~ ... ~~~              -> code, indentation kept, no timeline
+##   indent    ````chronos holding an INDENTED inner ``` line -> ONE timeline of 2 entries (verifier F1, 5603c363: the
+##                                                             re-fence counted runs only at column 0, so the indented
+##                                                             line closed it and the later event was dropped)
+##   indtab    the same with a TAB before the inner ```       -> the same
 ##   bom       a BOM before the first-line fence            -> a timeline (drawn from `to_bbcode` directly, with the
 ##                                                             real hooks: the vault's read may drop the BOM itself)
+## **The Write tab** colours fences by the same spans (`markdown_highlighter.gd` `fence_source`), so each note's line kinds
+## (`N` normal, `M` front matter, `F` fence line, `C` inside a fence) are read from the editor's own highlighter and
+## compared with a string written here by hand; the `example` note, where the old plain rule and the crate's differ, is
+## also read with no hook (the labelled fallback), and the hook is counted: one crate call per text version.
 ## Each note also has a line of prose after the block (`tail-<name>`), which must still be drawn: a block that swallowed
 ## its tail, or left its closer on screen, fails.
 ##
 ## `--mutate KIND` damages the shell on purpose and the probe must go red (a probe that passes its mutant is a decoration):
 ##   nohook    the editor is given no fence hook (the old plain rule)
 ##   nochron   the editor has no chronos hook, so every block is drawn as code
-## Two more mutants edit `markdown_editor.gd` in a scratch copy (Python, exact literal, restored): `_fence_bbcode` ignoring
+##   hlhook    only the Write highlighter loses its fence hook (the old plain rule): the line-kind checks go red
+## Python mutants on the scripts themselves (exact literal, occurs-once, restored): `markdown_editor.gd` re-fence run
+## counted on the raw line (the F1 rule) and the highlighter's per-version cache removed (the hook is then called per
+## line). Two more mutants edit `markdown_editor.gd` in a scratch copy (Python, exact literal, restored): `_fence_bbcode` ignoring
 ## `f["chronos"]`, and `skip_to` ending one line early (the closer drawn). The Rust rules are mutation-tested in
 ## `cartalith-vault` (`fence_spans_agree_with_parse_on_every_shape`).
 
 const Ed := preload("res://shell/markdown_editor.gd")
+const Highlighter := preload("res://shell/markdown_highlighter.gd")
 
 var _vp: SubViewport
 var app: Node
@@ -110,10 +122,22 @@ func _drawn(name: String) -> String:
 		ed.fence_source = Callable()
 	elif _mutate == "nochron":
 		ed.chronos_source = Callable()
+	elif _mutate == "hlhook":
+		ed._hl.fence_source = Callable()
+		ed._hl.invalidate()
 	if _mutate != "":
 		ed._render_preview()
 	await _frames(6)
 	return ed.preview.get_parsed_text()
+
+
+## The Write highlighter's line kinds of the open note as one letter per line (`N` normal, `M` front matter,
+## `F` fence line, `C` inside a fence), in the text editor's own line order.
+func _kinds() -> String:
+	var out := ""
+	for i in ed.text_edit.get_line_count():
+		out += "NMFC"[int(ed._hl.kind_at(i))]
+	return out
 
 
 func _ready() -> void:
@@ -170,6 +194,8 @@ func _ready() -> void:
 		"callout": "# Callout\n\n> [!note] History\n> ```chronos\n> - [100] Founding\n> - [250] Siege\n> ```\n\ntail-callout\n",
 		"example": "# Example\n\n````md\n```chronos\n- [100] Founding\n- [250] Siege\n```\n````\n\ntail-example\n",
 		"unclosed": "# Unclosed\n\n```chronos\n" + ev,
+		"indent": "# Indent\n\n````chronos\n- [100] A\n  ```\n- [250] B\n````\n\ntail-indent\n",
+		"indtab": "# Indtab\n\n````chronos\n- [100] A\n\t```\n- [250] B\n````\n\ntail-indtab\n",
 		"code": "# Code\n\n```rust\nfn main() {\n    let x = 1;\n}\n```\n\n~~~\ntilde code line\n~~~\n\ntail-code\n",
 	}
 	for k in notes:
@@ -201,6 +227,13 @@ func _ready() -> void:
 	_ok("four: the inner ``` is listed as a line the block could not read, no ```` on screen, tail drawn",
 		t.contains("````") == false and t.contains("tail-four"), t)
 
+	t = await _drawn("Indent")
+	await _shot("indent")
+	_ok("indent: an indented inner ``` does not close the 4-backtick block: ONE timeline of 2 entries (F1)", t.contains("2 entries") and t.count("Timeline") == 1, t)
+	_ok("indent: the later event B is drawn and the tail is", t.contains("B") and t.contains("tail-indent"), t)
+	t = await _drawn("Indtab")
+	_ok("indtab: a TAB-indented inner ``` the same: ONE timeline of 2 entries", t.contains("2 entries") and t.count("Timeline") == 1 and t.contains("tail-indtab"), t)
+
 	t = await _drawn("Info")
 	await _shot("info")
 	_ok("info: ```chronos title=x draws a timeline of 2 entries (not code)", t.contains("Timeline") and t.contains("2 entries") and not t.contains("title=x"), t)
@@ -228,6 +261,48 @@ func _ready() -> void:
 	await _shot("code")
 	_ok("code: ```rust and ~~~ blocks are code (indent kept), no timeline", not t.contains("Timeline") and t.contains("    let x = 1;") and t.contains("tilde code line") and not t.contains("~~~") and not t.contains("```"), t)
 	_ok("code: tail drawn", t.contains("tail-code"), t)
+
+	# == Write: the highlighter's line kinds are the crate's spans ======================
+	## Each string is written by hand from the note's lines (see each note above), not read out of the code.
+	await _drawn("Owner")
+	_ok("write owner: a plain block colours as it always did", _kinds() == "NNFCCFNNN", _kinds())
+	await _drawn("Tilde")
+	_ok("write tilde: ~~~chronos is a block", _kinds() == "NNFCCFNNN", _kinds())
+	await _drawn("Four")
+	_ok("write four: the inner ``` is code inside the 4-backtick block", _kinds() == "NNFCCCFNNN", _kinds())
+	await _drawn("Indent")
+	_ok("write indent: the indented inner ``` is code inside the block", _kinds() == "NNFCCCFNNN", _kinds())
+	await _drawn("Callout")
+	_ok("write callout: a block behind > markers is a block (the plain rule saw none)", _kinds() == "NNNFCCFNNN", _kinds())
+	await _drawn("Unclosed")
+	_ok("write unclosed: an unclosed block covers its content lines and no more", _kinds() == "NNFCCN", _kinds())
+	await _drawn("Example")
+	var ex := _kinds()
+	_ok("write example: the ``` lines inside a ````md example are code, as Preview draws them", ex == "NNFCCCCFNNN", ex)
+	## The fallback: with no hook the labelled plain rule is what colours, and it is what this note used to get.
+	var ex_lines := PackedStringArray(ed.text_edit.text.split("\n"))
+	var plain_kinds := ""
+	for k in Highlighter.line_kinds(ex_lines):
+		plain_kinds += "NMFC"[int(k)]
+	_ok("write fallback: with no hook the plain rule reads the example as it always did (the labelled fallback)", plain_kinds == "NNFFNNFFNNN", plain_kinds)
+	## One crate call per text version, not per painted line.
+	if _mutate == "":
+		var calls := [0]
+		var real: Callable = ed.fence_source
+		ed.fence_source = func(tx: String) -> Variant:
+			calls[0] += 1
+			return real.call(tx)
+		for rep_i in 3:
+			for i in ed.text_edit.get_line_count():
+				ed._hl.kind_at(i)
+				ed._hl._get_line_syntax_highlighting(i)
+		_ok("write cache: painting every line three times asks the crate once", calls[0] == 1, str(calls[0]))
+		ed.text_edit.insert_text("x", 9, 0)
+		await _frames(2)
+		for i in ed.text_edit.get_line_count():
+			ed._hl.kind_at(i)
+		_ok("write cache: one edit asks it once more", calls[0] == 2, str(calls[0]))
+		ed.fence_source = real
 
 	# == BOM: the vault's read may drop it, so draw the text directly with the real hooks ==
 	var bom := "\ufeff```chronos\n" + ev + "```\n\ntail-bom\n"

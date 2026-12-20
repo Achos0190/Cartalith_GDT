@@ -214,7 +214,13 @@ var embed_image: Callable = Callable()
 var chronos_source: Callable = Callable()
 ## `fence_source(text) -> Array` is `vault_note_fences`: the crate's one fence reader, which decides where every code
 ## and chronos block of a note starts and ends (`_fence_spans`). Without it Preview falls back to the plain rule.
-var fence_source: Callable = Callable()
+## Assigning it re-reads the Write colouring: the host sets it after the editor is built, and the colours were cached
+## from the plain rule until then.
+var fence_source: Callable = Callable():
+	set(v):
+		fence_source = v
+		if _hl != null:
+			_hl.invalidate()
 var task_toggler: Callable = Callable()
 ## Embed keys the user expanded (key -> true), kept across re-renders; the keys come from the last render.
 var _embeds_open := {}
@@ -753,6 +759,13 @@ func _render_preview() -> void:
 	preview.text = _render_text()
 	if bar != null and keep > 0.0:
 		bar.set_deferred("value", keep)
+
+
+## The crate's fence spans for the highlighter (Write draws fences by the rule Preview does): `fence_source`'s answer,
+## or `null` when the host gave no reader, which the highlighter reads as "use the labelled plain rule" (a bare `[]`
+## would claim the crate found no fence). Never reads a note itself.
+func _fences_for_highlight(text: String) -> Variant:
+	return fence_source.call(text) if fence_source.is_valid() else null
 
 
 ## The hooks `to_bbcode` renders under, from the host's callables (VE-7). An embed needs a vault
@@ -1456,6 +1469,7 @@ func _build_body(initial: String) -> void:
 	_hl.link_source = func(line: String) -> Array:
 		return link_spans.call(line) if link_spans.is_valid() else []
 	_hl.match_source = _matches_in_line
+	_hl.fence_source = _fences_for_highlight
 	text_edit.syntax_highlighter = _hl
 	## A text colour the highlighter does not override: the body role.
 	text_edit.add_theme_color_override("font_color", _hl.color_of(Highlighter.BODY))
@@ -2972,9 +2986,13 @@ static func _chronos_bbcode(block_lines: PackedStringArray, accent: String, dim:
 		## The block is handed to the crate re-fenced; a fence longer than any backtick run in the body (a block the
 		## note held in a four-backtick fence may hold a ``` line) so the body cannot close it early.
 		var fence := "```"
+		## Runs are counted on the stripped line: the crate reads an indented fence line as a fence too, so an
+		## indented ``` (spaces or a tab) inside the body must be outrun as well, or it closes the re-fenced block
+		## and drops the events after it (verifier 2026-12-20 on 5603c363, F1).
 		for l in block_lines:
+			var sl := String(l).strip_edges()
 			var run := 0
-			while run < String(l).length() and String(l)[run] == "`":
+			while run < sl.length() and sl[run] == "`":
 				run += 1
 			if run >= fence.length():
 				fence = "`".repeat(run + 1)
