@@ -151,19 +151,7 @@ use crate::urban_adapter::{
 /// `26` (2026-12-07, with `urban_junction_nearest` on beside `urban_river_smooth`): where two drawn runs pass the
 /// vertex a town binds to, its river is the run whose centreline runs nearest its box centre before the widest
 /// (`crate::urban_adapter`'s `drawn_stretch`); with the switch off nothing moves.
-/// `27` (2026-12-20, the straight-shore wall, owner report 2026-12-19 on 483920 #3 at 384 x 288: *"That wall should
-/// be straight"*; with `civ.bank_sites` on): a shore wall that Ruling IB's settle could lay neither on the shore nor at
-/// one offset behind the furthest waterfront street (that offset left lots outside) is laid behind each street where
-/// it is (`cartalith_urban::wallhug::settle_on_shore`'s `local_offset`), so it runs along the shore instead of keeping
-/// the 22 m raster's staircase; every run the earlier candidates laid is unchanged, and with the switch off nothing
-/// moves.
-/// `28` (2026-12-20, the straight-shore wall's follow-up, verifier 2026-12-20; with `civ.bank_sites` on): the line
-/// laid behind each street keeps clear of each street's drawn stroke (`cartalith_urban::wallhug::ShoreStreet`'s band),
-/// rises behind a lane in a flat top rather than a point, runs in front of a riverbank's house line, and has no side
-/// under two tower radii; every run the earlier candidates laid is unchanged, and with the switch off nothing moves.
-/// `29` (2026-12-20, the straight-shore wall's third round): that line's bands are the wider of the City Viewer's two
-/// looks (the default map look draws wider than the ink plan) and its shortest side two map-look tower radii (9 m).
-pub const URBAN_RULES_VERSION: u32 = 29;
+pub const URBAN_RULES_VERSION: u32 = 26;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).

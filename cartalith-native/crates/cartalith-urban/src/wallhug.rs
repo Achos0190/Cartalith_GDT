@@ -1637,109 +1637,6 @@ pub const SETTLE_INSET_M: f64 = 1.0;
 /// a curved one a vertex every few tens of metres.
 pub const SETTLE_SIMPLIFY_M: f64 = 0.5;
 
-/// The tolerance, metres, [`settle_on_shore`] simplifies a line laid behind
-/// each street where it is ([`local_offset`]) to. **A labelled judgement**:
-/// the street-following clearance's smallest step ([`SETTLE_STREET_CLEAR_M`]
-/// / 4, 2 m): past the scallops the offset makes between street samples
-/// [`SHORE_STEP_M`] apart (measured as 1 to 2 m tower clusters on 483920 #3 at
-/// 384 x 288 with [`SETTLE_SIMPLIFY_M`]) and the half-metre steps inland off
-/// the channel, so each run keeps a vertex (a tower) where it bends and not
-/// one per wobble. A plain simplification can move the line up to this far
-/// toward a street (the first cut of this row said it never could, and on
-/// 483920 #3 it put the wall on the waterfront street: verifier, 2026-12-20),
-/// so this one is [`simplify_out`] turned to the land: it only ever moves the
-/// line inland, and the laid line's band is checked again after it
-/// ([`settle_on_shore`]'s `clears`).
-pub const SETTLE_LOCAL_SIMPLIFY_M: f64 = SETTLE_STREET_CLEAR_M / 4.0;
-
-/// The shortest side, metres, of a line [`settle_on_shore`] lays behind each
-/// street ([`local_offset`]); [`merge_short_sides`] and [`drop_loose_ends`]
-/// close up a shorter one by dropping a vertex. Twice the larger drawn tower
-/// radius of the City Viewer's two looks, since a tower is drawn at every
-/// curtain vertex in both: the ink plan's (`urban_layout_draw.gd`'s
-/// `WALL_TOWER_R_M`, 3.6 m) and the default map look's
-/// (`urban_layout_look.gd`'s `_draw_curtain`, `WALL_TOWER_R_M * 1.25`,
-/// 4.5 m), so no two towers on such a line overlap in either look at a zoom
-/// where the towers are drawn to scale (below about one pixel a metre each
-/// look's pixel floors widen them further). The first cut of this row left
-/// sides of 3.8 m (483920 #10) and 4.0 m (#7) at 384 x 288 (verifier,
-/// 2026-12-20). **Must never** be read as a bound on the whole ring: runs the
-/// earlier candidates lay keep their own sides.
-pub const SETTLE_LOCAL_MIN_SIDE_M: f64 = 2.0 * 3.6 * 1.25;
-
-/// Half the drawn width, metres, a street's edge ("casing") adds each side of
-/// its fill: the larger of the City Viewer's two looks at a zoom where both
-/// draw to scale. The ink plan (`urban_layout_draw.gd`) adds `2.4 * m_scale`
-/// (1.2 m a side); the default map look (`urban_layout_look.gd`'s
-/// `_draw_streets`, Ruling FF) adds `2.0 * m_scale` (1.0 m a side) to a fill
-/// already 1.25 times wider, which [`drawn_street_half_m`] counts. Both
-/// casings are clamped in pixels (the map look's to between 1 and 4 pixel
-/// floors), so below about half a pixel a metre a stroke is wider than this
-/// in model metres; a band in metres cannot follow a pixel floor.
-pub const DRAWN_CASING_HALF_M: f64 = 1.2;
-
-/// The map look's street casing, metres a side (`urban_layout_look.gd`'s
-/// `_draw_streets`: `2.0 * m_scale` in all); see [`DRAWN_CASING_HALF_M`].
-const MAP_LOOK_CASING_HALF_M: f64 = 1.0;
-
-/// The map look's street fill over the ink plan's `W_FILL`
-/// (`urban_layout_look.gd`'s `_draw_streets`, `W_FILL * 1.25`).
-const MAP_LOOK_FILL_SCALE: f64 = 1.25;
-
-/// Half the drawn width, metres, of a street of class `cls` in the City
-/// Viewer, the wider of its two looks: the ink plan's half `W_FILL` (primary
-/// 6, ringroad and quay 4.6, street 3.2, lane 1.8; 3.0 for a class it does not
-/// list) plus [`DRAWN_CASING_HALF_M`], or the map look's `W_FILL * 1.25` / 2
-/// plus [`MAP_LOOK_CASING_HALF_M`] (the map look's is the wider for every
-/// class: primary 4.75, ringroad and quay 3.875, street 3.0, lane 2.125 m).
-/// `None` for a [`crate::riverbank::BANK_CLASS`] edge, which neither look
-/// draws (the riverside houses' revetment line). For
-/// [`settle_wall_on_shore`], which keeps a wall laid behind each street off
-/// the street's drawn stroke. **Must never** return a width for a bank edge:
-/// it is not a street a wall should stand back from.
-pub fn drawn_street_half_m(cls: &str) -> Option<f64> {
-    let fill = match cls {
-        crate::riverbank::BANK_CLASS => return None,
-        "primary" => 6.0,
-        "ringroad" | "quay" => 4.6,
-        "street" => 3.2,
-        "lane" => 1.8,
-        _ => 3.0,
-    };
-    Some(f64::max(fill / 2.0 + DRAWN_CASING_HALF_M, fill * MAP_LOOK_FILL_SCALE / 2.0 + MAP_LOOK_CASING_HALF_M))
-}
-
-/// Half the drawn width, metres, of a wall of style `style` in the City
-/// Viewer, the wider of its two looks. A curtain (and any style the draws do
-/// not name): the map look's (`urban_layout_look.gd`'s `_draw_curtain`, a
-/// band of `WALL_W["curtain"] * 1.2` = 5.4 m with a 1.3 m outline each side:
-/// 4.0 m a side), wider than the ink plan's half `WALL_W` (2.25 m). A
-/// palisade or a ditch: the ink plan's half `WALL_W` (palisade 2.2, ditch
-/// 1.6), which the map look draws with the ink plan's own strokes. A
-/// bastioned wall (both looks: `urban_layout_draw.gd`'s
-/// `_draw_bastioned_wall`, a curtain-width line with bastions) takes the
-/// curtain's 4.0 m, a labelled judgement erring wide for its bastions. All
-/// are pixel-floored at low zoom, as [`DRAWN_CASING_HALF_M`] says.
-pub fn drawn_wall_half_m(style: &str) -> f64 {
-    match style {
-        "palisade" => 1.1,
-        "ditch" => 0.8,
-        _ => (4.5 * 1.2 + 2.0 * 1.3) / 2.0,
-    }
-}
-
-/// One sample of a street outside the wall, for [`settle_on_shore`]: where it
-/// is, and `band`, the least distance, metres, the wall's centreline may come
-/// to it without the two drawn strokes touching (half the wall's drawn width
-/// plus half the street's, [`drawn_wall_half_m`] + [`drawn_street_half_m`]).
-/// `band` is `None` for a riverbank's house line ([`drawn_street_half_m`]),
-/// which the line laid behind each street does not stand back from.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct ShoreStreet {
-    pub pt: Vec2,
-    pub band: Option<f64>,
-}
-
 /// The longest stretch of a ring, metres, beyond [`SETTLE_REACH_M`] (and
 /// within twice it) that [`settle_on_shore`] joins to the runs on the shore
 /// either side. **A labelled judgement**: three 22 m water cells, so a
@@ -1882,151 +1779,6 @@ pub fn drawn_town_shore(raster: &[u8], mw: usize, mh: usize, cell: f64) -> Vec<(
     segs
 }
 
-/// How far inland of the shore point `q`, metres, [`settle_on_shore`]'s
-/// street-following line stands (the straight-shore wall, owner report
-/// 2026-12-19: *"That wall should be straight"*, seed 483920 #3 at 384 x 288).
-/// Each street point in `taken` is its foot on the shore, its distance from
-/// the shore and its clearance `c`; the line stands `c` past the point within
-/// [`flat_half`] of its foot along the shore (a flat top, so a lane's head is
-/// cleared all round and not only at its foot), and from there falls by
-/// [`SETTLE_REACH_M`] / [`SETTLE_TAPER_M`] of the further distance; never
-/// under [`SETTLE_INSET_M`]. So the wall runs parallel to the shore just
-/// behind a waterfront street, and rises behind a lane that reaches further in
-/// on the slant a settled run already meets the shore on (about 37 degrees),
-/// turning that much at each corner of the flat top. Why: [`settle_on_shore`]
-/// laid a run behind its furthest street at one offset, and where a
-/// waterfront street keeps within a few metres of the shore but one lane
-/// reaches 20 m in, that one offset left the lots behind the street outside
-/// and the run kept the 22 m raster's staircase. The flat top (verifier,
-/// 2026-12-20): a point top turned 2 atan 0.75 = 73.7 degrees, a tooth on
-/// 483920 #7. **Must never** return less than [`SETTLE_INSET_M`] or put a
-/// street point inland of the line by less than its `c` at the point's own
-/// foot.
-fn local_offset(q: Vec2, taken: &[(Vec2, f64, f64)]) -> f64 {
-    taken.iter().map(|&(f, d, c)| d + c - (q.dist(f) - flat_half(c)).max(0.0) * (SETTLE_REACH_M / SETTLE_TAPER_M)).fold(SETTLE_INSET_M, f64::max)
-}
-
-/// The half-width, metres, of [`local_offset`]'s flat top over a street
-/// point of clearance `c`: at least `c`, so the street's end is cleared all
-/// round, and at least half of [`SETTLE_LOCAL_MIN_SIDE_M`]; plus one sample
-/// step ([`SHORE_STEP_M`]), since the line is laid at samples that far apart
-/// and its top would otherwise come out narrower than two towers and be
-/// closed up into a point ([`merge_short_sides`]). **Must never** be under `c`.
-fn flat_half(c: f64) -> f64 {
-    c.max(SETTLE_LOCAL_MIN_SIDE_M / 2.0) + SHORE_STEP_M
-}
-
-/// `line` (a stretch of a closed loop whose shoelace sign is `orient`, as
-/// [`simplify_out`] takes it) with its interior sides shorter than
-/// [`SETTLE_LOCAL_MIN_SIDE_M`] closed up by dropping a vertex: an interior
-/// vertex that close to an end, else whichever of the two stands outside the
-/// chord of its neighbours (toward the water, so dropping it moves the line
-/// inland, away from the streets outside the wall), else the other; each drop
-/// only where the line without it still passes `ok` (for [`settle_on_shore`],
-/// [`line_clears`]: a drop can move the line toward a street, as at the kink
-/// sampling leaves where a flat top meets its slant). A short side no drop
-/// can close is left. The ends never move (they join the ring's kept
-/// vertices). **Must never** move or drop either end, move a vertex, or keep a
-/// drop `ok` refuses.
-fn merge_short_sides(line: &[Vec2], orient: f64, ok: &dyn Fn(&[Vec2]) -> bool) -> Vec<Vec2> {
-    let mut l = line.to_vec();
-    // Whether the interior vertex `j` stands outside (or on) the chord of its neighbours.
-    let outer = |l: &[Vec2], j: usize| (l[j + 1] - l[j - 1]).cross(l[j] - l[j - 1]) * orient <= 0.0;
-    let mut k = 0;
-    while l.len() > 2 && k + 1 < l.len() {
-        if l[k].dist(l[k + 1]) >= SETTLE_LOCAL_MIN_SIDE_M {
-            k += 1;
-            continue;
-        }
-        let last = l.len() - 1;
-        let order: Vec<usize> = if k == 0 {
-            vec![1]
-        } else if k + 1 == last {
-            vec![k]
-        } else if !outer(&l, k) && outer(&l, k + 1) {
-            vec![k + 1, k]
-        } else {
-            vec![k, k + 1]
-        };
-        let dropped = order.into_iter().find_map(|j| {
-            let mut c = l.clone();
-            c.remove(j);
-            ok(&c).then_some(c)
-        });
-        match dropped {
-            Some(c) => {
-                l = c;
-                k = k.saturating_sub(1);
-            }
-            None => k += 1,
-        }
-    }
-    l
-}
-
-/// The closed ring `ring` without each vertex in `loose` (a run's end, which
-/// [`settle_on_shore`] keeps to bound each run, moved or not, often a sample
-/// on an old edge rather than a vertex of it; applied only where its
-/// street-following line laid a run) that makes a side
-/// shorter than [`SETTLE_LOCAL_MIN_SIDE_M`] and stands within
-/// [`SETTLE_LOCAL_SIMPLIFY_M`] of the chord of its neighbours, so dropping it
-/// moves the wall no more than the line's own simplification does. Why: such
-/// an end left two towers 3.8 m apart on 483920 #10 and 4.0 m on #7 at
-/// 384 x 288, a sample on the old edge beside the old vertex (verifier,
-/// 2026-12-20). **Must never** drop a vertex not in `loose`, or one that
-/// bends the ring by more than that tolerance.
-fn drop_loose_ends(mut ring: Vec<Vec2>, loose: &[Vec2]) -> Vec<Vec2> {
-    let mut k = 0;
-    while ring.len() > 3 && k < ring.len() {
-        let m = ring.len();
-        let (a, v, b) = (ring[(k + m - 1) % m], ring[k], ring[(k + 1) % m]);
-        let short = v.dist(a).min(v.dist(b)) < SETTLE_LOCAL_MIN_SIDE_M;
-        if short && loose.contains(&v) && dist_pt_seg(v, a, b) < SETTLE_LOCAL_SIMPLIFY_M {
-            ring.remove(k);
-        } else {
-            k += 1;
-        }
-    }
-    ring
-}
-
-/// Whether the open line `line` keeps every street sample in `streets` that
-/// has a drawn band ([`ShoreStreet::band`]) at least that band from its
-/// centreline, so the wall's stroke and the street's do not touch. A sample
-/// within its band of either of `ends` (the ring's own vertices a run joins,
-/// which the run does not move) is not judged. For [`settle_on_shore`]'s line
-/// laid behind each street, judged as laid (after the simplification and the
-/// merges, either of which can move it toward a street). **Must never** judge
-/// a sample with no band (a riverbank's house line) or measure to a point of
-/// the line rather than to its segments.
-fn line_clears(line: &[Vec2], streets: &[ShoreStreet], ends: [Vec2; 2]) -> bool {
-    streets
-        .iter()
-        .filter_map(|s| s.band.map(|b| (s.pt, b)))
-        .filter(|&(p, b)| ends.iter().all(|&q| p.dist(q) >= b))
-        // A micrometre's give: a line laid exactly at the band (`d + c` from the shore) measures a rounding under it.
-        .all(|(p, b)| line.windows(2).all(|w| dist_pt_seg(p, w[0], w[1]) >= b - 1e-6))
-}
-
-/// The sum of the absolute turns, radians, at the interior vertices of the
-/// open line `line` (a vertex with a zero-length side turns 0). For
-/// [`settle_on_shore`], which keeps a line laid behind each street
-/// ([`local_offset`]) only where it turns less in all than the run it
-/// replaces: a raster staircase turns a right angle at every corner, a
-/// line along the shore barely at all. 0 for fewer than three points.
-/// **Must never** count a turn's sign (a left and a right turn must add,
-/// not cancel, or a tooth would read as straight) or return NaN for a
-/// repeated point.
-fn total_turn(line: &[Vec2]) -> f64 {
-    line.windows(3)
-        .map(|w| {
-            let (u, v) = (w[1] - w[0], w[2] - w[1]);
-            let l = u.dot(u).sqrt() * v.dot(v).sqrt();
-            if l > 0.0 { (u.dot(v) / l).clamp(-1.0, 1.0).acos() } else { 0.0 }
-        })
-        .sum()
-}
-
 /// **Not the reference** (**Ruling IB**, owner 2026-11-28, `OUTSTANDING_WORK.md`
 /// 1a, the shore-wall staircase; reached only with `GenOpts::bank_sites`,
 /// through [`settle_wall_on_shore`]): `ring` with every run of vertices within
@@ -2051,17 +1803,9 @@ fn total_turn(line: &[Vec2]) -> f64 {
 /// quay or waterfront street outside the wall, swept between the old line and
 /// the new) is laid parallel to the shore instead,
 /// [`SETTLE_STREET_CLEAR_M`] (else half or a quarter of it) inland of the
-/// furthest such street, else (the straight-shore wall, owner 2026-12-19)
-/// that far behind each such street where it is ([`local_offset`]: never
-/// nearer a street's centreline than its drawn band, [`ShoreStreet::band`];
-/// simplified only inland; a riverbank's house line, which has no band, may
-/// be taken in, and a lot whose centre lies within `wall_half` (the wall's
-/// drawn half-width) of it is not counted outside; sides under
-/// [`SETTLE_LOCAL_MIN_SIDE_M`] closed up; kept
-/// only where, as laid, it clears every street's band and turns less in all
-/// than the run it replaces, [`total_turn`]), and keeps
-/// its old vertices where each of those would take a street in too or leave
-/// any of `lots` (the lots' centres) outside;
+/// furthest such street, and keeps
+/// its old vertices where that would take a street in too or leave any of
+/// `lots` (the lots' centres) outside;
 /// where a new line makes the ring cross itself, the small
 /// loops are cut off ([`untangle`]), else the runs that cross go back to their
 /// old vertices. `None` when nothing moved or every sample is within the
@@ -2074,8 +1818,7 @@ fn total_turn(line: &[Vec2]) -> f64 {
 /// parallel streets. **Must never** move a point farther than twice
 /// [`SETTLE_REACH_M`] from the shore, set a point on the map's water, or
 /// draw a new edge that crosses the ring or either shore.
-#[allow(clippy::too_many_arguments)]
-pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Vec2)], wet: &dyn Fn(Vec2) -> bool, streets: &[ShoreStreet], lots: &[Vec2], wall_half: f64) -> Option<Vec<Vec2>> {
+pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Vec2)], wet: &dyn Fn(Vec2) -> bool, streets: &[Vec2], lots: &[Vec2]) -> Option<Vec<Vec2>> {
     let n = ring.len();
     if n < 3 || shore.is_empty() {
         return None;
@@ -2102,8 +1845,6 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
         best
     };
     let nearest = |p: Vec2, reach: f64| nearest_on(shore, p, reach);
-    // The ring's shoelace sign, for the street-following line's inward simplification and merges.
-    let orient = poly_area(ring).signum();
     // A settled point kept off the map's water: within the inset of the map's shore, or past it, it goes to it.
     let guarded = |t: Vec2| match nearest_on(guard, t, SETTLE_INSET_M) {
         Some((q, land, _)) => q + land * SETTLE_INSET_M,
@@ -2142,11 +1883,6 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
     // The ring as pieces in order: each `(settled, old)`, the old points always, the settled ones for a run that
     // moved; a run whose settled line makes the ring cross itself goes back to its old points (below).
     let mut pieces: Vec<(Option<Vec<Vec2>>, Vec<Vec2>)> = Vec::new();
-    // The ends of every run (each kept as a vertex bounding its run, moved or not, a sample on an old edge or a
-    // vertex an earlier settle of the same wall made), and whether the street-following line laid any run: where it
-    // did, [`drop_loose_ends`] closes up the ends that make a short side (483920 #10 at 384 x 288: an unmoved run's
-    // end 3.8 m from the old vertex beside it). Where it did not, the ring is as the earlier candidates made it.
-    let (mut loose, mut by_local_any): (Vec<Vec2>, bool) = (Vec::new(), false);
     let mut k = 0;
     while k < ns {
         // `r[k]` is off the shore: kept where it is a vertex, or where it bounds a run.
@@ -2158,7 +1894,7 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
             // The run, with the sample off the shore either side, laid `offset` metres inland of the shore:
             // `(settled, new line)`, `settled` `Some(true)` when a sample moved and `None` when one stood on the
             // map's water (a wall the routing left across it), so the run stays as it was.
-            let lay = |offset: &dyn Fn(Vec2) -> f64, tol: f64| -> (Option<bool>, Vec<Vec2>) {
+            let lay = |offset: f64| -> (Option<bool>, Vec<Vec2>) {
                 let mut line: Vec<Vec2> = Vec::with_capacity(e - k + 1);
                 line.push(r[k].0);
                 let mut settled = Some(false);
@@ -2175,7 +1911,7 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
                             if (t + 1).min(e - k - 1 - t) as f64 * SHORE_STEP_M >= SETTLE_TAPER_M {
                                 // Stepped on inland, half a metre at a time, while it stands on the map's river (a
                                 // stroke drawn wider than the town's channel), at most [`SETTLE_REACH_M`].
-                                let mut to = guarded(q + land * offset(q));
+                                let mut to = guarded(q + land * offset);
                                 let mut back = 0.0;
                                 while wet(to) && back < SETTLE_REACH_M {
                                     to = to + land * 0.5;
@@ -2195,83 +1931,30 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
                 if (e - k - 1) as f64 * SHORE_STEP_M < 2.0 * SETTLE_TAPER_M {
                     settled = Some(false);
                 }
-                (settled, simplify(&line, tol))
+                (settled, simplify(&line, SETTLE_SIMPLIFY_M))
             };
             // Whether a laid line can stand: it moved, it crosses neither shore, and the ground between the old line
             // and it holds no street (a quay or waterfront street outside the wall would end up inside it, its gate
             // gone).
             let swept = |new: &[Vec2]| -> Vec<Vec2> { r[k..=e.min(ns - 1)].iter().map(|s| s.0).chain(std::iter::once(r[e % ns].0).filter(|_| e == ns)).chain(new.iter().rev().copied()).collect() };
-            // `local`, for the line laid behind each street only (the earlier candidates keep every street and lot as
-            // they always did): a riverbank's house line ([`ShoreStreet::band`] `None`) may be taken in, and a lot
-            // whose centre the new line's drawn stroke covers (within `wall_half` of it) is not left outside, since
-            // the wall stands on it on either side (483920 #3 and #10 at 384 x 288, verifier 2026-12-20: lots
-            // 7 m deep fronting the waterfront street, their centres 6.4 m from its centreline, inside the wall's
-            // band of it).
-            let stands_with = |(settled, new): &(Option<bool>, Vec<Vec2>), local: bool| {
+            let stands = |(settled, new): &(Option<bool>, Vec<Vec2>)| {
                 let sw = swept(new);
-                let under = |p: Vec2| local && new.windows(2).any(|w| dist_pt_seg(p, w[0], w[1]) < wall_half);
                 *settled == Some(true)
-                    && !streets.iter().filter(|s| !(local && s.band.is_none())).any(|s| point_in_poly(s.pt, &sw))
-                    && !lots.iter().any(|&p| point_in_poly(p, &sw) && !under(p))
+                    && !streets.iter().chain(lots).any(|&p| point_in_poly(p, &sw))
                     && new.windows(2).all(|w| !shore.iter().chain(guard).any(|&(c, d)| seg_int(w[0], w[1], c, d).is_some()))
             };
-            let stands = |l: &(Option<bool>, Vec<Vec2>)| stands_with(l, false);
-            // Whether a laid line keeps off every drawn street outside the wall (verifier, 2026-12-20: on 483920 #3 the
-            // first cut drew the wall over 163 m of quay and 115 m of street): each street sample at least its band
-            // from the line, measured on the line as laid, after the simplification and the merges. A sample within
-            // its band of either of the run's ends is left out: the ends are the ring's old vertices, which this run
-            // does not move.
-            let clears = |line: &[Vec2]| line_clears(line, streets, [r[k].0, r[e % ns].0]);
             // On the shore first; where that would take in a street, parallel to the shore just inland of the
             // furthest street it would take in ([`SETTLE_STREET_CLEAR_M`] past it, else half or a quarter of that
             // where a lot stands nearer): the wall keeps the streets between it and the water and loses the steps all
             // the same, unless every such line would leave a lot outside.
-            let on_shore = lay(&|_| SETTLE_INSET_M, SETTLE_SIMPLIFY_M);
-            // Each street point the line on the shore would take in, as its foot on the shore and its distance from it.
-            let taken: Vec<(Vec2, f64)> = {
+            let on_shore = lay(SETTLE_INSET_M);
+            let behind = {
                 let sw = swept(&on_shore.1);
-                streets.iter().map(|s| s.pt).filter(|&p| point_in_poly(p, &sw)).filter_map(|p| nearest(p, 2.0 * SETTLE_REACH_M).map(|(q, _, _)| (q, q.dist(p)))).collect()
+                streets.iter().filter(|&&p| point_in_poly(p, &sw)).filter_map(|&p| nearest(p, 2.0 * SETTLE_REACH_M).map(|(q, _, _)| q.dist(p))).fold(f64::NEG_INFINITY, f64::max)
             };
-            // The same for the line laid behind each street, with each point's drawn band: a riverbank's house line
-            // (no band) is left out, so the wall may run in front of the riverside houses rather than through them.
-            let taken_drawn: Vec<(Vec2, f64, f64)> = {
-                let sw = swept(&on_shore.1);
-                streets.iter().filter(|s| point_in_poly(s.pt, &sw)).filter_map(|s| s.band.zip(nearest(s.pt, 2.0 * SETTLE_REACH_M)).map(|(b, (q, _, _))| (q, q.dist(s.pt), b))).collect()
-            };
-            let behind = taken.iter().map(|t| t.1).fold(f64::NEG_INFINITY, f64::max);
             let old: Vec<Vec2> = r[k + 1..e].iter().filter(|s| s.1).map(|s| s.0).collect();
             let inland = [SETTLE_STREET_CLEAR_M, SETTLE_STREET_CLEAR_M / 2.0, SETTLE_STREET_CLEAR_M / 4.0];
-            // Straight-shore wall (owner report 2026-12-19, "That wall should be straight", 483920 #3 at 384 x 288):
-            // where the one offset behind the furthest street leaves lots outside (a waterfront street that keeps
-            // close to the shore along the run, with a lane or two reaching further in), the line is laid behind each
-            // street where that street is ([`local_offset`]), so the run follows the shore and only rises behind the
-            // streets that reach further in, on [`SETTLE_TAPER_M`]'s slant. Tried last, so every run the uniform
-            // offsets already laid is unchanged.
-            // Each clearance of the ladder, but never under the point's drawn band.
-            let local: Vec<Vec<(Vec2, f64, f64)>> = inland.iter().map(|&c| taken_drawn.iter().map(|&(q, d, b)| (q, d, c.max(b))).collect()).collect();
-            // Kept only where it turns less in all than the run it replaces ([`total_turn`]): it exists to take the
-            // staircase out, and between two lanes close together it can dive to the shore and back instead (483920
-            // #19 at 384 x 288, two teeth where the old run had one jog).
-            let old_line: Vec<Vec2> = std::iter::once(r[k].0).chain(old.iter().copied()).chain(std::iter::once(r[e % ns].0)).collect();
-            let uniform = std::iter::once(on_shore)
-                .chain(inland.into_iter().filter(|_| behind > f64::NEG_INFINITY).map(|c| lay(&|_| behind + c, SETTLE_SIMPLIFY_M)))
-                .find(|l| stands(l));
-            let by_local = uniform.is_none();
-            let picked = uniform
-                .or_else(|| {
-                    local
-                        .iter()
-                        .filter(|_| behind > f64::NEG_INFINITY)
-                        .map(|t| {
-                            // Laid unsimplified, then simplified only inward ([`simplify_out`] turned to the land), so
-                            // the simplification never moves it toward a street.
-                            let (settled, line) = lay(&|q| local_offset(q, t), 0.0);
-                            (settled, merge_short_sides(&simplify_out(&line, SETTLE_LOCAL_SIMPLIFY_M, -orient, false), orient, &clears))
-                        })
-                        .find(|l| stands_with(l, true) && clears(&l.1) && total_turn(&l.1) < total_turn(&old_line))
-                });
-            loose.extend([r[k].0, r[e % ns].0]);
-            by_local_any |= by_local && picked.is_some();
+            let picked = std::iter::once(on_shore).chain(inland.into_iter().filter(|_| behind > f64::NEG_INFINITY).map(|c| lay(behind + c))).find(|l| stands(l));
             pieces.push((picked.map(|(_, new)| new[1..new.len() - 1].to_vec()), old));
         }
         k = e;
@@ -2304,7 +1987,7 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
             }
         }
         if culprits.is_empty() {
-            return pieces.iter().any(|p| p.0.is_some()).then_some(if by_local_any { drop_loose_ends(out, &loose) } else { out });
+            return pieces.iter().any(|p| p.0.is_some()).then_some(out);
         }
         // A settled line folding on itself where its nearest shore point flips between two segments of a bend
         // leaves a loop of a few square metres: cut off as the hug cuts its own ([`untangle`]), not undone.
@@ -2325,7 +2008,7 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
                 }
             }
             if !ring_self_crosses(&u) {
-                return Some(if by_local_any { drop_loose_ends(u, &loose) } else { u });
+                return Some(u);
             }
         }
         culprits.into_iter().for_each(|pi| pieces[pi].0 = None);
@@ -2377,23 +2060,19 @@ pub fn settle_wall_on_shore(wall_state: &mut WallState, site: &Site, g: &Graph, 
     // settled run must not take in. A street through a gate stays through the moved wall, its gate kept on it.
     let n = ring.len();
     let outside = |a: Vec2, b: Vec2| !point_in_poly(a, ring) && !point_in_poly(b, ring) && !(0..n).any(|k| seg_int(a, b, ring[k], ring[(k + 1) % n]).is_some());
-    // Each sample carries its drawn band (the wall's drawn half-width and the street's), which the line laid behind
-    // each street keeps clear of.
-    let wall_half = drawn_wall_half_m(&wall_state.style);
-    let streets: Vec<ShoreStreet> = g
+    let streets: Vec<Vec2> = g
         .edges
         .iter()
         .filter(|e| e.alive && outside(g.nodes[e.a].pt(), g.nodes[e.b].pt()))
         .flat_map(|e| {
             let (a, b) = (g.nodes[e.a].pt(), g.nodes[e.b].pt());
             let m = (a.dist(b) / SHORE_STEP_M).ceil().max(1.0) as usize;
-            let band = drawn_street_half_m(e.cls).map(|h| wall_half + h);
-            (0..=m).map(move |t| ShoreStreet { pt: a.lerp(b, t as f64 / m as f64), band })
+            (0..=m).map(move |t| a.lerp(b, t as f64 / m as f64))
         })
         .collect();
     // The lots inside the wall: what a run laid inland must not leave outside.
     let lots: Vec<Vec2> = parcels.iter().map(|p| poly_centroid(&p.poly)).filter(|&c| point_in_poly(c, ring)).collect();
-    let Some(r) = settle_on_shore(ring, &shore, guard, &wet, &streets, &lots, wall_half) else { return false };
+    let Some(r) = settle_on_shore(ring, &shore, guard, &wet, &streets, &lots) else { return false };
     for gt in wall_state.gates.iter_mut() {
         gt.pt = nearest_on_ring(gt.pt, &r);
     }
