@@ -1911,6 +1911,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     pass: the owner's.
   - **Mutants:** the block area counted in fine cells is killed by the depth bar (0.38, 0.47); `smooth` made nearest
     survives it (it is `net`), so `smooth` is judged on the frames.
+- **Thrust sheets' build specification reviewed and edited, 2026-12-20 (Ruling LA (o), (p)); docs only, no Rust changed.** An independent Opus review stood in for the owner: 15 edits applied to study §11.10 (S1 spelled out, S3 forearc read as a subaerial accretionary prism, S6 salt, S8 formula, new bars and mutants); the sheets are built in Rust next, behind the hidden switch under `tect.belt_causal`; not built.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moved into CB-6, which is built with its folds (entry below); the thrust sheets wait on O11. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 

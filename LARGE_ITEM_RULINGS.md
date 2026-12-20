@@ -3134,3 +3134,4 @@ Asked in the morning of 2026-12-20 after the night's lanes (Fable advised on (a)
 - **(m) Valleys finer than 1.5625 km on 800 and 1 600 km maps come from a later detail pass** (BR-6 / LOD detail, after CB-9), not from CB-8.
 - **(n) 1 600 km 71077345 `1+`** (1.96-2.05 on 5 outlets under `net+smooth`) is judged by eye under the 6-outlet rule (f).
 - **(o) The thrust sheets' build specification** (study §11.10, S1-S9) is reviewed by an independent Opus agent in place of the owner; if it passes, the sheets are built in Rust.
+- **(p) Thrust sheets on forearc ground are accepted as a subaerial accretionary prism** (Makran, the Olympic Mountains; Davis, Suppe and Dahlen 1983), a deliberate departure from round 4 row 3 (no fold train on a forearc); washboard on low ground (Ruling KR (b)) is read by the spec's 'Low ground' bar on the frames. The 15 review edits of 2026-12-20 are applied; the sheets are built in Rust after them (owner, 2026-12-20).
