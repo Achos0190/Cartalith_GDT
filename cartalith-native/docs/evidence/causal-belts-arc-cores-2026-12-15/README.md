@@ -425,7 +425,7 @@ The ragged-end test does not catch the jitter alone (9 of 1 080 cliffs against 6
 
 ### 10.5a `par_test.py`
 
-`python -I cartalith-native/tools/par_test.py` on this tree: passed 7 483, failed 0, ignored 231, doctests 1 passed / 0 failed (the previous run read 7 480).
+`python -I cartalith-native/tools/par_test.py` on this tree: passed 7 486 after the rebase onto origin 66cc390b (7 483 before it), failed 0, ignored 231, doctests 1 passed / 0 failed (the previous run read 7 480).
 
 ### 10.6 Sheets (opened and looked at)
 
