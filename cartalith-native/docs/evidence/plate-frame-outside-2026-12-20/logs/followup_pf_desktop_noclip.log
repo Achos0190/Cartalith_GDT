@@ -1,0 +1,224 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 0987495623a8
+ERROR: Couldn't open directory at path "C:/cw/pfu_run/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5659)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.4 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.4 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.3 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.2 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 238 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 556 ms on the main thread
+
+== 1. the frame exists, outside the map ==
+  PASS  plate_margin_cells() > 0 under the default look (10)
+  PASS  plate_frame_images() is four strips sized [(404, 10), (404, 10), (10, 288), (10, 288)] ([(404, 10), (404, 10), (10, 288), (10, 288)])
+
+== 2. fit shows the frame ==
+  reset side top: 58 frame samples, 100 % with the rule darker than the paper
+  reset side bottom: 58 frame samples, 100 % with the rule darker than the paper
+  reset side left: 0 frame samples, 0 % with the rule darker than the paper
+  reset side right: 0 frame samples, 0 % with the rule darker than the paper
+  PASS  after reset_view() the frame's rule shows on two opposite sides (the tight axis): [0, 1]
+
+== 3. the map's edge is terrain, not paper ==
+  PASS  the map's outer 10 cells are terrain: 0 % of 352 edge-band samples are the frame's paper (bar 30 %)
+
+== 4. border 0 is the same map ==
+  PASS  with border 0 every sampled framebuffer pixel over the map is unchanged (0 of 183051 differ)
+  PASS  control: with border 0 the frame's pixels outside the map do change (12133 differ)
+
+== 2b. zoomed to contain, the whole plate shows ==
+  zoomed out side top: 61 frame samples, 100 % with the rule darker than the paper
+  zoomed out side bottom: 64 frame samples, 100 % with the rule darker than the paper
+  zoomed out side left: 64 frame samples, 98 % with the rule darker than the paper
+  zoomed out side right: 64 frame samples, 100 % with the rule darker than the paper
+  PASS  zoomed to contain the plate, the frame's rule shows on all four sides: [0, 1, 2, 3]
+
+== 7a. zoomed out, nothing draws past the plate ==
+  ink_zoomed_out: plate at framebuffer [P: (392.0, 187.0), S: (903.0, 688.0)] in view [P: (370.0, 116.0), S: (950.0, 834.0)]; overlay ink 531 px outside the plate, 68734 inside
+  PASS  control: zoomed out, the overlay draws ink inside the plate (68734 px)
+  FAIL  zoomed out, no label or pin ink lies outside the plate (531 px)
+
+== 5. the edge town ==
+  PASS  a settlement stands at (8, 49) (#0)
+  town #0 Sevjuniana (capital) at local (21.02861, 183.2109); pick { "s": 0, "l": -1, "i": -1, "p": -1 }
+  PASS  town #0's marker point lies inside the map's interior
+  PASS  town #0's pin is the hit target at its point
+[WARN cartalith-gen] town tid 1 took 4.68 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 4.66 s)
+  PASS  a real click on town #0 fires settlement_selected for it ([0])
+[WARN cartalith-gen] town tid 1 took 4.81 s in a batch of 2 (overrides 0.00 s, context 0.02 s, callback 4.79 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:6060)
+       [2] _draw_settlement_pin (res://map_overlay.gd:7695)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:7661)
+       [4] _draw_chunk (res://map_overlay.gd:7035)
+       [5] _draw (res://map_overlay.gd:6480)
+  PASS  zoomed in (15 steps), town #0's plan is drawn (draw list [0])
+
+== 7b. x4 at the edge town, panned past the plate's west edge, nothing draws past it ==
+  PASS  the pan brought the plate's west edge into the view (at 285 of 950)
+  ink_edge_town_x4: plate at framebuffer [P: (654.0, -112.0), S: (4376.0, 3336.0)] in view [P: (370.0, 116.0), S: (950.0, 834.0)]; overlay ink 0 px outside the plate, 9268 inside
+  PASS  control: at x4 the overlay draws ink inside the plate (9268 px)
+  PASS  at x4 by the edge town, no label or pin ink lies outside the plate (0 px)
+[WARN cartalith-gen] town tid 1 took 4.77 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 4.75 s)
+  PASS  after the pan, a real click on town #0 still selects it ([0])
+
+== 6. exports grow by the margin ==
+  framed { "ok": true, "path": "C:/cw/pfu_logs/pf_desktop_noclip/export_framed.png", "width": 2048, "height": 1536, "margin_px": 53, "format": "png", "color_space": "sRGB", "bytes": 3574904, "bands": 1, "ms": 528.335 }; border 0 { "ok": true, "path": "C:/cw/pfu_logs/pf_desktop_noclip/export_border0.png", "width": 2048, "height": 1536, "margin_px": 0, "format": "png", "color_space": "sRGB", "bytes": 3374052, "bands": 1, "ms": 529.2876 }; monolithic { "ok": true, "path": "C:/cw/pfu_logs/pf_desktop_noclip/export_mono_framed.png", "width": 2048, "height": 1536, "margin_px": 53, "color_space": "sRGB", "files": ["C:/cw/pfu_logs/pf_desktop_noclip/export_mono_framed.png"], "bytes": 3575034, "ms": 564.811 }
+  PASS  export_image under the default look reports margin_px > 0 (53)
+  PASS  the framed export is the map plus the margin on each side ((2154, 1642), map 2048x1536)
+  PASS  with border_width_frac 0 the export is the map alone ((2048, 1536), margin 0)
+  PASS  the framed export's map region is the border-0 export byte for byte (0 of 9437184 bytes differ)
+  estimate framed { "width": 2048, "height": 1536, "margin_px": 53, "pixels": 3536868, "peak_bytes": 81347964, "heightmap_peak_bytes": 12582912, "tiles": 4, "tile_size": 1024, "bands": 1, "band_rows": 1536, "apron_rows": 0, "band_peak_bytes": 72351744, "file_bytes": 1887166, "memory_available": 38826016768, "affordable": true, "band_affordable": true, "ok": true, "format": "png", "color_space": "sRGB" }; border 0 { "width": 2048, "height": 1536, "margin_px": 0, "pixels": 3145728, "peak_bytes": 72351744, "heightmap_peak_bytes": 12582912, "tiles": 4, "tile_size": 1024, "bands": 1, "band_rows": 1536, "apron_rows": 0, "band_peak_bytes": 72351744, "file_bytes": 1718751, "memory_available": 38826016768, "affordable": true, "band_affordable": true, "ok": true, "format": "png", "color_space": "sRGB" }
+  PASS  export_image_estimate reports the written margin (53) and prices the framed file's pixels (3536868, want 3536868)
+  PASS  with border 0 the estimate is the map alone, and the framed file is priced larger (1887166 > 1718751 bytes)
+  PASS  export_raster_png writes the same padded size ((2154, 1642), margin 53)
+  settled grabs that ran out of tries: 0
+RESULT: FAIL (1 failed) checks=25
+ERROR: 3 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 5 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+ERROR: 1 shaders of type CanvasShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:851)
+ERROR: Texture with GL ID of 668: leaked 442353 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 662: leaked 21844 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 663: leaked 262140 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 676: leaked 262140 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 677: leaked 262140 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT 1

@@ -313,7 +313,7 @@ notes, is `archive/PORT_ONLY_FEATURES.md`.
 | Flow-based wetness halo | New | `render.rs::build_hydro_wetness`, `hydro_wet_strength` |
 | Local contrast | New | `render.rs::apply_local_contrast` |
 | Forest stippling from canopy | New | `render.rs::land_color` (stipple block) |
-| Plate border and neatline | New | `render.rs::apply_border`; `map_overlay.gd` |
+| Plate border and neatline, drawn outside the map (Ruling LA (a)) | New | `render.rs::frame_rgb`, `plate_frame_rect`, `PlateFrame`; `viewport_host.gd::_draw_plate_frame`; `map_overlay.gd::_plate_clip_rect` |
 | Editable elevation colour ramp | New | `render.rs::ElevationRamp`, `RAMP_PRESETS`; `lib.rs::set_ramp_mode` |
 | Reorderable raster layer stack | New | `render.rs::LayerStack`; `lib.rs::get_layer_stack`, `set_layer_stack` |
 | Quality tiers | New | `render.rs::QualityTier`, `recommended_quality_tier`; `lib.rs::set_quality_tier` |

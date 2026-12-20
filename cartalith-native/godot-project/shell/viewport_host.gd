@@ -2136,6 +2136,9 @@ func _rebuild_plate_frame() -> void:
 			_frame_cells = 0
 	if _frame_layer != null:
 		_frame_layer.queue_redraw()
+	## Plate frame follow-ups item 1: the overlay clips its labels and pins to the same plate (`_plate_clip_rect`).
+	if overlay != null:
+		overlay.set_plate_margin_cells(_frame_cells)
 
 ## Ruling LA (a): draw the four strips around the map, outside it: top and bottom span the plate's full width, left
 ## and right the map's height. Reads only `overlay.displayed_rect()`, the fit every map layer shares.

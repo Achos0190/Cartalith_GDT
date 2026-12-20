@@ -5607,6 +5607,30 @@ func _interior_rect(rect: Rect2) -> Rect2:
 	return rect
 
 
+## The plate frame's margin in cells (`WorldGen.get_plate_margin_cells`), handed in by `ViewportHost._rebuild_plate_frame`
+## whenever the frame is re-read; `0` when the look draws no frame (or no host set it: an export copy). Read only by
+## `_plate_clip_rect`.
+var _plate_cells := 0
+
+## Sets `_plate_cells` and redraws when it changed, so `_draw` lays the scissor for the new plate.
+func set_plate_margin_cells(cells: int) -> void:
+	if cells == _plate_cells:
+		return
+	_plate_cells = cells
+	queue_redraw()
+
+## Plate frame follow-ups item 1 (2026-12-20): the rect the live overlay is clipped to -- the PLATE, `rect` (the map)
+## grown by the frame's margin, the same rect `ViewportHost._plate_rect` draws the frame around. Clipping here and not at
+## the map's edge is the map-maker's rule (decided with the ponytail skill: one scissor, no per-label placement change):
+## a name or pin near the edge may run over the frame band, as atlas names cross the neatline into the margin, but
+## nothing leaves the sheet. `Rect2()` when there is no frame (border 0): then nothing is clipped, as before the frame
+## existed. Must never be smaller than the map.
+func _plate_clip_rect(rect: Rect2) -> Rect2:
+	if _plate_cells <= 0 or _gw <= 0 or rect.size.x <= 0.0:
+		return Rect2()
+	return rect.grow(float(_plate_cells) * rect.size.x / float(_gw))
+
+
 ## Maps a grid cell to its screen position inside `rect` at the cell's centre (`+
 ## 0.5`), which is what settlement-style markers want. Not for continuous
 ## coordinates; use `_point_to_screen` for those.
@@ -6233,8 +6257,20 @@ func _seed_label_boxes(rect: Rect2) -> Array[Rect2]:
 ## children, so anything drawn here would sit UNDER every layer.
 func _draw() -> void:
 	var rect := _displayed_rect()
-	## No neatline scissor since Ruling LA (a) (owner, 2026-12-20): the plate frame lies outside the map, so every
-	## cell is map and nothing drawn from world data is clipped at an inner neatline (the unframed behaviour exactly).
+	## The plate scissor (Plate frame follow-ups item 1, 2026-12-20). Ruling LA (a) moved the frame outside the map and
+	## dropped the old inner-neatline scissor with it, after which edge town names and province labels ran across the
+	## frame and off the plate. One scissor rect at the plate's OUTER edge (`_plate_clip_rect`): names may sit on the
+	## frame band, nothing draws past it. `Control` re-sets custom rect and clip from its own rect on every
+	## `NOTIFICATION_DRAW`, which fires just before `_draw()`, so this lasts until the next content draw; a camera move
+	## does not come here and need not, since the rect is in this control's local space, which the camera carries. It
+	## clips the layer items too: a canvas item's clip bounds its children (`RendererCanvasCull` hands a clipping parent
+	## down as their clip owner). **Not on an export copy**: the export writes the frame in Rust around the map's pixels
+	## (`render::PlateFrame`), and its image edge is the plate's.
+	var plate := _plate_clip_rect(rect)
+	if plate.has_area() and not _export_mode:
+		var ci := get_canvas_item()
+		RenderingServer.canvas_item_set_custom_rect(ci, true, plate)
+		RenderingServer.canvas_item_set_clip(ci, true)
 	_content_gen += 1
 	## A content change re-lists the glyph pre-warm from the new labels
 	## (`_warm_step`); what was queued for the old ones is dropped.

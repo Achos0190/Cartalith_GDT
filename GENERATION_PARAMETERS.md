@@ -205,9 +205,12 @@ golden-parity fixture is unmodified and passing.
 
 The atlas plate border (`archive/TERRAIN_APPEARANCE_SCOPE.md` milestone 4) is a
 **uniform margin in cells on all four sides**, keyed to `gw`, which is what a
-real plate margin is and what keeps `get_border_inset_frac()`'s
-"fraction of texture width" contract exact under `map_overlay.gd`'s uniform
-fit. One guard was added: on a plate much *wider* than it is tall, a
+real plate margin is. Since Ruling LA (a) (2026-12-20) it is drawn **outside**
+the map and covers no cell: the shell reads it as `get_plate_margin_cells()` and
+`plate_frame_images()` and grows the map by it under the uniform fit
+(`viewport_host.gd::_plate_rect`), and an export grows by `margin_px` on each
+side (`render::PlateFrame`). (`get_border_inset_frac()`, the inset the overlay
+used to clip to, is removed.) One guard was added: on a plate much *wider* than it is tall, a
 width-derived margin can exceed half the height and swallow the sheet, so
 `border_width_cells` caps at `0.25 × gh` — **only when `gh < gw`**, so every
 square and every tall grid keeps exactly the width it had before.

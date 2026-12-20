@@ -39,7 +39,7 @@ extends Node
 ## `--mutate off`: the "on" state is left off, so check 2 must FAIL (a probe that passes its own mutant is decoration).
 ## `--mutate ky`: the "on" state is laid with bank sites off, so check 6's drawn-width bar must FAIL.
 ## `--mutate phonecrop` (with `--force-touch`): the phone City Viewer frames are cropped in logical px, so the crop-width check must FAIL.
-## `--mutate frame` (with `--streams`): `_under_frame` reads the pre-LA interior (the map inset by the old frame's 10 cells), so the "no stream town stands under the plate frame" check must FAIL (seed 483920 at 384 cells: town #0 at (8, 49)).
+## `--mutate frame` (any run, `--quick` included): `_under_frame` reads the pre-LA interior (the map inset by the old frame's 10 cells), so the "no stream town stands under the plate frame" check must FAIL (seed 483920 at 384 cells: town #0 at (8, 49)).
 ## Result: `RESULT: PASS|FAIL (<n> failed) checks=<n>`; exit 0 pass, 1 fail, 2 bad argument or watchdog.
 
 ## Measured 2026-11-22: 204 of 220 towns lie within 30 m, 122 within 5 m; the 5-30 m tail is the layout nudging its river off the market (labelled judgement).
@@ -575,6 +575,15 @@ func _ready() -> void:
 	_ok(own_off > 0, "control: with it off the raw trace has corners the map curve does not (%d)" % own_off)
 	_ok(_median(kept) < 0.25, "nothing collapses: buildings move by under 25%% in the median (%.3f)" % _median(kept))
 
+	## Ruling LA (a): no stream town is under the plate frame any more (see `_under_frame`); one that is, is a failure, not
+	## a skip. Graded before the `--quick` return (Plate frame follow-ups item 3, 2026-12-20), so `--quick --mutate frame`
+	## reds too: it used to run only on the frame legs.
+	var under_frame: Array = []
+	for sr in stream_rows:
+		if stream_ks.has(sr["k"]) and int(sr["nb"]) >= 60 and _under_frame(places[int(sr["k"])]):
+			under_frame.append(int(sr["k"]))
+	_ok(under_frame.is_empty(), "no stream town with 60 or more buildings stands under the plate frame (Ruling LA (a)): %s" % [under_frame])
+
 	if _quick:
 		bridge.param_set("urban_river_smooth", true)
 		_finish()
@@ -596,14 +605,9 @@ func _ready() -> void:
 	## Two stream towns as well (RR-T2): by class (`stream_ks`), the largest by buildings that has a quay street (the frame
 	## RR-T2 asks for is a stream town with its quay), else the largest.
 	var scand: Array = []
-	var under_frame: Array = []
 	for sr in stream_rows:
 		if stream_ks.has(sr["k"]) and int(sr["nb"]) >= 60:
-			## Ruling LA (a): no town is under the plate frame any more (see `_under_frame`); one that is, is a failure, not a skip.
-			if _under_frame(places[int(sr["k"])]):
-				under_frame.append(int(sr["k"]))
 			scand.append(sr)
-	_ok(under_frame.is_empty(), "no stream town with 60 or more buildings stands under the plate frame (Ruling LA (a)): %s" % [under_frame])
 	scand.sort_custom(func(x, y): return [mini(int(x["qb"]), 1), int(x["nb"])] > [mini(int(y["qb"]), 1), int(y["nb"])])
 	for sr in scand.slice(0, 2):
 		frame_towns.append([int(sr["k"]), int(sr["nb"])])

@@ -3,7 +3,7 @@ extends Node
 ## full raster, covering no cell; an export grows by the frame's margin and its map pixels are unchanged. Checked in the
 ## real shell, windowed, with real input.
 ##
-##   Godot_v4.8-stable_win64_console.exe --path . --resolution 1600x1000 _plateframe_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N] [--mutate cover|paper] [--before] [--vp WxH --density D --force-touch: the phone form]
+##   Godot_v4.8-stable_win64_console.exe --path . --resolution 1600x1000 _plateframe_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N] [--mutate cover|paper|noclip] [--before] [--vp WxH --density D --force-touch: the phone form]
 ##
 ## **Windowed, never `--headless`** (a headless framebuffer is blank and every pixel check passes or fails vacuously),
 ## from a project copy with a scratch APPDATA; copy the main tree's untracked `*.import` files and `.godot` into it.
@@ -23,7 +23,15 @@ extends Node
 ##      town plan is drawn (`_urban_draw_list`).
 ##   6. EXPORTS GROW: `export_image` at 2048 reports `margin_px` M > 0 and writes (w + 2M) x (h + 2M); with the style
 ##      tunable `border_width_frac` 0 it writes w x h with `margin_px` 0, and the framed file's map region is that file
-##      pixel for pixel. `export_raster_png` (the monolithic path) writes the same padded size.
+##      pixel for pixel. `export_raster_png` (the monolithic path) writes the same padded size. `export_image_estimate`
+##      reports the same `margin_px` and prices the framed file's pixels (Plate frame follow-ups item 5).
+##   7. NOTHING DRAWS PAST THE PLATE (Plate frame follow-ups item 1, 2026-12-20): framebuffer pixels in the map view
+##      outside the plate (the map grown by the frame's margin, `ViewportHost._plate_rect`, grown 3 px for the scissor's
+##      rounding) that change when the overlay is hidden -- label and pin ink -- number 0, zoomed to contain the plate and
+##      at x4 on the edge town panned so the plate's west edge is in view. Ink on the frame band is allowed (names may
+##      cross the neatline into the margin). Control: the overlay does draw ink inside the plate in both legs.
+## `--mutate noclip`: the overlay's scissor is switched off (`canvas_item_set_clip(false)`) before each check-7 grab, so
+##   check 7's zoomed-out leg must FAIL.
 ## `--mutate cover`: after `reset_view()` the view is re-zoomed so the MAP alone covers it (the pre-LA reset), so check 2's
 ##   reset leg must FAIL.
 ## `--mutate paper`: a paper-coloured rectangle is laid over the map's outer `m` cells (what the old frame drew), so
@@ -191,18 +199,52 @@ func _margin_local(rect: Rect2) -> float:
 	var cells := int(_app.bridge.plate_margin_cells()) if _app.bridge.has_method("plate_margin_cells") else 0
 	return float(cells) * rect.size.x / float(_gw)
 
-## A real click (or tap) at `local` in the overlay's own space (`_poiclick_probe.gd`'s pattern: on the phone the touch
-## and the emulated mouse event both, since `push_input` into a SubViewport does no emulation of its own).
+## Check 7's measure at the current view: the framebuffer with the overlay shown and hidden, and the pixels that differ
+## (overlay ink) counted outside the plate grown by 3 px (the scissor's edge lands on a fractional pixel) and inside it
+## shrunk by 3 px (the control), within the map view (`_view_px`). The shown frame is saved as `<label>.png`. Under
+## `--mutate noclip` the overlay's clip is switched off first (the overlay re-lays it at its next content draw, which
+## the hide and show may cause, so it is switched off per call). Returns [outside, inside].
+func _ink_outside_plate(label: String) -> Array:
+	var host = _app.viewport
+	var ov: Control = host.overlay
+	if _mutate == "noclip":
+		RenderingServer.canvas_item_set_clip(ov.get_canvas_item(), false)
+	await _frames(4)
+	var shown := await _settled()
+	shown.save_png(_out.path_join(label + ".png"))
+	ov.visible = false
+	await _frames(4)
+	var bare := await _settled()
+	ov.visible = true
+	await _frames(4)
+	var plate: Rect2 = host._plate_rect(ov.displayed_rect())
+	var a := _px(plate.position)
+	var b := _px(plate.end)
+	var pp := Rect2(Vector2(a), Vector2(b - a))
+	var view := _view_px()
+	var outside := 0
+	var inside := 0
+	for y in range(int(view.position.y), int(view.end.y)):
+		for x in range(int(view.position.x), int(view.end.x)):
+			var p := Vector2i(x, y)
+			if not (_inside(shown, p) and _inside(bare, p)) or shown.get_pixelv(p) == bare.get_pixelv(p):
+				continue
+			if not pp.grow(3.0).has_point(Vector2(p)):
+				outside += 1
+			elif pp.grow(-3.0).has_point(Vector2(p)):
+				inside += 1
+	print("  %s: plate at framebuffer %s in view %s; overlay ink %d px outside the plate, %d inside" % [label, pp, view, outside, inside])
+	return [outside, inside]
+
+## A real click (or tap) at `local` in the overlay's own space (`_poiclick_probe.gd`'s pattern: on the phone the stamped
+## mouse twin then the touch, since `push_input` into a SubViewport does no emulation of its own).
 func _click(local: Vector2) -> void:
 	var ov: Control = _app.viewport.overlay
 	var at: Vector2 = ov.get_global_transform_with_canvas() * local
 	for down in [true, false]:
 		if _touch:
-			var t := InputEventScreenTouch.new()
-			t.index = 0
-			t.pressed = down
-			t.position = at
-			_vp.push_input(t)
+			## The engine's order (`MISTAKES.md`, "Send a finger from a probe through `push_input`"): the stamped mouse
+			## twin first, then the touch (`_finger_helper.gd`).
 			var em := InputEventMouseButton.new()
 			em.button_index = MOUSE_BUTTON_LEFT
 			em.pressed = down
@@ -210,6 +252,11 @@ func _click(local: Vector2) -> void:
 			em.global_position = at
 			em.device = InputEvent.DEVICE_ID_EMULATION
 			_vp.push_input(em)
+			var t := InputEventScreenTouch.new()
+			t.index = 0
+			t.pressed = down
+			t.position = at
+			_vp.push_input(t)
 		else:
 			var mm := InputEventMouseMotion.new()
 			mm.position = at
@@ -251,8 +298,8 @@ func _ready() -> void:
 				get_tree().quit(2)
 				return
 		i += 2
-	if _out == "" or not ["", "cover", "paper"].has(_mutate):
-		push_error("--out <dir> is required; --mutate is cover or paper")
+	if _out == "" or not ["", "cover", "paper", "noclip"].has(_mutate):
+		push_error("--out <dir> is required; --mutate is cover, paper or noclip")
 		get_tree().quit(2)
 		return
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -406,6 +453,11 @@ func _ready() -> void:
 	var all4 := _sides_showing(out_img, out0, _margin_local(ov.displayed_rect()), "zoomed out")
 	_ok(all4.size() == 4, "zoomed to contain the plate, the frame's rule shows on all four sides: %s" % [all4])
 
+	print("\n== 7a. zoomed out, nothing draws past the plate ==")
+	var ink := await _ink_outside_plate("ink_zoomed_out")
+	_ok(int(ink[1]) > 500, "control: zoomed out, the overlay draws ink inside the plate (%d px)" % int(ink[1]))
+	_ok(int(ink[0]) == 0, "zoomed out, no label or pin ink lies outside the plate (%d px)" % int(ink[0]))
+
 	print("\n== 5. the edge town ==")
 	var places: Array = bridge.settlements()
 	var k := -1
@@ -450,6 +502,35 @@ func _ready() -> void:
 		deep.save_png(_out.path_join("edge_town_plan.png"))
 		_ok(ov._urban_draw_list.has(k), "zoomed in (%d steps), town #%d's plan is drawn (draw list %s)" % [steps, k, ov._urban_draw_list])
 
+		print("\n== 7b. x4 at the edge town, panned past the plate's west edge, nothing draws past it ==")
+		## Check 5's click left the town's card open (desktop: a `PopupPanel`, which takes the next input); close it so
+		## the pan below reaches the map. The probe's own housekeeping, not part of a graded check.
+		for pop in _vp.find_children("*", "Popup", true, false):
+			if (pop as Window).visible:
+				(pop as Window).hide()
+		await _frames(4)
+		host.reset_view()
+		await _frames(4)
+		host._zoom_at(host.size * 0.5, 4.0)
+		host.move_view_to(float(s["x"]), float(s["y"]))
+		await _frames(8)
+		## A real two-finger / trackpad pan (`InputEventPanGesture`, which `ViewportHost` takes on every form) that brings
+		## the plate's west edge to 30 % of the view's width: `move_view_to` keeps the plate covering, a user's pan does not.
+		var plate_l: float = host._camera.position.x + host._plate_rect(ov.displayed_rect()).position.x * host._zoom
+		var pg := InputEventPanGesture.new()
+		pg.position = host.get_global_transform_with_canvas() * (host.size * 0.5)
+		pg.delta = Vector2(-(0.3 * host.size.x - plate_l), 0.0)
+		_vp.push_input(pg)
+		await _frames(12)
+		var plate_after: float = host._camera.position.x + host._plate_rect(ov.displayed_rect()).position.x * host._zoom
+		_ok(plate_after > 0.1 * host.size.x and plate_after < 0.6 * host.size.x, "the pan brought the plate's west edge into the view (at %.0f of %.0f)" % [plate_after, host.size.x])
+		var ink4 := await _ink_outside_plate("ink_edge_town_x4")
+		_ok(int(ink4[1]) > 100, "control: at x4 the overlay draws ink inside the plate (%d px)" % int(ink4[1]))
+		_ok(int(ink4[0]) == 0, "at x4 by the edge town, no label or pin ink lies outside the plate (%d px)" % int(ink4[0]))
+		_sel_s.clear()
+		await _click(ov._settle_pos(s, ov.displayed_rect()))
+		_ok(_sel_s.has(k), "after the pan, a real %s on town #%d still selects it (%s)" % ["tap" if _touch else "click", k, _sel_s])
+
 	print("\n== 6. exports grow by the margin ==")
 	var wg = bridge.world_gen
 	var p1 := _out.path_join("export_framed.png")
@@ -482,6 +563,12 @@ func _ready() -> void:
 		## The corner, for the evidence: the frame and the map's first cells.
 		i1.get_region(Rect2i(0, 0, mini(600, i1.get_width()), mini(400, i1.get_height()))).save_png(_out.path_join("export_framed_corner.png"))
 		i0.get_region(Rect2i(0, 0, mini(600, w), mini(400, h))).save_png(_out.path_join("export_border0_corner.png"))
+	## Plate frame follow-ups item 5: the pre-run estimate prices the file actually written (map plus margin).
+	var est: Dictionary = wg.export_image_estimate({"width": 2048})
+	var est0: Dictionary = wg.export_image_estimate({"width": 2048, "style": {"tunables": {"border_width_frac": 0.0}}})
+	print("  estimate framed %s; border 0 %s" % [est, est0])
+	_ok(int(est.get("margin_px", -1)) == big and int(est.get("pixels", 0)) == (w + 2 * big) * (h + 2 * big), "export_image_estimate reports the written margin (%d) and prices the framed file's pixels (%d, want %d)" % [int(est.get("margin_px", -1)), int(est.get("pixels", 0)), (w + 2 * big) * (h + 2 * big)])
+	_ok(int(est0.get("margin_px", -1)) == 0 and int(est0.get("pixels", 0)) == w * h and int(est.get("file_bytes", 0)) > int(est0.get("file_bytes", 0)), "with border 0 the estimate is the map alone, and the framed file is priced larger (%d > %d bytes)" % [int(est.get("file_bytes", 0)), int(est0.get("file_bytes", 0))])
 	_ok(bool(r2.get("ok", false)) and int(r2.get("margin_px", -1)) == big and i2 != null and i2.get_size() == Vector2i(w + 2 * big, h + 2 * big), "export_raster_png writes the same padded size (%s, margin %d)" % [i2.get_size() if i2 else "none", int(r2.get("margin_px", -1))])
 	_finish()
 

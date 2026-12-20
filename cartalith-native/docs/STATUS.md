@@ -1260,6 +1260,19 @@ border-0 column unmoved; world digests identical on three seeds. Unmasked tile-e
   about 80 probes that push a bare device-0 mouse on a touch form (right for a plain Button; wrong only where a scroller or swipe is the
   check). Reds the longer runs now show are in `OUTSTANDING_WORK.md`.
 
+### Plate frame follow-ups: the overlay clipped to the plate, the estimate framed (2026-12-20)
+
+Items 1, 3, 4 and 5 of the verifier's follow-ups to Ruling LA (a); item 2 (the Satellite tile seam) stays open. Labels and
+pins no longer draw past the plate: `MapOverlay._draw` lays one scissor at the plate's outer edge
+(`_plate_clip_rect`, the margin fed by `ViewportHost._rebuild_plate_frame` through `set_plate_margin_cells`), so names may
+sit on the frame band but never leave the sheet; border 0 and export copies unclipped as before.
+`_plateframe_probe.gd` check 7 reads drawn pixels outside the plate (0 on desktop and phone, zoomed out and at x4 panned
+past the west edge; `--mutate noclip` reds). `export_image_estimate` / `export_raster_estimate` report `margin_px` and
+price the framed file (`pixels`, `peak_bytes`, `file_bytes`); the export dialog shows the framed size.
+`_rivertown_probe --quick` grades the under-frame check (`--quick --mutate frame` reds). Stale prose fixed in
+`FEATURES.md`, `GENERATION_PARAMETERS.md` and two `MISTAKES.md` rows. Evidence:
+`cartalith-native/docs/evidence/plate-frame-outside-2026-12-20/README.md`, "Follow-ups".
+
 ### Straight-shore wall (2026-12-20)
 
 **Not in the code at present (2026-12-20, Ruling LA (g)):** the wall code was restored to its pre-wall state by `c2ee1561` after rounds 1-3 failed verification (round 3: a wall under a row of houses on 483920 #7); the text below describes the reverted rounds. *Round 4 (below) re-applies rounds 1-4 on top of that restore, `URBAN_RULES_VERSION` 30, awaiting verification.*

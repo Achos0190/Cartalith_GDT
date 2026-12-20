@@ -85,9 +85,57 @@ larger stream towns on seed 483920 at 384 cells; `docs/evidence/rr-t2-stream-tow
 
 ## Known limits (not built here)
 
-- `export_image_estimate` does not add the margin to its size figures.
+- `export_image_estimate` did not add the margin to its size figures (fixed in the follow-ups below).
 - The view's strips are one texel a cell (nearest), so the frame is blocky at deep zoom (`after_phone_edge_town_x4.png`).
 - Snapshot crops, layer previews, the heightmap and the atlas carry no frame.
-- Labels and pins near the edge can overrun onto the frame (no clip, as at border 0).
+- Labels and pins near the edge overran the frame and the plate (no clip; fixed in the follow-ups below: clipped at the plate's outer edge).
 - The render workspace's slider repaints through `ViewportHost.refresh()`, which resets the view; since the reset covers
   the plate, a border-width drag re-fits as any look edit already did.
+
+## Follow-ups (verifier 2026-12-20, `OUTSTANDING_WORK.md` "Plate frame follow-ups"; items 1, 3, 4, 5)
+
+Item 2 (the Satellite tile seam) is not part of this pass and stays listed.
+
+- **(1) Labels and pins overran the frame.** Ruling LA (a) removed `MapOverlay._draw`'s neatline scissor with the inner
+  frame, so edge town names and province labels ran across the frame and off the plate (verifier frames
+  `C:/cw/vla_frames/desktop_zoomed_out.png`, `phone_zoomed_out.png`). The scissor is back, at the plate's **outer** edge:
+  `MapOverlay._plate_clip_rect` (the map grown by `_plate_cells`, the same rect `ViewportHost._plate_rect` draws the frame
+  around), fed by `ViewportHost._rebuild_plate_frame` through `set_plate_margin_cells`. Decided with the ponytail skill:
+  one scissor and no label placement change. Names may sit on the frame band, as atlas names cross the neatline into the
+  margin, but nothing leaves the sheet. With border 0 nothing is clipped, as before; an export copy is not clipped
+  (its image edge is the plate's). The scissor clips the layer items too (they are children of the overlay's item).
+- **(3)** `_rivertown_probe.gd` grades "no stream town with 60 or more buildings stands under the plate frame" before the
+  `--quick` return, so `--quick --mutate frame` reds.
+- **(4)** Stale prose: `FEATURES.md`'s plate border row names `frame_rgb`, `plate_frame_rect`, `PlateFrame`,
+  `_draw_plate_frame` and `_plate_clip_rect` (not `apply_border`); `GENERATION_PARAMETERS.md` says the frame is drawn
+  outside and `get_border_inset_frac` is removed; `MISTAKES.md`'s preflight row on shader-painted layers and its
+  2026-10-04 entry say the fade is gone and record the inverse slip (the dropped scissor), lesson kept.
+- **(5)** `export_image_estimate` (and `export_raster_estimate`, the same `export_estimate`) reports `margin_px`, and
+  `pixels`, `peak_bytes` and `file_bytes` price the framed file, `(width + 2 margin) x (height + 2 margin)`; `width`
+  and `height` stay the map's, as in `export_image`'s result; `heightmap_peak_bytes` stays the map's (the heightmap has no
+  frame). The export dialog's size list shows the framed size.
+
+### What was run (follow-ups)
+
+- `_plateframe_probe.gd` gained **check 7**: the framebuffer with the overlay shown and hidden; pixels that differ
+  (overlay ink) outside the plate grown by 3 px, in the map view, must be 0. Two legs: zoomed to contain the plate, and
+  x4 on the edge town panned with a real `InputEventPanGesture` so the plate's west edge sits at 30 % of the view (then a
+  real click or tap on the town must still select it). Control: ink inside the plate. Check 6 also holds the estimate's
+  `margin_px` and `pixels` to the written file, and border 0 to the map alone. `--mutate noclip` switches the overlay's
+  clip off before each check-7 grab.
+  - desktop 1600 x 1000: **PASS, 25 checks**; zoomed out 0 px outside (68 734 inside), x4 0 px (45 676 inside).
+  - phone (`--vp 1080x2340 --force-touch --density 2.8125`): **PASS, 24 checks**; zoomed out 0 px (147 469 inside),
+    x4 0 px (52 640 inside; 47 491 on the first run, before the probe's taps were put in the engine's order, stamped mouse twin then touch, after the rebase onto `bfc5d5bd`; `logs/followup_pf_phone.log` is the second run).
+  - `--mutate noclip`: **FAIL** on both forms, check 7's zoomed-out leg (desktop 531 px outside the plate, phone 3 223).
+    The x4 leg reads 0 under the mutant too: at x4 by that town no label reaches past the plate, so it is the
+    zoomed-out leg that guards the clip.
+  - the estimate at 2 048: `margin_px` 53, `pixels` 3 536 868 = 2 154 x 1 642, `file_bytes` 1 887 166 against 1 718 751
+    with border 0.
+- `_rivertown_probe.gd --quick`: PASS, 21 checks, the under-frame check among them; `--quick --mutate frame`: **FAIL** on that check alone (towns 0, 39, 45, 88, 108, 146, 176, 223: the 8 the old frame covered);
+  `--streams`: PASS, 46 checks.
+- `python -I cartalith-native/tools/par_test.py` (Rust changed: `export_raster.rs`): **7 559 passed, 0 failed**, 232 ignored, 81 binaries, doctests 1 passed, on `55f4886c` and again after the rebase onto `cde7c878` (`logs/followup_par_test.log`).
+- Logs `logs/followup_*.log`. Frames (opened): `frames/followup_after_desktop_zoomed_out.png` and
+  `followup_after_phone_zoomed_out.png` (names cut at the plate's outer edge, pins and labels on the band allowed);
+  `followup_mutant_noclip_desktop_zoomed_out.png` and `..._phone_...` (the clip off: "Sevjuniana", "...uniana Province"
+  and "...ovimpica Province" run past the plate, as on the verifier's frames); `followup_after_desktop_edge_town_x4_panned.png`
+  and `followup_after_phone_edge_town_x4_panned.png` (the west edge at x4, the town's pin, nothing past the frame).

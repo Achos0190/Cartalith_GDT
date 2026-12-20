@@ -576,7 +576,10 @@ static func size_text(width: int, est: Dictionary) -> String:
 		var mb := float(est["file_bytes"]) / 1e6
 		file = ("about %.1f MB (estimate%s)" if mb < 10.0 else "about %.0f MB (estimate%s)") % [mb,
 			", extrapolated" if bool(est.get("file_bytes_extrapolated", false)) else ""]
-	return "%s x %s px  ·  %s" % [_thousands(int(est["width"])), _thousands(int(est["height"])), file]
+	## The file's size: the map plus the plate frame's margin on each side (Ruling LA (a); `margin_px` absent on an
+	## older binary, which wrote no frame).
+	var fm := 2 * int(est.get("margin_px", 0))
+	return "%s x %s px  ·  %s" % [_thousands(int(est["width"]) + fm), _thousands(int(est["height"]) + fm), file]
 
 static func _thousands(n: int) -> String:
 	var s := str(n)

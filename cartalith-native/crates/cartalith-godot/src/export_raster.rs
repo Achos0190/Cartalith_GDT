@@ -662,7 +662,14 @@ impl WorldGen {
             return VarDictionary::new();
         }
         let (w, h) = render::bake_dims(width.max(0) as usize, gw, gh);
-        let px = (w as u64) * (h as u64);
+        // Ruling LA (a), Plate frame follow-ups item 5 (2026-12-20): the written file is the map plus the plate frame's
+        // margin on every side (`render::PlateFrame`, the same call `export_image` makes; the margin does not depend on
+        // the colour space). `width`/`height` stay the map's, as in `export_image`'s result, and `margin_px` is new;
+        // `pixels`, `peak_bytes` and `file_bytes` price the framed file, since `export_raster_png` pads the whole picture
+        // and the streamed writer writes every padded row. `0` is a real answer here: the look draws no frame.
+        let margin = render::PlateFrame::for_export(a, gw, gh, w, h, render::ColorSpace::Srgb).map_or(0, |f| f.margin());
+        let (fw, fh) = (w + 2 * margin, h + 2 * margin);
+        let px = (fw as u64) * (fh as u64);
         let peak = px * PEAK_BYTES_PER_PIXEL;
         let avail = memory_available();
         let (plan, _) = self.export_band_plan(a, w, h, avail);
@@ -670,9 +677,11 @@ impl WorldGen {
         let mut out = dict! {
             "width" => w as i64,
             "height" => h as i64,
+            "margin_px" => margin as i64,
             "pixels" => px as i64,
             "peak_bytes" => peak as i64,
-            "heightmap_peak_bytes" => (px * HEIGHTMAP_PEAK_BYTES_PER_PIXEL) as i64,
+            // The heightmap export carries no frame: the map's own pixels.
+            "heightmap_peak_bytes" => ((w as u64) * (h as u64) * HEIGHTMAP_PEAK_BYTES_PER_PIXEL) as i64,
             "tiles" => (w.div_ceil(TILE_SIZE) * h.div_ceil(TILE_SIZE)) as i64,
             "tile_size" => TILE_SIZE as i64,
             "bands" => plan.band_count() as i64,
@@ -686,10 +695,10 @@ impl WorldGen {
         // omitted rather than guessed (no BigTIFF export has been measured).
         match format {
             StreamFormat::Png => {
-                out.set("file_bytes", estimate_file_bytes(w, h, gw) as i64);
+                out.set("file_bytes", estimate_file_bytes(fw, fh, gw) as i64);
             }
             StreamFormat::Jpeg { quality } => {
-                out.set("file_bytes", estimate_jpeg_file_bytes(w, h, gw, quality) as i64);
+                out.set("file_bytes", estimate_jpeg_file_bytes(fw, fh, gw, quality) as i64);
                 if jpeg_estimate_is_extrapolated(w, gw) {
                     out.set("file_bytes_extrapolated", true);
                 }
@@ -1260,6 +1269,13 @@ impl WorldGen {
     /// order of magnitude at 8K and two orders apart at 32K** (943 MB against
     /// 28 MB; 15 GB against 214 MB), so the user needs both and neither
     /// stands in for the other.
+    ///
+    /// # The plate frame (Ruling LA (a))
+    ///
+    /// `width`/`height` are the **map's**, as in [`Self::export_image`]'s
+    /// result; `margin_px` is the plate frame's margin on each side (`0` when
+    /// the look draws none), and `pixels`, `peak_bytes` and `file_bytes` price
+    /// the framed file, `(width + 2 margin_px) x (height + 2 margin_px)`.
     ///
     /// `heightmap_peak_bytes` prices the *other* button at the same width —
     /// [`WorldGen::export_heightmap_png`], which shares this ladder and costs
