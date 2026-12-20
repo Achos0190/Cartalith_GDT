@@ -1285,8 +1285,9 @@ price the framed file (`pixels`, `peak_bytes`, `file_bytes`); the export dialog 
 Names near the map's edge are no longer cut mid-word by the plate scissor (`iana Province`, `Vikvikbjorholm Provi`).
 `MapOverlay._into_plate` slides a region or hand-placed label (`_label_local_box`, which the live cull, a click and
 `_draw_labels` all read) and a settlement name (`_settlement_plan_step`, a slid candidate that would land on its own pin is
-skipped) the least distance that puts it wholly inside the plate (3 screen px of halo room); a name that fits, border 0
-and export copies are unchanged; the scissor stays as the net. Not nudged: names along a river, lake axis or crest,
+skipped) the least distance that puts it wholly inside the plate (3 screen px of halo room); a name that fits and border 0
+are unchanged (an export copy was NOT, until the entry below: it inherited `_plate_cells`); the scissor stays as the net.
+Not nudged: names along a river, lake axis or crest (a point-label lake name IS nudged, like any label),
 journey labels, and pins (a first-row pin's head still loses 15 px past the plate's top edge). `_plateframe_probe.gd`
 check 8 (every name's footprint inside the plate zoomed out, at x4 and at x1.6 with the west edge panned in; at x1.6 with
 the scissor off, 0 px of ink west of the plate; controls: a name was slid, ink inside) is green on desktop (32 checks) and
@@ -1294,6 +1295,19 @@ phone (31); dropping the label nudge, the settlement nudge or both turns it red 
 stray child the scissor alone hides. Check 4 grabs with the overlay hidden (border 0 has no plate to slide names into).
 Evidence: `cartalith-native/docs/evidence/plate-frame-outside-2026-12-20/README.md`, "Follow-up: edge names slid inside the
 plate".
+
+### Export copies slide no edge name (2026-12-20)
+
+Verifier 2026-12-20 on `c1f08f21`, items 1 and 2. `MapOverlay.copy_state_from` copied `_plate_cells` into the export copy, so
+`_into_plate` slid names toward a plate that lies outside the image (the frame is written in Rust around the map's pixels):
+2 labels at 2048x1536 moved and the ink went 201 905 -> 206 451 px. `"_plate_cells"` is now in `EXPORT_STATE_SKIP`; a copy keeps 0,
+`_plate_clip_rect` returns `Rect2()` and `_into_plate` returns every box as it was. `_plateframe_probe.gd` check 9 builds an
+export copy at the 2048 px export's gain with the frame on and one with border 0 and compares every label box (control: the
+same copy handed the live margin slides 2 labels; 12-13 labels compared; a box poking past the corner stays put). Desktop 37
+checks and phone (`--vp 1080x2340 --force-touch --density 2.8125`, default window) 36, both green; removing the skip-list entry
+turns check 9 red alone (2 differ, 2 slid), and `--mutate exportleak` does the same in-probe. The false prose is fixed:
+`_plate_cells` and `_into_plate` docs, and the entry above (export copies; lake names). Still open from that row: a slid name
+can sit on another town's pin; stale probes `_declutter` B1 and X6, `_labelroles` 6.
 
 ### Straight-shore wall (2026-12-20)
 

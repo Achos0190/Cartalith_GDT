@@ -5608,8 +5608,8 @@ func _interior_rect(rect: Rect2) -> Rect2:
 
 
 ## The plate frame's margin in cells (`WorldGen.get_plate_margin_cells`), handed in by `ViewportHost._rebuild_plate_frame`
-## whenever the frame is re-read; `0` when the look draws no frame (or no host set it: an export copy). Read only by
-## `_plate_clip_rect`.
+## whenever the frame is re-read; `0` when the look draws no frame, and always `0` on an export copy (no host sets it, and
+## `copy_state_from` skips it: `EXPORT_STATE_SKIP`). Read only by `_plate_clip_rect`.
 var _plate_cells := 0
 
 ## Sets `_plate_cells` and redraws when it changed, so `_draw` lays the scissor for the new plate.
@@ -5633,7 +5633,8 @@ func _plate_clip_rect(rect: Rect2) -> Rect2:
 ## Edge labels cut mid-word (OUTSTANDING, verifier 2026-12-20 on `35308b4c`): `box`, a name's footprint in this control's
 ## local px, moved the least distance that puts all of it inside the plate (`_plate_clip_rect`) less `PLATE_NUDGE_PAD_PX`
 ## screen px of room for the halo -- the way `_draw_card` keeps a card on the screen. Returns `box` itself when it already
-## fits, and when there is no frame (`Rect2()` clip: an export copy, border 0), so a name away from the edge never moves.
+## fits, and when there is no frame (`Rect2()` clip: border 0, or an export copy, whose `_plate_cells` stays 0), so a name
+## away from the edge never moves and an export slides nothing.
 ## A box wider (or taller) than the plate is centred on it. The scissor stays as the safety net for anything else
 ## (a pin, a river name along its line). Pure. Must never move a box that already lies inside the plate.
 func _into_plate(box: Rect2, rect: Rect2) -> Rect2:
@@ -12207,6 +12208,10 @@ const EXPORT_STATE_SKIP := [
 	"_river_material", "_urban_pending", "_urban_revealed", "_urban_draw_list",
 	"_jl_memo", "_jl_memo_key",
 	"_sym_gain", "_export_mode", "_export_show_addons",
+	## The plate margin: the live overlay's scissor and edge-name slide (`_plate_clip_rect`, `_into_plate`). An export
+	## image's edge is its own plate and Rust writes the frame around it, so a copied margin would slide names toward a
+	## plate outside the image (2 labels at 2048x1536, 201 905 -> 206 451 px of ink). Left at 0, a copy slides nothing.
+	"_plate_cells",
 	## AP-5: the copy draws the feature list it inherits (`_feature_list`), from
 	## its own layer item; it never polls the engine.
 	"_feature_list_cb", "_feature_gen_cb", "_feature_drawn_key", "_feature_item", "_feature_material",

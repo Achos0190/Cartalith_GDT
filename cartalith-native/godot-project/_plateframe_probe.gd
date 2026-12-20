@@ -21,6 +21,9 @@ extends Node
 ##   5. THE EDGE TOWN: the town at grid (8, 49) (seed 483920 at 384 x 288, OUTSTANDING item 1's case) has a pin that is
 ##      a hit target, a real click (desktop) or tap (phone) on it fires `settlement_selected` for it, and zoomed in its
 ##      town plan is drawn (`_urban_draw_list`).
+##   9. EXPORT LABELS: an export copy (`copy_state_from` + `prepare_export`, at the 2048 px export's gain) lays out the same label
+##      boxes with the plate frame on as with border 0, and slides no name (`_plate_cells` is not copied: the image's edge is its
+##      own plate). Controls: the live overlay's plate margin is > 0, and the same copy handed that margin slides >= 1 label.
 ##   6. EXPORTS GROW: `export_image` at 2048 reports `margin_px` M > 0 and writes (w + 2M) x (h + 2M); with the style
 ##      tunable `border_width_frac` 0 it writes w x h with `margin_px` 0, and the framed file's map region is that file
 ##      pixel for pixel. `export_raster_png` (the monolithic path) writes the same padded size. `export_image_estimate`
@@ -45,6 +48,8 @@ extends Node
 ##   reset leg must FAIL.
 ## `--mutate paper`: a paper-coloured rectangle is laid over the map's outer `m` cells (what the old frame drew), so
 ##   check 3 must FAIL.
+## `--mutate exportleak`: the export copy of check 9 is handed the live overlay's plate margin after `copy_state_from` (what a
+##   missing `EXPORT_STATE_SKIP` entry for `_plate_cells` does), so check 9 must FAIL.
 ## `--before`: frames only, for a binary from before Ruling LA (a) (it has no `plate_margin_cells`); checks are reported
 ##   but the run's verdict is not the point.
 ## Result: `RESULT: PASS|FAIL (<n> failed) checks=<n>`; exit 0 pass, 1 fail, 2 bad argument or watchdog.
@@ -360,8 +365,8 @@ func _ready() -> void:
 				get_tree().quit(2)
 				return
 		i += 2
-	if _out == "" or not ["", "cover", "paper", "noclip"].has(_mutate):
-		push_error("--out <dir> is required; --mutate is cover, paper or noclip")
+	if _out == "" or not ["", "cover", "paper", "noclip", "exportleak"].has(_mutate):
+		push_error("--out <dir> is required; --mutate is cover, paper, noclip or exportleak")
 		get_tree().quit(2)
 		return
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -684,7 +689,66 @@ func _ready() -> void:
 	_ok(int(est.get("margin_px", -1)) == big and int(est.get("pixels", 0)) == (w + 2 * big) * (h + 2 * big), "export_image_estimate reports the written margin (%d) and prices the framed file's pixels (%d, want %d)" % [int(est.get("margin_px", -1)), int(est.get("pixels", 0)), (w + 2 * big) * (h + 2 * big)])
 	_ok(int(est0.get("margin_px", -1)) == 0 and int(est0.get("pixels", 0)) == w * h and int(est.get("file_bytes", 0)) > int(est0.get("file_bytes", 0)), "with border 0 the estimate is the map alone, and the framed file is priced larger (%d > %d bytes)" % [int(est.get("file_bytes", 0)), int(est0.get("file_bytes", 0))])
 	_ok(bool(r2.get("ok", false)) and int(r2.get("margin_px", -1)) == big and i2 != null and i2.get_size() == Vector2i(w + 2 * big, h + 2 * big), "export_raster_png writes the same padded size (%s, margin %d)" % [i2.get_size() if i2 else "none", int(r2.get("margin_px", -1))])
+	await _check_export_labels()
 	_finish()
+
+## Check 9. Plate frame follow-ups, edge-name slide item 1 (verifier 2026-12-20): `_plate_cells` was copied into the export
+## copy, so names near the image edge slid toward a plate outside the image (2 labels at 2048x1536). Builds an export copy of
+## the live overlay under the frame (`copy_state_from` + `prepare_export` at 2048 px's gain) and one from the same overlay
+## with its margin zeroed (border 0), sized as the export lays the overlay out, and compares every label's box. Both copies
+## are never put in the tree: `_label_local_box` reads only the label, the font and `size`.
+func _check_export_labels() -> void:
+	print("\n== 9. an export copy slides no name ==")
+	var ov: Control = _app.viewport.overlay
+	var live_cells: int = int(ov._plate_cells)
+	_ok(live_cells > 0, "control: the live overlay under the default look has a plate margin (%d cells)" % live_cells)
+	var live_w: float = ov.displayed_rect().size.x
+	var gain := 2048.0 / live_w
+	var gw: int = int(ov._gw)
+	var gh: int = int(ov._gh)
+	var copies: Array = []
+	for cells in [live_cells, 0]:
+		ov._plate_cells = cells
+		var cp: Control = ov.get_script().new()
+		cp.copy_state_from(ov)
+		cp.size = Vector2(2048.0, 2048.0 * float(gh) / float(gw))
+		cp.prepare_export(gain, {"labels": true})
+		if _mutate == "exportleak":
+			cp._plate_cells = live_cells
+		copies.append(cp)
+	ov._plate_cells = live_cells
+	var framed: Control = copies[0]
+	var bare: Control = copies[1]
+	var rect: Rect2 = framed.displayed_rect()
+	var n := 0
+	var differ := 0
+	var slid := 0
+	for lb: Dictionary in framed._labels:
+		if String(lb.get("text", "")).is_empty() or framed._label_hidden(lb) or lb.has(framed.LIVE_CULL_KEY) or lb.has(framed.LIVE_LINE_KEY):
+			continue
+		n += 1
+		var a: Rect2 = framed._label_local_box(lb, rect)
+		if a != bare._label_local_box(lb, rect):
+			differ += 1
+		if a != framed._label_unclamped_box(lb, rect):
+			slid += 1
+	print("  %d labels at 2048 px (gain %.2f); %d differ from the border-0 copy, %d slid" % [n, gain, differ, slid])
+	_ok(n >= 5, "control: the export copy holds labels to compare (%d)" % n)
+	_ok(differ == 0 and slid == 0, "the framed export copy's label boxes equal the border-0 copy's: %d differ, %d slid" % [differ, slid])
+	## The settlement plan's names go through the same `_into_plate`: a box poking out past the corner stays where it is.
+	var poke := Rect2(rect.position - Vector2(40, 30), Vector2(120, 30))
+	_ok(framed._into_plate(poke, rect) == poke, "the export copy's settlement-name path moves no box (%s)" % [framed._into_plate(poke, rect)])
+	## Control: with the margin the live overlay holds, the same copy slides at least one label, so the equality above could fail.
+	framed._plate_cells = live_cells
+	var would := 0
+	for lb: Dictionary in framed._labels:
+		if String(lb.get("text", "")).is_empty() or framed._label_hidden(lb) or lb.has(framed.LIVE_CULL_KEY) or lb.has(framed.LIVE_LINE_KEY):
+			continue
+		if framed._label_local_box(lb, rect) != framed._label_unclamped_box(lb, rect):
+			would += 1
+	_ok(would >= 1, "control: handed the live plate margin, the export-sized copy slides >= 1 label (%d)" % would)
+	for cp in copies:
+		cp.free()
 
 func _finish() -> void:
 	print("  settled grabs that ran out of tries: %d" % _unsettled)
