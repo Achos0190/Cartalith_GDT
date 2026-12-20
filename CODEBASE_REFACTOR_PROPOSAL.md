@@ -148,6 +148,19 @@ Asked by the owner on 2026-12-19, from independent sources first (OpenRouter and
 
 **Measure our own:** record the weekly and 5-hour meters before and after the first R2 family and the first Fable review, and adjust this table from those readings.
 
+### 6.2 Efficiency changes (owner, 2026-12-20; supersedes 6.1 where they differ)
+
+Re-read of 6.1 against the owner's Sonnet-first rule (2026-12-20: Sonnet where useful, Opus where Sonnet's work would need too much fixing) and this project's own per-agent token counts.
+
+1. **R2 mechanical moves on Sonnet high.** Re-pointing callers at a shared core, deleting the duplicates and GDScript moves are clear-spec work, and section 5's byte-identity gates catch a Sonnet slip at no review cost. **Opus high** writes each shared core and takes any family with float, order, NaN or cross-crate subtleties; **Opus xhigh** after a family fails its gate twice, as before.
+2. **Verifier matched to the step.** The gates are scripted and do the proof. A fresh **Sonnet high** verifier for mechanical steps; a fresh **Opus high** verifier for steps that introduce or change a shared core.
+3. **One Fable xhigh run covers R0's judgement and R1's design.** They read the same material, so the separate Fable high read of the inventory is dropped (saves about 3 Opus-agent equivalents). The independent **Opus xhigh** second opinion on R1 stays; then the owner.
+4. **Fable phase-gate reviews fixed at three:** after the first R2 family, at the midpoint of R2, and the final review in R4 (Fable high each; park on a 529).
+
+**Own measurements, to log per family:** the `subagent_tokens` each agent reports. Readings on 2026-12-20 (other lanes, not the refactor): Opus builds 250k-350k, Opus verifiers 140k-280k, Sonnet fixes 90k-190k, Sonnet verifiers 120k-175k. Record the refactor's per family in its evidence folder and adjust 6.1/6.2 from them.
+
+**Estimated effect (from 6.1's ratios, not measured):** about 0.9-1.1x an all-Opus-high refactor, against 6.1's 1.3-1.5x, at the same proof gates.
+
 ## 7. The prompts
 
 ### 7.1 Coordinator kick-off (paste to a fresh session when the time comes)
