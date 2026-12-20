@@ -316,3 +316,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **CQ-5 on the Pad: handedness and the hold-slide-lift** (README section 3): with Handedness Left the hold card opens on the ring's right, clear of the dock chip; Right restored; the lift onto the Assistant chip opens the ASK tab (3.00 s median to the next frame, which stays open under the ~3 s delay row).
 - **The vault timeline Undo timing on the Pad** (README sections 2 and 4): Undo 3.00 s median (2.98-3.08, n = 3), Import 2.935 s (2.92-3.08, n = 4), both on the owner's vault onto a test world.
 - **The vault timeline scan on the owner's vault** (owner, 2026-12-20; README section 4): Timeline Summary's chronos block 21 of 21 items found and imported, periods, moments, points and ranges all drawn on the strip; Obsidian's `.trash` blocks not offered; 0 Syncthing events. (The F4 table's `~4285` row and the target pre-select are open as findings.)
+
+## 2026-12-20 (rivstyle probe on the tablet and phone; the vnoise memo's test gap)
+
+- **`_rivstyle_probe`, two forms red outside section M** (found 2026-12-19, fixed 2026-12-20; STATUS "`_rivstyle_probe` on the tablet and phone forms"). Both were the probe. Tablet: section C's Woodcut tile check read a river-name glyph drawn over the view's centre; phone: section S ran at the phone's fit, already deep zoom (camera zoom 3.38 against `LOD_AUTO_ZOOM` 2.2). Full runs on desktop, tablet and phone end with 0 failures.
+- **Memo test gap** (the "Zoom fill speed on glass" row's verifier note): `cartalith_noise::vnoise`'s corner memo `live` guard is pinned by `vnoise_memo_empty_slot_is_not_cell_zero_at_seed_zero`; the mutant dropping it dies in isolation.

@@ -507,6 +507,27 @@ mod tests {
         assert!(n > 100_000);
     }
 
+    /// Protects: the corner memo's `live` flag. An empty slot reads as key
+    /// `(0, 0, 0)` with zero corners, and slot 0 is the one cell `(0, 0)` at
+    /// seed 0 maps to, so without `live` the very first lookup of that cell on
+    /// a thread would return four zeros. Each test thread is fresh, but this
+    /// one spawns its own so the claim does not hang on the harness, and asks
+    /// seed 0 near the origin first, before any other lookup can fill slot 0.
+    /// Mutant: drop `e.live &&` from `corners` -> this goes red and
+    /// `vnoise_memo_returns_the_unmemoised_bits` stays green (the original gap).
+    #[test]
+    fn vnoise_memo_empty_slot_is_not_cell_zero_at_seed_zero() {
+        assert_eq!(corner_slot(0, 0, 0), 0, "slot 0 is where an empty slot's key (0, 0, 0) would match");
+        std::thread::spawn(|| {
+            for (x, y) in [(0.5, 0.5), (0.25, 0.75), (0.5, 0.5)] {
+                assert_eq!(vnoise(x, y, 0).to_bits(), vnoise_unmemoised(x, y, 0).to_bits(), "({x}, {y})");
+            }
+            assert_ne!(vnoise(0.5, 0.5, 0), 0.0, "the oracle itself is not the all-zero an empty slot returns");
+        })
+        .join()
+        .expect("fresh-thread lookups at the origin");
+    }
+
     use super::*;
 
     /// `hash`/`fbm` are pure functions of their arguments: same call, same

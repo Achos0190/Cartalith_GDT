@@ -1133,6 +1133,15 @@ func _screen_leg(tiles: Array) -> void:
 		for z: float in SCREEN_ZOOMS:
 			_vh.reset_view()
 			await _frames(3)
+			## **The phone's fit is already deep zoom (2026-12-20).** `reset_view` fits the phone's sheet-free window at
+			## camera zoom 3.38, past `LOD_AUTO_ZOOM` (2.2, `viewport_host.gd`), where the rivers are tiles and not the
+			## overlay stroke this section reads (its "below the deep-zoom switch" check failed there; the app is right,
+			## and `_mouth_fit` already does the same). Step down to camera zoom 1.0, the whole-world view, so "x1.0"
+			## and "x1.4" are the below-the-switch views they are named for; on desktop and tablet `reset_view` is
+			## already below the switch and this does nothing.
+			if _vh.lod_active():
+				_vh.zoom_step(1.0 / _vh.zoom())
+				await _frames(6)
 			## `zoom_step` multiplies about the viewport centre; 1.0 is skipped
 			## so the fit case is exactly `reset_view`'s own zoom.
 			if z != 1.0:
@@ -1482,11 +1491,22 @@ func _zoom_tile_check(pname: String, river_img: Image, samples: Array) -> void:
 	await _frames(3)
 	_vh.zoom_step(ZOOM / _vh.zoom())
 	_vh.move_view_to(s["p"].x, s["p"].y)
+	## **No labels in the frames (2026-12-20).** The 5 x 5 block at the viewport's centre is the river's colour only if
+	## nothing is drawn over it, and a river's name is drawn exactly along the river: on the tablet form (592 x 555 map
+	## beside the dock) Woodcut's "The Brenvikkelskalstrand" lay on the centre, so the tile read the label's ink (8.3
+	## levels between on and off, 43.3 from the base colour) while the tile itself was right (the desktop form reads 34.0
+	## and 5.0 on the same seed). `_no_labels` clears only the overlay's own label list; the river names are the
+	## overlay's line labels (`set_line_labels`), which it left in place, so both are cleared, after each settle (a
+	## repaint re-lists them).
 	await _settle_tiles()
+	_no_labels_at_zoom()
+	await _frames(3)
 	var on := await _grab_centre()
 	var shot_on := await _grab()
 	_river_water(false)
 	await _settle_tiles()
+	_no_labels_at_zoom()
+	await _frames(3)
 	var off := await _grab_centre()
 	var shot_off := await _grab()
 	_river_water(true)
@@ -1508,6 +1528,13 @@ func _zoom_tile_check(pname: String, river_img: Image, samples: Array) -> void:
 	_ok(dt < 30.0, "%s: the tile's river is the base texture's river colour (%.1f < 30 levels/channel)" % [pname, dt])
 	_vh.reset_view()
 	await _frames(3)
+
+
+## `_no_labels` plus the river names (the overlay's line labels), for a capture that reads the colour under the view's centre.
+## Must never touch the map or its water.
+func _no_labels_at_zoom() -> void:
+	_no_labels()
+	_vh.overlay.set_line_labels(false, [])
 
 
 ## Until the pyramid has caught up with the camera (`lod_pending() == 0`, a
