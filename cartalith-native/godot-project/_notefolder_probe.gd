@@ -12,6 +12,7 @@ extends Node
 ## nothing; with a name makes the folder and the file and binds. E: the vault window's template form uses the same
 ## chooser. F (touch): the touch controls are at least 44 px. H: a 64-folder vault, the filter, a nested pick, New folder... under a node, and Move folder. Exit 0 = held, 1 = a check failed, 2 = could not run.
 
+const Finger := preload("res://_finger_helper.gd")
 const Pick := preload("res://shell/vault_folder_pick.gd")
 const Settings := preload("res://shell/dcc_settings.gd")
 
@@ -78,7 +79,7 @@ func _click(pos: Vector2) -> void:
 		ev.global_position = pos
 		if _touch:
 			ev.device = InputEvent.DEVICE_ID_EMULATION
-		_vp.push_input(ev)
+		Finger.push_twin(_vp, ev)  ## twin, then the touch it stands for (`_finger_helper.gd`)
 		await _frames(2)
 	await _frames(4)
 

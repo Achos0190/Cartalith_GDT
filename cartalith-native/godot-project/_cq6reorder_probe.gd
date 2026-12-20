@@ -129,11 +129,7 @@ func _centre(c: Control) -> Vector2:
 
 func _down(p_canvas: Vector2) -> void:
 	var p := _px(p_canvas)
-	var t := InputEventScreenTouch.new()
-	t.index = 0
-	t.pressed = true
-	t.position = p
-	_vp.push_input(t, false)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var m := InputEventMouseButton.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.button_index = MOUSE_BUTTON_LEFT
@@ -142,17 +138,18 @@ func _down(p_canvas: Vector2) -> void:
 	m.global_position = p
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_vp.push_input(m, false)
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = true
+	t.position = p
+	_vp.push_input(t, false)
 	await _frames(2)
 
 
 func _drag(p_canvas: Vector2, prev_canvas: Vector2) -> void:
 	var p := _px(p_canvas)
 	var prev := _px(prev_canvas)
-	var d := InputEventScreenDrag.new()
-	d.index = 0
-	d.position = p
-	d.relative = p - prev
-	_vp.push_input(d, false)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var m := InputEventMouseMotion.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.position = p
@@ -160,15 +157,16 @@ func _drag(p_canvas: Vector2, prev_canvas: Vector2) -> void:
 	m.relative = p - prev
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_vp.push_input(m, false)
+	var d := InputEventScreenDrag.new()
+	d.index = 0
+	d.position = p
+	d.relative = p - prev
+	_vp.push_input(d, false)
 
 
 func _up(p_canvas: Vector2) -> void:
 	var p := _px(p_canvas)
-	var t := InputEventScreenTouch.new()
-	t.index = 0
-	t.pressed = false
-	t.position = p
-	_vp.push_input(t, false)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var m := InputEventMouseButton.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.button_index = MOUSE_BUTTON_LEFT
@@ -176,6 +174,11 @@ func _up(p_canvas: Vector2) -> void:
 	m.position = p
 	m.global_position = p
 	_vp.push_input(m, false)
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = false
+	t.position = p
+	_vp.push_input(t, false)
 	await _frames(3)
 
 

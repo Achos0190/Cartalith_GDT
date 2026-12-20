@@ -25,6 +25,7 @@ extends Node
 ##      the folder tree, the vault window's search, the `[[` card, the ambiguous-link menu, backlinks, All linked notes, the peek,
 ##      the open note's notice, the Find notes rows and the Note tab.
 
+const Finger := preload("res://_finger_helper.gd")
 var _vp: SubViewport
 var app: Node
 var _bridge
@@ -92,7 +93,7 @@ func _mouse(pos: Vector2, pressed: bool) -> void:
 	ev.global_position = pos
 	if _touch:
 		ev.device = InputEvent.DEVICE_ID_EMULATION
-	_vp.push_input(ev)
+	Finger.push_twin(_vp, ev)  ## twin, then the touch it stands for (`_finger_helper.gd`)
 	await _frames(2)
 
 

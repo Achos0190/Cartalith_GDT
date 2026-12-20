@@ -27,6 +27,7 @@ extends Node
 ## - **Forms.** The panel is beside the editor on a wide window and below it on a narrow one, can be
 ##   toggled, and its buttons are at least 44 px on touch.
 
+const Finger := preload("res://_finger_helper.gd")
 const Ed := preload("res://shell/markdown_editor.gd")
 
 var _vp: SubViewport
@@ -137,7 +138,7 @@ func _mouse(win: Window, local: Vector2, pressed: bool) -> void:
 	ev.global_position = p
 	if _touch:
 		ev.device = InputEvent.DEVICE_ID_EMULATION
-	_vp.push_input(ev)
+	Finger.push_twin(_vp, ev)  ## twin, then the touch it stands for (`_finger_helper.gd`)
 	await _frames(2)
 
 

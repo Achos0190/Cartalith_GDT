@@ -19,6 +19,7 @@ extends Node
 ##
 ## Result block (2026-11-08, Godot 4.7.2, this machine): see STATUS.md "VE-0 and VE-1".
 
+const Finger := preload("res://_finger_helper.gd")
 const SEED := 552017
 
 var _vp: SubViewport
@@ -137,7 +138,7 @@ func _mouse(vw: Window, local: Vector2, pressed: bool, ctrl: bool = false) -> vo
 	ev.ctrl_pressed = ctrl
 	if _touch:
 		ev.device = InputEvent.DEVICE_ID_EMULATION
-	_vp.push_input(ev)
+	Finger.push_twin(_vp, ev)  ## twin, then the touch it stands for (`_finger_helper.gd`)
 	await _frames(2)
 
 

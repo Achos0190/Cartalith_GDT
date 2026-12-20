@@ -98,22 +98,17 @@ func _mouse_btn(p: Vector2, pressed: bool) -> void:
 	_vp.push_input(m)
 
 func _dn(p: Vector2) -> void:
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
+	_mouse_btn(p, true)
 	if _touch:
 		var t := InputEventScreenTouch.new()
 		t.index = 0
 		t.pressed = true
 		t.position = p
 		_vp.push_input(t)
-	_mouse_btn(p, true)
 	await _frames(2)
 
 func _mv(p: Vector2, from: Vector2) -> void:
-	if _touch:
-		var d := InputEventScreenDrag.new()
-		d.index = 0
-		d.position = p
-		d.relative = p - from
-		_vp.push_input(d)
 	var m := InputEventMouseMotion.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION if _touch else 0
 	m.position = p
@@ -121,16 +116,22 @@ func _mv(p: Vector2, from: Vector2) -> void:
 	m.relative = p - from
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_vp.push_input(m)
+	if _touch:
+		var d := InputEventScreenDrag.new()
+		d.index = 0
+		d.position = p
+		d.relative = p - from
+		_vp.push_input(d)
 	await _frames(2)
 
 func _up(p: Vector2) -> void:
+	_mouse_btn(p, false)
 	if _touch:
 		var t := InputEventScreenTouch.new()
 		t.index = 0
 		t.pressed = false
 		t.position = p
 		_vp.push_input(t)
-	_mouse_btn(p, false)
 	await _frames(4)
 
 func _drag(a: Vector2, b: Vector2) -> void:

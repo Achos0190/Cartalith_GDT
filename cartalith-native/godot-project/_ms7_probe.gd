@@ -147,11 +147,7 @@ func _row_titles() -> Array:
 ## figure itself landed on the wrong control: the first run of this probe did exactly that.
 func _tap(dp_point: Vector2) -> void:
 	var p := dp_point * _vp.get_final_transform().x.x
-	var t := InputEventScreenTouch.new()
-	t.index = 0
-	t.pressed = true
-	t.position = p
-	_vp.push_input(t)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var m := InputEventMouseButton.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.button_index = MOUSE_BUTTON_LEFT
@@ -160,12 +156,13 @@ func _tap(dp_point: Vector2) -> void:
 	m.global_position = p
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_vp.push_input(m)
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = true
+	t.position = p
+	_vp.push_input(t)
 	await _frames(2)
-	var u := InputEventScreenTouch.new()
-	u.index = 0
-	u.pressed = false
-	u.position = p
-	_vp.push_input(u)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var mu := InputEventMouseButton.new()
 	mu.device = InputEvent.DEVICE_ID_EMULATION
 	mu.button_index = MOUSE_BUTTON_LEFT
@@ -173,6 +170,11 @@ func _tap(dp_point: Vector2) -> void:
 	mu.position = p
 	mu.global_position = p
 	_vp.push_input(mu)
+	var u := InputEventScreenTouch.new()
+	u.index = 0
+	u.pressed = false
+	u.position = p
+	_vp.push_input(u)
 	await _frames(3)
 
 func _shell(vw: int, vh: int) -> void:

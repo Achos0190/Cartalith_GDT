@@ -85,7 +85,16 @@ func _mouse(win: Window, local: Vector2, pressed: bool) -> void:
 	ev.global_position = p
 	if _touch:
 		ev.device = InputEvent.DEVICE_ID_EMULATION
-	_vp.push_input(ev)
+		## A finger is the emulated press (stamped, FIRST) and then the touch (`MISTAKES.md`, "Send a finger from a probe
+		## through `push_input`"). The press alone never reaches a 4.8 Button's `button_down`.
+		_vp.push_input(ev)
+		var st := InputEventScreenTouch.new()
+		st.index = 0
+		st.pressed = pressed
+		st.position = p
+		_vp.push_input(st)
+	else:
+		_vp.push_input(ev)
 	await _frames(2)
 
 

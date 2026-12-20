@@ -525,16 +525,17 @@ func _drag(a: Vector2, b: Vector2, n: int) -> void:
 		await _frames(3)
 		for k in range(1, n + 1):
 			var p := a.lerp(b, float(k) / float(n))
-			var t := InputEventScreenDrag.new()
-			t.index = 0
-			t.position = p
-			_vp.push_input(t)
+			## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 			var m := InputEventMouseMotion.new()
 			m.device = InputEvent.DEVICE_ID_EMULATION
 			m.position = p
 			m.global_position = p
 			m.button_mask = MOUSE_BUTTON_MASK_LEFT
 			_vp.push_input(m)
+			var t := InputEventScreenDrag.new()
+			t.index = 0
+			t.position = p
+			_vp.push_input(t)
 			await _frames(1)
 		_finger(b, false)
 		await _frames(6)

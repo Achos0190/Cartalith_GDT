@@ -77,11 +77,7 @@ func _press(button: Control) -> void:
 		## One finger, as the shell sees it on a device: the touch event AND its emulated mouse event (the
 		## shell's controls answer the mouse one; the touch one drives its gesture code).
 		for down in [true, false]:
-			var t := InputEventScreenTouch.new()
-			t.index = 0
-			t.position = c
-			t.pressed = down
-			vp.push_input(t)
+			## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 			var m := InputEventMouseButton.new()
 			m.device = InputEvent.DEVICE_ID_EMULATION
 			m.button_index = MOUSE_BUTTON_LEFT
@@ -90,6 +86,11 @@ func _press(button: Control) -> void:
 			m.global_position = c
 			m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 			vp.push_input(m)
+			var t := InputEventScreenTouch.new()
+			t.index = 0
+			t.position = c
+			t.pressed = down
+			vp.push_input(t)
 			await _frames(2)
 	else:
 		## A move first, so the button is hovered when the press lands (a bare press at a position the pointer never

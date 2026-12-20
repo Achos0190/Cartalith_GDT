@@ -1248,46 +1248,52 @@ func _leg_l() -> void:
 
 func _press(p: Vector2) -> void:
 	if _touch:
+		## The host is the main window, so the engine makes the emulated mouse twin from this touch itself (`MISTAKES.md`, "Send a finger from a probe through `push_input`"); a hand-made mouse event as well pressed twice.
 		var t := InputEventScreenTouch.new()
 		t.index = 0
 		t.pressed = true
 		t.position = p
 		Input.parse_input_event(t)
-	var m := InputEventMouseButton.new()
-	m.button_index = MOUSE_BUTTON_LEFT
-	m.pressed = true
-	m.position = p
-	m.global_position = p
-	m.button_mask = MOUSE_BUTTON_MASK_LEFT
-	Input.parse_input_event(m)
+	else:
+		var m := InputEventMouseButton.new()
+		m.button_index = MOUSE_BUTTON_LEFT
+		m.pressed = true
+		m.position = p
+		m.global_position = p
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(m)
 	await _frames(2)
 
 func _move(p: Vector2, from: Vector2) -> void:
 	if _touch:
+		## The host is the main window, so the engine makes the emulated mouse twin from this touch itself (`MISTAKES.md`, "Send a finger from a probe through `push_input`"); a hand-made mouse event as well pressed twice.
 		var d := InputEventScreenDrag.new()
 		d.index = 0
 		d.position = p
 		d.relative = p - from
 		Input.parse_input_event(d)
-	var m := InputEventMouseMotion.new()
-	m.position = p
-	m.global_position = p
-	m.relative = p - from
-	m.button_mask = MOUSE_BUTTON_MASK_LEFT
-	Input.parse_input_event(m)
+	else:
+		var m := InputEventMouseMotion.new()
+		m.position = p
+		m.global_position = p
+		m.relative = p - from
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(m)
 	await _frames(2)
 
 func _release(p: Vector2) -> void:
 	if _touch:
+		## The host is the main window, so the engine makes the emulated mouse twin from this touch itself (`MISTAKES.md`, "Send a finger from a probe through `push_input`"); a hand-made mouse event as well pressed twice.
 		var t := InputEventScreenTouch.new()
 		t.index = 0
 		t.pressed = false
 		t.position = p
 		Input.parse_input_event(t)
-	var m := InputEventMouseButton.new()
-	m.button_index = MOUSE_BUTTON_LEFT
-	m.pressed = false
-	m.position = p
-	m.global_position = p
-	Input.parse_input_event(m)
+	else:
+		var m := InputEventMouseButton.new()
+		m.button_index = MOUSE_BUTTON_LEFT
+		m.pressed = false
+		m.position = p
+		m.global_position = p
+		Input.parse_input_event(m)
 	await _frames(3)

@@ -717,19 +717,22 @@ func _click(btn: Button) -> void:
 	## and a pair would press twice.
 	var with_touch := _touch and not (btn.get_viewport() is Window)
 	for down in [true, false]:
-		if with_touch:
-			var t := InputEventScreenTouch.new()
-			t.index = 0
-			t.pressed = down
-			t.position = pos
-			vp.push_input(t)
 		var m := InputEventMouseButton.new()
 		m.button_index = MOUSE_BUTTON_LEFT
 		m.pressed = down
 		m.position = pos
 		m.global_position = pos
 		m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		if with_touch:
+			## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
+			m.device = InputEvent.DEVICE_ID_EMULATION
 		vp.push_input(m)
+		if with_touch:
+			var t := InputEventScreenTouch.new()
+			t.index = 0
+			t.pressed = down
+			t.position = pos
+			vp.push_input(t)
 		await _frames(2)
 	await _frames(3)
 	var hov := vp.gui_get_hovered_control() if vp is Viewport else null

@@ -84,23 +84,19 @@ func _mouse(pressed: bool, p: Vector2) -> void:
 	_vp.push_input(m)
 
 func _swipe(a: Vector2, b: Vector2, fast: bool = false) -> void:
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
+	_mouse(true, a)
 	var t := InputEventScreenTouch.new()
 	t.index = 0
 	t.pressed = true
 	t.position = a
 	_vp.push_input(t)
-	_mouse(true, a)
 	if not fast:
 		await _frames(2)
 	var prev := a
 	for k in range(1, 13):
 		var p := a.lerp(b, float(k) / 12.0)
-		var d := InputEventScreenDrag.new()
-		d.index = 0
-		d.position = p
-		d.relative = p - prev
-		d.velocity = (p - prev) * 60.0
-		_vp.push_input(d)
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var mm := InputEventMouseMotion.new()
 		mm.device = InputEvent.DEVICE_ID_EMULATION
 		mm.position = p
@@ -108,15 +104,21 @@ func _swipe(a: Vector2, b: Vector2, fast: bool = false) -> void:
 		mm.relative = p - prev
 		mm.button_mask = MOUSE_BUTTON_MASK_LEFT
 		_vp.push_input(mm)
+		var d := InputEventScreenDrag.new()
+		d.index = 0
+		d.position = p
+		d.relative = p - prev
+		d.velocity = (p - prev) * 60.0
+		_vp.push_input(d)
 		prev = p
 		if not fast:
 			await _frames(1)
+	_mouse(false, b)
 	var u := InputEventScreenTouch.new()
 	u.index = 0
 	u.pressed = false
 	u.position = b
 	_vp.push_input(u)
-	_mouse(false, b)
 	await get_tree().create_timer(0.5).timeout
 
 # ---- scene helpers -----------------------------------------------------------------------------------------

@@ -123,11 +123,7 @@ func _rclick_at(p: Vector2) -> void:
 
 
 func _finger(p: Vector2, down: bool) -> void:
-	var t := InputEventScreenTouch.new()
-	t.index = 0
-	t.pressed = down
-	t.position = p
-	_vp.push_input(t)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var m := InputEventMouseButton.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.button_index = MOUSE_BUTTON_LEFT
@@ -136,6 +132,11 @@ func _finger(p: Vector2, down: bool) -> void:
 	m.global_position = p
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 	_vp.push_input(m)
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = down
+	t.position = p
+	_vp.push_input(t)
 
 
 func _tap(p: Vector2) -> void:

@@ -30,6 +30,7 @@ extends Node
 ## control covers drops the pin with its tip within 1 px of the tap, one undo step, L4 Change kind from the card.
 ## Exit 0 = held, 1 = a check failed, 2 = could not run.
 
+const Finger := preload("res://_finger_helper.gd")
 const Pin := preload("res://shell/pin_marker.gd")
 const Pal := preload("res://shell/pin_palette.gd")
 
@@ -98,7 +99,7 @@ func _touch(at: Vector2, down: Variant = null, mask: int = 0) -> void:
 	ev.position = at
 	ev.global_position = at
 	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if bool(down) else 0
-	_vp.push_input(ev)
+	Finger.push_twin(_vp, ev)  ## twin, then the touch it stands for (`_finger_helper.gd`)
 
 
 func _tap(at: Vector2) -> void:

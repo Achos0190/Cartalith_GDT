@@ -130,11 +130,7 @@ func _store_pins() -> void:
 ## A real touch tap on the viewport (a screen touch plus the emulated left click a handset sends), as `_ms11_probe.gd`.
 func _tap(p: Vector2) -> void:
 	for pressed in [true, false]:
-		var t := InputEventScreenTouch.new()
-		t.index = 0
-		t.pressed = pressed
-		t.position = p
-		_vp.push_input(t)
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var m := InputEventMouseButton.new()
 		m.device = InputEvent.DEVICE_ID_EMULATION
 		m.button_index = MOUSE_BUTTON_LEFT
@@ -143,6 +139,11 @@ func _tap(p: Vector2) -> void:
 		m.global_position = p
 		m.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
 		_vp.push_input(m)
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.pressed = pressed
+		t.position = p
+		_vp.push_input(t)
 		await _frames(3)
 
 

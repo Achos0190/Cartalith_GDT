@@ -111,22 +111,24 @@ func _run(vw: int, vh: int) -> void:
 		_ok(per >= 44.0 * dens - 0.5, "touch: each rung row is at least 44 dp (%.1f px vs %.1f)" % [per, 44.0 * dens])
 	if phone:
 		var mp: Vector2 = _cell("map").get_global_rect().get_center()
-		var t := InputEventScreenTouch.new()
-		t.pressed = true
-		t.position = mp
-		_vp.push_input(t)
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var m := InputEventMouseButton.new()
+		m.device = InputEvent.DEVICE_ID_EMULATION
 		m.button_index = MOUSE_BUTTON_LEFT
 		m.pressed = true
 		m.position = mp
 		_vp.push_input(m)
+		var t := InputEventScreenTouch.new()
+		t.pressed = true
+		t.position = mp
+		_vp.push_input(t)
 		await _frames(2)
 		t = t.duplicate()
 		t.pressed = false
 		m = m.duplicate()
 		m.pressed = false
-		_vp.push_input(t)
 		_vp.push_input(m)
+		_vp.push_input(t)
 		await _settle()
 	## Preferences -> everything (rung 8 = 1.0 + 8 * 0.25 = 3.0)
 	pm.id_pressed.emit(680 + 8)

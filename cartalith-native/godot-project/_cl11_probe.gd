@@ -66,11 +66,7 @@ func _host(local: Vector2) -> Vector2:
 
 func _press_at(at: Vector2, down: bool) -> void:
 	if _touch:
-		var t := InputEventScreenTouch.new()
-		t.index = 0
-		t.pressed = down
-		t.position = at
-		_vp.push_input(t)
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var em := InputEventMouseButton.new()
 		em.button_index = MOUSE_BUTTON_LEFT
 		em.pressed = down
@@ -79,6 +75,11 @@ func _press_at(at: Vector2, down: bool) -> void:
 		em.device = InputEvent.DEVICE_ID_EMULATION
 		em.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
 		_vp.push_input(em)
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.pressed = down
+		t.position = at
+		_vp.push_input(t)
 	else:
 		var mm := InputEventMouseMotion.new()
 		mm.position = at

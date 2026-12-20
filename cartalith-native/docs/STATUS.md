@@ -1238,6 +1238,28 @@ on desktop and the phone form (`_plateframe_probe.gd`, mutants `cover` and `pape
 border-0 column unmoved; world digests identical on three seeds. Unmasked tile-edge differences are filed in
 `OUTSTANDING_WORK.md`. Evidence: `cartalith-native/docs/evidence/plate-frame-outside-2026-12-20/`.
 
+### Probes under Godot 4.8: finger pairs (2026-12-20)
+
+- **Done.** 54 `_*_probe.gd` scenes now send a finger the way the engine does (`Input::_parse_input_event_impl`): the mouse twin
+  stamped `device = InputEvent.DEVICE_ID_EMULATION` first, then the `InputEventScreenTouch` or `ScreenDrag`. 39 had the touch before
+  the twin or an unstamped twin and were reordered in place (`_cl11`, `_ms2` to `_ms11`, `_sh`, `_edfc`, `_announdo`, `_view3d_light`
+  and the rest of the list in the evidence README); 15 pushed the stamped twin alone and now call `godot-project/_finger_helper.gd`
+  `push_twin` (`_ve0`, `_ve2`, `_ve4` to `_ve7`, `_ve9b`, `_ve10`, `_cmp`, `_notefolder`, `_pc5note`, `_vfolder`, `_lmkind`,
+  `_coachtip`, `_pinpalette_touch`); `_gestclass_probe.gd` sends fingers instead of a bare mouse; `_view3d_light_probe.gd` sends the
+  touch alone on touch forms (the engine makes the twin; its extra hand-made mouse pressed twice).
+- **Measured** (phone form `--vp 1080x2340 --density 2.8125 --force-touch`, Godot 4.8, DLL from this tree; before = a copy of the
+  project before the edits). The probes that ran short now run: `_ve8` 52 checks with 3 red became 87 green, `_ve4` 4 of 79, `_ve5`
+  3 of 90, `_ve2` 25 of 93, `_ve0` 5 of 52, `_ve6` 20 (timed out) of 70, `_ve10` 49 with 15 red became 52 green, `_ve7` 44 with 37 red
+  became green, `_cmp` 4 of 32, `_pc5note` 10 of 116, `_lmkind` 23 with 8 red became 27 green, `_pinpalette_touch` 30 with 8 red became 40
+  green, `_edfc` 154 with 5 red became 185 green, `_announdo` 147 with 34 red became 179 with 4 red, `_gestclass` 2 red became 0. Every
+  other edited probe has the same count and the same reds before and after; desktop is unchanged (the desktop branch of each edit is
+  untouched; the red desktop legs were re-run before and match). Per probe: `evidence/probe-touch-pairs-2026-12-20/README.md`.
+- **Mutants.** `_finger_helper.gd::push_twin` with its touch half removed (the old `_mouse`) turns `_ve4` red at 4 checks (was 79) and
+  `_ve5` red at 3 (was 90); the old order is the "before" run of `_edfc` (5 red). No app code changed.
+- **Not done.** The 18 `tools/*_drive.gd`; `_icontouchresize_probe.gd` (edited, parse-checked, not run: it needs a reference asset pack);
+  about 80 probes that push a bare device-0 mouse on a touch form (right for a plain Button; wrong only where a scroller or swipe is the
+  check). Reds the longer runs now show are in `OUTSTANDING_WORK.md`.
+
 ### Straight-shore wall (2026-12-20)
 
 **Not in the code at present (2026-12-20, Ruling LA (g)):** the wall code was restored to its pre-wall state by `c2ee1561` after rounds 1-3 failed verification (round 3: a wall under a row of houses on 483920 #7); the text below describes the reverted rounds. *Round 4 (below) re-applies rounds 1-4 on top of that restore, `URBAN_RULES_VERSION` 30, awaiting verification.*

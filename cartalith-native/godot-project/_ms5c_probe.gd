@@ -76,11 +76,7 @@ func _ready() -> void:
 # ---- fingers -----------------------------------------------------------------------------------------------------
 
 func _down(p: Vector2) -> void:
-	var t := InputEventScreenTouch.new()
-	t.index = 0
-	t.pressed = true
-	t.position = p
-	_vp.push_input(t)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var m := InputEventMouseButton.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.button_index = MOUSE_BUTTON_LEFT
@@ -89,14 +85,15 @@ func _down(p: Vector2) -> void:
 	m.global_position = p
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_vp.push_input(m)
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = true
+	t.position = p
+	_vp.push_input(t)
 	await _frames(2)
 
 func _move(p: Vector2, from: Vector2) -> void:
-	var d := InputEventScreenDrag.new()
-	d.index = 0
-	d.position = p
-	d.relative = p - from
-	_vp.push_input(d)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var m := InputEventMouseMotion.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.position = p
@@ -104,14 +101,15 @@ func _move(p: Vector2, from: Vector2) -> void:
 	m.relative = p - from
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	_vp.push_input(m)
+	var d := InputEventScreenDrag.new()
+	d.index = 0
+	d.position = p
+	d.relative = p - from
+	_vp.push_input(d)
 	await _frames(2)
 
 func _up(p: Vector2) -> void:
-	var t := InputEventScreenTouch.new()
-	t.index = 0
-	t.pressed = false
-	t.position = p
-	_vp.push_input(t)
+	## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 	var m := InputEventMouseButton.new()
 	m.device = InputEvent.DEVICE_ID_EMULATION
 	m.button_index = MOUSE_BUTTON_LEFT
@@ -119,6 +117,11 @@ func _up(p: Vector2) -> void:
 	m.position = p
 	m.global_position = p
 	_vp.push_input(m)
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = false
+	t.position = p
+	_vp.push_input(t)
 	await _frames(3)
 
 func _tap(p: Vector2) -> void:

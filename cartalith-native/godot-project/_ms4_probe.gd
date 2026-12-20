@@ -141,12 +141,16 @@ func _press(p: Vector2, both: bool) -> void:
 	m.global_position = p
 	m.button_mask = MOUSE_BUTTON_MASK_LEFT
 	if both:
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
+		m.device = InputEvent.DEVICE_ID_EMULATION
+		_vp.push_input(m)
 		var t := InputEventScreenTouch.new()
 		t.index = 0
 		t.pressed = true
 		t.position = p
 		_vp.push_input(t)
-	_vp.push_input(m)
+	else:
+		_vp.push_input(m)
 	await _frames(2)
 
 func _release(p: Vector2, both: bool) -> void:
@@ -156,12 +160,16 @@ func _release(p: Vector2, both: bool) -> void:
 	m.position = p
 	m.global_position = p
 	if both:
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
+		m.device = InputEvent.DEVICE_ID_EMULATION
+		_vp.push_input(m)
 		var t := InputEventScreenTouch.new()
 		t.index = 0
 		t.pressed = false
 		t.position = p
 		_vp.push_input(t)
-	_vp.push_input(m)
+	else:
+		_vp.push_input(m)
 	await _frames(3)
 
 func _tap(p: Vector2, both: bool = true) -> void:

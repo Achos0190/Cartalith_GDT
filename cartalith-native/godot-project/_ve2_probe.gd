@@ -15,6 +15,7 @@ extends Node
 ## `NOTIFICATION_VP_MOUSE_ENTER`. And a script error inside an `await` hangs a probe, so every wait
 ## here is guarded and a missing control ends the run with the failure on record.
 
+const Finger := preload("res://_finger_helper.gd")
 const SEED := 552017
 ## Notes besides the fixtures, so that "the whole vault" is far more than the card's cap.
 const FILLER := 30
@@ -111,7 +112,7 @@ func _mouse(vw: Window, local: Vector2, pressed: bool) -> void:
 	ev.global_position = p
 	if _touch:
 		ev.device = InputEvent.DEVICE_ID_EMULATION
-	_vp.push_input(ev)
+	Finger.push_twin(_vp, ev)  ## twin, then the touch it stands for (`_finger_helper.gd`)
 	await _frames(2)
 
 

@@ -89,12 +89,8 @@ func _ready() -> void:
 ## Finger `idx` down. Finger 0 is the one Godot emulates as the mouse (device = DEVICE_ID_EMULATION); a second
 ## finger has a ScreenTouch only, exactly as the engine delivers it.
 func _down(idx: int, p: Vector2) -> void:
-	var t := InputEventScreenTouch.new()
-	t.index = idx
-	t.pressed = true
-	t.position = p
-	_vp.push_input(t)
 	if idx == 0:
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var m := InputEventMouseButton.new()
 		m.device = InputEvent.DEVICE_ID_EMULATION
 		m.button_index = MOUSE_BUTTON_LEFT
@@ -103,15 +99,16 @@ func _down(idx: int, p: Vector2) -> void:
 		m.global_position = p
 		m.button_mask = MOUSE_BUTTON_MASK_LEFT
 		_vp.push_input(m)
+	var t := InputEventScreenTouch.new()
+	t.index = idx
+	t.pressed = true
+	t.position = p
+	_vp.push_input(t)
 	await _frames(2)
 
 func _move(idx: int, p: Vector2, from: Vector2) -> void:
-	var d := InputEventScreenDrag.new()
-	d.index = idx
-	d.position = p
-	d.relative = p - from
-	_vp.push_input(d)
 	if idx == 0:
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var m := InputEventMouseMotion.new()
 		m.device = InputEvent.DEVICE_ID_EMULATION
 		m.position = p
@@ -119,15 +116,16 @@ func _move(idx: int, p: Vector2, from: Vector2) -> void:
 		m.relative = p - from
 		m.button_mask = MOUSE_BUTTON_MASK_LEFT
 		_vp.push_input(m)
+	var d := InputEventScreenDrag.new()
+	d.index = idx
+	d.position = p
+	d.relative = p - from
+	_vp.push_input(d)
 	await _frames(2)
 
 func _up(idx: int, p: Vector2) -> void:
-	var t := InputEventScreenTouch.new()
-	t.index = idx
-	t.pressed = false
-	t.position = p
-	_vp.push_input(t)
 	if idx == 0:
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var m := InputEventMouseButton.new()
 		m.device = InputEvent.DEVICE_ID_EMULATION
 		m.button_index = MOUSE_BUTTON_LEFT
@@ -135,6 +133,11 @@ func _up(idx: int, p: Vector2) -> void:
 		m.position = p
 		m.global_position = p
 		_vp.push_input(m)
+	var t := InputEventScreenTouch.new()
+	t.index = idx
+	t.pressed = false
+	t.position = p
+	_vp.push_input(t)
 	await _frames(3)
 
 func _tap(p: Vector2) -> void:
@@ -233,12 +236,7 @@ func _finger_drag_p(a: Vector2, b: Vector2, pressure: float, steps: int = 6) -> 
 	var cur := a
 	for s in steps:
 		var nxt := a.lerp(b, float(s + 1) / float(steps))
-		var d := InputEventScreenDrag.new()
-		d.index = 0
-		d.position = nxt
-		d.relative = nxt - cur
-		d.pressure = pressure
-		_vp.push_input(d)
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var m := InputEventMouseMotion.new()
 		m.device = InputEvent.DEVICE_ID_EMULATION
 		m.position = nxt
@@ -247,6 +245,12 @@ func _finger_drag_p(a: Vector2, b: Vector2, pressure: float, steps: int = 6) -> 
 		m.pressure = pressure
 		m.button_mask = MOUSE_BUTTON_MASK_LEFT
 		_vp.push_input(m)
+		var d := InputEventScreenDrag.new()
+		d.index = 0
+		d.position = nxt
+		d.relative = nxt - cur
+		d.pressure = pressure
+		_vp.push_input(d)
 		await _frames(2)
 		cur = nxt
 	await _up(0, b)

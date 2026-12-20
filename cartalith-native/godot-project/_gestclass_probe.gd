@@ -89,40 +89,49 @@ func _reject_unknown_args() -> bool:
 
 func _tap_at(at: Vector2) -> void:
 	for down in [true, false]:
-		var e := InputEventMouseButton.new()
-		e.button_index = MOUSE_BUTTON_LEFT
-		e.pressed = down
-		e.position = at
-		e.global_position = at
-		_vp.push_input(e, true)
+		await _finger_btn(at, down)
 		await _frames(1)
 	await _frames(4)
 
+## One finger edge: the stamped mouse twin FIRST, then the `InputEventScreenTouch` (`MISTAKES.md`, "Send a finger from a
+## probe through `push_input`"). A bare device-0 mouse is a pointer, not a finger: on Godot 4.8 only a finger scrolls a
+## `ScrollContainer`, so this probe's two "DOES scroll the container" checks failed on a bare mouse.
+func _finger_btn(at: Vector2, down: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.device = InputEvent.DEVICE_ID_EMULATION
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = down
+	e.position = at
+	e.global_position = at
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	_vp.push_input(e, true)
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = down
+	t.position = at
+	_vp.push_input(t, true)
+
 func _push_path(from: Vector2, offsets: Array) -> void:
-	var down := InputEventMouseButton.new()
-	down.button_index = MOUSE_BUTTON_LEFT
-	down.pressed = true
-	down.position = from
-	down.global_position = from
-	_vp.push_input(down, true)
+	await _finger_btn(from, true)
 	await _frames(1)
 	var prev := from
 	for o in offsets:
 		var at: Vector2 = from + (o as Vector2)
 		var mm := InputEventMouseMotion.new()
+		mm.device = InputEvent.DEVICE_ID_EMULATION
 		mm.position = at
 		mm.global_position = at
 		mm.relative = at - prev
 		mm.button_mask = MOUSE_BUTTON_MASK_LEFT
 		_vp.push_input(mm, true)
+		var dr := InputEventScreenDrag.new()
+		dr.index = 0
+		dr.position = at
+		dr.relative = at - prev
+		_vp.push_input(dr, true)
 		prev = at
 		await _frames(1)
-	var up := InputEventMouseButton.new()
-	up.button_index = MOUSE_BUTTON_LEFT
-	up.pressed = false
-	up.position = prev
-	up.global_position = prev
-	_vp.push_input(up, true)
+	await _finger_btn(prev, false)
 	await _frames(4)
 
 ## The same path `_rangeswipe_probe.gd::_jitter()` drives: three samples whose

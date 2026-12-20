@@ -91,11 +91,7 @@ func _click(local: Vector2) -> void:
 			## the mouse event `Input` emulates from it (`DEVICE_ID_EMULATION`,
 			## which `map_overlay.gd` reads as "this is a finger"). `push_input`
 			## into a SubViewport does no emulation of its own, so both are sent.
-			var t := InputEventScreenTouch.new()
-			t.index = 0
-			t.pressed = down
-			t.position = at
-			_vp.push_input(t)
+			## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 			var em := InputEventMouseButton.new()
 			em.button_index = MOUSE_BUTTON_LEFT
 			em.pressed = down
@@ -103,6 +99,11 @@ func _click(local: Vector2) -> void:
 			em.global_position = at
 			em.device = InputEvent.DEVICE_ID_EMULATION
 			_vp.push_input(em)
+			var t := InputEventScreenTouch.new()
+			t.index = 0
+			t.pressed = down
+			t.position = at
+			_vp.push_input(t)
 		else:
 			var mm := InputEventMouseMotion.new()
 			mm.position = at

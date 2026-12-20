@@ -49,12 +49,9 @@ func _ready() -> void:
 	get_tree().quit(0 if _fails == 0 else 1)
 func _tap(p: Vector2) -> void:
 	for pr in [true, false]:
-		var t := InputEventScreenTouch.new()
-		t.index = 0
-		t.pressed = pr
-		t.position = p
-		_vp.push_input(t)
+		## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 		var m := InputEventMouseButton.new()
+		m.device = InputEvent.DEVICE_ID_EMULATION
 		m.button_index = MOUSE_BUTTON_LEFT
 		m.pressed = pr
 		m.position = p
@@ -62,6 +59,11 @@ func _tap(p: Vector2) -> void:
 		if pr:
 			m.button_mask = MOUSE_BUTTON_MASK_LEFT
 		_vp.push_input(m)
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.pressed = pr
+		t.position = p
+		_vp.push_input(t)
 		await _frames(2)
 	await _frames(3)
 func _settle() -> void:

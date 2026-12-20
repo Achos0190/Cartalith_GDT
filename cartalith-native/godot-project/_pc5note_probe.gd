@@ -38,6 +38,7 @@ extends Node
 ##  M. EMPTY STATES: nothing selected and an unsupported subject say so and hold no editor.
 ##  N. PHONE-safe route: `context_tabs()` lists note and `open_context_tab("note")` does not dock on the phone.
 
+const Finger := preload("res://_finger_helper.gd")
 const Ed := preload("res://shell/markdown_editor.gd")
 
 var _vp: SubViewport
@@ -186,7 +187,7 @@ func _mouse(pos: Vector2, pressed: bool, ctrl: bool = false, right: bool = false
 	ev.global_position = pos
 	if _touch:
 		ev.device = InputEvent.DEVICE_ID_EMULATION
-	_vp.push_input(ev)
+	Finger.push_twin(_vp, ev)  ## twin, then the touch it stands for (`_finger_helper.gd`)
 	await _frames(2)
 
 

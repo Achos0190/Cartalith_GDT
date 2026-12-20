@@ -9,6 +9,7 @@ extends Node
 ## PHONE  : `-- --vp 1080x2340 --force-touch --density 2.625 --out <dir> --tag <name>`  (fresh scratch APPDATA, so the tips show)
 ## DESKTOP: `-- --vp 1700x1000 --out <dir> --tag <name>`   (no tip may ever appear; the three marks still exist)
 ## Frames `<tag>_<form>_<name>.png`. Exit 0 held, 1 failed, 2 could not run. Windowed only.
+const Finger := preload("res://_finger_helper.gd")
 var app: Node
 var _vp: SubViewport
 var _fails := 0
@@ -50,7 +51,7 @@ func _click(at: Vector2) -> void:
 		ev.position = at
 		ev.global_position = at
 		ev.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-		_vp.push_input(ev)
+		Finger.push_twin(_vp, ev)  ## twin, then the touch it stands for (`_finger_helper.gd`)
 		await _frames(3)
 
 ## Every visible Label on screen that carries one of the three tip texts (the tip as drawn, not the shell's bookkeeping).

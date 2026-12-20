@@ -93,12 +93,6 @@ func _click_ctrl(c: Control) -> bool:
 	if b != null:
 		b.pressed.connect(cb)
 	for down in [true, false]:
-		if _touch:
-			var t := InputEventScreenTouch.new()
-			t.index = 0
-			t.pressed = down
-			t.position = at
-			_vp.push_input(t)
 		var mm := InputEventMouseMotion.new()
 		mm.position = at
 		_vp.push_input(mm)
@@ -108,8 +102,15 @@ func _click_ctrl(c: Control) -> bool:
 		ev.position = at
 		ev.global_position = at
 		if _touch:
+			## A finger, as the engine delivers it: the stamped twin first, then the touch (`MISTAKES.md`, "Send a finger from a probe through `push_input`").
 			ev.device = InputEvent.DEVICE_ID_EMULATION
 		_vp.push_input(ev)
+		if _touch:
+			var t := InputEventScreenTouch.new()
+			t.index = 0
+			t.pressed = down
+			t.position = at
+			_vp.push_input(t)
 		await _frames(2)
 	await _frames(3)
 	if b != null:
