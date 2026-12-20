@@ -421,6 +421,39 @@ func _ratios(hs: Array, grp: Array) -> Array:
 	return [all, cross]
 
 
+## A probe-owned canvas that draws ONE `PinMarker.draw_stalk` and nothing else (leg S).
+class StalkCanvas extends Control:
+	var lift := 0.0
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
+		(load("res://shell/pin_marker.gd") as GDScript).draw_stalk(self, Vector2(100.5, 150.5), 0.0, lift, 10.0, 1.0)
+
+
+## Leg S (2026-12-20): the stalk PRIMITIVE draws ink along its line. This is what pins "the stalk is drawn" now: the map's own
+## stalk check (leg M) was found to pass with `draw_stalk` switched off, because a 20-pin fan leaves no point on a stalk clear of
+## every head's dark outline, so it could never see the stalk (mutant: `if lift > 0.0:` -> `if false:` in `draw_stalk`, green on
+## M 5..20 and red here). A lift of 40 px straight up from (100.5,150.5): the mid-point pixel (100,130) is ink; lift 0 draws nothing there.
+func _leg_s() -> void:
+	var sv := SubViewport.new()
+	sv.size = Vector2i(200, 200)
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(sv)
+	var cv := StalkCanvas.new()
+	cv.size = Vector2(200.0, 200.0)
+	sv.add_child(cv)
+	var lums := []
+	for lf in [40.0, 0.0]:
+		cv.lift = lf
+		cv.queue_redraw()
+		await _frames(3)
+		await RenderingServer.frame_post_draw
+		var img := sv.get_texture().get_image()
+		lums.append(img.get_pixel(100, 130).get_luminance())
+	sv.queue_free()
+	_ok("S the stalk primitive inks its line (lift 40: luminance %.2f at mid-stalk)" % lums[0], lums[0] < 0.3)
+	_ok("S no lift, no stalk (lift 0: luminance %.2f at the same point)" % lums[1], lums[1] > 0.9)
+
+
 func _run() -> void:
 	_before = not _ov.has_method("_lift_poi")
 	_p("FORM %s at %s touch=%s tag=%s before=%s" % [_form(), _vp.size, _touch, _tag, str(_before)])
@@ -428,6 +461,7 @@ func _run() -> void:
 	await _frames(4)
 	if not _before and "u" in _legs:
 		_leg_u()
+		await _leg_s()
 	if "m" in _legs:
 		await _leg_m()
 	if "v" in _legs:
@@ -642,7 +676,8 @@ func _leg_m() -> void:
 				if lft <= 0.0:
 					continue
 				var ang: float = _ov._tilt_poi(idx, rect)
-				for f in [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]:
+				for fi in range(8, 39):   ## 0.20 .. 0.95 in steps of 0.025: a dense walk: with 20 pins only a few points lie clear of every footprint
+					var f := float(fi) * 0.025
 					var sp: Vector2 = tip + Vector2(sin(ang), -cos(ang)) * lft * float(f)
 					var covered := false
 					for jdx in ids:
@@ -670,8 +705,12 @@ func _leg_m() -> void:
 			## An inner-ring stalk (one ring out, 2.3 radii) lies wholly under the ring-0 pins' stems, which tile the half circle, so only
 			## the longer stalks (ring 2 on) show between the heads, and with 12 pins the one ring-2 pin's can sit behind a head: so the
 			## bar applies from 20 pins, where eight ring-2 stalks fan out.
+			## Bar (2026-12-20): at least three in four uncovered points are ink, and from 20 pins at least 8 points are uncovered.
+			## It was every point of a walk of 8 fractions per stalk, which left only 4 uncovered points at 20 pins, and a verifier's
+			## tree drew 2 of those 4 as pin fringe (antialiasing on that renderer), a verdict that turned on two pixels. 0.2..0.95 in
+			## 0.025 steps leaves 14-16 points; a stalk not drawn at all gives 0 ink, far below three in four. 3/4 is a judgement.
 			_ok("M %d: the stalks of the %d lifted pins are inked where no pin covers them (%d of %d uncovered points)" % [n, lifted_n, ink_pts, free_pts],
-				ink_pts == free_pts and (free_pts > 0 or n < 20))
+				ink_pts * 4 >= free_pts * 3 and (free_pts >= 8 or n < 20))
 	# Two fans near each other.
 	for sep in ([4.0] if _quick else [4.0, 7.0]):
 		_clear_pois()

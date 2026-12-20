@@ -272,22 +272,36 @@ func _measure(behaviour: bool, bridge) -> void:
 		var s: HSlider = (dials[int(pair[0])] as Dictionary)["slider"]
 		_ok(s.editable, "the %s dial is editable -- it is bound, not dashed" % pair[1])
 
-	# -- 5. the three fields that really are absent ---------------------------
+	# -- 5. the one field that really is absent, and the pointer that replaced two dead rows ----
+	## LM-3 (`label_manager_window.gd`, built 2026-12-07): a category's font, colour and case now live in the Label manager's Style
+	## column (a real Case control, `LmCase`), so the dock's dashed Font family and Case rows were removed and a button points there
+	## (`cartography_workspace.gd`, "Font, colour and case: Label manager"). Only Weight stays dashed: no field holds one.
 	var dead := _dead_rows()
-	for nm in ["Font family", "Weight", "Case"]:
-		var row: Control = dead.get(nm)
-		_ok(row != null, "%s is drawn as a dashed row" % nm)
-		if row == null:
-			continue
-		_ok(row.modulate.a < 1.0, "%s is dimmed (%.2f)" % [nm, row.modulate.a])
-		_ok(not String(row.tooltip_text).is_empty(), "%s carries its reason" % nm)
+	var row: Control = dead.get("Weight")
+	_ok(row != null, "Weight is drawn as a dashed row")
+	if row != null:
+		_ok(row.modulate.a < 1.0, "Weight is dimmed (%.2f)" % row.modulate.a)
+		_ok(not String(row.tooltip_text).is_empty(), "Weight carries its reason")
 		var dash: Label = null
 		for c in row.get_children():
 			if c is Label and String((c as Label).text) == "--":
 				dash = c
-		_ok(dash != null, "%s shows an em dash, not a plausible value" % nm)
+		_ok(dash != null, "Weight shows an em dash, not a plausible value")
+	_ok(not dead.has("Font family") and not dead.has("Case"),
+		"Font family and Case are NOT dashed rows (they are real in the Label manager's Style)")
 	_ok(not dead.has("Halo") and not dead.has("Tracking"),
 		"halo and tracking are NOT among the dashed rows")
+	var to_style: Button = null
+	var stk: Array = [ws]
+	while not stk.is_empty():
+		var nd: Node = stk.pop_back()
+		for c in nd.get_children():
+			stk.append(c)
+			## case-insensitive: the phone upper-cases a button's text
+			if c is Button and String((c as Button).text).to_lower().begins_with("font, colour and case"):
+				to_style = c
+	_ok(to_style != null and not String(to_style.tooltip_text).is_empty(),
+		"the dock points at the Label manager's Style column for font, colour and case")
 
 	if not behaviour:
 		return

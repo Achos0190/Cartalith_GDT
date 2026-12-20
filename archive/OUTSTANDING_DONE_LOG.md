@@ -462,3 +462,9 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   483920 dendritic lake is gone. Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`
   section 13; STATUS "CB-8 routes across the inland hollows". The text as it stood:
   (a) **the 1 600 km 483920 dendritic lake** (3 703 km², spill 672 m) stays, byte-identical with and without the fade: CB-8's router (D4) drains that network into three small below-sea hollows that are not the ocean, and the finished world's lake rule, which drains only to the ocean, pools the carved valleys; the owner's choice: route D4 only to the ocean-connected sea, or fill or breach such hollows before CB-8 (`causal-belts-cb8-rust-2026-12-20/README.md` section 12); (e) the verifier's V1 (D1's ground `>=` as `>` the sea) still survives, untested at the boundary.
+
+## 2026-12-20 (Four stale probes: `_declutter` B1 and X6, `_labelroles`, `_fanring` M 20)
+
+- **Edge-name slide follow-up (4) and the `_fanring` M 20 row.** Fixed in the probes only (STATUS "Stale probes fixed"). The text as it stood:
+  **(4) stale probes, pre-existing:** `_declutter` B1 (`VIEW_MAX` from fewer landmarks) and X6 (compares `_landmark_pin_r` with `_landmark_radius` after the 2026-12-08 pin law), `_labelroles` 6 (dashed rows replaced by LM-3's Case control). Small, Sonnet.
+  **`_fanring` M 20 red on the verifier's tree for the old and the new probe alike** (left from the row "Found by the probe finger-pair fix"; its items 1 to 4 are done 2026-12-20, STATUS "Raw line breaks in string literals"; not caused by that commit, not yet isolated). Small, Sonnet.

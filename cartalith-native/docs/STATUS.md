@@ -4249,6 +4249,22 @@ The two `OUTSTANDING_WORK.md` rows of probe failures red on `main`, run windowed
   re-derived from the theme (font, icon, separator, `v_separation`), checked against the frame, not read from the engine.
   Verified on the rebased tree: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines, 10 259 passed, 0 failed, 218 ignored; the `.gd` files touched parse clean (`--check-only`, `shell/app.gd` included).
 
+### Stale probes fixed (2026-12-20)
+
+Four probe reds the verifier of 2026-12-20 judged stale, each confirmed and fixed in the probe (no app script changed), run windowed on
+desktop and phone (`--vp 1080x2340 --force-touch --density 2.8125`), all green after. `_declutter_probe` B1's window bar is now a fraction of
+the candidate places in view (`VIEW_FRACTION_MAX` 0.6, a labelled judgement; seed 1200 reads 0.29 desktop and 0.41 phone) and no longer a count
+that went stale as the world grew; X6 holds an export landmark head to the screen's pin law with LITERALS (`units * rect_w / 1400`, floor 9 px x
+gain x (1 + 0.12 rank)) over 60 landmarks, all of which reach the floored branch at 2048 px. `_labelroles_probe` expects only Weight dashed and a
+"Font, colour and case: Label manager" pointer (case-insensitive: the phone upper-cases it), Font family and Case no longer dashed (LM-3).
+`_fanring_probe` M 20 did not reproduce here (green at six window sizes and both forms); the check was found vacuous: with `PinMarker.draw_stalk`
+switched off it stayed green on M 5 to 20, because a fan leaves no point on a stalk clear of the heads' dark outlines, which is also why two of
+its four points could turn on antialiasing. It now walks 31 fractions per stalk and needs three in four uncovered points inked, and a new leg S
+draws one `draw_stalk` on a blank canvas (ink at mid-stalk, none at lift 0), which is what pins the stalk. Mutants, each run alone, each red:
+`_landmark_pin_r` returning `_landmark_radius` (X6), `DECLUTTER_SPACING` 1.5 to 0.3 (B1 window 0.69 on the phone), the dashed Case row put back
+and the pointer button renamed and the Weight row renamed (`_labelroles`), `draw_stalk` switched off (leg S only). Two judgements: the 0.6 bar and
+the 3/4 ink bar. The overlay-level stalk call (`map_overlay.gd`'s leader pass) is still not pinned by any pixel check; leg S covers the primitive only.
+
 ### Probes red on main, diagnosed (2026-12-06)
 
 The two `OUTSTANDING_WORK.md` rows ("Probes red before `c2728c07`", the `_declutter_probe` row) and the list `60788c1d` called
