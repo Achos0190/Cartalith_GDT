@@ -1,0 +1,27 @@
+{"name": "zagros", "reading": "own", "ratio": null, "n": 1, "along_km": [171], "front_km": 575, "spread": null}
+{"name": "zagros", "reading": "station", "ratio": null, "n": 1, "along_km": [171], "front_km": 575, "spread": null}
+{"name": "zagros", "reading": "station_front", "ratio": null, "n": 2, "along_km": [171, 510], "front_km": 575, "spread": 0.59}
+{"name": "valley_ridge", "reading": "own", "ratio": null, "n": 1, "along_km": [134], "front_km": 599, "spread": null}
+{"name": "valley_ridge", "reading": "station", "ratio": null, "n": 1, "along_km": [134], "front_km": 599, "spread": null}
+{"name": "valley_ridge", "reading": "station_front", "ratio": null, "n": 1, "along_km": [134], "front_km": 599, "spread": null}
+{"name": "himalaya", "reading": "own", "ratio": 0.54, "n": 3, "along_km": [112, 450, 731], "front_km": 835, "spread": 0.74}
+{"name": "himalaya", "reading": "station", "ratio": 0.54, "n": 3, "along_km": [112, 450, 731], "front_km": 835, "spread": 0.74}
+{"name": "himalaya", "reading": "station_front", "ratio": 0.54, "n": 3, "along_km": [112, 450, 731], "front_km": 835, "spread": 0.74}
+{"name": "alps_south", "reading": "own", "ratio": 0.78, "n": 4, "along_km": [156, 230, 300, 394], "front_km": 604, "spread": 0.39}
+{"name": "alps_south", "reading": "station", "ratio": 0.85, "n": 4, "along_km": [156, 230, 300, 394], "front_km": 604, "spread": 0.39}
+{"name": "alps_south", "reading": "station_front", "ratio": 0.74, "n": 5, "along_km": [0, 156, 230, 300, 394], "front_km": 604, "spread": 0.65}
+{"name": "andes_bolivia", "reading": "own", "ratio": null, "n": 2, "along_km": [261, 457], "front_km": 480, "spread": 0.41}
+{"name": "andes_bolivia", "reading": "station", "ratio": null, "n": 2, "along_km": [261, 457], "front_km": 480, "spread": 0.41}
+{"name": "andes_bolivia", "reading": "station_front", "ratio": null, "n": 2, "along_km": [261, 457], "front_km": 480, "spread": 0.41}
+{"name": "rockies_canada", "reading": "own", "ratio": null, "n": 1, "along_km": [108], "front_km": 570, "spread": null}
+{"name": "rockies_canada", "reading": "station", "ratio": null, "n": 1, "along_km": [108], "front_km": 570, "spread": null}
+{"name": "rockies_canada", "reading": "station_front", "ratio": null, "n": 1, "along_km": [108], "front_km": 570, "spread": null}
+{"name": "peru_pacific", "reading": "own", "ratio": 1.71, "n": 13, "along_km": [27, 27, 207, 207, 340, 404, 418, 540, 591, 616, 680, 813, 843], "front_km": 830, "spread": 0.98}
+{"name": "peru_pacific", "reading": "station", "ratio": 1.67, "n": 14, "along_km": [27, 27, 27, 207, 207, 340, 404, 418, 540, 591, 616, 680, 813, 843], "front_km": 830, "spread": 0.98}
+{"name": "peru_pacific", "reading": "station_front", "ratio": 1.67, "n": 14, "along_km": [27, 27, 27, 207, 207, 340, 404, 418, 540, 591, 616, 680, 813, 843], "front_km": 830, "spread": 0.98}
+{"name": "sierra_west", "reading": "own", "ratio": 1.86, "n": 10, "along_km": [103, 150, 319, 319, 391, 431, 447, 665, 665, 699], "front_km": 701, "spread": 0.85}
+{"name": "sierra_west", "reading": "station", "ratio": 1.84, "n": 10, "along_km": [103, 150, 319, 319, 391, 431, 447, 665, 665, 699], "front_km": 701, "spread": 0.85}
+{"name": "sierra_west", "reading": "station_front", "ratio": 1.84, "n": 10, "along_km": [103, 150, 319, 319, 391, 431, 447, 665, 665, 699], "front_km": 701, "spread": 0.85}
+{"name": "chile_central", "reading": "own", "ratio": 1.45, "n": 11, "along_km": [164, 229, 383, 418, 418, 447, 470, 587, 721, 776, 858], "front_km": 854, "spread": 0.81}
+{"name": "chile_central", "reading": "station", "ratio": 1.67, "n": 12, "along_km": [164, 229, 383, 418, 418, 447, 470, 587, 667, 721, 776, 858], "front_km": 854, "spread": 0.81}
+{"name": "chile_central", "reading": "station_front", "ratio": 1.67, "n": 12, "along_km": [164, 229, 383, 418, 418, 447, 470, 587, 667, 721, 776, 858], "front_km": 854, "spread": 0.81}

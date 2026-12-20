@@ -362,3 +362,17 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   the envelope joins, and stage 5 adds its fill and folds afterwards, in metres, so `protect` `None` has nothing of stage 5's to
   protect. From Owner questions: "**Next, in `belt.rs`:** **CB-6's Rust** (Opus xhigh) from §11.10 round 4." From Overnight
   2026-12-15: "the washboard ridges on low plains stay in CB-6;".
+
+## 2026-12-20 (CB-8's cell size; the stale ridge lengths)
+
+- **CB-8's grid dependence** (the mountain row's "Left for CB-8"; Ruling LA (f) put it first). Done in Python
+  (`cartalith-native/docs/evidence/causal-belts-cb8-cells-2026-12-20/README.md`; STATUS "CB-8's erosion made independent of
+  cell size"): drainage area on a fixed 1.5625 km network grid cuts 0.99-1.015 as deep at half the cell size on four real
+  worlds; the choice between `net` and `net+smooth` and the detail pass below 1.5625 km are the owner's (owner questions).
+  The text as it stood: "a router that spreads flow on hillslopes, measured with `cells.py` (no erosion tried is
+  grid-independent: at half the cell size it cuts 0.55-0.75 as deep);".
+- **The stale ridge lengths** (CB-6 Rust follow-ups). Done: the study's section 11.10 row 5 and its B3 row, and STATUS's
+  "CB-6's fold shapes, round 4", now say the 18.9 / 58.3 km were read on the faulty, undrained prototype and give the
+  drained 18.4 / 69.4 km and the tip-to-tip 20.4 / 72.3 km (`causal-belts-cb6-rust-2026-12-20/README.md` section 2); the
+  dated round 4 README is left as it was. The text as it stood: "the study's and round 4 README's ridge-length figures
+  (18.9/58.3 km) were read on the buggy, undrained prototype: drained 18.4/69.4 km, 20.4/72.3 km with the bug fixed."

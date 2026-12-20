@@ -1825,6 +1825,9 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - **The contour look: the strike turned by smooth noise (15 degrees, 30 km lattice) and axes that turn toward it over 40 km.**
     The fan of folds turning in step is broken, and the whalebacks run oblique and varied. Ridge length at the 90th percentile
     falls from 69.6 to 58.3 km (the Zagros: 61). Round 3's dashed seam and S-swirl both came from `lic`, which was not kept.
+    **Stale (corrected 2026-12-20):** both lengths were read on the prototype whose fold numbering ran backwards, on
+    surfaces not drained. Drained, on today's dumps, round 4 reads 18.4 / 69.4 km at p50 / p90 as committed and
+    20.4 / 72.3 km numbered tip to tip (`causal-belts-cb6-rust-2026-12-20/README.md` section 2).
 - **CB-8 in Python, 2026-12-20: no erosion passes every bare flank yet; no build specification; O11 is owed. Python only,
   no Rust changed.** `cartalith-native/docs/evidence/causal-belts-cb8-erosion-2026-12-20/` (`cb8.py`, `cells.py`, README);
   the study's sections 11.7 (CB-8 row), 11.8 (rock row), 11.9 (O11) and 11.10 ("CB-8 in Python"). Tuned on eight worlds at
@@ -1836,7 +1839,8 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     (1 600 km 71077345 `1+`, 0.91 to 2.41). Every bare flank narrower than 117 km passes. The real bare flanks that read
     are 97-107 km wide, and every real flank wider than that is folded. Stream power without uplift combs.
   - **No erosion tried is grid-independent, the stand-in included:** at half the cell size the cut is 0.55-0.75 as deep. The
-    cause is the D8 router on slopes where the flow has not gathered, not area counted in cells as round 4 said.
+    cause is the D8 router on slopes where the flow has not gathered, not area counted in cells as round 4 said. (Half of
+    it: channels one cell wide are the other half, and a fixed network grid cures both; entry below, 2026-12-20.)
   - **Round 4's CB-R2 readings were taken on surfaces with internal pits** (2-55 % of a belt uncounted). Drained, its
     folded verdict holds. Some bare readings move a long way: 1 600 km 12345 `0+` bare reads 0.66 and 0.90, not 1.60 and 3.28.
   - **Rock-aware erosion does something** (section 11.8's early check, 3 200 km 4242, a stand-in rock map that follows the
@@ -1875,6 +1879,34 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     coherence at 0.68-0.77.
   - `K t` 4 at 800 km brings 800 km sheet coherence into span (0.75 to 0.42): CB-8's grid dependence.
   - **The frames' straight ruled river strokes are the frames' D8 over planar ground**, not valleys in the surface.
+- **CB-8's erosion made independent of cell size, column 4 re-read with it, in Python, 2026-12-20 (Ruling LA (e) and (f)):
+  the cut depth is fixed; 1 600 km 71077345 `1+` and 3 200 km 12345 `2+` are not. No build specification for CB-8;
+  the thrust sheets' specification is drafted. Python only, no Rust changed.**
+  `cartalith-native/docs/evidence/causal-belts-cb8-cells-2026-12-20/` (`cellsize.py`, `col4.py`, `spread.py`, `seas.py`,
+  README, `results/tables.md`); new options in `causal-belts-cb8-erosion-2026-12-20/cb8.py` (`lam`, `vf`, `net`, `smooth`,
+  `share`; absent, the old path is unchanged); the study's sections 11.9 (O11, with the ruling) and 11.10 ("CB-8's cell
+  size", "Thrust sheets on wide bare flanks: the build specification"). CB-R2 is read under Ruling LA (f): 1.86 binds on 6
+  or more outlets, 3-5 by eye.
+  - **The cause has two parts:** a D8 cell drains a strip one cell wide where the flow has not gathered, and a channel is
+    one cell wide where it has. A floor on the area fixes only the first (a plane reads 1.005 and 0.97, a noisy flank
+    0.70). A channel-initiation threshold does not fix it.
+  - **The fix:** drainage area found on a fixed 1.5625 km network grid (`net`, the identity at 3 200 km), each fine cell
+    taking its block's. At half the cell size it cuts 0.99-1.015 as deep on four real worlds (the candidate 0.50-0.58),
+    coherence within 0.06. `net+smooth` (the area interpolated between blocks) reads 0.92-1.04 and is named the round's
+    erosion, on the tuning worlds and the frames.
+  - **Column 4 with it** (sheets numbered tip to tip): `1+` falls from 2.26-2.41 on 6 outlets to 1.96-2.05 on 5 (`smooth`;
+    judged by eye under Ruling LA (f)) or 2.20-2.32 on 6 (`net`). Its outlets stay on one bay (spread 0.07-0.08).
+    12345 `2+` is unchanged (2.46 on 12). Held out at 800 and 1 600 km, `smooth` fails no binding reading, `net` five.
+    800 km coherence comes into span (sheets 0.43-0.74 to 0.29-0.41). B13a and B13b are 0.
+  - **`pre`, re-tested after the fix:** 0.75 no longer fixes `1+` (1.34-2.40) and takes two flanks over; 0.25 takes one
+    over and fixes nothing.
+  - **The sheets' forelimb (0.35)** changes no binding verdict. **Real outlet spread** by our reader: 0.65-0.98 on the
+    flanks that read.
+  - **The cost:** at 800 and 1 600 km the erosion draws the 3 200 km map's network (no channel under 1.5625 km; block
+    steps under `net`, straight trunk trenches under `smooth`, frames opened). Erosion detail below that needs another
+    pass: the owner's.
+  - **Mutants:** the block area counted in fine cells is killed by the depth bar (0.38, 0.47); `smooth` made nearest
+    survives it (it is `net`), so `smooth` is judged on the frames.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moved into CB-6, which is built with its folds (entry below); the thrust sheets wait on O11. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 

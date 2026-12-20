@@ -34,7 +34,17 @@ from, unit normal on a lattice `rk` km wide, hashed from the world seed; 0 off),
 syncline fill stand from the start and only the envelope rises; 0: everything rises), `mfd` (added 2026-12-20 by the
 thrust-sheet round: the area spread to every lower neighbour with this slope exponent, `_area_mfd`; 0 or absent: D8, as
 every reading in this folder), `pre` (added the same day: this share of what rises stands from the start, so the first
-rivers follow the belt's fall, not the belt-free ground's; 0 or absent: none). An erosion `none` only drains.
+rivers follow the belt's fall, not the belt-free ground's; 0 or absent: none), `lam` (added 2026-12-20 by the cell-size
+round, `../causal-belts-cb8-cells-2026-12-20/`: no cell drains less than a strip `lam` km wide along its longest flow
+path, `max(A, lam x l)` with `l` from `_flowlen`, so a slope where the flow has not gathered erodes the same at every
+cell size not coarser than `lam`; 0 or absent: the plain area, as every reading in this folder). The same round added
+`vf` (a valley floor: each cell takes the largest area within a disk `vf` km across, `floor_disk`), `net` (the area found
+on a grid of `net` km cells anchored to the map's cell 0, every cell taking its block's, `net_area`: the network is the
+same at every cell size not coarser than `net`, and at a cell of `net` km it is the identity), `smooth` (with `net`:
+`A^m` interpolated between block centres, so no block edge shows as a step) and `share` (with `net`: the block's area
+shared out by the cells' own, `share_area`). Its README keeps `net=1.5625+smooth=1` and reports `net`; `lam`, `vf` and
+`share` were rejected there. 0 or absent: none of them, as every reading in this folder. An erosion `none` only
+drains.
 
 Must never: read a river the engine drew; move a cell outside the belt (the stand-in's pins: `E` at most 10 m, the sea,
 the map's edge); move CB-R2's reader or its limit (1.86, Ruling KX); be read as engine code. Nothing here is engine code.
@@ -205,6 +215,75 @@ def _area_mfd(h, rec, free, cell_km2, gh, gw, p):
 
 
 @njit(cache=True)
+def _flowlen(order, rec, free, c, gw):
+    """The longest flow path, in km, from the divide to each free cell's downstream edge along `rec`, upstream cells
+    first: a cell nothing drains into has its own length `c`; a receiver takes the longest of its donors' paths plus the
+    step to it (`c`, or `c sqrt 2` on a diagonal). On a plane where the flow has not gathered, the k-th cell of a strip
+    has area k c^2 and path k c, so `area / path` is the strip's width, the cell size. Added 2026-12-20 for `lam` (the
+    cell-size round); never used without it. Must never move a height."""
+    r2 = math.sqrt(2.0)
+    ln = np.where(free, c, 0.0)
+    for q in range(len(order) - 1, -1, -1):
+        i = order[q]
+        r = rec[i]
+        if r >= 0 and free[r]:
+            step = c if (i // gw == r // gw or i % gw == r % gw) else c * r2
+            if ln[i] + step > ln[r]:
+                ln[r] = ln[i] + step
+    return ln
+
+
+def net_area(h, fr, gh, gw, y0, x0, k, c, m=0.5, smooth=False):
+    """`net`'s area: the drained area in km2 found on a grid `k` times coarser (`k c` km cells), each block the mean of
+    its cells and free where most of its cells are, blocks anchored to the map's own cell 0 (`y0`, `x0` the window's
+    corner), routed and summed as on the map itself (`_route`, `_area`); every cell takes its block's area. `smooth`
+    (`+smooth=1`): each cell takes `A^m` interpolated bilinearly between block centres instead, so no block edge shows
+    as a step in the cut (blocks off the belt first take their nearest free block's value, so a river's last block is
+    not averaged with ground that has no area). Added 2026-12-20 (the cell-size round, `+net=<km>`); never used without
+    it. Must never move a height."""
+    py, px = y0 % k, x0 % k
+    H = np.pad(h.reshape(gh, gw), ((py, (-(gh + py)) % k), (px, (-(gw + px)) % k)), mode="edge")
+    F = np.pad(fr.reshape(gh, gw).astype(float), ((py, (-(gh + py)) % k), (px, (-(gw + px)) % k)), mode="constant")
+    bh, bw = H.shape[0] // k, H.shape[1] // k
+    Hb = H.reshape(bh, k, bw, k).mean((1, 3)).ravel()
+    Fb = F.reshape(bh, k, bw, k).mean((1, 3)).ravel() > 0.5
+    order, rec = _route(Hb, Fb, bh, bw)
+    ab = _area(order, rec, Fb, (k * c) ** 2).reshape(bh, bw)
+    if not smooth:
+        return np.repeat(np.repeat(ab, k, 0), k, 1)[py:py + gh, px:px + gw].ravel()
+    fb = Fb.reshape(bh, bw)
+    if (~fb).any() and fb.any():
+        _, (iy, ix) = ndi.distance_transform_edt(~fb, return_indices=True)
+        ab = ab[iy, ix]
+    am = ndi.zoom(ab ** m, k, order=1, mode="nearest", grid_mode=True)
+    return (np.maximum(am, 0.0) ** (1.0 / m))[py:py + gh, px:px + gw].ravel()
+
+
+def share_area(a, ab, gh, gw, y0, x0, k, m):
+    """`share`: each cell's area for the stream-power law is its block's (`net_area`, `ab`) shared out by the cell's own
+    area on the map's grid (`a`) so that the block's mean of `A^m`, which sets how fast it erodes, stays the block's:
+    `A_i^m = A_block^m a_i^m / mean(a^m over the block)`. The network grid decides how much a block erodes; the map's own
+    routing decides where in it. Added 2026-12-20 (the cell-size round, `+share=1`); never used without `net`."""
+    py, px = y0 % k, x0 % k
+    am = np.pad(a.reshape(gh, gw) ** m, ((py, (-(gh + py)) % k), (px, (-(gw + px)) % k)), mode="edge")
+    bh, bw = am.shape[0] // k, am.shape[1] // k
+    mean = am.reshape(bh, k, bw, k).mean((1, 3))
+    mean = np.repeat(np.repeat(mean, k, 0), k, 1)[py:py + gh, px:px + gw].ravel()
+    return (ab ** m * a ** m / np.maximum(mean, 1e-12)) ** (1.0 / m)
+
+
+def floor_disk(vf, c):
+    """`vf`'s footprint: the cells of a disk `vf` km across, `round(vf / c)` cells across (one cell where `vf` is the cell
+    size or less, so the option does nothing there). Every cell in it takes the largest area found in it, so a river
+    lowers a valley floor `vf` km wide on any cell size, the same volume per km of river. An even width sits half a cell
+    off centre (scipy's origin), which moves a floor, not its width. Added 2026-12-20 (the cell-size round, `+vf=<km>`);
+    never used without it."""
+    n = max(1, int(round(vf / c)))
+    k = np.arange(n) - (n - 1) / 2.0
+    return k[:, None] ** 2 + k[None, :] ** 2 <= (n / 2.0) ** 2
+
+
+@njit(cache=True)
 def _incise(h, order, rec, a, kdt, m, c, gw, kap, ac):
     """One implicit stream-power step (Braun and Willett 2013, n = 1), downstream first: `K dt kappa A^m / L`, area in km2
     and the step to the receiver in km. Under the channel head area `ac` no stream power acts."""
@@ -355,6 +434,15 @@ def run_erosion(w, S, spec, kap=None, bare=None):
             h = h + U * np.maximum(0.0, (t + dt) - np.maximum(t, t0))   # the share of this step after the cell's onset
         order, rec = _route(h, fr, gh, gw)
         a = _area_mfd(h, rec, fr, c * c, gh, gw, p["mfd"]) if p.get("mfd", 0) > 0 else _area(order, rec, fr, c * c)
+        if p.get("lam", 0) > 0:   # the cell-size round: a strip at least `lam` km wide (`_flowlen`)
+            a = np.maximum(a, p["lam"] * _flowlen(order, rec, fr, c, gw))
+        if p.get("vf", 0) > 0:    # the cell-size round: a valley floor `vf` km wide (`floor_disk`)
+            a = ndi.maximum_filter(a.reshape(gh, gw), footprint=floor_disk(p["vf"], c), mode="nearest").ravel()
+        if p.get("net", 0) > 0 and int(round(p["net"] / c)) > 1:   # the cell-size round: the network on `net` km cells
+            ab = net_area(h, fr, gh, gw, y0, x0, int(round(p["net"] / c)), c, p["m"], p.get("smooth", 0) > 0)
+            if p.get("share", 0) > 0:   # the block's erosion spread over its cells by their own area (`share`)
+                ab = share_area(a, ab, gh, gw, y0, x0, int(round(p["net"] / c)), p["m"])
+            a = ab
         h = _incise(h, order, rec, a, p["K"] * dt, p["m"], c, gw, kp, p["ac"])
         if p["D"] > 0:
             for _ in range(sub_steps):
