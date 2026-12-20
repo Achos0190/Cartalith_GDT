@@ -33,6 +33,8 @@
 use crate::btype;
 use cartalith_noise::{fbm, pfbm};
 
+pub mod beds;
+
 /// The number of rock types (Ruling BJ: 11).
 pub const ROCK_COUNT: usize = 11;
 
@@ -799,6 +801,19 @@ pub struct BeltRock<'a> {
     /// over the member floor the valley (shale), the Valley-and-Ridge effect by construction (study section 10.5).
     /// Empty when the folds are off, and then every fold belt cell is capped as LB-4 drew it.
     pub fold: &'a [f32],
+    /// **CB-7** (`tect.belt_rock`; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11): stage 6's beds and the cut CB-8 made
+    /// (metres per cell; empty: none, which is stage 6 itself). With it: the intersect ground takes the bed at its
+    /// depth plus the cut (G-R5, G-R8, G-R12), the patch, cap and carbonate latitude are read at the warped point
+    /// (G-R10 (a)), the cap is [`crate::foreland::MEMBER_K`] times as deep (G-R9), a collision core's gneiss edge bows
+    /// (G-R11 (a)) and the band's cover is schist (G-R11 (b)). `None`: LB-4 exactly as before.
+    pub cb7: Option<Cb7Rock<'a>>,
+}
+
+/// CB-7's part of [`BeltRock`].
+#[derive(Clone, Copy)]
+pub struct Cb7Rock<'a> {
+    pub beds: &'a beds::BeltBeds,
+    pub cut_m: &'a [f32],
 }
 
 /// §2.4's derivation: labelled boundary distance, basement, sedimentary
@@ -824,6 +839,24 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
         painted: None,
     };
 
+    // CB-7: the depths stage 7 left on the intersect ground (G-R8), read with their 3 x 3 (G-R12).
+    let cb7 = inp.belt.as_ref().and_then(|b| b.cb7);
+    let dep7 = cb7.map(|c| c.beds.depth_after(c.cut_m));
+    // CB-7's warp for a cell's rock lookups (G-R10 (a)): the planet km it reads at, and the row whose latitude it takes
+    // (the moved row, clamped to the map). Without CB-7, the cell's own.
+    let look = |x: usize, y: usize, frame: &crate::planet_window::PlanetFrame| -> ((f64, f64), usize) {
+        let (xk, yk) = frame.km(x, y);
+        match cb7 {
+            Some(_) => {
+                let (wx, wy) = crate::foreland::warp_km(xk, yk, inp.seed);
+                let row = (y as f64 + wy / frame.cell_km).round().clamp(0.0, (gh - 1) as f64) as usize;
+                ((xk + wx, yk + wy), row)
+            }
+            None => ((xk, yk), y),
+        }
+    };
+    let member_k = if cb7.is_some() { crate::foreland::MEMBER_K } else { 1.0 };
+
     for i in 0..n {
         let (x, y) = (i % gw, i / gw);
         let surface = inp.field[i] as f64;
@@ -840,8 +873,14 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
         // LB-4: on a world whose belts were drawn, the cell's belt zone (`NONE` past every belt, and everywhere
         // without one).
         let bz = inp.belt.as_ref().map_or(crate::belt::zone::NONE, |b| b.zone[i]);
+        // CB-7's intersect ground (G-R5): the bed at stage 6's depth plus the cut, never step 3's cover over it.
+        let on7 = cb7.is_some_and(|c| c.beds.on(i));
         if oceanic {
             top = Rock::OceanicBasalt;
+        } else if let (Some(c), Some(dep)) = (cb7.filter(|_| on7), dep7.as_ref()) {
+            let (t, s) = c.beds.pair_at(i, dep);
+            top = t;
+            sub = s.map(|(r, km)| (r, surface - m(km * 1000.0)));
         } else if let Some(b) = inp.belt.as_ref().filter(|_| belt_rock_zone(bz, near_type)) {
             // LB-4 (owner Ruling KE LD5): the belt's own zones, in km. A collision's core is gneiss along its axis
             // and schist to its edges; the fold belt, the internal zone and the retro wedge are the foreland
@@ -850,11 +889,21 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
             // cover (study section 10.1), and GF-1's cell-width band put gneiss and schist across all of them.
             use crate::belt::zone;
             if bz == zone::CORE {
-                top = if d * b.frame.cell_km < GNEISS_HALF_KM { Rock::Gneiss } else { Rock::Schist };
+                // CB-7's G-R11 (a): the gneiss edge bows, 10-30 km from the margin.
+                let reach = if cb7.is_some() {
+                    let (xk, yk) = b.frame.km(x, y);
+                    beds::gneiss_reach_km(xk, yk, inp.seed)
+                } else {
+                    GNEISS_HALF_KM
+                };
+                top = if d * b.frame.cell_km < reach { Rock::Gneiss } else { Rock::Schist };
+            } else if cb7.is_some_and(|c| c.beds.band[i]) {
+                // CB-7's G-R11 (b): the band's cover is schist at every depth.
+                top = Rock::Schist;
             } else {
-                let (xk, yk) = b.frame.km(x, y);
+                let ((xk, yk), _) = look(x, y, &b.frame);
                 let c = crate::foreland::column_at(xk, yk, inp.seed);
-                let t_c = c.competent_km * 1000.0;
+                let t_c = c.competent_km * member_k * 1000.0;
                 let cap = if c.carbonate { Rock::Limestone } else { Rock::Sandstone };
                 if bz != zone::FORELAND_BASIN && b.fold.get(i).is_some_and(|&f| f < 0.0) {
                     // LB-3: a syncline (or a plunged-out train) holds the weak beds over the member: the valley is
@@ -887,7 +936,7 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
         // Step 3: sedimentary cover in structural lows away from margins. LB-4: where a belt was drawn, a collision
         // margin's clearance is the belt's own (a cell outside a collision core may hold cover), not `W_OROGEN` cells.
         let clear = if inp.belt.is_some() && near_type == btype::COLLISION { bz != crate::belt::zone::CORE } else { d > W_OROGEN * br };
-        if !oceanic && sub.is_none() && clear {
+        if !oceanic && sub.is_none() && clear && !on7 {
             let depression = smooth[i] as f64 - surface;
             if depression > low_th {
                 let facies = if inp.world {
@@ -897,7 +946,9 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
                 };
                 let cover = COVER_PER_DEPTH * depression * facies;
                 if cover >= cover_min {
-                    let lat = inp.row_lat_deg.get(y).copied().unwrap_or(90.0);
+                    // CB-7's G-R10 (a): the latitude of the moved row.
+                    let row = inp.belt.as_ref().map_or(y, |b| look(x, y, &b.frame).1);
+                    let lat = inp.row_lat_deg.get(row).copied().unwrap_or(90.0);
                     top = if lat.abs() < CARBONATE_LAT_DEG { Rock::Limestone } else { Rock::Sandstone };
                     sub = Some((Rock::Shale, surface - CAP_FRACTION * cover));
                 }
@@ -1277,7 +1328,7 @@ mod tests {
             volcano: None,
             row_lat_deg: &vec![lat; gh],
             blur_r: 2.0,
-            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 }, fold }),
+            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 }, fold, cb7: None }),
         })
     }
 

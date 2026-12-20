@@ -63,16 +63,24 @@ struct Piece {
     normal: Vec<[f64; 2]>,
 }
 
-/// **S3's sheet ground** per cell (S1 and S2 on the way). `sea` is stage 3's sea. Every cell off a flank, or with no
-/// margin piece on the map, is `false`.
-pub(super) fn sheet_ground(inp: &StructureInputs, sea: &[bool]) -> Vec<bool> {
+/// **S3's sheet ground** per cell (S1 and S2 on the way), and with CB-7's trench sediment `r` (G-R6, per cell, NaN
+/// where the map has no subduction margin; `None` with CB-7 off) the prism ground. `sea` is stage 3's sea. Every cell
+/// off a flank, or with no margin piece on the map, is `false`.
+///
+/// **G-R6** (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11; Ruling LA (v)): a forearc (zone 7) cell is kept, on the
+/// sheet ground and as the prism, only on the outer `PRISM_SHARE x r` of its flank (`|rel| >= (1 - PRISM_SHARE r) wfd`,
+/// and `r > 0`, so an erosive margin keeps a bare crystalline forearc); the prism is the forearc's part of S3's ground
+/// with no width floor and no inner share (the prototype's `prism_ground_sed`: `sheets.ground` at W0 0 and inner 0).
+/// The second vector is empty when `r` is `None`, and the first is then S3's ground bit for bit.
+pub(super) fn sheet_ground(inp: &StructureInputs, sea: &[bool], r: Option<&[f64]>) -> (Vec<bool>, Vec<bool>) {
     let (gw, gh, c) = (inp.gw, inp.gh, inp.frame.cell_km);
     let n = gw * gh;
     let mut out = vec![false; n];
+    let mut prism = if r.is_some() { vec![false; n] } else { Vec::new() };
     let pieces = pieces(inp);
     let belt: Vec<usize> = (0..n).filter(|&i| f64::from(inp.env_m[i]) > FLANK_E_MIN_M && !sea[i]).collect();
     if pieces.is_empty() || belt.is_empty() {
-        return out;
+        return (out, prism);
     }
     // S1: each belt cell's nearest margin cell, its piece, arc length `s` and offset `d` across the normal (km).
     let flat: Vec<(u32, u32)> =
@@ -165,14 +173,19 @@ pub(super) fn sheet_ground(inp: &StructureInputs, sea: &[bool]) -> Vec<bool> {
         }
         let (built, all) = tally[at[v].0 as usize][usize::from(rel[v] < 0.0)];
         let bare = (built as f64) < BARE_SHARE * all as f64;
-        out[i] = bare
-            && w >= SHEET_W0_KM
-            && rel[v].abs() >= SHEET_INNER * w
-            && f64::from(inp.env_m[i]) > E_TOE_M
-            && !sea[i]
-            && !ridge(inp.zone[i]);
+        let base = bare && f64::from(inp.env_m[i]) > E_TOE_M && !sea[i] && !ridge(inp.zone[i]);
+        out[i] = base && w >= SHEET_W0_KM && rel[v].abs() >= SHEET_INNER * w;
+        if let Some(r) = r {
+            if inp.zone[i] == crate::belt::zone::FOREARC {
+                // G-R6: NaN (no subduction margin on the map) reads as no sediment, as the prototype's `nan_to_num`.
+                let rr = if r[i].is_nan() { 0.0 } else { r[i] };
+                let outer = rr > 0.0 && rel[v].abs() >= (1.0 - crate::geology::beds::PRISM_SHARE * rr) * w;
+                out[i] &= outer;
+                prism[i] = base && outer;
+            }
+        }
     }
-    out
+    (out, prism)
 }
 
 /// S1's margin pieces: the 8-connected pieces (no wrap) of collision and ocean-continent cells with at least
@@ -514,6 +527,7 @@ mod tests {
             boundary_type: bt,
             folds: true,
             sheets: true,
+            rock: false,
         };
         assert!(pieces(&inp(&seven)).is_empty(), "seven cells carry no flank");
         assert_eq!(pieces(&inp(&eight)).len(), 1, "eight do");

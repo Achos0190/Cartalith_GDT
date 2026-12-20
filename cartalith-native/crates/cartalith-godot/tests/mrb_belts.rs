@@ -20,7 +20,8 @@
 //!   CB-3b's: `+nil` turns Ruling IL's keep share off, `+ma` keeps the map's own unit anchor under the causal switch
 //!   (`c0+ma+nil`; `causal-belts-cb3b-2026-12-15/README.md` section 2); CB-6's `+nf` turns `tect.belt_folds` off; and
 //!   `+sh` turns the thrust sheets on wide bare flanks on (`tect.belt_sheets`, step 5b; read only under `c0` with the
-//!   folds on: `c0+sh`).
+//!   folds on: `c0+sh`); and CB-7's `+rk` turns the rock types on (`tect.belt_rock`, study section 11.11; read only
+//!   under `c0` with the folds on: `c0+sh+rk`, whose rock-blind arm is `c0+sh`).
 //!
 //! (A `b2` arm, the v2.36 thrust-sheet belt `tect.thrust_sheet_belt`, was measured here until the owner had MRB-2
 //! removed, Ruling KC D3, 2026-12-13; its numbers stay in the two evidence folders.)
@@ -141,6 +142,9 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
             // on wide bare flanks (`tect.belt_sheets`, off in both defaults). The engine reads it only under `c0`'s
             // causal switch with the folds on.
             "sh" => p.tect.belt_sheets = true,
+            // CB-7 (study section 11.11): the rock types (`tect.belt_rock`, off in both defaults); read only under `c0`
+            // with the folds on.
+            "rk" => p.tect.belt_rock = true,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }
@@ -499,7 +503,7 @@ fn measure_multi_ridge_belts() {
                     // CB-2's bars: the envelope `E` in metres as the engine joined it (`cartalith_engine::belt_envelope`;
                     // absent without the causal switch or where no belt was drawn), and each margin as drawn (bar CB-C2
                     // (a): convergence against crest; bar CB-C4 (b): the summit and `L_s` per pair).
-                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front, arc, structure, rise, .. }) = cartalith_engine::belt_envelope(&p) {
+                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front, arc, structure, rise, beds, .. }) = cartalith_engine::belt_envelope(&p) {
                         std::fs::write(dir.join(format!("{stem}.env.f32")), f32s(&env)).expect("dump envelope");
                         // CB-5's second prototype (study section 11.8, "Harness dump"): the levelled ground `L`
                         // (`BeltEnvelope::ground`) as `<stem>.ground.f32`, and stage 3's surface `S3` exactly as the
@@ -591,7 +595,15 @@ fn measure_multi_ridge_belts() {
                                 // the median ratio printed and the averaged cut taken off stage 5 as `<stem>.s7h.f32`.
                                 if !rise.is_empty() {
                                     let sea0 = cartalith_terrain::apply_world_structure_sea_level(&structure.field, p.world_structure.continentality);
-                                    let (s7, ms) = cb8_run(&p, sea0, &structure.field, &env, &rise, &z, sf.cell_km, gw, gh);
+                                    // CB-7 (`+rk`): CB-8 reads the rock as the relief stage does (its sea's metres per unit), and
+                                    // not at all where `ROCK_C` is 0 (the relief stage's rule); the rock is dumped either way.
+                                    let mpu0 = p.peak_m / (1.0 - sea0);
+                                    let rock_read = beds.as_ref().and_then(|b| b.erosion(&z, mpu0));
+                                    let ero = rock_read.as_ref().filter(|_| cartalith_terrain::geology::beds::ROCK_C != 0.0);
+                                    let (s7, ms, cut) = cb8_run(&p, sea0, &structure.field, &env, &rise, &z, sf.cell_km, gw, gh, ero);
+                                    if let (Some(b), Some(e)) = (beds.as_ref(), rock_read.as_ref()) {
+                                        cb7_dumps(dir, &stem, b, e, &structure, &cut, &z, &env, gw, gh, &format!("{tag} s{seed} {arm}"));
+                                    }
                                     std::fs::write(dir.join(format!("{stem}.s7.f32")), f32s(&to_m(&s7))).expect("dump S7");
                                     // The rise in the dumps' metres (`<stem>.rise.f32`), and the relief stage's own sea
                                     // and metres per unit (`<stem>.cb8.json`: `sea0`, `mpu0`), so the Python erodes the same
@@ -606,7 +618,12 @@ fn measure_multi_ridge_belts() {
                                         let up = |a: &[f32]| upsample2(a, gw, gh);
                                         // The zones on the finer cells: each fine cell takes its map cell's zone (nearest).
                                         let z2: Vec<u8> = (0..4 * gw * gh).map(|j| z[(j / (2 * gw) / 2) * gw + (j % (2 * gw)) / 2]).collect();
-                                        let (fine, _) = cb8_run(&p, sea0, &up(&structure.field), &up(&env), &up(&rise), &z2, sf.cell_km / 2.0, 2 * gw, 2 * gh);
+                                        // With CB-7, the rock on the finer cells (`beds_up2`): each fine cell its map cell's stack and
+                                        // column, its depth bilinear over the ground.
+                                        let fine_beds = beds.as_ref().map(|b| beds_up2(b, gw, gh));
+                                        let fine_z = z2.clone();
+                                        let fine_ero = fine_beds.as_ref().filter(|_| ero.is_some()).and_then(|b| b.erosion(&fine_z, mpu0));
+                                        let (fine, _, _) = cb8_run(&p, sea0, &up(&structure.field), &up(&env), &up(&rise), &z2, sf.cell_km / 2.0, 2 * gw, 2 * gh, fine_ero.as_ref());
                                         let fine_in = up(&structure.field);
                                         let mut half = structure.field.clone();
                                         let (mut own, mut halved) = (Vec::new(), Vec::new());
@@ -854,15 +871,150 @@ fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(car
 /// stage 5, and `OrogenTuning::floor_m` over it; `zone` the drawn zones D12's fade reads), returning the eroded field and
 /// its wall time in ms. Measurement only.
 #[allow(clippy::too_many_arguments)]
-fn cb8_run(p: &WorldParams, sea: f64, field: &[f32], env: &[f32], rise: &[f32], zone: &[u8], cell_km: f64, gw: usize, gh: usize) -> (Vec<f32>, f64) {
+#[allow(clippy::too_many_arguments)] // measurement only: the relief stage's own inputs, named
+fn cb8_run(
+    p: &WorldParams,
+    sea: f64,
+    field: &[f32],
+    env: &[f32],
+    rise: &[f32],
+    zone: &[u8],
+    cell_km: f64,
+    gw: usize,
+    gh: usize,
+    rock: Option<&cartalith_terrain::geology::beds::Erosion>,
+) -> (Vec<f32>, f64, Vec<f32>) {
     let floor = sea + cartalith_terrain::geology::m_to_norm(cartalith_terrain::orogen::OrogenTuning::default().floor_m, sea, p.peak_m);
     let mut out = field.to_vec();
     let t = Instant::now();
-    cartalith_terrain::belt::dissect::dissect(
+    let cut = cartalith_terrain::belt::dissect::dissect(
         &mut out,
-        &cartalith_terrain::belt::dissect::DissectInputs { gw, gh, world: p.world, cell_km, env_m: env, zone, rise, sea, floor },
+        &cartalith_terrain::belt::dissect::DissectInputs { gw, gh, world: p.world, cell_km, env_m: env, zone, rise, sea, floor, rock },
     );
-    (out, t.elapsed().as_secs_f64() * 1e3)
+    (out, t.elapsed().as_secs_f64() * 1e3, cut)
+}
+
+/// **CB-7's dumps and the bars read in Rust** (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11), for a `+rk` arm under
+/// `MRB_STAGES`: the rock at stage 6 and after the harness's stage 7 (`<stem>.rk6.u8`, `.rk7.u8`, `geology::Rock`
+/// indexes), the intersect ground (`.ig.u8`), the schist band (`.band.u8`), the prism ground (`.prism.u8`), the lens
+/// share (`.lens.f32`), step 7's fill (`.fillm.f32`, m), stage 6's depth (`.dep.f32`, km, NaN off the ground) and CB-8's
+/// cut (`.cut.f32`, field units). Printed: G4 (crests on the member, syncline floors weak, at level 0 outside the band),
+/// G12 (syncline floors weak with the level), G5 (zone-2 land cover and gneiss at stages 6 and 7) and the prism's and
+/// band's cells. Measurement only.
+#[allow(clippy::too_many_arguments)]
+fn cb7_dumps(
+    dir: &std::path::Path,
+    stem: &str,
+    b: &cartalith_terrain::geology::beds::BeltBeds,
+    e: &cartalith_terrain::geology::beds::Erosion,
+    st: &cartalith_terrain::belt::structure::Structure,
+    cut: &[f32],
+    z: &[u8],
+    env: &[f32],
+    gw: usize,
+    gh: usize,
+    label: &str,
+) {
+    use cartalith_terrain::geology::Rock;
+    let n = gw * gh;
+    let f32s = |v: &[f32]| v.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+    let cutf: Vec<f64> = cut.iter().map(|&c| f64::from(c)).collect();
+    let rk6 = e.rock(&vec![0.0; n], &[]);
+    let rk7 = e.rock(&cutf, &[]);
+    std::fs::write(dir.join(format!("{stem}.rk6.u8")), &rk6).expect("dump rock 6");
+    std::fs::write(dir.join(format!("{stem}.rk7.u8")), &rk7).expect("dump rock 7");
+    let bytes = |v: &dyn Fn(usize) -> bool| (0..n).map(|i| u8::from(v(i))).collect::<Vec<u8>>();
+    std::fs::write(dir.join(format!("{stem}.ig.u8")), bytes(&|i| b.on(i))).expect("dump ground");
+    std::fs::write(dir.join(format!("{stem}.band.u8")), bytes(&|i| b.band[i])).expect("dump band");
+    std::fs::write(dir.join(format!("{stem}.prism.u8")), bytes(&|i| st.prism[i])).expect("dump prism");
+    std::fs::write(dir.join(format!("{stem}.lens.f32")), f32s(&st.lens_share)).expect("dump lens");
+    std::fs::write(dir.join(format!("{stem}.fillm.f32")), f32s(&st.fill_m)).expect("dump fill");
+    std::fs::write(dir.join(format!("{stem}.dep.f32")), f32s(&b.depth_km.iter().map(|&d| d as f32).collect::<Vec<f32>>())).expect("dump depth");
+    std::fs::write(dir.join(format!("{stem}.cut.f32")), f32s(cut)).expect("dump cut");
+    let member = |r: Rock| matches!(r, Rock::Limestone | Rock::Sandstone);
+    let rock = |v: u8| Rock::from_u8(v).expect("a rock");
+    // G4: at level 0 (`d` less `t0 x level`) and outside the band.
+    let d0: Vec<f64> = (0..n).map(|i| b.depth_km[i] - f64::from(b.level_km[i])).collect();
+    let (mut crest, mut crest_m, mut floor, mut floor_w, mut floor_l, mut floor_lw) = (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
+    for i in (0..n).filter(|&i| b.on(i) && !b.band[i]) {
+        if st.lens_share[i] >= 0.5 && st.fill_m[i] <= 1.0 {
+            crest += 1;
+            crest_m += usize::from(member(b.pair_at(i, &d0).0));
+        }
+        if st.fill_m[i] > 1.0 {
+            floor += 1;
+            floor_w += usize::from(b.pair_at(i, &d0).0 == Rock::Shale);
+            floor_l += 1;
+            floor_lw += usize::from(rock(rk6[i]) == Rock::Shale);
+        }
+    }
+    let sh = |a: usize, b: usize| if b == 0 { "none".to_string() } else { format!("{:.3}", a as f64 / b as f64) };
+    // G5: zone-2 land (over the toe; the intersect ground's land) cover and gneiss, at stages 6 and 7.
+    let z2: Vec<usize> = (0..n).filter(|&i| z[i] == cartalith_terrain::belt::zone::FOLD_BELT && f64::from(env[i]) > cartalith_terrain::belt::structure::E_TOE_M && b.on(i)).collect();
+    let cover = |r: &[u8]| z2.iter().filter(|&&i| matches!(rock(r[i]), Rock::Limestone | Rock::Sandstone | Rock::Shale) || (b.band[i] && rock(r[i]) == Rock::Schist)).count();
+    let gneiss = |r: &[u8]| z2.iter().filter(|&&i| rock(r[i]) == Rock::Gneiss).count();
+    println!(
+        "MRB {label}: CB-7 ground {} cells (prism {}, band {}), stacks {}; G4 crests on the member {} ({crest}), syncline floors weak {} ({floor}); G12 floors weak with the level {}; G5 zone-2 land {}: cover {} / {}, gneiss {} / {} (stage 6 / 7)",
+        (0..n).filter(|&i| b.on(i)).count(),
+        st.prism.iter().filter(|&&p| p).count(),
+        b.band.iter().filter(|&&p| p).count(),
+        b.stacks.len(),
+        sh(crest_m, crest),
+        sh(floor_w, floor),
+        sh(floor_lw, floor_l),
+        z2.len(),
+        sh(cover(&rk6), z2.len()),
+        sh(cover(&rk7), z2.len()),
+        sh(gneiss(&rk6), z2.len()),
+        sh(gneiss(&rk7), z2.len()),
+    );
+}
+
+/// **CB-7's stage 6 on cells half as wide** (`MRB_TWOX`, the depth bar with the rock): each fine cell takes its map
+/// cell's stack, band and off-ground column (nearest), and its depth bilinear over the map cells on the ground around it
+/// (the weights of those off it dropped), so a limb's depth does not step at the map's cells. Measurement only.
+fn beds_up2(b: &cartalith_terrain::geology::beds::BeltBeds, gw: usize, gh: usize) -> cartalith_terrain::geology::beds::BeltBeds {
+    let (fw, fh) = (2 * gw, 2 * gh);
+    let near = |j: usize| (j / fw / 2) * gw + (j % fw) / 2;
+    let at = |v: usize, n: usize| {
+        let u = ((v as f64 + 0.5) / 2.0 - 0.5).clamp(0.0, (n - 1) as f64);
+        let lo = u.floor() as usize;
+        (lo, (lo + 1).min(n - 1), u - lo as f64)
+    };
+    let mut out = cartalith_terrain::geology::beds::BeltBeds::default();
+    (out.gw, out.gh, out.world, out.stacks) = (fw, fh, b.world, b.stacks.clone());
+    out.stack = (0..fw * fh).map(|j| b.stack[near(j)]).collect();
+    out.band = (0..fw * fh).map(|j| b.band[near(j)]).collect();
+    out.level_km = (0..fw * fh).map(|j| b.level_km[near(j)]).collect();
+    out.depth_km = (0..fw * fh)
+        .map(|j| {
+            if !b.on(near(j)) {
+                return f64::NAN;
+            }
+            let ((y0, y1, wy), (x0, x1, wx)) = (at(j / fw, gh), at(j % fw, gw));
+            let (mut s, mut w) = (0.0, 0.0);
+            for (q, k) in [(y0 * gw + x0, (1.0 - wx) * (1.0 - wy)), (y0 * gw + x1, wx * (1.0 - wy)), (y1 * gw + x0, (1.0 - wx) * wy), (y1 * gw + x1, wx * wy)] {
+                if b.on(q) {
+                    s += k * b.depth_km[q];
+                    w += k;
+                }
+            }
+            s / w
+        })
+        .collect();
+    let (top, sub, d0) = b.stage6_off().expect("stage 6 set");
+    let col = cartalith_terrain::geology::GeologyColumn {
+        rock_top: (0..fw * fh).map(|j| top[near(j)]).collect(),
+        rock_sub: (0..fw * fh).map(|j| sub[near(j)]).collect(),
+        // `set_stage6` reads the contact as a depth under the field: on a zero field at 1 000 m a unit, `-d0` units.
+        contact: (0..fw * fh).map(|j| -d0[near(j)]).collect(),
+        regolith: vec![0.0; fw * fh],
+        volcanic_setting: vec![0; fw * fh],
+        construction: cartalith_terrain::geology::Construction::Off,
+        painted: None,
+    };
+    out.set_stage6(&col, &vec![0.0; fw * fh], 1000.0);
+    out
 }
 
 /// `a` on cells half as wide, cell centred and bilinear, the outer half cell held (`cellsize.up`: `ndi.zoom`, order 1,

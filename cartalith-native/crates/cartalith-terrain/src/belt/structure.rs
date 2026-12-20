@@ -288,6 +288,12 @@ pub struct StructureInputs<'a> {
     /// Step 5b, the thrust sheets on wide bare flanks (`tect.belt_sheets`, hidden, §7p, off at both boundaries until
     /// the owner says). Read only with [`Self::folds`] on; off, stage 5 is CB-6's bit for bit.
     pub sheets: bool,
+    /// **CB-7** (`tect.belt_rock`, hidden, §7p, off at both boundaries until the owner says; study section 11.11, Ruling
+    /// LA (r)): the rock drives the structure. Read only with [`Self::folds`] on: the competent member 1.3 times its draw
+    /// with the spacing and the cap coupled (G-R9, `foreland::MEMBER_K`), the folds' vergence by their column's detachment
+    /// (G-R1), the forearc's sheets only where its trench carries sediment (G-R6), and the exports stage 6 reads (G-R2:
+    /// [`Structure::lens_share`], [`Structure::fill_m`], [`Structure::prism`]). Off, stage 5 is the sheets' bit for bit.
+    pub rock: bool,
 }
 
 /// One point of a whaleback's axis, as placed (step 5). The axes are the folds' record in km: a finer raster draws
@@ -326,6 +332,19 @@ pub struct Structure {
     /// S3's sheet ground per cell: a finer tile draws [`Self::sheet_axes`] on this mask (nearest) and never re-runs
     /// S1-S3 (the specification's "Determinism"). Empty with the sheets off.
     pub sheet_ground: Vec<bool>,
+    /// CB-7's G-R2: per cell, the ridge (the higher of [`Self::fold_m`] and [`Self::sheet_m`]) as a share of the winning
+    /// lens's own peak, 0..1: the lens's drawn value at the cell over the highest it reaches anywhere along its axis, both
+    /// in the lens's own shape before each cell's amplitude cap, so a plunging nose reads low and a crest 1. 0 off every
+    /// lens (no ridge there). Exported, not re-estimated: the prototype's 25/50 km maximum filter changed with the window
+    /// and put half the crests in the fill after float32 rounding. Empty with [`StructureInputs::rock`] off.
+    pub lens_share: Vec<f32>,
+    /// CB-7's G-R2: step 7's syncline fill, metres per cell (stage 5 over the folded ground, never negative; 0 where the
+    /// fill took nothing). Empty with [`StructureInputs::rock`] off.
+    pub fill_m: Vec<f32>,
+    /// CB-7's G-R6 prism ground: the outer `PRISM_SHARE x r` of a bare forearc flank (zone 7), `r` from its trench's
+    /// sediment (`geology::beds::trench_km`). The forearc's sheets stand only here. Empty with [`StructureInputs::rock`]
+    /// off.
+    pub prism: Vec<bool>,
 }
 
 /// **Stage 5** (study section 11.10, round 4, and the thrust sheets' specification). Steps 2-7 and 5b of the module
@@ -372,27 +391,33 @@ pub fn build_structure(inp: &StructureInputs) -> Structure {
     if !inp.folds {
         return Structure { field: write_back(inp, &s3, &s3f), ..Structure::default() };
     }
-    // Step 3's ground, then step 5b's (S1-S3, only with the sheets' switch on); one strike field for both (S6).
+    // Step 3's ground, then step 5b's (S1-S3, only with the sheets' switch on); one strike field for both (S6). CB-7's
+    // G-R6: the forearc's trench sediment cuts the sheets' forearc ground and gives the prism its ground (both from S1's
+    // flank geometry).
     let ground = fold_ground(inp, &sea);
-    let sheet_ground = if inp.sheets { flank::sheet_ground(inp, &sea) } else { Vec::new() };
+    let r = inp.rock.then(|| prism_r(inp));
+    let (sheet_ground, prism) = if inp.sheets || inp.rock { flank::sheet_ground(inp, &sea, r.as_deref()) } else { (Vec::new(), Vec::new()) };
+    let sheet_ground = if inp.sheets { sheet_ground } else { Vec::new() };
     let sheet_lam = sheet_spacing(inp, &sheet_ground);
     let some = |g: &[(f64, f64)]| g.iter().any(|v| !v.1.is_nan());
     let strike = (some(&ground) || some(&sheet_lam)).then(|| strike_field(inp));
-    // Steps 3-6: the whalebacks.
-    let (fold_m, axes) = whalebacks(inp, &sea, &ground, strike.as_ref(), &FOLD_PASS);
+    // S8's front side: the sheets', and with CB-7 the folds' too (G-R1).
+    let front = (some(&sheet_lam) || (inp.rock && some(&ground))).then(|| front_field(inp));
+    // Steps 3-6: the whalebacks. CB-7's G-R1: each fold verges by its column's detachment.
+    let fold_pass = if inp.rock { Pass { front: front.as_deref(), verge: true, ..FOLD_PASS } } else { FOLD_PASS };
+    let (fold_m, axes, fold_rel) = whalebacks(inp, &sea, &ground, strike.as_ref(), &fold_pass);
     // Step 5b (S4-S9): the thrust sheets, a pass of their own (the folds are not obstacles), clipped to their ground.
-    let (sheet_m, sheet_axes) = if inp.sheets {
-        let front = some(&sheet_lam).then(|| front_field(inp));
-        let pass = Pass { salt: SHEET_CANDIDATE_SALT, len_k: SHEET_K, front: front.as_deref() };
-        let (mut m, a) = whalebacks(inp, &sea, &sheet_lam, strike.as_ref(), &pass);
+    let (sheet_m, sheet_axes, sheet_rel) = if inp.sheets {
+        let pass = Pass { salt: SHEET_CANDIDATE_SALT, len_k: SHEET_K, front: front.as_deref().filter(|_| some(&sheet_lam)), verge: false };
+        let (mut m, a, rel) = whalebacks(inp, &sea, &sheet_lam, strike.as_ref(), &pass);
         for (v, &on) in m.iter_mut().zip(&sheet_ground) {
             if !on {
                 *v = 0.0;
             }
         }
-        (m, a)
+        (m, a, rel)
     } else {
-        (Vec::new(), Vec::new())
+        (Vec::new(), Vec::new(), Vec::new())
     };
     // Step 7: the synclines between them, filled; with the sheets (S9) the higher of the two stands first.
     let ridge = |i: usize| if sheet_m.is_empty() { fold_m[i] } else { fold_m[i].max(sheet_m[i]) };
@@ -400,7 +425,16 @@ pub fn build_structure(inp: &StructureInputs) -> Structure {
     let grade7: Vec<f64> =
         (0..n).map(|i| if inp.zone[i] == zone::NONE { FILL_GRADE_LOWLAND } else { SYNCLINE_GRADE } * factor(i)).collect();
     let s5 = fill_own(&folded, &sea, inp.zone, &grade7, gw, gh, inp.world, c);
-    Structure { field: write_back(inp, &s3, &s5), fold_m, axes, sheet_m, sheet_axes, sheet_ground }
+    // CB-7's G-R2 exports: the winning lens's share of its own peak (the sheet's where it stands higher than the fold, as
+    // `ridge` chooses), and step 7's fill.
+    let (lens_share, fill_m) = if inp.rock {
+        let lens = (0..n).map(|i| if !sheet_m.is_empty() && sheet_m[i] > fold_m[i] { sheet_rel[i] } else { fold_rel[i] }).collect();
+        (lens, (0..n).map(|i| (s5[i] - folded[i]).max(0.0) as f32).collect())
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    let prism = if inp.rock { prism } else { Vec::new() };
+    Structure { field: write_back(inp, &s3, &s5), fold_m, axes, sheet_m, sheet_axes, sheet_ground, lens_share, fill_m, prism }
 }
 
 /// The field with every cell `after` raised over `before` (metres) written back in field units; every other cell keeps
@@ -558,11 +592,39 @@ fn components(on: &[bool], gw: usize, gh: usize, wrap: bool) -> (Vec<u32>, Vec<u
 
 /// The cover's fold wavelength at a place, km, before [`WIDE_K`]: BR-3's 27 times the competent member, 1.15 times
 /// over salt (`belt::fold_wavelength_km` on LB-1's column, the salt read as the patch's detachment, as the prototype's
-/// `col // 2 == 1`), and whether its column has no cover to slide on.
-fn cover_at(xk: f64, yk: f64, seed: i32) -> (f64, bool) {
+/// `col // 2 == 1`), and whether its column has no cover to slide on. `member_k` scales the member (CB-7's G-R9: 1.3
+/// under its switch, so the folds, the sheets and the amplitude cap read from this widen together; 1 otherwise, bit for
+/// bit). Read at the cell's own point: the structure's points are never warped (G-R10).
+fn cover_at(xk: f64, yk: f64, seed: i32, member_k: f64) -> (f64, bool) {
     let col = column_at(xk, yk, seed);
     let salt = if col.detachment == Detachment::Salt { SALT_SPACING_K } else { 1.0 };
-    (FOLD_PER_COMPETENT * factors_at(xk, yk, seed).competent_km * salt, col.detachment == Detachment::Basement)
+    (FOLD_PER_COMPETENT * (factors_at(xk, yk, seed).competent_km * member_k) * salt, col.detachment == Detachment::Basement)
+}
+
+/// The member factor [`cover_at`] reads: `foreland::MEMBER_K` with CB-7 on, else 1.
+fn member_k(inp: &StructureInputs) -> f64 {
+    if inp.rock { crate::foreland::MEMBER_K } else { 1.0 }
+}
+
+/// **CB-7's G-R6: each cell's trench-sediment share `r`**, 0..1, from the nearest subduction-margin cell
+/// (`btype::SUBDUCTION_OC`, Euclidean): `clamp((T - 1) / (T_FULL_KM - 1), 0, 1)`, `T` its trench fill in km
+/// (`geology::beds::trench_km` at the margin cell's planet km); NaN where the map has no such cell (no value is a
+/// plausible stand-in). Must never read a cell's own trench: the forearc takes its margin's.
+fn prism_r(inp: &StructureInputs) -> Vec<f64> {
+    let margin: Vec<bool> = inp.boundary_type.iter().map(|&b| b == crate::btype::SUBDUCTION_OC).collect();
+    let near = super::dissect::nearest_free(&margin, inp.gw, inp.gh);
+    let t: std::collections::HashMap<u32, f64> = near
+        .iter()
+        .filter(|&&j| j != u32::MAX)
+        .copied()
+        .collect::<std::collections::BTreeSet<u32>>()
+        .into_iter()
+        .map(|j| {
+            let (xk, yk) = inp.frame.km(j as usize % inp.gw, j as usize / inp.gw);
+            (j, crate::geology::beds::prism_share_of(crate::geology::beds::trench_km(xk, yk, inp.seed)))
+        })
+        .collect();
+    near.iter().map(|j| t.get(j).copied().unwrap_or(f64::NAN)).collect()
 }
 
 /// **Step 3 and 4's spacing**: the cover's wavelength (before [`WIDE_K`]) and the spacing on every cell that may carry
@@ -578,7 +640,7 @@ fn fold_ground(inp: &StructureInputs, sea: &[bool]) -> Vec<(f64, f64)> {
                 return (f64::NAN, f64::NAN);
             }
             let (xk, yk) = inp.frame.km(i % gw, i / gw);
-            let (cover, base) = cover_at(xk, yk, inp.seed);
+            let (cover, base) = cover_at(xk, yk, inp.seed, member_k(inp));
             let sheet = base || SHEETS.contains(&z);
             let lam = WIDE_K * cover * if sheet { SHEET_K } else { 1.0 };
             // Section 11.2's sampling rule.
@@ -604,7 +666,7 @@ fn sheet_spacing(inp: &StructureInputs, ground: &[bool]) -> Vec<(f64, f64)> {
                 return (f64::NAN, f64::NAN);
             }
             let (xk, yk) = inp.frame.km(i % gw, i / gw);
-            let cover = cover_at(xk, yk, inp.seed).0;
+            let cover = cover_at(xk, yk, inp.seed, member_k(inp)).0;
             let lam = SHEET_K * WIDE_K * cover;
             if lam >= MIN_CELLS * c {
                 (cover, lam)
@@ -627,10 +689,20 @@ struct Pass<'a> {
     /// S8: the unit fall of the smoothed envelope per cell ([`front_field`]), each axis point's front side; `None` draws
     /// round 4's symmetric lens, bit for bit.
     front: Option<&'a [[f64; 2]]>,
+    /// CB-7's G-R1: each whaleback's forelimb share by its column's detachment at its axis middle ([`forelimb_share`]);
+    /// false: [`super::FORELIMB_SHARE`] for every one (the sheets, S8).
+    verge: bool,
 }
 
 /// Round 4's fold pass.
-const FOLD_PASS: Pass<'static> = Pass { salt: CANDIDATE_SALT, len_k: 1.0, front: None };
+const FOLD_PASS: Pass<'static> = Pass { salt: CANDIDATE_SALT, len_k: 1.0, front: None, verge: false };
+
+/// **CB-7's G-R1: a fold's forelimb share by what its cover is detached on** (Dahlen 1990 p. 95: a belt on shale or
+/// basement verges toward its foreland, one on salt "generally lack[s] a dominant sense of vergence"): 0.5, a symmetric
+/// lens, on a salt column; [`super::FORELIMB_SHARE`] (0.35, the engine's labelled judgement) on shale and basement.
+fn forelimb_share(d: Detachment) -> f64 {
+    if d == Detachment::Salt { 0.5 } else { FORELIMB_SHARE }
+}
 
 /// **S8's front side per cell**: the unit vector down the envelope `E` (clamped at 0) smoothed by a Gaussian of
 /// [`FRONT_KM`] (`crate::gauss_blur` at 1.6 times the standard deviation, as the strike uses), by central differences
@@ -665,20 +737,22 @@ fn front_field(inp: &StructureInputs) -> Vec<[f64; 2]> {
 
 /// **Steps 3-6** (and S4-S8 for a sheet pass): the whalebacks in metres per cell and their axes, placed on `ground`
 /// ([`fold_ground`] or [`sheet_spacing`]) along the strike ([`strike_field`]'s, before and after the turn; `None` only
-/// when no pass has ground). `sea` is `S3`'s sea, which no fill moves.
+/// when no pass has ground). `sea` is `S3`'s sea, which no fill moves. With CB-7 ([`StructureInputs::rock`]) also each
+/// cell's share of its winning lens's own peak (G-R2, [`Structure::lens_share`]); empty otherwise.
 fn whalebacks(
     inp: &StructureInputs,
     sea: &[bool],
     ground: &[(f64, f64)],
     strike: Option<&(Vec<f32>, Vec<f32>)>,
     pass: &Pass,
-) -> (Vec<f32>, Vec<AxisPoint>) {
+) -> (Vec<f32>, Vec<AxisPoint>, Vec<f32>) {
     let (gw, gh) = (inp.gw, inp.gh);
     let n = gw * gh;
     let c = inp.frame.cell_km;
     let mut fold_m = vec![0f32; n];
+    let rel0 = || if inp.rock { vec![0f32; n] } else { Vec::new() };
     let Some((strike0, strike)) = strike.filter(|_| ground.iter().any(|g| !g.1.is_nan())) else {
-        return (fold_m, Vec::new());
+        return (fold_m, Vec::new(), rel0());
     };
     // Step 5: the placing grid, every k-th cell of the map from k/2, so its cell `i` covers `[i, i + 1) * cp` km.
     let k = (PLACE_KM / c).round().max(1.0) as usize;
@@ -692,11 +766,21 @@ fn whalebacks(
     // Step 6: each whaleback as a lens, the highest wins where two overlap. S8: a sheet's lens runs `2 FORELIMB_SHARE`
     // of its half-width on its front side and `2 (1 - FORELIMB_SHARE)` behind, so the crest stays on the axis, the
     // width is unchanged and the forelimb is the steeper (Suppe 1983; Ruling LA (c)); it reaches the larger of the two.
-    let (kf, kb) = (2.0 * FORELIMB_SHARE, 2.0 * (1.0 - FORELIMB_SHARE));
-    let reach = if pass.front.is_some() { kf.max(kb) } else { 1.0 };
+    // CB-7's G-R1: a fold's share by its column's detachment at its axis middle (planet km, not warped: a structure read).
     let mut share = vec![0f64; n];
+    // G-R2: the lens that won each cell, and each lens's own peak (its value on its axis, the highest along it).
+    let mut win = if inp.rock { vec![u32::MAX; n] } else { Vec::new() };
+    let mut peak = vec![0f64; placed.len()];
     let mut axes = Vec::new();
     for (f, (cand, pts)) in placed.iter().enumerate() {
+        let fl = if pass.verge {
+            let (mx, my, _) = pts[pts.len() / 2];
+            forelimb_share(column_at(mx + inp.frame.x0_km, my + inp.frame.y0_km, inp.seed).detachment)
+        } else {
+            FORELIMB_SHARE
+        };
+        let (kf, kb) = (2.0 * fl, 2.0 * (1.0 - fl));
+        let reach = if pass.front.is_some() { kf.max(kb) } else { 1.0 };
         let got = pts.len() as f64 * STEP_KM;
         let high = crest_share(cand, got);
         for &(x, y, t) in pts {
@@ -705,6 +789,7 @@ fn whalebacks(
             // Under a cell the ridge is drawn a cell wide and lower in proportion: `cos^2` at a half-width of one cell
             // sums to 1 across any grid, so a crest does not break into beads (row 6).
             let hw = lens.max(c);
+            peak[f] = peak[f].max(high * nose * lens / hw);
             let r = (hw * reach / c) as i64 + 1;
             let (i0, j0) = ((x / c).floor() as i64, (y / c).floor() as i64);
             // S8: the fall at the axis point's own cell (clamped to the map; x wraps on a world).
@@ -730,9 +815,12 @@ fn whalebacks(
                     };
                     if d < hw {
                         let v = high * nose * lens / hw * (std::f64::consts::PI * d / (2.0 * hw)).cos().powi(2);
-                        let cell = &mut share[j as usize * gw + ii as usize];
-                        if v > *cell {
-                            *cell = v;
+                        let q = j as usize * gw + ii as usize;
+                        if v > share[q] {
+                            share[q] = v;
+                            if let Some(w) = win.get_mut(q) {
+                                *w = f as u32;
+                            }
                         }
                     }
                 }
@@ -750,14 +838,20 @@ fn whalebacks(
         }
         let cover = if ground[i].0.is_nan() {
             let (xk, yk) = inp.frame.km(i % gw, i / gw);
-            cover_at(xk, yk, inp.seed).0
+            cover_at(xk, yk, inp.seed, member_k(inp)).0
         } else {
             ground[i].0
         };
         let cap = (FOLD_RELIEF_PER_KM * cover).min(FOLD_HEIGHT_SHARE * f64::from(inp.env_m[i]).max(0.0));
         *out = (share[i] * cap) as f32;
     });
-    (fold_m, axes)
+    // G-R2: the share of the winning lens's own peak, on the cells the amplitude kept (0 elsewhere, as `fold_m`).
+    let rel = if inp.rock {
+        (0..n).map(|i| if fold_m[i] > 0.0 && win[i] != u32::MAX { (share[i] / peak[win[i] as usize]).min(1.0) as f32 } else { 0.0 }).collect()
+    } else {
+        Vec::new()
+    };
+    (fold_m, axes, rel)
 }
 
 /// A whaleback's crest as a share of its amplitude cap: its drawn height, lower in proportion when it was traced shorter

@@ -360,6 +360,30 @@ pub struct Causal<'a> {
     /// CB-4b (Ruling KR): the front tier also draws ocean-ocean margins ([`btype::ARC_OO`]) as arcs and gives every arc
     /// an island chain ([`Arcs`]); the full tier is unchanged.
     pub front: bool,
+    /// **CB-7's zone warp** (Ruling LA (ai), extending G-R10 (b) of `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11 from
+    /// zone 3's edge to every zone edge and to `E`): each cell draws its section, its distance from the margin and its side
+    /// as they stand at its point moved by [`crate::foreland::warp_km`], so the belt's zones and envelope are today's
+    /// read through that warp (`zone'(p) = zone(p + w(p))`) and no zone edge runs as a ruled line. Why: CB-8 carves where
+    /// the belt rose, and its carved texture stopped along the zones' straight outline (CB-8 README section 13; warping
+    /// CB-8's own reads did not move it). Off (CB-7's switch off), every cell reads at its own point, bit for bit.
+    pub warp: bool,
+}
+
+/// **Ruling LA (ai)'s read point** (G-R10 (b) extended to every zone edge and to `E`): the four cells of a margin's
+/// `bw` x `bh` box around the box position `(rx, ry)` moved by `(dx, dy)` cells, with their bilinear weights; y clamped
+/// to the box, x wrapped on a world map (whose box is whole rows) and clamped otherwise. `None` where any of the four is
+/// unreached by the margin's distance (`src` [`u32::MAX`]), and then the cell reads its own values. Must never move a
+/// read across a world map's seam except by wrapping.
+fn warp_corners(rx: usize, ry: usize, (dx, dy): (f64, f64), bw: usize, bh: usize, world: bool, src: &[u32]) -> Option<[(usize, f64); 4]> {
+    let fy = (ry as f64 + dy).clamp(0.0, (bh - 1) as f64);
+    let fx = rx as f64 + dx;
+    let fx = if world { fx.rem_euclid(bw as f64) } else { fx.clamp(0.0, (bw - 1) as f64) };
+    let (x0, y0) = ((fx.floor() as usize).min(bw - 1), fy.floor() as usize);
+    let x1 = if world { (x0 + 1) % bw } else { (x0 + 1).min(bw - 1) };
+    let y1 = (y0 + 1).min(bh - 1);
+    let (tx, ty) = (fx - x0 as f64, fy - y0 as f64);
+    let c4 = [(y0 * bw + x0, (1.0 - tx) * (1.0 - ty)), (y0 * bw + x1, tx * (1.0 - ty)), (y1 * bw + x0, (1.0 - tx) * ty), (y1 * bw + x1, tx * ty)];
+    c4.iter().all(|&(q, _)| src[q] != u32::MAX).then_some(c4)
 }
 
 /// **One margin as CB-2 drew it**, for the harness (bar CB-C2 (a): convergence against crest) and the evidence.
@@ -1137,6 +1161,7 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
     let mut oc_at = if arcs { vec![0f32; n] } else { Vec::new() };
     // CB-6: the margin normal at each cell (`Belt::normal`), under the causal switch only.
     let causal = inp.causal.is_some();
+    let warp = inp.causal.is_some_and(|c| c.warp);
     let mut normal = if causal { vec![[0f32; 2]; n] } else { Vec::new() };
     let (margins, t_scale) = margins(inp);
     let mut lines = Vec::new();
@@ -1204,44 +1229,64 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                     if src[k] == u32::MAX {
                         continue;
                     }
-                    let m = to_map(src[k] as usize);
+                    let i = to_map(k);
+                    // Ruling LA (ai): where the cell reads its section (`Causal::warp`). Bilinear at the box position
+                    // moved by the warp (y clamped to the box, x wrapped on a world map, whose box is whole rows, and
+                    // clamped otherwise); the cell's own reads where any of the four cells there is unreached. `kk` is
+                    // the heaviest of the four, whose margin cell and plate the moved point takes.
+                    let mut kk = k;
+                    let mut corners: Option<[(usize, f64); 4]> = None;
+                    let mut at_km = None;
+                    if warp {
+                        let (xk, yk) = inp.frame.km(i % gw, i / gw);
+                        let (wx, wy) = crate::foreland::warp_km(xk, yk, inp.seed);
+                        if let Some(c4) = warp_corners(rx, ry, (wx / inp.frame.cell_km, wy / inp.frame.cell_km), bw, bh, inp.world, &src) {
+                            kk = c4.iter().fold(c4[0], |b, &c| if c.1 > b.1 { c } else { b }).0;
+                            corners = Some(c4);
+                            at_km = Some((xk + wx, yk + wy));
+                        }
+                    }
+                    let rd = |f: &[f32]| -> f64 { corners.map_or(f64::from(f[k]), |c4| c4.iter().map(|&(q, w)| w * f64::from(f[q])).sum()) };
+                    let m = to_map(src[kk] as usize);
                     let mut s = Section {
-                        oc: f64::from(p_oc[k]),
-                        core_km: f64::from(p_core[k]),
-                        plateau_km: f64::from(p_plateau[k]),
-                        fold_km: f64::from(p_fold[k]),
-                        fore_slope: f64::from(p_fore[k]),
-                        retro_slope: f64::from(p_retro[k]),
-                        basement: f64::from(p_basement[k]),
+                        oc: rd(&p_oc),
+                        core_km: rd(&p_core),
+                        plateau_km: rd(&p_plateau),
+                        fold_km: rd(&p_fold),
+                        fore_slope: rd(&p_fore),
+                        retro_slope: rd(&p_retro),
+                        basement: rd(&p_basement),
                         ..sections[slot[&m]]
                     };
                     if let Some(pc) = &p_crest {
-                        s.crest_m = f64::from(pc[k]);
+                        s.crest_m = rd(pc);
                         s.trench_m = 0.75 * inp.trench_k * s.crest_m;
                     }
                     let s = &s;
-                    let d_km = (dist[k] as f64 + 0.5) * inp.frame.cell_km;
+                    let d_km = (rd(&dist) + 0.5) * inp.frame.cell_km;
                     if d_km > reach_km(s) {
                         continue;
                     }
-                    let i = to_map(k);
-                    let pid = inp.plate_id[i];
+                    // The cell whose plate and place the side, the arch noise and the normal read: its own, or under
+                    // the warp the moved point's heaviest cell.
+                    let j = to_map(kk);
+                    let pid = inp.plate_id[j];
                     let up = if pid == upper {
                         true
                     } else if pid == lower {
                         false
                     } else {
                         // A third plate: the side of the margin it lies on, along the pair's centre line.
-                        let mut dx = (i % gw) as f64 - (m % gw) as f64;
+                        let mut dx = (j % gw) as f64 - (m % gw) as f64;
                         if inp.world {
                             dx -= js_round(dx / gw as f64) * gw as f64;
                         }
-                        let along = dx * nx + ((i / gw) as f64 - (m / gw) as f64) * ny;
+                        let along = dx * nx + ((j / gw) as f64 - (m / gw) as f64) * ny;
                         (along > 0.0) == (upper == b)
                     };
                     let x = if up { d_km } else { -d_km };
                     let arch = if s.basement > 0.0 {
-                        let (xk, yk) = inp.frame.km(i % gw, i / gw);
+                        let (xk, yk) = at_km.unwrap_or_else(|| inp.frame.km(i % gw, i / gw));
                         smoothstep(0.45, 0.65, vnoise(xk / ARCH_STRIKE_KM, yk / ARCH_STRIKE_KM, inp.seed ^ ARCH_SALT))
                     } else {
                         0.0
@@ -1278,11 +1323,11 @@ pub fn build_belt(inp: &BeltInputs) -> Belt {
                     };
                     // CB-6: the unit vector from the margin cell to this one (`Belt::normal`), `[0, 0]` on the margin.
                     let nrm = if causal {
-                        let mut ddx = (i % gw) as f64 - (m % gw) as f64;
+                        let mut ddx = (j % gw) as f64 - (m % gw) as f64;
                         if inp.world {
                             ddx -= js_round(ddx / gw as f64) * gw as f64;
                         }
-                        let ddy = (i / gw) as f64 - (m / gw) as f64;
+                        let ddy = (j / gw) as f64 - (m / gw) as f64;
                         let d = ddx.hypot(ddy);
                         if d > 0.0 { [(ddx / d) as f32, (ddy / d) as f32] } else { [0.0; 2] }
                     } else {
@@ -1807,6 +1852,34 @@ pub fn join_envelope(raw0: &[f32], under: &[f32], ground: &[f32], env_m: &[f32],
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Protects: Ruling LA (ai)'s read point (bar G8 (c), extended to every section field and `E`): a cell reads its
+    /// margin's box bilinearly at its position moved by the warp, y clamped to the box, x wrapped on a world map and
+    /// clamped on a region, and its own values where any of the four cells there is unreached. MUTATIONS: the warp's
+    /// amplitude to 0 (`(wx / cell_km, wy / cell_km)` as `(0.0, 0.0)` at the call site: every cell reads its own box
+    /// cell, the study's `ZAMP`); the unreached fallback dropped (`.then_some(c4)` as `Some(c4)`); x not wrapped on a
+    /// world map.
+    #[test]
+    fn a_cell_reads_its_section_at_its_warped_point() {
+        let (bw, bh) = (6usize, 4usize);
+        let mut src = vec![0u32; bw * bh];
+        // A bilinear read at (2.25, 1.5): weights 0.375, 0.125, 0.375, 0.125 on (2,1), (3,1), (2,2), (3,2).
+        let c4 = warp_corners(1, 1, (1.25, 0.5), bw, bh, false, &src).expect("all reached");
+        let field: Vec<f64> = (0..bw * bh).map(|q| q as f64).collect();
+        let v: f64 = c4.iter().map(|&(q, w)| w * field[q]).sum();
+        assert!((v - (1.5 * bw as f64 + 2.25)).abs() < 1e-12, "a linear field read at the moved point: {v}");
+        // y clamps to the box; x clamps on a region and wraps on a world map.
+        let c = warp_corners(0, 3, (-3.0, 5.0), bw, bh, false, &src).expect("reached");
+        assert!(c.iter().all(|&(q, w)| w == 0.0 || q == 3 * bw), "clamped to the corner cell: {c:?}");
+        let c = warp_corners(0, 0, (-0.5, 0.0), bw, bh, true, &src).expect("reached");
+        assert!(c.iter().any(|&(q, w)| q == bw - 1 && w == 0.5) && c.iter().any(|&(q, w)| q == 0 && w == 0.5), "wrapped: {c:?}");
+        // One unreached corner: the cell keeps its own reads.
+        src[2 * bw + 3] = u32::MAX;
+        assert!(warp_corners(1, 1, (1.25, 0.5), bw, bh, false, &src).is_none(), "an unreached corner");
+        // The warp moves a cell's read by up to 50 km: on 2 km cells, up to 25 cells.
+        let (wx, wy) = crate::foreland::warp_km(5_000.0, 3_000.0, 4242);
+        assert!(wx != 0.0 && wy != 0.0 && wx.abs() <= 50.0 && wy.abs() <= 50.0);
+    }
 
     /// A section for the profile tests: a collision with a 6 km crest, a 60 km core, no plateau, a 100 km fold belt,
     /// the shale taper (34.9 m/km) and a retro side 1.5 times as steep (52.35 m/km).
@@ -2448,7 +2521,7 @@ mod tests {
             peak_m,
             trench_k: 1.0,
             folds: false,
-            causal: Some(Causal { summit, pairs: &pairs, sea, front }),
+            causal: Some(Causal { summit, pairs: &pairs, sea, front, warp: false }),
         };
         let (ms, _) = margins(&inp);
         assert_eq!(ms.len(), 1, "one margin");
@@ -2628,7 +2701,7 @@ mod tests {
             peak_m: 6000.0,
             trench_k: 1.0,
             folds,
-            causal: Some(Causal { summit: |_, _| 3000.0, pairs: &pairs, sea: &sea, front }),
+            causal: Some(Causal { summit: |_, _| 3000.0, pairs: &pairs, sea: &sea, front, warp: false }),
         })
     }
 

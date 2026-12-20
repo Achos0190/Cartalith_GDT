@@ -488,3 +488,11 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-20 (Export estimate on small grids; first-row pin)
 
 - **Export estimate `file_bytes` model ~2x low on 384-cell grids; first-row pin head cut by the plate scissor.** Done: the PNG and JPEG models refitted on written files (grid-independent, a small grid term; within +-25 % at grids 384, 1024, 2048 and widths 2048, 4096; `evidence/export-estimate-2026-12-20/README.md`), `MapOverlay._plate_scissor_rect` adds a pin-head allowance at the plate's top, `_plateframe_probe.gd` check 10. STATUS "Export estimate on small grids; first-row pin heads". Original row: **Export estimate `file_bytes` model ~2x low on 384-cell grids** (pre-existing, left from the verifier's 2026-12-20 plate frame follow-ups; the edge-label cut and check 7's x4 leg are done, STATUS "Edge names slid inside the plate"). Also open from that fix: a first-row pin's head is still cut 15 px by the plate scissor (`MapOverlay._plate_clip_rect`; pins are not nudged). Small, Sonnet.
+
+## 2026-12-20 (CB-7's rock types, in Rust)
+
+- **CB-7's build.** Built behind `tect.belt_rock` (hidden, off at both boundaries), every row G-R1 to G-R15 of study
+  section 11.11 with Ruling LA (ai)'s zone warp. Evidence: `cartalith-native/docs/evidence/causal-belts-cb7-rust-2026-12-20/README.md`;
+  STATUS "CB-7's rock types". The text as it stood: "Left: CB-7's build, Opus xhigh, in Rust (Ruling LA (ah)), after
+  CB-8; G15 (the carve edge's step with the rock on, read with LA (ac)'s fade) and G14 at 800 km are its first checks;
+  its hooks into the sheets (now built behind `tect.belt_sheets`) and CB-8 are §11.11's last paragraph."

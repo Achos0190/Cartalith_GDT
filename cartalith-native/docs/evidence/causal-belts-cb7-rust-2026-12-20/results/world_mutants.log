@@ -1,0 +1,7 @@
+G3 salt share 0.35 | {'blind_shale': [0.961, 1387], 'blind_salt': [0.946, 107833], 'blind_basement': [0.956, 50354], 'rock_shale': [2.954, 856], 'rock_salt': [1.582, 113773], 'rock_basement': [1.571, 49901]}
+G5 cut in metres as km | G5 zone-2 land 62395: cover 1.000 / 0.011, gneiss 0.000 / 0.989 (stage 6 / 7)
+G10 ISO_KM 0 | 1.345
+G13 FRACTURE_F 0 | 0.682
+G14 RockNet k 1 | {'band_edge': [2.995, 4507], 'fold_ground': [1.504, 210092]}
+G15 fade weight 1 | 1.156
+G6 ROCK_C 0 | 1.141

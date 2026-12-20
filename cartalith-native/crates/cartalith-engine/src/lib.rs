@@ -388,6 +388,15 @@ pub struct TectonicParams {
     /// `cartalith-godot`'s `params::defaults` too until the owner says**; `false` when a save lacks it. `DECISIONS.md`
     /// §7p.
     pub belt_sheets: bool,
+    /// **CB-7, rock types** (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11; owner Ruling LA (r), (v), (w), (y), (z),
+    /// (aa), (ab), (af) and (ai), 2026-12-20): with [`Self::belt_causal`] and [`Self::belt_folds`] on, the belt's rock
+    /// drives its relief: the bed stack intersected with stage 5's surface (`cartalith_terrain::geology::beds`), its
+    /// erodibility scaling CB-8's erosion, the folds' vergence by their detachment, forearc sheets only where the trench
+    /// carries sediment, the competent member 1.3 times as thick, a schist band round each collision core, and the belt's
+    /// zones, `E` and rock lookups read through one warp so no zone edge or contact runs as a ruled line. Read only under
+    /// both switches. A hidden key: **`false` here, and `false` in `cartalith-godot`'s `params::defaults` too until the
+    /// owner says**; `false` when a save lacks it. `DECISIONS.md` §7p.
+    pub belt_rock: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -2341,6 +2350,9 @@ impl WorldParams {
                 // Its thrust sheets (Ruling LA (e)); off at the app boundary too
                 // until the owner says.
                 belt_sheets: false,
+                // Its rock types (CB-7, Ruling LA (r)); off at the app boundary
+                // too until the owner says.
+                belt_rock: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -3505,6 +3517,10 @@ pub struct BeltEnvelope {
     /// belt-free ground. What the erosion lifts back over its run, so the folds stand from the start. Empty where the
     /// relief stage is off (`tect.orogen_relief`), which is the only place CB-8 runs.
     pub rise: Vec<f32>,
+    /// CB-7 (`tect.belt_rock`; study section 11.11): stage 6, the bed stack intersected with stage 5's surface, with the
+    /// stage-6 column off its ground that CB-8's rock read takes ([`cartalith_terrain::geology::beds::BeltBeds`]).
+    /// `None` with the switch off, the folds off, or the relief stage off.
+    pub beds: Option<cartalith_terrain::geology::beds::BeltBeds>,
 }
 
 /// **CB-2's and CB-3's measurement instrument**: stage 3 of the causal belt ([`BeltEnvelope`]: the envelope `E` in
@@ -4214,7 +4230,9 @@ pub(crate) fn tectonic_substrate(
                 let planet = cartalith_terrain::planet_window::planet_plates(p.tect.seed, tect_plates, p.tect.lloyd);
                 let pairs = cartalith_terrain::planet_window::planet_margins(&planet, p.tect.seed, p.tect.warp);
                 let summit = if p.peak_earth { peak_from_energy_earth } else { peak_from_energy };
-                let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea, front };
+                // CB-7 (Ruling LA (ai)): the zones and `E` read through the rock's warp, with the rock switch and the folds.
+                let warp = p.tect.belt_rock && p.tect.belt_folds;
+                let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea, front, warp };
                 let mut belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs { causal: Some(causal), ..*inp });
                 // `t_scale` is 0 only where no margin carries stress, and then the uplift is all zeros.
                 let per_m = if belt.t_scale > 0.0 { 1.0 / belt.t_scale } else { 0.0 };
@@ -4259,7 +4277,7 @@ pub(crate) fn tectonic_substrate(
     let share = 1.0 - p.world_structure.continentality;
     let mut belt_env = None;
     let field = match (&stamps, envelope) {
-        (Some((_, zone, _)), Some((raw0, under, env_m, lines, top, front, arc, normal))) => {
+        (Some((_, zone, fold)), Some((raw0, under, env_m, lines, top, front, arc, normal))) => {
             let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, zone, share, top);
             level_land(p, &mut ground, sea, None, false, gw, gh, world);
             let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
@@ -4284,6 +4302,8 @@ pub(crate) fn tectonic_substrate(
                 // Step 5b, the thrust sheets on wide bare flanks (study section 11.10; Ruling LA (e)): read only here,
                 // under the causal switch, and by `build_structure` only with the folds on.
                 sheets: p.tect.belt_sheets,
+                // CB-7's rock types (study section 11.11): likewise, read by `build_structure` only with the folds on.
+                rock: p.tect.belt_rock,
             };
             let mut structure = cartalith_terrain::belt::structure::build_structure(&inputs(p.tect.belt_folds));
             let field = std::mem::take(&mut structure.field);
@@ -4298,7 +4318,53 @@ pub(crate) fn tectonic_substrate(
             } else {
                 Vec::new()
             };
-            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps, structure, rise });
+            // CB-7 (study section 11.11, G-R3-G-R5, G-R11): stage 6 on stage 5, where the rock switch, the folds and the
+            // relief stage (the only place CB-8 runs) are on.
+            let beds = (p.tect.belt_rock && p.tect.belt_folds && p.tect.orogen_relief).then(|| {
+                let land: Vec<bool> = s3.iter().map(|&v| f64::from(v) >= sea).collect();
+                let mut beds = cartalith_terrain::geology::beds::BeltBeds::new(&cartalith_terrain::geology::beds::BedsInputs {
+                    gw,
+                    gh,
+                    world,
+                    frame,
+                    seed: p.tect.seed,
+                    zone,
+                    env_m: &env_m,
+                    land: &land,
+                    lens_share: &structure.lens_share,
+                    fill_m: &structure.fill_m,
+                    sheet_ground: &structure.sheet_ground,
+                    prism: &structure.prism,
+                });
+                // The stage-6 column off the intersect ground, before any volcano (CB-8 runs before volcanism), on stage
+                // 5 at the sea the belt was joined at: what CB-8's rock read takes off the ground (G-R8).
+                let row_lat: Vec<f64> = (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
+                let col = cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
+                    gw,
+                    gh,
+                    world,
+                    seed: p.tect.seed,
+                    field: &field,
+                    sea_level: sea,
+                    peak_m: p.peak_m,
+                    crust: &base_raw,
+                    boundary_mask: &stress.boundary_mask,
+                    boundary_type: &stress.boundary_type,
+                    volcanic_field: &vec![0.0; gw * gh],
+                    volcano: None,
+                    row_lat_deg: &row_lat,
+                    blur_r: p.tect.blur_r,
+                    belt: Some(cartalith_terrain::geology::BeltRock {
+                        zone,
+                        frame,
+                        fold,
+                        cb7: Some(cartalith_terrain::geology::Cb7Rock { beds: &beds, cut_m: &[] }),
+                    }),
+                });
+                beds.set_stage6(&col, &field, p.peak_m / (1.0 - sea).max(1e-6));
+                beds
+            });
+            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps, structure, rise, beds });
             field
         }
         (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, share),
@@ -4440,6 +4506,8 @@ struct Cb8Ground<'a> {
     env_m: &'a [f32],
     rise: &'a [f32],
     cell_km: f64,
+    /// CB-7's stage 6 (`tect.belt_rock`), which CB-8's rock read takes; `None`: rock-blind.
+    beds: Option<&'a cartalith_terrain::geology::beds::BeltBeds>,
 }
 
 /// **The orogen relief stage** (owner Ruling CU item 1; CB-0; CB-8's steps 1-3 in `MOUNTAIN_BELT_REALISM_STUDY.md`
@@ -4460,6 +4528,10 @@ struct Cb8Ground<'a> {
 /// untested: two mutants survived the build and a third the verifier's run, 2026-12-20). Without `cb8` every statement is
 /// the stage as it was before CB-8, by control flow.
 ///
+/// With CB-7's beds (`Cb8Ground::beds`), CB-8 reads the rock at every step (study section 11.11, G-R7, G-R8) at
+/// `cartalith_terrain::geology::beds::ROCK_C`; at 0 it stays rock-blind by control flow. Returns, beside the belt
+/// weight, CB-8's cut in metres per cell (empty without `cb8`), which the finished geology adds to stage 6's depth.
+///
 /// Must never move a zone cell by the relief term's gullies or by the stand-in when `cb8` is given, or let CB-8 lower a
 /// cell under the lower of its input height and the floor.
 fn orogen_relief_stage(
@@ -4467,7 +4539,7 @@ fn orogen_relief_stage(
     inp: &cartalith_terrain::orogen::OrogenInputs,
     cb8: Option<Cb8Ground>,
     tune: &cartalith_terrain::orogen::OrogenTuning,
-) -> Vec<f32> {
+) -> (Vec<f32>, Vec<f32>) {
     let relief_zone = cb8.map(|c| cb8_relief_zones(c.zone));
     let belt = cartalith_terrain::orogen::apply_orogen_relief(
         field,
@@ -4475,9 +4547,12 @@ fn orogen_relief_stage(
         tune,
     );
     orogen_dissect(field, &belt, inp.gw, inp.gh, inp.world, inp.sea, inp.peak_m, tune, cb8.map(|c| c.zone));
+    let mut cut_m = Vec::new();
     if let Some(c) = cb8 {
         let floor = inp.sea + cartalith_terrain::geology::m_to_norm(tune.floor_m, inp.sea, inp.peak_m);
-        cartalith_terrain::belt::dissect::dissect(
+        let mpu = inp.peak_m / (1.0 - inp.sea).max(1e-6);
+        let rock = c.beds.filter(|_| cartalith_terrain::geology::beds::ROCK_C != 0.0).and_then(|b| b.erosion(c.zone, mpu));
+        let cut = cartalith_terrain::belt::dissect::dissect(
             field,
             &cartalith_terrain::belt::dissect::DissectInputs {
                 gw: inp.gw,
@@ -4489,10 +4564,14 @@ fn orogen_relief_stage(
                 rise: c.rise,
                 sea: inp.sea,
                 floor,
+                rock: rock.as_ref(),
             },
         );
+        if c.beds.is_some() {
+            cut_m = cut.iter().map(|&v| (f64::from(v) * mpu) as f32).collect();
+        }
     }
-    belt
+    (belt, cut_m)
 }
 
 /// **CB-8's zone map for the relief stage** (study section 11.10, "CB-8's build specification, rock-free", step 1):
@@ -4654,7 +4733,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // The tectonic substrate, warp to `normalize_field`: one function shared
     // with the New World preview (`preview::land_mask`), so the two can never
     // run different copies of it (`NEW_WORLD_PREVIEW_PROPOSAL.md` §7 risk 2).
-    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, belt_env } = tectonic_substrate(
+    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, mut belt_env } = tectonic_substrate(
         p,
         tect_plates,
         tect_vel,
@@ -4697,6 +4776,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let mut orogen_belt: Option<Vec<u8>> = None;
     // The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) only.
     let mut belt_weight: Option<Vec<f32>> = None;
+    // CB-7 (`tect.belt_rock`): stage 6 and CB-8's cut in metres, carried to the geology stage; `None` with it off.
+    let mut cb7_rock: Option<(cartalith_terrain::geology::beds::BeltBeds, Vec<f32>)> = None;
     if p.tect.orogen_relief {
         let t: Vec<f32> = match oro.as_deref() {
             Some(o) => o.iter().zip(&stress.stress_field).map(|(&o, &s)| (o as f64 + (s as f64).min(0.0)) as f32).collect(),
@@ -4718,8 +4799,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             .as_ref()
             .zip(belt_rock.as_ref())
             .filter(|(b, _)| p.tect.belt_causal && !b.rise.is_empty())
-            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km });
-        let belt = orogen_relief_stage(
+            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km, beds: b.beds.as_ref() });
+        let (belt, cut_m) = orogen_relief_stage(
             &mut field,
             &cartalith_terrain::orogen::OrogenInputs {
                 gw,
@@ -4736,6 +4817,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             cb8,
             &tune,
         );
+        // CB-7: stage 6 and CB-8's cut, for the finished geology (G-R8).
+        cb7_rock = belt_env.as_mut().and_then(|b| b.beds.take()).map(|b| (b, cut_m));
         orogen_belt = Some(late_breach_cells(&belt, tune.dissect_pin_below, causal_zone));
         if p.hypsometry_earth {
             belt_weight = Some(belt);
@@ -5051,7 +5134,13 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             row_lat_deg: &row_lat,
             blur_r: p.tect.blur_r,
             // LB-4 (owner Ruling KE LD5): where BR-2's belts were drawn, a collision's rock follows their zones in km.
-            belt: belt_rock.as_ref().map(|(zone, fold, frame)| cartalith_terrain::geology::BeltRock { zone, frame: *frame, fold }),
+            // CB-7 (`tect.belt_rock`): stage 6 cut as CB-8 cut it (`None` with the switch off: LB-4 as before).
+            belt: belt_rock.as_ref().map(|(zone, fold, frame)| cartalith_terrain::geology::BeltRock {
+                zone,
+                frame: *frame,
+                fold,
+                cb7: cb7_rock.as_ref().map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
+            }),
         })))
     } else {
         Geology::Absent(GeologyAbsent::ModelOff)
@@ -6569,7 +6658,7 @@ mod tests {
                 irregular: false,
                 zone: Some(zone),
             };
-            orogen_relief_stage(&mut f, &inputs, Some(Cb8Ground { zone, env_m: env, rise: &rise, cell_km: 5.0 }), tune);
+            orogen_relief_stage(&mut f, &inputs, Some(Cb8Ground { zone, env_m: env, rise: &rise, cell_km: 5.0, beds: None }), tune);
             f
         };
         let mpu = peak / (1.0 - sea);

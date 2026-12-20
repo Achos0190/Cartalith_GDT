@@ -1,0 +1,18 @@
+region3200_s4242
+  band edge  -12.. -9 km n=  1512 s7 p50   3090 cut p50   629 shale 0.00 member 0.00 core dist p50 11
+  band edge   -9.. -6 km n=  4562 s7 p50   3530 cut p50   655 shale 0.00 member 0.00 core dist p50 8
+  band edge   -6.. -3 km n=  8267 s7 p50   3629 cut p50   691 shale 0.00 member 0.00 core dist p50 6
+  band edge   -3..  0 km n=  5314 s7 p50   3523 cut p50   755 shale 0.00 member 0.00 core dist p50 5
+  band edge    0..  3 km n=  2535 s7 p50   2592 cut p50  1292 shale 0.47 member 0.43 core dist p50 17
+  band edge    3..  6 km n=  4245 s7 p50   2430 cut p50  1286 shale 0.44 member 0.44 core dist p50 20
+  band edge    6..  9 km n=  3755 s7 p50   2272 cut p50  1232 shale 0.43 member 0.46 core dist p50 23
+  band edge    9.. 12 km n=  3799 s7 p50   2137 cut p50  1216 shale 0.44 member 0.45 core dist p50 26
+  band edge   12.. 15 km n=  3668 s7 p50   2064 cut p50  1233 shale 0.46 member 0.43 core dist p50 29
+  band edge   15.. 18 km n=  3462 s7 p50   1934 cut p50  1273 shale 0.45 member 0.45 core dist p50 32
+  blind on the same cells:
+  band edge   -6.. -3 blind s7 p50   3824 cut p50   489 | rock s5 p50   4449 blind s5   4315
+  band edge   -3..  0 blind s7 p50   3852 cut p50   489 | rock s5 p50   4333 blind s5   4314
+  band edge    0..  3 blind s7 p50   3580 cut p50   480 | rock s5 p50   4031 blind s5   4042
+  band edge    3..  6 blind s7 p50   3425 cut p50   479 | rock s5 p50   3949 blind s5   3938
+  band edge    6..  9 blind s7 p50   3264 cut p50   484 | rock s5 p50   3786 blind s5   3813
+  band edge    9.. 12 blind s7 p50   3119 cut p50   473 | rock s5 p50   3570 blind s5   3694

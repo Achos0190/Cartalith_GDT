@@ -75,6 +75,7 @@ impl Map {
             boundary_type: &self.btype,
             folds,
             sheets: false,
+            rock: false,
         }
     }
 
@@ -343,7 +344,7 @@ fn the_amplitude_stays_under_its_cap_and_off_the_sea() {
             continue;
         }
         let (xk, yk) = m.frame.km(x, y);
-        let cap = (FOLD_RELIEF_PER_KM * cover_at(xk, yk, SEED).0).min(FOLD_HEIGHT_SHARE * f64::from(m.env[i]));
+        let cap = (FOLD_RELIEF_PER_KM * cover_at(xk, yk, SEED, 1.0).0).min(FOLD_HEIGHT_SHARE * f64::from(m.env[i]));
         assert!(f64::from(f) <= cap + 1e-3, "fold {f} over its cap {cap} at ({x}, {y})");
         half_cap |= f64::from(f) >= 0.5 * cap && f > 100.0;
         toe_bound |= f > 0.0 && f64::from(m.env[i]) < 50.0;
@@ -544,7 +545,7 @@ fn the_spacing_reads_the_salt() {
     };
     for (salt, k) in [(true, 1.15), (false, 1.0)] {
         let (x, y) = find(salt);
-        let r = cover_at(x, y, SEED).0 / (27.0 * factors_at(x, y, SEED).competent_km);
+        let r = cover_at(x, y, SEED, 1.0).0 / (27.0 * factors_at(x, y, SEED).competent_km);
         assert!((r - k).abs() < 1e-9, "salt {salt} at ({x}, {y}) km: {r}");
     }
 }
@@ -653,7 +654,7 @@ fn flank_map(far_rows: f64, zone_at: impl Fn(usize, usize) -> u8) -> Map {
 /// The rows of column 0 that are sheet ground (stage 3's sea: none).
 fn ground_rows(m: &Map, inp: &StructureInputs) -> Vec<usize> {
     let sea = vec![false; m.gw * m.gh];
-    let g = flank::sheet_ground(inp, &sea);
+    let g = flank::sheet_ground(inp, &sea, None).0;
     (0..m.gh).filter(|&y| g[y * m.gw]).collect()
 }
 
@@ -677,12 +678,12 @@ fn the_sheet_ground_is_the_outer_half_of_a_wide_bare_flank() {
     let wide = flank_map(96.0, |_, _| zone::FOREARC);
     assert_eq!(ground_rows(&wide, &wide.inputs(true)), rows, "the outer half of the 146.875 km flank");
     let sea = vec![false; wide.gw * wide.gh];
-    let g = flank::sheet_ground(&wide.inputs(true), &sea);
+    let g = flank::sheet_ground(&wide.inputs(true), &sea, None).0;
     assert_eq!(g.iter().filter(|&&b| b).count(), rows.len() * wide.gw, "every column alike");
     let narrow = flank_map(64.0, |_, _| zone::FOREARC);
     assert!(ground_rows(&narrow, &narrow.inputs(true)).is_empty(), "a 99 km flank is under W0");
     let folded = flank_map(96.0, |_, y| if (21..=68).contains(&y) { zone::FOLD_BELT } else { zone::FOREARC });
-    assert!(flank::sheet_ground(&folded.inputs(true), &sea).iter().all(|&b| !b), "a folded flank carries none");
+    assert!(flank::sheet_ground(&folded.inputs(true), &sea, None).0.iter().all(|&b| !b), "a folded flank carries none");
     let patch = |x: usize, y: usize| (50..=60).contains(&x) && (90..=95).contains(&y);
     let bare = flank_map(96.0, |x, y| {
         if (21..=66).contains(&y) {
@@ -693,7 +694,7 @@ fn the_sheet_ground_is_the_outer_half_of_a_wide_bare_flank() {
             zone::FOREARC
         }
     });
-    let g = flank::sheet_ground(&bare.inputs(true), &sea);
+    let g = flank::sheet_ground(&bare.inputs(true), &sea, None).0;
     for y in 0..bare.gh {
         for x in 0..bare.gw {
             let want = (67..=111).contains(&y) && !patch(x, y);
@@ -719,7 +720,7 @@ fn sheet_inputs(m: &Map, sheets: bool) -> StructureInputs<'_> {
 fn the_sheets_stand_on_their_ground_beside_the_folds() {
     let m = flank_map(96.0, |_, y| if (4..=19).contains(&y) { zone::FOLD_BELT } else { zone::FOREARC });
     let sea = vec![false; m.gw * m.gh];
-    let ground = flank::sheet_ground(&m.inputs(true), &sea);
+    let ground = flank::sheet_ground(&m.inputs(true), &sea, None).0;
     let off = build_structure(&sheet_inputs(&m, false));
     assert!(off.sheet_m.is_empty() && off.sheet_axes.is_empty() && off.sheet_ground.is_empty(), "nothing of step 5b off");
     let mut bare = flank_map(96.0, |_, y| if (4..=19).contains(&y) { zone::FOLD_BELT } else { zone::FOREARC });
@@ -791,7 +792,7 @@ fn a_sheet_is_a_fold_scaled_twice_in_plan() {
     let inp = m.inputs(true);
     let lam = vec![12.0; gwp * ghp];
     let folds = candidates(&inp, &lam, gwp, ghp, cp, &FOLD_PASS);
-    let sheets = candidates(&inp, &lam, gwp, ghp, cp, &Pass { salt: CANDIDATE_SALT, len_k: SHEET_K, front: None });
+    let sheets = candidates(&inp, &lam, gwp, ghp, cp, &Pass { salt: CANDIDATE_SALT, len_k: SHEET_K, front: None, verge: false });
     assert_eq!(folds.len(), sheets.len());
     let at = |v: &[Candidate]| {
         let mut v: Vec<(u64, u64, [f64; MOST], f64)> = v.iter().map(|c| (c.x.to_bits(), c.y.to_bits(), c.knot, c.want)).collect();
@@ -806,7 +807,7 @@ fn a_sheet_is_a_fold_scaled_twice_in_plan() {
         }
         assert!((s.3 - (2.0 * f.3).min(400.0)).abs() < 1e-9, "the chain: {} and {}", f.3, s.3);
     }
-    let own = candidates(&inp, &lam, gwp, ghp, cp, &Pass { salt: SHEET_CANDIDATE_SALT, len_k: SHEET_K, front: None });
+    let own = candidates(&inp, &lam, gwp, ghp, cp, &Pass { salt: SHEET_CANDIDATE_SALT, len_k: SHEET_K, front: None, verge: false });
     let mut first: Vec<f64> = own.iter().map(|c| c.knot[0]).collect();
     first.sort_by(f64::total_cmp);
     let q = |p: f64| first[(p * (first.len() - 1) as f64) as usize];
@@ -925,7 +926,7 @@ fn a_world_maps_flank_reads_its_margin_across_the_seam() {
     let ground = |shift: usize| {
         let m = world_flank(shift);
         let sea = vec![false; m.gw * m.gh];
-        flank::sheet_ground(&StructureInputs { world: true, ..m.inputs(true) }, &sea)
+        flank::sheet_ground(&StructureInputs { world: true, ..m.inputs(true) }, &sea, None).0
     };
     let (home, moved) = (ground(0), ground(120));
     let count = home.iter().filter(|&&b| b).count();
@@ -935,4 +936,154 @@ fn a_world_maps_flank_reads_its_margin_across_the_seam() {
     let rolled: Vec<bool> = (0..moved.len()).map(|i| home[(i / gw) * gw + (i % gw + gw - 120) % gw]).collect();
     let differ = (0..moved.len()).filter(|&i| moved[i] != rolled[i]).count();
     assert_eq!(differ, 0, "the moved flank's ground is not the home flank's moved: {differ} cells differ");
+}
+
+/// The same ramp as [`Map::ramp`] on an 800 km map's cells (0.39 km, where bar G3 reads: at 1.56 km a fold is two or
+/// three cells wide and its limbs are not resolved) at another place on the planet (`x0_km`, `y0_km`).
+fn ramp_at(x0_km: f64, y0_km: f64) -> Map {
+    let c = 800.0 / 2048.0;
+    let mut m = Map::ramp(c, zone::FOLD_BELT);
+    m.frame = PlanetFrame { x0_km, y0_km, cell_km: c };
+    m
+}
+
+/// The forelimb ratio of a fold field on the ramp (whose `E` falls toward -y, row 0): the mean fall toward the foreland
+/// where the field falls that way over the mean where it rises, on cells over 1 m whose column `keep` takes.
+fn ramp_forelimb(m: &Map, f: &[f32], keep: impl Fn(usize) -> bool) -> (f64, usize) {
+    let (gw, gh) = (m.gw, m.gh);
+    let (mut fall, mut rise, mut nf, mut nr) = (0.0, 0.0, 0usize, 0usize);
+    for y in 1..gh - 1 {
+        for x in 0..gw {
+            let i = y * gw + x;
+            if f[i] <= 1.0 || !keep(i) {
+                continue;
+            }
+            // Toward -y: positive where the field is lower on the foreland side.
+            let d = 0.5 * (f64::from(f[i + gw]) - f64::from(f[i - gw]));
+            if d > 0.0 {
+                fall += d;
+                nf += 1;
+            } else if d < 0.0 {
+                rise -= d;
+                nr += 1;
+            }
+        }
+    }
+    ((fall / nf.max(1) as f64) / (rise / nr.max(1) as f64), nf + nr)
+}
+
+/// Protects: CB-7's G-R1, vergence by detachment (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11; Dahlen 1990 p. 95):
+/// with the rock switch, a fold over a shale or basement column verges toward the foreland (its forelimb at least 1.2
+/// times its backlimb's slope) and one over salt stands symmetric (0.85-1.15); off, every fold is round 4's symmetric
+/// lens. Read on the ramp on an 800 km map's cells at a place where the planet's columns hold both (found by a fixed
+/// scan of seed 12 345's planet), cells grouped by their own column. MUTATION: the salt share 0.5 to 0.35 in `forelimb_share` (bar G3's
+/// mutant: salt verges too).
+#[test]
+fn a_fold_verges_by_what_it_is_detached_on() {
+    let salt_at = |m: &Map, i: usize| {
+        let (xk, yk) = m.frame.km(i % m.gw, i / m.gw);
+        column_at(xk, yk, SEED).detachment == Detachment::Salt
+    };
+    let m = (0..400)
+        .map(|k| ramp_at(1_000.0 + 97.0 * k as f64, 2_000.0 + 53.0 * (k % 37) as f64))
+        .find(|m| {
+            let s = (0..m.gw * m.gh).filter(|&i| salt_at(m, i)).count() as f64 / (m.gw * m.gh) as f64;
+            (0.35..0.65).contains(&s)
+        })
+        .expect("a place with salt and shale columns");
+    let on = build_structure(&StructureInputs { rock: true, ..m.inputs(true) });
+    let off = build_structure(&m.inputs(true));
+    let (salt_on, n1) = ramp_forelimb(&m, &on.fold_m, |i| salt_at(&m, i));
+    let (rest_on, n2) = ramp_forelimb(&m, &on.fold_m, |i| !salt_at(&m, i));
+    let (all_off, _) = ramp_forelimb(&m, &off.fold_m, |_| true);
+    println!("CB-7 G-R1: forelimb ratio salt {salt_on:.3} ({n1} cells), shale or basement {rest_on:.3} ({n2}), switch off {all_off:.3}");
+    assert!(n1 > 300 && n2 > 300, "both groups read: {n1}, {n2}");
+    assert!(rest_on >= 1.2, "a shale or basement fold verges: {rest_on}");
+    assert!((0.85..=1.15).contains(&salt_on), "a salt fold is symmetric: {salt_on}");
+    assert!((0.85..=1.15).contains(&all_off), "off, round 4's symmetric lens: {all_off}");
+}
+
+/// Protects: CB-7's G-R2 exports and G-R9's member. With the rock switch, `lens_share` is each fold cell's share of its
+/// own lens's peak (in 0..1, 1 near every crest, 0 off every fold), `fill_m` step 7's fill (never negative, and over 1
+/// m somewhere on the ramp's synclines), and the folds stand `MEMBER_K` times as far apart (1.15-1.45 times the
+/// switch-off spacing, one map's draw); off, all three exports are empty. MUTATIONS: the member not scaled in the folds'
+/// cover (`member_k(inp)` read as 1 in `fold_ground`); the share read off the cell's own lens instead of the winning
+/// one (`peak[win[i]]` as `peak[0]`).
+#[test]
+fn the_structure_exports_its_lens_share_and_fill_and_widens_with_the_member() {
+    let m = Map::ramp(CELL, zone::FOLD_BELT);
+    let off = build_structure(&m.inputs(true));
+    assert!(off.lens_share.is_empty() && off.fill_m.is_empty() && off.prism.is_empty(), "nothing exported off");
+    let on = build_structure(&StructureInputs { rock: true, ..m.inputs(true) });
+    let n = m.gw * m.gh;
+    assert_eq!((on.lens_share.len(), on.fill_m.len()), (n, n));
+    assert!(on.lens_share.iter().all(|&s| (0.0..=1.0).contains(&s)), "a share");
+    assert!((0..n).all(|i| (on.fold_m[i] > 0.0) == (on.lens_share[i] > 0.0)), "a share exactly where a fold stands");
+    // Each fold's crest reads near 1: the highest share under each axis's cells.
+    let folds = on.axes.last().map_or(0, |a| a.fold as usize + 1);
+    let mut best = vec![0f32; folds];
+    for a in &on.axes {
+        let (x, y) = cell_of(&m, a);
+        let i = y.min(m.gh - 1) * m.gw + x.min(m.gw - 1);
+        best[a.fold as usize] = best[a.fold as usize].max(on.lens_share[i]);
+    }
+    let near = best.iter().filter(|&&b| b > 0.9).count();
+    assert!(near as f64 >= 0.8 * folds as f64, "{near} of {folds} crests read over 0.9 of their own peak");
+    assert!(on.fill_m.iter().all(|&f| f >= 0.0) && on.fill_m.iter().any(|&f| f > 1.0), "step 7's fill");
+    let ratio = across_spacing(&on.axes) / across_spacing(&off.axes);
+    assert!((1.15..=1.45).contains(&ratio), "the folds widen with the member: {ratio}");
+}
+
+/// Protects: CB-7's G-R6, the prism and the forearc's sheets by trench sediment, on step 5b's hand-worked flank (divide
+/// at row 20, half-width 146.875 km, the outer half from row 67 to the toe at row 111): at full sediment (`r` 1) the
+/// prism is that outer half and the sheet ground is S3's; at `r` 0.5 both start at 0.75 of the half-width (110.2 km,
+/// row 91); at `r` 0, or with no subduction margin (`r` NaN), the forearc carries neither. A 99 km flank, under the
+/// sheets' W0, still takes a prism. MUTATIONS: `PRISM_SHARE` 0.5 to 1.0; the forearc's sheet ground not cut
+/// (`out[i] &= outer` dropped); NaN read as full sediment.
+#[test]
+fn a_forearc_takes_its_prism_by_its_trench_sediment() {
+    let rows = |g: &[bool], m: &Map| -> Vec<usize> { (0..m.gh).filter(|&y| g[y * m.gw]).collect() };
+    let wide = flank_map(96.0, |_, _| zone::FOREARC);
+    let sea = vec![false; wide.gw * wide.gh];
+    let inp = wide.inputs(true);
+    let at = |r: f64| flank::sheet_ground(&inp, &sea, Some(&vec![r; wide.gw * wide.gh]));
+    // The far side (past the divide, row 20); the near side, facing the margin, takes its own outer share too.
+    let far = |g: &[bool]| rows(g, &wide).into_iter().filter(|&y| y > 20).collect::<Vec<_>>();
+    let (g1, p1) = at(1.0);
+    assert_eq!(far(&p1), (67..=111).collect::<Vec<_>>(), "full sediment: the outer half");
+    assert_eq!(rows(&g1, &wide), (67..=111).collect::<Vec<_>>(), "and the sheets' ground is S3's");
+    assert!(rows(&p1, &wide).iter().any(|&y| y < 20), "the near side's outer half is prism too (no W0 for the prism)");
+    let (g5, p5) = at(0.5);
+    assert_eq!(far(&p5), (91..=111).collect::<Vec<_>>(), "half the sediment: the outer quarter");
+    assert_eq!(rows(&g5, &wide), (91..=111).collect::<Vec<_>>(), "the sheets cut to it");
+    for r in [0.0, f64::NAN] {
+        let (g, p) = at(r);
+        assert!(g.iter().chain(&p).all(|&b| !b), "no sediment ({r}): neither");
+    }
+    let narrow = flank_map(64.0, |_, _| zone::FOREARC);
+    let (g, p) = flank::sheet_ground(&narrow.inputs(true), &sea, Some(&vec![1.0; narrow.gw * narrow.gh]));
+    assert!(g.iter().all(|&b| !b) && p.iter().any(|&b| b), "a narrow forearc: a prism, no sheets");
+    // Off the forearc the sediment changes nothing.
+    let fold = flank_map(96.0, |_, _| zone::FOLD_BELT);
+    let fi = fold.inputs(true);
+    assert_eq!(flank::sheet_ground(&fi, &sea, Some(&vec![0.0; fold.gw * fold.gh])).0, flank::sheet_ground(&fi, &sea, None).0);
+}
+
+/// Protects: G-R6's `r` is its nearest subduction margin's: every cell reads `prism_share_of(trench_km)` at the
+/// nearest `SUBDUCTION_OC` cell's planet km, and NaN where the map has none (no value is not a plausible one).
+/// MUTATION: the cell's own trench read (`inp.frame.km(j % gw, ..)` with the cell's own index).
+#[test]
+fn a_cells_sediment_is_its_nearest_margins() {
+    let mut m = flank_map(96.0, |_, _| zone::FOREARC);
+    assert!(prism_r(&m.inputs(true)).iter().all(|r| r.is_nan()), "no subduction margin: no value");
+    let gw = m.gw;
+    for x in 0..gw {
+        m.btype[3 * gw + x] = crate::btype::SUBDUCTION_OC;
+    }
+    let r = prism_r(&m.inputs(true));
+    for i in [10 * gw + 5, 80 * gw + 100, 130 * gw + 191] {
+        let (xk, yk) = m.frame.km(i % gw, 3);
+        let want = crate::geology::beds::prism_share_of(crate::geology::beds::trench_km(xk, yk, SEED));
+        assert_eq!(r[i], want, "cell {i} reads the margin cell straight across");
+    }
 }

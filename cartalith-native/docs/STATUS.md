@@ -1703,7 +1703,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
 - **Offered since Ruling KV (2026-12-15):** World ▸ Tectonics ▸ "New mountain ranges (early version)", still off by default;
   CB-6's folded part is in it since 2026-12-20 (entry "CB-6's stage 5"; the app's `tect.belt_folds` is on, which turns the
   whalebacks on under the switch); CB-6's thrust sheets are built behind their own hidden switch, `tect.belt_sheets`, off
-  at both boundaries (entry "CB-6's thrust sheets"), so the offered switch does not draw them; CB-7 to CB-9 are not built; the arc cores are built (entry "island arcs on the front tier") and join it when they land after the Opus check.
+  at both boundaries (entry "CB-6's thrust sheets"), so the offered switch does not draw them; CB-7's rock is built behind its own hidden switch, `tect.belt_rock`, off at both boundaries (entry "CB-7's rock types"); CB-9 is not built; the arc cores are built (entry "island arcs on the front tier") and join it when they land after the Opus check.
 - **The switch.** `tect.belt_causal` (hidden until Ruling KV; `cartalith_engine::TectonicParams::belt_causal`): **off in
   `params::defaults`, in `WorldParams::defaults` and for a save without the key** until CB-9 (Ruling KM O4), so no
   world the app makes moves. Parameter count 197.
@@ -2327,12 +2327,68 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     20 km or more from every zone on five worlds.
   - **At 3 200 km on the four design worlds:** coherence 0.28-0.38 (unchanged within 0.01); depth at half the cell
     0.933-0.959 (0.921-0.951 before); CB-R2 unchanged within 0.1 except **12345 `2+`, 2.09 on 9 to 2.75 on 11**, over
-    1.86, judged by eye (Ruling LA (h)); the lowland among its 32 below-sea pockets is cut up to a mean 532 m less.
+    1.86, judged by eye (Ruling LA (h)); the change on 12345 is the fade build's canyons toward deep below-sea pits
+    inside the mountains taken out, up to about 4 km in a cell (row 1219, column 923: stage 5 4 395 m, the fade build
+    147 m, now 4 137 m; 1 043 cells cut over 1 km less), not a lowland cut less (corrected by the CB-8 verifier, 2026-12-20).
 - **Unchanged with the switch off:** the 18 `coast_detail` digests identical to the switch-off file.
 - **Verified by:** four new tests (`a_cell_at_the_sea_level_is_ground`, `a_share_scales_k_and_the_ocean_stands_at_the_sea`,
   `an_inland_hollow_is_crossed_at_its_spill`, `the_ocean_is_the_water_bodies_ocean`); 16 named mutants each red alone
   (the verifier's V1 and `K x w²` among them); `par_test.py` on the tree rebased onto origin `2d40d7f6`: 7 569 passed,
   0 failed, 232 ignored, 81 binaries (doctests 1 passed); the aarch64 build finishes. Opus check owed.
+
+### Mountain belts: CB-7's rock types, in Rust (Ruling LA (r), (v), (w), (y), (z), (aa), (ab), (af), (ai), 2026-12-20)
+
+- **What.** `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11, rows G-R1 to G-R15, built behind a new hidden switch,
+  `tect.belt_rock` (`TectonicParams::belt_rock`): off in `params::defaults`, `WorldParams::defaults` and for a save
+  without the key. It acts only under `tect.belt_causal` and `tect.belt_folds`. Parameter count 200.
+  - **The warp** (`foreland::warp_km`, Ruling LA (ai)): every rock lookup, and every zone edge and `E` where the belt
+    draws them (`belt::warp_corners`), read at a 40 km planet-periodic displacement.
+  - **The structure:**
+    - folds verge by the detachment at their axis middle (G-R1);
+    - the member is 1.3 times its draw, and the folds' spacing follows (G-R9);
+    - `Structure` exports `lens_share`, `fill_m` and `prism` (G-R2);
+    - forearcs take a prism and sheets by trench sediment (G-R6).
+  - **Stage 6** (`geology::beds`, new): the bed stack at the warped point, cut by the stage-5 surface. Crests show the
+    member, synclines the weak beds, with a structural level, a 3 x 3 span, and the schist band 0-30 km from the core.
+  - **CB-8 reads the rock** each step: `(kappa / 0.8) ^ 1`, fractured crystalline at `F` 0.5, `ln f` averaged over the
+    network's blocks (`dissect::RockNet`).
+  - **The finished world** reads stage-6 depth plus CB-8's cut, and a core's gneiss edge bows 10-30 km.
+- **Measured** (`cartalith-native/docs/evidence/causal-belts-cb7-rust-2026-12-20/README.md`), rock-blind (`c0+sh`)
+  against CB-7 (`c0+sh+rk`) on 3 200 km 12345, 31337, 4242 and 71077345, 1 600 km 4242 and 71077345, and 800 km 4242
+  and 71077345:
+  - **Met everywhere read:**
+    - G4: 0.86-0.91 and 0.998-1.000;
+    - G6 `lift`: 1.28-2.27;
+    - G9: 0.43;
+    - G11: at most 0.004;
+    - G12: 0.46-0.84;
+    - the depth at half the cell: 1.016-1.071;
+    - B13a at most 0.0004, B13b at most 3.2 %, coherence 0.30-0.49.
+  - **Red as written, the owner's to weigh** (README section 4):
+    - **G7's CB-R2: +1 binding failure** on 800 km 4242 `0+` (0.71 to 2.41 on 7), 800 km 71077345 `0-` (1.14 to 2.24
+      on 8) and 3 200 km 31337 `0+` (0.83 to 2.50 on 6, widened by the warp);
+    - **G10's strike valley is deeper, not shallower** (0.50-3.5 of rock-blind's). The valley moves to the schist
+      band's outer edge, where shale meets schist; the frame shows no valley along it;
+    - **G3** 1.14 on 800 km 71077345's shale cells and 1 600 km 4242's basement cells (2.95 and 1.51 on 800 km 4242);
+    - **G5** gneiss 0.107 on 3 200 km 31337 after stage 7;
+    - **G13** 0.73 on 1 600 km 71077345;
+    - **G15** 1.51 on 800 km 4242;
+    - **G14** at the band's edge 1.62-1.67 on 800 km 4242 and 71077345 and 1 600 km 4242 (bar 1.35; 1.06 on the
+      study's 1 600 km 71077345; fold ground 1.03-1.20, met);
+    - **LB-B6:** the stage-6 rock agrees on 0.41-0.80 of matched cells between windows (the columns 0.999), because the
+      windows' belts differ upstream.
+  - **Frames, opened:** 1 600 km 71077345 with the rock looks at least as good as rock-blind (Ruling LA (y)). Zone 3's
+    edge at 800 km 4242 is no longer a ruled line. A dotted line of pits follows the band's edge in the finished relief
+    at 800 km; it comes from the stages after CB-8, not CB-8.
+  - **Cost** (quiet): CB-8 with the rock is 1.13-1.22 times CB-8 alone; the whole world 1.09-1.11 times.
+- **Unchanged with the switch off:** the 18 `coast_detail` digests are identical to base `59ae9532`'s. The rock-blind
+  arm's 224 dumps are byte-identical but for the timing in 8 `.cb8.json`.
+- **CB-8's owed items, folded in:**
+  - a world map's seam hollow is inland (mutant `inland(.., false)` red);
+  - a lake's spill falls as its outlet is cut (dropping the per-step reset is red);
+  - the 12345 `2+` wording is corrected (entry "CB-8 routes across the inland hollows").
+- **Verified by:** 15 new tests (beds 7, structure 4, dissect 3 including CB-8's two, belt 1); 26 unit mutants, each red
+  alone; seven world mutants (G3, G5, G6, G13, G14 red; G10 already red, and no band reads it shallower, 1.35 against 1.63; G15's fade mutant stays green, since the bar is a ratio of two arms that both take it); [PAR STATUS]. Opus check owed.
 
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 

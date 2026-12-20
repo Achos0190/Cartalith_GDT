@@ -337,8 +337,12 @@ pub struct BedStack {
 ///
 /// Must never read a grid, a margin or a height (a pure function of planet km and the seed, as `column_at`, so every
 /// window and a zoomed tile read the same stack: bar LB-B6), and must never move a value `column_at` returns.
+///
+/// `member_k` scales both competent members (1 everywhere but CB-7's switch, which reads [`MEMBER_K`]: Ruling LA (z)),
+/// so the weak beds give up what the members gain and the stack still sums to the cover. At 1 the stack is CB-1's bit for
+/// bit (`x * 1.0` is `x`).
 #[must_use]
-pub fn beds_at(x_km: f64, y_km: f64, seed: i32) -> BedStack {
+pub fn beds_at(x_km: f64, y_km: f64, seed: i32, member_k: f64) -> BedStack {
     let c = column_at(x_km, y_km, seed);
     if c.detachment == Detachment::Basement {
         return BedStack { beds: Vec::new(), detachment: c.detachment, detachment_km: 0.0, basement: BASEMENT_ROCK };
@@ -349,9 +353,9 @@ pub fn beds_at(x_km: f64, y_km: f64, seed: i32) -> BedStack {
     let draw = |k: i32| hash(i, j, (seed ^ SALT).wrapping_add(k));
     let member = if c.carbonate { Rock::Limestone } else { Rock::Sandstone };
     let detachment_km = DETACHMENT_SHARE * c.cover_km;
-    let mut members = vec![c.competent_km];
+    let mut members = vec![c.competent_km * member_k];
     if c.thick {
-        members.push(COMPETENT_KM.0 + (COMPETENT_KM.1 - COMPETENT_KM.0) * draw(11));
+        members.push((COMPETENT_KM.0 + (COMPETENT_KM.1 - COMPETENT_KM.0) * draw(11)) * member_k);
     }
     // One weak bed above each member and one below the last; their shares of what the members and the detachment
     // leave of the cover.
@@ -366,6 +370,47 @@ pub fn beds_at(x_km: f64, y_km: f64, seed: i32) -> BedStack {
         }
     }
     BedStack { beds, detachment: c.detachment, detachment_km, basement: BASEMENT_ROCK }
+}
+
+/// **CB-7 (G-R9; owner Ruling LA (z) and (aa)): the competent member's thickness under CB-7's switch, as a factor on its
+/// draw** ([`COMPETENT_KM`], so 0.25-0.57 km). The owner's pick on the frames at today, 1.3, 1.5, 2 and 3 times
+/// (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11, G-R9). Every reader takes it together and none is re-scaled on its
+/// own: the fold spacing and the amplitude cap (`belt::structure`'s cover read), the sheets' spacing, LB-4's cap depth
+/// (`geology::build_geology`) and the bed stack ([`beds_at`]'s `member_k`). With the switch off every reader multiplies
+/// by 1.
+pub const MEMBER_K: f64 = 1.3;
+
+/// **CB-7 (G-R10): how far, km, the point every rock lookup reads may be moved**, per octave a share of it
+/// ([`WARP_OCTAVES`]): judgement (study section 11.11, G-R10: a lattice edge runs straight for 100 km and more, a real
+/// facies boundary does not; 40 km kept over 80 on the frames `zwarp_*`). Ruling LA (ai) reads the same warp where the
+/// belt draws its zones and `E` (`belt::build_belt`).
+pub const WARP_KM: f64 = 40.0;
+/// G-R10's two octaves: (lattice km, share of [`WARP_KM`], salt for x; y takes the salt plus 1), the study's numbers.
+pub const WARP_OCTAVES: [(f64, f64, i32); 2] = [(120.0, 1.0, 0x5A3C_0001), (30.0, 0.25, 0x5A3C_0003)];
+
+/// **Value noise in planet km, 0..1, periodic round the planet** (CB-7's noises): `cartalith_noise::pvnoise` on a
+/// lattice of whole cells round the planet, the nearest to `lattice_km` (120 km reads 119.985 km), so a world map's read
+/// meets itself at the date line and every window reads the same value at the same planet km (bar LB-B6). Its salt is
+/// xored into the seed. Must never read a grid.
+#[must_use]
+pub fn planet_noise(x_km: f64, y_km: f64, lattice_km: f64, salt: i32, seed: i32) -> f64 {
+    let p = (PLANET_KM / lattice_km).round().max(1.0);
+    let lat = PLANET_KM / p;
+    cartalith_noise::pvnoise(x_km / lat, y_km / lat, seed ^ salt, p as i32)
+}
+
+/// **G-R10's displacement at planet km `(x_km, y_km)`, km** (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11): per axis
+/// the sum over [`WARP_OCTAVES`] of `WARP_KM x share x (2 n - 1)`, `n` [`planet_noise`] (y with the salt plus 1), so
+/// at most 50 km on an axis. What every CB-7 rock lookup and (Ruling LA (ai)) the belt's zones and `E` read at
+/// `(x + wx, y + wy)`. Must never read anything but planet km and the seed.
+#[must_use]
+pub fn warp_km(x_km: f64, y_km: f64, seed: i32) -> (f64, f64) {
+    let (mut wx, mut wy) = (0.0, 0.0);
+    for &(lat, share, salt) in &WARP_OCTAVES {
+        wx += WARP_KM * share * (2.0 * planet_noise(x_km, y_km, lat, salt, seed) - 1.0);
+        wy += WARP_KM * share * (2.0 * planet_noise(x_km, y_km, lat, salt + 1, seed) - 1.0);
+    }
+    (wx, wy)
 }
 
 #[cfg(test)]
@@ -569,7 +614,7 @@ mod tests {
             for j in 0..ny {
                 for i in 0..nx {
                     let (sx, sy) = site(i, j, seed, cw, ch);
-                    let (c, s) = (column_at(sx, sy, seed), beds_at(sx, sy, seed));
+                    let (c, s) = (column_at(sx, sy, seed), beds_at(sx, sy, seed, 1.0));
                     assert_eq!((s.detachment, s.basement), (c.detachment, Rock::Gneiss), "{c:?}");
                     if c.detachment == Detachment::Basement {
                         assert!(s.beds.is_empty() && s.detachment_km == 0.0, "a craton's cover has no stack: {s:?}");
@@ -610,9 +655,9 @@ mod tests {
     #[test]
     fn the_bed_stack_is_one_per_patch_and_a_function_of_planet_km() {
         for &(x, y) in &[(1_000.0, 5_000.0), (20_000.0, 9_000.0), (39_900.0, 12_000.0)] {
-            let a = beds_at(x, y, 12345);
-            assert_eq!(a, beds_at(x + PLANET_KM, y, 12345), "one planet round to the east");
-            assert_eq!(a, beds_at(x - PLANET_KM, y, 12345), "one planet round to the west");
+            let a = beds_at(x, y, 12345, 1.0);
+            assert_eq!(a, beds_at(x + PLANET_KM, y, 12345, 1.0), "one planet round to the east");
+            assert_eq!(a, beds_at(x - PLANET_KM, y, 12345, 1.0), "one planet round to the west");
         }
         let (_, _, cw, ch) = lattice();
         let mut pairs = 0;
@@ -621,13 +666,13 @@ mod tests {
             let here = column_at(x, y, 31337).segment;
             for (dx, dy) in [(0.3 * cw, 0.0), (0.0, 0.3 * ch), (-0.3 * cw, 0.2 * ch)] {
                 if column_at(x + dx, y + dy, 31337).segment == here {
-                    assert_eq!(beds_at(x, y, 31337), beds_at(x + dx, y + dy, 31337), "one patch, one stack");
+                    assert_eq!(beds_at(x, y, 31337, 1.0), beds_at(x + dx, y + dy, 31337, 1.0), "one patch, one stack");
                     pairs += 1;
                 }
             }
         }
         assert!(pairs >= 10, "the sample holds points of one patch: {pairs}");
-        let differ = (0..200).filter(|k| beds_at(*k as f64 * 197.0, 7_000.0, 1) != beds_at(*k as f64 * 197.0, 7_000.0, 2)).count();
+        let differ = (0..200).filter(|k| beds_at(*k as f64 * 197.0, 7_000.0, 1, 1.0) != beds_at(*k as f64 * 197.0, 7_000.0, 2, 1.0)).count();
         assert!(differ > 100, "another seed is another planet: {differ} of 200 differ");
     }
 }

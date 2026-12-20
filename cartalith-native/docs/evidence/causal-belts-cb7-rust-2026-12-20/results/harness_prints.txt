@@ -1,0 +1,52 @@
+MRB region1600 s71077345 c0+sh: CB-8 erosion 8077 ms, 446751 cells moved
+MRB region1600 s71077345 c0+sh+rk: CB-7 ground 154850 cells (prism 48504, band 32327), stacks 18; G4 crests on the member 0.899 (20520), syncline floors weak 0.998 (6159); G12 floors weak with the level 0.808; G5 zone-2 land 69112: cover 1.000 / 0.996, gneiss 0.000 / 0.004 (stage 6 / 7)
+MRB region1600 s71077345 c0+sh+rk: CB-8 erosion 7891 ms, 429360 cells moved
+MRB region1600 s71077345 c0+sh+rk: terrain land 0.301, land m p10 79 p50 727 p90 1681 p99 3979 max 7570 | vs first arm RMS 332.3 m, 0.700 of cells moved | generate 15537 ms
+MRB region1600 s4242 c0+sh: CB-8 erosion 3423 ms, 202606 cells moved
+MRB region1600 s4242 c0+sh+rk: CB-7 ground 99914 cells (prism 0, band 37240), stacks 7; G4 crests on the member 0.904 (9663), syncline floors weak 1.000 (1519); G12 floors weak with the level 0.831; G5 zone-2 land 50291: cover 1.000 / 1.000, gneiss 0.000 / 0.000 (stage 6 / 7)
+MRB region1600 s4242 c0+sh+rk: CB-8 erosion 4086 ms, 196795 cells moved
+MRB region1600 s4242 c0+sh+rk: terrain land 0.301, land m p10 51 p50 526 p90 2193 p99 4651 max 11089 | vs first arm RMS 346.7 m, 0.698 of cells moved | generate 11235 ms
+MRB region3200 s12345 c0+sh: CB-8 erosion 1950 ms, 115265 cells moved
+MRB region3200 s12345 c0+sh+rk: CB-7 ground 53737 cells (prism 2253, band 12557), stacks 11; G4 crests on the member 0.861 (6293), syncline floors weak 0.998 (1541); G12 floors weak with the level 0.463; G5 zone-2 land 25324: cover 1.000 / 0.954, gneiss 0.000 / 0.046 (stage 6 / 7)
+MRB region3200 s12345 c0+sh+rk: CB-8 erosion 2402 ms, 118589 cells moved
+MRB region3200 s12345 c0+sh+rk: terrain land 0.302, land m p10 93 p50 460 p90 1359 p99 6300 max 8553 | vs first arm RMS 348.5 m, 0.531 of cells moved | generate 16785 ms
+MRB region3200 s31337 c0+sh: CB-8 erosion 3368 ms, 195573 cells moved
+MRB region3200 s31337 c0+sh+rk: CB-7 ground 58534 cells (prism 15713, band 7089), stacks 13; G4 crests on the member 0.885 (8144), syncline floors weak 0.999 (2202); G12 floors weak with the level 0.573; G5 zone-2 land 29820: cover 1.000 / 0.893, gneiss 0.000 / 0.107 (stage 6 / 7)
+MRB region3200 s31337 c0+sh+rk: CB-8 erosion 3660 ms, 197045 cells moved
+MRB region3200 s31337 c0+sh+rk: terrain land 0.302, land m p10 40 p50 732 p90 3035 p99 5497 max 9141 | vs first arm RMS 519.8 m, 0.581 of cells moved | generate 10725 ms
+MRB region3200 s4242 c0+sh: CB-8 erosion 3248 ms, 211575 cells moved
+MRB region3200 s4242 c0+sh+rk: CB-7 ground 115873 cells (prism 0, band 19701), stacks 15; G4 crests on the member 0.905 (15217), syncline floors weak 0.999 (3286); G12 floors weak with the level 0.780; G5 zone-2 land 54806: cover 1.000 / 0.998, gneiss 0.000 / 0.002 (stage 6 / 7)
+MRB region3200 s4242 c0+sh+rk: CB-8 erosion 4296 ms, 216228 cells moved
+MRB region3200 s4242 c0+sh+rk: terrain land 0.301, land m p10 63 p50 473 p90 2765 p99 6777 max 11089 | vs first arm RMS 391.0 m, 0.520 of cells moved | generate 10819 ms
+MRB region3200 s71077345 c0+sh: CB-8 erosion 4135 ms, 351861 cells moved
+MRB region3200 s71077345 c0+sh+rk: CB-7 ground 114656 cells (prism 13014, band 21694), stacks 31; G4 crests on the member 0.893 (14327), syncline floors weak 0.999 (3388); G12 floors weak with the level 0.541; G5 zone-2 land 62395: cover 1.000 / 0.984, gneiss 0.000 / 0.016 (stage 6 / 7)
+MRB region3200 s71077345 c0+sh+rk: CB-8 erosion 4622 ms, 342935 cells moved
+MRB region3200 s71077345 c0+sh+rk: terrain land 0.301, land m p10 66 p50 648 p90 4469 p99 5871 max 6949 | vs first arm RMS 472.9 m, 0.645 of cells moved | generate 10925 ms
+MRB region800 s4242 c0+sh: CB-8 erosion 4761 ms, 348054 cells moved
+MRB region800 s4242 c0+sh+rk: CB-7 ground 194561 cells (prism 0, band 81136), stacks 5; G4 crests on the member 0.892 (18307), syncline floors weak 1.000 (3836); G12 floors weak with the level 0.832; G5 zone-2 land 98943: cover 1.000 / 1.000, gneiss 0.000 / 0.000 (stage 6 / 7)
+MRB region800 s4242 c0+sh+rk: CB-8 erosion 6326 ms, 350519 cells moved
+MRB region800 s4242 c0+sh+rk: terrain land 0.301, land m p10 42 p50 405 p90 2862 p99 10386 max 10984 | vs first arm RMS 389.5 m, 0.725 of cells moved | generate 13647 ms
+MRB region800 s71077345 c0+sh: CB-8 erosion 8166 ms, 547783 cells moved
+MRB region800 s71077345 c0+sh+rk: CB-7 ground 243406 cells (prism 28959, band 52915), stacks 11; G4 crests on the member 0.889 (34824), syncline floors weak 0.998 (9471); G12 floors weak with the level 0.844; G5 zone-2 land 132842: cover 1.000 / 0.987, gneiss 0.000 / 0.013 (stage 6 / 7)
+MRB region800 s71077345 c0+sh+rk: CB-8 erosion 18249 ms, 504919 cells moved
+MRB region800 s71077345 c0+sh+rk: terrain land 0.303, land m p10 73 p50 833 p90 1647 p99 3771 max 6481 | vs first arm RMS 413.1 m, 0.582 of cells moved | generate 22572 ms
+MRB region3200 s12345 c0+sh: CB-8 erosion 1627 ms, 115265 cells moved
+MRB region3200 s12345 c0+sh: CB-8 depth at half the cell: median cut 446.1 m own, 424.6 m half, ratio 0.952 (114481 cells)
+MRB region3200 s12345 c0+sh+rk: CB-8 erosion 31879 ms, 118589 cells moved
+MRB region3200 s12345 c0+sh+rk: CB-8 depth at half the cell: median cut 413.5 m own, 442.9 m half, ratio 1.071 (117815 cells)
+MRB region3200 s12345 c0+sh+rk: terrain land 0.302, land m p10 93 p50 460 p90 1359 p99 6300 max 8553 | vs first arm RMS 348.5 m, 0.531 of cells moved | generate 7832 ms
+MRB region3200 s31337 c0+sh: CB-8 erosion 2766 ms, 195573 cells moved
+MRB region3200 s31337 c0+sh: CB-8 depth at half the cell: median cut 264.3 m own, 252.3 m half, ratio 0.955 (193651 cells)
+MRB region3200 s31337 c0+sh+rk: CB-8 erosion 3414 ms, 197045 cells moved
+MRB region3200 s31337 c0+sh+rk: CB-8 depth at half the cell: median cut 223.8 m own, 231.9 m half, ratio 1.036 (195319 cells)
+MRB region3200 s31337 c0+sh+rk: terrain land 0.302, land m p10 40 p50 732 p90 3035 p99 5497 max 9141 | vs first arm RMS 519.8 m, 0.581 of cells moved | generate 12362 ms
+MRB region3200 s4242 c0+sh: CB-8 erosion 3153 ms, 211575 cells moved
+MRB region3200 s4242 c0+sh: CB-8 depth at half the cell: median cut 360.9 m own, 346.0 m half, ratio 0.959 (210597 cells)
+MRB region3200 s4242 c0+sh+rk: CB-8 erosion 9941 ms, 216228 cells moved
+MRB region3200 s4242 c0+sh+rk: CB-8 depth at half the cell: median cut 471.2 m own, 478.5 m half, ratio 1.016 (215360 cells)
+MRB region3200 s4242 c0+sh+rk: terrain land 0.301, land m p10 63 p50 473 p90 2765 p99 6777 max 11089 | vs first arm RMS 391.0 m, 0.520 of cells moved | generate 10054 ms
+MRB region3200 s71077345 c0+sh: CB-8 erosion 12774 ms, 351861 cells moved
+MRB region3200 s71077345 c0+sh: CB-8 depth at half the cell: median cut 261.9 m own, 246.4 m half, ratio 0.941 (350274 cells)
+MRB region3200 s71077345 c0+sh+rk: CB-8 erosion 5154 ms, 342935 cells moved
+MRB region3200 s71077345 c0+sh+rk: CB-8 depth at half the cell: median cut 188.0 m own, 196.0 m half, ratio 1.043 (341288 cells)
+MRB region3200 s71077345 c0+sh+rk: terrain land 0.301, land m p10 66 p50 648 p90 4469 p99 5871 max 6949 | vs first arm RMS 472.9 m, 0.645 of cells moved | generate 11298 ms

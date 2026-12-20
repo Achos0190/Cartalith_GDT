@@ -453,6 +453,12 @@ pub fn defaults() -> WorldParams {
     // `cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a
     // save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its flanks carry sheets.
     p.tect.belt_sheets = false;
+    // The causal pipeline's rock types (CB-7, `TectonicParams::belt_rock`; `MOUNTAIN_BELT_REALISM_STUDY.md` section
+    // 11.11; owner Ruling LA (r), (v), (w), (y), (z), (aa), (ab), (af) and (ai), 2026-12-20). **Off here too until the
+    // owner says**; read only under `tect.belt_causal` and `tect.belt_folds`. Evidence:
+    // `cartalith-native/docs/evidence/causal-belts-cb7-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a save
+    // lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its belts were cut by rock.
+    p.tect.belt_rock = false;
     // Owner Ruling IU item 4, option E (2026-12-05): scoria cones whose grid floor (2.5 cells) is over 5 km on the
     // ground are not stamped, so only world-extent maps change (`cartalith_terrain::cinder_floor_culled`). Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
@@ -610,9 +616,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL), `hypsometry_ki` (Ruling KI), `hypsometry_kq` (Ruling KQ (d)) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `tect.belt_folds` (BR-3 and LB-3, 2026-12-14) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) and `tect.belt_causal` (Rulings KK and KM, 2026-12-14, off until CB-9) and `tect.belt_sheets` (Ruling LA (e), 2026-12-20, off until the owner says) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `tect.belt_folds` (BR-3 and LB-3, 2026-12-14) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) and `tect.belt_causal` (Rulings KK and KM, 2026-12-14, off until CB-9) and `tect.belt_sheets` (Ruling LA (e), 2026-12-20, off until the owner says) and `tect.belt_rock` (CB-7, Ruling LA (r), 2026-12-20, off until the owner says) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_sheets", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1104,6 +1110,11 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "tect.belt_sheets", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Thrust sheets on wide mountain flanks", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.belt_sheets), set_fn: |p, v| p.tect.belt_sheets = v != 0.0 },
+    // The causal pipeline's rock types (`TectonicParams::belt_rock`, CB-7, Ruling LA (r)); hidden (`NOT_OFFERED`), off
+    // for new worlds until the owner says and for a save without the key.
+    ParamSpec { key: "tect.belt_rock", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Rock types in mountain belts", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.tect.belt_rock), set_fn: |p, v| p.tect.belt_rock = v != 0.0 },
 
     // ---- volcanism & impacts --------------------------------------------
     ParamSpec { key: "volc.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 100.0, step: 1.0,
@@ -1930,6 +1941,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("tect.belt_causal", ""),
     // Port-only (the causal pipeline's thrust sheets, Ruling LA (e)); the reference has no flank geometry.
     ("tect.belt_sheets", ""),
+    // Port-only (the causal pipeline's rock types, CB-7, Ruling LA (r)); the reference has no bed stack.
+    ("tect.belt_rock", ""),
 
     ("volc.count", "volc.count"),
     ("volc.age", "volc.age"),
@@ -2351,6 +2364,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("tect.belt_causal", Value::Bool(false)),
     // The causal pipeline's thrust sheets (Ruling LA (e), 2026-12-20): a save without the key drew no sheets.
     ("tect.belt_sheets", Value::Bool(false)),
+    // The causal pipeline's rock types (CB-7, Ruling LA (r), 2026-12-20): a save without the key cut its belts rock-blind.
+    ("tect.belt_rock", Value::Bool(false)),
     // Ruling IQ item 1 (2026-12-01): a save without the key had the snowline as a share of the peak.
     ("passes.glacial_ela", Value::Bool(false)),
     // The glacial pass (Ruling AU). Every save this port has written since

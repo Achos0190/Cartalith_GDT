@@ -1,0 +1,16 @@
+MRB region3200 s4242 c0+sh: CB-8 erosion 2648 ms, 211575 cells moved
+MRB region3200 s4242 c0+sh: generate 7823 ms
+MRB region3200 s4242 c0+sh+rk: CB-8 erosion 3222 ms, 216228 cells moved
+MRB region3200 s4242 c0+sh+rk: generate 8652 ms
+MRB region3200 s4242 c0+sh: CB-8 erosion 2643 ms, 211575 cells moved
+MRB region3200 s4242 c0+sh: generate 7785 ms
+MRB region3200 s4242 c0+sh+rk: CB-8 erosion 3240 ms, 216228 cells moved
+MRB region3200 s4242 c0+sh+rk: generate 8670 ms
+MRB region800 s71077345 c0+sh: CB-8 erosion 6085 ms, 547783 cells moved
+MRB region800 s71077345 c0+sh: generate 11265 ms
+MRB region800 s71077345 c0+sh+rk: CB-8 erosion 6955 ms, 504919 cells moved
+MRB region800 s71077345 c0+sh+rk: generate 12180 ms
+MRB region800 s71077345 c0+sh: CB-8 erosion 6154 ms, 547783 cells moved
+MRB region800 s71077345 c0+sh: generate 11273 ms
+MRB region800 s71077345 c0+sh+rk: CB-8 erosion 6936 ms, 504919 cells moved
+MRB region800 s71077345 c0+sh+rk: generate 12327 ms

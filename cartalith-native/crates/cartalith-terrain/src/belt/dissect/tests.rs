@@ -36,13 +36,13 @@ fn run(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: 
 /// The base level's own test is `a_share_scales_k_and_the_ocean_stands_at_the_sea`.
 fn run_python(field: &mut [f32], cell_km: f64, env: &[f32], rise: &[f32]) {
     let zone = vec![zone::FOLD_BELT; field.len()];
-    dissect(field, &DissectInputs { gw: 48, gh: 32, world: false, cell_km, env_m: env, zone: &zone, rise, sea: -50.0, floor: 10.0 });
+    dissect(field, &DissectInputs { gw: 48, gh: 32, world: false, cell_km, env_m: env, zone: &zone, rise, sea: -50.0, floor: 10.0, rock: None });
 }
 
 /// [`dissect`] with sea 0 and floor 10 m over the drawn zones `zone`.
 #[allow(clippy::too_many_arguments)]
 fn run_zoned(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: &[f32], rise: &[f32], zone: &[u8]) {
-    dissect(field, &DissectInputs { gw, gh, world, cell_km, env_m: env, zone, rise, sea: 0.0, floor: 10.0 });
+    dissect(field, &DissectInputs { gw, gh, world, cell_km, env_m: env, zone, rise, sea: 0.0, floor: 10.0, rock: None });
 }
 
 /// Protects: the erosion as built is the design the owner chose (Ruling LA (l): `grow+K=2+D=0.5+keep=1` with
@@ -373,7 +373,7 @@ fn the_rise_stands_on_the_joins_ground() {
 /// [`fade`] on a `gw` x `gh` map of 1.5625 km cells drawn in `zone` (the other inputs are not read).
 fn fade_of(zone: &[u8], gw: usize, gh: usize, world: bool) -> Vec<f64> {
     let blank = vec![0f32; gw * gh];
-    fade(&DissectInputs { gw, gh, world, cell_km: 1.5625, env_m: &blank, zone, rise: &blank, sea: 0.0, floor: 0.0 })
+    fade(&DissectInputs { gw, gh, world, cell_km: 1.5625, env_m: &blank, zone, rise: &blank, sea: 0.0, floor: 0.0, rock: None })
 }
 
 /// Protects: D12's fade (Ruling LA (ac)) as the specification states it, `1 - smoothstep(0, FADE_KM, d)` with `d` the
@@ -478,7 +478,7 @@ fn a_cell_at_the_sea_level_is_ground() {
     let mut f = vec![100f32; 25];
     (f[12], f[13]) = (0.0, -1.0);
     let (env, zone, rise) = (vec![1000f32; 25], vec![zone::FOLD_BELT; 25], vec![0f32; 25]);
-    let inp = DissectInputs { gw: 5, gh: 5, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0 };
+    let inp = DissectInputs { gw: 5, gh: 5, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, rock: None };
     let g = ground(&f, &inp, &[1.0; 25]);
     assert!(g[12], "a cell at the sea level is ground");
     assert!(!g[13] && !g[0] && g[6], "under the sea, on the edge: not ground; over the sea inside: ground");
@@ -501,7 +501,7 @@ fn a_share_scales_k_and_the_ocean_stands_at_the_sea() {
         let mut f = vec![1000f32; 9];
         (f[0], f[4]) = (corner, 100.0);
         let (env, zone, rise) = (vec![1000f32; 9], vec![zone::FOLD_BELT; 9], vec![0f32; 9]);
-        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0 };
+        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, rock: None };
         let mut w = vec![0.0; 9];
         w[4] = 0.5;
         erode(&mut f, &inp, &w);
@@ -513,7 +513,7 @@ fn a_share_scales_k_and_the_ocean_stands_at_the_sea() {
         let mut f = vec![1000f32; 9];
         (f[3], f[4]) = (sea_floor, 100.0);
         let (env, zone, rise) = (vec![1000f32; 9], vec![zone::FOLD_BELT; 9], vec![0f32; 9]);
-        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0 };
+        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, rock: None };
         let mut w = vec![0.0; 9];
         w[4] = 0.5;
         erode(&mut f, &inp, &w);
@@ -594,7 +594,7 @@ fn an_inland_hollow_is_crossed_at_its_spill() {
         land
     };
     let mut f = s.clone();
-    dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 10.0 });
+    dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 10.0, rock: None });
     let (before, after) = (pooled(&s), pooled(&f));
     println!("CB-8 inland hollow: land pooled with the hollow {before} cells before the run, {after} after");
     assert!((0..s.len()).filter(|&i| s[i] == -100.0).all(|i| f[i].to_bits() == s[i].to_bits()), "the hollow keeps its cells");
@@ -627,4 +627,138 @@ fn the_ocean_is_the_water_bodies_ocean() {
     let world = inland(&map(&[(0, 3), (3, 0), (5, 4), (5, 5), (6, 5)]), 8, 8, 0.0, true);
     assert!(at(&world, 0, 3) && at(&world, 3, 0) && !at(&world, 5, 5), "a world map: neither the first row nor the side column makes an ocean");
     assert!(inland(&map(&[]), 8, 8, 0.0, false).iter().all(|&v| !v), "no sea, no hollow");
+}
+
+/// Protects: D13 on a world map through [`dissect`] itself, not only [`inland`]: a hollow straddling the seam is an
+/// inland hollow (the largest pool, the ocean along the last row, is the only ocean), so the map erodes the same rolled
+/// by 21 columns, the hollow then in the middle. A 64 x 32 world map of 1.5625 km cells (no network grid), its surface
+/// periodic and distinct as `a_world_map_erodes_the_same_across_its_seam`'s, with a 3 x 3 hollow at -100 m (cells a
+/// tenth of a metre apart, so the flood's ties decide nothing) on columns 63, 0 and 1. Read as a region, the hollow
+/// touches the map's edge and is ocean: the run carves down to it as a base level of 0 m and not across its spill.
+/// MUTATION: the call site's world read as a region (`inland(field, gw, gh, inp.sea, inp.world)` as `.., false)`), which
+/// survived CB-8's verifier (2026-12-20).
+#[test]
+fn a_world_maps_hollow_on_the_seam_is_inland() {
+    let (gw, gh) = (64usize, 32usize);
+    let surface = |shift: usize| -> (Vec<f32>, Vec<f32>) {
+        let (mut f, mut r) = (Vec::new(), Vec::new());
+        for y in 0..gh {
+            for x0 in 0..gw {
+                let x = (x0 + shift) % gw;
+                let a = std::f64::consts::TAU * x as f64 / gw as f64;
+                let hash = ((x * 7919 + y * 104_729) % 1009) as f64 / 1009.0;
+                let seam = (x + 1) % gw;
+                let v = if y + 1 == gh {
+                    -50.0
+                } else if seam <= 2 && (10..=12).contains(&y) {
+                    -100.0 - 0.1 * (seam * 3 + y - 10) as f64
+                } else {
+                    (31 - y) as f64 * 30.0 + 120.0 * a.sin() + 80.0 * (3.0 * a).cos() + 15.0 * hash + 200.0
+                };
+                f.push(v as f32);
+                r.push(if v < 0.0 { 0.0 } else { (31 - y) as f32 * 12.0 });
+            }
+        }
+        (f, r)
+    };
+    let env = vec![1000.0f32; gw * gh];
+    let (mut a, ra) = surface(0);
+    let (mut b, rb) = surface(21);
+    run(&mut a, gw, gh, true, 1.5625, &env, &ra);
+    run(&mut b, gw, gh, true, 1.5625, &env, &rb);
+    let worst = (0..gw * gh)
+        .map(|i| {
+            let (x, y) = (i % gw, i / gw);
+            (f64::from(a[y * gw + (x + 21) % gw]) - f64::from(b[i])).abs()
+        })
+        .fold(0.0, f64::max);
+    assert!(worst < 1e-3, "the map with its hollow on the seam erodes differently rolled, by up to {worst} m");
+    assert!((0..gw * gh).filter(|&i| surface(0).0[i] == -100.0).all(|i| a[i] == -100.0), "the hollow keeps its cells");
+}
+
+/// Protects: D13's lake level is found again each step as its outlet is cut (the per-step reset of every lake cell to
+/// its own floor before the routing). `an_inland_hollow_is_crossed_at_its_spill`'s bowl and notch, the notch's top
+/// (the spill) at 60 m, with the land south of the bowl a 2 000 m wall either side of the notch, so the bowl drains only
+/// through the hollow and the notch: the notch is cut down from the ocean toward the floor (10 m), so the lake's level
+/// falls with it and the bowl beside the hollow, graded to that level, is cut under the first spill. Held at the first
+/// level instead (the reset dropped: the routing then starts each step from the last step's level, and a level never
+/// falls), no cell beside the hollow goes under it. MUTATION: the reset dropped (`h[i as usize] = s[i as usize];` before
+/// `router.route(&h)` deleted), which survived CB-8's verifier (2026-12-20).
+#[test]
+fn a_lakes_spill_falls_as_its_outlet_is_cut() {
+    let (gw, gh) = (40usize, 40usize);
+    let jitter = |x: usize, y: usize| ((7 * x + 13 * y) % 11) as f64 * 0.5;
+    let s: Vec<f32> = (0..gw * gh)
+        .map(|i| {
+            let (x, y) = (i % gw, i / gw);
+            let r = ((x as f64 - 19.0).powi(2) + (y as f64 - 19.0).powi(2)).sqrt();
+            (if y + 1 == gh {
+                -50.0
+            } else if (18..=20).contains(&x) && (18..=20).contains(&y) {
+                -100.0
+            } else if x == 19 && y > 20 {
+                60.0 - 2.0 * (y - 21) as f64 + jitter(x, y) * 0.1
+            } else if y > 20 {
+                2000.0 + jitter(x, y)
+            } else {
+                20.0 + 25.0 * r + jitter(x, y)
+            }) as f32
+        })
+        .collect();
+    let (env, zone, rise) = (vec![1000f32; s.len()], vec![zone::FOLD_BELT; s.len()], vec![0f32; s.len()]);
+    let mut f = s.clone();
+    dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 10.0, rock: None });
+    // The bowl's cells beside the hollow (4-neighbours of it, off the notch's column).
+    let beside: Vec<usize> = (0..s.len())
+        .filter(|&i| {
+            let (x, y) = (i % gw, i / gw);
+            s[i] > 0.0 && x != 19 && neighbours(i, gw, gh, false).any(|(j, d)| !d && s[j] == -100.0) && y < 21
+        })
+        .collect();
+    let low = beside.iter().map(|&i| f64::from(f[i])).fold(f64::INFINITY, f64::min);
+    let notch = f64::from(f[21 * gw + 19]);
+    println!("CB-8 lake spill: notch top {notch:.1} m after the run; lowest cell beside the hollow {low:.1} m (first spill 60 m)");
+    assert!(notch < 50.0, "the notch is cut: its top stands at {notch} m");
+    assert!(low < 55.0, "the bowl beside the hollow is graded to the falling lake: lowest {low} m, first spill 60 m");
+}
+
+/// Protects: CB-7's G-R15 block read ([`RockNet`], Ruling LA (af) (3)) on a 16 x 8 map of 4-cell blocks: `ln f` of ln 4
+/// on the left half and 0 on the right reads 4 and 1 (within 1e-12) a block and more from the contact and steps across
+/// it over a block's width, never more than a quarter of ln 4 between two cells (no one-cell line along a contact); a
+/// one-cell speck of ln 4 among 16 moves its own cell's factor by at most `exp(ln 4 / 16)`; with ground on the left half
+/// alone, the right blocks take their nearest ground block's mean, so every ground cell reads 4. MUTATIONS: the block
+/// mean's divisor dropped (`/ f64::from(self.count[j as usize])`); the nearest block ignored (`sum[j]` read at the
+/// block's own index); the bilinear read dropped (`wx` and `wy` read as 0).
+#[test]
+fn the_rock_factor_is_read_at_the_networks_blocks() {
+    let (gw, gh, k) = (16usize, 8usize, 4usize);
+    let all: Vec<u32> = (0..(gw * gh) as u32).collect();
+    let l4 = 4f64.ln();
+    let net = RockNet::new(&all, gw, gh, k);
+    let half: Vec<f64> = (0..gw * gh).map(|i| if i % gw < 8 { l4 } else { 0.0 }).collect();
+    let mut f = vec![0.0; gw * gh];
+    net.factor(&half, &all, gw, &mut f);
+    for y in 0..gh {
+        for x in 0..gw {
+            let v = f[y * gw + x];
+            if x <= 5 {
+                assert!((v - 4.0).abs() < 1e-12, "({x}, {y}) reads {v}");
+            } else if x >= 10 {
+                assert!((v - 1.0).abs() < 1e-12, "({x}, {y}) reads {v}");
+            }
+            if x > 0 {
+                let d = (v.ln() - f[y * gw + x - 1].ln()).abs();
+                assert!(d <= 0.25 * l4 + 1e-12, "a step of {d} at ({x}, {y})");
+            }
+        }
+    }
+    let mut speck = vec![0.0; gw * gh];
+    speck[5 * gw + 13] = l4;
+    net.factor(&speck, &all, gw, &mut f);
+    assert!(f[5 * gw + 13] <= (l4 / 16.0).exp() + 1e-12, "the speck's own cell reads {}", f[5 * gw + 13]);
+    let left: Vec<u32> = all.iter().copied().filter(|&i| (i as usize) % gw < 8).collect();
+    let net = RockNet::new(&left, gw, gh, k);
+    let mut f = vec![0.0; gw * gh];
+    net.factor(&half, &left, gw, &mut f);
+    assert!(left.iter().all(|&i| (f[i as usize] - 4.0).abs() < 1e-12), "every ground cell reads 4: {:?}", &f[..gw]);
 }

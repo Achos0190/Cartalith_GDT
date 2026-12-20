@@ -28,7 +28,11 @@
 //! **Units.** Heights are in the field's own units throughout (the implicit step, the creep and the lift are linear in
 //! height, so the run does not depend on the unit); the floor comes in the same units from the caller.
 //!
-//! **Must never:** read a river or the rock; move a cell off its ground ([`dissect`]'s D1), and so never a cell
+//! **CB-7** (`tect.belt_rock`, study section 11.11, G-R7, G-R8, G-R14, G-R15): with [`DissectInputs::rock`], each
+//! step re-reads every ground cell's rock at its stage-6 depth plus the cut so far and scales `K` by the rock's factor,
+//! averaged in log over the network's blocks ([`RockNet`]); without it every step is CB-8's, bit for bit.
+//!
+//! **Must never:** read a river, or the rock other than through [`DissectInputs::rock`]; move a cell off its ground ([`dissect`]'s D1), and so never a cell
 //! [`FADE_KM`] or more from every drawn zone, nor a cell under the sea (an inland hollow is routed across, never
 //! written); leave a cell under `min(its input height, floor)`; place the network on a
 //! grid finer than [`NET_KM`]; read anything but its inputs, or the host's libm (`+ - * /` and `sqrt` only, so a seed
@@ -90,6 +94,9 @@ pub struct DissectInputs<'a> {
     /// D10's floor, field units (the sea plus `OrogenTuning::floor_m`): no cell ends a step under the lower of this
     /// and its input height.
     pub floor: f64,
+    /// CB-7's rock (`geology::beds::Erosion`, in this run's field units): `K` times each cell's rock factor at its
+    /// depth plus the cut, re-read every step (G-R7, G-R8). `None`: rock-blind, CB-8's run bit for bit.
+    pub rock: Option<&'a crate::geology::beds::Erosion<'a>>,
 }
 
 /// **How far each cell rose with the belt** (D5, `keep`): the stage-5 surface with the folds left out (`bare`, stage 3
@@ -441,7 +448,7 @@ impl Net {
 /// took a farther block on 1 600 km 12345) and it resolved 366 ties beside the ground otherwise, which moved a river's
 /// mouth, so cells upstream of it differed from the Python by up to 1 470 m (`causal-belts-cb8-rust-2026-12-20`'s
 /// README, section 2).
-fn nearest_free(fb: &[bool], bw: usize, bh: usize) -> Vec<u32> {
+pub(crate) fn nearest_free(fb: &[bool], bw: usize, bh: usize) -> Vec<u32> {
     // Pass 1, down each column: each block's nearest free row in its own column (ties to the upper), or none.
     let mut row = vec![-1i64; fb.len()];
     let mut rows: Vec<i64> = Vec::new();
@@ -513,12 +520,72 @@ fn nearest_free(fb: &[bool], bw: usize, bh: usize) -> Vec<u32> {
 }
 
 /// **CB-8's erosion over a causal belt's ground** (D1-D13; module note for the what, why and must-never): [`erode`] with
-/// D12's fade ([`fade`]). Moves only D1's ground; every other cell keeps its value bit for bit.
+/// D12's fade ([`fade`]). Moves only D1's ground; every other cell keeps its value bit for bit. Returns each cell's cut
+/// (G-R8: its uneroded top, lifted as the run lifts it, less its final height), field units, 0 off the ground: what
+/// CB-7's finished geology adds to stage 6's depth.
 ///
 /// # Panics
 /// If a per-cell input's length is not `gw * gh`, or the map holds more than `u32::MAX` cells.
-pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
-    erode(field, inp, &fade(inp));
+pub fn dissect(field: &mut [f32], inp: &DissectInputs) -> Vec<f32> {
+    erode(field, inp, &fade(inp))
+}
+
+/// **G-R15: the rock factor at the network's resolution** (Ruling LA (af) (3)): `ln f` averaged over the ground cells of
+/// each `k x k` block (the blocks [`Net`] reads, anchored to the map's cell 0), a block with no ground cell taking its
+/// nearest block that has one ([`nearest_free`], the exact feature transform; not [`Net`]'s own more-than-half test),
+/// then bilinear between block centres as [`Net::sqrt_area`] reads its area, and `exp`. Why: a kappa step resolved
+/// cell by cell etched a one-cell line along every contact (the study, G14: 82.4 m against rock-blind's 46.0 on
+/// 71077345's band edge); the drainage area is already read at [`NET_KM`]. Must never use `crate::gauss_blur`, which
+/// returns its input under one cell's radius, or read a cell off the ground.
+struct RockNet {
+    k: usize,
+    bw: usize,
+    bh: usize,
+    /// Each block's nearest block with a ground cell (itself when it has one).
+    near: Vec<u32>,
+    count: Vec<u32>,
+}
+
+impl RockNet {
+    fn new(cells: &[u32], gw: usize, gh: usize, k: usize) -> Self {
+        let (bw, bh) = (gw.div_ceil(k), gh.div_ceil(k));
+        let mut count = vec![0u32; bw * bh];
+        for &i in cells {
+            let i = i as usize;
+            count[(i / gw / k) * bw + (i % gw) / k] += 1;
+        }
+        let near = nearest_free(&count.iter().map(|&c| c > 0).collect::<Vec<bool>>(), bw, bh);
+        Self { k, bw, bh, near, count }
+    }
+
+    /// The factor per cell of `cells` from `ln f` on them, into `out`.
+    fn factor(&self, lnf: &[f64], cells: &[u32], gw: usize, out: &mut [f64]) {
+        let (k, bw, bh) = (self.k, self.bw, self.bh);
+        // Each block's mean over its ground cells, summed in the cells' order so the sum is the same every run.
+        let mut sum = vec![0f64; bw * bh];
+        for &i in cells {
+            let i = i as usize;
+            sum[(i / gw / k) * bw + (i % gw) / k] += lnf[i];
+        }
+        let block: Vec<f64> = self.near.iter().map(|&j| if j == NONE { 0.0 } else { sum[j as usize] / f64::from(self.count[j as usize]) }).collect();
+        let at = |v: usize, n: usize| -> (usize, usize, f64) {
+            let u = ((v as f64 + 0.5) / k as f64 - 0.5).clamp(0.0, (n - 1) as f64);
+            let lo = u.floor() as usize;
+            (lo, (lo + 1).min(n - 1), u - lo as f64)
+        };
+        let got: Vec<f64> = cells
+            .par_iter()
+            .map(|&i| {
+                let i = i as usize;
+                let ((y0, y1, wy), (x0, x1, wx)) = (at(i / gw, bh), at(i % gw, bw));
+                let row = |y: usize| block[y * bw + x0] * (1.0 - wx) + block[y * bw + x1] * wx;
+                cartalith_jsmath::js_exp(row(y0) * (1.0 - wy) + row(y1) * wy)
+            })
+            .collect();
+        for (&i, v) in cells.iter().zip(got) {
+            out[i as usize] = v;
+        }
+    }
 }
 
 /// The run (D1-D11, D13) with each cell's share of the erosion `w` given (D12). `K` and `D` are scaled per cell by `w`;
@@ -527,7 +594,7 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
 ///
 /// # Panics
 /// As [`dissect`].
-fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) {
+fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) -> Vec<f32> {
     let (gw, gh, c) = (inp.gw, inp.gh, inp.cell_km);
     let n = gw * gh;
     assert!(
@@ -541,7 +608,7 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) {
     // D1's ground is where D12's share is over 0.
     let free = ground(field, inp, w);
     if !free.iter().any(|&f| f) {
-        return;
+        return vec![0.0; n];
     }
     let s: Vec<f64> = field.iter().map(|&v| f64::from(v)).collect();
     // D5: the run starts each ground cell at its stage-5 height less its rise; D10's floor is per cell.
@@ -562,6 +629,12 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) {
     let a_creep = creep / subs as f64;
     let mut area = vec![0.0f64; n];
     let mut am = vec![0.0f64; n];
+    // CB-7 (G-R8): each cell's uneroded top, lifted as `h` is, so `top - h` is the cut so far; and its rock factor
+    // (G-R7, at the network's blocks where they are coarser than a cell, G-R15).
+    let mut top = h.clone();
+    let mut cut = vec![0.0f64; n];
+    let (mut rf, mut lnf, mut raw) = (vec![1.0f64; n], vec![0.0f64; n], vec![1.0f64; n]);
+    let rock_net = inp.rock.filter(|_| k > 1).map(|_| RockNet::new(&cells, gw, gh, k));
     for step in 0..STEPS {
         // D5: the steady lift, `rise / STEPS` a step, before the step's routing. The step's share is written as the
         // Python's `(t + dt) - t`, which rounds a little differently from `dt`, so the two runs agree to the bit.
@@ -569,6 +642,9 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) {
         let share = (t + dt) - t;
         for &i in &cells {
             h[i as usize] += f64::from(inp.rise[i as usize]) * share;
+            if inp.rock.is_some() {
+                top[i as usize] += f64::from(inp.rise[i as usize]) * share;
+            }
         }
         // D13: each lake routed from its own floor, then held at the level the flood filled it to (its spill, found
         // again each step as its outlet is cut): the ground draining into it is graded to that level, not to its floor,
@@ -590,6 +666,17 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) {
                 }
             }
         }
+        // CB-7: the rock under the cut so far, read at this step's routing (G-R8), and its factor (G-R7, G-R14, G-R15).
+        if let Some(rock) = inp.rock {
+            for &i in &cells {
+                cut[i as usize] = top[i as usize] - h[i as usize];
+            }
+            rock.factors(&cut, &cells, &mut raw, &mut lnf);
+            match &rock_net {
+                Some(rn) => rn.factor(&lnf, &cells, gw, &mut rf),
+                None => rf.copy_from_slice(&raw),
+            }
+        }
         // D2: one implicit stream-power step, downstream first, `K` scaled by D12's share (1: the product is exact, so
         // the step is the unfaded one bit for bit). The receiver's base level is its height, but a fixed receiver under
         // the sea (the ocean, as D13 leaves it) stands at the sea (Ruling LA (ag) (1)): its floor's depth pulled a
@@ -603,7 +690,8 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) {
             let r = r as usize;
             let base = if router.free[r] { h[r] } else { h[r].max(inp.sea) };
             let step = if i / gw == r / gw || i % gw == r % gw { c } else { c * DIAG };
-            let f = kdt * w[i] * am[i] / step;
+            // CB-7's factor beside D12's (G-R15); without the rock the product is CB-8's, by control flow.
+            let f = if inp.rock.is_some() { kdt * w[i] * rf[i] * am[i] / step } else { kdt * w[i] * am[i] / step };
             h[i] = (h[i] + f * base) / (1.0 + f);
         }
         // D9: creep, Jacobi: every cell reads the heights before the sub-step; `D` scaled by D12's fade as `K` is, in the
@@ -640,9 +728,15 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) {
             }
         }
     }
+    let mut out = vec![0f32; n];
     for &i in &cells {
-        field[i as usize] = h[i as usize] as f32;
+        let i = i as usize;
+        field[i] = h[i] as f32;
+        // G-R8's cut, as the rock was read: from the lifted top (rock-blind, `top` is not lifted, so from `s`, which the
+        // lift telescopes to within rounding).
+        out[i] = (if inp.rock.is_some() { top[i] } else { s[i] } - h[i]) as f32;
     }
+    out
 }
 
 #[cfg(test)]

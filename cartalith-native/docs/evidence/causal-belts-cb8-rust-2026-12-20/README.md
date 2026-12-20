@@ -717,12 +717,14 @@ crates) and base `b68d6f6a` (no CB-8), on the design worlds.
     the rise is not attributed between them.
   - The drained surface's stuck share falls on every world (0.487 to 0.361 on 12345, 0.27 to 0.131 on 4242).
   - CB-R2 is unchanged within 0.1 on every flank that read before, except **12345 `2+`: 2.09 on 9 outlets to 2.75 on 11**,
-    over 1.86. The largest changes on 12345 are in the southern lowland among 32 below-sea pockets (4 621 cells, rows
-    1100-1311, columns 750-1050), which the fade build carved valleys down to and which now drain over their spills: two
-    patches there are cut a mean 234 m and 532 m less (5 738 and 3 651 cells). Frame
-    `frames/basin_3200_12345_s5_fade_this.jpg` (rows 900-1311, columns 650-1150; stage 5, the fade build, this build),
-    opened: the western lowland is less deeply incised, the peninsula's valleys as before. Which of these the `2+`
-    flank's outlets cross is not traced. That flank is judged by eye (Ruling LA (h)), which waits on exactly this lake
+    over 1.86. **Corrected 2026-12-20 (the CB-8 verifier, on `34d30bde`):** the largest change on 12345 is not a
+    lowland cut a mean 532 m less, as this line first read. It is the removal of the fade build's canyons, cut toward
+    deep below-sea pits *inside the mountains*, up to about 4 km in a cell: at row 1219, column 923 stage 5 stands at
+    4 395 m, the fade build cut it to 147 m and this build leaves 4 137 m; 1 043 cells are cut over 1 km less. Those pits
+    are inland hollows (D13), which the fade build used as destinations. The verifier's frame (hollows, 12345):
+    `C:/Users/Vincent/AppData/Local/Temp/claude/7b78a520cee6aac3/00ffe296-8aa1-4e76-b7ec-e81351b1a7b7/scratchpad/v8d_12345_hollows.png`
+    (outside the tree). Frame `frames/basin_3200_12345_s5_fade_this.jpg` (rows 900-1311, columns 650-1150; stage 5, the
+    fade build, this build) shows the same area. Which of these the `2+` flank's outlets cross is not traced. That flank is judged by eye (Ruling LA (h)), which waits on exactly this lake
     and basin question. 12345 `2-` gains a reading (0.75 on 3) and 31337 `1-` one outlet; both pass.
 - **Mutants** (`tools/mutants.py`, each alone, on this tree): 16 of 16 red. They are V1, `K x w²`, the ocean read at its
   floor by the step and by the creep, no hollow routed, the lake read at its floor, the ocean 8-connected, no
