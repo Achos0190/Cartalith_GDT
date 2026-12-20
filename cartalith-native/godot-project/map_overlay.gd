@@ -5630,6 +5630,30 @@ func _plate_clip_rect(rect: Rect2) -> Rect2:
 		return Rect2()
 	return rect.grow(float(_plate_cells) * rect.size.x / float(_gw))
 
+## Edge labels cut mid-word (OUTSTANDING, verifier 2026-12-20 on `35308b4c`): `box`, a name's footprint in this control's
+## local px, moved the least distance that puts all of it inside the plate (`_plate_clip_rect`) less `PLATE_NUDGE_PAD_PX`
+## screen px of room for the halo -- the way `_draw_card` keeps a card on the screen. Returns `box` itself when it already
+## fits, and when there is no frame (`Rect2()` clip: an export copy, border 0), so a name away from the edge never moves.
+## A box wider (or taller) than the plate is centred on it. The scissor stays as the safety net for anything else
+## (a pin, a river name along its line). Pure. Must never move a box that already lies inside the plate.
+func _into_plate(box: Rect2, rect: Rect2) -> Rect2:
+	var plate := _plate_clip_rect(rect)
+	if not plate.has_area():
+		return box
+	plate = plate.grow(-PLATE_NUDGE_PAD_PX / maxf(_camera_zoom, 0.001))
+	if plate.encloses(box):
+		return box
+	var d := Vector2.ZERO
+	d.x = plate.get_center().x - box.get_center().x if box.size.x >= plate.size.x \
+		else clampf(box.position.x, plate.position.x, plate.end.x - box.size.x) - box.position.x
+	d.y = plate.get_center().y - box.get_center().y if box.size.y >= plate.size.y \
+		else clampf(box.position.y, plate.position.y, plate.end.y - box.size.y) - box.position.y
+	return Rect2(box.position + d, box.size)
+
+## Screen px kept between a nudged name and the plate's outer edge, for its outline (the shipped halo is 2-3 px at the
+## shipped sizes: `_draw_settlement_name`'s `outline_w`, `label_halo_k`). A labelled judgement.
+const PLATE_NUDGE_PAD_PX := 3.0
+
 
 ## Maps a grid cell to its screen position inside `rect` at the cell's centre (`+
 ## 0.5`), which is what settlement-style markers want. Not for continuous
@@ -6178,6 +6202,11 @@ func _seed_label_occupancy(rect: Rect2) -> Array[Rect2]:
 ## One label's footprint in local px: the box `_seed_label_boxes()` reserves and `_ensure_live_label_cull()` ranks. Font,
 ## tracking, `_label_unit()` and the rotated AABB, i.e. what `_draw_labels()` inks. Pure: draws and mutates nothing.
 func _label_local_box(lb: Dictionary, rect: Rect2) -> Rect2:
+	return _into_plate(_label_unclamped_box(lb, rect), rect)
+
+
+## `_label_local_box` before the edge nudge (`_into_plate`): the box at the label's own point (and live shift).
+func _label_unclamped_box(lb: Dictionary, rect: Rect2) -> Rect2:
 	var text: String = lb["text"]
 	var font := _label_font_for(lb)
 	## Ruling IT item 2: a point label the live pass moved to one of its candidate places (`_place_with_candidates`).
@@ -7607,7 +7636,7 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 				## drag, `CartographyWorkspace._on_label_drag`), and like an edited generated label in the live cull it is
 				## never stepped aside or dropped: it takes its box whatever is there.
 				var c := _point_to_screen(Vector2(float(nrow["x"]), float(nrow["y"])), rect)
-				placed = Rect2(c - Vector2(lw, lh) / 2.0, Vector2(lw, lh))
+				placed = _into_plate(Rect2(c - Vector2(lw, lh) / 2.0, Vector2(lw, lh)), rect)
 				occupied.append(placed)
 			elif pins:
 				cands = _pin_label_candidates(pe["bbox"], sc, lw, lh, _trait_drop(s, radius, sc))
@@ -7620,10 +7649,15 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 				var gap := 2.0 * sc
 				var cc := anchor.get_center() + Vector2(sg.x * (anchor.size.x / 2.0 + gap + lw / 2.0), sg.y * (anchor.size.y / 2.0 + gap + lh / 2.0))
 				cands.push_front(Rect2(cc - Vector2(lw, lh) / 2.0, Vector2(lw, lh)))
-			for box in cands:
+			for cand in cands:
 				if placed != null:
 					break
+				## Edge labels cut mid-word: a candidate that would cross the plate's edge is slid inside it first.
+				var box := _into_plate(cand, rect)
 				var fits := true
+				## A slid candidate must not now sit on its own pin (never over it, as every unslid candidate is).
+				if box != cand and box.intersects(pe["bbox"] if pins else Rect2(pos - Vector2(radius, radius), Vector2(radius, radius) * 2.0)):
+					continue
 				for occ in occupied:
 					if occ.intersects(box):
 						fits = false
@@ -7637,7 +7671,7 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 			## label is never culled (`_ensure_live_label_cull`): it takes its first candidate box whatever is there (measured,
 			## the drive's phone run: a name resized to 48 px fitted nowhere and vanished from the map).
 			if placed == null and not cands.is_empty() and bool(nrow.get("edited", false)):
-				placed = cands[0]
+				placed = _into_plate(cands[0], rect)
 				occupied.append(placed)
 		if pins:
 			## The pin reserves its own box, so a name placed after it (a lower tier's) steps around it.
@@ -9264,6 +9298,9 @@ func _draw_labels(rect: Rect2, interior: Rect2, from: int = 0, to: int = -1) -> 
 			+ float(font_px) * (2.0 + absf(float(lb.get("tracking_em", 0.0))) * text.length()))
 		if not _visible_local.grow(reach).has_point(pos):
 			continue
+		## Edge labels cut mid-word: the box this label occupies (`_label_local_box`, nudged into the plate) is centred on
+		## its drawn point, so draw at that centre -- the same rect the live cull reserved and a click picks.
+		pos = _label_local_box(lb, rect).get_center()
 		## Rasterise at the size this label actually occupies ON SCREEN, then
 		## divide the whole glyph run back down, so the camera's own multiply
 		## lands on 1:1 pixels -- `_crisp_begin()`'s trick, folded into each of

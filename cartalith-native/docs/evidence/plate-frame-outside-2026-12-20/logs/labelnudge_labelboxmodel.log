@@ -1,0 +1,63 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:288)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:808)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:339)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.7 s)
+[INFO cartalith-gen] [generate +0.7 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +1.4 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.6 s)
+[INFO cartalith-gen] [generate +1.4 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.5 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.0 s)
+[INFO cartalith-gen] [generate +1.5 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.5 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.6 s] civ: provinces (previous step 'civ: territory' took 0.1 s)
+[INFO cartalith-gen] [generate +1.6 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.7 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.1 s)
+[INFO cartalith-gen] [generate +1.7 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.7 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.7 s
+  PASS  label_get returns the created label
+displayed_rect=[P: (0.0, 0.0), S: (512.0, 512.0)]  GW=512  px_per_cell=1.000
+  PASS  px_per_cell == 1.0 (VP matches GW)
+  PASS  label_handles returns a resize handle
+NEW resize (grid)=(275.5, 275.5) (screen)=(275.5, 275.5)
+OLD resize (grid, replicated formula)=(295.5, 295.5) (screen)=(295.5, 295.5)
+image: C:/cw/elab_appdata/Godot/app_userdata/Cartalith Terrain Generator/labelboxmodel_frame.png
+measured glyph ink box=[P: (212.0, 244.0), S: (86.0, 21.0)]
+  PASS  the glyph drew visible ink
+distance to glyph centre -- NEW=29.3px  OLD=57.6px  (glyph half-diagonal=44.3px)
+  PASS  the fix moves the handle CLOSER to the real glyph, not farther
+  PASS  the FIXED engine handle lands near the real glyph
+  PASS  the OLD (pre-fix, replicated) formula's handle sits meaningfully farther away -- the mismatch this fixes
+annotated image: C:/cw/elab_appdata/Godot/app_userdata/Cartalith Terrain Generator/labelboxmodel_annotated.png
+  PASS  z=1: the fixed label drew visible ink
+z=1 ink=[P: (169.0, 233.0), S: (173.0, 42.0)] box half-side on screen=39.0px  ratio to ink height=0.929
+  PASS  z=1: engine box half-side / drawn ink height matches z=1 (0.929 vs 0.929)
+  PASS  z=1: pick at the drawn ink centre hits the label
+  PASS  z=1: pick three ink-heights away misses -- the box did not swell with the camera
+  PASS  z=3: the fixed label drew visible ink
+z=3 ink=[P: (169.0, 233.0), S: (173.0, 42.0)] box half-side on screen=39.0px  ratio to ink height=0.929
+  PASS  z=3: engine box half-side / drawn ink height matches z=1 (0.929 vs 0.929)
+  PASS  z=3: pick at the drawn ink centre hits the label
+  PASS  z=3: pick three ink-heights away misses -- the box did not swell with the camera
+  PASS  z=8: the fixed label drew visible ink
+z=8 ink=[P: (169.0, 233.0), S: (173.0, 42.0)] box half-side on screen=39.0px  ratio to ink height=0.929
+  PASS  z=8: engine box half-side / drawn ink height matches z=1 (0.929 vs 0.929)
+  PASS  z=8: pick at the drawn ink centre hits the label
+  PASS  z=8: pick three ink-heights away misses -- the box did not swell with the camera
+  PASS  the drawn fixed label's width is the same at z=8 as z=1 (173 vs 173 px): the control that the three frames are comparable
+PROBE-RESULT: PASS
+exit 0

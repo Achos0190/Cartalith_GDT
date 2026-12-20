@@ -30,8 +30,17 @@ extends Node
 ##      rounding) that change when the overlay is hidden -- label and pin ink -- number 0, zoomed to contain the plate and
 ##      at x4 on the edge town panned so the plate's west edge is in view. Ink on the frame band is allowed (names may
 ##      cross the neatline into the margin). Control: the overlay does draw ink inside the plate in both legs.
+##   8. NO NAME IS CUT (Plate frame follow-ups, edge labels cut mid-word, 2026-12-20): every region name's and every pin
+##      name's footprint lies wholly inside the plate (`MapOverlay._into_plate` slides a name that would cross it), zoomed
+##      out and at x1.6 with the plate's west edge panned into view; and at x1.6 with the overlay's scissor OFF (the
+##      scissor hides a cut name, so this leg removes it) no overlay ink lies outside the plate. Controls: at x1.6 at least
+##      one name was actually slid, and the overlay draws ink inside the plate. A mutant that drops the nudge
+##      (`_label_local_box`'s `_into_plate`, or the settlement plan's) turns it red (scratch-copy literal mutation, see the
+##      evidence README); the x1.6 leg is the one where an edge label reaches the edge (613 px past the plate with no clip,
+##      verifier 2026-12-20).
 ## `--mutate noclip`: the overlay's scissor is switched off (`canvas_item_set_clip(false)`) before each check-7 grab, so
-##   check 7's zoomed-out leg must FAIL.
+##   check 7's zoomed-out leg must FAIL: by a stray magenta child of the overlay stood just past the plate (the names no
+##   longer reach it: the nudge keeps them inside, so the scissor is a net with nothing left to catch but this).
 ## `--mutate cover`: after `reset_view()` the view is re-zoomed so the MAP alone covers it (the pre-LA reset), so check 2's
 ##   reset leg must FAIL.
 ## `--mutate paper`: a paper-coloured rectangle is laid over the map's outer `m` cells (what the old frame drew), so
@@ -201,13 +210,14 @@ func _margin_local(rect: Rect2) -> float:
 
 ## Check 7's measure at the current view: the framebuffer with the overlay shown and hidden, and the pixels that differ
 ## (overlay ink) counted outside the plate grown by 3 px (the scissor's edge lands on a fractional pixel) and inside it
-## shrunk by 3 px (the control), within the map view (`_view_px`). The shown frame is saved as `<label>.png`. Under
+## shrunk by 3 px (the control), within the map view (`_view_px`), and how much of the outside ink lies west of the plate
+## (index 2: the west-edge leg's measure, which leaves out a pin head that rises past the plate's top edge). The shown frame is saved as `<label>.png`. Under
 ## `--mutate noclip` the overlay's clip is switched off first (the overlay re-lays it at its next content draw, which
-## the hide and show may cause, so it is switched off per call). Returns [outside, inside].
-func _ink_outside_plate(label: String) -> Array:
+## the hide and show may cause, so it is switched off per call). Returns [outside, inside, west].
+func _ink_outside_plate(label: String, force_noclip: bool = false) -> Array:
 	var host = _app.viewport
 	var ov: Control = host.overlay
-	if _mutate == "noclip":
+	if _mutate == "noclip" or force_noclip:
 		RenderingServer.canvas_item_set_clip(ov.get_canvas_item(), false)
 	await _frames(4)
 	var shown := await _settled()
@@ -224,6 +234,9 @@ func _ink_outside_plate(label: String) -> Array:
 	var view := _view_px()
 	var outside := 0
 	var inside := 0
+	var out_box := Rect2i()
+	var out_any := false
+	var west := 0
 	for y in range(int(view.position.y), int(view.end.y)):
 		for x in range(int(view.position.x), int(view.end.x)):
 			var p := Vector2i(x, y)
@@ -231,10 +244,59 @@ func _ink_outside_plate(label: String) -> Array:
 				continue
 			if not pp.grow(3.0).has_point(Vector2(p)):
 				outside += 1
+				out_box = Rect2i(p, Vector2i.ONE) if not out_any else out_box.expand(p)
+				out_any = true
+				if float(p.x) < pp.position.x - 3.0:
+					west += 1
 			elif pp.grow(-3.0).has_point(Vector2(p)):
 				inside += 1
-	print("  %s: plate at framebuffer %s in view %s; overlay ink %d px outside the plate, %d inside" % [label, pp, view, outside, inside])
-	return [outside, inside]
+	print("  %s: plate at framebuffer %s in view %s; overlay ink %d px outside the plate (in %s), %d inside, %d of the outside ink west of it" % [label, pp, view, outside, out_box, inside, west])
+	return [outside, inside, west]
+
+## Check 8's measure: the names' footprints against the plate, in the overlay's local px. Returns [checked, cut, slid]:
+## region and other generated or hand labels the live pass kept (`_label_local_box`, the box `_draw_labels` inks at), and
+## the settlement plan's placed names (`en["box"]`), `cut` those not wholly inside the plate, `slid` the labels whose box
+## differs from `_label_unclamped_box` (the nudge moved them). Reads `_labels` and the plan as the overlay left them.
+func _name_boxes_vs_plate() -> Array:
+	var ov: Control = _app.viewport.overlay
+	var rect: Rect2 = ov.displayed_rect()
+	var plate: Rect2 = ov._plate_clip_rect(rect).grow(0.01)
+	var checked := 0
+	var cut := 0
+	var slid := 0
+	for lb: Dictionary in ov._labels:
+		if String(lb.get("text", "")).is_empty() or ov._label_hidden(lb) or lb.has(ov.LIVE_CULL_KEY) or lb.has(ov.LIVE_LINE_KEY):
+			continue
+		var box: Rect2 = ov._label_local_box(lb, rect)
+		checked += 1
+		if not plate.encloses(box):
+			cut += 1
+			print("    cut label '%s' box %s plate %s" % [lb["text"], box, plate])
+		if box != ov._label_unclamped_box(lb, rect):
+			slid += 1
+	var L: Dictionary = ov._layers.get("settlements", {})
+	if not L.is_empty() and L["plan"][int(L["front"])] != null:
+		for en: Dictionary in L["plan"][int(L["front"])]["entries"]:
+			if bool(en["dot"]) or not (en.get("box") is Rect2):
+				continue
+			checked += 1
+			if not plate.encloses(en["box"]):
+				cut += 1
+				print("    cut name '%s' box %s plate %s" % [en.get("name", ""), en["box"], plate])
+	print("  names: %d checked, %d cut, %d slid inside by the nudge" % [checked, cut, slid])
+	return [checked, cut, slid]
+
+## A real two-finger / trackpad pan (`InputEventPanGesture`, which `ViewportHost` takes on every form) that brings the
+## plate's west edge to `frac` of the view's width: `move_view_to` keeps the plate covering, a user's pan does not.
+func _pan_plate_west_to(frac: float) -> void:
+	var host = _app.viewport
+	var ov = host.overlay
+	var plate_l: float = host._camera.position.x + host._plate_rect(ov.displayed_rect()).position.x * host._zoom
+	var pg := InputEventPanGesture.new()
+	pg.position = host.get_global_transform_with_canvas() * (host.size * 0.5)
+	pg.delta = Vector2(-(frac * host.size.x - plate_l), 0.0)
+	_vp.push_input(pg)
+	await _frames(12)
 
 ## A real click (or tap) at `local` in the overlay's own space (`_poiclick_probe.gd`'s pattern: on the phone the stamped
 ## mouse twin then the touch, since `push_input` into a SubViewport does no emulation of its own).
@@ -415,6 +477,15 @@ func _ready() -> void:
 	_ok(n >= 40 and share < PAPER_SHARE_BAR, "the map's outer %d cells are terrain: %.0f %% of %d edge-band samples are the frame's paper (bar %.0f %%)" % [mc, 100.0 * share, n, 100.0 * PAPER_SHARE_BAR])
 
 	print("\n== 4. border 0 is the same map ==")
+	## Overlay hidden for this check's two grabs: with border 0 the overlay has no plate to slide an edge name into
+	## (`MapOverlay._into_plate`), so a name there stands where it always stood and differs from the framed view by design;
+	## this check is about the map's own pixels, which the frame must never touch.
+	ov.visible = false
+	await _frames(4)
+	fit = await _settled()
+	fit0 = await _border0()
+	ov.visible = true
+	await _frames(4)
 	var view := _view_px()
 	var map_px := Rect2(Vector2(_px(rect.position)), Vector2(_px(rect.end) - _px(rect.position))).intersection(view)
 	var map_diff := 0
@@ -454,9 +525,24 @@ func _ready() -> void:
 	_ok(all4.size() == 4, "zoomed to contain the plate, the frame's rule shows on all four sides: %s" % [all4])
 
 	print("\n== 7a. zoomed out, nothing draws past the plate ==")
+	## The scissor is a safety net now that names slide inside the plate (`_into_plate`), so no label reaches past it and
+	## `--mutate noclip` alone would stay green. A stray 4 x 200 px child of the overlay, stood just past the plate's west
+	## edge (the view keeps a gap there at the contain zoom), is ink only the scissor can hide: with it off this leg reds.
+	var stray := ColorRect.new()
+	stray.color = Color(1.0, 0.0, 1.0)
+	stray.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate7: Rect2 = host._plate_rect(ov.displayed_rect())
+	stray.position = Vector2(plate7.position.x - 8.0 / host._zoom, plate7.get_center().y)
+	stray.size = Vector2(4.0, 200.0) / host._zoom
+	ov.add_child(stray)
+	await _frames(4)
 	var ink := await _ink_outside_plate("ink_zoomed_out")
+	stray.queue_free()
+	await _frames(4)
 	_ok(int(ink[1]) > 500, "control: zoomed out, the overlay draws ink inside the plate (%d px)" % int(ink[1]))
 	_ok(int(ink[0]) == 0, "zoomed out, no label or pin ink lies outside the plate (%d px)" % int(ink[0]))
+	var nb0 := _name_boxes_vs_plate()
+	_ok(nb0[0] > 5 and nb0[1] == 0, "zoomed out, every name lies wholly inside the plate (%d checked, %d cut)" % [nb0[0], nb0[1]])
 
 	print("\n== 5. the edge town ==")
 	var places: Array = bridge.settlements()
@@ -516,20 +602,48 @@ func _ready() -> void:
 		await _frames(8)
 		## A real two-finger / trackpad pan (`InputEventPanGesture`, which `ViewportHost` takes on every form) that brings
 		## the plate's west edge to 30 % of the view's width: `move_view_to` keeps the plate covering, a user's pan does not.
-		var plate_l: float = host._camera.position.x + host._plate_rect(ov.displayed_rect()).position.x * host._zoom
-		var pg := InputEventPanGesture.new()
-		pg.position = host.get_global_transform_with_canvas() * (host.size * 0.5)
-		pg.delta = Vector2(-(0.3 * host.size.x - plate_l), 0.0)
-		_vp.push_input(pg)
-		await _frames(12)
+		await _pan_plate_west_to(0.3)
 		var plate_after: float = host._camera.position.x + host._plate_rect(ov.displayed_rect()).position.x * host._zoom
 		_ok(plate_after > 0.1 * host.size.x and plate_after < 0.6 * host.size.x, "the pan brought the plate's west edge into the view (at %.0f of %.0f)" % [plate_after, host.size.x])
 		var ink4 := await _ink_outside_plate("ink_edge_town_x4")
 		_ok(int(ink4[1]) > 100, "control: at x4 the overlay draws ink inside the plate (%d px)" % int(ink4[1]))
 		_ok(int(ink4[0]) == 0, "at x4 by the edge town, no label or pin ink lies outside the plate (%d px)" % int(ink4[0]))
+		var nb4 := _name_boxes_vs_plate()
+		_ok(nb4[1] == 0, "at x4 by the edge town, every name lies wholly inside the plate (%d checked, %d cut)" % [nb4[0], nb4[1]])
 		_sel_s.clear()
 		await _click(ov._settle_pos(s, ov.displayed_rect()))
 		_ok(_sel_s.has(k), "after the pan, a real %s on town #%d still selects it (%s)" % ["tap" if _touch else "click", k, _sel_s])
+
+	print("\n== 8. x1.6 at the west edge, no name is cut ==")
+	## Where an edge label reaches the edge (the verifier's 613 px, 2026-12-20): fit, x1.6 on the label nearest the west
+	## edge, the plate's west edge panned to 30 % of the view. The scissor is switched OFF for this leg (even without
+	## `--mutate noclip`): a name the scissor would cut then draws past the plate and is counted.
+	for pop in _vp.find_children("*", "Popup", true, false):
+		if (pop as Window).visible:
+			(pop as Window).hide()
+	if _touch and _app.has_method("_set_sheet_open"):
+		_app._set_sheet_open("right", false)
+	host.reset_view()
+	await _frames(6)
+	var west: Dictionary = {}
+	for lb: Dictionary in ov._labels:
+		if not String(lb.get("text", "")).is_empty() and not ov._label_hidden(lb) and not lb.has(ov.LIVE_LINE_KEY) and (west.is_empty() or float(lb["x"]) < float(west["x"])):
+			west = lb
+	_ok(not west.is_empty(), "a generated or hand label exists to centre the x1.6 leg on")
+	if not west.is_empty():
+		print("  west-most label '%s' at cell (%.1f, %.1f)" % [west["text"], float(west["x"]), float(west["y"])])
+		host._zoom_at(host.size * 0.5, 1.6 / host._zoom)
+		host.move_view_to(float(west["x"]), float(west["y"]))
+		await _frames(8)
+		await _pan_plate_west_to(0.3)
+		var ink16 := await _ink_outside_plate("ink_x16_west_noclip", true)
+		_ok(int(ink16[1]) > 100, "control: at x1.6 the overlay draws ink inside the plate (%d px)" % int(ink16[1]))
+		## West of the plate only: a pin whose head rises past the plate's top edge (a pin on the map's first row) is cut by
+		## the scissor and is not a name (listed in the evidence README as the open edge case).
+		_ok(int(ink16[2]) == 0, "at x1.6 with the scissor off, no label ink lies west of the plate: no name is cut at the west edge (%d px; %d outside in all)" % [int(ink16[2]), int(ink16[0])])
+		var nb16 := _name_boxes_vs_plate()
+		_ok(nb16[2] > 0, "control: at x1.6 at least one name was slid inside the plate by the nudge (%d)" % int(nb16[2]))
+		_ok(nb16[1] == 0, "at x1.6, every name lies wholly inside the plate (%d checked, %d cut)" % [nb16[0], nb16[1]])
 
 	print("\n== 6. exports grow by the margin ==")
 	var wg = bridge.world_gen

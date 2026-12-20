@@ -139,3 +139,62 @@ Item 2 (the Satellite tile seam) is not part of this pass and stays listed.
   `followup_mutant_noclip_desktop_zoomed_out.png` and `..._phone_...` (the clip off: "Sevjuniana", "...uniana Province"
   and "...ovimpica Province" run past the plate, as on the verifier's frames); `followup_after_desktop_edge_town_x4_panned.png`
   and `followup_after_phone_edge_town_x4_panned.png` (the west edge at x4, the town's pin, nothing past the frame).
+
+## Follow-up: edge names slid inside the plate (2026-12-20, OUTSTANDING "Edge labels cut mid-word at the plate edge")
+
+Since `35308b4c` the scissor cut a name at the plate's outer edge (`iana Province`, `vimpica Province`, `Vikvikbjorholm
+Provi`; worst on the phone). Now `MapOverlay._into_plate(box, rect)` slides a name's footprint the least distance that
+puts all of it inside the plate (`_plate_clip_rect` less `PLATE_NUDGE_PAD_PX` = 3 screen px for the halo), as
+`_draw_card` keeps a card on the screen; a name that already fits is returned unchanged, and with no frame (border 0, an
+export copy: `_plate_cells` 0, an empty clip rect) nothing moves. Decided with the ponytail skill: one helper, three call
+sites, the scissor stays as the net.
+
+- **Region and other labels** (`_labels`: provinces, ranges, lakes at their point, hand-placed names): `_label_local_box`
+  is now `_into_plate(_label_unclamped_box(...))` (the old body, renamed), so the live cull reserves, a click picks
+  (`pin_name_key_at`, the drives' `_label_local_box`) and `_draw_labels` inks the same rect: `_draw_labels` draws at that
+  box's centre. A turned label is nudged by its rotated AABB; an arched one by its chord box (the sagitta is not added,
+  so a strongly arched user label may still lose a few px of its bulge to the net; none exists in a generated world).
+- **Settlement names** (`_settlement_plan_step`): each candidate box (and a moved or edited name's box) is slid inside
+  the plate before the occupancy test; a slid candidate that would now sit on its own pin is skipped (the next candidate
+  takes the name), so "never over its pin" still holds.
+- **Not nudged, by design:** names laid glyph by glyph along a river, lake axis or crest (`LIVE_LINE_KEY`: they follow
+  a line inside the map and the 0.75 em offset cannot reach the frame's outer edge), journey labels, and pins. **Open:**
+  a pin whose head rises past the plate's top edge (a town on the map's first row; seed 483920 at x1.6, 120 x 15 px on
+  the phone) is still cut by the net.
+
+### What was run
+
+- `_plateframe_probe.gd` gained **check 8** and three controls; the code before the nudge is the same tree with the two
+  literal mutations below.
+  - 7a and 7b also assert every name's footprint (`_name_boxes_vs_plate`: region labels through `_label_local_box`, the
+    settlement plan's `en["box"]`) lies inside the plate.
+  - Leg 8, the one where an edge label reaches the edge: fit, x1.6 on the label nearest the west edge ('Sevjuniana
+    Province', cell 8.5, 49.9), a real `InputEventPanGesture` bringing the plate's west edge to 30 % of the view, the
+    overlay's scissor **switched off** (so a name the scissor would have cut draws past the plate and is counted). Asserts
+    0 px of overlay ink west of the plate, every name inside, and, as controls, ink inside the plate and at least one name
+    actually slid. Counted west only: the phone's two top-row pins rise 15 px past the plate's top edge (above).
+  - `--mutate noclip` alone no longer reds anything (nothing reaches past the plate now), so 7a plants a stray 4 x 200 px
+    child of the overlay just past the plate's west edge: only the scissor can hide it, and `noclip` reds on its ink.
+  - Check 4 ("border 0 is the same map") now grabs with the overlay hidden: with border 0 there is no plate to slide an
+    edge name into, so the names legitimately differ (1000 of 183 051 sampled pixels differed with the overlay shown).
+- Results (seed 483920, 384 x 288):
+  - desktop 1600 x 1000: **PASS, 32 checks**; zoomed out 41 names checked, 0 cut, 2 slid; x4 245 / 0 / 0; x1.6 46 / 0 / 2,
+    0 px outside the plate with the scissor off (748 before).
+  - phone (`--vp 1080x2340 --force-touch --density 2.8125`): **PASS, 31 checks**; zoomed out 20 / 0 / 5 (5 cut before),
+    x4 236 / 0 / 1 (1 cut before), x1.6 32 / 0 / 4 (4 cut before); 0 px west of the plate with the scissor off (6 805
+    before; 827 px remain above the plate's top edge: the two pin heads).
+  - mutants, each alone, desktop: `_label_local_box` without the nudge (`return _label_unclamped_box(lb, rect)`) **FAIL** 4
+    checks (2 cut zoomed out, 557 px west at x1.6, no name slid, 2 cut at x1.6); the settlement plan without it
+    (`var box := cand`) **FAIL** 3 (2 cut zoomed out, 191 px west, 1 cut at x1.6); both (= the tree before this change)
+    **FAIL** 4 desktop (4 cut zoomed out, 748 px) and 5 phone; `--mutate noclip` **FAIL** 1 on each form (7a's stray ink:
+    800 px desktop, 2 720 phone).
+  - `_labelboxmodel_probe` PASS, `_labelgencue_probe` fails=0. `_declutter_probe` desktop and phone fail B1 (151 against
+    150; 77 against 75) and X6, and `_labelroles_probe` fails=6 (its dashed-row cases): **identical on the tree with the
+    nudge mutated out**, so not caused by this change (pin counts and export landmark heads; the label-role form rows).
+- A first phone run of check 7a read 82 867 px outside the plate and did not repeat in four further runs: the phone's
+  transient "Drag this handle to expand tool options" hint (chrome, present in that grab only) crossed the shown and bare
+  grabs. If 7a reds once on the phone with a huge count, look for that hint in `ink_zoomed_out.png` before the code.
+- Logs `logs/labelnudge_*.log`. Frames (opened): `frames/labelnudge_{before,after}_{desktop,phone}_zoomed_out.png`
+  (before: 'iana Province', 'vimpica Province' and the pin names cut; after: whole names, sliding over the frame's inner
+  rules) and `labelnudge_{before,after}_{desktop,phone}_x16_west.png` (x1.6 at the west edge with the scissor off: before,
+  'Sevjuniana Province' and 'Arcnovimpica Province' run out past the plate; after, whole).

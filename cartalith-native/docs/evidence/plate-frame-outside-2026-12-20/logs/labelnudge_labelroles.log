@@ -1,0 +1,367 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:288)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:808)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:339)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build ba7aa234cc6a
+ERROR: Couldn't open directory at path "C:/cw/elab_appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5659)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+LR shell build ba7aa234cc6a
+LR density=POINTER viewport=1600x900 is_touch=false is_phone=false is_tablet=false phone_scale=1.000 floor=0
+LR ================ seed 483920 (POINTER) ================
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 440 ms on the main thread
+[INFO cartalith-gen] markers job: done
+  PASS  the Labels category opens
+  PASS  five role rows built (5)
+  PASS  role row continental is in the tree and visible
+  ----  role row continental laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row continental: every cell inside ignores the mouse (0 do not)
+  PASS  role row region is in the tree and visible
+  ----  role row region laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row region: every cell inside ignores the mouse (0 do not)
+  PASS  role row settlement is in the tree and visible
+  ----  role row settlement laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row settlement: every cell inside ignores the mouse (0 do not)
+  PASS  role row water is in the tree and visible
+  ----  role row water laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row water: every cell inside ignores the mouse (0 do not)
+  PASS  role row landmark is in the tree and visible
+  ----  role row landmark laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row landmark: every cell inside ignores the mouse (0 do not)
+  PASS  pressing the water row selects it
+  PASS  the water row's selection bar is drawn
+  PASS  no other row's bar is drawn while water is selected
+  PASS  the Type title follows the row press (WATER · TYPE)
+  PASS  the Class dropdown follows the row press (reads Water, want Water)
+  PASS  pressing the landmark row selects it
+  PASS  the landmark row's selection bar is drawn
+  PASS  no other row's bar is drawn while landmark is selected
+  PASS  the Type title follows the row press (LANDMARK · TYPE)
+  PASS  the Class dropdown follows the row press (reads Landmark, want Landmark)
+  PASS  pressing the continental row selects it
+  PASS  the continental row's selection bar is drawn
+  PASS  no other row's bar is drawn while continental is selected
+  PASS  the Type title follows the row press (CONTINENTAL · TYPE)
+  PASS  the Class dropdown follows the row press (reads Continental, want Continental)
+  PASS  pressing the settlement row selects it
+  PASS  the settlement row's selection bar is drawn
+  PASS  no other row's bar is drawn while settlement is selected
+  PASS  the Type title follows the row press (SETTLEMENT · TYPE)
+  PASS  the Class dropdown follows the row press (reads Settlement, want Settlement)
+  ----  role Size mode choice laid 141 x 24 (no touch floor at POINTER density)
+  ----  role Apply button laid 281 x 26 (no touch floor at POINTER density)
+  PASS  the per-role tally line exists
+  PASS  three class dials
+  PASS  the size dial is editable -- it is bound, not dashed
+  PASS  the halo dial is editable -- it is bound, not dashed
+  PASS  the tracking dial is editable -- it is bound, not dashed
+  FAIL  Font family is drawn as a dashed row
+  PASS  Weight is drawn as a dashed row
+  PASS  Weight is dimmed (0.55)
+  PASS  Weight carries its reason
+  PASS  Weight shows an em dash, not a plausible value
+  FAIL  Case is drawn as a dashed row
+  PASS  halo and tracking are NOT among the dashed rows
+LR -- role defaults: creation, non-overwrite, explicit apply --
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+  PASS  three labels created (3)
+  PASS  Inner Sea was created in the selected role (water, got water)
+  PASS  Inner Sea took the role's base size 15 (got 15.0)
+  PASS  Inner Sea took the role's size mode fixed (got fixed)
+  PASS  Long Lake was created in the selected role (water, got water)
+  PASS  Long Lake took the role's base size 15 (got 15.0)
+  PASS  Long Lake took the role's size mode fixed (got fixed)
+  PASS  Old Spire was created in continental, not in water
+  PASS  Old Spire took continental's own mode (zoom), so the mode is per role (got zoom)
+  ----  label row 'edit' laid 44 x 29 (no touch floor at POINTER density)
+  ----  label row '×' laid 27 x 29 (no touch floor at POINTER density)
+  ----  label form colour well laid 60 x 24 (no touch floor at POINTER density)
+  PASS  water's placed column reads 2 (got 2)
+  PASS  continental's placed column reads 1 (got 1)
+  PASS  landmark's placed column reads a real 0, not a dash (got 0)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+  PASS  moving the role's base did NOT overwrite the hand-edited label (still 41.0)
+  PASS  and did not overwrite the untouched one either -- a default is not a fallback
+  PASS  the list marks the hand-edited label with its own size (["continental · base", "water · 15px", "water · 41px"])
+  PASS  the list marks every label with its role (3 rows)
+  PASS  Apply names the count it will change (Apply base to Water (2))
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+  PASS  Apply set label 0 to the role base 19 (got 19.0)
+  PASS  Apply set label 1 to the role base 19 (got 19.0)
+  PASS  Apply left the continental label alone -- it reaches one role, not every label
+  PASS  Apply disables itself once every label in the role is at the base
+  PASS  the tally line says how many are at the base (2 placed in Water · 2 already at the base (19 px, fixed))
+  PASS  both water labels now read `water · base` (2)
+  PASS  clearing every label takes the placed column back to 0
+LR ================ seed 77021 (POINTER) ================
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+[INFO cartalith-gen] [generate +0.1 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.1 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.1 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.1 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)
+[INFO cartalith-gen] [generate +0.3 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.3 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 218 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 399 ms on the main thread
+[INFO cartalith-gen] markers job: done
+  PASS  the Labels category opens
+  PASS  five role rows built (5)
+  PASS  role row continental is in the tree and visible
+  ----  role row continental laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row continental: every cell inside ignores the mouse (0 do not)
+  PASS  role row region is in the tree and visible
+  ----  role row region laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row region: every cell inside ignores the mouse (0 do not)
+  PASS  role row settlement is in the tree and visible
+  ----  role row settlement laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row settlement: every cell inside ignores the mouse (0 do not)
+  PASS  role row water is in the tree and visible
+  ----  role row water laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row water: every cell inside ignores the mouse (0 do not)
+  PASS  role row landmark is in the tree and visible
+  ----  role row landmark laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row landmark: every cell inside ignores the mouse (0 do not)
+  PASS  pressing the water row selects it
+  PASS  the water row's selection bar is drawn
+  PASS  no other row's bar is drawn while water is selected
+  PASS  the Type title follows the row press (WATER · TYPE)
+  PASS  the Class dropdown follows the row press (reads Water, want Water)
+  PASS  pressing the landmark row selects it
+  PASS  the landmark row's selection bar is drawn
+  PASS  no other row's bar is drawn while landmark is selected
+  PASS  the Type title follows the row press (LANDMARK · TYPE)
+  PASS  the Class dropdown follows the row press (reads Landmark, want Landmark)
+  PASS  pressing the continental row selects it
+  PASS  the continental row's selection bar is drawn
+  PASS  no other row's bar is drawn while continental is selected
+  PASS  the Type title follows the row press (CONTINENTAL · TYPE)
+  PASS  the Class dropdown follows the row press (reads Continental, want Continental)
+  PASS  pressing the settlement row selects it
+  PASS  the settlement row's selection bar is drawn
+  PASS  no other row's bar is drawn while settlement is selected
+  PASS  the Type title follows the row press (SETTLEMENT · TYPE)
+  PASS  the Class dropdown follows the row press (reads Settlement, want Settlement)
+  ----  role Size mode choice laid 141 x 24 (no touch floor at POINTER density)
+  ----  role Apply button laid 281 x 26 (no touch floor at POINTER density)
+  PASS  the per-role tally line exists
+  PASS  three class dials
+  PASS  the size dial is editable -- it is bound, not dashed
+  PASS  the halo dial is editable -- it is bound, not dashed
+  PASS  the tracking dial is editable -- it is bound, not dashed
+  FAIL  Font family is drawn as a dashed row
+  PASS  Weight is drawn as a dashed row
+  PASS  Weight is dimmed (0.55)
+  PASS  Weight carries its reason
+  PASS  Weight shows an em dash, not a plausible value
+  FAIL  Case is drawn as a dashed row
+  PASS  halo and tracking are NOT among the dashed rows
+LR ================ seed 4242 (POINTER) ================
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 358 ms on the main thread
+[INFO cartalith-gen] markers job: done
+  PASS  the Labels category opens
+  PASS  five role rows built (5)
+  PASS  role row continental is in the tree and visible
+  ----  role row continental laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row continental: every cell inside ignores the mouse (0 do not)
+  PASS  role row region is in the tree and visible
+  ----  role row region laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row region: every cell inside ignores the mouse (0 do not)
+  PASS  role row settlement is in the tree and visible
+  ----  role row settlement laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row settlement: every cell inside ignores the mouse (0 do not)
+  PASS  role row water is in the tree and visible
+  ----  role row water laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row water: every cell inside ignores the mouse (0 do not)
+  PASS  role row landmark is in the tree and visible
+  ----  role row landmark laid 281 x 22 (no touch floor at POINTER density)
+  PASS  role row landmark: every cell inside ignores the mouse (0 do not)
+  PASS  pressing the water row selects it
+  PASS  the water row's selection bar is drawn
+  PASS  no other row's bar is drawn while water is selected
+  PASS  the Type title follows the row press (WATER · TYPE)
+  PASS  the Class dropdown follows the row press (reads Water, want Water)
+  PASS  pressing the landmark row selects it
+  PASS  the landmark row's selection bar is drawn
+  PASS  no other row's bar is drawn while landmark is selected
+  PASS  the Type title follows the row press (LANDMARK · TYPE)
+  PASS  the Class dropdown follows the row press (reads Landmark, want Landmark)
+  PASS  pressing the continental row selects it
+  PASS  the continental row's selection bar is drawn
+  PASS  no other row's bar is drawn while continental is selected
+  PASS  the Type title follows the row press (CONTINENTAL · TYPE)
+  PASS  the Class dropdown follows the row press (reads Continental, want Continental)
+  PASS  pressing the settlement row selects it
+  PASS  the settlement row's selection bar is drawn
+  PASS  no other row's bar is drawn while settlement is selected
+  PASS  the Type title follows the row press (SETTLEMENT · TYPE)
+  PASS  the Class dropdown follows the row press (reads Settlement, want Settlement)
+  ----  role Size mode choice laid 141 x 24 (no touch floor at POINTER density)
+  ----  role Apply button laid 281 x 26 (no touch floor at POINTER density)
+  PASS  the per-role tally line exists
+  PASS  three class dials
+  PASS  the size dial is editable -- it is bound, not dashed
+  PASS  the halo dial is editable -- it is bound, not dashed
+  PASS  the tracking dial is editable -- it is bound, not dashed
+  FAIL  Font family is drawn as a dashed row
+  PASS  Weight is drawn as a dashed row
+  PASS  Weight is dimmed (0.55)
+  PASS  Weight carries its reason
+  PASS  Weight shows an em dash, not a plausible value
+  FAIL  Case is drawn as a dashed row
+  PASS  halo and tracking are NOT among the dashed rows
+LR ---- laid-size spans across 3 seeds (POINTER) ----
+LR   role row continental         w 281..281  h 22..22
+LR   role row region              w 281..281  h 22..22
+LR   role row settlement          w 281..281  h 22..22
+LR   role row water               w 281..281  h 22..22
+LR   role row landmark            w 281..281  h 22..22
+LR   role Size mode choice        w 141..141  h 24..24
+LR   role Apply button            w 281..281  h 26..26
+LR   label row 'edit'             w 44..44  h 29..29
+LR   label row '×'                w 27..27  h 29..29
+LR   label form colour well       w 60..60  h 24..24
+LR DONE POINTER fails=6
+exit 1

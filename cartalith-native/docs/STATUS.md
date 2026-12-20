@@ -1273,6 +1273,21 @@ price the framed file (`pixels`, `peak_bytes`, `file_bytes`); the export dialog 
 `FEATURES.md`, `GENERATION_PARAMETERS.md` and two `MISTAKES.md` rows. Evidence:
 `cartalith-native/docs/evidence/plate-frame-outside-2026-12-20/README.md`, "Follow-ups".
 
+### Edge names slid inside the plate (2026-12-20)
+
+Names near the map's edge are no longer cut mid-word by the plate scissor (`iana Province`, `Vikvikbjorholm Provi`).
+`MapOverlay._into_plate` slides a region or hand-placed label (`_label_local_box`, which the live cull, a click and
+`_draw_labels` all read) and a settlement name (`_settlement_plan_step`, a slid candidate that would land on its own pin is
+skipped) the least distance that puts it wholly inside the plate (3 screen px of halo room); a name that fits, border 0
+and export copies are unchanged; the scissor stays as the net. Not nudged: names along a river, lake axis or crest,
+journey labels, and pins (a first-row pin's head still loses 15 px past the plate's top edge). `_plateframe_probe.gd`
+check 8 (every name's footprint inside the plate zoomed out, at x4 and at x1.6 with the west edge panned in; at x1.6 with
+the scissor off, 0 px of ink west of the plate; controls: a name was slid, ink inside) is green on desktop (32 checks) and
+phone (31); dropping the label nudge, the settlement nudge or both turns it red alone, and `--mutate noclip` reds on a
+stray child the scissor alone hides. Check 4 grabs with the overlay hidden (border 0 has no plate to slide names into).
+Evidence: `cartalith-native/docs/evidence/plate-frame-outside-2026-12-20/README.md`, "Follow-up: edge names slid inside the
+plate".
+
 ### Straight-shore wall (2026-12-20)
 
 **Not in the code at present (2026-12-20, Ruling LA (g)):** the wall code was restored to its pre-wall state by `c2ee1561` after rounds 1-3 failed verification (round 3: a wall under a row of houses on 483920 #7); the text below describes the reverted rounds. *Round 4 (below) re-applies rounds 1-4 on top of that restore, `URBAN_RULES_VERSION` 30, awaiting verification.*
