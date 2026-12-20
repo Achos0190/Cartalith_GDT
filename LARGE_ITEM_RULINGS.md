@@ -3113,3 +3113,12 @@ Shown that stream-ranked river towns are common (47-60 per world at 384 cells; `
 ## Ruling KZ: CB-R2 does not judge a coast that cuts across the folds (owner, 2026-12-19; answers O10)
 
 Shown that CB-6 round 4 passes CB-R2 (limit 1.86) on every folded flank but one, 1 600 km seed 12345 `0+`, whose front is a bay coast cutting the belt across the strike so the synclines reach the sea side by side (`cartalith-native/docs/evidence/causal-belts-cb6-folded-2026-12-19/`), the owner chose: **CB-R2 does not apply to a front that cuts across the strike** (a ria coast: south-west Ireland, Galicia). Hovius measured fronts that run along the strike. Such flanks are judged by eye on the frames. CB-6 may be built in Rust from `MOUNTAIN_BELT_REALISM_STUDY.md` §11.10 round 4.
+
+## Ruling LA: the plate border is drawn outside the world; seed 2's arc accepted; O11's early uplift tested; Chronos's one block is all (owner, 2026-12-20)
+
+Asked in the morning of 2026-12-20 after the night's lanes (Fable advised on (a) and (c) under the owner's night rule):
+
+- **(a) The plate border is drawn outside the world, around the full raster, so it covers no cells.** Towns were placed under it, without pin, plan or click target (8 of 56 larger stream towns on 483920 at 384 cells; `cartalith-native/docs/evidence/rr-t2-stream-towns-2026-12-19/` "Third pass"). **An exported image grows by the border's margin; map pixels stay 1:1.** No generation, seed, save or `URBAN_RULES_VERSION` change; default-look render goldens re-baseline. Touches `render.rs` `apply_border`, `border_cover_f`, `lib.rs` `get_border_inset_frac`, `map_overlay.gd` `_interior_rect` and its call sites, the export band tests.
+- **(b) Seed 2's island arc (round 2, `9698abd4`) is accepted as it is:** it lost its south-west chain of 4-5 islands for one island, a hook and islets with about 150 km of empty shelf; real arcs have gaps.
+- **(c) O11 (wide bare flanks, `MOUNTAIN_BELT_REALISM_STUDY.md` §11.9; thrust-sheet round `cartalith-native/docs/evidence/causal-belts-cb6-sheets-2026-12-20/`):** test "part of the uplift stands from the start" (`pre`) on every flank as a CB-8 item before adopting it. The owner asked to see the sheets' before/after frames before deciding the rest (sheets for the two width failures, the land-locked-sea flank, the 483920 regression, reading 1.86 only within real width); those stay open.
+- **(d) Chronos:** the one live block in `Timeline Summary` (21 items) and the dated table in `EBSS Home` are all the owner meant; the two in Obsidian's trash are rightly not read.
