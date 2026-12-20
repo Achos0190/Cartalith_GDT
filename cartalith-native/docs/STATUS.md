@@ -472,6 +472,15 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (desktop 1600x900 38 checks, tablet 1280x800 38, phone 393x852 40, phone 1080x2340 at 2.8125 38, 0 failed; the pre-change prompt reproduced the report on the phone: 221 rows, no world; frames and mutants in `cartalith-native/docs/evidence/world-timeline-2026-12-06/`); Rust tests `a_world_import_has_no_entity_dedups_and_round_trips`,
   `an_old_item_row_still_loads_with_its_id`, `a_world_link_shows_live_and_only_as_the_worlds`,
   `world_imports_are_entityless_imported_rows`; mutants listed in the commit.
+- **Chronos scan and import over the owner's own vault, PC and 6T (checked 2026-12-20, nothing changed;
+  `cartalith-native/docs/evidence/chronos-vault-check-2026-12-20/README.md`).** The bound vault folder holds **one**
+  chronos block in one note (`1. World Manifest/Timeline/Timeline Summary.md`: 21 item lines, 16 `-`, 4 `@`, 0 `*`, 1 `=`),
+  not several (counted independently in Python; the Obsidian vault above it has the same one). The scan (190 of 190 notes)
+  and an Import onto the world matched that count on the desktop, tablet and phone forms of the real shell
+  (`tools/chronos_vault_check_drive.gd`, 20 checks each, 0 failed: 21 rows, 4 bands, 17 events, track 3000..4769) and on the
+  6T after a relaunch (21 events, 3000 to 4769, "added 21"). **Not working on the 6T: a vault connected in the running
+  session raises no badge** (twice; open line in `OUTSTANDING_WORK.md`). Parser edges that miss (`~~~chronos`, an info
+  string, `Chronos`, a callout, an unclosed block, a BOM) are listed there with their symbols; none occurs in this vault.
 - **Story menu.** Journeys, conflicts, political and faction history, notes for the selection, the assistant, session
   mode (Story menus SM-1 to SM-7, Ruling CK). Name styles from CSV (Records ▸ Name styles…, Ruling FZ).
 - **The timeline strip is one slim row above the ladder** (2026-12-12, Ruling KA). The older rows fold into the row and a

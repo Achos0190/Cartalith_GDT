@@ -1,0 +1,58 @@
+completed 
+form: phone, canvas (450.0, 975.0), tag run
+ok    a world exists
+EXPECT 1. World Manifest/Timeline/Timeline Summary.md: 1 block(s), 21 item line(s)
+EXPECT total: 1 note(s) with a chronos fence, 1 block(s), 21 item line(s)
+ok    the scratch copy connects  -- { "ok": true, "error": "", "vault_id": "vault_bb08f2fbf9bb8f6c" }
+ok    the scan runs to the end
+SCAN read 190 of 190 .md notes in 4 page(s); 2 candidate(s)
+ok    the scan read every .md note on disk  -- 190 vs 190
+CAND 1. World Manifest/EBSS Home.md | table #0 | 9 event(s), 0 skipped | years 4295..4649 | undecided
+CAND 1. World Manifest/Timeline/Timeline Summary.md | chronos #0 | 21 event(s), 0 skipped | years 3000..4769 | undecided
+SCAN candidates by form: { "table": 1, "chronos": 1 }
+ok    the same notes carry chronos blocks (scan vs independent count)  -- ["1. World Manifest/Timeline/Timeline Summary.md"] vs ["1. World Manifest/Timeline/Timeline Summary.md"]
+ok    1. World Manifest/Timeline/Timeline Summary.md: blocks 1 found 1
+ok    1. World Manifest/Timeline/Timeline Summary.md: item lines 21 found 21 (skipped 0)
+ok    the ladder is on the strip
+BADGE '2 vault timelines new' attention 2 (scan found 2 candidate(s))
+ok    the passive badge counts every candidate the scan found  -- 2 vs 2
+badge visible true text '2 vault timelines new' rect [P: (78.0, 646.0), S: (164.0, 49.0)], attention 2, hovered /root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderHead/TimelinesBadge
+ok    pressing the badge opens the prompt
+RECT prompt_list 8 241 434 238 of 450 975
+PROMPT lists 2 line(s)
+ok    the prompt lists the chronos note by its name (1. World Manifest/Timeline/Timeline Summary.md)
+ok    Import opens the entity picker with the world first
+picker rect [P: (44.04369, 559.9321), S: (288.3495, 48.05823)], selected 1
+picker popup visible true, focused -1
+picker popup focused 0 after 224 Up
+ok    1. World Manifest/Timeline/Timeline Summary.md: import put 21 rows on the world (found 21)
+ok    every row is the world's own (no entity)
+ok    the decision reads import, onto the world
+IMPORTED 1. World Manifest/Timeline/Timeline Summary.md: by ev_kind { "period": 4, "event": 16, "marker": 1 }
+RECT prompt_imported 8 241 434 566 of 450 975
+STRIP count line '234 events . 4 periods . 217 off the axis'; level 1; track { "min": 3000, "max": 4769, "from_world": true }; canvas bands 4, events 17; imported rows 21 (periods 4, ranges 7, points 0)
+ok    the strip count line counts the imported periods  -- 234 events . 4 periods . 217 off the axis
+ok    the strip canvas draws one band per imported period  -- 4 vs 4
+ok    the strip canvas carries every imported non-period row that reaches the axis  -- 17 vs 17
+RECT strip_imported 24 480 402 215 of 450 975
+ok    the test world saves to a scratch file  -- C:/cw/cvc_scratch/appdata/Godot/app_userdata/cartalith_drive_scratch/cvc_save.zip
+ok    reopened: the imported rows stand
+EDGE bom.md -> NOTHING FOUND
+EDGE callout.md -> NOTHING FOUND
+EDGE crlf.md -> ["chronos#0:3 ev/0 skipped"]
+EDGE empty_block.md -> ["chronos#0:0 ev/0 skipped"]
+EDGE four_ticks.md -> ["chronos#0:1 ev/0 skipped"]
+EDGE frontmatter.md -> ["chronos#0:1 ev/0 skipped"]
+EDGE indent3.md -> ["chronos#0:1 ev/0 skipped"]
+EDGE indent4.md -> ["chronos#0:1 ev/0 skipped"]
+EDGE info_string.md -> NOTHING FOUND
+EDGE listitem.md -> ["chronos#0:2 ev/0 skipped"]
+EDGE long_3000.md -> ["chronos#0:3000 ev/0 skipped"]
+EDGE odd_lines.md -> ["chronos#0:7 ev/2 skipped"]
+EDGE space_before_lang.md -> ["chronos#0:1 ev/0 skipped"]
+EDGE tilde.md -> NOTHING FOUND
+EDGE trailing_space.md -> ["chronos#0:1 ev/0 skipped"]
+EDGE two_blocks.md -> ["chronos#0:1 ev/0 skipped", "chronos#1:2 ev/0 skipped"]
+EDGE unclosed.md -> NOTHING FOUND
+EDGE upper.md -> NOTHING FOUND
+RESULT phone run: 20 checks, 0 failed
