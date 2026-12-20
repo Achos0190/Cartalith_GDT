@@ -383,8 +383,9 @@ unchanged from before the work, not on its street-following run. **Drawn water:*
     - Q3 sets the minimum side to the ink plan's.
     - G2 was killed after the rounding case was added.
   - **Survived:** P2, on the untangle path, as in round 2.
-- **`_rivertown_probe.gd --quick`**, app state: see `logs/rivertown_quick_after3.txt`.
-- **`par_test`:** `logs/par_test_after3.txt`.
+- **`_rivertown_probe.gd --quick`**, app state: `RESULT: PASS (0 failed) checks=20` (`logs/rivertown_quick_after3.txt`).
+- **`par_test`**, on the rebased commit: OK, passed 7 512, failed 0, ignored 231, 81 binaries, doctests 1 / 0
+  (`logs/par_test_after3.txt`). Clippy reports nothing new.
 
 ## Not done
 
