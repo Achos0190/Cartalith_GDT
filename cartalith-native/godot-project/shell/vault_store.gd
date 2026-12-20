@@ -144,6 +144,7 @@ static func load_into(bridge: EngineBridge) -> void:
 	## folder is meaningless without that folder — would restore "stop asking
 	## me" only for people who already have a vault.
 	load_prefs_into(bridge)
+	DccSettings.recover_json_tmp(PATH)   ## a crash between the atomic writer's delete and move (2026-12-20)
 	if not FileAccess.file_exists(PATH):
 		return
 	var f := FileAccess.open(PATH, FileAccess.READ)
@@ -202,6 +203,7 @@ static func load_into(bridge: EngineBridge) -> void:
 ## or unreadable index is "not built yet", which is a state the panel already
 ## draws and one press fixes.
 static func load_index_into(bridge: EngineBridge) -> void:
+	DccSettings.recover_json_tmp(INDEX_PATH)
 	if not FileAccess.file_exists(INDEX_PATH):
 		return
 	var f := FileAccess.open(INDEX_PATH, FileAccess.READ)
@@ -238,6 +240,7 @@ static func save_index_from(bridge: EngineBridge) -> void:
 ## trip; the rule is about the habit, not about this payload, and the next
 ## field added here would not survive it.
 static func load_prefs_into(bridge: EngineBridge) -> void:
+	DccSettings.recover_json_tmp(PREFS_PATH)
 	if not FileAccess.file_exists(PREFS_PATH):
 		return
 	var f := FileAccess.open(PREFS_PATH, FileAccess.READ)

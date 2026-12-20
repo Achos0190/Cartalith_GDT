@@ -3800,6 +3800,12 @@ func _coast_line_ink() -> Color:
 	var rgb: Color = _OA.color(_style_treatment["coast_ink"])
 	return Color(rgb.r, rgb.g, rgb.b, COAST_LINE_INK.a * float(_style_treatment.get("coast_alpha", 1.0)))
 
+## The multiplier on the national and province lines' base width (`BORDER_LINE_PX`, `PROVINCE_LINE_PX`): the screen floor, times an export's (capped, Ruling
+## LA (al)) symbol gain. The one definition `_draw_border_lines` draws with and `_plateframe_probe` check 11 measures.
+func _border_line_gain() -> float:
+	return _pin_line_floor() * (_sym_gain if _export_mode else 1.0)
+
+
 ## Draws the province, national and coast lines into the current layer item, under the sea lanes and
 ## roads. Width is `BORDER_LINE_PX` screen pixels at any zoom (and the export's
 ## symbol gain on an export copy).
@@ -3813,7 +3819,7 @@ func _coast_line_ink() -> Color:
 func _draw_border_lines(rect: Rect2) -> void:
 	if _gw <= 0:
 		return
-	var gain := _pin_line_floor() * (_sym_gain if _export_mode else 1.0)
+	var gain := _border_line_gain()
 	if _show_province_lines:
 		_draw_polylines(_province_lines, rect, _border_line_ink(PROVINCE_LINE_INK), PROVINCE_LINE_PX * gain)
 	if _show_border_lines:

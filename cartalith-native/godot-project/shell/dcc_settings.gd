@@ -244,15 +244,36 @@ static func reset_to_defaults() -> Dictionary:
 		return {"ok": false, "backup": ProjectSettings.globalize_path(RESET_BACKUP_PATH), "error": "the new settings file could not be written"}
 	return {"ok": true, "backup": ProjectSettings.globalize_path(RESET_BACKUP_PATH) if had_file else "", "error": ""}
 
-## The load-side half of `write_text_atomic`'s gap: when `path` is missing and `<path>.tmp` exists and parses into `into`, the
-## temporary is the whole new file, so it is promoted to `path` (renamed) and true is returned. Never touches a `path` that
-## exists (then a leftover temporary is the half of a write that never finished) and never deletes a temporary it cannot parse.
+## The load-side half of `write_text_atomic`'s gap: when `path` is missing and `<path>.tmp` exists and parses, the
+## temporary is the whole new file, so it is promoted to `path` (renamed), its sections are copied into `into` and true is
+## returned. Never touches a `path` that exists (then a leftover temporary is the half of a write that never finished) and never
+## deletes a temporary it cannot parse. The temporary is parsed into a **scratch** `ConfigFile` first: Godot keeps whatever it
+## parsed before a syntax error, so loading a truncated temporary straight into `into` left partial values that the next
+## `_save` persisted (verifier of `5068848d`, 2026-12-20).
 static func _recover_tmp(path: String, into: ConfigFile) -> bool:
 	var tmp := path + ".tmp"
-	if FileAccess.file_exists(path) or not FileAccess.file_exists(tmp) or into.load(tmp) != OK:
+	if FileAccess.file_exists(path) or not FileAccess.file_exists(tmp):
 		return false
+	var scratch := ConfigFile.new()
+	if scratch.load(tmp) != OK:
+		return false
+	for section in scratch.get_sections():
+		for key in scratch.get_section_keys(section):
+			into.set_value(section, key, scratch.get_value(section, key))
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path))
 	return true
+
+## `_recover_tmp`'s rule for a JSON file written by `write_text_atomic` (the vault's link store, backlink index and
+## preferences): `path` missing and `<path>.tmp` valid JSON means the temporary is the whole new file, so it is promoted to
+## `path` and true is returned. Never touches an existing `path`, never deletes a temporary that does not parse. The caller
+## then reads `path` as usual, so the text still travels verbatim (`VaultStore`'s rule).
+static func recover_json_tmp(path: String) -> bool:
+	var tmp := path + ".tmp"
+	if FileAccess.file_exists(path) or not FileAccess.file_exists(tmp):
+		return false
+	if JSON.new().parse(FileAccess.get_file_as_string(tmp)) != OK:
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(path)) == OK
 
 ## Sections the shell's own small flag stores live in, reached only through `shell_flag()` / `set_shell_flag()` (the
 ## `[llm]` pattern: an allow-list, so no caller invents a section). `timeline`: the Chronos layer toggles

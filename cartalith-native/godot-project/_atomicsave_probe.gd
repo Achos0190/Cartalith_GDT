@@ -7,6 +7,14 @@ extends Node
 ## 5. the settings file (scratch `CONFIG_PATH`): a lone `<path>.tmp` is loaded and promoted, the shell's two flag writers keep
 ##    every other key, and a failed move keeps the temporary only when it is the sole copy.
 ##
+## 6. a truncated `<path>.tmp` with no target gives defaults, not the values parsed before the cut, and the next save does
+##    not persist them (verifier of `5068848d`, item a);
+## 7. a project save sweeps its own target's abandoned `<path>.<pid>.<n>.tmp` older than an hour and nothing else: a fresh
+##    one, another target's, the fixed `<path>.tmp` and an unrelated `.tmp` stay (item b; Windows: ages a file through
+##    PowerShell, Godot cannot set an mtime);
+## 8. the vault's three sidecars recover a lone valid `<path>.tmp` and ignore an invalid one (item c; refuses to run over a
+##    sidecar that already exists, so it never touches a real one).
+##
 ## Run under a scratch APPDATA / LOCALAPPDATA / CARTALITH_CONFIG_PATH (the bake in section 4 writes the atlas cache).
 ## 1. a normal `project_save` round-trips through `project_open` and leaves no `.tmp`;
 ## 2. the injected failure (a DIRECTORY standing at the target, which the final rename cannot replace after the archive was
@@ -170,6 +178,66 @@ func _ready() -> void:
 	DirAccess.remove_absolute(cp)
 	DccSettings.CONFIG_PATH = real_cfg
 	_cfg_reset()
+
+	print("\n== 6. a truncated settings temporary is not half-loaded ==")
+	cp = dir.path_join("probe_trunc.cfg")
+	DccSettings.CONFIG_PATH = cp
+	DirAccess.remove_absolute(cp)
+	FileAccess.open(cp + ".tmp", FileAccess.WRITE).store_string("[timeline_items]\nlevel=1\n[broken\n")
+	_cfg_reset()
+	_ok(DccSettings.timeline_level(0) == 0, "values parsed before the cut are not used (level is the default 0)")
+	_ok(FileAccess.file_exists(cp + ".tmp") and not FileAccess.file_exists(cp), "the temporary is kept and not promoted")
+	DccSettings.remember_project("C:/scratch/probe_world2.zip")   ## any setter saves the cached config
+	_ok(not FileAccess.get_file_as_string(cp).contains("level"), "the next save does not persist the partial values")
+	DirAccess.remove_absolute(cp)
+	DirAccess.remove_absolute(cp + ".tmp")
+	DccSettings.CONFIG_PATH = real_cfg
+	_cfg_reset()
+
+	print("\n== 7. the stale-temporary sweep ==")
+	var sd := dir.path_join("sweep")
+	DirAccess.make_dir_recursive_absolute(sd)
+	var target := sd.path_join("sw.zip")
+	var stale := ["sw.zip.1111.0.tmp", "sw.zip.1111.7.tmp"]
+	var keep_old := ["other.zip.1111.0.tmp", "sw.zip.tmp", "sw.zip.abc.0.tmp", "notes.tmp"]
+	for n in stale + keep_old + ["sw.zip.2222.1.tmp"]:
+		FileAccess.open(sd.path_join(n), FileAccess.WRITE).store_string("x")
+	var ps_list := ""
+	for n in stale + keep_old:
+		ps_list += "'%s'," % ProjectSettings.globalize_path(sd.path_join(n))
+	var ps_out := []
+	var ps_code := OS.execute("powershell", ["-NoProfile", "-Command",
+		"foreach ($p in @(%s)) { (Get-Item -LiteralPath $p).LastWriteTime = (Get-Date).AddHours(-3) }" % ps_list.trim_suffix(",")], ps_out)
+	_ok(ps_code == 0, "aged the files three hours back (powershell exit %d)" % ps_code)
+	_ok(bool(wg.project_save(target).get("ok", false)), "the project saved beside them")
+	for n in stale:
+		_ok(not FileAccess.file_exists(sd.path_join(n)), "the stale %s is swept" % n)
+	for n in keep_old + ["sw.zip.2222.1.tmp"]:
+		_ok(FileAccess.file_exists(sd.path_join(n)), "%s is kept" % n)
+
+	print("\n== 8. the vault's sidecars recover a lone temporary ==")
+	for sidecar in [VaultStore.INDEX_PATH, VaultStore.PREFS_PATH, VaultStore.PATH]:
+		var sg := String(sidecar)
+		if FileAccess.file_exists(sg) or FileAccess.file_exists(sg + ".tmp"):
+			_ok(false, "refusing to run: %s or its temporary already exists (is APPDATA a scratch folder?)" % sg)
+			continue
+		FileAccess.open(sg + ".tmp", FileAccess.WRITE).store_string("{\"truncated\": [1, 2")
+		_ok(not DccSettings.recover_json_tmp(sg) and FileAccess.file_exists(sg + ".tmp") and not FileAccess.file_exists(sg), "%s: an invalid temporary is kept, not promoted" % sg.get_file())
+		FileAccess.open(sg + ".tmp", FileAccess.WRITE).store_string("{}")
+		if sg == VaultStore.INDEX_PATH:
+			VaultStore.load_index_into(bridge)
+		elif sg == VaultStore.PREFS_PATH:
+			VaultStore.load_prefs_into(bridge)
+		else:
+			VaultStore.load_into(bridge)
+		_ok(FileAccess.file_exists(sg) and not FileAccess.file_exists(sg + ".tmp"), "%s: the loader promotes a valid lone temporary" % sg.get_file())
+		FileAccess.open(sg + ".tmp", FileAccess.WRITE).store_string("{\"stale\": 1}")
+		_ok(not DccSettings.recover_json_tmp(sg) and FileAccess.file_exists(sg + ".tmp"), "%s: with the target present the temporary is ignored" % sg.get_file())
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(sg))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(sg + ".tmp"))
+	for n in stale + keep_old + ["sw.zip.2222.1.tmp", "sw.zip"]:
+		DirAccess.remove_absolute(sd.path_join(n))
+	DirAccess.remove_absolute(sd)
 	DirAccess.remove_absolute(tp)
 	DirAccess.remove_absolute(path)
 	print("\n==== %s (%d failures) ====\n" % ["ALL PASS" if fails == 0 else "FAILURES", fails])

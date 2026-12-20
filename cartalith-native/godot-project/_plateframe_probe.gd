@@ -847,7 +847,10 @@ func _check_export_labels() -> void:
 ## on the copy, a zoom label's and a fixed label's box size, settlement pin head radii (tiers 4 and 9) and the way-stroke scale. Bars: (a) at 16K and 32K each
 ## equals the 8K value (label box +-1 px, head radius +-1 px, way scale +-1 %); (b) at 2048 and 4096 the gain is the old
 ## uncapped `size.x / live_w` of the layout (an export under 8K is unchanged) and 8K's gain is the same formula; (c) control:
-## 8K's label and head are larger than 2048's, so a cap that flattened everything would fail. The mutant (the source's
+## 8K's label and head are larger than 2048's, so a cap that flattened everything would fail; (d) icons, landmark marks, border lines and (through
+## the way scale) sea lanes are capped too: manual icon radius, continental landmark radius and border stroke width at 16K and
+## 32K equal 8K's +-1 px (mutants `--mutate`-free: the source's three readers uncapped one at a time, each reds its own bar
+## alone). The mutant (the source's
 ## `SYMBOL_CAP_EXPORT_W` raised) reds (a) alone. Copies are never put in the tree, as in check 9.
 func _check_symbol_cap() -> void:
 	print("\n== 11. exports past 8K keep 8K's symbol size ==")
@@ -879,7 +882,13 @@ func _check_symbol_cap() -> void:
 		var rect: Rect2 = cp.displayed_rect()
 		var box: Rect2 = cp._label_local_box(lb_ref, rect) if not lb_ref.is_empty() else Rect2()
 		var fbox: Rect2 = cp._label_local_box(lb_fixed, rect) if not lb_fixed.is_empty() else Rect2()
-		res[w] = {"gain": gain, "box": box.size, "fbox": fbox.size, "head": cp._pin_head_r(4.0, rect), "head9": cp._pin_head_r(9.0, rect), "way": float(cp._way_scale), "uncapped": (lay["size"] as Vector2).x / live_w}
+		res[w] = {"gain": gain, "box": box.size, "fbox": fbox.size, "head": cp._pin_head_r(4.0, rect), "head9": cp._pin_head_r(9.0, rect), "way": float(cp._way_scale),
+			## Verifier of `5068848d`: the rest of the symbols the cap covers, each through the function the draw and the hit test
+			## share: a manual icon's radius, a continental landmark mark's radius, and a border line's stroke width (the
+			## gain times its base px). Sea lanes read `_way_scale` ("way" above): `_draw_sea_route`'s widths are `under_w` /
+			## `dash_w` times it, so the way read is the sea-lane read.
+			"icon": cp._icon_radius({"scale": 1.0}), "lm": cp._landmark_radius({"class": "continental", "importance": 0.5}),
+			"border": cp.BORDER_LINE_PX * cp._border_line_gain(), "uncapped": (lay["size"] as Vector2).x / live_w}
 		if w <= 8192:
 			## An export at or under 8K is unchanged: the same copy with NO cap (what it was before LA (al)) measures the same.
 			var cp0: Control = ov.get_script().new()
@@ -901,6 +910,10 @@ func _check_symbol_cap() -> void:
 		_ok(absf((r["fbox"] as Vector2).x - (b["fbox"] as Vector2).x) <= 1.0 and absf((r["fbox"] as Vector2).y - (b["fbox"] as Vector2).y) <= 1.0, "%d px: the fixed label box %s equals 8K's %s (+-1 px)" % [w, r["fbox"], b["fbox"]])
 		_ok(absf(float(r["head"]) - float(b["head"])) <= 1.0 and absf(float(r["head9"]) - float(b["head9"])) <= 1.0, "%d px: the pin head radii %.2f / %.2f equal 8K's %.2f / %.2f (+-1 px)" % [w, r["head"], r["head9"], b["head"], b["head9"]])
 		_ok(absf(float(r["way"]) / float(b["way"]) - 1.0) <= 0.01, "%d px: the way-stroke scale %.3f equals 8K's %.3f" % [w, r["way"], b["way"]])
+		_ok(absf(float(r["icon"]) - float(b["icon"])) <= 1.0, "%d px: the manual icon radius %.2f equals 8K's %.2f (+-1 px)" % [w, r["icon"], b["icon"]])
+		_ok(absf(float(r["lm"]) - float(b["lm"])) <= 1.0, "%d px: the landmark mark radius %.2f equals 8K's %.2f (+-1 px)" % [w, r["lm"], b["lm"]])
+		_ok(absf(float(r["border"]) - float(b["border"])) <= 1.0, "%d px: the border line width %.2f equals 8K's %.2f (+-1 px)" % [w, r["border"], b["border"]])
+	_ok(float(b["icon"]) > float(res[2048]["icon"]) and float(b["lm"]) > float(res[2048]["lm"]) and float(b["border"]) > float(res[2048]["border"]), "control: 8K's icon, landmark mark and border line are larger than 2048's, so the equalities above are not a flat zero")
 
 func _finish() -> void:
 	print("  settled grabs that ran out of tries: %d" % _unsettled)

@@ -16,6 +16,7 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Duration;
 
 /// Makes [`temp_sibling`]'s names differ between two writes in one process (the other half of the name is the process id).
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -24,11 +25,53 @@ static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 /// (a counter), so two writers of one target never share, truncate or delete each other's temporary. Ends in `.tmp` so the asset
 /// library's open-time sweep of stale `*.tmp` still finds a crashed writer's leftover. (The shell's GDScript writer,
 /// `DccSettings.write_text_atomic`, keeps the fixed `<path>.tmp`: it is single-threaded in one process and its load-side
-/// fallback looks for exactly that name.) Also the temporary of the streamed 16K/32K exports (`export_stream`).
+/// fallback looks for exactly that name.) Also the temporary of the streamed 16K/32K exports (`export_stream`). Sweeps the
+/// target's abandoned temporaries older than [`STALE_TEMPORARY_AGE`] first ([`sweep_stale_temporaries`]).
 pub fn temp_sibling(path: &Path) -> PathBuf {
+    sweep_stale_temporaries(path, STALE_TEMPORARY_AGE);
     let mut tmp = path.as_os_str().to_owned();
     tmp.push(format!(".{}.{}.tmp", std::process::id(), TEMP_COUNTER.fetch_add(1, Ordering::Relaxed)));
     PathBuf::from(tmp)
+}
+
+/// How old a leftover `<path>.<pid>.<n>.tmp` must be before [`sweep_stale_temporaries`] deletes it. One hour: a save or a 32K
+/// streamed export that is still running is far younger than that at every write of its temporary, and a crashed writer's
+/// file is dead weight (up to the size of the image). Labelled judgement, not a measurement.
+pub const STALE_TEMPORARY_AGE: Duration = Duration::from_secs(3600);
+
+/// Whether `name` is exactly `<target_name>.<digits>.<digits>.tmp`, the shape [`temp_sibling`] makes and nothing else: not the
+/// shell's fixed `<target_name>.tmp`, not another target's temporary, not a user's file that happens to end in `.tmp`.
+fn is_temporary_of(name: &str, target_name: &str) -> bool {
+    let Some(rest) = name.strip_prefix(target_name).and_then(|r| r.strip_prefix('.')).and_then(|r| r.strip_suffix(".tmp")) else {
+        return false;
+    };
+    let mut parts = rest.split('.');
+    let digits = |p: Option<&str>| p.is_some_and(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()));
+    digits(parts.next()) && digits(parts.next()) && parts.next().is_none()
+}
+
+/// Deletes the abandoned temporaries of `path` (see [`is_temporary_of`]) that are regular files last modified more than `age`
+/// ago, and returns how many. A crashed `.zip` save or streamed export leaves one behind (the error paths remove their own,
+/// a crash cannot). **Must never** delete anything else: no other name, no directory, no file younger than `age` (it may be a
+/// live writer's), and no error here may fail the write that called it (every I/O error is ignored; an unreadable folder
+/// sweeps nothing). Runs in [`temp_sibling`], so every atomic writer and both streamed exports sweep their own target's
+/// leftovers just before they make a new temporary.
+pub fn sweep_stale_temporaries(path: &Path, age: Duration) -> usize {
+    let (Some(target_name), Some(dir)) = (path.file_name().and_then(|n| n.to_str()), path.parent()) else {
+        return 0;
+    };
+    let dir = if dir.as_os_str().is_empty() { Path::new(".") } else { dir };
+    let Ok(entries) = fs::read_dir(dir) else { return 0 };
+    let mut swept = 0;
+    for e in entries.flatten() {
+        let name = e.file_name();
+        let stale = name.to_str().is_some_and(|n| is_temporary_of(n, target_name))
+            && e.metadata().is_ok_and(|m| m.is_file() && m.modified().is_ok_and(|t| t.elapsed().is_ok_and(|d| d > age)));
+        if stale && fs::remove_file(e.path()).is_ok() {
+            swept += 1;
+        }
+    }
+    swept
 }
 
 /// Replaces `path` with `bytes` so that a crash leaves either the old file or the whole new one. See the module's text.
@@ -136,6 +179,38 @@ mod tests {
         let d = scratch("nop");
         assert!(write_atomic(&d.join("nope").join("w.zip"), b"x").is_err());
         assert!(names(&d).is_empty());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    /// Protects the sweep (verifier of `5068848d`, item b): an old `<target>.<pid>.<n>.tmp` is deleted, and nothing else is: a
+    /// fresh temporary, another target's, the shell's fixed `<target>.tmp`, a non-numeric middle, a `.bak` and a directory
+    /// named like a temporary all stay. A writer through `write_atomic` sweeps too. Reds if the pattern widens to `*.tmp`
+    /// (the unrelated files go) or the age test is dropped (the fresh one goes) or the sweep is not called (the stale one stays).
+    #[test]
+    fn sweeps_only_old_temporaries_of_this_target() {
+        let d = scratch("sweep");
+        let f = d.join("world.zip");
+        let old_name = ["world.zip.4242.0.tmp", "world.zip.1.17.tmp"];
+        let kept = ["world.zip.4243.1.tmp", "other.zip.4242.0.tmp", "world.zip.tmp", "world.zip.abc.0.tmp", "world.zip.4242.tmp", "world.zip.4242.0.5.tmp", "world.zip.4242.0.bak", "notes.tmp"];
+        let long_ago = std::time::SystemTime::now() - Duration::from_secs(3 * 3600);
+        let age = |name: &str| File::options().write(true).open(d.join(name)).unwrap().set_modified(long_ago).unwrap();
+        for n in old_name.iter().chain(kept.iter()) {
+            fs::write(d.join(n), b"x").unwrap();
+        }
+        for n in old_name.iter().chain(&kept[1..]) {
+            age(n); // "world.zip.4243.1.tmp" alone stays fresh: a live writer's
+        }
+        fs::create_dir(d.join("world.zip.9.9.tmp")).unwrap();
+        write_atomic(&f, b"new").unwrap();
+        let mut left = names(&d);
+        let mut want: Vec<String> = kept.iter().map(|s| s.to_string()).chain(["world.zip".into(), "world.zip.9.9.tmp".into()]).collect();
+        left.sort();
+        want.sort();
+        assert_eq!(left, want);
+        // A zero age makes the fresh temporary old enough too, and the directory with a temporary's name must still stay.
+        std::thread::sleep(Duration::from_millis(20));
+        assert_eq!(sweep_stale_temporaries(&f, Duration::ZERO), 1, "only the fresh temporary of this target");
+        assert!(d.join("world.zip.9.9.tmp").is_dir() && !d.join("world.zip.4243.1.tmp").exists());
         let _ = fs::remove_dir_all(&d);
     }
 }
