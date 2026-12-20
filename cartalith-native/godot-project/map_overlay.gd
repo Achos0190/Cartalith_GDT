@@ -1421,10 +1421,6 @@ const LOAD_WIDTH_GAIN := 1.6
 ## this one exists because a per-layer zoom range you cannot see the effect
 ## of is indistinguishable from a bug.
 var _way_lod := true
-## Plate-frame width as a fraction of the terrain texture's own width
-## (`WorldGen.get_border_inset_frac()`, Phase 3 milestone 4). `0.0` when the
-## renderer draws no frame, which makes every use of it below an exact no-op.
-var _border_frac := 0.0
 
 ## The live camera zoom (`ViewportHost.zoom()`/`_zoom`), pushed in by
 ## `ViewportHost._zoom_at()`/`reset_view()` every time it changes --
@@ -3632,11 +3628,9 @@ func _ready() -> void:
 ## Screen-space conversion happens every
 ## frame from the current control size, so this stays correct across
 ## window resizes without needing to be told again.
-## `border_frac` is `WorldGen.get_border_inset_frac()` -- the plate frame the
-## terrain raster itself now carries, as a fraction of texture width. Passed
-## in rather than hardcoded here because `render.rs` owns that geometry (see
-## `_interior_rect`); defaults to `0.0` so a caller that doesn't know about
-## the frame simply gets the old, uninset behaviour.
+## `_border_frac` (the sixth argument) is **ignored** since Ruling LA (a): it was the frame the terrain raster
+## drew over its own outer cells, and the frame now lies outside the map. Kept, unread, so the probes that still
+## pass `0.0` parse and run.
 ## Ruling GO's O4: the faction borders as smoothed polylines in continuous grid
 ## coordinates (`WorldGen.civ_border_lines`), drawn as a thin ink line over the
 ## territory wash when the territory layer is on. Empty for worlds made before
@@ -3862,7 +3856,7 @@ func _draw_polylines(lines: Array, rect: Rect2, ink: Color, w: float) -> void:
 		_cv.draw_polyline(xf * pts, ink, w, true)
 
 
-func set_civ_data(settlements: Array, roads: Array, sea_routes: Array, gw: int, gh: int, border_frac: float = 0.0) -> void:
+func set_civ_data(settlements: Array, roads: Array, sea_routes: Array, gw: int, gh: int, _border_frac: float = 0.0) -> void:
 	_settlements = settlements
 	_bank_ppc = -1.0   ## Ruling HG: a new roster has no bank offsets yet
 	_bank_dirty = true
@@ -3876,7 +3870,6 @@ func set_civ_data(settlements: Array, roads: Array, sea_routes: Array, gw: int, 
 	_sea_drawn = {}
 	_gw = gw
 	_gh = gh
-	_border_frac = border_frac
 	_hover_index = -1
 	## A settlement roster this control is handed afresh invalidates every
 	## cached town layout by index -- see `clear_urban_layouts()`.
@@ -5604,22 +5597,14 @@ func label_px_per_cell() -> float:
 	return _displayed_rect().size.x / float(_gw)
 
 
-## The plate *interior*: `_displayed_rect()` minus the frame the terrain
-## raster draws over its own outermost cells (paper margin + thick and thin
-## neatlines, `render.rs`'s `apply_border`, Phase 3 milestone 4). Everything
-## outside this is bare paper with no map under it at all -- the terrain
-## there is covered, not shown -- so nothing drawn from world data belongs
-## on it.
-##
-## The frame is inset by the same number of *cells* on all four sides and
-## `_displayed_rect()`'s fit scale is uniform, so one pixel inset serves both
-## axes. `_border_frac` is a fraction of texture width rather than a cell
-## count precisely so this needs no resolution knowledge.
+## The map's interior, where world data is drawn, hit and picked: since Ruling LA (a) (owner, 2026-12-20) the
+## whole displayed map. The plate frame used to be drawn over the raster's own outermost cells, and this was
+## `_displayed_rect()` inset by it, which left towns there with no pin, plan or click target (8 of 56 larger stream
+## towns on 483920 at 384 cells); the frame now lies outside the map (`viewport_host.gd`'s frame layer). Kept as the
+## one name every hit test, pick and cull calls, so a future inner margin has one place to go. Must never shrink
+## the map: a cell outside it cannot be clicked.
 func _interior_rect(rect: Rect2) -> Rect2:
-	if _border_frac <= 0.0:
-		return rect
-	var inset := minf(_border_frac * rect.size.x, minf(rect.size.x, rect.size.y) * 0.45)
-	return rect.grow(-inset)
+	return rect
 
 
 ## Maps a grid cell to its screen position inside `rect` at the cell's centre (`+
@@ -6248,34 +6233,8 @@ func _seed_label_boxes(rect: Rect2) -> Array[Rect2]:
 ## children, so anything drawn here would sit UNDER every layer.
 func _draw() -> void:
 	var rect := _displayed_rect()
-	# Linear features (roads, sea lanes) are *clipped* at the neatline: a
-	# road that runs off the plate genuinely continues past the sheet edge,
-	# and cutting it there is what an atlas plate does. Point symbols are
-	# handled the opposite way -- placed or not placed, never sliced.
-	#
-	# One scissor rect for the whole canvas item rather than hand-clipping
-	# four different primitive types. `Control` re-sets both of these from
-	# its own rect on every `NOTIFICATION_DRAW`, which fires immediately
-	# before `_draw()`, so this override lasts until this control's next draw
-	# and needs no restore. **It clips the layer items too**: a canvas item's
-	# clip bounds its children (Godot's `RendererCanvasCull` hands a clipping
-	# parent down as the children's clip owner), which is what the river stroke's
-	# own child item has relied on since RV-2 and what every layer item relies
-	# on now. A camera move does not come through here and does not need to --
-	# the clip rect is in this control's local space, which the camera carries.
-	## **Not on an export copy** (E4 batch C): there the clip is a parent
-	## `Control` at whole export pixels (`ExportOverlay`'s `_clip`, from
-	## `export_clip_rect`). This scissor's edge sits at a fractional pixel that
-	## the renderer rounds per tile, so twelve tiles and one tile of the same
-	## export disagreed by a 13 px column of neatline (`_exportoverlay_probe.gd`
-	## §8); an integer clip rect has nothing to round. Skipping this one is
-	## belt and braces, not the fix: with it left on, the parent clip is the
-	## tighter edge in that probe and the comparison still passed (mutation
-	## run, 2026-10-13), so it is the parent clip that is load-bearing.
-	if rect.size.x > 0.0 and _border_frac > 0.0 and not _export_mode:
-		var ci := get_canvas_item()
-		RenderingServer.canvas_item_set_custom_rect(ci, true, _interior_rect(rect))
-		RenderingServer.canvas_item_set_clip(ci, true)
+	## No neatline scissor since Ruling LA (a) (owner, 2026-12-20): the plate frame lies outside the map, so every
+	## cell is map and nothing drawn from world data is clipped at an inner neatline (the unframed behaviour exactly).
 	_content_gen += 1
 	## A content change re-lists the glyph pre-warm from the new labels
 	## (`_warm_step`); what was queued for the old ones is dropped.
@@ -7531,13 +7490,10 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 		if _tl_ghost_tids.has(int(s.get("tid", 0))):
 			continue
 		var pos := _settle_pos(s, rect)
-		# A settlement whose cell is under the frame has no visible terrain
-		# beneath it at all, so a marker there points at nothing -- it is off
-		# the plate, and off-plate detail is omitted rather than trimmed to a
-		# half-disc against the neatline. The clip then trims the one
-		# remaining case: a settlement just *inside* the interior whose
-		# radius overhangs it (the actual defect this fixes -- markers
-		# landing partly on the margin, seen in both test worlds).
+		# A marker whose point is off the map is omitted rather than trimmed.
+		# Since Ruling LA (a) the interior is the whole map (`_interior_rect`),
+		# so a settlement in the map's outermost cells is drawn: before it, the
+		# frame covered those cells and this skipped their towns.
 		if not interior.has_point(pos):
 			continue
 		var kind: String = s["kind"]
@@ -11957,16 +11913,12 @@ func _urban_plan_export(rect: Rect2, interior: Rect2, _box_px: float) -> void:
 			_urban_draw_list.append(i)
 
 
-## E4 batch C: the rect, in this control's local space, that the live overlay
-## clips itself to (`_draw`'s neatline scissor: the plate's interior), or
-## `Rect2()` when the map has no frame and nothing is clipped. The export copy
-## does not clip itself (`_draw`); `ExportOverlay` clips it to this rect,
-## rounded to whole export pixels.
+## E4 batch C: the rect, in this control's local space, an export copy is clipped to at an inner neatline, or
+## `Rect2()` when nothing is clipped (`ExportOverlay.clip_pixels` then keeps the whole image). Always `Rect2()` since
+## Ruling LA (a): the plate frame lies outside the map, and the export writes it around the map's pixels in Rust
+## (`render::PlateFrame`), where no overlay reaches it.
 func export_clip_rect() -> Rect2:
-	var rect := _displayed_rect()
-	if rect.size.x <= 0.0 or _border_frac <= 0.0:
-		return Rect2()
-	return _interior_rect(rect)
+	return Rect2()
 
 
 ## E4 batch C: the settlement indices an export copy will draw as town plans but

@@ -1145,7 +1145,7 @@ static func _draw_roofs(ci: CanvasItem, layout: Dictionary, to_screen: Callable,
 		# **The 133 above is the DIAGNOSTIC probe's figure, not this draw's.**
 		# The real windowed render throws **151**. `_roofgeom_probe` builds
 		# `Rect2(ZERO, size)` while `map_overlay.gd:3686` draws through the
-		# INSET content rect (`_border_frac`, `:1660-1663`); `_point_to_screen`
+		# INSET content rect (`_border_frac`, `:1660-1663`; no inset since Ruling LA (a)); `_point_to_screen`
 		# itself matches the probe exactly, so only the rect differs and the
 		# probe measures a slightly less-squeezed transform. The ratio and the
 		# conclusion hold; the count does not transfer.

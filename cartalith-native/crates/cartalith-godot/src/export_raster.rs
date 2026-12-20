@@ -919,6 +919,7 @@ fn session_done_dict(d: &export_session::SessionDone) -> VarDictionary {
         "path" => d.path.display().to_string().as_str(),
         "width" => d.width as i64,
         "height" => d.height as i64,
+        "margin_px" => d.margin as i64,
         "format" => export_options::format_name(d.format),
         "color_space" => d.color_space.name(),
         "bytes" => d.bytes as i64,
@@ -1186,7 +1187,8 @@ impl WorldGen {
     /// Writes the print sheet PDF at `pdf_path` around `jpeg_path` (the JPEG the
     /// dialog just exported through `ExportOverlay.run`, embedded unchanged).
     /// `opts`: `page`, `landscape`, `date` (the shell's local date; this crate
-    /// has no clock). The title is the world's generated name, else its seed;
+    /// has no clock), `margin_px` (the export's plate-frame margin, Ruling LA
+    /// (a), so the scale is measured across the map alone; absent is none). The title is the world's generated name, else its seed;
     /// the scale comes from `map_width_km`; the legend is the Biomes view's rows
     /// (`sample_bridge::legend_with("bclass", ...)`, the user's biome colours)
     /// **filtered to the classes this world has**, so it names no colour the
@@ -1215,6 +1217,10 @@ impl WorldGen {
             title: &title,
             subtitle: &subtitle,
             map_width_km: self.map_width_km,
+            // Ruling LA (a): the export's own frame margin, which the shell passes
+            // from the export's result; absent (a caller from before the frame
+            // moved outside) is no frame.
+            frame_px: opts.get("margin_px").map_or(0, |v| v.try_to::<i64>().unwrap_or(0).clamp(0, u32::MAX as i64) as u32),
             world: self.world,
             legend_title: "Biomes",
             legend: &legend,
@@ -1346,8 +1352,11 @@ impl WorldGen {
     /// (1..=100, default 90; refused on PNG/BigTIFF), and the result then
     /// carries `quality` too.
     ///
-    /// Returns `{ok, path, width, height, format, color_space, bytes, bands,
-    /// ms}` (plus `quality` for a JPEG), or `{ok: false, error}`.
+    /// Returns `{ok, path, width, height, margin_px, format, color_space, bytes,
+    /// bands, ms}` (plus `quality` for a JPEG), or `{ok: false, error}`.
+    /// `width`/`height` are the **map's**; under a look with a plate frame the
+    /// file is `margin_px` wider on each side (Ruling LA (a),
+    /// `render::PlateFrame`), map pixels unchanged.
     #[func]
     fn export_image(&self, path: GString, opts: VarDictionary) -> VarDictionary {
         let started = std::time::Instant::now();
@@ -1355,6 +1364,7 @@ impl WorldGen {
             Ok(p) => p,
             Err(e) => return fail(e),
         };
+        let margin = render::PlateFrame::for_export(&a, self.gw.max(0) as usize, self.gh.max(0) as usize, w, h, o.color_space).map_or(0, |f| f.margin());
         let Some(result) = self.export_render_with(a, o.content.rivers, o.content.colour_paint, |ctx, bf, rivers| export_stream::export_banded(ctx, bf, rivers, &plan, o.format, o.color_space, &path)) else {
             return fail("could not assemble the render context");
         };
@@ -1364,6 +1374,7 @@ impl WorldGen {
                 "path" => path.display().to_string().as_str(),
                 "width" => w as i64,
                 "height" => h as i64,
+                "margin_px" => margin as i64,
                 "format" => export_options::format_name(o.format),
                 "color_space" => o.color_space.name(),
                 "bytes" => bytes as i64,
@@ -1385,8 +1396,9 @@ impl WorldGen {
     /// must be covered exactly once. Edits to the world after this call do not
     /// reach the export.
     ///
-    /// Returns `{ok, path, width, height, format, color_space, bands, band_rows,
-    /// apron_rows}` — band `i` is output rows `i·band_rows ..
+    /// Returns `{ok, path, width, height, margin_px, format, color_space, bands,
+    /// band_rows, apron_rows}` (`width`/`height` the map's, which the tiles are
+    /// placed in; the frame's `margin_px` is written around it, Ruling LA (a)) — band `i` is output rows `i·band_rows ..
     /// min((i+1)·band_rows, height)` — or `{ok: false, error}`, including
     /// when a session is already open.
     #[func]
@@ -1398,6 +1410,9 @@ impl WorldGen {
             Ok(p) => p,
             Err(e) => return fail(e),
         };
+        // Ruling LA (a): the plate frame around the map, under the export's own look.
+        let frame = render::PlateFrame::for_export(&p.a, self.gw.max(0) as usize, self.gh.max(0) as usize, p.w, p.h, p.o.color_space);
+        let margin = frame.as_ref().map_or(0, |f| f.margin());
         let Some((inputs, geom, fans)) = self.export_snapshot_inputs(p.a, p.o.content.rivers, p.o.content.colour_paint) else {
             return fail("could not snapshot the world for export");
         };
@@ -1405,7 +1420,7 @@ impl WorldGen {
         // it was 695 ms of main-thread time here on a 2048 x 1311 world); a
         // build that fails surfaces as band 0's error at the first poll.
         let build: export_session::SnapshotBuild = Box::new(move || export_session::ExportSnapshot::build(inputs, geom, fans).map(std::sync::Arc::new));
-        if let Err(e) = self.export_session.begin_with(build, p.plan, p.o.format, p.o.color_space, &p.path) {
+        if let Err(e) = self.export_session.begin_framed(build, p.plan, p.o.format, p.o.color_space, &p.path, frame) {
             return fail(e);
         }
         with_quality(dict! {
@@ -1413,6 +1428,7 @@ impl WorldGen {
             "path" => p.path.display().to_string().as_str(),
             "width" => p.w as i64,
             "height" => p.h as i64,
+            "margin_px" => margin as i64,
             "format" => export_options::format_name(p.o.format),
             "color_space" => p.o.color_space.name(),
             "bands" => p.plan.band_count() as i64,
@@ -1443,8 +1459,8 @@ impl WorldGen {
 
     /// Close the open session's file, **waiting** for the writer. Refused
     /// (session aborted, file removed) if any band is not fully covered.
-    /// Returns `{ok, path, width, height, format, color_space, bytes, bands,
-    /// ms}`, as `export_image` does. The wait is the encoder's last band --
+    /// Returns `{ok, path, width, height, margin_px, format, color_space, bytes,
+    /// bands, ms}`, as `export_image` does. The wait is the encoder's last band --
     /// ~270 ms at 4096 px on the dev desktop (`_exportoverlay_probe.gd` §8) --
     /// so the shell's driver uses [`Self::export_session_close`] instead.
     #[func]
@@ -1661,7 +1677,10 @@ impl WorldGen {
     /// raster is allocated, since an unservable `Vec` aborts the process. Renders
     /// through the same context as the screen (rivers included, local contrast and
     /// grade at the export's own resolution). Returns `{ok, path, width, height,
-    /// color_space, files, bytes, ms}` or `{ok: false, error}`.
+    /// margin_px, color_space, files, bytes, ms}` or `{ok: false, error}`.
+    /// **Ruling LA (a)**: under a look with a plate frame the file is the map
+    /// plus `margin_px` of frame on each side (`render::PlateFrame`), map pixels
+    /// unchanged; `width` and `height` stay the **map's**.
     ///
     /// `color_space` (ET-E1, optional, default `"sRGB"`; one of
     /// `list_color_spaces()`, case-insensitive) is the **export's** colour
@@ -1739,11 +1758,21 @@ impl WorldGen {
             return fail("could not assemble the render context");
         };
 
+        // Ruling LA (a): the picture is the map plus the plate frame's margin
+        // on each side, map pixels unchanged. Padded after the finishing pass,
+        // whose blur buffers are gone by now, so the copy (6 B/px at its peak)
+        // stays under the `PEAK_BYTES_PER_PIXEL` the gate above budgeted.
+        let frame = render::PlateFrame::for_export(&self.appearance(), gw, gh, w, h, space);
+        let margin = frame.as_ref().map_or(0, |f| f.margin());
+        let (iw, ih) = frame.as_ref().map_or((w, h), |f| f.size());
+        if let Some(f) = frame {
+            bytes = f.pad_image(&bytes);
+        }
         let seed = self.seed as i32;
         let result = if tiled {
-            write_tiles(&path, &mut bytes, w, h, seed, world, space)
+            write_tiles(&path, &mut bytes, iw, ih, seed, world, space)
         } else {
-            encode_picture_png(w, h, std::mem::take(&mut bytes), space).and_then(|png| write_file(&path, &png).map(|()| (vec![path.display().to_string()], png.len() as u64)))
+            encode_picture_png(iw, ih, std::mem::take(&mut bytes), space).and_then(|png| write_file(&path, &png).map(|()| (vec![path.display().to_string()], png.len() as u64)))
         };
 
         match result {
@@ -1754,6 +1783,7 @@ impl WorldGen {
                     "path" => path.display().to_string().as_str(),
                     "width" => w as i64,
                     "height" => h as i64,
+                    "margin_px" => margin as i64,
                     "color_space" => space.name(),
                     "files" => &names,
                     "bytes" => written as i64,
@@ -2767,11 +2797,8 @@ mod rv5_parity_tests {
             let exp = export(&w, &a, Some(&g), true);
             let old = export(&w, &a, None, false);
             let n = scr.px.len();
-            let on_plate = |i: usize| {
-                let (gx, gy) = ((i % ow) as f64 / K as f64, (i / ow) as f64 / K as f64);
-                let (x0, y0) = (gx as usize, gy as usize);
-                [(x0, y0), ((x0 + 1).min(GW - 1), y0), (x0, (y0 + 1).min(GH - 1)), ((x0 + 1).min(GW - 1), (y0 + 1).min(GH - 1))].iter().all(|&(x, y)| render::border_cover(&a, x, y, GW, GH) == 0.0)
-            };
+            // Every pixel is map since the plate frame moved outside it (Ruling LA (a)).
+            let on_plate = |_: usize| true;
             // The lake sits east of x = 30 cells, the sea coast west of it.
             let east = |i: usize| (i % ow) as f64 / K as f64 > 30.0;
             let centre: Vec<usize> = (0..n).filter(|&i| on_plate(i) && scr.stroke[i] >= 0.99 && scr.water[i] == 0.0).collect();
@@ -3641,18 +3668,23 @@ mod adjust_census_tests {
     /// `land_data_tint` and Ruling IQ's `ramp_relief_only`, all serialized): the FINGERPRINT column of all five rows only. The
     /// eight pixel columns are unmoved (this fixture's cells are no coarser than the stages' anchor, so every stage is off by
     /// control flow). Old -> new: default `d061e2f8a33f17b9` -> `57af872be1a119c7`, graded `90d7cbf7c03c1a2d` -> `7f399783d2778b97`, antique `fcc093db985c202a` -> `2b296252cbfbddb0`, js_reference `138e164241a2280f` -> `c95a72760f4a02dd`, satellite `4f2e8dd5f9044bba` -> `2a02ab7c768193ac`.
+    /// **RE-BASELINED 2026-12-20 under Ruling LA (a)** (the plate frame drawn outside the world, `render::plate_frame_rect`):
+    /// the eight PIXEL columns of default, graded and antique moved -- the frame no longer paints paper over the fixture's
+    /// outer cells, so those cells now show terrain, as a border-0 render always did. The fingerprint column did not move
+    /// (no look key changed), and `js_reference` and satellite (both border 0) did not move in any column: the border-0
+    /// path is byte-identical. Old rows: default `[0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479]`; graded `[0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b]`; antique `[0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440]`.
     const HEAD: [(&str, [u64; 9]); 5] = [
         (
             "default",
-            [0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479, 0x57af872be1a119c7],
+            [0x6cee6105f3c9fe42, 0xbb194fb67d7f23dc, 0x0cea7dde8e400683, 0x5ab755a4e107c841, 0xd26a1bd79f2efbad, 0xd26a1bd79f2efbad, 0x188d4f8d9b17618c, 0x6ad9ea444bf92817, 0x57af872be1a119c7],
         ),
         (
             "graded",
-            [0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b, 0x7f399783d2778b97],
+            [0xeeba9e224c363ecb, 0x9a5a1c314e82448c, 0x7bc7c4088916f090, 0x18cd644a6c0daa76, 0x5ffe92d1ffc7e196, 0x5ffe92d1ffc7e196, 0xb6d40aa7247bd650, 0xd4a8b20493b39b6c, 0x7f399783d2778b97],
         ),
         (
             "antique",
-            [0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440, 0x2b296252cbfbddb0],
+            [0x88c60d5c3f5d50f5, 0xd53cfc42500d53e2, 0x663aa68f578bd273, 0x88801ebde291f902, 0x34d43fb4471ac3c3, 0x34d43fb4471ac3c3, 0xe122feb545e3e5d7, 0xa9f72c9d32ea1106, 0x2b296252cbfbddb0],
         ),
         (
             "js_reference",

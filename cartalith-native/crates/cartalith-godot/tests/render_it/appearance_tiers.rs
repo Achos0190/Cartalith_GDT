@@ -444,9 +444,9 @@ fn tunable_ranges_clamp_and_are_ordered() {
 /// original set), all real and all stated rather than skipped silently:
 /// `splat_strength` is inert with no asset pack attached (the synthetic ctx
 /// attaches none, exactly as a pack-less session does); `border_width_frac` is
-/// composited by `lib.rs`'s texture loop rather than by `cell_color`, so it is
-/// asserted below through `border_cover` instead of through a pixel diff this
-/// harness cannot see; and the four `grade_field_*` weights are **weights on
+/// drawn outside the map since Ruling LA (a) (`render::plate_frame_rect`), so no
+/// map pixel can move with it and it is asserted below through
+/// `render::plate_margin_px` instead; and the four `grade_field_*` weights are **weights on
 /// the grade**, not axes of their own — at the default appearance the grade is
 /// at rest, and scaling nothing is still nothing. They are asserted instead in
 /// `the_field_influence_weights_move_a_grade_and_only_a_grade`, over a grade
@@ -653,14 +653,15 @@ fn every_tunable_is_load_bearing() {
     let a = TerrainAppearance { relief_lights: 1, ..TerrainAppearance::default() };
     assert!(moved(&base, &render_serial(&s, &a), 2) > 0.001, "relief_lights moved nothing");
 
-    // The frame, through the stage that actually draws it.
+    // The frame, through the margin it is drawn in (outside the map, Ruling LA (a)).
     let mut wide = TerrainAppearance::default();
     wide.set_tunable("border_width_frac", 0.06);
     let mut off = TerrainAppearance::default();
     off.set_tunable("border_width_frac", 0.0);
-    assert!(render::border_cover(&wide, 1, 1, GW, GH) > render::border_cover(&off, 1, 1, GW, GH),
-        "border_width_frac does not reach border_cover");
-    assert_eq!(render::border_cover(&off, 1, 1, GW, GH), 0.0, "0 must remove the frame");
+    // At 2048 cells, where 0.06 and the default 0.014 are both above the 10-cell floor.
+    assert!(render::plate_margin_px(&wide, 2048, 2048, 1.0) > render::plate_margin_px(&TerrainAppearance::default(), 2048, 2048, 1.0),
+        "border_width_frac does not reach the frame's margin");
+    assert_eq!(render::plate_margin_px(&off, GW, GH, 1.0), 0, "0 must remove the frame");
 
     // The river symbol's colour keys and `river_through`, through the stage
     // that draws them: one hand-filled band of RV-2's headwater colour across the

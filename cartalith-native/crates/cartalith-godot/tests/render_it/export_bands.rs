@@ -221,14 +221,13 @@ fn there_is_no_step_at_a_band_boundary() {
     println!("{} boundaries, worst |banded - monolithic| row delta {worst:e}, mean seam delta {mean_seam:.4} levels", boundaries.len());
 }
 
-/// Protects: the negative controls behind the identity: local contrast, the plate frame and the grade influence are all really in the path, the apron is 5 rows at this size, turning local contrast off changes the picture, and dropping the apron makes the banded render differ.
+/// Protects: the negative controls behind the identity: local contrast and the grade influence are both really in the path (the plate frame left the map's path with Ruling LA (a)), the apron is 5 rows at this size, turning local contrast off changes the picture, and dropping the apron makes the banded render differ.
 #[test]
 fn the_identity_is_not_vacuous() {
     let (field, temp, rain, flow) = fixture();
     let a = appearance();
     let (w, h) = render::bake_dims(OUT_W, GW, GH);
     assert!(a.local_contrast > 0.0, "local contrast is off -- the one neighbourhood stage is not in the path");
-    assert!(render::border_width_cells(&a, w, h) > 0.0, "the plate frame is off");
     let ctx = RenderCtx::with_appearance(&field, &temp, &rain, Some(&flow), GW, GH, SEA, false, 55.0, 5.0, a.clone());
     let cells = render::build_grade_influence_cells(&ctx);
     assert_eq!(cells.len(), GW * GH, "the grade influence is empty");

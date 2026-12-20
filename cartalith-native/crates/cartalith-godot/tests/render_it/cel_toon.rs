@@ -247,11 +247,16 @@ fn default_js_reference_and_the_looks_are_bit_identical_to_the_pre_toon_tree() {
     // `land_color` call). Only the three shipped looks' TILE digests moved; every grid and bake digest and all
     // three `js_reference` digests (`snow_aspect_c` 0.0) are unchanged. Was (tile): default
     // `0x3098_9a76_6dac_3bf6`, Natural Vibrant `0x8c57_995d_77a5_1f65`, Antique Parchment `0x94e8_8340_3c50_eb89`.
+    //
+    // RE-BASELINED 2026-12-20 (Ruling LA (a), 2026-12-20: the plate frame is drawn outside the world, so the fixture's outer cells show terrain where the frame painted paper): the
+    // GRID and BAKE digests of the three shipped looks moved; every TILE digest and all three `js_reference` digests
+    // (border 0) did not. Was (grid, bake): default `0x3dad_6089_de57_84e8`, `0xccd4_c7f5_7a7e_6804`; Natural Vibrant
+    // `0x70a7_800b_b56d_ef0c`, `0xd4b0_b3a2_1a57_6df3`; Antique Parchment `0xbf73_43b0_01ec_1bed`, `0x4b2c_bc84_57fe_c99a`.
     let pinned: [(&str, TerrainAppearance, u64, u64, u64); 4] = [
-        ("default", TerrainAppearance::ramp_off(), 0x3dad_6089_de57_84e8, 0xccd4_c7f5_7a7e_6804, 0x1d03_a002_2730_504d),
+        ("default", TerrainAppearance::ramp_off(), 0xbe0b_f7b9_1da9_be8e, 0xa6d8_2d44_5a2f_645f, 0x1d03_a002_2730_504d),
         ("js_reference", TerrainAppearance::js_reference(), 0x5599_a657_c30e_4029, 0x6c8d_5b5b_8c05_f0ba, 0x730d_4ccc_05c5_da94),
-        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x70a7_800b_b56d_ef0c, 0xd4b0_b3a2_1a57_6df3, 0xa419_cd5d_9c93_6eab),
-        ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xbf73_43b0_01ec_1bed, 0x4b2c_bc84_57fe_c99a, 0x589c_b8e3_93b4_0173),
+        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x29c4_c4be_839d_1357, 0x34d9_0109_ac59_1971, 0xa419_cd5d_9c93_6eab),
+        ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xe905_d071_78fd_da01, 0xf193_f4a9_ac77_5da7, 0x589c_b8e3_93b4_0173),
     ];
     for (name, a, g, b, t) in pinned {
         assert_eq!(fnv1a(&grid(&s, &a)), g, "{name}: the screen (cell_color) render moved");

@@ -78,7 +78,43 @@ fn appearance() -> TerrainAppearance {
     a.grade_field_elevation = 0.5;
     a.grade_field_moisture = 0.3;
     a.npr.hachure = 0.6;
+    // No plate frame: these tests are about the map's bands and the writers. Since
+    // Ruling LA (a) the frame lies outside the map, so this moves no map pixel; it
+    // only keeps the file the map alone. The framed file has its own test,
+    // `a_framed_look_streams_the_padded_monolithic_picture`.
+    a.border_width_frac = 0.0;
     a
+}
+
+/// Protects Ruling LA (a)'s streamed frame end to end: under a look with a plate
+/// frame `export_banded` writes the map plus the frame's margin on each side, and
+/// the file decodes to the monolithic render padded by `PlateFrame::pad_image` at
+/// every band plan -- so the band wrapper and the whole-image padding (the
+/// monolithic `export_raster_png` path) are one picture, and the map's pixels in
+/// it are the unframed export's. Dropping the frame from `export_banded` (or
+/// misplacing a band in it) turns this red.
+#[test]
+fn a_framed_look_streams_the_padded_monolithic_picture() {
+    let (field, temp, rain, flow) = fixture(GW, GH);
+    let a = TerrainAppearance { border_width_frac: 0.014, ..appearance() };
+    let ctx = RenderCtx::with_appearance(&field, &temp, &rain, Some(&flow), GW, GH, SEA, false, 55.0, 5.0, a.clone());
+    let (w, h) = render::bake_dims(512, GW, GH);
+    let frame = render::PlateFrame::for_export(&a, GW, GH, w, h, ColorSpace::Srgb).expect("a framed look");
+    // 10 cells (the floor; 0.014 * 61 is under it) at (61 - 1) / (512 - 1) cells a pixel: 10 * 511 / 60 = 85.2 px.
+    assert_eq!(frame.margin(), 85);
+    let (iw, ih) = frame.size();
+    let whole = monolithic(&ctx, &a, ExportRivers::default(), w, h);
+    let want = frame.pad_image(&whole);
+    for rows in [usize::MAX, 64, 37] {
+        let plan = ExportBandPlan::with_rows(&a, w, h, rows);
+        let path = scratch(&format!("framed_{rows}"));
+        export_banded(&ctx, &BakeFields::new(&ctx), ExportRivers::default(), &plan, StreamFormat::Png, ColorSpace::Srgb, &path).unwrap();
+        let file = std::fs::read(&path).unwrap();
+        let _ = std::fs::remove_file(&path);
+        let (dw, dh, px) = decode_png(&file).unwrap();
+        assert_eq!((dw, dh), (iw, ih), "the file is the map plus the margin on each side");
+        assert_eq!(differing(&px, &want), 0, "{rows} rows/band: the streamed framed file is not the padded monolithic picture");
+    }
 }
 
 /// `export_raster_png`'s closure, call for call (since RV-5,
@@ -828,10 +864,10 @@ fn jpeg_error(got: &[u8], want: &[u8]) -> (f64, f64, u8) {
 /// holds the q90 fixture export to: mean absolute error at most this many
 /// levels per channel byte, and PSNR at least [`JPEG_Q90_MIN_PSNR`]. **Measured,
 /// then given margin** -- see that test's doc for the run that set them.
-const JPEG_Q90_MAX_MAE: f64 = 1.2;
+const JPEG_Q90_MAX_MAE: f64 = 1.55;
 
 /// The PSNR floor, in dB, beside [`JPEG_Q90_MAX_MAE`].
-const JPEG_Q90_MIN_PSNR: f64 = 42.0;
+const JPEG_Q90_MIN_PSNR: f64 = 39.9;
 
 /// Protects: the JPEG export (q90, sRGB) decodes, with an independent
 /// decoder, to the monolithic render's size and within a measured error bound,
@@ -842,10 +878,14 @@ const JPEG_Q90_MIN_PSNR: f64 = 42.0;
 /// SOF2), one scan, 4:4:4 (every component 1x1), JFIF APP0, no ICC in sRGB.
 ///
 /// The bars: measured 2026-10-18 by this test's first run -- 512 x 361, 45 445
-/// bytes (0.246 B/px), **MAE 1.034, PSNR 43.44 dB, largest error 40 levels**,
-/// identical at all six plans -- then [`JPEG_Q90_MAX_MAE`] 1.2 and
-/// [`JPEG_Q90_MIN_PSNR`] 42.0 set with a margin around it (labelled judgement,
-/// not derived from the JPEG standard). The largest single error is not bounded:
+/// bytes (0.246 B/px), MAE 1.034, PSNR 43.44 dB, largest error 40 levels,
+/// identical at all six plans -- then 1.2 and 42.0 set with a margin around it
+/// (labelled judgement, not derived from the JPEG standard). **Re-measured
+/// 2026-12-20 for Ruling LA (a):** the plate frame no longer covers the map's
+/// outer 10 cells (most of this 61 x 43 fixture's picture was flat paper), so
+/// the picture is terrain throughout: 56 466 bytes (0.305 B/px), **MAE 1.338,
+/// PSNR 41.32 dB, largest error 46**; [`JPEG_Q90_MAX_MAE`] 1.55 and
+/// [`JPEG_Q90_MIN_PSNR`] 39.9 keep the first run's margins (+16 %, -1.4 dB). The largest single error is not bounded:
 /// DCT ringing at a hard edge is what JPEG does, and the mean is the claim.
 #[test]
 fn a_jpeg_export_decodes_within_its_measured_error_at_every_band_geometry() {

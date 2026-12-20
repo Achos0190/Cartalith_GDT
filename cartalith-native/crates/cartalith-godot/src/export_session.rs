@@ -481,6 +481,8 @@ pub struct OpenSession {
     /// The export's colour space (ET-E1): every band is encoded in it and the
     /// sink labels the file with it, from this one value.
     space: ColorSpace,
+    /// The plate frame's margin the sink adds on each side (Ruling LA (a)), `0` without a frame.
+    margin: usize,
     started: std::time::Instant,
     /// The band tiles are being accepted for; every earlier band is written.
     next_band: usize,
@@ -501,6 +503,7 @@ pub struct ClosingSession {
     height: usize,
     format: StreamFormat,
     space: ColorSpace,
+    margin: usize,
     bands: usize,
     started: std::time::Instant,
 }
@@ -509,7 +512,7 @@ impl ClosingSession {
     /// Wait for the closer and turn its answer into the session's result.
     fn join(self) -> Result<SessionDone, String> {
         let bytes = self.closer.join().unwrap_or_else(|_| Err("the export closer panicked".into()))?;
-        Ok(SessionDone { path: self.path, bytes, width: self.width, height: self.height, format: self.format, color_space: self.space, bands: self.bands, ms: self.started.elapsed().as_secs_f64() * 1000.0 })
+        Ok(SessionDone { path: self.path, bytes, width: self.width, height: self.height, format: self.format, color_space: self.space, margin: self.margin, bands: self.bands, ms: self.started.elapsed().as_secs_f64() * 1000.0 })
     }
 }
 
@@ -529,10 +532,14 @@ pub struct SessionDone {
     pub path: std::path::PathBuf,
     /// Its size in bytes, as the sink reported at close.
     pub bytes: u64,
-    /// Image width in pixels.
+    /// The **map's** width in pixels: the plan's, which the overlay tiles are
+    /// placed in. The file is `width + 2 * margin` wide.
     pub width: usize,
-    /// Image height in pixels.
+    /// The map's height in pixels; the file is `height + 2 * margin` tall.
     pub height: usize,
+    /// Ruling LA (a): the plate frame's margin, in pixels, on each side of the
+    /// map in the file; `0` when the look draws no frame.
+    pub margin: usize,
     /// The container written (PNG or BigTIFF).
     pub format: StreamFormat,
     /// The colour space the file was encoded in and labelled with (ET-E1).
@@ -637,14 +644,29 @@ impl ExportSessionCore {
     /// encoded and labelled in `space` (ET-E1). A format that cannot carry
     /// `space`'s label is refused before any file is opened.
     #[cfg(test)]
+    ///
+    /// Framed as the shipped `export_session_begin` frames it (Ruling LA (a)):
+    /// the plate frame of the snapshot's own look around the plan's map, so a
+    /// test session writes the file `export_banded` writes for that look.
     pub fn begin(&mut self, snapshot: Arc<ExportSnapshot>, plan: ExportBandPlan, format: StreamFormat, space: ColorSpace, path: &Path) -> Result<(), String> {
-        self.begin_with(Box::new(move || Some(snapshot)), plan, format, space, path)
+        let frame = crate::render::PlateFrame::for_export(&snapshot.parts.appearance, snapshot.parts.gw, snapshot.parts.gh, plan.w, plan.h, space);
+        self.begin_framed(Box::new(move || Some(snapshot)), plan, format, space, path, frame)
     }
 
     /// `begin` (test-only) with the snapshot built on the feed thread by `build`
     /// (`SnapshotBuild`). The same refusals; a `build` that returns `None`
     /// surfaces as band 0's error at the first [`Self::poll`] or tile.
+    // The shipped caller takes `begin_framed` since Ruling LA (a); the tests drive this unframed form.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn begin_with(&mut self, build: SnapshotBuild, plan: ExportBandPlan, format: StreamFormat, space: ColorSpace, path: &Path) -> Result<(), String> {
+        self.begin_framed(build, plan, format, space, path, None)
+    }
+
+    /// [`Self::begin_with`] with Ruling LA (a)'s plate frame around the map
+    /// (`frame`, [`crate::render::PlateFrame`]): tiles and bands stay in the
+    /// map's own pixels, and the sink writes the frame's margin around them.
+    /// `None` is `begin_with` exactly.
+    pub fn begin_framed(&mut self, build: SnapshotBuild, plan: ExportBandPlan, format: StreamFormat, space: ColorSpace, path: &Path, frame: Option<crate::render::PlateFrame>) -> Result<(), String> {
         if self.is_open() {
             return Err("an export session is already open -- finish or abort it first".into());
         }
@@ -661,7 +683,8 @@ impl ExportSessionCore {
         if let Some(h) = self.stopping.take() {
             let _ = h.join();
         }
-        let sink = BandSink::open(path, format, space, plan.w, plan.h)?;
+        let margin = frame.as_ref().map_or(0, |f| f.margin());
+        let sink = BandSink::open_framed(path, format, space, plan.w, plan.h, frame)?;
         // After the sink: a format refused by `BandSink::open` starts no thread.
         // A thread the OS refuses drops `sink` here, which removes the file.
         let feed = BandFeed::start(build, plan, space)?;
@@ -672,6 +695,7 @@ impl ExportSessionCore {
             path: path.to_path_buf(),
             format,
             space,
+            margin,
             started: std::time::Instant::now(),
             next_band: 0,
             band_rgb: None,
@@ -797,7 +821,7 @@ impl ExportSessionCore {
         let SessionState::Open(s) = std::mem::replace(&mut self.state, SessionState::Aborted) else {
             return Err("no export session is open".into());
         };
-        let OpenSession { plan, sink, path, format, space, started, mut feed, .. } = *s;
+        let OpenSession { plan, sink, path, format, space, margin, started, mut feed, .. } = *s;
         // Every band was taken, so the worker has returned (or is returning
         // from its last `send`): its handle is kept like an abort's, never joined here.
         self.stopping = feed.stop();
@@ -807,7 +831,7 @@ impl ExportSessionCore {
             .name("cartalith-export-close".into())
             .spawn(move || sink.finish())
             .map_err(|e| format!("could not start the export closer: {e} -- the export was aborted and its partial file removed"))?;
-        self.state = SessionState::Closing(Box::new(ClosingSession { closer, path, width: plan.w, height: plan.h, format, space, bands: plan.band_count(), started }));
+        self.state = SessionState::Closing(Box::new(ClosingSession { closer, path, width: plan.w, height: plan.h, format, space, margin, bands: plan.band_count(), started }));
         Ok(None)
     }
 
@@ -1591,8 +1615,12 @@ mod tests {
                 }
             }
         }
+        // The session writes the plate frame around the composited map (Ruling LA
+        // (a)): the overlay reaches the map's pixels only, never the margin.
+        let frame = crate::render::PlateFrame::for_export(&snap.parts.appearance, snap.parts.gw, snap.parts.gh, p.w, p.h, ColorSpace::Srgb).expect("the fixture's look has a frame");
+        let (iw, ih) = frame.size();
         let mut want = std::io::Cursor::new(Vec::new());
-        write_bands(&mut want, StreamFormat::Png, ColorSpace::Srgb, p.w, p.h, expect).expect("encode");
+        write_bands(&mut want, StreamFormat::Png, ColorSpace::Srgb, iw, ih, frame.wrap(expect)).expect("encode");
         let path = scratch("overlay");
         let mut core = ExportSessionCore::default();
         core.begin(snap, p, StreamFormat::Png, ColorSpace::Srgb, &path).expect("begin");
@@ -1982,7 +2010,7 @@ mod tests {
         });
         let mut core = ExportSessionCore::default();
         core.state = SessionState::Closing(Box::new(ClosingSession {
-            closer, path: path.clone(), width: 2, height: 2, format: StreamFormat::Png, space: ColorSpace::Srgb, bands: 1, started: std::time::Instant::now(),
+            closer, path: path.clone(), width: 2, height: 2, format: StreamFormat::Png, space: ColorSpace::Srgb, margin: 0, bands: 1, started: std::time::Instant::now(),
         }));
         assert_eq!(core.close().expect("close while the closer runs"), None);
         assert_eq!(core.state_name(), "closing");

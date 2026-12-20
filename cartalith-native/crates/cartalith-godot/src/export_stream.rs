@@ -239,6 +239,11 @@ const PNG_CHUNK_BYTES: usize = 1 << 20;
 /// format that cannot carry the label is refused before the file is created
 /// ([`check_format_space`]).
 ///
+/// **Ruling LA (a)**: under a look with a plate frame the file is the map plus
+/// the frame's margin on each side ([`render::PlateFrame`]): the bands are
+/// written between a top and a bottom margin, each row widened by the left and
+/// right margins, so every map pixel is the one the band rendered.
+///
 /// A failed export removes its partial file rather than leaving a truncated
 /// image that looks finished. Every failure is an `Err` with a message the
 /// caller can show; nothing here panics on bad input or I/O.
@@ -253,8 +258,15 @@ pub fn export_banded(ctx: &RenderCtx, bf: &BakeFields, rivers: ExportRivers<'_>,
     // Built once per export and shared by every band (E1's contract).
     let cells = render::build_grade_influence_cells(ctx);
     let bands = plan.bands().map(|band| render::bake_export_band(ctx, bf, rivers, plan, band, &cells, space));
+    let frame = render::PlateFrame::for_export(ctx.appearance(), ctx.gw, ctx.gh, plan.w, plan.h, space);
     let mut out = BufWriter::with_capacity(PNG_CHUNK_BYTES, file);
-    let result = write_bands(&mut out, format, space, plan.w, plan.h, bands)
+    let result = match frame {
+        Some(f) => {
+            let (pw, ph) = f.size();
+            write_bands(&mut out, format, space, pw, ph, f.wrap(bands))
+        }
+        None => write_bands(&mut out, format, space, plan.w, plan.h, bands),
+    }
         .and_then(|()| out.flush().map_err(|e| format!("could not write {}: {e}", path.display())))
         .and_then(|()| out.get_ref().metadata().map(|m| m.len()).map_err(|e| format!("could not stat {}: {e}", path.display())));
     if result.is_err() {
@@ -291,6 +303,14 @@ impl BandSink {
     /// pushed must already be encoded in it). A format that cannot carry the
     /// label is refused before any file is created.
     pub fn open(path: &Path, format: StreamFormat, space: ColorSpace, w: usize, h: usize) -> Result<BandSink, String> {
+        Self::open_framed(path, format, space, w, h, None)
+    }
+
+    /// [`Self::open`] for a `w x h` map that the writer surrounds with `frame`
+    /// (Ruling LA (a), [`render::PlateFrame`]): the bands pushed are still the
+    /// map's own rows; the file is the map plus the frame's margin on each side.
+    /// `None` is [`Self::open`] exactly.
+    pub fn open_framed(path: &Path, format: StreamFormat, space: ColorSpace, w: usize, h: usize, frame: Option<render::PlateFrame>) -> Result<BandSink, String> {
         check_format_space(format, space)?;
         if let Some(dir) = path.parent()
             && !dir.as_os_str().is_empty()
@@ -302,8 +322,14 @@ impl BandSink {
         let shown = path.display().to_string();
         let spawned = std::thread::Builder::new().name("cartalith-export-writer".into()).spawn(move || {
             let mut out = BufWriter::with_capacity(PNG_CHUNK_BYTES, file);
-            write_bands(&mut out, format, space, w, h, rx)
-                .and_then(|()| out.flush().map_err(|e| format!("could not write {shown}: {e}")))
+            match frame {
+                Some(f) => {
+                    let (pw, ph) = f.size();
+                    write_bands(&mut out, format, space, pw, ph, f.wrap(rx))
+                }
+                None => write_bands(&mut out, format, space, w, h, rx),
+            }
+            .and_then(|()| out.flush().map_err(|e| format!("could not write {shown}: {e}")))
                 .and_then(|()| out.get_ref().metadata().map(|m| m.len()).map_err(|e| format!("could not stat {shown}: {e}")))
         });
         match spawned {

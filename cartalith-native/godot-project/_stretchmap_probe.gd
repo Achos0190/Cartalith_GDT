@@ -219,7 +219,7 @@ func _ready() -> void:
 	rect = overlay._displayed_rect()
 	var m_scale: float = overlay._urban_m_scale(rect)
 	var visible_area: Rect2 = overlay.get_global_transform().affine_inverse() * overlay.get_viewport_rect()
-	visible_area = visible_area.intersection(overlay._interior_rect(rect)) if overlay._border_frac > 0.0 else visible_area
+	visible_area = visible_area.intersection(overlay._interior_rect(rect))   ## the whole map since Ruling LA (a)
 	## Just past the old slack, so the town's own buildings (which reach less far than its box) still show at the edge.
 	var off_m := 850.0 + (half_m - 850.0) * 0.25
 	var town_local: Vector2 = overlay._cell_to_screen(Vector2(s["x"], s["y"]), rect)

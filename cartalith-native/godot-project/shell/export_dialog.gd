@@ -810,6 +810,9 @@ func _begin_export() -> void:
 			_status.text = "Laying out the page"
 			var opts := page_options()
 			opts["date"] = Time.get_date_string_from_system()
+			## Ruling LA (a): the picture carries the plate frame around the map, so the sheet measures its scale
+			## across the map alone (`print_sheet.rs::Sheet::frame_px`).
+			opts["margin_px"] = int(r.get("margin_px", 0))
 			r = _bridge.world_gen.export_print_sheet(target, _path, opts)
 		if FileAccess.file_exists(target):
 			DirAccess.remove_absolute(target)
@@ -821,7 +824,9 @@ func _begin_export() -> void:
 			float(r.get("bytes", 0)) / 1e6, int(ip[0]), int(ip[1]), float(r.get("dpi", 0)),
 			(Time.get_ticks_msec() - t0) / 1000.0, r.get("path", _path)]
 	elif bool(r.get("ok", false)):
-		_status.text = "Wrote %s x %s px, %.1f MB, in %.1f s: %s" % [r.get("width"), r.get("height"),
+		## The file's size: the map plus the plate frame's margin on each side (Ruling LA (a)).
+		var fm := 2 * int(r.get("margin_px", 0))
+		_status.text = "Wrote %s x %s px, %.1f MB, in %.1f s: %s" % [int(r.get("width", 0)) + fm, int(r.get("height", 0)) + fm,
 			float(r.get("bytes", 0)) / 1e6, (Time.get_ticks_msec() - t0) / 1000.0, r.get("path", _path)]
 	elif bool(r.get("cancelled", false)):
 		_bar.value = 0.0

@@ -665,7 +665,9 @@ fn write_fit_rgb(path: &str, ws: &WorldState, p: &WorldParams) {
 }
 
 /// Cells this many from the map edge are outside every measured population.
-/// The app's look bakes a plate frame into the map
+/// (Since Ruling LA (a), 2026-12-20, the frame lies outside the map; the band
+/// is kept so the measured populations do not move.) The app's look baked a
+/// plate frame into the map
 /// (`render::apply_border`, an opaque margin of `max(0.014 * gw, 10)` cells,
 /// 29 at 2048 wide), whose straight edges are pure axis structure: measured
 /// on this harness's first pass, the rendered luminance read 9.99 axis over

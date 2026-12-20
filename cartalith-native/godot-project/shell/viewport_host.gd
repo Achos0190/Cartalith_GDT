@@ -141,6 +141,16 @@ const INFO_TILES_SCRIPT := preload("res://shell/info_tiles.gd")
 ## `_camera`, so it pans and zooms with it. `_apply_shore_field` and `_apply_river_paint` set
 ## shader parameters on its material.
 var map_view: TextureRect
+## **Ruling LA (a) (owner, 2026-12-20): the plate frame, drawn OUTSIDE the map** -- a `_camera` child under
+## `map_view`, so it pans and zooms with the map and covers no cell. It draws `_frame_tex` (the engine's four strips,
+## `WorldGen.plate_frame_images`) around `overlay.displayed_rect()` grown by `_frame_cells` cells (`_plate_rect`).
+## Before the ruling the engine baked the frame over the raster's own outermost cells, and towns placed there had no
+## pin, plan or click target. Must never take input.
+var _frame_layer: Control
+## The frame's four strips `[top, bottom, left, right]` as textures; empty when the look draws no frame.
+var _frame_tex: Array[ImageTexture] = []
+## The frame's margin in cells (`WorldGen.get_plate_margin_cells`), `0` without a frame.
+var _frame_cells := 0
 ## Territory-fill raster, a `_raster()` child of `_camera`; created hidden (`visible = false` in
 ## `_ready`) and toggled by `set_layer_visible`.
 var territory_view: TextureRect
@@ -789,6 +799,9 @@ func setup(bridge: EngineBridge) -> void:
 	## an export copy reads the exact ones, and the drawn ones are read again when the table lands.
 	overlay.set_roads_source(_bridge.roads)
 	_bridge.roads_landed.connect(_on_roads_landed)
+	## Ruling LA (a): every repaint of the map comes through `color_texture()`, which emits this; the frame follows
+	## the look, the colour space and the grid, all of which only change with such a repaint.
+	_bridge.color_texture_rebuilt.connect(_rebuild_plate_frame)
 	## AP-5 (Ruling CQ Q3): the engine's feature-icon switch, before any
 	## texture is built (the bridge applies it at every build).
 	bridge.feature_icon_overlay = PACK_FEATURE_ICONS
@@ -945,6 +958,15 @@ func _ready() -> void:
 	_camera.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_camera.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(_camera)
+
+	## Ruling LA (a): the plate frame, under the map and outside it (see `_frame_layer`).
+	_frame_layer = Control.new()
+	_frame_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	## Nearest, as the map's own raster (`_raster()`), so the frame's texels meet the map's at one zoom law.
+	_frame_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_frame_layer.draw.connect(_draw_plate_frame)
+	_camera.add_child(_frame_layer)
 
 	map_view = _raster()
 	_camera.add_child(map_view)
@@ -2036,7 +2058,9 @@ func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF) -> void:
 	if g.x <= 0 or g.y <= 0:
 		return
 	var local := rect.position + Vector2((gx + 0.5) / float(g.x), (gy + 0.5) / float(g.y)) * rect.size
-	_camera.position = _keep_map_covering((size * 0.5 if at == Vector2.INF else at) - local * _zoom, rect)
+	## The plate (map plus frame, Ruling LA (a)) is what may cover the view: a town in the map's edge cells can be
+	## brought nearer the centre, with the frame beside it, rather than stopping at the map's own edge.
+	_camera.position = _keep_map_covering((size * 0.5 if at == Vector2.INF else at) - local * _zoom, _plate_rect(rect))
 	_update_lod()
 
 
@@ -2065,8 +2089,8 @@ func _keep_view_centre_on_resize() -> void:
 
 ## The grid point under this node's centre, for the touch planner's fixed crosshair (`journey_crosshair.gd`): the inverse of
 ## `move_view_to()`'s centring, in the same continuous coordinates the overlay's own `_grid_point()` answers (no +0.5), so a
-## waypoint dropped here and one tapped on the same spot agree. `{valid: false, gx: 0, gy: 0}` with no world, no map under
-## the centre, or the centre on the paper margin outside the plate interior (a stop there is no place the map can route to).
+## waypoint dropped here and one tapped on the same spot agree. `{valid: false, gx: 0, gy: 0}` with no world, or no map under
+## the centre (the plate frame lies outside the map since Ruling LA (a): a stop there is no place the map can route to).
 func grid_at_view_centre() -> Dictionary:
 	var rect: Rect2 = overlay.displayed_rect()
 	var g := _bridge.grid_size() if _bridge != null else Vector2i.ZERO
@@ -2089,13 +2113,53 @@ func grid_to_view(gx: float, gy: float) -> Vector2:
 	return _camera.position + (rect.position + Vector2(gx / float(g.x), gy / float(g.y)) * rect.size) * _zoom
 
 
+## Ruling LA (a): the plate -- `rect` (the map, `overlay.displayed_rect()`) grown by the frame's margin on every side,
+## in the same space. The frame is a uniform number of cells and the fit is uniform, so one pixel margin serves both
+## axes. `rect` itself without a frame or a world. Must never shrink the map.
+func _plate_rect(rect: Rect2) -> Rect2:
+	var g := _bridge.grid_size() if _bridge != null else Vector2i.ZERO
+	if _frame_cells <= 0 or g.x <= 0 or rect.size.x <= 0.0:
+		return rect
+	return rect.grow(float(_frame_cells) * rect.size.x / float(g.x))
+
+## Ruling LA (a): re-read the frame after the map texture was rebuilt (`EngineBridge.color_texture_rebuilt`). The
+## engine renders the strips at one pixel per cell in the session's display space; an empty answer (no frame, no
+## world, an older binary) draws nothing.
+func _rebuild_plate_frame() -> void:
+	_frame_tex.clear()
+	_frame_cells = _bridge.plate_margin_cells() if _bridge != null else 0
+	if _frame_cells > 0:
+		for img in _bridge.plate_frame_images():
+			_frame_tex.append(ImageTexture.create_from_image(img))
+		if _frame_tex.size() != 4:
+			_frame_tex.clear()
+			_frame_cells = 0
+	if _frame_layer != null:
+		_frame_layer.queue_redraw()
+
+## Ruling LA (a): draw the four strips around the map, outside it: top and bottom span the plate's full width, left
+## and right the map's height. Reads only `overlay.displayed_rect()`, the fit every map layer shares.
+func _draw_plate_frame() -> void:
+	if _frame_tex.size() != 4:
+		return
+	var rect: Rect2 = overlay.displayed_rect()
+	var plate := _plate_rect(rect)
+	if rect.size.x <= 0.0 or plate == rect:
+		return
+	var m := rect.position.x - plate.position.x
+	_frame_layer.draw_texture_rect(_frame_tex[0], Rect2(plate.position, Vector2(plate.size.x, m)), false)
+	_frame_layer.draw_texture_rect(_frame_tex[1], Rect2(Vector2(plate.position.x, rect.end.y), Vector2(plate.size.x, m)), false)
+	_frame_layer.draw_texture_rect(_frame_tex[2], Rect2(Vector2(plate.position.x, rect.position.y), Vector2(m, rect.size.y)), false)
+	_frame_layer.draw_texture_rect(_frame_tex[3], Rect2(Vector2(rect.end.x, rect.position.y), Vector2(m, rect.size.y)), false)
+
 ## Owner finding 2026-10-26 (OnePlus 6T): picking a search result near a world edge centred it and left a black
 ## strip of void, with the world frame running through it, over a third of the view. Centring a point is a
 ## request to SHOW it, not to expose the area outside the world, so on each axis where the zoomed map is at
 ## least as large as this node the camera is held so the map still covers the node; on an axis where the map
 ## is smaller the centred position is kept (nothing can cover there). Applies to `move_view_to()` only: a
 ## user's own pan, pinch and wheel zoom stay unclamped, exactly as before, so the view can still be dragged
-## past an edge on purpose. `rect` is `overlay.displayed_rect()` (the map in the camera's own space).
+## past an edge on purpose. `rect` is the plate in the camera's own space (`_plate_rect`: the map plus the frame drawn
+## outside it since Ruling LA (a); the map alone without a frame), so the frame may show but never the void past it.
 func _keep_map_covering(pos: Vector2, rect: Rect2) -> Vector2:
 	var out := pos
 	for axis in 2:
@@ -2127,7 +2191,9 @@ func _keep_map_covering(pos: Vector2, rect: Rect2) -> Vector2:
 ## letterbox-fit rect rather than a natural pixel size, so the same quantity
 ## here is the fit rect's own shortfall against the viewport -- and it is
 ## `>= 1` by construction, which is the reference's `max(1, ...)` floor for
-## free. `overlay.displayed_rect()` is that rect, reused rather than
+## free. **Since Ruling LA (a) the rect covered is the plate** (the map plus the
+## frame drawn outside it), which can need a zoom just under 1; see
+## `_reset_view_2d`. `overlay.displayed_rect()` is that rect, reused rather than
 ## recomputing the fit math a third time.
 ##
 ## The pan: the reference sets `panX/panY = 0` and lets `_viewClampFill()`
@@ -2335,9 +2401,13 @@ func reset_view() -> void:
 func _reset_view_2d() -> void:
 	var cover := 1.0
 	var origin := Vector2.ZERO
-	var rect: Rect2 = overlay.displayed_rect()
+	## Ruling LA (a): the **plate** (the map plus its frame) covers the view, so the frame shows on the tight axis as
+	## it did when it lay inside the map. The floor is `ZOOM_MIN`, not the reference's 1: a plate is wider than the
+	## map, so on a view of the map's own aspect it needs a zoom just under 1 to show its frame. Without a frame the
+	## plate is the map and this is the cover it always was (`>= 1` by construction).
+	var rect: Rect2 = _plate_rect(overlay.displayed_rect())
 	if rect.size.x > 0.0 and rect.size.y > 0.0 and size.x > 0.0 and size.y > 0.0:
-		cover = clampf(maxf(size.x / rect.size.x, size.y / rect.size.y), 1.0, _zoom_max)
+		cover = clampf(maxf(size.x / rect.size.x, size.y / rect.size.y), ZOOM_MIN, _zoom_max)
 		origin = size * 0.5 - rect.get_center() * cover
 	_zoom = cover
 	_camera.scale = Vector2(_zoom, _zoom)
@@ -3685,7 +3755,7 @@ func refresh() -> void:
 	## thread, to finish each road at its town's market (3.6 to 7.7 s at 2 048 cells); now the table is built on its
 	## thread and the roads are read again when it lands (`_on_roads_landed`).
 	overlay.set_civ_data(_bridge.settlements(), _bridge.roads(false),
-		_bridge.sea_routes(), g.x, g.y, _bridge.border_inset_frac())
+		_bridge.sea_routes(), g.x, g.y)
 	## Ruling GO's O4: the drawn border line rides with the territory wash.
 	if overlay.has_method("set_border_lines"):
 		overlay.set_border_lines(_bridge.border_lines())

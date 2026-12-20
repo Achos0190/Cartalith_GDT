@@ -172,7 +172,10 @@ fn glaciated_world() -> (Vec<f32>, Vec<f32>, Vec<f32>, Vec<f32>) {
 /// above the snowline and carrying a tongue's catchment runs from about
 /// `v = 0.05` to `v = 0.24`, i.e. rows 5 to 22.
 ///
-/// # The frame is opaque, and it cost a wrong diagnosis to find
+/// # The frame was opaque, and it cost a wrong diagnosis to find
+///
+/// (History: since Ruling LA (a), 2026-12-20, the frame lies outside the map
+/// and covers no tile pixel; `y0 = 12` is kept, as it still measures the band.)
 ///
 /// `y0 = 8` is inside both of those and still wrong: `border_width_cells` is
 /// `max(0.014 · gw, 10)` — **10 cells** at this grid — and `apply_border`

@@ -383,14 +383,11 @@ fn a_grid_resolution_export_carries_the_river_tint() {
                 // same day rivers stopped drawing across lakes and the ocean.
                 let t = if (field[i] as f64) < 0.42 { 0.0 } else { render::save_flag_at(ink, i) as f64 };
                 if t > 1.0 / 255.0 {
-                    let cover = render::border_cover(&a, x, y, GW, GH);
-                    if cover < 1.0 {
-                        let (fr, fg, fb) = (r * 0.5, (g * 0.5 + 0.3).min(1.0), (b * 0.5 + 0.45).min(1.0));
-                        let (tr, tg, tb) = (r + (fr - r) * t, g + (fg - g) * t, b + (fb - b) * t);
-                        r = tr + (r - tr) * cover;
-                        g = tg + (g - tg) * cover;
-                        b = tb + (b - tb) * cover;
-                    }
+                    // No plate-frame fade since Ruling LA (a): the frame lies outside the map.
+                    let (fr, fg, fb) = (r * 0.5, (g * 0.5 + 0.3).min(1.0), (b * 0.5 + 0.45).min(1.0));
+                    r += (fr - r) * t;
+                    g += (fg - g) * t;
+                    b += (fb - b) * t;
                 }
                 let o = i * 3;
                 want[o] = (r.clamp(0.0, 1.0) * 255.0) as u8;

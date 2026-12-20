@@ -1964,7 +1964,7 @@ func _settlement_click(gx: float, gy: float) -> void:
 func _refresh_civ_data() -> void:
 	var g := bridge.grid_size()
 	app.viewport.overlay.set_civ_data(_tl_apply_filters(bridge.settlements()), _tl_apply_filters(bridge.roads()),
-		bridge.sea_routes(), g.x, g.y, bridge.border_inset_frac())
+		bridge.sea_routes(), g.x, g.y)
 	## Ruling IF: a place renamed or added here has its name row at once (`WorldGen.sync_pin_name`), so the pins re-read
 	## the rows with the roster; otherwise the renamed pin draws its record's name, unpickable, until the next labelling pass.
 	app.viewport.overlay.set_settlement_names(bridge.settlement_name_rows())

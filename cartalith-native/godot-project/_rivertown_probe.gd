@@ -39,7 +39,7 @@ extends Node
 ## `--mutate off`: the "on" state is left off, so check 2 must FAIL (a probe that passes its own mutant is decoration).
 ## `--mutate ky`: the "on" state is laid with bank sites off, so check 6's drawn-width bar must FAIL.
 ## `--mutate phonecrop` (with `--force-touch`): the phone City Viewer frames are cropped in logical px, so the crop-width check must FAIL.
-## `--mutate frame` (with `--streams`): stream towns under the plate frame are framed anyway, so the "stands inside the plate interior" check must FAIL (seed 483920 at 384 cells: town #0).
+## `--mutate frame` (with `--streams`): `_under_frame` reads the pre-LA interior (the map inset by the old frame's 10 cells), so the "no stream town stands under the plate frame" check must FAIL (seed 483920 at 384 cells: town #0 at (8, 49)).
 ## Result: `RESULT: PASS|FAIL (<n> failed) checks=<n>`; exit 0 pass, 1 fail, 2 bad argument or watchdog.
 
 ## Measured 2026-11-22: 204 of 220 towns lie within 30 m, 122 within 5 m; the 5-30 m tail is the layout nudging its river off the market (labelled judgement).
@@ -101,15 +101,19 @@ func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 	return p.distance_to(a + d * t)
 
 ## Whether settlement `s` stands under the plate frame: the cell centre's place on the map is outside
-## `MapOverlay._interior_rect`, the part of the fit rect the terrain raster does not cover with bare paper and neatlines
-## (`render.rs::apply_border`, at least 10 cells deep). The camera centres such a town exactly (`move_view_to` maps the whole
-## fit rect, as the pins do) and the map then shows the frame, not the town: seed 483920's town #0 at (8, 49) in 384 x 288
-## (2026-12-20). Must never read the camera, so it holds at any zoom.
+## `MapOverlay._interior_rect`. Until Ruling LA (a) (owner, 2026-12-20) the frame was painted over the raster's outermost
+## 10+ cells and the interior was the map inset by it, so seed 483920's town #0 at (8, 49) in 384 x 288 had no frame here;
+## since LA (a) the frame is drawn outside the map and the interior is the whole map, so this must answer false for every
+## town (a check now, not a skip). `--mutate frame` re-reads the pre-LA inset (`render.rs::border_width_cells` at 384
+## cells: its 10-cell floor) to show the check can fail. Must never read the camera, so it holds at any zoom.
 func _under_frame(s: Dictionary) -> bool:
 	var ov = _app.viewport.overlay
 	var rect: Rect2 = ov.displayed_rect()
 	var at: Vector2 = rect.position + Vector2((float(s["x"]) + 0.5) / float(_gw), (float(s["y"]) + 0.5) / float(_gh)) * rect.size
-	return not ov._interior_rect(rect).has_point(at)
+	var interior: Rect2 = ov._interior_rect(rect)
+	if _mutate == "frame":
+		interior = rect.grow(-10.0 * rect.size.x / float(_gw))
+	return not interior.has_point(at)
 
 ## Metres from each in-box vertex of `layout["river"]` to the nearest drawn river segment near the settlement;
 ## the per-town max, and the sharpest turn (degrees) over the in-box vertices.
@@ -595,13 +599,11 @@ func _ready() -> void:
 	var under_frame: Array = []
 	for sr in stream_rows:
 		if stream_ks.has(sr["k"]) and int(sr["nb"]) >= 60:
-			## A town under the plate frame is not framed: the map draws bare paper over it (see `_under_frame`).
-			if _mutate != "frame" and _under_frame(places[int(sr["k"])]):
+			## Ruling LA (a): no town is under the plate frame any more (see `_under_frame`); one that is, is a failure, not a skip.
+			if _under_frame(places[int(sr["k"])]):
 				under_frame.append(int(sr["k"]))
-				continue
 			scand.append(sr)
-	if not under_frame.is_empty():
-		print("  stream towns skipped as under the plate frame (the map covers them with bare paper, so no map frame can show them): %s" % [under_frame])
+	_ok(under_frame.is_empty(), "no stream town with 60 or more buildings stands under the plate frame (Ruling LA (a)): %s" % [under_frame])
 	scand.sort_custom(func(x, y): return [mini(int(x["qb"]), 1), int(x["nb"])] > [mini(int(y["qb"]), 1), int(y["nb"])])
 	for sr in scand.slice(0, 2):
 		frame_towns.append([int(sr["k"]), int(sr["nb"])])

@@ -30,14 +30,15 @@
 //!   ([`river_stroke::visibility_ranks`]), interpolated along the segment like the
 //!   width. Bilinear filtering blends it across a confluence, so a tributary
 //!   meeting its trunk blends the two rules instead of punching a hole.
-//! - `A`: the plate-frame weight `1 - border_cover` at the texel's own
-//!   position (`render::border_cover_f`), `1` across the interior and fading
-//!   to `0` under the bare-paper margin the map's raster bakes over its own
-//!   outer cells (`render::apply_border`). The shader multiplies the river's
-//!   coverage and floodplain by it, so a painted river never lies on the
-//!   frame -- the stroke path gets the same result by clipping to
-//!   `map_overlay.gd::_interior_rect`. Held in the one four-channel half-float
-//!   format every Vulkan implementation can sample; a three-channel one is
+//! - `A`: the cover weight `1 - frame_cover` at the texel's own position, a
+//!   caller-supplied cover. It was the plate frame's (`render::apply_border`
+//!   baked the frame over the map's outer cells); since Ruling LA (a)
+//!   (2026-12-20) the frame lies outside the map, the shell passes no cover and
+//!   `A` is `1` everywhere. Kept as a channel rather than removed so the shader
+//!   and the field's layout did not change with it. The shader multiplies the
+//!   river's coverage and floodplain by it. Held in the one four-channel
+//!   half-float format every Vulkan implementation can sample; a three-channel
+//!   one is
 //!   widened by the driver anyway.
 //!
 //! Which segment a texel reports is the one with the least `d - hw * river_width`,
@@ -356,10 +357,10 @@ pub struct RiverField {
 }
 
 /// Builds the field for a `gw x gh` grid at the preset's `river_width`
-/// and the plate frame's `frame_cover(x, y)` (`render::border_cover_f` at a
-/// continuous cell position; `0` everywhere for a map with no frame), which
-/// becomes the `A` channel (the plate-frame weight, `1 - cover`, so a painted
-/// river fades under the baked frame as the stroke's own law does). `None` when the grid
+/// and a cover `frame_cover(x, y)` at a continuous cell position, which becomes
+/// the `A` channel (`1 - cover`). The shell passes none (`0` everywhere) since
+/// the plate frame moved outside the map (Ruling LA (a)); the tests below still
+/// drive a non-zero cover to pin the channel's law. `None` when the grid
 /// is over [`MAX_TEXELS`] (see [`field_scale`]) or there is nothing to draw.
 ///
 /// Exact, not approximate: every segment writes the true point-to-segment
@@ -440,7 +441,7 @@ pub fn build_with(
             out[o + 1] = crate::render::f16_bits(v[1]);
             out[o + 2] = crate::render::f16_bits(v[2]);
             // Texel `j`'s centre in cell-index space (a cell's centre is its
-            // index), the space `border_cover_f` is defined in.
+            // index), the space `frame_cover` is given in.
             let (ti, tj) = (k % w, row0 + k / w);
             let cx = (ti as f64 + 0.5) / s as f64 - 0.5;
             let cy = (tj as f64 + 0.5) / s as f64 - 0.5;
@@ -618,8 +619,6 @@ pub struct PaintSource {
     /// Ruling ES RR-2 part 3: the look's `river_wet_bank`, clamped.
     wet: f32,
     bank_rgb: [f32; 3],
-    /// The look, for the plate frame's cover (`render::border_cover_f`).
-    appearance: crate::render::TerrainAppearance,
 }
 
 impl PaintSource {
@@ -675,7 +674,6 @@ impl PaintSource {
             bank: a.river_bank.clamp(0.0, 1.0) as f32,
             wet: a.river_wet_bank.clamp(0.0, 1.0) as f32,
             bank_rgb: [ink(a.river_ink_r), ink(a.river_ink_g), ink(a.river_ink_b)],
-            appearance: a.clone(),
         })
     }
 
@@ -868,9 +866,10 @@ impl PaintSource {
                         }
                         let v = val[k];
                         let p = pl.at(wx0 + lx, wy0 + ly);
-                        // The frame weight at the pixel's own cell-index
-                        // position, as `build_with` stores it per texel.
-                        let fw = (1.0 - crate::render::border_cover_f(&self.appearance, p.0 as f64 - 0.5, p.1 as f64 - 0.5, self.gw, self.gh)).clamp(0.0, 1.0) as f32;
+                        // The cover weight `build_with` stores per texel: `1`, as
+                        // nothing covers a map pixel since the plate frame
+                        // moved outside the map (Ruling LA (a)).
+                        let fw = 1.0;
                         let d = self.detail_at(p);
                         let paint = pixel_paint_wet([v[0], v[1], v[2], fw], ppc, self.river_width, self.bank, self.wet, PixRr { translucency: self.translucency, head: d[2] });
                         let li = ly * B + lx;
@@ -1661,9 +1660,9 @@ mod tests {
         let a = look();
         let rw = crate::river_stroke::river_width_factor(&a);
         let g = geom(vec![run(20.3, 4.0, 60.0, width, 3)]);
-        // The look's own plate frame, as `build_color_texture` builds the
-        // field and as `PaintSource::raster` weighs each pixel.
-        let field = build(&g, 64, 40, rw, &|x, y| crate::render::border_cover_f(&a, x, y, 64, 40)).expect("a field");
+        // No cover, as `build_color_texture` builds the field and as
+        // `PaintSource::raster` weighs each pixel (Ruling LA (a)).
+        let field = build(&g, 64, 40, rw, &|_, _| 0.0).expect("a field");
         let src = source(&g, None, &a, 64, 40);
         let (pw, ph) = ((64.0 * ppc) as usize, (40.0 * ppc) as usize);
         // Pixel (x, y) sits on river-space (x, y) / ppc, as `both` reads the texture.
@@ -1674,9 +1673,8 @@ mod tests {
         for py in 0..ph {
             for px in 0..pw {
                 let (x, y) = (px as f32 / ppc, py as f32 / ppc);
-                // Away from the caps, which the three end differently, and
-                // off the plate frame, which the stroke does not fade by.
-                if !(8.0..=56.0).contains(&x) || crate::render::border_cover_f(&a, x as f64 - 0.5, y as f64 - 0.5, 64, 40) > 0.0 {
+                // Away from the caps, which the three end differently.
+                if !(8.0..=56.0).contains(&x) {
                     continue;
                 }
                 let p = pixel_paint(field.sample(x, y), ppc, rw, 0.0);

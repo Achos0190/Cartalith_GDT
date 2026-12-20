@@ -13657,28 +13657,51 @@ impl WorldGen {
         self.gh
     }
 
-    /// Width of the rendered plate's frame (paper margin + neatlines, Phase
-    /// 3 milestone 4) as a **fraction of the texture's own width** — `0.0`
-    /// when there is no frame. Returned as a fraction rather than in cells
-    /// deliberately: `map_overlay.gd` works in screen pixels against a
-    /// letterboxed texture, so a fraction survives the fit/scale maths with
-    /// no resolution knowledge on the GDScript side.
-    ///
-    /// Exists so the marker overlay can keep its content inside the
-    /// neatline instead of drawing settlements and roads onto the bare
-    /// margin, without hardcoding `render.rs`'s `0.014` a second time.
-    ///
-    /// Correct for a **non-square** grid without a second value for the
-    /// vertical inset: the frame is a uniform cell count on all four sides
-    /// and `map_overlay.gd`'s `_displayed_rect()` fit scale is uniform, so
-    /// `frac × displayed_width` is the inset in screen pixels on both axes.
+    /// **Ruling LA (a)**: the plate frame's margin **in cells** (one texel of
+    /// the map texture each), drawn outside the world on every side; `0` when
+    /// the look draws no frame (not a plausible width: no frame narrower than
+    /// half a cell is drawn). `viewport_host.gd` grows the map's displayed rect
+    /// by this many cells to place [`Self::plate_frame_images`] and to fit the
+    /// view to the map plus its frame. Reads the look only, never world data.
     #[func]
-    fn get_border_inset_frac(&self) -> f64 {
-        let (gw, gh) = (self.gw as usize, self.gh as usize);
+    fn get_plate_margin_cells(&self) -> i64 {
+        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
         if gw == 0 || gh == 0 {
-            return 0.0;
+            return 0;
         }
-        render::border_width_cells(&self.appearance(), gw, gh) / gw as f64
+        render::plate_margin_px(&self.appearance(), gw, gh, 1.0) as i64
+    }
+
+    /// **Ruling LA (a)**: the plate frame the screen draws around the map, as
+    /// four RGB8 images at one pixel per cell -- `[top, bottom, left, right]`,
+    /// top and bottom `(gw + 2m) x m`, left and right `m x gh`, `m` being
+    /// [`Self::get_plate_margin_cells`] -- finished exactly as an export's
+    /// margin is (`render::plate_frame_rect`, in this session's display colour
+    /// space, as `build_color_texture` encodes the map). Four strips rather
+    /// than one image around the map: an 8192-cell world's frame would
+    /// otherwise be a 280 MB image that is almost all hole. Empty with no
+    /// world or no frame. Must never cover a map cell: the strips lie outside it.
+    #[func]
+    fn plate_frame_images(&self) -> Array<Gd<Image>> {
+        let mut out: Array<Gd<Image>> = Array::new();
+        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
+        if gw == 0 || gh == 0 || self.source.is_none() {
+            return out;
+        }
+        let a = self.appearance();
+        let m = render::plate_margin_px(&a, gw, gh, 1.0);
+        if m == 0 {
+            return out;
+        }
+        let (pw, ph) = (gw + 2 * m, gh + 2 * m);
+        for (x0, y0, w, h) in [(0, 0, pw, m), (0, m + gh, pw, m), (0, m, m, gh), (m + gw, m, m, gh)] {
+            let px = render::plate_frame_rect(&a, gw, pw, ph, m, 1.0, (x0, y0, w, h), self.color_space);
+            match Image::create_from_data(w as i32, h as i32, false, Format::RGB8, &PackedByteArray::from(px)) {
+                Some(img) => out.push(&img),
+                None => return Array::new(),
+            }
+        }
+        out
     }
 
     /// Builds a colour + hillshade texture from the last `generate()`
@@ -13839,19 +13862,13 @@ impl WorldGen {
         // `None` is the plain field and colour field exactly.
         let delta_fans = if want_river_field { self.delta_fans_for(&appearance) } else { None };
         if want_river_field {
-            // The plate frame's width (the field's `A` channel) is the other
-            // input: a frame-width change must rebuild it. `dl`: whether the
-            // field carries RIM-4's fans (the switch).
-            let key = format!(
-                "{};rw{:08x};bw{:016x};dl{}",
-                self.river_network_key_str(),
-                rw.to_bits(),
-                render::border_width_cells(&appearance, gw, gh).to_bits(),
-                u8::from(delta_fans.is_some())
-            );
+            // `dl`: whether the field carries RIM-4's fans (the switch). The
+            // frame width is no longer an input: the field's `A` channel is 1
+            // everywhere since the frame lies outside the map (Ruling LA (a)).
+            let key = format!("{};rw{:08x};dl{}", self.river_network_key_str(), rw.to_bits(), u8::from(delta_fans.is_some()));
             let fresh = self.river_field_key.borrow().as_deref() == Some(key.as_str()) && self.river_field_tex.borrow().is_some();
             if !fresh {
-                let built = self.river_geometry().and_then(|g| river_field::build_with(&g, delta_fans.as_deref(), gw, gh, rw, &|x, y| render::border_cover_f(&appearance, x, y, gw, gh)));
+                let built = self.river_geometry().and_then(|g| river_field::build_with(&g, delta_fans.as_deref(), gw, gh, rw, &|_, _| 0.0));
                 *self.river_field_tex.borrow_mut() = built.as_ref().and_then(|f| {
                     let bytes: Vec<u8> = f.bits.iter().flat_map(|v| v.to_le_bytes()).collect();
                     Image::create_from_data(f.w as i32, f.h as i32, false, Format::RGBAH, &PackedByteArray::from(bytes)).and_then(|i| ImageTexture::create_from_image(&i))
@@ -14025,29 +14042,16 @@ impl WorldGen {
                 // flag here -- has no shaded field at all.
                 let ink = if (field[i] as f64) < sea_level { 0.0 } else { chan_mask.map_or(0.0, |m| render::save_flag_at(m, i)) as f64 };
                 if ink > 1.0 / 255.0 {
-                    // The tint composites *over* a colour `cell_color` has
-                    // already stamped the plate frame onto (milestone 4), so
-                    // it has to fade back out exactly as the frame fades in
-                    // — otherwise a river reaching the sheet edge paints
-                    // blue across what is supposed to read as bare paper.
-                    // `border_cover` is `0.0` throughout the plate interior
-                    // and `0.0` everywhere when there is no frame, and
-                    // `t + (v - t) * 0.0 == t` exactly, so the unframed
-                    // tint is bit-identical to what it was before.
-                    let cover = render::border_cover(&appearance, x, y, gw, gh);
-                    if cover < 1.0 {
-                        let (fr, fg, fb) = (r * 0.5, (g * 0.5 + 0.3).min(1.0), (b * 0.5 + 0.45).min(1.0));
-                        // Full tint at ink 1.0, none at 0 -- the disc's own
-                        // falloff becomes the river's soft edge.
-                        let (tr, tg, tb) = (
-                            r + (fr - r) * ink,
-                            g + (fg - g) * ink,
-                            b + (fb - b) * ink,
-                        );
-                        r = tr + (r - tr) * cover;
-                        g = tg + (g - tg) * cover;
-                        b = tb + (b - tb) * cover;
-                    }
+                    // No plate-frame fade: the frame lies outside the map since
+                    // Ruling LA (a), so a river at the map's edge is tinted
+                    // like any other (the old fade's `cover` was `0.0` off the
+                    // frame, so this is the unframed tint exactly).
+                    let (fr, fg, fb) = (r * 0.5, (g * 0.5 + 0.3).min(1.0), (b * 0.5 + 0.45).min(1.0));
+                    // Full tint at ink 1.0, none at 0 -- the disc's own
+                    // falloff becomes the river's soft edge.
+                    r += (fr - r) * ink;
+                    g += (fg - g) * ink;
+                    b += (fb - b) * ink;
                 }
 
                 let o = x * 3;
@@ -14264,17 +14268,13 @@ impl WorldGen {
         // more work under the wash than the reference's is.
         let alpha = (self.territory_opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
 
-        // Same plate-frame rule the river tint follows: this wash is drawn
-        // over the finished raster, and a faction whose territory reaches
-        // the sheet edge would otherwise colour the bare-paper margin.
-        // `border_cover` is `0.0` across the whole interior (and everywhere
-        // when there is no frame), so `alpha` is untouched there.
+        // No plate-frame fade: the frame lies outside the map since Ruling LA
+        // (a), so a faction reaching the map's edge is washed to it.
         // No claim grid (a reopened archive that did not carry one): no wash,
         // rather than a mis-sized image Godot refuses with an error.
         if civ.territory.len() != gw * gh {
             return None;
         }
-        let appearance = self.appearance();
         // F26 / Ruling GL: a city-state's sphere is washed over the unclaimed
         // land it holds in the sphere's own colour, at `SPHERE_ALPHA_SCALE` of
         // the faction alpha (1.0 since the owner's 2026-11-22 ask), so a large
@@ -14284,14 +14284,13 @@ impl WorldGen {
         let sphere_alpha = alpha as f64 * city_state_bridge::SPHERE_ALPHA_SCALE;
         let mut bytes = Vec::with_capacity(gw * gh * 4);
         for (i, &f) in civ.territory.iter().enumerate() {
-            let cover = render::border_cover(&appearance, i % gw, i / gw, gw, gh);
             let sphere = spheres.as_ref().map_or(0, |v| v.cell[i]);
-            if f > 0 && cover < 1.0 {
+            if f > 0 {
                 let (r, g, b) = civ.faction_rgb(f);
-                bytes.extend_from_slice(&[r, g, b, (alpha as f64 * (1.0 - cover)) as u8]);
-            } else if sphere != 0 && cover < 1.0 {
+                bytes.extend_from_slice(&[r, g, b, alpha]);
+            } else if sphere != 0 {
                 let (r, g, b) = sphere_rgb[sphere as usize - 1];
-                bytes.extend_from_slice(&[r, g, b, (sphere_alpha * (1.0 - cover)) as u8]);
+                bytes.extend_from_slice(&[r, g, b, sphere_alpha as u8]);
             } else {
                 bytes.extend_from_slice(&[0, 0, 0, 0]);
             }
@@ -16085,12 +16084,9 @@ impl WorldGen {
         drop(shore);
 
         // Pass 2: dilate by one cell (3x3 neighbourhood) for a real ~3px
-        // stroke instead of the single-pixel line that proved illegible.
-        // Pass 3 is the plate frame (milestone 4), same rule as the river
-        // tint and the territory wash: this line is drawn over the finished
-        // raster, so it fades out as the bare-paper margin fades in rather
-        // than ruling straight across it. No-op without a frame.
-        let appearance = self.appearance();
+        // stroke instead of the single-pixel line that proved illegible. (The
+        // plate-frame fade that was pass 3 went with Ruling LA (a): the frame
+        // lies outside the map.)
         let mut bytes = vec![0u8; gw * gh * 4];
         for y in 0..gh {
             for x in 0..gw {
@@ -16099,12 +16095,9 @@ impl WorldGen {
                 let x0 = x.saturating_sub(1);
                 let x1 = (x + 1).min(gw - 1);
                 let near = (y0..=y1).any(|ny| (x0..=x1).any(|nx| boundary[ny * gw + nx]));
-                let cover = render::border_cover(&appearance, x, y, gw, gh);
-                if near && cover < 1.0 {
+                if near {
                     let i = y * gw + x;
-                    let mut px = LINE_RGBA;
-                    px[3] = (px[3] as f64 * (1.0 - cover)) as u8;
-                    bytes[i * 4..i * 4 + 4].copy_from_slice(&px);
+                    bytes[i * 4..i * 4 + 4].copy_from_slice(&LINE_RGBA);
                 }
             }
         }

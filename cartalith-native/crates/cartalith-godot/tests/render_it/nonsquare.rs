@@ -154,31 +154,68 @@ fn rendered_water_still_lands_where_the_field_says_it_does() {
     }
 }
 
-/// The plate frame (milestone 4) on a non-square sheet: a uniform margin of
-/// the same cell width on all four sides, and a map interior that is not
-/// margin. A frame keyed to the wrong dimension shows up here as either a
-/// missing top/bottom margin or a plate that is entirely margin.
-/// Protects: the plate frame is a positive, uniform margin on all four edges of a non-square sheet, absent at the plate centre and never wider than half the height.
+/// **Ruling LA (a) (owner, 2026-12-20): the plate frame covers no cell.** On
+/// every shape, the default look (which draws a frame) renders every map cell
+/// byte for byte as the same look with the frame off -- the edge cells
+/// included, where towns stood under the old in-map frame with no pin, plan or
+/// click target -- while its margin, outside the map, is positive.
+/// Protects: no map pixel moves with `border_width_frac` (the frame was composited over the outermost cells before the ruling; re-adding that turns this red), and the default look still has a frame to draw outside.
 #[test]
-fn the_plate_frame_is_a_uniform_margin_on_a_non_square_sheet() {
+fn the_plate_frame_covers_no_cell_of_a_non_square_map() {
+    let framed = render::TerrainAppearance::default();
+    let bare = render::TerrainAppearance { border_width_frac: 0.0, ..framed.clone() };
+    for (gw, gh) in SHAPES {
+        assert!(render::plate_margin_px(&framed, gw, gh, 1.0) > 0, "{gw}x{gh}: the default look must have a frame to draw");
+        assert_eq!(render::plate_margin_px(&bare, gw, gh, 1.0), 0, "{gw}x{gh}: 0 removes the frame");
+        let ws = world(gw, gh, 777, false);
+        let (cf, cb) = (ctx(&ws, gw, gh, false, framed.clone()), ctx(&ws, gw, gh, false, bare.clone()));
+        let differing = (0..gh).flat_map(|y| (0..gw).map(move |x| (x, y))).filter(|&(x, y)| render::cell_color(&cf, x, y) != render::cell_color(&cb, x, y)).count();
+        assert_eq!(differing, 0, "{gw}x{gh}: {differing} cells moved with the frame width");
+    }
+}
+
+/// Ruling LA (a)'s export frame: the picture is the map plus the margin on each
+/// side, the map's pixels unchanged, and the streamed form (top, each band
+/// widened, bottom) equals the padded whole. The margin's pixels carry the
+/// sheet and the two rules: the plate's outer edge row is paper, and the thick
+/// rule (centred at 0.34 of the margin) is darker than it.
+/// Protects: `PlateFrame` adds pixels only around the map (a padding that overwrote or shifted the map turns the map-region compare red), its band wrapper is the whole-image padding, and the frame draws its rule.
+#[test]
+fn an_exported_frame_surrounds_the_map_and_leaves_it_unchanged() {
     let a = render::TerrainAppearance::default();
     for (gw, gh) in SHAPES {
-        let w = render::border_width_cells(&a, gw, gh);
-        assert!(w > 0.0, "{gw}x{gh}: default appearance must have a frame");
-        // Fully covered at the very edge of all four sides...
-        for (x, y) in [(0usize, gh / 2), (gw - 1, gh / 2), (gw / 2, 0), (gw / 2, gh - 1)] {
-            assert_eq!(render::border_cover(&a, x, y, gw, gh), 1.0, "{gw}x{gh}: edge ({x},{y}) should be under the margin");
+        let (w, h) = (gw, gh);
+        let f = render::PlateFrame::for_export(&a, gw, gh, w, h, render::ColorSpace::Srgb).expect("the default look has a frame");
+        let m = f.margin();
+        assert_eq!(m, render::plate_margin_px(&a, gw, gh, 1.0), "{gw}x{gh}: an export at the grid's width has the screen's margin");
+        assert_eq!(f.size(), (w + 2 * m, h + 2 * m), "{gw}x{gh}: the picture grows by the margin on each side");
+        // A map of distinct bytes, so a shifted or overwritten pixel shows.
+        let map: Vec<u8> = (0..w * h * 3).map(|i| (i % 251) as u8).collect();
+        let padded = f.pad_image(&map);
+        let (pw, ph) = f.size();
+        assert_eq!(padded.len(), pw * ph * 3);
+        for y in 0..h {
+            let row = &padded[((y + m) * pw + m) * 3..((y + m) * pw + m + w) * 3];
+            assert_eq!(row, &map[y * w * 3..(y + 1) * w * 3], "{gw}x{gh}: map row {y} changed");
         }
-        // ...and untouched in the middle of the plate.
-        assert_eq!(render::border_cover(&a, gw / 2, gh / 2, gw, gh), 0.0, "{gw}x{gh}: plate centre must not be margin");
-        // The margin must never swallow the sheet.
-        assert!(w < gh as f64 * 0.5, "{gw}x{gh}: margin {w} cells would cover the whole height");
+        // Streamed in uneven bands, the same bytes.
+        let bands: Vec<Vec<u8>> = map.chunks(w * 3 * 7).map(<[u8]>::to_vec).collect();
+        let streamed: Vec<u8> = f.clone().wrap(bands).flatten().collect();
+        assert!(streamed == padded, "{gw}x{gh}: the band wrapper differs from the padded image");
+        // The rule: mid-top margin, the outer edge row against the thick rule's row.
+        let lum = |x: usize, y: usize| { let o = (y * pw + x) * 3; padded[o] as u32 + padded[o + 1] as u32 + padded[o + 2] as u32 };
+        let rule_y = (0.34 * m as f64).round() as usize;
+        assert!(lum(pw / 2, rule_y) + 60 < lum(pw / 2, 0), "{gw}x{gh}: no thick rule at row {rule_y} of a {m} px margin");
     }
+    // No frame, no padding: the export is the map alone.
+    let bare = render::TerrainAppearance { border_width_frac: 0.0, ..a };
+    assert!(render::PlateFrame::for_export(&bare, 192, 96, 192, 96, render::ColorSpace::Srgb).is_none());
 }
 
 /// The one-sided `gh` guard in `border_width_cells` must be exactly that:
 /// square and tall grids keep the width they had before non-square
-/// generation existed, so no square render can shift by a byte.
+/// generation existed, so no square plate's margin changes (outside the map
+/// since Ruling LA (a)).
 /// Protects: the one-sided `gh` guard in `border_width_cells` never fires on square or tall grids (their border width equals the pre-non-square formula exactly), and does fire on a pathologically wide plate.
 #[test]
 fn the_border_guard_never_fires_on_a_square_or_tall_grid() {

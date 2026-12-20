@@ -2130,10 +2130,19 @@ func civ_set_town_plan(index: int, fields: Dictionary) -> bool:
 	mark_world_dirty()
 	return world_gen.civ_set_town_plan(index, fields)
 
-## `WorldGen.get_border_inset_frac`: the rendered plate's frame width as a fraction
-## of the texture's width. `0.0` genuinely means "no frame" (or no world).
-func border_inset_frac() -> float:
-	return world_gen.get_border_inset_frac()
+## Ruling LA (a): the plate frame's margin in cells, drawn OUTSIDE the map on every side
+## (`WorldGen.get_plate_margin_cells`). `0` means no frame (or no world, or a binary from before the ruling).
+func plate_margin_cells() -> int:
+	if not _has("get_plate_margin_cells"):
+		return 0
+	return int(world_gen.get_plate_margin_cells())
+
+## Ruling LA (a): the frame's four strips `[top, bottom, left, right]` at one pixel per cell
+## (`WorldGen.plate_frame_images`); empty with no frame, no world or an older binary.
+func plate_frame_images() -> Array:
+	if not _has("plate_frame_images"):
+		return []
+	return world_gen.plate_frame_images()
 
 ## Which GPU-eligible stages ran on the GPU in the last generate
 ## (`WorldGen.get_gpu_stages_used`). Empty on a binary without it.

@@ -142,8 +142,8 @@
 //!   sea so the whole map sits on one sheet;
 //! - **forest stippling** (in `land_color`) — zero-mean coherent marks
 //!   weighted by `material_weights`' own `canopy` fraction;
-//! - **physical plate border** (`apply_border`) — paper margin plus a thick
-//!   and a thin neatline.
+//! - **physical plate border** (`frame_rgb`) — paper margin plus a thick
+//!   and a thin neatline, drawn **outside** the map since Ruling LA (a).
 //!
 //! Hand-lettered settlement glyphs, the fourth element `VISION.md` names,
 //! are deliberately *not* here: settlement markers are drawn by
@@ -1354,7 +1354,7 @@ impl Default for LayerStack {
 
 // `Clone` so a caller can hold *one* appearance value, hand it to
 // `RenderCtx::with_appearance`, and still measure the plate frame with
-// `border_cover` afterwards — rather than the raster and the overlays each
+// `plate_margin_px` afterwards — rather than the raster and the overlays each
 // constructing their own `default()` and hoping the two agree.
 //
 // `Serialize`/`Deserialize` for `GUI_GAP_REGISTER.md` CA-08 — §7.15's "the one
@@ -3003,7 +3003,7 @@ impl Default for TerrainAppearance {
 
 // `golden_parity_render.rs` `#[path]`-includes this file standalone, with no
 // `lib.rs` to construct tiers from -- the same reason `js_reference()` and
-// `border_cover` already carry this attribute, in reverse.
+// `plate_frame_rect` already carry this attribute, in reverse.
 /// `TERRAIN_APPEARANCE_RESEARCH.md` §29's four quality presets, as a real
 /// mechanism rather than a policy. **Which tier a given device should get is
 /// the owner's decision**, so this type only *provides* the ladder and a
@@ -3905,7 +3905,7 @@ tunables! {
 /// `shade`'s dedicated single-light early return, which is what keeps
 /// [`TerrainAppearance::js_reference`] bit-identical to JS. A caller sets it
 /// through the same dictionary under the key below; `WorldGen` rounds.
-// Same reason `js_reference` and `border_cover` already carry this: the
+// Same reason `js_reference` and `plate_frame_rect` already carry this: the
 // golden-parity targets `#[path]`-include this file with no `lib.rs` to use it.
 #[allow(dead_code)]
 // Range 1..=12 lights: a judgement (the slider's ceiling); the retired CHANGELOG records 6 -> 12
@@ -9360,7 +9360,7 @@ pub(crate) fn sea_color_core(appearance: &TerrainAppearance, depth: f64, t: f64,
 /// The paper/vellum ground as a **per-channel multiplicative tone** around
 /// `1.0` (`TERRAIN_APPEARANCE_SCOPE.md` milestone 4, `VISION.md`'s
 /// "paper/vellum ground"). Returned rather than applied so that both the
-/// map wash (`apply_paper`) and the plate margin (`apply_border`) sit on
+/// map wash (`apply_paper`) and the plate margin (`frame_rgb`) sit on
 /// the *same* sheet — the fibre has to run continuously under both, or the
 /// border reads as a separate graphic pasted on top.
 ///
@@ -9439,26 +9439,23 @@ fn apply_paper(a: &TerrainAppearance, c: Rgb, tone: Rgb) -> Rgb {
 }
 
 /// Width of the plate frame **in cells**, or `0.0` when there is no frame.
-/// The single source of truth for the frame's geometry: `apply_border`
-/// draws with it, `border_cover` measures with it, and `WorldGen::
-/// get_border_inset_frac` hands it across the gdext boundary so
-/// `map_overlay.gd` can keep its markers inside the neatline. Anything that
-/// re-derives `0.014 * gw` by hand is a second source of truth and will
-/// drift the first time the frame is retuned.
-/// The frame is a **uniform number of cells on all four sides** (a real
-/// atlas plate's margin is uniform, not proportional per axis), so it is
-/// keyed to `gw` alone — which is also what keeps
-/// `WorldGen::get_border_inset_frac`'s "fraction of texture width" contract
-/// exact under the uniform fit `map_overlay.gd` applies.
+/// The single source of truth for the frame's geometry: [`plate_margin_px`]
+/// rounds it to the margin, and [`frame_rgb`] draws the rules inside that
+/// margin. Anything that re-derives `0.014 * gw` by hand is a second source of
+/// truth and will drift the first time the frame is retuned.
 ///
-/// The one-sided `gh` guard exists because `apply_border`/`border_cover`
-/// measure distance as `min(dx, dy)`: on a plate much wider than it is tall,
-/// a width-derived margin can exceed half the height and swallow the entire
-/// sheet, producing a blank image rather than a framed one. It is deliberately
-/// one-sided (`gh < gw` only) so that **every square and every tall grid keeps
-/// exactly the width it had before non-square generation existed** — a
-/// guard that also fired on square grids would silently change the frame at
-/// small square resolutions.
+/// **Since Ruling LA (a) (owner, 2026-12-20) the frame lies outside the
+/// world**, around the full raster: it covers no cell. Before it, the frame was
+/// composited over the map's own outermost cells, and towns placed there had no
+/// pin, plan or click target (8 of 56 larger stream towns on 483920 at 384
+/// cells, `docs/evidence/rr-t2-stream-towns-2026-12-19/README.md` "Third pass").
+///
+/// The frame is a **uniform number of cells on all four sides** (a real atlas
+/// plate's margin is uniform, not proportional per axis), so it is keyed to
+/// `gw` alone. The one-sided `gh` guard (`gh < gw` only) dates from when the
+/// frame lay over the map and could swallow a wide, short sheet; it is kept so
+/// a wide map's margin stays the width it always was, and so every square and
+/// tall grid keeps exactly the width it had before non-square generation.
 pub fn border_width_cells(a: &TerrainAppearance, gw: usize, gh: usize) -> f64 {
     if a.border_width_frac <= 0.0 {
         return 0.0;
@@ -9467,85 +9464,61 @@ pub fn border_width_cells(a: &TerrainAppearance, gw: usize, gh: usize) -> f64 {
     if gh < gw { w.min(gh as f64 * 0.25) } else { w }
 }
 
-// Called from `lib.rs`, which the test targets (they compile `render.rs`
-// standalone) don't include — same situation as `js_reference()` in reverse.
-/// How much of this cell the plate frame covers: `0.0` anywhere the frame
-/// has no influence at all, ramping to `1.0` under the bare-paper margin,
-/// using the *same* soft edge `apply_border` composites with (so a caller
-/// that fades by `1 - cover` lines up with the frame exactly rather than
-/// approximately).
-///
-/// This exists for the two systems that draw **over** the finished raster
-/// and would otherwise paint on what is supposed to read as blank paper:
-/// `lib.rs`'s river channel tint and its territory/province overlays.
-/// Returns `0.0` everywhere when `border_width_frac == 0.0`, so every
-/// caller is a bit-exact no-op on the `js_reference()` path.
-#[allow(dead_code)]
-pub fn border_cover(a: &TerrainAppearance, x: usize, y: usize, gw: usize, gh: usize) -> f64 {
-    border_cover_f(a, x as f64, y as f64, gw, gh)
+/// The plate frame's margin in **output pixels** for a picture of the map
+/// whose neighbouring pixels are `step` cells apart: [`border_width_cells`]
+/// over `step`, rounded to whole pixels so the map inside keeps its pixels 1:1
+/// (Ruling LA (a): an exported image grows by this on each side). `step` is
+/// `1.0` for the screen's one-texel-per-cell raster, and
+/// `bake_steps(..).0` for an export. `0` when the look has no frame, which is
+/// every caller's "no margin, the picture is the map alone" (not a plausible
+/// width: a frame narrower than half a pixel cannot be drawn). Never reads
+/// world data.
+pub fn plate_margin_px(a: &TerrainAppearance, gw: usize, gh: usize, step: f64) -> usize {
+    let w = border_width_cells(a, gw, gh);
+    if w <= 0.0 || !(step > 0.0) {
+        return 0;
+    }
+    (w / step).round() as usize
 }
 
-/// [`border_cover`] at a **fractional** sample position — the export
-/// raster's own caller (`bake_pixel`), whose `gx`/`gy` land between cells.
+/// One pixel of the **physical plate border** (`VISION.md`'s "physical
+/// border"): a bare-paper margin carrying a thick and a thin neatline, the
+/// classic atlas plate edge. Pure presentation: reads no world data at all.
 ///
-/// The integer entry point above delegates here rather than the other way
-/// round, so there is exactly one frame-geometry expression: at an integer
-/// `x`, `x as f64` and `(gw - 1 - x) as f64` are the same doubles the
-/// `usize` form computed (every value is a small exact integer), which is
-/// what keeps `golden_parity_render.rs` and the live map byte-identical
-/// across this change.
+/// `(px, py)` is a pixel of the padded `pw x ph` picture whose map is inset by
+/// `margin` pixels on every side, `step` cells per pixel; `gw` keys the paper's
+/// sheet-scale mottle as [`paper_tone`] does on the map. Returns the colour on
+/// the `0..255` scale, before the finishing pass ([`plate_frame_rect`]).
 ///
-/// `f64::min` rather than [`crate::render::js_min`]-style NaN propagation:
-/// both coordinates are clamped into `[0, gw-1]`/`[0, gh-1]` by
-/// [`BakeFields::pixel`] before they reach here, so NaN is unreachable and
-/// the two spellings cannot differ.
-pub fn border_cover_f(a: &TerrainAppearance, x: f64, y: f64, gw: usize, gh: usize) -> f64 {
-    let w = border_width_cells(a, gw, gh);
-    if w <= 0.0 {
-        return 0.0;
-    }
-    let d = x.min((gw - 1) as f64 - x).min(y.min((gh - 1) as f64 - y));
-    if d >= w {
-        return 0.0;
-    }
-    1.0 - smoothstep(w - 1.5, w, d)
-}
-
-/// The physical plate border (`VISION.md`'s "physical border"): a bare-paper
-/// margin carrying a thick and a thin neatline, the classic atlas plate
-/// edge. Pure presentation — it composites over the finished colour and
-/// reads no world data at all.
-///
-/// The ink density is modulated by low-frequency coherent noise along the
-/// rule, so the lines read as drawn rather than as a CSS box. Widths are
-/// floored in absolute cells so the frame survives this port's 512²–8192²
-/// resolution range without the two rules merging at the small end.
-fn apply_border(a: &TerrainAppearance, c: Rgb, tone: Rgb, x: f64, y: f64, gw: usize, gh: usize) -> Rgb {
-    let w = border_width_cells(a, gw, gh);
-    if w <= 0.0 {
-        return c;
-    }
-    let dx = x.min((gw - 1) as f64 - x);
-    let dy = y.min((gh - 1) as f64 - y);
+/// The geometry is the one the frame had while it lay over the map (Phase 3
+/// milestone 4): measured from the plate's outer edge `d` cells in, the thick
+/// rule centred at `0.34 w`, the thin at `0.80 w`, half-widths floored in
+/// absolute cells so the two rules do not merge at a small grid. The ink
+/// density is modulated by low-frequency coherent noise along the rule so the
+/// lines read as drawn rather than as a CSS box. The sheet carries the same
+/// fibre as the map (`paper_tone` at the pixel's own grid position, negative
+/// outside the map), so the paper runs on past the map's edge. Must never be
+/// asked for a pixel of the map itself: there it would draw paper over a cell.
+#[allow(clippy::too_many_arguments)]
+fn frame_rgb(a: &TerrainAppearance, px: usize, py: usize, pw: usize, ph: usize, margin: usize, step: f64, gw: usize) -> Rgb {
+    let w = margin as f64 * step;
+    let dx = px.min(pw - 1 - px) as f64 * step;
+    let dy = py.min(ph - 1 - py) as f64 * step;
     let d = dx.min(dy);
-    if d >= w {
-        return c;
-    }
-
-    // Bare sheet, carrying the same fibre as the map itself.
-    let sheet = (a.paper_tint.0 * tone.0, a.paper_tint.1 * tone.1, a.paper_tint.2 * tone.2);
-    // Soft over ~1.5 cells: the wash stopping at the neatline, not a
-    // hard-aliased cut — §30's "artificial outlines".
-    let cover = 1.0 - smoothstep(w - 1.5, w, d);
-    let mut out = mix(c, sheet, cover);
-
+    let gx = (px as f64 - margin as f64) * step;
+    let gy = (py as f64 - margin as f64) * step;
+    let tone = paper_tone(a, gx, gy, gw);
+    let mut out = (a.paper_tint.0 * tone.0, a.paper_tint.1 * tone.1, a.paper_tint.2 * tone.2);
+    // The rules' smooth edges are ~1.5 cells wide: the frame's own antialiasing
+    // (Phase 3 milestone 4, `TERRAIN_APPEARANCE_RESEARCH.md` §30's "no
+    // artificial outlines").
     let rule = |centre: f64, half: f64| 1.0 - smoothstep(half - 0.75, half + 0.75, (d - centre).abs());
     let thick = rule(0.34 * w, (0.075 * w).max(2.0));
     let thin = rule(0.80 * w, (0.028 * w).max(0.9));
     let mut ink = thick.max(thin);
     if ink > 0.0 {
         // Hand-drawn density variation along the line (deterministic, §27).
-        let along = if dx < dy { y } else { x };
+        let along = if dx < dy { gy } else { gx };
         ink *= 0.80 + 0.20 * vnoise(along * 0.05, d * 0.4, 69);
         let ic = (a.border_ink.0 * tone.0, a.border_ink.1 * tone.1, a.border_ink.2 * tone.2);
         out = mix(out, ic, ink);
@@ -9553,8 +9526,139 @@ fn apply_border(a: &TerrainAppearance, c: Rgb, tone: Rgb, x: f64, y: f64, gw: us
     out
 }
 
+/// The plate frame's **finished** RGB8 pixels for the rectangle `(x0, y0, w,
+/// h)` of the padded `pw x ph` picture ([`frame_rgb`]'s terms), in colour space
+/// `space`. Callers ask only for rectangles of the margin.
+///
+/// Finished as the map's own pixels are, in one pass ([`finish_rgb`]): the
+/// grade **flat** (no field-influence weight: the margin has no ground under
+/// it, a labelled judgement), ET-C2's adjustment stacks as **terrain** (paper
+/// is not water; a weight of zeros when two different stacks need one), and the
+/// display space. No local contrast: the frame never had it (the old fade
+/// removed it under the margin). So the screen's frame ([`WorldGen`]'s
+/// `plate_frame_images`) and an export's ([`PlateFrame`]) are one function.
+#[allow(clippy::too_many_arguments)]
+pub fn plate_frame_rect(a: &TerrainAppearance, gw: usize, pw: usize, ph: usize, margin: usize, step: f64, (x0, y0, w, h): (usize, usize, usize, usize), space: ColorSpace) -> Vec<u8> {
+    let mut px = vec![0u8; w * h * 3];
+    if w == 0 || h == 0 {
+        return px;
+    }
+    px.par_chunks_mut(w * 3).enumerate().for_each(|(row, out)| {
+        for col in 0..w {
+            let (r, g, b) = frame_rgb(a, x0 + col, y0 + row, pw, ph, margin, step, gw);
+            let o = col * 3;
+            // The map's own quantiser (`cell_color`'s `clamp01` then
+            // `build_color_texture`'s truncation).
+            out[o] = (clamp01(r / 255.0) * 255.0) as u8;
+            out[o + 1] = (clamp01(g / 255.0) * 255.0) as u8;
+            out[o + 2] = (clamp01(b / 255.0) * 255.0) as u8;
+        }
+    });
+    let water = if adjust_needs_water_weight(a) { vec![0u8; w * h] } else { Vec::new() };
+    finish_rgb(&mut px, None::<fn(usize) -> f64>, Some((a, &[])), adjust_layers(a, &water), space);
+    px
+}
+
+/// **Ruling LA (a)'s frame around an exported picture**: the map's `w x h`
+/// pixels plus `margin` pixels of plate frame on each side, map pixels
+/// unchanged (owner, 2026-12-20: *"Image grows"*). One value per export, built
+/// by [`Self::for_export`]; the streaming writers wrap their bands with
+/// [`Self::wrap`], the monolithic path pads its finished raster with
+/// [`Self::pad_image`]. Owns its look, so it can cross to the writer thread.
+/// Must never change a map pixel: it only adds pixels around them.
+#[derive(Clone)]
+pub struct PlateFrame {
+    a: TerrainAppearance,
+    gw: usize,
+    w: usize,
+    h: usize,
+    margin: usize,
+    step: f64,
+    space: ColorSpace,
+}
+
+impl PlateFrame {
+    /// The frame for a `w x h` export of a `gw x gh` grid under look `a` in
+    /// `space`, or `None` when the look draws no frame: the export is then the
+    /// map alone, byte for byte what it was before Ruling LA. The step is the
+    /// export's own (`bake_steps`' `sx`; `sy` differs from it only by the
+    /// rounding of `bake_dims`), so the margin is the frame's width in cells at
+    /// the export's resolution.
+    pub fn for_export(a: &TerrainAppearance, gw: usize, gh: usize, w: usize, h: usize, space: ColorSpace) -> Option<Self> {
+        if w == 0 || h == 0 || gw == 0 || gh == 0 {
+            return None;
+        }
+        let step = bake_steps(gw, gh, w, h).0;
+        let margin = plate_margin_px(a, gw, gh, step);
+        (margin > 0).then(|| PlateFrame { a: a.clone(), gw, w, h, margin, step, space })
+    }
+
+    /// The margin, in pixels, on each side.
+    pub fn margin(&self) -> usize {
+        self.margin
+    }
+
+    /// The whole picture's size: the map plus the margin on each side.
+    pub fn size(&self) -> (usize, usize) {
+        (self.w + 2 * self.margin, self.h + 2 * self.margin)
+    }
+
+    fn rect(&self, x0: usize, y0: usize, w: usize, h: usize) -> Vec<u8> {
+        let (pw, ph) = self.size();
+        plate_frame_rect(&self.a, self.gw, pw, ph, self.margin, self.step, (x0, y0, w, h), self.space)
+    }
+
+    /// Map rows `y0 ..` (`band`, whole `w`-pixel rows) widened with the
+    /// frame's left and right margins. A band that is not whole rows is
+    /// returned unchanged, so the writer's own whole-row check refuses it.
+    pub fn pad_rows(&self, band: &[u8], y0: usize) -> Vec<u8> {
+        let row = self.w * 3;
+        if row == 0 || !band.len().is_multiple_of(row) {
+            return band.to_vec();
+        }
+        let rows = band.len() / row;
+        let m = self.margin;
+        let left = self.rect(0, m + y0, m, rows);
+        let right = self.rect(m + self.w, m + y0, m, rows);
+        let mut out = Vec::with_capacity(rows * (row + 6 * m));
+        for r in 0..rows {
+            out.extend_from_slice(&left[r * m * 3..(r + 1) * m * 3]);
+            out.extend_from_slice(&band[r * row..(r + 1) * row]);
+            out.extend_from_slice(&right[r * m * 3..(r + 1) * m * 3]);
+        }
+        out
+    }
+
+    /// The padded stream for a writer: the top margin, each map band widened
+    /// ([`Self::pad_rows`], rows counted as they pass), then the bottom margin.
+    pub fn wrap<I: IntoIterator<Item = Vec<u8>>>(self, bands: I) -> impl Iterator<Item = Vec<u8>> {
+        let (pw, _) = self.size();
+        let top = self.rect(0, 0, pw, self.margin);
+        let tail = self.clone();
+        let mut y = 0usize;
+        std::iter::once(top)
+            .chain(bands.into_iter().map(move |b| {
+                let out = self.pad_rows(&b, y);
+                y += b.len() / (self.w * 3).max(1);
+                out
+            }))
+            .chain(std::iter::once_with(move || tail.rect(0, tail.margin + tail.h, pw, tail.margin)))
+    }
+
+    /// A whole finished `w x h` map raster, padded: the top margin, the map's
+    /// rows widened, the bottom margin -- [`Self::wrap`]'s order over one band.
+    pub fn pad_image(&self, map: &[u8]) -> Vec<u8> {
+        let (pw, ph) = self.size();
+        let mut out = Vec::with_capacity(pw * ph * 3);
+        out.extend_from_slice(&self.rect(0, 0, pw, self.margin));
+        out.extend_from_slice(&self.pad_rows(map, 0));
+        out.extend_from_slice(&self.rect(0, self.margin + self.h, pw, self.margin));
+        out
+    }
+}
+
 // Called from `lib.rs` and the A/B harness; the golden test target compiles
-// this file standalone and never calls it — same situation as `border_cover`.
+// this file standalone and never calls it — same situation as `plate_frame_rect`.
 /// Local contrast (`TERRAIN_APPEARANCE_RESEARCH.md` §18), applied in place
 /// to a finished tightly-packed `RGB8` raster.
 ///
@@ -9586,9 +9690,8 @@ fn apply_border(a: &TerrainAppearance, c: Rgb, tone: Rgb, x: f64, y: f64, gw: us
 ///   own 2048²), not a 3×3 kernel, so this acts on material-sized regions
 ///   rather than on pixel edges.
 ///
-/// It also fades out under the plate frame via `border_cover`, so the bare
-/// margin's paper grain is never amplified — the same rule milestone 4's
-/// own follow-up established for every overlay that draws over the raster.
+/// Every pixel it sees is map: the plate frame lies outside the raster since
+/// Ruling LA (a), so there is no margin left to fade it under.
 #[allow(dead_code)]
 pub fn apply_local_contrast(a: &TerrainAppearance, rgb: &mut [u8], gw: usize, gh: usize, world: bool) {
     apply_local_contrast_rows(a, rgb, gw, gh, 0, gh, world);
@@ -9606,11 +9709,10 @@ fn local_contrast_radius(a: &TerrainAppearance, gw: usize, gh: usize) -> i64 {
 /// `y0 .. y0 + rows` of a `gw × gh` raster (`EXPORT_SCOPE.md` §4, milestone
 /// E1). The whole-raster call is exactly `y0 = 0, rows = gh`.
 ///
-/// Two things are keyed to the **full** raster and never to the band, and
-/// both are §4.2's named traps: the radius (a band deriving its own would
-/// boost differently band by band, and every seam would show as a step) and
-/// the plate-frame fade (`border_cover` gets the image-space row and the full
-/// height, or a neatline is drawn across every band boundary).
+/// The radius is keyed to the **full** raster and never to the band, §4.2's
+/// named trap: a band deriving its own would boost differently band by band,
+/// and every seam would show as a step. (The plate-frame fade, the second trap
+/// this named, went with the frame's move outside the map, Ruling LA (a).)
 ///
 /// The blur itself runs over the band alone, clamping at the band's edges.
 /// That equals the whole-raster blur on every row at least `radius` rows from
@@ -9635,32 +9737,24 @@ pub struct LocalContrast<'a> {
     fine: Vec<f32>,
     blurred: Vec<f32>,
     inv_knee2: f64,
-    gw: usize,
-    gh: usize,
-    y0: usize,
 }
 
 impl LocalContrast<'_> {
-    /// The additive correction for pixel `i` of the measured rows, faded out
-    /// under the plate frame. `0.0` for an untouched pixel.
+    /// The additive correction for pixel `i` of the measured rows. `0.0` for
+    /// an untouched pixel.
     pub fn delta(&self, i: usize) -> f64 {
-        let a = self.a;
         let d = self.fine[i] as f64 - self.blurred[i] as f64;
-        let mut delta = a.local_contrast * d * (-(d * d) * self.inv_knee2).exp();
-        if delta == 0.0 {
-            return 0.0;
-        }
-        let cover = border_cover(a, i % self.gw, self.y0 + i / self.gw, self.gw, self.gh);
-        if cover > 0.0 {
-            delta *= 1.0 - cover;
-        }
-        delta
+        self.a.local_contrast * d * (-(d * d) * self.inv_knee2).exp()
     }
 }
 
 /// [`apply_local_contrast_rows`]'s measurement, without applying it.
+///
+/// `_y0` (the band's first row) is unread since Ruling LA (a): it placed the
+/// plate frame's fade, and the frame no longer lies over any row. Kept so the
+/// band callers' signature stays one shape.
 #[allow(dead_code)]
-pub fn local_contrast_rows<'a>(a: &'a TerrainAppearance, rgb: &[u8], gw: usize, gh: usize, y0: usize, rows: usize, world: bool) -> Option<LocalContrast<'a>> {
+pub fn local_contrast_rows<'a>(a: &'a TerrainAppearance, rgb: &[u8], gw: usize, gh: usize, _y0: usize, rows: usize, world: bool) -> Option<LocalContrast<'a>> {
     if a.local_contrast <= 0.0 || gw == 0 || gh == 0 || rows == 0 {
         return None;
     }
@@ -9720,7 +9814,7 @@ pub fn local_contrast_rows<'a>(a: &'a TerrainAppearance, rgb: &[u8], gw: usize, 
     let (fine, blurred) = rayon::join(|| blur_once(&luma, gw, rows, r_inner, world), || blur_once(&luma, gw, rows, rad, world));
 
     let knee = a.local_contrast_knee.max(1e-3);
-    Some(LocalContrast { a, fine, blurred, inv_knee2: 1.0 / (knee * knee), gw, gh, y0 })
+    Some(LocalContrast { a, fine, blurred, inv_knee2: 1.0 / (knee * knee) })
 }
 
 /// The whole finishing chain — local contrast, the colour grade, the output
@@ -10811,13 +10905,12 @@ pub fn cell_color_river(ctx: &RenderCtx, x: usize, y: usize, river: Option<[f32;
     // Milestone 4: the sheet. Applied *here*, after both branches, rather
     // than inside `land_color` — the ocean has to sit on the same paper as
     // the land or the map reads as terrain-art pasted onto a parchment
-    // background. `paper_tone` returns `(1,1,1)` and `apply_border` returns
-    // its input unchanged whenever their strengths are `0.0`, which is
-    // `js_reference()`'s state, so the pinned JS-parity path never enters
-    // any of this.
+    // background. `paper_tone` returns `(1,1,1)` whenever its strength is
+    // `0.0`, which is `js_reference()`'s state, so the pinned JS-parity path
+    // never enters any of this. No plate frame here: since Ruling LA (a) it is
+    // drawn outside the map ([`plate_frame_rect`]) and covers no cell.
     let tone = paper_tone(&ctx.appearance, x as f64, y as f64, ctx.gw);
     let (r, g, b) = apply_paper(&ctx.appearance, (r, g, b), tone);
-    let (r, g, b) = apply_border(&ctx.appearance, (r, g, b), tone, x as f64, y as f64, ctx.gw, ctx.gh);
 
     (clamp01(r / 255.0), clamp01(g / 255.0), clamp01(b / 255.0))
 }
@@ -11046,9 +11139,8 @@ impl BakeFields {
     /// (`river_under_water.gdshader`).
     pub fn pixel_at(&self, ctx: &RenderCtx, gx: f64, gy: f64, step: (f64, f64), river: Option<[f32; 4]>) -> (f64, f64, f64) {
         let (gw, gh) = (ctx.gw, ctx.gh);
-        // Clamped once, up front, so every helper below — and
-        // `border_cover_f`, whose doc comment relies on it — sees a
-        // coordinate that is on the plate. The reference clamps inside
+        // Clamped once, up front, so every helper below sees a coordinate
+        // that is on the map. The reference clamps inside
         // `sampleArr` on every call instead; this is the same value at one
         // test per pixel rather than one per field read.
         let gx = gx.clamp(0.0, (gw - 1) as f64);
@@ -11104,9 +11196,10 @@ impl BakeFields {
             }
         };
 
+        // No plate frame on a map pixel (Ruling LA (a)): an export's frame is
+        // the margin [`PlateFrame`] adds around the map.
         let tone = paper_tone(&ctx.appearance, gx, gy, gw);
         let (r, g, b) = apply_paper(&ctx.appearance, (r, g, b), tone);
-        let (r, g, b) = apply_border(&ctx.appearance, (r, g, b), tone, gx, gy, gw, gh);
 
         (clamp01(r / 255.0), clamp01(g / 255.0), clamp01(b / 255.0))
     }
@@ -11882,7 +11975,7 @@ pub fn bake_rect(ctx: &RenderCtx, bf: &BakeFields, save_flag: Option<&[u8]>, out
             // get composited over a water pixel's finished colour with no
             // way to tell. Checked at the same nearest cell `t` itself reads.
             let t = if (ctx.water_height()[ci] as f64) < ctx.sea_level { 0.0 } else { ink.map_or(0.0, |m| save_flag_at(m, ci)) as f64 };
-            let (r, g, b) = if t > 1.0 / 255.0 { channel_tint(&ctx.appearance, (r, g, b), t, gx, gy, gw, gh) } else { (r, g, b) };
+            let (r, g, b) = if t > 1.0 / 255.0 { channel_tint((r, g, b), t) } else { (r, g, b) };
             let o = col * 3;
             out[o] = (r * 255.0) as u8;
             out[o + 1] = (g * 255.0) as u8;
@@ -12256,7 +12349,7 @@ pub fn bake_export_band(ctx: &RenderCtx, bf: &BakeFields, rivers: ExportRivers<'
 /// re-deriving `r` from an already-truncated byte shifts the blue channel by
 /// a level for half of all inputs (`b*0.5 + 0.45` lands on a `.75` fraction,
 /// where `floor` stops commuting with the halving). The order is the screen
-/// loop's order exactly — after `apply_border`, before
+/// loop's order exactly — after `apply_paper`, before
 /// [`apply_local_contrast`].
 ///
 /// # `t` is the ink, and it is not a flag
@@ -12286,15 +12379,10 @@ pub fn bake_export_band(ctx: &RenderCtx, bf: &BakeFields, rivers: ExportRivers<'
 /// Interpolating would soften the stamp's own edge a second time, more at 8K
 /// than at 2K — and `the_river_tint_keeps_its_world_width_at_every_resolution`
 /// is what would notice.
-fn channel_tint(a: &TerrainAppearance, c: (f64, f64, f64), t: f64, gx: f64, gy: f64, gw: usize, gh: usize) -> (f64, f64, f64) {
-    let cover = border_cover_f(a, gx, gy, gw, gh);
-    if cover >= 1.0 {
-        return c;
-    }
+fn channel_tint(c: (f64, f64, f64), t: f64) -> (f64, f64, f64) {
     let (r, g, b) = c;
     let (fr, fg, fb) = (r * 0.5, (g * 0.5 + 0.3).min(1.0), (b * 0.5 + 0.45).min(1.0));
-    let (tr, tg, tb) = (r + (fr - r) * t, g + (fg - g) * t, b + (fb - b) * t);
-    (tr + (r - tr) * cover, tg + (g - tg) * cover, tb + (b - tb) * cover)
+    (r + (fr - r) * t, g + (fg - g) * t, b + (fb - b) * t)
 }
 
 // ===========================================================================
@@ -14839,9 +14927,9 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
             // Ruling CI's `sea_shelf`, which shares it) is on; the flag keeps
             // the shelf from switching waves on.
             let (cr, cg, cb) = if hw < sl && a.npr.waves && !ctx.coast_d.is_empty() { apply_waves(a, (cr, cg, cb), sample_arr(&ctx.coast_d, wx, wy, gw, gh), gw) } else { (cr, cg, cb) };
+            // No plate frame on a tile: it lies outside the map (Ruling LA (a)).
             let tone = paper_tone(a, wx, wy, gw);
             let (cr, cg, cb) = apply_paper(a, (cr, cg, cb), tone);
-            let (cr, cg, cb) = apply_border(a, (cr, cg, cb), tone, wx, wy, gw, gh);
             // The river ink, `build_color_texture`'s own three lines through
             // the shared `channel_tint`, nearest cell exactly as `bake_rect`
             // takes it and for the same reason (a river keeps its world width
@@ -14876,7 +14964,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
             // instead of the intended blue-green brightening. Scale down,
             // tint, scale back -- `bake_rect`'s own round trip, not a new one.
             let (cr, cg, cb) = if ink_t > 1.0 / 255.0 {
-                let (tr, tg, tb) = channel_tint(a, (cr / 255.0, cg / 255.0, cb / 255.0), ink_t, wx, wy, gw, gh);
+                let (tr, tg, tb) = channel_tint((cr / 255.0, cg / 255.0, cb / 255.0), ink_t);
                 (tr * 255.0, tg * 255.0, tb * 255.0)
             } else {
                 (cr, cg, cb)
@@ -14914,10 +15002,6 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
         let dd = sample_arr(&tf.contrast_d, wx, wy, gw, gh);
         let mut delta = a.local_contrast * dd * (-(dd * dd) * inv_knee2).exp();
         if delta != 0.0 {
-            let cover = border_cover_f(a, wx, wy, gw, gh);
-            if cover > 0.0 {
-                delta *= 1.0 - cover;
-            }
             // F23 (2026-11-22): the detail band is the ground's (`contrast_d` is built from the terrain alone), so a
             // river pixel takes it by one minus the river's coverage, as the plate frame does above; land pixels
             // only, because the layer also covers the water at a river mouth and the sea keeps its contrast.

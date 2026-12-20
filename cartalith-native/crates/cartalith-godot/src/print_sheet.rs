@@ -87,8 +87,12 @@ pub struct Sheet<'a> {
     pub title: &'a str,
     /// The second line (date, seed): passed in, never invented here.
     pub subtitle: &'a str,
-    /// The world's width in km across the whole picture (`map_width_km`).
+    /// The world's width in km across the picture's **map** (`map_width_km`).
     pub map_width_km: f64,
+    /// Ruling LA (a): the plate frame's margin, in picture pixels, on each side
+    /// of the map (the export's `margin_px`); `0` for a picture with no frame.
+    /// The scale is measured across the map alone, never across the frame.
+    pub frame_px: u32,
     /// A whole-planet map: the scale holds along the equator only, and the sheet says so.
     pub world: bool,
     /// The legend's heading and rows `(r, g, b, label)`; empty draws no legend.
@@ -104,7 +108,7 @@ pub struct SheetOut {
     pub image_px: (u32, u32),
     /// The picture's drawn size on paper, mm.
     pub map_mm: (f64, f64),
-    /// `1 : scale_denominator` across the picture's width.
+    /// `1 : scale_denominator` across the map's width (the picture's less any frame).
     pub scale_denominator: f64,
     /// The scale bar's length in km (a 1-2-5 number).
     pub bar_km: f64,
@@ -273,9 +277,15 @@ pub fn build(jpeg: &[u8], sheet: &Sheet) -> Result<SheetOut, String> {
     let (pw, ph) = sheet.page_mm;
     let Layout { mx, my, mw, mh, base, band_h, rows } = layout(sheet.page_mm, (iw, ih), sheet.legend.len())?;
 
-    // Scale: the picture's width is the world's width.
-    let mm_per_km = mw / sheet.map_width_km;
-    let denom = sheet.map_width_km * 1.0e6 / mw;
+    // Scale: the map's width is the world's width. Since Ruling LA (a) the
+    // picture may carry the plate frame around the map, so the map's drawn
+    // width is the picture's less the frame's two margins.
+    if 2 * sheet.frame_px as u64 >= iw as u64 {
+        return Err(format!("a {} px frame leaves no map in a {iw} px picture", sheet.frame_px));
+    }
+    let map_w = mw * (iw - 2 * sheet.frame_px) as f64 / iw as f64;
+    let mm_per_km = map_w / sheet.map_width_km;
+    let denom = sheet.map_width_km * 1.0e6 / map_w;
     let bar_km = nice_floor(BAR_MAX_MM / mm_per_km);
     let bar_mm = bar_km * mm_per_km;
 
@@ -408,6 +418,7 @@ mod tests {
             title: "Eldmark Reach",
             subtitle: "2026-12-08 · seed 12345",
             map_width_km: 4000.0,
+            frame_px: 0,
             world: false,
             legend_title: "Biomes",
             legend,
@@ -521,6 +532,22 @@ mod tests {
         // A tall picture on the same page is height-limited: narrower, so a larger denominator.
         let tall = build(&jpeg(200, 400), &sheet(page_mm("a4", true).unwrap(), &lg)).unwrap();
         assert!(tall.map_mm.0 < 277.0 && tall.scale_denominator > out.scale_denominator);
+    }
+
+    /// Protects Ruling LA (a)'s frame on a sheet: the scale is the map's, not the
+    /// picture's. A 440 x 220 picture whose map is 400 px with a 20 px frame each
+    /// side draws 277 mm wide, so the map is 277 * 400 / 440 = 251.818 mm and the
+    /// scale 1 : 4e9 / 251.818 = 1 : 15 884 476.6. A frame that leaves no map is refused.
+    #[test]
+    fn the_scale_is_measured_across_the_map_not_the_frame() {
+        let lg = legend();
+        let mut s = sheet(page_mm("a4", true).unwrap(), &lg);
+        s.frame_px = 20;
+        let out = build(&jpeg(440, 220), &s).unwrap();
+        assert!((out.map_mm.0 - 277.0).abs() < 1e-9, "{:?}", out.map_mm);
+        assert!((out.scale_denominator - 15_884_476.6).abs() < 1.0, "{}", out.scale_denominator);
+        s.frame_px = 220;
+        assert!(build(&jpeg(440, 220), &s).is_err(), "a frame as wide as the picture leaves no map");
     }
 
     /// Protects: the print sheet's symbol rule, against hand arithmetic: an 8 192 x 4 096 map with 13 legend rows on A3
