@@ -191,32 +191,169 @@ pub struct Chronos {
     pub blocks: usize,
 }
 
-/// Every ` ```chronos ` block in `text`. An unclosed fence runs to the end
-/// of the document, as CommonMark (and so Obsidian) reads one.
+/// One opened code fence, as CommonMark and Obsidian read it
+/// (`obsidian.md/help/syntax`, read 2026-12-20: "three or more backticks or
+/// three or more tildes", "the outer code block must use more fence
+/// characters ... than any inner code block", "You can also mix backticks
+/// and tildes"). **The one fence reader of this crate's Chronos path**:
+/// [`parse`], [`append_line`] and `timelines::detect_forms` all open and
+/// close fences through it, because three hand-written copies had drifted
+/// (a 4-backtick block re-wrapped in three, an unclosed block found by one
+/// reader and not the other; verifier 2026-12-20,
+/// `evidence/chronos-vault-check-2026-12-20/README.md`).
+///
+/// It never judges the *content* of a fence, only where it starts and ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Fence {
+    /// `b'`'` or `b'~'`; only the same character closes it (a ``` line inside
+    /// a `~~~` block is content, and the reverse).
+    ch: u8,
+    /// The opener's run length; a closer needs at least this many.
+    len: usize,
+    /// How many `>` quote markers the opener sat behind (a callout or a
+    /// quote). 0 for a plain fence. Content lines are read with that many
+    /// markers removed, and a line with fewer ends the container, and with
+    /// it the fence (CommonMark: a fence cannot outlive its block quote).
+    depth: usize,
+    /// Whether the info string's first word is exactly `chronos`.
+    pub(crate) chronos: bool,
+}
+
+/// What one line is, relative to an open [`Fence`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Step<'a> {
+    /// A content line, quote markers removed and trimmed.
+    Content(&'a str),
+    /// The closing fence.
+    Close,
+    /// The line is outside the fence's block quote: the fence ended without a
+    /// closer, and this line must be read again as an ordinary line.
+    Left,
+}
+
+/// `s` without a leading U+FEFF. A byte-order mark is not content: Obsidian
+/// and every editor that writes one show the note without it, and
+/// `str::trim` does not remove it, so a note that begins with one
+/// (a first-line fence, a front-matter `---`) was invisible to its readers.
+pub(crate) fn strip_bom(s: &str) -> &str {
+    s.strip_prefix('\u{feff}').unwrap_or(s)
+}
+
+/// Removes up to `max` leading `>` quote markers (each with the space after
+/// it) from `line`, then trims. Returns how many it removed.
+fn unquote(line: &str, max: usize) -> (usize, &str) {
+    let mut s = line.trim();
+    let mut depth = 0;
+    while depth < max {
+        match s.strip_prefix('>') {
+            Some(rest) => {
+                s = rest.trim_start();
+                depth += 1;
+            }
+            None => break,
+        }
+    }
+    (depth, s)
+}
+
+impl Fence {
+    /// The fence `raw` opens, or `None` if it opens none. Three or more
+    /// backticks or tildes, behind any number of quote markers. A backtick
+    /// fence's info string may not contain a backtick (CommonMark), so
+    /// `` ```code``` `` written on one line is inline code and opens nothing.
+    /// `chronos` is true when the info string's *first word* is exactly
+    /// `chronos`, so ` ```chronos title=x ` is a Chronos block and
+    /// `Chronos` is not (see the module doc for what was and was not checked).
+    pub(crate) fn open(raw: &str) -> Option<Fence> {
+        let (depth, body) = unquote(raw, usize::MAX);
+        let ch = *body.as_bytes().first()?;
+        if ch != b'`' && ch != b'~' {
+            return None;
+        }
+        let len = body.bytes().take_while(|&b| b == ch).count();
+        let info = body[len..].trim();
+        if len < 3 || (ch == b'`' && info.contains('`')) {
+            return None;
+        }
+        Some(Fence { ch, len, depth, chronos: info.split_whitespace().next() == Some("chronos") })
+    }
+
+    /// What `raw` is inside this fence. A closer is a run of the opener's own
+    /// character, at least as long, and nothing else on the line.
+    pub(crate) fn step<'a>(&self, raw: &'a str) -> Step<'a> {
+        let (depth, body) = unquote(raw, self.depth);
+        if depth < self.depth {
+            return Step::Left;
+        }
+        if body.len() >= self.len && body.bytes().all(|b| b == self.ch) {
+            return Step::Close;
+        }
+        Step::Content(body)
+    }
+
+    /// Whether the fence was opened inside a block quote.
+    pub(crate) fn quoted(&self) -> bool {
+        self.depth > 0
+    }
+}
+
+/// Reads one trimmed body line of a chronos block into `out`: a blank line,
+/// a `>` view flag or a `#` comment is valid and not an event; an item line
+/// is an event; anything else is listed in `skipped`, never dropped. Shared
+/// by [`parse`] and `timelines::detect_forms` so the two cannot disagree
+/// about a line.
+pub(crate) fn read_body_line(out: &mut Chronos, line: &str) {
+    if line.is_empty() || line.starts_with('>') || line.starts_with('#') {
+        // blank, a view flag, or a comment: valid, and not an event
+    } else if let Some(ev) = parse_line(line) {
+        out.events.push(ev);
+    } else {
+        out.skipped.push(line.to_string());
+    }
+}
+
+/// Every ` ```chronos ` block in `text`: the shapes Obsidian draws as one.
+///
+/// * **Fences** are CommonMark's ([`Fence`]): three or more backticks or
+///   tildes, a closer of the same character at least as long, so a longer
+///   outer fence holds a shorter inner one. The Chronos plugin registers a
+///   code-block processor for `chronos` (`registerMarkdownCodeBlockProcessor`,
+///   `clairefro/obsidian-plugin-chronos` `main.ts`, read 2026-12-20) and does
+///   no fence parsing of its own, so whatever Obsidian reads as a code block
+///   whose language is `chronos` is drawn, tildes and callouts included.
+/// * **An unclosed fence runs to the end of the document** (to the end of its
+///   quote, when it opened inside one), as CommonMark -- and so Obsidian --
+///   reads one. Both readers of this crate do the same (the reader in
+///   `timelines::detect_forms` used to emit a block only at its closer).
+/// * **Other fences are tracked too**, so a ` ```chronos ` line inside a
+///   ` ````md ` example is the example's text, not a block.
+/// * A leading BOM is ignored ([`strip_bom`]).
+/// * **Not read, on purpose:** `Chronos` (capitalised) and any first word but
+///   exactly `chronos`. Whether Obsidian matches a processor's language
+///   case-insensitively was not established from any source that could be
+///   read, so the plugin's own spelling is the only one accepted.
 pub fn parse(text: &str) -> Chronos {
     let mut out = Chronos::default();
-    let mut inside: Option<usize> = None; // the opening fence's backtick count
-    for raw in text.lines() {
-        let line = raw.trim();
-        match inside {
-            None => {
-                let ticks = line.len() - line.trim_start_matches('`').len();
-                if ticks >= 3 && line[ticks..].trim() == "chronos" {
-                    inside = Some(ticks);
-                    out.blocks += 1;
+    let mut inside: Option<Fence> = None;
+    for raw in strip_bom(text).lines() {
+        if let Some(f) = inside {
+            match f.step(raw) {
+                Step::Content(line) => {
+                    if f.chronos {
+                        read_body_line(&mut out, line);
+                    }
+                    continue;
                 }
-            }
-            Some(ticks) => {
-                if line.len() >= ticks && line.bytes().all(|b| b == b'`') {
+                Step::Close => {
                     inside = None;
-                } else if line.is_empty() || line.starts_with('>') || line.starts_with('#') {
-                    // blank, a view flag, or a comment: valid, and not an event
-                } else if let Some(ev) = parse_line(line) {
-                    out.events.push(ev);
-                } else {
-                    out.skipped.push(line.to_string());
+                    continue;
                 }
+                Step::Left => inside = None,
             }
+        }
+        if let Some(f) = Fence::open(raw) {
+            out.blocks += f.chronos as usize;
+            inside = Some(f);
         }
     }
     out
@@ -393,7 +530,8 @@ pub fn to_line(e: &Event) -> Result<String, String> {
 /// write (`STORY_PLANNING_SCOPE.md` §3) and the event would be lost; a note
 /// whose machine block cannot be delimited is refused the same way
 /// [`crate::block::upsert`] refuses it. The fence is recognised exactly as
-/// [`parse`] recognises it, so the line lands where the reader looks.
+/// [`parse`] recognises it (the same [`Fence`]), so the line lands where the reader looks. A block inside a
+/// quote is never the target: a new block is appended after it instead.
 pub fn append_line(text: &str, line: &str) -> Result<String, crate::block::BlockError> {
     let machine: Vec<std::ops::Range<usize>> =
         crate::block::blocks(text)?.into_iter().map(|b| b.span).collect();
@@ -401,28 +539,34 @@ pub fn append_line(text: &str, line: &str) -> Result<String, crate::block::Block
     // (offset of the closing fence line, or None when unclosed) of the last
     // usable block; outer None = no usable block.
     let mut target: Option<Option<usize>> = None;
-    let mut open: Option<(usize, bool)> = None; // (ticks, usable)
+    let mut open: Option<(Fence, bool)> = None; // (fence, usable)
     let mut at = 0usize;
-    for raw in text.split_inclusive('\n') {
-        let l = raw.trim();
-        match open {
-            None => {
-                let ticks = l.len() - l.trim_start_matches('`').len();
-                if ticks >= 3 && l[ticks..].trim() == "chronos" {
-                    let usable = !machine.iter().any(|m| m.contains(&at));
-                    open = Some((ticks, usable));
-                    if usable {
-                        target = Some(None);
-                    }
-                }
-            }
-            Some((ticks, usable)) => {
-                if l.len() >= ticks && l.bytes().all(|b| b == b'`') {
+    for (n, raw) in text.split_inclusive('\n').enumerate() {
+        let l = if n == 0 { strip_bom(raw) } else { raw };
+        let mut line_done = false;
+        if let Some((f, usable)) = open {
+            match f.step(l) {
+                Step::Content(_) => line_done = true,
+                Step::Close => {
                     if usable {
                         target = Some(Some(at));
                     }
                     open = None;
+                    line_done = true;
                 }
+                Step::Left => open = None,
+            }
+        }
+        if !line_done {
+            if let Some(f) = Fence::open(l) {
+                // A block inside a quote is read but never written to: the
+                // line would need the quote's `>` prefix, and a plain block
+                // appended after the quote is read just the same.
+                let usable = f.chronos && !f.quoted() && !machine.iter().any(|m| m.contains(&at));
+                if usable {
+                    target = Some(None);
+                }
+                open = Some((f, usable));
             }
         }
         at += raw.len();
@@ -836,5 +980,104 @@ mod tests {
         assert!(out.ends_with("Prose.\n\n```chronos\n- [2] Mine\n```\n"), "{out}");
         // An unterminated machine block is refused, not guessed around.
         assert!(append_line(&format!("{BEGIN_PREFIX} -->\n```chronos\n```\n"), "- [2] Mine").is_err());
+    }
+
+    /// The owner's real block shape, synthetic (the vault was not opened): a plain three-backtick fence at
+    /// column 0, LF, 16 `-` events (one dated `YYYY-MM`), 4 `@` periods, 1 `=` marker, 2 `>` flags -- 21 items.
+    fn owner_shaped_note() -> String {
+        let mut b = String::from("> DEFAULTVIEW: timeline\n> ORDERBY: time\n");
+        for i in 0..16 {
+            let date = if i == 3 { "3100-04".to_string() } else { format!("{}", 3000 + i * 50) };
+            b += &format!("- [{date}] Event {i} | note\n");
+        }
+        for i in 0..4 {
+            b += &format!("@ [{}~{}] Period {i}\n", 3000 + i * 300, 3200 + i * 300);
+        }
+        b += "= [3500] Marker\n";
+        format!("# Timeline Summary\n\nProse.\n\n```chronos\n{b}```\n\nMore prose.\n")
+    }
+
+    /// Protects: the owner's real block shape still reads exactly 21 items with nothing skipped, in
+    /// one block, after the fence reader was rewritten (the plain case must not move).
+    #[test]
+    fn the_owner_shaped_block_still_reads_21() {
+        let c = parse(&owner_shaped_note());
+        assert_eq!((c.blocks, c.events.len(), c.skipped.len()), (1, 21, 0));
+    }
+
+    /// Protects: a longer outer fence holds a shorter inner one (the verifier's `four_ticks.md`, which read
+    /// 1 of 2 events through `detect_forms`): both events read, the inner ``` line is a listed skipped line,
+    /// and the closer needs the opener's length (a ``` line does not end a ```` block).
+    #[test]
+    fn a_four_backtick_fence_holds_an_inner_three_backtick_line() {
+        let c = parse("````chronos\n- [1] A\n```\n- [2] B\n````\n- [3] outside\n");
+        let names: Vec<&str> = c.events.iter().map(|e| e.name.as_str()).collect();
+        assert_eq!((c.blocks, names, c.skipped), (1, vec!["A", "B"], vec!["```".to_string()]));
+    }
+
+    /// Protects: tilde fences are Chronos blocks (Obsidian: "three or more backticks or three or more
+    /// tildes"), a closer must be the opener's own character, so ``` is content in `~~~`, and ~~~ is
+    /// content in a backtick fence.
+    #[test]
+    fn a_tilde_fence_is_read_and_only_its_own_character_closes_it() {
+        let c = parse("~~~chronos\n- [1] A\n```\n- [2] B\n~~\n- [3] C\n~~~\n- [4] outside\n");
+        let names: Vec<&str> = c.events.iter().map(|e| e.name.as_str()).collect();
+        assert_eq!((c.blocks, names), (1, vec!["A", "B", "C"]));
+        let c = parse("```chronos\n- [1] A\n~~~\n- [2] B\n```\n");
+        assert_eq!(c.events.len(), 2);
+    }
+
+    /// Protects: a note that begins with a BOM and a fence on its first line is read (U+FEFF is not
+    /// content and `trim` does not remove it).
+    #[test]
+    fn a_bom_before_a_first_line_fence_is_ignored() {
+        assert_eq!(parse("\u{feff}```chronos\n- [1] A\n```\n").events.len(), 1);
+    }
+
+    /// Protects: the info string. The first word decides (` ```chronos title=x ` is a block); `Chronos`
+    /// and `chronosx` are not; a backtick fence whose info string holds a backtick is inline code, not a
+    /// fence.
+    #[test]
+    fn the_first_word_of_the_info_string_must_be_exactly_chronos() {
+        assert_eq!(parse("```chronos title=x\n- [1] A\n```\n").events.len(), 1);
+        assert_eq!(parse("```Chronos\n- [1] A\n```\n").blocks, 0);
+        assert_eq!(parse("```chronosx\n- [1] A\n```\n").blocks, 0);
+        assert_eq!(parse("```chronos x`y\n- [1] A\n").blocks, 0);
+    }
+
+    /// Protects: a block in a callout or quote is read, with the quote markers removed (so a flag written
+    /// `> > ORDERBY` is a flag, not a skipped line), and it ends at the first line outside the quote even
+    /// with no closer; text after it is not read.
+    #[test]
+    fn a_block_inside_a_callout_is_read_and_ends_with_the_quote() {
+        let c = parse("> [!note] History\n> ```chronos\n> > ORDERBY: time\n> - [1] A\n> @ [2~3] B\n> ```\n- [9] out\n");
+        assert_eq!((c.blocks, c.events.len(), c.skipped.len()), (1, 2, 0));
+        let c = parse("> ```chronos\n> - [1] A\n\n- [2] not in the quote\n");
+        assert_eq!((c.blocks, c.events.len()), (1, 1));
+    }
+
+    /// Protects: an unclosed fence runs to the end (also behind trailing prose), and every other fence is
+    /// tracked: a ```chronos line inside a ````md example is the example's text, not a block.
+    #[test]
+    fn other_fences_swallow_a_chronos_line_and_an_unclosed_one_runs_on() {
+        let c = parse("````md\n```chronos\n- [1] A\n```\n````\n");
+        assert_eq!((c.blocks, c.events.len()), (0, 0));
+        let c = parse("```chronos\n- [1] A\nnot an item\n- [2] B\n");
+        assert_eq!((c.events.len(), c.skipped.len()), (2, 1));
+    }
+
+    /// Protects: `append_line` finds the same blocks as `parse`: it lands inside a tilde block, behind a
+    /// BOM, and never inside a quoted block (a new plain block follows instead, which `parse` reads); a
+    /// ```chronos line inside a ````md example is not a target.
+    #[test]
+    fn append_line_follows_the_same_fences() {
+        assert_eq!(append_line("~~~chronos\n- [1] A\n~~~\n", "- [2] B").unwrap(), "~~~chronos\n- [1] A\n- [2] B\n~~~\n");
+        assert_eq!(append_line("\u{feff}```chronos\n- [1] A\n```\n", "- [2] B").unwrap(), "\u{feff}```chronos\n- [1] A\n- [2] B\n```\n");
+        let q = "> ```chronos\n> - [1] A\n> ```\n";
+        let out = append_line(q, "- [2] B").unwrap();
+        assert_eq!(out, format!("{q}\n```chronos\n- [2] B\n```\n"));
+        assert_eq!(parse(&out).events.len(), 2);
+        let md = "````md\n```chronos\n- [1] A\n```\n````\n";
+        assert!(append_line(md, "- [2] B").unwrap().ends_with("````\n\n```chronos\n- [2] B\n```\n"));
     }
 }

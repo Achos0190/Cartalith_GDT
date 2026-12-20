@@ -531,3 +531,97 @@ fn a_world_link_shows_live_and_only_as_the_worlds() {
     assert!(s.contains(r#""entity_kind":"world""#) && !s.contains("entity_id"), "{s}");
     assert_eq!(serde_json::from_str::<TimelineDecision>(&s).unwrap(), world_chron);
 }
+
+
+// ---- the two Chronos readers agree (verifier 2026-12-20, `chronos-vault-check-2026-12-20/README.md` section 4) ----
+
+/// The one question each shape below asks: do `detect_forms` (the scan) and `chronos::parse` (the strip, the
+/// import) find the same blocks and read the same events? Returns the F1 candidates so a test can add its own
+/// literal on top -- the agreement alone would also hold if both were wrong.
+fn readers_agree(t: &str) -> Vec<Candidate> {
+    let found = of(t, Form::Chronos);
+    let parsed = chronos::parse(t);
+    assert_eq!(found.len(), parsed.blocks, "block count differs for {t:?}");
+    let all: Vec<Event> = found.iter().flat_map(|c| c.events.clone()).collect();
+    assert_eq!(all, parsed.events, "events differ for {t:?}");
+    let skipped: Vec<String> = found.iter().flat_map(|c| c.skipped.clone()).collect();
+    assert_eq!(skipped, parsed.skipped, "skipped lines differ for {t:?}");
+    found
+}
+
+/// Protects: the verifier's `four_ticks.md`: a 4-backtick block with an inner ``` line read 1 event of 2
+/// through the scan (it re-wrapped the body in three backticks). Both readers now read 2, and the hash is of
+/// the block's own text, unchanged by the fix.
+#[test]
+fn the_scan_reads_a_four_backtick_block_whole() {
+    let t = "````chronos\n- [1] A\n```\n- [2] B\n````\n";
+    let c = readers_agree(t);
+    assert_eq!(c[0].events.len(), 2);
+    assert_eq!(c[0].block_hash, content_hash("- [1] A\n```\n- [2] B"));
+}
+
+/// Protects: an unclosed block is a candidate that runs to the end, as `chronos::parse` reads it (the scan
+/// used to emit only at a closer and find nothing), with its heading and hash; a closed block before it is
+/// unaffected; and the unclosed block still swallows the year list below it (the other forms never read inside
+/// a fence).
+#[test]
+fn the_scan_reads_an_unclosed_block_to_the_end_of_the_note() {
+    let t = "## Reign\n```chronos\n- [1] A\n- [2] B\n- 1200: not a year list\n";
+    let c = readers_agree(t);
+    assert_eq!((c.len(), c[0].events.len(), c[0].heading.as_deref()), (1, 2, Some("Reign")));
+    assert_eq!(c[0].block_hash, content_hash("- [1] A\n- [2] B\n- 1200: not a year list"));
+    let two = "```chronos\n- [1] A\n```\ntext\n```chronos\n- [2] B";
+    assert_eq!(readers_agree(two).iter().map(|c| c.ordinal).collect::<Vec<_>>(), vec![0, 1]);
+}
+
+/// Protects: a BOM before a first-line fence (the scan did not find it), and before a front-matter `---`
+/// (the BOM hid the front matter's opener from its reader too).
+#[test]
+fn the_scan_ignores_a_bom() {
+    assert_eq!(readers_agree("\u{feff}```chronos\n- [1] A\n```\n").len(), 1);
+    assert_eq!(of("\u{feff}---\nfounded: 1190\n---\n", Form::Frontmatter).len(), 1);
+}
+
+/// Protects: tilde fences, the info string, the callout and the capital letter, each as the two readers
+/// must agree on it: `~~~chronos`, ` ```chronos title=x ` and a block in a `>` callout are found; `Chronos`
+/// is not (not established as drawn by Obsidian); a ~~~ line inside a backtick block is its content; a callout
+/// block ends where the quote does, and an unclosed one ends there too.
+#[test]
+fn the_scan_and_the_strip_agree_on_tildes_info_strings_callouts_and_capitals() {
+    assert_eq!(readers_agree("~~~chronos\n- [1] A\n```\n- [2] B\n~~~\n")[0].events.len(), 2);
+    assert_eq!(readers_agree("```chronos title=x\n- [1] A\n```\n").len(), 1);
+    assert_eq!(readers_agree("```Chronos\n- [1] A\n```\n").len(), 0);
+    assert_eq!(readers_agree("```chronos\n- [1] A\n~~~\n- [2] B\n```\n")[0].events.len(), 2);
+    let callout = "> [!note]\n> ```chronos\n> > ORDERBY: time\n> - [1] A\n> ```\n- [2] outside\n";
+    let c = readers_agree(callout);
+    assert_eq!((c.len(), c[0].events.len(), c[0].skipped.len()), (1, 1, 0));
+    let c = readers_agree("> ```chronos\n> - [1] A\n\n- [2] outside the quote\n");
+    assert_eq!((c.len(), c[0].events.len()), (1, 1));
+}
+
+/// Protects: a ```chronos line inside a longer ````md example is not a block for either reader, and a year
+/// list in a `~~~` code fence is not read as a year list (the scan only knew backtick fences).
+#[test]
+fn another_fence_swallows_a_chronos_line_for_both_readers() {
+    assert!(readers_agree("````md\n```chronos\n- [1] A\n```\n````\n").is_empty());
+    assert!(detect("## Timeline\n~~~text\n- 1200: a\n- 1201: b\n~~~\n").is_empty());
+}
+
+/// Protects: the owner's real block shape (synthetic; the vault was not opened): a plain three-backtick fence,
+/// 16 `-` events (one `YYYY-MM`), 4 `@` periods, 1 `=` marker and two `>` flags read as exactly 21 through the
+/// scan, with nothing skipped, the same as through `parse`.
+#[test]
+fn the_owner_shaped_note_still_scans_as_21() {
+    let mut b = String::from("> DEFAULTVIEW: timeline\n> ORDERBY: time\n");
+    for i in 0..16 {
+        let date = if i == 3 { "3100-04".to_string() } else { format!("{}", 3000 + i * 50) };
+        b += &format!("- [{date}] Event {i} | note\n");
+    }
+    for i in 0..4 {
+        b += &format!("@ [{}~{}] Period {i}\n", 3000 + i * 300, 3200 + i * 300);
+    }
+    b += "= [3500] Marker\n";
+    let t = format!("# Timeline Summary\n\nProse.\n\n```chronos\n{b}```\n\nMore prose.\n");
+    let c = readers_agree(&t);
+    assert_eq!((c.len(), c[0].events.len(), c[0].skipped.len()), (1, 21, 0));
+}

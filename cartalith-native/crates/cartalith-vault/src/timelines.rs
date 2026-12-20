@@ -39,7 +39,7 @@
 //! ([`TimelineDecision`], in the link store) and the imported events
 //! ([`EventsDoc`]). The candidate list itself is recomputed, never saved.
 
-use crate::chronos::{self, Event, Kind, MonthDay};
+use crate::chronos::{self, Event, Fence, Kind, MonthDay, Step};
 use crate::provider::content_hash;
 use serde::{Deserialize, Serialize};
 
@@ -174,7 +174,13 @@ pub fn detect(text: &str) -> Vec<Candidate> {
 
 /// Every timeline of the given `forms` in `text`, F1 then F2 then F3 then F4
 /// within document order per form. Pure; reads nothing but `text`.
+///
+/// Fences are read by [`Fence`], the one fence reader the Chronos path shares with [`chronos::parse`]: so this and
+/// `parse` find the same blocks and read each block's body with the same lines. An **unclosed** chronos block is a
+/// candidate that runs to the end of the note (to the end of its quote), as `parse` and CommonMark read it; a leading
+/// BOM is ignored.
 pub fn detect_forms(text: &str, forms: &[Form]) -> Vec<Candidate> {
+    let text = chronos::strip_bom(text);
     let lines: Vec<&str> = text.lines().collect();
     let fm_end = frontmatter_end(&lines);
     let mut out: Vec<Candidate> = Vec::new();
@@ -186,7 +192,7 @@ pub fn detect_forms(text: &str, forms: &[Form]) -> Vec<Candidate> {
     }
 
     // One pass over the body: fences (chronos blocks and code to skip), headings, bullets, tables.
-    let mut fence: Option<(usize, bool, usize)> = None; // (ticks, is_chronos, body_start_line)
+    let mut fence: Option<(Fence, usize, chronos::Chronos)> = None; // (opener, body_start_line, body read so far)
     let mut heading: Option<String> = None;
     let mut run: Vec<(usize, Event)> = Vec::new();
     let mut run_heading: Option<String> = None;
@@ -217,32 +223,46 @@ pub fn detect_forms(text: &str, forms: &[Form]) -> Vec<Candidate> {
         };
     }
 
-    for (i, raw) in lines.iter().enumerate().skip(fm_end) {
-        let line = raw.trim();
-        if let Some((ticks, is_chronos, start)) = fence {
-            if line.len() >= ticks && line.bytes().all(|b| b == b'`') {
-                if is_chronos && forms.contains(&Form::Chronos) {
-                    let body = lines[start..i].join("\n");
-                    let parsed = chronos::parse(&format!("```chronos\n{body}\n```"));
+    // A chronos block ends at its closer, at the line that leaves its quote, or at the end of the note.
+    macro_rules! end_fence {
+        ($end:expr) => {
+            if let Some((f, start, read)) = fence.take() {
+                if f.chronos && forms.contains(&Form::Chronos) {
                     out.push(Candidate {
                         form: Form::Chronos,
                         ordinal: ord[0],
-                        events: parsed.events,
-                        skipped: parsed.skipped,
-                        block_hash: content_hash(&body),
+                        events: read.events,
+                        skipped: read.skipped,
+                        block_hash: content_hash(&lines[start..$end].join("\n")),
                         heading: heading.clone(),
                     });
                     ord[0] += 1;
                 }
-                fence = None;
             }
-            continue;
+        };
+    }
+
+    for (i, raw) in lines.iter().enumerate().skip(fm_end) {
+        if let Some((f, _, read)) = fence.as_mut() {
+            match f.step(raw) {
+                Step::Content(line) => {
+                    if f.chronos {
+                        chronos::read_body_line(read, line);
+                    }
+                    continue;
+                }
+                Step::Close => {
+                    end_fence!(i);
+                    continue;
+                }
+                Step::Left => end_fence!(i), // the quote ended: read this line again, outside
+            }
         }
-        let ticks = line.len() - line.trim_start_matches('`').len();
-        if ticks >= 3 {
+        let line = raw.trim();
+        if let Some(f) = Fence::open(raw) {
             flush_run!();
             flush_table!();
-            fence = Some((ticks, line[ticks..].trim() == "chronos", i + 1));
+            fence = Some((f, i + 1, chronos::Chronos::default()));
             continue;
         }
         if let Some(h) = heading_text(line) {
@@ -275,6 +295,7 @@ pub fn detect_forms(text: &str, forms: &[Form]) -> Vec<Candidate> {
             }
         }
     }
+    end_fence!(lines.len());
     flush_run!();
     flush_table!();
     if forms.contains(&Form::HtmlSpans) {
@@ -300,22 +321,21 @@ pub fn detect_forms(text: &str, forms: &[Form]) -> Vec<Candidate> {
 fn detect_html(lines: &[&str], from: usize) -> Option<Candidate> {
     let mut events = Vec::new();
     let mut hash_src = String::new();
-    let mut fence: Option<usize> = None;
+    let mut fence: Option<Fence> = None;
     for raw in lines.iter().skip(from) {
-        let t = raw.trim();
-        let ticks = t.len() - t.trim_start_matches('`').len();
-        match fence {
-            Some(n) => {
-                if ticks >= n && t.bytes().all(|b| b == b'`') {
+        if let Some(f) = fence {
+            match f.step(raw) {
+                Step::Content(_) => continue,
+                Step::Close => {
                     fence = None;
+                    continue;
                 }
-                continue;
+                Step::Left => fence = None,
             }
-            None if ticks >= 3 => {
-                fence = Some(ticks);
-                continue;
-            }
-            None => {}
+        }
+        if let Some(f) = Fence::open(raw) {
+            fence = Some(f);
+            continue;
         }
         let mut rest: &str = raw;
         while let Some(at) = rest.find('<') {
