@@ -339,6 +339,10 @@ func _ready() -> void:
 				if not hit:
 					all_ok = false
 					bad = "near a place that is not a settlement: " + nm
+			"commemorated":
+				# A landmark that commemorates a figure (`NameSource::Commemorated`, Ruling IW): a Tomb or Monument named for its figure, so there is no
+				# settlement to check; the name only has to be non-blank and distinct, which the lines above did.
+				pass
 			"fallback":
 				fall_n += 1
 				if nm.contains(" near ") or not nm.ends_with(")"):
@@ -628,7 +632,10 @@ func _ready() -> void:
 	vw.open_overview()
 	await _frames(10)
 	var ov := _texts(vw._body).to_lower()
-	_ok("All linked notes: the private note's row is badged", ov.contains("secret.md (") and ov.contains("private"), ov.substr(0, 400))
+	# The desktop and tablet row is one sentence ("... Secret.md (status)  ·  private"); the phone's is two lines, the path
+	# on the second and the badge straight after it (`vault_window.gd::_build_overview`), with no " (" after the path.
+	var ov_secret := "secret.md  ·  private" if _phone else "secret.md ("
+	_ok("All linked notes: the private note's row is badged", ov.contains(ov_secret) and ov.contains("private"), ov.substr(0, 400))
 	# Find notes scope.
 	print("== F. Find notes ==")
 	vw._write_now()

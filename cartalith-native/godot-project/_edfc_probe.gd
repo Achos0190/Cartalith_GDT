@@ -711,10 +711,16 @@ func _empty_spot_at(other: Vector2, away: float, strict := true, step := 17.0) -
 				continue
 			var g: Dictionary = _ov._grid_point(lp, rect, _ov._interior_rect(rect))
 			var cell: Dictionary = _app.bridge.sample_cell(int(g["gx"]), int(g["gy"]))
-			if String(cell.get("water", "")) == "land":
+			if String(cell.get("water", "")) == "land" and _spot_clear(float(g["gx"]), float(g["gy"])):
 				return hp
 		y += step
 	return Vector2(-1, -1)
+
+
+## A hook for a probe whose armed tool hits more than the overlay's `request_at` names: false rejects the grid point
+## `(gx, gy)` as a bare spot. The base accepts every point, so `_empty_spot_at` is unchanged for every other probe.
+func _spot_clear(_gx: float, _gy: float) -> bool:
+	return true
 
 
 func _cell_of(hp: Vector2) -> Vector2:

@@ -803,39 +803,26 @@ func _footer_bbcode() -> String:
 	if d.is_empty():
 		return ""
 	var ac := DccTheme.c("accent").to_html(false)
-	var out := "
-
-[b]LINKS TO THIS NOTE[/b]
-"
+	var out := "\n\n[b]LINKS TO THIS NOTE[/b]\n"
 	if not bool(d.get("built", false)):
-		return out + "The link index has not been built, so backlinks and mentions are unknown (not zero).
-"
+		return out + "The link index has not been built, so backlinks and mentions are unknown (not zero).\n"
 	var back: Array = d.get("back", [])
-	out += "
-[b]Backlinks  %d[/b]
-" % back.size()
+	out += "\n[b]Backlinks  %d[/b]\n" % back.size()
 	if back.is_empty():
-		out += "No note links here yet.
-"
+		out += "No note links here yet.\n"
 	for i in mini(back.size(), FOOTER_MAX):
 		var b: Dictionary = back[i]
 		var n := int(b.get("count", 1))
-		out += "[color=#%s][u][url=foot:%d]%s[/url][/u][/color]%s
-" % [ac, _footer_rows.size(), _esc(String(b.get("rel", ""))), ("  x%d" % n) if n > 1 else ""]
+		out += "[color=#%s][u][url=foot:%d]%s[/url][/u][/color]%s\n" % [ac, _footer_rows.size(), _esc(String(b.get("rel", ""))), ("  x%d" % n) if n > 1 else ""]
 		_footer_rows.append(["backlink", String(b.get("rel", ""))])
 	var ms: Array = d.get("mentions", [])
-	out += "
-[b]Unlinked mentions  %d[/b]
-" % ms.size()
+	out += "\n[b]Unlinked mentions  %d[/b]\n" % ms.size()
 	if ms.is_empty():
-		out += "No other note names this one without linking it.
-"
+		out += "No other note names this one without linking it.\n"
 	for i in mini(ms.size(), FOOTER_MAX):
 		var m: Dictionary = ms[i]
 		var rel := String(m.get("rel", ""))
-		out += "[color=#%s][u][url=foot:%d]%s[/url][/u]  [u][url=footl:%d]Link[/url][/u][/color]
-%s
-" % [ac, _footer_rows.size(), _esc(rel), _footer_rows.size(), _esc(String(m.get("excerpt", "")))]
+		out += "[color=#%s][u][url=foot:%d]%s[/url][/u]  [u][url=footl:%d]Link[/url][/u][/color]\n%s\n" % [ac, _footer_rows.size(), _esc(rel), _footer_rows.size(), _esc(String(m.get("excerpt", "")))]
 		_footer_rows.append(["mention", rel])
 	return out
 
@@ -3086,8 +3073,7 @@ static func _embed_image(r: Dictionary, inner: String) -> String:
 	var tag := "[img width=%d]%s[/img]" % [clampi(w, 1, IMG_MAX_PX), String(got["src"])]
 	## A GIF a cap held to its first frame says so, quietly, under the picture (`vault_read_gif`'s `note`).
 	if String(got.get("note", "")) != "":
-		tag += "
-[color=#%s][i]%s[/i][/color]" % [_tok_hex("text_dim"), _esc(String(got["note"]))]
+		tag += "\n[color=#%s][i]%s[/i][/color]" % [_tok_hex("text_dim"), _esc(String(got["note"]))]
 	return tag
 
 

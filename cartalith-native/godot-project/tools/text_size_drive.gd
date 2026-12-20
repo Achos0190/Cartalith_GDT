@@ -111,8 +111,7 @@ func _census() -> Dictionary:
 		var key := "normal_font_size" if c is RichTextLabel else "font_size"
 		if str(c.get("text")).strip_edges() == "":
 			continue   ## an empty label has no identity to match across a remount
-		var base := "%s|%s" % [c.get_class(), str(c.get("text")).replace("
-", "/").substr(0, 40)]
+		var base := "%s|%s" % [c.get_class(), str(c.get("text")).replace("\n", "/").substr(0, 40)]
 		var idx: int = int(seen.get(base, 0))
 		seen[base] = idx + 1
 		d["%s|%d" % [base, idx]] = c.get_theme_font_size(key)
@@ -163,8 +162,7 @@ func _squeeze(tag: String) -> Dictionary:
 			continue
 		## Cut by the window's edge: it starts on screen and ends past it (a row whose content minimum exceeded the window).
 		if r.position.x < _scr.x - 1.0 and r.end.x > _scr.x + 1.0 and w == _app.get_window():
-			out["edge:" + str(c.get_path())] = "EDGE %s '%s' %s screen %s" % [c.get_class(), str(c.get("text")).replace("
-", "/").substr(0, 40), str(r), str(_scr)]
+			out["edge:" + str(c.get_path())] = "EDGE %s '%s' %s screen %s" % [c.get_class(), str(c.get("text")).replace("\n", "/").substr(0, 40), str(r), str(_scr)]
 		var m := c.get_combined_minimum_size()
 		if c.size.x + 1.0 < m.x or c.size.y + 1.0 < m.y:
 			out[str(c.get_path())] = "%s '%s' size %s min %s" % [c.get_class(), str(c.get("text")).replace("\n", "/").substr(0, 40), str(c.size), str(m)]

@@ -6861,9 +6861,7 @@ func _clear_caches() -> void:
 	## "Close" on phones only -- on the most destructive prompt in this file,
 	## whose whole point is naming what it is about to delete.
 	DccWidgets.confirm(_host, "Clear cached tiles?",
-		("Deletes %d baked chunk%s (%s) for this world.
-
-"
+		("Deletes %d baked chunk%s (%s) for this world.\n\n"
 			+ "The world itself, its parameters and every edit are untouched -- only the "
 			+ "rendered tile pyramid goes, and it can be baked again from WORLD > Finalize. "
 			+ "%s") % [chunks, "" if chunks == 1 else "s", freed,
@@ -6884,13 +6882,9 @@ func _clear_caches() -> void:
 func _reset_settings() -> void:
 	DccWidgets.confirm(_host, "Reset to default settings?",
 		"This puts your user settings back to the app's own defaults: keyboard shortcuts, interface and window layout, "
-		+ "graphics and GPU choices, theme and units, the quick bar, and the assistant's settings.
-
-"
+		+ "graphics and GPU choices, theme and units, the quick bar, and the assistant's settings.\n\n"
 		+ "It does not touch your worlds, vault, asset library, name styles or storage locations, and the assistant's "
-		+ "API keys and key names stay as they are.
-
-"
+		+ "API keys and key names stay as they are.\n\n"
 		+ "Your current settings file is copied to %s first, so this can be undone by copying it back. Some changes "
 		+ "take full effect when the app restarts." % ProjectSettings.globalize_path(DccSettings.RESET_BACKUP_PATH),
 		"Reset settings",

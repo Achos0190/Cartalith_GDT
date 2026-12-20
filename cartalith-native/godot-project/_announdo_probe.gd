@@ -555,6 +555,14 @@ func _drag(a: Vector2, b: Vector2, n: int) -> void:
 		await _frames(6)
 
 
+## The Label tool tests the labels the generator draws (`_auto_label_at`) and the engine's own box (`label_pick_all`), neither
+## of which `request_at` (what `_empty_spot_at` clears) reports, so a "bare" spot could press a generated name, which the tool
+## edits instead of prompting for a new label. A spot is bare only when both of the tool's own tests miss it.
+func _spot_clear(gx: float, gy: float) -> bool:
+	return _carto()._auto_label_at(gx, gy) == "" \
+		and _bridge.label_pick_all(gx, gy, _app.viewport.label_px_per_cell(), _app.viewport.zoom()).size() == 0
+
+
 ## A host position where the Label tool's own hit test (`label_pick_all`, the engine's box around the label's anchor with
 ## the live px-per-cell and zoom) names label `li`, scanned in half-cell steps around its anchor; (-1, -1) when none.
 func _tool_hit_pos(li: int) -> Vector2:

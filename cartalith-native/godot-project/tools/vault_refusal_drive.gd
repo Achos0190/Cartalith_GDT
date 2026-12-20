@@ -110,8 +110,7 @@ func run(ctx) -> void:
 	app.bridge.vault_disconnect()
 	vw._connect_refusal = ""
 	var old_java := Pad.FakeJava.new()
-	old_java.add("Places/Nareth.md", "# Nareth
-")
+	old_java.add("Places/Nareth.md", "# Nareth\n")
 	var old: Dictionary = preload("res://shell/vault_saf_connect.gd").connect_with_driver(app.bridge, URI, URI, Pad.MockDriver.new(URI, old_java))
 	_check(ctx, "CONTROL: a vault whose stored name IS the address connects", bool(old.get("ok", false)))
 	_check(ctx, "CONTROL: the engine really holds the address as its name", String(app.bridge.vault_info().get("display_name", "")).begins_with("content://"), str(app.bridge.vault_info().get("display_name", "")))

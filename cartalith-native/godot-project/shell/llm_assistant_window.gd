@@ -1797,8 +1797,7 @@ func _facts_status_detail() -> String:
 		parts.append("Vault notes: %s" % String(vault.get("reason", "not available")))
 	for n in vault.get("notes", []):
 		parts.append(String(n))
-	return "
-".join(parts)
+	return "\n".join(parts)
 
 
 ## Shows the user the exact facts bundle that a place entry would send (world data and the vault text, labelled as such)

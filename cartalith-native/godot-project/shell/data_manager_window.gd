@@ -2855,9 +2855,7 @@ func _build_wd_footer(api: bool) -> void:
 	hm.disabled = _bridge == null or not _bridge.has_world
 	hm.tooltip_text = ("The committed height field as a 16-bit grayscale PNG, at the width "
 		+ "selected above -- for game engines and terrain editors, and readable back by "
-		+ "File ▸ New world ▸ Import a heightmap.
-
-"
+		+ "File ▸ New world ▸ Import a heightmap.\n\n"
 		+ "Does NOT include an open Sculpt draft: that is uncommitted state, so commit it first "
 		+ "if you want it in the export.")
 

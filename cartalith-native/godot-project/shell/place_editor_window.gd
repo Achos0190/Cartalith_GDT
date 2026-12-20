@@ -2702,8 +2702,7 @@ func _build_backlinks(sec: Control, kind: String, entity_id: int, name: String) 
 		+ "the files its index said could match, and it changed none of them.")
 	for row in mentions:
 		var d: Dictionary = row
-		DccWidgets.note(mg, "%s
-    %s" % [String(d.get("rel", "")), String(d.get("excerpt", ""))])
+		DccWidgets.note(mg, "%s\n    %s" % [String(d.get("rel", "")), String(d.get("excerpt", ""))])
 
 
 # -- Actions ----------------------------------------------------------------

@@ -3429,9 +3429,7 @@ func _open_compare() -> void:
 		return
 	var mine := _browse_edit.text
 	var theirs := _norm_eol(String(r.get("text", "")))
-	var diff := VaultCompare.changed_lines(mine.split("
-"), theirs.split("
-"))
+	var diff := VaultCompare.changed_lines(mine.split("\n"), theirs.split("\n"))
 	var dlg := AcceptDialog.new()
 	dlg.name = "VaultCompareDialog"
 	dlg.title = "Compare — %s" % _browse_path.get_file()

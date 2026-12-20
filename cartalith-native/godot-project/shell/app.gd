@@ -4243,11 +4243,15 @@ func _build_timeline_collapsed() -> void:
 
 ## PC-3 leftover. Sets the collapsed slider's range to the strip's range (`tl_range()`, from the world) and its
 ## value to the cursor's year, clamped into it (an exact write outside the range pins to the end, as the
-## expanded track does), without firing `value_changed`.
+## expanded track does), without firing `value_changed`. Assigning `min_value`/`max_value` itself clamps the slider's
+## stale value and emits `value_changed`, which `tl_set_year` would take as a drag (the year snapped 300 -> 100), so
+## signals are blocked around the range change; the value is then written with `set_value_no_signal`.
 func _tl_sync_collapsed_slider(sl: HSlider) -> void:
 	var rng := tl_range()
+	sl.set_block_signals(true)
 	sl.min_value = float(rng["min"])
 	sl.max_value = float(rng["max"])
+	sl.set_block_signals(false)
 	sl.set_value_no_signal(clampf(float(tl_year()), sl.min_value, sl.max_value))
 
 ## §4.2's three rows, plus a fourth this build owes the reader -- see
@@ -7696,10 +7700,7 @@ func open_frozen_towns_report(relay: bool) -> AcceptDialog:
 				var names: Array[String] = []
 				for x in det:
 					names.append("%s %s (%s)" % [String((x as Dictionary).get("what", "")), String((x as Dictionary).get("name", "")), String((x as Dictionary).get("kind", ""))])
-				text += "
-%d found no match and were left in place:
-" % det.size() + "
-".join(names)
+				text += "\n%d found no match and were left in place:\n" % det.size() + "\n".join(names)
 			_frozen_report_dialog("Re-lay all frozen towns", text))
 		q.visibility_changed.connect(func(): if not q.visible: q.queue_free())
 		var qphone := DccWidgets.phone_window(q, self)
@@ -7725,8 +7726,7 @@ func open_frozen_towns_report(relay: bool) -> AcceptDialog:
 				## the index and both values), so a device pass names what moved instead of only that something did.
 				var where: Array = Array(x.get("detail", PackedStringArray()))
 				lines.append("• %s: %s" % [String(x.get("name", "")), "; ".join(why) if not why.is_empty() else "the generator draws it differently now" + ("" if where.is_empty() else " (differs in " + "; ".join(where) + ")")])
-	d = _frozen_report_dialog("Check frozen towns", "
-".join(lines))
+	d = _frozen_report_dialog("Check frozen towns", "\n".join(lines))
 	return d
 
 ## The report dialog of the two frozen-town commands: a wrapped label in the shell's dialog path (phone fit included).
