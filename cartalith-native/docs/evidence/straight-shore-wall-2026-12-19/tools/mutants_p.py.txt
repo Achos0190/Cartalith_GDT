@@ -1,0 +1,27 @@
+"""mutants2.py: each mutant an exact literal replace in wallhug.rs (occurs once, asserted), the wallhug tests run,
+the file restored in `finally` and its hash checked."""
+import hashlib, subprocess, os
+P = r"C:/cw/sw/cartalith-native/crates/cartalith-urban/src/wallhug.rs"
+M = [
+    ("P loose drop always", "then_some(if by_local_any { drop_loose_ends(out, &loose) } else { out })", "then_some(drop_loose_ends(out, &loose))"),
+    ("P2 loose drop always (untangle path)", "return Some(if by_local_any { drop_loose_ends(u, &loose) } else { u });", "return Some(drop_loose_ends(u, &loose));"),
+]
+orig = open(P, "rb").read()
+h0 = hashlib.sha256(orig).hexdigest()
+crlf = b"\r\n" in orig
+env = dict(os.environ, CARGO_TARGET_DIR="C:/cw/sw_t")
+for name, a, b in M:
+    s = orig.decode()
+    if crlf:
+        a, b = a.replace("\n", "\r\n"), b.replace("\n", "\r\n")
+    assert s.count(a) == 1, (name, s.count(a))
+    try:
+        open(P, "wb").write(s.replace(a, b).encode())
+        r = subprocess.run(["cargo", "test", "-q", "-p", "cartalith-urban", "--lib", "wallhug"], cwd="C:/cw/sw/cartalith-native", capture_output=True, text=True, env=env)
+        out = r.stdout + r.stderr
+        res = [l for l in out.splitlines() if "test result" in l or "panicked at" in l or l.startswith("error")]
+        print(name, "->", "KILLED" if r.returncode != 0 else "SURVIVED", "|", " | ".join(res)[:500], flush=True)
+    finally:
+        open(P, "wb").write(orig)
+assert hashlib.sha256(open(P, "rb").read()).hexdigest() == h0
+print("restored", h0[:12])

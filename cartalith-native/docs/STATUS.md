@@ -1229,6 +1229,31 @@ where it is (`local_offset`), rising behind a lane on the taper's slant, and onl
 (`total_turn`). With `civ.bank_sites` on; rules version 27; runs
 the earlier candidates laid are unchanged. Evidence: `cartalith-native/docs/evidence/straight-shore-wall-2026-12-19/`.
 
+**Follow-up (2026-12-20, after the verifier).** That line was drawn over the street it followed: on #3 it covered 163 m
+of quay. It also kept V's at lane heads (73.7 degrees on #3; 62 and 68 on #7) and sides of 3.8 and 4.0 m. Now:
+
+- **Clearance.** The line clears each street's drawn stroke (`ShoreStreet`'s band: `drawn_wall_half_m` plus
+  `drawn_street_half_m`, from the shell's `WALL_W`, `W_FILL` and the casing), checked by `line_clears`.
+- **Simplify.** It only moves the line inland.
+- **Lane heads.** The line rises behind a lane head with a flat top.
+- **Riverbanks.** It runs in front of a riverbank's house line.
+- **Short sides.** No side is under `SETTLE_LOCAL_MIN_SIDE_M` (7.2 m), enforced by `merge_short_sides` and
+  `drop_loose_ends`.
+
+**Measures.** Both seeds, all towns at 384 x 288, measured on the waterfront wall:
+
+| | ra | t60 | teeth | deg/km |
+|---|---|---|---|---|
+| before | 55 | 92 | 55 | 749 |
+| first change | 23 | 65 | 32 | 651 |
+| now | 22 | 59 | 25 | 645 |
+
+- **#3:** quay, bank and street overlap go from 163, 189 and 115 m to 0, 0 and 14 m.
+- **Unchanged towns:** 468 of 474 are byte-identical. The same six change.
+- **Rules version:** 28.
+- **Checks:** `_rivertown_probe --quick` passes 20 of 20 in app state, and `par_test` is green.
+- **Evidence:** the README's "Follow-up" section.
+
 ### Godot 4.8 (Ruling KT, 2026-12-15)
 
 The editor, the export templates and the Android build template are 4.8 stable; the recipe is `ANDROID_BUILD_SCOPE.md` §3.14 and

@@ -1,0 +1,13 @@
+#!/bin/bash
+# rt.sh DLL TAG: windowed _rivertown_probe --quick in the sw_b copy under C:/cw/.win_lock, scratch APPDATA.
+G="C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe"
+S=C:/cw/sw_scratch/t2; DLL=$1; TAG=$2
+A=$S/app_rt_$TAG; O=$S/rt/$TAG; rm -rf $A $O; mkdir -p $A $O
+cp "$DLL" C:/cw/sw_b/cartalith-native/target/debug/cartalith_godot.dll || exit 4
+GOT=0; for i in $(seq 1 180); do if mkdir C:/cw/.win_lock 2>/dev/null; then GOT=1; break; fi; sleep 5; done
+[ $GOT = 1 ] || { echo "no lock" > $O/log.txt; exit 3; }
+echo swall2 > C:/cw/.win_lock/owner_swall2
+cd C:/cw/sw_b/cartalith-native/godot-project
+APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg "$G" --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out $O --quick > $O/log.txt 2>&1
+echo "rc $?" >> $O/log.txt
+rm -f C:/cw/.win_lock/owner_swall2 && rmdir C:/cw/.win_lock

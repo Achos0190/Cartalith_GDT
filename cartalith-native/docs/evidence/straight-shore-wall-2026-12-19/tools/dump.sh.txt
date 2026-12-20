@@ -1,0 +1,12 @@
+#!/bin/bash
+# dump.sh TAG DLL: every town of seeds 483920 and 912345 at 384 x 288, headless, with DLL; out t2/all/TAG/<seed>.
+G="C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe"
+S=C:/cw/sw_scratch
+TAG=$1; DLL=$2
+cd C:/cw/sw/cartalith-native/godot-project
+cp "$DLL" ../target/debug/cartalith_godot.dll || exit 4
+for seed in 483920 912345; do
+  O=$S/t2/all/$TAG/$seed; A=$S/t2/app_$TAG; rm -rf $A $O; mkdir -p $A $O
+  SWALL_NOVIEW=1 APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg "$G" --headless --path . _swall_probe.tscn -- --out $O --seed $seed > $O/log.txt 2>&1
+  echo "$TAG $seed rc $? $(ls $O | wc -l)"
+done

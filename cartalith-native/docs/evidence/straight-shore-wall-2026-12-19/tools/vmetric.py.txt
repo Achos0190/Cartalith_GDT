@@ -1,0 +1,134 @@
+"""vmetric.py BEFORE_DIR AFTER_DIR: verifier's own measure over town_debug_json dumps.
+Per town: byte digest of the whole dump; for walled towns, over ring vertices within NEAR_M of water (all water classes
+1-4, and separately drawn water 1-3 only): right-angle turns (75-105), turns >= 30 deg, sum |turn| per km of waterfront
+wall, vertices per 100 m, shortest side, 'teeth' (a vertex turning >= 45 deg whose two neighbours both turn the other
+way, i.e. a spike in or out), buildings whose centroid is outside the ring, building vertices on drawn water."""
+import json, sys, os, glob, math, hashlib
+import numpy as np
+from scipy.spatial import cKDTree
+NEAR_M = 40.0
+
+def grid(d):
+    return np.frombuffer(d["grid"].encode(), dtype=np.uint8).reshape(d["gh"], d["gw"])
+
+def bnd(d, classes):
+    g = grid(d); w = np.isin(g, [ord(c) for c in classes]); st = d["step"]
+    h = w[:, 1:] != w[:, :-1]; jj, ii = np.nonzero(h)
+    a = np.stack([(ii + 1.0) * st, (jj + 0.5) * st], 1)
+    v = w[1:, :] != w[:-1, :]; jj, ii = np.nonzero(v)
+    b = np.stack([(ii + 0.5) * st, (jj + 1.0) * st], 1)
+    return np.concatenate([a, b], 0)
+
+def pip(p, poly):
+    x, y = p; n = len(poly); c = False
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+def pipv(p, P):
+    x, y = p; x1, y1 = P[:, 0], P[:, 1]; x2, y2 = np.roll(x1, -1), np.roll(y1, -1)
+    m = (y1 > y) != (y2 > y)
+    xs = (x2 - x1) * (y - y1) / np.where(y2 == y1, 1e-12, y2 - y1) + x1
+    return bool((m & (x < xs)).sum() % 2)
+
+def wet_at(d, p, classes="123", _c={}):
+    g = _c.get(id(d))
+    if g is None:
+        _c.clear(); g = _c[id(d)] = grid(d)
+    st = d["step"]; i, j = int(p[0] // st), int(p[1] // st)
+    if 0 <= i < d["gw"] and 0 <= j < d["gh"]:
+        return chr(g[j, i]) in classes
+    return False
+
+def metrics(d, classes):
+    R = np.array(d.get("ring") or [], float)
+    if len(R) < 3:
+        return None
+    B = bnd(d, classes)
+    if len(B) == 0:
+        return None
+    tree = cKDTree(B)
+    n = len(R)
+    dv = tree.query(R)[0]
+    near = dv <= NEAR_M
+    turn = np.zeros(n)
+    for k in range(n):
+        a, v, b = R[k - 1], R[k], R[(k + 1) % n]
+        u, w = v - a, b - v
+        lu, lw = np.hypot(*u), np.hypot(*w)
+        if lu < 1e-6 or lw < 1e-6:
+            continue
+        ang = math.degrees(math.acos(max(-1, min(1, float(u @ w) / (lu * lw)))))
+        turn[k] = math.copysign(ang, u[0] * w[1] - u[1] * w[0])
+    wf = 0.0; sides = []
+    for k in range(n):
+        a, b = R[k], R[(k + 1) % n]
+        L = np.hypot(*(b - a)); m = max(1, int(math.ceil(L)))
+        s = a + (b - a) * (np.arange(m)[:, None] / m)
+        frac = (tree.query(s)[0] <= NEAR_M).mean()
+        wf += L * frac
+        if near[k] and near[(k + 1) % n]:
+            sides.append(L)
+    at = np.abs(turn)
+    ra = int(((at >= 75) & (at <= 105) & near).sum())
+    t30 = int(((at >= 30) & near).sum())
+    t60 = int(((at >= 60) & near).sum())
+    sumturn = float(at[near].sum())
+    teeth = 0
+    for k in range(n):
+        if near[k] and at[k] >= 45 and turn[k - 1] * turn[k] < 0 and turn[(k + 1) % n] * turn[k] < 0:
+            teeth += 1
+    nv = int(near.sum())
+    return dict(wf=wf, ra=ra, t30=t30, t60=t60, deg_km=sumturn / max(1e-9, wf / 1000), v100=nv / max(1e-9, wf / 100), minside=min(sides) if sides else float("nan"), teeth=teeth, nv=nv)
+
+def bstats(d):
+    R = d.get("ring") or []
+    RP = np.array(R, float) if len(R) >= 3 else None
+    out = 0; wetv = 0
+    for b in d.get("buildings", []):
+        pts = b if isinstance(b, list) and b and isinstance(b[0], list) else b.get("poly", b.get("pts", [])) if isinstance(b, dict) else []
+        if not pts:
+            continue
+        c = np.mean(np.array(pts, float), 0)
+        if RP is not None and not pipv(c, RP):
+            out += 1
+        wetv += sum(1 for p in pts if wet_at(d, p))
+    return out, wetv
+
+def load(dirn):
+    res = {}
+    for f in glob.glob(os.path.join(dirn, "*", "town_*.json")):
+        raw = open(f, "rb").read()
+        name = os.path.basename(f)[5:-5]
+        try:
+            d = json.loads(raw)
+        except Exception:
+            res[name] = (hashlib.md5(raw).hexdigest(), None, None, None, (0, 0), 0); continue
+        res[name] = (hashlib.md5(raw).hexdigest(), metrics(d, "1234"), metrics(d, "123"), len(d.get("ring") or []), bstats(d), len(d.get("buildings", [])))
+    return res
+
+if __name__ == "__main__":
+    B, A = load(sys.argv[1]), load(sys.argv[2])
+    keys = sorted(set(B) | set(A), key=lambda s: (s.split("_")[0], int(s.split("_")[1])))
+    same = [k for k in keys if k in B and k in A and B[k][0] == A[k][0]]
+    diff = [k for k in keys if k not in same]
+    print("towns: %d, byte-identical dumps: %d, differ: %d -> %s" % (len(keys), len(same), len(diff), diff))
+    tot = {t: dict(wf=0, ra=0, t30=0, t60=0, teeth=0, turn=0.0, nv=0) for t in ("b", "a")}
+    print("%-10s | %-62s | %-62s" % ("town", "BEFORE wf ra t30 t60 teeth deg/km v/100m minside | out wetv nb", "AFTER"))
+    for k in keys:
+        row = []
+        for tag, S in (("b", B), ("a", A)):
+            e = S.get(k)
+            m = e[1] if e else None
+            if m:
+                t = tot[tag]; t["wf"] += m["wf"]; t["ra"] += m["ra"]; t["t30"] += m["t30"]; t["t60"] += m["t60"]; t["teeth"] += m["teeth"]; t["turn"] += m["deg_km"] * m["wf"] / 1000; t["nv"] += m["nv"]
+                row.append("%5.0f %3d %3d %3d %3d %6.0f %5.2f %6.1f | %4d %5d %5d" % (m["wf"], m["ra"], m["t30"], m["t60"], m["teeth"], m["deg_km"], m["v100"], m["minside"], e[4][0], e[4][1], e[5]))
+            else:
+                row.append("%62s" % (("no wf wall | out %d wetv %d nb %d" % (e[4][0], e[4][1], e[5])) if e else "missing"))
+        if k in diff or (B.get(k) and B[k][1]):
+            print("%-10s | %s | %s%s" % (k, row[0], row[1], "  *" if k in diff else ""))
+    for tag in ("b", "a"):
+        t = tot[tag]
+        print("%s: wf %.1f km, ra %d, t30 %d, t60 %d, teeth %d, turn %.0f deg (%.0f deg/km), waterfront vertices %d" % (tag, t["wf"] / 1000, t["ra"], t["t30"], t["t60"], t["teeth"], t["turn"], t["turn"] / max(1e-9, t["wf"] / 1000), t["nv"]))

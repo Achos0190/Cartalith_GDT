@@ -902,13 +902,20 @@ fn stair_fixture() -> (Vec<Vec2>, Vec<(Vec2, Vec2)>) {
     (ring, shore)
 }
 
+/// Street samples for [`settle_on_shore`], each a `street` drawn beside a `curtain` (band 2.25 + 1.6 + 1.2 = 5.05 m,
+/// `urban_layout_draw.gd`'s `WALL_W` and `W_FILL` halves and the casing's).
+fn sts(pts: &[Vec2]) -> Vec<ShoreStreet> {
+    let band = Some(drawn_wall_half_m("curtain") + drawn_street_half_m("street").expect("a street is drawn"));
+    pts.iter().map(|&pt| ShoreStreet { pt, band }).collect()
+}
+
 /// Protects: Ruling IB: the staircase a wall on the 22 m raster drew is set on the drawn shore, a metre inland of it,
 /// as one straight run (no step left), met on a slant from the two corners beyond the reach (105.3 m off), which do not
 /// move; the side (1 m inland), where the reach (30 m) starts and the 40 m taper are literals.
 #[test]
 fn a_raster_staircase_is_set_on_the_drawn_shore() {
     let (ring, shore) = stair_fixture();
-    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[]).expect("settled");
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[], 2.25).expect("settled");
     // The kept corners, then each side's last sample beyond the reach (y = 72 stands 33.3 m off; the next, 76, 29.3 m),
     // then a slant to the first sample 40 m along the run (the taper), and the top a metre inland of the shore.
     let want = [(0.0, 0.0), (100.0, 0.0), (100.0, 72.0), (78.0, 104.3), (22.0, 104.3), (0.0, 72.0)];
@@ -925,24 +932,24 @@ fn a_run_across_the_shore_and_a_wall_with_no_shore_are_left() {
     let (mut ring, shore) = stair_fixture();
     ring[4] = Vec2::new(78.0, 110.0);
     // Past the map's water (`guard`, here the same line): kept as it was. Past only the drawn shore: set on it.
-    assert_eq!(settle_on_shore(&ring, &shore, &shore, &|_| false, &[], &[]), None);
-    assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[]).expect("settled").iter().all(|p| p.y < 105.3));
+    assert_eq!(settle_on_shore(&ring, &shore, &shore, &|_| false, &[], &[], 2.25), None);
+    assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[], 2.25).expect("settled").iter().all(|p| p.y < 105.3));
     let (ring, _) = stair_fixture();
     // On the map's own water by `wet` (a river channel): a step in it (y = 96 past 90) keeps the run; a settled point
     // in it (104.3 past 104) is stepped inland half a metre, to 103.8.
-    assert_eq!(settle_on_shore(&ring, &shore, &[], &|p| p.y > 90.0, &[], &[]), None);
-    let r = settle_on_shore(&ring, &shore, &[], &|p| p.y > 104.0, &[], &[]).expect("stepped inland");
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &|p| p.y > 90.0, &[], &[], 2.25), None);
+    let r = settle_on_shore(&ring, &shore, &[], &|p| p.y > 104.0, &[], &[], 2.25).expect("stepped inland");
     assert_eq!(r.iter().filter(|p| (p.y - 103.8).abs() < 1e-9).count(), 2, "half a metre inland: {r:?}");
     // Water the settled point cannot step out of within the reach (a band 30 m deep, the top step's own line at 96
     // left dry so no sample stands in it): the run stays.
     let band = |p: Vec2| p.x > 40.0 && p.x < 60.0 && p.y > 74.0 && p.y < 104.5 && (p.y - 96.0).abs() > 1e-6;
-    assert_eq!(settle_on_shore(&ring, &shore, &[], &band, &[], &[]), None);
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &band, &[], &[], 2.25), None);
     // A step standing in a channel (96 between 90 and 100) keeps the run although its settled point (104.3) is dry.
-    assert_eq!(settle_on_shore(&ring, &shore, &[], &|p| p.y > 90.0 && p.y < 100.0, &[], &[]), None);
-    assert_eq!(settle_on_shore(&ring, &[], &[], &|_| false, &[], &[]), None);
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &|p| p.y > 90.0 && p.y < 100.0, &[], &[], 2.25), None);
+    assert_eq!(settle_on_shore(&ring, &[], &[], &|_| false, &[], &[], 2.25), None);
     // A shore just beyond the reach (30 m): at y = 127.3 the highest step (y = 96) stands 31.3 m from it.
     let far: Vec<(Vec2, Vec2)> = shore.iter().map(|&(a, b)| (Vec2::new(a.x, 127.3), Vec2::new(b.x, 127.3))).collect();
-    assert_eq!(settle_on_shore(&ring, &far, &[], &|_| false, &[], &[]), None);
+    assert_eq!(settle_on_shore(&ring, &far, &[], &|_| false, &[], &[], 2.25), None);
 }
 
 /// Protects: Ruling IB's guard: where the map draws its water further inland than the viewer's shore (here at
@@ -951,7 +958,7 @@ fn a_run_across_the_shore_and_a_wall_with_no_shore_are_left() {
 fn a_settled_wall_never_stands_on_the_maps_water() {
     let (ring, shore) = stair_fixture();
     let guard: Vec<(Vec2, Vec2)> = shore.iter().map(|&(a, b)| (Vec2::new(a.x, 103.0), Vec2::new(b.x, 103.0))).collect();
-    let r = settle_on_shore(&ring, &shore, &guard, &|_| false, &[], &[]).expect("settled");
+    let r = settle_on_shore(&ring, &shore, &guard, &|_| false, &[], &[], 2.25).expect("settled");
     assert!(r.iter().all(|p| p.y < 103.0), "{r:?}");
     assert_eq!(r.iter().filter(|p| (p.y - 102.0).abs() < 1e-9).count(), 2, "{r:?}");
 }
@@ -995,7 +1002,7 @@ fn the_viewers_shore_is_traced_and_smoothed_off_the_raster() {
 fn a_wall_grazing_the_shore_is_left() {
     let ring: Vec<Vec2> = [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (50.0, 80.0), (0.0, 60.0)].iter().map(|&(x, y)| Vec2::new(x, y)).collect();
     let (_, shore) = stair_fixture();
-    assert_eq!(settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[]), None);
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[], 2.25), None);
 }
 
 /// Protects: Ruling IB's street rule: a quay between the staircase and the shore (here at `y = 100`, 5.3 m off it,
@@ -1005,25 +1012,27 @@ fn a_wall_grazing_the_shore_is_left() {
 #[test]
 fn a_settled_wall_never_swallows_a_street_outside_it() {
     let (ring, shore) = stair_fixture();
-    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &[Vec2::new(30.0, 100.0)], &[]).expect("laid inland");
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &sts(&[Vec2::new(30.0, 100.0)]), &[], 2.25).expect("laid inland");
     assert_eq!(r.iter().filter(|p| (p.y - 92.0).abs() < 1e-9).count(), 2, "{r:?}");
     assert!(r.iter().all(|p| p.y <= 92.0 + 1e-9), "{r:?}");
     // A lot whose centre that line would leave outside (y = 94, inside the old top step): the line half the clearance
     // inland of the quay (y = 96, the old top step's own) stands instead.
-    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &[Vec2::new(30.0, 100.0)], &[Vec2::new(50.0, 94.0)]).expect("laid");
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &sts(&[Vec2::new(30.0, 100.0)]), &[Vec2::new(50.0, 94.0)], 2.25).expect("laid");
     assert!(r.iter().all(|p| p.y <= 96.0 + 1e-9) && r.iter().filter(|p| (p.y - 96.0).abs() < 1e-9).count() >= 2, "{r:?}");
     // A street inside the old wall is no obstacle.
-    assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &[Vec2::new(50.0, 50.0)], &[]).is_some());
+    assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &sts(&[Vec2::new(50.0, 50.0)]), &[], 2.25).is_some());
 }
 
 /// The straight-shore wall's fixture (owner report 2026-12-19, *"That wall should be straight"*, 483920 #3 at
 /// 384 x 288): the drawn shore along `y = 105.3` from `x = -50` to `350`, a ring 300 m wide whose top side is a raster
 /// staircase (steps at `x = 22` and `278`, top at `y = 96`) with a tooth down to `y = 84` between `x = 140` and `160`;
 /// outside it a waterfront street along `y = 100` (5.3 m off the shore) and a lane up the tooth from `y = 100` to `88`
-/// (17.3 m off the shore), each sampled every 4 m; a lot's centre at `(60, 94)`, inside the old wall just behind the
-/// street. Fixture judgement, shaped as #3's waterfront: a street close to the shore all along the run, one lane
-/// reaching further in, lots just behind the street.
-fn straight_shore_fixture() -> (Vec<Vec2>, Vec<(Vec2, Vec2)>, Vec<Vec2>, Vec<Vec2>) {
+/// (17.3 m off the shore), each sampled every 4 m (`street`, band 5.05 m, [`sts`]); a lot's centre at `(110, 94.6)`,
+/// inside the old wall 5.4 m behind the street. Fixture judgement, shaped as #3's waterfront: a street close to the
+/// shore all along the run, one lane reaching further in, lots just behind the street; the lot is placed between the
+/// 8 m clearance's line (`y = 92`, which leaves it outside by more than the wall's half-width) and the drawn band's
+/// (`y = 94.95`), so the band decides.
+fn straight_shore_fixture() -> (Vec<Vec2>, Vec<(Vec2, Vec2)>, Vec<ShoreStreet>, Vec<Vec2>) {
     let ring: Vec<Vec2> = [(0.0, 0.0), (300.0, 0.0), (300.0, 84.0), (278.0, 84.0), (278.0, 96.0), (160.0, 96.0), (160.0, 84.0), (140.0, 84.0), (140.0, 96.0), (22.0, 96.0), (22.0, 84.0), (0.0, 84.0)]
         .iter()
         .map(|&(x, y)| Vec2::new(x, y))
@@ -1031,48 +1040,195 @@ fn straight_shore_fixture() -> (Vec<Vec2>, Vec<(Vec2, Vec2)>, Vec<Vec2>, Vec<Vec
     let shore = (0..100).map(|k| (Vec2::new(-50.0 + 4.0 * k as f64, 105.3), Vec2::new(-46.0 + 4.0 * k as f64, 105.3))).collect();
     let mut streets: Vec<Vec2> = (0..=55).map(|k| Vec2::new(40.0 + 4.0 * k as f64, 100.0)).collect();
     streets.extend((0..=3).map(|k| Vec2::new(150.0, 88.0 + 4.0 * k as f64)));
-    (ring, shore, streets, vec![Vec2::new(60.0, 94.0)])
+    (ring, shore, sts(&streets), vec![Vec2::new(110.0, 94.6)])
 }
 
-/// Protects: the straight-shore wall (owner report 2026-12-19): where the one offset behind the furthest street (the
-/// lane, 17.3 m off the shore) would leave the lot at `y = 94` outside at every clearance (8, 4, 2 m: `y = 80, 84, 86`),
-/// the run is laid behind each street where it is ([`local_offset`]): 4 m (half the clearance) inland of the
-/// waterfront street, `y = 96`, straight (to half a metre, past the lane's slants, where the street runs), and rising
-/// behind the lane to within a sample of 4 m inland of its head (`y = 84` at `x = 150`; the sample 2 m along, 1.5 m
-/// lower on the taper's 0.75 slant, is the vertex), so nowhere else along the top. No step of the staircase is left: no vertex of the old
-/// stair corners `(22, 84)`, `(278, 84)` and no right angle along the top. MUTATION: the street-following candidates
-/// dropped from `settle_on_shore`'s chain leave the run as it was (`None`, red); the slant read as `0.0` (a flat
-/// offset at the lane's 21.3 m, the uniform line) leaves the lot outside (red); the line simplified at
-/// `SETTLE_SIMPLIFY_M` instead of `SETTLE_LOCAL_SIMPLIFY_M` keeps a tower per scallop (red).
+/// The turn, degrees, at each vertex of the closed ring `r` for which `keep` holds.
+fn turns_deg(r: &[Vec2], keep: impl Fn(Vec2) -> bool) -> Vec<(Vec2, f64)> {
+    let n = r.len();
+    (0..n)
+        .filter(|&k| keep(r[k]))
+        .map(|k| {
+            let (u, w) = (r[k] - r[(k + n - 1) % n], r[(k + 1) % n] - r[k]);
+            (r[k], (u.dot(w) / (u.dot(u).sqrt() * w.dot(w).sqrt())).clamp(-1.0, 1.0).acos().to_degrees())
+        })
+        .collect()
+}
+
+/// Protects: the straight-shore wall (owner report 2026-12-19) and its stroke clearance (verifier 2026-12-20: the
+/// first cut drew the wall over 163 m of quay on 483920 #3). Where the one offset behind the furthest street (the lane,
+/// 17.3 m off the shore) would leave the lot at `y = 94.6` outside at every clearance (8, 4, 2 m: `y = 80, 84, 86`)
+/// and the line 8 m behind each street (`y = 92`) would too, the run is laid behind each street where it is
+/// ([`local_offset`]) at the street's drawn band: 2.25 (half `WALL_W` curtain) + 1.6 (half `W_FILL` street) + 1.2
+/// (casing) = 5.05 m inland of the waterfront street, `y = 94.95`, straight, rising behind the lane to a flat top
+/// 5.05 m past its head (`y = 82.95`), laid 9.05 m either side of it (`flat_half`: the clearance and a sample
+/// step) and, sampled every 4 m with the kink where it meets the slant dropped, at least the clearance either side. Measured on the drawn strokes, not the centrelines: every street sample stands
+/// at least its band from every side of the ring. No step of the staircase is left, and no turn along the top reaches
+/// 45 degrees (the flat top's corners turn atan 0.75 = 36.9; a point top turned 73.7, the verifier's tooth on #7).
+/// MUTATION: the street-following candidates dropped from `settle_on_shore`'s chain leave the run as it was (`None`,
+/// red); the slant read as `0.0` (a flat offset at the lane's head, the uniform line) leaves the lot outside (red); the
+/// band term dropped from the clearance (`c` for `c.max(b)`) gives lines 4 and 2 m off the street that `line_clears`
+/// refuses (`None`, red); the flat top dropped (`q.dist(f)` for `(q.dist(f) - flat_half(c)).max(0.0)`) is red.
 #[test]
 fn a_shore_wall_behind_a_waterfront_street_runs_straight() {
     let (ring, shore, streets, lots) = straight_shore_fixture();
-    // The uniform lines alone cannot stand: each leaves the lot outside (the old behaviour kept the staircase).
-    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &lots).expect("laid behind the streets");
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &lots, 2.25).expect("laid behind the streets");
     let top: Vec<Vec2> = r.iter().copied().filter(|p| p.x > 45.0 && p.x < 255.0).collect();
-    // A vertex is a tower: three along the street's 210 m (the lane's two feet and its head), not one per scallop the
-    // offset makes between street samples 4 m apart (`SETTLE_LOCAL_SIMPLIFY_M`).
-    assert!(!top.is_empty() && top.len() <= 3, "{} vertices along the top: {r:?}", top.len());
-    // Away from the lane's slants (21.3 - 9.3 = 12 m of rise at 0.75: 16 m either side, and a sample more).
-    for p in top.iter().filter(|p| p.x > 60.0 && p.x < 240.0 && (p.x - 150.0).abs() > 20.0) {
-        assert!((p.y - 96.0).abs() <= 0.5, "straight at y = 96 away from the lane: {p:?} in {r:?}");
+    // A vertex is a tower: four along the street's 210 m (the lane's two feet and the two corners of its flat top),
+    // not one per scallop the offset makes between street samples 4 m apart.
+    assert!(!top.is_empty() && top.len() <= 4, "{} vertices along the top: {r:?}", top.len());
+    // Away from the lane's slants (flat top 9.05 m either side, then 12 m of rise at 0.75: 25 m, and a sample more).
+    for p in top.iter().filter(|p| p.x > 60.0 && p.x < 240.0 && (p.x - 150.0).abs() > 30.0) {
+        assert!((p.y - 94.95).abs() <= 0.5, "straight at y = 94.95 away from the lane: {p:?} in {r:?}");
     }
-    let head = top.iter().copied().fold(Vec2::new(0.0, f64::INFINITY), |a, p| if p.y < a.y { p } else { a });
-    assert!((head.x - 150.0).abs() <= 2.0 && head.y < 86.0 && head.y >= 84.0 - 1e-9, "behind the lane's head: {head:?} in {r:?}");
+    let head: Vec<Vec2> = top.iter().copied().filter(|p| p.y < 84.0).collect();
+    assert!(head.len() == 2 && head.iter().all(|p| (p.y - 82.95).abs() <= 0.5 && (p.x - 150.0).abs() <= 11.0 && (p.x - 150.0).abs() >= 5.05 - 1e-9), "a flat top behind the lane's head: {head:?} in {r:?}");
     assert!(!r.iter().any(|p| p.dist(Vec2::new(22.0, 84.0)) < 1e-6 || p.dist(Vec2::new(278.0, 84.0)) < 1e-6), "a stair corner kept: {r:?}");
-    // No right angle along the top: every turn there is under 75 degrees (a stair's are 90; the lane's head, where two
-    // 0.75 slants meet, turns at most 2 atan 0.75 = 73.7).
+    for (v, t) in turns_deg(&r, |v| v.x > 45.0 && v.x < 255.0 && v.y > 75.0) {
+        assert!(t < 45.0, "a turn of {t:.0} deg at {v:?}: {r:?}");
+    }
+    // The strokes: each street sample at least its band from every side of the wall.
     let n = r.len();
-    for k in 0..n {
-        let (a, v, b) = (r[(k + n - 1) % n], r[k], r[(k + 1) % n]);
-        if v.x > 45.0 && v.x < 255.0 && v.y > 75.0 {
-            let (u, w) = (v - a, b - v);
-            let cos = u.dot(w) / (u.dot(u).sqrt() * w.dot(w).sqrt());
-            assert!(cos > 75.0f64.to_radians().cos(), "a turn of {:.0} deg at {v:?}: {r:?}", cos.acos().to_degrees());
-        }
+    for s in &streets {
+        let d = (0..n).map(|k| dist_pt_seg(s.pt, r[k], r[(k + 1) % n])).fold(f64::INFINITY, f64::min);
+        assert!(d >= s.band.expect("a street") - 1e-9, "the wall's stroke touches the street's at {:?} ({d:.2} m): {r:?}", s.pt);
     }
     // The streets stay outside and the lot inside.
-    assert!(streets.iter().all(|&p| !point_in_poly(p, &r)) && lots.iter().all(|&p| point_in_poly(p, &r)), "{r:?}");
+    assert!(streets.iter().all(|s| !point_in_poly(s.pt, &r)) && lots.iter().all(|&p| point_in_poly(p, &r)), "{r:?}");
+}
+
+/// Protects: the street-following line's inward simplification and its short-side merge (verifier 2026-12-20). The
+/// straight-shore fixture with a stub reaching 1.5 m past the waterfront street (`x = 90`, `y = 98.5` to `100`): the
+/// line steps 1.5 m inland over it (a flat top at `y = 93.45`, 9.05 m either side of the stub, 2 m slants). A plain simplification at 2 m drops that
+/// step, putting the wall 3.55 m from the stub's head; the inward one keeps it. The 2 m slants are then sides under
+/// `SETTLE_LOCAL_MIN_SIDE_M`, closed up by dropping each slant's outer vertex, so the wall clears the stub with no two
+/// towers closer than 7.2 m. MUTATION: `simplify_out(&line, SETTLE_LOCAL_SIMPLIFY_M, -orient, false)` read as
+/// `simplify(&line, SETTLE_LOCAL_SIMPLIFY_M)` gives lines `line_clears` refuses (`None`, red); `merge_short_sides(..)`
+/// skipped leaves the 2 m sides (red).
+#[test]
+fn a_short_stub_past_a_waterfront_street_keeps_its_clearance_and_no_short_sides() {
+    let (ring, shore, mut streets, lots) = straight_shore_fixture();
+    streets.extend(sts(&[Vec2::new(90.0, 98.5), Vec2::new(90.0, 100.0)]));
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &lots, 2.25).expect("laid behind the streets");
+    let n = r.len();
+    for s in &streets {
+        let d = (0..n).map(|k| dist_pt_seg(s.pt, r[k], r[(k + 1) % n])).fold(f64::INFINITY, f64::min);
+        assert!(d >= s.band.expect("a street") - 1e-9, "the wall's stroke touches the street's at {:?} ({d:.2} m): {r:?}", s.pt);
+    }
+    for k in 0..n {
+        let (a, b) = (r[k], r[(k + 1) % n]);
+        if a.x > 45.0 && a.x < 255.0 && b.x > 45.0 && b.x < 255.0 {
+            assert!(a.dist(b) >= SETTLE_LOCAL_MIN_SIDE_M - 1e-9, "a {:.1} m side {a:?} {b:?}: {r:?}", a.dist(b));
+        }
+    }
+}
+
+/// Protects: the street-following line's lot rule (verifier 2026-12-20; 483920 #3 and #10 at 384 x 288, lots 7 m deep
+/// fronting the waterfront street, their centres 6.4 m from its centreline): a lot whose centre falls outside the line
+/// but within the wall's drawn half-width of it (here `y = 95.9`, 0.95 m past the line at `y = 94.95`, inside the old
+/// top at `y = 96`) is under the wall on either side and does not refuse the line; past a narrower wall's half-width
+/// (0.9 m) it does. MUTATION: `local &&` in
+/// `under` read as `false &&` refuses the first (`None`, red).
+#[test]
+fn a_lot_under_the_street_following_wall_does_not_refuse_it() {
+    let (ring, shore, streets, _) = straight_shore_fixture();
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &[Vec2::new(110.0, 94.6), Vec2::new(60.0, 95.9)], 2.25).expect("laid at the band");
+    assert!(r.iter().any(|p| (p.y - 94.95).abs() < 1e-6 && p.x > 30.0 && p.x < 130.0), "{r:?}");
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &[Vec2::new(110.0, 94.6), Vec2::new(60.0, 95.9)], 0.9), None, "a 0.9 m half-width");
+}
+
+/// Protects: a riverbank's house line (`riverbank::BANK_CLASS`, not drawn, band `None`) is no street the line laid
+/// behind each street stands back from (verifier 2026-12-20: on 483920 #3 the first cut ran the wall 3 m from 189 m of
+/// bank, over the riverside houses' fronts). The straight-shore fixture with its waterfront street made a bank line:
+/// the run is laid on the shore, a metre inland (`y = 104.3`), in front of the bank, which it takes in, and rises only
+/// behind the lane. MUTATION: `stands_with(l, true)` read as `stands_with(l, false)` (a bank kept outside like a
+/// street) leaves the run as it was (`None`, red).
+#[test]
+fn a_shore_wall_runs_in_front_of_a_riverbank_house_line() {
+    let (ring, shore, streets, lots) = straight_shore_fixture();
+    let streets: Vec<ShoreStreet> = streets.iter().map(|s| ShoreStreet { pt: s.pt, band: if s.pt.x == 150.0 { s.band } else { None } }).collect();
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &lots, 2.25).expect("laid on the shore");
+    for p in r.iter().filter(|p| p.x > 60.0 && p.x < 240.0 && (p.x - 150.0).abs() > 40.0) {
+        assert!((p.y - 104.3).abs() <= 0.5, "on the shore away from the lane: {p:?} in {r:?}");
+    }
+    assert!(streets.iter().filter(|s| s.band.is_none() && (s.pt.x - 150.0).abs() > 40.0).all(|s| point_in_poly(s.pt, &r)), "the bank taken in: {r:?}");
+    assert!(streets.iter().filter(|s| s.band.is_some()).all(|s| !point_in_poly(s.pt, &r)), "the lane kept out: {r:?}");
+}
+
+/// Protects: `line_clears`, the check on the line as laid: a street sample nearer a side than its band fails it, one
+/// at the band passes, a sample with no band (a bank) is not judged, and one within its band of a run's end (an old
+/// ring vertex) is not judged. MUTATION: `line_clears` returning `true` always (red: the near sample passes); `>= b`
+/// read as `>= 0.0` (red).
+#[test]
+fn a_line_that_touches_a_street_stroke_does_not_clear() {
+    let line = [Vec2::new(0.0, 0.0), Vec2::new(100.0, 0.0)];
+    let ends = [Vec2::new(0.0, 0.0), Vec2::new(100.0, 0.0)];
+    let at = |y: f64, band: Option<f64>| [ShoreStreet { pt: Vec2::new(50.0, y), band }];
+    assert!(!line_clears(&line, &at(5.0, Some(5.05)), ends), "5 m off a 5.05 m band");
+    assert!(line_clears(&line, &at(5.05, Some(5.05)), ends), "at the band");
+    assert!(line_clears(&line, &at(1.0, None), ends), "a bank is not judged");
+    assert!(line_clears(&line, &[ShoreStreet { pt: Vec2::new(2.0, 1.0), band: Some(5.05) }], ends), "beside an end");
+}
+
+/// Protects: `merge_short_sides` (verifier 2026-12-20: 3.8 m and 4.0 m sides, two towers nearly on top of each
+/// other, on 483920 #10 and #7). With the interior on the left (`orient` 1, land toward `+y`): a line with a 1.5 m
+/// step inland and 2.5 m slants loses each slant's outer vertex (the one toward the water), so it moves inland only;
+/// an interior vertex within `SETTLE_LOCAL_MIN_SIDE_M` (7.2 m, twice the drawn tower radius) of an end goes; a narrow
+/// top bending inland (both vertices inner) loses one only where the check allows it, and is left where the check
+/// refuses; the ends never move. MUTATION: `SETTLE_LOCAL_MIN_SIDE_M` read as `0.0` leaves the line as it was (red);
+/// `ok(&c).then_some(c)` read as `Some(c)` cuts the refused top (red); the outer-first order reversed
+/// (`vec![k, k + 1]` for `vec![k + 1, k]`) drops the step's inner corner (red).
+#[test]
+fn a_street_following_line_has_no_side_shorter_than_two_towers() {
+    let p = |v: &[(f64, f64)]| v.iter().map(|&(x, y)| Vec2::new(x, y)).collect::<Vec<_>>();
+    let yes = |_: &[Vec2]| true;
+    let step = p(&[(0.0, 0.0), (30.0, 0.0), (32.0, 1.5), (42.0, 1.5), (44.0, 0.0), (80.0, 0.0)]);
+    assert_eq!(merge_short_sides(&step, 1.0, &yes), p(&[(0.0, 0.0), (32.0, 1.5), (42.0, 1.5), (80.0, 0.0)]));
+    assert_eq!(merge_short_sides(&p(&[(0.0, 0.0), (3.0, 0.0), (20.0, 0.0)]), 1.0, &yes), p(&[(0.0, 0.0), (20.0, 0.0)]), "near the start");
+    let top = p(&[(0.0, 0.0), (20.0, 1.0), (22.0, 1.0), (40.0, 0.0)]);
+    assert_eq!(merge_short_sides(&top, 1.0, &yes), p(&[(0.0, 0.0), (22.0, 1.0), (40.0, 0.0)]), "allowed");
+    assert_eq!(merge_short_sides(&top, 1.0, &|_| false), top, "refused");
+    assert_eq!(merge_short_sides(&p(&[(0.0, 0.0), (1.0, 0.0)]), 1.0, &yes), p(&[(0.0, 0.0), (1.0, 0.0)]), "ends kept");
+}
+
+/// Protects: `drop_loose_ends` (verifier 2026-12-20: a run's end kept as a vertex 3.8 m from the old vertex beside it,
+/// 483920 #10 at 384 x 288). On a 100 m square, a loose run end on the top edge 3 m from a corner goes; the same point
+/// not loose stays; a loose point 3 m from the corner but standing 3 m off the edge (past the 2 m tolerance) stays.
+/// MUTATION: `loose.contains(&v) &&` dropped removes the point that is not loose (red); `SETTLE_LOCAL_SIMPLIFY_M` in
+/// the bend test read as `f64::INFINITY` removes the bent one (red).
+#[test]
+fn a_loose_run_end_beside_a_vertex_is_closed_up() {
+    let sq = |extra: Vec2| vec![Vec2::new(0.0, 0.0), Vec2::new(100.0, 0.0), Vec2::new(100.0, 100.0), extra, Vec2::new(0.0, 100.0)];
+    let on = Vec2::new(97.0, 100.0);
+    assert_eq!(drop_loose_ends(sq(on), &[on]).len(), 4, "the loose end beside the corner goes");
+    assert_eq!(drop_loose_ends(sq(on), &[]).len(), 5, "not loose: kept");
+    let bent = Vec2::new(98.0, 103.0);
+    assert_eq!(drop_loose_ends(sq(bent), &[bent]).len(), 5, "bent past the tolerance: kept");
+}
+
+/// Protects: `drop_loose_ends` acts only where the street-following line laid a run, so every ring the earlier
+/// candidates settle is as it was (the verifier's bar, 2026-12-20: those towns stay byte-identical). The stair fixture
+/// with an extra old vertex at `(100, 70)` on its right side, 3.5 m below the run's bounding sample `(100, 73.5)` (the
+/// last sample outside the 30 m reach, 1.9 m off the chord to the run's first settled point): the line on the shore
+/// lays the run, and both points stay. MUTATION: the
+/// `by_local_any` gate dropped (`drop_loose_ends` always) closes up the bounding sample (red).
+#[test]
+fn a_ring_settled_by_an_earlier_candidate_keeps_its_run_ends() {
+    let (mut ring, shore) = stair_fixture();
+    ring.insert(2, Vec2::new(100.0, 70.0));
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[], 2.25).expect("settled");
+    assert!(r.iter().any(|p| p.dist(Vec2::new(100.0, 73.5)) < 1e-9) && r.iter().any(|p| p.dist(Vec2::new(100.0, 70.0)) < 1e-9), "{r:?}");
+}
+
+/// Protects: the drawn widths [`settle_on_shore`]'s street-following line keeps clear of, pinned to the City Viewer's
+/// own tables (`urban_layout_draw.gd`: `WALL_W` curtain 4.5, palisade 2.2, ditch 1.6; `W_FILL` primary 6, quay 4.6,
+/// street 3.2, lane 1.8, default 3.0; the casing's 2.4 m), and a bank edge drawn by nobody. MUTATION: the `bank` arm
+/// dropped (a bank given the default 3.0 m fill) is red.
+#[test]
+fn the_shore_wall_bands_are_the_drawn_widths() {
+    assert_eq!([drawn_wall_half_m("curtain"), drawn_wall_half_m("palisade"), drawn_wall_half_m("ditch")], [2.25, 1.1, 0.8]);
+    assert_eq!(["primary", "quay", "street", "lane", "other"].map(drawn_street_half_m), [Some(4.2), Some(3.5), Some(2.8), Some(2.1), Some(2.7)]);
+    assert_eq!(drawn_street_half_m(crate::riverbank::BANK_CLASS), None);
 }
 
 /// Protects: the straight-shore wall's own guard ([`total_turn`]): a line laid behind each street is kept only where it
@@ -1089,10 +1245,11 @@ fn a_street_following_line_that_turns_more_than_the_old_run_is_not_kept() {
     let shore: Vec<(Vec2, Vec2)> = (0..100).map(|k| (Vec2::new(-50.0 + 4.0 * k as f64, 105.3), Vec2::new(-46.0 + 4.0 * k as f64, 105.3))).collect();
     let mut streets: Vec<Vec2> = (0..=3).map(|k| Vec2::new(120.0, 91.0 + 4.0 * k as f64)).collect();
     streets.extend((0..=3).map(|k| Vec2::new(180.0, 91.0 + 4.0 * k as f64)));
+    let streets = sts(&streets);
     let lots = [Vec2::new(60.0, 89.5)];
-    assert_eq!(settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &lots), None);
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &lots, 2.25), None);
     // Control: with the lot gone the one offset behind the lanes stands (y = 105.3 - 14.3 - 8 = 83), straight.
-    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &[]).expect("laid behind the lanes");
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &streets, &[], 2.25).expect("laid behind the lanes");
     assert_eq!(r.iter().filter(|p| (p.y - 83.0).abs() < 1e-9).count(), 2, "{r:?}");
 }
 

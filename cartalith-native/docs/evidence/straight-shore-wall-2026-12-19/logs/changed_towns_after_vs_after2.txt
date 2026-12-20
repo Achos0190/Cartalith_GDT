@@ -1,0 +1,15 @@
+towns 474, identical 468, differ 6: ['483920_0', '483920_3', '483920_7', '483920_10', '912345_8', '912345_10']
+483920_0   before ra 2 t60 2 teeth 0 deg/km 379 minside 1.4 | near-wall m {'primary': 130, 'street': 81, 'lane': 36, 'ringroad': 11} | bldg verts under wall 237 | houses 3677
+483920_0   after  ra 2 t60 2 teeth 0 deg/km 324 minside 1.4 | near-wall m {'primary': 130, 'street': 81, 'lane': 36, 'ringroad': 11} | bldg verts under wall 237 | houses 3674
+483920_3   before ra 1 t60 4 teeth 4 deg/km 671 minside 8.1 | near-wall m {'primary': 35, 'street': 100, 'quay': 163} | bldg verts under wall 106 | houses 3966
+483920_3   after  ra 0 t60 1 teeth 1 deg/km 682 minside 7.6 | near-wall m {'primary': 33, 'street': 11} | bldg verts under wall 82 | houses 3966
+483920_7   before ra 0 t60 2 teeth 2 deg/km 609 minside 4.0 | near-wall m {'primary': 28, 'street': 99} | bldg verts under wall 166 | houses 3265
+483920_7   after  ra 0 t60 0 teeth 0 deg/km 614 minside 7.7 | near-wall m {'primary': 25, 'street': 95} | bldg verts under wall 169 | houses 3280
+483920_10  before ra 0 t60 1 teeth 1 deg/km 495 minside 3.8 | near-wall m {'primary': 58, 'street': 8} | bldg verts under wall 153 | houses 3959
+483920_10  after  ra 0 t60 1 teeth 1 deg/km 447 minside 7.6 | near-wall m {'primary': 61, 'street': 6} | bldg verts under wall 147 | houses 3953
+912345_8   before ra 2 t60 6 teeth 4 deg/km 2249 minside 1.4 | near-wall m {'primary': 23, 'street': 28} | bldg verts under wall 20 | houses 496
+912345_8   after  ra 2 t60 5 teeth 2 deg/km 2096 minside 1.4 | near-wall m {'primary': 23, 'street': 19} | bldg verts under wall 22 | houses 495
+912345_10  before ra 0 t60 0 teeth 0 deg/km 369 minside 29.1 | near-wall m {'primary': 38, 'street': 2} | bldg verts under wall 71 | houses 848
+912345_10  after  ra 0 t60 0 teeth 0 deg/km 446 minside 7.9 | near-wall m {'primary': 38, 'street': 2} | bldg verts under wall 70 | houses 846
+b: wf 19.6 km, ra 23, t60 65, teeth 32, 651 deg/km
+a: wf 19.5 km, ra 22, t60 59, teeth 25, 645 deg/km

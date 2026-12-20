@@ -305,8 +305,10 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// `at_a_junction_the_switch_binds_the_run_nearest_the_town`.
 /// v27 (2026-12-20, the straight-shore wall) moves none of the eighteen: it acts only on a shore run that neither the
 /// line on the shore nor the one offset behind its furthest street could lay, which none of them has; its path is
-/// pinned by `cartalith_urban`'s `a_shore_wall_behind_a_waterfront_street_runs_straight`. The hashes below are the v25
-/// values, unchanged.
+/// pinned by `cartalith_urban`'s `a_shore_wall_behind_a_waterfront_street_runs_straight`.
+/// v28 (2026-12-20, the straight-shore wall's follow-up) moves none of the eighteen, for the same reason: it changes
+/// only that last candidate; its paths are pinned by the same test and its neighbours in `wallhug/tests.rs`. The
+/// hashes below are the v25 values, unchanged.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -314,7 +316,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 18]) = (
-        27,
+        28,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),

@@ -1,0 +1,9 @@
+#!/bin/bash
+# dbg.sh DLL TAG SEED TOWNS: headless dump of chosen towns with SWALL_DBG in the sw_b copy.
+G="C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe"
+S=C:/cw/sw_scratch/t2; DLL=$1; TAG=$2; SEED=$3; TW=$4
+cp "$DLL" C:/cw/sw_b/cartalith-native/target/debug/cartalith_godot.dll || exit 4
+O=$S/dbg/$TAG; A=$S/app_d_$TAG; rm -rf $A $O; mkdir -p $A $O
+cd C:/cw/sw_b/cartalith-native/godot-project
+SWALL_DBG=1 SWALL_NOVIEW=1 APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg "$G" --headless --path . _swall_probe.tscn -- --out $O --seed $SEED --towns $TW > $O/log.txt 2>&1
+echo "rc $?"

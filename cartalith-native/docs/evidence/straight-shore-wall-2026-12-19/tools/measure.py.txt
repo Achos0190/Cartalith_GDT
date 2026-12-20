@@ -1,0 +1,45 @@
+"""measure.py BEFORE AFTER: per changed town and totals over every walled waterfront town: the verifier's shape measure
+(vmetric: right-angle turns, turns >= 60, teeth, degrees per km, shortest near-water side) and stroke overlap: metres
+of each outside-or-inside street class whose centreline is within (wall half 2.25 + the class's drawn fill half) of the
+wall's centreline (the verifier's vover at 4.55 for a quay), and building vertices within 2.25 m of it (under the wall)."""
+import sys, os, json, glob, numpy as np
+sys.path.insert(0, os.path.dirname(__file__))
+import vmetric
+WF = {"primary": 6.0, "ringroad": 4.6, "quay": 4.6, "street": 3.2, "lane": 1.8, "bank": 1.0}
+def segd(P, a, b):
+    ab = b - a; l2 = max(ab @ ab, 1e-12); t = np.clip(((P - a) @ ab) / l2, 0, 1)[:, None]
+    return np.hypot(*(P - (a + ab * t)).T)
+def over(d):
+    R = np.array(d.get("ring") or [], float)
+    if len(R) < 3: return None
+    def dmin(S): return np.min([segd(S, R[k], R[(k + 1) % len(R)]) for k in range(len(R))], 0)
+    under = {}
+    for e in d["edges"]:
+        a = np.array(e[:2]); b = np.array(e[2:4]); L = np.hypot(*(b - a)); m = max(1, int(L))
+        S = a + (b - a) * (np.arange(m + 1)[:, None] / m)
+        under[e[4]] = under.get(e[4], 0.0) + L * float((dmin(S) < 2.25 + WF.get(e[4], 3.0) / 2).mean())
+    bv = [v for b in d["buildings"] for v in b]
+    bu = int((dmin(np.array(bv, float)) < 2.25).sum()) if bv else 0
+    sides = [np.hypot(*(R[(k + 1) % len(R)] - R[k])) for k in range(len(R))]
+    return {k: round(v) for k, v in under.items() if v >= 1}, bu
+B, A = vmetric.load(sys.argv[1]), vmetric.load(sys.argv[2])
+keys = sorted(set(B) | set(A), key=lambda s: (s.split("_")[0], int(s.split("_")[1])))
+diff = [k for k in keys if not (k in B and k in A and B[k][0] == A[k][0])]
+print("towns %d, identical %d, differ %d: %s" % (len(keys), len(keys) - len(diff), len(diff), diff))
+tot = {t: dict(ra=0, t60=0, teeth=0, turn=0.0, wf=0.0) for t in "ba"}
+for k in keys:
+    for t, S in (("b", B), ("a", A)):
+        m = S.get(k) and S[k][1]
+        if m:
+            x = tot[t]; x["ra"] += m["ra"]; x["t60"] += m["t60"]; x["teeth"] += m["teeth"]; x["turn"] += m["deg_km"] * m["wf"] / 1000; x["wf"] += m["wf"]
+for k in diff:
+    for t, D in (("before", sys.argv[1]), ("after", sys.argv[2])):
+        s = k.split("_")[0]; f = os.path.join(D, s, "town_%s.json" % k)
+        m = (B if t == "before" else A).get(k)
+        mm = m[1] if m else None
+        o = over(json.load(open(f))) if os.path.exists(f) else None
+        print("%-10s %-6s" % (k, t), ("ra %d t60 %d teeth %d deg/km %.0f minside %.1f" % (mm["ra"], mm["t60"], mm["teeth"], mm["deg_km"], mm["minside"])) if mm else "no wf wall",
+              "| near-wall m %s | bldg verts under wall %s | houses %d" % (o[0] if o else "-", o[1] if o else "-", m[5] if m else -1))
+for t in "ba":
+    x = tot[t]
+    print("%s: wf %.1f km, ra %d, t60 %d, teeth %d, %.0f deg/km" % (t, x["wf"] / 1000, x["ra"], x["t60"], x["teeth"], x["turn"] / max(1e-9, x["wf"] / 1000)))

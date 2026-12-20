@@ -157,7 +157,11 @@ use crate::urban_adapter::{
 /// it is (`cartalith_urban::wallhug::settle_on_shore`'s `local_offset`), so it runs along the shore instead of keeping
 /// the 22 m raster's staircase; every run the earlier candidates laid is unchanged, and with the switch off nothing
 /// moves.
-pub const URBAN_RULES_VERSION: u32 = 27;
+/// `28` (2026-12-20, the straight-shore wall's follow-up, verifier 2026-12-20; with `civ.bank_sites` on): the line
+/// laid behind each street keeps clear of each street's drawn stroke (`cartalith_urban::wallhug::ShoreStreet`'s band),
+/// rises behind a lane in a flat top rather than a point, runs in front of a riverbank's house line, and has no side
+/// under two tower radii; every run the earlier candidates laid is unchanged, and with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 28;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).

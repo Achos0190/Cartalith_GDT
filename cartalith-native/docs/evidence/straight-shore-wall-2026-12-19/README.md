@@ -81,7 +81,8 @@ every run ended `rc 0` (`logs/frames_*.txt`).
 - **#3, river 796 m:** the staircase is gone. The wall runs along the shore behind the waterfront street and rises once
   around the landing's lane.
 - **#7, river 1 432 m:** three right-angle turns become a wall along the water. The x4 frame shows the new line.
-- **#10, river 1 333 m:** the change is a short stretch outside the x4 crop; the x4 frames are the same.
+- **#10, river 1 333 m:** the change is a short stretch, mostly outside the x4 crop. *Corrected 2026-12-20 (verifier):*
+  the x4 frames are not the same; 588 pixels differ on desktop and 147 on the phone, at the crop's lower-left edge.
 - **#1, a sea coast:** the control. Its wall along the sea is straight before and after and unchanged.
 
 No lake town on these two worlds is walled on its shore; a lake frame is not made.
@@ -104,6 +105,151 @@ No lake town on these two worlds is walled on its shore; a lake frame is not mad
   (`logs/rivertown_quick_after.txt`). KY (b): 0 of 14 859 stream-town building vertices in a drawn stroke.
 - **`python -I cartalith-native/tools/par_test.py`:** OK, passed 7 482, failed 0, ignored 231, 81 binaries, doctests
   1 / 0.
+
+## Follow-up after the verifier (2026-12-20)
+
+The verifier found five things wrong with the change above. Each is fixed in `wallhug.rs`, except where noted.
+
+### What was wrong
+
+1. **The street-following line ran over the street it followed.**
+   - On #3, within 4.55 m of the wall's centreline, it covered 163 m of quay, 189 m of bank and 115 m of street.
+   - Cause: the clearance was the street's centreline plus the taper, with no width for the drawn strokes.
+   - Also, `SETTLE_LOCAL_SIMPLIFY_M`'s doc said "never simplified onto the street". That was false: a plain
+     Douglas-Peucker pass moved the line both ways.
+2. **Sharp V's the stair metric did not count.** The lane head on #3 turned 73.7 degrees. #7 had 62 and 68 degrees
+   at its landing.
+3. **#7's landing.** Towers stood close together, the gray strip met the wall without a gate, and new houses stood on
+   the beach.
+4. **Short sides:** 3.8 m on #10 and 4.0 m on #7.
+5. **Prose:** `total_turn` had no "must never" clause, and the #10 frame line above was wrong.
+
+### Change (`civ.bank_sites` only; only the street-following candidate)
+
+- **The drawn stroke is the clearance.**
+  - `ShoreStreet { pt, band }` gives each street sample a band: the wall's drawn half-width plus the street's.
+  - `drawn_wall_half_m`: curtain 2.25, palisade 1.1, ditch 0.8 m.
+  - `drawn_street_half_m`: half of `W_FILL`, plus the casing's 1.2 m. Primary 4.2, ringroad and quay 3.5, street
+    2.8, lane 2.1 m.
+  - Both come from `godot-project/shell/urban_layout_draw.gd`'s `WALL_W`, `W_FILL` and the 2.4 m casing.
+  - A riverbank house line (`BANK_CLASS`) is not drawn, so it has no band. The line may run in front of it, and a
+    riverbank's houses come inside the wall.
+- **`line_clears`** judges every street sample against the drawn line. A line that comes within a sample's band is
+  refused.
+- **The simplify only moves inland.** It is now `simplify_out` turned to the land, and its result must still clear.
+- **Flat tops.** `local_offset`'s plateau is at least half of `SETTLE_LOCAL_MIN_SIDE_M` wide, so the line rises
+  behind a lane head with a flat top, not a point. This is what removes the V's.
+- **No side shorter than two tower radii** (`SETTLE_LOCAL_MIN_SIDE_M` = 7.2 m).
+  - `merge_short_sides` drops the vertex of a short side, outer first. It only keeps a result that still clears.
+  - `drop_loose_ends` closes up a run's end vertex that makes a short side and lies within 1.5 m of the chord.
+  - Both run only where the street-following line laid a run. This keeps every ring the earlier candidates settle
+    unchanged.
+- **Lots under the wall:** a lot within the wall's drawn half-width of the new line is not "left outside".
+- `URBAN_RULES_VERSION` goes from 27 to 28. Frozen saves keep their wall and report older rules. The eighteen pinned
+  hashes are unchanged.
+
+### #7, explained
+
+- **The gray strip is not a bridge.** It is a wall spur (`fortify.rs`'s `wall_spurs`, "dip a spur into the water").
+  - It is wall, so no gate belongs where it meets the ring.
+  - Before the change it ended on the beach. Now it meets the wall at a tower.
+  - Its endpoints are not moved. Moving them would change towns this change must not touch.
+- **The houses on the beach** are wall lots laid on drawn land, between the old line and the new one: +31 houses
+  against before.
+  - None stands on drawn water (`wetv` 0).
+  - With the line pulled straight, the clustered towers at the landing are gone.
+- **The primary street stub at the landing** dead-ends about 21 m short of the market, before and after this change.
+  That predates this work.
+
+### Measures (`logs/metric2_*.txt`, `tools/vmetric.py.txt`)
+
+Every town of 483920 and 912345 at 384 x 288, measured with the verifier's metric.
+
+- **Waterfront wall:** the ring within 40 m of water.
+- **ra:** turns of 75-105 degrees.
+- **t60:** turns of 60 degrees or more.
+- **teeth:** a turn of 45 degrees or more whose neighbours both turn the other way.
+- **deg/km:** total turn per km of waterfront wall.
+
+| | waterfront | ra | t60 | teeth | deg/km |
+|---|---|---|---|---|---|
+| before (`3a282bfb`) | 19.8 km | 55 | 92 | 55 | 749 |
+| after (`76208600`) | 19.6 km | 23 | 65 | 32 | 651 |
+| after2 (this change) | 19.5 km | 22 | 59 | 25 | 645 |
+
+Changed towns, after against after2 (t60, teeth, shortest waterfront side). Over the 474 towns, 468 are byte-identical
+to both earlier dumps, and the same six towns change as before:
+
+| town | after: t60 | after: teeth | after: shortest side | after2: t60 | after2: teeth | after2: shortest side |
+|---|---|---|---|---|---|---|
+| 483920 #0 | 2 | 0 | 1.4 | 2 | 0 | 1.4 |
+| 483920 #3 | 4 | 4 | 8.1 | 1 | 1 | 7.6 |
+| 483920 #7 | 2 | 2 | 4.0 | 0 | 0 | 7.7 |
+| 483920 #10 | 1 | 1 | 3.8 | 1 | 1 | 7.6 |
+| 912345 #8 | 6 | 4 | 1.4 | 5 | 2 | 1.4 |
+| 912345 #10 | 0 | 0 | 29.1 | 0 | 0 | 7.9 |
+
+- **#3's lane-head V (73.7 degrees) is gone.** Its one remaining turn over 60 degrees is the west end, at (888, 1326),
+  62.7 degrees, down from 87.5.
+- **#7's 62 and 68 degree V's are gone.**
+- **#10's remaining turn** is at (1354, 1645), 72.4 degrees, up from 62.9. It is at a run's end, outside the street
+  band, and the stretch is otherwise straighter.
+- **912345 #10** gains one 30-60 degree turn (369 -> 446 deg/km), and has no turn over 60 degrees.
+  The cause was not traced.
+- **#0 and 912345 #8 keep their 1.4 m sides.** Those sides are in runs the uniform candidates laid, which this change
+  does not touch.
+
+**Stroke overlap** (`tools/vover.py.txt`): metres of street within 4.55 m of the wall's centreline, over the whole ring.
+
+| town | quay | bank | street | primary |
+|---|---|---|---|---|
+| #3 before | 5 | 6 | 55 | 36 |
+| #3 after | 163 | 189 | 115 | 29 |
+| #3 after2 | 0 | 0 | 14 | 27 |
+| #7 after | — | — | 117 | — |
+| #7 after2 | — | — | 112 | — |
+
+- On #3, the street and primary metres left after2 are where the land wall meets streets at gates and corners. The
+  shore run clears its band.
+- On #7, before had 135 m of street and after2 has 112 m. Most of it is along the land side, which this change does
+  not move.
+
+**Drawn water:** no building vertex stands on the map's drawn water in any changed town, before, after or after2.
+
+### Frames (opened and looked at)
+
+The new frames are `frames_desktop/` and `frames_phone/`, `*_after2.png`. They were run windowed in Godot 4.8 under
+`C:/cw/.win_lock`, and every run ended `rc 0` (`logs/frames_after2_*.txt`).
+
+Pixels that differ from the `after` frames:
+
+| | #1 | #3 x1 | #3 x4 | #7 x1 | #7 x4 | #10 x1 | #10 x4 |
+|---|---|---|---|---|---|---|---|
+| desktop | 0 | 307 091 | 215 975 | 12 706 | 68 166 | 6 935 | 6 930 |
+| phone (sheet) | 0 | 39 011 | 13 006 | 6 969 | 12 018 | 1 257 | 1 220 |
+
+- **#3:** the wall runs straight behind the waterfront street. It clears the quay and the lane head, and the lane gets
+  a flat-topped notch.
+- **#7:** the V at the landing is gone. The spur meets the wall at a tower.
+- **#10:** the change is a short stretch at the crop's lower-left edge.
+- **#1:** the control, unchanged.
+
+### Checks
+
+- **Unit tests:** 52 wallhug tests.
+  - New ones cover the stroke clearance, the stub past a waterfront street, a lot under the wall, the riverbank house
+    line, a line touching a stroke, the minimum side, loose ends, and that rings settled by an earlier candidate keep
+    their run ends.
+  - `town_freeze`'s v28 literal is updated.
+- **Mutants** (`tools/mutants2.py.txt`, `tools/mutants_p.py.txt`, `logs/mutants2_result.txt`): each mutant was run in
+  isolation with the exact literal, then restored, with the hash checked.
+  - **Killed:** A, B, C, E, E2, F, G, G2, I, J, J2, J3, S, K, L, M, N, O, O2, P.
+  - **Survived:**
+    - **H:** `clears` dropped from the `find`. The simplify and the merge already check `clears`, and the offset
+      clearance enforces the band on the samples, so the extra check is a backstop.
+    - **P2:** the gate on `drop_loose_ends` on the untangle path. No fixture reaches that path with a loose end.
+- **`_rivertown_probe.gd --quick`**, app state: `RESULT: PASS (0 failed) checks=20` (`logs/rivertown_quick_after2.txt`).
+- **`python -I cartalith-native/tools/par_test.py`:** see `cartalith-native/docs/STATUS.md`'s entry.
 
 ## Not done
 

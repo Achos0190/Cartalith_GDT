@@ -1,0 +1,24 @@
+"""vover.py: for each town, metres of street/quay/bank edge (outside the ring) whose centreline lies within OVER_M of
+the wall's centreline (drawn curtain half-width 2.25 m + a quay's half fill 2.3 m = 4.55 m: the street drawn under the
+wall), before and after; and near-water ring sides shorter than 10 m (towers closer than 10 m)."""
+import json, sys, glob, os, numpy as np
+OVER_M = 4.55
+def segd(P, a, b):
+    ab = b - a; l2 = max(ab @ ab, 1e-12); t = np.clip(((P - a) @ ab) / l2, 0, 1)[:, None]
+    return np.hypot(*(P - (a + ab * t)).T)
+def run(f):
+    d = json.load(open(f)); R = np.array(d.get("ring") or [], float)
+    if len(R) < 3: return None
+    under = {}; 
+    for e in d["edges"]:
+        a = np.array(e[:2]); b = np.array(e[2:4]); L = np.hypot(*(b - a)); m = max(1, int(L))
+        S = a + (b - a) * (np.arange(m + 1)[:, None] / m)
+        dm = np.min([segd(S, R[k], R[(k + 1) % len(R)]) for k in range(len(R))], 0)
+        under[e[4]] = under.get(e[4], 0.0) + L * float((dm < OVER_M).mean())
+    sides = [np.hypot(*(R[(k + 1) % len(R)] - R[k])) for k in range(len(R))]
+    return {k: round(v) for k, v in under.items() if v >= 1}, sorted(round(s, 1) for s in sides if s < 10)
+for t in sys.argv[3:]:
+    s, k = t.split("_")
+    for tag in ("before", "after"):
+        r = run(os.path.join(sys.argv[1] if tag == "before" else sys.argv[2], s, "town_%s_%s.json" % (s, k)))
+        print(t, tag, r)
