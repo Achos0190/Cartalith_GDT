@@ -1103,7 +1103,10 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Program outline drafted (2026-12-20, `OUTSTANDING_WORK.md` item 4a, started early by the owner).** `PROGRAM_OUTLINE.md`
   at the root describes `main` at `8b2fc431`: what the program is, the generation pipeline stage by stage, the features by
   domain, each at a named symbol, with its unchecked claims listed as UNVERIFIED in its last section. `README.md` now opens
-  with a picture of the program and links it. Not yet done: the Fable read for gaps, and a refresh after CB-9 (the causal
+  with a picture of the program and links it. The Fable read for gaps is done (2026-12-20): the outline gained the
+  erosion order and the manual-passes block, the late terrain edits, the `WorldState` contract, the civilisation pipeline,
+  the editing subsystems, the two save paths, the workflows, the name-reached surface and the thread owners, each re-opened
+  at the code of `8b2fc431`; what stayed unchecked is its last section. Not yet done: a refresh after CB-9 (the causal
   belts are off at `8b2fc431`).
 - Annotation-pass defects fixed 2026-11-30: `cartalith-trace`'s `write_f64` (used by `Fields::record_f64`) writes a NaN or infinity
   as JSON `null`, not `0` (`tools/trace_report.py` only prints or string-compares values, so it tolerates it; test

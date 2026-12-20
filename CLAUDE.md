@@ -200,6 +200,7 @@ current app**; everything else is in `archive/` (one row below), and a name that
 | `MISTAKES.md` | **read at session start**: every confirmed mistake, its root cause, the rule and how to verify. Owner instruction, 2026-09-03 |
 | `SESSION_HANDOFF.md` | **paste this to start a new session**: the standing goal, the commit and push protocol, the commands that derive current state. Carries no counts, hash or test total |
 | `README.md` | crates, reading order, discipline (status is `STATUS.md`'s) |
+| `PROGRAM_OUTLINE.md` | a map of what the program is and where each part lives in the code: the generation stages, the civilisation pipeline, the editing subsystems, the save paths, the workflows and the name-reached surface, each at a named symbol, with its unchecked claims listed. Describes a fixed `main` commit (named in its header); not a status file |
 | `OUTSTANDING_WORK.md` | **what is left, and only that**: the owner's next-in-order list, open work by area (one line each: what is left, owner, symbol), blocked, held, owner questions owed. A router, not state; it never grows a "done" column. A finished line is moved to `archive/OUTSTANDING_DONE_LOG.md` (owner, 2026-12-06) and recorded in `STATUS.md` |
 | `LARGE_ITEM_RULINGS.md` | every owner ruling, dated, newest last: decisions, never status. Cite a ruling rather than re-asking the owner |
 | `DECISIONS.md` | every architectural choice, what it beat, and why |

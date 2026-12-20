@@ -8,6 +8,11 @@
 > still behind a switch that is off in the shipped app; CB-7 to CB-9 are being built on the working branch after this
 > commit. This outline will be updated after CB-9 (`OUTSTANDING_WORK.md` item 4a).
 >
+> **Gap read applied (2026-12-20).** A Fable read found the first draft too thin to serve as the refactor's functional
+> baseline (`CODEBASE_REFACTOR_PROPOSAL.md` §3.2 items 1-6). Sections 2.4, 2.5, 3 (stage list, 3.1 output contract, 3.2
+> civilisation pipeline, 3.3 editing subsystems), 4.6 (the two save paths) and 4.8 (workflows) were added or rewritten, each
+> claim re-opened at the code of `8b2fc431` in a read-only worktree. What was read and what was not is in sections 5 and 6.
+>
 > **How it was made.** Readers split by area opened the code at `8b2fc431`, an independent verifier re-opened each claim
 > at its symbol, and the writer re-checked the additions. Every claim names the symbol it was checked at
 > (`crate::module::function` for Rust, `file.gd::func` for GDScript). A claim that could not be checked at the code is
@@ -57,7 +62,8 @@ The Cargo workspace is `cartalith-native/crates/`; the Godot project is `cartali
 | `cartalith-knowledge` | retrieval over the Vault and the world's data: BM25, no model, no socket (its `lib.rs` header) |
 | `cartalith-llm` | the assistant's protocol half: no Godot types and no network use; the wire is Godot's `HTTPClient` in `shell/llm_wire.gd` (its `lib.rs` header) |
 | `cartalith-trace` | opt-in JSON-lines tracing (`cartalith_trace::{NUM_KEYS, is_name}`) |
-| `cartalith-godot` | the `gdext` boundary: the `WorldGen` class (`lib.rs`, its `#[func]` surface) and Godot-free modules for render, LOD, export and the bridges |
+| `cartalith-llm-loopback` | test-only: drives `cartalith-llm`'s gate, request builders and decoders over a real loopback TCP socket against an in-test mock server; "ships no code", nothing depends on it (its `Cargo.toml` description; its `src/lib.rs` is empty). It exists so `cartalith-llm` itself can stay socket-free (`cartalith-llm/tests/llm_it/no_network.rs`) |
+| `cartalith-godot` | the `gdext` boundary: the `WorldGen` class (`lib.rs`, its `#[func]` surface, spread over many `impl WorldGen` blocks in the bridge files; section 2.4) and Godot-free modules for render, LOD, export and the bridges |
 
 The shell reaches the engine through **`engine_bridge.gd::EngineBridge`**. Its header says the generate call runs on a
 worker thread and that a second direct caller would race it. (Whether every workspace reads only through `EngineBridge`
@@ -95,6 +101,55 @@ Each switch in `params::defaults` carries a comment naming its ruling.
 
 Whether a save without a key reloads it as off was not re-opened here: **UNVERIFIED** (`STATUS.md` states it).
 
+### 2.4 The name-reached surface
+
+The shell calls the engine by name: `EngineBridge` guards most calls with `_has("name")` and routes others through
+`world_gen.callv("name", [...])` (for example `engine_bridge.gd::export_session_begin`), so a rename of a Rust function is
+not a compile error in GDScript. The surface, counted at `8b2fc431` over `cartalith-godot/src` with a line-anchored
+`#[func` match (comment mentions excluded): **929 `#[func]`s in 47 files**.
+
+- **`WorldGen`** (`#[class(base=RefCounted)]`, `lib.rs`): **867**, of which 496 are in `lib.rs` itself. The rest sit in
+  secondary `#[godot_api(secondary)] impl WorldGen` blocks in the bridge files (the largest: `vault_bridge.rs` 87,
+  `river_stroke.rs` 19, `export_raster.rs` 18, `project_bridge.rs` 17, `colour_paint_bridge.rs` 17, `bank_site.rs` 15,
+  `poi_bridge.rs` 14, `chronos_bridge.rs` 14). The count is by subtraction: 929 minus the 62 on the classes below.
+- **Other classes, 62:** `WalkingSkeleton` (`lib.rs`, a `Node`, 1; its own doc says nothing in the shell calls it),
+  `LlmStream` (`llm_stream.rs`, 31), `LlmBridge` (`llm_bridge.rs`, 11), `LodSweepMetrics` (`lod_sweep.rs`, 7),
+  `LlmModels` (`llm_models.rs`, 5), `Trace` (`trace_bridge.rs`, 5), `GenerationProgress` (`progress_bridge.rs`, 2). Only
+  `WorldGen`'s functions share one object; the other six classes are separate `RefCounted` objects.
+- **The one autoload** in `project.godot` is `_fennara_game_capture` (`addons/fennara/runtime/game_capture_helper.gd`),
+  an editor-MCP helper that, per the comment above it, frees itself at runtime unless `FENNARA_RT_SPEC` is set; it is not
+  part of the app. There is no game-logic autoload: the shell is a scene tree built by `app.gd::DccApp`.
+- **`cartalith-native/docs/evidence/assistant-actions-ac0-2026-10-31/tools/tasks.json`** is not part of the surface. It is
+  AC-0's 30 labelled assistant tasks (`about`, `tasks`), an input fixture that `tests/params_it/ac2_actions.rs` and
+  `ac4_live.rs` read with `include_str!` or `fs::read_to_string` to score the action catalogue's search reach. It cannot
+  move or be renamed without turning those tests red (`CLAUDE.md` says so too).
+- **Not checked:** how many of the 929 the shell actually reaches (the 2026-09-06 comment on `WalkingSkeleton` records
+  "468 `#[func]`s ... one of eight nothing reaches"; that census was not repeated): **UNVERIFIED**.
+
+### 2.5 Thread owners
+
+Only one thing may use `WorldGen` at a time; the rest of the threading is separate pools.
+
+- **The generate worker.** `engine_bridge.gd::generate` starts a Godot `Thread` that runs `_worker` (`generate_sized`, or
+  `generate_world_structure_sized` for an archetype, then `warm_render_caches`), and `_finish` joins it on the main thread.
+  While `generating` is true no `#[func]` may be called from the main thread (the file says so and the wrappers refuse).
+  The same pattern, other workers: `_import_worker` (`import_heightmap`), `load_save_warmed`'s `_open_warm_worker`
+  (`warm_open_caches`), `region_new_world`, `landmark_run` and `landmark_refine_view`.
+- **`LodWorker`** (`lod_worker.rs`): its own `rayon::ThreadPool` whose threads are named `cartalith-lod-<i>`, spawned by hand
+  so the `JoinHandle`s are kept for shutdown; `spawn_tracked(name, f)` is the counted `std::thread` spawn for jobs that can
+  outlive the `WorldGen` that started them (users: `bank_site.rs` twice, `ef9_bridge.rs`).
+- **The Rayon pool** for engine maths: `cartalith_engine::ensure_thread_pool` builds it, sized from settings, and
+  `set_configured_thread_count` only *records a preference and applies it immediately if it is the call that builds the
+  pool*; otherwise it is inert until the next launch (its own comment, which records that the first version of the return
+  value was wrong). Any `par_iter()` before `ensure_thread_pool` builds Rayon's implicit global pool, which is why
+  `load_save` calls `ensure_thread_pool` itself.
+- **`llm_stream`** owns no thread and no socket. The wire thread is `shell/llm_wire.gd`'s Godot `Thread`
+  (`_thread.start(_run...)`), which only polls `HTTPClient` and queues raw bytes; the main thread drains the queue into
+  `LlmStream` (gdext here is built without `experimental-threads`, so a Godot type touched off-thread panics).
+- **`knowledge_service`** runs on the main thread only, inside a shell call and only while no generation holds the engine;
+  a cold index build of a very large Vault is synchronous (its module doc: 2.7 s at 10 000 notes).
+- **Export writer.** `export_session_close` is polled because the writer finishes on its own thread (section 4.6).
+
 ## 3. The generation pipeline, stage by stage
 
 One Generate call is `cartalith_engine::generate_terrain_inner(p: &WorldParams, force_precarve_flow)` → `WorldState`.
@@ -110,8 +165,7 @@ When river carving is off (`p.carve_rivers` false), `EROSION`, `HYDROLOGY` and `
 The stages, in the order `generate_terrain_inner` runs them:
 
 1. **Set-up.** `cartalith_engine::ensure_thread_pool` (the CPU worker pool), `progress::begin_run`, then the
-   `EXTENT_SCALE` tick. GPU is opened only by `cartalith_engine::open_gpu_set`, which returns `None` unless `p.use_gpu`
-   and `cartalith_gpu::gpu_allowed_for_grid(gw, gh)`; `gpu_stages_used` records what ran.
+   `EXTENT_SCALE` tick. (The GPU is not opened here; see step 3.)
 
 2. **World structure** (optional, `p.world_structure.enabled`, off in the engine defaults). Builds
    `cartalith_terrain::generate_continentality_field(gw, gh, world, seed, continentality, fragmentation)` and passes it
@@ -119,7 +173,9 @@ The stages, in the order `generate_terrain_inner` runs them:
    forces plate count, velocity and volcano count from the archetype unless `ws_tect_editable` (the reference's
    `deriveFromWorldStructure`). Whether the shell turns it on at boot: **UNVERIFIED**.
 
-3. **Tectonics.** `cartalith_engine::tectonic_substrate` (crate-private) builds plates, plate id, stress, age, the base
+3. **Tectonics.** The `TECTONICS` tick, then `cartalith_engine::open_gpu_set(p)`, which returns `None` unless `p.use_gpu` and
+   `cartalith_gpu::gpu_allowed_for_grid(gw, gh)` (`gpu_stages_used` records what ran); it runs **after** the tick and
+   before the substrate is built. Then `cartalith_engine::tectonic_substrate` (crate-private) builds plates, plate id, stress, age, the base
    height field and, where drawn, the belt rock and belt envelope. Its doc says it must never call `progress::*` or
    record a GPU backend, because the New World preview also calls it (`cartalith_engine::preview::preview_params`, whose
    module doc repeats the rule). Its internal step order was not re-read: **UNVERIFIED**.
@@ -134,45 +190,215 @@ The stages, in the order `generate_terrain_inner` runs them:
      `cartalith_engine::{belt_envelope, cb8_relief_zones, late_breach_cells}`,
      `cartalith_terrain::belt::structure::build_structure` and `belt::dissect` (carving only inside drawn zones, never
      below sea, on a `NET_KM` grid). Off in the shipped app; see the note at the top.
+   - **Arc islands.** `cartalith_terrain::belt::arc_islands(&b.raw0, &field, &b.arc, b.sea, ...)`, computed in
+     `generate_terrain_inner` when belts are drawn in km (empty off the front tier); the sea-level solve
+     (`world_sea_level_without`) then leaves those islands out of its pool.
 
-4. **Volcanism.** `cartalith_terrain::stamp_volcanoes_provinces_traced` or `stamp_volcanoes_simple_traced` stamp the
-   edifices, and `cartalith_terrain::auto_crater_count` sets the crater count, both called from `generate_terrain_inner`
-   after the `VOLCANISM` tick (`VOLCANO_APPEARANCE_RESEARCH.md`). The volcano-kind switches are listed in `STATUS.md`.
+4. **Volcanism and craters.** The `VOLCANISM` tick, then `cartalith_terrain::stamp_volcanoes_provinces_traced` or
+   `stamp_volcanoes_simple_traced` stamp the edifices (a `VolcanoTrace` records each one when `geology_model` is on), with
+   `cartalith_terrain::auto_crater_count` setting the crater count (`VOLCANO_APPEARANCE_RESEARCH.md`). Then
+   `cartalith_engine::stamp_craters` stamps impact craters, and, when `p.tect.orogen_relief`,
+   `cartalith_terrain::orogen::soft_ceiling_to(v, top)` runs over the whole field (the cap is `EARTH_CONE_HEADROOM` with
+   `peak_earth`, else `HIGH_CEILING_HEADROOM`), followed by the clamp to 0..1. The volcano-kind switches are listed in
+   `STATUS.md`.
 
-5. **Earth-like heights** (`p.hypsometry_earth`; Rulings IH, II, IL, KI, KQ). `cartalith_terrain::hypsometry::remap_land_heights`
-   is a monotone remap of land heights toward Earth's curve, run before every stage that reads relief
-   (`HEIGHT_DISTRIBUTION_SCOPE.md`). Its constants were not re-opened: **UNVERIFIED**.
+5. **Earth-like heights** (`p.hypsometry_earth`; Rulings IH, II, IL, KI, KQ). `cartalith_engine::level_land` calls
+   `cartalith_terrain::hypsometry::remap_land_heights`, a monotone remap of land heights toward Earth's curve
+   (`HEIGHT_DISTRIBUTION_SCOPE.md`). **Where it sits:** after the volcano and crater stamping and the soft ceiling of step 4,
+   and before the old volcano kinds, the geology column, erosion, rivers, lakes and climate. It is **not** before every stage
+   that reads relief: the late volcano kinds and terrain edits of step 9 read and move the field after it, and the end of
+   `generate_terrain_inner` re-lifts any cell that was land at the remap but is under the sea by then to one metre above it
+   (`land_at_remap`). Its constants were not re-opened: **UNVERIFIED**.
+
+   **Old volcano kinds (VA-6), still before geology.** With `p.volc.kind_caldera` (and `edifice_model` and `morphometry`)
+   `cartalith_terrain::volcano_kinds::reprofile_calderas`; with `kind_supervolcano` a site from `supervolcano_site` and
+   `volcano_kinds::stamp_supervolcano` (its table row is written after the geology column has read the stamped rows).
 
 6. **Geology (Rulings BH, BJ; `GEOLOGY_FIRST_SCOPE.md`).** `cartalith_terrain::geology::build_geology(&GeologyInputs) ->
    GeologyColumn`: a per-cell rock type and column from pre-erosion causes. With `relief_model` on,
    `cartalith_erosion::construction::construct_relief` shapes relief by rock; the geological clock is
    `cartalith-engine/src/geo_clock.rs`. Both are off in the app.
 
-7. **Climate, first pass.** `cartalith_climate::compute_temperature` and `simulate_weather_with` (the weather grid;
-   `climate.rain_bspline` on in the app).
+7. **Climate, first pass, and the structural flow.** `cartalith_climate::compute_temperature` and
+   `simulate_weather_with` (the weather grid; `climate.rain_bspline` on in the app), then the flow accumulation that
+   `p.integrate_drainage` routes over a depression-filled surface: **every accumulation in this function is
+   `compute_flow_with`** over `routing_view_with(...)` (Ruling EZ item 3), on both the carve and no-carve paths. The
+   filled surface is taken fresh at each call, because the carve moves the field between them.
 
-8. **Erosion and hydrology** (only with `p.carve_rivers`; the pre-carve flow skip is `DECISIONS.md` §7f). In order:
-   karst dissolution on exposed soluble rock (`cartalith_erosion::karst::karst_dissolution`, with `geology_karst`), the
-   river network (`cartalith_hydrology::build_channels_routed_with`, on a depression-filled routing surface, §7o), its
-   polylines (`cartalith_hydrology::trace_river_polylines`), and one carve over the whole network
-   (`cartalith_hydrology::carve_channel_network`, Ruling BD) whose width depends on rock with `geology_carve`
-   (`cartalith_erosion::carve_width`, GF-6). Depressions the routing surface fills stay as lakes rather than being
-   trenched. The erosion passes themselves are in `cartalith_erosion::passes` (glacial ELA on in the app); their bodies
-   were not re-opened: **UNVERIFIED**.
+8. **Erosion, rivers and the manual passes.**
+   - **With `p.carve_rivers`** (the pre-carve flow skip is `DECISIONS.md` §7f). The `EROSION` tick, then, in order:
+     the light pass, `rock.stream_power` and `rock.rebound` (not when relief was constructed or `streak.skip_light_pass`);
+     `rock.threshold_hillslope` (acts only when `rock.on`); `rock.karst` (with `geology_karst` and a rock column; deliberately
+     **not** gated on `geology_processes`, Ruling IR item 3, so it runs in the app);
+     `recompute_resistance_after_erosion` (only with `tect.dynamic_lithology`); `rock.glacial` if `rock.on &&
+     p.passes.glacial`; `rock.coastal` if `p.passes.coastal`, on the coastal flow. (`rock` is a `RockContext`, `on` =
+     `geology_processes` with a column present. Off, which is the app today, `stream_power`, `rebound`, `glacial` and
+     `coastal` fall through to the plain kernels, `stream_power_kernel`, `isostatic_rebound`, `glacial_kernel_to` and
+     `coastal_process_to`.) Then the
+     `HYDROLOGY` tick, `rock.runoff`, `compute_flow_with`, the river network
+     (`cartalith_hydrology::build_channels_routed_with`, §7o), its polylines (`trace_river_polylines`), the rock-aware
+     widths (`rock.carve_widths`, GF-6) and the one carve over the whole network (`carve_channel_network`, Ruling BD, unless
+     `streak.skip_channel_carve`), then `rock.strip`. Depressions the routing surface fills stay as lakes rather than being
+     trenched. The `CLIMATE` tick follows: flow, `compute_temperature`, `simulate_weather_with`, the moisture correctors
+     and the ocean-current step are recomputed on the carved surface.
+   - **Without it,** `EROSION`, `HYDROLOGY` and `CLIMATE` tick together and nothing above runs.
+   - **The manual passes, `if p.passes.any()`.** This block runs on **every app world**, because
+     `cartalith_godot::params::defaults` sets `p.passes.glacial = true` (Ruling AU: new worlds run the glacial pass for
+     LOD-D4's ice). Inside it: `velocity_erode_kernel` (`q.velocity`); `rock.glacial` when `q.glacial && !(rock.on &&
+     p.carve_rivers)`, which in the app (rock model off) is **here, after the carve**; `rock.coastal` when `q.coastal &&
+     !p.carve_rivers`; `hillslope_diffuse_to` (`q.hillslope`); `evolve_cycles` rounds of stream power, rebound and
+     `refresh_climate`; the sediment pass (`compute_flow_routed_with`, which wraps `compute_flow_with` over the routing
+     view, then `route_sediment` and `rock.deposit`, `q.sediment_fill`); `apply_tidal_sedimentation` (`q.tidal_flats`);
+     and a final `refresh_climate` (temperature, rainfall, discharge, ocean currents) to pay the reference's
+     `computeFlow(true); refreshClimate()` tail once. Which of the other passes are on in the app was not re-opened:
+     **UNVERIFIED**; only `passes.glacial` and `passes.glacial_ela` are set in `params::defaults`.
 
-9. **Climate refresh and final flow.** Temperature and rain are recomputed on the carved surface, and discharge comes from
-   `cartalith_hydrology::compute_flow_routed_with`.
+9. **Late terrain edits.** All after the passes, and none recomputes flow or climate afterwards (the doc comments say so:
+   integrated drainage already routes over a filled surface):
+   `cartalith_terrain::edifice_pits::fill_edifice_pits` (Ruling CO, `volc.fill_edifice_pits && edifice_model`);
+   `cartalith_terrain::orogen::breach_belt_pits` (the late breach, when an orogen belt exists: drains the belt's closed
+   hollows, never the open sea or a summit depression; Ruling CU item 1, widened in causal mode by
+   `late_breach_cells`); `volcano_kinds::record_supervolcano`; `volcano_kinds::late_kinds` (dome, maar);
+   `volcano_kinds::flood_basalt_row`; `edifice_pits::dry_active_craters`; `cartalith_terrain::lava_flows::lava_benches`
+   (`volc.lava_bench`); then the coast re-lift of step 5. Each volcano-kind step is behind its own switch.
 
-10. **Ecology and soils.** The last two ticks only; the work is in `cartalith-civ` after generation.
+10. **Ecology and soils ticks, then the result.** `ECOLOGY_BIOMES` and `RESOURCES_SOILS` tick back to back, then
+    `progress::finish` and the `WorldState` of section 3.1. The work for both stages is in `cartalith-civ` (section 3.2).
 
-**After generation, in the civ layer.** Lakes are classified by `cartalith_civ::build_water_bodies` and balanced by
-`cartalith_civ::lake_balance` (`RIVER_REALISM_SCOPE.md` RR-6), not inside `generate_terrain_inner`. Köppen climate is
-computed on demand from the sample path: `cartalith_godot::sample_bridge` imports
-`cartalith_climate::koppen::{KOPPEN_KEYS, KoppenParams, compute_seasons_with, koppen_color}`.
+### 3.1 The output contract: `WorldState`
+
+`generate_terrain_inner` returns `cartalith_engine::WorldState`; it carries no civilisation. Fields (types as declared):
+`sea_level: f64`; `field: Arc<Vec<f32>>` (height, 0..1); `plate_id: Vec<u16>`; `boundary_mask: Vec<u8>`;
+`stress_field`, `shear_field: Vec<f32>`; `boundary_type: Vec<u8>`; `age_field`, `resistance_field`, `crust_field`
+(the pre-edit substrate heights, `base_raw`), `volcanic_field`: `Arc<Vec<f32>>`; `impact_field: Vec<f32>`; `temperature`,
+`rainfall`, `flow_discharge: Arc<Vec<f32>>`; the routing record `integrated_drainage: bool`,
+`routing_roughness: Option<i64>`, `basin_routing: bool`; the carve outputs `channels: Option<ChannelResult>`,
+`stream_order: Option<Vec<i16>>`, `river_mask: Option<Vec<u8>>`, `river_floor: Option<Vec<f32>>` (all `None` without
+`carve_rivers`); `gpu_stages_used: Vec<String>`; `geology: Geology` (the column or its absence); and
+`volcanoes: Option<Arc<Vec<PlacedEdifice>>>`.
+
+`flow_discharge` is the last `compute_flow_with` over `routing_view_with`'s surface (the post-carve one on the carve path,
+the one in step 7 otherwise); `compute_flow_routed_with` is only the sediment pass's wrapper. The public entry is
+`cartalith_engine::generate_terrain(p)`, which calls `generate_terrain_inner(p, false)`; it returns a world and cannot
+fail, so "refuse and say why" lives in the shell (`engine_bridge.gd::generate`'s VRAM check) and in `WorldGen`
+(section 3.3, error contracts).
 
 **Whole-world and local re-runs.** `cartalith_engine::erode_op::erode_op(ws, p, &ErodeOpts)` is a separate whole-world
-erosion op over a `WorldState`. `cartalith_engine::rock_paint` re-erodes a painted area through
-`cartalith_erosion::tile::tile_erode_rock` (with `uniform_area_seed`); `cartalith_erosion::tile` also has `tile_erode`.
+erosion op over a `WorldState` (the reference's droplet-erosion button). `cartalith_engine::rock_paint` re-erodes a painted
+area through `cartalith_erosion::tile::tile_erode_rock` (with `uniform_area_seed`); `cartalith_erosion::tile` also has
+`tile_erode`. Köppen climate is computed on demand from the sample path: `cartalith_godot::sample_bridge` imports
+`cartalith_climate::koppen::{KOPPEN_KEYS, KoppenParams, compute_seasons_with, koppen_color}`.
+
+### 3.2 After the terrain: the civilisation pipeline
+
+**Entry.** `WorldGen::generate` calls `generate_sized(seed, width_km, grid_w, grid_h)`: it refuses (prints and returns,
+leaving the previous world) when `bake.check(Mutation::Generation)` fails because the world is finalized; otherwise
+`call_params`, `resolve_peak`, `release_world`, `generate_terrain(&p)`, then **`WorldGen::absorb(ws, &p, seed,
+ORIGIN_GENERATED)`**. `absorb` stores the world, computes `coarse_ocean_wind_fields`, and calls
+**`compute_civilisation(&ws, ...)`** itself, so every generate yields a civilisation layer with no separate call. It then
+builds the editors (`SculptEditor`, `IconEditor`, `CivTools`, `PaintEditor`, `LabelBridge`, `InfraTools`), the stage graph
+(`pipeline_stage_graph`), clears the undo stacks and the Vault's links and timelines, and records "Generate world" in the
+ledger as a floor entry.
+
+**Order inside `compute_civilisation`** (read from its `gen_watch::mark` sequence and calls; the function is private in
+`cartalith-godot/src/lib.rs`):
+1. Water bodies (`sea_live_bridge::water_bodies_at`, which classifies with `build_water_bodies` and balances with
+   `lake_balance` when `p.lake_balance`), `build_biome_raster`, `build_lithology`, `build_soil_fertility`,
+   `build_water_access`, the wetland mask, `build_carrying_capacity`.
+2. `build_resource_potentials`; then corridors, landmass quality, coast reach and the flood field.
+3. The river network and the river terms for siting (`build_river_reach`, `build_river_front`, `build_river_on`,
+   `build_river_confluence`).
+4. `build_settlement_suitability`, `find_settlement_seeds`, **`place_settlements_on_rivers`**.
+5. **`civ_iterative_network_with`** (the auto-populate road network), `civ_select_metropolises`, then
+   `way_merge::civ_merge_network_paths`.
+6. `build_travel_cost`, `name_and_populate_settlements_with_rng`, `junction::civ_junction_settlements`,
+   `civ_seed_villages_on_rivers`, the way consolidation, `tools::civ_connect_village_addons`,
+   `timeline::civ_apply_recovery`, `way_merge::{civ_snap_junction_ends, civ_join_tracks_to_network}`.
+7. Trade balances (`civ_resource_trade_balance`), coast SDF and settlement explanations.
+8. Territory: `border_terrain::assign_territory_terrain` and `provinces_terrain` (cost-distance, with
+   `opts.border_friction`), or `assign_territory` when that path is not taken; provinces fall back to
+   **`civ_generate_provinces`**.
+9. Continents (`civ_continents_with_cultures`), river ports (`river_port::river_port_mouth`), sea routes
+   (**`civ_sea_routes_lanes`**), tid assignment, agrarian density and the place extras.
+
+`cartalith_civ::place_settlements`, `build_road_network` and `civ_sea_routes` exist in `cartalith-civ` but
+`cartalith-godot` does not call them; the app path uses the three bold names above (the source comment says the real
+auto-populate network is not `build_road_network`). Whether other crates or tests still call the older three was not
+checked: **UNVERIFIED**.
+
+**Re-entry.** `WorldGen::civ_rebuild(CivRebuild)` is the one path every rebuilding stage shares, and it needs a
+`WorldSource::Generated` world (a terrain-only loaded one is refused with `full_world_refusal`). `recompute_civilisation`
+is `Downstream` (keeps the settlement list and its tids, re-derives the rest), `civ_populate` is `Replace` (everything
+new), `civ_auto_routes` is `Routes` (refuses an empty settlement list), and `civ_seed_villages_now` is `Villages`. The shell
+runs them after New World's Create through `auto_populate.gd::AutoPopulate.run`, whose comments say Generate, `civ_populate`
+and `civ_auto_routes` agree digest for digest.
+
+**The civilisation modules `cartalith-civ` holds that this outline's section 4.2 does not describe** (opened for their
+header line only; behaviour is **UNVERIFIED**):
+
+| Module | What its header says it is |
+|---|---|
+| `trade` | trade flows: who trades with whom, over what water, along which way (`GUI_GAP_REGISTER.md` IN-13) |
+| `military` | fortification and defensive strength (CV-25) |
+| `manpower` | what a polity can put and keep under arms (`MILITARY_MANPOWER_SCOPE.md`) |
+| `garrison` | per-settlement garrisons, derived by splitting each faction's standing army (Ruling AW) |
+| `conflict` | the drawn-conflict overlay entity: a front, arrow, siege or battle (SP-4) |
+| `campaign` | war campaigns read for one year of the timeline cursor (Ruling AW) |
+| `belief`, `religion_library`, `religion_profile`, `religious_policy` | culture and religion as quantitative traits with diffusion; custom religions as named variants; the profile table of structural axes; a per-faction religious policy (FH-R2) |
+| `currency` | per-faction currencies (Rulings R, AR, AU) |
+| `relations` | pairwise faction relations (CV-26) |
+| `poi` | user-placed points of interest (CL-11, Ruling EW item 4) |
+| `wildlife` | the wildlife layer: trophic guilds, ecoregions, richness, assignment |
+| `sea_lanes` | sea lanes that call at ports and share trunks (F16, F39, Rulings GR and GS) |
+| `naming`, `name_style` | name shaping for things the reference does not name; name styles from CSV (Ruling FZ) |
+| `labels` | region-name labels, the Label tool's engine half |
+| `travel_library` | the Travel Library data model (`TRAVEL_LIBRARY_SPEC.md`) |
+| `tools` | the Civilization tool group's engine half: Place settlement, Draw route/way, Territory/faction |
+| `river_class`, `river_stretch`, `journey_progress`, `timeline_items`, `way_join` | present in the crate; not opened (`city_states` is in section 4.2) |
+
+### 3.3 Editing subsystems and error contracts
+
+All are `WorldGen` `#[func]`s unless noted, and all need a generated world; opened at their doc comments and signatures.
+
+- **Sculpt.** `sculpt_bridge::SculptEditor` (built by `absorb`) holds the draft; `sculpt_commit(reason)` applies it through
+  the water hooks of `cartalith_engine::sculpt_commit`, marks `PipelineStage::Height` and calls the staleness path below.
+  Refused when finalized (`Mutation::HeightEdit`).
+- **Staleness.** `cartalith_engine::staleness` holds the stage graph (`PipelineStage` Height, Hydrology, Climate, Civ) and
+  `recompute_stale(g, p, ws)`, which re-runs **Hydrology and Climate only**, through `refresh_climate`; Civ and the
+  carve-time river network (`channels`, `stream_order`, `river_mask`, `river_floor`) are reported in `still_stale`, not
+  re-derived. `WorldGen::recompute_stale_stages` returns `{recomputed, still_stale, ms}`.
+- **`import_heightmap(path, seed, width_km, grid_w) -> bool`** (`cartalith_engine::import::{decode_heightmap,
+  import_heightmap, infer_tectonics}`): a DEM in, a substrate inferred under it; `grid_h` follows the image's aspect
+  (`get_grid_size()`). **`center_landmasses() -> dict`** (`cartalith_engine::center::center_landmasses`) shifts the grids;
+  its doc discloses that paint layers and ways are not shifted. **`carve_fjords() -> dict`** marks Height and recomputes
+  through the staleness path; it does not re-extract the river network.
+- **Undo.** `undo.rs` is the global heightmap undo (`undo_last`, `redo_last`, `undo_label`, `redo_labels`), and the ledger
+  is `undo_ledger() -> Array<dict>`, `undo_revert_to(seq) -> int`, `undo_stats`. Separate stacks (`way_undo`,
+  `anno_undo`, `sphere_undo`) and `undo_group_bridge.rs` sit beside it; `absorb` clears them all. How they reconcile with
+  the ledger on a revert was not read: **UNVERIFIED**.
+- **Territory paint, icons, measure.** Settlement and Territory tools: `civ_tools_bridge::CivTools` (built with the
+  territory as its `territory_base`; `recompute_civilisation` re-derives computed borders and does not restore erased
+  paint). Biome, terrain and splat paint is a different editor: `paint_bridge::PaintEditor`, `paint_commit`. Icons:
+  `icon_bridge::IconEditor`, `icon_place(gx, gy)`. Measure: `measure_begin`, `measure_add_point`, `measure_result`,
+  `measure_section`, `measure_area`, `measure_radius`, `measure_vertical`, `measure_clear` in `lib.rs`, the world-reading
+  half in `measure_bridge.rs`, the ruler in `infra_tools_bridge.rs`.
+- **Finalize and bake.** `set_finalized(on) -> bool`; `cartalith_engine::bake::Mutation` classes a change as `Generation`
+  or `HeightEdit` (both refused while finalized) or `Presentation` (always allowed). `bake_estimate(max_z)`,
+  `bake_visible(z, x0, y0, x1, y1)` and `bake_all(max_z)` bake the deep-zoom tile pyramid (`bake_all` is synchronous,
+  parallel across a level's tiles, skips already-baked chunks, returns `ok, baked, skipped, failed, total, seconds, error`).
+- **Timeline years.** `civ_add_year(year)`, `civ_goto_year`, `civ_remove_year`, `civ_year_diff`, and
+  `civ_run_collapse_simulation(request) -> dict` (`timeline_bridge::run_collapse_simulation`): it reports a clobber as
+  `{ok: false, needs_confirm: true, clobber_years}` instead of blocking, to be re-sent with `confirm_overwrite: true`, and
+  leaves the cursor at `end_year`.
+- **Error contracts.** `generate`/`generate_sized` return nothing: a finalize refusal prints and returns with the previous
+  world intact. `generate_world_structure*` and `import_heightmap` return `bool`. `engine_bridge.gd::_finish` turns a
+  false or a `get_width() <= 0` into `generation_finished(false)` and restores the new-world rules; the VRAM refusal is
+  decided in the shell before the worker starts. `load_save` returns **`false` and leaves the previous `source`
+  untouched** on a finalize refusal, an open failure or a parse failure (its doc says it matches `generate`'s
+  fail-quietly shape); it drops the outgoing civ, sculpt, icons, POIs, pins and frozen towns only after the file read.
+  `save_project` returns `false` with no world or on a serialise or write error. `project_save*` and `project_open`
+  return `{ok, error, ...}`. **Not traced:** whether a shell path can reach `generate_sized` on a finalized world (which
+  would reach `_finish` with `ok` true, because the engine call has no return value): **UNVERIFIED**.
 
 ## 4. Features by domain
 
@@ -188,6 +414,7 @@ below follow that grouping, then the Vault, the assistant, export and saves, and
 - **New World preview.** `cartalith_engine::preview::preview_params` shares `tectonic_substrate`.
 - **Parameters.** `cartalith_godot::params::ParamSpec` (`GENERATION_PARAMETERS.md`).
 - **Rock paint and local re-erosion.** `cartalith_engine::rock_paint` (section 3).
+- **Sculpt, import, centre, fjords, paint, icons, measure, undo, finalize and bake, timeline years.** Section 3.3.
 
 ### 4.2 CIVIL — civilisation, towns, routes and landmarks
 
@@ -299,7 +526,47 @@ open from `menus.gd::ID_PREF_ASSISTANT`. Consent, gate order, retry and profiles
 - **Saves** (`SAVEFILE_COMPAT.md`; `DECISIONS.md` §7h, the save is a tree). `cartalith_io::project`:
   `PROJECT_FORMAT_VERSION` = 3, zstd at `RASTER_ZSTD_LEVEL` for raster entries only (JSON and README stay deflate;
   Ruling GX), `coerce_integral_floats`; older saves through `cartalith_io::legacy::read_legacy`. Embedded art comes back
-  with `world_art::restore_art` (Ruling GW).
+  with `world_art::restore_art` (Ruling GW). There are **two save paths**, and they are not equivalent:
+  - **`WorldGen::save_project` / `load_save` (flat, terrain only).** `save_project(path) -> bool` writes the six field
+    entries plus the generation parameter table through `cartalith_io::write_save`, readable by the HTML app; its doc says a
+    save written here "reopens as terrain only" (no civilisation, labels, icons, ways, paint, sculpt drafts). `load_save`
+    reads either layout through `cartalith_io::read_project`, installs a `WorldSource::Loaded` world and restores a flat
+    archive's settlements, territory and icons (Ruling AU, `legacy_import`). The shell calls `load_save` only as the fallback
+    for a binary without `project_open` (`engine_bridge.gd::_open_decode`).
+  - **`project_bridge::{project_save, project_save_with_documents, project_open}` (the tree).** `project_save(path)` is
+    `project_save_with_documents(path, {}, empty preview, false)`; the shell's File ▸ Save goes through
+    `app.gd::_write_project` and `EngineBridge.save_project`, passing the caller's documents, a preview PNG captured from the
+    frame and, optionally, the stored LOD pyramid (`include_lod_tiles`, off by default, owner rulings 28 and 29). Returns
+    `{ok, error, entries, bytes}`.
+  - **What travels in the tree** (read from `project_save_with_documents`): the rasters (the six fields plus the civ
+    rasters and the forced-lake mask); the world **substrate** (`substrate::write_substrate`, only for a generated world, so
+    a reopened world rebuilds its `WorldState`) and the **geology column** with painted rock (`geology_save::write_geology`,
+    only with the substrate); `history/territory/` per-year grids; the engine-owned documents of
+    `project_bridge::ENGINE_OWNED_SLOTS` (settlements, factions, ways, provinces, continents, timeline, events, labels,
+    icons, POIs, regions, appearance, vault, landmarks, journeys, conflicts, religions, belief, colour paint, name styles and
+    the town layouts); the caller-owned documents (`project_document_slots()`, which lists `cartalith_io::DOCUMENT_SLOTS`;
+    the assistant's conversation, measurements, bookmarks, the asset and travel libraries, appearance overlays, drafts); the
+    preview and the stored art; and foreign entries a newer build wrote (`carried_foreign`). A slot the engine owns is
+    refused if the shell supplies it (`caller_slot_refusal`); an unregistered slot refuses the whole save.
+  - **`entities/town_layouts.json`** (`SLOT_TOWN_LAYOUTS`, TL-2, Ruling GZ): the frozen towns, written only when a town is
+    frozen (`town_layout_bridge::save_text` returns `None` otherwise), so older archives stay byte-identical.
+  - **Write safety.** The archive is built whole in memory (`project::write_project` into a `Vec<u8>`) and then written
+    once with `std::fs::write`; the shell also checks free space first (`app.gd::_save_blocked_by_space`). An error
+    during serialisation leaves the existing file alone. **A plain `std::fs::write` is not a temp-file-and-rename**, so
+    the "existing file untouched" claim in the doc comments holds for every failure *before* the write, not for one in the
+    middle of it: that reading is mine, and I did not test a failed write (**UNVERIFIED**). On `Ok` the ledger's committed
+    boundary moves (`mark_saved_now`).
+  - **Open.** `project_open(path)` reads both layouts, calls `load_save` first, then rebuilds the full `WorldState` when
+    the archive carries the substrate and restores each document; it returns `{ok, documents, layout, warnings,
+    restored, ...}`. A tree archive's Zstandard raster entries cannot be read by Godot's `ZIPReader`, so the gallery
+    thumbnail comes through `project_height_samples`. The flat-to-tree conversion is one-way: the build reads both and
+    writes only the tree (`engine_bridge.gd::_open_decode`).
+  - **`DccSettings`** (`shell/dcc_settings.gd`) is machine state, not world state: one `ConfigFile` at
+    `user://cartalith_settings.cfg` (or the path in the `CARTALITH_CONFIG_PATH` environment variable, the probes' seam)
+    holding the four storage roots, the recent-projects list (`remember_project`, `MAX_RECENT`) and the performance
+    settings. It is never written into a world `.zip`; a config that fails to load is backed up first
+    (`UNREADABLE_BACKUP_PATH`).
+  - Autosave is `app.gd::_autosave_tick`; its target and cadence were not read: **UNVERIFIED**.
 - **GIS.** `cartalith_io::geojson_import::parse_geojson` and `geojson_bridge.rs`; slippy tiles in
   `cartalith_engine::slippy_export` and `cartalith_io::slippy`.
 - **Asset packs** (`ASSET_PACK_TOOLS_PROPOSAL.md`). `cartalith_assets::placement::place_map_icons_ruled` places map
@@ -324,11 +591,41 @@ open from `menus.gd::ID_PREF_ASSISTANT`. Consent, gate order, retry and profiles
   capped at Balanced (section 4.3) and the 3D gate picks a tier by timing (section 4.3). Stylus and haptics:
   `STYLO2_PEN_PROPOSAL.md`, `STYLUS_HAPTICS_RESEARCH.md` (shell files `stylus_input.gd`, `pen_link.gd` not opened).
 
+### 4.8 End-to-end workflows
+
+New world, generate, civilisation, save, reopen, export. The symbols are the ones driven; the forms differ in the
+containers, and which container each form uses is what was verified. Behaviour of the per-form layouts beyond that is
+**UNVERIFIED**.
+
+1. **New world.** `app.gd::open_new_world` shows `new_world_dialog.gd` (on a phone `DccWidgets.phone_present` makes it
+   fill the screen); the picker route is `app.gd::open_project_picker` (desktop and tablet: `open_project_dialog.gd`; phone:
+   `phone_project_picker.gd`). Create calls `new_world_dialog.gd::_generate_then_populate` and then
+   `EngineBridge.generate(request, true)`.
+2. **Generate.** `EngineBridge.generate` snapshots the parameter table, sets `generating` and starts the worker thread
+   (section 2.5); the worker runs `WorldGen.generate_sized` or `generate_world_structure_sized`, which run
+   `generate_terrain` and `absorb` (sections 3 and 3.2), then `warm_render_caches`. `generation_finished(ok)` returns to
+   the main thread.
+3. **Civilisation.** Already computed inside `absorb`. For a Create, `new_world_dialog.gd::_on_created_world` then runs the
+   populate switches through `auto_populate.gd::AutoPopulate.run`, whose handlers call `civ_populate` and `civ_auto_routes`
+   (and remove what Generate made for every switch that is off).
+4. **Save.** File ▸ Save and Save as call `app.gd::save_project` / `save_project_as`, then `_write_project_busy` under the
+   busy overlay: `_project_documents()`, the free-space check, a preview PNG, `EngineBridge.save_project`, which calls
+   `WorldGen.project_save_with_documents`; success sets `current_project_path` and `DccSettings.remember_project`.
+5. **Reopen.** `app.gd::open_project_busy` awaits `_load_project`, which drives `EngineBridge.load_save_warmed`:
+   `project_open` (decode), a worker running `warm_open_caches` while `generating` is true, then `world_loaded`.
+6. **Export.** File ▸ Export opens `export_dialog.gd` (`app.gd::open_export_dialog(preset, kind)`); a map image takes the
+   session route, driven by `export_overlay.gd::run`: `export_session_begin`, per band `export_session_poll`, the overlay
+   tiles rendered in a `SubViewport` and sent with `export_session_submit_tile`, then `export_session_finish` and a polled
+   `export_session_close` (the writer finishes on its own thread). The print sheet is `WorldGen.export_print_sheet(jpeg, pdf,
+   opts)` after `print_sheet_plan`, and sizes are asked of `export_image_estimate` and `export_raster_widths`. The estimate
+   functions need no session; the gating by the shell's `_export_session_gate` was not read.
+
 ## 5. What this outline did not read
 
 The readers opened symbols, not every function body. Not covered here: the GDScript halves of the 3D view, the quick
 bar, stylus input and the right dock; the internal order of `tectonic_substrate`; the erosion passes' bodies; the
-assistant's consent and retry flow; the Vault's write safety; `sea_live_bridge` (live sea level, Ruling AQ). For any of
+assistant's consent and retry flow; the Vault's write safety; `sea_live_bridge` (live sea level, Ruling AQ); the bodies of `compute_civilisation`'s sub-steps
+and of the civilisation modules in the table of section 3.2; the per-form layouts in section 4.8. For any of
 these, open the symbol before relying on a description elsewhere.
 
 ## 6. UNVERIFIED claims
@@ -344,7 +641,8 @@ Each was asserted by a reader or a document but not checked at the code for this
 6. Constants: the planet window's 40 075 km and margin placement; `SECTION_BLUR_KM` and the belt internals; foreland
    `SEGMENT_KM` and wavelength; orogen relief's percentile and ceiling; hypsometry's median and gamma; `ROCK_COUNT`.
 7. Causal-belt specifics: thrust sheets, and whether the late breach reaches every zone cell.
-8. The erosion passes' behaviour and the "optional manual passes" ordering at the end of generation.
+8. The erosion kernels' numerical behaviour. (The *order* of the erosion tick and of the manual passes block is verified
+   in section 3, step 8; which manual passes besides `glacial` are on in the app is not.)
 9. Biome classification symbols (`classify_biome`, `build_biome_raster`).
 10. `TerrainAppearance`'s replaced-constant count and the `get_appearance`/`set_appearance` names; per-tier feature drops
     other than the Android cap; `LOOK_PRESETS`, `RAMP_PRESETS`, `ElevationRamp::preset`.
@@ -356,3 +654,13 @@ Each was asserted by a reader or a document but not checked at the code for this
 16. `sea_live_bridge`; `cartalith_trace` beyond its two symbols; the Rust label bridge and route maths.
 17. The assistant's consent, gate order, retry and profiles; the Vault's write safety; `PhoneMenu::_fill_root`;
     the Chronos read model's code.
+18. How many of the 929 `#[func]`s the shell reaches (the 468-function census recorded in `WalkingSkeleton`'s comment was
+    not repeated).
+19. `load_save`/`project_open` back-compat when a failure hits mid-way; whether a failed `std::fs::write` can truncate an
+    existing save (the code is a plain write, the docs promise "untouched").
+20. Whether a shell path can start `generate_sized` on a finalized world (the engine call returns nothing).
+21. Whether `cartalith-godot`'s tests or other crates still call `place_settlements`, `build_road_network` and
+    `civ_sea_routes`; the bodies of the civilisation modules in the table of section 3.2.
+22. Which `passes.*` besides `glacial` and `glacial_ela` are on in the app; `autosave`'s target and cadence; the reconciliation
+    of the ledger with the separate undo stacks on `undo_revert_to`.
+23. The per-form layouts of the New World, picker and export flows in section 4.8, and the shell's export session gate.
