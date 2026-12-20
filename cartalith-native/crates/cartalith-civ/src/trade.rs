@@ -215,7 +215,9 @@ pub struct Navigability {
     pub basis: &'static str,
 }
 
-/// `_civGoodReach`'s three reaches (reference line 24442).
+/// `_civGoodReach`'s three reaches (reference line 24442): how far a good is worth carrying. Why an enum with fixed
+/// discriminants: the numbers are stable, the names via [`Reach::as_str`] are what a save or a tool prints. Must never gain a
+/// variant without extending `admits`, or the match stops being exhaustive over what a mode can carry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reach {
     Local = 0,
@@ -246,7 +248,9 @@ impl Reach {
     }
 }
 
-/// One matched relationship: a good moving from one settlement to another.
+/// One matched relationship: a good moving from one settlement to another. Why plain indices: a flow is rebuilt every match and
+/// holds no reference into the settlement slice, so it can outlive it. Must never be edited by a consumer; the network is
+/// derived data, regenerated from the settlements.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TradeFlow {
     /// Index into the settlement slice — the exporter.
@@ -408,7 +412,8 @@ pub fn good_reach(good: &str, nav: Navigability) -> Reach {
 }
 
 /// `_civFoodMode` (reference line 23997) — *"cheapest mode available to BOTH
-/// ends"*.
+/// ends"*: sea only when both ends are on the sea, river when both can reach at least a river, else land. Why "both": a
+/// cargo needs water at each end. Must never pick a faster mode than the poorer end allows.
 pub fn trade_mode(a: Navigability, b: Navigability) -> TradeMode {
     if a.kind == NavKind::Sea && b.kind == NavKind::Sea {
         return TradeMode::Sea;

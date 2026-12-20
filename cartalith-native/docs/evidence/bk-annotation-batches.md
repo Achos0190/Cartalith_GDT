@@ -330,3 +330,31 @@ How it was checked: every changed file equals `HEAD` with its comment lines (`//
 
 Next: `town_layout_bridge*` once TL-5 closes; the three terrain `mod tests` when their lane lands; then extending the scan to shell
 constants and to what a doc says.
+
+## Batch 41 (2026-12-20): doc quality in `cartalith-civ`
+
+The census was already at its floor for `cartalith-civ` (7 flagged `mod` lines in `tests/civ_it/main.rs`, all false positives: the
+files carry a `//!` after an `#![allow]` line, or are `#[path]` modules). So this batch read for **thin docs**, not for missing ones:
+a public `fn`, `struct`, `enum` or `type` whose doc says only what the name says, with no why and no "must never". Comments only;
+no code line, attribute or test moved. 19 files, outside `town_freeze*`: `name_style.rs`, `belief.rs`, `trade.rs`,
+`religion_library.rs`, `conflict.rs`, `journey_progress.rs`, `wildlife.rs`, `tools.rs`, `religion_profile.rs`, `way_audit.rs`,
+`campaign.rs`, `setback.rs`, `junction.rs`, `lake_balance.rs`, `garrison.rs`, `city_states.rs`, `poi.rs`, `timeline_items.rs`,
+`labels.rs`. Every claim added was read off the code beside it (a first draft of `NameStyle`'s doc said the export follows the
+`BTreeMap`; the writer follows `SECTIONS`, and the text was corrected before the commit).
+
+How the thin items were found (not part of `find_gaps.py`): a throwaway scan listed each public item above `mod tests` whose doc is
+under about 110 characters and says none of never / must / why / because. It over-flags (a good short doc on a getter is flagged);
+it is a worklist, not a census. Items left: about 177 in this crate by the same scan (284 before the batch), chiefly `landmark.rs` (37), `manpower.rs`
+(19), `landmark/refined_view.rs` (13), `timeline.rs` (9), `urban_adapter.rs` (9), the rest of `trade.rs`, `lib.rs` (6).
+
+"Source not recorded" (not invented): `wildlife::RosterEntry::mass_kg` (the reference's `WILD_ROSTERS` masses; where the reference
+took them from is not in this file) and `name_style::check_template`'s 80-character limit (already said so before this batch).
+`name_style::NameStyle::id`'s FNV-1a constants are labelled as the published constants, recalled.
+
+How it was checked: every changed `.rs` equals `HEAD` with its `//`-lines removed, line for line (19 files, 0 differences);
+`cargo build -p cartalith-civ` and `cargo test -p cartalith-civ --no-fail-fast` (target under `C:/cw/`): every result line 0 failed
+(1 282 lib tests and the integration binaries). `cargo doc` warns about unresolved links as it did before: the crate's modules are
+private, so a link to a sibling item does not resolve (201 warnings on this tree, the added links are of the same kind).
+
+Next: the same read for `landmark.rs` and `manpower.rs`, then `timeline.rs` and `urban_adapter.rs`; `town_layout_bridge*` once TL-5
+closes; the terrain `mod tests` when their lane lands.

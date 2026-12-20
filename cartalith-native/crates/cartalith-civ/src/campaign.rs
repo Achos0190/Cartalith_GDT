@@ -63,12 +63,14 @@ pub fn siege_line_radius_cells(km_per_cell: f64) -> Option<f64> {
 }
 
 /// The latest recorded year at or before `year`, or `None` when the timeline
-/// records nothing that early.
+/// records nothing that early. `None`, not the first snapshot: a year before any record has no territory in force, and
+/// must never read a later year's.
 pub fn year_in_force(timeline: &[TimelineSnapshot], year: i64) -> Option<i64> {
     timeline.iter().map(|s| s.year).filter(|&y| y <= year).max()
 }
 
-/// One siege, read for the year.
+/// One siege, read for the year: where its ring is drawn, how big, and which side defends. Every field that cannot be read is
+/// `None` rather than a guess, so the shell can say "unknown" instead of drawing an invented ring.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SiegeRing {
     /// The siege's drawn point, resolved against its anchor (grid cells,
@@ -88,7 +90,8 @@ pub struct SiegeRing {
     pub besiegers: Option<Vec<i32>>,
 }
 
-/// A cell that changed hands between two of the conflict's sides.
+/// A cell that changed hands between two of the conflict's sides: the grid index and the faction ids before and after. Only
+/// transfers between two of the conflict's own sides are listed; a cell lost to a third party is not this conflict's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ChangedCell {
     pub cell: u32,

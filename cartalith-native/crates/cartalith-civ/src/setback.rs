@@ -63,12 +63,15 @@ pub const D_CLIFF_M: f64 = 50.0;
 pub const H_CLIFF_M: f64 = 15.0;
 /// `SETTLE_FLOOD_SAFE` (reference line 20779, 0.55): flood exposure over this is flood ground.
 pub const FLOOD_SAFE: f32 = 0.55;
-/// Landform class 1, cliff (`cartalith_terrain::landform`: slope over 4.5).
+/// Landform class 1, cliff (`cartalith_terrain::landform`: slope over 4.5). Must equal that crate's class number; a change there
+/// silently moves what counts as a cliff here.
 pub const LF_CLIFF: u8 = 1;
-/// Landform class 6, floodplain (`cartalith_terrain::landform`).
+/// Landform class 6, floodplain (`cartalith_terrain::landform`). Same coupling as [`LF_CLIFF`].
 pub const LF_FLOODPLAIN: u8 = 6;
 
-/// The world fields the setback reads and the two switches, built once per world state ([`Self::build`]).
+/// The world fields the setback reads and the two switches, built once per world state ([`Self::build`]). Why built once: the
+/// flood, wetland and landform fields cost a whole-world pass, and every town of the state reads the same ones. Must never be
+/// reused after the world changes; rebuild it.
 #[derive(Debug, Clone, Default)]
 pub struct SetbackFields {
     /// `urban_coastal_setback`.
@@ -187,12 +190,14 @@ pub fn exposure(d: (f32, f32), dir: (f32, f32), r: f32, wet: &dyn Fn(i64, i64) -
     (n > 0).then(|| w as f32 / n as f32)
 }
 
-/// Whether a world cell of `cell_m` metres resolves a hazard inside a town's box ([`FINE_MAX_CELL_M`]).
+/// Whether a world cell of `cell_m` metres resolves a hazard inside a town's box ([`FINE_MAX_CELL_M`]). A coarser grid reports "no
+/// reading" for the coast rather than a guess (Rulings HS, IX); the comparison is inclusive, so exactly the limit is fine.
 pub fn fine_grid(cell_m: f64) -> bool {
     cell_m <= FINE_MAX_CELL_M
 }
 
-/// What [`land_bits`] reads at one land cell of a town's raster.
+/// What [`land_bits`] reads at one land cell of a town's raster: sea distance, height above sea and shore exposure. Derived per
+/// town from the in-box heights; it must never be filled from a coarse world cell when [`fine_grid`] is false.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct LandCell {
     /// Distance to the sea's edge, metres.

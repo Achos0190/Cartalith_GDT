@@ -35,7 +35,8 @@
 //! `KIND_PICTOGRAM`). **`other` is the stated fallback, never a default for an unreadable saved key**: a saved key this build
 //! does not know is refused by [`PoiKind::from_key`] and the row is dropped with a warning, not turned into `other`.
 
-/// The kinds of point of interest the Place tool offers, in the order the picker lists them.
+/// The kinds of point of interest the Place tool offers, in the order the picker lists them. The wire keys (`key`) are what a
+/// saved world holds; a kind may be added but a key must never be renamed, or an older save's pin loses its icon.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PoiKind {
     /// A tavern (pictogram: a mug).
@@ -302,7 +303,8 @@ pub fn clean_free_label(raw: &str) -> Option<String> {
     (!t.is_empty()).then_some(t)
 }
 
-/// One user-placed point of interest.
+/// One user-placed point of interest. Why `kind` is a string: pin kind names outnumber [`PoiKind`]'s variants and are validated
+/// by name ([`is_valid_kind_name`]). Position is continuous grid cells (a click's coordinate), not a settlement index, so a pin needs no settlement to stand on.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Poi {
     /// The stable id the store issued (`>= 1`; `0` is never issued, so a missing id cannot read as the first POI).

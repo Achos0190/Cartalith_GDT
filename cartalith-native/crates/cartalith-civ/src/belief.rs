@@ -223,7 +223,9 @@ pub fn culture_domain(culture_key: &str) -> Option<&'static str> {
         .map(|&(_, t)| t)
 }
 
-/// One row of [`CIV_RELIGION_DOMAIN`].
+/// One row of [`CIV_RELIGION_DOMAIN`]: which terrain mix a religion's evidence ties it to. Why a terrain key and not a matrix:
+/// [`Compat`] is then a comparison of two keys. Must never hold a religion or terrain key outside the two vocabularies named on
+/// the fields, and a row must never be added without a stated `basis` ([`CIV_RELIGION_DOMAIN`]'s own doc refuses fabricated ones).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReligionDomain {
     /// A key from [`crate::roster::CIV_RELIGIONS`].
@@ -867,7 +869,8 @@ pub struct BeliefTerms {
 
 impl BeliefTerms {
     /// The built-in table's terms, resolved once per process (see
-    /// `belief_profile_terms`).
+    /// `belief_profile_terms`). Why shared: every settlement without a custom regime reads these, and the step takes them by
+    /// reference. Must never be mutated; a custom variant gets its own copy through [`BeliefTerms::with_variant`].
     pub fn base() -> &'static BeliefTerms {
         belief_profile_terms()
     }
@@ -936,17 +939,20 @@ impl BeliefTerms {
         Some(t)
     }
 
-    /// R2-6's conversion multiplier for slot `r`: `1.0` without a policy.
+    /// R2-6's conversion multiplier for slot `r`: `1.0` without a policy, and `1.0` for a slot past the table. `1.0` is the
+    /// neutral factor for a multiply, so a policy-free table computes what it did before R2-6; it is not a measured value.
     pub fn conversion(&self, r: usize) -> f64 {
         self.conv.and_then(|c| c.get(r).copied()).unwrap_or(1.0)
     }
 
-    /// `ret_r`, the retention [`belief_step`] reads for slot `r`.
+    /// `ret_r`, the retention [`belief_step`] reads for slot `r`. A slot past the table reads `0.0` (no retention); callers index
+    /// by [`religion_index`], so that arm is unreachable for a roster key and must never be relied on to mean "unknown".
     pub fn retention(&self, r: usize) -> f64 {
         self.ret.get(r).copied().unwrap_or(0.0)
     }
 
-    /// `w_rq`, the competition weight [`belief_step`] reads.
+    /// `w_rq`, the competition weight [`belief_step`] reads: how strongly religion `q` pulls adherents of `r`. An index past the
+    /// table reads `0.0` (no competition), which is the same "cannot happen for a roster key" arm as [`Self::retention`].
     pub fn competition(&self, r: usize, q: usize) -> f64 {
         self.w.get(r).and_then(|row| row.get(q)).copied().unwrap_or(0.0)
     }
@@ -976,7 +982,9 @@ impl BeliefRegime {
         }
     }
 
-    /// True when no settlement reads anything but the base.
+    /// True when no settlement reads anything but the base. Why it exists: the caller (`cartalith-godot`'s religion bridge) uses
+    /// it to know that no per-settlement table is needed and the world computes exactly as one with no custom religions.
+    /// Must never be true while a settlement maps to a table.
     pub fn is_uniform(&self) -> bool {
         self.terms.is_empty() || self.of.iter().all(Option::is_none)
     }
@@ -1003,7 +1011,8 @@ pub fn religion_index(key: &str) -> Option<usize> {
         .position(|(k, _)| *k == key)
 }
 
-/// The inverse of [`religion_index`].
+/// The inverse of [`religion_index`]: the roster key at `index`, or `None` past the vocabulary. Must never wrap or clamp an
+/// out-of-range index to a real key.
 pub fn religion_key(index: usize) -> Option<&'static str> {
     crate::roster::CIV_RELIGIONS.get(index).map(|(k, _)| *k)
 }
@@ -1265,23 +1274,24 @@ impl BeliefNetwork {
         self
     }
 
-    /// Settlement `i`'s yearly exchanged fraction `m_i` (`0.0` with no trade).
+    /// Settlement `i`'s yearly exchanged fraction `m_i` (`0.0` with no trade, or for an `i` past the network). It is bounded by
+    /// `BELIEF_INFLUX_MAX * tau / (1 + tau)`, so it can never exceed that cap however large the trade volume.
     pub fn influx(&self, i: usize) -> f64 {
         self.influx.get(i).copied().unwrap_or(0.0)
     }
 
     /// How many distinct trade partners settlement `i` draws its influx mix
-    /// from (`0` with no trade).
+    /// from (`0` with no trade). A count for display and tests; it must never be used as a weight.
     pub fn trade_partner_count(&self, i: usize) -> usize {
         self.partners.get(i).map_or(0, |v| v.len())
     }
 
-    /// Settlement count the network was built over.
+    /// Settlement count the network was built over (the length every per-settlement query indexes against).
     pub fn len(&self) -> usize {
         self.adj.len()
     }
 
-    /// True for a network built over zero settlements.
+    /// True for a network built over zero settlements (the pair of [`Self::len`] that clippy asks for).
     pub fn is_empty(&self) -> bool {
         self.adj.is_empty()
     }

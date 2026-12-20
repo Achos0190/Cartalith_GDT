@@ -108,7 +108,9 @@ pub enum Trophic {
     Scav,
 }
 
-/// `guildTrophic` (reference HTML line 6517).
+/// `guildTrophic` (reference HTML line 6517): which trophic level a guild feeds at. Why a catch-all `Herb`: an unknown guild name
+/// is treated as a plant eater, as the reference does, so a new guild without a case still gets a roster slot. Must never be
+/// "fixed" to refuse an unknown guild: the reference's roster tables are the golden.
 pub fn guild_trophic(guild: &str) -> Trophic {
     match guild {
         "apexPredator" | "mesoPredator" | "raptor" | "reptile" => Trophic::Pred,
@@ -118,7 +120,8 @@ pub fn guild_trophic(guild: &str) -> Trophic {
 }
 
 /// A terrain gate on a roster entry — the reference's optional fourth
-/// element (`'ridge' | 'coastal'`).
+/// element (`'ridge' | 'coastal'`). `Ridge` admits the species only where the region's ridge fraction is at least `0.15`;
+/// `Coastal` only where the region touches the coast (`Ecoregion::coastal`), both checked in `assign_wildlife`. `None` is "no gate", not "closed".
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Gate {
     None,
@@ -126,7 +129,8 @@ pub enum Gate {
     Coastal,
 }
 
-/// One `WILD_ROSTERS` entry: `[name, guild, bodyMassKg, gate?]`.
+/// One `WILD_ROSTERS` entry: `[name, guild, bodyMassKg, gate?]`. A `const`-friendly record of `&'static` data, so the roster tables
+/// are compiled in and cannot be edited at run time. The masses are the reference's own figures (source not recorded here).
 #[derive(Clone, Copy, Debug)]
 pub struct RosterEntry {
     pub name: &'static str,
@@ -328,7 +332,8 @@ pub struct Ecoregion {
     pub col: (u8, u8, u8),
 }
 
-/// One guild's slice of a region's fauna.
+/// One guild's slice of a region's fauna: the guild name, its share of the region's animal biomass and its species. Must never
+/// be built with `biomass_rel` unrounded: the 2-decimal rounding is part of the reference's output.
 #[derive(Clone, Debug)]
 pub struct GuildRoster {
     pub guild: &'static str,
@@ -515,7 +520,8 @@ pub fn build_ecoregions(
     }
 }
 
-/// `wildSig2` (reference HTML line 6568): round to two significant figures.
+/// `wildSig2` (reference HTML line 6568): round to two significant figures. Zero, negative and NaN input all give `0.0` (the
+/// negated comparison is kept on purpose, as in the JS). Rounding goes through `js_round`, never `f64::round`, which differs on halves.
 pub fn wild_sig2(x: f64) -> f64 {
     #[allow(clippy::neg_cmp_op_on_partial_ord)]
     if !(x > 0.0) {
@@ -525,7 +531,8 @@ pub fn wild_sig2(x: f64) -> f64 {
     js_round(x / d) * d
 }
 
-/// `regionRichness`' own tuning constants (reference line 6571).
+/// `regionRichness`' own tuning constants (reference line 6571): `c` the species-area prefactor, `k_h` the weight of terrain
+/// heterogeneity, `tri_ref` the ruggedness index at which that term saturates, `cell_km2` the area of one grid cell.
 #[derive(Clone, Copy, Debug)]
 pub struct RichnessOpts {
     pub c: f64,

@@ -55,13 +55,13 @@ impl ConflictKind {
     }
 
     /// Parses [`Self::key`]'s string back into a kind; `None` for anything
-    /// else.
+    /// else (never a default kind: a saved conflict with an unknown kind is reported, not drawn as a front).
     pub fn from_key(k: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|c| c.key() == k)
     }
 
     /// Points the shape needs before it can be committed: a line needs two
-    /// ends, a marker one position.
+    /// ends, a marker one position. `validate` refuses fewer, and `normalise` truncates a marker to exactly one.
     pub fn min_points(self) -> usize {
         match self {
             Self::Front | Self::Arrow => 2,
@@ -167,7 +167,7 @@ pub struct ConflictStore {
 }
 
 impl ConflictStore {
-    /// An empty store; the first conflict added gets id `1`.
+    /// An empty store; the first conflict added gets id `1`. Ids are never reissued, so a note or timeline row that cites a deleted conflict cannot later point at a different one.
     pub fn new() -> Self {
         Self { next_id: 1, conflicts: Vec::new() }
     }
@@ -207,7 +207,7 @@ impl ConflictStore {
     }
 
     /// Adds `c` under a fresh id (whatever `c.id` held is ignored) and
-    /// returns it.
+    /// returns it. Validates, then normalises, before storing anything; a refused conflict changes neither the list nor `next_id`.
     pub fn add(&mut self, mut c: Conflict) -> Result<u64, ConflictError> {
         Self::validate(&c)?;
         Self::normalise(&mut c);
@@ -217,7 +217,7 @@ impl ConflictStore {
         Ok(self.next_id - 1)
     }
 
-    /// Replaces the conflict with `c.id`, validated the same way.
+    /// Replaces the conflict with `c.id`, validated the same way. `NoSuchConflict` if the id is not held: this never adds a conflict.
     pub fn replace(&mut self, mut c: Conflict) -> Result<(), ConflictError> {
         Self::validate(&c)?;
         Self::normalise(&mut c);
@@ -226,12 +226,13 @@ impl ConflictStore {
         Ok(())
     }
 
-    /// The conflict with this id, if any.
+    /// The conflict with this id, if any. A linear scan; the store is small and kept in id order of creation.
     pub fn get(&self, id: u64) -> Option<&Conflict> {
         self.conflicts.iter().find(|c| c.id == id)
     }
 
-    /// [`Self::get`], mutably.
+    /// [`Self::get`], mutably. Bypasses `validate` and `normalise`: a caller that edits points or sides through it must keep the
+    /// invariants itself, which is why the shell's edits go through [`Self::replace`].
     pub fn get_mut(&mut self, id: u64) -> Option<&mut Conflict> {
         self.conflicts.iter_mut().find(|c| c.id == id)
     }
@@ -245,7 +246,7 @@ impl ConflictStore {
     }
 
     /// "What conflicts happened here": ids of every conflict attached to
-    /// `anchor`, in store order.
+    /// `anchor`, in store order. Returns ids, not borrows, so the caller can then mutate the store.
     pub fn attached_to(&self, anchor: ConflictAnchor) -> Vec<u64> {
         self.conflicts.iter().filter(|c| c.anchor == Some(anchor)).map(|c| c.id).collect()
     }

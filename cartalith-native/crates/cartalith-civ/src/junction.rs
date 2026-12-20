@@ -41,7 +41,8 @@ pub const JUNCTION_RIVER_REACH_KM: f64 = 4.0;
 pub const JUNCTION_LARGE_REACH_KM: f64 = 150.0;
 /// The generation stream's seed, xor the settlement count (a labelled constant: arbitrary).
 pub const JUNCTION_STREAM_SEED: u32 = 0x4A55_4E43;
-/// Hard ceiling on a founding chance.
+/// Hard ceiling on a founding chance (labelled judgement): the two boosts multiply the base, and the base times both boosts is
+/// 0.35 x 2 x 1.8 = 1.26, above 1, so without a cap a river-and-midway junction would be certain; at 0.95 it never is.
 pub const JUNCTION_MAX_CHANCE: f64 = 0.95;
 
 /// What the pass needs to know about the world, as predicates so generation and the timeline can
@@ -57,7 +58,8 @@ pub struct JunctionWorld<'a> {
     pub cultures: &'a [&'a str],
 }
 
-/// One junction with the two things that scale its chance.
+/// One junction: where it is (map cells) and its `degree`, the count of way incidences. The river and midway terms are read
+/// afterwards from the world; the junction itself carries only the road geometry.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Junction {
     pub x: f64,
@@ -66,7 +68,9 @@ pub struct Junction {
     pub degree: usize,
 }
 
-/// Every junction of `ways` that is not at a settlement. Pure and deterministic (way order).
+/// Every junction of `ways` that is not at a settlement. Pure and deterministic (way order). Why a grid of densified samples:
+/// "near another way" becomes a bucket lookup, not a pairwise scan. Must never draw random numbers; the founding chance, not the
+/// site list, is where the stream is used.
 pub fn civ_junctions(ways: &[Way], places: &[NamedSettlement]) -> Vec<Junction> {
     let tol = JUNCTION_TOL_CELLS;
     // Bucket every way densified to <= 1 cell steps, so "near another way" is a point test.
@@ -136,7 +140,8 @@ pub fn midness(x: f64, y: f64, places: &[NamedSettlement], cell_km: f64) -> f64 
     }
 }
 
-/// The founding chance at a junction (see the module doc). `near_river` and `mid` as above.
+/// The founding chance at a junction (see the module doc). `near_river` and `mid` as above. The result is capped at
+/// [`JUNCTION_MAX_CHANCE`] after `scale` is applied, so a long timeline step cannot push it past the ceiling.
 pub fn founding_chance(near_river: bool, mid: f64, scale: f64) -> f64 {
     let c = JUNCTION_BASE_CHANCE * (1.0 + if near_river { JUNCTION_RIVER_BOOST } else { 0.0 }) * (1.0 + JUNCTION_MIDWAY_BOOST * mid);
     (c * scale).min(JUNCTION_MAX_CHANCE)

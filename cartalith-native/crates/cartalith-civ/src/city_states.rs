@@ -72,7 +72,8 @@ pub fn is_city_state(s: &NamedSettlement) -> bool {
     s.placement.faction == 0 && s.pop >= CITY_STATE_MIN_POP
 }
 
-/// The spheres of one world state, all indexed like the inputs.
+/// The spheres of one world state, all indexed like the inputs. Derived from the settlements and the territory at one state and
+/// recomputed with them; it must never be saved or edited, and a sphere id is a position, not a stable key.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Spheres {
     /// The settlement index of every city-state whose own cell is unclaimed

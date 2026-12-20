@@ -40,7 +40,8 @@ use crate::tools::{civ_join_dijkstra_segs, RouteContext};
 use crate::travel_library::{Journey, JourneyRoute};
 use crate::{jp_leg_supply, jp_stop_radius_cells, JpJourneyPlan, NamedSettlement};
 
-/// One stage of the plan, reduced to what progression reads.
+/// One stage of the plan, reduced to what progression reads. Why a copy: the position query must not hold the whole
+/// `JpJourneyPlan`, which belongs to the planner and changes with it. It is built by [`JourneyTimeline`]'s constructor from a plan, and must never be filled by hand with figures the plan did not give.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProgressLeg {
     /// Travel days, `JpLegResult::days()`.
@@ -96,7 +97,7 @@ pub enum Phase {
 }
 
 impl Phase {
-    /// The wire/JSON form a UI reads.
+    /// The wire/JSON form a UI reads. Renaming one of the three strings changes what a UI that reads them sees.
     pub fn as_str(self) -> &'static str {
         match self {
             Phase::NotDeparted => "not_departed",
@@ -106,7 +107,8 @@ impl Phase {
     }
 }
 
-/// The party at one moment.
+/// The party at one moment: where it is on the route polyline, how far it has come and what supplies it has used by then.
+/// Why every quantity is cumulative: the strip can then scrub to any day without replaying the legs.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct JourneyPosition {
     pub phase: Phase,
@@ -195,11 +197,11 @@ impl JourneyTimeline {
     pub fn food_kg(&self) -> f64 {
         self.legs.iter().map(|l| l.food_kg).sum()
     }
-    /// Total water across every leg.
+    /// Total water across every leg, in litres (the unit of `ProgressLeg::water_l`).
     pub fn water_l(&self) -> f64 {
         self.legs.iter().map(|l| l.water_l).sum()
     }
-    /// Total fodder across every leg.
+    /// Total fodder across every leg, in kilograms; `0.0` where no leg consumes fodder.
     pub fn fodder_kg(&self) -> f64 {
         self.legs.iter().map(|l| l.fodder_kg).sum()
     }

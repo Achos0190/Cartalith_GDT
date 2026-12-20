@@ -191,7 +191,8 @@ pub struct ArcGlyph {
     pub rot: f64,
 }
 
-/// What [`arc_label_layout`] decided to do with a label.
+/// What [`arc_label_layout`] decided to do with a label: draw it straight, or place each glyph on an arc. Why a separate `Straight`
+/// arm: a near-zero bow would give an astronomically large radius and unusable numbers.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ArcLayout {
     /// `|arc| < 0.01`: the whole string is drawn once at the origin, straight
@@ -203,7 +204,8 @@ pub enum ArcLayout {
     Arc(Vec<ArcGlyph>),
 }
 
-/// The threshold below which `drawArcLabel` draws straight text.
+/// The threshold below which `drawArcLabel` draws straight text (the reference's own `|arc| < 0.01`). It is the comparison in
+/// [`ArcLayout::Straight`]'s doc; it must never be loosened, or a slightly bowed label would suddenly draw flat.
 pub const ARC_STRAIGHT_THRESHOLD: f64 = 0.01;
 
 /// `drawArcLabel`'s glyph layout (reference line 15244), minus the canvas.
@@ -247,7 +249,8 @@ pub fn arc_label_layout(char_widths: &[f64], total_w: f64, arc: f64, size_px: f6
     ArcLayout::Arc(glyphs)
 }
 
-/// `ctx.lineWidth = Math.max(1, sizePx * 0.16)` — the label's halo stroke.
+/// `ctx.lineWidth = Math.max(1, sizePx * 0.16)` — the label's halo stroke. The 0.16 and the 1-px floor are the reference's own;
+/// the floor keeps a tiny label's halo at least one pixel wide.
 pub fn arc_label_line_width(size_px: f64) -> f64 {
     f64::max(1.0, size_px * 0.16)
 }
@@ -534,7 +537,8 @@ pub use range::{range_features, range_min_len_km, RangeFeature, RANGE_MIN_ELONGA
 // Box geometry
 // ---------------------------------------------------------------------------
 
-/// The view state a label's box depends on.
+/// The view state a label's box depends on: grid width, raw zoom and the icon scale `_civLabelBox` reads. A value object so a
+/// box is a pure function of its inputs; the caller must pass the same zoom the renderer used, or a handle will not sit on its label.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LabelViewEnv {
     /// `GW`, the grid width in cells.
@@ -628,7 +632,8 @@ pub fn label_font_size(lb: &MapLabel, env: &LabelViewEnv) -> f64 {
 /// `map_overlay.gd::_seed_label_occupancy` (`h = font_px * 1.3`).
 pub const LABEL_BOX_LINE_HEIGHT: f64 = 1.3;
 
-/// A label's screen box — `_civLabelBox`'s return value.
+/// A label's screen box — `_civLabelBox`'s return value: anchor, hit-box side and font size in screen pixels. The hit box is a
+/// square (`side`, the full width, not the half-side); hit-testing compares against `side / 2` on each axis.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LabelBox {
     pub px: f64,
@@ -663,7 +668,8 @@ pub fn label_box_at(px: f64, py: f64, lb: &MapLabel, env: &LabelViewEnv, meas_w:
 // Hit testing
 // ---------------------------------------------------------------------------
 
-/// A circular on-canvas handle or button.
+/// A circular on-canvas handle or button: centre and radius in screen pixels. Hit-testing against it is a distance comparison
+/// (inclusive, with the slack the caller passes); the corners of its bounding square do not count.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct HandleCircle {
     pub x: f64,
@@ -695,7 +701,8 @@ pub struct LabelHandles {
     pub cross: Option<HandleCircle>,
 }
 
-/// What `_civLabelHitTest` found.
+/// What `_civLabelHitTest` found: which handle or button, or the label body. The variants map one to one onto the reference's
+/// string results; a caller must handle every one, and must never treat a miss as a hit on the label.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LabelHitKind {
     /// `'handle'` — the resize handle.
@@ -804,7 +811,8 @@ impl LabelStyleSnapshot {
     }
 }
 
-/// `_civSelectedLabel` + `_civLabelEditSnapshot`, as one value.
+/// `_civSelectedLabel` + `_civLabelEditSnapshot`, as one value. Why one value: selection and snapshot must never disagree (a
+/// snapshot without a selection, or the reverse), so every transition goes through its methods.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct LabelEditSession {
     selected: Option<usize>,
@@ -817,12 +825,12 @@ impl LabelEditSession {
         Self::default()
     }
 
-    /// The index currently being edited, if any.
+    /// The index currently being edited, if any. An index into the caller's label list; the session does not own the labels.
     pub fn selected(&self) -> Option<usize> {
         self.selected
     }
 
-    /// The snapshot [`LabelEditSession::cancel`] would restore.
+    /// The snapshot [`LabelEditSession::cancel`] would restore: the label's style at the moment it was selected, or `None` when idle.
     pub fn snapshot(&self) -> Option<&LabelStyleSnapshot> {
         self.snapshot.as_ref()
     }
@@ -848,7 +856,7 @@ impl LabelEditSession {
         }
     }
 
-    /// `_civConfirmLabel()` — keep the edits, end the session.
+    /// `_civConfirmLabel()` — keep the edits, end the session. Drops the snapshot, so a later `cancel` has nothing to restore.
     pub fn confirm(&mut self) {
         self.snapshot = None;
         self.selected = None;
@@ -1330,7 +1338,8 @@ pub struct LabelCandidate {
     pub weight: f64,
 }
 
-/// What the pass was asked to place.
+/// What the pass was asked to place: which label classes are on and the per-class caps. `0` for a cap means "no cap" and every class ships
+/// uncapped (see the field), never a plausible limit.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LabelGenSettings {
     /// Per class, indexed by [`LabelClass::index`].
@@ -1398,7 +1407,8 @@ pub struct LabelClassCount {
     pub suppressed: usize,
 }
 
-/// [`generate_labels`]'s whole answer.
+/// [`generate_labels`]'s whole answer: the labels placed and one [`LabelClassCount`] per class, so the dialog can show what was
+/// offered, drawn and dropped (over the cap, or culled by collision).
 #[derive(Debug, Clone, PartialEq)]
 pub struct GeneratedLabels {
     /// In [`LABEL_CLASSES`] order, and within a class by descending weight.

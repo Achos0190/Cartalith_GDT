@@ -178,7 +178,8 @@ impl std::fmt::Display for ReligionError {
     }
 }
 
-/// What a faction's stored religion string means.
+/// What a faction's stored religion string means. Why three arms: an unknown or damaged key must stay visible as `Missing` and an
+/// old key must stay `Builtin`; neither may be silently turned into a built-in religion, which would rewrite the faction's belief.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReligionChoice<'a> {
     /// Not a `custom:` key: one of the built-ins, or -- from an old or
@@ -192,7 +193,8 @@ pub enum ReligionChoice<'a> {
     Missing(&'a str),
 }
 
-/// `custom:<id>` for `id`.
+/// `custom:<id>` for `id`: the string a faction's religion column stores for a custom religion. The inverse is
+/// [`parse_custom_religion_key`]; the two must stay in step, because saved worlds hold the string.
 pub fn custom_religion_key(id: u32) -> String {
     format!("{CUSTOM_RELIGION_PREFIX}{id}")
 }
@@ -231,7 +233,7 @@ impl Default for ReligionLibrary {
 }
 
 impl ReligionLibrary {
-    /// An empty library; the first religion created gets id `1`.
+    /// An empty library; the first religion created gets id `1` (`0` is never issued: `from_saved` drops a row with id `0`).
     pub fn new() -> Self {
         Self { next_id: 1, defs: Vec::new() }
     }
@@ -290,12 +292,14 @@ impl ReligionLibrary {
         (lib, dropped)
     }
 
-    /// Every custom religion, in creation order.
+    /// Every custom religion, in creation order. Read-only on purpose: every change goes through [`Self::create`],
+    /// [`Self::edit`] and the other validated methods, so a name or axis can never be stored unchecked.
     pub fn defs(&self) -> &[ReligionDef] {
         &self.defs
     }
 
-    /// The id the next [`Self::create`] will issue.
+    /// The id the next [`Self::create`] will issue. Saved with the library so an id is never reissued after a delete: a faction
+    /// that held a deleted religion must read `Missing`, never the next religion created.
     pub fn next_id(&self) -> u32 {
         self.next_id
     }
@@ -307,12 +311,13 @@ impl ReligionLibrary {
         self.next_id <= 1 && self.defs.is_empty()
     }
 
-    /// The record with this id.
+    /// The record with this id, or `None`. A linear scan: the library holds a handful of rows, so an index would be more code than it saves.
     pub fn get(&self, id: u32) -> Option<&ReligionDef> {
         self.defs.iter().find(|d| d.id == id)
     }
 
-    /// What a faction's stored religion string means. See [`ReligionChoice`].
+    /// What a faction's stored religion string means. See [`ReligionChoice`]. Why `Missing` carries the raw key: the shell shows
+    /// it, and nothing here may guess a replacement.
     pub fn choice<'a>(&'a self, key: &'a str) -> ReligionChoice<'a> {
         if !key.starts_with(CUSTOM_RELIGION_PREFIX) {
             return ReligionChoice::Builtin(key);
@@ -426,7 +431,8 @@ impl ReligionLibrary {
     }
 
     /// Creates a religion and returns its new id. Validates everything
-    /// before storing anything.
+    /// before storing anything, so a refused call leaves the library and `next_id` untouched. Fails with
+    /// `IdsExhausted` at `u32::MAX` rather than wrapping onto a live id.
     pub fn create(
         &mut self,
         name: &str,

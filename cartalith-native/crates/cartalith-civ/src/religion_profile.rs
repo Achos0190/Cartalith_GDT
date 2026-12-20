@@ -93,7 +93,7 @@ impl Exclusivity {
         matches!(self, Exclusivity::Exclusive | Exclusivity::ExclusiveLeaning)
     }
 
-    /// Whether the religion is additive (cults stack). Only `Additive`.
+    /// Whether the religion is additive (cults stack). Only `Additive`: `Mixed` is neither this nor [`Self::is_exclusive`], on purpose.
     pub fn is_additive(self) -> bool {
         matches!(self, Exclusivity::Additive)
     }
@@ -152,7 +152,7 @@ pub enum ReligionType {
 
 impl ReligionType {
     /// The lower-case word the canvas prints, which is also the key the shell
-    /// receives.
+    /// receives. A wire word: renaming one changes what the shell matches on.
     pub fn key(self) -> &'static str {
         match self {
             ReligionType::Organized => "organized",

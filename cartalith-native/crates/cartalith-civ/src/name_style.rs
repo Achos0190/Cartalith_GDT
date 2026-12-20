@@ -203,14 +203,17 @@ pub fn section_for_landmark(kind: &str, label: Option<&str>) -> &'static str {
     }
 }
 
-/// The definition of a section by key, or `None` for a key this build does not know.
+/// The definition of a section by key, or `None` for a key this build does not know. The match ignores case, whitespace and
+/// underscores (`holy_sites` finds `Holy sites`), so a hand-edited CSV header or a pin kind spelled with an underscore still lands.
+/// It must never fall back to another section: an unknown key is the caller's decision (see [`default_templates`]).
 pub fn section_def(key: &str) -> Option<&'static SectionDef> {
     let norm = |t: &str| t.chars().filter(|c| !c.is_whitespace() && *c != '_').collect::<String>().to_ascii_lowercase();
     let want = norm(key);
     SECTIONS.iter().find(|s| norm(s.key) == want)
 }
 
-/// The built-in templates a section falls back to (`BARE` for an unknown key).
+/// The built-in templates a section falls back to (`BARE` for an unknown key). Why `BARE` and not an error: a style saved by a
+/// later build may name a section this build lacks, and the name must still come out as the bare stem, never as nothing.
 pub fn default_templates(key: &str) -> &'static [(&'static str, f64)] {
     section_def(key).map(|s| s.templates).unwrap_or(BARE)
 }
@@ -218,7 +221,9 @@ pub fn default_templates(key: &str) -> &'static [(&'static str, f64)] {
 /// A weighted pick list. Order is file order and is part of the contract (see the module doc).
 pub type Weighted = Vec<(String, f64)>;
 
-/// One section's own fragments (each list may be empty).
+/// One section's own fragments (each list may be empty). The four lists are the four parts of a stem in draw order (Start, Middle,
+/// End, Suffix). Why a section may hold none: it then borrows `[Settlements]`'s (`NameStyle::fragments_for`). Must never be
+/// reordered after import: weights are walked in file order, so a reorder changes which name a given seed draws.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Fragments {
     pub start: Weighted,
@@ -234,14 +239,19 @@ impl Fragments {
     }
 }
 
-/// What one section holds.
+/// What one section holds: its own fragments and its own template list. Either may be empty, which means "use the fallback"
+/// (the settlement fragments, the built-in templates of [`SectionDef`]), never "produce no name".
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct SectionStyle {
     pub fragments: Fragments,
     pub templates: Weighted,
 }
 
-/// A name style.
+/// A name style: the in-memory form of one imported CSV. `min_syl..=max_syl` is the syllable count (at most [`SYLLABLES_MAX`]),
+/// `max_len` the optional length bound in characters, `sections` the fragments and templates by [`SectionDef::key`]. The
+/// export walks [`SECTIONS`] in its fixed order (not the map's), and [`NameStyle::id`] hashes that export, so the id depends on
+/// content only. A section whose key is not in [`SECTIONS`] is never written.
+/// Must never be mutated after [`register_style`]: the registry keys it by content hash.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NameStyle {
     pub name: String,
@@ -252,7 +262,8 @@ pub struct NameStyle {
     pub sections: BTreeMap<String, SectionStyle>,
 }
 
-/// One problem found while importing. `line` is 1-based; `0` means the file as a whole.
+/// One problem found while importing. `line` is 1-based; `0` means the file as a whole. Why a record and not an `Err`: the importer
+/// judges every row alone and carries on, so the user sees all the bad rows of a file at once, never just the first.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StyleIssue {
     pub line: usize,
@@ -261,7 +272,8 @@ pub struct StyleIssue {
     pub message: String,
 }
 
-/// The result of [`parse_style_csv`]: a style (if the file held a usable one) and every issue.
+/// The result of [`parse_style_csv`]: a style (if the file held a usable one) and every issue. `style` is `Some` with issues
+/// present when only some rows were bad; the caller decides whether to show them, but must never drop them silently.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ParseReport {
     pub style: Option<NameStyle>,
@@ -633,7 +645,9 @@ impl NameStyle {
         &self.sections["Settlements"].fragments
     }
 
-    /// One bare stem for `section`: `1 + n + 1` draws, mirroring [`crate::civ_settle_name`].
+    /// One bare stem for `section`: `1 + n + 1` draws, mirroring [`crate::civ_settle_name`] so a style of all-weight-1 lists
+    /// reproduces a built-in culture's names for the same seed. Must never change its draw count or order: that is the
+    /// export-then-import identity test's contract.
     pub fn stem(&self, rng: &mut cartalith_rng::Mulberry32, section: &str) -> String {
         let f = self.fragments_for(section);
         let span = self.max_syl - self.min_syl + 1;
@@ -732,7 +746,9 @@ impl NameStyle {
         t.replace("{name}", stem)
     }
 
-    /// A finished name for a feature of `section`: a bounded stem, then a template.
+    /// A finished name for a feature of `section`: a bounded stem (redrawn against `seen` and the style's length bound), then a
+    /// template. Why bounded: a feature label must fit the map and not repeat; a settlement uses [`Self::settlement_name`] instead,
+    /// whose draw count must stay that of `civ_settle_name`.
     pub fn feature_name(&self, rng: &mut cartalith_rng::Mulberry32, section: &str, seen: &mut BTreeSet<String>) -> String {
         let stem = self.stem_bounded(rng, section, seen);
         self.decorate(&stem, section, rng)
@@ -757,7 +773,9 @@ impl NameStyle {
         }
     }
 
-    /// A stable content id for the library and the registry: FNV-1a over the style's canonical CSV.
+    /// A stable content id for the library and the registry: FNV-1a (64-bit; offset basis `0xcbf29ce484222325` and prime
+    /// `0x100000001b3` are the published FNV constants, recalled, not re-derived) over the style's canonical CSV. Why the CSV:
+    /// two files that import to the same style get the same id. Must never be used as a security hash.
     pub fn id(&self) -> String {
         let csv = export_style(self);
         let mut h: u64 = 0xcbf29ce484222325;
@@ -784,7 +802,9 @@ const HEADER: &str = "# Cartalith name style. Rows starting with # are comments 
 # with no templates uses the built-in ones. In a Template, {name} stands for the stem the fragments built.\n\
 # Max length (optional) is the longest name in characters; leave it out to let the style size itself.\n";
 
-/// The style as CSV text in the documented format (the writer behind both exports and [`NameStyle::id`]).
+/// The style as CSV text in the documented format (the writer behind both exports and [`NameStyle::id`]). Why one writer: the
+/// id hashes this text, so a second writer would give a style two ids. Must never change its output for an unchanged style
+/// without a note: saved worlds hold the id.
 pub fn export_style(st: &NameStyle) -> String {
     let mut o = String::from(HEADER);
     o.push_str(&format!("Name style,{}\nSyllables,{},{}\n", csv_cell(&st.name), st.min_syl, st.max_syl));
@@ -863,12 +883,14 @@ pub fn culture_as_style(cul: &Culture) -> NameStyle {
     NameStyle { name: cul.key.to_string(), min_syl: 2, max_syl: 4, max_len: None, sections }
 }
 
-/// Ruling FZ item 3: write a built-in culture in the exact import format.
+/// Ruling FZ item 3: write a built-in culture in the exact import format, as the worked example a user edits. Why it goes through
+/// `culture_as_style` and [`export_style`]: so the example is by construction what the importer reads back.
 pub fn export_culture(cul: &Culture) -> String {
     export_style(&culture_as_style(cul))
 }
 
-/// The built-in culture with this key, if any (no fallback to `common`).
+/// The built-in culture with this key, if any. Must never fall back to `common` the way the built-in naming does: the export
+/// of an unknown key has to fail, not quietly export another culture.
 pub fn builtin_culture(key: &str) -> Option<&'static Culture> {
     CIV_CULTURES.iter().find(|c| c.key == key)
 }
@@ -902,7 +924,9 @@ pub fn register_style_under(key: &str, style: NameStyle) -> bool {
     true
 }
 
-/// The registered style for a culture key, if the key names one.
+/// The registered style for a culture key, if the key names one. A key without the `style:` prefix returns `None` without
+/// touching the lock, so every built-in culture's naming path stays lock-free and golden-identical. A poisoned lock also
+/// reads as `None` (the name then falls back to the built-in culture), never a panic.
 pub fn style_for_key(key: &str) -> Option<Arc<NameStyle>> {
     if !key.starts_with(STYLE_KEY_PREFIX) {
         return None;

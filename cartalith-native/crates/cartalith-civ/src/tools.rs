@@ -183,7 +183,9 @@ pub fn civ_pick_place_at(places: &[NamedSettlement], gx: f64, gy: f64, pick_r: f
     nearest
 }
 
-/// What a click with the Place-settlement tool armed actually did.
+/// What a click with the Place-settlement tool armed actually did. Why two arms: the reference selects an existing place under
+/// the click instead of stacking a second one on it, and the shell must know which happened. Must never be collapsed to a bool; the
+/// placed arm carries the whole settlement the caller appends.
 #[derive(Debug, Clone, PartialEq)]
 pub enum DropPlace {
     /// A place was already under the click: the reference selects and
@@ -414,7 +416,8 @@ pub struct ManualWay {
     pub hidden: bool,
 }
 
-/// `_civDijkstraPath`'s `mode` argument (reference line 25957).
+/// `_civDijkstraPath`'s `mode` argument (reference line 25957): which cells the route may cross. Land only, water only, or
+/// both (`Mixed`). Why an enum and not two flags: land-and-water-both-off is not a mode. A caller picks one explicitly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RouteMode {
     /// The default branch: pure land, water impassable. Manual land ways.
@@ -842,7 +845,8 @@ fn civ_mixed_cost_grid(ctx: &RouteContext) -> CostGrid {
     CostGrid { cost, rw, rh, sc }
 }
 
-/// One `_civDijkstraPath` result.
+/// One `_civDijkstraPath` result. `pts` is the route polyline (map cells), `brks` the indices where the pen lifts (a world-wrap
+/// seam), `km` its length. A caller must read `reachable` before trusting `pts`: when it is `false` the line is a fallback.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DijkstraPath {
     pub pts: Vec<(f64, f64)>,
@@ -1299,7 +1303,8 @@ fn civ_route_trace_at(
     DijkstraPath { pts: vec![fp[0], fp[1]], brks, km, reachable }
 }
 
-/// `_civJoinDijkstraSegs`' result (reference line 26052).
+/// `_civJoinDijkstraSegs`' result (reference line 26052): the legs of a hand-drawn way joined into one polyline, with the break
+/// indices and total length. Must never hide `unreachable_legs`; a way with fallback legs is kept and flagged, never silently dropped.
 #[derive(Debug, Clone, PartialEq)]
 pub struct JoinedPath {
     pub pts: Vec<(f64, f64)>,
@@ -1380,7 +1385,8 @@ pub fn civ_join_dijkstra_segs_guided(
     (JoinedPath { pts, brks, km, unreachable_legs }, relaxed)
 }
 
-/// `_civCommitWay`'s outcome (reference line 26072).
+/// `_civCommitWay`'s outcome (reference line 26072): the way that was committed and how many of its legs are straight-line
+/// fallbacks. Must never be discarded on a warning; the reference keeps the way, and so does this port.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CommitWay {
     pub way: ManualWay,
@@ -1595,7 +1601,8 @@ pub fn civ_connect_village_addons(ctx: &RouteContext, is_village: &[bool]) -> Ve
 
 // ===================== Snap-to-place/way (v1.52) =====================
 
-/// What a waypoint click snapped onto.
+/// What a waypoint click snapped onto: a place or a way, by index into the `RouteContext` slices of the same call. The index is
+/// valid only against those slices; it must never be stored across a regenerate.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum SnapKind {
     /// Index into `RouteContext::places`.
@@ -1604,7 +1611,8 @@ pub enum SnapKind {
     Way(usize),
 }
 
-/// `_civFindSnapTarget`'s return (reference line 16025).
+/// `_civFindSnapTarget`'s return (reference line 16025): the snapped point `(x, y)` in map cells, its squared distance `d2` from
+/// the click (squared so no root is taken to compare), and what it snapped to.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SnapTarget {
     pub x: f64,

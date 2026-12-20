@@ -44,7 +44,8 @@ pub const SAMPLE_PX: f64 = 0.5;
 /// it ran side by side was going to the same point.
 pub const CONVERGE_REACH: f64 = 2.0;
 
-/// One drawn way as the audit reads it.
+/// One drawn way as the audit reads it: the polyline, its pen-lift breaks and its under-stroke width. Borrowed, not copied; the
+/// audit only reads what the renderer draws and must never alter or re-route a way.
 #[derive(Clone, Copy, Debug)]
 pub struct AuditWay<'a> {
     /// The drawn polyline, map cells.
@@ -58,14 +59,16 @@ pub struct AuditWay<'a> {
     pub ends: (usize, usize),
 }
 
-/// The view the audit measures at.
+/// The view the audit measures at. Why a pixel scale and not a zoom level: overlap is judged in screen pixels (`SAMPLE_PX`,
+/// the stroke widths), so the caller supplies the measured `px_per_cell`; the audit must never assume one.
 #[derive(Clone, Copy, Debug)]
 pub struct AuditView {
     /// Screen pixels per map cell at this view (measured by the caller).
     pub px_per_cell: f64,
 }
 
-/// One side-by-side run of two drawn ways.
+/// One side-by-side run of two drawn ways: which two, how long it runs, whether they overlap under their stroke widths and whether
+/// they are heading to the same place. A finding for the report, never an edit instruction.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Stretch {
     /// The way the run was sampled along.
@@ -448,7 +451,8 @@ pub fn river_crossing_runs(ways: &[AuditWay], order: &[i16], gw: usize, gh: usiz
     out
 }
 
-/// Total drawn length of `ways`, map cells.
+/// Total drawn length of `ways`, map cells. Sums every pen-down run's segments and skips the span across a break, so a world-wrap
+/// seam adds no length.
 pub fn drawn_length(ways: &[AuditWay]) -> f64 {
     ways.iter()
         .flat_map(|w| runs(w.pts, w.brks))

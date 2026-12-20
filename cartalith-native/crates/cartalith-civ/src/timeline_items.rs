@@ -25,7 +25,9 @@ use cartalith_vault::chronos::{self, Event, Kind, MonthDay};
 use cartalith_vault::links::EntityKind;
 use cartalith_vault::timelines::ImportedEvent;
 
-/// Where an item came from. Also the **Kind** filter's axis (design §2.2).
+/// Where an item came from. Also the **Kind** filter's axis (design §2.2). Why one enum: the lane, the filter chip and the Chronos
+/// `{group}` all come from the same variant, so they cannot disagree. A new variant must be added to [`ItemSource::ALL`] and
+/// [`ItemSource::label`] together, or it has no lane.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ItemSource {
     Founding,
@@ -49,7 +51,8 @@ impl ItemSource {
         ItemSource::Imported,
     ];
 
-    /// The lane's word, and the Chronos `{group}` an export writes.
+    /// The lane's word, and the Chronos `{group}` an export writes. [`ItemSource::parse`] reads it back case-insensitively, so the
+    /// two must stay in step; an export that renamed a lane would no longer round-trip.
     pub fn label(self) -> &'static str {
         match self {
             ItemSource::Founding => "Founding",
@@ -62,13 +65,15 @@ impl ItemSource {
         }
     }
 
-    /// The wire word the shell passes back for a Kind filter.
+    /// The wire word the shell passes back for a Kind filter: a lane's [`ItemSource::label`], any case. `None` for an unknown word,
+    /// never a default lane, so a stale filter chip hides nothing by accident.
     pub fn parse(s: &str) -> Option<ItemSource> {
         ItemSource::ALL.into_iter().find(|k| k.label().eq_ignore_ascii_case(s))
     }
 }
 
-/// How finely an item's date is known.
+/// How finely an item's date is known. A `Year` item has no month or day to show; a `Range`
+/// has an end. It is set by the lane that made the item, never guessed from the date's values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Precision {
     Year,
@@ -79,7 +84,8 @@ pub enum Precision {
 /// A date: the year and, when known, the month/day in the 365-day calendar.
 pub type When = (i64, Option<MonthDay>);
 
-/// Where a note-derived item came from.
+/// Where a note-derived item came from: the vault, the note's path inside it and the line's stable key. Enough to open the note at
+/// the line; it holds no note text, so a private note's words are not carried in the item's origin.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Origin {
     pub vault_id: String,
@@ -87,7 +93,9 @@ pub struct Origin {
     pub line_key: String,
 }
 
-/// One row of the consolidated timeline.
+/// One row of the consolidated timeline: one read model that the year strip, vault timelines and exports all draw from (Ruling
+/// GD). Built from its sources by [`build`], and `private` items must never reach
+/// an assistant tool or an export (see [`without_private`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TimelineItem {
     /// Stable: `founded:settlement:42`, `conflict:7`, `journey:3`, `span:settlement:42:120`,
@@ -116,7 +124,8 @@ pub struct TimelineItem {
     pub color: Option<String>,
 }
 
-/// A settlement as the founding lane needs it.
+/// A settlement as the founding lane needs it: id, name, founding year and faction. A settlement with no known founding year
+/// emits nothing; an absent year is never read as year `0`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FoundingInput {
     pub id: i64,
@@ -126,7 +135,8 @@ pub struct FoundingInput {
     pub faction: i32,
 }
 
-/// One settlement's ownership spans (from [`crate::timeline::civ_settlement_ownership_periods`]).
+/// One settlement's ownership spans (from [`crate::timeline::civ_settlement_ownership_periods`]). Input to the ownership lane; the
+/// spans are the timeline module's answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OwnershipInput {
     pub tid: i64,
@@ -134,7 +144,8 @@ pub struct OwnershipInput {
     pub spans: Vec<OwnershipSpan>,
 }
 
-/// A journey as the strip needs it; the length is `JourneyTimeline.calendar_days`, derived from the plan.
+/// A journey as the strip needs it; the length is `JourneyTimeline.calendar_days`, derived from the plan. A journey with no start
+/// day or no plan length is drawn as a point at its start year, never given an invented length.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct JourneyInput {
     pub id: u64,
@@ -146,7 +157,8 @@ pub struct JourneyInput {
     pub calendar_days: Option<u32>,
 }
 
-/// The events of one linked note, read live by `VaultSession::entity_chronos`.
+/// The events of one linked note, read live by `VaultSession::entity_chronos`. `private` marks a private note (design §4.5), which
+/// carries through to its items so the assistant and the exports can drop them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NoteEventsInput {
     pub link_id: String,
@@ -158,7 +170,8 @@ pub struct NoteEventsInput {
     pub events: Vec<Event>,
 }
 
-/// Everything the model is built from.
+/// Everything the model is built from: one input list per lane, supplied by the caller. [`build`] reads these and holds nothing, so
+/// the timeline is always a function of the current world, the journeys and the notes.
 #[derive(Debug, Clone, Default)]
 pub struct ItemSources {
     pub founding: Vec<FoundingInput>,
@@ -328,7 +341,8 @@ pub struct Filtered<'a> {
     pub hidden: usize,
 }
 
-/// Applies `f` to `items`.
+/// Applies `f` to `items`. Within one axis (entities, kinds, factions) an empty list means "no restriction"; across axes every
+/// non-empty one must match. `hidden` counts what was removed, so the strip can say how much a filter hides rather than looking empty.
 pub fn apply<'a>(items: &'a [TimelineItem], f: &Filter) -> Filtered<'a> {
     let keep = |i: &TimelineItem| {
         (f.entities.is_empty() || i.entity.is_some_and(|e| f.entities.contains(&e)))
@@ -356,7 +370,8 @@ pub fn year_extent<'a>(items: impl IntoIterator<Item = &'a TimelineItem>) -> Opt
 /// The header an export starts with (design §3: a generated, read-only snapshot).
 pub const EXPORT_HEADER: &str = "# generated by Cartalith; edit freely, it is not read back";
 
-/// A pasteable Chronos block and what it could not carry.
+/// A pasteable Chronos block and what it could not carry. `skipped` lists titles that could not be written so they read back; they
+/// are reported, never silently dropped.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ChronosExport {
     /// A fenced `chronos` block.

@@ -1097,7 +1097,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - `cartalith-trace` (structured logging, off unless `CARTALITH_TRACE` is set; Ruling GP), the Fennara launcher
   `tools/fennara_drive.py`, the `cartalith-playtest` skill and windowed `_*_probe.gd` / `tools/*_drive.gd` drives with
   literal mutants. Ruling BK's annotation pass over existing code is open; its known defects are listed in
-  `OUTSTANDING_WORK.md` (see "Rust annotation pass").
+  `OUTSTANDING_WORK.md` (see "Rust annotation pass"). Batch 41 (2026-12-20) improved the docs of 19 `cartalith-civ` files (comments
+  only, proved by a comment-stripped diff and `cargo test -p cartalith-civ`); the log is `docs/evidence/bk-annotation-batches.md`.
 - Annotation-pass defects fixed 2026-11-30: `cartalith-trace`'s `write_f64` (used by `Fields::record_f64`) writes a NaN or infinity
   as JSON `null`, not `0` (`tools/trace_report.py` only prints or string-compares values, so it tolerates it; test
   `non_finite_float_is_null_not_zero`, mutant `null` back to `0`, red). `chronos_bridge::now_secs` returns `Option<i64>` (`epoch_secs`:

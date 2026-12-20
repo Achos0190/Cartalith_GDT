@@ -97,7 +97,7 @@ pub struct GarrisonPlace {
     pub y: f64,
 }
 
-/// What [`civ_garrisons`] reads besides the places.
+/// What [`civ_garrisons`] reads besides the places: the owner raster, the standing armies and the exposure scale. A raster of the wrong length makes every garrison `None` rather than a wrong number.
 #[derive(Debug, Clone, Copy)]
 pub struct GarrisonInput<'a> {
     pub places: &'a [GarrisonPlace],
@@ -120,7 +120,8 @@ pub struct GarrisonInput<'a> {
 }
 
 /// One settlement's garrison and the terms behind it, so the shell can show
-/// its working.
+/// its working. Why the terms travel with the answer: the rule's weights are judgements, and the owner reads the working. The
+/// per-faction headcounts sum exactly to the rounded standing army; nothing may add or drop a head afterwards.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Garrison {
     /// Headcount. The faction's parts sum to its rounded standing army exactly.
@@ -148,7 +149,8 @@ fn tier_rank(kind: SettlementKind) -> f64 {
     }
 }
 
-/// `1 + (WALL/POP)·walled + (CAPITAL/POP)·capital·tier/MAX`.
+/// `1 + (WALL/POP)·walled + (CAPITAL/POP)·capital·tier/MAX`: the walls and capital terms as multiples of the population weight.
+/// `is_capital` must be the real marked seat; a stand-in capital would hand the term to a place that does not hold it (Ruling AZ).
 pub fn standing_multiplier(p: &GarrisonPlace) -> f64 {
     let wall = if p.walled { WALL_WEIGHT / POP_WEIGHT } else { 0.0 };
     let cap = if p.is_capital {

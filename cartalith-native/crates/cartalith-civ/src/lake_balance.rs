@@ -99,12 +99,14 @@ pub const RUNOFF_SHARE: f64 = 0.58;
 /// lakes it had.
 pub const RUNOFF_SHARE_FILL: f64 = 0.45;
 
-/// Evaporation from one lake cell at mean temperature `t`, in cell-units.
+/// Evaporation from one lake cell at mean temperature `t`, in cell-units. Linear in `t` between 0 and [`T_MAX`], scaled so 25 C
+/// gives [`EVAP_AT_25`]; a colder cell does not go negative and a hotter one does not exceed the [`T_MAX`] value.
 pub fn lake_evaporation(t: f32) -> f64 {
     EVAP_AT_25 * (t as f64).clamp(0.0, T_MAX) / T_REF
 }
 
-/// One pool and its balance.
+/// One pool and its balance: a closed basin's cells, the cells the balance leaves wet, its inflow and evaporation and whether it
+/// spills. Derived data for the water-body pass; it must never be edited by hand, because `level` and `balanced` are one result.
 pub struct LakePool {
     /// Every cell of the pool.
     pub cells: Vec<usize>,
@@ -212,7 +214,8 @@ pub fn inflow_fill_level(level: f32) -> f32 {
     if d as f64 - LAKE_DEPTH > level as f64 { d.next_down() } else { d }
 }
 
-/// What [`apply_lake_balance`] changed.
+/// What [`apply_lake_balance`] changed: how many pools were examined and how many cells flipped each way. Counts only, so a
+/// caller can report or test a pass that changed nothing (all zero, the default).
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct LakeBalanceReport {
     /// Pools examined.
