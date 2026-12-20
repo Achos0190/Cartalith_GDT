@@ -156,14 +156,14 @@ border's soft inner edge. `frames_desktop_384/town0_map_x1.png` (new) shows the 
 So the probe framed a town the map cannot show. **Probe change** (`_rivertown_probe.gd`): `_under_frame(s)` reads the
 settlement's cell centre against `_interior_rect`; `--streams` skips stream towns under the frame and prints which, and every
 framed town gets the check "stands inside the plate interior, so its map frames can show it". Seed 483920 at 384 cells
-skips #0, 39, 45, 88, 108, 146, 176 and 223: **8 of the 48 stream towns with 60 or more buildings are under the frame**; at
-2 048 cells 2 of 33 (#189, #234). The pick becomes **#3 Orenelywash and #128 Hurnmorgbrakstone** (a hamlet at a river
+skips #0, 39, 45, 88, 108, 146, 176 and 223: **8 of the 56 stream towns with 60 or more buildings are under the frame** (56 before the skip, 48 after; corrected by the 2026-12-20 verifier); at
+2 048 cells 2 of 35 (#189, #234). The pick becomes **#3 Orenelywash and #128 Hurnmorgbrakstone** (a hamlet at a river
 corner, quay of 4 points, laid 194 m, drawn 186 m), `frames_desktop_384_framed/`; desktop `PASS checks=37`
 (`logs/rt2c_f384_desktop.txt`). Mutant `--mutate frame` (the skip off): `FAIL town #0 stands inside the plate interior`, the
 only failure, `RESULT: FAIL (1 failed)` (`logs/rt2c_f384_mut_frame.txt`).
 
 **Open for the owner, not fixed:** generation places settlements inside the border band (nothing in `cartalith-civ` reads
-`border_width_cells`), so such a town has no pin, no plan and no click target on the map. 8 of 48 here is a share of the
+`border_width_cells`), so such a town has no pin, no plan and no click target on the map. 8 of 56 here is a share of the
 stream towns that have a plan, not of all settlements. Whether to keep placement out of the band, or to keep the plate
 frame off the outer cells, is a design call.
 
@@ -191,3 +191,5 @@ lowest), and a crop-width check was added. Phone runs at 384 cells (`logs/rt2c_p
 `logs/rt2c_p384_mut_phonecrop.txt`): `RESULT: FAIL (12 failed)`, 8 of them the crop-width check ("412 of 1080 px wide") and 4
 the colour bar, which the logical crop had been failing all along. The earlier 450 x 975 phone frames in `frames_phone_384/`
 (density 1.094) were opened in the first pass and show their plans; that run's crop was not re-measured.
+
+**Verifier, 2026-12-20 (`956a1482`).** Probe changes hold: desktop quick and full and phone full PASS; `--mutate frame` and `--mutate phonecrop` red; claim 3 (the market nudge) confirmed at `generate.rs` `generate`'s `ring` and `Town::pin`. Corrected: the under-frame shares are 8 of 56 at 384 cells and 2 of 35 at 2 048 (the probe printed the count after the skip). Weak: the phone colour bar of 50 would pass a legend-only crop (66 colours) and the crop-width check does not see a wrong vertical crop; a content check (roof or water colours) would be stronger. The desktop "phone crop spans the sheet" line passes vacuously. The 2 048-cell PASS was not re-run.
