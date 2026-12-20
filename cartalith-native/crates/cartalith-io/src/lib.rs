@@ -8,6 +8,7 @@
 //! match.
 
 pub mod atlas;
+pub mod atomic;
 pub mod geojson_import;
 pub mod gzip;
 pub mod legacy;
@@ -25,6 +26,7 @@ pub use geojson_import::{
     grid_xy, parse_geojson, CrsClaim, GeoFeature, GeoJsonDoc, GeoJsonError, Geometry, Position,
     Ring, CRS_NOTE,
 };
+pub use atomic::{write_atomic, write_atomic_with};
 pub use gzip::{gunzip_bytes, gzip_bytes};
 pub use legacy::{read_legacy, LegacyFaction, LegacyIcon, LegacyLabel, LegacyProject, LegacySettlement};
 // `project::manifest_json` is deliberately NOT re-exported here: `tiles`

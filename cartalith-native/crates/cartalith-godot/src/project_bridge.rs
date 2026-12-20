@@ -3627,9 +3627,13 @@ impl WorldGen {
     ///
     /// Returns `{ok, error, entries, bytes}`. On any failure `ok` is
     /// `false`, `error` says why, and **any existing file at `path` is
-    /// untouched**: the archive is built in memory and only written once it
-    /// is complete, so a full disk cannot leave a half-written save where a
-    /// good one used to be (`SAVEFILE_COMPAT.md` §3.2).
+    /// untouched**: the archive is built in memory, written to a sibling
+    /// `<path>.tmp`, flushed, and only then renamed over `path`
+    /// (`cartalith_io::write_atomic`), so a crash or a full disk cannot leave
+    /// a half-written save where a good one used to be (`SAVEFILE_COMPAT.md`
+    /// §3.2). Until 2026-12-20 this was a plain `std::fs::write` over the
+    /// file, which truncates first, so the sentence above held only for
+    /// failures before the write.
     ///
     /// This is the call the shell's Save command should make.
     /// `save_project` remains as the flat-layout **interoperability
@@ -4093,7 +4097,7 @@ impl WorldGen {
             + write.history_territory.len()
             + write.foreign.len()
             + 8;
-        match std::fs::write(path.to_string(), &buf) {
+        match cartalith_io::write_atomic(std::path::Path::new(&path.to_string()), &buf) {
             Ok(()) => {
                 // ED-02's `COMMITTED` rule: everything in the ledger is now
                 // in this file, so the boundary moves to the newest row.

@@ -1197,10 +1197,12 @@ func _apply_civ_options(request: Dictionary) -> void:
 func _worker(seed_value: int, width_km: float, grid_w: int, grid_h: int, archetype: String, warm: bool = false) -> void:
 	var ok := true
 	if archetype.is_empty():
+		## `generate*` answer `false` when they refused (the world is finalized) and generated nothing; an older library
+		## answers nothing (`null`), which is not a refusal. Without this a refused run was reported as a success.
 		if sized_api:
-			world_gen.generate_sized(seed_value, width_km, grid_w, grid_h)
+			ok = world_gen.generate_sized(seed_value, width_km, grid_w, grid_h) != false
 		else:
-			world_gen.generate(seed_value, width_km, grid_w)
+			ok = world_gen.generate(seed_value, width_km, grid_w) != false
 	elif sized_api:
 		ok = world_gen.generate_world_structure_sized(seed_value, width_km, grid_w, grid_h, archetype)
 	else:
@@ -1221,6 +1223,10 @@ func _finish(seed_value: int, width_km: float, ok: bool) -> void:
 
 	if not ok or world_gen.get_width() <= 0:
 		last_summary = "the world could not be generated"
+		## A finalized world refuses generation (`generate_sized` answered `false`): say so rather than the bare line.
+		var refusal := finalize_check("generation")
+		if not refusal.is_empty():
+			last_summary = refusal
 		## Before the emit, so every listener reads the open world's own rules.
 		_undo_new_world_restore()
 		generation_finished.emit(false)

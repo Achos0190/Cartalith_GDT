@@ -425,8 +425,19 @@ impl FsVault {
         let mut tmp = path.clone().into_os_string();
         tmp.push(".cartalith-tmp");
         let tmp = PathBuf::from(tmp);
-        std::fs::write(&tmp, text)?;
-        match std::fs::rename(&tmp, &path) {
+        // Flushed to the disk before the rename (a rename can reach the disk before the bytes do), and the temporary
+        // is removed on a failure of ANY step: a full disk part-way through the write used to leave `<note>.cartalith-tmp`
+        // behind (2026-12-20). This crate has no dependency on `cartalith-io`, so the few lines of
+        // `cartalith_io::write_atomic` are repeated here rather than a dependency added for them.
+        let written = (|| {
+            use std::io::Write;
+            let mut f = std::fs::File::create(&tmp)?;
+            f.write_all(text.as_bytes())?;
+            f.sync_all()?;
+            drop(f);
+            std::fs::rename(&tmp, &path)
+        })();
+        match written {
             Ok(()) => Ok(()),
             Err(e) => {
                 let _ = std::fs::remove_file(&tmp);

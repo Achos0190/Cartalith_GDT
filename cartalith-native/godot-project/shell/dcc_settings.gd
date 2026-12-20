@@ -236,7 +236,7 @@ static func reset_to_defaults() -> Dictionary:
 	if had_file and not _copy_file(CONFIG_PATH, RESET_BACKUP_PATH):
 		return {"ok": false, "backup": "", "error": "the old settings file could not be copied aside, so nothing was changed"}
 	_cfg = fresh
-	if fresh.save(CONFIG_PATH) != OK:
+	if not write_text_atomic(CONFIG_PATH, fresh.encode_to_text()):
 		return {"ok": false, "backup": ProjectSettings.globalize_path(RESET_BACKUP_PATH), "error": "the new settings file could not be written"}
 	return {"ok": true, "backup": ProjectSettings.globalize_path(RESET_BACKUP_PATH) if had_file else "", "error": ""}
 
@@ -244,7 +244,29 @@ static func reset_to_defaults() -> Dictionary:
 ## `_ensure_loaded()` first (`_cfg` is null otherwise). The save result is not
 ## checked, so an unwritable `user://` fails silently (intent unverified).
 static func _save() -> void:
-	_cfg.save(CONFIG_PATH)
+	write_text_atomic(CONFIG_PATH, _cfg.encode_to_text())
+
+## Writes `text` to `path` (`user://` or an OS path) so that a crash or a full disk leaves the old file or the whole new
+## one, never half: the text goes to `<path>.tmp` beside it, is flushed, and is renamed over `path`. False, with the old
+## file untouched and the temporary removed, if any step fails. The program outline's finding of 2026-12-20: a plain
+## `FileAccess.WRITE` (and `ConfigFile.save`) truncates the file first. Labelled limit: Godot's `DirAccess.rename_absolute`
+## replaces an existing file on Windows by removing it and then moving, so a crash in that instant leaves the complete
+## `<path>.tmp` and no `path` (the Rust writer, `cartalith_io::write_atomic`, has no such gap). Used for the user's
+## settings and the vault's link store; the shell's other small writes are listed in `OUTSTANDING_WORK.md`.
+static func write_text_atomic(path: String, text: String) -> bool:
+	var tmp := path + ".tmp"
+	var tmp_os := ProjectSettings.globalize_path(tmp)
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f.flush()
+	var write_err := f.get_error()
+	f.close()
+	if write_err != OK or DirAccess.rename_absolute(tmp_os, ProjectSettings.globalize_path(path)) != OK:
+		DirAccess.remove_absolute(tmp_os)
+		return false
+	return true
 
 ## Ruling GT, T4: the timeline ladder's resting level on this device (`[timeline_items] level`, 0 or 1), or `dflt` when
 ## none was saved. Through this store, not a second `ConfigFile` on the same path: the ladder's own load-and-save was

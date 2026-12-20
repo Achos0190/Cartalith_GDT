@@ -34,7 +34,6 @@
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
@@ -161,25 +160,9 @@ fn fnv(bytes: &[u8]) -> u64 {
     h
 }
 
-/// Writes `bytes` to `path` so that a crash leaves either the old file or the whole new one: the bytes go to `<path>.tmp`, are
-/// flushed to the disk, and the temporary is renamed over `path` (`rename` replaces an existing file on Windows and Unix).
-/// The temporary is removed if any step fails, so a failed write leaves no litter.
-pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    let mut tmp = path.as_os_str().to_owned();
-    tmp.push(".tmp");
-    let tmp = PathBuf::from(tmp);
-    let result = (|| {
-        let mut f = fs::File::create(&tmp)?;
-        f.write_all(bytes)?;
-        f.sync_all()?;
-        drop(f);
-        fs::rename(&tmp, path)
-    })();
-    if result.is_err() {
-        let _ = fs::remove_file(&tmp);
-    }
-    result
-}
+/// The atomic writer, now shared with every other save of a user's file (`cartalith_io::atomic`): `<path>.tmp`, flushed, renamed
+/// over `path`, removed on any failure.
+pub use cartalith_io::write_atomic;
 
 impl LibraryStore {
     /// `<dir>/index.json`, the library index.

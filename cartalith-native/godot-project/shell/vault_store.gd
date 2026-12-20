@@ -221,12 +221,8 @@ static func save_index_from(bridge: EngineBridge) -> void:
 	var json := bridge.vault_backlink_index_json()
 	if json == "":
 		return
-	var f := FileAccess.open(INDEX_PATH, FileAccess.WRITE)
-	if f == null:
-		push_warning("Cartalith: could not write %s (%s)" % [INDEX_PATH, error_string(FileAccess.get_open_error())])
-		return
-	f.store_string(json)
-	f.close()
+	if not DccSettings.write_text_atomic(INDEX_PATH, json):
+		push_warning("Cartalith: could not write %s" % INDEX_PATH)
 
 
 ## Reads the device-local write preferences, if there are any. Never an error:
@@ -260,12 +256,8 @@ static func save_prefs_from(bridge: EngineBridge) -> void:
 	var json := bridge.vault_prefs_json()
 	if json == "":
 		return
-	var f := FileAccess.open(PREFS_PATH, FileAccess.WRITE)
-	if f == null:
-		push_warning("Cartalith: could not write %s (%s)" % [PREFS_PATH, error_string(FileAccess.get_open_error())])
-		return
-	f.store_string(json)
-	f.close()
+	if not DccSettings.write_text_atomic(PREFS_PATH, json):
+		push_warning("Cartalith: could not write %s" % PREFS_PATH)
 
 
 ## Writes this device's binding, and the link store **only when no project is
@@ -310,12 +302,8 @@ static func save_from(bridge: EngineBridge, project_open := false) -> void:
 	## one write whose failure is unrecoverable.
 	if not project_open or not _keep_pre_project_copy():
 		doc["store"] = state
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
-	if f == null:
-		push_warning("Cartalith: could not write %s (%s)" % [PATH, error_string(FileAccess.get_open_error())])
-		return
-	f.store_string(JSON.stringify(doc, "  "))
-	f.close()
+	if not DccSettings.write_text_atomic(PATH, JSON.stringify(doc, "  ")):
+		push_warning("Cartalith: could not write %s" % PATH)
 
 
 ## Copies the sidecar to `PRE_PROJECT_PATH`, **once**, before a project takes

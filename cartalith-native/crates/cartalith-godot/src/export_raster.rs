@@ -942,7 +942,7 @@ fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     {
         std::fs::create_dir_all(dir).map_err(|e| format!("could not create {}: {e}", dir.display()))?;
     }
-    std::fs::write(path, bytes).map_err(|e| format!("could not write {}: {e}", path.display()))
+    cartalith_io::write_atomic(path, bytes).map_err(|e| format!("could not write {}: {e}", path.display()))
 }
 
 // ---------------------------------------------------------------------------
@@ -1231,7 +1231,7 @@ impl WorldGen {
             Ok(o) => o,
             Err(e) => return fail(e),
         };
-        if let Err(e) = std::fs::write(pdf_path.to_string(), &out.pdf) {
+        if let Err(e) = cartalith_io::write_atomic(std::path::Path::new(&pdf_path.to_string()), &out.pdf) {
             return fail(format!("cannot write {pdf_path}: {e}"));
         }
         vdict! {
@@ -1665,7 +1665,7 @@ impl WorldGen {
         {
             return fail(format!("could not create {}: {e}", dir.display()));
         }
-        if let Err(e) = std::fs::write(&path, &bytes) {
+        if let Err(e) = cartalith_io::write_atomic(&path, &bytes) {
             return fail(format!("could not write {}: {e}", path.display()));
         }
 

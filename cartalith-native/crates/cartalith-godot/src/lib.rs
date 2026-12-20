@@ -10527,8 +10527,8 @@ impl WorldGen {
     /// so every existing golden-parity fixture stays untouched. Use `generate_sized`
     /// for any other shape.
     #[func]
-    fn generate(&mut self, seed: i32, width_km: f64, resolution: i32) {
-        self.generate_sized(seed, width_km, resolution, resolution);
+    fn generate(&mut self, seed: i32, width_km: f64, resolution: i32) -> bool {
+        self.generate_sized(seed, width_km, resolution, resolution)
     }
 
     /// As `generate()`, but with **independent grid width and height** — the
@@ -10555,11 +10555,16 @@ impl WorldGen {
     /// changing them would strand every chunk the user just paid minutes of
     /// compute for. `finalize_check("generation")` is the same refusal as a
     /// query, so the shell can grey the control and say why.
+    ///
+    /// **Returns `false` when it refused and generated nothing** (the world is finalized; the open world is untouched),
+    /// `true` otherwise. Until 2026-12-20 it returned nothing, so the shell's worker reported a refused run as a
+    /// success: `generation_finished(true)` with a summary naming a seed that had not been generated (the program
+    /// outline's finding). `generate()` passes the answer on.
     #[func]
-    fn generate_sized(&mut self, seed: i32, width_km: f64, grid_w: i32, grid_h: i32) {
+    fn generate_sized(&mut self, seed: i32, width_km: f64, grid_w: i32, grid_h: i32) -> bool {
         if let Err(msg) = self.bake.check(cartalith_engine::bake::Mutation::Generation) {
             godot_print!("cartalith-godot: generate refused -- {msg}");
-            return;
+            return false;
         }
         let (gw, gh) = (grid_w.max(4) as usize, grid_h.max(4) as usize);
         let _span = tracing::info_span!("bridge::generate_sized", gw = gw as u64, gh = gh as u64, seed = seed as i64).entered();
@@ -10577,6 +10582,7 @@ impl WorldGen {
         gen_watch::mark("terrain (generate_terrain, engine stages 1-10)");
         let ws = generate_terrain(&p);
         self.absorb(ws, &p, seed, bake_bridge::ORIGIN_GENERATED);
+        true
     }
 
     /// The reference's **third** way into a world (`Import ▸ Load
@@ -12103,7 +12109,7 @@ impl WorldGen {
             godot_print!("cartalith-godot: save_project failed: {e}");
             return false;
         }
-        match std::fs::write(path.to_string(), &buf) {
+        match cartalith_io::write_atomic(std::path::Path::new(&path.to_string()), &buf) {
             Ok(()) => true,
             Err(e) => {
                 godot_print!("cartalith-godot: save_project write failed: {e}");
@@ -13484,7 +13490,7 @@ impl WorldGen {
                 return false;
             }
         };
-        match std::fs::write(path.to_string(), text) {
+        match cartalith_io::write_atomic(std::path::Path::new(path), text.as_bytes()) {
             Ok(()) => true,
             Err(e) => {
                 godot_print!("cartalith-godot: save_appearance_preset write failed: {e}");
