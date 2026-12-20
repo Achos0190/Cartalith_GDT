@@ -103,7 +103,7 @@ Chronos plugin would draw each is recalled from CommonMark, not tested.
 
 | Note | Found | Cause, at the symbol |
 |---|---|---|
-| CRLF line ends, front matter before the block, fence indented 3 spaces, in a list item, two blocks in a note, 4-backtick fence, trailing spaces after `chronos`, `` ``` chronos `` (space before the word), an empty block, 3 000 items in one block | found as expected (the two blocks as ordinals 0 and 1; the empty block as a candidate with 0 events) | `chronos::parse` and `timelines::detect_forms` trim each line and read a fence as 3+ backticks then exactly `chronos` |
+| CRLF line ends, front matter before the block, fence indented 3 spaces, in a list item, two blocks in a note, trailing spaces after `chronos`, `` ``` chronos `` (space before the word), an empty block, 3 000 items in one block | found as expected (the two blocks as ordinals 0 and 1; the empty block as a candidate with 0 events) | `chronos::parse` and `timelines::detect_forms` trim each line and read a fence as 3+ backticks then exactly `chronos` |
 | fence indented 4 spaces | **found** (CommonMark: an indented code block, no fence; Obsidian would not draw it) | the same `trim()` drops all indentation |
 | `~~~chronos` | **not found** | only the backtick is counted (`ticks = len - trim_start_matches('`')`) |
 | `` ```chronos title=x `` (an info string) | **not found** | `line[ticks..].trim() == "chronos"` is an exact match |
@@ -133,3 +133,5 @@ Chronos plugin would draw each is recalled from CommonMark, not tested.
   logcat) and was relaunched; two taps on the map while looking for a menu (no effect). No owner world was opened or
   touched on the 6T: every tap in the welcome list area was a fresh-frame "+ NEW WORLD".
 - The owner stopped Dormi on purpose today, so no Dormi checks were made.
+
+**Correction (verifier, 2026-12-20).** The 4-backtick fence is *not* read whole: `four_ticks.md` gives 1 event where the note holds 2. `timelines::detect_forms` re-wraps the body in a 3-backtick fence before `chronos::parse`, so a ```` ``` ```` line inside a ````` ```` `````-fenced block closes the wrapper early and drops the later events. A second disagreement between the two readers, beside the unclosed fence. The owner's block is a plain 3-backtick fence, so their vault is not affected.
