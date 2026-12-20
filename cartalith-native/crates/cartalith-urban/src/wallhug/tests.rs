@@ -1023,6 +1023,9 @@ fn a_settled_wall_never_swallows_a_street_outside_it() {
     assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &sts(&[Vec2::new(50.0, 50.0)]), &[], 2.25).is_some());
 }
 
+/// The ring, the shore, the street samples and the lots of [`straight_shore_fixture`].
+type ShoreFixture = (Vec<Vec2>, Vec<(Vec2, Vec2)>, Vec<ShoreStreet>, Vec<Vec2>);
+
 /// The straight-shore wall's fixture (owner report 2026-12-19, *"That wall should be straight"*, 483920 #3 at
 /// 384 x 288): the drawn shore along `y = 105.3` from `x = -50` to `350`, a ring 300 m wide whose top side is a raster
 /// staircase (steps at `x = 22` and `278`, top at `y = 96`) with a tooth down to `y = 84` between `x = 140` and `160`;
@@ -1032,7 +1035,7 @@ fn a_settled_wall_never_swallows_a_street_outside_it() {
 /// shore all along the run, one lane reaching further in, lots just behind the street; the lot is placed between the
 /// 8 m clearance's line (`y = 92`, which leaves it outside by more than the wall's half-width) and the drawn band's
 /// (`y = 94.95`), so the band decides.
-fn straight_shore_fixture() -> (Vec<Vec2>, Vec<(Vec2, Vec2)>, Vec<ShoreStreet>, Vec<Vec2>) {
+fn straight_shore_fixture() -> ShoreFixture {
     let ring: Vec<Vec2> = [(0.0, 0.0), (300.0, 0.0), (300.0, 84.0), (278.0, 84.0), (278.0, 96.0), (160.0, 96.0), (160.0, 84.0), (140.0, 84.0), (140.0, 96.0), (22.0, 96.0), (22.0, 84.0), (0.0, 84.0)]
         .iter()
         .map(|&(x, y)| Vec2::new(x, y))

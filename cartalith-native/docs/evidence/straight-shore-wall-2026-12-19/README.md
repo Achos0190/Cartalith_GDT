@@ -248,8 +248,9 @@ Pixels that differ from the `after` frames:
     - **H:** `clears` dropped from the `find`. The simplify and the merge already check `clears`, and the offset
       clearance enforces the band on the samples, so the extra check is a backstop.
     - **P2:** the gate on `drop_loose_ends` on the untangle path. No fixture reaches that path with a loose end.
-- **`_rivertown_probe.gd --quick`**, app state: `RESULT: PASS (0 failed) checks=20` (`logs/rivertown_quick_after2.txt`).
-- **`python -I cartalith-native/tools/par_test.py`:** see `cartalith-native/docs/STATUS.md`'s entry.
+- **`_rivertown_probe.gd --quick`**, app state: `RESULT: PASS (0 failed) checks=20` (`logs/rivertown_quick_after2.txt`; the probe file as of the rebase onto `addca596`).
+- **`python -I cartalith-native/tools/par_test.py`** on the rebased commit: OK, passed 7 509, failed 0, ignored 231,
+  81 binaries, doctests 1 / 0 (`logs/par_test_after2.txt`). Clippy reports nothing new in `wallhug` or `town_freeze`.
 
 ## Not done
 
