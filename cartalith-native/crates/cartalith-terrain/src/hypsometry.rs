@@ -215,11 +215,32 @@ pub struct BasinGrid {
 /// If `protect` is given and is not `field.len()` long, or `basins` does not describe `field`.
 #[allow(clippy::too_many_arguments)] // Rulings IL, KI and KQ each add one scalar; a struct with one production caller is not worth a type.
 pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<BasinGrid>, target_m: f64, keep: f64, lift_cap_m: Option<f64>, refit_free: bool) -> f64 {
+    remap_land_heights_on(field, sea, peak_m, protect, basins.map(|g| (g, None)), target_m, keep, lift_cap_m, refit_free)
+}
+
+/// [`remap_land_heights`] with Ruling II's basins read on another surface: `basins` carries the grid and, optionally,
+/// `basin_ref`, a field in `field`'s own units over the same `sea`, whose closed basins (each cell's depth under its spill
+/// there) the remap keeps in place of `field`'s own. A `None` reference is [`remap_land_heights`] bit for bit (one body,
+/// the basins read on `field`).
+///
+/// Why (Ruling LA (an), 2026-12-20; `docs/evidence/cb9-belt-effects-2026-12-20/README.md`): under the causal belts the
+/// engine levels the ground before the belt's envelope joins it (CB-3), so a basin the envelope rims (an upland hollow
+/// behind a range) is no basin of the ground, and the levelling flattened it: 71077345 at 800 km on the app's 2 048-cell
+/// grid kept 701 of the 3 823 lake cells it has unlevelled. Read on the joined surface (ground plus envelope), such a
+/// basin's floor sits its depth under its remapped sill, as Ruling II keeps the ground's own (4 124 cells).
+///
+/// Must never: change a cell `field` has at or under `sea`, or move a cell of a world that passes no reference.
+///
+/// # Panics
+/// As [`remap_land_heights`], and if the reference is not `field.len()` long.
+#[allow(clippy::too_many_arguments)] // as `remap_land_heights`, the reference folded into `basins`.
+pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<(BasinGrid, Option<&[f32]>)>, target_m: f64, keep: f64, lift_cap_m: Option<f64>, refit_free: bool) -> f64 {
     if let Some(w) = protect {
         assert_eq!(w.len(), field.len(), "hypsometry: protect weight is not the field's size");
     }
-    if let Some(g) = basins {
+    if let Some((g, r)) = basins {
         assert_eq!(g.gw * g.gh, field.len(), "hypsometry: basin grid is not the field's size");
+        assert!(r.is_none_or(|r| r.len() == field.len()), "hypsometry: basin reference is not the field's size");
     }
     let span = (1.0 - sea).max(1e-9);
     let land: Vec<usize> = (0..field.len()).filter(|&i| field[i] as f64 > sea).collect();
@@ -233,9 +254,11 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
         None => Vec::new(),
     };
     // The spill surface and each basin's shared weight (both `None` without `basins`).
+    // Ruling LA (an): the basins are read on the reference where one is given (the causal belts' joined surface).
+    let basin_on: Option<&[f32]> = basins.and_then(|(_, r)| r);
     let (spill, basin_wt) = match basins {
-        Some(g) => {
-            let (s, w) = spill_and_basin_weight(field, sea, &own_wt, g);
+        Some((g, r)) => {
+            let (s, w) = spill_and_basin_weight(r.unwrap_or(field), sea, &own_wt, g);
             (Some(s), Some(w))
         }
         None => (None, None),
@@ -245,7 +268,7 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
         None => own_wt.get(i).copied().unwrap_or(0.0),
     };
     // The cell's depth under its spill, in `u` units (0 without `basins`, and on every cell in no basin).
-    let depth = |i: usize| spill.as_ref().map_or(0.0, |s| ((f64::from(s[i]) - field[i] as f64) / span).max(0.0));
+    let depth = |i: usize| spill.as_ref().map_or(0.0, |s| ((f64::from(s[i]) - f64::from(basin_on.map_or(field[i], |r| r[i]))) / span).max(0.0));
     let curve = |ui: f64, gamma: f64| {
         let v = (ui / top).min(1.0);
         if v > 0.0 { top * ((1.0 - LINEAR_SHARE) * js_exp(gamma * js_log(v)) + LINEAR_SHARE * v) } else { 0.0 }
@@ -505,6 +528,59 @@ mod tests {
             for i in 0..f.len() {
                 assert!(with[i] <= f[i] && with[i] as f64 > sea, "cell {i} rose or went under the sea");
             }
+        }
+    }
+
+    /// Protects: Ruling LA (an)'s basin reference (`remap_land_heights_on`): on the 60 x 60 ramp of the test above, a
+    /// 5 x 5 pit 0.004 under its east rim (the lake classifier's depth) that the ground leaves open to the west, and a
+    /// reference (the ground with an envelope joined: +0.1 on the pit's other rims, +0.01 on the pit and its east rim)
+    /// that closes it. Levelled with the reference, the joined surface (levelled ground plus the same envelope) keeps the
+    /// pit 0.004 deep under its spill; levelled on the ground's own basins, the curve flattens it. A `None` reference is
+    /// `remap_land_heights` bit for bit. MUTATIONS: read the basins on `field` (`r.unwrap_or(field)` as `field`: no
+    /// basin, the pit flattened), or take the depth under the reference's spill from `field` instead of the reference
+    /// (`basin_on.map_or(field[i], |r| r[i])` as `field[i]`: the pit 0.014 deep), and this goes red.
+    #[test]
+    fn a_basin_of_the_reference_keeps_its_depth() {
+        let (gw, gh, sea, peak) = (60usize, 60usize, 0.4, 6000.0);
+        let g = BasinGrid { gw, gh, wrap: false };
+        let ramp: Vec<f32> = (0..gw * gh).map(|i| (0.41 + 0.59 * (i % gw) as f64 / (gw - 1) as f64) as f32).collect();
+        let (mut a, mut b) = (ramp.clone(), ramp.clone());
+        assert_eq!(
+            remap_land_heights(&mut a, sea, peak, None, Some(g), EARTH_MEDIAN_LAND_M, 0.0, None, false),
+            remap_land_heights_on(&mut b, sea, peak, None, Some((g, None)), EARTH_MEDIAN_LAND_M, 0.0, None, false)
+        );
+        assert_eq!(a, b, "no reference: the remap as before");
+        let at = |x: usize, y: usize| y * gw + x;
+        let mut ground = ramp.clone();
+        let mut env = vec![0f32; gw * gh];
+        let rim = ramp[at(17, 30)];
+        for y in 27..=33 {
+            for x in 11..=17 {
+                let i = at(x, y);
+                let pit = (12..=16).contains(&x) && (28..=32).contains(&y);
+                if pit {
+                    ground[i] = rim - 0.004;
+                }
+                env[i] = if pit || (x == 17 && (28..=32).contains(&y)) { 0.01 } else { 0.1 };
+            }
+        }
+        let join = |gr: &[f32]| -> Vec<f32> { gr.iter().zip(&env).map(|(&g, &e)| g + e).collect() };
+        let reference = join(&ground);
+        let (own_spill, _) = spill_and_basin_weight(&ground, sea, &[], g);
+        assert!(own_spill[at(14, 30)] <= ground[at(14, 30)], "premise: the ground alone holds no basin at the pit");
+        let depth = |gr: &[f32]| {
+            let j = join(gr);
+            let (spill, _) = spill_and_basin_weight(&j, sea, &[], g);
+            f64::from(spill[at(14, 30)]) - f64::from(j[at(14, 30)])
+        };
+        assert!((depth(&ground) - 0.004).abs() < 1e-5, "premise: the joined pit is 0.004 deep ({})", depth(&ground));
+        let (mut with, mut without) = (ground.clone(), ground.clone());
+        remap_land_heights_on(&mut with, sea, peak, None, Some((g, Some(&reference))), EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        remap_land_heights_on(&mut without, sea, peak, None, Some((g, None)), EARTH_MEDIAN_LAND_M, 0.0, None, false);
+        assert!(depth(&without) < 0.003, "premise: on the ground's own basins the curve flattens the pit ({})", depth(&without));
+        assert!((depth(&with) - 0.004).abs() < 1e-4, "the pit keeps its 0.004 under its spill: {}", depth(&with));
+        for i in 0..gw * gh {
+            assert!(with[i] <= ground[i] && with[i] as f64 > sea, "cell {i} rose or went under the sea");
         }
     }
 

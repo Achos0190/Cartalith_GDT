@@ -500,3 +500,11 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-20 (Atomic saves and a refused generate)
 
 - **Found by the program outline** (`725824f0`, read at `8b2fc431`). Done: (1) every Rust write of a user's file that overwrote it in place now goes through `cartalith_io::write_atomic` (sibling `.tmp`, `sync_all`, rename, temporary removed on any failure): `project_save*`, the flat `save_project`, the saved-look writer, the heightmap, image and print-sheet exports in `export_raster.rs`; the vault's `FsVault::write` already did temp-and-rename and now flushes and cleans up on a failed write; the shell's settings (`DccSettings._save`, `reset_to_defaults`) and the vault link store (`vault_store.gd`) go through `DccSettings.write_text_atomic`. (2) `generate`/`generate_sized` answer `false` when refused and `engine_bridge.gd`'s worker reports it (`generation_finished(false)`, the refusal as `last_summary`). STATUS "Atomic saves and a refused generate". The text as it stood: "`project_save*` writes with plain `std::fs::write`, not temp-file-and-rename, so a crash or full disk mid-write can corrupt an existing save; its doc's 'existing file untouched' holds only for failures before the write -- make it atomic, test with a failing writer; (2) `generate`/`generate_sized` refuse on a finalized world by printing and returning, and the worker then reports ok = true -- check whether the shell can reach it and report the refusal. Small, Sonnet; changes no generation."
+
+## 2026-12-20 (Ruling LA (an): CB-9's lakes and frozen land)
+
+- **The CB-9 lake loss and the two belt effects** (Climate and heights (f1)). Done: causes by ablation, realism judged,
+  one fix behind `tect.belt_causal` (STATUS "CB-9's lakes: the levelling keeps the belt's basins"; evidence
+  `cartalith-native/docs/evidence/cb9-belt-effects-2026-12-20/README.md`). The text as it stood: "what is left is the lake
+  loss from the substrate remap and two belt effects, owner questions at CB-9" (71077345 at 800 km 445 lake cells to 0-1;
+  4242 at 1 600 km frozen land 7.9 to 1.0 %; the remap keeping 64-91 % of CB-9 worlds' lake cells).

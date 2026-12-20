@@ -3911,15 +3911,20 @@ pub(crate) struct Substrate {
 /// `refit_free` is Ruling KQ (d)'s fit for a world its belts mostly protect; the old site decides it, because only it
 /// protects anything (with `protect` `None` it changes nothing, so the substrate's site passes `false`).
 ///
+/// `basin_ref` (Ruling LA (an); only the substrate's site passes one): the surface whose closed basins Ruling II's rule
+/// keeps, in `field`'s units (`hypsometry::remap_land_heights_on`): the ground with the belt's envelope joined, so a
+/// basin the envelope rims keeps its depth and its lake. `None` reads the basins on `field`, the remap as before bit
+/// for bit.
+///
 /// Must never run twice on one world (the old site is skipped where the substrate's site ran), or change a cell
 /// under `sea` (the remap's own rule).
 #[allow(clippy::too_many_arguments)] // the grid's three numbers and the remap's inputs; a struct for one private call pair is not worth a type.
-fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f32]>, refit_free: bool, gw: usize, gh: usize, world: bool) {
+fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f32]>, refit_free: bool, basin_ref: Option<&[f32]>, gw: usize, gh: usize, world: bool) {
     if !p.hypsometry_earth {
         return;
     }
-    let basins = p.hypsometry_ii.then_some(cartalith_terrain::hypsometry::BasinGrid { gw, gh, wrap: world });
-    cartalith_terrain::hypsometry::remap_land_heights(
+    let basins = p.hypsometry_ii.then_some((cartalith_terrain::hypsometry::BasinGrid { gw, gh, wrap: world }, basin_ref));
+    cartalith_terrain::hypsometry::remap_land_heights_on(
         field,
         sea,
         p.peak_m,
@@ -4279,7 +4284,11 @@ pub(crate) fn tectonic_substrate(
     let field = match (&stamps, envelope) {
         (Some((_, zone, fold)), Some((raw0, under, env_m, lines, top, front, arc, normal))) => {
             let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, zone, share, top);
-            level_land(p, &mut ground, sea, None, false, gw, gh, world);
+            // Ruling LA (an): the levelling keeps the basins of the ground with the envelope joined (the surface the
+            // world will have), so an upland hollow the belt rims keeps its depth; read on the ground alone, the
+            // levelling flattened it (71077345 at 800 km, 2 048 cells: 701 lake cells against 3 823 unlevelled).
+            let joined = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
+            level_land(p, &mut ground, sea, None, false, Some(&joined), gw, gh, world);
             let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
             // CB-6 (study section 11.10, round 4; Rulings KS, KX and KZ): stage 5 over stage 3, in metres on the join's
             // own scale (`per_m` is `join_envelope`'s): stage 3's own basins filled, then with `tect.belt_folds` the
@@ -5075,7 +5084,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         };
         // Ruling KQ (d) (`WorldParams::hypsometry_kq`): only where belts were drawn in km. Classic worlds and shut gates
         // also reach `GAMMA_MAX` now and then, and their heights are the ones Rulings KI and KJ accepted.
-        level_land(p, &mut field, sea_level, Some(&protect), p.hypsometry_kq && belt_rock.is_some(), gw, gh, world);
+        level_land(p, &mut field, sea_level, Some(&protect), p.hypsometry_kq && belt_rock.is_some(), None, gw, gh, world);
     }
     drop(belt_weight);
 

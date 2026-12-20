@@ -960,3 +960,123 @@ fn measure_frozen_ki() {
         }
     }
 }
+
+/// Ruling LA (an) (owner, 2026-12-20): the two effects the causal belts (CB-9: `tect.belt_causal`, `belt_sheets`,
+/// `belt_rock`) have on lakes and frozen land, and the general lake loss under CB-9, as `measure_frozen_ki` showed them
+/// (`docs/evidence/kw-d-heights-2026-12-20/`). Per world (`CBX_WORLDS`, `seed:km` comma-separated), per arm (`CBX_ARMS`,
+/// `;`-separated [`ki_arm`] names; the investigation's ablations ran on temporary engine hooks this harness no longer
+/// carries, kept as `docs/evidence/cb9-belt-effects-2026-12-20/ablation_hooks.patch`), `CBX_GW` cells wide (default 384), the app's parameters:
+/// `CBX` rows with land share, median land metres, frozen land (land outside lakes below 0 C) and the land over 3 000 m
+/// (share, frozen share, mean latitude and mean metres), lake cells and lakes (4-connected), and against the first arm
+/// the first arm's lake cells' fate here (still lake, ocean, land; mean height change in metres). `CBX_FRAMES=<dir>` writes
+/// a frame per arm: the height ramp, lakes cyan, frozen land white, ocean blue.
+///
+/// Protects: nothing: an `#[ignore]`d measurement that asserts nothing, the input of
+/// `docs/evidence/cb9-belt-effects-2026-12-20/`. Run: `cargo test --release -p cartalith-godot --lib -- --ignored
+/// measure_cb9_belt_effects --nocapture --test-threads=1`.
+#[test]
+#[ignore]
+fn measure_cb9_belt_effects() {
+    use super::fh_r2_baseline::generate_world_tuned;
+    let gw: usize = std::env::var("CBX_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(GW);
+    let worlds: Vec<(i32, f64)> = std::env::var("CBX_WORLDS")
+        .unwrap_or_else(|_| "71077345:800,4242:1600".into())
+        .split(',')
+        .map(|w| {
+            let (s, k) = w.split_once(':').expect("seed:km");
+            (s.parse().expect("seed"), k.parse().expect("km"))
+        })
+        .collect();
+    let arms: Vec<String> = std::env::var("CBX_ARMS").unwrap_or_else(|_| "kq/earth;kq/earth/cb9".into()).split(';').map(str::to_string).collect();
+    let frames = std::env::var("CBX_FRAMES").ok();
+    for &(seed, width) in &worlds {
+        let mut first: Option<(Vec<bool>, Vec<f64>)> = None;
+        for spec in &arms {
+            let (ws, civ, gh, p) = generate_world_tuned(seed, width, 6, gw, &|p| ki_arm(p, spec));
+            let n = gw * gh;
+            let mpu = p.peak_m / (1.0 - ws.sea_level).max(1e-6);
+            let m: Vec<f64> = (0..n).map(|i| (ws.field[i] as f64 - ws.sea_level) * mpu).collect();
+            let lake: Vec<bool> = civ.water_bodies.iter().map(|&v| v == 2).collect();
+            let land: Vec<bool> = (0..n).map(|i| !lake[i] && m[i] > 0.0).collect();
+            let nl = land.iter().filter(|&&b| b).count().max(1) as f64;
+            let t = |i: usize| ws.temperature[i] as f64;
+            let frz = (0..n).filter(|&i| land[i] && t(i) < 0.0).count();
+            let mut lm: Vec<f64> = (0..n).filter(|&i| m[i] > 0.0).map(|i| m[i]).collect();
+            lm.sort_by(f64::total_cmp);
+            let med = lm.get(lm.len() / 2).copied().unwrap_or(f64::NAN);
+            let hi: Vec<usize> = (0..n).filter(|&i| land[i] && m[i] >= 3000.0).collect();
+            let hn = hi.len().max(1) as f64;
+            let lat = |i: usize| cartalith_climate::lat_at(i / gw, gh, p.world, p.climate.lat_n, p.climate.lat_s);
+            let hi_lat = hi.iter().map(|&i| lat(i)).sum::<f64>() / hn;
+            let hi_m = hi.iter().map(|&i| m[i]).sum::<f64>() / hn;
+            let hi_f = 100.0 * hi.iter().filter(|&&i| t(i) < 0.0).count() as f64 / hn;
+            let lake_cells = lake.iter().filter(|&&b| b).count();
+            let lakes = lake_components(&civ.water_bodies, gw, gh, p.world);
+            let fate = match &first {
+                None => String::from("-"),
+                Some((l0, m0)) => {
+                    let c: Vec<usize> = (0..n).filter(|&i| l0[i]).collect();
+                    let k = c.len().max(1) as f64;
+                    let still = c.iter().filter(|&&i| lake[i]).count();
+                    let sea = c.iter().filter(|&&i| civ.water_bodies[i] == 1).count();
+                    let dh = c.iter().map(|&i| m[i] - m0[i]).sum::<f64>() / k;
+                    format!("first's {} lake cells: lake {still} ocean {sea} land {} dh {dh:.0} m", c.len(), c.len() - still - sea)
+                }
+            };
+            println!(
+                "CBX seed {seed} km {width} gw {gw} arm {spec}: lat {:.1}..{:.1} land {:.2}% median_m {med:.0} | frozen_land {:.2} | >=3000: {:.2}% of land, frozen {hi_f:.1}%, lat {hi_lat:.1}, mean {hi_m:.0} m | lake_cells {lake_cells} lakes {lakes} | {fate}",
+                p.climate.lat_s,
+                p.climate.lat_n,
+                100.0 * lm.len() as f64 / n as f64,
+                100.0 * frz as f64 / nl,
+                100.0 * hi.len() as f64 / nl,
+            );
+            if let Some(dir) = &frames {
+                write_cbx_frame(dir, &format!("{seed}_{width}_{gw}_{}", spec.replace('/', "_")), &ws, &civ.water_bodies, &m, gw, gh);
+            }
+            if first.is_none() {
+                first = Some((lake, m));
+            }
+        }
+    }
+}
+
+/// [`measure_cb9_belt_effects`]' frame: the land in a height ramp (green to brown to grey by metres) shaded by the
+/// north-west slope, ocean blue, lakes cyan, frozen land white, one pixel per cell. Never used to assert anything.
+fn write_cbx_frame(dir: &str, name: &str, ws: &cartalith_engine::WorldState, wb: &[u8], m: &[f64], gw: usize, gh: usize) {
+    const RAMP: [(f64, [f64; 3]); 5] = [(0.0, [96.0, 150.0, 80.0]), (1000.0, [170.0, 180.0, 100.0]), (2500.0, [160.0, 120.0, 70.0]), (4500.0, [120.0, 95.0, 80.0]), (6500.0, [150.0, 150.0, 150.0])];
+    let mut px = vec![0u8; gw * gh * 3];
+    for i in 0..gw * gh {
+        let (x, y) = (i % gw, i / gw);
+        let c = if wb[i] == 2 {
+            [0.0, 230.0, 255.0]
+        } else if m[i] <= 0.0 {
+            [40.0, 60.0, 110.0]
+        } else {
+            let mut c = RAMP[RAMP.len() - 1].1;
+            for k in 0..RAMP.len() - 1 {
+                let ((m0, c0), (m1, c1)) = (RAMP[k], RAMP[k + 1]);
+                if m[i] < m1 {
+                    let t = ((m[i] - m0) / (m1 - m0)).clamp(0.0, 1.0);
+                    c = [c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t, c0[2] + (c1[2] - c0[2]) * t];
+                    break;
+                }
+            }
+            if (ws.temperature[i] as f64) < 0.0 {
+                c = [245.0, 245.0, 245.0];
+            }
+            let hl = m[y.saturating_sub(1) * gw + x.saturating_sub(1)];
+            let shade = (0.85 + (m[i] - hl) / 1500.0).clamp(0.45, 1.15);
+            c.map(|v| v * shade)
+        };
+        for k in 0..3 {
+            px[i * 3 + k] = c[k].clamp(0.0, 255.0) as u8;
+        }
+    }
+    std::fs::create_dir_all(dir).expect("frame dir");
+    let f = std::fs::File::create(format!("{dir}/{name}.png")).expect("create png");
+    let mut enc = png::Encoder::new(std::io::BufWriter::new(f), gw as u32, gh as u32);
+    enc.set_color(png::ColorType::Rgb);
+    enc.set_depth(png::BitDepth::Eight);
+    enc.write_header().unwrap().write_image_data(&px).unwrap();
+}

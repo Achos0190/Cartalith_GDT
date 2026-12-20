@@ -1243,6 +1243,21 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### CB-9's lakes: the levelling keeps the belt's basins (Ruling LA (an), 2026-12-20)
+
+Evidence `cartalith-native/docs/evidence/cb9-belt-effects-2026-12-20/README.md` (harness `measure_cb9_belt_effects`).
+
+- **Built, behind `tect.belt_causal` (off in the app until CB-9):** the substrate's levelling reads Ruling II's basins on
+  the ground with the belt's envelope joined (`hypsometry::remap_land_heights_on`, `level_land`'s `basin_ref`), so an
+  upland hollow the envelope rims keeps its depth. 71077345 at 800 km, 2 048 cells: 701 to 4 124 lake cells (3 823
+  unlevelled), median 833 to 839 m. The nine KW (d) worlds at 384 cells move by at most 13 lake cells. Every other world
+  passes no reference and is bit for bit as before. Test `a_basin_of_the_reference_keeps_its_depth`, two mutants red.
+- **Found, not defects:** 71077345's 445 lake cells with the belts off sat behind the old stamped ridge, a dam one or two
+  cells wide; the causal belt drains that plain. 4242 at 1 600 km's frozen land (7.9 to 1.0 % at 384 cells) is the
+  levelling of a belt at about 20 degrees, Earth-like, and reverses at 2 048 cells (1.70 to 2.29 %). The rest of the
+  remap's lake loss is Ruling II's lowland effect, smaller under CB-9 than with the belts off.
+- **Owner's call:** CB-6's `fill_own` drains every belt-owned basin, dry endorheic ones included.
+
 ### Ruling LA (a): the plate frame outside the world (2026-12-20)
 
 The plate frame is drawn **outside** the world and covers no cell (owner, Ruling LA (a)). Every in-map render is now the
