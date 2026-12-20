@@ -84,7 +84,7 @@ Rock-blind / CB-7 where both are read. A bar marked "red" misses its number as w
 | G3 vergence | at least 1.25 on shale and basement, 0.9-1.1 on salt, per world with 500 or more cells (800, 1 600 km) | 800 4242: shale 2.95, basement 1.51, salt 1.06; 800 71077345: shale **1.14**, salt 0.93; 1 600 4242: basement **1.14**, salt 0.99; 1 600 71077345: salt 0.94. Rock-blind 0.89-1.18. Unit test 1.51 / 1.03 | red on 2 of 6 reads |
 | G4 | crests on the member at least 0.8; floors weak at least 0.8 (level 0, outside the band) | 0.861-0.905; 0.998-1.000 | met |
 | G5 | zone-2 land cover at least 0.8, gneiss at most 0.1, stages 6 and 7 | cover 1.000 / 0.893-1.000; gneiss 0.000 / 0.000-0.046, and **0.107 on 3 200 km 31337** at stage 7 | red on 1 world |
-| G6 `lift` | at least 1.25 | 1.28 (800 4242) to 2.27 (1 600 4242); 71077345 1.47-1.61 | met |
+| G6 `lift` | at least 1.25 | 1.28 (800 4242) to 2.27 (1 600 4242); 71077345 1.47-1.61. **Passes only on the drained surface**: undrained stage 7 on 800 km 4242 reads 1.096, under 1.25 (verifier 2026-12-20) | met on the drained surface |
 | G7 | CB-R2 binding fails not above rock-blind's; coherence 0.18-0.60; B13a within 0.005; B13b within 15 % | **+1 on 800 4242, 800 71077345 and 3 200 31337** (12345 `2+` fails both arms, judged by eye); coherence 0.30-0.49; B13a at most 0.0004; B13b at most 3.2 %; `stuck` 0.13-0.65 / 0.20-0.64 | red on 3 worlds |
 | G8 (a) | contacts across the ground's edge where no ridge stands: reported | 1 244-4 887 pairs per world | reported |
 | G8 (b), (c) | unit tests and frames | `the_warp_moves_every_rock_lookup_by_up_to_fifty_km`, `a_cell_reads_its_section_at_its_warped_point`; frames below | met |
@@ -170,9 +170,14 @@ Rock-blind / CB-7 where both are read. A bar marked "red" misses its number as w
 - `frames/bandedge_region800_s4242.jpg` (the finished world at the band's edge):
   - A dotted line of small pits follows the band's outer edge in the finished relief.
   - It is not in CB-8's stage 7 (`results/s7_bandedge_region800_s4242.jpg`, stage 5 and 7 of both arms).
-  - So it comes from the stages after CB-8 that read the finished rock map cell by cell (the geology-driven erosion),
-    where G-R15 does not reach. Reported, not fixed: owner's call whether those stages should read the rock at the
-    network's resolution too.
+  - Corrected 2026-12-20 (the verifier's ablation; the first reading, that the late geology stages read the rock cell
+    by cell, was wrong). With the app's switches `geology_processes` is off, and turning off karst, the carve or stream
+    power changes nothing: the band edge's p95 roughness is 56-59 m either way. Stage 7 itself is already rougher at the
+    edge with the rock (23.7 m against 15.0 m rock-blind). What follows is the stages after CB-8 sharpening the ramp
+    CB-8's rock leaves across the kappa step at the band's edge (the G14 effect).
+  - So the cause is CB-8's kappa-step ramp, not the late stages' reading scale. Reading the rock at the network's scale
+    in those stages would likely not cure it. Reported, not fixed: the answer is to be re-asked after the owner's eye
+    review of the frames.
 
 ## 6. Cost
 

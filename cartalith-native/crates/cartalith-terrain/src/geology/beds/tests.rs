@@ -49,6 +49,34 @@ fn a_cell_shows_the_bed_at_its_depth_and_the_member_where_its_span_crosses_it() 
     assert_eq!(off.pair_at(1, &[1.9, 1.9, 2.3]).0, Rock::Shale, "a neighbour off the ground widens nothing");
 }
 
+/// Protects: G-R12 across the world's seam: on a map that wraps east-west the 3 x 3 span reads the neighbour on the
+/// far side (cell 0's west neighbour is the last cell, the last cell's east neighbour is cell 0), so a member crossing
+/// there takes the cell; on a map that does not wrap the same row reads nothing past the edge. MUTATIONS:
+/// `xx = xx.rem_euclid(gw as i64)` skipped (the seam read out of the row, which panics, and no wrap).
+#[test]
+fn the_span_wraps_across_the_worlds_seam_and_stops_at_a_maps_edge() {
+    let mut w = row(thin(), 3, &[true, true, true]);
+    w.world = true;
+    // Cell 0 at 1.9 km, its west neighbour (cell 2) at 2.3 km: the span 1.9-2.1 km crosses the member's top at 2.0.
+    assert_eq!(w.pair_at(0, &[1.9, 1.9, 2.3]).0, Rock::Limestone, "the west seam's neighbour is read");
+    // Cell 2 at 1.9 km, its east neighbour (cell 0) at 2.3 km.
+    assert_eq!(w.pair_at(2, &[2.3, 1.9, 1.9]).0, Rock::Limestone, "the east seam's neighbour is read");
+    let mut flat = row(thin(), 3, &[true, true, true]);
+    flat.world = false;
+    assert_eq!(flat.pair_at(0, &[1.9, 1.9, 2.3]).0, Rock::Shale, "a map that does not wrap reads nothing past its edge");
+    assert_eq!(flat.pair_at(2, &[2.3, 1.9, 1.9]).0, Rock::Shale, "nor at the east edge");
+}
+
+/// Protects: G-R8's depth after stage 7: `depth_km` plus the cut in metres turned to km (500 m is 0.5 km), a cell past
+/// the cut's end (or an empty cut) unchanged. MUTATIONS: `/ 1000.0` as `/ 100.0` (a cut ten times too deep).
+#[test]
+fn a_cut_in_metres_deepens_a_cell_by_that_many_kilometres_over_a_thousand() {
+    let mut b = row(thin(), 3, &[true, true, true]);
+    b.depth_km = vec![1.0, 2.0, 3.0];
+    assert_eq!(b.depth_after(&[500.0, -250.0]), vec![1.5, 1.75, 3.0], "metres to km; a cell past the cut's end keeps its depth");
+    assert_eq!(b.depth_after(&[]), vec![1.0, 2.0, 3.0], "no cut is stage 6's depths");
+}
+
 /// Protects: G-R3's stack and G-R9's member. Beds and the detachment sum to the column's cover; the member is
 /// `MEMBER_K` times CB-1's draw and the weak beds give up the difference; a craton's cover is its cap (the member's
 /// thickness) over shale to the cover's base; `t0` is the first bed when weak, 0 on a craton; the band makes every bed

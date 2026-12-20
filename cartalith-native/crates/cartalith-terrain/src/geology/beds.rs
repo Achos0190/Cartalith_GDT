@@ -205,7 +205,9 @@ pub struct BedsInputs<'a> {
 /// (`geology::build_geology`).
 #[derive(Clone, Debug, Default)]
 pub struct BeltBeds {
+    /// The map's width in cells; every per-cell field below is `gw * gh` long (indexed `y * gw + x`).
     pub gw: usize,
+    /// The map's height in cells.
     pub gh: usize,
     pub world: bool,
     /// Per cell, its stack in [`Self::stacks`]; [`NONE`] off the intersect ground.

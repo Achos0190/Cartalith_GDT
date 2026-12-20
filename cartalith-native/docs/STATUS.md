@@ -2398,7 +2398,8 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
       windows' belts differ upstream.
   - **Frames, opened:** 1 600 km 71077345 with the rock looks at least as good as rock-blind (Ruling LA (y)). Zone 3's
     edge at 800 km 4242 is no longer a ruled line. A dotted line of pits follows the band's edge in the finished relief
-    at 800 km; it comes from the stages after CB-8, not CB-8.
+    at 800 km; corrected 2026-12-20 by the verifier's ablation: not the late stages' rock read (karst, the carve and stream
+    power off change nothing) but the ramp CB-8's rock leaves across the kappa step, sharpened after it (G14's effect).
   - **Cost** (quiet): CB-8 with the rock is 1.13-1.22 times CB-8 alone; the whole world 1.09-1.11 times.
 - **Unchanged with the switch off:** the 18 `coast_detail` digests are identical to base `59ae9532`'s. The rock-blind
   arm's 224 dumps are byte-identical but for the timing in 8 `.cb8.json`.
@@ -2408,6 +2409,13 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - the 12345 `2+` wording is corrected (entry "CB-8 routes across the inland hollows").
 - **Verified by:** 15 new tests (beds 7, structure 4, dissect 3 including CB-8's two, belt 1); 26 unit mutants, each red
   alone; seven world mutants (G3, G5, G6, G13, G14 red; G10 already red, and no band reads it shallower, 1.35 against 1.63; G15's fade mutant stays green, since the bar is a ratio of two arms that both take it); `par_test.py` on the tree rebased onto origin `8b2fc431`: 7 587 passed, 0 failed, 231 ignored, 81 binaries (doctests 1 passed); the aarch64 build (`cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot`) finishes. Opus check owed.
+- **CB-7 verifier's notes fixed (2026-12-20, tests and docs only; the code is unchanged):** three unit tests, each
+  turning its mutant red alone: `the_bands_cover_is_schist_under_cb7` (`geology.rs`, band schist through
+  `build_geology` with a `Cb7Rock`; `&& false` on the band test), `a_cut_in_metres_deepens_a_cell_by_that_many_kilometres_over_a_thousand`
+  (`depth_after`; `/ 1000.0` as `/ 100.0`) and `the_span_wraps_across_the_worlds_seam_and_stops_at_a_maps_edge` (`pair_at`;
+  the `rem_euclid` wrap skipped). Ruling BK doc comments on `Cb7Rock`, `BeltBeds`' `gw`/`gh` and `RockNet`. The evidence
+  README's section 5 cause of the band-edge dots is corrected (CB-8's kappa-step ramp, not the late stages' read), and
+  its G6 row says it passes only on the drained surface (undrained 800 km 4242: 1.096).
 
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 

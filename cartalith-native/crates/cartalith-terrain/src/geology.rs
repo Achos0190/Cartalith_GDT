@@ -812,7 +812,12 @@ pub struct BeltRock<'a> {
 /// CB-7's part of [`BeltRock`].
 #[derive(Clone, Copy)]
 pub struct Cb7Rock<'a> {
+    /// Stage 6's beds on the intersect ground, the band mark (G-R11 (b)) and the patches' stacks, as
+    /// [`beds::BeltBeds::new`] drew them. Read only; `build_geology` must never mutate it.
     pub beds: &'a beds::BeltBeds,
+    /// The cut CB-8 made (G-R8), metres per cell of the map, positive deepening a cell's depth below its stack's top
+    /// (added to [`beds::BeltBeds::depth_km`] by [`beds::BeltBeds::depth_after`] at 1000 m to the km). Empty: no cut,
+    /// which is stage 6's own depths; a cell past its end reads 0.
     pub cut_m: &'a [f32],
 }
 
@@ -1303,6 +1308,11 @@ mod tests {
 
     /// [`derive_belt`] with BR-3's fold field (metres per cell, LB-3), or none (`&[]`).
     fn derive_belt_folded(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32, fold: &[f32]) -> GeologyColumn {
+        derive_belt_cb7(zones, lat, margin, field_at, fold, None)
+    }
+
+    /// [`derive_belt_folded`] with CB-7's rock read (`Some`) or LB-4's (`None`).
+    fn derive_belt_cb7(zones: &[u8; 64], lat: f64, margin: u8, field_at: fn(usize, usize) -> f32, fold: &[f32], cb7: Option<Cb7Rock<'_>>) -> GeologyColumn {
         let (gw, gh) = (64usize, 16usize);
         let n = gw * gh;
         let mut mask = vec![0u8; n];
@@ -1328,7 +1338,7 @@ mod tests {
             volcano: None,
             row_lat_deg: &vec![lat; gh],
             blur_r: 2.0,
-            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 }, fold, cb7: None }),
+            belt: Some(BeltRock { zone: &zone, frame: crate::planet_window::PlanetFrame { x0_km: 5_000.0, y0_km: belt_y0_km(lat), cell_km: 10.0 }, fold, cb7 }),
         })
     }
 
@@ -1406,6 +1416,32 @@ mod tests {
                 assert!(matches!(core.top(y * 64 + x), Some(Rock::Gneiss | Rock::Schist)), "x {x} y {y}: {:?}", core.top(y * 64 + x));
             }
         }
+    }
+
+    /// Protects: CB-7's G-R11 (b) through `build_geology`: with `cb7: Some`, a fold-belt cell the beds mark as the
+    /// band's is schist, while its neighbour outside the band keeps the foreland column's competent cap; the beds here
+    /// hold no intersect ground (`stack` empty), so the cell reads LB-4's branch, not `pair_at`. Without `cb7` the same
+    /// band mark changes nothing (LB-4 exactly as before). MUTATIONS: `cb7.is_some_and(|c| c.beds.band[i])` given
+    /// `&& false` leaves the band's cap as limestone or sandstone.
+    #[test]
+    fn the_bands_cover_is_schist_under_cb7() {
+        use crate::belt::zone;
+        let mut z = [zone::NONE; 64];
+        z[8..12].fill(zone::FOLD_BELT);
+        let mut b = beds::BeltBeds::default();
+        (b.gw, b.gh) = (64, 16);
+        b.band = (0..64 * 16).map(|i| matches!(i % 64, 9 | 10)).collect();
+        let cb7 = Some(Cb7Rock { beds: &b, cut_m: &[] });
+        let col = derive_belt_cb7(&z, 10.0, btype::COLLISION, flat, &[], cb7);
+        let row = 8 * 64;
+        for x in [9, 10] {
+            assert_eq!(col.top(row + x), Some(Rock::Schist), "x {x}: the band's cover is schist");
+        }
+        for x in [8, 11] {
+            assert!(matches!(col.top(row + x), Some(Rock::Limestone | Rock::Sandstone)), "x {x}: outside the band the cap stays: {:?}", col.top(row + x));
+        }
+        let plain = derive_belt_cb7(&z, 10.0, btype::COLLISION, flat, &[], None);
+        assert!(matches!(plain.top(row + 9), Some(Rock::Limestone | Rock::Sandstone)), "without CB-7 the band mark is not read");
     }
 
     /// Protects: LB-3 (study section 10.5): with BR-3's fold field the fold belt's crests are the competent member and

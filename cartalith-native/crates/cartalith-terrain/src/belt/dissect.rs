@@ -538,11 +538,15 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) -> Vec<f32> {
 /// 71077345's band edge); the drainage area is already read at [`NET_KM`]. Must never use `crate::gauss_blur`, which
 /// returns its input under one cell's radius, or read a cell off the ground.
 struct RockNet {
+    /// The block's side, in cells (the network's, [`NET_KM`] over the cell width).
     k: usize,
+    /// The blocks across (`gw` over `k`, rounded up); a block's index is `by * bw + bx`.
     bw: usize,
+    /// The blocks down (`gh` over `k`, rounded up).
     bh: usize,
     /// Each block's nearest block with a ground cell (itself when it has one).
     near: Vec<u32>,
+    /// Each block's number of ground cells; 0 marks a block that borrows its nearest's mean ([`Self::near`]).
     count: Vec<u32>,
 }
 
