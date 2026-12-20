@@ -1772,6 +1772,21 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - **Rock-aware erosion does something** (section 11.8's early check, 3 200 km 4242, a stand-in rock map that follows the
     folds). CB-C2 (d) reads 0.18 with limestone crests and 0.125 with sandstone at the engine's contrast 0.5, and 0.39 at 1.0.
     The kill condition is not met for carbonate cover.
+- **CB-6 thrust sheets on wide bare flanks in Python, 2026-12-20 (O11 option 2, Fable's advice): two of the four failures
+  fixed, three flanks over 1.86, so O11 is parked for the owner; no build specification. Python only, no Rust changed.**
+  `cartalith-native/docs/evidence/causal-belts-cb6-sheets-2026-12-20/` (`sheets.py`, `why1.py`, `fronts.py`, README,
+  `results/tables.md`); the study's section 11.9 (O11, with Fable's advice recorded as advice) and 11.10 ("Thrust sheets on
+  wide bare flanks"). Sheets at twice the cover's spacing on the outer half of bare flanks wider than 110 km, wedge-top fill
+  between them, then CB-8's candidate; every surface drained before it is read; with the sheets off, CB-8's reading is
+  reproduced.
+  - **Fixed:** 3 200 km 31337 `0+` (2.15 to 1.17) and 800 km 71077345 `0-` (2.0 to 1.64 on all three surfaces), at a
+    threshold of 90, 110 or 130 km.
+  - **Still over:** 3 200 km 12345 `2+` (2.46; its front is mostly on seas enclosed by land) and 1 600 km 71077345 `1+`
+    (2.26-2.41; CB-8's inherited drainage: `pre=0.75`, 75 % of the rise standing from the start, reads 0.89 on that flank).
+  - **New over:** held-out 1 600 km 483920 `0+`, draw 1, 1.15 to 2.99.
+  - No folded flank changes; B13a and B13b are 0; coherence on the sheets is 0.24-0.75 (over 0.60 on two 800 km worlds).
+  - **Multiple flow directions** (`cb8.py`'s `mfd`) fix neither the grid dependence (half the cell size still cuts 0.58-0.59
+    as deep) nor `1+` (2.21).
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moves into CB-6. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 

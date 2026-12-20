@@ -31,7 +31,10 @@ Constants (`+name=value`): `K` (K t, the whole run), `D` (D t, km2), `N` steps, 
 removed height lifted back at the end as a smooth field, so the belt keeps its envelope; 0 off), `ac` (channel head
 area, km2: under it no stream power, only creep; 0 off), `rough` (metres of smooth noise on the ground the belt rises
 from, unit normal on a lattice `rk` km wide, hashed from the world seed; 0 off), `keep` (1: the folds and the
-syncline fill stand from the start and only the envelope rises; 0: everything rises). An erosion `none` only drains.
+syncline fill stand from the start and only the envelope rises; 0: everything rises), `mfd` (added 2026-12-20 by the
+thrust-sheet round: the area spread to every lower neighbour with this slope exponent, `_area_mfd`; 0 or absent: D8, as
+every reading in this folder), `pre` (added the same day: this share of what rises stands from the start, so the first
+rivers follow the belt's fall, not the belt-free ground's; 0 or absent: none). An erosion `none` only drains.
 
 Must never: read a river the engine drew; move a cell outside the belt (the stand-in's pins: `E` at most 10 m, the sea,
 the map's edge); move CB-R2's reader or its limit (1.86, Ruling KX); be read as engine code. Nothing here is engine code.
@@ -159,6 +162,45 @@ def _area(order, rec, free, cell_km2):
         i = order[q]
         if rec[i] >= 0 and free[rec[i]]:
             a[rec[i]] += a[i]
+    return a
+
+
+@njit(cache=True)
+def _area_mfd(h, rec, free, cell_km2, gh, gw, p):
+    """Drained area in km2 spread to every lower neighbour, each share `slope^p` over the sum (Freeman 1991's multiple
+    flow directions; p 1.1 is his, recalled), on the surface drained by `_drain` (1 micrometre a cell, so every free cell
+    has a strictly lower neighbour), highest cell first. Added 2026-12-20 (the thrust-sheet round, `+mfd=p`) to test
+    whether spreading flow on hillslopes ends the grid dependence of section 5; never used without `mfd`. Must never
+    move a height: it reads `h` and returns areas only."""
+    fill = _drain(h, free, gh, gw, 1e-6)
+    a = np.where(free, cell_km2, 0.0)
+    r2 = math.sqrt(2.0)
+    wts = np.zeros(8)
+    nbr = np.zeros(8, np.int64)
+    for i in np.argsort(-fill):
+        if not free[i]:
+            continue
+        y, x = i // gw, i % gw
+        tot, k = 0.0, 0
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                if dy == 0 and dx == 0:
+                    continue
+                yy, xx = y + dy, x + dx
+                if yy < 0 or yy >= gh or xx < 0 or xx >= gw:
+                    continue
+                j = yy * gw + xx
+                s = (fill[i] - fill[j]) / (r2 if dx != 0 and dy != 0 else 1.0)
+                if s > 0:
+                    wts[k], nbr[k] = s ** p, j
+                    tot += wts[k]
+                    k += 1
+        if k == 0:
+            if rec[i] >= 0:
+                a[rec[i]] += a[i]
+            continue
+        for q in range(k):
+            a[nbr[q]] += a[i] * wts[q] / tot
     return a
 
 
@@ -299,7 +341,7 @@ def run_erosion(w, S, spec, kap=None, bare=None):
             r = int(round(REF_KM / c))
             ref = ndi.maximum_filter(np.maximum(w.E, 0), size=2 * r + 1, mode="nearest")
             t0 = (p["T0"] * np.clip(1 - np.maximum(w.E, 0) / np.maximum(ref, 1.0), 0, 1))[sub].ravel()
-        up = up[sub].ravel()
+        up = up[sub].ravel() * (1.0 - p.get("pre", 0.0))   # `pre`: that share of the rise stands from the start
         U = up / (1.0 - t0)          # metres per unit run time once the cell has started to rise
         h = h - up
     # The engine's floor (`orogen_dissect`, `OrogenTuning::floor_m`): no land cell is cut below the sea plus 10 m, so the
@@ -312,7 +354,7 @@ def run_erosion(w, S, spec, kap=None, bare=None):
         if U.any():
             h = h + U * np.maximum(0.0, (t + dt) - np.maximum(t, t0))   # the share of this step after the cell's onset
         order, rec = _route(h, fr, gh, gw)
-        a = _area(order, rec, fr, c * c)
+        a = _area_mfd(h, rec, fr, c * c, gh, gw, p["mfd"]) if p.get("mfd", 0) > 0 else _area(order, rec, fr, c * c)
         h = _incise(h, order, rec, a, p["K"] * dt, p["m"], c, gw, kp, p["ac"])
         if p["D"] > 0:
             for _ in range(sub_steps):

@@ -202,6 +202,11 @@ Three variations change nothing:
 `K (A / c²)^0.5 / (L / c) = K A^0.5 / L`. The difference comes from the router. On a slope where the flow has not yet
 gathered, a D8 cell drains a strip one cell wide, so its area halves when the cell halves.
 
+**Not D8 alone (added 2026-12-20 by the thrust-sheet round).** With the area spread to every lower neighbour (`+mfd=1.1`,
+Freeman 1991) the ratios are 0.58-0.59 at the median and 0.64-0.65 at the mean, against D8's 0.55 and 0.61 in the same run
+(`../causal-belts-cb6-sheets-2026-12-20/results/cells.jsonl`). On a slope where the flow has not gathered, any router gives
+a cell its upslope length times its own width.
+
 Round 4's "counting in cells, it cuts half as far" has the right number and the wrong cause. A CB-C4-style bar on the
 dissection (the same window at two grids, within 25 m) fails for every erosion tried.
 
