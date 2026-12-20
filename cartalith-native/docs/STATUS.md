@@ -1898,8 +1898,11 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     judged by eye under Ruling LA (f)) or 2.20-2.32 on 6 (`net`). Its outlets stay on one bay (spread 0.07-0.08).
     12345 `2+` is unchanged (2.46 on 12). Held out at 800 and 1 600 km, `smooth` fails no binding reading, `net` five.
     800 km coherence comes into span (sheets 0.43-0.74 to 0.29-0.41). B13a and B13b are 0.
-  - **`pre`, re-tested after the fix:** 0.75 no longer fixes `1+` (1.34-2.40) and takes two flanks over; 0.25 takes one
-    over and fixes nothing.
+  - **`pre`, re-tested after the fix (Ruling LA (i)):** 0.75 no longer fixes `1+` (1.34-2.40) and takes two flanks over;
+    0.25 takes one over and fixes nothing. Not adopted.
+  - **12345 `2+` is judged by eye for now (Ruling LA (h)),** until the lake and basin work shows whether the comb or the
+    enclosed seas are unrealistic. Under it, `net+smooth` fails no design surface; the 3 200 km `none` control's 71077345
+    `2-` (2.02 on 8) fails on every arm.
   - **The sheets' forelimb (0.35)** changes no binding verdict. **Real outlet spread** by our reader: 0.65-0.98 on the
     flanks that read.
   - **The cost:** at 800 and 1 600 km the erosion draws the 3 200 km map's network (no channel under 1.5625 km; block

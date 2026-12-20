@@ -1303,7 +1303,13 @@ to the prototype:
   sheets may be specified behind a switch with their CB-R2 verdict deferred to CB-8 (item 6).
   **Ruled (LA (f)):** (1) the scale-independent erosion comes first, before anything else is tuned; (2) **CB-R2's 1.86
   binds only on flanks with 6 or more transverse outlets; 3-5 are judged by eye** (item 3).
-  **Not accepted, still open:** judging 12345 `2+` by eye (item 5), and setting early uplift aside (item 2).
+  **Not accepted:** setting early uplift aside (item 2), and judging 12345 `2+` by eye as item 5 put it.
+  **Ruled later the same day (LA (h) and (i)):**
+  - (h) 12345 `2+`, the front on seas enclosed by land, **is judged by eye, temporarily**, until the lake and basin work
+    shows whether the comb or the enclosed seas are what is unrealistic. It is not a Ruling KZ exemption.
+  - (i) early uplift **is re-tested after the scale-independent erosion**. Done in the cell-size round below, with
+    `net+smooth`: 0.75 no longer fixes `1+` and takes two flanks over; 0.25 takes one over and fixes nothing. So `pre` is
+    not adopted.
 
   **The cell-size round (2026-12-20, `cartalith-native/docs/evidence/causal-belts-cb8-cells-2026-12-20/`; section 11.10,
   "CB-8's cell size"):**
@@ -1313,7 +1319,7 @@ to the prototype:
     `net+smooth`. Under (2) the latter is judged by eye: one outlet fewer, not a cure.
   - **Early uplift, re-tested after the fix:** 0.75 no longer fixes `1+` (1.34-2.40). It and 0.25 each take an 800 km flank
     over (4242 `0+`; 71077345 bare `0-` at 0.75).
-  - **12345 `2+` is unchanged** (2.46 on 12 outlets); its frame with the enclosed seas marked is that folder's
+  - **12345 `2+` is unchanged** (2.46 on 12 outlets; judged by eye for now, Ruling LA (h)); its frame with the enclosed seas marked is that folder's
     `frames/seas_region3200_s12345_2plus.png`.
   - **The cost:** at 800 and 1 600 km the erosion draws the 3 200 km map's network, so no channel narrower than 1.5625 km
     is placed. Erosion detail below that must come from another pass (BR-6, `LOD_DETAIL_SCOPE.md`). **That is yours.**
@@ -1683,7 +1689,10 @@ it:
 1.5625 km is placed; `net` draws steps at its blocks' edges and `smooth` the coarse D8 trunks as straight trenches
 (`frames/zoom_region800_s31337.png`). Erosion detail below 1.5625 km must come from another pass (BR-6, `LOD_DETAIL_SCOPE.md`).
 
-**Next:** the owner's choice between `net` and `net+smooth` and on the detail pass; `1+` and 12345 `2+` stay open (O11).
+**Next:** the owner's choice between `net` and `net+smooth` and on the detail pass; `1+` stays open (O11). 12345 `2+` is
+judged by eye for now (Ruling LA (h)). Under that ruling `net+smooth` has no binding failure on any design surface, tuning
+or held out. The one left at 3 200 km is 71077345 `2-` on the `none` control (2.02 on 8, every arm, the committed column 4
+too). Early uplift was re-tested here as Ruling LA (i) asked, and is not adopted.
 
 **Thrust sheets on wide bare flanks: the build specification (draft, 2026-12-20; written under Ruling LA (e), its content
 pending the owner's review, not a ruling).** Fable's advice item 6 (section 11.9, O11); Ruling LA (e) confirmed column 4 and

@@ -45,8 +45,9 @@ depth, and coherence with it.
 - **`pre` no longer fixes it.** Before the fix, `pre` 0.75 read 0.89 on all three surfaces. After it, 0.75 reads 1.34 on
   one and 2.40 on two. It also takes two passing flanks over: 800 km 71077345 bare `0-` reads 1.93 (11), and 800 km 4242
   `0+` reads 2.25 (9). `pre` 0.25 fixes nothing and takes 800 km 4242 `0+` over (1.96 on 8). Early uplift stays not
-  adopted, on its numbers; the owner has not set it aside (section 5).
-- **12345 `2+` still fails, 2.46 on 12 outlets, on every arm.** Its frame is `frames/seas_region3200_s12345_2plus.png`
+  adopted, on its numbers: this is the re-test Ruling LA (i) asked for after the scale fix (section 5).
+- **12345 `2+` reads over, 2.46 on 12 outlets, on every arm; Ruling LA (h) judges it by eye for now.** Its frame is
+  `frames/seas_region3200_s12345_2plus.png`
   (section 7).
 - **Coherence comes into span at 800 km.**
   - On the sheets: 31337 reads 0.74 under the candidate and 0.39 under `net+smooth`. Held out, 71077345 reads 0.43-0.49
@@ -270,7 +271,8 @@ In the drawing:
 The orange outlets sit on the shores of the middle chain and of the big south-western sea; the 5 magenta ones are at the two
 ends and in the bay. The sheets take two of the enclosed-sea outlets away and do not change the picture.
 
-Whether a front on enclosed seas is judged by eye is still open (Ruling LA (f)).
+Ruling LA (h), given after this frame: 12345 `2+` is judged by eye, temporarily, until the lake and basin work shows
+whether the comb or the enclosed seas are unrealistic. It is not a Ruling KZ exemption.
 
 ## 8. Frames, opened and looked at
 
@@ -297,7 +299,8 @@ Whether a front on enclosed seas is judged by eye is still open (Ruling LA (f)).
    has to come from another pass. CB-8's specification should say which, or accept it.
 2. **`1+` is still CB-8's.** Its ratio falls but stays over 1.86. With `smooth` it drops below 6 outlets and is judged by
    eye. `pre` no longer fixes it after the scale fix.
-3. **12345 `2+` is unchanged** (2.46 on 12 outlets). It stays the open question Ruling LA (f) left.
+3. **12345 `2+` is unchanged** (2.46 on 12 outlets). Ruling LA (h) judges it by eye for now. With that, `net+smooth`
+   fails no design surface; the 3 200 km `none` control's 71077345 `2-` (2.02 on 8) fails on every arm.
 4. **`pre`, re-tested after the fix (with `net+smooth`):** 0.25 fixes nothing and takes one 800 km flank over; 0.75
    fixes `1+` on one surface of three and takes two flanks over. Nothing supports adopting it.
 5. **`net` or `net+smooth`:** both fix the depth; `smooth` reads better on column 4 and draws no block steps. Each draws the
