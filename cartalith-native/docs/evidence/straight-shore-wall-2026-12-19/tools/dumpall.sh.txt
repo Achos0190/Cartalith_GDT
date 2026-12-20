@@ -1,0 +1,14 @@
+#!/bin/bash
+# dumpall.sh: every town of seeds 483920 and 912345 at 384 x 288, headless, with the before and the after dll.
+G="C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe"
+S=C:/cw/sw_scratch
+cd C:/cw/sw/cartalith-native/godot-project
+for tag in ${TAGS:-before after}; do
+  cp $S/dll/$tag.dll ../target/debug/cartalith_godot.dll
+  for seed in 483920 912345; do
+    O=$S/all/$tag/$seed; A=$S/app_all; rm -rf $A $O; mkdir -p $A $O
+    SWALL_NOVIEW=1 APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg "$G" --headless --path . _swall_probe.tscn -- --out $O --seed $seed > $O/log.txt 2>&1
+    echo "$tag $seed rc $?"
+  done
+done
+cp $S/dll/after.dll ../target/debug/cartalith_godot.dll

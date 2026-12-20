@@ -1,0 +1,95 @@
+"""stair_metric.py DIR_BEFORE DIR_AFTER: the straight-shore wall's measure over `town_debug_json` dumps (2 m grid).
+
+Water is every water class in the dump's grid: the map's sea (1), lake (2), drawn river stroke (3) and the town's own
+water raster where the map draws land (4). Per walled town, over the ring:
+  wf_m     waterfront wall: metres of ring (sampled every 1 m) within NEAR_M of water
+  ra       right-angle turns at ring vertices within NEAR_M of water (75 to 105 degrees)
+  stairs   stair steps: two neighbouring vertices within NEAR_M of water, each turning 75 to 105 degrees the opposite way
+           round, joined by a side of at most RISER_M (a raster riser: the 22 m cell, twice over). The old shore metric
+           (2026-11-29) also capped the two outer sides at 50 m, which a staircase on a shallow diagonal (108 m treads at
+           483920 #3) escapes; this one does not.
+  ra/km    right-angle turns per km of waterfront wall
+"""
+import json, sys, math, os, glob
+import numpy as np
+NEAR_M = 40.0
+RISER_M = 50.0
+
+def water_boundary(d):
+    g = np.frombuffer(d["grid"].encode(), dtype=np.uint8).reshape(d["gh"], d["gw"])
+    w = (g == ord("1")) | (g == ord("2")) | (g == ord("3")) | (g == ord("4"))
+    st = d["step"]
+    h = w[:, 1:] != w[:, :-1]; jj, ii = np.nonzero(h)
+    a = np.stack([(ii + 1.0) * st, (jj + 0.5) * st], 1)
+    v = w[1:, :] != w[:-1, :]; jj, ii = np.nonzero(v)
+    b = np.stack([(ii + 0.5) * st, (jj + 1.0) * st], 1)
+    return np.concatenate([a, b], 0)
+
+def nearest(samples, bnd):
+    if len(bnd) == 0:
+        return np.full(len(samples), np.inf)
+    from scipy.spatial import cKDTree
+    return cKDTree(bnd).query(samples)[0]
+
+def metrics(d):
+    R = np.array(d.get("ring") or [], float)
+    if len(R) < 3:
+        return None
+    bnd = water_boundary(d)
+    n = len(R)
+    samp = []
+    for k in range(n):
+        a, b = R[k], R[(k + 1) % n]
+        m = max(1, int(math.ceil(np.hypot(*(b - a)))))
+        samp += [a + (b - a) * t / m for t in range(m)]
+    ds = nearest(np.array(samp), bnd)
+    wf = float((ds <= NEAR_M).sum())
+    dv = nearest(R, bnd)
+    turn = [0.0] * n
+    for k in range(n):
+        a, v, b = R[k - 1], R[k], R[(k + 1) % n]
+        u, w = v - a, b - v
+        lu, lw = np.hypot(*u), np.hypot(*w)
+        if lu < 1e-6 or lw < 1e-6:
+            continue
+        ang = math.degrees(math.acos(max(-1, min(1, float(u @ w) / (lu * lw)))))
+        turn[k] = math.copysign(ang, u[0] * w[1] - u[1] * w[0])
+    near = [dv[k] <= NEAR_M for k in range(n)]
+    ra = sum(1 for k in range(n) if near[k] and 75 <= abs(turn[k]) <= 105)
+    stairs = 0
+    for k in range(n):
+        k1 = (k + 1) % n
+        if near[k] and near[k1] and 75 <= abs(turn[k]) <= 105 and 75 <= abs(turn[k1]) <= 105 and turn[k] * turn[k1] < 0 and np.hypot(*(R[k1] - R[k])) <= RISER_M:
+            stairs += 1
+    return dict(n=n, wf=wf, ra=ra, stairs=stairs)
+
+def load(dirn):
+    out = {}
+    for f in glob.glob(os.path.join(dirn, "*", "town_*.json")):
+        name = os.path.basename(f)[5:-5]
+        try:
+            d = json.load(open(f))
+        except Exception:
+            continue
+        m = metrics(d)
+        if m is not None:
+            out[name] = (m, len(d.get("buildings", [])))
+    return out
+
+if __name__ == "__main__":
+    B, A = load(sys.argv[1]), load(sys.argv[2])
+    keys = sorted(set(B) | set(A), key=lambda s: (s.split("_")[0], int(s.split("_")[1])))
+    tot = {"before": [0, 0, 0, 0], "after": [0, 0, 0, 0]}
+    print("%-12s %28s | %28s | %s" % ("town", "BEFORE wf_m ra stairs verts", "AFTER wf_m ra stairs verts", "houses b->a"))
+    for k in keys:
+        mb, hb = B.get(k, (None, 0)); ma, ha = A.get(k, (None, 0))
+        for tag, m in (("before", mb), ("after", ma)):
+            if m:
+                t = tot[tag]; t[0] += m["wf"]; t[1] += m["ra"]; t[2] += m["stairs"]; t[3] += 1
+        if (mb and mb["wf"] > 0) or (ma and ma["wf"] > 0):
+            f = lambda m: "%8.0f %4d %4d %5d" % (m["wf"], m["ra"], m["stairs"], m["n"]) if m else "%23s" % "no wall"
+            mark = "" if (mb and ma and (mb["ra"], mb["stairs"], mb["n"]) == (ma["ra"], ma["stairs"], ma["n"])) else "  *"
+            print("%-12s %28s | %28s | %d->%d%s" % (k, f(mb), f(ma), hb, ha, mark))
+    for tag in ("before", "after"):
+        t = tot[tag]
+        print("%s: walled towns %d, waterfront wall %.1f km, right-angle turns %d (%.2f per km), stair steps %d" % (tag, t[3], t[0] / 1000, t[1], t[1] / max(1e-9, t[0] / 1000), t[2]))

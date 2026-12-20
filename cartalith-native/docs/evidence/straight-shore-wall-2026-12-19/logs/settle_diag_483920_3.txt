@@ -1,0 +1,41 @@
+# HEAD + scratch SWALL_DBG prints in settle_wall_on_shore / settle_on_shore (not committed). Run h3: app params; h3p: urban_port_near_market=false
+SWALL_DBG riverbank true shore 1372 guard 0 rivers 13 ring 50 near 18 mind 5.6 river_w 796.1 wp 890
+SWALL_DBG run k 451 e 763 ns 763 off 1.0 settled Some(true) streets_in 230 lots_in 0 cross 0 behind 23.2 picked false si [(938, 1310), (935, 1312), (931, 1314), (928, 1315), (924, 1317), (921, 1319), (1238, 1195), (1240, 1199), (1241, 1202), (1243, 1206), (1244, 1209), (1717, 1108), (1714, 1110), (1710, 1112), (1707, 1114), (1704, 1115), (1700, 1117), (1700, 1117), (1697, 1119), (1694, 1121), (169
+SWALL_DBG run k 451 e 763 ns 763 off 31.2 settled Some(true) streets_in 0 lots_in 22 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1780, 1076), (1258, 1183), (1227, 1190), (1193, 1200), (876, 1303), (848, 1310)]
+SWALL_DBG run k 451 e 763 ns 763 off 27.2 settled Some(true) streets_in 0 lots_in 17 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1781, 1080), (1259, 1187), (1228, 1194), (1195, 1204), (877, 1307), (848, 1310)]
+SWALL_DBG run k 451 e 763 ns 763 off 25.2 settled Some(true) streets_in 0 lots_in 15 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1781, 1082), (1259, 1189), (1228, 1195), (1195, 1205), (878, 1309), (848, 1310)]
+SWALL_DBG culprits []
+SWALL_DBG riverbank true shore 1372 guard 0 rivers 13 ring 49 near 18 mind 5.1 river_w 796.1 wp 890
+SWALL_DBG run k 447 e 757 ns 757 off 1.0 settled Some(true) streets_in 248 lots_in 0 cross 0 behind 23.2 picked false si [(938, 1310), (935, 1312), (931, 1314), (928, 1315), (924, 1317), (921, 1319), (1238, 1195), (1240, 1199), (1241, 1202), (1243, 1206), (1244, 1209), (1717, 1108), (1714, 1110), (1710, 1112), (1707, 1114), (1704, 1115), (1700, 1117), (1700, 1117), (1697, 1119), (1694, 1121), (169
+SWALL_DBG run k 447 e 757 ns 757 off 31.2 settled Some(true) streets_in 0 lots_in 40 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1780, 1076), (1258, 1183), (1227, 1190), (1193, 1200), (880, 1302), (853, 1310)]
+SWALL_DBG run k 447 e 757 ns 757 off 27.2 settled Some(true) streets_in 0 lots_in 29 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1781, 1080), (1259, 1187), (1228, 1194), (1195, 1204), (882, 1306), (853, 1310)]
+SWALL_DBG run k 447 e 757 ns 757 off 25.2 settled Some(true) streets_in 0 lots_in 22 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1781, 1082), (1259, 1189), (1228, 1195), (1195, 1205), (882, 1308), (853, 1310)]
+SWALL_DBG culprits []
+SWALL done
+--- h3p
+SWALL param urban_port_near_market=false -> true
+SWALL_DBG riverbank true shore 1372 guard 0 rivers 13 ring 50 near 18 mind 5.6 river_w 796.1 wp 890
+SWALL_DBG run k 451 e 763 ns 763 off 1.0 settled Some(true) streets_in 230 lots_in 0 cross 0 behind 23.2 picked false si [(938, 1310), (935, 1312), (931, 1314), (928, 1315), (924, 1317), (921, 1319), (1238, 1195), (1240, 1199), (1241, 1202), (1243, 1206), (1244, 1209), (1717, 1108), (1714, 1110), (1710, 1112), (1707, 1114), (1704, 1115), (1700, 1117), (1700, 1117), (1697, 1119), (1694, 1121), (169
+SWALL_DBG run k 451 e 763 ns 763 off 31.2 settled Some(true) streets_in 0 lots_in 22 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1780, 1076), (1258, 1183), (1227, 1190), (1193, 1200), (876, 1303), (848, 1310)]
+SWALL_DBG run k 451 e 763 ns 763 off 27.2 settled Some(true) streets_in 0 lots_in 17 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1781, 1080), (1259, 1187), (1228, 1194), (1195, 1204), (877, 1307), (848, 1310)]
+SWALL_DBG run k 451 e 763 ns 763 off 25.2 settled Some(true) streets_in 0 lots_in 15 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1781, 1082), (1259, 1189), (1228, 1195), (1195, 1205), (878, 1309), (848, 1310)]
+SWALL_DBG culprits []
+SWALL_DBG riverbank true shore 1372 guard 0 rivers 13 ring 49 near 18 mind 5.1 river_w 796.1 wp 890
+SWALL_DBG run k 447 e 757 ns 757 off 1.0 settled Some(true) streets_in 248 lots_in 0 cross 0 behind 23.2 picked false si [(938, 1310), (935, 1312), (931, 1314), (928, 1315), (924, 1317), (921, 1319), (1238, 1195), (1240, 1199), (1241, 1202), (1243, 1206), (1244, 1209), (1717, 1108), (1714, 1110), (1710, 1112), (1707, 1114), (1704, 1115), (1700, 1117), (1700, 1117), (1697, 1119), (1694, 1121), (169
+SWALL_DBG run k 447 e 757 ns 757 off 31.2 settled Some(true) streets_in 0 lots_in 40 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1780, 1076), (1258, 1183), (1227, 1190), (1193, 1200), (880, 1302), (853, 1310)]
+SWALL_DBG run k 447 e 757 ns 757 off 27.2 settled Some(true) streets_in 0 lots_in 29 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1781, 1080), (1259, 1187), (1228, 1194), (1195, 1204), (882, 1306), (853, 1310)]
+SWALL_DBG run k 447 e 757 ns 757 off 25.2 settled Some(true) streets_in 0 lots_in 22 cross 0 behind 23.2 picked false si []
+SWALL_DBG line [(1806, 1070), (1781, 1082), (1259, 1189), (1228, 1195), (1195, 1205), (882, 1308), (853, 1310)]
+SWALL_DBG culprits []
+SWALL done

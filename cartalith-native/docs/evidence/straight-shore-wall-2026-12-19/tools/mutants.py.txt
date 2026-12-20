@@ -1,0 +1,28 @@
+"""mutants.py: each mutant an exact literal replace in wallhug.rs (occurs once, asserted), the targeted test run,
+the file restored in `finally` and its hash checked."""
+import hashlib, subprocess, sys, os
+P = r"C:/cw/sw/cartalith-native/crates/cartalith-urban/src/wallhug.rs"
+M = [
+    ("A local candidates dropped", "local.iter().filter(|_| behind > f64::NEG_INFINITY)", "local.iter().filter(|_| false)"),
+    ("E turn guard dropped", ".find(|l| stands(l) && total_turn(&l.1) < total_turn(&old_line))", ".find(|l| stands(l))"),
+    ("F local simplify at 0.5 m", "pub const SETTLE_LOCAL_SIMPLIFY_M: f64 = SETTLE_STREET_CLEAR_M / 4.0;", "pub const SETTLE_LOCAL_SIMPLIFY_M: f64 = SETTLE_SIMPLIFY_M;"),
+    ("B slant 0.0", "q.dist(f) * (SETTLE_REACH_M / SETTLE_TAPER_M)", "q.dist(f) * 0.0"),
+    ("C clear not added", "map(|&(f, d)| d + clear - q.dist(f)", "map(|&(f, d)| d - q.dist(f)"),
+    ("D floor dropped", ".fold(SETTLE_INSET_M, f64::max)\r\n}", ".fold(f64::NEG_INFINITY, f64::max)\r\n}"),
+]
+orig = open(P, "rb").read()
+h0 = hashlib.sha256(orig).hexdigest()
+env = dict(os.environ, CARGO_TARGET_DIR="C:/cw/sw/cartalith-native/target")
+for name, a, b in M:
+    s = orig.decode()
+    assert s.count(a) == 1, (name, s.count(a))
+    try:
+        open(P, "wb").write(s.replace(a, b).encode())
+        r = subprocess.run(["cargo", "test", "-q", "-p", "cartalith-urban", "--lib", "wallhug"], cwd="C:/cw/sw/cartalith-native", capture_output=True, text=True, env=env)
+        out = r.stdout + r.stderr
+        res = [l for l in out.splitlines() if "test result" in l or "panicked at" in l or l.startswith("error")]
+        print(name, "->", "KILLED" if r.returncode != 0 else "SURVIVED", "|", " | ".join(res)[:400])
+    finally:
+        open(P, "wb").write(orig)
+assert hashlib.sha256(open(P, "rb").read()).hexdigest() == h0
+print("restored", h0[:12])

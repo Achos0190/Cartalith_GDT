@@ -1,0 +1,119 @@
+extends Node
+## Scratch (straight-shore-wall lane, 2026-12-20): generate as the app does, then per town index dump
+## `world_gen.town_debug_json(k, 2)` and the City Viewer's own `wall_ring`, and save City Viewer frames at x1 and x4
+## centred on the wall vertex nearest the water.
+##   --out DIR --seed N --gw N --gh N --towns a,b,c [--vp WxH]
+var _out := ""
+var _seed := 483920
+var _gw := 384
+var _gh := 288
+var _towns: Array = []
+var _vp_size := Vector2i(1600, 1000)
+var _phone := false
+var _vp: SubViewport
+var _app: Node
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _shot(rect: Rect2) -> Image:
+	await RenderingServer.frame_post_draw
+	return _vp.get_texture().get_image().get_region(Rect2i(rect))
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	var i := 0
+	while i < a.size():
+		match a[i]:
+			"--out": _out = a[i + 1]
+			"--seed": _seed = int(a[i + 1])
+			"--gw": _gw = int(a[i + 1])
+			"--gh": _gh = int(a[i + 1])
+			"--towns":
+				for t in a[i + 1].split(","):
+					_towns.append(int(t))
+			"--vp":
+				var p := a[i + 1].split("x")
+				_vp_size = Vector2i(int(p[0]), int(p[1]))
+				_phone = true
+			"--density", "--force-touch":
+				if a[i] == "--force-touch":
+					i -= 1
+		i += 2
+	DirAccess.make_dir_recursive_absolute(_out)
+	_vp = SubViewport.new()
+	_vp.size = _vp_size
+	_vp.gui_embed_subwindows = true
+	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_vp)
+	_app = load("res://shell/app.tscn").instantiate()
+	_vp.add_child(_app)
+	await get_tree().create_timer(1.0).timeout
+	var bridge = _app.bridge
+	for kv in OS.get_environment("SWALL_PARAMS").split(";", false):
+		print("SWALL param %s -> %s" % [kv, bridge.param_set(kv.split("=")[0], kv.split("=")[1] == "true")])
+	bridge.generate({"seed": _seed, "width_km": 800.0, "grid_w": _gw, "grid_h": _gh, "archetype": "", "villages": true})
+	while bridge.generating:
+		await get_tree().create_timer(0.25).timeout
+	await get_tree().create_timer(1.0).timeout
+	if _app.open_project_dialog:
+		_app.open_project_dialog.hide()
+	await _frames(6)
+	var places: Array = bridge.world_gen.get_settlements()
+	if _towns.is_empty():
+		for k in places.size():
+			_towns.append(k)
+	for k in _towns:
+		var f := FileAccess.open(_out.path_join("town_%d_%d.json" % [_seed, k]), FileAccess.WRITE)
+		f.store_string(bridge.world_gen.town_debug_json(k, 2.0))
+		f.close()
+		if _towns.size() > 6 or OS.has_environment("SWALL_NOVIEW"):
+			continue
+		_app.viewport.forget_all_urban_layouts()
+		_app.open_city_viewer(k)
+		await _frames(12)
+		var cv = _app.city_viewer_window
+		if not _phone:
+			cv.size = Vector2i(1560, 960)
+			cv.position = Vector2i(20, 20)
+		await _frames(8)
+		cv._look_picker.select(0)
+		cv._look_picker.item_selected.emit(0)
+		await _frames(3)
+		var ring: PackedVector2Array = cv._layout.get("wall_ring", PackedVector2Array())
+		var rs := []
+		for v in ring:
+			rs.append([v.x, v.y])
+		var g := FileAccess.open(_out.path_join("viewer_ring_%d_%d.json" % [_seed, k]), FileAccess.WRITE)
+		g.store_string(JSON.stringify({"ring": rs, "market": [cv._layout["market"].x, cv._layout["market"].y], "keys": cv._layout.keys()}))
+		g.close()
+		## Focus: env SWALL_FOCUS_<k>=x,y (layout metres), else the market.
+		var focus: Vector2 = cv._layout.get("market", Vector2.ZERO)
+		var fe := OS.get_environment("SWALL_FOCUS_%d" % k)
+		if fe != "":
+			focus = Vector2(float(fe.split(",")[0]), float(fe.split(",")[1]))
+		for z in [1.0, 4.0]:
+			cv._reset_view()
+			await _frames(2)
+			cv._zoom = z
+			var box: Rect2 = cv._fit_box()
+			var sz: Vector2 = cv._canvas.size
+			var fit: float = minf((sz.x - 32.0) / maxf(1.0, box.size.x), (sz.y - 32.0) / maxf(1.0, box.size.y))
+			var vs: float = fit * z
+			if z > 1.0:
+				cv._pan = sz * 0.5 - focus * vs - ((sz - box.size * vs) * 0.5 - box.position * vs)
+			else:
+				cv._pan = Vector2.ZERO
+			cv._canvas.queue_redraw()
+			await _frames(4)
+			var rect := Rect2(cv._canvas.get_global_transform_with_canvas().origin + Vector2(cv.position), cv._canvas.size)
+			var im := await _shot(rect)
+			im.save_png(_out.path_join("town%d_z%d.png" % [k, int(z)]))
+			if _phone:
+				(await _shot(Rect2(Vector2.ZERO, Vector2(_vp.size)))).save_png(_out.path_join("town%d_z%d_full.png" % [k, int(z)]))
+		cv.hide()
+		await _frames(4)
+		print("SWALL town #%d ring %d" % [k, ring.size()])
+	print("SWALL done")
+	get_tree().quit(0)

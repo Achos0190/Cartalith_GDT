@@ -1,0 +1,22 @@
+"""pair.py B.json A.json out.png: BEFORE (left) and AFTER (right) plots (plot2's colours) cropped to the box of the ring
+vertices within 40 m of water in either, padded 80 m."""
+import json, sys, subprocess, os
+sys.path.insert(0, os.path.dirname(__file__))
+import numpy as np
+from PIL import Image
+from stair_metric import water_boundary, nearest
+b, a, out = sys.argv[1:4]
+pts = []
+for f in (b, a):
+    d = json.load(open(f)); R = np.array(d["ring"]); dv = nearest(R, water_boundary(d))
+    pts += [R[i] for i in range(len(R)) if dv[i] <= 40]
+P = np.array(pts); x0, y0 = P.min(0) - 80; x1, y1 = P.max(0) + 80
+k = min(1.6, 1500 / max(x1 - x0, y1 - y0))
+ims = []
+for f, tag in ((b, "b"), (a, "a")):
+    o = out[:-4] + "_" + tag + ".png"
+    subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(__file__), "plot2.py"), f, o, str(x0), str(y0), str(x1), str(y1), str(k)], check=True, capture_output=True)
+    ims.append(Image.open(o))
+W = ims[0].width * 2 + 10; H = ims[0].height
+s = Image.new("RGB", (W, H), (255, 255, 255)); s.paste(ims[0], (0, 0)); s.paste(ims[1], (ims[0].width + 10, 0)); s.save(out)
+print(out, W, H)

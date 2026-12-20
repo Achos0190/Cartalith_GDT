@@ -1,0 +1,21 @@
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (576)
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (467 -> 467)
+  PASS  stream class: civ.bank_sites is off for the class pass (read back)
+  PASS  stream class: the settlement list is the same with bank sites off (238, 238)
+  PASS  civ.bank_sites is on for the town rows (read back)
+  PASS  STREAM CLASS: at least two stream towns were found (56), so the checks below are not vacuous
+  PASS  KY (b): no stream town is laid at Ruling HE's 5 m (0 of 56)
+  PASS  KY (b): no building of a stream town has a vertex inside a drawn stroke (0 of 14859, 52 towns measured)
+  PASS  KY (a): stream towns drawn wide enough have their ports (quay 37, harbour 34)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  PASS  ONE CURVE: at least 85% (Ruling JC) of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (177 of 196; the others sit on a run the map merged into a heavier one)
+  PASS  ONE CURVE (all towns): at least 85% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (195 of 219)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (395.3 m)
+  PASS  SMOOTH: no town on the drawn curve has a corner over 30 deg that is not the map curve's own (0; all towns 8)
+  PASS  SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (15.5, map 14.9 deg)
+  PASS  control: with it off the raw trace has corners the map curve does not (76)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.131)
+RESULT: PASS (0 failed) checks=20

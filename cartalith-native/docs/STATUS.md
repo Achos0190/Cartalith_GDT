@@ -360,7 +360,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   GB); ferries cross wide water. Harbour towns face their sea (`urban_harbour_front`, Ruling FK). Villages grow as
   street villages (`urban_street_village`), markets sit on their roads' bank and scale with the town
   (`urban_market_road_bank`, `urban_market_scale`), walls are taut and hug the built-up area (`urban_wall_hug`, Ruling
-  FE), and a shore wall follows the drawn shore with no staircase. Coastal and floodplain towns keep a setback when the
+  FE), and a shore wall follows the drawn shore with no staircase, also behind a waterfront street (`wallhug::settle_on_shore`,
+  `local_offset`; "Straight-shore wall" below). Coastal and floodplain towns keep a setback when the
   ground gives a reason (`urban_coastal_setback`, `urban_floodplain_setback`, Ruling HS, with HZ's crossing guard;
   Ruling IX's changes are under "Ruling IX" below).
   Towns of a grain lay out with parallel streets (`urban_parallel_streets`, hidden; Ruling IB, PS-1, PS-2, PS-7).
@@ -1205,6 +1206,16 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### Straight-shore wall (2026-12-20)
+
+A shore wall with a waterfront street between it and the water now runs along the shore behind that street, instead of
+keeping the 22 m water raster's staircase (owner report 2026-12-19 on seed 483920 #3 at 384 x 288, *"That wall should be
+straight"*). Ruling IB's settle (`wallhug::settle_on_shore`, `774e2eb3`) was intact; that run fell through its last fallback,
+one offset behind the furthest street, which left lots outside. The new last fallback lays the line behind each street
+where it is (`local_offset`), rising behind a lane on the taper's slant, and only where that turns less than the old run
+(`total_turn`). With `civ.bank_sites` on; rules version 27; runs
+the earlier candidates laid are unchanged. Evidence: `cartalith-native/docs/evidence/straight-shore-wall-2026-12-19/`.
 
 ### Godot 4.8 (Ruling KT, 2026-12-15)
 

@@ -1637,6 +1637,18 @@ pub const SETTLE_INSET_M: f64 = 1.0;
 /// a curved one a vertex every few tens of metres.
 pub const SETTLE_SIMPLIFY_M: f64 = 0.5;
 
+/// The tolerance, metres, [`settle_on_shore`] simplifies a line laid behind
+/// each street where it is ([`local_offset`]) to. **A labelled judgement**:
+/// the street-following clearance's smallest step ([`SETTLE_STREET_CLEAR_M`]
+/// / 4, 2 m), so a line laid at that step is never simplified onto the
+/// street; and past the scallops
+/// the offset makes between street samples [`SHORE_STEP_M`] apart (up to
+/// 0.75 x 2 m, measured as 1 to 2 m tower clusters on 483920 #3 at 384 x 288
+/// with [`SETTLE_SIMPLIFY_M`]) and the half-metre steps inland off the
+/// channel, so each run keeps a vertex (a tower) where it bends and not one
+/// per wobble. A line it moves is checked again by the same tests.
+pub const SETTLE_LOCAL_SIMPLIFY_M: f64 = SETTLE_STREET_CLEAR_M / 4.0;
+
 /// The longest stretch of a ring, metres, beyond [`SETTLE_REACH_M`] (and
 /// within twice it) that [`settle_on_shore`] joins to the runs on the shore
 /// either side. **A labelled judgement**: three 22 m water cells, so a
@@ -1779,6 +1791,41 @@ pub fn drawn_town_shore(raster: &[u8], mw: usize, mh: usize, cell: f64) -> Vec<(
     segs
 }
 
+/// How far inland of the shore point `q`, metres, [`settle_on_shore`]'s
+/// street-following line stands (the straight-shore wall, owner report
+/// 2026-12-19: *"That wall should be straight"*, seed 483920 #3 at 384 x 288):
+/// `clear` past each street point in `taken` (its foot on the shore and its
+/// distance from the shore), less [`SETTLE_REACH_M`] / [`SETTLE_TAPER_M`] of
+/// the distance along the shore from that foot, and never under
+/// [`SETTLE_INSET_M`]. So the wall runs parallel to the shore just behind a
+/// waterfront street, and rises behind a lane that reaches further in on the
+/// slant a settled run already meets the shore on (about 37 degrees), not in
+/// a step. Why: [`settle_on_shore`] laid a run behind its furthest street at
+/// one offset, and where a waterfront street keeps within a few metres of the
+/// shore but one lane reaches 20 m in, that one offset left the lots behind
+/// the street outside and the run kept the 22 m raster's staircase. **Must
+/// never** return less than [`SETTLE_INSET_M`] or put a street point inland
+/// of the line by less than `clear` at the point's own foot.
+fn local_offset(q: Vec2, taken: &[(Vec2, f64)], clear: f64) -> f64 {
+    taken.iter().map(|&(f, d)| d + clear - q.dist(f) * (SETTLE_REACH_M / SETTLE_TAPER_M)).fold(SETTLE_INSET_M, f64::max)
+}
+
+/// The sum of the absolute turns, radians, at the interior vertices of the
+/// open line `line` (a vertex with a zero-length side turns 0). For
+/// [`settle_on_shore`], which keeps a line laid behind each street
+/// ([`local_offset`]) only where it turns less in all than the run it
+/// replaces: a raster staircase turns a right angle at every corner, a
+/// line along the shore barely at all. 0 for fewer than three points.
+fn total_turn(line: &[Vec2]) -> f64 {
+    line.windows(3)
+        .map(|w| {
+            let (u, v) = (w[1] - w[0], w[2] - w[1]);
+            let l = u.dot(u).sqrt() * v.dot(v).sqrt();
+            if l > 0.0 { (u.dot(v) / l).clamp(-1.0, 1.0).acos() } else { 0.0 }
+        })
+        .sum()
+}
+
 /// **Not the reference** (**Ruling IB**, owner 2026-11-28, `OUTSTANDING_WORK.md`
 /// 1a, the shore-wall staircase; reached only with `GenOpts::bank_sites`,
 /// through [`settle_wall_on_shore`]): `ring` with every run of vertices within
@@ -1803,9 +1850,11 @@ pub fn drawn_town_shore(raster: &[u8], mw: usize, mh: usize, cell: f64) -> Vec<(
 /// quay or waterfront street outside the wall, swept between the old line and
 /// the new) is laid parallel to the shore instead,
 /// [`SETTLE_STREET_CLEAR_M`] (else half or a quarter of it) inland of the
-/// furthest such street, and keeps
-/// its old vertices where that would take a street in too or leave any of
-/// `lots` (the lots' centres) outside;
+/// furthest such street, else (the straight-shore wall, owner 2026-12-19)
+/// that far behind each such street where it is ([`local_offset`]; kept only
+/// where it turns less in all than the run it replaces, [`total_turn`]), and keeps
+/// its old vertices where each of those would take a street in too or leave
+/// any of `lots` (the lots' centres) outside;
 /// where a new line makes the ring cross itself, the small
 /// loops are cut off ([`untangle`]), else the runs that cross go back to their
 /// old vertices. `None` when nothing moved or every sample is within the
@@ -1894,7 +1943,7 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
             // The run, with the sample off the shore either side, laid `offset` metres inland of the shore:
             // `(settled, new line)`, `settled` `Some(true)` when a sample moved and `None` when one stood on the
             // map's water (a wall the routing left across it), so the run stays as it was.
-            let lay = |offset: f64| -> (Option<bool>, Vec<Vec2>) {
+            let lay = |offset: &dyn Fn(Vec2) -> f64, tol: f64| -> (Option<bool>, Vec<Vec2>) {
                 let mut line: Vec<Vec2> = Vec::with_capacity(e - k + 1);
                 line.push(r[k].0);
                 let mut settled = Some(false);
@@ -1911,7 +1960,7 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
                             if (t + 1).min(e - k - 1 - t) as f64 * SHORE_STEP_M >= SETTLE_TAPER_M {
                                 // Stepped on inland, half a metre at a time, while it stands on the map's river (a
                                 // stroke drawn wider than the town's channel), at most [`SETTLE_REACH_M`].
-                                let mut to = guarded(q + land * offset);
+                                let mut to = guarded(q + land * offset(q));
                                 let mut back = 0.0;
                                 while wet(to) && back < SETTLE_REACH_M {
                                     to = to + land * 0.5;
@@ -1931,7 +1980,7 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
                 if (e - k - 1) as f64 * SHORE_STEP_M < 2.0 * SETTLE_TAPER_M {
                     settled = Some(false);
                 }
-                (settled, simplify(&line, SETTLE_SIMPLIFY_M))
+                (settled, simplify(&line, tol))
             };
             // Whether a laid line can stand: it moved, it crosses neither shore, and the ground between the old line
             // and it holds no street (a quay or waterfront street outside the wall would end up inside it, its gate
@@ -1947,14 +1996,33 @@ pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Ve
             // furthest street it would take in ([`SETTLE_STREET_CLEAR_M`] past it, else half or a quarter of that
             // where a lot stands nearer): the wall keeps the streets between it and the water and loses the steps all
             // the same, unless every such line would leave a lot outside.
-            let on_shore = lay(SETTLE_INSET_M);
-            let behind = {
+            let on_shore = lay(&|_| SETTLE_INSET_M, SETTLE_SIMPLIFY_M);
+            // Each street point the line on the shore would take in, as its foot on the shore and its distance from it.
+            let taken: Vec<(Vec2, f64)> = {
                 let sw = swept(&on_shore.1);
-                streets.iter().filter(|&&p| point_in_poly(p, &sw)).filter_map(|&p| nearest(p, 2.0 * SETTLE_REACH_M).map(|(q, _, _)| q.dist(p))).fold(f64::NEG_INFINITY, f64::max)
+                streets.iter().filter(|&&p| point_in_poly(p, &sw)).filter_map(|&p| nearest(p, 2.0 * SETTLE_REACH_M).map(|(q, _, _)| (q, q.dist(p)))).collect()
             };
+            let behind = taken.iter().map(|t| t.1).fold(f64::NEG_INFINITY, f64::max);
             let old: Vec<Vec2> = r[k + 1..e].iter().filter(|s| s.1).map(|s| s.0).collect();
             let inland = [SETTLE_STREET_CLEAR_M, SETTLE_STREET_CLEAR_M / 2.0, SETTLE_STREET_CLEAR_M / 4.0];
-            let picked = std::iter::once(on_shore).chain(inland.into_iter().filter(|_| behind > f64::NEG_INFINITY).map(|c| lay(behind + c))).find(|l| stands(l));
+            // Straight-shore wall (owner report 2026-12-19, "That wall should be straight", 483920 #3 at 384 x 288):
+            // where the one offset behind the furthest street leaves lots outside (a waterfront street that keeps
+            // close to the shore along the run, with a lane or two reaching further in), the line is laid behind each
+            // street where that street is ([`local_offset`]), so the run follows the shore and only rises behind the
+            // streets that reach further in, on [`SETTLE_TAPER_M`]'s slant. Tried last, so every run the uniform
+            // offsets already laid is unchanged.
+            let taken = &taken;
+            let local = inland.map(|c| move |q: Vec2| local_offset(q, taken, c));
+            // Kept only where it turns less in all than the run it replaces ([`total_turn`]): it exists to take the
+            // staircase out, and between two lanes close together it can dive to the shore and back instead (483920
+            // #19 at 384 x 288, two teeth where the old run had one jog).
+            let old_line: Vec<Vec2> = std::iter::once(r[k].0).chain(old.iter().copied()).chain(std::iter::once(r[e % ns].0)).collect();
+            let picked = std::iter::once(on_shore)
+                .chain(inland.into_iter().filter(|_| behind > f64::NEG_INFINITY).map(|c| lay(&|_| behind + c, SETTLE_SIMPLIFY_M)))
+                .find(|l| stands(l))
+                .or_else(|| {
+                    local.iter().filter(|_| behind > f64::NEG_INFINITY).map(|f| lay(f, SETTLE_LOCAL_SIMPLIFY_M)).find(|l| stands(l) && total_turn(&l.1) < total_turn(&old_line))
+                });
             pieces.push((picked.map(|(_, new)| new[1..new.len() - 1].to_vec()), old));
         }
         k = e;

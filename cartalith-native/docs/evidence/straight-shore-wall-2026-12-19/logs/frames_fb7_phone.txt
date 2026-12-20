@@ -1,0 +1,6 @@
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+SWALL town #7 ring 241
+SWALL done
+rc 0

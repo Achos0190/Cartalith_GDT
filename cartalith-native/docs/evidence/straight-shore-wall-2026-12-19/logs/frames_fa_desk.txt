@@ -1,0 +1,8 @@
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+ERROR: Couldn't open directory at path "C:/cw/sw_scratch/app_fa_desk/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+SWALL town #3 ring 46
+SWALL town #1 ring 196
+SWALL town #7 ring 231
+SWALL town #10 ring 48
