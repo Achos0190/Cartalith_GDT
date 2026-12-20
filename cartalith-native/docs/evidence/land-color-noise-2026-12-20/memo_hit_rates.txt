@@ -1,0 +1,12 @@
+MEMOTOT world40k x4 conform00: calls 14539747 hit64 0.465 hit256 0.663 hit1024 0.745 same_as_last 0.729
+MEMOTOT world40k x4 conformff: calls 20921980 hit64 0.441 hit256 0.619 hit1024 0.693 same_as_last 0.676
+MEMOTOT world40k x16 conform00: calls 19542242 hit64 0.536 hit256 0.762 hit1024 0.874 same_as_last 0.851
+MEMOTOT world40k x16 conformff: calls 29467854 hit64 0.525 hit256 0.741 hit1024 0.849 same_as_last 0.825
+MEMOTOT world40k x64 conform00: calls 21174978 hit64 0.588 hit256 0.850 hit1024 0.945 same_as_last 0.914
+MEMOTOT world40k x64 conformff: calls 29752506 hit64 0.592 hit256 0.843 hit1024 0.938 same_as_last 0.904
+MEMOTOT region800 x4 conform00: calls 24479280 hit64 0.455 hit256 0.696 hit1024 0.799 same_as_last 0.777
+MEMOTOT region800 x4 conformff: calls 38001788 hit64 0.433 hit256 0.662 hit1024 0.760 same_as_last 0.738
+MEMOTOT region800 x16 conform00: calls 23596438 hit64 0.543 hit256 0.813 hit1024 0.893 same_as_last 0.896
+MEMOTOT region800 x16 conformff: calls 36692720 hit64 0.529 hit256 0.786 hit1024 0.868 same_as_last 0.867
+MEMOTOT region800 x64 conform00: calls 24698784 hit64 0.591 hit256 0.899 hit1024 0.966 same_as_last 0.958
+MEMOTOT region800 x64 conformff: calls 34551904 hit64 0.592 hit256 0.890 hit1024 0.958 same_as_last 0.945

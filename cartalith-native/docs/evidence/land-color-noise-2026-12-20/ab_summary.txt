@@ -1,0 +1,13 @@
+after/before: n=60 median 0.881 (min 0.596, max 1.275)
+   world40k x4 z5 conform00: median 0.915
+   world40k x4 z5 conformff: median 0.816
+   world40k x16 z7 conform00: median 0.872
+   world40k x16 z7 conformff: median 0.915
+   world40k x64 z9 conform00: median 0.883
+   world40k x64 z9 conformff: median 0.755
+   region800 x4 z5 conform00: median 0.817
+   region800 x4 z5 conformff: median 0.889
+   region800 x16 z7 conform00: median 0.929
+   region800 x16 z7 conformff: median 0.851
+   region800 x64 z9 conform00: median 0.885
+   region800 x64 z9 conformff: median 0.888

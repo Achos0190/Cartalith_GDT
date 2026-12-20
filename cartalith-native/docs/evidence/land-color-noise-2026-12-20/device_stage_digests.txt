@@ -1,0 +1,24 @@
+== dsb_after_12345.txt
+STAGE rep=0 -- terrain total             7533.0 ms
+TOTAL rep=0 11215.1 ms
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+== dsb_after_483920.txt
+STAGE rep=0 -- terrain total             7075.4 ms
+TOTAL rep=0 11720.7 ms
+DIGEST terrain=26090ad174b8191f civ=67556be92978ccdf settlements=42 ways=64 gpu_stages_used=[]
+== dsb_after_810621.txt
+STAGE rep=0 -- terrain total             7062.9 ms
+TOTAL rep=0 11816.7 ms
+DIGEST terrain=4b5bc9e35e90199e civ=4027303a8a8c18e9 settlements=45 ways=70 gpu_stages_used=[]
+== dsb_before_12345.txt
+STAGE rep=0 -- terrain total             8782.7 ms
+TOTAL rep=0 12369.8 ms
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+== dsb_before_483920.txt
+STAGE rep=0 -- terrain total             7253.7 ms
+TOTAL rep=0 11787.7 ms
+DIGEST terrain=26090ad174b8191f civ=67556be92978ccdf settlements=42 ways=64 gpu_stages_used=[]
+== dsb_before_810621.txt
+STAGE rep=0 -- terrain total             7788.3 ms
+TOTAL rep=0 13014.3 ms
+DIGEST terrain=4b5bc9e35e90199e civ=4027303a8a8c18e9 settlements=45 ways=70 gpu_stages_used=[]

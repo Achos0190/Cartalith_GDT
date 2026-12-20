@@ -64,26 +64,47 @@ struct CornerSlot {
     h: [f64; 4],
 }
 
-/// Slots in each thread's [`corners`] memo. 64 is a labelled judgement: a
-/// deep-zoom tile pixel draws about thirty value-noise lookups at a dozen
-/// seeds and frequencies, and a slot per lookup site with room for collisions
-/// keeps the memo inside a few KiB of L1.
-const CORNER_SLOTS: usize = 64;
+/// log2 of the slots in each thread's [`corners`] memo: 1 024 slots, 48 KiB
+/// per thread that calls the noise.
+///
+/// **Measured** (`land_color` noise, 2026-12-20,
+/// `docs/evidence/land-color-noise-2026-12-20/`): a deep-zoom tile pixel asks
+/// for about 27 lookups at some 50 distinct sites (seed and octave), so the
+/// first memo's 64 slots collided between sites and hit only 43-59 % of
+/// lookups over the 144-tile bench; 256 slots hit 62-90 %, 1 024 hit 69-97 %,
+/// and a per-site "same cell as last time" cache would hit 68-96 %, so 1 024
+/// is at the working set's own ceiling. Timed against 64 on the loaded PC,
+/// four builds run side by side: 256 slots 0.94, 1 024 slots 0.91, 2 048 slots
+/// 0.89 of the time per tile (paired medians over 36 tile sets); 2 048 buys
+/// little more for twice the memory.
+const CORNER_BITS: u32 = 10;
+/// [`CORNER_BITS`] as a slot count.
+const CORNER_SLOTS: usize = 1 << CORNER_BITS;
 
 thread_local! {
     /// Each thread's [`corners`] memo. Per thread, so the row-parallel tile
-    /// loops never share or lock it.
-    static CORNER_MEMO: [std::cell::Cell<CornerSlot>; CORNER_SLOTS] =
-        const { [const { std::cell::Cell::new(CornerSlot { live: false, key: (0, 0, 0), h: [0.0; 4] }) }; CORNER_SLOTS] };
+    /// loops never share or lock it. On the heap and built on a thread's
+    /// first lookup, so a thread that never draws noise (most of Godot's)
+    /// carries none of its 48 KiB.
+    static CORNER_MEMO: Box<[std::cell::Cell<CornerSlot>]> =
+        vec![std::cell::Cell::new(CornerSlot { live: false, key: (0, 0, 0), h: [0.0; 4] }); CORNER_SLOTS].into_boxed_slice();
 }
 
 /// The memo slot of lattice cell `(xi, yi)` at seed `s`: a multiplicative
 /// mix of all three (the constants are the 32-bit golden-ratio and Murmur3
-/// finaliser multipliers, chosen only to spread nearby keys), top six bits.
-/// Collisions are allowed -- they cost a recompute, never a wrong value.
+/// finaliser multipliers, chosen only to spread nearby keys), top
+/// [`CORNER_BITS`] bits. Collisions are allowed -- they cost a recompute,
+/// never a wrong value.
 #[inline]
 fn corner_slot(xi: i32, yi: i32, s: i32) -> usize {
-    (((xi as u32).wrapping_mul(0x9E37_79B1) ^ (yi as u32).wrapping_mul(0x85EB_CA77) ^ (s as u32).wrapping_mul(0xC2B2_AE3D)) >> 26) as usize
+    (((xi as u32).wrapping_mul(0x9E37_79B1) ^ (yi as u32).wrapping_mul(0x85EB_CA77) ^ (s as u32).wrapping_mul(0xC2B2_AE3D)) >> (32 - CORNER_BITS)) as usize
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Test-only count of this thread's [`corners`] lookups and hits, so a
+    /// test can pin the memo's hit rate (`memo_holds_a_deep_tile_working_set`).
+    static MEMO_COUNTS: std::cell::Cell<(u64, u64)> = const { std::cell::Cell::new((0, 0)) };
 }
 
 /// **The four corner hashes of lattice cell `(xi, yi)` at seed `s`**, in
@@ -109,7 +130,13 @@ fn corners(xi: i32, yi: i32, s: i32) -> [f64; 4] {
         .try_with(|m| {
             let cell = &m[slot % CORNER_SLOTS];
             let e = cell.get();
-            if e.live && e.key == (xi, yi, s) {
+            let hit = e.live && e.key == (xi, yi, s);
+            #[cfg(test)]
+            MEMO_COUNTS.with(|c| {
+                let (n, h) = c.get();
+                c.set((n + 1, h + hit as u64));
+            });
+            if hit {
                 return e.h;
             }
             let h = compute();
@@ -526,6 +553,34 @@ mod tests {
         })
         .join()
         .expect("fresh-thread lookups at the origin");
+    }
+
+    /// Protects: the memo's size (`CORNER_BITS`), the measured speed of the
+    /// deep-zoom tiles (2026-12-20). Fifty interleaved lookup sites, each
+    /// walking its own lattice slowly as a deep tile's pixels do (a new cell
+    /// every 64 pixels), must hit at least 85 % of the time: every site's
+    /// cell is reused, so collisions between sites and the walk's own new
+    /// cells are the only misses. The pattern is deterministic, so the rate
+    /// is fixed: 0.885 at 1 024 slots. Mutants (run 2026-12-20):
+    /// `CORNER_BITS = 6` (the first memo's 64 slots) -> 0.507, and
+    /// `CORNER_BITS = 8` -> 0.750, both red.
+    #[test]
+    fn memo_holds_a_deep_tile_working_set() {
+        std::thread::spawn(|| {
+            let seeds: Vec<i32> = (0..50).map(|k| 11 + 131 * k).collect();
+            let before = MEMO_COUNTS.with(|c| c.get());
+            for px in 0..4_096 {
+                for (k, &s) in seeds.iter().enumerate() {
+                    let x = 100.0 + k as f64 * 7.0 + px as f64 / 64.0;
+                    let _ = vnoise(x, -3.25 + k as f64, s);
+                }
+            }
+            let (n, h) = MEMO_COUNTS.with(|c| c.get());
+            let rate = (h - before.1) as f64 / (n - before.0) as f64;
+            assert!(rate >= 0.85, "memo hit rate {rate:.3}");
+        })
+        .join()
+        .expect("working-set thread");
     }
 
     use super::*;

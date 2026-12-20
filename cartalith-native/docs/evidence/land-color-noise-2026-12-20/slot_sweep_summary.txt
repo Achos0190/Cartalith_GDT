@@ -1,0 +1,39 @@
+8/6: n=36 median 0.935 (min 0.788, max 1.226)
+   world40k x4 z5 conform00: median 0.936
+   world40k x4 z5 conformff: median 0.935
+   world40k x16 z7 conform00: median 0.898
+   world40k x16 z7 conformff: median 0.898
+   world40k x64 z9 conform00: median 0.918
+   world40k x64 z9 conformff: median 0.916
+   region800 x4 z5 conform00: median 0.966
+   region800 x4 z5 conformff: median 0.978
+   region800 x16 z7 conform00: median 0.961
+   region800 x16 z7 conformff: median 0.912
+   region800 x64 z9 conform00: median 0.909
+   region800 x64 z9 conformff: median 1.044
+10/6: n=36 median 0.905 (min 0.747, max 1.192)
+   world40k x4 z5 conform00: median 0.902
+   world40k x4 z5 conformff: median 0.925
+   world40k x16 z7 conform00: median 0.907
+   world40k x16 z7 conformff: median 0.947
+   world40k x64 z9 conform00: median 0.866
+   world40k x64 z9 conformff: median 0.897
+   region800 x4 z5 conform00: median 0.906
+   region800 x4 z5 conformff: median 0.959
+   region800 x16 z7 conform00: median 0.905
+   region800 x16 z7 conformff: median 0.894
+   region800 x64 z9 conform00: median 0.882
+   region800 x64 z9 conformff: median 1.098
+11/6: n=36 median 0.885 (min 0.531, max 1.185)
+   world40k x4 z5 conform00: median 0.902
+   world40k x4 z5 conformff: median 0.921
+   world40k x16 z7 conform00: median 0.910
+   world40k x16 z7 conformff: median 0.906
+   world40k x64 z9 conform00: median 0.833
+   world40k x64 z9 conformff: median 0.834
+   region800 x4 z5 conform00: median 0.880
+   region800 x4 z5 conformff: median 0.874
+   region800 x16 z7 conform00: median 0.925
+   region800 x16 z7 conformff: median 0.858
+   region800 x64 z9 conform00: median 0.867
+   region800 x64 z9 conformff: median 1.119

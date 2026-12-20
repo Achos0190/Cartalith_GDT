@@ -2166,6 +2166,21 @@ shell, real touches and keys, one phase per run), run at 1080 x 2340 density 2.8
   `evidence/zoom-regression-2026-11-23/canvas_items_2026-12-13/RESULTS.txt` (runs, traces, frames, patches of every
   ablation).
 
+### Zoom fill speed: `land_color`'s noise lookups hit a larger memo, no pixel moved (2026-12-20)
+
+- **Profiled** (`lod_tile_bench.rs`, the 144 tiles): a deep-zoom tile pixel asks for about 27 value-noise lookups at
+  some 50 sites (seed and octave), most of them `land_color`'s (grain, the texture term's three fbm, ridged relief,
+  stipple, canopy). The 64-slot corner memo hit only 43-59 % of them: the sites evicted each other.
+- **Changed, output-preserving:** `cartalith_noise`'s memo is 1 024 slots (`CORNER_BITS = 10`, 48 KiB per thread,
+  built on the heap on a thread's first lookup), hit rate 69-97 %. Shared code: every noise caller gets it, generation
+  included. No `render.rs` change: the texture term's fbm share no octave (seeds differ modulo 131), and evaluating
+  per lattice cell would move bytes. Test `memo_holds_a_deep_tile_working_set` (mutants `CORNER_BITS = 6` and `8`,
+  red).
+- **Identity:** the 144 tile digests unchanged (md5 `cd84b22b7915ce6539cc8e83bdb31ea3`); `device_stage_bench`
+  terrain and civilisation digests unchanged on seeds 12345, 483920, 810621. **Speed on the PC** (shared with other
+  lanes): per-tile time after/before, paired runs, median 0.881 (0.596..1.275, 60 pairs). aarch64 build passes; **no
+  glass number**. Evidence: `cartalith-native/docs/evidence/land-color-noise-2026-12-20/README.md`.
+
 ### Zoom fill speed: deep-zoom tiles cheaper to synthesise, no pixel moved (2026-12-19)
 
 - **Profiled** (`lod_tile_bench.rs`, an ignored harness: two generated worlds, 144 tiles at the levels of x4, x16 and
