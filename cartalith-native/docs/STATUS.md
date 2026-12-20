@@ -1264,11 +1264,16 @@ Evidence `cartalith-native/docs/evidence/cb9-belt-effects-2026-12-20/README.md` 
   joined again an upland hollow the envelope rims keeps its depth. The first build (`ee86f99b`) counted the envelope's
   step at the overflow twice (its verifier: a 140 m basin left 205 m deep; on 71077345 mostly new lakes, 1 252 of the
   3 823 unlevelled lake cells kept); fixed the same day. 71077345 at 800 km, 2 048 cells: 3 110 lake cells in 20 lakes,
-  **1 326 of the 3 823 unlevelled lake cells kept** (most are still lost, cause not measured), median 827 m, frozen land
+  **1 326 of the 3 823 unlevelled lake cells kept** (the rest traced 2026-12-21, evidence section 4: the levelling keeps
+  their basin, 87 % of them deep in both arms after it; CB-8 and the late breach then keep a different, slightly smaller
+  set of hollows in both arms, 2 588 against 2 457 deep cells on the final field, and the lake balance grows the
+  difference to 3 823 against 3 110 lake cells; temperature is not it; no small fix, owner options in section 4), median 827 m, frozen land
   6.64 %. The nine KW (d) worlds at 384 cells: within 2 lake cells of the first build, medians 441-903 m, frozen within
   0.04 point. Every other world passes no reference and is bit for bit as before. Tests
   `a_basin_of_the_reference_keeps_its_depth`, `an_envelope_step_at_the_overflow_is_not_counted_twice` and the engine's
-  `the_substrate_levelling_keeps_the_basins_the_envelope_rims` (the call site), three mutants red alone.
+  `the_substrate_levelling_keeps_the_basins_the_envelope_rims` (the call site), three mutants red alone. Verified
+  2026-12-21 on `75d5ef06` (overflow tracking, ties, edges, wrap; `SUBSTRATE_OWN_BASINS` exists only under `cfg(test)`;
+  715 against 581 reproduced; the `pour[j] = j as u32` mutant red alone).
 - **Found, not defects:** 71077345's 445 lake cells with the belts off sat behind the old stamped ridge, a dam one or two
   cells wide; the causal belt drains that plain. 4242 at 1 600 km's frozen land (7.9 to 1.0 % at 384 cells) is the
   levelling of a belt at about 20 degrees, Earth-like, and reverses at 2 048 cells (1.70 to 2.29 %). The rest of the

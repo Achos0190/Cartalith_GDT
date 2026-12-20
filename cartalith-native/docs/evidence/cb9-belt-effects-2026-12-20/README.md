@@ -49,7 +49,7 @@ depth exactly for an additive join. Rows `rows_overflow_fix_2048.txt`, `rows_ove
 
 - 71077345 at 800 km, 2 048 cells: **3 110 lake cells in 20 lakes; 1 326 of the 3 823 unlevelled lake cells stay lake**
   (the rest are land, a mean 524 m lower), median 827 m, frozen land 6.64 %. So the fix keeps a few more of the old
-  lakes than the first build and makes fewer new ones, but most of the 3 823 are still lost; why is not measured (open).
+  lakes than the first build and makes fewer new ones, but most of the 3 823 are still lost; why is traced in section 4 (2026-12-21).
 - The nine worlds at 384 cells: within 2 lake cells and one lake of the first build on each world (300125 671 to 669
   cells, 15 to 14 lakes; 71077345 at 800 km 1 to 2 lakes; the rest unchanged; 3 365 cells, 85 lakes in all), medians
   441-903 m (KM O2's 224-1 006 m), frozen land within 0.04 point of the first build (Ruling KI's limit untouched).
@@ -112,3 +112,53 @@ them in once-glaciated land, which the engine does not make. In range; no furthe
 Rulings KS, KX, KZ). Without it 42 at 3 200 km has 207 lake cells with CB-9, not 75; 71077345 at 2 048 cells 897, not
 701. On Earth arid intermontane basins keep endorheic lakes (the Altiplano, Tibet, Iran). Keeping them where the climate
 is dry would be a CB-6 change and is the owner's call.
+
+## 4. Where 71077345's lost lakes go (Part B, 2026-12-21)
+
+Question (owner, Ruling LA (an)): with `75d5ef06`'s fix, 71077345 at 800 km on 2 048 cells keeps 1 326 of its 3 823
+unlevelled lake cells; where do the other 2 497 go? Traced stage by stage on temporary engine hooks (kept as
+`lake_trace_hooks.patch`, not in the tree; raw rows `rows_lake_trace_2048.txt`). Arms `off/earth/cb9` (unlevelled) and
+`kq/earth/cb9` (the app's). "Deep" = pooled deeper than `LAKE_DEPTH` (0.004 of the field, 93 m on this world) under a
+4-connected Priority-Flood.
+
+**The levelling keeps the basins.** 2 246 of the 2 497 lost cells lie in a basin of the unlevelled joined surface,
+2 219 of them in one: an upland basin of 77 852 cells, sill 2 039 m, up to 727 m deep. Right after the levelling the
+lost cells are deep in both arms alike (87 % and 87 %), 237 m against 224 m mean depth, while their ground drops from
+1 637 m to 978 m. So the fix does what it says; the basin the reference sees survives the levelling with its depth.
+
+**The later passes decide which hollows hold water, in both arms.** Deep land cells over the whole map:
+
+| stage | unlevelled | levelled |
+|---|---|---|
+| joined surface, before / after the levelling | 74 697 / 74 697 | 74 697 / 62 708 |
+| CB-6 (`fill_own`, folds) | 65 123 | 57 833 |
+| CB-8 (relief stage) | **8 770** | **9 157** |
+| after volcanism | 9 380 | 9 465 |
+| after the carve block | 5 976 | 5 661 |
+| before / after the late breach | 5 842 / **2 588** | 5 651 / **2 457** |
+
+CB-8 drains about 87 % of the basin cells in both arms and the late breach (`breach_belt_pits`, notch cap 50 m, under
+the 93 m lake depth) halves what is left, so the final field holds only 5 % fewer deep cells levelled than unlevelled.
+Which hollows survive differs: CB-8's `rise` is read off the levelled ground, so it cuts a different relief. The lost
+cells are 88 % deep after CB-8 unlevelled and 63 % levelled; the 1 784 new lake cells are 15 % and 82 %. Every one of
+the 1 387 lost cells still deep at the breach had its overflow point inside the breach mask, and the breach drained all
+of them (none is deep on the final field). In the big basin, lake cells go from 3 082 to 2 433: the lakes move within
+it rather than vanish.
+
+**The lake balance magnifies the difference, and temperature does not cause it.** Before the balance (rain gate) the
+arms have 1 387 and 1 170 lake cells (19 and 21 lakes); Ruling JN's inflow fill grows them to 3 823 and 3 110 (26 and
+20 lakes). Swapping the arms' temperature fields changes 0 and 3 cells, although the lost cells are 3.6 C warmer
+levelled. What differs is the pools' shape and inflow after CB-8 and the breach.
+
+**Answer.** It is not the remap itself and not the protection: the levelling keeps the reference's basins (the
+16 % drop in deep cells across the levelling, 74 697 to 62 708, is not traced to a rule here and does not carry through,
+since CB-8 leaves the levelled arm more deep cells than the unlevelled one). The loss is the later passes, CB-8 and the
+late breach, acting on the lowered relief: they keep a different, slightly smaller set of hollows. The overlap count
+(1 326 of 3 823) overstates the loss; the net is 3 823 to 3 110 lake cells (-19 %), 26 to 20 lakes. Keeping basin
+depth fully in the levelling (keep share 1 for belt basins) cannot recover it: depth is already kept, and CB-8 resets
+both arms to about 9 000 deep cells. No small fix; nothing built.
+
+**Options for the owner.** (a) Accept: this world loses a fifth of its lake area to which hollows the erosion and the
+breach keep, not to the levelling; (b) under Ruling LA (aq), after the refactor: leave belt-interior hollows deeper
+than the lake depth out of the late breach's mask (every lost cell here was drained by it) and out of CB-8's
+drainage, a pipeline change across shared passes.

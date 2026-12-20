@@ -1,0 +1,33 @@
+# Ruling LA (an), Part B (2026-12-21): 71077345 at 800 km, 2 048 cells, arms off/earth/cb9 (unlevelled) and kq/earth/cb9 (the app's levelling, with 75d5ef06's fix).
+# Harness: temporary hooks, lake_trace_hooks.patch (cbx_lake_trace, cbx_lake_mask, cbx_lake_total, cbx_lake_balance_share, cbx_lake_balance_swap). Per stage: share of the set pooled deeper than LAKE_DEPTH / mean pooled depth / mean height above the sea.
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+CBT lost 2497 kept 1326 new 1784 (first arm lake 3823)
+CBT lost arm off/earth/cb9: ref0 87%/237m/1637m | g0 5%/33m/1546m | g1 5%/33m/1546m | s3 87%/237m/1637m | s5 87%/237m/1637m | cb8 88%/89m/1410m | volc 90%/98m/1406m | light 89%/96m/1407m | carve 66%/90m/1385m | prebreach 66%/90m/1385m | breach 69%/90m/1385m | final 69%/90m/1385m
+CBT lost arm kq/earth/cb9: ref0 87%/237m/1637m | g0 5%/33m/1546m | g1 3%/27m/888m | s3 87%/224m/978m | s5 87%/224m/978m | cb8 63%/82m/838m | volc 63%/83m/834m | light 61%/82m/840m | carve 56%/78m/838m | prebreach 56%/78m/838m | breach 0%/72m/844m | final 0%/72m/847m
+CBT kept arm off/earth/cb9: ref0 65%/317m/1184m | g0 0%/1m/1088m | g1 0%/1m/1088m | s3 65%/317m/1184m | s5 65%/317m/1184m | cb8 64%/71m/1109m | volc 79%/141m/1201m | light 80%/134m/1209m | carve 64%/127m/1210m | prebreach 64%/127m/1210m | breach 65%/125m/1212m | final 65%/125m/1212m
+CBT kept arm kq/earth/cb9: ref0 65%/317m/1184m | g0 0%/1m/1088m | g1 0%/1m/571m | s3 65%/273m/667m | s5 65%/273m/667m | cb8 65%/76m/620m | volc 73%/115m/711m | light 73%/112m/722m | carve 73%/109m/714m | prebreach 73%/109m/714m | breach 73%/108m/715m | final 73%/108m/715m
+CBT new arm off/earth/cb9: ref0 88%/410m/1468m | g0 1%/3m/1359m | g1 1%/3m/1359m | s3 88%/410m/1468m | s5 88%/410m/1469m | cb8 15%/74m/1417m | volc 17%/78m/1481m | light 9%/80m/1488m | carve 2%/75m/1488m | prebreach 2%/75m/1488m | breach 0%/70m/1493m | final 0%/70m/1493m
+CBT new arm kq/earth/cb9: ref0 88%/410m/1468m | g0 1%/3m/1359m | g1 1%/3m/733m | s3 88%/356m/842m | s5 88%/355m/843m | cb8 82%/91m/813m | volc 85%/99m/877m | light 92%/103m/880m | carve 84%/99m/865m | prebreach 84%/99m/865m | breach 83%/99m/865m | final 83%/99m/865m
+CBT lost cells in a ref0 basin: 2246 (deeper than LAKE_DEPTH 2160); ref0 basins 2613
+CBT basin 497: 77852 cells, lost 2219, lake off 3082 kq 2433 | ref0 max depth 727 m sill 2039 m -> s3 max depth 623 m | final h off 1647 kq 1030 m | T off 7.6 kq 11.6 | rain off 0.10 kq 0.15
+CBT basin 1490: 440 cells, lost 10, lake off 10 kq 0 | ref0 max depth 98 m sill 944 m -> s3 max depth 56 m | final h off 726 kq 583 m | T off 20.5 kq 21.5 | rain off 0.81 kq 0.86
+CBT basin 1683: 12 cells, lost 9, lake off 9 kq 0 | ref0 max depth 25 m sill 721 m -> s3 max depth 18 m | final h off 199 kq 531 m | T off 24.5 kq 22.3 | rain off 0.90 kq 0.74
+CBT basin 1708: 4 cells, lost 3, lake off 3 kq 0 | ref0 max depth 3 m sill 620 m -> s3 max depth 3 m | final h off 85 kq 349 m | T off 25.3 kq 23.6 | rain off 0.82 kq 0.70
+CBT basin 2506: 8 cells, lost 3, lake off 3 kq 0 | ref0 max depth 2 m sill 1088 m -> s3 max depth 2 m | final h off 1039 kq 502 m | T off 22.6 kq 26.1 | rain off 1.00 kq 1.00
+CBT basin 2510: 1 cells, lost 1, lake off 1 kq 0 | ref0 max depth 0 m sill 1088 m -> s3 max depth 0 m | final h off 975 kq 428 m | T off 23.0 kq 26.6 | rain off 1.00 kq 1.00
+CBT basin 2514: 1 cells, lost 1, lake off 1 kq 0 | ref0 max depth 0 m sill 1090 m -> s3 max depth 0 m | final h off 820 kq 274 m | T off 24.0 kq 27.6 | rain off 1.00 kq 1.00
+CBT lost: pooled deep on kq final 0; mean T off 7.49 kq 11.06; mean rain off 0.280 kq 0.339
+CBM arm 0: sea 0.62693 peak 8682 LAKE_DEPTH 93.1 m | lost 2497: mask flank 2419 belt-or-zone 2438 | kept 1326: mask flank 304 belt-or-zone 528 | mask cells 657921
+CBM arm 1: sea 0.62630 peak 8682 LAKE_DEPTH 92.9 m | lost 2497: mask flank 2434 belt-or-zone 2438 | kept 1326: mask flank 318 belt-or-zone 528 | mask cells 658442
+CBS seed 71077345 km 800 arm 0: lake-deep land cells ref0 74697 | s3 74697 | s5 65123 | cb8 8770 | volc 9380 | light 8673 | carve 5976 | prebreach 5842 | breach 2588 | final 2588 | classified lake 3823
+CBS arm 0 lost: 1647 deep at the breach, overflow point in the breach mask 1590, outside 57
+CBS arm 0 new: 28 deep at the breach, overflow point in the breach mask 25, outside 3
+CBS seed 71077345 km 800 arm 1: lake-deep land cells ref0 74697 | s3 62708 | s5 57833 | cb8 9157 | volc 9465 | light 9424 | carve 5661 | prebreach 5651 | breach 2457 | final 2457 | classified lake 3110
+CBS arm 1 lost: 1387 deep at the breach, overflow point in the breach mask 1387, outside 0
+CBS arm 1 new: 1500 deep at the breach, overflow point in the breach mask 1423, outside 77
+CBB off/earth/cb9: before the balance lake above sea 1035 below sea 352 | shipped above 3471 below 352 | lakes 19 -> 26
+CBB kq/earth/cb9: before the balance lake above sea 816 below sea 354 | shipped above 2756 below 354 | lakes 21 -> 20
+CBW field/flow arm 0 temperature arm 0: lake cells 3823 lakes 26
+CBW field/flow arm 0 temperature arm 1: lake cells 3823 lakes 26
+CBW field/flow arm 1 temperature arm 0: lake cells 3113 lakes 20
+CBW field/flow arm 1 temperature arm 1: lake cells 3110 lakes 20

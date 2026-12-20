@@ -1,0 +1,357 @@
+diff --git a/cartalith-native/crates/cartalith-engine/src/lib.rs b/cartalith-native/crates/cartalith-engine/src/lib.rs
+index 866b36e4..296b6632 100644
+--- a/cartalith-native/crates/cartalith-engine/src/lib.rs
++++ b/cartalith-native/crates/cartalith-engine/src/lib.rs
+@@ -3941,6 +3941,10 @@ fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f3
+     );
+ }
+ 
++// CBX-TEMP: lake trace (Ruling LA (an), Part B), never committed.
++pub static CBX_TRACE: std::sync::Mutex<Vec<(&'static str, Vec<f32>, f64)>> = std::sync::Mutex::new(Vec::new()); // CBX-TEMP
++pub fn cbx(tag: &'static str, f: &[f32], sea: f64) { if std::env::var_os("CBX_TRACE").is_some() { CBX_TRACE.lock().unwrap().push((tag, f.to_vec(), sea)); } } // CBX-TEMP
++
+ /// The substrate's [`level_land`] basin reference, `joined` as passed, except that a test may ask for the ground's own
+ /// basins ([`SUBSTRATE_OWN_BASINS`]) to measure what the reference does on one world. Exists so a test can compare the
+ /// two arms through the real substrate; in a build that is not a test it is the identity. Must never change `joined`
+@@ -4309,8 +4313,10 @@ pub(crate) fn tectonic_substrate(
+             // before (`remap_land_heights_on`). Read on the ground alone, the levelling flattened the upland hollows
+             // the belt rims (71077345 at 800 km, 2 048 cells: 701 lake cells against 3 823 unlevelled).
+             let joined = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
+-            level_land(p, &mut ground, sea, None, false, substrate_basin_ref(Some(&joined)), gw, gh, world);
++            cbx("ref0", &joined, sea); cbx("g0", &ground, sea); // CBX-TEMP
++            if std::env::var_os("CBX_NOLEVEL").is_none() { level_land(p, &mut ground, sea, None, false, substrate_basin_ref(Some(&joined)), gw, gh, world); } // CBX-TEMP
+             let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
++            cbx("g1", &ground, sea); cbx("s3", &s3, sea); // CBX-TEMP
+             // CB-6 (study section 11.10, round 4; Rulings KS, KX and KZ): stage 5 over stage 3, in metres on the join's
+             // own scale (`per_m` is `join_envelope`'s): stage 3's own basins filled, then with `tect.belt_folds` the
+             // whalebacks and their synclines filled. `belt_frame` is `Some` wherever a belt was drawn (`stamps` is).
+@@ -4337,6 +4343,7 @@ pub(crate) fn tectonic_substrate(
+             };
+             let mut structure = cartalith_terrain::belt::structure::build_structure(&inputs(p.tect.belt_folds));
+             let field = std::mem::take(&mut structure.field);
++            cbx("s5", &field, sea); // CBX-TEMP
+             // CB-8 (study section 11.10, "CB-8's build specification, rock-free", row D5): what each cell's envelope and
+             // stage 3's fill raised, which the erosion lifts back while the folds and the thrust sheets stand from the
+             // start. Its `bare` is stage 5 with the folds left out (CB-6's own switch-off arm: stage 3 filled; the
+@@ -4855,6 +4862,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
+         }
+     }
+     drop(oro);
++    cbx("cb8", &field, f64::NAN); // CBX-TEMP
+     // Stage 3's record served the relief stage (CB-8) and the sea solve's choice; nothing below reads it.
+     drop(belt_env);
+     // Was computed between heterogeneity and orogeny, inside what is now the
+@@ -5364,6 +5372,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
+     let mut river_mask = None;
+     let mut river_floor = None;
+ 
++    cbx("volc", &field, sea_level); // CBX-TEMP
+     if p.carve_rivers {
+         // ---- carveRiverValleys (reference HTML lines 8761-8789) ----
+         // Erosion (stage 5): the light physical erosion pass below is this
+@@ -5399,6 +5408,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
+         // boundaries; `StreakSpikeParams`): it removes exactly these two calls.
+         if !constructed && !p.streak.skip_light_pass {
+             rock.stream_power(&mut geology, &mut field, &stress.stress_field, &resistance_field, &rainfall, gw, gh, &stream_params);
++            cbx("light", &field, sea_level); // CBX-TEMP
+             rock.rebound(&mut geology, &mut field, &pre, gw, gh, p.tect.blur_r, world);
+         }
+         // GF-3 (§4.3): the threshold hillslope, in §3.1's order -- after
+@@ -5429,6 +5439,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
+         // that runs glacial (the app's own parameters do); none ships.
+         if rock.on && p.passes.glacial {
+             rock.glacial(&mut geology, &mut resistance_field, &mut field, &temperature, gw, gh, sea_level, world, p);
++            cbx("glac", &field, sea_level); // CBX-TEMP
+         }
+         // GF-4 (`GEOLOGY_FIRST_SCOPE.md` §3.2 item 2, §4.5): the coastal pass
+         // runs here, ahead of the trace, whenever it is on, so the channel
+@@ -5676,6 +5687,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
+     // block, `ErosionPassParams`' doc). Entirely skipped
+     // when every toggle is off -- which is the default, so a default world is
+     // bit-identical to one generated before this block existed.
++    cbx("carve", &field, sea_level); // CBX-TEMP
+     if p.passes.any() {
+         let q = &p.passes;
+         if q.velocity {
+@@ -5899,6 +5911,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
+     // `orogen_belt` is `None`. Under CB-0 (`tect.belt_causal`) the mask also
+     // takes every belt zone cell ([`late_breach_cells`]); and, with a causal belt drawn (CB-4), a cell more than the notch cap
+     // under the sea is left out of the mask whatever put it in (an enclosed forearc sea is a sea, not a hollow to fill).
++    cbx("prebreach", &field, sea_level); // CBX-TEMP
+     if let Some(belt) = orogen_belt {
+         use cartalith_terrain::edifice_pits::{flank_mask_from_volcanic_field, FLANK_CALDERA, FLANK_FLANK, FLANK_NONE};
+         let flank = flank_mask_from_volcanic_field(&volcanic_field, gw, gh);
+@@ -5956,7 +5969,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
+                 }
+             })
+             .collect();
++        { let mf: Vec<f32> = mask.iter().map(|&m| m as f32).collect(); cbx("mask", &mf, sea_level); let bf: Vec<f32> = belt.iter().map(|&m| m as f32).collect(); cbx("beltmask", &bf, sea_level); } // CBX-TEMP
+         cartalith_terrain::orogen::breach_belt_pits(gw, gh, &mut field, &mask, sea_level, max_depth);
++        cbx("breach", &field, sea_level); // CBX-TEMP
+     }
+     // Ruling DJ item 3: the supervolcano stamped above becomes its hotspot
+     // parent's row (an old quiet caldera), before the late kinds read the
+diff --git a/cartalith-native/crates/cartalith-godot/src/peak_refit_harness.rs b/cartalith-native/crates/cartalith-godot/src/peak_refit_harness.rs
+index 2303090e..102ef317 100644
+--- a/cartalith-native/crates/cartalith-godot/src/peak_refit_harness.rs
++++ b/cartalith-native/crates/cartalith-godot/src/peak_refit_harness.rs
+@@ -1080,3 +1080,259 @@ fn write_cbx_frame(dir: &str, name: &str, ws: &cartalith_engine::WorldState, wb:
+     enc.set_depth(png::BitDepth::Eight);
+     enc.write_header().unwrap().write_image_data(&px).unwrap();
+ }
++
++// CBX-TEMP: Ruling LA (an) Part B, the lost lakes traced stage by stage; never committed.
++#[test]
++#[ignore]
++fn cbx_lake_trace() {
++    use super::fh_r2_baseline::generate_world_tuned;
++    use cartalith_terrain::hypsometry::{spill_and_basin_weight, BasinGrid};
++    let gw: usize = std::env::var("CBX_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(2048);
++    let (seed, width) = (71_077_345, 800.0);
++    let arms: Vec<String> = std::env::var("CBX_ARMS").unwrap_or_else(|_| "off/earth/cb9;kq/earth/cb9".into()).split(';').map(str::to_string).collect();
++    unsafe { std::env::set_var("CBX_TRACE", "1") };
++    type Tr = Vec<(&'static str, Vec<f32>, f64)>;
++    let mut runs: Vec<(Tr, Vec<u8>, Vec<f32>, f64, usize, cartalith_engine::WorldParams, Vec<f32>)> = Vec::new();
++    for spec in &arms {
++        let (arm, hook) = spec.split_once('+').unwrap_or((spec, ""));
++        unsafe { std::env::remove_var("CBX_NOLEVEL") };
++        if hook == "NOLEVEL" { unsafe { std::env::set_var("CBX_NOLEVEL", "1") }; }
++        cartalith_engine::CBX_TRACE.lock().unwrap().clear();
++        let (ws, civ, gh, p) = generate_world_tuned(seed, width, 6, gw, &|p| ki_arm(p, arm));
++        let mut tr: Tr = std::mem::take(&mut *cartalith_engine::CBX_TRACE.lock().unwrap());
++        tr.push(("final", ws.field.to_vec(), ws.sea_level));
++        runs.push((tr, civ.water_bodies.to_vec(), ws.temperature.to_vec(), ws.sea_level, gh, p, ws.rainfall.to_vec()));
++    }
++    unsafe { std::env::remove_var("CBX_NOLEVEL") };
++    let gh = runs[0].4;
++    let n = gw * gh;
++    let world = runs[0].5.world;
++    let g = BasinGrid { gw, gh, wrap: world };
++    let peak = runs[0].5.peak_m;
++    let (wb0, wb1) = (&runs[0].1, &runs[1].1);
++    let lost: Vec<usize> = (0..n).filter(|&i| wb0[i] == 2 && wb1[i] == 0).collect();
++    let kept: Vec<usize> = (0..n).filter(|&i| wb0[i] == 2 && wb1[i] == 2).collect();
++    let new: Vec<usize> = (0..n).filter(|&i| wb0[i] != 2 && wb1[i] == 2).collect();
++    println!("CBT lost {} kept {} new {} (first arm lake {})", lost.len(), kept.len(), new.len(), (0..n).filter(|&i| wb0[i] == 2).count());
++    // Per stage, per arm: the share of each set pooled deeper than LAKE_DEPTH, its mean depth and height in metres.
++    let mut fills: Vec<Vec<(&'static str, Vec<f32>, Vec<f32>, f64)>> = Vec::new();
++    for (tr, _, _, sea_f, _, _, _) in &runs {
++        let mut v = Vec::new();
++        for (tag, f, s) in tr {
++            let sea = if s.is_nan() { *sea_f } else { *s };
++            let (fill, _) = spill_and_basin_weight(f, sea, &[], g);
++            v.push((*tag, f.clone(), fill, sea));
++        }
++        fills.push(v);
++    }
++    for (name, set) in [("lost", &lost), ("kept", &kept), ("new", &new)] {
++        for (a, v) in fills.iter().enumerate() {
++            let row: Vec<String> = v
++                .iter()
++                .map(|(tag, f, fill, sea)| {
++                    let mpu = peak / (1.0 - sea);
++                    let k = set.len().max(1) as f64;
++                    let deep = set.iter().filter(|&&i| f64::from(f[i]) > *sea && f64::from(fill[i] - f[i]) > cartalith_civ::LAKE_DEPTH).count();
++                    let d = set.iter().map(|&i| f64::from(fill[i] - f[i])).sum::<f64>() / k * mpu;
++                    let h = set.iter().map(|&i| f64::from(f[i]) - sea).sum::<f64>() / k * mpu;
++                    format!("{tag} {:.0}%/{d:.0}m/{h:.0}m", 100.0 * deep as f64 / k)
++                })
++                .collect();
++            println!("CBT {name} arm {}: {}", arms[a], row.join(" | "));
++        }
++    }
++    // The ref0 basins (kq arm, unlevelled joined surface): which hold the lost cells, and their depth before/after.
++    let a = runs.len() - 1;
++    let get = |tag: &str| fills[a].iter().find(|x| x.0 == tag).expect(tag);
++    let (_, r0, r0f, s0) = get("ref0");
++    let (_, s3, s3f, _) = get("s3");
++    let mpu0 = peak / (1.0 - s0);
++    let pooled = |i: usize| f64::from(r0[i]) > *s0 && r0f[i] > r0[i];
++    let mut lab = vec![u32::MAX; n];
++    let mut basins: Vec<Vec<usize>> = Vec::new();
++    for s in 0..n {
++        if lab[s] != u32::MAX || !pooled(s) { continue; }
++        let id = basins.len() as u32;
++        let mut st = vec![s];
++        lab[s] = id;
++        let mut cells = Vec::new();
++        while let Some(i) = st.pop() {
++            cells.push(i);
++            let (x, y) = (i % gw, i / gw);
++            let nb = [if x > 0 { Some(i - 1) } else if world { Some(i + gw - 1) } else { None }, if x + 1 < gw { Some(i + 1) } else if world { Some(i + 1 - gw) } else { None }, (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)];
++            for j in nb.into_iter().flatten() {
++                if lab[j] == u32::MAX && pooled(j) { lab[j] = id; st.push(j); }
++            }
++        }
++        basins.push(cells);
++    }
++    let in_ref = lost.iter().filter(|&&i| lab[i] != u32::MAX).count();
++    let in_ref_deep = lost.iter().filter(|&&i| lab[i] != u32::MAX && f64::from(r0f[i] - r0[i]) > cartalith_civ::LAKE_DEPTH).count();
++    println!("CBT lost cells in a ref0 basin: {in_ref} (deeper than LAKE_DEPTH {in_ref_deep}); ref0 basins {}", basins.len());
++    let mut by: std::collections::BTreeMap<u32, usize> = Default::default();
++    for &i in &lost { if lab[i] != u32::MAX { *by.entry(lab[i]).or_default() += 1; } }
++    let mut top: Vec<(u32, usize)> = by.into_iter().collect();
++    top.sort_by_key(|&(_, c)| std::cmp::Reverse(c));
++    let (t0, rain0, t1, rain1) = (&runs[0].2, &runs[0].6, &runs[a].2, &runs[a].6);
++    for &(id, c) in top.iter().take(12) {
++        let cells = &basins[id as usize];
++        let maxd = |f: &[f32], fl: &[f32]| cells.iter().map(|&i| f64::from(fl[i] - f[i])).fold(0.0, f64::max) * mpu0;
++        let k = cells.len() as f64;
++        let mean = |v: &[f32]| cells.iter().map(|&i| f64::from(v[i])).sum::<f64>() / k;
++        let lk = |wb: &[u8]| cells.iter().filter(|&&i| wb[i] == 2).count();
++        let hfin = |f: &[f32], s: f64| cells.iter().map(|&i| f64::from(f[i]) - s).sum::<f64>() / k * (peak / (1.0 - s));
++        let (_, f0, _, sf0) = fills[0].iter().find(|x| x.0 == "final").unwrap();
++        let (_, f1, _, sf1) = fills[a].iter().find(|x| x.0 == "final").unwrap();
++        let rim = cells.iter().map(|&i| f64::from(r0f[i]) - s0).fold(0.0, f64::max) * mpu0;
++        println!(
++            "CBT basin {id}: {} cells, lost {c}, lake off {} kq {} | ref0 max depth {:.0} m sill {rim:.0} m -> s3 max depth {:.0} m | final h off {:.0} kq {:.0} m | T off {:.1} kq {:.1} | rain off {:.2} kq {:.2}",
++            cells.len(), lk(wb0), lk(wb1), maxd(r0, r0f), maxd(s3, s3f), hfin(f0, *sf0), hfin(f1, *sf1), mean(t0), mean(t1), mean(rain0), mean(rain1)
++        );
++    }
++    // Final: lost cells pooled deep in the kq arm's own final field (the classifier's balance then dried them).
++    let (_, ff, ffl, fs) = fills[a].iter().find(|x| x.0 == "final").unwrap();
++    let pooled_fin = lost.iter().filter(|&&i| f64::from(ff[i]) > *fs && f64::from(ffl[i] - ff[i]) > cartalith_civ::LAKE_DEPTH).count();
++    let k = lost.len().max(1) as f64;
++    println!(
++        "CBT lost: pooled deep on kq final {pooled_fin}; mean T off {:.2} kq {:.2}; mean rain off {:.3} kq {:.3}",
++        lost.iter().map(|&i| f64::from(t0[i])).sum::<f64>() / k,
++        lost.iter().map(|&i| f64::from(t1[i])).sum::<f64>() / k,
++        lost.iter().map(|&i| f64::from(rain0[i])).sum::<f64>() / k,
++        lost.iter().map(|&i| f64::from(rain1[i])).sum::<f64>() / k
++    );
++}
++
++// CBX-TEMP: the breach mask on the lost cells, per arm.
++#[test]
++#[ignore]
++fn cbx_lake_mask() {
++    use super::fh_r2_baseline::generate_world_tuned;
++    let gw: usize = std::env::var("CBX_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(2048);
++    unsafe { std::env::set_var("CBX_TRACE", "1") };
++    let mut out = Vec::new();
++    for arm in ["off/earth/cb9", "kq/earth/cb9"] {
++        cartalith_engine::CBX_TRACE.lock().unwrap().clear();
++        let (ws, civ, gh, p) = generate_world_tuned(71_077_345, 800.0, 6, gw, &|p| ki_arm(p, arm));
++        let tr = std::mem::take(&mut *cartalith_engine::CBX_TRACE.lock().unwrap());
++        out.push((tr, civ.water_bodies.to_vec(), ws.sea_level, gh, p.peak_m));
++    }
++    let n = gw * out[0].3;
++    let lost: Vec<usize> = (0..n).filter(|&i| out[0].1[i] == 2 && out[1].1[i] == 0).collect();
++    let kept: Vec<usize> = (0..n).filter(|&i| out[0].1[i] == 2 && out[1].1[i] == 2).collect();
++    for (a, (tr, _, sea, _, peak)) in out.iter().enumerate() {
++        let get = |t: &str| &tr.iter().find(|x| x.0 == t).expect(t).1;
++        let (mask, belt) = (get("mask"), get("beltmask"));
++        let c = |set: &[usize], f: &dyn Fn(usize) -> bool| set.iter().filter(|&&i| f(i)).count();
++        println!(
++            "CBM arm {a}: sea {sea:.5} peak {peak:.0} LAKE_DEPTH {:.1} m | lost {}: mask flank {} belt-or-zone {} | kept {}: mask flank {} belt-or-zone {} | mask cells {}",
++            cartalith_civ::LAKE_DEPTH * peak / (1.0 - sea),
++            lost.len(), c(&lost, &|i| mask[i] == 1.0), c(&lost, &|i| belt[i] != 0.0),
++            kept.len(), c(&kept, &|i| mask[i] == 1.0), c(&kept, &|i| belt[i] != 0.0),
++            mask.iter().filter(|&&m| m == 1.0).count()
++        );
++    }
++}
++
++// CBX-TEMP: whole-map pooled-deep land per stage, and at the breach whether each set's overflow point is in the mask.
++#[test]
++#[ignore]
++fn cbx_lake_total() {
++    use super::fh_r2_baseline::generate_world_tuned;
++    let gw: usize = std::env::var("CBX_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(2048);
++    let seed: i32 = std::env::var("CBX_SEED").ok().and_then(|v| v.parse().ok()).unwrap_or(71_077_345);
++    let km: f64 = std::env::var("CBX_KM").ok().and_then(|v| v.parse().ok()).unwrap_or(800.0);
++    unsafe { std::env::set_var("CBX_TRACE", "1") };
++    let mut out = Vec::new();
++    for arm in ["off/earth/cb9", "kq/earth/cb9"] {
++        cartalith_engine::CBX_TRACE.lock().unwrap().clear();
++        let (ws, civ, gh, _p) = generate_world_tuned(seed, km, 6, gw, &|p| ki_arm(p, arm));
++        let mut tr = std::mem::take(&mut *cartalith_engine::CBX_TRACE.lock().unwrap());
++        tr.push(("final", ws.field.to_vec(), ws.sea_level));
++        out.push((tr, civ.water_bodies.to_vec(), ws.sea_level, gh));
++    }
++    let gh = out[0].3;
++    let n = gw * gh;
++    // Priority-Flood (4-connected, seeded at the sea and the map edges, as the lake classifier) with each cell's overflow point.
++    let flood = |f: &[f32], sea: f64| -> (Vec<f32>, Vec<usize>) {
++        use std::cmp::Reverse;
++        let mut fill = f.to_vec();
++        let mut pour: Vec<usize> = (0..n).collect();
++        let mut done = vec![false; n];
++        let mut heap = std::collections::BinaryHeap::new();
++        let key = |h: f32| { let b = h.to_bits() as i32; (b ^ ((((b >> 31) as u32) >> 1) as i32)) as i64 };
++        for i in 0..n {
++            let (x, y) = (i % gw, i / gw);
++            if f64::from(f[i]) <= sea || x == 0 || y == 0 || x + 1 == gw || y + 1 == gh { done[i] = true; heap.push(Reverse((key(f[i]), i))); }
++        }
++        while let Some(Reverse((_, i))) = heap.pop() {
++            let (x, y) = (i % gw, i / gw);
++            for j in [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)].into_iter().flatten() {
++                if done[j] { continue; }
++                done[j] = true;
++                if fill[i] > fill[j] { pour[j] = pour[i]; fill[j] = fill[i]; }
++                heap.push(Reverse((key(fill[j]), j)));
++            }
++        }
++        (fill, pour)
++    };
++    let lost: Vec<usize> = (0..n).filter(|&i| out[0].1[i] == 2 && out[1].1[i] == 0).collect();
++    let new: Vec<usize> = (0..n).filter(|&i| out[0].1[i] != 2 && out[1].1[i] == 2).collect();
++    for (a, (tr, wb, sea_f, _)) in out.iter().enumerate() {
++        let mut row = Vec::new();
++        for (tag, f, s) in tr.iter().filter(|x| x.0 != "mask" && x.0 != "beltmask" && x.0 != "g0" && x.0 != "g1") {
++            let sea = if s.is_nan() { *sea_f } else { *s };
++            let (fill, _) = flood(f, sea);
++            let deep = (0..n).filter(|&i| f64::from(f[i]) > sea && f64::from(fill[i] - f[i]) > cartalith_civ::LAKE_DEPTH).count();
++            row.push(format!("{tag} {deep}"));
++        }
++        println!("CBS seed {seed} km {km} arm {a}: lake-deep land cells {} | classified lake {}", row.join(" | "), wb.iter().filter(|&&v| v == 2).count());
++        let get = |t: &str| tr.iter().find(|x| x.0 == t).map(|x| (&x.1, x.2));
++        if let (Some((mask, _)), Some((pre, s))) = (get("mask"), get("prebreach")) {
++            let (fill, pour) = flood(pre, s);
++            for (name, set) in [("lost", &lost), ("new", &new)] {
++                let deep: Vec<usize> = set.iter().copied().filter(|&i| f64::from(fill[i] - pre[i]) > cartalith_civ::LAKE_DEPTH).collect();
++                let pin = deep.iter().filter(|&&i| mask[pour[i]] == 1.0).count();
++                println!("CBS arm {a} {name}: {} deep at the breach, overflow point in the breach mask {pin}, outside {}", deep.len(), deep.len() - pin);
++            }
++        }
++    }
++}
++
++// CBX-TEMP: the classification before the lake balance, per arm (rain gate), against the shipped one.
++#[test]
++#[ignore]
++fn cbx_lake_balance_share() {
++    use super::fh_r2_baseline::generate_world_tuned;
++    let gw: usize = 2048;
++    for arm in ["off/earth/cb9", "kq/earth/cb9"] {
++        let (ws, civ, gh, p) = generate_world_tuned(71_077_345, 800.0, 6, gw, &|p| ki_arm(p, arm));
++        let wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, ws.sea_level, p.world, Some(&ws.rainfall));
++        let c = |v: &[u8], below: bool| (0..gw * gh).filter(|&i| v[i] == 2 && (f64::from(ws.field[i]) <= ws.sea_level) == below).count();
++        println!(
++            "CBB {arm}: before the balance lake above sea {} below sea {} | shipped above {} below {} | lakes {} -> {}",
++            c(&wb.classification, false), c(&wb.classification, true), c(&civ.water_bodies, false), c(&civ.water_bodies, true),
++            lake_components(&wb.classification, gw, gh, p.world), lake_components(&civ.water_bodies, gw, gh, p.world)
++        );
++    }
++}
++
++// CBX-TEMP: the lake balance with the other arm's temperature (field and flow kept), per arm.
++#[test]
++#[ignore]
++fn cbx_lake_balance_swap() {
++    use super::fh_r2_baseline::generate_world_tuned;
++    let gw: usize = 2048;
++    let mut w = Vec::new();
++    for arm in ["off/earth/cb9", "kq/earth/cb9"] {
++        let (ws, _civ, gh, p) = generate_world_tuned(71_077_345, 800.0, 6, gw, &|p| ki_arm(p, arm));
++        w.push((ws, gh, p));
++    }
++    for a in 0..2 {
++        for t in 0..2 {
++            let (ws, gh, p) = &w[a];
++            let temp = &w[t].0.temperature;
++            let wb = crate::render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, *gh, ws.sea_level, p.world, None, None, crate::render::LakeBalanceInputs::when(p.lake_balance, p.lake_inflow_fill, Some(&ws.flow_discharge), temp));
++            println!("CBW field/flow arm {a} temperature arm {t}: lake cells {} lakes {}", wb.classification.iter().filter(|&&v| v == 2).count(), lake_components(&wb.classification, gw, *gh, p.world));
++        }
++    }
++}
