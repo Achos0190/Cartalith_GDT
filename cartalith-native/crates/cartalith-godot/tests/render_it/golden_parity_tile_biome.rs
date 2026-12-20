@@ -89,21 +89,38 @@ fn compare(got: &[u8], want: &[u8]) -> (i32, f64, usize) {
     (worst, sum / got.len() as f64, over)
 }
 
-/// [`compare`] over the pixels of a `w x h` RGB raster at least one cell from
-/// its edge. **Why the ring is left out (Ruling LA (a), 2026-12-20):** until
-/// then the plate frame was baked over the map's outermost cells (at least 10)
-/// on both the screen and the tile, so every comparison in this file ran on
-/// paper there -- on the 10 x 10 fixture, on paper everywhere. With the frame
-/// outside the map, the edge ring shows the tile and the screen disagree on the
-/// map's first row and column by up to 10 levels (11 bytes on the fixture; 2
-/// levels on the 256-cell world), a divergence that predates the ruling and is
-/// filed in `OUTSTANDING_WORK.md`. The interior is what these checks have
-/// always been about.
-fn compare_inner(got: &[u8], want: &[u8], w: usize, h: usize) -> (i32, f64, usize) {
-    let keep = |v: &[u8]| -> Vec<u8> {
-        (1..h - 1).flat_map(|y| v[(y * w + 1) * 3..(y * w + w - 1) * 3].iter().copied()).collect()
-    };
-    compare(&keep(got), &keep(want))
+/// The whole-map tile at one pixel per cell, rendered **the way the app renders
+/// every deep-zoom tile**: with the halo [`render::tile_halo_px`] asks for, and
+/// that halo filled past the map's edge by clamping to the edge cell -- which
+/// is what `cartalith_terrain::amplify::samp` (the halo's source in
+/// `pyramid_tile_padded`) does at an integer coordinate off the map. Returns
+/// the RGB core.
+///
+/// **Why not [`render::render_biome_tile_rgba`] (`pad == 0`), as these tests
+/// used to (2026-12-20):** that entry is the reference's unhaloed
+/// `renderBiomeTileRGBA`, kept for the JS goldens; the app never calls it for
+/// a deep-zoom tile (`lod_bridge::synthesize_tile_rgba` passes `tile_halo_px`).
+/// Without a halo the tile's stencils extrapolate at the tile edge
+/// (`tile_render::edge_l`) where the screen's `slope_at` clamps, so the map's
+/// outermost cell ring differed by up to 10 levels on the 10 x 10 fixture --
+/// a difference of the unhaloed entry only, which the plate frame hid until
+/// Ruling LA (a) and which a ring exclusion then masked. With the app's halo
+/// the whole raster agrees, ring included.
+fn whole_map_tile(ctx: &RenderCtx, field: &[f32], gw: usize, gh: usize, tf: &TileFields) -> Vec<u8> {
+    let bounds = TileBounds { x: 0.0, y: 0.0, w: (gw - 1) as f64, h: (gh - 1) as f64 };
+    let pad = render::tile_halo_px(ctx, gw, gh, bounds);
+    let (pw, ph) = (gw + 2 * pad, gh + 2 * pad);
+    let mut padded = vec![0f32; pw * ph];
+    for y in 0..ph {
+        let sy = (y as i64 - pad as i64).clamp(0, gh as i64 - 1) as usize;
+        for x in 0..pw {
+            let sx = (x as i64 - pad as i64).clamp(0, gw as i64 - 1) as usize;
+            padded[y * pw + x] = field[sy * gw + sx];
+        }
+    }
+    let tile = render::render_biome_tile_rgba_padded(ctx, &padded, gw, gh, pad, bounds, tf);
+    assert_eq!(tile.len(), gw * gh * 4, "the tile came back empty or mis-sized");
+    tile.chunks(4).flat_map(|px| px[..3].iter().copied()).collect()
 }
 
 // ===========================================================================
@@ -301,14 +318,8 @@ fn screen_identity_at_one_pixel_per_cell_with_the_shading_held_equal() {
     let ctx = ctx_for(a.clone()).with_map_scale(fx::MAP_WIDTH_KM);
     let screen = screen_finished(&ctx, &a);
     let tf = TileFields::new(&ctx, Some(&screen_rgb(&ctx))).without_lakes();
-    let tile = render::render_biome_tile_rgba(&ctx, &fx::FIELD, fx::GW, fx::GH, TileBounds { x: 0.0, y: 0.0, w: (fx::GW - 1) as f64, h: (fx::GH - 1) as f64 }, &tf);
-    assert_eq!(tile.len(), fx::GW * fx::GH * 4, "the tile came back empty or mis-sized");
-
-    let mut rgb = Vec::with_capacity(fx::GW * fx::GH * 3);
-    for px in tile.chunks(4) {
-        rgb.extend_from_slice(&px[..3]);
-    }
-    let (worst, mean, over) = compare_inner(&rgb, &screen, fx::GW, fx::GH);
+    let rgb = whole_map_tile(&ctx, &fx::FIELD, fx::GW, fx::GH, &tf);
+    let (worst, mean, over) = compare(&rgb, &screen);
     println!("screen identity (exag 0): worst {worst}, mean {mean:.6}, bytes over 1 level: {over}");
     assert_eq!(over, 0, "{over} bytes differ from the screen by more than the quantization level (worst {worst})");
     assert!(worst <= 1, "worst delta {worst} is more than one quantization level");
@@ -366,7 +377,6 @@ fn screen_residual_at_lod_entry_is_the_meso_asymmetry_and_is_measured() {
     // Grid and tile edge in cells/pixels: 256 is a real LOD tile size and gives `ms = 4` (see above).
     const N: usize = 256;
     let (field, temp, rain) = synthetic_world(N);
-    let whole = TileBounds { x: 0.0, y: 0.0, w: (N - 1) as f64, h: (N - 1) as f64 };
 
     let measure = |a: TerrainAppearance| -> (i32, f64) {
         let ctx = RenderCtx::with_appearance(&field, &temp, &rain, None, N, N, fx::SEA_LEVEL, false, fx::LAT_N, fx::LAT_S, a.clone());
@@ -385,13 +395,8 @@ fn screen_residual_at_lod_entry_is_the_meso_asymmetry_and_is_measured() {
         let influence = render::build_grade_influence(&ctx, N, N);
         render::finish_raster(&a, &mut finished, N, N, false, &influence, render::ColorSpace::Srgb);
         let tf = TileFields::new(&ctx, Some(&base)).without_lakes();
-        let tile = render::render_biome_tile_rgba(&ctx, &field, N, N, whole, &tf);
-        assert_eq!(tile.len(), N * N * 4, "the tile came back empty or mis-sized");
-        let mut rgb = Vec::with_capacity(N * N * 3);
-        for px in tile.chunks(4) {
-            rgb.extend_from_slice(&px[..3]);
-        }
-        let (worst, mean, _) = compare_inner(&rgb, &finished, N, N);
+        let rgb = whole_map_tile(&ctx, &field, N, N, &tf);
+        let (worst, mean, _) = compare(&rgb, &finished);
         (worst, mean)
     };
 
@@ -601,24 +606,29 @@ fn the_lake_branch_draws_a_lake_and_follows_the_terrain() {
 /// coloriser's. A tile-local sea blur, a tile-local AO, a clamped border
 /// derivative or a tile-local local-contrast pass would each show up here.
 ///
-/// **Run without the crest and the three SDF bands since Ruling LA (a)
-/// (2026-12-20).** The fixture's tiles (world x 1..7, y 1.5..4.5 of a 10 x 10
-/// grid) lay wholly under the plate frame the map then baked over its outer 10
-/// cells, so this compared two tiles of paper; with the frame outside the map
-/// it compares terrain, and with those four terms on the seam is 15.99 against
-/// an interior spread of 4.37 (3.7x), off it 1.82 against 5.47. That latent
-/// seam is [`adjacent_tiles_agree_with_the_crest_and_sdf_bands_on`], ignored
-/// and filed in `OUTSTANDING_WORK.md`.
+/// **Rendered with the app's halo since 2026-12-20.** The tiles carry the
+/// halo [`render::tile_halo_px`] asks for, filled from the same world
+/// function, exactly as `lod_bridge::synthesize_tile_rgba` renders every
+/// deep-zoom tile. Before that this called the unhaloed reference entry
+/// (`pad == 0`), whose stencils extrapolate at the tile edge: with the crest
+/// and the three SDF bands on it measured a seam of 15.99 against an interior
+/// spread of 4.37, a seam the app never draws (Satellite's and Natural
+/// Vibrant's deep-zoom joins through the shipped path, seed 483920 at z 5 and
+/// z 7: 0.000; unhaloed, 6.8-18.3). The plate frame hid it until Ruling LA (a).
 #[test]
 fn adjacent_tiles_agree_on_their_shared_column() {
     seam_check(TerrainAppearance::ramp_off());
 }
 
-/// Protects (once fixed): the LOD seam check with the crest and the coast,
-/// river and biome SDF bands on, the look this test used before Ruling LA (a)
-/// showed it never measured them (see [`adjacent_tiles_agree_on_their_shared_column`]).
+/// Protects: the LOD seam check with the crest and the coast, river and biome
+/// SDF bands on (the look this test used before Ruling LA (a)). Measured
+/// 2026-12-20 with the app's halo: seam 2.75 against an interior spread of
+/// 4.41 (bar 8.83). The crest's share is 0 once the halo covers its stencil
+/// (Satellite's `crest_strength` 0.25 alone: 0.000); what remains is the coast
+/// band, whose distance transform is bounded by the tile and its 2-texel halo
+/// while the band reaches 14 cells (alone: 3.09 against 4.30). Turns red
+/// (15.99) when the halo goes back to 0.
 #[test]
-#[ignore = "latent LOD seam with crest + SDF bands on (15.99 vs 2x 4.37), unmasked by Ruling LA (a); filed in OUTSTANDING_WORK.md"]
 fn adjacent_tiles_agree_with_the_crest_and_sdf_bands_on() {
     seam_check(TerrainAppearance { crest_strength: 0.35, sdf_coast: 0.6, sdf_rivers: 0.5, sdf_biomes: 0.4, ..TerrainAppearance::ramp_off() });
 }
@@ -637,17 +647,20 @@ fn seam_check(a: TerrainAppearance) {
     let left_b = TileBounds { x: 1.0, y: 1.5, w: 3.0, h: 3.0 };
     let right_b = TileBounds { x: 4.0, y: 1.5, w: 3.0, h: 3.0 };
 
+    // The app's halo for these tiles (both have the same size and scale).
+    let pad = render::tile_halo_px(&ctx, TW, TH, left_b);
+    let (pw, ph) = (TW + 2 * pad, TH + 2 * pad);
     let build = |b: TileBounds| -> Vec<f32> {
         let cx = b.w / (TW - 1) as f64;
         let cy = b.h / (TH - 1) as f64;
-        let mut t = vec![0f32; TW * TH];
-        for y in 0..TH {
-            let wy = b.y + y as f64 * cy;
-            for x in 0..TW {
-                let wx = b.x + x as f64 * cx;
+        let mut t = vec![0f32; pw * ph];
+        for y in 0..ph {
+            let wy = b.y + (y as f64 - pad as f64) * cy;
+            for x in 0..pw {
+                let wx = b.x + (x as f64 - pad as f64) * cx;
                 // A smooth function of WORLD coordinates, so the shared column
                 // is identical in both tiles by construction.
-                t[y * TW + x] = (0.42 + 0.34 * (wx * 0.9).sin() * (wy * 0.7).cos() + 0.06 * (wx * 4.0 + wy * 3.0).sin()) as f32;
+                t[y * pw + x] = (0.42 + 0.34 * (wx * 0.9).sin() * (wy * 0.7).cos() + 0.06 * (wx * 4.0 + wy * 3.0).sin()) as f32;
             }
         }
         t
@@ -655,11 +668,11 @@ fn seam_check(a: TerrainAppearance) {
     let lt = build(left_b);
     let rt = build(right_b);
     for y in 0..TH {
-        assert_eq!(lt[y * TW + (TW - 1)], rt[y * TW], "the fixture's own shared column is not identical at row {y}");
+        assert_eq!(lt[(y + pad) * pw + pad + TW - 1], rt[(y + pad) * pw + pad], "the fixture's own shared column is not identical at row {y}");
     }
 
-    let lr = render::render_biome_tile_rgba(&ctx, &lt, TW, TH, left_b, &tf);
-    let rr = render::render_biome_tile_rgba(&ctx, &rt, TW, TH, right_b, &tf);
+    let lr = render::render_biome_tile_rgba_padded(&ctx, &lt, TW, TH, pad, left_b, &tf);
+    let rr = render::render_biome_tile_rgba_padded(&ctx, &rt, TW, TH, pad, right_b, &tf);
     assert_eq!(lr.len(), TW * TH * 4);
     assert_eq!(rr.len(), TW * TH * 4);
 

@@ -468,3 +468,14 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **Edge-name slide follow-up (4) and the `_fanring` M 20 row.** Fixed in the probes only (STATUS "Stale probes fixed"). The text as it stood:
   **(4) stale probes, pre-existing:** `_declutter` B1 (`VIEW_MAX` from fewer landmarks) and X6 (compares `_landmark_pin_r` with `_landmark_radius` after the 2026-12-08 pin law), `_labelroles` 6 (dashed rows replaced by LM-3's Case control). Small, Sonnet.
   **`_fanring` M 20 red on the verifier's tree for the old and the new probe alike** (left from the row "Found by the probe finger-pair fix"; its items 1 to 4 are done 2026-12-20, STATUS "Raw line breaks in string literals"; not caused by that commit, not yet isolated). Small, Sonnet.
+
+## 2026-12-20 (Deep-zoom tile joins and the map's edge ring)
+
+- **Both rows were the tests, not the app.** `golden_parity_tile_biome.rs` rendered its tiles through the unhaloed reference
+  entry `render_biome_tile_rgba` (`pad == 0`), whose stencils extrapolate at the tile edge; the app renders every deep-zoom
+  tile with `tile_halo_px`'s halo (`lod_bridge::synthesize_tile_rgba`). With the app's halo the seam test reads 2.75 against
+  a bar of 8.83 and the edge ring agrees (worst 1 level, 0 bytes over); Satellite and Natural Vibrant through the shipped
+  path, seed 483920 at z 5 and z 7, seam 0.000. The test is un-ignored and the ring exclusion dropped. STATUS "Deep-zoom
+  tile joins: the tests now render the app's halo". The text as it stood:
+  - **Satellite at deep-zoom tile joins** (the last of the verifier's 2026-12-20 plate frame follow-ups; items 1, 3, 4, 5 done, STATUS "Plate frame follow-ups"): the tile seam test `adjacent_tiles_agree_with_the_crest_and_sdf_bands_on` (ignored) fails with **Satellite's shipped `crest_strength` 0.25 alone** (seam 11.93 vs 5.32): Satellite probably shows a seam at deep-zoom tile joins today, pre-existing; check in the app and fix.
+  - **Deep-zoom tiles at the map's edge and the crest/SDF seam, unmasked by Ruling LA (a)** (found 2026-12-20 by the LA (a) lane; `tests/render_it/golden_parity_tile_biome.rs`). The old plate frame painted paper over the map's outer cells in both the screen raster and the tiles, which hid two tile differences the tests now see: (a) the tile and the screen raster disagree on the map's outermost cell ring (on the 10 x 10 fixture 11 bytes by up to 10 levels; on the 256 fixture up to 2 levels), so `compare_inner` now excludes that ring; (b) adjacent tiles disagree on their shared column when the crest and SDF bands are on (15.99 against a bar of 2 x 4.37; with the `ramp_off` look 1.82 against 5.47), test `adjacent_tiles_agree_with_the_crest_and_sdf_bands_on`, `#[ignore]`d. Read the tile's edge clamp for (a) and the crest and SDF band terms' tile apron for (b) before choosing a fix. Small, Opus.

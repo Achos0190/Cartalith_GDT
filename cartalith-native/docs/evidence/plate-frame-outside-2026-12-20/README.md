@@ -47,6 +47,8 @@ larger stream towns on seed 483920 at 384 cells; `docs/evidence/rr-t2-stream-tow
   frame covered its fixtures (a 10 x 10 grid wholly under a 10-cell frame). Now the tile and screen differ on the map's
   outermost ring (`compare_inner` excludes it), and adjacent tiles disagree on their shared column with the crest and
   SDF bands on (`adjacent_tiles_agree_with_the_crest_and_sdf_bands_on`, `#[ignore]`d; the `ramp_off` seam test passes).
+  *Later the same day:* both were the test's unhaloed entry, not the app; the test now renders with the app's halo, the
+  ring exclusion is gone and the seam test runs (STATUS "Deep-zoom tile joins: the tests now render the app's halo").
 
 ## What was run
 

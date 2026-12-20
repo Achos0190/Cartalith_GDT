@@ -1267,9 +1267,22 @@ border-0 column unmoved; world digests identical on three seeds. Unmasked tile-e
 - **Mutants** (scratch copy, exact literal, restored, each run alone): `mine.split("\n"), theirs.split("\n")` to the CR LF form turns `_cmp` desktop red ("the line background really is set on a changed line"); the two `set_block_signals` lines removed turns `_pc5note` desktop red, 2 checks ("pressing a row moves the year (tl_year = 300)", "the row the year falls in is lit"); `_spot_clear` returning true turns `_announdo` phone back to 4 red of 179.
 - **Not done.** The item 5 of the old row (`_fanring` M 20) stays in `OUTSTANDING_WORK.md`. The 48 probe-side literals.
 
+### Deep-zoom tile joins: the tests now render the app's halo (2026-12-20)
+
+Satellite shows no seam at deep-zoom tile joins, and the map's edge ring agrees between tile and screen: both open rows
+(item 2 of the plate frame follow-ups, and the LA (a) lane's edge-ring and crest/SDF finding) were the test rendering
+through the unhaloed reference entry (`render_biome_tile_rgba`, `pad == 0`), which the app never calls for a deep-zoom
+tile. `golden_parity_tile_biome.rs` now renders with `tile_halo_px`'s halo (filled past the map edge by clamping, as
+`amplify::samp` does): `adjacent_tiles_agree_with_the_crest_and_sdf_bands_on` un-ignored, 2.75 against a bar of 2 x 4.41
+(unhaloed 15.99); the screen identity compares the whole raster (worst 1, 0 bytes over; unhaloed 11 bytes, worst 10).
+Halo forced to 0 reds both and the LOD-entry control. Shipped path, seed 483920, z 5 and z 7, Satellite and Natural
+Vibrant: shared-column seam 0.000 (unhaloed 6.8-18.3), frames looked at. No render code changed. Left: the coast band
+alone keeps 3.09 against 4.30 at the 2-texel halo (under the bar; its distance transform cannot see a shore past the
+halo), noted at `tile_halo_px`.
+
 ### Plate frame follow-ups: the overlay clipped to the plate, the estimate framed (2026-12-20)
 
-Items 1, 3, 4 and 5 of the verifier's follow-ups to Ruling LA (a); item 2 (the Satellite tile seam) stays open. Labels and
+Items 1, 3, 4 and 5 of the verifier's follow-ups to Ruling LA (a); item 2 (the Satellite tile seam) closed by the entry above. Labels and
 pins no longer draw past the plate: `MapOverlay._draw` lays one scissor at the plate's outer edge
 (`_plate_clip_rect`, the margin fed by `ViewportHost._rebuild_plate_frame` through `set_plate_margin_cells`), so names may
 sit on the frame band but never leave the sheet; border 0 and export copies unclipped as before.

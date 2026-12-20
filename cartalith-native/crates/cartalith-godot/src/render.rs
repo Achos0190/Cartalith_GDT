@@ -14265,7 +14265,12 @@ pub fn render_biome_tile_rgba(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize,
 /// The per-tile SDFs (coast, river, biome boundary) also read the halo, but
 /// their range is many cells and is not what this is sized for; measured on
 /// `_lodsweep_probe.gd`'s pan they were not a seam contributor at the halo's
-/// absence (`OUTSTANDING_WORK.md`'s LOD-tile sawtooth row).
+/// absence (`OUTSTANDING_WORK.md`'s LOD-tile sawtooth row). On the
+/// seam fixture (`golden_parity_tile_biome.rs`, 2026-12-20) the coast band
+/// does leave a residual at this halo -- 3.09 against an interior column
+/// spread of 4.30, under the 2x bar -- because its distance transform cannot
+/// see a shore past the halo while the band reaches 14 cells; the crest and
+/// the river and biome bands leave none.
 pub fn tile_halo_px(ctx: &RenderCtx, w: usize, h: usize, bounds: TileBounds) -> usize {
     if w < 2 || h < 2 {
         return 0;
