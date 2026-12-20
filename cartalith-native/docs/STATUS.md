@@ -1224,6 +1224,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ### Straight-shore wall (2026-12-20)
 
+**Not in the code at present (2026-12-20, Ruling LA (g)):** the wall code was restored to its pre-wall state by `c2ee1561` after rounds 1-3 failed verification (round 3: a wall under a row of houses on 483920 #7); the text below describes the reverted rounds. Round 4 re-applies the whole change once it passes. `URBAN_RULES_VERSION` is 26.
+
+
 A shore wall with a waterfront street between it and the water now runs along the shore behind that street, instead of
 keeping the 22 m water raster's staircase (owner report 2026-12-19 on seed 483920 #3 at 384 x 288, *"That wall should be
 straight"*). Ruling IB's settle (`wallhug::settle_on_shore`, `774e2eb3`) was intact; that run fell through its last fallback,
