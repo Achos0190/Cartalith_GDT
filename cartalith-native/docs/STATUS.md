@@ -1244,6 +1244,16 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### Ruling LA (ao): high basins inside belts, measured, not built (2026-12-20)
+
+Evidence `cartalith-native/docs/evidence/cb6-belt-basins-2026-12-20/README.md`. Nothing is committed to the engine.
+- A CB-6 change that keeps stage 3's large, deep, non-foreland basins (`hooks.patch`) leaves 42 at 3 200 km at 75 lake
+  cells and takes 31337 from 1 799 to 1 335.
+- 42's 207 cells without `fill_own` are the foreland moat: keeping the moat gives 212.
+- The kept high basins are drained later by the integrated drainage and carve, CB-8, the late breach, stream power and
+  the glacial pass.
+- The owner's question is in `OUTSTANDING_WORK.md` (climate and heights row).
+
 ### CB-9's lakes: the levelling keeps the belt's basins (Ruling LA (an), 2026-12-20)
 
 Evidence `cartalith-native/docs/evidence/cb9-belt-effects-2026-12-20/README.md` (harness `measure_cb9_belt_effects`).

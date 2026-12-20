@@ -1,0 +1,140 @@
+# base 9e8e37ca, kq/earth/cb9, 384 cells. Arms as in README section 4.
+## before (unchanged build)
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.05% median_m 594 | frozen_land 16.11 | >=3000: 18.78% of land, frozen 83.7%, lat 28.3, mean 5335 m | lake_cells 75 lakes 7 | -
+CBX seed 1 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.03% median_m 898 | frozen_land 19.21 | >=3000: 22.28% of land, frozen 80.1%, lat 25.3, mean 4887 m | lake_cells 27 lakes 7 | -
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.31% median_m 838 | frozen_land 15.84 | >=3000: 20.69% of land, frozen 76.5%, lat 24.5, mean 5172 m | lake_cells 671 lakes 15 | -
+CBX seed 31337 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.24% median_m 710 | frozen_land 22.29 | >=3000: 10.18% of land, frozen 91.9%, lat 35.5, mean 4647 m | lake_cells 1799 lakes 12 | -
+CBX seed 12 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.18% median_m 497 | frozen_land 26.82 | >=3000: 23.21% of land, frozen 97.7%, lat 39.8, mean 5860 m | lake_cells 602 lakes 26 | -
+CBX seed 4242 km 800 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.06% median_m 442 | frozen_land 3.51 | >=3000: 8.29% of land, frozen 42.3%, lat 21.2, mean 4877 m | lake_cells 46 lakes 10 | -
+CBX seed 4242 km 1600 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.06% median_m 764 | frozen_land 1.00 | >=3000: 5.05% of land, frozen 19.9%, lat 21.7, mean 3662 m | lake_cells 144 lakes 7 | -
+CBX seed 71077345 km 800 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.29% median_m 903 | frozen_land 14.12 | >=3000: 6.27% of land, frozen 95.3%, lat 47.6, mean 4002 m | lake_cells 3 lakes 1 | -
+CBX seed 71077345 km 1600 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.11% median_m 873 | frozen_land 11.57 | >=3000: 5.77% of land, frozen 87.8%, lat 42.4, mean 3776 m | lake_cells 0 lakes 0 | -
+## CB6_NOKEEP (hooks build, keeping off; equals before)
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.05% median_m 594 | frozen_land 16.11 | >=3000: 18.78% of land, frozen 83.7%, lat 28.3, mean 5335 m | lake_cells 75 lakes 7 playa_cells 0 | -
+CBX seed 1 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.03% median_m 898 | frozen_land 19.21 | >=3000: 22.28% of land, frozen 80.1%, lat 25.3, mean 4887 m | lake_cells 27 lakes 7 playa_cells 0 | -
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.31% median_m 838 | frozen_land 15.84 | >=3000: 20.69% of land, frozen 76.5%, lat 24.5, mean 5172 m | lake_cells 671 lakes 15 playa_cells 0 | -
+CBX seed 31337 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.24% median_m 710 | frozen_land 22.29 | >=3000: 10.18% of land, frozen 91.9%, lat 35.5, mean 4647 m | lake_cells 1799 lakes 12 playa_cells 8 | -
+CBX seed 12 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.18% median_m 497 | frozen_land 26.82 | >=3000: 23.21% of land, frozen 97.7%, lat 39.8, mean 5860 m | lake_cells 602 lakes 26 playa_cells 0 | -
+CBX seed 4242 km 800 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.06% median_m 442 | frozen_land 3.51 | >=3000: 8.29% of land, frozen 42.3%, lat 21.2, mean 4877 m | lake_cells 46 lakes 10 playa_cells 0 | -
+CBX seed 4242 km 1600 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.06% median_m 764 | frozen_land 1.00 | >=3000: 5.05% of land, frozen 19.9%, lat 21.7, mean 3662 m | lake_cells 144 lakes 7 playa_cells 2 | -
+CBX seed 71077345 km 800 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.29% median_m 903 | frozen_land 14.12 | >=3000: 6.27% of land, frozen 95.3%, lat 47.6, mean 4002 m | lake_cells 3 lakes 1 playa_cells 0 | -
+CBX seed 71077345 km 1600 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.11% median_m 873 | frozen_land 11.57 | >=3000: 5.77% of land, frozen 87.8%, lat 42.4, mean 3776 m | lake_cells 0 lakes 0 playa_cells 0 | -
+## keep (non-foreland basins >= 100 km2, >= 20 m)
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.05% median_m 594 | frozen_land 16.11 | >=3000: 18.77% of land, frozen 83.7%, lat 28.3, mean 5332 m | lake_cells 75 lakes 7 playa_cells 0 | -
+CBX seed 1 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.03% median_m 898 | frozen_land 19.20 | >=3000: 22.30% of land, frozen 80.0%, lat 25.3, mean 4883 m | lake_cells 27 lakes 7 playa_cells 0 | -
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.31% median_m 846 | frozen_land 15.83 | >=3000: 20.68% of land, frozen 76.6%, lat 24.5, mean 5171 m | lake_cells 695 lakes 16 playa_cells 0 | -
+CBX seed 31337 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.23% median_m 711 | frozen_land 21.91 | >=3000: 9.98% of land, frozen 92.0%, lat 35.5, mean 4653 m | lake_cells 1335 lakes 18 playa_cells 33 | -
+CBX seed 12 km 3200 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.18% median_m 496 | frozen_land 26.85 | >=3000: 23.23% of land, frozen 97.8%, lat 39.8, mean 5859 m | lake_cells 632 lakes 26 playa_cells 0 | -
+CBX seed 4242 km 800 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.06% median_m 443 | frozen_land 3.50 | >=3000: 8.29% of land, frozen 42.2%, lat 21.2, mean 4872 m | lake_cells 49 lakes 9 playa_cells 0 | -
+CBX seed 4242 km 1600 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.06% median_m 758 | frozen_land 0.99 | >=3000: 5.02% of land, frozen 19.7%, lat 21.7, mean 3655 m | lake_cells 144 lakes 7 playa_cells 2 | -
+CBX seed 71077345 km 800 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.29% median_m 904 | frozen_land 14.12 | >=3000: 6.27% of land, frozen 95.3%, lat 47.6, mean 4004 m | lake_cells 3 lakes 1 playa_cells 0 | -
+CBX seed 71077345 km 1600 gw 384 arm kq/earth/cb9: lat 5.0..55.0 land 30.11% median_m 871 | frozen_land 11.56 | >=3000: 5.75% of land, frozen 87.8%, lat 42.4, mean 3778 m | lake_cells 0 lakes 0 playa_cells 0 | -
+## NOFILL2 / NOFILL7 / control, keeping off
+CB6_NOFILL2
+42 3200 med 594 lc 75 lk 7 pl 0
+31337 3200 med 711 lc 1734 lk 13 pl 51
+300125 3200 med 836 lc 671 lk 15 pl 0
+CB6_NOFILL7
+42 3200 med 589 lc 75 lk 7 pl 0
+31337 3200 med 710 lc 1682 lk 13 pl 9
+300125 3200 med 841 lc 671 lk 15 pl 0
+CB6_XX
+42 3200 med 594 lc 75 lk 7 pl 0
+31337 3200 med 710 lc 1799 lk 12 pl 8
+300125 3200 med 838 lc 671 lk 15 pl 0
+
+[exited with code 0]
+## kept belt-zone cells' fate: control, NOCB8, NOBREACH, both
+== CB6_X
+KEEPFATE kept 101 lake 0 wbb_lake 0 playa 0 frozen 93 mean_m 5111
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9: lake_cells 75 lakes 7 playa_cells 0 | -
+KEEPFATE kept 123 lake 5 wbb_lake 5 playa 0 frozen 26 mean_m 1299
+CBX seed 31337 km 3200 gw 384 arm kq/earth/cb9: lake_cells 1335 lakes 18 playa_cells 33 | -
+KEEPFATE kept 531 lake 23 wbb_lake 23 playa 0 frozen 102 mean_m 2175
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9: lake_cells 695 lakes 16 playa_cells 0 | -
+KEEPFATE kept 187 lake 19 wbb_lake 19 playa 0 frozen 83 mean_m 2645
+CBX seed 12 km 3200 gw 384 arm kq/earth/cb9: lake_cells 632 lakes 26 playa_cells 0 | -
+== CB6_NOCB8
+KEEPFATE kept 101 lake 0 wbb_lake 0 playa 0 frozen 97 mean_m 5751
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9: lake_cells 75 lakes 7 playa_cells 0 | -
+KEEPFATE kept 123 lake 2 wbb_lake 2 playa 0 frozen 34 mean_m 1492
+CBX seed 31337 km 3200 gw 384 arm kq/earth/cb9: lake_cells 2057 lakes 11 playa_cells 10 | -
+KEEPFATE kept 531 lake 38 wbb_lake 38 playa 0 frozen 110 mean_m 2530
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9: lake_cells 720 lakes 16 playa_cells 0 | -
+KEEPFATE kept 187 lake 0 wbb_lake 0 playa 0 frozen 119 mean_m 3155
+CBX seed 12 km 3200 gw 384 arm kq/earth/cb9: lake_cells 601 lakes 27 playa_cells 3 | -
+== CB6_NOBREACH
+KEEPFATE kept 101 lake 0 wbb_lake 0 playa 0 frozen 93 mean_m 5115
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9: lake_cells 232 lakes 135 playa_cells 3 | -
+KEEPFATE kept 123 lake 5 wbb_lake 5 playa 0 frozen 26 mean_m 1293
+CBX seed 31337 km 3200 gw 384 arm kq/earth/cb9: lake_cells 1400 lakes 70 playa_cells 34 | -
+KEEPFATE kept 531 lake 54 wbb_lake 54 playa 0 frozen 102 mean_m 2158
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9: lake_cells 970 lakes 202 playa_cells 2 | -
+KEEPFATE kept 187 lake 23 wbb_lake 23 playa 0 frozen 83 mean_m 2645
+CBX seed 12 km 3200 gw 384 arm kq/earth/cb9: lake_cells 784 lakes 174 playa_cells 0 | -
+== CB6_NOCB8_AND_BREACH
+KEEPFATE kept 101 lake 10 wbb_lake 10 playa 0 frozen 97 mean_m 5742
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9: lake_cells 95 lakes 21 playa_cells 0 | -
+KEEPFATE kept 123 lake 2 wbb_lake 2 playa 0 frozen 34 mean_m 1488
+CBX seed 31337 km 3200 gw 384 arm kq/earth/cb9: lake_cells 2070 lakes 21 playa_cells 10 | -
+KEEPFATE kept 531 lake 128 wbb_lake 128 playa 0 frozen 110 mean_m 2486
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9: lake_cells 848 lakes 71 playa_cells 0 | -
+KEEPFATE kept 187 lake 13 wbb_lake 13 playa 0 frozen 119 mean_m 3148
+CBX seed 12 km 3200 gw 384 arm kq/earth/cb9: lake_cells 635 lakes 47 playa_cells 3 | -
+## kept belt-zone cells' fate with CB8 and breach off, later passes off
+KEEPFATE kept 101 lake 38 wbb_lake 38 playa 0 frozen 97 mean_m 5701
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9/noero/nointeg/nobasin/nocarveriv/noglac: lake_cells 223 lakes 58 playa_cells 0 | -
+KEEPFATE kept 101 lake 16 wbb_lake 16 playa 0 frozen 97 mean_m 5719
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9/noero: lake_cells 105 lakes 24 playa_cells 1 | first's 223 lake cells: lake 105 ocean 0 land 118 dh 17 m
+KEEPFATE kept 101 lake 38 wbb_lake 38 playa 0 frozen 97 mean_m 5701
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9/nointeg/nobasin/nocarveriv: lake_cells 223 lakes 58 playa_cells 0 | first's 223 lake cells: lake 223 ocean 0 land 0 dh 0 m
+KEEPFATE kept 101 lake 10 wbb_lake 10 playa 0 frozen 97 mean_m 5742
+CBX seed 42 km 3200 gw 384 arm kq/earth/cb9/noglac: lake_cells 95 lakes 20 playa_cells 0 | first's 223 lake cells: lake 95 ocean 0 land 128 dh 36 m
+KEEPFATE kept 531 lake 276 wbb_lake 276 playa 21 frozen 110 mean_m 2433
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9/noero/nointeg/nobasin/nocarveriv/noglac: lake_cells 1306 lakes 137 playa_cells 29 | -
+KEEPFATE kept 531 lake 149 wbb_lake 149 playa 0 frozen 110 mean_m 2457
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9/noero: lake_cells 927 lakes 87 playa_cells 0 | first's 1306 lake cells: lake 893 ocean 0 land 413 dh 19 m
+KEEPFATE kept 531 lake 282 wbb_lake 282 playa 15 frozen 110 mean_m 2434
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9/nointeg/nobasin/nocarveriv: lake_cells 1318 lakes 134 playa_cells 21 | first's 1306 lake cells: lake 1304 ocean 0 land 2 d
+KEEPFATE kept 531 lake 129 wbb_lake 129 playa 0 frozen 110 mean_m 2486
+CBX seed 300125 km 3200 gw 384 arm kq/earth/cb9/noglac: lake_cells 848 lakes 70 playa_cells 0 | first's 1306 lake cells: lake 815 ocean 0 land 491 dh 40 m
+
+[exited with code 0]
+## CB6_KEEPFORE (foreland basins kept too)
+42 3200 med 577 lc 212 lk 8 pl 0
+31337 3200 med 709 lc 1388 lk 17 pl 8
+300125 3200 med 843 lc 695 lk 16 pl 0
+12 3200 med 496 lc 631 lk 26 pl 0
+
+[exited with code 0]
+## 42's S3 depressions touching a belt zone (each printed twice: build_structure runs folds on and off)
+CB6B n 173 km2 12014 deep 343.8 spill 379 zones [36, 130, 7, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 173 km2 12014 deep 343.8 spill 379 zones [36, 130, 7, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 99 km2 6875 deep 245.0 spill 539 zones [0, 99, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 99 km2 6875 deep 245.0 spill 539 zones [0, 99, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 45 km2 3125 deep 150.8 spill 268 zones [6, 39, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 45 km2 3125 deep 150.8 spill 268 zones [6, 39, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 33 km2 2292 deep 276.0 spill 396 zones [9, 24, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 33 km2 2292 deep 276.0 spill 396 zones [9, 24, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 29 km2 2014 deep 306.7 spill 5748 zones [0, 0, 0, 0, 29, 0, 0, 0, 0, 0] keep true
+CB6B n 29 km2 2014 deep 306.7 spill 5748 zones [0, 0, 0, 0, 29, 0, 0, 0, 0, 0] keep true
+CB6B n 28 km2 1944 deep 161.5 spill 646 zones [0, 28, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 28 km2 1944 deep 161.5 spill 646 zones [0, 28, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 25 km2 1736 deep 162.5 spill 542 zones [0, 25, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 25 km2 1736 deep 162.5 spill 542 zones [0, 25, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 14 km2 972 deep 127.9 spill 547 zones [0, 14, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 14 km2 972 deep 127.9 spill 547 zones [0, 14, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 13 km2 903 deep 39.8 spill 702 zones [0, 13, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 13 km2 903 deep 39.8 spill 702 zones [0, 13, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 10 km2 694 deep 83.3 spill 1006 zones [0, 10, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 10 km2 694 deep 83.3 spill 1006 zones [0, 10, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 10 km2 694 deep 229.9 spill 6052 zones [0, 0, 0, 0, 0, 0, 0, 10, 0, 0] keep true
+CB6B n 10 km2 694 deep 229.9 spill 6052 zones [0, 0, 0, 0, 0, 0, 0, 10, 0, 0] keep true
+CB6B n 9 km2 625 deep 81.8 spill 1122 zones [0, 9, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 9 km2 625 deep 81.8 spill 1122 zones [0, 9, 0, 0, 0, 0, 0, 0, 0, 0] keep false
+CB6B n 9 km2 625 deep 57.4 spill 7226 zones [0, 0, 0, 0, 9, 0, 0, 0, 0, 0] keep true
+CB6B n 9 km2 625 deep 57.4 spill 7226 zones [0, 0, 0, 0, 9, 0, 0, 0, 0, 0] keep true
+CB6B n 9 km2 625 deep 146.5 spill 4759 zones [0, 0, 0, 0, 0, 0, 0, 9, 0, 0] keep true
+CB6B n 9 km2 625 deep 146.5 spill 4759 zones [0, 0, 0, 0, 0, 0, 0, 9, 0, 0] keep true
+CB6B n 8 km2 556 deep 178.7 spill 4764 zones [0, 0, 0, 0, 0, 0, 0, 8, 0, 0] keep true
+CB6B n 8 km2 556 deep 178.7 spill 4764 zones [0, 0, 0, 0, 0, 0, 0, 8, 0, 0] keep true

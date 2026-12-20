@@ -1,0 +1,221 @@
+diff --git a/cartalith-native/crates/cartalith-engine/src/lib.rs b/cartalith-native/crates/cartalith-engine/src/lib.rs
+index 4e7f4d9f..d74c4f7c 100644
+--- a/cartalith-native/crates/cartalith-engine/src/lib.rs
++++ b/cartalith-native/crates/cartalith-engine/src/lib.rs
+@@ -4557,7 +4557,7 @@ fn orogen_relief_stage(
+     );
+     orogen_dissect(field, &belt, inp.gw, inp.gh, inp.world, inp.sea, inp.peak_m, tune, cb8.map(|c| c.zone));
+     let mut cut_m = Vec::new();
+-    if let Some(c) = cb8 {
++    if let Some(c) = cb8.filter(|_| std::env::var_os("CB6_NOCB8").is_none()) {
+         let floor = inp.sea + cartalith_terrain::geology::m_to_norm(tune.floor_m, inp.sea, inp.peak_m);
+         let mpu = inp.peak_m / (1.0 - inp.sea).max(1e-6);
+         let rock = c.beds.filter(|_| cartalith_terrain::geology::beds::ROCK_C != 0.0).and_then(|b| b.erosion(c.zone, mpu));
+@@ -5935,7 +5935,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
+                 }
+             })
+             .collect();
+-        cartalith_terrain::orogen::breach_belt_pits(gw, gh, &mut field, &mask, sea_level, max_depth);
++        if std::env::var_os("CB6_NOBREACH").is_none() { cartalith_terrain::orogen::breach_belt_pits(gw, gh, &mut field, &mask, sea_level, max_depth); }
+     }
+     // Ruling DJ item 3: the supervolcano stamped above becomes its hotspot
+     // parent's row (an old quiet caldera), before the late kinds read the
+diff --git a/cartalith-native/crates/cartalith-godot/src/peak_refit_harness.rs b/cartalith-native/crates/cartalith-godot/src/peak_refit_harness.rs
+index 2303090e..78d876fe 100644
+--- a/cartalith-native/crates/cartalith-godot/src/peak_refit_harness.rs
++++ b/cartalith-native/crates/cartalith-godot/src/peak_refit_harness.rs
+@@ -967,7 +967,8 @@ fn measure_frozen_ki() {
+ /// `;`-separated [`ki_arm`] names; the investigation's ablations ran on temporary engine hooks this harness no longer
+ /// carries, kept as `docs/evidence/cb9-belt-effects-2026-12-20/ablation_hooks.patch`), `CBX_GW` cells wide (default 384), the app's parameters:
+ /// `CBX` rows with land share, median land metres, frozen land (land outside lakes below 0 C) and the land over 3 000 m
+-/// (share, frozen share, mean latitude and mean metres), lake cells and lakes (4-connected), and against the first arm
++/// (share, frozen share, mean latitude and mean metres), lake cells and lakes (4-connected), the water balance's playa
++/// cells (Ruling LA (ao)), and against the first arm
+ /// the first arm's lake cells' fate here (still lake, ocean, land; mean height change in metres). `CBX_FRAMES=<dir>` writes
+ /// a frame per arm: the height ramp, lakes cyan, frozen land white, ocean blue.
+ ///
+@@ -1012,6 +1013,22 @@ fn measure_cb9_belt_effects() {
+             let hi_f = 100.0 * hi.iter().filter(|&&i| t(i) < 0.0).count() as f64 / hn;
+             let lake_cells = lake.iter().filter(|&&b| b).count();
+             let lakes = lake_components(&civ.water_bodies, gw, gh, p.world);
++            // Ruling LA (ao): the water balance's dry floors (salt flats), which the classification counts as land.
++            let balance = crate::render::LakeBalanceInputs::when(p.lake_balance, p.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature);
++            let wbb = crate::render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, ws.sea_level, p.world, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), balance);
++            let playa = wbb.playa.iter().filter(|&&v| v != 0).count();
++            if let Some(path) = std::env::var_os("CB6_KEEPDUMP") {
++                let k = std::fs::read(path).unwrap_or_default();
++                if k.len() == n {
++                    let kc: Vec<usize> = (0..n).filter(|&i| k[i] == 2).collect();
++                    let kl = kc.iter().filter(|&&i| lake[i]).count();
++                    let kp = kc.iter().filter(|&&i| wbb.playa.get(i).is_some_and(|&v| v != 0)).count();
++                    let kf = kc.iter().filter(|&&i| ws.temperature[i] < 0.0).count();
++                    let mean = kc.iter().map(|&i| m[i]).sum::<f64>() / kc.len().max(1) as f64;
++                    let wl = kc.iter().filter(|&&i| wbb.classification[i] == 2).count();
++                    println!("KEEPFATE kept {} lake {kl} wbb_lake {wl} playa {kp} frozen {kf} mean_m {mean:.0}", kc.len());
++                }
++            }
+             let fate = match &first {
+                 None => String::from("-"),
+                 Some((l0, m0)) => {
+@@ -1024,7 +1041,7 @@ fn measure_cb9_belt_effects() {
+                 }
+             };
+             println!(
+-                "CBX seed {seed} km {width} gw {gw} arm {spec}: lat {:.1}..{:.1} land {:.2}% median_m {med:.0} | frozen_land {:.2} | >=3000: {:.2}% of land, frozen {hi_f:.1}%, lat {hi_lat:.1}, mean {hi_m:.0} m | lake_cells {lake_cells} lakes {lakes} | {fate}",
++                "CBX seed {seed} km {width} gw {gw} arm {spec}: lat {:.1}..{:.1} land {:.2}% median_m {med:.0} | frozen_land {:.2} | >=3000: {:.2}% of land, frozen {hi_f:.1}%, lat {hi_lat:.1}, mean {hi_m:.0} m | lake_cells {lake_cells} lakes {lakes} playa_cells {playa} | {fate}",
+                 p.climate.lat_s,
+                 p.climate.lat_n,
+                 100.0 * lm.len() as f64 / n as f64,
+diff --git a/cartalith-native/crates/cartalith-terrain/src/belt/structure.rs b/cartalith-native/crates/cartalith-terrain/src/belt/structure.rs
+index c4744ab7..16b70251 100644
+--- a/cartalith-native/crates/cartalith-terrain/src/belt/structure.rs
++++ b/cartalith-native/crates/cartalith-terrain/src/belt/structure.rs
+@@ -85,6 +85,10 @@ pub const OWN_SHARE: f64 = 0.5;
+ /// The syncline fill's grade inside the zones, m/km: the Kosi megafan runs 0.8 to 0.06 m/km (study section 11.10 row 7;
+ /// run 3's `trunks.SYNCLINE_M_KM`).
+ pub const SYNCLINE_GRADE: f64 = 0.5;
++/// The least area of an enclosed basin of `S3` that keeps its water ([`kept_basins`], Ruling LA (ao)), km². PROVISIONAL.
++pub const BASIN_KEEP_KM2: f64 = 100.0;
++/// The least depth under its spill of an enclosed basin of `S3` that keeps its water, metres. PROVISIONAL.
++pub const BASIN_KEEP_M: f64 = 20.0;
+ /// The smallest raise a fill counts as filling, metres (run 3's `1e-6`): under it a cell is the ground it was.
+ const FILL_EPS_M: f64 = 1e-6;
+ /// The wander noise's wavelength, km, before each wave's own factor ([`WANDER_SPREAD`]): about two whaleback lengths
+@@ -387,7 +391,9 @@ pub fn build_structure(inp: &StructureInputs) -> Structure {
+             g * factor(i)
+         })
+         .collect();
+-    let s3f = fill_own(&s3, &sea, inp.zone, &grade3, gw, gh, inp.world, c);
++    // Ruling LA (ao): stage 3's enclosed basins large and deep enough to hold a lake keep it; both fills leave them.
++    let keep = kept_basins(&s3, &sea, inp.zone, gw, gh, inp.world, c);
++    let s3f = if std::env::var_os("CB6_NOFILL2").is_some() { s3.clone() } else { fill_own(&s3, &sea, &keep, inp.zone, &grade3, gw, gh, inp.world, c) };
+     if !inp.folds {
+         return Structure { field: write_back(inp, &s3, &s3f), ..Structure::default() };
+     }
+@@ -424,7 +430,7 @@ pub fn build_structure(inp: &StructureInputs) -> Structure {
+     let folded: Vec<f64> = (0..n).map(|i| s3f[i] + f64::from(ridge(i))).collect();
+     let grade7: Vec<f64> =
+         (0..n).map(|i| if inp.zone[i] == zone::NONE { FILL_GRADE_LOWLAND } else { SYNCLINE_GRADE } * factor(i)).collect();
+-    let s5 = fill_own(&folded, &sea, inp.zone, &grade7, gw, gh, inp.world, c);
++    let s5 = if std::env::var_os("CB6_NOFILL7").is_some() { folded.clone() } else { fill_own(&folded, &sea, &keep, inp.zone, &grade7, gw, gh, inp.world, c) };
+     // CB-7's G-R2 exports: the winning lens's share of its own peak (the sheet's where it stands higher than the fold, as
+     // `ridge` chooses), and step 7's fill.
+     let (lens_share, fill_m) = if inp.rock {
+@@ -483,8 +489,9 @@ fn wander_noise(inp: &StructureInputs) -> Vec<f64> {
+ ///
+ /// Must never: lower a cell, raise a sea cell, or raise a patch the belt does not own.
+ #[allow(clippy::too_many_arguments)] // the grid's four numbers beside the three fields the fill reads
+-fn fill_own(s: &[f64], sea: &[bool], zones: &[u8], grade: &[f64], gw: usize, gh: usize, wrap: bool, c: f64) -> Vec<f64> {
+-    let filled = graded_fill(s, sea, grade, gw, gh, wrap, c);
++fn fill_own(s: &[f64], sea: &[bool], keep: &[bool], zones: &[u8], grade: &[f64], gw: usize, gh: usize, wrap: bool, c: f64) -> Vec<f64> {
++    let base: Vec<bool> = sea.iter().zip(keep).map(|(&a, &b)| a || b).collect();
++    let filled = graded_fill(s, &base, grade, gw, gh, wrap, c);
+     let raised: Vec<bool> = filled.iter().zip(s).map(|(&f, &v)| f > v + FILL_EPS_M).collect();
+     let (label, sizes) = components(&raised, gw, gh, wrap);
+     let mut inside = vec![0usize; sizes.len()];
+@@ -497,6 +504,59 @@ fn fill_own(s: &[f64], sea: &[bool], zones: &[u8], grade: &[f64], gw: usize, gh:
+     (0..s.len()).map(|i| if label[i] != u32::MAX && keep[label[i] as usize] { filled[i] } else { s[i] }).collect()
+ }
+ 
++/// **Stage 3's basins that keep their water** (Ruling LA (ao)): the enclosed basins of `s` (metres over the coast) that
++/// a plain priority flood from the sea and the map's edge raises, as 8-connected patches, kept where the patch covers
++/// at least [`BASIN_KEEP_KM2`], its deepest cell lies at least [`BASIN_KEEP_M`] under its spill, and no more than half
++/// of it lies in the foreland basin. Both fills treat a kept cell as they treat the sea (a base level they never
++/// raise), so the ground around it is graded into it and the water itself is decided later, by the lake flood and the
++/// water balance (a lake, or a playa where inflow cannot pay for evaporation, `cartalith_civ::lake_balance`).
++///
++/// **Why.** CB-6's fill (Ruling KQ (a), study section 11.10 rows 2 and 7) drained every basin a belt owns, and with it
++/// the enclosed intermontane basins that on Earth hold lakes or salt flats (Titicaca on the Altiplano, Tibet's lakes,
++/// Iran's playas; `docs/evidence/cb9-belt-effects-2026-12-20/README.md`: 42 at 3 200 km keeps 207 lake cells without
++/// the fill, 75 with it). What the fill exists for stays filled: pits smaller or shallower than the thresholds (the grid's
++/// speckle and the troughs between folds, which step 7 fills on `S3 + folds`, never read here), and the foreland moat,
++/// which Ruling KQ (a) has sediment fill and a river drain along its length (the Ganges, the Po).
++///
++/// Must never: keep a basin of the folded surface (only `S3`'s basins are read, so a syncline between whalebacks is
++/// never kept); keep a basin that is mostly foreland basin; or mark a sea cell (`sea` cells are never in a basin).
++fn kept_basins(s: &[f64], sea: &[bool], zones: &[u8], gw: usize, gh: usize, wrap: bool, c: f64) -> Vec<bool> {
++    let flat = graded_fill(s, sea, &vec![0.0; s.len()], gw, gh, wrap, c);
++    let low: Vec<bool> = flat.iter().zip(s).map(|(&f, &v)| f > v + FILL_EPS_M).collect();
++    let (label, sizes) = components(&low, gw, gh, wrap);
++    let (mut deep, mut fore) = (vec![0f64; sizes.len()], vec![0usize; sizes.len()]);
++    for (i, &l) in label.iter().enumerate() {
++        if l != u32::MAX {
++            deep[l as usize] = deep[l as usize].max(flat[i] - s[i]);
++            fore[l as usize] += usize::from(zones[i] == zone::FORELAND_BASIN);
++        }
++    }
++    let keep: Vec<bool> = (0..sizes.len())
++        .map(|l| sizes[l] as f64 * c * c >= BASIN_KEEP_KM2 && deep[l] >= BASIN_KEEP_M && (std::env::var_os("CB6_KEEPFORE").is_some() || fore[l] as f64 <= OWN_SHARE * sizes[l] as f64))
++        .collect();
++    if std::env::var_os("CB6_BASINS").is_some() {
++        let mut zcs = vec![[0usize; 10]; sizes.len()];
++        let mut his = vec![0f64; sizes.len()];
++        for (i, &m) in label.iter().enumerate() {
++            if m != u32::MAX {
++                zcs[m as usize][usize::from(zones[i]).min(9)] += 1;
++                his[m as usize] = flat[i];
++            }
++        }
++        for l in 0..sizes.len() {
++            let (zc, hi) = (zcs[l], his[l]);
++            if zc[0] == sizes[l] { continue; }
++            eprintln!("CB6B n {} km2 {:.0} deep {:.1} spill {:.0} zones {:?} keep {}", sizes[l], sizes[l] as f64 * c * c, deep[l], hi, zc, keep[l]);
++        }
++    }
++    let off = std::env::var_os("CB6_NOKEEP").is_some();
++    if let Some(path) = std::env::var_os("CB6_KEEPDUMP") {
++        let bytes: Vec<u8> = label.iter().enumerate().map(|(i, &l)| if l != u32::MAX && keep[l as usize] { 1 + u8::from(zones[i] != zone::NONE) } else { 0 }).collect();
++        std::fs::write(path, bytes).ok();
++    }
++    label.iter().map(|&l| !off && l != u32::MAX && keep[l as usize]).collect()
++}
++
+ /// The 8 neighbours of cell `i`, x wrapping on a world map.
+ fn neighbours(i: usize, gw: usize, gh: usize, wrap: bool) -> impl Iterator<Item = (usize, f64)> {
+     let (x, y) = ((i % gw) as i64, (i / gw) as i64);
+diff --git a/cartalith-native/crates/cartalith-terrain/src/belt/structure/tests.rs b/cartalith-native/crates/cartalith-terrain/src/belt/structure/tests.rs
+index c1cb4068..f0d499a8 100644
+--- a/cartalith-native/crates/cartalith-terrain/src/belt/structure/tests.rs
++++ b/cartalith-native/crates/cartalith-terrain/src/belt/structure/tests.rs
+@@ -222,6 +222,41 @@ fn a_plain_that_drains_already_is_not_raised_by_the_lowland_grade() {
+     assert!(m.m(out.field[pit]) > plain_end, "the belt's pit is filled over its rim {plain_end}: {}", m.m(out.field[pit]));
+ }
+ 
++/// Protects: Ruling LA (ao), [`kept_basins`]: an enclosed basin of `S3` inside a belt at least [`BASIN_KEEP_KM2`] across
++/// and [`BASIN_KEEP_M`] deep keeps its ground bit for bit through both fills (with the folds off and on), so it can hold a
++/// lake or a salt flat; one as large but mostly foreland basin is filled (Ruling KQ (a): the moat is filled and drained),
++/// and so are one as large but too shallow and one as deep but too small (speckle). The basins sit on a slope rising
++/// 6 m a cell from a sea row at a 3 200 km map's cell (2.44 km² a cell), each with its low rim at row 14 (94 m):
++/// - A: 8 x 8 cells (156 km²) dug 80 m, plateau: every cell under the rim, the deepest 74 m under it: kept;
++/// - B: the same in the foreland basin: filled;
++/// - C: 8 x 8 dug 40 m, plateau: 6 rows under the rim (117 km²), the deepest 34 m under it: filled;
++/// - D: 4 x 4 (39 km²) dug 80 m, plateau: filled.
++#[test]
++fn a_large_deep_basin_inside_a_belt_keeps_its_ground() {
++    // (x range, rows, depth m, zone) per basin; the rest of the map is plateau.
++    let basins: [(std::ops::Range<usize>, std::ops::Range<usize>, f64, u8); 4] = [
++        (2..10, 15..23, 80.0, zone::PLATEAU),
++        (14..22, 15..23, 80.0, zone::FORELAND_BASIN),
++        (26..34, 15..23, 40.0, zone::PLATEAU),
++        (38..42, 15..19, 80.0, zone::PLATEAU),
++    ];
++    let at = |x: usize, y: usize| basins.iter().position(|b| b.0.contains(&x) && b.1.contains(&y));
++    let m = Map::new(48, 40, CELL, |x, y| {
++        let s = if y == 0 { -100.0 } else { 10.0 + 6.0 * y as f64 - at(x, y).map_or(0.0, |k| basins[k].2) };
++        (s, 400.0, at(x, y).map_or(zone::PLATEAU, |k| basins[k].3))
++    });
++    for folds in [false, true] {
++        let out = build_structure(&m.inputs(folds));
++        let raised = |k: usize| {
++            (0..48 * 40).filter(|&i| at(i % 48, i / 48) == Some(k) && out.field[i].to_bits() != m.field[i].to_bits()).count()
++        };
++        assert_eq!(raised(0), 0, "the large deep plateau basin keeps its ground (folds {folds})");
++        for (k, why) in [(1, "foreland"), (2, "shallow"), (3, "small")] {
++            assert!(raised(k) > 0, "the {why} basin is filled (folds {folds})");
++        }
++    }
++}
++
+ /// Protects: the fills' wander noise ([`FILL_NOISE`]'s spread): over a 200 x 200 km map it spans at least 0.4 of its
+ /// range, so the grade wanders, and changes by at most 0.3 from one 1.56 km cell to the next, so it is smooth at the
+ /// fill's scale (waves of 20-31 km); it is read in planet km (two windows agree where they overlap).
