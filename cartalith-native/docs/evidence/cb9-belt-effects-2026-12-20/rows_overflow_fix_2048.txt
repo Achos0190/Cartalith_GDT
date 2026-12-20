@@ -1,0 +1,2 @@
+CBX seed 71077345 km 800 gw 2048 arm kq/earth/cb9: lat 5.0..55.0 land 30.31% median_m 827 | frozen_land 6.64 | >=3000: 2.45% of land, frozen 95.3%, lat 47.4, mean 3712 m | lake_cells 3110 lakes 20 | first's 3823 lake cells: lake 1326 ocean 0 land 2497 dh -524 m
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1629 filtered out; finished in 39.35s

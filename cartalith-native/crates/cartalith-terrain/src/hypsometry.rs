@@ -219,17 +219,29 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
 }
 
 /// [`remap_land_heights`] with Ruling II's basins read on another surface: `basins` carries the grid and, optionally,
-/// `basin_ref`, a field in `field`'s own units over the same `sea`, whose closed basins (each cell's depth under its spill
-/// there) the remap keeps in place of `field`'s own. A `None` reference is [`remap_land_heights`] bit for bit (one body,
-/// the basins read on `field`).
+/// `basin_ref`, a field in `field`'s own units over the same `sea` (the ground with something added, an envelope), whose
+/// closed basins the remap keeps in place of `field`'s own. A `None` reference is [`remap_land_heights`] bit for bit (one
+/// body, the basins read on `field`).
+///
+/// Each basin cell of the reference is remapped against its **overflow point**, the cell the reference's
+/// Priority-Flood spills it over ([`spill_and_basin_weight`]'s fill, which carries that cell): its depth is taken on
+/// `field`, as the overflow point's `field` height less its own, and the overflow level as that point's `field` height.
+/// So the overflow point comes out where the curve puts its ground, the floor that depth under it, and once the same
+/// addition is joined again the basin is as deep on the joined surface as before the levelling (exactly where the
+/// addition is a sum, ground plus envelope, and the floor does not reach the linear-share floor). A cell the reference
+/// pools that stands on `field` at or over its overflow point's height is remapped as in no basin.
 ///
 /// Why (Ruling LA (an), 2026-12-20; `docs/evidence/cb9-belt-effects-2026-12-20/README.md`): under the causal belts the
 /// engine levels the ground before the belt's envelope joins it (CB-3), so a basin the envelope rims (an upland hollow
 /// behind a range) is no basin of the ground, and the levelling flattened it: 71077345 at 800 km on the app's 2 048-cell
-/// grid kept 701 of the 3 823 lake cells it has unlevelled. Read on the joined surface (ground plus envelope), such a
-/// basin's floor sits its depth under its remapped sill, as Ruling II keeps the ground's own (4 124 cells).
+/// grid kept 701 of the 3 823 lake cells it has unlevelled. Why on the ground and not the reference's own depth: the
+/// reference's depth `d` already holds the envelope's difference `de` between the overflow point and the floor, and
+/// remapping the floor as `curve(u + d) - d` while the overflow point's ground goes to `curve(u + d - de)` left the joined
+/// basin about `(1 - slope) de` deeper than before (the first build, `ee86f99b`; its verifier measured 140 m going to
+/// 205 m at `de` 100 m, and on 71077345 34 774 cells ending deeper, mostly making new lakes rather than keeping the old).
 ///
-/// Must never: change a cell `field` has at or under `sea`, or move a cell of a world that passes no reference.
+/// Must never: change a cell `field` has at or under `sea`; nor, called with no reference, differ by a bit from
+/// [`remap_land_heights`] (it is that function's body).
 ///
 /// # Panics
 /// As [`remap_land_heights`], and if the reference is not `field.len()` long.
@@ -253,13 +265,12 @@ pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: 
         Some(w) => w.iter().map(|&w| (f64::from(w) / f64::from(PROTECT_FULL_AT)).clamp(0.0, 1.0)).collect(),
         None => Vec::new(),
     };
-    // The spill surface and each basin's shared weight (both `None` without `basins`).
+    // Each cell's overflow point and each basin's shared weight (both `None` without `basins`).
     // Ruling LA (an): the basins are read on the reference where one is given (the causal belts' joined surface).
-    let basin_on: Option<&[f32]> = basins.and_then(|(_, r)| r);
-    let (spill, basin_wt) = match basins {
+    let (pour, basin_wt) = match basins {
         Some((g, r)) => {
-            let (s, w) = spill_and_basin_weight(r.unwrap_or(field), sea, &own_wt, g);
-            (Some(s), Some(w))
+            let (_, w, pour) = spill_pour_and_basin_weight(r.unwrap_or(field), sea, &own_wt, g);
+            (Some(pour), Some(w))
         }
         None => (None, None),
     };
@@ -267,8 +278,11 @@ pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: 
         Some(w) => w,
         None => own_wt.get(i).copied().unwrap_or(0.0),
     };
-    // The cell's depth under its spill, in `u` units (0 without `basins`, and on every cell in no basin).
-    let depth = |i: usize| spill.as_ref().map_or(0.0, |s| ((f64::from(s[i]) - f64::from(basin_on.map_or(field[i], |r| r[i]))) / span).max(0.0));
+    // The cell's depth on `field` under its overflow point's `field` height, in `u` units (0 without `basins`, and on
+    // every cell in no basin, whose overflow point is itself). Without a reference the overflow point's height is the
+    // fill level itself (the fill copies it), so this is the depth under the spill as before, bit for bit; with one it
+    // is the reference's depth less the reference's addition at the overflow point over the floor's (Ruling LA (an)).
+    let depth = |i: usize| pour.as_ref().map_or(0.0, |p| ((f64::from(field[p[i] as usize]) - f64::from(field[i])) / span).max(0.0));
     let curve = |ui: f64, gamma: f64| {
         let v = (ui / top).min(1.0);
         if v > 0.0 { top * ((1.0 - LINEAR_SHARE) * js_exp(gamma * js_log(v)) + LINEAR_SHARE * v) } else { 0.0 }
@@ -348,6 +362,15 @@ pub fn remap_land_heights_on(field: &mut [f32], sea: f64, peak_m: f64, protect: 
 /// 4-neighbours (the rim holds the sill), `None` outside any basin. `own_wt` may be empty (no
 /// protection: every basin's weight is 0). Must never change the field.
 pub fn spill_and_basin_weight(field: &[f32], sea: f64, own_wt: &[f64], g: BasinGrid) -> (Vec<f32>, Vec<Option<f64>>) {
+    let (fill, w, _) = spill_pour_and_basin_weight(field, sea, own_wt, g);
+    (fill, w)
+}
+
+/// [`spill_and_basin_weight`], plus each cell's **overflow point** (Ruling LA (an)): the index of the unpooled cell
+/// whose height is the cell's fill level, the cell the Priority-Flood reached the basin from; a cell in no basin is its
+/// own. So `fill[i] == field[pour[i]]` bit for bit. [`remap_land_heights_on`] reads it to take a reference basin's
+/// depth on another surface. Must never change the field or the fill (the pour is carried beside it).
+fn spill_pour_and_basin_weight(field: &[f32], sea: f64, own_wt: &[f64], g: BasinGrid) -> (Vec<f32>, Vec<Option<f64>>, Vec<u32>) {
     use std::cmp::Reverse;
     use std::collections::BinaryHeap;
     let (gw, gh, n) = (g.gw, g.gh, field.len());
@@ -366,6 +389,7 @@ pub fn spill_and_basin_weight(field: &[f32], sea: f64, own_wt: &[f64], g: BasinG
         (b ^ ((((b >> 31) as u32) >> 1) as i32)) as i64
     };
     let mut fill = field.to_vec();
+    let mut pour: Vec<u32> = (0..n as u32).collect();
     let mut done = vec![false; n];
     let mut heap = BinaryHeap::new();
     for i in 0..n {
@@ -379,6 +403,10 @@ pub fn spill_and_basin_weight(field: &[f32], sea: f64, own_wt: &[f64], g: BasinG
         for j in nbrs(i) {
             if j != usize::MAX && !done[j] {
                 done[j] = true;
+                // Flooded from `i`: `j` spills where `i` does (an unpooled `i` is its own overflow point).
+                if fill[i] > fill[j] {
+                    pour[j] = pour[i];
+                }
                 fill[j] = fill[j].max(fill[i]);
                 heap.push(Reverse((key(fill[j]), j)));
             }
@@ -411,7 +439,7 @@ pub fn spill_and_basin_weight(field: &[f32], sea: f64, own_wt: &[f64], g: BasinG
             out[i] = Some(w);
         }
     }
-    (fill, out)
+    (fill, out, pour)
 }
 
 /// How far, in km, Ruling II's softened skirt carries the belt's protection out onto the lowered plain
@@ -536,9 +564,9 @@ mod tests {
     /// reference (the ground with an envelope joined: +0.1 on the pit's other rims, +0.01 on the pit and its east rim)
     /// that closes it. Levelled with the reference, the joined surface (levelled ground plus the same envelope) keeps the
     /// pit 0.004 deep under its spill; levelled on the ground's own basins, the curve flattens it. A `None` reference is
-    /// `remap_land_heights` bit for bit. MUTATIONS: read the basins on `field` (`r.unwrap_or(field)` as `field`: no
-    /// basin, the pit flattened), or take the depth under the reference's spill from `field` instead of the reference
-    /// (`basin_on.map_or(field[i], |r| r[i])` as `field[i]`: the pit 0.014 deep), and this goes red.
+    /// `remap_land_heights` bit for bit. The envelope is the same on the pit and its overflow rim here (no difference
+    /// `de`); [`an_envelope_step_at_the_overflow_is_not_counted_twice`] covers a step. MUTATION: read the basins on
+    /// `field` (`r.unwrap_or(field)` as `field`: no basin, the pit flattened), and this goes red.
     #[test]
     fn a_basin_of_the_reference_keeps_its_depth() {
         let (gw, gh, sea, peak) = (60usize, 60usize, 0.4, 6000.0);
@@ -581,6 +609,62 @@ mod tests {
         assert!((depth(&with) - 0.004).abs() < 1e-4, "the pit keeps its 0.004 under its spill: {}", depth(&with));
         for i in 0..gw * gh {
             assert!(with[i] <= ground[i] && with[i] as f64 > sea, "cell {i} rose or went under the sea");
+        }
+    }
+
+    /// Protects: Ruling LA (an)'s fix to the first build (`ee86f99b`, its verifier's finding): where the envelope stands
+    /// higher on a basin's overflow point than on its floor by `de`, the levelled ground with the envelope joined again
+    /// keeps the joined basin's depth. A 60 x 60 ramp falling east (0.01 a cell, so it spills east), a 5 x 5 pit on its
+    /// low half (x 42-46, about 1.3 km, where the curve's slope is under 1) 0.004 (40 m) under its east rim on the ground, the envelope 0 on the pit, `de` on the east rim and `de + 0.1` on the
+    /// other rims; the joined pit is then `40 m + de` deep. For `de` 100 m and 300 m (sea 0.4, peak 6 000 m: 0.01 and
+    /// 0.03), with `keep` 0 and with Ruling IL's share and Ruling KI's cap, the depth after levelling is within 0.05 m of
+    /// before. Why so tight: the remap is exact for an additive join (the overflow point lands on the curve, the floor its
+    /// ground depth under it, and Ruling IL's and KI's lift is the same on both, as it reads `u - remap(u)`, equal at the
+    /// floor and at the overflow point), so only f32 storage is left (about 1e-7 of the field, under a centimetre).
+    /// MUTATIONS: the first build's depth, under the reference's spill on the reference
+    /// (`f64::from(field[p[i] as usize]) - f64::from(field[i])` read on the reference instead of `field`): the pits end
+    /// 140 to 166 m, 340 to 365 m, and with Ruling IL and KI 140 to 160 m, 340 to 359 m (measured 2026-12-20; on the
+    /// upper half of the ramp, where the curve is steeper than 1, the same mutant made the pit shallower, 140 to 98 m, so
+    /// the error's sign follows the slope); or `pour[j] = pour[i]` as `pour[j] = j as u32` (every basin flattened, 103 m).
+    /// Either goes red.
+    #[test]
+    fn an_envelope_step_at_the_overflow_is_not_counted_twice() {
+        let (gw, gh, sea, peak) = (60usize, 60usize, 0.4, 6000.0);
+        let g = BasinGrid { gw, gh, wrap: false };
+        let to_m = |d: f64| d / (1.0 - sea) * peak;
+        let at = |x: usize, y: usize| y * gw + x;
+        let ramp: Vec<f32> = (0..gw * gh).map(|i| (0.41 + 0.59 * (gw - 1 - i % gw) as f64 / (gw - 1) as f64) as f32).collect();
+        for (de_m, keep, cap) in [(100.0, 0.0, None), (300.0, 0.0, None), (100.0, IL_KEEP_SHARE, Some(KI_LIFT_CAP_M)), (300.0, IL_KEEP_SHARE, Some(KI_LIFT_CAP_M))] {
+            let de = (de_m / peak * (1.0 - sea)) as f32;
+            let mut ground = ramp.clone();
+            let mut env = vec![0f32; gw * gh];
+            let rim = ramp[at(47, 30)];
+            for y in 27..=33 {
+                for x in 41..=47 {
+                    let i = at(x, y);
+                    let pit = (42..=46).contains(&x) && (28..=32).contains(&y);
+                    if pit {
+                        ground[i] = rim - 0.004;
+                    }
+                    env[i] = if pit { 0.0 } else if x == 47 && (28..=32).contains(&y) { de } else { de + 0.1 };
+                }
+            }
+            let join = |gr: &[f32]| -> Vec<f32> { gr.iter().zip(&env).map(|(&g, &e)| g + e).collect() };
+            let depth_m = |gr: &[f32]| {
+                let j = join(gr);
+                let (spill, _) = spill_and_basin_weight(&j, sea, &[], g);
+                to_m(f64::from(spill[at(44, 30)]) - f64::from(j[at(44, 30)]))
+            };
+            let before = depth_m(&ground);
+            assert!((before - (40.0 + de_m)).abs() < 0.1, "premise: the joined pit is 40 m + de deep ({before} m)");
+            let reference = join(&ground);
+            let mut lev = ground.clone();
+            remap_land_heights_on(&mut lev, sea, peak, None, Some((g, Some(&reference))), EARTH_MEDIAN_LAND_M, keep, cap, false);
+            let after = depth_m(&lev);
+            assert!((after - before).abs() < 0.05, "de {de_m} m, keep {keep}: the joined pit was {before:.2} m deep, is {after:.2} m");
+            for i in 0..gw * gh {
+                assert!(lev[i] <= ground[i] && lev[i] as f64 > sea, "cell {i} rose or went under the sea");
+            }
         }
     }
 

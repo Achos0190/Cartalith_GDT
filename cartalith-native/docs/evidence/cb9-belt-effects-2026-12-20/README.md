@@ -34,10 +34,31 @@ Losing those is right. Losing the hollows within the belt is not: intermontane a
 
 **Built (the second part):** the substrate levelling reads Ruling II's basins on the ground **with the envelope joined**
 (`hypsometry::remap_land_heights_on`, `level_land`'s `basin_ref`; only the substrate's call passes one, so every world
-without `belt_causal` is bit for bit as before). 71077345 at 800 km, 2 048 cells: **701 to 4 124 lake cells**, median
-833 to 839 m, frozen land 6.64 to 6.73 % (`71077345_800_2048_kq_earth_cb9_fixed.png`). Test
-`hypsometry::tests::a_basin_of_the_reference_keeps_its_depth`; both mutants red alone (basins read on `field`;
-the depth taken from `field`).
+without `belt_causal` is bit for bit as before). First build (`ee86f99b`): 71077345 at 800 km, 2 048 cells, 701 to
+4 124 lake cells, median 833 to 839 m, frozen land 6.64 to 6.73 % (`71077345_800_2048_kq_earth_cb9_fixed.png`).
+
+**Corrected the same day (its verifier):** that build did not keep the joined basin's depth. It took the reference's
+depth `d`, which already holds the envelope's step `de` between the overflow point and the floor, and remapped the floor
+as `curve(u + d) - d` while the overflow point's ground went to `curve(u + d - de)`, so with the envelope joined again a
+basin ended about `(1 - slope) de` deeper on the lowland (shallower where the curve is steeper than 1). On 71077345 its
+4 124 cells were mostly new lakes: 1 252 of the 3 823 unlevelled lake cells stayed lake. Now each basin cell is remapped
+against its overflow point's ground (`spill_pour_and_basin_weight` carries the overflow point through the
+Priority-Flood): the floor goes its ground depth under where the curve puts that point, so the joined basin keeps its
+depth exactly for an additive join. Rows `rows_overflow_fix_2048.txt`, `rows_overflow_fix_384.txt` (first arm
+`off/earth/cb9`, unlevelled):
+
+- 71077345 at 800 km, 2 048 cells: **3 110 lake cells in 20 lakes; 1 326 of the 3 823 unlevelled lake cells stay lake**
+  (the rest are land, a mean 524 m lower), median 827 m, frozen land 6.64 %. So the fix keeps a few more of the old
+  lakes than the first build and makes fewer new ones, but most of the 3 823 are still lost; why is not measured (open).
+- The nine worlds at 384 cells: within 2 lake cells and one lake of the first build on each world (300125 671 to 669
+  cells, 15 to 14 lakes; 71077345 at 800 km 1 to 2 lakes; the rest unchanged; 3 365 cells, 85 lakes in all), medians
+  441-903 m (KM O2's 224-1 006 m), frozen land within 0.04 point of the first build (Ruling KI's limit untouched).
+
+Tests: `hypsometry::tests::a_basin_of_the_reference_keeps_its_depth` (no step, the basins read on the reference;
+mutant: basins read on `field`), `an_envelope_step_at_the_overflow_is_not_counted_twice` (steps of 100 and 300 m, with
+and without Ruling IL and KI; the first build's depth reads 140 to 166 m and 340 to 365 m; mutants red alone), and
+`cartalith-engine`'s `the_substrate_levelling_keeps_the_basins_the_envelope_rims` (the call site: 715 against 581
+lake-deep cells at 256 cells; mutant `substrate_basin_ref(None)` red).
 
 ## 2. 4242 at 1 600 km: frozen land 7.9 % to 1.0 %
 
@@ -79,7 +100,9 @@ The levelling keeps 64-100 % of the belt worlds' lake cells; belts off it keeps 
 636). Medians with the fix stay in KM O2's 224-1 006 m (442-903 m); frozen land moves by at most 0.11 point.
 
 At 2 048 cells (the app): 4242 at 1 600 km 441 lakes / 23 326 cells belts off, 293 / 17 188 with CB-9 (291 / 17 190
-fixed), 2.1 % of land; the lakes lost are small ones on the flanks of the old stamped range and a channel through it.
+fixed), 2.1 % of land; the lakes lost are small ones on the flanks of the old stamped range. (Corrected 2026-12-20 by its
+verifier: this line also named "a channel through it" as a lost lake; in `4242_1600_2048_kq_earth.png` that channel is
+drawn in ocean colour, sea and not lake, so it is not among the lake cells lost.)
 
 **Realism of the density.** CB-9's worlds hold lakes on 0.1-6.4 % of land at 384 cells, 0.5-2.1 % on the two 2 048-cell
 worlds once fixed. Earth's lakes of 10 ha and more cover about 1.8 % of land (HydroLAKES, Messager et al. 2016), most of

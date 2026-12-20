@@ -3913,8 +3913,8 @@ pub(crate) struct Substrate {
 ///
 /// `basin_ref` (Ruling LA (an); only the substrate's site passes one): the surface whose closed basins Ruling II's rule
 /// keeps, in `field`'s units (`hypsometry::remap_land_heights_on`): the ground with the belt's envelope joined, so a
-/// basin the envelope rims keeps its depth and its lake. `None` reads the basins on `field`, the remap as before bit
-/// for bit.
+/// basin the envelope rims keeps its depth on the joined surface (each floor its ground depth under its overflow
+/// point's levelled ground) and its lake. `None` reads the basins on `field`, the remap as before bit for bit.
 ///
 /// Must never run twice on one world (the old site is skipped where the substrate's site ran), or change a cell
 /// under `sea` (the remap's own rule).
@@ -3939,6 +3939,25 @@ fn level_land(p: &WorldParams, field: &mut [f32], sea: f64, protect: Option<&[f3
         (p.hypsometry_il && p.hypsometry_ki).then_some(cartalith_terrain::hypsometry::KI_LIFT_CAP_M),
         refit_free,
     );
+}
+
+/// The substrate's [`level_land`] basin reference, `joined` as passed, except that a test may ask for the ground's own
+/// basins ([`SUBSTRATE_OWN_BASINS`]) to measure what the reference does on one world. Exists so a test can compare the
+/// two arms through the real substrate; in a build that is not a test it is the identity. Must never change `joined`
+/// outside a test.
+fn substrate_basin_ref(joined: Option<&[f32]>) -> Option<&[f32]> {
+    #[cfg(test)]
+    if SUBSTRATE_OWN_BASINS.with(std::cell::Cell::get) {
+        return None;
+    }
+    joined
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Test-only: the substrate's levelling reads Ruling II's basins on the ground alone, as before Ruling LA (an)
+    /// ([`substrate_basin_ref`]). Per thread, so a test sets it for its own run only.
+    static SUBSTRATE_OWN_BASINS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// **BR-1 (owner Ruling KC D1)**: whether a world's plates come from a window
@@ -4284,11 +4303,13 @@ pub(crate) fn tectonic_substrate(
     let field = match (&stamps, envelope) {
         (Some((_, zone, fold)), Some((raw0, under, env_m, lines, top, front, arc, normal))) => {
             let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, zone, share, top);
-            // Ruling LA (an): the levelling keeps the basins of the ground with the envelope joined (the surface the
-            // world will have), so an upland hollow the belt rims keeps its depth; read on the ground alone, the
-            // levelling flattened it (71077345 at 800 km, 2 048 cells: 701 lake cells against 3 823 unlevelled).
+            // Ruling LA (an): the levelling finds Ruling II's basins on the ground with the envelope joined (the surface
+            // the world will have), and keeps each one's depth on that surface: its floor goes its ground depth under
+            // where the curve puts its overflow point's ground, so with the envelope joined again it is as deep as
+            // before (`remap_land_heights_on`). Read on the ground alone, the levelling flattened the upland hollows
+            // the belt rims (71077345 at 800 km, 2 048 cells: 701 lake cells against 3 823 unlevelled).
             let joined = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-            level_land(p, &mut ground, sea, None, false, Some(&joined), gw, gh, world);
+            level_land(p, &mut ground, sea, None, false, substrate_basin_ref(Some(&joined)), gw, gh, world);
             let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
             // CB-6 (study section 11.10, round 4; Rulings KS, KX and KZ): stage 5 over stage 3, in metres on the join's
             // own scale (`per_m` is `join_envelope`'s): stage 3's own basins filled, then with `tect.belt_folds` the
@@ -6983,6 +7004,35 @@ mod tests {
         let (enclosed, deep) = enclosed_sea(&on.field, p.gw, p.gh, on.sea_level, cap);
         println!("CB-4: enclosed sea {enclosed} cells, {deep} deeper than the notch cap");
         assert!(deep > 2_000, "the enclosed sea survives the late breach: {deep} of {enclosed} cells deeper than the cap");
+    }
+
+    /// Protects: the substrate's call passes the joined surface as `level_land`'s basin reference (Ruling LA (an)), which
+    /// the hypsometry unit tests cannot see. The app's 800 km world, seed 71077345 (the investigation's world), causal
+    /// belts on, previewed through the real substrate (`preview::preview_field`) at 256 cells: the land cells pooled deeper
+    /// than the lake classifier's depth (0.004 of the field, `cartalith_civ::LAKE_DEPTH`, which this crate cannot name)
+    /// under their Priority-Flood fill, with the reference against the same world levelled on the ground's own basins
+    /// (`SUBSTRATE_OWN_BASINS`): at least 10 % more with the reference (measured 2026-12-20: 715 against 581). MUTATION: `substrate_basin_ref(Some(&joined))` as
+    /// `substrate_basin_ref(None)` in [`tectonic_substrate`] (the two arms are then one), and this goes red.
+    #[test]
+    fn the_substrate_levelling_keeps_the_basins_the_envelope_rims() {
+        let mut p = app_flag_window(71_077_345);
+        p.tect.belt_causal = true;
+        resolve_peak(&mut p);
+        let deep = |own: bool| {
+            SUBSTRATE_OWN_BASINS.with(|c| c.set(own));
+            let (field, b) = preview::preview_field(&p, 256).expect("a 256-cell preview");
+            SUBSTRATE_OWN_BASINS.with(|c| c.set(false));
+            let gh = field.len() / 256;
+            let (fill, _) = cartalith_terrain::hypsometry::spill_and_basin_weight(&field, b, &[], cartalith_terrain::hypsometry::BasinGrid { gw: 256, gh, wrap: p.world });
+            (0..field.len()).filter(|&i| f64::from(field[i]) > b && f64::from(fill[i] - field[i]) > 0.004).count()
+        };
+        let (with, own) = (deep(false), deep(true));
+        println!("Ruling LA (an): {with} cells deeper than the lake depth with the joined reference, {own} on the ground's own basins");
+        // Measured 2026-12-20 (branch head 77c0267c plus this change): 715 against 581, 23 % more. The bar asks for 10 %,
+        // so a change elsewhere in the belt (CB-6's basin fill) can move both without turning this red, and the mutant's
+        // equal arms cannot pass it.
+        assert!(own >= 100, "the world holds basins on its own ground: {own}");
+        assert!(with * 10 >= own * 11, "the joined reference keeps the envelope's basins: {with} deep cells against {own} without it");
     }
 
     /// **The app's world at 800 km** (`seed`, 1 024 x 656 cells): the height flags of Rulings IE to KI and the relief stage,
