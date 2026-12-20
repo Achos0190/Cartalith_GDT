@@ -2841,6 +2841,7 @@ func _build_editor_pane(parent: Control, docked: bool = false) -> void:
 		return bridge.vault_embed_open(from, inner, PackedStringArray(stack))
 	ed.embed_image = func(r: Dictionary) -> Dictionary: return _embed_image(r)
 	ed.chronos_source = func(t: String) -> Dictionary: return bridge.vault_note_chronos(t)
+	ed.fence_source = func(t: String) -> Array: return bridge.vault_note_fences(t)
 	ed.task_toggler = func(t: String, line: int) -> Dictionary: return bridge.vault_toggle_task(t, line)
 	ed.chronos_year_requested.connect(_on_chronos_year)
 	## VE-5: the copy of the note's links at the end of Preview (`VAULT_EDITOR_PROPOSAL.md` s.3.2), for every place the side
@@ -4514,7 +4515,8 @@ func _build_browse_preview(parent: Control, data: Dictionary) -> void:
 				"embed": func(inner: String, stack: Array) -> Dictionary:
 					var origin := String(stack.back()) if not stack.is_empty() else from_rel
 					return bridge.vault_embed_open(origin, inner, PackedStringArray(stack)),
-				"image": func(r: Dictionary) -> Dictionary: return _embed_image(r)})
+				"image": func(r: Dictionary) -> Dictionary: return _embed_image(r),
+				"fences": func(t: String) -> Array: return bridge.vault_note_fences(t)})
 			last_keys.assign(MdEditor.embed_keys)
 		redraw.call()
 		body.meta_clicked.connect(func(meta: Variant):

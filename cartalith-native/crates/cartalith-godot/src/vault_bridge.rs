@@ -1894,6 +1894,28 @@ impl WorldGen {
         d
     }
 
+    /// Every fenced block of `text`, chronos or not (`cartalith_vault::chronos::fences`, pure):
+    /// `[{open, close, closed, chronos, quoted, body}]`, lines 0-based. The note editor draws code and
+    /// timelines from this, so it uses the one fence rule of the Chronos path (a tilde fence, a longer
+    /// fence, an info string, a callout, a BOM, a block inside an example) and keeps none of its own.
+    /// Writes nothing.
+    #[func]
+    fn vault_note_fences(&self, text: GString) -> Array<VarDictionary> {
+        cartalith_vault::chronos::fences(&text.to_string())
+            .into_iter()
+            .map(|f| {
+                vdict! {
+                    "open" => f.open as i64,
+                    "close" => f.close as i64,
+                    "closed" => f.closed,
+                    "chronos" => f.chronos,
+                    "quoted" => f.quoted,
+                    "body" => f.body.as_str(),
+                }
+            })
+            .collect()
+    }
+
     /// Every tag in `text`: `[{tag, start, end, line, frontmatter}]`, `tag`
     /// without its `#`, `frontmatter` true for the `tags` property's values.
     /// Code, links, headings' own `#` and URL fragments are not tags.

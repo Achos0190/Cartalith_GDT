@@ -212,6 +212,9 @@ var note_path := ""
 var embed_source: Callable = Callable()
 var embed_image: Callable = Callable()
 var chronos_source: Callable = Callable()
+## `fence_source(text) -> Array` is `vault_note_fences`: the crate's one fence reader, which decides where every code
+## and chronos block of a note starts and ends (`_fence_spans`). Without it Preview falls back to the plain rule.
+var fence_source: Callable = Callable()
 var task_toggler: Callable = Callable()
 ## Embed keys the user expanded (key -> true), kept across re-renders; the keys come from the last render.
 var _embeds_open := {}
@@ -761,6 +764,8 @@ func _render_hooks() -> Dictionary:
 		h["image"] = embed_image
 	if chronos_source.is_valid():
 		h["chronos"] = chronos_source
+	if fence_source.is_valid():
+		h["fences"] = fence_source
 	if task_toggler.is_valid():
 		h["ticks"] = true
 	return h
@@ -2778,7 +2783,8 @@ static var _link_ctx: Callable = Callable()
 ## The host hooks `to_bbcode` is rendering under (VE-7), set and cleared like `_link_ctx`. Keys, all
 ## optional: `embed` (`(inner, stack) -> Dictionary`, the crate's `vault_embed_open`), `image`
 ## (`(embed_result) -> {src, w, h}`, or `{}` when the picture cannot be drawn), `chronos`
-## (`(block_text) -> Dictionary`, `vault_note_chronos`), `ticks` (true when a task's box may be
+## (`(block_text) -> Dictionary`, `vault_note_chronos`), `fences` (`(note_text) -> Array`, `vault_note_fences`, the crate's
+## fence reader), `ticks` (true when a task's box may be
 ## clicked), `stack` (the notes being drawn, the open note first) and `open` (embed key -> expanded).
 ## With none of them the output is what it was before VE-7 for everything but the new block kinds
 ## (tables, callout colours), which need no host.
@@ -2963,7 +2969,16 @@ static func _chronos_bbcode(block_lines: PackedStringArray, accent: String, dim:
 	var hook: Callable = _hooks.get("chronos", Callable())
 	var r: Dictionary = {}
 	if hook.is_valid():
-		r = hook.call("```chronos\n" + "\n".join(block_lines) + "\n```")
+		## The block is handed to the crate re-fenced; a fence longer than any backtick run in the body (a block the
+		## note held in a four-backtick fence may hold a ``` line) so the body cannot close it early.
+		var fence := "```"
+		for l in block_lines:
+			var run := 0
+			while run < String(l).length() and String(l)[run] == "`":
+				run += 1
+			if run >= fence.length():
+				fence = "`".repeat(run + 1)
+		r = hook.call(fence + "chronos\n" + "\n".join(block_lines) + "\n" + fence)
 	if not bool(r.get("ok", false)):
 		return "[code]" + _esc("\n".join(block_lines)) + "[/code]"
 	var events: Array = (r.get("events", []) as Array).duplicate()
@@ -3120,15 +3135,57 @@ static func _embed_inline(inner: String, accent: String) -> String:
 	return _embed_notice(r, inner)
 
 
+## The fenced blocks of `md` by the line they open on: `{open_line: {open, close, closed, chronos, quoted, body}}`.
+## **The rule is the crate's** (`cartalith_vault::chronos::fences`, through the `fences` hook = `vault_note_fences`), the
+## one reader the Chronos strip, import and scan use, so Preview draws a timeline exactly where the scan finds one:
+## tildes, a longer outer fence, an info string, a callout, a BOM, a block inside an example (`OUTSTANDING_WORK.md`,
+## the fence row, 2026-12-20). This script keeps no fence rule of its own.
+## Without the hook (a render with no vault, or a probe's static call) there is no reader to ask, so the old plain
+## rule stands as a **fallback**: a line starting with three backticks toggles a block, its language lower-cased,
+## `chronos` only when spelt so. It is kept only so those renders are what they were; the app's Preview always has the hook.
+static func _fence_spans(md: String) -> Dictionary:
+	var by_open := {}
+	var hook: Callable = _hooks.get("fences", Callable())
+	if hook.is_valid():
+		for f in hook.call(md):
+			by_open[int((f as Dictionary)["open"])] = f
+		return by_open
+	var lines := md.split("\n")
+	var open := -1
+	var lang := ""
+	var buf := PackedStringArray()
+	for i in lines.size():
+		var line := String(lines[i])
+		if line.strip_edges().begins_with("```"):
+			if open >= 0:
+				by_open[open] = {"open": open, "close": i, "closed": true, "chronos": lang == "chronos", "quoted": false, "body": "\n".join(buf)}
+				open = -1
+				buf = PackedStringArray()
+			else:
+				open = i
+				lang = line.strip_edges().trim_prefix("```").strip_edges().to_lower()
+		elif open >= 0:
+			buf.append(line)
+	if open >= 0:
+		by_open[open] = {"open": open, "close": lines.size() - 1, "closed": false, "chronos": lang == "chronos", "quoted": false, "body": "\n".join(buf)}
+	return by_open
+
+
+## One fenced block as BBCode: a timeline when the crate says it is a `chronos` block (and the host can read it),
+## otherwise the text as code. Never re-reads the fence: `f` is a `_fence_spans` entry.
+static func _fence_bbcode(f: Dictionary, accent: String, dim: String) -> String:
+	var body := PackedStringArray(String(f["body"]).split("\n")) if String(f["body"]) != "" else PackedStringArray()
+	if bool(f["chronos"]):
+		return _chronos_bbcode(body, accent, dim)
+	return "[code]" + _esc("\n".join(body)) + "[/code]"
+
+
 static func _to_bbcode(md: String, accent_hex: String, dim_hex: String) -> String:
 	var accent := accent_hex if accent_hex != "" else DccTheme.c("accent").to_html(false)
 	var dim := dim_hex if dim_hex != "" else DccTheme.c("text_dim").to_html(false)
 	var out := PackedStringArray()
-	var in_code := false
-	var code_lang := ""
 	var in_callout := false
 	var callout_col := accent
-	var code_buf := PackedStringArray()
 	var bullet := RegEx.create_from_string("^(\\s*)[-*+] (.*)$")
 	var number := RegEx.create_from_string("^(\\s*)(\\d+)[.)] (.*)$")
 	var task := RegEx.create_from_string("^(\\s*)[-*+] \\[(.)\\] (.*)$")
@@ -3146,24 +3203,18 @@ static func _to_bbcode(md: String, accent_hex: String, dim_hex: String) -> Strin
 		out.append("[color=#%s][code]%s[/code][/color]" % [dim, _esc(fm)])
 		md = body
 	var lines := md.split("\n")
+	var fences := _fence_spans(md)
 	var skip_to := 0
 	for i in lines.size():
 		if i < skip_to:
 			continue
 		var line := String(lines[i])
-		if line.strip_edges().begins_with("```"):
-			if in_code:
-				if code_lang == "chronos":
-					out.append(_chronos_bbcode(code_buf, accent, dim))
-				else:
-					out.append("[code]" + _esc("\n".join(code_buf)) + "[/code]")
-				code_buf = PackedStringArray()
-			else:
-				code_lang = line.strip_edges().trim_prefix("```").strip_edges().to_lower()
-			in_code = not in_code
-			continue
-		if in_code:
-			code_buf.append(line)
+		## A fenced block is drawn whole, from the span the crate's one fence reader found (`_fence_spans`).
+		if fences.has(i):
+			var f: Dictionary = fences[i]
+			out.append(_fence_bbcode(f, accent, dim))
+			## An unclosed plain block runs to the end of the note; a quoted one ends where its quote does.
+			skip_to = lines.size() if (not bool(f["closed"]) and not bool(f["quoted"])) else int(f["close"]) + 1
 			continue
 		## A callout: the header line names its type and optional title (the
 		## `+`/`-` fold marker is dropped -- there is nothing to fold here), and
@@ -3245,11 +3296,6 @@ static func _to_bbcode(md: String, accent_hex: String, dim_hex: String) -> Strin
 			out.append("[color=#%s]%s[/color]" % [dim, "─".repeat(24)])
 			continue
 		out.append(inline_bbcode(line, accent))
-	if in_code:
-		if code_lang == "chronos":
-			out.append(_chronos_bbcode(code_buf, accent, dim))
-		else:
-			out.append("[code]" + _esc("\n".join(code_buf)) + "[/code]")
 	return "\n".join(out)
 
 

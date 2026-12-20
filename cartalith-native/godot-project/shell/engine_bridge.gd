@@ -9425,6 +9425,14 @@ func vault_note_chronos(text: String) -> Dictionary:
 		return {"ok": false, "error": "Chronos blocks are not available in this version of Cartalith."}
 	return world_gen.vault_note_chronos(text)
 
+## Every fenced block of `text`, chronos or not, by the crate's one fence rule (`WorldGen.vault_note_fences`, pure):
+## `[{open, close, closed, chronos, quoted, body}]`, lines 0-based. `[]` on a build without it (the editor's hook is
+## then present and finds no block; the dll and the scripts ship together, so that build does not occur).
+func vault_note_fences(text: String) -> Array:
+	if not _has("vault_note_fences"):
+		return []
+	return world_gen.vault_note_fences(text)
+
 ## Every whole-word, case-insensitive mention of `name` in `text` that is not inside a link, code, the
 ## properties or a URL (`WorldGen.vault_mention_spans`, pure): `[{start, end, line, text}]`, offsets in
 ## characters, `line` 0-based. `[]` on a build without it (read as "no mention", which only hides a button).

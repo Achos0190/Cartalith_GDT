@@ -359,6 +359,64 @@ pub fn parse(text: &str) -> Chronos {
     out
 }
 
+/// One fenced block of a note, as the note editor needs it to draw the note (`markdown_editor.gd`
+/// `_to_bbcode`, through `vault_note_fences`). Line numbers are 0-based, in `text.lines()` order (a leading BOM
+/// removed), which is the editor's own `split("\n")` order once its `\r\n` are folded.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FenceSpan {
+    /// The line holding the opener.
+    pub open: usize,
+    /// The last line the block covers: its closer, or, when it never closed, its last content line (or the opener).
+    /// The line after it is an ordinary line to read again.
+    pub close: usize,
+    /// Whether a closer line was found. `false` is "ran to the end of the note, or of its quote".
+    pub closed: bool,
+    /// Whether the info string's first word is exactly `chronos` (the same test as [`parse`]).
+    pub chronos: bool,
+    /// Whether the block opened behind `>` quote markers (a callout).
+    pub quoted: bool,
+    /// The content lines joined with `\n`. A quoted block's have their markers removed and are trimmed; a plain
+    /// block's are as written, so a code block keeps its indentation.
+    pub body: String,
+}
+
+/// Every fenced block of `text`, chronos or not, by the SAME [`Fence`] rule [`parse`] reads with: the note editor
+/// draws the note from this list instead of keeping a fence rule of its own (the editor toggled on any line
+/// starting with three backticks, so it disagreed with the scan on tildes, a longer fence, an info string, a
+/// callout, a BOM and a block inside an example; verifier 2026-12-20). It never judges a block's content.
+/// Pinned against `parse` by `fence_spans_agree_with_parse_on_every_shape`.
+pub fn fences(text: &str) -> Vec<FenceSpan> {
+    let mut out = Vec::new();
+    // The open block, the line it opened on, the last line it has covered, and its content lines.
+    let mut inside: Option<(Fence, usize, usize, Vec<&str>)> = None;
+    let finish = |out: &mut Vec<FenceSpan>, (f, open, last, body): (Fence, usize, usize, Vec<&str>), closed: bool| {
+        out.push(FenceSpan { open, close: last, closed, chronos: f.chronos, quoted: f.quoted(), body: body.join("\n") });
+    };
+    for (i, raw) in strip_bom(text).lines().enumerate() {
+        if let Some((f, open, last, mut body)) = inside.take() {
+            match f.step(raw) {
+                Step::Content(line) => {
+                    body.push(if f.quoted() { line } else { raw });
+                    inside = Some((f, open, i, body));
+                    continue;
+                }
+                Step::Close => {
+                    finish(&mut out, (f, open, i, body), true);
+                    continue;
+                }
+                Step::Left => finish(&mut out, (f, open, last, body), false),
+            }
+        }
+        if let Some(f) = Fence::open(raw) {
+            inside = Some((f, i, i, Vec::new()));
+        }
+    }
+    if let Some(b) = inside {
+        finish(&mut out, b, false);
+    }
+    out
+}
+
 /// One trimmed item line, or `None` if it is not one.
 pub fn parse_line(line: &str) -> Option<Event> {
     let mut chars = line.chars();
@@ -1079,5 +1137,51 @@ mod tests {
         assert_eq!(parse(&out).events.len(), 2);
         let md = "````md\n```chronos\n- [1] A\n```\n````\n";
         assert!(append_line(md, "- [2] B").unwrap().ends_with("````\n\n```chronos\n- [2] B\n```\n"));
+    }
+
+    /// Protects: `fences` is the same reader as `parse` -- on every shape the verifier named (tildes, a
+    /// longer fence, an info string, `Chronos`, a callout, a BOM, an example, unclosed) its chronos spans
+    /// number `parse`'s blocks and their bodies read to `parse`'s events -- and the spans' lines are right:
+    /// open, close, closed, quoted, body.
+    #[test]
+    fn fence_spans_agree_with_parse_on_every_shape() {
+        let shapes = [
+            "```chronos\n- [1] A\n```\n",
+            "~~~chronos\n- [1] A\n```\n- [2] B\n~~~\n",
+            "````chronos\n- [1] A\n```\n- [2] B\n````\n- [3] out\n",
+            "```chronos title=x\n- [1] A\n```\n",
+            "```Chronos\n- [1] A\n```\n",
+            "> [!note] H\n> ```chronos\n> > ORDERBY: time\n> - [1] A\n> ```\n- [9] out\n",
+            "> ```chronos\n> - [1] A\n\n- [2] not in the quote\n```chronos\n- [3] C\n```\n",
+            "\u{feff}```chronos\n- [1] A\n```\n",
+            "````md\n```chronos\n- [1] A\n```\n````\n```chronos\n- [2] B\n```\n",
+            "```chronos\n- [1] A\nnot an item\n- [2] B\n",
+        ];
+        for s in shapes {
+            let want = parse(s);
+            let spans = fences(s);
+            let mut got = Chronos::default();
+            for sp in spans.iter().filter(|sp| sp.chronos) {
+                got.blocks += 1;
+                for l in sp.body.lines() {
+                    read_body_line(&mut got, l.trim());
+                }
+            }
+            assert_eq!((got.blocks, got.events.len(), got.skipped), (want.blocks, want.events.len(), want.skipped), "{s:?}");
+        }
+        // Lines and flags, literal.
+        let s = "x\n````md\n```chronos\n  - [1] A\n```\n````\ny\n~~~chronos\n- [2] B\n";
+        let spans = fences(s);
+        assert_eq!(spans.len(), 2);
+        assert_eq!((spans[0].open, spans[0].close, spans[0].closed, spans[0].chronos), (1, 5, true, false));
+        assert_eq!(spans[0].body, "```chronos\n  - [1] A\n```");
+        assert_eq!((spans[1].open, spans[1].close, spans[1].closed, spans[1].chronos, spans[1].quoted), (7, 8, false, true, false));
+        // A quoted block ends before the first line outside its quote, which opens again as an ordinary line.
+        let s = "> ```chronos\n> - [1] A\n\n```\ncode\n```\n";
+        let spans = fences(s);
+        assert_eq!(spans.len(), 2);
+        assert_eq!((spans[0].open, spans[0].close, spans[0].closed, spans[0].quoted, spans[0].body.as_str()), (0, 1, false, true, "- [1] A"));
+        assert_eq!((spans[1].open, spans[1].close, spans[1].closed), (3, 5, true));
+        assert!(fences("no fences here\n").is_empty());
     }
 }
