@@ -645,6 +645,11 @@ pub enum RecoveryPhase {
 impl RecoveryPhase {
     /// `_CIV_RECOVERY_FRAC[phase]` -- `None` for `Stable` (the reference's
     /// own `null` entry, "no-op").
+    ///
+    /// The `(lo, hi)` fraction of its current population each settlement keeps under
+    /// [`civ_apply_recovery`]; the values are the reference's.
+    /// Why `None` and not `(1.0, 1.0)`: a no-op must also skip the random draw, which a `1.0` band
+    /// would not. It must never be given a made-up band for `Stable`.
     pub fn frac_band(self) -> Option<(f64, f64)> {
         match self {
             RecoveryPhase::Stable => None,
@@ -655,7 +660,9 @@ impl RecoveryPhase {
         }
     }
 
-    /// `_CIV_RECOVERY_NAME[phase]`.
+    /// `_CIV_RECOVERY_NAME[phase]`: the label the reference shows for the phase, kept byte for byte
+    /// (the `·` separators included) so any text built from it matches the reference's. Display only:
+    /// nothing may branch on this string, use the variant.
     pub fn name(self) -> &'static str {
         match self {
             RecoveryPhase::Stable => "Stable",
@@ -1109,6 +1116,11 @@ pub struct CollapseCharWeights {
 
 impl CollapseCharacter {
     /// `_CIV_COLLAPSE_CHAR_WEIGHTS[character]` (reference lines 24653-24658).
+    ///
+    /// Which of three stresses a collapse of this character weighs most: trade loss for `Trade`,
+    /// density for `Disease`, undefended violence for `Conflict`, a blend for `Mixed`. The values
+    /// are the reference's own (each row sums to 1); this port records no measurement behind them
+    /// (source not recorded beyond the reference).
     pub fn weights(self) -> CollapseCharWeights {
         match self {
             CollapseCharacter::Trade => CollapseCharWeights {
@@ -1135,6 +1147,11 @@ impl CollapseCharacter {
     }
 
     /// `_CIV_COLLAPSE_MIGRATION_BIAS[character]` (reference line 24663).
+    ///
+    /// A multiplier on how many people leave rather than die: disease keeps people home (`0.6`),
+    /// conflict drives them out (`1.4`), the others are neutral. It scales only the migration rate
+    /// ([`civ_mortality_migration_rates`]), never mortality. Values are the reference's; no source
+    /// beyond the reference is recorded.
     pub fn migration_bias(self) -> f64 {
         match self {
             CollapseCharacter::Trade => 1.0,
@@ -1145,14 +1162,20 @@ impl CollapseCharacter {
     }
 }
 
-/// `_CIV_COLLAPSE_MAX_MORTALITY` (reference line 24662).
+/// `_CIV_COLLAPSE_MAX_MORTALITY` (reference line 24662): the share of a settlement that dies in one
+/// collapse step at full severity and full stress (`severity * stress` both `1`). Used only by
+/// [`civ_mortality_migration_rates`]. Value is the reference's; no measurement behind it is recorded.
 pub const CIV_COLLAPSE_MAX_MORTALITY: f64 = 0.15;
-/// `_CIV_COLLAPSE_MAX_MIGRATION` (reference line 24662).
+/// `_CIV_COLLAPSE_MAX_MIGRATION` (reference line 24662): the matching ceiling for the share that
+/// leaves, before [`CollapseCharacter::migration_bias`] scales it. Value is the reference's; no
+/// measurement behind it is recorded.
 pub const CIV_COLLAPSE_MAX_MIGRATION: f64 = 0.25;
 /// `_CIV_MIGRATE_BETA` (reference line 24664): gravity-model distance-decay
 /// exponent (Zipf 1946 / Ravenstein 1885, literature-typical 1-2).
 pub const CIV_MIGRATE_BETA: f64 = 1.5;
-/// `_CIV_ABANDON_FLOOR` (reference line 24665).
+/// `_CIV_ABANDON_FLOOR` (reference line 24665): a settlement left under 20 people after a collapse
+/// step is dropped as abandoned, counted in `failed`, rather than kept as a tiny place. It is a
+/// population, not a share; value is the reference's, with no source recorded for the 20.
 pub const CIV_ABANDON_FLOOR: f64 = 20.0;
 /// `_CIV_FORTIFIED_BONUS` (reference line 24666): migration destination
 /// attractiveness bonus for fortified/exchange-tier centres.
@@ -1385,6 +1408,10 @@ pub fn civ_mortality_migration_rates(
 }
 
 /// `_civGravityMigrate`'s return shape (reference: `{received, unplaced}`).
+///
+/// `received[j]` is the migrants place `j` took in (same index as the `places` slice passed in);
+/// `unplaced` is what no destination had room for, reported so people are not silently created
+/// or lost. The two together must account for every migrant offered.
 #[derive(Debug, Clone)]
 pub struct GravityMigrateResult {
     pub received: Vec<f64>,
@@ -1518,6 +1545,10 @@ pub struct CollapseStepStats {
 
 /// `_civCollapseStep`'s return shape (reference:
 /// `{places, stats, normBByTid}`).
+///
+/// `places` are the survivors after the step (abandoned ones are gone), `stats` the counts for the
+/// status line, and `norm_b_by_tid` the centrality baseline the caller must thread into the next
+/// step. It never holds a place that was dropped as abandoned.
 #[derive(Debug, Clone)]
 pub struct CollapseStepResult {
     pub places: Vec<CollapsePlace>,
@@ -1719,13 +1750,16 @@ pub fn civ_collapse_step(
     }
 }
 
-/// `_civRecoveryGrowthStep`'s stats shape (reference: `{grew}`).
+/// `_civRecoveryGrowthStep`'s stats shape (reference: `{grew}`): the number of settlements the step
+/// processed (the length of the output list; every input is kept, whether or not its population
+/// actually rose), for the status line. It reports the step; it does not drive it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct RecoveryStepStats {
     pub grew: u32,
 }
 
-/// `_civRecoveryGrowthStep`'s return shape (reference: `{places, stats}`).
+/// `_civRecoveryGrowthStep`'s return shape (reference: `{places, stats}`): the grown settlements
+/// (none are added or dropped, unlike a collapse step) and the [`RecoveryStepStats`] for the step.
 #[derive(Debug, Clone)]
 pub struct RecoveryStepResult {
     pub places: Vec<CollapsePlace>,
@@ -2048,6 +2082,10 @@ impl TerritoryFrame {
     }
 
     /// Whether this frame stands on its own (`Key`) rather than depending on another year.
+    ///
+    /// The test that decides what a write may leave in place: a `Delta` must have its `base_year`
+    /// present and reconstructable, a `Key` needs nothing else. It never reads the raster, so it is
+    /// `true` for an empty `Key` too ([`TerritoryFrame::empty`]).
     pub fn is_key(&self) -> bool {
         matches!(self, TerritoryFrame::Key(_))
     }

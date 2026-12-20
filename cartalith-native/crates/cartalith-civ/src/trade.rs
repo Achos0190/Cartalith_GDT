@@ -123,6 +123,11 @@ pub const SUPPLIER_SHARE: f64 = 0.6;
 
 /// `_civFoodDeliverable`'s own noise floor (reference line 24140:
 /// `if(frac<=0.01) continue`).
+///
+/// A supplier whose deliverable fraction is at or below this is dropped from the candidate list,
+/// so a faraway or slow route cannot add a trickle that would only create thousands of near-zero
+/// flows. The test is `<=`, as in the reference; changing it to `<` moves every match. The `0.01`
+/// is the reference's value, with no source recorded for it.
 pub const DELIVERABLE_FLOOR: f64 = 0.01;
 
 /// `CIV_GOOD_BULK` (reference line 24356), restricted to the fifteen keys
@@ -364,6 +369,10 @@ pub struct UnmetNeed {
 
 /// Everything one match produces. Held by the caller for as long as it wants
 /// it and by nothing else.
+///
+/// The flows, the needs nobody met, per-settlement water access and the load each way carries. It
+/// is a value: the match keeps no copy and no cache, and a way's `way_load` is derived from
+/// `flows`, so editing one without the other leaves the network inconsistent.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TradeNetwork {
     pub flows: Vec<TradeFlow>,
@@ -862,6 +871,11 @@ pub struct FoodShedInput<'a> {
 }
 
 /// `_civFoodShed`'s return (reference line 24051).
+///
+/// How many people a settlement's land and its trading partners can feed, split by where the food
+/// comes from so the panel can say *why* a town is bigger than its own fields allow. The three
+/// capacities add to `supported`. It reports a result; it never feeds back into the settlement's
+/// own catchment ceiling.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FoodShed {
     /// The settlement's own catchment ceiling, less what its own farmers
@@ -1283,6 +1297,10 @@ pub const CHARCOAL_KG_PER_HA_YR: f64 = 1000.0;
 
 /// `ORE_TO_BLOOM_RECOVERY` (reference line 24206) — §10.2: 41 kg of ore
 /// yields ~13.5 kg of bloom.
+///
+/// The share of ore mass that comes out as workable iron bloom (13.5/41, rounded to `0.33`).
+/// Applied once, to turn ore into iron in [`Smelting`]; the reference cites the 41/13.5 figures but
+/// this port has not re-checked them (source: the reference's §10.2 comment).
 pub const ORE_TO_BLOOM_RECOVERY: f64 = 0.33;
 
 /// `_CIV_ORE_KG_PER_HA_YR` (reference line 24207) — the reference's own
@@ -1291,6 +1309,10 @@ pub const ORE_TO_BLOOM_RECOVERY: f64 = 0.33;
 pub const ORE_KG_PER_HA_YR: f64 = 900.0;
 
 /// `_civPlaceSmelting`'s return (reference line 24209).
+///
+/// What one settlement's iron industry can make per year and what limits it: ore or fuel. The two
+/// flags, `fuel_poor` and `ore_rich`, are what turn a smelting town into an ore importer or a
+/// charcoal exporter; they must not both be true.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Smelting {
     pub iron_kg_yr: f64,
@@ -1416,6 +1438,9 @@ pub fn civ_place_smelting(w: &PlaceWorld, x: usize, y: usize, kind: SettlementKi
 }
 
 /// `_civSaltAccess`'s return (reference line 24431).
+///
+/// Whether a settlement has any pre-industrial source of salt, and which one. `has` is `false`
+/// only when `source` is `"none"`; the two must never disagree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SaltAccess {
     pub has: bool,
@@ -1433,9 +1458,17 @@ impl Default for SaltAccess {
 }
 
 /// `_civSaltAccess`'s salt-deposit threshold (reference line 24437).
+///
+/// The windowed mean of the `salt` resource potential above which a place counts as sitting on a
+/// rock-salt or brine deposit (branch 2). Strict `>`, as in the reference. The `0.25` is the
+/// reference's; no source recorded.
 pub const SALT_DEPOSIT_MEAN: f64 = 0.25;
 
 /// `_civSaltAccess`'s salt-lake aridity threshold (reference line 24439).
+///
+/// A lake biome cell, or a playa, with rain below this reads as a salt lake (branch 3): an inland
+/// body that evaporates faster than it fills. Strict `<`, as in the reference; the `0.30` is the
+/// reference's, source not recorded.
 pub const SALT_LAKE_MAX_RAIN: f64 = 0.30;
 
 /// `_civSaltAccess` (reference lines 24430-24441, v1.37): which of salt's
@@ -1567,6 +1600,10 @@ pub fn civ_salt_access(w: &PlaceWorld, x: usize, y: usize, nav: NavKind) -> Salt
 //    [`civ_salt_access`]'s branch 3 uses for the same reason.
 
 /// One row of [`CIV_TRADE_CATEGORIES`] (reference line 24252).
+///
+/// A need every settlement has (salt, fibre, husbandry and the like), its severity when unmet, and
+/// the resource fields that can supply it. A row is data that [`civ_place_trade`]'s checklist reads;
+/// adding a category is a change to the reference's table, not a local edit.
 #[derive(Debug, Clone, Copy)]
 pub struct TradeCategory {
     pub key: &'static str,
@@ -1636,6 +1673,10 @@ pub const CIV_TRADE_CATEGORIES: [TradeCategory; 7] = [
 ];
 
 /// One row of [`CIV_SETTLEMENT_ARCHETYPES`] (reference line 24270).
+///
+/// A named terrain-and-resource package a settlement can match, with a one-line `note` for the
+/// panel. The table is ordered most specific first and [`civ_place_archetype`] returns the first
+/// match, so the order is part of the data.
 #[derive(Debug, Clone, Copy)]
 pub struct SettlementArchetype {
     pub key: &'static str,
@@ -1696,6 +1737,10 @@ pub const CIV_SPEC_EXPORT: &[(&str, Option<&str>)] = &[
 
 /// `_CIV_SPEC_NEEDS_FOOD` (reference line 23852): specialisations that imply
 /// a standing food dependency.
+///
+/// These settlements do not grow their own food (fishers, miners, loggers, trade hubs, monasteries,
+/// garrisons), so [`civ_place_trade`] adds `food` to their imports whatever their land holds. The
+/// list is the reference's own.
 pub const CIV_SPEC_NEEDS_FOOD: &[&str] =
     &["fishing", "mining", "timber", "trade_hub", "monastic", "garrison"];
 
@@ -1752,13 +1797,23 @@ pub fn civ_place_archetype(
 
 /// `MANURE_MAX_UPLIFT` (reference line 24311) — ceiling on yield gain from
 /// manuring, labour-bound.
+///
+/// The most a pasture share can add to cropland yield (`0.35`, i.e. 35 %). The reference's value;
+/// no source recorded here.
 pub const MANURE_MAX_UPLIFT: f64 = 0.35;
 
 /// `PASTURE_IDEAL_SHARE` (reference line 24312) — the pasture share that
 /// best supports adjacent cropland.
+///
+/// The share of a catchment's land under pasture at which the manure uplift peaks (`0.45`); above
+/// it, pasture competes with crops. The reference's value; no source recorded here.
 pub const PASTURE_IDEAL_SHARE: f64 = 0.45;
 
 /// `_civPlacePastoralBalance`'s return (reference line 24314).
+///
+/// The land-use tension between pasture and cropland over a settlement's catchment: the two shares,
+/// the yield gain manuring gives and the competition cost, plus a label. [`Default`] is the
+/// reference's baseline for a catchment with no land at all, never a plausible mixed economy.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PastoralBalance {
     pub pasture_share: f64,
@@ -1885,6 +1940,11 @@ pub fn civ_place_pastoral_balance(
 }
 
 /// One [`CIV_TRADE_CATEGORIES`] row's verdict for one settlement.
+///
+/// Whether the category's need is met and, if not, which of its own resources are short, so the
+/// panel can name them. `missing` lists only the category's resources at or below the `0.10` floor
+/// that the world's trade actually consumes ([`CIV_CONSUMED_RESOURCES`]); `met` is judged separately,
+/// so `missing` may be non-empty on a met row and must not be read as the verdict.
 #[derive(Debug, Clone, PartialEq)]
 pub struct TradeChecklistRow {
     pub key: &'static str,

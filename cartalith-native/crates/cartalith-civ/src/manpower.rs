@@ -231,6 +231,10 @@ pub const SOLDIER_UPKEEP_BY_BRACKET: [f64; 7] =
 /// on, highest first. Index `i` of [`alpha_bracket`] is `α ≥ ALPHA_BRACKETS[i]`
 /// and below every earlier entry; `α` under the last one (or `NaN`) is
 /// bracket `6`.
+///
+/// The thresholds are the owner's era table's (`MILITARY_MANPOWER_SCOPE.md`: α >= 0.93, 0.85, 0.70,
+/// 0.45, 0.25, then below). They also index [`SOLDIER_UPKEEP_BY_BRACKET`], so moving one re-derives
+/// that table.
 pub const ALPHA_BRACKETS: [f64; 6] = [0.93, 0.85, 0.70, 0.45, 0.25, 0.10];
 
 /// Which [`ALPHA_BRACKETS`] bracket `alpha` falls in, `0..=6`. The one place
@@ -319,7 +323,10 @@ pub fn soldier_upkeep(alpha: f64, fee: f64) -> f64 {
 /// managed. The floor is a polity that taxes almost nothing it does not
 /// consume on the spot.
 pub const EXTRACTION_FLOOR: f64 = 0.04;
-/// See [`EXTRACTION_FLOOR`].
+/// Upper end of the same range (see [`EXTRACTION_FLOOR`], which carries the share-of-what
+/// reading); `fiscal_extraction_efficiency` approaches it as `state_capacity` rises (that is clamped to `0.95`, so the
+/// ceiling itself is never quite reached). Both ends are
+/// the owner's specification's `0.04 .. 0.16` (`MILITARY_MANPOWER_SCOPE.md`, fiscal extraction).
 pub const EXTRACTION_CEILING: f64 = 0.16;
 
 /// The floor and ceiling of [`MilitaryDrivers::ecological_factor`] -- how
@@ -391,9 +398,15 @@ pub const ECOLOGICAL_CEILING: f64 = 4.0;
 /// the men who live where the fighting is. What it cannot do is reach the
 /// rest of the pool, which is what the other two terms buy.
 pub const LEVY_BASE: f64 = 0.04;
-/// See [`LEVY_BASE`].
+/// The levy's administration term: what the state's reach (`state_capacity`, `0..1`) adds to
+/// [`LEVY_BASE`] in `levy_reach = LEVY_BASE + LEVY_STATE*state + LEVY_LOGISTICS*logistics`, before
+/// the `0.60` cap. The three coefficients are the scope's `levy_reach` expression
+/// (`MILITARY_MANPOWER_SCOPE.md`, emergency mobilization); this port records no measurement behind
+/// the `0.30` itself (source not recorded beyond that scope).
 pub const LEVY_STATE: f64 = 0.30;
-/// See [`LEVY_BASE`].
+/// The levy's transport term: what `logistics_capacity` (`0..1`) adds to [`LEVY_BASE`], so a polity
+/// with roads, rivers and sea lanes reaches more of its military-age pool. See [`LEVY_STATE`] for
+/// the full expression and its source (the scope's `0.22`; no separate measurement recorded).
 pub const LEVY_LOGISTICS: f64 = 0.22;
 
 /// An extra share of the military-age pool a government's levy reaches,
@@ -474,7 +487,12 @@ pub const IMPROVED_AGRARIAN_LEVY_BONUS: f64 = 0.3053;
 /// forages before any road matters; the logistics term is what lets it stay
 /// concentrated once that runs out.
 pub const FIELD_BASE: f64 = 0.34;
-/// See [`FIELD_BASE`].
+/// The field share's logistics term: `field_share = FIELD_BASE + FIELD_LOGISTICS*logistics`, so
+/// `0.34 .. 0.54` of the emergency mobilization can be kept concentrated. This is the term that
+/// lets an army *stay* together once it has eaten what it carried (see [`FIELD_BASE`]); the
+/// industrial brackets feed it a logistics value raised toward 1 by railways (owner Ruling DL).
+/// The `0.20` is the scope's value (`MILITARY_MANPOWER_SCOPE.md`, field army); no measurement behind
+/// it is recorded here.
 pub const FIELD_LOGISTICS: f64 = 0.20;
 
 /// gamma: how a faction's land **above** the world's average
@@ -588,15 +606,22 @@ pub fn industrialisation(alpha: f64) -> Option<f64> {
 /// these two points rather than chosen, so there is exactly one place to
 /// argue with.
 pub const DURATION_ANCHOR_LONG: (f64, f64) = (0.02, 365.0);
-/// See [`DURATION_ANCHOR_LONG`].
+/// The short anchor: 10 % of the whole population kept mobilized for 30 days, the first half of
+/// the owner's quoted sentence (see [`DURATION_ANCHOR_LONG`]). Moving either anchor moves
+/// [`duration_exponent`] and [`duration_coefficient`], and with them every war-duration answer.
 pub const DURATION_ANCHOR_SHORT: (f64, f64) = (0.10, 30.0);
 
 /// A campaign shorter than this is not a war-duration question, and one
 /// longer than a year is [`DURATION_ANCHOR_LONG`]'s own "requires a
 /// substantially different fiscal system" — reported as the ceiling rather
 /// than extrapolated past it.
+///
+/// The 7-day floor is a labelled judgement (a week is the shortest campaign the model answers);
+/// source not recorded. The year ceiling is the owner's own ladder rung ([`DURATION_MAX_DAYS`]).
 pub const DURATION_MIN_DAYS: f64 = 7.0;
-/// See [`DURATION_MIN_DAYS`].
+/// The ceiling of [`sustainable_days`]: one year, the owner's `365` rung. A force whose curve value
+/// exceeds it reads as exactly this, never as a longer number (see [`DURATION_MIN_DAYS`] for the
+/// other end and the reasoning).
 pub const DURATION_MAX_DAYS: f64 = 365.0;
 
 /// The four durations [`Manpower::force_ladder`] answers at, in days. The
@@ -682,6 +707,10 @@ pub const GOVERNMENT_EXTRACTION: [(&str, f64); 17] = [
 ];
 
 /// [`GOVERNMENT_EXTRACTION`]'s lookup, with its stated fallback.
+///
+/// An unknown `key` reads `0.15`, the `chiefdom` row: the scope says a government this port cannot
+/// classify must not be credited with an imperial treasury (`MILITARY_MANPOWER_SCOPE.md`, fiscal
+/// extraction). It must never return a high value for a key it does not know.
 pub fn government_extraction(key: &str) -> f64 {
     GOVERNMENT_EXTRACTION
         .iter()
@@ -795,6 +824,10 @@ pub const CITIZEN_SHARE: [(&str, f64); 17] = [
 ];
 
 /// [`CITIZEN_SHARE`]'s lookup, with its stated fallback.
+///
+/// An unknown `key` reads `0.90`, the `chiefdom` row, the same fallback [`government_extraction`]
+/// uses (`MILITARY_MANPOWER_SCOPE.md`, citizen share). Only the era-band denominator reads this, so
+/// a wrong fallback moves a verdict, never a headcount.
 pub fn citizen_share(key: &str) -> f64 {
     CITIZEN_SHARE.iter().find(|&&(k, _)| k == key).map_or(0.90, |&(_, v)| v)
 }
@@ -836,10 +869,15 @@ pub fn citizen_share(key: &str) -> f64 {
 pub const CITIZEN_MODERNISATION: f64 = 0.68;
 /// The band denominator's floor — no polity is modelled as drawing its
 /// soldiers from under a fifth of itself, whatever its government.
+///
+/// The `0.20` end of the scope's `clamp(..., 0.20, 0.98)` for `citizen_fraction`
+/// (`MILITARY_MANPOWER_SCOPE.md`, citizen share); a labelled judgement, no measurement recorded.
 pub const CITIZEN_FLOOR: f64 = 0.20;
 /// The band denominator's ceiling. Not `1.0`: children, the aged and the
 /// infirm are never part of any "free population" a military figure was
 /// quoted against, and the residue is what that costs.
+///
+/// The `0.98` end of the same clamp (see [`CITIZEN_FLOOR`]); a labelled judgement, source not recorded.
 pub const CITIZEN_CEILING: f64 = 0.98;
 
 /// One row of the era table in `MILITARY_MANPOWER_SCOPE.md`: a name, the
@@ -1072,6 +1110,10 @@ pub struct MilitaryDrivers {
 
 /// One rung of [`Manpower::force_ladder`]: the largest force sustainable for
 /// this many days.
+///
+/// Why it exists: the owner's ladder (*"30 days feasible, 90 difficult ..."*, see [`LADDER_DAYS`])
+/// is asked as "how big a force for this long", the inverse of [`sustainable_days`]. A rung must
+/// never exceed the emergency mobilization; `capped_by_pool` records when it was cut to it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ForceAtDuration {
     pub days: f64,
@@ -1087,6 +1129,11 @@ pub struct ForceAtDuration {
 }
 
 /// Everything [`civ_military_manpower`] answers for one faction.
+///
+/// Carries the five inputs ([`MilitaryDrivers`]), the three population bases, the four outputs
+/// (standing, field, emergency, duration/ladder) and the era-band verdicts, so a caller can show
+/// every number's cause beside it. It is a result, never an input: nothing here feeds back into
+/// generation, and a field must never be filled with a placeholder where the model has no answer.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Manpower {
     pub drivers: MilitaryDrivers,
@@ -1328,6 +1375,10 @@ pub fn sustainable_days(share: f64, capability: f64) -> f64 {
 }
 
 /// [`sustainable_days`] inverted: the largest share sustainable for `days`.
+///
+/// The result is **not** capped at the emergency pool or at 1; [`civ_military_manpower`] caps each
+/// rung by the pool afterwards (`capped_by_pool`). A non-positive or NaN `days` returns `1.0` rather
+/// than dividing by zero. It must never be called with `capability <= 0`, which would give 0.
 pub fn share_for_days(days: f64, capability: f64) -> f64 {
     // See [`sustainable_days`] for why this comparison stays negated.
     #[allow(clippy::neg_cmp_op_on_partial_ord)]
@@ -1417,6 +1468,14 @@ fn band_verdict(share: f64, band: (f64, f64)) -> &'static str {
 }
 
 /// The five variables, from one faction's already-computed world state.
+///
+/// Turns a [`ManpowerInput`] into [`MilitaryDrivers`] with the formulas in
+/// `MILITARY_MANPOWER_SCOPE.md` (labour ratio `f/(1+f)`, `state_capacity` clamped to `0.03 .. 0.95`,
+/// logistics `0.15 + 0.45*road + 0.30*navigable + 0.10*sea`). Every input is clamped, so a missing
+/// value cannot produce infinite fertility; it must never read the ag-tech key itself (the era is an
+/// output, [`Manpower::era_band`], never an input). The `0.15` offsets in logistics and
+/// professionalization and the `0.55`/`0.45`, `0.70`/`0.60` weights are the scope's; no source
+/// beyond the scope is recorded.
 pub fn military_drivers(input: &ManpowerInput) -> MilitaryDrivers {
     let f = js_max(0.0, input.farmers_per_urbanite);
     let alpha = f / (1.0 + f);

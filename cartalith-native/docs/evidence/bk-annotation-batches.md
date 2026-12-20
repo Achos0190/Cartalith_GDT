@@ -358,3 +358,53 @@ private, so a link to a sibling item does not resolve (201 warnings on this tree
 
 Next: the same read for `landmark.rs` and `manpower.rs`, then `timeline.rs` and `urban_adapter.rs`; `town_layout_bridge*` once TL-5
 closes; the terrain `mod tests` when their lane lands.
+
+## Batch 42 (2026-12-20): doc quality in `cartalith-civ`, the Batch 41 worklist
+
+Same read as Batch 41 (thin public docs, comments only), on the files Batch 41 listed as next: `manpower.rs`, `landmark.rs`,
+`landmark/refined_view.rs`, `timeline.rs`, `urban_adapter.rs`, then 17 items in `trade.rs`. The throwaway thin-doc scan (a public
+item above `mod tests` whose doc is under 110 characters and says none of never / must / why / because) now reports **0** for the
+first four files and **1 to 0** for `urban_adapter.rs` (`settlement_layout`, done), against 12 / 12 / 11 / 13 / 9 before; `trade.rs`
+15 to 0. (`landmark.rs` listed 13 by this scan, not the 37 Batch 41 quoted: its other items already carry a wire-format or
+Category C sentence.)
+
+What was added, read off the code beside each item:
+
+- `manpower.rs`: the six `See [...]` sibling constants (`EXTRACTION_CEILING`, `LEVY_STATE`, `LEVY_LOGISTICS`, `FIELD_LOGISTICS`,
+  `DURATION_ANCHOR_SHORT`, `DURATION_MAX_DAYS`) now say what each does in the expression it is part of; the two lookups
+  (`government_extraction`, `citizen_share`) state their `0.15` / `0.90` fallback as the `chiefdom` row, which
+  `MILITARY_MANPOWER_SCOPE.md` names; `ForceAtDuration`, `Manpower`, `share_for_days` and `military_drivers` gained why and must-never
+  sentences; `ALPHA_BRACKETS`, `CITIZEN_FLOOR`/`CEILING` and `DURATION_MIN_DAYS` cite the scope's own table or clamp. Nothing
+  restates the spec in new words: where a number is the scope's, the doc says "the scope's" and points at the section.
+  One accuracy catch: a first draft said the extraction ceiling is reached at `state_capacity` 1, but the code clamps
+  `state_capacity` to `0.95`; the text now says it approaches the ceiling.
+- `timeline.rs`: the recovery and collapse tables (`frac_band`, `name`, `weights`, `migration_bias`, the three `CIV_COLLAPSE_*` /
+  `CIV_ABANDON_FLOOR` constants) say what each controls, the result structs say what each field holds, and
+  `TerritoryFrame::is_key` says what a write relies on. Catch: a first draft said `RecoveryStepStats::grew` counts settlements whose
+  population rose; the code sets it to the output length (every settlement processed), and the doc now says that.
+- `landmark/refined_view.rs`: `ViewRect` methods, `RefineError::message`, `RefineStatus` and its tokens, `compute`/`compute_with`,
+  `status`/`status_with` and `parse_key` (why strict, who consumes it).
+- `landmark.rs`: `LandmarkClass::index`, `LandmarkFamily::label`, `kind_spec`, `LandmarkLimit`, `LandmarkFunnel::closes`,
+  `LandmarkSettings` and its `is_armed`/`radius_km`, `LandmarkResult` (`seconds` is wall-clock: never compared in a determinism
+  check), `family_summary`, `LandmarkStore::new`/`caps_total`, `LandmarkInputs::new`, and `VIEW_EYE_M`.
+- `urban_adapter.rs`: `SITE_HM`, `um_site_box_km`, `um_water_near_km`, `DrawnRiver`, `SiteProfile`, `um_place_context`,
+  `um_place_context_with`, `LayoutEdge`, `settlement_layout`.
+- `trade.rs` (extra): `DELIVERABLE_FLOOR`, `TradeNetwork`, `FoodShed`, `ORE_TO_BLOOM_RECOVERY`, `Smelting`, `SaltAccess`, the two salt
+  thresholds, `TradeCategory`, `SettlementArchetype`, `CIV_SPEC_NEEDS_FOOD`, `MANURE_MAX_UPLIFT`, `PASTURE_IDEAL_SHARE`,
+  `PastoralBalance`, `TradeChecklistRow`.
+
+"Source not recorded" (written as such, not invented): `LEVY_STATE` (0.30), `LEVY_LOGISTICS` (0.22) and `FIELD_LOGISTICS` (0.20) beyond
+`MILITARY_MANPOWER_SCOPE.md`'s own expression; `CITIZEN_FLOOR` (0.20) and `CITIZEN_CEILING` (0.98) (labelled judgements);
+`DURATION_MIN_DAYS` (7); the `0.15` / `0.55` / `0.45` / `0.70` / `0.60` offsets and weights in `military_drivers`; the reference's
+`_CIV_COLLAPSE_CHAR_WEIGHTS`, `_CIV_COLLAPSE_MIGRATION_BIAS`, `_CIV_COLLAPSE_MAX_MORTALITY`, `_CIV_COLLAPSE_MAX_MIGRATION` and
+`_CIV_ABANDON_FLOOR` (values are the reference's, no measurement recorded); `um_water_near_km`'s `1.25`; `VIEW_EYE_M` (2.0 m);
+`DELIVERABLE_FLOOR` (0.01), `SALT_DEPOSIT_MEAN` (0.25), `SALT_LAKE_MAX_RAIN` (0.30), `MANURE_MAX_UPLIFT` (0.35),
+`PASTURE_IDEAL_SHARE` (0.45). `ORE_TO_BLOOM_RECOVERY` cites the reference's own 41 / 13.5 kg comment; this port has not re-checked it.
+
+How it was checked: every changed `.rs` equals `HEAD` with its `//`-lines removed, line for line (6 files, 0 differences; the check
+caught one slip in `trade.rs`, a replacement that joined a `#[derive]` onto a doc line, fixed before the commit).
+`cargo build -p cartalith-civ` and `cargo test -p cartalith-civ --no-fail-fast` (target under `C:/cw/`): 16 result lines, 1 606 passed, 0 failed.
+
+Left: by the same scan about 130 items in this crate, chiefly `lib.rs` (78, mostly re-export shaped), `labels.rs` (13), the rest of
+`belief.rs`, `journey_progress.rs`, `junction.rs`, `town_freeze.rs` (9), `river_stretch.rs`, `travel_library.rs`. The `landmark.rs`
+pool and detector internals were not re-read for accuracy beyond the public items above (11 000 lines).

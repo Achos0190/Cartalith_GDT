@@ -175,6 +175,10 @@ pub enum LandmarkClass {
 
 impl LandmarkClass {
     /// `0..=3`, matching [`LandmarkSettings::class_radius_km`]'s order.
+    ///
+    /// The one place a class becomes an array index (Continental 0, Regional 1, Local 2, Cultural
+    /// 3). Reordering the variants without this, or [`DEFAULT_CLASS_RADIUS_KM`], would silently swap
+    /// two classes' exclusion radii, so the three must be changed together.
     pub fn index(self) -> usize {
         match self {
             LandmarkClass::Continental => 0,
@@ -258,6 +262,10 @@ impl LandmarkFamily {
     }
 
     /// The group header the dock draws (`LANDMARK_UI_DESIGN.md` §3.2).
+    ///
+    /// Display text only (`Cultural` reads "Religious · cultural", as the design names the group);
+    /// the stable machine token is the key string above, which must be used for saves and lookups,
+    /// never this label.
     pub fn label(self) -> &'static str {
         match self {
             LandmarkFamily::Physical => "Physical",
@@ -490,6 +498,10 @@ pub fn kinds() -> &'static [LandmarkKindSpec] {
 }
 
 /// The spec for one key, or `None` if the key is not in [`kinds`].
+///
+/// A linear scan of a small table (it is not on a hot path). `None` is the honest answer for a key
+/// written by a build with a different table; callers must treat it as "unknown kind", never as a
+/// default spec (compare [`LandmarkSettings::cap`], which falls back to `0` for this reason).
 pub fn kind_spec(key: &str) -> Option<&'static LandmarkKindSpec> {
     kinds().iter().find(|k| k.key == key)
 }
@@ -594,6 +606,11 @@ impl Landmark {
 
 /// Which of the limits actually bound a kind. The one field the owner's brief
 /// is entirely about.
+///
+/// Why it exists: a kind that places fewer than its cap leaves the owner asking which control to
+/// move. Each value names the one that will or will not help (cap slider, Crowding, or nothing,
+/// because the world cannot hold more). It is derived from the funnel's counters; it must never be guessed when the counters are
+/// unknown (that is [`LandmarkLimit::Unrecorded`]'s job).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LandmarkLimit {
     /// The cap was the binding constraint — `placed == cap`. Dragging the
@@ -774,6 +791,10 @@ impl LandmarkFunnel {
 
     /// The identity this module guarantees. Public so a caller can assert it
     /// too rather than trusting this file.
+    ///
+    /// `candidates` equals the four rejection buckets plus `placed`: every candidate that entered the
+    /// funnel ended in exactly one place. A `false` means a candidate was counted twice or lost, which
+    /// is a bug in the pass, never a world that happens to be unusual. It does not check `cap`/`limit`.
     pub fn closes(&self) -> bool {
         self.candidates
             == self.rejected_constraint
@@ -938,6 +959,11 @@ pub const SCORE_FLOOR: f64 = 0.0;
 pub const GENERATOR_VERSION: u64 = 1;
 
 /// Everything the panel writes. One [`LandmarkStore`] holds one of these.
+///
+/// The user's choices only, none of them derived from the world: per-kind caps and armed flags,
+/// Crowding, per-class radii and the cross-type switch. Why it is a plain value: it is saved with the
+/// project and compared in tests. Its lookups tolerate a missing key (a blob saved before a kind
+/// existed) and never panic; it must never hold anything a run computes.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LandmarkSettings {
     /// Per-kind maximum. Keyed by [`LandmarkKindSpec::key`].
@@ -992,6 +1018,9 @@ impl LandmarkSettings {
     }
 
     /// Whether a key is armed, falling back to "armed iff buildable".
+    ///
+    /// The fallback mirrors [`LandmarkSettings::default`], so a project saved before a kind existed
+    /// gets the same arming a fresh one would; an unknown key reads `false`, never armed.
     pub fn is_armed(&self, key: &str) -> bool {
         if let Some(v) = self.armed.get(key) {
             return *v;
@@ -1030,6 +1059,10 @@ impl LandmarkSettings {
     }
 
     /// The exclusion radius in km for one class, after Crowding.
+    ///
+    /// `class_radius_km / crowding_in_force()`, so higher Crowding packs tighter. A non-finite or
+    /// non-positive base radius reads `0.0` (no exclusion), never a negative or NaN radius that would
+    /// poison the spacing grid. The shipped bases are [`DEFAULT_CLASS_RADIUS_KM`].
     pub fn radius_km(&self, class: LandmarkClass) -> f64 {
         let base = self.class_radius_km[class.index()];
         let base = if base.is_finite() && base > 0.0 { base } else { 0.0 };
@@ -1042,6 +1075,10 @@ impl LandmarkSettings {
 // ===========================================================================
 
 /// One run's output.
+///
+/// What the panel reads after a run: the placements, the per-kind funnel that explains them, the
+/// reject list that explains the funnel, and how long it took. `seconds` is wall-clock, so two runs
+/// of the same inputs differ in it; it must never be compared or hashed when checking determinism.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LandmarkResult {
     pub landmarks: Vec<Landmark>,
@@ -1080,6 +1117,10 @@ impl LandmarkResult {
 
     /// `(armed_count, placed_count)` for one family — the collapsed group
     /// header of `LANDMARK_UI_DESIGN.md` §3.2.
+    ///
+    /// A kind counts as armed only when it is armed, has a non-zero cap *and* is buildable, so the
+    /// header never claims a kind the engine cannot generate. `placed` counts every kind of the
+    /// family, from the funnel. It reads the result and settings given, never the store's own.
     pub fn family_summary(&self, family: LandmarkFamily, settings: &LandmarkSettings) -> (usize, usize) {
         let mut armed = 0usize;
         let mut placed = 0usize;
@@ -1150,6 +1191,10 @@ pub struct LandmarkStore {
 
 impl LandmarkStore {
     /// An empty store with no last result; the same as `Default`.
+    ///
+    /// Default settings (every buildable kind armed at its default cap), no run and no refined
+    /// viewshed. Exists so callers read as intent; it must never gain an initial state that differs
+    /// from `Default`.
     pub fn new() -> Self {
         Self::default()
     }
@@ -1188,6 +1233,10 @@ impl LandmarkStore {
     }
 
     /// `caps total`, the first third of §4.4's headroom line.
+    ///
+    /// The sum of the caps of every **armed** kind: the most landmarks this panel could ask for,
+    /// before spacing or the world's candidates cut it. It is a ceiling, never a prediction, and does
+    /// not check buildability, so an armed kind the engine cannot generate still counts.
     pub fn caps_total(&self) -> u64 {
         kinds()
             .iter()
@@ -1782,6 +1831,12 @@ pub const EXTRACTION_RESOURCES: [&str; 3] = ["timber", "sulfur", "alum"];
 
 impl<'a> LandmarkInputs<'a> {
     /// The required half. Everything else defaults to absent.
+    ///
+    /// Takes only the heightfield and its frame; every optional input (flow, rock, ways, history and
+    /// so on) starts absent, so a caller states exactly which inputs it has and each pool degrades
+    /// to `NoTerrain` instead of reading a made-up raster. `peak_m` starts at `4000.0`,
+    /// `WorldParams::defaults`' value (see the field's own doc); `cultural_kinds` and `pilgrim_belief`
+    /// start off.
     pub fn new(
         field: &'a [f32],
         gw: usize,
@@ -3621,6 +3676,8 @@ const VIEW_WAY_SAMPLE_KM: f64 = 10.0;
 /// weighting model, and a consumer reads only their sum.
 const VIEW_WAY_WEIGHT: f32 = 0.5;
 /// Eye height above the observer's own ground, in metres. A person.
+/// Category C (see the block header above): a rounded standing-eye height, a judgement, source not
+/// recorded; the observer-side half of the line-of-sight test with [`VIEW_TARGET_M`].
 const VIEW_EYE_M: f64 = 2.0;
 /// The height of what is being looked at, above its own ground, in metres —
 /// a tower, a monument, a fortification, not the bare cell.

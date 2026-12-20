@@ -240,7 +240,10 @@ use crate::{
 /// `UME.SITE_WM`/`UME.SITE_HM` — the site box, in metres (reference
 /// `generate()` line 30969: `const Wm=1700,Hm=1250`).
 pub const SITE_WM: f64 = 1700.0;
-/// See [`SITE_WM`].
+/// The site box's height, metres: `Hm=1250` in the reference's `generate()` (see [`SITE_WM`] for
+/// the line). A town is laid out in this box unless a river stretch or a bank origin grows it
+/// ([`um_keep_river_box`]); it must stay equal to the reference's, since golden fixtures are built
+/// on it.
 pub const SITE_HM: f64 = 1250.0;
 
 /// Where `cartalith_hydrology::trace_river_polylines` puts a cell's point inside
@@ -278,12 +281,16 @@ fn traced_to_cell(q: (f64, f64)) -> (f64, f64) {
 /// (reference: `const cellM=22`), metres.
 const CTX_CELL_M: f64 = 22.0;
 
-/// `_umSiteBoxKm` (reference line 22040).
+/// `_umSiteBoxKm` (reference line 22040): the longer side of the site box in km (`1.7`). The unit the
+/// water-reach thresholds are written in ([`um_water_near_km`], [`um_water_reach_km`]), so changing
+/// the box moves them too.
 pub fn um_site_box_km() -> f64 {
     js_max(SITE_WM, SITE_HM) / 1000.0
 }
 
-/// `_umWaterNearKm` (line 22044).
+/// `_umWaterNearKm` (line 22044): how far from the settlement a water body counts as "near" for the
+/// town's context, `1.25` site boxes. The `1.25` is the reference's own factor; the reference gives
+/// no source for it (source not recorded). See [`um_water_reach_km`] for the grid-aware version.
 pub fn um_water_near_km() -> f64 {
     um_site_box_km() * 1.25
 }
@@ -1061,6 +1068,11 @@ pub const BANK_CENTRE_CLEAR_M: f64 = 20.0;
 pub const DRAWN_STAMP_PAD_M: f64 = DRAWN_WIDTH_MARGIN_M;
 
 /// One run of the map's drawn rivers as the town reads it (RR-T1, RR-T2).
+///
+/// Exists so a town's river is the river the map draws (same course, rank and width), not a
+/// second, differently-drawn one. The three vectors are parallel by point; a missing `ranks` or
+/// `widths` means "not supplied" and must never be filled with a plausible value (an unranked run
+/// reads as a river, an unwidthed one keeps the town's own channel).
 #[derive(Clone, Debug, Default)]
 pub struct DrawnRiver {
     /// The run's points, grid cells, the traced frame (a cell's centre is `x + 0.5`).
@@ -2314,6 +2326,11 @@ pub struct SiteProfileWorld<'a> {
 
 /// `_umSiteProfile`'s return (reference lines 22559-22571) — every field, in
 /// the reference's own order.
+///
+/// What the site panel and the layout's site classification read about the ground under a
+/// settlement. Each field keeps the reference's own convention, including where the reference's
+/// value is `Infinity` or `null`, which are carried as `f64::INFINITY` and `None`, never as `0`.
+/// It is the half-cell frame (see [`um_site_profile`]), not the layout's.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SiteProfile {
     pub x: f64,
@@ -3185,11 +3202,22 @@ fn roads_on_the_bank(paths: Vec<Vec<Vec2>>, water: &WaterCtx, wm: f64, hm: f64) 
 }
 
 /// `_umPlaceContext` with no place-editor overrides — see [`PlaceOverrides`].
+///
+/// Builds everything the layout needs about one settlement (site, water, terrain, roads, wall,
+/// seed) from the world. Equal to [`um_place_context_with`] with `PlaceOverrides::default()`, which
+/// is the state every settlement holds in the reference, so golden callers get exactly the
+/// reference's town.
 pub fn um_place_context(w: &UrbanWorld, s: &NamedSettlement, ways: &[Way]) -> UrbanContext {
     um_place_context_with(w, s, ways, &PlaceOverrides::default())
 }
 
-/// `_umPlaceContext`.
+/// `_umPlaceContext`, with the place editor's overrides.
+///
+/// The seed comes from the cell and the world seed only; a `variant` mixes into it and nothing
+/// else, so every other input is the same town's. The §7p switches (harbour front, bank origin,
+/// river stretch) each take the reference's expression by control flow when off. It must never
+/// read the overrides to change the site kind, the wall or the roads of a town the host has not
+/// asked about.
 pub fn um_place_context_with(
     w: &UrbanWorld,
     s: &NamedSettlement,
@@ -3462,6 +3490,10 @@ fn river_stretch_plan(w: &UrbanWorld, (px, py): (f64, f64), cell: (f64, f64), se
 
 /// One street of the produced skeleton — a straight segment between two graph
 /// nodes, in local box metres.
+///
+/// Flattened for the bridge so the shell draws streets without the layout's graph. A street that
+/// bends is several edges; width `w` is the edge's own width in metres as the generator set it (copied from the graph edge),
+/// meant for drawing, never as a clearance for buildings (those are placed from the parcels).
 pub struct LayoutEdge {
     pub a: Vec2,
     pub b: Vec2,
@@ -4281,6 +4313,10 @@ fn layout_from_town(ctx: &UrbanContext, mut t: cartalith_urban::generate::Town) 
 
 /// [`um_place_context`] then [`run_layout`] — the one call a caller needs,
 /// with no place-editor overrides.
+///
+/// Equal to [`settlement_layout_with`] given `PlaceOverrides::default()` and no layout rules, so it
+/// gives the reference's town for the settlement. It returns `None` where the layout cannot be
+/// built (see [`run_layout`]), never a placeholder layout.
 pub fn settlement_layout(
     w: &UrbanWorld,
     s: &NamedSettlement,

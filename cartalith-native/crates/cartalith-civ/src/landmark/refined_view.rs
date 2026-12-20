@@ -112,17 +112,25 @@ pub struct ViewRect {
 }
 
 impl ViewRect {
-    /// Number of cells.
+    /// Number of cells (`w * h`, saturating). Compared against [`REFINE_MAX_CELLS`] and against
+    /// the stored `vis` length, so it must never wrap: an overflowing rectangle reads as huge and is
+    /// refused, not as small and accepted.
     pub fn area(&self) -> usize {
         self.w.saturating_mul(self.h)
     }
 
-    /// Whether grid cell `(x, y)` lies inside the rectangle.
+    /// Whether grid cell `(x, y)` lies inside the rectangle (half-open: `x..x+w`, `y..y+h`).
+    /// Plain arithmetic, no seam wrapping: a rectangle is never a seam-spanning view (see the
+    /// type's doc), so it must never be used to answer for a wrapped column.
     pub fn contains(&self, x: usize, y: usize) -> bool {
         x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h
     }
 
     /// Non-empty and entirely inside a `gw x gh` grid.
+    ///
+    /// The gate the private `plan` applies after the grid and cell-size checks: a rectangle that fails it is [`RefineError::BadView`]. The
+    /// bounds use checked addition so a huge `x + w` from a stale or hand-edited save is rejected
+    /// rather than overflowing.
     pub fn fits(&self, gw: usize, gh: usize) -> bool {
         self.w > 0
             && self.h > 0
@@ -182,6 +190,10 @@ pub enum RefineError {
 
 impl RefineError {
     /// One sentence for the status line.
+    ///
+    /// Written for the owner, not for logs: each says what to do (zoom in, place a settlement),
+    /// and the numbers quoted come from the error itself. Display only; callers must match on the
+    /// variant, never on this text.
     pub fn message(&self) -> String {
         match self {
             RefineError::NoGrid => "no terrain grid to analyse".to_string(),
@@ -198,6 +210,10 @@ impl RefineError {
 }
 
 /// Whether a stored result is still true of the world, and if not, of what.
+///
+/// Why two causes and not one flag: the status line says *why* a refine went stale (terrain
+/// edited vs. towns or roads changed), and each cause is a separate content key. Only `Fresh` may
+/// be read by scoring; the three stale values must never be.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RefineStatus {
     /// Both keys match the live inputs: scoring may read it.
@@ -213,6 +229,9 @@ pub enum RefineStatus {
 impl RefineStatus {
     /// A stable lowercase token for the shell: `fresh`, `stale_terrain`,
     /// `stale_observers` or `stale_both`.
+    ///
+    /// The tokens are a contract with the GDScript side; renaming one is a breaking change there
+    /// even though nothing here would fail to compile.
     pub fn key(&self) -> &'static str {
         match self {
             RefineStatus::Fresh => "fresh",
@@ -461,11 +480,20 @@ fn plan(
 }
 
 /// Run the refined pass over `rect` with the shipping [`RefineModel`].
+///
+/// The one entry the shell's manual "refine this view" action calls (Ruling AT). It computes only the
+/// cells of `rect`, over a window grown by the horizon, and returns an error rather than a field of
+/// zeros when there is nothing to look from. It must never touch the coarse field: the result is
+/// stored and consumed by scoring only while [`RefinedViewshed::status`] is `Fresh`.
 pub fn compute(inp: &LandmarkInputs<'_>, rect: ViewRect) -> Result<RefinedViewshed, RefineError> {
     compute_with(inp, rect, &RefineModel::for_inputs(inp))
 }
 
 /// [`compute`] with an explicit model (see [`RefineModel`]).
+///
+/// Exists so tests can vary the horizon, sampling and caps, and so the crop-equivalence test can
+/// run the same pass the whole-map way. The model is part of the stored `observer_key`, so a result
+/// from a different model reads as stale under [`RefinedViewshed::status`], not as fresh.
 pub fn compute_with(
     inp: &LandmarkInputs<'_>,
     rect: ViewRect,
@@ -545,11 +573,19 @@ impl RefinedViewshed {
     }
 
     /// Is this still true of `inp`? The shipping check; see the module header.
+    ///
+    /// Recomputes both content keys from the live inputs, so it is correct however the world
+    /// changed (including a save and reopen). It must never be replaced by an event or version
+    /// counter: those cannot be saved with the project.
     pub fn status(&self, inp: &LandmarkInputs<'_>) -> RefineStatus {
         self.status_with(inp, &RefineModel::for_inputs(inp))
     }
 
     /// [`status`](Self::status) under an explicit model.
+    ///
+    /// A result whose `vis` length disagrees with its rectangle reads `StaleTerrain`; a world with
+    /// no observer left reads `StaleObservers`; any other failure to plan reads `StaleTerrain`, so a
+    /// result that cannot be re-derived is never `Fresh`.
     pub fn status_with(&self, inp: &LandmarkInputs<'_>, model: &RefineModel) -> RefineStatus {
         if self.vis.len() != self.rect.area() {
             return RefineStatus::StaleTerrain;
@@ -590,6 +626,10 @@ impl RefinedViewshed {
 
     /// Parse a key written by [`keys_hex`](Self::keys_hex); `None` for anything
     /// that is not exactly 16 hex digits.
+    ///
+    /// Strict on length so a truncated or padded key in a save is dropped with the result (the
+    /// loader drops the stored result with a warning, see the module header), never read as a smaller number. It does not
+    /// distinguish upper from lower case, because the value is the same either way.
     pub fn parse_key(s: &str) -> Option<u64> {
         (s.len() == 16 && s.bytes().all(|b| b.is_ascii_hexdigit()))
             .then(|| u64::from_str_radix(s, 16).ok())
