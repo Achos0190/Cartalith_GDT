@@ -1518,6 +1518,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     // And the causal belt pipeline (Rulings KK and KM, 2026-12-14): a save without the key built its belts as stacked
     // effects.
     expect.tect.belt_causal = false;
+    // And the causal pipeline's thrust sheets (Ruling LA (e), 2026-12-20): a save without the key drew no sheets.
+    expect.tect.belt_sheets = false;
     // And Ruling CO item 2: a save without the key had the 4-cell gully law.
     expect.volc.gully_by_kind = false;
     // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.
@@ -1742,6 +1744,9 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     // boundaries until CB-9 turns it on once (Ruling KM, O4). MUTATION: `p.tect.belt_causal = true` in
     // `params::defaults` turns this red.
     assert!(!app.tect.belt_causal && !parity.tect.belt_causal, "the causal belt pipeline is off for new worlds until CB-9 (Ruling KM, 2026-12-14)");
+    // Likewise its thrust sheets on wide bare flanks, off at both boundaries until the owner says (Ruling LA (e),
+    // 2026-12-20). MUTATION: `p.tect.belt_sheets = true` in `params::defaults` turns this red.
+    assert!(!app.tect.belt_sheets && !parity.tect.belt_sheets, "the thrust sheets are off for new worlds until the owner says (Ruling LA (e), 2026-12-20)");
     // The streak spike's two ablations are NOT divergences: off at both
     // boundaries (`StreakSpikeParams`). Literals, not `Default`.
     assert_eq!(app.streak, cartalith_engine::StreakSpikeParams { skip_light_pass: false, skip_channel_carve: false });

@@ -387,3 +387,14 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   the `write_back_all` text (mutants.py, README, `write_back`'s doc) now says "equivalent at or above about 1e-8 and at 0";
   `AxisPoint::y_km`, `StructureInputs`' `gw`/`gh`/`seed` and each `DRAW_*` row have doc comments. The source diff is doc comments
   only. The text as it stood: **CB-6 Rust follow-ups** (verifier 2026-12-20 on `425ee97a`, README of `causal-belts-cb6-rust-2026-12-20`, "Verifier" section): a test for `fill_lowland_steep` (sea, zone-NONE plain at ~0.5 m/km, zone pit); `write_back_all`'s doc to "equivalent at or above ~1e-8 and at 0"; doc comments on `AxisPoint::y_km` and `StructureInputs` fields. Small; Sonnet.
+
+## 2026-12-20 (CB-6's thrust sheets in Rust, `belt::structure`)
+
+- **The thrust sheets on wide bare flanks, built in Rust** (study §11.10, S1-S9; Ruling LA (e), (o), (p)). Done:
+  `belt::structure::flank::sheet_ground` (S1-S3) and step 5b's second `whalebacks` pass (S4-S9) behind the hidden switch
+  `tect.belt_sheets`, off at both boundaries, read only under `tect.belt_causal` and `tect.belt_folds`; `Structure::sheet_m`,
+  `sheet_axes`, `sheet_ground`; `mrb_belts`' `+sh` arm and its dumps. Measured and mutated in
+  `cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/README.md` (STATUS "CB-6's thrust sheets"). The text
+  as it stood (the mountain row): "left of it: the thrust sheets on wide bare flanks, whose specification is reviewed and
+  edited (Ruling LA (o), (p)) and which are built in Rust next (Python in
+  `cartalith-native/docs/evidence/causal-belts-cb6-sheets-2026-12-20/`)"; and "next, build the sheets in Rust (Opus xhigh)."

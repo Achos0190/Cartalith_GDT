@@ -380,6 +380,14 @@ pub struct TectonicParams {
     /// level is solved on an exact order statistic
     /// ([`cartalith_terrain::exact_world_structure_sea_level`]). `DECISIONS.md` §7p.
     pub belt_causal: bool,
+    /// **Thrust sheets on wide bare flanks** (CB-6's step 5b; `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, "Thrust
+    /// sheets on wide bare flanks: the build specification"; owner Ruling LA (e), (o) and (p), 2026-12-20): with
+    /// [`Self::belt_causal`] and [`Self::belt_folds`] on, imbricate thrust sheets on the outer half of every bare flank
+    /// at least 110 km wide (`cartalith_terrain::belt::structure::SHEET_W0_KM`), as a subaerial accretionary prism where
+    /// that flank is forearc (Ruling LA (p)). Read only under both switches. A hidden key: **`false` here, and `false` in
+    /// `cartalith-godot`'s `params::defaults` too until the owner says**; `false` when a save lacks it. `DECISIONS.md`
+    /// §7p.
+    pub belt_sheets: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -2330,6 +2338,9 @@ impl WorldParams {
                 // The causal belt pipeline (Rulings KK, KM); off at the app
                 // boundary too until CB-9.
                 belt_causal: false,
+                // Its thrust sheets (Ruling LA (e)); off at the app boundary too
+                // until the owner says.
+                belt_sheets: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -4262,7 +4273,11 @@ pub(crate) fn tectonic_substrate(
                 env_m: &env_m,
                 zone,
                 normal: &normal,
+                boundary_type: &stress.boundary_type,
                 folds: p.tect.belt_folds,
+                // Step 5b, the thrust sheets on wide bare flanks (study section 11.10; Ruling LA (e)): read only here,
+                // under the causal switch, and by `build_structure` only with the folds on.
+                sheets: p.tect.belt_sheets,
             });
             let field = std::mem::take(&mut structure.field);
             belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps, structure });

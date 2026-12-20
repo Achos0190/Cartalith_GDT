@@ -1,0 +1,5 @@
+Switch-off identity, 2026-12-20 (README section 3).
+coast_detail (COAST_WORLDS=region800,region3200,world40k COAST_SEEDS=12345,4242,71077345 COAST_ARMS=k1;f1), digests without timings:
+  base 67b3a58c binary: 18 lines; this build: 18 lines; diff: identical; against causal-belts-cb6-rust-2026-12-20/harness/coast_digests_switch_off.txt: identical.
+mrb_belts c0 arm (folds on, sheets off), MRB_STAGES dumps at 3 200 km, seeds 31337 12345 483920 71077345 4242, base binary against this build, cmp per file:
+  105 files compared, 0 differ.

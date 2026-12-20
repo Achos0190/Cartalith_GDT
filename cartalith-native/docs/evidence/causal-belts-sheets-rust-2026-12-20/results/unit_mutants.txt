@@ -1,0 +1,22 @@
+KILLED           S1 divide over all of a station's cells (DIVIDE_TOP 0.9 to 0) [the_sheet_ground_is_the_outer_half] assertion `left == right` failed: the outer half of the 146.875 km flank
+KILLED           S3 W0 110 to 90 km [the_sheet_ground_is_the_outer_half] a 99 km flank is under W0
+KILLED           S2 BARE_SHARE 0.5 to 0.51 [the_sheet_ground_is_the_outer_half] a folded flank carries none
+KILLED           S2 BARE_SHARE 0.5 to 0.48 [the_sheet_ground_is_the_outer_half] assertion `left == right` failed: bare flank at (0, 67)
+KILLED           S3 SHEET_INNER 0.5 to 0.45 [the_sheet_ground_is_the_outer_half] assertion `left == right` failed: the outer half of the 146.875 km flank
+KILLED           S3 ridge-zone exclusion dropped [the_sheet_ground_is_the_outer_half] assertion `left == right` failed: bare flank at (50, 90)
+KILLED           S3 toe test E > 10 to E > 0 [the_sheet_ground_is_the_outer_half] assertion `left == right` failed: the outer half of the 146.875 km flank
+KILLED           S1 half-width percentile 98 to 95 [the_sheet_ground_is_the_outer_half] assertion `left == right` failed: the outer half of the 146.875 km flank
+KILLED           switch ignored (sheets built with the switch off) [the_sheets_stand_on_their_ground] nothing of step 5b off
+KILLED           S9 clip dropped [the_sheets_stand_on_their_ground] S9: only on their ground
+KILLED           S6 sheets drawn on the folds' ground [the_sheets_stand_on_their_ground] no margin, no sheet
+KILLED           S8 FORELIMB_SHARE 0.35 to 0.5 [a_sheets_forelimb_is_the_steeper] forelimb over backlimb 1.0181646845225387 (2341 and 1948 cells)
+KILLED           S8 front read up the envelope, not down [a_sheets_forelimb_is_the_steeper] forelimb over backlimb 0.7293873418797371 (2749 and 1560 cells)
+KILLED           S5 length scaling dropped [a_sheet_is_a_fold_scaled_twice] link 0: 20.653711844211028 and 20.653711844211028
+KILLED           S5 P90 left unscaled [a_sheet_is_a_fold_scaled_twice] link 0: 20.653711844211028 and 40.73595690227344
+KILLED           S6 the sheets' salt the folds' (86 to 66) [a_sheet_is_a_fold_scaled_twice] the sheets draw with their own salt
+KILLED           S1 normal not oriented by the arc length [a_margin_piece_reads_its_arc] normal at 0: [-0.7071067811865476, 0.7071067811865476]
+KILLED           S1 MARGIN_MIN_CELLS 8 to 7 [a_margin_piece_reads_its_arc] seven cells carry no flank
+KILLED           numpy median: the upper middle on an even count [the_readers_are_numpys] assertion `left == right` failed
+KILLED           numpy percentile: the _lerp branch dropped [the_readers_are_numpys] assertion `left == right` failed
+KILLED           KD tree: far branch on a strict bound (ties lost) [the_tree_finds_the_nearest] assertion `left == right` failed: query (10, 0)
+EXIT 0

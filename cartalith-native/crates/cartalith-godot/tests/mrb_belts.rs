@@ -18,7 +18,9 @@
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
 //!   the orogen relief stage off, `+ns` runs no stream-power erosion, `+nh` no hypsometry remap (`b1+nr+ns`); and
 //!   CB-3b's: `+nil` turns Ruling IL's keep share off, `+ma` keeps the map's own unit anchor under the causal switch
-//!   (`c0+ma+nil`; `causal-belts-cb3b-2026-12-15/README.md` section 2).
+//!   (`c0+ma+nil`; `causal-belts-cb3b-2026-12-15/README.md` section 2); CB-6's `+nf` turns `tect.belt_folds` off; and
+//!   `+sh` turns the thrust sheets on wide bare flanks on (`tect.belt_sheets`, step 5b; read only under `c0` with the
+//!   folds on: `c0+sh`).
 //!
 //! (A `b2` arm, the v2.36 thrust-sheet belt `tect.thrust_sheet_belt`, was measured here until the owner had MRB-2
 //! removed, Ruling KC D3, 2026-12-13; its numbers stay in the two evidence folders.)
@@ -135,6 +137,10 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
             // (stage 5 is stage 3's filled surface, the switch-off-identity arm of the specification); on any other arm
             // it is BR-3's fold field off. Was an uncommitted line in rounds 1-4 of the Python prototype.
             "nf" => p.tect.belt_folds = false,
+            // CB-6's step 5b (study section 11.10, "Thrust sheets on wide bare flanks"; Ruling LA (e)): the thrust sheets
+            // on wide bare flanks (`tect.belt_sheets`, off in both defaults). The engine reads it only under `c0`'s
+            // causal switch with the folds on.
+            "sh" => p.tect.belt_sheets = true,
             other => panic!("unknown arm suffix {other:?}"),
         }
     }
@@ -542,6 +548,41 @@ fn measure_multi_ridge_belts() {
                                     strike_share(&structure.axes, 35.0),
                                     crest_loops(&structure.axes)
                                 );
+                                // Stage 5 in the field's own units (`<stem>.s5u.f32`, before the world's sea-level solve,
+                                // which moves the metre dumps' reference between arms), so two arms compare bit for bit.
+                                std::fs::write(dir.join(format!("{stem}.s5u.f32")), f32s(&structure.field)).expect("dump S5 units");
+                                // Step 5b (`+sh`; study section 11.10, "Thrust sheets on wide bare flanks", "What the Rust
+                                // must meet"): the sheets in metres (`<stem>.sheet.f32`), their ground (`<stem>.sheetground.u8`,
+                                // 1 on S3's mask), each sheet's traced length in km (`<stem>.sheetlen.json`), and the bars
+                                // read on them here: CB-F2 on the sheet crests, CB-F1, CB-C2 (b), and no sheet on fold ground.
+                                if !structure.sheet_m.is_empty() {
+                                    let sm = &structure.sheet_m;
+                                    std::fs::write(dir.join(format!("{stem}.sheet.f32")), f32s(sm)).expect("dump sheets");
+                                    let sg: Vec<u8> = structure.sheet_ground.iter().map(|&b| u8::from(b)).collect();
+                                    std::fs::write(dir.join(format!("{stem}.sheetground.u8")), &sg).expect("dump sheet ground");
+                                    let sheets = structure.sheet_axes.last().map_or(0, |a| a.fold as usize + 1);
+                                    let mut len = vec![0usize; sheets];
+                                    for a in &structure.sheet_axes {
+                                        len[a.fold as usize] += 1;
+                                    }
+                                    let km: Vec<String> = len.iter().map(|&k| format!("{}", k as f64 * cartalith_terrain::belt::structure::STEP_KM)).collect();
+                                    std::fs::write(dir.join(format!("{stem}.sheetlen.json")), format!("[{}]", km.join(","))).expect("dump sheet lengths");
+                                    let zones = cartalith_engine::belt_zone_map(&p).unwrap_or_default();
+                                    let ridge = |i: usize| zones.get(i).is_some_and(|z| cartalith_terrain::belt::structure::FOLDED.contains(z) || cartalith_terrain::belt::structure::SHEETS.contains(z));
+                                    let on_fold = (0..sm.len()).filter(|&i| sm[i] > 0.0 && (ridge(i) || f64::from(env[i]) <= E_TOE_M)).count();
+                                    let off_ground = (0..sm.len()).filter(|&i| sm[i] > 0.0 && !structure.sheet_ground[i]).count();
+                                    let low = (0..sm.len()).filter(|&i| (sm[i] > 0.0 || f[i] > 0.0) && env[i] <= 0.0).count();
+                                    let over8 = (0..sm.len()).filter(|&i| f64::from(sm[i]) > 0.8 * f64::from(env[i].max(0.0)) + 1e-3).count();
+                                    println!(
+                                        "MRB {tag} s{seed} {arm}: sheets {sheets}, axis points {}, sheet ground cells {}, sheet cells {}, CB-F2 within 35 deg {}, loops {}, sheet cells on fold ground or E <= toe {on_fold}, off their ground {off_ground}, CB-F1 sheet or fold cells where E <= 0 {low}, CB-C2(b) sheet cells over 0.8 E {over8}",
+                                        structure.sheet_axes.len(),
+                                        sg.iter().filter(|&&b| b == 1).count(),
+                                        sm.iter().filter(|&&v| v > 0.0).count(),
+                                        // No sheet, no share: `strike_share` reads 1 on no axis point, which is not a reading.
+                                        if structure.sheet_axes.is_empty() { "none".to_string() } else { format!("{:.3}", strike_share(&structure.sheet_axes, 35.0)) },
+                                        crest_loops(&structure.sheet_axes)
+                                    );
+                                }
                             }
                         }
                         let ls: Vec<String> = lines

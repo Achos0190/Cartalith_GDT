@@ -1235,6 +1235,19 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   land's median rises on the worlds it moves, at 3 200 km past Ruling KM O2's 1 006 m. Measured in
   `cartalith-native/docs/evidence/belt-lakes-51203-2026-12-15/README.md`. Off in `WorldParams::defaults` and for a save without
   the key. Keys named: `hypsometry_kq` (hidden; on in the app, off in the parity defaults).
+- 2026-12-20 - **the thrust sheets on wide bare flanks, CB-6's step 5b, built behind a switch of their own** (owner
+  Ruling LA (e), (o) and (p); `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, S1-S9). A new hidden key,
+  `tect.belt_sheets`, because the sheets change stage 5 where `tect.belt_causal` and `tect.belt_folds` are already on,
+  and a world saved with the folds alone must regenerate without them; it is off at both boundaries until the owner
+  says, and read only under both. The sheets are a second pass of the folds' own machinery
+  (`belt::structure::whalebacks` with a `Pass`: their own salt, lengths times `SHEET_K`, a forelimb), not a second
+  generator; the folds' field and axes stay the folds' alone, bit for bit, and the two join by the higher before step
+  7's fill. Sheets on forearc ground are accepted as a subaerial accretionary prism (Ruling LA (p)), a departure from
+  round 4 row 3. What beat what: drawing the sheets from round 4's fold ground at a larger spacing (they would have
+  stood where the folds stand), or one pass with the sheets as a third zone (the folds would have moved). The flank
+  geometry (S1) is the prototype's `flank.geometry` and `own_ground` written from the specification's text and checked
+  against it on the same stage-3 dump (`cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/README.md`).
+  Keys named: `tect.belt_sheets` (hidden; off in the app and in the parity defaults).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

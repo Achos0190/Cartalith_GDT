@@ -1588,7 +1588,8 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   early kills, owner decisions O1-O6, answered by Ruling KM).
 - **Offered since Ruling KV (2026-12-15):** World ▸ Tectonics ▸ "New mountain ranges (early version)", still off by default;
   CB-6's folded part is in it since 2026-12-20 (entry "CB-6's stage 5"; the app's `tect.belt_folds` is on, which turns the
-  whalebacks on under the switch); CB-6's thrust sheets and CB-7 to CB-9 are not; the arc cores are built (entry "island arcs on the front tier") and join it when they land after the Opus check.
+  whalebacks on under the switch); CB-6's thrust sheets are built behind their own hidden switch, `tect.belt_sheets`, off
+  at both boundaries (entry "CB-6's thrust sheets"), so the offered switch does not draw them; CB-7 to CB-9 are not built; the arc cores are built (entry "island arcs on the front tier") and join it when they land after the Opus check.
 - **The switch.** `tect.belt_causal` (hidden until Ruling KV; `cartalith_engine::TectonicParams::belt_causal`): **off in
   `params::defaults`, in `WorldParams::defaults` and for a save without the key** until CB-9 (Ruling KM O4), so no
   world the app makes moves. Parameter count 197.
@@ -1926,7 +1927,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     pass: the owner's.
   - **Mutants:** the block area counted in fine cells is killed by the depth bar (0.38, 0.47); `smooth` made nearest
     survives it (it is `net`), so `smooth` is judged on the frames.
-- **Thrust sheets' build specification reviewed and edited, 2026-12-20 (Ruling LA (o), (p)); docs only, no Rust changed.** An independent Opus review stood in for the owner: 15 edits applied to study §11.10 (S1 spelled out, S3 forearc read as a subaerial accretionary prism, S6 salt, S8 formula, new bars and mutants); the sheets are built in Rust next, behind the hidden switch under `tect.belt_causal`; not built.
+- **Thrust sheets' build specification reviewed and edited, 2026-12-20 (Ruling LA (o), (p)); docs only, no Rust changed.** An independent Opus review stood in for the owner: 15 edits applied to study §11.10 (S1 spelled out, S3 forearc read as a subaerial accretionary prism, S6 salt, S8 formula, new bars and mutants); the sheets are built in Rust next, behind the hidden switch under `tect.belt_causal`; built the same day (entry "CB-6's thrust sheets").
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moved into CB-6, which is built with its folds (entry below); the thrust sheets wait on O11. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 
@@ -1965,9 +1966,51 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   behaviour changed (the source diff is doc comments only). `par_test.py` on
   the tree rebased onto origin `7d1e81b7`: 7 537 passed, 0 failed. `cargo ndk -t arm64-v8a build --release` of `cartalith-terrain` and
   `cartalith-engine` finishes.
-- **Not in it:** the thrust sheets on wide bare flanks (O11, Ruling LA (c)); CB-7's rock (under the switch the rock column
+- **Not in it:** the thrust sheets on wide bare flanks, built after it behind their own switch (entry "CB-6's thrust sheets"); CB-7's rock (under the switch the rock column
   no longer reads BR-3's fold field, so LB-3's syncline shale is gone there until CB-7 reads `BeltEnvelope::structure`);
   CB-8's erosion.
+
+### Mountain belts: CB-6's thrust sheets on wide bare flanks (Ruling LA (e), (o), (p), 2026-12-20)
+
+- **What.** Under `tect.belt_causal` and `tect.belt_folds`, a new hidden switch `tect.belt_sheets` (off in
+  `params::defaults()` and `WorldParams::defaults`, `params::NOT_OFFERED`) builds step 5b of `MOUNTAIN_BELT_REALISM_STUDY.md`
+  section 11.10 (S1-S9) in `cartalith_terrain::belt::structure`:
+  - S1-S3: each collision and ocean-continent margin's flanks are measured to the divide, and on a flank at least 110 km
+    wide of which under half is fold or sheet zone, its outer half (over the 10 m toe, off the sea and every ridge zone)
+    is sheet ground (`structure::flank::sheet_ground`);
+  - S4-S8: a second `whalebacks` pass (`Pass`: salt 86, lengths times `SHEET_K`, a forelimb down the smoothed envelope's
+    fall, `front_field`) draws sheets 2 x 1.3 times the folds' spacing apart;
+  - S9: clipped to their ground and joined with the folds by the higher before step 7's fill.
+  `Structure` gains `sheet_m`, `sheet_axes` and `sheet_ground` (empty with the switch off); `fold_m` and `axes` stay the
+  folds' alone. `mrb_belts` has an arm suffix `+sh` and dumps `.sheet.f32`, `.sheetground.u8`, `.sheetlen.json`, `.s5u.f32`.
+- **Measured** on 15 worlds (800, 1 600, 3 200 km; seeds 31337, 12345, 4242, 71077345, 483920;
+  `cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/README.md`):
+  - S1: the Rust sheet ground agrees with the prototype's `sheets.ground` on the same dump on 99.57-100 % of the union
+    (12 worlds; 3 have none in either);
+  - 0 sheet cells on fold ground, at the toe, on the sea or off their ground; CB-F1, CB-C2 (b), CB-C3 0; B13a at most
+    0.00005, B13b at most 0.01 %; CB-F2 on sheet crests 0.955-1.000; ground within 0.31 % of the prototype on every world;
+    sheets placed 57 / 9 / 50 against the specification's 62 / 9 / 41-44; pooled lengths within 25 %;
+  - **not met as written:** the forelimb on 12345 (0.951 at 3 200 km, 0.991 at 1 600 km; the prototype on the same dumps
+    0.98 and 1.126; 1.349-1.519 elsewhere), where the sheets are low on flat NONE-zone ground; CB-R4 +1 on 1 600 km 31337,
+    a 257 km2 lake basin on zone-NONE ground split in two by a sheet (area 441 -> 413 km2). Both are the bars' to decide
+    (README section 4);
+  - the specification's 800 km 31337 ground figure (73 800) was read on an older stage 3: the prototype on today's dump
+    reads 88 611, the Rust 88 607.
+- **Unchanged with the switch off:** the 18 `coast_detail` digests identical to the base commit's and CB-6's file; the
+  folds-only `c0` arm's 105 dumps at 3 200 km byte-identical to the base build's; the folds' field and axes bit-identical
+  with the sheets on (unit test).
+- **Frames opened** (x1, x4; 3 200 km 31337 and 12345, 1 600 km 483920, 800 km 31337): the formerly smooth bare flanks
+  carry long strike-parallel ridges with trunks running along strike between them; cut lenses at the clip show at x4; on
+  12345 the sheets are too low to read.
+- **Verified by:** 7 new unit tests (S1-S3 worked by hand on a synthetic flank, the join and switch, the forelimb, the
+  length scaling, numpy's readers, the 2-d tree, a margin piece's arc and normal); 21 of 21 unit mutants killed, each
+  alone on a fresh build; the params mutant (`belt_sheets` on in `params::defaults`) killed; each of the specification's
+  12 world mutants, alone on a fresh `mrb_belts`, turns its bar red (B13's by its structural clause: the sea guard's
+  removal moves B13a at most 0.00011; README section 7). `par_test.py` on the tree rebased onto origin `902a194d`:
+  7 549 passed, 0 failed; `cargo ndk -t arm64-v8a build --release` of `cartalith-terrain` and `cartalith-engine` finishes.
+  Opus check owed.
+- **Not in it:** nothing reads `sheet_ground` on a finer tile yet (`build_structure` has one caller); CB-7 does not read
+  `sheet_m`; CB-R2 on the finished world is CB-8's.
 
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 

@@ -12,6 +12,13 @@
 //! 5. whalebacks are placed once, longest first, on a grid of their own ([`PLACE_KM`]) from candidates on a lattice in
 //!    planet km ([`LATTICE_KM`]); each is traced along the strike and stops where it meets a neighbour;
 //! 6. each is drawn as a lens (`cos^2` across, a nose along) with dips at its chain's links;
+//!
+//!    5b. with the sheets' switch on ([`StructureInputs::sheets`], `tect.belt_sheets`), thrust sheets on the outer half of
+//!    every bare flank wider than [`SHEET_W0_KM`] (section 11.10, "Thrust sheets on wide bare flanks: the build
+//!    specification", rows S1-S9; Ruling LA (e), (o) and (p)): the flanks as CB-R2's reader draws them
+//!    ([`flank::sheet_ground`], S1-S3), then a second pass of the same placing at the sheets' spacing and length
+//!    ([`SHEET_K`]), its own draws ([`SHEET_CANDIDATE_SALT`]), each sheet's forelimb steep ([`FRONT_KM`],
+//!    [`super::FORELIMB_SHARE`]), clipped to its ground; with the folds, the higher wins;
 //! 7. the synclines between them are filled with sediment ([`SYNCLINE_GRADE`]).
 //! No river is placed or pinned (Ruling KS (b): the rivers form, and CB-8 carves them).
 //!
@@ -36,7 +43,10 @@
 //! or a plateau, or under the sea; be placed again on a finer grid (the axes are lines in km, [`Structure::axes`]); lower
 //! any cell (both fills and the folds only raise, so no syncline is dug below `S3`); move a cell across the coast (the
 //! sea is never raised); change a cell outside fold ground and the basins its fills take (bar CB-C3); or run on the
-//! parity path (the engine reaches it only under `tect.belt_causal`).
+//! parity path (the engine reaches it only under `tect.belt_causal`). A thrust sheet (step 5b) must never read a river,
+//! stand on fold ground ([`FOLDED`], [`SHEETS`]), on a folded flank, where `E` is at most [`E_TOE_M`] or on the sea,
+//! change a cell outside its ground and the basins step 7's fill takes, or be placed again on a finer grid (a finer tile
+//! draws [`Structure::sheet_axes`] and [`Structure::sheet_ground`], and never re-runs S1-S3).
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -44,7 +54,7 @@ use std::collections::BinaryHeap;
 use cartalith_jsmath::smoothstep;
 use rayon::prelude::*;
 
-use super::{zone, FOLD_HEIGHT_SHARE, FOLD_PER_COMPETENT, FOLD_RELIEF_PER_KM, SALT_SPACING_K};
+use super::{zone, FOLD_HEIGHT_SHARE, FOLD_PER_COMPETENT, FOLD_RELIEF_PER_KM, FORELIMB_SHARE, SALT_SPACING_K};
 use crate::foreland::{column_at, factors_at, Detachment};
 use crate::planet_window::PlanetFrame;
 
@@ -223,6 +233,27 @@ const DRAW_LENGTHS: u64 = 8;
 /// The next [`MOST`] rows: each link's saddle, a share of [`SADDLE`]'s span.
 const DRAW_SADDLES: u64 = 8 + MOST as u64;
 
+// ---- Step 5b: thrust sheets on wide bare flanks (study section 11.10, "Thrust sheets on wide bare flanks: the build
+// specification", rows S1-S9; Ruling LA (e), (o) and (p)). S1-S3's constants are in [`flank`]. ----
+
+/// S3: W0, the half-width at and over which a bare flank takes sheets, km. A judgement just above the real bare flanks
+/// that read (97-107 km), between them and the failing flanks (117 km and more); 31337 `0+` reads 1.16-1.66 at 90-130
+/// km; the threshold is post hoc (Fable, study section 11.10).
+pub const SHEET_W0_KM: f64 = 110.0;
+/// S3: the sheets stand from this share of the half-width off the divide out to the front: the outer half, where a
+/// wedge grows at its front (Davis, Suppe and Dahlen 1983). A judgement (the prototype's `in=0.5`).
+pub const SHEET_INNER: f64 = 0.5;
+/// S6: the sheet candidates' draw salt, apart from the folds' [`CANDIDATE_SALT`] (the prototype's `folds.draws` salt
+/// 66 + 20 at draw 0). An arbitrary constant.
+const SHEET_CANDIDATE_SALT: u64 = 86;
+/// S8: the envelope is smoothed over this before its fall gives each sheet its front side, km, a Gaussian standard
+/// deviation (the prototype's `sheets.FRONT_KM`, a judgement: about a sheet's half-width, so a single cell's step does
+/// not flip a sheet's vergence).
+pub const FRONT_KM: f64 = 10.0;
+/// S8: where the smoothed envelope falls by no more than this per cell, metres, a sheet is drawn symmetric (the
+/// prototype's `front_dir`: `1e-9`, no fall to read).
+const FRONT_FLAT_M: f64 = 1e-9;
+
 /// Everything [`build_structure`] reads. All of it exists once stage 3 has joined.
 pub struct StructureInputs<'a> {
     /// The map's width in cells; every per-cell input is `gw * gh` long, row-major ([`build_structure`] panics if not).
@@ -248,8 +279,15 @@ pub struct StructureInputs<'a> {
     pub zone: &'a [u8],
     /// The margin's normal per cell ([`super::Belt::normal`]).
     pub normal: &'a [[f32; 2]],
+    /// Each cell's margin type (`crate::btype`; the stress stage's `boundary_type`): step 5b's flanks are read against
+    /// its collision and ocean-continent cells (S1; an island arc's carries no flank and no sheets). Read only with
+    /// [`Self::sheets`] on.
+    pub boundary_type: &'a [u8],
     /// Steps 3-7 (`tect.belt_folds` under the causal switch). Off, stage 5 is stage 3's filled surface bit for bit.
     pub folds: bool,
+    /// Step 5b, the thrust sheets on wide bare flanks (`tect.belt_sheets`, hidden, §7p, off at both boundaries until
+    /// the owner says). Read only with [`Self::folds`] on; off, stage 5 is CB-6's bit for bit.
+    pub sheets: bool,
 }
 
 /// One point of a whaleback's axis, as placed (step 5). The axes are the folds' record in km: a finer raster draws
@@ -279,10 +317,20 @@ pub struct Structure {
     pub fold_m: Vec<f32>,
     /// Every whaleback's axis points, in placing order and tip to tip. Empty with the folds off.
     pub axes: Vec<AxisPoint>,
+    /// Step 5b's thrust sheets, metres per cell, clipped to [`Self::sheet_ground`] (S9; never negative, 0 off them).
+    /// [`Self::fold_m`] stays the folds' alone. Empty with the sheets off.
+    pub sheet_m: Vec<f32>,
+    /// Every thrust sheet's axis points, in placing order and tip to tip ([`AxisPoint::fold`] numbers the sheets, apart
+    /// from the folds'). Empty with the sheets off.
+    pub sheet_axes: Vec<AxisPoint>,
+    /// S3's sheet ground per cell: a finer tile draws [`Self::sheet_axes`] on this mask (nearest) and never re-runs
+    /// S1-S3 (the specification's "Determinism"). Empty with the sheets off.
+    pub sheet_ground: Vec<bool>,
 }
 
-/// **Stage 5** (study section 11.10, round 4). Steps 2-7 of the module note; see it for the what, why and must-never.
-/// With `inp.folds` off only step 2 runs, so the field is stage 3's filled surface.
+/// **Stage 5** (study section 11.10, round 4, and the thrust sheets' specification). Steps 2-7 and 5b of the module
+/// note; see it for the what, why and must-never. With `inp.folds` off only step 2 runs, so the field is stage 3's
+/// filled surface; with `inp.sheets` off step 5b does not run, so the field is CB-6's.
 ///
 /// # Panics
 /// If a per-cell input's length is not `gw * gh`.
@@ -291,14 +339,15 @@ pub fn build_structure(inp: &StructureInputs) -> Structure {
     let (gw, gh) = (inp.gw, inp.gh);
     let n = gw * gh;
     assert!(
-        inp.field.len() == n && inp.env_m.len() == n && inp.zone.len() == n && inp.normal.len() == n,
-        "build_structure: {} x {} map with fields of {}, {}, {} and {} cells",
+        inp.field.len() == n && inp.env_m.len() == n && inp.zone.len() == n && inp.normal.len() == n && inp.boundary_type.len() == n,
+        "build_structure: {} x {} map with fields of {}, {}, {}, {} and {} cells",
         gw,
         gh,
         inp.field.len(),
         inp.env_m.len(),
         inp.zone.len(),
-        inp.normal.len()
+        inp.normal.len(),
+        inp.boundary_type.len()
     );
     let c = inp.frame.cell_km;
     let per_m = inp.per_m.max(f64::MIN_POSITIVE);
@@ -321,16 +370,37 @@ pub fn build_structure(inp: &StructureInputs) -> Structure {
         .collect();
     let s3f = fill_own(&s3, &sea, inp.zone, &grade3, gw, gh, inp.world, c);
     if !inp.folds {
-        return Structure { field: write_back(inp, &s3, &s3f), fold_m: Vec::new(), axes: Vec::new() };
+        return Structure { field: write_back(inp, &s3, &s3f), ..Structure::default() };
     }
+    // Step 3's ground, then step 5b's (S1-S3, only with the sheets' switch on); one strike field for both (S6).
+    let ground = fold_ground(inp, &sea);
+    let sheet_ground = if inp.sheets { flank::sheet_ground(inp, &sea) } else { Vec::new() };
+    let sheet_lam = sheet_spacing(inp, &sheet_ground);
+    let some = |g: &[(f64, f64)]| g.iter().any(|v| !v.1.is_nan());
+    let strike = (some(&ground) || some(&sheet_lam)).then(|| strike_field(inp));
     // Steps 3-6: the whalebacks.
-    let (fold_m, axes) = whalebacks(inp, &sea);
-    // Step 7: the synclines between them, filled.
-    let folded: Vec<f64> = (0..n).map(|i| s3f[i] + f64::from(fold_m[i])).collect();
+    let (fold_m, axes) = whalebacks(inp, &sea, &ground, strike.as_ref(), &FOLD_PASS);
+    // Step 5b (S4-S9): the thrust sheets, a pass of their own (the folds are not obstacles), clipped to their ground.
+    let (sheet_m, sheet_axes) = if inp.sheets {
+        let front = some(&sheet_lam).then(|| front_field(inp));
+        let pass = Pass { salt: SHEET_CANDIDATE_SALT, len_k: SHEET_K, front: front.as_deref() };
+        let (mut m, a) = whalebacks(inp, &sea, &sheet_lam, strike.as_ref(), &pass);
+        for (v, &on) in m.iter_mut().zip(&sheet_ground) {
+            if !on {
+                *v = 0.0;
+            }
+        }
+        (m, a)
+    } else {
+        (Vec::new(), Vec::new())
+    };
+    // Step 7: the synclines between them, filled; with the sheets (S9) the higher of the two stands first.
+    let ridge = |i: usize| if sheet_m.is_empty() { fold_m[i] } else { fold_m[i].max(sheet_m[i]) };
+    let folded: Vec<f64> = (0..n).map(|i| s3f[i] + f64::from(ridge(i))).collect();
     let grade7: Vec<f64> =
         (0..n).map(|i| if inp.zone[i] == zone::NONE { FILL_GRADE_LOWLAND } else { SYNCLINE_GRADE } * factor(i)).collect();
     let s5 = fill_own(&folded, &sea, inp.zone, &grade7, gw, gh, inp.world, c);
-    Structure { field: write_back(inp, &s3, &s5), fold_m, axes }
+    Structure { field: write_back(inp, &s3, &s5), fold_m, axes, sheet_m, sheet_axes, sheet_ground }
 }
 
 /// The field with every cell `after` raised over `before` (metres) written back in field units; every other cell keeps
@@ -495,14 +565,11 @@ fn cover_at(xk: f64, yk: f64, seed: i32) -> (f64, bool) {
     (FOLD_PER_COMPETENT * factors_at(xk, yk, seed).competent_km * salt, col.detachment == Detachment::Basement)
 }
 
-/// **Steps 3-6**: the whalebacks in metres per cell and their axes. `sea` is `S3`'s sea, which no fill moves.
-fn whalebacks(inp: &StructureInputs, sea: &[bool]) -> (Vec<f32>, Vec<AxisPoint>) {
-    let (gw, gh) = (inp.gw, inp.gh);
-    let n = gw * gh;
-    let c = inp.frame.cell_km;
-    // Step 3 and 4's spacing: the cover's wavelength and the spacing on every cell that may carry a ridge (NaN where
-    // none may: no spacing is a plausible stand-in).
-    let ground: Vec<(f64, f64)> = (0..n)
+/// **Step 3 and 4's spacing**: the cover's wavelength (before [`WIDE_K`]) and the spacing on every cell that may carry
+/// a ridge, NaN where none may (no spacing is a plausible stand-in). `sea` is `S3`'s sea.
+fn fold_ground(inp: &StructureInputs, sea: &[bool]) -> Vec<(f64, f64)> {
+    let (gw, c) = (inp.gw, inp.frame.cell_km);
+    (0..gw * inp.gh)
         .into_par_iter()
         .map(|i| {
             let z = inp.zone[i];
@@ -521,12 +588,98 @@ fn whalebacks(inp: &StructureInputs, sea: &[bool]) -> (Vec<f32>, Vec<AxisPoint>)
                 (f64::NAN, f64::NAN)
             }
         })
-        .collect();
+        .collect()
+}
+
+/// **S4's spacing on the sheet ground**: per cell of `ground` (S3's mask; empty with the sheets off, which returns
+/// empty), the cover's wavelength and the basement sheets' spacing, [`SHEET_K`] x [`WIDE_K`] x BR-3's wavelength, the
+/// rule round 4's row 4 gives the sheets, unchanged; NaN off the ground and under section 11.2's sampling rule.
+fn sheet_spacing(inp: &StructureInputs, ground: &[bool]) -> Vec<(f64, f64)> {
+    let (gw, c) = (inp.gw, inp.frame.cell_km);
+    ground
+        .par_iter()
+        .enumerate()
+        .map(|(i, &on)| {
+            if !on {
+                return (f64::NAN, f64::NAN);
+            }
+            let (xk, yk) = inp.frame.km(i % gw, i / gw);
+            let cover = cover_at(xk, yk, inp.seed).0;
+            let lam = SHEET_K * WIDE_K * cover;
+            if lam >= MIN_CELLS * c {
+                (cover, lam)
+            } else {
+                (f64::NAN, f64::NAN)
+            }
+        })
+        .collect()
+}
+
+/// One placing pass (steps 5 and 6): the folds' (round 4) or the thrust sheets' (S5, S6 and S8). Its ground is
+/// [`whalebacks`]' own argument; its packing set starts empty, so one pass is never an obstacle to the other.
+struct Pass<'a> {
+    /// The candidates' draw salt ([`CANDIDATE_SALT`] or [`SHEET_CANDIDATE_SALT`]).
+    salt: u64,
+    /// S5: the lengths' scale. Every length constant ([`LEN_MED_KM`], [`LEN_P90_KM`], [`LEN_KM`], [`CHAIN_KM`],
+    /// [`MIN_KM`]) is multiplied by it: 1 for folds, [`SHEET_K`] for sheets, so a sheet is a fold scaled in plan and keeps
+    /// its aspect ([`ASPECT_MIN`] and [`FULL_ASPECT`] are in spacings, unchanged).
+    len_k: f64,
+    /// S8: the unit fall of the smoothed envelope per cell ([`front_field`]), each axis point's front side; `None` draws
+    /// round 4's symmetric lens, bit for bit.
+    front: Option<&'a [[f64; 2]]>,
+}
+
+/// Round 4's fold pass.
+const FOLD_PASS: Pass<'static> = Pass { salt: CANDIDATE_SALT, len_k: 1.0, front: None };
+
+/// **S8's front side per cell**: the unit vector down the envelope `E` (clamped at 0) smoothed by a Gaussian of
+/// [`FRONT_KM`] (`crate::gauss_blur` at 1.6 times the standard deviation, as the strike uses), by central differences
+/// in cells (one-sided at an edge that does not wrap, as `np.gradient` and [`strike_field`] read them); `[0, 0]` where
+/// the fall is at most [`FRONT_FLAT_M`] a cell, which draws that sheet symmetric. Toward the flank's own front on
+/// either side of a divide.
+fn front_field(inp: &StructureInputs) -> Vec<[f64; 2]> {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let e: Vec<f32> = inp.env_m.iter().map(|&v| v.max(0.0)).collect();
+    let es = crate::gauss_blur(&e, 1.6 * FRONT_KM / inp.frame.cell_km, gw, gh, inp.world);
+    let at = |x: i64, y: usize| -> f64 {
+        let x = if inp.world { x.rem_euclid(gw as i64) } else { x.clamp(0, gw as i64 - 1) } as usize;
+        f64::from(es[y * gw + x])
+    };
+    (0..gw * gh)
+        .into_par_iter()
+        .map(|i| {
+            let (x, y) = (i % gw, i / gw);
+            let span_x = if inp.world || (x > 0 && x + 1 < gw) { 2.0 } else { 1.0 };
+            let gx = (at(x as i64 + 1, y) - at(x as i64 - 1, y)) / span_x;
+            let (yl, yr) = (y.saturating_sub(1), (y + 1).min(gh - 1));
+            let gy = (at(x as i64, yr) - at(x as i64, yl)) / (yr - yl).max(1) as f64;
+            let g = gx.hypot(gy);
+            if g > FRONT_FLAT_M {
+                [-gx / g, -gy / g]
+            } else {
+                [0.0, 0.0]
+            }
+        })
+        .collect()
+}
+
+/// **Steps 3-6** (and S4-S8 for a sheet pass): the whalebacks in metres per cell and their axes, placed on `ground`
+/// ([`fold_ground`] or [`sheet_spacing`]) along the strike ([`strike_field`]'s, before and after the turn; `None` only
+/// when no pass has ground). `sea` is `S3`'s sea, which no fill moves.
+fn whalebacks(
+    inp: &StructureInputs,
+    sea: &[bool],
+    ground: &[(f64, f64)],
+    strike: Option<&(Vec<f32>, Vec<f32>)>,
+    pass: &Pass,
+) -> (Vec<f32>, Vec<AxisPoint>) {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let n = gw * gh;
+    let c = inp.frame.cell_km;
     let mut fold_m = vec![0f32; n];
-    if ground.iter().all(|g| g.1.is_nan()) {
+    let Some((strike0, strike)) = strike.filter(|_| ground.iter().any(|g| !g.1.is_nan())) else {
         return (fold_m, Vec::new());
-    }
-    let (strike0, strike) = strike_field(inp);
+    };
     // Step 5: the placing grid, every k-th cell of the map from k/2, so its cell `i` covers `[i, i + 1) * cp` km.
     let k = (PLACE_KM / c).round().max(1.0) as usize;
     let cp = k as f64 * c;
@@ -534,9 +687,13 @@ fn whalebacks(inp: &StructureInputs, sea: &[bool]) -> (Vec<f32>, Vec<AxisPoint>)
     let pick = |ip: usize, jp: usize| (k / 2 + jp * k) * gw + k / 2 + ip * k;
     let lam_p: Vec<f64> = (0..gwp * ghp).map(|q| ground[pick(q % gwp, q / gwp)].1).collect();
     let dir_p: Vec<f32> = (0..gwp * ghp).map(|q| strike[pick(q % gwp, q / gwp)]).collect();
-    let cands = candidates(inp, &lam_p, gwp, ghp, cp);
-    let placed = place(&cands, &lam_p, &dir_p, gwp, ghp, cp, inp.world);
-    // Step 6: each whaleback as a lens, the highest wins where two overlap.
+    let cands = candidates(inp, &lam_p, gwp, ghp, cp, pass);
+    let placed = place(&cands, &lam_p, &dir_p, gwp, ghp, cp, inp.world, MIN_KM * pass.len_k);
+    // Step 6: each whaleback as a lens, the highest wins where two overlap. S8: a sheet's lens runs `2 FORELIMB_SHARE`
+    // of its half-width on its front side and `2 (1 - FORELIMB_SHARE)` behind, so the crest stays on the axis, the
+    // width is unchanged and the forelimb is the steeper (Suppe 1983; Ruling LA (c)); it reaches the larger of the two.
+    let (kf, kb) = (2.0 * FORELIMB_SHARE, 2.0 * (1.0 - FORELIMB_SHARE));
+    let reach = if pass.front.is_some() { kf.max(kb) } else { 1.0 };
     let mut share = vec![0f64; n];
     let mut axes = Vec::new();
     for (f, (cand, pts)) in placed.iter().enumerate() {
@@ -548,15 +705,29 @@ fn whalebacks(inp: &StructureInputs, sea: &[bool]) -> (Vec<f32>, Vec<AxisPoint>)
             // Under a cell the ridge is drawn a cell wide and lower in proportion: `cos^2` at a half-width of one cell
             // sums to 1 across any grid, so a crest does not break into beads (row 6).
             let hw = lens.max(c);
-            let r = (hw / c) as i64 + 1;
+            let r = (hw * reach / c) as i64 + 1;
             let (i0, j0) = ((x / c).floor() as i64, (y / c).floor() as i64);
+            // S8: the fall at the axis point's own cell (clamped to the map; x wraps on a world).
+            let (fx, fy) = pass.front.map_or((0.0, 0.0), |fr| {
+                let ia = if inp.world { i0.rem_euclid(gw as i64) } else { i0.clamp(0, gw as i64 - 1) } as usize;
+                let v = fr[j0.clamp(0, gh as i64 - 1) as usize * gw + ia];
+                (v[0], v[1])
+            });
             for j in (j0 - r).max(0)..=(j0 + r).min(gh as i64 - 1) {
                 for i in i0 - r..=i0 + r {
                     let ii = if inp.world { i.rem_euclid(gw as i64) } else { i };
                     if ii < 0 || ii >= gw as i64 {
                         continue;
                     }
-                    let d = ((i as f64 + 0.5) * c - x).hypot((j as f64 + 0.5) * c - y);
+                    let (dx, dy) = ((i as f64 + 0.5) * c - x, (j as f64 + 0.5) * c - y);
+                    let d = if pass.front.is_some() {
+                        // S8: `s` along the fall, its part of the distance stretched by `1 / k` on its own side.
+                        let s = dx * fx + dy * fy;
+                        let k = if s > 0.0 { kf } else { kb };
+                        ((dx * dx + dy * dy - s * s).max(0.0) + (s / k).powi(2)).sqrt()
+                    } else {
+                        dx.hypot(dy)
+                    };
                     if d < hw {
                         let v = high * nose * lens / hw * (std::f64::consts::PI * d / (2.0 * hw)).cos().powi(2);
                         let cell = &mut share[j as usize * gw + ii as usize];
@@ -694,20 +865,22 @@ struct Candidate {
 }
 
 /// **The candidates** (step 5): one per [`LATTICE_KM`] square of a lattice in planet km, its draws hashed from (seed,
-/// lattice square), so one place draws the same whatever the window or the grid; kept where it lands on ground that may
-/// carry a ridge; longest chain first (ties keep the lattice's row-major order).
-fn candidates(inp: &StructureInputs, lam_p: &[f64], gwp: usize, ghp: usize, cp: f64) -> Vec<Candidate> {
+/// the pass's salt, lattice square), so one place draws the same whatever the window or the grid; kept where it lands
+/// on the pass's ground; longest chain first (ties keep the lattice's row-major order). Lengths are the pass's (S5).
+fn candidates(inp: &StructureInputs, lam_p: &[f64], gwp: usize, ghp: usize, cp: f64, pass: &Pass) -> Vec<Candidate> {
     let c = inp.frame.cell_km;
     let (w_km, h_km) = (inp.gw as f64 * c, inp.gh as f64 * c);
     let (x0, y0) = (inp.frame.x0_km, inp.frame.y0_km);
     let (i0, i1) = ((x0 / LATTICE_KM).floor() as i64, ((x0 + w_km) / LATTICE_KM).floor() as i64);
     let (j0, j1) = ((y0 / LATTICE_KM).floor() as i64, ((y0 + h_km) / LATTICE_KM).floor() as i64);
-    let sigma = (LEN_P90_KM / LEN_MED_KM).ln() / Z90;
+    let (k, salt) = (pass.len_k, pass.salt);
+    let (len_med, len_clip, chain) = (LEN_MED_KM * k, (LEN_KM.0 * k, LEN_KM.1 * k), CHAIN_KM * k);
+    let sigma = (LEN_P90_KM * k / len_med).ln() / Z90;
     let mut out: Vec<Candidate> = (j0..=j1)
         .into_par_iter()
         .flat_map_iter(|j| {
             (i0..=i1).filter_map(move |i| {
-                let u = |r: u64| draw(inp.seed, CANDIDATE_SALT, i, j, r);
+                let u = |r: u64| draw(inp.seed, salt, i, j, r);
                 let (x, y) = ((i as f64 + u(DRAW_X)) * LATTICE_KM - x0, (j as f64 + u(DRAW_Y)) * LATTICE_KM - y0);
                 if x < 0.0 || y < 0.0 || x >= w_km || y >= h_km {
                     return None;
@@ -723,7 +896,7 @@ fn candidates(inp: &StructureInputs, lam_p: &[f64], gwp: usize, ghp: usize, cp: 
                 let mut low = [0f64; MOST];
                 let mut sum = 0.0;
                 for q in 0..MOST {
-                    sum += (LEN_MED_KM * (sigma * ndtri(u(DRAW_LENGTHS + q as u64))).exp()).clamp(LEN_KM.0, LEN_KM.1);
+                    sum += (len_med * (sigma * ndtri(u(DRAW_LENGTHS + q as u64))).exp()).clamp(len_clip.0, len_clip.1);
                     knot[q] = sum;
                     low[q] = SADDLE.0 + (SADDLE.1 - SADDLE.0) * u(DRAW_SADDLES + q as u64);
                 }
@@ -731,7 +904,7 @@ fn candidates(inp: &StructureInputs, lam_p: &[f64], gwp: usize, ghp: usize, cp: 
                 Some(Candidate {
                     x,
                     y,
-                    want: knot[many - 1].min(CHAIN_KM),
+                    want: knot[many - 1].min(chain),
                     sp,
                     turn: TURN_DEG.to_radians() * ndtri(u(DRAW_TURN)),
                     half: (HALF_WIDTH.0 + (HALF_WIDTH.1 - HALF_WIDTH.0) * u(DRAW_WIDTH)) * sp,
@@ -761,8 +934,9 @@ struct Placed {
 /// traced both ways from its middle in [`STEP_KM`] steps, its axis turning toward the local strike (turned by its own
 /// angle) by `STEP_KM / RELAX_KM` of the angle between them, until it has half its length each way, leaves the ground
 /// or comes within [`PACK`] of the mean of the two spacings across the strike ([`TIP_GAP`] along it) of a point already
-/// placed. One shorter than [`MIN_KM`] or [`ASPECT_MIN`] spacings is dropped. Returns each accepted candidate with its
-/// points `(x, y, t)` in map km, `t` rising from one tip to the other.
+/// placed. One shorter than `min_km` (the pass's [`MIN_KM`], S5) or [`ASPECT_MIN`] spacings is dropped. Returns each
+/// accepted candidate with its points `(x, y, t)` in map km, `t` rising from one tip to the other.
+#[allow(clippy::too_many_arguments)] // the placing grid's five numbers beside the candidates and the pass's shortest
 fn place<'a>(
     cands: &'a [Candidate],
     lam_p: &[f64],
@@ -771,6 +945,7 @@ fn place<'a>(
     ghp: usize,
     cp: f64,
     wrap: bool,
+    min_km: f64,
 ) -> Vec<(&'a Candidate, Vec<(f64, f64, f64)>)> {
     let big = 1.01 * cands.iter().map(|c| c.sp).fold(0.0f64, f64::max).max(cp);
     let (w_km, h_km) = (gwp as f64 * cp, ghp as f64 * cp);
@@ -857,7 +1032,7 @@ fn place<'a>(
             }
         }
         let total = trace.len();
-        if (total as f64) * STEP_KM < MIN_KM.max(ASPECT_MIN * cand.sp) {
+        if (total as f64) * STEP_KM < min_km.max(ASPECT_MIN * cand.sp) {
             continue;
         }
         // `trace` holds the middle and the forward half outward (`e < left`), then the backward half outward. From the
@@ -967,6 +1142,8 @@ pub fn crest_loops(axes: &[AxisPoint]) -> usize {
     }
     loops
 }
+
+mod flank;
 
 #[cfg(test)]
 mod tests;

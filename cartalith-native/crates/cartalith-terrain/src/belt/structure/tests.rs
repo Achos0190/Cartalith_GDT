@@ -21,6 +21,8 @@ struct Map {
     env: Vec<f32>,
     zone: Vec<u8>,
     normal: Vec<[f32; 2]>,
+    /// Each cell's margin type (`crate::btype`): none unless a sheet test draws a margin.
+    btype: Vec<u8>,
 }
 
 impl Map {
@@ -34,6 +36,7 @@ impl Map {
             env: Vec::with_capacity(gw * gh),
             zone: Vec::with_capacity(gw * gh),
             normal: vec![[0.0, 1.0]; gw * gh],
+            btype: vec![0; gw * gh],
         };
         for y in 0..gh {
             for x in 0..gw {
@@ -69,7 +72,9 @@ impl Map {
             env_m: &self.env,
             zone: &self.zone,
             normal: &self.normal,
+            boundary_type: &self.btype,
             folds,
+            sheets: false,
         }
     }
 
@@ -95,7 +100,7 @@ fn a_folds_axis_is_numbered_from_one_tip_to_the_other() {
     let lam = vec![12.0; gwp * ghp];
     let dir = vec![0f32; gwp * ghp];
     let cand = Candidate { x: 100.0, y: 20.0, want: 60.0, sp: 12.0, turn: 0.0, half: 4.0, high: 1.0, many: 1, knot: [60.0; MOST], low: [1.0; MOST] };
-    let placed = place(std::slice::from_ref(&cand), &lam, &dir, gwp, ghp, 1.0, false);
+    let placed = place(std::slice::from_ref(&cand), &lam, &dir, gwp, ghp, 1.0, false, MIN_KM);
     assert_eq!(placed.len(), 1, "one fold");
     let pts = &placed[0].1;
     let n = pts.len();
@@ -109,7 +114,7 @@ fn a_folds_axis_is_numbered_from_one_tip_to_the_other() {
     assert!((mid.2 - 0.5).abs() < 0.02, "a symmetric trace has its middle at t 0.5: {}", mid.2);
     // Row 5's shortest: a fold the map's edge cuts to about 33.5 km (3 km back, 30 forward) is kept at a 20 km spacing
     // (1.5 spacings is 30 km) and dropped at 24 km (36 km).
-    let cut = |sp: f64| place(&[Candidate { x: 3.0, sp, ..cand.clone() }], &lam, &dir, gwp, ghp, 1.0, false).len();
+    let cut = |sp: f64| place(&[Candidate { x: 3.0, sp, ..cand.clone() }], &lam, &dir, gwp, ghp, 1.0, false, MIN_KM).len();
     assert_eq!((cut(20.0), cut(24.0)), (1, 0), "kept at 1.5 spacings, not under");
 }
 
@@ -469,7 +474,7 @@ fn a_whaleback_shorter_than_six_km_is_dropped() {
     let dir = vec![0f32; gwp * ghp];
     let kept = |x: f64, want: f64| {
         let cand = Candidate { x, y: 20.0, want, sp: 2.0, turn: 0.0, half: 0.8, high: 1.0, many: 1, knot: [want; MOST], low: [1.0; MOST] };
-        place(&[cand], &lam, &dir, gwp, ghp, 1.0, false).len()
+        place(&[cand], &lam, &dir, gwp, ghp, 1.0, false, MIN_KM).len()
     };
     assert_eq!((kept(3.0, 14.0), kept(1.0, 8.0)), (1, 0), "kept at 10.5 km, dropped at 5.5 km");
 }
@@ -486,7 +491,7 @@ fn an_axis_turns_into_a_bend_over_forty_km() {
     let bend = std::f64::consts::FRAC_PI_4;
     let dir: Vec<f32> = (0..gwp * ghp).map(|q| if q % gwp >= 60 { bend as f32 } else { 0.0 }).collect();
     let cand = Candidate { x: 50.0, y: 50.0, want: 100.0, sp: 12.0, turn: 0.0, half: 4.0, high: 1.0, many: 1, knot: [100.0; MOST], low: [1.0; MOST] };
-    let placed = place(std::slice::from_ref(&cand), &lam, &dir, gwp, ghp, 1.0, false);
+    let placed = place(std::slice::from_ref(&cand), &lam, &dir, gwp, ghp, 1.0, false, MIN_KM);
     let pts = &placed[0].1;
     // Points run tip to tip along +x (the forward half), so a step's direction is the axis's at its first point.
     let first = pts.iter().position(|p| p.0 >= 60.0).expect("the axis crosses the bend");
@@ -591,7 +596,7 @@ fn the_strike_weighs_the_wedge_and_averages_over_forty_km() {
 fn the_candidates_draw_round_4s_numbers() {
     let m = Map::ramp(CELL, zone::FOLD_BELT);
     let (gwp, ghp, cp) = (m.gw / 2, m.gh / 2, 2.0 * CELL);
-    let cands = candidates(&m.inputs(true), &vec![12.0; gwp * ghp], gwp, ghp, cp);
+    let cands = candidates(&m.inputs(true), &vec![12.0; gwp * ghp], gwp, ghp, cp, &FOLD_PASS);
     let n = cands.len() as f64;
     assert!((n / 15_000.0 - 1.0).abs() < 0.03, "{n} candidates");
     let mut first: Vec<f64> = cands.iter().map(|c| c.knot[0]).collect();
@@ -618,4 +623,194 @@ fn the_nose_is_the_sine_to_the_seven_tenths() {
     assert!((nose(&cand, 0.5, 60.0) - 1.0).abs() < 1e-12);
     assert!((nose(&cand, 0.1, 60.0) - 0.439_529_1).abs() < 1e-6, "{}", nose(&cand, 0.1, 60.0));
     assert!(nose(&cand, 0.0, 60.0).abs() < 1e-6 && nose(&cand, 1.0, 60.0).abs() < 1e-6);
+}
+// ---- Step 5b: thrust sheets on wide bare flanks (S1-S9) ----
+
+/// Step 5b's synthetic flank, worked by hand in [`the_sheet_ground_is_the_outer_half_of_a_wide_bare_flank`]: a 300 x
+/// 218.75 km map (192 x 140 cells of a 3 200 km map's), a collision margin along row 3, `E` rising from 0 there to
+/// 2 000 m at row 16 and falling to 0 over `far_rows` rows beyond it, with a toe band at 5 m on the next four rows; the
+/// ground 50 m under it, all land, each cell in `zone_at(x, y)`.
+fn flank_map(far_rows: f64, zone_at: impl Fn(usize, usize) -> u8) -> Map {
+    let (gw, gh) = (192, 140);
+    let mut m = Map::new(gw, gh, CELL, |x, y| {
+        let yf = y as f64;
+        let e = if y <= 3 {
+            0.0
+        } else if y <= 16 {
+            2000.0 * (yf - 3.0) / 13.0
+        } else {
+            (2000.0 * (1.0 - (yf - 16.0) / far_rows)).max(0.0)
+        };
+        let e = if e <= 0.0 && y > 16 && yf < 16.0 + far_rows + 4.0 { 5.0 } else { e };
+        (50.0 + e, e as f32, zone_at(x, y))
+    });
+    for x in 0..gw {
+        m.btype[3 * gw + x] = crate::btype::COLLISION;
+    }
+    m
+}
+
+/// The rows of column 0 that are sheet ground (stage 3's sea: none).
+fn ground_rows(m: &Map, inp: &StructureInputs) -> Vec<usize> {
+    let sea = vec![false; m.gw * m.gh];
+    let g = flank::sheet_ground(inp, &sea);
+    (0..m.gh).filter(|&y| g[y * m.gw]).collect()
+}
+
+/// Protects: S1-S3, the sheet ground, on a flank worked by hand from the specification's text (not from the code):
+/// - S1: the margin is row 3; its normal points to -y (the tangent follows the arc length, which grows toward x = 0);
+///   the stations are 50 km (32 columns, all alike); the top cells (`E` >= 1 800 m) are rows 15-25, whose median is row
+///   20, the divide; the far side's own ground is rows 21-115 (`E` > 1 m, the toe band included), 95 rows; its 98th
+///   percentile (numpy's, over 3 040 offsets) is 94 rows, a half-width of 146.875 km;
+/// - S3: from 0.5 of it (73.4 km, 47 rows: row 67) out to the last row over the toe (row 111, `E` 20.8 m; rows
+///   112-115 stand at 5 m): rows 67-111 of every column, nothing on the near side (16 rows, 25 km).
+///
+/// A flank 100 km long reads 99.2 km (divide at 18.5 rows, the 98th percentile 63.5 rows) and carries none at
+/// W0 110 km (the "Sheet ground" bar's mutant, W0 90, gives it ground). S2: with 48 of the far side's 95 rows in the
+/// fold belt the flank is folded (0.505) and carries none; with 46 (0.484) it is bare and keeps rows 67-111, and a
+/// core patch on them is left out. MUTATIONS: the divide over all of a station's cells (`DIVIDE_TOP` 0.9 to 0.0: the
+/// divide moves to row 48 and the far side reads 67 rows, under W0); W0 110 to 90; `BARE_SHARE` 0.5 to 0.51 or 0.48;
+/// the ridge-zone exclusion dropped; `E_TOE_M` 10 to 0 (rows 112-115 join).
+#[test]
+fn the_sheet_ground_is_the_outer_half_of_a_wide_bare_flank() {
+    let rows: Vec<usize> = (67..=111).collect();
+    let wide = flank_map(96.0, |_, _| zone::FOREARC);
+    assert_eq!(ground_rows(&wide, &wide.inputs(true)), rows, "the outer half of the 146.875 km flank");
+    let sea = vec![false; wide.gw * wide.gh];
+    let g = flank::sheet_ground(&wide.inputs(true), &sea);
+    assert_eq!(g.iter().filter(|&&b| b).count(), rows.len() * wide.gw, "every column alike");
+    let narrow = flank_map(64.0, |_, _| zone::FOREARC);
+    assert!(ground_rows(&narrow, &narrow.inputs(true)).is_empty(), "a 99 km flank is under W0");
+    let folded = flank_map(96.0, |_, y| if (21..=68).contains(&y) { zone::FOLD_BELT } else { zone::FOREARC });
+    assert!(flank::sheet_ground(&folded.inputs(true), &sea).iter().all(|&b| !b), "a folded flank carries none");
+    let patch = |x: usize, y: usize| (50..=60).contains(&x) && (90..=95).contains(&y);
+    let bare = flank_map(96.0, |x, y| {
+        if (21..=66).contains(&y) {
+            zone::FOLD_BELT
+        } else if patch(x, y) {
+            zone::CORE
+        } else {
+            zone::FOREARC
+        }
+    });
+    let g = flank::sheet_ground(&bare.inputs(true), &sea);
+    for y in 0..bare.gh {
+        for x in 0..bare.gw {
+            let want = (67..=111).contains(&y) && !patch(x, y);
+            assert_eq!(g[y * bare.gw + x], want, "bare flank at ({x}, {y})");
+        }
+    }
+}
+
+/// A flank map with a fold belt on its near side (rows 4-19, a folded flank of its own) and the sheets' switch set.
+fn sheet_inputs(m: &Map, sheets: bool) -> StructureInputs<'_> {
+    StructureInputs { sheets, ..m.inputs(true) }
+}
+
+/// Protects: step 5b's join (S6, S9) and its switch: with the sheets on, the folds' field and axes are the ones the
+/// sheets-off build draws (the sheet pass is its own, the folds are not obstacles), the sheets stand only on their
+/// ground (S9's clip), under 0.8 of their envelope (CB-C2 (b)), and some stand there (at least 5 sheets, the tallest
+/// over half the cap); stage 5 changes only sheet
+/// ground and the cells step 7's fill raises, and never lowers one. With the switch off nothing of step 5b is built
+/// and the margins are not read: stage 5 is the same, bit for bit, as on the same map with no margin at all.
+/// MUTATIONS: the sheets' switch ignored (`if inp.sheets` always true); S9's clip dropped; the sheets drawn on the fold
+/// ground (the sheet pass handed the folds' ground).
+#[test]
+fn the_sheets_stand_on_their_ground_beside_the_folds() {
+    let m = flank_map(96.0, |_, y| if (4..=19).contains(&y) { zone::FOLD_BELT } else { zone::FOREARC });
+    let sea = vec![false; m.gw * m.gh];
+    let ground = flank::sheet_ground(&m.inputs(true), &sea);
+    let off = build_structure(&sheet_inputs(&m, false));
+    assert!(off.sheet_m.is_empty() && off.sheet_axes.is_empty() && off.sheet_ground.is_empty(), "nothing of step 5b off");
+    let mut bare = flank_map(96.0, |_, y| if (4..=19).contains(&y) { zone::FOLD_BELT } else { zone::FOREARC });
+    bare.btype.iter_mut().for_each(|b| *b = 0);
+    let nomargin = build_structure(&sheet_inputs(&bare, true));
+    assert!(nomargin.sheet_axes.is_empty() && nomargin.sheet_m.iter().all(|&v| v == 0.0), "no margin, no sheet");
+    assert!(off.field.iter().zip(&nomargin.field).all(|(a, b)| a.to_bits() == b.to_bits()), "off reads no margin");
+    let on = build_structure(&sheet_inputs(&m, true));
+    assert_eq!(on.sheet_ground, ground);
+    assert!(on.fold_m.iter().zip(&off.fold_m).all(|(a, b)| a.to_bits() == b.to_bits()) && on.axes == off.axes, "the folds are their own");
+    assert!(!off.axes.is_empty(), "the near side's fold belt carries folds");
+    let sheets = on.sheet_axes.last().map_or(0, |a| a.fold + 1);
+    assert!(sheets >= 5, "{sheets} sheets");
+    assert!(on.sheet_m.iter().zip(&ground).all(|(&v, &g)| v == 0.0 || g), "S9: only on their ground");
+    // CB-C2 (b): no sheet over 0.8 of its envelope; the ground's highest envelope is 937.5 m (row 67), so the cap there
+    // is 750 m, and the tallest crest stands over half of it.
+    assert!(on.sheet_m.iter().zip(&m.env).all(|(&v, &e)| v <= 0.8 * e.max(0.0) + 1e-3), "CB-C2 (b)");
+    assert!(on.sheet_m.iter().any(|&v| v > 375.0), "crests: {:?}", on.sheet_m.iter().fold(0f32, |a, &b| a.max(b)));
+    for i in 0..m.gw * m.gh {
+        let (a, b) = (m.m(on.field[i]), m.m(off.field[i]));
+        assert!(a >= m.m(m.field[i]) - 1e-3, "nothing lowered at {i}");
+        if !ground[i] && on.field[i].to_bits() != off.field[i].to_bits() {
+            // Off the sheet ground only step 7's fill may move a cell: it stands over its ridge with the sheets on.
+            let ridge = f64::from(on.fold_m[i].max(on.sheet_m[i]));
+            assert!(a > m.m(m.field[i]) + ridge, "cell {i} moved off the sheet ground without a fill: {b} to {a}");
+        }
+    }
+}
+
+/// Protects: S8, the forelimb: on the sheet field, over cells over 1 m, the mean fall down the envelope's slope where
+/// the sheet falls that way (the forelimb) is at least 1.25 times the mean rise where it rises (the backlimb), the
+/// specification's bar (prototype 1.41-1.55, the symmetric lens 0.91-0.97). Here `E` falls along +y on the far side, so
+/// the fall direction is +y. MUTATIONS: `FORELIMB_SHARE` 0.35 to 0.5; the front side read from the smoothed envelope's
+/// rise instead of its fall.
+#[test]
+fn a_sheets_forelimb_is_the_steeper() {
+    let m = flank_map(96.0, |_, _| zone::FOREARC);
+    let on = build_structure(&sheet_inputs(&m, true));
+    let (gw, gh) = (m.gw, m.gh);
+    let (mut fall, mut rise, mut nf, mut nr) = (0.0, 0.0, 0usize, 0usize);
+    for y in 1..gh - 1 {
+        for x in 0..gw {
+            let i = y * gw + x;
+            if on.sheet_m[i] <= 1.0 {
+                continue;
+            }
+            let d = 0.5 * (f64::from(on.sheet_m[i + gw]) - f64::from(on.sheet_m[i - gw]));
+            if d < 0.0 {
+                fall -= d;
+                nf += 1;
+            } else if d > 0.0 {
+                rise += d;
+                nr += 1;
+            }
+        }
+    }
+    let ratio = (fall / nf as f64) / (rise / nr as f64);
+    assert!((1.25..2.5).contains(&ratio), "forelimb over backlimb {ratio} ({nf} and {nr} cells)");
+}
+
+/// Protects: S5, the sheets' lengths: a sheet is a fold scaled [`SHEET_K`] times in plan. Drawn by the sheet pass's
+/// scale, a lattice square's chain lengths are exactly twice the fold pass's (salt held equal), and the first link's
+/// length reads the specification's numbers, stated here: median 40.4 km, 90th percentile 122 km (within 8 %), never
+/// under 12 or over 400 km. MUTATIONS: the length scaling dropped (`len_k` read as 1); `LEN_P90_KM` left unscaled.
+#[test]
+fn a_sheet_is_a_fold_scaled_twice_in_plan() {
+    let m = Map::ramp(CELL, zone::FOLD_BELT);
+    let (gwp, ghp, cp) = (m.gw / 2, m.gh / 2, 2.0 * CELL);
+    let inp = m.inputs(true);
+    let lam = vec![12.0; gwp * ghp];
+    let folds = candidates(&inp, &lam, gwp, ghp, cp, &FOLD_PASS);
+    let sheets = candidates(&inp, &lam, gwp, ghp, cp, &Pass { salt: CANDIDATE_SALT, len_k: SHEET_K, front: None });
+    assert_eq!(folds.len(), sheets.len());
+    let at = |v: &[Candidate]| {
+        let mut v: Vec<(u64, u64, [f64; MOST], f64)> = v.iter().map(|c| (c.x.to_bits(), c.y.to_bits(), c.knot, c.want)).collect();
+        v.sort_by_key(|a| (a.0, a.1));
+        v
+    };
+    for (f, s) in at(&folds).iter().zip(at(&sheets)) {
+        assert_eq!((f.0, f.1), (s.0, s.1));
+        for q in 0..MOST {
+            let (a, b) = (f.2[q] - if q > 0 { f.2[q - 1] } else { 0.0 }, s.2[q] - if q > 0 { s.2[q - 1] } else { 0.0 });
+            assert!((b / (2.0 * a) - 1.0).abs() < 1e-9, "link {q}: {a} and {b}");
+        }
+        assert!((s.3 - (2.0 * f.3).min(400.0)).abs() < 1e-9, "the chain: {} and {}", f.3, s.3);
+    }
+    let own = candidates(&inp, &lam, gwp, ghp, cp, &Pass { salt: SHEET_CANDIDATE_SALT, len_k: SHEET_K, front: None });
+    let mut first: Vec<f64> = own.iter().map(|c| c.knot[0]).collect();
+    first.sort_by(f64::total_cmp);
+    let q = |p: f64| first[(p * (first.len() - 1) as f64) as usize];
+    assert!((q(0.5) / 40.4 - 1.0).abs() < 0.08 && (q(0.9) / 122.0 - 1.0).abs() < 0.08, "lengths {} / {}", q(0.5), q(0.9));
+    assert!(first[0] >= 12.0 - 1e-9 && first[first.len() - 1] <= 400.0 + 1e-9);
+    assert!(own.iter().zip(&sheets).any(|(a, b)| a.x != b.x), "the sheets draw with their own salt");
 }
