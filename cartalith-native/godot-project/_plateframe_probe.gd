@@ -785,6 +785,11 @@ func _ready() -> void:
 ## are never put in the tree: `_label_local_box` reads only the label, the font and `size`.
 func _check_export_labels() -> void:
 	print("\n== 9. an export copy slides no name ==")
+	## Check 10 runs first and leaves the view zoomed (0.6 of contain), which culls the edge labels this check needs; reset
+	## it so the control reads the default view (Sonnet verifier 2026-12-20 on `4ac91223`: phone 0 slid -> 2 after a reset).
+	_app.viewport.reset_view()
+	await _frames(12)
+	await _settled()
 	var ov: Control = _app.viewport.overlay
 	var live_cells: int = int(ov._plate_cells)
 	_ok(live_cells > 0, "control: the live overlay under the default look has a plate margin (%d cells)" % live_cells)
