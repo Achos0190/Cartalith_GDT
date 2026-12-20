@@ -202,6 +202,8 @@ The folds-off arm's rows are in `results/tables.md`.
 - **Folds off (`c0+nf`, an ablation):**
   - 3 200 km: 12345 `0-` 1.87 (10), 4242 `0+` 2.12 (26) and 71077345 `2-` 2.02 (8) fail;
   - 1 600 km: 12345 `0-` 2.9 (5) and `2-` 2.72 (3) are by eye;
+  - 800 km: 12345 `0-` 2.65 (7), 4242 `0+` 2.28 (7) and 71077345 `0-` 2.18 (8) fail (the Python finds no reading on
+    4242 `0+`, section 3);
   - this is the Python's verdict on the same surfaces: without the folds, wide bare flanks still comb (O11).
 - **The bar's mutant, `K t` 2 to 0.5** (built in a separate target, `C:/cw/cb8r_tm`, on the 3 200 km worlds;
   `results/mutant_kt05_3200.jsonl`):
@@ -321,7 +323,7 @@ App frames (`mrb_belts` `MRB_OUT`, the renderer; base `b68d6f6a` against CB-8):
 - **The rebase onto origin `368c6256`** brought in the thrust sheets (`3ffd3475`, off by default). On the rebased build,
   1 600 km 12345 `c0`'s stage 5, rise, CB-8 surface and finished height are byte-identical to the pre-rebase dumps the
   tables above read. The digests above were re-run on the rebased tree.
-- **`python -I cartalith-native/tools/par_test.py`** on the final tree, rebased onto origin `368c6256`: 7 559 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).
+- **`python -I cartalith-native/tools/par_test.py`** on the final tree, rebased onto origin `aa0fe587`: 7 559 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).
 - **`cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot`:** finishes (`Finished android-dev`, 9 min,
   warnings only).
 

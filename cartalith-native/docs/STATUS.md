@@ -2087,7 +2087,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - the engine test `belt_causal_dissects_its_ground_by_cb8`;
   - 30 of 32 named mutants killed, each alone. The two call-site wirings that survive are measured: 874 to 889 m and 874 to
     1 107 m;
-  - `par_test.py` on the tree rebased onto origin `368c6256`: 7 559 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed);
+  - `par_test.py` on the tree rebased onto origin `aa0fe587`: 7 559 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed);
   - `cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot` finishes.
 
   Opus check owed.
