@@ -499,7 +499,7 @@ fn measure_multi_ridge_belts() {
                     // CB-2's bars: the envelope `E` in metres as the engine joined it (`cartalith_engine::belt_envelope`;
                     // absent without the causal switch or where no belt was drawn), and each margin as drawn (bar CB-C2
                     // (a): convergence against crest; bar CB-C4 (b): the summit and `L_s` per pair).
-                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front, arc, structure, .. }) = cartalith_engine::belt_envelope(&p) {
+                    if let Some(cartalith_engine::BeltEnvelope { env_m: env, lines, raw0, under, ground, sea: env_sea, front, arc, structure, rise, .. }) = cartalith_engine::belt_envelope(&p) {
                         std::fs::write(dir.join(format!("{stem}.env.f32")), f32s(&env)).expect("dump envelope");
                         // CB-5's second prototype (study section 11.8, "Harness dump"): the levelled ground `L`
                         // (`BeltEnvelope::ground`) as `<stem>.ground.f32`, and stage 3's surface `S3` exactly as the
@@ -582,6 +582,53 @@ fn measure_multi_ridge_belts() {
                                         if structure.sheet_axes.is_empty() { "none".to_string() } else { format!("{:.3}", strike_share(&structure.sheet_axes, 35.0)) },
                                         crest_loops(&structure.sheet_axes)
                                     );
+                                }
+                                // CB-8 (study section 11.10, "CB-8's build specification, rock-free"): stage 5 eroded by
+                                // `belt::dissect` alone, as generation calls it but on stage 5 itself (no relief term, no
+                                // stand-in), the surface the Python erodes: `<stem>.s7.f32`, metres as `.s5.f32`. With
+                                // `MRB_TWOX`, the depth bar: the same run on cells half as wide (stage 5, `E` and the rise
+                                // upsampled bilinearly), its cut averaged back onto the map's cells (`cellsize.py twox`),
+                                // the median ratio printed and the averaged cut taken off stage 5 as `<stem>.s7h.f32`.
+                                if !rise.is_empty() {
+                                    let sea0 = cartalith_terrain::apply_world_structure_sea_level(&structure.field, p.world_structure.continentality);
+                                    let (s7, ms) = cb8_run(&p, sea0, &structure.field, &env, &rise, sf.cell_km, gw, gh);
+                                    std::fs::write(dir.join(format!("{stem}.s7.f32")), f32s(&to_m(&s7))).expect("dump S7");
+                                    // The rise in the dumps' metres (`<stem>.rise.f32`), and the relief stage's own sea
+                                    // and metres per unit (`<stem>.cb8.json`: `sea0`, `mpu0`), so the Python erodes the same
+                                    // surface with the same ground (`S5 >= sea0`) and floor (10 m over `sea0`).
+                                    std::fs::write(dir.join(format!("{stem}.rise.f32")), f32s(&rise.iter().map(|&r| (f64::from(r) * mpu) as f32).collect::<Vec<f32>>()))
+                                        .expect("dump rise");
+                                    let moved = (0..s7.len()).filter(|&i| s7[i] != structure.field[i]).count();
+                                    std::fs::write(dir.join(format!("{stem}.cb8.json")), format!("{{\"sea0\":{sea0},\"mpu0\":{},\"ms\":{ms},\"moved\":{moved}}}", p.peak_m / (1.0 - sea0)))
+                                        .expect("dump CB-8 sidecar");
+                                    println!("MRB {tag} s{seed} {arm}: CB-8 erosion {ms:.0} ms, {moved} cells moved");
+                                    if std::env::var("MRB_TWOX").is_ok() {
+                                        let up = |a: &[f32]| upsample2(a, gw, gh);
+                                        let (fine, _) = cb8_run(&p, sea0, &up(&structure.field), &up(&env), &up(&rise), sf.cell_km / 2.0, 2 * gw, 2 * gh);
+                                        let fine_in = up(&structure.field);
+                                        let mut half = structure.field.clone();
+                                        let (mut own, mut halved) = (Vec::new(), Vec::new());
+                                        for i in 0..gw * gh {
+                                            let (x, y) = (i % gw, i / gw);
+                                            let at = [(2 * y) * 2 * gw + 2 * x, (2 * y) * 2 * gw + 2 * x + 1, (2 * y + 1) * 2 * gw + 2 * x, (2 * y + 1) * 2 * gw + 2 * x + 1];
+                                            let cut = at.iter().map(|&j| f64::from(fine_in[j]) - f64::from(fine[j])).sum::<f64>() / 4.0;
+                                            let moved_all = at.iter().all(|&j| fine[j] != fine_in[j]);
+                                            if s7[i] != structure.field[i] && moved_all {
+                                                own.push(f64::from(structure.field[i]) - f64::from(s7[i]));
+                                                halved.push(cut);
+                                            }
+                                            if s7[i] != structure.field[i] {
+                                                half[i] = (f64::from(structure.field[i]) - cut) as f32;
+                                            }
+                                        }
+                                        let med = |v: &mut Vec<f64>| {
+                                            v.sort_by(f64::total_cmp);
+                                            v.get(v.len() / 2).copied().unwrap_or(f64::NAN)
+                                        };
+                                        let (a, b) = (med(&mut own) * mpu, med(&mut halved) * mpu);
+                                        println!("MRB {tag} s{seed} {arm}: CB-8 depth at half the cell: median cut {a:.1} m own, {b:.1} m half, ratio {:.3} ({} cells)", b / a, own.len());
+                                        std::fs::write(dir.join(format!("{stem}.s7h.f32")), f32s(&to_m(&half))).expect("dump S7 half");
+                                    }
                                 }
                             }
                         }
@@ -801,6 +848,39 @@ fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(car
 
 /// Where a world's cells lie on the planet (LB-1): a window's frame from `window_plates` (the planet layout it is cut
 /// from), a world map's the planet itself.
+/// CB-8's erosion (`belt::dissect`) on `field` as generation calls it (`sea` the relief stage's, the archetype's solve on
+/// stage 5, and `OrogenTuning::floor_m` over it), returning the eroded field and its wall time in ms. Measurement only.
+#[allow(clippy::too_many_arguments)]
+fn cb8_run(p: &WorldParams, sea: f64, field: &[f32], env: &[f32], rise: &[f32], cell_km: f64, gw: usize, gh: usize) -> (Vec<f32>, f64) {
+    let floor = sea + cartalith_terrain::geology::m_to_norm(cartalith_terrain::orogen::OrogenTuning::default().floor_m, sea, p.peak_m);
+    let mut out = field.to_vec();
+    let t = Instant::now();
+    cartalith_terrain::belt::dissect::dissect(
+        &mut out,
+        &cartalith_terrain::belt::dissect::DissectInputs { gw, gh, world: p.world, cell_km, env_m: env, rise, sea, floor },
+    );
+    (out, t.elapsed().as_secs_f64() * 1e3)
+}
+
+/// `a` on cells half as wide, cell centred and bilinear, the outer half cell held (`cellsize.up`: `ndi.zoom`, order 1,
+/// `grid_mode`, `nearest`), for `MRB_TWOX`. Measurement only.
+fn upsample2(a: &[f32], gw: usize, gh: usize) -> Vec<f32> {
+    let at = |v: usize, n: usize| {
+        let u = ((v as f64 + 0.5) / 2.0 - 0.5).clamp(0.0, (n - 1) as f64);
+        let lo = u.floor() as usize;
+        (lo, (lo + 1).min(n - 1), u - lo as f64)
+    };
+    let mut out = vec![0f32; 4 * gw * gh];
+    for y in 0..2 * gh {
+        for x in 0..2 * gw {
+            let ((y0, y1, wy), (x0, x1, wx)) = (at(y, gh), at(x, gw));
+            let row = |r: usize| f64::from(a[r * gw + x0]) * (1.0 - wx) + f64::from(a[r * gw + x1]) * wx;
+            out[y * 2 * gw + x] = (row(y0) * (1.0 - wy) + row(y1) * wy) as f32;
+        }
+    }
+    out
+}
+
 fn frame_of(p: &WorldParams) -> cartalith_terrain::planet_window::PlanetFrame {
     if p.world {
         cartalith_terrain::planet_window::PlanetFrame::world(p.map_width_km, p.gw)

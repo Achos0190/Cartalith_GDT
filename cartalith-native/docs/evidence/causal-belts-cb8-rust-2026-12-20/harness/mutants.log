@@ -1,0 +1,102 @@
+KILLED   KT: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (18724) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (6788) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+KILLED   DT_KM2: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (9672) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (20460) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+KILLED   STEPS: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (4060) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (20108) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+KILLED   NET_KM: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (20056) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (15256) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+         | thread 'belt::dissect::tests::it_cuts_as_deep_at_half_the_cell' (11592) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:197:5:
+KILLED   CREEP_MAX: 
+         | CB-8 depth: median cut 212.4 m at 1.5625 km, 219.7 m at 0.78125 km, ratio 1.034
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (14744) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+KILLED   DIAG: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (1080) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (12144) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+KILLED   block area: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (4140) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (13476) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+         | thread 'belt::dissect::tests::it_cuts_as_deep_at_half_the_cell' (18856) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:197:5:
+KILLED   block free at half: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (13516) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (13096) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+KILLED   bilinear weight: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (11484) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (10584) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+         | thread 'belt::dissect::tests::it_cuts_as_deep_at_half_the_cell' (4616) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:197:5:
+KILLED   no lift: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (10436) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (5788) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+KILLED   floor: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (20892) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (6512) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+         | thread 'belt::dissect::tests::no_cell_ends_under_the_floor' (17448) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:318:5:
+KILLED   floor at the floor alone: 
+         | CB-8 against the Python at 0.390625 km: sum 473004.9417 m against 473004.9416 m, probes within 1.46e-5 m
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::no_cell_ends_under_the_floor' (9592) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:330:5:
+KILLED   flood ties by index: 
+         | CB-8 against the Python at 1.5625 km: sum 477480.3645 m against 477480.3644 m, probes within 1.43e-5 m
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (19224) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+KILLED   steepest takes a flat: 
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (5400) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (15464) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+KILLED   nearest free block: 
+         | thread 'belt::dissect::tests::a_block_off_the_ground_takes_its_nearest_free_block_as_scipy_does' (8088) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:292:5:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_where_the_flood_ties' (21424) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:98:9:
+         | thread 'belt::dissect::tests::the_erosion_matches_the_python_on_a_small_flank' (20872) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:58:9:
+KILLED   nearest: column ties to the lower: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::a_block_off_the_ground_takes_its_nearest_free_block_as_scipy_does' (11512) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:292:5:
+KILLED   nearest: row ties to the right: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::a_block_off_the_ground_takes_its_nearest_free_block_as_scipy_does' (6536) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:292:5:
+KILLED   nearest: no Voronoi removal: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::a_block_off_the_ground_takes_its_nearest_free_block_as_scipy_does' (18176) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:292:5:
+KILLED   D1 toe: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::it_moves_only_its_ground' (5004) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:226:17:
+KILLED   D1 sea: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::it_moves_only_its_ground' (13952) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:226:17:
+KILLED   D1 world columns: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::it_moves_only_its_ground' (14976) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:233:9:
+         | thread 'belt::dissect::tests::a_world_map_erodes_the_same_across_its_seam' (9156) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:272:5:
+KILLED   creep seam: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::a_world_map_erodes_the_same_across_its_seam' (10708) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:272:5:
+KILLED   router seam: 
+         | CB-8 against the Python at 0.78125 km: sum 431889.6492 m against 431889.6493 m, probes within 1.17e-5 m
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::a_world_map_erodes_the_same_across_its_seam' (13368) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:272:5:
+KILLED   rise off ground: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::the_rise_stands_on_the_joins_ground' (13476) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:349:5:
+KILLED   rise coast floor: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::the_rise_stands_on_the_joins_ground' (4040) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:352:5:
+KILLED   rise never negative: 
+         | CB-8 against the Python at 0.1 km: sum 272938.1413 m against 272938.1414 m, probes within 1.96e-5 m
+         | thread 'belt::dissect::tests::the_rise_stands_on_the_joins_ground' (15552) panicked at crates\cartalith-terrain\src\belt\dissect\tests.rs:353:5:
+KILLED   engine: CB-8 not called: 
+         | CB-8: the relief stage lowers the causal ground by a median of 0.2 m (683 cells)
+         | thread 'tests::belt_causal_dissects_its_ground_by_cb8' (14584) panicked at crates\cartalith-engine\src\lib.rs:6441:9:
+         | CB-8 erodes the causal ground: median lowered 0.2 m
+KILLED   engine: stand-in not pinned: 
+         | thread 'tests::belt_causal_dissects_its_ground_by_cb8' (21444) panicked at crates\cartalith-engine\src\lib.rs:6418:9:
+KILLED   engine: relief zones as the core: 
+         | thread 'tests::belt_causal_dissects_its_ground_by_cb8' (8348) panicked at crates\cartalith-engine\src\lib.rs:6410:9:
+KILLED   engine: bare with the folds: 
+         | CB-8: the relief stage lowers the causal ground by a median of 874.1 m (683 cells)
+         | thread 'tests::belt_causal_dissects_its_ground_by_cb8' (16700) panicked at crates\cartalith-engine\src\lib.rs:6457:9:
+SURVIVED engine: gullies on CB-0's zones: 
+         | CB-8: the relief stage lowers the causal ground by a median of 888.7 m (683 cells)
+SURVIVED engine: stand-in on the causal belt: 
+         | CB-8: the relief stage lowers the causal ground by a median of 1106.9 m (683 cells)

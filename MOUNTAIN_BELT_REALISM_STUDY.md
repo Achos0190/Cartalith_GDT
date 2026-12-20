@@ -1756,6 +1756,85 @@ held-out 71077345 and 483920, each bar with a named literal mutant:
 The mutants are proposals; one that stays green means the bar cannot see that fault: choose another and say so. The Python is the
 reference for the design, not a cell-for-cell oracle (numpy's draws). **Opus at xhigh; reviewed in the owner's place, Ruling LA (o); forearc accepted, Ruling LA (p).**
 
+**CB-8's build specification, rock-free (2026-12-20; Ruling LA (e), (f), (h), (i), (l)-(n)).** Written from the text of the
+rounds above ("CB-8 in Python", "CB-8's cell size") and their READMEs, not from their arithmetic:
+`cartalith-native/docs/evidence/causal-belts-cb8-erosion-2026-12-20/` (`cb8.py`'s `grow`, `net_area`) and
+`../causal-belts-cb8-cells-2026-12-20/`. The erosion is the candidate `grow+K=2+D=0.5+keep=1` with the drainage area found on
+the fixed network grid, smoothed between blocks (`net=1.5625+smooth=1`, Ruling LA (l)). CB-7's rock is later: no rock term.
+
+**Where it runs.** In the orogen relief stage (`generate_terrain_inner`, after the substrate, before volcanism), only where
+`tect.belt_causal` is on, a causal belt is drawn and `tect.orogen_relief` is on (the `+nr` ablation stays "no relief stage").
+Off, every statement is today's by control flow. On:
+1. The relief's gully term is held off every drawn zone (CB-0 held it off the folded and flat zones only): the core, the
+   plateau and the forearc lose it too. Every Python reading was taken on surfaces with no gully term; O5 (gullies in the
+   crystalline core) stays the owner's, to judge on this build's frames, and keeping them is one line (the zone code the
+   relief reads).
+2. Today's dissection (`orogen_dissect`, the stand-in) is pinned on every cell a causal zone covers. It still dissects the
+   belts the causal pipeline does not draw (rifts, transforms, full-tier island arcs), as before.
+3. CB-8 (`belt::dissect`) erodes the causal belt's ground. It replaces the stand-in there; it does not extend it.
+
+The late breach (`breach_belt_pits`) still drains what is left; the Python's ε fill stood in for it.
+
+| # | What | Rule or constant | Source |
+|---|---|---|---|
+| D1 | Ground it moves | `E` over `E_TOE_M` (10 m), at or above the relief stage's sea level, never the first or last row, nor the first or last column unless the map wraps. Every other cell is fixed and drains nothing into the run | the stand-in's pins in the Python (`cb8.free_mask`); the wrap is this build's (the Python never ran a world map) |
+| D2 | The law | `dh/dt = U - K A^m S + D lap h`, area `A` in km², slope `S` and the step to the receiver in km, `n` = 1 solved implicitly in downstream order, `m` = 0.5, so `K t` is a pure number and `D t` is in km² | Howard 1994; Perron, Kirchner and Dietrich 2009; Braun and Willett 2013 (README section 2) |
+| D3 | `K t`, `D t`, steps | 2, 0.5 km², 120 equal steps | 2 and 0.5: rounds 1 and 2 on the tuning worlds (judgement, frozen before the held-out seeds); 120: the synthetic flank cuts the same at 480 (judgement) |
+| D4 | Routing, every step | a priority flood (Barnes et al. 2014) from the fixed cells that touch the ground, ties first in first out; each cell drains to its steepest strictly lower neighbour on the filled surface (diagonals at √2), else to the cell it was flooded from | `cb8._route` |
+| D5 | Where it rises from (`keep`) | each cell starts at its stage-5 height less its rise and is lifted back at a steady rate, `rise / 120` before each step. The rise is the stage-5 surface with the folds left out (stage 3 filled) less the belt-free ground, never negative; the belt-free ground is the join with no envelope where the join stands a cell on its ground (`belt::join_envelope`'s ground cells), elsewhere the cell's own surface, which then only erodes. So the folds, their syncline fill (and later the thrust sheets) stand from the start and only what the envelope and stage 3's fill added rises | Castelltort and Simpson 2006; Willett et al. 2014 (`grow`, `keep=1`; README section 3, round 2) |
+| D6 | Early uplift | none (`pre` 0) | Ruling LA (i): re-tested after the scale fix, not adopted |
+| D7 | The network grid (`net`) | the drainage area is found on blocks of `k` x `k` cells, `k = round(1.5625 km / cell)`, anchored to the map's cell 0, where `k` > 1: each block's height the mean of its cells, free where more than half its `k²` cells are; blocks routed as D4 (not wrapped) and summed at `(k cell)²` km² a block | Ruling LA (l); the 3 200 km map's cell, so it is the identity there and on any coarser map (the planet's 19.6 km cells) |
+| D8 | Between blocks (`smooth`) | `A^m` interpolated bilinearly between block centres (a cell at `(y + 0.5) / k - 0.5` in block rows, clamped to the outer centres); a block off the ground first takes its nearest free block's value | `cb8.net_area`'s `smooth`; owner's choice (Ruling LA (l)) |
+| D9 | Creep | explicit, 4 neighbours, a neighbour off the map counting as the cell itself, in sub-steps of at most 0.2 of `D dt / cell²` | 0.2: under the explicit scheme's 0.25 stability limit (judgement) |
+| D10 | Floor | no cell ends a step under `min(its stage-5 height, sea + 10 m)` | `OrogenTuning::floor_m` (the stand-in's): the land mask does not move |
+| D11 | Detail under 1.5625 km | none: at 800 and 1 600 km the erosion draws the 3 200 km network; finer valleys come from a later detail pass | Ruling LA (m) |
+
+**Must never:** read a river; read the rock; move a cell outside D1's ground; lower a cell under D10's floor; place the
+network on a grid finer than 1.5625 km; read anything but its inputs or the host's libm (`+ - * /` and `sqrt`, so a seed
+erodes the same on every platform); run on the parity path.
+
+**What the Rust must meet,** each bar with a named literal mutant:
+
+| Bar | Number | Python | Mutant that must turn it red |
+|---|---|---|---|
+| Switch-off identity | `tect.belt_causal` off: the 18 `coast_detail` digests unchanged, no golden moved, `par_test` green | - | CB-8's call reached with the switch off |
+| Python against Rust | on the same stage-5 surfaces (the engine's, `mrb_belts` with `MRB_STAGES`), drained and read by `hk.py`: the same binding CB-R2 verdicts and coherence within the draw-to-draw 0.06 | the cell-size round's `net+smooth` | - |
+| CB-R2 | over 1.86 on 6 or more transverse outlets fails (Ruling LA (f)); 3-5 by eye; 3 200 km 12345 `2+` and 1 600 km 71077345 `1+` by eye (Ruling LA (h), (n)) | no binding failure on any design surface | `K t` 2 to 0.5 |
+| Depth at half the cell | the median cut on cells half as wide over the native one, 0.9-1.1 (synthetic flank in a test; real worlds in the harness) | 0.92-1.04 real, 0.98-1.07 synthetic | the block area `(k cell)²` as `cell²` |
+| Coherence | 0.18-0.60 on the eroded fold ground | 11 / 12 held out in span | `K t` 2 to 0.5 |
+| B13a, B13b | as section 11.5, switch on | 0 on every line | - |
+| Ground | 0 cells outside D1's ground differ from the input | - | D1's toe test dropped |
+| Determinism | the same seed and map give the same surface bit for bit, run twice and on another thread count | - | - |
+| Cost | the generation time on the 3 200 km and planet worlds against the switch-off arm (CB-T, at most 1.5 times), median with min..max and the machine's load stated | - | - |
+
+**CB-8 as built in Rust (2026-12-20).** `cartalith_terrain::belt::dissect` (`dissect`, `rise`) is called from the relief
+stage as steps 1-3 above. Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`.
+
+- **Rust against Python.** On the same stage-5 surfaces the coherence and the median cut are the same on all 28
+  world-arms read, on 14 worlds at 3 200, 1 600 and 800 km. CB-R2 is the same on every flank of 27 of them.
+  - At 800 and 1 600 km the prototype's window pads its blocks with copies of the window's edge. D7 averages a block's
+    cells on the map, and the Rust does that.
+  - The Python run on the whole map matches the Rust to a max of 0.036 m.
+  - On the 28th world-arm (800 km 4242 `0+`, folds off) the Python finds no reading and the Rust reads 2.28 on 7.
+- **D8's nearest free block** is the exact Euclidean feature transform, with scipy's tie order (`nearest_free`). A first
+  build used a Dijkstra, which resolved ties beside the ground otherwise and moved river mouths at 1 600 km.
+- **D1's wrap on world maps** is the build's own; the Python never ran a world map.
+- **CB-R2, folds on:** one binding failure. 800 km 71077345 `0-`, a bare flank 141 km wide, reads 2.15 on 7, in the
+  Python too. It is O11's class of flank, which the thrust sheets address. Three flanks are judged by eye:
+  - 3 200 km 12345 `2+`, 2.09 on 9;
+  - 1 600 km 483920 `0+`, 3.23 on 4;
+  - 800 km 12345 `1-`, 1.93 on 3.
+- **The other bars:**
+  - depth at half the cell: 0.923-1.044;
+  - coherence: 0.28-0.47 (stage 5: 0.50-0.89);
+  - B13a within 0.0042, and no B13b line moved over 15 %;
+  - switch-off digests: 18 of 18 identical;
+  - the mutant `K t` 0.5 turns CB-R2 and coherence red.
+- **Cost (CB-T)** is at its edge: 1.34-1.46 on the least loaded repeats at 3 200 km, 1.50 as the median under heavy
+  load. It is to be re-measured on a quiet machine.
+- **Outside the zones,** the later stages carry the change on: the sea solve, and the late erosion where more water now
+  flows (README section 5).
+
 ### 11.11 CB-7: the rock drives the structure and the cut (Ruling LA (r)): **draft, for an independent review** (2026-12-20)
 
 Ruling LA (r) asked that the rock types also drive what the tectonics generate, not only the erosion, with a short

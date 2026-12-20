@@ -1,0 +1,4 @@
+region800_s12345 c0 map scipy: against the Rust, p50/p99/max m [0.0, 0.001, 0.001]
+region800_s4242 c0+nf map scipy: against the Rust, p50/p99/max m [0.0, 0.001, 0.036]
+region800_s4242 c0+nf crop scipy: against the Rust, p50/p99/max m [0.0, 0.724, 38.418]
+region1600_s12345 c0 map scipy: against the Rust, p50/p99/max m [0.0, 0.001, 0.014]

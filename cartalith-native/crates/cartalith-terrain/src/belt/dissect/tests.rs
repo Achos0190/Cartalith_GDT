@@ -1,0 +1,370 @@
+//! Tests of CB-8's erosion (`belt::dissect`): the study's section 11.10, "CB-8's build specification, rock-free".
+
+use super::*;
+use crate::belt::zone;
+
+/// The Python fixture's flank (`cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/tools/fixture.py`):
+/// 48 x 32 cells, the last row the sea at -50 m, integer metres, so the rise `S - L` is exact in both languages.
+/// Returns (surface, rise) in metres, which the test reads as the field's units (sea 0, floor 10 m).
+fn python_flank() -> (Vec<f32>, Vec<f32>) {
+    let (gw, gh) = (48i32, 32i32);
+    let mut s = Vec::new();
+    let mut r = Vec::new();
+    for y in 0..gh {
+        for x in 0..gw {
+            if y == gh - 1 {
+                s.push(-50.0);
+                r.push(0.0);
+            } else {
+                s.push(((30 - y) * 24 + (x - 24).abs() * 6 + ((7 * x + 13 * y) % 11) * 2 + 12) as f32);
+                r.push(((30 - y) * 10) as f32);
+            }
+        }
+    }
+    (s, r)
+}
+
+fn run(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: &[f32], rise: &[f32]) {
+    dissect(field, &DissectInputs { gw, gh, world, cell_km, env_m: env, rise, sea: 0.0, floor: 10.0 });
+}
+
+/// Protects: the erosion as built is the design the owner chose (Ruling LA (l): `grow+K=2+D=0.5+keep=1` with
+/// `net=1.5625+smooth=1`), checked against the Python that measured it rather than against its own constants: `cb8.py`'s
+/// `run_erosion` on the same flank (`fixture.py`, run 2026-12-20) at the three cell sizes the app's 3 200, 1 600 and
+/// 800 km maps use, so the plain area (block of one), blocks of 2 and blocks of 4 are each read, and at 0.1 km, where
+/// every block is free (none drains) and the creep takes three sub-steps (`CREEP_MAX` binds). Every number below is the
+/// Python's, printed to 10 decimals; the Rust, which writes f32, agrees to within 2e-5 m. MUTATIONS (each moves a
+/// number here): `KT` 2.0 to 1.0; `DT_KM2` 0.5 to 0.0; `CREEP_MAX` 0.2 to 0.25; `STEPS` 120 to 60; `DIAG` to 1.0; the
+/// block area `side * side` as `cell_km * cell_km` (the area counted on the map's cells); a block free at half its
+/// cells (`2 * c > k * k` as `>=`); the bilinear weight `(1.0 - wx)` as `1.0`; the lift's share as 0 (no lift); the
+/// floor dropped; the steepest descent taking a flat neighbour (`s > best` as `s >= best`); a block off the ground
+/// keeping its own area, not its nearest free block's (`nearest_free` answering the block itself).
+#[test]
+fn the_erosion_matches_the_python_on_a_small_flank() {
+    let (s, r) = python_flank();
+    let env = vec![1000.0f32; s.len()];
+    let probes = [(1usize, 1usize), (5, 24), (10, 7), (15, 30), (20, 40), (25, 12), (29, 24), (30, 46)];
+    let python: [(f64, f64, [f64; 8]); 4] = [
+        (1.5625, 477_480.364_365_318_6, [828.108_389_077_1, 386.622_498_378_8, 390.776_031_313_7, 284.298_996_933_1, 57.100_334_678_1, 28.030_239_052_5, 10.0, 10.0]),
+        (0.78125, 431_889.649_316_371_2, [815.250_049_377_6, 389.065_523_041_9, 405.180_326_009_6, 222.100_658_115_9, 174.326_088_156_2, 18.838_154_834_6, 10.0, 10.0]),
+        (0.390625, 473_004.941_605_812_9, [801.504_204_847_5, 481.064_072_281_6, 450.313_451_676_1, 263.186_049_279_4, 180.265_503_279_2, 45.889_316_397_0, 10.0, 10.0]),
+        (0.1, 272_938.141_363_963_3, [799.260_761_755_9, 203.108_598_878_7, 162.678_374_949_3, 60.865_681_917_0, 56.434_956_856_6, 16.264_373_965_8, 10.0, 45.958_968_540_5]),
+    ];
+    for (c, sum, want) in python {
+        let mut f = s.clone();
+        run(&mut f, 48, 32, false, c, &env, &r);
+        // The Python sums float64 heights; the Rust writes f32, so the sum is compared at f32's resolution per cell.
+        let got: f64 = f.iter().map(|&v| f64::from(v)).sum();
+        assert!((got - sum).abs() < 0.05, "cell {c} km: the surface sums to {got:.4} m, the Python's to {sum:.4} m");
+        let worst = probes.iter().zip(want).map(|(&(y, x), w)| (f64::from(f[y * 48 + x]) - w).abs()).fold(0.0, f64::max);
+        println!("CB-8 against the Python at {c} km: sum {got:.4} m against {sum:.4} m, probes within {worst:.2e} m");
+        for (&(y, x), w) in probes.iter().zip(want) {
+            let v = f64::from(f[y * 48 + x]);
+            assert!((v - w).abs() < 1e-3, "cell {c} km: ({y},{x}) is {v:.6} m, the Python's {w:.6} m");
+        }
+    }
+}
+
+/// `python_flank` with `fixture.py`'s bench: rows 10-14, columns 10-29 a flat at 400 m and cell (20, 40) a pit at
+/// 100 m, neither rising.
+fn python_bench() -> (Vec<f32>, Vec<f32>) {
+    let (mut s, mut r) = python_flank();
+    for y in 10..=14 {
+        for x in 10..=29 {
+            (s[y * 48 + x], r[y * 48 + x]) = (400.0, 0.0);
+        }
+    }
+    (s[20 * 48 + 40], r[20 * 48 + 40]) = (100.0, 0.0);
+    (s, r)
+}
+
+/// Protects: D4's routing where heights tie: a flat bench and a closed pit that do not rise, so the flood's first in,
+/// first out order decides how the flat and the filled pit drain, on the map's own cells (1.5625 km) and on blocks of 2
+/// (0.78125 km). The numbers are the Python's (`fixture.py`, bench). MUTATIONS: the flood's ties by index alone
+/// (`count << 32 |` dropped from the neighbours' push).
+#[test]
+fn the_erosion_matches_the_python_where_the_flood_ties() {
+    let (s, r) = python_bench();
+    let env = vec![1000.0f32; s.len()];
+    let probes = [(10usize, 10usize), (12, 20), (14, 29), (12, 15), (20, 40), (19, 40), (15, 20), (9, 20)];
+    let python: [(f64, f64, [f64; 8]); 2] = [
+        (1.5625, 468_330.445_097_695, [261.938_371_513_9, 333.049_164_804_6, 116.481_852_761_0, 348.833_627_017_2, 39.614_447_918_4, 132.867_494_731_4, 300.407_021_173_5, 312.570_868_436_8]),
+        (0.78125, 417_534.606_653_051_1, [233.109_421_947_5, 163.555_056_936_4, 96.874_299_848_4, 244.744_176_254_3, 92.128_153_246_1, 113.223_493_963_6, 171.895_706_241_7, 262.188_269_971_9]),
+    ];
+    for (c, sum, want) in python {
+        let mut f = s.clone();
+        run(&mut f, 48, 32, false, c, &env, &r);
+        let got: f64 = f.iter().map(|&v| f64::from(v)).sum();
+        assert!((got - sum).abs() < 0.05, "bench, cell {c} km: the surface sums to {got:.4} m, the Python's to {sum:.4} m");
+        for (&(y, x), w) in probes.iter().zip(want) {
+            let v = f64::from(f[y * 48 + x]);
+            assert!((v - w).abs() < 1e-3, "bench, cell {c} km: ({y},{x}) is {v:.6} m, the Python's {w:.6} m");
+        }
+    }
+}
+
+/// The synthetic flank of the cell-size round (`causal-belts-cb8-cells-2026-12-20/cellsize.py`'s `syn`): 100 km from
+/// the divide to the sea and 200 km along it at 40 m/km, plus value noise on a 3.125 km lattice (here an integer hash,
+/// uniform with a 30 m standard deviation; the Python drew numpy normals), plus 10 m. Returns the 1.5625 km surface
+/// and the belt-free ground under it (the noise plus 10 m), metres.
+fn syn_flank() -> (Vec<f64>, Vec<f64>, usize, usize) {
+    let c = 1.5625;
+    let (gh, gw) = ((100.0 / c) as usize, (200.0 / c) as usize);
+    let lat = 2usize;
+    let node = |ly: usize, lx: usize| -> f64 {
+        let mut z = (ly as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ (lx as u64).wrapping_mul(0xc2b2_ae3d_27d4_eb4f) ^ 20_261_220;
+        z = (z ^ (z >> 31)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z ^= z >> 29;
+        // Uniform on [-1, 1) times 30 m times sqrt 3: a 30 m standard deviation.
+        ((z >> 11) as f64 / (1u64 << 53) as f64 * 2.0 - 1.0) * 30.0 * 3f64.sqrt()
+    };
+    let mut h = vec![0.0; gw * gh];
+    let mut base = vec![0.0; gw * gh];
+    for y in 0..gh {
+        for x in 0..gw {
+            let (u, v) = (y as f64 / lat as f64, x as f64 / lat as f64);
+            let (ly, lx) = (u.floor() as usize, v.floor() as usize);
+            let (fy, fx) = (u - ly as f64, v - lx as f64);
+            let noise = (node(ly, lx) * (1.0 - fx) + node(ly, lx + 1) * fx) * (1.0 - fy) + (node(ly + 1, lx) * (1.0 - fx) + node(ly + 1, lx + 1) * fx) * fy;
+            let yk = (y as f64 + 0.5) * c;
+            h[y * gw + x] = 40.0 * (100.0 - yk) + noise + 10.0;
+            base[y * gw + x] = noise + 10.0;
+        }
+    }
+    (h, base, gw, gh)
+}
+
+/// `a` on cells `k` times narrower, cell centred and bilinear, the outer half cell held (`cellsize.up`: `ndi.zoom`,
+/// order 1, `grid_mode`, `nearest`).
+fn upsample(a: &[f64], gw: usize, gh: usize, k: usize) -> Vec<f64> {
+    let at = |v: usize, n: usize| {
+        let u = ((v as f64 + 0.5) / k as f64 - 0.5).clamp(0.0, (n - 1) as f64);
+        let lo = u.floor() as usize;
+        (lo, (lo + 1).min(n - 1), u - lo as f64)
+    };
+    let mut out = vec![0.0; gw * k * gh * k];
+    for y in 0..gh * k {
+        for x in 0..gw * k {
+            let ((y0, y1, wy), (x0, x1, wx)) = (at(y, gh), at(x, gw));
+            let row = |r: usize| a[r * gw + x0] * (1.0 - wx) + a[r * gw + x1] * wx;
+            out[y * gw * k + x] = row(y0) * (1.0 - wy) + row(y1) * wy;
+        }
+    }
+    out
+}
+
+/// The median cut of the synthetic flank eroded at `cell_km` (`k` cells to each 1.5625 km cell), the cut averaged over
+/// each 1.5625 km cell, away from the pinned edges (`cellsize.syn`'s `[e:-1, e:-e]`, `e` 10 km).
+fn syn_median_cut(k: usize) -> f64 {
+    let (hc, bc, gw, gh) = syn_flank();
+    let (h, base) = (upsample(&hc, gw, gh, k), upsample(&bc, gw, gh, k));
+    let (fw, fh) = (gw * k, gh * k);
+    // The bottom `k` rows (one 1.5625 km row) are the sea.
+    let sea = |i: usize| i / fw >= fh - k;
+    let field: Vec<f32> = (0..fw * fh).map(|i| if sea(i) { -50.0 } else { h[i] as f32 }).collect();
+    let rise: Vec<f32> = (0..fw * fh).map(|i| if sea(i) { 0.0 } else { (h[i] - base[i]).max(0.0) as f32 }).collect();
+    let mut after = field.clone();
+    run(&mut after, fw, fh, false, 1.5625 / k as f64, &vec![1000.0; fw * fh], &rise);
+    let e = (10.0 / 1.5625) as usize;
+    let mut cuts = Vec::new();
+    for y in e..gh - 1 {
+        for x in e..gw - e {
+            let mut s = 0.0;
+            for yy in y * k..(y + 1) * k {
+                for xx in x * k..(x + 1) * k {
+                    s += f64::from(field[yy * fw + xx]) - f64::from(after[yy * fw + xx]);
+                }
+            }
+            cuts.push(s / (k * k) as f64);
+        }
+    }
+    cuts.sort_by(f64::total_cmp);
+    cuts[cuts.len() / 2]
+}
+
+/// Protects: D7 and D8, the erosion cuts as deep at every scale (Ruling LA (e), (l); the study's depth bar, 0.9-1.1 at
+/// half the cell size). The synthetic flank at 1.5625 km (the network grid is the identity) and at 0.78125 km (blocks of
+/// 2): the median cut ratio. The Python read 1.037 for `net+smooth` on this flank and 0.556 for the candidate on the
+/// map's own cells (the cell-size README, section 3). MUTATIONS: the block area `side * side` as `cell_km * cell_km`
+/// (area counted in the fine cells: the Python read 0.38-0.47); `NET_KM` 1.5625 to 0.78125 (no network grid at 0.78 km:
+/// the candidate's 0.55).
+#[test]
+fn it_cuts_as_deep_at_half_the_cell() {
+    let (coarse, fine) = (syn_median_cut(1), syn_median_cut(2));
+    let ratio = fine / coarse;
+    println!("CB-8 depth: median cut {coarse:.1} m at 1.5625 km, {fine:.1} m at 0.78125 km, ratio {ratio:.3}");
+    assert!(coarse > 50.0, "the flank is cut at all: {coarse:.1} m");
+    assert!((0.9..=1.1).contains(&ratio), "half the cell cuts {ratio:.3} as deep (bar 0.9-1.1)");
+}
+
+/// Protects: D1, the ground. A cell where `E` is at most 10 m (`E_TOE_M`, round 4's toe), under the sea (an inlet inside
+/// the map), or on the map's
+/// first or last row or column keeps its value bit for bit, and the ground moves; on a world map the side columns are
+/// ground (the router wraps) and only the first and last rows are pinned. MUTATIONS: `> E_TOE_M` as `>= 0.0` (the toe
+/// test dropped: the 5 m band moves); `>= inp.sea` as `> -1e9` (the sea moves); `!inp.world &&` dropped (a world's
+/// side columns pinned).
+#[test]
+fn it_moves_only_its_ground() {
+    let (s, r) = python_flank();
+    let (gw, gh) = (48, 32);
+    // A band of low envelope (5 m) down the middle and a 3 x 3 inlet of the sea (-5 m): fixed cells inside the map.
+    let env: Vec<f32> = (0..s.len()).map(|i| if (20..24).contains(&(i % gw)) { 5.0 } else { 1000.0 }).collect();
+    let mut s = s;
+    for y in 10..13 {
+        for x in 30..33 {
+            s[y * gw + x] = -5.0;
+        }
+    }
+    for world in [false, true] {
+        let mut f = s.clone();
+        run(&mut f, gw, gh, world, 1.5625, &env, &r);
+        let mut moved = 0;
+        for i in 0..s.len() {
+            let (x, y) = (i % gw, i / gw);
+            let fixed = y == 0 || y + 1 == gh || (!world && (x == 0 || x + 1 == gw)) || env[i] <= 10.0 || s[i] < 0.0;
+            if fixed {
+                assert!(f[i].to_bits() == s[i].to_bits(), "world {world}: fixed cell ({y},{x}) moved from {} to {}", s[i], f[i]);
+            } else if f[i] != s[i] {
+                moved += 1;
+            }
+        }
+        let side = (1..gh - 1).filter(|&y| f[y * gw] != s[y * gw]).count();
+        assert!(moved > 500, "world {world}: the ground moves ({moved} cells)");
+        assert!(if world { side > 0 } else { side == 0 }, "world {world}: {side} cells of the first column moved");
+    }
+}
+
+/// Protects: a world map erodes across its seam as anywhere else (`DissectInputs::world`: the router, the creep and D1
+/// read across it). A 64 x 32 world map of 1.5625 km cells (no network grid, so nothing is anchored to column 0), its
+/// surface periodic east-west with distinct heights (no flat, so the flood's ties decide nothing), eroded as drawn and
+/// rolled by 21 columns: each result is the other rolled, to rounding (the areas are summed in another order).
+/// MUTATIONS: the creep's west neighbour across the seam as none (`inp.world.then(|| i + gw - 1)` as `None`); the
+/// router not wrapping (`if wrap {` as `if false {` in `neighbours`).
+#[test]
+fn a_world_map_erodes_the_same_across_its_seam() {
+    let (gw, gh) = (64usize, 32usize);
+    let surface = |shift: usize| -> (Vec<f32>, Vec<f32>) {
+        let mut f = Vec::new();
+        let mut r = Vec::new();
+        for y in 0..gh {
+            for x0 in 0..gw {
+                let x = (x0 + shift) % gw;
+                let a = std::f64::consts::TAU * x as f64 / gw as f64;
+                let hash = ((x * 7919 + y * 104_729) % 1009) as f64 / 1009.0;
+                let v = if y + 1 == gh { -50.0 } else { (31 - y) as f64 * 30.0 + 120.0 * a.sin() + 80.0 * (3.0 * a).cos() + 15.0 * hash + 200.0 };
+                f.push(v as f32);
+                r.push(if y + 1 == gh { 0.0 } else { (31 - y) as f32 * 12.0 });
+            }
+        }
+        (f, r)
+    };
+    let env = vec![1000.0f32; gw * gh];
+    let (mut a, ra) = surface(0);
+    let (mut b, rb) = surface(21);
+    run(&mut a, gw, gh, true, 1.5625, &env, &ra);
+    run(&mut b, gw, gh, true, 1.5625, &env, &rb);
+    let worst = (0..gw * gh)
+        .map(|i| {
+            let (x, y) = (i % gw, i / gw);
+            (f64::from(a[y * gw + (x + 21) % gw]) - f64::from(b[i])).abs()
+        })
+        .fold(0.0, f64::max);
+    assert!(worst < 1e-3, "the rolled map erodes differently by up to {worst} m");
+    assert!((0..gw * gh).any(|i| a[i] != surface(0).0[i]), "the map erodes");
+}
+
+/// Protects: D8's nearest free block is the Python's (`scipy.ndimage.distance_transform_edt(~free, return_indices=True)`),
+/// ties included: a 7 x 9 block grid with six free blocks placed so 9 blocks lie equally far from two or more, against
+/// scipy's indices (printed 2026-12-20, scipy 1.x under Python 3.11); and on a 40 x 57 grid with 15 % of its blocks free
+/// (a fixed hash), every block takes a free block at the least squared distance (brute force). MUTATIONS: either pass's
+/// ties to the later (`d1 <= d2` as `d1 < d2`, in pass 1 and in pass 2, each alone); Maurer's removal test dropped (`<= 0`
+/// as `<= i64::MAX`); each block answering itself.
+#[test]
+fn a_block_off_the_ground_takes_its_nearest_free_block_as_scipy_does() {
+    let mut fb = vec![false; 7 * 9];
+    for (y, x) in [(1, 1), (1, 5), (5, 1), (5, 5), (3, 8), (0, 3)] {
+        fb[y * 9 + x] = true;
+    }
+    let scipy: [u32; 63] = [
+        10, 10, 3, 3, 3, 14, 14, 14, 35, 10, 10, 10, 3, 14, 14, 14, 14, 35, 10, 10, 10, 3, 14, 14, 14, 35, 35, 10, 10, 10, 10, 14,
+        14, 35, 35, 35, 46, 46, 46, 46, 50, 50, 50, 35, 35, 46, 46, 46, 46, 50, 50, 50, 50, 35, 46, 46, 46, 46, 50, 50, 50, 50, 35,
+    ];
+    assert_eq!(nearest_free(&fb, 9, 7), scipy.to_vec());
+
+    let (bw, bh) = (57usize, 40usize);
+    let fb: Vec<bool> = (0..bw * bh).map(|i| (i * 2_654_435_761 % 1_000_003) % 100 < 15).collect();
+    let near = nearest_free(&fb, bw, bh);
+    let d = |a: usize, b: usize| {
+        let (dy, dx) = ((a / bw) as i64 - (b / bw) as i64, (a % bw) as i64 - (b % bw) as i64);
+        dy * dy + dx * dx
+    };
+    for b in 0..bw * bh {
+        let best = (0..bw * bh).filter(|&f| fb[f]).map(|f| d(b, f)).min().expect("a free block");
+        assert!(fb[near[b] as usize] && d(b, near[b] as usize) == best, "block {b} takes {} at {}, the nearest is at {best}", near[b], d(b, near[b] as usize));
+    }
+    assert!(nearest_free(&[false; 6], 3, 2).iter().all(|&n| n == NONE), "no free block: none");
+}
+
+/// Protects: D10, the floor. No ground cell ends under the lower of its input height and the floor (10 m over the sea
+/// here), however deep the run cuts: the land mask does not move. The flank's lowest land row stands 12-32 m over the
+/// sea, so the floor binds there; a cell that starts under the floor stays under it. MUTATIONS: `fl` as
+/// `inp.floor - 1e9` (the floor dropped); `fl` as `inp.floor` alone (a low cell lifted to it).
+#[test]
+fn no_cell_ends_under_the_floor() {
+    let (s, r) = python_flank();
+    let mut f = s.clone();
+    run(&mut f, 48, 32, false, 0.78125, &vec![1000.0; s.len()], &r);
+    let under = (0..s.len()).filter(|&i| s[i] >= 0.0 && f64::from(f[i]) < f64::from(s[i]).min(10.0) - 1e-4).count();
+    assert_eq!(under, 0, "cells under the floor");
+    assert!((0..s.len()).any(|i| s[i] > 10.0 && f[i] == 10.0), "the floor binds somewhere");
+
+    // The floor is the lower of the two: a cell that starts under it (the last land row at 5 m) is held at its own
+    // height, not lifted to the floor (the creep may add a little).
+    let mut low = s.clone();
+    for x in 0..48 {
+        low[30 * 48 + x] = 5.0;
+    }
+    let mut f = low.clone();
+    run(&mut f, 48, 32, false, 0.78125, &vec![1000.0; s.len()], &r);
+    let top = (1..47).map(|x| f[30 * 48 + x]).fold(f32::MIN, f32::max);
+    assert!(top < 9.0, "a cell under the floor ends at {top} m, lifted toward the floor");
+}
+
+/// Protects: D5's rise (`rise`). On a cell the join stands on its ground (land in `S0`, or the core whose ground with the
+/// stamps off stands over the coast) the rise is `bare` less the join's ground at no envelope, `max(g, c0 + 0.25 (g -
+/// c0))`; off its ground, and wherever `bare` is under that, 0. `S0` here is ten cells 0.0-0.9 with the sea share 0.3, so
+/// the coast is 0.3 and `c0` 1/3 (the join's `coast_level`). MUTATIONS: `return 0.0` for off-ground as `bare` (an emerging
+/// core rises); `COAST_FLOOR_SHARE`'s floor dropped (`g.max(..)` as `g`); `.max(0.0)` dropped (a negative rise).
+#[test]
+fn the_rise_stands_on_the_joins_ground() {
+    let raw0: Vec<f32> = (0..10).map(|i| i as f32 / 10.0).collect();
+    let under = vec![0.0f32, 0.5, 0.0, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
+    let mut z = vec![zone::FOLD_BELT; 10];
+    z[1] = zone::CORE; // under the sea in `S0`, its ground over the coast: on ground
+    let ground = vec![0.1f32, 0.6, 0.1, 0.2, 0.5, 0.5, 0.6, 0.7, 0.8, 0.9];
+    let bare = vec![0.9f32, 0.9, 0.9, 0.9, 0.8, 0.4, 0.6, 0.7, 0.8, 0.9];
+    let r = rise(&raw0, &under, &ground, &z, 0.3, &bare);
+    let c0 = 0.3 / 0.9;
+    let close = |a: f32, b: f64| (f64::from(a) - b).abs() < 1e-6;
+    assert!(close(r[0], 0.0) && close(r[2], 0.0), "off the ground (sea in S0, not the core): no rise, {r:?}");
+    assert!(close(r[1], 0.9 - 0.6), "the core over the coast stands on its ground: {}", r[1]);
+    // Cell 3: ground 0.2 under c0, so the join's ground is c0 + 0.25 (0.2 - c0).
+    assert!(close(r[3], 0.9 - (c0 + 0.25 * (0.2 - c0))), "the coast floor: {}", r[3]);
+    assert!(close(r[4], 0.3) && close(r[5], 0.0), "bare 0.8 on 0.5 rises 0.3; bare 0.4 on 0.5 rises nothing: {r:?}");
+}
+
+/// Protects: the must-never "read anything but its inputs": the same inputs erode to the same bits on one thread and on
+/// many (the router is sequential; the creep, the network grid's means and its interpolation run in parallel per cell).
+#[test]
+fn it_erodes_the_same_on_one_thread_and_many() {
+    let (s, r) = python_flank();
+    let env = vec![1000.0f32; s.len()];
+    let go = || {
+        let mut f = s.clone();
+        run(&mut f, 48, 32, false, 0.390625, &env, &r);
+        f
+    };
+    let one = rayon::ThreadPoolBuilder::new().num_threads(1).build().expect("a one-thread pool").install(go);
+    let many = go();
+    assert!(one.iter().zip(&many).all(|(a, b)| a.to_bits() == b.to_bits()), "the thread count changed a cell");
+}

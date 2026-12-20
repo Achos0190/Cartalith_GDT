@@ -68,6 +68,10 @@ use crate::{btype, stress_edge, Plate};
 /// reads it.
 pub mod structure;
 
+/// CB-8, stage 7 of the causal belt (study section 11.10, "CB-8's build specification, rock-free"): the erosion that
+/// carves the rivers over stage 5's ground, on a fixed km network grid. Its own file for the same reason as `structure`.
+pub mod dissect;
+
 /// Zone codes of [`Belt::zone`]: what part of a belt a cell lies in. `NONE` is a cell no belt reaches.
 pub mod zone {
     pub const NONE: u8 = 0; // no belt here

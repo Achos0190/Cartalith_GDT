@@ -398,3 +398,12 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
   as it stood (the mountain row): "left of it: the thrust sheets on wide bare flanks, whose specification is reviewed and
   edited (Ruling LA (o), (p)) and which are built in Rust next (Python in
   `cartalith-native/docs/evidence/causal-belts-cb6-sheets-2026-12-20/`)"; and "next, build the sheets in Rust (Opus xhigh)."
+
+## 2026-12-20 (CB-8 in Rust, rock-free, `belt::dissect`)
+
+- **CB-8's erosion, built in Rust** (study §11.10, "CB-8's build specification, rock-free", D1-D11, written first in the
+  same lane; Ruling LA (e), (f), (h), (i), (l)-(n)). Done: `cartalith_terrain::belt::dissect` (`dissect`, `rise`) behind
+  `tect.belt_causal`, called in the relief stage with the gully term held off every drawn zone and the stand-in pinned on
+  the causal zones; `BeltEnvelope::rise`; `mrb_belts`' `MRB_STAGES` CB-8 dump and `MRB_TWOX` depth bar. Measured and
+  mutated in `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md` (STATUS "CB-8's erosion of the
+  causal belt"). The text as it stood (the mountain row): **CB-8 in Python ran 2026-12-20** (STATUS "CB-8 in Python"; study §11.10's section of that name; `cartalith-native/docs/evidence/causal-belts-cb8-erosion-2026-12-20/`). No erosion passes every bare flank, so CB-8 has no build specification. The best, network growth with the folds kept (`grow+K=2+D=0.5+keep=1`), passes the folded flanks and brings coherence into span on 17 of 20 surfaces. It fails four bare flanks 117-239 km wide, wider than any real bare flank measured. Left for CB-8, in order: **O11 to the owner** (§11.9: a width rule in CB-2/CB-3, thrust sheets on wide flanks in CB-6, or CB-R2 read only within the real width); then a Python round on the answer; the owner's choice of the cell-size-aware erosion (`net` or `net+smooth`) and of the detail pass below 1.5625 km; and CB-8's rock contrast against CB-C2 (d) on CB-7's rock map (the kernel inside today's dissection reads 0.18 for limestone and 0.125 for sandstone at contrast 0.5, so §11.8's kill is not met for carbonate cover). 

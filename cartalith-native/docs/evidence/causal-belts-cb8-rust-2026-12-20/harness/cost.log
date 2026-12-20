@@ -1,0 +1,60 @@
+rep 1 region3200 M f1 load 100
+M MRB region3200 s12345 f1: terrain land 0.304, land m p10 73 p50 435 p90 4271 p99 7466 max 8592 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 50811 ms
+rep 1 region3200 M c0 load 100
+M MRB region3200 s12345 c0: terrain land 0.302, land m p10 89 p50 450 p90 1260 p99 6417 max 8226 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 144502 ms
+rep 1 region3200 B c0 load 100
+B MRB region3200 s12345 c0: terrain land 0.302, land m p10 92 p50 462 p90 1451 p99 6665 max 8568 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 13939 ms
+rep 1 world40k M f1 load 100
+M MRB world40k s12345 f1: terrain land 0.301, land m p10 126 p50 528 p90 1609 p99 6189 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 11310 ms
+rep 1 world40k M c0 load 100
+M MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1632 p99 4021 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 14796 ms
+rep 1 world40k B c0 load 100
+B MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1643 p99 4488 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 40717 ms
+rep 2 region3200 M f1 load 100
+M MRB region3200 s12345 f1: terrain land 0.304, land m p10 73 p50 435 p90 4271 p99 7466 max 8592 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7697 ms
+rep 2 region3200 M c0 load 80
+M MRB region3200 s12345 c0: terrain land 0.302, land m p10 89 p50 450 p90 1260 p99 6417 max 8226 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10312 ms
+rep 2 region3200 B c0 load 30
+B MRB region3200 s12345 c0: terrain land 0.302, land m p10 92 p50 462 p90 1451 p99 6665 max 8568 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6691 ms
+rep 2 world40k M f1 load 26
+M MRB world40k s12345 f1: terrain land 0.301, land m p10 126 p50 528 p90 1609 p99 6189 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6507 ms
+rep 2 world40k M c0 load 72
+M MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1632 p99 4021 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7771 ms
+rep 2 world40k B c0 load 100
+B MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1643 p99 4488 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 58645 ms
+rep 3 region3200 M f1 load 100
+M MRB region3200 s12345 f1: terrain land 0.304, land m p10 73 p50 435 p90 4271 p99 7466 max 8592 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 39964 ms
+rep 3 region3200 M c0 load 100
+M MRB region3200 s12345 c0: terrain land 0.302, land m p10 89 p50 450 p90 1260 p99 6417 max 8226 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 59862 ms
+rep 3 region3200 B c0 load 100
+B MRB region3200 s12345 c0: terrain land 0.302, land m p10 92 p50 462 p90 1451 p99 6665 max 8568 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10795 ms
+rep 3 world40k M f1 load 90
+M MRB world40k s12345 f1: terrain land 0.301, land m p10 126 p50 528 p90 1609 p99 6189 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10839 ms
+rep 3 world40k M c0 load 93
+M MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1632 p99 4021 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 17175 ms
+rep 3 world40k B c0 load 94
+B MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1643 p99 4488 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10813 ms
+rep 4 region3200 M f1 load 90
+M MRB region3200 s12345 f1: terrain land 0.304, land m p10 73 p50 435 p90 4271 p99 7466 max 8592 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 8047 ms
+rep 4 region3200 M c0 load 100
+M MRB region3200 s12345 c0: terrain land 0.302, land m p10 89 p50 450 p90 1260 p99 6417 max 8226 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 66918 ms
+rep 4 region3200 B c0 load 100
+B MRB region3200 s12345 c0: terrain land 0.302, land m p10 92 p50 462 p90 1451 p99 6665 max 8568 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 12252 ms
+rep 4 world40k M f1 load 100
+M MRB world40k s12345 f1: terrain land 0.301, land m p10 126 p50 528 p90 1609 p99 6189 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 12748 ms
+rep 4 world40k M c0 load 100
+M MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1632 p99 4021 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 11966 ms
+rep 4 world40k B c0 load 76
+B MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1643 p99 4488 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 9343 ms
+rep 5 region3200 M f1 load 100
+M MRB region3200 s12345 f1: terrain land 0.304, land m p10 73 p50 435 p90 4271 p99 7466 max 8592 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7310 ms
+rep 5 region3200 M c0 load 100
+M MRB region3200 s12345 c0: terrain land 0.302, land m p10 89 p50 450 p90 1260 p99 6417 max 8226 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10644 ms
+rep 5 region3200 B c0 load 100
+B MRB region3200 s12345 c0: terrain land 0.302, land m p10 92 p50 462 p90 1451 p99 6665 max 8568 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 10200 ms
+rep 5 world40k M f1 load 100
+M MRB world40k s12345 f1: terrain land 0.301, land m p10 126 p50 528 p90 1609 p99 6189 max 11055 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 6897 ms
+rep 5 world40k M c0 load 76
+M MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1632 p99 4021 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7414 ms
+rep 5 world40k B c0 load 76
+B MRB world40k s12345 c0: terrain land 0.300, land m p10 116 p50 508 p90 1643 p99 4488 max 11145 | vs first arm RMS 0.0 m, 0.000 of cells moved | generate 7062 ms

@@ -2031,6 +2031,69 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
 - **Not in it:** nothing reads `sheet_ground` on a finer tile yet (`build_structure` has one caller); CB-7 does not read
   `sheet_m`; CB-R2 on the finished world is CB-8's.
 
+### Mountain belts: CB-8's erosion of the causal belt, rock-free (Ruling LA (e), (f), (h), (i), (l)-(n), 2026-12-20)
+
+- **What.** Under `tect.belt_causal` (off by default), wherever `tect.orogen_relief` runs, the relief stage
+  (`generate_terrain_inner`) erodes a causal belt's ground with `cartalith_terrain::belt::dissect::dissect`. This is the
+  Python's `grow+K=2+D=0.5+keep=1+net=1.5625+smooth=1`, built to `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10's "CB-8's
+  build specification, rock-free" (D1-D11), which was written first in this lane:
+  - stream power with creep, `K t` 2, `D t` 0.5 km², 120 steps;
+  - each step routed by a priority flood with first-in, first-out ties;
+  - the drainage area found on a 1.5625 km network grid and interpolated between blocks, each off-ground block taking its
+    exact nearest free block (`nearest_free`, scipy's tie order);
+  - the belt lifted back at a steady rate from its rise (`BeltEnvelope::rise`, `dissect::rise`: stage 5 with the folds,
+    and so the sheets, left out, less the belt-free ground), and floored at `min(input, sea + 10 m)`;
+  - on world maps the router, the creep and the ground read across the seam.
+
+  In the same place the relief's gully term is held off every drawn zone (`cb8_relief_zones`), and the stand-in
+  `orogen_dissect` is pinned on the causal zones (its new `causal` argument). `mrb_belts` dumps CB-8 on stage 5
+  (`MRB_STAGES`: `.s7.f32`, `.rise.f32`, `.cb8.json`) and reads the depth bar (`MRB_TWOX`).
+- **Measured** (`cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`; 14 worlds at 3 200, 1 600
+  and 800 km, folds on and off):
+  - **Python against Rust on the same stage-5 surfaces:**
+    - coherence and median cut are the same on all 28 world-arms, and CB-R2 on every flank of 27;
+    - cell difference p99 at most 0.46 m at 3 200 km and 0.05 m at 1 600 km;
+    - at 800 km, up to 49 m. That is the prototype's window padding its blocks with edge copies, as is the 1 600 km max
+      of 134 m: the same Python on the whole map matches the Rust to 0.036 m. On the 28th world-arm (800 km 4242 `0+`, folds off) the Python finds no
+      reading and the Rust reads 2.28 on 7.
+  - **CB-R2 with the folds on: one binding failure, 800 km 71077345 `0-`** (a bare flank 141 km wide, 2.15 on 7, the
+    Python's too: O11's class, which the sheets address). Three flanks are judged by eye: 3 200 km 12345 `2+` (2.09 on 9),
+    1 600 km 483920 `0+` (3.23 on 4: a parallel-gullied coastal strip over a dendritic interior), and 800 km 12345 `1-`.
+    1 600 km 71077345 `1+` reads 1.53 on 4.
+  - **The other bars:**
+    - depth at half the cell: 0.923-1.044;
+    - coherence: 0.28-0.47 (stage 5: 0.50-0.89);
+    - B13a within 0.0042, and no B13b line newly over 15 % (800 km seed 1 comes under, -15.1 to -11.3 %);
+    - bit-identical between processes and thread counts;
+    - the bar mutant `K t` 0.5 turns CB-R2 and coherence red.
+  - **Cost (CB-T, at most 1.5 times): not shown on this load.** At 3 200 km the two least loaded repeats read 1.34 and 1.46
+    times the switch-off arm, and the median of the five is 1.50 (the machine at 100 % on most samples). The planet reads
+    1.19. To be re-measured on a quiet machine.
+  - **Outside the zones,** the sea solve (1 600 km 4242: every cell's metres by 0.4-2.6 m) and the late erosion carry the
+    change on. On 800 km 4242, 115 407 far cells are lowered with their relief kept, 29-127 km out, where the late flow is
+    25-40 % higher. Land share far out moves by at most 0.0021.
+  - **The first build's nearest free block was a Dijkstra**, which moved river mouths at 1 600 km. It was found by the
+    comparison and replaced before landing (README section 2).
+- **Unchanged with the switch off:** the 18 `coast_detail` digests are identical to CB-6's file on the final rebased tree.
+  No golden moved.
+- **Frames opened:**
+  - Python sheets: 3 200 km 31337 west, 12345 `2+`, held-out 71077345, and 1 600 km 483920 `0+`. In each the Python and
+    the Rust cannot be told apart, and stage 5's comb becomes dendritic and trellis networks.
+  - App frames, base against CB-8: 3 200 km 31337 at x4 and x16, 1 600 km 71077345 `1+`, and 800 km 12345 at x1 and x4.
+    At 800 km the valleys are broad, because the erosion draws the 3 200 km network (Ruling LA (m)).
+- **Verified by:**
+  - 9 unit tests in `belt::dissect::tests`, among them the Python's numbers on a flank at four cell sizes and on a flood
+    tie, scipy's nearest-block indices, the depth ratio 1.034, the ground, the seam, the floor, the rise and threads;
+  - the engine test `belt_causal_dissects_its_ground_by_cb8`;
+  - 30 of 32 named mutants killed, each alone. The two call-site wirings that survive are measured: 874 to 889 m and 874 to
+    1 107 m;
+  - `par_test.py` on the tree rebased onto origin `368c6256`: 7 559 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed);
+  - `cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot` finishes.
+
+  Opus check owed.
+- **Not in it:** CB-7's rock (Ruling LA (r): study first); BR-6's detail under 1.5625 km (after the refactor, Ruling LA
+  (s)). Not measured with `tect.belt_sheets` on.
+
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 
 - **What.** Under `tect.belt_causal` (hidden by default, offered since Ruling KV, still off) a front-tier window (Ruling KF's

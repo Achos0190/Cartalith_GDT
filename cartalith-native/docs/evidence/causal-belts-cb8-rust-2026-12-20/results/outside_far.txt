@@ -1,0 +1,32 @@
+region1600_s4242 sea 0.6932156682014465 0.6932462453842163 mpu 27805.7 27808.4
+ far land: signed p10/p50/p90 [0.4, 0.78, 0.85] | far sea: [0.93, 2.25, 2.57]
+ far cells moved >20 m: 33416 of which on a river (either build): 2889
+ far moved >20 m: on land 0.924 | flow p50 there 2.6523935794830322 vs far land p50 3.195374011993408 p90 43.8969841003418
+ their distance from a zone, km p10/p50/p90 [26, 57, 99]
+region800_s4242 sea 0.6884856224060059 0.6884856224060059 mpu 27383.5 27383.5
+ far land: signed p10/p50/p90 [-282.05, -0.02, 0.23] | far sea: [-0.01, 0.0, 0.03]
+ far cells moved >20 m: 115407 of which on a river (either build): 11268
+ far moved >20 m: on land 0.952 | flow p50 there 5.0824737548828125 vs far land p50 5.0824737548828125 p90 74.1370620727539
+ their distance from a zone, km p10/p50/p90 [29, 77, 127]
+region800_s71077345 sea 0.6263532638549805 0.6263469457626343 mpu 23235.0 23234.6
+ far land: signed p10/p50/p90 [-231.27, -0.18, -0.12] | far sea: [-0.38, -0.36, -0.34]
+ far cells moved >20 m: 81643 of which on a river (either build): 8737
+ far moved >20 m: on land 0.995 | flow p50 there 0.827263593673706 vs far land p50 3.938417911529541 p90 59.353271484375
+ their distance from a zone, km p10/p50/p90 [25, 51, 86]
+region800_s4242 far land       0-    493 m: cells  135643, moved >20 m 0.380, change p10/p50/p90 [-2.535e+02 -0.000e+00  2.000e-01]
+region800_s4242 far land     493-    704 m: cells   67821, moved >20 m 0.420, change p10/p50/p90 [-3.396e+02 -0.000e+00  3.000e-01]
+region800_s4242 far land     704-    982 m: cells   40693, moved >20 m 0.365, change p10/p50/p90 [-279.3   -0.     0.5]
+region800_s4242 far land     982-   1212 m: cells   13564, moved >20 m 0.517, change p10/p50/p90 [-3.027e+02 -5.860e+01  1.000e-01]
+region800_s4242 far land    1212-   1539 m: cells   10852, moved >20 m 0.579, change p10/p50/p90 [-301.9 -105.3    0. ]
+region800_s4242 far land    1539-   2518 m: cells    2712, moved >20 m 0.608, change p10/p50/p90 [-1.67e+02 -4.72e+01  1.00e-01]
+ patches 478 largest [np.int64(263), np.int64(10043), np.int64(11340), np.int64(24918), np.int64(60446)]
+ patch 40: 60446 cells, y 1067-1309 x 494-1075, base m p10/p50/p90 [ 239.  548. 1297.], CB-8 [  41.  321. 1114.], base std 400 CB-8 std 413
+   rim base min -4058 m, CB-8 rim min -4192 m; base patch min 0
+ patch 26: 24918 cells, y 899-1102 x 796-1069, base m p10/p50/p90 [288. 569. 852.], CB-8 [ 28. 243. 647.], base std 221 CB-8 std 246
+   rim base min -3483 m, CB-8 rim min -3515 m; base patch min 0
+ patch 263: 11340 cells, y 1185-1310 x 1325-1518, base m p10/p50/p90 [369. 548. 696.], CB-8 [ 47. 421. 568.], base std 141 CB-8 std 182
+   rim base min 3 m, CB-8 rim min 0 m; base patch min 3
+ flow in patch 40: base p50/p90 [ 5.2  87.94], CB-8 [ 6.51 79.64]
+ flow in patch 26: base p50/p90 [ 0.95 12.28], CB-8 [ 1.31 14.99]
+ flow in patch 263: base p50/p90 [  9.09 155.4 ], CB-8 [ 11.8  162.61]
+ flow on far land that did not move: base p50 5.08, CB-8 4.92
