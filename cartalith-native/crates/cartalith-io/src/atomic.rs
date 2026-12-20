@@ -55,7 +55,9 @@ fn is_temporary_of(name: &str, target_name: &str) -> bool {
 /// a crash cannot). **Must never** delete anything else: no other name, no directory, no file younger than `age` (it may be a
 /// live writer's), and no error here may fail the write that called it (every I/O error is ignored; an unreadable folder
 /// sweeps nothing). Runs in [`temp_sibling`], so every atomic writer and both streamed exports sweep their own target's
-/// leftovers just before they make a new temporary.
+/// leftovers just before they make a new temporary. A file dated in the future is kept (its age cannot be read). A user's own
+/// file that happens to be named exactly `<target>.<digits>.<digits>.tmp` (say `map.zip.2024.12.tmp`) and is older than `age`
+/// is indistinguishable from a temporary and is deleted: that shape is reserved (verifier 2026-12-20 on `5c354be6`).
 pub fn sweep_stale_temporaries(path: &Path, age: Duration) -> usize {
     let (Some(target_name), Some(dir)) = (path.file_name().and_then(|n| n.to_str()), path.parent()) else {
         return 0;
@@ -201,16 +203,19 @@ mod tests {
             age(n); // "world.zip.4243.1.tmp" alone stays fresh: a live writer's
         }
         fs::create_dir(d.join("world.zip.9.9.tmp")).unwrap();
+        // A temporary dated in the future (clock skew, a copied file) must stay: an unreadable age fails closed (verifier 2026-12-20 on `5c354be6`: a `map_or(true, ..)` mutant deleted it and no test saw).
+        fs::write(d.join("world.zip.8.8.tmp"), b"x").unwrap();
+        File::options().write(true).open(d.join("world.zip.8.8.tmp")).unwrap().set_modified(std::time::SystemTime::now() + Duration::from_secs(3 * 3600)).unwrap();
         write_atomic(&f, b"new").unwrap();
         let mut left = names(&d);
-        let mut want: Vec<String> = kept.iter().map(|s| s.to_string()).chain(["world.zip".into(), "world.zip.9.9.tmp".into()]).collect();
+        let mut want: Vec<String> = kept.iter().map(|s| s.to_string()).chain(["world.zip".into(), "world.zip.9.9.tmp".into(), "world.zip.8.8.tmp".into()]).collect();
         left.sort();
         want.sort();
         assert_eq!(left, want);
         // A zero age makes the fresh temporary old enough too, and the directory with a temporary's name must still stay.
         std::thread::sleep(Duration::from_millis(20));
         assert_eq!(sweep_stale_temporaries(&f, Duration::ZERO), 1, "only the fresh temporary of this target");
-        assert!(d.join("world.zip.9.9.tmp").is_dir() && !d.join("world.zip.4243.1.tmp").exists());
+        assert!(d.join("world.zip.9.9.tmp").is_dir() && d.join("world.zip.8.8.tmp").exists() && !d.join("world.zip.4243.1.tmp").exists());
         let _ = fs::remove_dir_all(&d);
     }
 }
