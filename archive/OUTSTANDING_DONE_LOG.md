@@ -445,3 +445,12 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-20 (Edge-name slide follow-ups 1 and 2)
 
 - **Edge-name slide follow-ups 1 and 2 (verifier 2026-12-20 on `c1f08f21`).** Done: `"_plate_cells"` is in `map_overlay.gd` `EXPORT_STATE_SKIP`, so an export copy slides no name (before: 2 labels at 2048x1536, ink 201 905 -> 206 451 px); `_plateframe_probe.gd` check 9 compares a framed export copy's label boxes with a border-0 copy's (red under the removed skip entry and `--mutate exportleak`); the `_plate_cells` and `_into_plate` docs and STATUS (export copies unchanged; point-label lake names are nudged) corrected. Items 3 and 4 of the row stay in `OUTSTANDING_WORK.md`.
+
+## 2026-12-20 (CB-7's wider-outcrop study and zone warp)
+
+- **CB-7's spec review, owner questions 1-4.** Answered by Ruling LA (af) (gneiss-only LB-B5, `F` 0.5, a wider-outcrop
+  study, the zone lookup warped) and studied: the rock factor read at the erosion network's resolution (G-R15), zone 3's
+  edge by G-R10 (b), G6 restated, G14 and G15 new; study §11.11 reviewed, ready to build. Evidence:
+  `cartalith-native/docs/evidence/causal-belts-cb7-study-2026-12-20/README.md` section 13; STATUS "CB-7's wider-outcrop
+  study". The text as it stood:
+  **CB-7's spec review (2026-12-20, study §11.11; README section 12.5 of `cartalith-native/docs/evidence/causal-belts-cb7-study-2026-12-20/`; frames `frames/review_*.jpg`):** (1) the isograd band fixes the knife-edge strike valley on 71077345 (339 to 56 m; blind 289) but puts schist on 31.6 % of its fold belt against LB-B5's 10 %, and no width tried meets both: count only gneiss in LB-B5 (an arc's metamorphosed inner fold belt), or keep LB-B5 and soften the contact another way? (2) fractured crystalline rock `F`: 0.5 (the cited halving; forearc relief 301 m) or 0.8 (336 m; blind 376)? (3) the member's one-cell outcrop and the band's edge read as thin etched lines at 1 600 km: accept as hogbacks, or study a wider outcrop? (4) the basement arch's straight edge moves only if the warp reaches `belt::foreland`'s basement test: build that and frame it, or accept the edge?

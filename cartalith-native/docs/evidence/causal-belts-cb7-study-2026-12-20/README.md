@@ -3,8 +3,9 @@
 Ruling LA (r) (owner, 2026-12-20): **CB-7's rock types also drive what the tectonics generate (folds against thrust
 sheets, their spacing, width, wavelength, vergence), not only how erosion cuts; a short sourced study first.** This folder
 is that study. Its build specification is the study's section 11.11 (`MOUNTAIN_BELT_REALISM_STUDY.md`); the
-independent review of 2026-12-20 (section 12 here) revised it and found it **not yet ready to build** (owner questions in
-12.5).
+independent review of 2026-12-20 (section 12 here) revised it and found it not yet ready to build (owner questions in
+12.5); the owner answered them (Ruling LA (af)), and the wider-outcrop study and the zone warp (section 13) closed them:
+**reviewed, ready to build** (in Rust, Ruling LA (ah)).
 
 It covers:
 1. a sourced review, each claim with what was read and where (section 2);
@@ -13,7 +14,9 @@ It covers:
 4. the erosion coefficient by rock for CB-8 (section 5);
 5. a Python prototype on three worlds, with its frames (sections 6-8);
 6. where this touches the CB-6 sheets and CB-8 lanes being built in Rust now (section 9);
-7. the independent review: the owner's settings, Fable's four faults, frames and owner questions (section 12).
+7. the independent review: the owner's settings, Fable's four faults, frames and owner questions (section 12);
+8. the answers' study: the wider outcrop (the rock factor read at the erosion network's resolution), the basement arch's
+   zone warp, the restated bars (section 13).
 
 Python only; no engine code changed. Nothing here is a ruling. Every number marked measured was produced by this folder's
 scripts on 2026-12-20; everything else names its source.
@@ -397,7 +400,7 @@ py -3.11 -I cb7r.py mutant ISO_KM "ISO_KM = 15.0 " "ISO_KM = 0.0 " run <stem> <a
 py -3.11 -I cb7r.py noise
 ```
 
-### 12.5 Owner questions from the review
+### 12.5 Owner questions from the review (answered: Ruling LA (af); section 13)
 
 1. **The isograd band against LB-B5.** The band fixes the knife-edge (339 to 56 m; blind 289) but puts schist on 31.6 %
    of 71077345's fold belt (LB-B5: at most 10 %), and no width tried fixes one without failing the other. Keep the
@@ -411,6 +414,191 @@ py -3.11 -I cb7r.py noise
 4. **The basement arch's straight edge** (fault 3) needs the warp inside `foreland::factors_at` and `column_at`, so
    `belt::foreland`'s basement test moves with the rock; only a Rust build can show it. Build that first and frame it,
    or accept the edge?
+
+## 13. The wider-outcrop study and the zone warp (2026-12-20, Ruling LA (af))
+
+Brief: Ruling LA (af) answered section 12.5: (1) LB-B5's 10 % counts gneiss only, (2) `F` = 0.5, (3) **study a wider
+outcrop** (on 1 600 km 71077345 the member's one-cell rings and the isograd band's edge read as etched lines; the owner's
+pick there was rock-blind, LA (y)), (4) warp the basement arch's zone lookup in Rust, framed. Tool: `cb7w.py` (imports
+`cb7r.py`, untouched). Every number below is in `results/wide.jsonl` (77 lines, tagged `run`; scratch paths shown as
+`<scratch>`). **Verdict: ready to build** (section 13.5). LA (ah) (the same day) moves CB-7's build and tuning to Rust:
+this is the last Python round for it.
+
+### 13.1 What made the etched lines (item 3)
+
+The member's outcrop is not too narrow. The rule the brief named first, outcrop width = true thickness / sin(dip), was
+measured against the depth rule: on fold ground the drawn folds' own mean limb dip, `atan(2 t0 / L)` with `L` = 27 x the
+member (x 1.3), is p50 17.4 deg on 4242 and 17.9 deg on 71077345 (`limb`; `t0` p50 2.25 and 2.62 km, the member p50 0.36
+and 0.46 km), and a 0.46 km member at 18 deg crops out 1.5 km wide: two cells at 1 600 km, which G-R12 already draws
+(outcrop width p25 1.43 km, one-cell share 0.021). The depth rule's own dip on member cells is mostly gentler than that
+(|grad d| p50 0.13 on 71077345 and 0.21 on 4242, against tan 18 deg = 0.32) with a steep tail (over 1, 45 deg, on 11 % and
+8 %); widening that tail to the 18 deg width (`dip=18`: p25 1.43 to 2.34 km) moves nothing the eye sees (below). **What etches is the erosion**: a 3-6x kappa
+step (member 0.4-0.8 or the band's schist 0.8 against shale 2.5, `c` 1) resolved cell by cell, while CB-8's network,
+which sets how hard each place is cut, resolves 1.5625 km (`net`, Ruling LA (l)), and detail finer than that on 800 and
+1 600 km maps is a later pass's (LA (m)). The cure was tested on the case that failed (71077345), not only reasoned.
+
+### 13.2 Options, numbers
+
+Arms on the review's after arm `A` = `rock=1+prism=1+sed=1+warp=40+iso=1+frac=0.5+sub=1+strip=-1.0` (README 12.2):
+- `dip=18`: a member slot also wins where the cell's depth is within `(tc / 2) x max(1, |grad d| / sin 18 deg)` of the
+  slot's middle (the outcrop drawn at the folds' own limb dip; `dip_member`).
+- `ks=<km>`: the erosion's rock factor averaged in log over a gaussian of `ks` km (0.5, 1, 2; block armour, Glade,
+  Anderson and Tucker 2017, abstract opened: "The hard layer releases resistant blocks that then armor the underlying
+  rock from weathering").
+- `rnet=1`: the rock factor read at the network's resolution: its log meaned over CB-8's 1.5625 km blocks and
+  interpolated bilinearly between block centres, the operator `cb8.net_area` already applies to `A^m` under `smooth`
+  (`rock_on_net`). On a 3 200 km map a block is one cell, so it is the identity there **by construction** (measured:
+  4242's eroded surface bit-identical to `A`, max |dh| 0).
+
+Reads (`wread`, `rockread`, `cb7r.reads`, `cb7.cmd_run`): the p95 of |h - its 3 x 3 mean| on fold ground and on the
+isograd band's outer edge (cover land within one cell of it), the member's 3 x 3 relief against weak cells (`proud`),
+`lift` (the member's share of ridge-top cells over its share of all cells, intersect ground), speckle (G11), the strike
+valley at the core's edge (G10), CB-R2, coherence, B13a, `stuck`, forearc relief.
+
+**1 600 km 71077345** (blind / A / dip=18 / ks=0.5 / ks=1 / **rnet**; the mutant `RNET_K` below reproduces A bit for bit):
+
+| Read | blind | A | dip=18 | ks=0.5 | ks=1 | **rnet** |
+|---|---|---|---|---|---|---|
+| p95 \|h - 3x3\| band edge, m (x blind) | 46.0 | 82.4 (1.79) | 78.7 (1.71) | 63.3 (1.38) | 54.0 (1.17) | **57.6 (1.25)** |
+| p95 \|h - 3x3\| fold ground, m (x blind) | 41.1 | 53.8 (1.31) | 53.9 (1.31) | 49.4 (1.20) | 46.8 (1.14) | **47.5 (1.16)** |
+| member proud of 3x3, m | -0.8 | 2.8 | 2.8 | 2.2 | 0.9 | **1.4** |
+| `lift` (member on ridge tops) | 1.02 (a) | 2.28 | 2.21 | 1.91 | 1.37 | **1.53** |
+| outcrop width p10 / p25 / p50, km; one-cell share | 0.78 / 1.43 / 2.34; 0.034 | 1.43 / 1.43 / 4.16; 0.021 | 1.43 / 2.34 / 4.16; 0.019 | 1.43 / 1.43 / 3.91; 0.023 | 1.43 / 1.43 / 3.91; 0.024 | **1.43 / 1.43 / 3.91; 0.023** |
+| speckle (G11) | 0.025 | 0.001 | 0.001 | 0.000 | 0.001 | **0.000** |
+| strike valley at the core's edge, m (G10, blind 289) | 289 | 56 | 49 | 60 | 35 | **44** |
+| CB-R2 `1+` (outlets, ratio); binding fails | 5, 2.17; 0 | 6, 1.54; 0 | 6, 1.54; 0 | 6, 1.54; 0 | 6, 1.10; 0 | **6, 1.53; 0** |
+| coherence on sheet ground; B13a | 0.45; 0 | 0.47; 0 | 0.45; 0 | 0.50; 0 | 0.54; 0 | **0.49; 0** |
+| `stuck`; forearc relief p50, m | 0.583; 376 | 0.682; 301 | 0.681; 302 | 0.642; 302 | 0.652; 296 | **0.637; 302** |
+
+(a) Read on the `c` 0 arm (`rock=0`, rock-blind by control flow, eroded on the same stage-5 surface as the rock arms:
+its flanks, valley, outcrop and roughness reads equal blind's). The review's blind surface on 71077345 was built before
+`sed` moved the forearc's sheet ground, so its own `lift` reads 0.84 on that ground.
+
+**3 200 km 4242** (rnet is A, bit for bit; the `c` 0 arm reads blind's numbers to the digit):
+
+| Read | blind | A = rnet | dip=18 | ks=0.5 | ks=1 |
+|---|---|---|---|---|---|
+| p95 \|h - 3x3\| band edge / fold ground, m | 467.9 / 308.4 | 458.5 / 309.5 | 453.9 / 309.1 | 459.2 / 308.0 | 457.9 / 301.2 |
+| member proud, m; `lift` | -2.4; 1.07 | 32.1; 1.74 | 32.4; 1.71 | 31.6; 1.73 | **15.7; 1.39** |
+| speckle; strike valley (G10), m | 0.081; 225 | 0.003; 77 | 0.003; 73 | 0.003; 81 | 0.002; **153** |
+| CB-R2 binding fails; coherence; B13a; `stuck` | 0; 0.31; 0; 0.441 | 0; 0.28; 0; 0.511 | 0; 0.29; 0; 0.511 | 0; 0.28; 0; 0.511 | 0; 0.29; 0; 0.474 |
+
+`ks=2` and `dip=18+ks=1` are in `results/wide.jsonl` (ks=2: 71077345 band edge 51.4, proud 0.0; 4242 proud 3.3, valley
+210 m).
+
+**Pick: `rnet`** (section 11.11 G-R15). It takes 71077345's band-edge roughness from 1.79 to 1.25 times rock-blind's and
+the fold ground's from 1.31 to 1.16, keeps the member on the ridges (`lift` 1.53, blind 0.84), the knife-edge valley
+fixed (44 m, blind 289), no binding CB-R2 failure, coherence 0.49, B13a 0; and it leaves 4242, the world the owner liked
+rock-aware, exactly as it was. Not kept: `dip` (no visible change: the outcrop was already as wide as the folds' dip makes
+it); `ks` (a gaussian in km cures 71077345 as well at 1 km, but on 4242, where it acts below one cell, it halves the
+member's relief, 32 to 16 m, takes `lift` from 1.74 to 1.39 and moves G10's median from 77 to 153 m; at 0.5 km it leaves
+4242 alone and half-cures 71077345, 1.38 at the band's edge). G10's median on 4242 is a bimodal read (per-piece depths
+10-640 m over 10-14 pieces) and the stacked profile shows no valley in any arm, so the 153 m is a fragile number; it is
+reported, not explained away, and `rnet` does not move it.
+
+### 13.3 What the frames show (opened)
+
+- `frames/wide_crop_region1600_s71077345.jpg` (cells 540-720 x 1380-1640, 3x; rows blind, A, dip=18, ks=0.5, ks=1,
+  rnet; plain and member-tinted with strong contacts red): A's bright-dark wire pairs along the member's rings and the
+  band's edge are gone in ks=1 and rnet, fainter in ks=0.5, unchanged with dip=18; rnet reads as rock-blind does, with
+  strike ridges along the member and the member plateau's edge as one continuous scarp (a cuesta: its rock is the
+  member's broad outcrop where the structural level is high).
+- `frames/wide_region1600_s71077345.jpg` (window 463,1310; columns blind, A, dip=18, ks=1, rnet; x1, x4, x4 rock): at x4
+  rnet's fold belt is dissected like blind's; one thin straight line remains along the fold belt's outer edge in every
+  rock column **and faintly in blind**. It is CB-8's carve edge, not the rock's: across the edge of CB-8's carved ground
+  (`cb8.free_mask`) the step is p50 17 m (p90 70) rock-blind, 61-62 m (p90 240-252) with rock, A and rnet alike (shale's
+  kappa cut 3x deeper inside the edge). Ruling LA (ac)'s soft fade (CB-8's D12, `belt::dissect::fade`) and LA (ag) (2)'s
+  warped outline are CB-8's Rust and are not in this prototype; G15 reads it on the build.
+- `frames/wide_crop_region3200_s4242.jpg`, `frames/wide_region3200_s4242.jpg` (window 598,894): 4242's x4 look is the
+  same in A, rnet (identical), dip and ks=0.5; ks=1 is slightly smoother.
+
+### 13.4 The zone warp (item 4)
+
+**Why zone 3's edge is straight.** `belt.rs` draws zone 3 where `Section::basement` is 0.5 or more; per cell that value
+is `p_basement`, each cell's nearest margin point's basement share (`factors_at` at the margin point) spread over
+`SECTION_BLUR_KM`. Every cell takes its nearest margin point's value, so where the margin crosses a patch edge the 0.5
+contour runs straight out from the margin across the belt (the Voronoi line of the margin points). Warping
+`factors_at`'s own lookup (G-R10) slides that point along the margin but leaves the line straight: the lookup that must
+move is the cell's read of `p_basement`.
+
+**The rule (G-R10 (b)):** in the per-cell loop, `Section::basement` is `p_basement` read bilinearly at the cell's box
+position displaced by G-R10's warp at its planet km, `(rx + wx / cell_km, ry + wy / cell_km)`, clamped to the box; if
+any of the four cells under that point is unreached (`src == u32::MAX`), the cell's own value. That one value feeds the
+zone test (`b >= 0.5`), the thin-thick height blend and `FoldAt::basement`, so the zone, the heights and the folds move
+together, and no seam can form (a continuous field read at a continuously displaced point).
+
+**Prototype** (`zwarp`, `warped_zone`): since `{p : b(p + w(p)) >= 0.5}` is `{p : p + w(p) in zone 3}` whatever `b`'s
+ramp, the prototype samples the dumped zone at the warped point (exact for where the edge goes; rebuilding `p_basement`
+from the margins in Python agreed with the dumped zone 3 on only 0.89 of 4242's belt cells, so it was dropped). A
+thin-profile cell (zones 1, 2, 6, 9) whose warped point is zone 3 turns 3; a zone-3 cell whose warped point is a
+thin-profile zone takes the thin profile's zone of its nearest thin-profile cell; the stage-6 rock of a changed cell is
+its nearest cell's of its new kind; round 4's folds and the sheets were rebuilt on the warped zones (`zfold`, `zsurf`:
+96 719 to 97 687 fold cells) and the after arm eroded on them. The heights' blend across the edge is the Rust's alone.
+Measured: zone 3 gains 1 252 and loses 2 214 of its 63 656 cells on 4242 (71077345: loses 761 of 15 251); its edge
+against the thin profile grows from 305 to 376 cells (99 to 119); the mutant `ZAMP` (`amp_km` 40 to 0) moves nothing
+(0 and 0, 305 to 305). On the warped zones 4242 reads: no binding CB-R2 failure, coherence 0.28, B13a 0, `stuck` 0.525
+(0.511 unwarped), speckle 0.003, the member proud 32.2 m, G10 82 m.
+
+Frames: `frames/zwarp_zones_region3200_s4242.jpg` (cells 560-960 x 1050-1600: dumped, warped at 40 km, warped at 80 km)
+and `frames/zwarp_crop_region3200_s4242.jpg` (cells 590-760 x 1060-1260, A above, A on the warped zones below; plain and
+rock): the arch's two edges, ruled lines across the belt today, bend by up to the warp's 50 km and kink at its 30 km
+octave; at 40 km the right arch's west edge still reads as a gentle curve over its 150 km, at 80 km as an irregular one.
+**40 km is kept**: one warp for every rock and zone lookup, so the arch's rock and its patch's columns move together.
+
+### 13.5 The other answers, and the bars they needed
+
+- **LB-B5 (G5), Ruling LA (af) (1):** restated as fold-belt land (zone 2) **cover at least 80 %** (sedimentary, or schist
+  inside G-R11's band: metamorphosed cover) and **gneiss at most 10 %**. Measured (`lbb5`, after arm and rnet alike):
+  71077345 cover 1.000 / 0.996 at stages 6 / 7, gneiss 0.000 / 0.004 (schist 0.313, the band); 4242 1.000 / 1.000, gneiss
+  0.000. Its mutant, the cut read in metres as km (the read multiplies the cut by 1 000, as dropping a `/ 1000.0` would),
+  puts gneiss at 0.997 and 1.000: red.
+- **F = 0.5** (Ruling LA (af) (2)): G-R14 and G13 carry it (forearc relief 301-302 m in every arm above; blind 376).
+- **G6 was red on the reviewed design and is replaced.** CB-C2 (d)'s successor, relief on competent over weak cells
+  against rock-blind's, read with the study's own `rockread` on the after arm: 71077345 (423 / 388) / (502 / 374) = 0.81
+  against the `c` 0 arm, 4242 (1175 / 1457) / (1180 / 1405) = 0.96, both under its 1.15 (the draft's 1.19-1.64 were read at
+  the draft's settings, before G-R12 and G-R13). The level term (G-R13) puts the member on synclines'
+  floors and broad plateaus as well as on ridges, so the median relief of competent cells no longer measures "the member
+  holds the relief". The study's `lift` does: the member's share of ridge-top cells (5 x 5 maxima standing over 1 m above
+  the 5 x 5 minimum) over its share of all cells, on the intersect ground: rock-blind 1.02 and 1.07, A 2.28 and 1.74,
+  rnet 1.53 and 1.74, ks=1 1.37 and 1.39. G6 is now `lift` at least 1.25 per world (judgement, between rock-blind's
+  1.02-1.07 and the pick's 1.53); its mutant, `c` 1 to 0 (arm `rock=0`), reads 1.02 and 1.07: red.
+- **Etched lines (G14, new):** on a map whose network block is 2 cells or more (800 and 1 600 km), the p95 of
+  |h - 3 x 3 mean| after stage 7 at most 1.35 times rock-blind's on the band's outer edge and 1.25 times on fold ground
+  (judgement: under ks=0.5's 1.38, which the frames show half-cured, over the pick's 1.25 and 1.16 with room for the
+  build's own rounding). The literal mutant `RNET_K` (`k = int(round(...))` to `k = 1`) reproduces A bit for bit (1.79,
+  1.31): red on both. Read on 71077345 only; the 800 km read is owed on the Rust build.
+- **Carve edge (G15, new, proposed, read on the build):** on the edge cells of CB-8's carved ground, the p50 step from the
+  cell up to its highest uncarved 3 x 3 neighbour, CB-7 on over CB-7 off, at most 1.5 (judgement). This prototype has no
+  fade and reads 61 / 17 m (3.6), so it is not run here. Its mutant: D12's fade weight forced to 1 wherever it is over 0
+  (the carve without its fade, as here), which must turn it red.
+
+**Judgement (LA (y)).** With `rnet` 71077345 reads at least as well as rock-blind in the crops and at x4: the etched
+rings and the band's edge line are gone, the knife-edge valley stays fixed (44 m against blind's 289), the forearc is
+keeps 0.80 of rock-blind's relief (302 m against 376, G13), and the member holds strike ridges as rock-blind's whalebacks do not; what is left is the
+carve edge's line, which rock-blind has too and CB-8's own fade and warp (LA (ac), (ag)) address in Rust. 4242 is
+unchanged. Section 11.11 is marked **reviewed, ready to build**; no owner question is owed. G15 and the 800 km G14 read
+are the build's first checks.
+
+### 13.6 Reproduce
+
+```
+set CB5_FIELDS=<harness dumps>  CB5_OUT=<scratch holding section 12.4's out_b files>  CB7R_SED=1
+py -3.11 -I cb7w.py run <stem> <A>+rnet=1        (and +dip=18, +ks=0.5, +ks=1, +ks=2, +dip=18+ks=1; and the G6 mutant,
+                                                  <A>+rnet=1 with rock=1 written rock=0)
+cb7.cmd_rockread(<stem>, cb7r.ROUND4, <erosion>+<arm>)   (from Python, after cb7r.set_opts(<arm>): `lift`)
+py -3.11 -I cb7w.py wread <stem> <A> <out_a>:blind <out_b>:<arm>...
+py -3.11 -I cb7w.py lbb5 <stem> <out_b>:<A>
+py -3.11 -I cb7w.py limb <stem>...   ;   py -3.11 -I cb7w.py zcheck <stem>
+py -3.11 -I cb7w.py crop wide_crop_<world> <stem> <y0,y1,x0,x1> <out_a>:blind <out_b>:<arm>...
+py -3.11 -I cb7w.py frame wide_<world> <stem> <y,x> <out_a>:blind <out_b>:<arm>...
+set CB7W_ZWARP=1 (own CB5_OUT with d3_ and f6_..._none):  cb7w.py zfold <stem> ; cb7w.py zsurf <stem> ; cb7w.py run <stem> <A>
+py -3.11 -I cb7w.py rockbox zwarp_crop_<world> <stem> <box> <out_b>:<A> z:<out_z>:<A>
+py -3.11 -I cb7w.py zframe zwarp_zones_<world> <stem> <box> 40 80
+py -3.11 -I cb7w.py mutant RNET_K 'k = int(round(float(cb8.parse(cb7.EROSION)[1]["net"]) / cc))' 'k = 1' run <stem> <A>+rnet=1   (own CB5_OUT)
+py -3.11 -I cb7w.py mutant ZAMP 'def warped_zone(w, amp_km=40.0):' 'def warped_zone(w, amp_km=0.0):' zcheck <stem>
+```
+
+Each erosion run takes 3-6 minutes on 2048 cells (eight ran side by side). No Rust, no test run: no engine code changed.
 
 ## Sources
 
@@ -426,3 +614,8 @@ tectonics acts on erosion through fracturing); US National Park Service, "Valley
 (nps.gov/articles/valley-and-ridge-province.htm, read: plunging folds, resistant sandstones and conglomerates hold the
 ridges, limestones and shales the valleys, trellis drainage, water gaps); Hack 1960 (Fable's citation for synclinal
 mountains) not opened.
+Section 13: Glade, Anderson and Tucker 2017, "Block-controlled hillslope form and persistence of topography in rocky
+landscapes", Geology 45(4), 311-314, doi:10.1130/G38665.1 (the PDF refused automated fetching; the 2016 GSA abstract was
+read: "The hard layer releases resistant blocks that then armor the underlying rock from weathering"; no distance taken
+from it); limb dip and outcrop width (true thickness / sin dip) are textbook structural geometry, measured here on the
+folds themselves rather than taken from a source.

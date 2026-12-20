@@ -2035,6 +2035,25 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     (G-R14, F 0.5; blind 376; mutant 247).
   - **No regression found:** no binding CB-R2 failure; coherence 0.28 and 0.35; B13a 0.
   - **Owner questions owed** (OUTSTANDING): the band against LB-B5; F 0.5 or 0.8; the one-cell outcrop; the arch's edge.
+    Answered by Ruling LA (af); entry below.
+- **CB-7's wider-outcrop study and zone warp, 2026-12-20 (Ruling LA (af)): study §11.11 reviewed, ready to build (in
+  Rust, Ruling LA (ah)). Python and docs only, no Rust changed; not built.** README section 13 of
+  `cartalith-native/docs/evidence/causal-belts-cb7-study-2026-12-20/`, `cb7w.py`, `results/wide.jsonl`,
+  `frames/wide_*.jpg` and `frames/zwarp_*.jpg` (1 600 km 71077345 and 3 200 km 4242, opened).
+  - **Answers applied:** LB-B5 counts gneiss only (G5: 71077345 gneiss 0.000 / 0.004 at stages 6 / 7, cover 1.000 /
+    0.996; mutant 0.997); `F` 0.5 (G-R14).
+  - **The etched lines:** not a narrow outcrop (it is as wide as the folds' own ~18 degree limbs make it; drawing it at
+    that dip changed nothing) but the rock factor resolved finer than CB-8's 1.5625 km network. G-R15 reads it at the
+    network's resolution: on 71077345 the band edge's roughness 1.79 to 1.25 times rock-blind's and fold ground's 1.31
+    to 1.16 (G14; mutant `k` 1: 1.79, 1.31); 4242 bit-identical. A km gaussian (`ks`) not kept (at 1 km it halves
+    4242's member relief).
+  - **Zone 3's edge:** G-R10 (b) reads `p_basement` at the displaced point; 4242's zone 3 +1 252 / -2 214 cells, its
+    edge 305 to 376 cells (mutant amplitude 0: no change); framed.
+  - **G6 restated:** the review's relief ratio was red on the reviewed design (0.81, 0.96); `lift` (the member's share of
+    ridge tops over its share) 1.53 and 1.74 against rock-blind's 1.02 and 1.07; bar 1.25; mutant `c` 0 red.
+  - **No regression found:** no binding CB-R2 failure; G10 44 / 289 m on 71077345; coherence 0.49 and 0.28; B13a 0.
+  - **Left for the build:** the line along the fold belt's outer edge is CB-8's carve edge (rock-blind has it, fainter;
+    Ruling LA (ac), (ag) (2)); G15 and G14 at 800 km are the build's first checks.
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moved into CB-6, which is built with its folds (entry below); the thrust sheets wait on O11. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 
