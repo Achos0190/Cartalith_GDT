@@ -1,5 +1,5 @@
 //! **CB-8: a causal belt's dissection, rock-free** (owner Rulings KS (a)-(c), KX (c) and LA (e), (f), (i), (l)-(n);
-//! `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, "CB-8's build specification, rock-free", rows D1-D11; the Python
+//! `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, "CB-8's build specification, rock-free", rows D1-D12; the Python
 //! prototype is `cartalith-native/docs/evidence/causal-belts-cb8-erosion-2026-12-20/cb8.py`'s erosion
 //! `grow+K=2+D=0.5+keep=1+net=1.5625+smooth=1`, read with `../causal-belts-cb8-cells-2026-12-20/`).
 //!
@@ -11,28 +11,34 @@
 //! captured (Castelltort and Simpson 2006; Willett et al. 2014); the folds and their syncline fill stand from the start.
 //! The drainage area is found on a fixed 1.5625 km network grid ([`NET_KM`]) and interpolated between its blocks, so the
 //! erosion cuts as deep at every map scale (the cell-size round: 0.92-1.04 at half the cell size, against 0.50-0.58 on
-//! the map's own cells).
+//! the map's own cells). It carves only inside the belt's drawn zones and fades out over [`FADE_KM`] beyond them (D12,
+//! Ruling LA (ac)): `K` and `D` are scaled by each cell's weight ([`fade`]), and a cell [`FADE_KM`] or more from every
+//! zone is not its ground.
 //!
 //! **Why.** Ruling KS (a): the rivers form after the folds, carved by erosion; Ruling KX (c) gives the bare flanks'
 //! comb to CB-8; Ruling LA (l) chose `net+smooth` as the erosion. Today's dissection stand-in (`orogen_dissect` in
 //! `cartalith_engine`) counts area in cells, cuts half as deep at half the cell size and hatches steep flanks with
 //! straight parallel gullies (the CB-8 README's section 4); the engine pins it off the causal belt and runs this there.
+//! Ruling LA (ac): the first build's ground (`E` over 10 m alone) reached up to about 200 km past every zone, carved
+//! the far lowlands and left straight seams where `E` crosses 10 m (the verifier, 800 km 4242 and 71077345); the far
+//! lowlands keep the look they have without CB-8.
 //!
 //! **Units.** Heights are in the field's own units throughout (the implicit step, the creep and the lift are linear in
 //! height, so the run does not depend on the unit); the floor comes in the same units from the caller.
 //!
-//! **Must never:** read a river or the rock; move a cell off its ground ([`dissect`]'s D1); leave a cell under
-//! `min(its input height, floor)`; place the network on a grid finer than [`NET_KM`]; read anything but its inputs, or
-//! the host's libm (`+ - * /` and `sqrt` only, so a seed erodes the same on every platform); run on the parity path (the
-//! engine reaches it only under `tect.belt_causal`).
+//! **Must never:** read a river or the rock; move a cell off its ground ([`dissect`]'s D1), and so never a cell
+//! [`FADE_KM`] or more from every drawn zone; leave a cell under `min(its input height, floor)`; place the network on a
+//! grid finer than [`NET_KM`]; read anything but its inputs, or the host's libm (`+ - * /` and `sqrt` only, so a seed
+//! erodes the same on every platform); run on the parity path (the engine reaches it only under `tect.belt_causal`).
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
+use cartalith_jsmath::smoothstep;
 use rayon::prelude::*;
 
 use super::structure::E_TOE_M;
-use super::{coast_level, on_ground, COAST_FLOOR_SHARE};
+use super::{coast_level, on_ground, zone, COAST_FLOOR_SHARE};
 
 /// `K t`, the whole run's stream-power coefficient (D2, D3). With `m` = 0.5 and area in km² over a step in km it is a
 /// pure number, the same at every scale. 2: rounds 1 and 2 of the Python on the tuning worlds (`grow+K=2` against
@@ -49,6 +55,12 @@ pub const NET_KM: f64 = 1.5625;
 /// The largest share of `D dt / cell²` one explicit creep sub-step takes (D9): under the explicit 4-neighbour scheme's
 /// stability limit of 0.25 (a judgement). Reached only on cells under about 0.14 km, finer than any map the app makes.
 pub const CREEP_MAX: f64 = 0.2;
+/// How far past the drawn zones' edge the erosion fades out, km (D12; Ruling LA (ac): "only inside the belts' drawn
+/// zones, with a soft fade at their edge"). 20: twice the relief's zone ramp (`orogen::ZONE_RAMP_KM`, 10 km, three box
+/// passes: about a Gaussian of 10 km standard deviation centred on the zone edge), so the gully term the relief holds
+/// off the zones is back to about 98 % of full where CB-8's fade ends, and the two transitions span the same ground. A
+/// labelled judgement, not a measurement.
+pub const FADE_KM: f64 = 20.0;
 /// The diagonal step, in cells (D4: slopes and the step to a receiver).
 const DIAG: f64 = std::f64::consts::SQRT_2;
 /// "No receiver": a cell the flood never reached.
@@ -65,6 +77,9 @@ pub struct DissectInputs<'a> {
     pub cell_km: f64,
     /// The envelope `E`, metres per cell (D1's toe).
     pub env_m: &'a [f32],
+    /// The belt's drawn zones per cell (`belt::Belt::zone`'s codes, [`zone::NONE`] where no zone is drawn): D12's fade
+    /// reads the distance to the nearest cell that is not `NONE`.
+    pub zone: &'a [u8],
     /// How far each cell rose with the belt, field units, never negative ([`rise`]).
     pub rise: &'a [f32],
     /// The sea level, field units: a cell under it is not the belt's ground (D1).
@@ -116,16 +131,50 @@ pub fn rise(raw0: &[f32], under: &[f32], ground: &[f32], zone: &[u8], sea_share:
         .collect()
 }
 
-/// D1: the cells [`dissect`] moves. The belt's ground (`E` over [`E_TOE_M`]) at or over the sea, never the map's first
-/// or last row, nor its first or last column unless it wraps.
-fn ground(field: &[f32], inp: &DissectInputs) -> Vec<bool> {
+/// D1: the cells [`dissect`] moves. The belt's ground (`E` over [`E_TOE_M`]) at or over the sea and with a share of the
+/// erosion (`fade`, D12: under [`FADE_KM`] from a drawn zone), never the map's first or last row, nor its first or last
+/// column unless it wraps.
+fn ground(field: &[f32], inp: &DissectInputs, fade: &[f64]) -> Vec<bool> {
     let (gw, gh) = (inp.gw, inp.gh);
     (0..gw * gh)
         .into_par_iter()
         .map(|i| {
             let (x, y) = (i % gw, i / gw);
             let edge = y == 0 || y + 1 == gh || (!inp.world && (x == 0 || x + 1 == gw));
-            !edge && f64::from(inp.env_m[i]) > E_TOE_M && f64::from(field[i]) >= inp.sea
+            !edge && f64::from(inp.env_m[i]) > E_TOE_M && f64::from(field[i]) >= inp.sea && fade[i] > 0.0
+        })
+        .collect()
+}
+
+/// **D12, the fade** (Ruling LA (ac)): each cell's share of the erosion, `1 - smoothstep(0, FADE_KM, d)`, with `d` the
+/// distance in km from the cell's centre to the nearest drawn zone cell's centre: 1 on a zone cell, falling smoothly to
+/// 0 at [`FADE_KM`] past the zones' edge and 0 beyond (no zone drawn: 0 everywhere). [`dissect`] multiplies `K` and `D`
+/// by it at each cell, so the carving fades out rather than stopping at a line, and every implicit step still moves a
+/// cell toward its receiver: a fading coefficient dams no valley, where blending the carved and uncarved surfaces by
+/// the same weight would raise a valley floor toward the uncarved one as the weight falls and could close a hollow.
+///
+/// The distance is exact: [`nearest_free`] (the Euclidean feature transform) finds each cell's nearest zone cell. On a
+/// world map the zones are copied across the seam as far as the fade reaches ([`FADE_KM`] in cells, at most the map's
+/// width), so a zone by the seam fades into the other edge as anywhere else.
+///
+/// Must never give a zone cell less than 1, or a cell [`FADE_KM`] or more from every zone more than 0.
+fn fade(inp: &DissectInputs) -> Vec<f64> {
+    let (gw, gh, c) = (inp.gw, inp.gh, inp.cell_km);
+    let pad = if inp.world { ((FADE_KM / c).ceil() as usize).min(gw) } else { 0 };
+    let pw = gw + 2 * pad;
+    // Padded column `x` is the map's column `x - pad`, across the seam.
+    let zoned: Vec<bool> = (0..pw * gh).map(|j| inp.zone[(j / pw) * gw + (j % pw + gw - pad) % gw] != zone::NONE).collect();
+    let near = nearest_free(&zoned, pw, gh);
+    (0..gw * gh)
+        .into_par_iter()
+        .map(|i| {
+            let (x, y) = (i % gw + pad, i / gw);
+            let j = near[y * pw + x];
+            if j == NONE {
+                return 0.0;
+            }
+            let (dy, dx) = ((j as usize / pw) as f64 - y as f64, (j as usize % pw) as f64 - x as f64);
+            1.0 - smoothstep(0.0, FADE_KM, (dx * dx + dy * dy).sqrt() * c)
         })
         .collect()
 }
@@ -341,7 +390,8 @@ impl Net {
 /// Maurer, Qi and Raghavan's (2003) separable Voronoi pass, first down each column, then along each row, written as
 /// scipy's `_VoronoiFT` so equidistant free blocks resolve the same way (the one met first, lower row then lower column,
 /// in each pass). Integer arithmetic: every quantity is a product of block offsets, exact in `i64`. Run once: the ground
-/// does not change during the run.
+/// does not change during the run. [`fade`] (D12) reads it on the map's own cells, with the zones as the free set, for
+/// each cell's nearest zone cell (only the distance is read there, so its ties do not matter).
 ///
 /// Why not a Dijkstra carrying each block's source (this build's first form): it is not exact (44 blocks of 614 624
 /// took a farther block on 1 600 km 12345) and it resolved 366 ties beside the ground otherwise, which moved a river's
@@ -418,8 +468,9 @@ fn nearest_free(fb: &[bool], bw: usize, bh: usize) -> Vec<u32> {
     near
 }
 
-/// **CB-8's erosion over a causal belt's ground** (D1-D11; module note for the what, why and must-never). Moves only
-/// D1's ground; every other cell keeps its value bit for bit.
+/// **CB-8's erosion over a causal belt's ground** (D1-D12; module note for the what, why and must-never). Moves only
+/// D1's ground; every other cell keeps its value bit for bit. `K` and `D` are scaled per cell by D12's fade ([`fade`]),
+/// which is 1 on every zone cell, so a zone cell erodes exactly as D2-D9 state.
 ///
 /// # Panics
 /// If a per-cell input's length is not `gw * gh`, or the map holds more than `u32::MAX` cells.
@@ -427,13 +478,16 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
     let (gw, gh, c) = (inp.gw, inp.gh, inp.cell_km);
     let n = gw * gh;
     assert!(
-        field.len() == n && inp.env_m.len() == n && inp.rise.len() == n && u32::try_from(n).is_ok(),
-        "dissect: {gw} x {gh} map with fields of {}, {} and {} cells",
+        field.len() == n && inp.env_m.len() == n && inp.rise.len() == n && inp.zone.len() == n && u32::try_from(n).is_ok(),
+        "dissect: {gw} x {gh} map with fields of {}, {}, {} and {} cells",
         field.len(),
         inp.env_m.len(),
-        inp.rise.len()
+        inp.rise.len(),
+        inp.zone.len()
     );
-    let free = ground(field, inp);
+    // D12: each cell's share of the erosion; D1's ground is where it is over 0.
+    let w = fade(inp);
+    let free = ground(field, inp, &w);
     if !free.iter().any(|&f| f) {
         return;
     }
@@ -471,7 +525,8 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
                 }
             }
         }
-        // D2: one implicit stream-power step, downstream first.
+        // D2: one implicit stream-power step, downstream first, `K` scaled by D12's fade (1 on a zone cell: the product
+        // is exact, so a zone cell's step is the unfaded one bit for bit).
         for &i in &router.order {
             let (i, r) = (i as usize, router.rec[i as usize]);
             if r == NONE {
@@ -479,10 +534,10 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
             }
             let r = r as usize;
             let step = if i / gw == r / gw || i % gw == r % gw { c } else { c * DIAG };
-            let f = kdt * am[i] / step;
+            let f = kdt * w[i] * am[i] / step;
             h[i] = (h[i] + f * h[r]) / (1.0 + f);
         }
-        // D9: creep, Jacobi: every cell reads the heights before the sub-step.
+        // D9: creep, Jacobi: every cell reads the heights before the sub-step; `D` scaled by D12's fade as `K` is.
         for _ in 0..subs {
             let next: Vec<f64> = cells
                 .par_iter()
@@ -495,7 +550,7 @@ pub fn dissect(field: &mut [f32], inp: &DissectInputs) {
                     let north = (y > 0).then(|| i - gw);
                     let south = (y + 1 < gh).then(|| i + gw);
                     // The Python's order (north, south, west, east), so a sum rounds the same.
-                    h[i] + a_creep * (at(north) + at(south) + at(west) + at(east) - 4.0 * h[i])
+                    h[i] + a_creep * w[i] * (at(north) + at(south) + at(west) + at(east) - 4.0 * h[i])
                 })
                 .collect();
             for (&i, v) in cells.iter().zip(next) {

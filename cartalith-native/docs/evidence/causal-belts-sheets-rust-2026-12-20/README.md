@@ -19,7 +19,11 @@ build specification" (S1-S9, "Where it goes", the bars, "Outside the belts", "De
   - **CB-R4** is +1 on 1 600 km 31337: a lake basin of 257 km² on zone-NONE ground is split in two by a sheet. The
     basins' area falls.
 
-  Both are in section 4.
+  Both are in section 4. **The owner restated both bars the same day** (Ruling LA (t), (u), (ad)): read under them, every
+  world but 12345 passes, and 12345 is judged by eye on the frames (section 4, first part).
+- **Three guards added after the verifier** (2026-12-20, section 6): S8's reach of 1.3 half-widths, S9's higher-wins
+  join of folds and sheets, and S1's wrap on a world map. Each was invisible to the tests before; each mutant is now red
+  alone.
 - **Nothing changes with the switch off.**
   - The 18 `coast_detail` digests are identical to the base commit's and to CB-6's committed file.
   - The folds-only `c0` arm's 105 dumps at 3 200 km are byte-identical to the base build's.
@@ -140,6 +144,34 @@ CB-C3 are 0 on every row.
 
 ## 4. What the bars found
 
+**The owner's rulings on the two bars (2026-12-20), and the readings under them.** The verifier re-read both bars as
+restated, on its own dumps of this build (`tools/tu.py`, the verifier's, copied; `results/tu_2026-12-20.jsonl`):
+
+- **Ruling LA (t): the forelimb bar is read only on sheets over 50 m.** Sheets that low are invisible on the map. On cells
+  where `sheet_m` is over 50 m, every world with such sheets reads 1.348-1.524 against the bar's 1.25, except 3 200 km
+  12345:
+  - 3 200 km: 31337 1.361, 483920 1.348, 71077345 1.353, and 12345 1.089 (1.024-1.114 however the cells are chosen: by
+    sheet body, or off the clip);
+  - 1 600 km: 31337 1.352, 483920 1.416, 71077345 1.486; 12345 has no sheet over 50 m;
+  - 800 km: 31337 1.447, 483920 1.468, 71077345 1.524; 12345 has no sheet ground;
+  - 4242 has no sheet ground at any of the three sizes.
+
+  So 12345's low reading is not the low sheets alone. The verifier read every height slice there at 1.13-1.29, and the
+  prototype reads 1.108.
+- **Ruling LA (u): CB-R4 counts closed-basin area on sheet ground, which must not grow** (sheets on minus off), not the
+  basin count. A sheet that splits a basin passes, and a new hollow fails. Areas of the basins over 25 km² touching sheet
+  ground, on against off:
+  - 1 600 km 31337: 413.2 against 440.7 km² (the split below), passes;
+  - 3 200 km 12345: 11 567 against 11 826 km², passes;
+  - 1 600 km 12345: 7 754 against 7 684 km², **+70 km²**: two zone-NONE basins at rows 748-809, columns 1 195-1 251 merge;
+  - 1 600 and 800 km 71077345: unchanged (5 840 and 8 138 km²);
+  - every other world: no basin touches sheet ground.
+- **Ruling LA (ad): seed 12345 is judged by eye for the sheets.** Its forelimb under (t) and its basin area under (u) are
+  read on the frames: the sheets there stand on flat zone-NONE ground and beside enclosed seas. Both bars bind on the
+  other worlds, and every other world passes them.
+
+The first readings, before the rulings:
+
 - **Forelimb on 12345: the design's own reading.**
   - The prototype reads 0.98 and 1.126 on the same dumps, so the Rust carries the design faithfully. The bar's prototype
     figures (1.41-1.55) came from worlds where the sheet ground is forearc on a steady fall.
@@ -148,13 +180,15 @@ CB-C3 are 0 on every row.
   - Split by ground on 3 200 km 12345: 1.18 where `E` >= 100 m and 1.32 where `E` < 100 m. The mixture reads 0.951,
     because the two halves differ in scale. Cells where the smoothed `E` falls at 2 m/km or less read 0.913.
   - This is the bar's to decide, not a fault in the port. It could be read only where `E` falls by more than a stated
-    slope, or 12345 could be judged on the frames under Ruling KR (b). It is not changed here.
+    slope, or 12345 could be judged on the frames under Ruling KR (b). The owner decided it: Ruling LA (t) and (ad),
+    above.
 - **CB-R4 on 1 600 km 31337: +1, a split, not a new hollow.**
   - The sheets-off arm has two lake basins touching sheet ground, both on zone-NONE ground at the map's north edge:
     184 and 257 km². These are not belt-owned, so step 7's fill leaves them as lakes.
   - With the sheets on, a sheet crosses the 257 km² basin and splits it into 173 and 76 km². The count goes from 2 to 3.
     The total area goes from 441 to 413 km².
-  - The bar as written counts basins, so it is not met. Area or depth would not see this case.
+  - The bar as written counts basins, so it is not met. Area or depth would not see this case. Ruling LA (u) now counts
+    area, and the case passes (above).
 - **The 800 km 31337 ground figure.** The specification's 73 800 cells were read on an older stage-3 dump. The prototype
   on today's dump reads 88 611 and the Rust 88 607. The 3 200 km and 1 600 km figures still match the specification's to
   0.12 %.
@@ -217,6 +251,28 @@ New tests in `belt::structure::flank::tests`:
 - `a_margin_piece_reads_its_arc_and_normal`.
 
 Together with CB-6's 26: 33 tests in `structure` pass, and the crate's lib has 417 passed and 0 failed.
+
+**Three guards, added 2026-12-20 after the verifier** (`C:/cw/vsh_s/`; it found the three mutants below green against
+every test). Each is in `belt::structure::tests`, and each mutant was run alone (`cb8-rust` README section 12, its
+mutant table):
+
+- `a_sheets_lens_is_drawn_out_to_its_edge` guards S8's reach. A sheet's lens runs 1.3 half-widths behind its axis, so the
+  stamping window must reach that far. It reads the flank of `a_sheets_forelimb_is_the_steeper` on cells four times
+  narrower (`fine_flank(4)`, an 800 km map's). At a 3 200 km map's cells the window's one spare cell already covers the
+  missing 0.3 half-width, so the fault cannot be seen there. No backlimb cell beside a cell no lens reaches may stand over
+  3 % of the tallest sheet. The 3 % is a judgement: the last cell inside a lens of 10 cells' half-width stands at most
+  1.5 % of its crest. Correct: 3.16 m of 551 m. Mutant `reach1` (the reach as 1): 38.05 m, red.
+- `where_a_fold_and_a_sheet_overlap_the_higher_stands` guards S9's join. It reads the bare flank of
+  `the_sheet_ground_is_the_outer_half_of_a_wide_bare_flank`, where the folds' lenses reach over the sheets' first rows.
+  On the 19 cells under both, the surface stands exactly the higher of the two over the folds-off surface, and never
+  under it. Mutant `join_sum` (the sum): red.
+- `a_world_maps_flank_reads_its_margin_across_the_seam` guards S1's world wrap. A 192 x 96 world map carries a slanted
+  margin, so that a cell's nearest margin cell differs across the seam. The flank moved 120 columns east keeps its sheet
+  ground cell for cell (1 859 cells, all across the seam once moved). Mutant `world_wrap` (the images across the seam
+  dropped): red.
+
+With them, `cargo test -p cartalith-terrain --lib belt::structure` lists 34 tests on this tree (31 in `tests`, 3 in
+`flank::tests`), all passing.
 
 `tools/unit_mutants.py` killed 21 of 21 named mutants, each applied alone on a fresh build (`results/unit_mutants.txt`):
 

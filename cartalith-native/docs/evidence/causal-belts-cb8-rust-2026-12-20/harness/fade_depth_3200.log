@@ -1,0 +1,32 @@
+old: MRB region3200 s12345 c0: CB-8 erosion 1465 ms, 136008 cells moved
+old: MRB region3200 s12345 c0: CB-8 depth at half the cell: median cut 395.8 m own, 370.7 m half, ratio 0.936 (135093 cells)
+old: MRB region3200 s12345 c0+nf: CB-8 erosion 1810 ms, 135990 cells moved
+old: MRB region3200 s12345 c0+nf: CB-8 depth at half the cell: median cut 381.9 m own, 345.3 m half, ratio 0.904 (135068 cells)
+old: MRB region3200 s31337 c0: CB-8 erosion 2849 ms, 212429 cells moved
+old: MRB region3200 s31337 c0: CB-8 depth at half the cell: median cut 227.4 m own, 209.8 m half, ratio 0.923 (210052 cells)
+old: MRB region3200 s31337 c0+nf: CB-8 erosion 5053 ms, 212392 cells moved
+old: MRB region3200 s31337 c0+nf: CB-8 depth at half the cell: median cut 196.3 m own, 176.7 m half, ratio 0.900 (209972 cells)
+old: MRB region3200 s4242 c0: CB-8 erosion 2306 ms, 225194 cells moved
+old: MRB region3200 s4242 c0: CB-8 depth at half the cell: median cut 349.2 m own, 332.2 m half, ratio 0.951 (224021 cells)
+old: MRB region3200 s4242 c0+nf: CB-8 erosion 2247 ms, 225192 cells moved
+old: MRB region3200 s4242 c0+nf: CB-8 depth at half the cell: median cut 338.7 m own, 313.0 m half, ratio 0.924 (224020 cells)
+old: MRB region3200 s71077345 c0: CB-8 erosion 3945 ms, 357205 cells moved
+old: MRB region3200 s71077345 c0: CB-8 depth at half the cell: median cut 253.1 m own, 233.4 m half, ratio 0.922 (355505 cells)
+old: MRB region3200 s71077345 c0+nf: CB-8 erosion 4450 ms, 357200 cells moved
+old: MRB region3200 s71077345 c0+nf: CB-8 depth at half the cell: median cut 211.0 m own, 187.8 m half, ratio 0.890 (355456 cells)
+new: MRB region3200 s12345 c0: CB-8 erosion 11058 ms, 115257 cells moved
+new: MRB region3200 s12345 c0: CB-8 depth at half the cell: median cut 460.9 m own, 431.0 m half, ratio 0.935 (114468 cells)
+new: MRB region3200 s12345 c0+nf: CB-8 erosion 1257 ms, 115240 cells moved
+new: MRB region3200 s12345 c0+nf: CB-8 depth at half the cell: median cut 451.0 m own, 407.9 m half, ratio 0.904 (114447 cells)
+new: MRB region3200 s31337 c0: CB-8 erosion 2689 ms, 195541 cells moved
+new: MRB region3200 s31337 c0: CB-8 depth at half the cell: median cut 249.8 m own, 230.1 m half, ratio 0.921 (193593 cells)
+new: MRB region3200 s31337 c0+nf: CB-8 erosion 2693 ms, 195505 cells moved
+new: MRB region3200 s31337 c0+nf: CB-8 depth at half the cell: median cut 214.1 m own, 191.9 m half, ratio 0.896 (193512 cells)
+new: MRB region3200 s4242 c0: CB-8 erosion 2972 ms, 211403 cells moved
+new: MRB region3200 s4242 c0: CB-8 depth at half the cell: median cut 366.5 m own, 348.7 m half, ratio 0.951 (210569 cells)
+new: MRB region3200 s4242 c0+nf: CB-8 erosion 2633 ms, 211401 cells moved
+new: MRB region3200 s4242 c0+nf: CB-8 depth at half the cell: median cut 355.7 m own, 329.2 m half, ratio 0.925 (210568 cells)
+new: MRB region3200 s71077345 c0: CB-8 erosion 7178 ms, 351854 cells moved
+new: MRB region3200 s71077345 c0: CB-8 depth at half the cell: median cut 257.7 m own, 237.8 m half, ratio 0.923 (350259 cells)
+new: MRB region3200 s71077345 c0+nf: CB-8 erosion 7131 ms, 351848 cells moved
+new: MRB region3200 s71077345 c0+nf: CB-8 depth at half the cell: median cut 215.2 m own, 191.6 m half, ratio 0.891 (350209 cells)

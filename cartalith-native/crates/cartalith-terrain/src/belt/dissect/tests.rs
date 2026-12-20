@@ -24,8 +24,16 @@ fn python_flank() -> (Vec<f32>, Vec<f32>) {
     (s, r)
 }
 
+/// [`dissect`] with sea 0 and floor 10 m, every cell in a drawn zone (D12's fade 1 everywhere: the erosion as the
+/// Python ran it, which had no fade).
 fn run(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: &[f32], rise: &[f32]) {
-    dissect(field, &DissectInputs { gw, gh, world, cell_km, env_m: env, rise, sea: 0.0, floor: 10.0 });
+    run_zoned(field, gw, gh, world, cell_km, env, rise, &vec![zone::FOLD_BELT; field.len()]);
+}
+
+/// [`dissect`] with sea 0 and floor 10 m over the drawn zones `zone`.
+#[allow(clippy::too_many_arguments)]
+fn run_zoned(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: &[f32], rise: &[f32], zone: &[u8]) {
+    dissect(field, &DissectInputs { gw, gh, world, cell_km, env_m: env, zone, rise, sea: 0.0, floor: 10.0 });
 }
 
 /// Protects: the erosion as built is the design the owner chose (Ruling LA (l): `grow+K=2+D=0.5+keep=1` with
@@ -351,6 +359,87 @@ fn the_rise_stands_on_the_joins_ground() {
     // Cell 3: ground 0.2 under c0, so the join's ground is c0 + 0.25 (0.2 - c0).
     assert!(close(r[3], 0.9 - (c0 + 0.25 * (0.2 - c0))), "the coast floor: {}", r[3]);
     assert!(close(r[4], 0.3) && close(r[5], 0.0), "bare 0.8 on 0.5 rises 0.3; bare 0.4 on 0.5 rises nothing: {r:?}");
+}
+
+/// [`fade`] on a `gw` x `gh` map of 1.5625 km cells drawn in `zone` (the other inputs are not read).
+fn fade_of(zone: &[u8], gw: usize, gh: usize, world: bool) -> Vec<f64> {
+    let blank = vec![0f32; gw * gh];
+    fade(&DissectInputs { gw, gh, world, cell_km: 1.5625, env_m: &blank, zone, rise: &blank, sea: 0.0, floor: 0.0 })
+}
+
+/// Protects: D12's fade (Ruling LA (ac)) as the specification states it, `1 - smoothstep(0, FADE_KM, d)` with `d` the
+/// Euclidean distance in km from a cell's centre to the nearest zone cell's centre, `FADE_KM` 20. The numbers are worked
+/// by hand from that formula at 1.5625 km cells, not read from the code: 1 on the zone; 0.982 643 127 one cell out
+/// (1.5625 km); 0.546 813 965 six cells (9.375 km); 0.011 230 469 twelve (18.75 km); 0 thirteen (20.3125 km); 0.661 445
+/// 618 at an offset of (3, 4) cells (7.8125 km: Euclidean, not the larger offset); 0 everywhere with no zone. On a world
+/// map a zone on the first four columns fades into the last ones across the seam: 0.982 643 127 one cell west of column
+/// 0, 0.768 066 406 four cells (6.25 km). MUTATIONS: `FADE_KM` 20.0 to 10.0; the smoothstep as a straight fall
+/// (`1.0 - smoothstep(0.0, FADE_KM, ..)` as `(1.0 - .. / FADE_KM).max(0.0)`); the seam's padding dropped (`pad` 0 on a
+/// world map).
+#[test]
+fn the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km() {
+    let near = |a: f64, b: f64| (a - b).abs() < 1e-8;
+    let (gw, gh) = (48usize, 8usize);
+    let west: Vec<u8> = (0..gw * gh).map(|i| if i % gw < 16 { zone::FOLD_BELT } else { zone::NONE }).collect();
+    let w = fade_of(&west, gw, gh, false);
+    let row = |x: usize| w[4 * gw + x];
+    assert!((0..16).all(|x| row(x) == 1.0), "a zone cell's share is 1");
+    for (x, want) in [(16, 0.982_643_127_441_406_2), (21, 0.546_813_964_843_75), (27, 0.011_230_468_75), (28, 0.0), (47, 0.0)] {
+        assert!(near(row(x), want), "column {x}: {} against {want}", row(x));
+    }
+    let mut one = vec![zone::NONE; 16 * 16];
+    one[16 + 1] = zone::CORE;
+    let w = fade_of(&one, 16, 16, false);
+    assert!(near(w[4 * 16 + 5], 0.661_445_617_675_781_2), "a (3, 4) offset reads {}", w[4 * 16 + 5]);
+    assert!(fade_of(&vec![zone::NONE; 16 * 16], 16, 16, false).iter().all(|&v| v == 0.0), "no zone, no share");
+
+    let (gw, gh) = (64usize, 8usize);
+    let first: Vec<u8> = (0..gw * gh).map(|i| if i % gw < 4 { zone::FOREARC } else { zone::NONE }).collect();
+    let w = fade_of(&first, gw, gh, true);
+    assert!(near(w[2 * gw + 63], 0.982_643_127_441_406_2) && near(w[2 * gw + 60], 0.768_066_406_25), "across the seam: {} and {}", w[2 * gw + 63], w[2 * gw + 60]);
+    assert!(near(w[2 * gw + 4], 0.982_643_127_441_406_2), "and on its own side");
+}
+
+/// Protects: D1 and D12 in [`dissect`] (Ruling LA (ac)), on the Python's flank with no rise (every cut is the erosion's
+/// own) and a zone on its west third (columns 0-15). Every cell 20 km or more from the zone (column 28 on) keeps its value
+/// bit for bit, though `E` stands over the toe there; the zone is cut by tens of metres; and in the fade `K` and `D` are
+/// scaled by the cell's share, so column 27 (a share of 0.011, beside the flank's trough at column 24, where the area is
+/// largest) moves by under 5 % of the zone's median cut (a judgement: about four times its share, as it drains toward
+/// cells the zone's cut lowered; measured 2026-12-20: 2.3 m against a median of 159 m). And a cell 20 km or more from
+/// every zone is fixed whatever its envelope, so it drains nothing into the run: with the zone on the flank's lower rows
+/// (24-31) and the rise on, the upland 20 km or more above it (rows 1-11) drains toward the zone, and the run is the same
+/// bit for bit when `E` there is dropped under the toe. MUTATIONS: the fade dropped from D1's ground (`&& fade[i] > 0.0`
+/// removed: the upland's area reaches the zone; with no rise and no share, the far cells themselves stay put); `K`
+/// unscaled (`kdt * w[i] * am[i]` as `kdt * am[i]`: 188 m); `D` unscaled (`a_creep * w[i] *` as `a_creep *`: 16 m).
+#[test]
+fn it_carves_only_inside_the_zones_and_fades_out_beyond() {
+    let (s, _) = python_flank();
+    let (gw, gh) = (48usize, 32usize);
+    let (rise, env) = (vec![0f32; s.len()], vec![1000f32; s.len()]);
+    let west: Vec<u8> = (0..gw * gh).map(|i| if i % gw < 16 { zone::FOLD_BELT } else { zone::NONE }).collect();
+    let mut f = s.clone();
+    run_zoned(&mut f, gw, gh, false, 1.5625, &env, &rise, &west);
+    for i in (0..s.len()).filter(|&i| i % gw >= 28) {
+        assert!(f[i].to_bits() == s[i].to_bits(), "({}, {}) is 20 km or more from the zone and moved: {} to {}", i / gw, i % gw, s[i], f[i]);
+    }
+    let cut = |x: usize, y: usize| f64::from(s[y * gw + x]) - f64::from(f[y * gw + x]);
+    let mut zone_cut: Vec<f64> = (1..gh - 1).flat_map(|y| (1..16).map(move |x| (x, y))).map(|(x, y)| cut(x, y)).collect();
+    zone_cut.sort_by(f64::total_cmp);
+    let median = zone_cut[zone_cut.len() / 2];
+    let edge = (1..gh - 1).map(|y| cut(27, y).abs()).fold(0.0, f64::max);
+    println!("CB-8 fade: the zone cut by a median of {median:.1} m; column 27 (share 0.011) moves by at most {edge:.4} m");
+    assert!(median > 20.0, "the zone is eroded: median cut {median:.1} m");
+    assert!(edge < 0.05 * median, "column 27 carries 0.011 of the erosion and moved by {edge:.3} m (zone median {median:.1} m)");
+
+    let (s, r) = python_flank();
+    let south: Vec<u8> = (0..gw * gh).map(|i| if i / gw >= 24 { zone::FOLD_BELT } else { zone::NONE }).collect();
+    let low: Vec<f32> = (0..gw * gh).map(|i| if i / gw <= 11 { 5.0 } else { 1000.0 }).collect();
+    let (mut a, mut b) = (s.clone(), s.clone());
+    run_zoned(&mut a, gw, gh, false, 1.5625, &env, &r, &south);
+    run_zoned(&mut b, gw, gh, false, 1.5625, &low, &r, &south);
+    assert!(a.iter().zip(&s).any(|(x, y)| x != y), "the zone erodes");
+    let differ = a.iter().zip(&b).filter(|(x, y)| x.to_bits() != y.to_bits()).count();
+    assert_eq!(differ, 0, "the far upland's envelope reached the run: {differ} cells differ");
 }
 
 /// Protects: the must-never "read anything but its inputs": the same inputs erode to the same bits on one thread and on

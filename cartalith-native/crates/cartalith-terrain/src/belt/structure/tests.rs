@@ -814,3 +814,125 @@ fn a_sheet_is_a_fold_scaled_twice_in_plan() {
     assert!(first[0] >= 12.0 - 1e-9 && first[first.len() - 1] <= 400.0 + 1e-9);
     assert!(own.iter().zip(&sheets).any(|(a, b)| a.x != b.x), "the sheets draw with their own salt");
 }
+
+/// [`flank_map`]'s far side on cells `k` times narrower (an 800 km map's at `k` 4), 150 km along the margin: the margin
+/// on row `3 k`, `E` rising to 2 000 m at row `16 k` and falling to 0 over `96 k` rows, the toe band at 5 m over `4 k`
+/// more; all forearc and land. Sheets there are many cells wide, as on the 800 and 1 600 km maps.
+fn fine_flank(k: usize) -> Map {
+    let (gw, gh) = (96 * k, 140 * k);
+    let kf = k as f64;
+    let mut m = Map::new(gw, gh, CELL / kf, |_, y| {
+        let yf = y as f64 / kf;
+        let e = if yf <= 3.0 {
+            0.0
+        } else if yf <= 16.0 {
+            2000.0 * (yf - 3.0) / 13.0
+        } else {
+            (2000.0 * (1.0 - (yf - 16.0) / 96.0)).max(0.0)
+        };
+        let e = if e <= 0.0 && yf > 16.0 && yf < 16.0 + 96.0 + 4.0 { 5.0 } else { e };
+        (50.0 + e, e as f32, zone::FOREARC)
+    });
+    for x in 0..gw {
+        m.btype[3 * k * gw + x] = crate::btype::COLLISION;
+    }
+    m
+}
+
+/// Protects: S8's reach (study section 11.10, S8: "reach 1.3 half-widths"): a sheet's lens runs `2 (1 - FORELIMB_SHARE)`
+/// = 1.3 of its half-width behind its axis, so the stamping window must reach that far or the backlimb ends in a step.
+/// A cos² lens falls to nothing at its own edge, so on the sheet ground (S9's clip not read) no backlimb cell beside a
+/// cell no lens reaches stands over 3 % of the tallest sheet (a judgement: the last cell inside a lens of 10 cells'
+/// half-width stands at most sin²(π/2 · 1/13) = 1.5 % of its crest). Read at an 800 km map's cells, where a sheet's
+/// half-width is many cells: at a 3 200 km map's the window's one spare cell covers the 0.3 half-width beyond it (a lens
+/// of under 3.3 cells), so the reach cannot be seen there. The fall is along +y, so a backlimb rises toward +y.
+/// MUTATIONS: the reach as 1 (`let reach = if pass.front.is_some() { kf.max(kb) } else { 1.0 };` as `let reach =
+/// 1.0;`).
+#[test]
+fn a_sheets_lens_is_drawn_out_to_its_edge() {
+    let m = fine_flank(4);
+    let on = build_structure(&sheet_inputs(&m, true));
+    let (gw, gh) = (m.gw, m.gh);
+    let g = &on.sheet_ground;
+    let top = on.sheet_m.iter().fold(0f32, |a, &b| a.max(b));
+    let mut step = 0f32;
+    for y in 1..gh - 1 {
+        for x in 0..gw {
+            let i = y * gw + x;
+            let v = on.sheet_m[i];
+            if g[i] && g[i - gw] && v > 0.0 && on.sheet_m[i - gw] == 0.0 && on.sheet_m[i + gw] >= v {
+                step = step.max(v);
+            }
+        }
+    }
+    println!("S8: the tallest sheet {top:.1} m; the highest backlimb cell beside a cell no lens reaches {step:.2} m");
+    assert!(top > 100.0, "sheets stand: {top} m");
+    assert!(step < 0.03 * top, "a backlimb is cut off at {step:.2} m (the tallest sheet {top:.1} m)");
+}
+
+/// Protects: S9's join (study section 11.10, S9; step 7: "the higher of the two stands first"): where a fold and a sheet
+/// overlap, stage 5 stands the higher of the two over stage 3's filled surface, not their sum. On the bare flank of
+/// [`the_sheet_ground_is_the_outer_half_of_a_wide_bare_flank`] (a fold belt on the far side's rows 21-66, sheet ground
+/// from row 67), the folds' lenses reach over the sheets' first rows: over that overlap at least one cell stands exactly
+/// the higher ridge over the folds-off surface (step 7's fill may raise others; measured 2026-12-20: 19 of 19 exact),
+/// and none under it. MUTATIONS: the sum
+/// (`fold_m[i].max(sheet_m[i])` as `fold_m[i] + sheet_m[i]`).
+#[test]
+fn where_a_fold_and_a_sheet_overlap_the_higher_stands() {
+    let m = flank_map(96.0, |_, y| if (21..=66).contains(&y) { zone::FOLD_BELT } else { zone::FOREARC });
+    let off = build_structure(&m.inputs(false));
+    let on = build_structure(&sheet_inputs(&m, true));
+    let both: Vec<usize> = (0..m.gw * m.gh).filter(|&i| on.fold_m[i] > 1.0 && on.sheet_m[i] > 1.0).collect();
+    let rise = |i: usize| m.m(on.field[i]) - m.m(off.field[i]);
+    let high = |i: usize| f64::from(on.fold_m[i].max(on.sheet_m[i]));
+    let exact = both.iter().filter(|&&i| (rise(i) - high(i)).abs() < 0.01).count();
+    let under = both.iter().filter(|&&i| rise(i) < high(i) - 0.01).count();
+    println!("S9: {} cells under both a fold and a sheet, {exact} of them stand exactly the higher, {under} under it", both.len());
+    assert!(!both.is_empty(), "the folds reach over the sheets' ground");
+    assert!(exact > 0, "no overlap cell stands the higher of the two ({} cells)", both.len());
+    assert_eq!(under, 0, "a ridge stands under the higher of the two");
+}
+
+/// A world map (`world` true, 192 x 96 cells of a 3 200 km map) whose collision margin runs slanted, from column
+/// `shift + 4` on row 0 to `shift + 51` on the last row (half a column a row), never across the seam, with
+/// [`flank_map`]'s profile laid along +x from it: `E` rising over 13 columns to 2 000 m, falling to 0 over 96 and a toe
+/// band at 5 m over 4 more, wrapping across the seam where `shift` puts it there; all forearc and land.
+fn world_flank(shift: usize) -> Map {
+    let (gw, gh) = (192usize, 96usize);
+    let margin = |y: usize| shift + 4 + y / 2;
+    let mut m = Map::new(gw, gh, CELL, |x, y| {
+        let u = ((x + gw - margin(y)) % gw) as f64;
+        let e = if u <= 13.0 { 2000.0 * u / 13.0 } else { (2000.0 * (1.0 - (u - 13.0) / 96.0)).max(0.0) };
+        let e = if e <= 0.0 && u > 13.0 && u < 13.0 + 96.0 + 4.0 { 5.0 } else { e };
+        (50.0 + e, e as f32, zone::FOREARC)
+    });
+    for y in 0..gh {
+        m.btype[y * gw + margin(y)] = crate::btype::COLLISION;
+    }
+    m
+}
+
+/// Protects: S1's world wrap (study section 11.10, S1: "KD tree in cells, east-west wrap on a world"): on a world map a
+/// belt cell takes its nearest margin cell across the seam where that is nearer. [`world_flank`]'s flank placed clear of
+/// the seam (`shift` 0) and moved 120 columns east, so the far side runs across the seam: the sheet ground moves with it,
+/// cell for cell, and lies across the seam (measured 2026-12-20: 1 859 cells, all of them). With no wrap a cell across
+/// the seam reads a different, farther margin cell (the margin is slanted, so no straight-ahead cell stands in for it),
+/// and the moved ground differs. MUTATIONS: the margin's images across the seam dropped (`let images = if inp.world { &images[..] } else { &images[1..2] };` as
+/// `let images = &images[1..2];`).
+#[test]
+fn a_world_maps_flank_reads_its_margin_across_the_seam() {
+    let gw = 192usize;
+    let ground = |shift: usize| {
+        let m = world_flank(shift);
+        let sea = vec![false; m.gw * m.gh];
+        flank::sheet_ground(&StructureInputs { world: true, ..m.inputs(true) }, &sea)
+    };
+    let (home, moved) = (ground(0), ground(120));
+    let count = home.iter().filter(|&&b| b).count();
+    let across = (0..moved.len()).filter(|&i| moved[i] && i % gw < 100).count();
+    println!("S1 on a world map: {count} cells of sheet ground, {across} of them across the seam once moved");
+    assert!(count > 1000 && across > 0, "sheet ground {count} cells, {across} across the seam");
+    let rolled: Vec<bool> = (0..moved.len()).map(|i| home[(i / gw) * gw + (i % gw + gw - 120) % gw]).collect();
+    let differ = (0..moved.len()).filter(|&i| moved[i] != rolled[i]).count();
+    assert_eq!(differ, 0, "the moved flank's ground is not the home flank's moved: {differ} cells differ");
+}

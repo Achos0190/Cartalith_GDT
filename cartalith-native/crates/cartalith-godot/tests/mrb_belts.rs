@@ -591,7 +591,7 @@ fn measure_multi_ridge_belts() {
                                 // the median ratio printed and the averaged cut taken off stage 5 as `<stem>.s7h.f32`.
                                 if !rise.is_empty() {
                                     let sea0 = cartalith_terrain::apply_world_structure_sea_level(&structure.field, p.world_structure.continentality);
-                                    let (s7, ms) = cb8_run(&p, sea0, &structure.field, &env, &rise, sf.cell_km, gw, gh);
+                                    let (s7, ms) = cb8_run(&p, sea0, &structure.field, &env, &rise, &z, sf.cell_km, gw, gh);
                                     std::fs::write(dir.join(format!("{stem}.s7.f32")), f32s(&to_m(&s7))).expect("dump S7");
                                     // The rise in the dumps' metres (`<stem>.rise.f32`), and the relief stage's own sea
                                     // and metres per unit (`<stem>.cb8.json`: `sea0`, `mpu0`), so the Python erodes the same
@@ -604,7 +604,9 @@ fn measure_multi_ridge_belts() {
                                     println!("MRB {tag} s{seed} {arm}: CB-8 erosion {ms:.0} ms, {moved} cells moved");
                                     if std::env::var("MRB_TWOX").is_ok() {
                                         let up = |a: &[f32]| upsample2(a, gw, gh);
-                                        let (fine, _) = cb8_run(&p, sea0, &up(&structure.field), &up(&env), &up(&rise), sf.cell_km / 2.0, 2 * gw, 2 * gh);
+                                        // The zones on the finer cells: each fine cell takes its map cell's zone (nearest).
+                                        let z2: Vec<u8> = (0..4 * gw * gh).map(|j| z[(j / (2 * gw) / 2) * gw + (j % (2 * gw)) / 2]).collect();
+                                        let (fine, _) = cb8_run(&p, sea0, &up(&structure.field), &up(&env), &up(&rise), &z2, sf.cell_km / 2.0, 2 * gw, 2 * gh);
                                         let fine_in = up(&structure.field);
                                         let mut half = structure.field.clone();
                                         let (mut own, mut halved) = (Vec::new(), Vec::new());
@@ -849,15 +851,16 @@ fn kf_reading(p: &WorldParams, ws: &cartalith_engine::WorldState) -> Option<(car
 /// Where a world's cells lie on the planet (LB-1): a window's frame from `window_plates` (the planet layout it is cut
 /// from), a world map's the planet itself.
 /// CB-8's erosion (`belt::dissect`) on `field` as generation calls it (`sea` the relief stage's, the archetype's solve on
-/// stage 5, and `OrogenTuning::floor_m` over it), returning the eroded field and its wall time in ms. Measurement only.
+/// stage 5, and `OrogenTuning::floor_m` over it; `zone` the drawn zones D12's fade reads), returning the eroded field and
+/// its wall time in ms. Measurement only.
 #[allow(clippy::too_many_arguments)]
-fn cb8_run(p: &WorldParams, sea: f64, field: &[f32], env: &[f32], rise: &[f32], cell_km: f64, gw: usize, gh: usize) -> (Vec<f32>, f64) {
+fn cb8_run(p: &WorldParams, sea: f64, field: &[f32], env: &[f32], rise: &[f32], zone: &[u8], cell_km: f64, gw: usize, gh: usize) -> (Vec<f32>, f64) {
     let floor = sea + cartalith_terrain::geology::m_to_norm(cartalith_terrain::orogen::OrogenTuning::default().floor_m, sea, p.peak_m);
     let mut out = field.to_vec();
     let t = Instant::now();
     cartalith_terrain::belt::dissect::dissect(
         &mut out,
-        &cartalith_terrain::belt::dissect::DissectInputs { gw, gh, world: p.world, cell_km, env_m: env, rise, sea, floor },
+        &cartalith_terrain::belt::dissect::DissectInputs { gw, gh, world: p.world, cell_km, env_m: env, zone, rise, sea, floor },
     );
     (out, t.elapsed().as_secs_f64() * 1e3)
 }

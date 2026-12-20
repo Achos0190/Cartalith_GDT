@@ -1737,8 +1737,8 @@ held-out 71077345 and 483920, each bar with a named literal mutant:
 | No sheet on fold ground | 0 sheet cells in `FOLDED` or `SHEETS`, on a folded flank, at `E` of 10 m or lower, or on the sea | 0 | the ridge-zone exclusion dropped |
 | CB-F1 | 0 sheet or fold cells where `E` is 0 | 0 | the 0.8 E cap removed from the sheet height and S9's clip dropped together. The `E > 10 m` test cannot reach `E = 0` (0 cells on three worlds): its mutant belongs to "No sheet on fold ground" (E ≤ 10 clause: 25–338 cells) |
 | CB-C2(b) | sheet and fold height at most 0.8 `E` on every cell | 0 cells over | 0.8 to 1.2 |
-| CB-R4 | closed basins over 25 km2 touching sheet ground, sheets on minus sheets off, at most 0; the belt-zone count stays at most 30 | 0 on 3 200 km 31337, 483920, 71077345; 34 vs 36 on 12345; belt-zone count 1–4 | the sheets joined after step 7's fill (27 / 93 / 67). The belt-zone reader cannot see the sheets (zones 2, 9, 4, 6, 5, 3 only) |
-| Forelimb | on the sheet field (`sheet_m` before the fill), cells over 1 m with a fall: the mean of −∂h/∂u where it is negative over the mean of ∂h/∂u where it is positive, `u` as in S8, at least 1.25 per world (judgement between the prototype's 1.41–1.55 and the symmetric mutant's 0.91–0.97, review 2026-12-20) | 1.41–1.55 | `FORELIMB_SHARE` 0.35 to 0.5 |
+| CB-R4 | **as restated by Ruling LA (u), 2026-12-20:** the area of the closed basins over 25 km2 touching sheet ground, sheets on minus sheets off, at most 0 (a sheet that splits a basin passes; a new hollow fails); 12345 judged by eye (Ruling LA (ad)). As first written: their count at most 0; the belt-zone count stays at most 30 | 0 on 3 200 km 31337, 483920, 71077345; 34 vs 36 on 12345; belt-zone count 1–4 | the sheets joined after step 7's fill (27 / 93 / 67). The belt-zone reader cannot see the sheets (zones 2, 9, 4, 6, 5, 3 only) |
+| Forelimb | **as restated by Ruling LA (t), 2026-12-20: on cells where `sheet_m` is over 50 m** (lower sheets are invisible on the map); 12345 judged by eye (Ruling LA (ad)). As first written: on the sheet field (`sheet_m` before the fill), cells over 1 m with a fall: the mean of −∂h/∂u where it is negative over the mean of ∂h/∂u where it is positive, `u` as in S8, at least 1.25 per world (judgement between the prototype's 1.41–1.55 and the symmetric mutant's 0.91–0.97, review 2026-12-20) | 1.41–1.55 | `FORELIMB_SHARE` 0.35 to 0.5 |
 | Sheet ground | where W0 decides it: 800 km 12345 `1+` (median half-width 91 km) has sheet ground at W0 90 and none at 110 | `results/grounds.jsonl` of the sheets round | W0 110 to 90 |
 | The sheets exist | sheet-ground cells within 1 % of the prototype (3 200 km 31337, 44 603; 800 km 31337, 73 800; 1 600 km 483920, 109 390); sheets placed within 25 % (62 / 9 / 41–44); placed length median and 90th percentile pooled within 25 % of the prototype's (per world 36.5–53.5 and 85–164 km); CB-F2 on sheet crests at least 95 % within 35° | the prototype's counts as listed | `SHEET_K` 2 to 1; the length scaling dropped |
 | Low ground | sheet cells over 20 m where `E` < 100 m: report per world (prototype: 3 200 km 12345, 786; 31337, 16 at 3 200 km and 0 at 800 km), judged on the frames under KR (b) | as listed | S3's `E > 10 m` test dropped |
@@ -1746,12 +1746,15 @@ held-out 71077345 and 483920, each bar with a named literal mutant:
 | Clip edges | report the land-edge pairs where a sheet stands over 100 m (prototype 406–531 per world, p99 287–750 m) and frame them at x4; S9's clip leaves cut lenses, not plunging noses (a known look cost, open) | as listed | - |
 | B13a, B13b | B13a within 0.005 and B13b within 15 % of the sheets-off arm with the folds on. Structural: the sheets stand on land only | 0 and 0 on every line | S9's clip and the sea guard both removed |
 | CB-R2 | **deferred to CB-8**: every bare flank read on the finished world | column 4 with CB-8's candidate: see "CB-8's cell size" above | - |
+| S8's reach (a guard, 2026-12-20) | on a synthetic flank at an 800 km map's cells, no backlimb cell beside a cell no lens reaches stands over 3 % of the tallest sheet (a judgement: a lens of 10 cells' half-width ends at most 1.5 % of its crest) | - | the reach as 1 (`reach1`) |
+| S9's join (a guard, 2026-12-20) | where a fold's and a sheet's lenses overlap, stage 5 stands exactly the higher over the folds-off surface, never under it | - | the sum (`join_sum`) |
+| S1's wrap (a guard, 2026-12-20) | on a world map, a flank moved across the seam keeps its sheet ground cell for cell | - | the margin's images across the seam dropped (`world_wrap`) |
 
 **Outside the belts.** With the switch on, stage 5 changes only sheet ground and fill basins. The finished world changes farther out through the sea-level solve, the levelling and the rivers (CB-6 verifier 2026-12-20: far land ×0.9994, sea level 0.4–0.8 m, 414–568 cells crossing the coast within 1 m, 430–1 398 river cells). This is expected, read only through B13 and reported, not barred.
 
 **Determinism.** Sheet ground is per map. S1 reads the map's own raster, so a window that crops a margin moves its stations and its sheets. Round 4's 'same axes on every window' holds for the candidates' draws only. A finer tile draws the map's sheet axes and its ground mask (nearest); it never re-runs S1–S3.
 
-**Built 2026-12-20** (`cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/README.md`, 15 worlds): S1 agrees with `sheets.ground` on 99.57-100 % of the union; every other bar is met except two, as written, on worlds the prototype figures above did not cover: the Forelimb on 12345 (0.951 at 3 200 km, 0.991 at 1 600 km; the prototype on the same dumps 0.98 and 1.126), where the sheets stand low on flat zone-NONE ground, and CB-R4 +1 on 1 600 km 31337 (a lake basin split in two, its area down). The 800 km 31337 ground figure above (73 800) was read on an older stage 3; the prototype on today's dump reads 88 611. S2's share is compared unrounded (`cb8.shares` rounds to two decimals; no flank of the 15 lies between). Both bars are the owner's to keep or restate.
+**Built 2026-12-20** (`cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/README.md`, 15 worlds): S1 agrees with `sheets.ground` on 99.57-100 % of the union; every other bar is met except two, as written, on worlds the prototype figures above did not cover: the Forelimb on 12345 (0.951 at 3 200 km, 0.991 at 1 600 km; the prototype on the same dumps 0.98 and 1.126), where the sheets stand low on flat zone-NONE ground, and CB-R4 +1 on 1 600 km 31337 (a lake basin split in two, its area down). The 800 km 31337 ground figure above (73 800) was read on an older stage 3; the prototype on today's dump reads 88 611. S2's share is compared unrounded (`cb8.shares` rounds to two decimals; no flank of the 15 lies between). Both bars are the owner's to keep or restate. **The owner restated both the same day** (Ruling LA (t), (u), (ad); the sheets README section 4). Under them every world but 12345 passes. The forelimb on sheets over 50 m reads 1.348-1.524, and 3 200 km 12345 reads 1.02-1.11 (the prototype 1.108). The basin area on sheet ground does not grow, except on 1 600 km 12345 (+70 km², two zone-NONE basins merge). 12345 is judged by eye on the frames. **Three guards were added after the verifier** (2026-12-20; the rows above): S8's reach, S9's join and S1's wrap. Before them, the mutants `reach1`, `join_sum` and `world_wrap` were green against every test, and each now turns red alone.
 
 The mutants are proposals; one that stays green means the bar cannot see that fault: choose another and say so. The Python is the
 reference for the design, not a cell-for-cell oracle (numpy's draws). **Opus at xhigh; reviewed in the owner's place, Ruling LA (o); forearc accepted, Ruling LA (p).**
@@ -1771,13 +1774,15 @@ Off, every statement is today's by control flow. On:
    relief reads).
 2. Today's dissection (`orogen_dissect`, the stand-in) is pinned on every cell a causal zone covers. It still dissects the
    belts the causal pipeline does not draw (rifts, transforms, full-tier island arcs), as before.
-3. CB-8 (`belt::dissect`) erodes the causal belt's ground. It replaces the stand-in there; it does not extend it.
+3. CB-8 (`belt::dissect`) erodes the causal belt's ground. It replaces the stand-in there; it does not extend it. Its
+   ground is the drawn zones and a fade `FADE_KM` (20 km) wide beyond them (D12, Ruling LA (ac)). Steps 1 and 2 stay on
+   the zones, so in the fade band the gully ramp and the stand-in act as before and CB-8's fading cut lies over them.
 
 The late breach (`breach_belt_pits`) still drains what is left; the Python's ε fill stood in for it.
 
 | # | What | Rule or constant | Source |
 |---|---|---|---|
-| D1 | Ground it moves | `E` over `E_TOE_M` (10 m), at or above the relief stage's sea level, never the first or last row, nor the first or last column unless the map wraps. Every other cell is fixed and drains nothing into the run | the stand-in's pins in the Python (`cb8.free_mask`); the wrap is this build's (the Python never ran a world map) |
+| D1 | Ground it moves | `E` over `E_TOE_M` (10 m), D12's fade over 0 (a drawn zone cell or one under `FADE_KM` from one), at or above the relief stage's sea level, never the first or last row, nor the first or last column unless the map wraps. Every other cell is fixed and drains nothing into the run | the stand-in's pins in the Python (`cb8.free_mask`); the wrap is this build's (the Python never ran a world map); the fade's bound is Ruling LA (ac) |
 | D2 | The law | `dh/dt = U - K A^m S + D lap h`, area `A` in km², slope `S` and the step to the receiver in km, `n` = 1 solved implicitly in downstream order, `m` = 0.5, so `K t` is a pure number and `D t` is in km² | Howard 1994; Perron, Kirchner and Dietrich 2009; Braun and Willett 2013 (README section 2) |
 | D3 | `K t`, `D t`, steps | 2, 0.5 km², 120 equal steps | 2 and 0.5: rounds 1 and 2 on the tuning worlds (judgement, frozen before the held-out seeds); 120: the synthetic flank cuts the same at 480 (judgement) |
 | D4 | Routing, every step | a priority flood (Barnes et al. 2014) from the fixed cells that touch the ground, ties first in first out; each cell drains to its steepest strictly lower neighbour on the filled surface (diagonals at √2), else to the cell it was flooded from | `cb8._route` |
@@ -1788,9 +1793,10 @@ The late breach (`breach_belt_pits`) still drains what is left; the Python's ε 
 | D9 | Creep | explicit, 4 neighbours, a neighbour off the map counting as the cell itself, in sub-steps of at most 0.2 of `D dt / cell²` | 0.2: under the explicit scheme's 0.25 stability limit (judgement) |
 | D10 | Floor | no cell ends a step under `min(its stage-5 height, sea + 10 m)` | `OrogenTuning::floor_m` (the stand-in's): the land mask does not move |
 | D11 | Detail under 1.5625 km | none: at 800 and 1 600 km the erosion draws the 3 200 km network; finer valleys come from a later detail pass | Ruling LA (m) |
+| D12 | The fade at the zones' edge (2026-12-20) | each cell's weight `w = 1 - smoothstep(0, FADE_KM, d)` (the cubic `3t² - 2t³`), `d` the Euclidean distance in km from the cell's centre to the nearest cell of any drawn zone (zone code not `NONE`), read across the seam on a world map. `w` multiplies `K` in the implicit step and `D` in the creep, cell by cell; on a zone `w` is 1, so the zones erode bit for bit as without D12. **`FADE_KM` = 20 km** | Ruling LA (ac): the verifier's frame of 800 km 4242, where D1's `E` over 10 m alone reached up to 212 km beyond every zone and ended in straight seams. 20 km: a judgement, twice `orogen::ZONE_RAMP_KM` (10 km; its three box passes give the zone masks an edge of about σ 10 km), so the relief stage's terms are back to about 98 % of their value outside the zones where CB-8 stops. The coefficients are scaled rather than the carved and uncarved surfaces blended after the run: the implicit step always moves a cell toward its receiver, and a blend could raise a valley floor above the cell it drains to and dam it |
 
-**Must never:** read a river; read the rock; move a cell outside D1's ground; lower a cell under D10's floor; place the
-network on a grid finer than 1.5625 km; read anything but its inputs or the host's libm (`+ - * /` and `sqrt`, so a seed
+**Must never:** read a river; read the rock; move a cell outside D1's ground, so never one `FADE_KM` or more from every
+drawn zone; lower a cell under D10's floor; place the network on a grid finer than 1.5625 km; read anything but its inputs or the host's libm (`+ - * /` and `sqrt`, so a seed
 erodes the same on every platform); run on the parity path.
 
 **What the Rust must meet,** each bar with a named literal mutant:
@@ -1803,7 +1809,11 @@ erodes the same on every platform); run on the parity path.
 | Depth at half the cell | the median cut on cells half as wide over the native one, 0.9-1.1 (synthetic flank in a test; real worlds in the harness) | 0.92-1.04 real, 0.98-1.07 synthetic | the block area `(k cell)²` as `cell²` |
 | Coherence | 0.18-0.60 on the eroded fold ground | 11 / 12 held out in span | `K t` 2 to 0.5 |
 | B13a, B13b | as section 11.5, switch on | 0 on every line | - |
-| Ground | 0 cells outside D1's ground differ from the input | - | D1's toe test dropped |
+| Ground | 0 cells outside D1's ground differ from the input; with D12, 0 cells 20 km or more from every drawn zone (a far upland's envelope changed leaves the run bit-identical) | - | D1's toe test dropped; D12's weight dropped from D1's ground (`fade_ground`) |
+| The fade (D12) | the weight worked by hand at 1.5625, 9.375, 18.75 and 20.3125 km, at a (3, 4) offset and across a world map's seam (a test); on a synthetic flank, the cells at 20 km or more bit-identical and the last cell under 20 km moving under 5 % of the zone's median cut | - | `K` or `D` left unweighted (`fade_k`, `fade_d`); `FADE_KM` 20 to 40; the fade linear; the seam not padded |
+| Far field (D12) | on the finished world, the share of land cells over 20 km from every zone that move over 1 m against the same build without CB-8: about what the folds' switch moves there on that build (`c0` against `c0+nf`), with 0 cells moved by CB-8 itself (stage 5 against CB-8's surface) | - | (the Ground and fade mutants) |
+| No seams (D12) | across the 20 km line, the change in cut between neighbours at most a few metres (p99), against tens to hundreds of metres at the first build's ground edge; frames of 800 km 4242 opened | - | (the fade mutants) |
+| Call-site wirings | in a test of the relief stage: the gully held off the zones, the stand-in pinned on them, CB-8's floor at the relief stage's sea + `floor_m` | - | the relief zones read as CB-0's; the stand-in unpinned; the floor at the sea |
 | Determinism | the same seed and map give the same surface bit for bit, run twice and on another thread count | - | - |
 | Cost | the generation time on the 3 200 km and planet worlds against the switch-off arm (CB-T, at most 1.5 times), median with min..max and the machine's load stated | - | - |
 
@@ -1832,8 +1842,27 @@ stage as steps 1-3 above. Evidence: `cartalith-native/docs/evidence/causal-belts
   - the mutant `K t` 0.5 turns CB-R2 and coherence red.
 - **Cost (CB-T)** is at its edge: 1.34-1.46 on the least loaded repeats at 3 200 km, 1.50 as the median under heavy
   load. It is to be re-measured on a quiet machine.
-- **Outside the zones,** the later stages carry the change on: the sea solve, and the late erosion where more water now
-  flows (README section 5).
+- **Outside the zones (corrected 2026-12-20).** The first build's far change was CB-8's own. D1's ground (`E` over 10 m)
+  reached up to 212 km beyond every zone: 5 343-108 444 cells per world more than 20 km out, read on stage 5 against
+  CB-8's surface. Its edge, the envelope's 10 m toe, drew straight seams. The sea solve and the later stages only carried
+  that on; this bullet first named them as the cause, unablated. Ruling LA (ac) bounded the ground (D12, below).
+
+**D12 as built (2026-12-20; README section 12).** `dissect::fade` with `FADE_KM` 20, `DissectInputs::zone`. The relief
+stage's CB-8 block is `orogen_relief_stage`, so a test reads its three wirings: the gully held off the zones, the stand-in
+pinned on them, and CB-8's floor. Against the first build, with the same seeds, at 800, 1 600 and 3 200 km:
+
+- CB-8 moves no cell 20 km or more from every zone, against 5 343-108 444 per world before.
+- Across the 20 km line the change in cut between neighbours is a p99 of 0.12-0.48 m at 800 and 1 600 km (the first
+  build: 20-43 m). At 3 200 km, where the fade is 12.8 cells, it is up to a p99 of 9.2 m on 12345.
+- Far land moving over 1 m against the base build is 2.6 % and 13.9 % at 800 km (the first build: 46.8 % and 53.1 %).
+  Flipping the folds' switch on the base build moves 3.0 % and 11.6 %.
+- On the four design worlds CB-R2, coherence and the depth at half the cell are unchanged: 12345 `2+` stays 2.09 on 9, by
+  eye; two flanks gain a passing reading.
+- The switch-off digests are identical.
+- The 1 600 km 483920 dendritic lake is byte-identical in both builds. CB-8 drains that network into small hollows under
+  the sea that are not the ocean, and the finished world pools the carved valleys. The fix is the owner's: route D4 only
+  to the ocean-connected sea, or fill such hollows first.
+- The 13 named mutants of this round are each red alone.
 
 ### 11.11 CB-7: the rock drives the structure and the cut (Ruling LA (r)): **draft, for an independent review** (2026-12-20)
 

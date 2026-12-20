@@ -1,0 +1,4 @@
+{"world": "region800_s4242", "far_land": 271286, "moved_1m": 0.9337, "moved_20m": 0.0018, "moved_1m_units": 0.0302, "moved_20m_units": 0.0019, "p99_m": 1.5}
+{"world": "region800_s71077345", "far_land": 164819, "moved_1m": 0.1162, "moved_20m": 0.0213, "moved_1m_units": 0.1161, "moved_20m_units": 0.0213, "p99_m": 53.7}
+{"world": "region1600_s483920", "far_land": 436207, "moved_1m": 0.006, "moved_20m": 0.0032, "moved_1m_units": 0.006, "moved_20m_units": 0.0032, "p99_m": 0.2}
+{"world": "region1600_s71077345", "far_land": 270074, "moved_1m": 0.0196, "moved_20m": 0.0041, "moved_1m_units": 0.0196, "moved_20m_units": 0.0041, "p99_m": 4.0}

@@ -2047,7 +2047,9 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - **not met as written:** the forelimb on 12345 (0.951 at 3 200 km, 0.991 at 1 600 km; the prototype on the same dumps
     0.98 and 1.126; 1.349-1.519 elsewhere), where the sheets are low on flat NONE-zone ground; CB-R4 +1 on 1 600 km 31337,
     a 257 km2 lake basin on zone-NONE ground split in two by a sheet (area 441 -> 413 km2). Both are the bars' to decide
-    (README section 4);
+    (README section 4). **Restated by the owner the same day** (Ruling LA (t), (u), (ad)): the forelimb on sheets over
+    50 m reads 1.348-1.524 on every world but 12345 (3 200 km 1.02-1.11); closed-basin area on sheet ground does not grow
+    on any world but 1 600 km 12345 (+70 km², two NONE basins merge); 12345 is judged by eye (entry "CB-8's fade");
   - the specification's 800 km 31337 ground figure (73 800) was read on an older stage 3: the prototype on today's dump
     reads 88 611, the Rust 88 607.
 - **Unchanged with the switch off:** the 18 `coast_detail` digests identical to the base commit's and CB-6's file; the
@@ -2104,9 +2106,11 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - **Cost (CB-T, at most 1.5 times): not shown on this load.** At 3 200 km the two least loaded repeats read 1.34 and 1.46
     times the switch-off arm, and the median of the five is 1.50 (the machine at 100 % on most samples). The planet reads
     1.19. To be re-measured on a quiet machine.
-  - **Outside the zones,** the sea solve (1 600 km 4242: every cell's metres by 0.4-2.6 m) and the late erosion carry the
-    change on. On 800 km 4242, 115 407 far cells are lowered with their relief kept, 29-127 km out, where the late flow is
-    25-40 % higher. Land share far out moves by at most 0.0021.
+  - **Outside the zones (corrected 2026-12-20): CB-8 itself carved far land.** D1's ground (`E` over 10 m) reached up to
+    212 km past every zone: 5 343-108 444 cells per world more than 20 km out, read on stage 5 against CB-8's surface.
+    Its edge, the envelope's toe, drew straight seams (on 800 km 4242 a median step of 58 m, against 9 m before). This
+    bullet first named the sea solve and the late erosion as the cause, unablated; they only carried it on. Land share
+    far out moved by at most 0.0021. Bounded since by D12 (entry "CB-8's fade").
   - **The first build's nearest free block was a Dijkstra**, which moved river mouths at 1 600 km. It was found by the
     comparison and replaced before landing (README section 2).
 - **Unchanged with the switch off:** the 18 `coast_detail` digests are identical to CB-6's file on the final rebased tree.
@@ -2121,13 +2125,64 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     tie, scipy's nearest-block indices, the depth ratio 1.034, the ground, the seam, the floor, the rise and threads;
   - the engine test `belt_causal_dissects_its_ground_by_cb8`;
   - 30 of 32 named mutants killed, each alone. The two call-site wirings that survive are measured: 874 to 889 m and 874 to
-    1 107 m;
+    1 107 m (both killed since by a test of the relief stage, entry "CB-8's fade");
   - `par_test.py` on the tree rebased onto origin `aa0fe587`: 7 559 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed);
   - `cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot` finishes.
 
   Opus check owed.
 - **Not in it:** CB-7's rock (Ruling LA (r): study first); BR-6's detail under 1.5625 km (after the refactor, Ruling LA
   (s)). Not measured with `tect.belt_sheets` on.
+
+### Mountain belts: CB-8's fade, and three guards on the thrust sheets (Ruling LA (ac), (t), (u), (ad), 2026-12-20)
+
+- **What.** Under `tect.belt_causal` (off by default), CB-8 carves only inside the belts' drawn zones, with a soft fade at
+  their edge: study §11.10 row D12, written first. `cartalith_terrain::belt::dissect::fade` gives each cell
+  `1 - smoothstep(0, FADE_KM, d)`. `FADE_KM` is 20 km (a judgement: twice `orogen::ZONE_RAMP_KM`), and `d` is the
+  Euclidean km to the nearest drawn zone cell, padded across a world map's seam.
+  - It scales `K` and `D` per cell, and D1's ground needs it over 0. A cell 20 km or more from every zone is fixed.
+  - `DissectInputs` gains `zone`.
+  - The relief stage's CB-8 block is `cartalith_engine::orogen_relief_stage` (relief, stand-in, CB-8, taking `tune`), so
+    a test reads its wirings.
+  - In `belt::structure`, three guards for the thrust sheets: S8's reach of 1.3, S9's higher-wins join, and S1's world
+    wrap.
+- **Measured** (`cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md` section 12; this build
+  against the first CB-8, `ac2d980b`, and base `b68d6f6a`):
+  - **CB-8 moves no cell 20 km or more from every zone,** on 8 worlds at 800, 1 600 and 3 200 km. The first build moved
+    5 343-108 444 per world there, up to 212 km out.
+  - **No seams.** Across the 20 km line the change in cut between neighbours is a p99 of 0.12-0.48 m and a max of 1.28 m
+    at 800 and 1 600 km; the first build read a p99 of 20-43 m. At 3 200 km (12.8 cells of fade) it is up to a p99 of
+    9.2 m and a max of 24.5 m, on 12345 where a trunk river leaves the zone.
+  - **Frames opened** (800 km 4242, the verifier's crop and the zone's edge): the far lowlands carry the base's texture
+    again; the carving thins over a curved band that follows the zone; the diagonal seam is gone.
+  - **Far land** (over 20 km out) moving over 1 m against base: 2.6 % and 13.9 % on 800 km 4242 and 71077345 (first
+    build 46.8 % and 53.1 %), 3.2 % on 1 600 km 71077345 (10.2 %). Flipping the folds' switch on base moves 3.0 %, 11.6 %
+    and 2.0 %. On 800 km 71077345 the remainder is downstream: `+ns` leaves 12.1 % and `+nh` 14.1 %. Not attributed
+    further.
+  - **On the four design worlds at 3 200 km,** CB-R2, coherence (0.28-0.38) and the depth at half the cell
+    (0.921-0.951) are unchanged. 12345 `2+` is 2.09 on 9 in both, by eye. Two flanks gain a passing reading.
+  - **The 1 600 km 483920 dendritic lake** (3 703 km², spill 672 m) is byte-identical in both builds; its ground was
+    inside the zones. Cause, by trace and ablation: CB-8's router drains the network into three small hollows under the
+    sea that are not the ocean, and the finished world's lake rule drains only to the ocean, so it pools the carved
+    valleys. `+ns` and `+nh` keep it. The fix is the owner's: route D4 only to the ocean-connected sea, or fill such
+    hollows first.
+  - **The sheets under the owner's restated bars** (the verifier's re-read, the sheets README section 4): the forelimb
+    on sheets over 50 m reads 1.348-1.524 on every world but 12345 (Ruling LA (t)). Closed-basin area on sheet ground
+    grows only on 1 600 km 12345 (+70 km², Ruling LA (u)). 12345 is judged by eye (Ruling LA (ad)).
+- **Unchanged with the switch off:** the 18 `coast_detail` digests identical to the switch-off file.
+- **Verified by:**
+  - new tests: `the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km` (the weight worked by hand),
+    `it_carves_only_inside_the_zones_and_fades_out_beyond`, `the_relief_stage_wires_cb8_as_specified`,
+    `a_sheets_lens_is_drawn_out_to_its_edge`, `where_a_fold_and_a_sheet_overlap_the_higher_stands` and
+    `a_world_maps_flank_reads_its_margin_across_the_seam`;
+  - 42 of 42 named mutants killed, each alone on a fresh build of the rebased tree. That is the first build's 29, its
+    three engine mutants (moved into the extracted stage, the two former survivors among them), and ten new: the
+    verifier's V4 (the floor at the sea), six on D12, and the sheets' `reach1`, `join_sum` and `world_wrap`;
+  - `par_test.py` on the tree rebased onto origin `8171ef3f`: 7 565 passed, 0 failed, 232 ignored, 81 binaries
+    (doctests 1 passed);
+  - `cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot` finishes.
+
+  Opus check owed.
+- **Not in it:** the lake fix (the owner's); CB-T re-measured; column 4 with the sheets on.
 
 ### Mountain belts: island arcs on the front tier (CB-4b, Ruling KR, 2026-12-19)
 

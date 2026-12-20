@@ -3,6 +3,10 @@ literal replaced (it must occur once), the targeted tests run, the file written 
 
     py -3.11 -I mutants.py <worktree>/cartalith-native [<name>...]     # CARGO_TARGET_DIR from the environment
 
+2026-12-20, D12 (Ruling LA (ac)): the engine's three call-site mutants follow the relief stage into
+`orogen_relief_stage`, and are read by its own test; the fade's mutants and the sheets' three guards (`belt::structure`,
+section 12 of the README) are added at the end.
+
 Prints one line a mutant: KILLED (a test failed), SURVIVED, or BUILD (it did not compile, which is not a kill). Never run it
 on a tree another cargo run is using. Nothing here is engine code.
 """
@@ -14,6 +18,10 @@ DISSECT = "crates/cartalith-terrain/src/belt/dissect.rs"
 ENGINE = "crates/cartalith-engine/src/lib.rs"
 T_TERRAIN = ["-p", "cartalith-terrain", "--lib", "belt::dissect"]
 T_ENGINE = ["-p", "cartalith-engine", "--lib", "belt_causal_dissects_its_ground_by_cb8"]
+T_STAGE = ["-p", "cartalith-engine", "--lib", "the_relief_stage_wires_cb8_as_specified"]
+STRUCTURE = "crates/cartalith-terrain/src/belt/structure.rs"
+FLANK = "crates/cartalith-terrain/src/belt/structure/flank.rs"
+T_STRUCTURE = ["-p", "cartalith-terrain", "--lib", "belt::structure"]
 
 MUTANTS = [
     ("KT", DISSECT, "pub const KT: f64 = 2.0;", "pub const KT: f64 = 1.0;", T_TERRAIN),
@@ -48,14 +56,29 @@ MUTANTS = [
      "                return bare[i];\n            }\n            // `join_envelope`", T_TERRAIN),
     ("rise coast floor", DISSECT, "let base = f64::from(g.max(c0 + floor * (g - c0)) as f32);", "let base = f64::from(g as f32);", T_TERRAIN),
     ("rise never negative", DISSECT, "(f64::from(bare[i]) - base).max(0.0) as f32", "(f64::from(bare[i]) - base) as f32", T_TERRAIN),
-    ("engine: CB-8 not called", ENGINE, "if let Some((b, (_, _, frame))) = cb8 {", "if let Some((b, (_, _, frame))) = cb8.filter(|_| false) {", T_ENGINE),
+    ("engine: CB-8 not called", ENGINE, "    if let Some(c) = cb8 {\n        let floor", "    if let Some(c) = cb8.filter(|_| false) {\n        let floor", T_ENGINE),
     ("engine: stand-in not pinned", ENGINE, "causal.is_some_and(|z| z[i] != cartalith_terrain::belt::zone::NONE)",
      "causal.is_some_and(|z| z[i] == 255)", T_ENGINE),
     ("engine: relief zones as the core", ENGINE, "zone.iter().map(|&z| if z == NONE { NONE } else { FOLD_BELT }).collect()",
      "zone.iter().map(|&z| if z == NONE { NONE } else { 4 }).collect()", T_ENGINE),
     ("engine: bare with the folds", ENGINE, "build_structure(&inputs(false)).field", "build_structure(&inputs(true)).field", T_ENGINE),
-    ("engine: gullies on CB-0's zones", ENGINE, "zone: relief_zone.as_deref().or(causal_zone),", "zone: causal_zone,", T_ENGINE),
-    ("engine: stand-in on the causal belt", ENGINE, "&tune, cb8.and(causal_zone));", "&tune, None);", T_ENGINE),
+    ("engine: gullies on CB-0's zones", ENGINE, "zone: relief_zone.as_deref().or(inp.zone), ..*inp", "zone: inp.zone, ..*inp", T_STAGE),
+    ("engine: stand-in on the causal belt", ENGINE, "tune, cb8.map(|c| c.zone));", "tune, None);", T_STAGE),
+    ("engine: CB-8's floor at the sea itself", ENGINE,
+     "let floor = inp.sea + cartalith_terrain::geology::m_to_norm(tune.floor_m, inp.sea, inp.peak_m);", "let floor = inp.sea;", T_STAGE),
+    ("D12: the fade off D1's ground", DISSECT, "f64::from(field[i]) >= inp.sea && fade[i] > 0.0", "f64::from(field[i]) >= inp.sea", T_TERRAIN),
+    ("D12: K unweighted", DISSECT, "let f = kdt * w[i] * am[i] / step;", "let f = kdt * am[i] / step;", T_TERRAIN),
+    ("D12: D unweighted", DISSECT, "h[i] + a_creep * w[i] * (at(north)", "h[i] + a_creep * (at(north)", T_TERRAIN),
+    ("D12: FADE_KM 10", DISSECT, "pub const FADE_KM: f64 = 20.0;", "pub const FADE_KM: f64 = 10.0;", T_TERRAIN),
+    ("D12: a straight fall", DISSECT, "1.0 - smoothstep(0.0, FADE_KM, (dx * dx + dy * dy).sqrt() * c)",
+     "(1.0 - (dx * dx + dy * dy).sqrt() * c / FADE_KM).max(0.0)", T_TERRAIN),
+    ("D12: the seam not padded", DISSECT, "let pad = if inp.world { ((FADE_KM / c).ceil() as usize).min(gw) } else { 0 };",
+     "let pad = 0;", T_TERRAIN),
+    ("sheets: S8's reach as 1 (reach1)", STRUCTURE, "let reach = if pass.front.is_some() { kf.max(kb) } else { 1.0 };", "let reach = 1.0;",
+     T_STRUCTURE),
+    ("sheets: the join a sum (join_sum)", STRUCTURE, "fold_m[i].max(sheet_m[i])", "fold_m[i] + sheet_m[i]", T_STRUCTURE),
+    ("sheets: no wrap in S1 (world_wrap)", FLANK, "let images = if inp.world { &images[..] } else { &images[1..2] };",
+     "let images = &images[1..2];", T_STRUCTURE),
 ]
 
 

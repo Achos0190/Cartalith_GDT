@@ -38,8 +38,10 @@ specification, rock-free" (rows D1-D11, Must-never, the bars). CB-7's rock and t
 - **One fault in the first build was found and fixed.** Its nearest free block was a Dijkstra search, not the exact
   Euclidean transform the Python reads. At 1 600 km it moved river mouths, and cells in the valleys above them differed
   from the Python by up to 1 470 m (section 2).
-- **Outside the belts, the erosion's effect reaches further than the zones** (section 5). The land share there moves by at
-  most 0.0021. The cells that move are where the late erosion now carries more water.
+- **Outside the belts, this build's erosion reached far past the zones** (section 5). The land share there moves by at
+  most 0.0021. **Corrected 2026-12-20:** the far cells were moved by CB-8 itself, because D1's ground (`E` over 10 m)
+  reached up to 212 km beyond every zone. This line first named the late erosion; that cause was never ablated, and it
+  was wrong. Ruling LA (ac) bounded the ground to the zones with a 20 km fade (D12, section 12).
 - **Cost is not shown to meet CB-T (at most 1.5 times) on this machine's load** (section 8). At 3 200 km the two least
   loaded repeats read 1.34 and 1.46 times the switch-off arm. The repeats under full load read 2.8-8.3 times, and the
   median of the five per-repeat ratios is 1.50. The planet's median is 1.19. The verifier should re-measure on a quiet machine.
@@ -272,16 +274,25 @@ Two causes, each traced on its worst world (`results/outside_far.txt`):
   - The world's sea level moves from 0.693246 to 0.693216, because the belts' heights enter the order statistic.
   - Far land therefore reads 0.4-0.85 m higher and far sea 0.9-2.6 m higher, in metres over the sea.
   - Every cell's metres move, but no shape changes.
-- **800 km 4242 (and 800 km 71077345, far p99 283 m): the late erosion.**
-  - The world's sea is unchanged.
-  - 115 407 far cells move over 20 m, 95 % of them on land and 29-127 km from a zone. They are lowered with their relief
-    kept: p10 -282 m, and the standard deviation is unchanged.
-  - The late flow field is 25-40 % higher in the moved patches, against -3 % on far land that did not move. The likely
-    path is that the climate and discharge read the eroded belts, and the reference's erosion passes (`evolveCoupled`,
-    `carveRiverValleys`) cut those regions deeper.
-  - Patch edges follow straight lines. These are rock or climate units, not the zones.
-  - This is ordinary coupling through the later stages, not CB-8 touching cells off its ground; D1 is tested. Whether
-    a belt's erosion should reach regions 100 km away through the climate is the owner's to judge on these numbers.
+- **800 km 4242 (and 800 km 71077345, far p99 283 m): CB-8 itself. Corrected 2026-12-20; the first text is struck
+  below.** D1's ground was every cell with `E` over 10 m, and the envelope's 10 m toe lies far outside the drawn zones.
+  Read directly on stage 5 against CB-8's surface (`tools/fade.py ground`, before any later stage runs), this build moved:
+  - on 800 km 4242, 108 444 cells more than 20 km from every zone, up to 175 km out;
+  - on 800 km 71077345, 85 260 cells, up to 110 km out;
+  - on 1 600 km 71077345, 23 457 cells, up to 125 km out;
+  - at 3 200 km, 5 343-20 749 cells per world, up to 212 km out.
+
+  The edge of that ground is the envelope's toe, so it runs in straight lines. Across it the height step went from a
+  median of 9 to 58 m on 800 km 4242 and from 3 to 34 m on 800 km 71077345. Those are the "patch edges [that] follow
+  straight lines" below, and the verifier's seams. Section 12 has the fix (Ruling LA (ac)) and the numbers after it.
+
+  ~~The late erosion. The world's sea is unchanged. 115 407 far cells move over 20 m, 95 % of them on land and 29-127 km
+  from a zone, lowered with their relief kept (p10 -282 m, the standard deviation unchanged). The late flow field is
+  25-40 % higher in the moved patches. The likely path is that the climate and discharge read the eroded belts, and the
+  reference's erosion passes cut those regions deeper. Patch edges follow straight lines: rock or climate units, not the
+  zones. This is ordinary coupling through the later stages, not CB-8 touching cells off its ground; D1 is tested.~~ The
+  cells did lie on D1's ground: the ground was too wide, not leaked. The text guessed a path without ablating it
+  (`MISTAKES.md`, attributing a cause).
 
 ## 6. Frames, opened and looked at
 
@@ -373,7 +384,8 @@ and the file is written back byte for byte in `finally`. The log is `harness/mut
   - `orogen_dissect(..., None)` (the stand-in also runs on the causal belt, before CB-8): 874 to 1 107 m.
 
   Pinning either would mean asserting (c)'s own measured number against itself. Both are one-line wirings the build's
-  doc comments name.
+  doc comments name. **Both are killed since 2026-12-20** by a test of the relief stage that reads them directly
+  (`the_relief_stage_wires_cb8_as_specified`, section 12), with the floor's wiring.
 - **Bar mutants:**
   - switch-off identity: CB-8 is reachable only through `BeltEnvelope`, which exists only under `tect.belt_causal`, so
     "CB-8 reached with the switch off" is not a literal mutant of this code. The 18 digests are the check.
@@ -403,7 +415,8 @@ Python 3.11 with numpy, scipy and numba. The CB-8 Python is `../causal-belts-cb8
 
 - **O11 stays open for wide bare flanks without folds.** On the folds-off ablation three flanks fail. On the design arm,
   folds on, none fails. The thrust sheets (Ruling LA (o), (p)) are the next lane and land on top of this.
-- **The far reach through the later stages** (section 5) is for the owner to judge.
+- ~~**The far reach through the later stages** (section 5) is for the owner to judge.~~ It was CB-8's own ground. The
+  owner ruled it (Ruling LA (ac)): CB-8 carves only inside the zones, with a fade (section 12).
 - **O5:** the gullies are gone from the crystalline core under CB-8 (step 1). Keeping them is one line, the zone code the
   relief reads.
 - **Detail under 1.5625 km at 800 and 1 600 km is BR-6's,** after the refactor (Ruling LA (m), (s)).
@@ -412,3 +425,191 @@ Python 3.11 with numpy, scipy and numba. The CB-8 Python is `../causal-belts-cb8
   `mrb_belts`' `c0+sh` arm and `tools/cmp8.py`. Every reading here has the sheets off.
 - **CB-T** is to be re-measured on a quiet machine (section 8).
 - **Not in it:** CB-7's rock (Ruling LA (r) puts a study first; its draft is study §11.11).
+
+## 12. D12: CB-8 carves only inside the zones, with a fade (Ruling LA (ac), 2026-12-20)
+
+The verifier found that this build's CB-8 moved land up to about 200 km from every drawn zone. Its frame of 800 km 4242
+(`far_shade_base_vs_cb8.png`) showed the carving end in straight seams across the lowland. The owner ruled (Ruling LA
+(ac)): CB-8 carves only inside the belts' drawn zones, with a soft fade at their edge, and far lowlands keep their look.
+The specification came first: study section 11.10, row D12, D1's new clause, the Must-never, and four bars (Ground, the
+fade, Far field, No seams).
+
+**What changed** (`cartalith_terrain::belt::dissect`, `cartalith_engine::orogen_relief_stage`):
+
+- **D12, the fade (`fade`, `FADE_KM` = 20 km).** Each cell gets a weight `w = 1 - smoothstep(0, 20 km, d)`, where `d` is the
+  Euclidean distance from the cell's centre to the nearest drawn zone cell. It is found with the same exact feature
+  transform D8 already uses (`nearest_free`). On a world map the zone mask is padded across the seam by
+  `ceil(20 km / cell)` columns.
+  - `w` scales `K` in the implicit step and `D` in the creep, cell by cell. On a zone `w` is 1, so the zones erode bit
+    for bit as before.
+  - D1's ground also needs `w > 0`, so a cell 20 km or more from every zone is fixed and drains nothing into the run.
+  - The 20 km is a judgement: twice `orogen::ZONE_RAMP_KM`, so the relief stage's own zone ramps are back to about 98 %
+    where CB-8 stops.
+  - Why the coefficients and not a blend afterwards: the implicit step always moves a cell toward its receiver, while
+    blending the carved and uncarved surfaces could raise a valley floor above the cell it drains to.
+- **`DissectInputs` gains `zone`.** The engine passes the causal zone map, and `mrb_belts`' `cb8_run` passes it too,
+  upsampled nearest for `MRB_TWOX`.
+- **The relief stage's CB-8 block is a function now: `orogen_relief_stage(field, inputs, cb8, tune)`.** It runs:
+  1. the relief, with the gully held off every drawn zone;
+  2. the stand-in, pinned on the zones;
+  3. CB-8, floored at the relief stage's sea plus `tune.floor_m`.
+
+  The engine calls it with the shipped tuning. A test can then build a small map and read each of the three wirings
+  directly.
+
+**Tests** (`belt::dissect::tests`, `cartalith_engine` tests):
+
+- `the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km` checks the weight, worked by hand from the formula:
+  - 0.982 643 127 at 1.5625 km, 0.546 813 965 at 9.375 km, 0.011 230 469 at 18.75 km and 0 at 20.3125 km;
+  - 0.661 445 618 at a (3, 4) offset, which shows the distance is Euclidean;
+  - 0 everywhere with no zone;
+  - 0.982 643 127 and 0.768 066 406 across a world map's seam.
+- `it_carves_only_inside_the_zones_and_fades_out_beyond` runs on the Python's flank with the zone on its west third:
+  - every column 20 km or more out is bit-identical;
+  - the zone's median cut is 159 m;
+  - the last column under 20 km moves 2.3 m, under the 5 % bar;
+  - with the zone on the lower rows and the rise on, a far upland's envelope dropped under the toe leaves the run
+    bit-identical.
+- `the_relief_stage_wires_cb8_as_specified` runs on a 64 x 48 map of 5 km cells with a core block and a fold-belt block:
+  - with no envelope, the zone interiors move 0.0000 m (the gully held off, the stand-in pinned), while NONE ground
+    moves up to 482 m;
+  - with the envelope on, CB-8 lowers 2 343 cells, 231 of them to the floor and none under it.
+- `belt_causal_dissects_its_ground_by_cb8`'s part (c) now reads the drawn zones, not D1's old ground: a median of 903 m.
+
+**Mutants, each alone, on a fresh build of the rebased tree** (`tools/mutants.py`; log `harness/mutants_fade.log`). All 42
+of the runner's mutants are killed: the first build's 29 that still apply as written, and the 13 below (three of the
+first build's engine mutants, whose code moved into `orogen_relief_stage`, and ten new). The numbers are from the scratch runs that calibrated the tests.
+
+| Mutant (the literal change) | Red test, and what it read |
+|---|---|
+| The gully on CB-0's zones only (`relief_zone.as_deref().or(inp.zone)` as `inp.zone`), a survivor of the first build | `the_relief_stage_wires_cb8_as_specified`: the core's interior moved 202 m |
+| The stand-in unpinned (`cb8.map(\|c\| c.zone)` as `None`), a survivor of the first build | the same test: the zone interiors moved (the fold belt's 182 m) |
+| CB-8's floor at the sea itself (the verifier's V4) | the same test: 1 240 cells under the 400 m floor |
+| CB-8 not called (`if let Some(c) = cb8` never taken) | `belt_causal_dissects_its_ground_by_cb8`: a median of 0.3 m |
+| D12's weight dropped from D1's ground (`&& fade[i] > 0.0`) | `it_carves_only_inside_the_zones_and_fades_out_beyond`: the far upland's envelope reached the run |
+| `K` unweighted (`kdt * w[i] * am[i]` as `kdt * am[i]`) | the same test: column 27 moved 188 m |
+| `D` unweighted | the same test: column 27 moved 16 m |
+| `FADE_KM` 20 to 10 | `the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km`: the literals |
+| The fade a straight fall | the same test, and the flank test |
+| A world map's seam not padded | the same test, across the seam |
+| S8's reach as 1 (`reach1`) | `a_sheets_lens_is_drawn_out_to_its_edge`: 38.05 m at a backlimb's cut edge, against 3.16 m (bar 3 % of 551 m) |
+| S9's join a sum (`join_sum`) | `where_a_fold_and_a_sheet_overlap_the_higher_stands`: no overlap cell stands the higher |
+| S1 without the wrap (`world_wrap`) | `a_world_maps_flank_reads_its_margin_across_the_seam`: the moved ground differs |
+
+The verifier's V1 (D1's ground `>=` the sea as `>`) is not in this round; it stays untested at the boundary.
+
+**Measured** (`tools/fade.py`; dumps of three release builds of `mrb_belts`: base `b68d6f6a` with no CB-8, the first CB-8
+`ac2d980b`, and this build; `c0`, the design arm):
+
+- **CB-8 moves nothing 20 km or more from every zone** (`fade.py ground`, stage 5 against CB-8's surface;
+  `results/fade_far.jsonl`, `results/fade_ground_3200.jsonl`):
+
+  | World | Cells moved over 20 km out, first build | Farthest, km | This build | Farthest, km |
+  |---|---|---|---|---|
+  | 800 km 4242 | 108 444 | 175.4 | 0 | 20.0 |
+  | 800 km 71077345 | 85 260 | 109.6 | 0 | 20.0 |
+  | 1 600 km 483920 | 0 | 0 | 0 | 0 |
+  | 1 600 km 71077345 | 23 457 | 125.4 | 0 | 19.9 |
+  | 3 200 km 12345 | 20 749 | 179.3 | 0 | 19.9 |
+  | 3 200 km 31337 | 16 886 | 211.7 | 0 | 19.9 |
+  | 3 200 km 4242 | 13 792 | 195.6 | 0 | 19.9 |
+  | 3 200 km 71077345 | 5 343 | 152.3 | 0 | 19.9 |
+
+  Inside the zones the cut is nearly the same (this build against the first): the median on zone cells is 510 against
+  510 m on 800 km 4242, and 287 against 295 m on 800 km 71077345. In the fade it falls off. On 800 km 4242 the median is 177 m within 5 km of a zone, 129 m at
+  5-10 km, 51 m at 10-15 km, 12 m at 15-18 km and 0.9 m at 18-20 km.
+- **No seams.** Across the 20 km line, the change in cut between neighbouring land cells is a p99 of 0.12-0.48 m and a
+  max of 0.43-1.28 m on the 800 and 1 600 km worlds. The first build read a p99 of 20-43 m and a max of 63-121 m there.
+  The edge of the first build's ground drew a step of median 58 m on 800 km 4242 (9 m before CB-8) and 34 m on 800 km
+  71077345 (3 m before). That edge no longer exists outside the fade.
+  - At 3 200 km the fade spans only 12.8 cells. On 12345 the change across the line reaches a p99 of 9.2 m and a max of
+    24.5 m, where a trunk river leaves the zone. The other three design worlds read a p99 of 0-1.4 m.
+- **The far field against the switch-off arm** (`fade.py far` and `yardstick`; `results/fade_far.jsonl`,
+  `results/fade_yardstick.jsonl`). The table gives the share of land cells over 20 km from every zone that move over 1 m
+  and over 20 m against the base build's `c0`. The yardstick column flips the folds' switch on the base build (`c0+nf`
+  against `c0`), with no CB-8 anywhere:
+
+  | World | First build >1 m / >20 m | This build | Yardstick (folds off, base) |
+  |---|---|---|---|
+  | 800 km 4242 | 46.8 % / 40.5 % | 2.6 % / 0.77 % | 3.0 % / 0.19 % (93 % over 1 m when read over each world's own sea: the sea solve shifts every cell) |
+  | 800 km 71077345 | 53.1 % / 49.3 % | 13.9 % / 3.9 % | 11.6 % / 2.1 % |
+  | 1 600 km 483920 | 0.55 % / 0.30 % | 0.55 % / 0.30 % | 0.60 % / 0.32 % |
+  | 1 600 km 71077345 | 10.2 % / 8.3 % | 3.2 % / 0.87 % | 2.0 % / 0.41 % |
+
+  So the far field now moves about as much as flipping another belt switch moves it, and CB-8 moves none of it itself. On
+  800 km 71077345 it moves somewhat more than the yardstick. Two ablations on that world did not remove the remainder:
+  - with no stream-power erosion (`c0+ns` on both builds), 12.1 % / 3.9 %;
+  - with no hypsometry remap (`c0+nh`), 14.1 % / 7.3 %.
+
+  The largest far patch there is 1 690 cells, 42-82 km out, raised by a mean of 176 m where the late flow fell from
+  1.08 to 0.80. In the frame (`frames/fade_shade_800_71077345_base_old_new.jpg`) the incised river valleys there follow
+  different courses. The remainder is downstream of the relief stage, by some stage those two arms leave on. It is not
+  attributed further: no arm of the harness turns the river carving off.
+- **Frames, opened** (`fade.py shade`, the verifier's hillshade; columns base, first build, this build):
+  - `frames/fade_shade_800_4242_base_old_new.jpg` is the verifier's crop. In the first build's column the southern
+    lowland and the northern coast are carved smooth to straight edges, with a diagonal seam running down from the round
+    crater lake and a ruled east edge. In this build's column both lowlands carry the base's fine texture and rivers,
+    with no seam.
+  - `frames/fade_shade_800_4242_edge_base_old_new.jpg` (rows 760-1060, columns 900-1250) is the zone's edge. The carving
+    thins out over a curved band that follows the zone's outline, with no straight line. The first build's diagonal seam
+    below the crater lake is gone.
+  - `frames/fade_shade_800_71077345_base_old_new.jpg` is the far patch above.
+- **CB-R2, coherence and depth on the four design worlds at 3 200 km** (`fade.py read`, drained as `cmp8.py run` reads
+  its `rs7`; `results/fade_read_3200_old.jsonl`, `_new.jsonl`; depth lines in `harness/fade_depth_3200.log`):
+  - CB-R2 is unchanged on every flank that read before.
+    - The only flank over 1.86 is 12345 `2+`, 2.09 on 9 in both builds (by eye, Ruling LA (h)).
+    - Two flanks gain a reading as their far ground drops out: 12345 `0+` (from too few outlets to read, to 1.53 on 6)
+      and 31337 `0-` (0.44 on 4 to 0.70 on 5). Both pass.
+  - Coherence: 0.36, 0.38, 0.28, 0.38 against 0.36, 0.37, 0.28, 0.38.
+  - Depth at half the cell, design arm: 0.935, 0.921, 0.951, 0.923 against 0.936, 0.923, 0.951, 0.922.
+    - Folds off: 0.891-0.925 against 0.890-0.924. 71077345 (0.891 against 0.890) and 31337 (0.896 against 0.900) sit
+      at or under the 0.9 bar in both builds. The bar was read on the design arm.
+  - The median cut over the old ground, the same cells in both builds: 382 against 394 m on 12345 and 252 against 252 m
+    on 71077345. The cells CB-8 moves fall from 136 008 to 115 257 on 12345.
+- **At 800 km, where the fade removes the most far ground** (`results/fade_read_800_new.jsonl`, against `results/tables.md`):
+  - CB-R2 is the same on every flank. 71077345 `0-` is still 2.15 on 7 outlets (a bare flank 141 km wide, the design
+    arm's one binding failure, O11's class), and `0+` is 0.28 on 3. On 4242, `0+` is 0.71 on 7.
+  - Coherence is 0.37 and 0.28, as before.
+- **Switch-off identity.** The 18 `coast_detail` digests (`region800,region3200,world40k` x `12345,4242,71077345` x
+  `k1;f1`) are identical, line for line, to `harness/coast_digests_switch_off.txt` (`harness/coast_digests_fade_switch_off.txt`).
+- **The 1 600 km 483920 dendritic lake is still there, unchanged, and is not the fade's to change.** On that world CB-8's
+  ground lay inside the zones in the first build already: no cell 20 km out moved, and CB-8's surface and the finished
+  height are byte-identical between the two builds. Lake cells: base 11 097, first build 15 611, this build 15 611. The lake is 6 067 cells (3 703 km²) at rows
+  721-951, columns 558-712, standing to a spill at 672 m. Why (`fade.py trace`, `results/fade_lake_trace.jsonl`):
+  - It is the finished world's own lake rule. Replaying `cartalith_civ::build_water_bodies` on the dumped height
+    reproduces the classification: 7 789 of 7 791 lake cells above the sea. That rule is a 4-neighbour flood from the
+    ocean and the map edge, with a lake where it stands over 0.004 field units.
+  - Its cells drain, at stage 5 and after CB-8, into three small hollows under the sea that are not the ocean (1, 100
+    and 15 cells, down to -178 m). The finished world classes all three as lakes, in the base build too.
+  - CB-8's router (D4) floods from every fixed cell beside its ground, and a cell under the relief stage's sea is fixed.
+    So it drains its network into those hollows as though they were the sea, and carves the valleys toward them: 857 m
+    at stage 5 to 377 m after CB-8, the medians over the lake. The finished world drains only to the ocean, so the
+    carved network becomes one closed basin. The lake fills it, and its outline is the valleys', hence dendritic.
+  - Ablations: with no stream-power erosion (`c0+ns`) the lake is 4 511 cells (spill 677 m), and with no hypsometry remap
+    (`c0+nh`) 6 569 (spill 735 m). Neither stage makes it.
+  - The fix is a design choice for the owner, not made here. D4 could route only to the ocean-connected sea and the map
+    edge, or such hollows could be filled or breached before CB-8. Either changes CB-8 on every world with an inland
+    hollow under the sea.
+
+**Green on the final tree** (rebased onto origin `8171ef3f`):
+
+- `python -I cartalith-native/tools/par_test.py`: 7 565 passed, 0 failed, 232 ignored, 81 binaries; doctests 1 passed;
+- `cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot` finishes (the warnings are in other files).
+
+**Reproducing:**
+
+```
+MRB_ARMS="c0" MRB_WORLDS=region800 MRB_SEEDS=4242,71077345 MRB_FIELDS=<dir> MRB_STAGES=1 <mrb_belts exe> measure_multi_ridge_belts --ignored --nocapture
+# the same for region1600 (483920,71077345); region3200 (12345,31337,4242,71077345) with MRB_ARMS="c0;c0+nf" MRB_TWOX=1;
+# base (b68d6f6a) with c0 and c0+nf for the yardstick; c0+ns and c0+nh for the ablations
+cd cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/tools
+py -3.11 -I fade.py far <base> <first> <this> region800_s4242_c0 ...
+py -3.11 -I fade.py ground <this> region3200_s12345_c0 ...
+py -3.11 -I fade.py yardstick <base> <base c0+nf> region800_s4242 ...
+py -3.11 -I fade.py lake <base> <first> <this> region1600_s483920_c0 ...
+py -3.11 -I fade.py trace <this> region1600_s483920_c0
+py -3.11 -I fade.py shade <base> <first> <this> region800_s4242_c0 820 1311 250 1150 ../frames/fade_shade_800_4242_base_old_new.jpg
+CB5_OUT=<out> py -3.11 -I fade.py read <this> region3200_s12345 ...
+COAST_WORLDS=region800,region3200,world40k COAST_SEEDS=12345,4242,71077345 COAST_ARMS="k1;f1" cargo test --release -p cartalith-godot --test coast_detail -- --ignored --nocapture measure_coast_detail
+CARGO_TARGET_DIR=<target> py -3.11 -I mutants.py <worktree>/cartalith-native "D12: K unweighted" ...
+```

@@ -4431,6 +4431,69 @@ fn orogen_dissect(
     }
 }
 
+/// CB-8's inputs to the relief stage ([`orogen_relief_stage`]): a causal belt's drawn zones (`belt_rock`'s), its
+/// envelope `E` in metres and its rise in field units (`BeltEnvelope::env_m`, `rise`), and the map's cell in km
+/// (`PlanetFrame::cell_km`). Exists only where `tect.belt_causal` drew a belt and the relief stage runs.
+#[derive(Clone, Copy)]
+struct Cb8Ground<'a> {
+    zone: &'a [u8],
+    env_m: &'a [f32],
+    rise: &'a [f32],
+    cell_km: f64,
+}
+
+/// **The orogen relief stage** (owner Ruling CU item 1; CB-0; CB-8's steps 1-3 in `MOUNTAIN_BELT_REALISM_STUDY.md`
+/// section 11.10, "CB-8's build specification, rock-free"), as [`generate_terrain_inner`] runs it after the substrate
+/// and before volcanism: the relief term ([`cartalith_terrain::orogen::apply_orogen_relief`]), the dissection stand-in
+/// ([`orogen_dissect`]) and, on a causal belt, CB-8's erosion ([`cartalith_terrain::belt::dissect::dissect`]).
+/// Returns the belt weight the relief used (the late breach and the plateau protection read it).
+///
+/// `inp.zone` is CB-0's zone map (`None` without `tect.belt_causal`). With `cb8` (a causal belt drawn under the switch):
+/// 1. the relief holds its gully term off every drawn zone ([`cb8_relief_zones`]), not only CB-0's folded and flat ones;
+/// 2. the stand-in is pinned on every drawn zone cell (it still dissects outside them: the belts the causal pipeline does
+///    not draw, and the fade band below);
+/// 3. CB-8 erodes the belt's ground inside the zones, fading out over `belt::dissect::FADE_KM` past them (D12, Ruling
+///    LA (ac)), floored at `sea + tune.floor_m` (D10, the stand-in's floor).
+///
+/// Why a function: so a test can run the stage's own wiring with a `tune` of its choosing (the call-site wirings were
+/// untested: two mutants survived the build and a third the verifier's run, 2026-12-20). Without `cb8` every statement is
+/// the stage as it was before CB-8, by control flow.
+///
+/// Must never move a zone cell by the relief term's gullies or by the stand-in when `cb8` is given, or let CB-8 lower a
+/// cell under the lower of its input height and the floor.
+fn orogen_relief_stage(
+    field: &mut [f32],
+    inp: &cartalith_terrain::orogen::OrogenInputs,
+    cb8: Option<Cb8Ground>,
+    tune: &cartalith_terrain::orogen::OrogenTuning,
+) -> Vec<f32> {
+    let relief_zone = cb8.map(|c| cb8_relief_zones(c.zone));
+    let belt = cartalith_terrain::orogen::apply_orogen_relief(
+        field,
+        &cartalith_terrain::orogen::OrogenInputs { zone: relief_zone.as_deref().or(inp.zone), ..*inp },
+        tune,
+    );
+    orogen_dissect(field, &belt, inp.gw, inp.gh, inp.world, inp.sea, inp.peak_m, tune, cb8.map(|c| c.zone));
+    if let Some(c) = cb8 {
+        let floor = inp.sea + cartalith_terrain::geology::m_to_norm(tune.floor_m, inp.sea, inp.peak_m);
+        cartalith_terrain::belt::dissect::dissect(
+            field,
+            &cartalith_terrain::belt::dissect::DissectInputs {
+                gw: inp.gw,
+                gh: inp.gh,
+                world: inp.world,
+                cell_km: c.cell_km,
+                env_m: c.env_m,
+                zone: c.zone,
+                rise: c.rise,
+                sea: inp.sea,
+                floor,
+            },
+        );
+    }
+    belt
+}
+
 /// **CB-8's zone map for the relief stage** (study section 11.10, "CB-8's build specification, rock-free", step 1):
 /// every drawn zone read as one whose gully term [`cartalith_terrain::orogen::gully_zone`] holds off (the fold belt's
 /// code), so the relief adds no gullies anywhere on a causal belt CB-8 erodes, ramped at the zones' edge as CB-0's are;
@@ -4649,12 +4712,13 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         // and the relief and the breach below are as before by control flow.
         let causal_zone = belt_rock.as_ref().filter(|_| p.tect.belt_causal).map(|(zone, _, _)| zone.as_slice());
         // CB-8 (study section 11.10, "CB-8's build specification, rock-free", steps 1-3): where a causal belt is drawn,
-        // its ground is eroded by `belt::dissect` and not by the stand-in, and the relief holds its gully term off
-        // every drawn zone (CB-0 held it off the folded and flat ones only), as on every surface the Python measured.
-        // `None` with the switch off or no causal belt drawn: every statement below is as before, by control flow.
-        let cb8 = belt_env.as_ref().zip(belt_rock.as_ref()).filter(|(b, _)| p.tect.belt_causal && !b.rise.is_empty());
-        let relief_zone = cb8.and(causal_zone).map(cb8_relief_zones);
-        let belt = cartalith_terrain::orogen::apply_orogen_relief(
+        // `None` with the switch off or no causal belt drawn ([`orogen_relief_stage`] says what it changes).
+        let cb8 = belt_env
+            .as_ref()
+            .zip(belt_rock.as_ref())
+            .filter(|(b, _)| p.tect.belt_causal && !b.rise.is_empty())
+            .map(|(b, (zone, _, frame))| Cb8Ground { zone, env_m: &b.env_m, rise: &b.rise, cell_km: frame.cell_km });
+        let belt = orogen_relief_stage(
             &mut field,
             &cartalith_terrain::orogen::OrogenInputs {
                 gw,
@@ -4666,18 +4730,11 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
                 sea: sea0,
                 t: &t,
                 irregular: p.tect.orogen_gully_irregular,
-                zone: relief_zone.as_deref().or(causal_zone),
+                zone: causal_zone,
             },
+            cb8,
             &tune,
         );
-        orogen_dissect(&mut field, &belt, gw, gh, world, sea0, p.peak_m, &tune, cb8.and(causal_zone));
-        if let Some((b, (_, _, frame))) = cb8 {
-            let floor = sea0 + cartalith_terrain::geology::m_to_norm(tune.floor_m, sea0, p.peak_m);
-            cartalith_terrain::belt::dissect::dissect(
-                &mut field,
-                &cartalith_terrain::belt::dissect::DissectInputs { gw, gh, world, cell_km: frame.cell_km, env_m: &b.env_m, rise: &b.rise, sea: sea0, floor },
-            );
-        }
         orogen_belt = Some(late_breach_cells(&belt, tune.dissect_pin_below, causal_zone));
         if p.hypsometry_earth {
             belt_weight = Some(belt);
@@ -6412,14 +6469,15 @@ mod tests {
     /// specification, rock-free", steps 1-3). (a) [`cb8_relief_zones`] reads every drawn zone as the fold belt's code and
     /// leaves `NONE` alone (literal codes). (b) [`orogen_dissect`] with a causal zone map moves no zone cell and still
     /// dissects a belt cell no zone covers. (c) On a 3 200 km window with the switch on, the relief stage (relief on
-    /// against off) lowers the causal belt's ground (`E` over 10 m, land) by a median of more than 20 m, where without
-    /// CB-8 the stand-in is pinned there and the gullies are off, so it moves that ground by a few metres at most
-    /// (measured 2026-12-20 on this window's 20 km cells, where the network grid is the identity: 874 m with CB-8, 0.2 m
-    /// with its call removed). (d) The rise is the same with the folds on and off (D5's `keep`: the folds stand from the
-    /// start). MUTATIONS: the `dissect` call removed (`cb8` as `cb8.filter(|_| false)`) reads (c)'s 0.2 m; `z[i] != NONE`
-    /// in `orogen_dissect`'s pins as `== 255` moves (b)'s zone cell; `FOLD_BELT` as the core's code in
-    /// `cb8_relief_zones` fails (a); the bare surface built with the folds (`inputs(false)` as `inputs(true)` in
-    /// `tectonic_substrate`) fails (d).
+    /// against off) lowers the causal belt's ground in its zones (`E` over 10 m, land, a drawn zone: D1 and D12, Ruling LA
+    /// (ac)) by a median of more than 20 m, where without CB-8 the stand-in is pinned there and the gullies are off, so it
+    /// moves that ground by a few metres at most (measured 2026-12-20 on this window's 20 km cells, where the network grid
+    /// is the identity and D12's fade is one cell: 903 m with CB-8, 0.3 m with its call removed). (d) The rise is the
+    /// same with the folds on and off (D5's `keep`: the folds stand from the start). MUTATIONS: the `dissect` call removed
+    /// (`if let Some(c) = cb8 {` as `if let Some(c) = cb8.filter(|_| false) {` in [`orogen_relief_stage`]) reads (c)'s
+    /// 0.3 m; `z[i] != NONE` in `orogen_dissect`'s pins as `== 255` moves (b)'s zone cell; `FOLD_BELT` as the core's code
+    /// in `cb8_relief_zones` fails (a); the bare surface built with the folds (`inputs(false)` as `inputs(true)` in
+    /// `tectonic_substrate`) fails (d). The stage's own wirings are [`the_relief_stage_wires_cb8_as_specified`]'s.
     #[test]
     fn belt_causal_dissects_its_ground_by_cb8() {
         use cartalith_terrain::belt::zone;
@@ -6444,10 +6502,11 @@ mod tests {
         };
         let (on, off) = (window(true), window(false));
         let env = belt_envelope(&on).expect("a 3 200 km window draws its belts (Ruling KF)").env_m;
+        let z = belt_zone_map(&on).expect("and its zones");
         let (a, b) = (generate_terrain(&on), generate_terrain(&off));
         let mpu = on.peak_m / (1.0 - a.sea_level);
         let mut drop: Vec<f64> = (0..env.len())
-            .filter(|&i| f64::from(env[i]) > 10.0 && f64::from(b.field[i]) > b.sea_level)
+            .filter(|&i| f64::from(env[i]) > 10.0 && z[i] != zone::NONE && f64::from(b.field[i]) > b.sea_level)
             .map(|i| f64::from(b.field[i] - a.field[i]) * mpu)
             .collect();
         assert!(drop.len() >= 100, "the window holds causal ground: {} cells", drop.len());
@@ -6471,6 +6530,78 @@ mod tests {
         assert!(with.structure.fold_m.iter().filter(|&&f| f > 50.0).count() > 100, "the whalebacks stand");
         assert!(with.rise.iter().any(|&r| r > 0.0), "the belt rises somewhere");
         assert!(with.rise.iter().zip(&without.rise).all(|(a, b)| a.to_bits() == b.to_bits()), "the folds moved the rise");
+    }
+
+    /// Protects: the relief stage's own wiring of CB-8 ([`orogen_relief_stage`]; study section 11.10, "CB-8's build
+    /// specification, rock-free", steps 1-3), which the generation tests cannot isolate (two wiring mutants survived the
+    /// build and a third the verifier's run, 2026-12-20). A 320 x 240 km map of 5 km cells, a ramp with a little noise, all
+    /// land, and the relief's belt weight 1 everywhere (`t` 1): a core block (columns 4-27) and a fold-belt block (36-59),
+    /// rows 8-39, `NONE` around them. (a) With CB-8 given but no ground for it (`E` 0), the relief and the stand-in leave
+    /// both blocks' interiors (past the relief's zone ramp, 3 x 2 cells) unmoved: the gully term is held off the core
+    /// (step 1: CB-0 alone keeps a core's gullies) and the stand-in is pinned on the fold belt (step 2); on `NONE` ground
+    /// they move cells by tens of metres. (b) Every cell zoned, `E` 1 000 m and `tune.floor_m` 400: the relief and the
+    /// stand-in are held off, CB-8 alone erodes, no cell ends under the lower of its height before the stage and the sea
+    /// plus 400 m, and that floor binds (D10, read from the `tune` given). MUTATIONS: the relief reading CB-0's zones
+    /// (`relief_zone.as_deref().or(inp.zone)` as `inp.zone`) moves (a)'s core; the stand-in unpinned
+    /// (`cb8.map(|c| c.zone)` as `None`) moves (a)'s fold belt; the floor at the sea itself (`let floor = inp.sea +
+    /// cartalith_terrain::geology::m_to_norm(tune.floor_m, inp.sea, inp.peak_m);` as `let floor = inp.sea;`) fails (b).
+    #[test]
+    fn the_relief_stage_wires_cb8_as_specified() {
+        use cartalith_terrain::belt::zone;
+        let (gw, gh) = (64usize, 48usize);
+        let n = gw * gh;
+        let (sea, peak) = (0.4, 4000.0);
+        let base: Vec<f32> = (0..n).map(|i| 0.42 + 0.004 * (gh - i / gw) as f32 + 0.0004 * ((i * 7 + (i / gw) * 3) % 5) as f32).collect();
+        let t = vec![1.0f32; n];
+        let run = |zone: &[u8], env: &[f32], tune: &cartalith_terrain::orogen::OrogenTuning| -> Vec<f32> {
+            let rise = vec![0f32; n];
+            let mut f = base.clone();
+            let inputs = cartalith_terrain::orogen::OrogenInputs {
+                gw,
+                gh,
+                world: false,
+                seed: 7,
+                map_width_km: 320.0,
+                peak_m: peak,
+                sea,
+                t: &t,
+                irregular: false,
+                zone: Some(zone),
+            };
+            orogen_relief_stage(&mut f, &inputs, Some(Cb8Ground { zone, env_m: env, rise: &rise, cell_km: 5.0 }), tune);
+            f
+        };
+        let mpu = peak / (1.0 - sea);
+        let blocks: Vec<u8> = (0..n)
+            .map(|i| match (i % gw, i / gw) {
+                (4..=27, 8..=39) => zone::CORE,
+                (36..=59, 8..=39) => zone::FOLD_BELT,
+                _ => zone::NONE,
+            })
+            .collect();
+        let tune = cartalith_terrain::orogen::OrogenTuning::default();
+        let a = run(&blocks, &vec![0.0; n], &tune);
+        let moved = |cols: std::ops::RangeInclusive<usize>| {
+            (14..=33).flat_map(|y| cols.clone().map(move |x| y * gw + x)).map(|i| f64::from(a[i] - base[i]).abs() * mpu).fold(0.0, f64::max)
+        };
+        let (core, fold) = (moved(11..=20), moved(43..=52));
+        let none = (0..n).filter(|&i| blocks[i] == zone::NONE).map(|i| f64::from(a[i] - base[i]).abs() * mpu).fold(0.0, f64::max);
+        println!("relief stage: the core interior moved {core:.4} m, the fold belt's {fold:.4} m, NONE ground up to {none:.1} m");
+        assert!(none > 10.0, "the relief and the stand-in act off the zones: {none:.1} m");
+        assert!(core < 0.01, "step 1: the gully term is held off the core (moved {core:.4} m)");
+        assert!(fold < 0.01, "step 2: the stand-in is pinned on the fold belt (moved {fold:.4} m)");
+
+        let floor_m = 400.0;
+        let all = vec![zone::FOLD_BELT; n];
+        let b = run(&all, &vec![1000.0; n], &cartalith_terrain::orogen::OrogenTuning { floor_m, ..tune });
+        let floor = sea + cartalith_terrain::geology::m_to_norm(floor_m, sea, peak);
+        let under = (0..n).filter(|&i| f64::from(b[i]) < f64::from(base[i]).min(floor) - 1e-6).count();
+        let at_floor = (0..n).filter(|&i| f64::from(base[i]) > floor && (f64::from(b[i]) - floor).abs() < 1e-6).count();
+        let eroded = (0..n).filter(|&i| b[i] < base[i]).count();
+        println!("relief stage: CB-8 lowers {eroded} cells, {at_floor} of them to the 400 m floor, {under} under it");
+        assert!(eroded > n / 4, "CB-8 erodes the zoned map: {eroded} cells lowered");
+        assert_eq!(under, 0, "D10: no cell under the lower of its height and the 400 m floor");
+        assert!(at_floor > 0, "the floor binds somewhere");
     }
 
     /// Protects: CB-2 (`TectonicParams::belt_causal`; owner Rulings KK and KM; `MOUNTAIN_BELT_REALISM_STUDY.md` sections
