@@ -1928,6 +1928,25 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   - **Mutants:** the block area counted in fine cells is killed by the depth bar (0.38, 0.47); `smooth` made nearest
     survives it (it is `net`), so `smooth` is judged on the frames.
 - **Thrust sheets' build specification reviewed and edited, 2026-12-20 (Ruling LA (o), (p)); docs only, no Rust changed.** An independent Opus review stood in for the owner: 15 edits applied to study §11.10 (S1 spelled out, S3 forearc read as a subaerial accretionary prism, S6 salt, S8 formula, new bars and mutants); the sheets are built in Rust next, behind the hidden switch under `tect.belt_causal`; built the same day (entry "CB-6's thrust sheets").
+- **CB-7's study, 2026-12-20 (Ruling LA (r)): the rock drives vergence, the exposed beds and the erosion coefficient; a
+  draft build specification for an independent review (study §11.11). Python and docs only, no Rust changed; not built.**
+  `cartalith-native/docs/evidence/causal-belts-cb7-study-2026-12-20/` (`lith.py`, `cb7.py`, README, `results/`, `frames/`).
+  - **Sourced review** (README section 2): Dahlen 1990, Clift and Vannucchi 2004, Schmalholz and Mancktelow 2016, Stock
+    et al. 2005, Hoek and Brown 1997 and Zondervan et al.'s 2022 abstract read; the rest abstracts, each row saying which.
+  - **`lith.py`** ports `foreland::column_at`/`beds_at` and `cartalith_noise::hash`: 0 mismatches over every cell of three
+    dumped worlds.
+  - **Vergence by detachment** (shale and basement folds with the sheets' forelimb, salt folds symmetric): forelimb ratio
+    over round 4's 1.42-1.58 shale, 1.55 basement, 1.00-1.01 salt at 800 and 1 600 km, the salt mutant 1.52-1.55; at
+    3 200 km a fold is 4-6 cells and shale reads 1.05-1.16. No CB-R2 verdict moves.
+  - **The bed intersect** (crests on the competent member, synclines in the weak beds, fill above): CB-C2 (c) 0.998-1.000
+    and 1.000 at stage 6, both mutants 0.11-0.30.
+  - **Rock in CB-8's erosion**, `(kappa / 0.8) ** c` re-cut every step: no binding CB-R2 failure on any arm; 1 600 km
+    71077345 `1+` reads 1.28 on 7 (c 0.5) and 1.38 on 8 (c 1); relief on competent over weak rock, against rock-blind,
+    1.19-1.64 at c 1 and 0.91-1.21 at c 0.5; CB-C2 (d) reads negative at every c (it measures structure; G6 replaces it
+    in the belt); crests on the member after erosion 17-61 % rock-blind, 9-43 % at c 1; p90 cut up 1.4-2.1x at c 1.
+  - **Found:** the engine's forearc is granite (85-99 %), so rock moves the cut onto the fold belt; a straight-edged gap
+    in the sheet ground became a straight scarp, fixed in the prototype by giving the prism's rock to the whole outer
+    forearc. Owner questions owed: forearcs by trench sediment, the contrast `c`, crest breaching (OUTSTANDING).
 - **Next.** Ruling KS (2026-12-15) adopts that order: folds first, then the rivers that form; CB-5 is dropped and not
   built. Stage 3's fill moved into CB-6, which is built with its folds (entry below); the thrust sheets wait on O11. The front-tier arc core (Ruling KR) is built (entry below); the wall above was fixed in the same change.
 

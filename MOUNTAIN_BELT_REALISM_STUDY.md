@@ -1101,7 +1101,7 @@ frames at x1, x4 and x16 opened beside this study's real sheets, and the doc com
 | **CB-4** tiers | `belt_tier` replaces `belts_on`; the front tier replaces the stamps; 800 km sheets for O1 | 3 | small to medium | CB-3 |
 | **CB-5** trunk rivers (**dropped by Ruling KS, 2026-12-15; kept as the record**) | `trunks`: outlets, catchments, courses as smoothed lines in planet km, bounded-depth floor pins, the corridor weight. No tilt, no valley sides, no tributaries, none under two cells. Judged on CB-R3a, CB-R3b, CB-R5, CB-R6 and the whole-world RMS, not on CB-R3. Reuses the parked branch's `front_km`, head picking and search. **Starts only after the revised prototype run passes (section 11.8)**; it has failed, and failed again on a drained stage 3. With the folds first it passes, but that is O8's order, not this one, so the row waits on O8 (section 11.9) | 4 | medium | CB-2; the prototype run |
 | **CB-6** structure | **First, by Ruling KS: take `fold_relief` out of the envelope, then stage 3's sediment fill and sediment-floored synclines (prototype: `causal-belts-cb5-o8-2026-12-15`); no trunks to plunge into. Its Rust has not started. After four Python rounds the specification is section 11.10's round 4; O10 is answered (Ruling KZ, 2026-12-19), so it may be built.** `structure_at`: whalebacks with staggered relay gaps (synclines drain along strike), flat synclines, smoothed strike, plunge into trunks and coasts, the sampling rule. Replaces `fold_relief` under the switch. **The kill gate of section 11.8, and where CB-R3 and CB-R4 are judged** | 5 | medium to large | CB-1, CB-4 |
-| **CB-7** geology | `intersect_beds`; the volcanic overlay as a second pass; LB-B5 and LB-B7 | 6 | medium | CB-6 |
+| **CB-7** geology | `intersect_beds`; the volcanic overlay as a second pass; LB-B5 and LB-B7. **Ruling LA (r): the rock also drives the structure. Study 2026-12-20 (section 11.11, draft for an independent review): vergence by detachment, the bed intersect, the coefficient by rock for CB-8; owner questions on `c` and forearcs** | 6 | medium | CB-6 |
 | **CB-8** dissection | **By Ruling KS the rivers that form are carved here: show that erosion keeps them and that they hold still between resolutions; pinned courses are the fallback.** `belt_dissect`: the rock kernel with trunks pinned and the column re-cut, which is where a trunk valley gets its shape, width and tributaries; the lift gone; the gully decision on sheets. **Python round 2026-12-20 (section 11.10, "CB-8 in Python"): no erosion passes every bare flank yet. The best, network growth with the folds kept, passes the folded flanks and brings coherence into span on 17 of 20 surfaces. It fails four bare flanks 117-239 km wide; O11 (section 11.9) comes first. Thrust sheets on wide flanks (2026-12-20) fix two of the four and push one held-out flank over; O11 is parked for the owner. Column 4 is the target and the erosion is made independent of cell size first (Ruling LA (e), (f)): the drainage area on a fixed 1.5625 km network grid cuts as deep at every scale (section 11.10, "CB-8's cell size"); 71077345 `1+` and 12345 `2+` stay over** | 7 | medium to large | CB-7 |
 | **CB-9** order, bars, flip | volcanoes after dissection and the breach mask (stage 8); the tile path's entry points; every bar at every scale; section 11.6's re-baseline; owner acceptance; the switch on in `params::defaults`; STATUS, DECISIONS section 7p, `GENERATION_PARAMETERS.md` | 8 | medium | all |
 | **BR-6** | x16 detail in the tile path, reading `structure_at`, the beds' dip and the trunk vectors (B12; `LOD_DETAIL_SCOPE.md`) | - | medium | CB-9 |
@@ -1119,7 +1119,7 @@ and CB-6.
 
 | Risk | Measure early | Kill or change if |
 |---|---|---|
-| **Rock-aware erosion does nothing.** GF-2's processes fail B1' on 5 of 5 seeds, on worlds with no structure (STATUS, Geology: rho 0.023-0.114 against 0.15). **Run 2026-12-20 on 3 200 km 4242 (section 11.10, "CB-8 in Python"), with a stand-in rock map whose contacts follow round 4's folds: not met for carbonate cover.** CB-C2 (d) reads 0.18 with limestone crests and 0.125 with sandstone at the engine's contrast 0.5, and 0.39 at 1.0; every permuted control is under 0.005. CB-8 may be rock-aware, with its contrast set against this bar | at CB-7, before CB-8 is built: run the existing rock kernel inside today's `orogen_dissect` on one 3 200 km world and read CB-C2 (d) | rho stays under 0.15 with bed contacts that follow the folds. Then CB-8 ships rock-blind with trunks pinned, and the belt reads from stage 5 alone. Stage 6 still gives the rock map |
+| **Rock-aware erosion does nothing.** GF-2's processes fail B1' on 5 of 5 seeds, on worlds with no structure (STATUS, Geology: rho 0.023-0.114 against 0.15). **Run 2026-12-20 on 3 200 km 4242 (section 11.10, "CB-8 in Python"), with a stand-in rock map whose contacts follow round 4's folds: not met for carbonate cover.** CB-C2 (d) reads 0.18 with limestone crests and 0.125 with sandstone at the engine's contrast 0.5, and 0.39 at 1.0; every permuted control is under 0.005. CB-8 may be rock-aware, with its contrast set against this bar. **CB-7 study 2026-12-20 (section 11.11): with the real bed stack and `net+smooth`, CB-C2 (d) reads negative at every contrast (-0.43 to +0.01): the member is on the crests, which are cut most, so the bar measures structure. G6 (relief on competent over weak rock against rock-blind) replaces it in the belt: 1.19-1.64 at c 1, 0.91-1.21 at c 0.5** | at CB-7, before CB-8 is built: run the existing rock kernel inside today's `orogen_dissect` on one 3 200 km world and read CB-C2 (d) | rho stays under 0.15 with bed contacts that follow the folds. Then CB-8 ships rock-blind with trunks pinned, and the belt reads from stage 5 alone. Stage 6 still gives the rock map |
 | **Whalebacks dam drainage**, as BR-3's periclines do | at CB-6: CB-R4's count on the stage-5 surface, and CB-R3 on a plain D8 routing of it, before any erosion | more than 30 closed basins, or capture under 0.8. Fix the structure (the relay staggering, the syncline floors' fall along strike), not the breach and not a tilt |
 | **It still does not look like a belt** (the owner's test) | at CB-6: sheets at x1 and x4 beside the real Zagros and Valley and Ridge, with B1-B5 | the sheets read as contour lines or as rings, as two of BR-3's earlier builds did (its evidence README, section 2) |
 | **A day in Python saves a week in Rust** | **done once, 2026-12-15: no-go as first drafted** (CB-R3 0.63, 0.65, 0.82; basins 13-42 on the stage-5 stand-in, 4242 over 30; trenches; evidence README above). The revised design is read through the prototype again before CB-5's Rust: the brief below | the re-run fails CB-R3 on 2 of 3 seeds, or CB-R4 on any: stop, and bring O7 and the sheets to the owner |
@@ -1755,3 +1755,88 @@ held-out 71077345 and 483920, each bar with a named literal mutant:
 
 The mutants are proposals; one that stays green means the bar cannot see that fault: choose another and say so. The Python is the
 reference for the design, not a cell-for-cell oracle (numpy's draws). **Opus at xhigh; reviewed in the owner's place, Ruling LA (o); forearc accepted, Ruling LA (p).**
+
+### 11.11 CB-7: the rock drives the structure and the cut (Ruling LA (r)): **draft, for an independent review** (2026-12-20)
+
+Ruling LA (r) asked that the rock types also drive what the tectonics generate, not only the erosion, with a short
+sourced study first. The study, its prototype and every number below are in
+`cartalith-native/docs/evidence/causal-belts-cb7-study-2026-12-20/` (README sections 2-10; "measured" means produced
+there on 2026-12-20). This section is the build specification it proposes. **It is a draft for an independent review,
+not a ruling; the owner decides the contrast `c` and the forearcs (questions below).**
+
+**What the literature gives** (README section 2: Dahlen 1990 read in full; Clift and Vannucchi 2004, Schmalholz and
+Mancktelow 2016, Stock et al. 2005, Hoek and Brown 1997 and Zondervan et al.'s 2022 abstract read; the rest abstracts).
+A belt on shale or basement verges toward its foreland; a belt on salt "generally lack[s] a dominant sense of vergence"
+and carries "broad, relatively symmetric folds" (Dahlen 1990, p. 95). The competent member sets the wavelength (Biot;
+Currie et al. 1962), the detachment the taper (Davis, Suppe and Dahlen 1983; over salt alpha + beta of 1 degree or
+less), the trench's sediment whether a forearc accretes (over about 1 km) or erodes (Clift and Vannucchi 2004). Resistant
+beds hold the ridges, and the landscape spreads K by one order of magnitude across a belt's lithologies, half the
+intact rock's two (`K ∝ UCS^-2`; Zondervan et al.).
+
+**What the engine already has.** The foreland column (LB-1) drives the taper (CB-2), the fold spacing (27 x the member x
+1.3, x 1.15 on salt) and folds against sheets (`Detachment::Basement`). Missing: vergence (CB-6's folds are symmetric,
+the sheets spec makes every sheet asymmetric) and the rock each landform exposes (nothing reads the column at stage 6
+under the causal switch).
+
+**Measured on three worlds** (3 200 km 4242 and 31337, 1 600 km 71077345; vergence also at 800 km 31337 and 4242):
+- vergence by detachment reads at 800 and 1 600 km: forelimb ratio over round 4's on the same cells, shale 1.42-1.58,
+  basement 1.55, salt 1.00-1.01, the salt mutant 1.52-1.55; at 3 200 km a fold lens is 4-6 cells and shale reads only
+  1.05-1.16. Vergence moves no CB-R2 verdict and coherence by at most 0.04;
+- the intersect below puts the member on 99.8-100 % of crest cells and weak rock on 100 % of syncline floors at stage 6;
+  after CB-8's `net+smooth`, 17-61 % of crests are still on the member rock-blind (the member, 0.19-0.44 km, is thinner
+  than the crests' median cut of 333-472 m), 9-43 % at c 1;
+- with the rock in the erosion, relief stands on the competent rock: relief on competent over weak cells, against the
+  same world rock-blind, 1.19-1.64 at c 1 and 0.91-1.21 at c 0.5; CB-C2 (d) as written reads negative at every c
+  (-0.43 to +0.01: the member is on the crests, which stand highest and are cut most), so it measures structure;
+- no binding CB-R2 failure on any arm; 1 600 km 71077345 `1+`, over on 5 outlets since the cell-size round, reads 1.28
+  on 7 at c 0.5 and 1.38 on 8 at c 1; coherence stays in span (0.24-0.58); the p90 cut rises 1.4-2.1x at c 1;
+- the engine's forearc is granite (85-99 % of `FOREARC` land): rock-aware erosion moves the cut from the forearc to the
+  fold belt, and a straight-edged gap in the sheet ground became a straight scarp until the prism's rock was given to the
+  whole outer forearc (`prism`).
+
+**Where it goes.** Stage 5 (`belt::structure`): vergence by detachment for the folds, and two exports. Stage 6
+(`geology::intersect_beds`, new): the depth rule. Stage 7 (CB-8): the coefficient by rock, re-cut each refresh. Behind a
+new hidden §7p switch under `tect.belt_causal` (name the build's choice), off at both boundaries until the owner says,
+read only when `tect.belt_causal` is on. The volcanic overlay runs after the intersect as its second pass, unchanged.
+
+| # | What | Rule or constant | Source |
+|---|---|---|---|
+| G-R1 | Vergence | each fold drawn with S8's forelimb kernel at a share chosen by the column's detachment at its axis middle: `FORELIMB_SHARE` (0.35) on shale and basement columns, 0.5 (symmetric) on salt; S8's front direction. Sheets unchanged (S8) | Dahlen 1990 p. 95; Davis and Engelder 1985 (via Dahlen); Costa and Vendeville 2002 (abstract); `FORELIMB_SHARE` is the engine's labelled judgement |
+| G-R2 | Structure exports | `Structure` gains, per cell, the share of the winning lens's own peak (folds and sheets), and step 7's fill depth | the prototype estimated the peak with a 25/50 km maximum filter (window-dependent) and the fill by subtraction (float32 rounding put half the crests in the fill before `FILL_MIN_M`) |
+| G-R3 | The stack | `foreland::beds_at` at the cell's planet km; a basement column takes LB-4's cap (`competent_km`, the patch's facies) over shale to the cover's base; then the detachment (shale, or salt read as shale's kappa: no evaporite `Rock`), then gneiss | LB-1, LB-4 (built) |
+| G-R4 | Depth of the ground | on fold ground (zones 2, 9, 6; `E` > 10 m; land), sheet ground and prism ground: `t0 x min(1, share / RIDGE_SHARE) - fill`, `t0` the top weak bed, **`RIDGE_SHARE` = 0.25**; negative is fill (weak; shale's kappa) | judgement (a lens's foot); the whaleback is the member's carapace (section 10, LB-3) |
+| G-R5 | Stage 6 output | `rock_top` the bed at that depth, `rock_sub` the next, `contact` its depth; elsewhere LB-4 as today | `GeologyColumn`'s two layers |
+| G-R6 | Prism ground | the outer half (`in` 0.5) of every bare forearc flank, at any width, takes the column's stack; the sheets stay where W0 puts them | judgement, pending question 1; fixes the straight scarp measured on 3 200 km 31337 |
+| G-R7 | Erosion coefficient | CB-8's coefficient x `(kappa / KAPPA_REF) ** c`, **`KAPPA_REF` = 0.8**, kappa `ROCK_PROPS`'; rock-blind at `c` = 0 by control flow; never floored, never per map | 0.8: the belt's measured geometric mean, 0.67-0.84; `c` question 2 |
+| G-R8 | Re-cut | at every routing refresh, each cell's pair re-read from its stage-6 depth plus the cut (the uneroded top lifted with the uplift `keep` applies, minus the surface) | measured: the cut crosses two or more contacts on 2-3 % of the ground rock-blind, 7-18 % at c 1, so two layers between refreshes are not enough |
+
+**Must never:** change a column draw (LB-1's values and LB-B6); read a river; put a rock contact where the structure does
+not change (a mask edge); normalise by a per-map mean; floor kappa; run on the parity path.
+
+**Bars**, on `mrb_belts.rs`'s dumps at 800, 1 600 and 3 200 km on section 11.5's seeds and the held-out 71077345 and
+483920, each with a named literal mutant (proposals: a mutant that stays green means the bar cannot see that fault):
+
+| Bar | Number | Prototype | Mutant that must turn it red |
+|---|---|---|---|
+| Switch-off identity | CB-7's switch off: stage 6 bit-identical to today's; `tect.belt_causal` off: every output bit-identical | `verg`'s symmetric redraw rebuilds round 4 within 0.06 mm | the switch ignored |
+| G3 vergence | forelimb ratio (the sheets' bar) of the folds over the switch-off folds on the same cells, read at 800 km (and 1 600 km): at least 1.25 on shale and on basement cells, 0.9-1.1 on salt cells, per world with 500 or more such cells | 1.42-1.58; 1.55; 1.00-1.01 | the salt share 0.5 to 0.35 (1.52-1.55) |
+| G4 CB-C2 (c) at stage 6 | crest cells (lens share at least 0.5) on the competent member at least 80 %; syncline floors (fill over 1 m) weak at least 80 % | 0.998-1.000; 1.000 | `RIDGE_SHARE` 0.25 to 1.0 (0.11-0.30); `t0` dropped (0.11-0.29) |
+| G5 LB-B5 | fold-belt land sedimentary at least 80 %, gneiss and schist at most 10 %, at stage 6 and after stage 7 | 1.000 / 0.000; after: 0.98-1.00 / 0.00-0.02 | the cut read in metres as km (proposed, not run) |
+| G6 rock in the relief (replaces CB-C2 (d) in the belt) | median 9 x 9 relief on competent over weak fold-ground cells, after stage 7, over the same ratio rock-blind: at least 1.15 per world (judgement, between c 0.5's 0.91-1.21 and c 1's 1.19-1.64) | 1.19-1.64 at c 1 | `c` to 0 (1.00 by construction); the re-cut dropped, the rock held at stage 6 (proposed, not run) |
+| G7 no regression | binding CB-R2 failures not above CB-8 rock-blind's; coherence 0.18-0.60; B13a within 0.005, B13b within 15 %; `stuck` reported | 0 against 0; 0.24-0.58; 0, 0; `stuck` +0.08 to +0.15 | - |
+| G8 contacts | rock contacts across a mask edge where the ridge is under 1 m on both sides: report per world and frame at x4 | the 31337 scarp, gone with G-R6 | G-R6 dropped |
+| LB-B7 | karst's and the carve's bars re-run | not run | - |
+| LB-B6 | the stage-6 rock identical at matched planet km on an 800 and a 3 200 km window, away from the window's edge by more than the structure's reach | not run | the lens peak taken from a maximum filter |
+
+**Hooks into the sheets and CB-8** (their files untouched by this study). The sheets, built in Rust the same day behind
+`tect.belt_sheets` (`Structure` gains `sheet_m`, `sheet_axes`, `sheet_ground`): G-R1 reuses S8's kernel for the folds
+with one more input; G-R2's exports; G-R6 can take its flank geometry from `flank::sheet_ground`'s; S8's "salt
+columns are asymmetric too" stays right for forearc sheets; forelimb bars are read at 800 km (the Rust build's own
+forelimb bar is not met on 12345 at 3 200 and 1 600 km, for its own stated cause). CB-8: G-R7 and G-R8 (the GF-2 kernel already switches `rock_top` to `rock_sub` in its
+loop; CB-7 supplies the next pair at each refresh), and its own fill must absorb the extra `stuck`.
+
+**Owner questions** (README section 10): (1) forearcs by trench sediment, about 4 in 10 accretionary with sheets and prism
+rock, the rest a bare crystalline forearc (the real bare flanks that read are erosive margins; it would take sheets off
+some wide flanks O11's fix covers); (2) `c` 1 (the literature's landscape range; G6 passes on all three worlds) or 0.5
+(the engine's; G6 fails on two of three; fewer crests breached); (3) whether 39-84 % of crests breached rock-blind is the
+maturity wanted, or LB-1's member (a judgement) should be thicker. **Opus at xhigh to build; an independent review first.**
