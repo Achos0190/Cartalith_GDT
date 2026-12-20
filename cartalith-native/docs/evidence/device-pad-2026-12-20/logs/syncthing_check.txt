@@ -1,0 +1,4 @@
+events after baseline 0 ; vault events inside test folder 0 outside 0
+QC74KQL True 2026-12-20T01:17:14
+RIWEHV7 True 2026-12-20T01:17:14
+folder state idle needFiles 0

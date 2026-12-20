@@ -1,0 +1,305 @@
+12-20 00:44:04.703  5263  5285 I iopgp   : record start: org.cartalith.walkingskeleton 10415 11901 coldStart
+12-20 00:44:04.711 11901 11901 I Zygote  : Process 11901 created for org.cartalith.walkingskeleton
+12-20 00:44:04.718 11901 11901 W OplusGcSupressionHelper: 	at system.ext.registry.BaseCommonCoreRegistryFoundation$$ExternalSyntheticLambda20.createExtWith(D8$$SyntheticClass:0)
+12-20 00:44:04.740 11901 11901 I walkingskeleton: Duplicate interns in the .data.img.rel.ro section of /data/app/~~xY3zM86voJEMVAGwKK_TVw==/org.cartalith.walkingskeleton-sViDu4Rgq_Jc8JpvRN0ZfQ==/oat/arm64/base.odex mapped to immutable spaces.
+12-20 00:44:04.740 11901 11901 D nativeloader: Configuring clns-9 for other apk /data/app/~~xY3zM86voJEMVAGwKK_TVw==/org.cartalith.walkingskeleton-sViDu4Rgq_Jc8JpvRN0ZfQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~xY3zM86voJEMVAGwKK_TVw==/org.cartalith.walkingskeleton-sViDu4Rgq_Jc8JpvRN0ZfQ==/lib/arm64:/data/app/~~xY3zM86voJEMVAGwKK_TVw==/org.cartalith.walkingskeleton-sViDu4Rgq_Jc8JpvRN0ZfQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/org.cartalith.walkingskeleton
+12-20 00:44:04.743 11901 11901 V GraphicsEnvironment: org.cartalith.walkingskeleton is not listed in per-application setting
+12-20 00:44:04.749  3786  4877 I FlexibleTaskPerformanceManager:  numActivities=1 lastActiveTime=2077602912 supportsSplitScreenMultiWindow=true supportsMultiWindow=true supportsPocketStudioMultiWindow=true isInFlexibleEmbedded = false uid = 10415 pid = 11901 supportsMultiWindowWithoutConstraints=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{65ab41a Task{113d361 #1607 type=standard A=10415:org.cartalith.walkingskeleton}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0)
+12-20 00:44:04.750  3786  4877 I FlexibleTaskPerformanceManager:  numActivities=1 lastActiveTime=2077602912 supportsSplitScreenMultiWindow=true supportsMultiWindow=true supportsPocketStudioMultiWindow=true isInFlexibleEmbedded = false uid = 10415 pid = 11901 supportsMultiWindowWithoutConstraints=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{65ab41a Task{113d361 #1607 type=standard A=10415:org.cartalith.walkingskeleton}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0)
+12-20 00:44:04.750 11901 11901 D ActivityLaunchMetrics: com.godot.game.GodotAppLauncher onStart: no valid click (ignored)
+12-20 00:44:04.753 11901 11935 D vulkan  : searching for layers in '/data/app/~~xY3zM86voJEMVAGwKK_TVw==/org.cartalith.walkingskeleton-sViDu4Rgq_Jc8JpvRN0ZfQ==/lib/arm64'
+12-20 00:44:04.753 11901 11935 D vulkan  : searching for layers in '/data/app/~~xY3zM86voJEMVAGwKK_TVw==/org.cartalith.walkingskeleton-sViDu4Rgq_Jc8JpvRN0ZfQ==/base.apk!/lib/arm64-v8a'
+12-20 00:44:04.754 11901 11901 D OplusScrollManager: hookActivity: ActivityInfo{7d62c23 com.godot.game.GodotAppLauncher} mRTOptEnable false mStartScrollerSpringEnable false
+12-20 00:44:04.761 11901 11901 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher mCallingUid=2000 } with parameters []
+12-20 00:44:04.761 11901 11901 D OplusPredictiveBackController: should not HookOnBackInvokedCallbackEnabled for application com.godot.game.GodotApp@1ba6413 sdk: 36
+12-20 00:44:04.761 11901 11901 D OplusPredictiveBackController: initPredictiveBackConfig for com.godot.game.GodotApp@1ba6413 initPredictiveBackConfig mShouldInterceptKeyEvent false
+12-20 00:44:04.761 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 00:44:04.761 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 00:44:04.772 11901 11901 D nativeloader: Load /data/app/~~xY3zM86voJEMVAGwKK_TVw==/org.cartalith.walkingskeleton-sViDu4Rgq_Jc8JpvRN0ZfQ==/base.apk!/lib/arm64-v8a/libgodot_android.so using class loader ns clns-9 (caller=/data/app/~~xY3zM86voJEMVAGwKK_TVw==/org.cartalith.walkingskeleton-sViDu4Rgq_Jc8JpvRN0ZfQ==/base.apk): ok
+12-20 00:44:04.774 11901 11935 I AdrenoVK-0: Process Name        : org.cartalith.walkingskeleton
+12-20 00:44:04.793 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 00:44:04.793 11901 11901 D ActivityThread: ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher} checkFinished=false 2
+12-20 00:44:04.793 11901 11901 V AutofillManager: Constructing AutofillManager instance: android.view.autofill.AutofillManager@d3110be with context: com.godot.game.GodotApp@1ba6413
+12-20 00:44:04.794 11901 11901 D WindowManager: Add to mViews: com.android.internal.policy.DecorView{e7b5970 I.E...... R.....ID 0,0-0,0 alpha=1.0 viewInfo = }[GodotAppLauncher],pkg= org.cartalith.walkingskeleton
+12-20 00:44:04.798 11901 11901 D OplusScrollManager: hookActivity: ActivityInfo{7d62c23 com.godot.game.GodotAppLauncher} mRTOptEnable false mStartScrollerSpringEnable false
+12-20 00:44:04.798 11901 11901 I DynamicFramerate [AnimationInfoManager]: updatePixelSize: sPixelSize has been updated, process = org.cartalith.walkingskeleton
+12-20 00:44:04.798 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 00:44:04.799 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 00:44:04.799 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 00:44:04.799 11901 11901 D WindowOnBackDispatcher: setTopOnBackInvokedCallback (unwrapped): android.view.ViewRootImpl$$ExternalSyntheticLambda14@cf38ed2
+12-20 00:44:04.800 11901 11901 D ViewRootImplExtImpl: wrapConfigInfoIntoFlags rotation=1, smallestScreenWidthDp=0, isAutolayoutSwdpModified=false, residentWS=false, scenario=0, bounds=Rect(0, 0 - 3392, 2400), isFirstDraw=true, relayoutAsync=false, flags=0, newFlags=-369098744, title=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher
+12-20 00:44:04.804 11901 11901 D SurfaceView: 241943901, SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher], layerid: 17172 createBlastSurfaceControls
+12-20 00:44:04.804 11901 11901 D BufferQueueConsumer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:0,p:-1,c:11901) setMaxAcquiredBufferCount: 3
+12-20 00:44:04.805 11901 11901 I Surface : Creating surface for consumer e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1 with slotExpansion=1 for 64 slots
+12-20 00:44:04.805 11901 11901 I SurfaceControl:  setExtendedRangeBrightness sc=Surface(name=VRI-org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher#17167)/@0x85b1393,currentBufferRatio=1.0,desiredRatio=1.0
+12-20 00:44:04.807 11901 11955 I AdrenoGLES-0: Process Name                     : org.cartalith.walkingskeleton
+12-20 00:44:04.810 11901 11901 I DynamicFramerate [FRTCConfigManager]: FRTCConfigManager: FRTC_CAPABILITY = 0, package name = org.cartalith.walkingskeleton, WINDOW_ANIMATION_SPEED_RATE = 10, SCROLL_ANIMATION_SPEED_RATE = 20, PACKAGE_ENABLE = true
+12-20 00:44:04.810 11901 11901 I DynamicFramerate [DynamicFrameRateController]: init info: mPackageName = org.cartalith.walkingskeleton, mIsEnabled = true
+12-20 00:44:04.810 11901 11901 D ViewRootImplExtImpl: wrapConfigInfoIntoFlags rotation=1, smallestScreenWidthDp=1079, isAutolayoutSwdpModified=false, residentWS=false, scenario=0, bounds=Rect(0, 0 - 3392, 2400), isFirstDraw=true, relayoutAsync=true, flags=0, newFlags=-369064216, title=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher
+12-20 00:44:04.810 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:1,p:11901,c:11901) connect: api=1 producerControlledByApp=true
+12-20 00:44:04.810 11901 11955 D SurfaceExtensionQD: createThreads: e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1
+12-20 00:44:04.811 11901 11955 I godot   : Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+12-20 00:44:04.825 11901 11901 I SurfaceControl:  setExtendedRangeBrightness sc=Surface(name=VRI-org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher#17167)/@0x85b1393,currentBufferRatio=1.0,desiredRatio=1.0
+12-20 00:44:04.849  5263  5285 I iopgp   : record stop: org.cartalith.walkingskeleton 10415 11901 coldStart
+12-20 00:44:05.089 11901 11955 I godot   : OpenGL API OpenGL ES 3.2 V@0800.80.1 (GIT@53a40df626, I4a8465d626, 1790589655) (Date:09/28/26) - Compatibility - Using Device: Qualcomm - Adreno (TM) 830
+12-20 00:44:05.112  2714 28151 I UsecaseValidator: verifyAudioAttributes update usage: 1 to AUDIO_USAGE_GAME for output: 13 pid: 11901 package: org.cartalith.walkingskeleton
+12-20 00:44:05.114 11901 11955 I godot   : 
+12-20 00:44:05.171 11901 11955 D BLASTBufferQueue: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1](f:0,a:1) acquireNextBufferLocked size=3392x2400 mFrameNumber=1 applyTransaction=true mTimestamp=495641080498515(auto) mPendingTransactions.size=0 graphicBufferId=51114405789700 transform=0
+12-20 00:44:05.204 11901 11901 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=org.cartalith.walkingskeleton
+12-20 00:44:05.519  5375  5375 D SubsysEventListenerManager: audio playback state changed: rawState: [1] state: 1 streamType: STREAM_MUSIC pkgName: org.cartalith.walkingskeleton pid: 11901 uid: 10415
+12-20 00:44:05.881 11901 11926 D OplusScrollToTopManager: org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher,This com.android.internal.policy.DecorView{e7b5970 V.E...... R....... 0,0-3392,2400 alpha=1.0 viewInfo = }[GodotAppLauncher] change focus to true
+12-20 00:44:06.780 11901 11955 I godot   : Cartalith shell build 9620916bc21a
+12-20 00:44:09.954 11901 12127 D ProfileInstaller: Installing profile for org.cartalith.walkingskeleton
+12-20 00:44:27.620 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:44:27.621 11901 11901 D ViewExtract: [OplusViewExtractManager] OplusViewExtractManager init org.cartalith.walkingskeleton
+12-20 00:44:27.737 11901 11955 I AdrenoVK-0: Process Name        : org.cartalith.walkingskeleton
+12-20 00:44:38.495 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:06.067 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:07.288 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:18.001 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:19.145 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:38.488 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:40.550 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:40.693 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:46.275 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:51.679 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:45:51.782 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:46:01.252 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:46:01.302 11901 14316 I cartalith_godot::gen_watch: generate started
+12-20 00:46:01.302 11901 14316 I cartalith_godot::gen_watch: [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+12-20 00:46:06.302 11901 14319 W cartalith_godot::gen_watch: STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 4 Tectonics; 8 rayon threads)
+12-20 00:46:10.853 11901 14316 I cartalith_godot::gen_watch: [generate +9.6 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 9.6 s)
+12-20 00:46:10.910 11901 14316 I cartalith_godot::gen_watch: [generate +9.6 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.1 s)
+12-20 00:46:10.911 11901 14316 I cartalith_godot::gen_watch: [generate +9.6 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+12-20 00:46:11.302 11901 14319 W cartalith_godot::gen_watch: STILL IN 'civ: water bodies, biome, soil, carrying capacity' for 0 s (generate running 10 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-20 00:46:11.470 11901 14316 I cartalith_godot::gen_watch: [generate +10.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.6 s)
+12-20 00:46:12.066 11901 14316 I cartalith_godot::gen_watch: [generate +10.8 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.6 s)
+12-20 00:46:12.271 11901 14316 I cartalith_godot::gen_watch: [generate +11.0 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.2 s)
+12-20 00:46:12.306 11901 14316 I cartalith_godot::gen_watch: [generate +11.0 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+12-20 00:46:12.643 11901 14316 I cartalith_godot::gen_watch: [generate +11.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.3 s)
+12-20 00:46:15.555 11901 14316 I cartalith_godot::gen_watch: [generate +14.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 2.9 s)
+12-20 00:46:15.564 11901 14316 I cartalith_godot::gen_watch: [generate +14.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+12-20 00:46:15.663 11901 14316 I cartalith_godot::gen_watch: [generate +14.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+12-20 00:46:15.701 11901 14316 I cartalith_godot::gen_watch: [generate +14.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+12-20 00:46:16.290 11901 14316 I cartalith_godot::gen_watch: [generate +15.0 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.6 s)
+12-20 00:46:16.303 11901 14319 W cartalith_godot::gen_watch: STILL IN 'civ: territory' for 0 s (generate running 15 s; engine stage 10 Resources & soils; 8 rayon threads)
+12-20 00:46:17.195 11901 14316 I cartalith_godot::gen_watch: [generate +15.9 s] civ: provinces (previous step 'civ: territory' took 0.9 s)
+12-20 00:46:17.195 11901 14316 I cartalith_godot::gen_watch: [generate +15.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+12-20 00:46:17.666 11901 14316 I cartalith_godot::gen_watch: [generate +16.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.5 s)
+12-20 00:46:17.674 11901 14316 I cartalith_godot::gen_watch: [generate +16.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+12-20 00:46:17.676 11901 14316 I cartalith_godot::gen_watch: [generate +16.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+12-20 00:46:17.676 11901 14316 I cartalith_godot::gen_watch: generate finished in 16.4 s
+12-20 00:46:17.676 11901 14316 I cartalith_godot::gen_watch: warm started
+12-20 00:46:17.676 11901 14316 I cartalith_godot::gen_watch: [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+12-20 00:46:18.183 11901 14316 I cartalith_godot::gen_watch: [warm +0.5 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.5 s)
+12-20 00:46:18.874 11901 14316 I cartalith_godot::gen_watch: [warm +1.2 s] warm: river network (previous step 'warm: valley shading' took 0.7 s)
+12-20 00:46:18.874 11901 14316 I cartalith_godot::gen_watch: [warm +1.2 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+12-20 00:46:18.880 11901 14316 I cartalith_godot::gen_watch: [warm +1.2 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+12-20 00:46:19.147 11901 14316 I cartalith_godot::gen_watch: [warm +1.5 s] warm: river detail field (previous step 'warm: river colour field' took 0.3 s)
+12-20 00:46:19.433 11901 14316 I cartalith_godot::gen_watch: [warm +1.8 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.3 s)
+12-20 00:46:19.433 11901 14316 I cartalith_godot::gen_watch: [warm +1.8 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+12-20 00:46:20.056 11901 14316 I cartalith_godot::gen_watch: [warm +2.4 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.6 s)
+12-20 00:46:20.056 11901 14316 I cartalith_godot::gen_watch: [warm +2.4 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+12-20 00:46:20.056 11901 14316 I cartalith_godot::gen_watch: [warm +2.4 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+12-20 00:46:20.059 11901 14316 I cartalith_godot::gen_watch: [warm +2.4 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+12-20 00:46:20.060 11901 14316 I cartalith_godot::gen_watch: [warm +2.4 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+12-20 00:46:20.060 11901 14316 I cartalith_godot::gen_watch: warm finished in 2.4 s
+12-20 00:46:20.060 11901 14538 I cartalith_godot::gen_watch: markers job: drawn water and setback fields
+12-20 00:46:20.060 11901 14538 I cartalith_godot::gen_watch: markers job: table
+12-20 00:46:20.073 11901 11955 I cartalith_godot::progress_bridge: shell: generate: the worker returned (ok=true); the main thread's handlers start
+12-20 00:46:22.128 11901 11955 I cartalith_godot::gen_watch: town origins: drawn river index
+12-20 00:46:22.128 11901 11955 I cartalith_godot::gen_watch: town origins: town water
+12-20 00:46:22.128 11901 11955 I cartalith_godot::gen_watch: town origins: origins
+12-20 00:46:22.129 11901 11955 I cartalith_godot::bank_site: town origins: 41 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+12-20 00:46:23.126 11901 11955 I cartalith_godot::progress_bridge: shell: generate: generation_finished handlers done after 3053 ms on the main thread
+12-20 00:46:24.220 11901 14541 W cartalith_godot::urban_bridge: town tid 31 took 4.05 s in a batch of 41 (overrides 0.00 s, context 0.01 s, callback 4.05 s)
+12-20 00:46:24.221 11901 14538 I cartalith_godot::gen_watch: markers job: done
+12-20 00:47:05.088 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:47:10.663 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:47:17.125 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:47:24.098 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:47:37.537 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:47:41.394 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:47:42.790 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:48:12.087 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:49:04.295 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:49:07.337 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:49:17.992 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:49:31.209 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:49:47.283 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:50:00.648 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:50:22.309 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:50:29.271 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:50:38.689 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:51:07.259 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:51:29.250 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:51:41.962 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:51:54.643 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:52:14.708 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:52:22.598 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:52:29.371 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:52:36.374 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:52:42.994 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:52:50.865 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:53:27.022 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:53:36.159 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:53:37.165 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:53:38.137 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:53:46.583 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:53:54.598 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:53:55.718 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:53:56.678 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:54:03.972 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:54:12.579 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:54:13.757 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:54:14.975 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:54:28.286 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:54:29.389 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:54:30.431 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:54:45.863 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:55:00.714 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:55:15.780 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:58:01.120 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:58:26.098 11901 11901 I DynamicFramerate [AnimationInfoManager]: updatePixelSize: sPixelSize has been updated, process = org.cartalith.walkingskeleton
+12-20 00:58:26.108 11901 11901 D ViewRootImplExtImpl: wrapConfigInfoIntoFlags rotation=0, smallestScreenWidthDp=1079, isAutolayoutSwdpModified=false, residentWS=false, scenario=0, bounds=Rect(0, 0 - 2400, 3392), isFirstDraw=false, relayoutAsync=false, flags=0, newFlags=1778419424, title=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher
+12-20 00:58:26.113 11901 11901 I SurfaceControl:  setExtendedRangeBrightness sc=Surface(name=VRI-org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher#17167)/@0x85b1393,currentBufferRatio=1.0,desiredRatio=1.0
+12-20 00:58:26.130  3786  4877 I FlexibleTaskPerformanceManager:  numActivities=1 lastActiveTime=2077602912 supportsSplitScreenMultiWindow=true supportsMultiWindow=true supportsPocketStudioMultiWindow=true isInFlexibleEmbedded = false uid = 10415 pid = 11901 supportsMultiWindowWithoutConstraints=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{65ab41a Task{113d361 #1607 type=standard A=10415:org.cartalith.walkingskeleton}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0)
+12-20 00:58:26.133 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:1,p:11901,c:11901) disconnect: api 1
+12-20 00:58:26.133 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:1,p:11901,c:11901) connect: api=1 producerControlledByApp=true
+12-20 00:58:26.133 11901 11955 D SurfaceExtensionQD: createThreads: e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1
+12-20 00:58:26.364 11901 11955 I godot   : Cartalith: size class change requested (phone=false, (1078.652, 1524.495) dp)
+12-20 00:58:27.418 11901 11926 D OplusScrollToTopManager: org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher,This com.android.internal.policy.DecorView{e7b5970 V.E...... R....... 0,0-2400,3392 alpha=1.0 viewInfo = }[GodotAppLauncher] change focus to true
+12-20 00:58:45.750 11901 11901 I DynamicFramerate [AnimationInfoManager]: updatePixelSize: sPixelSize has been updated, process = org.cartalith.walkingskeleton
+12-20 00:58:45.756 11901 11901 D ViewRootImplExtImpl: wrapConfigInfoIntoFlags rotation=1, smallestScreenWidthDp=1079, isAutolayoutSwdpModified=false, residentWS=false, scenario=0, bounds=Rect(0, 0 - 3392, 2400), isFirstDraw=false, relayoutAsync=false, flags=0, newFlags=1778419432, title=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher
+12-20 00:58:45.760 11901 11901 I SurfaceControl:  setExtendedRangeBrightness sc=Surface(name=VRI-org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher#17167)/@0x85b1393,currentBufferRatio=1.0,desiredRatio=1.0
+12-20 00:58:45.774  3786  4877 I FlexibleTaskPerformanceManager:  numActivities=1 lastActiveTime=2077602912 supportsSplitScreenMultiWindow=true supportsMultiWindow=true supportsPocketStudioMultiWindow=true isInFlexibleEmbedded = false uid = 10415 pid = 11901 supportsMultiWindowWithoutConstraints=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{65ab41a Task{113d361 #1607 type=standard A=10415:org.cartalith.walkingskeleton}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0)
+12-20 00:58:45.844 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:1,p:11901,c:11901) disconnect: api 1
+12-20 00:58:45.844 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:1,p:11901,c:11901) connect: api=1 producerControlledByApp=true
+12-20 00:58:45.844 11901 11955 D SurfaceExtensionQD: createThreads: e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1
+12-20 00:58:45.996 11901 11955 I godot   : Cartalith: size class change requested (phone=false, (1524.495, 1078.652) dp)
+12-20 00:58:47.065 11901 11926 D OplusScrollToTopManager: org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher,This com.android.internal.policy.DecorView{e7b5970 V.E...... R....... 0,0-3392,2400 alpha=1.0 viewInfo = }[GodotAppLauncher] change focus to true
+12-20 00:59:05.361 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:59:15.105 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:59:19.841 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 00:59:56.533 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:00:13.279 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:00:13.311 11901 11901 V SystemSensorManagerExtImpl: unRegisterListener by org.godotengine.godot.input.GodotInputHandler@b73d11c zw=false mir=false
+12-20 01:00:13.656  5375  5375 D SubsysEventListenerManager: audio playback state changed: rawState: [2] state: 0 streamType: STREAM_MUSIC pkgName: org.cartalith.walkingskeleton pid: 11901 uid: 10415
+12-20 01:00:14.056 11901 11901 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:1,p:11901,c:11901) disconnect: api -1
+12-20 01:00:14.057 11901 11901 D BLASTBufferQueue: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1](f:0,a:3) destructor()
+12-20 01:00:14.057 11901 11901 D BufferQueueConsumer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:0,p:-1,c:11901) disconnect
+12-20 01:00:14.057 11901 11901 I DynamicFramerate [AnimationInfoManager]: onWindowVisibilityChanged: viewRoot-android.view.ViewRootImpl@d3bc821 visibility changes to 8, activityName = com.godot.game.GodotAppLauncher
+12-20 01:00:14.064 11901 11901 D ViewRootImplExtImpl: wrapConfigInfoIntoFlags rotation=1, smallestScreenWidthDp=1079, isAutolayoutSwdpModified=false, residentWS=false, scenario=0, bounds=Rect(0, 0 - 3392, 2400), isFirstDraw=false, relayoutAsync=true, flags=0, newFlags=1778419432, title=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher
+12-20 01:00:14.081 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#1(BLAST Consumer)1](id:2e7d00000001,api:0,p:-1,c:11901) disconnect: api 1
+12-20 01:00:14.360 11901 11926 D OplusScrollToTopManager: org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher,This com.android.internal.policy.DecorView{e7b5970 I.E...... R.....ID 0,0-3392,2400 alpha=1.0 viewInfo = }[GodotAppLauncher] change focus to false
+12-20 01:00:38.027 11901 11901 D ActivityThread: ComponentInfo{org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher} checkFinished=false 2
+12-20 01:00:38.029 11901 11901 D OplusScrollManager: hookActivity: ActivityInfo{7d62c23 com.godot.game.GodotAppLauncher} mRTOptEnable false mStartScrollerSpringEnable false
+12-20 01:00:38.034  2714 28151 I UsecaseValidator: verifyAudioAttributes update usage: 1 to AUDIO_USAGE_GAME for output: 13 pid: 11901 package: org.cartalith.walkingskeleton
+12-20 01:00:38.046 11901 11901 I DynamicFramerate [AnimationInfoManager]: onWindowVisibilityChanged: viewRoot-android.view.ViewRootImpl@d3bc821 visibility changes to 0, activityName = com.godot.game.GodotAppLauncher
+12-20 01:00:38.046 11901 11901 D ViewRootImplExtImpl: wrapConfigInfoIntoFlags rotation=1, smallestScreenWidthDp=1079, isAutolayoutSwdpModified=false, residentWS=false, scenario=0, bounds=Rect(0, 0 - 3392, 2400), isFirstDraw=false, relayoutAsync=true, flags=0, newFlags=1778419432, title=org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher
+12-20 01:00:38.049 11901 11901 D SurfaceView: 241943901, SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher], layerid: 17227 createBlastSurfaceControls
+12-20 01:00:38.049 11901 11901 D BufferQueueConsumer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#3(BLAST Consumer)3](id:2e7d00000003,api:0,p:-1,c:11901) setMaxAcquiredBufferCount: 3
+12-20 01:00:38.049 11901 11901 I Surface : Creating surface for consumer e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#3(BLAST Consumer)3 with slotExpansion=1 for 64 slots
+12-20 01:00:38.050 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#3(BLAST Consumer)3](id:2e7d00000003,api:1,p:11901,c:11901) connect: api=1 producerControlledByApp=true
+12-20 01:00:38.050 11901 11955 D SurfaceExtensionQD: createThreads: e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#3(BLAST Consumer)3
+12-20 01:00:38.050 11901 11901 I SurfaceControl:  setExtendedRangeBrightness sc=Surface(name=VRI-org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher#17222)/@0x85b1393,currentBufferRatio=1.0,desiredRatio=1.0
+12-20 01:00:38.067 11901 11955 D BLASTBufferQueue: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#3](f:0,a:1) acquireNextBufferLocked size=3392x2400 mFrameNumber=1 applyTransaction=true mTimestamp=496633975765168(auto) mPendingTransactions.size=0 graphicBufferId=51114405789724 transform=0
+12-20 01:00:38.076 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#3(BLAST Consumer)3](id:2e7d00000003,api:1,p:11901,c:11901) disconnect: api 1
+12-20 01:00:38.076 11901 11955 D BufferQueueProducer: [e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#3(BLAST Consumer)3](id:2e7d00000003,api:1,p:11901,c:11901) connect: api=1 producerControlledByApp=true
+12-20 01:00:38.076 11901 11955 D SurfaceExtensionQD: createThreads: e6bc55d SurfaceView[org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher]#3(BLAST Consumer)3
+12-20 01:00:38.337  5375  5375 D SubsysEventListenerManager: audio playback state changed: rawState: [1] state: 1 streamType: STREAM_MUSIC pkgName: org.cartalith.walkingskeleton pid: 11901 uid: 10415
+12-20 01:00:39.112 11901 11926 D OplusScrollToTopManager: org.cartalith.walkingskeleton/com.godot.game.GodotAppLauncher,This com.android.internal.policy.DecorView{e7b5970 V.E...... R....... 0,0-3392,2400 alpha=1.0 viewInfo = }[GodotAppLauncher] change focus to true
+12-20 01:00:55.874 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:00:57.391 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:00:58.943 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:01:00.421 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:01:12.417 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:01:29.658 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:01:38.887 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:01:48.205 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:01:57.608 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:02:06.929 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:02:55.410 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:03:03.253 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:03:11.065 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:03:42.609 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:03:48.921 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:03:56.997 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:04:07.127 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:04:09.421 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:04:30.666 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:04:33.283 11901 11955 I godot   : cartalith-godot: bake 85 baked, 0 skipped, 0 failed in 2.58s (world 6a21669, tile 1024px)
+12-20 01:04:33.283 11901 11955 I godot   : [cartalith-lag] frame gap 2597 ms, last input 2603 ms ago, storage 0 calls / 0 ms since the last frame
+12-20 01:05:03.601 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:05:13.128 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:06:21.538 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:06:24.183 11901 11955 I godot   : [cartalith-lag] frame gap 2646 ms, last input 2639 ms ago, storage 405 calls / 2428 ms since the last frame
+12-20 01:06:38.582 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:07:03.427 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:07:17.963 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:07:29.216 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:07:41.605 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:07:46.736 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:08:04.887 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:08:21.242 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:08:34.003 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:08:44.952 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:08:56.946 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:09:17.759 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:09:25.688 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:09:34.182 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:09:42.935 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:09:46.689 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:10:04.521 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:10:13.424 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:10:15.343 11901 11955 I godot   : [cartalith-lag] frame gap 1883 ms, last input 1917 ms ago, storage 0 calls / 0 ms since the last frame, steps: planner/open 1739 ms, planner/open/planner_show 1715 ms, planner/select_domain_mode 79 ms, planner/select_domain_mode/workspace_changed 75 ms, planner/select_domain_mode/workspace_changed/timeline_strip 36 ms
+12-20 01:10:15.579 11901 11955 E godot   : ERROR: Lambda capture at index 1 was freed. Passed "null" instead.
+12-20 01:10:15.579 11901 11955 E godot   :    at: call (modules/gdscript/gdscript_lambda_callable.cpp:242)
+12-20 01:10:27.825 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 01:10:27.827 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 01:10:32.749 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:10:39.835 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 01:10:39.840 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 01:10:41.205 11901 11955 I godot   : [cartalith-lag] frame gap 1368 ms, last input 1361 ms ago, storage 0 calls / 0 ms since the last frame, steps: timeline_strip 60 ms
+12-20 01:10:45.154 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:11:23.851 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 01:11:23.855 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 01:11:25.238 11901 11955 I godot   : [cartalith-lag] frame gap 1386 ms, last input 1379 ms ago, storage 0 calls / 0 ms since the last frame, steps: timeline_strip 60 ms
+12-20 01:11:30.847 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:11:37.245 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:11:54.764 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:12:27.534 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:12:29.000 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:12:39.449 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:12:44.269 11901 11955 I godot   : [cartalith-lag] frame gap 2555 ms, last input 4418 ms ago, storage 402 calls / 2453 ms since the last frame
+12-20 01:12:53.814 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:12:55.198 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:12:57.797 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:13:02.641 11901 11955 I godot   : [cartalith-lag] frame gap 2553 ms, last input 4438 ms ago, storage 402 calls / 2454 ms since the last frame
+12-20 01:13:16.939 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:13:20.233 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:13:24.906 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:13:29.713 11901 11955 I godot   : [cartalith-lag] frame gap 2519 ms, last input 4402 ms ago, storage 402 calls / 2402 ms since the last frame
+12-20 01:13:40.396 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:13:41.845 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:14:01.167 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:14:02.765 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:14:04.728 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:14:16.989 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:14:27.550 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:14:37.692 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:14:47.557 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:09.039 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:11.039 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:13.230 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:15.580 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:17.519 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:19.576 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:21.647 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:29.133 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:39.079 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 01:15:39.081 11901 11901 D WindowOnBackDispatcher:  predictive settings is disabled for ApplicationInfo{8c9650 org.cartalith.walkingskeleton}
+12-20 01:15:52.842 11901 11901 V Application: getAutofillClient(): found top resumed activity for com.godot.game.app.GodotApplication@95b9ba2: com.godot.game.GodotApp@1ba6413
+12-20 01:15:53.239 11901 11955 V Godot   : OnGodotTerminating
+12-20 01:15:53.240 11901 11901 V GodotActivity: Force quitting Godot instance
+12-20 01:15:53.245 11901 11901 I Process : Quit itself,  Pid:11901  StackTrace:org.godotengine.godot.utils.ProcessPhoenix.forceQuit:109 org.godotengine.godot.utils.ProcessPhoenix.forceQuit:100 org.godotengine.godot.GodotActivity.terminateGodotInstance:225 org.godotengine.godot.GodotActivity.onGodotForceQuit$lambda$3:218 org.godotengine.godot.GodotActivity.$r8$lambda$5sddhzgh7SJGWvWUvkbKwN0_cak:0 org.godotengine.godot.GodotActivity$$ExternalSyntheticLambda4.run:0 android.os.Handler.handleCallback:1101 android.os.Handler.dispatchMessageImpl:141 android.os.Handler.dispatchMessage:131 android.os.Looper.loopOnce:375 
