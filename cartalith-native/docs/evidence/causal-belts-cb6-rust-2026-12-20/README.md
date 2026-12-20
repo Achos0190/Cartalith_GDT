@@ -249,3 +249,15 @@ file's bytes restored after each).
 6. `tools/tfault.py` for section 2; `tools/mutants.py` for section 6.
 
 Python 3.11 with numpy, scipy, numba and Pillow (`py -3.11`). The earlier rounds' scripts are imported as committed.
+
+## Verifier, 2026-12-20 (`425ee97a`, `d9a753d9`): land with notes
+
+Switch-off identity confirmed (18 `coast_detail` digests, own build); the prototype's axis-numbering bug is real and the Rust follows the spec's tip-to-tip nose; the Python-vs-Rust rows reproduced exactly on 3 200 km 12345, 1 600 km 12345 and held-out 3 200 km 71077345; frames show en-echelon tapered whalebacks with along-strike drainage, no seams or x4 steps, no forearc fold train; par_test 7 537/0. Notes:
+
+- **With the switch on, cells far from the belts change too** (not a defect; B13 still holds): more than ~47 km from any belt cell, land is rescaled near-affinely (0.9994·old + 0.00038 on 12345; residual p99 29 m, single cells to ~390 m where a one-cell channel shifted), sea level moves 0.4-0.8 m, 414-568 far cells flip land/sea within ~1 m of sea level, river-mask cells differ (430-1 398), far lake cells 27 917 → 27 435 on 12345. These cascade through the sea-level solve, the levelling and the rivers. "B13 unchanged" does not mean "nothing outside the belts moves".
+- **`fill_lowland_steep` is a missing test, not unreachable:** `FILL_GRADE_LOWLAND` is also step 2's grade on zone-NONE cells; a sea, a NONE plain at ~0.5 m/km and a zone pit would kill it.
+- **`write_back_all`'s claim** ("rounds to the same f32") holds at or above about 1e-8 and at 0, not for every value (1e-12 and 1e-30 change bits); invisible.
+- **`strike_e_km_huge`** needs a bent `E` to test; left to the frames.
+- Axes are placed per window (as in the prototype); cross-window axis identity is not tested.
+- Closest folded reading to the bar: Rust 1.65 on 1 600 km 12345 `2+` (Python 0.49 there).
+- Nits: `AxisPoint::y_km` and `StructureInputs`' `gw`/`gh`/`seed` lack doc comments.
