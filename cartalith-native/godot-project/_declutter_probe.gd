@@ -487,7 +487,7 @@ func _export_leg(ov, host, before: bool, style: String, px: int) -> void:
 		## (`_landmark_pin_r` -> `_pin_head_r`), so a landmark pin prints at the size the fit view draws it: the size law
 		## `units * rect_w / 1400` (PIN_SCALE_REF_PX), floored at 9 px (PIN_HEAD_MIN_PX) times the gain times (1 + 0.12 * rank),
 		## rank = clamp(units - 4, 0, 5). Restated here with LITERALS and the class table below (not the overlay's constants),
-		## over 60 landmarks (all of them reach the floored branch at 2048 px; the size-law branch is not exercised here). It replaced a check that held the head to the
+		## over 60 landmarks (all of them reach the floored branch at 2048 px; X6b below reaches the size-law branch). It replaced a check that held the head to the
 		## old ring radius (`_landmark_radius`), which the owner's change made the wrong law.
 		var cls_units := {"continental": 9.0, "regional": 6.5, "local": 4.5, "cultural": 5.5}
 		var gain: float = cp._sym_gain
@@ -505,6 +505,17 @@ func _export_leg(ov, host, before: bool, style: String, px: int) -> void:
 				bad_x6 += 1
 		_ok("X6 [%s] an export landmark head follows the screen's pin law, floor magnified by the gain (%d of %d off; %d floored; gain %.2f)" % [style, bad_x6, n_x6, floored_n, gain],
 			bad_x6 == 0 and n_x6 >= 40)
+		## X6b (2026-12-20): the size-law branch. Every real landmark is floored at the export widths this probe builds (the floor
+		## and the law both scale with the export width, so no width flips it), so X6 above never reaches `units * rect_w / 1400`.
+		## A synthetic unit count does: 40 units (the classes top out at 11.25) gives size = 40 * rect_w / 1400 against a floor of
+		## 9 * gain * 1.6 at the same width, and the head must be exactly the size law (LITERAL 1400, not the overlay's constant).
+		## Mutant: `PIN_SCALE_REF_PX := 1400.0` -> `1500.0` (or `r := size_units * sc` -> `size_units * 0.9 * sc`) reds this and not X6.
+		var big_units := 40.0
+		var big_law: float = big_units * rect.size.x / 1400.0
+		var big_floor: float = 9.0 * gain * (1.0 + 0.12 * clampf(big_units - 4.0, 0.0, 5.0))
+		_ok("X6b [%s] the size-law branch is reached (law %.1f px > floor %.1f px at %d units)" % [style, big_law, big_floor, int(big_units)], big_law > big_floor)
+		var big_got: float = cp._pin_head_r(big_units, rect)
+		_ok("X6b [%s] a head past the floor follows units * rect_w / 1400 (got %.3f, want %.3f)" % [style, big_got, big_law], is_equal_approx(big_got, big_law))
 	eo.queue_free()
 	await _frames(2)
 
@@ -614,6 +625,12 @@ func _ready() -> void:
 	## off every candidate place in view is shown (ratio 1.0), so a rule that stopped thinning reads 1.0 and trips this.
 	## VIEW_FRACTION_MAX = 0.6 is a labelled judgement: a rule that leaves more than three places in five of a window has not
 	## decluttered it (seed 1200 reads 0.29 desktop, 0.41 phone). B2/B7/C1/X1 pin the rule itself; this is the ceiling on the outcome.
+	## Why the window fraction is not tightened to see a partial weakening (`DECLUTTER_SPACING` 1.5 -> 1.2, run 2026-12-20 on seed 1200,
+	## desktop): the fraction is an outcome ceiling that a gentle weakening moves by a few points on a world that reads 0.29-0.41,
+	## inside the 0.6 headroom the world's growth needs. The same mutant went red on three other bars: B1's own places cap (183 > 160),
+	## C6 (the Pins set against its own independent walk) and X1 (the export sets against the independent walk, both landmarks and
+	## settlements). So the rule's spacing is pinned, by the bars that restate it with literals; this one stays a ceiling and does not go
+	## stale as the world grows.
 	var inv := _in_view(ov, host, shown_fit, rect)
 	var all_idx := []
 	for i_ in n_all:

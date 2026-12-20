@@ -429,6 +429,45 @@ class StalkCanvas extends Control:
 		(load("res://shell/pin_marker.gd") as GDScript).draw_stalk(self, Vector2(100.5, 150.5), 0.0, lift, 10.0, 1.0)
 
 
+## A probe-owned canvas that runs the OVERLAY's own leader pass (`_draw_fan_leaders`: the circles' leaders and every outer-ring pin's
+## stalk) onto white and nothing else, by lending the overlay this canvas as its `_cv` for the duration of one draw. No head is
+## drawn, so no pin covers a stalk (leg M2).
+class LeaderCanvas extends Control:
+	var ov
+	var rect := Rect2()
+	var interior := Rect2()
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
+		var was = ov._cv
+		ov._cv = self
+		ov._draw_fan_leaders(rect, interior)
+		ov._cv = was
+
+
+## Leg M2 (2026-12-20): the MAP's stalk call. Leg S pins the `draw_stalk` primitive and leg M's in-situ check cannot see a stalk in a
+## dense fan (a stalk is drawn BEFORE every pin, so the pins' fills cover it: with the call off, M still passed), so neither pinned
+## `map_overlay.gd`'s `PinMarker.draw_stalk(... poi_a ...)` call. This runs the overlay's own leader pass in isolation (a
+## `LeaderCanvas` in a SubViewport the size of the overlay) and returns that image: with the heads gone, the ink at the middle of
+## every lifted POI's stalk is the call's own. Mutant: comment out the `poi_a` `PinMarker.draw_stalk` line in `_draw_fan_leaders`
+## (reds M2, not M or S).
+func _leaders_only(rect: Rect2) -> Image:
+	var sv := SubViewport.new()
+	sv.size = Vector2i(int(_ov.size.x), int(_ov.size.y))
+	sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(sv)
+	var cv := LeaderCanvas.new()
+	cv.size = _ov.size
+	cv.ov = _ov
+	cv.rect = rect
+	cv.interior = _ov._interior_rect(rect)
+	sv.add_child(cv)
+	await _frames(3)
+	await RenderingServer.frame_post_draw
+	var img := sv.get_texture().get_image()
+	sv.queue_free()
+	return img
+
+
 ## Leg S (2026-12-20): the stalk PRIMITIVE draws ink along its line. This is what pins "the stalk is drawn" now: the map's own
 ## stalk check (leg M) was found to pass with `draw_stalk` switched off, because a 20-pin fan leaves no point on a stalk clear of
 ## every head's dark outline, so it could never see the stalk (mutant: `if lift > 0.0:` -> `if false:` in `draw_stalk`, green on
@@ -711,6 +750,27 @@ func _leg_m() -> void:
 			## 0.025 steps leaves 14-16 points; a stalk not drawn at all gives 0 ink, far below three in four. 3/4 is a judgement.
 			_ok("M %d: the stalks of the %d lifted pins are inked where no pin covers them (%d of %d uncovered points)" % [n, lifted_n, ink_pts, free_pts],
 				ink_pts * 4 >= free_pts * 3 and (free_pts >= 8 or n < 20))
+			# (3) M2: the map's own stalk call, in isolation (see `_leaders_only`): the pixel half way along each lifted POI's stalk is ink,
+			# and a pixel well away from the fan is not (so the canvas is a white page the stalks were drawn on, not a black one).
+			var lo := await _leaders_only(rect)
+			var m2_ink := 0
+			for idx in ids:
+				var lft2: float = _ov._lift_poi(idx, rect)
+				if lft2 <= 0.0:
+					continue
+				var ang2: float = _ov._tilt_poi(idx, rect)
+				var mid: Vector2 = tip + Vector2(sin(ang2), -cos(ang2)) * lft2 * 0.5
+				var hit_dark := false
+				for dx in [-1, 0, 1]:
+					for dy in [-1, 0, 1]:
+						var q3 := Vector2i(clampi(int(mid.x) + dx, 0, lo.get_width() - 1), clampi(int(mid.y) + dy, 0, lo.get_height() - 1))
+						if lo.get_pixelv(q3).get_luminance() < 0.8:   ## the page is white and the stalk's halo white, so any pixel under 0.8 is ink; an antialiased 1.5 px line half a pixel off-centre reads about 0.55
+							hit_dark = true
+				if hit_dark:
+					m2_ink += 1
+			var far := Vector2i(clampi(int(tip.x) + 400, 0, lo.get_width() - 1), clampi(int(tip.y) - 300, 0, lo.get_height() - 1))
+			_ok("M2 %d: the map's leader pass inks the middle of every lifted POI's stalk with the heads gone (%d of %d)" % [n, m2_ink, lifted_n], lifted_n >= 1 and m2_ink == lifted_n)
+			_ok("M2 %d: the isolated leader page is white away from the fan (luminance %.2f)" % [n, lo.get_pixelv(far).get_luminance()], lo.get_pixelv(far).get_luminance() > 0.9)
 	# Two fans near each other.
 	for sep in ([4.0] if _quick else [4.0, 7.0]):
 		_clear_pois()

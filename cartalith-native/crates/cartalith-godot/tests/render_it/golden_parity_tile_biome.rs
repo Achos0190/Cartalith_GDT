@@ -621,31 +621,148 @@ fn adjacent_tiles_agree_on_their_shared_column() {
 }
 
 /// Protects: the LOD seam check with the crest and the coast, river and biome
-/// SDF bands on (the look this test used before Ruling LA (a)). Measured
-/// 2026-12-20 with the app's halo: seam 2.75 against an interior spread of
-/// 4.41 (bar 8.83). The crest's share is 0 once the halo covers its stencil
-/// (Satellite's `crest_strength` 0.25 alone: 0.000); what remains is the coast
-/// band, whose distance transform is bounded by the tile and its 2-texel halo
-/// while the band reaches 14 cells (alone: 3.09 against 4.30). Turns red
-/// (15.99) when the halo goes back to 0.
+/// SDF bands on (the look this test used before Ruling LA (a)), under its own
+/// absolute bar rather than the 2x-spread one. Measured 2026-12-20 with the app's
+/// halo: seam 2.75 against an interior spread of 4.41 (the 2x bar is 8.83, three
+/// times today's seam, so it would let the coast band triple before turning red).
+/// The crest's share is 0 once the halo covers its stencil (Satellite's
+/// `crest_strength` 0.25 alone: 0.000); what remains is the coast band, whose
+/// distance transform is bounded by the tile and its 2-texel halo while the band
+/// reaches 14 cells. Turns red (15.99) when the halo goes back to 0.
 #[test]
 fn adjacent_tiles_agree_with_the_crest_and_sdf_bands_on() {
-    seam_check(TerrainAppearance { crest_strength: 0.35, sdf_coast: 0.6, sdf_rivers: 0.5, sdf_biomes: 0.4, ..TerrainAppearance::ramp_off() });
+    let a = TerrainAppearance { crest_strength: 0.35, sdf_coast: 0.6, sdf_rivers: 0.5, sdf_biomes: 0.4, ..TerrainAppearance::ramp_off() };
+    let (seam, interior) = seam_measure(a, &fixture_world(&fx::FLOW));
+    assert_seam(seam, interior, COAST_SEAM_BAR);
+}
+
+/// Protects: the coast band's residual seam (the one real residual, see above)
+/// stays near today's value: the coast SDF alone, seam 3.09 against an interior
+/// spread of 4.30 (measured 2026-12-20, app halo). The bar is
+/// [`COAST_SEAM_BAR`], 3.6: today's 3.09 plus about 16 percent, a judgement
+/// margin for libm and rounding drift, not the 2x-spread bar (8.6), which would
+/// let the residual nearly triple.
+#[test]
+fn adjacent_tiles_coast_band_residual_stays_near_its_measured_value() {
+    let a = TerrainAppearance { sdf_coast: 0.6, ..TerrainAppearance::ramp_off() };
+    let (seam, interior) = seam_measure(a, &fixture_world(&fx::FLOW));
+    assert_seam(seam, interior, COAST_SEAM_BAR);
+}
+
+/// A world for the seam tests: grid fields, flow, side `n` (square), and the two adjacent tiles' bounds.
+struct SeamWorld {
+    field: Vec<f32>,
+    temp: Vec<f32>,
+    rain: Vec<f32>,
+    flow: Vec<f32>,
+    n: usize,
+    left: TileBounds,
+    right: TileBounds,
+}
+
+/// The 10x10 reference fixture with `flow`; left tile world x 1..4, right 4..7 (the shared column is x = 4).
+fn fixture_world(flow: &[f32]) -> SeamWorld {
+    SeamWorld {
+        field: fx::FIELD.to_vec(),
+        temp: fx::TEMPERATURE.to_vec(),
+        rain: fx::RAINFALL.to_vec(),
+        flow: flow.to_vec(),
+        n: fx::GW,
+        left: TileBounds { x: 1.0, y: 1.5, w: 3.0, h: 3.0 },
+        right: TileBounds { x: 4.0, y: 1.5, w: 3.0, h: 3.0 },
+    }
+}
+
+/// A 64-cell world whose tiles span 20 cells each (0.42 cells per pixel), so the river bands (2, 7 and 16 cells
+/// out) fall *inside* a tile. On the 10-cell fixture a tile is 3 cells wide, every pixel is within the bank
+/// band of a river and the band is saturated, which is why a seam through it is blind. The flow is a sparse net:
+/// a horizontal channel along row 30, a vertical one down column 40 (10 cells right of the seam, world x = 30)
+/// and the main diagonal.
+fn big_river_world() -> SeamWorld {
+    const N: usize = 64;
+    let (field, temp, rain) = synthetic_world(N);
+    let mut flow = vec![0f32; N * N];
+    for i in 0..N {
+        flow[30 * N + i] = 5.0;
+        flow[i * N + 40] = 5.0;
+        flow[i * N + i] = 5.0;
+    }
+    SeamWorld {
+        field,
+        temp,
+        rain,
+        flow,
+        n: N,
+        left: TileBounds { x: 10.0, y: 8.0, w: 20.0, h: 20.0 },
+        right: TileBounds { x: 30.0, y: 8.0, w: 20.0, h: 20.0 },
+    }
+}
+
+/// Mean |delta| bar for the coast band's seam (judgement: measured 3.09 alone and
+/// 2.75 with every band on, plus about 16 percent; see the two tests above).
+const COAST_SEAM_BAR: f64 = 3.6;
+
+/// Protects: the river SDF's seam is actually exercised. The fixture's own `FLOW` is >= 1
+/// everywhere against a river threshold of 0.04, so every cell is "river" and the river SDF is a
+/// constant: its 0.000 seam on that fixture proves nothing. This runs [`big_river_world`], a sparse
+/// net whose bands fall inside the tiles, under the river band alone, and holds the seam under
+/// [`RIVER_SEAM_BAR`]. It first asserts the net is sparse and that switching the band on moves the
+/// colour (negative control), so a bar passing because no river reached the pixels cannot go unnoticed.
+#[test]
+fn adjacent_tiles_agree_with_a_sparse_river_net() {
+    let w = big_river_world();
+    let thresh = cartalith_hydrology::river_flow_thresh(w.n, w.n, w.n, fx::MAP_WIDTH_KM);
+    let wet = w.flow.iter().filter(|&&v| v as f64 > thresh).count();
+    assert!(wet > 0 && wet < w.flow.len() / 4, "{wet} of {} cells exceed the river threshold {thresh}: not a sparse net", w.flow.len());
+    let on = TerrainAppearance { sdf_rivers: 0.5, ..TerrainAppearance::ramp_off() };
+    let moved = seam_tiles(on.clone(), &w).0.iter().zip(seam_tiles(TerrainAppearance::ramp_off(), &w).0.iter()).filter(|(a, b)| a != b).count();
+    assert!(moved > 2000, "only {moved} bytes move when the river band is on: the sparse net does not reach the colour");
+    let (seam, interior) = seam_measure(on, &w);
+    println!("river band moves {moved} bytes");
+    assert_seam(seam, interior, RIVER_SEAM_BAR);
+}
+
+/// Mean |delta| bar for the river band's seam (judgement: measured 0.507 on 2026-12-20 under the app halo, plus about 18 percent, set
+/// from its own measurement; the fixture is [`big_river_world`]).
+const RIVER_SEAM_BAR: f64 = 0.6;
+
+/// Fails unless the seam is within `bar` (an absolute mean |delta| out of 255) and
+/// the interior spread is large enough for the comparison to mean anything.
+fn assert_seam(seam: f64, interior: f64, bar: f64) {
+    println!("seam {seam:.4} vs interior column spread {interior:.4} (ratio {:.3}), bar {bar}", seam / interior.max(1e-9));
+    assert!(interior > 0.05, "the interior spread is {interior:.4} -- the fixture is too flat for this test to mean anything");
+    assert!(seam <= bar, "shared-column difference {seam:.4} is more than the bar {bar} (interior column spread {interior:.4})");
 }
 
 /// The seam measurement of [`adjacent_tiles_agree_on_their_shared_column`] under look `a`.
 fn seam_check(a: TerrainAppearance) {
-    let ctx = ctx_for(a.clone()).with_map_scale(fx::MAP_WIDTH_KM);
-    let tf = TileFields::new(&ctx, Some(&screen_rgb(&ctx)));
+    let (seam, interior) = seam_measure(a, &fixture_world(&fx::FLOW));
+    assert_seam(seam, interior, 2.0 * interior);
+}
+
+/// Renders the two adjacent tiles (left world x 1..4, right 4..7, the app's halo) over
+/// `flow` under look `a`, and returns `(left, right)` RGBA with the tile width.
+fn seam_tiles(a: TerrainAppearance, w: &SeamWorld) -> (Vec<u8>, Vec<u8>, usize, usize) {
+    let ctx = RenderCtx::with_appearance(&w.field, &w.temp, &w.rain, Some(&w.flow), w.n, w.n, fx::SEA_LEVEL, false, fx::LAT_N, fx::LAT_S, a).with_map_scale(fx::MAP_WIDTH_KM);
+    let mut base = vec![0u8; w.n * w.n * 3];
+    for y in 0..w.n {
+        for x in 0..w.n {
+            let (r, g, b) = render::cell_color(&ctx, x, y);
+            let o = (y * w.n + x) * 3;
+            base[o] = (r.clamp(0.0, 1.0) * 255.0) as u8;
+            base[o + 1] = (g.clamp(0.0, 1.0) * 255.0) as u8;
+            base[o + 2] = (b.clamp(0.0, 1.0) * 255.0) as u8;
+        }
+    }
+    let tf = TileFields::new(&ctx, Some(&base));
 
     // Seam-test tile width in pixels (judgement: wide enough for a meaningful interior spread).
     const TW: usize = 48;
     // Seam-test tile height in pixels (same judgement as `TW`).
     const TH: usize = 48;
-    // Left tile spans world x 1..4, right tile 4..7: the left tile's LAST
-    // column and the right tile's FIRST column are both world x = 4.
-    let left_b = TileBounds { x: 1.0, y: 1.5, w: 3.0, h: 3.0 };
-    let right_b = TileBounds { x: 4.0, y: 1.5, w: 3.0, h: 3.0 };
+    // The left tile's LAST column and the right tile's FIRST column are the same world x
+    // (the fixture: 1..4 and 4..7).
+    let (left_b, right_b) = (w.left, w.right);
 
     // The app's halo for these tiles (both have the same size and scale).
     let pad = render::tile_halo_px(&ctx, TW, TH, left_b);
@@ -675,27 +792,32 @@ fn seam_check(a: TerrainAppearance) {
     let rr = render::render_biome_tile_rgba_padded(&ctx, &rt, TW, TH, pad, right_b, &tf);
     assert_eq!(lr.len(), TW * TH * 4);
     assert_eq!(rr.len(), TW * TH * 4);
+    (lr, rr, TW, TH)
+}
 
+/// The mean |delta| at the shared column and the interior column-to-column spread, under look `a`.
+fn seam_measure(a: TerrainAppearance, w: &SeamWorld) -> (f64, f64) {
+    let (lr, rr, tw, th) = seam_tiles(a, w);
     // Mean |delta| between the two tiles at the shared column.
     let mut seam = 0f64;
-    for y in 0..TH {
-        let a0 = (y * TW + (TW - 1)) * 4;
-        let b0 = (y * TW) * 4;
+    for y in 0..th {
+        let a0 = (y * tw + (tw - 1)) * 4;
+        let b0 = (y * tw) * 4;
         for k in 0..3 {
             seam += (lr[a0 + k] as f64 - rr[b0 + k] as f64).abs();
         }
     }
-    seam /= (TH * 3) as f64;
+    seam /= (th * 3) as f64;
 
     // The interior spread: mean |delta| between neighbouring columns inside
     // the left tile, which is what "an ordinary column boundary looks like"
     // means on this content.
     let mut interior = 0f64;
     let mut n = 0usize;
-    for y in 0..TH {
-        for x in 1..TW - 1 {
-            let p = (y * TW + x) * 4;
-            let q = (y * TW + x - 1) * 4;
+    for y in 0..th {
+        for x in 1..tw - 1 {
+            let p = (y * tw + x) * 4;
+            let q = (y * tw + x - 1) * 4;
             for k in 0..3 {
                 interior += (lr[p + k] as f64 - lr[q + k] as f64).abs();
                 n += 1;
@@ -703,10 +825,7 @@ fn seam_check(a: TerrainAppearance) {
         }
     }
     interior /= n as f64;
-
-    println!("seam {seam:.4} vs interior column spread {interior:.4} (ratio {:.3})", seam / interior.max(1e-9));
-    assert!(interior > 0.05, "the interior spread is {interior:.4} -- the fixture is too flat for this test to mean anything");
-    assert!(seam <= 2.0 * interior, "shared-column difference {seam:.4} is more than 2x the interior column spread {interior:.4}");
+    (seam, interior)
 }
 
 // ===========================================================================

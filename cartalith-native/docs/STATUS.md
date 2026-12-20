@@ -4262,6 +4262,24 @@ The two `OUTSTANDING_WORK.md` rows of probe failures red on `main`, run windowed
   re-derived from the theme (font, icon, separator, `v_separation`), checked against the frame, not read from the engine.
   Verified on the rebased tree: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines, 10 259 passed, 0 failed, 218 ignored; the `.gd` files touched parse clean (`--check-only`, `shell/app.gd` included).
 
+### Probe and tile-test gaps closed (2026-12-20)
+
+Four coverage gaps the verifier found in the stale-probe and tile-seam fixes, closed in tests and probes only (no app code changed); each
+mutant run alone. (1) `_fanring_probe` leg M2: the overlay's own `_draw_fan_leaders` run on a probe canvas with no heads (the in-situ stalk
+check cannot see a stalk, the pins cover it), ink at the middle of every lifted POI's stalk (1 of 1, 4 of 4, 8 of 8, 16 of 16); mutant
+`PinMarker.draw_stalk(... poi_a ...)` in `map_overlay.gd` replaced by `pass` reds M2 5 and M 12 (0 of 1, 0 of 8) and nothing else; desktop
+and phone green (96 checks). (2) `_declutter_probe` X6b: every real landmark is floored at any export width (floor and law scale together),
+so the size-law branch is reached with a synthetic 40 units (law 58.6 px against a floor of 31.1 px desktop, 27.3 phone); mutant
+`PIN_SCALE_REF_PX` 1400 -> 1500 reds X6b alone (54.693 against 58.600), desktop and phone green. (3) B1's window fraction is left as the
+ceiling it is, the reason stated in the probe: `DECLUTTER_SPACING` 1.5 -> 1.2 reds B1's places cap, C6 and X1 (four checks). (4)
+`golden_parity_tile_biome.rs`: the coast band has its own bar (`COAST_SEAM_BAR` 3.6 against 3.09 alone and 2.75 with every band on, about 16 %
+margin; the 2 x spread bar would have allowed 8.6) and a coast-only test; halo forced to 0 now reds the coast-only seam at 3.93 where the
+2 x bar stayed green. The river band's 0.000 was a saturated band: the 10-cell fixture's flow is above the river threshold everywhere and a
+3-cell tile sits inside the bank band. New `adjacent_tiles_agree_with_a_sparse_river_net` on a 64-cell world with a sparse net and 20-cell
+tiles (seam 0.507, bar `RIVER_SEAM_BAR` 0.6, a control that the band moves 2298 bytes); mutant (the tile's river flow sampled without
+`bounds.x`) reds it at 0.75. **Not caught, stated:** zeroing the halo ring of the river flow leaves the seam at 0.528, because the halo shifts
+the river distance by 2 px at 0.42 cells per px, under a level; the coast bar guards the halo.
+
 ### Stale probes fixed (2026-12-20)
 
 Four probe reds the verifier of 2026-12-20 judged stale, each confirmed and fixed in the probe (no app script changed), run windowed on
