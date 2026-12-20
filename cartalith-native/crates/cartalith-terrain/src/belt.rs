@@ -241,20 +241,24 @@ const CULMINATION_SALT: i32 = 0x2c1b;
 /// Forum, "Volcano spacing", citing ten Brink 1991, *Geology* 19:397-400, whose abstract says arc spacing is "fairly
 /// uniform"; the 50 km is the Forum's, not the abstract's). Islands are fewer than centres: where the noise is high
 /// enough for the edifice to clear the sea ([`ARC_ISLE_BAND`]) an island stands about one wavelength long, with about one
-/// wavelength of strait to the next. Labelled judgement at 30 km (45 km in the first build; its islands were 130-155 km bars and
-/// one world's land per km of arc ran 2-17 against the Aleutians' 10, README section 9: a finer along-arc noise averages over
-/// more islands, so the worlds' land per km of arc is within 4-9), checked on the sheets and in
+/// wavelength of strait to the next, so about 50 km from one island's centre to the next, the Alaska Peninsula's spacing.
+/// Labelled judgement at 24 km (45 km in the first build, 30 km in the first follow-up: the first build's islands were 130-155 km bars and
+/// one world's land per km of arc ran 2-17 against the Aleutians' 10, README section 9; 30 km left a long arc one or two cones, the
+/// verifier's finding 4, seed 7: 24 km makes a chain of five or six islets on it, README section 10). A finer noise averages over
+/// more islands, so the worlds' land per km of arc is within 3.7-8.9 on the harness and held-out worlds (README section 10), checked on the sheets and in
 /// `causal-belts-arc-cores-2026-12-15/` against the Aleutians (about 17 700 km^2 of land along some 1 800 km of arc, Wikipedia,
 /// Britannica: 10 km^2 per km of arc; Unimak 4 070 km^2 and Unalaska 2 720 km^2, Wikipedia; Amchitka Pass 80 km wide, 76 to
 /// 1 800 m deep, Wikipedia, citing Zimmermann & Prescott 2021, *Fish. Oceanogr.*).
-pub const ARC_ISLE_KM: f64 = 30.0;
+pub const ARC_ISLE_KM: f64 = 24.0;
 /// The value-noise band (smoothstep) over which an arc's volcanic edifice grows from [`ARC_ISLE_GAIN`]'s low end to its
 /// high end, so a strait deepens and an island rises over a few km, not as a step. Labelled judgement, fitted on 800 km
 /// seeds 1, 2 and 4 and 1 600 km 71077345 so the islands' area stays under the land share's budget (README): the first
 /// build's (0.45, 0.75) left 0-5 islets, (0.35, 0.60) stood 25 000-58 000 cells over the coast, (0.45, 0.65) 8 000-45 000; the
-/// follow-up's (0.52, 0.72) with [`ARC_ISLE_KM`] 30 km, [`ARC_ISLE_GAIN`] and [`ARC_CORE_BAND`] below puts the worlds' islands
-/// at 4-9 km^2 of land per km of arc (README section 9).
-pub const ARC_ISLE_BAND: (f64, f64) = (0.52, 0.72);
+/// first follow-up's (0.52, 0.72) at 30 km put the app's own world (800 km seed 2, 1 024 x 656 cells, the app's height flags)
+/// +0.0064 over the switch-off land share, over bar B13a's 0.005 (the verifier's finding 5); (0.56, 0.76) with [`ARC_ISLE_KM`]
+/// 24 km, [`ARC_ISLE_GAIN`] and [`ARC_CORE_BAND`] below reads +0.0030 there and +0.0032 at most on the harness worlds, with
+/// 3.7-8.9 km^2 of land per km of arc (README section 10).
+pub const ARC_ISLE_BAND: (f64, f64) = (0.56, 0.76);
 /// The edifice's height over the fold-free envelope `E`, as a multiple of it, where the noise is low (a drowned ridge
 /// between two islands) and where it is high. The envelope is the arc's mean crest (0.57 of the summit, 1 140 m at the
 /// front tier), so the peaks stand above it. Labelled judgement: 2.0 puts the highest islands near 2.3 km (the sheets'
@@ -265,7 +269,7 @@ pub const ARC_ISLE_GAIN: (f64, f64) = (0.25, 2.0);
 /// this sigma, km, and the island noise takes over from the drowned ridge where the blurred share runs over
 /// [`ARC_CORE_BAND`]. A mask edge reads 0.5, so a 40 km core (the front tier's narrowest) carries islands over its inner
 /// part only (the first build's band put them over 16-32 km of it, my arithmetic from the Gaussian; the follow-up's narrower
-/// [`ARC_CORE_BAND`] and its edge noise ([`ARC_EDGE_JITTER`]) move that edge by a few km, measured on the sheets, README section 9) and a cone-like cross-section, not a slab with the zone's straight edges (the first two builds: a zone test
+/// [`ARC_CORE_BAND`] and its edge noise ([`ARC_EDGE_JITTER`]) move that edge by about 10 km, measured on the sheets, README section 9) and a cone-like cross-section, not a slab with the zone's straight edges (the first two builds: a zone test
 /// drew rectangles, an envelope test raised 38 000 forearc cells, which ramp up to the crest over 120+ km). Labelled
 /// judgement, checked on the island census (README) against the Aleutians' 10 km^2 of land per km of arc.
 pub const ARC_EDGE_KM: f64 = 10.0;
@@ -291,15 +295,37 @@ const ARC_ISLE_SALT: i32 = 0x51de;
 /// [`arc_edge_noise`], a second 2.6 times finer on top. The first build's shores were the Gaussian-blurred zone mask's
 /// straight iso-lines, so seed 4's islands were even-width bars with rounded ends (the verifier, 2026-12-19). Real arc
 /// islands have bays and capes a few to a few tens of km across (Unalaska, Unimak, the Kuril islands; recalled, not
-/// measured). Labelled judgement fitted on the sheets: 12 km gave hooks and lagoons, 28 km smooth ovals, 20 km bays and
-/// capes (README section 9).
+/// measured). Labelled judgement fitted on the sheets (README section 9): 12 km gave hooks and lagoons **at jitter 0.5**
+/// (it was not re-tried at the shipped 0.35), 28 km smooth ovals, 20 km bays and capes. Since the second follow-up this
+/// is also the wavelength of the island warp and jitter ([`ARC_WARP_KM`], [`ARC_ISLE_JITTER`]), through [`arc_rough`].
 pub const ARC_EDGE_NOISE_KM: f64 = 20.0;
 /// **How far the edge noise moves the crest gate**, in the blurred crest share ([`ARC_CORE_BAND`]'s units; the share falls
-/// from 1 to 0 over about 30 km across the crest's edge, so 0.35 is a few km of shore either way). Labelled judgement
-/// fitted on the sheets: 0.15 changed nothing visible, 0.5 tore the shore into hooks (README section 9).
+/// from 1 to 0 over about 30 km across the crest's edge). It moves the shore by about 10 km either way where the noise is at
+/// an extreme (the verifier measured about 10 km on `0f5bb3fb`; the first follow-up's "a few km" was wrong), and it **is a
+/// second gate**: with the blurred share at 0.47 (a core 20 km wide) it lifts the gate to 0.82, over [`ARC_CORE_BAND`]'s
+/// 0.72, so a crest that narrow may sprout an island where the noise is high (`only_the_arc_crest_grows_an_edifice`); the
+/// front tier's narrowest core is 40 km ([`CORE_KM`]), and a 10 km one never does. Labelled judgement fitted on the sheets:
+/// 0.15 changed nothing visible, 0.5 (at 12 km) tore the shore into hooks (README section 9).
 pub const ARC_EDGE_JITTER: f64 = 0.35;
 /// Seed salt of the edge noise. An arbitrary constant.
 const ARC_EDGE_SALT: i32 = 0x2e7a;
+/// **How far the island noise is read from where the cell stands**, planet km (CB-4b, second follow-up, the verifier's
+/// finding 4 on `0f5bb3fb`): each cell reads [`arc_isle_noise`] at its own position moved by up to this much in x and y by
+/// [`arc_rough`] (a domain warp, wavelength [`ARC_EDGE_NOISE_KM`]), so an island's *ends* are ragged and slanted. Without it the
+/// ends were where the 30 km value noise crossed its narrow smoothstep band: on a strip about one lattice wide that is a
+/// line along the lattice, so seed 4's west islet was a quadrilateral with grid-aligned ends. A lattice's isolines are not
+/// curved by anything but a warp. Labelled judgement fitted on the sheets (README section 10): 12 km left straight ends, 25 km
+/// gave teardrops, hooks and chains of unequal islets (seeds 4, 7, 2, 71077345), the warp's typical shift being about half of it.
+pub const ARC_WARP_KM: f64 = 25.0;
+/// **How far a fine noise moves the island noise's value** before the edifice factor reads it, in the noise's own units
+/// ([`ARC_ISLE_BAND`] is 0.2 wide): the ends and the flanks of an island stand over a ragged iso-line and taper over a few
+/// km instead of one smoothstep ramp. Labelled judgement fitted with [`ARC_WARP_KM`] (README section 10): 0.12 with a 20 km
+/// warp broke seed 4's west bar into an archipelago of unequal islets; the 25 km warp alone left it one island.
+pub const ARC_ISLE_JITTER: f64 = 0.10;
+/// Seed salts of the island warp's two axes and of the island jitter. Arbitrary constants.
+const ARC_WARP_SALT_X: i32 = 0x4a1;
+const ARC_WARP_SALT_Y: i32 = 0x9c3;
+const ARC_JITTER_SALT: i32 = 0x77;
 
 /// **What the causal envelope reads beyond BR-2's inputs** (CB-2, `tect.belt_causal`; owner Rulings KK and KM). With it,
 /// each margin's crest is its own (no map-wide normalisation), lowered to fit [`SECTION_MAX_KM`] and a third of its
@@ -1284,9 +1310,38 @@ fn arc_isle_factor(noise: f64) -> f64 {
 /// window (bar CB-C4). It moves the gate's edge ([`ARC_EDGE_JITTER`]) so an island's shore is not the blurred zone mask's
 /// straight line. Must never read outside `[0, 1]` (the jitter is bounded by it).
 fn arc_edge_noise(xk: f64, yk: f64, seed: i32) -> f64 {
-    let s = seed ^ ARC_EDGE_SALT;
+    arc_rough(xk, yk, seed ^ ARC_EDGE_SALT)
+}
+
+/// **The roughness noise** the arcs' three raggedness terms read (the crest gate's edge, [`arc_edge_noise`]; the island
+/// noise's warp and jitter, [`arc_island_factor`]) at planet km `(xk, yk)` and salted seed `s`, in `[0, 1]`: value noise of
+/// wavelength [`ARC_EDGE_NOISE_KM`] beaten with one 2.6 times finer. Pure in planet km and `s`. Must never read outside `[0, 1]`.
+fn arc_rough(xk: f64, yk: f64, s: i32) -> f64 {
     let fine = ARC_EDGE_NOISE_KM / 2.6;
     (2.0 * vnoise(xk / ARC_EDGE_NOISE_KM, yk / ARC_EDGE_NOISE_KM, s) + vnoise(xk / fine, yk / fine, s ^ 0x2b)) / 3.0
+}
+
+/// **The edifice factor at planet km `(xk, yk)`** (CB-4b second follow-up): [`arc_isle_factor`] of the island noise read at the
+/// cell's position warped by [`ARC_WARP_KM`] and moved by [`ARC_ISLE_JITTER`], both from [`arc_rough`] and so ragged at a few
+/// km. This is what ends an island along the arc and what tapers it, so it must not be a function of the lattice alone (a
+/// straight-ended slab). Pure in planet km and the seed (bar CB-C4); stays inside [`ARC_ISLE_GAIN`]'s range.
+fn arc_island_factor(xk: f64, yk: f64, seed: i32) -> f64 {
+    let (wx, wy) = arc_warped(xk, yk, seed);
+    arc_isle_factor(arc_isle_noise(wx, wy, seed) + arc_isle_jitter(xk, yk, seed))
+}
+
+/// **Where the island noise is read for the cell at planet km `(xk, yk)`** ([`ARC_WARP_KM`]): the position moved by up to that
+/// much on each axis, by two independent [`arc_rough`] fields. Pure in planet km and the seed; never moves a cell farther
+/// than [`ARC_WARP_KM`] on an axis.
+fn arc_warped(xk: f64, yk: f64, seed: i32) -> (f64, f64) {
+    let shift = |salt: i32| ARC_WARP_KM * (2.0 * arc_rough(xk, yk, seed ^ salt) - 1.0);
+    (xk + shift(ARC_WARP_SALT_X), yk + shift(ARC_WARP_SALT_Y))
+}
+
+/// **What is added to the island noise's value at planet km `(xk, yk)`** ([`ARC_ISLE_JITTER`]): a signed [`arc_rough`] field,
+/// within `+-ARC_ISLE_JITTER`. Pure in planet km and the seed.
+fn arc_isle_jitter(xk: f64, yk: f64, seed: i32) -> f64 {
+    ARC_ISLE_JITTER * (2.0 * arc_rough(xk, yk, seed ^ ARC_JITTER_SALT) - 1.0)
 }
 
 /// **[`Belt::arc`]**: for each cell the belt drew whose margin section is mostly ocean-continent ([`ARC_OC_MIN`]), the
@@ -1304,7 +1359,7 @@ fn arc_field(zones: &[u8], oc_at: &[f32], uplift: &[f32], folds: &[f32], t_scale
         let (xk, yk) = inp.frame.km(i % inp.gw, i / inp.gw);
         // Only the arc's crest grows an edifice (`ARC_EDGE_KM` says how far in): the forearc and the back slope stay a
         // shelf, so no forearc rises out of the sea (the first build raised 17 500 of them at 800 km, and the sea level).
-        let n = arc_isle_factor(arc_isle_noise(xk, yk, inp.seed));
+        let n = arc_island_factor(xk, yk, inp.seed);
         // The gate's edge is jittered by a finer noise (`ARC_EDGE_JITTER`): ragged shores, unequal widths, pinched straits.
         let g = f64::from(crest[i]) + ARC_EDGE_JITTER * (2.0 * arc_edge_noise(xk, yk, inp.seed) - 1.0);
         let a = ARC_ISLE_GAIN.0 + (n - ARC_ISLE_GAIN.0) * smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, g);
@@ -2671,39 +2726,47 @@ mod tests {
     /// 17 500 forearc cells rose over the coast and took the sea level with them; an envelope test raised 38 000). [`arc_field`]
     /// on a 60 x 60 window (10 km cells) at `E` 3 000 m: all `CORE`, the islands stand (some `top_m` over 2 000 m: the noise
     /// varies the edifice up to 2.0 times `E`); all `FOREARC`, every `top_m` is `E` times the gain's low end less the shelf,
-    /// 3 000 x 0.25 - 650 = 100 m; and in a `CORE` strip two cells wide (20 km, the blurred share under [`ARC_CORE_BAND`]
-    /// at its middle) the same 100 m. MUTATION: `smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, f64::from(crest[i]))` as `1.0`
-    /// in `arc_field`.
+    /// 3 000 x 0.25 - 650 = 100 m; and in a `CORE` strip **one** cell wide (10 km) the same 100 m, on every one of 40 seeds.
+    /// **Why one cell and many seeds** (the verifier's finding 3 on `0f5bb3fb`): the strip was two cells (20 km) and the test
+    /// passed on its one seed only, failing on 14 of 59 (one edifice 708 m). The test was wrong, not the code: a 20 km strip
+    /// blurs (Gaussian, sigma 1.6 cells) to a share of 0.47 at its middle, and the edge noise ([`ARC_EDGE_JITTER`] 0.35) can lift
+    /// that to 0.82, over [`ARC_CORE_BAND`]'s 0.72, so a narrow crest may sprout where the noise is high. By design: the
+    /// jitter is a second gate on the crest. The front tier's narrowest core is 40 km ([`CORE_KM`]), so no real core is as narrow
+    /// as 20 km; a 10 km strip peaks at 0.25 + 0.35 = 0.60 under the band's 0.72 whatever the noise, so it never sprouts, on any seed.
+    /// MUTATION: `smoothstep(ARC_CORE_BAND.0, ARC_CORE_BAND.1, g)` as `1.0` in `arc_field` (red on the strip, and on the
+    /// forearc, at once).
     #[test]
     fn only_the_arc_crest_grows_an_edifice() {
         let (gw, gh, t_scale) = (60usize, 60usize, 0.01f64);
         let oc = vec![1.0f32; gw * gh];
         let up = vec![(3000.0 * t_scale) as f32; gw * gh];
-        let inp = BeltInputs {
-            gw,
-            gh,
-            world: false,
-            frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
-            seed: 12345,
-            plate_id: &[],
-            plates: &[],
-            vel: 2.0,
-            cm_per_unit: 2.0,
-            crust: &[],
-            boundary_type: &[],
-            stress: &[],
-            peak_m: 6000.0,
-            trench_k: 1.0,
-            folds: true,
-            causal: None,
-        };
-        let top = |z: &[u8]| arc_field(z, &oc, &up, &[], t_scale, &inp).top_m;
-        let high = top(&vec![zone::CORE; gw * gh]);
-        assert!(high.iter().any(|&t| t > 2000.0), "the crest's islands stand high: {:?}", high.iter().copied().fold(f32::MIN, f32::max));
-        let shelf_only = |t: &[f32], what: &str| assert!(t.iter().all(|&v| (v - 100.0).abs() < 0.5), "{what}: {:?}", t.iter().copied().fold(f32::MIN, f32::max));
-        shelf_only(&top(&vec![zone::FOREARC; gw * gh]), "a forearc");
-        let strip: Vec<u8> = (0..gw * gh).map(|i| if (29..31).contains(&(i % gw)) { zone::CORE } else { zone::FOREARC }).collect();
-        shelf_only(&top(&strip), "a strip two cells wide");
+        let shelf_only = |t: &[f32], what: &str, seed: i32| assert!(t.iter().all(|&v| (v - 100.0).abs() < 0.5), "{what}, seed {seed}: {:?}", t.iter().copied().fold(f32::MIN, f32::max));
+        for seed in 1..=40 {
+            let inp = BeltInputs {
+                gw,
+                gh,
+                world: false,
+                frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 10.0 },
+                seed,
+                plate_id: &[],
+                plates: &[],
+                vel: 2.0,
+                cm_per_unit: 2.0,
+                crust: &[],
+                boundary_type: &[],
+                stress: &[],
+                peak_m: 6000.0,
+                trench_k: 1.0,
+                folds: true,
+                causal: None,
+            };
+            let top = |z: &[u8]| arc_field(z, &oc, &up, &[], t_scale, &inp).top_m;
+            let high = top(&vec![zone::CORE; gw * gh]);
+            assert!(high.iter().any(|&t| t > 2000.0), "the crest's islands stand high, seed {seed}: {:?}", high.iter().copied().fold(f32::MIN, f32::max));
+            shelf_only(&top(&vec![zone::FOREARC; gw * gh]), "a forearc", seed);
+            let strip: Vec<u8> = (0..gw * gh).map(|i| if i % gw == 30 { zone::CORE } else { zone::FOREARC }).collect();
+            shelf_only(&top(&strip), "a strip one cell wide", seed);
+        }
     }
 
     /// Protects: the crest gate's edge is rough (CB-4b follow-up; the first build's islands were even-width bars with rounded
@@ -2742,13 +2805,76 @@ mod tests {
         let mut rows = 0;
         for y in 0..gh {
             let (xk, yk) = inp.frame.km(20, y);
-            if arc_isle_noise(xk, yk, inp.seed) > ARC_ISLE_BAND.1 {
+            if arc_island_factor(xk, yk, inp.seed) >= ARC_ISLE_GAIN.1 - 1e-9 {
                 rows += 1;
                 widths.insert((0..gw).filter(|&x| top[y * gw + x] > 0.0).count());
             }
         }
         assert!(rows >= 30, "rows with an island standing: {rows}");
         assert!(widths.len() >= 4, "the shore is as straight as the strip: widths {widths:?} over {rows} rows");
+    }
+
+    /// Protects: an island's ends along the arc are ragged, not straight cuts (the verifier's finding 4 on `0f5bb3fb`: seed 4's
+    /// west islet was a quadrilateral whose ends ran along the noise lattice). [`arc_field`] on a straight `CORE` strip 16 cells
+    /// (40 km) wide and 1 600 long (2.5 km cells), `E` 2 200 m everywhere, eight seeds: the strip is the same on every row, so
+    /// an end is where the island factor drops under the shelf. A *cliff* is a row where the number of cells over the sea
+    /// changes by 8 or more against the row before (half the strip standing or falling at once, a straight end); as built, 6
+    /// of 1 100 ends are cliffs (0.5 %), with the warp off 26 of 843 (3.1 %), with the warp and the jitter off 46 of 821
+    /// (5.6 %), measured 2026-12-20. Asserts at least 500 ends (a vacuous strip has none) and under 1.5 % cliffs.
+    /// MUTATION: `ARC_WARP_KM` 25 as 0 (3.1 %: red). The jitter alone is guarded by
+    /// [`the_island_warp_and_jitter_are_bounded_pure_and_read`].
+    #[test]
+    fn an_islands_ends_are_ragged_not_cliffs() {
+        let (gw, gh, t_scale) = (40usize, 1600usize, 0.01f64);
+        let oc = vec![1.0f32; gw * gh];
+        let up = vec![(2200.0 * t_scale) as f32; gw * gh];
+        let zones: Vec<u8> = (0..gw * gh).map(|i| if (12..28).contains(&(i % gw)) { zone::CORE } else { zone::FOREARC }).collect();
+        let (mut ends, mut cliffs) = (0usize, 0usize);
+        for seed in [12345, 7, 99, 4, 31337, 2024, 5, 6] {
+            let inp = BeltInputs { gw, gh, world: false, frame: PlanetFrame { x0_km: 10_000.0, y0_km: 5_000.0, cell_km: 2.5 }, seed, plate_id: &[], plates: &[], vel: 2.0, cm_per_unit: 2.0, crust: &[], boundary_type: &[], stress: &[], peak_m: 6000.0, trench_k: 1.0, folds: true, causal: None };
+            let top = arc_field(&zones, &oc, &up, &[], t_scale, &inp).top_m;
+            let width = |y: usize| (0..gw).filter(|&x| top[y * gw + x] > 0.0).count() as i32;
+            for y in 1..gh {
+                let (a, b) = (width(y - 1), width(y));
+                ends += usize::from((a == 0) != (b == 0));
+                cliffs += usize::from((a - b).abs() >= 8);
+            }
+        }
+        assert!(ends >= 500, "ends of islands along the strip: {ends}");
+        assert!(cliffs * 200 < ends * 3, "{cliffs} of {ends} ends are straight cliffs");
+    }
+
+    /// Protects: the island noise's warp and jitter ([`arc_warped`], [`arc_isle_jitter`]): both are pure in planet km and the
+    /// seed (one place, one value in every window, bar CB-C4), bounded by their constants, actually move things (over a 60 x 60
+    /// grid at 7 km the warp reaches over half of [`ARC_WARP_KM`] on both axes, the jitter over half of [`ARC_ISLE_JITTER`] in
+    /// both signs), the two warp axes are not one field (their correlation is under 0.5 in size), and the edifice factor
+    /// reads both: it equals [`arc_isle_factor`] of the island noise at the warped position plus the jitter, and differs from
+    /// the unwarped, unjittered factor on over a fifth of the grid. MUTATIONS: the y warp read with the x salt; `arc_warped`
+    /// returning `(xk, yk)`; `arc_isle_jitter` returning 0; `arc_island_factor` reading `xk, yk` for the noise; `ARC_WARP_KM *`
+    /// as `2.0 * ARC_WARP_KM *` (the bound).
+    #[test]
+    fn the_island_warp_and_jitter_are_bounded_pure_and_read() {
+        let pts: Vec<(f64, f64)> = (0..60).flat_map(|i| (0..60).map(move |j| (9_000.0 + f64::from(i) * 7.0, 3_000.0 + f64::from(j) * 7.0))).collect();
+        let (mut max_dx, mut max_dy, mut max_j, mut min_j) = (0.0f64, 0.0f64, f64::MIN, f64::MAX);
+        let (mut sx, mut sy, mut sxy, mut differs) = (0.0, 0.0, 0.0, 0usize);
+        for &(x, y) in &pts {
+            let (wx, wy) = arc_warped(x, y, 99);
+            assert_eq!((wx, wy), arc_warped(x, y, 99), "pure");
+            let (dx, dy) = (wx - x, wy - y);
+            assert!(dx.abs() <= ARC_WARP_KM && dy.abs() <= ARC_WARP_KM, "the warp is bounded: {dx} {dy}");
+            let j = arc_isle_jitter(x, y, 99);
+            assert!(j.abs() <= ARC_ISLE_JITTER, "the jitter is bounded: {j}");
+            (max_dx, max_dy, max_j, min_j) = (max_dx.max(dx.abs()), max_dy.max(dy.abs()), max_j.max(j), min_j.min(j));
+            (sx, sy, sxy) = (sx + dx * dx, sy + dy * dy, sxy + dx * dy);
+            let f = arc_island_factor(x, y, 99);
+            assert!((ARC_ISLE_GAIN.0 - 1e-9..=ARC_ISLE_GAIN.1 + 1e-9).contains(&f), "the factor stays in the gain's range: {f}");
+            assert_eq!(f, arc_isle_factor(arc_isle_noise(wx, wy, 99) + j), "the factor reads the warped noise and the jitter");
+            differs += usize::from((f - arc_isle_factor(arc_isle_noise(x, y, 99))).abs() > 0.05);
+        }
+        assert!(max_dx > 0.5 * ARC_WARP_KM && max_dy > 0.5 * ARC_WARP_KM, "the warp moves cells: {max_dx} {max_dy}");
+        assert!(max_j > 0.5 * ARC_ISLE_JITTER && min_j < -0.5 * ARC_ISLE_JITTER, "the jitter has both signs: {min_j}..{max_j}");
+        assert!((sxy / (sx * sy).sqrt()).abs() < 0.5, "the warp's axes are one field: correlation {}", sxy / (sx * sy).sqrt());
+        assert!(differs * 5 > pts.len(), "warp and jitter change the factor on {differs} of {} cells", pts.len());
     }
 
     /// Protects: the edge noise is a pure function of planet km and the seed (one place, one value in every window, bar

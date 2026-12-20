@@ -1779,7 +1779,18 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   first build (`engine_oo_stamp_kept`, `engine_islands_counted`) have guards. `par_test.py` on the tree rebased onto origin 41441f32: 7 480 passed, 0 failed. One existing test's measurement changed:
   `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach` reads the land share over the cells that are not island arcs'
   (B13a on that world reads +0.0064 with the islands, by design).
-- **Not within CB-4's bars:** arc-centred x4/x16 renderer frames not made; a few round single-peak islets on the smallest islands.
+- **Second follow-up, built 2026-12-20, awaiting the Opus check** (`cartalith-native/docs/evidence/causal-belts-arc-cores-2026-12-15/README.md`
+  section 10; the independent verifier's findings on `0f5bb3fb`, all six fixed). Island *ends* were straight cuts (the 30 km island noise
+  crossing its band on a lattice): the island noise is now read at a position warped by `ARC_WARP_KM` 25 and moved by `ARC_ISLE_JITTER` 0.10
+  (`arc_warped`, `arc_isle_jitter`, from `arc_rough`), `ARC_ISLE_KM` 30 to 24 and `ARC_ISLE_BAND` (0.56, 0.76): ragged teardrops and hooks in chains
+  (islands of 8 km^2 or more per 100 km of arc, mean 2.6 to 3.8 over 13 worlds; land per km of arc 3.7-8.9; 800 km seed 2 loses its SW chain).
+  **B13a is within 0.005 on the app's own 1 024 x 656 world** (seed 2 +0.0064 to +0.0031) and on every harness and held-out world but 800 km seed 8
+  (-0.0075, was -0.0095: its switch-off baseline stands 0.0118 over the archetype); B13b as before (the app world's -15.0 % and -23.0 % on seeds 2 and 7 are
+  CB-4's front tier, unchanged). 3 200 km, the planet and 800 km 123 456 bit-identical; switch-off `coast_detail` digests 18/18 (identical to the pre-follow-up file). Tests: the late-breach test reads the enclosed sea
+  itself (4 079 cells deeper than the notch cap, 530 without the rule) and B13a on the app's world; the stamp *call* is guarded through
+  `BeltEnvelope::arc_stamps`; `only_the_arc_crest_grows_an_edifice` was a wrong test (a 20 km strip can sprout under the edge noise, by design) and is a one-cell strip over 40 seeds;
+  `an_islands_ends_are_ragged_not_cliffs`, `the_island_warp_and_jitter_are_bounded_pure_and_read`. All 45 mutants in `tools/mutants.py` killed, one at a time (11 new); `par_test.py` 7 483 passed, 0 failed.
+- **Not within CB-4's bars:** arc-centred x4/x16 renderer frames not made; 800 km seed 2's SW chain is lost (another noise realisation).
 
 ### Mountain belts BR-3 and LB-3: the fold field, on in the app (2026-12-14)
 

@@ -17,6 +17,10 @@ WALL = T("a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it")
 CHAIN = G("belt_causal_stands_an_island_chain_on_the_front_tier_arc")
 CREST = T("only_the_arc_crest_grows_an_edifice")
 COREARC = T("the_core_rule_does_not_run_on_an_arc")
+ENDS = T("an_islands_ends_are_ragged_not_cliffs")
+WARPJIT = T("the_island_warp_and_jitter_are_bounded_pure_and_read")
+STAMPCALL = G("the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only")
+BREACH = G("belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach")
 ISLES = T("the_islands_are_the_arc_cells_raised_over_the_coast")
 POOL = G("island_cells_are_left_out_of_the_sea_level_solve")
 EDGE = T("the_crest_gates_edge_is_rough_where_the_island_stands")
@@ -55,9 +59,21 @@ M = {
  "edge_noise_wavelength_tiny": (B, "pub const ARC_EDGE_NOISE_KM: f64 = 20.0;", "pub const ARC_EDGE_NOISE_KM: f64 = 0.5;", EDGEN),
  "edge_noise_wavelength_long": (B, "pub const ARC_EDGE_NOISE_KM: f64 = 20.0;", "pub const ARC_EDGE_NOISE_KM: f64 = 400.0;", EDGEN),
  "edge_jitter_huge": (B, "pub const ARC_EDGE_JITTER: f64 = 0.35;", "pub const ARC_EDGE_JITTER: f64 = 5.0;", CREST),
- "isle_km_long": (B, "pub const ARC_ISLE_KM: f64 = 30.0;", "pub const ARC_ISLE_KM: f64 = 300.0;", NOISE),
+ "isle_km_long": (B, "pub const ARC_ISLE_KM: f64 = 24.0;", "pub const ARC_ISLE_KM: f64 = 300.0;", NOISE),
  "engine_oo_stamp_kept": (E, " || (front && kind == cartalith_terrain::btype::ARC_OO)\n}", "\n}", STAMP),
  "engine_oo_stamp_dropped_full_tier": (E, "(front && kind == cartalith_terrain::btype::ARC_OO)", "kind == cartalith_terrain::btype::ARC_OO", STAMP),
+ # The second follow-up (2026-12-20): ragged island ends, the verifier's findings 1-3.
+ "warp_dropped": (B, "pub const ARC_WARP_KM: f64 = 25.0;", "pub const ARC_WARP_KM: f64 = 0.0;", ENDS),
+ "jitter_dropped": (B, "pub const ARC_ISLE_JITTER: f64 = 0.10;", "pub const ARC_ISLE_JITTER: f64 = 0.0;", WARPJIT),
+ "warp_y_is_x": (B, "yk + shift(ARC_WARP_SALT_Y))", "yk + shift(ARC_WARP_SALT_X))", WARPJIT),
+ "warp_not_read": (B, "arc_isle_noise(wx, wy, seed) + arc_isle_jitter(xk, yk, seed))", "arc_isle_noise(xk, yk, seed) + arc_isle_jitter(xk, yk, seed))", WARPJIT),
+ "jitter_not_read": (B, "arc_isle_noise(wx, wy, seed) + arc_isle_jitter(xk, yk, seed))", "arc_isle_noise(wx, wy, seed))", WARPJIT),
+ "warp_doubled": (B, "ARC_WARP_KM * (2.0 * arc_rough(xk, yk, seed ^ salt) - 1.0)", "2.0 * ARC_WARP_KM * (2.0 * arc_rough(xk, yk, seed ^ salt) - 1.0)", WARPJIT),
+ "warp_noise_constant": (B, "ARC_WARP_KM * (2.0 * arc_rough(xk, yk, seed ^ salt) - 1.0)", "ARC_WARP_KM * (2.0 * 0.75 - 1.0)", WARPJIT),
+ "engine_stamp_call_front_false": (E, "graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, front));", "graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, false));", STAMPCALL),
+ "engine_stamp_call_front_true": (E, "graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, front));", "graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, true));", STAMPCALL),
+ "engine_late_breach_deep_sea_dropped": (E, "} else if belt[i] != 0 && !open_sea[i] && !deep_sea(i) {", "} else if belt[i] != 0 && !open_sea[i] {", BREACH),
+ "isle_band_first_build": (B, "pub const ARC_ISLE_BAND: (f64, f64) = (0.56, 0.76);", "pub const ARC_ISLE_BAND: (f64, f64) = (0.35, 0.60);", BREACH),
  "engine_stamp_collision_kept": (E, "kind == cartalith_terrain::btype::COLLISION || ", "", STAMP),
 }
 names = sys.argv[1:] or list(M)

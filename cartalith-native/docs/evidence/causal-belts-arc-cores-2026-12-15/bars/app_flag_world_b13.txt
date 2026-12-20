@@ -1,0 +1,9 @@
+# B13a and B13b on the app's own world (the 800 km, 1 024 x 656 cells window with the app's height flags,
+# `app_flag_window` in cartalith-engine's tests), the verifier's finding 5 on 0f5bb3fb. 2026-12-20.
+# c = tect.belt_causal on, f1 = off, w1 = belt_causal and belt_zones off. B13b over cells with E < 1 m and land in both c and w1.
+# Read by a scratch test (removed after the run) in the previous tree (3a282bfb) and in this one; fields not kept.
+seed | B13a before | B13a now | land share c/f1 before | now | B13b before | B13b now | plains c/w before (m) | now (m)
+2    | +0.0064 | +0.0031 | 0.3073 / 0.3009 | 0.3039 / 0.3009 | -15.0 % | -15.0 % | 223 / 263 | 223 / 262
+4    | +0.0025 | +0.0013 | 0.3065 / 0.3039 | 0.3052 / 0.3039 | -11.0 % | -10.7 % | 330 / 370 | 329 / 369
+7    | +0.0042 | +0.0030 | 0.3067 / 0.3025 | 0.3055 / 0.3025 | -23.0 % | -23.0 % | 140 / 182 | 140 / 181
+# B13b here is at or over its 15 % bar before and after (seeds 2 and 7): the front tier's plains, CB-4's own open item, unchanged by the islands.

@@ -965,6 +965,19 @@ unchanged, bit-identical; 800 km held-out seeds 5-10 are in the README (seed 8's
 no islands). The wall fix raised the front tier's whole-land median by 25-117 m on 800 km seeds 1-4 (seed 3 514 to 589 m). Open:
 the arc-centred x4 and x16 renderer frames; a few single-peak round islets on the smallest islands.
 
+**Second follow-up, 2026-12-20 (the independent verifier's findings on `0f5bb3fb`; evidence README section 10).** The previous paragraph's
+"five islands" and "a chain of four or five" are superseded. Seed 4's west islet was a straight-sided quadrilateral because an island's
+*ends* came from the 30 km island noise crossing its narrow band (a value noise's isoline runs along its lattice on a strip about one
+lattice wide); the sides had been roughened, the ends not. The island noise is now read at a position warped by up to 25 km and moved
+by 0.10 in value (`ARC_WARP_KM`, `ARC_ISLE_JITTER`, both from the edge noise's two octaves), the along-arc wavelength is 24 km
+(volcano centres about 50 km apart) and the band (0.56, 0.76): islands are ragged teardrops and hooks in chains (islands of 8 km^2 or
+more per 100 km of arc, mean 2.6 to 3.8 over 13 worlds; land per km of arc 3.7-8.9; seed 2 loses its SW chain). B13a is within 0.005 on the
+app's own 1 024 x 656 world (seed 2 +0.0064 to +0.0031) and on every harness and held-out world but 800 km seed 8 (-0.0075, its baseline's
+bin, not the arcs'); B13b as before (the app world's -15.0 % and -23.0 % on seeds 2 and 7 are CB-4's front tier). 3 200 km, the planet and
+the switch-off digests unchanged. Three tests that could not fail were fixed: the late breach now reads the enclosed sea itself (4 079
+deep cells, 530 without the rule), the stamp call is read through `BeltEnvelope::arc_stamps`, and the crest test uses a strip of one cell
+over 40 seeds (a 20 km strip can sprout under the edge noise, by design).
+
 ### 11.4 Belt ends, coasts and the planet envelope
 
 **Ends.** A margin's crest falls to zero over a plunge length at each of its ends: a junction, the margin's own

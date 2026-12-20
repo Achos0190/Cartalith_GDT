@@ -1,0 +1,91 @@
+MUTANT arcs_every_tier: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.01s
+    thread 'belt::tests::only_an_arc_at_the_front_tier_carries_an_island_arc' (4196) panicked at crates\cartalith-terrain\src\belt.rs:2618:9: | assertion `left == right` failed: the full tier draws no island arc
+MUTANT collision_arcs: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.05s
+    thread 'belt::tests::only_an_arc_at_the_front_tier_carries_an_island_arc' (17372) panicked at crates\cartalith-terrain\src\belt.rs:2622:9: | a collision sprouts none
+MUTANT folds_read: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::an_island_arc_does_not_read_the_fold_field' (12272) panicked at crates\cartalith-terrain\src\belt.rs:2657:9: | the folds reach the arc: 800 m
+MUTANT type_end_kept: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::a_continental_arc_runs_on_into_an_island_arc_at_the_front_tier' (21508) panicked at crates\cartalith-terrain\src\belt.rs:2686:13: | row 55: 787.5623268698057 against 1709.9999999999998
+MUTANT island_arc_not_a_margin: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::a_continental_arc_runs_on_into_an_island_arc_at_the_front_tier' (4836) panicked at crates\cartalith-terrain\src\belt.rs:2678:9: | assertion `left == right` failed: the island-arc rows are margin cells at the front tier only
+MUTANT island_arc_not_arc: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::a_continental_arc_runs_on_into_an_island_arc_at_the_front_tier' (20108) panicked at crates\cartalith-terrain\src\belt.rs:2680:9: | row 100 is an island arc: oc 0
+MUTANT join_sinks_floor: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::an_arc_rises_from_its_shelf_not_from_the_abyssal_floor' (6400) panicked at crates\cartalith-terrain\src\belt.rs:2717:9: | assertion `left == right` failed: a floor above its shelf is not sunk
+MUTANT join_weight_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::an_arc_rises_from_its_shelf_not_from_the_abyssal_floor' (17848) panicked at crates\cartalith-terrain\src\belt.rs:2712:43: | cell 2: 0.6 against 0.41111112601227245
+MUTANT join_top_from_zero: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::an_arc_rises_from_its_shelf_not_from_the_abyssal_floor' (20732) panicked at crates\cartalith-terrain\src\belt.rs:2712:43: | cell 0: 0.04444444 against 0.6000000132454769
+MUTANT noise_one_lattice: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_island_noise_is_in_planet_km_and_not_evenly_spaced' (9584) panicked at crates\cartalith-terrain\src\belt.rs:2971:9: | the second lattice does nothing
+MUTANT noise_constant: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_island_noise_is_in_planet_km_and_not_evenly_spaced' (22324) panicked at crates\cartalith-terrain\src\belt.rs:2973:9: | range 0.35413917262139766..0.6547741460467855
+MUTANT engine_arcs_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.58s
+    thread 'tests::belt_causal_stands_an_island_chain_on_the_front_tier_arc' (1872) panicked at crates\cartalith-engine\src\lib.rs:6424:9: | the arc has sea cells: 0
+MUTANT ground_not_core_only: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it' (14128) panicked at crates\cartalith-terrain\src\belt.rs:3068:9: | assertion `left == right` failed: cells 2 and 3 are still sea floor
+MUTANT ground_core_any_depth: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it' (2756) panicked at crates\cartalith-terrain\src\belt.rs:3068:9: | assertion `left == right` failed: cells 2 and 3 are still sea floor
+MUTANT ground_not_wall_fixed: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::a_core_cell_the_stamp_sank_is_ground_like_the_land_beside_it' (18956) panicked at crates\cartalith-terrain\src\belt.rs:3067:9: | read at the stamped scale: 0.44444448
+MUTANT crest_gate_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::only_the_arc_crest_grows_an_edifice' (17568) panicked at crates\cartalith-terrain\src\belt.rs:2743:61: | a forearc, seed 1: 5350.0
+MUTANT core_rule_on_arc: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_core_rule_does_not_run_on_an_arc' (4360) panicked at crates\cartalith-terrain\src\belt.rs:2929:9: | assertion `left == right` failed: a core on an arc stays at its floor: 0.9888889
+MUTANT isles_sea_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_islands_are_the_arc_cells_raised_over_the_coast' (1616) panicked at crates\cartalith-terrain\src\belt.rs:2953:9: | assertion `left == right` failed
+MUTANT isles_weight_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_islands_are_the_arc_cells_raised_over_the_coast' (10804) panicked at crates\cartalith-terrain\src\belt.rs:2953:9: | assertion `left == right` failed
+MUTANT isles_over_coast_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_islands_are_the_arc_cells_raised_over_the_coast' (19544) panicked at crates\cartalith-terrain\src\belt.rs:2953:9: | assertion `left == right` failed
+MUTANT isles_not_arc: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_islands_are_the_arc_cells_raised_over_the_coast' (11740) panicked at crates\cartalith-terrain\src\belt.rs:2953:9: | assertion `left == right` failed
+MUTANT pool_keeps_islands: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.00s
+    thread 'tests::island_cells_are_left_out_of_the_sea_level_solve' (21584) panicked at crates\cartalith-engine\src\lib.rs:6508:9: | left out, the plains keep their 30 %: 23
+MUTANT engine_islands_counted: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 2.74s
+    thread 'tests::the_island_cells_stand_over_the_land_share_in_the_generated_world' (9056) panicked at crates\cartalith-engine\src\lib.rs:6492:9: | 202746 cells over the level, the share 201523, islands 6790
+MUTANT edge_jitter_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_crest_gates_edge_is_rough_where_the_island_stands' (13740) panicked at crates\cartalith-terrain\src\belt.rs:2814:9: | the shore is as straight as the strip: widths {2, 3, 4} over 34 rows
+MUTANT edge_jitter_const_zero: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.02s
+    thread 'belt::tests::the_crest_gates_edge_is_rough_where_the_island_stands' (20544) panicked at crates\cartalith-terrain\src\belt.rs:2814:9: | the shore is as straight as the strip: widths {2, 3, 4} over 34 rows
+MUTANT edge_noise_one_lattice: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_edge_noise_is_in_planet_km_and_varies' (14072) panicked at crates\cartalith-terrain\src\belt.rs:2892:9: | the finer lattice does nothing
+MUTANT edge_noise_constant: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_edge_noise_is_in_planet_km_and_varies' (3564) panicked at crates\cartalith-terrain\src\belt.rs:2894:9: | range 0.33537137430381286..0.6662000474013107
+MUTANT edge_noise_wavelength_tiny: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_edge_noise_is_in_planet_km_and_varies' (15472) panicked at crates\cartalith-terrain\src\belt.rs:2902:9: | stretches above the median run 0.9897689768976897 km on average
+MUTANT edge_noise_wavelength_long: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.02s
+    thread 'belt::tests::the_edge_noise_is_in_planet_km_and_varies' (8300) panicked at crates\cartalith-terrain\src\belt.rs:2894:9: | range 0.3306732355811059..0.7407851887696882
+MUTANT edge_jitter_huge: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::only_the_arc_crest_grows_an_edifice' (6508) panicked at crates\cartalith-terrain\src\belt.rs:2743:61: | a forearc, seed 1: 5350.0
+MUTANT isle_km_long: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_island_noise_is_in_planet_km_and_not_evenly_spaced' (9424) panicked at crates\cartalith-terrain\src\belt.rs:2989:9: | 6 runs, mean 399.9166666666667 km, sd 304.46502490251464
+MUTANT engine_oo_stamp_kept: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.00s
+    thread 'tests::a_belt_takes_the_island_arc_stamp_off_at_the_front_tier_only' (15820) panicked at crates\cartalith-engine\src\lib.rs:6443:9: | the front tier draws the island arc itself
+MUTANT engine_oo_stamp_dropped_full_tier: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.01s
+    thread 'tests::a_belt_takes_the_island_arc_stamp_off_at_the_front_tier_only' (17536) panicked at crates\cartalith-engine\src\lib.rs:6444:9: | the full tier keeps the island arc's stamp
+MUTANT warp_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.32s
+    thread 'belt::tests::an_islands_ends_are_ragged_not_cliffs' (18020) panicked at crates\cartalith-terrain\src\belt.rs:2844:9: | 26 of 843 ends are straight cliffs
+MUTANT jitter_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_island_warp_and_jitter_are_bounded_pure_and_read' (11220) panicked at crates\cartalith-terrain\src\belt.rs:2875:9: | the jitter has both signs: 0..0
+MUTANT warp_y_is_x: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.01s
+    thread 'belt::tests::the_island_warp_and_jitter_are_bounded_pure_and_read' (3852) panicked at crates\cartalith-terrain\src\belt.rs:2876:9: | the warp's axes are one field: correlation 1.000000000000001
+MUTANT warp_not_read: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_island_warp_and_jitter_are_bounded_pure_and_read' (12496) panicked at crates\cartalith-terrain\src\belt.rs:2871:13: | assertion `left == right` failed: the factor reads the warped noise and the jitter
+MUTANT jitter_not_read: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.01s
+    thread 'belt::tests::the_island_warp_and_jitter_are_bounded_pure_and_read' (14816) panicked at crates\cartalith-terrain\src\belt.rs:2871:13: | assertion `left == right` failed: the factor reads the warped noise and the jitter
+MUTANT warp_doubled: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_island_warp_and_jitter_are_bounded_pure_and_read' (476) panicked at crates\cartalith-terrain\src\belt.rs:2864:13: | the warp is bounded: 22.21068060154721 34.56448320871323
+MUTANT warp_noise_constant: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 384 filtered out; finished in 0.00s
+    thread 'belt::tests::the_island_warp_and_jitter_are_bounded_pure_and_read' (15552) panicked at crates\cartalith-terrain\src\belt.rs:2874:9: | the warp moves cells: 12.5 12.5
+MUTANT engine_stamp_call_front_false: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 1.04s
+    thread 'tests::the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only' (2992) panicked at crates\cartalith-engine\src\lib.rs:6462:17: | assertion `left == right` failed: seed 1: the front tier draws the island arc, its stamp is gone
+MUTANT engine_stamp_call_front_true: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 3.62s
+    thread 'tests::the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only' (11836) panicked at crates\cartalith-engine\src\lib.rs:6464:17: | seed 4: the full tier keeps the island arc's stamp
+MUTANT engine_late_breach_deep_sea_dropped: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 3.46s
+    thread 'tests::belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach' (10388) panicked at crates\cartalith-engine\src\lib.rs:6585:9: | B13a: land share 0.3095 with the switch against 0.3009 without
+MUTANT isle_band_first_build: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 26.96s
+    thread 'tests::belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach' (11820) panicked at crates\cartalith-engine\src\lib.rs:6585:9: | B13a: land share 0.3095 with the switch against 0.3009 without
+MUTANT engine_stamp_collision_kept: KILLED (exit 101) test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.00s
+    thread 'tests::a_belt_takes_the_island_arc_stamp_off_at_the_front_tier_only' (20512) panicked at crates\cartalith-engine\src\lib.rs:6440:13: | front false
+finished

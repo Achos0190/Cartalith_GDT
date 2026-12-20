@@ -321,3 +321,12 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 
 - **`_rivstyle_probe`, two forms red outside section M** (found 2026-12-19, fixed 2026-12-20; STATUS "`_rivstyle_probe` on the tablet and phone forms"). Both were the probe. Tablet: section C's Woodcut tile check read a river-name glyph drawn over the view's centre; phone: section S ran at the phone's fit, already deep zoom (camera zoom 3.38 against `LOD_AUTO_ZOOM` 2.2). Full runs on desktop, tablet and phone end with 0 failures.
 - **Memo test gap** (the "Zoom fill speed on glass" row's verifier note): `cartalith_noise::vnoise`'s corner memo `live` guard is pinned by `vnoise_memo_empty_slot_is_not_cell_zero_at_seed_zero`; the mutant dropping it dies in isolation.
+
+
+## 2026-12-20 (arc second follow-up, Ruling KR (c))
+
+- **Front-tier arc second follow-up, built 2026-12-20, awaiting the Opus check** (STATUS "Mountain belts: island arcs on the front tier";
+  `cartalith-native/docs/evidence/causal-belts-arc-cores-2026-12-15/README.md` section 10): the independent verifier's six findings on `0f5bb3fb` fixed:
+  ragged island ends and a chain where the arc is long (a warp and a jitter on the island noise, `ARC_ISLE_KM` 24, band (0.56, 0.76)), B13a within 0.005 on the
+  app's own 1 024 x 656 world, the late-breach test reads the sea (it caught nothing), the stamp call is guarded, the crest test fixed over 40 seeds, prose corrected.
+  The left-over lines as they stood in the row: *the arcs are straight-edged bands of even width where the arc runs straight (800 km seed 4); B13a is over its 0.005 bar on 800 km seed 4 (+0.0104) and 1 600 km 31337 (+0.0058)* (both done by the follow-ups of 2026-12-19 and 2026-12-20).

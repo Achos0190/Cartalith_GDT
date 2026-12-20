@@ -3479,6 +3479,11 @@ pub struct BeltEnvelope {
     pub front: bool,
     /// CB-4b: the island arcs' edifices (`belt::Belt::arc`); empty off the front tier.
     pub arc: cartalith_terrain::belt::Arcs,
+    /// CB-4b: how many ocean-ocean margin stamps ([`cartalith_terrain::btype::ARC_OO`] polylines) are left in the stamped
+    /// field `S0` is built from, counted after [`belt_replaces_stamp`] took the belt's own off: 0 at the front tier, which
+    /// draws the island arc itself, and the margin's own at the full tier. Lets a test see the call in
+    /// [`tectonic_substrate`], not only the rule.
+    pub arc_stamps: usize,
 }
 
 /// **CB-2's and CB-3's measurement instrument**: stage 3 of the causal belt ([`BeltEnvelope`]: the envelope `E` in
@@ -4099,6 +4104,7 @@ pub(crate) fn tectonic_substrate(
     // The smoothed field before the belt joins it, and the belt's zones and fold field (BR-3), kept when a belt is
     // drawn (`belt::keep_coast` below; the zones and the folds for the rock column).
     let mut stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)> = None;
+    let mut arc_stamps = 0usize;
     let oro = if p.world_structure.enabled {
         let mut graph = trace_boundaries(&stress.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
         tag_boundary_types(&mut graph, &stress.boundary_type, gw);
@@ -4161,6 +4167,7 @@ pub(crate) fn tectonic_substrate(
             // CB-4b: the front tier draws island arcs (ocean-ocean margins) as the belt's arcs, so their stamps go too.
             graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, front));
         }
+        arc_stamps = graph.polylines.iter().filter(|pl| pl.kind == cartalith_terrain::btype::ARC_OO).count();
         let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
         let mut oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world);
         if let Some(inp) = &belt_inputs {
@@ -4223,7 +4230,7 @@ pub(crate) fn tectonic_substrate(
             let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, zone, share, top);
             level_land(p, &mut ground, sea, None, false, gw, gh, world);
             let field = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc });
+            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps });
             field
         }
         (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, share),
@@ -6437,23 +6444,52 @@ mod tests {
         assert!(!belt_replaces_stamp(ARC_OO, false), "the full tier keeps the island arc's stamp");
     }
 
+    /// Protects: the **call** that takes the island arc's stamp off in [`tectonic_substrate`], not only the rule
+    /// ([`belt_replaces_stamp`], which the test above reads alone: the verifier found that `belt_replaces_stamp(pl.kind, false)`
+    /// at the call survived every belt test). [`BeltEnvelope::arc_stamps`] counts the ocean-ocean polylines left stamped in
+    /// `S0`'s field. The 800 km 160 x 102 windows of seeds 1, 2, 3, 5 and 6 draw the front tier and carry island-arc
+    /// margins (18, 47, 22, 18 and 35 of their polylines with the stamp kept, measured 2026-12-20 with the call's `front` as
+    /// `false`): none is left. Seeds 4 and 26 open Ruling KF's gate (the full tier, 2 and 60 left): the stamps stay. MUTATIONS:
+    /// `front` as `false` in `graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, front))` (the front tier keeps them:
+    /// red); as `true` (the full tier loses them: red).
+    #[test]
+    fn the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only() {
+        for seed in [1, 2, 3, 5, 6, 4, 26] {
+            let mut p = cb4_window(seed, true);
+            resolve_peak(&mut p);
+            let b = belt_envelope(&p).expect("a belt is drawn");
+            if b.front {
+                assert_eq!(b.arc_stamps, 0, "seed {seed}: the front tier draws the island arc, its stamp is gone");
+            } else {
+                assert!(b.arc_stamps > 0, "seed {seed}: the full tier keeps the island arc's stamp");
+            }
+        }
+        assert!([1, 2, 3, 5, 6].iter().all(|&s| belt_envelope(&cb4_window(s, true)).is_some_and(|b| b.front)), "seeds 1, 2, 3, 5 and 6 are front-tier worlds");
+        assert!([4, 26].iter().all(|&s| belt_envelope(&cb4_window(s, true)).is_some_and(|b| !b.front)), "seeds 4 and 26 are full-tier worlds");
+    }
+
     /// Protects: the island arcs' cells are left out of the world's sea-level solve where it counts (the wiring of
-    /// `arc_islands` in [`generate_terrain`]; the unit test below covers the solve itself). The 800 km seed-2 window (160 x
-    /// 102 cells, an island arc to the south-west) has 91 island cells ([`cartalith_terrain::belt::arc_islands`], 2026-12-19);
-    /// the exact solve leaves the plains their land share and the islands stand over the level in addition, so the cells
-    /// over the sea level run over the archetype's share by about the islands (100 measured, 2026-12-19). Counted in the pool, the
-    /// islands take a share of the land and the excess is the volcanoes' alone. MUTATION: `.filter(|m| m.iter().any(|&k| k));
+    /// `arc_islands` in [`generate_terrain`]; the unit test below covers the solve itself). **The app's world** at 800 km seed 2
+    /// ([`app_flag_window`], 1 024 x 656 cells; the 160 x 102 window the test read until 2026-12-20 has only 23 island cells
+    /// since the ragged islands, too few to tell the two builds apart) has 6 802 island cells
+    /// ([`cartalith_terrain::belt::arc_islands`]); the exact solve leaves the plains their land share and the islands stand over
+    /// the level in addition, so the cells over the sea level run over the archetype's share: by 2 652 cells as built (the
+    /// plains fall short of their share by the rest: the later stages move the coast), by 1 223 with the islands counted in the
+    /// pool, where they take a share of the land. Asserts the excess is at least a third of the island cells (2 267).
+    /// MUTATION: `.filter(|m| m.iter().any(|&k| k));
     /// let causal_sea` as `.filter(|_| false); let causal_sea` in `generate_terrain`.
     #[test]
     fn the_island_cells_stand_over_the_land_share_in_the_generated_world() {
-        let p = cb4_window(2, true);
+        let mut p = app_flag_window(2);
+        p.tect.belt_causal = true;
+        resolve_peak(&mut p);
         let b = belt_envelope(&p).expect("the front tier");
         let ws = generate_terrain(&p);
         let isl = cartalith_terrain::belt::arc_islands(&b.raw0, &ws.field, &b.arc, b.sea, 1.0 - p.world_structure.continentality).iter().filter(|&&k| k).count();
-        assert!(isl >= 60, "island cells over the coast: {isl}");
         let over = ws.field.iter().filter(|&&v| f64::from(v) > ws.sea_level).count();
         let share = (p.world_structure.continentality * ws.field.len() as f64) as usize;
-        assert!(over >= share + isl * 3 / 4, "{over} cells over the level, the share {share}, islands {isl}");
+        assert!(isl >= 5_000, "island cells over the coast: {isl}");
+        assert!(over >= share + isl / 3, "{over} cells over the level, the share {share}, islands {isl}");
     }
 
     /// Protects: the island arcs' cells stay out of the sea-level solve ([`world_sea_level_without`]). A field of 110
@@ -6501,19 +6537,64 @@ mod tests {
         assert!(!breach_leaves_deep_sea(true, 0.395, 0.4, 0.01), "on: a cell within the cap stays breach ground");
     }
 
+    /// The cells of `field` under `sea_level` that no path of under-sea cells joins to the map's border (an enclosed sea),
+    /// and, of those, how many lie deeper than `cap` under it: `(enclosed, deeper_than_cap)`.
+    fn enclosed_sea(field: &[f32], gw: usize, gh: usize, sea_level: f64, cap: f64) -> (usize, usize) {
+        let under = |i: usize| f64::from(field[i]) < sea_level;
+        let mut open = vec![false; gw * gh];
+        let mut stack: Vec<usize> = (0..gw * gh).filter(|&i| under(i) && (i % gw == 0 || i / gw == 0 || i % gw + 1 == gw || i / gw + 1 == gh)).collect();
+        for &i in &stack {
+            open[i] = true;
+        }
+        while let Some(i) = stack.pop() {
+            let (x, y) = (i % gw, i / gw);
+            for j in [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)].into_iter().flatten() {
+                if under(j) && !open[j] {
+                    open[j] = true;
+                    stack.push(j);
+                }
+            }
+        }
+        let enclosed: Vec<usize> = (0..gw * gh).filter(|&i| under(i) && !open[i]).collect();
+        (enclosed.len(), enclosed.iter().filter(|&&i| f64::from(field[i]) < sea_level - cap).count())
+    }
+
     /// Protects: CB-4's late breach mask (`tect.belt_causal`, a causal belt drawn): an enclosed sea deeper than the notch
-    /// cap is a sea, not a hollow. 800 km seed 2 on 1 024 x 656 cells, the app's height flags (Rulings IE to KI and the
-    /// relief stage, restated here because this crate cannot read `cartalith-godot`'s `params::defaults`) draws the front
-    /// tier over an ocean-continent margin whose forearc basin the arc and the continent enclose: 3.5 % of the map, which
-    /// the breach's fill raised out of the sea (land share 0.30 -> 0.336) until the mask left deep sea out. The finished
-    /// land share is the archetype's 0.30 (as built: 0.3012 with the switch against 0.3009 without; 0.3357 without the
-    /// rule), bar B13a's own reading, within 0.005, **over the cells that are not island arcs' (CB-4b, Ruling KR)**: the
-    /// islands are land in addition to the archetype's share by design (the arc-cores README, section 2), +0.0064 of this
-    /// map with the 2026-12-19 islands, and this test is about the breach's fill, which they are not. MUTATIONS: `&& !deep_sea(i)` dropped from the mask in
-    /// [`generate_terrain_inner`]'s late breach (0.3357: red).
+    /// cap is a sea, not a hollow. 800 km seed 2 on 1 024 x 656 cells, the app's height flags ([`app_flag_window`]) draws the
+    /// front tier over an ocean-continent margin whose forearc basin the arc and the continent enclose, which the breach's
+    /// fill raised out of the sea (land share 0.30 -> 0.336 on the first build) until the mask left deep sea out.
+    /// Two reads. (1) **The sea itself** (the direct one; the follow-up of 2026-12-20 replaced a land-share read that the
+    /// mutant moved by only 0.006): the enclosed sea cells ([`enclosed_sea`]) deeper than the notch cap (50 m) number over
+    /// 2 000 (4 079 as built, 530 with the rule dropped). (2) **Bar B13a on this world, islands included** (the verifier's
+    /// finding 5 on `0f5bb3fb`: +0.0064 there, over the 0.005 bar): the finished land share with the switch is within 0.005 of
+    /// the switch off's (+0.0030 as built: 0.3009 without, 0.3039 with, 6 802 island cells). MUTATION: `&& !deep_sea(i)`
+    /// dropped from the mask in [`generate_terrain_inner`]'s late breach (the enclosed deep sea falls to 530: red on (1)).
+    /// (2) is the B13a bar's own row for this world and is guarded in the harness by the island constants; no one literal
+    /// turns it red.
     #[test]
     fn belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach() {
-        let mut p = WorldParams::defaults(1024, 656, 2);
+        let mut p = app_flag_window(2);
+        let mut world = |causal: bool| {
+            p.tect.belt_causal = causal;
+            resolve_peak(&mut p);
+            generate_terrain(&p)
+        };
+        let (off, on) = (world(false), world(true));
+        let share = |w: &WorldState| w.field.iter().filter(|&&v| f64::from(v) > w.sea_level).count() as f64 / w.field.len() as f64;
+        println!("CB-4: finished land share {:.4} without the switch, {:.4} with it", share(&off), share(&on));
+        assert!((share(&on) - share(&off)).abs() < 0.005, "B13a: land share {:.4} with the switch against {:.4} without", share(&on), share(&off));
+        let cap = cartalith_terrain::geology::m_to_norm(cartalith_terrain::orogen::OrogenTuning::default().breach_max_depth_m, on.sea_level, p.peak_m);
+        let (enclosed, deep) = enclosed_sea(&on.field, p.gw, p.gh, on.sea_level, cap);
+        println!("CB-4: enclosed sea {enclosed} cells, {deep} deeper than the notch cap");
+        assert!(deep > 2_000, "the enclosed sea survives the late breach: {deep} of {enclosed} cells deeper than the cap");
+    }
+
+    /// **The app's world at 800 km** (`seed`, 1 024 x 656 cells): the height flags of Rulings IE to KI and the relief stage,
+    /// restated here because this crate cannot read `cartalith-godot`'s `params::defaults`, with World Structure 0.30 land
+    /// derived; `tect.belt_causal` is left off for the caller to set. The world the late-breach test and the B13a bar's
+    /// app-flag row read.
+    fn app_flag_window(seed: i32) -> WorldParams {
+        let mut p = WorldParams::defaults(1024, 656, seed);
         p.map_width_km = 800.0;
         p.world_structure = WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
         apply_world_structure_derivation(&mut p);
@@ -6521,19 +6602,7 @@ mod tests {
         (p.peak_auto, p.peak_earth, p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_ki) = (true, true, true, true, true, true);
         (p.tect.orogen_relief, p.tect.orogen_gully_irregular, p.tect.high_ceiling, p.geology_model) = (true, true, true, true);
         p.use_gpu = false;
-        let mut land = |causal: bool| {
-            p.tect.belt_causal = causal;
-            resolve_peak(&mut p);
-            let ws = generate_terrain(&p);
-            let over = ws.field.iter().filter(|&&v| f64::from(v) > ws.sea_level).count();
-            let isles = belt_envelope(&p).filter(|b| b.front).map_or(0, |b| {
-                cartalith_terrain::belt::arc_islands(&b.raw0, &ws.field, &b.arc, b.sea, 1.0 - p.world_structure.continentality).iter().filter(|&&k| k).count()
-            });
-            (over - isles) as f64 / (ws.field.len() - isles) as f64
-        };
-        let (off, on) = (land(false), land(true));
-        println!("CB-4: finished land share {off:.4} without the switch, {on:.4} with it");
-        assert!((on - off).abs() < 0.005, "land share {on:.4} with the switch against {off:.4} without");
+        p
     }
 
     /// The 3 200 km window CB-3's tests read: [`belt_causal_draws_each_margins_own_crest`]'s (160 x 102, seed 123456,

@@ -5,6 +5,11 @@ worlds, against 3-17), the shores are ragged, B13a is within 0.005 on every harn
 first build have guards.** Sections 1 to 8 are the first build as it landed in `2a5b56b0`; where section 9 changes a number or a
 reading it says so.
 
+**Second follow-up, built and measured 2026-12-20 (section 10), on the independent verifier's findings on `0f5bb3fb`: ragged island
+ends and a chain where the arc is long, B13a within 0.005 on the app's own world, three tests that did not catch their mutants or
+passed on one seed, and prose corrected.** Where section 10 changes a section 9 reading it says so; sections 9.1-9.3 give the constants and
+tables of the first follow-up, which section 10 replaces for `ARC_ISLE_KM`, `ARC_ISLE_BAND` and the censuses.
+
 Everything here is behind `tect.belt_causal` (hidden by default; offered in the app since Ruling KV, still off by
 default), at the front tier only (windows under 3 200 km whose Ruling-KF gate is shut). Built 2026-12-19 on `origin/main`
 18c269b8, continuing the WIP of 2026-12-15 (`RESUME.md`, kept: it is the record of the first build and its cause).
@@ -232,7 +237,8 @@ build's 155). The peaks of 5-6 km on the 1 600 km worlds are collision cores, no
 (`tools/sheets3.py`, numpy relief); `sheets/<world>_s<seed>_f1_cb4_arc_x1.jpg`, the renderer's x1 frames, f1 | CB-4 | follow-up;
 `sheets/np_heldout_region800_s{7,10}_arc_crop.jpg`, first build | follow-up on held-out worlds.
 
-- **Seed 4:** the two straight bars (130 and 155 km) are gone. In their place: a rounded 25 km island at the arc's west end, a 90 km
+- **Seed 4:** the two straight bars (130 and 155 km) are gone. In their place: a 25 km islet at the arc's west end (**not rounded**: the
+  verifier found it a straight-sided quadrilateral with near-vertical ends, grid-aligned; section 10 fixes that), a 90 km
   island with bays and capes (peak 2.2 km), the mainland-joined stretch ragged, and two islets south of the map's cape. Unequal
   sizes, straits of several tens of km. Not an Aleutian chain (five islands), but the shores and the sizes read as an arc.
 - **Seed 2:** the clearest: a chain of four or five elongated islands strung SW-NE along the shelf, 20-100 km each, ragged shores, straits
@@ -263,8 +269,9 @@ Kept, B13a reads +0.0037 against +0.0038 (the hairline's cells are few); the bar
   `tectonic_substrate`'s inline `retain`) and `the_island_cells_stand_over_the_land_share_in_the_generated_world` (800 km seed 2:
   over the share by at least three quarters of the island cells; counted in the pool it reads 26 over the share against 100).
   `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach` now reads the land share over the cells that are not island arcs'
-  (**why it changed**: B13a on that 1 024 x 656 world reads +0.0064 with the islands, over its 0.005 bar by design of section 2;
-  the test is about the breach's fill, 0.3357 without the rule, which still turns it red).
+  (**why it changed**: B13a on that 1 024 x 656 world read +0.0064 with the islands, over its 0.005 bar; **the claim that the
+  test "still turns it red" without the rule was wrong**: the breach moves the land share over non-island cells by only about 0.005,
+  not the 0.035 once cited, and the named mutant survived (verifier, 2026-12-20). Section 10.4 replaces the read).
   `only_the_arc_crest_grows_an_edifice` expects 100 m (3 000 x 0.25 - 650).
 - Named mutants, each killed in isolation (`tools/mutants.py`; `harness/mutants_arc2.log` the first two, `mutants_arc2b.log` the
   rest, `mutants_arc2c.log` the first build's 22 re-run on the final code): `edge_jitter_dropped`, `edge_jitter_const_zero`,
@@ -303,3 +310,145 @@ arcs (684 -> 618); the cause is not isolated here. 3 200 km and the planet have 
 The arc-centred x4 and x16 renderer frames; seed 8's B13a (-0.0095, CB-4's, section 9.2) and B13b on held-out seeds 8-10 (over
 15 %, CB-4's); a few round single-peak islets on the smallest islands (held-out seed 7); Kurils and Lesser Antilles checks
 against real arc land per km, which are recalled here, not sourced. CB-6's Rust follows in `belt.rs`.
+
+## 10. The second follow-up (2026-12-20): ragged island ends, a chain, the app's world, three tests (verifier's findings on `0f5bb3fb`)
+
+The independent verifier's verdict on `0f5bb3fb` was "land with notes, fix first". Its scripts and renders are in `C:/cw/vka_out/`
+(not copied). Six findings, all fixed here; the island-end defect (4) is a realism fix and not a question (Ruling KR (c)).
+The harness binary was rebuilt from this tree (`cargo test --release -p cartalith-godot --test mrb_belts --no-run`) and its heights
+checked equal to a build with only the test-instrumentation field added (`BeltEnvelope::arc_stamps`; 800 km seeds 4 and 7,
+`np.array_equal`). All numbers below are read from this folder's files.
+
+### 10.1 What changed in the generator (finding 4)
+
+Seed 4's west islet was a straight-sided quadrilateral (about 200 m of height over 2 km at its ends, about 70 rows of straight edge on
+the 2 048-cell frame, aligned to the grid). **Cause, found by dumping the zones, the envelope and the finished height
+(`tools/` of this tree's scratch, not kept): the sides were ragged since the first follow-up (the crest gate's edge noise) but the ends came
+from the island noise alone, a 30 km value noise crossing its narrow smoothstep band: on a strip about one lattice wide an isoline
+of a value noise runs along the lattice.** Seed 7 was one round cone and a dot because the 30 km noise left a long arc one or two
+peaks.
+
+| Constant | First follow-up | Now | Why |
+|---|---|---|---|
+| `ARC_WARP_KM` (new) | none | 25 km | the island noise is read at the cell's position moved by up to this much on each axis (`arc_warped`, two independent `arc_rough` fields of wavelength `ARC_EDGE_NOISE_KM`): isolines are no longer lattice lines |
+| `ARC_ISLE_JITTER` (new) | none | 0.10 | a fine noise added to the island noise's value (`arc_isle_jitter`): ends and flanks stand over a ragged iso-line |
+| `ARC_ISLE_KM` | 30 | 24 | islands about 24 km long with about 24 km of strait: 50 km centre to centre, the Alaska Peninsula's spacing; seed 7 and others read as chains |
+| `ARC_ISLE_BAND` | (0.52, 0.72) | (0.56, 0.76) | the share that stands: with the warp (at 30 km) the app's own world read +0.0058 at the old band, over the bar (10.2) |
+
+`arc_rough` is the old `arc_edge_noise` body with the salted seed as a parameter; `arc_edge_noise` calls it with the same salt, so
+the crest gate is unchanged. Fitted with a scratch environment hook in `arc_field` and the arc constants (removed before the commit), judged on the
+sheets and the app-flag world: a warp of 12 km (wavelength 25) left straight ends; 25 km (18) gave teardrops and hooks; 30 km (40)
+smooth blobs; 20 km with a jitter of 0.12 broke seed 4's west bar into an archipelago; 24 km with the band (0.56, 0.76) put a chain of six or seven islets on seed 4
+and on seed 7 and kept the app's world under the bar (+0.0031; the first follow-up's band with the warp, at 30 km, read +0.0058 there; (0.54, 0.74) with gain 1.8 and a 700 m shelf at 24 km +0.0042, not kept).
+
+### 10.2 Bars, before (`0f5bb3fb`) and now (`bars/b13_split_arc3.jsonl`; `harness/score_arc3.txt`, `harness/island_census_arc3.txt`)
+
+Same definitions as section 9.2. "per 100 km" is islands of 8 km^2 or more over the arc length of `tools/arc_score.py`, in hundreds of km.
+
+| World | B13a before | now | B13b before | now | km^2/km before | now | islands >= 8 km^2 before | now | per 100 km before | now |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 800 km 1 | +0.0022 | +0.0027 | -15.7 % | -16.0 % | 4.2 | 4.9 | 2 | 8 | 0.6 | 2.5 |
+| 800 km 2 | +0.0039 | +0.0004 | -4.1 % | -4.6 % | 7.9 | 3.9 | 7 | 8 | 1.5 | 1.7 |
+| 800 km 3 | -0.0028 | -0.0028 | +4.4 % | +4.4 % | 6.1 | 6.0 | 5 | 4 | 2.9 | 2.3 |
+| 800 km 4 | +0.0038 | +0.0024 | +4.0 % | +4.1 % | 7.8 | 6.0 | 5 | 13 | 1.2 | 3.1 |
+| 1 600 km 31337 | +0.0015 | +0.0007 | +6.2 % | +6.3 % | 6.3 | 5.0 | 32 | 47 | 2.7 | 3.9 |
+| 1 600 km 4242 | +0.0016 | -0.0000 | -4.1 % | -2.8 % | 6.8 | 3.7 | 26 | 28 | 3.1 | 3.3 |
+| 1 600 km 71077345 | +0.0023 | +0.0010 | -2.8 % | -2.4 % | 6.8 | 3.7 | 19 | 32 | 2.1 | 3.5 |
+| *held out, not used to fit* | | | | | | | | | | |
+| 800 km 5 | -0.0025 | -0.0014 | +8.9 % | +8.0 % | 3.9 | 6.0 | 14 | 21 | 5.4 | 8.0 |
+| 800 km 6 | -0.0005 | +0.0022 | -11.4 % | -11.2 % | 2.7 | 8.9 | 7 | 12 | 3.0 | 5.2 |
+| 800 km 7 | +0.0041 | +0.0033 | +7.7 % | +7.9 % | 6.6 | 5.8 | 16 | 21 | 2.4 | 3.1 |
+| 800 km 8 | -0.0095 | -0.0075 | +15.9 % | +15.6 % | 3.8 | 7.3 | 8 | 10 | 2.4 | 3.1 |
+| 800 km 9 | -0.0030 | -0.0034 | +51.3 % | +51.5 % | 9.4 | 7.9 | 7 | 10 | 3.9 | 5.6 |
+| 800 km 10 | +0.0015 | +0.0006 | +22.3 % | +22.3 % | 5.9 | 4.4 | 8 | 11 | 2.8 | 3.9 |
+
+- **B13a is within 0.005 on every world but 800 km seed 8** (-0.0075, was -0.0095), and seed 8 is not the arcs': its switch-off arm stands at a land share of
+  0.3118 against the archetype's 0.30 (the reference's coast bin), and the switch-on arm at 0.3043, 0.0043 over the archetype. B13b moves by
+  1.3 points at most (4242 -4.1 to -2.8 %); seeds 1, 8, 9, 10 stay where they were (CB-4's plains: seed 1 -16.0 % against CB-4's -17.0 %).
+- Islands per 100 km of arc: mean 2.6 before, 3.8 now (down on seed 3, whose arc is 172 km). Land per km of arc 3.7-8.9 over the 13 worlds.
+  **Seed 2 lost the chain of four or five elongated islands it had on the SW-NE shelf** (section 9.4): it now has one island on the shelf, a hook and islets
+  (`sheets/np3_closeup_region800_s2_before_now.jpg`); the 24 km noise is another realisation and that stretch happens to fall low. The count
+  of islands on it is 8 against 7; the look is poorer on that world and better on seeds 1, 4, 5, 6, 7.
+- 3 200 km and the planet (5 + 5 worlds, `region3200` and `world40k` seeds 12345, 31337, 4242, 810621, 71077345): finished heights
+  bit-identical to `0f5bb3fb`'s (`np.array_equal`).
+
+**The app's own world** (800 km, 1 024 x 656, the app's height flags; the verifier's finding 5: +0.0064 there against the 0.005 bar;
+`bars/app_flag_world_b13.txt`, read by a scratch test in the previous tree and in this one):
+
+| Seed | B13a before | now | B13b before | now |
+|---|---|---|---|---|
+| 2 | **+0.0064** | +0.0031 | -15.0 % | -15.0 % |
+| 4 | +0.0025 | +0.0013 | -11.0 % | -10.7 % |
+| 7 | +0.0042 | +0.0030 | -23.0 % | -23.0 % |
+
+B13a is within the bar on all three. **B13b on this world is at or over its 15 % bar before and after** (seeds 2 and 7): it is the front tier's plains, CB-4's open item, and the islands
+do not move it (0.3 points). The engine test `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach` now asserts B13a on seed 2 here (all cells, islands included).
+
+### 10.3 Switch-off identity and the goldens
+
+The 18 `coast_detail` digests (`region800`, `region3200`, `world40k` x seeds 12345, 4242, 71077345 x arms `k1` and `f1`, `harness/id_new_coast_digests_arc3.txt`) are
+identical, line for line, to `harness/id_new_coast_digests_final.txt`: with `tect.belt_causal` off nothing moves. The 3 200 km and planet
+finished heights with it on are bit-identical to `0f5bb3fb`'s (10.2). Defaults and the `js_reference` goldens are covered by `par_test.py` (10.5a).
+
+### 10.4 The three tests (findings 1 to 3)
+
+1. **The late-breach test caught nothing** (finding 1). `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach` read the land share over the
+   cells that are not island arcs'; its mutant (drop `&& !deep_sea(i)` from the late breach's mask) moved that share by only about 0.005
+   (0.3024 against 0.2975 non-island, 0.3009 off), inside the bound. Now it reads the sea itself: the enclosed sea cells (no path of under-sea
+   cells to the border) deeper than the 50 m notch cap number over 2 000, **4 079 as built, 530 with the mutant**; and, second, bar B13a on the app's
+   world (all cells, within 0.005; 10.2). The stale numbers (0.3012, 0.3357) and section 9.6's claim are corrected above and in the test's doc.
+2. **The stamp guard covered the helper, not its call** (finding 2): `belt_replaces_stamp(pl.kind, false)` at the call survived all 16 belt tests.
+   `BeltEnvelope::arc_stamps` now counts the ocean-ocean polylines left in the stamped field; the test
+   `the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only` reads it on the 800 km 160 x 102 windows of seeds 1, 2, 3, 5, 6
+   (front tier: 0 left; with the call's `front` as `false`: 18, 47, 22, 18, 35) and 4, 26 (full tier, gate open: 2 and 60 stay). Both
+   mutants (`front` as `false`, as `true`) are red.
+3. **`only_the_arc_crest_grows_an_edifice` passed on its one seed** (finding 3). **The test was wrong, not the code.** A `CORE` strip two cells
+   (20 km) wide blurs (sigma 1.6 cells) to 0.47 at its middle, `ARC_EDGE_JITTER` 0.35 lifts that to 0.82 where the noise is high, over
+   `ARC_CORE_BAND`'s 0.72, so a crest that narrow may sprout; that is the jitter acting as a second gate, by design (it was
+   undocumented: `ARC_EDGE_JITTER`'s doc now says so). The front tier's narrowest core is 40 km. The test now uses a strip one cell wide (peak 0.25 + 0.35 = 0.60, under
+   the band on every seed) and runs 40 seeds, for the strip, the forearc and the all-core window. Before: 14 of 59 seeds failed the old
+   two-cell form (verifier), one edifice 708 m.
+4. New tests for this follow-up's code: `an_islands_ends_are_ragged_not_cliffs` (eight seeds on a straight strip: a cliff is a row where half the strip stands or falls
+   at once; 6 of 1 100 ends as built, 26 of 843 with the warp off, 46 of 821 with the warp and jitter off), and
+   `the_island_warp_and_jitter_are_bounded_pure_and_read`. `the_island_cells_stand_over_the_land_share_in_the_generated_world` now
+   reads the app's world (the 160 x 102 window it read has only 23 island cells since the ragged islands, too few to tell the mutant apart: 2 652 cells over the share as built,
+   1 223 with the islands counted in the pool).
+
+### 10.5 Mutants (`harness/mutants_arc3.log`, run in isolation by `tools/mutants.py`, one literal each, restored in `finally`)
+
+All 45 mutants in `tools/mutants.py` run, one at a time, each **KILLED** (`harness/mutants_arc3.log`; none survived). New: `warp_dropped` (`ARC_WARP_KM` 0, caught by
+`an_islands_ends_are_ragged_not_cliffs`), `jitter_dropped`, `warp_y_is_x`, `warp_not_read`, `jitter_not_read`, `warp_doubled`, `warp_noise_constant` (all
+`the_island_warp_and_jitter_are_bounded_pure_and_read`), `engine_stamp_call_front_false` and `..._true` (the call itself, `the_island_arc_stamp_is_taken_off_in_the_front_tier_world_only`),
+`engine_late_breach_deep_sea_dropped` (finding 1's named mutant, `belt_causal_leaves_an_enclosed_sea_out_of_the_late_breach`), `isle_band_first_build` (a band of (0.35, 0.60) on the same test's B13a).
+`isle_km_long`'s literal was updated (30.0 to 24.0). Known limit: no single constant reds the enclosed-sea read alone; a wide `ARC_ISLE_BAND` is caught by its B13a leg.
+The ragged-end test does not catch the jitter alone (9 of 1 080 cliffs against 6 of 1 100); `the_island_warp_and_jitter_are_bounded_pure_and_read` does.
+
+### 10.5a `par_test.py`
+
+`python -I cartalith-native/tools/par_test.py` on this tree: passed 7 483, failed 0, ignored 231, doctests 1 passed / 0 failed (the previous run read 7 480).
+
+### 10.6 Sheets (opened and looked at)
+
+`sheets/np3_*`, four panels each, f1 (the old stamps) | CB-4 | `0f5bb3fb` | now (`tools/sheets3.py`, numpy relief): `np3_region800_s{4,7,2,10,9,1}`,
+`np3_region1600_s71077345`, each as `_full` and `_arc_crop`; `np3_closeup_*_before_now.jpg`, two panels, before above and now below.
+
+- **Seed 4:** the straight-sided quadrilateral at the west end is gone: a chain of six or seven small islets across the shelf, ragged shores, hooks and
+  teardrops, unequal in size (the largest 431 km^2, was 1 756 km^2: the single 90 km island is now smaller); the long 90 km island with bays is replaced by two or three
+  smaller ones. Not an Aleutian chain but it reads as one.
+- **Seed 7 (held out):** the bay's single cone and dot are now a chain of five or six islands, shores ragged.
+- **Seed 2:** see 10.2: the SW chain is lost, one island, a hook and islets remain; the north coast's fragments are as before.
+- **1 600 km 71077345:** a string of small ragged islets down the shelf (32 of 8 km^2 or more against 19).
+- **Held out, seed 10:** the two big islands of the previous build are a scatter of small ones and fewer.
+- Taper: the islands' flanks are cones with ragged iso-lines; I did not measure a flank slope.
+
+### 10.7 Prose (finding 6)
+
+`ARC_EDGE_JITTER` (moves the shore about 10 km, not "a few", and is a second gate: now said), `ARC_EDGE_NOISE_KM` ("12 km gave hooks" was at jitter 0.5), `ARC_ISLE_KM`
+(land per km 3.7-8.9 over all 13 worlds, "4-9" was the harness worlds only and held-out read 2.7-9.4 before), section 9.4's "rounded" (above), `ARC_EDGE_KM`'s
+"a few km" (about 10).
+
+### 10.8 Left
+
+Seed 2's SW chain; the arc-centred x4/x16 renderer frames; seed 8's B13a (-0.0075, a baseline 0.0118 over the archetype) and seeds 8-10's B13b (CB-4's plains); the
+app-flag world's B13b (-15.0 % seed 2, -23.0 % seed 7: CB-4's front tier). No flank slope was measured. The sources of the arc land per km (Kurils, Lesser Antilles) are
+still recalled, not cited.

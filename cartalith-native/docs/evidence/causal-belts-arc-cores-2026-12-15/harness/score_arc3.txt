@@ -1,0 +1,28 @@
+## score2 now
+  800 s1         b13a +0.0026 emerged   1554 km2 isl  8 max   376 med  171 L  319 km    4.9 km2/km
+  800 s2         b13a +0.0005 emerged   1784 km2 isl  8 max   559 med  104 L  459 km    3.9 km2/km
+  800 s3         b13a -0.0028 emerged   1031 km2 isl  4 max   379 med  168 L  172 km    6.0 km2/km
+  800 s4         b13a +0.0024 emerged   2459 km2 isl 13 max   431 med  166 L  413 km    6.0 km2/km
+  800 s5         b13a -0.0015 emerged   1573 km2 isl 21 max   327 med   19 L  261 km    6.0 km2/km
+  800 s6         b13a +0.0022 emerged   2060 km2 isl 12 max   843 med   22 L  232 km    8.9 km2/km
+  800 s7         b13a +0.0032 emerged   3866 km2 isl 21 max   986 med   91 L  668 km    5.8 km2/km
+  800 s8         b13a -0.0074 emerged   2390 km2 isl 10 max   844 med   94 L  327 km    7.3 km2/km
+  800 s9         b13a -0.0034 emerged   1406 km2 isl 10 max   806 med   21 L  179 km    7.9 km2/km
+  800 s10        b13a +0.0006 emerged   1224 km2 isl 11 max   372 med   16 L  281 km    4.4 km2/km
+ 1600 s31337     b13a +0.0007 emerged   6002 km2 isl 47 max   840 med   30 L 1201 km    5.0 km2/km
+ 1600 s4242      b13a -0.0000 emerged   3112 km2 isl 28 max   417 med   14 L  852 km    3.7 km2/km
+ 1600 s71077345  b13a +0.0010 emerged   3399 km2 isl 32 max   515 med   23 L  910 km    3.7 km2/km
+## score2 before (0f5bb3fb: fin2_f 800 s1-4 and 1600, ho_f s5-10)
+  800 s1         b13a +0.0022 emerged   1340 km2 isl  2 max  1154 med  603 L  319 km    4.2 km2/km
+  800 s2         b13a +0.0040 emerged   3608 km2 isl  7 max  1533 med  177 L  459 km    7.9 km2/km
+  800 s3         b13a -0.0027 emerged   1047 km2 isl  5 max   379 med   39 L  172 km    6.1 km2/km
+  800 s4         b13a +0.0038 emerged   3223 km2 isl  5 max  1756 med  375 L  413 km    7.8 km2/km
+ 1600 s31337     b13a +0.0015 emerged   7617 km2 isl 32 max  1169 med   34 L 1201 km    6.3 km2/km
+ 1600 s4242      b13a +0.0016 emerged   5812 km2 isl 26 max  1733 med   16 L  852 km    6.8 km2/km
+ 1600 s71077345  b13a +0.0023 emerged   6216 km2 isl 19 max  2617 med   40 L  910 km    6.8 km2/km
+  800 s5         b13a -0.0026 emerged   1010 km2 isl 14 max   260 med   18 L  261 km    3.9 km2/km
+  800 s6         b13a -0.0006 emerged    638 km2 isl  7 max    80 med   16 L  232 km    2.7 km2/km
+  800 s7         b13a +0.0041 emerged   4424 km2 isl 16 max   870 med  110 L  668 km    6.6 km2/km
+  800 s8         b13a -0.0095 emerged   1238 km2 isl  8 max   643 med   13 L  327 km    3.8 km2/km
+  800 s9         b13a -0.0029 emerged   1680 km2 isl  7 max   805 med   14 L  179 km    9.4 km2/km
+  800 s10        b13a +0.0015 emerged   1657 km2 isl  8 max   775 med   14 L  281 km    5.9 km2/km
