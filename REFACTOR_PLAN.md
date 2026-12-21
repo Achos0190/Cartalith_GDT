@@ -9,7 +9,7 @@ ruling, the ruling wins; this file must then be corrected.
 **Status lives in `cartalith-native/docs/STATUS.md`, not here.** This file defines steps. It does not track them
 (`CLAUDE.md`, "One place holds state").
 
-**Inputs.** Ruling LC items 1 to 18 (`LARGE_ITEM_RULINGS.md`). The R0 evidence in
+**Inputs.** Ruling LC items 1 to 19 (`LARGE_ITEM_RULINGS.md`). The R0 evidence in
 `cartalith-native/docs/evidence/refactor-r0-2026-12-21/`, called **EV** below. `CODEBASE_REFACTOR_PROPOSAL.md` §2
 (agent rules), §5 (gates) and §6.2 (models). `CRATE_GRAPH_TARGET.md`. `MISTAKES.md`'s trigger index. The duplicate
 audit (`README.md`, ids such as L-05) and its Fable review (`FABLE_REVIEW.md`) in
@@ -287,7 +287,7 @@ None of these changes the product. Every R2-0 step: moves nothing; rollback is r
 | T8-c | `stage_graph.txt`, the stage-graph test, the stale-edge allow-list (`CAUSAL_ORDER_DESIGN.md` §4.5) and the map from the coarse graph | `cartalith-engine/tests/stage_graph.rs` | Opus high / Opus high | GT-trace; a mutant that swaps two stages fails it | nothing | revert |
 | FR-1 | **Fable review 1** of T8-a to T8-c (FABLE-ALLOWED) | — | Fable high | report to the owner (OG-4) | — | — |
 
-### 3.3 R1.5: fixes and causal order (51 rows, 2 owner gates)
+### 3.3 R1.5: fixes and causal order (53 rows, 2 owner gates)
 
 **Block A: FX-12 triage first, in the review's order (§5a).**
 
@@ -386,6 +386,8 @@ Every block-D step rolls back by revert, except where noted.
 | C-7 | Young volcanoes after the ice (CO-2) behind `volc.young_after_ice`, **only if OG-2 approved**, last and alone | stage 6 split | **Opus xhigh** / Opus high | I-6; §3.3's five duties (`CAUSAL_ORDER_DESIGN.md`) | every app world with young volcanoes |
 | C-8 | RX-04: civilisation reads the rock column (`geology`) instead of `build_lithology`; a stored civilisation is kept, only re-populate changes (Q-3) | `compute_civilisation`, `cartalith_civ::build_lithology` | **Opus xhigh** read, then Opus high / Opus high | GT-bench civ; settlement and resource maps before and after; old-save open shows the stored civ | `civ=` on every app world |
 | RX-06 | `sea0` / `sea_for_scale` estimates measured on World-Structure worlds only (at defaults `world_structure.enabled` is false; the difference is zero, review c1, c2) | measure only | Sonnet high / Sonnet high | numbers to the owner (OG-8) | nothing |
+| NQ-5 | A saved heightmap with a cell that is not a number opens, is repaired from its neighbours and warns with the count. First measure today's behaviour | the project-open path (`civ_from_project`'s caller) and the shell's open message | Opus high / Opus high | a damaged fixture opens, a sound one opens byte-identical; GT-save; a mutant | only damaged saves |
+| NQ-6 | Domes and maars may be sited near a world map's seam; with C-5 or after it | `late_kinds` gains `world` | Opus high / Opus high | seam test; count of kinds per strip; OG-10 | wrapped worlds with such volcanoes |
 | OG-11d | L-13, last: one name and one size test for a lake across the seam, a label on each visible half. First read how a user's rename of a generated label is keyed; that rename is user data (NQ-2) | `lake_features_styled`, `label_bridge::line::lake_cells` | Opus high / Opus high | renames survive on an old project; OG-10 | on wrapped worlds with such a lake: its name and those of all smaller lakes |
 
 Block-D rollback notes:
@@ -458,11 +460,11 @@ Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothi
 **Step counts per phase:**
 - R2-0: 13 steps.
 - T8: 4 steps (FR-1 included).
-- R1.5: 51 rows (50 to build, since FX-05 is withdrawn) and 2 owner-gate rows:
+- R1.5: 53 rows (52 to build, since FX-05 is withdrawn) and 2 owner-gate rows:
   - block A: 6;
   - block B: 16 (FX-05 included);
   - block C: 11;
-  - block D: 18 (OG-2 and OG-3 counted separately).
+  - block D: 20 (OG-2 and OG-3 counted separately).
 - RR: 3 steps.
 - R2: 27 steps (FR-2 included).
 - R3: 3 steps.
@@ -973,6 +975,8 @@ open.
 
 **NQ-3. Fable review 1 after T8 instead of after X1 (D-5).**
 - **Default, standing:** after T8.
+
+**Answered 2026-12-21 (Ruling LC item 19):** NQ-4, an unswitched change waits on its own branch; NQ-5, open, repair and warn; NQ-6, allowed near the seam.
 
 **NQ-4. What OG-10's "the switch stays off" means for a change that has no switch.**
 - D-2 gives FU-01, FX-10b, OG-11a to OG-11d and S-04 no switch, and perhaps none to RX-07, RX-08, C-4 and C-8.

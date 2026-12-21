@@ -3320,3 +3320,13 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **Approved as a set:** fix S-04, H-02 and L-08 (gate only); merge S-02 (inside FX-13), S-03, S-05 and X-08 (inside
       FU-01, in the terrain form); keep every other NEAR row, with a comment saying why.
     - Every item that moves a world or a frame still goes to the owner first (OG-10).
+19. **Three questions from the documentation pass** (owner, 2026-12-21):
+    - **NQ-6, domes and maars may be sited near a world map's seam**, as everywhere else: `late_kinds` learns `world`.
+      A world-mover, built with the volcano steps of block D, frames first (OG-10).
+    - **NQ-5, a saved heightmap with a cell that is not a number opens, is repaired and warns**: bad cells are filled
+      from their neighbours, the user is told how many, and the file is left alone until they save. First measure what
+      the app does today.
+    - **`CLAUDE.md`** may name `claude/codebase-refactor` as a push branch and have its refactor rows corrected.
+
+    **NQ-4 (the coordinator's reading of OG-10, not a new decision):** a world-moving change without a switch waits on
+    its own branch, unmerged, until the owner has seen its frames.
