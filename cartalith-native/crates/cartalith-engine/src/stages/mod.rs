@@ -13,6 +13,7 @@
 //!   must equal the record made before the split (`tests/stage_reference.rs`).
 
 pub(crate) mod relief;
+pub(crate) mod surface;
 
 use crate::{world_sea_level, world_sea_level_without, WorldParams};
 
