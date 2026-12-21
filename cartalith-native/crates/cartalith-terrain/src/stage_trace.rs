@@ -62,6 +62,8 @@ impl TraceValue for [bool] {
         seq(self, |x| vec![u8::from(*x)])
     }
 }
+/// Implements [`TraceValue`] for each listed integer type: a slice prints the digest of its elements' exact
+/// little-endian bytes (length first), a scalar prints its decimal value so a count reads as itself in the trace.
 macro_rules! trace_ints {
     ($($t:ty),*) => {$(
         impl TraceValue for [$t] {

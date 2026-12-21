@@ -23,7 +23,9 @@
 //! 1. `fresh`: `generate_terrain` then `compute_civilisation` as `WorldGen::absorb` runs them (no default name style,
 //!    so `absorb`'s culture and continent-name tail is a no-op, as in the app by default).
 //! 2. `keep`: SG-02's keep path -- `KeptCiv` from the fresh layer, `compute_civilisation` with it, then `civ_merge`
-//!    in `CivRebuild::Downstream`, as `WorldGen::civ_rebuild` drives "Recompute civilisation".
+//!    in `CivRebuild::Downstream`, as `WorldGen::civ_rebuild` drives "Recompute civilisation". Before it, the old
+//!    layer gets user-made state in the six fields that arm carries across (`seed_carried_state`), so a dropped
+//!    carry-over line moves `keep|civ.<field>`; a freshly built layer would hold values the rebuild makes again.
 //! 3. `open`: a save and reopen through the real archive writer and reader
 //!    (`project_bridge::save_and_reopen_for_tests`, which names what it does not reach).
 //! 4. `ops.*`: the post-generation operations in a session's order, over the keep route's layer: `ops.erode` (the real
@@ -35,7 +37,9 @@
 //!
 //! **Not reached** (they live in `#[func]` bodies on `WorldGen`, which need a Godot runtime): the undo/ledger pushes,
 //! the paint clear under a sculpt, the bake lock checks, `load_save`'s resets, `install_reopened_world`,
-//! `civ_tools_for_reopen`, and every non-civ document of a save. Routes are **not** compared with each other: a save
+//! `civ_tools_for_reopen`, and every non-civ document of a save (including the name-styles document). Also not
+//! exercised: the `Routes`, `Villages` and `Replace` merge modes; a civ rebuild after an op (the `ops.*` routes leave
+//! civ stale); `world_structure` on (belts) and `use_gpu` on. Routes are **not** compared with each other: a save
 //! carries fewer fields than a generated world holds, and those differ by design.
 //!
 //! **Digest encoding** (`MISTAKES.md`, "Write a digest that answers"): floats by their exact bits, every sequence
@@ -79,9 +83,12 @@ impl Fnv {
 /// A value folded into a digest. Numbers by their exact little-endian bytes (floats by bits), sequences
 /// length-prefixed, `Option` tagged.
 trait Dig {
+    /// Folds this value into `h`. A present value always folds something, so absence stays distinct.
     fn dig(&self, h: &mut Fnv);
 }
 
+/// Implements [`Dig`] for each listed integer type by its exact little-endian bytes, so every bit reaches the
+/// digest; floats are not listed here (their impls fold `to_bits`).
 macro_rules! dig_num {
     ($($t:ty),*) => {$(
         impl Dig for $t {
@@ -373,6 +380,36 @@ fn fresh_civ(p: &WorldParams, ws: &WorldState) -> CivData {
     compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
 }
 
+/// Gives `civ` non-default values in the six fields `civ_merge(Downstream)` moves from the old layer to the
+/// rebuilt one, so that GT-world's `keep` route fails if one of those carry-over lines is dropped. Each value
+/// differs from what `compute_civilisation` builds for the same world: faction 1 is renamed, one timeline
+/// snapshot is recorded at year 1 (the layer's own settlements and ways, no territory), `year` is set to 1,
+/// one custom religion is created, the first settlement gets a place-editor history, and `names_tracked`
+/// is cleared (fresh layers set it). Returns a one-line summary for the log. It must only be called on
+/// the old layer before the merge, never on a route's digested layer, or it would hide the fresh values.
+fn seed_carried_state(civ: &mut CivData) -> String {
+    let row = civ.faction_roster.0.get_mut(1).expect("a seeded roster has faction 1");
+    row.name = "Digest Renamed Faction".to_string();
+    civ.timeline.push(cartalith_civ::timeline::TimelineSnapshot {
+        year: 1,
+        territory: cartalith_civ::timeline::TerritoryFrame::empty(),
+        settlements: civ.settlements.clone(),
+        ways: civ.ways.clone(),
+        collapse_flags: std::collections::BTreeMap::new(),
+        record: Default::default(),
+    });
+    civ.year = 1;
+    let rid = civ
+        .religions
+        .create("Digest Faith", cartalith_civ::roster::CIV_RELIGIONS[1].0, (10, 20, 30), "GT-world carry-over seed")
+        .expect("a valid custom religion on an empty library");
+    let tid = civ.settlements.first().expect("the app world has settlements").tid;
+    civ.place_extras.0.entry(tid).or_default().history = "GT-world carry-over seed".to_string();
+    assert!(civ.names_tracked, "a freshly built layer tracks its names, so clearing it is a change");
+    civ.names_tracked = false;
+    format!("roster[1]=renamed timeline={} year={} religion={rid} place_extras[{tid}] names_tracked=false", civ.timeline.len(), civ.year)
+}
+
 /// An integer environment override (`WD_GW`, `WD_SEED`), or `default` when unset or unparsable; the gate sets none.
 fn env_or(key: &str, default: usize) -> usize {
     std::env::var(key).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
@@ -435,6 +472,16 @@ fn world_digest() {
     drop(open);
 
     // Route 2: the keep path, as `civ_rebuild(CivRebuild::Downstream)` drives it.
+    //
+    // First the old layer is given the user-made state `civ_merge`'s Downstream arm carries across
+    // (timeline, year, roster, religions, place extras, names_tracked). A freshly built layer holds each
+    // at a value `compute_civilisation` would build again, so without this a dropped carry-over line
+    // survives the gate (the R2-0 lane A verifier's roster mutant did). Each value is one a session can
+    // make: a renamed faction, a recorded year, a custom religion, a place-editor entry, and a layer
+    // whose hand-given names are not tracked. It runs after the fresh and open digests, so those two
+    // routes still digest the plain generated layer.
+    let mut fresh = fresh;
+    println!("KEEP_SEEDED {}", seed_carried_state(&mut fresh));
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
     let keep = KeptCiv {
         seed_villages: false,

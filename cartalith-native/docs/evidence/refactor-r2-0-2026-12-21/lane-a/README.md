@@ -75,7 +75,8 @@ routes digest the call-argument table. **Not reached** (Godot `#[func]` bodies):
 absent), the name-styles document, every non-civ save document.
 
 **Gate proof:**
-- Stable: two separate processes gave identical output, 420 lines, sha256 `db6c5cb1…`.
+- Stable: two separate processes gave identical output, 420 lines, sha256 `db6c5cb1…` (the first round; the fix round
+  below re-records it as `a24bdcc1…`).
 - Isolation, in-tree (`world_digest_flip_isolation`, `gt_world_flip_isolation.txt`): on a 384-wide app world, 55 of
   58 fields were flipped one at a time. Each flip changed exactly its own line and nothing else, and undoing it
   restored every line. Not flipped, because they are empty on that world: `ws.channels.slope` (released after
@@ -103,10 +104,11 @@ the printer module exists only under the feature. The engine's `stage-trace = ["
 manifest enables it by default. Feature off: every gate above HIT; `cargo check -p cartalith-engine` shows the same
 pre-existing warnings (gpu 2, terrain 1, engine 3); the 90-world coast run printed no trace line.
 
-**Stages:** 44 lines per generation. `tectonic_substrate` S4a-S4k (11) and `generate_terrain_inner` S1-S25 with
+**Stages:** 44 lines per generation when rivers are carved (every world here), 36 when not (see below). `tectonic_substrate` S4a-S4k (11) and `generate_terrain_inner` S1-S25 with
 S19a-S19h and an S19 block summary (33). Ids are from `refactor-r0-2026-12-21/pipeline_dataflow.md`, which ends at S25.
-**Mismatch:** the plan's T8-a row says "S1 to S27"; this lane's brief says S1-S25. A conditional stage prints its line
-whether or not it ran (with `ran=` where the condition is readable there). S22 and S24 print after their block; whether
+**Mismatch:** the plan's T8-a row says "S1 to S27"; this lane's brief says S1-S25. S19a-S19h sit inside
+`if p.carve_rivers`, so a world generated with carving off prints 36 lines, not 44. Every other conditional stage
+prints its line whether or not it ran (with `ran=` where the condition is readable there). S22 and S24 print after their block; whether
 they ran is S6's `orogen_belt` and S12's `land_at_remap`. The insertion script is `stage_trace_insert.py`, which uses
 exact anchors, each asserted to occur once.
 
@@ -125,11 +127,79 @@ exact anchors, each asserted to occur once.
 - `stage_trace_coast.txt`: the 90 GT-coast worlds in run order. Each world's 44 lines are followed by its `COAST`
   line, which names it.
 
-Stability: a second traced bench process (`stage_trace_bench_run2.txt`) is line-identical. In the coast file, the
+Stability: a second traced bench process (`stage_trace_bench_run2.txt`, recorded before the fix round added the
+geology fields, so it matches the first recording, not today's file) was line-identical. In the coast file, the
 `world40k` `b1` and `w1` blocks are line-identical for all 5 seeds, the identity GT-coast's own table shows.
 
 **For T8:** the causal-belt sub-steps inside S4k (ground, join, level, structure, rise, beds) are one trace line, so
 an error there shows only through S4k's and S6's field digests.
+
+## Fix round (verifier FIX FIRST, branch `r2-0-lane-a-fix`)
+
+The verifier (`../lane-a-verify/`) merged this lane over lanes B and C and found two gaps. First, the layering ratchet
+went red on this lane's `#[cfg(test)]` lines. Second, GT-world let a dropped `civ_merge` carry-over line survive: on
+this world, the keep route's old timeline, year, roster, religions, `place_extras` and `names_tracked` all equal what a
+rebuild makes again. The branch starts at the verifier's `edb3c7e4` with `claude/codebase-refactor`'s `a5a8d69b` (lane
+B's layering fix) merged in.
+
+**GT-world carry-overs.**
+- *Seeding.* `seed_carried_state` now gives the old layer user-made state in all six fields before the keep route:
+  - faction 1 renamed;
+  - one timeline snapshot at year 1, holding the layer's own settlements and ways;
+  - `year = 1`;
+  - one custom religion;
+  - a place-editor history on the first settlement;
+  - `names_tracked = false`.
+- *What the keep route shows now.* The run prints `KEEP_SEEDED`. The keep route differs from fresh in exactly those
+  six lines.
+- *Mutants.* `gt_world_carry_mutants.py` commented out each of the six lines of `civ_merge`'s Downstream arm in turn;
+  each line was located inside that arm, because the Replace arm repeats the roster line.
+- *Reds.* **All six went red.** Each moved exactly its own `civ.<field>` line on `keep` and on the four `ops.*` routes
+  built on it, and nothing else (`gt_world_carry_mutants.txt`). This includes the verifier's surviving roster mutant,
+  which now moves `keep|civ.faction_roster`.
+- *Restore.* After each mutant, `lib.rs` was restored (hash `090abadab998` re-checked); `git diff` on it was empty
+  after the run.
+- *New output.* Two runs gave 420 lines, sha256 `a24bdcc1abe33e8a407d939fc283c45db692c86b66c97bfbc7f649da9db7cb7b`, the
+  same twice (`gt_world_fix_runs.sha256`, `gt_world_fix_run1.txt`). `BENCHCHECK` is still R0's.
+- *Still not exercised by GT-world:*
+  - the `Routes`, `Villages` and `Replace` merge modes;
+  - a civ rebuild after an op (the `ops.*` routes leave civ stale);
+  - the `#[func]` bodies the routes restate;
+  - `world_structure` on;
+  - `use_gpu` on.
+
+**Layering.**
+- `GODOT_FREE_CEILING` is re-pinned from `LAYERING_PRINT=1` on the merged tree after these fixes:
+  - `erode_bridge.rs` 410 to 423;
+  - `lib.rs` 8706 to 8710;
+  - `project_bridge.rs` 9976 to 10066;
+  - `world_digest.rs` new at 758.
+  Each pin carries a comment naming the G0-b harness or shim.
+- `GATE_HARNESS_TESTS` no longer lists `cartalith-godot/tests/world_digest.rs`: the harness lives in `src/` and
+  includes nothing.
+- `cargo test -p cartalith-engine --test layering`: 13 passed, 0 failed.
+
+**Trace: the geology column after S14.**
+- *What was added.* The S19 carve-block, S20 and S25 lines now also print `rock_top`, `rock_sub`, `contact`,
+  `regolith`, `volcanic_setting` and the `construction` record. These are feature-on arguments; the off macro still
+  drops them unread.
+- *Re-recorded.* `stage_trace_bench.txt` and `stage_trace_coast.txt` were re-recorded. Against the first recording,
+  every line is equal once the new fields are removed. The one exception is the bench `CONFIG` line, which now names
+  the world, from lane B's G0-i.
+- *No movement after S14 on these worlds.* On all 90 coast worlds and the bench world, the column's fields are equal
+  at S14, S19, S20 and S25: `geology_processes` is off in these parameter sets, so no pass writes the column. The new
+  fields will show T8 a column moved by a misplaced rock pass on a world that turns the processes on.
+- *Gates.*
+  - Feature on: GT-bench digest `terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235`, and 90 of 90 GT-coast digests equal
+    to R0.
+  - Feature off: the same GT-bench digest (`fix_gt_bench_off.txt`), the 30 `b1;c9` GT-coast digests equal to R0
+    (`fix_gt_coast_b1c9_off.txt`), and no trace line printed.
+
+**Ruling BK.** `dig_num!`, `Dig::dig` and `trace_ints!` gained doc comments.
+
+**GT-par on the merged tree:** `passed 7625 failed 0 ignored 238 binaries 84`, doctests 1/0/2. The name list
+(`fix_test_names_by_binary.tsv`) is 7 840 to 7 863 against R0: 0 removed, 23 added. The additions are lanes A-D's
+gate tests and lane B's 13 layering tests.
 
 ## Hashes and line ends
 
@@ -140,5 +210,5 @@ until `tr -d '\r'` is applied, as with R0's `6_dump_*` files.
 
 - `STATUS.md` and `OUTSTANDING_WORK.md` were not edited: three R2-0 lanes run at once, and these files are
   main-loop-owned. A proposed `STATUS.md` line is in the lane report.
-- G0-k should record GT-world's output as the "before" (this run's `db6c5cb1…` is on the R0 world, because nothing
+- G0-k should record GT-world's output as the "before": the fix round's `a24bdcc1…` supersedes `db6c5cb1…` (this is on the R0 world, because nothing
   moved).

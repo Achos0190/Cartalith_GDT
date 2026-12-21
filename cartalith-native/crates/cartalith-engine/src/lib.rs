@@ -5721,7 +5721,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         river_mask = Some(rmask);
         river_floor = Some(rfloor);
     }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => field);
+    // The geology column's fields too: the rock passes in the carve block and the erosion passes write it (R2-0 lane A fix, verifier finding).
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => field, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
 
     // ---- the reference's manual erosion ops, as generation-time passes ----
     // `ErosionPassParams`; `GUI_GAP_REGISTER.md` §19, WW-02/MS-04/MS-05.
@@ -5927,7 +5928,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             &mut flow_discharge,
         );
     }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => field, "resistance_field" => resistance_field, "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => field, "resistance_field" => resistance_field, "temperature" => temperature, "rainfall" => rainfall, "flow_discharge" => flow_discharge, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
 
     // Owner Ruling CO (2026-10-18): fill the closed hollows left on edifice
     // flanks in the FINAL field, after every stage that can re-cut them (a
@@ -6098,7 +6099,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     crate::progress::advance(crate::progress::ECOLOGY_BIOMES);
     crate::progress::advance(crate::progress::RESOURCES_SOILS);
     crate::progress::finish();
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S25 world state", "sea_level" => sea_level, "field" => field, "gpu_stages_used" => format!("{gpu_stages_used:?}"), "integrate" => integrate, "rough_seed" => rough_seed);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S25 world state", "sea_level" => sea_level, "field" => field, "gpu_stages_used" => format!("{gpu_stages_used:?}"), "integrate" => integrate, "rough_seed" => rough_seed, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
 
     WorldState {
         sea_level,
