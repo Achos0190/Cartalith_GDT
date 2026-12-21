@@ -483,6 +483,7 @@ impl WorldGen {
         let Some((net, ms)) = self.trade_network() else {
             return VarDictionary::new();
         };
+        // FX-06, cannot fire: `trade_network` returns `Some` only with `self.civ` set, and `&self` cannot clear it.
         let civ = self.civ.as_ref().expect("trade_network() proved this is Some");
         let name_of = |i: usize| -> String {
             civ.settlements.get(i).map_or_else(String::new, |s| s.name.clone())
@@ -876,6 +877,7 @@ impl WorldGen {
         let Some((rows, ms, bytes)) = self.food_shed_rows() else {
             return VarDictionary::new();
         };
+        // FX-06, cannot fire: `food_shed_rows` returns `Some` only with `self.civ` set, and `&self` cannot clear it.
         let civ = self.civ.as_ref().expect("food_shed_rows() proved this is Some");
 
         let unsustainable = rows.iter().filter(|r| !r.sustainable).count() as i64;
@@ -936,6 +938,7 @@ impl WorldGen {
         let Some((rows, ms)) = self.smelting_rows() else {
             return VarDictionary::new();
         };
+        // FX-06, cannot fire: `smelting_rows` returns `Some` only with `self.civ` set, and `&self` cannot clear it.
         let civ = self.civ.as_ref().expect("smelting_rows() proved this is Some");
         let out_rows: Array<VarDictionary> = rows
             .iter()
@@ -985,6 +988,7 @@ impl WorldGen {
         let Some((rows, ms)) = self.salt_access_rows() else {
             return VarDictionary::new();
         };
+        // FX-06, cannot fire: `salt_access_rows` returns `Some` only with `self.civ` set, and `&self` cannot clear it.
         let civ = self.civ.as_ref().expect("salt_access_rows() proved this is Some");
         let out_rows: Array<VarDictionary> = rows
             .iter()
