@@ -890,6 +890,7 @@ Every step also follows Ruling BK annotation for new and changed code, and runs 
 | OG-6 | FX-09a | no published zip version clears all eight advisories | zip stays; the rest of FX-09 lands |
 | OG-7 | any step | TOTAL median more than 10 % over R0's maximum (Ruling LC item 7, Q-2) | the step stops |
 | OG-10 | every block-D item that moves a world (Ruling LC item 13) | its §5 frames, before and after at x1, x4, x16 and x64, side by side, with its ruler's numbers | the switch stays off |
+| OG-11 | after the duplicate audit and its Fable review (Ruling LC items 15-16) | each near-duplicate: what differs, which behaviour Fable judges right and why | stays as it is; nothing merges |
 | OG-8 | RX-06 | `sea0` and `sea_for_scale` against the final sea level on World-Structure worlds | no change |
 | OG-9 | FX-15d | `_simplify_keep` differs from its Rust candidate | the GDScript stays |
 | — | each phase | the owner's go (memory: refactor planning order) | wait |

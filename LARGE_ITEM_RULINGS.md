@@ -3290,3 +3290,12 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     `compute_civilisation`, `ways0` is consolidated from the base network before the junction hamlets and villages are
     appended, and the second `consolidate` runs on the grown settlement list. Any later step that merges civ passes
     (R2 T2, T7, X1) must keep both the placement pass and the additive network pass, and say so in its brief.
+16. **Duplicates are sorted before anything merges, and near-duplicates go to Fable and the owner** (owner, 2026-12-21:
+    "the near duplicate might need either me or fable or both to catch properly. I mean double lake code could be a near
+    duplicate"). A read-only audit (Opus) classes every duplicate the plan names, plus the families the census missed
+    (lakes first: water bodies, fill, balance, forced lakes, drawn lake shapes), as **true duplicate** (same inputs, same
+    job: merged in R2 as identity), **separate pass** (different data or causal place: kept, and the code says so, item
+    15) or **near-duplicate** (almost the same, a real difference). Every near-duplicate goes to a Fable review
+    (FABLE-ALLOWED: the refactor) that says which behaviour is right and why, then to the owner (`REFACTOR_PLAN.md`
+    OG-11). Merging a near-duplicate changes output, so it is a block-D world-mover with OG-10's frames, never an R2
+    identity step.
