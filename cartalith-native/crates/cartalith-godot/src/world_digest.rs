@@ -7,7 +7,8 @@
 //! `cdylib` only, so an integration test cannot link it, and `CivData`, `KeptCiv`, `compute_civilisation`, `civ_merge`
 //! and `civ_from_project` are private to this crate. The harness is therefore a `#[cfg(test)]` module of the library,
 //! exactly as `device_stage_bench` (GT-bench) is, and the gate's command is
-//! `cargo test --release -p cartalith-godot --lib world_digest -- --ignored --nocapture --test-threads 1`.
+//! `cargo test --release -p cartalith-godot --lib world_digest::world_digest -- --exact --ignored --nocapture
+//! --test-threads 1` (without `--exact` the filter also runs `world_digest_flip_isolation`, the harness's own check).
 //!
 //! **The world** (every choice is GT-bench's, so the fresh route is the R0-gated world): `params::defaults()` (the
 //! app's table, every ruled divergence on) through `with_call_args` at seed 12345, 800 km, 2048 x 1311 (the New World
@@ -58,15 +59,18 @@ use std::sync::Arc;
 struct Fnv(u64);
 
 impl Fnv {
+    /// A fresh hash at FNV-1a's published 64-bit offset basis.
     fn new() -> Self {
         Fnv(0xcbf2_9ce4_8422_2325)
     }
+    /// Folds `b` in, byte by byte (FNV-1a: xor, then multiply by the published prime).
     fn bytes(&mut self, b: &[u8]) {
         for &x in b {
             self.0 ^= u64::from(x);
             self.0 = self.0.wrapping_mul(0x0000_0100_0000_01b3);
         }
     }
+    /// Folds a sequence length in as eight little-endian bytes, so `[]` and `[0]` never collide.
     fn len(&mut self, n: usize) {
         self.bytes(&(n as u64).to_le_bytes());
     }
@@ -161,6 +165,7 @@ impl<T: Debug + ?Sized> Dig for Dbg<'_, T> {
 /// One digest line: the field's name and its digest.
 type Lines = Vec<(String, u64)>;
 
+/// Appends `name`'s digest line: `v` folded into a fresh [`Fnv`]. Never folds two fields into one line.
 fn put(out: &mut Lines, name: &str, v: &(impl Dig + ?Sized)) {
     let mut h = Fnv::new();
     v.dig(&mut h);
@@ -345,6 +350,7 @@ fn route_lines(p: &WorldParams, ws: &WorldState, civ: Option<&CivData>) -> Lines
     d
 }
 
+/// Prints a route's lines as `WDIG|<route>|<field>|<digest>` and their count; the gate compares this output.
 fn print_route(route: &str, lines: &Lines) {
     for (k, v) in lines {
         println!("WDIG|{route}|{k}|{v:016x}");
@@ -367,6 +373,7 @@ fn fresh_civ(p: &WorldParams, ws: &WorldState) -> CivData {
     compute_civilisation(ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill)
 }
 
+/// An integer environment override (`WD_GW`, `WD_SEED`), or `default` when unset or unparsable; the gate sets none.
 fn env_or(key: &str, default: usize) -> usize {
     std::env::var(key).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
 }

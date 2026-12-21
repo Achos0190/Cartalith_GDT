@@ -15,7 +15,9 @@
 //!
 //! **Line format:** `STAGE_TRACE|<function>|<stage>|<name>=<value>|...`. A grid or record's value is its FNV-1a 64
 //! digest in hex (floats by their exact bits, length first); a scalar prints itself (floats by their bits in hex, so
-//! a last-bit change shows); `None` prints `none`, so an absent value never reads like an empty one.
+//! a last-bit change shows); an `Option` argument that is `None` prints `none`, so an absent value never reads like an
+//! empty one. A record passed as its `Debug` text (`format!("{x:?}")`) is a string and prints that text's digest, so a
+//! `None` passed that way prints the digest of the text `None` (`a2da50b5cf7b9717`), not `none`.
 
 /// FNV-1a 64 (Fowler-Noll-Vo; the published offset basis and prime) over raw bytes, starting from `h`.
 fn fnv(mut h: u64, bytes: &[u8]) -> u64 {

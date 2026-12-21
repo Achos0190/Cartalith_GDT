@@ -23,7 +23,7 @@ fn flatten(tag: &str, dbg: &str) {
     for raw in dbg.lines() {
         let t = raw.trim();
         if t.ends_with('{') || t.ends_with('[') || t.ends_with('(') {
-            let name = t.trim_end_matches(|c| c == '{' || c == '[' || c == '(').trim().trim_end_matches(':').trim().to_string();
+            let name = t.trim_end_matches(['{', '[', '(']).trim().trim_end_matches(':').trim().to_string();
             stack.push(name);
         } else if t == "}" || t == "]" || t == ")" || t == "}," || t == "]," || t == ")," {
             stack.pop();
