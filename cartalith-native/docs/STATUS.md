@@ -1253,6 +1253,21 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### Codebase refactor: R0 done, R1 designed and reviewed, owner approval pending (2026-12-21)
+
+On branch `claude/codebase-refactor` (local; the guard allows pushes to two other branches only), from main `926d06b9`.
+**R0 done** (read-only, tree `926d06b9`): census and similarity tables per crate group and for the shell, the
+generation pipeline's causal data-flow graph (Ruling KL), and every proof-gate baseline, in
+`cartalith-native/docs/evidence/refactor-r0-2026-12-21/` (`baseline/README.md`: par_test 7 608 passed, 0 failed, 232
+ignored; 90 `coast_detail` digests stable over two runs; `device_stage_bench` CPU digest `terrain=c88c4ad7cf4a64f9
+civ=23d3e0d8aa93d235`; switch dumps; clippy 991 capped warnings, 7 deny findings stop the uncapped run; `cargo deny`
+advisories fail. `baseline_gui/README.md`: 9 of 15 gate probes red on at least one form before any change, named;
+`viewerframe` and the declutter export frames byte-stable; lod tile digest `4a97a55f7595ebf8`). **R1 designed**:
+`REFACTOR_DESIGN.md` (Fable xhigh), `REFACTOR_DESIGN_REVIEW.md` (Opus xhigh: land with changes),
+`CAUSAL_ORDER_DESIGN.md` (Fable xhigh), `CRATE_GRAPH_TARGET.md`; the owner's answers are Ruling LC items 1-11
+(findings and the causal order fixed before R2, after a T8 identity split; realism decides, app worlds may move, JS
+goldens never). The plan of record, `REFACTOR_PLAN.md`, is being written; **no code has changed**.
+
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
 
 **Reverted the same day** (owner, "Revert it, build"; Ruling LA (at)): the Opus check found straight escarpments up to 347 m and 45° parallel rivers where carried cuts meet. The code is `680d50f6`'s again; the moat at the foot stands (`POST_REFACTOR_DECISIONS.md` item 5). The text below records what was tried.
