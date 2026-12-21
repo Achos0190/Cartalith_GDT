@@ -3342,3 +3342,16 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       off, is met by never reaching zero).
     - **Ages stay evenly spread,** so a sharp young crater is rare. The design's "a few sharp young ones" is dropped.
     C-6b still shows its frames first (OG-10).
+
+## Ruling LD: work on the globe (owner, 2026-12-22)
+
+The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
+become a thing also in cartalith to create on a globe"*. Asked how far, they chose **"Work on the globe"**: a globe is a
+place to create on, so painting, sculpting and placing things happen directly on it, besides seeing the world on it and
+computing plates on the sphere (Ruling IV). Asked when, they chose **with world-scale terrain**, after the refactor.
+
+- **It amends Ruling IS item 1** ("keep the map ... no spherical fly-through"): a globe view and editing on it are now
+  wanted. The rest of IS stands, including the bar that a 40 075 km world zoomed to 200 km looks like a native map.
+- **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
+  surface over today's grid. That is the design's first question, with the cost of each.
+- **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).

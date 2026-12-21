@@ -940,4 +940,9 @@ Order: refactor, WS-M0, WS-M1, owner go/no-go, WS-1 to WS-8.
 
 ## 16. Spherical tectonics as a generation option (owner, 2026-12-05, Ruling IV)
 
+> **Widened 2026-12-22 (owner, Ruling LD): the globe is also a place to work.** Painting, sculpting and placing happen
+> directly on it. This lifts §14's "no spherical fly-through" for the view, not its zoom bar. To design first: does the
+> world model leave the equirect grid, or is the globe a view and an input surface over it? Then brush footprints near
+> the poles, distances and areas, picking, labels, old saves, and phones.
+
 For world-extent maps, a New World option computes plates on the sphere: seeds as unit vectors, great-circle Voronoi in `assign_plates` (and `build_plates`' Lloyd step), plate velocities as rotations about per-plate Euler poles, then rasterised to the equirect grid so every later stage reads the same layout. Motivation: on today's grid-space Voronoi, polar plates pinch into wedges on the globe and seeds stick at the top and bottom rows; a torus wrap is rejected (it joins the poles). Proof of concept: https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ. It is a §7p change (new worlds, its own switch, re-baseline); the GPU plate kernel needs the same metric. Related: the slope measurement of 2026-12-05 (`docs/evidence/slope-cellsize-it-2026-12-05/`) found terrain even per grid cell, not on the globe; if this option ever makes terrain even on the globe, the display slope and the measure tools take the cos(latitude) factor together. A future 3D sphere view reads the same plates.
