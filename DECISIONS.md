@@ -1248,6 +1248,15 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
   geometry (S1) is the prototype's `flank.geometry` and `own_ground` written from the specification's text and checked
   against it on the same stage-3 dump (`cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/README.md`).
   Keys named: `tect.belt_sheets` (hidden; off in the app and in the parity defaults).
+- 2026-12-21 - **CB-9: the causal mountain belts switched on in the app** (owner Rulings KM O4, LA (am), (ap), (aq)).
+  `tect.belt_causal`, `tect.belt_sheets` and `tect.belt_rock` are on in `params::defaults`, **still off in
+  `WorldParams::defaults`** (the JS parity boundary: no golden moves) and off for a save without the key, so an older
+  world regenerates as made (pinned by `params_mapping.rs`'
+  `an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three`, a pre-flip digest literal).
+  Ruling LA (ap): the "New mountain ranges (early version)" toggle is hidden (`NOT_OFFERED`), and the three switches
+  move together: `tect.belt_causal`'s `set_fn` writes all three and `params::rules_behind` offers them as one group
+  (`params::BELT_PIPELINE`), while a save still loads each key as written. Classic worlds never read them. Evidence:
+  `cartalith-native/docs/evidence/cb9-switch-2026-12-21/`.
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

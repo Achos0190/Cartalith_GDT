@@ -1084,7 +1084,8 @@ which switches were on (`MISTAKES.md`, *Fit a constant*). The owner re-accepts t
 ### 11.7 Milestones
 
 One switch, `tect.belt_causal`: hidden (`params::NOT_OFFERED`), off in `WorldParams::defaults`, off for a save
-without the key. **It is also off in `params::defaults` until CB-9**, and each milestone is measured through a
+without the key. **It was also off in `params::defaults` until CB-9, which turned it on with the sheets and rock on
+2026-12-21 (`cartalith-native/docs/evidence/cb9-switch-2026-12-21/`)**, and each milestone was measured through a
 harness arm. A world saved on a half-built pipeline would regenerate differently one milestone later; BR-2 and
 BR-3 avoided that with a key each, and Ruling KK asks for one switch. On, it takes the causal branch whatever
 `tect.belt_zones` and `tect.belt_folds` say; those two stay for worlds saved before the flip.

@@ -154,7 +154,7 @@ const STAGES: Array = [
 	 ## With World Structure on, `world_structure_orogeny_ks` derives the fold
 	 ## and trench strengths the way v2.10 `deriveFromWorldStructure` does
 	 ## (2536-2538) and carries faultBlock 0.6 (2265) — ported under Ruling AS.
-	 "gap": "Mountain-belt shaping (fold intensity, trench depth, fault blocks) has no dials. With World Structure on, fold and trench strength are derived from the world's structure settings, and block-faulted (horst-and-graben) terrain forms at rifts. New mountain ranges also needs World Structure on (every world type but Classic); it is unfinished, and later versions will draw the same world differently."},
+	 "gap": "Mountain-belt shaping (fold intensity, trench depth, fault blocks) has no dials. With World Structure on, fold and trench strength are derived from the world's structure settings, and block-faulted (horst-and-graben) terrain forms at rifts. On every world type but Classic the ranges are built from how their plates met (the causal mountain belts, with thrust sheets and rock types); Classic keeps the older stamped ranges."},
 	{"name": "Volcanism & impacts", "needs": "04 Tectonics",
 	 "produces": "cones, provinces, craters → 06 Erosion",
 	 "groups": ["volcanism"], "keys": [], "gap": ""},
@@ -2425,9 +2425,13 @@ func _reveal_in_scroll(c: Control) -> void:
 ## One row for one parameter. `bridge.param_info(key)`'s `type` field decides
 ## the control (`toggle` for bool, `slider` for int/float); nothing about the
 ## range, step, label or unit is guessed here.
+##
+## An internal switch (`get_param_info`'s `offered` false, `params::NOT_OFFERED`) gets no row: owner Ruling IB ("On should be
+## the default and not have a visible switch") and, for the causal mountain belts, Ruling LA (ap) (CB-9, 2026-12-21, which
+## found every hidden key still drawn here: `_cb9_probe.gd` C2). Must never draw a row for a key the table marks not offered.
 func _build_param_row(parent: Control, key: String, stage_index: int) -> void:
 	var info := bridge.param_info(key)
-	if info.is_empty():
+	if info.is_empty() or not bool(info.get("offered", true)):
 		return
 	var label := String(info.get("label", key))
 	var unit := String(info.get("unit", ""))

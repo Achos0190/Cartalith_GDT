@@ -1,0 +1,29 @@
+[desk] viewport 1600x900 phone=false
+[desk] -- C1 boot
+[desk]   OK   boot: tect.belt_causal = true (expected true)
+[desk]   OK   boot: tect.belt_sheets = true (expected true)
+[desk]   OK   boot: tect.belt_rock = true (expected true)
+[desk]   OK   tect.belt_causal is not offered
+[desk]   OK   tect.belt_sheets is not offered
+[desk]   OK   tect.belt_rock is not offered
+[desk] -- C2 no belt control anywhere in the shell
+[desk]   OK   the WORLD workspace exists
+[desk]   OK   no control names a belt row: []
+[desk]   OK   the shell's command index exists
+[desk]   OK   the command index finds no belt switch: []
+[desk] -- C3 New World, Earth-like, Create
+[desk]   OK   the New World dialog opens
+[desk]   OK   premise: the request is Earth-like (earth)
+[desk]   OK   the new world is a World Structure world
+[desk]   OK   new Earth-like world: tect.belt_causal = true (expected true)
+[desk]   OK   new Earth-like world: tect.belt_sheets = true (expected true)
+[desk]   OK   new Earth-like world: tect.belt_rock = true (expected true)
+[desk] -- C4 an archive that predates the keys
+[desk]   OK   the archive opens
+[desk]   OK   opened: tect.belt_causal = false (expected false)
+[desk]   OK   opened: tect.belt_sheets = false (expected false)
+[desk]   OK   opened: tect.belt_rock = false (expected false)
+[desk]   OK   the old-world offer lists tect.belt_causal
+[desk]   OK   the old-world offer lists tect.belt_sheets
+[desk]   OK   the old-world offer lists tect.belt_rock
+[desk] RESULT desk fail=0 checks=23

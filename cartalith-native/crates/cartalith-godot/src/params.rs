@@ -428,7 +428,7 @@ pub fn defaults() -> WorldParams {
     // windows of 3 200 km and wider, and on a narrower window only where it shows a belt-sized stretch of collision
     // margin (`cartalith_terrain::belt::belts_on`); elsewhere the old stamps, because at 800 km a window's land is
     // pinned at its archetype's share and belts of real width turned most of it to high ground (the BR-2 evidence
-    // README, section 4). Under `tect.belt_causal` (off here until CB-9) the shut gate draws the narrow
+    // README, section 4). Under `tect.belt_causal` (on here since CB-9) the shut gate draws the narrow
     // front tier instead of the stamps (CB-4, Ruling KM O1). Evidence: `cartalith-native/docs/evidence/mountain-belt-kf-2026-12-13/`. Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
     // records which belts made it.
@@ -441,24 +441,27 @@ pub fn defaults() -> WorldParams {
     // Not a user control (`NOT_OFFERED`): a row so a save records whether its belts were folded.
     p.tect.belt_folds = true;
     // The causal mountain-belt pipeline (owner Rulings KK and KM, 2026-12-14; `MOUNTAIN_BELT_REALISM_STUDY.md` section
-    // 11, milestones CB-0 to CB-9, `TectonicParams::belt_causal`). **Off here too until CB-9** (Ruling KM, O4: one
-    // switch-on at the end, after the owner accepts the sheets), so no world is saved on a half-built pipeline; each
-    // milestone is measured through the harness arms (`mrb_belts`' `c0`). Off in `WorldParams::defaults` and when a
-    // save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records which belt pipeline made it.
-    p.tect.belt_causal = false;
+    // 11, milestones CB-0 to CB-9, `TectonicParams::belt_causal`). **On since CB-9** (2026-12-21: Ruling KM O4's one
+    // switch-on at the end, after the owner's eye review found "no nay", Ruling LA (am)), together with its sheets and
+    // rock below (Ruling LA (ap): the three move together, `BELT_PIPELINE`). Reaches only World Structure maps with a
+    // planet frame; Classic never reads it. Off in `WorldParams::defaults` (the JS parity boundary) and when a save
+    // lacks the key, so an older world regenerates as made. Not a user control since CB-9 (`NOT_OFFERED`, Ruling
+    // LA (ap); offered as an early version from Ruling KV to CB-9): a row so a save records which belt pipeline made it.
+    p.tect.belt_causal = true;
     // The causal pipeline's thrust sheets on wide bare flanks (CB-6's step 5b, `TectonicParams::belt_sheets`;
     // `MOUNTAIN_BELT_REALISM_STUDY.md` section 11.10, "Thrust sheets on wide bare flanks: the build specification";
-    // owner Ruling LA (e), (o) and (p), 2026-12-20). **Off here too until the owner says** (Ruling LA (e): behind a
-    // switch, off at both boundaries); read only under `tect.belt_causal` and `tect.belt_folds`. Evidence:
+    // owner Ruling LA (e), (o) and (p), 2026-12-20). **On since CB-9** (2026-12-21, Rulings LA (am) and (ap)), with
+    // `tect.belt_causal`; read only under `tect.belt_causal` and `tect.belt_folds`. Evidence:
     // `cartalith-native/docs/evidence/causal-belts-sheets-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a
     // save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its flanks carry sheets.
-    p.tect.belt_sheets = false;
+    p.tect.belt_sheets = true;
     // The causal pipeline's rock types (CB-7, `TectonicParams::belt_rock`; `MOUNTAIN_BELT_REALISM_STUDY.md` section
-    // 11.11; owner Ruling LA (r), (v), (w), (y), (z), (aa), (ab), (af) and (ai), 2026-12-20). **Off here too until the
-    // owner says**; read only under `tect.belt_causal` and `tect.belt_folds`. Evidence:
+    // 11.11; owner Ruling LA (r), (v), (w), (y), (z), (aa), (ab), (af) and (ai), 2026-12-20). **On since CB-9**
+    // (2026-12-21, Rulings LA (am) and (ap)), with `tect.belt_causal`; read only under `tect.belt_causal` and
+    // `tect.belt_folds`. Evidence:
     // `cartalith-native/docs/evidence/causal-belts-cb7-rust-2026-12-20/`. Off in `WorldParams::defaults` and when a save
     // lacks the key. Not a user control (`NOT_OFFERED`): a row so a save records whether its belts were cut by rock.
-    p.tect.belt_rock = false;
+    p.tect.belt_rock = true;
     // Owner Ruling IU item 4, option E (2026-12-05): scoria cones whose grid floor (2.5 cells) is over 5 km on the
     // ground are not stamped, so only world-extent maps change (`cartalith_terrain::cinder_floor_culled`). Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
@@ -613,12 +616,13 @@ pub fn defaults() -> WorldParams {
 /// **Internal switches: no user control anywhere** (owner, Ruling IB, 2026-11-28: "On should be the default and not
 /// have a visible switch"). Each keeps its [`PARAMS`] row, so a save records the key and an older save loads it off
 /// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it
-/// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
+/// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), the WORLD workspace
+/// draws no row for it (`world_workspace.gd::_build_param_row`, since CB-9: before, it drew every hidden row), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL), `hypsometry_ki` (Ruling KI), `hypsometry_kq` (Ruling KQ (d)) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `tect.belt_folds` (BR-3 and LB-3, 2026-12-14) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) and `tect.belt_causal` (Rulings KK and KM, 2026-12-14, off until CB-9) and `tect.belt_sheets` (Ruling LA (e), 2026-12-20, off until the owner says) and `tect.belt_rock` (CB-7, Ruling LA (r), 2026-12-20, off until the owner says) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `civ.river_ports` (Ruling JZ), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ), `tect.boundary_crossing_number` (the multi-ridge port, 2026-12-13) and `tect.planet_window` (BR-1, Ruling KC D1, 2026-12-13) and `tect.belt_zones` (BR-2, Rulings KC D2, KE and KF, 2026-12-13) and `tect.belt_folds` (BR-3 and LB-3, 2026-12-14) and `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `glacier_ela_draw` (Ruling JQ item 4) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off, and `tect.belt_causal` (Rulings KK and KM, 2026-12-14; offered as an early version from Ruling KV until CB-9 hid it, Ruling LA (ap), 2026-12-21) and `tect.belt_sheets` (Ruling LA (e)) and `tect.belt_rock` (CB-7, Ruling LA (r)) on since CB-9 (2026-12-21). Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "hypsometry_ki", "hypsometry_kq", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "civ.jp_river_reading_ki", "civ.river_ports", "passes.glacial_ela", "tect.orogen_gully_irregular", "tect.boundary_crossing_number", "tect.planet_window", "tect.belt_zones", "tect.belt_folds", "tect.belt_causal", "tect.belt_sheets", "tect.belt_rock", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill", "glacier_ela_draw", "volc.super_scalloped_rim", "volc.maar_water_sites"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1100,18 +1104,23 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "tect.belt_folds", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Folds in the mountain belts", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.belt_folds), set_fn: |p, v| p.tect.belt_folds = v != 0.0 },
-    // The causal belt pipeline (`TectonicParams::belt_causal`, Rulings KK and KM); off for new worlds until CB-9 and
-    // for a save without the key. Offered since Ruling KV (2026-12-15) so the owner can try it before it is finished.
+    // The causal belt pipeline (`TectonicParams::belt_causal`, Rulings KK and KM); on for new worlds since CB-9, off
+    // for a save without the key. Offered as "New mountain ranges (early version)" from Ruling KV (2026-12-15) until
+    // CB-9 hid it (`NOT_OFFERED`, Ruling LA (ap), 2026-12-21). Its `set_fn` writes all three `BELT_PIPELINE` switches
+    // (Ruling LA (ap): the half pipeline, causal belts without their sheets and rock, is never made by a write); a save
+    // still loads each key as written (`apply_saved_state` applies this row first and restores absent keys after).
+    // Must never be given a `set_fn` that writes only itself.
     ParamSpec { key: "tect.belt_causal", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "New mountain ranges (early version)", unit: "", reference_control: "",
-        get_fn: |p| Value::Bool(p.tect.belt_causal), set_fn: |p, v| p.tect.belt_causal = v != 0.0 },
+        label: "New mountain ranges", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.tect.belt_causal),
+        set_fn: |p, v| (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (v != 0.0, v != 0.0, v != 0.0) },
     // The causal pipeline's thrust sheets on wide bare flanks (`TectonicParams::belt_sheets`, Ruling LA (e)); hidden
-    // (`NOT_OFFERED`), off for new worlds until the owner says and for a save without the key.
+    // (`NOT_OFFERED`), on for new worlds since CB-9 (2026-12-21), off for a save without the key.
     ParamSpec { key: "tect.belt_sheets", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Thrust sheets on wide mountain flanks", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.belt_sheets), set_fn: |p, v| p.tect.belt_sheets = v != 0.0 },
     // The causal pipeline's rock types (`TectonicParams::belt_rock`, CB-7, Ruling LA (r)); hidden (`NOT_OFFERED`), off
-    // for new worlds until the owner says and for a save without the key.
+    // on for new worlds since CB-9 (2026-12-21), off for a save without the key.
     ParamSpec { key: "tect.belt_rock", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Rock types in mountain belts", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.belt_rock), set_fn: |p, v| p.tect.belt_rock = v != 0.0 },
@@ -2547,7 +2556,9 @@ pub const NUMERIC_RULES: &[&str] = &["civ.border_friction"];
 /// verifier finding 2026-11-13).
 pub fn restore_new_world_rules(p: &mut WorldParams, chosen: &dyn Fn(&str) -> Option<Value>) -> Vec<&'static str> {
     let app = defaults();
-    let mut changed = Vec::new();
+    // Compared after the loop, not per write: `tect.belt_causal`'s `set_fn` also writes `tect.belt_sheets` and
+    // `tect.belt_rock` (Ruling LA (ap)), and a key written that way is still a rule this restore changed.
+    let before: Vec<Option<Value>> = LOADS_WHEN_ABSENT.iter().map(|&(k, _)| get(p, k)).collect();
     for &(key, absent) in LOADS_WHEN_ABSENT {
         // Ruling HY (2026-11-24): a numeric row that is a generation RULE (a §7p
         // switch with a strength, `civ.border_friction`) restarts from the app's value
@@ -2559,10 +2570,9 @@ pub fn restore_new_world_rules(p: &mut WorldParams, chosen: &dyn Fn(&str) -> Opt
         let Some(want) = chosen(key).or_else(|| get(&app, key)) else { continue };
         if get(p, key) != Some(want) {
             set(p, key, want);
-            changed.push(key);
         }
     }
-    changed
+    LOADS_WHEN_ABSENT.iter().zip(before).filter(|&(&(k, _), b)| get(p, k) != b).map(|(&(k, _), _)| k).collect()
 }
 
 /// **The generation rules a save predates** (Ruling JF): every rule row of
@@ -2588,14 +2598,27 @@ pub fn rules_absent_from(state: &serde_json::Value) -> Vec<&'static str> {
 /// drew straight province borders; today's default is 0.6.
 ///
 /// Reads only; must never write `p` (the offer changes nothing until clicked).
+///
+/// **Ruling LA (ap) (2026-12-21): [`BELT_PIPELINE`] is offered as one group.** When any of its three keys is listed,
+/// every member whose live value differs from [`defaults`] is listed too, so an Update never writes the causal belts
+/// without their sheets and rock (a save from between CB-4 and CB-9 carries an explicit `belt_causal: false` and no
+/// sheets or rock key).
 pub fn rules_behind(p: &WorldParams, absent: &[&str]) -> Vec<&'static str> {
     let app = defaults();
+    let behind = |k: &str, v: Value| absent.contains(&k) && get(p, k) == Some(v) && get(&app, k) != Some(v);
+    let belt_listed = LOADS_WHEN_ABSENT.iter().any(|&(k, v)| BELT_PIPELINE.contains(&k) && behind(k, v));
     LOADS_WHEN_ABSENT
         .iter()
-        .filter(|&&(k, v)| absent.contains(&k) && get(p, k) == Some(v) && get(&app, k) != Some(v))
+        .filter(|&&(k, v)| behind(k, v) || (belt_listed && BELT_PIPELINE.contains(&k) && get(p, k) != get(&app, k)))
         .map(|&(k, _)| k)
         .collect()
 }
+
+/// **The causal mountain-belt pipeline's three switches** (CB-9, owner Ruling LA (ap), 2026-12-21): the causal belts,
+/// their thrust sheets and their rock types. The app ships them only together; `tect.belt_causal`'s `set_fn` writes all
+/// three and [`rules_behind`] offers them as one group. Must never be used to change how a save LOADS: each key still
+/// loads exactly as saved, or its [`LOADS_WHEN_ABSENT`] value ([`apply_saved_state`]).
+pub const BELT_PIPELINE: [&str; 3] = ["tect.belt_causal", "tect.belt_sheets", "tect.belt_rock"];
 
 /// **Ruling HN: whether a save's `state` was written before parameter `key`
 /// existed**: it carries no value for it in [`NATIVE_PARAMS_KEY`] (or no such
@@ -2634,7 +2657,13 @@ pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usiz
         return 0;
     };
     let mut applied = 0;
-    for (key, value) in native {
+    // `tect.belt_causal`'s `set_fn` writes all three `BELT_PIPELINE` switches (Ruling LA (ap)), so it is applied
+    // first, whatever the map's order, and the other two then take the save's own values; a key the save lacks is put
+    // back to its absent value after the loop. So a save loads exactly as written (an early-trial world, causal on
+    // with no sheets or rock keys, loads them off, as it was generated).
+    let mut entries: Vec<(&String, &serde_json::Value)> = native.iter().collect();
+    entries.sort_by_key(|(k, _)| k.as_str() != BELT_PIPELINE[0]);
+    for (key, value) in entries {
         let parsed = match value {
             serde_json::Value::Bool(b) => Some(Value::Bool(*b)),
             serde_json::Value::Number(n) => n.as_f64().map(Value::Num),
@@ -2643,6 +2672,11 @@ pub fn apply_saved_state(p: &mut WorldParams, state: &serde_json::Value) -> usiz
         let Some(parsed) = parsed else { continue };
         if set(p, key, parsed) != Outcome::Rejected {
             applied += 1;
+        }
+    }
+    for &(key, value) in LOADS_WHEN_ABSENT {
+        if !native.contains_key(key) {
+            set(p, key, value);
         }
     }
     applied

@@ -1,0 +1,20 @@
+ARM on seed 4242 causal=true sheets=true rock=true
+  ROW on seed 4242 png 2048 est 3263303 file 2861817 err +14.0% ok=true
+  ROW on seed 4242 jpeg 2048 est 577583 file 547487 err +5.5% ok=true
+  ROW on seed 4242 png 8192 est 41686811 file 32182682 err +29.5% ok=true
+  ROW on seed 4242 jpeg 8192 est 7831409 file 6110950 err +28.2% ok=true
+ARM on seed 12345 causal=true sheets=true rock=true
+  ROW on seed 12345 png 2048 est 3263303 file 2796971 err +16.7% ok=true
+  ROW on seed 12345 jpeg 2048 est 577583 file 539513 err +7.1% ok=true
+  ROW on seed 12345 png 8192 est 41686811 file 28620835 err +45.7% ok=true
+  ROW on seed 12345 jpeg 8192 est 7831409 file 5314993 err +47.3% ok=true
+ARM off seed 4242 causal=false sheets=false rock=false
+  ROW off seed 4242 png 2048 est 3263303 file 2937822 err +11.1% ok=true
+  ROW off seed 4242 jpeg 2048 est 577583 file 581248 err -0.6% ok=true
+  ROW off seed 4242 png 8192 est 41686811 file 31310586 err +33.1% ok=true
+  ROW off seed 4242 jpeg 8192 est 7831409 file 6028692 err +29.9% ok=true
+ARM off seed 12345 causal=false sheets=false rock=false
+  ROW off seed 12345 png 2048 est 3263303 file 2918092 err +11.8% ok=true
+  ROW off seed 12345 jpeg 2048 est 577583 file 567861 err +1.7% ok=true
+  ROW off seed 12345 png 8192 est 41686811 file 27925601 err +49.3% ok=true
+  ROW off seed 12345 jpeg 8192 est 7831409 file 5129966 err +52.7% ok=true

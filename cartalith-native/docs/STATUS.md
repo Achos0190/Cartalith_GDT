@@ -51,8 +51,9 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `volc.super_scalloped_rim` and `volc.maar_water_sites` (both hidden, the "Volcano leftovers" row, 2026-12-13).
   **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′, the only bar since Ruling IY item 5, 2026-12-06; see
   Terrain, geology and volcanoes),
-  `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below), and `tect.belt_causal` (offered since Ruling KV, Rulings KK and KM,
-  2026-12-14: off at both boundaries until CB-9; "Mountain belts, causal pipeline" below).
+  `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below).
+  **On since CB-9 (2026-12-21), hidden:** `tect.belt_causal`, `tect.belt_sheets`, `tect.belt_rock`, written together
+  (Ruling LA (ap); "Mountain belts: CB-9" below).
 - **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `lake_inflow_fill` (hidden, Ruling JN), `name_unnamed_kinds`.
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
@@ -1751,12 +1752,35 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   on for new worlds), `params_mapping` (both reload off). 17 named mutants, 17 red (two survived the first pass and were
   killed by added assertions). The switch-off arm reproduces the committed `knowledge_eval_*` fixture worlds on all three seeds byte for byte (params forced off, `committed_fixture_worlds_equal_what_the_engine_produces_today` green); with the switches on, 71077345's fixture gains one maar row and is regenerated (nothing else in it moved). `cargo test --workspace --no-fail-fast` on the rebased tree: 308 result lines, 10 552 passed, 0 failed, 227 ignored.
 
+### Mountain belts: CB-9, the causal belts on in the app (Rulings KM O4, LA (am), (ap), (aq); 2026-12-21)
+
+- **What.** `tect.belt_causal`, `tect.belt_sheets` and `tect.belt_rock` are on in `params::defaults` (World Structure maps
+  with a planet frame; Classic never reads them), off in `WorldParams::defaults` (no JS golden moves) and off for a save
+  without the keys (an older world regenerates as made). Ruling LA (ap): the "New mountain ranges (early version)"
+  toggle is hidden (`NOT_OFFERED`, offered 148 to 147) and the three move together (`params::BELT_PIPELINE`: the
+  `set_fn`, `rules_behind`'s group; saves still load each key as written). The WORLD workspace no longer draws a row for
+  any hidden key (it drew all of `NOT_OFFERED`; `world_workspace.gd` `_build_param_row`). Ruling LA (aq): `fill_own`
+  unchanged. Evidence: `cartalith-native/docs/evidence/cb9-switch-2026-12-21/README.md`.
+- **Verified.** Full `par_test` green (see the commit). The 18 switch-off `coast_detail` digests are identical before and
+  after the flip and to CB-6's reference; the 9 belts-on (`c9`) digests are identical before and after (defaults only
+  moved). Tests: `params_mapping.rs` `exactly_the_ruled_divergences_ship_at_the_app_boundary` (app on, parity off),
+  `an_old_save_without_the_causal_belts_regenerates_as_made_and_is_offered_all_three` (pre-flip digest literals),
+  `the_three_belt_switches_move_together_but_load_as_saved`; `elevation.rs`
+  `a_world_with_the_causal_belts_conforms_at_every_seam`. Eight literal mutants, eight red. Windowed `_cb9_probe.gd` on
+  desktop, tablet and phone: 23 checks, 0 failures each (C2 failed before the World workspace fix).
+- **Not met: CB-T.** Quiet machine, five repeats, 2 048 cells: belts on over belts off 1.61 (3 200 km 12345), 3.22
+  (800 km 71077345), 1.53 (planet 12345); the bar is 1.5. Not tuned; for the owner (Ruling KS gate).
+- **Owed.** The owner's eye review of the lake frames (four questions in the README) is CB-9's acceptance. The export
+  estimate over-reads Earth-like worlds at 8 192 px by 28-53 % with the belts on or off (a fit gap from before CB-9).
+  Not re-run here: the plan's section 2.5 re-baselines (Rulings IE-KI table, B13a/b/c, CB-R2 on every flank, CB-R4,
+  karst's and the carve's bars).
+
 ### Mountain belts, causal pipeline: CB-0 to CB-4 built, the switch off (Rulings KK, KM and KP, 2026-12-15)
 
 - **What.** Owner Ruling KK asks for the belts rebuilt in causal order behind one hidden switch; the design is
   `MOUNTAIN_BELT_REALISM_STUDY.md` section 11 (stages, quantities in km, bars, re-baseline, milestones CB-0 to CB-9,
   early kills, owner decisions O1-O6, answered by Ruling KM).
-- **Offered since Ruling KV (2026-12-15):** World ▸ Tectonics ▸ "New mountain ranges (early version)", still off by default;
+- **Offered from Ruling KV (2026-12-15) until CB-9 (2026-12-21), which turned it on by default and hid it (Ruling LA (ap); entry "Mountain belts: CB-9"):** World ▸ Tectonics ▸ "New mountain ranges (early version)";
   CB-6's folded part is in it since 2026-12-20 (entry "CB-6's stage 5"; the app's `tect.belt_folds` is on, which turns the
   whalebacks on under the switch); CB-6's thrust sheets are built behind their own hidden switch, `tect.belt_sheets`, off
   at both boundaries (entry "CB-6's thrust sheets"), so the offered switch does not draw them; CB-7's rock is built behind its own hidden switch, `tect.belt_rock`, off at both boundaries (entry "CB-7's rock types"); CB-9 is not built; the arc cores are built (entry "island arcs on the front tier") and join it when they land after the Opus check.

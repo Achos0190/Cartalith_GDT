@@ -1,0 +1,386 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:375:9
+    |
+375 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+   Compiling cartalith-engine v0.1.0 (C:\cw\cb9\cartalith-native\crates\cartalith-engine)
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:225:81
+    |
+225 |     compute_flexure, compute_height, compute_heterogeneity, compute_resistance, compute_stress, compute_warp,
+    |                                                                                 ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2917:4
+     |
+2917 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+   Compiling cartalith-civ v0.1.0 (C:\cw\cb9\cartalith-native\crates\cartalith-civ)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8222:9
+     |
+8222 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+   Compiling cartalith-godot v0.1.0 (C:\cw\cb9\cartalith-native\crates\cartalith-godot)
+    Finished `release` profile [optimized] target(s) in 2m 07s
+     Running tests\params_it\main.rs (C:/cw/cb9_t\release\deps\params_it-acbf8a7f7fc2404a.exe)
+
+running 3 tests
+test nwprev_cost::nwprev_cost ... rayon threads: 16  path: CPU
+WARMUP region 200 km, 6 plates: 12.3 ms
+COST region 200 km, 6 plates: land_mask 320x205 for a 2048x1311 target: median 12.0 ms (11.4..13.2, n=10)
+WARMUP world 40 075 km, 36 plates: 30.1 ms
+COST world 40 075 km, 36 plates: land_mask 320x160 for a 2048x1024 target: median 29.1 ms (28.3..30.0, n=10)
+WARMUP archetype earth, region 800 km: 215.6 ms
+COST archetype earth, region 800 km: land_mask 320x205 for a 2048x1311 target: median 213.1 ms (196.0..219.4, n=10)
+WARMUP archetype supercontinent, region 800 km: 272.9 ms
+COST archetype supercontinent, region 800 km: land_mask 320x205 for a 2048x1311 target: median 260.6 ms (239.8..271.8, n=10)
+WARMUP archetype archipelago, region 800 km: 199.6 ms
+COST archetype archipelago, region 800 km: land_mask 320x205 for a 2048x1311 target: median 191.7 ms (187.8..203.2, n=10)
+WARMUP archetype volcanic, region 800 km: 178.3 ms
+COST archetype volcanic, region 800 km: land_mask 320x205 for a 2048x1311 target: median 180.1 ms (176.6..185.3, n=10)
+WARMUP archetype rift, region 800 km: 226.6 ms
+COST archetype rift, region 800 km: land_mask 320x205 for a 2048x1311 target: median 227.7 ms (201.1..256.8, n=10)
+ok
+test nwprev_cost::nwprev_generate_identity ... IDENT gpu=false seed=1 region 800 km archetype=classic hash=727085057e2bef0e gpu_stages=[]
+IDENT gpu=false seed=1 region 800 km archetype=earth hash=076f1e32e2f98d6b gpu_stages=[]
+IDENT gpu=false seed=1 world 40075 km archetype=classic hash=2c1365f414347a27 gpu_stages=[]
+IDENT gpu=false seed=1 world 40075 km archetype=earth hash=15af5051e5772342 gpu_stages=[]
+IDENT gpu=false seed=1 parity-defaults hash=dc1a848ae91f1af1 gpu_stages=[]
+IDENT gpu=false seed=42 region 800 km archetype=classic hash=8d5e5915b67493ec gpu_stages=[]
+IDENT gpu=false seed=42 region 800 km archetype=earth hash=bde41ca15065e286 gpu_stages=[]
+IDENT gpu=false seed=42 world 40075 km archetype=classic hash=73b3e5289a21d8af gpu_stages=[]
+IDENT gpu=false seed=42 world 40075 km archetype=earth hash=8648fc5f4831fc15 gpu_stages=[]
+IDENT gpu=false seed=42 parity-defaults hash=acd16d942aefa37d gpu_stages=[]
+IDENT gpu=false seed=51127 region 800 km archetype=classic hash=f4e1532f61ae5ccc gpu_stages=[]
+IDENT gpu=false seed=51127 region 800 km archetype=earth hash=415f075dbe94f30d gpu_stages=[]
+IDENT gpu=false seed=51127 world 40075 km archetype=classic hash=a18f4420b0d7f7f7 gpu_stages=[]
+IDENT gpu=false seed=51127 world 40075 km archetype=earth hash=5053b0ff5ba7f78b gpu_stages=[]
+IDENT gpu=false seed=51127 parity-defaults hash=5736b548c99f7816 gpu_stages=[]
+IDENT gpu=true seed=1 region 800 km archetype=classic hash=bcf9f8a28ee7543d gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=1 region 800 km archetype=earth hash=e61abf65d3fee3bd gpu_stages=[base_field_blur]
+IDENT gpu=true seed=1 world 40075 km archetype=classic hash=b3a8f2fdc695152c gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=1 world 40075 km archetype=earth hash=0f5cad96dbf3d101 gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=1 parity-defaults hash=1cb2a9bb292747c3 gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=42 region 800 km archetype=classic hash=b0064206e6c35f0e gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=42 region 800 km archetype=earth hash=5c07836abce6d20e gpu_stages=[base_field_blur]
+IDENT gpu=true seed=42 world 40075 km archetype=classic hash=01c8ee5fff9fbe36 gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=42 world 40075 km archetype=earth hash=b8a6f5c6ed33ae35 gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=42 parity-defaults hash=8426d9a847305c70 gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=51127 region 800 km archetype=classic hash=f16e57cf422f11ec gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=51127 region 800 km archetype=earth hash=a609549e7e8eef5d gpu_stages=[base_field_blur]
+IDENT gpu=true seed=51127 world 40075 km archetype=classic hash=998534007578170d gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=51127 world 40075 km archetype=earth hash=a5a98b83d6c8150f gpu_stages=[plate_assignment,base_field_blur]
+IDENT gpu=true seed=51127 parity-defaults hash=e651e441e16240e5 gpu_stages=[plate_assignment,base_field_blur]
+ok
+test nwprev_cost::nwprev_overlap ... == region 200 km, 6 plates  (preview 320x205, target 1024x655)
+-- seed 1 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  99.0%  chance  59.4%  land 71.5% vs 72.0%  landIoU  98.6%
+naive            vs finished       agree  94.9%  chance  59.4%  land 71.3% vs 72.0%  landIoU  93.1%
+plates only      vs finished       agree  97.1%  chance  59.3%  land 71.2% vs 72.0%  landIoU  96.0%
+CHANCE seed 1:  59.4%
+NEG seed 1: no previous seed in this case (first row)
+-- seed 42 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  98.3%  chance  52.9%  land 38.4% vs 37.5%  landIoU  95.6%
+naive            vs finished       agree  93.8%  chance  52.0%  land 42.1% vs 37.5%  landIoU  85.6%
+plates only      vs finished       agree  93.6%  chance  54.7%  land 31.2% vs 37.5%  landIoU  83.0%
+CHANCE seed 42:  52.9%
+NEG scaled vs finished seed 1      agree  29.7%  chance  44.9%  land 38.4% vs 72.0%  landIoU  22.2%
+-- seed 1234 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  92.1%  chance  51.9%  land 56.7% vs 64.5%  landIoU  87.8%
+naive            vs finished       agree  92.3%  chance  53.5%  land 62.0% vs 64.5%  landIoU  88.5%
+plates only      vs finished       agree  86.5%  chance  50.3%  land 51.1% vs 64.5%  landIoU  79.0%
+CHANCE seed 1234:  51.9%
+NEG scaled vs finished seed 42     agree  71.6%  chance  48.3%  land 56.7% vs 37.5%  landIoU  53.7%
+-- seed 51127 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  97.7%  chance  51.5%  land 40.5% vs 42.0%  landIoU  94.7%
+naive            vs finished       agree  96.8%  chance  51.3%  land 41.7% vs 42.0%  landIoU  92.7%
+plates only      vs finished       agree  96.6%  chance  51.8%  land 38.6% vs 42.0%  landIoU  91.8%
+CHANCE seed 51127:  51.5%
+NEG scaled vs finished seed 1234   agree  46.5%  chance  47.2%  land 40.5% vs 64.5%  landIoU  32.5%
+-- seed 987654 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  97.2%  chance  50.3%  land 44.7% vs 47.4%  landIoU  94.2%
+naive            vs finished       agree  92.2%  chance  50.2%  land 46.7% vs 47.4%  landIoU  84.7%
+plates only      vs finished       agree  95.1%  chance  50.2%  land 45.8% vs 47.4%  landIoU  89.9%
+CHANCE seed 987654:  50.3%
+NEG scaled vs finished seed 51127  agree  59.1%  chance  50.8%  land 44.7% vs 42.0%  landIoU  35.9%
+SUMMARY target 1024 | region 200 km, 6 plates | scaled 97.7 (92.1..99.0) PASS | naive 93.8 (92.2..96.8) | plates 95.1 (86.5..97.1) | chance 50.3..59.4 | neg 29.7..71.6 | landIoU scaled 94.7 (87.8..98.6) plates 89.9 (79.0..96.0)
+== world 40 075 km, 36 plates  (preview 320x160, target 1024x512)
+-- seed 1 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  98.4%  chance  51.5%  land 58.2% vs 58.9%  landIoU  97.3%
+naive            vs finished       agree  93.6%  chance  51.2%  land 56.8% vs 58.9%  landIoU  89.6%
+plates only      vs finished       agree  96.3%  chance  51.3%  land 57.5% vs 58.9%  landIoU  93.8%
+CHANCE seed 1:  51.5%
+NEG seed 1: no previous seed in this case (first row)
+-- seed 42 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  97.0%  chance  50.8%  land 44.1% vs 43.5%  landIoU  93.3%
+naive            vs finished       agree  89.9%  chance  50.8%  land 43.5% vs 43.5%  landIoU  79.2%
+plates only      vs finished       agree  93.2%  chance  51.3%  land 40.3% vs 43.5%  landIoU  85.0%
+CHANCE seed 42:  50.8%
+NEG scaled vs finished seed 1      agree  49.5%  chance  49.0%  land 44.1% vs 58.9%  landIoU  34.2%
+-- seed 1234 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  98.2%  chance  52.0%  land 60.6% vs 59.5%  landIoU  97.1%
+naive            vs finished       agree  87.4%  chance  53.5%  land 68.3% vs 59.5%  landIoU  82.0%
+plates only      vs finished       agree  93.9%  chance  51.4%  land 57.3% vs 59.5%  landIoU  90.1%
+CHANCE seed 1234:  52.0%
+NEG scaled vs finished seed 42     agree  45.2%  chance  48.6%  land 60.6% vs 43.5%  landIoU  31.0%
+-- seed 51127 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  98.5%  chance  50.5%  land 55.2% vs 54.6%  landIoU  97.4%
+naive            vs finished       agree  93.9%  chance  50.6%  land 56.7% vs 54.6%  landIoU  89.6%
+plates only      vs finished       agree  97.3%  chance  50.3%  land 53.7% vs 54.6%  landIoU  95.1%
+CHANCE seed 51127:  50.5%
+NEG scaled vs finished seed 1234   agree  44.7%  chance  51.0%  land 55.2% vs 59.5%  landIoU  34.9%
+-- seed 987654 (finished sea level 0.4200)
+scaled (preview) vs finished       agree  97.0%  chance  50.3%  land 47.0% vs 44.8%  landIoU  93.7%
+naive            vs finished       agree  89.2%  chance  49.8%  land 52.1% vs 44.8%  landIoU  79.9%
+plates only      vs finished       agree  96.5%  chance  50.8%  land 42.6% vs 44.8%  landIoU  92.2%
+CHANCE seed 987654:  50.3%
+NEG scaled vs finished seed 51127  agree  44.6%  chance  49.7%  land 47.0% vs 54.6%  landIoU  29.4%
+SUMMARY target 1024 | world 40 075 km, 36 plates | scaled 98.2 (97.0..98.5) PASS | naive 89.9 (87.4..93.9) | plates 96.3 (93.2..97.3) | chance 50.3..52.0 | neg 44.6..49.5 | landIoU scaled 97.1 (93.3..97.4) plates 92.2 (85.0..95.1)
+== archetype earth, region 800 km  (preview 320x205, target 1024x655)
+-- seed 1 (finished sea level 0.6348)
+scaled (preview) vs finished       agree  97.9%  chance  57.9%  land 30.0% vs 30.2%  landIoU  93.4%
+naive            vs finished       agree  95.6%  chance  57.9%  land 30.1% vs 30.2%  landIoU  86.4%
+plates only      vs finished       agree  70.2%  chance  59.7%  land 25.4% vs 30.2%  landIoU  30.3%
+CHANCE seed 1:  57.9%
+NEG seed 1: no previous seed in this case (first row)
+-- seed 42 (finished sea level 0.7055)
+scaled (preview) vs finished       agree  98.9%  chance  57.7%  land 30.1% vs 30.6%  landIoU  96.3%
+naive            vs finished       agree  95.3%  chance  57.7%  land 30.1% vs 30.6%  landIoU  85.6%
+plates only      vs finished       agree  71.6%  chance  58.3%  land 28.6% vs 30.6%  landIoU  35.1%
+CHANCE seed 42:  57.7%
+NEG scaled vs finished seed 1      agree  44.3%  chance  57.9%  land 30.1% vs 30.2%  landIoU   3.9%
+-- seed 1234 (finished sea level 0.7042)
+scaled (preview) vs finished       agree  98.8%  chance  57.9%  land 30.1% vs 30.2%  landIoU  96.3%
+naive            vs finished       agree  90.8%  chance  57.9%  land 30.1% vs 30.2%  landIoU  73.5%
+plates only      vs finished       agree  78.0%  chance  55.8%  land 35.3% vs 30.2%  landIoU  49.7%
+CHANCE seed 1234:  57.9%
+NEG scaled vs finished seed 42     agree  46.3%  chance  57.7%  land 30.1% vs 30.6%  landIoU   6.1%
+-- seed 51127 (finished sea level 0.6636)
+scaled (preview) vs finished       agree  99.0%  chance  57.9%  land 30.2% vs 30.2%  landIoU  96.8%
+naive            vs finished       agree  93.7%  chance  57.9%  land 30.0% vs 30.2%  landIoU  81.1%
+plates only      vs finished       agree  84.4%  chance  53.6%  land 40.9% vs 30.2%  landIoU  64.0%
+CHANCE seed 51127:  57.9%
+NEG scaled vs finished seed 1234   agree  61.6%  chance  57.9%  land 30.2% vs 30.2%  landIoU  22.3%
+-- seed 987654 (finished sea level 0.7553)
+scaled (preview) vs finished       agree  99.1%  chance  57.9%  land 30.1% vs 30.1%  landIoU  96.9%
+naive            vs finished       agree  97.7%  chance  57.9%  land 30.1% vs 30.1%  landIoU  92.7%
+plates only      vs finished       agree  69.8%  chance  51.1%  land 47.2% vs 30.1%  landIoU  43.8%
+CHANCE seed 987654:  57.9%
+NEG scaled vs finished seed 51127  agree  71.6%  chance  57.9%  land 30.1% vs 30.2%  landIoU  36.0%
+SUMMARY target 1024 | archetype earth, region 800 km | scaled 98.9 (97.9..99.1) PASS | naive 95.3 (90.8..97.7) | plates 71.6 (69.8..84.4) | chance 57.7..57.9 | neg 44.3..71.6 | landIoU scaled 96.3 (93.4..96.9) plates 43.8 (30.3..64.0)
+== archetype supercontinent, region 800 km  (preview 320x205, target 1024x655)
+-- seed 1 (finished sea level 0.6169)
+scaled (preview) vs finished       agree  97.3%  chance  52.2%  land 60.3% vs 60.5%  landIoU  95.6%
+naive            vs finished       agree  86.6%  chance  52.2%  land 60.3% vs 60.5%  landIoU  80.1%
+plates only      vs finished       agree  72.7%  chance  51.5%  land 57.4% vs 60.5%  landIoU  62.4%
+CHANCE seed 1:  52.2%
+NEG seed 1: no previous seed in this case (first row)
+-- seed 42 (finished sea level 0.6432)
+scaled (preview) vs finished       agree  98.7%  chance  52.1%  land 60.4% vs 60.1%  landIoU  97.9%
+naive            vs finished       agree  84.8%  chance  52.0%  land 60.2% vs 60.1%  landIoU  77.6%
+plates only      vs finished       agree  83.4%  chance  53.8%  land 69.0% vs 60.1%  landIoU  77.2%
+CHANCE seed 42:  52.1%
+NEG scaled vs finished seed 1      agree  48.0%  chance  52.2%  land 60.4% vs 60.5%  landIoU  39.9%
+-- seed 1234 (finished sea level 0.6958)
+scaled (preview) vs finished       agree  99.1%  chance  52.0%  land 60.1% vs 60.2%  landIoU  98.5%
+naive            vs finished       agree  82.0%  chance  52.2%  land 60.6% vs 60.2%  landIoU  74.1%
+plates only      vs finished       agree  81.5%  chance  49.7%  land 48.8% vs 60.2%  landIoU  71.0%
+CHANCE seed 1234:  52.0%
+NEG scaled vs finished seed 42     agree  47.4%  chance  52.0%  land 60.1% vs 60.1%  landIoU  39.1%
+-- seed 51127 (finished sea level 0.6157)
+scaled (preview) vs finished       agree  99.1%  chance  52.0%  land 60.0% vs 60.1%  landIoU  98.5%
+naive            vs finished       agree  88.3%  chance  52.0%  land 60.0% vs 60.1%  landIoU  82.2%
+plates only      vs finished       agree  74.8%  chance  53.7%  land 68.5% vs 60.1%  landIoU  67.2%
+CHANCE seed 51127:  52.0%
+NEG scaled vs finished seed 1234   agree  42.3%  chance  52.0%  land 60.0% vs 60.2%  landIoU  35.1%
+-- seed 987654 (finished sea level 0.7679)
+scaled (preview) vs finished       agree  99.5%  chance  52.1%  land 60.2% vs 60.1%  landIoU  99.2%
+naive            vs finished       agree  93.2%  chance  52.0%  land 60.1% vs 60.1%  landIoU  89.3%
+plates only      vs finished       agree  78.3%  chance  56.4%  land 81.8% vs 60.1%  landIoU  73.5%
+CHANCE seed 987654:  52.1%
+NEG scaled vs finished seed 51127  agree  73.2%  chance  52.1%  land 60.2% vs 60.1%  landIoU  63.5%
+SUMMARY target 1024 | archetype supercontinent, region 800 km | scaled 99.1 (97.3..99.5) PASS | naive 86.6 (82.0..93.2) | plates 78.3 (72.7..83.4) | chance 52.0..52.2 | neg 42.3..73.2 | landIoU scaled 98.5 (95.6..99.2) plates 71.0 (62.4..77.2)
+== archetype archipelago, region 800 km  (preview 320x205, target 1024x655)
+-- seed 1 (finished sea level 0.6266)
+scaled (preview) vs finished       agree  97.7%  chance  74.3%  land 15.0% vs 15.2%  landIoU  86.1%
+naive            vs finished       agree  96.1%  chance  74.4%  land 15.0% vs 15.2%  landIoU  77.2%
+plates only      vs finished       agree  80.8%  chance  78.5%  land  9.1% vs 15.2%  landIoU  11.6%
+CHANCE seed 1:  74.3%
+NEG seed 1: no previous seed in this case (first row)
+-- seed 42 (finished sea level 0.7631)
+scaled (preview) vs finished       agree  99.1%  chance  74.0%  land 15.0% vs 15.7%  landIoU  94.2%
+naive            vs finished       agree  98.5%  chance  73.9%  land 15.1% vs 15.7%  landIoU  90.9%
+plates only      vs finished       agree  80.5%  chance  77.2%  land 10.3% vs 15.7%  landIoU  14.4%
+CHANCE seed 42:  74.0%
+NEG scaled vs finished seed 1      agree  69.8%  chance  74.4%  land 15.0% vs 15.2%  landIoU   0.0%
+-- seed 1234 (finished sea level 0.6898)
+scaled (preview) vs finished       agree  99.0%  chance  74.3%  land 15.1% vs 15.2%  landIoU  93.5%
+naive            vs finished       agree  94.5%  chance  74.3%  land 15.1% vs 15.2%  landIoU  69.3%
+plates only      vs finished       agree  85.4%  chance  74.5%  land 14.8% vs 15.2%  landIoU  34.4%
+CHANCE seed 1234:  74.3%
+NEG scaled vs finished seed 42     agree  71.9%  chance  74.0%  land 15.1% vs 15.7%  landIoU   4.5%
+-- seed 51127 (finished sea level 0.6500)
+scaled (preview) vs finished       agree  99.1%  chance  74.0%  land 15.1% vs 15.7%  landIoU  94.2%
+naive            vs finished       agree  97.5%  chance  74.0%  land 15.0% vs 15.7%  landIoU  85.0%
+plates only      vs finished       agree  83.2%  chance  79.3%  land  7.2% vs 15.7%  landIoU  15.5%
+CHANCE seed 51127:  74.0%
+NEG scaled vs finished seed 1234   agree  70.3%  chance  74.3%  land 15.1% vs 15.2%  landIoU   0.9%
+-- seed 987654 (finished sea level 0.7645)
+scaled (preview) vs finished       agree  98.6%  chance  74.1%  land 15.2% vs 15.4%  landIoU  91.2%
+naive            vs finished       agree  97.4%  chance  74.1%  land 15.2% vs 15.4%  landIoU  84.5%
+plates only      vs finished       agree  80.7%  chance  78.1%  land  9.4% vs 15.4%  landIoU  12.5%
+CHANCE seed 987654:  74.1%
+NEG scaled vs finished seed 51127  agree  77.2%  chance  73.8%  land 15.2% vs 15.7%  landIoU  15.2%
+SUMMARY target 1024 | archetype archipelago, region 800 km | scaled 99.0 (97.7..99.1) PASS | naive 97.4 (94.5..98.5) | plates 80.8 (80.5..85.4) | chance 74.0..74.3 | neg 69.8..77.2 | landIoU scaled 93.5 (86.1..94.2) plates 14.4 (11.6..34.4)
+== archetype volcanic, region 800 km  (preview 320x205, target 1024x655)
+-- seed 1 (finished sea level 0.6474)
+scaled (preview) vs finished       agree  98.5%  chance  90.0%  land  5.0% vs  5.6%  landIoU  75.0%
+naive            vs finished       agree  97.8%  chance  90.0%  land  5.0% vs  5.6%  landIoU  66.1%
+plates only      vs finished       agree  94.4%  chance  94.4%  land  0.0% vs  5.6%  landIoU   0.0%
+CHANCE seed 1:  90.0%
+NEG seed 1: no previous seed in this case (first row)
+-- seed 42 (finished sea level 0.8413)
+scaled (preview) vs finished       agree  99.3%  chance  89.8%  land  5.0% vs  5.7%  landIoU  88.0%
+naive            vs finished       agree  99.3%  chance  89.8%  land  5.1% vs  5.7%  landIoU  87.5%
+plates only      vs finished       agree  94.3%  chance  94.3%  land  0.0% vs  5.7%  landIoU   0.0%
+CHANCE seed 42:  89.8%
+NEG scaled vs finished seed 1      agree  89.4%  chance  90.0%  land  5.0% vs  5.6%  landIoU   0.0%
+-- seed 1234 (finished sea level 0.7363)
+scaled (preview) vs finished       agree  98.0%  chance  88.7%  land  5.0% vs  7.0%  landIoU  71.4%
+naive            vs finished       agree  96.7%  chance  88.6%  land  5.0% vs  7.0%  landIoU  56.6%
+plates only      vs finished       agree  90.0%  chance  89.8%  land  3.7% vs  7.0%  landIoU   3.3%
+CHANCE seed 1234:  88.7%
+NEG scaled vs finished seed 42     agree  89.8%  chance  89.8%  land  5.0% vs  5.7%  landIoU   2.7%
+-- seed 51127 (finished sea level 0.7396)
+scaled (preview) vs finished       agree  99.2%  chance  89.8%  land  5.0% vs  5.8%  landIoU  85.5%
+naive            vs finished       agree  98.0%  chance  89.8%  land  5.0% vs  5.8%  landIoU  69.0%
+plates only      vs finished       agree  94.8%  chance  91.0%  land  3.7% vs  5.8%  landIoU  29.4%
+CHANCE seed 51127:  89.8%
+NEG scaled vs finished seed 1234   agree  88.0%  chance  88.7%  land  5.0% vs  7.0%  landIoU   0.1%
+-- seed 987654 (finished sea level 0.8000)
+scaled (preview) vs finished       agree  99.2%  chance  90.2%  land  5.0% vs  5.3%  landIoU  85.9%
+naive            vs finished       agree  98.6%  chance  90.2%  land  5.0% vs  5.3%  landIoU  75.9%
+plates only      vs finished       agree  92.3%  chance  89.5%  land  5.8% vs  5.3%  landIoU  18.1%
+CHANCE seed 987654:  90.2%
+NEG scaled vs finished seed 51127  agree  90.9%  chance  89.8%  land  5.0% vs  5.8%  landIoU   8.6%
+SUMMARY target 1024 | archetype volcanic, region 800 km | scaled 99.2 (98.0..99.3) PASS | naive 98.0 (96.7..99.3) | plates 94.3 (90.0..94.8) | chance 88.7..90.2 | neg 88.0..90.9 | landIoU scaled 85.5 (71.4..88.0) plates 3.3 (0.0..29.4)
+== archetype rift, region 800 km  (preview 320x205, target 1024x655)
+-- seed 1 (finished sea level 0.5916)
+scaled (preview) vs finished       agree  94.3%  chance  52.0%  land 40.0% vs 40.2%  landIoU  86.7%
+naive            vs finished       agree  93.2%  chance  51.9%  land 40.0% vs 40.2%  landIoU  84.3%
+plates only      vs finished       agree  74.9%  chance  51.4%  land 42.8% vs 40.2%  landIoU  53.6%
+CHANCE seed 1:  52.0%
+NEG seed 1: no previous seed in this case (first row)
+-- seed 42 (finished sea level 0.6631)
+scaled (preview) vs finished       agree  98.7%  chance  51.9%  land 40.2% vs 40.5%  landIoU  96.9%
+naive            vs finished       agree  91.8%  chance  51.8%  land 40.5% vs 40.5%  landIoU  81.6%
+plates only      vs finished       agree  78.7%  chance  53.5%  land 31.4% vs 40.5%  landIoU  54.3%
+CHANCE seed 42:  51.9%
+NEG scaled vs finished seed 1      agree  38.5%  chance  51.9%  land 40.2% vs 40.2%  landIoU  13.3%
+-- seed 1234 (finished sea level 0.7192)
+scaled (preview) vs finished       agree  99.1%  chance  51.9%  land 40.1% vs 40.2%  landIoU  97.8%
+naive            vs finished       agree  94.2%  chance  51.9%  land 40.1% vs 40.2%  landIoU  86.4%
+plates only      vs finished       agree  79.5%  chance  52.7%  land 36.1% vs 40.2%  landIoU  57.6%
+CHANCE seed 1234:  51.9%
+NEG scaled vs finished seed 42     agree  37.1%  chance  51.9%  land 40.1% vs 40.5%  landIoU  12.4%
+-- seed 51127 (finished sea level 0.6282)
+scaled (preview) vs finished       agree  99.0%  chance  52.0%  land 40.1% vs 40.1%  landIoU  97.5%
+naive            vs finished       agree  92.8%  chance  51.9%  land 40.2% vs 40.1%  landIoU  83.6%
+plates only      vs finished       agree  84.5%  chance  52.6%  land 36.7% vs 40.1%  landIoU  66.4%
+CHANCE seed 51127:  52.0%
+NEG scaled vs finished seed 1234   agree  27.7%  chance  51.9%  land 40.1% vs 40.2%  landIoU   5.3%
+-- seed 987654 (finished sea level 0.7478)
+scaled (preview) vs finished       agree  99.1%  chance  52.0%  land 40.0% vs 40.2%  landIoU  97.8%
+naive            vs finished       agree  95.2%  chance  52.0%  land 40.0% vs 40.2%  landIoU  88.6%
+plates only      vs finished       agree  77.0%  chance  51.0%  land 44.7% vs 40.2%  landIoU  57.3%
+CHANCE seed 987654:  52.0%
+NEG scaled vs finished seed 51127  agree  75.7%  chance  52.0%  land 40.0% vs 40.1%  landIoU  53.5%
+SUMMARY target 1024 | archetype rift, region 800 km | scaled 99.0 (94.3..99.1) PASS | naive 93.2 (91.8..95.2) | plates 78.7 (74.9..84.5) | chance 51.9..52.0 | neg 27.7..75.7 | landIoU scaled 97.5 (86.7..97.8) plates 57.3 (53.6..66.4)
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 167 filtered out; finished in 124.72s
+

@@ -944,6 +944,16 @@ mod tests {
         let mut cases = 0usize;
         for seed in [1, 4242, -77_777] {
             let (ws, p) = seeded(seed);
+            cases += conformed_seams(&ws, &p, seed);
+        }
+        assert_eq!(cases, 3 * 3 * 5, "3 seeds x 3 levels x 5 sides");
+    }
+
+    /// The EF-9.3 seam check over one world: for coarse levels 4-6, five fine neighbours each, the conformed tile carries
+    /// the coarse tile's edge texels bit for bit while the plain tiles do not. Returns the cases compared. `seed` only
+    /// labels a failure.
+    fn conformed_seams(ws: &WorldState, p: &WorldParams, seed: i32) -> usize {
+        let mut cases = 0usize;
             for zc in [4u32, 5, 6] {
                 let s = 1u32 << (zc - 4);
                 let (cc, rc) = (6 * s, 8 * s);
@@ -976,8 +986,26 @@ mod tests {
                 assert!(plain_unequal > 0, "seed {seed} z{zc}: plain tiles already agree ({compared} compared), nothing is tested");
                 assert_eq!(conf_unequal, 0);
             }
-        }
-        assert_eq!(cases, 3 * 3 * 5, "3 seeds x 3 levels x 5 sides");
+        cases
+    }
+
+    /// Protects: CB-9's tile-path check (`cb9-prep-2026-12-20/PLAN.md` section 3; 2026-12-21). The tile path reads
+    /// only the finished field and no belt switch, so a world made with the causal belts, their thrust sheets and rock
+    /// types (what the app makes since CB-9) conforms at every mixed-level seam exactly as the synthetic fixtures do:
+    /// a 192 x 128 (the fixture's 3:2, so the seams hold as many coincident texels), 3 200 km Earth-like window at seed
+    /// 12345, whose belts `belt_zone_map` confirms were drawn.
+    #[test]
+    fn a_world_with_the_causal_belts_conforms_at_every_seam() {
+        let mut p = WorldParams::defaults(192, 128, 12_345);
+        p.map_width_km = 3200.0;
+        p.world_structure.enabled = true;
+        crate::apply_world_structure_derivation(&mut p);
+        (p.tect.planet_window, p.tect.belt_zones, p.tect.belt_folds, p.tect.orogen_relief) = (true, true, true, true);
+        (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (true, true, true);
+        crate::resolve_peak(&mut p);
+        assert!(crate::belt_zone_map(&p).is_some(), "the window draws its causal belts");
+        let ws = crate::generate_terrain(&p);
+        assert_eq!(conformed_seams(&ws, &p, 12_345), 3 * 5, "3 levels x 5 sides");
     }
 
     /// Same-level neighbours stay bit-identical even when only one of them

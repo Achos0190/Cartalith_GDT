@@ -7,12 +7,11 @@
 > lives, not a status file: how far anything has got is `cartalith-native/docs/STATUS.md`'s answer, and where this outline
 > and `STATUS.md` disagree, `STATUS.md` wins.
 >
-> **Known to move soon, written for the refactor.** Two changes are **pending, not built**, and are named as such where
-> they touch the text. **CB-9** turns the causal mountain belts (`tect.belt_causal`, milestones CB-0 to CB-9, Rulings KK and
-> KM) on by default; today the switch is off in `params::defaults`, and `main` has no belt-on world by default. **Ruling LA
-> (ao)** (CB-6's `fill_own` keeping the lakes of high basins inside belts) is decided and not yet in the code; another lane
-> is changing `fill_own` now, so this outline does not describe its new behaviour. Refresh the belt text once both have
-> landed (`OUTSTANDING_WORK.md` item 4a).
+> **Belt text refreshed for CB-9 (2026-12-21).** CB-9 has turned the causal mountain belts (`tect.belt_causal` with
+> `tect.belt_sheets` and `tect.belt_rock`, milestones CB-0 to CB-9, Rulings KK, KM O4, LA (am), (ap)) on in
+> `params::defaults`; they stay off in `WorldParams::defaults` and for a save without the keys. **Ruling LA (aq)** keeps
+> CB-6's `fill_own` unchanged for CB-9; high belt basins wet end to end is after the refactor, so this outline describes
+> `fill_own` as it is.
 >
 > **Gap read applied (2026-12-20).** A Fable read found the first draft too thin to serve as the refactor's functional
 > baseline (`CODEBASE_REFACTOR_PROPOSAL.md` §3.2 items 1-6). Sections 2.4, 2.5, 3 (stage list, 3.1 output contract, 3.2
@@ -94,9 +93,11 @@ Each switch in `params::defaults` carries a comment naming its ruling.
   `tect.belt_rock`, `volc.gully_by_kind`, `geology_karst`, `geology_carve`, `lake_inflow_fill`, `passes.glacial_ela`). It is not the whole
   hidden set: other keys (`tect.belt_causal`, `geology_model`, `geology_processes`, `relief_model`) have
   `params::ParamSpec` entries instead.
-- **Built but off in the app** (`params::defaults`): `tect.belt_causal` (off until CB-9, Ruling KM O4; the switch is offered
-  as "New mountain ranges (early version)"), `tect.belt_sheets` (Ruling LA (e)), `tect.belt_rock` (CB-7, Ruling LA (r); off
-  at both boundaries, read only with `belt_causal` and `belt_folds`), `geology_processes`, `relief_model`, `hypsometry_climate`; `volc.gully_by_kind`
+- **On in the app since CB-9, hidden** (`params::defaults`, `NOT_OFFERED`): `tect.belt_causal`, `tect.belt_sheets` (Ruling
+  LA (e)) and `tect.belt_rock` (CB-7, Ruling LA (r)), read only together with `belt_folds`; they move together
+  (`params::BELT_PIPELINE`: `belt_causal`'s `set_fn` writes all three, `rules_behind` offers them as one group; Ruling
+  LA (ap)). The "New mountain ranges (early version)" toggle (Ruling KV) is gone.
+- **Built but off in the app** (`params::defaults`): `geology_processes`, `relief_model`, `hypsometry_climate`; `volc.gully_by_kind`
   is documented there as built, not yet switched on.
 - **On in the app:** among them `hypsometry_kq` (Ruling KQ (d); it does not run under `belt_causal`, section 3 step 5),
   `geology_model`, `geology_karst`, `geology_carve`, `lake_inflow_fill`,
@@ -194,29 +195,29 @@ The stages, in the order `generate_terrain_inner` runs them:
      are pure functions of planet kilometres and seed, so zooming never re-rolls them (Ruling K).
    - **Orogen relief and dissection (Rulings CU item 1, DB item 3, IQ item 2).** `cartalith_engine::orogen_relief_stage`
      drives `cartalith_terrain::orogen::apply_orogen_relief`.
-   - **Causal belts (off in the app until CB-9, which is pending; Rulings KK, KM).** With `tect.belt_causal` on (and
+   - **Causal belts (on in the app since CB-9, 2026-12-21; Rulings KK, KM, LA (am), (ap)).** With `tect.belt_causal` on (and
      `belt_zones`, a planet frame, and `tect.belt_folds` for the folded stages) the belts are rebuilt in causal order inside
      `tectonic_substrate` and the relief stage, in this order:
      1. the belt's envelope in metres, `cartalith_engine::belt_envelope` / `cartalith_terrain::belt::{build_belt, join_envelope}`
         (CB-2), the ground it stands on (`belt::ground_under`, `ground_field`);
      2. **the land is levelled here, once**: `level_land` over the ground, with no belt protection, passing
-        `remap_land_heights_on`'s `basin_ref` (read with `hypsometry_ii`) set to the surface with the envelope joined. **Branch only
-        (`ee86f99b`, Ruling LA (an)), under verification:** that argument makes the levelling keep the depth of a hollow the
+        `remap_land_heights_on`'s `basin_ref` (read with `hypsometry_ii`) set to the surface with the envelope joined
+        (`ee86f99b` and its fix `75d5ef06`, Ruling LA (an)): that argument makes the levelling keep the depth of a hollow the
         belt rims, which the levelling had flattened (`hypsometry::remap_land_heights_on` documents `basin_ref`);
      3. the envelope is joined to the levelled ground (CB-3) and **nothing levels it again**;
      4. `cartalith_terrain::belt::structure::build_structure` (CB-6): stage 3's own basins filled by `fill_own`, then the
-        folds (`belt_folds`) and the thrust sheets (`belt_sheets`, off);
-     5. with `tect.belt_rock` (CB-7, off at both boundaries) and the folds and `orogen_relief`: stage 6,
+        folds (`belt_folds`) and the thrust sheets (`belt_sheets`);
+     5. with `tect.belt_rock` (CB-7) and the folds and `orogen_relief`: stage 6,
         `cartalith_terrain::geology::beds::BeltBeds` (a bed stack per cell from `foreland`'s column, moved by
         `foreland::warp_km`, intersected with stage 5's surface), and the zones and `E` themselves are read through the same
         warp (`belt::Causal::warp`). The finished geology reads it through `geology::{BeltRock, Cb7Rock}` and the erosion
         through `belt::dissect`, whose per-rock coefficient is averaged over the network's blocks (`RockNet`);
      6. `cartalith_engine::orogen_relief_stage` (CB-8) dissects the ground inside the drawn zones only, never below sea, on a
         `NET_KM` grid (`belt::dissect`), before volcanism; the late breach (step 9) is widened by `late_breach_cells`.
-     **Pending (not built):** CB-9 (the switch on by default); Ruling LA (ao), which changes what `fill_own` does to enclosed
-     high basins inside belts.
+     Volcanoes are stamped after step 6, on the dissected field (checked at `generate_terrain_inner` for CB-9). **After the
+     refactor:** high belt basins wet end to end (Ruling LA (aq)); fine belt detail on tiles (BR-6, Ruling LA (s)).
      CB-7's tests are the unit tests in `geology/beds/tests.rs`, `belt/dissect/tests.rs` and `belt/structure/tests.rs` and
-     the `mrb_belts.rs` harness in `cartalith-godot/tests`; each says its mutants. Off, none of it runs.
+     the `mrb_belts.rs` harness in `cartalith-godot/tests`; each says its mutants. Off (Classic, the parity defaults, an older save), none of it runs.
    - **Arc islands.** `cartalith_terrain::belt::arc_islands(&b.raw0, &field, &b.arc, b.sea, ...)`, computed in
      `generate_terrain_inner` when belts are drawn in km (empty off the front tier); the sea-level solve
      (`world_sea_level_without`) then leaves those islands out of its pool.
@@ -697,8 +698,8 @@ Each was asserted by a reader or a document but not checked at the code for this
 6. Constants: the planet window's 40 075 km and margin placement; `SECTION_BLUR_KM` and the belt internals; foreland
    `SEGMENT_KM` and wavelength; orogen relief's percentile and ceiling; hypsometry's median and gamma; `ROCK_COUNT`.
 7. Causal-belt specifics: thrust sheets, whether the late breach reaches every zone cell, and CB-7's constants (the bed
-   stacks, the warp reach, the band widths); that the branch-only `basin_ref` levelling holds is under verification
-   (`ee86f99b`).
+   stacks, the warp reach, the band widths). (The `basin_ref` levelling, `ee86f99b`, landed with its fix `75d5ef06` and
+   was verified; CB-9's volcano order was checked at `generate_terrain_inner`, 2026-12-21.)
 8. The erosion kernels' numerical behaviour. (The *order* of the erosion tick and of the manual passes block is verified
    in section 3, step 8; which manual passes besides `glacial` are on in the app is not.)
 9. Biome classification symbols (`classify_biome`, `build_biome_raster`).
