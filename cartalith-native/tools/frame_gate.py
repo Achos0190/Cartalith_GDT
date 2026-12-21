@@ -60,7 +60,19 @@ except ImportError as e:  # a clear refusal beats a traceback in a gate
     sys.exit(f"frame_gate.py: needs Pillow and numpy ({e})")
 
 FORMS = ("desktop", "tablet", "phone", "headless")
-BYTE, MASKED, EXCLUDED = "byte", "masked", "excluded"
+BYTE, MASKED, INFO, EXCLUDED = "byte", "masked", "info", "excluded"
+
+# INFO cells (lane-D verifier fix 1, owner direction Ruling LC item 13, 2026-12-21: the owner's eye covers what automated comparison
+# cannot).  A cell is PIXEL-GATED only if its mask held on at least 4 held-out runs (leave-one-out, `masks_tool.py holdout`) with 0 pixels
+# outside; these 9 cells did not (leaks in 1 to 4 of their 4 to 5 folds, lane-D `holdout_output.txt`), so a green tree can fail them.
+# For them the comparator still computes the masked diff, prints `info: N px outside the mask` and writes `--diff-out` images, but the
+# pixels never fail the gate; a missing frame, an empty or undecodable file and a size change still do, and the cell's check lines still gate
+# (as for `x4`).  When a step touches the GDScript shell, the INFO diff images of these cells go to the owner.  Promote a cell back by
+# deleting it here once its probe waits for layout and tiles to settle and it passes 4 held-out folds with 0 leaks.
+INFO_CELLS = {
+    ("ctxphone", "phone"), ("lmglyph", "desktop"), ("declutter", "phone"), ("declutter", "tablet"), ("factionhub", "desktop"),
+    ("llmpanel", "desktop"), ("llmpanel", "tablet"), ("llmpanel", "phone"), ("exportdialog", "phone"),
+}
 
 # Probes whose check lines are skipped because the probe cannot finish: `newworld_sync` stops at its second case (R0
 # `baseline_gui/README.md`, "newworld_sync"), so its log is a hang's truncation.  Remove the name when FX-12a fixes the hang.
@@ -89,6 +101,16 @@ _NORMALISERS = [
 _SUMMARY = re.compile(r"RESULT|^\s*==\s*done|^\s*[A-Z]+\s+-{4}|\bchecks=|\bprobe(?: \[\w+\])?:\s*(?:PASS|FAIL|\d+ FAIL)")
 # An OK or FAIL verdict token at the start of a line, after an optional all-caps tag word and newproj's `[np  1.2s]`.
 _VERDICT = re.compile(r"^\s*(?:\[np\s+[\d.]+s\]\s+)?(?:[A-Z][A-Z0-9_]*\s+)?(ok|OK|PASS|FAIL|PROBE-FAIL)(?=\s|:|$)")
+# Product numbers a refactor must not move (lane-D verifier fix 4): fgui2_walk's number of command rows and the asset bake's counts.  Gated as OK
+# lines with their digits kept; a non-zero `failed` count in them is a FAIL-class line.
+_PRODUCT = re.compile(r"^\s*WALK \d+ command rows|\bbake \d+ baked, \d+ skipped, \d+ failed")
+_NONZERO_FAILED = re.compile(r"\b[1-9]\d* failed\b")
+# Engine and script diagnostics: not verdicts, but a NEW one against the reference fails the gate (a reference one is allowed).
+_ERRLINE = re.compile(r"^(?:ERROR|WARNING):|^\s+(?:at: |\[\d+\] |GDScript backtrace)")
+_ERR_NORMALISERS = [
+    (re.compile(r"(\.gd:)\d+"), r"\1N"),  # a refactor of the shell shifts GDScript line numbers; the file and function stay
+    (re.compile(r"\b\d+( ObjectDB instances| RIDs? of type| resources still in use)"), r"#\1"),  # leak counts at exit
+]
 _ZERO_FAIL = re.compile(r"\b0 (?:FAIL\w*|failed|fails)\b|\bfails=0\b|\(0 failed")
 _FAIL_WORD = re.compile(r"\bFAIL(?:ED)?\b|FAILURE\(S\)|\bfails=[1-9]|SCRIPT ERROR|ABORT")
 
@@ -109,28 +131,56 @@ def classify(line):
     if line.startswith("[INFO") or line.startswith("[WARN"):
         return None
     m = _VERDICT.match(line)
-    is_check = bool(m) or bool(_SUMMARY.search(line)) or "FAILURE(S)" in line or "SCRIPT ERROR" in line or "FAILED" in line
+    summary = bool(_SUMMARY.search(line)) or bool(_PRODUCT.search(line))
+    is_check = bool(m) or summary or "FAILURE(S)" in line or "SCRIPT ERROR" in line or "FAILED" in line
     if not is_check:
         return None
     if m and m.group(1) in ("FAIL", "PROBE-FAIL"):
         return "fail"
-    return "fail" if _FAIL_WORD.search(_ZERO_FAIL.sub("", line)) else "ok"
+    stripped = _ZERO_FAIL.sub("", line)
+    # a non-zero "N failed" in a summary or product line is a failure ("== done: 3 failed ==", "RESULT: PASS (4 failed, 7 checks)")
+    if _FAIL_WORD.search(stripped) or (summary and _NONZERO_FAILED.search(stripped)):
+        return "fail"
+    return "ok"
+
+
+def normalise_error(line):
+    """`normalise` plus the two rules that make an ERROR/WARNING/backtrace line comparable across runs and across shell edits."""
+    line = normalise(line)
+    for pat, rep in _ERR_NORMALISERS:
+        line = pat.sub(rep, line)
+    return line
 
 
 def check_lines(log_path):
-    """(fail multiset keyed by normalised line, ok multiset) from one probe log."""
-    fails, oks = collections.Counter(), collections.Counter()
+    """(fail multiset, ok multiset, error-line set) from one probe log, all keyed by normalised text.  The error set holds the engine
+    `ERROR:`/`WARNING:` lines and the script backtrace lines that are not themselves verdicts."""
+    fails, oks, errs = collections.Counter(), collections.Counter(), set()
     for raw in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
         k = classify(raw)
         if k == "fail":
             fails[normalise(raw)] += 1
         elif k == "ok":
             oks[normalise(raw)] += 1
-    return fails, oks
+        elif _ERRLINE.search(raw):
+            errs.add(normalise_error(raw))
+    return fails, oks, errs
+
+
+def table_fields(raw_bytes):
+    """A `.tsv`/`.txt` table as a list of field lists: ONLY the path normalisers (the first three of `_NORMALISERS`: scratch, frames, user
+    data) are applied, then each line is split on tabs, with no clock or whitespace normaliser, so a changed tooltip such as "1.0 s" or a
+    value moved one tab column is a difference (lane-D verifier fix 2)."""
+    out = []
+    for l in raw_bytes.decode("utf-8", "replace").splitlines():
+        for pat, rep in _NORMALISERS[:3]:
+            l = pat.sub(rep, l)
+        out.append(l.split("\t"))
+    return out
 
 
 def frame_mode(probe, form, name):
-    """Which of the three pixel modes a frame is in.  The rules are review 5a items 1 to 3; change them here and nowhere else."""
+    """Which pixel mode a frame is in (byte, masked, info or excluded).  Review 5a items 1 to 3 plus `INFO_CELLS`; change them here and nowhere else."""
     if probe == "viewerframe":
         return BYTE
     if probe == "declutter" and "_export_" in name:
@@ -139,7 +189,7 @@ def frame_mode(probe, form, name):
         return EXCLUDED
     if re.search(r"(?:^|[_\-.])x4(?:[_\-.]|$)", name):
         return EXCLUDED
-    return MASKED
+    return INFO if (probe, form) in INFO_CELLS else MASKED
 
 
 def _decode(path):
@@ -176,10 +226,16 @@ def cell_dirs(root, tag, probes=None, forms=None):
 
 
 def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, diff_out=None):
-    """Compare one cell.  Returns a dict: verdict, per-mode counts and a list of human-readable failures."""
-    rd, nd = ref_root / "frames" / probe / (form + ref_tag), run_root / "frames" / probe / (form + run_tag)
-    rl, nl = ref_root / "logs" / f"{probe}_{form}{ref_tag}.log", run_root / "logs" / f"{probe}_{form}{run_tag}.log"
-    res = dict(probe=probe, form=form, fails=[], byte=0, masked=0, excluded=0, masked_px_inside=0, ok_lines=0, fail_lines=0)
+    """Compare one cell of two run roots (the folder layout `run_probe.py` writes).  See `compare_dirs`."""
+    return compare_dirs(probe, form, ref_root / "frames" / probe / (form + ref_tag), run_root / "frames" / probe / (form + run_tag),
+                        ref_root / "logs" / f"{probe}_{form}{ref_tag}.log", run_root / "logs" / f"{probe}_{form}{run_tag}.log", maskdir, diff_out)
+
+
+def compare_dirs(probe, form, rd, nd, rl, nl, maskdir, diff_out=None, check_logs=True):
+    """Compare one cell given its two frame folders and two logs.  Returns a dict: `fails` (human-readable failures; empty = pass),
+    per-mode frame counts, `info_px` and `info` (the INFO cells' pixels outside the mask, never failures).  `check_logs=False`
+    (the leave-one-out fold runner, whose runs are spread over several roots) skips mode 4."""
+    res = dict(probe=probe, form=form, fails=[], byte=0, masked=0, info=[], info_px=0, excluded=0, masked_px_inside=0, ok_lines=0, fail_lines=0)
     f = res["fails"]
     if probe in GATES_NOTHING:  # before anything is read: the unfiltered plan command must not need the hanging probe's run
         res["skipped"] = f"{probe} gates nothing until its hang is fixed"
@@ -207,17 +263,26 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
             res["excluded"] += 1
             continue
         ra = _decode(rp) if name.lower().endswith(".png") else None
-        if ra is None:  # not an image: only bytes (or, for a text table, normalised text) can be compared
+        if ra is None:  # not an image: only bytes (or, for a text table, its fields) can be compared
             mode = BYTE
         if mode == BYTE:
             res["byte"] += 1
             if name.lower().endswith((".tsv", ".txt")):
-                # `civilcensus`'s census.tsv quotes the scratch path of the run in an ERR row: compare it as the logs are compared
-                same = [normalise(l) for l in rb.decode("utf-8", "replace").splitlines()] == [normalise(l) for l in nb.decode("utf-8", "replace").splitlines()]
+                same = table_fields(rb) == table_fields(nb)  # path normalisers only; see `table_fields`
+                why = "table fields differ"
+            elif rb == nb:
+                same, why = True, ""
             else:
-                same = rb == nb
+                na = _decode(np_) if ra is not None else None
+                if na is not None and na.shape == ra.shape and (na == ra).all():
+                    why = "pixels equal, ENCODING differs (the file was re-encoded; the renderer's pixels did not move)"
+                elif na is not None and na.shape == ra.shape:
+                    why = f"PIXELS DIFFER ({int((na != ra).any(axis=2).sum())} px)"
+                else:
+                    why = "bytes differ"
+                same = False
             if not same:
-                f.append(f"{name}: BYTE MISMATCH (sha256 {hashlib.sha256(rb).hexdigest()[:12]} vs {hashlib.sha256(nb).hexdigest()[:12]})")
+                f.append(f"{name}: BYTE MISMATCH, {why} (sha256 {hashlib.sha256(rb).hexdigest()[:12]} vs {hashlib.sha256(nb).hexdigest()[:12]})")
             continue
         na = _decode(np_)
         if na is None:
@@ -228,13 +293,17 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
             continue
         h, w = ra.shape[:2]
         mp = _mask_path(maskdir, probe, form, w, h) if maskdir else None
-        if mp is None or not mp.is_file():
+        mask = None
+        if mp is not None and mp.is_file():
+            mask = _load_mask(mp)
+            if mask.shape != (h, w):
+                f.append(f"{name}: mask {mp.name} is {mask.shape[1]}x{mask.shape[0]}, frame is {w}x{h}")
+                continue
+        elif mode == MASKED:
             f.append(f"{name}: NO MASK for {probe} {form} {w}x{h} (expected {mp})")
             continue
-        mask = _load_mask(mp)
-        if mask.shape != (h, w):
-            f.append(f"{name}: mask {mp.name} is {mask.shape[1]}x{mask.shape[0]}, frame is {w}x{h}")
-            continue
+        else:
+            mask = np.zeros((h, w), bool)  # an INFO frame with no mask: report every differing pixel, still no failure
         res["masked"] += 1
         diff = (ra != na).any(axis=2)
         res["masked_px_inside"] += int((diff & mask).sum())
@@ -242,10 +311,17 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
         n = int(out.sum())
         if n:
             ys, xs = np.where(out)
-            f.append(f"{name}: {n} px differ OUTSIDE the mask, bbox x{xs.min()}..{xs.max()} y{ys.min()}..{ys.max()} (frame {w}x{h})")
+            where = f"{n} px outside the mask, bbox x{xs.min()}..{xs.max()} y{ys.min()}..{ys.max()} (frame {w}x{h})"
+            if mode == INFO:
+                res["info_px"] += n
+                res["info"].append(f"{name}: {where}")
+            else:
+                f.append(f"{name}: {n} px differ OUTSIDE the mask, bbox x{xs.min()}..{xs.max()} y{ys.min()}..{ys.max()} (frame {w}x{h})")
             if diff_out:
                 diff_out.mkdir(parents=True, exist_ok=True)
                 Image.fromarray((out * 255).astype("uint8"), "L").save(diff_out / f"{probe}_{form}_{name}")
+    if not check_logs:
+        return res
     # check lines (mode 4)
     if not rl.is_file():
         f.append(f"reference log missing: {rl}")
@@ -253,18 +329,20 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
     if not nl.is_file():
         f.append(f"run log missing: {nl}")
         return res
-    rf, ro = check_lines(rl)
-    nf, no = check_lines(nl)
+    rf, ro, re_ = check_lines(rl)
+    nf, no, ne = check_lines(nl)
     res["ok_lines"], res["fail_lines"] = sum(ro.values()), sum(rf.values())
     if not rf and not ro:
         f.append(f"reference log {rl.name} has no check line at all (an empty reference proves nothing)")
         return res
-    for k in sorted(set(nf) - set(rf)):
-        f.append(f"NEW FAIL LINE: {k[:200]}")
-    for k in sorted(set(rf) - set(nf)):
-        f.append(f"FAIL LINE GONE (the reference's red is part of the baseline; re-baseline it deliberately): {k[:200]}")
+    for k, c in sorted((nf - rf).items()):  # a multiset: a FAIL printed 4 times instead of once is a new FAIL
+        f.append(f"NEW FAIL LINE x{c}: {k[:200]}")
+    for k, c in sorted((rf - nf).items()):
+        f.append(f"FAIL LINE GONE x{c} (the reference's red is part of the baseline; re-baseline it deliberately): {k[:200]}")
     for k, c in sorted((ro - no).items()):
         f.append(f"OK LINE MISSING x{c}: {k[:200]}")
+    for k in sorted(ne - re_):  # engine ERROR:/WARNING: lines and backtraces the reference did not have
+        f.append(f"NEW ERROR LINE: {k[:200]}")
     return res
 
 
@@ -315,13 +393,15 @@ def cmd_compare(a):
         results.append(compare_cell(probe, form, ref, rt, run, nt, maskdir, diff_out))
     tot_frames = sum(r["byte"] + r["masked"] for r in results)
     tot_lines = sum(r["ok_lines"] + r["fail_lines"] for r in results)
-    print(f"{'cell':<26}{'byte':>5}{'masked':>7}{'excl':>5}{'in-mask px':>11}{'ok lines':>9}{'fail lines':>11}  verdict")
+    print(f"{'cell':<26}{'byte':>5}{'masked':>7}{'excl':>5}{'in-mask px':>11}{'info px':>9}{'ok lines':>9}{'fail lines':>11}  verdict")
     bad = 0
     for r in results:
         v = "PASS" if not r["fails"] else "FAIL"
         bad += v == "FAIL"
         extra = f"  (skipped: {r['skipped']})" if r.get("skipped") else ""
-        print(f"{r['probe'] + ' ' + r['form']:<26}{r['byte']:>5}{r['masked']:>7}{r['excluded']:>5}{r['masked_px_inside']:>11}{r['ok_lines']:>9}{r['fail_lines']:>11}  {v}{extra}")
+        print(f"{r['probe'] + ' ' + r['form']:<26}{r['byte']:>5}{r['masked']:>7}{r['excluded']:>5}{r['masked_px_inside']:>11}{r['info_px']:>9}{r['ok_lines']:>9}{r['fail_lines']:>11}  {v}{extra}")
+        for m in r["info"]:
+            print(f"      i info: {m}")
         for m in r["fails"]:
             print(f"      - {m}")
         for m in r.get("extra", []):
@@ -419,7 +499,7 @@ def derive_masks(dirs, probe, form, dilate=1, pixels_only=False, thin_rows=24, p
     dirs = [pathlib.Path(d) for d in dirs]
     if len(dirs) < 2 or any(not d.is_dir() for d in dirs):
         return "mkmask needs two or more existing frame folders"
-    names = sorted(p.name for p in dirs[0].glob("*.png") if frame_mode(probe, form, p.name) == MASKED)
+    names = sorted(p.name for p in dirs[0].glob("*.png") if frame_mode(probe, form, p.name) in (MASKED, INFO))
     if not names:
         return f"{probe} {form} has no masked-mode frames"
     acc = {}

@@ -24,19 +24,25 @@ from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import frame_gate as g  # noqa: E402
 
-# (probe, form, ref tag, run tag): the run folders are R0's own second runs.
+# key -> (probe, form, ref tag, run tag).  Where R0 has two runs of a cell, the run folder is R0's own second run; where it has one
+# (`civilcensus`, `pc1roster`, `fgui2_walk` phone, `exportdialog`... ) the run is a COPY of the one run into a temp root, which is a
+# different folder, so the compare is not vacuous, and every mutant changes that copy only.
 CELLS = {
-    "viewerframe": ("desktop", "_a", "_b"),
-    "declutter": ("desktop", "", "_b"),
-    "exportdialog": ("desktop", "", "_r"),
-    "fgui2_walk": ("desktop", "", "_b"),
-    "townpins": ("phone", "", "_b"),
+    "viewerframe": ("viewerframe", "desktop", "_a", "_b"),
+    "declutter": ("declutter", "desktop", "", "_b"),
+    "exportdialog": ("exportdialog", "desktop", "", "_r"),
+    "fgui2_walk": ("fgui2_walk", "desktop", "", "_b"),
+    "townpins": ("townpins", "phone", "", "_b"),
+    "declutter_phone": ("declutter", "phone", "", "_b"),  # an INFO cell
+    "civilcensus_desktop": ("civilcensus", "desktop", "", ""),
+    "pc1roster": ("pc1roster", "desktop", "", ""),
+    "fgui2_phone": ("fgui2_walk", "phone", "", ""),
 }
 
 
-def gate(ref, run, masks, probe, extra=None):
-    """Run the comparator on one probe's cell; return (exit status, its printed text)."""
-    form, rt, nt = CELLS[probe]
+def gate(ref, run, masks, key, extra=None):
+    """Run the comparator on one cell (a key of CELLS); return (exit status, its printed text)."""
+    probe, form, rt, nt = CELLS[key]
     argv = ["--ref", str(ref), "--run", str(run), "--probe", probe, "--form", form, "--ref-tag", rt, "--run-tag", nt]
     if masks is not None:
         argv += ["--masks", str(masks)]
@@ -47,9 +53,9 @@ def gate(ref, run, masks, probe, extra=None):
     return rc, buf.getvalue()
 
 
-def copy_run(ref, tmp, probe):
-    """Copy the run cell of `probe` (frames + log) into the temp run root under the same names; return the temp root."""
-    form, rt, nt = CELLS[probe]
+def copy_run(ref, tmp, key):
+    """Copy the run cell `key` (frames + log) into the temp run root under the same names; return the temp root."""
+    probe, form, rt, nt = CELLS[key]
     shutil.copytree(ref / "frames" / probe / (form + nt), tmp / "frames" / probe / (form + nt), dirs_exist_ok=True)
     (tmp / "logs").mkdir(exist_ok=True)
     shutil.copy2(ref / "logs" / f"{probe}_{form}{nt}.log", tmp / "logs" / f"{probe}_{form}{nt}.log")
@@ -78,17 +84,19 @@ def main():
     ref, masks = pathlib.Path(a.ref), pathlib.Path(a.masks)
     results = []
 
-    def check(name, probe, mutate, want_rc, want_text, masks_dir=masks, extra=None):
-        """Copy the cell, apply `mutate(frames_dir, log_path)`, gate it, and record whether rc and text are as expected."""
+    def check(name, key, mutate, want_rc, want_text, masks_dir=masks, extra=None, absent=None):
+        """Copy the cell, apply `mutate(frames_dir, log_path)`, gate it, and record whether rc and text are as expected
+        (`absent`: a text that must NOT appear)."""
         tmp = pathlib.Path(tempfile.mkdtemp(prefix="fg_selftest_"))
+        probe, form, rt, nt = CELLS[key]
         try:
-            copy_run(ref, tmp, probe)
+            copy_run(ref, tmp, key)
             if mutate:
-                mutate(tmp / "frames" / probe / (CELLS[probe][0] + CELLS[probe][2]), tmp / "logs" / f"{probe}_{CELLS[probe][0]}{CELLS[probe][2]}.log")
-            rc, text = gate(ref, tmp, masks_dir, probe, extra)
+                mutate(tmp / "frames" / probe / (form + nt), tmp / "logs" / f"{probe}_{form}{nt}.log")
+            rc, text = gate(ref, tmp, masks_dir, key, extra)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-        ok = rc == want_rc and (want_text is None or want_text in text)
+        ok = rc == want_rc and (want_text is None or want_text in text) and (absent is None or absent not in text)
         results.append(ok)
         print(f"{'OK ' if ok else 'BAD'} {name}: rc={rc} (want {want_rc}) {'contains ' + repr(want_text) if want_text else ''}")
         if not ok:
@@ -150,6 +158,58 @@ def main():
     check("exportdialog: a reference FAIL line goes missing", "exportdialog", drop_fail, 1, "FAIL LINE GONE")
     check("fgui2_walk: a second FAIL line added to a red probe", "fgui2_walk",
           lambda d, l: edit_log(l, lambda ls: ls + ["WALK FAIL  a window that used to fit  -- 9 issues"]), 1, "NEW FAIL LINE")
+    # --- lane-D verifier fix 1: INFO cells (declutter phone) never fail on pixels, still fail structurally and on check lines ---
+    check("INFO cell: a pixel changed outside the mask is reported, not failed", "declutter_phone",
+          lambda d, l: edit_pixel(d / "declutter_phone_fit.png", 5, 5), 0, "info: declutter_phone_fit.png: 1 px outside the mask")
+    check("INFO cell: a missing frame still fails", "declutter_phone", lambda d, l: (d / "declutter_phone_fit.png").unlink(), 1, "MISSING FRAME")
+    check("INFO cell: a size change still fails", "declutter_phone",
+          lambda d, l: Image.open(d / "declutter_phone_fit.png").convert("RGBA").crop((0, 0, 1079, 2340)).save(d / "declutter_phone_fit.png"), 1, "SIZE MISMATCH")
+    check("INFO cell: a dropped OK line still fails", "declutter_phone", drop_ok, 1, "OK LINE MISSING")
+    # --- fix 2: a text table is compared by its fields, only the path normalisers applied ---
+    def census(d):
+        return d / "census.tsv"
+
+    def census_edit(d, fn):
+        t = census(d).read_text(encoding="utf-8")
+        t2 = fn(t)
+        assert t2 != t, "the census mutant did not change census.tsv: the mutant would be vacuous"
+        census(d).write_text(t2, encoding="utf-8")
+    check("census.tsv: only the scratch path in its ERR row changed (control, must pass)", "civilcensus_desktop",
+          lambda d, l: census_edit(d, lambda t: t.replace("C:/cw/r0gui_runs/civilcensus_desktop/", "C:/cw/elsewhere_runs/civilcensus_x/")), 0, "-> PASS")
+    check("census.tsv: a tooltip's clock text changed (1.0 s -> 9.0 s)", "civilcensus_desktop",
+          lambda d, l: census_edit(d, lambda t: __import__("re").sub(r"(\d)\.0 s\b", lambda m: "9.0 s" if m.group(1) != "9" else "8.0 s", t, count=1)), 1, "table fields differ")
+    check("census.tsv: a value moved one tab column to the right", "civilcensus_desktop",
+          lambda d, l: census_edit(d, lambda t: t.replace("\tButton\t", "\t\tButton\t", 1)), 1, "table fields differ")
+    # --- fix 3: non-zero failed counts and the FAIL multiset ---
+    check("declutter: '== done: 0 failed ==' becomes '3 failed'", "declutter",
+          lambda d, l: edit_log(l, lambda ls: [x.replace("done: 0 failed", "done: 3 failed") for x in ls]), 1, "NEW FAIL LINE")
+    check("pc1roster: 'RESULT: PASS (0 failed, 7 checks)' becomes '(4 failed, 7 checks)'", "pc1roster",
+          lambda d, l: edit_log(l, lambda ls: [x.replace("(0 failed", "(4 failed") for x in ls]), 1, "NEW FAIL LINE")
+
+    def dup_fail(d, l):
+        edit_log(l, lambda ls: ls + [next(x for x in ls if g.classify(x) == "fail")] * 3)
+    check("exportdialog: one FAIL line printed 4 times instead of once", "exportdialog", dup_fail, 1, "NEW FAIL LINE x3")
+    # --- fix 4: product numbers and new engine/script error lines ---
+    check("fgui2_walk phone: 'WALK 619 command rows' becomes 618", "fgui2_phone",
+          lambda d, l: edit_log(l, lambda ls: [x.replace("WALK 619 command rows", "WALK 618 command rows") for x in ls]), 1, "OK LINE MISSING")
+    check("fgui2_walk phone: 'bake 32 baked' becomes 31", "fgui2_phone",
+          lambda d, l: edit_log(l, lambda ls: [x.replace("bake 32 baked", "bake 31 baked") for x in ls]), 1, "OK LINE MISSING")
+    check("fgui2_walk phone: the bake reports 1 failed", "fgui2_phone",
+          lambda d, l: edit_log(l, lambda ls: [x.replace("0 skipped, 0 failed", "0 skipped, 1 failed") for x in ls]), 1, "NEW FAIL LINE")
+    check("a new engine ERROR: line appears", "civilcensus_desktop",
+          lambda d, l: edit_log(l, lambda ls: ls + ["ERROR: a brand new engine error"]), 1, "NEW ERROR LINE")
+    check("a new backtrace line appears", "civilcensus_desktop",
+          lambda d, l: edit_log(l, lambda ls: ls + ["       [9] _brand_new (res://shell/new_thing.gd:12)"]), 1, "NEW ERROR LINE")
+    check("a reference ERROR: line disappears (allowed, control)", "civilcensus_desktop",
+          lambda d, l: edit_log(l, lambda ls: [x for x in ls if not x.startswith("ERROR:")]), 0, "-> PASS")
+    check("only a GDScript line number in a backtrace moves (control, must pass)", "civilcensus_desktop",
+          lambda d, l: edit_log(l, lambda ls: [x.replace("open_project_dialog.gd:999", "open_project_dialog.gd:1004") for x in ls]), 0, "-> PASS")
+    # --- fix 5: the byte-mode message says which kind of mismatch it is ---
+    def reencode(d, l):
+        f = frames_of(d, "*.png")[0]
+        Image.open(f).convert("RGBA").save(f, optimize=True, compress_level=1)
+    check("byte mode: identical pixels, different encoding", "viewerframe", reencode, 1, "pixels equal, ENCODING differs")
+    check("byte mode: one pixel differs", "viewerframe", lambda d, l: edit_pixel(frames_of(d, "*.png")[0], 3, 3), 1, "PIXELS DIFFER", absent="ENCODING differs")
     # --- refusals ---
     empty = pathlib.Path(tempfile.mkdtemp(prefix="fg_empty_"))
     try:

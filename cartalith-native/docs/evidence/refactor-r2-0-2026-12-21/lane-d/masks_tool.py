@@ -43,7 +43,7 @@ def cells(r0, runs):
             ds = run_dirs(r0, pd.name, form) + [d for root in (runs or []) for d in run_dirs(root, pd.name, form)]
             if not ds:
                 continue
-            if any(g.frame_mode(pd.name, form, p.name) == g.MASKED for p in ds[0].glob("*.png")):
+            if any(g.frame_mode(pd.name, form, p.name) in (g.MASKED, g.INFO) for p in ds[0].glob("*.png")):
                 out[(pd.name, form)] = ds
     return out
 
@@ -81,7 +81,7 @@ def main():
             if isinstance(m, str):
                 per.append((f"{ds[k].parents[2].name[:5]}/{ds[k].name}", m))
                 continue
-            names = sorted(p.name for p in ds[k].glob("*.png") if g.frame_mode(probe, form, p.name) == g.MASKED and g._decode(p) is not None)
+            names = sorted(p.name for p in ds[k].glob("*.png") if g.frame_mode(probe, form, p.name) in (g.MASKED, g.INFO) and g._decode(p) is not None)
             tot = 0
             for n in names:
                 X = g._decode(ds[k] / n)
