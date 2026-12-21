@@ -3225,3 +3225,13 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
    - **FX-10, switch:** `js_hypot` / `js_exp` on every parity-bound path; app worlds may shift.
    - Not asked, Fable's defaults stand: Q-6 deletes the 14 unreferenced `#[func]`s after a dynamic-reference search;
      Q-7 (only if it arises) GDScript wins for `plates_for_km`, Rust for `overlay_adjust`.
+8. **The pipeline follows a correct causal order; no landform looks like an afterthought** (owner, 2026-12-21: *"Make
+   sure that the simulation pipeline follows a correct causal order, so things like volcanoes and craters wont look
+   like an afterthought (pristine)."*). Every landform is placed before the processes that act on it during its
+   lifetime, and is weathered by its own age: an old caldera, supervolcano, dome, maar, flood basalt, lava bench or
+   crater goes through erosion, diffusion and drainage like the ground around it; only a feature young enough to be
+   fresh (an active cone, a recent crater, by its recorded age) may stay sharp. At R0 the late stamps run after
+   erosion (`pipeline_dataflow.md`: S13 `volcano_kinds::reprofile_calderas` / `stamp_supervolcano`, S21
+   `fill_edifice_pits`, S23 `late_kinds` and the flood basalts, `dry_active_craters`, `lava_benches`); R1.5 re-orders
+   them or ages them in place, with frames at several zooms as the evidence, and the stage graph test of T8 pins the
+   order afterwards.
