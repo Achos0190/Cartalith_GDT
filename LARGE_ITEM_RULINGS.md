@@ -3330,3 +3330,15 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
 
     **NQ-4 (the coordinator's reading of OG-10, not a new decision):** a world-moving change without a switch waits on
     its own branch, unmerged, until the owner has seen its frames.
+20. **OG-3, the crater calibration sheet is approved** (owner, 2026-12-22, on
+    `cartalith-native/docs/evidence/refactor-r1.5-c6a-2026-12-21/CRATER_CALIBRATION_SHEET.md`; the owner was told that the
+    ageing beats a flat share only slightly and that many source values came from summaries):
+    - **The rule and its constants as proposed:** settling to a share of 0.52 over 0.02 Myr, then wear with the ground at
+      4 m/Myr on quiet ground and about 370 m/Myr in mountain belts.
+    - **The starting depth is corrected** to the measured size law in the same step and behind the same switch
+      (`crater.own_age`). This widens CO-4, which was about ageing only.
+    - **The "Crater age" slider sets the wear speed:** middle as measured, left slower, right faster, never off. It no
+      longer shallows every crater (amends `DECISIONS.md` §7l-i; its objection, a slider that silently switches the model
+      off, is met by never reaching zero).
+    - **Ages stay evenly spread,** so a sharp young crater is rare. The design's "a few sharp young ones" is dropped.
+    C-6b still shows its frames first (OG-10).
