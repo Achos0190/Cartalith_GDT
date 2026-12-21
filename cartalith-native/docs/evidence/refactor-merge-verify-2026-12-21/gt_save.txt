@@ -1,0 +1,6 @@
+test app_resave_matches_its_record ... ignored, needs _resavefix_probe.gd's output in RESAVE_APP_OUT (two-step command in the lane README)
+test the_comparator_reports_each_kind_of_difference ... ok
+test the_populated_fixture_carries_every_kind_of_user_data ... ok
+test a_preview_is_written_stored ... ok
+test io_resave_matches_its_record ... ok
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s

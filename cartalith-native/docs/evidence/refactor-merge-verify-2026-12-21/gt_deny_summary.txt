@@ -1,0 +1,2 @@
+advisories FAILED, bans ok, licenses ok, sources ok
+vulnerabilities 12 {'zip': 8, 'zstd': 1, 'zstd-safe': 2, 'zstd-sys': 1} yanked 0
