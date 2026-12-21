@@ -223,19 +223,24 @@ pub fn spheres(
     // `CITY_STATE_MIN_POP`, and sweeps over the land no sphere holds. Largest first means every place its
     // sphere then reaches is smaller than it, i.e. aligned to the larger neighbour. Each round labels at
     // least its own cell, so the loop ends.
-    while minor_seats {
-        let next = settlements
-            .iter()
-            .enumerate()
-            .filter(|(_, s)| s.placement.faction == 0)
-            .filter_map(|(i, s)| cell_of(s).filter(|&c| open(c) && label[c] == 0).map(|c| (i, s.pop, c)))
-            .max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(&a.0)));
-        let Some((si, pop, c)) = next else { break };
-        seats.push(si);
-        weights.push(crate::territory_weight(pop));
-        best[c] = 0.0;
-        heap.push(Front(0.0, seats.len() - 1, c));
-        sweep(&mut heap, &mut label, &mut best, &weights);
+    // FX-01: `while minor_seats` read as a loop on an immutable condition (clippy deny-by-default
+    // `while_immutable_condition`, which stopped `cargo clippy` before `cartalith-godot`). The flag is
+    // fixed for the call and every exit is the `break` below, so it is an `if` around a `loop`: same control flow.
+    if minor_seats {
+        loop {
+            let next = settlements
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| s.placement.faction == 0)
+                .filter_map(|(i, s)| cell_of(s).filter(|&c| open(c) && label[c] == 0).map(|c| (i, s.pop, c)))
+                .max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(&a.0)));
+            let Some((si, pop, c)) = next else { break };
+            seats.push(si);
+            weights.push(crate::territory_weight(pop));
+            best[c] = 0.0;
+            heap.push(Front(0.0, seats.len() - 1, c));
+            sweep(&mut heap, &mut label, &mut best, &weights);
+        }
     }
     let aligned = settlements
         .iter()
@@ -348,7 +353,7 @@ mod tests {
     /// Protects: Ruling HK: with `minor_seats` every loose place ends in a sphere -- a place no city-state
     /// reaches founds a minor seat below `CITY_STATE_MIN_POP` (the larger of two far hamlets, which
     /// then absorbs the smaller one in its reach), and the switch off leaves them loose.
-    /// MUTATION: drop the `while minor_seats` loop (all `None`), or take the smallest instead of the
+    /// MUTATION: drop the `if minor_seats { loop { .. } }` block (all `None`), or take the smallest instead of the
     /// largest (`max_by` to `min_by`: the 300-person hamlet seats and the 400 one aligns to it).
     #[test]
     fn minor_seats_cover_every_loose_place() {

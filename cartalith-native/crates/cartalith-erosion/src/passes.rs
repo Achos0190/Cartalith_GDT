@@ -1791,7 +1791,8 @@ mod gf4_rock_tests {
             assert!((r - 1.897_366_6).abs() < 2e-3, "shale/granite lowering ratio {r}, expected 1.8974");
         }
         for r in ratios(&lg, &legacy) {
-            assert!((r - 0.707_106_8).abs() < 2e-3, "granite/legacy lowering ratio {r}, expected 0.7071");
+            // FX-01 (clippy::approx_constant): the exact constant; the 2e-3 tolerance is unchanged.
+            assert!((r - std::f64::consts::FRAC_1_SQRT_2).abs() < 2e-3, "granite/legacy lowering ratio {r}, expected 0.7071");
         }
     }
 

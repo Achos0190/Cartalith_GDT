@@ -1454,7 +1454,8 @@ fn corner_cut_keeps_a_vertex_exactly_at_the_threshold() {
     // `angI < minAng`, strict: a square's corners have a dot product of exactly
     // zero, so their angle is exactly `js_acos(0)`.
     let right = js_acos(0.0);
-    assert_eq!(right, 1.5707963267948966);
+    // clippy::approx_constant (FX-01): `FRAC_PI_2` is exactly this literal, so the check is unchanged.
+    assert_eq!(right, std::f64::consts::FRAC_PI_2);
     let square = pts(&[0., 0., 100., 0., 100., 100., 0., 100.]);
     assert_eq!(corner_cut(&square, right, 1), square, "an angle equal to the threshold is not cut");
 }
