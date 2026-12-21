@@ -370,11 +370,12 @@ pub struct TectonicParams {
     /// in the fold belt, internal zone, retro wedge, foreland basin or
     /// basement arches; no lift on any drawn zone), and the late breach
     /// (`orogen::breach_belt_pits`) reaches every zone cell, not only the
-    /// dissected belt. A hidden key: **`false` here, and `false` in
-    /// `cartalith-godot`'s `params::defaults` too until CB-9** (Ruling KM, O4:
-    /// one switch-on at the end, so no world is saved on a half-built
-    /// pipeline); `false` when a save lacks it. Measured only through harness
-    /// arms until then. CB-4 adds the **tiers**: where Ruling KF's gate is shut
+    /// dissected belt. A hidden key: **`false` here (the JS parity boundary),
+    /// `true` in `cartalith-godot`'s `params::defaults` since CB-9** (Ruling KM,
+    /// O4: one switch-on at the end, so no world is saved on a half-built
+    /// pipeline; done 2026-12-21, `915e264f`, and it moves with
+    /// [`Self::belt_sheets`] and [`Self::belt_rock`], Ruling LA (ap)); `false`
+    /// when a save lacks it, so an older world regenerates as made. CB-4 adds the **tiers**: where Ruling KF's gate is shut
     /// the world draws the front tier (fold belt and front, no plateau, the
     /// summit held at `PEAK_BASE_M`) in place of the old stamps, and the sea
     /// level is solved on an exact order statistic
@@ -384,9 +385,9 @@ pub struct TectonicParams {
     /// sheets on wide bare flanks: the build specification"; owner Ruling LA (e), (o) and (p), 2026-12-20): with
     /// [`Self::belt_causal`] and [`Self::belt_folds`] on, imbricate thrust sheets on the outer half of every bare flank
     /// at least 110 km wide (`cartalith_terrain::belt::structure::SHEET_W0_KM`), as a subaerial accretionary prism where
-    /// that flank is forearc (Ruling LA (p)). Read only under both switches. A hidden key: **`false` here, and `false` in
-    /// `cartalith-godot`'s `params::defaults` too until the owner says**; `false` when a save lacks it. `DECISIONS.md`
-    /// §7p.
+    /// that flank is forearc (Ruling LA (p)). Read only under both switches. A hidden key: **`false` here (the JS parity boundary),
+    /// `true` in `cartalith-godot`'s `params::defaults` since CB-9** (2026-12-21, moving with [`Self::belt_causal`], Ruling LA
+    /// (ap)); `false` when a save lacks it. `DECISIONS.md` §7p.
     pub belt_sheets: bool,
     /// **CB-7, rock types** (`MOUNTAIN_BELT_REALISM_STUDY.md` section 11.11; owner Ruling LA (r), (v), (w), (y), (z),
     /// (aa), (ab), (af) and (ai), 2026-12-20): with [`Self::belt_causal`] and [`Self::belt_folds`] on, the belt's rock
@@ -394,8 +395,9 @@ pub struct TectonicParams {
     /// erodibility scaling CB-8's erosion, the folds' vergence by their detachment, forearc sheets only where the trench
     /// carries sediment, the competent member 1.3 times as thick, a schist band round each collision core, and the belt's
     /// zones, `E` and rock lookups read through one warp so no zone edge or contact runs as a ruled line. Read only under
-    /// both switches. A hidden key: **`false` here, and `false` in `cartalith-godot`'s `params::defaults` too until the
-    /// owner says**; `false` when a save lacks it. `DECISIONS.md` §7p.
+    /// both switches. A hidden key: **`false` here (the JS parity boundary), `true` in `cartalith-godot`'s
+    /// `params::defaults` since CB-9** (2026-12-21, moving with [`Self::belt_causal`], Ruling LA (ap)); `false` when a save
+    /// lacks it. `DECISIONS.md` §7p.
     pub belt_rock: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
@@ -2344,14 +2346,14 @@ impl WorldParams {
                 belt_zones: false,
                 // BR-3 and LB-3 (the fold field); on at the app boundary.
                 belt_folds: false,
-                // The causal belt pipeline (Rulings KK, KM); off at the app
-                // boundary too until CB-9.
+                // The causal belt pipeline (Rulings KK, KM); off here (the JS
+                // parity boundary), on at the app boundary since CB-9.
                 belt_causal: false,
-                // Its thrust sheets (Ruling LA (e)); off at the app boundary too
-                // until the owner says.
+                // Its thrust sheets (Ruling LA (e)); off here, on at the app
+                // boundary since CB-9 (it moves with `belt_causal`, LA (ap)).
                 belt_sheets: false,
-                // Its rock types (CB-7, Ruling LA (r)); off at the app boundary
-                // too until the owner says.
+                // Its rock types (CB-7, Ruling LA (r)); off here, on at the app
+                // boundary since CB-9 (it moves with `belt_causal`, LA (ap)).
                 belt_rock: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,

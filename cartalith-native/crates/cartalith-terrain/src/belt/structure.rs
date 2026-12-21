@@ -285,10 +285,10 @@ pub struct StructureInputs<'a> {
     pub boundary_type: &'a [u8],
     /// Steps 3-7 (`tect.belt_folds` under the causal switch). Off, stage 5 is stage 3's filled surface bit for bit.
     pub folds: bool,
-    /// Step 5b, the thrust sheets on wide bare flanks (`tect.belt_sheets`, hidden, §7p, off at both boundaries until
-    /// the owner says). Read only with [`Self::folds`] on; off, stage 5 is CB-6's bit for bit.
+    /// Step 5b, the thrust sheets on wide bare flanks (`tect.belt_sheets`, hidden, §7p, off at the JS parity boundary,
+    /// on in the app since CB-9, 2026-12-21). Read only with [`Self::folds`] on; off, stage 5 is CB-6's bit for bit.
     pub sheets: bool,
-    /// **CB-7** (`tect.belt_rock`, hidden, §7p, off at both boundaries until the owner says; study section 11.11, Ruling
+    /// **CB-7** (`tect.belt_rock`, hidden, §7p, off at the JS parity boundary, on in the app since CB-9 (2026-12-21); study section 11.11, Ruling
     /// LA (r)): the rock drives the structure. Read only with [`Self::folds`] on: the competent member 1.3 times its draw
     /// with the spacing and the cap coupled (G-R9, `foreland::MEMBER_K`), the folds' vergence by their column's detachment
     /// (G-R1), the forearc's sheets only where its trench carries sediment (G-R6), and the exports stage 6 reads (G-R2:
