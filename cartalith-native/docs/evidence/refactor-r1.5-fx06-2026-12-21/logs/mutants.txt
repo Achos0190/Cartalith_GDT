@@ -1,0 +1,5 @@
+control (0, [])
+page KILLED ['C:\\cw\\fx06\\cartalith-native\\crates\\cartalith-godot\\src\\export_raster.rs:1207: let page = opts.get("page").map(|v| v.to::<GString>().to_string()).unwrap_or_default();']
+landscape KILLED ['C:\\cw\\fx06\\cartalith-native\\crates\\cartalith-godot\\src\\export_raster.rs:1211: let landscape = opts.get("landscape").is_some_and(|v| v.to::<bool>());']
+date KILLED ['C:\\cw\\fx06\\cartalith-native\\crates\\cartalith-godot\\src\\export_raster.rs:1221: let date = opts.get("date").map(|v| v.to::<GString>().to_string()).unwrap_or_default();']
+control after (0, []) restored 1628474fe4a1
