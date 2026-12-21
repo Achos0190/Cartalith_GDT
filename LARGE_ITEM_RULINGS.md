@@ -3231,8 +3231,9 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
    lifetime, and is weathered by its own age: an old caldera, supervolcano, dome, maar, flood basalt, lava bench or
    crater goes through erosion, diffusion and drainage like the ground around it; only a feature young enough to be
    fresh (an active cone, a recent crater, by its recorded age) may stay sharp. At R0 the late stamps run after
-   erosion (`pipeline_dataflow.md`: S13 `volcano_kinds::reprofile_calderas` / `stamp_supervolcano`, S21
-   `fill_edifice_pits`, S23 `late_kinds` and the flood basalts, `dry_active_craters`, `lava_benches`); R1.5 re-orders
+   erosion (`pipeline_dataflow.md`: S21 `fill_edifice_pits`, S23 `late_kinds`, `dry_active_craters`,
+   `lava_benches`; *corrected 2026-12-21 at the code: S13's calderas and supervolcano run before erosion, the flood
+   basalt moves no cell, and the pristine look comes from age-blind weathering, `CAUSAL_ORDER_DESIGN.md` §0*); R1.5 re-orders
    them or ages them in place, with frames at several zooms as the evidence, and the stage graph test of T8 pins the
    order afterwards.
 9. **Item 8 covers every feature in the generation pipeline, not only volcanoes and craters** (owner, 2026-12-21:

@@ -1,5 +1,7 @@
 # Causal order of world generation: design
 
+> **Design reasoning, not the plan.** The plan of record is `REFACTOR_PLAN.md` (2026-12-21); it supersedes this document's step list, order, models and gates.
+
 **What this is.** A design for the order of every stage of world generation, so that each feature is formed
 before the processes that act on it and is weathered by its own age (Ruling LC items 8 and 9, owner,
 2026-12-21). It is written for the owner to confirm **process by process**: every process in section 3 ends in

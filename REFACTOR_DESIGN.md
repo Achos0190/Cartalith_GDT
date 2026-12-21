@@ -1,5 +1,7 @@
 # Refactor design (R0 similarity judgement and R1 design)
 
+> **Design reasoning, not the plan.** The plan of record is `REFACTOR_PLAN.md` (2026-12-21); it supersedes this document's step list, order, models and gates.
+
 Written 2026-12-21 by the R0/R1 architect run (`CODEBASE_REFACTOR_PROPOSAL.md` §6.2 item 3). Code was read at the
 frozen baseline worktree `C:/cw/r0` (detached at main `926d06b9`). Inputs: the R0 census in
 `cartalith-native/docs/evidence/refactor-r0-2026-12-21/` and its `baseline/README.md`.

@@ -1,5 +1,7 @@
 # Review of the R1 refactor design (independent second opinion)
 
+> **Design reasoning, not the plan.** The plan of record is `REFACTOR_PLAN.md` (2026-12-21); it supersedes this document's step list, order, models and gates.
+
 Written 2026-12-21 by the Opus second-opinion run (`CODEBASE_REFACTOR_PROPOSAL.md` §6.2 item 3). It reviews
 `REFACTOR_DESIGN.md` and `CRATE_GRAPH_TARGET.md`. Code was read in the frozen worktree `C:/cw/r0`, detached at main
 `926d06b9`; evidence was read in `cartalith-native/docs/evidence/refactor-r0-2026-12-21/`. This run changed no code

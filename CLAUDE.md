@@ -276,6 +276,9 @@ current app**; everything else is in `archive/` (one row below), and a name that
 | `TERRAIN_COMPUTE_METHODS_RESEARCH.md` | sources for cheaper terrain computations at equal fidelity, with licences and exact-vs-§7p verdicts |
 | `MOUNTAIN_BELT_REALISM_STUDY.md` | real collisional belts measured on DEMs (Zagros, Valley and Ridge, Himalaya, Alps, Andes, Rockies) against the port's belts, the causes found by ablation, and a km-based belt design (BR-1…BR-6) with bars and owner decisions (Ruling KB item 2). Evidence in `cartalith-native/docs/evidence/mountain-belt-study-2026-12-13/` |
 | `CODEBASE_REFACTOR_PROPOSAL.md` | the inventory-and-refactor plan: rules, proof gates, agent roles and ready prompts |
+| `REFACTOR_PLAN.md` | **the refactor's plan of record** (2026-12-21): phases R2-0, T8, R1.5, RR, R2-R4, every step with its gate, model and rollback; owner decisions are Ruling LC. It supersedes the step lists in the three design documents below |
+| `REFACTOR_DESIGN.md`, `REFACTOR_DESIGN_REVIEW.md`, `CRATE_GRAPH_TARGET.md` | the R1 design reasoning (Fable), its Opus review, the crate-graph target; R0's census is `cartalith-native/docs/evidence/refactor-r0-2026-12-21/` |
+| `CAUSAL_ORDER_DESIGN.md` | the generation pipeline's target causal order (Ruling LC items 8-11): every stage, why it sits where it does, the stage-graph invariants |
 | `CODEBASE_INVENTORY.md` | the refactor's R0 inventory: crate graph, modules, §7p switches read, harnesses, the shell's scripts and menus |
 | `STYLO2_PEN_PROPOSAL.md` | the OnePlus Stylo 2 pen integration (the Kotlin plugin design behind Ruling EK) |
 | `DELTA_GEOMETRY_RESEARCH.md` | river delta geometry for the river realism work |

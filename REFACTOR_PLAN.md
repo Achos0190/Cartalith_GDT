@@ -1,0 +1,948 @@
+# Codebase refactor: the plan of record (R2-0 to R4)
+
+**This is the plan of record for the codebase refactor.** It replaces the step lists in three documents:
+`REFACTOR_DESIGN.md` (§2.1, §3's model columns, §8's ranked and execution orders), `REFACTOR_DESIGN_REVIEW.md` (§6, §10)
+and `CAUSAL_ORDER_DESIGN.md` (§5). Those three documents stay as the design reasoning. Where one of them disagrees
+with this file about order, model, gate or switch policy, this file wins. Where this file disagrees with an owner
+ruling, the ruling wins; this file must then be corrected.
+
+**Status lives in `cartalith-native/docs/STATUS.md`, not here.** This file defines steps. It does not track them
+(`CLAUDE.md`, "One place holds state").
+
+**Inputs.** Ruling LC items 1 to 11 (`LARGE_ITEM_RULINGS.md`, the last ruling). The R0 evidence in
+`cartalith-native/docs/evidence/refactor-r0-2026-12-21/`, called **EV** below. `CODEBASE_REFACTOR_PROPOSAL.md` §2
+(agent rules), §5 (gates) and §6.2 (models). `CRATE_GRAPH_TARGET.md`. `MISTAKES.md`'s trigger index.
+
+**Where the code facts come from.** Every code fact below was read in the frozen R0 tree `C:/cw/r0` (main
+`926d06b9`), read-only, on 2026-12-21. Symbols are named in preference to line numbers. Where a line number is
+given, it is R0's and will drift. Counts state the command that produced them.
+
+---
+
+## 0. One-page owner summary
+
+**Phase order.**
+
+1. **R2-0, gate harnesses.** Build the checks every later step must pass. Nothing in the product changes.
+2. **T8, the identity split.** `generate_terrain_inner` and `tectonic_substrate` become named stage functions.
+   The output is proven identical to R0. `stage_graph.txt` records the order. Fable review 1 follows.
+3. **R1.5, fixes and causal order.** It runs in four blocks:
+   - A: triage the red GUI probes (FX-12).
+   - B: identity fixes, gated on R0 exactly.
+   - C: UI and session behaviour (the U+202F separator, regenerate keeps user data).
+   - D: world-moving fixes, in the review's order (wrap fixes, FU-01, FX-10, then causal order C-2 to C-8).
+4. **RR, re-record every baseline once**, on the fixed tree.
+5. **R2 families, then R3, then R4.**
+   - R2 families are structural: X1, T1, T9, T7, T2, T3 (then Fable review 2), H1, T4, T5, T6, S1, M1.
+   - R3 is optimisation.
+   - R4 is close-out, including Fable review 3.
+
+**What changes worlds, and what must stay identical.**
+
+- **Generated worlds change only in R1.5 block D.**
+  - Wrapped app worlds change at RX-07 and RX-08.
+  - Parity digests change at FX-10. The JS golden files do not change; Ruling LC item 7, FX-10 answer.
+  - Every app world changes at C-2, C-4, C-5, C-6 and C-7.
+  - Re-populate changes at C-8, which is RX-04: civilisation reads the rock column. A saved civilisation itself is kept (Ruling LC item 7, Q-3).
+- **Everything else is identity:**
+  - every R2-0, T8 and R2 step;
+  - the block-B fixes;
+  - the block-C UI steps for worlds. Their frames move only in the probes they name.
+- **JS goldens never move.** Guaranteed by `DECISIONS.md` §7p and the CAUSAL_ORDER_DESIGN invariant I-9.
+- **Saves.** A world in an old save opens unchanged, because saves store the heightmap and substrate
+  (`SAVEFILE_COMPAT.md`). Regenerating an old save gives the fixed world, under Ruling LC item 1, which cites Ruling LA (ar).
+
+**Generation time (estimate, PC only, Ruling LC item 6).**
+
+| Source | Effect |
+|---|---|
+| The causal re-order (`CAUSAL_ORDER_DESIGN.md` §1.3) | About ±2 % on a default app world. It runs three weather passes today and three in the target. |
+| R0 reference | 6 700 ms in total, of which Climate is 929 ms (EV `baseline/4_stage_timing_table.md`). |
+| FX-10's libm switch | Not measured. |
+| The Q-9 relief lane (C-4) | Not measured. |
+| C-8's lithology change | Not measured. |
+| R2 | Must not move time. |
+
+- **Limit:** the owner accepted up to 10 % for the closing refresh (Ruling LC item 7, Q-2).
+- **Stop rule:** any step whose TOTAL median goes over R0's recorded maximum of 6 754.9 ms by more than that 10 % stops and reports.
+
+**Models (`CODEBASE_REFACTOR_PROPOSAL.md` §6.2, with Ruling LC item 10's order).**
+
+| Work | Builder | Verifier |
+|---|---|---|
+| Mechanical moves and harness plumbing | Sonnet high | Sonnet high |
+| Cores: T8, T2, T3's cuts, H1, T4, the hard parts of T5, G0-b, G0-c, G0-d, G0-e2 | Opus high | Opus high |
+| The causal-order core steps C-2, C-4, C-5 and C-7, and the C-8 design read | Opus xhigh | Opus high |
+| FX-12 triage | Opus high (review §6) | — |
+| A family that fails its gate twice | Escalates to Opus xhigh | — |
+
+**Fable reviews (FABLE-ALLOWED, refactor, Fable high, never on Ultracode).**
+
+| Review | When | What it checks |
+|---|---|---|
+| FR-1 | After T8 | The stage split and graph that every causal step builds on |
+| FR-2 | After T3 | The R2 midpoint: the render crate exists, the civ driver is out |
+| FR-3 | At R4 | The whole |
+
+**Owner gates inside the plan.**
+
+- Product defects found by FX-12 (OG-1).
+- CO-1's frames before CO-2 is built (OG-2).
+- CO-4's calibration sheet before any crater constant is pinned (OG-3).
+- Each Fable review (OG-4).
+- A ruled bar that fails, a zip advisory with no patch, or the 10 % time limit (OG-5 to OG-7).
+- RX-06's measurement (OG-8).
+- A `_simplify_keep` difference (OG-9).
+- The owner's go before each phase starts (memory: refactor planning order).
+
+**Not in this plan.**
+
+- The parked rows: the CB-8 moat, lake loss under causal belts, CB-T and BR-6.
+- A Rust GUI.
+- Device timing, until the owner says (Ruling LC item 6).
+
+---
+
+## 1. Decisions this plan makes that the three documents do not
+
+**D-1. Identity before world-movers inside R1.5.**
+- The R0 numbers are pass values only until the first commit that moves a world. Those numbers are:
+  - the 90 coast digests (EV `baseline/3_coast_digest_table.md`);
+  - the CPU world digest `terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60`;
+  - the lod digest-of-digests `4a97a55f7595ebf8` (EV `baseline_gui/README.md`).
+- So every identity item (blocks A, B, C) runs first and is gated on R0 exactly.
+- From block D on, each world-mover records its own before and after:
+  - in its own evidence folder;
+  - "before" is the parent commit;
+  - every later step's gate is the newest recorded value.
+- Source: `MISTAKES.md`, "change generated output" and "write a digest that answers".
+
+**D-2. Switch policy, one test per item.**
+- Ruling LC item 1 makes every R1.5 fix default behaviour, with no switch.
+- Ruling LC item 2 allows a switch only where a realism fix would move a JS golden.
+- **A switch therefore exists only where `WorldParams::defaults` runs the changed code.** That is the parity path the JS goldens are captured on.
+- Every such switch is:
+  - off in `WorldParams::defaults`;
+  - on in `params::defaults` (the app boundary);
+  - listed in `NOT_OFFERED` (internal, Ruling IB);
+  - **not** listed in `LOADS_WHEN_ABSENT`.
+- The last point matters. Its source is `params::apply_saved_state` and the doc on `LOADS_WHEN_ABSENT`:
+  - `apply_saved_state` first writes every `LOADS_WHEN_ABSENT` row, then the save's own keys.
+  - A key in that list that the save lacks therefore loads with the row's value (off for generation rules). Its doc says *"a regenerate from the save's parameters must reproduce that world"* (the Ruling EV convention).
+  - A key **not** in the list keeps the value already in the live table (`lib.rs`'s `apply_saved_state(&mut self.params, …)`). For a hidden switch no surface can change, that value is `params::defaults`'s: on.
+  - So leaving the new switches out of the list makes an old save regenerate with the fix. That is Ruling LC item 1, citing LA (ar): *"Saved worlds regenerate with the fix"*.
+  - This is a deliberate exception to the EV convention for R1.5's fixes only, and each switch-on commit's §7p line says so.
+- Tests that each switch-on must extend:
+  - `tests/params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`;
+  - the switch dump (GT-switch).
+- `every_absent_row_is_a_parameter_and_applies_exactly` must stay unchanged; no row is added.
+- Items that need a switch under this test:
+
+| Item | Switch | Why it is reachable from `WorldParams::defaults` |
+|---|---|---|
+| C-2 | `gen.causal_tail` | The tail runs on the parity path in reference order (S19h) |
+| C-4 | None, if the change stays inside `orogen_relief_stage`'s `cb8` branch (`Some` only under `tect.belt_causal`, an app switch: the call site filters `cb8` on `p.tect.belt_causal`). A switch, named by the lane, only if it must reach `apply_orogen_relief`/`orogen_dissect` on the `cb8 = None` path, which the parity defaults run | Proven either way by GT-gold and the parity digests not moving |
+| C-5 | `volc.age_weathering` | Volcano stamps run at defaults |
+| C-6 | `crater.own_age` | Crater stamps run at defaults |
+| C-7 | `volc.young_after_ice` | Same as C-5 |
+
+- Checked at step time, with no switch if the test fails:
+  - RX-07 and RX-08: a switch only if a JS golden runs a wrapped world;
+  - CO-10's `level_land` mask: a switch only if `level_land` runs at defaults;
+  - FX-10 (owner-accepted; the golden files do not move);
+  - FU-01 (render only).
+
+**D-3. Pinned bars at a switch-on commit.**
+- These move when a switch turns on:
+  - `fh_r2_baseline`'s and `g1_baseline`'s hashes;
+  - the ruled bars that read the final field: Rulings CO (flank lakes), CU (belt hollows), CX and DJ (volcano bars, crater lakes, maar and dome counts), IH (coast, hypsometry), KQ (c) (frozen land), the CB bars, and lake counts (`CAUSAL_ORDER_DESIGN.md` §5, gate table).
+- The switch-on commit re-pins them, with `RE-BASELINED` comments and one `DECISIONS.md` §7p line.
+- **A ruled bar that fails its threshold is not re-pinned.** The lane stops and reports HIT or NOT HIT (OG-5).
+
+**D-4. Behaviour changes leave R2.**
+- Ruling LC item 1 says a structural R2 step never changes behaviour. So every class-2 difference the design left inside an R2 step is settled in R1.5 first, and the R2 move then becomes identity:
+  - FU-01 (`bil_c`) is fixed in place in R1.5. The review found that the design's version is not identity.
+  - The thousands separator (Q-4, U+202F) becomes FX-13 in R1.5.
+  - FU-02's sRGB threshold, FU-03's `plates_for_km`, FU-04's `overlay_adjust` and `_simplify_keep` get their equality proofs in R1.5 (FX-15). Any difference found is settled there by Ruling LC item 7's Q-7 answer.
+
+**D-5. Fable review 1 moves from after X1 to after T8.**
+- §6.2 places FR-1 "after the first R2 family". Ruling LC item 10 made T8 the first structural family.
+- The causal-order steps all build on T8, so T8 is the review that pays.
+- This is open question NQ-3, in case the owner wants it kept at X1.
+
+**D-6. Verifier of C-2.**
+- `CAUSAL_ORDER_DESIGN.md` §5 names Sonnet high. C-2 is a core step, so its verifier is Opus high (§6.2; the brief).
+
+**D-7. `gen_watch` stays in the cdylib.**
+- On a device the logcat tag is the module path of the `log!` call site. The owner greps `cartalith_godot` (`gen_watch::begin`/`mark` log through `log::info!(target: TARGET, …)` in `gen_watch.rs`).
+- So no `log!` call leaves `cartalith_godot::gen_watch`.
+- Moved code that marks progress takes a hook instead (T2-b).
+
+**D-8. One commit per verified step.**
+- Explicit paths only.
+- Rollback is `git revert <sha>` of that commit. A switch-on rolls back by reverting its one-line commit.
+- No `stash`, `reset --hard` or force push. These are refused by `.claude/hooks/guard.py`.
+
+---
+
+## 2. Gates: the exact commands
+
+All commands run from `cartalith-native/` on the PC. `<run>` is the step's evidence folder under
+`cartalith-native/docs/evidence/refactor-<step>-<date>/`. A gate passes when its output equals the reference
+named. Until RR, the reference is R0 (EV) or the newest block-D record under D-1. From RR on, it is the RR record.
+
+| Id | Gate | Command | Pass |
+|---|---|---|---|
+| GT-par | workspace tests | `python -I tools/par_test.py --out <run>/par_logs`, and `cargo test --workspace --no-fail-fast -- --list > <run>/names.txt` | R0: `passed 7608 failed 0 ignored 232 binaries 81` (EV `baseline/README.md` §1). Names are diffed by test name against `baseline/1b_test_names_by_binary.tsv`, not by total. In R2 a name may change binary, never disappear. New tests only add. |
+| GT-gold | JS goldens | inside GT-par; `baseline/2_golden_tests.tsv` lists the 619 | 618 pass and 1 ignored, at every commit of every phase |
+| GT-coast | 90 coast digests | `COAST_ARMS="b1;c9;w1;k1;f1;c0" COAST_WORLDS="region800,region3200,world40k" cargo test --release -p cartalith-godot --test coast_detail -- --ignored --nocapture --test-threads 1` | equal to `baseline/3_coast_digest_table.md`. `-p` follows the test when T1 moves it |
+| GT-bench | stage bench digest and timing | `SNAP_REPS=5 cargo test --release -p cartalith-godot --lib device_stage_bench -- --ignored --nocapture --test-threads 1`; GPU arm with `SNAP_GPU=1 SNAP_REPS=2` | CPU `terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60`; GPU `terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852` (this PC only). Timing: median [min..max] reported against `baseline/4_stage_timing_table.md`. `-p` becomes `cartalith-app` at T5-f (§4.1: the GPU arm cannot sit in civ while gpu dev-depends on civ) |
+| GT-base | M0 and G1 hashes | `cargo test -p cartalith-godot --lib fh_r2_baseline -j 2 -- --ignored --nocapture`; `cargo test -p cartalith-godot --lib g1_baseline -j 2 -- --ignored --nocapture --test-threads 1` | 7 and 5 pass. The printed `G1`, `EA row`, `G1CMP` and `IA` lines are diffed against `baseline/5_g1_baseline.log` |
+| GT-switch | switch dump | `cargo test -p cartalith-godot --test switch_dump -- --ignored --nocapture --test-threads 1` (lands at G0-a) | the four sha256 in `baseline/6_dump_sha256.txt` (app `99490df0…`, engine `5ec467e2…`, not-offered `6e52791f…`, table `99df3498…`); in block D, only the step's own new key differs |
+| GT-world | per-field world digest | `cargo test --release -p cartalith-godot --test world_digest -- --ignored --nocapture --test-threads 1` (G0-b; `-p cartalith-app` from T5-f) | one digest per field of the world and of `CivData`, by four routes (fresh generate, keep path, project-open, post-generation ops), equal to G0-k's record |
+| GT-trace | stage trace | `cargo test -p cartalith-engine --features stage-trace --test stage_graph` (T8-c; `generate_terrain_inner` and `tectonic_substrate` are both in `cartalith-engine/src/lib.rs`) | stage list, reads and writes equal to `stage_graph.txt`. Under switches off, the list equals R0's (I-9) |
+| GT-save | save re-save | `cargo test -p cartalith-godot --test resave_gate -- --nocapture` (G0-d; `-p cartalith-app` from T4) | every member of every fixture re-saves with equal decompressed bytes and an equal compression method; compressed bytes are also equal while no codec crate changed. The params member may differ by exactly the step's own new switch key, as GT-switch does (`save_state` writes every `PARAMS` row) |
+| GT-func | `#[func]` return shapes | `python -I tools/run_probe.py func_shape desktop` (G0-e2's probe `_func_shape_probe.gd`, scratch APPDATA, the R0 runner moved to `tools/` at G0-f1) | equal to G0-k's record (Q-6's 14 deletions remove exactly 14 lines) |
+| GT-has | `_has`/`#[func]` join | `sh tools/has_func_join.sh` (G0-e1): `grep -rhoE '_has\("[a-z_0-9]+"\)' godot-project --include=*.gd`, against the `fn` names within 3 lines after each `#[func` in `crates/cartalith-godot/src` plus every `rename = x`, by `comm -23` (EV `has_guard_join.md`) | the 12 known `_host_has` false positives and nothing else |
+| GT-lod | lod tile digest | `TILE_REPS=7 TILE_DIGESTS=<run>/lod.txt cargo test --release -p cartalith-godot --lib lod_tile_bench -- --ignored --nocapture --test-threads 1`, three processes | digest-of-digests `4a97a55f7595ebf8` in all three (EV `baseline_gui/README.md`). `-p` becomes `cartalith-render` at T3-c |
+| GT-export | export digests | `cargo test --release -p cartalith-godot --lib export_digest -- --ignored --nocapture --test-threads 1` (G0-g; `-p cartalith-render` from T3-d) | PNG, TIFF, JPEG, PDF and the tile manifest, equal to G0-k's record |
+| GT-info | info-tile digest | `cargo test --release -p cartalith-godot --lib info_tile_digest -- --ignored --nocapture --test-threads 1` (G0-h; `-p cartalith-render` from T3-b) | equal to G0-k's record |
+| GT-frame | GUI frame gate (review §5a) | `python -I tools/frame_gate.py --ref <ref> --run <run>` (built at G0-f1) over `run_probe.py <probe> <form>` runs (EV `baseline_gui/run_probe.py`, lock `C:/cw/.win_lock`, scratch APPDATA) | (1) **byte**: `viewerframe`'s five frames and `declutter`'s `*_export_*` frames hash for hash, plus GT-lod and GT-export. (2) **masked**: shell frames with the mask from G0-f2, zero tolerance outside it. (3) **excluded**: `x4` frames, `townpins` phone, `newproj`; their numeric check lines gate. (4) **check lines** per probe and form: the set of `FAIL` lines equals the reference, no `OK` line disappears, measured numbers normalised. `newworld_sync` gates nothing until FX-12a fixes its hang |
+| GT-lint | clippy | `cargo clippy --workspace --all-targets --keep-going -- --cap-lints warn`, de-duplicated as EV `baseline/README.md` §7 | no new unique diagnostic against `7_clippy_capped.json` (991). After FX-01, `cargo clippy --workspace --all-targets` completes as configured |
+| GT-deny | advisories | `cargo deny check` | R0: 16 advisories and 4 yanked (`7_cargo_deny_summary.txt`). After FX-09e: `advisories ok`. Never worse afterwards |
+| GT-layer | layering test | `cargo test -p cartalith-engine --test layering` (G0-j) | the rules marked active pass; the Godot-free lines still inside `cartalith-godot` never rise |
+| GT-time | world40k timing | `SNAP_WORLD=world40k SNAP_REPS=5 cargo test --release -p cartalith-godot --lib device_stage_bench -- --ignored --nocapture --test-threads 1` (G0-i adds the arm) | median [min..max] against G0-k's record |
+
+**Required in every step's gate set:** GT-par, GT-gold, GT-coast, GT-bench (digest), GT-switch, GT-world, GT-save
+and GT-lint. Each step adds the gates its files reach, named in its row. GT-frame runs for any step that touches
+`cartalith-godot`, the shell, or render output. `cargo test` cannot see a broken shell (`MISTAKES.md`).
+
+---
+
+## 3. Step list
+
+Column key:
+- **Moves**: what the step may change. `nothing` means every gate equals its reference.
+- **Model**: builder / verifier.
+- **Rollback**: `revert` means `git revert` of the step's commit or commits.
+
+### 3.1 R2-0: gate harnesses (13 steps)
+
+None of these changes the product. Every R2-0 step: moves nothing; rollback is revert.
+
+| Id | What | Files / symbols | Model | Gate |
+|---|---|---|---|---|
+| G0-a | Land the switch dump as a test | `cartalith-godot/tests/switch_dump.rs` from EV `baseline/switch_dump_test.rs.txt` | Sonnet high / Sonnet high | GT-switch reproduces the four R0 sha256 |
+| G0-b | Per-field world digest by four routes | **Fresh generate.** **Keep path:** `KeptCiv`, `compute_civilisation` with kept settlements. **Project-open:** `project_bridge`, `civ_from_project`. **Post-generation ops:** `erode_op`, `recompute_stale`, a sculpt stamp, live sea level. One digest per `WorldParams`-derived field and per `CivData` field (§4.2 lists them) | Opus high / Opus high | stable over two runs. A mutant that flips one cell of one field changes exactly that field's digest |
+| G0-c | `stage-trace` feature | `cartalith-terrain` and `cartalith-engine` Cargo features. No `Cargo.toml` may enable it by default; G0-j checks this | Opus high / Opus high | off: the required set equals R0. On: prints the stage list and every digest still equals R0 |
+| G0-d | Save re-save, per member | Fixtures: one populated project (frozen towns, icons, labels, journeys, pins, POIs, vault links and timelines, colour paint, sculpt, forced lakes); one old archive committed as bytes (pre-substrate); one flat legacy archive. Per-member table of method (Stored, Deflated, Zstd: `cartalith-io/src/project.rs` writer) | Opus high / Opus high | a mutant that drops one member, or changes one method, turns it red. An empty fixture proves nothing (`MISTAKES.md`) |
+| G0-e1 | `_has`/`#[func]` join as a script | `tools/has_func_join.sh` from EV `has_guard_join.md` | Sonnet high / Sonnet high | 12 known false positives |
+| G0-e2 | `#[func]` return-shape dump | a GDScript probe under scratch APPDATA (`#[func]`s return Godot types and need the engine running). It calls only the side-effect-free `#[func]`s: getters and readouts, no save, export, LLM, file or undo call; the list is chosen by reading each body, and the excluded names are listed. Each is called with no world and with the G0-d world, printing the return's type and keys (design §2.2) | Opus high / Opus high | stable over two runs; the exclusion list committed |
+| G0-f1 | Frame gate comparator | `tools/frame_gate.py`: byte, masked and check-line modes, from review §5a items 1 to 4; EV `baseline_gui/run_probe.py` copied to `tools/run_probe.py` | Sonnet high / Sonnet high | on R0's `_a`/`_b` runs: passes. A one-pixel change outside the mask fails it |
+| G0-f2 | Masks from two R0 runs | each probe and form run twice on the R0 tree. Mask = the pixels that differ | Sonnet high / Sonnet high | mask files committed, one per probe and form |
+| G0-g | Export digests | PNG, TIFF, JPEG, PDF and the tile manifest from the G0-d world at a fixed size (`export_raster`, `export_session`, `print_sheet`) | Sonnet high / Sonnet high | stable over two runs |
+| G0-h | Info-tile digest | `info_tile`'s tiles for the G0-d world at x1, x4, x16 | Sonnet high / Sonnet high | stable over two runs |
+| G0-i | Timing at world40k | `device_stage_bench` arm on a `world40k` world | Sonnet high / Sonnet high | median [min..max] over 5 reps recorded |
+| G0-j | Layering test | parses every `Cargo.toml` (real TOML) against `CRATE_GRAPH_TARGET.md`'s target table; rules 7 and 8 pending; `#[path]` includes matched in all three forms (`../src/`, `../../src/` and cross-crate `../../../cartalith-godot/src/`), with 26 listed today (§4.4); `stage-trace` default-off; a ratchet on the Godot-free lines still inside `cartalith-godot` (today: every non-"godot" row of §4.1, plus the Godot-free parts of `lib.rs`), which may only fall | Sonnet high / Sonnet high | passes on R0. A mutant edge fails it |
+| G0-k | Record every "before" | runs G0-a to G0-j on R0 into `refactor-r0-2026-12-21/baseline_r2-0/` | Sonnet high / Sonnet high | — |
+
+### 3.2 T8: identity split (4 steps)
+
+| Id | What | Files / symbols | Model | Gate | Moves | Rollback |
+|---|---|---|---|---|---|---|
+| T8-a | `generate_terrain_inner` (1 440 lines) into named stage functions over a `GenState` | `cartalith-engine` (`generate_terrain_inner`), stage names from `pipeline_dataflow.md` S1 to S27 | Opus high / Opus high (xhigh after two fails) | required set + GT-trace (per-stage digest equal to R0's trace) + GT-lod + GT-frame byte part | nothing | revert |
+| T8-b | `tectonic_substrate` the same way | `cartalith-engine` (`tectonic_substrate`) | Opus high / Opus high | as T8-a | nothing | revert |
+| T8-c | `stage_graph.txt`, the stage-graph test, the stale-edge allow-list (`CAUSAL_ORDER_DESIGN.md` §4.5) and the map from the coarse graph | `cartalith-engine/tests/stage_graph.rs` | Opus high / Opus high | GT-trace; a mutant that swaps two stages fails it | nothing | revert |
+| FR-1 | **Fable review 1** of T8-a to T8-c (FABLE-ALLOWED) | — | Fable high | report to the owner (OG-4) | — | — |
+
+### 3.3 R1.5: fixes and causal order (42 steps, 2 owner gates)
+
+**Block A: FX-12 triage first, in the review's order (§5a).**
+
+Each red is sorted by reading the code path, never by editing an expectation until it passes:
+- **Stale probe:** the expectation is recomputed from product inputs, and a mutant must turn it red again.
+- **Harness defect:** fixed in the probe.
+- **Product defect:** goes to an R1.5 row with the owner's knowledge (OG-1).
+
+| Id | Probe | Model | Gate | Moves |
+|---|---|---|---|---|
+| FX-12a | `newworld_sync` hang at `plates=23` (desktop, tablet) | Opus high / Opus high | the probe completes; its check lines become a gate | nothing in the product |
+| FX-12b | `factionhub` FH9: "could not open `_factionhub_probe_noterr.zip` -- the engine refused the save" | Opus high / Opus high | G0-d fixture of the same shape opens | nothing, or OG-1 |
+| FX-12c | `exportdialog` (likely stale against `margin_px`) | Opus high / Opus high | the expectation computed from `margin_px` | nothing |
+| FX-12d | `civilcensus` phone (34 fails, CIVIL sheet never opens via MORE) | Opus high / Opus high | classified; product defect to OG-1 | nothing, or OG-1 |
+| FX-12e | `fgui2_walk` overflow (`Stylus tester`, `GENERATION RULES`) | Opus high / Opus high | classified | nothing, or OG-1 |
+| FX-12f | `vault`, `lmglyph`, `ctxphone`, `townpins` phone | Opus high / Opus high | classified | nothing, or OG-1 |
+
+Each block-A step rolls back by revert.
+
+**Block B: identity fixes, gated on R0 exactly.**
+
+Every block-B step moves nothing and rolls back by revert.
+
+| Id | What | Files / symbols | Model | Gate |
+|---|---|---|---|---|
+| FX-01 | Clippy as configured completes: `while minor_seats` to `if minor_seats { loop {…} }`; six test literals | `cartalith_civ::city_states::spheres`; tests in erosion, llm, urban | Sonnet high / Sonnet high | required set + GT-lint as configured |
+| FX-04 | One exclude list on both presets: `_*`, `tools/*`, and the Android editor-addon entries (`addons/fennara/bin/*`, `addons/fennara/dist/*`, `addons/fennara/ai/*` and the rest of the Android list) | `godot-project/export_presets.cfg` `exclude_filter` (Windows is `""` at R0) | Sonnet high / Sonnet high | both `exclude_filter` lines equal. A Windows export's file list has no `_*`, `tools/` or `addons/fennara/` entry (Ruling LC items 5, 10) |
+| FX-05 | Drop the second `consolidate()` if `ways0 == ways` on the 20 baseline worlds; reuse `ways0` | `compute_civilisation` stage 7 | Opus high / Opus high | equality test first; GT-bench civ digest unchanged. If not equal: Q-7, no change |
+| FX-06 | The 16 reachable `unwrap`/`expect` in `#[func]` bodies become a logged error and the documented empty return | `cartalith-godot` | Sonnet high / Opus high | required set + GT-func; one test per site with the panicking input |
+| FX-07 | Stale example digest `632b22edf25908e1` replaced with a pointer to the RR record | `CODEBASE_REFACTOR_PROPOSAL.md` §5 | Sonnet high / Sonnet high | document only |
+| FX-09a | zip: 8 advisories (§4.6) | four crates' `Cargo.toml` | Opus high / Opus high | GT-save (decompressed bytes and methods; the R0 old-archive bytes fixture opens); GT-deny without zip entries |
+| FX-09b | serde_json to >=1.0.157 | `Cargo.lock` (`cargo update -p serde_json`) | Sonnet high / Sonnet high | GT-save byte-equal (io uses `float_roundtrip`); GT-par |
+| FX-09c | zstd ^0.13.4, zstd-safe ^7.4.0, zstd-sys >=2.1.2 | `Cargo.lock` | Sonnet high / Opus high | GT-save **decompressed** equality and method; compressed Zstd bytes may differ (§4.6) |
+| FX-09d | serde, serde_core, serde_derive off the yanked 1.0.229 | `Cargo.lock` (`cargo update -p serde`) | Sonnet high / Sonnet high | GT-save, GT-par |
+| FX-09e | pin-project-lite (yanked 0.2.17) and ctutils to >=0.4.4 | `Cargo.lock` | Sonnet high / Sonnet high | GT-deny `advisories ok` |
+| FX-15a | FU-03: `plates_for_km` GDScript against a Rust candidate, exhaustively over every width the dialog offers | `new_world_dialog.gd::plates_for_km` | Opus high / Opus high | equality recorded. If they differ, the Rust candidate is changed to the GDScript result (Q-7), so T6 stays identity |
+| FX-15b | FU-04: `overlay_adjust.gd` against the Rust adjustment code, pixel by pixel on fixed inputs, every kind | `overlay_adjust.gd`, `adjust.rs` | Opus high / Opus high | equality recorded. If different, Rust wins (Q-7) and the switch to Rust happens in block C (FX-15b') |
+| FX-15c | FU-02: `markdown_highlighter.gd` 0.03928 against 0.04045, over float inputs (review §2: `Color` channels are floats) | the shell | Sonnet high / Sonnet high | equality recorded; if different, the fix goes to block C |
+| FX-15d | `colour_paint_tool::_simplify_keep` against a Rust candidate on recorded strokes | the shell, `cartalith-spatial` | Opus high / Opus high | equality recorded; a difference is OG-9 (it would change saved marks, design §8 T6 row) |
+| C-1 | `resistance` ahead of `orogen_relief` (CO-9) | T8's stage functions | Sonnet high / Opus high | required set + GT-trace (graph updated); every digest unchanged |
+| RX-05 | Stream-power uplift patterned on the belt envelope under `tect.belt_causal`; dormant (uplift strength 0 in both defaults) | stream-power uplift source (`stress.stress_field` today) | Opus high / Opus high | required set; a test with uplift strength above 0 shows the new pattern. Ruling BY stands: GF-12 stays dropped (Ruling LC item 10) |
+
+**Block C: UI and session behaviour.**
+
+In block C, worlds stay identical; frames move only where named. Every block-C step rolls back by revert.
+
+| Id | What | Files / symbols | Model | Gate | Moves |
+|---|---|---|---|---|---|
+| FX-03 | Population sorts get the row index (or `tid`) as last key | shell sites in EV `similarity_shell.md` F10 | Sonnet high / Sonnet high | GT-frame check lines; frames only where ties exist | the order of rows with equal population |
+| FX-13 | One thousands separator, U+202F, one helper | the nine implementations (EV `similarity_shell.md` F11) | Sonnet high / Sonnet high | GT-frame: text in named probes | number text in the UI |
+| FX-15b' / FX-15c' | Only if FX-15b or FX-15c found a difference | as found | Opus high / Opus high | GT-frame | the named pixels |
+| FX-08a | Engine side of "regenerate keeps all user-made data" (§4.5) | `release_world`, `absorb`, a new keep set | Opus high / Opus high | GT-world on fresh generate unchanged. New test: regenerate of the G0-d world keeps every listed item. A mutant that drops one fails | nothing generated; what a regenerate keeps |
+| FX-08b | Shell side: intent and wording | `world_workspace.gd::_regenerate_live`, `_authored_inventory`, `_confirm_discard`, `new_world_dialog.gd::generate_checked(new_world)`; `SAVEFILE_COMPAT.md` (§4.5 prose list) | Opus high / Opus high | GT-frame; a probe regenerates a populated world and checks the marks | the discard prompt |
+| FX-12p | Each product defect the owner approved at OG-1, one row each | as found | Opus high / Opus high | GT-frame | that defect's UI |
+
+**Block D: world-movers, in the review's order (§8).**
+
+Each world-mover:
+- carries §5's evidence;
+- has two commits where D-2 gives it a switch: switch added off (identity), then switch on;
+- records its own before and after (D-1).
+
+Every block-D step rolls back by revert, except where noted.
+
+| Id | What | Files / symbols | Model | Gate | Moves |
+|---|---|---|---|---|---|
+| RX-07 | `chamfer_dist` gains wrap on wrapped worlds | `cartalith_terrain::infer::chamfer_dist` and its callers (`climate::tides`, three sites in `cartalith-civ/src/lib.rs`, `urban_adapter`) | Opus high / Opus high | required set; seam test | wrapped app worlds |
+| RX-08 | Travel-cost slope wraps under `world` | `build_travel_cost` | Opus high / Opus high | as RX-07 | roads on wrapped worlds |
+| FU-01 | `bil_c` clamp: `x0` never equals `ww` for a tiny negative `fx` (review §2: not identity as designed; fix in place) | `sample_bridge::bil_c` | Sonnet high / Opus high | test at `fx = -1e-20` on the last row; GT-lod, GT-info | render samples at the wrap seam only |
+| FX-10a | Classify the ~14 libm sites (`JS_SEMANTICS_AUDIT.md` §4.1): parity-bound or not | read only | Opus high / Opus high | the list | nothing |
+| FX-10b | `js_hypot`/`js_exp` on the parity-bound sites, one commit per crate | per FX-10a | Sonnet high / Opus high | GT-gold: no golden file moves, none newly fails. Parity and app digests re-recorded | parity and app digests (Ruling LC item 7, FX-10) |
+| C-2 | **The tail** behind `gen.causal_tail`: stages 17 to 26 (`CAUSAL_ORDER_DESIGN.md` §4.2). Carries CO-6, CO-7, CO-8, Q-1 (carve last), Q-2 (closing refresh on every app world, review c3), RX-01 (without `flood_basalt_row`), RX-03 | T8 stages; `refresh_climate`, `fill_edifice_pits`, `breach_belt_pits`, coast hold, `river_carve`, glacial pass | **Opus xhigh** / Opus high | I-1 to I-5, I-9, I-10 as tests; §5 evidence; check at step time that I-8 holds where stage 26 moves the flood-basalt row | every app world |
+| C-3 | RX-02 / Q-8 as a measurement: river cells the coast hold lifts, before and after C-2 | measure only | Sonnet high / Sonnet high | the count, and the DEM coast metrics not worse; no exemption code if the count is 0 | nothing |
+| C-4 | Q-9: relief and dissection outside the drawn belts read `resistance_field` (Ruling LC item 7, Q-9) | `orogen_relief_stage` | **Opus xhigh** / Opus high | own bars; **flag** overlaps with the CB-8 moat, lake loss and BR-6 (parked) | every app world with relief outside the belts |
+| C-5 | Volcano ageing (CO-1, CO-3, CO-5) behind `volc.age_weathering`, including the deep-zoom furrows | `Edifice::new`, `Edifice::add_at`, `stamp_one_volcano`, `reprofile_calderas`, `stamp_supervolcano`, `late_kinds`, `edifice_furrows`, `render::add_tile_furrows` | **Opus xhigh** / Opus high | I-7, I-8; frames at x1, x4, x16, x64 | every app world with volcanoes |
+| **OG-2** | **Owner sees CO-1's frames** (Ruling LC item 11) | — | — | owner says go or decline for C-7 | — |
+| C-6a | Crater calibration sheet: own age and setting against dated real craters, with sources | read and compute only | Opus high / Opus high | sheet to the owner | nothing |
+| **OG-3** | **Owner reads the calibration sheet** before any constant is pinned (Ruling LC item 11) | — | — | owner approves constants | — |
+| C-6b | Craters by own age and setting (CO-4) behind `crater.own_age`; CO-10 levelling spares craters | `stamp_craters`, `crater_degradation_tau`, `level_land` protect mask | Opus high / Opus high | §5 evidence; D-2 test for `level_land` | every app world with craters |
+| C-7 | Young volcanoes after the ice (CO-2) behind `volc.young_after_ice`, **only if OG-2 approved**, last and alone | stage 6 split | **Opus xhigh** / Opus high | I-6; §3.3's five duties (`CAUSAL_ORDER_DESIGN.md`) | every app world with young volcanoes |
+| C-8 | RX-04: civilisation reads the rock column (`geology`) instead of `build_lithology`; a stored civilisation is kept, only re-populate changes (Q-3) | `compute_civilisation`, `cartalith_civ::build_lithology` | **Opus xhigh** read, then Opus high / Opus high | GT-bench civ; settlement and resource maps before and after; old-save open shows the stored civ | `civ=` on every app world |
+| RX-06 | `sea0` / `sea_for_scale` estimates measured on World-Structure worlds only (at defaults `world_structure.enabled` is false; the difference is zero, review c1, c2) | measure only | Sonnet high / Sonnet high | numbers to the owner (OG-8) | nothing |
+
+Block-D rollback notes:
+- **C-2, C-4, C-5, C-6b, C-7:** revert the switch-on commit.
+- **C-8:** revert. If C-8 needs a switch under D-2, revert its switch-on commit instead.
+
+### 3.4 RR: re-record every baseline, once (3 steps)
+
+| Id | What | Model | Gate |
+|---|---|---|---|
+| RR-1 | Engine records: GT-par names, GT-coast, GT-bench CPU and GPU, GT-base, GT-switch, GT-world, GT-save, GT-func, GT-has, GT-export, GT-info, GT-lod (three processes), GT-time, GT-lint (as configured and capped), GT-deny, into `refactor-rr-<date>/` | Sonnet high / Sonnet high | each recorded twice and stable |
+| RR-2 | GUI records: every probe, three forms, two runs each; new masks; new check-line sets | Sonnet high / Sonnet high | two runs agree under GT-frame |
+| RR-3 | The baseline README for RR, and FX-07's pointer filled in | Sonnet high / Sonnet high | document |
+
+All three move nothing and roll back by revert.
+
+### 3.5 R2: structural families (27 steps)
+
+Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothing and rolls back by revert.
+
+| Id | What | Files / symbols | Model | Extra gates |
+|---|---|---|---|---|
+| X1 | Exact duplicates. Also FU-06 dead code and the 14 unreferenced `#[func]`s of Q-6, after a dynamic-reference search (`call`, `callv`, `has_method`, string-built names). FU-01 is **not** here (done in R1.5) | design §4 X1 list | Sonnet high / Sonnet high | GT-func differs by exactly the 14 deleted names; GT-has |
+| T1 | `params` to `cartalith_engine::params`. The ten `params.rs` `#[path]` includes (§4.4) are rewritten in the same commit, including the two in `cartalith-civ/tests` | `params.rs` | Sonnet high / Sonnet high | GT-layer; the test names of every moved test |
+| T9 | Break the gpu dev-dependency cycle; turn on layering rules | `cartalith-gpu`, `cartalith-engine`, `cartalith-civ` `Cargo.toml` | Sonnet high / Sonnet high | GT-layer active rules |
+| T7 | Civ `lib.rs` split, one module per commit | `cartalith-civ/src/lib.rs` | Sonnet high / Sonnet high | GT-bench civ; GT-base |
+| T2-a | Water wrapper: `sea_live_bridge::water_bodies_at` with `water_bodies_floored_balanced` to `cartalith_civ::water` | §4.2 | Sonnet high / Opus high | GT-world |
+| T2-b | `gen_watch` hook (D-7, §4.2) | `compute_civilisation`'s 14 marks | Opus high / Opus high | a desktop test with a capturing `log` logger: `record.module_path() == Some("cartalith_godot::gen_watch")`, target `cartalith-gen`, the 14 marks in order |
+| T2-c | `CivData`: widen visibility in place (identity commit), then move it with its three impl blocks, `KeptCiv`, `SettlementExplanation` and `civ_roster_bridge` | §4.2 | Opus high / Opus high | GT-world (`CivData` fields by four routes) |
+| T2-d | The civ driver and its Godot-free helpers, and the Godot-free part of `civ_military_bridge` | §4.1 `lib.rs` sub-table | Opus high / Opus high | GT-bench civ; GT-base |
+| T2-e | Civ harnesses: `fh_r2_baseline`, `g1_baseline`, `wall_gap_census`, `river_leg_current_census`, `town_measures` (`device_stage_bench` waits for T5-f) | §4.1 | Sonnet high / Sonnet high | each harness's own printed digests, with its `-p` changed |
+| T3-0 | Seam cuts in place: `river_stroke`'s geometry, `export_raster`'s band export and `with_export_rivers`, `bake_bridge::human_bytes` | §4.3 | Opus high / Opus high | GT-export, GT-lod, GT-frame byte part |
+| T3-a | New crate `cartalith-render`: `render`, `pack` (one commit, they name each other), `colour_import`, `adjust`, `print_gamut`, `print_sheet`, `volcano_look`, `export_stream`, `export_options` (pure half) | §4.3 | Sonnet high / Opus high | GT-frame byte part, GT-export, GT-layer |
+| T3-b | River family, sampling and shading: `river_delta`, `river_field`, `river_meander`, `river_realism`, `river_straight`, `river_stroke`'s pure half, `valley_shade`, `sample_bridge`, `info_tile`, `town_water`'s point test, `way_render_polyline`, `river_render_polyline` | §4.3 | Opus high / Opus high | GT-info, GT-lod, GT-frame byte part |
+| T3-c | `lod_bridge`, `lod_worker`, `lod_tile_bench` | §4.3 | Opus high / Opus high | GT-lod in three processes |
+| T3-d | `export_session` and the band export | §4.3 | Opus high / Opus high | GT-export |
+| T3-e | Render harnesses (`peak_refit_harness`, `town_river_census`); layering rule 7 on | §4.1 | Sonnet high / Sonnet high | each harness's digests; GT-layer |
+| FR-2 | **Fable review 2** (R2 midpoint, FABLE-ALLOWED) | — | Fable high | report (OG-4) |
+| H1 | `JsMinHeap` and the road step cost, one copy. Urban `astar` is not a restater (review); a debug NaN assert in civ and urban | design §5 H1 | Opus high / Opus high | GT-bench civ; GT-base |
+| T4 | Save documents to `cartalith_app::project`: `project_bridge`'s `*Doc` structs, `civ_from_project`, `geology_save`, `substrate`, `legacy_import`, `world_art`, `region_export_zip`; FU-05: one slot list | §4.1 | Opus high / Opus high | GT-save, GT-world project-open route |
+| T5-a | New crate `cartalith-app`: `WorldSession` skeleton (single-threaded, `RefCell` inside, design §9.1) and platform helpers (`volume_free_bytes`, `process_resident_bytes_impl`, `preview_world_params`, `preview_checked`) | §4.1 | Opus high / Opus high | GT-layer |
+| T5-b | Civ tools, landmarks, GeoJSON apply, timeline, name styles (state only) | §4.1 | Sonnet high / Opus high | GT-world post-op route; GT-frame |
+| T5-c | Editors: icons, labels and label style, paint, sculpt, infra, measure, undo (`undo_one_with`/`redo_one_with`), selection, `annotation_undo` with `TownTable` | §4.1 | Sonnet high / Opus high | GT-frame; GT-save |
+| T5-d | Journeys, travel library, bake, the Godot-free core of `bank_site`, the urban session code, the `town_water` cache accessor | §4.1 | Opus high / Opus high | GT-frame; GT-bench civ |
+| T5-e | Assets (`asset_bridge` with `asset_store`), `knowledge_service`, `param_catalogue`, `world_summary`, `llm_keystore` (to `cartalith-llm`) | §4.1 | Sonnet high / Opus high | GT-save (asset file names); GT-func |
+| T5-f | App harnesses and tests (§4.1 rows marked "app (tests)") | §4.1 | Sonnet high / Sonnet high | their own digests |
+| T6 | Shell orchestration behind the engine API (auto-populate, project document set); FU-03 and FU-04 moves, now identity by FX-15 | the shell, `cartalith-app` | Opus high / Opus high | GT-frame; GT-func |
+| S1 | Shell duplicates (FU-02 and FU-06 shell parts); the separator is already one helper (FX-13) | the shell | Sonnet high / Sonnet high | GT-frame |
+| M1 | FNV merge (§4.7) and the World Structure formulas (design §4.4) | §4.7 | Sonnet high / Opus high | one fixed-input test per persisted or generation-feeding site, at today's value; `golden_parity_world_structure` |
+
+### 3.6 R3: optimisation (3 steps)
+
+| Id | What | Model | Gate | Moves |
+|---|---|---|---|---|
+| R3-1 | The serial floor (Ruling FL item 3), now addressable per stage after T8 | Opus high / Opus high | GT-world identity; GT-bench, GT-time faster or equal | time only |
+| R3-2 | `lod_worker` | Opus high / Opus high | GT-lod; frame byte part | time only |
+| R3-3 | Data-layout review: a report, and steps only after the owner's go | Opus high | — | nothing |
+
+- `Router::route` is the parked CB-T row (Ruling LC item 2), so it is not an R3 step.
+- Every R3 step rolls back by revert.
+
+### 3.7 R4: close-out (3 steps)
+
+| Id | What | Model | Gate |
+|---|---|---|---|
+| R4-1 | Documents: `ARCHITECTURE.md`, `README.md`, `CRATE_GRAPH_TARGET.md` (§3 superseded by this plan's §4.1), `CODEBASE_INVENTORY.md` cut, `STATUS.md` | Sonnet high / Sonnet high | prose matches code (each claim names a symbol) |
+| R4-2 | `[workspace.lints]`: panic denial in production (`RUSTGIS_STUDY.md` §8), clippy as configured clean | Sonnet high / Opus high | GT-lint as configured exit 0 |
+| R4-3 | **Fable review 3** (FABLE-ALLOWED) | Fable high | report (OG-4) |
+
+**Step counts per phase:**
+- R2-0: 13 steps.
+- T8: 4 steps (FR-1 included).
+- R1.5: 42 steps and 2 owner-gate rows:
+  - block A: 6;
+  - block B: 16;
+  - block C: 6;
+  - block D: 14 (OG-2 and OG-3 counted separately).
+- RR: 3 steps.
+- R2: 27 steps (FR-2 included).
+- R3: 3 steps.
+- R4: 3 steps (FR-3 included).
+
+---
+
+## 4. The review's open gaps, closed at the code
+
+### 4.1 Where every `cartalith-godot` source file goes
+
+`cartalith-godot/src` holds 126 `.rs` files. Of those, 112 are top-level and 14 sit in the subdirectories
+`city_state_bridge/`, `icon_bridge/`, `label_bridge/`, `landmark_bridge/` and `town_layout_bridge/`. The count comes from
+`find crates/cartalith-godot/src -name '*.rs' | wc -l` in `C:/cw/r0/cartalith-native`.
+
+**How the "Godot" column was produced.** It counts non-comment lines that match any of these:
+- `#[godot_api`, `impl WorldGen`, `use godot`, `godot::`, `Gd<`;
+- `GString`, `VarDictionary`, `Variant`, `Packed…Array`, `godot_print`.
+
+The line count is `wc -l`. Two hits were opened by hand:
+- `fh_r2_baseline.rs`'s single hit is the string "Harness Variant", so the file counts as Godot-free.
+- `llm_keystore_android.rs`'s two hits are a real `godot::classes::Os` call, so that file is glue.
+
+**Totals by target, in lines:**
+
+| Target | Lines |
+|---|---|
+| render | 44 844 |
+| app | 30 130 |
+| glue-only files that stay | 24 104 |
+| `lib.rs` (split, see sub-table) | 31 280 |
+| mixed godot + app | 19 417 |
+| mixed godot + render | 8 527 |
+| render tests | 5 189 |
+| app tests | 5 202 |
+| civ tests | 4 187 |
+| engine | 2 867 |
+| mixed godot + civ | 2 568 |
+| civ | 1 998 |
+| llm | 234 |
+
+**Placement rule.**
+- A file goes to the lowest crate that ranks above every crate it names (`CRATE_GRAPH_TARGET.md` ranks: render 7, app 8, godot 9).
+- A harness goes to the lowest crate that holds everything it uses.
+- A pure file that names a mixed file waits for that file's seam cut. Examples:
+  - `annotation_undo` waits for `TownTable`;
+  - `g1_baseline` waits for `CivView`/`MilWorld`.
+- Files that name each other move in one commit: `render` with `pack`, and the river family.
+
+**Corrections to `CRATE_GRAPH_TARGET.md` §2's dependency lists, found by this table.**
+- **render** needs civ, for `map_river_network` and `civ_river_network`, which `export_raster` calls.
+- **app** needs every crate its files name: hydrology, jsmath, urban, climate, knowledge, llm, vault, spatial, assets, io and render.
+- The T3 and T5 steps recompute both lists from the moved files' `use` lines, and the G0-j test enforces them.
+
+| File | Lines | Godot use (hits) | Target | Step | Note |
+|---|---|---|---|---|---|
+| `adjust.rs` | 1127 | no | render | T3-a | `render::adjust` (declared inside `render.rs`) |
+| `annotation_bridge.rs` | 452 | yes (7) | godot | stays | glue: 7 `#[func]`s over annotation undo |
+| `annotation_undo.rs` | 636 | no | app | T5-c | after `TownTable` reaches app in the same commit (seam: it names `town_layout_bridge`) |
+| `asset_bridge.rs` | 3267 | no | app | T5-e | Asset Library session (`cartalith_app::assets`); carries its `#[path]` submodules |
+| `asset_bridge_ap89_tests.rs` | 380 | no | app | T5-e | tests of `asset_bridge` |
+| `asset_bridge_move_tests.rs` | 183 | no | app | T5-e | tests of `asset_bridge` |
+| `asset_bridge_pins_tests.rs` | 174 | no | app | T5-e | tests of `asset_bridge` |
+| `asset_store.rs` | 515 | no | app | T5-e | `asset_bridge::store` by `#[path]`; persisted FNV file names (M1 fixed-input test first) |
+| `asset_store_tests.rs` | 327 | no | app | T5-e | tests of `asset_store` |
+| `bake_bridge.rs` | 664 | no | app | T5-d | bake/atlas state; `human_bytes` is cut to render first (T3-b0) because `export_raster` calls it |
+| `bank_site.rs` | 3316 | yes (24) | godot + app | T5-d | 15 `#[func]`s stay; the Godot-free markers-table core is cut to `cartalith_app::bank_site` |
+| `border_harness.rs` | 592 | no | app (tests) | T5-f | ignored harness; names `civ_tools_bridge` (app) |
+| `bugsweep_seed707.rs` | 212 | no | app (tests) | T5-f | ignored harness; names `infra_tools_bridge`, `journey_bridge` |
+| `campaign_bridge.rs` | 126 | yes (9) | godot | stays | glue |
+| `chronos_bridge.rs` | 700 | yes (32) | godot | stays | glue (14 `#[func]`s) |
+| `city_state_bridge.rs` | 634 | yes (14) | godot | stays | glue; Godot-free helpers cut to app at T5-b if the step-time read finds any |
+| `city_state_bridge/tests.rs` | 222 | no | godot | stays | unit tests of the glue file |
+| `civ_military_bridge.rs` | 1572 | yes (24) | godot + civ | T2-d | glue stays; `CivView`, `MilWorld`, `resolve_institutions`, `garrisons_for`, `way_logistics_weight` (Godot-free) go to `cartalith_civ::pipeline` so `g1_baseline` and `knowledge_bridge` can follow |
+| `civ_religion_bridge.rs` | 555 | yes (23) | godot + civ | T2-c | glue stays; its two `impl CivData` blocks and `custom_religion_name` move with `CivData` |
+| `civ_roster_bridge.rs` | 1488 | no | civ | T2-c | `FactionRoster`, `PlaceExtrasTable` are `CivData` field types |
+| `civ_tools_bridge.rs` | 997 | no | app | T5-b | `CivTools` session state |
+| `civ_trade_bridge.rs` | 1008 | yes (37) | godot | stays | glue |
+| `colour_import.rs` | 646 | no | render | T3-a | `pack::colour_import` by `#[path]`; moves with `pack` |
+| `colour_import_tests.rs` | 704 | no | app (tests) | T5-f | names `asset_bridge` (app) and `export_stream` |
+| `colour_paint_bridge.rs` | 423 | yes (26) | godot | stays | glue over `cartalith_spatial::colour_paint` |
+| `conflict_bridge.rs` | 566 | yes (23) | godot | stays | glue over `cartalith_civ::conflict` |
+| `context_pick_bridge.rs` | 2194 | yes (31) | godot | stays | glue; Godot-free pick helpers cut to app at T5-d if the read finds a pure seam |
+| `device_stage_bench.rs` | 331 | no | app (tests) | T5-f | ignored harness with a GPU arm; gpu dev-depends on civ, so it cannot sit in civ; app is the lowest crate above civ and gpu |
+| `ef9_bridge.rs` | 434 | yes (17) | godot | stays | glue |
+| `erode_bridge.rs` | 695 | yes (10) | godot | stays | glue; the post-generation erode op is covered by G0-b's post-generation arm |
+| `export_options.rs` | 457 | no | render | T3-a | the Godot-free half (the `Dictionary` walk is in `lib.rs` and stays) |
+| `export_raster.rs` | 4588 | yes (50) | godot + render | T3-b0, T3-d | 21 `#[func]`s stay; the band export and `with_export_rivers` are cut to render |
+| `export_session.rs` | 2112 | no | render | T3-d | after `export_raster`'s pure half |
+| `export_stream.rs` | 931 | no | render | T3-a |  |
+| `fh_r2_baseline.rs` | 1454 | no (1 false hit: a string) | civ (tests) | T2-e | Godot-free (its one hit is the string "Harness Variant") |
+| `g1_baseline.rs` | 1288 | no | civ (tests) | T2-e | after `CivView`/`MilWorld` move (T2-d) |
+| `gen_watch.rs` | 216 | no | godot | stays | the `log!` call site must stay in `cartalith_godot::gen_watch`: the device's logcat tag is the module path (see T2-b) |
+| `geojson_apply.rs` | 893 | no | app | T5-b | names `civ_tools_bridge` (app) |
+| `geojson_bridge.rs` | 599 | yes (15) | godot | stays | glue |
+| `geology_save.rs` | 456 | no | app | T4 | save documents (`cartalith_app::project`) |
+| `icon_bridge.rs` | 1938 | no | app | T5-c | `IconEditor` |
+| `icon_bridge/brush.rs` | 144 | yes (5) | godot | stays | glue |
+| `icon_bridge/generate.rs` | 522 | yes (12) | godot | stays | glue |
+| `icon_bridge/pick.rs` | 27 | yes (5) | godot | stays | glue |
+| `info_tile.rs` | 540 | no | render | T3-b | reads `sample_bridge` (render) |
+| `infra_tools_bridge.rs` | 2439 | no | app | T5-c | `InfraTools` (ways, routes, ruler) |
+| `journey_bridge.rs` | 1290 | no | app | T5-d | `JourneyWorld` assembled from live state |
+| `junction_census.rs` | 96 | no | app (tests) | T5-f | names `way_census` (app) |
+| `junction_timeline_tests.rs` | 148 | no | app (tests) | T5-f | `#[path]` from `lib.rs`; names `project_bridge` |
+| `knowledge_bridge.rs` | 1192 | yes (23) | godot | stays | glue |
+| `knowledge_service.rs` | 404 | no | app | T5-e | `cartalith_app::knowledge` (it names knowledge, llm, vault: two rank-1 crates, so not `cartalith-knowledge`) |
+| `label_bridge.rs` | 2771 | no | app | T5-c | `LabelBridge` |
+| `label_bridge/auto.rs` | 211 | yes (19) | godot | stays | glue |
+| `label_bridge/generate.rs` | 613 | yes (24) | godot | stays | glue |
+| `label_bridge/line.rs` | 264 | yes (15) | godot | stays | glue |
+| `label_bridge/manager.rs` | 158 | yes (16) | godot | stays | glue |
+| `label_bridge/pick.rs` | 29 | yes (5) | godot | stays | glue |
+| `label_bridge/style.rs` | 725 | no | app | T5-c | Godot-free label style |
+| `label_bridge/style_api.rs` | 401 | yes (26) | godot | stays | glue |
+| `landmark_bridge.rs` | 374 | no | app | T5-b | Godot-free helpers over `cartalith_civ::landmark` |
+| `landmark_bridge/rejects.rs` | 233 | yes (7) | godot | stays | glue |
+| `legacy_import.rs` | 311 | no | app | T4 | legacy flat `.zip` import (`cartalith_app::project`) |
+| `lib.rs` | 31280 | yes (986) | godot + civ, engine, render, app | T1-b, T2-c, T2-d, T3-b, T5-* | see the `lib.rs` sub-table |
+| `llm_bridge.rs` | 535 | yes (34) | godot | stays | glue |
+| `llm_keystore.rs` | 234 | no | llm | T5-e | `cartalith_llm::keystore` (names only `cartalith_llm`) |
+| `llm_keystore_android.rs` | 615 | yes (2) | godot | stays | platform glue (`godot::classes::Os` user data dir) |
+| `llm_models.rs` | 221 | yes (17) | godot | stays | glue |
+| `llm_stream.rs` | 2011 | yes (127) | godot | stays | glue (31 `#[func]`s) |
+| `lod_bridge.rs` | 3485 | no | render | T3-c | Godot-free by its own doc |
+| `lod_sweep.rs` | 1140 | yes (17) | godot | stays | glue (sweep `#[func]`s) |
+| `lod_tile_bench.rs` | 169 | no | render (tests) | T3-c | ignored harness; the lod tile digest `4a97a55f7595ebf8` moves its `-p` here |
+| `lod_worker.rs` | 3813 | no | render | T3-c | with `sample_bridge::flow_log_max` and `info_tile` already in render |
+| `measure_bridge.rs` | 1185 | no | app | T5-c | names `infra_tools_bridge` (app) and `sample_bridge` (render) |
+| `name_style_bridge.rs` | 925 | yes (22) | godot + app | T5-b | `#[godot_api(secondary)] impl WorldGen` stays; `NameStylesState`, `restore` go to app; `name_unowned_continents` to civ |
+| `ops_bridge.rs` | 439 | yes (9) | godot | stays | glue (its `release_world` caller is the region export: a new world, FX-08) |
+| `pack.rs` | 1539 | no | render | T3-a | `render` and `pack` name each other: one commit |
+| `paint_bridge.rs` | 2395 | no | app | T5-c | `PaintEditor`; `render_it` `#[path]`-includes it, so those tests move to app's tests |
+| `param_catalogue.rs` | 432 | no | app | T5-e | names engine and llm |
+| `params.rs` | 2867 | no | engine | T1 | `cartalith_engine::params` |
+| `peak_refit_harness.rs` | 1089 | no | render (tests) | T3-e | ignored harness; names `render` |
+| `poi_bridge.rs` | 723 | yes (23) | godot | stays | glue over `cartalith_civ::poi` |
+| `print_gamut.rs` | 662 | no | render | T3-a | `cartalith_render::colour` |
+| `print_gamut_tests.rs` | 221 | no | render | T3-a | tests of `print_gamut` |
+| `print_sheet.rs` | 583 | no | render | T3-a |  |
+| `progress_bridge.rs` | 82 | yes (7) | godot | stays | glue |
+| `project_bridge.rs` | 12050 | yes (54) | godot + app | T4 | 21 `#[func]`s stay; the serde `*Doc` structs, `civ_from_project`, the document-slot map go to `cartalith_app::project` |
+| `region_edit_bridge.rs` | 498 | yes (27) | godot | stays | glue |
+| `render.rs` | 16764 | no | render | T3-a |  |
+| `river_delta.rs` | 2101 | no | render | T3-b | river family, one commit (they name each other and `river_stroke`'s pure half) |
+| `river_field.rs` | 2001 | no | render | T3-b | river family |
+| `river_leg_current_census.rs` | 1283 | no | civ (tests) | T2-e | names `coarse_ocean_wind_fields`, `map_river_net` (civ after T2-d) |
+| `river_meander.rs` | 270 | no | render | T3-b | river family |
+| `river_realism.rs` | 854 | no | render | T3-b | river family |
+| `river_straight.rs` | 303 | no | render | T3-b | river family |
+| `river_stroke.rs` | 3939 | yes (26) | godot + render | T3-b0, T3-b | 19 `#[func]`s stay; stroke geometry cut to a Godot-free file in place (T3-b0), then moved with the river family |
+| `rock_detail_bridge.rs` | 183 | yes (5) | godot | stays | glue |
+| `sample_bridge.rs` | 4279 | no | render | T3-b | `cartalith_render::sample`; its two ignored tests that name `journey_bridge` go to app tests (T5-f) |
+| `sculpt_bridge.rs` | 1539 | no | app | T5-c | `SculptEditor` |
+| `sea_live_bridge.rs` | 441 | yes (11) | godot + civ | T2-a | 3 `#[func]`s stay; `water_bodies_at` (a one-line forward) goes with `water_bodies_floored_balanced` to `cartalith_civ::water` |
+| `sea_site_census.rs` | 677 | no | app (tests) | T5-f | names `way_census` |
+| `selection.rs` | 390 | no | app | T5-c |  |
+| `story_bridge.rs` | 1266 | yes (16) | godot | stays | glue |
+| `substrate.rs` | 416 | no | app | T4 | `cartalith_app::project` |
+| `timeline_bridge.rs` | 1174 | no | app | T5-b | collapse simulator wiring |
+| `town_layout_bridge.rs` | 1196 | yes (32) | godot + app | T5-c | 12 `#[func]`s stay; `TownTable` and freeze glue go to app |
+| `town_layout_bridge/tests.rs` | 320 | no | app (tests) | T5-c | with `TownTable`; stays if it drives `#[func]`s (step-time read) |
+| `town_layout_bridge/tests/census.rs` | 244 | no | app (tests) | T5-f | ignored census |
+| `town_measures.rs` | 510 | no | civ | T2-e | names civ and urban only |
+| `town_river_census.rs` | 3931 | no | render (tests) | T3-e | ignored census; names `render`, `river_delta`, `town_water` |
+| `town_water.rs` | 291 | yes (1) | render + app | T3-b | the point test goes to render; its one `impl WorldGen` cache accessor goes to the session at T5-d |
+| `trace_bridge.rs` | 65 | yes (8) | godot | stays | glue |
+| `travel_bridge.rs` | 1811 | no | app | T5-d | Travel Library store |
+| `undo.rs` | 1600 | no | app | T5-c | height undo stacks |
+| `undo_group_bridge.rs` | 300 | yes (7) | godot | stays | glue; its FNV copy is an M1 site |
+| `urban_bridge.rs` | 1930 | yes (65) | godot + app | T5-d | 12 `#[func]`s stay; Godot-free town-layout session code cut to app |
+| `valley_shade.rs` | 904 | no | render | T3-b | names `river_stroke`'s pure half |
+| `vault_bridge.rs` | 3250 | yes (157) | godot | stays | glue (92 `#[func]`s) |
+| `vault_saf.rs` | 344 | yes (10) | godot | stays | Android SAF glue |
+| `volcano_look.rs` | 1252 | no | render | T3-a |  |
+| `wall_gap_census.rs` | 162 | no | civ (tests) | T2-e | names `fh_r2_baseline` |
+| `way_census.rs` | 1190 | no | app (tests) | T5-f | names `landmark_bridge` (app) |
+| `way_drag_window_census.rs` | 157 | no | app (tests) | T5-f | names `infra_tools_bridge` |
+| `way_join_census.rs` | 531 | no | app (tests) | T5-f | names `way_census` |
+| `world_art.rs` | 315 | no | app | T4 | save art (`cartalith_app::project`) |
+| `world_summary.rs` | 129 | no | app | T5-e | assistant tool; `tests/params_it` `#[path]`-includes it |
+| `zero_factions_tests.rs` | 369 | no | godot | stays | drives glue modules (`city_state_bridge`, `civ_trade_bridge`, `knowledge_bridge`) |
+
+**`lib.rs` sub-table** (31 280 lines; 559 `#[func]`; 137 free functions, by `grep -c` at R0):
+
+| Part | Target | Step |
+|---|---|---|
+| `WorldGen` struct, every `#[func]` body, the `Dictionary` walk of export options | godot (stays) | — |
+| `CivData` (`struct CivData`), its `impl CivData` block (`faction_rgb`, `belief_key`, `belief_current`, `civ_belief_run`, `belief_regime`, `civ_goto_year`, `live_year_record`, `record_live_context`, `prune_unfounded`, `civ_add_year`, `civ_remove_year`, `civ_year_diff`), `KeptCiv`, `SettlementExplanation` | civ | T2-c |
+| `compute_civilisation` and its Godot-free helpers: `map_river_network`, `map_river_net`, `civ_river_network`, `coarse_ocean_wind_fields`, `faction_economy_aggregates`, `faction_claimed_cells`, `claim_grid_known`, `controlling_faction`, `harbour_badge`, `religion_shares`, `faction_rgb_default`, `jp_merge_stage_override`, `junction_step_hook`, `adopt_junction_hamlets`, `junction_hamlet`, `recovery_phase_of`, `recovery_index_map`, `remap_endpoints`, `remap_after_recovery`, `landmark_geology_inputs`, `landmark_resource_pairs`, `landmark_room_estimate` | civ | T2-d |
+| `CivData` operations: `civ_merge`, `civ_reprovince`, `civ_rebase_territory_paint`, `civ_commit_territory_paint`, `civ_polity_move_plan`, `civ_polity_move_apply`, `civ_reset_territory_paint`, `civ_clear_places_state` | civ | T2-d |
+| `way_render_polyline`, `river_render_polyline` | render | T3-b |
+| `reference_grid_h`, `with_call_args` | wherever their callers land (step-time read) | T1 / T5-a |
+| `preview_world_params`, `preview_checked`, `volume_free_bytes`, `process_resident_bytes_impl` | app | T5-a |
+| `undo_one_with`, `redo_one_with` | app | T5-c |
+| `region_export_zip` | app | T4 |
+| inline `#[cfg(test)]` modules | follow the code they test | with it |
+
+### 4.2 T2 completed: `gen_watch`, `CivData`
+
+**`gen_watch`** (`gen_watch.rs`, 216 lines, Godot-free).
+
+Current state:
+- `begin` and `mark` log with `log::info!(target: TARGET, …)`; `TARGET = "cartalith-gen"`.
+- A watchdog thread reads `cartalith_engine::progress::snapshot`.
+- References by `grep -c gen_watch`:
+
+| File | References | Notes |
+|---|---|---|
+| `lib.rs` | 33 | 14 of them are `gen_watch::mark` calls inside `compute_civilisation` (lines 5457 to 6504 at R0) |
+| `bank_site.rs` | 16 | |
+| `project_bridge.rs` | 7 | |
+| `urban_bridge.rs` | 1 | |
+| `progress_bridge.rs` | 2 | |
+
+- The device's logcat tag is the module path of the `log!` call site, and the owner greps `cartalith_godot`.
+- `cartalith-civ` depends on neither `log` nor `cartalith-trace` at R0.
+
+Plan:
+- `gen_watch.rs` stays in `cartalith-godot`.
+- `cartalith_civ::compute_civilisation` takes `mark: &dyn Fn(&'static str)`.
+- The godot wrapper passes `&|s| gen_watch::mark(s)`.
+- Same rule for `bank_site`'s and `urban_bridge`'s Godot-free cores when T5-d moves them: the hook is a parameter, and the `log!` call never moves.
+
+Gate: T2-b's capturing-logger test, desktop only (no devices).
+
+**`CivData`** (`lib.rs`, `struct CivData`).
+
+Its private fields:
+- `settlements`, `ways`, `sea_routes`, `road_edges`, `territory`;
+- `provinces`, `province_list`, `provinces_follow_terrain`, `continents`;
+- `trade_balances`, `explanations` (`SettlementExplanation`), `water_bodies`, `next_tid`;
+- `timeline`, `year`, `territory_year`, `names_tracked`, `dens`;
+- `faction_roster` (`civ_roster_bridge::FactionRoster`), `religions`;
+- `place_extras` (`civ_roster_bridge::PlaceExtrasTable`), `village_tids`, `belief`, `belief_seed_key`.
+
+Its impl blocks:
+- `lib.rs`'s `impl CivData`. It is pure; its one Godot mention is a doc comment.
+- `civ_religion_bridge.rs`'s two `impl CivData` blocks: `religion_edit`, `religion_delete`, `religion_users`, `ruler_custom_religion_name`. These are pure.
+
+Its holder is `WorldGen::civ: Option<CivData>`. There are 262 `self.civ` occurrences, from `grep -rhoE '\bself\.civ\b' crates/cartalith-godot/src | wc -l` at R0. Do not reuse the design's 486: `.civ.` also matches `p.civ.` in `params.rs`.
+
+Plan, ponytail:
+1. T2-c commit 1 makes every field and method `pub` in place. Nothing moves; identity.
+2. T2-c commit 2 moves the type, all three impl blocks, `KeptCiv`, `SettlementExplanation` and `civ_roster_bridge` into one civ module.
+
+No extension trait and no accessor layer are needed. Access sites change only their path.
+
+### 4.3 T3 completed: module lists and seams
+
+Module dependencies read at R0 (`use crate::…` and `crate::` paths):
+
+| Module | Depends on |
+|---|---|
+| `render` | `pack`, and declares `adjust` |
+| `pack` | `render` (a cycle), and `colour_import` (`#[path]`) |
+| `print_gamut` | `crate::pack::colour_import` |
+| `info_tile` | `sample_bridge` (`debug_raster_with`, `Rgb`) |
+| `lod_worker` | `info_tile`, `lod_bridge`, `render`, `river_delta`, `river_field`, `river_stroke`, `sample_bridge::flow_log_max` |
+| `lod_bridge` | `lod_sweep` (glue) only in one test. That test moves to a godot test, or `lod_sweep`'s helper is cut |
+| `export_raster` | `bake_bridge::human_bytes`, `lib.rs`'s `civ_river_network`/`map_river_network`, `print_sheet`, `lod_bridge`, `lod_worker`, the `river_*` modules |
+| `sample_bridge` | `journey_bridge` only in its ignored tests. Those go to app tests |
+| `town_water` | `sea_live_bridge::water_bodies_at` (to civ at T2-a) and `render::tile_water_class`/`shore_field_forced_with`. Its one `impl WorldGen` (the cache accessor) goes to the session at T5-d |
+| `measure_bridge` | `sample_bridge`, `infra_tools_bridge`. To app |
+| `paint_bridge` | `#[path]`-included by `tests/render_it`. That include becomes a dependency at T1 / T3-a |
+
+**The seams to cut in place before any move (T3-0):**
+- `river_stroke`: its 19 `#[func]`s stay; the stroke geometry becomes a pure file.
+- `export_raster`: its 21 `#[func]`s stay; the band export and `with_export_rivers` become pure.
+- `bake_bridge::human_bytes`: moves to render, and `bake_bridge` imports it.
+
+**Final membership of `cartalith-render`.** This is the "render" rows of §4.1, plus the pure halves cut at T3-0 and
+`way_render_polyline`/`river_render_polyline`.
+
+### 4.4 `#[path]` includes from test targets (FU-07)
+
+There are 26 includes in 11 test files. Command: `grep -rn '#\[path *= *"[^"]*src/' --include=*.rs crates/*/tests`.
+
+| File | Includes |
+|---|---|
+| `cartalith-civ/tests/civ_it/main.rs` | `../../../cartalith-godot/src/params.rs` (cross-crate) |
+| `cartalith-civ/tests/mountain_relief_civ.rs` | `../../cartalith-godot/src/params.rs` (cross-crate) |
+| `cartalith-godot/tests/coast_detail.rs`, `mountain_relief.rs`, `params_mapping.rs` | `../src/params.rs` |
+| `cartalith-godot/tests/ki_frames.rs`, `mrb_belts.rs`, `volcano_appearance.rs` | `../src/render.rs`, `../src/params.rs` |
+| `cartalith-godot/tests/params_it/main.rs` | `params`, `param_catalogue`, `knowledge_service`, `world_summary`, `substrate`, `geology_save`, `river_straight`, `river_realism` |
+| `cartalith-godot/tests/render_it/main.rs` | `render`, `pack`, `export_stream`, `export_options`, `params`, `paint_bridge` |
+| `cartalith-gpu/tests/multi_gpu.rs` | `../src/timing_harness.rs` (own crate; stays) |
+
+- T1 rewrites every `params` include as a dependency on `cartalith_engine::params`, in the same commit, including the two civ tests.
+- T3-a and T5 rewrite the rest as their modules move.
+- G0-j's rule matches all three path forms.
+
+### 4.5 FX-08 completed: regenerate keeps all user-made data (Ruling LC items 3 and 10)
+
+**What clears today.**
+
+`release_world` is called from three places:
+- `generate_sized`;
+- `generate_world_structure_sized`;
+- `ops_bridge`'s region export. That one makes a new world, so it keeps clearing.
+
+`release_world` clears:
+- `reset_forced_lakes`, `source`, `civ`, `sculpt`, `icons`;
+- `pois` and `poi_next_id`, `custom_pins`;
+- `town_install(TownTable::default())` (the frozen towns), `civ_tools`;
+- `paint` (the `PaintEditor`), `labels`, `infra`;
+- the undo, redo, way-undo, annotation-undo and sphere stacks;
+- `wildlife`, the `lod_worker` invalidate and `clear_seed`;
+- `carried_foreign`, `world_art`;
+- `vault.store.links`, `timelines`, `tl_start`, `tl_end`, `vault.events`, `vault.store.snapshots`.
+
+`release_world` carries journeys through `stash_journeys_for_resnap`.
+
+`absorb` then:
+- recreates `sculpt`, `icons`, `civ_tools`, `paint` (water mask from `wb_class`), `labels` and `infra`;
+- clears the undo stacks;
+- calls `landmark_store.invalidate()`;
+- resets `conflicts = ConflictStore::new()` (SP-4, tid-bound);
+- clears the vault links, timelines, `tl_start`, `tl_end`, events and snapshots a second time;
+- sets `world_name = naming::world_name(seed)`;
+- sets `bake.finalized = false`;
+- passes `None` forced lakes to `compute_civilisation`;
+- calls `resnap_carried_journeys`.
+
+`colour_paint` (Ruling CN, `Arc<ColourPaint>`) is **not** cleared by `release_world`. It is cleared with `name_styles` on the project-close path (`colour_paint = None` beside `name_styles = Default::default()`).
+
+**Telling regenerate from New World.**
+- Equal seed and size cannot do it, because a New World can reuse a seed.
+- The shell already knows: `new_world_dialog.gd::generate_checked(on_cancel, new_world, populate)` carries `new_world`, and `world_workspace.gd::_regenerate_live` calls it through `_regenerate_now` without it.
+- FX-08 threads that flag into the bridge as `keep_user_data = not new_world`.
+- The keep set applies only when the flag is set **and** seed, `gw`, `gh`, `map_width_km`, the world (wrap) flag and the region mode equal the current world's.
+- Otherwise the behaviour is today's: clear everything, with the existing discard prompt.
+
+**The keep set** (Ruling LC item 10's list, mapped to fields):
+
+| User data | Field |
+|---|---|
+| marks | `icons`, `labels`, `infra`, `paint` (`PaintEditor`), `colour_paint` |
+| POIs | `pois`, `poi_next_id` |
+| custom pins | `custom_pins` |
+| frozen towns | the `TownTable` |
+| vault timelines and links | `vault.store.links`, `timelines` |
+| timeline start and end | `tl_start`, `tl_end` |
+| events | `vault.events` |
+| snapshots | `vault.store.snapshots` |
+| sculpt | `sculpt`, its stamps re-applied after generation |
+| civ tools | `civ_tools` |
+| forced lakes | passed to `compute_civilisation` instead of `None` |
+| journeys | already carried |
+
+Keep rules:
+- Undo stacks still clear. They hold deltas against the old heights.
+- The `PaintEditor`'s water mask is re-seeded from the new `wb_class`.
+
+**"What no longer fits is flagged, never deleted"** (Ruling LC item 10).
+- An item bound to an id that the new world does not reissue stays stored and is listed in one `#[func]` report, `regenerate_unfitted()`, shown once in the status line.
+- Ids that can be reissued: a `tid`, a settlement, a way, a province.
+- Data in this class: vault links to entities, snapshots, `conflicts`, frozen towns whose settlement moved, POIs on cells that became water.
+
+Prose that FX-08b must change:
+- `world_workspace.gd`'s `_authored_inventory`/`_confirm_discard` wording. On a keep-regenerate the prompt lists only what will not fit.
+- `SAVEFILE_COMPAT.md`'s "a regenerate places the settlements afresh and keeps no labels or icons" (the `substrate` advice paragraph, about line 1158 at R0).
+- Ruling JR's lock tooltip (`EngineBridge.GENERATE_LOCK_TIP`), which says generating undoes all sculpting. See NQ-1.
+
+**Still open, with defaults (§7):**
+- civ-layer edits inside `CivData` (NQ-2);
+- the JR lock (NQ-1).
+
+### 4.6 FX-09 completed: every advisory (Ruling LC item 4, one commit each)
+
+Source: EV `baseline/7_cargo_deny.log`.
+
+| Crate | R0 | Advisories | Fix | Reaches us through |
+|---|---|---|---|---|
+| zip | 8.6.0 | RUSTSEC-2026-0367, 0368, 0369, 0429, 0545, 0546, 0547, 0548 | **The log names no patched version.** It says "4 dependents have version requirements that preclude updating" (`zip = '^8.6.0'` in assets and io, dev in engine and godot). The lane reads each advisory's patched range at the URLs in the log. If one exists, it changes the four requirements. If none clears all eight, it stops (OG-6) | declared in `cartalith-assets` (optional, deflate), `cartalith-io` (deflate+zstd); dev in `cartalith-engine`, `cartalith-godot` |
+| serde_json | 1.0.151 | 0649, 0650 (>=1.0.157), 0659 (>=1.0.156) | `cargo update -p serde_json` | 12 crates declare it; io with `float_roundtrip` |
+| zstd | 0.13.3 | 0391 | ^0.13.4 or >=0.14.3 | zip |
+| zstd-safe | 7.2.4 | 0398, 0403 | ^7.4.0 or >=8.2.0 | zstd |
+| zstd-sys | 2.0.16 | 0410 | >=2.1.2 | zstd-safe |
+| ctutils | 0.4.2 | 0385 | >=0.4.4 | digest, from sha1, hmac, md-5, pbkdf2, sha2; sha1 and hmac come from zip, sha2 from lopdf |
+| pin-project-lite | 0.2.17 (yanked) | — | `cargo update -p pin-project-lite` | futures-util, tracing |
+| serde, serde_core, serde_derive | 1.0.229 (yanked) | — | `cargo update -p serde`; serde pins `serde_core = '=1.0.229'`, so they move together | 6 crates declare serde |
+
+**Archive-member compression check.**
+- The project writer emits Stored, Deflated and Zstd members (`cartalith-io/src/project.rs`).
+- The shell's `ZIPReader` reads Deflate only, so a member the shell reads must stay Deflated.
+- G0-d therefore records the method of every member, and every FX-09 commit must keep:
+  - every method the same;
+  - every decompressed member the same;
+  - the R0 old-archive fixture opening.
+- **Compressed bytes may differ after FX-09c**, because libzstd's version changes (`MISTAKES.md`, "change a file format's codec"). The gate there is decompressed equality, not byte equality.
+
+### 4.7 M1 completed: the FNV sites
+
+How the list was made:
+- grep of the offset bases `cbf29ce484222325` and `811c9dc5` (both spellings) in `crates/*/src`;
+- each hit classified by its enclosing function and module, not by file name.
+
+Correction: `lod_bridge::appearance_fingerprint` and `lib.rs`'s `drawn_water_digest` are production code. Earlier lists marked them as tests.
+
+| Site | Width | Use | Crate depends on `cartalith-rng`? | M1 action |
+|---|---|---|---|---|
+| `cartalith_civ::town_freeze::fnv1a64` | 64 | persisted (town layout fingerprint) | yes | merge into `cartalith_rng::hash::fnv1a64`, with a fixed-input test at today's value |
+| `cartalith_civ::landmark::landmark_seed` | 64 | feeds generation | yes | merge if the fold is byte-wise and the constants match; fixed-input test |
+| `cartalith_civ::landmark::raised_kinds::pool_pilgrimage` | 64 | feeds generation | yes | as above |
+| `cartalith_civ::landmark::refined_view::RefineModel::{new, for_inputs}` | 64 | cache key | yes | merge |
+| `cartalith_civ::name_style::{settlement_name, id}` | 64 | feeds names; `id` may be persisted | yes | merge; fixed-input test for `id` |
+| `asset_bridge::fnv1a64` (godot, to app) | 64 | asset ids | godot yes; app per T5-a | merge after T5-e |
+| `asset_store::{content_hash, fnv}` | 64 | persisted (asset file name; seeded form) | as above | merge the unseeded core only; the seeded wrapper stays |
+| `bank_site::bank_sites_offer` | 64 | cache key | yes | merge |
+| `lib.rs` `drawn_water_digest` (`#[func]`) and the GF-8 probe digest | 64 | diagnostic strings that probes compare | yes | merge; the GT-frame check lines must equal |
+| `lod_bridge::appearance_fingerprint` | 64 | cache key | yes | merge |
+| `undo_group_bridge::fnv1a` | 64 | group key | yes | merge |
+| `cartalith_terrain::region_edit::path_digest` | 64 | edit digest | yes | merge |
+| `lod_worker`'s word-wise digest (`SnapshotInputs::fingerprint`) | 64, word-wise | cache key | — | **stays**: a different function by its own doc |
+| `cartalith_engine::gpu_divergence_bench::hash_bits` | 64 | bench | no | stays |
+| `cartalith_io::project::lod_source_key` | 64 | persisted | no | stays |
+| `cartalith_io::atlas::fnv1a32_hex` | 32 | persisted | no | stays |
+| `cartalith_assets::raster::item_hash` (and the copy in `encode_png_luma16`) | 64 | raster ids | no | stays (design §4.5) |
+| `cartalith_knowledge::{embed::text_hash, eval::hash, gate::fnv}` | 64 | index keys; `gate` is seeded | no | stays |
+| `cartalith_vault::{backlinks::token_bits, provider::content_hash}` | 64 | index or content keys | no | stays |
+| `cartalith_urban::rng::fnv1a` | 32 | feeds generation | yes | stays: different width |
+
+- About 35 further copies sit in test-only or harness code, for example `trade/tests.rs::parity_digest`, `colour_import_tests::fnv`, `lod_tile_bench::fnv` and `town_river_census`. They may follow the merge when their crate moves; this is not required.
+- Constants: each merge first checks for offset basis `0xcbf29ce484222325` and prime `0x100000001b3` (design §4.5). A site with other constants or another fold stays.
+
+---
+
+## 5. What each world-moving R1.5 item must bring
+
+Every block-D item that moves a world carries, in its evidence folder:
+
+1. **A cited reason.**
+   - The realism source: a paper, a DEM measurement, or a `CAUSAL_ORDER_DESIGN.md` §3 section with its citations.
+   - The ruling item.
+2. **An existing ruler**: a harness that already exists and measures what the change claims to improve. Named per item:
+
+| Item | Ruler |
+|---|---|
+| RX-07 / RX-08 | a seam-crossing count on two `world40k` worlds (design §3, RX-08) |
+| FX-10 | GT-gold and the parity digests |
+| C-2 | lake counts, flank 1-3-cell lakes (Ruling CO), the river comb per flank (Ruling KS (e)), ocean cells on river paths, outlet agreement, DEM coast metrics, the hypsometry curve, the moat counter-slope **measured, not fixed** (parked) |
+| C-4 | its own bars, plus the belt measures of `MOUNTAIN_BELT_REALISM_STUDY.md` |
+| C-5 | the volcano bars (Rulings CX, DJ) and `VOLCANO_APPEARANCE_RESEARCH.md`'s measures |
+| C-6b | the calibration sheet's dated craters, crater lakes |
+| C-7 | I-6, `sea_level` equal to the switch-off world's |
+| C-8 | the settlement and resource maps, `fh_r2_baseline`'s M0 hashes |
+
+3. **Frames at several zooms:** x1, x4, x16 and x64 (memory: zoom gains detail), before and after, of the same world and window. Image quality must not get worse at any zoom.
+4. **Lake counts** before and after, on the 20 baseline worlds, for every item that changes the field. The parked lake-loss row is measured here, not fixed.
+5. **Timing:** median [min..max], PC only, against the parent commit.
+6. **The §7p switch**, where D-2 gives one:
+   - its name;
+   - the `params::defaults` line;
+   - the `NOT_OFFERED` entry;
+   - its absence from `LOADS_WHEN_ABSENT`;
+   - its row in `params_mapping.rs::exactly_the_ruled_divergences_ship_at_the_app_boundary`;
+   - the `DECISIONS.md` §7p line;
+   - the `RE-BASELINED` comments.
+
+Every step also follows Ruling BK annotation for new and changed code, and runs mutant tests in isolation (`MISTAKES.md`).
+
+---
+
+## 6. Owner gates inside the plan
+
+| Gate | When | What the owner sees | Default if no answer |
+|---|---|---|---|
+| OG-1 | after block A | each product defect FX-12 found, with the code path | not fixed, until approved |
+| OG-2 | after C-5 | CO-1's frames at four zooms (Ruling LC item 11) | C-7 not built |
+| OG-3 | after C-6a | the crater calibration sheet with sources (Ruling LC item 11) | C-6b not built |
+| OG-4 | FR-1, FR-2, FR-3 | the Fable report | the next phase waits |
+| OG-5 | any switch-on | a ruled bar that fails: HIT or NOT HIT | the switch stays off |
+| OG-6 | FX-09a | no published zip version clears all eight advisories | zip stays; the rest of FX-09 lands |
+| OG-7 | any step | TOTAL median more than 10 % over R0's maximum (Ruling LC item 7, Q-2) | the step stops |
+| OG-8 | RX-06 | `sea0` and `sea_for_scale` against the final sea level on World-Structure worlds | no change |
+| OG-9 | FX-15d | `_simplify_keep` differs from its Rust candidate | the GDScript stays |
+| — | each phase | the owner's go (memory: refactor planning order) | wait |
+
+---
+
+## 7. Open questions (new only, each with a default)
+
+**NQ-1. Ruling JR's regenerate lock against Ruling LC item 10's "sculpt survives".**
+- JR (2026-12-07) locks Generate on a sculpted world because generating "discards" sculpting.
+- LC item 10 (newer) keeps sculpt on a same-seed regenerate.
+- **Default:** sculpt stamps are re-applied after a same-seed regenerate. The JR lock stays only for a regenerate that will not keep data (changed seed or size). Its tooltip and checkbox wording change to the truth.
+
+**NQ-2. Civ-layer user edits on a same-seed regenerate.**
+- `CivData` holds user edits that LC item 10's list does not name: faction roster renames and colours, custom religions, settlement renames, place extras, added timeline years, plus `conflicts` and the world's name.
+- **Default:** they count as "all user-made data". They are re-applied by stable keys. An edit whose key no longer resolves is flagged by `regenerate_unfitted()`, never deleted.
+- Landmarks stay invalidated, because they are generated output.
+
+**NQ-3. Fable review 1 after T8 instead of after X1 (D-5).**
+- **Default:** after T8.
+
+---
+
+## 8. Contradictions found against Ruling LC
+
+**In `REFACTOR_DESIGN.md`:**
+
+| Design says | Ruling LC says |
+|---|---|
+| R1.5 before T8 (§8 execution order) | item 10: T8 first |
+| Q-1 recommends B (re-derive), and §3.4 prefers B | item 7: carve last |
+| Q-9 recommends park | item 7: fix in R1.5 |
+| RX-01 runs "only when a late stage changed a cell" | item 11, CO-8: the closing refresh runs on every app world |
+| FX-08 keeps four kinds | item 10: all user-made data |
+| FX-04 says nothing on the editor addons | item 10: drop them |
+| RX-05 not flagged against Ruling BY | item 10: re-pattern, keep dormant, BY stands |
+| FU-01 to FU-04 and the separator are behaviour changes inside R2 steps X1, S1 and T6 | item 1: a structural step never changes behaviour (moved to R1.5 by D-4) |
+| Fable review 1 after X1 | follows from item 10's order (D-5) |
+
+**In `CAUSAL_ORDER_DESIGN.md`:**
+
+| Design says | Ruling LC says |
+|---|---|
+| §4.1 and §5 put every change behind a hidden switch that is off when absent on load | item 1 (citing LA (ar)): fixes are default behaviour and saved worlds regenerate with the fix. Resolved by D-2: switches only where the parity path runs the code, and none in `LOADS_WHEN_ABSENT` |
+| C-2's verifier is Sonnet high | the brief's Opus for cores, §6.2 (D-6) |
+
+**In `REFACTOR_DESIGN_REVIEW.md`:** none against Ruling LC. It keeps RX-06 as "measure only on World-Structure worlds or drop". This plan keeps it as a measurement (OG-8).
+
+**In Ruling LC itself, a premise the code contradicts.**
+- Item 8 says the S13 calderas and supervolcano run after erosion at R0.
+- `CAUSAL_ORDER_DESIGN.md` §0 found them before erosion. Item 11's CO-3 ("keep them where they run today (before erosion)") confirms that.
+- The ruling's text is the owner's to correct. This plan follows CO-3.
+
+**A step-time check, not a contradiction.**
+- `CAUSAL_ORDER_DESIGN.md` §4.2 moves the flood-basalt row to stage 26.
+- Invariant I-8 requires the volcano table's row order to be equal with every switch on and off.
+- C-2 checks this. If the row order changes, the row keeps its index.
