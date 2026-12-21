@@ -1,4 +1,5 @@
-base 7840 now 7844 added 4 gone 0
+base 7840 now 7845 added 5 gone 0
+ADDED ('resave_gate', 'a_preview_is_written_stored')
 ADDED ('resave_gate', 'app_resave_matches_its_record')
 ADDED ('resave_gate', 'io_resave_matches_its_record')
 ADDED ('resave_gate', 'the_comparator_reports_each_kind_of_difference')

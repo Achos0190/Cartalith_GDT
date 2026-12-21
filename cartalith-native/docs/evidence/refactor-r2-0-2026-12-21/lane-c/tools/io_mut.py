@@ -3,6 +3,7 @@ import subprocess, sys, os, hashlib, pathlib
 ROOT = pathlib.Path("C:/cw/g0c/cartalith-native")
 F = ROOT / "crates/cartalith-io/src/project.rs"
 MUTANTS = {
+    "preview_deflated": (".compression_method(zip::CompressionMethod::Stored),", ".compression_method(zip::CompressionMethod::Deflated),"),
     "drop_readme": ("    if let Some(readme) = &project.readme {", "    if let Some(readme) = project.readme.as_ref().filter(|_| false) {"),
     "readme_stored": ('writer.start_file("README.md", opts)?;', 'writer.start_file("README.md", zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored))?;'),
     "raster_deflated": (".compression_method(zip::CompressionMethod::Zstd)", ".compression_method(zip::CompressionMethod::Deflated)"),
@@ -14,7 +15,7 @@ for name, (a, b) in MUTANTS.items():
     assert s.count(a) == 1, (name, s.count(a))
     try:
         F.write_bytes(s.replace(a, b).encode("utf-8"))
-        r = subprocess.run(["cargo", "test", "-j", "4", "-q", "-p", "cartalith-godot", "--test", "resave_gate", "io_resave"], cwd=ROOT, env=env, capture_output=True, text=True)
+        r = subprocess.run(["cargo", "test", "-j", "4", "-q", "-p", "cartalith-godot", "--test", "resave_gate"], cwd=ROOT, env=env, capture_output=True, text=True)
         out = r.stdout + r.stderr
         if "error[" in out or "could not compile" in out:
             verdict = "BUILD_ERROR"

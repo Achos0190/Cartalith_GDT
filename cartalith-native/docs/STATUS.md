@@ -1276,8 +1276,9 @@ committed as `tests/fixtures/resave_gate/populated_2026-12-21.ctl`; the pre-subs
 fixture) and compares every member's name, order, method, decompressed and compressed bytes against the fixture itself
 (populated) or a committed record, plus the format-3 method rule. The default `cargo test` route is io-level
 (`read_project`/`write_project`) and **cannot see `project_bridge.rs`'s document builders** (a cdylib); the app route
-(probe re-save, then the `#[ignore]`d test with `RESAVE_APP_OUT`) covers them until T4. Mutants dropping a member and
-changing one member's method went red on both routes. **G0-e2**: `_func_shape_probe.gd` checks
+(probe re-save, then the `#[ignore]`d test with `RESAVE_APP_OUT`) covers them until T4. Mutants dropping a member, changing
+one member's method and writing `preview.png` Deflated went red on the io route, and one dropping the POI document in
+`project_bridge.rs` on the app route. **G0-e2**: `_func_shape_probe.gd` checks
 `_func_shape_list.txt` (all 929 `#[func]`s: 271 called, 658 excluded with reasons) against `ClassDB` and prints each
 called function's return type and keys with no world and with the G0-d world; byte-stable over two windowed runs.
 Evidence and commands: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/lane-c/README.md`.

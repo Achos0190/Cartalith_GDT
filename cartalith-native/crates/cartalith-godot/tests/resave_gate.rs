@@ -240,13 +240,24 @@ fn fixtures() -> [(&'static str, PathBuf); 3] {
 /// Returns the difference lines (empty when equal or when recording).
 fn against_record(stem: &str, route: &str, got: &[Member]) -> Vec<String> {
     let path = crate_path(&format!("tests/fixtures/resave_gate/{stem}.{route}.tsv"));
-    if std::env::var("RESAVE_GATE_RECORD").is_ok_and(|v| v == "1") {
+    if recording() {
         std::fs::write(&path, record_text(got)).expect("the record writes");
         println!("RECORDED {}", path.display());
         return Vec::new();
     }
     let want = parse_record(&std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display())));
     diff(&want, got).into_iter().map(|d| format!("{stem} ({route}): {d}")).collect()
+}
+
+/// `true` under `RESAVE_GATE_RECORD=1`. A recording run writes records and then fails on purpose
+/// ([`refuse_if_recording`]): a record it has just written is never a pass.
+fn recording() -> bool {
+    std::env::var("RESAVE_GATE_RECORD").is_ok_and(|v| v == "1")
+}
+
+/// Panics after a recording run, so `RESAVE_GATE_RECORD=1` can never show green; re-run without it to gate.
+fn refuse_if_recording() {
+    assert!(!recording(), "RESAVE_GATE_RECORD=1: records written, nothing gated; re-run without it");
 }
 
 /// Every member whose method breaks [`expected_method`], as difference lines.
@@ -265,7 +276,8 @@ fn print_table(stem: &str, route: &str, ms: &[Member]) {
     }
 }
 
-/// Protects: the populated fixture really holds every kind of user-made data `REFACTOR_PLAN.md` §4.5 lists, so the
+/// Protects: the populated fixture really holds every kind of user-made data G0-d's row (`REFACTOR_PLAN.md` §3.1) names
+/// (not every row of §4.5's keep set: no vault snapshot, no `drafts/paint.json`, no civ tools), so the
 /// re-save checks below are not passing over empty collections, and the two old fixtures really are an older tree
 /// archive with records and a flat legacy archive with records. Reads the archive's own documents, not the builder's
 /// log.
@@ -337,6 +349,7 @@ fn io_resave_matches_its_record() {
             bad.extend(diff(&own, &back).into_iter().map(|d| format!("{stem} (io, against the fixture itself): {d}")));
         }
     }
+    refuse_if_recording();
     assert!(bad.is_empty(), "GT-save io route:\n{}", bad.join("\n"));
 }
 
@@ -362,7 +375,33 @@ fn app_resave_matches_its_record() {
             bad.extend(diff(&own, &got).into_iter().map(|d| format!("{stem} (app, against the fixture itself): {d}")));
         }
     }
+    refuse_if_recording();
     assert!(bad.is_empty(), "GT-save app route:\n{}", bad.join("\n"));
+}
+
+/// Protects the one method no fixture exercises: none of the three archives carries `preview.png` (the app writes one
+/// only when the shell hands it PNG bytes), so the writer's Stored arm would otherwise go unobserved. Adds a preview to
+/// the populated fixture's io re-save and requires it written Stored, every member to keep the method rule, and the
+/// archive to be a fixed point under a second re-save. The bytes are a fixed literal, not a real
+/// PNG: the writer stores them verbatim and the reader hands them back verbatim (`cartalith-io`'s own preview test
+/// uses the same kind of stand-in). MUTANT (proved red, lane README): `preview.png` written Deflated.
+#[test]
+fn a_preview_is_written_stored() {
+    let [(stem, populated), ..] = fixtures();
+    let input = std::fs::read(&populated).expect("the fixture is committed");
+    let data = read_project(Cursor::new(&input)).expect("opens");
+    let mut w = ProjectWrite::new(&data.save.params, &data.save.fields);
+    w.documents = data.document_text.clone();
+    w.rasters = data.rasters.clone();
+    w.preview_png = Some(b"\x89PNG\r\n\x1a\n G0-d preview stand-in".to_vec());
+    let mut buf = Vec::new();
+    write_project(Cursor::new(&mut buf), &w).expect("writes");
+    let got = members(&buf);
+    let preview = got.iter().find(|m| m.name == "preview.png").expect("the preview member is written");
+    assert_eq!(preview.method, "Stored", "{stem}: preview.png");
+    let mut bad = method_rule(stem, "io+preview", &got);
+    bad.extend(diff(&got, &members(&io_resave(&buf))).into_iter().map(|d| format!("{stem} (io+preview, second re-save): {d}")));
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
 /// Protects the gate's own comparator: a dropped member, a changed method, changed decompressed bytes and a reordering

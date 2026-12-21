@@ -8,16 +8,17 @@ code changed (`git diff a3405de2 -- '*.rs'` touches only the new `tests/resave_g
 
 | Gate | Result | Evidence |
 |---|---|---|
-| G0-d green on today's tree (io route, `cargo test -p cartalith-godot --test resave_gate`) | **HIT**: 3 passed, 1 ignored | `cargo test` run in this lane |
+| G0-d green on today's tree (io route, `cargo test -p cartalith-godot --test resave_gate`) | **HIT**: 4 passed, 1 ignored | `cargo test` run in this lane |
 | G0-d app route green (two-step command below) | **HIT** in 3 runs (gate1, gate2 on the first DLL; gate3 on the DLL rebuilt after the app mutant) | `logs/resavefix_gate_run*.log` |
 | G0-d mutant drops one member -> red | **HIT**: `drop_readme` (io) KILLED; `drop_pois_doc` (app, `project_bridge.rs`) KILLED | `logs/io_mut.log`, `logs/app_mut.log` |
-| G0-d mutant changes one member's method -> red | **HIT**: `readme_stored` (one member Deflated -> Stored) KILLED; `raster_deflated` (every raster Zstd -> Deflated) KILLED | `logs/io_mut.log` |
+| G0-d mutant changes one member's method -> red | **HIT** (io route only): `readme_stored` (one member Deflated -> Stored), `preview_deflated` (`preview.png` Stored -> Deflated, seen by `a_preview_is_written_stored`) and `raster_deflated` (every raster Zstd -> Deflated) all KILLED | `logs/io_mut.log` |
+| G0-d record mode cannot pass | **HIT**: `RESAVE_GATE_RECORD=1` writes the records and then fails (`refuse_if_recording`); the rewrite left every record byte-identical | — |
 | G0-d fixtures not empty | **HIT**: `the_populated_fixture_carries_every_kind_of_user_data` checks all 13 kinds in the archive's own documents | test source |
 | G0-e2 stable over two runs | **HIT**: runs c and d byte-identical (542 lines); run e on the rebuilt clean DLL identical too | `shapes/run{1,2,3_cleandll}_shapes.tsv` |
 | G0-e2 exclusion list committed | **HIT**: `godot-project/_func_shape_list.txt`, all 929 `#[func]`s: 271 called, 658 excluded with reasons | below |
 | G0-e2 list cannot go stale silently | **HIT**: mutant M1 (one row dropped) -> `FAIL: unclassified #[func]: WorldGen.get_seed` | `logs/mut_e2.log`, `logs/func_shape_run_m1.log` |
 | G0-e2 sees a changed key | **HIT**: mutant M2 (`bank_points_stats` key `cached` renamed) -> both shape lines differ | `logs/mut_e2.log` |
-| GT-par full workspace | **HIT**: 7 611 passed, 0 failed, 233 ignored, 82 binaries; names: 4 added, 0 gone | `logs/par_test_summary.txt`, `logs/test_names_vs_r0.txt` |
+| GT-par full workspace | **HIT**: 7 612 passed, 0 failed, 233 ignored, 82 binaries; names: 5 added, 0 gone | `logs/par_test_summary.txt`, `logs/test_names_vs_r0.txt` |
 | `--check-only` new `.gd` and `shell/app.gd` | **HIT**: `_func_shape_probe.gd`, `_resavefix_probe.gd`, `shell/app.gd`: 0 parse errors (graded on stderr text) | — |
 
 ## G0-d: what the gate is, and what it cannot see
@@ -83,8 +84,8 @@ look under FX-08 (frozen towns on regenerate).
 
 `godot-project/_func_shape_probe.gd` + `.tscn`, the list `godot-project/_func_shape_list.txt`.
 
-**The list.** `tools/extract_funcs.py` read every `#[func]` in `crates/cartalith-godot/src` (929; the plan's "~1108" was a
-grep that also counted `#[func]` in comments): class, name (rename applied), receiver, arguments, return type, file, line
+**The list.** `tools/extract_funcs.py` read every `#[func]` in `crates/cartalith-godot/src` (929; this lane's own first raw grep
+gave 1 108 because it also counted `#[func]` inside doc comments): class, name (rename applied), receiver, arguments, return type, file, line
 (`func_extraction.tsv`). `tools/classify.py` writes the verdicts:
 
 | Excluded | Count | Why |
@@ -118,6 +119,7 @@ All Python, exact literal, occurs-once assert, restored in `finally`, nothing el
 
 | Mutant | Where | Verdict |
 |---|---|---|
+| `preview_deflated` | `preview.png` written Deflated | KILLED (io, `a_preview_is_written_stored`) |
 | `drop_readme` | `cartalith-io` `write_project`: README.md never written | KILLED (io) |
 | `readme_stored` | README.md written Stored | KILLED (io: method rule, record, fixture) |
 | `raster_deflated` | `raster_opts` Zstd -> Deflated | KILLED (io) |
@@ -132,8 +134,43 @@ re-run identical (run e).
 
 `python -I tools/par_test.py --workers 4` on the final tree (`CARGO_INCREMENTAL=0`; the first attempt stopped at
 compile time on a full disk, `os error 112`, after which this lane's own incremental cache was deleted):
-**`passed 7611 failed 0 ignored 233 binaries 82`**, doctests 1 passed / 0 failed / 2 ignored
-(`logs/par_test_summary.txt`). Against R0's 7 608 / 232 / 81: +3 passed, +1 ignored, +1 binary, all `resave_gate`.
+**`passed 7612 failed 0 ignored 233 binaries 82`**, doctests 1 passed / 0 failed / 2 ignored
+(`logs/par_test_summary.txt`; re-run after the follow-up's test changes). Against R0's 7 608 / 232 / 81: +4 passed, +1
+ignored, +1 binary, all `resave_gate`.
 Test names (`cargo test --workspace --no-fail-fast -- --list`, diffed by binary stem and name with `tools/namediff.py`
-against `refactor-r0-2026-12-21/baseline/1b_test_names_by_binary.tsv`): **4 added, 0 gone**
+against `refactor-r0-2026-12-21/baseline/1b_test_names_by_binary.tsv`): **5 added, 0 gone**
 (`logs/test_names_vs_r0.txt`). **GT-par: HIT.**
+
+## Limits and findings for the coordinator
+
+1. **`REFACTOR_PLAN.md` §2's GT-save command runs only the io route**, which cannot see `project_bridge.rs`'s document
+   builders, the code T4 and T5 move. Until T4 the plan's GT-save row should name the two-step app command above
+   (a file this lane does not own).
+2. **The GT-save clause "the params member may differ by exactly the step's own new switch key" is not implemented.**
+   The app re-save writes every `PARAMS` row from the live params, so at the first R1.5 step that adds a switch,
+   `params.json` in the populated self-anchor and in the `.app.tsv` records goes red. The step must re-record
+   (`RESAVE_GATE_RECORD=1`) after checking by hand that the only difference is its own key, or the gate gets an
+   allowed-key switch then.
+3. **GT-func covers 271 of 929 `#[func]`s.** The 270 `&self` readouts that take arguments (and every `&mut self` one) are
+   excluded by rule, not by reading their bodies. In the world phase, 30 of the 271 lines are empty or null
+   (`Array[]`, `{}`, `null`), so those functions' keys are not seen either: `annotation_last_step`,
+   `civ_custom_religions`, `conflict_list`, `auto_label_list`, `settlement_name_rows`, `labels_generated_counts`,
+   `river_name_rows`, `follow_label_lines`, `landmark_rejects`, `gpu_last_device_usage`, `stale_stages`,
+   `asset_pack_colour`, `pack_trait_art_status`, `civ_province_lines`, `build_province_boundary_texture`,
+   `build_province_boundary_texture_inland`, `sculpt_get_grid_snap`, `icon_custom_slots`, `icon_armed`,
+   `build_paint_preview_texture`, `build_paint_preview_patch`, `region_get`, `view3d_world`, `get_civ_territory_year`,
+   `as_pin_catalog`, `as_collections`, `landmarks`, `landmark_names`, `landmark_funnels`, `journey_resnap_report`.
+4. **Q-6's "exactly 14 lines".** Of Q-6's 14 names, 7 are called by the probe (`timeline_imported_counts`,
+   `knowledge_world_input_json`, `asset_pack_colour`, `route_join_ways`, `ns_can_undo_rename`, `rock_lod_detail`,
+   `town_frozen_count`) and 7 are excluded (take arguments, `&mut self` or LLM). X1's deletion therefore removes 14 rows
+   from `_func_shape_list.txt` and 14 lines from the dump (7 functions x 2 phases): the count matches by coincidence,
+   and X1 must also delete the 14 list rows or the `ClassDB` check fails.
+5. **The shape dump's world is the opened G0-d fixture** (`project_open`), as the plan says ("the G0-d world"), not a
+   freshly generated one.
+6. **Frozen town flagged on open (possible product finding, FX-08 / TL area).** A scratch `--build` run printing
+   `towns_check_all()` (not committed): after the freeze, before the save and after `project_open` the town reads
+   `unchanged`, yet `project_open` warns "1 frozen town was drawn by older rules or other town switches". The drift
+   is not in the geometry; the open's rules comparison disagrees with the session that froze it, in a same-build round
+   trip. G0-g, G0-h and FX-08a use this world.
+7. **The C: drive filled during this lane's run** (`os error 112` at 9.8 GB free, other lanes building at the same time);
+   other lanes' builds may have failed for the same reason.
