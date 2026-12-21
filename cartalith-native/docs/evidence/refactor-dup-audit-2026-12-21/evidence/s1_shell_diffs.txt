@@ -1,0 +1,40 @@
+### journey_planner_view.gd::_fmt_thousands  vs  viewport_host.gd::_fmt_thousands
+rc=0
+### browse_dialog.gd::_ignore_mouse  vs  open_project_dialog.gd::_ignore_mouse
+rc=0
+### browse_dialog.gd::_ignore_mouse  vs  phone_project_picker.gd::_ignore_mouse
+6a7
+> 
+rc=1
+### faction_roster_window.gd::_thousands  vs  place_search.gd::_thousands
+rc=0
+### asset_library_window.gd::_popup_full  vs  data_manager_window.gd::_popup_full
+rc=0
+### cartography_workspace.gd::category_expander  vs  civilization_workspace.gd::category_expander
+rc=0
+### browse_dialog.gd::_pad  vs  open_project_dialog.gd::_pad
+9a10
+> 
+rc=1
+### export_dialog.gd::_thousands  vs  view3d_gate.gd::_grouped
+1c1
+< static func _thousands(n: int) -> String:
+---
+> static func _grouped(n: int) -> String:
+rc=1
+### asset_library_window.gd::_overwrite_guard  vs  data_manager_window.gd::_overwrite_guard
+rc=0
+### llm_assistant_window.gd::_field_h  vs  llm_settings_window.gd::_field_h
+rc=0
+### right_dock.gd::_engine_busy  vs  world_workspace.gd::_engine_busy
+rc=0
+### command_index.gd::_gather_menu_buttons  vs  shortcuts_dialog.gd::_gather_menu_buttons
+rc=0
+### right_dock.gd::_write_layers  vs  render_workspace.gd::_apply_layer_stack
+1c1
+< func _write_layers(rows: Array) -> bool:
+---
+> func _apply_layer_stack(rows: Array) -> bool:
+rc=1
+### right_dock.gd::_ramp_metres  vs  render_workspace.gd::_ramp_metres
+rc=0

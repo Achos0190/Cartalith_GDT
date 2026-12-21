@@ -1,0 +1,1 @@
+# crates/cartalith-godot/src/lib.rs::recompute_stale_stages lines 10903..10913

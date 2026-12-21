@@ -1,0 +1,8 @@
+# crates/cartalith-engine/src/staleness.rs::recompute_stale lines 228..265
+  3  Arc::make_mut  @ 242,243,244
+  3  any_stale  @ 235,235,261
+  3  id  @ 233,233,261
+  3  name  @ 255,257,262
+  2  len  @ 230,230
+  2  mark_recomputed  @ 254,256
+  2  push  @ 255,257
