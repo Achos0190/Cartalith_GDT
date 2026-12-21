@@ -3,3 +3,4 @@
 mod pass_relief_measure;
 mod region_edit_limits;
 mod river_entities;
+mod variant_type_guard;
