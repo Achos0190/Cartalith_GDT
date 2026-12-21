@@ -1066,6 +1066,9 @@ mod tests {
     use super::*;
 
     /// Test helper: the region facts of a painted 60 x 40-cell region in a 2048 x 1311 world with a 4000 m peak, with its mask rows, stroke, axis, height profile and ground figures.
+    // FX-01: the axis `[0.7071, -0.7071]` is a deliberately 4-digit unit vector (a region fact as the assistant is shown it), not
+    // an approximation of `FRAC_1_SQRT_2` to replace; clippy's deny-by-default `approx_constant` would otherwise stop `cargo clippy`.
+    #[allow(clippy::approx_constant)]
     fn facts() -> Value {
         json!({
             "world": {"w": 2048, "h": 1311, "peak_m": 4000.0, "highest_m": 5149.0},
@@ -1172,6 +1175,8 @@ mod tests {
 
     /// Protects: F12 fix 2: the kind and geometry are stated as literals. MUTATION: swap the compass names or drop the width.
     #[test]
+    // FX-01: the compass-direction inputs are 4-digit unit vectors on purpose (see `facts`), so `approx_constant` is allowed here.
+    #[allow(clippy::approx_constant)]
     fn f12_2_the_region_kind_and_geometry_are_stated() {
         let t = cat().region_text();
         assert!(t.contains("Region kind: a painted stroke (a path of dabs), 24 km long, about 7 km wide, running south-west to north-east."), "{t}");

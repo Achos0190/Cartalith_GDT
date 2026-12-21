@@ -110,7 +110,7 @@ independent review.
 |---|---|
 | Workspace tests | `cargo test --workspace --no-fail-fast` -- same pass count, no new failure (known reds named) |
 | JS goldens | every golden test byte-identical; a moved golden stops the step |
-| World digests | `device_stage_bench` CPU digest (e.g. `terrain=632b22edf25908e1 civ=…`) identical; GPU-path digest identical |
+| World digests | `device_stage_bench` CPU digest identical (the current reference digest is the RR record, `REFACTOR_PLAN.md` §3.4, which replaces the stale example this row once carried); GPU-path digest identical |
 | Baselines | `fh_r2_baseline`, `g1_baseline` (and other `#[ignore]` harnesses) pass unchanged |
 | Saves | an old save opens and re-saves byte-identical (`SAVEFILE_COMPAT.md`) |
 | Rendered frames | fixed-seed frame sets (desktop, phone) pixel-identical before/after (`_viewerframe_probe`, `_declutter_probe`, `cel_toon`/`export_raster` census) |
