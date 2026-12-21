@@ -781,6 +781,8 @@ recurs.
 - **Root cause:** synthetic and real mouse input are delivered to whichever window has the foreground. Two windowed runs on one desktop interleave, so clicks land in the wrong app and both runs fail or, worse, one passes on the other's click.
 - **Rule:** take the lock before a windowed run (`C:/cw/.win_lock`, created exclusively, removed in a `finally`), and wait or run headless if it is held; headless runs need no lock.
 - **How to verify:** two concurrent windowed probes: the second must wait or refuse; mutation: skip the lock and observe the interference.
+- **×2, 2026-12-21 (build v.26.12.21-002's smoke test):** a lone agent sent real OS mouse clicks after a `SetForegroundWindow` call that failed silently; the Cartalith window stayed behind the owner's Claude desktop app, and a click switched the owner's open conversation. No lock prevents this: the owner's own windows are the other party.
+- **Rule (added):** never send real desktop mouse clicks to drive the app. Post input to the app's own window handle, or drive it from inside Godot (`Input.parse_input_event` in a probe). If a real click is unavoidable, first read the foreground window's title and abort unless it is the Cartalith window.
 - **Evidence:** **[reported by agent]**
 
 ## 8. Stopping Ollama by process name `ollama*` leaves orphaned `llama-server` runners holding VRAM
