@@ -1,0 +1,10 @@
+probe exit 0 ['resavefix probe: PASS']
+MUTANT v4_app_drop_colour_paint: KILLED
+    == populated_2026-12-21 (app): 50 members
+    == pre_substrate_2026-09-24 (app): 20 members
+    == legacy_records_seed24601 (app): 18 members
+    populated_2026-12-21 (app): member dropped: appearance_paint.json
+    populated_2026-12-21 (app, against the fixture itself): member dropped: appearance_paint.json
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+restored project_bridge.rs 371e31fb74024bdc
+EXIT 0

@@ -1282,6 +1282,7 @@ one member's method and writing `preview.png` Deflated went red on the io route,
 `_func_shape_list.txt` (all 929 `#[func]`s: 271 called, 658 excluded with reasons) against `ClassDB` and prints each
 called function's return type and keys with no world and with the G0-d world; byte-stable over two windowed runs.
 Evidence and commands: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/lane-c/README.md`.
+**Opus verification (2026-12-21): FIX FIRST.** G0-d confirmed (io and app routes green, record mode fails, four new mutants and `drop_readme` red, GT-par 7 612 / 0, 5 names added, 0 gone). G0-e2 is stable, but `market_table_ready` (called) starts the markers' job thread (`jobs` 0 -> 1), as can `get_roads_live`, and `vault_all_links` reads bound vault files: all three need to be excluded. Product finding: `param_switches` lacks the per-town `civ_bank_origin` that `switch_record` writes, so `town_open_report` flags every frozen bank-origin town on open. Evidence: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/lane-c-verify/README.md`.
 
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
 
