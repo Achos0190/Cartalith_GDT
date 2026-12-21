@@ -52,4 +52,4 @@ stage-trace = ["cartalith-terrain/stage-trace"]
 
 [dev-dependencies]
 # Reading back an archive `zip_region_export` wrote, in tests only.
-zip = { version = "8.6.0", features = ["deflate"] }
+zip = { version = "9.9.0", features = ["deflate"] }

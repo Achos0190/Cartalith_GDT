@@ -320,7 +320,7 @@ fn with_entry_replaced(buf: &[u8], name: &str, bytes: &[u8]) -> Vec<u8> {
     use std::io::{Read, Write};
     let mut src = zip::ZipArchive::new(std::io::Cursor::new(buf)).unwrap();
     let names: Vec<String> = (0..src.len())
-        .map(|i| src.by_index(i).unwrap().name().to_string())
+        .map(|i| src.by_index(i).unwrap().name().unwrap().into_owned())
         .collect();
     let mut out = Vec::new();
     {

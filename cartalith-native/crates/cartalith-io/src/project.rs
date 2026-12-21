@@ -2132,8 +2132,10 @@ fn read_tree(
     // --- history/territory/<year>.i32, and the foreign-entry census ------
     // Enumerated rather than looked up, because the year is part of the
     // name. Names are collected first: `by_name` borrows the archive.
+    // `name()` is a `Result` since zip 9 (it decodes on demand: UTF-8, else CP437, which maps every byte), so the
+    // `.ok()` drops nothing in practice.
     let all_names: Vec<String> = (0..archive.len())
-        .filter_map(|i| archive.by_index_raw(i).ok().map(|e| e.name().to_string()))
+        .filter_map(|i| archive.by_index_raw(i).ok().and_then(|e| e.name().ok().map(|n| n.into_owned())))
         .collect();
     let history_names: Vec<String> = all_names
         .iter()
@@ -2451,7 +2453,7 @@ mod tests {
         let out: Vec<(String, u32, u64, u64)> = (0..r.len())
             .map(|i| {
                 let e = r.by_index_raw(i).expect("every index is readable");
-                (e.name().to_string(), e.crc32(), e.size(), e.compressed_size())
+                (e.name().unwrap().into_owned(), e.crc32(), e.size(), e.compressed_size())
             })
             .collect();
         assert!(
@@ -2584,7 +2586,7 @@ mod tests {
         let buf = write_to_vec(&ProjectWrite::new(&params, &fields));
         let mut r = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
         let names: Vec<String> = (0..r.len())
-            .map(|i| r.by_index_raw(i).unwrap().name().to_string())
+            .map(|i| r.by_index_raw(i).unwrap().name().unwrap().into_owned())
             .collect();
         assert!(
             !names.iter().any(|n| n == "preview.png"),
@@ -3047,7 +3049,7 @@ mod tests {
         let buf = write_to_vec(&ProjectWrite::new(&params, &fields));
         let mut r = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
         let names: Vec<String> = (0..r.len())
-            .map(|i| r.by_index_raw(i).unwrap().name().to_string())
+            .map(|i| r.by_index_raw(i).unwrap().name().unwrap().into_owned())
             .collect();
         assert!(
             !names.iter().any(|n| n.starts_with(LOD_TILE_PREFIX)),
@@ -3097,7 +3099,7 @@ mod tests {
                 }
                 for i in 0..r.len() {
                     let e = r.by_index_raw(i).unwrap();
-                    if e.name().starts_with(LOD_TILE_PREFIX) {
+                    if e.name().unwrap().starts_with(LOD_TILE_PREFIX) {
                         zw.raw_copy_file(e).unwrap();
                     }
                 }
@@ -3280,7 +3282,7 @@ mod tests {
                 let mut w = zip::ZipWriter::new(Cursor::new(&mut edited));
                 for i in 0..r.len() {
                     let e = r.by_index_raw(i).unwrap();
-                    if e.name() == LOD_TILE_INDEX {
+                    if e.name().unwrap() == LOD_TILE_INDEX {
                         continue;
                     }
                     w.raw_copy_file(e).unwrap();
@@ -3330,7 +3332,7 @@ mod tests {
             let mut w = zip::ZipWriter::new(Cursor::new(&mut damaged));
             for i in 0..r.len() {
                 let e = r.by_index_raw(i).unwrap();
-                if e.name() == "cartography/tiles/1/0/1.u8" {
+                if e.name().unwrap() == "cartography/tiles/1/0/1.u8" {
                     continue;
                 }
                 w.raw_copy_file(e).unwrap();
@@ -3445,7 +3447,7 @@ mod tests {
         let buf = write_to_vec(&p);
         let mut r = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
         let tiles: Vec<String> = (0..r.len())
-            .map(|i| r.by_index_raw(i).unwrap().name().to_string())
+            .map(|i| r.by_index_raw(i).unwrap().name().unwrap().into_owned())
             .filter(|n| n.ends_with(".u8") && n.starts_with(LOD_TILE_PREFIX))
             .collect();
         let mut sorted = tiles.clone();
@@ -3493,7 +3495,7 @@ mod tests {
 
         let mut r = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
         let names: Vec<String> = (0..r.len())
-            .map(|i| r.by_index_raw(i).unwrap().name().to_string())
+            .map(|i| r.by_index_raw(i).unwrap().name().unwrap().into_owned())
             .collect();
         for name in [
             "entities/settlements.json",
@@ -3655,7 +3657,7 @@ mod tests {
                 let mut w = zip::ZipWriter::new(Cursor::new(&mut out));
                 for i in 0..r.len() {
                     let e = r.by_index_raw(i).unwrap();
-                    if e.name() == without {
+                    if e.name().unwrap() == without {
                         continue;
                     }
                     w.raw_copy_file(e).unwrap();
@@ -3813,7 +3815,7 @@ mod tests {
         assert!(back.geology.is_null(), "no member written, none read");
         let names: Vec<String> = {
             let z = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
-            z.file_names().map(str::to_string).collect()
+            z.file_names().map(|n| n.unwrap().into_owned()).collect()
         };
         assert!(!names.iter().any(|n| n.contains("rock_") || n.contains("regolith")), "{names:?}");
 
@@ -3874,7 +3876,7 @@ mod tests {
             let mut w = zip::ZipWriter::new(Cursor::new(&mut out));
             for i in 0..src.len() {
                 let e = src.by_index_raw(i).unwrap();
-                if e.name() == "rasters/strahler_order.u8" {
+                if e.name().unwrap() == "rasters/strahler_order.u8" {
                     continue;
                 }
                 w.raw_copy_file(e).unwrap();
@@ -4171,7 +4173,7 @@ mod tests {
             let mut w = zip::ZipWriter::new(Cursor::new(&mut bumped));
             for i in 0..r.len() {
                 let e = r.by_index_raw(i).unwrap();
-                if e.name() == PROJECT_MANIFEST {
+                if e.name().unwrap() == PROJECT_MANIFEST {
                     continue;
                 }
                 w.raw_copy_file(e).unwrap();
@@ -4310,7 +4312,7 @@ mod tests {
     /// Every entry name in a written archive, in on-disk order.
     fn entry_names(buf: &[u8]) -> Vec<String> {
         let mut r = zip::ZipArchive::new(Cursor::new(buf)).unwrap();
-        (0..r.len()).map(|i| r.by_index_raw(i).unwrap().name().to_string()).collect()
+        (0..r.len()).map(|i| r.by_index_raw(i).unwrap().name().unwrap().into_owned()).collect()
     }
 
     /// One entry's decompressed bytes, read out of a written archive by name.
@@ -4479,12 +4481,12 @@ mod tests {
             let mut r = zip::ZipArchive::new(Cursor::new(&buf)).unwrap();
             for i in 0..r.len() {
                 let e = r.by_index_raw(i).unwrap();
-                let want = if e.name().starts_with("rasters/") || e.name().starts_with("history/") {
+                let want = if e.name().unwrap().starts_with("rasters/") || e.name().unwrap().starts_with("history/") {
                     zip::CompressionMethod::Zstd
                 } else {
                     zip::CompressionMethod::Deflated
                 };
-                assert_eq!(e.compression(), want, "{}", e.name());
+                assert_eq!(e.compression(), want, "{}", e.name().unwrap());
             }
         }
         // History stays the plain dump.
@@ -4523,7 +4525,7 @@ mod tests {
             let mut r = zip::ZipArchive::new(Cursor::new(buf)).unwrap();
             for i in 0..r.len() {
                 let e = r.by_index_raw(i).unwrap();
-                assert_eq!(e.compression(), zip::CompressionMethod::Deflated, "{}", e.name());
+                assert_eq!(e.compression(), zip::CompressionMethod::Deflated, "{}", e.name().unwrap());
             }
         }
         let planes: Vec<u8> = {
@@ -4621,7 +4623,7 @@ mod tests {
             let mut r = zip::ZipArchive::new(Cursor::new(&ok)).unwrap();
             let mut w = zip::ZipWriter::new(Cursor::new(&mut out));
             for i in 0..r.len() {
-                let is_manifest = r.by_index_raw(i).unwrap().name() == "project.json";
+                let is_manifest = r.by_index_raw(i).unwrap().name().unwrap() == "project.json";
                 if is_manifest {
                     let mut t = String::new();
                     r.by_index(i).unwrap().read_to_string(&mut t).unwrap();
@@ -4659,7 +4661,7 @@ mod tests {
                 let mut w = zip::ZipWriter::new(Cursor::new(&mut out));
                 for i in 0..r.len() {
                     let e = r.by_index_raw(i).unwrap();
-                    if drop_shuffled && e.name() == "rasters/heightmap.delta-shuffled.f32" {
+                    if drop_shuffled && e.name().unwrap() == "rasters/heightmap.delta-shuffled.f32" {
                         continue;
                     }
                     w.raw_copy_file(e).unwrap();
