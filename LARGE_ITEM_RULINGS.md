@@ -3208,3 +3208,20 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
    `export_presets.cfg`; confirmed by listing the `.pck`.
 6. **Refactor timings are PC only for now** (owner, 2026-12-21): the 6T before/after runs when the owner is home and
    says so; the standing no-device rule holds.
+7. **The design's owner questions** (owner, 2026-12-21, on `REFACTOR_DESIGN.md` §10, Q-1 to Q-9 and FX-10):
+   - **Q-1 (b2), carve last:** river carving moves after the last terrain pass, so the drawn network (stream order,
+     river mask, river floor) matches the final surface (not Fable's default, re-derive without carving).
+   - **Q-2 (b3), land now:** a closing climate and flow refresh after the last terrain writer lands in R1.5; lake
+     counts are recorded before and after; up to 10 % more generation time on the PC is accepted.
+   - **Q-3 (a4), accept:** civ reads the rock column; old saves open unchanged, and only an explicit re-populate gives
+     the rock-aware result.
+   - **Q-4, the narrow no-break space (U+202F)** is the one thousands separator in the whole UI.
+   - **Q-5, yes:** new crates `cartalith-render` and `cartalith-app`; `params` moves into `cartalith-engine`.
+   - **Q-8 (b4), measure then exempt:** river-mouth cells are exempted from Ruling IH's coast hold only if they exist
+     and the coast metrics do not get worse.
+   - **Q-9 (a1, a2), fix in R1.5:** the orogen relief and dissection outside the causal belts' zones become rock- and
+     fold-aware before R2 (not Fable's default, park), an Opus xhigh lane; overlaps with the parked moat and BR-6
+     rows are flagged, not folded in.
+   - **FX-10, switch:** `js_hypot` / `js_exp` on every parity-bound path; app worlds may shift.
+   - Not asked, Fable's defaults stand: Q-6 deletes the 14 unreferenced `#[func]`s after a dynamic-reference search;
+     Q-7 (only if it arises) GDScript wins for `plates_for_km`, Rust for `overlay_adjust`.
