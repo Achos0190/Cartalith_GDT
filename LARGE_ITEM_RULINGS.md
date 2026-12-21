@@ -3273,3 +3273,9 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       conflicts, world name): re-applied by stable keys after a regenerate or re-populate; what no longer resolves is
       flagged, never deleted.
     - NQ-3 not asked; the plan's default stands: Fable review 1 after T8.
+13. **The owner's eye is the gate for every world-moving R1.5 change** (owner, 2026-12-21: "comparing with the before
+    refractor and after will not lead to a positive result. Might be better if the human factor is used her as a visual
+    check? For the gui nothing really moves tho."). Before/after digests gate only the steps meant to move nothing (T8,
+    R2, R3; the GUI frame gate throughout). Each block-D item that moves a world shows the owner its §5 frames before and
+    after at four zooms with its ruler's numbers, and its switch stays off until the owner has seen them
+    (`REFACTOR_PLAN.md` OG-10).

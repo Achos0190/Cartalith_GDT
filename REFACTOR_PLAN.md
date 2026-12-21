@@ -862,7 +862,7 @@ Every block-D item that moves a world carries, in its evidence folder:
 | C-7 | I-6, `sea_level` equal to the switch-off world's |
 | C-8 | the settlement and resource maps, `fh_r2_baseline`'s M0 hashes |
 
-3. **Frames at several zooms:** x1, x4, x16 and x64 (memory: zoom gains detail), before and after, of the same world and window. Image quality must not get worse at any zoom.
+3. **Frames at several zooms, for the owner's eye (OG-10, Ruling LC item 13):** x1, x4, x16 and x64 (memory: zoom gains detail), before and after, of the same world and window. Image quality must not get worse at any zoom.
 4. **Lake counts** before and after, on the 20 baseline worlds, for every item that changes the field. The parked lake-loss row is measured here, not fixed.
 5. **Timing:** median [min..max], PC only, against the parent commit.
 6. **The §7p switch**, where D-2 gives one:
@@ -889,6 +889,7 @@ Every step also follows Ruling BK annotation for new and changed code, and runs 
 | OG-5 | any switch-on | a ruled bar that fails: HIT or NOT HIT | the switch stays off |
 | OG-6 | FX-09a | no published zip version clears all eight advisories | zip stays; the rest of FX-09 lands |
 | OG-7 | any step | TOTAL median more than 10 % over R0's maximum (Ruling LC item 7, Q-2) | the step stops |
+| OG-10 | every block-D item that moves a world (Ruling LC item 13) | its §5 frames, before and after at x1, x4, x16 and x64, side by side, with its ruler's numbers | the switch stays off |
 | OG-8 | RX-06 | `sea0` and `sea_for_scale` against the final sea level on World-Structure worlds | no change |
 | OG-9 | FX-15d | `_simplify_keep` differs from its Rust candidate | the GDScript stays |
 | — | each phase | the owner's go (memory: refactor planning order) | wait |
