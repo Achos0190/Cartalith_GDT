@@ -1,0 +1,22 @@
+R2-0 lane D verification (verifier run, base b0ad5ed9). Scripts mut.py / c6.py in this folder drive frame_gate.main on temp copies
+(C:/cw/v0d_run/tmp, deleted/overwritten each mutant); R0 and lane D frames were only read.
+
+1  --self-pairs on R0: "9 cells, 49 frames compared, 1017 reference check lines, 0 cell(s) failed -> PASS"  (CONFIRMED)
+2  unfiltered plan command, R0 vs fresh, final masks: 29 cells, 223 frames, 3079 lines, 1 failed; the one FAIL is townpins phone
+   "NEW FAIL LINE: FAIL P1 phone/pins/x4 the drawn pin is the faction colour (1 of 2)" (+ "OK LINE MISSING ... (2 of 2)")  (CONFIRMED,
+   in-sample: the masks were built from this run; 2 of the 28 PASS rows are newworld_sync skipped)
+3  selftest: "27 checks, 0 bad -> PASS"  (CONFIRMED)
+M1 whole-frame 1 px shift (np.roll x by 1) of every masked frame, 18 masked cells: control rc=0, mutant rc=1 in all 18 (every frame flagged)
+M2 OK-line numbers: bytes 3627478->3627479, "2154 x 1642"->"2154 x 1643", "bands": 1->2, "3.6 MB"->"3.7 MB": rc=1 each (OK LINE MISSING).
+   clocks (" in 99.5 s", "ms": 99999.1), "T 700ms" probe label, godot.log (7 bytes), 127.0.0.1:11434: rc=0 (swallowed, see normaliser audit)
+   sweep: every digit run of every OK line of R0's logs incremented by 1 (6186 mutations): 176 survive, none in a measured product value of a log line
+   (survivors = scratch-path digits, ms, port, godot.log bytes, summary-line counts, ctxphone time_left got/want, T 400ms labels)
+M3 re-encode with identical pixels (PIL optimize): viewerframe frame 319464 -> 305848 bytes, pixels equal: BYTE MISMATCH rc=1;
+   declutter *_export_circles.png 1289933 -> 1264673 bytes: BYTE MISMATCH rc=1
+EXTRA census.tsv (byte-mode text compare uses the log normalisers): tooltip "1.0 s" -> "9.0 s": rc=0 (swallowed);
+   moving a value between empty tab columns (class->row): rc=0 (tabs collapse); a real text change: rc=1
+EXTRA a FAIL line printed 4x instead of 1x on a red probe: rc=0 (FAIL set, not multiset)
+6  window inversion (60x12) in an unmasked area: FAIL in 12 of 12 cells tried, 720 px; in a fully masked area: PASS (undetected) in 11 of 11
+   cells where such a window exists; 4 px shift of a 100x28 button: FAIL unmasked in 6 of 6; PASS (undetected) fully masked in 3 of 3 where one exists
+holdout: masks_tool holdout reproduced byte for byte (holdout_reproduced.txt == lane-d/holdout_output.txt).
+   leaky cells = 9 (not 8), stable = 9 (not 10): folds with a non-zero left-out run, excluding R0's own runs: leaky 18/27 (67 %), stable 0/26
