@@ -3262,3 +3262,14 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     the carve is the last terrain write (flank lakes and river mouths measured); CO-8 the closing climate and flow
     after the carve on every app world, plus a climate before the ice; CO-9 rock resistance before the mountain relief
     (Q-9); CO-10 the levelling spares craters on maps with no belt; CO-11 every stage in §3.12's keep table stays.
+12. **`REFACTOR_PLAN.md` approved; code work starts** (owner, 2026-12-21, "Approve, start"): R2-0's test-only gate
+    harnesses and T8's identity split begin; R1.5's owner gates (CO-1's frames before CO-2, the crater calibration
+    sheet, OG-6 the zip version) still come to the owner. With it:
+    - **D-2, a switch for an R1.5 fix is on when absent from a save** (an amendment to `DECISIONS.md` §7p, recorded
+      there): old saves regenerate with the fixes.
+    - **NQ-1, sculpt is re-applied after a same-seed regenerate**; Ruling JR's lock warning stays only for a
+      regenerate that does not keep data, with its wording corrected.
+    - **NQ-2, civilisation edits are user-made data** (roster, custom religions, renames, place extras, added years,
+      conflicts, world name): re-applied by stable keys after a regenerate or re-populate; what no longer resolves is
+      flagged, never deleted.
+    - NQ-3 not asked; the plan's default stands: Fable review 1 after T8.

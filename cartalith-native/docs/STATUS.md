@@ -40,7 +40,7 @@
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
   yet (held: no HTML work).
 - **Two boundaries, one rule** (`DECISIONS.md` §7p). A deliberate change is a switch that is **on in `params::defaults`**
-  (new worlds in the app), **off in `WorldParams::defaults`** (the golden baseline) and **off when absent from a save**.
+  (new worlds in the app), **off in `WorldParams::defaults`** (the golden baseline) and **off when absent from a save** (except the refactor's R1.5 fix switches, which are on when absent: `DECISIONS.md` §7p amendment of 2026-12-21, Ruling LC item 12).
   JS goldens never move. Town-look and generation-rule switches are hidden (`params::NOT_OFFERED`).
 
 ## Switches on in the app

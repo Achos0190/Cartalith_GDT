@@ -966,6 +966,11 @@ approach itself is the problem.
 absent from a save**, unless the line says otherwise. One line per entry, in the order recorded; the full
 entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §7p.
 
+**Amendment, 2026-12-21 (owner, Ruling LC item 12; `REFACTOR_PLAN.md` D-2).** A switch introduced for a refactor
+R1.5 fix is **on when absent from a save**: it is hidden, on in `params::defaults`, off in `WorldParams::defaults`, and
+not in `LOADS_WHEN_ABSENT`, so `params::apply_saved_state` keeps the live value and an old save regenerates with the
+fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the rule above.
+
 - 2026-10-25 - abundant land feeds a field army, not a treasury (owner Ruling DE).
 - 2026-10-26 - conscription and railways on the industrial rows (owner Ruling DL).
 - 2026-11-22 - plates, drift and volcano count stay editable under a World-Structure archetype (owner finding F28). Keys named: `tect.plates`, `tect.vel`, `volc.count`.
