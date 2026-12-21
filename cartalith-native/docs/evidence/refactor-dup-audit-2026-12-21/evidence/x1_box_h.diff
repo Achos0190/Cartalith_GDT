@@ -1,0 +1,57 @@
+2,9c2,6
+<     debug_assert_eq!(src.len(), w * h);
+<     debug_assert_eq!(dst.len(), w * h);
+<     let norm = 1.0 / (2.0 * r as f64 + 1.0);
+<     let wi = w as i64;
+<     dst.par_chunks_mut(w)
+<         .zip(src.par_chunks(w))
+<         .for_each(|(dst_row, src_row)| {
+<             let mut acc = 0.0f64;
+---
+>     let norm = 1.0 / (2 * r + 1) as f64;
+>     dst[..w * h].par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
+>         let row = y * w;
+>         let mut acc = 0.0f64;
+>         let idx = |k: i64| -> usize {
+11,14c8
+<                 for k in -r..=r {
+<                     let idx = cartalith_jsmath::wrap_index(k, wi) as usize;
+<                     acc += src_row[idx] as f64;
+<                 }
+---
+>                 (((k % w as i64) + w as i64) % w as i64) as usize
+16,19c10
+<                 for k in -r..=r {
+<                     let idx = k.clamp(0, wi - 1) as usize;
+<                     acc += src_row[idx] as f64;
+<                 }
+---
+>                 k.clamp(0, w as i64 - 1) as usize
+21,35c12,22
+<             #[allow(clippy::needless_range_loop)]
+<             for x in 0..w {
+<                 dst_row[x] = (acc * norm) as f32;
+<                 let xi = x as i64;
+<                 if wrap {
+<                     let o = cartalith_jsmath::wrap_index(xi - r, wi);
+<                     let i = cartalith_jsmath::wrap_index(xi + r + 1, wi);
+<                     acc += src_row[i as usize] as f64 - src_row[o as usize] as f64;
+<                 } else {
+<                     let o = (xi - r).clamp(0, wi - 1) as usize;
+<                     let i = (xi + r + 1).clamp(0, wi - 1) as usize;
+<                     acc += src_row[i] as f64 - src_row[o] as f64;
+<                 }
+<             }
+<         });
+---
+>         };
+>         for k in -r..=r {
+>             acc += src[row + idx(k)] as f64;
+>         }
+>         for (x, d) in drow.iter_mut().enumerate() {
+>             *d = (acc * norm) as f32;
+>             let o = idx(x as i64 - r);
+>             let i = idx(x as i64 + r + 1);
+>             acc += src[row + i] as f64 - src[row + o] as f64;
+>         }
+>     });

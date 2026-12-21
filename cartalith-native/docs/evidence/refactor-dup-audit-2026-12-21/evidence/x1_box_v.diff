@@ -1,0 +1,52 @@
+2,9c2,5
+<     let norm = 1.0 / (2.0 * r as f64 + 1.0);
+<     let hi = h as i64;
+<     let nb = w.div_ceil(BOX_V_BLOCK);
+<     let mut scratch = vec![0f32; nb * BOX_V_BLOCK * h];
+<     scratch.par_chunks_mut(BOX_V_BLOCK * h).enumerate().for_each(|(bi, blk)| {
+<         let x0 = bi * BOX_V_BLOCK;
+<         let bw = BOX_V_BLOCK.min(w - x0);
+<         let mut acc = [0f64; BOX_V_BLOCK];
+---
+>     let norm = 1.0 / (2 * r + 1) as f64;
+>     let clamp_y = |k: i64| -> usize { k.clamp(0, h as i64 - 1) as usize };
+>     for x in 0..w {
+>         let mut acc = 0.0f64;
+11,15c7
+<             let idx = k.clamp(0, hi - 1) as usize;
+<             let row = &src[idx * w + x0..idx * w + x0 + bw];
+<             for (a, &v) in acc.iter_mut().zip(row) {
+<                 *a += v as f64;
+<             }
+---
+>             acc += src[clamp_y(k) * w + x] as f64;
+18,29c10,13
+<             let out = &mut blk[y * BOX_V_BLOCK..y * BOX_V_BLOCK + bw];
+<             for (o, &a) in out.iter_mut().zip(&acc) {
+<                 *o = (a * norm) as f32;
+<             }
+<             let yi = y as i64;
+<             let o = (yi - r).clamp(0, hi - 1) as usize;
+<             let i = (yi + r + 1).clamp(0, hi - 1) as usize;
+<             let row_in = &src[i * w + x0..i * w + x0 + bw];
+<             let row_out = &src[o * w + x0..o * w + x0 + bw];
+<             for ((a, &vi), &vo) in acc.iter_mut().zip(row_in).zip(row_out) {
+<                 *a += vi as f64 - vo as f64;
+<             }
+---
+>             dst[y * w + x] = (acc * norm) as f32;
+>             let o = clamp_y(y as i64 - r);
+>             let i = clamp_y(y as i64 + r + 1);
+>             acc += src[i * w + x] as f64 - src[o * w + x] as f64;
+31,39c15
+<     });
+<     dst[..w * h].par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
+<         for bi in 0..nb {
+<             let x0 = bi * BOX_V_BLOCK;
+<             let bw = BOX_V_BLOCK.min(w - x0);
+<             let from = bi * BOX_V_BLOCK * h + y * BOX_V_BLOCK;
+<             drow[x0..x0 + bw].copy_from_slice(&scratch[from..from + bw]);
+<         }
+<     });
+---
+>     }

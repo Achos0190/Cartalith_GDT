@@ -1,0 +1,1967 @@
+=== ./cartalith-assets/src/raster.rs:346 fn encode_png_luma16 (def line 318) 
+   318 pub fn encode_png_luma16(w: u32, h: u32, gray: Vec<u16>) -> Result<Vec<u8>, ImageError> {
+   319     let expected = u64::from(w) * u64::from(h);
+   320     if gray.len() as u64 != expected {
+   321         return Err(ImageError::BufferSize { expected, actual: gray.len() as u64 });
+   322     }
+   323     let buf = image::ImageBuffer::<image::Luma<u16>, Vec<u16>>::from_raw(w, h, gray)
+   324         .ok_or(ImageError::BufferSize { expected, actual: expected })?;
+   325     let mut out = Vec::new();
+   326     image::DynamicImage::ImageLuma16(buf)
+   327         .write_to(&mut std::io::Cursor::new(&mut out), image::ImageFormat::Png)
+   328         .map_err(ImageError::Encode)?;
+   329     Ok(out)
+   330 }
+   331 
+   332 // ---------------------------------------------------------------------------
+   333 // itemHash
+   334 // ---------------------------------------------------------------------------
+   335 
+   336 /// Real content hash from decoded pixels — the reference's `itemHash(img,w,h)`
+   337 /// (line 26913): downsample to 32×32, FNV-1a-with-stride-7 over the result,
+   338 /// append `-{w}x{h}` (the *original* dimensions, not the thumbnail's). See the
+   339 /// module docs for why this need not, and cannot, match the reference's own
+   340 /// output byte for byte — it only needs to be deterministic (same pixels in,
+   341 /// same string out) for [`crate::library::duplicate_groups`]'s dedup to work.
+   342 ///
+   343 /// The downsample uses `image`'s `Triangle` (bilinear-equivalent) filter — a
+   344 /// concrete, deterministic choice standing in for the reference's own
+   345 /// implementation-defined canvas resample. The hash constants themselves (FNV
+   346 /// offset basis `0x811c9dc5`, prime `0x01000193`, stride 7, 32-bit wrapping
+   347 /// multiply) are ported verbatim; only the resampling kernel that produces the
+   348 /// bytes those constants hash is a deliberate substitution.
+   349 pub fn item_hash(img: &DecodedImage) -> String {
+   350     let thumb = thumbnail_32(img);
+   351     let mut hsh: u32 = 0x811c_9dc5;
+   352     let mut i = 0usize;
+   353     while i < thumb.len() {
+   354         hsh ^= u32::from(thumb[i]);
+   355         hsh = hsh.wrapping_mul(0x0100_0193);
+   356         i += 7;
+   357     }
+   358     format!("{hsh:x}-{}x{}", img.w, img.h)
+   359 }
+   360 
+=== ./cartalith-assets/src/raster.rs:351 fn item_hash (def line 349) 
+   349 pub fn item_hash(img: &DecodedImage) -> String {
+   350     let thumb = thumbnail_32(img);
+   351     let mut hsh: u32 = 0x811c_9dc5;
+   352     let mut i = 0usize;
+   353     while i < thumb.len() {
+   354         hsh ^= u32::from(thumb[i]);
+   355         hsh = hsh.wrapping_mul(0x0100_0193);
+   356         i += 7;
+   357     }
+   358     format!("{hsh:x}-{}x{}", img.w, img.h)
+   359 }
+   360 
+   361 /// The fixed 32x32 RGBA resample [`item_hash`] hashes -- a solid-colour
+   362 /// buffer for a degenerate 0-width/height image, so hashing never divides
+   363 /// or samples out of bounds.
+   364 fn thumbnail_32(img: &DecodedImage) -> Vec<u8> {
+   365     if img.w == 0 || img.h == 0 {
+=== ./cartalith-assets/src/raster.rs:903 fn fnv (def line 901) [TEST MOD]
+   901     fn fnv(b: &[u8]) -> u64 {
+   902         assert!(!b.is_empty(), "an empty buffer hashes to the basis");
+   903         b.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &x| (h ^ x as u64).wrapping_mul(0x0000_0100_0000_01b3))
+   904     }
+   905 
+   906     /// Protects: the spliced constant really is the PNG `sRGB` chunk for
+   907     /// intent 0 -- length 1, type, data byte 0, and a CRC this test computes
+   908     /// independently. A wrong CRC would make strict decoders reject every
+   909     /// default export.
+   910     #[test]
+   911     fn the_srgb_chunk_constant_is_the_png_crates_own_bytes_and_crc() {
+   912         let c = SRGB_CHUNK_PERCEPTUAL;
+   913         assert_eq!(&c[..4], &[0, 0, 0, 1], "length");
+   914         assert_eq!(&c[4..8], b"sRGB", "type");
+   915         assert_eq!(c[8], 0, "rendering intent 0 = perceptual (PNG specification, sRGB)");
+   916         assert_eq!(u32::from_be_bytes(c[9..13].try_into().unwrap()), crc32(&c[4..9]), "CRC");
+   917         assert_eq!(AFTER_IHDR, 33, "signature 8 + IHDR 25");
+=== ./cartalith-civ/src/landmark/raised_kinds.rs:771 fn pool_pilgrimage (def line 712) 
+   712 pub(super) fn pool_pilgrimage(c: &Ctx<'_>, placed: &[Landmark]) -> Option<Pool> {
+   713     let territory = c.territory?;
+   714     let sites = c.inp.civ_sites;
+   715     if c.inp.faiths.is_empty() || sites.is_empty() {
+   716         return None;
+   717     }
+   718     let (gw, gh, n) = (c.inp.gw, c.inp.gh, c.n);
+   719     let cell = if c.cell_km > 0.0 { c.cell_km } else { 1.0 };
+   720     let way_d = c.ways.as_ref().map(|g| chamfer(gw, gh, (0..n).filter(|&i| g.ways_here[i] > 0).map(|i| (i, 0))).0);
+   721     let by_belief = c.inp.pilgrim_belief;
+   722     let towns: Vec<(&CivSite, Option<&FactionFaith>)> = sites
+   723         .iter()
+   724         .filter(|s| s.x < gw && s.y < gh && (city_or_above(s.kind) || s.kind == crate::SettlementKind::Town))
+   725         .map(|s| (s, faith_of(c, s.faction).filter(|f| !matches!(f.religion.as_str(), "" | "none"))))
+   726         .collect();
+   727     let mut p = Pool::new();
+   728     p.overlay = true;
+   729     let mut t: Vec<f32> = Vec::new();
+   730     for lm in placed.iter().filter(|l| PILGRIM_BASES.contains(&l.kind.as_str())) {
+   731         let i = lm.y * gw + lm.x;
+   732         if i >= n {
+   733             continue;
+   734         }
+   735         let Some(faith) = faith_of(c, territory[i]).filter(|f| !matches!(f.religion.as_str(), "" | "none")) else {
+   736             p.rejected_constraint += 1;
+   737             continue;
+   738         };
+   739         let mut reach: Vec<(f64, &CivSite)> = towns
+   740             .iter()
+   741             .filter(|(s, own)| adheres(s, *own, faith, by_belief))
+   742             .map(|(s, _)| {
+   743                 let (dx, dy) = (s.x as f64 - lm.x as f64, s.y as f64 - lm.y as f64);
+   744                 ((dx * dx + dy * dy).sqrt() * cell, *s)
+   745             })
+   746             .filter(|(d, _)| *d <= PILGRIM_REACH_KM)
+   747             .collect();
+   748         reach.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.tid.cmp(&b.1.tid)));
+   749         let road = way_d.as_ref().map(|w| (w[i] as f64) * cell);
+   750         let far = reach.last().copied();
+   751         let ok = reach.len() >= PILGRIM_MIN_TOWNS
+   752             && far.is_some_and(|(d, _)| d > PILGRIM_JOURNEY_KM)
+   753             && road.is_some_and(|d| d <= PILGRIM_ROAD_KM.max(cell));
+   754         let Some((far_d, far_s)) = far.filter(|_| ok) else {
+   755             p.rejected_constraint += 1;
+   756             continue;
+   757         };
+   758         let gravity: f64 = reach
+   759             .iter()
+   760             .map(|(d, s)| if s.population.is_finite() && s.population > 0.0 { s.population / d.max(cell).powf(GRAVITY_BETA) } else { 0.0 })
+   761             .sum();
+   762         let base = lm.label.as_deref().or_else(|| kind_spec(&lm.kind).map(|k| k.label)).unwrap_or(lm.kind.as_str());
+   763         let facts = vec![
+   764             format!("the place {} towns of {} travel to", reach.len(), faith.religion_label),
+   765             format!("a {} in the land of {}", base, faith.faction_name),
+   766             format!("the farthest, {}, is {} away", far_s.name, fmt_km(far_d)),
+   767             format!("a way {} away", fmt_km(road.unwrap_or(0.0))),
+   768         ];
+   769         p.cands.push(Cand { i, x: lm.x, y: lm.y, facts });
+   770         // One per faith: the group is the faith's label, hashed (FNV-1a) to the walk's u64.
+   771         p.group.push(faith.religion_label.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3)));
+   772         p.label.push(None);
+   773         p.figure.push(None);
+   774         t.push(gravity as f32);
+   775     }
+   776     p.terms.push((PILGRIM_TERMS[0].0, PILGRIM_TERMS[0].1, t));
+   777     Some(p)
+   778 }
+   779 
+=== ./cartalith-civ/src/landmark/refined_view.rs:312 fn for_inputs (def line 266) 
+   266     pub fn for_inputs(inp: &LandmarkInputs<'_>) -> RefineModel {
+   267         let cell_km = inp.cell_km();
+   268         let radius_cells = if cell_km > 0.0 {
+   269             ((VIEW_RADIUS_KM / cell_km).round() as i64).clamp(VIEW_MIN_CELLS, REFINE_VIEW_MAX_CELLS)
+   270         } else {
+   271             VIEW_MIN_CELLS
+   272         };
+   273         let r = radius_cells.max(1) as u64;
+   274         let per_observer = r * (8 * r + 4);
+   275         let cap = (REFINE_STEP_BUDGET / per_observer).clamp(1, REFINE_OBSERVER_CAP as u64) as usize;
+   276         RefineModel {
+   277             radius_cells,
+   278             way_sample_km: REFINE_WAY_SAMPLE_KM,
+   279             way_weight: (VIEW_WAY_WEIGHT as f64 * REFINE_WAY_SAMPLE_KM / VIEW_WAY_SAMPLE_KM) as f32,
+   280             observer_cap: cap,
+   281         }
+   282     }
+   283 }
+   284 
+   285 /// **A refined viewshed over one rectangle**, plus the two content keys that
+   286 /// say whether it is still true. Held by `LandmarkStore::refined_view`, saved
+   287 /// as an optional member of `entities/landmarks.json`.
+   288 #[derive(Clone, Debug, PartialEq)]
+   289 pub struct RefinedViewshed {
+   290     /// The view this covers.
+   291     pub rect: ViewRect,
+   292     /// The horizon actually in force, in cells — what [`landmark`'s causal
+   293     /// text](super::Derived::view_reach_label) quotes.
+   294     pub radius_cells: i64,
+   295     /// Observers cast (after the reach filter, the cap and the budget).
+   296     pub observers: usize,
+   297     /// Digest of the terrain the pass read; see the module header.
+   298     pub terrain_key: u64,
+   299     /// Digest of the observers and physics the pass used.
+   300     pub observer_key: u64,
+   301     /// `rect.w * rect.h` raw accumulated observer weights, row-major in the
+   302     /// rectangle — the same unnormalised quantity as `Derived::vis`.
+   303     pub vis: Vec<f32>,
+   304 }
+   305 
+   306 /// FNV-1a-64, the digest `cartalith_io::project::lod_source_key` and the
+   307 /// workspace's golden tests already use (standard offset basis and prime). Not
+   308 /// cryptographic; it defends against a *changed* world, not a forged one.
+   309 struct Fnv(u64);
+   310 
+   311 impl Fnv {
+   312     /// Starts a digest at the standard FNV-1a 64-bit offset basis `0xcbf29ce484222325` (published FNV constant, not tuned).
+   313     fn new() -> Self {
+   314         Fnv(0xcbf2_9ce4_8422_2325)
+   315     }
+   316     /// Folds bytes in, one at a time: xor then multiply by the standard FNV 64-bit prime `0x100000001b3` (wrapping). Order-sensitive on purpose; callers must f
+   317     fn bytes(&mut self, b: &[u8]) {
+   318         for &x in b {
+   319             self.0 ^= x as u64;
+   320             self.0 = self.0.wrapping_mul(0x0000_0100_0000_01b3);
+   321         }
+   322     }
+   323     /// Folds a `u64` as eight little-endian bytes, so the digest is the same on every platform endianness.
+   324     fn u64(&mut self, v: u64) {
+   325         self.bytes(&v.to_le_bytes());
+   326     }
+=== ./cartalith-civ/src/landmark/refined_view.rs:314 fn new (def line 313) 
+   313     fn new() -> Self {
+   314         Fnv(0xcbf2_9ce4_8422_2325)
+   315     }
+   316     /// Folds bytes in, one at a time: xor then multiply by the standard FNV 64-bit prime `0x100000001b3` (wrapping). Order-sensitive on purpose; callers must f
+   317     fn bytes(&mut self, b: &[u8]) {
+   318         for &x in b {
+   319             self.0 ^= x as u64;
+   320             self.0 = self.0.wrapping_mul(0x0000_0100_0000_01b3);
+   321         }
+   322     }
+   323     /// Folds a `u64` as eight little-endian bytes, so the digest is the same on every platform endianness.
+   324     fn u64(&mut self, v: u64) {
+   325         self.bytes(&v.to_le_bytes());
+   326     }
+   327     /// Folds an `f64` by its exact bit pattern, not its value: a change of one ulp changes the digest, which is what a terrain-changed check needs (and `-0.0` 
+   328     fn f64(&mut self, v: f64) {
+=== ./cartalith-civ/src/landmark.rs:3050 fn landmark_seed (def line 3049) 
+  3049 fn landmark_seed(world_seed: u64, feature: u64, class: LandmarkClass, version: u64) -> u64 {
+  3050     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+  3051     for v in [world_seed, feature, class.index() as u64, version] {
+  3052         h ^= v;
+  3053         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+  3054         h ^= h >> 33;
+  3055         h = h.wrapping_mul(0xff51_afd7_ed55_8ccd);
+  3056         h ^= h >> 33;
+  3057     }
+  3058     h
+  3059 }
+  3060 
+  3061 /// [`Landmark::seed`] recomputed from what a project archive carries, for
+  3062 /// `cartalith-godot`'s `project_bridge.rs`.
+  3063 ///
+  3064 /// **`entities/landmarks.json` does not store the seed, and cannot.**
+=== ./cartalith-civ/src/name_style.rs:776 fn settlement_name (def line 760) 
+   760     pub fn settlement_name(&self, rng: &mut cartalith_rng::Mulberry32) -> String {
+   761         match self.max_len {
+   762             None => self.stem(rng, "Settlements"),
+   763             Some(m) => {
+   764                 let mut last = String::new();
+   765                 for _ in 0..NAME_MAX_TRIES {
+   766                     last = self.stem(rng, "Settlements");
+   767                     if last.chars().count() <= m {
+   768                         break;
+   769                     }
+   770                 }
+   771                 last
+   772             }
+   773         }
+   774     }
+   775 
+   776     /// A stable content id for the library and the registry: FNV-1a (64-bit; offset basis `0xcbf29ce484222325` and prime
+   777     /// `0x100000001b3` are the published FNV constants, recalled, not re-derived) over the style's canonical CSV. Why the CSV:
+   778     /// two files that import to the same style get the same id. Must never be used as a security hash.
+   779     pub fn id(&self) -> String {
+   780         let csv = export_style(self);
+   781         let mut h: u64 = 0xcbf29ce484222325;
+   782         for b in csv.bytes() {
+   783             h ^= b as u64;
+   784             h = h.wrapping_mul(0x100000001b3);
+   785         }
+   786         format!("{h:016x}")
+   787     }
+   788 
+   789     /// The registry key of this style, `style:<id>`.
+   790     pub fn key(&self) -> String {
+=== ./cartalith-civ/src/name_style.rs:781 fn id (def line 779) 
+   779     pub fn id(&self) -> String {
+   780         let csv = export_style(self);
+   781         let mut h: u64 = 0xcbf29ce484222325;
+   782         for b in csv.bytes() {
+   783             h ^= b as u64;
+   784             h = h.wrapping_mul(0x100000001b3);
+   785         }
+   786         format!("{h:016x}")
+   787     }
+   788 
+   789     /// The registry key of this style, `style:<id>`.
+   790     pub fn key(&self) -> String {
+   791         format!("{STYLE_KEY_PREFIX}{}", self.id())
+   792     }
+   793 }
+   794 
+   795 const HEADER: &str = "# Cartalith name style. Rows starting with # are comments the importer skips.\n\
+=== ./cartalith-civ/src/town_freeze.rs:202 fn fnv1a64 (def line 200) 
+   200 pub fn fnv1a64(bytes: &[u8]) -> u64 {
+   201     // FNV-1a's published 64-bit offset basis and prime (Fowler, Noll, Vo).
+   202     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   203     for b in bytes {
+   204         h ^= u64::from(*b);
+   205         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   206     }
+   207     h
+   208 }
+   209 
+   210 /// `h` as 16 lowercase hex digits, the form every hash in the slot is written in.
+   211 pub fn hex16(h: u64) -> String {
+   212     format!("{h:016x}")
+   213 }
+   214 
+   215 // ------------------------------------------------------------------------------------------- the recipe ---
+   216 
+=== ./cartalith-engine/src/gpu_divergence_bench.rs:45 fn hash_bits (def line 44) 
+    44 fn hash_bits<T: Copy>(v: &[T], bits: impl Fn(T) -> u64) -> u64 {
+    45     let mut h = 0xcbf2_9ce4_8422_2325u64;
+    46     for &x in v {
+    47         for b in bits(x).to_le_bytes() {
+    48             h ^= u64::from(b);
+    49             h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    50         }
+    51     }
+    52     h
+    53 }
+    54 
+    55 /// Hash of an `f32` field by bit pattern.
+    56 fn hf(v: &[f32]) -> u64 {
+    57     hash_bits(v, |x| u64::from(x.to_bits()))
+    58 }
+    59 
+=== ./cartalith-godot/src/asset_bridge.rs:452 fn fnv1a64 (def line 451) 
+   451 fn fnv1a64(bytes: &[u8]) -> u64 {
+   452     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   453     for &b in bytes {
+   454         h ^= u64::from(b);
+   455         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   456     }
+   457     h
+   458 }
+   459 
+   460 /// The live Asset Library: `AssetDB`'s metadata registry plus the decoded
+   461 /// pixels behind every stored item.
+   462 pub struct AssetLibrarySession {
+   463     pub db: AssetDB,
+   464     /// uid -> decoded variants, index-parallel to `db`'s own `items(uid)`.
+   465     images: HashMap<String, Vec<DecodedImage>>,
+   466     /// The slicer's currently-loaded sheet, if any. **Never** written to by a
+=== ./cartalith-godot/src/asset_store.rs:99 fn content_hash (def line 98) 
+    98 fn content_hash(img: &DecodedImage) -> u64 {
+    99     // The 64-bit golden-ratio multiplier (2^64 / phi) as a mixing constant, as in many multiply-xorshift hashes [recalled]; the 0xcbf29ce484222325 seed below i
+   100     const K: u64 = 0x9E37_79B9_7F4A_7C15;
+   101     let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ (u64::from(img.w) << 32 | u64::from(img.h));
+   102     let mut chunks = img.rgba.chunks_exact(8);
+   103     for c in &mut chunks {
+   104         let w = u64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]);
+   105         h = (h ^ w).wrapping_mul(K);
+   106         h ^= h >> 29;
+   107     }
+   108     for &b in chunks.remainder() {
+   109         h = (h ^ u64::from(b)).wrapping_mul(K);
+   110     }
+   111     h ^ (h >> 32)
+   112 }
+   113 
+=== ./cartalith-godot/src/asset_store.rs:101 fn content_hash (def line 98) 
+    98 fn content_hash(img: &DecodedImage) -> u64 {
+    99     // The 64-bit golden-ratio multiplier (2^64 / phi) as a mixing constant, as in many multiply-xorshift hashes [recalled]; the 0xcbf29ce484222325 seed below i
+   100     const K: u64 = 0x9E37_79B9_7F4A_7C15;
+   101     let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ (u64::from(img.w) << 32 | u64::from(img.h));
+   102     let mut chunks = img.rgba.chunks_exact(8);
+   103     for c in &mut chunks {
+   104         let w = u64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]]);
+   105         h = (h ^ w).wrapping_mul(K);
+   106         h ^= h >> 29;
+   107     }
+   108     for &b in chunks.remainder() {
+   109         h = (h ^ u64::from(b)).wrapping_mul(K);
+   110     }
+   111     h ^ (h >> 32)
+   112 }
+   113 
+   114 /// The file stem a picture is stored under: `<16 hex>-<w>x<h>`.
+   115 pub fn content_key(img: &DecodedImage) -> String {
+=== ./cartalith-godot/src/asset_store.rs:155 fn fnv (def line 154) 
+   154 fn fnv(bytes: &[u8]) -> u64 {
+   155     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   156     for &b in bytes {
+   157         h ^= u64::from(b);
+   158         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   159     }
+   160     h
+   161 }
+   162 
+   163 /// The atomic writer, now shared with every other save of a user's file (`cartalith_io::atomic`): `<path>.tmp`, flushed, renamed
+   164 /// over `path`, removed on any failure.
+   165 pub use cartalith_io::write_atomic;
+   166 
+   167 impl LibraryStore {
+   168     /// `<dir>/index.json`, the library index.
+   169     fn index_path(&self) -> PathBuf {
+=== ./cartalith-godot/src/bank_site.rs:2277 fn bank_sites_offer (def line 2266) 
+  2266     fn bank_sites_offer(&self) -> GString {
+  2267         // The heights the key samples: the generated field, or a terrain-only world's saved heightmap (Ruling JF).
+  2268         let field: &[f32] = match self.source.as_ref() {
+  2269             Some(crate::WorldSource::Generated(ws)) => &ws.field,
+  2270             Some(crate::WorldSource::Loaded(save)) => &save.fields.heightmap,
+  2271             None => return GString::new(),
+  2272         };
+  2273         let rules = self.offer_rules();
+  2274         if rules.is_empty() {
+  2275             return GString::new();
+  2276         }
+  2277         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+  2278         let mut eat = |v: u64| {
+  2279             for b in v.to_le_bytes() {
+  2280                 h = (h ^ u64::from(b)).wrapping_mul(0x0000_0100_0000_01b3);
+  2281             }
+  2282         };
+  2283         eat(self.seed as u64);
+  2284         eat(self.gw as u64);
+  2285         eat(self.gh as u64);
+  2286         eat(self.map_width_km.to_bits());
+  2287         eat(self.sea_level.to_bits());
+  2288         for v in field.iter().step_by(61) {
+  2289             eat(u64::from(v.to_bits()));
+  2290         }
+  2291         GString::from(&format!("{h:016x}{}", offer_key_suffix(&rules)))
+=== ./cartalith-godot/src/device_stage_bench.rs:318 fn device_stage_bench (def line 177) 
+   177 fn device_stage_bench() {
+   178     let reps = env_usize("SNAP_REPS", 5);
+   179     let warm = env_usize("SNAP_WARM", 1);
+   180     let gw = env_usize("SNAP_GW", 2048);
+   181     let seed = env_usize("SNAP_SEED", 12345) as i32;
+   182     let use_gpu = env_usize("SNAP_GPU", 0) == 1;
+   183     // 800 km and the region frame are the New World dialog's defaults
+   184     // (`width_input`'s 800.0, `ASPECT_DEFAULT_INDEX` = region).
+   185     //
+   186     // `SNAP_WORLD=1` (added 2026-11-16 for PERFORMANCE_BENCHMARKS.md §13, the
+   187     // 16k/32k PC runs) makes it a whole-planet world instead: the world frame
+   188     // (`reference_grid_h(gw, true)`, 2:1), `world` on (wrap in longitude) and
+   189     // `SNAP_WIDTH_KM` (default 40 075, the equatorial circumference). Unset,
+   190     // nothing here differs from the §12 harness.
+   191     //
+   192     // **2026-12-21, REFACTOR_PLAN.md G0-i (GT-time):** `SNAP_WORLD=world40k` names that same arm, so the gate's command
+   193     // line reads as the world it times. `env_usize` turned any non-number into 0, which would have timed the region
+   194     // world silently under that command; [`snap_world`] now refuses a value it does not know. Its dimensions are the
+   195     // ones `coast_detail.rs`'s `world40k` and `lod_tile_bench.rs`'s use (40 075 km, 2048 x 1024, wrapped); seed 12345
+   196     // and the plate count are this harness's own, so GT-bench's digest line stays what it was.
+   197     let whole_world = snap_world();
+   198     let width_km = if whole_world { env_usize("SNAP_WIDTH_KM", 40_075) as f64 } else { 800.0 };
+   199     let gh = crate::reference_grid_h(gw, whole_world);
+   200     let mut p = crate::with_call_args(crate::params::defaults(), seed, width_km, gw, gh);
+   201     p.use_gpu = use_gpu;
+   202     if whole_world {
+   203         p.world = true;
+   204     }
+   205     // `SNAP_PLATES` / `SNAP_VILLAGES=0` / `SNAP_APP_PEAK=1` (2026-11-30, the 004 generation-hang report): the owner's
+   206     // phone world had 36 plates, no villages and the plate-derived peak (`resolve_peak`, as `generate_sized` runs it).
+   207     if let Ok(v) = std::env::var("SNAP_PLATES") {
+   208         p.tect.plates = v.parse().expect("SNAP_PLATES is an integer");
+   209     }
+   210     if env_usize("SNAP_VILLAGES", 1) == 0 {
+   211         p.civ.villages = false;
+   212     }
+   213     if env_usize("SNAP_APP_PEAK", 0) == 1 {
+   214         cartalith_engine::resolve_peak(&mut p);
+   215     }
+   216     let do_civ = env_usize("SNAP_CIV", 1) == 1;
+   217     // `SNAP_GPU_KEYS` (comma-separated substrings of a device key, in dispatch
+   218     // order) and `SNAP_GPU_MODE` (`single_device` | `split_tiles`) set
+   219     // `cartalith_gpu`'s preferences the way `gpu_set_selected_devices` and
+   220     // `gpu_set_multi_mode` do; unset leaves the automatic choice.
+   221     if let Ok(keys) = std::env::var("SNAP_GPU_KEYS") {
+   222         let devs = cartalith_gpu::enumerate_devices();
+   223         for d in &devs {
+   224             println!("GPU_DEVICE key={:?} type={:?} backend={:?} max_buffer={}", d.key, d.device_type, d.backend, d.max_buffer_size);
+   225         }
+   226         let mut pr = cartalith_gpu::preferences();
+   227         pr.selected_keys = keys
+   228             .split(',')
+   229             .filter_map(|k| devs.iter().find(|d| d.key.contains(k.trim())).map(|d| d.key.clone()))
+   230             .collect();
+   231         if let Some(m) = std::env::var("SNAP_GPU_MODE").ok().and_then(|m| cartalith_gpu::MultiGpuMode::parse(&m)) {
+   232             pr.mode = m;
+   233         }
+   234         println!("GPU_PREFS keys={:?} mode={:?}", pr.selected_keys, pr.mode);
+   235         cartalith_gpu::set_preferences(pr);
+   236     }
+   237     // Build the pool the way generation does before anything below touches
+   238     // rayon: `rayon::current_num_threads()` in the CONFIG line would otherwise
+   239     // build the global pool implicitly at rayon's default and bypass
+   240     // `auto_thread_count` (found 2026-11-15: the 6T then ran 6 workers).
+   241     cartalith_engine::ensure_thread_pool();
+   242 
+   243     println!(
+   244         "CONFIG world={} gw={gw} gh={gh} seed={seed} use_gpu={use_gpu} reps={reps} warm={warm} rayon_threads={} available_parallelism={:?}",
+   245         if whole_world { "world40k" } else { "region800" },
+   246         rayon::current_num_threads(),
+   247         std::thread::available_parallelism().map(|n| n.get()).ok()
+   248     );
+   249     println!("CORE_MAX_FREQ_KHZ {}", core_max_freqs().join(","));
+   250 
+   251     let ticks = Arc::new(Mutex::new(CoreTicks::default()));
+   252     for rep in 0..(warm + reps) {
+   253         let timed = rep >= warm;
+   254         let stop = Arc::new(AtomicBool::new(false));
+   255         let marks: Arc<Mutex<Vec<(usize, Instant, Option<u64>)>>> = Arc::new(Mutex::new(Vec::new()));
+   256         let token0 = progress::snapshot().0;
+   257         let poller = {
+   258             let (stop, marks, ticks) = (stop.clone(), marks.clone(), ticks.clone());
+   259             std::thread::spawn(move || {
+   260                 let mut last = usize::MAX;
+   261                 let mut n = 0u32;
+   262                 while !stop.load(Ordering::Relaxed) {
+   263                     let (tok, st) = progress::snapshot();
+   264                     if tok > token0 && st != last {
+   265                         marks.lock().unwrap().push((st, Instant::now(), proc_ticks()));
+   266                         last = st;
+   267                     }
+   268                     n += 1;
+   269                     if timed && n % 20 == 0 {
+   270                         ticks.lock().unwrap().sample();
+   271                     }
+   272                     std::thread::sleep(Duration::from_millis(1));
+   273                 }
+   274             })
+   275         };
+   276         let unix_ms = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+   277         let (t0, k0) = (Instant::now(), proc_ticks());
+   278         let (u0, anchor) = (unix_ms(), Instant::now());
+   279         println!("RUN_START rep={} unix_ms={u0}", rep as i64 - warm as i64);
+   280         let ws = cartalith_engine::generate_terrain(&p);
+   281         let (t_terrain, k_terrain) = (Instant::now(), proc_ticks());
+   282         let civ = if do_civ {
+   283             let (o, w) = coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+   284             Some(compute_civilisation(
+   285                 &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
+   286             ))
+   287         } else {
+   288             None
+   289         };
+   290         let (t_end, k_end) = (Instant::now(), proc_ticks());
+   291         stop.store(true, Ordering::Relaxed);
+   292         poller.join().unwrap();
+   293 
+   294         // Stage s runs from its first sighting to the next sighting of a
+   295         // later stage (or the end of `generate_terrain`). Stages skipped
+   296         // between two samples (fetch_max can jump several) get no line.
+   297         let m = marks.lock().unwrap().clone();
+   298         if timed {
+   299             for (i, &(st, at, k)) in m.iter().enumerate() {
+   300                 let (end, k_next) = m
+   301                     .get(i + 1)
+   302                     .map(|x| (x.1.min(t_terrain), x.2))
+   303                     .unwrap_or((t_terrain, k_terrain));
+   304                 let name = progress::STAGE_NAMES.get(st).copied().unwrap_or("finished");
+   305                 if st < progress::STAGE_COUNT {
+   306                     let wall = (end - at).as_secs_f64();
+   307                     let t_rel = |x: Instant| u0 + x.saturating_duration_since(anchor).as_millis();
+   308                     println!("STAGE rep={} {:>2} {:<22} {:>9.1} ms{} unix_ms={}..{}", rep - warm, st, name, wall * 1e3, cpu_note(k, k_next, wall), t_rel(at), t_
+   309                 }
+   310             }
+   311             let wall = (t_terrain - t0).as_secs_f64();
+   312             println!("STAGE rep={} -- {:<22} {:>9.1} ms{}", rep - warm, "terrain total", wall * 1e3, cpu_note(k0, k_terrain, wall));
+   313             let wall = (t_end - t_terrain).as_secs_f64();
+   314             println!("STAGE rep={} -- {:<22} {:>9.1} ms{}", rep - warm, "civilisation", wall * 1e3, cpu_note(k_terrain, k_end, wall));
+   315             println!("TOTAL rep={} {:.1} ms", rep - warm, (t_end - t0).as_secs_f64() * 1e3);
+   316         }
+   317         if rep == warm {
+   318             let mut h = 0xcbf2_9ce4_8422_2325u64;
+   319             for f in [&*ws.field, &*ws.temperature, &*ws.rainfall, &*ws.flow_discharge] {
+   320                 h = fnv_f32(h, f);
+   321             }
+   322             if let Some(rm) = ws.river_mask.as_ref() {
+   323                 h = fnv(h, rm);
+   324             }
+   325             let mut hc = 0xcbf2_9ce4_8422_2325u64;
+   326             for s in civ.iter().flat_map(|c| c.settlements.iter()) {
+   327                 hc = fnv(hc, format!("{s:?}").as_bytes());
+   328             }
+   329             for wy in civ.iter().flat_map(|c| c.ways.iter()) {
+   330                 hc = fnv(hc, format!("{wy:?}").as_bytes());
+   331             }
+   332             println!(
+=== ./cartalith-godot/src/device_stage_bench.rs:325 fn device_stage_bench (def line 177) 
+   177 fn device_stage_bench() {
+   178     let reps = env_usize("SNAP_REPS", 5);
+   179     let warm = env_usize("SNAP_WARM", 1);
+   180     let gw = env_usize("SNAP_GW", 2048);
+   181     let seed = env_usize("SNAP_SEED", 12345) as i32;
+   182     let use_gpu = env_usize("SNAP_GPU", 0) == 1;
+   183     // 800 km and the region frame are the New World dialog's defaults
+   184     // (`width_input`'s 800.0, `ASPECT_DEFAULT_INDEX` = region).
+   185     //
+   186     // `SNAP_WORLD=1` (added 2026-11-16 for PERFORMANCE_BENCHMARKS.md §13, the
+   187     // 16k/32k PC runs) makes it a whole-planet world instead: the world frame
+   188     // (`reference_grid_h(gw, true)`, 2:1), `world` on (wrap in longitude) and
+   189     // `SNAP_WIDTH_KM` (default 40 075, the equatorial circumference). Unset,
+   190     // nothing here differs from the §12 harness.
+   191     //
+   192     // **2026-12-21, REFACTOR_PLAN.md G0-i (GT-time):** `SNAP_WORLD=world40k` names that same arm, so the gate's command
+   193     // line reads as the world it times. `env_usize` turned any non-number into 0, which would have timed the region
+   194     // world silently under that command; [`snap_world`] now refuses a value it does not know. Its dimensions are the
+   195     // ones `coast_detail.rs`'s `world40k` and `lod_tile_bench.rs`'s use (40 075 km, 2048 x 1024, wrapped); seed 12345
+   196     // and the plate count are this harness's own, so GT-bench's digest line stays what it was.
+   197     let whole_world = snap_world();
+   198     let width_km = if whole_world { env_usize("SNAP_WIDTH_KM", 40_075) as f64 } else { 800.0 };
+   199     let gh = crate::reference_grid_h(gw, whole_world);
+   200     let mut p = crate::with_call_args(crate::params::defaults(), seed, width_km, gw, gh);
+   201     p.use_gpu = use_gpu;
+   202     if whole_world {
+   203         p.world = true;
+   204     }
+   205     // `SNAP_PLATES` / `SNAP_VILLAGES=0` / `SNAP_APP_PEAK=1` (2026-11-30, the 004 generation-hang report): the owner's
+   206     // phone world had 36 plates, no villages and the plate-derived peak (`resolve_peak`, as `generate_sized` runs it).
+   207     if let Ok(v) = std::env::var("SNAP_PLATES") {
+   208         p.tect.plates = v.parse().expect("SNAP_PLATES is an integer");
+   209     }
+   210     if env_usize("SNAP_VILLAGES", 1) == 0 {
+   211         p.civ.villages = false;
+   212     }
+   213     if env_usize("SNAP_APP_PEAK", 0) == 1 {
+   214         cartalith_engine::resolve_peak(&mut p);
+   215     }
+   216     let do_civ = env_usize("SNAP_CIV", 1) == 1;
+   217     // `SNAP_GPU_KEYS` (comma-separated substrings of a device key, in dispatch
+   218     // order) and `SNAP_GPU_MODE` (`single_device` | `split_tiles`) set
+   219     // `cartalith_gpu`'s preferences the way `gpu_set_selected_devices` and
+   220     // `gpu_set_multi_mode` do; unset leaves the automatic choice.
+   221     if let Ok(keys) = std::env::var("SNAP_GPU_KEYS") {
+   222         let devs = cartalith_gpu::enumerate_devices();
+   223         for d in &devs {
+   224             println!("GPU_DEVICE key={:?} type={:?} backend={:?} max_buffer={}", d.key, d.device_type, d.backend, d.max_buffer_size);
+   225         }
+   226         let mut pr = cartalith_gpu::preferences();
+   227         pr.selected_keys = keys
+   228             .split(',')
+   229             .filter_map(|k| devs.iter().find(|d| d.key.contains(k.trim())).map(|d| d.key.clone()))
+   230             .collect();
+   231         if let Some(m) = std::env::var("SNAP_GPU_MODE").ok().and_then(|m| cartalith_gpu::MultiGpuMode::parse(&m)) {
+   232             pr.mode = m;
+   233         }
+   234         println!("GPU_PREFS keys={:?} mode={:?}", pr.selected_keys, pr.mode);
+   235         cartalith_gpu::set_preferences(pr);
+   236     }
+   237     // Build the pool the way generation does before anything below touches
+   238     // rayon: `rayon::current_num_threads()` in the CONFIG line would otherwise
+   239     // build the global pool implicitly at rayon's default and bypass
+   240     // `auto_thread_count` (found 2026-11-15: the 6T then ran 6 workers).
+   241     cartalith_engine::ensure_thread_pool();
+   242 
+   243     println!(
+   244         "CONFIG world={} gw={gw} gh={gh} seed={seed} use_gpu={use_gpu} reps={reps} warm={warm} rayon_threads={} available_parallelism={:?}",
+   245         if whole_world { "world40k" } else { "region800" },
+   246         rayon::current_num_threads(),
+   247         std::thread::available_parallelism().map(|n| n.get()).ok()
+   248     );
+   249     println!("CORE_MAX_FREQ_KHZ {}", core_max_freqs().join(","));
+   250 
+   251     let ticks = Arc::new(Mutex::new(CoreTicks::default()));
+   252     for rep in 0..(warm + reps) {
+   253         let timed = rep >= warm;
+   254         let stop = Arc::new(AtomicBool::new(false));
+   255         let marks: Arc<Mutex<Vec<(usize, Instant, Option<u64>)>>> = Arc::new(Mutex::new(Vec::new()));
+   256         let token0 = progress::snapshot().0;
+   257         let poller = {
+   258             let (stop, marks, ticks) = (stop.clone(), marks.clone(), ticks.clone());
+   259             std::thread::spawn(move || {
+   260                 let mut last = usize::MAX;
+   261                 let mut n = 0u32;
+   262                 while !stop.load(Ordering::Relaxed) {
+   263                     let (tok, st) = progress::snapshot();
+   264                     if tok > token0 && st != last {
+   265                         marks.lock().unwrap().push((st, Instant::now(), proc_ticks()));
+   266                         last = st;
+   267                     }
+   268                     n += 1;
+   269                     if timed && n % 20 == 0 {
+   270                         ticks.lock().unwrap().sample();
+   271                     }
+   272                     std::thread::sleep(Duration::from_millis(1));
+   273                 }
+   274             })
+   275         };
+   276         let unix_ms = || std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+   277         let (t0, k0) = (Instant::now(), proc_ticks());
+   278         let (u0, anchor) = (unix_ms(), Instant::now());
+   279         println!("RUN_START rep={} unix_ms={u0}", rep as i64 - warm as i64);
+   280         let ws = cartalith_engine::generate_terrain(&p);
+   281         let (t_terrain, k_terrain) = (Instant::now(), proc_ticks());
+   282         let civ = if do_civ {
+   283             let (o, w) = coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+   284             Some(compute_civilisation(
+   285                 &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
+   286             ))
+   287         } else {
+   288             None
+   289         };
+   290         let (t_end, k_end) = (Instant::now(), proc_ticks());
+   291         stop.store(true, Ordering::Relaxed);
+   292         poller.join().unwrap();
+   293 
+   294         // Stage s runs from its first sighting to the next sighting of a
+   295         // later stage (or the end of `generate_terrain`). Stages skipped
+   296         // between two samples (fetch_max can jump several) get no line.
+   297         let m = marks.lock().unwrap().clone();
+   298         if timed {
+   299             for (i, &(st, at, k)) in m.iter().enumerate() {
+   300                 let (end, k_next) = m
+   301                     .get(i + 1)
+   302                     .map(|x| (x.1.min(t_terrain), x.2))
+   303                     .unwrap_or((t_terrain, k_terrain));
+   304                 let name = progress::STAGE_NAMES.get(st).copied().unwrap_or("finished");
+   305                 if st < progress::STAGE_COUNT {
+   306                     let wall = (end - at).as_secs_f64();
+   307                     let t_rel = |x: Instant| u0 + x.saturating_duration_since(anchor).as_millis();
+   308                     println!("STAGE rep={} {:>2} {:<22} {:>9.1} ms{} unix_ms={}..{}", rep - warm, st, name, wall * 1e3, cpu_note(k, k_next, wall), t_rel(at), t_
+   309                 }
+   310             }
+   311             let wall = (t_terrain - t0).as_secs_f64();
+   312             println!("STAGE rep={} -- {:<22} {:>9.1} ms{}", rep - warm, "terrain total", wall * 1e3, cpu_note(k0, k_terrain, wall));
+   313             let wall = (t_end - t_terrain).as_secs_f64();
+   314             println!("STAGE rep={} -- {:<22} {:>9.1} ms{}", rep - warm, "civilisation", wall * 1e3, cpu_note(k_terrain, k_end, wall));
+   315             println!("TOTAL rep={} {:.1} ms", rep - warm, (t_end - t0).as_secs_f64() * 1e3);
+   316         }
+   317         if rep == warm {
+   318             let mut h = 0xcbf2_9ce4_8422_2325u64;
+   319             for f in [&*ws.field, &*ws.temperature, &*ws.rainfall, &*ws.flow_discharge] {
+   320                 h = fnv_f32(h, f);
+   321             }
+   322             if let Some(rm) = ws.river_mask.as_ref() {
+   323                 h = fnv(h, rm);
+   324             }
+   325             let mut hc = 0xcbf2_9ce4_8422_2325u64;
+   326             for s in civ.iter().flat_map(|c| c.settlements.iter()) {
+   327                 hc = fnv(hc, format!("{s:?}").as_bytes());
+   328             }
+   329             for wy in civ.iter().flat_map(|c| c.ways.iter()) {
+   330                 hc = fnv(hc, format!("{wy:?}").as_bytes());
+   331             }
+   332             println!(
+   333                 "DIGEST terrain={h:016x} civ={hc:016x} settlements={} ways={} gpu_stages_used={:?}",
+   334                 civ.as_ref().map_or(0, |c| c.settlements.len()),
+   335                 civ.as_ref().map_or(0, |c| c.ways.len()),
+   336                 ws.gpu_stages_used
+   337             );
+   338         }
+   339     }
+=== ./cartalith-godot/src/export_raster.rs:3439 fn fnv (def line 3437) [TEST MOD]
+  3437     fn fnv(b: &[u8]) -> u64 {
+  3438         assert!(!b.is_empty(), "an empty render hashes to the basis and would match any other empty render");
+  3439         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+  3440         for x in b {
+  3441             h ^= *x as u64;
+  3442             h = h.wrapping_mul(0x0000_0100_0000_01b3);
+  3443         }
+  3444         h
+  3445     }
+  3446 
+  3447     /// The crop window the HEAD census used (export pixels): origin, size.
+  3448     const CROP_AT: (usize, usize) = (10, 7);
+  3449     /// See [`CROP_AT`].
+  3450     const CROP_WIN: (usize, usize) = (60, 40);
+  3451     /// A second crop for the movement legs, chosen to hold sea, land and the
+  3452     /// river (cells x 10..45, y 25..45); the HEAD one holds no river.
+  3453     const CROP2_AT: (usize, usize) = (20, 50);
+=== ./cartalith-godot/src/fh_r2_baseline.rs:150 fn new (def line 149) 
+   149     pub(super) fn new() -> Self {
+   150         Fnv(0xcbf2_9ce4_8422_2325)
+   151     }
+   152     /// Folds `bytes` in, using the FNV-1a 64-bit prime (published constant).
+   153     pub(super) fn eat(&mut self, bytes: &[u8]) {
+   154         for &b in bytes {
+   155             self.0 ^= u64::from(b);
+   156             self.0 = self.0.wrapping_mul(0x0000_0100_0000_01b3);
+   157         }
+   158     }
+   159     /// Folds a string in followed by a separator byte, so `["ab","c"]` and
+   160     /// `["a","bc"]` hash differently.
+   161     pub(super) fn eat_str(&mut self, s: &str) {
+   162         self.eat(s.as_bytes());
+   163         self.eat(&[0x1f]);
+   164     }
+=== ./cartalith-godot/src/gate_world.rs:66 fn fnv (def line 65) 
+    65 pub(crate) fn fnv(b: &[u8]) -> u64 {
+    66     b.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &x| (h ^ x as u64).wrapping_mul(0x0000_0100_0000_01b3))
+    67 }
+    68 
+    69 /// Whether `b` has at least two distinct byte values: the cheapest check that a digested artifact is a picture
+    70 /// and not a blank (`MISTAKES.md`: an empty or uniform fixture proves nothing).
+    71 pub(crate) fn non_uniform(b: &[u8]) -> bool {
+    72     b.first().is_some_and(|&f| b.iter().any(|&x| x != f))
+    73 }
+    74 
+=== ./cartalith-godot/src/knowledge_bridge.rs:957 fn two_renders_are_byte_identical_and_under_the_cap_on_three_seeds (def line 955) [TEST MOD]
+   955     fn two_renders_are_byte_identical_and_under_the_cap_on_three_seeds() {
+   956         let fnv = |docs: &[cartalith_knowledge::model::Document]| {
+   957             let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   958             for d in docs {
+   959                 for b in d.id.bytes().chain(d.body.bytes()) {
+   960                     h ^= u64::from(b);
+   961                     h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   962                 }
+   963             }
+   964             h
+   965         };
+   966         for seed in SEEDS {
+   967             let (input, ..) = shared(seed);
+   968             let (a, b) = (render_documents(&input), render_documents(&input));
+   969             assert!(!a.is_empty());
+   970             assert_eq!(fnv(&a), fnv(&b), "seed {seed}");
+   971             assert!(a.iter().all(|d| d.body.len() <= cartalith_knowledge::world::MAX_DOC_BYTES), "seed {seed}");
+=== ./cartalith-godot/src/lib.rs:15678 fn drawn_water_digest (def line 15674) [TEST MOD]
+ 15674     fn drawn_water_digest(&self) -> VarDictionary {
+ 15675         let Some(c) = self.drawn_water_classification() else { return VarDictionary::new() };
+ 15676         // FNV-1a 64: offset basis and prime from the published definition
+ 15677         // (Fowler/Noll/Vo), the same pair `tests/render_it/color_space.rs::fnv1a` uses.
+ 15678         let h = c.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3));
+ 15679         vdict! { "fnv1a" => format!("{h:016x}"), "cells" => c.len() as i64 }
+ 15680     }
+ 15681 
+ 15682     /// The last uncached [`Self::valley_shade_field`] build's cost, for a
+ 15683     /// probe (`_rv3cost_probe.gd`): `{built: false}` until one has run on this
+ 15684     /// object, else `{built: true, ms, core_ms, main_thread, gw, gh}`. `ms`
+ 15685     /// includes fetching the drawn network and water classification when
+ 15686     /// their own caches were cold; `core_ms` is the fill and re-cut alone.
+ 15687     /// Diagnostic; nothing in the shell reads it.
+ 15688     #[func]
+ 15689     fn valley_shade_stats(&self) -> VarDictionary {
+ 15690         match self.valley_shade_timing.get() {
+ 15691             None => vdict! { "built" => false },
+ 15692             Some(t) => vdict! {
+=== ./cartalith-godot/src/lib.rs:18164 fn feed (def line 18158) [TEST MOD]
+ 18158         fn feed(h: &mut u64, bytes: &[u8]) {
+ 18159             for &b in bytes {
+ 18160                 *h ^= b as u64;
+ 18161                 *h = h.wrapping_mul(0x100000001b3);
+ 18162             }
+ 18163         }
+ 18164         let seed = 0xcbf29ce484222325u64;
+ 18165         let (mut fi, mut fo, mut ci, mut co) = (seed, seed, seed, seed);
+ 18166         for i in 0..gw * gh {
+ 18167             let (cx, cy) = (i % gw, i / gw);
+ 18168             let inside = cx >= x0 && cx < x1 && cy >= y0 && cy < y1;
+ 18169             let (f, k) = if inside { (&mut fi, &mut ci) } else { (&mut fo, &mut co) };
+ 18170             feed(f, &ws.field[i].to_bits().to_le_bytes());
+ 18171             feed(k, &[c.rock_top[i], c.rock_sub[i]]);
+ 18172             feed(k, &c.contact[i].to_bits().to_le_bytes());
+ 18173             feed(k, &c.regolith[i].to_bits().to_le_bytes());
+ 18174             feed(k, &[c.painted.as_ref().map_or(0, |m| m[i])]);
+ 18175         }
+ 18176         let centre = ((y0 + y1) / 2).min(gh - 1) * gw + ((x0 + x1) / 2).min(gw - 1);
+ 18177         vdict! {
+ 18178             "field_in" => format!("{fi:016x}"),
+=== ./cartalith-godot/src/lod_bridge.rs:1152 fn appearance_fingerprint (def line 1145) 
+  1145 pub(crate) fn appearance_fingerprint(a: &render::TerrainAppearance) -> u64 {
+  1146     let json = match serde_json::to_string(a) {
+  1147         Ok(j) => j,
+  1148         Err(_) => return 0,
+  1149     };
+  1150     // FNV-1a 64-bit offset basis and prime (Fowler-Noll-Vo, the standard
+  1151     // published constants); non-cryptographic, a change detector only.
+  1152     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+  1153     for b in json.as_bytes() {
+  1154         h ^= *b as u64;
+  1155         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+  1156     }
+  1157     // Ruling ET: `lake_balance` is `#[serde(skip)]` (a generation switch, not a
+  1158     // look), so the JSON above cannot see it, yet it changes the water every
+  1159     // tile classifies. Mixed in only when ON, so every fingerprint with it
+  1160     // OFF -- every saved look, every test -- is the byte-identical value it
+  1161     // was before the field existed. `0xB1` is an arbitrary tag byte.
+  1162     if a.lake_balance {
+  1163         h ^= 0xB1;
+  1164         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+  1165     }
+  1166     // Ruling JN: `lake_inflow_fill` is skipped from the JSON for the same reason and changes the same water, so the
+=== ./cartalith-godot/src/lod_bridge.rs:1328 fn the_appearance_fingerprint_sees_the_lake_balance_only_when_on (def line 1322) [TEST MOD]
+  1322     fn the_appearance_fingerprint_sees_the_lake_balance_only_when_on() {
+  1323         let off = render::TerrainAppearance::default();
+  1324         assert!(!off.lake_balance);
+  1325         let on = render::TerrainAppearance { lake_balance: true, ..render::TerrainAppearance::default() };
+  1326         assert_ne!(appearance_fingerprint(&off), appearance_fingerprint(&on), "the switch must reach the tile cache key");
+  1327         let json_only = {
+  1328             let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+  1329             for b in serde_json::to_string(&off).unwrap().as_bytes() {
+  1330                 h ^= *b as u64;
+  1331                 h = h.wrapping_mul(0x0000_0100_0000_01b3);
+  1332             }
+  1333             h
+  1334         };
+  1335         assert_eq!(appearance_fingerprint(&off), json_only, "with it off the fingerprint is the unchanged FNV of the JSON");
+  1336         // Ruling JN's switch, skipped from the JSON too: it must move the key on its own (beside the balance).
+  1337         let fill = render::TerrainAppearance { lake_balance: true, lake_inflow_fill: true, ..render::TerrainAppearance::default() };
+  1338         assert_ne!(appearance_fingerprint(&on), appearance_fingerprint(&fill), "Ruling JN's lake rule must reach the tile cache key");
+  1339     }
+  1340 
+  1341     /// Same shape amplify.rs's own `synthetic_field` test helper uses (pure
+  1342     /// arithmetic, a quantised term so distinct tiles are actually distinct)
+=== ./cartalith-godot/src/lod_tile_bench.rs:37 fn fnv (def line 36) 
+    36 fn fnv(b: &[u8]) -> u64 {
+    37     b.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &x| (h ^ x as u64).wrapping_mul(0x0000_0100_0000_01b3))
+    38 }
+    39 
+    40 /// Writes an RGBA PNG (the `png` crate, already a dependency).
+    41 fn write_png(path: &std::path::Path, w: usize, h: usize, rgba: &[u8]) {
+    42     let f = std::io::BufWriter::new(std::fs::File::create(path).expect("create png"));
+    43     let mut enc = png::Encoder::new(f, w as u32, h as u32);
+    44     enc.set_color(png::ColorType::Rgba);
+    45     enc.set_depth(png::BitDepth::Eight);
+    46     enc.write_header().expect("png header").write_image_data(rgba).expect("png data");
+    47 }
+    48 
+    49 /// Median, min and max of `v` in milliseconds.
+    50 fn stats(v: &mut [f64]) -> (f64, f64, f64) {
+    51     v.sort_by(f64::total_cmp);
+=== ./cartalith-godot/src/lod_worker.rs:429 fn as_textures (def line 226) 
+   226     pub(crate) fn as_textures(&self) -> SplatTextures<'_> {
+   227         SplatTextures {
+   228             grass: self.grass.as_ref(),
+   229             rock: self.rock.as_ref(),
+   230             sand: self.sand.as_ref(),
+   231             snow: self.snow.as_ref(),
+   232             wetland: self.wetland.as_ref(),
+   233             canopy: self.canopy.as_ref(),
+   234         }
+   235     }
+   236 }
+   237 
+   238 /// The four tectonic-substrate fields `cartalith_civ::build_lithology` needs.
+   239 ///
+   240 /// **Transient, and that is the point.** They are shared into
+   241 /// [`SnapshotInputs`], consumed by [`LodSnapshot::build`] and dropped there —
+   242 /// the finished `Vec<u8>` lithology is a quarter the width of one of them and
+   243 /// is all that is retained. `None` for a loaded save, whose format stores none
+   244 /// of this (`SAVEFILE_COMPAT.md`), which is the same condition under which
+   245 /// `flow` is `None`.
+   246 ///
+   247 /// **`Arc`, not `Vec` — four refcount bumps, not four memcpys.** These four
+   248 /// were plain `Vec<f32>` and were deep-cloned out of `WorldState` on every
+   249 /// snapshot: 10.74 MB each at 2 048 × 1 311, **43.0 MB** of transient peak,
+   250 /// which is what [`SnapshotInputs`]' own doc flagged as the follow-on to the
+   251 /// four world grids. Because the build drops them, this never appeared in
+   252 /// [`LodSnapshot::retained_bytes`] and never will — the win is in the peak,
+   253 /// not in steady residency, and the peak is what a small device runs out of.
+   254 /// `cartalith_civ::build_lithology` takes `&[f32]`, which `&Arc<Vec<f32>>`
+   255 /// still coerces to, so the consuming call is unchanged.
+   256 pub struct LithoSource {
+   257     pub age: Arc<Vec<f32>>,
+   258     pub volcanic: Arc<Vec<f32>>,
+   259     pub crust: Arc<Vec<f32>>,
+   260     pub resistance: Arc<Vec<f32>>,
+   261     /// The world's volcano table (`WorldState::volcanoes`, VA-1, Ruling CW),
+   262     /// for the Satellite relief volcano colours in the tiles and the export.
+   263     /// A refcount bump, like the four grids. `None` for a world without one.
+   264     pub volcanoes: Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+   265 }
+   266 
+   267 /// Everything [`LodSnapshot::build`] consumes — assembled on the main thread
+   268 /// (it reads `WorldGen`), moved to a worker, and dropped there.
+   269 ///
+   270 /// **The four world grids are no longer copied.** They were, and LOD-D6
+   271 /// stated it as this milestone's cost: at 2048x1311 (2 684 928 cells)
+   272 /// `field`/`temperature`/`rainfall`/`flow` are 10.74 MB each — **43.0 MB** —
+   273 /// and the fix was deferred because it reaches into `cartalith-engine`. It
+   274 /// has since been taken: those four are `Arc<Vec<f32>>` on
+   275 /// [`cartalith_engine::WorldState`], so a snapshot's copy of them is four
+   276 /// refcount bumps. **A *loaded* save's three are refcount bumps too now** —
+   277 /// `cartalith_io::SaveFields::heightmap`/`temperature`/`rainfall` are
+   278 /// `Arc<Vec<f32>>`, the same shape as `WorldState`'s. This used to be an
+   279 /// `Arc::new` of a fresh clone on every snapshot, since the save format owned
+   280 /// plain `Vec`s.
+   281 ///
+   282 /// **[`LithoSource`]'s four are no longer copied either.** They were the
+   283 /// follow-on this doc named — `age_field`/`volcanic_field`/`crust_field`/
+   284 /// `resistance_field` on `WorldState`, another 43.0 MB, transient for the
+   285 /// duration of one build rather than retained. All four are `Arc<Vec<f32>>`
+   286 /// on `WorldState` now, so `litho` costs four refcount bumps as well.
+   287 ///
+   288 /// What is still copied: a loaded save's river flag (2.68 MB at 2048x1311), the
+   289 /// paint grids, and a pack's splat and ground textures. A *loaded* save's
+   290 /// three fields are refcount bumps too now, the same as a generated world's.
+   291 pub struct SnapshotInputs {
+   292     pub key: String,
+   293     pub gw: usize,
+   294     pub gh: usize,
+   295     pub sea_level: f64,
+   296     pub world: bool,
+   297     pub lat_n: f64,
+   298     pub lat_s: f64,
+   299     pub map_width_km: f64,
+   300     pub seed: i32,
+   301     /// `Arc`, so the four `WorldState` grids cross to the worker as refcount
+   302     /// bumps rather than as 43.0 MB of memcpy. See this struct's own doc.
+   303     pub field: Arc<Vec<f32>>,
+   304     /// **RV-3: the height a tile is SHADED from** (`WorldGen::
+   305     /// valley_shade_field`: the carve filled in, a valley cut along each drawn
+   306     /// river line). `None` -- the reference's look, a loaded save, a world
+   307     /// with no carve -- shades `field` itself. `field` above stays the world's
+   308     /// height and alone decides water (`RenderCtx::water_height`), so the
+   309     /// valley can never add or remove a lake in a tile.
+   310     pub shade: Option<Arc<Vec<f32>>>,
+   311     pub temperature: Arc<Vec<f32>>,
+   312     pub rainfall: Arc<Vec<f32>>,
+   313     pub flow: Option<Arc<Vec<f32>>>,
+   314     pub litho: Option<LithoSource>,
+   315     pub appearance: TerrainAppearance,
+   316     pub color_space: ColorSpace,
+   317     pub ink: Option<OwnedInk>,
+   318     pub splat: Option<OwnedSplat>,
+   319     pub ground_biomes: Vec<Option<GroundTile>>,
+   320     pub ground_terrains: Vec<Option<GroundTile>>,
+   321     /// `true` when a `PaintEditor` exists at all, mirroring the `if let
+   322     /// Some(p) = self.paint` branch the pre-D6 `lod_tile_bytes` took — the
+   323     /// three grids below are each `None` until their layer is committed, and
+   324     /// `with_paint(None, None, None)` is already the no-paint picture, so this
+   325     /// flag changes no pixel. It exists so the two paths have the *same*
+   326     /// control flow and not merely the same output.
+   327     pub paint_present: bool,
+   328     pub paint_biome: Option<Vec<u8>>,
+   329     pub paint_terrain: Option<Vec<u8>>,
+   330     pub paint_splat: Option<Vec<u8>>,
+   331     pub grid_rgb: Option<Vec<u8>>,
+   332     pub glacial_snowline: f64,
+   333     /// `WorldParams::glacier_ela_draw` (Ruling JQ item 4): the glacier layer is built from the snowline in metres per
+   334     /// row ([`cartalith_engine::glacial_ela_rows_at`] over this snapshot's own `gh`, `world`, `sea_level`, `lat_n`,
+   335     /// `lat_s` and `peak_m`) and `glacial_snowline` is then not read. Folded into the fingerprint only where the ice
+   336     /// is drawn (`appearance.ice_strength > 0`), like `glacial_snowline`.
+   337     pub glacial_ela: bool,
+   338     pub peak_m: f64,
+   339     pub lapse_rate: f64,
+   340     pub gravity: f64,
+   341     /// The drawn river network (`WorldGen::river_geometry`), rasterized into
+   342     /// every tile at the tile's own resolution
+   343     /// (`lod_bridge::synthesize_tile_rgba_rivers`). `None` with the Rivers
+   344     /// layer off, for a loaded save, and before any rivers were traced. An
+   345     /// `Arc` because the geometry is built once per snapshot and read by
+   346     /// every worker tile.
+   347     pub rivers: Option<Arc<crate::river_stroke::RiverGeometry>>,
+   348     /// **RIM-7**: RIM-4's delta fans for this look (`WorldGen::delta_fans_for`,
+   349     /// gated by `river_delta::fans_drawn`), stroked before [`Self::rivers`] in
+   350     /// every tile (`river_stroke::rasterize_with`), so the delta the painted
+   351     /// screen path draws below the deep-zoom switch is still there above it.
+   352     /// A second `Arc` beside the network rather than runs copied into it, so
+   353     /// nothing copies the network. `None` -- never an empty geometry -- with
+   354     /// the switch off, a look that draws no fan, or a
+   355     /// world with no fan; [`Self::fingerprint`] then reads exactly what it
+   356     /// read before RIM-7.
+   357     pub river_fans: Option<Arc<crate::river_stroke::RiverGeometry>>,
+   358     /// **RIM-7, the painted river** (`WorldGen::river_paint_source`): for a
+   359     /// look that paints its rivers into the map (`river_field::painted`), the
+   360     /// network and its fans indexed with the screen's river colour field, so
+   361     /// every tile paints the river by the screen's own law
+   362     /// (`river_field::PaintSource::raster`) instead of stroking
+   363     /// [`Self::rivers`] -- one width taper, colour, floodplain, bank line and
+   364     /// headwater fade across the deep-zoom switch. Built from the same
+   365     /// [`Self::rivers`] and [`Self::river_fans`] (which stay the hashed inputs).
+   366     /// `None` -- the stroke, exactly as before -- for a look that strokes, a grid over the field's budget, or no network.
+   367     pub river_paint: Option<Arc<crate::river_field::PaintSource>>,
+   368     /// Ruling BO: the forced-lake mask (`WorldGen::forced_lake_mask`), drawn
+   369     /// into every tile as lake (`TileFields::with_forced_lakes`) so a tile
+   370     /// shows the water the base map shows. `None` -- the absent state, never
+   371     /// an all-zero mask -- for a world where nothing was forced, which keeps
+   372     /// its tiles byte-identical to before the field existed.
+   373     pub forced_lakes: Option<Vec<u8>>,
+   374     /// **GF-6 §4.10**: the exposed rock per cell for rock-styled deep-zoom
+   375     /// detail (`render::RockDetail`), attached to every tile's context
+   376     /// (`RenderCtx::with_rock_detail`). `None` -- the absent state, never a
+   377     /// guessed rock -- for a world whose landform processes do not read rock
+   378     /// (the app's default), a loaded save and an import; the tiles are then
+   379     /// byte-identical to before the field existed, and [`Self::fingerprint`]
+   380     /// reads exactly what it read before.
+   381     pub rock_detail: Option<Arc<render::RockDetail>>,
+   382     /// Ruling CN's colour-paint layer (`COLOUR_PAINT_SCOPE.md` CP-2), attached
+   383     /// to every tile's context (`RenderCtx::with_colour_paint`). `None` -- no
+   384     /// layer, or a hidden or empty one (`WorldGen::colour_paint_for_snapshot`)
+   385     /// -- attaches nothing and fingerprints exactly as before CP-2.
+   386     pub colour_paint: Option<Arc<cartalith_spatial::colour_paint::ColourPaint>>,
+   387 }
+   388 
+   389 /// The word [`SnapshotInputs::fingerprint`] folds in when the tiles paint the
+   390 /// river (`river_paint`). **Labelled judgement**: any fixed word does; this
+   391 /// one spells `RIM7PNT\0` in ASCII so it is recognisable in a stream dump.
+   392 const PAINTED_RIVERS_TAG: u64 = 0x0054_4e50_374d_4952;
+   393 
+   394 /// The separator [`SnapshotInputs::fingerprint`] folds in before a
+   395 /// [`SnapshotInputs::rock_detail`]. **Labelled judgement**: any fixed word
+   396 /// does; this one spells `GF6ROCK\0` in ASCII.
+   397 const ROCK_DETAIL_TAG: u64 = 0x004b_434f_5236_4647;
+   398 
+   399 /// The separator [`SnapshotInputs::fingerprint`] folds in before a
+   400 /// [`SnapshotInputs::colour_paint`] document. **Labelled judgement**: any
+   401 /// fixed word does; this one spells `NPAINT ` and a space in ASCII.
+   402 /// [`SnapshotInputs::fingerprint`]'s separator before the volcano table
+   403 /// (Ruling CW): "VOLCANO" in ASCII, a format word like the two tags here.
+   404 const VOLCANO_TAG: u64 = 0x004f_4e41_434c_4f56;
+   405 // The separator before the colour-paint table, like [`VOLCANO_TAG`] a format word; its bytes, little-endian, read `NPAINT ` in ASCII. Judgement, source not rec
+   406 const COLOUR_PAINT_TAG: u64 = 0x0020_544e_4941_504e;
+   407 
+   408 /// A word-at-a-time FNV-1a-style digest, for [`SnapshotInputs::fingerprint`].
+   409 ///
+   410 /// Word-wise rather than the byte-wise FNV-1a `lod_source_key` uses because
+   411 /// it runs over every grid a tile reads — ~100 MB at 2048x1311 with a
+   412 /// lithology — and eight times fewer multiplies is the difference between
+   413 /// noise and a visible slice of the ~480 ms snapshot build. It guards against
+   414 /// a *changed* input, not a forged one: each step (`xor` a word, multiply by
+   415 /// an odd constant) is a bijection on the state, so any change confined to
+   416 /// one word always changes the result.
+   417 ///
+   418 /// Under `cfg(test)` it also records every word it was fed (`log`), so a test
+   419 /// can pin the STRUCTURE of the stream -- a separator no input can collide
+   420 /// with is invisible to any digest comparison (RIM-7's survivor), but not to
+   421 /// the stream. The digest value is the same with or without the record.
+   422 struct Digest {
+   423     h: u64,
+   424     #[cfg(test)]
+   425     log: Vec<u64>,
+   426 }
+   427 
+   428 impl Digest {
+   429     /// A digest seeded with the 64-bit FNV offset basis `0xcbf29ce484222325`
+   430     /// (FNV reference constant), with an empty test log under `cfg(test)`.
+   431     fn new() -> Self {
+   432         Digest {
+   433             h: 0xcbf2_9ce4_8422_2325,
+   434             #[cfg(test)]
+   435             log: Vec::new(),
+   436         }
+   437     }
+   438     /// Folds one 64-bit word into the state: xor, then multiply by the 64-bit
+   439     /// FNV prime `0x100000001b3` (FNV reference constant). Every other `Digest`
+   440     /// method reduces to this, so the structure of the stream is a sequence of
+   441     /// `word` calls.
+   442     fn word(&mut self, w: u64) {
+   443         self.h = (self.h ^ w).wrapping_mul(0x0000_0100_0000_01b3);
+=== ./cartalith-godot/src/lod_worker.rs:433 fn new (def line 431) 
+   431     fn new() -> Self {
+   432         Digest {
+   433             h: 0xcbf2_9ce4_8422_2325,
+   434             #[cfg(test)]
+   435             log: Vec::new(),
+   436         }
+   437     }
+   438     /// Folds one 64-bit word into the state: xor, then multiply by the 64-bit
+   439     /// FNV prime `0x100000001b3` (FNV reference constant). Every other `Digest`
+   440     /// method reduces to this, so the structure of the stream is a sequence of
+   441     /// `word` calls.
+   442     fn word(&mut self, w: u64) {
+   443         self.h = (self.h ^ w).wrapping_mul(0x0000_0100_0000_01b3);
+   444         #[cfg(test)]
+   445         self.log.push(w);
+   446     }
+   447     /// Folds a float by its exact bit pattern, so `-0.0` and `0.0`, or two NaN
+=== ./cartalith-godot/src/sample_bridge.rs:3451 fn lifted_raster_arms_are_byte_identical_to_before_the_refactor (def line 3437) [TEST MOD]
+  3437     fn lifted_raster_arms_are_byte_identical_to_before_the_refactor() {
+  3438         let o = owned(24, 18);
+  3439         let f = view(&o, true);
+  3440         let golden: [(&str, u64); 6] = [
+  3441             ("age", 0xb3311420c54c595a),
+  3442             ("resistance", 0x417b9526ad830df4),
+  3443             ("rain", 0x06126b6cf94fab1f),
+  3444             ("flow", 0x51a6a6ab81597cab),
+  3445             ("slope", 0x85560f288877fc65),
+  3446             ("aspect", 0x147d5884f1f04345),
+  3447         ];
+  3448         for (id, want) in golden {
+  3449             let r = debug_raster(&f, id).expect(id);
+  3450             assert_eq!(r.len(), 24 * 18 * 4, "{id} raster size");
+  3451             let mut h: u64 = 0xcbf29ce484222325;
+  3452             for b in &r {
+  3453                 h ^= *b as u64;
+  3454                 h = h.wrapping_mul(0x100000001b3);
+  3455             }
+  3456             assert_eq!(h, want, "{id} raster changed");
+  3457         }
+  3458     }
+  3459 
+  3460     /// Protects: views missing their one input (civ layer, river extraction) returning `None`, not a flat
+  3461     /// raster, while WorldState-only views still draw.
+  3462     ///
+  3463     /// Views whose one input is missing report nothing rather than an
+  3464     /// all-one-colour raster that would read as real data.
+  3465     #[test]
+=== ./cartalith-godot/src/town_river_census.rs:1084 fn town_placement_audit (def line 675) 
+   675 fn town_placement_audit() {
+   676     CROSS.with(|c| *c.borrow_mut() = [0; 11]);
+   677     ROAD_KM.with(|r| r.set(0.0));
+   678     let gw: usize = std::env::var("TOWN_RIVER_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(384);
+   679     let list = std::env::var("TOWN_RIVER_LIST").is_ok_and(|v| v == "1");
+   680     // `TOWN_RIVER_ALL=1`: a row for every town, matched or not (to choose frames).
+   681     let all_rows = std::env::var("TOWN_RIVER_ALL").is_ok_and(|v| v == "1");
+   682     let front = std::env::var("TOWN_RIVER_FRONT").map_or(true, |v| v != "0");
+   683     let seeds: Vec<i32> = std::env::var("TOWN_RIVER_SEEDS")
+   684         .ok()
+   685         .map(|v| v.split(',').filter_map(|t| t.trim().parse().ok()).collect())
+   686         .unwrap_or_else(|| SEEDS.to_vec());
+   687     let mut total: std::collections::BTreeMap<&str, usize> = KINDS.iter().map(|&k| (k, 0)).collect();
+   688     let (mut all_towns, mut all_river_towns, mut all_moved, mut all_same) = (0usize, 0usize, Vec::new(), 0usize);
+   689     for seed in seeds {
+   690         let (ws, civ, gh, p) = generate_world(seed, gw, front);
+   691         let gpm = gw as f64 / (p.map_width_km * 1000.0);
+   692         let cell_m = 1.0 / gpm;
+   693         let river_polys = match (ws.stream_order.as_ref(), ws.channels.as_ref()) {
+   694             (Some(order), Some(ch)) => cartalith_hydrology::trace_river_polylines(order, &ch.recv, gw, gh, 1),
+   695             _ => Vec::new(),
+   696         };
+   697         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km);
+   698         // How far the civ pass's rebuilt network (`fresh_river_network_with`,
+   699         // what siting and road pricing read with `civ.map_rivers` off) is from
+   700         // the rivers the map draws and the layouts read (the world's own
+   701         // `stream_order`/`channels`, what they read with it on: Ruling FF item 5).
+   702         let (rebuilt_order, civ_polys) = cartalith_civ::fresh_river_network_with(
+   703             &ws.field, &ws.flow_discharge, gw, gh, ws.sea_level, p.world, p.river_density, p.map_width_km, ws.integrated_drainage,
+   704             cartalith_engine::routing_roughness_of(ws.routing_roughness, gw, gh, p.world).as_ref(),
+   705             cartalith_engine::fill_tilt_of(ws.basin_routing),
+   706         );
+   707         {
+   708             let cells = |v: &[Vec<(f64, f64)>]| -> std::collections::HashSet<(i64, i64)> {
+   709                 v.iter().flatten().map(|q| (q.0.floor() as i64, q.1.floor() as i64)).collect()
+   710             };
+   711             let (a, b) = (cells(&civ_polys), cells(&river_polys));
+   712             println!(
+   713                 "  the civ pass's rivers are the map's: {} ({} and {} polylines; cells civ {}, map {}, shared {})",
+   714                 civ_polys == river_polys, civ_polys.len(), river_polys.len(), a.len(), b.len(), a.intersection(&b).count()
+   715             );
+   716         }
+   717         let uw = UrbanWorld {
+   718             field: &ws.field,
+   719             flow: &ws.flow_discharge,
+   720             water_bodies: &civ.water_bodies,
+   721             order: ws.stream_order.as_deref(),
+   722             river_polys: &river_polys,
+   723             gw,
+   724             gh,
+   725             sea_level: ws.sea_level,
+   726             map_width_km: p.map_width_km,
+   727             flow_thresh,
+   728             world_seed: seed,
+   729             river_kind_from_map: river_kind_map(&p),
+   730             map_water: None,
+   731         };
+   732         let (wm, hm) = (cartalith_civ::urban_adapter::SITE_WM, cartalith_civ::urban_adapter::SITE_HM);
+   733         let half_box = (wm / 2.0 * gpm, hm / 2.0 * gpm);
+   734         let near_m = hm / 2.0;
+   735         let mut counts: std::collections::BTreeMap<&str, usize> = KINDS.iter().map(|&k| (k, 0)).collect();
+   736         let mut river_towns = 0usize;
+   737         // For the miss explanations: the cells a town would be on its river
+   738         // from, and the proxy's search square.
+   739         let on = cartalith_civ::build_river_on(&river_polys, gw, gh, cell_m);
+   740         let reach = cartalith_civ::urban_adapter::um_site_kind_radius_cells(gw, p.map_width_km) as i64;
+   741         let mut slivers = 0usize;
+   742         // River-kind layouts with real water and a river in the box that lay
+   743         // neither a bridge nor a ford (Ruling FF item 5's road check, town side).
+   744         let mut unbridged_layouts = 0usize;
+   745         // River-kind layouts the built-off-water test could not judge (see KINDS).
+   746         let (mut no_street, mut no_water_or_buildings) = (0usize, 0usize);
+   747         println!("seed {seed} at {gw}x{gh} ({cell_m:.0} m a cell), civ.river_front {front}: {} settlements ({} villages)", civ.settlements.len(), civ.village_ti
+   748         for (i, s) in civ.settlements.iter().enumerate() {
+   749             let (x, y) = (s.placement.x, s.placement.y);
+   750             let m = (x as f64 + 0.5, y as f64 + 0.5);
+   751             let o = PlaceOverrides { faith: civ.town_faith(s), ..Default::default() };
+   752             let ctx = um_place_context_with(&uw, s, &civ.ways, &o);
+   753             let proxy = cartalith_civ::urban_adapter::um_site_kind_from_terrain(&uw, x as f64, y as f64);
+   754             let kind = ctx.site_kind;
+   755             // The map's river nearest the marker, segment distance, metres.
+   756             let mut river_m = f64::INFINITY;
+   757             let mut in_box = false;
+   758             for pl in &river_polys {
+   759                 if pl.len() == 1 {
+   760                     river_m = river_m.min(((pl[0].0 - m.0).powi(2) + (pl[0].1 - m.1).powi(2)).sqrt() * cell_m);
+   761                 }
+   762                 for w in pl.windows(2) {
+   763                     river_m = river_m.min(seg_dist(m, w[0], w[1]) * cell_m);
+   764                     in_box |= seg_hits_box(w[0], w[1], m, half_box);
+   765                 }
+   766             }
+   767             // Sea and lake in the box, on `um_water_ctx`'s own 22 m raster and
+   768             // its own tests (bilinear sea, nearest-cell lake), in the frame cell
+   769             // `c` at `c`, where the box centre is the settlement's (x, y).
+   770             let (mw, mh) = ((wm / 22.0).round() as usize, (hm / 22.0).round() as usize);
+   771             let (mut sea, mut lake) = (0usize, 0usize);
+   772             for j in 0..mh {
+   773                 for k in 0..mw {
+   774                     let gx = x as f64 + ((k as f64 + 0.5) * 22.0 - wm / 2.0) * gpm;
+   775                     let gy = y as f64 + ((j as f64 + 0.5) * 22.0 - hm / 2.0) * gpm;
+   776                     if gx < 0.0 || gy < 0.0 || gx >= gw as f64 || gy >= gh as f64 {
+   777                         continue;
+   778                     }
+   779                     let gi = (gy.round() as usize).min(gh - 1) * gw + (gx.round() as usize).min(gw - 1);
+   780                     if civ.water_bodies.get(gi).copied() == Some(2) {
+   781                         lake += 1;
+   782                     } else if bilin(&ws.field, gw, gh, gx, gy) < ws.sea_level {
+   783                         sea += 1;
+   784                     }
+   785                 }
+   786             }
+   787             let ci = y * gw + x;
+   788             let layout = run_layout(&ctx, None);
+   789             let mostly_water = ctx.water.as_ref().is_some_and(|w| w.mostly_water);
+   790             let mut hits: Vec<&str> = Vec::new();
+   791             if (ws.field[ci] as f64) < ws.sea_level || civ.water_bodies.get(ci).is_some_and(|&c| c != 0) || mostly_water {
+   792                 hits.push("in_water");
+   793             }
+   794             let river_town = proxy == "river" || proxy == "riverthrough";
+   795             if river_town {
+   796                 river_towns += 1;
+   797                 if river_m > near_m {
+   798                     hits.push("river_town_off_river");
+   799                 }
+   800             }
+   801             let river_kind = kind == "river" || kind == "riverthrough";
+   802             if river_town {
+   803                 let r = reach;
+   804                 let mut map_cells = 0usize;
+   805                 if let Some(order) = ws.stream_order.as_ref() {
+   806                     for yy in (y as i64 - r).max(0)..=(y as i64 + r).min(gh as i64 - 1) {
+   807                         for xx in (x as i64 - r).max(0)..=(x as i64 + r).min(gw as i64 - 1) {
+   808                             let k = yy as usize * gw + xx as usize;
+   809                             if order[k] >= 1 && (ws.field[k] as f64) >= ws.sea_level {
+   810                                 map_cells += 1;
+   811                             }
+   812                         }
+   813                     }
+   814                 }
+   815                 if map_cells == 0 {
+   816                     hits.push("river_town_no_map_river");
+   817                 }
+   818             }
+   819             if river_town != river_kind {
+   820                 hits.push("proxy_and_layout_disagree");
+   821             }
+   822             let mut built_gap_m: Option<f64> = None;
+   823             if river_kind {
+   824                 if let Some(l) = layout.as_ref() {
+   825                     let street = l.edges.iter().filter(|e| e.cls == "street").map(|e| e.w).fold(f64::NAN, f64::max);
+   826                     match (street.is_nan(), built_water_gap_m(l)) {
+   827                         (true, _) => no_street += 1,
+   828                         (false, Some(g)) => {
+   829                             built_gap_m = Some(g);
+   830                             if g > street {
+   831                                 hits.push("river_kind_built_off_water");
+   832                             }
+   833                         }
+   834                         // A river-kind layout with no water or no building: not a gap.
+   835                         (false, None) => no_water_or_buildings += 1,
+   836                     }
+   837                 }
+   838             }
+   839             if river_kind && !in_box {
+   840                 hits.push("river_kind_without_river");
+   841             }
+   842             if river_kind && in_box && river_m > near_m {
+   843                 hits.push("river_kind_off_river");
+   844             }
+   845             if !river_kind && river_m <= near_m {
+   846                 hits.push("river_in_box_not_river_kind");
+   847             }
+   848             // "Sea in the box" is more than 2 % of its raster, the line the
+   849             // proxy draws between `landlocked` and `coast` (reference
+   850             // `_umSiteKindFromTerrain`); a smaller sliver is counted apart.
+   851             let sea_in_box = sea as f64 / (mw * mh) as f64 > 0.02;
+   852             if sea > 0 && !sea_in_box {
+   853                 slivers += 1;
+   854             }
+   855             if (kind == "coast" || kind == "bay") && !sea_in_box {
+   856                 hits.push("coast_kind_without_sea");
+   857             }
+   858             if kind == "landlocked" && sea_in_box {
+   859                 hits.push("landlocked_with_sea");
+   860             }
+   861             let mut crossing_off = Vec::new();
+   862             if let Some(l) = layout.as_ref() {
+   863                 let to_grid = |v: Vec2| (m.0 + (v.x - l.pin.x) * gpm, m.1 + (v.y - l.pin.y) * gpm);
+   864                 let mut pts: Vec<Vec2> = l.bridges.as_ref().map(|b| b.iter().map(|b| b.pt).collect()).unwrap_or_default();
+   865                 if let Some(f) = l.ford.as_ref() {
+   866                     pts.push(f.pt);
+   867                 }
+   868                 for q in pts {
+   869                     let g = to_grid(q);
+   870                     let d = river_polys.iter().filter_map(|pl| line_dist(g, pl)).fold(f64::INFINITY, f64::min) * cell_m;
+   871                     if d > CROSSING_SLACK_M {
+   872                         crossing_off.push(d);
+   873                     }
+   874                 }
+   875             }
+   876             if !crossing_off.is_empty() {
+   877                 hits.push("crossing_off_map_river");
+   878             }
+   879             if river_kind
+   880                 && let Some(l) = layout.as_ref()
+   881                 && l.uses_real_water
+   882                 && l.bridges.as_ref().is_none_or(|b| b.is_empty())
+   883                 && l.ford.is_none()
+   884             {
+   885                 unbridged_layouts += 1;
+   886             }
+   887             if s.placement.coastal && !sea_in_box {
+   888                 hits.push("harbour_badge_inland");
+   889                 // Ruling FI's reach check (`TOWN_RIVER_SHORE_DIST=1`, run with
+   890                 // `TOWN_RIVER_HARBOUR_BOX=0` so the radius badges survive): how
+   891                 // far the nearest dry land cell whose box holds sea is, km.
+   892                 if std::env::var("TOWN_RIVER_SHORE_DIST").is_ok_and(|v| v == "1") {
+   893                     let r = (14.0 / (cell_m / 1000.0)).ceil() as i64;
+   894                     let mut best = f64::INFINITY;
+   895                     for yy in (y as i64 - r).max(0)..=(y as i64 + r).min(gh as i64 - 1) {
+   896                         for xx in (x as i64 - r).max(0)..=(x as i64 + r).min(gw as i64 - 1) {
+   897                             let d = (((xx - x as i64).pow(2) + (yy - y as i64).pow(2)) as f64).sqrt() * cell_m / 1000.0;
+   898                             let k = yy as usize * gw + xx as usize;
+   899                             if d >= best || (ws.field[k] as f64) < ws.sea_level || civ.water_bodies[k] != 0 {
+   900                                 continue;
+   901                             }
+   902                             if cartalith_civ::urban_adapter::um_box_has_sea(&ws.field, &civ.water_bodies, gw, gh, ws.sea_level, p.map_width_km, xx as f64, yy as
+   903                                 best = d;
+   904                             }
+   905                         }
+   906                     }
+   907                     println!("  shore distance #{i} ({x},{y}) {}: nearest sea-box land cell {best:.2} km", if civ.village_tids.contains(&s.tid) { "village" } el
+   908                 }
+   909             }
+   910             for h in &hits {
+   911                 *counts.get_mut(h).unwrap() += 1;
+   912             }
+   913             if (list && !hits.is_empty()) || all_rows {
+   914                 let village = civ.village_tids.contains(&s.tid);
+   915                 // Why a river town is off its river: the nearest cell it would
+   916                 // be on its river from (Chebyshev cells), and of the cells in
+   917                 // the proxy's square, how many are on the river and dry.
+   918                 let (mut near_on, mut in_reach, mut dry) = (i64::MAX, 0usize, 0usize);
+   919                 for yy in (y as i64 - 12).max(0)..=(y as i64 + 12).min(gh as i64 - 1) {
+   920                     for xx in (x as i64 - 12).max(0)..=(x as i64 + 12).min(gw as i64 - 1) {
+   921                         let k = yy as usize * gw + xx as usize;
+   922                         if !on[k] {
+   923                             continue;
+   924                         }
+   925                         let d = (xx - x as i64).abs().max((yy - y as i64).abs());
+   926                         near_on = near_on.min(d);
+   927                         if d <= reach {
+   928                             in_reach += 1;
+   929                             if (ws.field[k] as f64) >= ws.sea_level && civ.water_bodies[k] == 0 {
+   930                                 dry += 1;
+   931                             }
+   932                         }
+   933                     }
+   934                 }
+   935                 println!(
+   936                     "  #{i:3} ({x:4},{y:4}) {}{proxy}>{kind} river {:.0} m built-to-water {} in_box {in_box} sea {sea} lake {lake} uses_real_water {} crossings_
+   937                     if village { "village " } else { "" },
+   938                     river_m,
+   939                     built_gap_m.map_or("-".to_string(), |g| format!("{g:.0} m")),
+   940                     layout.as_ref().is_some_and(|l| l.uses_real_water),
+   941                     crossing_off.iter().map(|d| d.round()).collect::<Vec<_>>(),
+   942                     if near_on == i64::MAX { "none within 12".to_string() } else { near_on.to_string() },
+   943                     hits.join(", ")
+   944                 );
+   945             }
+   946         }
+   947         println!("  river towns (proxy river/riverthrough): {river_towns} of {}; boxes with a sea sliver of 2 % or less (not counted as sea): {slivers}", civ.se
+   948         println!("  river-town test: {}; river-kind layouts not judged for built-to-water: no street edge {no_street}, no water or no building {no_water_or_buil
+   949         for k in KINDS {
+   950             println!("  {k:28} {}", counts[k]);
+   951             *total.get_mut(k).unwrap() += counts[k];
+   952         }
+   953         println!(
+   954             "  river towns off their river: {} of {river_towns} ({:.1}%)",
+   955             counts["river_town_off_river"],
+   956             100.0 * counts["river_town_off_river"] as f64 / river_towns.max(1) as f64
+   957         );
+   958         // Every network town reaches a way: an endpoint, or a way point
+   959         // within 1.5 cells (a merged trunk passes through the town).
+   960         let mut unlinked = Vec::new();
+   961         for (i, s) in civ.settlements.iter().enumerate() {
+   962             if civ.village_tids.contains(&s.tid) {
+   963                 continue;
+   964             }
+   965             let (sx, sy) = (s.placement.x as f64, s.placement.y as f64);
+   966             let linked = civ.ways.iter().any(|w| {
+   967                 w.a_idx == i || w.b_idx == i || w.pts.iter().any(|&(qx, qy)| (qx - sx).powi(2) + (qy - sy).powi(2) <= 2.25)
+   968             });
+   969             if !linked {
+   970                 unlinked.push(i);
+   971             }
+   972         }
+   973         // Ruling FF items 5 and 6: ports, sea lanes, and the drawn roads'
+   974         // crossings of the map's rivers rated against the network the road
+   975         // network was priced on (`civ_river_crossing_cost`: a crossing costs
+   976         // where flow is over the river threshold, at a ford (order <= 2),
+   977         // middling (3-4) or bridge (5+) rate read from that network's order).
+   978         {
+   979             let ports = civ.settlements.iter().filter(|s| s.placement.coastal).count();
+   980             println!("  ports (harbour badge): {ports}; sea lanes: {}; river-kind towns laying neither bridge nor ford: {unbridged_layouts}", civ.sea_routes.len
+   981             let map_order: &[i16] = ws.stream_order.as_deref().unwrap_or(&rebuilt_order);
+   982             let cost_order: &[i16] = if p.civ.map_rivers && ws.stream_order.is_some() && ws.channels.is_some() { map_order } else { &rebuilt_order };
+   983             let view = crate::way_census::CivView::of(&civ);
+   984             let geo = crate::way_census::drawn(&view);
+   985             let ways: Vec<cartalith_civ::way_audit::AuditWay> = geo
+   986                 .iter()
+   987                 .filter(|g| g.2.way_type != cartalith_civ::WayType::Ancient)
+   988                 .map(|(pts, brks, w)| cartalith_civ::way_audit::AuditWay { pts, brks, under_px: 1.0, ends: (w.a_idx, w.b_idx) })
+   989                 .collect();
+   990             // Per way, so a free run can name its way: the same runs in the same
+   991             // order as one call over every way.
+   992             let geo_kept: Vec<&cartalith_civ::Way> = geo.iter().filter(|g| g.2.way_type != cartalith_civ::WayType::Ancient).map(|g| g.2).collect();
+   993             let runs_of: Vec<(usize, Vec<usize>)> = ways
+   994                 .iter()
+   995                 .enumerate()
+   996                 .flat_map(|(wi, w)| cartalith_civ::way_audit::river_crossing_runs(std::slice::from_ref(w), map_order, gw, gh, 0.25).into_iter().map(move |r| (wi
+   997                 .collect();
+   998             let runs: Vec<&Vec<usize>> = runs_of.iter().map(|(_, r)| r).collect();
+   999             let class = |o: i16| if o <= 2 { 0 } else if o <= 4 { 1 } else { 2 };
+  1000             let (mut nav, mut unpriced, mut misrated, mut unseen) = (0usize, 0usize, 0usize, 0usize);
+  1001             // Ruling FI item 2: whether the router paid to cross each run, read
+  1002             // off the cost grid's own crossing term at the run's cells.
+  1003             let charge = cartalith_civ::civ_crossing_charge_map(
+  1004                 &ws.field, &civ.water_bodies, &ws.flow_discharge, cost_order, gw, gh, ws.sea_level, p.map_width_km, p.civ.map_crossings,
+  1005             );
+  1006             // `free_near`: free runs with a charged cell one cell beside one of
+  1007             // theirs (the drawn, smoothed way beside the routed path).
+  1008             // `free_wet`: free runs wholly on water cells (a drawn road over a
+  1009             // lake or the sea, which no crossing charge could cover; Ruling FI
+  1010             // left item (iii), 2026-11-17).
+  1011             let (mut free, mut priced, mut free_near, mut free_wet) = (0usize, 0usize, 0usize, 0usize);
+  1012             // Every run wholly on water cells, charged or not: a drawn road
+  1013             // over a lake or the sea. A charge spread over a routing block can
+  1014             // land on a water cell, so a priced run can still be one.
+  1015             let wet_all = runs_of.iter().filter(|(_, r)| r.iter().all(|&i| civ.water_bodies[i] != 0)).count();
+  1016             let near_charged = |i: usize| {
+  1017                 let (x, y) = ((i % gw) as i64, (i / gw) as i64);
+  1018                 (-1..=1i64).any(|dy| (-1..=1i64).any(|dx| {
+  1019                     let (xx, yy) = (x + dx, y + dy);
+  1020                     xx >= 0 && yy >= 0 && xx < gw as i64 && yy < gh as i64 && charge[yy as usize * gw + xx as usize] > 0.0
+  1021                 }))
+  1022             };
+  1023             for (wi, r) in &runs_of {
+  1024                 if r.iter().any(|&i| charge[i] > 0.0) {
+  1025                     priced += 1;
+  1026                 } else {
+  1027                     free += 1;
+  1028                     free_near += usize::from(r.iter().any(|&i| near_charged(i)));
+  1029                     let wet = r.iter().all(|&i| civ.water_bodies[i] != 0);
+  1030                     free_wet += usize::from(wet);
+  1031                     if list {
+  1032                         let mut cells = r.clone();
+  1033                         cells.dedup();
+  1034                         let w = geo_kept[*wi];
+  1035                         println!(
+  1036                             "    free crossing: way {wi} ({:?}, places {}-{}) cells [{}]{}",
+  1037                             w.way_type,
+  1038                             w.a_idx,
+  1039                             w.b_idx,
+  1040                             cells.iter().map(|&i| format!("{}:{} order {} water {}", i % gw, i / gw, map_order[i], civ.water_bodies[i])).collect::<Vec<_>>().joi
+  1041                             if wet { " (on water)" } else { "" },
+  1042                         );
+  1043                     }
+  1044                 }
+  1045                 let mo = r.iter().map(|&i| map_order[i]).max().unwrap_or(0);
+  1046                 let co = r.iter().map(|&i| cost_order[i]).max().unwrap_or(0);
+  1047                 nav += usize::from(mo >= cartalith_civ::river_class::NAVIGABLE_ORDER);
+  1048                 // No cell over the flow threshold: under the reference's gate
+  1049                 // (`civ.map_crossings` off) the road paid nothing to cross.
+  1050                 if !r.iter().any(|&i| ws.flow_discharge[i] as f64 > flow_thresh) {
+  1051                     unpriced += 1;
+  1052                 }
+  1053                 // The pricing network had no river there at all.
+  1054                 if co < 1 {
+  1055                     unseen += 1;
+  1056                 }
+  1057                 if class(co) != class(mo) {
+  1058                     misrated += 1;
+  1059                 }
+  1060             }
+  1061             println!(
+  1062                 "  road crossings of the map's rivers: {} ({nav} navigable); not a river in the network the roads were priced on: {unseen}; priced at the wrong 
+  1063                 runs.len()
+  1064             );
+  1065             // Drawn road length (every way but the ancient tracks), km.
+  1066             let road_km: f64 = ways.iter().map(|w| w.pts.windows(2).map(|q| ((q[1].0 - q[0].0).powi(2) + (q[1].1 - q[0].1).powi(2)).sqrt()).sum::<f64>()).sum::<
+  1067             println!("  Ruling FI: crossings the router paid nothing for: {free} ({free_near} with a charged cell beside them; {free_wet} wholly on water); pric
+  1068             // What a road change moves downstream (Ruling FI left item (iii),
+  1069             // 2026-11-17): the trade flows over these ways, as the app's
+  1070             // `trade_network` and FH-R2's `harness_flows` build them, as a
+  1071             // count, a carried-distance sum and an FNV-1a over each flow's
+  1072             // `Debug`. A measurement only.
+  1073             {
+  1074                 let tariffs = civ.faction_roster.tariff_rows();
+  1075                 let input = cartalith_civ::trade::TradeInput {
+  1076                     settlements: &civ.settlements,
+  1077                     balances: &civ.trade_balances,
+  1078                     ways: &civ.ways,
+  1079                     map_width_km: p.map_width_km,
+  1080                     gw,
+  1081                     tariffs: &tariffs,
+  1082                 };
+  1083                 let flows = cartalith_civ::trade::trade_flows(&input, &uw).flows;
+  1084                 let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+  1085                 for f in &flows {
+  1086                     for b in format!("{f:?}").bytes() {
+  1087                         h = (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+  1088                     }
+  1089                 }
+  1090                 println!(
+  1091                     "  trade flows over the ways: {}; carried {:.1} km in all; fingerprint {h:016x}",
+  1092                     flows.len(),
+  1093                     flows.iter().map(|f| f.distance_km).sum::<f64>()
+  1094                 );
+  1095             }
+  1096             ROAD_KM.with(|k| k.set(k.get() + road_km));
+  1097             CROSS.with(|c| {
+  1098                 let mut c = c.borrow_mut();
+=== ./cartalith-godot/src/town_river_census.rs:2745 fn layout_geometry_hash (def line 2744) 
+  2744 fn layout_geometry_hash(l: &cartalith_civ::urban_adapter::UrbanLayout) -> u64 {
+  2745     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+  2746     let mut eat = |x: u64| {
+  2747         for b in x.to_le_bytes() {
+  2748             h ^= u64::from(b);
+  2749             h = h.wrapping_mul(0x0100_0000_01b3);
+  2750         }
+  2751     };
+  2752     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+  2753         eat(v.len() as u64);
+  2754         for p in v {
+  2755             eat(p.x.to_bits());
+  2756             eat(p.y.to_bits());
+  2757         }
+  2758     };
+  2759     for e in &l.edges {
+=== ./cartalith-godot/src/undo_group_bridge.rs:54 fn ? (def line 0) 
+     1 //! LLM-5 (`LLM_ASSISTANT_SCOPE.md` s.3, s.5b.4): the two read-only engine
+     2 //! answers the shell's grouped undo (`shell/undo_group.gd`) needs and could
+     3 //! not get before.
+     4 //!
+     5 //! # What it is
+     6 //!
+     7 //! The grouped undo itself is GDScript, because three of its five member
+     8 //! kinds keep their history in the shell (`look_history.gd`, the colour-paint
+     9 //! tool's own stack, and the new parameter member, which has no history
+    10 //! anywhere). The height and way steps keep theirs here, in `WorldGen`'s
+    11 //! `HeightUndo` stack, way store and `HistoryLedger`. This file adds two
+    12 //! `#[func]`s over that state and changes none of it:
+    13 //!
+    14 //! - [`WorldGen::undo_commit_seq`]: the ledger's monotonic commit counter
+    15 //!   (`HistoryLedger::last_seq`). It moves on every recorded commit and on a
+    16 //!   redo (which records a fresh row) and never on an undo, which is what lets
+    17 //!   the group tell "nothing was committed since I was undone" (so the engine's
+    18 //!   redo tail is still mine) from "something was". Before this, the shell
+    19 //!   could see row seqs but not the counter: a removed row hides how many
+    20 //!   commits happened.
+    21 //! - [`WorldGen::redo_offer_ids`]: the identities of what `redo_last()`
+    22 //!   would re-apply, in the order it would, beside the labels `redo_labels()`
+    23 //!   already gives. An undone group checks that the engine's next redo offers
+    24 //!   are still its own steps (`undo::next_step_id` says why labels cannot).
+    25 //! - [`WorldGen::edit_state_digest`]: FNV-1a hashes of the editable world
+    26 //!   state an undo group can touch (height field, geology column, hand-drawn
+    27 //!   ways, parameters, colour paint) plus the cheap identities of the two
+    28 //!   generated way stores. LLM-5's bar is that the world after undoing a group
+    29 //!   *hashes equal* to the world before it; this is the hash.
+    30 //!
+    31 //! # What it must never do
+    32 //!
+    33 //! - Write anything. Both functions take `&self`.
+    34 //! - Report a part that does not exist as a plausible value: with no world
+    35 //!   every key is omitted (`{}`), and with no geology column the `column` key
+    36 //!   is omitted rather than hashed as empty (`MISTAKES.md`, absent is not a
+    37 //!   value).
+    38 //! - Be read as a full fingerprint of the generated way stores: those two keys
+    39 //!   are `context_pick_bridge::fp_generated`/`fp_sea`, which hash ends, counts,
+    40 //!   lengths and names but not every vertex (their own doc says why). No group
+    41 //!   member edits a generated way's vertices, so that identity is enough here;
+    42 //!   the hand-drawn store, which a way drag does edit, is hashed vertex by
+    43 //!   vertex.
+    44 
+    45 use godot::prelude::*;
+    46 
+    47 use cartalith_civ::tools::ManualWay;
+    48 
+    49 use crate::{context_pick_bridge, params, WorldGen, WorldSource};
+    50 
+    51 /// FNV-1a 64-bit offset basis, from the published definition (Fowler, Noll,
+    52 /// Vo; the same pair `WorldGen::drawn_water_digest` and
+    53 /// `tests/render_it/color_space.rs::fnv1a` use).
+    54 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
+    55 /// FNV-1a 64-bit prime, same source as [`FNV_OFFSET`].
+    56 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
+    57 
+    58 /// FNV-1a 64 over `bytes`, continuing from `h` (start with [`FNV_OFFSET`]).
+    59 /// Order-sensitive, which is the point: a digest must move when two cells
+    60 /// swap values.
+    61 fn fnv1a_from(h: u64, bytes: impl IntoIterator<Item = u8>) -> u64 {
+    62     bytes.into_iter().fold(h, |h, b| (h ^ b as u64).wrapping_mul(FNV_PRIME))
+    63 }
+    64 
+    65 /// FNV-1a 64 of a byte string from the offset basis.
+    66 pub fn fnv1a(bytes: &[u8]) -> u64 {
+    67     fnv1a_from(FNV_OFFSET, bytes.iter().copied())
+    68 }
+=== ./cartalith-godot/src/undo_group_bridge.rs:235 fn fnv1a_matches_the_published_vectors (def line 234) [TEST MOD]
+   234     fn fnv1a_matches_the_published_vectors() {
+   235         assert_eq!(fnv1a(b""), 0xcbf29ce484222325);
+   236         assert_eq!(fnv1a(b"a"), 0xaf63dc4c8601ec8c);
+   237         assert_eq!(fnv1a(b"foobar"), 0x85944171f73967e8);
+   238     }
+   239 
+   240     /// Protects: one cell changed anywhere moves the field digest, a swap of
+   241     /// two cells moves it (order-sensitive), and an equal field hashes equal
+   242     /// (so "after undo equals before" is a meaningful comparison).
+   243     #[test]
+   244     fn field_digest_sees_one_cell_and_order() {
+   245         let a = vec![0.1f32, 0.2, 0.3, 0.4];
+   246         let mut b = a.clone();
+   247         assert_eq!(field_digest(&a), field_digest(&b));
+   248         b[3] = 0.400_000_04;
+   249         assert_ne!(field_digest(&a), field_digest(&b));
+=== ./cartalith-io/src/atlas.rs:74 fn fnv1a32_hex (def line 73) 
+    73 pub fn fnv1a32_hex(s: &str) -> String {
+    74     let mut h: u32 = 2166136261;
+    75     for u in s.encode_utf16() {
+    76         h ^= u as u32;
+    77         h = h.wrapping_mul(16777619);
+    78     }
+    79     format!("{h:x}")
+    80 }
+    81 
+    82 /// `worldKey()` (reference line 10703) — *"FNV-1a hash (hex) over the
+    83 /// render-affecting state subset (the params that determine `field`/climate).
+    84 /// Excludes viz/debug/mode/view state. Same params → same key; a changed seed
+    85 /// (or any gen param) → a fresh atlas."*
+    86 ///
+    87 /// The **signature string is the caller's**, not this function's, and that is
+    88 /// the one real structural difference from the reference. There, `worldKey`
+=== ./cartalith-io/src/project.rs:892 fn lod_source_key (def line 891) 
+   891 pub fn lod_source_key(params: &SaveParams, heightmap: &[f32]) -> String {
+   892     const OFFSET: u64 = 0xcbf2_9ce4_8422_2325; // FNV-1a-64 offset basis (standard constant)
+   893     const PRIME: u64 = 0x0000_0100_0000_01b3; // FNV-1a-64 prime (standard constant)
+   894     let mut h = OFFSET;
+   895     let mut eat = |bytes: &[u8]| {
+   896         for &b in bytes {
+   897             h ^= b as u64;
+   898             h = h.wrapping_mul(PRIME);
+   899         }
+   900     };
+   901     eat(&(params.gw as u64).to_le_bytes());
+   902     eat(&(params.gh as u64).to_le_bytes());
+   903     eat(&(params.seed as i64).to_le_bytes());
+   904     eat(&params.sea_level.to_bits().to_le_bytes());
+   905     for v in heightmap {
+   906         eat(&v.to_le_bytes());
+=== ./cartalith-jsmath/src/lib.rs:774 fn fold (def line 766) [TEST MOD]
+   766         fn fold(mut h: u32, x: f64) -> u32 {
+   767             for b in x.to_le_bytes() {
+   768                 h ^= u32::from(b);
+   769                 h = h.wrapping_mul(0x0100_0193);
+   770             }
+   771             h
+   772         }
+   773         const N: usize = 6000; // iterations per band -- a measurement/judgement call, not a cited constant
+   774         const FNV_OFFSET: u32 = 0x811c_9dc5; // the standard FNV-1a 32-bit offset basis
+   775 
+   776         /// Draw `N` arguments per band from the seeded generator, map each
+   777         /// through `band` then `f`, and fold every result into one hash.
+   778         /// Returns the hash plus the argument count and finite-result count,
+   779         /// so the caller can assert the sweep actually ran and did not
+   780         /// silently produce a wall of non-finite values.
+   781         fn sweep(seed: u32, bands: &[fn(f64) -> f64], f: fn(f64) -> f64) -> (u32, usize, usize) {
+   782             let mut r = Mulberry32::new(seed);
+   783             let mut h = FNV_OFFSET;
+   784             let (mut n, mut finite) = (0, 0);
+   785             for band in bands {
+   786                 for _ in 0..N {
+   787                     let v = f(band(r.next_f64()));
+   788                     h = fold(h, v);
+=== ./cartalith-jsmath/src/lib.rs:938 fn fold (def line 930) [TEST MOD]
+   930         fn fold(mut h: u32, x: f64) -> u32 {
+   931             for b in x.to_le_bytes() {
+   932                 h ^= u32::from(b);
+   933                 h = h.wrapping_mul(0x0100_0193);
+   934             }
+   935             h
+   936         }
+   937         const N: usize = 6000; // iterations per band -- a measurement/judgement call, not a cited constant
+   938         const FNV_OFFSET: u32 = 0x811c_9dc5; // the standard FNV-1a 32-bit offset basis
+   939 
+   940         let exp_bands: [fn(f64) -> f64; 8] = [
+   941             |u| (u - 0.5) * 1e-9,
+   942             |u| (u - 0.5) * 0.69,
+   943             |u| (u - 0.5) * 2.0,
+   944             |u| (u - 0.5) * 40.0,
+   945             |u| (u - 0.5) * 1400.0,
+   946             |u| -(u * 745.0),
+   947             |u| u * 709.0,
+   948             |u| 1.0 + (u - 0.5) * 1e-12,
+   949         ];
+   950         let ratio_bands: [fn(f64) -> f64; 9] = [
+   951             |u| u * 1e-9,
+   952             |u| u * 0.4,
+=== ./cartalith-knowledge/src/embed.rs:187 fn text_hash (def line 186) 
+   186 pub fn text_hash(text: &str) -> u64 {
+   187     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   188     for b in text.bytes() {
+   189         h ^= u64::from(b);
+   190         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   191     }
+   192     h
+   193 }
+   194 
+   195 /// The cache key of a text: its 16-digit FNV-1a hash plus its byte length, so two texts collide only if they share both.
+   196 fn cache_key(text: &str) -> String {
+   197     format!("{:016x}-{}", text_hash(text), text.len())
+   198 }
+   199 
+   200 /// Vectors keyed by the text embedded, valid for one (model, dimension).
+   201 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+=== ./cartalith-knowledge/src/eval.rs:222 fn hash (def line 221) 
+   221     pub fn hash(&self) -> String {
+   222         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   223         for (p, t) in &self.notes {
+   224             for b in p.bytes().chain([0u8]).chain(t.bytes()).chain([0u8]) {
+   225                 h ^= b as u64;
+   226                 h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   227             }
+   228         }
+   229         format!("{h:016x}")
+   230     }
+   231 
+   232     /// Writes the notes under `root` (created if absent).
+   233     pub fn write_to(&self, root: &std::path::Path) -> std::io::Result<()> {
+   234         for (p, t) in &self.notes {
+   235             let full = root.join(p);
+   236             if let Some(parent) = full.parent() {
+=== ./cartalith-knowledge/src/gate.rs:285 fn fnv (def line 284) 
+   284 fn fnv(seed: u64, bytes: &[u8]) -> u64 {
+   285     // 0xcbf29ce484222325 is the FNV-1a 64-bit offset basis and 0x100000001b3 below its prime (both recalled from the FNV reference, as in `embed::text_hash`); 
+   286     let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ seed.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+   287     for b in bytes {
+   288         h ^= u64::from(*b);
+   289         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   290     }
+   291     h
+   292 }
+   293 
+   294 /// Scales `v` to unit length in place (arithmetic in f64); the zero vector is left as zeros, never divided by zero.
+   295 fn normalise(v: &mut [f32]) {
+   296     let n = v.iter().map(|x| f64::from(*x).powi(2)).sum::<f64>().sqrt();
+   297     if n > 0.0 {
+   298         for x in v.iter_mut() {
+   299             *x = (f64::from(*x) / n) as f32;
+=== ./cartalith-knowledge/src/gate.rs:286 fn fnv (def line 284) 
+   284 fn fnv(seed: u64, bytes: &[u8]) -> u64 {
+   285     // 0xcbf29ce484222325 is the FNV-1a 64-bit offset basis and 0x100000001b3 below its prime (both recalled from the FNV reference, as in `embed::text_hash`); 
+   286     let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ seed.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+   287     for b in bytes {
+   288         h ^= u64::from(*b);
+   289         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   290     }
+   291     h
+   292 }
+   293 
+   294 /// Scales `v` to unit length in place (arithmetic in f64); the zero vector is left as zeros, never divided by zero.
+   295 fn normalise(v: &mut [f32]) {
+   296     let n = v.iter().map(|x| f64::from(*x).powi(2)).sum::<f64>().sqrt();
+   297     if n > 0.0 {
+   298         for x in v.iter_mut() {
+   299             *x = (f64::from(*x) / n) as f32;
+   300         }
+=== ./cartalith-terrain/src/region_edit.rs:830 fn path_digest (def line 829) 
+   829 pub fn path_digest(mask: &RegionMask) -> String {
+   830     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   831     let mut eat = |b: u8| h = (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3);
+   832     eat(u8::from(mask.boxed));
+   833     for b in mask.path_r.to_bits().to_le_bytes() {
+   834         eat(b);
+   835     }
+   836     for p in &mask.path {
+   837         for v in p {
+   838             for b in v.to_bits().to_le_bytes() {
+   839                 eat(b);
+   840             }
+   841         }
+   842     }
+   843     format!("{h:016x}")
+   844 }
+=== ./cartalith-urban/src/rng.rs:4 fn ? (def line 0) 
+     1 //! Labelled deterministic RNG substreams — reference lines 28178-28190.
+     2 //!
+     3 //! ```js
+     4 //! function fnv1a(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;}
+     5 //! function stream(seed,label){
+     6 //!   const f=mulberry32((seed>>>0)^fnv1a(label));
+     7 //!   ...
+     8 //! }
+     9 //! ```
+    10 //!
+    11 //! **The RNG question, checked rather than assumed** (the same care Phase 2
+    12 //! milestone 9 took over `_civRng`): block 4's own header comment says
+    13 //! `mulberry32` is "intentionally NOT redefined here [...] it falls through to
+    14 //! the byte-identical module-scope copy already in script block 1". So the
+    15 //! generator is literally the one `cartalith-rng` already golden-verifies —
+    16 //! not merely the same algorithm under a different wrapper. What is new here is
+    17 //! the **seed derivation**: `mulberry32(seed ^ fnv1a(label))`, a labelled
+    18 //! substream so that (say) `'grow/e3'` draws an independent sequence from
+=== ./cartalith-urban/src/rng.rs:34 fn fnv1a (def line 33) 
+    33 pub fn fnv1a(label: &str) -> u32 {
+    34     let mut h: u32 = 0x811c_9dc5;
+    35     for u in label.encode_utf16() {
+    36         h ^= u32::from(u);
+    37         h = h.wrapping_mul(0x0100_0193);
+    38     }
+    39     h
+    40 }
+    41 
+    42 /// One labelled substream — `stream(seed, label)` (reference line 28179).
+    43 ///
+    44 /// The JS returns an object of closures over a single `mulberry32` draw
+    45 /// function; every helper below advances that one shared generator, so **call
+    46 /// order is load-bearing** exactly as it is in the reference.
+    47 pub struct Substream {
+    48     inner: Mulberry32,
+=== ./cartalith-urban/src/rng.rs:172 fn golden_fnv1a (def line 170) [TEST MOD]
+   170     fn golden_fnv1a() {
+   171         for (label, want) in [
+   172             ("", 2166136261u32),
+   173             ("site", 932310606),
+   174             ("anchors", 592852805),
+   175             ("grow/e1", 2820215005),
+   176             ("grow/e8", 2669216434),
+   177             ("parcels/blk0", 2567477463),
+   178             ("plaza", 3504834741),
+   179             ("wall", 2804296981),
+   180             ("buildings", 2366751346),
+   181             ("a", 3826002220),
+   182             ("Cartalith", 106998565),
+   183             ("blk12", 1475724291),
+   184         ] {
+   185             assert_eq!(fnv1a(label), want, "fnv1a({label:?})");
+   186         }
+=== ./cartalith-vault/src/backlinks.rs:510 fn token_bits (def line 509) 
+   509 fn token_bits(word: &str) -> u64 {
+   510     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   511     for byte in word.as_bytes() {
+   512         h ^= *byte as u64;
+   513         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   514     }
+   515     let mut bits = 0u64;
+   516     for k in 0..TOKEN_BITS {
+   517         let idx = ((h >> (k * 8)) & 63) as u32;
+   518         bits |= 1u64 << idx;
+   519     }
+   520     bits
+   521 }
+   522 
+   523 /// One line of context around a hit, for the mentions list.
+   524 ///
+=== ./cartalith-vault/src/provider.rs:560 fn content_hash (def line 559) 
+   559 pub fn content_hash(text: &str) -> String {
+   560     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+   561     for b in text.as_bytes() {
+   562         h ^= *b as u64;
+   563         h = h.wrapping_mul(0x0000_0100_0000_01b3);
+   564     }
+   565     format!("{h:016x}")
+   566 }
+   567 
+   568 /// Unit tests for [`FsVault`]'s path containment, list/read/write round trip
+   569 /// and [`content_hash`].
+   570 #[cfg(test)]
+   571 mod tests {
+   572     use super::*;
+   573 
+   574     /// A fresh, process-unique scratch directory under the system temp dir,

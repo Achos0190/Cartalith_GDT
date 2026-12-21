@@ -1,0 +1,48 @@
+./cartalith-assets/src/raster.rs:346:/// offset basis `0x811c9dc5`, prime `0x01000193`, stride 7, 32-bit wrapping
+./cartalith-assets/src/raster.rs:351:    let mut hsh: u32 = 0x811c_9dc5;
+./cartalith-assets/src/raster.rs:903:        b.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &x| (h ^ x as u64).wrapping_mul(0x0000_0100_0000_01b3))
+./cartalith-civ/src/landmark/raised_kinds.rs:771:        p.group.push(faith.religion_label.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100
+./cartalith-civ/src/landmark/refined_view.rs:312:    /// Starts a digest at the standard FNV-1a 64-bit offset basis `0xcbf29ce484222325` (published FNV constant, not tune
+./cartalith-civ/src/landmark/refined_view.rs:314:        Fnv(0xcbf2_9ce4_8422_2325)
+./cartalith-civ/src/landmark.rs:3050:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-civ/src/name_style.rs:776:    /// A stable content id for the library and the registry: FNV-1a (64-bit; offset basis `0xcbf29ce484222325` and prime
+./cartalith-civ/src/name_style.rs:781:        let mut h: u64 = 0xcbf29ce484222325;
+./cartalith-civ/src/town_freeze.rs:202:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-engine/src/gpu_divergence_bench.rs:45:    let mut h = 0xcbf2_9ce4_8422_2325u64;
+./cartalith-godot/src/asset_bridge.rs:452:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/asset_store.rs:99:    // The 64-bit golden-ratio multiplier (2^64 / phi) as a mixing constant, as in many multiply-xorshift hashes [recalled]; the 0
+./cartalith-godot/src/asset_store.rs:101:    let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ (u64::from(img.w) << 32 | u64::from(img.h));
+./cartalith-godot/src/asset_store.rs:155:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/bank_site.rs:2277:        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/device_stage_bench.rs:318:            let mut h = 0xcbf2_9ce4_8422_2325u64;
+./cartalith-godot/src/device_stage_bench.rs:325:            let mut hc = 0xcbf2_9ce4_8422_2325u64;
+./cartalith-godot/src/export_raster.rs:3439:        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/fh_r2_baseline.rs:150:        Fnv(0xcbf2_9ce4_8422_2325)
+./cartalith-godot/src/gate_world.rs:66:    b.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &x| (h ^ x as u64).wrapping_mul(0x0000_0100_0000_01b3))
+./cartalith-godot/src/knowledge_bridge.rs:957:            let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/lib.rs:15678:        let h = c.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &b| (h ^ b as u64).wrapping_mul(0x0000_0100_0000_01b3));
+./cartalith-godot/src/lib.rs:18164:        let seed = 0xcbf29ce484222325u64;
+./cartalith-godot/src/lod_bridge.rs:1152:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/lod_bridge.rs:1328:            let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/lod_tile_bench.rs:37:    b.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, &x| (h ^ x as u64).wrapping_mul(0x0000_0100_0000_01b3))
+./cartalith-godot/src/lod_worker.rs:429:    /// A digest seeded with the 64-bit FNV offset basis `0xcbf29ce484222325`
+./cartalith-godot/src/lod_worker.rs:433:            h: 0xcbf2_9ce4_8422_2325,
+./cartalith-godot/src/sample_bridge.rs:3451:            let mut h: u64 = 0xcbf29ce484222325;
+./cartalith-godot/src/town_river_census.rs:1084:                let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/town_river_census.rs:2745:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/undo_group_bridge.rs:54:const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-godot/src/undo_group_bridge.rs:235:        assert_eq!(fnv1a(b""), 0xcbf29ce484222325);
+./cartalith-io/src/atlas.rs:74:    let mut h: u32 = 2166136261;
+./cartalith-io/src/project.rs:892:    const OFFSET: u64 = 0xcbf2_9ce4_8422_2325; // FNV-1a-64 offset basis (standard constant)
+./cartalith-jsmath/src/lib.rs:774:        const FNV_OFFSET: u32 = 0x811c_9dc5; // the standard FNV-1a 32-bit offset basis
+./cartalith-jsmath/src/lib.rs:938:        const FNV_OFFSET: u32 = 0x811c_9dc5; // the standard FNV-1a 32-bit offset basis
+./cartalith-knowledge/src/embed.rs:187:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-knowledge/src/eval.rs:222:        let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-knowledge/src/gate.rs:285:    // 0xcbf29ce484222325 is the FNV-1a 64-bit offset basis and 0x100000001b3 below its prime (both recalled from the FNV reference,
+./cartalith-knowledge/src/gate.rs:286:    let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ seed.wrapping_mul(0x9e37_79b9_7f4a_7c15);
+./cartalith-terrain/src/region_edit.rs:830:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-urban/src/rng.rs:4://! function fnv1a(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;}
+./cartalith-urban/src/rng.rs:34:    let mut h: u32 = 0x811c_9dc5;
+./cartalith-urban/src/rng.rs:172:            ("", 2166136261u32),
+./cartalith-vault/src/backlinks.rs:510:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+./cartalith-vault/src/provider.rs:560:    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
