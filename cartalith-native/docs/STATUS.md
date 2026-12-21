@@ -1250,6 +1250,29 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
+### CB-8's toe and the map's edge: the carving fades out instead of stopping (2026-12-21)
+
+Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`, section 15. Owner: "Fix both now"
+(the two seams in section 14 of the same README). This is default behaviour with no switch (Ruling LA (ar)). CB-8 runs
+only under `tect.belt_causal`, which is on in the app since CB-9 and off in `WorldParams::defaults`, so no JS golden moves.
+- `belt::dissect::fade` is now D12's zone fall times a toe fall: `1 - smoothstep(0, FADE_KM, d)` from the cells with
+  `E` over `E_TOE_M`. D1's ground is every cell with a share, at or over the sea. Before, `E` over 10 m was the gate.
+- On the edge rows and columns, the creep reads a rim cell over the sea that has a share as the cell itself (open). After
+  the run, `dissect::edges` gives each such rim cell its inward neighbour's cut. A world map's side columns are not
+  edges. A rim cell with no share is held, so the Python pins stay exact.
+- Measured on the shipping `c0+sh+rk` arm. The finished-world toe step went from a median of 65.7 m (p99 757 m, 56 % of
+  pairs over 50 m) to -0.2 m (245 m, 6 %) on 800 km 71077345. On 3 200 km 12345 it went from 53.2 m (1 559 m, 51 %) to
+  -1.4 m (739 m, 18 %), which is within the ground's own neighbour steps at 1.5625 km cells. The relief-stage rim went
+  from a p99 of 1 441 m and 1 352 m over its neighbour to 30.1 m and 63.7 m, the steps before CB-8.
+- Still true after the change:
+  - 0 cells moved 20 km or more from every zone, and 0 sea cells moved.
+  - Generation time is within about 5 % (three paired runs).
+  - Lake cells rose 14 % and 3.5 %. That decision is parked until after the refactor.
+- `coast_detail`: 9 of 27 digests move (every `c9` line), and every `k1` and `f1` line holds.
+- Tests: `the_carving_fades_out_past_the_toe`, `the_maps_edge_takes_its_inward_neighbours_cut`, `the_maps_edge_is_open`,
+  and a re-cut `it_moves_only_its_ground`. The fade test also pins the toe's fall. 11 named mutants are red.
+  `par_test.py`: 7 608 passed, 0 failed, 232 ignored, 81 binaries.
+
 ### The grey bar on 4242's volcano: craters clamp only what they touch (2026-12-21)
 
 Evidence `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/README.md` ("The fix"). Owner: "Fix the grey bar";
@@ -2433,7 +2456,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
   `an_inland_hollow_is_crossed_at_its_spill`, `the_ocean_is_the_water_bodies_ocean`); 16 named mutants each red alone
   (the verifier's V1 and `K x w²` among them); `par_test.py` on the tree rebased onto origin `2d40d7f6`: 7 569 passed,
   0 failed, 232 ignored, 81 binaries (doctests 1 passed); the aarch64 build finishes.
-- **Opus check (2026-12-21, on the CB-9 tree `4ec4cd04`; evidence README section 14): verified, landed with one fix.** The code does what Rulings LA (ac), (ae) and (ag) (1) say; CB-8 moves no cell 20 km or more from every zone (engine dumps, 800 km 71077345 and 3 200 km 12345, the shipping `c0+sh+rk` arm too); no seam at the 20 km line at 3 200 km (p99 2.27 m, max 30.5 m at one trunk); V1 tested; the 483920 dendritic lake is gone; the 13.9 against 11.6 % far-field remainder is the river carve answering the rain the lowered belt changes (0.0 % with `carve_rivers` off). **Fixed:** `K` unweighted by D12 in the rock branch (what CB-9 ships) survived every test; `erode` now forms `K` once for both branches (`rk` 1 without the rock), byte-identical on 800 km 71077345 `c0` and `c0+sh+rk`, its mutant red. Nine more verifier mutants and the three sheet guards red. Router docs, `mrb_belts`' `+ns` prose (the light pass keeps 4 iterations) corrected. `par_test.py`: 7 605 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed). **Listed for the owner:** carving stops in an escarpment at the envelope's toe inside the drawn zones (the uncut cell a median 53-66 m over its cut neighbour in the finished world), and a region's edge rows and columns are never cut.
+- **Opus check (2026-12-21, on the CB-9 tree `4ec4cd04`; evidence README section 14): verified, landed with one fix.** The code does what Rulings LA (ac), (ae) and (ag) (1) say; CB-8 moves no cell 20 km or more from every zone (engine dumps, 800 km 71077345 and 3 200 km 12345, the shipping `c0+sh+rk` arm too); no seam at the 20 km line at 3 200 km (p99 2.27 m, max 30.5 m at one trunk); V1 tested; the 483920 dendritic lake is gone; the 13.9 against 11.6 % far-field remainder is the river carve answering the rain the lowered belt changes (0.0 % with `carve_rivers` off). **Fixed:** `K` unweighted by D12 in the rock branch (what CB-9 ships) survived every test; `erode` now forms `K` once for both branches (`rk` 1 without the rock), byte-identical on 800 km 71077345 `c0` and `c0+sh+rk`, its mutant red. Nine more verifier mutants and the three sheet guards red. Router docs, `mrb_belts`' `+ns` prose (the light pass keeps 4 iterations) corrected. `par_test.py`: 7 605 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed). **Listed for the owner:** carving stops in an escarpment at the envelope's toe inside the drawn zones (the uncut cell a median 53-66 m over its cut neighbour in the finished world), and a region's edge rows and columns are never cut. Both fixed 2026-12-21 (owner "Fix both now"; entry "CB-8's toe and the map's edge").
 
 ### Mountain belts: CB-7's rock types, in Rust (Ruling LA (r), (v), (w), (y), (z), (aa), (ab), (af), (ai), 2026-12-20)
 

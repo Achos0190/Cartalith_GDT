@@ -804,7 +804,7 @@ gained `+nc` (`carve_rivers` off), `+nl` (`streak.skip_light_pass`) and a `.rain
   for both branches), and the three sheet guards of `08f08a23` (`reach1`, `join_sum`, `world_wrap`): all red. **`K` unweighted in the rock branch survived** (the branch CB-9 ships): fixed by one `K` expression
   for both branches (`rk` is 1 without the rock, and `x * 1.0` is exact), whose mutant is red; the relief-stage field and
   the finished height are byte-identical before and after the fix on 800 km 71077345 `c0` and `c0+sh+rk`.
-- **Two seams D1 leaves, listed for the owner** (`OUTSTANDING_WORK.md`): carving stops at the envelope's toe inside the
+- **Two seams D1 leaves, listed for the owner** (`OUTSTANDING_WORK.md`; both fixed 2026-12-21, section 15): carving stops at the envelope's toe inside the
   drawn zones (the foreland basin and trench have `E` 0), where the uncut cell stands over its cut neighbour by a median
   66 m (p99 757 m) on 800 km 71077345 and 53 m (p99 1 560 m) on 3 200 km 12345 in the finished shipping world, over
   50 m on 52-57 % of pairs, against 5-71 m lower before CB-8 (frame `frames/verify_toe_800_71077345_shipping_pre_post_cut.jpg`:
@@ -813,3 +813,90 @@ gained `+nc` (`carve_rivers` off), `+nl` (`streak.skip_light_pass`) and a `.rain
   the creep fill toward a higher flood receiver).
 - **Prose corrected:** the router's docs (its free set holds the hollows), `mrb_belts`' `+ns` (the light pass keeps 4
   iterations) and section 12's remainder.
+
+## 15. The toe and the map's edge fixed (owner "Fix both now", 2026-12-21)
+
+The two seams section 14 listed, fixed in `cartalith_terrain::belt::dissect` as default behaviour, with no switch (Ruling
+LA (ar)). CB-8 runs only under `tect.belt_causal` (off in `WorldParams::defaults`), so no JS golden can move.
+
+- **The toe.** D1's gate was `E` over 10 m, so inside the zones the carving stopped dead at the envelope's toe (the
+  foreland basin and the trench have `E` 0). Now `E` is read through the share instead. [`fade`] is the product of two
+  falls, `1 - smoothstep(0, 20 km, d)`: one from the drawn zones (D12, unchanged) and one from the belt's ground (`E`
+  over 10 m). The ground is every cell with a share over 0, at or over the sea. A cell on the belt's ground keeps the
+  share it had, since its toe fall is exactly 1. The carving fades over 20 km past the toe as it does past the zone's
+  edge. A cell 20 km or more from every zone still has a share of 0. The span reuses `FADE_KM`, a labelled judgement.
+- **The edge.** The edge rows and columns stay fixed during the run, because they are the outlets the water leaves the
+  map by. Two changes:
+  - **The creep.** It reads a rim cell over the sea that has a share as the cell itself, so no flux crosses it (as off
+    the map). Read at its uncut height, the rim had held the two or three cells inside it up.
+  - **After the run** (`edges`). Each such rim cell takes its inward neighbour's cut: one row or column in, or
+    diagonally in at a corner. It ends at its input less that cut, floored at `min(input, floor)`. So the step between
+    the rim and its neighbour is the one that stood before CB-8.
+
+  A world map's side columns are not edges. A rim cell with no share is held, during the run and after it. So the
+  Python's crops, which held their ring, are still matched bit for bit: the Python-pin tests now run `erode` with a
+  share of 0 on the ring.
+
+**Measured** (tool `tools/vtoe.py`; `results/toe_edge_2026-12-21.txt`). The arm is the shipping `c0+sh+rk`. "Before" is
+`8e83e7e7`, "after" is this change, and "off" is CB-8 skipped (the verifier's local `VCB8_OFF` hook). The engine's
+relief-stage field before and after CB-8 came from the verifier's `VCB8_DUMP` hook (`harness/verifier_hooks_not_landed.diff`,
+applied locally and removed again). Toe pairs are 4-neighbour land pairs inside the zones, one cell with `E` over 10 m
+and one with `E` at most 10 m. "Step" is the toe side less the `E` side, read in the finished world.
+
+| | 800 km 71077345 before | after | off | 3 200 km 12345 before | after | off |
+|---|---|---|---|---|---|---|
+| toe step, median | 65.7 m | -0.2 m | -8.5 m | 53.2 m | -1.4 m | -58.7 m |
+| toe step, p99 | 757 m | 245 m | 374 m | 1 559 m | 739 m | 41 m |
+| toe pairs over 50 m | 56.4 % | 6.3 % | 4.7 % | 51.3 % | 18.2 % | 0.8 % |
+| toe side 0-2 km past the toe, moved | 0 % | 99 % | - | 0 % | 99 % | - |
+| edge rim over its neighbour, relief stage, p99 (max) | 1 441 m (1 545) | 30.1 m (402) | - | 1 352 m (1 866) | 63.7 m (69) | - |
+| the same, finished world, p99 (max) | 1 292 m (1 384) | 33.5 m (727) | - | 1 174 m (1 576) | 182 m (379) | - |
+| edge row 1 over row 2, relief stage, p50 / p99 | 70 / 426 m | 12 / 105 m | - | 74 / 761 m | 3 / 668 m | - |
+| cells moved 20 km or more from every zone | 0 | 0 | 0 | 0 | 0 | 0 |
+| sea cells moved | 0 | 0 | 0 | 0 | 0 | 0 |
+| lake cells, finished world | 1 170 | 1 334 | 9 600 | 39 870 | 41 283 | 38 864 |
+
+- **The toe step is now the ground's own relief.** At the relief stage on 800 km, the step across the toe reads |p50|
+  3.7 m and p99 103 m. Neighbours on the `E` side within 5 km of the toe read 11.5 m and 142 m. Before the fix, the
+  step across the toe read 79.9 m and 846 m. At 3 200 km, where a cell is 1.5625 km, the step across the toe reads 50.5
+  m and 924 m, and the `E` side's own neighbours read 103.8 m and 984 m. The 3 200 km finished p99 of 739 m is
+  therefore within the carved ground's own step, not a line. The toe side's cut falls with distance on 800 km: medians
+  of 107, 62, 44, 15 and 0.7 m at 0-2, 2-5, 5-10, 10-15 and 15-20 km past the toe. At 3 200 km the medians are 203,
+  143, 67, 21 and 1.2 m.
+- **The rim is gone.** At the relief stage, the edge's step to its neighbour is now its pre-CB-8 step: p99 30.1 m
+  against 30.1 m at 800 km, and 63.7 m against 63.7 m at 3 200 km. The finished world's remaining 727 m maximum on
+  800 km is one pair, and that world's rim before CB-8 already reached 402 m. The open creep took out the second-row
+  ledge: at 800 km, row 1 over row 2 had a median of 58 m with the rim copied alone, and 12 m with the rim open.
+- **Lakes (the owner's decision is parked until after the refactor; not optimised here).** Lake cells rise 14 % on 800 km
+  (1 170 to 1 334) and 3.5 % on 3 200 km (39 870 to 41 283), both against 9 600 and 38 864 with CB-8 skipped.
+- **Cost** (`harness/cost_toe_edge.txt`; harness `generate` alone, three paired runs, quiet machine). On 800 km: median
+  13 390 ms (12 985..13 781) before, 13 827 ms (13 726..14 010) after, per-pair ratios 1.00, 1.05 and 1.06. On 3 200 km:
+  7 913 ms (7 338..7 936) before, 7 753 ms (7 715..8 565) after, ratios 0.97, 0.98 and 1.17. Within about 5 %. CB-T,
+  already over its bar, is not made materially worse. The ground grows by the toe side: 504 925 to 559 589 cells moved on
+  800 km.
+- **`coast_detail` digests** (arms `k1;f1;c9`, region800, region3200 and world40k, seeds 12345, 4242 and 71077345;
+  `harness/coast_digests_toe_edge.txt` against `../volcano-bar-4242-2026-12-21/harness/coast_digests_fixed.txt`, the
+  last landed set). **9 of 27 move**: every `c9` line, which is the arm with CB-8 on. The 18 `k1` and `f1` lines hold, and
+  every land share holds to four places.
+- **`par_test.py`: 7 608 passed, 0 failed, 232 ignored, 81 binaries** (doctests 1 passed).
+- **Frames, opened.** Each frame has six panels, before on the left and after on the right. The top row is the relief
+  stage hillshade, the middle row is CB-8's cut (white 0, black 500 m or more), and the bottom row is the finished
+  world. Red marks the toe inside the zones and blue the 20 km line.
+  - `frames/toe_800_71077345_before_after.png`: before, a dark line runs along the red toe and an uncut white strip sits
+    beside it. After, the cut runs on across the line and fades out.
+  - `frames/toe_3200_12345_before_after.png`: the white uncut lobe past the toe is now graded, darkest at the toe.
+  - `frames/edge_800_71077345_corner_x6.png`: the black rim band along the top row is gone in both the relief stage and
+    the finished world.
+  - `frames/edge_3200_12345_bottom_x6.png`: the white uncut bottom row is gone.
+- **Tests** (`belt::dissect`). Four are new or re-cut:
+  - `the_carving_fades_out_past_the_toe`: the step at the toe is under half the cut (33.6 m against 135.0 m), and the
+    cells 20 km past the toe hold.
+  - `the_maps_edge_takes_its_inward_neighbours_cut`: the copy, plus a 3 x 3 worked by hand for the floor, the sea and
+    no share.
+  - `the_maps_edge_is_open`: a ramp that does not vary east-west erodes the same in every column, rim included. An ocean
+    rim reads as ocean inside the map, bit for bit.
+  - `it_moves_only_its_ground`: now about the toe's fall.
+
+  The fade test also pins the toe's fall and the product, worked by hand. The four Python pins are unchanged and exact.
+  **11 named mutants, each alone, all red** (`harness/mutants_toe_edge.log`, `tools/vtoe_mut.py`). The ocean-rim mutant
+  survived until the test gained its check.

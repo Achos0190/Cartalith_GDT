@@ -30,13 +30,16 @@ fn run(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: 
     run_zoned(field, gw, gh, world, cell_km, env, rise, &vec![zone::FOLD_BELT; field.len()]);
 }
 
-/// [`dissect`] as `fixture.py` ran the Python: 48 x 32 cells, every cell zoned, floor 10 m, and the sea level at the
+/// [`erode`] as `fixture.py` ran the Python: 48 x 32 cells, every cell zoned, floor 10 m, and the sea level at the
 /// fixture's sea row (-50 m), so the row stands at the sea and D2's base level (`max(h_r, sea)`, Ruling LA (ag) (1)) is
 /// the row's own height, as the Python read it. Every other cell stands over 0 m, so the ground is the same as at sea 0.
-/// The base level's own test is `a_share_scales_k_and_the_ocean_stands_at_the_sea`.
+/// The base level's own test is `a_share_scales_k_and_the_ocean_stands_at_the_sea`. The share is 1 inside and 0 on the
+/// map's ring: the Python's crop held its ring at its input, and a ring cell with no share is held so (`edges` and the
+/// creep's open rim read only rim cells with a share; their own test is `the_maps_edge_is_open`).
 fn run_python(field: &mut [f32], cell_km: f64, env: &[f32], rise: &[f32]) {
     let zone = vec![zone::FOLD_BELT; field.len()];
-    dissect(field, &DissectInputs { gw: 48, gh: 32, world: false, cell_km, env_m: env, zone: &zone, rise, sea: -50.0, floor: 10.0, rock: None });
+    let w: Vec<f64> = (0..field.len()).map(|i| if i % 48 == 0 || i % 48 == 47 || i / 48 == 0 || i / 48 == 31 { 0.0 } else { 1.0 }).collect();
+    erode(field, &DissectInputs { gw: 48, gh: 32, world: false, cell_km, env_m: env, zone: &zone, rise, sea: -50.0, floor: 10.0, rock: None }, &w);
 }
 
 /// [`dissect`] with sea 0 and floor 10 m over the drawn zones `zone`.
@@ -214,21 +217,23 @@ fn it_cuts_as_deep_at_half_the_cell() {
     assert!((0.9..=1.1).contains(&ratio), "half the cell cuts {ratio:.3} as deep (bar 0.9-1.1)");
 }
 
-/// Protects: D1, the ground. A cell where `E` is at most 10 m (`E_TOE_M`, round 4's toe), under the sea (an inlet inside
-/// the map), or on the map's
-/// first or last row or column keeps its value bit for bit, and the ground moves; on a world map the side columns are
-/// ground (the router wraps) and only the first and last rows are pinned. MUTATIONS: `> E_TOE_M` as `>= 0.0` (the toe
-/// test dropped: the 5 m band moves); `>= inp.sea` as `> -1e9` (the sea moves); `!inp.world &&` dropped (a world's
-/// side columns pinned).
+/// Protects: D1, the ground. A cell 20 km or more from every cell where `E` stands over 10 m (`E_TOE_M`, round 4's
+/// toe: here every column from 20 on, the belt's ground being columns 0-7; on a world map columns 20-35, as the seam
+/// brings column 0 near), or under the sea (an inlet inside the map), keeps its value bit for bit, and the ground
+/// moves; on a world map the side columns are ground (the router wraps). The edge cells are `edges`' and have their
+/// own test. MUTATIONS: the toe's fall dropped (`> E_TOE_M` as `>= 0.0` in `fade`: every cell is the belt's ground and
+/// column 20 on moves); `>= inp.sea` as `> -1e9` (the sea moves); `!inp.world &&` dropped (a world's side columns
+/// pinned).
 #[test]
 fn it_moves_only_its_ground() {
     let (s, r) = python_flank();
     let (gw, gh) = (48, 32);
-    // A band of low envelope (5 m) down the middle and a 3 x 3 inlet of the sea (-5 m): fixed cells inside the map.
-    let env: Vec<f32> = (0..s.len()).map(|i| if (20..24).contains(&(i % gw)) { 5.0 } else { 1000.0 }).collect();
+    // The belt's ground (`E` 1 000 m) on columns 0-7, a low envelope (5 m) east of it, and a 3 x 3 inlet of the sea
+    // (-5 m) inside the ground: fixed cells inside the map.
+    let env: Vec<f32> = (0..s.len()).map(|i| if i % gw < 8 { 1000.0 } else { 5.0 }).collect();
     let mut s = s;
     for y in 10..13 {
-        for x in 30..33 {
+        for x in 3..6 {
             s[y * gw + x] = -5.0;
         }
     }
@@ -238,17 +243,152 @@ fn it_moves_only_its_ground() {
         let mut moved = 0;
         for i in 0..s.len() {
             let (x, y) = (i % gw, i / gw);
-            let fixed = y == 0 || y + 1 == gh || (!world && (x == 0 || x + 1 == gw)) || env[i] <= 10.0 || s[i] < 0.0;
-            if fixed {
+            if y == 0 || y + 1 == gh || (!world && (x == 0 || x + 1 == gw)) {
+                continue;
+            }
+            let far = x >= 20 && (!world || x <= 35);
+            if far || s[i] < 0.0 {
                 assert!(f[i].to_bits() == s[i].to_bits(), "world {world}: fixed cell ({y},{x}) moved from {} to {}", s[i], f[i]);
             } else if f[i] != s[i] {
                 moved += 1;
             }
         }
-        let side = (1..gh - 1).filter(|&y| f[y * gw] != s[y * gw]).count();
-        assert!(moved > 500, "world {world}: the ground moves ({moved} cells)");
-        assert!(if world { side > 0 } else { side == 0 }, "world {world}: {side} cells of the first column moved");
+        assert!(moved > 300, "world {world}: the ground moves ({moved} cells)");
+        if world {
+            let side = (1..gh - 1).filter(|&y| f[y * gw] != s[y * gw]).count();
+            assert!(side > 0, "a world map's first column is ground ({side} cells moved)");
+        }
     }
+}
+
+/// Protects: the toe (Opus check 2026-12-21, owner "Fix both now"; the CB-8 README's section 15): the carving fades out
+/// past the envelope's toe inside a zone instead of stopping there. On the Python's flank with its rise, every cell
+/// zoned and `E` 1 000 m on columns 0-15 and 0 m from 16 on (a foreland basin), the step that opens between columns 15
+/// and 16 (`|cut 15 - cut 16|`, row by row) has a median under half column 15's median cut (a labelled judgement: with
+/// `E` as D1's gate column 16 was not cut at all, so the step was the whole of column 15's cut; with the fall it
+/// measured 2026-12-21 a median of 33.6 m against a cut of 135.0 m, as the ground's own column-to-column steps run,
+/// 33-44 m over columns 8-15, the cut falling to 73.7 m at column 20 and 0.5 m at 27), and every cell 20 km or more
+/// past the toe (column 28 on) keeps its value bit for bit. MUTATIONS: `E` as D1's gate again (`&& f64::from(inp.env_m[i]) > E_TOE_M` added to
+/// `ground`: the step is column 15's whole cut); the toe's fall dropped from the share (`a * b` as `a` in `fade`: the
+/// far basin carves).
+#[test]
+fn the_carving_fades_out_past_the_toe() {
+    let (s, r) = python_flank();
+    let (gw, gh) = (48usize, 32usize);
+    let env: Vec<f32> = (0..s.len()).map(|i| if i % gw < 16 { 1000.0 } else { 0.0 }).collect();
+    let mut f = s.clone();
+    run(&mut f, gw, gh, false, 1.5625, &env, &r);
+    let cut = |x: usize, y: usize| f64::from(s[y * gw + x]) - f64::from(f[y * gw + x]);
+    let median = |mut v: Vec<f64>| {
+        v.sort_by(f64::total_cmp);
+        v[v.len() / 2]
+    };
+    let rows = 1..gh - 1;
+    let full = median(rows.clone().map(|y| cut(15, y)).collect());
+    let step = median(rows.map(|y| (cut(15, y) - cut(16, y)).abs()).collect());
+    println!("CB-8 toe: column 15 cut by a median {full:.1} m; the step to column 16 a median {step:.1} m");
+    assert!(full > 20.0, "the belt's ground is eroded: median cut {full:.1} m");
+    assert!(step < 0.5 * full, "the carving stops at the toe: a median step of {step:.1} m against a cut of {full:.1} m");
+    for i in (0..s.len()).filter(|&i| i % gw >= 28) {
+        assert!(f[i].to_bits() == s[i].to_bits(), "({}, {}) is 20 km or more past the toe and moved: {} to {}", i / gw, i % gw, s[i], f[i]);
+    }
+}
+
+/// Protects: the map's edge (Opus check 2026-12-21, owner "Fix both now"; the CB-8 README's section 15). On the
+/// Python's flank with its rise, every cell zoned, each edge cell over the sea (the first row and the first and last
+/// columns; the last row is the sea) ends at its input less its inward neighbour's cut (diagonally in at a corner), to
+/// f32 rounding, and many move by over 1 m; the sea row keeps its value bit for bit; on a world map the side columns are
+/// not edges, and the first row still takes the second's cut. Then `edges` alone on a 3 x 3 map, worked by hand: the
+/// centre's cut of 500 against an edge at 100 with the floor at 10 leaves the edge at 10 (the floor), not -400; an edge
+/// with no share, or under the sea, keeps its value. MUTATIONS: the call to `edges` dropped (the rim stands uncut); the
+/// inward column as the cell's own (`inward(x, gw)` as `x`: the side columns stand uncut); the floor dropped
+/// (`.max(s[i].min(inp.floor))` removed: -400).
+#[test]
+fn the_maps_edge_takes_its_inward_neighbours_cut() {
+    let (s, r) = python_flank();
+    let (gw, gh) = (48usize, 32usize);
+    let env = vec![1000f32; s.len()];
+    for world in [false, true] {
+        let mut f = s.clone();
+        run(&mut f, gw, gh, world, 1.5625, &env, &r);
+        let mut over = 0;
+        for i in 0..s.len() {
+            let (x, y) = (i % gw, i / gw);
+            if y + 1 == gh {
+                assert!(f[i].to_bits() == s[i].to_bits(), "world {world}: the sea row moved at column {x}");
+                continue;
+            }
+            let side = !world && (x == 0 || x + 1 == gw);
+            if !(y == 0 || side) {
+                continue;
+            }
+            let ix = if side { if x == 0 { 1 } else { gw - 2 } } else { x };
+            let iy = if y == 0 { 1 } else { y };
+            let j = iy * gw + ix;
+            let want = (f64::from(s[i]) - (f64::from(s[j]) - f64::from(f[j]))).max(f64::from(s[i]).min(10.0));
+            assert!((f64::from(f[i]) - want).abs() < 1e-3, "world {world}: edge ({y},{x}) is {} against {want}", f[i]);
+            over += usize::from((f[i] - s[i]).abs() > 1.0);
+        }
+        assert!(over > if world { 30 } else { 60 }, "world {world}: {over} edge cells moved by over 1 m");
+    }
+
+    let mut f = vec![100f32; 9];
+    let mut out = vec![0f32; 9];
+    out[4] = 500.0;
+    f[2] = -3.0;
+    let s: Vec<f64> = f.iter().map(|&v| f64::from(v)).collect();
+    let free: Vec<bool> = (0..9).map(|i| i == 4).collect();
+    let mut w = vec![1.0; 9];
+    w[6] = 0.0;
+    let (blank, zone) = (vec![0f32; 9], vec![zone::FOLD_BELT; 9]);
+    let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 1.5625, env_m: &blank, zone: &zone, rise: &blank, sea: 0.0, floor: 10.0, rock: None };
+    edges(&mut f, &mut out, &s, &free, &w, &inp);
+    assert_eq!((f[0], f[1], f[3], f[8]), (10.0, 10.0, 10.0, 10.0), "an edge cut to the floor: {f:?}");
+    assert_eq!((out[0], f[2], f[6], f[4]), (90.0, -3.0, 100.0, 100.0), "its cut; the sea, no share and the centre kept: {f:?} {out:?}");
+}
+
+/// Protects: the map's edge is open to the run (owner "Fix both now", 2026-12-21; the CB-8 README's section 15). A
+/// 16 x 12 ramp that does not vary east-west (each row one height, falling 50 m a row to the sea row at -50 m, each row
+/// rising by the same amount), every cell zoned: each column drains straight down (a diagonal's drop is under the
+/// straight one's), so on an open map every column erodes alike and the result does not vary east-west either, the
+/// side columns and the first row included (`edges` copies the cut the column beside them took). With the rim read at
+/// its uncut height the creep held column 1 above column 7 (and the rim itself stood uncut). And a rim cell under the
+/// sea is still the ocean, read at the sea as one inside the map is: the same ramp with a second sea row under it (so
+/// the first sea row is no longer the rim) ends the same, bit for bit. MUTATIONS: the creep's open rim dropped
+/// (`else if open(j) { h[i] }` removed: column 1 stands over the others); `edges` not called; a rim under the sea opened
+/// (`&& h[j] >= inp.sea` dropped from `open`: the last land row is no longer pulled toward the sea).
+#[test]
+fn the_maps_edge_is_open() {
+    let gw = 16usize;
+    let ramp = |gh: usize| -> (Vec<f32>, Vec<f32>) {
+        let s = (0..gw * gh).map(|i| if i / gw >= 11 { -50.0 } else { (10 - i / gw) as f32 * 50.0 + 10.0 }).collect();
+        let r = (0..gw * gh).map(|i| if i / gw >= 11 { 0.0 } else { (10 - i / gw) as f32 * 20.0 }).collect();
+        (s, r)
+    };
+    let (s, r) = ramp(12);
+    let gh = 12;
+    let env = vec![1000f32; gw * 13];
+    let mut f = s.clone();
+    run(&mut f, gw, gh, false, 1.5625, &env[..gw * gh], &r);
+    // The ocean rim, with the floor out of the way (under the sea), so the last land row is free to be pulled toward it.
+    let zone = vec![zone::FOLD_BELT; gw * 13];
+    let deep = |gh: usize| {
+        let (mut f, r) = ramp(gh);
+        dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env[..gw * gh], zone: &zone[..gw * gh], rise: &r, sea: 0.0, floor: -1000.0, rock: None });
+        f
+    };
+    let (a, b) = (deep(12), deep(13));
+    assert!(a.iter().zip(&b).all(|(a, b)| a.to_bits() == b.to_bits()), "a rim row of ocean reads otherwise than one inside the map");
+    let mut cut = 0.0f64;
+    for y in 0..gh {
+        let mid = f64::from(f[y * gw + 7]);
+        cut = cut.max(f64::from(s[y * gw + 7]) - mid);
+        for x in 0..gw {
+            let v = f64::from(f[y * gw + x]);
+            assert!((v - mid).abs() < 1e-3, "row {y}: column {x} ends at {v:.4} m, column 7 at {mid:.4} m");
+        }
+    }
+    assert!(cut > 5.0, "the ramp erodes: largest cut {cut:.2} m");
 }
 
 /// Protects: a world map erodes across its seam as anywhere else (`DissectInputs::world`: the router, the creep and D1
@@ -370,10 +510,16 @@ fn the_rise_stands_on_the_joins_ground() {
     assert!(close(r[4], 0.3) && close(r[5], 0.0), "bare 0.8 on 0.5 rises 0.3; bare 0.4 on 0.5 rises nothing: {r:?}");
 }
 
-/// [`fade`] on a `gw` x `gh` map of 1.5625 km cells drawn in `zone` (the other inputs are not read).
+/// [`fade`] on a `gw` x `gh` map of 1.5625 km cells drawn in `zone`, `E` 1 000 m everywhere (the toe's fall 1, so the
+/// zone's alone is read; the other inputs are not read).
 fn fade_of(zone: &[u8], gw: usize, gh: usize, world: bool) -> Vec<f64> {
+    fade_env(zone, &vec![1000f32; gw * gh], gw, gh, world)
+}
+
+/// [`fade`] on a `gw` x `gh` map of 1.5625 km cells drawn in `zone` with the envelope `env` (metres).
+fn fade_env(zone: &[u8], env: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f64> {
     let blank = vec![0f32; gw * gh];
-    fade(&DissectInputs { gw, gh, world, cell_km: 1.5625, env_m: &blank, zone, rise: &blank, sea: 0.0, floor: 0.0, rock: None })
+    fade(&DissectInputs { gw, gh, world, cell_km: 1.5625, env_m: env, zone, rise: &blank, sea: 0.0, floor: 0.0, rock: None })
 }
 
 /// Protects: D12's fade (Ruling LA (ac)) as the specification states it, `1 - smoothstep(0, FADE_KM, d)` with `d` the
@@ -407,6 +553,25 @@ fn the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km() {
     let w = fade_of(&first, gw, gh, true);
     assert!(near(w[2 * gw + 63], 0.982_643_127_441_406_2) && near(w[2 * gw + 60], 0.768_066_406_25), "across the seam: {} and {}", w[2 * gw + 63], w[2 * gw + 60]);
     assert!(near(w[2 * gw + 4], 0.982_643_127_441_406_2), "and on its own side");
+
+    // The toe's fall (owner "Fix both now", 2026-12-21): every cell zoned, the belt's ground (`E` over 10 m) on the
+    // first 16 columns; it falls as the zone's edge does. Then the zone on the first 16 columns and the ground on the
+    // first 8: the share is the product, column 8 0.982 643 127 (one cell past the toe, on the zone), column 16
+    // 0.212 074 280 x 0.982 643 127 = 0.208 393 334 (nine cells past the toe, one past the zone's edge), 0 from column
+    // 21 (13 cells past the toe), though the zone's own share there is still 0.546 813 965.
+    let (gw, gh) = (48usize, 8usize);
+    let all = vec![zone::FOREARC; gw * gh];
+    let env: Vec<f32> = (0..gw * gh).map(|i| if i % gw < 16 { 1000.0 } else { 0.0 }).collect();
+    let w = fade_env(&all, &env, gw, gh, false);
+    assert!((0..16).all(|x| w[4 * gw + x] == 1.0), "the belt's ground in a zone keeps a share of 1");
+    for (x, want) in [(16, 0.982_643_127_441_406_2), (21, 0.546_813_964_843_75), (27, 0.011_230_468_75), (28, 0.0)] {
+        assert!(near(w[4 * gw + x], want), "toe, column {x}: {} against {want}", w[4 * gw + x]);
+    }
+    let env: Vec<f32> = (0..gw * gh).map(|i| if i % gw < 8 { 1000.0 } else { 0.0 }).collect();
+    let w = fade_env(&west, &env, gw, gh, false);
+    for (x, want) in [(7, 1.0), (8, 0.982_643_127_441_406_2), (16, 0.208_393_333_537_969_74), (21, 0.0)] {
+        assert!(near(w[4 * gw + x], want), "product, column {x}: {} against {want}", w[4 * gw + x]);
+    }
 }
 
 /// Protects: D1 and D12 in [`dissect`] (Ruling LA (ac)), on the Python's flank with no rise (every cut is the erosion's

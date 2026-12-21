@@ -1,0 +1,144 @@
+### base800
+region800_s71077345_c0+sh+rk in C:/cw/cbtoe_runs/base800: cell 0.3906 km, sea 0.626299, mpu 23231.7
+  toe step, finished world (E side moved by CB-8): pairs 1728, p50 65.7, p99 757.1, max 813.6, over 50 m 56.4 %
+  toe step, finished world (all toe pairs): pairs 1752, p50 63.9, p99 755.7, max 813.6, over 50 m 55.6 %
+  toe step, relief stage after CB-8 (E side moved): pairs 1728, p50 80.8, p99 835.2, max 892.2, over 50 m 64.6 %
+  toe step, relief stage before CB-8 (same pairs): pairs 1728, p50 -4.5, p99 33.5, max 200.5, over 50 m 0.4 %
+  |step| across the toe, relief stage after, either moved: pairs 1728, p50 81.1, p99 835.2, max 892.2, over 50 m 64.8 %
+  yardstick: |step| across the toe, relief stage after: pairs 1752, p50 79.9, p99 845.8, max 1046.7, over 50 m 64.0 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 1852100, p50 11.6, p99 145.5, max 1856.0, over 50 m 12.4 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 475310, p50 1.4, p99 81.0, max 1607.1, over 50 m 1.5 %
+  yardstick: |step| across the toe, finished: pairs 1752, p50 65.3, p99 769.0, max 1312.5, over 50 m 56.2 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 1852100, p50 13.7, p99 237.6, max 1707.4, over 50 m 16.0 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 6282, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 7945, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 12020, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 10599, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 10209, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 68619, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 19.98 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 728, edge moved 0
+    relief after: edge over inner p50 264.9, p99 1441.2, max 1545.0 m; over 50 m 644
+    relief before: edge over inner p50 -2.6, p99 30.4, max 401.7 m; over 50 m 1
+    finished: edge over inner p50 250.1, p99 1292.0, max 1383.8 m; over 50 m 642
+  lake cells (finished, class 2): 1170
+### fix800
+region800_s71077345_c0+sh+rk in C:/cw/cbtoe_runs/fix800: cell 0.3906 km, sea 0.626298, mpu 23231.6
+  toe step, finished world (E side moved by CB-8): pairs 1731, p50 -0.2, p99 244.7, max 495.2, over 50 m 6.3 %
+  toe step, finished world (all toe pairs): pairs 1752, p50 -0.2, p99 243.6, max 495.2, over 50 m 6.2 %
+  toe step, relief stage after CB-8 (E side moved): pairs 1731, p50 0.3, p99 55.2, max 130.8, over 50 m 1.5 %
+  toe step, relief stage before CB-8 (same pairs): pairs 1731, p50 -4.5, p99 33.8, max 200.5, over 50 m 0.4 %
+  |step| across the toe, relief stage after, either moved: pairs 1733, p50 3.6, p99 100.6, max 506.6, over 50 m 5.3 %
+  yardstick: |step| across the toe, relief stage after: pairs 1752, p50 3.7, p99 103.1, max 1046.7, over 50 m 5.4 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 1852032, p50 11.5, p99 141.8, max 1856.0, over 50 m 12.2 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 475334, p50 1.4, p99 72.6, max 1607.1, over 50 m 1.7 %
+  yardstick: |step| across the toe, finished: pairs 1752, p50 10.2, p99 334.7, max 1312.5, over 50 m 10.7 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 1852032, p50 13.7, p99 218.6, max 1707.4, over 50 m 15.7 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 6282, moved 99 %, p50 106.9 p99 1133.5 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 7945, moved 92 %, p50 62.2 p99 765.3 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 12020, moved 89 %, p50 44.0 p99 730.1 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 10599, moved 91 %, p50 14.9 p99 295.3 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 10209, moved 90 %, p50 0.7 p99 43.5 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 68619, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 19.98 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 887, edge moved 886
+    relief after: edge over inner p50 -2.2, p99 30.1, max 401.7 m; over 50 m 1
+    relief before: edge over inner p50 -2.3, p99 30.1, max 401.7 m; over 50 m 1
+    finished: edge over inner p50 -0.4, p99 33.5, max 726.5 m; over 50 m 5
+  lake cells (finished, class 2): 1334
+### off800
+region800_s71077345_c0+sh+rk in C:/cw/cbtoe_runs/off800: cell 0.3906 km, sea 0.626301, mpu 23231.8
+  toe step, finished world (E side moved by CB-8): no pairs
+  toe step, finished world (all toe pairs): pairs 1752, p50 -8.5, p99 374.3, max 721.8, over 50 m 4.7 %
+  toe step, relief stage after CB-8 (E side moved): no pairs
+  toe step, relief stage before CB-8 (same pairs): no pairs
+  |step| across the toe, relief stage after, either moved: no pairs
+  yardstick: |step| across the toe, relief stage after: pairs 1752, p50 5.6, p99 334.1, max 1046.7, over 50 m 5.0 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 1854880, p50 8.4, p99 196.0, max 2076.6, over 50 m 5.3 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 475492, p50 1.4, p99 81.0, max 1607.1, over 50 m 1.5 %
+  yardstick: |step| across the toe, finished: pairs 1752, p50 12.4, p99 438.5, max 1310.3, over 50 m 12.7 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 1854880, p50 10.1, p99 334.6, max 1874.5, over 50 m 9.7 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 6282, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 7945, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 12020, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 10599, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 10209, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 68619, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 0.00 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 0, edge moved 0
+  lake cells (finished, class 2): 9600
+### base3200
+region3200_s12345_c0+sh+rk in C:/cw/cbtoe_runs/base3200: cell 1.5625 km, sea 0.608559, mpu 21900.3
+  toe step, finished world (E side moved by CB-8): pairs 1216, p50 53.2, p99 1558.7, max 2220.0, over 50 m 51.3 %
+  toe step, finished world (all toe pairs): pairs 1227, p50 52.0, p99 1555.3, max 2220.0, over 50 m 50.9 %
+  toe step, relief stage after CB-8 (E side moved): pairs 1216, p50 73.6, p99 1814.8, max 2555.2, over 50 m 61.9 %
+  toe step, relief stage before CB-8 (same pairs): pairs 1216, p50 -61.2, p99 32.1, max 224.5, over 50 m 0.8 %
+  |step| across the toe, relief stage after, either moved: pairs 1216, p50 74.3, p99 1814.8, max 2555.2, over 50 m 63.6 %
+  yardstick: |step| across the toe, relief stage after: pairs 1227, p50 74.0, p99 1811.9, max 2555.2, over 50 m 63.2 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 456996, p50 100.9, p99 980.3, max 6396.6, over 50 m 70.3 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 56702, p50 14.3, p99 434.2, max 3850.7, over 50 m 17.9 %
+  yardstick: |step| across the toe, finished: pairs 1227, p50 59.2, p99 1555.3, max 2220.0, over 50 m 54.9 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 456996, p50 92.2, p99 875.7, max 4746.3, over 50 m 67.9 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 858, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 1983, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 2631, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 2390, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 1978, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 5075, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 19.89 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 210, edge moved 0
+    relief after: edge over inner p50 59.1, p99 1352.4, max 1865.9 m; over 50 m 115
+    relief before: edge over inner p50 1.4, p99 63.8, max 69.3 m; over 50 m 11
+    finished: edge over inner p50 65.7, p99 1174.3, max 1575.8 m; over 50 m 119
+  lake cells (finished, class 2): 39870
+### fix3200
+region3200_s12345_c0+sh+rk in C:/cw/cbtoe_runs/fix3200: cell 1.5625 km, sea 0.608559, mpu 21900.4
+  toe step, finished world (E side moved by CB-8): pairs 1217, p50 -1.4, p99 738.7, max 1136.5, over 50 m 18.2 %
+  toe step, finished world (all toe pairs): pairs 1228, p50 -1.2, p99 738.7, max 1136.5, over 50 m 18.1 %
+  toe step, relief stage after CB-8 (E side moved): pairs 1217, p50 -1.6, p99 893.0, max 1436.5, over 50 m 25.2 %
+  toe step, relief stage before CB-8 (same pairs): pairs 1217, p50 -61.3, p99 32.1, max 224.5, over 50 m 0.8 %
+  |step| across the toe, relief stage after, either moved: pairs 1219, p50 51.0, p99 924.8, max 1436.5, over 50 m 50.5 %
+  yardstick: |step| across the toe, relief stage after: pairs 1228, p50 50.5, p99 923.9, max 1436.5, over 50 m 50.2 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 456984, p50 103.8, p99 983.6, max 6396.6, over 50 m 71.0 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 56642, p50 14.8, p99 405.6, max 3024.1, over 50 m 19.1 %
+  yardstick: |step| across the toe, finished: pairs 1228, p50 35.8, p99 756.8, max 1136.5, over 50 m 42.1 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 456984, p50 94.2, p99 879.6, max 4746.2, over 50 m 68.4 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 858, moved 99 %, p50 202.7 p99 1586.8 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 1983, moved 94 %, p50 142.6 p99 1190.9 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 2631, moved 94 %, p50 66.6 p99 861.7 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 2390, moved 95 %, p50 20.8 p99 320.5 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 1978, moved 96 %, p50 1.2 p99 80.5 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 5075, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 19.89 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 220, edge moved 220
+    relief after: edge over inner p50 2.6, p99 63.7, max 69.3 m; over 50 m 11
+    relief before: edge over inner p50 2.6, p99 63.7, max 69.3 m; over 50 m 11
+    finished: edge over inner p50 7.4, p99 181.9, max 378.9 m; over 50 m 38
+  lake cells (finished, class 2): 41283
+### off3200
+region3200_s12345_c0+sh+rk in C:/cw/cbtoe_runs/off3200: cell 1.5625 km, sea 0.608558, mpu 21900.3
+  toe step, finished world (E side moved by CB-8): no pairs
+  toe step, finished world (all toe pairs): pairs 1232, p50 -58.7, p99 41.1, max 381.8, over 50 m 0.8 %
+  toe step, relief stage after CB-8 (E side moved): no pairs
+  toe step, relief stage before CB-8 (same pairs): no pairs
+  |step| across the toe, relief stage after, either moved: no pairs
+  yardstick: |step| across the toe, relief stage after: pairs 1232, p50 61.3, p99 838.5, max 1281.8, over 50 m 62.1 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 457864, p50 44.8, p99 592.2, max 7202.9, over 50 m 46.2 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 56852, p50 14.2, p99 434.7, max 3850.7, over 50 m 17.9 %
+  yardstick: |step| across the toe, finished: pairs 1232, p50 59.2, p99 977.3, max 1245.0, over 50 m 59.3 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 457864, p50 48.9, p99 640.0, max 6085.7, over 50 m 49.2 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 858, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 1983, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 2631, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 2390, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 1978, moved 0 %, p50 0.0 p99 0.0 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 5075, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 0.00 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 0, edge moved 0
+  lake cells (finished, class 2): 38864

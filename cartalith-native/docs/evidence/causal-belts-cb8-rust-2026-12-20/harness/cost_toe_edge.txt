@@ -1,0 +1,13 @@
+# generate ms, harness alone, c0+sh+rk, no dumps; base = 8e83e7e7, fin = this change; three paired runs, quiet machine
+base region800 1 generate 13781 ms
+base region3200 1 generate 7936 ms
+fin region800 1 generate 13726 ms
+fin region3200 1 generate 7715 ms
+base region800 2 generate 12985 ms
+base region3200 2 generate 7913 ms
+fin region800 2 generate 13827 ms
+fin region3200 2 generate 7753 ms
+base region800 3 generate 13390 ms
+base region3200 3 generate 7338 ms
+fin region800 3 generate 14010 ms
+fin region3200 3 generate 8565 ms

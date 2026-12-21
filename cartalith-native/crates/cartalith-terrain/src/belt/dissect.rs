@@ -12,8 +12,10 @@
 //! The drainage area is found on a fixed 1.5625 km network grid ([`NET_KM`]) and interpolated between its blocks, so the
 //! erosion cuts as deep at every map scale (the cell-size round: 0.92-1.04 at half the cell size, against 0.50-0.58 on
 //! the map's own cells). It carves only inside the belt's drawn zones and fades out over [`FADE_KM`] beyond them (D12,
-//! Ruling LA (ac)): `K` and `D` are scaled by each cell's weight ([`fade`]), and a cell [`FADE_KM`] or more from every
-//! zone is not its ground. It cuts only to the sea level: a receiver or a creep neighbour in the ocean is read at the
+//! Ruling LA (ac)) and over [`FADE_KM`] past the envelope's toe (the foreland basin and the trench; owner "Fix both
+//! now", 2026-12-21): `K` and `D` are scaled by each cell's weight ([`fade`]), and a cell [`FADE_KM`] or more from every
+//! zone, or from the belt's ground, is not its ground. The map's edge rows and columns are the outlets during the run,
+//! open to the creep, and take their inward neighbour's cut after it ([`edges`]). It cuts only to the sea level: a receiver or a creep neighbour in the ocean is read at the
 //! sea, not at its floor (D2's base level, Ruling LA (ag) (1)); and an inland hollow under the sea is a lake the water
 //! crosses at its spill, never a destination (D13, Ruling LA (ae)).
 //!
@@ -32,9 +34,10 @@
 //! step re-reads every ground cell's rock at its stage-6 depth plus the cut so far and scales `K` by the rock's factor,
 //! averaged in log over the network's blocks ([`RockNet`]); without it every step is CB-8's, bit for bit.
 //!
-//! **Must never:** read a river, or the rock other than through [`DissectInputs::rock`]; move a cell off its ground ([`dissect`]'s D1), and so never a cell
-//! [`FADE_KM`] or more from every drawn zone, nor a cell under the sea (an inland hollow is routed across, never
-//! written); leave a cell under `min(its input height, floor)`; place the network on a
+//! **Must never:** read a river, or the rock other than through [`DissectInputs::rock`]; move a cell off its ground
+//! ([`dissect`]'s D1) other than an edge cell beside it ([`edges`]), and so never a cell [`FADE_KM`] or more from every
+//! drawn zone, nor a cell under the sea (an inland hollow is routed across, never written); leave a cell under
+//! `min(its input height, floor)`; place the network on a
 //! grid finer than [`NET_KM`]; read anything but its inputs, or the host's libm (`+ - * /` and `sqrt` only, so a seed
 //! erodes the same on every platform); run on the parity path (the engine reaches it only under `tect.belt_causal`).
 
@@ -141,9 +144,15 @@ pub fn rise(raw0: &[f32], under: &[f32], ground: &[f32], zone: &[u8], sea_share:
         .collect()
 }
 
-/// D1: the cells [`dissect`] moves. The belt's ground (`E` over [`E_TOE_M`]) at or over the sea and with a share of the
-/// erosion (`fade`, D12: under [`FADE_KM`] from a drawn zone), never the map's first or last row, nor its first or last
-/// column unless it wraps.
+/// D1: the cells the run moves. Every cell with a share of the erosion (`fade` over 0: under [`FADE_KM`] from a drawn
+/// zone and under [`FADE_KM`] from the belt's ground, `E` over [`E_TOE_M`]) at or over the sea, never the map's first or
+/// last row, nor its first or last column unless it wraps: those are the outlets the water leaves the map by during the
+/// run, and [`edges`] carves them after it.
+///
+/// Why the envelope is read through the share and not as a gate here: with `E` over [`E_TOE_M`] as the gate, the carving
+/// stopped dead at the envelope's toe inside the drawn zones (the foreland basin and the trench have `E` 0), leaving the
+/// uncut toe cell a median 66 m (p99 757 m) over its cut neighbour on 800 km 71077345 (Opus check 2026-12-21, the CB-8
+/// README's section 14; owner "Fix both now", the README's section 15).
 fn ground(field: &[f32], inp: &DissectInputs, fade: &[f64]) -> Vec<bool> {
     let (gw, gh) = (inp.gw, inp.gh);
     (0..gw * gh)
@@ -151,29 +160,48 @@ fn ground(field: &[f32], inp: &DissectInputs, fade: &[f64]) -> Vec<bool> {
         .map(|i| {
             let (x, y) = (i % gw, i / gw);
             let edge = y == 0 || y + 1 == gh || (!inp.world && (x == 0 || x + 1 == gw));
-            !edge && f64::from(inp.env_m[i]) > E_TOE_M && f64::from(field[i]) >= inp.sea && fade[i] > 0.0
+            !edge && f64::from(field[i]) >= inp.sea && fade[i] > 0.0
         })
         .collect()
 }
 
-/// **D12, the fade** (Ruling LA (ac)): each cell's share of the erosion, `1 - smoothstep(0, FADE_KM, d)`, with `d` the
-/// distance in km from the cell's centre to the nearest drawn zone cell's centre: 1 on a zone cell, falling smoothly to
-/// 0 at [`FADE_KM`] past the zones' edge and 0 beyond (no zone drawn: 0 everywhere). [`dissect`] multiplies `K` and `D`
-/// by it at each cell, so the carving fades out rather than stopping at a line, and every implicit step still moves a
-/// cell toward its receiver: a fading coefficient dams no valley, where blending the carved and uncarved surfaces by
-/// the same weight would raise a valley floor toward the uncarved one as the weight falls and could close a hollow.
+/// **D12, the fade** (Ruling LA (ac)), and the toe's: each cell's share of the erosion, the product of two falls
+/// [`fall`] gives, one from the drawn zones and one from the belt's ground (`E` over [`E_TOE_M`]). So a cell's share is
+/// 1 on the belt's ground inside a zone, falls smoothly to 0 over [`FADE_KM`] past the zones' edge (Ruling LA (ac)) and
+/// over [`FADE_KM`] past the envelope's toe (the foreland basin and the trench inside the zones, where `E` is 0), and is
+/// 0 [`FADE_KM`] or more from either. [`dissect`] multiplies `K` and `D` by it at each cell, so the carving fades out
+/// rather than stopping at a line, and every implicit step still moves a cell toward its receiver: a fading coefficient
+/// dams no valley, where blending the carved and uncarved surfaces by the same weight would raise a valley floor toward
+/// the uncarved one as the weight falls and could close a hollow.
 ///
-/// The distance is exact: [`nearest_free`] (the Euclidean feature transform) finds each cell's nearest zone cell. On a
-/// world map the zones are copied across the seam as far as the fade reaches ([`FADE_KM`] in cells, at most the map's
-/// width), so a zone by the seam fades into the other edge as anywhere else.
+/// Why the toe's fall (Opus check 2026-12-21, owner "Fix both now"; the CB-8 README's section 15): with `E` over
+/// [`E_TOE_M`] as D1's gate the carving stopped dead at the toe, an escarpment of a median 66 m (p99 757 m) on 800 km
+/// 71077345. The toe's fall reuses [`FADE_KM`] (a labelled judgement: the same span the zone's edge fades over, so the
+/// two transitions read alike); a cell on the belt's ground keeps exactly the share it had (its toe fall is 1, and
+/// `x * 1.0` is exact).
 ///
-/// Must never give a zone cell less than 1, or a cell [`FADE_KM`] or more from every zone more than 0.
+/// Must never give a cell on the belt's ground inside a zone less than 1, or a cell [`FADE_KM`] or more from every zone,
+/// or from every cell of the belt's ground, more than 0.
 fn fade(inp: &DissectInputs) -> Vec<f64> {
+    let zoned = fall(inp, |i| inp.zone[i] != zone::NONE);
+    let toe = fall(inp, |i| f64::from(inp.env_m[i]) > E_TOE_M);
+    zoned.iter().zip(&toe).map(|(a, b)| a * b).collect()
+}
+
+/// One fall: `1 - smoothstep(0, FADE_KM, d)`, with `d` the distance in km from the cell's centre to the nearest centre
+/// of a cell where `from` holds: 1 on such a cell, falling smoothly to 0 at [`FADE_KM`] and 0 beyond (no such cell: 0
+/// everywhere).
+///
+/// The distance is exact: [`nearest_free`] (the Euclidean feature transform) finds each cell's nearest such cell. On a
+/// world map the set is copied across the seam as far as the fall reaches ([`FADE_KM`] in cells, at most the map's
+/// width), so a set by the seam falls into the other edge as anywhere else. Must never give a cell of the set less
+/// than 1, or a cell [`FADE_KM`] or more from every cell of it more than 0.
+fn fall(inp: &DissectInputs, from: impl Fn(usize) -> bool) -> Vec<f64> {
     let (gw, gh, c) = (inp.gw, inp.gh, inp.cell_km);
     let pad = if inp.world { ((FADE_KM / c).ceil() as usize).min(gw) } else { 0 };
     let pw = gw + 2 * pad;
     // Padded column `x` is the map's column `x - pad`, across the seam.
-    let zoned: Vec<bool> = (0..pw * gh).map(|j| inp.zone[(j / pw) * gw + (j % pw + gw - pad) % gw] != zone::NONE).collect();
+    let zoned: Vec<bool> = (0..pw * gh).map(|j| from((j / pw) * gw + (j % pw + gw - pad) % gw)).collect();
     let near = nearest_free(&zoned, pw, gh);
     (0..gw * gh)
         .into_par_iter()
@@ -442,8 +470,9 @@ impl Net {
 /// Maurer, Qi and Raghavan's (2003) separable Voronoi pass, first down each column, then along each row, written as
 /// scipy's `_VoronoiFT` so equidistant free blocks resolve the same way (the one met first, lower row then lower column,
 /// in each pass). Integer arithmetic: every quantity is a product of block offsets, exact in `i64`. Run once: the ground
-/// does not change during the run. [`fade`] (D12) reads it on the map's own cells, with the zones as the free set, for
-/// each cell's nearest zone cell (only the distance is read there, so its ties do not matter).
+/// does not change during the run. [`fall`] (D12 and the toe) reads it on the map's own cells, with the zones or the
+/// belt's ground as the free set, for each cell's nearest such cell (only the distance is read there, so its ties do
+/// not matter).
 ///
 /// Why not a Dijkstra carrying each block's source (this build's first form): it is not exact (44 blocks of 614 624
 /// took a farther block on 1 600 km 12345) and it resolved 366 ties beside the ground otherwise, which moved a river's
@@ -521,7 +550,8 @@ pub(crate) fn nearest_free(fb: &[bool], bw: usize, bh: usize) -> Vec<u32> {
 }
 
 /// **CB-8's erosion over a causal belt's ground** (D1-D13; module note for the what, why and must-never): [`erode`] with
-/// D12's fade ([`fade`]). Moves only D1's ground; every other cell keeps its value bit for bit. Returns each cell's cut
+/// D12's fade ([`fade`]). Moves only D1's ground and the edge cells beside it ([`edges`]); every other cell keeps its
+/// value bit for bit. Returns each cell's cut
 /// (G-R8: its uneroded top, lifted as the run lifts it, less its final height), field units, 0 off the ground: what
 /// CB-7's finished geology adds to stage 6's depth.
 ///
@@ -595,7 +625,8 @@ impl RockNet {
 
 /// The run (D1-D11, D13) with each cell's share of the erosion `w` given (D12). `K` and `D` are scaled per cell by `w`;
 /// where `w` is 1 the products are exact, so such a cell erodes as D2-D9 state. Split from [`dissect`] so a test can set
-/// `w` by hand. Must never move a cell off D1's ground, or read `w` anywhere but as that scale.
+/// `w` by hand. Must never move a cell off D1's ground other than an edge cell beside it ([`edges`]), or read `w` anywhere
+/// but as that scale.
 ///
 /// # Panics
 /// As [`dissect`].
@@ -714,7 +745,12 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) -> Vec<f32> {
                 .map(|&i| {
                     let i = i as usize;
                     let (x, y) = (i % gw, i / gw);
-                    let at = |j: Option<usize>| j.map_or(h[i], |j| if router.free[j] { h[j] } else { h[j].max(inp.sea) });
+                    // The map's edge is open (owner "Fix both now", 2026-12-21; the CB-8 README's section 15): a rim cell
+                    // `edges` carves after the run (over the sea, with a share) is read as the cell itself, no flux
+                    // across it, as off the map; read at its uncut height it held the two or three cells inside it up
+                    // (row 1 over row 2 a median 58 m on 800 km 71077345, 12 m with the rim open).
+                    let open = |j: usize| (j / gw == 0 || j / gw + 1 == gh || (!inp.world && (j % gw == 0 || j % gw + 1 == gw))) && w[j] > 0.0 && h[j] >= inp.sea;
+                    let at = |j: Option<usize>| j.map_or(h[i], |j| if router.free[j] { h[j] } else if open(j) { h[i] } else { h[j].max(inp.sea) });
                     let west = if x > 0 { Some(i - 1) } else { inp.world.then(|| i + gw - 1) };
                     let east = if x + 1 < gw { Some(i + 1) } else { inp.world.then(|| i + 1 - gw) };
                     let north = (y > 0).then(|| i - gw);
@@ -744,7 +780,44 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) -> Vec<f32> {
         // lift telescopes to within rounding).
         out[i] = (if inp.rock.is_some() { top[i] } else { s[i] } - h[i]) as f32;
     }
+    edges(field, &mut out, &s, &free, w, inp);
     out
+}
+
+/// **The map's edge, carved after the run** (Opus check 2026-12-21, owner "Fix both now"; the CB-8 README's section
+/// 15). Each edge cell (the first or last row, and the first or last column unless the map wraps) at or over the sea,
+/// with a share of the erosion, whose inward neighbour (one row or column in; diagonally in at a corner) is D1's ground,
+/// takes that neighbour's cut: its height becomes its input less the neighbour's cut, no lower than the lower of its
+/// input and D10's floor, and its own cut is what it lost.
+///
+/// Why: during the run the edge cells are the fixed outlets the water leaves the map by (D1), so a region's rim stood
+/// uncut where a zone reached the edge, up to about 1.5 km over its cut neighbour at the relief stage on 800 km 71077345
+/// (1.4 km in the finished world). Copying the neighbour's cut keeps the step between the two as it stood before CB-8,
+/// as if the belt went on past the edge, and a rim the water left the map by still drains off it (it falls by what the
+/// cell draining to it fell). The run's creep reads the same rim cells as open (no flux across them), so the cells just
+/// inside are not held up by the uncut rim either. A world map's side columns are not edges (the run wraps them).
+/// A rim cell with no share is held as it is, run and after: so the Python's crops, which held their ring, are
+/// reproduced bit for bit by a ring with no share (`the_erosion_matches_the_python_on_a_small_flank`).
+///
+/// Must never run before the run ends (the outlets stay fixed through it), move an edge cell with no share (so never
+/// one [`FADE_KM`] or more from every zone), one under the sea, or one to under the lower of its input and the floor.
+fn edges(field: &mut [f32], out: &mut [f32], s: &[f64], free: &[bool], w: &[f64], inp: &DissectInputs) {
+    let (gw, gh) = (inp.gw, inp.gh);
+    if gw < 3 || gh < 3 {
+        return;
+    }
+    let inward = |v: usize, n: usize| if v == 0 { 1 } else if v + 1 == n { n - 2 } else { v };
+    for i in 0..gw * gh {
+        let (x, y) = (i % gw, i / gw);
+        let (ix, iy) = (if inp.world { x } else { inward(x, gw) }, inward(y, gh));
+        let j = iy * gw + ix;
+        if j == i || !free[j] || w[i] <= 0.0 || s[i] < inp.sea {
+            continue;
+        }
+        let v = (s[i] - f64::from(out[j])).max(s[i].min(inp.floor));
+        field[i] = v as f32;
+        out[i] = (s[i] - v) as f32;
+    }
 }
 
 #[cfg(test)]
