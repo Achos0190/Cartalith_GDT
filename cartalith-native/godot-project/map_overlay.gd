@@ -10918,6 +10918,10 @@ func _hit_test_icon(mouse: Vector2, interior: Rect2, rect: Rect2) -> Array:
 ## inside a big ring would then be unclickable, which is the regression this
 ## file must not ship. Nearest-centre lets the user reach either by pointing at
 ## it, and the tie rule keeps an exactly coincident pair behaving as before.
+##
+## **Amended by the owner, 2026-12-21 (Ruling EW item 4, "Pick what's drawn on top"):** everything above now applies only
+## to a press that lands in a hit pad and inside no drawn shape. A press inside a drawn shape goes to the mark drawn on top
+## there (`_drawn_under`), so a town pin hidden under a landmark's or a POI's head is no longer what such a press picks.
 func _pick_mark(mouse: Vector2, interior: Rect2, rect: Rect2) -> Dictionary:
 	## With the Label tool armed, a press on a drawn generated name is the name's, not the pin under it (owner report
 	## 2026-11-28: on the phone the tap that selected a name also selected the landmark beneath it, and the landmark's card
@@ -10929,6 +10933,21 @@ func _pick_mark(mouse: Vector2, interior: Rect2, rect: Rect2) -> Dictionary:
 	var s := _hit_test_settlement(mouse, interior, rect)
 	var lh := _hit_test_landmark(mouse, interior, rect)
 	var ih := _hit_test_icon(mouse, interior, rect)
+	var ph := _hit_test_poi(mouse, interior, rect)
+	## Ruling EW item 4 as amended by the owner, 2026-12-21 ("Pick what's drawn on top"): where the pointer is INSIDE a
+	## mark's drawn shape (no hover or touch pad), the mark drawn on top there wins, in `_draw_annotation_marks`' order
+	## (settlements in their own layer under it, then landmarks, then POIs, then icons): a press on a POI head drawn over a
+	## settlement pin picks the POI, not the settlement under it (`_fanring_probe` M, a tablet seed where settlement 20
+	## stood under a fan of POIs). The nearest-anchor rule below now decides only presses that land in a pad and on no
+	## drawn shape. Must never let a mark win by draw order where its shape does not hold the pointer.
+	if _drawn_under("i", int(ih[0]), mouse, rect):
+		return {"s": -1, "l": -1, "i": int(ih[0]), "p": -1}
+	if _drawn_under("p", int(ph[0]), mouse, rect):
+		return {"s": -1, "l": -1, "i": -1, "p": int(ph[0])}
+	if _drawn_under("l", int(lh[0]), mouse, rect):
+		return {"s": -1, "l": int(lh[0]), "i": -1, "p": -1}
+	if _drawn_under("s", s, mouse, rect):
+		return {"s": s, "l": -1, "i": -1, "p": -1}
 	var l: int = lh[0]
 	var sd := INF
 	if s != -1:
@@ -10945,12 +10964,46 @@ func _pick_mark(mouse: Vector2, interior: Rect2, rect: Rect2) -> Dictionary:
 	elif int(ih[0]) != -1:
 		out["i"] = int(ih[0])
 		win = float(ih[1])
-	## A user-placed POI (Ruling EW item 4) takes the pick only when its anchor is STRICTLY nearer than the winner's, so
-	## every pair that resolved before POIs existed resolves as it did (a tie keeps the older kind).
-	var ph := _hit_test_poi(mouse, interior, rect)
+	## A user-placed POI (Ruling EW item 4) takes a pad-only pick only when its anchor is STRICTLY nearer than the
+	## winner's, so every pad-only pair that resolved before POIs existed resolves as it did (a tie keeps the older kind).
 	if int(ph[0]) != -1 and float(ph[1]) < win:
 		out = {"s": -1, "l": -1, "i": -1, "p": int(ph[0])}
 	return out
+
+
+## Ruling EW item 4 amended (owner, 2026-12-21): true when mark `idx` of `kind` (`s` settlement, `l` landmark, `p` POI,
+## `i` icon; `idx` -1 is never under) holds `mouse` inside the shape it is DRAWN as at this view, with no pad: the pin's
+## head and stem (tilted and lifted as drawn) or the disc, at the radius each draw uses. `_pick_mark` lets the topmost such
+## mark win. The pads (`_landmark_pin_pad`, `HOVER_RADIUS_PAD`) are deliberately left out: a pad is reach, not ink, and
+## must never count as "drawn on top". Only called for a mark its kind's hit test already chose, so the visibility gates
+## (hidden kinds, declutter, Ruling FC, off the plate) are that test's.
+func _drawn_under(kind: String, idx: int, mouse: Vector2, rect: Rect2) -> bool:
+	if idx < 0:
+		return false
+	var circles := DccSettings.markers_are_circles()
+	var iset := DccSettings.marker_icon_set()
+	match kind:
+		"i":
+			var ic: Dictionary = _manual_icons[idx]
+			return mouse.distance_to(_point_to_screen(Vector2(ic["x"], ic["y"]), rect)) <= _icon_radius(ic)
+		"p":
+			var pd: Dictionary = _pois[idx]
+			var pp := _nudged_poi(idx, _point_to_screen(Vector2(float(pd.get("x", 0.0)), float(pd.get("y", 0.0))), rect), rect)
+			return PinMarker.hit_styled(pp, float(_poi_footprint(circles)[0]), mouse, 0.0, circles, _tilt_poi(idx, rect),
+				String(pd.get("kind", "")), iset, _lift_poi(idx, rect))
+		"l":
+			var lm: Dictionary = _landmarks[idx]
+			var lp := _nudged_lm(idx, _cell_to_screen(Vector2(float(lm.get("x", 0)), float(lm.get("y", 0))), rect), rect)
+			return PinMarker.hit_styled(lp, float(_landmark_footprint(lm, circles)[0]), mouse, 0.0, circles, _tilt_lm(idx, rect),
+				landmark_display_kind(lm), iset, _lift_lm(idx, rect))
+		"s":
+			var st: Dictionary = _settlements[idx]
+			var sp := _settle_pos(st, rect)
+			if _settle_pins_on():
+				return PinMarker.hit_styled(sp, _settlement_head_r(String(st["kind"]), rect), mouse, 0.0, false, _tilt_s(idx, rect),
+					_settle_display_kind(st), iset, _lift_s(idx, rect))
+			return mouse.distance_to(sp) <= _settlement_pin_radius(String(st["kind"]), rect)
+	return false
 
 
 ## CL-3 (Ruling EW item 3): the marker `_pick_mark` picks at `mouse` (this control's local space), as `{kind, id}`

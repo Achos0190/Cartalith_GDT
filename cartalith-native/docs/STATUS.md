@@ -4499,6 +4499,25 @@ of four. Desktop 57 of 57, tablet 41 of 41, phone 94 of 95. Mutants in a scratch
 both fan separations. Found here: on the tablet form M's two-fan picks were red on the unmodified probe as well (a
 settlement pin under the right fan won `_pick_mark`); fixed in the probe, next entry.
 
+### Pick what's drawn on top (2026-12-21)
+
+App code: Ruling EW item 4 amended by the owner (*"Pick what's drawn on top"*, `LARGE_ITEM_RULINGS.md` EW and LA (as)).
+`map_overlay.gd` `_pick_mark` now asks `_drawn_under` (new) whether each kind's hit lies INSIDE its drawn shape with no pad,
+top layer first (icons, POIs, landmarks, settlements: the map's draw order), and that mark wins; Ruling EW item 4's
+nearest-anchor rule now decides only presses that land in a hit pad and on no drawn shape. `marker_at`, the press's
+`settlement_selected`/`landmark_selected` and the left-click card all read `_pick_mark`, so they follow. `hits_at` (the
+right-click and touch-chip list) is unchanged. Probe: `_fanring_probe.gd` leg T builds a POI whose drawn head covers a
+settlement's pin at a point the old rule gave the settlement (controls: both shapes hold the point, the POI is drawn, the
+settlement's anchor is no farther), then checks `_pick_mark`, `marker_at`, a real press (mouse, or finger on the touch
+forms; its listener's control is a press on the bare settlement) and T5 (a press in the POI's pad only, on the settlement's
+pin, keeps the settlement). Desktop 1600x1000, tablet 1280x800 touch and phone 1080x2340 at density 2.8125: 106 checks PASS
+each (frames `fanr_after_top_*` opened: the white POI head over the town's teal pin). Mutants: `if _drawn_under("p", ...)`
+-> `if false:` (the old rule) reds T2, T3 and T4 on all three forms; the POI shape test with its pad counted reds T5's
+control (desktop, phone). Other pick probes re-run on this tree: `_cl11` desktop and phone, `_cl1nudge`, `_cl23` desktop,
+touch tablet and phone, `_ctthru`, `_lmfilter`, `_lmgeo`, `_lmkind` desktop and phone, `_ctxpicks`, `_townpins` desktop:
+green. Red, and red identically with HEAD's `map_overlay.gd` (so not this change): `_lmglyph` L13 (its synthetic landmark is
+not hit at all, `_hit_test_landmark` -1), `_ctxphone` SEL fixture x2 and PC, `_townpins` phone P3 icons and painted.
+
 ### `_fanring_probe` two-fan spot (2026-12-21)
 
 Probe only; no app code changed. Leg M's "two fans of 12, 4 / 7 radii apart" stood fan A on `spots[6]` and fan B 4 and 7 radii

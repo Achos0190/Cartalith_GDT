@@ -11,7 +11,8 @@ extends Node
 ## 12 and 20 POIs on ONE place, then two fans of 12 side by side: the heads of one fan clear one another, each head picks its own
 ## POI through the four pick paths, every tip is its true place, the stalk is drawn (M2: the overlay's leader pass on a probe
 ## canvas; M3: the real map draw's stalks in the framebuffer, where two fans 7 radii apart tilt one across open map). V: the
-## same in the City Viewer.
+## same in the City Viewer. T: a press on a POI head drawn over a settlement pin picks the POI (Ruling EW item 4 amended,
+## owner 2026-12-21: the mark drawn on top wins).
 ## Heads clear = centre distance over the radii sum at least `CLEAR` (1.0 = heads touch, none overlap); between two fans `NEAR`
 ## (0.75 = overlap under a quarter, `FAN_OVERLAP_KEEP`). Exit 0 = held, 1 = a check failed, 2 = could not run.
 ## Run it against the commit before pin rings (FA follow-up) (`--tag before`): it only prints the geometry and takes the frames then.
@@ -36,7 +37,7 @@ var _root := ""
 var _out := ""
 var _ids := {}
 var _tag := "after"
-var _legs := "umv"   ## which legs run: u (pure), m (map), v (viewer); the mutant runs pick the cheapest that sees the mutant
+var _legs := "umvt"   ## which legs run: u (pure), m (map), v (viewer), t (drawn on top); the mutant runs pick the cheapest that sees the mutant
 var _quick := false   ## mutant runs: fewer cases (5 and 12 pins, one pair of fans)
 var _before := false   ## the code under test has no `fan_layout` (the commit before pin rings (FA follow-up)): geometry only
 
@@ -580,8 +581,160 @@ func _run() -> void:
 		await _leg_s()
 	if "m" in _legs:
 		await _leg_m()
+	if not _before and "t" in _legs:
+		await _leg_t()   ## before V: the City Viewer leg leaves the map's input in its own state (T4's control read no press after it)
 	if "v" in _legs:
 		await _leg_v()
+
+
+## Leg T, Ruling EW item 4 as amended by the owner 2026-12-21 ("Pick what's drawn on top"): a press on a POI head drawn over
+## a settlement pin picks the POI. The case is built so the OLD rule (nearest anchor, a tie to the older kind) would give it
+## to the settlement: the press point is inside both drawn shapes (`_drawn_under`, no pad) AND the settlement's anchor is no
+## farther from it than the POI's; both are asserted as controls, so the check cannot pass on a layout where the two rules
+## agree. Then `_pick_mark`, `marker_at` and a real press (mouse or finger, `_press_at`) must all go to the POI: the press's
+## `settlement_selected` must not name the settlement, and a press on the bare settlement first must (the listener's
+## control). Mutant: `map_overlay.gd`'s `if _drawn_under("p", int(ph[0]), mouse, rect):` -> `if false:` (the old rule) reds T2-T4; `_drawn_under`'s POI test with its pad counted (`0.0` -> `1000.0`) reds T5's control (no point is then outside the head).
+func _leg_t() -> void:
+	print("== T. drawn on top ==")
+	DccSettings.set_marker_style("pins")
+	await _close_card()
+	app.arm_tool("inspect")
+	_clear_pois()
+	var lm_was: bool = _ov._landmarks_visible
+	_ov.set_landmarks_visible(false)   ## settlement and POI only: a landmark pin over either is a different pair
+	app.viewport.refresh_annotations()
+	await _frames(6)
+	var rect: Rect2 = _ov._displayed_rect()
+	var interior: Rect2 = _ov._interior_rect(rect)
+	var band: Rect2 = (app.viewport as Control).get_global_rect().grow(-90)
+	if DccTheme.is_phone():
+		band = Rect2(80.0, 330.0, float(_vp.size.x) - 160.0, 700.0)
+	var centre := band.get_center()
+	var cands: Array = []
+	var rows: Array = _bridge.settlements()
+	for si in rows.size():
+		var a: Vector2 = _ov._settle_pos(rows[si], rect)
+		if interior.has_point(a) and band.has_point(_host(a)) and band.has_point(_host(a + Vector2(0.0, -40.0))):
+			cands.append([_host(a).distance_to(centre), si])
+	cands.sort()
+	var found := {}
+	var r: float = _ov._poi_pin_r()
+	for c in cands.slice(0, 8):
+		var si: int = int(c[1])
+		var st: Dictionary = rows[si]
+		var a: Vector2 = _ov._settle_pos(st, rect)
+		_clear_pois()
+		app.viewport.refresh_annotations()
+		await _frames(4)
+		## The settlement alone: a point inside its drawn pin that picks it (the listener's control below presses here).
+		var own := Vector2(-1, -1)
+		var stip: Vector2 = _settle_tip(st, si, rect)
+		for k in range(1, 12):
+			var q: Vector2 = stip + Vector2(sin(_ov._tilt_s(si, rect)), -cos(_ov._tilt_s(si, rect))) * float(k) * 2.0
+			if _ov._drawn_under("s", si, q, rect) and int(_ov._pick_mark(q, interior, rect)["s"]) == si:
+				own = q
+		if own.x < 0.0:
+			continue
+		## Placements tried, in head radii from the town's tip: one POI just below it (its head on the town's stem), then a fan
+		## of 12 beside it, whose outer-ring heads stand over the town's pin (the tablet case that found this, `_fanring` M).
+		## A POI whose tip is inside the town's box is not drawn at this zoom (Ruling FC, `_poi_town_hidden`); the hit-test
+		## clause below refuses such a case.
+		var tries: Array = []
+		for dy in [1.0, 1.5, 2.0, 2.5]:
+			for dx in [-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5]:
+				tries.append([1, Vector2(dx, dy)])
+		for dx in [4.0, -4.0, 5.0, -5.0, 6.0, -6.0, 7.0, -7.0]:
+			tries.append([12, Vector2(dx, 0.0)])
+		for tr in tries:
+			_clear_pois()
+			var ids := _place(a + (tr[1] as Vector2) * r, int(tr[0]), "Over")
+			app.viewport.refresh_annotations()
+			await _frames(4)
+			var stip2: Vector2 = _settle_tip(st, si, rect)
+			for pid in ids:
+				var pd: Dictionary = _bridge.poi_get(pid)
+				var t: Vector2 = _ov._point_to_screen(Vector2(float(pd["x"]), float(pd["y"])), rect)
+				var ang: float = _ov._tilt_poi(pid, rect)
+				var lft: float = _ov._lift_poi(pid, rect)
+				var h := _head(t, ang, lft, r, String(pd.get("kind", "")))
+				var ptip: Vector2 = Pin.lifted_tip(t, ang, lft)
+				for ox in [0.0, 0.4, -0.4, 0.7, -0.7]:
+					for oy in [0.0, 0.4, -0.4, 0.7, -0.7]:
+						var q: Vector2 = (h[0] as Vector2) + Vector2(ox, oy) * float(h[1])
+						if int(_ov._hit_test_poi(q, interior, rect)[0]) == pid and _ov._drawn_under("p", pid, q, rect) \
+								and _ov._drawn_under("s", si, q, rect) and q.distance_to(stip2) <= q.distance_to(ptip):
+							found = {"si": si, "pid": pid, "q": q, "own": own, "name": String(st.get("name", "")), "pname": String(pd.get("name", "")), "n": int(tr[0])}
+							break
+					if not found.is_empty():
+						break
+				if not found.is_empty():
+					break
+			if not found.is_empty():
+				break
+		if not found.is_empty():
+			break
+	_ok("T0: a press point inside a POI head drawn over a settlement pin, which the old nearest-anchor rule gives the settlement", not found.is_empty())
+	if found.is_empty():
+		_clear_pois()
+		_ov.set_landmarks_visible(lm_was)
+		return
+	var q: Vector2 = found["q"]
+	var si2: int = found["si"]
+	var pid2: int = found["pid"]
+	_p("   settlement %d (%s) under POI %d of %d at %s" % [si2, found["name"], pid2, found["n"], str(q)])
+	await _crop_shot("fanr_%s_top_%s.png" % [_tag, _form()], q, r * 6.0 * _hs())
+	var pk: Dictionary = _ov._pick_mark(q, interior, rect)
+	_ok("T1 control: the POI is drawn (not town-hidden) and the press point is inside both drawn shapes",
+		not _ov._poi_town_hidden(pid2, rect) and int(_ov._hit_test_poi(q, interior, rect)[0]) == pid2
+		and _ov._drawn_under("p", pid2, q, rect) and _ov._drawn_under("s", si2, q, rect))
+	_ok("T2: _pick_mark gives the POI drawn on top, not the settlement under it (%s)" % str(pk), int(pk["p"]) == pid2 and int(pk["s"]) == -1)
+	var m: Dictionary = _ov.marker_at(q)
+	_ok("T3: marker_at (the click card's pick) is the POI (%s)" % str(m), String(m.get("kind", "")) == "poi" and int(m.get("id", -1)) == pid2)
+	## T5: the other half of the rule: a press in the POI's hit PAD but outside its drawn head, on the settlement's drawn pin,
+	## is not "drawn on top" for the POI, so the settlement keeps it (a pad is reach, not ink). Searched on rings just outside
+	## the POI's head; where the forms' pads leave no such point the check says so and does not pass by default.
+	var hq := _head(_ov._point_to_screen(Vector2(float(_bridge.poi_get(pid2)["x"]), float(_bridge.poi_get(pid2)["y"])), rect),
+		_ov._tilt_poi(pid2, rect), _ov._lift_poi(pid2, rect), r, String(_bridge.poi_get(pid2).get("kind", "")))
+	var padq := Vector2(-1, -1)
+	for rad in [1.05, 1.15, 1.3, 1.5, 1.8]:
+		for deg in range(0, 360, 10):
+			var c2: Vector2 = (hq[0] as Vector2) + Vector2.from_angle(deg_to_rad(float(deg))) * float(hq[1]) * float(rad)
+			if int(_ov._hit_test_poi(c2, interior, rect)[0]) == pid2 and not _ov._drawn_under("p", pid2, c2, rect) \
+					and _ov._drawn_under("s", si2, c2, rect) and _ov._hit_test_settlement(c2, interior, rect) == si2:
+				padq = c2
+				break
+		if padq.x >= 0.0:
+			break
+	_ok("T5 control: a point in the POI's pad only, on the settlement's drawn pin (%s)" % str(padq), padq.x >= 0.0)
+	if padq.x >= 0.0:
+		var pk5: Dictionary = _ov._pick_mark(padq, interior, rect)
+		_ok("T5: a press in the POI's pad only does not take the pick by draw order: the settlement drawn there keeps it (%s)" % str(pk5), int(pk5["s"]) == si2)
+	## A real press: the listener first sees a press on the settlement's own uncovered pin (control), then the press on the head.
+	var sel_log: Array = []
+	var cb := func(_d, i: int): sel_log.append(i)
+	_ov.settlement_selected.connect(cb)
+	var own_q: Vector2 = found["own"]
+	await _close_card()
+	if not _ov._drawn_under("p", pid2, own_q, rect):
+		await _tap_it(own_q)
+		await _close_card()
+		_ok("T4 control: a real press on the settlement's uncovered pin selects it (%s)" % str(sel_log), sel_log.has(si2))
+	else:
+		_p("   T4 control skipped: the settlement's probe point is under the POI too")
+	sel_log.clear()
+	await _tap_it(q)
+	_ok("T4: a real %s on the POI head does not select the settlement under it (%s)" % ["tap" if _touch else "click", str(sel_log)], not sel_log.has(si2))
+	_ov.settlement_selected.disconnect(cb)
+	await _close_card()
+	_clear_pois()
+	_ov.set_landmarks_visible(lm_was)
+	app.viewport.refresh_annotations()
+	await _frames(4)
+
+
+## A settlement's drawn (lifted) tip, as `_pick_mark` measures its anchor distance.
+func _settle_tip(st: Dictionary, si: int, rect: Rect2) -> Vector2:
+	return Pin.lifted_tip(_ov._settle_pos(st, rect), _ov._tilt_s(si, rect), _ov._lift_s(si, rect))
 
 
 func _stack(n: int, at: Vector2, r: float, base: int) -> Array:

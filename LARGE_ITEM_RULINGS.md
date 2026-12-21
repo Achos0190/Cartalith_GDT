@@ -2272,6 +2272,12 @@ off. The owner chose, verbatim: **"Runoff share of rain"**.
 
 **One-shot, done:** the city map look, markers and user POIs built as CL-0 to CL-11 (`archive/CITY_MAP_LOOK_SCOPE.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
 
+**Item 4 amended (owner, 2026-12-21):** asked whether a press on a POI head drawn on top of a settlement's pin should keep
+selecting the settlement underneath (the nearest anchor wins, a tie goes to the older kind), the owner answered *"Pick
+what's drawn on top"*. A press inside a mark's drawn shape now picks the mark drawn on top there (icons over POIs over
+landmarks over settlements, the map's draw order); the nearest-anchor rule decides only a press that lands in a hit pad and
+on no drawn shape. Built in `map_overlay.gd` `_pick_mark` / `_drawn_under`; Ruling LA (as).
+
 ## Ruling EX: a river town sits on its river, and a town draws only the water the map has (owner, 2026-11-14)
 
 The owner, on the City Viewer frame of seed 483920's settlement #6 sent with Ruling EW item 1 (`cartalith-native/docs/evidence/city-look-2026-11-13/wallhug_before_after.png`):
@@ -3163,3 +3169,4 @@ Asked in the morning of 2026-12-20 after the night's lanes (Fable advised on (a)
 - **(ap) CB-9's toggle** (owner, 2026-12-20, on `cartalith-native/docs/evidence/cb9-prep-2026-12-20/PLAN.md`): (1) "New mountain ranges (early version)" is **hidden** once the causal belts are the default ("Hide it"): the new ranges are how worlds are made, and an old save keeps the ranges it was generated with (the "Update to the new rules" card is the way to move one on). Hiding it changes the offered count and the pinned `NOT_OFFERED` list, in the same change. (2) `tect.belt_causal`, `tect.belt_sheets` and `tect.belt_rock` move **together** wherever one is set ("All three together"), so no surface, including the update card, can make the half pipeline (causal belts without sheets or rock) that the app never ships.
 - **(aq) High belt basins wet end to end: after the refactor** (owner, 2026-12-21, on `cartalith-native/docs/evidence/cb6-belt-basins-2026-12-20/README.md`): (ao)'s premise did not hold at the symbols. Most of 42's 207 lake cells are the foreland moat, which Ruling KQ (a) fills and drains (it stands), and true high basins kept by CB-6 are drained later by the shared passes (`integrate_drainage`/`basin_routing`/`carve_rivers`, CB-8, `breach_belt_pits`, stream power, glacial). CB-6 stays as it is for CB-9. Keeping high basins wet, by exempting them in those passes, is one Opus xhigh lane after the refactor with BR-6, with its own CB-R2 reading; the proposed threshold is 100 km² and 50 m (a labelled judgement under Lake Prespa, to be checked against a source).
 - **(ar) The grey bar is fixed as default behaviour, no switch** (owner, 2026-12-21: *"Fix the grey bar"*, then *"Shouldn't be behind a switch, default behaviour"*): `stamp_one_crater` clamps only the cells a crater changed, and only at 0, wherever H2's soft top is on (`tect.orogen_relief`, on in the app); `soft_ceiling` owns the top. The reference clamp stays only where nothing is above 1 (the JS goldens), so no golden moves. Saved worlds regenerate with the fix (disclosed, DECISIONS §7p). Built `de708efd`; evidence `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/`.
+- **(as) Pick what's drawn on top** (owner, 2026-12-21: *"Pick what's drawn on top"*): Ruling EW item 4 amended (see there). A press inside a mark's drawn shape picks the mark drawn on top; the nearest-anchor rule is kept for presses in a hit pad only.
