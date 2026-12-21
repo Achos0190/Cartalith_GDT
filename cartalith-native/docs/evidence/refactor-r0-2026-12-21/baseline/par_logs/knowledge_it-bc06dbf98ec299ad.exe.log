@@ -1,0 +1,29 @@
+
+running 24 tests
+test knowledge_embed::a_cache_for_one_model_cannot_serve_another_through_embed_all ... ok
+test knowledge_embed::the_consent_paragraph_quotes_the_plan_and_no_private_text_is_in_it ... ok
+test knowledge_eval::authority_rules_hold_on_conflict_and_figure_questions ... ok
+test knowledge_embed::the_lexical_bar_holds_and_a_hybrid_with_no_query_vectors_is_the_lexical_list ... ok
+test knowledge_eval::bar_exact_name_recall_at_10_is_at_least_0_90 ... ok
+test knowledge_eval::bar_overall_recall_at_10_is_at_least_0_75 ... ok
+test knowledge_eval::digest_child ... ok
+test knowledge_eval::bar_bm25_beats_the_substring_baseline_on_every_category_it_can_answer ... ok
+test knowledge_eval::every_world_meets_the_size_bar_and_every_gold_id_exists ... ok
+test knowledge_eval::fixtures_are_current_for_all_three_seeds ... ok
+test knowledge_eval::paraphrase_questions_share_no_word_with_their_note ... ok
+test knowledge_eval::baseline_and_bm25_tables_are_measured ... ok
+test knowledge_eval::rankings_are_identical_across_two_processes ... ok
+test knowledge_eval::private_notes_never_leak_and_the_check_can_fail ... ok
+test knowledge_graph::an_entity_block_joins_its_world_document_in_both_directions ... ok
+test knowledge_graph::the_entity_join_comes_before_a_hinted_relation ... ok
+test knowledge_graph::vault_link_edges_equal_the_backlink_index ... ok
+test knowledge_scale::cold_build_and_query_latency_at_2k_5k_10k_notes ... ignored, a measurement: run alone, release profile (module doc)
+test no_network::cargo_toml_lists_no_network_dependency ... ok
+test no_network::no_source_file_names_a_network_api ... ok
+test no_network::the_scanner_can_fail ... ok
+test knowledge_eval::the_controls_score_zero_and_the_shuffled_index_collapses ... ok
+test knowledge_eval::rankings_are_identical_across_100_runs_and_two_builds ... ok
+test knowledge_embed::the_fused_order_is_the_same_over_one_hundred_runs_and_a_rebuilt_index ... ok
+
+test result: ok. 23 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.70s
+

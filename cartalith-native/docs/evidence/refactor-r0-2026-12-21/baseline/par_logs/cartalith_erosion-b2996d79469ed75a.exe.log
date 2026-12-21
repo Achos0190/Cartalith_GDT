@@ -1,0 +1,66 @@
+
+running 61 tests
+test carve_width::tests::a_knickpoint_is_a_channel_leaving_a_stronger_cap_for_its_substrate ... ok
+test carve_width::tests::scaling_multiplies_each_run_and_skips_an_all_water_run ... ok
+test carve_width::tests::the_valley_width_factor_of_every_rock_is_pinned ... ok
+test carve_width::tests::the_run_factor_is_the_median_over_land_points ... ok
+test basin_parallel_tests::basin_groups_partition_the_forest ... ok
+test construction::tests::construction_skips_with_a_reason_and_touches_nothing ... ok
+test construction::tests::d1_is_the_median_land_cap_thickness ... ok
+test construction::tests::a_rock_edge_is_built_at_sub_cell_precision ... ok
+test construction::tests::edge_factor_keeps_its_bounds_and_its_exemptions ... ok
+test construction::tests::the_budget_is_tau_d1_times_the_clamped_weight ... ok
+test construction::tests::the_structural_ocean_follows_the_classifiers_rule ... ok
+test construction::tests::b14_on_the_built_stage ... ok
+test construction::tests::the_uplift_shape_reads_its_terms ... ok
+test karst::tests::buried_limestone_does_not_dissolve ... ok
+test karst::tests::dissolution_stops_at_the_contact_and_at_sea ... ok
+test karst::tests::only_soluble_rock_dissolves_by_depth_times_rain ... ok
+test karst::tests::permeability_fractions_are_the_judged_literals ... ok
+test karst::tests::runoff_falls_with_permeability ... ok
+test karst::tests::the_spring_line_is_the_permeable_cap_beside_its_exposed_substrate ... ok
+test mfd_area_tests::mfd_area_block_scratch_is_three_point_four_megabytes ... ok
+test construction::tests::unit_cell_cover_is_the_exact_area ... ok
+test minheap_tests::minheap_matches_the_previous_pop_for_pop ... ok
+test minheap_tests::minheap_matches_the_swap_form_pop_for_pop ... ok
+test minheap_tests::minheap_push_refuses_a_nan_priority - should panic ... ok
+test passes::gf4_rock_tests::coastal_change_scales_by_rho_to_the_contrast ... ok
+test mfd_area_tests::mfd_area_blocked_is_bit_identical_to_the_serial_pass ... ok
+test passes::gf4_rock_tests::coastal_reads_the_exposed_rock_through_the_column ... ok
+test passes::gf4_rock_tests::coastal_rock_at_zero_contrast_is_the_legacy_pass_bit_for_bit ... ok
+test passes::gf4_rock_tests::ela_curve_holds_its_cited_points_and_falls_to_the_sea_at_the_ice_caps ... ok
+test passes::gf4_rock_tests::glacial_lowering_scales_by_gamma_to_the_contrast ... ok
+test passes::gf4_rock_tests::glacial_reads_the_exposed_rock_through_the_column ... ok
+test passes::gf4_rock_tests::glacial_rock_at_zero_contrast_is_the_legacy_kernel_bit_for_bit ... ok
+test passes::gf4_rock_tests::multipliers_are_the_table_value_to_the_contrast ... ok
+test passes::gf4_rock_tests::glacial_rows_replace_only_the_snowline ... ok
+test passes::gf4_rock_tests::the_estuary_cut_never_digs_below_the_lowest_neighbour ... ok
+test passes::hillslope_extent_tests::a_coarse_world_diffuses_far_less_than_the_anchor ... ok
+test passes::gf4_rock_tests::the_marsh_never_lowers_a_cell ... ok
+test passes::hillslope_extent_tests::a_fine_region_is_capped_at_the_stability_bound ... ok
+test passes::hillslope_extent_tests::an_already_unstable_d_is_never_reduced_by_the_correction ... ok
+test passes::hillslope_extent_tests::degenerate_inputs_return_the_identity ... ok
+test passes::hillslope_extent_tests::the_correction_is_exactly_one_at_the_anchor ... ok
+test passes::hillslope_extent_tests::the_correction_is_monotonic_in_extent ... ok
+test passes::hillslope_extent_tests::the_scale_actually_reaches_the_kernel ... ok
+test passes::tests::apply_tidal_sedimentation_ignores_land_and_deep_water ... ok
+test passes::tests::bilin_clamps_outside_the_grid_and_interpolates_inside ... ok
+test passes::tests::centrifugal_shear_is_zero_below_the_speed_floor ... ok
+test passes::tests::hillslope_diffuse_wraps_in_x_only_when_world ... ok
+test passes::tests::route_sediment_conserves_mass_into_a_single_pit ... ok
+test passes::tests::store_clamped01_clamps_at_both_ends_and_after_rounding ... ok
+test tests::recompute_resistance_matches_js_formula ... ok
+test pinned_refreshed_tests::pinned_refreshed_holds_pins_and_refreshes ... ok
+test tile::tests::a_mis_assembled_tile_is_refused_rather_than_computed ... ok
+test tile::tests::the_area_seed_is_one_coarse_cell_per_refine_squared_fine_cells ... ok
+test tile::tests::the_ring_mask_is_the_perimeter ... ok
+test basin_parallel_tests::basin_parallel_stream_power_is_bit_identical_to_the_serial_loops ... ok
+test tile::tests::tile_erode_is_deterministic ... ok
+test tile::tests::tile_erode_leaves_the_ring_bit_identical_and_moves_the_interior ... ok
+test tile::tests::without_the_pin_the_ring_would_move ... ok
+test tile::tests::every_input_of_tile_erode_reaches_its_output ... ok
+test tile::tests::the_ring_survives_the_deposition_pass_and_the_final_clamp ... ok
+test construction::tests::edge_blur_radius_is_the_measured_best ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.08s
+

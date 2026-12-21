@@ -1,0 +1,1822 @@
+warning[wildcard]: found 2 wildcard dependencies for crate 'cartalith-assets'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-assets\Cargo.toml:20:20
+   │
+20 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+21 │ cartalith-noise = { path = "../cartalith-noise" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-assets v0.1.0
+     ├── cartalith-engine v0.1.0
+     │   ├── cartalith-civ v0.1.0
+     │   │   ├── cartalith-godot v0.1.0
+     │   │   └── (dev) cartalith-gpu v0.1.0
+     │   │       ├── cartalith-engine v0.1.0 (*)
+     │   │       └── cartalith-godot v0.1.0 (*)
+     │   ├── cartalith-godot v0.1.0 (*)
+     │   └── (dev) cartalith-gpu v0.1.0 (*)
+     └── cartalith-godot v0.1.0 (*)
+
+warning[wildcard]: found 10 wildcard dependencies for crate 'cartalith-civ'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-civ\Cargo.toml:15:20
+   │
+15 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+16 │ cartalith-engine = { path = "../cartalith-engine" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+17 │ cartalith-hydrology = { path = "../cartalith-hydrology" }
+   │                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+18 │ cartalith-rng = { path = "../cartalith-rng" }
+   │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+19 │ cartalith-terrain = { path = "../cartalith-terrain" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+24 │ cartalith-erosion = { path = "../cartalith-erosion" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+30 │ cartalith-urban = { path = "../cartalith-urban" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+31 │ cartalith-vault = { path = "../cartalith-vault" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+36 │ cartalith-noise = { path = "../cartalith-noise" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+43 │ cartalith-spatial = { path = "../cartalith-spatial" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-civ v0.1.0
+     ├── cartalith-godot v0.1.0
+     └── (dev) cartalith-gpu v0.1.0
+         ├── cartalith-engine v0.1.0
+         │   ├── cartalith-civ v0.1.0 (*)
+         │   ├── cartalith-godot v0.1.0 (*)
+         │   └── (dev) cartalith-gpu v0.1.0 (*)
+         └── cartalith-godot v0.1.0 (*)
+
+warning[wildcard]: found 3 wildcard dependencies for crate 'cartalith-climate'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-climate\Cargo.toml:13:20
+   │
+13 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+17 │ cartalith-noise = { path = "../cartalith-noise" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+18 │ cartalith-terrain = { path = "../cartalith-terrain" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-climate v0.1.0
+     ├── cartalith-engine v0.1.0
+     │   ├── cartalith-civ v0.1.0
+     │   │   ├── cartalith-godot v0.1.0
+     │   │   └── (dev) cartalith-gpu v0.1.0
+     │   │       ├── cartalith-engine v0.1.0 (*)
+     │   │       └── cartalith-godot v0.1.0 (*)
+     │   ├── cartalith-godot v0.1.0 (*)
+     │   └── (dev) cartalith-gpu v0.1.0 (*)
+     ├── cartalith-godot v0.1.0 (*)
+     └── (dev) cartalith-gpu v0.1.0 (*)
+
+warning[wildcard]: found 9 wildcard dependencies for crate 'cartalith-engine'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-engine\Cargo.toml:15:20
+   │
+15 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+16 │ cartalith-terrain = { path = "../cartalith-terrain" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+17 │ cartalith-climate = { path = "../cartalith-climate" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+18 │ cartalith-hydrology = { path = "../cartalith-hydrology" }
+   │                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+19 │ cartalith-erosion = { path = "../cartalith-erosion" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+25 │ cartalith-spatial = { path = "../cartalith-spatial" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+29 │ cartalith-io = { path = "../cartalith-io" }
+   │                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+36 │ cartalith-assets = { path = "../cartalith-assets" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+40 │ cartalith-gpu = { path = "../cartalith-gpu" }
+   │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-engine v0.1.0
+     ├── cartalith-civ v0.1.0
+     │   ├── cartalith-godot v0.1.0
+     │   └── (dev) cartalith-gpu v0.1.0
+     │       ├── cartalith-engine v0.1.0 (*)
+     │       └── cartalith-godot v0.1.0 (*)
+     ├── cartalith-godot v0.1.0 (*)
+     └── (dev) cartalith-gpu v0.1.0 (*)
+
+warning[wildcard]: found 4 wildcard dependencies for crate 'cartalith-erosion'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-erosion\Cargo.toml:13:20
+   │
+13 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+14 │ cartalith-noise = { path = "../cartalith-noise" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+15 │ cartalith-rng = { path = "../cartalith-rng" }
+   │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+16 │ cartalith-terrain = { path = "../cartalith-terrain" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-erosion v0.1.0
+     ├── cartalith-civ v0.1.0
+     │   ├── cartalith-godot v0.1.0
+     │   └── (dev) cartalith-gpu v0.1.0
+     │       ├── cartalith-engine v0.1.0
+     │       │   ├── cartalith-civ v0.1.0 (*)
+     │       │   ├── cartalith-godot v0.1.0 (*)
+     │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+     │       └── cartalith-godot v0.1.0 (*)
+     ├── cartalith-engine v0.1.0 (*)
+     └── (dev) cartalith-godot v0.1.0 (*)
+
+warning[wildcard]: found 17 wildcard dependencies for crate 'cartalith-godot'
+    ┌─ C:\cw\r0\cartalith-native\crates\cartalith-godot\Cargo.toml:18:20
+    │
+ 18 │ cartalith-engine = { path = "../cartalith-engine" }
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+ 19 │ cartalith-io = { path = "../cartalith-io" }
+    │                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+ 20 │ cartalith-noise = { path = "../cartalith-noise" }
+    │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+ 21 │ cartalith-civ = { path = "../cartalith-civ" }
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+ 22 │ cartalith-hydrology = { path = "../cartalith-hydrology" }
+    │                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+ 23 │ cartalith-assets = { path = "../cartalith-assets" }
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+ 29 │ cartalith-climate = { path = "../cartalith-climate" }
+    │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+ 34 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+    │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+ 42 │ cartalith-terrain = { path = "../cartalith-terrain" }
+    │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+ 43 │ cartalith-spatial = { path = "../cartalith-spatial" }
+    │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+ 50 │ cartalith-rng = { path = "../cartalith-rng" }
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+ 78 │ cartalith-gpu = { path = "../cartalith-gpu" }
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+ 84 │ cartalith-vault = { path = "../cartalith-vault" }
+    │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+ 99 │ cartalith-trace = { path = "../cartalith-trace" }
+    │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+151 │ cartalith-llm = { path = "../cartalith-llm" }
+    │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+156 │ cartalith-knowledge = { path = "../cartalith-knowledge" }
+    │                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    ·
+188 │ cartalith-erosion = { path = "../cartalith-erosion" }
+    │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+    │
+    ├ cartalith-godot v0.1.0
+
+warning[wildcard]: found 6 wildcard dependencies for crate 'cartalith-gpu'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-gpu\Cargo.toml:13:19
+   │
+13 │ cartalith-noise = { path = "../cartalith-noise" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+33 │ cartalith-terrain = { path = "../cartalith-terrain" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+34 │ cartalith-climate = { path = "../cartalith-climate" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+35 │ cartalith-hydrology = { path = "../cartalith-hydrology" }
+   │                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   ·
+47 │ cartalith-engine = { path = "../cartalith-engine" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+48 │ cartalith-civ = { path = "../cartalith-civ" }
+   │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-gpu v0.1.0
+     ├── cartalith-engine v0.1.0
+     │   ├── cartalith-civ v0.1.0
+     │   │   ├── cartalith-godot v0.1.0
+     │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+     │   ├── cartalith-godot v0.1.0 (*)
+     │   └── (dev) cartalith-gpu v0.1.0 (*)
+     └── cartalith-godot v0.1.0 (*)
+
+warning[wildcard]: found 2 wildcard dependencies for crate 'cartalith-hydrology'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-hydrology\Cargo.toml:13:20
+   │
+13 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+14 │ cartalith-terrain = { path = "../cartalith-terrain" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-hydrology v0.1.0
+     ├── cartalith-civ v0.1.0
+     │   ├── cartalith-godot v0.1.0
+     │   └── (dev) cartalith-gpu v0.1.0
+     │       ├── cartalith-engine v0.1.0
+     │       │   ├── cartalith-civ v0.1.0 (*)
+     │       │   ├── cartalith-godot v0.1.0 (*)
+     │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+     │       └── cartalith-godot v0.1.0 (*)
+     ├── cartalith-engine v0.1.0 (*)
+     ├── cartalith-godot v0.1.0 (*)
+     └── (dev) cartalith-gpu v0.1.0 (*)
+
+warning[wildcard]: found 1 wildcard dependency for crate 'cartalith-io'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-io\Cargo.toml:18:21
+   │
+18 │ cartalith-spatial = { path = "../cartalith-spatial" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-io v0.1.0
+     ├── cartalith-engine v0.1.0
+     │   ├── cartalith-civ v0.1.0
+     │   │   ├── cartalith-godot v0.1.0
+     │   │   └── (dev) cartalith-gpu v0.1.0
+     │   │       ├── cartalith-engine v0.1.0 (*)
+     │   │       └── cartalith-godot v0.1.0 (*)
+     │   ├── cartalith-godot v0.1.0 (*)
+     │   └── (dev) cartalith-gpu v0.1.0 (*)
+     └── cartalith-godot v0.1.0 (*)
+
+warning[wildcard]: found 1 wildcard dependency for crate 'cartalith-knowledge'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-knowledge\Cargo.toml:12:19
+   │
+12 │ cartalith-vault = { path = "../cartalith-vault" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-knowledge v0.1.0
+     └── cartalith-godot v0.1.0
+
+warning[wildcard]: found 1 wildcard dependency for crate 'cartalith-llm'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-llm\Cargo.toml:13:19
+   │
+13 │ cartalith-vault = { path = "../cartalith-vault" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-llm v0.1.0
+     ├── cartalith-godot v0.1.0
+     └── cartalith-llm-loopback v0.1.0
+
+warning[wildcard]: found 1 wildcard dependency for crate 'cartalith-llm-loopback'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-llm-loopback\Cargo.toml:10:17
+   │
+10 │ cartalith-llm = { path = "../cartalith-llm" }
+   │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-llm-loopback v0.1.0
+
+warning[wildcard]: found 1 wildcard dependency for crate 'cartalith-spatial'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-spatial\Cargo.toml:13:20
+   │
+13 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-spatial v0.1.0
+     ├── (dev) cartalith-civ v0.1.0
+     │   ├── cartalith-godot v0.1.0
+     │   └── (dev) cartalith-gpu v0.1.0
+     │       ├── cartalith-engine v0.1.0
+     │       │   ├── cartalith-civ v0.1.0 (*)
+     │       │   ├── cartalith-godot v0.1.0 (*)
+     │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+     │       └── cartalith-godot v0.1.0 (*)
+     ├── cartalith-engine v0.1.0 (*)
+     ├── cartalith-godot v0.1.0 (*)
+     ├── cartalith-io v0.1.0
+     │   ├── cartalith-engine v0.1.0 (*)
+     │   └── cartalith-godot v0.1.0 (*)
+     └── cartalith-terrain v0.1.0
+         ├── cartalith-civ v0.1.0 (*)
+         ├── cartalith-climate v0.1.0
+         │   ├── cartalith-engine v0.1.0 (*)
+         │   ├── cartalith-godot v0.1.0 (*)
+         │   └── (dev) cartalith-gpu v0.1.0 (*)
+         ├── cartalith-engine v0.1.0 (*)
+         ├── cartalith-erosion v0.1.0
+         │   ├── cartalith-civ v0.1.0 (*)
+         │   ├── cartalith-engine v0.1.0 (*)
+         │   └── (dev) cartalith-godot v0.1.0 (*)
+         ├── cartalith-godot v0.1.0 (*)
+         ├── (dev) cartalith-gpu v0.1.0 (*)
+         └── cartalith-hydrology v0.1.0
+             ├── cartalith-civ v0.1.0 (*)
+             ├── cartalith-engine v0.1.0 (*)
+             ├── cartalith-godot v0.1.0 (*)
+             └── (dev) cartalith-gpu v0.1.0 (*)
+
+warning[wildcard]: found 4 wildcard dependencies for crate 'cartalith-terrain'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-terrain\Cargo.toml:13:20
+   │
+13 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+14 │ cartalith-noise = { path = "../cartalith-noise" }
+   │                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+15 │ cartalith-rng = { path = "../cartalith-rng" }
+   │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+16 │ cartalith-spatial = { path = "../cartalith-spatial" }
+   │                     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-terrain v0.1.0
+     ├── cartalith-civ v0.1.0
+     │   ├── cartalith-godot v0.1.0
+     │   └── (dev) cartalith-gpu v0.1.0
+     │       ├── cartalith-engine v0.1.0
+     │       │   ├── cartalith-civ v0.1.0 (*)
+     │       │   ├── cartalith-godot v0.1.0 (*)
+     │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+     │       └── cartalith-godot v0.1.0 (*)
+     ├── cartalith-climate v0.1.0
+     │   ├── cartalith-engine v0.1.0 (*)
+     │   ├── cartalith-godot v0.1.0 (*)
+     │   └── (dev) cartalith-gpu v0.1.0 (*)
+     ├── cartalith-engine v0.1.0 (*)
+     ├── cartalith-erosion v0.1.0
+     │   ├── cartalith-civ v0.1.0 (*)
+     │   ├── cartalith-engine v0.1.0 (*)
+     │   └── (dev) cartalith-godot v0.1.0 (*)
+     ├── cartalith-godot v0.1.0 (*)
+     ├── (dev) cartalith-gpu v0.1.0 (*)
+     └── cartalith-hydrology v0.1.0
+         ├── cartalith-civ v0.1.0 (*)
+         ├── cartalith-engine v0.1.0 (*)
+         ├── cartalith-godot v0.1.0 (*)
+         └── (dev) cartalith-gpu v0.1.0 (*)
+
+warning[wildcard]: found 2 wildcard dependencies for crate 'cartalith-urban'
+   ┌─ C:\cw\r0\cartalith-native\crates\cartalith-urban\Cargo.toml:19:20
+   │
+19 │ cartalith-jsmath = { path = "../cartalith-jsmath" }
+   │                    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+20 │ cartalith-rng = { path = "../cartalith-rng" }
+   │                 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ cartalith-urban v0.1.0
+     └── cartalith-civ v0.1.0
+         ├── cartalith-godot v0.1.0
+         └── (dev) cartalith-gpu v0.1.0
+             ├── cartalith-engine v0.1.0
+             │   ├── cartalith-civ v0.1.0 (*)
+             │   ├── cartalith-godot v0.1.0 (*)
+             │   └── (dev) cartalith-gpu v0.1.0 (*)
+             └── cartalith-godot v0.1.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'hashbrown'
+   ┌─ C:\cw\r0\cartalith-native/Cargo.lock:97:1
+   │  
+97 │ ╭ hashbrown 0.16.1 registry+https://github.com/rust-lang/crates.io-index
+98 │ │ hashbrown 0.17.1 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰──────────────────────────────────────────────────────────────────────┘ lock entries
+   │  
+   ├ hashbrown v0.16.1
+     └── gpu-allocator v0.28.0
+         └── wgpu-hal v30.0.0
+             ├── wgpu v30.0.0
+             │   └── cartalith-gpu v0.1.0
+             │       ├── cartalith-engine v0.1.0
+             │       │   ├── cartalith-civ v0.1.0
+             │       │   │   ├── cartalith-godot v0.1.0
+             │       │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+             │       │   ├── cartalith-godot v0.1.0 (*)
+             │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+             │       └── cartalith-godot v0.1.0 (*)
+             ├── wgpu-core v30.0.0
+             │   └── wgpu v30.0.0 (*)
+             ├── wgpu-core-deps-apple v30.0.0
+             │   └── wgpu-core v30.0.0 (*)
+             ├── wgpu-core-deps-emscripten v30.0.0
+             │   └── wgpu-core v30.0.0 (*)
+             └── wgpu-core-deps-windows-linux-android v30.0.0
+                 └── wgpu-core v30.0.0 (*)
+   ├ hashbrown v0.17.1
+     ├── indexmap v2.14.0
+     │   ├── lopdf v0.48.0
+     │   │   └── (dev) cartalith-godot v0.1.0
+     │   ├── naga v30.0.0
+     │   │   ├── wgpu-core v30.0.0
+     │   │   │   └── wgpu v30.0.0
+     │   │   │       └── cartalith-gpu v0.1.0
+     │   │   │           ├── cartalith-engine v0.1.0
+     │   │   │           │   ├── cartalith-civ v0.1.0
+     │   │   │           │   │   ├── cartalith-godot v0.1.0 (*)
+     │   │   │           │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+     │   │   │           │   ├── cartalith-godot v0.1.0 (*)
+     │   │   │           │   └── (dev) cartalith-gpu v0.1.0 (*)
+     │   │   │           └── cartalith-godot v0.1.0 (*)
+     │   │   ├── wgpu-hal v30.0.0
+     │   │   │   ├── wgpu v30.0.0 (*)
+     │   │   │   ├── wgpu-core v30.0.0 (*)
+     │   │   │   ├── wgpu-core-deps-apple v30.0.0
+     │   │   │   │   └── wgpu-core v30.0.0 (*)
+     │   │   │   ├── wgpu-core-deps-emscripten v30.0.0
+     │   │   │   │   └── wgpu-core v30.0.0 (*)
+     │   │   │   └── wgpu-core-deps-windows-linux-android v30.0.0
+     │   │   │       └── wgpu-core v30.0.0 (*)
+     │   │   └── wgpu-naga-bridge v30.0.0
+     │   │       ├── wgpu-core v30.0.0 (*)
+     │   │       └── wgpu-hal v30.0.0 (*)
+     │   ├── naga-types v30.0.0
+     │   │   ├── naga v30.0.0 (*)
+     │   │   ├── wgpu-core v30.0.0 (*)
+     │   │   ├── wgpu-hal v30.0.0 (*)
+     │   │   └── wgpu-types v30.0.0
+     │   │       ├── wgpu v30.0.0 (*)
+     │   │       ├── wgpu-core v30.0.0 (*)
+     │   │       ├── wgpu-hal v30.0.0 (*)
+     │   │       └── wgpu-naga-bridge v30.0.0 (*)
+     │   ├── wgpu-core v30.0.0 (*)
+     │   └── zip v8.6.0
+     │       ├── cartalith-assets v0.1.0
+     │       │   ├── cartalith-engine v0.1.0 (*)
+     │       │   └── cartalith-godot v0.1.0 (*)
+     │       ├── (dev) cartalith-engine v0.1.0 (*)
+     │       ├── (dev) cartalith-godot v0.1.0 (*)
+     │       └── cartalith-io v0.1.0
+     │           ├── cartalith-engine v0.1.0 (*)
+     │           └── cartalith-godot v0.1.0 (*)
+     ├── naga v30.0.0 (*)
+     ├── naga-types v30.0.0 (*)
+     ├── wgpu v30.0.0 (*)
+     ├── wgpu-core v30.0.0 (*)
+     └── wgpu-hal v30.0.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'jni-sys'
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:106:1
+    │  
+106 │ ╭ jni-sys 0.3.1 registry+https://github.com/rust-lang/crates.io-index
+107 │ │ jni-sys 0.4.1 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰───────────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ jni-sys v0.3.1
+      └── ndk-sys v0.6.0+11769913
+          └── wgpu-hal v30.0.0
+              ├── wgpu v30.0.0
+              │   └── cartalith-gpu v0.1.0
+              │       ├── cartalith-engine v0.1.0
+              │       │   ├── cartalith-civ v0.1.0
+              │       │   │   ├── cartalith-godot v0.1.0
+              │       │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+              │       │   ├── cartalith-godot v0.1.0 (*)
+              │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+              │       └── cartalith-godot v0.1.0 (*)
+              ├── wgpu-core v30.0.0
+              │   └── wgpu v30.0.0 (*)
+              ├── wgpu-core-deps-apple v30.0.0
+              │   └── wgpu-core v30.0.0 (*)
+              ├── wgpu-core-deps-emscripten v30.0.0
+              │   └── wgpu-core v30.0.0 (*)
+              └── wgpu-core-deps-windows-linux-android v30.0.0
+                  └── wgpu-core v30.0.0 (*)
+    ├ jni-sys v0.4.1
+      ├── cartalith-godot v0.1.0
+      └── jni-sys v0.3.1
+          └── ndk-sys v0.6.0+11769913
+              └── wgpu-hal v30.0.0
+                  ├── wgpu v30.0.0
+                  │   └── cartalith-gpu v0.1.0
+                  │       ├── cartalith-engine v0.1.0
+                  │       │   ├── cartalith-civ v0.1.0
+                  │       │   │   ├── cartalith-godot v0.1.0 (*)
+                  │       │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+                  │       │   ├── cartalith-godot v0.1.0 (*)
+                  │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+                  │       └── cartalith-godot v0.1.0 (*)
+                  ├── wgpu-core v30.0.0
+                  │   └── wgpu v30.0.0 (*)
+                  ├── wgpu-core-deps-apple v30.0.0
+                  │   └── wgpu-core v30.0.0 (*)
+                  ├── wgpu-core-deps-emscripten v30.0.0
+                  │   └── wgpu-core v30.0.0 (*)
+                  └── wgpu-core-deps-windows-linux-android v30.0.0
+                      └── wgpu-core v30.0.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'syn'
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:194:1
+    │  
+194 │ ╭ syn 2.0.119 registry+https://github.com/rust-lang/crates.io-index
+195 │ │ syn 3.0.3 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰───────────────────────────────────────────────────────────────┘ lock entries
+    │  
+    ├ syn v2.0.119
+      ├── jni-sys-macros v0.4.1
+      │   └── jni-sys v0.4.1
+      │       ├── cartalith-godot v0.1.0
+      │       └── jni-sys v0.3.1
+      │           └── ndk-sys v0.6.0+11769913
+      │               └── wgpu-hal v30.0.0
+      │                   ├── wgpu v30.0.0
+      │                   │   └── cartalith-gpu v0.1.0
+      │                   │       ├── cartalith-engine v0.1.0
+      │                   │       │   ├── cartalith-civ v0.1.0
+      │                   │       │   │   ├── cartalith-godot v0.1.0 (*)
+      │                   │       │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │                   │       │   ├── cartalith-godot v0.1.0 (*)
+      │                   │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │                   │       └── cartalith-godot v0.1.0 (*)
+      │                   ├── wgpu-core v30.0.0
+      │                   │   └── wgpu v30.0.0 (*)
+      │                   ├── wgpu-core-deps-apple v30.0.0
+      │                   │   └── wgpu-core v30.0.0 (*)
+      │                   ├── wgpu-core-deps-emscripten v30.0.0
+      │                   │   └── wgpu-core v30.0.0 (*)
+      │                   └── wgpu-core-deps-windows-linux-android v30.0.0
+      │                       └── wgpu-core v30.0.0 (*)
+      ├── wasm-bindgen-macro-support v0.2.127
+      │   └── wasm-bindgen-macro v0.2.127
+      │       └── wasm-bindgen v0.2.127
+      │           ├── getrandom v0.4.3
+      │           │   ├── jobserver v0.1.35
+      │           │   │   └── cc v1.4.2
+      │           │   │       └── (build) zstd-sys v2.0.16+zstd.1.5.7
+      │           │   │           └── zstd-safe v7.2.4
+      │           │   │               └── zstd v0.13.3
+      │           │   │                   └── zip v8.6.0
+      │           │   │                       ├── cartalith-assets v0.1.0
+      │           │   │                       │   ├── cartalith-engine v0.1.0 (*)
+      │           │   │                       │   └── cartalith-godot v0.1.0 (*)
+      │           │   │                       ├── (dev) cartalith-engine v0.1.0 (*)
+      │           │   │                       ├── (dev) cartalith-godot v0.1.0 (*)
+      │           │   │                       └── cartalith-io v0.1.0
+      │           │   │                           ├── cartalith-engine v0.1.0 (*)
+      │           │   │                           └── cartalith-godot v0.1.0 (*)
+      │           │   ├── lopdf v0.48.0
+      │           │   │   └── (dev) cartalith-godot v0.1.0 (*)
+      │           │   └── zip v8.6.0 (*)
+      │           ├── glow v0.17.0
+      │           │   └── wgpu-hal v30.0.0 (*)
+      │           ├── js-sys v0.3.104
+      │           │   ├── getrandom v0.4.3 (*)
+      │           │   ├── glow v0.17.0 (*)
+      │           │   ├── time v0.3.55
+      │           │   │   └── zip v8.6.0 (*)
+      │           │   ├── wasm-bindgen-futures v0.4.77
+      │           │   │   └── wgpu v30.0.0 (*)
+      │           │   ├── web-sys v0.3.104
+      │           │   │   ├── glow v0.17.0 (*)
+      │           │   │   ├── wgpu v30.0.0 (*)
+      │           │   │   ├── wgpu-hal v30.0.0 (*)
+      │           │   │   └── wgpu-types v30.0.0
+      │           │   │       ├── wgpu v30.0.0 (*)
+      │           │   │       ├── wgpu-core v30.0.0 (*)
+      │           │   │       ├── wgpu-hal v30.0.0 (*)
+      │           │   │       └── wgpu-naga-bridge v30.0.0
+      │           │   │           ├── wgpu-core v30.0.0 (*)
+      │           │   │           └── wgpu-hal v30.0.0 (*)
+      │           │   ├── wgpu v30.0.0 (*)
+      │           │   ├── wgpu-hal v30.0.0 (*)
+      │           │   └── wgpu-types v30.0.0 (*)
+      │           ├── wasm-bindgen-futures v0.4.77 (*)
+      │           ├── web-sys v0.3.104 (*)
+      │           ├── wgpu v30.0.0 (*)
+      │           └── wgpu-hal v30.0.0 (*)
+      ├── windows-implement v0.60.2
+      │   └── windows-core v0.62.2
+      │       ├── wgpu-hal v30.0.0 (*)
+      │       ├── windows v0.62.2
+      │       │   ├── gpu-allocator v0.28.0
+      │       │   │   └── wgpu-hal v30.0.0 (*)
+      │       │   └── wgpu-hal v30.0.0 (*)
+      │       ├── windows-collections v0.3.2
+      │       │   └── windows v0.62.2 (*)
+      │       ├── windows-future v0.3.2
+      │       │   └── windows v0.62.2 (*)
+      │       └── windows-numerics v0.3.1
+      │           └── windows v0.62.2 (*)
+      ├── windows-interface v0.59.3
+      │   └── windows-core v0.62.2 (*)
+      └── zerocopy-derive v0.8.56
+          └── zerocopy v0.8.56
+              └── half v2.7.1
+                  ├── naga v30.0.0
+                  │   ├── wgpu-core v30.0.0 (*)
+                  │   ├── wgpu-hal v30.0.0 (*)
+                  │   └── wgpu-naga-bridge v30.0.0 (*)
+                  └── tiff v0.11.3
+                      └── cartalith-godot v0.1.0 (*)
+    ├ syn v3.0.3
+      ├── bytemuck_derive v1.12.0
+      │   └── bytemuck v1.25.2
+      │       ├── cartalith-gpu v0.1.0
+      │       │   ├── cartalith-engine v0.1.0
+      │       │   │   ├── cartalith-civ v0.1.0
+      │       │   │   │   ├── cartalith-godot v0.1.0
+      │       │   │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │       │   │   ├── cartalith-godot v0.1.0 (*)
+      │       │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │       │   └── cartalith-godot v0.1.0 (*)
+      │       ├── image v0.25.10
+      │       │   ├── cartalith-assets v0.1.0
+      │       │   │   ├── cartalith-engine v0.1.0 (*)
+      │       │   │   └── cartalith-godot v0.1.0 (*)
+      │       │   └── cartalith-vault v0.1.0
+      │       │       ├── cartalith-civ v0.1.0 (*)
+      │       │       ├── cartalith-godot v0.1.0 (*)
+      │       │       ├── cartalith-knowledge v0.1.0
+      │       │       │   └── cartalith-godot v0.1.0 (*)
+      │       │       └── cartalith-llm v0.1.0
+      │       │           ├── cartalith-godot v0.1.0 (*)
+      │       │           └── cartalith-llm-loopback v0.1.0
+      │       ├── wgpu v30.0.0
+      │       │   └── cartalith-gpu v0.1.0 (*)
+      │       ├── wgpu-core v30.0.0
+      │       │   └── wgpu v30.0.0 (*)
+      │       ├── wgpu-hal v30.0.0
+      │       │   ├── wgpu v30.0.0 (*)
+      │       │   ├── wgpu-core v30.0.0 (*)
+      │       │   ├── wgpu-core-deps-apple v30.0.0
+      │       │   │   └── wgpu-core v30.0.0 (*)
+      │       │   ├── wgpu-core-deps-emscripten v30.0.0
+      │       │   │   └── wgpu-core v30.0.0 (*)
+      │       │   └── wgpu-core-deps-windows-linux-android v30.0.0
+      │       │       └── wgpu-core v30.0.0 (*)
+      │       └── wgpu-types v30.0.0
+      │           ├── wgpu v30.0.0 (*)
+      │           ├── wgpu-core v30.0.0 (*)
+      │           ├── wgpu-hal v30.0.0 (*)
+      │           └── wgpu-naga-bridge v30.0.0
+      │               ├── wgpu-core v30.0.0 (*)
+      │               └── wgpu-hal v30.0.0 (*)
+      ├── serde_derive v1.0.229
+      │   └── serde v1.0.229
+      │       ├── cartalith-assets v0.1.0 (*)
+      │       ├── cartalith-godot v0.1.0 (*)
+      │       ├── cartalith-io v0.1.0
+      │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │   └── cartalith-godot v0.1.0 (*)
+      │       ├── cartalith-knowledge v0.1.0 (*)
+      │       ├── cartalith-spatial v0.1.0
+      │       │   ├── (dev) cartalith-civ v0.1.0 (*)
+      │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │   ├── cartalith-godot v0.1.0 (*)
+      │       │   ├── cartalith-io v0.1.0 (*)
+      │       │   └── cartalith-terrain v0.1.0
+      │       │       ├── cartalith-civ v0.1.0 (*)
+      │       │       ├── cartalith-climate v0.1.0
+      │       │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │       │   ├── cartalith-godot v0.1.0 (*)
+      │       │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │       │       ├── cartalith-engine v0.1.0 (*)
+      │       │       ├── cartalith-erosion v0.1.0
+      │       │       │   ├── cartalith-civ v0.1.0 (*)
+      │       │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │       │   └── (dev) cartalith-godot v0.1.0 (*)
+      │       │       ├── cartalith-godot v0.1.0 (*)
+      │       │       ├── (dev) cartalith-gpu v0.1.0 (*)
+      │       │       └── cartalith-hydrology v0.1.0
+      │       │           ├── cartalith-civ v0.1.0 (*)
+      │       │           ├── cartalith-engine v0.1.0 (*)
+      │       │           ├── cartalith-godot v0.1.0 (*)
+      │       │           └── (dev) cartalith-gpu v0.1.0 (*)
+      │       └── cartalith-vault v0.1.0 (*)
+      └── thiserror-impl v2.0.20
+          └── thiserror v2.0.20
+              ├── gpu-allocator v0.28.0
+              │   └── wgpu-hal v30.0.0 (*)
+              ├── lopdf v0.48.0
+              │   └── (dev) cartalith-godot v0.1.0 (*)
+              ├── naga v30.0.0
+              │   ├── wgpu-core v30.0.0 (*)
+              │   ├── wgpu-hal v30.0.0 (*)
+              │   └── wgpu-naga-bridge v30.0.0 (*)
+              ├── naga-types v30.0.0
+              │   ├── naga v30.0.0 (*)
+              │   ├── wgpu-core v30.0.0 (*)
+              │   ├── wgpu-hal v30.0.0 (*)
+              │   └── wgpu-types v30.0.0 (*)
+              ├── wgpu-core v30.0.0 (*)
+              └── wgpu-hal v30.0.0 (*)
+
+error[vulnerability]:  Insecure Preservation of SUID/SGID Bits during ZIP Extraction Leading to Potential Privilege Escalation
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:249:1
+    │
+249 │ zip 8.6.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0367
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0367
+    ├ The `zip` crate preserves privileged Unix permission bits (SUID, SGID, and sticky bits) from ZIP `external_attributes` during extraction, instead of masking them to safe permission bits. If a privileged process (for example, `root` in an installer, CI/CD pipeline, or container build) extracts an attacker-controlled ZIP archive using `ZipArchive::extract()` or the stream extraction API, files can be created as setuid-root or setgid. This behavior allows the creation of SUID/SGID files during extraction, which can lead to local privilege escalation depending on the execution environment.
+      
+      For further details see: https://github.com/zip-rs/zip2/security/advisories/GHSA-vv5m-jxxh-4627
+    ├ 4 dependents have version requirements that preclude updating:
+    ├ cartalith-assets = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ cartalith-engine = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-godot = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-io = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ zip v8.6.0
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-engine v0.1.0 (*)
+      ├── (dev) cartalith-godot v0.1.0 (*)
+      └── cartalith-io v0.1.0
+          ├── cartalith-engine v0.1.0 (*)
+          └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: zip: `ZipArchive::extract` creates symbolic links whose attacker-controlled targets are outside the destination directory
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:249:1
+    │
+249 │ zip 8.6.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0368
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0368
+    ├ In `zip` 9.0.0-pre2, `ZipArchive::extract` creates a symbolic link from an archive entry after validating only the output entry path. The link target bytes are passed directly to the platform symlink API, so a malicious archive can create an entry inside the destination that resolves to an attacker-chosen path outside it. This behavior was verified on macOS and Linux. On either platform, a subsequent application read or write through that extracted entry accesses the external target with the extracting process's permissions.
+      
+      For further details see: https://github.com/zip-rs/zip2/security/advisories/GHSA-4v9h-p7m9-rh26
+    ├ 4 dependents have version requirements that preclude updating:
+    ├ cartalith-assets = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ cartalith-engine = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-godot = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-io = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ zip v8.6.0
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-engine v0.1.0 (*)
+      ├── (dev) cartalith-godot v0.1.0 (*)
+      └── cartalith-io v0.1.0
+          ├── cartalith-engine v0.1.0 (*)
+          └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: ZipStreamReader::extract() and ZipArchive::extract() apply Unix permissions through symlinks without confining the target
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:249:1
+    │
+249 │ zip 8.6.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0369
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0369
+    ├ `ZipStreamReader::extract()` applies Unix permissions through extracted symlinks without validating the symlink target stays within the destination
+      
+      For further details see: https://github.com/zip-rs/zip2/security/advisories/GHSA-4684-h2q9-2vcp
+    ├ 4 dependents have version requirements that preclude updating:
+    ├ cartalith-assets = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ cartalith-engine = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-godot = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-io = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ zip v8.6.0
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-engine v0.1.0 (*)
+      ├── (dev) cartalith-godot v0.1.0 (*)
+      └── cartalith-io v0.1.0
+          ├── cartalith-engine v0.1.0 (*)
+          └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: Non-constant-time mask generation and `u128` comparisons
+   ┌─ C:\cw\r0\cartalith-native/Cargo.lock:63:1
+   │
+63 │ ctutils 0.4.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+   │
+   ├ ID: RUSTSEC-2026-0385
+   ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0385
+   ├ ## Summary
+     
+     The `ctutils::Choice` type has mask generation functions for each unsigned
+     integer size (`u8`, `u16`, `u32`, `u64`, `u128`). These are `const fn` and
+     therefore can't reuse the `asm!`-backed mask generation in the `cmov` crate
+     that's otherwise used to ensure constant-time.
+     
+     In releases prior to v0.4.4, the generated code from these functions could
+     include a branch on commonly used platforms. This has been corrected in this
+     release and now verified on several platforms using BINSEC.
+     
+     Additionally, `u128` comparison operations provided via `ctutils::Choice` and
+     intended to work in constant-time were generating branches on 32-bit targets.
+     This has been resolved via a special case implementation of these functions
+     for such targets.
+     
+     ## Impact
+     
+     Branch instructions on secret values can potentially leak such values via
+     covert channels. This can enable attackers to potentially recover such secrets.
+     
+     ## Resolution
+     
+     This has been resolved by calling `Choice::to_u8()` when generating the mask,
+     which in turn uses `black_box` as an optimization barrier. Verification that
+     this resulted in the desired change in the generated assembly across a variety
+     of target CPU architectures was performed by BINSEC, which now runs
+     automatically in CI using `cargo checkct`.
+   ├ Announcement: https://github.com/RustCrypto/utils/pull/1569
+   ├ Solution: Upgrade to >=0.4.4 (try `cargo update -p ctutils`)
+   ├ ctutils v0.4.2
+     └── digest v0.11.3
+         ├── hmac v0.13.0
+         │   ├── pbkdf2 v0.13.0
+         │   │   └── zip v8.6.0
+         │   │       ├── cartalith-assets v0.1.0
+         │   │       │   ├── cartalith-engine v0.1.0
+         │   │       │   │   ├── cartalith-civ v0.1.0
+         │   │       │   │   │   ├── cartalith-godot v0.1.0
+         │   │       │   │   │   └── (dev) cartalith-gpu v0.1.0
+         │   │       │   │   │       ├── cartalith-engine v0.1.0 (*)
+         │   │       │   │   │       └── cartalith-godot v0.1.0 (*)
+         │   │       │   │   ├── cartalith-godot v0.1.0 (*)
+         │   │       │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+         │   │       │   └── cartalith-godot v0.1.0 (*)
+         │   │       ├── (dev) cartalith-engine v0.1.0 (*)
+         │   │       ├── (dev) cartalith-godot v0.1.0 (*)
+         │   │       └── cartalith-io v0.1.0
+         │   │           ├── cartalith-engine v0.1.0 (*)
+         │   │           └── cartalith-godot v0.1.0 (*)
+         │   └── zip v8.6.0 (*)
+         ├── md-5 v0.11.0
+         │   └── lopdf v0.48.0
+         │       └── (dev) cartalith-godot v0.1.0 (*)
+         ├── pbkdf2 v0.13.0 (*)
+         ├── sha1 v0.11.0
+         │   └── zip v8.6.0 (*)
+         └── sha2 v0.11.0
+             ├── lopdf v0.48.0 (*)
+             └── lzma-rust2 v0.16.5
+                 └── zip v8.6.0 (*)
+
+error[vulnerability]: Data from an abandoned stream leaks into the next stream on a reused context
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:253:1
+    │
+253 │ zstd 0.13.3 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0391
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0391
+    ├ The `with_context` constructors of the stream encoders and decoders used the
+      borrowed context as it was. When a stream was abandoned on a context, for
+      example an encoder dropped before `finish()` after an error, whatever it
+      left there was carried into the next stream: the input buffered by the
+      previous encoder (up to 128 KiB, or all of it with `zstdmt`) became the
+      start of the next frame, and a decoder returned undelivered output of the
+      previous stream.
+      
+      An application reusing one context for data that must stay separate, such
+      as different users' requests, could disclose one user's plaintext to
+      another. Whoever supplies the data can cause the abandonment with invalid
+      input.
+      
+      The flaw was corrected by resetting the context's session in
+      `with_context`.
+    ├ Announcement: https://github.com/gyscos/zstd-rs/commit/74ace2dcdca62a2ce0f034895d6079458311e003
+    ├ Solution: Upgrade to ^0.13.4 OR >=0.14.3 (try `cargo update -p zstd`)
+    ├ zstd v0.13.3
+      └── zip v8.6.0
+          ├── cartalith-assets v0.1.0
+          │   ├── cartalith-engine v0.1.0
+          │   │   ├── cartalith-civ v0.1.0
+          │   │   │   ├── cartalith-godot v0.1.0
+          │   │   │   └── (dev) cartalith-gpu v0.1.0
+          │   │   │       ├── cartalith-engine v0.1.0 (*)
+          │   │   │       └── cartalith-godot v0.1.0 (*)
+          │   │   ├── cartalith-godot v0.1.0 (*)
+          │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+          │   └── cartalith-godot v0.1.0 (*)
+          ├── (dev) cartalith-engine v0.1.0 (*)
+          ├── (dev) cartalith-godot v0.1.0 (*)
+          └── cartalith-io v0.1.0
+              ├── cartalith-engine v0.1.0 (*)
+              └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: `Seekable::decompress` sets a `Vec` length beyond its capacity for offsets past the end
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:254:1
+    │
+254 │ zstd-safe 7.2.4 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0398
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0398
+    ├ `ZSTD_seekable_decompress` shortens the requested length to the end of the
+      data without checking that the offset is before it. For an offset past the
+      end, it returns a wrapped-around length without writing anything, and
+      `Seekable::decompress` passed that length to `Vec::set_len`.
+      
+      With the `seekable` feature, whoever supplies the archive, or chooses the
+      offset, can leave the caller's `Vec<u8>` with a length far beyond its
+      capacity. Reading it then discloses neighbouring heap memory, and appending
+      to it corrupts memory. Offsets near `u64::MAX` can also hang the call.
+      
+      The flaw was corrected by clamping requests to the end of the data, and by
+      checking every count reported by the C library against the buffer capacity.
+    ├ Announcement: https://github.com/gyscos/zstd-rs/commit/80506be743fae2ed0c2fe8b21c374c6a2eab0be7
+    ├ Solution: Upgrade to ^7.4.0 OR >=8.2.0 (try `cargo update -p zstd-safe`)
+    ├ zstd-safe v7.2.4
+      └── zstd v0.13.3
+          └── zip v8.6.0
+              ├── cartalith-assets v0.1.0
+              │   ├── cartalith-engine v0.1.0
+              │   │   ├── cartalith-civ v0.1.0
+              │   │   │   ├── cartalith-godot v0.1.0
+              │   │   │   └── (dev) cartalith-gpu v0.1.0
+              │   │   │       ├── cartalith-engine v0.1.0 (*)
+              │   │   │       └── cartalith-godot v0.1.0 (*)
+              │   │   ├── cartalith-godot v0.1.0 (*)
+              │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+              │   └── cartalith-godot v0.1.0 (*)
+              ├── (dev) cartalith-engine v0.1.0 (*)
+              ├── (dev) cartalith-godot v0.1.0 (*)
+              └── cartalith-io v0.1.0
+                  ├── cartalith-engine v0.1.0 (*)
+                  └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: Uninitialized memory exposed when streaming decompression of a legacy frame fails
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:254:1
+    │
+254 │ zstd-safe 7.2.4 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0403
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0403
+    ├ When decompression fails inside a legacy (zstd v0.4 to v0.7) frame, the
+      bundled zstd library reports the output buffer as fully written although
+      nothing was written. `DCtx::decompress_stream` committed that position even
+      on error, and for a `Vec<u8>` destination this extended the vector's length
+      over uninitialized memory.
+      
+      Legacy support is enabled by default. A 5- or 6-byte corrupt legacy frame is
+      enough: through `zstd::stream::write::Decoder`, up to 32 KiB of stale heap
+      memory is then passed to the wrapped writer on the next `write()` or
+      `flush()`, or when an `auto_flush()`/`on_flush()` decoder is dropped. Whether
+      this reaches an attacker depends on where the application sends the
+      decompressed output. `zstd::stream::read::Decoder`, `zstd::decode_all` and
+      the bulk API are not affected.
+      
+      Before zstd-safe 4.0.0, output buffers could only be initialized slices.
+      The zstd crate's own writer had the same flaw from 0.4.22 to 0.7.x, which is
+      covered by a separate advisory.
+      
+      The flaw was corrected by only committing the buffer positions of a
+      successful call.
+    ├ Announcement: https://github.com/gyscos/zstd-rs/commit/006e1d1ad1eeaf6b5d4c28329e70217adabcec43
+    ├ Solution: Upgrade to ^7.4.0 OR >=8.2.0 (try `cargo update -p zstd-safe`)
+    ├ zstd-safe v7.2.4
+      └── zstd v0.13.3
+          └── zip v8.6.0
+              ├── cartalith-assets v0.1.0
+              │   ├── cartalith-engine v0.1.0
+              │   │   ├── cartalith-civ v0.1.0
+              │   │   │   ├── cartalith-godot v0.1.0
+              │   │   │   └── (dev) cartalith-gpu v0.1.0
+              │   │   │       ├── cartalith-engine v0.1.0 (*)
+              │   │   │       └── cartalith-godot v0.1.0 (*)
+              │   │   ├── cartalith-godot v0.1.0 (*)
+              │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+              │   └── cartalith-godot v0.1.0 (*)
+              ├── (dev) cartalith-engine v0.1.0 (*)
+              ├── (dev) cartalith-godot v0.1.0 (*)
+              └── cartalith-io v0.1.0
+                  ├── cartalith-engine v0.1.0 (*)
+                  └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: WebAssembly allocator shim corrupts memory on allocation failure
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:255:1
+    │
+255 │ zstd-sys 2.0.16+zstd.1.5.7 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0410
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0410
+    ├ On wasm32, zstd-sys provides `malloc` and `free` to the C library through a
+      shim over Rust's allocator. The shim did not check for allocation failure:
+      it wrote its size header to address 0 and returned address 4, which the C
+      library used as a valid buffer. `free(NULL)` also read below address 0.
+      
+      Whenever the instance cannot grow its memory by what a frame asks for, a
+      small crafted frame (a 9-byte header declaring a 128 MiB window is enough)
+      made decompression write decoded data over the bottom of the module's
+      linear memory, instead of failing. The corruption stays within the wasm
+      sandbox.
+      
+      The flaw was corrected by returning NULL on allocation failure or size
+      overflow, and by making `free(NULL)` a no-op.
+    ├ Announcement: https://github.com/gyscos/zstd-rs/commit/165d1625553c236b9700ca794b8a7c51f5d98314
+    ├ Solution: Upgrade to >=2.1.2 (try `cargo update -p zstd-sys`)
+    ├ zstd-sys v2.0.16+zstd.1.5.7
+      └── zstd-safe v7.2.4
+          └── zstd v0.13.3
+              └── zip v8.6.0
+                  ├── cartalith-assets v0.1.0
+                  │   ├── cartalith-engine v0.1.0
+                  │   │   ├── cartalith-civ v0.1.0
+                  │   │   │   ├── cartalith-godot v0.1.0
+                  │   │   │   └── (dev) cartalith-gpu v0.1.0
+                  │   │   │       ├── cartalith-engine v0.1.0 (*)
+                  │   │   │       └── cartalith-godot v0.1.0 (*)
+                  │   │   ├── cartalith-godot v0.1.0 (*)
+                  │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+                  │   └── cartalith-godot v0.1.0 (*)
+                  ├── (dev) cartalith-engine v0.1.0 (*)
+                  ├── (dev) cartalith-godot v0.1.0 (*)
+                  └── cartalith-io v0.1.0
+                      ├── cartalith-engine v0.1.0 (*)
+                      └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: zip: `ZipArchive::extract` aborts the process on a symlink entry with a large declared size
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:249:1
+    │
+249 │ zip 8.6.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0429
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0429
+    ├ `ZipArchive::extract()` sizes the symlink-target buffer from the uncompressed
+      size declared in the central directory record, before reading a single byte of
+      entry data:
+      
+      ```rust
+      let mut target = Vec::with_capacity(file.size() as usize);
+      ```
+      
+      Both inputs are attacker-controlled. `ZipFile::size()` returns
+      `uncompressed_size` verbatim from the central directory, widened to a full `u64`
+      by a ZIP64 extended-information extra field, and is never cross-checked against
+      the compressed size, the remaining archive length, or any platform-appropriate
+      bound for a symlink target. `ZipFile::is_symlink()` is decided entirely by the
+      `S_IFLNK` bit of the external-attributes field.
+      
+      `Vec::with_capacity()` is infallible: when the reservation is refused it calls
+      `handle_alloc_error()` and aborts the process. This is not a Rust panic. It is
+      not caught by `catch_unwind()`, is unaffected by `panic = "unwind"`, and is not
+      contained by running the call on a worker thread.
+      
+      A 112-byte archive is sufficient. One `Stored` entry flagged `S_IFLNK` with a
+      ZIP64 field declaring `uncompressed_size = 2^62` and a zero-byte payload makes
+      `extract()` fail with:
+      
+      ```
+      memory allocation of 4611686018427387904 bytes failed
+      Aborted (core dumped)          # exit 134
+      ```
+      
+      The declared value only needs to exceed the host's address space, not its RAM:
+      `Vec::with_capacity()` maps address space without touching pages, so resident
+      memory stays flat and the abort happens on the refused reservation itself. Under
+      a `ulimit -v` cap or a memory-constrained container the threshold drops far
+      enough that a plain 32-bit `uncompressed_size` with no ZIP64 field suffices.
+      
+      Applications that extract archives from untrusted input are affected on Unix and
+      Windows targets with default features and no special configuration: upload
+      handling, mail-attachment processing, package and artefact ingestion, backup
+      restore and container-image layer extraction. No confidentiality or integrity
+      property is affected: there is no memory unsafety, no out-of-bounds access, no
+      disclosure and no data corruption.
+      
+      The fix landed in [zip-rs/zip2#984](https://github.com/zip-rs/zip2/pull/984) and
+      shipped in 9.0.0.
+      
+      For further details see: https://github.com/zip-rs/zip2/security/advisories/GHSA-q7v9-x93c-xqv3
+    ├ 4 dependents have version requirements that preclude updating:
+    ├ cartalith-assets = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ cartalith-engine = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-godot = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-io = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ zip v8.6.0
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-engine v0.1.0 (*)
+      ├── (dev) cartalith-godot v0.1.0 (*)
+      └── cartalith-io v0.1.0
+          ├── cartalith-engine v0.1.0 (*)
+          └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: AES entries returned without checking their authentication code when the data ends early or is empty
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:249:1
+    │
+249 │ zip 8.6.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0545
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0545
+    ├ For WinZip AES (AE-1 and AE-2) entries, the 10-byte HMAC authentication code was read and checked only after the reader had consumed exactly the entry's declared compressed size. If the archive ended before that size was reached, the read returned end-of-stream and the truncated plaintext was accepted without the check. The authentication code of an entry with no encrypted data was never checked.
+      
+      AES-CTR ciphertext can be changed bit by bit without the password, and AE-2 entries carry no CRC-32, so an attacker who can modify an archive can alter the decrypted contents of such an entry without any error being reported.
+      
+      This affects reading AES-encrypted entries with a password (for example `ZipArchive::by_name_decrypt`) with the `aes-crypto` feature.
+      
+      The fix returns an error when the data ends before the declared size, and checks the authentication code of empty entries.
+    ├ Announcement: https://github.com/zip-rs/zip2/commit/ec265db0b0602f8ffb9479327397bddefb7e2216
+    ├ 4 dependents have version requirements that preclude updating:
+    ├ cartalith-assets = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ cartalith-engine = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-godot = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-io = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ zip v8.6.0
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-engine v0.1.0 (*)
+      ├── (dev) cartalith-godot v0.1.0 (*)
+      └── cartalith-io v0.1.0
+          ├── cartalith-engine v0.1.0 (*)
+          └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: `ZipArchive::extract` can write outside the destination through absolute or chained symlink targets
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:249:1
+    │
+249 │ zip 8.6.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0546
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0546
+    ├ Before writing an entry whose path goes through a symlink, `ZipArchive::extract` checks the symlink's target against the destination directory. That check compares the paths as text and does not follow symlinks, and from 7.2.0 it drops the root and prefix of an absolute target before comparing. Symlinks taken from the archive were created without any check of their targets.
+      
+      A crafted archive can first create a symlink that points outside the destination, then a second symlink whose target looks like a path inside the destination but goes through the first one, and then a file entry under the second symlink. The file is written outside the destination directory, for example over an existing file in the user's home directory, and `extract` still returns `Ok(())`. On Windows, a target on another drive or share whose path otherwise matches the destination passes the check directly (creating symlinks there needs Developer Mode or administrator rights). The attacker has to know or guess the absolute path of the destination directory.
+      
+      This affects `ZipArchive::extract` and `ZipArchive::extract_unwrapped_root_dir`.
+      
+      The fix resolves symlink targets one component at a time from the canonicalized destination, following symlinks on the way, and refuses to create a symlink, or write through one, that leads outside the destination.
+    ├ Announcement: https://github.com/zip-rs/zip2/commit/09c030eab56e8db8fb3c1c33f554407b30bad8fa
+    ├ 4 dependents have version requirements that preclude updating:
+    ├ cartalith-assets = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ cartalith-engine = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-godot = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-io = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ zip v8.6.0
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-engine v0.1.0 (*)
+      ├── (dev) cartalith-godot v0.1.0 (*)
+      └── cartalith-io v0.1.0
+          ├── cartalith-engine v0.1.0 (*)
+          └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: Legacy Shrink, Reduce and Implode decoders preallocate the declared uncompressed size
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:249:1
+    │
+249 │ zip 8.6.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0547
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0547
+    ├ With the `legacy-zip` feature, the decoders for the Shrink, Reduce and Implode compression methods reserved output capacity for the entry's declared uncompressed size before decoding anything. That size comes from the archive, and a ZIP64 entry can declare any 64-bit value, so reading or extracting a crafted entry of a few bytes panics with "capacity overflow" or fails a huge allocation.
+      
+      An attacker who can supply an archive can stop a process that reads it, for example through `ZipArchive::extract`.
+      
+      Only builds with the `legacy-zip` feature are affected; it is not enabled by default.
+      
+      The fix caps the preallocation at 1 MiB, and such an entry now returns an error.
+    ├ Announcement: https://github.com/zip-rs/zip2/pull/991
+    ├ 4 dependents have version requirements that preclude updating:
+    ├ cartalith-assets = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ cartalith-engine = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-godot = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-io = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ zip v8.6.0
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-engine v0.1.0 (*)
+      ├── (dev) cartalith-godot v0.1.0 (*)
+      └── cartalith-io v0.1.0
+          ├── cartalith-engine v0.1.0 (*)
+          └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: `ZipStreamReader` extracts entries under local-header names that can differ from the central directory
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:249:1
+    │
+249 │ zip 8.6.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0548
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0548
+    ├ A ZIP archive names each entry twice: in the local file header in front of the entry's data, and in the central directory at the end of the archive. `ZipArchive` lists and opens entries by their central-directory names. `ZipStreamReader::visit` and `ZipStreamReader::extract`, like `read_zipfile_from_stream`, read the local headers in order and use the local-header names without comparing them with the central directory.
+      
+      An archive can therefore show one set of file names to code that inspects it with `ZipArchive` and write files under other names when it is extracted with `ZipStreamReader`. If an application checks an archive one way and extracts it the other way, an attacker can get files written or overwritten inside the destination directory that the check never saw.
+      
+      The fix adds an opt-in check. `ZipStreamReader::enforce_header_consistency(true)` compares each local header with its central-directory entry (name, sizes, CRC-32, compression method, flags and modification time) and fails extraction on a mismatch; `ZipReadOptions::enforce_header_consistency(true)` and `ZipArchive::validate_header_consistency()` do the same for `ZipArchive`. The check is off by default, so upgrading alone does not change what `ZipStreamReader::new(...)` extracts: applications that extract untrusted archives with `ZipStreamReader` need to turn it on.
+    ├ Announcement: https://github.com/zip-rs/zip2/commit/8068ab480ccf8daa7411424e365fcdbe6d09443e
+    ├ 4 dependents have version requirements that preclude updating:
+    ├ cartalith-assets = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ cartalith-engine = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-godot = 0.1.0
+    ├   - zip = '^8.6.0' (dev)
+    ├ cartalith-io = 0.1.0
+    ├   - zip = '^8.6.0'
+    ├ zip v8.6.0
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-engine v0.1.0 (*)
+      ├── (dev) cartalith-godot v0.1.0 (*)
+      └── cartalith-io v0.1.0
+          ├── cartalith-engine v0.1.0 (*)
+          └── cartalith-godot v0.1.0 (*)
+
+error[vulnerability]: Deserializing RawValue from Map skips JSON validation
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:181:1
+    │
+181 │ serde_json 1.0.151 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0649
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0649
+    ├ In code that deserializes `serde_json::value::RawValue` from
+      `serde_json::Map<String, Value>`, if the Map contained untrusted data, it could
+      cause the RawValue to come out holding content that was not a single valid JSON
+      value.
+      
+      This includes potentially RawValue containing commas or newlines, which are
+      especially problematic embedded into a larger JSON data structure in the way
+      that RawValue is commonly used.
+      
+      ```
+      #[derive(Serialize)]
+      struct Envelope<'a> {
+          role: &'a str,
+          data: &'a RawValue,
+      }
+      
+      let input = r#"{"$serde_json::private::RawValue":"1,\"role\":\"admin\""}"#;
+      let map: Map<String, Value> = serde_json::from_str(input).unwrap();
+      
+      // User supposed to have role:"user", and some other data.
+      let out = serde_json::to_string(&Envelope {
+          role: "user",
+          data: <&RawValue>::deserialize(&map).unwrap(),
+      }).unwrap();
+      
+      // Upon deserialization it actually has role:"admin".
+      assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["role"], "admin");
+      ```
+      
+      Code that deserializes RawValue directly from JSON text (as in
+      `from_str`/`from_slice`/`from_reader`) or from Value (as in `from_value`) is not
+      affected by this bug.
+      
+      Code that deserializes RawValue from Deserializer impls provided by a crate
+      other than serde\_json may be affected. Serde\_json 1.0.157's fix is in the
+      implementation of RawValue (as opposed to Map's Deserializer impl) so no further
+      change is required in other crates.
+    ├ Announcement: https://github.com/serde-rs/json/issues/1382
+    ├ Solution: Upgrade to >=1.0.157 (try `cargo update -p serde_json`)
+    ├ serde_json v1.0.151
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-civ v0.1.0 (*)
+      ├── (dev) cartalith-climate v0.1.0
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   └── (dev) cartalith-gpu v0.1.0 (*)
+      ├── cartalith-engine v0.1.0 (*)
+      ├── cartalith-godot v0.1.0 (*)
+      ├── cartalith-io v0.1.0
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-knowledge v0.1.0
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-llm v0.1.0
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   └── cartalith-llm-loopback v0.1.0
+      ├── cartalith-llm-loopback v0.1.0 (*)
+      ├── (dev) cartalith-spatial v0.1.0
+      │   ├── (dev) cartalith-civ v0.1.0 (*)
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   ├── cartalith-io v0.1.0 (*)
+      │   └── cartalith-terrain v0.1.0
+      │       ├── cartalith-civ v0.1.0 (*)
+      │       ├── cartalith-climate v0.1.0 (*)
+      │       ├── cartalith-engine v0.1.0 (*)
+      │       ├── cartalith-erosion v0.1.0
+      │       │   ├── cartalith-civ v0.1.0 (*)
+      │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │   └── (dev) cartalith-godot v0.1.0 (*)
+      │       ├── cartalith-godot v0.1.0 (*)
+      │       ├── (dev) cartalith-gpu v0.1.0 (*)
+      │       └── cartalith-hydrology v0.1.0
+      │           ├── cartalith-civ v0.1.0 (*)
+      │           ├── cartalith-engine v0.1.0 (*)
+      │           ├── cartalith-godot v0.1.0 (*)
+      │           └── (dev) cartalith-gpu v0.1.0 (*)
+      ├── (dev) cartalith-terrain v0.1.0 (*)
+      └── cartalith-vault v0.1.0
+          ├── cartalith-civ v0.1.0 (*)
+          ├── cartalith-godot v0.1.0 (*)
+          ├── cartalith-knowledge v0.1.0 (*)
+          └── cartalith-llm v0.1.0 (*)
+
+error[vulnerability]: Parsing Value from untrusted input can overflow stack
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:181:1
+    │
+181 │ serde_json 1.0.151 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0650
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0650
+    ├ Ordinarily, serde\_json's deserializer enforces a maximum nesting depth of 128
+      to protect from denial-of-service by stack overflow. But a maliciously crafted
+      input involving "$serde_json::private::RawValue" caused excessive stack usage
+      bypassing this limit.
+      
+      ```rust
+      fn payload(layers: usize) -> String {
+          let mut nested = "1".to_string();
+          for _ in 0..layers {
+              let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                  .replace('\\', "\\u005c")
+                  .replace('"', "\\u0022");
+              nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+          }
+          nested
+      }
+      
+      fn main() {
+          println!("{}", payload(2));
+          println!("{:?}", serde_json::from_str::<serde_json::Value>(&payload(2)));
+          let _stack_overflow = serde_json::from_str::<serde_json::Value>(&payload(400));
+      }
+      ```
+    ├ Announcement: https://github.com/serde-rs/json/issues/1383
+    ├ Solution: Upgrade to >=1.0.157 (try `cargo update -p serde_json`)
+    ├ serde_json v1.0.151
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-civ v0.1.0 (*)
+      ├── (dev) cartalith-climate v0.1.0
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   └── (dev) cartalith-gpu v0.1.0 (*)
+      ├── cartalith-engine v0.1.0 (*)
+      ├── cartalith-godot v0.1.0 (*)
+      ├── cartalith-io v0.1.0
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-knowledge v0.1.0
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-llm v0.1.0
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   └── cartalith-llm-loopback v0.1.0
+      ├── cartalith-llm-loopback v0.1.0 (*)
+      ├── (dev) cartalith-spatial v0.1.0
+      │   ├── (dev) cartalith-civ v0.1.0 (*)
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   ├── cartalith-io v0.1.0 (*)
+      │   └── cartalith-terrain v0.1.0
+      │       ├── cartalith-civ v0.1.0 (*)
+      │       ├── cartalith-climate v0.1.0 (*)
+      │       ├── cartalith-engine v0.1.0 (*)
+      │       ├── cartalith-erosion v0.1.0
+      │       │   ├── cartalith-civ v0.1.0 (*)
+      │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │   └── (dev) cartalith-godot v0.1.0 (*)
+      │       ├── cartalith-godot v0.1.0 (*)
+      │       ├── (dev) cartalith-gpu v0.1.0 (*)
+      │       └── cartalith-hydrology v0.1.0
+      │           ├── cartalith-civ v0.1.0 (*)
+      │           ├── cartalith-engine v0.1.0 (*)
+      │           ├── cartalith-godot v0.1.0 (*)
+      │           └── (dev) cartalith-gpu v0.1.0 (*)
+      ├── (dev) cartalith-terrain v0.1.0 (*)
+      └── cartalith-vault v0.1.0
+          ├── cartalith-civ v0.1.0 (*)
+          ├── cartalith-godot v0.1.0 (*)
+          ├── cartalith-knowledge v0.1.0 (*)
+          └── cartalith-llm v0.1.0 (*)
+
+error[vulnerability]: Deserialization of `bool` in a map key can produce non-UTF-8 error message
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:181:1
+    │
+181 │ serde_json 1.0.151 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0659
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0659
+    ├ Code that deserializes directly from JSON text into a strongly typed Rust map
+      with a boolean key type (such as `HashMap<bool, ...>`) will perform undefined
+      behavior if one of the JSON object keys in the input data begins with a
+      non-ASCII character.
+      
+      ```rust
+      fn main() {
+          let json = "{\"éx\":1}";
+          let err = serde_json::from_str::<std::collections::HashMap<bool, i32>>(json).unwrap_err().to_string();
+          println!("valid_utf8={}", std::str::from_utf8(err.as_bytes()).is_ok());
+          println!("{}", String::from_utf8_lossy(err.as_bytes()));
+      }
+      ```
+      
+      Deserializing the same input first into `serde_json::Value` and then from that
+      into `Map<bool, ...>` is not affected by this bug.
+    ├ Announcement: https://github.com/serde-rs/json/issues/1364
+    ├ Solution: Upgrade to >=1.0.156 (try `cargo update -p serde_json`)
+    ├ serde_json v1.0.151
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── (dev) cartalith-civ v0.1.0 (*)
+      ├── (dev) cartalith-climate v0.1.0
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   └── (dev) cartalith-gpu v0.1.0 (*)
+      ├── cartalith-engine v0.1.0 (*)
+      ├── cartalith-godot v0.1.0 (*)
+      ├── cartalith-io v0.1.0
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-knowledge v0.1.0
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-llm v0.1.0
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   └── cartalith-llm-loopback v0.1.0
+      ├── cartalith-llm-loopback v0.1.0 (*)
+      ├── (dev) cartalith-spatial v0.1.0
+      │   ├── (dev) cartalith-civ v0.1.0 (*)
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   ├── cartalith-io v0.1.0 (*)
+      │   └── cartalith-terrain v0.1.0
+      │       ├── cartalith-civ v0.1.0 (*)
+      │       ├── cartalith-climate v0.1.0 (*)
+      │       ├── cartalith-engine v0.1.0 (*)
+      │       ├── cartalith-erosion v0.1.0
+      │       │   ├── cartalith-civ v0.1.0 (*)
+      │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │   └── (dev) cartalith-godot v0.1.0 (*)
+      │       ├── cartalith-godot v0.1.0 (*)
+      │       ├── (dev) cartalith-gpu v0.1.0 (*)
+      │       └── cartalith-hydrology v0.1.0
+      │           ├── cartalith-civ v0.1.0 (*)
+      │           ├── cartalith-engine v0.1.0 (*)
+      │           ├── cartalith-godot v0.1.0 (*)
+      │           └── (dev) cartalith-gpu v0.1.0 (*)
+      ├── (dev) cartalith-terrain v0.1.0 (*)
+      └── cartalith-vault v0.1.0
+          ├── cartalith-civ v0.1.0 (*)
+          ├── cartalith-godot v0.1.0 (*)
+          ├── cartalith-knowledge v0.1.0 (*)
+          └── cartalith-llm v0.1.0 (*)
+
+warning[yanked]: detected yanked crate (try `cargo update -p pin-project-lite`)
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:151:1
+    │
+151 │ pin-project-lite 0.2.17 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+    │
+    ├ pin-project-lite v0.2.17
+      ├── futures-util v0.3.34
+      │   └── js-sys v0.3.104
+      │       ├── getrandom v0.4.3
+      │       │   ├── jobserver v0.1.35
+      │       │   │   └── cc v1.4.2
+      │       │   │       └── (build) zstd-sys v2.0.16+zstd.1.5.7
+      │       │   │           └── zstd-safe v7.2.4
+      │       │   │               └── zstd v0.13.3
+      │       │   │                   └── zip v8.6.0
+      │       │   │                       ├── cartalith-assets v0.1.0
+      │       │   │                       │   ├── cartalith-engine v0.1.0
+      │       │   │                       │   │   ├── cartalith-civ v0.1.0
+      │       │   │                       │   │   │   ├── cartalith-godot v0.1.0
+      │       │   │                       │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │       │   │                       │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │       │   │                       │   │   │       └── cartalith-godot v0.1.0 (*)
+      │       │   │                       │   │   ├── cartalith-godot v0.1.0 (*)
+      │       │   │                       │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │       │   │                       │   └── cartalith-godot v0.1.0 (*)
+      │       │   │                       ├── (dev) cartalith-engine v0.1.0 (*)
+      │       │   │                       ├── (dev) cartalith-godot v0.1.0 (*)
+      │       │   │                       └── cartalith-io v0.1.0
+      │       │   │                           ├── cartalith-engine v0.1.0 (*)
+      │       │   │                           └── cartalith-godot v0.1.0 (*)
+      │       │   ├── lopdf v0.48.0
+      │       │   │   └── (dev) cartalith-godot v0.1.0 (*)
+      │       │   └── zip v8.6.0 (*)
+      │       ├── glow v0.17.0
+      │       │   └── wgpu-hal v30.0.0
+      │       │       ├── wgpu v30.0.0
+      │       │       │   └── cartalith-gpu v0.1.0 (*)
+      │       │       ├── wgpu-core v30.0.0
+      │       │       │   └── wgpu v30.0.0 (*)
+      │       │       ├── wgpu-core-deps-apple v30.0.0
+      │       │       │   └── wgpu-core v30.0.0 (*)
+      │       │       ├── wgpu-core-deps-emscripten v30.0.0
+      │       │       │   └── wgpu-core v30.0.0 (*)
+      │       │       └── wgpu-core-deps-windows-linux-android v30.0.0
+      │       │           └── wgpu-core v30.0.0 (*)
+      │       ├── time v0.3.55
+      │       │   └── zip v8.6.0 (*)
+      │       ├── wasm-bindgen-futures v0.4.77
+      │       │   └── wgpu v30.0.0 (*)
+      │       ├── web-sys v0.3.104
+      │       │   ├── glow v0.17.0 (*)
+      │       │   ├── wgpu v30.0.0 (*)
+      │       │   ├── wgpu-hal v30.0.0 (*)
+      │       │   └── wgpu-types v30.0.0
+      │       │       ├── wgpu v30.0.0 (*)
+      │       │       ├── wgpu-core v30.0.0 (*)
+      │       │       ├── wgpu-hal v30.0.0 (*)
+      │       │       └── wgpu-naga-bridge v30.0.0
+      │       │           ├── wgpu-core v30.0.0 (*)
+      │       │           └── wgpu-hal v30.0.0 (*)
+      │       ├── wgpu v30.0.0 (*)
+      │       ├── wgpu-hal v30.0.0 (*)
+      │       └── wgpu-types v30.0.0 (*)
+      └── tracing v0.1.44
+          ├── cartalith-engine v0.1.0 (*)
+          ├── cartalith-godot v0.1.0 (*)
+          └── cartalith-trace v0.1.0
+              └── cartalith-godot v0.1.0 (*)
+
+warning[yanked]: detected yanked crate (try `cargo update -p serde`)
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:178:1
+    │
+178 │ serde 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+    │
+    ├ serde v1.0.229
+      ├── cartalith-assets v0.1.0
+      │   ├── cartalith-engine v0.1.0
+      │   │   ├── cartalith-civ v0.1.0
+      │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-godot v0.1.0 (*)
+      ├── cartalith-io v0.1.0
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-knowledge v0.1.0
+      │   └── cartalith-godot v0.1.0 (*)
+      ├── cartalith-spatial v0.1.0
+      │   ├── (dev) cartalith-civ v0.1.0 (*)
+      │   ├── cartalith-engine v0.1.0 (*)
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   ├── cartalith-io v0.1.0 (*)
+      │   └── cartalith-terrain v0.1.0
+      │       ├── cartalith-civ v0.1.0 (*)
+      │       ├── cartalith-climate v0.1.0
+      │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │   ├── cartalith-godot v0.1.0 (*)
+      │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │       ├── cartalith-engine v0.1.0 (*)
+      │       ├── cartalith-erosion v0.1.0
+      │       │   ├── cartalith-civ v0.1.0 (*)
+      │       │   ├── cartalith-engine v0.1.0 (*)
+      │       │   └── (dev) cartalith-godot v0.1.0 (*)
+      │       ├── cartalith-godot v0.1.0 (*)
+      │       ├── (dev) cartalith-gpu v0.1.0 (*)
+      │       └── cartalith-hydrology v0.1.0
+      │           ├── cartalith-civ v0.1.0 (*)
+      │           ├── cartalith-engine v0.1.0 (*)
+      │           ├── cartalith-godot v0.1.0 (*)
+      │           └── (dev) cartalith-gpu v0.1.0 (*)
+      └── cartalith-vault v0.1.0
+          ├── cartalith-civ v0.1.0 (*)
+          ├── cartalith-godot v0.1.0 (*)
+          ├── cartalith-knowledge v0.1.0 (*)
+          └── cartalith-llm v0.1.0
+              ├── cartalith-godot v0.1.0 (*)
+              └── cartalith-llm-loopback v0.1.0
+
+warning[yanked]: detected yanked crate (`cargo update -p serde_core` will most likely not work)
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:179:1
+    │
+179 │ serde_core 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+    │
+    ├ 1 dependent has version requirements that preclude updating:
+    ├ serde = 1.0.229
+    ├   - serde_core = '=1.0.229'
+    ├ serde_core v1.0.229
+      ├── serde v1.0.229
+      │   ├── cartalith-assets v0.1.0
+      │   │   ├── cartalith-engine v0.1.0
+      │   │   │   ├── cartalith-civ v0.1.0
+      │   │   │   │   ├── cartalith-godot v0.1.0
+      │   │   │   │   └── (dev) cartalith-gpu v0.1.0
+      │   │   │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │   │   │       └── cartalith-godot v0.1.0 (*)
+      │   │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   │   └── cartalith-godot v0.1.0 (*)
+      │   ├── cartalith-godot v0.1.0 (*)
+      │   ├── cartalith-io v0.1.0
+      │   │   ├── cartalith-engine v0.1.0 (*)
+      │   │   └── cartalith-godot v0.1.0 (*)
+      │   ├── cartalith-knowledge v0.1.0
+      │   │   └── cartalith-godot v0.1.0 (*)
+      │   ├── cartalith-spatial v0.1.0
+      │   │   ├── (dev) cartalith-civ v0.1.0 (*)
+      │   │   ├── cartalith-engine v0.1.0 (*)
+      │   │   ├── cartalith-godot v0.1.0 (*)
+      │   │   ├── cartalith-io v0.1.0 (*)
+      │   │   └── cartalith-terrain v0.1.0
+      │   │       ├── cartalith-civ v0.1.0 (*)
+      │   │       ├── cartalith-climate v0.1.0
+      │   │       │   ├── cartalith-engine v0.1.0 (*)
+      │   │       │   ├── cartalith-godot v0.1.0 (*)
+      │   │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+      │   │       ├── cartalith-engine v0.1.0 (*)
+      │   │       ├── cartalith-erosion v0.1.0
+      │   │       │   ├── cartalith-civ v0.1.0 (*)
+      │   │       │   ├── cartalith-engine v0.1.0 (*)
+      │   │       │   └── (dev) cartalith-godot v0.1.0 (*)
+      │   │       ├── cartalith-godot v0.1.0 (*)
+      │   │       ├── (dev) cartalith-gpu v0.1.0 (*)
+      │   │       └── cartalith-hydrology v0.1.0
+      │   │           ├── cartalith-civ v0.1.0 (*)
+      │   │           ├── cartalith-engine v0.1.0 (*)
+      │   │           ├── cartalith-godot v0.1.0 (*)
+      │   │           └── (dev) cartalith-gpu v0.1.0 (*)
+      │   └── cartalith-vault v0.1.0
+      │       ├── cartalith-civ v0.1.0 (*)
+      │       ├── cartalith-godot v0.1.0 (*)
+      │       ├── cartalith-knowledge v0.1.0 (*)
+      │       └── cartalith-llm v0.1.0
+      │           ├── cartalith-godot v0.1.0 (*)
+      │           └── cartalith-llm-loopback v0.1.0
+      └── serde_json v1.0.151
+          ├── cartalith-assets v0.1.0 (*)
+          ├── (dev) cartalith-civ v0.1.0 (*)
+          ├── (dev) cartalith-climate v0.1.0 (*)
+          ├── cartalith-engine v0.1.0 (*)
+          ├── cartalith-godot v0.1.0 (*)
+          ├── cartalith-io v0.1.0 (*)
+          ├── cartalith-knowledge v0.1.0 (*)
+          ├── cartalith-llm v0.1.0 (*)
+          ├── cartalith-llm-loopback v0.1.0 (*)
+          ├── (dev) cartalith-spatial v0.1.0 (*)
+          ├── (dev) cartalith-terrain v0.1.0 (*)
+          └── cartalith-vault v0.1.0 (*)
+
+warning[yanked]: detected yanked crate (try `cargo update -p serde_derive`)
+    ┌─ C:\cw\r0\cartalith-native/Cargo.lock:180:1
+    │
+180 │ serde_derive 1.0.229 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ yanked version
+    │
+    ├ serde_derive v1.0.229
+      └── serde v1.0.229
+          ├── cartalith-assets v0.1.0
+          │   ├── cartalith-engine v0.1.0
+          │   │   ├── cartalith-civ v0.1.0
+          │   │   │   ├── cartalith-godot v0.1.0
+          │   │   │   └── (dev) cartalith-gpu v0.1.0
+          │   │   │       ├── cartalith-engine v0.1.0 (*)
+          │   │   │       └── cartalith-godot v0.1.0 (*)
+          │   │   ├── cartalith-godot v0.1.0 (*)
+          │   │   └── (dev) cartalith-gpu v0.1.0 (*)
+          │   └── cartalith-godot v0.1.0 (*)
+          ├── cartalith-godot v0.1.0 (*)
+          ├── cartalith-io v0.1.0
+          │   ├── cartalith-engine v0.1.0 (*)
+          │   └── cartalith-godot v0.1.0 (*)
+          ├── cartalith-knowledge v0.1.0
+          │   └── cartalith-godot v0.1.0 (*)
+          ├── cartalith-spatial v0.1.0
+          │   ├── (dev) cartalith-civ v0.1.0 (*)
+          │   ├── cartalith-engine v0.1.0 (*)
+          │   ├── cartalith-godot v0.1.0 (*)
+          │   ├── cartalith-io v0.1.0 (*)
+          │   └── cartalith-terrain v0.1.0
+          │       ├── cartalith-civ v0.1.0 (*)
+          │       ├── cartalith-climate v0.1.0
+          │       │   ├── cartalith-engine v0.1.0 (*)
+          │       │   ├── cartalith-godot v0.1.0 (*)
+          │       │   └── (dev) cartalith-gpu v0.1.0 (*)
+          │       ├── cartalith-engine v0.1.0 (*)
+          │       ├── cartalith-erosion v0.1.0
+          │       │   ├── cartalith-civ v0.1.0 (*)
+          │       │   ├── cartalith-engine v0.1.0 (*)
+          │       │   └── (dev) cartalith-godot v0.1.0 (*)
+          │       ├── cartalith-godot v0.1.0 (*)
+          │       ├── (dev) cartalith-gpu v0.1.0 (*)
+          │       └── cartalith-hydrology v0.1.0
+          │           ├── cartalith-civ v0.1.0 (*)
+          │           ├── cartalith-engine v0.1.0 (*)
+          │           ├── cartalith-godot v0.1.0 (*)
+          │           └── (dev) cartalith-gpu v0.1.0 (*)
+          └── cartalith-vault v0.1.0
+              ├── cartalith-civ v0.1.0 (*)
+              ├── cartalith-godot v0.1.0 (*)
+              ├── cartalith-knowledge v0.1.0 (*)
+              └── cartalith-llm v0.1.0
+                  ├── cartalith-godot v0.1.0 (*)
+                  └── cartalith-llm-loopback v0.1.0
+
+advisories FAILED, bans ok, licenses ok, sources ok

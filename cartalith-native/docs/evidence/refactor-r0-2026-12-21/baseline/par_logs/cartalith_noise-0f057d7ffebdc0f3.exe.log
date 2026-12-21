@@ -1,0 +1,20 @@
+
+running 15 tests
+test tests::gpu_hash_deterministic_for_same_input ... ok
+test tests::gpu_fbm_deterministic_and_in_range ... ok
+test tests::deterministic_for_same_input ... ok
+test tests::gpu_hash_differs_from_neighbouring_cells ... ok
+test tests::gpu_hash_output_range ... ok
+test tests::gpu_pfbm_deterministic_in_range_and_tiles ... ok
+test tests::gpu_pfbm_matches_cpu_shape_pfbm_within_f32_gap ... ok
+test tests::gpu_pvnoise_deterministic_and_in_range ... ok
+test tests::gpu_pvnoise_tiles_at_period ... ok
+test tests::gpu_vnoise_is_continuous_at_lattice_boundaries ... ok
+test tests::octave_seed_offset_matches_pre_fix_output_at_ordinary_seed ... ok
+test tests::octave_seed_offset_does_not_overflow_near_i32_max ... ok
+test tests::vnoise_memo_empty_slot_is_not_cell_zero_at_seed_zero ... ok
+test tests::memo_holds_a_deep_tile_working_set ... ok
+test tests::vnoise_memo_returns_the_unmemoised_bits ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

@@ -1,0 +1,31 @@
+
+running 26 tests
+test golden_parity_geo::geo_xy_matches_the_reference_when_the_cell_size_is_not_round ... ok
+test golden_parity_geo::a_length_four_ring_is_kept_and_a_length_three_ring_is_dropped ... ok
+test golden_parity_geo::a_ring_of_exactly_zero_area_is_treated_as_a_hole ... ok
+test golden_parity_geo::geo_xy_matches_the_reference_including_the_north_up_flip ... ok
+test golden_parity_geo::point_in_ring_matches_the_reference_on_a_traced_shell ... ok
+test golden_parity_geo::the_pinch_ring_is_the_one_that_does_not_close ... ok
+test golden_parity_geo::trace_mask_rings_matches_the_reference_ring_for_ring ... ok
+test golden_parity_measure_poly::point_in_polygon_matches_the_reference_on_every_probe ... ok
+test golden_parity_measure_poly::polygon_area_matches_the_reference_exactly ... ok
+test golden_parity_geo::mask_outline_coords_matches_the_reference_coordinate_for_coordinate ... ok
+test golden_parity_measure_poly::polygon_centroid_matches_the_reference_exactly ... ok
+test golden_parity_measure_poly::the_three_constants_each_have_a_fixture_that_kills_them ... ok
+test golden_parity_measure_poly::the_fixture_table_is_non_empty_and_varied ... ok
+test golden_parity_paint::a_disc_clipped_by_the_grid_edge_matches_the_reference ... ok
+test golden_parity_paint::a_disc_on_open_land_matches_the_reference ... ok
+test golden_parity_paint::erasing_over_an_existing_disc_matches_the_reference ... ok
+test golden_parity_paint::overlapping_discs_let_the_last_one_win ... ok
+test golden_parity_paint::radius_one_matches_the_reference ... ok
+test golden_parity_paint::the_lake_gate_matches_the_reference ... ok
+test golden_parity_paint::the_ocean_gate_matches_the_reference ... ok
+test golden_parity_pyramid::pyramid_dims_matches_the_reference ... ok
+test golden_parity_pyramid::pyramid_level_for_zoom_matches_the_reference ... ok
+test golden_parity_pyramid::pyramid_tile_bounds_matches_the_reference ... ok
+test golden_parity_pyramid::tiles_in_view_matches_the_reference ... ok
+test golden_parity_region::norm_region_matches_the_reference_on_every_recorded_drag ... ok
+test golden_parity_region::tile_dims_matches_the_reference_including_both_extremes ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

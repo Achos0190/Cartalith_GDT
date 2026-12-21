@@ -1,0 +1,19 @@
+
+running 13 tests
+test enumeration_on_a_machine_with_no_gpu_is_empty_not_an_error ... ok
+test device_usage_reports_this_apps_own_allocations ... ok
+test a_split_across_bands_on_one_device_is_bit_identical_to_the_whole_grid ... ok
+test an_opened_device_can_bind_a_full_grid_at_every_shipped_resolution ... ok
+test an_unknown_device_key_falls_back_to_auto ... ok
+test a_globally_set_device_key_is_the_device_that_opens ... ok
+test a_vram_budget_below_the_grids_working_set_keeps_the_gpu_path_off ... ok
+test every_enumerated_device_can_be_selected_and_opened ... ok
+test the_integrated_gpu_at_8192_falls_back_instead_of_panicking ... ok
+test the_automatic_pick_never_opens_a_software_rasterizer ... ok
+test per_device_warp_throughput_measured ... ok
+test split_tiles_across_two_real_devices_measured ... ok
+test a_full_8192_generation_on_the_integrated_gpu_completes_or_falls_back has been running for over 60 seconds
+test a_full_8192_generation_on_the_integrated_gpu_completes_or_falls_back ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 82.47s
+

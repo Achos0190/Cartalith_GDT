@@ -1,0 +1,31 @@
+
+running 26 tests
+test golden_parity_tiles::manifest_case0_a_full_refine_export_header ... ok
+test golden_parity_tiles::manifest_case1_an_empty_bag_takes_every_fallback ... ok
+test golden_parity_tiles::manifest_case2_a_whole_map_bake_with_no_coarse_region ... ok
+test golden_parity_tiles::manifest_case3_fractional_coarse_bounds_and_a_negative_seed ... ok
+test golden_parity_tiles::pack_height16_matches_the_reference_byte_for_byte ... ok
+test golden_parity_tiles::packing_a_whole_field_matches_the_reference ... ok
+test golden_parity_tiles::the_pretty_index_json_matches_export_region_tiles_byte_for_byte ... ok
+test golden_parity_tiles::unpack_height16_round_trips_exactly_as_the_reference_does ... ok
+test golden_parity_real_export::load_save_matches_real_html_app_export ... ok
+test legacy_records_import::an_export_with_no_records_reads_exactly_as_before ... ok
+test legacy_records_import::a_tree_archive_has_no_legacy_block ... ok
+test reference_geojson_round_trip::a_position_converts_back_to_the_grid_cell_it_was_exported_from ... ok
+test golden_parity_save_writer::rewriting_a_real_export_preserves_every_value ... ok
+test reference_geojson_round_trip::a_settlements_properties_survive_the_round_trip_intact ... ok
+test golden_parity_save_writer::the_unmodelled_half_of_state_survives_the_trip ... ok
+test reference_geojson_round_trip::a_territory_with_a_hole_keeps_its_hole ... ok
+test reference_geojson_round_trip::both_ways_come_back_drawable_with_their_rounded_lengths ... ok
+test reference_geojson_round_trip::every_layer_the_exporter_writes_comes_back_in_order ... ok
+test reference_geojson_round_trip::one_broken_ring_in_a_real_document_is_named_by_feature_and_path ... ok
+test reference_geojson_round_trip::the_documents_extent_is_measured_rather_than_assumed ... ok
+test reference_geojson_round_trip::the_fixtures_are_the_lengths_the_exporters_golden_records ... ok
+test reference_geojson_round_trip::the_pois_shorter_property_set_stays_shorter ... ok
+test reference_geojson_round_trip::the_river_document_carries_only_rivers_and_their_orders ... ok
+test reference_geojson_round_trip::the_reference_document_is_recognised_as_planar_km ... ok
+test legacy_records_import::the_records_export_imports_every_settlement_label_and_icon ... ok
+test reference_geojson_round_trip::truncating_the_reference_document_is_refused_rather_than_half_read ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

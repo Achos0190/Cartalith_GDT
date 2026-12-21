@@ -1,0 +1,12 @@
+
+running 7 tests
+test a_channel_stage_carries_its_current_in_km_per_hour ... ok
+test a_hand_set_condition_wins_and_labels_follow_the_hull ... ok
+test a_leg_is_measured_along_the_drawn_river ... ok
+test a_journey_with_the_switch_rides_the_map_network ... ok
+test ground_speed_adds_the_current_and_tracking_floors_it ... ok
+test a_leg_line_never_walks_back_along_the_curve ... ok
+test upstream_always_costs_every_hull ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,20 @@
+
+running 15 tests
+test a_mixed_stage_is_the_harmonic_mean_of_its_climb_and_descent ... ok
+test a_level_coastal_route_is_not_charged_for_the_sea_floor ... ok
+test a_contouring_route_on_a_hillside_is_charged_no_slope ... ok
+test a_water_stage_never_carries_a_slope ... ok
+test a_track_is_planned_slower_than_a_road_and_faster_than_an_ancient_way ... ok
+test a_round_trip_costs_the_climb_plus_the_descent ... ok
+test an_uphill_route_is_slower_than_a_flat_one_by_toblers_factor ... ok
+test downhill_is_faster_than_uphill_by_toblers_ratio ... ok
+test flat_ground_is_unchanged_to_the_bit ... ok
+test merged_stages_keep_the_length_weighted_grade ... ok
+test no_slope_data_is_not_a_zero_slope_and_falls_back_to_the_reference ... ok
+test the_signed_tobler_curve_peaks_at_a_gentle_descent ... ok
+test the_slope_modifier_is_one_on_the_flat_and_falls_with_grade ... ok
+test slope_on_a_road_costs_less_than_off_road_but_still_costs ... ok
+test slope_applies_on_hills_and_mountain_trails ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

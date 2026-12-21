@@ -1,0 +1,205 @@
+Mon Dec 21 12:49:32 WEST 2026
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:375:9
+    |
+375 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:225:81
+    |
+225 |     compute_flexure, compute_height, compute_heterogeneity, compute_resistance, compute_stress, compute_warp,
+    |                                                                                 ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2919:4
+     |
+2919 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8222:9
+     |
+8222 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.16s
+     Running tests\coast_detail.rs (C:/cw/r0-target\release\deps\coast_detail-45a4e28049f2172f.exe)
+
+running 1 test
+test measure_coast_detail ... COAST region800 s12345 b1: land 0.3001, height digest 0xf8a3a0765323d0e3 | generate 5033 ms
+COAST region800 s12345 c9: land 0.3021, height digest 0xd63a7ca656f55a4e | generate 10090 ms
+COAST region800 s12345 w1: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 4080 ms
+COAST region800 s12345 k1: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 4089 ms
+COAST region800 s12345 f1: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 4089 ms
+COAST region800 s12345 c0: land 0.3006, height digest 0x36b1ef1cd72c30eb | generate 8562 ms
+COAST region800 s31337 b1: land 0.3011, height digest 0x4de295c010231f3a | generate 5014 ms
+COAST region800 s31337 c9: land 0.3023, height digest 0x39706944f9c95a20 | generate 12037 ms
+COAST region800 s31337 w1: land 0.3021, height digest 0x8b7242612f12b576 | generate 4184 ms
+COAST region800 s31337 k1: land 0.3021, height digest 0x8b7242612f12b576 | generate 4191 ms
+COAST region800 s31337 f1: land 0.3021, height digest 0x8b7242612f12b576 | generate 4180 ms
+COAST region800 s31337 c0: land 0.3013, height digest 0x010adf2016af682d | generate 10526 ms
+COAST region800 s4242 b1: land 0.3038, height digest 0xd53f5bff0c7a4b9a | generate 4726 ms
+COAST region800 s4242 c9: land 0.3012, height digest 0xf8fd0fc8aec19c27 | generate 11532 ms
+COAST region800 s4242 w1: land 0.3017, height digest 0xb28bd3cd51c43eb3 | generate 4164 ms
+COAST region800 s4242 k1: land 0.3017, height digest 0xb28bd3cd51c43eb3 | generate 4167 ms
+COAST region800 s4242 f1: land 0.3017, height digest 0xb28bd3cd51c43eb3 | generate 4152 ms
+COAST region800 s4242 c0: land 0.3006, height digest 0xf95b79c2f52d3ad6 | generate 9865 ms
+COAST region800 s810621 b1: land 0.3010, height digest 0x63c403084d1eb77a | generate 4894 ms
+COAST region800 s810621 c9: land 0.3019, height digest 0x21416703a54f7efa | generate 11754 ms
+COAST region800 s810621 w1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 4073 ms
+COAST region800 s810621 k1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 4098 ms
+COAST region800 s810621 f1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 4096 ms
+COAST region800 s810621 c0: land 0.3015, height digest 0x61faa523cce99ebf | generate 10325 ms
+COAST region800 s71077345 b1: land 0.3002, height digest 0xd7b11b11932de7e9 | generate 4761 ms
+COAST region800 s71077345 c9: land 0.3031, height digest 0x07ebbb0e9b572b12 | generate 13514 ms
+COAST region800 s71077345 w1: land 0.3013, height digest 0x13cf259146ce8751 | generate 4073 ms
+COAST region800 s71077345 k1: land 0.3013, height digest 0x13cf259146ce8751 | generate 3884 ms
+COAST region800 s71077345 f1: land 0.3013, height digest 0x13cf259146ce8751 | generate 3902 ms
+COAST region800 s71077345 c0: land 0.3028, height digest 0xd51405eb8c02a3ee | generate 11704 ms
+COAST region3200 s12345 b1: land 0.3004, height digest 0xaac8c207401b6850 | generate 4631 ms
+COAST region3200 s12345 c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 7419 ms
+COAST region3200 s12345 w1: land 0.3018, height digest 0xb38a69e36caa1ffa | generate 3805 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0x5e683fd1dea250d2 | generate 4258 ms
+COAST region3200 s12345 f1: land 0.3045, height digest 0x3ea38c35b77cb60a | generate 4463 ms
+COAST region3200 s12345 c0: land 0.3019, height digest 0xcf311c13c1e24387 | generate 6558 ms
+COAST region3200 s31337 b1: land 0.3011, height digest 0xb4b823e9980aa227 | generate 4718 ms
+COAST region3200 s31337 c9: land 0.3023, height digest 0xaab7ffc018f495de | generate 9390 ms
+COAST region3200 s31337 w1: land 0.3026, height digest 0x3eb1b3482664b1f6 | generate 4285 ms
+COAST region3200 s31337 k1: land 0.3023, height digest 0x0ad0629f36715cf8 | generate 5053 ms
+COAST region3200 s31337 f1: land 0.3016, height digest 0xaf866822e724ae89 | generate 5392 ms
+COAST region3200 s31337 c0: land 0.3024, height digest 0xb0431be4110e6e4e | generate 8099 ms
+COAST region3200 s4242 b1: land 0.3014, height digest 0xb59a6c8cc6ef3af9 | generate 4567 ms
+COAST region3200 s4242 c9: land 0.3011, height digest 0x4b621cc9468304db | generate 9180 ms
+COAST region3200 s4242 w1: land 0.3034, height digest 0x340e4de954682033 | generate 4089 ms
+COAST region3200 s4242 k1: land 0.3035, height digest 0x6ee60b4a5a1d4537 | generate 4382 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0xea874133ad89fa5e | generate 4489 ms
+COAST region3200 s4242 c0: land 0.3011, height digest 0x118d2f2b1f430502 | generate 8093 ms
+COAST region3200 s810621 b1: land 0.3003, height digest 0x29e04e7e72929346 | generate 4717 ms
+COAST region3200 s810621 c9: land 0.3013, height digest 0xe5e76f7610e627e5 | generate 8516 ms
+COAST region3200 s810621 w1: land 0.3039, height digest 0x3c4a15638ab146a8 | generate 3744 ms
+COAST region3200 s810621 k1: land 0.3046, height digest 0x792b42b7fbc45f56 | generate 4001 ms
+COAST region3200 s810621 f1: land 0.3047, height digest 0xbae7e865eb416439 | generate 4150 ms
+COAST region3200 s810621 c0: land 0.3012, height digest 0x4391986278d82f2f | generate 7548 ms
+COAST region3200 s71077345 b1: land 0.3002, height digest 0x80fe64986eb40c0e | generate 4458 ms
+COAST region3200 s71077345 c9: land 0.3014, height digest 0x18a444040fe8a108 | generate 11395 ms
+COAST region3200 s71077345 w1: land 0.3025, height digest 0x0cdf98e79443b13e | generate 4106 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0x894d5cf260b21767 | generate 4915 ms
+COAST region3200 s71077345 f1: land 0.3034, height digest 0xb30b6e84fbdc61a2 | generate 5242 ms
+COAST region3200 s71077345 c0: land 0.3013, height digest 0xc0de63c6ea0c1580 | generate 10277 ms
+COAST world40k s12345 b1: land 0.3006, height digest 0x2c2f141cff44d088 | generate 4321 ms
+COAST world40k s12345 c9: land 0.3004, height digest 0x5357836a5dd3d9d8 | generate 7141 ms
+COAST world40k s12345 w1: land 0.3006, height digest 0x2c2f141cff44d088 | generate 4308 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0xaacaab4da73a1779 | generate 4623 ms
+COAST world40k s12345 f1: land 0.3006, height digest 0xaacaab4da73a1779 | generate 4648 ms
+COAST world40k s12345 c0: land 0.3004, height digest 0x55f575a10240741d | generate 6014 ms
+COAST world40k s31337 b1: land 0.3006, height digest 0x3667531979729f95 | generate 4369 ms
+COAST world40k s31337 c9: land 0.3001, height digest 0x0f9e42e995253a6b | generate 6838 ms
+COAST world40k s31337 w1: land 0.3006, height digest 0x3667531979729f95 | generate 4384 ms
+COAST world40k s31337 k1: land 0.3002, height digest 0xbe499cb16a0534ac | generate 4627 ms
+COAST world40k s31337 f1: land 0.3002, height digest 0xbe499cb16a0534ac | generate 4633 ms
+COAST world40k s31337 c0: land 0.3001, height digest 0xb8829bcc36057d42 | generate 5833 ms
+COAST world40k s4242 b1: land 0.3024, height digest 0xd817337ebcc3ae99 | generate 4138 ms
+COAST world40k s4242 c9: land 0.3003, height digest 0x6b6421a69344d9c5 | generate 6871 ms
+COAST world40k s4242 w1: land 0.3024, height digest 0xd817337ebcc3ae99 | generate 4163 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0xa6e0ed85c4521825 | generate 4470 ms
+COAST world40k s4242 f1: land 0.3013, height digest 0xa6e0ed85c4521825 | generate 4517 ms
+COAST world40k s4242 c0: land 0.3003, height digest 0x2162c0c57fd562ad | generate 5989 ms
+COAST world40k s810621 b1: land 0.3002, height digest 0x24e729a1f80fa646 | generate 4281 ms
+COAST world40k s810621 c9: land 0.2997, height digest 0x4846acf60b1f0110 | generate 6821 ms
+COAST world40k s810621 w1: land 0.3002, height digest 0x24e729a1f80fa646 | generate 4286 ms
+COAST world40k s810621 k1: land 0.3002, height digest 0x37d2425ccff2f9c9 | generate 4513 ms
+COAST world40k s810621 f1: land 0.3002, height digest 0x37d2425ccff2f9c9 | generate 4540 ms
+COAST world40k s810621 c0: land 0.3002, height digest 0xed921beca3958ecd | generate 5967 ms
+COAST world40k s71077345 b1: land 0.3014, height digest 0xf4944e4c5f059ee9 | generate 4383 ms
+COAST world40k s71077345 c9: land 0.3003, height digest 0xcfa7030b66caff91 | generate 7314 ms
+COAST world40k s71077345 w1: land 0.3014, height digest 0xf4944e4c5f059ee9 | generate 4351 ms
+COAST world40k s71077345 k1: land 0.3005, height digest 0xa82dd3461de5f701 | generate 4614 ms
+COAST world40k s71077345 f1: land 0.3005, height digest 0xa82dd3461de5f701 | generate 4660 ms
+COAST world40k s71077345 c0: land 0.3003, height digest 0xb46fb14882b96ffc | generate 6182 ms
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 530.17s
+
+exit 0
+Mon Dec 21 12:58:22 WEST 2026

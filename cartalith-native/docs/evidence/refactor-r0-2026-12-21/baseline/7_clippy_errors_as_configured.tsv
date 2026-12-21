@@ -1,0 +1,7 @@
+clippy::approx_constant	('crates\\cartalith-erosion\\src\\passes.rs', 1794, 26)	approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found
+clippy::approx_constant	('crates\\cartalith-llm\\src\\edit_actions.rs', 1076, 26)	approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found
+clippy::approx_constant	('crates\\cartalith-llm\\src\\edit_actions.rs', 1076, 35)	approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found
+clippy::approx_constant	('crates\\cartalith-llm\\src\\edit_actions.rs', 1185, 156)	approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found
+clippy::approx_constant	('crates\\cartalith-llm\\src\\edit_actions.rs', 1185, 164)	approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found
+clippy::approx_constant	('crates\\cartalith-urban\\src\\fortify\\tests.rs', 1457, 23)	approximate value of `f{32, 64}::consts::FRAC_PI_2` found
+clippy::while_immutable_condition	('crates\\cartalith-civ\\src\\city_states.rs', 226, 11)	variables in the condition are not mutated in the loop body

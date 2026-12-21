@@ -1,0 +1,265 @@
+
+running 260 tests
+test bugsweep_road_edges::a_384_grid_path_is_re_expressed_on_todays_grid_continuously ... ok
+test bugsweep_road_edges::a_path_on_todays_grid_is_returned_unchanged ... ok
+test bugsweep_road_edges::a_keyless_edge_list_is_judged_by_where_its_ends_land ... ok
+test bugsweep_road_edges::a_wide_maps_edge_is_credited_where_the_routing_cells_lie ... ok
+test bugsweep_road_edges::a_wide_maps_edge_polyline_maps_back_to_its_own_routing_cells ... ok
+test bugsweep_road_edges::an_index_past_the_old_grid_rules_the_old_grid_out ... ok
+test bugsweep_road_edges::up_to_rw_cap_the_new_reading_is_the_old_one_exactly ... ok
+test carve_leaves_no_pits::a_confluence_no_longer_classifies_as_a_lake ... ok
+test carve_leaves_no_pits::a_diagonal_trench_no_longer_classifies_as_a_string_of_lakes ... ok
+test carve_leaves_no_pits::a_run_that_stops_short_no_longer_ends_in_a_lake ... ok
+test carve_leaves_no_pits::a_lowland_trunk_is_not_drowned_by_the_ocean ... ok
+test dry_active_craters::the_dry_crater_threshold_is_the_classifiers_lake_depth ... ok
+test dry_active_craters::no_active_edifice_means_no_change ... ok
+test ef9_mixed_edges::ef9_3_mixed_edge_measurement ... ignored, EF-9.3 measurement: minutes in release; run with --release --ignored --nocapture
+test ef9_refinement_gain::ef9_0_refinement_gain_measurement ... ignored, EF-9.0 measurement: minutes in release; run with --release --ignored --nocapture
+test ef9_refinement_gain::ef9_1_importance_fit ... ignored, EF-9.1 fit: minutes in release; run with --release --ignored --nocapture ef9_1_importance_fit
+test dry_active_craters::a_cell_another_edifice_owns_is_not_raised ... ok
+test ef9_refinement_gain::tests::bootstrap_multiplicities_sum_to_n_and_are_reproducible ... ok
+test ef9_refinement_gain::tests::capture_share_and_budget_are_exact ... ok
+test dry_active_craters::an_active_crater_is_dry_and_a_dormant_or_extinct_one_keeps_its_lake ... ok
+test ef9_refinement_gain::tests::capture_window_scores_the_three_orders ... ok
+test ef9_refinement_gain::tests::centre_distance_order_matches_nearest_tiles ... ok
+test ef9_refinement_gain::tests::absent_inputs_are_nan_not_zero ... ok
+test ef9_refinement_gain::tests::clipped_length_matches_geometry ... ok
+test ef9_refinement_gain::tests::footprint_cells_is_never_empty_and_is_clamped ... ok
+test ef9_refinement_gain::tests::eval_cell_scores_fit_oracle_and_centre_distance_on_a_known_window ... ok
+test ef9_refinement_gain::tests::gradient_and_rms_differences_are_exact ... ok
+test ef9_refinement_gain::tests::nnls_matches_the_closed_form_on_a_diagonal_gram ... ok
+test ef9_refinement_gain::tests::nnls_satisfies_the_kkt_conditions_on_correlated_data ... ok
+test ef9_refinement_gain::tests::order_desc_ranks_absent_last_and_hashes_ties ... ok
+test ef9_refinement_gain::tests::prepare_centres_within_cells_and_excludes_zero_gain_tiles ... ok
+test ef9_refinement_gain::tests::quantile_and_median_are_exact ... ok
+test ef9_refinement_gain::tests::resample_parent_maps_the_quadrant_exactly ... ok
+test ef9_refinement_gain::tests::settlement_and_way_inputs_are_exact ... ok
+test ef9_refinement_gain::tests::positive_control_ranks_the_ridge_first ... ok
+test ef9_refinement_gain::tests::a_negatively_planted_term_is_dropped_by_non_negativity ... ok
+test ef9_refinement_gain::tests::spearman_matches_hand_computed_values ... ok
+test ef9_refinement_gain::tests::the_fallback_weights_are_slope_mean_alone ... ok
+test ef9_refinement_gain::tests::shipped_weights_capture_the_recorded_heldout_share ... ok
+test ef9_refinement_gain::tests::the_fit_recovers_a_planted_model_and_drops_noise_terms ... ok
+test ef9_refinement_gain::tests::the_row_cache_round_trips_exactly_and_refuses_a_stale_header ... ok
+test ef9_refinement_gain::tests::window_origins_cover_in_range_and_snap_even ... ok
+test gf6_carve::gf6_carve_bars ... ignored, GF-6 carve measurement: minutes at 2048x1311; run alone in release (module doc)
+test gf6_carve::gf6_carve_identity_hashes ... ignored, GF-6 carve identity hashes: compare the printout across two builds
+test gf6_identity_hashes::gf6_identity_hashes ... ignored
+test ef9_refinement_gain::tests::tile_gain_uses_the_right_parent_and_baseline ... ok
+test gf6_karst_landmarks::gf6_measure ... ignored
+test ef9_refinement_gain::tests::negative_control_detail_off_is_exactly_zero_g_pt ... ok
+test ef9_refinement_gain::tests::the_lean_gain_equals_the_full_gain_bit_for_bit ... ok
+test gf6_rock_landmarks::gf6_rock_measure ... ignored, GF-6 rock measurement: minutes at 2048x1311; run alone in release (module doc)
+test gf6_karst_landmarks::cave_and_spring_read_the_karst_view_and_nothing_else ... ok
+test gf6_karst_landmarks::the_view_refuses_every_world_the_karst_model_did_not_run_on ... ok
+test gf6_rock_landmarks::rock_formations_on_a_real_world_stand_on_strong_rock ... ok
+test golden_parity_affordance::affordance_fields_case_0_region ... ok
+test golden_parity_affordance::affordance_fields_case_1_world_wrap ... ok
+test golden_parity_biome::biome_raster_case_0_region ... ok
+test golden_parity_biome::biome_raster_case_1_world_wrap ... ok
+test golden_parity_carrying_capacity::carrying_capacity_npp_density_case_0_region ... ok
+test golden_parity_centrality_feedback::complete5 ... ok
+test golden_parity_centrality_feedback::components ... ok
+test golden_parity_centrality_feedback::pair ... ok
+test golden_parity_centrality_feedback::path ... ok
+test golden_parity_centrality_feedback::random0 ... ok
+test golden_parity_centrality_feedback::random1 ... ok
+test golden_parity_centrality_feedback::random10 ... ok
+test golden_parity_centrality_feedback::random11 ... ok
+test golden_parity_centrality_feedback::random12 ... ok
+test golden_parity_centrality_feedback::random13 ... ok
+test golden_parity_centrality_feedback::random2 ... ok
+test golden_parity_centrality_feedback::random3 ... ok
+test golden_parity_centrality_feedback::random4 ... ok
+test golden_parity_centrality_feedback::random5 ... ok
+test golden_parity_centrality_feedback::random6 ... ok
+test golden_parity_centrality_feedback::random7 ... ok
+test golden_parity_carrying_capacity::carrying_capacity_npp_density_case_1_world_wrap ... ok
+test golden_parity_centrality_feedback::random8 ... ok
+test golden_parity_centrality_feedback::single ... ok
+test golden_parity_centrality_feedback::random9 ... ok
+test golden_parity_centrality_feedback::star ... ok
+test golden_parity_civ_tools::case0_drop_place_matches_civ_drop_place ... ok
+test golden_parity_civ_tools::case0_existing_way_discount_pulls_the_route_onto_it ... ok
+test golden_parity_civ_tools::case0_land_route_matches_civ_dijkstra_path ... ok
+test golden_parity_civ_tools::case0_join_and_commit_match_the_reference ... ok
+test golden_parity_civ_tools::case0_mixed_route_crosses_the_ocean ... ok
+test golden_parity_civ_tools::case0_settlement_gravity_bends_the_route ... ok
+test golden_parity_civ_tools::case0_snapping_matches_civ_find_snap_target ... ok
+test golden_parity_civ_tools::case0_territory_brush_matches_civ_paint_territory_at ... ok
+test golden_parity_civ_tools::case0_unreachable_land_route_is_a_stub_at_the_target_not_a_straight_line ... ok
+test golden_parity_civ_tools::case0_water_route_matches_civ_dijkstra_path ... ok
+test golden_parity_civ_tools::case1_join_and_commit_match_the_reference ... ok
+test golden_parity_civ_tools::case1_land_and_water_negative_controls ... ok
+test golden_parity_civ_tools::case1_mixed_route_matches_the_reference ... ok
+test golden_parity_civ_tools::case1_territory_brush_matches_civ_paint_territory_at ... ok
+test golden_parity_civ_tools::case1_wrapped_routes_carry_a_seam_break ... ok
+test golden_parity_civ_tools::the_two_cases_really_are_different_worlds ... ok
+test golden_parity_faction_aggregates::faction_aggregates_case_0_region_no_wrap ... ok
+test golden_parity_hierarchical_network::hierarchical_network_case_0_region_unreachable_place ... ok
+test golden_parity_faction_aggregates::faction_aggregates_case_1_world_wrap ... ok
+test golden_parity_labels::a_fixed_mode_label_is_the_same_size_at_every_zoom_and_a_zoom_mode_one_is_not ... ok
+test golden_parity_labels::armed_handles_beat_every_box_in_the_references_own_order ... ok
+test golden_parity_labels::case0_a_flat_label_takes_the_straight_branch ... ok
+test golden_parity_labels::case10_two_glyphs_at_the_minimum_size_and_a_full_bow ... ok
+test golden_parity_labels::case1_an_arc_just_below_the_threshold_is_still_straight ... ok
+test golden_parity_labels::case2_the_threshold_itself_takes_the_arc_branch ... ok
+test golden_parity_labels::case3_a_half_dome_matches_the_reference_glyph_for_glyph ... ok
+test golden_parity_labels::case4_a_negative_arc_at_a_smaller_size ... ok
+test golden_parity_labels::case5_and_6_arc_is_clamped_to_the_unit_range ... ok
+test golden_parity_labels::case7_a_single_glyph_hits_the_radius_floor ... ok
+test golden_parity_labels::case8_empty_text_on_a_real_arc_produces_no_glyphs_and_does_not_throw ... ok
+test golden_parity_labels::case9_a_long_name_at_a_shallow_arc ... ok
+test golden_parity_labels::confirming_keeps_the_edits_and_clears_the_selection ... ok
+test golden_parity_labels::hit_testing_matches_the_reference_including_its_misses_and_overlaps ... ok
+test golden_parity_labels::label_box_matches_the_reference_across_every_zoom_and_scale ... ok
+test golden_parity_labels::the_arc_handle_matches_the_reference ... ok
+test golden_parity_labels::the_edit_session_matches_the_references_snapshot_semantics ... ok
+test golden_parity_labels::the_halo_stroke_width_matches_the_reference_at_every_tested_size ... ok
+test golden_parity_labels::the_resize_handle_matches_the_reference ... ok
+test golden_parity_labels::the_rotate_handle_matches_the_reference ... ok
+test golden_parity_labels::the_stub_metrics_are_reproduced_exactly ... ok
+test golden_parity_metropolis_recovery::a_city_is_never_eligible_however_central ... ok
+test golden_parity_metropolis_recovery::a_custom_drop_threshold_is_honoured ... ok
+test golden_parity_metropolis_recovery::a_dominant_capital_of_a_large_polity_is_promoted ... ok
+test golden_parity_metropolis_recovery::a_faction_one_settlement_below_min_size_promotes_nothing ... ok
+test golden_parity_metropolis_recovery::a_metropolis_demotes_into_its_ruins ... ok
+test golden_parity_metropolis_recovery::a_non_positive_max_betweenness_promotes_nothing ... ok
+test golden_parity_metropolis_recovery::a_port_anchors_a_hamlet_the_prune_would_otherwise_take ... ok
+test golden_parity_metropolis_recovery::an_empty_roster_is_returned_empty_at_every_phase ... ok
+test golden_parity_metropolis_recovery::betweenness_normalisation_cancels_out ... ok
+test golden_parity_metropolis_recovery::every_opts_field_is_honoured_at_once ... ok
+test golden_parity_metropolis_recovery::exactly_one_draw_is_consumed_per_input_settlement ... ok
+test golden_parity_metropolis_recovery::per_faction_cap_keeps_the_more_central_of_two_capitals ... ok
+test golden_parity_metropolis_recovery::phase_mature_demotes_nothing_and_keeps_the_metropolis ... ok
+test golden_parity_metropolis_recovery::phase_regional_keeps_every_settlement_and_only_ruins_the_demoted ... ok
+test golden_parity_metropolis_recovery::phase_stable_is_a_no_op_that_draws_nothing ... ok
+test golden_parity_metropolis_recovery::phase_subsistence_on_the_same_roster_and_seed ... ok
+test golden_parity_metropolis_recovery::phase_survival_collapses_and_prunes_the_roster ... ok
+test golden_parity_metropolis_recovery::recovery_phase_indices_and_bands_match_the_reference_tables ... ok
+test golden_parity_metropolis_recovery::setting_ruins_and_fortified_is_idempotent ... ok
+test golden_parity_metropolis_recovery::the_betweenness_threshold_is_inclusive_at_exactly_0_85 ... ok
+test golden_parity_metropolis_recovery::the_drop_threshold_is_ignored_above_phase_two ... ok
+test golden_parity_metropolis_recovery::the_global_cap_truncates_a_fourth_eligible_faction ... ok
+test golden_parity_metropolis_recovery::the_population_floor_is_eight_and_applies_after_the_tier_decision ... ok
+test golden_parity_metropolis_recovery::the_tie_break_is_x_then_y_ascending ... ok
+test golden_parity_metropolis_recovery::tier_for_population_matches_the_full_six_tier_reference_table ... ok
+test golden_parity_metropolis_recovery::town_counts_as_urban_for_anchoring_but_village_does_not ... ok
+test golden_parity_metropolis_recovery::unanchored_hamlets_below_the_drop_threshold_are_abandoned ... ok
+test golden_parity_military::infer_age_matches_the_reference ... ok
+test golden_parity_military::the_ladder_is_actually_a_ladder ... ok
+test golden_parity_military::wall_spec_and_defensibility_match_the_reference ... ok
+test golden_parity_hierarchical_network::hierarchical_network_case_1_world_wrap_complete_graph ... ok
+test golden_parity_resource_potentials::resource_potentials_case_0_region ... ok
+test golden_parity_road_consolidation::extend_back_never_duplicates_a_multi_run_edge ... ok
+test golden_parity_road_consolidation::extend_back_reaches_a_settlement_whose_own_cells_a_busier_edge_already_claimed ... ok
+test golden_parity_resource_potentials::resource_potentials_case_1_world_wrap ... ok
+test golden_parity_road_consolidation::road_consolidation_case_0_short_segment_oversample ... ok
+test golden_parity_road_consolidation::road_consolidation_case_1_k5_corridor_sharing ... ok
+test gf6_karst_landmarks::the_view_dissolves_by_k_k_and_the_clock ... ok
+test golden_parity_roster::agrarian_regional_total_matches_the_reference ... ok
+test golden_parity_roster::agrarian_regional_total_skips_sub_sea_cells ... ok
+test golden_parity_roster::faction_color_matches_the_reference_at_every_hue_sector ... ok
+test golden_parity_road_network::road_network_case_0_region ... ok
+test golden_parity_road_network::road_network_case_1_world_wrap ... ok
+test golden_parity_settlement_naming::civ_name_rng_seed_input_matches_reference_literal ... ok
+test golden_parity_sea_routes::sea_routes_case_0_three_ports_augmentation ... ok
+test golden_parity_sea_routes::sea_routes_case_1_five_ports_mixed_geography ... ok
+test golden_parity_settlement_naming::settlement_naming_case_0_region ... ok
+test golden_parity_settlement_naming::settlement_naming_case_1_world_wrap ... ok
+test golden_parity_settlement_population::catchment_density_mean_is_zero_when_every_cell_in_range_is_sea ... ok
+test golden_parity_settlement_population::catchment_density_mean_matches_the_reference_with_a_sea_cell_excluded ... ok
+test golden_parity_settlement_population::catchment_density_mean_wrap_vs_no_wrap_matches_the_reference ... ok
+test golden_parity_settlement_population::catchment_pop_and_settlement_population_match_the_reference_across_all_kinds ... ok
+test golden_parity_settlement_population::current_agrarian_density_falls_back_to_norm_one_when_all_cells_are_sea ... ok
+test golden_parity_settlement_population::current_agrarian_density_matches_the_reference_on_a_mixed_land_sea_fixture ... ok
+test golden_parity_settlement_population::settlement_population_is_zero_for_a_nan_norm_b_over_an_all_sea_map ... ok
+test golden_parity_settlement_population::subsistence_mode_and_agrarian_density_match_the_reference ... ok
+test golden_parity_settlement_population::tier_for_population_matches_the_full_reference_table_including_metropolis ... ok
+test golden_parity_settlement_placement::settlement_placement_case_0_region ... ok
+test golden_parity_settlement_placement::settlement_placement_case_1_world_wrap ... ok
+test golden_parity_settlement_prereqs::settlement_prereqs_case_0_region ... ok
+test golden_parity_settlement_prereqs::settlement_prereqs_case_1_world_wrap ... ok
+test golden_parity_settlement_suitability::settlement_suitability_case_0_region ... ok
+test golden_parity_smelting_salt::fixtures_reach_every_branch ... ok
+test golden_parity_settlement_suitability::settlement_suitability_case_1_world_wrap ... ok
+test golden_parity_settlement_prereqs::settlement_prereqs_case_2_larger_corridors_check ... ok
+test golden_parity_smelting_salt::smelting_and_salt_case_2_synthetic_wide_catchments ... ok
+test golden_parity_timeline_collapse::collapse_step_abandonment_floor_boundary_matches_the_reference ... ok
+test golden_parity_timeline_collapse::collapse_step_character_changes_which_settlements_fail ... ok
+test golden_parity_timeline_collapse::gravity_migrate_fortified_bonus_changes_destination_weighting ... ok
+test golden_parity_timeline_collapse::gravity_migrate_reports_unplaced_diaspora_loss_when_headroom_is_exhausted ... ok
+test golden_parity_timeline_collapse::gravity_migrate_saturates_the_near_destination_and_reoffers_the_remainder ... ok
+test golden_parity_timeline_collapse::mortality_migration_rates_match_the_reference_across_characters_and_clamps ... ok
+test golden_parity_timeline_collapse::recovery_growth_step_promotes_into_exchange_tier_and_clears_ruins ... ok
+test golden_parity_timeline_collapse::recovery_growth_step_promotion_into_a_non_exchange_tier_keeps_ruins ... ok
+test golden_parity_timeline_collapse::settlement_stress_character_weighting_matches_the_reference ... ok
+test golden_parity_timeline_graph::chain_5_matches_the_reference ... ok
+test golden_parity_timeline_graph::path_graph_3_matches_the_reference_and_a_hand_derivation ... ok
+test golden_parity_timeline_graph::real_settlements_k2_splits_into_two_components_and_betweenness_never_crosses_them ... ok
+test golden_parity_timeline_graph::real_settlements_k4_matches_the_reference ... ok
+test golden_parity_timeline_graph::wrap_pair_is_adjacent_only_with_world_wrap_on ... ok
+test golden_parity_timeline_graph::wrap_ring_4_closes_into_a_cycle_only_with_world_wrap_on ... ok
+test golden_parity_timeline_orchestrator::simulate_timeline_clamps_zero_steps_to_one_and_matches_the_single_step_reference_number ... ok
+test golden_parity_timeline_orchestrator::simulate_timeline_collapse_mixed_three_steps_matches_the_reference ... ok
+test golden_parity_timeline_orchestrator::simulate_timeline_collapse_trade_two_steps_matches_the_reference ... ok
+test golden_parity_timeline_orchestrator::simulate_timeline_recovery_two_steps_matches_the_reference ... ok
+test golden_parity_urban_adapter::harbour_scale_matches_reference ... ok
+test golden_parity_urban_adapter::infer_age_matches_reference ... ok
+test golden_parity_urban_adapter::ore_bearing_matches_reference ... ok
+test golden_parity_urban_adapter::ray_box_exit_matches_reference ... ok
+test golden_parity_urban_adapter::resource_keys_match_the_captured_maps ... ok
+test golden_parity_urban_adapter::site_box_ladder_matches_reference ... ok
+test golden_parity_smelting_salt::smelting_and_salt_case_0_region_no_wrap ... ok
+test golden_parity_smelting_salt::smelting_and_salt_case_1_world_wrap ... ok
+test golden_parity_urban_adapter::the_fixture_is_not_degenerate ... ok
+test golden_parity_village_connect::dense_villages_attach_to_siblings ... ok
+test golden_parity_urban_adapter::site_profile_matches_reference ... ok
+test golden_parity_village_connect::fixture_is_not_empty_and_reaches_siblings ... ok
+test golden_parity_village_connect::no_real_settlement_means_no_tracks ... ok
+test golden_parity_village_connect::no_villages_means_no_tracks ... ok
+test golden_parity_village_connect::small_world_with_lake_and_unreachable_island ... ok
+test golden_parity_village_connect::wrapped_world_tracks_cross_the_seam ... ok
+test golden_parity_village_seeding::village_seeding_two_isolated_hotspots_no_roads ... ok
+test golden_parity_want_counts::quota_classifier_matches_the_reference_text ... ok
+test golden_parity_waterbodies::water_bodies_case_0_region ... ok
+test golden_parity_waterbodies::water_bodies_case_1_world_wrap ... ok
+test golden_parity_wildlife::build_ecoregions_matches_the_reference_on_a_real_world ... ok
+test golden_parity_wildlife::build_tri_matches_the_reference_wrapped_and_clamped ... ok
+test golden_parity_wildlife::current_wildlife_matches_the_reference_roster_for_roster ... ok
+test golden_parity_wildlife::every_richness_constant_is_load_bearing ... ok
+test golden_parity_wildlife::every_roster_matches_the_reference_entry_for_entry_and_in_order ... ok
+test golden_parity_wildlife::the_guild_tables_match_the_reference ... ok
+test golden_parity_wildlife::the_wrap_flag_reaches_the_segmentation ... ok
+test golden_parity_wildlife::wild_sig2_and_wild_fmt_pop_match_the_reference ... ok
+test improved_agrarian_levy_ablation::improved_agrarian_levy_candidates ... ignored, scratch measurement; pins nothing; run alone
+test industrial_army_driver_space::industrial_army_driver_space_candidates ... ignored, scratch measurement for the industrial standing-army row; pins nothing; run alone
+test industrial_below_band_ablation::industrial_below_band_candidates ... ignored, scratch measurement; pins nothing; run alone
+test golden_parity_village_connect::downsampled_routing_grid_batch_of_six ... ok
+test integrated_drainage::measure_integrated_drainage ... ignored, measurement: prints Â§6k's before/after table for four worlds; run in --release
+test integrated_drainage::time_routing_surface_at_shell_size ... ignored, measurement: routing-surface wall clock at the shell's 2048x1312; run in --release, alone
+test golden_parity_urban_adapter::site_kind_matches_reference ... ok
+test iterative_network::measure_duplicate_ways ... ignored, measurement, prints a table
+test iterative_network::measure_tier_shift ... ignored, measurement, prints a table
+test gf6_rock_landmarks::the_rock_view_refuses_by_gate_and_marks_knickpoints_only_with_the_processes_on ... ok
+test iterative_network::no_counts_is_the_default_placement ... ok
+test integrated_drainage::integrated_drainage_leaves_no_interior_pit_on_a_generated_world ... ok
+test iterative_network::one_pass_is_the_single_network_build ... ok
+test iterative_network::want_counts_seed_params_are_the_references ... ok
+test iterative_network::one_pass_keeps_the_counts_and_three_would_not ... ok
+test landmark_timing::derived_build_component_cost ... ignored, diagnostic timing harness
+test landmark_timing::geology_inputs_cost ... ignored, diagnostic timing harness
+test landmark_timing::landmark_generate_at_the_shipping_default ... ignored, diagnostic timing harness â€” the shell's real default world
+test landmark_timing::landmark_generate_on_a_rough_field ... ignored, diagnostic timing harness
+test landmark_timing::landmark_generate_scaling ... ignored, diagnostic timing harness, minutes long at the top size
+test landmark_timing::landmark_generate_settlement_scaling ... ignored, diagnostic timing harness
+test volcano_cx_bars::va6_late_kind_refusals ... ignored, generates six 2048x1311 worlds; run explicitly with --release
+test volcano_cx_bars::va6_rare_kind_census ... ignored, generates up to 160 1024x656 worlds; run explicitly with --release
+test volcano_cx_bars::volcano_cx_bars ... ignored, generates ten 2048x1311 worlds and runs the civ chain; run explicitly with --release
+test volcano_cx_bars::volcano_leftovers_census ... ignored, generates up to eighteen 2048x1311 worlds; run explicitly with --release
+test iterative_network::three_passes_run_two_feedback_rounds ... ok
+test iterative_network::way_pairs_are_the_consolidated_ways_pairs_in_order ... ok
+test iterative_network::fixed_counts_hold_on_real_worlds ... ok
+
+test result: ok. 235 passed; 0 failed; 25 ignored; 0 measured; 0 filtered out; finished in 5.08s
+

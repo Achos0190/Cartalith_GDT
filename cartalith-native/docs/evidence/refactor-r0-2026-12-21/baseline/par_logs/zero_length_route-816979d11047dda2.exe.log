@@ -1,0 +1,8 @@
+
+running 3 tests
+test the_predicate_accepts_only_routes_with_every_point_the_same ... ok
+test the_planner_answers_a_zero_length_route_with_zero_and_the_timeline_says_no_travel ... ok
+test coinciding_stops_route_to_a_zero_length_route ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,12 @@
+
+running 7 tests
+test a_hidden_way_is_not_credited_through_its_edge ... ok
+test a_per_stage_vessel_override_is_scored_for_that_vessel ... ok
+test an_auto_substituted_hull_is_scored_for_its_own_rig ... ok
+test a_manual_sea_condition_is_never_re_derived ... ok
+test the_router_rides_a_credited_edge_and_ignores_a_hidden_one ... ok
+test equal_priority_overlap_keeps_the_first_writer_in_both_consumers ... ok
+test the_router_prefers_the_faster_way_class ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

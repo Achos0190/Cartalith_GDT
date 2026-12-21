@@ -1,0 +1,62 @@
+
+running 57 tests
+test gf2_rock_stream_power::kappa_multiplier_is_kappa_to_the_contrast ... ok
+test gf2_rock_stream_power::account_regolith_strips_and_optionally_deposits ... ok
+test gf2_rock_stream_power::a_breached_cap_switches_to_the_substrate_mid_solve ... ok
+test gf2_rock_stream_power::one_iteration_uses_the_exposed_rocks_kappa ... ok
+test gf2_rock_stream_power::rebound_lifts_the_contact_by_its_own_increment ... ok
+test gf2_rock_stream_power::thick_regolith_reads_unconsolidated_and_the_kernel_leaves_it_alone ... ok
+test gf3_threshold_hillslope::a_breached_cap_sheds_at_the_substrates_angle ... ok
+test gf3_threshold_hillslope::critical_talus_is_the_angle_scaled_by_cell_size_and_peak ... ok
+test gf3_threshold_hillslope::a_cap_breached_mid_stage_sheds_at_the_substrates_angle_from_the_next_pass ... ok
+test gf3_threshold_hillslope::granite_holds_a_step_that_shale_sheds ... ok
+test gf3_threshold_hillslope::each_pass_removes_a_quarter_of_a_lone_steps_excess ... ok
+test gf3_threshold_hillslope::critical_talus_refuses_a_non_positive_peak - should panic ... ok
+test gf3_threshold_hillslope::the_column_is_never_written ... ok
+test gf3_threshold_hillslope::the_same_angle_behaves_the_same_at_80_and_800_km ... ok
+test gf3_threshold_hillslope::thick_regolith_sheds_at_the_angle_of_repose ... ok
+test gf3_threshold_hillslope::the_threshold_is_the_upper_cells_rock ... ok
+test gf3_threshold_hillslope::world_maps_wrap_in_x ... ok
+test golden_parity_droplet::droplet_kernel_case_0 ... ok
+test golden_parity_droplet::droplet_kernel_case_1 ... ok
+test golden_parity_passes::apply_tidal_sedimentation_case_0 ... ok
+test golden_parity_passes::apply_tidal_sedimentation_case_1 ... ok
+test golden_parity_passes::apply_tidal_sedimentation_case_2 ... ok
+test golden_parity_passes::centrifugal_shear_case_0 ... ok
+test golden_parity_passes::centrifugal_shear_case_1 ... ok
+test golden_parity_passes::coastal_process_case_1 ... ok
+test golden_parity_passes::coastal_process_case_2 ... ok
+test golden_parity_passes::coastal_process_case_0 ... ok
+test golden_parity_passes::coastal_process_case_3 ... ok
+test gf2_rock_stream_power::at_contrast_zero_the_rock_kernel_is_the_legacy_kernel ... ok
+test golden_parity_passes::glacial_kernel_case_1 ... ok
+test golden_parity_passes::glacial_kernel_case_0 ... ok
+test golden_parity_passes::hillslope_diffuse_case_0 ... ok
+test golden_parity_passes::hillslope_diffuse_case_1 ... ok
+test golden_parity_passes::hillslope_diffuse_case_2 ... ok
+test golden_parity_passes::glacial_kernel_case_2 ... ok
+test golden_parity_passes::route_sediment_case_0 ... ok
+test golden_parity_passes::glacial_kernel_case_3 ... ok
+test golden_parity_passes::glacial_kernel_case_4 ... ok
+test golden_parity_passes::route_sediment_case_1 ... ok
+test golden_parity_passes::route_sediment_case_2 ... ok
+test golden_parity_passes::route_sediment_case_3 ... ok
+test golden_parity_passes::velocity_erode_kernel_case_0 ... ok
+test golden_parity_passes::velocity_erode_kernel_case_1 ... ok
+test golden_parity_passes::velocity_erode_kernel_case_2 ... ok
+test golden_parity_rebound::isostatic_rebound_case_1_degenerate_noop ... ok
+test golden_parity_rebound::isostatic_rebound_case_0_region ... ok
+test golden_parity_streampower::stream_power_kernel_case_0 ... ok
+test golden_parity_streampower::stream_power_kernel_case_1 ... ok
+test golden_parity_thermal::erode_thermal_case_0 ... ok
+test golden_parity_thermal::erode_thermal_case_1 ... ok
+test golden_parity_passes::velocity_erode_kernel_case_4 ... ok
+test golden_parity_passes::velocity_erode_kernel_case_3 ... ok
+test stream_power_refresh::an_interval_at_or_beyond_the_iteration_count_is_the_frozen_kernel ... ok
+test stream_power_refresh::the_fixture_is_one_the_refresh_changes ... ok
+test stream_power_refresh::a_long_run_leaves_fewer_pits_when_the_routing_is_refreshed ... ok
+test stream_power_refresh::rock_refresh_every_k_equals_back_to_back_frozen_rock_calls ... ok
+test stream_power_refresh::refresh_every_k_equals_back_to_back_frozen_calls_of_k ... ok
+
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

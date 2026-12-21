@@ -1,0 +1,25 @@
+    Checking cartalith-jsmath v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-jsmath)
+    Checking cartalith-noise v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-noise)
+    Checking cartalith-rng v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-rng)
+    Checking cartalith-vault v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-vault)
+    Checking cartalith-trace v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-trace)
+    Checking cartalith-gpu v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-gpu)
+    Checking cartalith-spatial v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-spatial)
+    Checking cartalith-assets v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-assets)
+    Checking cartalith-urban v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-urban)
+    Checking cartalith-terrain v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-terrain)
+    Checking cartalith-io v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-io)
+    Checking cartalith-knowledge v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-knowledge)
+    Checking cartalith-llm v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-llm)
+    Checking cartalith-climate v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-climate)
+    Checking cartalith-hydrology v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-hydrology)
+    Checking cartalith-erosion v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-erosion)
+    Checking cartalith-engine v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-engine)
+error: could not compile `cartalith-erosion` (lib test) due to 1 previous error; 13 warnings emitted
+warning: build failed, waiting for other jobs to finish...
+    Checking cartalith-llm-loopback v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-llm-loopback)
+    Checking cartalith-civ v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-civ)
+error: could not compile `cartalith-llm` (lib test) due to 4 previous errors; 14 warnings emitted
+error: could not compile `cartalith-urban` (lib test) due to 1 previous error; 29 warnings emitted
+error: could not compile `cartalith-civ` (lib) due to 1 previous error; 59 warnings emitted
+error: could not compile `cartalith-civ` (lib test) due to 1 previous error; 110 warnings emitted

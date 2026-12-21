@@ -1,0 +1,10 @@
+
+running 5 tests
+test a_world_without_a_column_refuses ... ok
+test with_the_processes_off_the_bake_stands_and_nothing_erodes ... ok
+test a_rock_paint_commit_is_deterministic ... ok
+test b11_painting_the_rock_already_there_moves_nothing ... ok
+test b11_shale_into_granite_lowers_the_patch_locally ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.09s
+

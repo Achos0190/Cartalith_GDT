@@ -1,0 +1,10 @@
+
+running 5 tests
+test apply_world_structure_sea_level_case_0_archipelago ... ok
+test generate_continentality_field_case_1_world_supercontinent ... ok
+test apply_world_structure_sea_level_case_1_supercontinent ... ok
+test generate_continentality_field_case_0_region ... ok
+test generate_continentality_field_case_2_archipelago ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

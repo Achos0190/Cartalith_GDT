@@ -1,0 +1,62 @@
+
+running 57 tests
+test bake_real_world::a_real_world_bakes_persists_and_round_trips ... ignored, generates a real world and bakes 85 tiles; run explicitly
+test ef3_tile_erosion::measure_tile_erosion_cost ... ignored, timing harness -- run alone, see the doc comment
+test ef3_tile_erosion::the_ef0_region_lands_on_the_placements_own_fine_cells ... ok
+test ef3_tile_erosion::two_tiles_agree_with_the_one_tile_that_covers_them ... ok
+test golden_parity_bake::adjacent_tiles_seam_delta_is_exactly_zero ... ok
+test golden_parity_bake::atlas_encode_chunk_matches_the_reference ... ok
+test golden_parity_bake::build_atlas_manifest_matches_the_reference_byte_for_byte ... ok
+test golden_parity_bake::pyramid_tile_matches_the_reference ... ok
+test golden_parity_bake::pyramid_tiles_first_six_samples_match_the_reference ... ok
+test golden_parity_bake::the_fixture_is_bit_identical_to_the_harnesss ... ok
+test ef3_tile_erosion::the_coarse_inflow_boundary_condition_deepens_the_trunk ... ok
+test golden_parity_carve::generate_terrain_carve_case_0_region ... ok
+test golden_parity_carve::pre_rv1_capture_is_whole_and_not_empty ... ok
+test golden_parity_geojson::export_geojson_matches_the_reference_document_character_for_character ... ok
+test golden_parity_geojson::the_river_layer_matches_the_reference_document_character_for_character ... ok
+test golden_parity_carve::generate_terrain_carve_case_1_world_wrap ... ok
+test golden_parity_pipeline::generate_terrain_case_0_region ... ok
+test golden_parity_region_export::a_two_by_two_refine_matches_the_reference_entry_for_entry ... ok
+test golden_parity_pipeline::generate_terrain_case_1_world_wrap ... ok
+test golden_parity_region_export::the_gzip_path_matches_the_reference_name_for_name ... ok
+test golden_parity_sculpt_water::a_hidden_river_leaves_the_water_hooks_inert ... ok
+test golden_parity_sculpt_water::a_preexisting_lock_is_reclamped_matching_the_reference ... ok
+test golden_parity_sculpt_water::dense_river_then_lake_matches_the_reference ... ok
+test golden_parity_sculpt_water::every_case_produces_a_distinct_field ... ok
+test golden_parity_sculpt_water::lake_only_matches_the_reference ... ok
+test golden_parity_region_export::extract_region_as_world_matches_the_reference_plan ... ok
+test golden_parity_sculpt_water::mountains_then_river_matches_the_reference ... ok
+test golden_parity_sculpt_water::mountains_then_dense_river_matches_the_reference ... ok
+test golden_parity_sculpt_water::river_only_matches_the_reference ... ok
+test golden_parity_sculpt_water::river_then_lake_matches_the_reference ... ok
+test golden_parity_sculpt_water::river_with_a_dense_stroke_matches_the_reference ... ok
+test golden_parity_sculpt_water::two_rivers_in_one_pass_match_the_reference ... ok
+test ef3_tile_erosion::tile_erosion_incises_along_a_fixed_drainage_network_only_with_deposition_off ... ok
+test non_square_pipeline::extremely_wide_shorter_than_its_own_blur_radii ... ok
+test ef3_tile_erosion::the_whole_composition_is_deterministic ... ok
+test non_square_pipeline::non_power_of_two_five_to_three ... ok
+test non_square_pipeline::one_to_two_tall ... ok
+test non_square_pipeline::the_reference_apps_own_region_aspect ... ok
+test non_square_pipeline::the_reference_apps_own_world_aspect ... ok
+test peak_f29::earth_fit_anchors_are_literal_and_the_switch_selects_it ... ok
+test peak_f29::law_anchors_are_literal_and_monotone ... ok
+test peak_f29::measure_f29 ... ignored
+test peak_f29::parity_baseline_is_off_and_resolve_is_a_noop_when_off ... ok
+test peak_f29::resolve_writes_the_derived_peak_when_on_and_pins_a_literal_world ... ok
+test peak_f29::sweep_cold_share ... ignored
+test peak_f29::derived_peak_is_deterministic_and_grid_independent_and_responds_to_velocity ... ok
+test non_square_pipeline::two_to_one_wide ... ok
+test vector_features_real_world::a_real_coastline_closes_its_rings_and_keeps_land_on_the_left ... ok
+test vector_features_real_world::fault_line_kinds_are_the_tagged_boundary_types ... ok
+test non_square_pipeline::world_structure_archipelago_two_to_one ... ok
+test vector_features_real_world::fault_lines_stay_on_the_boundary_mask ... ok
+test vector_features_real_world::all_three_tracers_are_deterministic_on_a_real_world ... ok
+test vector_features_real_world::ridgelines_ascend_strictly_on_real_terrain ... ok
+test vector_features_real_world::ridgelines_run_through_ridge_like_cells_and_never_valley_like_ones ... ok
+test volcano_record::the_table_reproduces_volcanic_field_exactly ... ok
+test volcano_record::the_respread_ages_give_arc_and_rift_volcanoes_every_state ... ok
+test volcano_record::recording_the_table_moves_no_generated_byte ... ok
+
+test result: ok. 53 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 7.40s
+

@@ -1,0 +1,7 @@
+
+running 2 tests
+test a_whole_drag_commits_the_same_way_as_leg_by_leg_whole_map_routing ... ok
+test windowed_early_stopping_legs_equal_the_whole_map_search ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.94s
+

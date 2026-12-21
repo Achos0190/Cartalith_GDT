@@ -1,0 +1,9 @@
+
+running 4 tests
+test the_old_hardcoded_knobs_are_gone ... ok
+test the_archetype_derivation_is_the_references ... ok
+test a_world_without_world_structure_is_untouched ... ok
+test a_world_structure_world_uses_the_derived_knobs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+

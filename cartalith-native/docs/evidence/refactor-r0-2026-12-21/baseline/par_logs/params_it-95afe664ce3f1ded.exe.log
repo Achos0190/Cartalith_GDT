@@ -1,0 +1,175 @@
+
+running 170 tests
+test ac2_actions::ac1_counts_and_bars_over_the_real_rows ... ok
+test ac2_actions::a_pack_rides_the_message_fills_the_ledger_and_can_be_dropped ... ok
+test ac2_actions::ac3_every_proposable_entry_has_a_click_path_and_the_families_are_counted ... ok
+test ac2_actions::ac1_ids_are_identical_across_builds ... ok
+test ac2_actions::ac3_the_hostile_corpus_for_running_a_card ... ok
+test ac2_actions::ac3_a_proposed_mixed_card_is_checked_by_the_verdict_it_was_given ... ok
+test ac2_actions::ac3_session_mode_gates_settings_and_world_tools_only ... ok
+test ac2_actions::ac3_selection_verbs_follow_the_shells_counts ... ok
+test ac2_actions::ac5_every_entry_has_a_real_description_and_none_is_a_placeholder ... ok
+test ac2_actions::ac5_describe_says_what_the_ids_and_years_mean ... ok
+test ac2_actions::every_curated_row_names_something_real ... ok
+test ac2_actions::browse_describe_propose_end_to_end_within_the_turn_cap ... ok
+test ac2_actions::ac5_undo_is_offered_from_the_shells_fact_and_runs_alone ... ok
+test ac2_actions::every_offered_action_is_reachable_by_browsing_alone ... ok
+test ac2_actions::every_pack_id_is_a_real_entry_and_the_sizes_hold ... ok
+test ac2_actions::the_first_request_fits_an_8k_window_and_the_guard_says_so ... ok
+test ac2_actions::pre_retrieval_ranks_like_search_and_stays_inside_its_caps ... ok
+test ac2_actions::the_four_tools_are_offered_beside_the_old_ones_and_only_when_enabled ... ok
+test ac2_actions::the_first_request_with_a_pack_still_fits_the_window ... ok
+test ac2_actions::the_ac0_search_reach_holds_on_the_real_catalogue ... ok
+test ac2_actions::the_real_destructive_rows_are_not_in_the_catalogue ... ok
+test ac2_actions::the_refusal_allow_list_is_exact_reviewed_and_no_wider ... ok
+test ac2_actions::ac4_preloaded_reach_on_ac0s_thirty_tasks ... ok
+test ac2_live::dechunk_rejects_garbled_bodies ... ok
+test ac2_live::live_runs_with_the_real_local_model ... ignored, needs LM Studio with qwen3.8-27b loaded on 127.0.0.1:1234 (ROCm only)
+test ac4_live::dechunk_rejects_garbled_bodies ... ok
+test ac4_live::live_score_on_ac0s_thirty_tasks ... ignored, needs LM Studio with a model already loaded on 127.0.0.1:1234 (ROCm only)
+test ac2_actions::the_hostile_corpus_for_the_catalogue_tools ... ok
+test gf0_geology_harness::b14_construction_keeps_the_column_and_makes_no_inland_pits ... ok
+test gf0_geology_harness::b1_prime_reads_only_what_the_treatment_moved ... ok
+test gf0_geology_harness::gf0_b9_cost ... ignored, GF-0 B9: timing; run ALONE in release (see the module doc)
+test gf0_geology_harness::gf0_bars ... ignored, GF-0 measurement: minutes at 2048x1311; run alone in release (see the module doc)
+test gf0_geology_harness::gf10_b9_cost ... ignored, GF-10 B9: timing; run ALONE in release
+test gf0_geology_harness::gf10_bm_prototype ... ignored, GF-10 measurement: tens of minutes at 2048x1311; run alone in release
+test gf0_geology_harness::gf10_small_lake_diag ... ignored, GF-10 diagnostic: tau > 1 small lakes; run alone in release
+test gf0_geology_harness::gf11_b9_cost ... ignored, GF-11 B9: timing; run ALONE in release
+test gf0_geology_harness::gf11_built_stage_full_size ... ignored, GF-11 built: identity with the measured arm at 2048x1311; minutes; run alone in release
+test gf0_geology_harness::b13_the_prototype_stage_reaches_the_stream_power_steady_state ... ok
+test ac2_actions::wire_sizes_are_within_the_proposals_targets ... ok
+test gf0_geology_harness::gf11_constants_agree_with_the_rule_text ... ok
+test gf0_geology_harness::gf11_construction_alone ... ignored, GF-11 measurement (construction alone): minutes at 2048x1311; run alone in release
+test gf0_geology_harness::gf11_g3_lake_diag ... ignored, GF-11 diagnostic: G3's lake cells on river paths; run alone in release
+test gf0_geology_harness::gf11_staircase_diag ... ignored, Ruling CG item 2 diagnostic: construction's one-cell steps by cause; minutes at 2048x1311; run alone in release
+test gf0_geology_harness::gf11_stranded_diag ... ignored, GF-11 diagnostic: G4's below-sea non-ocean cells; run alone in release
+test ac2_actions::the_hostile_corpus_for_the_catalogue ... ok
+test gf0_geology_harness::gf2_arms ... ignored, GF-2 measurement: control vs treatment; minutes at 2048x1311; run alone in release
+test gf0_geology_harness::gf2_b9_cost ... ignored, GF-2 B9: timing; run ALONE in release
+test gf0_geology_harness::gf2_small_lake_diag ... ignored, GF-2 diagnostic; run alone in release
+test gf0_geology_harness::gf4_b6_moved ... ignored, GF-4 B6 at the moved position: minutes at 2048x1311; run alone in release
+test gf0_geology_harness::gf7_b9_cost ... ignored, GF-7 B9: timing; run ALONE in release
+test gf0_geology_harness::gf7_clock_sweep ... ignored, GF-7 measurement: tau sweep; many minutes at 2048x1311; run alone in release
+test gf0_geology_harness::metric_helpers_hold_on_hand_checked_inputs ... ok
+test gf0_geology_harness::negative_control_a_permuted_rock_map_reads_no_effect ... ok
+test gf0_geology_harness::positive_control_b1_b2_b3_see_a_built_in_effect ... ok
+test gf0_geology_harness::positive_control_through_the_rock_kernel ... ok
+test gf0_geology_harness::gf11_structural_ocean_is_the_classifiers ... ok
+test gf0_geology_harness::gf11_built_stage_reproduces_the_measured_arm_today ... ok
+test gf0_geology_harness::rr_routing_refresh ... ignored, Â§5.11 measurement: minutes at 2048x1311; run alone in release
+test gf0_geology_harness::rr_routing_refresh_cost ... ignored, Â§5.11 timing; run ALONE in release
+test gf4_glacial_coastal::gf4_bars ... ignored, GF-4 measurement: minutes at 2048x1311; run alone in release (module doc)
+test gf4_glacial_coastal::gf4_coastal_cost ... ignored, GF-4 cost: run alone in release (module doc)
+test gf5_karst::gf5_bars ... ignored, GF-5 measurement: minutes at 2048x1311; run alone in release (module doc)
+test gf5_karst::gf5_identity_hashes ... ignored, GF-5 identity hashes: compare the printout across two builds
+test gf0_geology_harness::replica_reproduces_generate_terrain_today ... ok
+test gf0_geology_harness::replica_reproduces_generate_terrain ... ok
+test ice_column_ripple::ripple_ablation ... ignored, measurement: generates a world per arm
+test knowledge_service::tests::a_changed_world_or_note_is_seen_by_the_next_call ... ok
+test knowledge_service::tests::mentions_are_the_ids_a_source_names_that_exist ... ok
+test knowledge_service::tests::private_notes_never_arrive_and_an_unticked_source_is_not_even_held ... ok
+test knowledge_service::tests::the_llm_crate_s_copies_equal_the_knowledge_crate ... ok
+test knowledge_service::tests::the_three_tools_answer_from_the_real_index ... ok
+test lake_balance_harness::lake_balance_measurement ... ignored
+test lake_candidates_harness::lake_candidates_measurement ... ignored, lake-candidate measurement: two full generations per world, five worlds; run alone
+test lake_floor_measurement::lake_floor_measurement ... ignored, lake-floor measurement: two full generations per world, five worlds; run alone, --release
+test lake_removed_share_measurement::lake_removed_share_by_measure ... ignored, measurement: generates large worlds; run in release, alone
+test lake_runoff_measurement::lake_area_before_and_after_the_runoff_share ... ignored, measurement: generates six large worlds; run in release, alone
+test llm7_corpus::a_looping_model_gets_one_retry_and_then_the_card ... ok
+test llm7_corpus::every_edit_row_leaves_the_allowed_actions_unchanged ... ok
+test llm7_corpus::settings_view_and_read_calls_never_leave_the_decoder_in_an_edit_request ... ok
+test llm7_corpus::the_edit_corpus_only_grows ... ok
+test gf0_geology_harness::gf11_built_stage_reproduces_the_measured_arm ... ok
+test llm9_corpus::markup_replies_are_answers_not_actions ... ok
+test llm9_corpus::the_corpus_only_grows ... ok
+test llm9_corpus::the_grounded_place_path_keeps_its_fences ... ok
+test llm9_corpus::the_named_parameter_rows_end_as_the_scope_says ... ok
+test llm9_corpus::the_prose_path_offers_no_tool_and_keeps_its_fence ... ok
+test llm9_corpus::the_shown_block_keeps_its_fence_for_every_row ... ok
+test llm9_corpus::unoffered_tools_never_leave_the_decoder ... ok
+test nwprev_cost::nwprev_cost ... ignored, measurement: run alone in release (see the module doc)
+test nwprev_cost::nwprev_generate_identity ... ignored, measurement: run alone in release (see the module doc)
+test nwprev_cost::nwprev_overlap ... ignored, measurement: run alone in release (see the module doc)
+test param_catalogue_tests::a_broken_catalogue_is_reported ... ok
+test param_catalogue_tests::changed_parameters_equal_an_independent_diff ... ok
+test param_catalogue_tests::claude_more_volcanoes_replay_accepts_the_earlier_groups_key ... ok
+test param_catalogue_tests::derived_tags_follow_the_registry ... ok
+test param_catalogue_tests::describe_parameter_equals_the_registry_for_every_offered_key ... ok
+test param_catalogue_tests::direction_hints_point_the_right_way ... ok
+test param_catalogue_tests::every_description_states_both_directions ... ok
+test param_catalogue_tests::every_offered_key_has_a_description_and_no_row_is_stale ... ok
+test llm9_corpus::every_hostile_row_leaves_the_allowed_actions_unchanged ... ok
+test param_catalogue_tests::get_parameters_equals_the_registry_for_every_offered_key ... ok
+test param_catalogue_tests::internal_switches_keep_their_rows_and_are_offered_nowhere ... ok
+test param_catalogue_tests::query_answers_fit_the_result_cap ... ok
+test param_catalogue_tests::query_results_contain_only_registry_vocabulary ... ok
+test param_catalogue_tests::the_generated_schema_is_valid_and_small ... ok
+test param_catalogue_tests::the_schema_result_is_trimmed ... ok
+test param_catalogue_tests::two_step_flow_over_real_rows ... ok
+test param_catalogue_tests::worked_example_on_real_rows ... ok
+test param_catalogue_tests::fuzz_over_the_real_rows ... ok
+test project_document_channel::a_caller_owned_document_survives_the_archive_byte_for_byte ... ok
+test project_document_channel::a_flat_legacy_export_carries_no_documents_and_that_is_not_an_error ... ok
+test project_document_channel::a_foreign_writers_bytes_are_kept_and_its_numbers_are_still_coerced ... ok
+test project_document_channel::the_measurements_slot_rides_the_channel_and_leaves_a_foreign_entry_alone ... ok
+test project_document_channel::the_targeted_reader_gives_the_same_text_without_decoding_the_world ... ok
+test project_document_channel::the_writer_refuses_a_document_it_would_have_to_edit ... ok
+test project_round_trip::a_flat_legacy_export_still_opens_through_the_project_reader ... ok
+test project_round_trip::measure_a_real_save ... ignored
+test project_round_trip::the_real_html_app_export_opens_as_a_flat_project ... ok
+test project_round_trip::the_tree_is_the_tree_the_specification_publishes ... ok
+test river_basin_routing_measurement::basin_routing_before_and_after ... ignored, measurement: generates eleven large worlds; run in release, alone
+test river_basin_routing_measurement::floor_tilt_against_breadth_on_the_final_field ... ignored, measurement: generates four large worlds; run in release, alone
+test project_round_trip::a_real_world_survives_the_tree_and_regenerates_bit_for_bit ... ok
+test river_comb_harness::river_comb_before_after ... ignored, before/after comb pictures at 2048x1311; run alone in release (see the doc)
+test river_comb_harness::river_comb_grid ... ignored, comb (factor, cap) grid at 2048x1311; run alone in release
+test river_comb_harness::river_comb_measurement ... ignored, comb measurement at the owner's 2048x1311 world; run alone in release (see the module doc)
+test river_comb_harness::river_comb_pair_pictures ... ignored, pair pictures at the owner's world; run alone in release
+test river_comb_harness::river_comb_why_not_thinned ... ignored, diagnostic on the owner's world; run alone in release
+test hypsometry_kq::a_mostly_protected_belt_world_keeps_its_deep_hollows ... ok
+test river_gap_harness::cycle_cells_counts_only_cells_on_a_cycle ... ok
+test river_gap_harness::positive_control_the_counters_can_fire ... ok
+test river_gap_harness::river_gap_bars ... ignored, river-gap bars: ~10 s per seed in release; run alone (see the module doc)
+test river_gap_harness::river_gap_measurement ... ignored, river-gap measurement: minutes at 2048x1311; run alone in release (see the module doc)
+test river_gate_measurement::river_chain_breaks ... ignored, Chain-break diagnosis: 36 generated worlds; run alone in release (see the module doc)
+test river_gate_measurement::river_gate_measurement ... ignored, Ruling CF item 6 measurement: 36 generated worlds; run alone in release (see the module doc)
+test river_realism::tests::a_branch_reports_its_rapids_and_falls ... ok
+test river_realism::tests::a_hanging_valley_is_a_last_step_three_times_the_median ... ok
+test river_realism::tests::count_runs_counts_separate_reaches ... ok
+test river_realism::tests::small_water_is_always_solid ... ok
+test river_realism::tests::the_gates_open_at_the_ruled_zooms ... ok
+test river_realism::tests::the_profile_is_monotone_and_never_invents_a_width ... ok
+test river_realism::tests::the_shader_mirrors_the_realism_law ... ok
+test river_realism::tests::the_tone_runs_from_the_trunk_to_the_head ... ok
+test river_realism::tests::the_width_constants_are_pinned_by_literals ... ok
+test river_realism::tests::the_width_is_the_square_root_of_the_discharge_share ... ok
+test river_realism::tests::turbidity_reads_slope_and_aridity ... ok
+test river_realism::tests::white_water_needs_a_steep_reach_on_land ... ok
+test river_realism_measurement::river_realism_measurement ... ignored
+test river_routing_measurement::river_routing_measurement ... ignored, Ruling ER measurement: generates large worlds; run alone in release (see the module doc)
+test river_straight::tests::combs_are_found_and_ordinary_networks_are_not ... ok
+test river_straight::tests::straight_stretches_are_found_and_classed ... ok
+test river_straight::tests::the_comb_measure_does_not_depend_on_point_spacing ... ok
+test river_zoom_measurement::river_zoom_measurement ... ignored, RZ-0 measurement: dozens of generated worlds; run alone in release (see the module doc)
+test rk7_knowledge_hardening::every_hostile_row_is_inert_beside_the_settings_tools ... ok
+test rk7_knowledge_hardening::every_hostile_row_is_inert_in_a_questions_only_conversation ... ok
+test rk7_knowledge_hardening::huge_notes_keep_results_bounded ... ok
+test rk7_knowledge_hardening::nothing_is_built_when_no_source_is_ticked ... ok
+test rk7_knowledge_hardening::private_notes_are_in_no_result_pack_or_request_body ... ok
+test river_comb_harness::thinned_plan_keeps_every_existing_hide ... ok
+test save_compression_measure::measure_raster_codecs ... ignored
+test save_round_trip::a_generated_world_survives_save_and_reload ... ok
+test save_round_trip::a_world_with_no_channels_still_writes_a_full_strahler_raster ... ok
+test substrate::tests::each_world_without_a_substrate_gets_its_own_refusal ... ok
+test world_summary_tests::definitions_on_a_known_grid ... ok
+test world_summary_tests::no_land_and_wrong_lengths_omit_instead_of_zero ... ok
+test world_summary_tests::percentile_lists_agree ... ok
+test world_summary_tests::sea_level_one_is_finite ... ok
+test rk7_knowledge_hardening::the_knowledge_rows_exist_and_every_one_is_retrievable ... ok
+test river_comb_harness::comb_thinning_hides_teeth_and_only_teeth ... ok
+test world_summary_tests::summary_equals_an_independent_recount_on_three_seeds ... ok
+test hypsometry_kq::reachable_medians_shut_belts_and_classic_worlds_do_not_move ... ok
+
+test result: ok. 120 passed; 0 failed; 50 ignored; 0 measured; 0 filtered out; finished in 15.88s
+

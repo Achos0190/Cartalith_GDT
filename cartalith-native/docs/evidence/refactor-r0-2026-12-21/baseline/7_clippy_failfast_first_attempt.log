@@ -1,0 +1,2243 @@
+    Checking cfg-if v1.0.4
+    Checking memchr v2.8.3
+    Checking itoa v1.0.18
+    Checking bitflags v2.13.1
+    Checking simd-adler32 v0.3.10
+    Checking adler2 v2.0.1
+    Checking cartalith-jsmath v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-jsmath)
+    Checking serde_core v1.0.229
+    Checking libm v0.2.16
+    Checking zmij v1.0.23
+    Checking zlib-rs v0.6.7
+    Checking typenum v1.20.1
+    Checking log v0.4.33
+    Checking foldhash v0.2.0
+    Checking equivalent v1.0.2
+    Checking bytemuck v1.25.2
+    Checking crc32fast v1.5.0
+    Checking color_quant v1.1.0
+    Checking cartalith-noise v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-noise)
+    Checking weezl v0.1.12
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking pxfm v0.1.30
+    Checking byteorder-lite v0.1.0
+    Checking windows-link v0.2.1
+    Checking crossbeam-utils v0.8.22
+    Checking hashbrown v0.17.1
+    Checking cartalith-rng v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-rng)
+    Checking cmov v0.5.4
+    Checking zeroize v1.9.0
+    Checking const-oid v0.10.2
+    Checking either v1.17.0
+    Checking gif v0.14.2
+    Checking once_cell v1.21.4
+    Checking cpufeatures v0.3.0
+    Checking thiserror v2.0.20
+    Checking windows-strings v0.5.1
+    Checking windows-result v0.4.1
+    Checking ctutils v0.4.2
+    Checking zstd-sys v2.0.16+zstd.1.5.7
+    Checking cpubits v0.1.1
+    Checking getrandom v0.4.3
+    Checking zerocopy v0.8.56
+    Checking time-core v0.1.9
+    Checking crossbeam-epoch v0.9.20
+    Checking scopeguard v1.2.0
+    Checking zstd-safe v7.2.4
+    Checking libbz2-rs-sys v0.2.5
+    Checking windows-core v0.62.2
+    Checking bumpalo v3.20.3
+    Checking powerfmt v0.2.0
+    Checking num-conv v0.2.2
+    Checking deranged v0.5.8
+    Checking indexmap v2.14.0
+    Checking rustc-hash v1.1.0
+    Checking zstd v0.13.3
+    Checking crossbeam-deque v0.8.7
+    Checking libloading v0.8.9
+    Checking num-traits v0.2.19
+    Checking windows-threading v0.2.1
+    Checking zopfli v0.8.3
+    Checking constant_time_eq v0.4.2
+    Checking flate2 v1.1.9
+    Checking hybrid-array v0.4.14
+    Checking bit-vec v0.9.1
+    Checking rayon-core v1.13.0
+    Checking deflate64 v0.1.12
+    Checking unicode-width v0.2.2
+    Checking typed-path v0.12.3
+    Checking bzip2 v0.6.1
+    Checking ppmd-rust v1.4.0
+    Checking bit-set v0.10.0
+    Checking windows-future v0.3.2
+    Checking windows-numerics v0.3.1
+    Checking windows-collections v0.3.2
+    Checking png v0.18.1
+    Checking codespan-reporting v0.13.1
+    Checking naga-types v30.0.0
+    Checking spirv v0.4.0+sdk-1.4.341.0
+    Checking rayon v1.12.0
+    Checking static_assertions v1.1.0
+    Checking raw-window-handle v0.6.2
+    Checking arrayvec v0.7.8
+    Checking smallvec v1.15.2
+    Checking allocator-api2 v0.2.21
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking block-padding v0.4.2
+    Checking unicode-ident v1.0.24
+    Checking parking_lot_core v0.9.12
+    Checking wgpu-types v30.0.0
+    Checking windows v0.62.2
+    Checking serde v1.0.229
+    Checking serde_json v1.0.151
+    Checking inout v0.2.2
+    Checking time v0.3.55
+    Checking libc v0.2.189
+    Checking hashbrown v0.16.1
+    Checking ash v0.38.0+1.3.281
+    Checking lock_api v0.4.14
+    Checking tracing-core v0.1.36
+    Checking presser v0.3.1
+    Checking khronos-egl v6.0.0
+    Checking parking_lot v0.12.5
+    Checking glutin_wgl_sys v0.6.1
+    Checking digest v0.11.3
+    Checking cartalith-spatial v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-spatial)
+    Checking cipher v0.5.2
+    Checking ordered-float v5.3.0
+    Checking range-alloc v0.1.5
+    Checking sha2 v0.11.0
+    Checking hmac v0.13.0
+    Checking moxcms v0.8.1
+    Checking sha1 v0.11.0
+    Checking glow v0.17.0
+    Checking aes v0.9.2
+    Checking profiling v1.0.18
+    Checking renderdoc-sys v1.1.0
+    Checking pin-project-lite v0.2.17
+    Checking pbkdf2 v0.13.0
+    Checking pollster v1.0.1
+    Checking cartalith-urban v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-urban)
+    Checking lazy_static v1.5.1
+    Checking thread_local v1.1.10
+    Checking tracing v0.1.44
+    Checking tracing-log v0.2.0
+    Checking godot-ffi v0.5.6
+    Checking sharded-slab v0.1.7
+    Checking glam v0.32.1
+    Checking alloc-no-stdlib v2.0.4
+    Checking tinyvec v1.13.3
+    Checking godot-cell v0.5.6
+    Checking lzma-rust2 v0.16.5
+    Checking alloc-stdlib v0.2.4
+    Checking unicode-properties v0.1.5
+    Checking unicode-bidi v0.3.18
+    Checking quick-error v2.0.1
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-spatial\src\colour_paint\fill.rs:213:5
+    |
+213 | /     if let Some(c) = params.cap_cells {
+214 | |         if !c.is_finite() || c <= 0.0 || c > MAX_CAP_CELLS {
+215 | |             return Err(FillError::BadCap);
+216 | |         }
+217 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+213 ~     if let Some(c) = params.cap_cells
+214 ~         && (!c.is_finite() || c <= 0.0 || c > MAX_CAP_CELLS) {
+215 |             return Err(FillError::BadCap);
+216 ~         }
+    |
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-spatial\src\paint.rs:565:27
+    |
+565 |         for pair in pairs.chunks_exact(2) {
+    |                           ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<2>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+    = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+    Checking unicode-normalization v0.1.26
+    Checking tracing-subscriber v0.3.23
+    Checking ryu v1.0.23
+    Checking simdutf8 v0.1.5
+warning: `cartalith-spatial` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p cartalith-spatial -- ` to apply 2 suggestions)
+    Checking cartalith-terrain v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-terrain)
+    Checking core_detect v1.0.0
+    Checking pdf-writer v0.15.0
+    Checking brotli-decompressor v5.0.3
+    Checking encoding_rs v0.8.44
+    Checking stringprep v0.1.5
+    Checking cbc v0.2.1
+    Checking ecb v0.2.1
+    Checking cartalith-trace v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-trace)
+    Checking zip v8.6.0
+    Checking md-5 v0.11.0
+    Checking windows-sys v0.61.2
+    Checking nom v8.0.0
+warning: using `write!()` with a format string that ends in a single newline
+   --> crates\cartalith-trace\src\lib.rs:277:17
+    |
+277 |           let _ = write!(o, ",\"name\":\"{}\",\"id\":{},\"parent\":{},\"elapsed_us\":{},\"f\":{{{}}}}}\n",
+    |  _________________^
+278 | |             span.name(), id.into_u64(), span.parent().map_or(0, |p| p.id().into_u64()), d.start.elapsed().as_micros(), d.fields);
+    | |________________________________________________________________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#write_with_newline
+    = note: `#[warn(clippy::write_with_newline)]` on by default
+help: use `writeln!` instead
+    |
+277 -         let _ = write!(o, ",\"name\":\"{}\",\"id\":{},\"parent\":{},\"elapsed_us\":{},\"f\":{{{}}}}}\n",
+277 +         let _ = writeln!(o, ",\"name\":\"{}\",\"id\":{},\"parent\":{},\"elapsed_us\":{},\"f\":{{{}}}}}",
+    |
+
+warning: using `write!()` with a format string that ends in a single newline
+   --> crates\cartalith-trace\src\lib.rs:297:17
+    |
+297 |         let _ = write!(o, ",\"f\":{{{}}},\"dropped\":{}}}\n", f.json, f.dropped);
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#write_with_newline
+help: use `writeln!` instead
+    |
+297 -         let _ = write!(o, ",\"f\":{{{}}},\"dropped\":{}}}\n", f.json, f.dropped);
+297 +         let _ = writeln!(o, ",\"f\":{{{}}},\"dropped\":{}}}", f.json, f.dropped);
+    |
+
+    Checking rangemap v1.9.0
+warning: `cartalith-trace` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p cartalith-trace -- ` to apply 2 suggestions)
+    Checking weezl v0.2.1
+    Checking half v2.7.1
+    Checking jpeg-encoder v0.7.1
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+    Checking jpeg-decoder v0.3.2
+    Checking naga v30.0.0
+    Checking tiff v0.11.3
+    Checking cartalith-io v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-io)
+warning: `cartalith-trace` (lib test) generated 2 warnings (2 duplicates)
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\field.rs:382:12
+    |
+382 |         if !(wsum > 0.0) {
+    |            ^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+    = note: `#[warn(clippy::neg_cmp_op_on_partial_ord)]` on by default
+
+warning: this function has too many arguments (8/7)
+   --> crates\cartalith-urban\src\field.rs:400:1
+    |
+400 | pub fn sources_for(ty: TownType, pop: f64, site: &Site, g: &Graph, market: Vec2, spine: Option<(f64, f64)>, bearings: &[f64], max_rf: f64) -> Option<Vec<Source>> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `#[warn(clippy::too_many_arguments)]` on by default
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\generate.rs:411:8
+    |
+411 |     if !(land_share < WATER_WIDEN_BELOW) {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:375:9
+    |
+375 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-urban\src\growth.rs:1216:32
+     |
+1216 |     if site.river.len() < 2 || !(share > 0.0) {
+     |                                ^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-urban\src\hinterland.rs:737:5
+    |
+737 | /     if let Some(pl) = plaza {
+738 | |         if pl.kind == PlazaKind::Market {
+739 | |             details.push(Detail::point(did, "cross", pl.center.x + 8.0, pl.center.y - 6.0, PROV_CROSS));
+740 | |             did += 1;
+741 | |         }
+742 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+737 ~     if let Some(pl) = plaza
+738 ~         && pl.kind == PlazaKind::Market {
+739 |             details.push(Detail::point(did, "cross", pl.center.x + 8.0, pl.center.y - 6.0, PROV_CROSS));
+740 |             did += 1;
+741 ~         }
+    |
+
+warning: doc list item without indentation
+  --> crates\cartalith-urban\src\riverbank.rs:23:5
+   |
+23 | //!    channel.
+   |     ^^^
+   |
+   = help: if this is supposed to be its own paragraph, add a blank line
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+   = note: `#[warn(clippy::doc_lazy_continuation)]` on by default
+help: indent this line
+   |
+23 | //!      channel.
+   |        ++
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-urban\src\riverbank.rs:475:17
+    |
+475 | /                 if let Some(q) = best.filter(|_| bd > 1.0) {
+476 | |                     if dry_on_side_w(site, p, q, side, BANK_W) && !crosses_wall(p, q, wall) {
+477 | |                         g.add_street(p.x, p.y, q.x, q.y, "street", EMBANKMENT_W, 0, TIE_PROV);
+478 | |                         out.ties += 1;
+479 | |                     }
+480 | |                 }
+    | |_________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+475 ~                 if let Some(q) = best.filter(|_| bd > 1.0)
+476 ~                     && dry_on_side_w(site, p, q, side, BANK_W) && !crosses_wall(p, q, wall) {
+477 |                         g.add_street(p.x, p.y, q.x, q.y, "street", EMBANKMENT_W, 0, TIE_PROV);
+478 |                         out.ties += 1;
+479 ~                     }
+    |
+
+warning: this `let...else` may be rewritten with the `?` operator
+    --> crates\cartalith-urban\src\riverbank.rs:1390:5
+     |
+1390 |     let Some((jp, _)) = join else { return None };
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace it with: `let (jp, _) = join?;`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#question_mark
+     = note: `#[warn(clippy::question_mark)]` on by default
+
+warning: this function has too many arguments (9/7)
+   --> crates\cartalith-urban\src\setback.rs:148:1
+    |
+148 | pub fn sea_quay(seed: u32, site: &crate::sit...f64)]) -> Option<crate::water::HarbourWorks> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\setback.rs:279:52
+    |
+279 |         if self.bits.len() != self.mw * self.mh || !(self.cell_m > 0.0) || p.x < 0.0 || p.y < 0.0 {
+    |                                                    ^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\setback.rs:354:46
+    |
+354 |         if b & (SEA | COAST_REASONS) != 0 || !(f64::from(sc.sea_m[k]) <= COAST_CAP_M) {
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\stretch.rs:205:12
+    |
+205 |         if !(cum[cum.len() - 1] > 0.0) {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\stretch.rs:264:59
+    |
+264 |     if river.len() < 2 || pop_target < STRETCH_MIN_POP || !(max_rf > STRETCH_ACROSS_M) {
+    |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\stretch.rs:269:8
+    |
+269 |     if !(total > 0.0) {
+    |        ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\stretch.rs:312:8
+    |
+312 |     if !(mean > max_rf * STRETCH_MIN_GAIN) {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\stretch.rs:583:12
+    |
+583 |         if !(mean > max_rf * STRETCH_MIN_GAIN) {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-urban\src\village.rs:386:8
+    |
+386 |     if !(d - half > LANDING_LANE_MIN_M) {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the loop variable `i` is used to index `p`
+   --> crates\cartalith-urban\src\wallhug.rs:915:18
+    |
+915 |         for i in (a + 1)..b {
+    |                  ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+    = note: `#[warn(clippy::needless_range_loop)]` on by default
+help: consider using an iterator and enumerate()
+    |
+915 -         for i in (a + 1)..b {
+915 +         for (i, <item>) in p.iter().enumerate().take(b).skip((a + 1)) {
+    |
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-urban\src\wallhug.rs:1089:26
+     |
+1089 |     if ring.len() < 3 || !(c > 0.0) {
+     |                          ^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-urban\src\wallhug.rs:1800:35
+     |
+1800 |     if raster.len() != mw * mh || !(cell > 0.0) {
+     |                                   ^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\cartalith-urban\src\wallhug.rs:2661:20
+     |
+2661 |     let mut cands: Vec<(bool, Vec<(Vec2, &Vec<Vec2>)>)> = vec![(spans_water, lot_polys.clone())];
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+     = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+  --> crates\cartalith-spatial\tests\spatial_it\golden_parity_pyramid.rs:83:16
+   |
+83 |     let cases: &[(i32, f64, f64, f64, f64, u32, u32, u32, u32, u32, u32, i64)] = &[
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+   = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: `cartalith-spatial` (test "spatial_it") generated 1 warning
+    Checking image v0.25.10
+warning: `cartalith-urban` (lib) generated 22 warnings (run `cargo clippy --fix --lib -p cartalith-urban -- ` to apply 3 suggestions)
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-rng\tests\rng_it\crate_layering.rs:112:9
+    |
+112 | /         if in_deps && line.starts_with("cartalith-") {
+113 | |             if let Some(name) = line.split(['=', '.', ' ']).next() {
+114 | |                 deps.insert(name.to_string());
+115 | |             }
+116 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+112 ~         if in_deps && line.starts_with("cartalith-")
+113 ~             && let Some(name) = line.split(['=', '.', ' ']).next() {
+114 |                 deps.insert(name.to_string());
+115 ~             }
+    |
+
+warning: `cartalith-rng` (test "rng_it") generated 1 warning (run `cargo clippy --fix --test "rng_it" -p cartalith-rng -- ` to apply 1 suggestion)
+warning: this function has too many arguments (9/7)
+   --> crates\cartalith-terrain\src\amplify.rs:886:1
+    |
+886 | / pub fn add_zoom_detail(
+887 | |     data: &mut [f32],
+888 | |     w: usize,
+889 | |     h: usize,
+...   |
+895 | |     opts: &AmplifyOpts,
+896 | | ) {
+    | |_^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `#[warn(clippy::too_many_arguments)]` on by default
+
+warning: the loop variable `i` is used to index `field`
+   --> crates\cartalith-terrain\src\analysis.rs:455:14
+    |
+455 |     for i in 0..field.len() {
+    |              ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+    = note: `#[warn(clippy::needless_range_loop)]` on by default
+help: consider using an iterator and enumerate()
+    |
+455 -     for i in 0..field.len() {
+455 +     for (i, <item>) in field.iter().enumerate() {
+    |
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\analysis.rs:580:12
+    |
+580 |         || !(p.cell_m > 0.0)
+    |            ^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+    = note: `#[warn(clippy::neg_cmp_op_on_partial_ord)]` on by default
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\cartalith-terrain\src\belt\structure.rs:1043:6
+     |
+1043 | ) -> Vec<(&'a Candidate, Vec<(f64, f64, f64)>)> {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+     = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-terrain\src\belt\structure\flank.rs:178:9
+    |
+178 | /         if let Some(r) = r {
+179 | |             if inp.zone[i] == crate::belt::zone::FOREARC {
+180 | |                 // G-R6: NaN (no subduction margin on the map) reads as no sediment, as the prototype's `nan_to_num`.
+181 | |                 let rr = if r[i].is_nan() { 0.0 } else { r[i] };
+...   |
+186 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+178 ~         if let Some(r) = r
+179 ~             && inp.zone[i] == crate::belt::zone::FOREARC {
+180 |                 // G-R6: NaN (no subduction margin on the map) reads as no sediment, as the prototype's `nan_to_num`.
+...
+184 |                 prism[i] = base && outer;
+185 ~             }
+    |
+
+warning: manual implementation of `.is_multiple_of()`
+   --> crates\cartalith-terrain\src\belt\dissect.rs:752:95
+    |
+752 | ... j / gw + 1 == gh || (!inp.world && (j % gw == 0 || j % gw + 1 == gw))) && w[j] > 0.0 && h[j] >= inp.sea;
+    |                                         ^^^^^^^^^^^ help: replace with: `j.is_multiple_of(gw)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+    = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\cartalith-terrain\src\belt.rs:1223:19
+     |
+1223 |         let rows: Vec<(usize, Vec<(usize, f32, u8, f32, f32, [f32; 2])>)> = (0..bh)
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+
+warning: this function has too many arguments (8/7)
+    --> crates\cartalith-terrain\src\belt.rs:1809:1
+     |
+1809 | pub fn join_envelope(raw0: &[f32], under: &[f32], ground: &[f32], env_m: &[f32], zone: &[u8], arc: &Arcs, sea_share: f64, peak_m: f64) -> Vec<f32> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> crates\cartalith-terrain\src\volcano_attr.rs:446:46
+    |
+446 |     pub fn top2_at(&self, x: f64, y: f64) -> Option<((VolcanoHit<'_>, f64), Option<(VolcanoHit<'_>, f64)>)> {
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\volcano_attr.rs:491:12
+    |
+491 |         if !(d <= e.r) {
+    |            ^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\edifice_furrows.rs:238:8
+    |
+238 |     if !(strength > 0.0) {
+    |        ^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: this function has too many arguments (8/7)
+  --> crates\cartalith-terrain\src\landform.rs:46:1
+   |
+46 | / pub fn build_landform_field(
+47 | |     fld: &[f32],
+48 | |     temp: Option<&[f32]>,
+49 | |     rain: Option<&[f32]>,
+...  |
+54 | |     flow_hi: f64,
+55 | | ) -> Vec<u8> {
+   | |____________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\region_edit.rs:274:34
+    |
+274 |     if field.len() != gw * gh || !(peak_m > 0.0) || !(sea < 1.0) || mask.count == 0 {
+    |                                  ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\region_edit.rs:274:53
+    |
+274 |     if field.len() != gw * gh || !(peak_m > 0.0) || !(sea < 1.0) || mask.count == 0 {
+    |                                                     ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\region_edit.rs:345:62
+    |
+345 |     if bins == 0 || field.len() < gw * (mask.y0 + mask.h) || !(sea < 1.0) {
+    |                                                              ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\region_edit.rs:379:8
+    |
+379 |     if !(sea < 1.0) {
+    |        ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\region_edit.rs:616:8
+    |
+616 |     if !(peak_m > 0.0) || !(sea < 1.0) || !peak_m.is_finite() || !sea.is_finite() {
+    |        ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-terrain\src\region_edit.rs:616:27
+    |
+616 |     if !(peak_m > 0.0) || !(sea < 1.0) || !peak_m.is_finite() || !sea.is_finite() {
+    |                           ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> crates\cartalith-terrain\src\region_edit.rs:980:73
+    |
+980 | pub fn run_rows(mask: &RegionMask, max_rows: usize, max_runs: usize) -> (usize, Vec<(usize, Vec<(usize, usize)>)>, bool) {
+    |                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\sculpt.rs:1714:12
+     |
+1714 |         if !(self.globals.intensity > 0.0) {
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: doc list item without indentation
+    --> crates\cartalith-terrain\src\lib.rs:1797:5
+     |
+1797 | /// Every other kind carries no roughness (`EdificeShape::rough` 0), so its
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+     = note: `#[warn(clippy::doc_lazy_continuation)]` on by default
+help: indent this line
+     |
+1797 | ///   Every other kind carries no roughness (`EdificeShape::rough` 0), so its
+     |     ++
+
+warning: doc list item without indentation
+    --> crates\cartalith-terrain\src\lib.rs:1798:5
+     |
+1798 | /// value is never read; it answers the stratocone's.
+     |     ^
+     |
+     = help: if this is supposed to be its own paragraph, add a blank line
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+help: indent this line
+     |
+1798 | ///   value is never read; it answers the stratocone's.
+     |     ++
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:3820:29
+     |
+3820 |     if crater_count <= 0 || !(area_km2 > 0.0) || !(d_min_km > 0.0) || !(surface_age_myr > 0.0) {
+     |                             ^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:3820:50
+     |
+3820 |     if crater_count <= 0 || !(area_km2 > 0.0) || !(d_min_km > 0.0) || !(surface_age_myr > 0.0) {
+     |                                                  ^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:3820:71
+     |
+3820 |     if crater_count <= 0 || !(area_km2 > 0.0) || !(d_min_km > 0.0) || !(surface_age_myr > 0.0) {
+     |                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:3919:8
+     |
+3919 |     if !(d_min > 0.0) || !(d_max > d_min) || !(b > 0.0) {
+     |        ^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:3919:26
+     |
+3919 |     if !(d_min > 0.0) || !(d_max > d_min) || !(b > 0.0) {
+     |                          ^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:3919:46
+     |
+3919 |     if !(d_min > 0.0) || !(d_max > d_min) || !(b > 0.0) {
+     |                                              ^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:4011:8
+     |
+4011 |     if !(diam_km > 0.0) || !(surface_age_myr > 0.0) || !(diffuse_d > 0.0) {
+     |        ^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:4011:28
+     |
+4011 |     if !(diam_km > 0.0) || !(surface_age_myr > 0.0) || !(diffuse_d > 0.0) {
+     |                            ^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-terrain\src\lib.rs:4011:56
+     |
+4011 |     if !(diam_km > 0.0) || !(surface_age_myr > 0.0) || !(diffuse_d > 0.0) {
+     |                                                        ^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-io\src\project.rs:230:22
+    |
+230 |                     .chunks_exact(4)
+    |                      ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+    = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-io\src\project.rs:236:22
+    |
+236 |                     .chunks_exact(4)
+    |                      ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: manual implementation of `.is_multiple_of()`
+    --> crates\cartalith-io\src\project.rs:1602:31
+     |
+1602 |     let delta = |i: usize| if i % gw == 0 { word(i) } else { word(i).wrapping_sub(word(i - 1)) };
+     |                               ^^^^^^^^^^^ help: replace with: `i.is_multiple_of(gw)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+     = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: manual `RangeInclusive::contains` implementation
+    --> crates\cartalith-io\src\project.rs:1778:12
+     |
+1778 |         if v >= 1.0 && v <= 1.0e6 && v.fract() == 0.0 { Ok(v as usize) } else { Err(LoadError::OutOfRange { field: key, value: v }) }
+     |            ^^^^^^^^^^^^^^^^^^^^^^ help: use: `(1.0..=1.0e6).contains(&v)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_range_contains
+     = note: `#[warn(clippy::manual_range_contains)]` on by default
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\cartalith-io\src\project.rs:2019:25
+     |
+2019 |         let mut chosen: Option<(String, Result<Vec<u8>, std::io::Error>, bool, bool)> = None;
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+     = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: constant division of `0.0` with `0.0` will always result in NaN
+    --> crates\cartalith-jsmath\src\lib.rs:1146:17
+     |
+1146 |         assert!(((0.0f64 - 0.0) / (0.0 - 0.0)).is_nan(), "what the unguarded copy computed there");
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: consider using `f64::NAN` if you would like a constant representing NaN
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#zero_divided_by_zero
+     = note: `#[warn(clippy::zero_divided_by_zero)]` on by default
+
+warning: `cartalith-terrain` (lib) generated 32 warnings (run `cargo clippy --fix --lib -p cartalith-terrain -- ` to apply 3 suggestions)
+    Checking cartalith-hydrology v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-hydrology)
+    Checking cartalith-climate v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-climate)
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-io\src\lib.rs:249:11
+    |
+249 |     bytes.chunks_exact(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect()
+    |           ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+    Checking cartalith-erosion v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-erosion)
+warning: `cartalith-jsmath` (lib test) generated 1 warning
+warning: `cartalith-io` (lib) generated 6 warnings (run `cargo clippy --fix --lib -p cartalith-io -- ` to apply 5 suggestions)
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-climate\src\tides.rs:102:49
+    |
+102 |     let land: Vec<u8> = (0..n).map(|i| u8::from(!((eff[i] as f64) < sea))).collect();
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+    = note: `#[warn(clippy::neg_cmp_op_on_partial_ord)]` on by default
+
+warning: `cartalith-climate` (lib) generated 1 warning
+warning: this function has too many arguments (8/7)
+   --> crates\cartalith-hydrology\src\tile.rs:571:1
+    |
+571 | / pub fn tile_rivers(
+572 | |     place: &TilePlacement,
+573 | |     refined: &[f32],
+574 | |     coarse_field: &[f32],
+...   |
+579 | |     integrated: bool,
+580 | | ) -> TileRivers {
+    | |_______________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `#[warn(clippy::too_many_arguments)]` on by default
+
+warning: this `if` statement can be collapsed
+    --> crates\cartalith-hydrology\src\lib.rs:2001:9
+     |
+2001 | /         if comb.is_some() {
+2002 | |             if let Some(j) = comb_host(i, &own, &drawn_kept) {
+2003 | |                 plan.parallel_of[i] = Some(j);
+2004 | |                 continue;
+2005 | |             }
+2006 | |         }
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+     = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+     |
+2001 ~         if comb.is_some()
+2002 ~             && let Some(j) = comb_host(i, &own, &drawn_kept) {
+2003 |                 plan.parallel_of[i] = Some(j);
+2004 |                 continue;
+2005 ~             }
+     |
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-hydrology\src\lib.rs:2851:72
+     |
+2851 |     if i >= n || fld.len() < n || flow.len() < n || order.len() < n || !(lmax > 0.0) || !(thresh > 0.0) {
+     |                                                                        ^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+     = note: `#[warn(clippy::neg_cmp_op_on_partial_ord)]` on by default
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-hydrology\src\lib.rs:2851:89
+     |
+2851 |     if i >= n || fld.len() < n || flow.len() < n || order.len() < n || !(lmax > 0.0) || !(thresh > 0.0) {
+     |                                                                                         ^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-hydrology\src\lib.rs:2855:8
+     |
+2855 |     if !(f > 0.0) {
+     |        ^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-hydrology\src\lib.rs:3133:8
+     |
+3133 |     if !(lmax > 0.0) || !(thresh > 0.0) {
+     |        ^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+    --> crates\cartalith-hydrology\src\lib.rs:3133:25
+     |
+3133 |     if !(lmax > 0.0) || !(thresh > 0.0) {
+     |                         ^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: `cartalith-hydrology` (lib) generated 7 warnings (run `cargo clippy --fix --lib -p cartalith-hydrology -- ` to apply 1 suggestion)
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-erosion\src\passes.rs:156:8
+    |
+156 |     if !(map_width_km > 0.0) || gw == 0 || !(d > 0.0) {
+    |        ^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+    = note: `#[warn(clippy::neg_cmp_op_on_partial_ord)]` on by default
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-erosion\src\passes.rs:156:44
+    |
+156 |     if !(map_width_km > 0.0) || gw == 0 || !(d > 0.0) {
+    |                                            ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-erosion\src\passes.rs:160:8
+    |
+160 |     if !(cell_km > 0.0) {
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: doc list item without indentation
+   --> crates\cartalith-erosion\src\passes.rs:358:5
+    |
+358 | /// The two `if x > hi {..} else if x < lo {..}` clamps in step 5 are the
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+    = note: `#[warn(clippy::doc_lazy_continuation)]` on by default
+help: indent this line
+    |
+358 | ///   The two `if x > hi {..} else if x < lo {..}` clamps in step 5 are the
+    |     ++
+
+warning: doc list item without indentation
+   --> crates\cartalith-erosion\src\passes.rs:359:5
+    |
+359 | /// reference's own statement shape, kept literally; see `store_clamped01`.
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+help: indent this line
+    |
+359 | ///   reference's own statement shape, kept literally; see `store_clamped01`.
+    |     ++
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-erosion\src\construction.rs:297:9
+    |
+297 | /         if !is_ocean.iter().any(|&t| t) {
+298 | |             if let Some(c) = largest() {
+299 | |                 is_ocean[c] = true;
+300 | |             }
+301 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+297 ~         if !is_ocean.iter().any(|&t| t)
+298 ~             && let Some(c) = largest() {
+299 |                 is_ocean[c] = true;
+300 ~             }
+    |
+
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+   --> crates\cartalith-erosion\src\construction.rs:503:12
+    |
+503 |         if !(g > 0.0) {
+    |            ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+
+warning: this function has too many arguments (8/7)
+   --> crates\cartalith-erosion\src\carve_width.rs:98:1
+    |
+ 98 | / pub fn scale_half_widths(
+ 99 | |     polys: &[Vec<(f64, f64)>],
+100 | |     half_ws: &mut [f64],
+101 | |     column: &GeologyColumn,
+...   |
+106 | |     r_expose: f32,
+107 | | ) -> usize {
+    | |__________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+    = note: `#[warn(clippy::too_many_arguments)]` on by default
+
+warning: this `if` statement can be collapsed
+    --> crates\cartalith-erosion\src\lib.rs:1078:9
+     |
+1078 | /         if let Some(every) = refresh_every {
+1079 | |             if it > 0 && it as usize % every.get() == 0 {
+1080 | |                 StreamPowerRouting { order, rcv, rdist, area, cc } =
+1081 | |                     stream_power_routing(fld, resist, rain, w, h, p, area_seed, kc.is_some());
+...    |
+1085 | |         }
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1078 ~         if let Some(every) = refresh_every
+1079 ~             && it > 0 && it as usize % every.get() == 0 {
+1080 |                 StreamPowerRouting { order, rcv, rdist, area, cc } =
+ ...
+1083 |                 groups = groups_for(&order, &rcv);
+1084 ~             }
+     |
+
+warning: manual implementation of `.is_multiple_of()`
+    --> crates\cartalith-erosion\src\lib.rs:1079:26
+     |
+1079 |             if it > 0 && it as usize % every.get() == 0 {
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace with: `(it as usize).is_multiple_of(every.get())`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+     = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: redundant redefinition of a binding `fp`
+    --> crates\cartalith-erosion\src\lib.rs:1470:9
+     |
+1470 |         let fp = fp;
+     |         ^^^^^^^^^^^^
+     |
+help: `fp` is initially defined here
+    --> crates\cartalith-erosion\src\lib.rs:1468:9
+     |
+1468 |     let fp = SharedMut(fld.as_mut_ptr());
+     |         ^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#redundant_locals
+     = note: `#[warn(clippy::redundant_locals)]` on by default
+
+warning: redundant redefinition of a binding `ap`
+    --> crates\cartalith-erosion\src\lib.rs:1496:9
+     |
+1496 |         let ap = ap;
+     |         ^^^^^^^^^^^^
+     |
+help: `ap` is initially defined here
+    --> crates\cartalith-erosion\src\lib.rs:1494:9
+     |
+1494 |     let ap = SharedMut(acc.as_mut_ptr());
+     |         ^^
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#redundant_locals
+
+warning: `cartalith-erosion` (lib) generated 12 warnings (run `cargo clippy --fix --lib -p cartalith-erosion -- ` to apply 3 suggestions)
+    Checking lopdf v0.48.0
+warning: using `chunks_exact` with a constant chunk size
+  --> crates\cartalith-hydrology\tests\hydrology_it\fill_precision_guard.rs:84:38
+   |
+84 |     let from_bytes: Vec<f32> = bytes.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
+   |                                      ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+   = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+warning: the loop variable `i` is used to index `flow`
+   --> crates\cartalith-hydrology\tests\hydrology_it\tile_hydrology.rs:436:18
+    |
+436 |         for i in 0..fw * fh {
+    |                  ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+    = note: `#[warn(clippy::needless_range_loop)]` on by default
+help: consider using an iterator and enumerate()
+    |
+436 -         for i in 0..fw * fh {
+436 +         for (i, <item>) in flow.iter().enumerate().take(fw * fh) {
+    |
+
+warning: `cartalith-hydrology` (test "hydrology_it") generated 2 warnings (run `cargo clippy --fix --test "hydrology_it" -p cartalith-hydrology -- ` to apply 1 suggestion)
+    Checking cartalith-assets v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-assets)
+    Checking cartalith-vault v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-vault)
+warning: manual implementation of `.is_multiple_of()`
+    --> crates\cartalith-io\src\project.rs:4461:49
+     |
+4461 |         let delta = |bits: &[u32], i: usize| if i % 7 == 0 { bits[i] } else { bits[i].wrapping_sub(bits[i - 1]) };
+     |                                                 ^^^^^^^^^^ help: replace with: `i.is_multiple_of(7)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+
+error: approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found
+    --> crates\cartalith-erosion\src\passes.rs:1794:26
+     |
+1794 |             assert!((r - 0.707_106_8).abs() < 2e-3, "granite/legacy lowering ratio {r}, expected 0.7071");
+     |                          ^^^^^^^^^^^
+     |
+     = help: consider using the constant directly
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#approx_constant
+     = note: `#[deny(clippy::approx_constant)]` on by default
+
+warning: float has excessive precision
+   --> crates\cartalith-terrain\tests\terrain_it\golden_parity_zoom_detail.rs:247:72
+    |
+247 |     assert_eq!(data.iter().copied().fold(f32::NEG_INFINITY, f32::max), 2.825_417_041_778_564_5);
+    |                                                                        ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#excessive_precision
+    = note: `#[warn(clippy::excessive_precision)]` on by default
+help: consider changing the type or truncating it to
+    |
+247 -     assert_eq!(data.iter().copied().fold(f32::NEG_INFINITY, f32::max), 2.825_417_041_778_564_5);
+247 +     assert_eq!(data.iter().copied().fold(f32::NEG_INFINITY, f32::max), 2.825_417);
+    |
+
+warning: float has excessive precision
+   --> crates\cartalith-terrain\tests\terrain_it\golden_parity_zoom_detail.rs:255:25
+    |
+255 |     assert_eq!(deepest, 0.709_500_014_781_951_9);
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#excessive_precision
+help: consider changing the type or truncating it to
+    |
+255 -     assert_eq!(deepest, 0.709_500_014_781_951_9);
+255 +     assert_eq!(deepest, 0.709_5);
+    |
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\cartalith-erosion\src\lib.rs:2228:30
+     |
+2228 |     fn fixture(seed: u32) -> (Vec<f32>, Vec<f32>, Vec<f32>, Vec<f32>, Vec<bool>, usize, usize) {
+     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+     = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> crates\cartalith-spatial\src\paint.rs:850:20
+    |
+850 |         let cases: [(EdgeShape, fn(f64) -> f64); 4] = [
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+    = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: `cartalith-io` (lib test) generated 7 warnings (6 duplicates) (run `cargo clippy --fix --lib -p cartalith-io --tests -- ` to apply 1 suggestion)
+warning: `cartalith-erosion` (lib test) generated 13 warnings (12 duplicates)
+error: could not compile `cartalith-erosion` (lib test) due to 1 previous error; 13 warnings emitted
+warning: build failed, waiting for other jobs to finish...
+warning: `cartalith-terrain` (test "terrain_it") generated 2 warnings (run `cargo clippy --fix --test "terrain_it" -p cartalith-terrain -- ` to apply 2 suggestions)
+warning: the loop variable `i` is used to index `field`
+   --> crates\cartalith-erosion\tests\erosion_it\stream_power_refresh.rs:221:14
+    |
+221 |     for i in 0..W * H {
+    |              ^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+    = note: `#[warn(clippy::needless_range_loop)]` on by default
+help: consider using an iterator and enumerate()
+    |
+221 -     for i in 0..W * H {
+221 +     for (i, <item>) in field.iter().enumerate().take(W * H) {
+    |
+
+warning: `cartalith-climate` (lib test) generated 1 warning (1 duplicate)
+warning: `cartalith-erosion` (test "erosion_it") generated 1 warning
+warning: `cartalith-spatial` (lib test) generated 3 warnings (2 duplicates)
+warning: item has both inner and outer attributes
+    --> crates\cartalith-assets\src\lineart.rs:1154:1
+     |
+1154 | / /// Unit tests on small synthetic pages (see the module's own `//!` line): the distance transform against a brute force, the cle...
+1155 | | #[cfg(test)]
+1156 | | mod tests {
+1157 | |     //! Unit tests on small shapes built here. The four research samples and
+1158 | |     //! the pencil scan, with their numeric bars, are `tests/assets_it/lineart_ap10.rs`.
+     | |________________________________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#mixed_attributes_style
+     = note: `#[warn(clippy::mixed_attributes_style)]` on by default
+
+warning: manual implementation of `.is_multiple_of()`
+    --> crates\cartalith-hydrology\src\lib.rs:5166:32
+     |
+5166 |             while r[i] >= 0 && i % w != 0 && i % w != w - 1 {
+     |                                ^^^^^^^^^^ help: replace with: `!i.is_multiple_of(w)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+     = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: `cartalith-hydrology` (lib test) generated 8 warnings (7 duplicates) (run `cargo clippy --fix --lib -p cartalith-hydrology --tests -- ` to apply 1 suggestion)
+warning: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+  --> crates\cartalith-assets\src\coast.rs:58:5
+   |
+58 |     !(h as f64 > sea)
+   |     ^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#neg_cmp_op_on_partial_ord
+   = note: `#[warn(clippy::neg_cmp_op_on_partial_ord)]` on by default
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> crates\cartalith-assets\src\folder_import.rs:419:45
+    |
+419 | fn parse_dungeondraft_tags(bytes: &[u8]) -> Result<(Vec<(String, HashSet<String>)>, bool), String> {
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+    = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> crates\cartalith-assets\src\folder_import.rs:533:39
+    |
+533 |     let (sprite_areas, ground_areas): (Vec<(&str, &str)>, Vec<(&str, &str)>) = match layout {
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\lineart.rs:418:25
+    |
+418 |     for (px, a) in rgba.chunks_exact_mut(4).zip(alpha.iter()) {
+    |                         ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0.iter_mut()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+    = note: `#[warn(clippy::chunks_exact_to_as_chunks)]` on by default
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\lineart.rs:516:10
+    |
+516 |         .chunks_exact(4)
+    |          ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: the loop variable `i` is used to index `entries`
+   --> crates\cartalith-assets\src\near_dupes.rs:309:14
+    |
+309 |     for i in 0..n {
+    |              ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+    = note: `#[warn(clippy::needless_range_loop)]` on by default
+help: consider using an iterator and enumerate()
+    |
+309 -     for i in 0..n {
+309 +     for (i, <item>) in entries.iter().enumerate().take(n) {
+    |
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\pack_report.rs:268:45
+    |
+268 |             if !family.opaque() && img.rgba.chunks_exact(4).all(|p| p[3] == 255) {
+    |                                             ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:468:51
+    |
+468 |     if filter == BakeFilter::Straight || img.rgba.chunks_exact(4).all(|p| p[3] == 255) {
+    |                                                   ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:485:53
+    |
+485 |         for (p, s) in src.pixels_mut().zip(img.rgba.chunks_exact(4)) {
+    |                                                     ^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks::<4>()` instead
+   --> crates\cartalith-assets\src\raster.rs:485:53
+    |
+485 |         for (p, s) in src.pixels_mut().zip(img.rgba.chunks_exact(4)) {
+    |                                                     ^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:558:20
+    |
+558 |     for px in rgba.chunks_exact(4) {
+    |                    ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\refine.rs:132:23
+    |
+132 |     for p in out.rgba.chunks_exact_mut(4) {
+    |                       ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\refine.rs:151:23
+    |
+151 |     for p in img.rgba.chunks_exact(4) {
+    |                       ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\refine.rs:269:28
+    |
+269 |     for (i, p) in out.rgba.chunks_exact_mut(4).enumerate() {
+    |                            ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0.iter_mut()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\refine.rs:415:14
+    |
+415 |     img.rgba.chunks_exact(4).any(|p| p[3] > BLANK_ALPHA_THRESHOLD)
+    |              ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\slicer.rs:331:24
+    |
+331 |     for px in img.rgba.chunks_exact_mut(4) {
+    |                        ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\slicer.rs:349:15
+    |
+349 |     !img.rgba.chunks_exact(4).any(|px| px[3] > BLANK_ALPHA_THRESHOLD)
+    |               ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-assets` (lib) generated 16 warnings (run `cargo clippy --fix --lib -p cartalith-assets -- ` to apply 11 suggestions)
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\backlinks.rs:259:13
+    |
+259 | /             if let Some(prev) = self.notes.get(rel) {
+260 | |                 if prev.modified == meta.modified && prev.len == meta.len {
+261 | |                     continue;
+262 | |                 }
+263 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+259 ~             if let Some(prev) = self.notes.get(rel)
+260 ~                 && prev.modified == meta.modified && prev.len == meta.len {
+261 |                     continue;
+262 ~                 }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\chronos.rs:618:9
+    |
+618 | /         if !line_done {
+619 | |             if let Some(f) = Fence::open(l) {
+...   |
+629 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+618 ~         if !line_done
+619 ~             && let Some(f) = Fence::open(l) {
+620 |                 // A block inside a quote is read but never written to: the
+...
+627 |                 open = Some((f, usable));
+628 ~             }
+    |
+
+warning: manual checked division
+   --> crates\cartalith-vault\src\gif.rs:129:21
+    |
+129 |         let ms = if d == 0 { 0 } else { n / d };
+    |                     ^^^^^^              ----- division performed here
+    |                     |
+    |                     check performed here
+    |
+    = help: consider using `checked_div`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_checked_ops
+    = note: `#[warn(clippy::manual_checked_ops)]` on by default
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\noteedit.rs:343:9
+    |
+343 | /         if text[..i].chars().next_back().is_none_or(|c| !is_word_char(c)) {
+344 | |             if let Some(end) = match_ci(text, i, &needle) {
+345 | |                 let whole = text[end..].chars().next().is_none_or(|c| !is_word_char(c));
+346 | |                 if whole && !overlaps(&blocked, &(i..end)) {
+...   |
+352 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+343 ~         if text[..i].chars().next_back().is_none_or(|c| !is_word_char(c))
+344 ~             && let Some(end) = match_ci(text, i, &needle) {
+345 |                 let whole = text[end..].chars().next().is_none_or(|c| !is_word_char(c));
+...
+350 |                 }
+351 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+    --> crates\cartalith-vault\src\notelinks.rs:1006:9
+     |
+1006 | /         if let Some((from, to)) = &self.dir {
+1007 | |             if let Some(rest) = path.strip_prefix(from.as_str()).and_then(|r| r.strip_prefix('/')) {
+1008 | |                 return format!("{to}/{rest}");
+1009 | |             }
+1010 | |         }
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1006 ~         if let Some((from, to)) = &self.dir
+1007 ~             && let Some(rest) = path.strip_prefix(from.as_str()).and_then(|r| r.strip_prefix('/')) {
+1008 |                 return format!("{to}/{rest}");
+1009 ~             }
+     |
+
+warning: this `if` statement can be collapsed
+    --> crates\cartalith-vault\src\notelinks.rs:1236:13
+     |
+1236 | / ...   if r.moves.contains_key(src.as_str()) && folder_moved && relative && !matches!(r.before.resolve(t, src), Resolution::Uniqu...
+1237 | | ...       if let Some(written) = same_place(&span, t, src, &src_after, r) {
+1238 | | ...           if text[span.target_bytes.clone()] != written {
+1239 | | ...               edits.push((span.target_bytes.clone(), written));
+...    |
+1242 | | ...   }
+     | |_______^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1236 ~             if r.moves.contains_key(src.as_str()) && folder_moved && relative && !matches!(r.before.resolve(t, src), Resolution::Unique(_))
+1237 ~                 && let Some(written) = same_place(&span, t, src, &src_after, r) {
+1238 |                     if text[span.target_bytes.clone()] != written {
+1239 |                         edits.push((span.target_bytes.clone(), written));
+1240 |                     }
+1241 ~                 }
+     |
+
+warning: this `if` statement can be collapsed
+    --> crates\cartalith-vault\src\notelinks.rs:1237:17
+     |
+1237 | /                 if let Some(written) = same_place(&span, t, src, &src_after, r) {
+1238 | |                     if text[span.target_bytes.clone()] != written {
+1239 | |                         edits.push((span.target_bytes.clone(), written));
+1240 | |                     }
+1241 | |                 }
+     | |_________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+     |
+1237 ~                 if let Some(written) = same_place(&span, t, src, &src_after, r)
+1238 ~                     && text[span.target_bytes.clone()] != written {
+1239 |                         edits.push((span.target_bytes.clone(), written));
+1240 ~                     }
+     |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\private.rs:217:13
+    |
+217 | /             if j > i + 1 {
+218 | |                 if let Some(t) = private_tag(&body[i + 1..j]) {
+219 | |                     return Some(t);
+220 | |                 }
+221 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+217 ~             if j > i + 1
+218 ~                 && let Some(t) = private_tag(&body[i + 1..j]) {
+219 |                     return Some(t);
+220 ~                 }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\provider.rs:414:9
+    |
+414 | /         if let Ok(m) = std::fs::metadata(&path) {
+415 | |             if m.permissions().readonly() {
+416 | |                 return Err(VaultError::Io(std::io::Error::new(
+417 | |                     std::io::ErrorKind::PermissionDenied,
+...   |
+421 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+414 ~         if let Ok(m) = std::fs::metadata(&path)
+415 ~             && m.permissions().readonly() {
+416 |                 return Err(VaultError::Io(std::io::Error::new(
+...
+419 |                 )));
+420 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\suggest.rs:135:13
+    |
+135 | /             if let Some(kind) = classify(&q, text) {
+136 | |                 if best.is_none_or(|(b, _, _)| kind < b) {
+137 | |                     best = Some((kind, text, alias));
+138 | |                 }
+139 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+135 ~             if let Some(kind) = classify(&q, text)
+136 ~                 && best.is_none_or(|(b, _, _)| kind < b) {
+137 |                     best = Some((kind, text, alias));
+138 ~                 }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\timelines.rs:188:5
+    |
+188 | /     if forms.contains(&Form::Frontmatter) {
+189 | |         if let Some(c) = detect_frontmatter(text) {
+190 | |             out.push(c);
+191 | |         }
+192 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+188 ~     if forms.contains(&Form::Frontmatter)
+189 ~         && let Some(c) = detect_frontmatter(text) {
+190 |             out.push(c);
+191 ~         }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\timelines.rs:301:5
+    |
+301 | /     if forms.contains(&Form::HtmlSpans) {
+302 | |         if let Some(c) = detect_html(&lines, fm_end) {
+303 | |             out.push(c);
+304 | |         }
+305 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+301 ~     if forms.contains(&Form::HtmlSpans)
+302 ~         && let Some(c) = detect_html(&lines, fm_end) {
+303 |             out.push(c);
+304 ~         }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\timelines.rs:388:9
+    |
+388 | /         if before_ok {
+389 | |             if let Some(v) = after.strip_prefix('=') {
+390 | |                 let v = v.trim_start();
+391 | |                 let q = v.chars().next().filter(|c| *c == '\'' || *c == '"')?;
+...   |
+395 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+388 ~         if before_ok
+389 ~             && let Some(v) = after.strip_prefix('=') {
+390 |                 let v = v.trim_start();
+...
+393 |                 return inner.find(q).map(|e| inner[..e].to_string());
+394 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\timelines.rs:534:9
+    |
+534 | /         if let Some(d) = two(i + 3) {
+535 | |             if let Some(md) = MonthDay::new(m, Some(d)) {
+536 | |                 return Some((year, Some(md), &s[i + 6..]));
+537 | |             }
+538 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+534 ~         if let Some(d) = two(i + 3)
+535 ~             && let Some(md) = MonthDay::new(m, Some(d)) {
+536 |                 return Some((year, Some(md), &s[i + 6..]));
+537 ~             }
+    |
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> crates\cartalith-vault\src\timelines.rs:547:21
+    |
+547 | fn when(s: &str) -> Option<(i64, Option<MonthDay>, Option<i64>, Option<MonthDay>, &str)> {
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+    = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\timelines.rs:554:13
+    |
+554 | /             if let Some((y2, md2, rest2)) = year_token(after) {
+555 | |                 if y2 >= y || sep == '~' {
+556 | |                     return Some((y, md, Some(y2), md2, rest2));
+557 | |                 }
+558 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+554 ~             if let Some((y2, md2, rest2)) = year_token(after)
+555 ~                 && (y2 >= y || sep == '~') {
+556 |                     return Some((y, md, Some(y2), md2, rest2));
+557 ~                 }
+    |
+
+warning: this function has too many arguments (8/7)
+    --> crates\cartalith-vault\src\timelines.rs:1008:5
+     |
+1008 | /     pub fn import(
+1009 | |         &mut self,
+1010 | |         c: &Candidate,
+1011 | |         vault_id: &str,
+...    |
+1016 | |         private: bool,
+1017 | |     ) -> ImportReport {
+     | |_____________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#too_many_arguments
+     = note: `#[warn(clippy::too_many_arguments)]` on by default
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\template.rs:524:9
+    |
+524 | /         if chars[i] == '[' {
+525 | |             if let Some(off) = chars[i + 1..].iter().position(|&x| x == ']' || x == '[') {
+526 | |                 if chars[i + 1 + off] == ']' {
+527 | |                     out.extend(&chars[i..i + off + 2]);
+...   |
+532 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+524 ~         if chars[i] == '['
+525 ~             && let Some(off) = chars[i + 1..].iter().position(|&x| x == ']' || x == '[') {
+526 |                 if chars[i + 1 + off] == ']' {
+...
+530 |                 }
+531 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\template.rs:525:13
+    |
+525 | /             if let Some(off) = chars[i + 1..].iter().position(|&x| x == ']' || x == '[') {
+526 | |                 if chars[i + 1 + off] == ']' {
+527 | |                     out.extend(&chars[i..i + off + 2]);
+528 | |                     i += off + 2;
+...   |
+531 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+525 ~             if let Some(off) = chars[i + 1..].iter().position(|&x| x == ']' || x == '[')
+526 ~                 && chars[i + 1 + off] == ']' {
+527 |                     out.extend(&chars[i..i + off + 2]);
+528 |                     i += off + 2;
+529 |                     continue;
+530 ~                 }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\template.rs:533:9
+    |
+533 | /         if chars[i] == '\\' {
+534 | |             if let Some((tok, _)) = locale_at(i + 1) {
+535 | |                 out.push('\\');
+536 | |                 out.push_str(tok);
+...   |
+540 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+533 ~         if chars[i] == '\\'
+534 ~             && let Some((tok, _)) = locale_at(i + 1) {
+535 |                 out.push('\\');
+...
+538 |                 continue;
+539 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\template.rs:578:13
+    |
+578 | /             if let Some(off) = chars[i + 1..].iter().position(|&x| x == ']' || x == '[') {
+579 | |                 if chars[i + 1 + off] == ']' {
+580 | |                     out.extend(&chars[i + 1..i + 1 + off]);
+581 | |                     i += off + 2;
+...   |
+584 | |             }
+    | |_____________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+578 ~             if let Some(off) = chars[i + 1..].iter().position(|&x| x == ']' || x == '[')
+579 ~                 && chars[i + 1 + off] == ']' {
+580 |                     out.extend(&chars[i + 1..i + 1 + off]);
+581 |                     i += off + 2;
+582 |                     continue;
+583 ~                 }
+    |
+
+warning: stripping a prefix manually
+   --> crates\cartalith-vault\src\template.rs:641:32
+    |
+641 |             if let Some(end) = rest[2..].find("%>") {
+    |                                ^^^^^^^^^
+    |
+note: the prefix was tested here
+   --> crates\cartalith-vault\src\template.rs:640:9
+    |
+640 |         if rest.starts_with("<%") {
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_strip
+    = note: `#[warn(clippy::manual_strip)]` on by default
+help: try using the `strip_prefix` method
+    |
+640 ~         if let Some(<stripped>) = rest.strip_prefix("<%") {
+641 ~             if let Some(end) = <stripped>.find("%>") {
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\template.rs:640:9
+    |
+640 | /         if rest.starts_with("<%") {
+641 | |             if let Some(end) = rest[2..].find("%>") {
+642 | |                 out.push_str(&rest[..2 + end + 2]);
+643 | |                 i += 2 + end + 2;
+...   |
+646 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+640 ~         if rest.starts_with("<%")
+641 ~             && let Some(end) = rest[2..].find("%>") {
+642 |                 out.push_str(&rest[..2 + end + 2]);
+643 |                 i += 2 + end + 2;
+644 |                 continue;
+645 ~             }
+    |
+
+warning: stripping a prefix manually
+   --> crates\cartalith-vault\src\template.rs:648:32
+    |
+648 |             if let Some(end) = rest[2..].find("}}") {
+    |                                ^^^^^^^^^
+    |
+note: the prefix was tested here
+   --> crates\cartalith-vault\src\template.rs:647:9
+    |
+647 |         if rest.starts_with("{{") {
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_strip
+help: try using the `strip_prefix` method
+    |
+647 ~         if let Some(<stripped>) = rest.strip_prefix("{{") {
+648 ~             if let Some(end) = <stripped>.find("}}") {
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\template.rs:647:9
+    |
+647 | /         if rest.starts_with("{{") {
+648 | |             if let Some(end) = rest[2..].find("}}") {
+649 | |                 let token = &rest[2..2 + end];
+650 | |                 if let Some(v) = placeholder(token, f) {
+...   |
+656 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+647 ~         if rest.starts_with("{{")
+648 ~             && let Some(end) = rest[2..].find("}}") {
+649 |                 let token = &rest[2..2 + end];
+...
+654 |                 }
+655 ~             }
+    |
+
+warning: this `if` statement can be collapsed
+   --> crates\cartalith-vault\src\template.rs:729:9
+    |
+729 | /         if top {
+730 | |             if let Some((k, _)) = l.split_once(':') {
+731 | |                 out.push(Prop { key: Some(k.trim().to_string()), lines: vec![l.to_string()] });
+732 | |                 continue;
+733 | |             }
+734 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#collapsible_if
+help: collapse nested if block
+    |
+729 ~         if top
+730 ~             && let Some((k, _)) = l.split_once(':') {
+731 |                 out.push(Prop { key: Some(k.trim().to_string()), lines: vec![l.to_string()] });
+732 |                 continue;
+733 ~             }
+    |
+
+warning: `cartalith-vault` (lib) generated 27 warnings (run `cargo clippy --fix --lib -p cartalith-vault -- ` to apply 21 suggestions)
+warning: using `chunks_exact` with a constant chunk size
+    --> crates\cartalith-assets\src\lineart.rs:1333:31
+     |
+1333 |         for p in r.image.rgba.chunks_exact(4) {
+     |                               ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+    --> crates\cartalith-assets\src\lineart.rs:1363:29
+     |
+1363 |         for p in keyed.rgba.chunks_exact_mut(4) {
+     |                             ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+    --> crates\cartalith-assets\src\lineart.rs:1428:49
+     |
+1428 | ...DecodedImage| o.rgba.chunks_exact(4).filter(|p| p[3] >= 1).map(|p| p[0].min(p[1]).min(p[2])).min().unwrap();
+     |                         ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: manual `RangeInclusive::contains` implementation
+   --> crates\cartalith-assets\src\near_dupes.rs:364:26
+    |
+364 |                     1 => dy >= -1.0 && dy <= 1.0 && dx.abs() <= (dy + 1.0) / 2.0,
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^ help: use: `(-1.0..=1.0).contains(&dy)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_range_contains
+    = note: `#[warn(clippy::manual_range_contains)]` on by default
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\near_dupes.rs:414:27
+    |
+414 |         for p in out.rgba.chunks_exact_mut(4) {
+    |                           ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: the loop variable `c` is only used to index `p`
+   --> crates\cartalith-assets\src\near_dupes.rs:415:22
+    |
+415 |             for c in 0..3 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+help: consider using an iterator
+    |
+415 -             for c in 0..3 {
+415 +             for <item> in p.iter_mut().take(3) {
+    |
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\near_dupes.rs:485:31
+    |
+485 |             for p in out.rgba.chunks_exact_mut(4).filter(|p| p[3] > 0) {
+    |                               ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0.iter_mut()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\near_dupes.rs:506:29
+    |
+506 |             for p in s.rgba.chunks_exact_mut(4) {
+    |                             ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\near_dupes.rs:611:29
+    |
+611 |             for p in s.rgba.chunks_exact_mut(4) {
+    |                             ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:692:31
+    |
+692 |         for chunk in out.rgba.chunks_exact(4) {
+    |                               ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:724:51
+    |
+724 | ...codedImage| src.rgba.chunks_exact(4).zip(o.rgba.chunks_exact(4)).filter(|(a, _)| a[3] > 0).filter(|(a, b)| a != b).count();
+    |                         ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:724:78
+    |
+724 | ...   let visible = |o: &DecodedImage| src.rgba.chunks_exact(4).zip(o.rgba.chunks_exact(4)).filter(|(a, _)| a[3] > 0).filter(|(a, b...
+    |                                                                            ^^^^^^^^^^^^^^^
+    |
+help: consider using `as_chunks::<4>()` instead
+   --> crates\cartalith-assets\src\raster.rs:724:78
+    |
+724 | ...   let visible = |o: &DecodedImage| src.rgba.chunks_exact(4).zip(o.rgba.chunks_exact(4)).filter(|(a, _)| a[3] > 0).filter(|(a, b...
+    |                                                                            ^^^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:747:27
+    |
+747 |         for p in src.rgba.chunks_exact_mut(4) {
+    |                           ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact_mut` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:767:27
+    |
+767 |         for p in src.rgba.chunks_exact_mut(4) {
+    |                           ^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks_mut` instead: `as_chunks_mut::<4>().0`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:774:49
+    |
+774 | ...DecodedImage| o.rgba.chunks_exact(4).filter(|p| p[3] >= 8).map(|p| p[0].min(p[1]).min(p[2])).min().unwrap();
+    |                         ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:937:81
+    |
+937 | ...oder reads it").rgba.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect::<Vec<_>>(), px, "the decoded pixels moved");
+    |                         ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\raster.rs:967:54
+    |
+967 |         assert_eq!(decode_png(&tagged).unwrap().rgba.chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect::<Vec<_>>(), px);
+    |                                                      ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\refine.rs:446:18
+    |
+446 |         img.rgba.chunks_exact(4).map(|p| p[3]).collect()
+    |                  ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\refine.rs:536:26
+    |
+536 |         let max = s.rgba.chunks_exact(4).filter(|p| p[1] < 100).map(|p| p[3]).max().unwrap();
+    |                          ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: using `chunks_exact` with a constant chunk size
+   --> crates\cartalith-assets\src\slicer.rs:678:26
+    |
+678 |         assert!(out.rgba.chunks_exact(4).all(|p| p == [9, 8, 7, 255]));
+    |                          ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0.iter()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#chunks_exact_to_as_chunks
+
+warning: `cartalith-assets` (lib test) generated 37 warnings (16 duplicates) (run `cargo clippy --fix --lib -p cartalith-assets --tests -- ` to apply 18 suggestions)
+warning: the loop variable `i` is used to index `ground`
+   --> crates\cartalith-terrain\src\belt\structure\tests.rs:742:14
+    |
+742 |     for i in 0..m.gw * m.gh {
+    |              ^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+742 -     for i in 0..m.gw * m.gh {
+742 +     for (i, <item>) in ground.iter().enumerate().take(m.gw * m.gh) {
+    |
+
+warning: this item has comments with 4 forward slashes (`////`). These look like doc comments, but they aren't
+    --> crates\cartalith-terrain\src\belt.rs:2375:5
+     |
+2375 | /     /// Protects: BR-3 on a head-on collision. The folds lie only on the lower plate's side outside the crest's centre
+2376 | |     /// and the foreland basin; on every row the crests stand in the same columns (trains parallel to the margin's
+2377 | |     /// strike); their median spacing is the column's wavelength there (27 times the member, LB-3) within 20 %; and
+2378 | |     //// each train plunges out along strike: along a crest column the fold falls under 0 m (the field's mean) somewhere and
+...    |
+2383 | |     #[test]
+2384 | |     fn a_head_on_belt_draws_parallel_plunging_folds_at_the_columns_wavelength() {
+     | |____^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#four_forward_slashes
+     = note: `#[warn(clippy::four_forward_slashes)]` on by default
+help: make this a doc comment by removing one `/`
+     |
+2378 -     //// each train plunges out along strike: along a crest column the fold falls under 0 m (the field's mean) somewhere and
+2379 -     /// rises over 150 m elsewhere. With the folds off the belt is the folds-on belt's envelope bit for bit, the zones identical.
+2378 + /// each train plunges out along strike: along a crest column the fold falls under 0 m (the field's mean) somewhere and
+     |
+
+warning: the loop variable `i` is used to index `ground`
+    --> crates\cartalith-terrain\src\belt.rs:3256:18
+     |
+3256 |         for i in 0..5 {
+     |                  ^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+     |
+3256 -         for i in 0..5 {
+3256 +         for (i, <item>) in ground.iter().enumerate().take(5) {
+     |
+
+warning: manual `RangeInclusive::contains` implementation
+    --> crates\cartalith-terrain\src\lava_flows.rs:1045:17
+     |
+1045 |         assert!(total <= 12.0 * 1.1 + 1e-6 && total >= 1.5 * 0.5, "newest fissure {total} km");
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use: `(1.5 * 0.5..=12.0 * 1.1 + 1e-6).contains(&total)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_range_contains
+     = note: `#[warn(clippy::manual_range_contains)]` on by default
+
+warning: derefed type is same as origin
+    --> crates\cartalith-terrain\src\lib.rs:5686:43
+     |
+5686 |                 VolcanicSetting::Hotspot, t.as_deref_mut(), false, None, false);
+     |                                           ^^^^^^^^^^^^^^^^ help: try: `t`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#needless_option_as_deref
+     = note: `#[warn(clippy::needless_option_as_deref)]` on by default
+
+warning: `cartalith-terrain` (lib test) generated 37 warnings (32 duplicates) (run `cargo clippy --fix --lib -p cartalith-terrain --tests -- ` to apply 3 suggestions)
+warning: very complex type used. Consider factoring parts into `type` definitions
+   --> crates\cartalith-urban\src\fortify\tests\golden.rs:140:16
+    |
+140 |     pub spurs: Option<&'static [(f64, f64, f64, f64, u32)]>,
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+    = note: `#[warn(clippy::type_complexity)]` on by default
+
+error: approximate value of `f{32, 64}::consts::FRAC_PI_2` found
+    --> crates\cartalith-urban\src\fortify\tests.rs:1457:23
+     |
+1457 |     assert_eq!(right, 1.5707963267948966);
+     |                       ^^^^^^^^^^^^^^^^^^
+     |
+     = help: consider using the constant directly
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#approx_constant
+     = note: `#[deny(clippy::approx_constant)]` on by default
+
+warning: manual implementation of `.is_multiple_of()`
+    --> crates\cartalith-urban\src\generate\tests.rs:1333:47
+     |
+1333 |     let wet = |i: usize, j: usize| i == 63 && j % 2 == 0;
+     |                                               ^^^^^^^^^^ help: replace with: `j.is_multiple_of(2)`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#manual_is_multiple_of
+     = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: casting to the same type is unnecessary (`f64` -> `f64`)
+   --> crates\cartalith-urban\src\generate\harbour_front_tests.rs:196:29
+    |
+196 |     let n = (dx * dx + dy * dy as f64).sqrt();
+    |                             ^^^^^^^^^ help: try: `dy`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#unnecessary_cast
+    = note: `#[warn(clippy::unnecessary_cast)]` on by default
+
+warning: doc list item without indentation
+   --> crates\cartalith-urban\src\plaza\tests.rs:689:5
+    |
+689 | /// `square_scale(6 000)`^2 times it; on a primary too short for the city's square (100 m) the
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+    = note: `#[warn(clippy::doc_lazy_continuation)]` on by default
+help: indent this line
+    |
+689 | ///    `square_scale(6 000)`^2 times it; on a primary too short for the city's square (100 m) the
+    |     +++
+
+warning: doc list item without indentation
+   --> crates\cartalith-urban\src\plaza\tests.rs:690:5
+    |
+690 | /// tries shrink it until it fits (between the reference's size and the full
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+help: indent this line
+    |
+690 | ///    tries shrink it until it fits (between the reference's size and the full
+    |     +++
+
+warning: doc list item without indentation
+   --> crates\cartalith-urban\src\plaza\tests.rs:691:5
+    |
+691 | /// scale); and with no room anywhere (a 30 m primary) the reference's place
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+help: indent this line
+    |
+691 | ///    scale); and with no room anywhere (a 30 m primary) the reference's place
+    |     +++
+
+warning: doc list item without indentation
+   --> crates\cartalith-urban\src\plaza\tests.rs:692:5
+    |
+692 | /// stands at the reference's size, never larger.
+    |     ^
+    |
+    = help: if this is supposed to be its own paragraph, add a blank line
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+help: indent this line
+    |
+692 | ///    stands at the reference's size, never larger.
+    |     +++
+
+warning: doc list item without indentation
+  --> crates\cartalith-urban\src\riverbank.rs:23:5
+   |
+23 | //!    channel.
+   |     ^^^
+   |
+   = help: if this is supposed to be its own paragraph, add a blank line
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#doc_lazy_continuation
+help: indent this line
+   |
+23 | //!      channel.
+   |        ++
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+    --> crates\cartalith-urban\src\wallhug.rs:2661:20
+     |
+2661 |     let mut cands: Vec<(bool, Vec<(Vec2, &Vec<Vec2>)>)> = vec![(spans_water, lot_polys.clone())];
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.99.0/index.html#type_complexity
+
+warning: `cartalith-urban` (lib test) generated 29 warnings (20 duplicates)
+error: could not compile `cartalith-urban` (lib test) due to 1 previous error; 29 warnings emitted

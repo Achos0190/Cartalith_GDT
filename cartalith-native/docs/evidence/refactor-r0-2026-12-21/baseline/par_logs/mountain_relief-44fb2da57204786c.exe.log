@@ -1,0 +1,7 @@
+
+running 2 tests
+test mountain_relief_cost ... ignored, times ten 2048x1311 generations per world; run alone in release
+test mountain_relief_hstats ... ignored, generates up to nine 2048x1311 worlds; run explicitly
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

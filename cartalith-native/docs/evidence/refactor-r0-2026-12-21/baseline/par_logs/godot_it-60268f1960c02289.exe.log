@@ -1,0 +1,15 @@
+
+running 10 tests
+test region_edit_limits::the_model_facing_limits_equal_the_engine_limits ... ok
+test river_entities::a_generated_world_yields_well_formed_river_entities ... ok
+test river_entities::a_point_on_a_river_picks_that_river_back ... ok
+test region_edit_limits::a_described_validated_applied_region_behaves_as_the_card_promises_on_three_seeds ... ok
+test pass_relief_measure::the_corridor_relief_is_sparse_and_reaches_real_routes ... ok
+test region_edit_limits::the_five_stamps_stay_inside_a_painted_region_on_real_worlds ... ok
+test river_entities::no_river_extraction_means_no_entities ... ok
+test river_entities::min_order_thins_the_network_monotonically ... ok
+test river_entities::the_draw_plan_fires_on_a_real_world_and_leaves_no_bridgeable_pit ... ok
+test river_entities::non_monotone_discharge_is_real_not_theoretical ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+

@@ -1,0 +1,8 @@
+
+running 3 tests
+test the_fixtures_separate_the_two_predicates ... ok
+test the_crossing_number_tracer_is_v271s ... ok
+test the_raw_count_tracer_is_still_v210s ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

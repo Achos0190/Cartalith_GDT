@@ -1,0 +1,9 @@
+
+running 4 tests
+test tests::esc_escapes_quotes_and_controls ... ok
+test tests::is_name_rejects_text_and_keys ... ok
+test tests::stamp_is_a_utc_calendar_date ... ok
+test tests::non_finite_float_is_null_not_zero ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

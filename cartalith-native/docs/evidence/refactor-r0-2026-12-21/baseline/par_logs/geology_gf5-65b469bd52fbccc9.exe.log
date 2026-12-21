@@ -1,0 +1,9 @@
+
+running 4 tests
+test the_karst_budget_is_linear_in_age_and_one_when_the_clock_is_off ... ok
+test with_the_processes_on_the_karst_switch_moves_the_world ... ok
+test dissolution_lowers_limestone_and_permeable_rock_loses_channels ... ok
+test with_the_processes_off_the_karst_switch_still_acts_and_without_a_column_changes_nothing ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.92s
+

@@ -1,0 +1,120 @@
+binary	test
+unittests src\lib.rs [cartalith_godot-e45bc45a4e61c9b1.exe]	project_bridge::tests::integrate_drainage_save_round_trip_is_stable
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_document_channel::a_caller_owned_document_survives_the_archive_byte_for_byte
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_document_channel::a_flat_legacy_export_carries_no_documents_and_that_is_not_an_error
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_document_channel::a_foreign_writers_bytes_are_kept_and_its_numbers_are_still_coerced
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_document_channel::the_measurements_slot_rides_the_channel_and_leaves_a_foreign_entry_alone
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_document_channel::the_targeted_reader_gives_the_same_text_without_decoding_the_world
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_document_channel::the_writer_refuses_a_document_it_would_have_to_edit
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_round_trip::a_flat_legacy_export_still_opens_through_the_project_reader
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_round_trip::a_real_world_survives_the_tree_and_regenerates_bit_for_bit
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_round_trip::measure_a_real_save
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_round_trip::the_real_html_app_export_opens_as_a_flat_project
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	project_round_trip::the_tree_is_the_tree_the_specification_publishes
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	save_round_trip::a_generated_world_survives_save_and_reload
+tests\params_it\main.rs [params_it-95afe664ce3f1ded.exe]	save_round_trip::a_world_with_no_channels_still_writes_a_full_strahler_raster
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atlas::tests::a_chunk_round_trips_through_the_store
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atlas::tests::meta_round_trips
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atlas::tests::rg16_round_trips_to_within_one_lsb
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atomic::tests::failing_writer_leaves_the_original_and_no_temporary
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atomic::tests::missing_parent_errors
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atomic::tests::round_trips_and_leaves_no_temporary
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atomic::tests::sweeps_only_old_temporaries_of_this_target
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atomic::tests::temporaries_are_unique_per_write
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	atomic::tests::unreplaceable_target_errors_and_cleans_up
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	geojson_import::tests::grid_xy_inverts_geo_xy_within_the_rounding_it_cannot_undo
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	gzip::tests::refuses_bytes_that_are_not_gzip
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	gzip::tests::round_trips_a_kilobyte_of_structured_bytes
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	gzip::tests::round_trips_the_empty_slice
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	gzip::tests::the_same_input_gzips_to_the_same_bytes_twice
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_bom_on_a_document_does_not_defeat_the_reader
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_carried_entry_never_shadows_one_this_build_writes
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_damaged_optional_document_costs_only_itself
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_flat_legacy_archive_still_reads
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_foreign_entry_survives_an_open_and_a_re_save
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_foreign_project_json_is_refused_rather_than_guessed
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_foreign_tile_under_the_same_prefix_is_still_carried
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_known_name_is_a_member_of_the_world_object
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_known_origin_is_a_member_of_the_world_object
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_missing_core_raster_is_named_in_core_substituted
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_missing_heightmap_is_fatal_and_a_missing_climate_is_not
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_newer_format_version_warns_and_still_reads
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_plain_entry_is_never_unshuffled_and_two_copies_are_reported
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_project_written_twice_has_identical_content
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_pyramid_from_another_world_is_dropped_not_drawn
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_pyramid_with_no_tile_size_is_refused_at_write_time
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_raster_of_the_wrong_element_type_is_refused
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_short_core_field_is_refused
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_shuffled_raster_round_trips_bit_for_bit_and_is_stored_as_planes
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_stored_pyramid_round_trips
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_stored_pyramid_writes_in_a_stable_order
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_tile_of_the_wrong_size_is_refused_at_write_time
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_truncated_raster_is_refused_not_believed
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_truncated_tile_costs_only_itself
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_version_1_archive_reads_exactly_as_it_always_did
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_version_2_archive_reads_exactly_as_it_always_did
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_world_name_survives_a_tree_round_trip_including_absence
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::a_world_with_no_civ_layer_round_trips
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_archive_from_before_world_name_existed_still_opens
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_empty_project_round_trips
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_undecodable_entry_is_reported_and_never_looks_absent
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_unknown_entry_is_ignored_not_an_error
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_unknown_name_writes_no_member_to_project_json
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_unknown_origin_writes_no_member_to_project_json
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_unparseable_document_is_refused_at_write_time
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_unregistered_slot_is_a_write_error
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::an_unusable_index_drops_the_tiles_and_reports_it
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::every_input_the_synthesizer_reads_moves_the_key
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::every_origin_survives_a_tree_round_trip_including_absence
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::every_payload_kind_round_trips
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::every_registered_slot_is_reachable_and_unique
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::height_samples_equal_the_full_reader_for_every_format
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::integral_floats_are_coerced_everywhere_kv04
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::is_own_entry_covers_all_nine_branches_and_no_more
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::no_preview_is_the_default_and_writes_no_entry
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::no_pyramid_is_the_default_and_writes_no_entries
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::stale_tiles_are_dropped_by_the_writer_not_restamped
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::the_geology_member_and_rasters_round_trip
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::the_landmarks_slot_is_open_and_round_trips
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::the_manifest_says_what_the_specification_says_it_says
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::the_pyramid_index_is_not_a_caller_writable_slot
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::the_row_delta_round_trips_at_every_row_width
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::the_substrate_member_and_rasters_round_trip
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::write_project_is_quiet_when_the_pyramid_matches
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	project::tests::write_project_reports_a_dropped_pyramid
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::a_known_name_is_written_beside_the_grid_not_inside_state
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::a_known_origin_is_written_beside_the_grid_not_inside_state
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::a_short_field_is_refused_not_truncated
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::a_world_name_survives_a_flat_round_trip_including_absence
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::an_unknown_name_is_an_absent_key_not_a_fabricated_one
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::an_unknown_origin_is_an_absent_key_not_a_written_gen
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::entries_are_the_documented_set_in_the_reference_order
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::every_origin_survives_a_flat_round_trip_including_absence
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::params_json_tolerates_a_caller_with_nothing_to_add
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::write_then_load_round_trips_every_field
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	save::tests::writer_owns_the_keys_the_reader_requires
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	slippy::tests::the_ladder_doubles_the_grid_and_halves_the_ground_per_pixel
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	tests::load_save_round_trip_region
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	tests::load_save_round_trip_world
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	tiles::tests::fractional_numbers_keep_their_shortest_round_trip_form
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	tiles::tests::packing_uses_four_bytes_per_cell_with_a_constant_blue_and_alpha
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	tiles::tests::the_round_trip_is_accurate_to_the_16_bit_step
+unittests src\lib.rs [cartalith_io-f6c86cdf1a60d72d.exe]	tiles::tests::unpack_reads_the_high_byte_first
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	golden_parity_real_export::load_save_matches_real_html_app_export
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	golden_parity_save_writer::rewriting_a_real_export_preserves_every_value
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	golden_parity_save_writer::the_unmodelled_half_of_state_survives_the_trip
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	legacy_records_import::a_tree_archive_has_no_legacy_block
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	legacy_records_import::an_export_with_no_records_reads_exactly_as_before
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	legacy_records_import::the_records_export_imports_every_settlement_label_and_icon
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::a_position_converts_back_to_the_grid_cell_it_was_exported_from
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::a_settlements_properties_survive_the_round_trip_intact
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::a_territory_with_a_hole_keeps_its_hole
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::both_ways_come_back_drawable_with_their_rounded_lengths
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::every_layer_the_exporter_writes_comes_back_in_order
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::one_broken_ring_in_a_real_document_is_named_by_feature_and_path
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::the_documents_extent_is_measured_rather_than_assumed
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::the_fixtures_are_the_lengths_the_exporters_golden_records
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::the_pois_shorter_property_set_stays_shorter
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::the_reference_document_is_recognised_as_planar_km
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::the_river_document_carries_only_rivers_and_their_orders
+tests\io_it\main.rs [io_it-ee59e7bb0eb43897.exe]	reference_geojson_round_trip::truncating_the_reference_document_is_refused_rather_than_half_read

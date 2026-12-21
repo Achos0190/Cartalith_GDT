@@ -1,0 +1,26 @@
+
+running 21 tests
+test golden_parity_flow::compute_flow_case_1 ... ok
+test golden_parity_flow::compute_flow_case_0 ... ok
+test golden_parity_polylines::enforce_channel_descent_case_0_rise ... ok
+test golden_parity_polylines::river_width_scale_k_defaults ... ok
+test golden_parity_polylines::split_river_polylines_matches_the_reference_with_a_skip_predicate ... ok
+test golden_parity_polylines::split_river_polylines_matches_the_reference_without_a_skip_predicate ... ok
+test golden_parity_polylines::trace_river_polylines_case_0_confluence ... ok
+test golden_parity_river::build_channels_case_0 ... ok
+test golden_parity_flow::compute_flow_case_2 ... ok
+test golden_parity_river::build_channels_case_1 ... ok
+test golden_parity_river::build_channels_case_2 ... ok
+test tile_hydrology::a_flat_tile_with_no_inflow_produces_no_rivers ... ok
+test tile_hydrology::every_input_of_tile_flow_reaches_its_output ... ok
+test fill_precision_guard::a_lower_precision_store_turns_the_guard_red ... ok
+test tile_hydrology::the_tile_anchors_its_slope_normalisation_to_the_world_not_to_itself ... ok
+test tile_hydrology::tile_flow_is_not_a_naive_local_rerun ... ok
+test tile_hydrology::tile_flow_conserves_what_enters_it ... ok
+test fill_precision_guard::every_land_cell_keeps_a_lower_neighbour_through_every_store ... ok
+test tile_hydrology::tile_rivers_are_deterministic ... ok
+test tile_hydrology::tile_rivers_integrated_drops_the_slope_ease_away_from_density_one ... ok
+test tile_hydrology::tile_rivers_agree_with_the_coarse_network_at_the_tile_boundary ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

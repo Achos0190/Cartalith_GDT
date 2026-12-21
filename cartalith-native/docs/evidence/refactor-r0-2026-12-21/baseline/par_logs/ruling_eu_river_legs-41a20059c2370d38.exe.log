@@ -1,0 +1,28 @@
+
+running 23 tests
+test a_crossing_on_a_sparse_route_is_not_offered ... ok
+test a_channel_below_the_navigable_order_is_not_offered ... ok
+test a_channel_shorter_than_the_water_gap_is_not_offered_across_a_bend ... ok
+test a_journey_with_a_leg_is_replayed_on_the_spliced_route ... ok
+test a_leg_leaves_the_stages_it_does_not_touch_as_walked ... ok
+test a_leg_off_the_route_is_dropped ... ok
+test a_declined_stretch_frees_its_slot_for_the_next_candidate ... ok
+test a_leg_on_a_changed_river_is_dropped_not_moved ... ok
+test a_parallel_river_is_one_downstream_candidate ... ok
+test a_hull_table_journey_is_recommended_the_fastest_hull_and_an_older_one_the_cheapest_within_ten_percent ... ok
+test a_party_with_animals_is_told_why_no_stretch_is_offered ... ok
+test a_river_beyond_the_corridor_or_no_network_offers_nothing ... ok
+test a_river_across_the_route_is_not_offered ... ok
+test a_route_against_the_flow_is_offered_upstream ... ok
+test a_river_winding_far_more_than_a_meander_is_not_offered ... ok
+test a_stretch_shorter_than_the_minimum_is_not_offered ... ok
+test a_stretch_whose_ends_round_to_one_route_point_is_kept ... ok
+test eta_min_is_one_over_the_meander_sinuosity ... ok
+test an_accepted_leg_is_sailed_whatever_the_transport ... ok
+test an_override_stays_on_its_walked_stage_when_a_leg_is_accepted ... ok
+test hulls_are_ranked_on_the_legs_own_stages ... ok
+test the_splice_puts_the_channel_between_entry_and_exit ... ok
+test the_hops_onto_and_off_the_river_are_walked ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

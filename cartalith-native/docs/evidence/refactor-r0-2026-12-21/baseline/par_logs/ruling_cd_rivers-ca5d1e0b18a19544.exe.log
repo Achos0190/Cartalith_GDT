@@ -1,0 +1,15 @@
+
+running 10 tests
+test a_channel_reach_and_a_lake_margin_stay_separate_stages ... ok
+test a_land_point_beside_a_lake_never_borrows_its_order ... ok
+test a_mis_sized_network_is_no_network ... ok
+test a_modest_discharge_reads_mild ... ok
+test downstream_is_faster_than_upstream_by_the_reference_ratio ... ok
+test no_flow_direction_falls_back_to_the_reference_elevation_condition ... ok
+test a_lake_margin_stage_is_unchanged ... ok
+test only_river_transport_on_a_navigable_channel_reads_as_river ... ok
+test zero_discharge_is_neutral_not_strong ... ok
+test terrain_rows_and_vessel_rules_follow_the_channel ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

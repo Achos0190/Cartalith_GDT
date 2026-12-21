@@ -1,0 +1,31 @@
+
+running 26 tests
+test geoid::tests::defaults_match_the_reference_literals ... ok
+test geoid::tests::rot_k_clamps_its_two_divisors_the_way_the_reference_does ... ok
+test koppen::tests::build_koppen_zeroes_water_and_fills_land ... ok
+test geoid::tests::refresh_is_none_when_off_or_amplitude_is_not_positive ... ok
+test geoid::tests::the_preview_falls_back_to_the_default_amplitude_but_prefers_a_live_field ... ok
+test geoid::tests::the_field_is_zero_mean_and_peaks_at_amp ... ok
+test koppen::tests::max_rain_mm_falls_back_to_three_thousand_on_zero ... ok
+test koppen::tests::the_arid_branch_splits_on_both_map_and_mat ... ok
+test koppen::tests::the_coldest_month_selects_the_group ... ok
+test koppen::tests::the_frozen_key_order_and_its_palette_stay_parallel ... ok
+test koppen::tests::the_polar_branch_splits_at_zero_and_pre_empts_everything_else ... ok
+test koppen::tests::the_southern_hemisphere_swaps_which_solstice_is_summer ... ok
+test koppen::tests::water_is_unclassified ... ok
+test tests::current_wind_field_wind_manual_sets_a_uniform_direction_over_flat_ground ... ok
+test tests::the_bspline_has_no_crease_on_a_grid_line ... ok
+test tides::tests::forcing_is_inverse_cube_and_floors_the_distance ... ok
+test tides::tests::land_is_exactly_zero_and_water_is_not ... ok
+test tides::tests::the_disabled_gate_returns_none ... ok
+test tides::tests::the_preview_substitutes_a_default_moon_for_an_empty_roster ... ok
+test windthrow::tests::a_flat_sheltered_cell_still_carries_the_zero_point_four_exposure_floor ... ok
+test windthrow::tests::closed_canopy_is_exactly_the_open_canopy_value_over_zero_point_one_five ... ok
+test windthrow::tests::only_the_five_canopy_indices_count_as_closed_canopy ... ok
+test windthrow::tests::water_is_always_zero ... ok
+test tests::current_wind_field_is_real_non_uniform_and_deterministic ... ok
+test tests::the_bilinear_arm_is_the_reference_sampler_exactly ... ok
+test koppen::tests::compute_seasons_with_passes_the_upsample_to_both_solstices ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

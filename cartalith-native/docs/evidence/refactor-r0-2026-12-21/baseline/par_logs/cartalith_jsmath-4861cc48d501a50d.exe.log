@@ -1,0 +1,23 @@
+
+running 18 tests
+test tests::golden_js_log_differs_from_rust_ln ... ok
+test tests::golden_js_exp_differs_from_rust_exp ... ok
+test tests::golden_js_hypot_differs_from_rust_hypot ... ok
+test tests::golden_js_sin_and_js_cos_differ_from_rust_sin_and_cos ... ok
+test tests::js_atan2_matches_v8_on_every_branch ... ok
+test tests::js_atan2_matches_v8_on_the_spec_pinned_edge_cases ... ok
+test tests::js_hypot_follows_the_spec_on_infinity_and_nan ... ok
+test tests::js_hypot_matches_the_pythagorean_answer_on_exact_cases ... ok
+test tests::js_min_max_pick_the_v8_signed_zero_in_either_argument_order ... ok
+test tests::js_min_max_propagate_nan_where_rusts_own_would_not ... ok
+test tests::js_round_is_neither_f64_round_nor_floor_of_x_plus_half ... ok
+test tests::non_finite_to_fixed_and_the_odd_floor_rounding_the_sweep_found_untested ... ok
+test tests::smoothstep_substitutes_1e_6_for_a_zero_or_nan_width_the_way_js_truthiness_does ... ok
+test tests::test_wrap_index_equals_the_division_form ... ok
+test tests::u8_clamped_rounds_ties_to_even_and_clamps_both_ends ... ok
+test tests::golden_js_exp_and_js_atan2_hash_over_every_reduction_branch ... ok
+test tests::golden_js_sin_cos_log_hash_over_every_reduction_branch ... ok
+test tests::the_two_to_fixed_ports_agree_with_each_other_everywhere ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+

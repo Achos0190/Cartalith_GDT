@@ -1,0 +1,8 @@
+
+running 3 tests
+test golden_parity::hash_matches_js_bit_for_bit ... ok
+test golden_parity::noise_matches_js_bit_for_bit ... ok
+test golden_parity_periodic::periodic_noise_matches_js_bit_for_bit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

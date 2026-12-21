@@ -1,0 +1,207 @@
+WorldParams.gw: 0
+WorldParams.gh: 0
+WorldParams.world: false
+WorldParams.sea_level: 0.42
+WorldParams.peak_m: 4000.0
+WorldParams.peak_auto: true
+WorldParams.peak_earth: true
+WorldParams.hypsometry_earth: true
+WorldParams.hypsometry_ii: true
+WorldParams.hypsometry_climate: false
+WorldParams.hypsometry_il: true
+WorldParams.hypsometry_ki: true
+WorldParams.hypsometry_kq: true
+WorldParams.map_width_km: 800.0
+WorldParams.carve_rivers: true
+WorldParams.river_density: 1.0
+WorldParams.integrate_drainage: true
+WorldParams.rough_routing: true
+WorldParams.ws_tect_editable: true
+WorldParams.basin_routing: true
+WorldParams.urban_wall_hug: true
+WorldParams.urban_river_kind_map: true
+WorldParams.urban_riverbank: true
+WorldParams.urban_street_village: true
+WorldParams.urban_market_scale: true
+WorldParams.urban_harbour_front: true
+WorldParams.urban_river_stretch: true
+WorldParams.urban_burgage: false
+WorldParams.urban_market_road_bank: true
+WorldParams.urban_growth_water_widen: true
+WorldParams.urban_town_bridge_search: true
+WorldParams.urban_coastal_setback: true
+WorldParams.urban_floodplain_setback: true
+WorldParams.urban_snap_inputs: true
+WorldParams.urban_landing: true
+WorldParams.urban_coarse_terrace: true
+WorldParams.urban_sheltered_surge: true
+WorldParams.urban_coast_any_sea: true
+WorldParams.urban_harbour_reach: true
+WorldParams.urban_sea_quay: true
+WorldParams.urban_port_near_market: true
+WorldParams.urban_water_cuts: true
+WorldParams.urban_water_edges: true
+WorldParams.urban_junction_nearest: true
+WorldParams.improved_agrarian_levy: true
+WorldParams.urban_river_smooth: true
+WorldParams.urban_parallel_streets: true
+WorldParams.name_unnamed_kinds: true
+WorldParams.labels_follow_lines: true
+WorldParams.landmark_cultural_kinds: true
+WorldParams.landmark_pilgrim_belief: true
+WorldParams.lake_balance: true
+WorldParams.lake_inflow_fill: true
+WorldParams.glacier_ela_draw: true
+WorldParams.geology_model: true
+WorldParams.geology_processes: false
+WorldParams.geo_age: 1.0
+WorldParams.relief_model: false
+WorldParams.geology_karst: true
+WorldParams.geology_carve: true
+WorldParams.tect: TectonicParams.seed: 0
+WorldParams.tect: TectonicParams.plates: 14
+WorldParams.tect: TectonicParams.vel: 1.0
+WorldParams.tect: TectonicParams.warp: 0.45
+WorldParams.tect: TectonicParams.blur_r: 18.0
+WorldParams.tect: TectonicParams.alpha: 0.85
+WorldParams.tect: TectonicParams.beta: 0.22
+WorldParams.tect: TectonicParams.age_inf: 0.6
+WorldParams.tect: TectonicParams.ridged: true
+WorldParams.tect: TectonicParams.lloyd: 2
+WorldParams.tect: TectonicParams.flexure: 0.2
+WorldParams.tect: TectonicParams.hetero: 0.08
+WorldParams.tect: TectonicParams.resist: 0.5
+WorldParams.tect: TectonicParams.dynamic_lithology: false
+WorldParams.tect: TectonicParams.narrow_plate_base_blur: true
+WorldParams.tect: TectonicParams.orogen_relief: true
+WorldParams.tect: TectonicParams.orogen_gully_irregular: true
+WorldParams.tect: TectonicParams.boundary_crossing_number: true
+WorldParams.tect: TectonicParams.planet_window: true
+WorldParams.tect: TectonicParams.belt_zones: true
+WorldParams.tect: TectonicParams.belt_folds: true
+WorldParams.tect: TectonicParams.belt_causal: true
+WorldParams.tect: TectonicParams.belt_sheets: true
+WorldParams.tect: TectonicParams.belt_rock: true
+WorldParams.tect: TectonicParams.high_ceiling: true
+WorldParams.volc: VolcanismParams.count: 20
+WorldParams.volc: VolcanismParams.age: 0.4
+WorldParams.volc: VolcanismParams.provinces: true
+WorldParams.volc: VolcanismParams.exclude_transform: true
+WorldParams.volc: VolcanismParams.edifice_model: true
+WorldParams.volc: VolcanismParams.fill_edifice_pits: true
+WorldParams.volc: VolcanismParams.morphometry: true
+WorldParams.volc: VolcanismParams.cinder_grid_law: true
+WorldParams.volc: VolcanismParams.gully_by_kind: false
+WorldParams.volc: VolcanismParams.cinder_floor_cull: true
+WorldParams.volc: VolcanismParams.dry_active_craters: true
+WorldParams.volc: VolcanismParams.lava_bench: true
+WorldParams.volc: VolcanismParams.kind_caldera: true
+WorldParams.volc: VolcanismParams.kind_dome: true
+WorldParams.volc: VolcanismParams.kind_maar: true
+WorldParams.volc: VolcanismParams.kind_supervolcano: true
+WorldParams.volc: VolcanismParams.kind_flood_basalt: true
+WorldParams.volc: VolcanismParams.kinds_force_rare: false
+WorldParams.volc: VolcanismParams.super_scalloped_rim: true
+WorldParams.volc: VolcanismParams.maar_water_sites: true
+WorldParams.crater: CraterParams.count: 100
+WorldParams.crater: CraterParams.age: 0.5
+WorldParams.crater: CraterParams.physical_model: true
+WorldParams.crater: CraterParams.surface_age_myr: 100.0
+WorldParams.planet: PlanetParams.g: 1.0
+WorldParams.planet: PlanetParams.rotation_hours: 24.0
+WorldParams.planet: PlanetParams.axial_tilt_deg: 23.4
+WorldParams.climate: ClimateInputParams.lat_n: 55.0
+WorldParams.climate: ClimateInputParams.lat_s: 5.0
+WorldParams.climate: ClimateInputParams.equator_temp: 30.0
+WorldParams.climate: ClimateInputParams.pole_temp: -25.0
+WorldParams.climate: ClimateInputParams.lapse_rate: 6.5
+WorldParams.climate: ClimateInputParams.albedo_k: 0.0
+WorldParams.climate: ClimateInputParams.zonal_k: 0.5
+WorldParams.climate: ClimateInputParams.wind_manual: false
+WorldParams.climate: ClimateInputParams.wind_dir_deg: 0.0
+WorldParams.climate: ClimateInputParams.press_k: 0.6
+WorldParams.climate: ClimateInputParams.ocean_hum: 1.0
+WorldParams.climate: ClimateInputParams.evap: 0.12
+WorldParams.climate: ClimateInputParams.ocean: 1.0
+WorldParams.climate: ClimateInputParams.rain_k: 1.0
+WorldParams.climate: ClimateInputParams.rain_dep: 0.35
+WorldParams.climate: ClimateInputParams.bulk_evap: true
+WorldParams.climate: ClimateInputParams.w_iters: 70
+WorldParams.climate: ClimateInputParams.terrain_wind_deflection: true
+WorldParams.climate: ClimateInputParams.currents: true
+WorldParams.climate: ClimateInputParams.current_k: 1.0
+WorldParams.climate: ClimateInputParams.rain_bspline: true
+WorldParams.stream: StreamParams.uplift: 0.0
+WorldParams.stream: StreamParams.k: 0.012
+WorldParams.stream: StreamParams.iters: 15
+WorldParams.stream: StreamParams.deposit: 0.3
+WorldParams.stream: StreamParams.climate_k: 0.5
+WorldParams.passes: ErosionPassParams.velocity: false
+WorldParams.passes: ErosionPassParams.velo_iters: 60
+WorldParams.passes: ErosionPassParams.velo_strength: 0.5
+WorldParams.passes: ErosionPassParams.velo_meander: 0.6
+WorldParams.passes: ErosionPassParams.glacial: true
+WorldParams.passes: ErosionPassParams.glacial_kg: 0.15
+WorldParams.passes: ErosionPassParams.glacial_mg: 0.4
+WorldParams.passes: ErosionPassParams.glacial_snowline: 0.65
+WorldParams.passes: ErosionPassParams.glacial_ela: true
+WorldParams.passes: ErosionPassParams.glacial_u_factor: 0.6
+WorldParams.passes: ErosionPassParams.glacial_passes: 8
+WorldParams.passes: ErosionPassParams.coastal: false
+WorldParams.passes: ErosionPassParams.wave_str: 0.5
+WorldParams.passes: ErosionPassParams.estuary_depth: 0.08
+WorldParams.passes: ErosionPassParams.marsh_band: 0.03
+WorldParams.passes: ErosionPassParams.coastal_passes: 4
+WorldParams.passes: ErosionPassParams.hillslope: false
+WorldParams.passes: ErosionPassParams.diffuse_d: 0.15
+WorldParams.passes: ErosionPassParams.diffuse_passes: 6
+WorldParams.passes: ErosionPassParams.sediment_fill: false
+WorldParams.passes: ErosionPassParams.sediment_capacity: 6.0
+WorldParams.passes: ErosionPassParams.evolve_cycles: 0
+WorldParams.passes: ErosionPassParams.tidal_flats: false
+WorldParams.passes: ErosionPassParams.tidal_k: 0.45
+WorldParams.world_structure: WorldStructureParams.enabled: false
+WorldParams.world_structure: WorldStructureParams.continentality: 0.3
+WorldParams.world_structure: WorldStructureParams.fragmentation: 0.5
+WorldParams.world_structure: WorldStructureParams.tectonic_energy: 0.6
+WorldParams.world_structure: WorldStructureParams.ocean_depth: 0.6
+WorldParams.world_structure: WorldStructureParams.hotspot_density: 0.2
+WorldParams.civ: CivParams.villages: false
+WorldParams.civ: CivParams.metropolis: false
+WorldParams.civ: CivParams.recovery_phase: 0
+WorldParams.civ: CivParams.biome_k: false
+WorldParams.civ: CivParams.factions: 6
+WorldParams.civ: CivParams.seed_thresh: 0.42
+WorldParams.civ: CivParams.seed_suppress_div: 22.0
+WorldParams.civ: CivParams.fixed_counts: false
+WorldParams.civ: CivParams.counts.0
+WorldParams.civ: CivParams.counts.0
+WorldParams.civ: CivParams.counts.0
+WorldParams.civ: CivParams.counts.0
+WorldParams.civ: CivParams.counts.0
+WorldParams.civ: CivParams.garrison_exposure_scale: 1.0
+WorldParams.civ: CivParams.merge_ways: true
+WorldParams.civ: CivParams.river_front: true
+WorldParams.civ: CivParams.map_rivers: true
+WorldParams.civ: CivParams.harbour_box: true
+WorldParams.civ: CivParams.port_shore: true
+WorldParams.civ: CivParams.map_crossings: true
+WorldParams.civ: CivParams.port_reach: true
+WorldParams.civ: CivParams.planner_dominant_biome: true
+WorldParams.civ: CivParams.jp_river_current_im: true
+WorldParams.civ: CivParams.jp_hull_table_io: true
+WorldParams.civ: CivParams.jp_hull_pax_io: true
+WorldParams.civ: CivParams.jp_river_reading_ki: true
+WorldParams.civ: CivParams.sea_lanes: true
+WorldParams.civ: CivParams.river_ports: true
+WorldParams.civ: CivParams.site_map_terms: true
+WorldParams.civ: CivParams.junction_settlements: true
+WorldParams.civ: CivParams.bank_sites: true
+WorldParams.civ: CivParams.founding_year: true
+WorldParams.civ: CivParams.base_ag_tech: 1
+WorldParams.civ: CivParams.loose_garrisons: true
+WorldParams.civ: CivParams.border_friction: 0.6
+WorldParams.civ: CivParams.city_states: true
+WorldParams.use_gpu: false
+WorldParams.streak: StreakSpikeParams.skip_light_pass: false
+WorldParams.streak: StreakSpikeParams.skip_channel_carve: false

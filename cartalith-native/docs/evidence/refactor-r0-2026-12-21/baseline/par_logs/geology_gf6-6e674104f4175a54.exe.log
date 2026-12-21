@@ -1,0 +1,7 @@
+
+running 2 tests
+test with_the_processes_on_valleys_widen_in_weak_rock_and_narrow_in_strong ... ok
+test with_the_processes_off_the_carve_switch_still_acts_and_without_a_column_changes_nothing ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.92s
+

@@ -1,0 +1,10 @@
+
+running 5 tests
+test simple_volcanism_path_is_identity_and_marks_unclassified ... ok
+test the_column_is_deterministic ... ok
+test real_worlds_have_a_live_consistent_column ... ok
+test the_column_does_not_depend_on_erosion_or_climate ... ok
+test geology_stage_leaves_every_other_array_bit_identical ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.39s
+

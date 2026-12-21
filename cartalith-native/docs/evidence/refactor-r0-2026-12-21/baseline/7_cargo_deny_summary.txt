@@ -1,0 +1,20 @@
+RUSTSEC-2026-0367 | zip 8.6.0 | Insecure Preservation of SUID/SGID Bits during ZIP Extraction Leading to Potential Privilege Escalation
+RUSTSEC-2026-0368 | zip 8.6.0 | zip: `ZipArchive::extract` creates symbolic links whose attacker-controlled targets are outside the destination directory
+RUSTSEC-2026-0369 | zip 8.6.0 | ZipStreamReader::extract() and ZipArchive::extract() apply Unix permissions through symlinks without confining the target
+RUSTSEC-2026-0385 | ctutils 0.4.2 | Non-constant-time mask generation and `u128` comparisons
+RUSTSEC-2026-0391 | zstd 0.13.3 | Data from an abandoned stream leaks into the next stream on a reused context
+RUSTSEC-2026-0398 | zstd-safe 7.2.4 | `Seekable::decompress` sets a `Vec` length beyond its capacity for offsets past the end
+RUSTSEC-2026-0403 | zstd-safe 7.2.4 | Uninitialized memory exposed when streaming decompression of a legacy frame fails
+RUSTSEC-2026-0410 | zstd-sys 2.0.16+zstd.1.5.7 | WebAssembly allocator shim corrupts memory on allocation failure
+RUSTSEC-2026-0429 | zip 8.6.0 | zip: `ZipArchive::extract` aborts the process on a symlink entry with a large declared size
+RUSTSEC-2026-0545 | zip 8.6.0 | AES entries returned without checking their authentication code when the data ends early or is empty
+RUSTSEC-2026-0546 | zip 8.6.0 | `ZipArchive::extract` can write outside the destination through absolute or chained symlink targets
+RUSTSEC-2026-0547 | zip 8.6.0 | Legacy Shrink, Reduce and Implode decoders preallocate the declared uncompressed size
+RUSTSEC-2026-0548 | zip 8.6.0 | `ZipStreamReader` extracts entries under local-header names that can differ from the central directory
+RUSTSEC-2026-0649 | serde_json 1.0.151 | Deserializing RawValue from Map skips JSON validation
+RUSTSEC-2026-0650 | serde_json 1.0.151 | Parsing Value from untrusted input can overflow stack
+RUSTSEC-2026-0659 | serde_json 1.0.151 | Deserialization of `bool` in a map key can produce non-UTF-8 error message
+yanked | pin-project-lite 0.2.17
+yanked | serde 1.0.229
+yanked | serde_core 1.0.229
+yanked | serde_derive 1.0.229

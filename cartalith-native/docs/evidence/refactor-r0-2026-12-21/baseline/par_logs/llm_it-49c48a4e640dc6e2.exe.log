@@ -1,0 +1,60 @@
+
+running 55 tests
+test ac1_static_sources::regenerate_static_sources ... ignored, rewrites data/action_static_sources.json; run it after a shell change
+test llm1_bars::a_json_escaped_key_is_scrubbed ... ok
+test llm1_bars::a_length_cut_tool_call_is_reported_as_a_cut ... ok
+test llm1_bars::a_multi_chunk_stream_parses_to_the_expected_text ... ok
+test llm1_bars::absent_usage_is_absent_and_a_cut_stream_is_an_error ... ok
+test llm1_bars::a_streamed_tool_call_is_reassembled_and_validated ... ok
+test llm1_bars::base_urls_are_validated_and_never_echoed ... ok
+test llm1_bars::an_oversized_error_body_is_truncated ... ok
+test llm1_bars::finish_reason_without_done_is_accepted_only_when_the_stream_is_clean ... ok
+test llm1_bars::invalid_requests_and_keys_are_refused_without_echo ... ok
+test llm1_bars::key_character_set_and_nameless_call_message ... ok
+test llm1_bars::every_chunking_of_the_stream_gives_identical_events ... ok
+test llm1_bars::malformed_tool_call_json_is_rejected ... ok
+test llm1_bars::nothing_follows_the_terminal_event ... ok
+test llm1_bars::one_bad_call_rejects_the_batch ... ok
+test llm1_bars::the_mask_shows_at_most_the_last_four_characters ... ok
+test llm1_bars::the_key_never_appears_in_debug_or_error_output ... ok
+test llm1_bars::the_mock_records_requests ... ok
+test llm1_bars::the_request_carries_max_tokens_and_the_key_only_in_its_header ... ok
+test llm1_bars::transport_failures_end_in_one_error ... ok
+test llm1_bars::unoffered_names_empty_and_non_object_arguments_are_rejected ... ok
+test llm3_live_fixtures::real_error_bodies_become_provider_errors ... ok
+test llm3_live_fixtures::real_usage_chunk_is_read_exactly ... ok
+test llm4_bars::a_stream_without_usage_reports_none ... ok
+test llm4_bars::a_transient_failure_is_retried_once_and_succeeds ... ok
+test llm4_bars::an_error_body_echoing_the_key_is_scrubbed ... ok
+test llm3_live_fixtures::real_text_stream_decodes_to_its_own_text_at_every_cut ... ok
+test llm4_bars::at_most_one_automatic_retry ... ok
+test llm4_bars::every_request_carries_max_tokens ... ok
+test llm4_bars::anthropic_typed_events_decode ... ok
+test llm4_bars::openai_compatible_decodes_through_the_same_entry ... ok
+test llm4_bars::unfixable_and_post_delivery_failures_are_not_retried ... ok
+test models_wires::a_hostile_cursor_is_not_followed ... ok
+test models_wires::anthropic_pages_and_the_cap ... ok
+test models_wires::anthropic_recorded ... ok
+test models_wires::fault_text_is_scrubbed ... ok
+test models_wires::hostile_ids_are_dropped_not_repaired ... ok
+test models_wires::listing_uses_the_chat_gate ... ok
+test models_wires::lm_studio_v0_recorded ... ok
+test models_wires::loaded_models_come_first ... ok
+test models_wires::not_a_model_list ... ok
+test models_wires::ollama_tags_recorded ... ok
+test models_wires::openai_style_recorded_has_ids_and_nothing_invented ... ok
+test models_wires::plans ... ok
+test models_wires::huge_list_is_capped ... ok
+test models_wires::reasons_name_the_fix ... ok
+test models_wires::request_refusals ... ok
+test models_wires::requests_per_wire ... ok
+test models_wires::rich_source_falls_back_once ... ok
+test models_wires::retry_rule ... ok
+test models_wires::statuses ... ok
+test no_network::no_network_dependency ... ok
+test no_network::no_source_file_touches_the_network ... ok
+test ac1_static_sources::committed_static_sources_match_the_shell_source ... ok
+test ac1_static_sources::the_scan_is_not_silently_empty ... ok
+
+test result: ok. 54 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

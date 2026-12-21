@@ -1,0 +1,11 @@
+
+running 6 tests
+test routed_sediment_becomes_regolith_exactly ... ok
+test the_light_pass_and_the_carve_replay_exactly ... ok
+test at_contrast_zero_the_treatment_terrain_is_the_controls ... ok
+test with_the_switch_off_rock_reads_change_nothing ... ok
+test with_the_switch_on_the_world_changes ... ok
+test the_evolved_column_stays_well_formed ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.69s
+

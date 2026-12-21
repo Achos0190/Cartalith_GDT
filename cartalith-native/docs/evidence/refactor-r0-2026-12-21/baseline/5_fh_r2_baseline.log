@@ -1,0 +1,403 @@
+Mon Dec 21 13:09:36 WEST 2026
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:375:9
+    |
+375 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:225:81
+    |
+225 |     compute_flexure, compute_height, compute_heterogeneity, compute_resistance, compute_stress, compute_warp,
+    |                                                                                 ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2919:4
+     |
+2919 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8222:9
+     |
+8222 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:184:12
+    |
+167 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+184 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1225:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1225 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2518:8
+     |
+2518 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7025:15
+     |
+7025 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7172:15
+     |
+7172 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:9195:4
+     |
+9195 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11127:12
+      |
+11052 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11127 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12150:9
+      |
+12149 | pub struct RiverPost {
+      |            --------- field in this struct
+12150 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13581:8
+      |
+13581 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15588:8
+      |
+15588 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: fields `gw` and `gh` are never read
+   --> crates\cartalith-godot\src\river_field.rs:599:5
+    |
+596 | pub struct PaintSource {
+    |            ----------- fields in this struct
+...
+599 |     gw: usize,
+    |     ^^
+600 |     gh: usize,
+    |     ^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1156:8
+     |
+1020 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1156 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.16s
+     Running unittests src\lib.rs (C:/cw/r0-target\debug\deps\cartalith_godot-e45bc45a4e61c9b1.exe)
+
+running 7 tests
+COST gw 384: 33 settlements, 828 flows; belief run median 1.318 ms (1.305..1.368); trade_flows median 0.160 ms (0.154..0.251)
+FHR2 (12345, 800, 6, 0x12ad5407c90b2d2f, 0xa4dcb7a50c61ec87, 0xdb9c8928c653916a, 0xc12737b35509ae32), // 32 settlements, 15 pairs, 3 towns, 4391 buildings
+BLD 12345/800/6 #19 at (269,91) pop 23430 proxy riverthrough kind coast real true rpath 0 rw 12 wet 0.686 sea 0.686 tgt 20000 housed 5704 (29%) bld 1172 parcels 1198 street 10098
+M5 seed 12345 base earth_mother (1 settlements): plain 3def669feb05fa45/a3fb9b37716ff489 unedited a3fb9b37716ff489 same-value a3fb9b37716ff489 recorded-only a3fb9b37716ff489 membership=Birth 545ef5578c9fc971
+BLD 12345/800/6 #1 at (68,24) pop 21927 proxy river kind river real true rpath 3 rw 38 wet 0.043 sea 0.000 tgt 20000 housed 15049 (75%) bld 3219 parcels 3087 street 27401
+BLD 12345/800/6 #0 at (1,125) pop 21364 proxy river kind river real true rpath 4 rw 38 wet 0.046 sea 0.000 tgt 20000 housed 0 (0%) bld 0 parcels 0 street 1059
+
+BLDROW 12345/800/6 4391
+M2 seed 12345 800 km 6 f: 28 settlements, 880 flows; hubs 3/3 plural; isolated 0/0 converged
+FHR2 (12345, 800, 24, 0x83fc2cde5ba874d6, 0x3def669feb05fa45, 0x699d0dfdbb9edec9, 0x3b88c350567e4c2c), // 33 settlements, 276 pairs, 3 towns, 10742 buildings
+M2 seed 12345 800 km 24 f: 28 settlements, 828 flows; hubs 0/3 plural; isolated 0/0 converged
+BLD 12345/800/24 #2 at (73,2) pop 24588 proxy river kind river real true rpath 3 rw 45 wet 0.052 sea 0.000 tgt 20000 housed 16224 (81%) bld 3530 parcels 3314 street 28409
+M5 seed 314159 base earth_mother (2 settlements): plain de2854bc7dec4da1/a128f7944e175253 unedited a128f7944e175253 same-value a128f7944e175253 recorded-only a128f7944e175253 membership=Birth 20dd5d59be119316
+BLD 12345/800/24 #6 at (40,2) pop 24449 proxy river kind river real true rpath 3 rw 38 wet 0.053 sea 0.000 tgt 20000 housed 16312 (82%) bld 3449 parcels 3534 street 27397
+BLD 12345/800/24 #15 at (107,69) pop 22603 proxy river kind river real true rpath 3 rw 38 wet 0.050 sea 0.000 tgt 20000 housed 17165 (86%) bld 3763 parcels 3586 street 28386
+
+BLDROW 12345/800/24 10742
+M2 seed 12345 40075 km 6 f: 22 settlements, 73 flows; hubs 0/3 plural; isolated 0/0 converged
+FHR2 (12345, 40075, 6, 0x12ad5407c90b2d2f, 0x2504fd5e5c087f1e, 0xdaacf43f6dfba335, 0xc63a6ccb775be1f3), // 29 settlements, 15 pairs, 3 towns, 9846 buildings
+M5 seed 404 base earth_mother (1 settlements): plain 1d4201a76a920c66/0d080d3dab2f97d0 unedited 0d080d3dab2f97d0 same-value 0d080d3dab2f97d0 recorded-only 0d080d3dab2f97d0 membership=Birth a9b7704e67ea1240
+BLD 12345/40075/6 #4 at (208,45) pop 26028 proxy river kind river real true rpath 3 rw 38 wet 0.040 sea 0.000 tgt 20000 housed 17139 (86%) bld 3703 parcels 3462 street 26944
+BLD 12345/40075/6 #10 at (142,91) pop 24709 proxy river kind river real true rpath 3 rw 45 wet 0.053 sea 0.000 tgt 20000 housed 13827 (69%) bld 3212 parcels 2882 street 23736
+BLD 12345/40075/6 #1 at (371,32) pop 22261 proxy river kind river real true rpath 3 rw 38 wet 0.046 sea 0.000 tgt 20000 housed 13582 (68%) bld 2931 parcels 3009 street 20026
+
+BLDROW 12345/40075/6 9846
+COST gw 1024: 43 settlements, 1859 flows; belief run median 1.941 ms (1.930..2.123); trade_flows median 0.378 ms (0.307..0.791)
+test fh_r2_baseline::fh_r2_m2_belief_cost ... ok
+M5 seed 707 base earth_mother (1 settlements): plain eb4d0dd57239887d/4696fa9da3476dc5 unedited 4696fa9da3476dc5 same-value 4696fa9da3476dc5 recorded-only 4696fa9da3476dc5 membership=Birth 72c182e366eaf379
+M2 seed 12345 40075 km 24 f: 22 settlements, 73 flows; hubs 3/3 plural; isolated 0/0 converged
+FHR2 (12345, 40075, 24, 0x83fc2cde5ba874d6, 0xa65f74015314d29c, 0x4518f1be2f2354c4, 0x57854ae52f02a7ef), // 29 settlements, 276 pairs, 3 towns, 9200 buildings
+BLD 12345/40075/24 #4 at (208,45) pop 26028 proxy river kind river real true rpath 3 rw 38 wet 0.040 sea 0.000 tgt 20000 housed 13837 (69%) bld 2907 parcels 2833 street 24081
+BLD 12345/40075/24 #6 at (209,91) pop 24959 proxy riverthrough kind riverthrough real true rpath 3 rw 24 wet 0.040 sea 0.000 tgt 20000 housed 15590 (78%) bld 3369 parcels 3181 street 24831
+BLD 12345/40075/24 #10 at (142,91) pop 24709 proxy river kind river real true rpath 3 rw 45 wet 0.053 sea 0.000 tgt 20000 housed 13624 (68%) bld 2924 parcels 2848 street 22446
+
+BLDROW 12345/40075/24 9200
+M6 policy plural: mean minority share 0.61113 over 166 settlements (5 seeds)
+M5 seed 24601 base earth_mother (1 settlements): plain 9118322336a620b4/01c3175e4f0b7d17 unedited 01c3175e4f0b7d17 same-value 01c3175e4f0b7d17 recorded-only 01c3175e4f0b7d17 membership=Birth dd9ffb97ddb8a0ca
+M5 TOTAL: membership override moved the belief run on 5 of 5 worlds
+test fh_r2_baseline::fh_r2_m5_custom_axes ... ok
+M2 seed 314159 800 km 6 f: 28 settlements, 903 flows; hubs 3/3 plural; isolated 0/0 converged
+FHR2 (314159, 800, 6, 0x12ad5407c90b2d2f, 0xcb018f31d0b5b698, 0x199c9ae1b8b0d0b3, 0x9db442163432ce03), // 32 settlements, 15 pairs, 3 towns, 10980 buildings
+BLD 314159/800/6 #4 at (374,219) pop 25489 proxy river kind river real true rpath 3 rw 31 wet 0.044 sea 0.000 tgt 20000 housed 16411 (82%) bld 3556 parcels 3345 street 25782
+BLD 314159/800/6 #2 at (305,25) pop 24559 proxy riverthrough kind riverthrough real true rpath 2 rw 38 wet 0.094 sea 0.070 tgt 20000 housed 16557 (83%) bld 3520 parcels 3386 street 28007
+BLD 314159/800/6 #10 at (119,97) pop 23977 proxy river kind river real true rpath 3 rw 31 wet 0.040 sea 0.000 tgt 20000 housed 18533 (93%) bld 3904 parcels 3898 street 28951
+
+BLDROW 314159/800/6 10980
+M2 seed 314159 800 km 24 f: 28 settlements, 943 flows; hubs 3/3 plural; isolated 0/0 converged
+FHR2 (314159, 800, 24, 0x83fc2cde5ba874d6, 0xde2854bc7dec4da1, 0x53d286243130f0d3, 0x38ae975bae58b207), // 33 settlements, 276 pairs, 3 towns, 8187 buildings
+M2 seed 314159 40075 km 6 f: 22 settlements, 30 flows; hubs 3/3 plural; isolated 1/1 converged
+BLD 314159/800/24 #2 at (305,25) pop 24559 proxy riverthrough kind riverthrough real true rpath 2 rw 38 wet 0.094 sea 0.070 tgt 20000 housed 16557 (83%) bld 3520 parcels 3386 street 28007
+BLD 314159/800/24 #10 at (119,97) pop 23977 proxy river kind river real true rpath 3 rw 31 wet 0.040 sea 0.000 tgt 20000 housed 17092 (85%) bld 3637 parcels 3588 street 29162
+BLD 314159/800/24 #5 at (341,102) pop 22771 proxy riverthrough kind riverthrough real true rpath 2 rw 38 wet 0.477 sea 0.457 tgt 20000 housed 4961 (25%) bld 1030 parcels 1082 street 10594
+
+BLDROW 314159/800/24 8187
+FHR2 (314159, 40075, 6, 0x12ad5407c90b2d2f, 0x9f6fc09bd00755ee, 0x36b3e9a49aecd081, 0x128fd874d0f4422f), // 30 settlements, 15 pairs, 3 towns, 10983 buildings
+M2 seed 314159 40075 km 24 f: 22 settlements, 30 flows; hubs 0/3 plural; isolated 0/0 converged
+BLD 314159/40075/6 #6 at (356,164) pop 24831 proxy river kind river real true rpath 3 rw 38 wet 0.046 sea 0.000 tgt 20000 housed 17592 (88%) bld 3649 parcels 3549 street 316730
+BLD 314159/40075/6 #1 at (49,139) pop 22205 proxy river kind river real true rpath 3 rw 38 wet 0.046 sea 0.000 tgt 20000 housed 13920 (70%) bld 3034 parcels 3209 street 21716
+BLD 314159/40075/6 #0 at (320,62) pop 21505 proxy riverthrough kind riverthrough real true rpath 2 rw 24 wet 0.027 sea 0.000 tgt 20000 housed 19469 (97%) bld 4300 parcels 3960 street 31941
+
+BLDROW 314159/40075/6 10983
+M2 seed 404 800 km 6 f: 28 settlements, 704 flows; hubs 3/3 plural; isolated 0/0 converged
+FHR2 (314159, 40075, 24, 0x83fc2cde5ba874d6, 0x8bfb59e6d8337f4f, 0x6af135d5bb2bb129, 0xda13b40d7ca11392), // 29 settlements, 276 pairs, 3 towns, 9654 buildings
+BLD 314159/40075/24 #2 at (286,77) pop 24830 proxy river kind river real true rpath 3 rw 38 wet 0.050 sea 0.000 tgt 20000 housed 15569 (78%) bld 3357 parcels 3569 street 25458
+BLD 314159/40075/24 #10 at (225,105) pop 24637 proxy riverthrough kind riverthrough real true rpath 2 rw 38 wet 0.024 sea 0.000 tgt 20000 housed 18975 (95%) bld 4191 parcels 3891 street 32455
+BLD 314159/40075/24 #16 at (318,118) pop 21826 proxy river kind river real true rpath 3 rw 38 wet 0.047 sea 0.000 tgt 20000 housed 10317 (52%) bld 2106 parcels 2879 street 607171
+
+BLDROW 314159/40075/24 9654
+M6 policy tolerant_establishment: mean minority share 0.58818 over 166 settlements (5 seeds)
+M2 seed 404 800 km 24 f: 28 settlements, 755 flows; hubs 3/3 plural; isolated 0/0 converged
+FHR2 (404, 800, 6, 0x12ad5407c90b2d2f, 0x4469fcdc23faf605, 0x9c2552551cc423df, 0x9b7e70d093fefb47), // 30 settlements, 15 pairs, 3 towns, 6398 buildings
+M2 seed 404 40075 km 6 f: 22 settlements, 10 flows; hubs 2/3 plural; isolated 1/1 converged
+BLD 404/800/6 #4 at (76,4) pop 25566 proxy river kind river real true rpath 3 rw 38 wet 0.050 sea 0.000 tgt 20000 housed 14165 (71%) bld 2981 parcels 2855 street 23043
+BLD 404/800/6 #2 at (3,121) pop 24633 proxy river kind river real true rpath 3 rw 38 wet 0.039 sea 0.000 tgt 20000 housed 11492 (57%) bld 2396 parcels 2368 street 20312
+BLD 404/800/6 #12 at (287,23) pop 20422 proxy riverthrough kind riverthrough real true rpath 2 rw 31 wet 0.733 sea 0.712 tgt 20000 housed 4753 (24%) bld 1021 parcels 1071 street 8119
+
+BLDROW 404/800/6 6398
+M2 seed 404 40075 km 24 f: 22 settlements, 10 flows; hubs 2/3 plural; isolated 0/0 converged
+FHR2 (404, 800, 24, 0x83fc2cde5ba874d6, 0x1d4201a76a920c66, 0xa08f002e552c8af0, 0xb3bdccecef789855), // 33 settlements, 276 pairs, 3 towns, 10887 buildings
+BLD 404/800/24 #6 at (30,115) pop 24508 proxy river kind river real true rpath 3 rw 31 wet 0.053 sea 0.000 tgt 20000 housed 14451 (72%) bld 3037 parcels 3087 street 23231
+BLD 404/800/24 #10 at (14,106) pop 24007 proxy river kind river real true rpath 3 rw 31 wet 0.047 sea 0.000 tgt 20000 housed 18210 (91%) bld 4071 parcels 3819 street 26792
+BLD 404/800/24 #20 at (31,23) pop 23578 proxy river kind river real true rpath 3 rw 31 wet 0.053 sea 0.000 tgt 20000 housed 17389 (87%) bld 3779 parcels 3711 street 28495
+
+BLDROW 404/800/24 10887
+M2 seed 707 800 km 6 f: 28 settlements, 640 flows; hubs 2/3 plural; isolated 0/0 converged
+FHR2 (404, 40075, 6, 0x12ad5407c90b2d2f, 0x1a1ecf7a73fff81a, 0xa45b7d856035f145, 0x143110ffa321cd06), // 31 settlements, 15 pairs, 3 towns, 11660 buildings
+BLD 404/40075/6 #4 at (223,188) pop 25972 proxy riverthrough kind riverthrough real true rpath 2 rw 38 wet 0.021 sea 0.000 tgt 20000 housed 17321 (87%) bld 3771 parcels 4021 street 328366
+M2 seed 707 800 km 24 f: 28 settlements, 648 flows; hubs 3/3 plural; isolated 0/0 converged
+BLD 404/40075/6 #19 at (258,121) pop 24116 proxy river kind river real true rpath 3 rw 38 wet 0.050 sea 0.000 tgt 20000 housed 15787 (79%) bld 3497 parcels 3516 street 314625
+BLD 404/40075/6 #1 at (106,132) pop 22277 proxy riverthrough kind riverthrough real true rpath 2 rw 38 wet 0.027 sea 0.000 tgt 20000 housed 19625 (98%) bld 4392 parcels 4185 street 28416
+
+BLDROW 404/40075/6 11660
+FHR2 (404, 40075, 24, 0x83fc2cde5ba874d6, 0x60b3aef1760e8e61, 0xf08d9040ea87801e, 0xefb59998c92903b3), // 36 settlements, 276 pairs, 3 towns, 10834 buildings
+M2 seed 707 40075 km 6 f: 22 settlements, 77 flows; hubs 3/3 plural; isolated 0/0 converged
+BLD 404/40075/24 #4 at (223,188) pop 25972 proxy riverthrough kind riverthrough real true rpath 2 rw 38 wet 0.021 sea 0.000 tgt 20000 housed 19334 (97%) bld 4189 parcels 4385 street 178514
+BLD 404/40075/24 #20 at (183,140) pop 24529 proxy riverthrough kind riverthrough real true rpath 2 rw 24 wet 0.027 sea 0.000 tgt 20000 housed 18387 (92%) bld 3994 parcels 3768 street 29224
+BLD 404/40075/24 #19 at (258,121) pop 24116 proxy river kind river real true rpath 3 rw 38 wet 0.050 sea 0.000 tgt 20000 housed 12147 (61%) bld 2651 parcels 2840 street 312806
+
+BLDROW 404/40075/24 10834
+M6 policy exclusive_establishment: mean minority share 0.24561 over 166 settlements (5 seeds)
+M2 seed 707 40075 km 24 f: 22 settlements, 77 flows; hubs 0/3 plural; isolated 0/0 converged
+FHR2 (707, 800, 6, 0x12ad5407c90b2d2f, 0xbd38d0a7e89e6e5e, 0xb360ba3408082f12, 0x02d73777a22df0a8), // 31 settlements, 15 pairs, 3 towns, 9905 buildings
+BLD 707/800/6 #4 at (81,49) pop 25569 proxy river kind river real true rpath 3 rw 31 wet 0.040 sea 0.000 tgt 20000 housed 16968 (85%) bld 3745 parcels 3558 street 28865
+BLD 707/800/6 #10 at (290,52) pop 23686 proxy river kind river real true rpath 3 rw 31 wet 0.040 sea 0.000 tgt 20000 housed 13744 (69%) bld 2936 parcels 2978 street 23289
+BLD 707/800/6 #1 at (307,153) pop 21889 proxy river kind river real true rpath 3 rw 38 wet 0.040 sea 0.000 tgt 20000 housed 14966 (75%) bld 3224 parcels 3087 street 26858
+
+BLDROW 707/800/6 9905
+M2 seed 24601 800 km 6 f: 28 settlements, 810 flows; hubs 3/3 plural; isolated 0/0 converged
+FHR2 (707, 800, 24, 0x83fc2cde5ba874d6, 0xeb4d0dd57239887d, 0x9c5a4e2e08d8fe05, 0x6970cc9f98cde6cf), // 34 settlements, 276 pairs, 3 towns, 11344 buildings
+BLD 707/800/24 #10 at (290,52) pop 23686 proxy river kind river real true rpath 3 rw 31 wet 0.040 sea 0.000 tgt 20000 housed 14960 (75%) bld 3190 parcels 3242 street 26909
+BLD 707/800/24 #21 at (253,169) pop 21419 proxy river kind river real true rpath 3 rw 31 wet 0.047 sea 0.000 tgt 20000 housed 14477 (72%) bld 3174 parcels 2985 street 25128
+BLD 707/800/24 #7 at (216,171) pop 20450 proxy river kind river real true rpath 3 rw 31 wet 0.044 sea 0.000 tgt 20000 housed 21824 (109%) bld 4980 parcels 4560 street 38616
+
+BLDROW 707/800/24 11344
+M2 seed 24601 800 km 24 f: 28 settlements, 813 flows; hubs 3/3 plural; isolated 0/0 converged
+FHR2 (707, 40075, 6, 0x12ad5407c90b2d2f, 0x2806b05901ca627b, 0xf282981471a73b61, 0x5e9bcd8a48f8b027), // 30 settlements, 15 pairs, 3 towns, 11210 buildings
+BLD 707/40075/6 #6 at (38,128) pop 25014 proxy riverthrough kind coast real true rpath 0 rw 12 wet 0.292 sea 0.292 tgt 20000 housed 17493 (87%) bld 3632 parcels 3568 street 28933
+BLD 707/40075/6 #2 at (357,78) pop 25000 proxy riverthrough kind riverthrough real true rpath 3 rw 17 wet 0.015 sea 0.000 tgt 20000 housed 15475 (77%) bld 3383 parcels 3177 street 25599
+M2 seed 24601 40075 km 6 f: 22 settlements, 4 flows; hubs 3/3 plural; isolated 4/4 converged
+BLD 707/40075/6 #7 at (7,98) pop 21072 proxy riverthrough kind riverthrough real true rpath 2 rw 24 wet 0.021 sea 0.000 tgt 20000 housed 18808 (94%) bld 4195 parcels 3904 street 32069
+
+BLDROW 707/40075/6 11210
+FHR2 (707, 40075, 24, 0x83fc2cde5ba874d6, 0x5bc7a7b09e2a2dd2, 0xcbeadabed953b107, 0xb5dc3e390c4e38f0), // 33 settlements, 276 pairs, 3 towns, 14007 buildings
+M2 seed 24601 40075 km 24 f: 22 settlements, 4 flows; hubs 2/3 plural; isolated 0/0 converged
+M2 TOTAL: hubs 44/60 = 73.3 % plural (>= 2 faiths at >= 5 %; 44/60 counting the unaffiliated slot); isolated 6/6 = 100.0 % converged (>= 95 %); all settlements plural 316/500
+test fh_r2_baseline::fh_r2_m2_coexistence_bars ... ok
+BLD 707/40075/24 #4 at (346,62) pop 26004 proxy riverthrough kind riverthrough real true rpath 2 rw 31 wet 0.021 sea 0.000 tgt 20000 housed 24638 (123%) bld 5533 parcels 5402 street 334546
+BLD 707/40075/24 #20 at (110,156) pop 24846 proxy riverthrough kind riverthrough real true rpath 2 rw 17 wet 0.007 sea 0.000 tgt 20000 housed 18611 (93%) bld 4068 parcels 3773 street 29363
+BLD 707/40075/24 #19 at (138,92) pop 24379 proxy riverthrough kind riverthrough real true rpath 2 rw 38 wet 0.374 sea 0.347 tgt 20000 housed 19963 (100%) bld 4406 parcels 4230 street 32496
+
+BLDROW 707/40075/24 14007
+M6 policy persecuting: mean minority share 0.10555 over 166 settlements (5 seeds)
+test fh_r2_baseline::fh_r2_m6_policy_bars ... ok
+FHR2 (24601, 800, 6, 0x12ad5407c90b2d2f, 0x46d609e97abf2a82, 0x22f18cefe97771d2, 0x9541e860e11f5f1c), // 32 settlements, 15 pairs, 3 towns, 9646 buildings
+BLD 24601/800/6 #10 at (331,146) pop 24479 proxy river kind river real true rpath 3 rw 31 wet 0.044 sea 0.000 tgt 20000 housed 15678 (78%) bld 3451 parcels 3223 street 27052
+BLD 24601/800/6 #1 at (19,89) pop 22137 proxy river kind river real true rpath 3 rw 38 wet 0.053 sea 0.000 tgt 20000 housed 15746 (79%) bld 3409 parcels 3365 street 31775
+BLD 24601/800/6 #9 at (150,153) pop 20440 proxy river kind river real true rpath 3 rw 38 wet 0.040 sea 0.000 tgt 20000 housed 12854 (64%) bld 2786 parcels 2645 street 20998
+
+BLDROW 24601/800/6 9646
+FHR2 (24601, 800, 24, 0x83fc2cde5ba874d6, 0x9118322336a620b4, 0xaec7d1cdacf17897, 0x63928c396723278d), // 33 settlements, 276 pairs, 3 towns, 11569 buildings
+BLD 24601/800/24 #6 at (33,65) pop 24826 proxy river kind river real true rpath 4 rw 38 wet 0.050 sea 0.000 tgt 20000 housed 17992 (90%) bld 3998 parcels 3740 street 28869
+BLD 24601/800/24 #2 at (1,85) pop 24821 proxy river kind river real true rpath 3 rw 38 wet 0.044 sea 0.000 tgt 20000 housed 18408 (92%) bld 4124 parcels 3829 street 29431
+BLD 24601/800/24 #10 at (331,146) pop 24479 proxy river kind river real true rpath 3 rw 31 wet 0.044 sea 0.000 tgt 20000 housed 15678 (78%) bld 3447 parcels 3223 street 27052
+
+BLDROW 24601/800/24 11569
+FHR2 (24601, 40075, 6, 0x12ad5407c90b2d2f, 0x28ffcd02988f20a1, 0xa148f2580efc7d7f, 0xe4b70a4a528a8b4b), // 27 settlements, 15 pairs, 3 towns, 9440 buildings
+BLD 24601/40075/6 #4 at (66,108) pop 26012 proxy river kind river real true rpath 3 rw 38 wet 0.053 sea 0.000 tgt 20000 housed 15246 (76%) bld 3316 parcels 3227 street 26014
+BLD 24601/40075/6 #10 at (170,97) pop 24811 proxy riverthrough kind riverthrough real true rpath 3 rw 17 wet 0.017 sea 0.000 tgt 20000 housed 15319 (77%) bld 3232 parcels 3155 street 25622
+BLD 24601/40075/6 #5 at (370,115) pop 23228 proxy river kind river real true rpath 3 rw 38 wet 0.053 sea 0.000 tgt 20000 housed 14045 (70%) bld 2892 parcels 3383 street 130475
+
+BLDROW 24601/40075/6 9440
+FHR2 (24601, 40075, 24, 0x83fc2cde5ba874d6, 0x4f60ad6e81079659, 0x614c8b04ed12e0f3, 0xc9e0a72930903a95), // 33 settlements, 276 pairs, 3 towns, 11624 buildings
+test fh_r2_baseline::fh_r2_m1_moves_zero_bytes_against_m0 ... ok
+BLD 24601/40075/24 #4 at (66,108) pop 26012 proxy river kind river real true rpath 3 rw 38 wet 0.053 sea 0.000 tgt 20000 housed 15714 (79%) bld 3491 parcels 3318 street 25280
+BLD 24601/40075/24 #20 at (85,99) pop 25003 proxy river kind river real true rpath 3 rw 38 wet 0.047 sea 0.000 tgt 20000 housed 22360 (112%) bld 4657 parcels 4775 street 30906
+BLD 24601/40075/24 #2 at (235,119) pop 24954 proxy river kind river real true rpath 3 rw 38 wet 0.043 sea 0.000 tgt 20000 housed 16151 (81%) bld 3476 parcels 3355 street 23456
+
+BLDROW 24601/40075/24 11624
+BLDTOTAL 202507 housed 934185 target 1200000
+test fh_r2_baseline::fh_r2_urban_breakdown ... ok
+M3: 30 towns with no rite of their own identical; 296 towns given a rite {"church": 13, "mosque": 14, "shrine": 151, "temple": 118}; 519 faith sites changed rite; 124 of those towns' building lists moved {"mosque": 9, "shrine": 63, "temple": 52}; 234 houses appeared or vanished, 0 not under a site
+test fh_r2_baseline::fh_r2_m3_rite_only ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1623 filtered out; finished in 40.56s
+
+exit 0
+Mon Dec 21 13:10:17 WEST 2026

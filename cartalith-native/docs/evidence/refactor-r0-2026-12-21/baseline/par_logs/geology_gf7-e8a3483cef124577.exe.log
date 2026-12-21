@@ -1,0 +1,9 @@
+
+running 4 tests
+test a_scaled_age_is_deterministic ... ok
+test with_the_processes_on_older_worlds_are_more_eroded ... ok
+test with_the_processes_off_age_changes_nothing ... ok
+test every_clocked_call_site_runs_the_clocks_count ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.31s
+

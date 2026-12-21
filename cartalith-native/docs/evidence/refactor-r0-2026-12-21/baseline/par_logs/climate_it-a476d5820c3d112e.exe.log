@@ -1,0 +1,46 @@
+
+running 41 tests
+test deflect_flow_regression::deflect_flow_zero_strength_is_a_near_identity ... ok
+test golden_parity_deflect_flow::deflect_flow_custom_knobs ... ok
+test golden_parity_deflect_flow::deflect_flow_default_no_wrap ... ok
+test golden_parity_geoid::build_geoid_matches_the_reference_on_a_real_enabled_world ... ok
+test golden_parity_deflect_flow::deflect_flow_wrap_x ... ok
+test golden_parity_geoid::build_geoid_matches_the_reference_with_every_knob_moved_and_no_wrap ... ok
+test golden_parity_geoid::geo_at_is_zero_while_the_geoid_is_off ... ok
+test deflect_flow_regression::deflect_flow_is_deterministic_and_bends_around_a_ridge ... ok
+test golden_parity_geoid::the_object_assign_defaults_match_the_reference ... ok
+test golden_parity_geoid::refresh_geoid_derives_the_reference_s_own_rot_k_and_options ... ok
+test golden_parity_geoid::the_preview_matches_the_reference_while_the_toggle_is_off ... ok
+test golden_parity_koppen::compute_temp_into_matches_the_reference_at_both_solstices ... ok
+test golden_parity_koppen::build_koppen_matches_the_reference_over_its_own_seasonal_fields ... ok
+test golden_parity_koppen::every_captured_raster_value_names_a_real_koppen_key ... ok
+test golden_parity_geoid::every_knob_reaches_the_formula ... ok
+test golden_parity_moisture_correctors::moisture_correctors_case_0_region ... ok
+test golden_parity_koppen::the_frozen_key_order_and_palette_match_the_reference ... ok
+test golden_parity_moisture_correctors::moisture_correctors_case_1_world_wrap ... ok
+test golden_parity_koppen::the_classifier_s_thresholds_are_all_load_bearing ... ok
+test golden_parity_temperature::compute_temperature_case_0 ... ok
+test golden_parity_koppen::zero_declination_reproduces_the_annual_temperature_model ... ok
+test golden_parity_temperature::compute_temperature_case_1 ... ok
+test golden_parity_temperature::compute_temperature_case_2 ... ok
+test golden_parity_tides::compute_tide_field_matches_the_reference_with_gravity_love_number_and_two_moons_moved ... ok
+test golden_parity_tides::compute_tide_field_matches_the_reference_on_a_real_world ... ok
+test golden_parity_ocean_current::compute_ocean_current_world_mode ... ok
+test golden_parity_ocean_current::compute_ocean_current_region_mode_no_western ... ok
+test golden_parity_tides::compute_tide_field_matches_the_reference_with_the_geoid_on ... ok
+test golden_parity_tides::every_amplification_term_reaches_the_field ... ok
+test golden_parity_tides::tidal_forcing_matches_the_reference_including_its_own_coercions ... ok
+test golden_parity_tides::the_enable_gate_and_the_off_toggle_preview_match_the_reference ... ok
+test golden_parity_weather::simulate_weather_case_2 ... ok
+test golden_parity_weather::simulate_weather_case_0 ... ok
+test golden_parity_weather::simulate_weather_case_1 ... ok
+test golden_parity_windthrow::the_canopy_class_set_matches_the_reference ... ok
+test golden_parity_windthrow::the_captured_biome_raster_is_actually_consulted ... ok
+test golden_parity_windthrow::build_wind_throw_field_matches_the_reference_on_a_real_world ... ok
+test golden_parity_windthrow::the_x_wrap_flag_reaches_the_bilinear_sample ... ok
+test golden_parity_weather::simulate_weather_currents_case ... ok
+test ocean_current_regression::compute_ocean_current_is_deterministic_and_zero_on_land ... ok
+test ocean_current_regression::ocean_sst_anomaly_is_deterministic_and_zero_on_land ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

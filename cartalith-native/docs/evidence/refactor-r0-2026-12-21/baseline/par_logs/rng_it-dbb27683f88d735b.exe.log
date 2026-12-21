@@ -1,0 +1,8 @@
+
+running 3 tests
+test crate_layering::the_reader_sees_only_normal_workspace_dependencies ... ok
+test golden_parity::matches_js_mulberry32_bit_for_bit ... ok
+test crate_layering::workspace_crate_graph_matches_the_allow_list ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

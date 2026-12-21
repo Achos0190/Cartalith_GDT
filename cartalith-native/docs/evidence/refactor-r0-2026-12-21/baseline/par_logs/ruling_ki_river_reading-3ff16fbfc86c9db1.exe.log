@@ -1,0 +1,8 @@
+
+running 3 tests
+test a_carved_bed_reads_the_valley_beside_it ... ok
+test a_level_valley_reads_its_fall_to_the_mouth ... ok
+test the_bank_ring_reaches_two_kilometres ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

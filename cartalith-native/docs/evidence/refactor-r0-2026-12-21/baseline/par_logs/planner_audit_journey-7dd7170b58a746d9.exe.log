@@ -1,0 +1,11 @@
+
+running 6 tests
+test hidden_generated_way_is_still_credited_through_its_edge ... ignored, measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+test q1_land_route_follows_a_hand_drawn_way ... ignored, measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+test q1_sea_route_follows_a_sea_lane ... ignored, measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+test q3_real_river_channel_is_planned_as_land ... ignored, measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+test q3_river_condition_reads_elevation_not_flow ... ignored, measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+test q4_sea_leg_wind_and_current_both_directions ... ignored, measurement harness for the 2026-10-11 planner audit; prints, pins nothing
+
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,9 @@
+
+running 4 tests
+test the_clock_scales_the_budget ... ok
+test a_skipped_construction_is_recorded_and_leaves_the_processes_world ... ok
+test the_stage_runs_and_records_the_structural_surface ... ok
+test the_switch_is_inert_without_the_rock_gate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.46s
+

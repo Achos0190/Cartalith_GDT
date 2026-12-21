@@ -1,0 +1,14 @@
+
+running 9 tests
+test speed_first_recommends_the_fastest_hull_and_cost_only_breaks_a_tie_in_days ... ok
+test downstream_only_hulls_drift_with_the_current ... ok
+test the_barge_is_towed_upstream ... ok
+test the_draft_gate_refuses_shallow_water_and_says_why ... ok
+test the_longship_is_rowed_on_a_river ... ok
+test the_party_s_days_are_priced_into_a_hull ... ok
+test the_people_aboard_weigh_on_the_hold ... ok
+test the_rebalanced_table_holds_the_scopes_figures ... ok
+test the_longship_is_offered_only_to_the_party_sizes_it_suits ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

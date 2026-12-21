@@ -1,0 +1,420 @@
+Mon Dec 21 12:38:00 WEST 2026
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling cfg-if v1.0.4
+   Compiling windows-link v0.2.1
+   Compiling typenum v1.20.1
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling bitflags v2.13.1
+   Compiling foldhash v0.2.0
+   Compiling log v0.4.33
+   Compiling getrandom v0.4.3
+   Compiling equivalent v1.0.2
+   Compiling cfg_aliases v0.2.2
+   Compiling serde_core v1.0.229
+   Compiling crc32fast v1.5.0
+   Compiling simd-adler32 v0.3.10
+   Compiling thiserror v2.0.20
+   Compiling godot-bindings v0.5.6
+   Compiling hashbrown v0.17.1
+   Compiling gdextension-api v0.5.1
+   Compiling cmov v0.5.4
+   Compiling adler2 v2.0.1
+   Compiling serde v1.0.229
+   Compiling once_cell v1.21.4
+   Compiling zeroize v1.9.0
+   Compiling num-traits v0.2.19
+   Compiling miniz_oxide v0.8.9
+   Compiling windows-result v0.4.1
+   Compiling ctutils v0.4.2
+   Compiling windows-strings v0.5.1
+   Compiling khronos_api v3.1.0
+   Compiling const-oid v0.10.2
+   Compiling zlib-rs v0.6.7
+   Compiling zerocopy v0.8.56
+   Compiling jobserver v0.1.35
+   Compiling crossbeam-utils v0.8.22
+   Compiling shlex v2.0.1
+   Compiling indexmap v2.14.0
+   Compiling hybrid-array v0.4.14
+   Compiling memchr v2.8.3
+   Compiling find-msvc-tools v0.1.10
+   Compiling crossbeam-epoch v0.9.20
+   Compiling pkg-config v0.3.33
+   Compiling scopeguard v1.2.0
+   Compiling syn v3.0.3
+   Compiling syn v2.0.119
+   Compiling rustc-hash v1.1.0
+   Compiling xml-rs v0.8.29
+   Compiling cc v1.4.2
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling block-padding v0.4.2
+   Compiling naga v30.0.0
+   Compiling libloading v0.8.9
+   Compiling inout v0.2.2
+   Compiling windows-threading v0.2.1
+   Compiling ash v0.38.0+1.3.281
+   Compiling gl_generator v0.14.0
+   Compiling parking_lot_core v0.9.12
+   Compiling libc v0.2.189
+   Compiling bit-vec v0.9.1
+   Compiling itoa v1.0.18
+   Compiling cpufeatures v0.3.0
+   Compiling crossbeam-deque v0.8.7
+   Compiling cartalith-jsmath v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-jsmath)
+   Compiling zmij v1.0.23
+   Compiling digest v0.11.3
+   Compiling unicode-width v0.2.2
+   Compiling bit-set v0.10.0
+   Compiling cipher v0.5.2
+   Compiling godot-codegen v0.5.6
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling smallvec v1.15.2
+   Compiling allocator-api2 v0.2.21
+   Compiling glutin_wgl_sys v0.6.1
+   Compiling khronos-egl v6.0.0
+   Compiling codespan-reporting v0.13.1
+   Compiling arrayvec v0.7.8
+   Compiling rayon-core v1.13.0
+   Compiling serde_json v1.0.151
+   Compiling raw-window-handle v0.6.2
+   Compiling static_assertions v1.1.0
+   Compiling nanoserde-derive v0.2.1
+   Compiling flate2 v1.1.9
+   Compiling hashbrown v0.16.1
+   Compiling zstd-sys v2.0.16+zstd.1.5.7
+   Compiling lock_api v0.4.14
+   Compiling fdeflate v0.3.7
+   Compiling wgpu-hal v30.0.0
+   Compiling pxfm v0.1.30
+   Compiling color_quant v1.1.0
+   Compiling presser v0.3.1
+   Compiling heck v0.5.0
+   Compiling weezl v0.1.12
+   Compiling cartalith-noise v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-noise)
+   Compiling zstd-safe v7.2.4
+   Compiling png v0.18.1
+   Compiling parking_lot v0.12.5
+   Compiling gif v0.14.2
+   Compiling bytemuck_derive v1.12.0
+   Compiling thiserror-impl v2.0.20
+   Compiling serde_derive v1.0.229
+   Compiling nanoserde v0.2.1
+   Compiling sha2 v0.11.0
+   Compiling ordered-float v5.3.0
+   Compiling glow v0.17.0
+   Compiling profiling v1.0.18
+   Compiling either v1.17.0
+   Compiling byteorder-lite v0.1.0
+   Compiling bytemuck v1.25.2
+   Compiling range-alloc v0.1.5
+   Compiling windows-implement v0.60.2
+   Compiling windows-interface v0.59.3
+   Compiling zerocopy-derive v0.8.56
+   Compiling naga-types v30.0.0
+   Compiling cpubits v0.1.1
+   Compiling cartalith-rng v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-rng)
+   Compiling wgpu-types v30.0.0
+   Compiling renderdoc-sys v1.1.0
+   Compiling aes v0.9.2
+   Compiling rayon v1.12.0
+   Compiling hmac v0.13.0
+   Compiling tracing-core v0.1.36
+   Compiling wgpu-core v30.0.0
+   Compiling time-core v0.1.9
+   Compiling windows-core v0.62.2
+   Compiling litrs v1.0.0
+   Compiling rustversion v1.0.23
+   Compiling moxcms v0.8.1
+   Compiling bumpalo v3.20.3
+   Compiling powerfmt v0.2.0
+   Compiling windows-future v0.3.2
+   Compiling windows-numerics v0.3.1
+   Compiling windows-collections v0.3.2
+   Compiling libbz2-rs-sys v0.2.5
+   Compiling num-conv v0.2.2
+   Compiling deranged v0.5.8
+   Compiling document-features v0.2.12
+   Compiling zopfli v0.8.3
+   Compiling bzip2 v0.6.1
+   Compiling windows v0.62.2
+   Compiling pbkdf2 v0.13.0
+   Compiling lzma-rust2 v0.16.5
+   Compiling cartalith-spatial v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-spatial)
+   Compiling sha1 v0.11.0
+   Compiling wgpu v30.0.0
+   Compiling time v0.3.55
+   Compiling deflate64 v0.1.12
+   Compiling ppmd-rust v1.4.0
+   Compiling constant_time_eq v0.4.2
+   Compiling typed-path v0.12.3
+   Compiling godot-ffi v0.5.6
+   Compiling pin-project-lite v0.2.17
+   Compiling godot-core v0.5.6
+   Compiling tracing v0.1.44
+   Compiling godot-macros v0.5.6
+   Compiling tinyvec v1.13.3
+   Compiling cartalith-terrain v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-terrain)
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling pollster v1.0.1
+   Compiling lazy_static v1.5.1
+   Compiling alloc-stdlib v0.2.4
+   Compiling sharded-slab v0.1.7
+   Compiling encoding_rs v0.8.44
+   Compiling venial v0.6.1
+   Compiling unicode-normalization v0.1.26
+   Compiling thread_local v1.1.10
+   Compiling image v0.25.10
+   Compiling glam v0.32.1
+   Compiling unicode-properties v0.1.5
+   Compiling unicode-bidi v0.3.18
+   Compiling core_detect v1.0.0
+   Compiling multiversion_no_op v1.0.0
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:375:9
+    |
+375 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling simdutf8 v0.1.5
+   Compiling godot-cell v0.5.6
+   Compiling stringprep v0.1.5
+   Compiling tracing-subscriber v0.3.23
+   Compiling half v2.7.1
+   Compiling brotli-decompressor v5.0.3
+   Compiling tracing-log v0.2.0
+   Compiling cartalith-urban v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-urban)
+   Compiling cartalith-vault v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-vault)
+   Compiling cartalith-hydrology v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-hydrology)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+   Compiling cartalith-erosion v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-erosion)
+   Compiling cartalith-climate v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-climate)
+   Compiling cbc v0.2.1
+   Compiling ecb v0.2.1
+   Compiling md-5 v0.11.0
+   Compiling nom v8.0.0
+   Compiling ryu v1.0.23
+   Compiling weezl v0.2.1
+   Compiling rangemap v1.9.0
+   Compiling quick-error v2.0.1
+   Compiling tiff v0.11.3
+   Compiling pdf-writer v0.15.0
+   Compiling cartalith-knowledge v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-knowledge)
+   Compiling zstd v0.13.3
+   Compiling zip v8.6.0
+   Compiling lopdf v0.48.0
+   Compiling cartalith-llm v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-llm)
+   Compiling cartalith-trace v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-trace)
+   Compiling windows-sys v0.61.2
+   Compiling cartalith-io v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-io)
+   Compiling gpu-allocator v0.28.0
+   Compiling cartalith-assets v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-assets)
+   Compiling jpeg-decoder v0.3.2
+   Compiling jpeg-encoder v0.7.1
+   Compiling wgpu-naga-bridge v30.0.0
+   Compiling wgpu-core-deps-windows-linux-android v30.0.0
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+   Compiling cartalith-gpu v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-gpu)
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+   Compiling cartalith-engine v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-engine)
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:225:81
+    |
+225 |     compute_flexure, compute_height, compute_heterogeneity, compute_resistance, compute_stress, compute_warp,
+    |                                                                                 ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2919:4
+     |
+2919 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+   Compiling cartalith-civ v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-civ)
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8222:9
+     |
+8222 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+   Compiling godot v0.5.6
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+   Compiling cartalith-godot v0.1.0 (C:\cw\r0\cartalith-native\crates\cartalith-godot)
+    Finished `release` profile [optimized] target(s) in 1m 58s
+     Running tests\coast_detail.rs (C:/cw/r0-target\release\deps\coast_detail-45a4e28049f2172f.exe)
+
+running 1 test
+test measure_coast_detail ... COAST region800 s12345 b1: land 0.3001, height digest 0xf8a3a0765323d0e3 | generate 5073 ms
+COAST region800 s12345 c9: land 0.3021, height digest 0xd63a7ca656f55a4e | generate 10427 ms
+COAST region800 s12345 w1: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 4276 ms
+COAST region800 s12345 k1: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 4255 ms
+COAST region800 s12345 f1: land 0.3013, height digest 0x3f38aa876b6245a9 | generate 4279 ms
+COAST region800 s12345 c0: land 0.3006, height digest 0x36b1ef1cd72c30eb | generate 9033 ms
+COAST region800 s31337 b1: land 0.3011, height digest 0x4de295c010231f3a | generate 5263 ms
+COAST region800 s31337 c9: land 0.3023, height digest 0x39706944f9c95a20 | generate 12597 ms
+COAST region800 s31337 w1: land 0.3021, height digest 0x8b7242612f12b576 | generate 4343 ms
+COAST region800 s31337 k1: land 0.3021, height digest 0x8b7242612f12b576 | generate 4353 ms
+COAST region800 s31337 f1: land 0.3021, height digest 0x8b7242612f12b576 | generate 4368 ms
+COAST region800 s31337 c0: land 0.3013, height digest 0x010adf2016af682d | generate 11128 ms
+COAST region800 s4242 b1: land 0.3038, height digest 0xd53f5bff0c7a4b9a | generate 4955 ms
+COAST region800 s4242 c9: land 0.3012, height digest 0xf8fd0fc8aec19c27 | generate 12180 ms
+COAST region800 s4242 w1: land 0.3017, height digest 0xb28bd3cd51c43eb3 | generate 4356 ms
+COAST region800 s4242 k1: land 0.3017, height digest 0xb28bd3cd51c43eb3 | generate 4380 ms
+COAST region800 s4242 f1: land 0.3017, height digest 0xb28bd3cd51c43eb3 | generate 4388 ms
+COAST region800 s4242 c0: land 0.3006, height digest 0xf95b79c2f52d3ad6 | generate 10568 ms
+COAST region800 s810621 b1: land 0.3010, height digest 0x63c403084d1eb77a | generate 5296 ms
+COAST region800 s810621 c9: land 0.3019, height digest 0x21416703a54f7efa | generate 12342 ms
+COAST region800 s810621 w1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 4397 ms
+COAST region800 s810621 k1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 4294 ms
+COAST region800 s810621 f1: land 0.3039, height digest 0x03b2aa6b66f450a5 | generate 4364 ms
+COAST region800 s810621 c0: land 0.3015, height digest 0x61faa523cce99ebf | generate 11069 ms
+COAST region800 s71077345 b1: land 0.3002, height digest 0xd7b11b11932de7e9 | generate 5159 ms
+COAST region800 s71077345 c9: land 0.3031, height digest 0x07ebbb0e9b572b12 | generate 13612 ms
+COAST region800 s71077345 w1: land 0.3013, height digest 0x13cf259146ce8751 | generate 3918 ms
+COAST region800 s71077345 k1: land 0.3013, height digest 0x13cf259146ce8751 | generate 3979 ms
+COAST region800 s71077345 f1: land 0.3013, height digest 0x13cf259146ce8751 | generate 4100 ms
+COAST region800 s71077345 c0: land 0.3028, height digest 0xd51405eb8c02a3ee | generate 12132 ms
+COAST region3200 s12345 b1: land 0.3004, height digest 0xaac8c207401b6850 | generate 4644 ms
+COAST region3200 s12345 c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 7282 ms
+COAST region3200 s12345 w1: land 0.3018, height digest 0xb38a69e36caa1ffa | generate 3764 ms
+COAST region3200 s12345 k1: land 0.3042, height digest 0x5e683fd1dea250d2 | generate 4182 ms
+COAST region3200 s12345 f1: land 0.3045, height digest 0x3ea38c35b77cb60a | generate 4475 ms
+COAST region3200 s12345 c0: land 0.3019, height digest 0xcf311c13c1e24387 | generate 6532 ms
+COAST region3200 s31337 b1: land 0.3011, height digest 0xb4b823e9980aa227 | generate 4617 ms
+COAST region3200 s31337 c9: land 0.3023, height digest 0xaab7ffc018f495de | generate 9042 ms
+COAST region3200 s31337 w1: land 0.3026, height digest 0x3eb1b3482664b1f6 | generate 4151 ms
+COAST region3200 s31337 k1: land 0.3023, height digest 0x0ad0629f36715cf8 | generate 4846 ms
+COAST region3200 s31337 f1: land 0.3016, height digest 0xaf866822e724ae89 | generate 5207 ms
+COAST region3200 s31337 c0: land 0.3024, height digest 0xb0431be4110e6e4e | generate 8080 ms
+COAST region3200 s4242 b1: land 0.3014, height digest 0xb59a6c8cc6ef3af9 | generate 4513 ms
+COAST region3200 s4242 c9: land 0.3011, height digest 0x4b621cc9468304db | generate 9066 ms
+COAST region3200 s4242 w1: land 0.3034, height digest 0x340e4de954682033 | generate 4042 ms
+COAST region3200 s4242 k1: land 0.3035, height digest 0x6ee60b4a5a1d4537 | generate 4298 ms
+COAST region3200 s4242 f1: land 0.3035, height digest 0xea874133ad89fa5e | generate 4521 ms
+COAST region3200 s4242 c0: land 0.3011, height digest 0x118d2f2b1f430502 | generate 8203 ms
+COAST region3200 s810621 b1: land 0.3003, height digest 0x29e04e7e72929346 | generate 4722 ms
+COAST region3200 s810621 c9: land 0.3013, height digest 0xe5e76f7610e627e5 | generate 8382 ms
+COAST region3200 s810621 w1: land 0.3039, height digest 0x3c4a15638ab146a8 | generate 3716 ms
+COAST region3200 s810621 k1: land 0.3046, height digest 0x792b42b7fbc45f56 | generate 3961 ms
+COAST region3200 s810621 f1: land 0.3047, height digest 0xbae7e865eb416439 | generate 4126 ms
+COAST region3200 s810621 c0: land 0.3012, height digest 0x4391986278d82f2f | generate 7482 ms
+COAST region3200 s71077345 b1: land 0.3002, height digest 0x80fe64986eb40c0e | generate 4386 ms
+COAST region3200 s71077345 c9: land 0.3014, height digest 0x18a444040fe8a108 | generate 11450 ms
+COAST region3200 s71077345 w1: land 0.3025, height digest 0x0cdf98e79443b13e | generate 4117 ms
+COAST region3200 s71077345 k1: land 0.3038, height digest 0x894d5cf260b21767 | generate 4852 ms
+COAST region3200 s71077345 f1: land 0.3034, height digest 0xb30b6e84fbdc61a2 | generate 5193 ms
+COAST region3200 s71077345 c0: land 0.3013, height digest 0xc0de63c6ea0c1580 | generate 10180 ms
+COAST world40k s12345 b1: land 0.3006, height digest 0x2c2f141cff44d088 | generate 4260 ms
+COAST world40k s12345 c9: land 0.3004, height digest 0x5357836a5dd3d9d8 | generate 7116 ms
+COAST world40k s12345 w1: land 0.3006, height digest 0x2c2f141cff44d088 | generate 4259 ms
+COAST world40k s12345 k1: land 0.3006, height digest 0xaacaab4da73a1779 | generate 4572 ms
+COAST world40k s12345 f1: land 0.3006, height digest 0xaacaab4da73a1779 | generate 4563 ms
+COAST world40k s12345 c0: land 0.3004, height digest 0x55f575a10240741d | generate 5999 ms
+COAST world40k s31337 b1: land 0.3006, height digest 0x3667531979729f95 | generate 4356 ms
+COAST world40k s31337 c9: land 0.3001, height digest 0x0f9e42e995253a6b | generate 6747 ms
+COAST world40k s31337 w1: land 0.3006, height digest 0x3667531979729f95 | generate 4321 ms
+COAST world40k s31337 k1: land 0.3002, height digest 0xbe499cb16a0534ac | generate 4576 ms
+COAST world40k s31337 f1: land 0.3002, height digest 0xbe499cb16a0534ac | generate 4618 ms
+COAST world40k s31337 c0: land 0.3001, height digest 0xb8829bcc36057d42 | generate 5758 ms
+COAST world40k s4242 b1: land 0.3024, height digest 0xd817337ebcc3ae99 | generate 4147 ms
+COAST world40k s4242 c9: land 0.3003, height digest 0x6b6421a69344d9c5 | generate 6803 ms
+COAST world40k s4242 w1: land 0.3024, height digest 0xd817337ebcc3ae99 | generate 4102 ms
+COAST world40k s4242 k1: land 0.3013, height digest 0xa6e0ed85c4521825 | generate 4449 ms
+COAST world40k s4242 f1: land 0.3013, height digest 0xa6e0ed85c4521825 | generate 4450 ms
+COAST world40k s4242 c0: land 0.3003, height digest 0x2162c0c57fd562ad | generate 5918 ms
+COAST world40k s810621 b1: land 0.3002, height digest 0x24e729a1f80fa646 | generate 4240 ms
+COAST world40k s810621 c9: land 0.2997, height digest 0x4846acf60b1f0110 | generate 6726 ms
+COAST world40k s810621 w1: land 0.3002, height digest 0x24e729a1f80fa646 | generate 4269 ms
+COAST world40k s810621 k1: land 0.3002, height digest 0x37d2425ccff2f9c9 | generate 4530 ms
+COAST world40k s810621 f1: land 0.3002, height digest 0x37d2425ccff2f9c9 | generate 4534 ms
+COAST world40k s810621 c0: land 0.3002, height digest 0xed921beca3958ecd | generate 5927 ms
+COAST world40k s71077345 b1: land 0.3014, height digest 0xf4944e4c5f059ee9 | generate 4341 ms
+COAST world40k s71077345 c9: land 0.3003, height digest 0xcfa7030b66caff91 | generate 7242 ms
+COAST world40k s71077345 w1: land 0.3014, height digest 0xf4944e4c5f059ee9 | generate 4363 ms
+COAST world40k s71077345 k1: land 0.3005, height digest 0xa82dd3461de5f701 | generate 4605 ms
+COAST world40k s71077345 f1: land 0.3005, height digest 0xa82dd3461de5f701 | generate 4648 ms
+COAST world40k s71077345 c0: land 0.3003, height digest 0xb46fb14882b96ffc | generate 6164 ms
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 536.23s
+
+exit 0
+Mon Dec 21 12:48:55 WEST 2026

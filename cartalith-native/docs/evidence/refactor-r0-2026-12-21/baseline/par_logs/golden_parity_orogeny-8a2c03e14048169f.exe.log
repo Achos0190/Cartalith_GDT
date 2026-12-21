@@ -1,0 +1,10 @@
+
+running 5 tests
+test build_orogeny_field_arc_oo ... ok
+test build_orogeny_field_subduction_oc ... ok
+test build_orogeny_field_rift ... ok
+test build_orogeny_field_collision ... ok
+test build_orogeny_field_transform ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

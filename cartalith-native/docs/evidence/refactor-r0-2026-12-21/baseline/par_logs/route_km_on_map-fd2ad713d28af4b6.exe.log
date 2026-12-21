@@ -1,0 +1,10 @@
+
+running 5 tests
+test a_seam_route_is_as_long_as_the_same_route_in_the_interior ... ok
+test the_planner_measures_off_map_points_on_the_map ... ok
+test the_planner_km_of_a_route_is_its_drawn_line ... ok
+test seam_crossing_routes_stay_on_the_map_and_count_the_seam ... ok
+test near_edge_routes_count_only_on_map_distance ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.18s
+

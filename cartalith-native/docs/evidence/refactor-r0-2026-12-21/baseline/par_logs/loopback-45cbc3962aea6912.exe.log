@@ -1,0 +1,13 @@
+
+running 8 tests
+test a_refused_gate_never_connects ... ok
+test a_dropped_connection_is_an_error_and_not_retried ... ok
+test a_stream_without_usage_over_a_socket ... ok
+test a_drop_before_any_text_is_retried_once ... ok
+test openai_compatible_over_a_real_socket ... ok
+test at_most_one_retry_over_a_socket ... ok
+test anthropic_over_a_real_socket ... ok
+test ten_calls_past_the_counter_all_arrive_and_a_set_cap_blocks ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
