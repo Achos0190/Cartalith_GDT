@@ -129,3 +129,15 @@ The belts move the error by -4 to +6 points; they do not cause a miss. But **bot
 over-estimating by 28-53 %: an Earth-like world's export compresses better than the fit's Classic worlds. That is a
 fit-coverage gap that predates CB-9 ("fit a constant: say which switches were on"); not refitted here (the refit tool
 is Python, and the miss is not CB-9's). For the owner to schedule.
+
+## Fable's realism review (2026-12-21, overnight, in the owner's place; FABLE-ALLOWED advisor, read-only)
+
+**Verdict: accept CB-9 visually, with follow-ups after the refactor; nothing blocks.** The owner's own look stays welcome; this records what realism decided while they slept.
+
+- **42, large lake along the range foot:** should drain (Ruling KQ (a): humid forelands are overfilled and drained by an axial river, Ganges, Po); about 2-3× Lake Maracaibo by frame estimate. Not broken (reads as a drowned foredeep). After the refactor, with the (aq) lane. *Decided by realism.*
+- **31337, northern lowland as a snowfield:** plausible at about 50-55° N in a continental interior (Labrador, Mongolian plateau); the hard white edge is the harness colouring, the app render reads as tundra/taiga. Its height change was not measured. *Decided by realism, medium confidence.*
+- **71077345, two lakes merged at the range foot:** fine (Issyk-Kul, Van, Qinghai). Follow-up: its area differs about tenfold between the 1 024-cell lake map and the 2 048-cell render. *Decided by realism.*
+- **Deep belt pits (LA (aj)):** acceptable in map view (12345's reads as a 60 km crest-parallel lake). Follow-up: a floor near −2 275 m under rims near 4.8 km would be a lake kilometres deep (Baikal 1.6 km): cap pit depth or lake fill; check in 3D. *Decided by realism for the map view.*
+- **Overall:** reads as real collisional ranges (42 Zagros/Himalaya in character, 12345 Andes-like, 4242 at 1 600 km one clean crest). Weak points: featureless white snow interiors, blocky flat-topped massifs on 31337 (BR-6 / close-up detail). *Decided by realism.*
+- **4242 at 800 km's summit crater lake and branched lake:** fine. **Lake density 0.4-4.7 % of land:** in Earth's range (1.8 % mean). *Decided by realism.*
+- **Parked for the owner:** (6) a straight-edged grey bar (about 3 × 21 km) on the east side of 4242's 800 km volcano snow disc: an artefact (the same spot was flagged in the 2026-12-20 8K review), trace read-only after the refactor; whether the round snow disc is acceptable is taste. (7) The CB-T speed bar missed (1.53-3.22×): the owner's call.
