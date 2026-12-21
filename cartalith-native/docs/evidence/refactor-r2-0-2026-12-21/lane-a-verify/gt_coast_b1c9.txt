@@ -1,0 +1,3 @@
+GT-coast b1;c9 x region800,region3200,world40k vs R0 3_coast_run1.log:
+30 of 30 IDENTICAL
+0

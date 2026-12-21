@@ -1,0 +1,26 @@
+   --> crates\cartalith-terrain\src\edifice_pits.rs:375:9
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+   --> crates\cartalith-engine\src\lib.rs:225:81
+    --> crates\cartalith-engine\src\lib.rs:2919:4
+2919 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+   --> crates\cartalith-engine\src\progress.rs:217:5
+test an_upward_dev_edge_fails_and_a_stale_allowance_fails ... ok
+test an_upward_normal_edge_fails_in_every_form ... ok
+test control_is_green ... ok
+test godot_free_lines_never_rise ...     ("adjust.rs", 1127),
+RATCHET Godot-free lines in cartalith-godot/src: 135096 now, ceiling 134278, 130 files; fell in 0 files (pin may be lowered)
+thread 'godot_free_lines_never_rise' (10372) panicked at crates\cartalith-engine\tests\layering.rs:1033:5:
+  erode_bridge.rs: 410 -> 423 (+13)
+  lib.rs: 8706 -> 8710 (+4)
+  project_bridge.rs: 9976 -> 10066 (+90)
+  world_digest.rs: 0 -> 711 (+711)
+test leaves_godot_wgpu_and_unranked_crates_are_held ... ok
+test path_includes_are_the_known_26 ... PENDING rule 8 (T2): 26 `#[path]` includes in 11 test files (2 cross-crate); gate-harness includes allowed: 1
+test stage_trace_on_by_default_fails_and_off_by_default_passes ... ok
+test the_godot_free_measure_counts_what_it_says ... ok
+test the_ratchets_fail_on_growth_and_on_a_new_include ... 
+thread 'the_ratchets_fail_on_growth_and_on_a_new_include' (18164) panicked at crates\cartalith-engine\tests\layering.rs:1059:5:
+test the_reader_refuses_what_it_cannot_classify ... ok
+test workspace_layering_holds ... PENDING rule 7 (T3): export codecs depended on outside cartalith-render: {"cartalith-godot:jpeg-encoder", "cartalith-godot:moxcms", "cartalith-godot:pdf-writer", "cartalith-godot:png", "cartalith-godot:tiff"}
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
