@@ -3251,3 +3251,13 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       (probes, `tools/`, editor addons), confirmed by listing the `.pck`.
     - **RX-05: re-pattern, keep dormant:** stream-power uplift is patterned on the belt envelope so it is causal if
       ever turned on; its strength stays 0 and Ruling BY stands.
+11. **The causal order, process by process** (owner, 2026-12-21, on `CAUSAL_ORDER_DESIGN.md`, all as recommended):
+    CO-1 every volcano weathered by its own age (including the deep-zoom tile furrows); CO-2 volcanoes under 10 000
+    years laid down after the ice and erosion, built as its own step after the owner has seen CO-1's frames (still
+    declinable then); CO-3 calderas and the supervolcano stay before erosion, rims and floors aged; CO-4 each crater
+    weathered by its own age and setting, re-calibrated against dated real craters, the calibration sheet shown to the
+    owner before a constant is pinned; CO-5 maars and domes aged by their volcano, same count; CO-6 the ice and every
+    optional erosion pass before the rivers are traced; CO-7 pit fill, belt breach and coast hold before the carve, so
+    the carve is the last terrain write (flank lakes and river mouths measured); CO-8 the closing climate and flow
+    after the carve on every app world, plus a climate before the ice; CO-9 rock resistance before the mountain relief
+    (Q-9); CO-10 the levelling spares craters on maps with no belt; CO-11 every stage in §3.12's keep table stays.
