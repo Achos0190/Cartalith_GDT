@@ -9,7 +9,7 @@ ruling, the ruling wins; this file must then be corrected.
 **Status lives in `cartalith-native/docs/STATUS.md`, not here.** This file defines steps. It does not track them
 (`CLAUDE.md`, "One place holds state").
 
-**Inputs.** Ruling LC items 1 to 19 (`LARGE_ITEM_RULINGS.md`). The R0 evidence in
+**Inputs.** Ruling LC items 1 to 20 (`LARGE_ITEM_RULINGS.md`). The R0 evidence in
 `cartalith-native/docs/evidence/refactor-r0-2026-12-21/`, called **EV** below. `CODEBASE_REFACTOR_PROPOSAL.md` §2
 (agent rules), §5 (gates) and §6.2 (models). `CRATE_GRAPH_TARGET.md`. `MISTAKES.md`'s trigger index. The duplicate
 audit (`README.md`, ids such as L-05) and its Fable review (`FABLE_REVIEW.md`) in
@@ -98,7 +98,7 @@ given, it is R0's and will drift. Counts state the command that produced them.
 - The near-duplicates (OG-11, answered: item 18).
 - The before and after frames of every change that moves a world or a frame (OG-10, item 13).
 - CO-1's frames before CO-2 is built (OG-2).
-- CO-4's calibration sheet before any crater constant is pinned (OG-3).
+- CO-4's calibration sheet before any crater constant is pinned (OG-3, answered: item 20).
 - Each Fable review (OG-4).
 - A ruled bar that fails, a zip advisory with no patch, or the 10 % time limit (OG-5 to OG-7).
 - RX-06's measurement (OG-8).
@@ -154,7 +154,7 @@ given, it is R0's and will drift. Counts state the command that produced them.
 | C-2 | `gen.causal_tail` | The tail runs on the parity path in reference order (S19h) |
 | C-4 | None, if the change stays inside `orogen_relief_stage`'s `cb8` branch (`Some` only under `tect.belt_causal`, an app switch: the call site filters `cb8` on `p.tect.belt_causal`). A switch, named by the lane, only if it must reach `apply_orogen_relief`/`orogen_dissect` on the `cb8 = None` path, which the parity defaults run | Proven either way by GT-gold and the parity digests not moving |
 | C-5 | `volc.age_weathering` | Volcano stamps run at defaults |
-| C-6 | `crater.own_age` | Crater stamps run at defaults |
+| C-6 | `crater.own_age`: own age and setting, the corrected starting depth, and `crater.age` as the wear speed, all behind this one switch (Ruling LC item 20) | Crater stamps run at defaults |
 | C-7 | `volc.young_after_ice` | Same as C-5 |
 
 - Checked at step time, with no switch if the test fails:
@@ -232,7 +232,7 @@ named. Until RR, the reference is R0 (EV) or the newest block-D record under D-1
 | GT-info | info-tile digest | `cargo test --release -p cartalith-godot --lib info_tile_digest -- --ignored --nocapture --test-threads 1` (G0-h; `-p cartalith-render` from T3-b) | equal to G0-k's record |
 | GT-frame | GUI frame gate (review §5a) | `python -I tools/frame_gate.py --ref <ref> --run <run> --masks <masks>` over `tools/run_probe.py <probe> <form> --proj <project copy> --out-root <run>` runs (both required; lock `C:/cw/.win_lock`, scratch APPDATA). Masks: `refactor-r2-0-2026-12-21/lane-d/masks/` | (1) **byte**: `viewerframe`'s five frames and `declutter`'s `*_export_*` frames hash for hash, plus GT-lod and GT-export. (2) **masked**: shell frames with the mask from G0-f2, zero tolerance outside it. **INFO cells:** the 9 probe and form cells in `frame_gate.py`'s `INFO_CELLS` leaked past their masks in held-out runs, so their pixels are reported and never fail (check lines, sizes and missing frames still do). When a step touches the GDScript shell, their `--diff-out` images go to the owner. A cell leaves the list only with 0 leaks in at least 4 held-out runs. (3) **excluded**: `x4` frames, `townpins` phone, `newproj`; their numeric check lines gate. (4) **check lines** per probe and form: the set of `FAIL` lines equals the reference, no `OK` line disappears, measured numbers normalised. `newworld_sync` gates nothing until FX-12a fixes its hang and removes it from `GATES_NOTHING` |
 | GT-lint | clippy | `cargo clippy --workspace --all-targets --keep-going -- --cap-lints warn`, de-duplicated as EV `baseline/README.md` §7 | no new unique diagnostic against `7_clippy_capped.json` (991), except the four warnings the R2-0 gate files added (`export_digest.rs` x2, `info_tile_digest.rs`, `tests/layering.rs`), which RR-1 fixes. That JSON is untracked, so a clean checkout cannot repeat the comparison; RR-1 commits a compact list instead. After FX-01, `cargo clippy --workspace --all-targets` completes as configured |
-| GT-deny | advisories | `cargo deny check` | R0: 16 advisories and 4 yanked (`7_cargo_deny_summary.txt`). After FX-09e: `advisories ok`. Never worse afterwards |
+| GT-deny | advisories | `cargo deny check` | R0: 16 advisories and 4 yanked (`7_cargo_deny_summary.txt`). After FX-09a, the last to land: `advisories ok`. Never worse afterwards |
 | GT-layer | layering test | `cargo test -p cartalith-engine --test layering` (G0-j) | the rules marked active pass; the Godot-free lines still inside `cartalith-godot` never rise, per file (`GODOT_FREE_CEILING`). It counts test-only lines too, so run it on the merged tree, not only on the lane. A raised pin carries a comment naming the step |
 | GT-time | world40k timing | `SNAP_WORLD=world40k SNAP_REPS=5 cargo test --release -p cartalith-godot --lib device_stage_bench -- --ignored --nocapture --test-threads 1` (G0-i adds the arm) | median [min..max] against G0-k's record |
 
@@ -320,17 +320,17 @@ Every block-B step moves nothing and rolls back by revert. One of the 16 rows, F
 | FX-01 | Clippy as configured completes: `while minor_seats` to `if minor_seats { loop {…} }`; six test literals | `cartalith_civ::city_states::spheres`; tests in erosion, llm, urban | Sonnet high / Sonnet high | required set + GT-lint as configured |
 | FX-04 | One exclude list on both presets: `_*`, `tools/*`, and the Android editor-addon entries (`addons/fennara/bin/*`, `addons/fennara/dist/*`, `addons/fennara/ai/*` and the rest of the Android list) | `godot-project/export_presets.cfg` `exclude_filter` (Windows is `""` at R0) | Sonnet high / Sonnet high | both `exclude_filter` lines equal. A Windows export's file list has no `_*`, `tools/` or `addons/fennara/` entry (Ruling LC items 5, 10) |
 | FX-05 | **Withdrawn (owner, 2026-12-21, Ruling LC item 15).** The two `consolidate` calls are not a duplicate: `ways0` is the base network's ways, built before the junction hamlets and the village pass are appended to `settlements`; the second call runs on the grown list (the additive network round the larger places). Equality on 20 worlds would not prove they are the same in general. All three `consolidate` calls stay (D-9) | — | — | — |
-| FX-06 | The 16 reachable `unwrap`/`expect` in `#[func]` bodies become a logged error and the documented empty return | `cartalith-godot` | Sonnet high / Opus high | required set + GT-func; one test per site with the panicking input |
+| FX-06 | Panics reachable from GDScript in `#[func]` bodies. **The census's 16 bodies cannot panic from any GDScript input:** each `unwrap` or `expect` is behind a check, and stays with its proof in a comment. The one reachable site, which the census missed, is `export_print_sheet`: `Variant::to` on a wrong-typed `page`, `landscape` or `date`. It now answers `{ok: false, error}`. The thread-start `expect`s in `bank_site.rs` (`bank_points_marker`, `market_job_start`) stay: only the OS refusing a thread can fire them | `export_raster.rs`; comments elsewhere (`cartalith-native/docs/evidence/refactor-r1.5-fx06-2026-12-21/`) | Sonnet high / Opus high | required set + GT-func; the panicking inputs tried in a real Godot; the source scan `variant_type_guard.rs` keeps an unchecked `Variant::to` out |
 | FX-07 | Stale example digest `632b22edf25908e1` replaced with a pointer to the RR record | `CODEBASE_REFACTOR_PROPOSAL.md` §5 | Sonnet high / Sonnet high | document only |
-| FX-09a | zip: 8 advisories (§4.6) | four crates' `Cargo.toml` | Opus high / Opus high | GT-save (decompressed bytes and methods; the R0 old-archive bytes fixture opens); GT-deny without zip entries |
+| FX-09a | zip 8.6.0 to 9.9.0: 8 advisories (§4.6). Lands after FX-09c | four crates' `Cargo.toml`, and the calls zip 9 changes | Opus high / Opus high | GT-save, both routes (decompressed bytes and methods; the R0 old-archive bytes fixture opens); GT-deny `advisories ok` |
 | FX-09b | serde_json to >=1.0.157 | `Cargo.lock` (`cargo update -p serde_json`) | Sonnet high / Sonnet high | GT-save byte-equal (io uses `float_roundtrip`); GT-par |
-| FX-09c | zstd ^0.13.4, zstd-safe ^7.4.0, zstd-sys >=2.1.2 | `Cargo.lock` | Sonnet high / Opus high | GT-save **decompressed** equality and method; compressed Zstd bytes may differ (§4.6) |
+| FX-09c | zstd ^0.13.4, zstd-safe ^7.4.0, zstd-sys >=2.1.2 and below 2.2.0, which bundles another libzstd | `Cargo.lock` | Sonnet high / Opus high | GT-save **decompressed** equality and method; compressed Zstd bytes may differ (§4.6) |
 | FX-09d | serde, serde_core, serde_derive off the yanked 1.0.229 | `Cargo.lock` (`cargo update -p serde`) | Sonnet high / Sonnet high | GT-save, GT-par |
-| FX-09e | pin-project-lite (yanked 0.2.17) and ctutils to >=0.4.4 | `Cargo.lock` | Sonnet high / Sonnet high | GT-deny `advisories ok` |
-| FX-15a | FU-03: `plates_for_km` GDScript against a Rust candidate, exhaustively over every width the dialog offers | `new_world_dialog.gd::plates_for_km` | Opus high / Opus high | equality recorded. If they differ, the Rust candidate is changed to the GDScript result (Q-7), so T6 stays identity |
-| FX-15b | FU-04: `overlay_adjust.gd` against the Rust adjustment code, pixel by pixel on fixed inputs, every kind | `overlay_adjust.gd`, `adjust.rs` | Opus high / Opus high | equality recorded. If different, Rust wins (Q-7) and the switch to Rust happens in block C (FX-15b') |
-| FX-15c | FU-02: 0.03928 against 0.04045, over float inputs (review §2: `Color` channels are floats), in `markdown_highlighter.gd::_luminance` **and** `map_overlay.gd::_lin` (so also `rel_luminance` and `contrast_ratio`; S-05). Two drives use 0.03928 as well (`tools/town_save_drive.gd`, `tools/ui_defects_1212_drive.gd`); as independent oracles they may keep it | the shell | Sonnet high / Sonnet high | the difference recorded. The merge itself is S-05 in block C |
-| FX-15d | `colour_paint_tool::_simplify_keep` against a Rust candidate on recorded strokes | the shell, `cartalith-spatial` | Opus high / Opus high | equality recorded; a difference is OG-9 (it would change saved marks, design §8 T6 row) |
+| FX-09e | pin-project-lite (yanked 0.2.17) and ctutils to >=0.4.4 | `Cargo.lock` | Sonnet high / Sonnet high | GT-deny: no yanked crate, 0385 gone |
+| FX-15a | FU-03: `plates_for_km` GDScript against a Rust candidate, exhaustively over every width the dialog offers | `new_world_dialog.gd::plates_for_km` | Opus high / Opus high | equality recorded. **Equal at all 100 000 widths** (`cartalith_engine::plates::plates_for_km`), so T6 stays identity |
+| FX-15b | FU-04: `overlay_adjust.gd` against the Rust adjustment code, pixel by pixel on fixed inputs, every kind | `overlay_adjust.gd`, `adjust.rs` | Opus high / Opus high | **Different, in HSL on greys only:** at most one 8-bit level, on 5 of 2 225 100 random samples. Levels, Curves and Gradient map are equal. Rust wins (Q-7), in block C (FX-15b') |
+| FX-15c | FU-02: 0.03928 against 0.04045, over float inputs (review §2: `Color` channels are floats), in `markdown_highlighter.gd::_luminance` **and** `map_overlay.gd::_lin` (so also `rel_luminance` and `contrast_ratio`; S-05). Two drives use 0.03928 as well (`tools/town_save_drive.gd`, `tools/ui_defects_1212_drive.gd`); as independent oracles they may keep it | the shell | Sonnet high / Sonnet high | the difference recorded: no 8-bit value changes, one decision does (S-05). The merge itself is S-05 in block C |
+| FX-15d | `colour_paint_tool::_simplify_keep` against a Rust candidate on recorded strokes | the shell, `cartalith-spatial` | Opus high / Opus high | **equal on Windows x86-64** (`cartalith_spatial::stroke_simplify::simplify_keep`), on simulated strokes: no human recording exists. **Not proved for Android arm64**, where fused arithmetic could keep other points; OG-9 stays open until leg D of `_fx15_probe.gd` has run on a device. A difference would change saved marks (design §8 T6 row) |
 | C-1 | `resistance` ahead of `orogen_relief` (CO-9) | T8's stage functions | Sonnet high / Opus high | required set + GT-trace (graph updated); every digest unchanged |
 | RX-05 | Stream-power uplift patterned on the belt envelope under `tect.belt_causal`; dormant (uplift strength 0 in both defaults) | stream-power uplift source (`stress.stress_field` today) | Opus high / Opus high | required set; a test with uplift strength above 0 shows the new pattern. Ruling BY stands: GF-12 stays dropped (Ruling LC item 10) |
 
@@ -342,10 +342,10 @@ In block C, worlds stay identical; frames move only where named. Every block-C s
 |---|---|---|---|---|---|
 | FX-03 | Population sorts get the row index (or `tid`) as last key | shell sites in EV `similarity_shell.md` F10 | Sonnet high / Sonnet high | GT-frame check lines; frames only where ties exist | the order of rows with equal population |
 | FX-13 | One thousands separator, U+202F, one helper, in the sign-aware form `right_dock.gd::_thousands` has (S-02: the `str(n)` form writes `- 123 456`) | the nine implementations (EV `similarity_shell.md` F11) | Sonnet high / Sonnet high | GT-frame: text in named probes; a negative number in the helper's test | number text in the UI |
-| FX-15b' | Only if FX-15b found a difference | as found | Opus high / Opus high | GT-frame | the named pixels |
+| FX-15b' | The overlay adjustments go through the Rust stack (Q-7). Three notes from FX-15b: the caller carries alpha, which the Rust stack does not have; the document `[]` is an empty stack in Rust and a refusal in the GDScript (the shell never writes it); `get_stack_json()` rounds to about 15 digits where Rust writes every digit, so saved text can change | `overlay_adjust.gd`, `adjust.rs` | Opus high / Opus high | `fx15_overlay_adjust.rs`; GT-frame; GT-save | greys under HSL, by at most one 8-bit level |
 | S-03 | One menu walk that descends into every submenu; each surface keeps its own row filter (Ruling LC item 18). Read `phone_menu.gd`'s walker, which DUP did not open, before it joins | `command_index.gd::_walk_popup`, `shortcuts_dialog.gd::_walk_popup` | Sonnet high / Sonnet high | both lists dumped before and after, and equal. If a blank-titled submenu exists, the command index gains its rows; that is the correct result | nothing expected |
 | S-04 | The dock's town thumbnail uses the City Viewer's fit, river included: one static function both call (item 18) | `right_dock.gd::_plan_fit_box`, `city_viewer_window.gd::_fit_box`, `fit_with_water` | Opus high / Opus high | GT-frame; OG-10 | dock thumbnails of river towns |
-| S-05 | One sRGB threshold, 0.04045 (IEC 61966-2-1), with a comment (item 18) | `map_overlay.gd::_lin`, `markdown_highlighter.gd::_luminance` | Sonnet high / Sonnet high | FX-15c's sweep; GT-frame | nothing expected: no 8-bit colour lies between |
+| S-05 | One sRGB threshold, 0.04045 (IEC 61966-2-1), with a comment (item 18) | `map_overlay.gd::_lin`, `markdown_highlighter.gd::_luminance` | Sonnet high / Sonnet high | FX-15c's sweep; GT-frame | **the pin glyph's ink on 34 of 16 777 216 fill colours**, from near-black to white at equal contrast: `PIN_GLYPH_DARK`'s green lies between the thresholds. None of the 34 is a shipped or generated faction colour; a user's own could be. Nothing else |
 | FX-08a | Engine side of "regenerate keeps all user-made data" (§4.5) | `release_world`, `absorb`, a new keep set. Also the false "drawn by other town switches" warning on open: `town_layout_bridge::param_switches` lacks the per-town key `civ_bank_origin` that `town_freeze::switch_record` writes (`refactor-r2-0-2026-12-21/lane-c-verify/README.md`) | Opus high / Opus high | GT-world on fresh generate unchanged. New test: regenerate of the G0-d world keeps every listed item. A mutant that drops one fails. A test holds the two town switch key sets together, per-town keys apart | nothing generated; what a regenerate keeps |
 | FX-08b | Shell side: intent and wording | `world_workspace.gd::_regenerate_live`, `_authored_inventory`, `_confirm_discard`, `new_world_dialog.gd::generate_checked(new_world)`; `SAVEFILE_COMPAT.md` (§4.5 prose list) | Opus high / Opus high | GT-frame; a probe regenerates a populated world and checks the marks | the discard prompt |
 | FX-12p-e1 | The Stylus tester keeps its size and its content scrolls (Ruling LC item 17) | `stylus_tester.gd` | Opus high / Opus high | `fgui2_walk` desktop and tablet; GT-frame | that window |
@@ -380,10 +380,10 @@ Every block-D step rolls back by revert, except where noted.
 | C-4 | Q-9: relief and dissection outside the drawn belts read `resistance_field` (Ruling LC item 7, Q-9) | `orogen_relief_stage` | **Opus xhigh** / Opus high | own bars; **flag** overlaps with the CB-8 moat, lake loss and BR-6 (parked) | every app world with relief outside the belts |
 | C-5 | Volcano ageing (CO-1, CO-3, CO-5) behind `volc.age_weathering`, including the deep-zoom furrows | `Edifice::new`, `Edifice::add_at`, `stamp_one_volcano`, `reprofile_calderas`, `stamp_supervolcano`, `late_kinds`, `edifice_furrows`, `render::add_tile_furrows` | **Opus xhigh** / Opus high | I-7, I-8; frames at x1, x4, x16, x64 | every app world with volcanoes |
 | **OG-2** | **Owner sees CO-1's frames** (Ruling LC item 11) | — | — | owner says go or decline for C-7 | — |
-| C-6a | Crater calibration sheet: own age and setting against dated real craters, with sources | read and compute only | Opus high / Opus high | sheet to the owner | nothing |
-| **OG-3** | **Owner reads the calibration sheet** before any constant is pinned (Ruling LC item 11) | — | — | owner approves constants | — |
+| C-6a | Crater calibration sheet: own age and setting against dated real craters, with sources | read and compute only | Opus high / Opus high | `cartalith-native/docs/evidence/refactor-r1.5-c6a-2026-12-21/CRATER_CALIBRATION_SHEET.md` to the owner | nothing |
+| **OG-3** | **Owner reads the calibration sheet** before any constant is pinned (Ruling LC item 11) | — | — | **approved**, next row | — |
 | OG-3 answer | **Approved 2026-12-22 (Ruling LC item 20):** the sheet's rule and constants; the starting depth corrected in C-6b behind the same switch; `crater.age` becomes the wear speed; ages stay evenly spread. C-6b measures depth in the finished map, and is judged by the sheet's section 6 bars | — | — | — | — |
-| C-6b | Craters by own age and setting (CO-4) behind `crater.own_age`; CO-10 levelling spares craters | `stamp_craters`, `crater_degradation_tau`, `level_land` protect mask | Opus high / Opus high | §5 evidence; D-2 test for `level_land` | every app world with craters |
+| C-6b | Craters by own age and setting (CO-4) behind `crater.own_age`, with the sheet's rule and constants (its section 4); the starting depth corrected to the measured size law; `crater.age` sets the wear speed, never zero (`DECISIONS.md` §7l-i, amended); CO-10 levelling spares craters | `stamp_craters`, `stamp_one_crater`, `crater_degradation_tau`, `level_land` protect mask | Opus high / Opus high | **the nine bars of the sheet's section 6:** its 16 rows, setting, order, young stays sharp, depth the same at every grid and never over a fresh crater's (measured in the finished map), nothing else moves, crater lakes reported, CO-10, frames. §5 evidence; D-2 test for `level_land`; OG-10 | every app world with craters |
 | C-7 | Young volcanoes after the ice (CO-2) behind `volc.young_after_ice`, **only if OG-2 approved**, last and alone | stage 6 split | **Opus xhigh** / Opus high | I-6; §3.3's five duties (`CAUSAL_ORDER_DESIGN.md`) | every app world with young volcanoes |
 | C-8 | RX-04: civilisation reads the rock column (`geology`) instead of `build_lithology`; a stored civilisation is kept, only re-populate changes (Q-3) | `compute_civilisation`, `cartalith_civ::build_lithology` | **Opus xhigh** read, then Opus high / Opus high | GT-bench civ; settlement and resource maps before and after; old-save open shows the stored civ | `civ=` on every app world |
 | RX-06 | `sea0` / `sea_for_scale` estimates measured on World-Structure worlds only (at defaults `world_structure.enabled` is false; the difference is zero, review c1, c2) | measure only | Sonnet high / Sonnet high | numbers to the owner (OG-8) | nothing |
@@ -435,7 +435,7 @@ Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothi
 | T5-d | Journeys, travel library, bake, the Godot-free core of `bank_site`, the urban session code, the `town_water` cache accessor | §4.1 | Opus high / Opus high | GT-frame; GT-bench civ |
 | T5-e | Assets (`asset_bridge` with `asset_store`), `knowledge_service`, `param_catalogue`, `world_summary`, `llm_keystore` (to `cartalith-llm`) | §4.1 | Sonnet high / Opus high | GT-save (asset file names); GT-func |
 | T5-f | App harnesses and tests (§4.1 rows marked "app (tests)") | §4.1 | Sonnet high / Sonnet high | their own digests |
-| T6 | Shell orchestration behind the engine API (auto-populate, project document set); FU-03 and FU-04 moves, now identity by FX-15 | the shell, `cartalith-app` | Opus high / Opus high | GT-frame; GT-func |
+| T6 | Shell orchestration behind the engine API (auto-populate, project document set); FU-03 and FU-04 moves, now identity by FX-15 and FX-15b'. The paint tool switches to `simplify_keep` only after FX-15d's leg D has run on an arm64 device (OG-9) | the shell, `cartalith-app` | Opus high / Opus high | GT-frame; GT-func |
 | S1 | Shell duplicates: DUP's S-01 list, and FU-06's 22 unreached GDScript functions. Not here: the separator (FX-13), the menu walkers (S-03), the two fit boxes (S-04), the sRGB threshold (S-05) | the shell | Sonnet high / Sonnet high | GT-frame |
 | M1 | FNV merge (§4.7) and the World Structure formulas (design §4.4) | §4.7 | Sonnet high / Opus high | one fixed-input test per persisted or generation-feeding site, at today's value; `golden_parity_world_structure` |
 
@@ -843,9 +843,9 @@ Source: EV `baseline/7_cargo_deny.log`.
 
 | Crate | R0 | Advisories | Fix | Reaches us through |
 |---|---|---|---|---|
-| zip | 8.6.0 | RUSTSEC-2026-0367, 0368, 0369, 0429, 0545, 0546, 0547, 0548 | **The log names no patched version.** It says "4 dependents have version requirements that preclude updating" (`zip = '^8.6.0'` in assets and io, dev in engine and godot). The lane reads each advisory's patched range at the URLs in the log. If one exists, it changes the four requirements. If none clears all eight, it stops (OG-6) | declared in `cartalith-assets` (optional, deflate), `cartalith-io` (deflate+zstd); dev in `cartalith-engine`, `cartalith-godot` |
+| zip | 8.6.0 | RUSTSEC-2026-0367, 0368, 0369, 0429, 0545, 0546, 0547, 0548 | **9.0.5 or later clears all eight** (seven are patched from 9.0.0, 0548 from 9.0.5, by the advisory database); the lane takes 9.9.0. The log itself names no patched version, only "4 dependents have version requirements that preclude updating" (`zip = '^8.6.0'` in assets and io, dev in engine and godot), so the four requirements change. zip 9 needs zstd 0.14 | declared in `cartalith-assets` (optional, deflate), `cartalith-io` (deflate+zstd); dev in `cartalith-engine`, `cartalith-godot` |
 | serde_json | 1.0.151 | 0649, 0650 (>=1.0.157), 0659 (>=1.0.156) | `cargo update -p serde_json` | 12 crates declare it; io with `float_roundtrip` |
-| zstd | 0.13.3 | 0391 | ^0.13.4 or >=0.14.3 | zip |
+| zstd | 0.13.3 | 0391 | ^0.13.4 or >=0.14.3 (FX-09c the first, FX-09a then the second) | zip |
 | zstd-safe | 7.2.4 | 0398, 0403 | ^7.4.0 or >=8.2.0 | zstd |
 | zstd-sys | 2.0.16 | 0410 | >=2.1.2 | zstd-safe |
 | ctutils | 0.4.2 | 0385 | >=0.4.4 | digest, from sha1, hmac, md-5, pbkdf2, sha2; sha1 and hmac come from zip, sha2 from lopdf |
@@ -917,7 +917,7 @@ Every block-D item that moves a world carries, in its evidence folder:
 | C-2 | lake counts, flank 1-3-cell lakes (Ruling CO), the river comb per flank (Ruling KS (e)), ocean cells on river paths, outlet agreement, DEM coast metrics, the hypsometry curve, the moat counter-slope **measured, not fixed** (parked) |
 | C-4 | its own bars, plus the belt measures of `MOUNTAIN_BELT_REALISM_STUDY.md` |
 | C-5 | the volcano bars (Rulings CX, DJ) and `VOLCANO_APPEARANCE_RESEARCH.md`'s measures |
-| C-6b | the calibration sheet's dated craters, crater lakes |
+| C-6b | the nine bars of the calibration sheet's section 6 |
 | C-7 | I-6, `sea_level` equal to the switch-off world's |
 | C-8 | the settlement and resource maps, `fh_r2_baseline`'s M0 hashes |
 
@@ -946,15 +946,15 @@ Every step also follows Ruling BK annotation for new and changed code, and runs 
 |---|---|---|---|
 | OG-1 | after block A | each product defect FX-12 found, with the code path | **answered** (Ruling LC item 17): three fixes, the FX-12p rows |
 | OG-2 | after C-5 | CO-1's frames at four zooms (Ruling LC item 11) | C-7 not built |
-| OG-3 | after C-6a | the crater calibration sheet with sources (Ruling LC item 11) | C-6b not built |
+| OG-3 | after C-6a | the crater calibration sheet with sources (Ruling LC item 11) | **answered** (item 20): approved, with the starting depth corrected in the same step. C-6b still shows its frames (OG-10) |
 | OG-4 | FR-1, FR-2, FR-3 | the Fable report | the next phase waits |
 | OG-5 | any switch-on | a ruled bar that fails: HIT or NOT HIT | the switch stays off |
-| OG-6 | FX-09a | no published zip version clears all eight advisories | zip stays; the rest of FX-09 lands |
+| OG-6 | FX-09a | no published zip version clears all eight advisories | **does not apply**: 9.0.5 and later clear all eight |
 | OG-7 | any step | TOTAL median more than 10 % over R0's maximum (Ruling LC item 7, Q-2) | the step stops |
 | OG-10 | every change that moves a world or a frame (Ruling LC items 13 and 18) | its §5 frames, before and after at x1, x4, x16 and x64, side by side, with its ruler's numbers | the switch stays off. An item with no switch waits on its own branch, unmerged (Ruling LC item 19) |
 | OG-11 | after the duplicate audit and its Fable review (Ruling LC items 15 and 16) | each near-duplicate: what differs, which behaviour Fable judges right and why | **answered** (item 18): OG-11a to OG-11d, S-02 in FX-13, S-03 to S-05, X-08 in FU-01, L-08 in RR-1; the rest stay (D-9) |
 | OG-8 | RX-06 | `sea0` and `sea_for_scale` against the final sea level on World-Structure worlds | no change |
-| OG-9 | FX-15d | `_simplify_keep` differs from its Rust candidate | the GDScript stays |
+| OG-9 | FX-15d | `_simplify_keep` differs from its Rust candidate | the GDScript stays. Equal on Windows; open for Android arm64, and answered by the device run before T6 switches the paint tool |
 | — | each phase | the owner's go (memory: refactor planning order) | wait |
 
 ---

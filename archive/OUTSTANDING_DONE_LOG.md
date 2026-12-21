@@ -577,3 +577,7 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - **FX-10a, the list of std `hypot` and `exp` sites: done** (STATUS "Codebase refactor"; `cartalith-native/docs/evidence/refactor-r1.5-fx10a-2026-12-21/`). FX-10b, the switch itself, stays open.
 - **NQ-4 to NQ-6 answered** (Ruling LC item 19); NQ-5 and NQ-6 are now steps in the refactor row. The question, as it stood:
   - **Refactor, not blocking (`REFACTOR_PLAN.md` §7):** NQ-4, how a change with no switch waits for the owner's eye (proposed: on its own branch, unmerged); NQ-5, whether a save whose heightmap holds a cell that is not a number still opens; NQ-6, whether domes and maars may be sited near the seam of a world map.
+
+## 2026-12-22 (refactor R1.5: FX-06, FX-15a to FX-15d, C-6a)
+
+- **FX-06, FX-15a to FX-15d and C-6a left the refactor row** (STATUS "Codebase refactor"): FX-06 found the 16 census sites safe and fixed `export_print_sheet`; FX-15 measured the four shell and Rust pairs, which makes FX-15b' a live step and leaves its arm64 check owed; C-6a's sheet is approved (OG-3, Ruling LC item 20). OG-6 does not apply (zip 9.0.5 or later clears all eight advisories).
