@@ -88,6 +88,9 @@ Set this with `/goal` so it persists across check-ins.
   The coordinator moves `main` once a change is verified (an independent verifier, or its own checks for docs),
   by fast-forward only: `git push origin <verified-commit>:main`. Every commit at or before that one must be
   verified too. If a push is rejected, rebase again; if it stays rejected, stop and report; do not rewrite history.
+- **The codebase refactor has its own branch, `claude/codebase-refactor`**, and its plan is `REFACTOR_PLAN.md`. Its lanes
+  branch from there and merge back there, never onto the working branch or `main`; the coordinator merges and pushes it.
+  The branches a push may name are the guard's list (`allowed_push_branches` in `.claude/hooks/guard_rules.json`).
 - **Work in a worktree with a short path** (`C:/cw/<short-name>`), not under
   the repository's own long path — Windows path-length limits bite deep
   `target/` and `.godot/` trees (a standing session rule; the reason is a

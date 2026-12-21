@@ -85,12 +85,18 @@ matches the one unzipped back out of the exported APK.
   `package/signed=true`, `package/unique_name="org.cartalith.walkingskeleton"`,
   `gradle_build/use_gradle_build=false` (the prebuilt template — so
   `godot-project/android/build/`, including Godot's own instrumentation-test
-  `project.godot` that names a `res://main.tscn`, is never read), and
-  `exclude_filter="addons/godotsteam/*,addons/godot_ai/*,_*"`: the two
+  `project.godot` that names a `res://main.tscn`, is never read), and an
+  `exclude_filter` that then read `addons/godotsteam/*,addons/godot_ai/*,_*`
+  (today's is in the next bullet but one): the two
   editor-only addons since `d044af9` (2026-08-20, ~19 MB of Steam SDK and a dev
   tool), the `_*` probe and shot scenes since `686cd2a` (2026-09-03, under the
   owner's scoped authorisation to edit that line and nothing else in the file).
 - **Ruling EK (2026-11-09) switched the Android preset to the Gradle build** (`gradle_build/use_gradle_build=true`, owner question P10) so the Kotlin Stylo 2 plugin can load. The `exclude_filter` gained `addons/*.aar` (the plugin archive is read from disk by Gradle, not packed). The paragraph above describes the prebuilt-template route; it still works by setting the switch back to `false` and is what the `Cartalith_RC`-era recipe used. The Gradle recipe is section 3.14.
+- **Since FX-04 (`a038e996`, 2026-12-21, Ruling LC items 5 and 10) both presets, Android and Windows, carry one `exclude_filter`:**
+  `_*,tools/*,addons/godotsteam/*,addons/godot_ai/*,addons/*.aar,addons/fennara/bin/*,addons/fennara/dist/*,addons/fennara/ai/*`.
+  The Windows one was empty before, so every Windows export up to v.26.12.21-002 carries the probes and `tools/`.
+  `addons/fennara/runtime` is not excluded: `project.godot` autoloads it. Change both presets together, and list the `.pck`
+  after the next Windows export (no export has been made with this filter yet).
 - **The only real APK** is `godot-project/builds/android/Cartalith.apk`:
   `export_path` resolves relative to the Godot project. A stray
   `cartalith-native/builds/android/` copy appeared twice from a wrong working
