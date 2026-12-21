@@ -4,7 +4,7 @@
 //!
 //! - **Signatures are the data flow.** A stage takes `&` to what it reads, `&mut` to what it rewrites, and by value what
 //!   it is the last reader of (so the memory goes where it always went). A stage called before its input exists does not
-//!   compile.
+//!   compile. Only the two sub-drivers ([`carve::carve_block`], [`passes::erosion_passes`]) take the whole [`GenState`].
 //! - **Kinds**, from the Ruling KK audit: DERIVES (a function of the layer below), ADDS (an independent term on top),
 //!   REPLACES (recomputes wholesale).
 //! - **T8 moved these bodies and changed nothing.** Where a stage's place is known to be wrong its doc names the R1.5
@@ -13,6 +13,7 @@
 //!   must equal the record made before the split (`tests/stage_reference.rs`).
 
 pub(crate) mod carve;
+pub(crate) mod passes;
 pub(crate) mod relief;
 pub(crate) mod surface;
 
