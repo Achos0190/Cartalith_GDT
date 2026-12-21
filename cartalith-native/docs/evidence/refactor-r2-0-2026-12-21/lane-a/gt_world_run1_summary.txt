@@ -1,0 +1,7 @@
+CONFIG gw=2048 gh=1311 seed=12345 km=800 use_gpu=false
+BENCHCHECK terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60
+OPEN geology=complete warnings=[]
+OPS erode cells_changed=2684629 ran=["hydrology", "climate"] still_stale=["civ"]
+OPS sculpt stamps_applied=1 tiles=36 ran=["hydrology", "climate"]
+OPS recompute ran=["hydrology", "climate"] still_stale=["civ"]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1631 filtered out; finished in 12.12s

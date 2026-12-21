@@ -39,6 +39,10 @@ mod fh_r2_baseline;
 // generation timing for the PC and the handsets, an ignored measurement.
 #[cfg(test)]
 mod device_stage_bench;
+// Refactor gate GT-world (REFACTOR_PLAN.md G0-b): per-field digests of the
+// world and the civ layer by four routes, an ignored harness.
+#[cfg(test)]
+mod world_digest;
 // Zoom fill speed (2026-12-19): deep-zoom tile synthesis time and byte
 // digests, an ignored measurement (`lod_tile_bench.rs`).
 #[cfg(test)]
