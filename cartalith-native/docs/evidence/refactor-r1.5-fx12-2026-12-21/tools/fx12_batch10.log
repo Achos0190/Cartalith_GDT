@@ -1,0 +1,6 @@
+declutter_phone_k1: PASS exit=0 wall=27s frames=5 script_errors=0 fails=0
+declutter_phone_k2: PASS exit=0 wall=27s frames=5 script_errors=0 fails=0
+factionhub_tablet_k: PASS exit=0 wall=64s frames=28 script_errors=0 fails=0
+factionhub_desktop_k1: PASS exit=0 wall=64s frames=28 script_errors=0 fails=0
+factionhub_desktop_k2: PASS exit=0 wall=64s frames=28 script_errors=0 fails=0
+BATCH10 DONE
