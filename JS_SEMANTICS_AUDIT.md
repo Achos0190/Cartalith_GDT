@@ -106,8 +106,10 @@ Worth knowing so nobody spends a milestone on it:
   `.clamp`.
   **One caveat:** `f64::clamp` *panics* if `lo > hi` or if either bound is NaN,
   where JS would not. Any `.clamp()` whose bounds are computed rather than
-  literal is a panic risk, and a panic crossing the gdext boundary takes the
-  Godot process down (`cartalith-rust-conventions`).
+  literal is a panic risk. In a `#[func]` it cuts off the calling GDScript:
+  gdext 0.5.6 catches the panic and prints an error, and Godot keeps running
+  (seen in a debug build on Windows, FX-06, 2026-12-21; release and Android
+  not checked).
 
 ---
 

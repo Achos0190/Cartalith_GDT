@@ -1256,7 +1256,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 ### Codebase refactor: R2-0 built and verified except G0-k, R1.5 begun, T8 begun (2026-12-21)
 
 On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`, and in no build. The plan is `REFACTOR_PLAN.md`
-(steps, gates, order), the decisions Ruling LC items 1 to 19. **No generated world, save or JS golden has moved.**
+(steps, gates, order), the decisions Ruling LC items 1 to 20. **No generated world, save or JS golden has moved.**
 Evidence folders are under `cartalith-native/docs/evidence/`. "Verified" names who checked: an independent verifier, or
 the merged-tree check, which is `refactor-merge-verify-2026-12-21/` (on `cbbc4b51`, merged as `4ef9b46b`).
 
@@ -1289,6 +1289,10 @@ busy PC and is not a record.
 | FX-04, one `exclude_filter` on both presets | built, merged (`export_presets.cfg`). **No export was built, so no `.pck` was listed** (Ruling LC item 10 asks for it); build v.26.12.21-002 predates it | `a038e996` | none |
 | FX-07, stale example digest | done, merged (document only) | `f17cc9b7` | none |
 | FX-09b, FX-09d, FX-09e, crate upgrades | built, merged, verified on the merged tree. `cargo deny`: 16 advisories and 4 yanked at R0, now 12 and 0 (zip 8, zstd 4: FX-09a, FX-09c) | `1dd68d7e`, `116edb2f`, `c8d810cb` | `refactor-merge-verify-2026-12-21/` |
+| FX-06, panics in `#[func]` bodies | built, merged locally; **the combined check of the merged tree is running**. The 16 census bodies cannot panic from GDScript (each keeps its proof in a comment); the one reachable site, `export_print_sheet`, now refuses a wrong type | `9ae80b58`, `578f7bd7`, `ea9cfc7a`; merge `ab45e717` | `refactor-r1.5-fx06-2026-12-21/` |
+| FX-15a to FX-15d, shell GDScript against Rust | measured, merged locally; **the combined check is running**. No caller switched. a equal; b differs in HSL on greys (one 8-bit level at most); c one pin-glyph decision on 34 fill colours; d equal on Windows x86-64, **arm64 not run** (OG-9 open) | `20746223`, `7178409d`, `5e5f3496`, `14fd9bbc`; merge `ca00bbc5` | `refactor-r1.5-fx15-2026-12-21/` |
+| FX-09a, FX-09c, zip and zstd | built on `r1.5-fx09-zip`, **not merged**; a verifier is running. Its own `cargo deny` reads 0 advisories | `f045f6dd`, `1cc51945` | on that branch |
+| C-6a, the crater calibration sheet (OG-3) | done, merged; no code. Approved by the owner 2026-12-22 (Ruling LC item 20). C-6b not started | `09c95ea7`; merge `04a52157` | `refactor-r1.5-c6a-2026-12-21/` |
 | FX-10a, which std `hypot` and `exp` lines are parity-bound | done, merged; read-only list, no code changed. 297 lines: 58 std calls and 7 `sqrt` spellings to switch, with 7 paired port-only lines; the rest stay. No independent check. FX-10b not started | `9a38ebdd`; merge `712b7e63` | `refactor-r1.5-fx10a-2026-12-21/` |
 | Duplicate audit (Ruling LC items 15, 16) | done, read-only: 85 rows, 24 true, 29 separate, 32 near | `8d651a2f`, `4d053a8b`; merge `0d2915b7` | `refactor-dup-audit-2026-12-21/` |
 | Fable review of the near-duplicates (OG-11) | done, read-only; answered by Ruling LC item 18. No fix built | `a2778ae9`, `8807923c`; merge `45a63329` | same, `FABLE_REVIEW.md` |
