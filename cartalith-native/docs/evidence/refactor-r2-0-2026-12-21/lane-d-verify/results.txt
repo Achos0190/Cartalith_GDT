@@ -20,3 +20,24 @@ EXTRA a FAIL line printed 4x instead of 1x on a red probe: rc=0 (FAIL set, not m
    cells where such a window exists; 4 px shift of a 100x28 button: FAIL unmasked in 6 of 6; PASS (undetected) fully masked in 3 of 3 where one exists
 holdout: masks_tool holdout reproduced byte for byte (holdout_reproduced.txt == lane-d/holdout_output.txt).
    leaky cells = 9 (not 8), stable = 9 (not 10): folds with a non-zero left-out run, excluding R0's own runs: leaky 18/27 (67 %), stable 0/26
+
+ADDENDUM (after advisor review)
+A1 classifier hole: lower-case "N failed" in a summary line is not fail-class and its digit is stripped. Named mutants, each rc=0 (survived):
+   declutter "== done: 0 failed ==" -> "== done: 3 failed =="; pc1roster "RESULT: PASS (0 failed, 7 checks)" -> "(4 failed, 7 checks)";
+   llmpanel "RESULT: PASS (0 failed)" -> "(2 failed)". classify() returns "ok" for all three. A real failure also prints a per-check
+   "FAIL ..." line (declutter _p("FAIL ...")), which is a distinct line and is caught; so this is a missing second net, not a live miss.
+   FAIL lines are compared as a set: a FAIL line printed 4x instead of 1x on a red probe: rc=0.
+A2 classifier sweep (R0 logs, classify()==None but looks like a check): engine "ERROR:"/"WARNING:" lines and GDScript backtraces are never gated
+   (e.g. fgui2_walk "ERROR: Attempting to make child window exclusive ..." from asset_library_window.gd:5574, vault the same, civilcensus
+   dir_access, factionhub load_save failed ...); newworld_sync prints "[newworld_sync]   OK ..." (not recognised; skipped today, so lifting the
+   skip would refuse loudly with 'no check line'); product numbers not gated: fgui2_walk "WALK 597 command rows", fgui2_walk
+   "bake 32 baked, 0 skipped, 0 failed"; newproj gates 1 line (RESULT PASS) and its generation_finished ok=true is not a check line;
+   savereopen 1 line; fgui2_walk desktop and tablet 0 OK lines (only the WALK FAILED verdict line).
+A3 per-cell leave-one-out (holdout_reproduced.txt): ctxphone 4/4 folds leak, lmglyph 4/4, declutter phone 4/5, factionhub desktop 2/4,
+   llmpanel desktop 2/4, llmpanel tablet 2/4, declutter tablet 1/4, exportdialog phone 1/4 (156 px), llmpanel phone 1/4 (825 px); the other
+   9 cells 0 leaks in 4 to 5 folds each. The folds are different runs per cell, except the two complete runs: R0's first run leaves 2 cells
+   leaking (ctxphone, lmglyph) and the fresh run 7: a complete unfiltered run is red under pixel-gating of all 18 in both measurements.
+A4 census.tsv re-run with asserts that the file bytes changed and differ from the reference: tooltip "about 1.0 s at 512" -> "about 9.0 s": rc=0;
+   class value moved one tab column to the right: rc=0; "Auto-populate world" -> "worlds" (control): rc=1.
+A5 mask overlay mask_overlay_factionhub_tablet.png (red = not compared): the full-width bands hide the bottom TIMELINE bar, the status line
+   ("generated 1.2 s ... 384 x 288 cells, 2400 x 1800 km, seed ..."), the rail's FACTIONS label and a block beside the faction card.
