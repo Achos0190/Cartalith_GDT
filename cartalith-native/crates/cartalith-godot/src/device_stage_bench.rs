@@ -36,7 +36,8 @@
 //! `RESOLUTION_DEFAULT_INDEX`), `SNAP_SEED` (default 12345), `SNAP_GPU`
 //! (`1` = `use_gpu` on, as the shell turns it on at boot in
 //! `engine_bridge.gd`; default `0`), `SNAP_WARM` (untimed warm-up runs,
-//! default 1).
+//! default 1), `SNAP_WORLD` (`0` or unset the 800 km region, `1` or `world40k`
+//! the whole planet; see [`snap_world`] and `REFACTOR_PLAN.md` GT-time).
 //!
 //! Until 2026-11-15 the civilisation layer here always ran with its two GPU
 //! kernels off while the app's ran them under `use_gpu`, so §12.6's "GPU path"
@@ -54,6 +55,18 @@ use std::time::{Duration, Instant};
 /// is unset or does not parse.
 fn env_usize(key: &str, default: usize) -> usize {
     std::env::var(key).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
+}
+
+/// Reads `SNAP_WORLD`: unset or `0` is the 800 km region world, `1` or `world40k` the whole-planet world (the arm
+/// `SNAP_WORLD=1` has always selected). Anything else panics: a mistyped world name must not fall back to the region
+/// world and print a timing under the wrong label (the failure `env_usize`'s parse-or-default gave `world40k`).
+/// Must never accept a value it does not recognise.
+fn snap_world() -> bool {
+    match std::env::var("SNAP_WORLD").as_deref() {
+        Err(_) | Ok("0") => false,
+        Ok("1") | Ok("world40k") => true,
+        Ok(other) => panic!("SNAP_WORLD={other:?} is not one of 0, 1 or world40k"),
+    }
 }
 
 /// FNV-1a 64 (Fowler-Noll-Vo; offset basis and prime are the published
@@ -175,7 +188,13 @@ fn device_stage_bench() {
     // (`reference_grid_h(gw, true)`, 2:1), `world` on (wrap in longitude) and
     // `SNAP_WIDTH_KM` (default 40 075, the equatorial circumference). Unset,
     // nothing here differs from the §12 harness.
-    let whole_world = env_usize("SNAP_WORLD", 0) == 1;
+    //
+    // **2026-12-21, REFACTOR_PLAN.md G0-i (GT-time):** `SNAP_WORLD=world40k` names that same arm, so the gate's command
+    // line reads as the world it times. `env_usize` turned any non-number into 0, which would have timed the region
+    // world silently under that command; [`snap_world`] now refuses a value it does not know. Its dimensions are the
+    // ones `coast_detail.rs`'s `world40k` and `lod_tile_bench.rs`'s use (40 075 km, 2048 x 1024, wrapped); seed 12345
+    // and the plate count are this harness's own, so GT-bench's digest line stays what it was.
+    let whole_world = snap_world();
     let width_km = if whole_world { env_usize("SNAP_WIDTH_KM", 40_075) as f64 } else { 800.0 };
     let gh = crate::reference_grid_h(gw, whole_world);
     let mut p = crate::with_call_args(crate::params::defaults(), seed, width_km, gw, gh);
@@ -222,7 +241,8 @@ fn device_stage_bench() {
     cartalith_engine::ensure_thread_pool();
 
     println!(
-        "CONFIG gw={gw} gh={gh} seed={seed} use_gpu={use_gpu} reps={reps} warm={warm} rayon_threads={} available_parallelism={:?}",
+        "CONFIG world={} gw={gw} gh={gh} seed={seed} use_gpu={use_gpu} reps={reps} warm={warm} rayon_threads={} available_parallelism={:?}",
+        if whole_world { "world40k" } else { "region800" },
         rayon::current_num_threads(),
         std::thread::available_parallelism().map(|n| n.get()).ok()
     );

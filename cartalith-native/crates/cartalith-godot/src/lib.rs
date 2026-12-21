@@ -43,6 +43,14 @@ mod device_stage_bench;
 // digests, an ignored measurement (`lod_tile_bench.rs`).
 #[cfg(test)]
 mod lod_tile_bench;
+// REFACTOR_PLAN.md G0-g and G0-h (2026-12-21): the generated world the two digest gates read, GT-export (the files
+// every export path writes) and GT-info (the deep-zoom info tiles); ignored records, test-only.
+#[cfg(test)]
+mod gate_world;
+#[cfg(test)]
+mod export_digest;
+#[cfg(test)]
+mod info_tile_digest;
 // G1-0 (GOVERNMENTS_SCOPE.md §8, Ruling CZ): the roster-government and
 // manpower columns over the same 20 worlds, an ignored measurement.
 #[cfg(test)]
