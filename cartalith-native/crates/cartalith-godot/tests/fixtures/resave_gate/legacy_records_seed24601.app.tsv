@@ -1,0 +1,19 @@
+# name	method	decompressed_len	decompressed_fnv64	compressed_fnv64
+project.json	Deflated	251	689b83fde72b1b10	196a0310281b0019
+params.json	Deflated	8068	728434c661544c14	7776dc8d8df25af8
+rasters/heightmap.delta-shuffled.f32	Zstd	23424	fb39608c0703fab8	b07848fea94c4ab6
+rasters/temperature.delta-shuffled.f32	Zstd	23424	3edd86d9bce6e257	07d115e869288c27
+rasters/rainfall.delta-shuffled.f32	Zstd	23424	c08b8f88e722bd83	de3ef3adf86851e5
+rasters/volcanic_field.delta-shuffled.f32	Zstd	23424	f614206c0606cdb6	2b82750176e3003e
+rasters/impact_field.delta-shuffled.f32	Zstd	23424	eea3850b3c94f7ec	c216c6ffcdb3934e
+rasters/strahler_order.u8	Zstd	5856	9a741fdc0d903208	27f343e7f443f50f
+rasters/provinces.delta-shuffled.i32	Zstd	23424	96efad14f68c8925	c0d552b3554e5802
+rasters/territory.delta-shuffled.i32	Zstd	23424	c7806507453deb7d	a37682296efee568
+annotations/icons.json	Deflated	430	c26e06c1c82d4d10	5a6ed9b2187e4661
+annotations/labels.json	Deflated	517	96febaf14c65d05c	a65a32b16d5170b0
+appearance.json	Deflated	507	bb60fafe3b5e45a9	e16b41e855c0d8e8
+entities/factions.json	Deflated	1910	1c432d6359cce029	ac7068c985f221e3
+entities/landmarks.json	Deflated	2696	791cd29fbe864e1b	ca2d81d7fa0b72cb
+entities/settlements.json	Deflated	11427	a56eff6a2558d889	76cf61100821676f
+entities/ways.json	Deflated	68	b5f02a7c2f2cac51	45e7922ebbb5a11e
+README.md	Deflated	1388	d8adfeb84b44b527	24e6cf3ea18af924

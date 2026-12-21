@@ -1,0 +1,930 @@
+class	name	receiver	nargs	args	return	file	line
+WorldGen	annotation_stream_begin	&mut self	0		()	annotation_bridge.rs	385
+WorldGen	annotation_stream_end	&mut self	0		()	annotation_bridge.rs	391
+WorldGen	annotation_compound_begin	&mut self	1	label: GString	()	annotation_bridge.rs	400
+WorldGen	annotation_compound_end	&mut self	0		()	annotation_bridge.rs	406
+WorldGen	annotation_last_step	&self	0		VarDictionary	annotation_bridge.rs	416
+WorldGen	warm_open_caches	&self	0		i64	bank_site.rs	1109
+WorldGen	drawn_river_crosses	&self	2	a: Vector2; b: Vector2	bool	bank_site.rs	1218
+WorldGen	bank_points_poll	&self	0		i64	bank_site.rs	1366
+WorldGen	bank_points_stats	&self	0		VarDictionary	bank_site.rs	1398
+WorldGen	market_table_ready	&self	0		bool	bank_site.rs	1701
+WorldGen	set_markers_async	&self	1	on: bool	()	bank_site.rs	1710
+WorldGen	market_points_poll	&self	0		i64	bank_site.rs	1755
+WorldGen	market_points_stats	&self	0		VarDictionary	bank_site.rs	1893
+WorldGen	town_bank_census	&self	3	indices: PackedInt32Array; view_w: f64; view_h: f64	Array<VarDictionary>	bank_site.rs	1975
+WorldGen	town_debug_json	&self	2	index: i64; step_m: f64	GString	bank_site.rs	2105
+WorldGen	bank_sites_offer	&self	0		GString	bank_site.rs	2265
+WorldGen	town_rules_offer	&self	0		PackedStringArray	bank_site.rs	2300
+WorldGen	settlement_bank_offsets	&self	2	ppc: f64; gap_px: f64	PackedVector2Array	bank_site.rs	2323
+WorldGen	bank_census	&self	3	view_w: f64; view_h: f64; gap_px: f64	Array<VarDictionary>	bank_site.rs	2362
+WorldGen	bank_snap_census	&self	4	view_w: f64; view_h: f64; gap_px: f64; step: i64	VarDictionary	bank_site.rs	2433
+WorldGen	conflict_campaigns	&self	1	year: i64	Array<VarDictionary>	campaign_bridge.rs	38
+WorldGen	timelines_scan	&self	2	offset: i64; max_reads: i64	VarDictionary	chronos_bridge.rs	130
+WorldGen	timeline_decide	&mut self	7	rel: GString; form: GString; ordinal: i64; decision: GString; entity_kind: GString; entity_id: i64; epoch_offset: i64	VarDictionary	chronos_bridge.rs	237
+WorldGen	tl_override	&self	0		VarDictionary	chronos_bridge.rs	294
+WorldGen	tl_override_set	&mut self	4	has_start: bool; start: i64; has_end: bool; end: i64	()	chronos_bridge.rs	308
+WorldGen	timeline_decide_undo	&mut self	1	token: GString	VarDictionary	chronos_bridge.rs	316
+WorldGen	timeline_items	&mut self	1	filter: VarDictionary	VarDictionary	chronos_bridge.rs	343
+WorldGen	timeline_export	&mut self	1	filter: VarDictionary	VarDictionary	chronos_bridge.rs	399
+WorldGen	timeline_open_document	&mut self	1	world: GString	VarDictionary	chronos_bridge.rs	416
+WorldGen	timeline_resync_plan	&self	5	rel: GString; form: GString; ordinal: i64; entity_kind: GString; entity_id: i64	VarDictionary	chronos_bridge.rs	452
+WorldGen	timeline_resync_apply	&mut self	8	rel: GString; form: GString; ordinal: i64; entity_kind: GString; entity_id: i64; take_added: bool; take_changed: bool; take_removed: bool	VarDictionary	chronos_bridge.rs	472
+WorldGen	timeline_resync_undo	&mut self	1	token: GString	VarDictionary	chronos_bridge.rs	488
+WorldGen	timeline_founding_check	&self	4	rel: GString; form: GString; ordinal: i64; tid: i64	Array<VarDictionary>	chronos_bridge.rs	502
+WorldGen	timeline_duplicates	&self	6	rel: GString; form: GString; ordinal: i64; entity_kind: GString; entity_id: i64; epoch_offset: i64	i64	chronos_bridge.rs	525
+WorldGen	timeline_imported_counts	&self	0		VarDictionary	chronos_bridge.rs	535
+WorldGen	civ_spheres	&self	0		VarDictionary	city_state_bridge.rs	563
+WorldGen	civ_settlement_sphere	&self	1	index: i64	VarDictionary	city_state_bridge.rs	580
+WorldGen	civ_promote_sphere	&mut self	1	index: i64	VarDictionary	city_state_bridge.rs	602
+WorldGen	civ_military_summary	&self	0		VarDictionary	civ_military_bridge.rs	1281
+WorldGen	civ_military_summary_at	&self	1	year: i64	VarDictionary	civ_military_bridge.rs	1317
+WorldGen	civ_year_in_force	&self	1	year: i64	VarDictionary	civ_military_bridge.rs	1351
+WorldGen	civ_settlement_garrison	&self	2	tid: i64; year: i64	VarDictionary	civ_military_bridge.rs	1379
+WorldGen	civ_faction_relations	&self	0		Array<VarDictionary>	civ_military_bridge.rs	1443
+WorldGen	set_garrison_exposure_scale	&mut self	1	scale: f64	()	civ_military_bridge.rs	1531
+WorldGen	get_garrison_exposure_scale	&self	0		f64	civ_military_bridge.rs	1541
+WorldGen	civ_custom_religions	&self	0		Array<VarDictionary>	civ_religion_bridge.rs	217
+WorldGen	civ_add_religion	&mut self	6	name: GString; base_key: GString; color_r: i64; color_g: i64; color_b: i64; notes: GString	VarDictionary	civ_religion_bridge.rs	252
+WorldGen	civ_edit_religion	&mut self	2	id: i64; fields: VarDictionary	VarDictionary	civ_religion_bridge.rs	285
+WorldGen	civ_religion_axes_vocabulary	&self	0		Array<VarDictionary>	civ_religion_bridge.rs	343
+WorldGen	civ_delete_religion	&mut self	1	id: i64	VarDictionary	civ_religion_bridge.rs	364
+WorldGen	civ_trade_flows	&self	0		VarDictionary	civ_trade_bridge.rs	481
+WorldGen	civ_set_trade_tariff	&mut self	3	importer: i64; exporter: i64; rate: f64	bool	civ_trade_bridge.rs	751
+WorldGen	civ_trade_tariff	&self	2	importer: i64; exporter: i64	f64	civ_trade_bridge.rs	762
+WorldGen	civ_set_faction_currency	&mut self	3	faction: i64; key: GString; value: GString	bool	civ_trade_bridge.rs	788
+WorldGen	civ_faction_currency	&self	1	faction: i64	VarDictionary	civ_trade_bridge.rs	804
+WorldGen	civ_price_in_currency	&self	2	index_amount: f64; faction: i64	VarDictionary	civ_trade_bridge.rs	833
+WorldGen	civ_food_shed	&self	0		VarDictionary	civ_trade_bridge.rs	874
+WorldGen	civ_place_smelting	&self	0		VarDictionary	civ_trade_bridge.rs	934
+WorldGen	civ_salt_access	&self	0		VarDictionary	civ_trade_bridge.rs	983
+WorldGen	colour_paint_info	&self	0		VarDictionary	colour_paint_bridge.rs	149
+WorldGen	colour_paint_document	&self	0		GString	colour_paint_bridge.rs	169
+WorldGen	colour_paint_set_document	&mut self	1	json: GString	VarDictionary	colour_paint_bridge.rs	180
+WorldGen	colour_paint_add_mark	&mut self	1	json: GString	VarDictionary	colour_paint_bridge.rs	195
+WorldGen	colour_paint_add_mark_to	&mut self	2	layer: i64; json: GString	VarDictionary	colour_paint_bridge.rs	204
+WorldGen	colour_paint_layers	&self	0		VarArray	colour_paint_bridge.rs	215
+WorldGen	colour_paint_layer_add	&mut self	1	name: GString	VarDictionary	colour_paint_bridge.rs	228
+WorldGen	colour_paint_layer_rename	&mut self	2	layer: i64; name: GString	VarDictionary	colour_paint_bridge.rs	245
+WorldGen	colour_paint_layer_move	&mut self	2	from: i64; to: i64	VarDictionary	colour_paint_bridge.rs	252
+WorldGen	colour_paint_layer_set_visible	&mut self	2	layer: i64; visible: bool	VarDictionary	colour_paint_bridge.rs	258
+WorldGen	colour_paint_layer_set_locked	&mut self	2	layer: i64; locked: bool	VarDictionary	colour_paint_bridge.rs	265
+WorldGen	colour_paint_layer_delete	&mut self	1	layer: i64	VarDictionary	colour_paint_bridge.rs	271
+WorldGen	colour_paint_layer_clear	&mut self	1	layer: i64	VarDictionary	colour_paint_bridge.rs	277
+WorldGen	colour_paint_fill_preview	&self	3	gx: i64; gy: i64; opts: VarDictionary	VarDictionary	colour_paint_bridge.rs	292
+WorldGen	colour_paint_scale	&mut self	1	factor: f64	VarDictionary	colour_paint_bridge.rs	350
+WorldGen	colour_paint_marks_on_water	&self	0		Variant	colour_paint_bridge.rs	366
+WorldGen	colour_paint_set_visible	&mut self	1	visible: bool	bool	colour_paint_bridge.rs	414
+WorldGen	conflict_kinds	static	0		PackedStringArray	conflict_bridge.rs	284
+WorldGen	conflict_add	&mut self	1	fields: VarDictionary	VarDictionary	conflict_bridge.rs	295
+WorldGen	conflict_update	&mut self	2	id: i64; fields: VarDictionary	VarDictionary	conflict_bridge.rs	321
+WorldGen	conflict_delete	&mut self	1	id: i64	bool	conflict_bridge.rs	338
+WorldGen	conflict_list	&self	0		Array<VarDictionary>	conflict_bridge.rs	349
+WorldGen	conflict_get	&self	1	id: i64	VarDictionary	conflict_bridge.rs	356
+WorldGen	conflicts_attached_to	&self	2	kind: GString; tid: i64	PackedInt64Array	conflict_bridge.rs	364
+WorldGen	conflicts_touching_settlement	&self	1	tid: i64	Array<VarDictionary>	conflict_bridge.rs	379
+WorldGen	conflict_sides_manpower	&self	1	id: i64	Array<VarDictionary>	conflict_bridge.rs	409
+WorldGen	way_pick	&self	3	gx: f64; gy: f64; radius_cells: f64	VarDictionary	context_pick_bridge.rs	1131
+WorldGen	way_get	&self	2	store: GString; index: i64	VarDictionary	context_pick_bridge.rs	1188
+WorldGen	way_delete	&mut self	2	store: GString; index: i64	bool	context_pick_bridge.rs	1235
+WorldGen	river_pick	&self	3	gx: f64; gy: f64; radius_cells: f64	VarDictionary	context_pick_bridge.rs	1271
+WorldGen	river_catchment	&self	1	cell: i64	PackedByteArray	context_pick_bridge.rs	1349
+WorldGen	mask_rgba_image	&self	4	mask: PackedByteArray; w: i64; h: i64; color: Color	Option<Gd<godot::classes::Image>>	context_pick_bridge.rs	1369
+WorldGen	undo_next_subsystem	&self	0		GString	context_pick_bridge.rs	1390
+WorldGen	lod_continuous_level	&self	1	px_per_cell: f64	f64	ef9_bridge.rs	284
+WorldGen	lod_ef9_gain	&self	2	zoom: f64; zoom_entry: f64	f64	ef9_bridge.rs	292
+WorldGen	lod_ef9_plus_one_threshold	&self	4	lam_zoom: f64; gain: f64; z0: i32; z_cap: i32	Variant	ef9_bridge.rs	301
+WorldGen	lod_ef9_boost	&self	0		VarDictionary	ef9_bridge.rs	315
+WorldGen	lod_ef9_boost_texture	&self	0		Option<Gd<ImageTexture>>	ef9_bridge.rs	332
+WorldGen	lod_ef9_boost_tiles	&self	6	z: i32; c0: i32; c1: i32; r0: i32; r1: i32; thr: f64	PackedInt32Array	ef9_bridge.rs	349
+WorldGen	lod_synthesize_tile_conformed	&self	4	z: i32; col: i32; row: i32; conform: i32	Option<Gd<ImageTexture>>	ef9_bridge.rs	370
+WorldGen	erode_op	&mut self	1	opts: VarDictionary	VarDictionary	erode_bridge.rs	229
+WorldGen	apply_force_lake	&mut self	0		VarDictionary	erode_bridge.rs	325
+WorldGen	geo_clock_readout	&self	1	tau: f64	VarDictionary	erode_bridge.rs	384
+WorldGen	export_raster_widths	&self	0		PackedInt32Array	export_raster.rs	1156
+WorldGen	print_sheet_plan	&self	2	page: GString; landscape: bool	VarDictionary	export_raster.rs	1172
+WorldGen	export_print_sheet	&self	3	jpeg_path: GString; pdf_path: GString; opts: VarDictionary	VarDictionary	export_raster.rs	1200
+WorldGen	export_raster_estimate	&self	1	width: i64	VarDictionary	export_raster.rs	1302
+WorldGen	export_image_estimate	&self	1	opts: VarDictionary	VarDictionary	export_raster.rs	1319
+WorldGen	export_image	&self	2	path: GString; opts: VarDictionary	VarDictionary	export_raster.rs	1369
+WorldGen	export_session_begin	&mut self	2	path: GString; opts: VarDictionary	VarDictionary	export_raster.rs	1413
+WorldGen	export_session_submit_tile	&mut self	6	band: i64; x: i64; y: i64; w: i64; h: i64; rgba: PackedByteArray	VarDictionary	export_raster.rs	1461
+WorldGen	export_session_finish	&mut self	0		VarDictionary	export_raster.rs	1475
+WorldGen	export_session_close	&mut self	0		VarDictionary	export_raster.rs	1490
+WorldGen	export_session_abort	&mut self	0		VarDictionary	export_raster.rs	1501
+WorldGen	export_session_state	&self	0		GString	export_raster.rs	1510
+WorldGen	export_session_poll	&mut self	0		VarDictionary	export_raster.rs	1523
+WorldGen	export_heightmap_png	&self	2	path: GString; width: i64	VarDictionary	export_raster.rs	1600
+WorldGen	export_raster_png	&self	4	path: GString; width: i64; tiled: bool; color_space: GString	VarDictionary	export_raster.rs	1703
+WorldGen	export_snapshot_png	&self	5	path: GString; cx: i64; cy: i64; radius: i64; size: i64	VarDictionary	export_raster.rs	1851
+WorldGen	export_layer_previews	&self	1	dir: GString	VarDictionary	export_raster.rs	1967
+WorldGen	export_channel_atlas	&self	1	dir: GString	VarDictionary	export_raster.rs	2050
+WorldGen	export_geojson	&self	0		GString	geojson_bridge.rs	88
+WorldGen	geojson_inspect	&self	1	text: GString	VarDictionary	geojson_bridge.rs	311
+WorldGen	apply_geojson_document	&mut self	1	text: GString	VarDictionary	geojson_bridge.rs	401
+WorldGen	icon_brush_set	&mut self	3	on: bool; radius: f64; density: f64	bool	icon_bridge/brush.rs	68
+WorldGen	icon_brush	&self	0		VarDictionary	icon_bridge/brush.rs	79
+WorldGen	icon_brush_stamp	&mut self	2	gx: f64; gy: f64	i64	icon_bridge/brush.rs	103
+WorldGen	icon_placement_families	&self	0		Array<VarDictionary>	icon_bridge/generate.rs	331
+WorldGen	icon_generate	&mut self	1	options: VarDictionary	VarDictionary	icon_bridge/generate.rs	371
+WorldGen	icon_pick_all	&self	2	gx: f64; gy: f64	PackedInt64Array	icon_bridge/pick.rs	20
+WorldGen	knowledge_world_documents	&self	0		VarDictionary	knowledge_bridge.rs	486
+WorldGen	knowledge_call	&mut self	2	call_json: GString; sources: VarDictionary	GString	knowledge_bridge.rs	518
+WorldGen	knowledge_search_json	&mut self	2	query: GString; sources: VarDictionary	GString	knowledge_bridge.rs	537
+WorldGen	knowledge_clear	&mut self	0		()	knowledge_bridge.rs	552
+WorldGen	knowledge_eval_prepare	&self	1	dir: GString	VarDictionary	knowledge_bridge.rs	568
+WorldGen	knowledge_gate_inputs	&self	2	fixture_path: GString; profile: GString	GString	knowledge_bridge.rs	585
+WorldGen	embeddings_request_body	&self	4	kind: GString; model: GString; inputs: PackedStringArray; dimensions: i64	GString	knowledge_bridge.rs	605
+WorldGen	embeddings_parse	&self	3	kind: GString; body: GString; expected: i64	GString	knowledge_bridge.rs	618
+WorldGen	knowledge_world_input_json	&self	0		GString	knowledge_bridge.rs	634
+WorldGen	auto_label_list	&self	0		Array<VarDictionary>	label_bridge/auto.rs	31
+WorldGen	settlement_name_rows	&self	0		Array<VarDictionary>	label_bridge/auto.rs	44
+WorldGen	auto_label_get	&self	1	key: GString	VarDictionary	label_bridge/auto.rs	77
+WorldGen	auto_label_hit	&self	5	gx: f64; gy: f64; px_per_cell: f64; zoom: f64; skip: PackedStringArray	GString	label_bridge/auto.rs	93
+WorldGen	auto_label_set	&mut self	2	key: GString; values: VarDictionary	VarDictionary	label_bridge/auto.rs	103
+WorldGen	auto_label_reset	&mut self	1	key: GString	bool	label_bridge/auto.rs	173
+WorldGen	auto_label_reset_all	&mut self	0		i64	label_bridge/auto.rs	182
+WorldGen	label_class_table	&self	0		VarDictionary	label_bridge/generate.rs	218
+WorldGen	labels_generate	&mut self	1	options: VarDictionary	VarDictionary	label_bridge/generate.rs	278
+WorldGen	labels_generated_counts	&self	0		Array<VarDictionary>	label_bridge/generate.rs	384
+WorldGen	labels_clear_generated	&mut self	0		()	label_bridge/generate.rs	393
+WorldGen	labels_render_list	&self	0		Array<VarDictionary>	label_bridge/generate.rs	425
+WorldGen	label_class_of	&self	1	index: i64	GString	label_bridge/generate.rs	485
+WorldGen	label_set_class	&mut self	2	index: i64; key: GString	bool	label_bridge/generate.rs	503
+WorldGen	river_label_lines	&mut self	0		Array<VarDictionary>	label_bridge/line.rs	49
+WorldGen	river_name_rows	&self	0		Array<VarDictionary>	label_bridge/line.rs	111
+WorldGen	river_label_visible_share	&self	1	ppc: f64	f64	label_bridge/line.rs	142
+WorldGen	follow_label_lines	&self	0		Array<VarDictionary>	label_bridge/line.rs	160
+WorldGen	line_label_layout	&self	3	points: PackedVector2Array; advances: PackedFloat64Array; offset: f64	PackedFloat64Array	label_bridge/line.rs	217
+WorldGen	label_manager_rows	&self	0		VarDictionary	label_bridge/manager.rs	51
+WorldGen	label_manager_hide	&mut self	2	keys: PackedStringArray; hidden: bool	i64	label_bridge/manager.rs	105
+WorldGen	label_manager_reset	&mut self	1	keys: PackedStringArray	i64	label_bridge/manager.rs	118
+WorldGen	label_manager_delete	&mut self	1	keys: PackedStringArray	VarDictionary	label_bridge/manager.rs	132
+WorldGen	label_pick_all	&self	4	gx: f64; gy: f64; px_per_cell: f64; zoom: f64	PackedInt64Array	label_bridge/pick.rs	24
+WorldGen	label_style_state	&self	0		VarDictionary	label_bridge/style_api.rs	181
+WorldGen	label_style_set	&mut self	3	scope: GString; field: GString; value: Variant	VarDictionary	label_bridge/style_api.rs	242
+WorldGen	label_style_reset	&mut self	1	scope: GString	bool	label_bridge/style_api.rs	271
+WorldGen	label_place_set	&mut self	3	kind: GString; field: GString; value: Variant	VarDictionary	label_bridge/style_api.rs	292
+WorldGen	label_lock_set	&mut self	3	kind: GString; on: bool; points: VarDictionary	i64	label_bridge/style_api.rs	316
+WorldGen	line_label_layouts	&self	4	points: PackedVector2Array; advances: PackedFloat64Array; offset: f64; max: i64	Array<PackedFloat64Array>	label_bridge/style_api.rs	340
+WorldGen	landmark_rejects	&self	0		Array<VarDictionary>	landmark_bridge/rejects.rs	141
+WorldGen	landmark_reject_points	&self	1	reason: GString	PackedVector2Array	landmark_bridge/rejects.rs	159
+WalkingSkeleton	ping	&self	0		GString	lib.rs	382
+WorldGen	set_experimental_flags	&mut self	4	dynamic_lithology: bool; volc_provinces: bool; terrain_wind_deflection: bool; ocean_currents: bool	()	lib.rs	9673
+WorldGen	get_params	&self	0		VarDictionary	lib.rs	9696
+WorldGen	get_param_defaults	&self	0		VarDictionary	lib.rs	9705
+WorldGen	get_param_info	&self	0		VarDictionary	lib.rs	9731
+WorldGen	get_param_groups	&self	0		PackedStringArray	lib.rs	9758
+WorldGen	set_params	&mut self	1	values: VarDictionary	VarDictionary	lib.rs	9787
+WorldGen	restore_new_world_rules	&mut self	0		PackedStringArray	lib.rs	9874
+WorldGen	get_new_world_params	&self	0		VarDictionary	lib.rs	9896
+WorldGen	revert_new_world_rules	&mut self	1	previous: VarDictionary	PackedStringArray	lib.rs	9922
+WorldGen	reset_params	&mut self	0		()	lib.rs	9988
+WorldGen	get_gpu_stages_used	&self	0		PackedStringArray	lib.rs	10011
+WorldGen	gpu_enumerate_devices	&self	0		Array<VarDictionary>	lib.rs	10046
+WorldGen	gpu_selected_devices	&self	0		PackedStringArray	lib.rs	10073
+WorldGen	gpu_set_selected_devices	&self	1	keys: PackedStringArray	()	lib.rs	10084
+WorldGen	gpu_multi_mode	&self	0		GString	lib.rs	10093
+WorldGen	gpu_set_multi_mode	&self	1	mode: GString	bool	lib.rs	10103
+WorldGen	gpu_vram_budget_gb	&self	0		f64	lib.rs	10121
+WorldGen	gpu_set_vram_budget_gb	&self	1	gb: f64	()	lib.rs	10130
+WorldGen	gpu_vram_fallback	&self	0		GString	lib.rs	10139
+WorldGen	gpu_set_vram_fallback	&self	1	fallback: GString	bool	lib.rs	10148
+WorldGen	gpu_vram_estimate	&self	2	gw: i64; gh: i64	VarDictionary	lib.rs	10175
+WorldGen	gpu_last_device_usage	&self	0		Array<VarDictionary>	lib.rs	10203
+WorldGen	gpu_last_backend	&self	0		GString	lib.rs	10234
+WorldGen	gpu_last_adapter	&self	0		GString	lib.rs	10242
+WorldGen	gpu_readback_failed	&self	0		bool	lib.rs	10269
+WorldGen	gpu_clear_readback_failures	&self	0		bool	lib.rs	10286
+WorldGen	cpu_logical_core_count	&self	0		i32	lib.rs	10310
+WorldGen	cpu_thread_count	&self	0		i32	lib.rs	10319
+WorldGen	cpu_thread_count_active	&self	0		i32	lib.rs	10328
+WorldGen	set_cpu_thread_count	&self	1	threads: i32	bool	lib.rs	10348
+WorldGen	get_seed	&self	0		i32	lib.rs	10357
+WorldGen	get_world_name	&self	0		GString	lib.rs	10368
+WorldGen	get_villages_enabled	&self	0		bool	lib.rs	10376
+WorldGen	get_metropolis_enabled	&self	0		bool	lib.rs	10385
+WorldGen	get_recovery_phase	&self	0		i32	lib.rs	10393
+WorldGen	get_recovery_phase_names	&self	0		PackedStringArray	lib.rs	10401
+WorldGen	get_archetypes	&self	0		PackedStringArray	lib.rs	10412
+WorldGen	apply_archetype	&mut self	1	archetype: GString	bool	lib.rs	10433
+WorldGen	set_villages_enabled	&mut self	1	enabled: bool	()	lib.rs	10460
+WorldGen	set_metropolis_enabled	&mut self	1	enabled: bool	()	lib.rs	10473
+WorldGen	set_recovery_phase	&mut self	1	phase: i32	()	lib.rs	10483
+WorldGen	set_sea_level	&mut self	1	sea_level: f64	()	lib.rs	10504
+WorldGen	generate	&mut self	3	seed: i32; width_km: f64; resolution: i32	bool	lib.rs	10529
+WorldGen	generate_sized	&mut self	4	seed: i32; width_km: f64; grid_w: i32; grid_h: i32	bool	lib.rs	10563
+WorldGen	import_heightmap	&mut self	4	path: GString; seed: i32; width_km: f64; grid_w: i32	bool	lib.rs	10616
+WorldGen	center_landmasses	&mut self	0		VarDictionary	lib.rs	10711
+WorldGen	carve_fjords	&mut self	0		VarDictionary	lib.rs	10795
+WorldGen	recompute_stale_stages	&mut self	0		VarDictionary	lib.rs	10894
+WorldGen	stale_stages	&self	0		VarDictionary	lib.rs	10954
+WorldGen	recompute_civilisation	&mut self	0		VarDictionary	lib.rs	11051
+WorldGen	civ_populate	&mut self	0		VarDictionary	lib.rs	11094
+WorldGen	civ_auto_routes	&mut self	0		VarDictionary	lib.rs	11128
+WorldGen	civ_seed_villages_now	&mut self	0		VarDictionary	lib.rs	11149
+WorldGen	civ_seed_villages_can_undo	&self	0		bool	lib.rs	11183
+WorldGen	civ_seed_villages_undo	&mut self	0		VarDictionary	lib.rs	11197
+WorldGen	civ_clear_ways	&mut self	0		VarDictionary	lib.rs	11233
+WorldGen	civ_clear_places	&mut self	0		VarDictionary	lib.rs	11292
+WorldGen	civ_clear_territory	&mut self	0		VarDictionary	lib.rs	11345
+WorldGen	heightmap_grid_size	&self	3	grid_w: i32; image_w: i32; image_h: i32	Vector2i	lib.rs	11525
+WorldGen	generate_world_structure	&mut self	4	seed: i32; width_km: f64; resolution: i32; archetype: GString	bool	lib.rs	11544
+WorldGen	generate_world_structure_sized	&mut self	5	seed: i32; width_km: f64; grid_w: i32; grid_h: i32; archetype: GString	bool	lib.rs	11552
+WorldGen	reference_grid_height	&self	2	grid_w: i32; world: bool	i32	lib.rs	11610
+WorldGen	preview_land_mask	static	3	params: VarDictionary; preview_w: i64; target_w: i64	PackedByteArray	lib.rs	11642
+WorldGen	preview_height_field	static	3	params: VarDictionary; preview_w: i64; target_w: i64	PackedByteArray	lib.rs	11662
+WorldGen	get_map_width_km	&self	0		f64	lib.rs	11677
+WorldGen	get_map_height_km	&self	0		f64	lib.rs	11691
+WorldGen	load_save	&mut self	1	path: GString	bool	lib.rs	11708
+WorldGen	save_project	&mut self	1	path: GString	bool	lib.rs	12066
+WorldGen	load_asset_pack	&mut self	1	path: GString	bool	lib.rs	12140
+WorldGen	asset_pack_colour	&self	0		Array<VarDictionary>	lib.rs	12168
+WorldGen	has_asset_pack	&self	0		bool	lib.rs	12185
+WorldGen	set_feature_icon_overlay	&mut self	1	on: bool	()	lib.rs	12208
+WorldGen	feature_icon_overlay	&self	0		bool	lib.rs	12214
+WorldGen	set_sprite_area_blit	&mut self	1	on: bool	()	lib.rs	12222
+WorldGen	sprite_area_blit	&self	0		bool	lib.rs	12228
+WorldGen	as_set_premultiplied_bake	&mut self	1	on: bool	()	lib.rs	12245
+WorldGen	as_premultiplied_bake	&self	0		bool	lib.rs	12251
+WorldGen	feature_icon_gen	&self	0		i64	lib.rs	12278
+WorldGen	feature_icon_draw_list	&self	0		VarDictionary	lib.rs	12303
+WorldGen	icon_marker_art	&self	6	family: GString; slot: GString; set: GString; x: f64; y: f64; screen_px: f64	VarDictionary	lib.rs	12388
+WorldGen	civ_trait_badge_row	&self	5	px: f64; py: f64; traits: PackedStringArray; sz: f64; sc: f64	Array<VarDictionary>	lib.rs	12499
+WorldGen	pack_trait_art_status	&self	0		VarDictionary	lib.rs	12565
+WorldGen	get_quality_tier	&self	0		GString	lib.rs	12589
+WorldGen	set_quality_tier	&mut self	1	name: GString	bool	lib.rs	12604
+WorldGen	list_quality_tiers	&self	0		PackedStringArray	lib.rs	12617
+WorldGen	list_looks	&self	0		PackedStringArray	lib.rs	12627
+WorldGen	get_look	&self	0		GString	lib.rs	12633
+WorldGen	set_look	&mut self	1	name: GString	bool	lib.rs	12650
+WorldGen	get_appearance	&self	0		VarDictionary	lib.rs	12821
+WorldGen	list_appearance_tunables	&self	0		VarArray	lib.rs	12842
+WorldGen	set_appearance	&mut self	1	values: VarDictionary	i32	lib.rs	12875
+WorldGen	drop_appearance_overrides	&mut self	1	keys: PackedStringArray	i32	lib.rs	12908
+WorldGen	reset_appearance	&mut self	0		i32	lib.rs	12929
+WorldGen	set_biome_color	&mut self	4	index: i32; r: i32; g: i32; b: i32	bool	lib.rs	12965
+WorldGen	reset_biome_color	&mut self	1	index: i32	bool	lib.rs	12978
+WorldGen	reset_biome_colors	&mut self	0		i32	lib.rs	12997
+WorldGen	get_biome_color	&self	1	index: i32	Color	lib.rs	13008
+WorldGen	list_ramp_presets	&self	0		PackedStringArray	lib.rs	13022
+WorldGen	get_color_ramp	&self	0		VarArray	lib.rs	13038
+WorldGen	set_color_ramp	&mut self	1	stops: VarArray	i32	lib.rs	13073
+WorldGen	load_ramp_preset	&mut self	1	name: GString	bool	lib.rs	13101
+WorldGen	list_ramp_modes	&self	0		PackedStringArray	lib.rs	13120
+WorldGen	get_ramp_mode	&self	0		GString	lib.rs	13126
+WorldGen	set_ramp_mode	&mut self	1	name: GString	bool	lib.rs	13137
+WorldGen	get_layer_stack	&self	0		VarArray	lib.rs	13171
+WorldGen	set_layer_stack	&mut self	1	rows: VarArray	i32	lib.rs	13209
+WorldGen	list_blend_modes	&self	0		PackedStringArray	lib.rs	13260
+WorldGen	list_color_spaces	&self	0		PackedStringArray	lib.rs	13278
+WorldGen	get_color_space	&self	0		GString	lib.rs	13284
+WorldGen	set_color_space	&mut self	1	name: GString	bool	lib.rs	13298
+WorldGen	color_print_gamut	&self	1	c: Color	VarDictionary	lib.rs	13327
+WorldGen	list_adjust_layers	&self	0		PackedStringArray	lib.rs	13351
+WorldGen	appearance_get_adjust	&self	1	layer: GString	VarDictionary	lib.rs	13365
+WorldGen	appearance_set_adjust	&mut self	2	layer: GString; stack_json: GString	VarDictionary	lib.rs	13402
+WorldGen	save_appearance_preset	&self	2	path: GString; name: GString	bool	lib.rs	13438
+WorldGen	save_appearance_preset_styled	&self	4	path: GString; name: GString; preset: GString; variant: GString	bool	lib.rs	13452
+WorldGen	peek_appearance_preset_style	&self	1	path: GString	VarDictionary	lib.rs	13471
+WorldGen	load_appearance_preset	&mut self	1	path: GString	bool	lib.rs	13516
+WorldGen	peek_appearance_preset	&self	1	path: GString	GString	lib.rs	13549
+WorldGen	get_npr	&self	0		VarDictionary	lib.rs	13562
+WorldGen	set_npr	&mut self	1	values: VarDictionary	i32	lib.rs	13601
+WorldGen	get_recommended_quality_tier	&self	0		GString	lib.rs	13649
+WorldGen	get_width	&self	0		i32	lib.rs	13655
+WorldGen	get_height	&self	0		i32	lib.rs	13661
+WorldGen	get_plate_margin_cells	&self	0		i64	lib.rs	13672
+WorldGen	plate_frame_images	&self	0		Array<Gd<Image>>	lib.rs	13690
+WorldGen	build_color_texture	&self	0		Option<Gd<ImageTexture>>	lib.rs	13733
+WorldGen	build_territory_texture	&self	0		Option<Gd<ImageTexture>>	lib.rs	14262
+WorldGen	civ_border_lines	&self	0		VarArray	lib.rs	14319
+WorldGen	civ_province_lines	&self	0		VarArray	lib.rs	14331
+WorldGen	civ_coast_lines	&self	0		VarDictionary	lib.rs	14349
+WorldGen	get_settlements	&self	0		Array<VarDictionary>	lib.rs	14451
+WorldGen	civ_belief_run	&mut self	1	years: i64	VarDictionary	lib.rs	14547
+WorldGen	get_roads	&self	0		Array<VarDictionary>	lib.rs	14659
+WorldGen	get_roads_live	&self	0		Array<VarDictionary>	lib.rs	14671
+WorldGen	get_sea_routes	&self	0		Array<VarDictionary>	lib.rs	14785
+WorldGen	get_rivers	&self	1	min_order: i64	Array<VarDictionary>	lib.rs	14938
+WorldGen	warm_render_caches	&self	0		bool	lib.rs	15607
+WorldGen	drawn_water_digest	&self	0		VarDictionary	lib.rs	15665
+WorldGen	valley_shade_stats	&self	0		VarDictionary	lib.rs	15680
+WorldGen	river_network_key	&self	0		GString	lib.rs	15731
+WorldGen	river_at	&self	4	gx: f64; gy: f64; radius_cells: f64; min_order: i64	VarDictionary	lib.rs	15787
+WorldGen	get_provinces	&self	0		Array<VarDictionary>	lib.rs	15839
+WorldGen	get_province_cell_counts	&self	0		Array<VarDictionary>	lib.rs	15861
+WorldGen	get_continents	&self	0		Array<VarDictionary>	lib.rs	15897
+WorldGen	explain_settlement	&self	1	index: i64	VarDictionary	lib.rs	15951
+WorldGen	get_trade_balances	&self	0		Array<VarDictionary>	lib.rs	15999
+WorldGen	build_province_boundary_texture	&self	0		Option<Gd<ImageTexture>>	lib.rs	16031
+WorldGen	build_province_boundary_texture_inland	&self	0		Option<Gd<ImageTexture>>	lib.rs	16041
+WorldGen	get_sculpt_features	&self	0		Array<VarDictionary>	lib.rs	16141
+WorldGen	get_sculpt_presets	&self	0		Array<VarDictionary>	lib.rs	16173
+WorldGen	get_sculpt_globals_info	&self	0		Array<VarDictionary>	lib.rs	16207
+WorldGen	get_sculpt_grid_snap_steps	&self	0		PackedFloat64Array	lib.rs	16242
+WorldGen	sculpt_set_grid_snap	&mut self	1	step: f64	f64	lib.rs	16258
+WorldGen	sculpt_snap	&self	2	x: f64; y: f64	PackedFloat64Array	lib.rs	16281
+WorldGen	sculpt_get_grid_snap	&self	0		VarDictionary	lib.rs	16295
+WorldGen	get_sculpt_freehand_modes	&self	0		PackedStringArray	lib.rs	16307
+WorldGen	sculpt_get_globals	&self	0		VarDictionary	lib.rs	16317
+WorldGen	sculpt_set_globals	&mut self	1	values: VarDictionary	VarDictionary	lib.rs	16326
+WorldGen	sculpt_get_feature	&self	0		GString	lib.rs	16336
+WorldGen	sculpt_set_feature	&mut self	1	feature_key: GString	bool	lib.rs	16346
+WorldGen	sculpt_get_feature_params	&self	0		VarDictionary	lib.rs	16358
+WorldGen	sculpt_set_feature_params	&mut self	1	values: VarDictionary	VarDictionary	lib.rs	16370
+WorldGen	sculpt_apply_preset	&mut self	1	index: i32	bool	lib.rs	16386
+WorldGen	sculpt_get_freehand_mode	&self	0		GString	lib.rs	16399
+WorldGen	sculpt_set_freehand_mode	&mut self	1	mode_key: GString	bool	lib.rs	16411
+WorldGen	sculpt_get_seed	&self	0		i64	lib.rs	16424
+WorldGen	sculpt_set_seed	&mut self	1	seed: i64	()	lib.rs	16436
+WorldGen	sculpt_begin_stroke	&mut self	0		bool	lib.rs	16462
+WorldGen	sculpt_begin_stroke_with	&mut self	1	options: VarDictionary	bool	lib.rs	16490
+WorldGen	sculpt_add_point	&mut self	2	x: f64; y: f64	i32	lib.rs	16509
+WorldGen	sculpt_add_point_p	&mut self	3	x: f64; y: f64; pressure: Variant	i32	lib.rs	16528
+WorldGen	sculpt_stroke_point_count	&self	0		i32	lib.rs	16544
+WorldGen	sculpt_cancel_stroke	&mut self	0		()	lib.rs	16550
+WorldGen	sculpt_end_stroke	&mut self	0		i32	lib.rs	16575
+WorldGen	sculpt_stamp_count	&self	0		i32	lib.rs	16586
+WorldGen	sculpt_committed	&self	0		bool	lib.rs	16596
+WorldGen	sculpt_list_stamps	&self	0		Array<VarDictionary>	lib.rs	16619
+WorldGen	sculpt_stamp_points	&self	1	index: i32	PackedVector2Array	lib.rs	16659
+WorldGen	sculpt_get_selected_stamp	&self	0		i32	lib.rs	16670
+WorldGen	sculpt_get_selection	&self	0		PackedInt64Array	lib.rs	16684
+WorldGen	sculpt_select_set	&mut self	1	indices: PackedInt64Array	bool	lib.rs	16693
+WorldGen	sculpt_select_all_stamps	&mut self	0		i64	lib.rs	16704
+WorldGen	sculpt_select_stamp	&mut self	1	index: i32	bool	lib.rs	16721
+WorldGen	sculpt_set_stamp_hidden	&mut self	2	index: i32; hidden: bool	bool	lib.rs	16742
+WorldGen	sculpt_move_stamp_up	&mut self	1	index: i32	bool	lib.rs	16758
+WorldGen	sculpt_move_stamp_down	&mut self	1	index: i32	bool	lib.rs	16768
+WorldGen	sculpt_delete_stamp	&mut self	1	index: i32	bool	lib.rs	16792
+WorldGen	sculpt_can_undo	&self	0		bool	lib.rs	16800
+WorldGen	sculpt_can_redo	&self	0		bool	lib.rs	16806
+WorldGen	sculpt_undo	&mut self	0		bool	lib.rs	16819
+WorldGen	sculpt_redo	&mut self	0		bool	lib.rs	16827
+WorldGen	build_sculpt_preview_texture	&self	0		Option<Gd<ImageTexture>>	lib.rs	16899
+WorldGen	sculpt_commit	&mut self	1	reason: GString	VarDictionary	lib.rs	16994
+WorldGen	sculpt_discard	&mut self	0		i32	lib.rs	17116
+WorldGen	icon_arm	&mut self	5	family: GString; variant: i64; scale: f64; rotation: f64; jitter: f64	bool	lib.rs	17148
+WorldGen	icon_arm_custom	&mut self	5	slot: GString; set: GString; scale: f64; rotation: f64; jitter: f64	bool	lib.rs	17167
+WorldGen	icon_custom_slots	&self	0		Array<VarDictionary>	lib.rs	17192
+WorldGen	icon_armed	&self	0		VarDictionary	lib.rs	17216
+WorldGen	icon_disarm	&mut self	0		()	lib.rs	17231
+WorldGen	icon_place	&mut self	2	gx: f64; gy: f64	i64	lib.rs	17243
+WorldGen	icon_get_selected	&self	0		i64	lib.rs	17271
+WorldGen	icon_get_selection	&self	0		PackedInt64Array	lib.rs	17279
+WorldGen	icon_select_set	&mut self	1	indices: PackedInt64Array	bool	lib.rs	17288
+WorldGen	icon_select_all	&mut self	0		i64	lib.rs	17298
+WorldGen	icon_deselect	&mut self	0		()	lib.rs	17321
+WorldGen	icon_hit_test	&mut self	2	gx: f64; gy: f64	i64	lib.rs	17356
+WorldGen	icon_hit_test_mode	&mut self	3	gx: f64; gy: f64; mode: i64	i64	lib.rs	17368
+WorldGen	icon_handles	&self	2	index: i64; zoom: f64	VarDictionary	lib.rs	17387
+WorldGen	icon_resize	&mut self	6	index: i64; cx: f64; cy: f64; gx: f64; gy: f64; start_dist: f64	bool	lib.rs	17403
+WorldGen	icon_get	&self	1	index: i64	VarDictionary	lib.rs	17422
+WorldGen	icon_move	&mut self	3	index: i64; gx: f64; gy: f64	bool	lib.rs	17432
+WorldGen	icon_delete	&mut self	1	index: i64	bool	lib.rs	17468
+WorldGen	icon_list	&self	0		Array<VarDictionary>	lib.rs	17492
+WorldGen	icon_clear_all	&mut self	0		()	lib.rs	17513
+WorldGen	civ_pick_place_at	&self	2	gx: f64; gy: f64	i64	lib.rs	17600
+WorldGen	civ_drop_settlement	&mut self	6	gx: f64; gy: f64; kind: GString; faction: i64; name: GString; snap_to_water: bool	i64	lib.rs	17634
+WorldGen	civ_territory_paint_at	&mut self	5	gx: f64; gy: f64; faction: i64; radius: f64; subtract: bool	bool	lib.rs	17737
+WorldGen	civ_territory_paint_polygon	&mut self	3	points: PackedVector2Array; faction: i64; subtract: bool	i64	lib.rs	17759
+WorldGen	civ_territory_commit	&mut self	0		bool	lib.rs	17781
+WorldGen	civ_territory_discard	&mut self	0		()	lib.rs	17807
+WorldGen	civ_faction_territory_stats	&self	1	faction: i64	VarDictionary	lib.rs	17823
+WorldGen	get_factions	&self	0		Array<VarDictionary>	lib.rs	17878
+WorldGen	get_paint_layers	&self	0		PackedStringArray	lib.rs	18008
+WorldGen	get_paint_palette	&self	1	layer: GString	Array<VarDictionary>	lib.rs	18030
+WorldGen	rock_paint_status	&self	0		VarDictionary	lib.rs	18085
+WorldGen	geology_available	&self	0		bool	lib.rs	18119
+WorldGen	geology_digest	&self	4	x: i32; y: i32; w: i32; h: i32	VarDictionary	lib.rs	18139
+WorldGen	get_rock_classes	&self	0		Array<VarDictionary>	lib.rs	18183
+WorldGen	paint_set_layer	&mut self	1	layer: GString	bool	lib.rs	18215
+WorldGen	paint_set_brush	&mut self	6	value: i64; radius: f64; hardness: f64; softness: f64; erase: bool; land_only: bool	VarDictionary	lib.rs	18245
+WorldGen	paint_stroke_at	&mut self	2	gx: f64; gy: f64	()	lib.rs	18269
+WorldGen	paint_stroke_begin	&mut self	1	options: VarDictionary	bool	lib.rs	18306
+WorldGen	paint_stroke_sample	&mut self	5	gx: f64; gy: f64; pressure: Variant; tilt: Variant; t_ms: i64	VarDictionary	lib.rs	18332
+WorldGen	paint_stroke_end	&mut self	0		VarDictionary	lib.rs	18356
+WorldGen	build_paint_preview_texture	&self	0		Option<Gd<ImageTexture>>	lib.rs	18467
+WorldGen	build_paint_preview_patch	&self	0		VarDictionary	lib.rs	18526
+WorldGen	paint_painted_counts	&self	0		VarDictionary	lib.rs	18556
+WorldGen	paint_draft_count	&self	0		i64	lib.rs	18576
+WorldGen	paint_commit	&mut self	0		VarDictionary	lib.rs	18619
+WorldGen	paint_can_undo	&self	0		bool	lib.rs	18693
+WorldGen	paint_undo	&mut self	0		bool	lib.rs	18701
+WorldGen	paint_discard	&mut self	0		i32	lib.rs	18710
+WorldGen	way_begin	&mut self	1	way_type: GString	bool	lib.rs	19187
+WorldGen	way_append_point	&mut self	2	gx: f64; gy: f64	bool	lib.rs	19198
+WorldGen	way_commit	&mut self	0		i64	lib.rs	19218
+WorldGen	way_discard	&mut self	0		()	lib.rs	19280
+WorldGen	way_stroke_begin	&mut self	1	options: VarDictionary	bool	lib.rs	19314
+WorldGen	way_stroke_sample	&mut self	3	gx: f64; gy: f64; t_ms: i64	i64	lib.rs	19326
+WorldGen	way_stroke_end	&mut self	0		VarDictionary	lib.rs	19356
+WorldGen	way_stroke_cancel	&mut self	0		()	lib.rs	19443
+WorldGen	way_stroke_undo	&mut self	0		i64	lib.rs	19462
+WorldGen	route_begin	&mut self	1	mode: GString	bool	lib.rs	19486
+WorldGen	route_append_stop	&mut self	2	gx: f64; gy: f64	bool	lib.rs	19497
+WorldGen	route_commit	&mut self	0		i64	lib.rs	19507
+WorldGen	set_snap_zoom	&mut self	1	zoom: f64	()	lib.rs	19569
+WorldGen	set_route_join_ways	&mut self	1	on: bool	()	lib.rs	19577
+WorldGen	route_join_ways	&self	0		bool	lib.rs	19583
+WorldGen	route_discard	&mut self	0		()	lib.rs	19589
+WorldGen	route_count	&self	0		i64	lib.rs	19604
+WorldGen	route_delete	&mut self	1	index: i64	bool	lib.rs	19621
+WorldGen	route_set_name	&mut self	2	index: i64; name: GString	bool	lib.rs	19635
+WorldGen	route_get	&self	1	index: i64	VarDictionary	lib.rs	19675
+WorldGen	journey_save	&mut self	4	name: GString; party_preset: GString; route_index: i64; start_year: i64	i64	lib.rs	19717
+WorldGen	journey_list	&self	0		Array<VarDictionary>	lib.rs	19732
+WorldGen	journey_get	&self	1	id: i64	VarDictionary	lib.rs	19764
+WorldGen	journey_set_plan	&mut self	2	id: i64; request: VarDictionary	VarDictionary	lib.rs	19818
+WorldGen	journey_set_departure	&mut self	2	id: i64; spec: VarDictionary	VarDictionary	lib.rs	19844
+WorldGen	journey_set_override_legs	&mut self	2	id: i64; legs: VarDictionary	bool	lib.rs	19877
+WorldGen	journey_set_resupply	&mut self	2	id: i64; stops: VarArray	bool	lib.rs	19905
+WorldGen	journey_delete	&mut self	1	id: i64	bool	lib.rs	19923
+WorldGen	journey_rename	&mut self	2	id: i64; name: GString	bool	lib.rs	19931
+WorldGen	measure_begin	&mut self	0		()	lib.rs	19946
+WorldGen	measure_add_point	&mut self	2	gx: f64; gy: f64	()	lib.rs	19956
+WorldGen	measure_result	&self	0		VarDictionary	lib.rs	19976
+WorldGen	measure_section	&self	5	ax: f64; ay: f64; bx: f64; by: f64; samples: i64	VarDictionary	lib.rs	20057
+WorldGen	measure_area	&self	1	points: PackedVector2Array	VarDictionary	lib.rs	20134
+WorldGen	measure_radius	&self	4	cx: f64; cy: f64; px: f64; py: f64	VarDictionary	lib.rs	20162
+WorldGen	measure_vertical	&self	4	ax: f64; ay: f64; bx: f64; by: f64	VarDictionary	lib.rs	20176
+WorldGen	measure_clear	&mut self	0		()	lib.rs	20192
+WorldGen	region_set	&mut self	4	gx: f64; gy: f64; gw: f64; gh: f64	()	lib.rs	20214
+WorldGen	region_get	&self	0		VarDictionary	lib.rs	20233
+WorldGen	region_clear	&mut self	0		()	lib.rs	20258
+WorldGen	region_export_tiles	&self	1	opts: VarDictionary	PackedByteArray	lib.rs	20314
+WorldGen	slippy_export_tiles	&self	1	opts: VarDictionary	PackedByteArray	lib.rs	20383
+WorldGen	atlas_set_root	&mut self	1	path: GString	bool	lib.rs	20451
+WorldGen	atlas_world_key	&self	0		GString	lib.rs	20470
+WorldGen	atlas_set_tile_size	&mut self	1	px: i64	()	lib.rs	20482
+WorldGen	atlas_tile_size	&self	0		i64	lib.rs	20489
+WorldGen	atlas_status	&self	0		VarDictionary	lib.rs	20499
+WorldGen	bake_estimate	&self	1	max_z: i64	VarDictionary	lib.rs	20536
+WorldGen	bake_all	&mut self	1	max_z: i64	VarDictionary	lib.rs	20590
+WorldGen	bake_visible	&mut self	5	z: i64; x0: f64; y0: f64; x1: f64; y1: f64	VarDictionary	lib.rs	20602
+WorldGen	atlas_clear	&mut self	0		i64	lib.rs	20622
+WorldGen	atlas_evict_to	&mut self	1	max_bytes: i64	i64	lib.rs	20678
+WorldGen	process_resident_bytes	static	0		i64	lib.rs	20712
+WorldGen	disk_free_bytes	&self	1	path: GString	i64	lib.rs	20743
+WorldGen	atlas_export_zip	&self	1	gzip: bool	PackedByteArray	lib.rs	20773
+WorldGen	atlas_import_zip	&mut self	1	bytes: PackedByteArray	VarDictionary	lib.rs	20814
+WorldGen	encode_png_srgb	&self	3	w: i32; h: i32; rgb: PackedByteArray	PackedByteArray	lib.rs	20843
+WorldGen	atlas_tile_png	&self	3	z: i64; col: i64; row: i64	PackedByteArray	lib.rs	20876
+WorldGen	atlas_is_covered	&self	3	z: i64; col: i64; row: i64	bool	lib.rs	20913
+WorldGen	set_finalized	&mut self	1	on: bool	bool	lib.rs	20936
+WorldGen	is_finalized	&self	0		bool	lib.rs	20961
+WorldGen	finalize_check	&self	1	kind: GString	GString	lib.rs	20975
+WorldGen	label_create	&mut self	3	gx: f64; gy: f64; text: GString	i64	lib.rs	21174
+WorldGen	label_move	&mut self	3	index: i64; gx: f64; gy: f64	bool	lib.rs	21193
+WorldGen	label_select	&mut self	1	index: i64	bool	lib.rs	21231
+WorldGen	label_get_selected	&self	0		i64	lib.rs	21248
+WorldGen	label_get_selection	&self	0		PackedInt64Array	lib.rs	21258
+WorldGen	label_select_set	&mut self	1	indices: PackedInt64Array	bool	lib.rs	21272
+WorldGen	label_select_all	&mut self	0		i64	lib.rs	21282
+WorldGen	label_confirm_edit	&mut self	0		()	lib.rs	21293
+WorldGen	label_cancel_edit	&mut self	0		bool	lib.rs	21306
+WorldGen	label_get	&self	1	index: i64	VarDictionary	lib.rs	21323
+WorldGen	label_list	&self	0		Array<VarDictionary>	lib.rs	21341
+WorldGen	label_set	&mut self	2	index: i64; values: VarDictionary	VarDictionary	lib.rs	21389
+WorldGen	label_delete	&mut self	1	index: i64	bool	lib.rs	21448
+WorldGen	label_clear_all	&mut self	0		()	lib.rs	21483
+WorldGen	label_hit_test	&mut self	4	gx: f64; gy: f64; px_per_cell: f64; zoom: f64	i64	lib.rs	21524
+WorldGen	label_hit_test_mode	&mut self	5	gx: f64; gy: f64; px_per_cell: f64; zoom: f64; mode: i64	i64	lib.rs	21539
+WorldGen	label_handles	&self	3	index: i64; zoom: f64; px_per_cell: f64	VarDictionary	lib.rs	21571
+WorldGen	label_glyph_layout	&self	4	index: i64; zoom: f64; char_widths: PackedFloat64Array; total_w: f64	Array<VarDictionary>	lib.rs	21618
+WorldGen	label_resize_size	&self	6	start_size: f64; cx: f64; cy: f64; gx: f64; gy: f64; start_dist: f64	f64	lib.rs	21643
+WorldGen	label_rotate_deg	&self	4	cx: f64; cy: f64; gx: f64; gy: f64	f64	lib.rs	21653
+WorldGen	label_arc_value	&self	6	cx: f64; cy: f64; grab_angle_deg: f64; side: f64; gx: f64; gy: f64	f64	lib.rs	21665
+WorldGen	lod_level_for_zoom	&self	1	px_per_cell: f64	i32	lib.rs	21696
+WorldGen	lod_tiles_per_axis	&self	1	z: i32	i32	lib.rs	21704
+WorldGen	lod_max_level	&self	0		i32	lib.rs	21714
+WorldGen	lod_save_pyramid_estimate_bytes	&self	0		i64	lib.rs	21730
+WorldGen	lod_morph	&self	2	px_per_cell: f64; z: i32	f64	lib.rs	21755
+WorldGen	lod_synthesize_tile	&self	3	z: i32; col: i32; row: i32	Option<Gd<ImageTexture>>	lib.rs	21806
+WorldGen	view3d_tile	&self	3	z: i32; col: i32; row: i32	VarDictionary	lib.rs	21838
+WorldGen	view3d_world	&self	0		VarDictionary	lib.rs	21869
+WorldGen	view3d_request_tile	&self	4	z: i32; col: i32; row: i32; grid: i32	bool	lib.rs	21892
+WorldGen	view3d_take_ready	&self	1	max: i32	Array<VarDictionary>	lib.rs	21907
+WorldGen	view3d_stats	&self	0		VarDictionary	lib.rs	21932
+WorldGen	lod_prepare	&self	0		i32	lib.rs	21961
+WorldGen	lod_request_tile	&self	3	z: i32; col: i32; row: i32	bool	lib.rs	21978
+WorldGen	lod_take_ready_tiles	&self	1	max: i32	Array<VarDictionary>	lib.rs	21989
+WorldGen	lod_worker_stats	&self	0		VarDictionary	lib.rs	22026
+WorldGen	lod_budget	&self	0		VarDictionary	lib.rs	22053
+WorldGen	lod_release_worker	&self	0		()	lib.rs	22073
+WorldGen	info_tile_views	&self	0		VarDictionary	lib.rs	22091
+WorldGen	info_tile_tag	&self	1	view: GString	Variant	lib.rs	22115
+WorldGen	info_request_tile	&self	4	view: GString; z: i32; col: i32; row: i32	bool	lib.rs	22132
+WorldGen	info_take_ready_tiles	&self	1	max: i32	Array<VarDictionary>	lib.rs	22141
+WorldGen	info_worker_stats	&self	0		VarDictionary	lib.rs	22159
+WorldGen	jp_options	&self	0		VarDictionary	lib.rs	23559
+WorldGen	jp_default_plan	&self	0		VarDictionary	lib.rs	23590
+WorldGen	jp_pack_range	&self	2	plan: VarDictionary; has_desert: bool	VarDictionary	lib.rs	23639
+WorldGen	jp_vessel_matrix	&self	0		VarDictionary	lib.rs	23693
+WorldGen	jp_plan_for_route	&self	1	route_index: i64	VarDictionary	lib.rs	23779
+WorldGen	jp_compute	&mut self	1	request: VarDictionary	VarDictionary	lib.rs	23938
+WorldGen	jp_reroute	&mut self	3	route_index: i64; transport: GString; force_mode: GString	VarDictionary	lib.rs	24230
+WorldGen	tl_counts	&self	0		VarDictionary	lib.rs	24472
+WorldGen	tl_list	&self	1	kind: GString	Array<VarDictionary>	lib.rs	24506
+WorldGen	tl_get	&self	2	kind: GString; id: GString	VarDictionary	lib.rs	24601
+WorldGen	tl_duplicate	&mut self	2	kind: GString; id: GString	VarDictionary	lib.rs	24679
+WorldGen	tl_add_blank	&mut self	2	kind: GString; name: GString	VarDictionary	lib.rs	24700
+WorldGen	tl_delete	&mut self	2	kind: GString; id: GString	VarDictionary	lib.rs	24738
+WorldGen	tl_reset_to_stock	&mut self	1	kind: GString	VarDictionary	lib.rs	24754
+WorldGen	tl_edit	&mut self	3	kind: GString; id: GString; fields: VarDictionary	VarDictionary	lib.rs	24776
+WorldGen	tl_capture_preset_from_plan	&mut self	2	name: GString; plan: VarDictionary	VarDictionary	lib.rs	24846
+WorldGen	sample_cell	&self	2	gx: i32; gy: i32	VarDictionary	lib.rs	25007
+WorldGen	debug_layers	&self	0		Array<VarDictionary>	lib.rs	25170
+WorldGen	wildlife_region_at	&self	2	gx: f32; gy: f32	VarDictionary	lib.rs	25226
+WorldGen	ecology_summary	&self	0		VarDictionary	lib.rs	25322
+WorldGen	world_summary	&self	0		VarDictionary	lib.rs	25391
+WorldGen	civ_territory_influence	&self	0		VarDictionary	lib.rs	25451
+WorldGen	world_crs	&self	0		VarDictionary	lib.rs	25601
+WorldGen	build_debug_texture	&self	1	view: GString	Option<Gd<ImageTexture>>	lib.rs	25634
+WorldGen	civ_add_year	&mut self	1	year: i64	()	lib.rs	25767
+WorldGen	civ_goto_year	&mut self	1	year: i64	()	lib.rs	25781
+WorldGen	civ_remove_year	&mut self	1	year: i64	()	lib.rs	25791
+WorldGen	get_civ_territory_year	&self	0		VarDictionary	lib.rs	25805
+WorldGen	civ_resync_next_tid_with_timeline	&mut self	0		i64	lib.rs	25838
+WorldGen	get_civ_year	&self	0		i64	lib.rs	25853
+WorldGen	get_civ_timeline_years	&self	0		PackedInt64Array	lib.rs	25861
+WorldGen	civ_year_diff	&self	1	year: i64	VarDictionary	lib.rs	25876
+WorldGen	civ_year_diff_removed	&self	1	year: i64	Array<VarDictionary>	lib.rs	25898
+WorldGen	civ_year_diff_removed_ways	&self	1	year: i64	Array<VarDictionary>	lib.rs	25929
+WorldGen	civ_settlement_ownership_periods	&self	1	tid: i64	Array<VarDictionary>	lib.rs	25972
+WorldGen	civ_settlement_population_trajectory	&self	1	tid: i64	Array<VarDictionary>	lib.rs	26024
+WorldGen	civ_run_collapse_simulation	&mut self	1	request: VarDictionary	VarDictionary	lib.rs	26075
+WorldGen	as_import_item	&mut self	3	uid: GString; name: GString; bytes: PackedByteArray	VarDictionary	lib.rs	26417
+WorldGen	as_import_pack	&mut self	3	bytes: PackedByteArray; source: GString; mode: GString	VarDictionary	lib.rs	26442
+WorldGen	as_import_folder	&mut self	2	path: GString; mode: GString	VarDictionary	lib.rs	26470
+WorldGen	as_pack_diff	&self	2	bytes: PackedByteArray; source: GString	VarDictionary	lib.rs	26500
+WorldGen	as_pack_merge	&mut self	3	bytes: PackedByteArray; source: GString; policy: GString	VarDictionary	lib.rs	26542
+WorldGen	as_pack_report	&self	0		VarDictionary	lib.rs	26571
+WorldGen	as_pack_archive_cap	&self	0		i64	lib.rs	26603
+WorldGen	as_add_custom_slot	&mut self	2	name: GString; set_name: GString	VarDictionary	lib.rs	26612
+WorldGen	as_pin_catalog	&self	0		Array<VarDictionary>	lib.rs	26624
+WorldGen	as_store_open	&mut self	2	dir: GString; legacy_pins: GString	VarDictionary	lib.rs	26646
+WorldGen	as_store_sync	&mut self	1	budget_ms: i64	VarDictionary	lib.rs	26672
+WorldGen	as_store_size	&self	0		i64	lib.rs	26687
+WorldGen	as_pin_add	&mut self	3	name: GString; color: GString; bytes: PackedByteArray	VarDictionary	lib.rs	26694
+WorldGen	as_pin_update	&mut self	3	uid: GString; name: GString; color: GString	VarDictionary	lib.rs	26704
+WorldGen	as_family_slots	&self	1	family_key: GString	Array<VarDictionary>	lib.rs	26721
+WorldGen	as_slot_summary	&self	1	uid: GString	VarDictionary	lib.rs	26751
+WorldGen	as_item_summary	&self	2	uid: GString; index: i32	VarDictionary	lib.rs	26781
+WorldGen	as_set_item_transform	&mut self	5	uid: GString; index: i32; scale: f64; pan_x: f64; pan_y: f64	bool	lib.rs	26810
+WorldGen	as_reset_item_transform	&mut self	3	uid: GString; index: i32; fit: bool	VarDictionary	lib.rs	26843
+WorldGen	as_thumbnail_png	&self	3	uid: GString; index: i32; size: i32	PackedByteArray	lib.rs	26879
+WorldGen	as_pack_info	&self	0		VarDictionary	lib.rs	26892
+WorldGen	as_set_pack_info	&mut self	3	name: GString; author: GString; license: GString	bool	lib.rs	26906
+WorldGen	as_seam_check	&self	2	uid: GString; index: i32	VarDictionary	lib.rs	26919
+WorldGen	as_make_seamless	&mut self	2	uid: GString; index: i32	VarDictionary	lib.rs	26937
+WorldGen	as_line_art	&mut self	5	uid: GString; index: i32; ink: Color; weight: f64; closing: i32	VarDictionary	lib.rs	26976
+WorldGen	as_refine_verbs	&self	1	uid: GString	Array<VarDictionary>	lib.rs	27020
+WorldGen	as_refine	&mut self	3	uid: GString; index: i32; verb: GString	VarDictionary	lib.rs	27045
+WorldGen	as_fit_all	&mut self	1	uids: PackedStringArray	VarDictionary	lib.rs	27086
+WorldGen	as_remove_item	&mut self	2	uid: GString; index: i32	bool	lib.rs	27101
+WorldGen	as_move_targets	&self	2	uid: GString; index: i32	Array<VarDictionary>	lib.rs	27109
+WorldGen	as_move_item	&mut self	3	uid: GString; index: i32; to: GString	VarDictionary	lib.rs	27124
+WorldGen	as_clear_library	&mut self	0		bool	lib.rs	27136
+WorldGen	as_validate	&self	0		PackedStringArray	lib.rs	27143
+WorldGen	as_export_pack_bytes	&mut self	0		VarDictionary	lib.rs	27155
+WorldGen	as_apply_to_map	&mut self	0		VarDictionary	lib.rs	27175
+WorldGen	as_batch_tag	&mut self	2	uids: PackedStringArray; tags_csv: GString	VarDictionary	lib.rs	27199
+WorldGen	as_batch_collect	&mut self	2	uids: PackedStringArray; name: GString	VarDictionary	lib.rs	27208
+WorldGen	as_collections	&self	0		Array<VarDictionary>	lib.rs	27223
+WorldGen	as_batch_rename	&mut self	2	uids: PackedStringArray; base: GString	VarDictionary	lib.rs	27241
+WorldGen	as_batch_duplicate	&mut self	1	uids: PackedStringArray	VarDictionary	lib.rs	27254
+WorldGen	as_batch_delete	&mut self	1	uids: PackedStringArray	VarDictionary	lib.rs	27264
+WorldGen	as_load_sheet	&mut self	2	name: GString; bytes: PackedByteArray	VarDictionary	lib.rs	27283
+WorldGen	as_clear_sheet	&mut self	0		bool	lib.rs	27295
+WorldGen	as_slice_preview	&self	1	opts: VarDictionary	VarDictionary	lib.rs	27317
+WorldGen	as_slicer_move_line	&self	3	lines: PackedFloat64Array; index: i32; frac: f64	PackedFloat64Array	lib.rs	27362
+WorldGen	as_uniform_lines	&self	1	n: i32	PackedFloat64Array	lib.rs	27381
+WorldGen	as_slice_apply	&mut self	1	opts: VarDictionary	VarDictionary	lib.rs	27401
+WorldGen	civ_trait_vocabulary	&self	0		Array<VarDictionary>	lib.rs	27547
+WorldGen	civ_specialisation_vocabulary	&self	0		Array<VarDictionary>	lib.rs	27556
+WorldGen	civ_religion_vocabulary	&self	0		Array<VarDictionary>	lib.rs	27567
+WorldGen	civ_government_vocabulary	&self	0		Array<VarDictionary>	lib.rs	27595
+WorldGen	civ_religious_policy_vocabulary	&self	0		Array<VarDictionary>	lib.rs	27624
+WorldGen	civ_ag_tech_vocabulary	&self	0		Array<VarDictionary>	lib.rs	27636
+WorldGen	civ_culture_vocabulary	&self	0		PackedStringArray	lib.rs	27655
+WorldGen	get_cultures	&self	0		Array<VarDictionary>	lib.rs	27682
+WorldGen	civ_faction_count	&self	0		i64	lib.rs	27740
+WorldGen	civ_add_faction	&mut self	0		i64	lib.rs	27754
+WorldGen	civ_remove_faction	&mut self	0		bool	lib.rs	27775
+WorldGen	civ_set_faction_field	&mut self	3	faction: i64; key: GString; value: GString	bool	lib.rs	27794
+WorldGen	set_territory_opacity	&mut self	1	a: f64	()	lib.rs	27820
+WorldGen	territory_opacity	&self	0		f64	lib.rs	27827
+WorldGen	territory_opacity_default	&self	0		f64	lib.rs	27834
+WorldGen	civ_set_faction_color	&mut self	4	faction: i64; r: i64; g: i64; b: i64	bool	lib.rs	27852
+WorldGen	civ_clear_faction_color	&mut self	1	faction: i64	bool	lib.rs	27865
+WorldGen	civ_has_faction_colors	&self	0		bool	lib.rs	27877
+WorldGen	civ_faction_terrain_fits	&self	0		Array<VarDictionary>	lib.rs	27908
+WorldGen	civ_faction_economy	&self	0		Array<VarDictionary>	lib.rs	28030
+WorldGen	civ_settlement_details	&self	1	index: i64	VarDictionary	lib.rs	28097
+WorldGen	civ_set_town_plan	&mut self	2	index: i64; fields: VarDictionary	bool	lib.rs	28142
+WorldGen	civ_edit_settlement	&mut self	2	index: i64; fields: VarDictionary	bool	lib.rs	28184
+WorldGen	civ_polity_reassign_preview	&self	2	index: i64; new_faction: i64	VarDictionary	lib.rs	28306
+WorldGen	civ_polity_reassign	&mut self	2	index: i64; new_faction: i64	VarDictionary	lib.rs	28336
+WorldGen	civ_settlement_toggle_trait	&mut self	2	index: i64; key: GString	bool	lib.rs	28369
+WorldGen	civ_reroll_settlement_name	&mut self	1	index: i64	GString	lib.rs	28386
+WorldGen	civ_delete_settlement	&mut self	1	index: i64	bool	lib.rs	28430
+WorldGen	civ_agrarian_regional_total	&self	0		VarDictionary	lib.rs	28458
+WorldGen	set_biome_k_enabled	&mut self	1	enabled: bool	()	lib.rs	28497
+WorldGen	get_biome_k_enabled	&self	0		bool	lib.rs	28504
+WorldGen	can_undo	&self	0		bool	lib.rs	28796
+WorldGen	undo_label	&self	0		GString	lib.rs	28803
+WorldGen	undo_last	&mut self	0		GString	lib.rs	28874
+WorldGen	redo_available	&self	0		bool	lib.rs	28916
+WorldGen	redo_label	&self	0		GString	lib.rs	28924
+WorldGen	redo_labels	&self	0		PackedStringArray	lib.rs	28972
+WorldGen	discard_redo_tail	&mut self	0		i64	lib.rs	29005
+WorldGen	redo_last	&mut self	0		bool	lib.rs	29032
+WorldGen	undo_ledger	&self	0		Array<VarDictionary>	lib.rs	29094
+WorldGen	undo_revert_to	&mut self	1	seq: i64	i64	lib.rs	29152
+WorldGen	undo_stats	&self	0		VarDictionary	lib.rs	29275
+WorldGen	set_undo_budget_mb	&mut self	1	mb: i64	()	lib.rs	29318
+WorldGen	clear_undo	&mut self	0		()	lib.rs	29332
+WorldGen	landmark_kinds	&self	0		Array<VarDictionary>	lib.rs	29635
+WorldGen	landmark_settings	&self	0		VarDictionary	lib.rs	29661
+WorldGen	landmark_set_cap	&mut self	2	key: GString; v: i64	bool	lib.rs	29668
+WorldGen	landmark_set_armed	&mut self	2	key: GString; on: bool	bool	lib.rs	29675
+WorldGen	landmark_set_crowding	&mut self	1	v: f64	bool	lib.rs	29683
+WorldGen	landmark_set_class_radius	&mut self	2	class_key: GString; km: f64	bool	lib.rs	29690
+WorldGen	landmark_set_cross_competition	&mut self	1	on: bool	bool	lib.rs	29697
+WorldGen	landmark_reset_settings	&mut self	0		()	lib.rs	29707
+WorldGen	landmark_run	&mut self	0		bool	lib.rs	29772
+WorldGen	landmark_last_run	&self	0		VarDictionary	lib.rs	30066
+WorldGen	landmarks	&self	0		Array<VarDictionary>	lib.rs	30096
+WorldGen	landmark_set_kind_override	&mut self	2	key: GString; kind: GString	bool	lib.rs	30121
+WorldGen	landmark_names	&self	0		Array<VarDictionary>	lib.rs	30161
+WorldGen	landmark_set_user_name	&mut self	2	key: GString; name: GString	bool	lib.rs	30236
+WorldGen	landmark_phase	&self	1	key: GString	VarDictionary	lib.rs	30284
+WorldGen	landmark_funnels	&self	0		Array<VarDictionary>	lib.rs	30313
+WorldGen	landmark_headroom	&self	0		VarDictionary	lib.rs	30326
+WorldGen	landmark_refine_view	&mut self	4	x: i64; y: i64; w: i64; h: i64	bool	lib.rs	30397
+WorldGen	landmark_refine_clear	&mut self	0		()	lib.rs	30425
+WorldGen	landmark_refine_status	&self	0		VarDictionary	lib.rs	30443
+LlmBridge	llm_presets	&self	0		Array<VarDictionary>	llm_bridge.rs	183
+LlmBridge	llm_classify_host	&self	1	input: GString	VarDictionary	llm_bridge.rs	220
+LlmBridge	llm_endpoint_info	&self	2	preset_id: GString; base_url: GString	VarDictionary	llm_bridge.rs	240
+LlmBridge	llm_gpu_plan	&self	4	base_url: GString; local_selected: bool; override_id: GString; devices: VarArray	VarDictionary	llm_bridge.rs	273
+LlmBridge	llm_gpu_plan_phone	&self	2	base_url: GString; local_selected: bool	VarDictionary	llm_bridge.rs	298
+LlmBridge	llm_authorize	&self	3	settings: VarDictionary; capability: GString; consented: PackedStringArray	VarDictionary	llm_bridge.rs	315
+LlmBridge	llm_key_status	&self	3	source: GString; env_var: GString; account: GString	VarDictionary	llm_bridge.rs	350
+LlmBridge	llm_key_save	&self	2	account: GString; key: GString	VarDictionary	llm_bridge.rs	379
+LlmBridge	llm_key_forget	&self	1	account: GString	VarDictionary	llm_bridge.rs	399
+LlmBridge	llm_profiles_parse	&self	2	text: GString; phone: bool	VarDictionary	llm_bridge.rs	421
+LlmBridge	llm_profiles_op	&self	4	text: GString; op: GString; args: VarDictionary; phone: bool	VarDictionary	llm_bridge.rs	437
+LlmModels	begin	&self	2	settings: VarDictionary; consented: PackedStringArray	VarDictionary	llm_models.rs	159
+LlmModels	on_response	&self	2	status: i64; body: PackedByteArray	VarDictionary	llm_models.rs	186
+LlmModels	on_fault	&self	2	kind: GString; text: GString	VarDictionary	llm_models.rs	196
+LlmModels	cancel	&self	0		()	llm_models.rs	210
+LlmModels	max_body_bytes	&self	0		i64	llm_models.rs	217
+LlmStream	prepare	&self	4	settings: VarDictionary; capability: GString; consented: PackedStringArray; args: VarDictionary	VarDictionary	llm_stream.rs	1291
+LlmStream	preview	&self	1	args: VarDictionary	VarDictionary	llm_stream.rs	1474
+LlmStream	prepare_continue	&self	3	settings: VarDictionary; consented: PackedStringArray; args: VarDictionary	VarDictionary	llm_stream.rs	1516
+LlmStream	pending_needs	&self	0		VarDictionary	llm_stream.rs	1537
+LlmStream	knowledge_plan	&self	3	settings: VarDictionary; capability: GString; consented: PackedStringArray	VarDictionary	llm_stream.rs	1563
+LlmStream	knowledge_limits	&self	0		VarDictionary	llm_stream.rs	1584
+LlmStream	edit_preview	&self	1	args: VarDictionary	VarDictionary	llm_stream.rs	1600
+LlmStream	edit_revise	&self	1	preview_json: GString	VarDictionary	llm_stream.rs	1634
+LlmStream	params_preview	&self	1	args: VarDictionary	VarDictionary	llm_stream.rs	1649
+LlmStream	apply_availability	&self	2	generating: bool; finalized: bool	GString	llm_stream.rs	1679
+LlmStream	action_exec_check	&self	4	valid: Array<VarDictionary>; session_mode: bool; generating: bool; finalized: bool	VarArray	llm_stream.rs	1689
+LlmStream	on_head	&self	1	status: i64	()	llm_stream.rs	1710
+LlmStream	on_chunk	&self	1	chunk: PackedByteArray	Array<VarDictionary>	llm_stream.rs	1720
+LlmStream	on_end	&self	0		Array<VarDictionary>	llm_stream.rs	1732
+LlmStream	on_transport_error	&self	1	text: GString	Array<VarDictionary>	llm_stream.rs	1743
+LlmStream	on_connect_error	&self	1	text: GString	Array<VarDictionary>	llm_stream.rs	1756
+LlmStream	cancel	&self	0		()	llm_stream.rs	1768
+LlmStream	is_cancelled	&self	0		bool	llm_stream.rs	1779
+LlmStream	is_finished	&self	0		bool	llm_stream.rs	1785
+LlmStream	reset	&self	0		()	llm_stream.rs	1791
+LlmStream	token_counts	&self	0		VarDictionary	llm_stream.rs	1804
+LlmStream	cap_check	&self	1	token_cap: i64	VarDictionary	llm_stream.rs	1825
+LlmStream	reset_token_counts	&self	0		()	llm_stream.rs	1836
+LlmStream	debug_record_usage	&self	2	prompt: i64; completion: i64	()	llm_stream.rs	1844
+LlmStream	place_limits	&self	0		VarDictionary	llm_stream.rs	1862
+LlmStream	place_neighbours	&self	1	raw_json: GString	VarDictionary	llm_stream.rs	1878
+LlmStream	place_sample_points	&self	6	cx: i64; cy: i64; cell_km: f64; gw: i64; gh: i64; wrap_x: bool	PackedInt32Array	llm_stream.rs	1900
+LlmStream	place_vault_plan	&self	1	input_json: GString	VarDictionary	llm_stream.rs	1912
+LlmStream	place_bundle	&self	4	raw_json: GString; vault_read_json: GString; own_note_text: GString; vault_allowed: bool	VarDictionary	llm_stream.rs	1933
+LlmStream	grounding_check	&self	2	reply: GString; corpus: GString	VarDictionary	llm_stream.rs	1969
+LlmStream	compose_note	&self	4	existing: GString; model: GString; date: GString; prose: GString	VarDictionary	llm_stream.rs	1998
+LodSweepMetrics	temporal	&self	8	prev: PackedByteArray; cur: PackedByteArray; w: i64; h: i64; pos_prev: Vector2; zoom_prev: f64; pos_cur: Vector2; zoom_cur: f64	VarDictionary	lod_sweep.rs	589
+LodSweepMetrics	pops	&self	1	series: PackedFloat64Array	VarDictionary	lod_sweep.rs	615
+LodSweepMetrics	seam	&self	4	rgba: PackedByteArray; w: i64; h: i64; cols: PackedInt32Array	VarDictionary	lod_sweep.rs	632
+LodSweepMetrics	holes	&self	4	w: i64; h: i64; map_rect: Rect2; tiles: PackedFloat32Array	VarDictionary	lod_sweep.rs	647
+LodSweepMetrics	detail	&self	3	rgba: PackedByteArray; w: i64; h: i64	VarDictionary	lod_sweep.rs	671
+LodSweepMetrics	luma_diff	&self	4	a: PackedByteArray; b: PackedByteArray; w: i64; h: i64	VarDictionary	lod_sweep.rs	684
+LodSweepMetrics	stats	&self	1	series: PackedFloat64Array	VarDictionary	lod_sweep.rs	696
+WorldGen	ns_sections	&self	0		Array<VarDictionary>	name_style_bridge.rs	361
+WorldGen	ns_builtin_csv	&self	1	key: GString	GString	name_style_bridge.rs	374
+WorldGen	ns_parse	&self	2	csv: GString; register: bool	VarDictionary	name_style_bridge.rs	386
+WorldGen	ns_preview	&self	4	key: GString; section: GString; seed: i64; count: i64	PackedStringArray	name_style_bridge.rs	419
+WorldGen	ns_style_csv	&self	1	key: GString	GString	name_style_bridge.rs	436
+WorldGen	ns_world_state	&self	0		VarDictionary	name_style_bridge.rs	449
+WorldGen	ns_set_world_default	&mut self	1	key: GString	bool	name_style_bridge.rs	478
+WorldGen	ns_assign_faction	&mut self	2	faction: i64; key: GString	bool	name_style_bridge.rs	491
+WorldGen	ns_rename_all	&mut self	2	key: GString; include_unknown: bool	VarDictionary	name_style_bridge.rs	509
+WorldGen	ns_rename_undo	&mut self	0		bool	name_style_bridge.rs	540
+WorldGen	ns_can_undo_rename	&self	0		bool	name_style_bridge.rs	555
+WorldGen	civ_regional_population	&self	0		VarDictionary	ops_bridge.rs	143
+WorldGen	arc_label_line_width	&self	1	size_px: f64	f64	ops_bridge.rs	228
+WorldGen	as_drop_collection	&mut self	1	name: GString	VarDictionary	ops_bridge.rs	245
+WorldGen	region_new_world	&mut self	4	tile_size: i64; ridged: bool; detail_freq: f64; detail_amp: f64	bool	ops_bridge.rs	327
+WorldGen	region_new_world_error	&self	0		GString	ops_bridge.rs	435
+WorldGen	poi_kinds	&self	0		Array<VarDictionary>	poi_bridge.rs	101
+WorldGen	poi_kind_names	&self	0		PackedStringArray	poi_bridge.rs	116
+WorldGen	poi_add	&mut self	4	gx: f64; gy: f64; kind: GString; name: GString	i64	poi_bridge.rs	124
+WorldGen	poi_add_free	&mut self	5	gx: f64; gy: f64; mark: GString; free_label: GString; name: GString	i64	poi_bridge.rs	134
+WorldGen	poi_get	&self	1	index: i64	VarDictionary	poi_bridge.rs	145
+WorldGen	poi_list	&self	0		Array<VarDictionary>	poi_bridge.rs	151
+WorldGen	poi_register_custom_pin	&mut self	4	id: GString; name: GString; color: GString; png: PackedByteArray	bool	poi_bridge.rs	170
+WorldGen	poi_custom_pins	&self	0		Array<VarDictionary>	poi_bridge.rs	188
+WorldGen	poi_move	&mut self	3	index: i64; gx: f64; gy: f64	bool	poi_bridge.rs	205
+WorldGen	poi_rename	&mut self	2	index: i64; name: GString	bool	poi_bridge.rs	222
+WorldGen	poi_set_kind	&mut self	2	index: i64; kind: GString	bool	poi_bridge.rs	235
+WorldGen	poi_set_free_kind	&mut self	3	index: i64; mark: GString; free_label: GString	bool	poi_bridge.rs	252
+WorldGen	poi_delete	&mut self	1	index: i64	bool	poi_bridge.rs	270
+WorldGen	vault_poi_entity_id	&self	1	index: i64	VarDictionary	poi_bridge.rs	286
+GenerationProgress	snapshot	&self	0		VarDictionary	progress_bridge.rs	59
+GenerationProgress	gen_log	&self	1	msg: GString	()	progress_bridge.rs	78
+WorldGen	project_save	&mut self	1	path: GString	VarDictionary	project_bridge.rs	3642
+WorldGen	project_save_with_documents	&mut self	4	path: GString; extra_documents: VarDictionary; preview_png: PackedByteArray; include_lod_tiles: bool	VarDictionary	project_bridge.rs	3687
+WorldGen	project_open	&mut self	1	path: GString	VarDictionary	project_bridge.rs	4222
+WorldGen	project_read_document	&self	2	path: GString; slot: GString	VarDictionary	project_bridge.rs	5061
+WorldGen	project_height_samples	&self	3	path: GString; tw: i64; th: i64	VarDictionary	project_bridge.rs	5099
+WorldGen	project_document_slots	&self	0		PackedStringArray	project_bridge.rs	5123
+WorldGen	project_engine_owned_slots	&self	0		PackedStringArray	project_bridge.rs	5133
+WorldGen	project_format_version	&self	0		i64	project_bridge.rs	5142
+WorldGen	project_engine_built_documents	&mut self	0		VarDictionary	project_bridge.rs	5480
+WorldGen	paint_document_json	&self	0		GString	project_bridge.rs	5510
+WorldGen	paint_restore_document	&mut self	1	text: GString	VarDictionary	project_bridge.rs	5555
+WorldGen	sculpt_document_json	&self	0		GString	project_bridge.rs	5592
+WorldGen	sculpt_restore_document	&mut self	1	text: GString	VarDictionary	project_bridge.rs	5633
+WorldGen	asset_library_document_json	&mut self	0		GString	project_bridge.rs	5745
+WorldGen	asset_library_restore_document	&mut self	1	text: GString	VarDictionary	project_bridge.rs	5769
+WorldGen	travel_library_document_json	&self	0		GString	project_bridge.rs	5797
+WorldGen	travel_library_restore_document	&mut self	1	text: GString	VarDictionary	project_bridge.rs	5864
+WorldGen	region_describe	&self	1	spec: VarDictionary	VarDictionary	region_edit_bridge.rs	197
+WorldGen	region_edit_preview	&self	2	spec: VarDictionary; ops: VarArray	VarDictionary	region_edit_bridge.rs	278
+WorldGen	region_edit_apply	&mut self	3	spec: VarDictionary; ops: VarArray; label: GString	VarDictionary	region_edit_bridge.rs	338
+WorldGen	region_paint_marks	&self	2	spec: VarDictionary; paint: VarDictionary	VarDictionary	region_edit_bridge.rs	398
+WorldGen	region_paint_preview	&self	2	spec: VarDictionary; paint: VarDictionary	VarDictionary	region_edit_bridge.rs	430
+WorldGen	river_view_mesh	&self	3	scale: Vector2; offset: Vector2; view: Rect2	VarDictionary	river_stroke.rs	2231
+WorldGen	river_view_mesh_runs	&self	5	scale: Vector2; offset: Vector2; view: Rect2; first: i64; count: i64	VarDictionary	river_stroke.rs	2245
+WorldGen	river_run_count	&self	0		i64	river_stroke.rs	2255
+WorldGen	river_visible_near	&self	4	gx: f64; gy: f64; radius_cells: f64; ppc: f64	bool	river_stroke.rs	2265
+WorldGen	river_field_stats	&self	0		VarDictionary	river_stroke.rs	2342
+WorldGen	river_color_texture	&self	0		Option<Gd<godot::classes::ImageTexture>>	river_stroke.rs	2354
+WorldGen	river_water_mask	&self	0		Option<Gd<godot::classes::ImageTexture>>	river_stroke.rs	2380
+WorldGen	shore_field_texture	&self	0		Option<Gd<godot::classes::ImageTexture>>	river_stroke.rs	2400
+WorldGen	river_field_texture	&self	0		Option<Gd<godot::classes::ImageTexture>>	river_stroke.rs	2420
+WorldGen	river_detail_texture	&self	0		Option<Gd<godot::classes::ImageTexture>>	river_stroke.rs	2432
+WorldGen	rivers_painted	&self	0		bool	river_stroke.rs	2442
+WorldGen	river_paint_params	&self	0		VarDictionary	river_stroke.rs	2461
+WorldGen	set_river_view_size	&self	2	w: f64; h: f64	bool	river_stroke.rs	2489
+WorldGen	set_river_deltas	&self	1	on: bool	()	river_stroke.rs	2522
+WorldGen	set_river_meander	&self	1	on: bool	()	river_stroke.rs	2532
+WorldGen	set_river_width_max_cells	&self	1	w: f64	bool	river_stroke.rs	2545
+WorldGen	river_comb	&self	2	zooms: PackedFloat32Array; window: PackedFloat32Array	VarDictionary	river_stroke.rs	2567
+WorldGen	river_delta_stats	&self	0		VarDictionary	river_stroke.rs	2682
+WorldGen	debug_set_river_paint	&self	1	on: bool	()	river_stroke.rs	2741
+WorldGen	set_rock_lod_detail	&self	1	on: bool	()	rock_detail_bridge.rs	68
+WorldGen	rock_lod_detail	&self	0		bool	rock_detail_bridge.rs	76
+WorldGen	rock_lod_detail_stats	&self	0		VarDictionary	rock_detail_bridge.rs	93
+WorldGen	rock_lod_detail_active	&self	0		bool	rock_detail_bridge.rs	138
+WorldGen	set_sea_level_live	&mut self	1	sea_level: f64	VarDictionary	sea_live_bridge.rs	158
+WorldGen	sea_level_live_note	&self	0		GString	sea_live_bridge.rs	225
+WorldGen	sea_water_counts	&self	0		VarDictionary	sea_live_bridge.rs	237
+WorldGen	get_civ_day_of_year	&self	0		i64	story_bridge.rs	763
+WorldGen	civ_set_day_of_year	&mut self	1	day_of_year: i64	i64	story_bridge.rs	771
+WorldGen	get_civ_date	&self	0		VarDictionary	story_bridge.rs	782
+WorldGen	journey_override_report	&mut self	1	id: i64	VarDictionary	story_bridge.rs	813
+WorldGen	journey_positions	&mut self	0		Array<VarDictionary>	story_bridge.rs	887
+WorldGen	civ_settlement_journey_passes	&mut self	1	tid: i64	Array<VarDictionary>	story_bridge.rs	974
+WorldGen	journey_timeline_cache_stats	&self	0		VarDictionary	story_bridge.rs	1064
+WorldGen	journey_timeline_cache_clear	&mut self	0		()	story_bridge.rs	1073
+WorldGen	journey_resnap_report	&self	0		Array<VarDictionary>	story_bridge.rs	1082
+WorldGen	town_state	&self	2	index: i64; check: bool	VarDictionary	town_layout_bridge.rs	906
+WorldGen	town_freeze	&mut self	1	index: i64	bool	town_layout_bridge.rs	952
+WorldGen	town_freeze_points	&mut self	1	points: PackedVector2Array	i64	town_layout_bridge.rs	961
+WorldGen	town_at_point	&self	2	gx: f64; gy: f64	i64	town_layout_bridge.rs	970
+WorldGen	town_check	&self	1	index: i64	VarDictionary	town_layout_bridge.rs	978
+WorldGen	towns_check_all	&self	0		VarDictionary	town_layout_bridge.rs	999
+WorldGen	town_relay_preview	&self	1	index: i64	VarDictionary	town_layout_bridge.rs	1038
+WorldGen	town_relay_map_points	&self	2	index: i64; points: PackedVector2Array	PackedVector2Array	town_layout_bridge.rs	1056
+WorldGen	town_relay_apply	&mut self	1	index: i64	VarDictionary	town_layout_bridge.rs	1081
+WorldGen	towns_relay_all	&mut self	0		VarDictionary	town_layout_bridge.rs	1100
+WorldGen	town_layouts_rev	&self	0		i64	town_layout_bridge.rs	1124
+WorldGen	town_frozen_count	&self	0		i64	town_layout_bridge.rs	1130
+Trace	start	static	2	level: GString; dir: GString	GString	trace_bridge.rs	33
+Trace	stop	static	0		()	trace_bridge.rs	42
+Trace	is_on	static	0		bool	trace_bridge.rs	48
+Trace	event	static	3	op: GString; ms: f64; n: i64	bool	trace_bridge.rs	55
+Trace	flush	static	0		()	trace_bridge.rs	61
+WorldGen	undo_commit_seq	&self	0		i64	undo_group_bridge.rs	123
+WorldGen	redo_offer_ids	&self	0		PackedInt64Array	undo_group_bridge.rs	139
+WorldGen	edit_state_digest	&self	0		VarDictionary	undo_group_bridge.rs	165
+WorldGen	urban_layouts	&self	1	indices: PackedInt32Array	Array<VarDictionary>	urban_bridge.rs	1260
+WorldGen	urban_layout_boxes	&self	0		VarDictionary	urban_bridge.rs	1376
+WorldGen	settlement_diagnostics	&self	1	indices: PackedInt32Array	Array<VarDictionary>	urban_bridge.rs	1521
+WorldGen	get_default_urban_rules	&self	0		VarDictionary	urban_bridge.rs	1643
+WorldGen	get_active_urban_rules	&self	0		VarDictionary	urban_bridge.rs	1651
+WorldGen	set_active_urban_rules	&mut self	1	values: VarDictionary	VarDictionary	urban_bridge.rs	1665
+WorldGen	apply_urban_wildness	&mut self	1	w: f64	VarDictionary	urban_bridge.rs	1697
+WorldGen	apply_urban_plot_chaos	&mut self	1	c: f64	VarDictionary	urban_bridge.rs	1710
+WorldGen	reset_active_urban_rules	&mut self	0		()	urban_bridge.rs	1722
+WorldGen	urban_town_plan_options	&self	0		VarDictionary	urban_bridge.rs	1732
+WorldGen	apply_urban_rules_preset	&mut self	1	id: GString	VarDictionary	urban_bridge.rs	1755
+WorldGen	vault_connect	&mut self	2	path: GString; display_name: GString	VarDictionary	vault_bridge.rs	158
+WorldGen	vault_disconnect	&mut self	0		()	vault_bridge.rs	174
+WorldGen	vault_info	&self	0		VarDictionary	vault_bridge.rs	186
+WorldGen	vault_list_files	&self	1	limit: i64	PackedStringArray	vault_bridge.rs	208
+WorldGen	vault_file_headings	&self	1	rel: GString	Array<VarDictionary>	vault_bridge.rs	217
+WorldGen	vault_read_file	&self	1	rel: GString	GString	vault_bridge.rs	229
+WorldGen	vault_read_file_for_edit	&self	1	rel: GString	VarDictionary	vault_bridge.rs	241
+WorldGen	vault_write_file	&mut self	3	rel: GString; text: GString; expect_hash: GString	VarDictionary	vault_bridge.rs	260
+WorldGen	vault_create_file	&mut self	2	rel: GString; text: GString	VarDictionary	vault_bridge.rs	274
+WorldGen	vault_entity_kinds	&self	0		PackedStringArray	vault_bridge.rs	304
+WorldGen	vault_landmark_entity_id	&self	1	key: GString	VarDictionary	vault_bridge.rs	346
+WorldGen	vault_label_entity_id	&self	1	index: i64	VarDictionary	vault_bridge.rs	377
+WorldGen	vault_icon_entity_id	&self	1	index: i64	VarDictionary	vault_bridge.rs	393
+WorldGen	vault_private_marks	&self	2	rels: PackedStringArray; max_reads: i64	VarDictionary	vault_bridge.rs	417
+WorldGen	vault_search	&self	3	query: GString; limit: i64; max_reads: i64	VarDictionary	vault_bridge.rs	455
+WorldGen	vault_file_data	&self	1	rel: GString	VarDictionary	vault_bridge.rs	493
+WorldGen	vault_entity_data	&self	2	kind: GString; entity_id: i64	Array<VarDictionary>	vault_bridge.rs	521
+WorldGen	vault_entity_chronos	&self	2	kind: GString; entity_id: i64	VarDictionary	vault_bridge.rs	550
+WorldGen	vault_add_chronos_event	&mut self	3	rel: GString; expect_hash: GString; event: VarDictionary	VarDictionary	vault_bridge.rs	612
+WorldGen	vault_link_data	&self	1	link_id: GString	VarDictionary	vault_bridge.rs	657
+WorldGen	vault_write_prefs	&self	0		VarDictionary	vault_bridge.rs	678
+WorldGen	vault_set_write_pref	&mut self	2	path: GString; value: bool	bool	vault_bridge.rs	691
+WorldGen	vault_prefs_json	&self	0		GString	vault_bridge.rs	700
+WorldGen	vault_restore_prefs	&mut self	1	json: GString	bool	vault_bridge.rs	708
+WorldGen	vault_templates	&self	0		Array<VarDictionary>	vault_bridge.rs	728
+WorldGen	vault_suggested_path	&self	2	kind: GString; name: GString	GString	vault_bridge.rs	741
+WorldGen	vault_create_from_template	&mut self	3	template_rel: GString; rel: GString; name: GString	VarDictionary	vault_bridge.rs	759
+WorldGen	vault_template_source	&self	0		VarDictionary	vault_bridge.rs	772
+WorldGen	vault_insert_template	&self	4	template_rel: GString; note_text: GString; caret: i64; title: GString	VarDictionary	vault_bridge.rs	790
+WorldGen	vault_attach	&mut self	5	kind: GString; entity_id: i64; label: GString; rel: GString; heading: GString	VarDictionary	vault_bridge.rs	818
+WorldGen	vault_detach	&mut self	1	link_id: GString	bool	vault_bridge.rs	835
+WorldGen	vault_links_for	&self	2	kind: GString; entity_id: i64	Array<VarDictionary>	vault_bridge.rs	847
+WorldGen	vault_all_links	&self	0		Array<VarDictionary>	vault_bridge.rs	891
+WorldGen	vault_link_text	&self	1	link_id: GString	GString	vault_bridge.rs	914
+WorldGen	vault_set_link_text	&mut self	2	link_id: GString; text: GString	bool	vault_bridge.rs	922
+WorldGen	vault_reload_link	&mut self	1	link_id: GString	VarDictionary	vault_bridge.rs	929
+WorldGen	vault_preview_section_write	&self	1	link_id: GString	VarDictionary	vault_bridge.rs	945
+WorldGen	vault_write_section	&mut self	2	link_id: GString; expect_hash: GString	VarDictionary	vault_bridge.rs	960
+WorldGen	vault_export_fields	&self	2	kind: GString; entity_id: i64	Array<VarDictionary>	vault_bridge.rs	973
+WorldGen	vault_entity_values	&self	2	kind: GString; entity_id: i64	VarDictionary	vault_bridge.rs	985
+WorldGen	vault_snapshot_radii	&self	2	kind: GString; entity_id: i64	Array<VarDictionary>	vault_bridge.rs	1025
+WorldGen	vault_snapshot	&mut self	5	kind: GString; entity_id: i64; radius: GString; subdir: GString; size: i64	VarDictionary	vault_bridge.rs	1070
+WorldGen	vault_block_body	&self	3	kind: GString; entity_id: i64; selected: PackedStringArray	GString	vault_bridge.rs	1133
+WorldGen	vault_preview_block	&self	4	rel: GString; kind: GString; entity_id: i64; body: GString	VarDictionary	vault_bridge.rs	1145
+WorldGen	vault_write_block	&mut self	5	rel: GString; kind: GString; entity_id: i64; body: GString; expect_hash: GString	VarDictionary	vault_bridge.rs	1165
+WorldGen	vault_remove_block	&mut self	4	rel: GString; kind: GString; entity_id: i64; expect_hash: GString	VarDictionary	vault_bridge.rs	1181
+WorldGen	vault_preview_field_fill	&self	4	rel: GString; kind: GString; entity_id: i64; overwrite: bool	VarDictionary	vault_bridge.rs	1203
+WorldGen	vault_write_field_fill	&mut self	5	rel: GString; kind: GString; entity_id: i64; overwrite: bool; expect_hash: GString	VarDictionary	vault_bridge.rs	1227
+WorldGen	vault_refresh_backlinks	&mut self	1	limit: i64	VarDictionary	vault_bridge.rs	1253
+WorldGen	vault_rebuild_backlinks	&mut self	0		()	vault_bridge.rs	1279
+WorldGen	vault_backlink_stats	&self	0		VarDictionary	vault_bridge.rs	1290
+WorldGen	vault_entity_backlinks	&self	2	kind: GString; entity_id: i64	Array<VarDictionary>	vault_bridge.rs	1311
+WorldGen	vault_entity_mentions	&self	4	kind: GString; entity_id: i64; name: GString; max: i64	Array<VarDictionary>	vault_bridge.rs	1340
+WorldGen	vault_file_backlinks	&self	1	rel: GString	Array<VarDictionary>	vault_bridge.rs	1368
+WorldGen	vault_file_mentions	&self	2	rel: GString; max: i64	Array<VarDictionary>	vault_bridge.rs	1392
+WorldGen	vault_backlink_report	&self	1	limit: i64	VarDictionary	vault_bridge.rs	1408
+WorldGen	vault_backlink_index_json	&self	0		GString	vault_bridge.rs	1431
+WorldGen	vault_restore_backlink_index	&mut self	1	json: GString	bool	vault_bridge.rs	1439
+WorldGen	vault_state_json	&self	0		GString	vault_bridge.rs	1453
+WorldGen	vault_restore_state	&mut self	1	json: GString	bool	vault_bridge.rs	1479
+WorldGen	vault_entity_summary	&self	2	kind: GString; entity_id: i64	VarDictionary	vault_bridge.rs	1498
+WorldGen	vault_link_spans	&self	1	text: GString	Array<VarDictionary>	vault_bridge.rs	1541
+WorldGen	vault_link_at	&self	2	text: GString; offset: i64	VarDictionary	vault_bridge.rs	1549
+WorldGen	vault_outgoing_links	&self	1	text: GString	Array<VarDictionary>	vault_bridge.rs	1565
+WorldGen	vault_resolve_link	&self	2	source: GString; target: GString	VarDictionary	vault_bridge.rs	1574
+WorldGen	vault_rename_plan	&mut self	2	old: GString; new: GString	VarDictionary	vault_bridge.rs	1596
+WorldGen	vault_folder_rename_plan	&mut self	2	old: GString; new: GString	VarDictionary	vault_bridge.rs	1608
+WorldGen	vault_folder_rename	&mut self	3	old: GString; new: GString; expect_hash: GString	VarDictionary	vault_bridge.rs	1618
+WorldGen	vault_rename	&mut self	3	old: GString; new: GString; expect_hash: GString	VarDictionary	vault_bridge.rs	1637
+WorldGen	vault_suggest	&self	3	query: GString; candidates: VarArray; limit: i64	Array<VarDictionary>	vault_bridge.rs	1654
+WorldGen	vault_suggest_notes	&self	2	query: GString; limit: i64	Array<VarDictionary>	vault_bridge.rs	1696
+WorldGen	vault_note_headings	&self	1	text: GString	Array<VarDictionary>	vault_bridge.rs	1711
+WorldGen	vault_toggle_task	&self	2	text: GString; line: i64	VarDictionary	vault_bridge.rs	1731
+WorldGen	vault_embed_open	&self	3	from: GString; inner: GString; stack: PackedStringArray	VarDictionary	vault_bridge.rs	1754
+WorldGen	vault_read_image	&self	1	rel: GString	PackedByteArray	vault_bridge.rs	1830
+WorldGen	vault_read_gif	&self	1	rel: GString	VarDictionary	vault_bridge.rs	1844
+WorldGen	vault_note_chronos	&self	1	text: GString	VarDictionary	vault_bridge.rs	1866
+WorldGen	vault_note_fences	&self	1	text: GString	Array<VarDictionary>	vault_bridge.rs	1902
+WorldGen	vault_note_tags	&self	1	text: GString	Array<VarDictionary>	vault_bridge.rs	1922
+WorldGen	vault_word_count	&self	1	text: GString	i64	vault_bridge.rs	1940
+WorldGen	vault_note_aliases	&self	1	text: GString	PackedStringArray	vault_bridge.rs	1947
+WorldGen	vault_note_properties	&self	1	text: GString	VarDictionary	vault_bridge.rs	1957
+WorldGen	vault_tag_index	&self	1	max_reads: i64	VarDictionary	vault_bridge.rs	1987
+WorldGen	vault_frontmatter_set	&self	3	text: GString; key: GString; value: Variant	VarDictionary	vault_bridge.rs	2016
+WorldGen	vault_frontmatter_remove	&self	2	text: GString; key: GString	VarDictionary	vault_bridge.rs	2032
+WorldGen	vault_mention_spans	&self	2	text: GString; name: GString	Array<VarDictionary>	vault_bridge.rs	2055
+WorldGen	vault_link_mention	&self	4	text: GString; start: i64; end: i64; target: GString	VarDictionary	vault_bridge.rs	2076
+WorldGen	vault_connect_saf	&mut self	3	tree_uri: GString; display_name: GString; dispatch: Callable	VarDictionary	vault_saf.rs	302

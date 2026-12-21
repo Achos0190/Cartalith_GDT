@@ -1268,6 +1268,26 @@ advisories fail. `baseline_gui/README.md`: 9 of 15 gate probes red on at least o
 (findings and the causal order fixed before R2, after a T8 identity split; realism decides, app worlds may move, JS
 goldens never). The plan of record is `REFACTOR_PLAN.md` (committed `8e8aaaeb`; it places all 126 `cartalith-godot` `.rs` files, counted with `find src -name '*.rs'` at R0), **awaiting the owner's approval; no code has changed**.
 
+### Refactor R2-0 lane C: the save re-save gate (G0-d, GT-save) and the `#[func]` shape dump (G0-e2, GT-func) (2026-12-21)
+
+Test-only, branch `r2-0-lane-c` from `a3405de2`; no product code changed. **G0-d**: `cartalith-godot/tests/resave_gate.rs`
+re-saves three real archives (a populated format-3 project written by the app through `_resavefix_probe.gd --build`,
+committed as `tests/fixtures/resave_gate/populated_2026-12-21.ctl`; the pre-substrate format-2 fixture; the flat legacy
+fixture) and compares every member's name, order, method, decompressed and compressed bytes against the fixture itself
+(populated) or a committed record, plus the format-3 method rule. The default `cargo test` route is io-level
+(`read_project`/`write_project`) and **cannot see `project_bridge.rs`'s document builders** (a cdylib); the app route
+(probe re-save, then the `#[ignore]`d test with `RESAVE_APP_OUT`) covers them until T4. Mutants dropping a member, changing
+one member's method and writing `preview.png` Deflated went red on the io route, and one dropping the POI document in
+`project_bridge.rs` on the app route. **G0-e2**: `_func_shape_probe.gd` checks
+`_func_shape_list.txt` (all 929 `#[func]`s: 267 called, 662 excluded with reasons) against `ClassDB` and prints each
+called function's return type and keys with no world and with the G0-d world; byte-stable over two windowed runs.
+Evidence and commands: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/lane-c/README.md`.
+**Opus verification (2026-12-21): FIX FIRST.** G0-d confirmed (io and app routes green, record mode fails, four new mutants and `drop_readme` red, GT-par 7 612 / 0, 5 names added, 0 gone). G0-e2 is stable, but `market_table_ready` (called) starts the markers' job thread (`jobs` 0 -> 1), as can `get_roads_live`, and `vault_all_links` reads bound vault files: all three need to be excluded. Product finding: `param_switches` lacks the per-town `civ_bank_origin` that `switch_record` writes, so `town_open_report` flags every frozen bank-origin town on open. Evidence: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/lane-c-verify/README.md`.
+**Fix round (2026-12-21):** `market_table_ready`, `get_roads_live` and `vault_all_links` excluded as found, and
+`vault_info` too (its `is_bound()` stats the bound vault's folder), found by tracing every called function's callees
+two hops; the shape dump is 534 lines, byte-identical over two windowed runs; the comparators are line-ending blind; the
+README states the `civ_bank_origin` open-report defect as the cause of the fixture's frozen-town warning (not fixed).
+
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
 
 **Reverted the same day** (owner, "Revert it, build"; Ruling LA (at)): the Opus check found straight escarpments up to 347 m and 45° parallel rivers where carried cuts meet. The code is `680d50f6`'s again; the moat at the foot stands (`POST_REFACTOR_DECISIONS.md` item 5). The text below records what was tried.

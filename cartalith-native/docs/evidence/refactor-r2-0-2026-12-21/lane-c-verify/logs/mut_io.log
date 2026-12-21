@@ -1,0 +1,60 @@
+MUTANT v1_reorder_documents: KILLED
+    io_resave_matches_its_record --- FAILED
+    failures:
+    == populated_2026-12-21 (io): 51 members
+    == pre_substrate_2026-09-24 (io): 20 members
+    == legacy_records_seed24601 (io): 8 members
+    thread 'io_resave_matches_its_record' (15884) panicked at crates\cartalith-godot\tests\resave_gate.rs:353:5:
+    populated_2026-12-21 (io): member order changed
+    populated_2026-12-21 (io, against the fixture itself): member order changed
+    pre_substrate_2026-09-24 (io): member order changed
+    failures:
+    test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+   restored project.rs f8f88c6fbba1af8c
+MUTANT v2_labels_bytes: KILLED
+    a_preview_is_written_stored --- FAILED
+    io_resave_matches_its_record --- FAILED
+    failures:
+    thread 'a_preview_is_written_stored' (9828) panicked at crates\cartalith-godot\tests\resave_gate.rs:404:5:
+    populated_2026-12-21 (io+preview, second re-save): annotations/labels.json: decompressed bytes changed (253 -> 254 bytes)
+    populated_2026-12-21 (io+preview, second re-save): annotations/labels.json: compressed bytes changed
+    == populated_2026-12-21 (io): 51 members
+    == pre_substrate_2026-09-24 (io): 20 members
+    == legacy_records_seed24601 (io): 8 members
+    thread 'io_resave_matches_its_record' (12580) panicked at crates\cartalith-godot\tests\resave_gate.rs:353:5:
+    populated_2026-12-21 (io): annotations/labels.json: decompressed bytes changed (252 -> 253 bytes)
+    populated_2026-12-21 (io): annotations/labels.json: compressed bytes changed
+    populated_2026-12-21 (io, second re-save): annotations/labels.json: decompressed bytes changed (253 -> 254 bytes)
+    populated_2026-12-21 (io, second re-save): annotations/labels.json: compressed bytes changed
+    populated_2026-12-21 (io, against the fixture itself): annotations/labels.json: decompressed bytes changed (252 -> 253 bytes)
+    populated_2026-12-21 (io, against the fixture itself): annotations/labels.json: compressed bytes changed
+    failures:
+    test result: FAILED. 2 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+   restored project.rs f8f88c6fbba1af8c
+MUTANT b_drop_readme: KILLED
+    io_resave_matches_its_record --- FAILED
+    failures:
+    == populated_2026-12-21 (io): 50 members
+    == pre_substrate_2026-09-24 (io): 19 members
+    == legacy_records_seed24601 (io): 8 members
+    thread 'io_resave_matches_its_record' (12368) panicked at crates\cartalith-godot\tests\resave_gate.rs:353:5:
+    populated_2026-12-21 (io): member dropped: README.md
+    populated_2026-12-21 (io, against the fixture itself): member dropped: README.md
+    pre_substrate_2026-09-24 (io): member dropped: README.md
+    failures:
+    test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+   restored project.rs f8f88c6fbba1af8c
+MUTANT v3_fixture_drops_colour_paint: KILLED
+    the_populated_fixture_carries_every_kind_of_user_data --- FAILED
+    io_resave_matches_its_record --- FAILED
+    failures:
+    thread 'the_populated_fixture_carries_every_kind_of_user_data' (12856) panicked at crates\cartalith-godot\tests\resave_gate.rs:289:75:
+    == populated_2026-12-21 (io): 50 members
+    == pre_substrate_2026-09-24 (io): 20 members
+    == legacy_records_seed24601 (io): 8 members
+    thread 'io_resave_matches_its_record' (14008) panicked at crates\cartalith-godot\tests\resave_gate.rs:353:5:
+    populated_2026-12-21 (io): member dropped: appearance_paint.json
+    failures:
+    test result: FAILED. 2 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+   restored populated_2026-12-21.ctl ff29ff0da6717dd7
+EXIT 0

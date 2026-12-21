@@ -1,0 +1,9 @@
+# name	method	decompressed_len	decompressed_fnv64	compressed_fnv64
+project.json	Deflated	251	689b83fde72b1b10	196a0310281b0019
+params.json	Deflated	40899	c02f78b1586b0e43	1cb081ec8e163ff9
+rasters/heightmap.delta-shuffled.f32	Zstd	23424	fb39608c0703fab8	b07848fea94c4ab6
+rasters/temperature.delta-shuffled.f32	Zstd	23424	3edd86d9bce6e257	07d115e869288c27
+rasters/rainfall.delta-shuffled.f32	Zstd	23424	c08b8f88e722bd83	de3ef3adf86851e5
+rasters/volcanic_field.delta-shuffled.f32	Zstd	23424	f614206c0606cdb6	2b82750176e3003e
+rasters/impact_field.delta-shuffled.f32	Zstd	23424	eea3850b3c94f7ec	c216c6ffcdb3934e
+rasters/strahler_order.u8	Zstd	5856	9a741fdc0d903208	27f343e7f443f50f

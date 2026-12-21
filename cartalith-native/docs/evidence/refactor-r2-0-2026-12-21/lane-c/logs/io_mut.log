@@ -1,0 +1,23 @@
+MUTANT preview_deflated: KILLED
+MUTANT drop_readme: KILLED
+    == populated_2026-12-21 (io): 50 members
+    == pre_substrate_2026-09-24 (io): 19 members
+    == legacy_records_seed24601 (io): 8 members
+    populated_2026-12-21 (io): member dropped: README.md
+    populated_2026-12-21 (io, against the fixture itself): member dropped: README.md
+    pre_substrate_2026-09-24 (io): member dropped: README.md
+MUTANT readme_stored: KILLED
+    == populated_2026-12-21 (io): 51 members
+    == pre_substrate_2026-09-24 (io): 20 members
+    == legacy_records_seed24601 (io): 8 members
+    populated_2026-12-21 (io): README.md written Stored, the format-3 writer's rule says Deflated
+    populated_2026-12-21 (io): README.md: method Deflated -> Stored
+    populated_2026-12-21 (io): README.md: compressed bytes changed
+MUTANT raster_deflated: KILLED
+    populated_2026-12-21 (io+preview): rasters/heightmap.delta-shuffled.f32 written Deflated, the format-3 writer's rule says Zstd
+    populated_2026-12-21 (io+preview): rasters/temperature.delta-shuffled.f32 written Deflated, the format-3 writer's rule says Zstd
+    populated_2026-12-21 (io+preview): rasters/rainfall.delta-shuffled.f32 written Deflated, the format-3 writer's rule says Zstd
+    populated_2026-12-21 (io+preview): rasters/volcanic_field.delta-shuffled.f32 written Deflated, the format-3 writer's rule says Zstd
+    populated_2026-12-21 (io+preview): rasters/impact_field.delta-shuffled.f32 written Deflated, the format-3 writer's rule says Zstd
+    populated_2026-12-21 (io+preview): rasters/strahler_order.u8 written Deflated, the format-3 writer's rule says Zstd
+restored f8f88c6fbba1af8c

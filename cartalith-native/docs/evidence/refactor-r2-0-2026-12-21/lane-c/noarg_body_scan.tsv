@@ -1,0 +1,305 @@
+WorldGen.annotation_last_step	11	intmut	VarDictionary	
+WorldGen.warm_open_caches	12	worker	i64	warm_render_inputs warm_town_origins
+WorldGen.bank_points_poll	27	intmut	i64	drawn_water_key town_water_cached
+WorldGen.bank_points_stats	3		VarDictionary	
+WorldGen.market_table_ready	3		bool	market_points_ready
+WorldGen.market_points_poll	25	intmut	i64	market_job_start market_key market_landed market_warmed_land
+WorldGen.market_points_stats	4	worker	VarDictionary	
+WorldGen.bank_sites_offer	27		GString	offer_rules
+WorldGen.town_rules_offer	3		PackedStringArray	offer_rules
+WorldGen.tl_override	10	intmut	VarDictionary	
+WorldGen.timeline_imported_counts	7	intmut	VarDictionary	
+WorldGen.civ_spheres	10	intmut	VarDictionary	seat_dict sphere_view
+WorldGen.civ_military_summary	16	intmut	VarDictionary	military_summary_of
+WorldGen.civ_faction_relations	60		Array<VarDictionary>	aggregates_with_walls defences
+WorldGen.get_garrison_exposure_scale	3		f64	
+WorldGen.civ_custom_religions	28		Array<VarDictionary>	
+WorldGen.civ_religion_axes_vocabulary	15		Array<VarDictionary>	
+WorldGen.civ_trade_flows	258	intmut,worker,export	VarDictionary	trade_network
+WorldGen.civ_food_shed	40	intmut,worker	VarDictionary	food_shed_rows
+WorldGen.civ_place_smelting	30	intmut,worker	VarDictionary	smelting_rows
+WorldGen.civ_salt_access	24	intmut,worker	VarDictionary	salt_access_rows
+WorldGen.colour_paint_info	14	intmut	VarDictionary	
+WorldGen.colour_paint_document	6		GString	
+WorldGen.colour_paint_layers	9		VarArray	
+WorldGen.colour_paint_marks_on_water	44		Variant	
+WorldGen.conflict_kinds	3		PackedStringArray	
+WorldGen.conflict_list	3		Array<VarDictionary>	conflict_dict
+WorldGen.undo_next_subsystem	10		GString	next_undo_step
+WorldGen.lod_ef9_boost	10		VarDictionary	ef9_boost_poll
+WorldGen.lod_ef9_boost_texture	11		Option<Gd<ImageTexture>>	ef9_boost_poll
+WorldGen.export_raster_widths	3	export	PackedInt32Array	
+WorldGen.export_session_state	3	export	GString	
+WorldGen.export_geojson	177	export	GString	
+WorldGen.icon_brush	8		VarDictionary	
+WorldGen.icon_placement_families	18		Array<VarDictionary>	
+WorldGen.knowledge_world_documents	23	worker	VarDictionary	knowledge_input
+WorldGen.knowledge_world_input_json	6		GString	knowledge_input
+WorldGen.auto_label_list	4		Array<VarDictionary>	
+WorldGen.settlement_name_rows	30	intmut	Array<VarDictionary>	
+WorldGen.label_class_table	17	intmut	VarDictionary	
+WorldGen.labels_generated_counts	6		Array<VarDictionary>	
+WorldGen.labels_render_list	51	intmut	Array<VarDictionary>	
+WorldGen.river_name_rows	25	intmut	Array<VarDictionary>	
+WorldGen.follow_label_lines	50	intmut	Array<VarDictionary>	drawn_water_classification sample_refs
+WorldGen.label_manager_rows	48		VarDictionary	
+WorldGen.label_style_state	54	intmut	VarDictionary	
+WorldGen.landmark_rejects	6		Array<VarDictionary>	
+WalkingSkeleton.ping	3		GString	
+WorldGen.get_params	3		VarDictionary	
+WorldGen.get_param_defaults	3		VarDictionary	
+WorldGen.get_param_info	21	intmut	VarDictionary	
+WorldGen.get_param_groups	3		PackedStringArray	
+WorldGen.get_new_world_params	6		VarDictionary	
+WorldGen.get_gpu_stages_used	3		PackedStringArray	
+WorldGen.gpu_enumerate_devices	21		Array<VarDictionary>	
+WorldGen.gpu_selected_devices	3		PackedStringArray	
+WorldGen.gpu_multi_mode	3		GString	
+WorldGen.gpu_vram_budget_gb	3		f64	
+WorldGen.gpu_vram_fallback	3		GString	
+WorldGen.gpu_last_device_usage	12		Array<VarDictionary>	
+WorldGen.gpu_last_backend	3		GString	
+WorldGen.gpu_last_adapter	3		GString	
+WorldGen.gpu_readback_failed	3		bool	
+WorldGen.gpu_clear_readback_failures	5		bool	
+WorldGen.cpu_logical_core_count	3		i32	
+WorldGen.cpu_thread_count	3		i32	
+WorldGen.cpu_thread_count_active	3		i32	
+WorldGen.get_seed	3		i32	
+WorldGen.get_world_name	3		GString	
+WorldGen.get_villages_enabled	3		bool	
+WorldGen.get_metropolis_enabled	3		bool	
+WorldGen.get_recovery_phase	3		i32	
+WorldGen.get_recovery_phase_names	7		PackedStringArray	
+WorldGen.get_archetypes	3		PackedStringArray	
+WorldGen.stale_stages	47	intmut	VarDictionary	
+WorldGen.civ_seed_villages_can_undo	8		bool	
+WorldGen.get_map_width_km	3		f64	
+WorldGen.get_map_height_km	6		f64	
+WorldGen.asset_pack_colour	11	intmut	Array<VarDictionary>	
+WorldGen.has_asset_pack	3		bool	
+WorldGen.feature_icon_overlay	3		bool	
+WorldGen.sprite_area_blit	3		bool	
+WorldGen.as_premultiplied_bake	3		bool	
+WorldGen.feature_icon_gen	3		i64	
+WorldGen.feature_icon_draw_list	58	intmut	VarDictionary	
+WorldGen.pack_trait_art_status	19	intmut	VarDictionary	
+WorldGen.get_quality_tier	3		GString	
+WorldGen.list_quality_tiers	3		PackedStringArray	
+WorldGen.list_looks	3		PackedStringArray	
+WorldGen.get_look	3		GString	
+WorldGen.get_appearance	11	intmut	VarDictionary	appearance
+WorldGen.list_appearance_tunables	17		VarArray	
+WorldGen.list_ramp_presets	3		PackedStringArray	
+WorldGen.get_color_ramp	11		VarArray	appearance
+WorldGen.list_ramp_modes	3		PackedStringArray	
+WorldGen.get_ramp_mode	3		GString	appearance
+WorldGen.get_layer_stack	14	intmut	VarArray	appearance
+WorldGen.list_blend_modes	3		PackedStringArray	
+WorldGen.list_color_spaces	3		PackedStringArray	
+WorldGen.get_color_space	3		GString	
+WorldGen.list_adjust_layers	3		PackedStringArray	
+WorldGen.get_npr	21	intmut	VarDictionary	
+WorldGen.get_recommended_quality_tier	3		GString	
+WorldGen.get_width	3		i32	
+WorldGen.get_height	3		i32	
+WorldGen.get_plate_margin_cells	7		i64	appearance
+WorldGen.plate_frame_images	21		Array<Gd<Image>>	appearance
+WorldGen.build_color_texture	510	intmut	Option<Gd<ImageTexture>>	appearance colour_paint_layer delta_fans_for drawn_lakes_rain_gated drawn_water_bodies drawn_water_key forced_lake_mask lod_grid_key river_colour_fiel
+WorldGen.build_territory_texture	45		Option<Gd<ImageTexture>>	sphere_view
+WorldGen.civ_border_lines	3		VarArray	border_polys
+WorldGen.civ_province_lines	3		VarArray	province_polys
+WorldGen.civ_coast_lines	26	intmut	VarDictionary	border_polys province_polys
+WorldGen.get_settlements	61	intmut	Array<VarDictionary>	
+WorldGen.get_roads	3		Array<VarDictionary>	roads_array
+WorldGen.get_roads_live	3		Array<VarDictionary>	roads_array
+WorldGen.get_sea_routes	18		Array<VarDictionary>	
+WorldGen.warm_render_caches	5	worker	bool	warm_render_inputs
+WorldGen.drawn_water_digest	7		VarDictionary	drawn_water_classification
+WorldGen.valley_shade_stats	13		VarDictionary	
+WorldGen.river_network_key	3		GString	river_network_key_str
+WorldGen.get_provinces	14		Array<VarDictionary>	
+WorldGen.get_province_cell_counts	7		Array<VarDictionary>	
+WorldGen.get_continents	20		Array<VarDictionary>	
+WorldGen.get_trade_balances	11	export	Array<VarDictionary>	
+WorldGen.build_province_boundary_texture	3		Option<Gd<ImageTexture>>	province_boundary_texture_impl
+WorldGen.build_province_boundary_texture_inland	3		Option<Gd<ImageTexture>>	province_boundary_texture_impl
+WorldGen.get_sculpt_features	21		Array<VarDictionary>	
+WorldGen.get_sculpt_presets	15		Array<VarDictionary>	
+WorldGen.get_sculpt_globals_info	29	intmut	Array<VarDictionary>	
+WorldGen.get_sculpt_grid_snap_steps	3		PackedFloat64Array	
+WorldGen.sculpt_get_grid_snap	7	intmut	VarDictionary	
+WorldGen.get_sculpt_freehand_modes	3		PackedStringArray	
+WorldGen.sculpt_get_globals	3		VarDictionary	
+WorldGen.sculpt_get_feature	3		GString	
+WorldGen.sculpt_get_feature_params	3		VarDictionary	
+WorldGen.sculpt_get_freehand_mode	7		GString	
+WorldGen.sculpt_get_seed	3		i64	
+WorldGen.sculpt_stroke_point_count	3		i32	
+WorldGen.sculpt_stamp_count	3		i32	
+WorldGen.sculpt_committed	3		bool	
+WorldGen.sculpt_list_stamps	26	intmut	Array<VarDictionary>	
+WorldGen.sculpt_get_selected_stamp	3		i32	
+WorldGen.sculpt_get_selection	4		PackedInt64Array	
+WorldGen.sculpt_can_undo	3		bool	
+WorldGen.sculpt_can_redo	3		bool	
+WorldGen.build_sculpt_preview_texture	54		Option<Gd<ImageTexture>>	appearance colour_paint_layer forced_lake_mask
+WorldGen.icon_custom_slots	17		Array<VarDictionary>	
+WorldGen.icon_armed	11		VarDictionary	
+WorldGen.icon_get_selected	3		i64	
+WorldGen.icon_get_selection	4		PackedInt64Array	
+WorldGen.icon_list	16	intmut	Array<VarDictionary>	
+WorldGen.get_factions	65	intmut	Array<VarDictionary>	
+WorldGen.get_paint_layers	3		PackedStringArray	
+WorldGen.rock_paint_status	27	intmut	VarDictionary	rock_paint_gate rock_painted_cells
+WorldGen.geology_available	3		bool	
+WorldGen.get_rock_classes	19		Array<VarDictionary>	
+WorldGen.build_paint_preview_texture	11		Option<Gd<ImageTexture>>	appearance
+WorldGen.build_paint_preview_patch	19		VarDictionary	appearance
+WorldGen.paint_painted_counts	12	intmut	VarDictionary	
+WorldGen.paint_draft_count	3		i64	
+WorldGen.paint_can_undo	3		bool	
+WorldGen.route_join_ways	3		bool	
+WorldGen.route_count	3		i64	
+WorldGen.journey_list	26	intmut	Array<VarDictionary>	
+WorldGen.measure_result	55	intmut	VarDictionary	sample_refs
+WorldGen.region_get	22		VarDictionary	
+WorldGen.atlas_world_key	3		GString	world_key
+WorldGen.atlas_tile_size	3		i64	
+WorldGen.atlas_status	25	intmut	VarDictionary	world_key
+WorldGen.process_resident_bytes	3		i64	
+WorldGen.is_finalized	3		bool	
+WorldGen.label_get_selected	3		i64	
+WorldGen.label_get_selection	4		PackedInt64Array	
+WorldGen.label_list	16	intmut	Array<VarDictionary>	
+WorldGen.lod_max_level	3		i32	lod_map_max_level
+WorldGen.lod_save_pyramid_estimate_bytes	9		i64	
+WorldGen.view3d_world	16	worker	VarDictionary	lod_cache_key lod_map_max_level lod_tier_max_level
+WorldGen.view3d_stats	4	worker	VarDictionary	
+WorldGen.lod_prepare	8	worker	i32	lod_cache_key lod_snapshot_inputs
+WorldGen.lod_worker_stats	18	worker	VarDictionary	
+WorldGen.lod_budget	12	worker	VarDictionary	lod_tier_max_level
+WorldGen.lod_release_worker	3	worker	()	
+WorldGen.info_tile_views	16	intmut	VarDictionary	
+WorldGen.info_worker_stats	10	worker	VarDictionary	
+WorldGen.jp_options	20	intmut	VarDictionary	
+WorldGen.jp_default_plan	15	intmut	VarDictionary	
+WorldGen.jp_vessel_matrix	65	intmut	VarDictionary	
+WorldGen.tl_counts	15		VarDictionary	
+WorldGen.debug_layers	31		Array<VarDictionary>	appearance sample_refs
+WorldGen.ecology_summary	57	intmut	VarDictionary	sample_refs
+WorldGen.world_summary	30	intmut	VarDictionary	sample_refs
+WorldGen.civ_territory_influence	122	intmut	VarDictionary	sample_refs
+WorldGen.world_crs	27	export	VarDictionary	
+WorldGen.get_civ_territory_year	6		VarDictionary	
+WorldGen.get_civ_year	3		i64	
+WorldGen.get_civ_timeline_years	3		PackedInt64Array	
+WorldGen.as_pack_report	26	intmut	VarDictionary	
+WorldGen.as_pack_archive_cap	3		i64	
+WorldGen.as_pin_catalog	16	intmut,export	Array<VarDictionary>	
+WorldGen.as_store_size	3		i64	
+WorldGen.as_pack_info	9		VarDictionary	
+WorldGen.as_validate	3		PackedStringArray	
+WorldGen.as_collections	12		Array<VarDictionary>	
+WorldGen.civ_trait_vocabulary	6		Array<VarDictionary>	
+WorldGen.civ_specialisation_vocabulary	3		Array<VarDictionary>	
+WorldGen.civ_religion_vocabulary	15	intmut	Array<VarDictionary>	
+WorldGen.civ_government_vocabulary	23	intmut	Array<VarDictionary>	
+WorldGen.civ_religious_policy_vocabulary	3		Array<VarDictionary>	
+WorldGen.civ_ag_tech_vocabulary	13		Array<VarDictionary>	
+WorldGen.civ_culture_vocabulary	3		PackedStringArray	
+WorldGen.get_cultures	48		Array<VarDictionary>	
+WorldGen.civ_faction_count	3		i64	
+WorldGen.territory_opacity	3		f64	
+WorldGen.territory_opacity_default	3		f64	
+WorldGen.civ_has_faction_colors	3		bool	
+WorldGen.civ_faction_terrain_fits	74	intmut	Array<VarDictionary>	
+WorldGen.civ_faction_economy	49	intmut,export	Array<VarDictionary>	
+WorldGen.civ_agrarian_regional_total	21		VarDictionary	
+WorldGen.get_biome_k_enabled	3		bool	
+WorldGen.can_undo	3		bool	next_undo_step
+WorldGen.undo_label	9		GString	next_undo_step
+WorldGen.redo_available	3		bool	redo_offers
+WorldGen.redo_label	6		GString	redo_offers
+WorldGen.redo_labels	12		PackedStringArray	redo_offers_listed
+WorldGen.undo_ledger	41		Array<VarDictionary>	held_live_seqs
+WorldGen.undo_stats	37	intmut	VarDictionary	anno_matches undo_label way_fp
+WorldGen.landmark_kinds	22		Array<VarDictionary>	
+WorldGen.landmark_settings	3		VarDictionary	
+WorldGen.landmark_last_run	25		VarDictionary	
+WorldGen.landmarks	19	intmut	Array<VarDictionary>	
+WorldGen.landmark_names	29	intmut	Array<VarDictionary>	landmark_name_list landmark_style_names
+WorldGen.landmark_funnels	6		Array<VarDictionary>	
+WorldGen.landmark_headroom	15		VarDictionary	
+WorldGen.landmark_refine_status	21		VarDictionary	with_refine_inputs
+LlmBridge.llm_presets	33	llm,intmut	Array<VarDictionary>	
+LlmModels.cancel	3	intmut	()	lock
+LlmModels.max_body_bytes	3	llm	i64	
+LlmStream.pending_needs	18	intmut	VarDictionary	lock
+LlmStream.knowledge_limits	10	llm	VarDictionary	
+LlmStream.on_end	8	intmut	Array<VarDictionary>	lock
+LlmStream.cancel	8	intmut	()	lock
+LlmStream.is_cancelled	3	intmut	bool	lock
+LlmStream.is_finished	3	intmut	bool	lock
+LlmStream.reset	7	intmut	()	lock
+LlmStream.token_counts	15	intmut	VarDictionary	
+LlmStream.reset_token_counts	3		()	
+LlmStream.place_limits	10	llm	VarDictionary	
+WorldGen.ns_sections	9		Array<VarDictionary>	
+WorldGen.ns_world_state	23	intmut	VarDictionary	
+WorldGen.ns_can_undo_rename	3		bool	
+WorldGen.civ_regional_population	65	intmut	VarDictionary	
+WorldGen.region_new_world_error	3		GString	
+WorldGen.poi_kinds	11	intmut	Array<VarDictionary>	
+WorldGen.poi_kind_names	3		PackedStringArray	
+WorldGen.poi_list	11	intmut	Array<VarDictionary>	
+WorldGen.poi_custom_pins	13	intmut,export	Array<VarDictionary>	
+GenerationProgress.snapshot	13	worker	VarDictionary	
+WorldGen.project_document_slots	6		PackedStringArray	
+WorldGen.project_engine_owned_slots	6		PackedStringArray	
+WorldGen.project_format_version	3		i64	
+WorldGen.paint_document_json	34		GString	
+WorldGen.sculpt_document_json	22		GString	
+WorldGen.travel_library_document_json	54		GString	
+WorldGen.river_run_count	3		i64	river_geometry
+WorldGen.river_field_stats	4		VarDictionary	
+WorldGen.river_color_texture	3		Option<Gd<godot::classes::ImageTexture>>	
+WorldGen.river_water_mask	3		Option<Gd<godot::classes::ImageTexture>>	
+WorldGen.shore_field_texture	3		Option<Gd<godot::classes::ImageTexture>>	
+WorldGen.river_field_texture	3		Option<Gd<godot::classes::ImageTexture>>	
+WorldGen.river_detail_texture	3		Option<Gd<godot::classes::ImageTexture>>	
+WorldGen.rivers_painted	3		bool	
+WorldGen.river_paint_params	20		VarDictionary	appearance
+WorldGen.river_delta_stats	52	intmut	VarDictionary	drawn_water_classification
+WorldGen.rock_lod_detail	3		bool	
+WorldGen.rock_lod_detail_stats	40	intmut	VarDictionary	rock_detail_for_tiles
+WorldGen.rock_lod_detail_active	3		bool	rock_detail_for_tiles
+WorldGen.sea_level_live_note	3		GString	
+WorldGen.sea_water_counts	17	intmut	VarDictionary	drawn_water_classification
+WorldGen.get_civ_day_of_year	3		i64	
+WorldGen.get_civ_date	12		VarDictionary	get_civ_day_of_year
+WorldGen.journey_timeline_cache_stats	4		VarDictionary	
+WorldGen.journey_resnap_report	13	intmut	Array<VarDictionary>	
+WorldGen.towns_check_all	33	intmut	VarDictionary	town_drift town_frozen_indices town_name
+WorldGen.town_layouts_rev	3		i64	
+WorldGen.town_frozen_count	3		i64	
+Trace.stop	3		()	
+Trace.is_on	3		bool	
+Trace.flush	3		()	
+WorldGen.undo_commit_seq	3		i64	
+WorldGen.redo_offer_ids	5		PackedInt64Array	redo_offers_listed
+WorldGen.edit_state_digest	42	intmut	VarDictionary	
+WorldGen.urban_layout_boxes	81	intmut	VarDictionary	drawn_river_runs ore_potentials own_rules place_overrides setback_fields town_map_water town_origin
+WorldGen.get_default_urban_rules	3		VarDictionary	
+WorldGen.get_active_urban_rules	3		VarDictionary	
+WorldGen.urban_town_plan_options	16		VarDictionary	
+WorldGen.vault_info	14	io,intmut	VarDictionary	
+WorldGen.vault_entity_kinds	16		PackedStringArray	
+WorldGen.vault_write_prefs	8	io	VarDictionary	
+WorldGen.vault_prefs_json	3	io	GString	
+WorldGen.vault_templates	8		Array<VarDictionary>	
+WorldGen.vault_template_source	12	io,intmut	VarDictionary	
+WorldGen.vault_all_links	19	io	Array<VarDictionary>	
+WorldGen.vault_backlink_stats	13	io	VarDictionary	
+WorldGen.vault_backlink_index_json	3	io	GString	
+WorldGen.vault_state_json	3	io	GString	
