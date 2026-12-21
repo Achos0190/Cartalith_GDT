@@ -1,0 +1,17 @@
+== mutant dens: lines moved against the clean run (wd_1)
+< WDIG|fresh|civ.dens|f93e131a5c94e6d7
+> WDIG|fresh|civ.dens|5a740dfaa652bd4a
+< WDIG|open|civ.dens|f93e131a5c94e6d7
+> WDIG|open|civ.dens|5a740dfaa652bd4a
+< WDIG|keep|civ.dens|f93e131a5c94e6d7
+> WDIG|keep|civ.dens|5a740dfaa652bd4a
+< WDIG|ops.erode|civ.dens|f93e131a5c94e6d7
+> WDIG|ops.erode|civ.dens|5a740dfaa652bd4a
+< WDIG|ops.sculpt|civ.dens|f93e131a5c94e6d7
+> WDIG|ops.sculpt|civ.dens|5a740dfaa652bd4a
+< WDIG|ops.sea|civ.dens|f93e131a5c94e6d7
+> WDIG|ops.sea|civ.dens|5a740dfaa652bd4a
+< WDIG|ops.recompute|civ.dens|f93e131a5c94e6d7
+> WDIG|ops.recompute|civ.dens|5a740dfaa652bd4a
+== mutant roster: lines moved against the clean run (wd_1)
+(none: SURVIVED)

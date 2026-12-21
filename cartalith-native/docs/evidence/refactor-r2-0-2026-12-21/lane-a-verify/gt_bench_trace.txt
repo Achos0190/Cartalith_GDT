@@ -1,0 +1,5 @@
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+feature off STAGE_TRACE lines: 0
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+feature on STAGE_TRACE lines: 44
+trace equal to lane-a/stage_trace_bench.txt

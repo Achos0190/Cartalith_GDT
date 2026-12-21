@@ -1,0 +1,5 @@
+clean run 1/2 sha256 (WDIG lines, LF):
+db6c5cb198a0128a5569ebb4862289aa074cc99078bfbc9fad400c8ac3c9b5f2 *wd_1.txt
+db6c5cb198a0128a5569ebb4862289aa074cc99078bfbc9fad400c8ac3c9b5f2 *wd_2.txt
+FLIP flipped=55 of 58 not flipped (empty on this world): ["ws.channels.slope", "civ.timeline", "civ.belief"]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1633 filtered out; finished in 1.31s

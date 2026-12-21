@@ -16,6 +16,12 @@ cartalith-rng = { path = "../cartalith-rng" }
 cartalith-spatial = { path = "../cartalith-spatial" }
 rayon = "1"
 
+[features]
+# REFACTOR_PLAN.md G0-c (owner approval of the plan, Ruling LC item 12): `stage_trace!` prints one line per generation
+# stage with a digest of what it wrote (gate GT-trace). Off by default and must stay off by default in every manifest
+# (G0-j checks it); off, the macro expands to nothing, so the build is the build without it.
+stage-trace = []
+
 [dev-dependencies]
 # Golden fixtures captured from the reference under Node are held as JSON
 # rather than as source literals -- they are whole 48x32 grids, the same

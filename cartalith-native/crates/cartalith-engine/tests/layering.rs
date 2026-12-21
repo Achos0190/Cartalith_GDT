@@ -766,13 +766,15 @@ const KNOWN_PATH_INCLUDES: &[(&str, &str)] = &[
     ("cartalith-gpu/tests/multi_gpu.rs", "cartalith-gpu/src/timing_harness.rs"),
 ];
 
-/// The gate-harness test files of `REFACTOR_PLAN.md` R2-0 (G0-a, G0-b, G0-d), which land in another lane after this
-/// one and may `#[path]`-include `cartalith-godot`'s own `src/` files (the switch dump includes `params.rs`).
+/// The gate-harness test files of `REFACTOR_PLAN.md` R2-0 (G0-a, G0-d), which land in another lane after this
+/// one and may `#[path]`-include `cartalith-godot`'s own `src/` files (the switch dump includes `params.rs`). G0-b's
+/// GT-world harness is not here: `cartalith-godot` is cdylib-only, so it landed as the `#[cfg(test)]` module
+/// `src/world_digest.rs` and includes nothing (its lines are pinned in [`GODOT_FREE_CEILING`] instead).
 /// Their includes are allowed, reported, and counted separately; T1 and the T5 steps rewrite them with the others,
 /// and this list is deleted with them. **Why an allowance and not a pin:** this test cannot know which source
 /// files three yet-unwritten tests will include, and a red test at the merge of those lanes would be a defect of
 /// the order the lanes land in, not of the tree.
-const GATE_HARNESS_TESTS: &[&str] = &["cartalith-godot/tests/switch_dump.rs", "cartalith-godot/tests/world_digest.rs", "cartalith-godot/tests/resave_gate.rs"];
+const GATE_HARNESS_TESTS: &[&str] = &["cartalith-godot/tests/switch_dump.rs", "cartalith-godot/tests/resave_gate.rs"];
 
 /// `path` with `.` and `..` resolved lexically (the files exist, but a canonical path would add `\\?\` on Windows).
 fn normalise(path: &Path) -> PathBuf {
@@ -1003,7 +1005,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("context_pick_bridge.rs", 1811),
     ("device_stage_bench.rs", 351),
     ("ef9_bridge.rs", 236),
-    ("erode_bridge.rs", 410),
+    // 410 + 13: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `erode_with_recompute_for_tests`.
+    ("erode_bridge.rs", 423),
     ("export_digest.rs", 332),
     ("export_options.rs", 457),
     ("export_raster.rs", 2571),
@@ -1039,7 +1042,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("landmark_bridge.rs", 374),
     ("landmark_bridge/rejects.rs", 77),
     ("legacy_import.rs", 311),
-    ("lib.rs", 8706),
+    // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
+    ("lib.rs", 8710),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1062,7 +1066,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("print_gamut_tests.rs", 221),
     ("print_sheet.rs", 583),
     ("progress_bridge.rs", 8),
-    ("project_bridge.rs", 9976),
+    // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
+    ("project_bridge.rs", 10066),
     ("region_edit_bridge.rs", 39),
     ("render.rs", 16764),
     ("river_delta.rs", 2101),
@@ -1101,6 +1106,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("way_drag_window_census.rs", 157),
     ("way_join_census.rs", 531),
     ("world_art.rs", 315),
+    // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
+    ("world_digest.rs", 758),
     ("world_summary.rs", 129),
     ("zero_factions_tests.rs", 369),
 ];

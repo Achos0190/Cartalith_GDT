@@ -1,0 +1,36 @@
+== mutant: `fresh.timeline = old.timeline;` commented out of civ_merge's Downstream arm; rc 0; 420 lines; restored 090abadab998
+WDIG|keep|civ.timeline|9c3ddcd3288c214b
+WDIG|ops.erode|civ.timeline|9c3ddcd3288c214b
+WDIG|ops.recompute|civ.timeline|9c3ddcd3288c214b
+WDIG|ops.sculpt|civ.timeline|9c3ddcd3288c214b
+WDIG|ops.sea|civ.timeline|9c3ddcd3288c214b
+== mutant: `fresh.year = old.year;` commented out of civ_merge's Downstream arm; rc 0; 420 lines; restored 090abadab998
+WDIG|keep|civ.year|a8c7f832281a39c5
+WDIG|ops.erode|civ.year|a8c7f832281a39c5
+WDIG|ops.recompute|civ.year|a8c7f832281a39c5
+WDIG|ops.sculpt|civ.year|a8c7f832281a39c5
+WDIG|ops.sea|civ.year|a8c7f832281a39c5
+== mutant: `fresh.faction_roster = old.faction_roster;` commented out of civ_merge's Downstream arm; rc 0; 420 lines; restored 090abadab998
+WDIG|keep|civ.faction_roster|4d21eeb82c504c2a
+WDIG|ops.erode|civ.faction_roster|4d21eeb82c504c2a
+WDIG|ops.recompute|civ.faction_roster|4d21eeb82c504c2a
+WDIG|ops.sculpt|civ.faction_roster|4d21eeb82c504c2a
+WDIG|ops.sea|civ.faction_roster|4d21eeb82c504c2a
+== mutant: `fresh.religions = old.religions;` commented out of civ_merge's Downstream arm; rc 0; 420 lines; restored 090abadab998
+WDIG|keep|civ.religions|5dabf7448f80609d
+WDIG|ops.erode|civ.religions|5dabf7448f80609d
+WDIG|ops.recompute|civ.religions|5dabf7448f80609d
+WDIG|ops.sculpt|civ.religions|5dabf7448f80609d
+WDIG|ops.sea|civ.religions|5dabf7448f80609d
+== mutant: `fresh.place_extras = old.place_extras;` commented out of civ_merge's Downstream arm; rc 0; 420 lines; restored 090abadab998
+WDIG|keep|civ.place_extras|11546b2c75613948
+WDIG|ops.erode|civ.place_extras|11546b2c75613948
+WDIG|ops.recompute|civ.place_extras|11546b2c75613948
+WDIG|ops.sculpt|civ.place_extras|11546b2c75613948
+WDIG|ops.sea|civ.place_extras|11546b2c75613948
+== mutant: `fresh.names_tracked = old.names_tracked;` commented out of civ_merge's Downstream arm; rc 0; 420 lines; restored 090abadab998
+WDIG|keep|civ.names_tracked|af63bc4c8601b62c
+WDIG|ops.erode|civ.names_tracked|af63bc4c8601b62c
+WDIG|ops.recompute|civ.names_tracked|af63bc4c8601b62c
+WDIG|ops.sculpt|civ.names_tracked|af63bc4c8601b62c
+WDIG|ops.sea|civ.names_tracked|af63bc4c8601b62c

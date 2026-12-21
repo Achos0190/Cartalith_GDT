@@ -1,0 +1,3 @@
+rc 0; 44 trace lines (reference 44); restored 33eefc53e908
+S20 erosion passes: regolith=0c519535912f2545 -> e4728f3940bfa544
+S25 world state: regolith=0c519535912f2545 -> e4728f3940bfa544
