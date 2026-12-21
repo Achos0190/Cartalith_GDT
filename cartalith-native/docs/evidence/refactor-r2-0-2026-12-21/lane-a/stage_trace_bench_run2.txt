@@ -1,0 +1,45 @@
+STAGE_TRACE|generate_terrain_inner|S1 init|tect_plates=14|tect_vel=3ff0000000000000|volc_count=20
+STAGE_TRACE|generate_terrain_inner|S2 continentality|continental_field=none
+STAGE_TRACE|generate_terrain_inner|S3 routing|gpu_set=0|rough_seed=12345|tilt=65b0b132b7ae0356
+STAGE_TRACE|tectonic_substrate|S4a warp|warp_x=985305b031358cb1|warp_y=17ba83c9b2c40549
+STAGE_TRACE|tectonic_substrate|S4b plates|plates=d2615279d08f8265|window_frame=a2da50b5cf7b9717
+STAGE_TRACE|tectonic_substrate|S4c plate_id|plate_id=386e31c68e11d525
+STAGE_TRACE|tectonic_substrate|S4d window crust|window_crust=none|coast_relief=none
+STAGE_TRACE|tectonic_substrate|S4e stress|stress_field=5a82302c7967d87c|boundary_mask=68625f740b92dba5|boundary_type=58cdbf8e6ea178b8|shear_field=78f1b4d6a7d1b13c
+STAGE_TRACE|tectonic_substrate|S4f flexure|flexure_field=9d329fc7fdc51cb3
+STAGE_TRACE|tectonic_substrate|S4g base field|base_raw=89fd256eb7dfa438|base_field=d65d8a7731129e27
+STAGE_TRACE|tectonic_substrate|S4h age|age_field=3691baa849f0d04f
+STAGE_TRACE|tectonic_substrate|S4i heterogeneity|heterogeneity_field=6e538b6f0a925287
+STAGE_TRACE|tectonic_substrate|S4j orogeny|oro=none|stamp_before=none|zone=none|fold=none|causal_envelope=0|arc_stamps=0
+STAGE_TRACE|tectonic_substrate|S4k height|field=8e2db488d66e23b9|causal_belt=0
+STAGE_TRACE|generate_terrain_inner|S4 substrate|field=8e2db488d66e23b9|plate_id=386e31c68e11d525|base_raw=89fd256eb7dfa438|age_field=3691baa849f0d04f|oro=none|window=0
+STAGE_TRACE|generate_terrain_inner|S5 arc islands|arc_islands=none|causal_sea=none
+STAGE_TRACE|generate_terrain_inner|S6 orogen relief|ran=1|field=b31a9fd75efccec9|orogen_belt=6fc92e13b3ad060a|belt_weight=48f0a8c19637a382|cb7_cut_m=none
+STAGE_TRACE|generate_terrain_inner|S7 resistance|resistance_field=9e03bb3ee056ca5c
+STAGE_TRACE|generate_terrain_inner|S8 volcanism|field=5f6c976596e91306|volcanic_field=45e6fd0beb3ec593|edifices=93bfadc82b8aa5a5
+STAGE_TRACE|generate_terrain_inner|S9 craters|field=9d75277555bf2630|impact_field=de434d9eadee2075|crater_count=76
+STAGE_TRACE|generate_terrain_inner|S10 ceiling|field=c089ce27e5091974|world_top=3f9645a2|early_sea=3fdae147ae147ae1
+STAGE_TRACE|generate_terrain_inner|S11 sea level|sea_level=3fdae147ae147ae1
+STAGE_TRACE|generate_terrain_inner|S12 land remap|ran=1|field=6ec51a7187bb5322|land_at_remap=8ef0590113efc317
+STAGE_TRACE|generate_terrain_inner|S13 old volcano kinds|field=cc6475be9fbf351a|volcanic_field=45e6fd0beb3ec593|super_site=a2da50b5cf7b9717|edifices=93bfadc82b8aa5a5
+STAGE_TRACE|generate_terrain_inner|S14 geology|rock_top=b0f1243ab5f1c446|rock_sub=a61084b42cd334c1|contact=0c97cdd58139af7b|regolith=0c519535912f2545|volcanic_setting=b1aecdb394142ffd|volcanoes=93bfadc82b8aa5a5
+STAGE_TRACE|generate_terrain_inner|S15 construction|ran=0|constructed=0|field=cc6475be9fbf351a
+STAGE_TRACE|generate_terrain_inner|S16 priming drainage|flow_area=9688246a6ff5dfc5
+STAGE_TRACE|generate_terrain_inner|S17 priming climate|temperature=5962cbe024af7a05|rainfall=34f410638bdbc551
+STAGE_TRACE|generate_terrain_inner|S18 pre-carve discharge|carve=1|flow_discharge=a8c7f832281a39c5
+STAGE_TRACE|generate_terrain_inner|S19a light stream power|field=db63c9392bd54c98
+STAGE_TRACE|generate_terrain_inner|S19b threshold hillslope|field=db63c9392bd54c98
+STAGE_TRACE|generate_terrain_inner|S19c karst|field=58d417a4eb86d67e
+STAGE_TRACE|generate_terrain_inner|S19d dynamic lithology|resistance_field=9e03bb3ee056ca5c
+STAGE_TRACE|generate_terrain_inner|S19e rock glacial|field=58d417a4eb86d67e|resistance_field=9e03bb3ee056ca5c
+STAGE_TRACE|generate_terrain_inner|S19f coastal|field=58d417a4eb86d67e
+STAGE_TRACE|generate_terrain_inner|S19g channels and carve|field=2926d68e4a7f10b5|recv=e06d598e8d8a7fb6|chan=b4f12d9a03915b34|intensity=085d1d49567cd672|order=031a5f252bff665e|river_mask=d4597acfa5c6bedf|river_floor=3e249c75f841b397
+STAGE_TRACE|generate_terrain_inner|S19h refresh|flow_discharge=1141b41d664b45fb|temperature=78415934af99907c|rainfall=6fce7dc4c7f44f72
+STAGE_TRACE|generate_terrain_inner|S19 carve block|ran=1|field=2926d68e4a7f10b5
+STAGE_TRACE|generate_terrain_inner|S20 erosion passes|ran=1|field=a43e028b7f129dd6|resistance_field=9e03bb3ee056ca5c|temperature=7b9e7ae98c9a2148|rainfall=ed7ad81f42c3de72|flow_discharge=0473cac5c8adaa73
+STAGE_TRACE|generate_terrain_inner|S21 edifice pit fill|ran=1|field=0d498997028c60f9
+STAGE_TRACE|generate_terrain_inner|S22 late belt breach|field=023070f967e620dc
+STAGE_TRACE|generate_terrain_inner|S23 late volcano rows|field=be3a29dc94665ad6|volcanoes=95370b8968031654
+STAGE_TRACE|generate_terrain_inner|S24 coast hold|field=25c88011b0e49ea7
+STAGE_TRACE|generate_terrain_inner|S25 world state|sea_level=3fdae147ae147ae1|field=25c88011b0e49ea7|gpu_stages_used=9c3ddcd3288c214b|integrate=1|rough_seed=12345
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
