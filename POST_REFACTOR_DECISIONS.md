@@ -1,0 +1,41 @@
+# Decisions owed after the refactor (owner, 2026-12-21)
+
+Owner, 2026-12-21, asked about the lake loss: *"Write the decisions into a file for after the refractor"*. This file holds
+the owner decisions parked until the codebase refactor (`CODEBASE_REFACTOR_PROPOSAL.md`) lands. It is a list of open
+questions, not status: what is built is in `cartalith-native/docs/STATUS.md`, what is left is routed by
+`OUTSTANDING_WORK.md`. Ask the owner each question after the refactor, with the evidence named; each "assumed" line is
+the default used meanwhile, not a ruling. Move a question to `LARGE_ITEM_RULINGS.md` once it is answered, and delete it here.
+
+## 1. Lake loss under the causal belts
+
+With CB-9's causal belts on, net lake area is about 19 % lower. The lakes mostly move rather than vanish: CB-8's
+dissection (`belt::dissect::dissect`) and the late breach (`breach_belt_pits`) drain or relocate belt hollows (lake
+trace `238ec842`; Ruling LA (an), (ao), (aq)).
+
+- **Options:** (a) accept the loss; (b) exempt deep belt hollows from CB-8 and the late breach, together with the
+  high-basin lane of Ruling LA (aq) (one Opus xhigh lane with BR-6; proposed threshold 100 km² and 50 m, a labelled
+  judgement to be checked against a source).
+- **Recommended:** (b).
+
+## 2. Generation-time cost of the causal belts (CB-T)
+
+CB-9 generation takes 1.53 to 3.22 times as long as with the belts off, against the 1.5x bar. About 82 % of the extra
+time is CB-8's per-step Priority-Flood routing (`Router::route`, 120 steps; `d9643be7`, the CB-9 verifier's profile).
+
+- **Options:** (a) route every few steps instead of every step; (b) a linear-time flood (Barnes 2014); (c) accept and
+  raise the bar for belts.
+- **Assumed (owner did not answer, 2026-12-21):** speed it up after the refactor with (a) or (b), then re-measure; no
+  change before it.
+
+## 3. The 8K export-size estimate
+
+The export dialog's estimate over-states 8K exports by 28 to 53 % (predates CB-9; `d9643be7`).
+
+- **Assumed (owner did not answer, 2026-12-21):** refit it after the refactor (small, Sonnet).
+
+## 4. A Rust GUI instead of the Godot interface
+
+The owner asked whether a Rust-based GUI would change a lot, since little of Godot is used. Advice given: study it,
+but not inside the refactor; the refactor's thin-Godot-layer rule keeps the option open.
+
+- **Assumed (owner did not answer, 2026-12-21):** a study after the refactor, not a build.
