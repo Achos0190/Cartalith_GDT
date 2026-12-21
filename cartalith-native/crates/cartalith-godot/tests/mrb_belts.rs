@@ -14,7 +14,7 @@
 //! - `f1`: `k1` with `tect.belt_folds` on (BR-3 and LB-3: the fold field over the belts; every other arm holds it
 //!   off);
 //! - `c0`: `f1` with `tect.belt_causal` on (the causal belt pipeline as far as it is built, owner Rulings KK and KM:
-//!   CB-0's relief stage reading the belt zones; every other arm holds it off, as `params::defaults` does until CB-9);
+//!   CB-0's relief stage reading the belt zones; every other arm holds it off; `params::defaults` has had it on since CB-9, with the sheets and rock);
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
 //!   the orogen relief stage off, `+ns` runs no stream-power erosion, `+nh` no hypsometry remap (`b1+nr+ns`); and
 //!   CB-3b's: `+nil` turns Ruling IL's keep share off, `+ma` keeps the map's own unit anchor under the causal switch
@@ -118,10 +118,14 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     // BR-3 and LB-3's fold field (`tect.belt_folds`, on in `params::defaults`): only `f1` and `c0` draw it, so every
     // other arm stays the world it was measured as.
     p.tect.belt_folds = matches!(arm.split('+').next(), Some("f1" | "c0"));
-    // The causal belt pipeline (`tect.belt_causal`, off in `params::defaults` until CB-9): only `c0` runs it, as far as
+    // The causal belt pipeline (`tect.belt_causal`, on in `params::defaults` since CB-9): only `c0` runs it, as far as
     // it is built (CB-0's relief by zone, CB-2's envelope in metres, CB-3's levelling before it and the planet unit anchor,
     // CB-3b's ground read at the stamped field's scale).
     p.tect.belt_causal = arm.split('+').next() == Some("c0");
+    // CB-9 pin (2026-12-21): `params::defaults` now has the thrust sheets and the rock types on, so without this line
+    // `c0` would silently carry both and `+sh`/`+rk` would set what is already set. Off here, so `c0` stays CB-8's
+    // rock-free arm and `c0+sh+rk` is what ships (the CB-9 world).
+    (p.tect.belt_sheets, p.tect.belt_rock) = (false, false);
     // CB-3b's ablation (`causal-belts-cb3b-2026-12-15/README.md` section 2): `+nil` turns Ruling IL's keep share off
     // (`hypsometry_il`, and with it Ruling KI's bound, which bounds that share's lift); `+ma` keeps the map's own unit
     // anchor under the causal switch (the peak resolved as with `tect.belt_causal` off), so the planet anchor's share of
@@ -139,10 +143,10 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
             // it is BR-3's fold field off. Was an uncommitted line in rounds 1-4 of the Python prototype.
             "nf" => p.tect.belt_folds = false,
             // CB-6's step 5b (study section 11.10, "Thrust sheets on wide bare flanks"; Ruling LA (e)): the thrust sheets
-            // on wide bare flanks (`tect.belt_sheets`, off in both defaults). The engine reads it only under `c0`'s
+            // on wide bare flanks (`tect.belt_sheets`, off in `WorldParams::defaults`, held off here per arm). The engine reads it only under `c0`'s
             // causal switch with the folds on.
             "sh" => p.tect.belt_sheets = true,
-            // CB-7 (study section 11.11): the rock types (`tect.belt_rock`, off in both defaults); read only under `c0`
+            // CB-7 (study section 11.11): the rock types (`tect.belt_rock`, off in `WorldParams::defaults`, held off here per arm); read only under `c0`
             // with the folds on.
             "rk" => p.tect.belt_rock = true,
             other => panic!("unknown arm suffix {other:?}"),

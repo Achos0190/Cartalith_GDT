@@ -34,7 +34,10 @@ const SEEDS: [i32; 5] = [12345, 31337, 4242, 810621, 71077345];
 /// peak resolved. `b1` holds `tect.planet_window` off (the world before BR-1), `w1` on; both hold `tect.belt_zones`
 /// off (the worlds they were measured as), and `k1` is `w1` with it on (BR-2, Rulings KC D2 and KE); `f1` is `k1` with
 /// `tect.belt_folds` on (BR-3 and LB-3), which every other arm holds off; `c0` is `f1` with `tect.belt_causal` on (the
-/// causal belt pipeline, Rulings KK and KM), which every other arm holds off, as `params::defaults` does until CB-9.
+/// causal belt pipeline, Rulings KK and KM; CB-8's rock-free arm), which every other arm holds off; `c9` is `c0` with
+/// the thrust sheets and rock types on (`tect.belt_sheets`, `tect.belt_rock`): the world CB-9 ships. Since CB-9
+/// (2026-12-21) `params::defaults` has all three on, so every arm sets all three, and `b1`/`w1`/`k1`/`f1` stay the
+/// belts-off worlds bit for bit (the 18 switch-off digests of `cb9-switch-2026-12-21/harness/`).
 fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str) -> WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
@@ -50,13 +53,15 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
         "b1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, false, false),
         "w1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, false),
         "k1" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
-        "f1" | "c0" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
+        "f1" | "c0" | "c9" => (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones) = (true, true, true),
         other => panic!("unknown arm {other:?}"),
     }
-    // BR-3 and LB-3's fold field: only `f1` (`k1` with `tect.belt_folds` on) and `c0` draw it.
-    p.tect.belt_folds = matches!(arm, "f1" | "c0");
-    // The causal belt pipeline: only `c0`.
-    p.tect.belt_causal = arm == "c0";
+    // BR-3 and LB-3's fold field: only `f1` (`k1` with `tect.belt_folds` on), `c0` and `c9` draw it.
+    p.tect.belt_folds = matches!(arm, "f1" | "c0" | "c9");
+    // The causal belt pipeline: only `c0` and `c9`; its sheets and rock only `c9` (CB-9's pin: all three set per arm,
+    // never left to `params::defaults`).
+    p.tect.belt_causal = matches!(arm, "c0" | "c9");
+    (p.tect.belt_sheets, p.tect.belt_rock) = (arm == "c9", arm == "c9");
     cartalith_engine::resolve_peak(&mut p);
     p
 }

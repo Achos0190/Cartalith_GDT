@@ -21,6 +21,10 @@ fn world(seed: i32, km: f64, earth: bool, kq: bool) -> WorldParams {
         apply_world_structure_derivation(&mut p);
     }
     p.hypsometry_kq = kq;
+    // CB-9 pin (2026-12-21): these tests are about the belts-off remap (Ruling LA (an): `hypsometry_kq` does not run
+    // under `belt_causal`), and `params::defaults` has the causal belts on since CB-9; held off so the literals below
+    // (measured 2026-12-15, belts off) keep their meaning.
+    (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (false, false, false);
     resolve_peak(&mut p);
     p
 }
