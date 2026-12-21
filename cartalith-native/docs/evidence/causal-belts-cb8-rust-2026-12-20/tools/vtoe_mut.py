@@ -15,6 +15,12 @@ M = [
     ("edge: an edge with no share carved", " || w[i] <= 0.0 ||", " ||"),
     ("edge: the creep's open rim dropped", " else if open(j) { h[i] }", ""),
     ("edge: a rim with no share opened", "&& w[j] > 0.0 && h[j] >= inp.sea;", "&& h[j] >= inp.sea;"),
+    ("moat: slope_away not called", "    slope_away(&mut h, &s, &free, inp);\n", "\n"),
+    ("moat: the let-down cap dropped", ".min(LET_DOWN_M_PER_KM / inp.m_per_unit * (FADE_KM - d[j]))", ""),
+    ("moat: the floor dropped", "h[j] = (s[j] - need).max(s[j].min(inp.floor));", "h[j] = s[j] - need;"),
+    ("moat: the counter-slope's clamp dropped", "(s[k] - s[j]).max(0.0)", "(s[k] - s[j])"),
+    ("moat: 4-neighbours only", "neighbours(j, gw, gh, inp.world)\n            .map(|(k, _)| k)", "neighbours(j, gw, gh, inp.world)\n            .filter(|&(_, diag)| !diag)\n            .map(|(k, _)| k)"),
+    ("moat: the cap in field units", "LET_DOWN_M_PER_KM / inp.m_per_unit *", "LET_DOWN_M_PER_KM *"),
     ("edge: a rim under the sea opened", "&& w[j] > 0.0 && h[j] >= inp.sea;", "&& w[j] > 0.0;"),
 ]
 import os

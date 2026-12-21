@@ -553,3 +553,8 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-21 (Opus check of CB-8's toe and the map's edge)
 
 - **Verified, land with notes** (STATUS "CB-8's toe and the map's edge", its verifier's note; the CB-8 evidence README, section 16): `81b2c2c3` read on `d6bcc1c4`. Section 15's numbers re-derived from the verifier's own harness builds and match; far field and sea 0 cells moved; no step at either 20 km line; the rim keeps its pre-CB-8 step and still drains; no two-row ledge; a wrap world's seam is carved as any column. Three verifier mutants survived and the tests now cover them (all red); `par_test.py` 7 608 / 0 / 232, 81 binaries. Listed for the owner: a counter-slope band past the toe (OUTSTANDING_WORK, Owner questions still owed).
+
+## 2026-12-21 (CB-8's moat at the mountain foot)
+
+- **Fixed, owner "Fix it, then build", 2026-12-21** (STATUS "CB-8's foreland keeps sloping away"; the CB-8 evidence README, section 17): `belt::dissect::slope_away` carries the belt's cut outward past the toe and lets it down to 0 at the 20 km line; 0-2 km rising away 53.6 to 8.8 % (800 km) and 32.1 to 8.9 % (3 200 km). The row, as it stood:
+  **CB-8's toe fall leaves a counter-slope at the mountain foot** (Opus check 2026-12-21 of `81b2c2c3`, the CB-8 evidence README section 16; owner's to weigh, with the lake decisions in `POST_REFACTOR_DECISIONS.md`): the toe side's cut falls faster than the foreland falls away, so 0-2 km past the toe 53.6 % of toe-side cells rise away from the belt on 800 km 71077345 (11.1 % before CB-8) and 32.1 % on 3 200 km 12345 (2.9 %); the toe band's lakes rise 2 293 to 3 004 cells on 3 200 km. Symbols: `belt::dissect::fade`, `fall`.

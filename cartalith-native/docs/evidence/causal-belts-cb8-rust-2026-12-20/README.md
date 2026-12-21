@@ -973,3 +973,80 @@ for the owner.**
   gone, with the light counter-slope band described above. The east edge looks no different from the interior.
 - **JS goldens:** `81b2c2c3` touches no golden and CB-8 runs only under `tect.belt_causal`. **`par_test.py`** on the final
   tree with the test additions: 7 608 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).
+
+## 17. The foreland keeps sloping away: the moat at the mountain foot fixed (owner "Fix it, then build", 2026-12-21)
+
+The finding of section 16: past the toe the cut fell outward faster than the foreland falls away from the range, so the
+ground 0-2 km out tilted back toward the mountains. Fixed as default behaviour, no switch (Ruling LA (ar)); CB-8 runs only
+under `tect.belt_causal`, so no JS golden moves.
+
+- **The change** (`belt::dissect::slope_away`, called in `erode` after D10's floor and before `edges`). After the run each
+  ground cell past the toe (`d` its distance from the belt's ground, `E` over 10 m, over 0 and under 20 km), innermost
+  first, is cut at least `cut_k - max(0, s_k - s)` for each inward 8-neighbour `k`: the inward neighbour's cut, less any
+  drop the ground already had from it. Where the foreland falls away as fast as the cut does, nothing changes; where it
+  does not, the carving is carried on outward. A cell ends no higher than the neighbour inside it unless it stood higher
+  before, and then it keeps exactly the rise it had. The carried part is capped at `LET_DOWN_M_PER_KM` (30 m/km) times the
+  distance left to 20 km, so it reaches 0 at the line with no step; never under `min(input, floor)`. `DissectInputs` takes
+  `m_per_unit` (the engine's `mpu`) for the cap's metres. `fall` now reads its distance from `km_to`.
+- **Measured** on the shipping `c0+sh+rk` arm, base `e871ba69` against the fix, the same harness and hooks as section 16
+  (`results/moat_2026-12-21.txt`; `tools/vslope.py`, `tools/vtoe.py`, `tools/vnstep.py`). Share of toe-side cells rising away
+  from the belt:
+
+  | band past the toe | 800 km pre-CB-8 | 800 km base | 800 km fix | 3 200 km pre-CB-8 | 3 200 km base | 3 200 km fix |
+  |---|---|---|---|---|---|---|
+  | 0-2 km | 11.1 % | 53.6 % | **8.8 %** | 2.9 % | 32.1 % | **8.9 %** |
+  | 2-5 km | 13.5 % | 27.7 % | **14.9 %** | 7.1 % | 21.7 % | **10.2 %** |
+  | 5-10 km | 31.0 % | 39.8 % | **34.0 %** | 21.7 % | 38.2 % | **23.9 %** |
+  | 10-20 km | 45.0 % | 52.8 % | **64.9 %** | 37.3 % | 50.8 % | **51.6 %** |
+
+  The 10-20 km band rises more on 800 km: that is the let-down, the carried cut returning to 0 by the 20 km line at up to
+  30 m/km (cells rising over 10 m/km there 13.5 % to 32.3 %). The moat is gone at the foot; the rise sits at the far edge
+  of the fall, away from the range.
+- **Toe step** (finished world, pairs with the `E` side moved): 800 km p50 -0.2 to -9.2 m, over 50 m 6.3 to 3.6 %; 3 200 km
+  -1.4 to -19.1 m, 18.2 to 8.4 %. The escarpment stays fixed and the share over 50 m falls on both. The median is now
+  negative: the toe side stands lower than the belt's foot, as before CB-8 (relief stage -4.5 m and -61.3 m).
+- **0 far-field and 0 sea cells moved** on both worlds. **The edge** is unchanged: the relief-stage rim p99 30.1 m and 63.7 m
+  (pre-CB-8 30.1 m and 63.7 m).
+- **The 20 km line:** the change in cut across it is p99 10.2 m (max 11.1) on 800 km and 37.5 m (max 37.5) on 3 200 km,
+  against 0.22 m and 2.72 m before. That is the cap's last step, which is at most 30 m/km times a cell (11.7 m and 46.9 m).
+  It is about the p90 of the ground's own neighbour steps 15-20 km past the toe (10.7 m and 46.4 m; p99 64.3 m and 169.8 m).
+- **Lakes** (finished world, cells): 800 km 1 334 to 1 596 (toe band 28 to 28; the belt side 1 143 to 1 405); 3 200 km 41 283
+  to 38 933 (toe band 3 004 to 2 502, against 2 293 with CB-8 skipped; the belt side 8 086 to 7 642; beyond 20 km 30 193 to
+  28 789, the late stages answering). The 800 km belt-side rise is the late stages' response, not a cell `slope_away` moves
+  (it touches no cell with `E` over 10 m). The lake decisions stay parked until after the refactor.
+- **Tried and dropped** (2026-12-21, same harness):
+  - Raising each toe cell to its outward neighbours left the moat's inner wall (the belt's carved foot) and brought the
+    toe's step back (over 50 m 32.5 % on 800 km).
+  - Lowering outward scaled by the toe's fall left 43-57 % rising on 800 km.
+  - Carrying the cut with no cap left a step of up to 1 450 m at the 20 km line on 3 200 km.
+  - A linear let-down left 50 % rising 0-2 km on 800 km.
+  - 4-neighbours alone left 25 % rising.
+  - Carrying only where the input fell inward-to-outward left blocky terraces where that test flipped (frames).
+  - 10 and 15 m/km cleared less of the moat (15 m/km: 22.1 % and 19.3 % at 0-2 km).
+- **Cost** (`harness/cost_moat.txt`; harness `generate`, three paired runs): 800 km median 13 329 ms before and 13 348 ms
+  after; 3 200 km 7 356 ms and 7 400 ms (+0.2 % and +0.6 %).
+- **`coast_detail` digests** (`harness/coast_digests_moat.txt` against `harness/coast_digests_toe_edge.txt`): **9 of 27
+  move**, every `c9` line (CB-8 on); the 18 `k1` and `f1` lines hold. Every land share holds to four places except
+  region800 4242 `c9`, 0.3012 to 0.3011.
+- **Tests** (`dissect/tests.rs`):
+  - `the_foreland_keeps_sloping_away` is new. It is a hand-worked strip with the let-down, the floor and a real
+    counter-slope, the same strip in units of 2 m, and a 3 x 3 whose only cut inward neighbour is a diagonal.
+  - `the_carving_fades_out_past_the_toe` adds a moat check out to column 22. Without the pass, 55 pairs rose by up to
+    25.2 m.
+  - **Six named mutants**, every one red, with section 15's 11 re-run and red (`harness/mutants_moat.log`, 17 of 17):
+    - `slope_away` not called;
+    - the cap dropped;
+    - the floor dropped;
+    - the counter-slope's clamp dropped;
+    - 4-neighbours only;
+    - the cap in field units.
+- **Frames, opened.** Six panels each, as section 15's: the relief stage, the cut and the finished world, before | after.
+  Red is the toe.
+  - `frames/moat_region800_s71077345.png` (rows 503-663, columns 1247-1447). Before, the cut stops in white just past the
+    red toe, and in the finished world a channel runs along the foot beside it. After, the cut grades outward in grey and fades to
+    white toward the coast. The channels in the finished world now run out across the foreland. Where two carried cuts
+    meet, a faint straight seam shows in the relief hillshade (top right, a diagonal). The variant that carried the cut
+    only where the input fell drew blocky terraces there instead, and was dropped.
+  - `frames/moat_region3200_s12345.png` (rows 1198-1258, columns 867-947). The foreland beside the toe takes a grey
+    gradient instead of a white cut-off. The finished world looks almost the same at this scale.
+- **`par_test.py`:** see STATUS (run after the rebase).

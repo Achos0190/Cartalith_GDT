@@ -15,7 +15,8 @@
 //! Ruling LA (ac)) and over [`FADE_KM`] past the envelope's toe (the foreland basin and the trench; owner "Fix both
 //! now", 2026-12-21): `K` and `D` are scaled by each cell's weight ([`fade`]), and a cell [`FADE_KM`] or more from every
 //! zone, or from the belt's ground, is not its ground. The map's edge rows and columns are the outlets during the run,
-//! open to the creep, and take their inward neighbour's cut after it ([`edges`]). It cuts only to the sea level: a receiver or a creep neighbour in the ocean is read at the
+//! open to the creep, and take their inward neighbour's cut after it ([`edges`]). Past the toe the cut is carried on
+//! outward where the foreland does not fall away as fast, so no moat forms at the belt's foot ([`slope_away`]). It cuts only to the sea level: a receiver or a creep neighbour in the ocean is read at the
 //! sea, not at its floor (D2's base level, Ruling LA (ag) (1)); and an inland hollow under the sea is a lake the water
 //! crosses at its spill, never a destination (D13, Ruling LA (ae)).
 //!
@@ -97,6 +98,9 @@ pub struct DissectInputs<'a> {
     /// D10's floor, field units (the sea plus `OrogenTuning::floor_m`): no cell ends a step under the lower of this
     /// and its input height.
     pub floor: f64,
+    /// Metres per field unit (`peak_m / (1 - sea)`, the engine's `mpu`): read only by [`slope_away`]'s let-down rate,
+    /// which is in metres per km; every other step is linear in height and does not need it.
+    pub m_per_unit: f64,
     /// CB-7's rock (`geology::beds::Erosion`, in this run's field units): `K` times each cell's rock factor at its
     /// depth plus the cut, re-read every step (G-R7, G-R8). `None`: rock-blind, CB-8's run bit for bit.
     pub rock: Option<&'a crate::geology::beds::Erosion<'a>>,
@@ -197,6 +201,13 @@ fn fade(inp: &DissectInputs) -> Vec<f64> {
 /// width), so a set by the seam falls into the other edge as anywhere else. Must never give a cell of the set less
 /// than 1, or a cell [`FADE_KM`] or more from every cell of it more than 0.
 fn fall(inp: &DissectInputs, from: impl Fn(usize) -> bool) -> Vec<f64> {
+    km_to(inp, from).into_par_iter().map(|d| 1.0 - smoothstep(0.0, FADE_KM, d)).collect()
+}
+
+/// Each cell's distance in km from its centre to the nearest centre of a cell where `from` holds ([`fall`]'s `d`):
+/// exact ([`nearest_free`]), read across the seam on a world map as far as [`FADE_KM`] (at most the map's width);
+/// `f64::INFINITY` where no such cell is in reach. Must never return less than the true distance on a region map.
+fn km_to(inp: &DissectInputs, from: impl Fn(usize) -> bool) -> Vec<f64> {
     let (gw, gh, c) = (inp.gw, inp.gh, inp.cell_km);
     let pad = if inp.world { ((FADE_KM / c).ceil() as usize).min(gw) } else { 0 };
     let pw = gw + 2 * pad;
@@ -209,10 +220,10 @@ fn fall(inp: &DissectInputs, from: impl Fn(usize) -> bool) -> Vec<f64> {
             let (x, y) = (i % gw + pad, i / gw);
             let j = near[y * pw + x];
             if j == NONE {
-                return 0.0;
+                return f64::INFINITY;
             }
             let (dy, dx) = ((j as usize / pw) as f64 - y as f64, (j as usize % pw) as f64 - x as f64);
-            1.0 - smoothstep(0.0, FADE_KM, (dx * dx + dy * dy).sqrt() * c)
+            (dx * dx + dy * dy).sqrt() * c
         })
         .collect()
 }
@@ -772,6 +783,7 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) -> Vec<f32> {
             }
         }
     }
+    slope_away(&mut h, &s, &free, inp);
     let mut out = vec![0f32; n];
     for &i in &cells {
         let i = i as usize;
@@ -782,6 +794,55 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) -> Vec<f32> {
     }
     edges(field, &mut out, &s, &free, w, inp);
     out
+}
+
+/// The steepest rise toward the toe fall's 20 km line that [`slope_away`] lets its carried cut take, metres per km. 30:
+/// the step it can leave at the line is at most this times a cell (11.7 m at 800 km, 46.9 m at 3 200 km), about the p90
+/// of the ground's own steps between neighbours 15-20 km past the toe before CB-8 (10.7 m and 46.4 m; p99 64.3 m and
+/// 169.8 m; 800 km 71077345 and 3 200 km 12345, the CB-8 README's section 17); 10 and 15 cleared less of the moat. A
+/// labelled judgement.
+const LET_DOWN_M_PER_KM: f64 = 30.0;
+
+/// **The foreland keeps sloping away from the belt** (Opus check 2026-12-21 of `81b2c2c3`, owner "Fix it, then build";
+/// the CB-8 README's sections 16 and 17). Past the envelope's toe the toe's fall ([`fade`]) lowers `K` with distance,
+/// and the belt's foot was cut deeper than the ground just past the toe, which was cut less and less outward, so the
+/// ground there tilted back toward the mountains: a moat at their foot (0-2 km past the toe, 53.6 % of the cells rose
+/// away from the belt on 800 km 71077345 against 11.1 % before CB-8, and 32.1 % against 2.9 % on 3 200 km 12345).
+/// Real forelands slope away from the front (fans) to an axial river.
+///
+/// So after the run each ground cell past the toe (`d`, its distance from the belt's ground, over 0 and under
+/// [`FADE_KM`]), innermost first, is cut at least `cut_k - max(0, s_k - s)` for each inward 8-neighbour `k` (nearer the
+/// belt's ground, which stands at `d` 0): the inward neighbour's cut, less any drop the ground already had from it,
+/// but never more than [`LET_DOWN_M_PER_KM`] times the cell's remaining distance to [`FADE_KM`]. Where the ground falls
+/// away as fast as the cut does, nothing changes; where it does not, the belt's carving is carried on outward and the
+/// cell ends no higher than the neighbour inside it unless it stood higher before, in which case it keeps exactly the
+/// rise it had (a real ridge in the foreland stays a ridge). The carried part is let down to nothing at the 20 km line
+/// at no more than that rate, so no step is left there. A cell is never cut under the lower of its input and D10's
+/// floor.
+///
+/// Why this shape (measured 2026-12-21, section 17): raising each cell to its outward neighbours instead cleared the
+/// counter-slope past the toe but not at the belt's carved foot, the moat's inner wall, and brought the toe's step back
+/// (pairs over 50 m 6.3 % to 32.5 % on 800 km); carrying the cut without a cap left a step of up to 1 450 m at the 20 km
+/// line on flat forelands; scaling it by the toe's fall rose a little at almost every cell; 4-neighbours alone left a
+/// quarter of the cells 0-2 km out rising; carrying it only where the ground fell inward-to-outward in the input left
+/// blocky terraces where that test flipped (the frames). Where two carried cuts meet a faint straight seam remains.
+///
+/// Must never raise a cell, move one off D1's ground or on the belt's ground, or cut one under `min(input, floor)`.
+fn slope_away(h: &mut [f64], s: &[f64], free: &[bool], inp: &DissectInputs) {
+    let (gw, gh) = (inp.gw, inp.gh);
+    let d = km_to(inp, |i| f64::from(inp.env_m[i]) > E_TOE_M);
+    let mut past: Vec<usize> = (0..gw * gh).filter(|&i| free[i] && d[i] > 0.0 && d[i] < FADE_KM).collect();
+    // Innermost first; ties in index order, so the pass is the same on every run.
+    past.sort_by(|&a, &b| d[a].total_cmp(&d[b]).then(a.cmp(&b)));
+    for j in past {
+        let need = neighbours(j, gw, gh, inp.world)
+            .map(|(k, _)| k)
+            .filter(|&k| d[k] < d[j])
+            .fold(0.0f64, |m, k| m.max((s[k] - h[k] - (s[k] - s[j]).max(0.0)).min(LET_DOWN_M_PER_KM / inp.m_per_unit * (FADE_KM - d[j]))));
+        if s[j] - need < h[j] {
+            h[j] = (s[j] - need).max(s[j].min(inp.floor));
+        }
+    }
 }
 
 /// **The map's edge, carved after the run** (Opus check 2026-12-21, owner "Fix both now"; the CB-8 README's section

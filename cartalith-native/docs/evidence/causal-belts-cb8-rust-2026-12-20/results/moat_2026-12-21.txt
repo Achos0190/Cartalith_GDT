@@ -1,0 +1,156 @@
+### base800 (base = e871ba69, fix = section 17)
+region800_s71077345_c0+sh+rk in C:/cw/cbmoat_runs/base800
+  pre CB-8  0- 2 km: dh/d(dist) p50 -16.08 m/km, rising away  11.1 %, >10 m/km   3.7 %
+  pre CB-8  2- 5 km: dh/d(dist) p50 -11.91 m/km, rising away  13.5 %, >10 m/km   3.1 %
+  pre CB-8  5-10 km: dh/d(dist) p50  -3.50 m/km, rising away  31.0 %, >10 m/km   5.3 %
+  pre CB-8 10-20 km: dh/d(dist) p50  -0.45 m/km, rising away  45.0 %, >10 m/km   9.7 %
+  post      0- 2 km: dh/d(dist) p50   1.20 m/km, rising away  53.6 %, >10 m/km  40.1 %
+  post      2- 5 km: dh/d(dist) p50  -4.88 m/km, rising away  27.7 %, >10 m/km  15.3 %
+  post      5-10 km: dh/d(dist) p50  -0.78 m/km, rising away  39.8 %, >10 m/km  11.5 %
+  post     10-20 km: dh/d(dist) p50   0.23 m/km, rising away  52.8 %, >10 m/km  13.5 %
+  lake cells within 20 km past the toe (finished): 28; all lake cells 1334
+  across the toe fall's 20 km line: pairs 1247, |change in cut| p99 0.22 m, max 3.0 m
+region800_s71077345_c0+sh+rk in C:/cw/cbmoat_runs/base800: cell 0.3906 km, sea 0.626298, mpu 23231.6
+  toe step, finished world (E side moved by CB-8): pairs 1731, p50 -0.2, p99 244.7, max 495.2, over 50 m 6.3 %
+  toe step, finished world (all toe pairs): pairs 1752, p50 -0.2, p99 243.6, max 495.2, over 50 m 6.2 %
+  toe step, relief stage after CB-8 (E side moved): pairs 1731, p50 0.3, p99 55.2, max 130.8, over 50 m 1.5 %
+  toe step, relief stage before CB-8 (same pairs): pairs 1731, p50 -4.5, p99 33.8, max 200.5, over 50 m 0.4 %
+  |step| across the toe, relief stage after, either moved: pairs 1733, p50 3.6, p99 100.6, max 506.6, over 50 m 5.3 %
+  yardstick: |step| across the toe, relief stage after: pairs 1752, p50 3.7, p99 103.1, max 1046.7, over 50 m 5.4 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 1852032, p50 11.5, p99 141.8, max 1856.0, over 50 m 12.2 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 475334, p50 1.4, p99 72.6, max 1607.1, over 50 m 1.7 %
+  yardstick: |step| across the toe, finished: pairs 1752, p50 10.2, p99 334.7, max 1312.5, over 50 m 10.7 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 1852032, p50 13.7, p99 218.6, max 1707.4, over 50 m 15.7 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 6282, moved 99 %, p50 106.9 p99 1133.5 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 7945, moved 92 %, p50 62.2 p99 765.3 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 12020, moved 89 %, p50 44.0 p99 730.1 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 10599, moved 91 %, p50 14.9 p99 295.3 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 10209, moved 90 %, p50 0.7 p99 43.5 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 68619, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 19.98 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 887, edge moved 886
+    relief after: edge over inner p50 -2.2, p99 30.1, max 401.7 m; over 50 m 1
+    relief before: edge over inner p50 -2.3, p99 30.1, max 401.7 m; over 50 m 1
+    finished: edge over inner p50 -0.4, p99 33.5, max 726.5 m; over 50 m 5
+  lake cells (finished, class 2): 1334
+### fix800 (base = e871ba69, fix = section 17)
+region800_s71077345_c0+sh+rk in C:/cw/cbmoat_runs/fix800
+  pre CB-8  0- 2 km: dh/d(dist) p50 -16.08 m/km, rising away  11.1 %, >10 m/km   3.7 %
+  pre CB-8  2- 5 km: dh/d(dist) p50 -11.91 m/km, rising away  13.5 %, >10 m/km   3.1 %
+  pre CB-8  5-10 km: dh/d(dist) p50  -3.50 m/km, rising away  31.0 %, >10 m/km   5.3 %
+  pre CB-8 10-20 km: dh/d(dist) p50  -0.45 m/km, rising away  45.0 %, >10 m/km   9.7 %
+  post      0- 2 km: dh/d(dist) p50  -3.11 m/km, rising away   8.8 %, >10 m/km   2.4 %
+  post      2- 5 km: dh/d(dist) p50  -0.65 m/km, rising away  14.9 %, >10 m/km   3.6 %
+  post      5-10 km: dh/d(dist) p50  -0.13 m/km, rising away  34.0 %, >10 m/km   7.2 %
+  post     10-20 km: dh/d(dist) p50   1.18 m/km, rising away  64.9 %, >10 m/km  32.3 %
+  lake cells within 20 km past the toe (finished): 28; all lake cells 1596
+  across the toe fall's 20 km line: pairs 1247, |change in cut| p99 10.21 m, max 11.1 m
+region800_s71077345_c0+sh+rk in C:/cw/cbmoat_runs/fix800: cell 0.3906 km, sea 0.626298, mpu 23231.6
+  toe step, finished world (E side moved by CB-8): pairs 1731, p50 -9.2, p99 217.7, max 484.9, over 50 m 3.6 %
+  toe step, finished world (all toe pairs): pairs 1752, p50 -9.3, p99 216.7, max 484.9, over 50 m 3.5 %
+  toe step, relief stage after CB-8 (E side moved): pairs 1731, p50 -1.5, p99 28.0, max 130.8, over 50 m 0.2 %
+  toe step, relief stage before CB-8 (same pairs): pairs 1731, p50 -4.5, p99 33.8, max 200.5, over 50 m 0.4 %
+  |step| across the toe, relief stage after, either moved: pairs 1731, p50 2.1, p99 100.0, max 506.6, over 50 m 5.1 %
+  yardstick: |step| across the toe, relief stage after: pairs 1752, p50 2.1, p99 101.7, max 1046.7, over 50 m 5.2 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 1852054, p50 11.5, p99 141.8, max 1856.0, over 50 m 12.2 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 475278, p50 0.9, p99 69.5, max 1607.1, over 50 m 1.6 %
+  yardstick: |step| across the toe, finished: pairs 1752, p50 12.7, p99 360.6, max 1312.4, over 50 m 9.9 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 1852054, p50 13.6, p99 218.2, max 1707.4, over 50 m 15.7 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 6282, moved 98 %, p50 161.0 p99 1133.5 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 7945, moved 90 %, p50 150.8 p99 765.3 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 12020, moved 88 %, p50 112.0 p99 730.1 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 10599, moved 89 %, p50 97.4 p99 299.9 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 10209, moved 91 %, p50 35.6 p99 144.2 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 68619, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 20.00 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 883, edge moved 882
+    relief after: edge over inner p50 -2.3, p99 30.1, max 401.7 m; over 50 m 1
+    relief before: edge over inner p50 -2.4, p99 30.1, max 401.7 m; over 50 m 1
+    finished: edge over inner p50 -0.8, p99 33.0, max 885.7 m; over 50 m 4
+  lake cells (finished, class 2): 1596
+### lakes by region, base -> fix
+  belt side E>10: lakes 1143 -> 1405
+  toe 0-20 km: lakes 28 -> 28
+  beyond 20 km: lakes 163 -> 163
+### the ground's own neighbour steps 15-20 km past the toe
+region800_s71077345_c0+sh+rk cell 0.3906 km, cap step 11.7 m, natural |neighbour step| 15-20 km past toe p50 2.5 p90 10.7 p99 64.3
+### base3200 (base = e871ba69, fix = section 17)
+region3200_s12345_c0+sh+rk in C:/cw/cbmoat_runs/base3200
+  pre CB-8  0- 2 km: dh/d(dist) p50 -43.80 m/km, rising away   2.9 %, >10 m/km   1.5 %
+  pre CB-8  2- 5 km: dh/d(dist) p50 -32.09 m/km, rising away   7.1 %, >10 m/km   1.6 %
+  pre CB-8  5-10 km: dh/d(dist) p50  -9.66 m/km, rising away  21.7 %, >10 m/km   3.8 %
+  pre CB-8 10-20 km: dh/d(dist) p50  -0.67 m/km, rising away  37.3 %, >10 m/km  13.3 %
+  post      0- 2 km: dh/d(dist) p50  -7.74 m/km, rising away  32.1 %, >10 m/km  22.7 %
+  post      2- 5 km: dh/d(dist) p50 -10.36 m/km, rising away  21.7 %, >10 m/km   9.8 %
+  post      5-10 km: dh/d(dist) p50  -1.83 m/km, rising away  38.2 %, >10 m/km  13.4 %
+  post     10-20 km: dh/d(dist) p50   0.05 m/km, rising away  50.8 %, >10 m/km  21.9 %
+  lake cells within 20 km past the toe (finished): 3004; all lake cells 41283
+  across the toe fall's 20 km line: pairs 1543, |change in cut| p99 2.72 m, max 15.8 m
+region3200_s12345_c0+sh+rk in C:/cw/cbmoat_runs/base3200: cell 1.5625 km, sea 0.608559, mpu 21900.4
+  toe step, finished world (E side moved by CB-8): pairs 1217, p50 -1.4, p99 738.7, max 1136.5, over 50 m 18.2 %
+  toe step, finished world (all toe pairs): pairs 1228, p50 -1.2, p99 738.7, max 1136.5, over 50 m 18.1 %
+  toe step, relief stage after CB-8 (E side moved): pairs 1217, p50 -1.6, p99 893.0, max 1436.5, over 50 m 25.2 %
+  toe step, relief stage before CB-8 (same pairs): pairs 1217, p50 -61.3, p99 32.1, max 224.5, over 50 m 0.8 %
+  |step| across the toe, relief stage after, either moved: pairs 1219, p50 51.0, p99 924.8, max 1436.5, over 50 m 50.5 %
+  yardstick: |step| across the toe, relief stage after: pairs 1228, p50 50.5, p99 923.9, max 1436.5, over 50 m 50.2 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 456984, p50 103.8, p99 983.6, max 6396.6, over 50 m 71.0 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 56642, p50 14.8, p99 405.6, max 3024.1, over 50 m 19.1 %
+  yardstick: |step| across the toe, finished: pairs 1228, p50 35.8, p99 756.8, max 1136.5, over 50 m 42.1 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 456984, p50 94.2, p99 879.6, max 4746.2, over 50 m 68.4 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 858, moved 99 %, p50 202.7 p99 1586.8 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 1983, moved 94 %, p50 142.6 p99 1190.9 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 2631, moved 94 %, p50 66.6 p99 861.7 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 2390, moved 95 %, p50 20.8 p99 320.5 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 1978, moved 96 %, p50 1.2 p99 80.5 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 5075, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 19.89 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 220, edge moved 220
+    relief after: edge over inner p50 2.6, p99 63.7, max 69.3 m; over 50 m 11
+    relief before: edge over inner p50 2.6, p99 63.7, max 69.3 m; over 50 m 11
+    finished: edge over inner p50 7.4, p99 181.9, max 378.9 m; over 50 m 38
+  lake cells (finished, class 2): 41283
+### fix3200 (base = e871ba69, fix = section 17)
+region3200_s12345_c0+sh+rk in C:/cw/cbmoat_runs/fix3200
+  pre CB-8  0- 2 km: dh/d(dist) p50 -43.80 m/km, rising away   2.9 %, >10 m/km   1.5 %
+  pre CB-8  2- 5 km: dh/d(dist) p50 -32.09 m/km, rising away   7.1 %, >10 m/km   1.6 %
+  pre CB-8  5-10 km: dh/d(dist) p50  -9.66 m/km, rising away  21.7 %, >10 m/km   3.8 %
+  pre CB-8 10-20 km: dh/d(dist) p50  -0.67 m/km, rising away  37.3 %, >10 m/km  13.3 %
+  post      0- 2 km: dh/d(dist) p50 -19.03 m/km, rising away   8.9 %, >10 m/km   7.1 %
+  post      2- 5 km: dh/d(dist) p50  -8.81 m/km, rising away  10.2 %, >10 m/km   2.7 %
+  post      5-10 km: dh/d(dist) p50  -2.23 m/km, rising away  23.9 %, >10 m/km   5.2 %
+  post     10-20 km: dh/d(dist) p50   0.11 m/km, rising away  51.6 %, >10 m/km  27.2 %
+  lake cells within 20 km past the toe (finished): 2502; all lake cells 38933
+  across the toe fall's 20 km line: pairs 1543, |change in cut| p99 37.50 m, max 37.5 m
+region3200_s12345_c0+sh+rk in C:/cw/cbmoat_runs/fix3200: cell 1.5625 km, sea 0.608559, mpu 21900.3
+  toe step, finished world (E side moved by CB-8): pairs 1217, p50 -19.1, p99 739.4, max 1148.8, over 50 m 8.4 %
+  toe step, finished world (all toe pairs): pairs 1232, p50 -17.9, p99 739.3, max 1148.8, over 50 m 8.3 %
+  toe step, relief stage after CB-8 (E side moved): pairs 1217, p50 -23.6, p99 893.0, max 1436.5, over 50 m 9.2 %
+  toe step, relief stage before CB-8 (same pairs): pairs 1217, p50 -61.3, p99 32.1, max 224.5, over 50 m 0.8 %
+  |step| across the toe, relief stage after, either moved: pairs 1219, p50 41.2, p99 924.8, max 1436.5, over 50 m 46.1 %
+  yardstick: |step| across the toe, relief stage after: pairs 1232, p50 41.1, p99 923.5, max 1436.5, over 50 m 45.7 %
+  yardstick: |step| E side to E side within 5 km of the toe, relief stage after: pairs 456938, p50 103.8, p99 983.7, max 6396.6, over 50 m 71.0 %
+  yardstick: |step| toe side to toe side within 5 km of the toe, relief stage after: pairs 56706, p50 8.2, p99 398.4, max 2911.0, over 50 m 14.4 %
+  yardstick: |step| across the toe, finished: pairs 1232, p50 32.2, p99 756.0, max 1148.8, over 50 m 41.4 %
+  yardstick: |step| E side to E side within 5 km of the toe, finished: pairs 456938, p50 94.5, p99 879.7, max 4746.2, over 50 m 68.6 %
+  toe-side cut at 0-2 km past the toe (in zones): cells 858, moved 99 %, p50 254.0 p99 1586.8 m
+  toe-side cut at 2-5 km past the toe (in zones): cells 1983, moved 93 %, p50 210.8 p99 1190.9 m
+  toe-side cut at 5-10 km past the toe (in zones): cells 2631, moved 94 %, p50 121.6 p99 861.7 m
+  toe-side cut at 10-15 km past the toe (in zones): cells 2390, moved 94 %, p50 88.5 p99 320.5 m
+  toe-side cut at 15-20 km past the toe (in zones): cells 1978, moved 95 %, p50 32.8 p99 138.3 m
+  toe-side cut at 20-1000000000.0 km past the toe (in zones): cells 5075, moved 0 %, p50 0.0 p99 0.0 m
+  far field (>= 20 km from every zone) moved: 0; farthest moved 19.89 km
+  sea cells moved (relief stage, under sea0): 0
+  edge rim (inner moved, edge land): pairs 220, edge moved 220
+    relief after: edge over inner p50 2.6, p99 63.7, max 69.3 m; over 50 m 11
+    relief before: edge over inner p50 2.6, p99 63.7, max 69.3 m; over 50 m 11
+    finished: edge over inner p50 7.4, p99 181.9, max 378.9 m; over 50 m 37
+  lake cells (finished, class 2): 38933
+### lakes by region, base -> fix
+  belt side E>10: lakes 8086 -> 7642
+  toe 0-20 km: lakes 3004 -> 2502
+  beyond 20 km: lakes 30193 -> 28789
+### the ground's own neighbour steps 15-20 km past the toe
+region3200_s12345_c0+sh+rk cell 1.5625 km, cap step 46.9 m, natural |neighbour step| 15-20 km past toe p50 12.0 p90 46.4 p99 169.8

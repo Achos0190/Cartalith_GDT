@@ -894,7 +894,7 @@ fn cb8_run(
     let t = Instant::now();
     let cut = cartalith_terrain::belt::dissect::dissect(
         &mut out,
-        &cartalith_terrain::belt::dissect::DissectInputs { gw, gh, world: p.world, cell_km, env_m: env, zone, rise, sea, floor, rock },
+        &cartalith_terrain::belt::dissect::DissectInputs { gw, gh, world: p.world, cell_km, env_m: env, zone, rise, sea, floor, m_per_unit: p.peak_m / (1.0 - sea), rock },
     );
     (out, t.elapsed().as_secs_f64() * 1e3, cut)
 }

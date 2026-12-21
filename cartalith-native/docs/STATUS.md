@@ -1250,7 +1250,25 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
-### CB-8's toe and the map's edge: the carving fades out instead of stopping (2026-12-21)
+### CB-8's foreland keeps sloping away: the moat at the mountain foot fixed (2026-12-21)
+
+Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`, section 17. Owner: "Fix it, then
+build" (section 16's finding). Default behaviour, no switch (Ruling LA (ar)); CB-8 runs only under `tect.belt_causal`, so
+no JS golden moves.
+- `belt::dissect::slope_away` (in `erode`, after D10's floor, before `edges`): past the toe each ground cell is cut at least
+  its inward 8-neighbour's cut less any drop the ground already had from it, capped at `LET_DOWN_M_PER_KM` (30 m/km) times
+  the distance left to 20 km, never under `min(input, floor)`. `DissectInputs` gains `m_per_unit`.
+- Toe-side cells 0-2 km out rising away from the belt: 800 km 71077345 53.6 % to 8.8 % (pre-CB-8 11.1 %); 3 200 km 12345
+  32.1 % to 8.9 % (2.9 %). 2-5 km: 27.7 to 14.9 % (13.5) and 21.7 to 10.2 % (7.1). The 10-20 km band rises where the
+  carried cut lets down: 52.8 to 64.9 % (45.0) and 50.8 to 51.6 % (37.3).
+- Toe step over 50 m 6.3 to 3.6 % and 18.2 to 8.4 %; median -9.2 m and -19.1 m (the toe side lower, as before CB-8).
+  0 far-field and 0 sea cells moved; the edge's rim unchanged. Step at the 20 km line p99 10.2 m and 37.5 m (the cap's last
+  cell, about the ground's own p90 neighbour step there). Lakes: 800 km 1 334 to 1 596 (toe band 28 to 28); 3 200 km 41 283
+  to 38 933 (toe band 3 004 to 2 502). Cost +0.2 % and +0.6 %.
+- `coast_detail`: 9 of 27 digests move (every `c9`); `k1` and `f1` hold. Tests: `the_foreland_keeps_sloping_away` (new), a
+  moat check in `the_carving_fades_out_past_the_toe`; 6 new named mutants red, 17 of 17 with section 15's.
+- `par_test.py` after the rebase: PARTEST_PENDING.
+
 
 Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`, section 15. Owner: "Fix both now"
 (the two seams in section 14 of the same README). This is default behaviour with no switch (Ruling LA (ar)). CB-8 runs
