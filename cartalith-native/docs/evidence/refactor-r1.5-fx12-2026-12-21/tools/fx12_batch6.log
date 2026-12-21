@@ -1,0 +1,3 @@
+factionhub_tablet_g: FAIL exit=1 wall=93s frames=28 script_errors=0 fails=3
+factionhub_desktop_g: FAIL exit=1 wall=81s frames=28 script_errors=1 fails=4
+BATCH6 DONE

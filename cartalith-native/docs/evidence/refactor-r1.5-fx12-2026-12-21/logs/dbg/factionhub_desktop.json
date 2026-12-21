@@ -1,0 +1,61 @@
+{
+ "probe": "factionhub",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 60.8,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg/godot-project",
+  "res://_factionhub_probe.tscn",
+  "--",
+  "--vp",
+  "1600x900"
+ ],
+ "frames": 28,
+ "sha256": {
+  "factionhub_desktop_after_generate.png": "348e5ff2897304e1900404f589880b250935ccdd81f0b0c37ec6d846f1e3992f",
+  "factionhub_desktop_culture_card.png": "cd8c7d9fac240a971fbea54af164ce42dc41c023ff140131dc312c8f3de527fa",
+  "factionhub_desktop_culture_card_shared.png": "83bebb762e652ef07bf6c05223dff7276bedf4d276672dcd1ee2305ed963f864",
+  "factionhub_desktop_default_type.png": "2e09c8b3ac6ae04d628a657fa14c155fbefd99daeac9f611d34ddb2b3e13f561",
+  "factionhub_desktop_dock_faction_card.png": "17d45e14a01ef9c6acbe1f1b1bbf33e0cb59b0bde91796354bba23d4a3b5a4c6",
+  "factionhub_desktop_economy.png": "5e7175cff831228587a4855c7cd78ca9e99afde639c1e01af75fc6e675f9c01d",
+  "factionhub_desktop_factions_category.png": "f745bc89dcb99233810b2821e32ae6a5e5f29a7ab4a438809edf56975421ca11",
+  "factionhub_desktop_history.png": "357d72479d2863ea40f0539a70821f48e7a89615f7493a022588a8dbea191472",
+  "factionhub_desktop_history_fa.png": "1ad84a964bd5c7210347e1c39d435e989db79be88c4b20fb9d2ded6004e565ca",
+  "factionhub_desktop_history_notimeline.png": "e536dde9e94143d6ec96aec0510fa6812ac9f81ff68f95874e21c7c796d003ab",
+  "factionhub_desktop_identity.png": "821fdfd954304412fd9406a596c1b13267db9046bc8677cc16d48cab991b7660",
+  "factionhub_desktop_military.png": "51020a645413d984373196abbe6fead1f3d50cc76a788fda550000a2df68119c",
+  "factionhub_desktop_military_conflict_dock.png": "d145b1edf08b65b89c8c228fc9b814ea36a3b036c2ff1f3b144ad2cfa8080ece",
+  "factionhub_desktop_relations.png": "d67d680aa8399334df38400199c4c9e1b556527b6247fd394df797d625924b63",
+  "factionhub_desktop_relations_faith.png": "19be6eaf0d2cc9110605f2f0a9b774ae7da918fe3199e61a661bf27aa89516b9",
+  "factionhub_desktop_religion_beliefs.png": "bc84a261db9900c089be5eab8690f2e49e28c82d4d4860f936c664fee30c2ff4",
+  "factionhub_desktop_religion_editor.png": "f247fa5ddad8231b391cf70b21ebd73a6527d86d49f36d1ac3a9f6421250fcd4",
+  "factionhub_desktop_religions.png": "4467b4ebce2c6a30d5412597ce89c3f94b584356417f48a471ef72ca4fbe02f7",
+  "factionhub_desktop_religious_policy.png": "4467b4ebce2c6a30d5412597ce89c3f94b584356417f48a471ef72ca4fbe02f7",
+  "factionhub_desktop_settlements.png": "026d75ec5746f6df65b60147f0ee85716b973b6432cbfc7c764902ef6cc2264f",
+  "factionhub_desktop_settlements_transfer.png": "7f5cfc77fc31a711b1da3b0a3b1f03b3341808166d4b0d9d4200a5294897f56d",
+  "factionhub_desktop_territory.png": "4c7d7ec1fb2e59813cecc37d38df2acb13d7f4f2a2aeb633fa55f730cf19a5a1",
+  "factionhub_desktop_territory_influence.png": "e9cc1a564c72a37691b2a3600351094b3d2b29e9d6e836f4e492338c610aa753",
+  "factionhub_desktop_territory_stale.png": "41565c81433ad77746e16cc9f76fb04fbf2ff4bea002586944d0d85f24f5b59b",
+  "factionhub_desktop_transfer_confirm.png": "aa91e4a61f59b7dffbaba3b24a4056bfd275a04b2126205f3818abddd464241f",
+  "factionhub_desktop_transfer_menu.png": "a4cd60a5a10aea280ce6b30caa1c3cbf145991de54f1b802272066407111715e",
+  "factionhub_desktop_worlddata_provinces.png": "99697c21c595d5152559366ee467301274e1774190dabea728d154f09e57aca9",
+  "factionhub_desktop_worlddata_settlements.png": "fca657ac7411d2ae0ff0223b78bfe587972befe9455ec21c13f311411ccbf188"
+ },
+ "fail_lines": [],
+ "result_lines": [
+  "FACTIONHUB RESULT PASS  checks=575 fails=0"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "WARNING: 406 RIDs of type \"CanvasItem\" were leaked.",
+  "   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)",
+  "WARNING: 814 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+  "   at: cleanup (core/object/object.cpp:2609)",
+  "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+  "   at: clear (core/io/resource.cpp:822)"
+ ]
+}

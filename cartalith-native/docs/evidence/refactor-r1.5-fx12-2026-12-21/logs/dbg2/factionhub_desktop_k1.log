@@ -1,0 +1,1618 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 689acc7d0b0f
+ERROR: Couldn't open directory at path "C:/cw/fx12dbg2_scratch/factionhub_desktop_k1/appdata/Godot/app_userdata/Cartalith fx12 dbg2/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.7 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +1.0 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.0 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.2 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 236 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 483 ms on the main thread
+[INFO cartalith-gen] markers job: done
+FACTIONHUB form=desktop
+FACTIONHUB ok    TITLE the window is called Factions
+FACTIONHUB ok    OPEN the very first tab is identity
+FACTIONHUB ok    TAB_IDS is the seven agreed ids, in order
+FACTIONHUB ok    signals unchanged: roster_changed and tariff_changed
+FACTIONHUB ok    LAZY open() fetched neither O(cells) pass
+FACTIONHUB ok    LAZY ... and left the cached results empty
+FACTIONHUB ok    LAZY only the active tab is built
+DBG shot desktop_identity lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=10007
+FACTIONHUB ok    STRIP all seven cells exist
+FACTIONHUB ok    STRIP the strip is in the window and visible
+FACTIONHUB ok    STRIP every cell is on screen horizontally with no scrolling
+FACTIONHUB ok    STRIP no horizontally scrolling container anywhere in the window
+FACTIONHUB ok    BUILD identity: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD identity: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD identity: the strip's active cell is this tab
+DBG shot desktop_identity lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=10167
+FACTIONHUB ok    BUILD territory: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD territory: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD territory: the strip's active cell is this tab
+DBG shot desktop_territory lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=10328
+DBGRECT desktop_territory er@31/@HBoxContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53 Control [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_territory iner@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter MarginContainer [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_territory ainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49 VBoxContainer [P: (0.0, 766.0), S: (39.0, 76.0)]
+DBGRECT desktop_territory VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@Label@50 Label [P: (14.0, 803.0), S: (11.0, 13.0)]
+DBGRECT desktop_territory Container@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@ColorRect@51 ColorRect [P: (12.0, 822.0), S: (14.0, 1.0)]
+DBGRECT desktop_territory VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@Label@52 Label [P: (14.0, 829.0), S: (11.0, 13.0)]
+DBGRECT desktop_territory ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136 HBoxContainer [P: (54.0, 727.0), S: (289.0, 13.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2137 Label [P: (54.0, 727.0), S: (18.0, 13.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2138 Label [P: (78.0, 727.0), S: (9.0, 13.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2139 Label [P: (93.0, 727.0), S: (102.0, 13.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2140 Label [P: (201.0, 727.0), S: (142.0, 13.0)]
+DBGRECT desktop_territory ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143 HBoxContainer [P: (54.0, 742.0), S: (289.0, 29.0)]
+DBGRECT desktop_territory Container@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143/@Control@2141 Control [P: (54.0, 742.0), S: (39.0, 29.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143/@Label@2142 Label [P: (93.0, 742.0), S: (250.0, 29.0)]
+DBGRECT desktop_territory ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144 HBoxContainer [P: (54.0, 773.0), S: (289.0, 13.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2145 Label [P: (54.0, 773.0), S: (18.0, 13.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2146 Label [P: (78.0, 773.0), S: (9.0, 13.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2147 Label [P: (93.0, 773.0), S: (108.0, 13.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2148 Label [P: (207.0, 773.0), S: (136.0, 13.0)]
+DBGRECT desktop_territory ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151 HBoxContainer [P: (54.0, 788.0), S: (289.0, 29.0)]
+DBGRECT desktop_territory Container@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151/@Control@2149 Control [P: (54.0, 788.0), S: (39.0, 29.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151/@Label@2150 Label [P: (93.0, 788.0), S: (250.0, 29.0)]
+DBGRECT desktop_territory oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2152 Label [P: (54.0, 819.0), S: (289.0, 147.0)]
+DBGRECT desktop_territory oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2153 Label [P: (54.0, 968.0), S: (289.0, 74.0)]
+DBGRECT desktop_territory oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2154 Label [P: (54.0, 1044.0), S: (289.0, 43.0)]
+DBGRECT desktop_territory Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2156 MarginContainer [P: (40.0, 1093.0), S: (315.0, 27.0)]
+DBGRECT desktop_territory 1/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2156/@Label@2155 Label [P: (54.0, 1103.0), S: (301.0, 13.0)]
+DBGRECT desktop_territory Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158 MarginContainer [P: (40.0, 1120.0), S: (315.0, 115.0)]
+DBGRECT desktop_territory orkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157 VBoxContainer [P: (54.0, 1120.0), S: (289.0, 109.0)]
+DBGRECT desktop_territory oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Label@2159 Label [P: (54.0, 1120.0), S: (289.0, 27.0)]
+DBGRECT desktop_territory ner@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161 HBoxContainer [P: (54.0, 1149.0), S: (289.0, 24.0)]
+DBGRECT desktop_territory oxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161/@Label@2160 Label [P: (54.0, 1154.0), S: (132.0, 14.0)]
+DBGRECT desktop_territory iner@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161/@OptionButton@2172 OptionButton [P: (194.0, 1149.0), S: (149.0, 24.0)]
+DBGRECT desktop_territory xContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Button@2173 Button [P: (54.0, 1175.0), S: (289.0, 26.0)]
+DBGRECT desktop_territory xContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Button@2175 Button [P: (54.0, 1203.0), S: (289.0, 26.0)]
+DBGRECT desktop_territory Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2177 MarginContainer [P: (40.0, 1235.0), S: (315.0, 27.0)]
+DBGRECT desktop_territory 1/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2177/@Label@2176 Label [P: (54.0, 1245.0), S: (301.0, 13.0)]
+DBGRECT desktop_territory Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179 MarginContainer [P: (40.0, 1262.0), S: (315.0, 124.0)]
+DBGRECT desktop_territory orkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179/@VBoxContainer@2178 VBoxContainer [P: (54.0, 1262.0), S: (289.0, 118.0)]
+DBGRECT desktop_territory oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179/@VBoxContainer@2178/@Label@2180 Label [P: (54.0, 1262.0), S: (289.0, 118.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2070/@ColorRect@2073 ColorRect [P: (40.0, 1386.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181 VBoxContainer [P: (40.0, 1387.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181/@Button@2182 Button [P: (40.0, 1387.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181/@ColorRect@2184 ColorRect [P: (40.0, 1417.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274 VBoxContainer [P: (40.0, 1418.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274/@Button@2275 Button [P: (40.0, 1418.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274/@ColorRect@2277 ColorRect [P: (40.0, 1448.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443 VBoxContainer [P: (40.0, 1449.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443/@Button@2444 Button [P: (40.0, 1449.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443/@ColorRect@2446 ColorRect [P: (40.0, 1479.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668 VBoxContainer [P: (40.0, 1480.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668/@Button@2669 Button [P: (40.0, 1480.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668/@ColorRect@2671 ColorRect [P: (40.0, 1510.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788 VBoxContainer [P: (40.0, 1511.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788/@Button@2789 Button [P: (40.0, 1511.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788/@ColorRect@2791 ColorRect [P: (40.0, 1541.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822 VBoxContainer [P: (40.0, 1542.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822/@Button@2823 Button [P: (40.0, 1542.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822/@ColorRect@2825 ColorRect [P: (40.0, 1572.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841 VBoxContainer [P: (40.0, 1573.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841/@Button@2842 Button [P: (40.0, 1573.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841/@ColorRect@2844 ColorRect [P: (40.0, 1603.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848 VBoxContainer [P: (40.0, 1604.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848/@Button@2849 Button [P: (40.0, 1604.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848/@ColorRect@2851 ColorRect [P: (40.0, 1634.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@156 Label [P: (380.0, 816.0), S: (165.0, 16.0)]
+DBGRECT desktop_territory oxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Control@157 Control [P: (380.0, 835.0), S: (120.0, 5.0)]
+DBGRECT desktop_territory VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@159 Label [P: (1291.0, 816.0), S: (19.0, 24.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11761 HBoxContainer [P: (1341.0, 719.0), S: (247.0, 22.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764 HBoxContainer [P: (1341.0, 743.0), S: (247.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764/@Label@11762 Label [P: (1341.0, 747.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764/@Label@11763 Label [P: (1467.0, 747.0), S: (121.0, 14.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767 HBoxContainer [P: (1341.0, 767.0), S: (247.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767/@Label@11765 Label [P: (1341.0, 771.0), S: (60.0, 14.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767/@Label@11766 Label [P: (1411.0, 771.0), S: (177.0, 14.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771 HBoxContainer [P: (1341.0, 791.0), S: (247.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771/@Label@11769 Label [P: (1341.0, 795.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771/@Label@11770 Label [P: (1467.0, 795.0), S: (121.0, 14.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774 HBoxContainer [P: (1341.0, 815.0), S: (247.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774/@Label@11772 Label [P: (1341.0, 819.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774/@Label@11773 Label [P: (1467.0, 819.0), S: (121.0, 14.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@124 PanelContainer [P: (0.0, 850.0), S: (1600.0, 24.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123 MarginContainer [P: (0.0, 851.0), S: (1600.0, 23.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_territory /@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094 Button [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_territory anelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_territory r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8095 Label [P: (14.0, 855.0), S: (62.0, 14.0)]
+DBGRECT desktop_territory r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8096 Label [P: (88.0, 855.0), S: (48.0, 14.0)]
+DBGRECT desktop_territory r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8097 Label [P: (148.0, 855.0), S: (6.0, 14.0)]
+DBGRECT desktop_territory 124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Control@8099 Control [P: (179.0, 851.0), S: (1076.0, 23.0)]
+DBGRECT desktop_territory nContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/TimelineCollapsedSlider HSlider [P: (1267.0, 854.0), S: (180.0, 16.0)]
+DBGRECT desktop_territory 124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Control@8100 Control [P: (1459.0, 851.0), S: (64.0, 23.0)]
+DBGRECT desktop_territory r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8101 Label [P: (1535.0, 855.0), S: (51.0, 14.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@141 PanelContainer [P: (0.0, 874.0), S: (1600.0, 26.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126 MarginContainer [P: (0.0, 875.0), S: (1600.0, 25.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125 HBoxContainer [P: (14.0, 875.0), S: (1572.0, 25.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass HBoxContainer [P: (14.0, 875.0), S: (96.0, 25.0)]
+DBGRECT desktop_territory ntainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass/@Label@128 Label [P: (14.0, 880.0), S: (96.0, 14.0)]
+DBGRECT desktop_territory @VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave HBoxContainer [P: (122.0, 875.0), S: (244.0, 25.0)]
+DBGRECT desktop_territory anelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136 HBoxContainer [P: (135.0, 875.0), S: (231.0, 25.0)]
+DBGRECT desktop_territory er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@137 Label [P: (135.0, 880.0), S: (9.0, 14.0)]
+DBGRECT desktop_territory er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@138 Label [P: (150.0, 880.0), S: (216.0, 14.0)]
+DBGRECT desktop_territory pp/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail Control [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_territory ner@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow HBoxContainer [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_territory lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@139 Label [P: (1015.0, 880.0), S: (294.0, 14.0)]
+DBGRECT desktop_territory lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@140 Label [P: (1321.0, 880.0), S: (265.0, 14.0)]
+FACTIONHUB ok    BUILD settlements: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD settlements: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD settlements: the strip's active cell is this tab
+DBG shot desktop_settlements lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=10504
+FACTIONHUB ok    BUILD economy: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD economy: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD economy: the strip's active cell is this tab
+DBG shot desktop_economy lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=10673
+DBGRECT desktop_economy er@31/@HBoxContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53 Control [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_economy iner@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter MarginContainer [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_economy ainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49 VBoxContainer [P: (0.0, 766.0), S: (39.0, 76.0)]
+DBGRECT desktop_economy VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@Label@50 Label [P: (14.0, 803.0), S: (11.0, 13.0)]
+DBGRECT desktop_economy Container@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@ColorRect@51 ColorRect [P: (12.0, 822.0), S: (14.0, 1.0)]
+DBGRECT desktop_economy VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@Label@52 Label [P: (14.0, 829.0), S: (11.0, 13.0)]
+DBGRECT desktop_economy ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136 HBoxContainer [P: (54.0, 727.0), S: (289.0, 13.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2137 Label [P: (54.0, 727.0), S: (18.0, 13.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2138 Label [P: (78.0, 727.0), S: (9.0, 13.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2139 Label [P: (93.0, 727.0), S: (102.0, 13.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2140 Label [P: (201.0, 727.0), S: (142.0, 13.0)]
+DBGRECT desktop_economy ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143 HBoxContainer [P: (54.0, 742.0), S: (289.0, 29.0)]
+DBGRECT desktop_economy Container@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143/@Control@2141 Control [P: (54.0, 742.0), S: (39.0, 29.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143/@Label@2142 Label [P: (93.0, 742.0), S: (250.0, 29.0)]
+DBGRECT desktop_economy ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144 HBoxContainer [P: (54.0, 773.0), S: (289.0, 13.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2145 Label [P: (54.0, 773.0), S: (18.0, 13.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2146 Label [P: (78.0, 773.0), S: (9.0, 13.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2147 Label [P: (93.0, 773.0), S: (108.0, 13.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2148 Label [P: (207.0, 773.0), S: (136.0, 13.0)]
+DBGRECT desktop_economy ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151 HBoxContainer [P: (54.0, 788.0), S: (289.0, 29.0)]
+DBGRECT desktop_economy Container@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151/@Control@2149 Control [P: (54.0, 788.0), S: (39.0, 29.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151/@Label@2150 Label [P: (93.0, 788.0), S: (250.0, 29.0)]
+DBGRECT desktop_economy oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2152 Label [P: (54.0, 819.0), S: (289.0, 147.0)]
+DBGRECT desktop_economy oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2153 Label [P: (54.0, 968.0), S: (289.0, 74.0)]
+DBGRECT desktop_economy oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2154 Label [P: (54.0, 1044.0), S: (289.0, 43.0)]
+DBGRECT desktop_economy Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2156 MarginContainer [P: (40.0, 1093.0), S: (315.0, 27.0)]
+DBGRECT desktop_economy 1/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2156/@Label@2155 Label [P: (54.0, 1103.0), S: (301.0, 13.0)]
+DBGRECT desktop_economy Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158 MarginContainer [P: (40.0, 1120.0), S: (315.0, 115.0)]
+DBGRECT desktop_economy orkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157 VBoxContainer [P: (54.0, 1120.0), S: (289.0, 109.0)]
+DBGRECT desktop_economy oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Label@2159 Label [P: (54.0, 1120.0), S: (289.0, 27.0)]
+DBGRECT desktop_economy ner@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161 HBoxContainer [P: (54.0, 1149.0), S: (289.0, 24.0)]
+DBGRECT desktop_economy oxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161/@Label@2160 Label [P: (54.0, 1154.0), S: (132.0, 14.0)]
+DBGRECT desktop_economy iner@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161/@OptionButton@2172 OptionButton [P: (194.0, 1149.0), S: (149.0, 24.0)]
+DBGRECT desktop_economy xContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Button@2173 Button [P: (54.0, 1175.0), S: (289.0, 26.0)]
+DBGRECT desktop_economy xContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Button@2175 Button [P: (54.0, 1203.0), S: (289.0, 26.0)]
+DBGRECT desktop_economy Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2177 MarginContainer [P: (40.0, 1235.0), S: (315.0, 27.0)]
+DBGRECT desktop_economy 1/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2177/@Label@2176 Label [P: (54.0, 1245.0), S: (301.0, 13.0)]
+DBGRECT desktop_economy Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179 MarginContainer [P: (40.0, 1262.0), S: (315.0, 124.0)]
+DBGRECT desktop_economy orkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179/@VBoxContainer@2178 VBoxContainer [P: (54.0, 1262.0), S: (289.0, 118.0)]
+DBGRECT desktop_economy oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179/@VBoxContainer@2178/@Label@2180 Label [P: (54.0, 1262.0), S: (289.0, 118.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2070/@ColorRect@2073 ColorRect [P: (40.0, 1386.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181 VBoxContainer [P: (40.0, 1387.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181/@Button@2182 Button [P: (40.0, 1387.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181/@ColorRect@2184 ColorRect [P: (40.0, 1417.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274 VBoxContainer [P: (40.0, 1418.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274/@Button@2275 Button [P: (40.0, 1418.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274/@ColorRect@2277 ColorRect [P: (40.0, 1448.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443 VBoxContainer [P: (40.0, 1449.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443/@Button@2444 Button [P: (40.0, 1449.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443/@ColorRect@2446 ColorRect [P: (40.0, 1479.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668 VBoxContainer [P: (40.0, 1480.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668/@Button@2669 Button [P: (40.0, 1480.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668/@ColorRect@2671 ColorRect [P: (40.0, 1510.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788 VBoxContainer [P: (40.0, 1511.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788/@Button@2789 Button [P: (40.0, 1511.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788/@ColorRect@2791 ColorRect [P: (40.0, 1541.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822 VBoxContainer [P: (40.0, 1542.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822/@Button@2823 Button [P: (40.0, 1542.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822/@ColorRect@2825 ColorRect [P: (40.0, 1572.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841 VBoxContainer [P: (40.0, 1573.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841/@Button@2842 Button [P: (40.0, 1573.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841/@ColorRect@2844 ColorRect [P: (40.0, 1603.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848 VBoxContainer [P: (40.0, 1604.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848/@Button@2849 Button [P: (40.0, 1604.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848/@ColorRect@2851 ColorRect [P: (40.0, 1634.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@156 Label [P: (380.0, 816.0), S: (165.0, 16.0)]
+DBGRECT desktop_economy oxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Control@157 Control [P: (380.0, 835.0), S: (120.0, 5.0)]
+DBGRECT desktop_economy VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@159 Label [P: (1291.0, 816.0), S: (19.0, 24.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11761 HBoxContainer [P: (1341.0, 719.0), S: (247.0, 22.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764 HBoxContainer [P: (1341.0, 743.0), S: (247.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764/@Label@11762 Label [P: (1341.0, 747.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764/@Label@11763 Label [P: (1467.0, 747.0), S: (121.0, 14.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767 HBoxContainer [P: (1341.0, 767.0), S: (247.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767/@Label@11765 Label [P: (1341.0, 771.0), S: (60.0, 14.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767/@Label@11766 Label [P: (1411.0, 771.0), S: (177.0, 14.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771 HBoxContainer [P: (1341.0, 791.0), S: (247.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771/@Label@11769 Label [P: (1341.0, 795.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771/@Label@11770 Label [P: (1467.0, 795.0), S: (121.0, 14.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774 HBoxContainer [P: (1341.0, 815.0), S: (247.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774/@Label@11772 Label [P: (1341.0, 819.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774/@Label@11773 Label [P: (1467.0, 819.0), S: (121.0, 14.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@124 PanelContainer [P: (0.0, 850.0), S: (1600.0, 24.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123 MarginContainer [P: (0.0, 851.0), S: (1600.0, 23.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_economy /@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094 Button [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_economy anelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_economy r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8095 Label [P: (14.0, 855.0), S: (62.0, 14.0)]
+DBGRECT desktop_economy r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8096 Label [P: (88.0, 855.0), S: (48.0, 14.0)]
+DBGRECT desktop_economy r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8097 Label [P: (148.0, 855.0), S: (6.0, 14.0)]
+DBGRECT desktop_economy 124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Control@8099 Control [P: (179.0, 851.0), S: (1076.0, 23.0)]
+DBGRECT desktop_economy nContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/TimelineCollapsedSlider HSlider [P: (1267.0, 854.0), S: (180.0, 16.0)]
+DBGRECT desktop_economy 124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Control@8100 Control [P: (1459.0, 851.0), S: (64.0, 23.0)]
+DBGRECT desktop_economy r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8101 Label [P: (1535.0, 855.0), S: (51.0, 14.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@141 PanelContainer [P: (0.0, 874.0), S: (1600.0, 26.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126 MarginContainer [P: (0.0, 875.0), S: (1600.0, 25.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125 HBoxContainer [P: (14.0, 875.0), S: (1572.0, 25.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass HBoxContainer [P: (14.0, 875.0), S: (96.0, 25.0)]
+DBGRECT desktop_economy ntainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass/@Label@128 Label [P: (14.0, 880.0), S: (96.0, 14.0)]
+DBGRECT desktop_economy @VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave HBoxContainer [P: (122.0, 875.0), S: (244.0, 25.0)]
+DBGRECT desktop_economy anelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136 HBoxContainer [P: (135.0, 875.0), S: (231.0, 25.0)]
+DBGRECT desktop_economy er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@137 Label [P: (135.0, 880.0), S: (9.0, 14.0)]
+DBGRECT desktop_economy er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@138 Label [P: (150.0, 880.0), S: (216.0, 14.0)]
+DBGRECT desktop_economy pp/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail Control [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_economy ner@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow HBoxContainer [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_economy lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@139 Label [P: (1015.0, 880.0), S: (294.0, 14.0)]
+DBGRECT desktop_economy lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@140 Label [P: (1321.0, 880.0), S: (265.0, 14.0)]
+FACTIONHUB ok    BUILD military: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD military: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD military: the strip's active cell is this tab
+DBG shot desktop_military lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=10881
+FACTIONHUB ok    BUILD relations: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD relations: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD relations: the strip's active cell is this tab
+DBG shot desktop_relations lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=11061
+DBGRECT desktop_relations er@31/@HBoxContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53 Control [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_relations iner@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter MarginContainer [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_relations ainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49 VBoxContainer [P: (0.0, 766.0), S: (39.0, 76.0)]
+DBGRECT desktop_relations VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@Label@50 Label [P: (14.0, 803.0), S: (11.0, 13.0)]
+DBGRECT desktop_relations Container@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@ColorRect@51 ColorRect [P: (12.0, 822.0), S: (14.0, 1.0)]
+DBGRECT desktop_relations VBoxContainer@38/@VBoxContainer@37/@Control@53/RailFootCounter/@VBoxContainer@49/@Label@52 Label [P: (14.0, 829.0), S: (11.0, 13.0)]
+DBGRECT desktop_relations ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136 HBoxContainer [P: (54.0, 727.0), S: (289.0, 13.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2137 Label [P: (54.0, 727.0), S: (18.0, 13.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2138 Label [P: (78.0, 727.0), S: (9.0, 13.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2139 Label [P: (93.0, 727.0), S: (102.0, 13.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2136/@Label@2140 Label [P: (201.0, 727.0), S: (142.0, 13.0)]
+DBGRECT desktop_relations ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143 HBoxContainer [P: (54.0, 742.0), S: (289.0, 29.0)]
+DBGRECT desktop_relations Container@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143/@Control@2141 Control [P: (54.0, 742.0), S: (39.0, 29.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2143/@Label@2142 Label [P: (93.0, 742.0), S: (250.0, 29.0)]
+DBGRECT desktop_relations ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144 HBoxContainer [P: (54.0, 773.0), S: (289.0, 13.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2145 Label [P: (54.0, 773.0), S: (18.0, 13.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2146 Label [P: (78.0, 773.0), S: (9.0, 13.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2147 Label [P: (93.0, 773.0), S: (108.0, 13.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2144/@Label@2148 Label [P: (207.0, 773.0), S: (136.0, 13.0)]
+DBGRECT desktop_relations ner@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151 HBoxContainer [P: (54.0, 788.0), S: (289.0, 29.0)]
+DBGRECT desktop_relations Container@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151/@Control@2149 Control [P: (54.0, 788.0), S: (39.0, 29.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@HBoxContainer@2151/@Label@2150 Label [P: (93.0, 788.0), S: (250.0, 29.0)]
+DBGRECT desktop_relations oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2152 Label [P: (54.0, 819.0), S: (289.0, 147.0)]
+DBGRECT desktop_relations oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2153 Label [P: (54.0, 968.0), S: (289.0, 74.0)]
+DBGRECT desktop_relations oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2094/@VBoxContainer@2093/@Label@2154 Label [P: (54.0, 1044.0), S: (289.0, 43.0)]
+DBGRECT desktop_relations Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2156 MarginContainer [P: (40.0, 1093.0), S: (315.0, 27.0)]
+DBGRECT desktop_relations 1/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2156/@Label@2155 Label [P: (54.0, 1103.0), S: (301.0, 13.0)]
+DBGRECT desktop_relations Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158 MarginContainer [P: (40.0, 1120.0), S: (315.0, 115.0)]
+DBGRECT desktop_relations orkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157 VBoxContainer [P: (54.0, 1120.0), S: (289.0, 109.0)]
+DBGRECT desktop_relations oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Label@2159 Label [P: (54.0, 1120.0), S: (289.0, 27.0)]
+DBGRECT desktop_relations ner@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161 HBoxContainer [P: (54.0, 1149.0), S: (289.0, 24.0)]
+DBGRECT desktop_relations oxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161/@Label@2160 Label [P: (54.0, 1154.0), S: (132.0, 14.0)]
+DBGRECT desktop_relations iner@2072/@MarginContainer@2158/@VBoxContainer@2157/@HBoxContainer@2161/@OptionButton@2172 OptionButton [P: (194.0, 1149.0), S: (149.0, 24.0)]
+DBGRECT desktop_relations xContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Button@2173 Button [P: (54.0, 1175.0), S: (289.0, 26.0)]
+DBGRECT desktop_relations xContainer@2070/@VBoxContainer@2072/@MarginContainer@2158/@VBoxContainer@2157/@Button@2175 Button [P: (54.0, 1203.0), S: (289.0, 26.0)]
+DBGRECT desktop_relations Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2177 MarginContainer [P: (40.0, 1235.0), S: (315.0, 27.0)]
+DBGRECT desktop_relations 1/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2177/@Label@2176 Label [P: (54.0, 1245.0), S: (301.0, 13.0)]
+DBGRECT desktop_relations Container@101/WorldWorkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179 MarginContainer [P: (40.0, 1262.0), S: (315.0, 124.0)]
+DBGRECT desktop_relations orkspace/@VBoxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179/@VBoxContainer@2178 VBoxContainer [P: (54.0, 1262.0), S: (289.0, 118.0)]
+DBGRECT desktop_relations oxContainer@2070/@VBoxContainer@2072/@MarginContainer@2179/@VBoxContainer@2178/@Label@2180 Label [P: (54.0, 1262.0), S: (289.0, 118.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2070/@ColorRect@2073 ColorRect [P: (40.0, 1386.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181 VBoxContainer [P: (40.0, 1387.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181/@Button@2182 Button [P: (40.0, 1387.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2181/@ColorRect@2184 ColorRect [P: (40.0, 1417.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274 VBoxContainer [P: (40.0, 1418.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274/@Button@2275 Button [P: (40.0, 1418.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2274/@ColorRect@2277 ColorRect [P: (40.0, 1448.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443 VBoxContainer [P: (40.0, 1449.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443/@Button@2444 Button [P: (40.0, 1449.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2443/@ColorRect@2446 ColorRect [P: (40.0, 1479.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668 VBoxContainer [P: (40.0, 1480.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668/@Button@2669 Button [P: (40.0, 1480.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2668/@ColorRect@2671 ColorRect [P: (40.0, 1510.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788 VBoxContainer [P: (40.0, 1511.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788/@Button@2789 Button [P: (40.0, 1511.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2788/@ColorRect@2791 ColorRect [P: (40.0, 1541.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822 VBoxContainer [P: (40.0, 1542.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822/@Button@2823 Button [P: (40.0, 1542.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2822/@ColorRect@2825 ColorRect [P: (40.0, 1572.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841 VBoxContainer [P: (40.0, 1573.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841/@Button@2842 Button [P: (40.0, 1573.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2841/@ColorRect@2844 ColorRect [P: (40.0, 1603.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations BoxContainer@83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848 VBoxContainer [P: (40.0, 1604.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations 83/@ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848/@Button@2849 Button [P: (40.0, 1604.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations @ScrollContainer@102/@VBoxContainer@101/WorldWorkspace/@VBoxContainer@2848/@ColorRect@2851 ColorRect [P: (40.0, 1634.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@156 Label [P: (380.0, 816.0), S: (165.0, 16.0)]
+DBGRECT desktop_relations oxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Control@157 Control [P: (380.0, 835.0), S: (120.0, 5.0)]
+DBGRECT desktop_relations VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@159 Label [P: (1291.0, 816.0), S: (19.0, 24.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11761 HBoxContainer [P: (1341.0, 719.0), S: (247.0, 22.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764 HBoxContainer [P: (1341.0, 743.0), S: (247.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764/@Label@11762 Label [P: (1341.0, 747.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11764/@Label@11763 Label [P: (1467.0, 747.0), S: (121.0, 14.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767 HBoxContainer [P: (1341.0, 767.0), S: (247.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767/@Label@11765 Label [P: (1341.0, 771.0), S: (60.0, 14.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11767/@Label@11766 Label [P: (1411.0, 771.0), S: (177.0, 14.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771 HBoxContainer [P: (1341.0, 791.0), S: (247.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771/@Label@11769 Label [P: (1341.0, 795.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11771/@Label@11770 Label [P: (1467.0, 795.0), S: (121.0, 14.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774 HBoxContainer [P: (1341.0, 815.0), S: (247.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774/@Label@11772 Label [P: (1341.0, 819.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@11702/@VBoxContainer@11701/@HBoxContainer@11774/@Label@11773 Label [P: (1467.0, 819.0), S: (121.0, 14.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@124 PanelContainer [P: (0.0, 850.0), S: (1600.0, 24.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123 MarginContainer [P: (0.0, 851.0), S: (1600.0, 23.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_relations /@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094 Button [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_relations anelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_relations r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8095 Label [P: (14.0, 855.0), S: (62.0, 14.0)]
+DBGRECT desktop_relations r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8096 Label [P: (88.0, 855.0), S: (48.0, 14.0)]
+DBGRECT desktop_relations r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8097 Label [P: (148.0, 855.0), S: (6.0, 14.0)]
+DBGRECT desktop_relations 124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Control@8099 Control [P: (179.0, 851.0), S: (1076.0, 23.0)]
+DBGRECT desktop_relations nContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/TimelineCollapsedSlider HSlider [P: (1267.0, 854.0), S: (180.0, 16.0)]
+DBGRECT desktop_relations 124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Control@8100 Control [P: (1459.0, 851.0), S: (64.0, 23.0)]
+DBGRECT desktop_relations r@124/@MarginContainer@123/@HBoxContainer@122/@Button@8094/@HBoxContainer@8102/@Label@8101 Label [P: (1535.0, 855.0), S: (51.0, 14.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@141 PanelContainer [P: (0.0, 874.0), S: (1600.0, 26.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126 MarginContainer [P: (0.0, 875.0), S: (1600.0, 25.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125 HBoxContainer [P: (14.0, 875.0), S: (1572.0, 25.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass HBoxContainer [P: (14.0, 875.0), S: (96.0, 25.0)]
+DBGRECT desktop_relations ntainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass/@Label@128 Label [P: (14.0, 880.0), S: (96.0, 14.0)]
+DBGRECT desktop_relations @VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave HBoxContainer [P: (122.0, 875.0), S: (244.0, 25.0)]
+DBGRECT desktop_relations anelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136 HBoxContainer [P: (135.0, 875.0), S: (231.0, 25.0)]
+DBGRECT desktop_relations er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@137 Label [P: (135.0, 880.0), S: (9.0, 14.0)]
+DBGRECT desktop_relations er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@138 Label [P: (150.0, 880.0), S: (216.0, 14.0)]
+DBGRECT desktop_relations pp/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail Control [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_relations ner@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow HBoxContainer [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_relations lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@139 Label [P: (1015.0, 880.0), S: (294.0, 14.0)]
+DBGRECT desktop_relations lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@140 Label [P: (1321.0, 880.0), S: (265.0, 14.0)]
+FACTIONHUB ok    BUILD history: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD history: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD history: the strip's active cell is this tab
+DBG shot desktop_history lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=11239
+FACTIONHUB ok    BUILD identity owns name, colour, government, culture, religion, ag. tech
+FACTIONHUB ok    BUILD identity does NOT carry the other tabs' sections
+FACTIONHUB ok    BUILD territory owns the fit and the overview
+FACTIONHUB ok    BUILD settlements owns the sublist
+FACTIONHUB ok    BUILD economy owns Currency, Tariffs and the Not-built note
+FACTIONHUB ok    BUILD economy keeps the Currency_<key> and Tariff_<id> node names
+FACTIONHUB ok    BUILD military owns the military block
+FACTIONHUB ok    BUILD history builds its Linked notes and Manual entries sections and carries no input control
+FACTIONHUB ok    BUILD relations builds a non-empty pane naming Relations, Faith and the not-built Diplomacy line
+FACTIONHUB ok    LAZY reopened on identity: still neither pass
+FACTIONHUB ok    LAZY Territory fetched the fits and not the military summary
+FACTIONHUB ok    LAZY Military fetched the military summary
+FACTIONHUB ok    OPEN a tab id is honoured
+FACTIONHUB ok    OPEN empty tab means the last tab used
+FACTIONHUB ok    OPEN unknown tab means the last tab used, not a blank pane
+FACTIONHUB ok    OPEN faction and tab together
+FACTIONHUB ok    OPEN an unknown faction id is ignored (the tab still applies)
+FACTIONHUB ok    OPEN select alone keeps the tab
+FACTIONHUB ok    FR02 precondition: the field really has focus
+FACTIONHUB ok    FR02 a tab switch commits the typed currency to the faction it was typed for
+FACTIONHUB ok    FR02 ... and to nobody else
+FACTIONHUB ok    FR02 the tab did change
+FACTIONHUB ok    FR02 precondition (faction switch): the field has focus
+FACTIONHUB ok    FR02 clicking another faction commits the field to the one it was typed for
+FACTIONHUB ok    FR02 ... and the faction switched to is untouched
+FACTIONHUB ok    FR02 the tab survives a faction switch
+FACTIONHUB ok    FR02 precondition (rename): the name field has focus
+FACTIONHUB ok    FR02 a tab switch commits a half-typed rename to its own faction
+FACTIONHUB ok    STALE precondition: three panes built
+FACTIONHUB ok    STALE a government edit drops the hidden panes and keeps the visible one
+FACTIONHUB ok    STALE ... and marks both caches stale
+FACTIONHUB ok    STALE ... and the engine took the edit
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 cat: the CIVIL dock drew buttons at all (the control for every absence below)
+FACTIONHUB ok    FH1 cat: exactly one 'Open factions…' button
+FACTIONHUB ok    FH1 cat: the old 'Faction roster…' label is gone
+FACTIONHUB ok    FH1 cat: Culture profiles… is retired (FH-2) and Settlement types… is still there (FH-3)
+FACTIONHUB ok    FH9 cat: control -- the Factions body was found and drew its kept rows
+FACTIONHUB ok    FH9 cat: the Identity colour, Linked notes and Not built blocks are gone (the hub carries them)
+FACTIONHUB ok    FH9 cat: the only buttons are Open factions, Settlement types and one per 'By province count' row
+DBG shot desktop_factions_category lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=14955
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH9 cat province row f=1 -> hub Territory: the hub is showing
+FACTIONHUB ok    FH9 cat province row f=1 -> hub Territory: landed on faction 1
+FACTIONHUB ok    FH9 cat province row f=1 -> hub Territory: landed on tab territory
+FACTIONHUB ok    FH9 cat province row f=1 -> hub Territory: exactly that pane is visible
+FACTIONHUB ok    FH9 hub carries the identity-colour jump and the emblem 'not built' note (moved off the category)
+FACTIONHUB ok    FH9 hub carries Linked notes with its open button and the 'what Cartalith fills in' prose
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 cat bare open (last faction, last tab): the hub is showing
+FACTIONHUB ok    FH1 cat bare open (last faction, last tab): landed on faction 2
+FACTIONHUB ok    FH1 cat bare open (last faction, last tab): landed on tab economy
+FACTIONHUB ok    FH1 cat bare open (last faction, last tab): exactly that pane is visible
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 data: the Records menu exists
+FACTIONHUB ok    FH1 data: exactly one row carries ID_FACTIONS
+FACTIONHUB ok    FH1 data: the row reads 'Factions…'
+FACTIONHUB ok    FH1 data bare open (last faction, last tab): the hub is showing
+FACTIONHUB ok    FH1 data bare open (last faction, last tab): landed on faction 2
+FACTIONHUB ok    FH1 data bare open (last faction, last tab): landed on tab economy
+FACTIONHUB ok    FH1 data bare open (last faction, last tab): exactly that pane is visible
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 dock pair_with=-1: exactly one 'Open in Factions…' action
+DBG shot desktop_dock_faction_card lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=16175
+FACTIONHUB ok    FH1 dock pair_with=-1: the hub is showing
+FACTIONHUB ok    FH1 dock pair_with=-1: landed on faction 1
+FACTIONHUB ok    FH1 dock pair_with=-1: landed on tab identity
+FACTIONHUB ok    FH1 dock pair_with=-1: exactly that pane is visible
+FACTIONHUB ok    FH1 dock pair_with=-1: the hub carries the pair (-1 when none)
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 dock pair_with=2: exactly one 'Open in Factions…' action
+FACTIONHUB ok    FH1 dock pair_with=2: the hub is showing
+FACTIONHUB ok    FH1 dock pair_with=2: landed on faction 1
+FACTIONHUB ok    FH1 dock pair_with=2: landed on tab relations
+FACTIONHUB ok    FH1 dock pair_with=2: exactly that pane is visible
+FACTIONHUB ok    FH1 dock pair_with=2: the hub carries the pair (-1 when none)
+FACTIONHUB ok    FH1 military: one row per faction
+FACTIONHUB ok    FH1 military: row 'veldmark -- 62/100 · 4 of 95 f' names a known faction
+FACTIONHUB ok    FH1 park precondition (1, economy)
+FACTIONHUB ok    FH1 military row f=2: the hub is showing
+FACTIONHUB ok    FH1 military row f=2: landed on faction 2
+FACTIONHUB ok    FH1 military row f=2: landed on tab military
+FACTIONHUB ok    FH1 military row f=2: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'korrath -- 51/100 · 4 of 61 fo' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=3: the hub is showing
+FACTIONHUB ok    FH1 military row f=3: landed on faction 3
+FACTIONHUB ok    FH1 military row f=3: landed on tab military
+FACTIONHUB ok    FH1 military row f=3: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'mirelle -- 44/100 · 1 of 5 for' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=5: the hub is showing
+FACTIONHUB ok    FH1 military row f=5: landed on faction 5
+FACTIONHUB ok    FH1 military row f=5: landed on tab military
+FACTIONHUB ok    FH1 military row f=5: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'draumr league -- 39/100 · 2 of' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=6: the hub is showing
+FACTIONHUB ok    FH1 military row f=6: landed on faction 6
+FACTIONHUB ok    FH1 military row f=6: landed on tab military
+FACTIONHUB ok    FH1 military row f=6: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'aurelia -- 36/100 · 1 of 44 fo' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=1: the hub is showing
+FACTIONHUB ok    FH1 military row f=1: landed on faction 1
+FACTIONHUB ok    FH1 military row f=1: landed on tab military
+FACTIONHUB ok    FH1 military row f=1: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'sythe dominion -- 14/100 · 1 o' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=4: the hub is showing
+FACTIONHUB ok    FH1 military row f=4: landed on faction 4
+FACTIONHUB ok    FH1 military row f=4: landed on tab military
+FACTIONHUB ok    FH1 military row f=4: exactly that pane is visible
+FACTIONHUB ok    FH1 military: the rows covered every faction
+FACTIONHUB ok    FH1 relations: one row per pair
+FACTIONHUB ok    FH1 relations: row 'aurelia ↔ sythe dominion -- fr' matches a pair
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH6 relations row a=1 b=4: the hub is showing
+FACTIONHUB ok    FH6 relations row a=1 b=4: landed on faction 1
+FACTIONHUB ok    FH6 relations row a=1 b=4: landed on tab relations
+FACTIONHUB ok    FH6 relations row a=1 b=4: exactly that pane is visible
+FACTIONHUB ok    FH6 relations row a=1 b=4: the hub was told b as the pair (RL-01)
+FACTIONHUB ok    FH6 relations row a=1 b=4: b's card exists and is marked
+FACTIONHUB ok    FH6 relations row a=1 b=4: b is marked in the text ('▸ Sythe Dominion')
+FACTIONHUB ok    FH1 relations: row 'aurelia ↔ draumr league -- neu' matches a pair
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH6 relations row a=1 b=6: the hub is showing
+FACTIONHUB ok    FH6 relations row a=1 b=6: landed on faction 1
+FACTIONHUB ok    FH6 relations row a=1 b=6: landed on tab relations
+FACTIONHUB ok    FH6 relations row a=1 b=6: exactly that pane is visible
+FACTIONHUB ok    FH6 relations row a=1 b=6: the hub was told b as the pair (RL-01)
+FACTIONHUB ok    FH6 relations row a=1 b=6: b's card exists and is marked
+FACTIONHUB ok    FH6 relations row a=1 b=6: b is marked in the text ('▸ Draumr League')
+FACTIONHUB ok    FH1 relations: row 'sythe dominion ↔ draumr league' matches a pair
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH6 relations row a=4 b=6: the hub is showing
+FACTIONHUB ok    FH6 relations row a=4 b=6: landed on faction 4
+FACTIONHUB ok    FH6 relations row a=4 b=6: landed on tab relations
+FACTIONHUB ok    FH6 relations row a=4 b=6: exactly that pane is visible
+FACTIONHUB ok    FH6 relations row a=4 b=6: the hub was told b as the pair (RL-01)
+FACTIONHUB ok    FH6 relations row a=4 b=6: b's card exists and is marked
+FACTIONHUB ok    FH6 relations row a=4 b=6: b is marked in the text ('▸ Draumr League')
+FACTIONHUB ok    FH1 relations: the loop pressed at least one row
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 carto: exactly one 'Faction identity colours' jump
+FACTIONHUB ok    FH1 carto jump (last faction, Identity tab): the hub is showing
+FACTIONHUB ok    FH1 carto jump (last faction, Identity tab): landed on faction 2
+FACTIONHUB ok    FH1 carto jump (last faction, Identity tab): landed on tab identity
+FACTIONHUB ok    FH1 carto jump (last faction, Identity tab): exactly that pane is visible
+FACTIONHUB ok    FH1 the entry-point leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH2 precondition: a faction with settlements exists
+FACTIONHUB ok    FH2 get_cultures() returns the seven cultures
+FACTIONHUB ok    FH2 ... and the rows carry real terrain affinities
+FACTIONHUB ok    FH2 the Identity tab's Culture picker offers all seven cultures
+FACTIONHUB ok    FH2 card (imperial): the Culture card exists inside the Identity pane
+FACTIONHUB ok    FH2 card (imperial): exactly one card in the window
+FACTIONHUB ok    FH2 card (imperial): the profile names the faction's culture (imperial)
+FACTIONHUB ok    FH2 card (imperial): terrain theme read from terrain_affinity ()
+FACTIONHUB ok    FH2 card (imperial): the reach line states faction_count (1)
+FACTIONHUB ok    FH2 card (imperial): the culture has real settlements (the control for the pool checks)
+FACTIONHUB ok    FH2 card (imperial): Name pool shows min(8, real settlements) chips
+FACTIONHUB ok    FH2 card (imperial): every chip is a real settlement of a faction on this culture, by its real name
+FACTIONHUB ok    FH2 card (imperial): chips are sorted by population, largest first
+FACTIONHUB ok    FH2 card (imperial): 'Also used by (0)' header
+FACTIONHUB ok    FH2 card (imperial): the Also-used-by group exists
+FACTIONHUB ok    FH2 card (imperial): one banner row per other faction (0)
+FACTIONHUB ok    FH2 card (imperial): each other faction is named
+FACTIONHUB ok    FH2 card (imperial): no-others state says so
+DBG shot desktop_culture_card lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=19720
+FACTIONHUB ok    FH2 shared: the engine puts the other faction on this culture
+FACTIONHUB ok    FH2 card shared with Veldmark: the Culture card exists inside the Identity pane
+FACTIONHUB ok    FH2 card shared with Veldmark: exactly one card in the window
+FACTIONHUB ok    FH2 card shared with Veldmark: the profile names the faction's culture (imperial)
+FACTIONHUB ok    FH2 card shared with Veldmark: terrain theme read from terrain_affinity ()
+FACTIONHUB ok    FH2 card shared with Veldmark: the reach line states faction_count (2)
+FACTIONHUB ok    FH2 card shared with Veldmark: the culture has real settlements (the control for the pool checks)
+FACTIONHUB ok    FH2 card shared with Veldmark: Name pool shows min(8, real settlements) chips
+FACTIONHUB ok    FH2 card shared with Veldmark: every chip is a real settlement of a faction on this culture, by its real name
+FACTIONHUB ok    FH2 card shared with Veldmark: chips are sorted by population, largest first
+FACTIONHUB ok    FH2 card shared with Veldmark: 'Also used by (1)' header
+FACTIONHUB ok    FH2 card shared with Veldmark: the Also-used-by group exists
+FACTIONHUB ok    FH2 card shared with Veldmark: one banner row per other faction (1)
+FACTIONHUB ok    FH2 card shared with Veldmark: each other faction is named
+DBG shot desktop_culture_card_shared lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=19933
+FACTIONHUB ok    FH2 an unused culture exists to switch to
+FACTIONHUB ok    FH2 the picker offers 'common'
+FACTIONHUB ok    FH2 the culture change reached the engine (fresh get_factions() read)
+FACTIONHUB ok    FH2 ... and touched no other faction
+FACTIONHUB ok    FH2 the card reflects the new culture without reopening the window
+FACTIONHUB ok    FH2 card on common (nobody else): the Culture card exists inside the Identity pane
+FACTIONHUB ok    FH2 card on common (nobody else): exactly one card in the window
+FACTIONHUB ok    FH2 card on common (nobody else): the profile names the faction's culture (common)
+FACTIONHUB ok    FH2 card on common (nobody else): terrain theme read from terrain_affinity ()
+FACTIONHUB ok    FH2 card on common (nobody else): the reach line states faction_count (1)
+FACTIONHUB ok    FH2 card on common (nobody else): the culture has real settlements (the control for the pool checks)
+FACTIONHUB ok    FH2 card on common (nobody else): Name pool shows min(8, real settlements) chips
+FACTIONHUB ok    FH2 card on common (nobody else): every chip is a real settlement of a faction on this culture, by its real name
+FACTIONHUB ok    FH2 card on common (nobody else): chips are sorted by population, largest first
+FACTIONHUB ok    FH2 card on common (nobody else): 'Also used by (0)' header
+FACTIONHUB ok    FH2 card on common (nobody else): the Also-used-by group exists
+FACTIONHUB ok    FH2 card on common (nobody else): one banner row per other faction (0)
+FACTIONHUB ok    FH2 card on common (nobody else): each other faction is named
+FACTIONHUB ok    FH2 card on common (nobody else): no-others state says so
+FACTIONHUB ok    FH2 reroll precondition: a hidden pane exists to go stale
+FACTIONHUB ok    FH2 reroll precondition: the pool has chips
+FACTIONHUB ok    FH2 a reroll chip changes the real settlement's name in the engine (1 press)
+FACTIONHUB ok    FH2 ... and emits roster_changed after the engine call
+FACTIONHUB ok    FH2 ... and the card's chip shows the new name
+FACTIONHUB ok    FH2 ... and a reroll never changes the culture
+FACTIONHUB ok    FH2 ... and drops the hidden panes, keeping the visible one
+FACTIONHUB ok    FH2 FR02 a half-typed field survives a reroll (card-only refill) and keeps focus
+FACTIONHUB ok    FH2 ... and it was not committed to anyone by the reroll
+FACTIONHUB ok    FH2 the Settlements tab lists the rerolled name (it was rebuilt, not stale)
+FACTIONHUB ok    FH2 FR02 ... and the tab switch committed the typed name to its own faction
+FACTIONHUB ok    FH2 link: exactly one 'Which faction has which culture' button
+FACTIONHUB ok    FH1 park precondition (2, territory)
+FACTIONHUB ok    FH2 culture link (last faction, Identity): the hub is showing
+FACTIONHUB ok    FH2 culture link (last faction, Identity): landed on faction 2
+FACTIONHUB ok    FH2 culture link (last faction, Identity): landed on tab identity
+FACTIONHUB ok    FH2 culture link (last faction, Identity): exactly that pane is visible
+FACTIONHUB ok    FH2 link: the Culture card is built and in the tree
+FACTIONHUB ok    FH2 retired: app has no culture_profiles_window field
+FACTIONHUB ok    FH2 retired: app has no open_culture_profiles()
+FACTIONHUB ok    FH2 retired: the script file is gone
+FACTIONHUB ok    FH2 the culture-fold leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH3 the Identity tab has a Default settlement type picker
+FACTIONHUB ok    FH3 ... labelled in the pane
+FACTIONHUB ok    FH3 ... offering None then each library type, in library order
+FACTIONHUB ok    FH3 ... starting on None, with the store holding no default
+DBG shot desktop_default_type lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=22218
+FACTIONHUB ok    FH3 a pick sets THIS faction's default in the real store
+FACTIONHUB ok    FH3 ... and touches no other faction
+FACTIONHUB ok    FH3 ... without announcing a roster change (nothing the roster shows moved)
+FACTIONHUB ok    FH3 ... and the document carries it under the faction's id
+FACTIONHUB ok    FH3 the other faction's picker shows None, not the pick
+FACTIONHUB ok    FH3 switching back, the pick is still shown
+FACTIONHUB ok    FH3 precondition: the other faction's list row exists
+FACTIONHUB ok    FH3 a list-row switch lands on the other faction's own picker (None)
+FACTIONHUB ok    FH3 ... and back again
+FACTIONHUB ok    FH3 FR02 precondition: the name field exists
+FACTIONHUB ok    FH3 FR02 a pick keeps a half-typed name and its focus (no rebuild under it)
+FACTIONHUB ok    FH3 ... and the pick itself landed
+FACTIONHUB ok    FH3 FR02 ... and the tab switch committed the name to its own faction
+FACTIONHUB ok    FH3 None restores the empty default
+FACTIONHUB ok    FH3 ... and the document drops the faction
+FACTIONHUB ok    FH3 the store's document round-trips unchanged
+FACTIONHUB ok    FH3 a deleted type is gone from the picker and the faction shows None
+FACTIONHUB ok    FH3 a stored id naming no type is shown as None, not as the first type
+FACTIONHUB ok    FH3 the window's per-faction column is gone: only the type editor's four pickers remain (not four plus one per faction)
+FACTIONHUB ok    FH3 ... and no faction is listed in it
+FACTIONHUB ok    FH3 ... which no longer carries the old column's note
+FACTIONHUB ok    FH3 the window carries the Factions > Identity link
+FACTIONHUB ok    FH1 park precondition (2, territory)
+FACTIONHUB ok    FH3 the link closes the library and opens the hub on Identity
+FACTIONHUB ok    FH3 ... where the picker is built
+FACTIONHUB ok    FH3 the default-type leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH4 the Territory pane is built
+FACTIONHUB ok    FH4 LAZY building the tab never ran the influence pass
+FACTIONHUB ok    FH4 precondition: this world has a claim grid, so the stats are not empty
+FACTIONHUB ok    FH4 the claim figures read the engine's own numbers (cells, km², contested)
+FACTIONHUB ok    FH4 ... and they are real (a faction with settlements claims cells)
+FACTIONHUB ok    FH4 the existing fit verdict/mix is still on the tab
+FACTIONHUB ok    FH4 the capital line is still on the tab
+FACTIONHUB ok    FH4 precondition: faction 1 owns provinces in this world
+FACTIONHUB ok    FH4 the provinces list has one row per bridge.provinces() entry of this faction
+FACTIONHUB ok    FH4 the engine reports a cell count for every province of this faction
+FACTIONHUB ok    FH4 ... and every reported count is positive (a province with no cell is not listed)
+FACTIONHUB ok    FH4 ... each reading its own name and capital
+FACTIONHUB ok    FH4 ... under a heading that carries the count
+FACTIONHUB ok    FH4 ... each province line shows its cell count and the stale 'not exposed' note is gone
+FACTIONHUB ok    FH4 influence reads 'Not run yet' before the button
+FACTIONHUB ok    FH4 the Analyse influence button exists
+FACTIONHUB ok    FH4 precondition: the engine can analyse influence on this world
+FACTIONHUB ok    FH4 pressing it ran the pass and cached it
+FACTIONHUB ok    FH4 the influence reach line is this faction's engine row
+FACTIONHUB ok    FH4 every border this faction takes part in is listed, naming the OTHER side
+FACTIONHUB ok    FH4 ... and no border it is not part of (row count matches)
+FACTIONHUB ok    FH4 ... with the caption that it is not the painted claims
+DBG shot desktop_territory_influence lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=24618
+FACTIONHUB ok    FH4 no 'clear claims' control is on the tab
+FACTIONHUB ok    FH4 Focus on capital is present
+FACTIONHUB ok    FH4 ... and closes the hub to show the map
+FACTIONHUB ok    FH4 the Claim cells for this faction button exists
+DBG shot desktop_territory lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=24852
+DBGRECT desktop_territory er@31/@HBoxContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53 Control [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_territory xContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/@Label@48 Label [P: (14.0, 836.0), S: (65.0, 13.0)]
+DBGRECT desktop_territory ntainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Button@31576 Button [P: (54.0, 736.0), S: (289.0, 56.0)]
+DBGRECT desktop_territory ntainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Button@31577 Button [P: (54.0, 794.0), S: (289.0, 56.0)]
+DBGRECT desktop_territory ntainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Button@31578 Button [P: (54.0, 852.0), S: (289.0, 56.0)]
+DBGRECT desktop_territory ontainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Label@31579 Label [P: (54.0, 910.0), S: (289.0, 117.0)]
+DBGRECT desktop_territory ntainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Button@31580 Button [P: (54.0, 1029.0), S: (289.0, 40.0)]
+DBGRECT desktop_territory Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@3982/@ColorRect@3985 ColorRect [P: (40.0, 1075.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000 VBoxContainer [P: (40.0, 1076.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@Button@4001 Button [P: (40.0, 1076.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory @102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@Button@4001/@Label@4004 Label [P: (175.0, 1076.0), S: (168.0, 30.0)]
+DBGRECT desktop_territory Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@ColorRect@4003 ColorRect [P: (40.0, 1106.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014 VBoxContainer [P: (40.0, 1107.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014/@Button@4015 Button [P: (40.0, 1107.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014/@ColorRect@4017 ColorRect [P: (40.0, 1137.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037 VBoxContainer [P: (40.0, 1138.0), S: (315.0, 31.0)]
+DBGRECT desktop_territory ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037/@Button@4038 Button [P: (40.0, 1138.0), S: (315.0, 30.0)]
+DBGRECT desktop_territory Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037/@ColorRect@4040 ColorRect [P: (40.0, 1168.0), S: (315.0, 1.0)]
+DBGRECT desktop_territory VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@156 Label [P: (380.0, 816.0), S: (165.0, 16.0)]
+DBGRECT desktop_territory oxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Control@157 Control [P: (380.0, 835.0), S: (120.0, 5.0)]
+DBGRECT desktop_territory VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@159 Label [P: (1291.0, 816.0), S: (19.0, 24.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31817 HBoxContainer [P: (1341.0, 723.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31817/@Label@31815 Label [P: (1341.0, 727.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31817/@Button@31816 Button [P: (1467.0, 723.0), S: (113.0, 22.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31820 HBoxContainer [P: (1341.0, 747.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31820/@Label@31818 Label [P: (1341.0, 751.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31820/@Button@31819 Button [P: (1467.0, 747.0), S: (113.0, 22.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31823 HBoxContainer [P: (1341.0, 771.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31823/@Label@31821 Label [P: (1341.0, 775.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31823/@Button@31822 Button [P: (1467.0, 771.0), S: (113.0, 22.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31826 HBoxContainer [P: (1341.0, 795.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31826/@Label@31824 Label [P: (1341.0, 799.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31826/@Button@31825 Button [P: (1467.0, 795.0), S: (113.0, 22.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31829 HBoxContainer [P: (1341.0, 819.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31829/@Label@31827 Label [P: (1341.0, 823.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31829/@Button@31828 Button [P: (1467.0, 819.0), S: (113.0, 22.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31832 HBoxContainer [P: (1341.0, 843.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31832/@Label@31830 Label [P: (1341.0, 847.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31832/@Button@31831 Button [P: (1467.0, 843.0), S: (113.0, 22.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31835 HBoxContainer [P: (1341.0, 867.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31835/@Label@31833 Label [P: (1341.0, 871.0), S: (116.0, 14.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31796/@VBoxContainer@31795/@HBoxContainer@31835/@Button@31834 Button [P: (1467.0, 867.0), S: (113.0, 22.0)]
+DBGRECT desktop_territory lContainer@120/@VBoxContainer@119/@MarginContainer@31796/@VBoxContainer@31795/@Label@31836 Label [P: (1341.0, 891.0), S: (239.0, 12.0)]
+DBGRECT desktop_territory iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@31838 MarginContainer [P: (1327.0, 909.0), S: (265.0, 27.0)]
+DBGRECT desktop_territory xContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@31838/@Label@31837 Label [P: (1341.0, 919.0), S: (251.0, 13.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31841 HBoxContainer [P: (1341.0, 936.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory iner@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31841/@ColorRect@31842 ColorRect [P: (1341.0, 941.0), S: (11.0, 11.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31841/@Button@31843 Button [P: (1361.0, 936.0), S: (108.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31841/@Label@31844 Label [P: (1478.0, 940.0), S: (26.0, 13.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31841/@Label@31845 Label [P: (1513.0, 938.0), S: (67.0, 17.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31846 HBoxContainer [P: (1341.0, 960.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory iner@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31846/@ColorRect@31847 ColorRect [P: (1341.0, 965.0), S: (11.0, 11.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31846/@Button@31848 Button [P: (1361.0, 960.0), S: (115.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31846/@Label@31849 Label [P: (1485.0, 964.0), S: (26.0, 13.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31846/@Label@31850 Label [P: (1520.0, 962.0), S: (60.0, 17.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31851 HBoxContainer [P: (1341.0, 984.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory iner@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31851/@ColorRect@31852 ColorRect [P: (1341.0, 989.0), S: (11.0, 11.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31851/@Button@31853 Button [P: (1361.0, 984.0), S: (134.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31851/@Label@31854 Label [P: (1504.0, 988.0), S: (26.0, 13.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31851/@Label@31855 Label [P: (1539.0, 986.0), S: (41.0, 17.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31856 HBoxContainer [P: (1341.0, 1008.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory iner@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31856/@ColorRect@31857 ColorRect [P: (1341.0, 1013.0), S: (11.0, 11.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31856/@Button@31858 Button [P: (1361.0, 1008.0), S: (134.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31856/@Label@31859 Label [P: (1504.0, 1012.0), S: (26.0, 13.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31856/@Label@31860 Label [P: (1539.0, 1010.0), S: (41.0, 17.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31861 HBoxContainer [P: (1341.0, 1032.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory iner@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31861/@ColorRect@31862 ColorRect [P: (1341.0, 1037.0), S: (11.0, 11.0)]
+DBGRECT desktop_territory ntainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31861/@Button@31863 Button [P: (1361.0, 1032.0), S: (134.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31861/@Label@31864 Label [P: (1504.0, 1036.0), S: (26.0, 13.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31861/@Label@31865 Label [P: (1539.0, 1034.0), S: (41.0, 17.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31868 HBoxContainer [P: (1341.0, 1056.0), S: (239.0, 22.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31868/@Label@31866 Label [P: (1341.0, 1060.0), S: (50.0, 13.0)]
+DBGRECT desktop_territory iner@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31868/@ColorRect@31867 ColorRect [P: (1399.0, 1066.0), S: (181.0, 1.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31869 HBoxContainer [P: (1341.0, 1080.0), S: (239.0, 6.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31869/@Panel@31870 Panel [P: (1341.0, 1080.0), S: (143.0, 6.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31869/@Panel@31871 Panel [P: (1484.0, 1080.0), S: (48.0, 6.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31869/@Panel@31872 Panel [P: (1532.0, 1080.0), S: (48.0, 6.0)]
+DBGRECT desktop_territory er@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31875 HBoxContainer [P: (1341.0, 1088.0), S: (239.0, 13.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31875/@Label@31873 Label [P: (1341.0, 1088.0), S: (202.0, 13.0)]
+DBGRECT desktop_territory ontainer@119/@MarginContainer@31840/@VBoxContainer@31839/@HBoxContainer@31875/@Label@31874 Label [P: (1547.0, 1088.0), S: (33.0, 13.0)]
+DBGRECT desktop_territory lContainer@120/@VBoxContainer@119/@MarginContainer@31840/@VBoxContainer@31839/@Label@31876 Label [P: (1341.0, 1103.0), S: (239.0, 102.0)]
+DBGRECT desktop_territory iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@31878 MarginContainer [P: (1327.0, 1211.0), S: (265.0, 27.0)]
+DBGRECT desktop_territory xContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@31878/@Label@31877 Label [P: (1341.0, 1221.0), S: (251.0, 13.0)]
+DBGRECT desktop_territory iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@31880 MarginContainer [P: (1327.0, 1238.0), S: (265.0, 18.0)]
+DBGRECT desktop_territory ontainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@31880/InspectHistory VBoxContainer [P: (1341.0, 1238.0), S: (239.0, 12.0)]
+DBGRECT desktop_territory @ScrollContainer@120/@VBoxContainer@119/@MarginContainer@31880/InspectHistory/@Label@31881 Label [P: (1341.0, 1238.0), S: (239.0, 12.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@124 PanelContainer [P: (0.0, 850.0), S: (1600.0, 24.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123 MarginContainer [P: (0.0, 851.0), S: (1600.0, 23.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_territory @VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@28688 Button [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_territory elContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@28688/@HBoxContainer@28696 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_territory 24/@MarginContainer@123/@HBoxContainer@122/@Button@28688/@HBoxContainer@28696/@Label@28689 Label [P: (14.0, 855.0), S: (62.0, 14.0)]
+DBGRECT desktop_territory 24/@MarginContainer@123/@HBoxContainer@122/@Button@28688/@HBoxContainer@28696/@Label@28690 Label [P: (88.0, 855.0), S: (24.0, 14.0)]
+DBGRECT desktop_territory 24/@MarginContainer@123/@HBoxContainer@122/@Button@28688/@HBoxContainer@28696/@Label@28691 Label [P: (124.0, 855.0), S: (6.0, 14.0)]
+DBGRECT desktop_territory /@MarginContainer@123/@HBoxContainer@122/@Button@28688/@HBoxContainer@28696/@Control@28693 Control [P: (155.0, 851.0), S: (1100.0, 23.0)]
+DBGRECT desktop_territory ontainer@123/@HBoxContainer@122/@Button@28688/@HBoxContainer@28696/TimelineCollapsedSlider HSlider [P: (1267.0, 854.0), S: (180.0, 16.0)]
+DBGRECT desktop_territory /@MarginContainer@123/@HBoxContainer@122/@Button@28688/@HBoxContainer@28696/@Control@28694 Control [P: (1459.0, 851.0), S: (64.0, 23.0)]
+DBGRECT desktop_territory 24/@MarginContainer@123/@HBoxContainer@122/@Button@28688/@HBoxContainer@28696/@Label@28695 Label [P: (1535.0, 855.0), S: (51.0, 14.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@141 PanelContainer [P: (0.0, 874.0), S: (1600.0, 26.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126 MarginContainer [P: (0.0, 875.0), S: (1600.0, 25.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125 HBoxContainer [P: (14.0, 875.0), S: (1572.0, 25.0)]
+DBGRECT desktop_territory App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass HBoxContainer [P: (14.0, 875.0), S: (96.0, 25.0)]
+DBGRECT desktop_territory ntainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass/@Label@128 Label [P: (14.0, 880.0), S: (96.0, 14.0)]
+DBGRECT desktop_territory @VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave HBoxContainer [P: (122.0, 875.0), S: (244.0, 25.0)]
+DBGRECT desktop_territory anelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136 HBoxContainer [P: (135.0, 875.0), S: (231.0, 25.0)]
+DBGRECT desktop_territory er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@137 Label [P: (135.0, 880.0), S: (9.0, 14.0)]
+DBGRECT desktop_territory er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@138 Label [P: (150.0, 880.0), S: (216.0, 14.0)]
+DBGRECT desktop_territory pp/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail Control [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_territory ner@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow HBoxContainer [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_territory lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@139 Label [P: (1153.0, 880.0), S: (294.0, 14.0)]
+DBGRECT desktop_territory lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@140 Label [P: (1459.0, 880.0), S: (127.0, 14.0)]
+FACTIONHUB ok    FH4 fixture: the civilization workspace is found, and no faction is picked for the tool yet
+FACTIONHUB ok    FH4 precondition: another tool is armed
+FACTIONHUB ok    FH4 pressing Claim arms the Territory tool
+FACTIONHUB ok    FH4 ... with THIS faction picked, as the context card's row does
+FACTIONHUB ok    FH4 ... and hides the hub so the map can be painted on
+FACTIONHUB ok    FH4 precondition: the real list row for the second faction exists
+FACTIONHUB ok    FH4 a selection change refreshes the claim figures to the new faction's
+FACTIONHUB ok    FH4 ... and the provinces list to the new faction's
+FACTIONHUB ok    FH4 ... and the cached influence is re-filtered, not re-run, for the new faction
+FACTIONHUB ok    FH4 healthy world: no stale chip while stale_stages() has no civ entry
+FACTIONHUB ok    FH4 fixture: a settlement edit was accepted
+FACTIONHUB ok    FH4 fixture: the engine now reports the civ stage stale
+FACTIONHUB ok    FH4 the stale chip appears and names the engine's reason
+DBG shot desktop_territory_stale lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=25805
+FACTIONHUB ok    FH4 the territory leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH6 the Economy pane is built
+FACTIONHUB ok    FH6 precondition: the engine has an economy row for faction 1
+FACTIONHUB ok    FH6 the economy figures read the engine's population and food capacity
+FACTIONHUB ok    FH6 ... and say the surplus sign in words, not a bare minus
+FACTIONHUB ok    FH6 the strategic / exports / imports line equals the engine's lists
+FACTIONHUB ok    FH6 Currency and Tariffs are kept verbatim (node names)
+FACTIONHUB ok    FH6 the readout sits above Currency (reading order)
+DBG shot desktop_economy lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=26052
+DBGRECT desktop_economy er@31/@HBoxContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53 Control [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_economy xContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/@Label@48 Label [P: (14.0, 836.0), S: (65.0, 13.0)]
+DBGRECT desktop_economy ntainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Button@31576 Button [P: (54.0, 736.0), S: (289.0, 56.0)]
+DBGRECT desktop_economy ntainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Button@31577 Button [P: (54.0, 794.0), S: (289.0, 56.0)]
+DBGRECT desktop_economy ntainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Button@31578 Button [P: (54.0, 852.0), S: (289.0, 56.0)]
+DBGRECT desktop_economy ontainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Label@31579 Label [P: (54.0, 910.0), S: (289.0, 117.0)]
+DBGRECT desktop_economy ntainer@3982/@VBoxContainer@3984/@MarginContainer@31570/@VBoxContainer@31569/@Button@31580 Button [P: (54.0, 1029.0), S: (289.0, 40.0)]
+DBGRECT desktop_economy Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@3982/@ColorRect@3985 ColorRect [P: (40.0, 1075.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000 VBoxContainer [P: (40.0, 1076.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@Button@4001 Button [P: (40.0, 1076.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy @102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@Button@4001/@Label@4004 Label [P: (175.0, 1076.0), S: (168.0, 30.0)]
+DBGRECT desktop_economy Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@ColorRect@4003 ColorRect [P: (40.0, 1106.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014 VBoxContainer [P: (40.0, 1107.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014/@Button@4015 Button [P: (40.0, 1107.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014/@ColorRect@4017 ColorRect [P: (40.0, 1137.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037 VBoxContainer [P: (40.0, 1138.0), S: (315.0, 31.0)]
+DBGRECT desktop_economy ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037/@Button@4038 Button [P: (40.0, 1138.0), S: (315.0, 30.0)]
+DBGRECT desktop_economy Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037/@ColorRect@4040 ColorRect [P: (40.0, 1168.0), S: (315.0, 1.0)]
+DBGRECT desktop_economy VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@156 Label [P: (380.0, 816.0), S: (165.0, 16.0)]
+DBGRECT desktop_economy oxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Control@157 Control [P: (380.0, 835.0), S: (120.0, 5.0)]
+DBGRECT desktop_economy VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@159 Label [P: (1291.0, 816.0), S: (19.0, 24.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34715 HBoxContainer [P: (1341.0, 723.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34715/@Label@34713 Label [P: (1341.0, 727.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34715/@Button@34714 Button [P: (1467.0, 723.0), S: (113.0, 22.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34718 HBoxContainer [P: (1341.0, 747.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34718/@Label@34716 Label [P: (1341.0, 751.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34718/@Button@34717 Button [P: (1467.0, 747.0), S: (113.0, 22.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34721 HBoxContainer [P: (1341.0, 771.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34721/@Label@34719 Label [P: (1341.0, 775.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34721/@Button@34720 Button [P: (1467.0, 771.0), S: (113.0, 22.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34724 HBoxContainer [P: (1341.0, 795.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34724/@Label@34722 Label [P: (1341.0, 799.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34724/@Button@34723 Button [P: (1467.0, 795.0), S: (113.0, 22.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34727 HBoxContainer [P: (1341.0, 819.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34727/@Label@34725 Label [P: (1341.0, 823.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34727/@Button@34726 Button [P: (1467.0, 819.0), S: (113.0, 22.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34730 HBoxContainer [P: (1341.0, 843.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34730/@Label@34728 Label [P: (1341.0, 847.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34730/@Button@34729 Button [P: (1467.0, 843.0), S: (113.0, 22.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34733 HBoxContainer [P: (1341.0, 867.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34733/@Label@34731 Label [P: (1341.0, 871.0), S: (116.0, 14.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34694/@VBoxContainer@34693/@HBoxContainer@34733/@Button@34732 Button [P: (1467.0, 867.0), S: (113.0, 22.0)]
+DBGRECT desktop_economy lContainer@120/@VBoxContainer@119/@MarginContainer@34694/@VBoxContainer@34693/@Label@34734 Label [P: (1341.0, 891.0), S: (239.0, 12.0)]
+DBGRECT desktop_economy iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@34736 MarginContainer [P: (1327.0, 909.0), S: (265.0, 27.0)]
+DBGRECT desktop_economy xContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@34736/@Label@34735 Label [P: (1341.0, 919.0), S: (251.0, 13.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34739 HBoxContainer [P: (1341.0, 936.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy iner@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34739/@ColorRect@34740 ColorRect [P: (1341.0, 941.0), S: (11.0, 11.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34739/@Button@34741 Button [P: (1361.0, 936.0), S: (108.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34739/@Label@34742 Label [P: (1478.0, 940.0), S: (26.0, 13.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34739/@Label@34743 Label [P: (1513.0, 938.0), S: (67.0, 17.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34744 HBoxContainer [P: (1341.0, 960.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy iner@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34744/@ColorRect@34745 ColorRect [P: (1341.0, 965.0), S: (11.0, 11.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34744/@Button@34746 Button [P: (1361.0, 960.0), S: (115.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34744/@Label@34747 Label [P: (1485.0, 964.0), S: (26.0, 13.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34744/@Label@34748 Label [P: (1520.0, 962.0), S: (60.0, 17.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34749 HBoxContainer [P: (1341.0, 984.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy iner@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34749/@ColorRect@34750 ColorRect [P: (1341.0, 989.0), S: (11.0, 11.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34749/@Button@34751 Button [P: (1361.0, 984.0), S: (134.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34749/@Label@34752 Label [P: (1504.0, 988.0), S: (26.0, 13.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34749/@Label@34753 Label [P: (1539.0, 986.0), S: (41.0, 17.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34754 HBoxContainer [P: (1341.0, 1008.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy iner@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34754/@ColorRect@34755 ColorRect [P: (1341.0, 1013.0), S: (11.0, 11.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34754/@Button@34756 Button [P: (1361.0, 1008.0), S: (134.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34754/@Label@34757 Label [P: (1504.0, 1012.0), S: (26.0, 13.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34754/@Label@34758 Label [P: (1539.0, 1010.0), S: (41.0, 17.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34759 HBoxContainer [P: (1341.0, 1032.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy iner@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34759/@ColorRect@34760 ColorRect [P: (1341.0, 1037.0), S: (11.0, 11.0)]
+DBGRECT desktop_economy ntainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34759/@Button@34761 Button [P: (1361.0, 1032.0), S: (134.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34759/@Label@34762 Label [P: (1504.0, 1036.0), S: (26.0, 13.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34759/@Label@34763 Label [P: (1539.0, 1034.0), S: (41.0, 17.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34766 HBoxContainer [P: (1341.0, 1056.0), S: (239.0, 22.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34766/@Label@34764 Label [P: (1341.0, 1060.0), S: (50.0, 13.0)]
+DBGRECT desktop_economy iner@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34766/@ColorRect@34765 ColorRect [P: (1399.0, 1066.0), S: (181.0, 1.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34767 HBoxContainer [P: (1341.0, 1080.0), S: (239.0, 6.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34767/@Panel@34768 Panel [P: (1341.0, 1080.0), S: (143.0, 6.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34767/@Panel@34769 Panel [P: (1484.0, 1080.0), S: (48.0, 6.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34767/@Panel@34770 Panel [P: (1532.0, 1080.0), S: (48.0, 6.0)]
+DBGRECT desktop_economy er@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34773 HBoxContainer [P: (1341.0, 1088.0), S: (239.0, 13.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34773/@Label@34771 Label [P: (1341.0, 1088.0), S: (202.0, 13.0)]
+DBGRECT desktop_economy ontainer@119/@MarginContainer@34738/@VBoxContainer@34737/@HBoxContainer@34773/@Label@34772 Label [P: (1547.0, 1088.0), S: (33.0, 13.0)]
+DBGRECT desktop_economy lContainer@120/@VBoxContainer@119/@MarginContainer@34738/@VBoxContainer@34737/@Label@34774 Label [P: (1341.0, 1103.0), S: (239.0, 102.0)]
+DBGRECT desktop_economy iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@34776 MarginContainer [P: (1327.0, 1211.0), S: (265.0, 27.0)]
+DBGRECT desktop_economy xContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@34776/@Label@34775 Label [P: (1341.0, 1221.0), S: (251.0, 13.0)]
+DBGRECT desktop_economy iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@34778 MarginContainer [P: (1327.0, 1238.0), S: (265.0, 18.0)]
+DBGRECT desktop_economy ontainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@34778/InspectHistory VBoxContainer [P: (1341.0, 1238.0), S: (239.0, 12.0)]
+DBGRECT desktop_economy @ScrollContainer@120/@VBoxContainer@119/@MarginContainer@34778/InspectHistory/@Label@34779 Label [P: (1341.0, 1238.0), S: (239.0, 12.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@124 PanelContainer [P: (0.0, 850.0), S: (1600.0, 24.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123 MarginContainer [P: (0.0, 851.0), S: (1600.0, 23.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_economy @VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@34633 Button [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_economy elContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@34633/@HBoxContainer@34641 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_economy 24/@MarginContainer@123/@HBoxContainer@122/@Button@34633/@HBoxContainer@34641/@Label@34634 Label [P: (14.0, 855.0), S: (62.0, 14.0)]
+DBGRECT desktop_economy 24/@MarginContainer@123/@HBoxContainer@122/@Button@34633/@HBoxContainer@34641/@Label@34635 Label [P: (88.0, 855.0), S: (24.0, 14.0)]
+DBGRECT desktop_economy 24/@MarginContainer@123/@HBoxContainer@122/@Button@34633/@HBoxContainer@34641/@Label@34636 Label [P: (124.0, 855.0), S: (6.0, 14.0)]
+DBGRECT desktop_economy /@MarginContainer@123/@HBoxContainer@122/@Button@34633/@HBoxContainer@34641/@Control@34638 Control [P: (155.0, 851.0), S: (1100.0, 23.0)]
+DBGRECT desktop_economy ontainer@123/@HBoxContainer@122/@Button@34633/@HBoxContainer@34641/TimelineCollapsedSlider HSlider [P: (1267.0, 854.0), S: (180.0, 16.0)]
+DBGRECT desktop_economy /@MarginContainer@123/@HBoxContainer@122/@Button@34633/@HBoxContainer@34641/@Control@34639 Control [P: (1459.0, 851.0), S: (64.0, 23.0)]
+DBGRECT desktop_economy 24/@MarginContainer@123/@HBoxContainer@122/@Button@34633/@HBoxContainer@34641/@Label@34640 Label [P: (1535.0, 855.0), S: (51.0, 14.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@141 PanelContainer [P: (0.0, 874.0), S: (1600.0, 26.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126 MarginContainer [P: (0.0, 875.0), S: (1600.0, 25.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125 HBoxContainer [P: (14.0, 875.0), S: (1572.0, 25.0)]
+DBGRECT desktop_economy App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass HBoxContainer [P: (14.0, 875.0), S: (96.0, 25.0)]
+DBGRECT desktop_economy ntainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass/@Label@128 Label [P: (14.0, 880.0), S: (96.0, 14.0)]
+DBGRECT desktop_economy @VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave HBoxContainer [P: (122.0, 875.0), S: (244.0, 25.0)]
+DBGRECT desktop_economy anelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136 HBoxContainer [P: (135.0, 875.0), S: (231.0, 25.0)]
+DBGRECT desktop_economy er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@137 Label [P: (135.0, 880.0), S: (9.0, 14.0)]
+DBGRECT desktop_economy er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@138 Label [P: (150.0, 880.0), S: (216.0, 14.0)]
+DBGRECT desktop_economy pp/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail Control [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_economy ner@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow HBoxContainer [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_economy lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@139 Label [P: (1292.0, 880.0), S: (294.0, 14.0)]
+FACTIONHUB ok    FH6 the Trade flows link exists
+FACTIONHUB ok    FH6 Trade flows closes the hub and opens Civilization > Economy
+FACTIONHUB ok    FH6 fixture: both tariffs were accepted
+FACTIONHUB ok    FH6 the Relations pane is built
+FACTIONHUB ok    FH6 precondition: faction 1 is a party to at least one pair
+FACTIONHUB ok    FH6 one card per pair involving this faction (and no others)
+FACTIONHUB ok    FH6 a card for the pair with Veldmark
+FACTIONHUB ok    FH6 Veldmark: the score and stance are the engine's
+FACTIONHUB ok    FH6 Veldmark: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Veldmark: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 a card for the pair with Korrath
+FACTIONHUB ok    FH6 Korrath: the score and stance are the engine's
+FACTIONHUB ok    FH6 Korrath: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Korrath: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 a card for the pair with Sythe Dominion
+FACTIONHUB ok    FH6 Sythe Dominion: the score and stance are the engine's
+FACTIONHUB ok    FH6 Sythe Dominion: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Sythe Dominion: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 a card for the pair with Mirelle
+FACTIONHUB ok    FH6 Mirelle: the score and stance are the engine's
+FACTIONHUB ok    FH6 Mirelle: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Mirelle: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 a card for the pair with Draumr League
+FACTIONHUB ok    FH6 Draumr League: the score and stance are the engine's
+FACTIONHUB ok    FH6 Draumr League: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Draumr League: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 DIRECTION: 'Charges 15%' is fa's own rate on fb's goods and 'charges 40%' is fb's on fa's
+FACTIONHUB ok    FH6 NO EDIT CONTROL on Relations (tariffs are edited on Economy only)
+FACTIONHUB ok    FH6 ... and no node carries the Economy tab's Tariff_<id> name
+FACTIONHUB ok    FH6 no treaty / war / alliance control
+FACTIONHUB ok    FH6 one honest Diplomacy: not built line
+FACTIONHUB ok    FH6 each card has an Economy link
+DBG shot desktop_relations lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=26460
+DBGRECT desktop_relations er@31/@HBoxContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53 Control [P: (0.0, 765.0), S: (39.0, 84.0)]
+DBGRECT desktop_relations xContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/@Label@48 Label [P: (14.0, 835.0), S: (65.0, 13.0)]
+DBGRECT desktop_relations er@101/CivilizationWorkspace/@VBoxContainer@4014/@VBoxContainer@4016/@MarginContainer@4022 MarginContainer [P: (40.0, 700.0), S: (315.0, 107.0)]
+DBGRECT desktop_relations orkspace/@VBoxContainer@4014/@VBoxContainer@4016/@MarginContainer@4022/@VBoxContainer@4021 VBoxContainer [P: (54.0, 700.0), S: (289.0, 101.0)]
+DBGRECT desktop_relations ner@4014/@VBoxContainer@4016/@MarginContainer@4022/@VBoxContainer@4021/@VBoxContainer@4024 VBoxContainer [P: (54.0, 728.0), S: (289.0, 73.0)]
+DBGRECT desktop_relations xContainer@4016/@MarginContainer@4022/@VBoxContainer@4021/@VBoxContainer@4024/@Label@30318 Label [P: (54.0, 728.0), S: (289.0, 73.0)]
+DBGRECT desktop_relations iner@101/CivilizationWorkspace/@VBoxContainer@4014/@VBoxContainer@4016/@VBoxContainer@4026 VBoxContainer [P: (40.0, 807.0), S: (315.0, 50.0)]
+DBGRECT desktop_relations rkspace/@VBoxContainer@4014/@VBoxContainer@4016/@VBoxContainer@4026/@MarginContainer@35134 MarginContainer [P: (40.0, 807.0), S: (315.0, 50.0)]
+DBGRECT desktop_relations r@4014/@VBoxContainer@4016/@VBoxContainer@4026/@MarginContainer@35134/@VBoxContainer@35135 VBoxContainer [P: (54.0, 807.0), S: (301.0, 50.0)]
+DBGRECT desktop_relations ntainer@4016/@VBoxContainer@4026/@MarginContainer@35134/@VBoxContainer@35135/@Button@35136 Button [P: (54.0, 807.0), S: (301.0, 22.0)]
+DBGRECT desktop_relations 016/@VBoxContainer@4026/@MarginContainer@35134/@VBoxContainer@35135/@MarginContainer@35138 MarginContainer [P: (54.0, 833.0), S: (301.0, 24.0)]
+DBGRECT desktop_relations 26/@MarginContainer@35134/@VBoxContainer@35135/@MarginContainer@35138/@VBoxContainer@35137 VBoxContainer [P: (54.0, 833.0), S: (301.0, 24.0)]
+DBGRECT desktop_relations ainer@35134/@VBoxContainer@35135/@MarginContainer@35138/@VBoxContainer@35137/@Button@35139 Button [P: (54.0, 833.0), S: (301.0, 22.0)]
+DBGRECT desktop_relations 34/@VBoxContainer@35135/@MarginContainer@35138/@VBoxContainer@35137/@MarginContainer@35141 MarginContainer [P: (54.0, 857.0), S: (301.0, 0.0)]
+DBGRECT desktop_relations er@101/CivilizationWorkspace/@VBoxContainer@4014/@VBoxContainer@4016/@MarginContainer@4028 MarginContainer [P: (40.0, 857.0), S: (315.0, 27.0)]
+DBGRECT desktop_relations izationWorkspace/@VBoxContainer@4014/@VBoxContainer@4016/@MarginContainer@4028/@Label@4027 Label [P: (54.0, 867.0), S: (301.0, 13.0)]
+DBGRECT desktop_relations er@101/CivilizationWorkspace/@VBoxContainer@4014/@VBoxContainer@4016/@MarginContainer@4030 MarginContainer [P: (40.0, 884.0), S: (315.0, 139.0)]
+DBGRECT desktop_relations orkspace/@VBoxContainer@4014/@VBoxContainer@4016/@MarginContainer@4030/@VBoxContainer@4029 VBoxContainer [P: (54.0, 884.0), S: (289.0, 133.0)]
+DBGRECT desktop_relations oxContainer@4014/@VBoxContainer@4016/@MarginContainer@4030/@VBoxContainer@4029/@Label@4031 Label [P: (54.0, 884.0), S: (289.0, 133.0)]
+DBGRECT desktop_relations Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014/@ColorRect@4017 ColorRect [P: (40.0, 1023.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037 VBoxContainer [P: (40.0, 1024.0), S: (315.0, 31.0)]
+DBGRECT desktop_relations ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037/@Button@4038 Button [P: (40.0, 1024.0), S: (315.0, 30.0)]
+DBGRECT desktop_relations Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037/@ColorRect@4040 ColorRect [P: (40.0, 1054.0), S: (315.0, 1.0)]
+DBGRECT desktop_relations VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@156 Label [P: (380.0, 815.0), S: (165.0, 16.0)]
+DBGRECT desktop_relations oxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Control@157 Control [P: (380.0, 834.0), S: (120.0, 5.0)]
+DBGRECT desktop_relations VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@159 Label [P: (1291.0, 815.0), S: (19.0, 24.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35061 HBoxContainer [P: (1341.0, 723.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35061/@Label@35059 Label [P: (1341.0, 727.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35061/@Button@35060 Button [P: (1467.0, 723.0), S: (113.0, 22.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35064 HBoxContainer [P: (1341.0, 747.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35064/@Label@35062 Label [P: (1341.0, 751.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35064/@Button@35063 Button [P: (1467.0, 747.0), S: (113.0, 22.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35067 HBoxContainer [P: (1341.0, 771.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35067/@Label@35065 Label [P: (1341.0, 775.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35067/@Button@35066 Button [P: (1467.0, 771.0), S: (113.0, 22.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35070 HBoxContainer [P: (1341.0, 795.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35070/@Label@35068 Label [P: (1341.0, 799.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35070/@Button@35069 Button [P: (1467.0, 795.0), S: (113.0, 22.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35073 HBoxContainer [P: (1341.0, 819.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35073/@Label@35071 Label [P: (1341.0, 823.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35073/@Button@35072 Button [P: (1467.0, 819.0), S: (113.0, 22.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35076 HBoxContainer [P: (1341.0, 843.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35076/@Label@35074 Label [P: (1341.0, 847.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35076/@Button@35075 Button [P: (1467.0, 843.0), S: (113.0, 22.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35079 HBoxContainer [P: (1341.0, 867.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35079/@Label@35077 Label [P: (1341.0, 871.0), S: (116.0, 14.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35040/@VBoxContainer@35039/@HBoxContainer@35079/@Button@35078 Button [P: (1467.0, 867.0), S: (113.0, 22.0)]
+DBGRECT desktop_relations lContainer@120/@VBoxContainer@119/@MarginContainer@35040/@VBoxContainer@35039/@Label@35080 Label [P: (1341.0, 891.0), S: (239.0, 12.0)]
+DBGRECT desktop_relations iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@35082 MarginContainer [P: (1327.0, 909.0), S: (265.0, 27.0)]
+DBGRECT desktop_relations xContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@35082/@Label@35081 Label [P: (1341.0, 919.0), S: (251.0, 13.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35085 HBoxContainer [P: (1341.0, 936.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations iner@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35085/@ColorRect@35086 ColorRect [P: (1341.0, 941.0), S: (11.0, 11.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35085/@Button@35087 Button [P: (1361.0, 936.0), S: (108.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35085/@Label@35088 Label [P: (1478.0, 940.0), S: (26.0, 13.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35085/@Label@35089 Label [P: (1513.0, 938.0), S: (67.0, 17.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35090 HBoxContainer [P: (1341.0, 960.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations iner@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35090/@ColorRect@35091 ColorRect [P: (1341.0, 965.0), S: (11.0, 11.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35090/@Button@35092 Button [P: (1361.0, 960.0), S: (115.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35090/@Label@35093 Label [P: (1485.0, 964.0), S: (26.0, 13.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35090/@Label@35094 Label [P: (1520.0, 962.0), S: (60.0, 17.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35095 HBoxContainer [P: (1341.0, 984.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations iner@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35095/@ColorRect@35096 ColorRect [P: (1341.0, 989.0), S: (11.0, 11.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35095/@Button@35097 Button [P: (1361.0, 984.0), S: (134.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35095/@Label@35098 Label [P: (1504.0, 988.0), S: (26.0, 13.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35095/@Label@35099 Label [P: (1539.0, 986.0), S: (41.0, 17.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35100 HBoxContainer [P: (1341.0, 1008.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations iner@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35100/@ColorRect@35101 ColorRect [P: (1341.0, 1013.0), S: (11.0, 11.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35100/@Button@35102 Button [P: (1361.0, 1008.0), S: (134.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35100/@Label@35103 Label [P: (1504.0, 1012.0), S: (26.0, 13.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35100/@Label@35104 Label [P: (1539.0, 1010.0), S: (41.0, 17.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35105 HBoxContainer [P: (1341.0, 1032.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations iner@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35105/@ColorRect@35106 ColorRect [P: (1341.0, 1037.0), S: (11.0, 11.0)]
+DBGRECT desktop_relations ntainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35105/@Button@35107 Button [P: (1361.0, 1032.0), S: (134.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35105/@Label@35108 Label [P: (1504.0, 1036.0), S: (26.0, 13.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35105/@Label@35109 Label [P: (1539.0, 1034.0), S: (41.0, 17.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35112 HBoxContainer [P: (1341.0, 1056.0), S: (239.0, 22.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35112/@Label@35110 Label [P: (1341.0, 1060.0), S: (50.0, 13.0)]
+DBGRECT desktop_relations iner@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35112/@ColorRect@35111 ColorRect [P: (1399.0, 1066.0), S: (181.0, 1.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35113 HBoxContainer [P: (1341.0, 1080.0), S: (239.0, 6.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35113/@Panel@35114 Panel [P: (1341.0, 1080.0), S: (143.0, 6.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35113/@Panel@35115 Panel [P: (1484.0, 1080.0), S: (48.0, 6.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35113/@Panel@35116 Panel [P: (1532.0, 1080.0), S: (48.0, 6.0)]
+DBGRECT desktop_relations er@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35119 HBoxContainer [P: (1341.0, 1088.0), S: (239.0, 13.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35119/@Label@35117 Label [P: (1341.0, 1088.0), S: (202.0, 13.0)]
+DBGRECT desktop_relations ontainer@119/@MarginContainer@35084/@VBoxContainer@35083/@HBoxContainer@35119/@Label@35118 Label [P: (1547.0, 1088.0), S: (33.0, 13.0)]
+DBGRECT desktop_relations lContainer@120/@VBoxContainer@119/@MarginContainer@35084/@VBoxContainer@35083/@Label@35120 Label [P: (1341.0, 1103.0), S: (239.0, 102.0)]
+DBGRECT desktop_relations iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@35122 MarginContainer [P: (1327.0, 1211.0), S: (265.0, 27.0)]
+DBGRECT desktop_relations xContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@35122/@Label@35121 Label [P: (1341.0, 1221.0), S: (251.0, 13.0)]
+DBGRECT desktop_relations iner@108/@VBoxContainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@35124 MarginContainer [P: (1327.0, 1238.0), S: (265.0, 18.0)]
+DBGRECT desktop_relations ontainer@107/@ScrollContainer@120/@VBoxContainer@119/@MarginContainer@35124/InspectHistory VBoxContainer [P: (1341.0, 1238.0), S: (239.0, 12.0)]
+DBGRECT desktop_relations @ScrollContainer@120/@VBoxContainer@119/@MarginContainer@35124/InspectHistory/@Label@35125 Label [P: (1341.0, 1238.0), S: (239.0, 12.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@124 PanelContainer [P: (0.0, 849.0), S: (1600.0, 24.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123 MarginContainer [P: (0.0, 850.0), S: (1600.0, 23.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122 HBoxContainer [P: (14.0, 850.0), S: (1572.0, 23.0)]
+DBGRECT desktop_relations @VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@34976 Button [P: (14.0, 850.0), S: (1572.0, 23.0)]
+DBGRECT desktop_relations elContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@34976/@HBoxContainer@34984 HBoxContainer [P: (14.0, 850.0), S: (1572.0, 23.0)]
+DBGRECT desktop_relations 24/@MarginContainer@123/@HBoxContainer@122/@Button@34976/@HBoxContainer@34984/@Label@34977 Label [P: (14.0, 854.0), S: (62.0, 14.0)]
+DBGRECT desktop_relations 24/@MarginContainer@123/@HBoxContainer@122/@Button@34976/@HBoxContainer@34984/@Label@34978 Label [P: (88.0, 854.0), S: (24.0, 14.0)]
+DBGRECT desktop_relations 24/@MarginContainer@123/@HBoxContainer@122/@Button@34976/@HBoxContainer@34984/@Label@34979 Label [P: (124.0, 854.0), S: (6.0, 14.0)]
+DBGRECT desktop_relations /@MarginContainer@123/@HBoxContainer@122/@Button@34976/@HBoxContainer@34984/@Control@34981 Control [P: (155.0, 850.0), S: (1100.0, 23.0)]
+DBGRECT desktop_relations ontainer@123/@HBoxContainer@122/@Button@34976/@HBoxContainer@34984/TimelineCollapsedSlider HSlider [P: (1267.0, 853.0), S: (180.0, 16.0)]
+DBGRECT desktop_relations /@MarginContainer@123/@HBoxContainer@122/@Button@34976/@HBoxContainer@34984/@Control@34982 Control [P: (1459.0, 850.0), S: (64.0, 23.0)]
+DBGRECT desktop_relations 24/@MarginContainer@123/@HBoxContainer@122/@Button@34976/@HBoxContainer@34984/@Label@34983 Label [P: (1535.0, 854.0), S: (51.0, 14.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@141 PanelContainer [P: (0.0, 873.0), S: (1600.0, 27.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126 MarginContainer [P: (0.0, 874.0), S: (1600.0, 26.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125 HBoxContainer [P: (14.0, 874.0), S: (1572.0, 26.0)]
+DBGRECT desktop_relations App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass HBoxContainer [P: (14.0, 874.0), S: (96.0, 26.0)]
+DBGRECT desktop_relations ntainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass/@Label@128 Label [P: (14.0, 880.0), S: (96.0, 14.0)]
+DBGRECT desktop_relations pp/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_stale HBoxContainer [P: (122.0, 874.0), S: (163.0, 26.0)]
+DBGRECT desktop_relations tainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_stale/@Label@130 Label [P: (135.0, 880.0), S: (150.0, 14.0)]
+DBGRECT desktop_relations /@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/@Button@8092 Button [P: (297.0, 874.0), S: (96.0, 26.0)]
+DBGRECT desktop_relations @VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave HBoxContainer [P: (405.0, 874.0), S: (244.0, 26.0)]
+DBGRECT desktop_relations anelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136 HBoxContainer [P: (418.0, 874.0), S: (231.0, 26.0)]
+DBGRECT desktop_relations er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@137 Label [P: (418.0, 880.0), S: (9.0, 14.0)]
+DBGRECT desktop_relations er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@138 Label [P: (433.0, 880.0), S: (216.0, 14.0)]
+DBGRECT desktop_relations pp/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail Control [P: (661.0, 874.0), S: (925.0, 26.0)]
+DBGRECT desktop_relations ner@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow HBoxContainer [P: (661.0, 874.0), S: (925.0, 26.0)]
+DBGRECT desktop_relations lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@139 Label [P: (1292.0, 880.0), S: (294.0, 14.0)]
+FACTIONHUB ok    FH6 the Economy link switches the hub to its Economy tab
+FACTIONHUB ok    FH6 the carried pair is the ONE marked row
+FACTIONHUB ok    FH6 ... drawn with the dock's own marker
+FACTIONHUB ok    FH6 a carried pair of 1 (self / unknown / none) marks nothing
+FACTIONHUB ok    FH6 a carried pair of 9999 (self / unknown / none) marks nothing
+FACTIONHUB ok    FH6 a carried pair of -1 (self / unknown / none) marks nothing
+FACTIONHUB ok    FH6 precondition: the belief model has not been run in this world
+FACTIONHUB ok    FH6 the Faith group says so and offers the run, and opening the tab did not run it
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 235 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH6 pressing Run belief model ran the existing consumer (settlements now carry a faith)
+FACTIONHUB ok    FH6 the Faith composition names this faction's head-count and its leading faith
+DBG shot desktop_relations_faith lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=28040
+FACTIONHUB ok    FH6 RF-03: a new faction adds one pair to this tab (the cache follows _mark_data_stale)
+FACTIONHUB ok    FH6 RF-03: _mark_data_stale clears both caches' flags and payloads
+FACTIONHUB ok    FH6 fixture restored: the pair count is back
+FACTIONHUB ok    FH6 precondition: Relations is built while Economy shows
+FACTIONHUB ok    FH6 a tariff edit on Economy drops the built Relations pane
+FACTIONHUB ok    FH6 ... and the rebuilt mention shows the new rate
+FACTIONHUB ok    FH6 the economy/relations leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH7 fixture: the three conflicts were accepted
+FACTIONHUB ok    FH7 precondition: a faction on no conflict exists (needs a third faction)
+FACTIONHUB ok    FH7 the Military pane is built
+FACTIONHUB ok    FH7 precondition: faction 1 holds at least two settlements
+FACTIONHUB ok    FH7 GARRISON one row per settlement this faction holds, up to the cap (40)
+FACTIONHUB ok    FH7 GARRISON no truncation line while every place fits
+FACTIONHUB ok    FH7 GARRISON every row is one of this faction's own settlements
+FACTIONHUB ok    FH7 GARRISON every row names the settlement at its index
+FACTIONHUB ok    FH7 GARRISON each row carries the engine's garrison figure (or a dash with none)
+FACTIONHUB ok    FH7 GARRISON precondition: at least one row has a real figure to compare
+FACTIONHUB ok    FH7 GARRISON the header says the faction's garrison total
+FACTIONHUB ok    FH7 GARRISON rows run largest garrison first
+FACTIONHUB ok    FH7 GARRISON order is garrison desc, ties by population, no-figure last, other factions out
+DBG shot desktop_military lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=29044
+FACTIONHUB ok    FH7 GARRISON a row closes the hub
+FACTIONHUB ok    FH7 GARRISON ... and opens the Place editor on that settlement
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH7 GARRISON truncated: one row drawn when the cap is 1
+FACTIONHUB ok    FH7 GARRISON ... and the block says so with the true place count
+FACTIONHUB ok    FH7 CONFLICTS faction Aurelia: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Veldmark: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Korrath: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Korrath on no conflict: one honest line, no rows
+FACTIONHUB ok    FH7 CONFLICTS faction Sythe Dominion: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Sythe Dominion on no conflict: one honest line, no rows
+FACTIONHUB ok    FH7 CONFLICTS faction Mirelle: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Mirelle on no conflict: one honest line, no rows
+FACTIONHUB ok    FH7 CONFLICTS faction Draumr League: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Draumr League on no conflict: one honest line, no rows
+FACTIONHUB ok    FH7 CONFLICTS the probe covered a faction on no conflict
+FACTIONHUB ok    FH7 CONFLICTS a conflict with no sides appears under no faction
+FACTIONHUB ok    FH7 CONFLICTS fa sees C1 and not C2
+FACTIONHUB ok    FH7 CONFLICTS the row names the conflict, its kind and the OTHER side only
+FACTIONHUB ok    FH7 CONFLICTS the filter is the static `_conflicts_of` the tab uses (fixture)
+FACTIONHUB ok    FH7 NO-EDIT the Military pane has no toggle, picker, field, spinner or slider
+FACTIONHUB ok    FH7 NO-EDIT the conflicts block's only buttons are its rows
+FACTIONHUB ok    FH7 fixture: the dock-side edit (C2 gains fa) was accepted
+FACTIONHUB ok    FH7 CONFLICTS a side added elsewhere shows on the next open
+FACTIONHUB ok    FH7 CONFLICTS the row to open exists
+FACTIONHUB ok    FH7 CONFLICTS a row closes the hub
+FACTIONHUB ok    FH7 CONFLICTS ... and opens the right dock's Conflict context on that conflict
+DBG shot desktop_military_conflict_dock lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=32296
+FACTIONHUB ok    FH7 KEPT the Full breakdown navigation is still there
+FACTIONHUB ok    FH7 RF-03 _mark_data_stale marks the military cache stale
+FACTIONHUB ok    FH7 RF-03 a stale mark and rebuild leave the same garrison rows
+FACTIONHUB ok    FH7 KEPT Full breakdown closes the hub and opens Civilization > Military
+FACTIONHUB ok    FH7 the military leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH8 precondition: the world has no recorded timeline yet
+FACTIONHUB ok    FH8 the History pane is built
+FACTIONHUB ok    FH8 NOTIMELINE the body exists
+FACTIONHUB ok    FH8 NOTIMELINE ONE line, and it says no timeline is recorded
+FACTIONHUB ok    FH8 NOTIMELINE no table, row or year is drawn
+FACTIONHUB ok    FH8 NOTIMELINE the manual-entries line and the vault row are still there
+FACTIONHUB ok    FH8 NO-EDIT (no timeline) no edit control on the pane
+DBG shot desktop_history_notimeline lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=33210
+FACTIONHUB ok    FH8 MANUAL one honest line: not built, and why (no precedence rule)
+FACTIONHUB ok    FH8 MANUAL its section holds nothing but that line (no control)
+FACTIONHUB ok    FH8 precondition: faction A holds >= 5 settlements and B >= 1
+FACTIONHUB ok    FH8 fixture: every edit was accepted and the years are 10, 75, 130
+FACTIONHUB ok    FH8 fixture: the edits moved the live counts as intended (A -3 +1 -1, B +3 -1)
+FACTIONHUB ok    FH8 AGGREGATE the engine's periods, re-aggregated here, equal the roster counts at each recorded year
+FACTIONHUB ok    FH8 the body filled on its first show and the cache is warm
+FACTIONHUB ok    FH8 AGGREGATE faction 1: the year-span rows equal the roster anchors
+FACTIONHUB ok    FH8 AGGREGATE faction 1: no year 0 anywhere
+FACTIONHUB ok    FH8 AGGREGATE faction 2: the year-span rows equal the roster anchors
+FACTIONHUB ok    FH8 AGGREGATE faction 2: no year 0 anywhere
+FACTIONHUB ok    FH8 AGGREGATE faction 3: the year-span rows equal the roster anchors
+FACTIONHUB ok    FH8 AGGREGATE faction 3: no year 0 anywhere
+FACTIONHUB ok    FH8 CHANGES faction A: its five changes, in order, from the edits the probe made
+FACTIONHUB ok    FH8 CHANGES a place that still exists is a button; the deleted one is a plain label
+FACTIONHUB ok    FH8 CHANGES faction B: three gained and one lost, the same rows seen from the other side
+FACTIONHUB ok    FH8 CHANGES a faction untouched by the edits says so in one line and lists none
+DBG shot desktop_history_fa lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=34290
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 234 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH8 CHANGES a place row closes the hub and opens that place's editor
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+[WARN cartalith-gen] town tid 2 took 1.00 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 0.99 s)
+FACTIONHUB ok    FH8 STATIC faction 7 runs: 1, 2, then 1 for years 3-4
+FACTIONHUB ok    FH8 STATIC faction 7 changes: tid 5 vanishes 1-2, tids 6 and 9 appear at 2 (absent in year 1), tid 6 lost to 8 over 2-3, nothing else
+FACTIONHUB ok    FH8 STATIC an absent side is an omitted key, never a sentinel faction id
+FACTIONHUB ok    FH8 STATIC faction 8 runs: none for years 1-2, 2 in year 3, 1 in year 4
+FACTIONHUB ok    FH8 STATIC faction 8 changes: tid 6 gained from 7 over 2-3, tid 5 appears at 3, tid 6 vanishes 3-4
+FACTIONHUB ok    FH8 STATIC a faction no span names has zero held in every year and no change
+FACTIONHUB ok    FH8 STATIC no years gives no runs and no changes (no invented year)
+FACTIONHUB ok    FH8 VAULT with no link: the row reads No Markdown notes linked and offers Attach
+FACTIONHUB ok    FH8 fixture: the throwaway vault connected
+FACTIONHUB ok    FH8 fixture: a vault link on faction A was accepted
+FACTIONHUB ok    FH8 VAULT with a link: the row equals vault_entity_summary and offers Linked notes
+FACTIONHUB ok    FH8 VAULT the action closes the hub and opens the Vault
+FACTIONHUB ok    FH8 fixture: the vault link was detached again
+FACTIONHUB ok    FH8 NO-EDIT the pane holds no field, picker, toggle, spinner or slider; its only buttons are place rows and the vault action
+FACTIONHUB ok    FH8 NO-EDIT there is something to be a violation of (place rows and the vault action exist)
+FACTIONHUB ok    FH8 CACHE open() refetches (stale mark honoured)
+FACTIONHUB ok    FH8 CACHE a faction switch reuses the cached rows (no second fetch)
+FACTIONHUB ok    FH8 RF-03 refresh_after_edit marks the history cache stale and refetches on the visible tab
+FACTIONHUB ok    FH8 RF-03 _mark_data_stale drops flag and payload together
+FACTIONHUB ok    FH8 CACHE a lowered scan cap says how many were read and how many left out
+FACTIONHUB ok    FH8 CACHE ... and at the real cap nothing is left out, so no such line
+FACTIONHUB TIMING history (desktop) years=3: median 0.8 ms, min 0.7, max 1.3, 495 tids scanned
+FACTIONHUB TIMING history (desktop) years=50: median 4.7 ms, min 4.5, max 5.6, 495 tids scanned
+FACTIONHUB TIMING history rollup (desktop) years=50 rows=235 faction=2: median 0.2 ms, min 0.1, max 0.3
+FACTIONHUB ok    FH8 a 50-year timeline still draws a bounded, merged run list
+FACTIONHUB ok    FH8 the history leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH9 transfer: control -- a province-seat candidate with a previewable move exists
+FACTIONHUB transfer candidate: settlement 1 (Thorndunthornbaldstone, capital) 2 -> 1, 16450 cells
+FACTIONHUB ok    FH9 ROW the candidate's row holds a Transfer… button next to the open-editor action
+FACTIONHUB ok    FH9 ROW every row of the sublist is a SettlementRow with its own Transfer button
+DBG shot desktop_settlements_transfer lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=39315
+FACTIONHUB ok    FH9 MENU pressing Transfer… opens the chooser
+FACTIONHUB ok    FH9 MENU the chooser lists exactly the roster minus the owner, never Unclaimed
+FACTIONHUB ok    FH9 MENU the candidate's destination is offered
+DBG shot desktop_transfer_menu lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=39465
+FACTIONHUB ok    FH9 CONFIRM choosing a faction raises the editor's 'Move polity?' dialog (the confirmation is not skipped)
+FACTIONHUB ok    FH9 CONFIRM the dialog states the engine preview's cell count, both polity names and the not-undoable line
+FACTIONHUB ok    FH9 CONFIRM ... and nothing has moved while it is open
+DBG shot desktop_transfer_confirm lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=42051
+FACTIONHUB ok    FH9 CANCEL nothing moved: grid and owner unchanged, no polity_moved
+FACTIONHUB ok    FH9 CANCEL the hub is still on A with the row in place
+FACTIONHUB ok    FH9 MOVE the chooser opens again after a cancel
+FACTIONHUB ok    FH9 MOVE the confirmation is up again (control for the checks below)
+FACTIONHUB ok    FH9 MOVE the dialog has a visible Move button
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH9 MOVE a real click on Move (over the exclusive hub) answers the dialog and moves the settlement
+FACTIONHUB ok    FH9 MOVE exactly the previewed number of cells moved, all from A to B (engine claim grid)
+FACTIONHUB ok    FH9 MOVE the settlement is B's
+FACTIONHUB ok    FH9 MOVE polity_moved fired once (the workspace's handler hangs off it)
+FACTIONHUB ok    FH9 MOVE the status line reports the move
+FACTIONHUB ok    FH9 MOVE the hub refreshed: the row left A's sublist and the count dropped by one
+FACTIONHUB ok    FH9 MOVE ... and B's sublist now carries the row
+FACTIONHUB ok    FH9 REFUSE control -- the engine itself refuses faction 999 (preview not ok, not the no-grid reason)
+FACTIONHUB ok    FH9 REFUSE faction 999: no dialog, nothing moved, owner unchanged, no polity_moved
+FACTIONHUB ok    FH9 REFUSE faction 999: says 'Polity not changed' with the engine's reason
+FACTIONHUB ok    FH9 REFUSE faction 999: the flow still ends (on_done ran exactly once)
+FACTIONHUB ok    FH9 REFUSE control -- the engine itself refuses faction 300 (preview not ok, not the no-grid reason)
+FACTIONHUB ok    FH9 REFUSE faction 300: no dialog, nothing moved, owner unchanged, no polity_moved
+FACTIONHUB ok    FH9 REFUSE faction 300: says 'Polity not changed' with the engine's reason
+FACTIONHUB ok    FH9 REFUSE faction 300: the flow still ends (on_done ran exactly once)
+FACTIONHUB ok    FH9 REFUSE the hub's own _transfer(300) is refused the same way and the hub stays on B
+FACTIONHUB ok    FH9 the transfer leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH9 D Settlements: control -- the table drew rows that name their faction's id in the tooltip
+FACTIONHUB ok    FH9 D Settlements: every Faction cell shows the roster's name for its id (243 named rows)
+FACTIONHUB ok    FH9 D Settlements: the Population cell is still a plain integer (numeric sort on the value survives)
+DBG shot desktop_worlddata_settlements lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=52362
+FACTIONHUB ok    FH9 D Provinces: control -- the table drew rows that name their faction's id in the tooltip
+FACTIONHUB ok    FH9 D Provinces: every Faction cell shows the roster's name for its id (243 named rows)
+DBG shot desktop_worlddata_provinces lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=52747
+FACTIONHUB ok    FH9 D a roster rename shows in the table on the next open
+FACTIONHUB ok    FH9 D an id the roster does not carry reads 'faction N', never a guessed name; id 0 reads 'Unclaimed'
+FACTIONHUB ok    FH9 the world-data leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    RF03 precondition: panes built, the selection is not the default, the history cache is warm
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.2 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.5 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 451 ms on the main thread
+FACTIONHUB ok    RF03 a new world resets the selection to 1
+FACTIONHUB ok    RF03 ... rebuilds the visible tab and invalidates the others
+FACTIONHUB ok    RF03 ... and the rebuilt tab drew the new world's numbers
+DBG shot desktop_after_generate lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=55976
+DBGRECT desktop_after_generate er@31/@HBoxContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53 Control [P: (0.0, 766.0), S: (39.0, 84.0)]
+DBGRECT desktop_after_generate xContainer@82/@PanelContainer@54/@VBoxContainer@38/@VBoxContainer@37/@Control@53/@Label@48 Label [P: (14.0, 836.0), S: (65.0, 13.0)]
+DBGRECT desktop_after_generate ainer@57944/@VBoxContainer@57943/@MarginContainer@57949/@VBoxContainer@57948/@Button@57952 Button [P: (64.0, 732.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@57944/@VBoxContainer@57943/@MarginContainer@57949/@VBoxContainer@57948/@Button@57953 Button [P: (64.0, 774.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@57944/@VBoxContainer@57943/@MarginContainer@57949/@VBoxContainer@57948/@Button@57954 Button [P: (64.0, 816.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@57944/@VBoxContainer@57943/@MarginContainer@57949/@VBoxContainer@57948/@Button@57955 Button [P: (64.0, 858.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate r@101/CivilizationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@57957 MarginContainer [P: (40.0, 904.0), S: (315.0, 27.0)]
+DBGRECT desktop_after_generate ationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@57957/@Label@57956 Label [P: (54.0, 914.0), S: (301.0, 13.0)]
+DBGRECT desktop_after_generate ontainer@3942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@Label@57960 Label [P: (54.0, 931.0), S: (289.0, 72.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@Button@57961 Button [P: (54.0, 1005.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate ainer@57959/@VBoxContainer@57958/@MarginContainer@57963/@VBoxContainer@57962/@Button@57964 Button [P: (64.0, 1029.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@57959/@VBoxContainer@57958/@MarginContainer@57963/@VBoxContainer@57962/@Button@57965 Button [P: (64.0, 1071.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@57959/@VBoxContainer@57958/@MarginContainer@57963/@VBoxContainer@57962/@Button@57966 Button [P: (64.0, 1113.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@57959/@VBoxContainer@57958/@MarginContainer@57963/@VBoxContainer@57962/@Button@57967 Button [P: (64.0, 1155.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@57959/@VBoxContainer@57958/@MarginContainer@57963/@VBoxContainer@57962/@Button@57968 Button [P: (64.0, 1197.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@57959/@VBoxContainer@57958/@MarginContainer@57963/@VBoxContainer@57962/@Button@57969 Button [P: (64.0, 1239.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@Button@57970 Button [P: (54.0, 1281.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@MarginContainer@57972 MarginContainer [P: (54.0, 1305.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@Button@57980 Button [P: (54.0, 1307.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@MarginContainer@57982 MarginContainer [P: (54.0, 1331.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@Button@57990 Button [P: (54.0, 1333.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@MarginContainer@57992 MarginContainer [P: (54.0, 1357.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate ontainer@3942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@Label@58000 Label [P: (54.0, 1359.0), S: (289.0, 42.0)]
+DBGRECT desktop_after_generate ontainer@3942/@VBoxContainer@3944/@MarginContainer@57959/@VBoxContainer@57958/@Label@58001 Label [P: (54.0, 1403.0), S: (289.0, 132.0)]
+DBGRECT desktop_after_generate r@101/CivilizationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58003 MarginContainer [P: (40.0, 1541.0), S: (315.0, 27.0)]
+DBGRECT desktop_after_generate ationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58003/@Label@58002 Label [P: (54.0, 1551.0), S: (301.0, 13.0)]
+DBGRECT desktop_after_generate ontainer@3942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@Label@58006 Label [P: (54.0, 1568.0), S: (289.0, 87.0)]
+DBGRECT desktop_after_generate @3942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@HBoxContainer@58008 HBoxContainer [P: (54.0, 1657.0), S: (289.0, 24.0)]
+DBGRECT desktop_after_generate ntainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@HBoxContainer@58008/@Label@58007 Label [P: (54.0, 1662.0), S: (132.0, 14.0)]
+DBGRECT desktop_after_generate ainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@HBoxContainer@58008/@Control@58009 Control [P: (194.0, 1657.0), S: (11.0, 24.0)]
+DBGRECT desktop_after_generate ainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@HBoxContainer@58008/@HSlider@58010 HSlider [P: (213.0, 1662.0), S: (78.0, 14.0)]
+DBGRECT desktop_after_generate ntainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@HBoxContainer@58008/@Label@58011 Label [P: (299.0, 1661.0), S: (44.0, 16.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@Button@58012 Button [P: (54.0, 1683.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@MarginContainer@58014 MarginContainer [P: (54.0, 1707.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@Button@58055 Button [P: (54.0, 1709.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@MarginContainer@58057 MarginContainer [P: (54.0, 1733.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@Button@58116 Button [P: (54.0, 1735.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@MarginContainer@58118 MarginContainer [P: (54.0, 1759.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@Button@58149 Button [P: (54.0, 1761.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@MarginContainer@58151 MarginContainer [P: (54.0, 1785.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@Button@58196 Button [P: (54.0, 1787.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@MarginContainer@58198 MarginContainer [P: (54.0, 1811.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@Button@58234 Button [P: (54.0, 1813.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate 942/@VBoxContainer@3944/@MarginContainer@58005/@VBoxContainer@58004/@MarginContainer@58236 MarginContainer [P: (54.0, 1837.0), S: (289.0, 0.0)]
+DBGRECT desktop_after_generate r@101/CivilizationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58248 MarginContainer [P: (40.0, 1843.0), S: (315.0, 27.0)]
+DBGRECT desktop_after_generate ationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58248/@Label@58247 Label [P: (54.0, 1853.0), S: (301.0, 13.0)]
+DBGRECT desktop_after_generate ontainer@3942/@VBoxContainer@3944/@MarginContainer@58250/@VBoxContainer@58249/@Label@58251 Label [P: (54.0, 1870.0), S: (289.0, 87.0)]
+DBGRECT desktop_after_generate ontainer@3942/@VBoxContainer@3944/@MarginContainer@58250/@VBoxContainer@58249/@Label@58252 Label [P: (54.0, 1959.0), S: (289.0, 12.0)]
+DBGRECT desktop_after_generate ntainer@3942/@VBoxContainer@3944/@MarginContainer@58250/@VBoxContainer@58249/@Button@58253 Button [P: (54.0, 1973.0), S: (289.0, 22.0)]
+DBGRECT desktop_after_generate ainer@58250/@VBoxContainer@58249/@MarginContainer@58255/@VBoxContainer@58254/@Button@58256 Button [P: (64.0, 1997.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@58250/@VBoxContainer@58249/@MarginContainer@58255/@VBoxContainer@58254/@Button@58257 Button [P: (64.0, 2039.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@58250/@VBoxContainer@58249/@MarginContainer@58255/@VBoxContainer@58254/@Button@58258 Button [P: (64.0, 2081.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@58250/@VBoxContainer@58249/@MarginContainer@58255/@VBoxContainer@58254/@Button@58259 Button [P: (64.0, 2123.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@58250/@VBoxContainer@58249/@MarginContainer@58255/@VBoxContainer@58254/@Button@58260 Button [P: (64.0, 2165.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@58250/@VBoxContainer@58249/@MarginContainer@58255/@VBoxContainer@58254/@Button@58261 Button [P: (64.0, 2207.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@58250/@VBoxContainer@58249/@MarginContainer@58255/@VBoxContainer@58254/@Button@58262 Button [P: (64.0, 2249.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate ainer@58250/@VBoxContainer@58249/@MarginContainer@58255/@VBoxContainer@58254/@Button@58263 Button [P: (64.0, 2291.0), S: (279.0, 40.0)]
+DBGRECT desktop_after_generate r@101/CivilizationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58265 MarginContainer [P: (40.0, 2337.0), S: (315.0, 27.0)]
+DBGRECT desktop_after_generate ationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58265/@Label@58264 Label [P: (54.0, 2347.0), S: (301.0, 13.0)]
+DBGRECT desktop_after_generate r@101/CivilizationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58267 MarginContainer [P: (40.0, 2364.0), S: (315.0, 64.0)]
+DBGRECT desktop_after_generate kspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58267/@VBoxContainer@58266 VBoxContainer [P: (54.0, 2364.0), S: (289.0, 58.0)]
+DBGRECT desktop_after_generate ontainer@3942/@VBoxContainer@3944/@MarginContainer@58267/@VBoxContainer@58266/@Label@58268 Label [P: (54.0, 2364.0), S: (289.0, 58.0)]
+DBGRECT desktop_after_generate r@101/CivilizationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58270 MarginContainer [P: (40.0, 2428.0), S: (315.0, 27.0)]
+DBGRECT desktop_after_generate ationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58270/@Label@58269 Label [P: (54.0, 2438.0), S: (301.0, 13.0)]
+DBGRECT desktop_after_generate r@101/CivilizationWorkspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58272 MarginContainer [P: (40.0, 2455.0), S: (315.0, 63.0)]
+DBGRECT desktop_after_generate kspace/@VBoxContainer@3942/@VBoxContainer@3944/@MarginContainer@58272/@VBoxContainer@58271 VBoxContainer [P: (54.0, 2455.0), S: (289.0, 57.0)]
+DBGRECT desktop_after_generate ontainer@3942/@VBoxContainer@3944/@MarginContainer@58272/@VBoxContainer@58271/@Label@58273 Label [P: (54.0, 2455.0), S: (289.0, 57.0)]
+DBGRECT desktop_after_generate Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@3942/@ColorRect@3945 ColorRect [P: (40.0, 2518.0), S: (315.0, 1.0)]
+DBGRECT desktop_after_generate ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@3982 VBoxContainer [P: (40.0, 2519.0), S: (315.0, 31.0)]
+DBGRECT desktop_after_generate ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@3982/@Button@3983 Button [P: (40.0, 2519.0), S: (315.0, 30.0)]
+DBGRECT desktop_after_generate Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@3982/@ColorRect@3985 ColorRect [P: (40.0, 2549.0), S: (315.0, 1.0)]
+DBGRECT desktop_after_generate ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000 VBoxContainer [P: (40.0, 2550.0), S: (315.0, 31.0)]
+DBGRECT desktop_after_generate ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@Button@4001 Button [P: (40.0, 2550.0), S: (315.0, 30.0)]
+DBGRECT desktop_after_generate @102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@Button@4001/@Label@4004 Label [P: (175.0, 2550.0), S: (168.0, 30.0)]
+DBGRECT desktop_after_generate Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4000/@ColorRect@4003 ColorRect [P: (40.0, 2580.0), S: (315.0, 1.0)]
+DBGRECT desktop_after_generate ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014 VBoxContainer [P: (40.0, 2581.0), S: (315.0, 31.0)]
+DBGRECT desktop_after_generate ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014/@Button@4015 Button [P: (40.0, 2581.0), S: (315.0, 30.0)]
+DBGRECT desktop_after_generate Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4014/@ColorRect@4017 ColorRect [P: (40.0, 2611.0), S: (315.0, 1.0)]
+DBGRECT desktop_after_generate ainer@83/@ScrollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037 VBoxContainer [P: (40.0, 2612.0), S: (315.0, 31.0)]
+DBGRECT desktop_after_generate ollContainer@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037/@Button@4038 Button [P: (40.0, 2612.0), S: (315.0, 30.0)]
+DBGRECT desktop_after_generate Container@102/@VBoxContainer@101/CivilizationWorkspace/@VBoxContainer@4037/@ColorRect@4040 ColorRect [P: (40.0, 2642.0), S: (315.0, 1.0)]
+DBGRECT desktop_after_generate VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@156 Label [P: (380.0, 816.0), S: (165.0, 16.0)]
+DBGRECT desktop_after_generate oxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Control@157 Control [P: (380.0, 835.0), S: (120.0, 5.0)]
+DBGRECT desktop_after_generate VBoxContainer@5/@HBoxContainer@31/@PanelContainer@105/@Control@104/@Control@142/@Label@159 Label [P: (1291.0, 816.0), S: (19.0, 24.0)]
+DBGRECT desktop_after_generate er@120/@VBoxContainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60216 HBoxContainer [P: (1341.0, 719.0), S: (247.0, 22.0)]
+DBGRECT desktop_after_generate er@120/@VBoxContainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60219 HBoxContainer [P: (1341.0, 743.0), S: (247.0, 22.0)]
+DBGRECT desktop_after_generate ontainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60219/@Label@60217 Label [P: (1341.0, 747.0), S: (116.0, 14.0)]
+DBGRECT desktop_after_generate ontainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60219/@Label@60218 Label [P: (1467.0, 747.0), S: (121.0, 14.0)]
+DBGRECT desktop_after_generate er@120/@VBoxContainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60222 HBoxContainer [P: (1341.0, 767.0), S: (247.0, 22.0)]
+DBGRECT desktop_after_generate ontainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60222/@Label@60220 Label [P: (1341.0, 771.0), S: (60.0, 14.0)]
+DBGRECT desktop_after_generate ontainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60222/@Label@60221 Label [P: (1411.0, 771.0), S: (177.0, 14.0)]
+DBGRECT desktop_after_generate er@120/@VBoxContainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60226 HBoxContainer [P: (1341.0, 791.0), S: (247.0, 22.0)]
+DBGRECT desktop_after_generate ontainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60226/@Label@60224 Label [P: (1341.0, 795.0), S: (116.0, 14.0)]
+DBGRECT desktop_after_generate ontainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60226/@Label@60225 Label [P: (1467.0, 795.0), S: (121.0, 14.0)]
+DBGRECT desktop_after_generate er@120/@VBoxContainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60229 HBoxContainer [P: (1341.0, 815.0), S: (247.0, 22.0)]
+DBGRECT desktop_after_generate ontainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60229/@Label@60227 Label [P: (1341.0, 819.0), S: (116.0, 14.0)]
+DBGRECT desktop_after_generate ontainer@119/@MarginContainer@60157/@VBoxContainer@60156/@HBoxContainer@60229/@Label@60228 Label [P: (1467.0, 819.0), S: (121.0, 14.0)]
+DBGRECT desktop_after_generate App/@VBoxContainer@5/@PanelContainer@124 PanelContainer [P: (0.0, 850.0), S: (1600.0, 24.0)]
+DBGRECT desktop_after_generate App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123 MarginContainer [P: (0.0, 851.0), S: (1600.0, 23.0)]
+DBGRECT desktop_after_generate App/@VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_after_generate @VBoxContainer@5/@PanelContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@41658 Button [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_after_generate elContainer@124/@MarginContainer@123/@HBoxContainer@122/@Button@41658/@HBoxContainer@41666 HBoxContainer [P: (14.0, 851.0), S: (1572.0, 23.0)]
+DBGRECT desktop_after_generate 24/@MarginContainer@123/@HBoxContainer@122/@Button@41658/@HBoxContainer@41666/@Label@41659 Label [P: (14.0, 855.0), S: (62.0, 14.0)]
+DBGRECT desktop_after_generate 24/@MarginContainer@123/@HBoxContainer@122/@Button@41658/@HBoxContainer@41666/@Label@41660 Label [P: (88.0, 855.0), S: (24.0, 14.0)]
+DBGRECT desktop_after_generate 24/@MarginContainer@123/@HBoxContainer@122/@Button@41658/@HBoxContainer@41666/@Label@41661 Label [P: (124.0, 855.0), S: (6.0, 14.0)]
+DBGRECT desktop_after_generate /@MarginContainer@123/@HBoxContainer@122/@Button@41658/@HBoxContainer@41666/@Control@41663 Control [P: (155.0, 851.0), S: (1100.0, 23.0)]
+DBGRECT desktop_after_generate ontainer@123/@HBoxContainer@122/@Button@41658/@HBoxContainer@41666/TimelineCollapsedSlider HSlider [P: (1267.0, 854.0), S: (180.0, 16.0)]
+DBGRECT desktop_after_generate /@MarginContainer@123/@HBoxContainer@122/@Button@41658/@HBoxContainer@41666/@Control@41664 Control [P: (1459.0, 851.0), S: (64.0, 23.0)]
+DBGRECT desktop_after_generate 24/@MarginContainer@123/@HBoxContainer@122/@Button@41658/@HBoxContainer@41666/@Label@41665 Label [P: (1535.0, 855.0), S: (51.0, 14.0)]
+DBGRECT desktop_after_generate App/@VBoxContainer@5/@PanelContainer@141 PanelContainer [P: (0.0, 874.0), S: (1600.0, 26.0)]
+DBGRECT desktop_after_generate App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126 MarginContainer [P: (0.0, 875.0), S: (1600.0, 25.0)]
+DBGRECT desktop_after_generate App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125 HBoxContainer [P: (14.0, 875.0), S: (1572.0, 25.0)]
+DBGRECT desktop_after_generate App/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass HBoxContainer [P: (14.0, 875.0), S: (96.0, 25.0)]
+DBGRECT desktop_after_generate ntainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_pass/@Label@128 Label [P: (14.0, 880.0), S: (96.0, 14.0)]
+DBGRECT desktop_after_generate @VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave HBoxContainer [P: (122.0, 875.0), S: (244.0, 25.0)]
+DBGRECT desktop_after_generate anelContainer@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136 HBoxContainer [P: (135.0, 875.0), S: (231.0, 25.0)]
+DBGRECT desktop_after_generate er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@137 Label [P: (135.0, 880.0), S: (9.0, 14.0)]
+DBGRECT desktop_after_generate er@141/@MarginContainer@126/@HBoxContainer@125/Slot_autosave/@HBoxContainer@136/@Label@138 Label [P: (150.0, 880.0), S: (216.0, 14.0)]
+DBGRECT desktop_after_generate pp/@VBoxContainer@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail Control [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_after_generate ner@5/@PanelContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow HBoxContainer [P: (378.0, 875.0), S: (1208.0, 25.0)]
+DBGRECT desktop_after_generate lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@139 Label [P: (1027.0, 880.0), S: (288.0, 14.0)]
+DBGRECT desktop_after_generate lContainer@141/@MarginContainer@126/@HBoxContainer@125/StatusTail/StatusTailRow/@Label@140 Label [P: (1327.0, 880.0), S: (259.0, 14.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_171 Button [P: (381.0, 739.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_173 Button [P: (381.0, 781.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_196 Button [P: (381.0, 823.0), S: (469.0, 26.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_199 Button [P: (381.0, 851.0), S: (469.0, 26.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_204 Button [P: (381.0, 879.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_205 Button [P: (381.0, 921.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_212 Button [P: (381.0, 963.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_22 Button [P: (381.0, 1005.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_25 Button [P: (381.0, 1047.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_27 Button [P: (381.0, 1089.0), S: (469.0, 26.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_33 Button [P: (381.0, 1117.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_53 Button [P: (381.0, 1159.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_74 Button [P: (381.0, 1201.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_75 Button [P: (381.0, 1243.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_80 Button [P: (381.0, 1285.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_81 Button [P: (381.0, 1327.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_82 Button [P: (381.0, 1369.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate iner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_89 Button [P: (381.0, 1411.0), S: (469.0, 26.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_106 Button [P: (381.0, 1439.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_107 Button [P: (381.0, 1481.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_123 Button [P: (381.0, 1523.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_129 Button [P: (381.0, 1565.0), S: (469.0, 26.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_132 Button [P: (381.0, 1593.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate ner@564/@VBoxContainer@565/Pane_military/@MarginContainer@56364/GarrisonBlock/Garrison_133 Button [P: (381.0, 1635.0), S: (469.0, 40.0)]
+DBGRECT desktop_after_generate Container@559/@ScrollContainer@564/@VBoxContainer@565/Pane_military/@MarginContainer@56402 MarginContainer [P: (367.0, 1685.0), S: (495.0, 27.0)]
+DBGRECT desktop_after_generate /@ScrollContainer@564/@VBoxContainer@565/Pane_military/@MarginContainer@56402/@Label@56401 Label [P: (381.0, 1695.0), S: (481.0, 13.0)]
+DBGRECT desktop_after_generate Container@559/@ScrollContainer@564/@VBoxContainer@565/Pane_military/@MarginContainer@56404 MarginContainer [P: (367.0, 1716.0), S: (495.0, 33.0)]
+DBGRECT desktop_after_generate ScrollContainer@564/@VBoxContainer@565/Pane_military/@MarginContainer@56404/ConflictsBlock VBoxContainer [P: (381.0, 1716.0), S: (469.0, 27.0)]
+DBGRECT desktop_after_generate r@564/@VBoxContainer@565/Pane_military/@MarginContainer@56404/ConflictsBlock/ConflictsNote Label [P: (381.0, 1716.0), S: (469.0, 27.0)]
+FACTIONHUB ok    RF03 ... and the history cache was dropped with the old world's timeline
+FACTIONHUB ok    RF03 ... and the History tab then says there is no timeline, not the old world's spans
+FACTIONHUB ok    FH9 NOGRID control -- the project was written
+DBG FH9 using the raw-copy strip
+FACTIONHUB ok    FH9 NOGRID control -- the claim grid was taken out of the copy
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.01 s (drawn river index 0.00 s, town water 0.01 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 469 ms on the main thread
+FACTIONHUB ok    FH9 NOGRID control -- the stripped project reopens
+[INFO cartalith-gen] markers job: done
+FACTIONHUB ok    FH9 NOGRID control -- the engine's preview says no_claim_grid
+FACTIONHUB ok    FH9 NOGRID the Transfer chooser opens
+FACTIONHUB ok    FH9 NOGRID the destination is offered
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH9 NOGRID no dialog (there are no cells to confirm moving)
+FACTIONHUB ok    FH9 NOGRID the label still changes
+FACTIONHUB ok    FH9 NOGRID the status line says the borders did not move
+FACTIONHUB ok    FH9 NOGRID the hub refreshed: the row left the old owner's sublist
+FACTIONHUB ok    FH9 the no-grid transfer leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    R1 precondition: the engine has the binding and no custom religion yet
+FACTIONHUB ok    R1 the Religions library group is on the Identity tab
+FACTIONHUB ok    R1 ... directly under the Religion picker
+FACTIONHUB ok    R1 ... and it says plainly that a custom religion behaves as its base
+FACTIONHUB ok    R1 ... with an honest empty state
+FACTIONHUB ok    R1 New religion... opens the inline editor (no new window)
+FACTIONHUB ok    R1 a built-in's name is refused with the engine's reason, and nothing is written
+FACTIONHUB ok    R1 ... and the editor stays open
+FACTIONHUB ok    R1 Create writes one religion to the engine: trimmed name, chosen base, colour, notes
+FACTIONHUB ok    R1 ... the editor closes and the library lists it
+FACTIONHUB ok    R1 ... and roster_changed fired after the engine call
+FACTIONHUB ok    R1 the picker lists the built-ins first and the custom religion after, labelled with its base
+FACTIONHUB ok    R1 picking it stores the custom key
+FACTIONHUB ok    R1 ... while the engine key stays the base (no consumer sees custom:)
+FACTIONHUB ok    R1 ... the line under the picker says what it behaves as
+FACTIONHUB ok    R1 ... and the library row now names its holder and disables Delete
+FACTIONHUB ok    R1 the Relations Faith group names the custom religion and its base
+FACTIONHUB ok    R1 the right dock's State religion row names it
+FACTIONHUB ok    R1 no raw custom: key is printed in the hub or the right dock
+FACTIONHUB ok    R1 Delete is refused while a faction holds it, and the record stays
+FACTIONHUB ok    R1 ... the engine names who holds it
+DBG shot desktop_religion_editor lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=59348
+FACTIONHUB ok    R1 Edit renames it in the engine and in the picker, keeping the faction's choice
+FACTIONHUB ok    R2-3 the editor draws a dropdown per belief, each opening on As base
+FACTIONHUB ok    R2-3 ... As base names the base's own value, or says it is not classified
+DBG shot desktop_religion_beliefs lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=60031
+FACTIONHUB ok    R2-3 Save stores exactly the one override in the engine
+FACTIONHUB ok    R2-3 ... the line under the picker names the override
+FACTIONHUB ok    R2-3 ... and the library row marks its own beliefs
+FACTIONHUB ok    R2-3 the reopened editor shows the stored override
+FACTIONHUB ok    R2-3 As base on every belief clears the override
+FACTIONHUB ok    R2-6 the Religious policy picker is on Identity, opening on Plural (the default)
+FACTIONHUB ok    R2-6 picking Persecuting writes it to the engine
+FACTIONHUB ok    R2-6 ... and the note says what it does, with its multiples
+DBG shot desktop_religious_policy lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=61152
+FACTIONHUB ok    R2-6 SAVE precondition: back to Plural through the engine
+DBG shot desktop_religions lod_pending=0 busy=false/a=1.00/finishing=false market_polling=false toasts=[] t=61299
+FACTIONHUB ok    R1 once no faction holds it, Delete is enabled
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    R1 Delete removes it from the engine and the library
+FACTIONHUB ok    R1 a deleted id is never reissued
+FACTIONHUB ok    R1 SAVE precondition: faction B takes the new religion through the engine
+FACTIONHUB ok    R2-3 SAVE precondition: beliefs set through the engine
+FACTIONHUB ok    R2-6 SAVE precondition: faction B takes a policy through the engine
+FACTIONHUB ok    R1 SAVE the project was written
+FACTIONHUB ok    R1 SAVE ... with an entities/religions.json member
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.01 s (drawn river index 0.00 s, town water 0.01 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 483 ms on the main thread
+FACTIONHUB ok    R1 SAVE the project reopens
+[INFO cartalith-gen] markers job: done
+FACTIONHUB ok    R1 SAVE the religion and faction B's choice survive the reopen
+FACTIONHUB ok    R2-6 SAVE faction B's religious policy survives the reopen
+FACTIONHUB ok    R2-3 SAVE the religion's beliefs survive the reopen
+FACTIONHUB ok    R1 SAVE ... and the reopened project still never reissues an id
+FACTIONHUB ok    R1 SAVE the reopened hub's picker shows the custom choice
+FACTIONHUB ok    R1 the religions leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB RESULT PASS  checks=575 fails=0
+WARNING: 406 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 814 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

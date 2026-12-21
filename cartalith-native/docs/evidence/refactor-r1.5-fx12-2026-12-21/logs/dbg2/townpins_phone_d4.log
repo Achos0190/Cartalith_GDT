@@ -1,0 +1,190 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 689acc7d0b0f
+form: phone, viewport (1080, 2340)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.4 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.6 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.6 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: provinces (previous step 'civ: territory' took 0.1 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.2 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 246 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 516 ms on the main thread
+PASS a world generated
+PINSBUILD true settlements=246
+DBG shot circles_fit.png lod_pending=62 busy=false/a=1.00/finishing=false toasts=[[P: (31.0, 1541.0), S: (651.0, 213.0)] a=1.00] t=15536
+shot townpins_phone_circles_fit.png
+CIRCLEHASH phone fit 69466b80f7cafca67663f87f63978a11
+DBG shot circles_x4.png lod_pending=296 busy=false/a=1.00/finishing=false toasts=[[P: (214.5, 1787.0), S: (651.0, 129.0)] a=1.00] t=17707
+shot townpins_phone_circles_x4.png
+CIRCLEHASH phone x4 96fb0217ba3f32cd29b2c8051265fea4
+PASS C2 Circles: pins are off
+PASS C2 Circles: the declutter rule applies to discs (a thinned disc is the dot)
+PASS C2 Circles: no settlement tilts
+PASS C2 Circles: a point on the disc picks a settlement (6 of 6)
+PASS C1 a fresh APPDATA reads the city look 'map' (got 'map')
+PASS C1 a stored 'ink' is read back
+PASS C1 and survives a reload of the settings file
+PASS C1 a corrupt value reads the default 'map'
+PASS C1 'map' stays selectable
+PASS C1 'ink' stays selectable
+DBG shot pins_fit.png lod_pending=68 busy=false/a=1.00/finishing=false toasts=[[P: (214.5, 1787.0), S: (651.0, 129.0)] a=1.00] t=18224
+shot townpins_phone_pins_fit.png
+TOWNPINS phone/pins/fit tiers_isolated=["capital", "town"] shown_settlements=24 hidden=16
+PASS P1 phone/pins/fit settlements draw as pins (3 of 3 sampled heads differ from the Circles frame)
+PASS P1 phone/pins/fit the drawn pin is the faction colour (3 of 3)
+PASS P2 phone/pins/fit the head picks its settlement (3 of 3)
+PASS P2 phone/pins/fit the stem picks it too (3 of 3)
+PASS P2 phone/pins/fit hits_at lists it (3 of 3)
+PASS P2 phone/pins/fit a point 3.5 radii beside the head does not pick it (2 of 2)
+PASS P2 phone/pins/fit marker_at (the pick a tap uses) returns the pin's settlement (got { "kind": "settlement", "id": 5 })
+PASS P3 phone/pins/fit no capital is hidden by the declutter rule (0)
+PASS P4 phone/pins/fit the rule thins some settlement at fit (16)
+PASS P4 phone/pins/fit every hidden settlement (16) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 phone/pins/fit no city is hidden by a village or hamlet pin (0)
+PASS P7 phone/pins/fit a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 phone/pins/fit no name box overlaps its own pin (20 labelled of 24 pins, 0 overlaps)
+DBG shot pins_x4.png lod_pending=26 busy=false/a=1.00/finishing=false toasts=[[P: (214.5, 1105.5), S: (651.0, 129.0)] a=0.70] t=20488
+shot townpins_phone_pins_x4.png
+TOWNPINS phone/pins/x4 tiers_isolated=["hamlet"] shown_settlements=229 hidden=17
+  faction mismatch phone/pins/x4 i=27 kind=hamlet got=(0.7333, 0.7176, 0.6627, 1.0) want=(0.902, 0.6235, 0.0, 1.0) r=2.15
+  DBG mismatch sample global px=(696.541, 1200.151)
+PASS P1 phone/pins/x4 settlements draw as pins (2 of 2 sampled heads differ from the Circles frame)
+FAIL P1 phone/pins/x4 the drawn pin is the faction colour (1 of 2)  
+PASS P2 phone/pins/x4 the head picks its settlement (2 of 2)
+PASS P2 phone/pins/x4 the stem picks it too (2 of 2)
+PASS P2 phone/pins/x4 hits_at lists it (2 of 2)
+PASS P2 phone/pins/x4 a point 3.5 radii beside the head does not pick it (1 of 1)
+PASS P2 phone/pins/x4 marker_at (the pick a tap uses) returns the pin's settlement (got { "kind": "settlement", "id": 27 })
+PASS P3 phone/pins/x4 no capital is hidden by the declutter rule (0)
+PASS P4 phone/pins/x4 every hidden settlement (17) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 phone/pins/x4 no city is hidden by a village or hamlet pin (0)
+PASS P7 phone/pins/x4 a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 phone/pins/x4 no name box overlaps its own pin (196 labelled of 229 pins, 0 overlaps)
+PASS P1b pins below the hamlet LOD threshold a kept hamlet is a pin, not a dot (11 hamlet pins, 0 LOD dots)
+PASS P1b control: Circles still draws the LOD dots at that zoom (26)
+PASS P5 pins a selected settlement is shown
+PASS P5 pins and hidden again once deselected
+PASS P3 pins two clashing capitals are both shown
+TILT pins -45.0 45.0
+DBG P3 pins cap=0 twin=246 fan s_a=[0:capital@(492,342)=-45.0, 246:capital@(493,342)=45.0] keys_with_cap_twin_absent=false
+DBG P3 pins neighbours within 12 cells of cap: 46:hamlet@(496,351) hidden=false, 47:hamlet@(483,334) hidden=false, 49:hamlet@(486,338) hidden=false, 246:capital@(493,342) hidden=false
+PASS P3 pins the two capitals tilt apart by Ruling FA (-45.0, 45.0 deg)
+PASS P5b pins an unselected hamlet beside a capital is thinned
+PASS P5b pins the same hamlet, selected, is shown beside the capital
+DBG shot icons_fit.png lod_pending=62 busy=false/a=1.00/finishing=false toasts=[[P: (214.5, 1105.5), S: (651.0, 129.0)] a=1.00] t=21578
+shot townpins_phone_icons_fit.png
+TOWNPINS phone/icons/fit tiers_isolated=["capital", "town"] shown_settlements=24 hidden=16
+PASS P1 phone/icons/fit settlements draw as pins (3 of 3 sampled heads differ from the Circles frame)
+PASS P2 phone/icons/fit the head picks its settlement (3 of 3)
+PASS P2 phone/icons/fit the stem picks it too (3 of 3)
+PASS P2 phone/icons/fit hits_at lists it (3 of 3)
+PASS P2 phone/icons/fit a point 3.5 radii beside the head does not pick it (2 of 2)
+PASS P2 phone/icons/fit marker_at (the pick a tap uses) returns the pin's settlement (got { "kind": "settlement", "id": 5 })
+PASS P3 phone/icons/fit no capital is hidden by the declutter rule (0)
+PASS P4 phone/icons/fit the rule thins some settlement at fit (16)
+PASS P4 phone/icons/fit every hidden settlement (16) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 phone/icons/fit no city is hidden by a village or hamlet pin (0)
+PASS P7 phone/icons/fit a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 phone/icons/fit no name box overlaps its own pin (20 labelled of 24 pins, 0 overlaps)
+DBG shot icons_x4.png lod_pending=35 busy=false/a=1.00/finishing=false toasts=[[P: (214.5, 1105.5), S: (651.0, 129.0)] a=1.00] t=23923
+shot townpins_phone_icons_x4.png
+TOWNPINS phone/icons/x4 tiers_isolated=["hamlet"] shown_settlements=229 hidden=17
+PASS P1 phone/icons/x4 settlements draw as pins (2 of 2 sampled heads differ from the Circles frame)
+PASS P2 phone/icons/x4 the head picks its settlement (2 of 2)
+PASS P2 phone/icons/x4 the stem picks it too (2 of 2)
+PASS P2 phone/icons/x4 hits_at lists it (2 of 2)
+PASS P2 phone/icons/x4 a point 3.5 radii beside the head does not pick it (1 of 1)
+PASS P2 phone/icons/x4 marker_at (the pick a tap uses) returns the pin's settlement (got { "kind": "settlement", "id": 27 })
+PASS P3 phone/icons/x4 no capital is hidden by the declutter rule (0)
+PASS P4 phone/icons/x4 every hidden settlement (17) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 phone/icons/x4 no city is hidden by a village or hamlet pin (0)
+PASS P7 phone/icons/x4 a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 phone/icons/x4 no name box overlaps its own pin (196 labelled of 229 pins, 0 overlaps)
+PASS P5 icons a selected settlement is shown
+PASS P5 icons and hidden again once deselected
+PASS P3 icons two clashing capitals are both shown
+TILT icons -60.0 0.0
+DBG P3 icons cap=0 twin=246 fan s_a=[0:capital@(492,342)=-60.0, 246:capital@(493,342)=0.0] keys_with_cap_twin_absent=false
+DBG P3 icons neighbours within 12 cells of cap: 46:hamlet@(496,351) hidden=false, 47:hamlet@(483,334) hidden=false, 49:hamlet@(486,338) hidden=false, 246:capital@(493,342) hidden=false
+FAIL P3 icons the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  
+PASS P5b icons an unselected hamlet beside a capital is thinned
+PASS P5b icons the same hamlet, selected, is shown beside the capital
+DBG shot painted_fit.png lod_pending=64 busy=false/a=1.00/finishing=false toasts=[[P: (214.5, 1105.5), S: (651.0, 129.0)] a=1.00] t=25002
+shot townpins_phone_painted_fit.png
+TOWNPINS phone/painted/fit tiers_isolated=["capital", "town"] shown_settlements=24 hidden=16
+PASS P1 phone/painted/fit settlements draw as pins (3 of 3 sampled heads differ from the Circles frame)
+PASS P2 phone/painted/fit the head picks its settlement (3 of 3)
+PASS P2 phone/painted/fit the stem picks it too (3 of 3)
+PASS P2 phone/painted/fit hits_at lists it (3 of 3)
+PASS P2 phone/painted/fit a point 3.5 radii beside the head does not pick it (2 of 2)
+PASS P2 phone/painted/fit marker_at (the pick a tap uses) returns the pin's settlement (got { "kind": "settlement", "id": 5 })
+PASS P3 phone/painted/fit no capital is hidden by the declutter rule (0)
+PASS P4 phone/painted/fit the rule thins some settlement at fit (16)
+PASS P4 phone/painted/fit every hidden settlement (16) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 phone/painted/fit no city is hidden by a village or hamlet pin (0)
+PASS P7 phone/painted/fit a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 phone/painted/fit no name box overlaps its own pin (20 labelled of 24 pins, 0 overlaps)
+DBG shot painted_x4.png lod_pending=45 busy=false/a=1.00/finishing=false toasts=[] t=27243
+shot townpins_phone_painted_x4.png
+TOWNPINS phone/painted/x4 tiers_isolated=["hamlet"] shown_settlements=229 hidden=17
+PASS P1 phone/painted/x4 settlements draw as pins (2 of 2 sampled heads differ from the Circles frame)
+PASS P2 phone/painted/x4 the head picks its settlement (2 of 2)
+PASS P2 phone/painted/x4 the stem picks it too (2 of 2)
+PASS P2 phone/painted/x4 hits_at lists it (2 of 2)
+PASS P2 phone/painted/x4 a point 3.5 radii beside the head does not pick it (1 of 1)
+PASS P2 phone/painted/x4 marker_at (the pick a tap uses) returns the pin's settlement (got { "kind": "settlement", "id": 27 })
+PASS P3 phone/painted/x4 no capital is hidden by the declutter rule (0)
+PASS P4 phone/painted/x4 every hidden settlement (17) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 phone/painted/x4 no city is hidden by a village or hamlet pin (0)
+PASS P7 phone/painted/x4 a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 phone/painted/x4 no name box overlaps its own pin (196 labelled of 229 pins, 0 overlaps)
+PASS P5 painted a selected settlement is shown
+PASS P5 painted and hidden again once deselected
+PASS P3 painted two clashing capitals are both shown
+TILT painted -60.0 0.0
+DBG P3 painted cap=0 twin=246 fan s_a=[0:capital@(492,342)=-60.0, 246:capital@(493,342)=0.0] keys_with_cap_twin_absent=false
+DBG P3 painted neighbours within 12 cells of cap: 46:hamlet@(496,351) hidden=false, 47:hamlet@(483,334) hidden=false, 49:hamlet@(486,338) hidden=false, 246:capital@(493,342) hidden=false
+FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  
+PASS P5b painted an unselected hamlet beside a capital is thinned
+PASS P5b painted the same hamlet, selected, is shown beside the capital
+== done: 3 failed ==

@@ -1,0 +1,43 @@
+{
+ "probe": "declutter",
+ "form": "phone",
+ "tag": "k2",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 27.2,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg2/godot-project",
+  "res://_declutter_probe.tscn",
+  "--",
+  "--vp",
+  "1080x2340",
+  "--force-touch",
+  "--density",
+  "2.625",
+  "--out",
+  "C:\\cw\\fx12dbg2_out\\frames\\declutter\\phone_k2",
+  "--tag",
+  "declutter"
+ ],
+ "frames": 5,
+ "sha256": {
+  "declutter_phone_circles_fit.png": "2f582476838a7c0483a2eb1e2a1946757243602419b70f94ecd54ffd625d3de2",
+  "declutter_phone_export_circles.png": "2139627730b4b0d0d1ecabba01863f0ab87951bfc79acf767b075909f5e0c59c",
+  "declutter_phone_export_pins.png": "7920edc744e504a06fe76b45ff5bb9779309082e1cdfe4e41e2fe109bc71fc15",
+  "declutter_phone_fit.png": "ca91e6ec6902118d315def843e33e5ffddfd231afa7c59dba9c7ce4a025d77a2",
+  "declutter_phone_x4.png": "c24764db4d14067a3653cec5da7e53e1c6aeb8257316a990da8171e901d7243f"
+ },
+ "fail_lines": [],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "PASS X3 [circles] the export set is the same under a pan of the rect",
+  "PASS X4 [circles] the export draws all 61 thinned settlements as dots (0 not)",
+  "PASS X6 [circles] an export landmark head follows the screen's pin law, floor magnified by the gain (0 of 60 off; 60 floored; gain 1.90)",
+  "PASS X6b [circles] the size-law branch is reached (law 58.6 px > floor 27.3 px at 40 units)",
+  "PASS X6b [circles] a head past the floor follows units * rect_w / 1400 (got 58.600, want 58.600)",
+  "== done: 0 failed =="
+ ]
+}

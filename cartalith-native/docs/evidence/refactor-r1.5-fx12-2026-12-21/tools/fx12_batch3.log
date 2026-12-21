@@ -1,0 +1,18 @@
+townpins_phone_d1: FAIL exit=1 wall=27s frames=8 script_errors=0 fails=3
+townpins_phone_d2: FAIL exit=1 wall=27s frames=8 script_errors=0 fails=3
+townpins_phone_d3: FAIL exit=1 wall=29s frames=8 script_errors=0 fails=2
+townpins_phone_d4: FAIL exit=1 wall=29s frames=8 script_errors=0 fails=3
+townpins_phone_d5: FAIL exit=1 wall=30s frames=8 script_errors=0 fails=3
+lmglyph_desktop_d1: FAIL exit=1 wall=21s frames=4 script_errors=0 fails=2
+lmglyph_desktop_d2: FAIL exit=1 wall=21s frames=4 script_errors=0 fails=2
+factionhub_desktop_d1: PASS exit=0 wall=66s frames=28 script_errors=0 fails=0
+factionhub_desktop_d2: PASS exit=0 wall=66s frames=28 script_errors=0 fails=0
+factionhub_tablet: FAIL exit=1 wall=79s frames=28 script_errors=0 fails=3
+factionhub_phone: FAIL exit=1 wall=107s frames=29 script_errors=0 fails=3
+declutter_phone_d1: PASS exit=0 wall=32s frames=5 script_errors=0 fails=0
+declutter_phone_d2: PASS exit=0 wall=32s frames=5 script_errors=0 fails=0
+declutter_desktop_d1: PASS exit=0 wall=25s frames=5 script_errors=0 fails=0
+ctxphone_phone_d1: FAIL exit=1 wall=79s frames=22 script_errors=0 fails=1
+ctxphone_phone_d2: FAIL exit=1 wall=60s frames=22 script_errors=0 fails=1
+newworld_sync_tablet: PASS exit=0 wall=63s frames=0 script_errors=0 fails=2
+BATCH3 DONE

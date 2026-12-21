@@ -1,0 +1,10 @@
+Two further scratch edits to C:/cw/fx12dbg/godot-project/_factionhub_probe.gd, applied inline (python heredocs), never committed:
+7. _click(): fixed the DBGCLICK format string (an extra placeholder had made the first tablet print unformatted), and after the
+   mouse-motion event printed the embedder's and the button window's gui_get_hovered_control() and every visible Window
+   (title, class, exclusive, position, size). Run: factionhub tablet tag h.
+8. _click(): experiment -- when the button's window is embedded, use Window.get_embedder() as the viewport to push input to,
+   instead of win.get_parent().get_viewport(); prints both. Runs: factionhub tablet and phone tag i (fx12_batch8).
+The desktop tag g run's SCRIPT ERROR ("previously freed instance" at _run_transfer) is edit 6's own print touching the
+dialog after a successful click freed it on desktop; it is a debug artifact, not a probe or product finding.
+9. _click(): when the computed embedder is neither the harness SubViewport (_vp) nor the root, push the events into _vp instead.
+   Runs: factionhub tablet and phone tag j (fx12_batch8_9.sh). The hover then reaches the Move button and the click closes the dialog.

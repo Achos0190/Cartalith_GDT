@@ -1,0 +1,308 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 689acc7d0b0f
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.5 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.2 s)
+[INFO cartalith-gen] [generate +1.3 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.3 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.2 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 247 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 492 ms on the main thread
+FORM booted as phone at (1080, 2340)
+PASS  a settlement to hold on exists  got=true want=true
+FIXTURE settlement k=0 name=Ushirsrest screen=(831.4384, 1449.492)
+PASS  an empty cell (no settlement pin) exists  got=true want=true
+FIXTURE empty screen=(157.9391, 1108.268)
+PASS  T 400ms: no sample pin yet  got=false want=false
+PASS  T 400ms: no peek sheet yet  got=false want=false
+PASS  T 400ms release (a tap, not a hold): no pin left behind  got=false want=false
+PASS  T 600ms: the sample pin dropped  got=true want=true
+PASS  T 600ms: the peek sheet opened  got=true want=true
+PASS  T 600ms: opened at the peek detent  got=peek want=peek
+PASS  T lift after the hold: the pin is still down (not a swallowed drag)  got=true want=true
+PASS  T lift after the hold: the sheet is still open  got=true want=true
+PASS  S peek header names the settlement  got=Ushirsrest want=Ushirsrest
+S settlement chips=["Select ▸ 2", "Note", "Add event", "Journey from here"]
+PASS  S peek shows at least one chip for a settlement  got=true want=true
+PASS  S peek shows at most four chips (§8.1.2)  got=true want=true
+PASS  H drag-up: the sheet reached the half detent  got=half want=half
+H settlement full rows=["Rename Ushirsrest…", "Edit Ushirsrest", "Move viewer to Ushirsrest", "Open in city viewer…", "Delete Ushirsrest", "Select culture: Desert", "Open Korrath…", "Claim for Korrath", "Political history of Korrath", "Note…", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)", "Ask about this", "☆ Bookmark"]
+PASS  H half detent: the full row list is non-empty (§8.1.3)  got=true want=true
+PASS  H half detent: at least as many rows as chips  got=true want=true
+PASS  collapsed back to peek before leg D  got=peek want=peek
+PASS  D mid-drag: still no drag emitted to the armed tool (pin claimed the press)  got=true want=true
+PASS  D pin dropped onto the empty cell  got=true want=true
+D pin grid after drag={ "gx": 74.8748480902778, "gy": 162.734490740741 }
+PASS  D the sheet re-resolved: header is now 'Here' (empty ground)  got=Here want=Here
+PASS  D the sheet stayed at whichever detent it already had (peek)  got=peek want=peek
+D empty-ground chips after drag=["Open Veldmark…", "Drop settlement here", "Start way here", "Start route here"]
+PASS  D empty ground still shows at least one chip (global Go/Measure rows)  got=true want=true
+PASS  scrim-tap cleanup before leg E: sheet closed  got=false want=false
+PASS  scrim-tap cleanup before leg E: pin cleared  got=false want=false
+PASS  E empty-ground hold: the pin dropped  got=true want=true
+PASS  E empty-ground header reads 'Here'  got=Here want=Here
+R peek panel rect px=[P: (0.0, 1921.0), S: (1080.0, 381.0)] dp=[P: (0.0, 732.8259), S: (412.0, 145.3445)] viewport_px=(1080.0, 2340.0)
+PASS  R peek panel stays inside the viewport  got=true want=true
+R half card rect px=[P: (0.0, 949.7942), S: (1080.0, 1169.206)] dp=[P: (0.0, 362.3289), S: (412.0, 446.0304)] viewport_px=(1080.0, 2340.0)
+PASS  R half card stays inside the viewport  got=true want=true
+PASS  R half card is taller than peek  got=true want=true
+PASS  X scrim tap: the sheet closed  got=false want=false
+PASS  X scrim tap: the sample pin was cleared  got=false want=false
+FIXTURE MISSING: C:/cw/fx12gui/godot-project/../crates/cartalith-assets/tests/fixtures/reference_pack.zip -- a scratch copy must lay out <root>/godot-project and <root>/crates/cartalith-assets/tests/fixtures/reference_pack.zip
+cartalith-godot: load_asset_pack open failed: The system cannot find the path specified. (os error 3)
+FAIL  SEL fixture: a label and an icon land on the settlement  got=false want=true
+SEL stack hits=[{ "kind": "settlement", "id": 0, "dist": 0.0, "label": "Ushirsrest" }, { "kind": "label", "id": 0, "dist": 1.49155342578888, "label": "CTXPHONE FIXTURE" }]
+FAIL  SEL the stack really is 3+ hits (settlement, label, icon)  got=false want=true
+PASS  SEL a fresh drop over the stack opens the sheet  got=true want=true
+SEL chips=["Select ▸ 2", "Label manager…", "Rename Ushirsrest…", "Edit Ushirsrest"]
+PASS  SEL the FIRST chip is Select ▸ N (§8.1.4)  got=true want=true
+PASS  SEL not yet in the select list before it is opened  got=false want=false
+PASS  SEL found the Select chip's own node  got=true want=true
+PASS  SEL opening the chip forces the half detent (no room for a list at peek)  got=half want=half
+PASS  SEL the sheet is now showing §8.1.4's hit list, not the action rows  got=true want=true
+SEL rows=["‹ Back", "Ushirsrest · settlement ●", "CTXPHONE FIXTURE · label"]
+PASS  SEL one row per hit, plus the ‹ Back row  got=3 want=3
+PASS  SEL found the label's own row in the list  got=true want=true
+PASS  SEL picking the label re-resolves the sheet -- its own name is the header now  got=CTXPHONE FIXTURE want=CTXPHONE FIXTURE
+PASS  SEL the select list closed on re-resolve (a fresh `peek_card()` call)  got=false want=false
+SEL rows after pick=["Rename “CTXPHONE FIXTURE”…", "Move “CTXPHONE FIXTURE”", "Edit text of “CTXPHONE FIXTURE”…", "Delete label “CTXPHONE FIXTURE”", "Label manager…", "Note…", "Add label here…", "Stamp armed icon here", "View field ›", "Style preset ›", "Centre view here", "Measure from here", "Start export region here", "☆ Bookmark"]
+PASS  SEL the resolved sheet now carries the LABEL's own rows (Edit text of...)  got=true want=true
+PASS  PW fixture: a sculpt draft is live  got=true want=true
+PASS  PW the hold opened the phone sheet over the draft  got=true want=true
+PASS  PW the broker's own live merge has rows for this request  got=true want=true
+PW desktop=["Commit 1 stamp", "Undo last stamp", "Discard sculpt draft", "Select Mountains", "Hide Mountains", "Move Mountains up", "Move Mountains down", "Inspect river", "Trace downstream", "Show catchment", "Delete Mountains", "Centre view here", "Measure from here", "Sculpt here", "Cross-section from here"]
+PW phone=["Commit 1 stamp", "Undo last stamp", "Discard sculpt draft", "Select Mountains", "Hide Mountains", "Move Mountains up", "Move Mountains down", "Delete Mountains", "Inspect river", "Trace downstream", "Show catchment", "Centre view here", "Measure from here", "Sculpt here", "Cross-section from here"]
+PW missing from phone=[]
+PASS  PW every row missing from the phone form has a stated touch reason (children/param -- an inline stepper or a submenu the sheet has no row type for)  got=true want=true
+PASS  PW the phone shows the Draft section's Commit/Undo/Discard (plain taps, not gated)  got=true want=true
+PASS  PC the hold opened the phone sheet over the stack  got=true want=true
+PC desktop=["Rename Ushirsrest…", "Edit Ushirsrest", "Rename “CTXPHONE FIXTURE”…", "Move “CTXPHONE FIXTURE”", "Settlement actions in CIVIL ›", "Edit text of “CTXPHONE FIXTURE”…", "Label manager…", "Delete Ushirsrest", "Delete label “CTXPHONE FIXTURE”", "Label this: “Ushirsrest”", "Add label here…", "Stamp armed icon here", "View field ›", "Style preset ›", "Centre view here", "Measure from here", "Start export region here", "Ask about this"]
+PC phone=["Rename Ushirsrest…", "Edit Ushirsrest", "Delete Ushirsrest", "Rename “CTXPHONE FIXTURE”…", "Move “CTXPHONE FIXTURE”", "Settlement actions in CIVIL ›", "Edit text of “CTXPHONE FIXTURE”…", "Delete label “CTXPHONE FIXTURE”", "Label manager…", "Label this: “Ushirsrest”", "Add label here…", "Stamp armed icon here", "View field ›", "Style preset ›", "Centre view here", "Measure from here", "Start export region here", "Ask about this"]
+PC missing from phone=[]
+PASS  PC every row missing from the phone form has a stated touch reason (View field ▸ / Style preset ▸ carry `children`, a submenu the sheet has no row for)  got=true want=true
+PASS  PC the phone form carries CARTO's label row (Edit text of...)  got=true want=true
+FAIL  PC the phone form carries CARTO's icon row (Delete icon...)  got=false want=true
+PASS  STL precondition: the right dock sheet is closed  got=false want=false
+PASS  STL a settlement tap shows the tap chips (`app.gd::_on_element_tapped`)  got=true want=true
+PASS  STL ... and the chips replace the right sheet over the map  got=false want=false
+PASS  STL the right dock's own context is Settlement  got=settlement want=settlement
+PASS  PP fixture: the timeline workspace exists  got=true want=true
+PASS  PP fixture: playback actually started  got=true want=true
+PASS  PP fixture: the play timer exists and is not paused  got=true want=true
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+PASS  PP the hold opened the peek sheet  got=true want=true
+PASS  PP peek sheet open pauses the timer  got=true want=true
+PASS  PP ...still reads as playing (held, not stopped)  got=true want=true
+PASS  PP paused: time_left does not advance while the sheet is open  got=0.63281666666667 want=0.63281666666667
+PASS  PP scrim-dismiss closed the sheet  got=false want=false
+PASS  PP sheet close resumes the timer  got=false want=false
+PASS  PP ...playback state untouched by the pause/resume itself  got=true want=true
+PASS  FR fixture: a claimed land cell exists  got=true want=true
+PASS  FR fixture: an ocean cell exists  got=true want=true
+PASS  FR claimed: the long-press opened the sheet  got=true want=true
+FR claimed chips=["Open Sythe Dominion…", "Drop settlement here", "Start way here", "Start route here"]
+FR claimed rows=["Open Sythe Dominion…", "Claim for Sythe Dominion", "Political history of Sythe Dominion", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  FR claimed: the full list carries 'Open <faction>…'  got=true want=true
+PASS  FR claimed: the full list carries 'Claim for <faction>'  got=true want=true
+PASS  FR precondition: the roster window is parked on another faction  got=2 want=2
+PASS  FR claimed: the Open row is one of the peek chips (an OBJECT row, first four)  got=true want=true
+PASS  FR the Open chip closed the sheet  got=false want=false
+PASS  FR the roster window landed on THAT faction  got=4 want=4
+PASS  FR ... on the Territory tab (FH-1)  got=territory want=territory
+PASS  FR ... showing its inspector, not the master list (phone: the pick IS the navigation)  got=false want=false
+PASS  FR ocean: the long-press opened the sheet (the control: a sheet exists)  got=true want=true
+FR ocean chips=["Start way here", "Start route here", "Info here (settlement & ecology)", "Add event"] rows=["Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  FR ocean: neither faction row, in chips or list  got=false want=false
+PASS  FR ocean: the list is not empty (the control: other rows are there)  got=true want=true
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.01 s (drawn river index 0.00 s, town water 0.01 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 372 ms on the main thread
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+PASS  FR fixture: the island world has an unclaimed land cell  got=true want=true
+PASS  FR fixture: ... and a claimed one beside it (the control)  got=true want=true
+PASS  FR island control: a claimed cell of the new world shows the faction rows  got=true want=true
+PASS  FR unclaimed land: the long-press opened the sheet (the control: a sheet exists)  got=true want=true
+FR unclaimed land chips=["Drop settlement here", "Start way here", "Start route here", "Info here (settlement & ecology)"] rows=["Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  FR unclaimed land: neither faction row, in chips or list  got=false want=false
+PASS  FR unclaimed land: the list is not empty (the control: other rows are there)  got=true want=true
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.5 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.2 s)
+[INFO cartalith-gen] [generate +1.3 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.3 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.3 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.2 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 247 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 487 ms on the main thread
+W fixtures: poi=0 at (476.6278, 1141.213), label=0 at (63.20671, 814.1095), landmarks=509
+PASS  W fixture: a 'settlement' point exists on this world  got=true want=true
+PASS  W settlement: the hold opened the card  got=true want=true
+W settlement at (790.0, 795.0) title=Avenrevshallows peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 947.101), S: (1080.0, 1171.899)] rows=["Rename Avenrevshallows…", "Edit Avenrevshallows", "Move viewer to Avenrevshallows", "Open in city viewer…", "Delete Avenrevshallows", "Select culture: Riverlands", "Open Sythe Dominion…", "Claim for Sythe Dominion", "Political history of Sythe Dominion", "Note…", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)", "Ask about this", "☆ Bookmark"]
+PASS  W settlement: the card reached half (taller than peek)  got=true want=true
+PASS  W settlement: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W settlement: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W settlement: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'label' point exists on this world  got=true want=true
+PASS  W label: the hold opened the card  got=true want=true
+W label at (33.20671, 799.1095) title=PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 947.0571), S: (1080.0, 1171.943)] rows=["Rename “PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG”…", "Move “PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG”", "Edit text of “PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG”…", "Delete label “PROBE LABEL WITH A LONG NAME FOR THE WIDTH LEG”", "Label manager…", "Note…", "Add label here…", "Stamp armed icon here", "View field ›", "Style preset ›", "Centre view here", "Measure from here", "Start export region here", "☆ Bookmark"]
+PASS  W label: the card reached half (taller than peek)  got=true want=true
+PASS  W label: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W label: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W label: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'way:generated' point exists on this world  got=true want=true
+PASS  W way:generated: the hold opened the card  got=true want=true
+W way:generated at (550.0, 795.0) title=unnamed ancient peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 951.1107), S: (1080.0, 1167.889)] rows=["Inspect unnamed ancient", "Delete unnamed ancient — generated; Generate roads brings it back", "Open Sythe Dominion…", "Claim for Sythe Dominion", "Political history of Sythe Dominion", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  W way:generated: the card reached half (taller than peek)  got=true want=true
+PASS  W way:generated: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W way:generated: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W way:generated: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'way:sea_lane' point exists on this world  got=true want=true
+PASS  W way:sea_lane: the hold opened the card  got=true want=true
+W way:sea_lane at (630.0, 915.0) title=sea lane “Welaorenreveshmill → Tamnessavenreach” peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 950.8678), S: (1080.0, 1168.132)] rows=["Inspect sea lane “Welaorenreveshmill → Tamnessavenreach”", "Delete sea lane “Welaorenreveshmill → Tamnessavenreach” — generated; Generate roads brings it back", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  W way:sea_lane: the card reached half (taller than peek)  got=true want=true
+PASS  W way:sea_lane: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W way:sea_lane: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W way:sea_lane: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'landmark' point exists on this world  got=true want=true
+PASS  W landmark: the hold opened the card  got=true want=true
+W landmark at (857.4609, 863.7891) title=Peak near Brynislavale peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 954.095), S: (1080.0, 1164.905)] rows=["Rename Peak near Brynislavale…", "Change kind…", "Inspect Peak", "Why here?", "Inspect unnamed ancient", "Delete unnamed ancient — generated; Generate roads brings it back", "Open Sythe Dominion…", "Claim for Sythe Dominion", "Political history of Sythe Dominion", "Note…", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Why it is here ›", "Select Peak near Brynislavale", "Info here (settlement & ecology)", "Ask about this", "☆ Bookmark"]
+PASS  W landmark: the card reached half (taller than peek)  got=true want=true
+PASS  W landmark: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W landmark: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W landmark: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'poi' point exists on this world  got=true want=true
+PASS  W poi: the hold opened the card  got=true want=true
+W poi at (476.6278, 1101.213) title=Probe pin with a long name for the width leg of the hold card peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 953.4825), S: (1080.0, 1165.517)] rows=["Rename “Probe pin with a long name for the width leg of the hold card”…", "Move “Probe pin with a long name for the width leg of the hold card”", "Change kind…", "Delete “Probe pin with a long name for the width leg of the hold card”", "Note…", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)", "☆ Bookmark"]
+PASS  W poi: the card reached half (taller than peek)  got=true want=true
+PASS  W poi: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W poi: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W poi: the half card stays inside the viewport  got=true want=true
+PASS  W fixture: a 'empty' point exists on this world  got=true want=true
+PASS  W empty: the hold opened the card  got=true want=true
+W empty at (390.7931, 866.5292) title=Here peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 949.7441), S: (1080.0, 1169.256)] rows=["Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event here", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "Info here (settlement & ecology)"]
+PASS  W empty: the card reached half (taller than peek)  got=true want=true
+PASS  W empty: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W empty: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true
+PASS  W empty: the half card stays inside the viewport  got=true want=true
+### CTXPHONE RED  126/129 checks passed ###

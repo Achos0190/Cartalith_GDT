@@ -1,0 +1,33 @@
+{
+ "probe": "civilcensus",
+ "form": "phone",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 12.6,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg/godot-project",
+  "res://_civilcensus_probe.tscn",
+  "--",
+  "--force-touch",
+  "--out",
+  "C:\\cw\\fx12dbg_out\\frames\\civilcensus\\phone\\census.tsv"
+ ],
+ "frames": 0,
+ "sha256": {},
+ "fail_lines": [
+  "  FAIL PhoneMenu can reach CIVIL \u00e2\u2013\u00b8 Timeline (MORE \u00e2\u2013\u00b8 Simulation \u00e2\u2013\u00b8 Simulation model)"
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "  FAIL PhoneMenu can reach CIVIL \u00e2\u2013\u00b8 Timeline (MORE \u00e2\u2013\u00b8 Simulation \u00e2\u2013\u00b8 Simulation model)",
+  "  info logged: 0 ERROR, 0 WARNING",
+  "  ok   no SCRIPT ERROR anywhere in the run   script_errors=0",
+  "  ok   census written to C:\\cw\\fx12dbg_out\\frames\\civilcensus\\phone\\census.tsv",
+  "",
+  "_civilcensus_probe [phone]: 1 FAILURE(S)"
+ ]
+}

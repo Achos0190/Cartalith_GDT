@@ -1,0 +1,49 @@
+{
+ "probe": "townpins",
+ "form": "phone",
+ "tag": "e",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 28.9,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg/godot-project",
+  "res://_townpins_probe.tscn",
+  "--",
+  "--vp",
+  "1080x2340",
+  "--force-touch",
+  "--density",
+  "2.625",
+  "--out",
+  "C:\\cw\\fx12dbg_out\\frames\\townpins\\phone_e",
+  "--tag",
+  "townpins"
+ ],
+ "frames": 8,
+ "sha256": {
+  "townpins_phone_circles_fit.png": "fc82956b5a2655d141128d31178cc254a920d956ad2b57dea58a825090bed290",
+  "townpins_phone_circles_x4.png": "c88f5256d6cfaa32ae997add74ddfe3e27670e8f7558db7aa8b4590a0306aa02",
+  "townpins_phone_icons_fit.png": "4909cb3044e50e3dddd1fa00a8e5359636cc28a5695d3a87a004fc9c930d2248",
+  "townpins_phone_icons_x4.png": "e2c82fd82299cc4ab99345bbfaa76394655e5146f887202a322d5feeeee0270a",
+  "townpins_phone_painted_fit.png": "cf2c168feab1bc0258ee63165aeb7314077e1e43a58101ad601df3c96f6ba34e",
+  "townpins_phone_painted_x4.png": "7953722b8d61c8e85457ffe5da054c8610c561ee63aef8dd30ac6fa756b579a2",
+  "townpins_phone_pins_fit.png": "6c2a73451be7e299448f9ad7da61ecfbf3c51494acdaf6d1f21fa44155d10f24",
+  "townpins_phone_pins_x4.png": "c3be3bb159d07c20a1c82d9f5592127195dc15beea86a041302400f85671a431"
+ },
+ "fail_lines": [
+  "FAIL P3 icons the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  "
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "DBG P3 painted poi_a nonzero=[]",
+  "DBG P3 painted neighbours within 12 cells of cap: 46:hamlet@(496,351) hidden=false, 47:hamlet@(483,334) hidden=false, 49:hamlet@(486,338) hidden=false, 246:capital@(493,342) hidden=false",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "PASS P5b painted an unselected hamlet beside a capital is thinned",
+  "PASS P5b painted the same hamlet, selected, is shown beside the capital",
+  "== done: 2 failed =="
+ ]
+}

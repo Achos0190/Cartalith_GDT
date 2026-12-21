@@ -1,0 +1,18 @@
+civilcensus_phone: ref 34 FAIL lines, run 34; build ref=ab26eae336da run=689acc7d0b0f
+ctxphone_phone: ref 3 FAIL lines, run 3; build ref=ab26eae336da run=689acc7d0b0f
+ctxphone_phone_b: ref 3 FAIL lines, run 3; build ref=ab26eae336da run=689acc7d0b0f
+declutter_desktop: ref 0 FAIL lines, run 0; build ref=ab26eae336da run=689acc7d0b0f
+declutter_desktop_b: ref 0 FAIL lines, run 0; build ref=ab26eae336da run=689acc7d0b0f
+declutter_phone: ref 0 FAIL lines, run 0; build ref=ab26eae336da run=689acc7d0b0f
+declutter_phone_b: ref 0 FAIL lines, run 0; build ref=ab26eae336da run=689acc7d0b0f
+exportdialog_desktop: ref 6 FAIL lines, run 6; build ref=ab26eae336da run=689acc7d0b0f
+factionhub_desktop: ref 13 FAIL lines, run 13; build ref=ab26eae336da run=689acc7d0b0f
+factionhub_desktop_b: ref 13 FAIL lines, run 13; build ref=ab26eae336da run=689acc7d0b0f
+fgui2_walk_desktop: ref 1 FAIL lines, run 1; build ref=ab26eae336da run=689acc7d0b0f
+fgui2_walk_tablet: ref 1 FAIL lines, run 1; build ref=ab26eae336da run=689acc7d0b0f
+lmglyph_desktop: ref 1 FAIL lines, run 1; build ref=ab26eae336da run=689acc7d0b0f
+lmglyph_desktop_b: ref 1 FAIL lines, run 1; build ref=ab26eae336da run=689acc7d0b0f
+newworld_sync_desktop: no reference log
+townpins_phone: ref 3 FAIL lines, run 3; build ref=ab26eae336da run=689acc7d0b0f
+townpins_phone_b: ref 3 FAIL lines, run 3; build ref=ab26eae336da run=689acc7d0b0f
+vault_desktop: ref 0 FAIL lines, run 0; build ref=ab26eae336da run=689acc7d0b0f

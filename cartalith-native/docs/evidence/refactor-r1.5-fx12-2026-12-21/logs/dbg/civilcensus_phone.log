@@ -1,0 +1,124 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+[BOOT] leg=phone viewport=1080x2340 force-touch=true seed=77021
+Cartalith shell build 689acc7d0b0f
+  ok   density is PHONE   is_phone=true is_tablet=false
+  info preferences: units=km
+  ok   before generation there is no world yet
+  ok   before any world: Populate's two buttons exist once each, disabled   n=2 [CLEAR PLACES & ROUTES disabled=true; AUTO-POPULATE WORLD disabled=true]
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 218 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 443 ms on the main thread
+[INFO cartalith-gen] markers job: done
+  ok   a world was generated   seed=77021 grid=256x192 3051 ms
+  DBG PhoneMenu has _go_civilization=false; using the domain tab's _switch_domain_from_tab
+  ok   PhoneMenu can open the CIVIL sheet (MORE ▸ Civilization)
+  ok   CIVIL is the active domain
+  ok   the CIVIL dock is on screen
+  ok   over the world: Populate's two buttons were rebuilt, enabled   n=2 [CLEAR PLACES & ROUTES disabled=false; AUTO-POPULATE WORLD disabled=false]
+  ok   the CIVIL dock builds at least one category   n=13
+  info 13 categories in dock order: Populate | Settlements | Landmarks | Routes & ways | Travel | Factions | Territories | Relationships | Military | Culture | Religion | Economy | Timeline
+  ok   the dock builds Ruling L's thirteen, in the tree's order   got=[Populate | Settlements | Landmarks | Routes & ways | Travel | Factions | Territories | Relationships | Military | Culture | Religion | Economy | Timeline]
+  ok   entering CIVIL opens its floor, Populate, and nothing else   open=[Populate]
+  ok   entering CIVIL leaves the rail at its seeded node, landmarks (HEAD's entry mode; closing the gap to Populate's owner is plan C1, the owner's)   mode=landmarks owner_of_open=factions
+  ok   [01] Populate opens
+  ok   [01] Populate has content   records=9 visible=9 interactive=5 disabled=1
+  ok   [02] Settlements opens
+  ok   [02] Settlements has content   records=918 visible=46 interactive=246 disabled=0
+  ok   [03] Landmarks opens
+  ok   [03] Landmarks has content   records=621 visible=186 interactive=288 disabled=0
+  ok   [04] Routes & ways opens
+  ok   [04] Routes & ways has content   records=24 visible=24 interactive=16 disabled=0
+  ok   [04] Routes & ways's › SEA LANES heading and rows draw at the § inset   heading_x=14 rows_x=14 section_x=14 (§ WHERE THE STYLE LIVES)
+  ok   [05] Travel opens
+  ok   [05] Travel has content   records=10 visible=10 interactive=4 disabled=0
+  info [05] Travel body minimum width on the phone leg: 524
+  ok   [06] Factions opens
+  ok   [06] Factions has content   records=12 visible=12 interactive=9 disabled=0
+  ok   [07] Territories opens
+  ok   [07] Territories has content   records=23 visible=14 interactive=14 disabled=0
+  ok   [08] Relationships opens
+  ok   [08] Relationships has content   records=20 visible=20 interactive=16 disabled=0
+  ok   [09] Military opens
+  ok   [09] Military has content   records=293 visible=54 interactive=251 disabled=0
+  ok   [10] Culture opens
+  ok   [10] Culture has content   records=11 visible=11 interactive=8 disabled=0
+  ok   [11] Religion opens
+  ok   [11] Religion has content   records=5 visible=5 interactive=4 disabled=0
+  ok   [12] Economy opens
+  ok   [12] Economy has content   records=27 visible=13 interactive=3 disabled=0
+  ok   [12] Economy's › BY FACTION heading and rows draw at the § inset   heading_x=14 rows_x=14 section_x=14 (§ NOT BUILT)
+  ok   [13] Timeline opens
+  ok   [13] Timeline has content   records=36 visible=19 interactive=15 disabled=0
+  ok   [13] Timeline's › SIMULATE COLLAPSE / RECOVERY heading and rows draw at the § inset   heading_x=14 rows_x=14 section_x=14 (§ NOT BUILT)
+  info (dock) outside every category: records=1 visible=1
+  ok   placed x1: Populate | POPULATE |  | Button "Auto-populate world"   got=1
+  ok   placed x1: Populate | POPULATE |  | Button "Clear places & routes"   got=1
+  ok   placed x1: Populate |  |  | Button "Placement model → File ▸ New world…"   got=1
+  ok   placed x1: * | * | * | Button "Auto-populate world"   got=1
+  ok   placed x1: Settlements |  |  | Label "§ DIAGNOSTICS"   got=1
+  ok   placed x1: * | * | * | Label "§ DIAGNOSTICS"   got=1
+  ok   placed x1: Settlements |  |  | Label "§ COASTAL SETTLEMENTS"   got=1
+  ok   placed x1: Routes & ways |  |  | Label "§ NETWORK"   got=1
+  ok   placed x1: * | * | * | Label "§ NETWORK"   got=1
+  ok   placed x1: Routes & ways | NETWORK |  | Button "Generate roads"   got=1
+  ok   placed x1: Routes & ways | NETWORK |  | Button "Clear ways & journeys"   got=1
+  ok   placed x1: Routes & ways |  |  | Button "› SEA LANES"   got=1
+  ok   placed x1: Travel | JOURNEY PLANNING |  | Button "› ROUTES"   got=1
+  ok   placed x1: Economy |  |  | Label "§ TRADE BALANCE"   got=1
+  ok   placed x1: Economy |  |  | Label "§ TRADE FLOWS"   got=1
+  ok   placed x1: Economy | TRADE FLOWS |  | Button "Match trade flows"   got=1
+  ok   placed x0: * | * | * | Label "§ FLOWS"   got=0
+  ok   placed x1: Economy |  |  | Button "› BY FACTION"   got=1
+  ok   placed x1: Culture | PROFILES |  | Button "Which faction has which culture → Factions ▸ Identity"   got=1
+  ok   placed x1: Timeline |  |  | Button "› SIMULATE COLLAPSE / RECOVERY"   got=1
+  ok   placed x1: Timeline |  | SIMULATE COLLAPSE / RECOVERY | Button "Simulate"   got=1
+  FAIL PhoneMenu can reach CIVIL ▸ Timeline (MORE ▸ Simulation ▸ Simulation model)
+  info logged: 0 ERROR, 0 WARNING
+  ok   no SCRIPT ERROR anywhere in the run   script_errors=0
+  ok   census written to C:\cw\fx12dbg_out\frames\civilcensus\phone\census.tsv
+
+_civilcensus_probe [phone]: 1 FAILURE(S)
