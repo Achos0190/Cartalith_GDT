@@ -221,9 +221,8 @@ use cartalith_erosion::{
 };
 use cartalith_hydrology::{compute_flow_routed_with, ChannelResult};
 use cartalith_terrain::{
-    apply_world_structure_sea_level, assign_plates, build_orogeny_field, build_plates, compute_height,
-    compute_stress, compute_warp, generate_continentality_field, normalize_field, smooth_orogeny,
-    tag_boundary_types, trace_boundaries, HeightParams, OrogenyParams, WorldStructure,
+    apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
+    generate_continentality_field, normalize_field, WorldStructure,
 };
 
 // `Math.round` (ties toward `+Infinity`), from `cartalith-jsmath`.
@@ -231,7 +230,7 @@ use cartalith_jsmath::js_round;
 
 use std::sync::Arc;
 
-/// `(fold_k, trench_k, fault_block_k)` for [`OrogenyParams`] with World
+/// `(fold_k, trench_k, fault_block_k)` for [`cartalith_terrain::OrogenyParams`] with World
 /// Structure on — the reference's own values on that path (Ruling AS,
 /// 2026-09-24). `deriveFromWorldStructure()` (v2.10 2536-2538) sets
 /// `foldIntensity = +(0.6 + tectonicEnergy·1.0).toFixed(3)` and
@@ -4051,141 +4050,22 @@ pub(crate) fn tectonic_substrate(
     let belt_frame = window_frame
         .or_else(|| world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
         .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
-    // The height formula (reference HTML lines 3361-3363), a pure function of the fields above and the orogeny it is
-    // given; defined here, before the orogeny, so CB-2 can read the field without the belt (`S0`) before drawing it.
-    let height_params = HeightParams {
-        nf: 5.0 * cartalith_terrain::terrain_detail_k(gw, p.map_width_km),
-        seed: p.tect.seed,
-        a: p.tect.alpha,
-        b: p.tect.beta,
-        age_inf: p.tect.age_inf,
-        fwt: p.tect.flexure,
-        hwt: p.tect.hetero,
-        world,
-        ridged: p.tect.ridged,
+    let height = substrate::HeightFormula {
+        gw,
+        gh: p.gh,
+        base_field: &base_field,
+        stress_field: &stress.stress_field,
+        flexure_field: &flexure_field,
+        heterogeneity_field: &heterogeneity_field,
+        age_field: &age_field,
+        warp_x,
+        warp_y,
+        params: substrate::height_params(p),
     };
-    let height = |o: Option<&[f32]>| {
-        compute_height(gw, gh, &base_field, &stress.stress_field, &flexure_field, &heterogeneity_field, &age_field, warp_x, warp_y, o, &height_params)
-    };
-    // CB-2 (`tect.belt_causal`, owner Rulings KK and KM): the field without the belt (`compute_height` over the stamps
-    // alone), the envelope in metres and the margins as drawn, when the belts are drawn with the switch on.
-    // CB-3b: with the stamped field's top (`stamped_top` below), the scale the ground is read at.
-    // CB-6: with the margin's normal per cell (`belt::Belt::normal`), which stage 5's strike reads.
-    #[allow(clippy::type_complexity)] // one private hand-off from the orogeny to the join, named field by field where it is read
-    let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32, bool, cartalith_terrain::belt::Arcs, Vec<[f32; 2]>)> = None;
-    // The smoothed field before the belt joins it, and the belt's zones and fold field (BR-3), kept when a belt is
-    // drawn (`belt::keep_coast` below; the zones and the folds for the rock column).
-    let mut stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)> = None;
-    let mut arc_stamps = 0usize;
-    let oro = if p.world_structure.enabled {
-        let mut graph = trace_boundaries(&stress.boundary_mask, gw, gh, p.tect.boundary_crossing_number);
-        tag_boundary_types(&mut graph, &stress.boundary_type, gw);
-        let (fold_k, trench_k, fault_block_k) = world_structure_orogeny_ks(&p.world_structure);
-        let belt_inputs = belt_frame.map(|frame| cartalith_terrain::belt::BeltInputs {
-            gw,
-            gh,
-            world,
-            frame,
-            seed: p.tect.seed,
-            plate_id: &plate_id,
-            plates: &plates,
-            vel: tect_vel,
-            cm_per_unit: PEAK_CM_PER_UNIT,
-            crust: &base_raw,
-            boundary_type: &stress.boundary_type,
-            stress: &stress.stress_field,
-            peak_m: p.peak_m,
-            trench_k,
-            // CB-6 (`tect.belt_causal`; study section 11.10, step 1): under the causal switch BR-3's fold field does not
-            // join the envelope; `tect.belt_folds` there turns CB-6's whalebacks on instead (`belt::structure`, below).
-            // Off, BR-3's field as before, by control flow.
-            folds: p.tect.belt_folds && !p.tect.belt_causal,
-            // Ruling KF's gate reads BR-2's sections under CB-2 as well (since CB-4 it chooses the tier, `front` below, and
-            // stays `belt::belts_on`); the causal inputs join below, for the belt itself.
-            causal: None,
-        });
-        // Ruling KF (owner, 2026-12-13, with both amendments): the planet and windows of 3 200 km and wider always
-        // draw the belts; a narrower window only where it shows a long enough collision margin for a belt of its
-        // width (`belt::belts_on`, a pure function of the map's geometry). Otherwise the stamps, as with the switch
-        // off (CB-4: the front tier under the switch, below). `window_km` is the map's real width, so the New World
-        // preview reads the same rule.
-        // CB-3: under the planet unit anchor the gate reads BR-2's sections at the map's own anchor ([`gate_peak_m`]).
-        let gate_peak = gate_peak_m(p);
-        let gate_open = belt_inputs.as_ref().is_some_and(|inp| {
-            cartalith_terrain::belt::belts_on(&cartalith_terrain::belt::BeltInputs { peak_m: gate_peak, ..*inp }, &graph.polylines, window_km)
-        });
-        // CB-4 (`tect.belt_causal`; owner Ruling KM O1, study section 11.3): the gate no longer chooses between the belt and
-        // the stamps but between the full tier and the front tier, so under the switch every framed map draws its collision
-        // and ocean-continent margins as a km belt (`front` marks the shut gate); the cell-sized stamps for those margins
-        // are gone. With the switch off, as before: the belt where the gate is open and the stamps where it is shut.
-        let front = !gate_open && p.tect.belt_causal;
-        let belt_inputs = belt_inputs.filter(|_| gate_open || front);
-        let oro_params = OrogenyParams {
-            blur_r: p.tect.blur_r,
-            seed: p.tect.seed,
-            shear: Some(&stress.shear_field),
-            fold_k,
-            trench_k,
-            fault_block_k,
-        };
-        // CB-3b (owner Ruling KP (b), "scale on the old field"): where a causal belt will be drawn, the highest value of
-        // the stamped field, `compute_height` over the orogeny with every margin's old stamp (the collision and
-        // ocean-continent stamps the belt replaces included, before they are dropped below): the field the map had with
-        // its old mountains, the belt-free world bar B13b compares with. `belt::ground_field` reads the causal belt's
-        // ground at its scale. `Some` exactly where the switch is on and a belt is drawn (either tier, CB-4), which is the
-        // causal branch's condition below; nothing else reads it, so the switch off computes nothing more.
-        let stamped_top = belt_inputs.as_ref().filter(|_| p.tect.belt_causal).map(|_| {
-            let old = smooth_orogeny(&build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params), gw, gh, p.tect.blur_r, world);
-            height(Some(&old)).into_iter().fold(f32::NEG_INFINITY, f32::max)
-        });
-        if belt_inputs.is_some() {
-            // CB-4b: the front tier draws island arcs (ocean-ocean margins) as the belt's arcs, so their stamps go too.
-            graph.polylines.retain(|pl| !belt_replaces_stamp(pl.kind, front));
-        }
-        arc_stamps = graph.polylines.iter().filter(|pl| pl.kind == cartalith_terrain::btype::ARC_OO).count();
-        let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
-        let mut oro = smooth_orogeny(&raw, gw, gh, p.tect.blur_r, world);
-        if let Some(inp) = &belt_inputs {
-            let belt = if let Some(top) = stamped_top {
-                // CB-2: `S0`, the field without the belt, says which cells lie under the sea (a collision crest plunges
-                // where its margin runs out to sea), and each pair's length and junctions come from the planet's grid,
-                // for a window and a world map alike, so a margin's length is one number in every map of the planet
-                // (bar CB-C4 (b); a world map read on its own 2 048-cell grid gave 7 377 km where the windows gave
-                // 7 746 km for one pair, 3 200 km 12345, 2026-12-14).
-                let raw0 = height(Some(&oro));
-                let sea = cartalith_terrain::belt::sea_of(&raw0, 1.0 - p.world_structure.continentality);
-                let planet = cartalith_terrain::planet_window::planet_plates(p.tect.seed, tect_plates, p.tect.lloyd);
-                let pairs = cartalith_terrain::planet_window::planet_margins(&planet, p.tect.seed, p.tect.warp);
-                let summit = if p.peak_earth { peak_from_energy_earth } else { peak_from_energy };
-                // CB-7 (Ruling LA (ai)): the zones and `E` read through the rock's warp, with the rock switch and the folds.
-                let warp = p.tect.belt_rock && p.tect.belt_folds;
-                let causal = cartalith_terrain::belt::Causal { summit, pairs: &pairs, sea: &sea, front, warp };
-                let mut belt = cartalith_terrain::belt::build_belt(&cartalith_terrain::belt::BeltInputs { causal: Some(causal), ..*inp });
-                // `t_scale` is 0 only where no margin carries stress, and then the uplift is all zeros.
-                let per_m = if belt.t_scale > 0.0 { 1.0 / belt.t_scale } else { 0.0 };
-                let env_m = belt.uplift.iter().map(|&u| (f64::from(u) * per_m) as f32).collect();
-                // The ground the envelope stands on: `S0` with the stamps under the drawn zones taken off
-                // (`belt::ground_under`, which says why).
-                let under = cartalith_terrain::belt::ground_under(&oro, &belt.zone, gw, gh, world, inp.frame.cell_km);
-                let normal = std::mem::take(&mut belt.normal);
-                envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top, front, belt.arc.clone(), normal));
-                belt
-            } else {
-                cartalith_terrain::belt::build_belt(inp)
-            };
-            let before = oro.clone();
-            for (o, &b) in oro.iter_mut().zip(&belt.uplift) {
-                if b.abs() > o.abs() {
-                    *o = b;
-                }
-            }
-            stamps = Some((before, belt.zone, belt.fold));
-        }
-        Some(oro)
-    } else {
-        None
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4j orogeny", "oro" => oro, "stamp_before" => stamps.as_ref().map(|s| &s.0), "zone" => stamps.as_ref().map(|s| &s.1), "fold" => stamps.as_ref().map(|s| &s.2), "causal_envelope" => envelope.is_some(), "arc_stamps" => arc_stamps);
+    let substrate::Orogeny { oro, stamps, envelope, arc_stamps } =
+        substrate::orogeny(p, tect_plates, tect_vel, window_km, belt_frame, &plate_id, &plates, &stress, &base_raw, &height);
+    let envelope = envelope.map(|e| (e.raw0, e.under, e.env_m, e.lines, e.top, e.front, e.arc, e.normal));
+    let height = |o: Option<&[f32]>| height.of(o);
 
     // ---- height -> normalize (reference HTML lines 3361-3363) ----
     // (`height`, defined above the orogeny so CB-2 can read the field without the belt before drawing it.)
