@@ -3006,7 +3006,7 @@ mod tests {
             // prefix but is the one index entry, not a tile.
             let tile_entries = (0..zr.len())
                 .filter(|&i| {
-                    let name = zr.by_index_raw(i).unwrap().name().to_string();
+                    let name = zr.by_index_raw(i).unwrap().name().unwrap().into_owned();
                     name.starts_with(cartalith_io::project::LOD_TILE_PREFIX) && name.ends_with(".u8")
                 })
                 .count();
@@ -3058,7 +3058,7 @@ mod tests {
         cartalith_io::project::write_project(std::io::Cursor::new(&mut buf), &write).expect("write succeeds");
 
         let mut zr = zip::ZipArchive::new(std::io::Cursor::new(&buf)).expect("a valid zip");
-        let names: Vec<String> = (0..zr.len()).map(|i| zr.by_index_raw(i).unwrap().name().to_string()).collect();
+        let names: Vec<String> = (0..zr.len()).map(|i| zr.by_index_raw(i).unwrap().name().unwrap().into_owned()).collect();
         assert!(
             names.iter().all(|n| !n.starts_with(cartalith_io::project::LOD_TILE_PREFIX) && n != cartalith_io::project::LOD_TILE_INDEX),
             "no LOD entries at all when lod_tiles is None: {names:?}"
@@ -3313,7 +3313,7 @@ mod tests {
             let mut swapped = false;
             for k in 0..zr.len() {
                 let mut f = zr.by_index(k).expect("entry");
-                let name = f.name().to_string();
+                let name = f.name().unwrap().into_owned();
                 let mut bytes = Vec::new();
                 f.read_to_end(&mut bytes).expect("read entry");
                 if name == cartalith_io::project::LOD_TILE_INDEX {

@@ -203,7 +203,8 @@ pub fn read_pack_entries_limited(bytes: &[u8], limits: &ImportLimits) -> Result<
     let mut metas = Vec::with_capacity(archive.len());
     for i in 0..archive.len() {
         let entry = archive.by_index_raw(i).map_err(|e| ImportRefusal::NotAZip(e.to_string()))?;
-        let name = entry.name().to_string();
+        // zip 9 decodes the name on demand, so it returns a `Result`; an undecodable name refuses the pack.
+        let name = entry.name().map_err(|e| ImportRefusal::NotAZip(e.to_string()))?.into_owned();
         if let Some(why) = unsafe_path_reason(&name) {
             return Err(ImportRefusal::UnsafeName { name, why });
         }
