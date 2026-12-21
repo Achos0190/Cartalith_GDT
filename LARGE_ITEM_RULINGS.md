@@ -3284,3 +3284,9 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     (`exportdialog`, all forms) are wrong and are corrected in FX-12 to measure the map inside the border. The probe's
     other two failures (a named look leaving the exported pixels unchanged, the overwrite target left at 5 bytes) are
     still triaged in FX-12. Frames: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/failures-review/`.
+15. **No "duplicate civilisation pass" is removed** (owner, 2026-12-21: "there is an initial civilisation pass that
+    drops settlements based on terrain/resources/etc and a second pass that does additive settlements or in other words
+    the settlement network that forms around bigger places"). `REFACTOR_PLAN.md` FX-05 is withdrawn: in
+    `compute_civilisation`, `ways0` is consolidated from the base network before the junction hamlets and villages are
+    appended, and the second `consolidate` runs on the grown settlement list. Any later step that merges civ passes
+    (R2 T2, T7, X1) must keep both the placement pass and the additive network pass, and say so in its brief.
