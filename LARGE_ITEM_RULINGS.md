@@ -3171,3 +3171,29 @@ Asked in the morning of 2026-12-20 after the night's lanes (Fable advised on (a)
 - **(ar) The grey bar is fixed as default behaviour, no switch** (owner, 2026-12-21: *"Fix the grey bar"*, then *"Shouldn't be behind a switch, default behaviour"*): `stamp_one_crater` clamps only the cells a crater changed, and only at 0, wherever H2's soft top is on (`tect.orogen_relief`, on in the app); `soft_ceiling` owns the top. The reference clamp stays only where nothing is above 1 (the JS goldens), so no golden moves. Saved worlds regenerate with the fix (disclosed, DECISIONS §7p). Built `de708efd`; evidence `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/`.
 - **(as) Pick what's drawn on top** (owner, 2026-12-21: *"Pick what's drawn on top"*): Ruling EW item 4 amended (see there). A press inside a mark's drawn shape picks the mark drawn on top; the nearest-anchor rule is kept for presses in a hit pad only.
 - **(at) The moat fix is reverted for the build** (owner, 2026-12-21: *"Revert it, build"*): `ae0bfd11`'s `slope_away` cleared the counter-slope at the mountain foot but drew straight escarpments up to 347 m and 45° parallel rivers (Opus check `e33ba010`). The code is back to `680d50f6`'s (`81b2c2c3`'s toe and edge fix stays); the redesign is `POST_REFACTOR_DECISIONS.md` item 5.
+
+## Ruling LC: the refactor fixes its findings first, and realism decides the simulated map (owner, 2026-12-21)
+
+*(Named LC, not LB, because "LB-1" and "LB-3" already name belt milestones.)* Given during phase R0 of the codebase
+refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/docs/evidence/refactor-r0-2026-12-21/`).
+
+1. **Findings are fixed with the refactor, preferably before it** (owner: *"Things that need fixes from your findings
+   should be fixed with the refractor. Preferably before hand."*). A phase **R1.5, pre-refactor fixes**, runs before
+   R2: each fix its own small, verified commit, default behaviour without a switch (Ruling LA (ar)); the gate baselines
+   are re-recorded after the batch, so R2's identity gates compare against the fixed tree. A structural R2 step still
+   never changes behaviour.
+2. **Realism is preferred for the simulated map and geology; deviation from the current baseline is accepted** (owner:
+   *"The idea for the simulated map and geology is that realism is preferred. If that causes deviation on the current
+   baseline - this is an accepted consequence."*). "The current baseline" is the pre-refactor app worlds recorded in R0
+   (the `coast_detail` digests, the `device_stage_bench` digest, the GUI frames): those may move for a realism fix.
+   Each such fix still carries its evidence: the physical reason, cited; a measurement on a ruler the project already
+   has (DEM coast metrics, the hypsometry curve, the belt study's measures); frames looked at at several zooms (zoom
+   gains detail; image quality must not get worse).
+   - **Not changed by this ruling:** JS goldens never move (`DECISIONS.md` §7p); a realism fix that would move one is
+     off in `WorldParams::defaults` and on in `params::defaults`. Accidental differences between duplicate
+     implementations (a 1-ULP raise against `1e-6`, `1.4142` against `SQRT_2`, `.hypot` against `js_hypot`) are
+     correctness or parity choices, not realism, and are decided per family with a stated reason. Rows parked until
+     after the refactor (the moat, lake loss, CB-T, BR-6; `POST_REFACTOR_DECISIONS.md`) stay parked; a fix that overlaps
+     one is flagged to the owner, not folded into R1.5.
+   - **Still owner questions:** realism against speed, realism against user data or old saves, and cases where it is
+     unclear which version is more realistic.
