@@ -4,6 +4,7 @@
 use super::{BeltRockRecord, OrogenRelief, Routing, SeaSolver};
 use crate::{fill_tilt_for, late_breach_cells, open_gpu_set, orogen_relief_stage, roughness_for, BeltEnvelope, Cb8Ground, WorldParams};
 use cartalith_terrain::{apply_world_structure_sea_level, compute_resistance, generate_continentality_field, Plate, StressResult};
+use cartalith_terrain::stamp_craters;
 
 /// **S2, continentality** (`generateContinentalityField`): where the continents lie, `None` on a classic world. ADDS: a
 /// root input, positional noise from the seed.
@@ -244,4 +245,179 @@ pub(crate) fn resistance(
     };
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S7 resistance", "resistance_field" => resistance_field);
     resistance_field
+}
+
+/// **S8, volcanism** (`stampVolcanoes`, reference HTML lines 3474-3478): places the edifices and stamps them. ADDS.
+///
+/// - Reads: `stress` (the boundary mask, field and types choose the sites), `plate_id`, `plates`, `volc_count` (S1's), and
+///   for the cinder law an estimate of the sea level S11 settles. Draws the volcano stream (`seed ^ 0x5bf03635`), which no
+///   other stage may draw.
+/// - Writes: `field`, `volcanic_field`, and the returned edifice table with each rift edifice's trend (`None` with the
+///   geology model off or no volcano).
+///
+/// After the relief stage, so the cones stand on the ridged belt; before the craters, the reference's order. Every
+/// edifice is stamped here, the young ones too, so the carve and the ice cut cones younger than they are: R1.5's C-5
+/// ages the stamps and C-7 lays the young ones down after the ice.
+pub(crate) fn volcanism(
+    p: &WorldParams,
+    volc_count: i32,
+    stress: &StressResult,
+    plate_id: &[u16],
+    plates: &[Plate],
+    field: &mut [f32],
+    volcanic_field: &mut [f32],
+) -> Option<cartalith_terrain::VolcanoTrace> {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    // GF-1: with the geology model on, the stampers also record each edifice
+    // and its setting (arc/rift/hotspot), which they otherwise discard after
+    // placement. Recording only -- `field` and `volcanic_field` are the same
+    // bytes either way. Dropped once the geology stage has read it.
+    let mut volcano_trace = (p.geology_model && volc_count > 0).then(|| cartalith_terrain::VolcanoTrace::new(gw * gh));
+    if volc_count > 0 {
+        // `EdificeModel::Reference` is `stampOneVolcano` exactly; the
+        // morphological model is opt-in and needs its own owner ruling before
+        // it can be the default. See `VolcanismParams::edifice_model`.
+        let edifice = if p.volc.edifice_model && p.volc.morphometry {
+            // VA-5: the stamp's normalised heights stand at `peak_m / (1 -
+            // sea)` metres per unit (`cartalith_terrain::geology::m_to_norm`'s
+            // relation), with the sea level as configured -- a World
+            // Structure archetype re-anchors it later, after the stamps.
+            // Ruling CX item 4: with the grid-aware cinder law, the metres
+            // per unit the FINAL field will have -- on a World Structure
+            // world the sea is re-anchored after the stamps
+            // (`apply_world_structure_sea_level`, below), so it is estimated
+            // here from the same rule on the pre-volcano field. Measured: on
+            // 24601's archipelago the configured sea gave 6 897 m per unit
+            // where the final field has 12 557, so every cone the law sized
+            // stood about 1.8 times as steep as intended (H/W 0.28, mean
+            // flank 44°, past scoria's angle of repose); with the estimate,
+            // H/W 0.167 and 29.9°. Without the law the configured sea is
+            // kept, VA-5's arithmetic exactly.
+            let sea_for_scale = if p.volc.cinder_grid_law && p.world_structure.enabled {
+                cartalith_terrain::apply_world_structure_sea_level(field, p.world_structure.continentality)
+            } else {
+                p.sea_level
+            };
+            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind, cinder_floor_cull: p.volc.cinder_floor_cull }
+        } else if p.volc.edifice_model {
+            cartalith_terrain::EdificeModel::Morphological
+        } else {
+            cartalith_terrain::EdificeModel::Reference
+        };
+        // stampVolcanoes() (reference HTML lines 3474-3478): dispatches on
+        // state.volc.provinces, JS default true.
+        if p.volc.provinces {
+            cartalith_terrain::stamp_volcanoes_provinces_traced(
+                gw,
+                gh,
+                p.tect.seed as u32,
+                p.map_width_km,
+                p.peak_m,
+                &stress.boundary_mask,
+                &stress.stress_field,
+                p.volc.exclude_transform.then_some(&stress.boundary_type[..]),
+                plate_id,
+                plates,
+                volc_count,
+                p.volc.age,
+                field,
+                volcanic_field,
+                edifice,
+                volcano_trace.as_mut(),
+                p.tect.orogen_relief,
+            );
+        } else {
+            cartalith_terrain::stamp_volcanoes_simple_traced(
+                gw,
+                gh,
+                p.tect.seed as u32,
+                p.map_width_km,
+                p.peak_m,
+                &stress.boundary_mask,
+                volc_count,
+                p.volc.age,
+                field,
+                volcanic_field,
+                edifice,
+                volcano_trace.as_mut(),
+                p.tect.orogen_relief,
+            );
+        }
+    }
+    // Owner Ruling DB item 1 (2026-10-25): every rift edifice records the
+    // trend of the plate boundary it sits on (`rift_trend`), read from this
+    // generation's own plate field, which nothing after this point keeps.
+    // Recorded beside the edifice only: no field value moves, and every other
+    // setting keeps `None`.
+    if let Some(t) = volcano_trace.as_mut() {
+        for e in t.edifices.iter_mut().filter(|e| e.setting == cartalith_terrain::VolcanicSetting::Rift) {
+            e.rift_bearing = cartalith_terrain::rift_trend::rift_trend(plate_id, plates, gw, gh, world, e.cx, e.cy);
+        }
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S8 volcanism", "field" => field, "volcanic_field" => volcanic_field, "edifices" => format!("{:?}", volcano_trace.as_ref().map(|t| &t.edifices)));
+    volcano_trace
+}
+
+/// **S9, craters** (`stampCraters`; `DECISIONS.md` §7l for the physical count). ADDS.
+///
+/// Reads the crater parameters, `planet.g` and `passes.diffuse_d`; draws the two crater streams (`seed ^ 0x9E37_79B1`,
+/// `seed ^ 0x27d4eb2f`). Writes `field` and `impact_field`. After the volcanoes, the reference's order (HTML lines
+/// 3365-3369). One exposure age serves every crater whatever ground it struck; R1.5's C-6 gives each its own.
+pub(crate) fn craters(p: &WorldParams, field: &mut [f32], impact_field: &mut [f32]) {
+    let (gw, gh) = (p.gw, p.gh);
+    // Craters as a density over the map's real area, not an absolute count
+    // (`DECISIONS.md` §7l). `physical_model: false` restores the reference's
+    // own path exactly.
+    let crater_d_min = cartalith_terrain::crater_min_diameter_km(p.map_width_km, gw);
+    let crater_count = if p.crater.physical_model {
+        let height_km = p.map_width_km * gh as f64 / gw.max(1) as f64;
+        cartalith_terrain::auto_crater_count(
+            p.tect.seed as u32,
+            p.crater.count,
+            p.map_width_km * height_km,
+            crater_d_min,
+            p.crater.surface_age_myr,
+        )
+    } else {
+        p.crater.count
+    };
+    stamp_craters(
+        gw,
+        gh,
+        p.tect.seed as u32,
+        p.map_width_km,
+        p.planet.g,
+        crater_count,
+        p.crater.age,
+        p.crater.physical_model,
+        crater_d_min,
+        // One geological exposure age drives both how many craters accumulated
+        // and how far each has since relaxed -- see
+        // `cartalith_terrain::crater_degradation_tau`. Inert under
+        // `physical_model: false`.
+        p.crater.surface_age_myr,
+        // One world, one diffusivity: crater relaxation is the same physics as
+        // `hillslope_diffuse` (`DECISIONS.md` §7m) at a different scale, so it
+        // reads the same coefficient rather than a private anchor -- owner
+        // ruling 2, 2026-09-02, §7l-ii. Read RAW, not through
+        // `hillslope_extent_scale`: that correction is a discretisation fix for
+        // the one-cell Laplacian below, while `crater_degradation_tau` works in
+        // km and Myr and wants the physical quantity. Read whether or not
+        // `passes.hillslope` is on, because a diffusivity is a property of the
+        // landscape rather than of which passes the user enabled. Also inert
+        // under `physical_model: false`.
+        p.passes.diffuse_d,
+        // The grey-bar fix (owner, 2026-12-21: "Fix the grey bar", and "Shouldn't
+        // be behind a switch, default behaviour"): with H2's soft top on, a
+        // crater clamps only the cells it changed, and only at the bottom, so
+        // it no longer flattens soft-top volcano ground to a rectangle of 1.0.
+        // Gated on the same condition the volcano stamps' `soft_top` is (the
+        // orogen switch), which is what put ground above 1 before this stage
+        // and what saturates the top after it (`soft_ceiling_to` below). Off,
+        // the reference's square-window clamp runs unchanged.
+        p.tect.orogen_relief,
+        field,
+        impact_field,
+    );
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S9 craters", "field" => field, "impact_field" => impact_field, "crater_count" => crater_count);
 }
