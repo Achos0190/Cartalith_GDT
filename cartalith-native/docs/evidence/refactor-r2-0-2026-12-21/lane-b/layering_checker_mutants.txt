@@ -1,0 +1,15 @@
+rule2 never fires: KILLED by an_upward_normal_edge_fails_in_every_form, leaves_godot_wgpu_and_unranked_crates_are_held
+rule2 same rank allowed: KILLED by an_upward_normal_edge_fails_in_every_form
+stale allowance never fires: KILLED by an_upward_dev_edge_fails_and_a_stale_allowance_fails
+stage-trace dep/feature never fires: KILLED by stage_trace_on_by_default_fails_and_off_by_default_passes
+stage-trace entry features never fire: KILLED by stage_trace_on_by_default_fails_and_off_by_default_passes
+wgpu rule never fires: KILLED by leaves_godot_wgpu_and_unranked_crates_are_held
+godot rule never fires: KILLED by leaves_godot_wgpu_and_unranked_crates_are_held
+leaf rule never fires: KILLED by leaves_godot_wgpu_and_unranked_crates_are_held
+package rename ignored: KILLED by an_upward_normal_edge_fails_in_every_form
+target tables ignored: KILLED by the_reader_refuses_what_it_cannot_classify, workspace_layering_holds, an_upward_normal_edge_fails_in_every_form
+dotted dep tables ignored: KILLED by an_upward_normal_edge_fails_in_every_form
+ratchet growth never reported: KILLED by the_ratchets_fail_on_growth_and_on_a_new_include
+godot hit marker GString dropped: KILLED by the_godot_free_measure_counts_what_it_says, godot_free_lines_never_rise, the_ratchets_fail_on_growth_and_on_a_new_include
+path includes: new include not reported: KILLED by the_ratchets_fail_on_growth_and_on_a_new_include
+restored True
