@@ -1,5 +1,7 @@
 # Crate graph: today and target
 
+> **Design reasoning, not the plan.** The plan of record is `REFACTOR_PLAN.md` (2026-12-21): its §4.1 supersedes this document's §3 move table, and §2's dependency lists are short (render needs civ; app needs hydrology, jsmath, urban, climate and the crates its files name).
+
 Written 2026-12-21 with `REFACTOR_DESIGN.md` (the R1 design). Today's graph was read from every
 `cartalith-native/crates/*/Cargo.toml` at the frozen baseline `C:/cw/r0` (`926d06b9`). This document defines the
 target and the rule a test checks; it does not track progress (`cartalith-native/docs/STATUS.md` does).

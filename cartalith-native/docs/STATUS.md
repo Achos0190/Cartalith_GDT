@@ -1266,7 +1266,7 @@ advisories fail. `baseline_gui/README.md`: 9 of 15 gate probes red on at least o
 `REFACTOR_DESIGN.md` (Fable xhigh), `REFACTOR_DESIGN_REVIEW.md` (Opus xhigh: land with changes),
 `CAUSAL_ORDER_DESIGN.md` (Fable xhigh), `CRATE_GRAPH_TARGET.md`; the owner's answers are Ruling LC items 1-11
 (findings and the causal order fixed before R2, after a T8 identity split; realism decides, app worlds may move, JS
-goldens never). The plan of record, `REFACTOR_PLAN.md`, is being written; **no code has changed**.
+goldens never). The plan of record is `REFACTOR_PLAN.md` (committed `8e8aaaeb`; it places all 126 `cartalith-godot` `.rs` files, counted with `find src -name '*.rs'` at R0), **awaiting the owner's approval; no code has changed**.
 
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
 
