@@ -9,12 +9,19 @@ extends Node
 ## Legs. U: `fan_layout` as a pure function (literal ring lifts and degrees; 2, 3, 4 unchanged from Ruling FA; a knot of
 ## `FAN_PIN_MAX` fans and one more stays upright; two stacks 4 head radii apart merge and clear). M: on the map, N = 2, 3, 5, 8,
 ## 12 and 20 POIs on ONE place, then two fans of 12 side by side: the heads of one fan clear one another, each head picks its own
-## POI through the four pick paths, every tip is its true place, the stalk is drawn. V: the same in the City Viewer.
+## POI through the four pick paths, every tip is its true place, the stalk is drawn (M2: the overlay's leader pass on a probe
+## canvas; M3: the real map draw's stalks in the framebuffer, where two fans 7 radii apart tilt one across open map). V: the
+## same in the City Viewer.
 ## Heads clear = centre distance over the radii sum at least `CLEAR` (1.0 = heads touch, none overlap); between two fans `NEAR`
 ## (0.75 = overlap under a quarter, `FAN_OVERLAP_KEEP`). Exit 0 = held, 1 = a check failed, 2 = could not run.
 ## Run it against the commit before pin rings (FA follow-up) (`--tag before`): it only prints the geometry and takes the frames then.
 
 const CLEAR := 1.0
+## Leg M3: host px a pin's footprint is grown by before a stalk pixel counts as clear of it (outline 1-2 px plus antialiasing;
+## a labelled judgement), and how much darker than the bare map a clear stalk pixel's 3 x 3 must read (the stalk's core is
+## near-black on a light map; terrain noise between two grabs of one view is 0). Labelled judgements.
+const M3_PAD := 4.0
+const M3_DARKER := 0.25
 const NEAR := 0.75
 const Pin := preload("res://shell/pin_marker.gd")
 
@@ -468,6 +475,67 @@ func _leaders_only(rect: Rect2) -> Image:
 	return img
 
 
+## The settled framebuffer, as `_crop_shot` grabs it.
+func _grab() -> Image:
+	await _frames(3)
+	await RenderingServer.frame_post_draw
+	return _vp.get_texture().get_image()
+
+
+## Leg M3's measure (2026-12-21, OUTSTANDING "No pixel check pins the overlay's stalk call"): the stalks as the REAL map draw puts
+## them in the framebuffer. Leg M2 runs `_draw_fan_leaders` on a probe canvas, so it cannot see the overlay's own draw dropping
+## the pass; leg M's in-situ walk finds no stalk pixel clear of the heads in a single-place fan (every head covers every stalk
+## by design). Two fans 7 radii apart are tilted toward each other and an outer pin's stalk crosses open map (frame
+## `fanr_after_map_*_two_7.png`), so this reads there. Where each stalk runs comes from the LAYOUT (the place's tip to
+## `lifted_tip`, `_tilt_poi` / `_lift_poi`), never from a drawing, so a pass that draws nothing cannot also move the samples.
+## `img` is the framebuffer with the POIs `ids` drawn, `bg` the same view with no POI. A sample (every half px along each
+## lifted stalk, from 0.05 to 0.95 of its length) counts when it is clear of every pin (each POI's drawn footprint grown by
+## `M3_PAD` host px, so an outline or its antialiasing is not read as stalk) and the map under it is light in `bg` (else ink
+## cannot show); it is ink when the 3 x 3 round it in `img` is darker than `bg` there by `M3_DARKER`. Returns `[clear, ink]`.
+## With the stalk call off, the clear samples show `bg`'s map, so ink falls to 0. Reads only; draws nothing.
+func _stalk_in_frame(ids: Array, rect: Rect2, img: Image, bg: Image) -> Array:
+	var r: float = _ov._poi_pin_r()
+	var iset := DccSettings.marker_icon_set()
+	var hs := _hs()
+	var pins: Array = []
+	for jdx in ids:
+		var pj: Dictionary = _bridge.poi_get(jdx)
+		pins.append([_ov._point_to_screen(Vector2(float(pj["x"]), float(pj["y"])), rect), _ov._tilt_poi(jdx, rect), _ov._lift_poi(jdx, rect), String(pj.get("kind", ""))])
+	var clear := 0
+	var ink := 0
+	for pin in pins:
+		var lift: float = pin[2]
+		if lift <= 0.0:
+			continue
+		var tip: Vector2 = pin[0]
+		var end: Vector2 = Pin.lifted_tip(tip, pin[1], lift)
+		var steps := int(ceilf(lift * 2.0))
+		for s in range(int(steps * 0.05), int(steps * 0.95) + 1):
+			var lp := tip.lerp(end, float(s) / float(steps))
+			var covered := false
+			for other in pins:
+				if Pin.hit_styled(other[0], r, lp, M3_PAD / hs, false, other[1], other[3], iset, other[2]):
+					covered = true
+					break
+			if covered:
+				continue
+			var h := _host(lp)
+			var q := Vector2i(int(h.x), int(h.y))
+			if q.x < 1 or q.y < 1 or q.x >= img.get_width() - 1 or q.y >= img.get_height() - 1:
+				continue
+			var bl := bg.get_pixelv(q).get_luminance()
+			if bl < 0.55:
+				continue
+			clear += 1
+			var darkest := 1.0
+			for dx in [-1, 0, 1]:
+				for dy in [-1, 0, 1]:
+					darkest = minf(darkest, img.get_pixelv(q + Vector2i(dx, dy)).get_luminance())
+			if darkest < bl - M3_DARKER:
+				ink += 1
+	return [clear, ink]
+
+
 ## Leg S (2026-12-20): the stalk PRIMITIVE draws ink along its line. This is what pins "the stalk is drawn" now: the map's own
 ## stalk check (leg M) was found to pass with `draw_stalk` switched off, because a 20-pin fan leaves no point on a stalk clear of
 ## every head's dark outline, so it could never see the stalk (mutant: `if lift > 0.0:` -> `if false:` in `draw_stalk`, green on
@@ -772,8 +840,11 @@ func _leg_m() -> void:
 			_ok("M2 %d: the map's leader pass inks the middle of every lifted POI's stalk with the heads gone (%d of %d)" % [n, m2_ink, lifted_n], lifted_n >= 1 and m2_ink == lifted_n)
 			_ok("M2 %d: the isolated leader page is white away from the fan (luminance %.2f)" % [n, lo.get_pixelv(far).get_luminance()], lo.get_pixelv(far).get_luminance() > 0.9)
 	# Two fans near each other.
-	for sep in ([4.0] if _quick else [4.0, 7.0]):
+	for sep in [4.0, 7.0]:   ## 7 also under --quick: leg M3 reads there
 		_clear_pois()
+		app.viewport.refresh_annotations()
+		await _frames(8)
+		var bg2 := await _grab()
 		var rect: Rect2 = _ov._displayed_rect()
 		var ids_a := _place(spots[6], 12, "A")
 		var ids_b := _place((spots[6] as Vector2) + Vector2(sep * r, 0.0), 12, "B")
@@ -787,6 +858,13 @@ func _leg_m() -> void:
 		rect = _ov._displayed_rect()
 		var tip: Vector2 = _ov._point_to_screen(Vector2(float(_bridge.poi_get(ids_a[0])["x"]), float(_bridge.poi_get(ids_a[0])["y"])), rect)
 		await _crop_shot("fanr_%s_map_%s_two_%d.png" % [_tag, _form(), int(sep)], tip + Vector2(sep * r * 0.5, -r * 4.0), r * 16.0 * _hs())
+		if not _before and sep == 7.0:
+			## M3 (see `_stalk_in_frame`): bar, at least 10 clear samples (desktop 2026-12-21 read 49) and three in four of them
+			## ink. With `map_overlay.gd`'s `poi_a` `PinMarker.draw_stalk` line, or its `_draw_fan_leaders(rect, interior)` call,
+			## disabled, ink reads 0. 10 and 3/4 are judgements.
+			var m3 := _stalk_in_frame(ids, rect, await _grab(), bg2)
+			_ok("M3: in the framebuffer, the map draws the stalks two fans 7 radii apart tilt across open map (%d of %d clear samples ink)" % [m3[1], m3[0]],
+				m3[0] >= 10 and m3[1] * 4 >= m3[0] * 3)
 	_clear_pois()
 	_ov.set_landmarks_visible(lm_was)
 	app.viewport.refresh_annotations()

@@ -4454,6 +4454,27 @@ The two `OUTSTANDING_WORK.md` rows of probe failures red on `main`, run windowed
   re-derived from the theme (font, icon, separator, `v_separation`), checked against the frame, not read from the engine.
   Verified on the rebased tree: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines, 10 259 passed, 0 failed, 218 ignored; the `.gd` files touched parse clean (`--check-only`, `shell/app.gd` included).
 
+### Probe rows: plate-frame check 9, the map's stalk call (2026-12-21)
+
+Probes only; no app code changed. (1) `_plateframe_probe.gd` check 9's control ("handed the live plate margin, the export-sized
+copy slides >= 1 label") read 0 on the phone because check 10 left the view zoomed and the world's edge labels were culled; the
+reset before check 9 (`8b2fc431`) already brought it to 2, but the control still rested on which labels a form's view leaves near
+the edge (with that reset removed it reads 0 world labels again). Check 9 now sets one label up on the map's west edge in both
+export copies, asserts its box crosses the plate, and the control reads 3 on desktop 1600x1000, tablet 1280x800 and phone
+1080x2340 at density 2.8125 (1 with the reset removed). Mutants: `--mutate exportleak` reds the equality check (3 slid);
+`_into_plate`'s `if plate.encloses(box):` -> `if true:` (no slide) reds the control (0) and five of check 8's name and ink checks, phone.
+The phone run also found check 7a red on a first-run coach toast ("Drag this handle to expand tool options", 82 867 px under
+the map, frame opened): check 7 now waits coach marks out (`_view3d_probe_util.gd` `wait_no_coach`), 0 px. All three forms
+63-64 checks, 0 failed. (2) `_fanring_probe.gd` leg M3: no framebuffer check saw the overlay's leader pass (M's walk finds no
+stalk pixel clear of the heads in a single-place fan, by design; M2 calls `_draw_fan_leaders` on a probe canvas). M3 reads the
+real map draw where two fans 7 radii apart tilt an outer stalk across open map: stalk samples from the layout (`_tilt_poi`,
+`_lift_poi`, `lifted_tip`), clear of every pin by 4 px and over light map, must be darker than the no-POI frame by 0.25 in three
+of four. Desktop 57 of 57, tablet 41 of 41, phone 94 of 95. Mutants in a scratch copy: the `poi_a` `PinMarker.draw_stalk` line
+-> `pass` reds M3 (0 of 57 desktop, 0 of 95 phone) with M2; the `_draw_fan_leaders(rect, interior)` call in
+`_draw_annotation_marks` -> `pass` reds M3 alone (0 of 57). Frames opened (`two_7` with and without the stalk). `--quick` now runs
+both fan separations. Found, not fixed: on the tablet form M's two-fan picks are red on the unmodified probe as well (a
+settlement pin under the right fan wins `_pick_mark`; row in `OUTSTANDING_WORK.md`).
+
 ### Probe and tile-test gaps closed (2026-12-20)
 
 Four coverage gaps the verifier found in the stale-probe and tile-seam fixes, closed in tests and probes only (no app code changed); each

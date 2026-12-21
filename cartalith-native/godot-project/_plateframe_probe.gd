@@ -23,7 +23,9 @@ extends Node
 ##      town plan is drawn (`_urban_draw_list`).
 ##   9. EXPORT LABELS: an export copy (`copy_state_from` + `prepare_export`, at the 2048 px export's gain) lays out the same label
 ##      boxes with the plate frame on as with border 0, and slides no name (`_plate_cells` is not copied: the image's edge is its
-##      own plate). Controls: the live overlay's plate margin is > 0, and the same copy handed that margin slides >= 1 label.
+##      own plate). Controls: the live overlay's plate margin is > 0, and the same copy handed that margin slides >= 1 label;
+##      one label is set up on the map's west edge in both copies (its box asserted to cross the plate) so that control holds
+##      on every form, whatever world labels the form's view happens to leave near the edge (2026-12-21).
 ##   6. EXPORTS GROW: `export_image` at 2048 reports `margin_px` M > 0 and writes (w + 2M) x (h + 2M); with the style
 ##      tunable `border_width_frac` 0 it writes w x h with `margin_px` 0, and the framed file's map region is that file
 ##      pixel for pixel. `export_raster_png` (the monolithic path) writes the same padded size. `export_image_estimate`
@@ -33,6 +35,7 @@ extends Node
 ##      rounding) that change when the overlay is hidden -- label and pin ink -- number 0, zoomed to contain the plate and
 ##      at x4 on the edge town panned so the plate's west edge is in view. Ink on the frame band is allowed (names may
 ##      cross the neatline into the margin). Control: the overlay does draw ink inside the plate in both legs.
+##      Each leg first waits out a first-run coach toast (`wait_no_coach`): it is shell chrome that changes between the captures.
 ##   8. NO NAME IS CUT (Plate frame follow-ups, edge labels cut mid-word, 2026-12-20): every region name's and every pin
 ##      name's footprint lies wholly inside the plate (`MapOverlay._into_plate` slides a name that would cross it), zoomed
 ##      out and at x1.6 with the plate's west edge panned into view; and at x1.6 with the overlay's scissor OFF (the
@@ -65,6 +68,9 @@ const EDGE_TOWN := Vector2i(8, 49)
 ## beside it by `RULE_DARKER` in luminance. Labelled judgement: the rule's ink noise varies its strength by 20 %
 ## (`render::frame_rgb`), and chrome over a sample makes both pixels equal, never darker.
 const PinMarker := preload("res://shell/pin_marker.gd")
+## `wait_no_coach`: check 7 diffs two captures, and a first-run coach toast that appears between them is counted as overlay
+## ink outside the plate (phone form, 2026-12-21: "Drag this handle to expand tool options", 82 867 px under the map).
+const Util := preload("res://_view3d_probe_util.gd")
 const SIDE_SHARE := 0.6
 const RULE_DARKER := 0.06
 ## Check 3's bar: the share of edge-band samples within `PAPER_NEAR` (sum of channel differences) of the paper colour.
@@ -230,6 +236,8 @@ func _ink_outside_plate(label: String, force_noclip: bool = false) -> Array:
 	var ov: Control = host.overlay
 	if _mutate == "noclip" or force_noclip:
 		RenderingServer.canvas_item_set_clip(ov.get_canvas_item(), false)
+	## A coach toast is shell chrome, not overlay ink, but it changes between the two captures below: wait it out first.
+	await Util.wait_no_coach(self, _app)
 	await _frames(4)
 	var shown := await _settled()
 	shown.save_png(_out.path_join(label + ".png"))
@@ -812,6 +820,27 @@ func _check_export_labels() -> void:
 	var framed: Control = copies[0]
 	var bare: Control = copies[1]
 	var rect: Rect2 = framed.displayed_rect()
+	## The edge label (2026-12-21, OUTSTANDING "check 9's control red on the phone form"): which world labels lie near the map's
+	## edge depends on the form's opening view (the phone read 0 before the view was reset, 2 after), so the control below rested
+	## on luck. One label is set up at the edge on every form: a copy of the first drawable world label, anchored at the map's
+	## west edge (grid x 0, mid-height). Its box is centred on its point, so it crosses the plate's west edge whenever half its
+	## width exceeds the margin (asserted, not assumed). Both copies get it, so the equality check must also leave it unmoved.
+	var edge_lb := {}
+	for lb: Dictionary in framed._labels:
+		if not String(lb.get("text", "")).is_empty() and not framed._label_hidden(lb) and not lb.has(framed.LIVE_CULL_KEY) and not lb.has(framed.LIVE_LINE_KEY):
+			edge_lb = lb.duplicate()
+			break
+	if not edge_lb.is_empty():
+		edge_lb.erase(framed.LIVE_SHIFT_KEY)
+		edge_lb["x"] = 0.0
+		edge_lb["y"] = float(gh) * 0.5
+		edge_lb["text"] = "Edge %s" % String(edge_lb["text"])
+		framed._labels.append(edge_lb)
+		bare._labels.append(edge_lb.duplicate())
+	## The plate the live margin would give this copy (`_plate_clip_rect`'s rule: the map grown by the margin's cells).
+	var live_plate: Rect2 = rect.grow(float(live_cells) * rect.size.x / float(gw))
+	var edge_box: Rect2 = framed._label_unclamped_box(edge_lb, rect) if not edge_lb.is_empty() else Rect2()
+	_ok(edge_box.has_area() and not live_plate.encloses(edge_box), "control: the set-up edge label's box %s crosses the live plate %s" % [edge_box, live_plate])
 	var n := 0
 	var differ := 0
 	var slid := 0

@@ -522,3 +522,10 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-21 (the grey bar on 4242's volcano)
 
 - The grey bar: fixed 2026-12-21 without a switch (owner: "Fix the grey bar"; "Shouldn't be behind a switch, default behaviour"; STATUS "The grey bar on 4242's volcano"; `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/README.md`). The text as it stood in the mountain-belts row's CB-9 review list: "the grey bar on 4242 800 km's volcano (traced 2026-12-21, read-only: `stamp_one_crater`'s square-window clamp to 1.0 on soft-top volcano ground, predates CB-9, fix idea in `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/README.md`)".
+
+## 2026-12-21 (two probe rows: plate-frame check 9's control, the overlay's stalk call)
+
+- **Check 9's control on the phone** (done 2026-12-21, STATUS "Probe rows: plate-frame check 9, the map's stalk call"). The text as it stood:
+  **`_plateframe_probe.gd` check 9's control red on the phone form** (found 2026-12-20 by the estimate/pin lane; the same with the pin allowance at 0, so not from it): "handed the live plate margin, the export-sized copy slides >= 1 label" reads 0 at `--vp 1080x2340 --force-touch --density 2.8125` (desktop reads 2). The probe's control, not the export fix, is probably what moved (no label near the edge at that zoom); triage by logging the copy's boxes. Small, Sonnet.
+- **The overlay's stalk call** (done 2026-12-21, same STATUS entry). The text as it stood:
+  **No pixel check pins the overlay's stalk call** (found 2026-12-20; STATUS "Stale probes fixed"): `_fanring` M's stalk check passed with `PinMarker.draw_stalk` switched off, and leg S pins the primitive only. A check that sees the leader pass of `map_overlay.gd` (a sparse fan with a stalk clear of every head, or a probe hook) is open. Small, Sonnet.
