@@ -9748,6 +9748,7 @@ impl WorldGen {
             let d: VarDictionary = vdict! {
                 "group" => s.group,
                 "type" => s.kind.as_str(),
+                // FX-06, cannot fire: `params::get` looks the key up in `PARAMS`, the table this loop walks.
                 "default" => &value_to_variant(s.kind, params::get(&defaults, s.key).expect("every table key resolves against its own table")),
                 "min" => s.min,
                 "max" => s.max,
@@ -10993,6 +10994,8 @@ impl WorldGen {
                     best = Some((why.origin, why.origin_name, why.reason.unwrap_or("")));
                 }
             }
+            // FX-06, cannot fire: `stale_tiles` is not empty here and returns only tiles whose `staleness` is `Some`; the graph is
+            // not written between the two reads.
             let (_, origin, reason) = best.expect("stale_tiles only returns tiles staleness() reported");
             out.set(s.name(), &entry(origin, reason, tiles.len() as i64));
             civ_reported |= s == PipelineStage::Civ;
@@ -24793,6 +24796,9 @@ impl WorldGen {
         let fail = |msg: &str, rejected: &PackedStringArray| {
             vdict! { "ok" => false, "error" => msg, "rejected" => rejected }
         };
+        // FX-06: the eight `expect`s below cannot fire. In each arm `get` found `id` and its origin is `Custom`, which is
+        // all `get_mut` asks; and `*_apply_pairs` clone the entry and have no `id` or `origin` key, so the stored entry
+        // still answers to `id` when its validation is read.
         match kind.to_string().as_str() {
             "animal" => {
                 let Some(existing) = self.travel_library.animals.get(&id).cloned() else {
@@ -28360,6 +28366,7 @@ impl WorldGen {
         // The dictionary describes the move about to be made, so it is built
         // from the pre-move state (`from_name`, the cell count) before applying.
         let out = polity_move_dict(civ, &plan, cell_km);
+        // FX-06, cannot fire: the plan is `Ok` here, and `civ_polity_move_plan` returns `Err(NoClaimGrid)` when it is given no tools.
         let tools = self.civ_tools.as_mut().expect("the planner refuses NoClaimGrid without tools");
         civ_polity_move_apply(civ, tools, gw, gh, i, mv);
         self.civ_dirty = true;

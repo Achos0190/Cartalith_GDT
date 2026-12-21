@@ -618,6 +618,7 @@ impl WorldGen {
         if let Err(k) = self.promote_seat(tid) {
             return fail(k);
         }
+        // FX-06, cannot fire: `promote_seat` returns `Ok` only after pushing its undo record, and nothing runs between.
         let u = self.sphere_undo.last().expect("promote_seat pushed it");
         vdict! {
             "ok" => true,

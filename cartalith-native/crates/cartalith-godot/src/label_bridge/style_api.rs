@@ -251,6 +251,7 @@ impl WorldGen {
         let what = if scope == "global" { "all labels".to_string() } else { format!("{} labels", scope) };
         let label = format!("Style {what}: {field}");
         let res = self.anno_scope(AnnoStore::Labels, label, Some(format!("style:{scope}:{field}")), None, |s| {
+            // FX-06, cannot fire: `labels` was checked above and `anno_scope` runs this closure before anything else that writes.
             let b = s.labels.as_mut().expect("checked above");
             let sizes = b.typography.map(|t| t.size);
             let r = b.style.set_style(&scope, &field, v, &mut b.typography);
@@ -276,6 +277,7 @@ impl WorldGen {
         }
         let label = if scope == "all" { "Reset all label styles".to_string() } else { format!("Reset label style: {scope}") };
         self.anno_scope(AnnoStore::Labels, label, None, None, |s| {
+            // FX-06, cannot fire: as in `label_style_set`.
             let b = s.labels.as_mut().expect("checked above");
             let sizes = b.typography.map(|t| t.size);
             let changed = b.style.reset_style(&scope, &mut b.typography);
@@ -300,6 +302,7 @@ impl WorldGen {
         }
         let label = format!("Placement of {kind_s} labels: {field}");
         let res = self.anno_scope(AnnoStore::Labels, label, Some(format!("place:{kind_s}:{field}")), None, |s| {
+            // FX-06, cannot fire: as in `label_style_set`.
             s.labels.as_mut().expect("checked above").style.set_place(k, &field, v)
         });
         match res {
@@ -327,6 +330,7 @@ impl WorldGen {
         });
         let label = format!("{} {} labels", if on { "Lock" } else { "Unlock" }, k.key());
         self.anno_scope(AnnoStore::Labels, label, None, None, |s| {
+            // FX-06, cannot fire: as in `label_style_set`.
             let b = s.labels.as_mut().expect("checked above");
             let keys = b.keys_of_kind(k);
             b.style.set_lock(k, pts, &keys);
