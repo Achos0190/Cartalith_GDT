@@ -1,0 +1,19 @@
+cell                     runs  leave-one-out: px outside the mask of the other runs (per left-out run)
+ctxphone phone              3  phone:58196  phone_b:11074  phone_c:65778
+declutter desktop           4  desktop:0  desktop_b:0  desktop_c:0  desktop_d:0
+declutter tablet            3  tablet:0  tablet_b:0  tablet_c:0
+declutter phone             4  phone:0  phone_b:265839  phone_c:75351  phone_d:21432
+exportdialog desktop        4  desktop:0  desktop_r:0  desktop_c:0  desktop_d:900
+exportdialog tablet         3  tablet:0  tablet_b:0  tablet_c:0
+exportdialog phone          3  phone:0  phone_b:104  phone_c:0
+factionhub desktop          3  desktop:198  desktop_b:38992  desktop_c:216850
+factionhub tablet           4  tablet:0  tablet_r:0  tablet_c:0  tablet_d:0
+factionhub phone            3  phone:0  phone_b:0  phone_c:0
+fgui2_walk desktop          3  desktop:0  desktop_b:0  desktop_c:0
+fgui2_walk tablet           3  tablet:0  tablet_b:0  tablet_c:0
+fgui2_walk phone            3  phone:0  phone_b:0  phone_c:0
+llmpanel desktop            3  desktop:0  desktop_b:2232  desktop_c:96
+llmpanel tablet             3  tablet:0  tablet_b:3216  tablet_c:0
+llmpanel phone              3  phone:102  phone_b:0  phone_c:0
+lmglyph desktop             3  desktop:26240  desktop_b:590  desktop_c:91922
+townpins desktop            3  desktop:0  desktop_b:0  desktop_c:0

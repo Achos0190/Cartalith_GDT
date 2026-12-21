@@ -1,0 +1,60 @@
+{
+ "probe": "ctxphone",
+ "form": "phone",
+ "tag": "c",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 56.2,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "res://_ctxphone_probe.tscn",
+  "--",
+  "--vp",
+  "1080x2340",
+  "--force-touch",
+  "--density",
+  "2.625"
+ ],
+ "frames": 22,
+ "sha256": {
+  "ctxphone_fr_half_claimed.png": "152c8b329e83073be7ea0cd7306be974c9ba883e05fdbe03634ac33df0864c6b",
+  "ctxphone_fr_half_ocean.png": "6800e40c80011e767d587baac40a133bab2eaa3d2b416bf2b77f37aba1339de5",
+  "ctxphone_fr_half_unclaimed_land.png": "b26bc6379422db1c7e17824e73064fd80a85dbba2d1ec4a1383fa4c6c2a5f610",
+  "ctxphone_fr_peek_claimed.png": "00f16d0e4bc5c45838ee7afa9bb898ba5c0cf00ea1f6c34db72d1809fa976e51",
+  "ctxphone_fr_roster.png": "d58ed5068bf1bc1ae1251bf3acb594e56b184273485e2c8f0b5f4bb461577822",
+  "ctxphone_sel_half_list.png": "4ff630b9c41f5aec0e42335f4e246b5b7fe12b138b45c1b2ed25dd311c5a50b6",
+  "ctxphone_sel_peek_chip.png": "8a691e3eb7d462af55b98917016f156111d778278625112e32a5e42503e6f183",
+  "ctxphone_stl_right_sheet.png": "d46be3992d4335bcf10102d5cb8a07ca70fc4d77b482497088fa922b38916781",
+  "ctxphone_w_empty_half.png": "1c3920db7656521b795351bd47553a297e6140b7c0dad29b3f84a2b2d1a5fc6d",
+  "ctxphone_w_empty_peek.png": "7b81aac8c7ca6aa5a09c9ebc03d4cce10d7c32a4134c38e6bff05197f83da8df",
+  "ctxphone_w_label_half.png": "5b193881eab87798b200f8eca9531b6f15763ca3574f927b286819bca99a462a",
+  "ctxphone_w_label_peek.png": "6a078660b2e3de9db3e62d2cac27d6ce74c759f197b26afe555065b240ef9d58",
+  "ctxphone_w_landmark_half.png": "9a0f401e4b9d042d73467423953a36cf92f8df30aece4ddddc10c8e1c842ddb9",
+  "ctxphone_w_landmark_peek.png": "14ba4c3988da94f994a263f2a4f7d754ba82d0c68e57bcee4ec028ca1e3f9012",
+  "ctxphone_w_poi_half.png": "48df90585ddf3f4e760fd89585971902a7a2dd57399d94a2338b9f29e0d58ad8",
+  "ctxphone_w_poi_peek.png": "3909118fdf95ceacd21f7e9d8d7b8a50ab6880d154bc37a2d24d1b2d33a65a50",
+  "ctxphone_w_settlement_half.png": "988aa27550a17fc9846e581ec079b4e851dd529cfd339f67a66ac93c0b067e01",
+  "ctxphone_w_settlement_peek.png": "5aed00a613ebf7f8e5cf7a56f5a46ccd73ead02aedcefd8addf3e6ceb9c2ae50",
+  "ctxphone_w_way_generated_half.png": "5977aae4cd8dd7679750b9b18a3a0e257bb07668e71d2ef2153185c89e10bfa5",
+  "ctxphone_w_way_generated_peek.png": "9767340fa2d718fed840001b71ea17df36501cfd49ef1a19849c430b4188b9ba",
+  "ctxphone_w_way_sea_lane_half.png": "ba20add965d93aabb10f4f4f9217646b617e1123f8f011cd22d370bfe289d497",
+  "ctxphone_w_way_sea_lane_peek.png": "21ebb1fdbae30e3d45ffa7409f68e76419cc037d6fc811807b94ca385ca5b174"
+ },
+ "fail_lines": [
+  "FAIL  SEL fixture: a label and an icon land on the settlement  got=false want=true",
+  "FAIL  SEL the stack really is 3+ hits (settlement, label, icon)  got=false want=true",
+  "FAIL  PC the phone form carries CARTO's icon row (Delete icon...)  got=false want=true"
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "W empty at (390.7931, 866.5292) title=Here peek=[P: (0.0, 1921.0), S: (1080.0, 381.0)] half=[P: (0.0, 949.3815), S: (1080.0, 1169.619)] rows=[\"Drop settlement here\", \"Start way here\", \"Start route here\", \"Start conflict here\", \"Add event here\", \"Centre view here\", \"Measure from here\", \"Plan journey from here\", \"Journey to here\", \"Info here (settlement & ecology)\"]",
+  "PASS  W empty: the card reached half (taller than peek)  got=true want=true",
+  "PASS  W empty: the peek card is 1080 px wide, no wider than the 1080 px screen  got=true want=true",
+  "PASS  W empty: the half card is 1080 px wide, no wider than the 1080 px screen  got=true want=true",
+  "PASS  W empty: the half card stays inside the viewport  got=true want=true",
+  "### CTXPHONE RED  126/129 checks passed ###"
+ ]
+}

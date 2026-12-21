@@ -1,0 +1,47 @@
+{
+ "probe": "llmpanel",
+ "form": "desktop",
+ "tag": "c",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 20.2,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--resolution",
+  "1600x900",
+  "res://_llmpanel_probe.tscn",
+  "--",
+  "--shots",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r2-0-2026-12-21\\lane-d\\runs\\frames\\llmpanel\\desktop_c"
+ ],
+ "frames": 12,
+ "sha256": {
+  "llm3_desktop_1_off.png": "6edebf8720413f230c6e74e356a79312631b698d7c76a2ee1302f2fdf65160d4",
+  "llm3_desktop_2_ready.png": "aa37772053ed756ad13c87c05484f2c2e2092ef88cbb024c5fc5181f1e5bc716",
+  "llm3_desktop_3_streaming.png": "43fb82f906b210a441ef36ab3ef54ce3f1b4c5e9ef852ac21888062cff5e98e3",
+  "llm3_desktop_4_reply.png": "83d303d34463f28627047f786463c26a2485f672352b5c1d2a9fc4d9e458da95",
+  "llm3_desktop_5_saved.png": "7a1968149744ca85d06265886ea6c44b802fe53cf180af6a025813a3003530b5",
+  "llm3_desktop_6_conflict.png": "a6055c4200b472035ef7f4c113e1c919ad67cc08ba65c57f8ba78731dc892f51",
+  "llm3_desktop_7_stopped.png": "88fd3bc35a177c9ba42dc834a2024d1cb0c22f86cdae4eb6c2ce52464802c2d2",
+  "llm3_desktop_8_note_task.png": "9d08047f69ee5fb03453ded64b831df2d17698af67ce25d06d984ebfda67b290",
+  "llm3_desktop_9_layout.png": "0904cf5384b6fa71785024a6beaa5b523726485201318d2235b9d36093b7208b",
+  "llm4_desktop_10_counter.png": "fde161bccd81814b7f91a8a6092ffd8d418b1e4e319cae6827f5210053a5bfb9",
+  "llm4_desktop_11_cap_reached.png": "3f2065eb45ef8cc532208de77b2923e05535c3f82778a3d20902b077a3668620",
+  "llm4_desktop_12_retry.png": "0904cf5384b6fa71785024a6beaa5b523726485201318d2235b9d36093b7208b"
+ },
+ "fail_lines": [],
+ "result_lines": [
+  "RESULT: PASS (0 failed)"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "       [0] _ready (res://_llmpanel_probe.gd:689)",
+  "       [1] _shot (res://_llmpanel_probe.gd:88)",
+  "       [2] _settle (res://_llmpanel_probe.gd:65)",
+  "  ok    none of the archive's 41 entries holds the key",
+  "  ok    no worker thread is live at the end",
+  "RESULT: PASS (0 failed)"
+ ]
+}

@@ -1,0 +1,278 @@
+{
+ "ctxphone__phone__1080x2340": {
+  "bands": true,
+  "diff_px": 228461,
+  "dilate": 1,
+  "fraction": 0.15125,
+  "masked_px": 382235,
+  "runs": 3,
+  "size": [
+   1080,
+   2340
+  ]
+ },
+ "declutter__desktop__1600x900": {
+  "bands": true,
+  "diff_px": 228,
+  "dilate": 1,
+  "fraction": 0.01444,
+  "masked_px": 20800,
+  "runs": 4,
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "declutter__phone__1080x2340": {
+  "bands": true,
+  "diff_px": 273670,
+  "dilate": 1,
+  "fraction": 0.15774,
+  "masked_px": 398644,
+  "runs": 4,
+  "size": [
+   1080,
+   2340
+  ]
+ },
+ "declutter__tablet__1700x1000": {
+  "bands": true,
+  "diff_px": 280,
+  "dilate": 1,
+  "fraction": 0.014,
+  "masked_px": 23800,
+  "runs": 3,
+  "size": [
+   1700,
+   1000
+  ]
+ },
+ "exportdialog__desktop__1600x900": {
+  "bands": true,
+  "diff_px": 1461,
+  "dilate": 1,
+  "fraction": 0.04228,
+  "masked_px": 60880,
+  "runs": 4,
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "exportdialog__desktop__512x320": {
+  "bands": true,
+  "diff_px": 0,
+  "dilate": 1,
+  "fraction": 0.0,
+  "masked_px": 0,
+  "runs": 4,
+  "size": [
+   512,
+   320
+  ]
+ },
+ "exportdialog__phone__393x852": {
+  "bands": true,
+  "diff_px": 52,
+  "dilate": 1,
+  "fraction": 0.0018,
+  "masked_px": 602,
+  "runs": 3,
+  "size": [
+   393,
+   852
+  ]
+ },
+ "exportdialog__phone__512x320": {
+  "bands": true,
+  "diff_px": 0,
+  "dilate": 1,
+  "fraction": 0.0,
+  "masked_px": 0,
+  "runs": 3,
+  "size": [
+   512,
+   320
+  ]
+ },
+ "exportdialog__tablet__1280x800": {
+  "bands": true,
+  "diff_px": 281,
+  "dilate": 1,
+  "fraction": 0.0175,
+  "masked_px": 17920,
+  "runs": 3,
+  "size": [
+   1280,
+   800
+  ]
+ },
+ "exportdialog__tablet__512x320": {
+  "bands": true,
+  "diff_px": 0,
+  "dilate": 1,
+  "fraction": 0.0,
+  "masked_px": 0,
+  "runs": 3,
+  "size": [
+   512,
+   320
+  ]
+ },
+ "factionhub__desktop__1600x900": {
+  "bands": true,
+  "diff_px": 87210,
+  "dilate": 1,
+  "fraction": 0.13927,
+  "masked_px": 200551,
+  "runs": 3,
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "factionhub__phone__1080x2340": {
+  "bands": true,
+  "diff_px": 561,
+  "dilate": 1,
+  "fraction": 0.01068,
+  "masked_px": 27000,
+  "runs": 3,
+  "size": [
+   1080,
+   2340
+  ]
+ },
+ "factionhub__tablet__1280x800": {
+  "bands": true,
+  "diff_px": 35338,
+  "dilate": 1,
+  "fraction": 0.08685,
+  "masked_px": 88931,
+  "runs": 4,
+  "size": [
+   1280,
+   800
+  ]
+ },
+ "fgui2_walk__desktop__1600x900": {
+  "bands": true,
+  "diff_px": 304,
+  "dilate": 1,
+  "fraction": 0.01889,
+  "masked_px": 27200,
+  "runs": 3,
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "fgui2_walk__phone__1024x767": {
+  "bands": true,
+  "diff_px": 0,
+  "dilate": 1,
+  "fraction": 0.0,
+  "masked_px": 0,
+  "runs": 3,
+  "size": [
+   1024,
+   767
+  ]
+ },
+ "fgui2_walk__tablet__1280x800": {
+  "bands": true,
+  "diff_px": 0,
+  "dilate": 1,
+  "fraction": 0.0,
+  "masked_px": 0,
+  "runs": 3,
+  "size": [
+   1280,
+   800
+  ]
+ },
+ "llmpanel__desktop__1600x900": {
+  "bands": true,
+  "diff_px": 4201,
+  "dilate": 1,
+  "fraction": 0.06234,
+  "masked_px": 89774,
+  "runs": 3,
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "llmpanel__phone__393x852": {
+  "bands": true,
+  "diff_px": 962,
+  "dilate": 1,
+  "fraction": 0.05282,
+  "masked_px": 17685,
+  "runs": 3,
+  "size": [
+   393,
+   852
+  ]
+ },
+ "llmpanel__tablet__1280x800": {
+  "bands": true,
+  "diff_px": 4637,
+  "dilate": 1,
+  "fraction": 0.07375,
+  "masked_px": 75520,
+  "runs": 3,
+  "size": [
+   1280,
+   800
+  ]
+ },
+ "lmglyph__desktop__1600x900": {
+  "bands": true,
+  "diff_px": 234297,
+  "dilate": 1,
+  "fraction": 0.66585,
+  "masked_px": 958822,
+  "runs": 3,
+  "size": [
+   1600,
+   900
+  ]
+ },
+ "lmglyph__desktop__768x96": {
+  "bands": true,
+  "diff_px": 20524,
+  "dilate": 1,
+  "fraction": 0.58986,
+  "masked_px": 43489,
+  "runs": 3,
+  "size": [
+   768,
+   96
+  ]
+ },
+ "lmglyph__desktop__900x400": {
+  "bands": true,
+  "diff_px": 0,
+  "dilate": 1,
+  "fraction": 0.0,
+  "masked_px": 0,
+  "runs": 3,
+  "size": [
+   900,
+   400
+  ]
+ },
+ "townpins__desktop__1600x900": {
+  "bands": true,
+  "diff_px": 192,
+  "dilate": 1,
+  "fraction": 0.01444,
+  "masked_px": 20800,
+  "runs": 3,
+  "size": [
+   1600,
+   900
+  ]
+ }
+}
