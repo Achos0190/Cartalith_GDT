@@ -122,6 +122,11 @@ struct Dep {
     pkg: String,
     /// The features the entry turns on.
     features: Vec<String>,
+    /// `workspace = true` (written `x.workspace = true`, `{ workspace = true, … }` or `workspace = true` in a
+    /// `[dependencies.x]` table): the entry inherits the root's `[workspace.dependencies]` entry of the same key,
+    /// whose own `package = "…"` rename is the real package. [`resolve_inherited`] applies it; until then `pkg`
+    /// is only the key.
+    inherits: bool,
 }
 
 /// What the rules need from one manifest.
@@ -278,7 +283,7 @@ fn parse_manifest(text: &str) -> Result<Manifest, String> {
     let mut section = Section::Ignored;
     let lines: Vec<&str> = text.lines().collect();
     // Dependency entries accumulate by (kind, target, name) so `x.path = …` plus `x.features = …` merge.
-    let mut entries: BTreeMap<(Kind, Option<String>, String), (Option<String>, Vec<String>)> = BTreeMap::new();
+    let mut entries: BTreeMap<(Kind, Option<String>, String), DepEntry> = BTreeMap::new();
     let mut i = 0;
     while i < lines.len() {
         let raw = strip_comment(lines[i]).trim().to_string();
@@ -368,19 +373,37 @@ fn parse_manifest(text: &str) -> Result<Manifest, String> {
             }
         }
     }
-    for ((kind, target, name), (package, features)) in entries {
+    for ((kind, target, name), (package, features, inherits)) in entries {
         let pkg = package.unwrap_or_else(|| name.clone());
-        m.deps.push(Dep { kind, target, name, pkg, features });
+        m.deps.push(Dep { kind, target, name, pkg, features, inherits });
     }
     Ok(m)
 }
 
-/// Records the keys of a dependency entry the rules read: `package` and `features`.
-fn apply_key(e: &mut (Option<String>, Vec<String>), key: &str, value: &str) {
+/// One dependency entry as the reader accumulates it: `(package, features, workspace = true)`.
+type DepEntry = (Option<String>, Vec<String>, bool);
+
+/// Records the keys of a dependency entry the rules read: `package`, `features` and `workspace`.
+fn apply_key(e: &mut DepEntry, key: &str, value: &str) {
     match key {
         "package" => e.0 = Some(unquote(value)),
         "features" => e.1.extend(strings_in(value)),
+        "workspace" => e.2 = value.trim() == "true",
         _ => {}
+    }
+}
+
+/// Resolves every `workspace = true` dependency of `deps` through the root manifest's `[workspace.dependencies]`
+/// (`root_deps`, [`Dep`]s of the root manifest) to the real package: the root entry's `package = "…"` if it has
+/// one, else its key. **Why:** `foo = { package = "cartalith-spatial", path = … }` at the root plus
+/// `foo.workspace = true` in a crate is an edge to `cartalith-spatial` that the crate's own text never names, and
+/// the rules read `pkg`, not the key (verifier finding, 2026-12-21). **Must never** invent an edge: an entry with
+/// no root counterpart (or no root table at all, as today) keeps its key as its package, the previous behaviour.
+fn resolve_inherited(deps: &mut [Dep], root_deps: &[Dep]) {
+    for d in deps.iter_mut().filter(|d| d.inherits) {
+        if let Some(r) = root_deps.iter().find(|r| r.name == d.name) {
+            d.pkg = r.pkg.clone();
+        }
     }
 }
 
@@ -391,16 +414,25 @@ fn apply_key(e: &mut (Option<String>, Vec<String>), key: &str, value: &str) {
 /// Checks `manifests` (`(directory name, text)` of each crate; the root is [`check_root`]'s). Returns one message
 /// per violation, empty when every active rule holds.
 fn check(manifests: &[(String, String)]) -> Vec<String> {
+    check_in(manifests, None)
+}
+
+/// [`check`] with the root manifest's text, so a `workspace = true` dependency is resolved through the root's
+/// `[workspace.dependencies]` to its real package ([`resolve_inherited`]). `None`, or a root that does not parse
+/// (which [`check_root`] reports), resolves nothing.
+fn check_in(manifests: &[(String, String)], root: Option<&str>) -> Vec<String> {
+    let root_deps = root.and_then(|t| parse_manifest(t).ok()).map(|m| m.deps).unwrap_or_default();
     let mut v = Vec::new();
     let mut used_allowance = BTreeSet::new();
     for (dir, text) in manifests {
-        let m = match parse_manifest(text) {
+        let mut m = match parse_manifest(text) {
             Ok(m) => m,
             Err(e) => {
                 v.push(format!("{dir}: {e}"));
                 continue;
             }
         };
+        resolve_inherited(&mut m.deps, &root_deps);
         let name = m.package.clone().unwrap_or_default();
         if &name != dir {
             v.push(format!("rule 1: directory {dir} holds package {name:?}"));
@@ -525,8 +557,9 @@ fn read_root() -> String {
 fn workspace_layering_holds() {
     let ms = read_manifests();
     assert!(ms.len() >= 20, "found only {} crate manifests under crates/: the scan is broken, not the tree clean", ms.len());
-    let mut v = check(&ms);
-    v.extend(check_root(&read_root()));
+    let root = read_root();
+    let mut v = check_in(&ms, Some(&root));
+    v.extend(check_root(&root));
     assert!(v.is_empty(), "layering violations:\n  {}", v.join("\n  "));
 
     // The parse is real: a few edges known from the manifests must be seen.
@@ -553,7 +586,7 @@ fn workspace_layering_holds() {
 /// The real manifests with `dir`'s text passed through `f`, checked.
 fn check_with(dir: &str, f: impl Fn(&str) -> String) -> Vec<String> {
     let ms: Vec<(String, String)> = read_manifests().into_iter().map(|(d, t)| if d == dir { (d.clone(), f(&t)) } else { (d, t) }).collect();
-    check(&ms)
+    check_in(&ms, Some(&read_root()))
 }
 
 /// Whether some violation message contains every word of `want`.
@@ -564,7 +597,7 @@ fn has_msg(v: &[String], want: &[&str]) -> bool {
 /// Protects: the control is green (every mutant below is graded against it; `MISTAKES.md`).
 #[test]
 fn control_is_green() {
-    assert!(check(&read_manifests()).is_empty());
+    assert!(check_in(&read_manifests(), Some(&read_root())).is_empty());
 }
 
 /// Protects: rule 2 and its three declaration forms. An upward normal edge, written as an inline table, as a
@@ -587,6 +620,37 @@ fn an_upward_normal_edge_fails_in_every_form() {
     assert!(has_msg(&renamed, &["rule 2", "cartalith-terrain", "cartalith-engine"]), "a package rename must not hide an edge: {renamed:?}");
     let multiline = check_with("cartalith-terrain", |t| mutated(t, "[dependencies]", "[dependencies]\ncartalith-civ = {\n    path = \"../cartalith-civ\",\n}"));
     assert!(has_msg(&multiline, &["rule 2", "cartalith-civ"]), "{multiline:?}");
+}
+
+/// Protects: rule 2 through a **workspace rename** (verifier finding, 2026-12-21). The root declares
+/// `foo = { package = "cartalith-engine", … }` in `[workspace.dependencies]` and `cartalith-terrain` inherits it
+/// with `foo.workspace = true`, in each of the three spellings (dotted key, inline table, `[dependencies.foo]`
+/// table) and as a dev-dependency (rule 3): each is an upward edge the crate's own text never names. Controls
+/// (graded against green): the same inheritance with no root table, or a root entry that resolves to a package
+/// below terrain, stays green, so the resolution invents no edge. The real root has no
+/// `[workspace.dependencies]` today, so the root text is the real one with the table appended.
+#[test]
+fn an_inherited_workspace_rename_is_resolved_to_its_package() {
+    let root = format!("{}\n[workspace.dependencies]\nfoo = {{ package = \"cartalith-engine\", path = \"crates/cartalith-engine\" }}\nlow = {{ package = \"cartalith-rng\", path = \"crates/cartalith-rng\" }}\n", read_root());
+    let run = |root: Option<&str>, f: &dyn Fn(&str) -> String| {
+        let ms: Vec<(String, String)> = read_manifests().into_iter().map(|(d, t)| if d == "cartalith-terrain" { (d.clone(), f(&t)) } else { (d, t) }).collect();
+        check_in(&ms, root)
+    };
+    let dotted = |t: &str| mutated(t, "[dependencies]", "[dependencies]\nfoo.workspace = true");
+    let inline = |t: &str| mutated(t, "[dependencies]", "[dependencies]\nfoo = { workspace = true, features = [\"x\"] }");
+    let table = |t: &str| format!("{t}\n[dependencies.foo]\nworkspace = true\n");
+    for (what, f) in [("dotted key", &dotted as &dyn Fn(&str) -> String), ("inline table", &inline), ("dependency table", &table)] {
+        let v = run(Some(&root), f);
+        assert!(has_msg(&v, &["rule 2", "cartalith-terrain", "cartalith-engine"]), "{what}: an inherited rename must not hide an edge: {v:?}");
+    }
+    let dev = run(Some(&root), &|t| mutated(t, "[dev-dependencies]", "[dev-dependencies]\nfoo.workspace = true"));
+    assert!(has_msg(&dev, &["rule 3", "cartalith-terrain", "cartalith-engine"]), "{dev:?}");
+    // Controls: no root table (today's tree), and a root entry that resolves downward, are green.
+    assert!(run(None, &dotted).is_empty(), "with no root to resolve through the key is the package, as before");
+    assert!(run(Some(&read_root()), &dotted).is_empty(), "a root without [workspace.dependencies] resolves nothing");
+    // cartalith-rng is rank 0-ish, below terrain: an inherited rename to it is a legal edge.
+    let down = run(Some(&root), &|t| mutated(t, "[dependencies]", "[dependencies]\nlow.workspace = true"));
+    assert!(down.is_empty(), "a rename to a lower rank must stay green: {down:?}");
 }
 
 /// Protects: rule 3. A new upward dev-dependency fails (not covered by the two T9 allowances), the same edge as
@@ -738,7 +802,30 @@ fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-/// Every `#[path = "…"]` attribute (a line starting with it, so a doc comment that names it is skipped) in every
+/// The values of the `#[path = "…"]` attributes in `text` that contain `src/`, found **anywhere on a line**, so
+/// `#[cfg(test)] #[path = "../src/lib.rs"] mod x;` and two attributes on one line are seen (verifier finding,
+/// 2026-12-21: the first version read only lines that began with `#[path`, so a same-line include made a 27th
+/// without turning rule 8 red). A line that begins with `//` (a doc or plain comment that names the attribute) and
+/// a trailing `//` comment are skipped. **Not read:** an attribute split across lines, and `cfg_attr(…, path = …)`;
+/// neither is used in the tree, and the pin would show one only if it added an include on a read line.
+fn path_attrs_in(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let code = line.split("//").next().unwrap_or("");
+        for seg in code.split("#[").skip(1) {
+            let Some(rest) = seg.trim_start().strip_prefix("path") else { continue };
+            let Some(rest) = rest.trim_start().strip_prefix('=') else { continue };
+            let Some(rest) = rest.trim_start().strip_prefix('"') else { continue };
+            let Some(len) = rest.find('"') else { continue };
+            if rest[..len].contains("src/") {
+                out.push(rest[..len].to_string());
+            }
+        }
+    }
+    out
+}
+
+/// Every `#[path = "…"]` attribute (see [`path_attrs_in`]) in every
 /// test target under `crates/*/tests`, whose value contains `src/`, resolved against the including file's
 /// directory and expressed relative to `crates/` with `/` separators: `(including file, included file)`.
 fn scan_path_includes() -> Vec<(String, String)> {
@@ -747,31 +834,48 @@ fn scan_path_includes() -> Vec<(String, String)> {
     for e in std::fs::read_dir(&crates).expect("crates/").filter_map(|e| e.ok()) {
         rs_files(&e.path().join("tests"), &mut files);
     }
-    let rel = |p: &Path| p.strip_prefix(&crates).expect("under crates/").to_string_lossy().replace('\\', "/");
     let mut found = Vec::new();
     for f in files {
-        let text = std::fs::read_to_string(&f).expect("read test source");
-        for line in text.lines() {
-            let t = line.trim_start();
-            let Some(rest) = t.strip_prefix("#[path") else { continue };
-            let Some(start) = rest.find('"') else { continue };
-            let Some(len) = rest[start + 1..].find('"') else { continue };
-            let target = &rest[start + 1..start + 1 + len];
-            if !target.contains("src/") {
-                continue;
-            }
-            let resolved = normalise(&f.parent().expect("a file has a parent").join(target));
-            found.push((rel(&f), rel(&resolved)));
-        }
+        found.extend(includes_in(&f, &std::fs::read_to_string(&f).expect("read test source"), &crates));
     }
     found.sort();
     found
+}
+
+/// The `(including file, included file)` pairs of one test file's `text` (`file` is its path, under `crates`),
+/// both relative to `crates/` with `/` separators. A function over text so a test can feed it a mutant file.
+fn includes_in(file: &Path, text: &str, crates: &Path) -> Vec<(String, String)> {
+    let rel = |p: &Path| p.strip_prefix(crates).expect("under crates/").to_string_lossy().replace('\\', "/");
+    path_attrs_in(text)
+        .into_iter()
+        .map(|target| (rel(file), rel(&normalise(&file.parent().expect("a file has a parent").join(target)))))
+        .collect()
 }
 
 /// `(added, stale)`: includes found that are not known, and known ones no longer found. A function over sets so a
 /// test can feed it a mutant (an extra include; a removed one) without touching a source file.
 fn include_diff(seen: &BTreeSet<(String, String)>, known: &BTreeSet<(String, String)>) -> (Vec<(String, String)>, Vec<(String, String)>) {
     (seen.difference(known).cloned().collect(), known.difference(seen).cloned().collect())
+}
+
+/// Protects: rule 8's reader (verifier finding, 2026-12-21). An include on the same line as another attribute,
+/// two on one line, and one with spacing variants are each found; a comment that names the attribute, a trailing
+/// comment and a value without `src/` are not. A same-line include added to a real-shaped test file is a 27th the
+/// pin rejects, through [`includes_in`]'s own path (not just the set arithmetic).
+#[test]
+fn a_same_line_path_include_is_seen_and_a_comment_is_not() {
+    assert_eq!(path_attrs_in("#[cfg(test)] #[path = \"../src/lib.rs\"] mod x;"), vec!["../src/lib.rs"]);
+    assert_eq!(path_attrs_in("#[path=\"../src/a.rs\"] mod a; #[ path = \"../../src/b.rs\" ] mod b;"), vec!["../src/a.rs", "../../src/b.rs"]);
+    assert_eq!(path_attrs_in("    #[path = \"../../../cartalith-godot/src/params.rs\"]\nmod params;"), vec!["../../../cartalith-godot/src/params.rs"]);
+    assert!(path_attrs_in("//! names #[path = \"../src/lib.rs\"] in prose\nlet x = 1; // #[path = \"../src/lib.rs\"]\n#[path = \"helpers/mod.rs\"] mod h;").is_empty());
+    // End to end: the 26 plus one same-line include is a 27th.
+    let crates = workspace_root().join("crates");
+    let file = crates.join("cartalith-godot/tests/params_mapping.rs");
+    let known: BTreeSet<(String, String)> = KNOWN_PATH_INCLUDES.iter().map(|&(a, b)| (a.to_string(), b.to_string())).collect();
+    let mut seen = known.clone();
+    seen.extend(includes_in(&file, "#[cfg(test)] #[path = \"../src/lib.rs\"] mod x;\n", &crates));
+    let (added, stale) = include_diff(&seen, &known);
+    assert_eq!((added, stale.len()), (vec![("cartalith-godot/tests/params_mapping.rs".to_string(), "cartalith-godot/src/lib.rs".to_string())], 0));
 }
 
 /// Protects: rule 8's pending state. The test targets include exactly the 26 known source files in all three
