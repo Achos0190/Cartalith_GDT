@@ -1250,7 +1250,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
-### CB-8's foreland keeps sloping away: the moat at the mountain foot fixed (2026-12-21)
+### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
+
+**Reverted the same day** (owner, "Revert it, build"; Ruling LA (at)): the Opus check found straight escarpments up to 347 m and 45° parallel rivers where carried cuts meet. The code is `680d50f6`'s again; the moat at the foot stands (`POST_REFACTOR_DECISIONS.md` item 5). The text below records what was tried.
 
 Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`, section 17. Owner: "Fix it, then
 build" (section 16's finding). Default behaviour, no switch (Ruling LA (ar)); CB-8 runs only under `tect.belt_causal`, so

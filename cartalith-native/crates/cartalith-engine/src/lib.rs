@@ -4596,7 +4596,6 @@ fn orogen_relief_stage(
                 rise: c.rise,
                 sea: inp.sea,
                 floor,
-                m_per_unit: mpu,
                 rock: rock.as_ref(),
             },
         );

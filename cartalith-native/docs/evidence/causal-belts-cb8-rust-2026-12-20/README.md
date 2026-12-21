@@ -1139,3 +1139,7 @@ design round first.
 - **JS goldens:** neither commit touches a golden. `slope_away` is called only from `erode` (CB-8, under
   `tect.belt_causal`).
 - **`par_test.py`** on the final tree: 7 610 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).
+
+## 19. Reverted (2026-12-21)
+
+Owner, after section 18: *"Revert it, build"* (Ruling LA (at)). `slope_away` and its tests are removed; `dissect.rs`, `dissect/tests.rs`, the engine call and `mrb_belts.rs` are byte-identical to `680d50f6` (the verified toe and edge fix, sections 15-16). Sections 17-18 stay as the record of what was tried. The redesign is `POST_REFACTOR_DECISIONS.md` item 5.

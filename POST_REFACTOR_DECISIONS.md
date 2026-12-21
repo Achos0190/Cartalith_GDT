@@ -39,3 +39,16 @@ The owner asked whether a Rust-based GUI would change a lot, since little of God
 but not inside the refactor; the refactor's thin-Godot-layer rule keeps the option open.
 
 - **Assumed (owner did not answer, 2026-12-21):** a study after the refactor, not a build.
+
+## 5. The moat at the mountain foot (CB-8's toe fall)
+
+Since `81b2c2c3`, CB-8's cut fades out past the toe faster than the foreland falls away, so 0-2 km past the toe the
+ground tilts back toward the range (800 km 71077345: 54 % of cells, 11-14 % before CB-8; 3 200 km 12345: 32-35 %,
+3-5 % before). `ae0bfd11`'s `slope_away` (carry the inward cut outward, max over eight neighbours) cleared it but drew
+straight escarpments up to 347 m and straight 45° river runs where carried cuts meet; a weighted mean brought the moat
+back. **Reverted for the build (owner, 2026-12-21: "Revert it, build"; Ruling LA (at)).** Evidence: CB-8 evidence README
+sections 16-19 (`cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/`).
+
+- **Options for the redesign:** (a) carry the cut down the drainage (along `rec`) rather than by distance; (b) limit how
+  fast the carried cut may change sideways; (c) accept the moat.
+- **Recommended:** (a), one Opus lane with an Opus check, measured on the counter-slope bands and a straight-step count.

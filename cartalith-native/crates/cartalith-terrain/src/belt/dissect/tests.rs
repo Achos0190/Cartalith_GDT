@@ -39,13 +39,13 @@ fn run(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: 
 fn run_python(field: &mut [f32], cell_km: f64, env: &[f32], rise: &[f32]) {
     let zone = vec![zone::FOLD_BELT; field.len()];
     let w: Vec<f64> = (0..field.len()).map(|i| if i % 48 == 0 || i % 48 == 47 || i / 48 == 0 || i / 48 == 31 { 0.0 } else { 1.0 }).collect();
-    erode(field, &DissectInputs { gw: 48, gh: 32, world: false, cell_km, env_m: env, zone: &zone, rise, sea: -50.0, floor: 10.0, m_per_unit: 1.0, rock: None }, &w);
+    erode(field, &DissectInputs { gw: 48, gh: 32, world: false, cell_km, env_m: env, zone: &zone, rise, sea: -50.0, floor: 10.0, rock: None }, &w);
 }
 
 /// [`dissect`] with sea 0 and floor 10 m over the drawn zones `zone`.
 #[allow(clippy::too_many_arguments)]
 fn run_zoned(field: &mut [f32], gw: usize, gh: usize, world: bool, cell_km: f64, env: &[f32], rise: &[f32], zone: &[u8]) {
-    dissect(field, &DissectInputs { gw, gh, world, cell_km, env_m: env, zone, rise, sea: 0.0, floor: 10.0, m_per_unit: 1.0, rock: None });
+    dissect(field, &DissectInputs { gw, gh, world, cell_km, env_m: env, zone, rise, sea: 0.0, floor: 10.0, rock: None });
 }
 
 /// Protects: the erosion as built is the design the owner chose (Ruling LA (l): `grow+K=2+D=0.5+keep=1` with
@@ -292,140 +292,11 @@ fn the_carving_fades_out_past_the_toe() {
     println!("CB-8 toe: column 15 cut by a median {full:.1} m; the step to column 16 a median {step:.1} m");
     assert!(full > 20.0, "the belt's ground is eroded: median cut {full:.1} m");
     assert!(step < 0.5 * full, "the carving stops at the toe: a median step of {step:.1} m against a cut of {full:.1} m");
-    // No moat (`slope_away`, section 17): out to column 22 (10.9 km past the toe, where the let-down cap, 30 m/km times
-    // the 9.1 km left, is 271.9 m, over the largest cut on the belt's ground here, 252.1 m, checked below), no cell ends higher
-    // than the cell inside it on its row where it stood lower in the input (to f32 rounding). Without the pass 55 such
-    // pairs rose, by up to 25.2 m (measured 2026-12-21); beyond column 22 the let-down may rise, by design.
-    let most = (1..gh - 1).flat_map(|y| (0..16).map(move |x| (x, y))).map(|(x, y)| cut(x, y)).fold(0.0, f64::max);
-    println!("CB-8 toe: the largest cut on the belt's ground {most:.1} m");
-    assert!(most < 271.0, "the moat check's reach assumes every cut under the cap at column 22: {most:.1} m");
-    let moat: Vec<(usize, usize, f32)> = (1..gh - 1)
-        .flat_map(|y| (15..22).map(move |x| (x, y)))
-        .filter(|&(x, y)| s[y * gw + x] > s[y * gw + x + 1] && f[y * gw + x + 1] > f[y * gw + x] + 1e-3)
-        .map(|(x, y)| (x, y, f[y * gw + x + 1] - f[y * gw + x]))
-        .collect();
-    assert!(moat.is_empty(), "the foreland rises toward the belt at {} pairs: {moat:?}", moat.len());
     for i in (0..s.len()).filter(|&i| i % gw >= 28) {
         assert!(f[i].to_bits() == s[i].to_bits(), "({}, {}) is 20 km or more past the toe and moved: {} to {}", i / gw, i % gw, s[i], f[i]);
     }
     for i in (gw..s.len() - gw).filter(|&i| (16..28).contains(&(i % gw))) {
         assert!(f[i] != s[i], "({}, {}) is under 20 km past the toe, has a share, and did not move", i / gw, i % gw);
-    }
-}
-
-/// Protects: the foreland keeps sloping away from the belt (`slope_away`; the Opus check of 2026-12-21, owner "Fix it,
-/// then build"; the CB-8 README's section 17), on a 16 x 1 strip of 1.5625 km cells worked by hand: the belt's ground on
-/// column 0 (`E` 1 000 m), cut from 100 m to 0 m by the run, and a foreland falling 1 m a cell (`s` = 100 - x) the run left
-/// uncut. Each column past the toe is cut to stand no higher than the one inside it, the carried cut `99, 98, ...` m,
-/// until the let-down cap (30 m/km times the distance left to 20 km) binds: columns 1-10 end at 0 m; column 11 (17.19
-/// km, cap 84.375 m) at 89 - 84.375 = 4.625 m; column 12 (18.75 km, cap 37.5 m) at 88 - 37.5 = 50.5 m; column 13 (20.31
-/// km) and on keep their input; in units of 2 m (`m_per_unit` 2) the same strip ends at half those heights. With the
-/// floor at 50 m, column 1 stops at 50 m. With column 1 standing over column 0 in the input (105 m, a real
-/// counter-slope), it carries the whole 100 m cut and keeps its 5 m rise (ends at 5 m), and column 2 (98 m) ends at 5 m
-/// too, its 7 m drop from column 1 spent against the cut. And on a flat 3 x 3 whose belt corner is cut 100 m and whose
-/// corner's 4-neighbours are not ground, the centre carries the diagonal's cut to 0 m. MUTATIONS: the cap dropped (`.min(LET_DOWN_M_PER_KM
-/// ...)` removed: columns 11-12 end at 0 m); the floor dropped (`.max(s[j].min(inp.floor))` removed: column 1 at 1 m);
-/// the counter-slope's clamp dropped (`(s[k] - s[j]).max(0.0)` as `(s[k] - s[j])`: column 1 is cut to 0 m, its ridge
-/// flattened); the pass not
-/// called from `erode` (`the_carving_fades_out_past_the_toe`'s moat check); 4-neighbours only (`.filter(|&(_, diag)|
-/// !diag)` added: the 3 x 3's centre, whose only cut inward neighbour is a diagonal, keeps 100 m); the cap read in field units, not metres
-/// (`LET_DOWN_M_PER_KM / inp.m_per_unit *` as `LET_DOWN_M_PER_KM *`: the strip in units of 2 m lets down twice as far).
-#[test]
-fn the_foreland_keeps_sloping_away() {
-    let (gw, gh) = (16usize, 1usize);
-    let env: Vec<f32> = (0..gw).map(|x| if x == 0 { 1000.0 } else { 0.0 }).collect();
-    let (zone, blank) = (vec![zone::FORELAND_BASIN; gw], vec![0f32; gw]);
-    let free: Vec<bool> = (0..gw).map(|x| x > 0).collect();
-    let go_in = |s: &[f64], floor: f64, m_per_unit: f64| {
-        let mut h = s.to_vec();
-        h[0] = 0.0;
-        let inp = DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &blank, sea: -1000.0, floor, m_per_unit, rock: None };
-        slope_away(&mut h, s, &free, &inp);
-        h
-    };
-    let go = |s: &[f64], floor: f64| go_in(s, floor, 1.0);
-    let s: Vec<f64> = (0..gw).map(|x| 100.0 - x as f64).collect();
-    let h = go(&s, -1000.0);
-    let near = |a: f64, b: f64| (a - b).abs() < 1e-9;
-    assert!((1..=10).all(|x| near(h[x], 0.0)), "columns 1-10 carried down to the belt's cut floor: {h:?}");
-    assert!(near(h[11], 4.625) && near(h[12], 50.5), "the let-down: {} and {}", h[11], h[12]);
-    assert!((13..gw).all(|x| h[x] == s[x]), "20 km past the toe and on: untouched: {h:?}");
-    assert!(near(go(&s, 50.0)[1], 50.0), "the floor holds");
-    // The same strip in units of 2 m: the cap is read in metres, so every height is the metre result halved.
-    let half: Vec<f64> = s.iter().map(|v| v / 2.0).collect();
-    let h2 = go_in(&half, -1000.0, 2.0);
-    assert!(near(h2[11], 2.3125) && near(h2[12], 25.25), "in units of 2 m: {} and {}", h2[11], h2[12]);
-    let mut up = s.clone();
-    up[1] = 105.0;
-    let h = go(&up, -1000.0);
-    assert!(near(h[1], 5.0) && near(h[2], 5.0), "a real counter-slope keeps its rise: {h:?}");
-    // A diagonal: on a flat 3 x 3 the belt's ground is the corner (0, 0), cut 100 m; its 4-neighbours are not ground
-    // (uncut), so the centre's only cut inward neighbour is the diagonal, and it carries that cut.
-    let (env3, zone3, blank3) = (vec![1000f32, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], vec![zone::FORELAND_BASIN; 9], vec![0f32; 9]);
-    let free3 = vec![false, false, true, false, true, true, true, true, true];
-    let (s3, mut h3) = (vec![100f64; 9], vec![0f64, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]);
-    let inp3 = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 1.5625, env_m: &env3, zone: &zone3, rise: &blank3, sea: -1000.0, floor: -1000.0, m_per_unit: 1.0, rock: None };
-    slope_away(&mut h3, &s3, &free3, &inp3);
-    assert!(near(h3[4], 0.0), "the centre carries its diagonal's cut: {h3:?}");
-}
-
-/// Protects: `slope_away` carries the cut outward only, away from the belt, through ground cells only (verifier
-/// 2026-12-21, the CB-8 README's section 18). Three hand-worked cases, 1.5625 km cells, flat or falling 1 m a cell:
-/// - the strip of `the_foreland_keeps_sloping_away` mirrored (the belt on the last column, the foreland toward column
-///   0): the same heights, so the pass reads its cells innermost first whatever the toe faces, not in index order;
-/// - a 2 x 5 toe along a column (the belt on column 0, only its top cell cut, 100 m; every foreland cell 1.5625 km
-///   out): rows 0 and 1 take the cut (directly and diagonally inward), rows 2-4 keep their input, so the cut is never
-///   carried sideways between cells at the same distance;
-/// - the strip with column 5 not ground, under the sea or over it at its input (a cell the run held fixed, as the
-///   map's rim): columns 1-4 carried down to 0 m, column 6 and on keep their input, so the cut is carried through the
-///   ground only.
-/// MUTATIONS (verifier's, each red here and surviving every other test): the sort dropped (index order); the inward
-/// filter as `d[k] <= d[j]`; `free[i] &&` dropped from the pass's cells.
-#[test]
-fn the_carried_cut_runs_outward_only() {
-    let c = 1.5625;
-    let near = |a: f64, b: f64| (a - b).abs() < 1e-9;
-    let pass = |gw: usize, gh: usize, s: &[f64], h: &mut [f64], belt: &[bool], free: &[bool]| {
-        let env: Vec<f32> = belt.iter().map(|&b| if b { 1000.0 } else { 0.0 }).collect();
-        let (zone, blank) = (vec![zone::FORELAND_BASIN; gw * gh], vec![0f32; gw * gh]);
-        let inp = DissectInputs { gw, gh, world: false, cell_km: c, env_m: &env, zone: &zone, rise: &blank, sea: -1000.0, floor: -1000.0, m_per_unit: 1.0, rock: None };
-        slope_away(h, s, free, &inp);
-    };
-    // Mirrored strip: column 15 the belt, cut from 100 m to 0 m; column x stands at 100 - (15 - x).
-    let gw = 16;
-    let s: Vec<f64> = (0..gw).map(|x| 100.0 - (15 - x) as f64).collect();
-    let mut h = s.clone();
-    h[15] = 0.0;
-    let belt: Vec<bool> = (0..gw).map(|x| x == 15).collect();
-    let free: Vec<bool> = (0..gw).map(|x| x < 15).collect();
-    pass(gw, 1, &s, &mut h, &belt, &free);
-    assert!((5..=14).all(|x| near(h[x], 0.0)), "mirrored: columns 5-14 carried down to the belt's cut floor: {h:?}");
-    assert!(near(h[4], 4.625) && near(h[3], 50.5), "mirrored: the let-down: {} and {}", h[4], h[3]);
-    assert!((0..=2).all(|x| h[x] == s[x]), "mirrored: 20 km past the toe and on: untouched: {h:?}");
-    // A toe along a column: 2 columns x 5 rows, flat at 100 m, the belt's top cell cut to 0 m.
-    let (gw, gh) = (2usize, 5usize);
-    let s = vec![100f64; gw * gh];
-    let mut h = s.clone();
-    h[0] = 0.0;
-    let belt: Vec<bool> = (0..gw * gh).map(|i| i % gw == 0).collect();
-    let free: Vec<bool> = belt.iter().map(|&b| !b).collect();
-    pass(gw, gh, &s, &mut h, &belt, &free);
-    let col1: Vec<f64> = (0..gh).map(|y| h[y * gw + 1]).collect();
-    assert!(near(col1[0], 0.0) && near(col1[1], 0.0), "rows 0 and 1 carry the cut: {col1:?}");
-    assert!(col1[2..].iter().all(|&v| v == 100.0), "rows 2-4 are not carried sideways along the toe: {col1:?}");
-    // The strip with column 5 not ground (never processed, its cut 0): under the sea, or over it at its input (a cell
-    // the run held fixed, as the map's rim is). The second is what tells the pass's own `free` test apart.
-    for col5 in [-1100.0, 95.0] {
-        let gw = 16;
-        let mut s: Vec<f64> = (0..gw).map(|x| 100.0 - x as f64).collect();
-        s[5] = col5;
-        let mut h = s.clone();
-        h[0] = 0.0;
-        let belt: Vec<bool> = (0..gw).map(|x| x == 0).collect();
-        let free: Vec<bool> = (0..gw).map(|x| x > 0 && x != 5).collect();
-        pass(gw, 1, &s, &mut h, &belt, &free);
-        assert!((1..=4).all(|x| near(h[x], 0.0)), "column 5 at {col5}: columns 1-4 carried: {h:?}");
-        assert!(h[5] == s[5] && (6..gw).all(|x| h[x] == s[x]), "column 5 at {col5}: nothing carried past it: {h:?}");
     }
 }
 
@@ -478,7 +349,7 @@ fn the_maps_edge_takes_its_inward_neighbours_cut() {
     let mut w = vec![1.0; 9];
     w[6] = 0.0;
     let (blank, zone) = (vec![0f32; 9], vec![zone::FOLD_BELT; 9]);
-    let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 1.5625, env_m: &blank, zone: &zone, rise: &blank, sea: 0.0, floor: 10.0, m_per_unit: 1.0, rock: None };
+    let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 1.5625, env_m: &blank, zone: &zone, rise: &blank, sea: 0.0, floor: 10.0, rock: None };
     edges(&mut f, &mut out, &s, &free, &w, &inp);
     assert_eq!((f[0], f[1], f[3], f[8]), (10.0, 10.0, 10.0, 10.0), "an edge cut to the floor: {f:?}");
     assert_eq!((out[0], f[2], f[6], f[4]), (90.0, -3.0, 100.0, 100.0), "its cut; the sea, no share and the centre kept: {f:?} {out:?}");
@@ -515,7 +386,7 @@ fn the_maps_edge_is_open() {
     let zone = vec![zone::FOLD_BELT; gw * 13];
     let deep = |gh: usize| {
         let (mut f, r) = ramp(gh);
-        dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env[..gw * gh], zone: &zone[..gw * gh], rise: &r, sea: 0.0, floor: -1000.0, m_per_unit: 1.0, rock: None });
+        dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env[..gw * gh], zone: &zone[..gw * gh], rise: &r, sea: 0.0, floor: -1000.0, rock: None });
         f
     };
     let (a, b) = (deep(12), deep(13));
@@ -674,7 +545,7 @@ fn fade_of(zone: &[u8], gw: usize, gh: usize, world: bool) -> Vec<f64> {
 /// [`fade`] on a `gw` x `gh` map of 1.5625 km cells drawn in `zone` with the envelope `env` (metres).
 fn fade_env(zone: &[u8], env: &[f32], gw: usize, gh: usize, world: bool) -> Vec<f64> {
     let blank = vec![0f32; gw * gh];
-    fade(&DissectInputs { gw, gh, world, cell_km: 1.5625, env_m: env, zone, rise: &blank, sea: 0.0, floor: 0.0, m_per_unit: 1.0, rock: None })
+    fade(&DissectInputs { gw, gh, world, cell_km: 1.5625, env_m: env, zone, rise: &blank, sea: 0.0, floor: 0.0, rock: None })
 }
 
 /// Protects: D12's fade (Ruling LA (ac)) as the specification states it, `1 - smoothstep(0, FADE_KM, d)` with `d` the
@@ -798,7 +669,7 @@ fn a_cell_at_the_sea_level_is_ground() {
     let mut f = vec![100f32; 25];
     (f[12], f[13]) = (0.0, -1.0);
     let (env, zone, rise) = (vec![1000f32; 25], vec![zone::FOLD_BELT; 25], vec![0f32; 25]);
-    let inp = DissectInputs { gw: 5, gh: 5, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, m_per_unit: 1.0, rock: None };
+    let inp = DissectInputs { gw: 5, gh: 5, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, rock: None };
     let g = ground(&f, &inp, &[1.0; 25]);
     assert!(g[12], "a cell at the sea level is ground");
     assert!(!g[13] && !g[0] && g[6], "under the sea, on the edge: not ground; over the sea inside: ground");
@@ -821,7 +692,7 @@ fn a_share_scales_k_and_the_ocean_stands_at_the_sea() {
         let mut f = vec![1000f32; 9];
         (f[0], f[4]) = (corner, 100.0);
         let (env, zone, rise) = (vec![1000f32; 9], vec![zone::FOLD_BELT; 9], vec![0f32; 9]);
-        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, m_per_unit: 1.0, rock: None };
+        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, rock: None };
         let mut w = vec![0.0; 9];
         w[4] = 0.5;
         erode(&mut f, &inp, &w);
@@ -833,7 +704,7 @@ fn a_share_scales_k_and_the_ocean_stands_at_the_sea() {
         let mut f = vec![1000f32; 9];
         (f[3], f[4]) = (sea_floor, 100.0);
         let (env, zone, rise) = (vec![1000f32; 9], vec![zone::FOLD_BELT; 9], vec![0f32; 9]);
-        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, m_per_unit: 1.0, rock: None };
+        let inp = DissectInputs { gw: 3, gh: 3, world: false, cell_km: 100.0, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 0.0, rock: None };
         let mut w = vec![0.0; 9];
         w[4] = 0.5;
         erode(&mut f, &inp, &w);
@@ -914,7 +785,7 @@ fn an_inland_hollow_is_crossed_at_its_spill() {
         land
     };
     let mut f = s.clone();
-    dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 10.0, m_per_unit: 1.0, rock: None });
+    dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 10.0, rock: None });
     let (before, after) = (pooled(&s), pooled(&f));
     println!("CB-8 inland hollow: land pooled with the hollow {before} cells before the run, {after} after");
     assert!((0..s.len()).filter(|&i| s[i] == -100.0).all(|i| f[i].to_bits() == s[i].to_bits()), "the hollow keeps its cells");
@@ -1027,7 +898,7 @@ fn a_lakes_spill_falls_as_its_outlet_is_cut() {
         .collect();
     let (env, zone, rise) = (vec![1000f32; s.len()], vec![zone::FOLD_BELT; s.len()], vec![0f32; s.len()]);
     let mut f = s.clone();
-    dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 10.0, m_per_unit: 1.0, rock: None });
+    dissect(&mut f, &DissectInputs { gw, gh, world: false, cell_km: 1.5625, env_m: &env, zone: &zone, rise: &rise, sea: 0.0, floor: 10.0, rock: None });
     // The bowl's cells beside the hollow (4-neighbours of it, off the notch's column).
     let beside: Vec<usize> = (0..s.len())
         .filter(|&i| {
