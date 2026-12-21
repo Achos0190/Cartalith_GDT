@@ -3299,3 +3299,12 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     (FABLE-ALLOWED: the refactor) that says which behaviour is right and why, then to the owner (`REFACTOR_PLAN.md`
     OG-11). Merging a near-duplicate changes output, so it is a block-D world-mover with OG-10's frames, never an R2
     identity step.
+17. **OG-1, the product defects FX-12 found** (owner, 2026-12-21; evidence
+    `cartalith-native/docs/evidence/refactor-r1.5-fx12-2026-12-21/README.md`):
+    - **e1, Stylus tester:** the window keeps its size and its content **scrolls**, so the four readouts and Reset
+      below 600 px are reachable (`stylus_tester.gd`).
+    - **e2, Generation rules on the tablet:** fixed so the footer stays inside the window and only the panes grow or
+      scroll (`generation_rules_window.gd`).
+    - **g1, status bar:** a fixed height, so the "stale" slot no longer grows it by 1 px.
+    Each is an FX-12p row in block C. Every other red was a probe, fixture or timing fault: fixed in the probes, never in
+    the product.
