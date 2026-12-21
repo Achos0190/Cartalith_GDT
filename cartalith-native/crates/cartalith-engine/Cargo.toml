@@ -44,6 +44,12 @@ cartalith-gpu = { path = "../cartalith-gpu" }
 rayon = "1"
 serde_json = "1.0.151"
 
+[features]
+# REFACTOR_PLAN.md G0-c (Ruling LC item 12): the stage trace of `generate_terrain_inner` and `tectonic_substrate`,
+# printed through `cartalith-terrain`'s `stage_trace!`, which this turns on. Off by default; no manifest may enable it
+# by default (G0-j). Turn it on from the app crate with `-p cartalith-godot --features cartalith-engine/stage-trace`.
+stage-trace = ["cartalith-terrain/stage-trace"]
+
 [dev-dependencies]
 # Reading back an archive `zip_region_export` wrote, in tests only.
 zip = { version = "8.6.0", features = ["deflate"] }

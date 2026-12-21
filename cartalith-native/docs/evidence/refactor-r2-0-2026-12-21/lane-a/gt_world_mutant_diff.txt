@@ -1,0 +1,5 @@
+# G0-b source mutant: rainfall[0] lowest bit flipped in the fresh route just before its digest (scratch mutant.py, restored, file hash checked)
+# lines whose digest differs from run 1 (route|field):
+fresh|ws.rainfall
+open|ws.rainfall
+keep|ws.rainfall

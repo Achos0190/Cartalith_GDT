@@ -1,0 +1,987 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.24
+   Compiling cfg-if v1.0.4
+   Compiling typenum v1.20.1
+   Compiling windows-link v0.2.1
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling hybrid-array v0.4.14
+   Compiling num-traits v0.2.19
+   Compiling foldhash v0.2.0
+   Compiling bitflags v2.13.1
+   Compiling syn v3.0.3
+   Compiling syn v2.0.119
+   Compiling getrandom v0.4.3
+   Compiling equivalent v1.0.2
+   Compiling log v0.4.33
+   Compiling crypto-common v0.2.2
+   Compiling cfg_aliases v0.2.2
+   Compiling hashbrown v0.17.1
+   Compiling serde_core v1.0.229
+   Compiling simd-adler32 v0.3.10
+   Compiling crc32fast v1.5.0
+   Compiling indexmap v2.14.0
+   Compiling bytemuck_derive v1.12.0
+   Compiling godot-bindings v0.5.6
+   Compiling thiserror v2.0.20
+   Compiling bytemuck v1.25.2
+   Compiling thiserror-impl v2.0.20
+   Compiling gdextension-api v0.5.1
+   Compiling once_cell v1.21.4
+   Compiling serde v1.0.229
+   Compiling zeroize v1.9.0
+   Compiling adler2 v2.0.1
+   Compiling cmov v0.5.4
+   Compiling miniz_oxide v0.8.9
+   Compiling ctutils v0.4.2
+   Compiling block-buffer v0.12.1
+   Compiling windows-interface v0.59.3
+   Compiling windows-implement v0.60.2
+   Compiling serde_derive v1.0.229
+   Compiling windows-result v0.4.1
+   Compiling windows-strings v0.5.1
+   Compiling const-oid v0.10.2
+   Compiling zlib-rs v0.6.7
+   Compiling zerocopy v0.8.56
+   Compiling khronos_api v3.1.0
+   Compiling digest v0.11.3
+   Compiling windows-core v0.62.2
+   Compiling jobserver v0.1.35
+   Compiling zerocopy-derive v0.8.56
+   Compiling shlex v2.0.1
+   Compiling crossbeam-utils v0.8.22
+   Compiling find-msvc-tools v0.1.10
+   Compiling memchr v2.8.3
+   Compiling cc v1.4.2
+   Compiling flate2 v1.1.9
+   Compiling block-padding v0.4.2
+   Compiling rustc-hash v1.1.0
+   Compiling scopeguard v1.2.0
+   Compiling pkg-config v0.3.33
+   Compiling xml-rs v0.8.29
+   Compiling crossbeam-epoch v0.9.20
+   Compiling half v2.7.1
+   Compiling gl_generator v0.14.0
+   Compiling zstd-sys v2.0.16+zstd.1.5.7
+   Compiling naga-types v30.0.0
+   Compiling inout v0.2.2
+   Compiling naga v30.0.0
+   Compiling windows-threading v0.2.1
+   Compiling libloading v0.8.9
+   Compiling unicode-width v0.2.2
+   Compiling crossbeam-deque v0.8.7
+   Compiling bit-vec v0.9.1
+   Compiling cartalith-jsmath v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-jsmath)
+   Compiling zmij v1.0.23
+   Compiling libc v0.2.189
+   Compiling ash v0.38.0+1.3.281
+   Compiling cpufeatures v0.3.0
+   Compiling itoa v1.0.18
+   Compiling parking_lot_core v0.9.12
+   Compiling bit-set v0.10.0
+   Compiling codespan-reporting v0.13.1
+   Compiling windows-future v0.3.2
+   Compiling cipher v0.5.2
+   Compiling glutin_wgl_sys v0.6.1
+   Compiling windows-collections v0.3.2
+   Compiling windows-numerics v0.3.1
+   Compiling godot-codegen v0.5.6
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling serde_json v1.0.151
+   Compiling khronos-egl v6.0.0
+   Compiling rayon-core v1.13.0
+   Compiling allocator-api2 v0.2.21
+   Compiling smallvec v1.15.2
+   Compiling static_assertions v1.1.0
+   Compiling nanoserde-derive v0.2.1
+   Compiling arrayvec v0.7.8
+   Compiling raw-window-handle v0.6.2
+   Compiling wgpu-types v30.0.0
+   Compiling nanoserde v0.2.1
+   Compiling hashbrown v0.16.1
+   Compiling windows v0.62.2
+   Compiling lock_api v0.4.14
+   Compiling fdeflate v0.3.7
+   Compiling wgpu-hal v30.0.0
+   Compiling cartalith-noise v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-noise)
+   Compiling zstd-safe v7.2.4
+   Compiling presser v0.3.1
+   Compiling heck v0.5.0
+   Compiling color_quant v1.1.0
+   Compiling weezl v0.1.12
+   Compiling pxfm v0.1.30
+   Compiling gif v0.14.2
+   Compiling moxcms v0.8.1
+   Compiling gpu-allocator v0.28.0
+   Compiling png v0.18.1
+   Compiling parking_lot v0.12.5
+   Compiling wgpu-naga-bridge v30.0.0
+   Compiling sha2 v0.11.0
+   Compiling cartalith-spatial v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-spatial)
+   Compiling ordered-float v5.3.0
+   Compiling range-alloc v0.1.5
+   Compiling profiling v1.0.18
+   Compiling either v1.17.0
+   Compiling renderdoc-sys v1.1.0
+   Compiling byteorder-lite v0.1.0
+   Compiling cartalith-rng v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-rng)
+   Compiling glow v0.17.0
+   Compiling cpubits v0.1.1
+   Compiling aes v0.9.2
+   Compiling image v0.25.10
+   Compiling rayon v1.12.0
+   Compiling hmac v0.13.0
+   Compiling tracing-core v0.1.36
+   Compiling wgpu-core v30.0.0
+   Compiling powerfmt v0.2.0
+   Compiling time-core v0.1.9
+   Compiling num-conv v0.2.2
+   Compiling rustversion v1.0.23
+   Compiling bumpalo v3.20.3
+   Compiling deranged v0.5.8
+   Compiling libbz2-rs-sys v0.2.5
+   Compiling litrs v1.0.0
+   Compiling document-features v0.2.12
+   Compiling bzip2 v0.6.1
+   Compiling time v0.3.55
+   Compiling zopfli v0.8.3
+   Compiling pbkdf2 v0.13.0
+   Compiling zstd v0.13.3
+   Compiling cartalith-terrain v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-terrain)
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:375:9
+    |
+375 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling wgpu-core-deps-windows-linux-android v30.0.0
+   Compiling lzma-rust2 v0.16.5
+   Compiling sha1 v0.11.0
+   Compiling wgpu v30.0.0
+   Compiling constant_time_eq v0.4.2
+   Compiling typed-path v0.12.3
+   Compiling ppmd-rust v1.4.0
+   Compiling deflate64 v0.1.12
+   Compiling zip v8.6.0
+   Compiling godot-ffi v0.5.6
+   Compiling pin-project-lite v0.2.17
+   Compiling tracing v0.1.44
+   Compiling encoding_rs v0.8.44
+   Compiling cartalith-vault v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-vault)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:218:21
+    |
+218 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+300 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+   Compiling godot-core v0.5.6
+   Compiling godot-macros v0.5.6
+   Compiling tinyvec v1.13.3
+   Compiling pollster v1.0.1
+   Compiling lazy_static v1.5.1
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling alloc-stdlib v0.2.4
+   Compiling sharded-slab v0.1.7
+   Compiling cartalith-gpu v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-gpu)
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-vault` (lib) generated 1 warning
+   Compiling unicode-normalization v0.1.26
+warning: `cartalith-gpu` (lib) generated 2 warnings
+   Compiling cartalith-io v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-io)
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+   Compiling cartalith-assets v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-assets)
+   Compiling cartalith-climate v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-climate)
+   Compiling cartalith-erosion v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-erosion)
+   Compiling cartalith-hydrology v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-hydrology)
+   Compiling venial v0.6.1
+   Compiling thread_local v1.1.10
+   Compiling glam v0.32.1
+   Compiling unicode-bidi v0.3.18
+   Compiling godot-cell v0.5.6
+   Compiling simdutf8 v0.1.5
+   Compiling unicode-properties v0.1.5
+   Compiling multiversion_no_op v1.0.0
+   Compiling core_detect v1.0.0
+   Compiling stringprep v0.1.5
+   Compiling tracing-subscriber v0.3.23
+   Compiling cartalith-engine v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-engine)
+   Compiling brotli-decompressor v5.0.3
+warning: unused import: `compute_stress`
+   --> crates\cartalith-engine\src\lib.rs:225:81
+    |
+225 |     compute_flexure, compute_height, compute_heterogeneity, compute_resistance, compute_stress, compute_warp,
+    |                                                                                 ^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2919:4
+     |
+2919 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+   Compiling tracing-log v0.2.0
+   Compiling cartalith-urban v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-urban)
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-engine` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-engine` to apply 1 suggestion)
+   Compiling ecb v0.2.1
+   Compiling cbc v0.2.1
+   Compiling nom v8.0.0
+   Compiling md-5 v0.11.0
+   Compiling ryu v1.0.23
+   Compiling rangemap v1.9.0
+   Compiling quick-error v2.0.1
+   Compiling weezl v0.2.1
+   Compiling lopdf v0.48.0
+   Compiling tiff v0.11.3
+   Compiling godot v0.5.6
+   Compiling pdf-writer v0.15.0
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+   Compiling cartalith-civ v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-civ)
+   Compiling cartalith-trace v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-trace)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:396:9
+    |
+396 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8222:9
+     |
+8222 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling cartalith-knowledge v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-knowledge)
+   Compiling cartalith-llm v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-llm)
+   Compiling windows-sys v0.61.2
+   Compiling jpeg-decoder v0.3.2
+   Compiling jpeg-encoder v0.7.1
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+   Compiling cartalith-godot v0.1.0 (C:\cw\g0a\cartalith-native\crates\cartalith-godot)
+    Finished `test` profile [optimized + debuginfo] target(s) in 3m 09s
+     Running tests\switch_dump.rs (C:/cw/g0a-target\debug\deps\switch_dump-f171e673ed110407.exe)
+
+running 1 test
+test switch_dump ... DUMPA|WorldParams.gw: 0
+DUMPA|WorldParams.gh: 0
+DUMPA|WorldParams.world: false
+DUMPA|WorldParams.sea_level: 0.42
+DUMPA|WorldParams.peak_m: 4000.0
+DUMPA|WorldParams.peak_auto: true
+DUMPA|WorldParams.peak_earth: true
+DUMPA|WorldParams.hypsometry_earth: true
+DUMPA|WorldParams.hypsometry_ii: true
+DUMPA|WorldParams.hypsometry_climate: false
+DUMPA|WorldParams.hypsometry_il: true
+DUMPA|WorldParams.hypsometry_ki: true
+DUMPA|WorldParams.hypsometry_kq: true
+DUMPA|WorldParams.map_width_km: 800.0
+DUMPA|WorldParams.carve_rivers: true
+DUMPA|WorldParams.river_density: 1.0
+DUMPA|WorldParams.integrate_drainage: true
+DUMPA|WorldParams.rough_routing: true
+DUMPA|WorldParams.ws_tect_editable: true
+DUMPA|WorldParams.basin_routing: true
+DUMPA|WorldParams.urban_wall_hug: true
+DUMPA|WorldParams.urban_river_kind_map: true
+DUMPA|WorldParams.urban_riverbank: true
+DUMPA|WorldParams.urban_street_village: true
+DUMPA|WorldParams.urban_market_scale: true
+DUMPA|WorldParams.urban_harbour_front: true
+DUMPA|WorldParams.urban_river_stretch: true
+DUMPA|WorldParams.urban_burgage: false
+DUMPA|WorldParams.urban_market_road_bank: true
+DUMPA|WorldParams.urban_growth_water_widen: true
+DUMPA|WorldParams.urban_town_bridge_search: true
+DUMPA|WorldParams.urban_coastal_setback: true
+DUMPA|WorldParams.urban_floodplain_setback: true
+DUMPA|WorldParams.urban_snap_inputs: true
+DUMPA|WorldParams.urban_landing: true
+DUMPA|WorldParams.urban_coarse_terrace: true
+DUMPA|WorldParams.urban_sheltered_surge: true
+DUMPA|WorldParams.urban_coast_any_sea: true
+DUMPA|WorldParams.urban_harbour_reach: true
+DUMPA|WorldParams.urban_sea_quay: true
+DUMPA|WorldParams.urban_port_near_market: true
+DUMPA|WorldParams.urban_water_cuts: true
+DUMPA|WorldParams.urban_water_edges: true
+DUMPA|WorldParams.urban_junction_nearest: true
+DUMPA|WorldParams.improved_agrarian_levy: true
+DUMPA|WorldParams.urban_river_smooth: true
+DUMPA|WorldParams.urban_parallel_streets: true
+DUMPA|WorldParams.name_unnamed_kinds: true
+DUMPA|WorldParams.labels_follow_lines: true
+DUMPA|WorldParams.landmark_cultural_kinds: true
+DUMPA|WorldParams.landmark_pilgrim_belief: true
+DUMPA|WorldParams.lake_balance: true
+DUMPA|WorldParams.lake_inflow_fill: true
+DUMPA|WorldParams.glacier_ela_draw: true
+DUMPA|WorldParams.geology_model: true
+DUMPA|WorldParams.geology_processes: false
+DUMPA|WorldParams.geo_age: 1.0
+DUMPA|WorldParams.relief_model: false
+DUMPA|WorldParams.geology_karst: true
+DUMPA|WorldParams.geology_carve: true
+DUMPA|WorldParams.tect: TectonicParams.seed: 0
+DUMPA|WorldParams.tect: TectonicParams.plates: 14
+DUMPA|WorldParams.tect: TectonicParams.vel: 1.0
+DUMPA|WorldParams.tect: TectonicParams.warp: 0.45
+DUMPA|WorldParams.tect: TectonicParams.blur_r: 18.0
+DUMPA|WorldParams.tect: TectonicParams.alpha: 0.85
+DUMPA|WorldParams.tect: TectonicParams.beta: 0.22
+DUMPA|WorldParams.tect: TectonicParams.age_inf: 0.6
+DUMPA|WorldParams.tect: TectonicParams.ridged: true
+DUMPA|WorldParams.tect: TectonicParams.lloyd: 2
+DUMPA|WorldParams.tect: TectonicParams.flexure: 0.2
+DUMPA|WorldParams.tect: TectonicParams.hetero: 0.08
+DUMPA|WorldParams.tect: TectonicParams.resist: 0.5
+DUMPA|WorldParams.tect: TectonicParams.dynamic_lithology: false
+DUMPA|WorldParams.tect: TectonicParams.narrow_plate_base_blur: true
+DUMPA|WorldParams.tect: TectonicParams.orogen_relief: true
+DUMPA|WorldParams.tect: TectonicParams.orogen_gully_irregular: true
+DUMPA|WorldParams.tect: TectonicParams.boundary_crossing_number: true
+DUMPA|WorldParams.tect: TectonicParams.planet_window: true
+DUMPA|WorldParams.tect: TectonicParams.belt_zones: true
+DUMPA|WorldParams.tect: TectonicParams.belt_folds: true
+DUMPA|WorldParams.tect: TectonicParams.belt_causal: true
+DUMPA|WorldParams.tect: TectonicParams.belt_sheets: true
+DUMPA|WorldParams.tect: TectonicParams.belt_rock: true
+DUMPA|WorldParams.tect: TectonicParams.high_ceiling: true
+DUMPA|WorldParams.volc: VolcanismParams.count: 20
+DUMPA|WorldParams.volc: VolcanismParams.age: 0.4
+DUMPA|WorldParams.volc: VolcanismParams.provinces: true
+DUMPA|WorldParams.volc: VolcanismParams.exclude_transform: true
+DUMPA|WorldParams.volc: VolcanismParams.edifice_model: true
+DUMPA|WorldParams.volc: VolcanismParams.fill_edifice_pits: true
+DUMPA|WorldParams.volc: VolcanismParams.morphometry: true
+DUMPA|WorldParams.volc: VolcanismParams.cinder_grid_law: true
+DUMPA|WorldParams.volc: VolcanismParams.gully_by_kind: false
+DUMPA|WorldParams.volc: VolcanismParams.cinder_floor_cull: true
+DUMPA|WorldParams.volc: VolcanismParams.dry_active_craters: true
+DUMPA|WorldParams.volc: VolcanismParams.lava_bench: true
+DUMPA|WorldParams.volc: VolcanismParams.kind_caldera: true
+DUMPA|WorldParams.volc: VolcanismParams.kind_dome: true
+DUMPA|WorldParams.volc: VolcanismParams.kind_maar: true
+DUMPA|WorldParams.volc: VolcanismParams.kind_supervolcano: true
+DUMPA|WorldParams.volc: VolcanismParams.kind_flood_basalt: true
+DUMPA|WorldParams.volc: VolcanismParams.kinds_force_rare: false
+DUMPA|WorldParams.volc: VolcanismParams.super_scalloped_rim: true
+DUMPA|WorldParams.volc: VolcanismParams.maar_water_sites: true
+DUMPA|WorldParams.crater: CraterParams.count: 100
+DUMPA|WorldParams.crater: CraterParams.age: 0.5
+DUMPA|WorldParams.crater: CraterParams.physical_model: true
+DUMPA|WorldParams.crater: CraterParams.surface_age_myr: 100.0
+DUMPA|WorldParams.planet: PlanetParams.g: 1.0
+DUMPA|WorldParams.planet: PlanetParams.rotation_hours: 24.0
+DUMPA|WorldParams.planet: PlanetParams.axial_tilt_deg: 23.4
+DUMPA|WorldParams.climate: ClimateInputParams.lat_n: 55.0
+DUMPA|WorldParams.climate: ClimateInputParams.lat_s: 5.0
+DUMPA|WorldParams.climate: ClimateInputParams.equator_temp: 30.0
+DUMPA|WorldParams.climate: ClimateInputParams.pole_temp: -25.0
+DUMPA|WorldParams.climate: ClimateInputParams.lapse_rate: 6.5
+DUMPA|WorldParams.climate: ClimateInputParams.albedo_k: 0.0
+DUMPA|WorldParams.climate: ClimateInputParams.zonal_k: 0.5
+DUMPA|WorldParams.climate: ClimateInputParams.wind_manual: false
+DUMPA|WorldParams.climate: ClimateInputParams.wind_dir_deg: 0.0
+DUMPA|WorldParams.climate: ClimateInputParams.press_k: 0.6
+DUMPA|WorldParams.climate: ClimateInputParams.ocean_hum: 1.0
+DUMPA|WorldParams.climate: ClimateInputParams.evap: 0.12
+DUMPA|WorldParams.climate: ClimateInputParams.ocean: 1.0
+DUMPA|WorldParams.climate: ClimateInputParams.rain_k: 1.0
+DUMPA|WorldParams.climate: ClimateInputParams.rain_dep: 0.35
+DUMPA|WorldParams.climate: ClimateInputParams.bulk_evap: true
+DUMPA|WorldParams.climate: ClimateInputParams.w_iters: 70
+DUMPA|WorldParams.climate: ClimateInputParams.terrain_wind_deflection: true
+DUMPA|WorldParams.climate: ClimateInputParams.currents: true
+DUMPA|WorldParams.climate: ClimateInputParams.current_k: 1.0
+DUMPA|WorldParams.climate: ClimateInputParams.rain_bspline: true
+DUMPA|WorldParams.stream: StreamParams.uplift: 0.0
+DUMPA|WorldParams.stream: StreamParams.k: 0.012
+DUMPA|WorldParams.stream: StreamParams.iters: 15
+DUMPA|WorldParams.stream: StreamParams.deposit: 0.3
+DUMPA|WorldParams.stream: StreamParams.climate_k: 0.5
+DUMPA|WorldParams.passes: ErosionPassParams.velocity: false
+DUMPA|WorldParams.passes: ErosionPassParams.velo_iters: 60
+DUMPA|WorldParams.passes: ErosionPassParams.velo_strength: 0.5
+DUMPA|WorldParams.passes: ErosionPassParams.velo_meander: 0.6
+DUMPA|WorldParams.passes: ErosionPassParams.glacial: true
+DUMPA|WorldParams.passes: ErosionPassParams.glacial_kg: 0.15
+DUMPA|WorldParams.passes: ErosionPassParams.glacial_mg: 0.4
+DUMPA|WorldParams.passes: ErosionPassParams.glacial_snowline: 0.65
+DUMPA|WorldParams.passes: ErosionPassParams.glacial_ela: true
+DUMPA|WorldParams.passes: ErosionPassParams.glacial_u_factor: 0.6
+DUMPA|WorldParams.passes: ErosionPassParams.glacial_passes: 8
+DUMPA|WorldParams.passes: ErosionPassParams.coastal: false
+DUMPA|WorldParams.passes: ErosionPassParams.wave_str: 0.5
+DUMPA|WorldParams.passes: ErosionPassParams.estuary_depth: 0.08
+DUMPA|WorldParams.passes: ErosionPassParams.marsh_band: 0.03
+DUMPA|WorldParams.passes: ErosionPassParams.coastal_passes: 4
+DUMPA|WorldParams.passes: ErosionPassParams.hillslope: false
+DUMPA|WorldParams.passes: ErosionPassParams.diffuse_d: 0.15
+DUMPA|WorldParams.passes: ErosionPassParams.diffuse_passes: 6
+DUMPA|WorldParams.passes: ErosionPassParams.sediment_fill: false
+DUMPA|WorldParams.passes: ErosionPassParams.sediment_capacity: 6.0
+DUMPA|WorldParams.passes: ErosionPassParams.evolve_cycles: 0
+DUMPA|WorldParams.passes: ErosionPassParams.tidal_flats: false
+DUMPA|WorldParams.passes: ErosionPassParams.tidal_k: 0.45
+DUMPA|WorldParams.world_structure: WorldStructureParams.enabled: false
+DUMPA|WorldParams.world_structure: WorldStructureParams.continentality: 0.3
+DUMPA|WorldParams.world_structure: WorldStructureParams.fragmentation: 0.5
+DUMPA|WorldParams.world_structure: WorldStructureParams.tectonic_energy: 0.6
+DUMPA|WorldParams.world_structure: WorldStructureParams.ocean_depth: 0.6
+DUMPA|WorldParams.world_structure: WorldStructureParams.hotspot_density: 0.2
+DUMPA|WorldParams.civ: CivParams.villages: false
+DUMPA|WorldParams.civ: CivParams.metropolis: false
+DUMPA|WorldParams.civ: CivParams.recovery_phase: 0
+DUMPA|WorldParams.civ: CivParams.biome_k: false
+DUMPA|WorldParams.civ: CivParams.factions: 6
+DUMPA|WorldParams.civ: CivParams.seed_thresh: 0.42
+DUMPA|WorldParams.civ: CivParams.seed_suppress_div: 22.0
+DUMPA|WorldParams.civ: CivParams.fixed_counts: false
+DUMPA|WorldParams.civ: CivParams.counts.0
+DUMPA|WorldParams.civ: CivParams.counts.0
+DUMPA|WorldParams.civ: CivParams.counts.0
+DUMPA|WorldParams.civ: CivParams.counts.0
+DUMPA|WorldParams.civ: CivParams.counts.0
+DUMPA|WorldParams.civ: CivParams.garrison_exposure_scale: 1.0
+DUMPA|WorldParams.civ: CivParams.merge_ways: true
+DUMPA|WorldParams.civ: CivParams.river_front: true
+DUMPA|WorldParams.civ: CivParams.map_rivers: true
+DUMPA|WorldParams.civ: CivParams.harbour_box: true
+DUMPA|WorldParams.civ: CivParams.port_shore: true
+DUMPA|WorldParams.civ: CivParams.map_crossings: true
+DUMPA|WorldParams.civ: CivParams.port_reach: true
+DUMPA|WorldParams.civ: CivParams.planner_dominant_biome: true
+DUMPA|WorldParams.civ: CivParams.jp_river_current_im: true
+DUMPA|WorldParams.civ: CivParams.jp_hull_table_io: true
+DUMPA|WorldParams.civ: CivParams.jp_hull_pax_io: true
+DUMPA|WorldParams.civ: CivParams.jp_river_reading_ki: true
+DUMPA|WorldParams.civ: CivParams.sea_lanes: true
+DUMPA|WorldParams.civ: CivParams.river_ports: true
+DUMPA|WorldParams.civ: CivParams.site_map_terms: true
+DUMPA|WorldParams.civ: CivParams.junction_settlements: true
+DUMPA|WorldParams.civ: CivParams.bank_sites: true
+DUMPA|WorldParams.civ: CivParams.founding_year: true
+DUMPA|WorldParams.civ: CivParams.base_ag_tech: 1
+DUMPA|WorldParams.civ: CivParams.loose_garrisons: true
+DUMPA|WorldParams.civ: CivParams.border_friction: 0.6
+DUMPA|WorldParams.civ: CivParams.city_states: true
+DUMPA|WorldParams.use_gpu: false
+DUMPA|WorldParams.streak: StreakSpikeParams.skip_light_pass: false
+DUMPA|WorldParams.streak: StreakSpikeParams.skip_channel_carve: false
+DUMPE|WorldParams.gw: 0
+DUMPE|WorldParams.gh: 0
+DUMPE|WorldParams.world: false
+DUMPE|WorldParams.sea_level: 0.42
+DUMPE|WorldParams.peak_m: 4000.0
+DUMPE|WorldParams.peak_auto: false
+DUMPE|WorldParams.peak_earth: false
+DUMPE|WorldParams.hypsometry_earth: false
+DUMPE|WorldParams.hypsometry_ii: false
+DUMPE|WorldParams.hypsometry_climate: false
+DUMPE|WorldParams.hypsometry_il: false
+DUMPE|WorldParams.hypsometry_ki: false
+DUMPE|WorldParams.hypsometry_kq: false
+DUMPE|WorldParams.map_width_km: 800.0
+DUMPE|WorldParams.carve_rivers: true
+DUMPE|WorldParams.river_density: 1.0
+DUMPE|WorldParams.integrate_drainage: false
+DUMPE|WorldParams.rough_routing: false
+DUMPE|WorldParams.ws_tect_editable: false
+DUMPE|WorldParams.basin_routing: false
+DUMPE|WorldParams.urban_wall_hug: false
+DUMPE|WorldParams.urban_river_kind_map: false
+DUMPE|WorldParams.urban_riverbank: false
+DUMPE|WorldParams.urban_street_village: false
+DUMPE|WorldParams.urban_market_scale: false
+DUMPE|WorldParams.urban_harbour_front: false
+DUMPE|WorldParams.urban_river_stretch: false
+DUMPE|WorldParams.urban_burgage: false
+DUMPE|WorldParams.urban_market_road_bank: false
+DUMPE|WorldParams.urban_growth_water_widen: false
+DUMPE|WorldParams.urban_town_bridge_search: false
+DUMPE|WorldParams.urban_coastal_setback: false
+DUMPE|WorldParams.urban_floodplain_setback: false
+DUMPE|WorldParams.urban_snap_inputs: false
+DUMPE|WorldParams.urban_landing: false
+DUMPE|WorldParams.urban_coarse_terrace: false
+DUMPE|WorldParams.urban_sheltered_surge: false
+DUMPE|WorldParams.urban_coast_any_sea: false
+DUMPE|WorldParams.urban_harbour_reach: false
+DUMPE|WorldParams.urban_sea_quay: false
+DUMPE|WorldParams.urban_port_near_market: false
+DUMPE|WorldParams.urban_water_cuts: false
+DUMPE|WorldParams.urban_water_edges: false
+DUMPE|WorldParams.urban_junction_nearest: false
+DUMPE|WorldParams.improved_agrarian_levy: false
+DUMPE|WorldParams.urban_river_smooth: false
+DUMPE|WorldParams.urban_parallel_streets: false
+DUMPE|WorldParams.name_unnamed_kinds: false
+DUMPE|WorldParams.labels_follow_lines: false
+DUMPE|WorldParams.landmark_cultural_kinds: false
+DUMPE|WorldParams.landmark_pilgrim_belief: false
+DUMPE|WorldParams.lake_balance: false
+DUMPE|WorldParams.lake_inflow_fill: false
+DUMPE|WorldParams.glacier_ela_draw: false
+DUMPE|WorldParams.geology_model: false
+DUMPE|WorldParams.geology_processes: false
+DUMPE|WorldParams.geo_age: 1.0
+DUMPE|WorldParams.relief_model: false
+DUMPE|WorldParams.geology_karst: false
+DUMPE|WorldParams.geology_carve: false
+DUMPE|WorldParams.tect: TectonicParams.seed: 0
+DUMPE|WorldParams.tect: TectonicParams.plates: 14
+DUMPE|WorldParams.tect: TectonicParams.vel: 1.0
+DUMPE|WorldParams.tect: TectonicParams.warp: 0.45
+DUMPE|WorldParams.tect: TectonicParams.blur_r: 18.0
+DUMPE|WorldParams.tect: TectonicParams.alpha: 0.85
+DUMPE|WorldParams.tect: TectonicParams.beta: 0.22
+DUMPE|WorldParams.tect: TectonicParams.age_inf: 0.6
+DUMPE|WorldParams.tect: TectonicParams.ridged: true
+DUMPE|WorldParams.tect: TectonicParams.lloyd: 2
+DUMPE|WorldParams.tect: TectonicParams.flexure: 0.2
+DUMPE|WorldParams.tect: TectonicParams.hetero: 0.08
+DUMPE|WorldParams.tect: TectonicParams.resist: 0.5
+DUMPE|WorldParams.tect: TectonicParams.dynamic_lithology: false
+DUMPE|WorldParams.tect: TectonicParams.narrow_plate_base_blur: false
+DUMPE|WorldParams.tect: TectonicParams.orogen_relief: false
+DUMPE|WorldParams.tect: TectonicParams.orogen_gully_irregular: false
+DUMPE|WorldParams.tect: TectonicParams.boundary_crossing_number: false
+DUMPE|WorldParams.tect: TectonicParams.planet_window: false
+DUMPE|WorldParams.tect: TectonicParams.belt_zones: false
+DUMPE|WorldParams.tect: TectonicParams.belt_folds: false
+DUMPE|WorldParams.tect: TectonicParams.belt_causal: false
+DUMPE|WorldParams.tect: TectonicParams.belt_sheets: false
+DUMPE|WorldParams.tect: TectonicParams.belt_rock: false
+DUMPE|WorldParams.tect: TectonicParams.high_ceiling: false
+DUMPE|WorldParams.volc: VolcanismParams.count: 20
+DUMPE|WorldParams.volc: VolcanismParams.age: 0.4
+DUMPE|WorldParams.volc: VolcanismParams.provinces: true
+DUMPE|WorldParams.volc: VolcanismParams.exclude_transform: false
+DUMPE|WorldParams.volc: VolcanismParams.edifice_model: false
+DUMPE|WorldParams.volc: VolcanismParams.fill_edifice_pits: false
+DUMPE|WorldParams.volc: VolcanismParams.morphometry: false
+DUMPE|WorldParams.volc: VolcanismParams.cinder_grid_law: false
+DUMPE|WorldParams.volc: VolcanismParams.gully_by_kind: false
+DUMPE|WorldParams.volc: VolcanismParams.cinder_floor_cull: false
+DUMPE|WorldParams.volc: VolcanismParams.dry_active_craters: false
+DUMPE|WorldParams.volc: VolcanismParams.lava_bench: false
+DUMPE|WorldParams.volc: VolcanismParams.kind_caldera: false
+DUMPE|WorldParams.volc: VolcanismParams.kind_dome: false
+DUMPE|WorldParams.volc: VolcanismParams.kind_maar: false
+DUMPE|WorldParams.volc: VolcanismParams.kind_supervolcano: false
+DUMPE|WorldParams.volc: VolcanismParams.kind_flood_basalt: false
+DUMPE|WorldParams.volc: VolcanismParams.kinds_force_rare: false
+DUMPE|WorldParams.volc: VolcanismParams.super_scalloped_rim: false
+DUMPE|WorldParams.volc: VolcanismParams.maar_water_sites: false
+DUMPE|WorldParams.crater: CraterParams.count: 100
+DUMPE|WorldParams.crater: CraterParams.age: 0.5
+DUMPE|WorldParams.crater: CraterParams.physical_model: false
+DUMPE|WorldParams.crater: CraterParams.surface_age_myr: 100.0
+DUMPE|WorldParams.planet: PlanetParams.g: 1.0
+DUMPE|WorldParams.planet: PlanetParams.rotation_hours: 24.0
+DUMPE|WorldParams.planet: PlanetParams.axial_tilt_deg: 23.4
+DUMPE|WorldParams.climate: ClimateInputParams.lat_n: 55.0
+DUMPE|WorldParams.climate: ClimateInputParams.lat_s: 5.0
+DUMPE|WorldParams.climate: ClimateInputParams.equator_temp: 30.0
+DUMPE|WorldParams.climate: ClimateInputParams.pole_temp: -25.0
+DUMPE|WorldParams.climate: ClimateInputParams.lapse_rate: 6.5
+DUMPE|WorldParams.climate: ClimateInputParams.albedo_k: 0.0
+DUMPE|WorldParams.climate: ClimateInputParams.zonal_k: 0.5
+DUMPE|WorldParams.climate: ClimateInputParams.wind_manual: false
+DUMPE|WorldParams.climate: ClimateInputParams.wind_dir_deg: 0.0
+DUMPE|WorldParams.climate: ClimateInputParams.press_k: 0.6
+DUMPE|WorldParams.climate: ClimateInputParams.ocean_hum: 1.0
+DUMPE|WorldParams.climate: ClimateInputParams.evap: 0.12
+DUMPE|WorldParams.climate: ClimateInputParams.ocean: 1.0
+DUMPE|WorldParams.climate: ClimateInputParams.rain_k: 1.0
+DUMPE|WorldParams.climate: ClimateInputParams.rain_dep: 0.35
+DUMPE|WorldParams.climate: ClimateInputParams.bulk_evap: true
+DUMPE|WorldParams.climate: ClimateInputParams.w_iters: 70
+DUMPE|WorldParams.climate: ClimateInputParams.terrain_wind_deflection: true
+DUMPE|WorldParams.climate: ClimateInputParams.currents: true
+DUMPE|WorldParams.climate: ClimateInputParams.current_k: 1.0
+DUMPE|WorldParams.climate: ClimateInputParams.rain_bspline: false
+DUMPE|WorldParams.stream: StreamParams.uplift: 0.0
+DUMPE|WorldParams.stream: StreamParams.k: 0.012
+DUMPE|WorldParams.stream: StreamParams.iters: 15
+DUMPE|WorldParams.stream: StreamParams.deposit: 0.3
+DUMPE|WorldParams.stream: StreamParams.climate_k: 0.5
+DUMPE|WorldParams.passes: ErosionPassParams.velocity: false
+DUMPE|WorldParams.passes: ErosionPassParams.velo_iters: 60
+DUMPE|WorldParams.passes: ErosionPassParams.velo_strength: 0.5
+DUMPE|WorldParams.passes: ErosionPassParams.velo_meander: 0.6
+DUMPE|WorldParams.passes: ErosionPassParams.glacial: false
+DUMPE|WorldParams.passes: ErosionPassParams.glacial_kg: 0.15
+DUMPE|WorldParams.passes: ErosionPassParams.glacial_mg: 0.4
+DUMPE|WorldParams.passes: ErosionPassParams.glacial_snowline: 0.65
+DUMPE|WorldParams.passes: ErosionPassParams.glacial_ela: false
+DUMPE|WorldParams.passes: ErosionPassParams.glacial_u_factor: 0.6
+DUMPE|WorldParams.passes: ErosionPassParams.glacial_passes: 8
+DUMPE|WorldParams.passes: ErosionPassParams.coastal: false
+DUMPE|WorldParams.passes: ErosionPassParams.wave_str: 0.5
+DUMPE|WorldParams.passes: ErosionPassParams.estuary_depth: 0.08
+DUMPE|WorldParams.passes: ErosionPassParams.marsh_band: 0.03
+DUMPE|WorldParams.passes: ErosionPassParams.coastal_passes: 4
+DUMPE|WorldParams.passes: ErosionPassParams.hillslope: false
+DUMPE|WorldParams.passes: ErosionPassParams.diffuse_d: 0.15
+DUMPE|WorldParams.passes: ErosionPassParams.diffuse_passes: 6
+DUMPE|WorldParams.passes: ErosionPassParams.sediment_fill: false
+DUMPE|WorldParams.passes: ErosionPassParams.sediment_capacity: 6.0
+DUMPE|WorldParams.passes: ErosionPassParams.evolve_cycles: 0
+DUMPE|WorldParams.passes: ErosionPassParams.tidal_flats: false
+DUMPE|WorldParams.passes: ErosionPassParams.tidal_k: 0.45
+DUMPE|WorldParams.world_structure: WorldStructureParams.enabled: false
+DUMPE|WorldParams.world_structure: WorldStructureParams.continentality: 0.3
+DUMPE|WorldParams.world_structure: WorldStructureParams.fragmentation: 0.5
+DUMPE|WorldParams.world_structure: WorldStructureParams.tectonic_energy: 0.6
+DUMPE|WorldParams.world_structure: WorldStructureParams.ocean_depth: 0.6
+DUMPE|WorldParams.world_structure: WorldStructureParams.hotspot_density: 0.2
+DUMPE|WorldParams.civ: CivParams.villages: false
+DUMPE|WorldParams.civ: CivParams.metropolis: false
+DUMPE|WorldParams.civ: CivParams.recovery_phase: 0
+DUMPE|WorldParams.civ: CivParams.biome_k: false
+DUMPE|WorldParams.civ: CivParams.factions: 6
+DUMPE|WorldParams.civ: CivParams.seed_thresh: 0.42
+DUMPE|WorldParams.civ: CivParams.seed_suppress_div: 22.0
+DUMPE|WorldParams.civ: CivParams.fixed_counts: false
+DUMPE|WorldParams.civ: CivParams.counts.0
+DUMPE|WorldParams.civ: CivParams.counts.0
+DUMPE|WorldParams.civ: CivParams.counts.0
+DUMPE|WorldParams.civ: CivParams.counts.0
+DUMPE|WorldParams.civ: CivParams.counts.0
+DUMPE|WorldParams.civ: CivParams.garrison_exposure_scale: 1.0
+DUMPE|WorldParams.civ: CivParams.merge_ways: false
+DUMPE|WorldParams.civ: CivParams.river_front: false
+DUMPE|WorldParams.civ: CivParams.map_rivers: false
+DUMPE|WorldParams.civ: CivParams.harbour_box: false
+DUMPE|WorldParams.civ: CivParams.port_shore: false
+DUMPE|WorldParams.civ: CivParams.map_crossings: false
+DUMPE|WorldParams.civ: CivParams.port_reach: false
+DUMPE|WorldParams.civ: CivParams.planner_dominant_biome: false
+DUMPE|WorldParams.civ: CivParams.jp_river_current_im: false
+DUMPE|WorldParams.civ: CivParams.jp_hull_table_io: false
+DUMPE|WorldParams.civ: CivParams.jp_hull_pax_io: false
+DUMPE|WorldParams.civ: CivParams.jp_river_reading_ki: false
+DUMPE|WorldParams.civ: CivParams.sea_lanes: false
+DUMPE|WorldParams.civ: CivParams.river_ports: false
+DUMPE|WorldParams.civ: CivParams.site_map_terms: false
+DUMPE|WorldParams.civ: CivParams.junction_settlements: false
+DUMPE|WorldParams.civ: CivParams.bank_sites: false
+DUMPE|WorldParams.civ: CivParams.founding_year: false
+DUMPE|WorldParams.civ: CivParams.base_ag_tech: 1
+DUMPE|WorldParams.civ: CivParams.loose_garrisons: false
+DUMPE|WorldParams.civ: CivParams.border_friction: 0.0
+DUMPE|WorldParams.civ: CivParams.city_states: false
+DUMPE|WorldParams.use_gpu: false
+DUMPE|WorldParams.streak: StreakSpikeParams.skip_light_pass: false
+DUMPE|WorldParams.streak: StreakSpikeParams.skip_channel_carve: false
+DUMPK|world|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|sea_level|app=Num(0.42)|engine=Num(0.42)|kind=Float|min=0|max=1
+DUMPK|peak_m|app=Num(4000.0)|engine=Num(4000.0)|kind=Float|min=1|max=30000
+DUMPK|peak_auto|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|peak_earth|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_earth|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_ii|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_climate|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_il|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_ki|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|hypsometry_kq|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|carve_rivers|app=Bool(true)|engine=Bool(true)|kind=Bool|min=0|max=1
+DUMPK|river_density|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0.3|max=3
+DUMPK|integrate_drainage|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|ws_tect_editable|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|rough_routing|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|basin_routing|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_wall_hug|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_river_kind_map|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_riverbank|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_street_village|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_market_scale|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_harbour_front|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_river_stretch|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_burgage|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_market_road_bank|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_growth_water_widen|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_town_bridge_search|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_coastal_setback|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_floodplain_setback|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_snap_inputs|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_landing|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_coarse_terrace|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_sheltered_surge|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_coast_any_sea|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_harbour_reach|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_sea_quay|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_port_near_market|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_water_cuts|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_water_edges|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_junction_nearest|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|improved_agrarian_levy|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_river_smooth|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|urban_parallel_streets|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|name_unnamed_kinds|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|labels_follow_lines|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|landmark_cultural_kinds|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|landmark_pilgrim_belief|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|lake_balance|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|glacier_ela_draw|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|lake_inflow_fill|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|geology_model|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|geology_processes|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|relief_model|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|geology_karst|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|geology_carve|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|use_gpu|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|planet.g|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0.3|max=2.5
+DUMPK|planet.rotation_hours|app=Num(24.0)|engine=Num(24.0)|kind=Float|min=6|max=96
+DUMPK|planet.axial_tilt_deg|app=Num(23.4)|engine=Num(23.4)|kind=Float|min=0|max=45
+DUMPK|world_structure.enabled|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|world_structure.continentality|app=Num(0.3)|engine=Num(0.3)|kind=Float|min=0.01|max=0.9
+DUMPK|world_structure.fragmentation|app=Num(0.5)|engine=Num(0.5)|kind=Float|min=0|max=1
+DUMPK|world_structure.tectonic_energy|app=Num(0.6)|engine=Num(0.6)|kind=Float|min=0|max=1
+DUMPK|world_structure.ocean_depth|app=Num(0.6)|engine=Num(0.6)|kind=Float|min=0|max=1
+DUMPK|world_structure.hotspot_density|app=Num(0.2)|engine=Num(0.2)|kind=Float|min=0|max=1
+DUMPK|tect.plates|app=Num(14.0)|engine=Num(14.0)|kind=Int|min=4|max=40
+DUMPK|tect.vel|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0|max=2
+DUMPK|tect.warp|app=Num(0.45)|engine=Num(0.45)|kind=Float|min=0|max=1
+DUMPK|tect.blur_r|app=Num(18.0)|engine=Num(18.0)|kind=Float|min=2|max=42
+DUMPK|tect.alpha|app=Num(0.85)|engine=Num(0.85)|kind=Float|min=0|max=1.2
+DUMPK|tect.beta|app=Num(0.22)|engine=Num(0.22)|kind=Float|min=0|max=0.6
+DUMPK|tect.age_inf|app=Num(0.6)|engine=Num(0.6)|kind=Float|min=0|max=1
+DUMPK|tect.ridged|app=Bool(true)|engine=Bool(true)|kind=Bool|min=0|max=1
+DUMPK|tect.flexure|app=Num(0.2)|engine=Num(0.2)|kind=Float|min=0|max=0.36
+DUMPK|tect.hetero|app=Num(0.08)|engine=Num(0.08)|kind=Float|min=0|max=0.16
+DUMPK|tect.resist|app=Num(0.5)|engine=Num(0.5)|kind=Float|min=0|max=1
+DUMPK|tect.dynamic_lithology|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.lloyd|app=Num(2.0)|engine=Num(2.0)|kind=Int|min=0|max=8
+DUMPK|tect.narrow_plate_base_blur|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.orogen_relief|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.high_ceiling|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.orogen_gully_irregular|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.boundary_crossing_number|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.planet_window|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_zones|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_folds|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_causal|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_sheets|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|tect.belt_rock|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.count|app=Num(20.0)|engine=Num(20.0)|kind=Int|min=0|max=100
+DUMPK|volc.age|app=Num(0.4)|engine=Num(0.4)|kind=Float|min=0|max=1
+DUMPK|volc.provinces|app=Bool(true)|engine=Bool(true)|kind=Bool|min=0|max=1
+DUMPK|volc.exclude_transform|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.edifice_model|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.fill_edifice_pits|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.morphometry|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.cinder_grid_law|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.cinder_floor_cull|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.gully_by_kind|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.dry_active_craters|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.lava_bench|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.kind_dome|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.kind_maar|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.kind_caldera|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.kind_supervolcano|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.kind_flood_basalt|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.super_scalloped_rim|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|volc.maar_water_sites|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|crater.count|app=Num(100.0)|engine=Num(100.0)|kind=Int|min=0|max=200
+DUMPK|crater.age|app=Num(0.5)|engine=Num(0.5)|kind=Float|min=0|max=1
+DUMPK|crater.physical_model|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|crater.surface_age_myr|app=Num(100.0)|engine=Num(100.0)|kind=Float|min=0|max=4000
+DUMPK|geo.age|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0.25|max=4
+DUMPK|stream.uplift|app=Num(0.0)|engine=Num(0.0)|kind=Float|min=0|max=0.4
+DUMPK|stream.k|app=Num(0.012)|engine=Num(0.012)|kind=Float|min=0|max=0.03
+DUMPK|stream.iters|app=Num(15.0)|engine=Num(15.0)|kind=Int|min=4|max=40
+DUMPK|stream.deposit|app=Num(0.3)|engine=Num(0.3)|kind=Float|min=0|max=1
+DUMPK|stream.climate_k|app=Num(0.5)|engine=Num(0.5)|kind=Float|min=0|max=1
+DUMPK|passes.velocity|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|passes.velo_iters|app=Num(60.0)|engine=Num(60.0)|kind=Int|min=10|max=160
+DUMPK|passes.velo_strength|app=Num(0.5)|engine=Num(0.5)|kind=Float|min=0|max=1
+DUMPK|passes.velo_meander|app=Num(0.6)|engine=Num(0.6)|kind=Float|min=0|max=1
+DUMPK|passes.glacial|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|passes.glacial_snowline|app=Num(0.65)|engine=Num(0.65)|kind=Float|min=0|max=1
+DUMPK|passes.glacial_ela|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|passes.glacial_kg|app=Num(0.15)|engine=Num(0.15)|kind=Float|min=0.01|max=1
+DUMPK|passes.glacial_mg|app=Num(0.4)|engine=Num(0.4)|kind=Float|min=0|max=2
+DUMPK|passes.glacial_u_factor|app=Num(0.6)|engine=Num(0.6)|kind=Float|min=0|max=1
+DUMPK|passes.glacial_passes|app=Num(8.0)|engine=Num(8.0)|kind=Int|min=1|max=30
+DUMPK|passes.coastal|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|passes.wave_str|app=Num(0.5)|engine=Num(0.5)|kind=Float|min=0|max=1
+DUMPK|passes.estuary_depth|app=Num(0.08)|engine=Num(0.08)|kind=Float|min=0|max=0.2
+DUMPK|passes.marsh_band|app=Num(0.03)|engine=Num(0.03)|kind=Float|min=0|max=0.1
+DUMPK|passes.coastal_passes|app=Num(4.0)|engine=Num(4.0)|kind=Int|min=1|max=15
+DUMPK|passes.hillslope|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|passes.diffuse_d|app=Num(0.15)|engine=Num(0.15)|kind=Float|min=0.002|max=0.2
+DUMPK|passes.diffuse_passes|app=Num(6.0)|engine=Num(6.0)|kind=Int|min=1|max=40
+DUMPK|passes.sediment_fill|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|passes.sediment_capacity|app=Num(6.0)|engine=Num(6.0)|kind=Float|min=0|max=20
+DUMPK|passes.evolve_cycles|app=Num(0.0)|engine=Num(0.0)|kind=Int|min=0|max=12
+DUMPK|passes.tidal_flats|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|passes.tidal_k|app=Num(0.45)|engine=Num(0.45)|kind=Float|min=0|max=1
+DUMPK|climate.lat_n|app=Num(55.0)|engine=Num(55.0)|kind=Float|min=-90|max=90
+DUMPK|climate.lat_s|app=Num(5.0)|engine=Num(5.0)|kind=Float|min=-90|max=90
+DUMPK|climate.equator_temp|app=Num(30.0)|engine=Num(30.0)|kind=Float|min=0|max=45
+DUMPK|climate.pole_temp|app=Num(-25.0)|engine=Num(-25.0)|kind=Float|min=-50|max=10
+DUMPK|climate.lapse_rate|app=Num(6.5)|engine=Num(6.5)|kind=Float|min=0|max=12
+DUMPK|climate.albedo_k|app=Num(0.0)|engine=Num(0.0)|kind=Float|min=0|max=1
+DUMPK|climate.currents|app=Bool(true)|engine=Bool(true)|kind=Bool|min=0|max=1
+DUMPK|climate.current_k|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0|max=3
+DUMPK|climate.terrain_wind_deflection|app=Bool(true)|engine=Bool(true)|kind=Bool|min=0|max=1
+DUMPK|climate.w_iters|app=Num(70.0)|engine=Num(70.0)|kind=Int|min=20|max=200
+DUMPK|climate.rain_k|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0|max=2
+DUMPK|climate.evap|app=Num(0.12)|engine=Num(0.12)|kind=Float|min=0|max=0.3
+DUMPK|climate.rain_dep|app=Num(0.35)|engine=Num(0.35)|kind=Float|min=0|max=1
+DUMPK|climate.ocean|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0|max=2
+DUMPK|climate.wind_manual|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|climate.wind_dir_deg|app=Num(0.0)|engine=Num(0.0)|kind=Float|min=0|max=360
+DUMPK|climate.press_k|app=Num(0.6)|engine=Num(0.6)|kind=Float|min=0|max=1.5
+DUMPK|climate.zonal_k|app=Num(0.5)|engine=Num(0.5)|kind=Float|min=0|max=1.5
+DUMPK|climate.ocean_hum|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0|max=2
+DUMPK|climate.bulk_evap|app=Bool(true)|engine=Bool(true)|kind=Bool|min=0|max=1
+DUMPK|climate.rain_bspline|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.villages|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.metropolis|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.recovery_phase|app=Num(0.0)|engine=Num(0.0)|kind=Int|min=0|max=4
+DUMPK|civ.biome_k|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.factions|app=Num(6.0)|engine=Num(6.0)|kind=Int|min=0|max=24
+DUMPK|civ.seed_thresh|app=Num(0.42)|engine=Num(0.42)|kind=Float|min=0.1|max=0.8
+DUMPK|civ.seed_suppress_div|app=Num(22.0)|engine=Num(22.0)|kind=Float|min=8|max=60
+DUMPK|civ.fixed_counts|app=Bool(false)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.n_capital|app=Num(0.0)|engine=Num(0.0)|kind=Int|min=0|max=50
+DUMPK|civ.n_city|app=Num(0.0)|engine=Num(0.0)|kind=Int|min=0|max=200
+DUMPK|civ.n_town|app=Num(0.0)|engine=Num(0.0)|kind=Int|min=0|max=500
+DUMPK|civ.n_village|app=Num(0.0)|engine=Num(0.0)|kind=Int|min=0|max=1000
+DUMPK|civ.n_hamlet|app=Num(0.0)|engine=Num(0.0)|kind=Int|min=0|max=2000
+DUMPK|civ.garrison_exposure_scale|app=Num(1.0)|engine=Num(1.0)|kind=Float|min=0|max=5
+DUMPK|civ.loose_garrisons|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.border_friction|app=Num(0.6)|engine=Num(0.0)|kind=Float|min=0|max=1
+DUMPK|civ.city_states|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.merge_ways|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.river_front|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.map_rivers|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.harbour_box|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.port_shore|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.sea_lanes|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.river_ports|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.site_map_terms|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.junction_settlements|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.bank_sites|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.map_crossings|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.port_reach|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.planner_dominant_biome|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.jp_river_current_im|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.jp_hull_table_io|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.jp_hull_pax_io|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.jp_river_reading_ki|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.founding_year|app=Bool(true)|engine=Bool(false)|kind=Bool|min=0|max=1
+DUMPK|civ.base_ag_tech|app=Num(1.0)|engine=Num(1.0)|kind=Int|min=0|max=5
+DUMPN|urban_burgage
+DUMPN|urban_parallel_streets
+DUMPN|peak_earth
+DUMPN|hypsometry_earth
+DUMPN|hypsometry_ii
+DUMPN|hypsometry_climate
+DUMPN|hypsometry_il
+DUMPN|hypsometry_ki
+DUMPN|hypsometry_kq
+DUMPN|urban_snap_inputs
+DUMPN|improved_agrarian_levy
+DUMPN|civ.jp_river_current_im
+DUMPN|civ.jp_hull_table_io
+DUMPN|civ.jp_hull_pax_io
+DUMPN|civ.jp_river_reading_ki
+DUMPN|civ.river_ports
+DUMPN|passes.glacial_ela
+DUMPN|tect.orogen_gully_irregular
+DUMPN|tect.boundary_crossing_number
+DUMPN|tect.planet_window
+DUMPN|tect.belt_zones
+DUMPN|tect.belt_folds
+DUMPN|tect.belt_causal
+DUMPN|tect.belt_sheets
+DUMPN|tect.belt_rock
+DUMPN|volc.gully_by_kind
+DUMPN|labels_follow_lines
+DUMPN|landmark_cultural_kinds
+DUMPN|landmark_pilgrim_belief
+DUMPN|geology_karst
+DUMPN|geology_carve
+DUMPN|volc.cinder_floor_cull
+DUMPN|urban_sheltered_surge
+DUMPN|urban_coarse_terrace
+DUMPN|urban_landing
+DUMPN|urban_coast_any_sea
+DUMPN|urban_harbour_reach
+DUMPN|urban_water_cuts
+DUMPN|urban_water_edges
+DUMPN|urban_sea_quay
+DUMPN|urban_port_near_market
+DUMPN|urban_junction_nearest
+DUMPN|lake_inflow_fill
+DUMPN|glacier_ela_draw
+DUMPN|volc.super_scalloped_rim
+DUMPN|volc.maar_water_sites
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

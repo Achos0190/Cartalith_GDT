@@ -83,6 +83,19 @@ fn run_erode_with_recompute(
     (s, report)
 }
 
+/// [`run_erode_with_recompute`] for the refactor's world digest (`world_digest.rs`, gate GT-world, `REFACTOR_PLAN.md`
+/// G0-b), which digests the world after the real Erode op. A pass-through, so the digest follows the function and not a
+/// copy of it. Test-only.
+#[cfg(test)]
+pub(crate) fn erode_with_recompute_for_tests(
+    stages: &mut cartalith_spatial::StageGraph,
+    p: &WorldParams,
+    ws: &mut WorldState,
+    opts: &ErodeOpts,
+) -> (ErodeSummary, RecomputeReport) {
+    run_erode_with_recompute(stages, p, ws, opts)
+}
+
 /// Reads the op's `Dictionary` argument, falling back to
 /// [`ErodeOpts::default`] — `state.erosion`'s own literal, reference HTML line
 /// 2268 — for every key the caller omits. Same shape as `lib.rs`'s

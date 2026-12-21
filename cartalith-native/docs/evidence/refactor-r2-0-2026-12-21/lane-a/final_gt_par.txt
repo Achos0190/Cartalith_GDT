@@ -1,0 +1,2 @@
+par_test: OK  passed 7608  failed 0  ignored 235  binaries 82  wall 388s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+names vs baseline/1b_test_names_by_binary.tsv (binary hash stripped): 7840 -> 7843, removed 0, added: tests/switch_dump.rs switch_dump; cartalith_godot lib world_digest::world_digest; world_digest::world_digest_flip_isolation

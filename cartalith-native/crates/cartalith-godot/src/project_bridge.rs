@@ -2690,6 +2690,96 @@ pub(crate) fn round_trip_for_tests(civ: &CivData, gw: usize, gh: usize) -> CivDa
     civ_from_project(&data, n, &mut Vec::new()).expect("a written civ layer comes back")
 }
 
+/// What [`save_and_reopen_for_tests`] hands back: the reopened world (`None` when the substrate did not rebuild one),
+/// the geology restore's outcome word, the reopened civ layer, the parameter table the reopen restores, and every
+/// warning the read and the restore raised.
+#[cfg(test)]
+pub(crate) struct ReopenedForTests {
+    pub ws: Option<cartalith_engine::WorldState>,
+    pub geology: &'static str,
+    pub civ: Option<CivData>,
+    pub params: cartalith_engine::WorldParams,
+    pub warnings: Vec<String>,
+}
+
+/// A save and reopen of a generated world and its civ layer through the real archive writer and reader, in the order
+/// `project_save_with_documents` writes and `project_open` restores (refactor gate GT-world, `REFACTOR_PLAN.md` G0-b,
+/// `world_digest.rs`). Writes: the core fields, the substrate (`substrate::write_substrate`), the geology column
+/// (`geology_save::write_geology` at `p.geo_age`), `params.json`'s two views (`params::save_state`, split as the save
+/// splits it), the civ documents and rasters (`civ_documents`, `civ_rasters`) and the forced-lake mask (none). Reads:
+/// `read_project`, `substrate::world_from_project`, `geology_save::restore_into`, `civ_from_project` with
+/// `provinces_follow_terrain` set as `project_open` sets it, and `params::apply_saved_state` over `params::defaults()`
+/// as `load_save` applies it to the live table.
+///
+/// Calls the real functions; it restates only their order, so a refactor that moves them keeps this honest. What it
+/// does **not** reach, because it lives in `#[func]` bodies on `WorldGen`: `load_save`'s per-world resets,
+/// `install_reopened_world`, `civ_tools_for_reopen` (the civ name stream: `name_stream` is written as absent here),
+/// every non-civ document (labels, icons, journeys, vault, paint) and the preview and LOD members. Must never be called
+/// outside tests: it panics on an archive the writer refuses.
+#[cfg(test)]
+pub(crate) fn save_and_reopen_for_tests(p: &cartalith_engine::WorldParams, ws: &cartalith_engine::WorldState, civ: Option<&CivData>) -> ReopenedForTests {
+    let (gw, gh) = (p.gw, p.gh);
+    let n = gw * gh;
+    let params = cartalith_io::SaveParams {
+        gw,
+        gh,
+        seed: p.tect.seed,
+        map_width_km: p.map_width_km,
+        sea_level: ws.sea_level,
+        world: p.world,
+        origin: None,
+        name: None,
+    };
+    let fields = cartalith_io::SaveFields {
+        heightmap: ws.field.clone(),
+        temperature: ws.temperature.clone(),
+        rainfall: ws.rainfall.clone(),
+        volcanic_field: ws.volcanic_field.as_ref().clone(),
+        impact_field: ws.impact_field.clone(),
+        strahler_order: match ws.stream_order.as_ref() {
+            Some(order) => order.iter().map(|&o| o.clamp(0, 255) as u8).collect(),
+            None => vec![0u8; n],
+        },
+    };
+    let mut write = ProjectWrite::new(&params, &fields);
+    write.readme = Some(project::DEFAULT_README.to_string());
+    crate::substrate::write_substrate(ws, n, &mut write).expect("substrate");
+    crate::geology_save::write_geology(ws, gw, gh, p.geo_age, &mut write).expect("geology");
+    let mut state = params::save_state(p);
+    if let Some(obj) = state.as_object_mut() {
+        write.cartalith_params = obj.remove("cartalith").unwrap_or(serde_json::Value::Null);
+    }
+    write.reference_params = state;
+    let mut documents: BTreeMap<String, String> = BTreeMap::new();
+    if let Some(civ) = civ {
+        civ_documents(civ, None, &mut documents);
+        civ_rasters(civ, n, &mut write);
+    }
+    forced_lakes_raster(None, n, &mut write);
+    write.documents = documents;
+    let mut buf = Vec::new();
+    project::write_project(std::io::Cursor::new(&mut buf), &write).expect("write_project");
+
+    let mut data = project::read_project(std::io::Cursor::new(&buf)).expect("read_project");
+    let mut warnings = std::mem::take(&mut data.warnings);
+    let mut restored = params::defaults();
+    params::apply_saved_state(&mut restored, &data.save.state);
+    let save = data.save.clone();
+    let (ws, geology) = match crate::substrate::world_from_project(&mut data, &save).expect("substrate honoured") {
+        Some(mut ws) => {
+            let (g, w) = crate::geology_save::restore_into(&mut ws, &mut data, gw, gh);
+            warnings.extend(w);
+            (Some(ws), g)
+        }
+        None => (None, "absent"),
+    };
+    let civ = civ_from_project(&data, n, &mut warnings).map(|mut c| {
+        c.provinces_follow_terrain = restored.civ.border_friction > 0.0;
+        c
+    });
+    ReopenedForTests { ws, geology, civ, params: restored, warnings }
+}
+
 /// Everything the archive holds about the civilisation layer, as JSON text
 /// keyed by slot, plus the civ rasters. Pure — no Godot, no filesystem —
 /// so the round-trip tests below run under `cargo test -p cartalith-godot`
