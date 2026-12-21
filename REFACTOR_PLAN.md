@@ -358,7 +358,7 @@ Each world-mover:
 - carries §5's evidence;
 - has two commits where D-2 gives it a switch: switch added off (identity), then switch on;
 - records its own before and after (D-1);
-- shows the owner its frames first (OG-10). Items that move only drawn or exported output do too (Ruling LC item 18).
+- shows the owner its frames first (OG-10); one without a switch waits on its own branch, unmerged, until then. Items that move only drawn or exported output do too (Ruling LC item 18).
 
 Rows are in execution order. OG-11a may run at any time before H1. OG-11b and OG-11c sit in the stages C-2 moves, so they
 land after it and those worlds re-baseline once (`FABLE_REVIEW.md` §6). OG-11d is last.
@@ -370,8 +370,8 @@ Every block-D step rolls back by revert, except where noted.
 | RX-07 | `chamfer_dist` gains wrap on wrapped worlds | `cartalith_terrain::infer::chamfer_dist` and its callers (`climate::tides`, three sites in `cartalith-civ/src/lib.rs`, `urban_adapter`) | Opus high / Opus high | required set; seam test | wrapped app worlds |
 | RX-08 | Travel-cost slope wraps under `world` | `build_travel_cost` | Opus high / Opus high | as RX-07 | roads on wrapped worlds |
 | FU-01 | `sample_bridge::bil_c` becomes `cartalith_terrain::bil_c`, with the zero-size guard kept at the bridge (X-08, Ruling LC item 18). Today `x0` can equal `ww` for a tiny negative `fx`: out of the row, and past the slice on the last one | `sample_bridge::bil_c`; its callers in `info_tile.rs` and `sample_bridge.rs` | Sonnet high / Opus high | test at `fx = -1e-20` on the last row; GT-lod, GT-info (may move on wrapped worlds); OG-10 | render samples on wrapped worlds, in the last bits |
-| FX-10a | Classify the ~14 libm sites (`JS_SEMANTICS_AUDIT.md` §4.1): parity-bound or not | read only | Opus high / Opus high | the list | nothing |
-| FX-10b | `js_hypot`/`js_exp` on the parity-bound sites, one commit per crate | per FX-10a | Sonnet high / Opus high | GT-gold: no golden file moves, none newly fails. Parity and app digests re-recorded | parity and app digests (Ruling LC item 7, FX-10) |
+| FX-10a | Classify every std `hypot` and `exp` line, and every `sqrt` spelling of a reference `Math.hypot`: parity-bound or not (`cartalith-native/docs/evidence/refactor-r1.5-fx10a-2026-12-21/`; every site is in its `sites.tsv`) | read only | Opus high / Opus high | the list | nothing |
+| FX-10b | FX-10a's list to `js_hypot` and `js_exp`: 58 std calls and 7 `sqrt` spellings, plus the 7 port-only sites that must agree with a parity-bound partner, each in its partner's commit. `render.rs`'s `shade` and `sea_shade_from` take `js_hypot3`: their two chained calls port one 3-argument call. The three D8 tables and every port-only line stay. **Six commits, in this order:** climate; terrain; erosion; civ's std calls; civ's `sqrt` spellings (alone, so a changed faction can be traced to the tie rule); godot. No switch | `sites.tsv`, by symbol | Sonnet high / Opus high | GT-gold: no golden file moves, none newly fails; if one does, revert that site and document it as fixture-pinned. Digests before and after **per commit** (D-1), GT-bench's time. Climate, terrain and both civ commits may move app worlds: OG-10. Erosion and godot must not move a world digest; godot also runs GT-frame, GT-lod and GT-export. After climate, re-measure `golden_parity_weather`'s documented drift | app and parity digests (Ruling LC item 7, FX-10), climate most; the Erode tool's output; tile and frame bytes |
 | OG-11a | L-05, L-06, L-07: forced lakes reach the atlas export and, in a project opened without a civilisation layer, the paint mask; restored maar lakes get the water-edge band. H-02: `build_water_bodies` states and asserts (debug) that heights are numbers, which H1 needs | `AtlasFields::build`, `loaded_water_mask`, `grid_biome_boundary_dist` and its two callers (they need the volcano table), `build_water_bodies` | Opus high / Opus high | required set; one test and mutant per item; OG-10 | atlas images, paint and the biome edge on worlds with such lakes |
 | C-2 | **The tail** behind `gen.causal_tail`: stages 17 to 26 (`CAUSAL_ORDER_DESIGN.md` §4.2). Carries CO-6, CO-7, CO-8, Q-1 (carve last), Q-2 (closing refresh on every app world, review c3), RX-01 (without `flood_basalt_row`), RX-03. Lakes are counted with §5's one counter | T8 stages; `refresh_climate`, `fill_edifice_pits`, `breach_belt_pits`, coast hold, `river_carve`, glacial pass | **Opus xhigh** / Opus high | I-1 to I-5, I-9, I-10 as tests; §5 evidence; check at step time that I-8 holds where stage 26 moves the flood-basalt row | every app world |
 | C-3 | RX-02 / Q-8 as a measurement: river cells the coast hold lifts, before and after C-2 | measure only | Sonnet high / Sonnet high | the count, and the DEM coast metrics not worse; no exemption code if the count is 0 | nothing |
@@ -950,7 +950,7 @@ Every step also follows Ruling BK annotation for new and changed code, and runs 
 | OG-5 | any switch-on | a ruled bar that fails: HIT or NOT HIT | the switch stays off |
 | OG-6 | FX-09a | no published zip version clears all eight advisories | zip stays; the rest of FX-09 lands |
 | OG-7 | any step | TOTAL median more than 10 % over R0's maximum (Ruling LC item 7, Q-2) | the step stops |
-| OG-10 | every change that moves a world or a frame (Ruling LC items 13 and 18) | its §5 frames, before and after at x1, x4, x16 and x64, side by side, with its ruler's numbers | the switch stays off. For an item with no switch, see NQ-4 |
+| OG-10 | every change that moves a world or a frame (Ruling LC items 13 and 18) | its §5 frames, before and after at x1, x4, x16 and x64, side by side, with its ruler's numbers | the switch stays off. An item with no switch waits on its own branch, unmerged (Ruling LC item 19) |
 | OG-11 | after the duplicate audit and its Fable review (Ruling LC items 15 and 16) | each near-duplicate: what differs, which behaviour Fable judges right and why | **answered** (item 18): OG-11a to OG-11d, S-02 in FX-13, S-03 to S-05, X-08 in FU-01, L-08 in RR-1; the rest stay (D-9) |
 | OG-8 | RX-06 | `sea0` and `sea_for_scale` against the final sea level on World-Structure worlds | no change |
 | OG-9 | FX-15d | `_simplify_keep` differs from its Rust candidate | the GDScript stays |
@@ -960,8 +960,8 @@ Every step also follows Ruling BK annotation for new and changed code, and runs 
 
 ## 7. Questions this plan raised
 
-NQ-1 and NQ-2 are answered by Ruling LC item 12, as proposed. NQ-3 was not asked, and its default stands. NQ-4 to NQ-6 are
-open.
+All are closed. NQ-1 and NQ-2: Ruling LC item 12, as proposed. NQ-3 was not asked, and its default stands. NQ-4 to NQ-6:
+item 19.
 
 **NQ-1. Ruling JR's regenerate lock against Ruling LC item 10's "sculpt survives".**
 - JR (2026-12-07) locks Generate on a sculpted world because generating "discards" sculpting.
@@ -976,18 +976,15 @@ open.
 **NQ-3. Fable review 1 after T8 instead of after X1 (D-5).**
 - **Default, standing:** after T8.
 
-**Answered 2026-12-21 (Ruling LC item 19):** NQ-4, an unswitched change waits on its own branch; NQ-5, open, repair and warn; NQ-6, allowed near the seam.
-
 **NQ-4. What OG-10's "the switch stays off" means for a change that has no switch.**
 - D-2 gives FU-01, FX-10b, OG-11a to OG-11d and S-04 no switch, and perhaps none to RX-07, RX-08, C-4 and C-8.
-- **Proposed, not ruled:** such a commit waits on its own branch until the owner has seen its frames.
+- **Settled** (the coordinator's reading of OG-10, recorded in item 19): such a commit waits on its own branch, unmerged, until the owner has seen its frames.
 
 **NQ-5. A saved heightmap that holds a cell which is not a number** (`FABLE_REVIEW.md`, H-02).
-- Fable recommends reporting it at open and never replacing it. Whether such a save still opens is the owner's question.
-- **Until answered:** nothing is built. OG-11a's assert is debug only.
+- **Answered:** it opens, the bad cells are filled from their neighbours, and the user is told how many. The file is left alone until they save. First measure what the app does today. This replaces Fable's "report, never replace". Step: row NQ-5 in block D.
 
 **NQ-6. Domes and maars are never sited near the seam of a world map**, because `late_kinds` has no `world` (F-06).
-- Fable: it belongs with RX-07 and RX-08 if the owner wants it. **Until answered:** not built.
+- **Answered:** they may be, as everywhere else. A world-mover, with the volcano steps. Step: row NQ-6 in block D.
 
 ---
 
