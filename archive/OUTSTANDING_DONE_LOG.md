@@ -514,3 +514,7 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-21 (CB-9: the causal mountain belts on in the app)
 
 - CB-9, the flip (done 2026-12-21, STATUS "Mountain belts: CB-9"; `cartalith-native/docs/evidence/cb9-switch-2026-12-21/README.md`). The text as it stood in the mountain-belts row: "**CB-9** stage order, every bar, the re-baseline, owner acceptance and the flip (medium)", "next is KW (d) heights, then CB-9", and the outline row's "Left is the last refresh once CB-9 and LA (ao) land."
+
+## 2026-12-21 (pre-refactor baseline build)
+
+- **Item 4b, the baseline APK and exe: done 2026-12-21** (STATUS "Build"; v.26.12.21-001 from `d9643be7`). The row as it stood: **Baseline APK and exe (owner, 2026-12-20: "Before the refractor also the new baseline apk and exe files. Can be done during the creation of the documents").** Built from the same fixed main commit as 4a, while the outline is written (recipe `ANDROID_BUILD_SCOPE.md` §3.14/§3.15; drop folders there); this is the owner's ask, so no further go is needed at that point. Install on devices is not part of it (device rows are after the refactor, Ruling LA (j)).
