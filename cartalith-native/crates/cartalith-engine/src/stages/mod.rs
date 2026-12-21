@@ -13,6 +13,7 @@
 //!   must equal the record made before the split (`tests/stage_reference.rs`).
 
 pub(crate) mod carve;
+pub(crate) mod late;
 pub(crate) mod passes;
 pub(crate) mod relief;
 pub(crate) mod surface;

@@ -4664,25 +4664,20 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     crate::progress::begin_run();
     crate::progress::advance(crate::progress::EXTENT_SCALE);
 
-    let gw = p.gw;
-    let gh = p.gh;
-    let world = p.world;
-
-    // `deriveFromWorldStructure()` (reference HTML lines 2528-2538): once a
+    // S1. `deriveFromWorldStructure()` (reference HTML lines 2528-2538): once a
     // World-Structure archetype is active, plates/velocity/volcano count
     // are ALWAYS the archetype-derived values, not independently
     // configurable -- these three overrides replace `p.tect.plates`/
     // `p.tect.vel`/`p.volc.count` wherever WS is enabled, everywhere below.
     let (tect_plates, tect_vel, volc_count) = world_structure_derived(p);
-    // Refactor gate GT-trace (REFACTOR_PLAN.md G0-c): every `stage_trace!` in this function prints one line per stage
-    // (names and ids from refactor-r0-2026-12-21/pipeline_dataflow.md) under the `stage-trace` feature and compiles to
-    // nothing without it; each reads its arguments only.
+    // Refactor gate GT-trace (REFACTOR_PLAN.md G0-c): every `stage_trace!` here and in the stages prints one line per
+    // stage (names and ids from refactor-r0-2026-12-21/pipeline_dataflow.md) under the `stage-trace` feature and compiles
+    // to nothing without it; each reads its arguments only.
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S1 init", "tect_plates" => tect_plates, "tect_vel" => tect_vel, "volc_count" => volc_count);
 
-    // ---- buildTectonicSubstrate (reference HTML lines 3396-3462) ----
-    // World structure (stage 2): the continentality field is this stage's
+    // World structure (progress stage 2): the continentality field is this stage's
     // own product, and it precedes the real tectonics work below despite
-    // sharing this banner with it (`progress.rs`'s own doc comment).
+    // sharing the `buildTectonicSubstrate` banner with it (`progress.rs`'s own doc comment).
     crate::progress::advance(crate::progress::WORLD_STRUCTURE);
     let continental_field = relief::continentality(p);
     let world_structure_arg = continental_field.as_ref().map(|cf| WorldStructure {
@@ -4690,20 +4685,17 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         continental_field: cf.as_slice(),
     });
 
-    // Tectonics (stage 3): plates, stress, flexure, resistance and the
-    // finished height field, through `compute_height`/`normalize_field`
-    // below -- the rest of the "buildTectonicSubstrate" banner once World
+    // Tectonics (progress stage 3): plates, stress, flexure, resistance and the
+    // finished height field -- the rest of the "buildTectonicSubstrate" banner once World
     // structure's own slice (just above) is subtracted from its front.
     crate::progress::advance(crate::progress::TECTONICS);
-
     let mut gpu_stages_used: Vec<String> = Vec::new();
-
     let (gpu_set, routing) = relief::devices_and_routing(p);
 
-    // The tectonic substrate, warp to `normalize_field`: one function shared
+    // S4. The tectonic substrate, warp to `normalize_field`: one function shared
     // with the New World preview (`preview::land_mask`), so the two can never
     // run different copies of it (`NEW_WORLD_PREVIEW_PROPOSAL.md` §7 risk 2).
-    let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, mut belt_env } = tectonic_substrate(
+    let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env } = tectonic_substrate(
         p,
         tect_plates,
         tect_vel,
@@ -4712,50 +4704,59 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         gpu_set.as_ref(),
         &mut gpu_stages_used,
     );
-    let mut field = field;
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S4 substrate", "field" => field, "plate_id" => plate_id, "base_raw" => base_raw, "age_field" => age_field, "oro" => oro, "window" => window);
-    let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
-    let causal_sea = sea.causal_sea;
-    let OrogenRelief { orogen_belt, belt_weight, cb7_rock } = relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
-    let mut resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
 
-    // ---- volcanism + craters (reference HTML lines 3365-3369) ----
+    // S5 to S7: the relief on the belts, and the rock's resistance.
+    let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
+    let OrogenRelief { orogen_belt, belt_weight, cb7_rock } =
+        relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
+    let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
+
+    // S8 to S13: volcanoes and craters, then the settled top, sea level and land heights (reference HTML lines 3365-3369).
     crate::progress::advance(crate::progress::VOLCANISM);
-    let mut volcanic_field = vec![0f32; gw * gh];
-    let mut impact_field = vec![0f32; gw * gh];
+    let mut volcanic_field = vec![0f32; p.gw * p.gh];
+    let mut impact_field = vec![0f32; p.gw * p.gh];
     let mut volcano_trace = relief::volcanism(p, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
     relief::craters(p, &mut field, &mut impact_field);
     let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
     let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
-    let land_at_remap = relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, &mut field);
-    let super_site =
-        relief::old_volcano_kinds(p, sea_level, world_top, &plate_id, &plates, &base_raw, volcano_trace.as_mut(), &mut field, &mut volcanic_field);
-    let (mut geology, mut volcanoes) =
-        surface::geology_column(p, sea_level, &base_raw, &stress, &volcanic_field, volcano_trace, belt_rock.as_ref(), cb7_rock.as_ref(), &field);
+    let land_at_remap =
+        relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, &mut field);
+    let super_site = relief::old_volcano_kinds(
+        p,
+        sea_level,
+        world_top,
+        &plate_id,
+        &plates,
+        &base_raw,
+        volcano_trace.as_mut(),
+        &mut field,
+        &mut volcanic_field,
+    );
+
+    // S14 and S15: the rock under the settled relief.
+    let (mut geology, mut volcanoes) = surface::geology_column(
+        p,
+        sea_level,
+        &base_raw,
+        &stress,
+        &volcanic_field,
+        volcano_trace,
+        belt_rock.as_ref(),
+        cb7_rock.as_ref(),
+        &field,
+    );
     let rock = surface::rock_context(p, sea_level, world_top, &geology);
     let constructed = surface::construction(p, sea_level, &rock, &base_raw, &stress, &mut geology, &mut field);
 
+    // S16 to S18: the first drainage and climate, on the uncarved land.
     let flow_area = surface::priming_drainage(p, sea_level, &routing, &field);
     let climate_params = climate_params_for(p, sea_level);
     let weather_params = weather_params_for(p, sea_level);
-    let (mut temperature, mut rainfall) = surface::priming_climate(p, sea_level, &climate_params, &weather_params, &flow_area, &field);
-    let mut flow_discharge = surface::precarve_discharge(p, force_precarve_flow, sea_level, &routing, &rainfall, &field);
-    if !p.carve_rivers {
-        // No carve pass this run: the direct `flow_discharge` just computed
-        // above IS Hydrology's whole output, and the climate priming pass
-        // already run above (the "natural order" block) is never refreshed
-        // again below -- so Erosion, Hydrology and Climate are all as done
-        // as they are going to get. Erosion itself never actually computed
-        // anything here (no light carve without `carve_rivers`), but the
-        // standalone `passes.*` toggles below (velocity/glacial/coastal/
-        // hillslope/evolveCoupled/sediment/tidal) are that same stage's own
-        // work too and `advance` is monotonic, so ticking through here does
-        // not hide any of it if one fires.
-        crate::progress::advance(crate::progress::EROSION);
-        crate::progress::advance(crate::progress::HYDROLOGY);
-        crate::progress::advance(crate::progress::CLIMATE);
-    }
+    let (temperature, rainfall) = surface::priming_climate(p, sea_level, &climate_params, &weather_params, &flow_area, &field);
+    let flow_discharge = surface::precarve_discharge(p, force_precarve_flow, sea_level, &routing, &rainfall, &field);
 
+    // S19 and S20: the surface processes, over one state.
     let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None };
     let settled = Settled {
         sea_level,
@@ -4769,163 +4770,46 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     };
     if p.carve_rivers {
         carve::carve_block(p, &settled, &mut st);
+    } else {
+        // No carve pass this run: the direct `flow_discharge` just computed
+        // above IS Hydrology's whole output, and the climate priming pass
+        // already run above is never refreshed
+        // again below -- so Erosion, Hydrology and Climate are all as done
+        // as they are going to get. Erosion itself never actually computed
+        // anything here (no light carve without `carve_rivers`), but the
+        // standalone `passes.*` toggles below (velocity/glacial/coastal/
+        // hillslope/evolveCoupled/sediment/tidal) are that same stage's own
+        // work too and `advance` is monotonic, so ticking through here does
+        // not hide any of it if one fires.
+        crate::progress::advance(crate::progress::EROSION);
+        crate::progress::advance(crate::progress::HYDROLOGY);
+        crate::progress::advance(crate::progress::CLIMATE);
     }
     // The geology column's fields too: the rock passes in the carve block and the erosion passes write it (R2-0 lane A fix, verifier finding).
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => st.field, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_sub), "contact" => st.geology.column().map(|c| &c.contact), "regolith" => st.geology.column().map(|c| &c.regolith), "volcanic_setting" => st.geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", st.geology.column().map(|c| &c.construction)));
-
     passes::erosion_passes(p, &settled, &mut st);
-    let GenState { mut field, resistance_field, geology, temperature, rainfall, flow_discharge, river } = st;
-    let (channels, stream_order, river_mask, river_floor) = match river {
-        Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)),
-        None => (None, None, None, None),
-    };
-    let Routing { integrate, rough_seed, tilt, .. } = routing;
 
-    // Owner Ruling CO (2026-10-18): fill the closed hollows left on edifice
-    // flanks in the FINAL field, after every stage that can re-cut them (a
-    // stamp-time fill measured almost no change in the 1-3-cell lakes on
-    // edifices: erosion and the carve cut them again downstream). Flow,
-    // channels and climate are not recomputed -- integrated drainage already
-    // routes over a filled surface -- so this moves only `field` and what is
-    // derived from it later. See `VolcanismParams::fill_edifice_pits`; off in
-    // `WorldParams::defaults`, so the parity path skips it by control flow.
-    if p.volc.fill_edifice_pits && p.volc.edifice_model {
-        cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, &mut field, &volcanic_field);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S21 edifice pit fill", "ran" => p.volc.fill_edifice_pits && p.volc.edifice_model, "field" => field);
-    // Ruling CU item 1, the late drain over the orogen belt: the dissected
-    // relief and every stage after it (light pass, carve, glacial) leave
-    // closed hollows there, which the water-body classifier pools into
-    // 1-3-cell lakes (measured: 63-355 per world against 16-61 with the term
-    // off; `MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` §7). Drained by
-    // `orogen::breach_belt_pits` over the belt's land and its enclosed
-    // below-sea hollows (never the open sea; a volcano's summit depression is
-    // never touched). Until the 2026-10-19 follow-up (§7.7) this was the CO
-    // fill's Priority-Flood+ε, which left every filled hollow dead flat (flat
-    // basins at x4-x16); the breach notches the sill instead and fills only
-    // what it must (below-sea floors, the part of a hollow deeper than the
-    // notch cap). Off (`tect.orogen_relief` false: the parity path),
-    // `orogen_belt` is `None`. Under CB-0 (`tect.belt_causal`) the mask also
-    // takes every belt zone cell ([`late_breach_cells`]); and, with a causal belt drawn (CB-4), a cell more than the notch cap
-    // under the sea is left out of the mask whatever put it in (an enclosed forearc sea is a sea, not a hollow to fill).
-    if let Some(belt) = orogen_belt {
-        use cartalith_terrain::edifice_pits::{flank_mask_from_volcanic_field, FLANK_CALDERA, FLANK_FLANK, FLANK_NONE};
-        let flank = flank_mask_from_volcanic_field(&volcanic_field, gw, gh);
-        // The open sea: below-sea cells 4-connected to the map edge. A
-        // below-sea cell the sea does not reach is a closed hollow too (a
-        // carved gorge floor dropping under sea level inland -- measured on
-        // 24601's archipelago, where those were most of the remaining
-        // 1-3-cell lakes), so it is drained like one (the breach fills a
-        // below-sea floor rather than opening it to the sea); the open sea
-        // never is.
-        let open_sea = {
-            let n = gw * gh;
-            let mut sea_open = vec![false; n];
-            let mut stack: Vec<usize> = (0..n)
-                .filter(|&i| {
-                    let (x, y) = (i % gw, i / gw);
-                    (x == 0 || y == 0 || x + 1 == gw || y + 1 == gh) && (field[i] as f64) < sea_level
-                })
-                .collect();
-            for &i in &stack {
-                sea_open[i] = true;
-            }
-            while let Some(i) = stack.pop() {
-                let (x, y) = (i % gw, i / gw);
-                for j in [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)]
-                    .into_iter()
-                    .flatten()
-                {
-                    if !sea_open[j] && (field[j] as f64) < sea_level {
-                        sea_open[j] = true;
-                        stack.push(j);
-                    }
-                }
-            }
-            sea_open
-        };
-        let tune = cartalith_terrain::orogen::OrogenTuning::default();
-        let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea_level, p.peak_m);
-        // CB-4 (`tect.belt_causal`, a causal belt drawn): a below-sea cell deeper than the notch cap under the sea is a
-        // sea, not a hollow, even where the belt's arc and the continent enclose it (the front tier's forearc basin: an
-        // 800 km window whose ocean-continent margin shut off 3.5 % of the map, which the fill raised out of the sea,
-        // land share 0.30 -> 0.336, 800 km seed 2; `cartalith-native/docs/evidence/causal-belts-cb4-2026-12-15/README.md`
-        // section 2). The hollows this mask is for (a carved gorge floor dropping under the sea inland) are within the
-        // cap of it. Off, `deep_sea` is false everywhere and the mask is the old one ([`breach_leaves_deep_sea`]).
-        let causal_drawn = causal_sea.is_some();
-        let deep_sea = |i: usize| breach_leaves_deep_sea(causal_drawn, field[i], sea_level, max_depth);
-        let mask: Vec<u8> = (0..gw * gh)
-            .map(|i| {
-                if flank[i] == FLANK_CALDERA {
-                    FLANK_CALDERA
-                } else if belt[i] != 0 && !open_sea[i] && !deep_sea(i) {
-                    FLANK_FLANK
-                } else {
-                    FLANK_NONE
-                }
-            })
-            .collect();
-        cartalith_terrain::orogen::breach_belt_pits(gw, gh, &mut field, &mask, sea_level, max_depth);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S22 late belt breach", "field" => field);
-    // Ruling DJ item 3: the supervolcano stamped above becomes its hotspot
-    // parent's row (an old quiet caldera), before the late kinds read the
-    // table's summit zones and before the dry craters and the flows read
-    // activity. Moves no cell. See `VolcanismParams::kind_supervolcano`.
-    if let (Some(s), Some(v)) = (super_site.as_ref(), volcanoes.as_mut()) {
-        let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        cartalith_terrain::volcano_kinds::record_supervolcano(Arc::make_mut(v), s, m_per_unit);
-    }
-    // VA-6 young volcano kinds (lava domes, maars): stamped on the finished
-    // field, off river cells, and appended to the volcano table, before the
-    // dry craters and the benches read it. Off in `WorldParams::defaults`.
-    // See `VolcanismParams::kind_dome`.
-    if (p.volc.kind_dome || p.volc.kind_maar)
-        && let Some(v) = volcanoes.as_mut()
-    {
-        let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: p.volc.maar_water_sites };
-        let chan = channels.as_ref().map(|c| c.chan.as_slice());
-        cartalith_terrain::volcano_kinds::late_kinds(which, Arc::make_mut(v), &mut field, gw, gh, sea_level, &rainfall, chan, p.map_width_km / gw as f64, m_per_unit, world_top);
-    }
-    // Ruling DJ item 4: the flood basalt, render-only -- one row appended
-    // last (no index moves), placed on the finished field; it never moves a
-    // cell. Off in `WorldParams::defaults`. See
-    // `VolcanismParams::kind_flood_basalt`.
-    if p.volc.kind_flood_basalt
-        && let Some(v) = volcanoes.as_mut()
-        && let Some(row) = cartalith_terrain::volcano_kinds::flood_basalt_row(v, &field, &base_raw, gw, gh, sea_level, p.map_width_km / gw as f64)
-    {
-        Arc::make_mut(v).push(row);
-    }
-    // Owner Ruling CX item 6 (2026-10-24): an active volcano keeps a dry
-    // crater. Last of the field's shaping steps, so nothing after it can pool
-    // the crater again; it reads the volcano table (so it needs the geology
-    // model's trace) and moves only active summit zones. Off in
-    // `WorldParams::defaults` (the parity path skips it by control flow).
-    // See `VolcanismParams::dry_active_craters`.
-    if p.volc.dry_active_craters
-        && let Some(v) = volcanoes.as_deref()
-    {
-        cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, &mut field, sea_level, v);
-    }
-    // Owner Ruling DB item 2 (2026-10-25): lava benches where young flows
-    // meet the sea, after every other field step (`VolcanismParams::
-    // lava_bench`). Off in `WorldParams::defaults` by control flow.
-    if p.volc.lava_bench
-        && let Some(v) = volcanoes.as_deref()
-    {
-        let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        cartalith_terrain::lava_flows::lava_benches(v, &mut field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S23 late volcano rows", "field" => field, "volcanoes" => format!("{volcanoes:?}"));
-
+    // S21 to S24: the repairs and the late volcano forms, on the finished field.
+    late::edifice_pit_fill(p, &volcanic_field, &mut st.field);
+    late::late_belt_breach(p, sea_level, sea.causal_sea, orogen_belt, &volcanic_field, &mut st.field);
+    late::late_volcano_rows(
+        p,
+        sea_level,
+        world_top,
+        super_site.as_ref(),
+        &base_raw,
+        &st.rainfall,
+        st.river.as_ref().map(|r| r.channels.chan.as_slice()),
+        &mut volcanoes,
+        &mut st.field,
+    );
     // PR-04: record each active device's real allocation total *before* the
     // set is dropped, so Preferences ▸ Devices can show a measured number
     // without paying its own ~1.3 s adapter/device handshake to ask.
     if let Some(set) = gpu_set.as_ref() {
         cartalith_gpu::record_usage(set);
     }
+    late::coast_hold(p, sea_level, land_at_remap, &mut st.field);
 
     // Ecology & biomes (8) / Resources & soils (9): no code in this function
     // at all -- see `progress.rs`'s own doc comment for what actually
@@ -4934,24 +4818,18 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // domain's ten-stage pipeline this counter represents). Both tick
     // through together, honestly reporting "no engine work here" rather
     // than lingering as if real computation were happening.
-    // Ruling IH keeps the coastline: the remap lowers the coastal fringe to tens of metres, and the
-    // carve and erosion passes then cut 200-850 of its cells per world under the sea (measured
-    // 2026-11-29 on `peak_refit_harness::measure_height_distribution`'s 32 worlds: all but a handful
-    // within two cells of the sea). Any cell that was land when the remap ran and is now at or under
-    // the sea is set one metre above it. Off (`hypsometry_earth` false), nothing runs.
-    if let Some(land) = land_at_remap {
-        let lift = (sea_level + cartalith_terrain::geology::m_to_norm(1.0, sea_level, p.peak_m)) as f32;
-        for (h, _) in field.iter_mut().zip(&land).filter(|(h, l)| **l && **h as f64 <= sea_level) {
-            *h = lift;
-        }
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S24 coast hold", "field" => field);
-
     crate::progress::advance(crate::progress::ECOLOGY_BIOMES);
     crate::progress::advance(crate::progress::RESOURCES_SOILS);
     crate::progress::finish();
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S25 world state", "sea_level" => sea_level, "field" => field, "gpu_stages_used" => format!("{gpu_stages_used:?}"), "integrate" => integrate, "rough_seed" => rough_seed, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
 
+    // S25: the world the rest of the program reads.
+    let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river } = st;
+    let Routing { integrate, rough_seed, tilt, .. } = routing;
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S25 world state", "sea_level" => sea_level, "field" => field, "gpu_stages_used" => format!("{gpu_stages_used:?}"), "integrate" => integrate, "rough_seed" => rough_seed, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "contact" => geology.column().map(|c| &c.contact), "regolith" => geology.column().map(|c| &c.regolith), "volcanic_setting" => geology.column().map(|c| &c.volcanic_setting), "construction" => format!("{:?}", geology.column().map(|c| &c.construction)));
+    let (channels, stream_order, river_mask, river_floor) = match river {
+        Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)),
+        None => (None, None, None, None),
+    };
     WorldState {
         sea_level,
         field: Arc::new(field),
