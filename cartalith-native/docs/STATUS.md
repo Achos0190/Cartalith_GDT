@@ -1256,7 +1256,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 ### Codebase refactor: R2-0 built and verified except G0-k, R1.5 begun, T8 begun (2026-12-21)
 
 On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`, and in no build. The plan is `REFACTOR_PLAN.md`
-(steps, gates, order), the decisions Ruling LC items 1 to 18. **No generated world, save or JS golden has moved.**
+(steps, gates, order), the decisions Ruling LC items 1 to 19. **No generated world, save or JS golden has moved.**
 Evidence folders are under `cartalith-native/docs/evidence/`. "Verified" names who checked: an independent verifier, or
 the merged-tree check, which is `refactor-merge-verify-2026-12-21/` (on `cbbc4b51`, merged as `4ef9b46b`).
 
@@ -1275,8 +1275,8 @@ busy PC and is not a record.
 | G0-c, `stage-trace` feature | built, off by default; verifier: geology fields missing; fixed; merged. Feature-off digests verified on the merged tree | `9cde4a9f`, fixes `fc30f8df`, `74d6e9ce` | same |
 | G0-d, save re-save (GT-save) | built, verified, merged. App route last green on the FX-09b, FX-09d and FX-09e builds | `9a5fc40c`; merge `7f62e79a` | `lane-c/`, `lane-c-verify/` |
 | G0-e1, `_has` and `#[func]` join (GT-has) | built, verified, merged | `6fd2a9f7`; merge `c61993f7` | `lane-b/`, `lane-b-verify/` |
-| G0-e2, `#[func]` shapes (GT-func) | built; verifier: FIX FIRST (three called functions start a job or read files); fixed and re-run by its builder; merged. Covers 267 of 929 | `9a5fc40c`, fix `8bb66e40` | `lane-c/`, `lane-c-verify/` |
-| G0-f1, frame gate (GT-frame) | built; verifier: FIX FIRST; fixed, 50 self-tests; merged. No second verifier | `6d65e925`, `b0ad5ed9`, fix `98c07340`; merge `14a3fa72` | `lane-d/`, `lane-d-verify/` |
+| G0-e2, `#[func]` shapes (GT-func) | built; verifier: FIX FIRST (three called functions start a job or read files); fixed and re-run by its builder; merged. No second verifier yet (G0-k reruns it). Covers 267 of 929 | `9a5fc40c`, fix `8bb66e40` | `lane-c/`, `lane-c-verify/` |
+| G0-f1, frame gate (GT-frame) | built; verifier: FIX FIRST; fixed, 50 self-tests; merged. No second verifier yet (G0-k reruns it) | `6d65e925`, `b0ad5ed9`, fix `98c07340`; merge `14a3fa72` | `lane-d/`, `lane-d-verify/` |
 | G0-f2, masks | built from 4 or 5 runs a cell; 9 of 18 masked cells hold out of sample and gate pixels, the other 9 only report them (`INFO_CELLS`) | same | same |
 | G0-g, export digests (GT-export) | built, verified, merged. Does not cover the live export's lake rule (L-08, fixed at RR) | `6fd2a9f7`; merge `c61993f7` | `lane-b/`, `lane-b-verify/` |
 | G0-h, info-tile digest (GT-info) | built, verified, merged | same | same |
@@ -1284,11 +1284,12 @@ busy PC and is not a record.
 | G0-j, layering test (GT-layer) | built, verified, merged; two gaps the verifier found are fixed | `6fd2a9f7`, fix `ef33908b`; merge `a5a8d69b` | same |
 | G0-k, every "before" record | **not done**; owes the records not yet confirmed, a quiet GT-time run among them | none | none |
 | T8-a, T8-b, the stage split | **in progress** on `t8-stage-split`, started ahead of G0-k; nothing merged | none | none |
-| FX-12, triage of the red GUI probes | diagnosed, merged; no code changed. Three product defects (OG-1, Ruling LC item 17); the rest are probe, fixture or timing faults; one cause (g2) not found. **Repairs not merged** | `571d8200`, `a7f0c58e`; merge `c096a431` | `refactor-r1.5-fx12-2026-12-21/` |
+| FX-12, triage of the red GUI probes | diagnosed, merged; no code changed. Three product defects (OG-1, Ruling LC item 17); the rest are probe, fixture or timing faults; one cause (g2) not found. No independent check yet (it comes with the repairs' verification). **Repairs not merged** | `571d8200`, `a7f0c58e`; merge `c096a431` | `refactor-r1.5-fx12-2026-12-21/` |
 | FX-01, clippy completes as configured | built, merged, verified on the merged tree | `7f8b95cc`; merge `8c1a4036` | `refactor-merge-verify-2026-12-21/` |
 | FX-04, one `exclude_filter` on both presets | built, merged (`export_presets.cfg`). **No export was built, so no `.pck` was listed** (Ruling LC item 10 asks for it); build v.26.12.21-002 predates it | `a038e996` | none |
 | FX-07, stale example digest | done, merged (document only) | `f17cc9b7` | none |
 | FX-09b, FX-09d, FX-09e, crate upgrades | built, merged, verified on the merged tree. `cargo deny`: 16 advisories and 4 yanked at R0, now 12 and 0 (zip 8, zstd 4: FX-09a, FX-09c) | `1dd68d7e`, `116edb2f`, `c8d810cb` | `refactor-merge-verify-2026-12-21/` |
+| FX-10a, which std `hypot` and `exp` lines are parity-bound | done, merged; read-only list, no code changed. 297 lines: 58 std calls and 7 `sqrt` spellings to switch, with 7 paired port-only lines; the rest stay. No independent check. FX-10b not started | `9a38ebdd`; merge `712b7e63` | `refactor-r1.5-fx10a-2026-12-21/` |
 | Duplicate audit (Ruling LC items 15, 16) | done, read-only: 85 rows, 24 true, 29 separate, 32 near | `8d651a2f`, `4d053a8b`; merge `0d2915b7` | `refactor-dup-audit-2026-12-21/` |
 | Fable review of the near-duplicates (OG-11) | done, read-only; answered by Ruling LC item 18. No fix built | `a2778ae9`, `8807923c`; merge `45a63329` | same, `FABLE_REVIEW.md` |
 
