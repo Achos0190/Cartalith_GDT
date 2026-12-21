@@ -1,0 +1,33 @@
+cell                       byte masked excl in-mask px ok lines fail lines  verdict
+civilcensus desktop           1      0    0          0       64          1  PASS
+civilcensus phone             1      0    0          0       30         36  PASS
+ctxphone phone                0     22    0     172771      126          3  PASS
+declutter desktop             2      2    1        354       70          0  PASS
+declutter phone               2      2    1     135596       70          0  PASS
+declutter tablet              2      2    1      27089       70          0  PASS
+exportdialog desktop          1      5    0       4369       48          6  PASS
+exportdialog phone            1      5    0          0       48          6  PASS
+exportdialog tablet           1      5    0        912       48          6  PASS
+factionhub desktop            0     28    0       3198      569         13  PASS
+factionhub phone              0     29    0        537      612         17  PASS
+factionhub tablet             0     28    0      41266      569         15  PASS
+fgui2_walk desktop            0      1    0        289        0          2  PASS
+fgui2_walk phone              0     32    0          0        2          0  PASS
+fgui2_walk tablet             0      2    0          0        0          2  PASS
+llmpanel desktop              0     12    0      41231      106          0  PASS
+llmpanel phone                0     12    0       7799      112          0  PASS
+llmpanel tablet               0     12    0      41430      115          0  PASS
+lmglyph desktop               0      4    0     529689       19          2  PASS
+newproj desktop               0      0    2          0        1          0  PASS
+newworld_sync desktop         0      0    0          0        0          0  PASS  (skipped: newworld_sync gates nothing until its hang is fixed)
+newworld_sync tablet          0      0    0          0        0          0  PASS  (skipped: newworld_sync gates nothing until its hang is fixed)
+pc1roster desktop             0      0    0          0        8          0  PASS
+pc1roster tablet              0      0    0          0        8          0  PASS
+savereopen headless           0      0    0          0        1          0  PASS
+townpins desktop              0      4    4        728      103          0  PASS
+townpins phone                0      0    8          0      101          2  FAIL
+      - NEW FAIL LINE: FAIL P1 phone/pins/x4 the drawn pin is the faction colour (1 of 2)
+      - OK LINE MISSING x1: PASS P1 phone/pins/x4 the drawn pin is the faction colour (2 of 2)
+vault desktop                 0      0    0          0       56          1  PASS
+viewerframe desktop           5      0    0          0       11          0  PASS
+29 cells, 223 frames compared, 3079 reference check lines, 1 cell(s) failed -> FAIL

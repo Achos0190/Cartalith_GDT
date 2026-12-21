@@ -1,0 +1,48 @@
+{
+ "probe": "llmpanel",
+ "form": "phone",
+ "tag": "",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 33.0,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--resolution",
+  "393x852",
+  "res://_llmpanel_probe.tscn",
+  "--",
+  "--force-touch",
+  "--shots",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r2-0-2026-12-21\\lane-d\\fresh\\frames\\llmpanel\\phone"
+ ],
+ "frames": 12,
+ "sha256": {
+  "llm3_phone_1_off.png": "4ebbf4bcede213c858f461e23d31e1670473a4313da3b630180aa47cc7a67df0",
+  "llm3_phone_2_ready.png": "58f5a0d7859ec9eb301e83ce3665403121eda7cecf1b0a6dc5ef30cb29cd199a",
+  "llm3_phone_3_streaming.png": "8246600be278a761ffd0b9be9c42562beafbf01f659cfe60d5c3f48da74bc8c1",
+  "llm3_phone_4_reply.png": "a44f152a74bbb3464338769aaa717bb949290331a1584bddff0b774241f87ee3",
+  "llm3_phone_5_saved.png": "88babf2c61b982fb8437635110418b3ce2b385e6b3aad7397410022125eba0a6",
+  "llm3_phone_6_conflict.png": "46dcee17cee00d577a571f152f1c6a14444d6db2eb524f22fbaea2e8080adf86",
+  "llm3_phone_7_stopped.png": "864bdd9b38b4def77ed6bed431a0ff09960b81be719dca4a7525d6803987e258",
+  "llm3_phone_8_note_task.png": "baffb7d9272d86bb68902fa7bc0af5dc2565fc0fe993aa10e56f71801f8f7072",
+  "llm3_phone_9_layout.png": "7b54e394ffba949536ba8f0f90e64741243ecee0c40d7bc952050e009bb93af8",
+  "llm4_phone_10_counter.png": "b4b592c4b179f03bb580f71ed4f05ab48e4cbb7c65412976f157d13de6ea46ec",
+  "llm4_phone_11_cap_reached.png": "d9f4a05490b9dc39a553dd0716b9e1701f6a701fcd0b37a8e784ec130d4c4597",
+  "llm4_phone_12_retry.png": "ed20f70f325e3a021259f324e61f138161ceae875878954ded81d94587fc0cfc"
+ },
+ "fail_lines": [],
+ "result_lines": [
+  "RESULT: PASS (0 failed)"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "       [0] _ready (res://_llmpanel_probe.gd:689)",
+  "       [1] _shot (res://_llmpanel_probe.gd:88)",
+  "       [2] _settle (res://_llmpanel_probe.gd:65)",
+  "  ok    none of the archive's 41 entries holds the key",
+  "  ok    no worker thread is live at the end",
+  "RESULT: PASS (0 failed)"
+ ]
+}

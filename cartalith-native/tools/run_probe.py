@@ -3,12 +3,15 @@
 Moved here from `docs/evidence/refactor-r0-2026-12-21/baseline_gui/run_probe.py` at R2-0 step G0-f1 (REFACTOR_PLAN.md GT-frame,
 GT-func). The probe table, form flags, lock protocol and result format are unchanged, so a run made with this file is
 comparable with the R0 baseline by `tools/frame_gate.py`. ONLY the three locations below were made overridable, and the lock
-owner string was renamed; nothing else differs.
+owner string was renamed (`r0-laneP-...` to `frame-gate-run-probe-...`) and `--proj`, `--out-root` and `--scratch` were added and made
+required or overridable; nothing else differs. NOT here: a `func_shape` entry for GT-func (the probe is `_func_shape_probe.tscn` and needs
+`--out <file> --world <fixture>`); whoever wires GT-func adds it to `PROBES`.
 
 Usage: python -I run_probe.py <probe> <form> [--tag T] [--timeout S] [--out-root DIR] [--proj DIR] [--scratch DIR]
    probe = a key of PROBES below; form = desktop | tablet | phone | headless
-   --proj     the PROJECT COPY to run (env CARTALITH_GUI_PROJ); default is R0's copy. A later step passes its own copy of its own
-              worktree's godot-project (with the untracked *.import files and its DLL, see MISTAKES "Run the shell from a copy").
+   --proj     the PROJECT COPY to run (env CARTALITH_GUI_PROJ), REQUIRED. A step passes its own copy of its own worktree's
+              godot-project (with the untracked *.import files and its DLL, see MISTAKES "Run the shell from a copy"); R0's copy is
+              `C:/cw/r0gui/godot-project`.
    --out-root where `frames/<probe>/<form>[_tag]/` and `logs/<probe>_<form>[_tag].{log,json}` are written (env CARTALITH_GUI_OUT);
               this is exactly the layout `frame_gate.py --ref/--run` reads. REQUIRED (R0's baseline folder was the old default
               and a run there would overwrite the reference).
@@ -26,7 +29,8 @@ import hashlib, json, os, pathlib, shutil, subprocess, sys, time
 
 GODOT = r"C:\Users\Vincent\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe"
 # Defaults are R0's; each is overridable (see the docstring). The lock path is shared by every agent and must not change.
-PROJ = os.environ.get("CARTALITH_GUI_PROJ", r"C:/cw/r0gui/godot-project")
+# No default project either: R0's copy was the old default, and a later step that forgot `--proj` would gate R0 against R0 and pass.
+PROJ = os.environ.get("CARTALITH_GUI_PROJ") or None
 # No default output root: R0's baseline folder was the old default, and a run that wrote there would silently replace the
 # reference the gate compares against. `--out-root` / CARTALITH_GUI_OUT is required.
 BASE = pathlib.Path(os.environ["CARTALITH_GUI_OUT"]) if os.environ.get("CARTALITH_GUI_OUT") else None
@@ -187,6 +191,8 @@ if __name__ == "__main__":
         BASE = pathlib.Path(a[a.index("--out-root") + 1])
     if "--scratch" in a:
         SCRATCH = pathlib.Path(a[a.index("--scratch") + 1])
+    if PROJ is None:
+        sys.exit("run_probe.py: --proj DIR (or CARTALITH_GUI_PROJ) is required: the project copy built from the tree under test")
     if BASE is None:
         sys.exit("run_probe.py: --out-root DIR (or CARTALITH_GUI_OUT) is required; never point it at the R0 baseline folder")
     run(a[0], a[1], tag, to)

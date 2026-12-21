@@ -1,0 +1,31 @@
+{
+ "probe": "savereopen",
+ "form": "headless",
+ "tag": "",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 0.7,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--headless",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--script",
+  "res://_savereopen_probe.gd"
+ ],
+ "frames": 0,
+ "sha256": {},
+ "fail_lines": [],
+ "result_lines": [
+  "save/reopen probe: PASS"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)",
+  "[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)",
+  "[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)",
+  "[INFO cartalith-gen] open finished in 0.0 s",
+  "  flat (old HTML) archive still opens: true, 96 cells wide",
+  "save/reopen probe: PASS"
+ ]
+}

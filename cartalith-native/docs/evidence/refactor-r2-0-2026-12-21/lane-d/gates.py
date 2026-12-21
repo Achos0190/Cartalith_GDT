@@ -17,6 +17,7 @@ import frame_gate as g  # noqa: E402
 
 
 def one(ref, run, masks, probe, form, rt, nt):
+    """Gate one cell (probe, form) of `ref` against `run`; return (exit status, printed text)."""
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         rc = g.main(["--ref", str(ref), "--run", str(run), "--masks", str(masks), "--probe", probe, "--form", form, "--ref-tag", rt, "--run-tag", nt])
@@ -24,6 +25,7 @@ def one(ref, run, masks, probe, form, rt, nt):
 
 
 def main():
+    """Self-pairs of R0, then R0's first run against every later run of this lane; return 1 if any gate run failed."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--r0", required=True)
     ap.add_argument("--runs", required=True)

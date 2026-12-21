@@ -7,11 +7,12 @@ WHAT IT DOES
         <root>/logs/<probe>_<form>[_<tag>].log          the probe's full stdout
     For every (probe, form) cell it applies four modes, one per frame or per log:
       1. BYTE      `viewerframe`'s frames and `declutter`'s `*_export_*` frames (renderer output of fixed inputs, which is what
-                   the render moves change): the file bytes must be equal.  Any other non-image file a probe writes
-                   (`census.tsv`) and any `.png` that does not decode (exportdialog's 5-byte `dlg_<form>.png` placeholder) is
-                   also compared by bytes.
+                   the render moves change): the file bytes must be equal.  Any `.png` that does not decode (exportdialog's
+                   5-byte `dlg_<form>.png` placeholder) is also compared by bytes; a `.tsv`/`.txt` table a probe writes
+                   (`civilcensus`'s census.tsv, which quotes the run's scratch path) line by line after the log normalisers.
       2. MASKED    every other shell screenshot: decoded to RGBA and compared with ZERO tolerance outside the mask for that
-                   probe, form and image size (`--masks`, made by `mkmask` from the pixels that differed between two runs).
+                   probe, form and image size (`--masks`, made by `mkmask` from the pixels that differed between EVERY available
+                   run of the cell, widened over text lines: the plan's "two runs" was measured insufficient, see lane-D README).
                    Pixels inside the mask are not compared; they are counted so a mask that swallows the frame is visible.
       3. EXCLUDED  `x4` frames, every `townpins` phone frame and every `newproj` frame: not compared for pixels (what moves
                    them is unexplained, review 5a item 3).  Their probe's CHECK LINES still gate (mode 4).
@@ -85,7 +86,7 @@ _NORMALISERS = [
     (re.compile(r"\s+"), " "),
 ]
 # A summary line's counts are the number of checks, which the individual lines already gate.
-_SUMMARY = re.compile(r"RESULT|^\s*==\s*done|^\s*[A-Z]+\s+-{4}|\bchecks=")
+_SUMMARY = re.compile(r"RESULT|^\s*==\s*done|^\s*[A-Z]+\s+-{4}|\bchecks=|\bprobe(?: \[\w+\])?:\s*(?:PASS|FAIL|\d+ FAIL)")
 # An OK or FAIL verdict token at the start of a line, after an optional all-caps tag word and newproj's `[np  1.2s]`.
 _VERDICT = re.compile(r"^\s*(?:\[np\s+[\d.]+s\]\s+)?(?:[A-Z][A-Z0-9_]*\s+)?(ok|OK|PASS|FAIL|PROBE-FAIL)(?=\s|:|$)")
 _ZERO_FAIL = re.compile(r"\b0 (?:FAIL\w*|failed|fails)\b|\bfails=0\b|\(0 failed")
@@ -151,10 +152,12 @@ def _decode(path):
 
 
 def _mask_path(maskdir, probe, form, w, h):
+    """File name of the mask for one probe, form and frame size: a mask is only valid for exactly the size it was measured at."""
     return maskdir / f"{probe}__{form}__{w}x{h}.png"
 
 
 def _load_mask(path):
+    """A mask PNG as a boolean array, True where the pixel is NOT compared.  Never returns a mask of another size than the file."""
     with Image.open(path) as im:
         return np.array(im.convert("L")) > 0  # 1-bit PNG: white = masked (not compared)
 
@@ -178,6 +181,9 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
     rl, nl = ref_root / "logs" / f"{probe}_{form}{ref_tag}.log", run_root / "logs" / f"{probe}_{form}{run_tag}.log"
     res = dict(probe=probe, form=form, fails=[], byte=0, masked=0, excluded=0, masked_px_inside=0, ok_lines=0, fail_lines=0)
     f = res["fails"]
+    if probe in GATES_NOTHING:  # before anything is read: the unfiltered plan command must not need the hanging probe's run
+        res["skipped"] = f"{probe} gates nothing until its hang is fixed"
+        return res
     if rd.resolve() == nd.resolve():
         f.append("reference and run are the same folder (a vacuous compare)")
         return res
@@ -201,11 +207,16 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
             res["excluded"] += 1
             continue
         ra = _decode(rp) if name.lower().endswith(".png") else None
-        if ra is None:  # not an image: only bytes can be compared
+        if ra is None:  # not an image: only bytes (or, for a text table, normalised text) can be compared
             mode = BYTE
         if mode == BYTE:
             res["byte"] += 1
-            if rb != nb:
+            if name.lower().endswith((".tsv", ".txt")):
+                # `civilcensus`'s census.tsv quotes the scratch path of the run in an ERR row: compare it as the logs are compared
+                same = [normalise(l) for l in rb.decode("utf-8", "replace").splitlines()] == [normalise(l) for l in nb.decode("utf-8", "replace").splitlines()]
+            else:
+                same = rb == nb
+            if not same:
                 f.append(f"{name}: BYTE MISMATCH (sha256 {hashlib.sha256(rb).hexdigest()[:12]} vs {hashlib.sha256(nb).hexdigest()[:12]})")
             continue
         na = _decode(np_)
@@ -236,9 +247,6 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
                 diff_out.mkdir(parents=True, exist_ok=True)
                 Image.fromarray((out * 255).astype("uint8"), "L").save(diff_out / f"{probe}_{form}_{name}")
     # check lines (mode 4)
-    if probe in GATES_NOTHING:
-        res["skipped"] = f"{probe} gates nothing until its hang is fixed"
-        return res
     if not rl.is_file():
         f.append(f"reference log missing: {rl}")
         return res
@@ -261,6 +269,9 @@ def compare_cell(probe, form, ref_root, ref_tag, run_root, run_tag, maskdir, dif
 
 
 def cmd_compare(a):
+    """The default command: pick the cells (every cell of `--ref`, or R0's own pairs with `--self-pairs`), compare each with
+    `compare_cell`, print one row per cell and the failures under it.  Returns 0 pass, 1 a cell failed, 2 refused (an empty or
+    missing root, no cells, or nothing compared).  Never writes except `--report` and `--diff-out`."""
     ref, run = pathlib.Path(a.ref), pathlib.Path(a.run)
     maskdir = pathlib.Path(a.masks) if a.masks else None
     probes, forms = set(a.probe or []), set(a.form or [])
@@ -462,6 +473,7 @@ def cmd_mkmask(a):
 
 
 def main(argv):
+    """Entry point: `mkmask ...` builds masks, anything else is the compare.  Returns the process exit status."""
     if argv and argv[0] == "mkmask":
         p = argparse.ArgumentParser(prog="frame_gate.py mkmask")
         p.add_argument("--out", required=True)

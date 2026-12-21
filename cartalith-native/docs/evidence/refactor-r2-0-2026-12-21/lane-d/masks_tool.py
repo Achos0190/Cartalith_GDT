@@ -14,8 +14,8 @@ WHAT IT MUST NEVER DO
     Write outside `--out`, or touch any frame.  The frames are R0's untracked reference run and this lane's second runs.
 
 USAGE
-    python -I masks_tool.py build   --r0 <R0 baseline_gui/frames> --runs <lane-d/runs/frames> --out <lane-d/masks>
-    python -I masks_tool.py holdout --r0 ... --runs ... [--pixels-only]
+    python -I masks_tool.py build   --r0 <R0 baseline_gui/frames> --runs <lane-d/runs/frames> --runs <lane-d/fresh/frames> --out <lane-d/masks>
+    python -I masks_tool.py holdout --r0 ... --runs ... --runs ... [--pixels-only]
 """
 import argparse
 import pathlib
@@ -36,11 +36,11 @@ def run_dirs(root, probe, form):
 
 
 def cells(r0, runs):
-    """(probe, form) -> every run folder, for the cells that have at least one MASKED-mode PNG frame."""
+    """(probe, form) -> every run folder (R0's, then each root of `runs`), for the cells with at least one MASKED-mode PNG frame."""
     out = {}
     for pd in sorted(r0.iterdir()):
         for form in g.FORMS:
-            ds = run_dirs(r0, pd.name, form) + (run_dirs(runs, pd.name, form) if runs else [])
+            ds = run_dirs(r0, pd.name, form) + [d for root in (runs or []) for d in run_dirs(root, pd.name, form)]
             if not ds:
                 continue
             if any(g.frame_mode(pd.name, form, p.name) == g.MASKED for p in ds[0].glob("*.png")):
@@ -49,14 +49,15 @@ def cells(r0, runs):
 
 
 def main():
+    """`build`: write the masks; `holdout`: print the leave-one-out table.  Returns 1 if a cell had too few runs to build a mask."""
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["build", "holdout"])
     ap.add_argument("--r0", required=True)
-    ap.add_argument("--runs")
+    ap.add_argument("--runs", action="append", help="a `frames` root of further runs; repeat for several (lane-d/runs/frames, lane-d/fresh/frames)")
     ap.add_argument("--out")
     ap.add_argument("--pixels-only", action="store_true")
     a = ap.parse_args()
-    r0, runs = pathlib.Path(a.r0), (pathlib.Path(a.runs) if a.runs else None)
+    r0, runs = pathlib.Path(a.r0), [pathlib.Path(x) for x in (a.runs or [])]
     cs = cells(r0, runs)
     if a.cmd == "build":
         out = pathlib.Path(a.out)
@@ -78,7 +79,7 @@ def main():
             rest = ds[:k] + ds[k + 1:]
             m = g.derive_masks(rest, probe, form, pixels_only=a.pixels_only)
             if isinstance(m, str):
-                per.append((ds[k].name, m))
+                per.append((f"{ds[k].parents[2].name[:5]}/{ds[k].name}", m))
                 continue
             names = sorted(p.name for p in ds[k].glob("*.png") if g.frame_mode(probe, form, p.name) == g.MASKED and g._decode(p) is not None)
             tot = 0
@@ -87,7 +88,7 @@ def main():
                 for d in rest:
                     Y = g._decode(d / n)
                     tot += int(((X != Y).any(axis=2) & ~m[X.shape[1::-1]][0]).sum())
-            per.append((ds[k].name, tot))
+            per.append((f"{ds[k].parents[2].name[:5]}/{ds[k].name}", tot))
         print(f"{probe + ' ' + form:<24}{len(ds):>5}  " + "  ".join(f"{n}:{t}" for n, t in per))
     return 0
 

@@ -64,11 +64,13 @@ def edit_pixel(path, x, y):
 
 
 def edit_log(path, fn):
+    """Rewrite a log file's lines through `fn` (a list -> list function): the mutants of the check-line mode."""
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     path.write_text("\n".join(fn(lines)) + "\n", encoding="utf-8")
 
 
 def main():
+    """Run every mutant and control; print one OK/BAD line each; return 1 if any behaved otherwise than listed."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref", required=True)
     ap.add_argument("--masks", required=True)
@@ -77,6 +79,7 @@ def main():
     results = []
 
     def check(name, probe, mutate, want_rc, want_text, masks_dir=masks, extra=None):
+        """Copy the cell, apply `mutate(frames_dir, log_path)`, gate it, and record whether rc and text are as expected."""
         tmp = pathlib.Path(tempfile.mkdtemp(prefix="fg_selftest_"))
         try:
             copy_run(ref, tmp, probe)
@@ -92,9 +95,11 @@ def main():
             print(text)
 
     def frames_of(d, pattern):
+        """Sorted frame paths in a copied cell."""
         return sorted(d.glob(pattern))
 
     def drop_ok(d, l):
+        """Mutant: delete the first OK-class line of the log."""
         edit_log(l, lambda ls: [x for i, x in enumerate(ls) if not (g.classify(x) == "ok" and i == next(j for j, y in enumerate(ls) if g.classify(y) == "ok"))])
     # --- controls: the unmodified second runs pass ---
     for p in CELLS:
@@ -113,6 +118,7 @@ def main():
           lambda d, l: edit_pixel(d / "_exportdialog_look_desktop.png", 5, 5), 1, "OUTSIDE the mask")
 
     def resize(d, l):
+        """Mutant: crop one column off a frame (a size change)."""
         p = d / "declutter_desktop_fit.png"
         Image.open(p).convert("RGBA").crop((0, 0, 1599, 900)).save(p)
     check("declutter: a frame one pixel narrower", "declutter", resize, 1, "SIZE MISMATCH")
@@ -139,6 +145,7 @@ def main():
           lambda d, l: edit_log(l, lambda ls: [x.replace("in 0.5 s", "in 0.9 s").replace('"ms": ', '"ms": 9') for x in ls]), 0, "-> PASS")
 
     def drop_fail(d, l):
+        """Mutant: delete the first FAIL-class line of the log."""
         edit_log(l, lambda ls: [x for i, x in enumerate(ls) if not (g.classify(x) == "fail" and i == next(j for j, y in enumerate(ls) if g.classify(y) == "fail"))])
     check("exportdialog: a reference FAIL line goes missing", "exportdialog", drop_fail, 1, "FAIL LINE GONE")
     check("fgui2_walk: a second FAIL line added to a red probe", "fgui2_walk",

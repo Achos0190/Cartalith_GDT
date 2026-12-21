@@ -1,0 +1,41 @@
+{
+ "probe": "newproj",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 22.2,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--resolution",
+  "1600x900",
+  "res://_newproj_probe.tscn",
+  "--",
+  "--out",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r2-0-2026-12-21\\lane-d\\fresh\\frames\\newproj\\desktop",
+  "--real-click",
+  "1",
+  "--settle-frames",
+  "120"
+ ],
+ "frames": 2,
+ "sha256": {
+  "dialog.png": "bc0891c415399e04385498154b46d602e3ad9ce8aab3cd9ff7b48cdeddaae25c",
+  "newproj.png": "e7184774d1d8874b6ce3420ea569e315489cc1dccdb340d0b1bc8ff1827b6110"
+ },
+ "fail_lines": [],
+ "result_lines": [
+  "[np   16.57s] RESULT PASS"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "[np   14.05s] settling 120 frames",
+  "[np   14.21s]   frame 0 took 162 ms",
+  "[np   14.43s]   frame 1 took 219 ms",
+  "[np   16.39s] settled: worst frame 219 ms at 1; 2 frames over 100 ms",
+  "[np   16.57s] has_world=true  screenshot C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r2-0-2026-12-21\\lane-d\\fresh\\frames\\newproj\\desktop/newproj.png",
+  "[np   16.57s] RESULT PASS"
+ ]
+}

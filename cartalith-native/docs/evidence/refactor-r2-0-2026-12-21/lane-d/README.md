@@ -1,75 +1,91 @@
 # R2-0 lane D: frame gate (G0-f1) and masks (G0-f2)
 
-Base `c61993f7`, branch `r2-0-lane-d`. Tooling only: nothing under `cartalith-native/crates`, no `Cargo.toml`, `STATUS.md` or
-`OUTSTANDING_WORK.md` touched (the coordinator records the step). No devices.
+Base `c61993f7`, branch `r2-0-lane-d`. Tooling and evidence only: no Rust, `Cargo.toml`, `STATUS.md` or `OUTSTANDING_WORK.md` touched (the
+coordinator records the step). No Rust suite was run (nothing Rust changed); the Python gates below are the green. No devices.
+
+## Headline: the plan's mask recipe was measured insufficient, and what shipped departs from it
+
+1. **G0-f2 says "mask = the pixels that differ between two runs". That did not hold.** Built that way and tried on a third run of the
+   same cell, the masks left 3 140 px of `exportdialog` and 122 042 px of `factionhub` tablet outside (status-line digits differ run
+   to run, a clock digit changes with the hour, text was wider than the span two runs covered), and `declutter` phone and `ctxphone`
+   differ in blocks of map that no two runs enumerate.
+2. **What shipped instead:** masks from **every available run of the cell, 4 or 5 of them** (R0's one or two, three or four of this
+   lane's, and one fresh complete run), the differing pixels grown by **1 px**, and each cluster of them that is at most 24 rows high
+   and at least 12 px wide (a line of text) widened to the **frame's whole width**. These three choices are mine, labelled as
+   judgements in `_bands`, and are arguments of `mkmask`.
+3. **A fresh, complete, unfiltered run (the plan's own command) against masks it was not built from** failed 7 of the 18 cells that have
+   masked frames (table below), plus one flaky check line. The masks were then rebuilt including that run, so the final masks are
+   in-sample for it; the out-of-sample verdict is `fresh_gate_output_outofsample.txt`. **Expect false FAILs from 8 cells** (list below);
+   the comparator prints frame, count and bounding box for each, and `--diff-out` writes the pixels.
+4. **10 masks cover more than 5 % of their frame** (flagged below) and so gate little: `lmglyph` (known red) is 73 % and 96 %.
+5. Each mask is the union over all frames of its cell: most `factionhub` frames are gated more loosely than their own diffs need.
+6. Two of the gate's own defects were found only by that fresh run and fixed before commit: `census.tsv` quotes the run's scratch path
+   (now compared as normalised text), and `savereopen`'s only check line (`save/reopen probe: PASS`) was not recognised as one.
 
 ## What was built
 
 | file | what it is |
 |---|---|
 | `cartalith-native/tools/frame_gate.py` | the GT-frame comparator: byte, masked, excluded and check-line modes (review 5a items 1 to 4), plus `mkmask` |
-| `cartalith-native/tools/run_probe.py` | R0's `baseline_gui/run_probe.py`, copied; only the project, output and scratch locations became arguments, and **`--out-root` is now required** (the R0 default would have overwritten the reference) |
-| `cartalith-native/tools/frame_gate_selftest.py` | the mutants of the comparator (below), run on temp copies of R0 runs |
+| `cartalith-native/tools/run_probe.py` | R0's `baseline_gui/run_probe.py`, copied. **More than "only paths" changed:** `--proj`, `--out-root`, `--scratch` (env `CARTALITH_GUI_PROJ`, `_OUT`, `_SCRATCH`) are new, `--proj` and `--out-root` are **required** (R0's folders as defaults would have let a run overwrite the reference or gate R0 against R0), and the lock owner string is `frame-gate-run-probe-...` instead of `r0-laneP-...` |
+| `cartalith-native/tools/frame_gate_selftest.py` | 27 mutants and controls of the comparator, on temp copies of R0 runs |
 | `masks/` (24 files) | one 1-bit PNG per probe, form and frame size, plus `INDEX.json` |
-| `masks_tool.py`, `gates.py` | building the masks from every run; the leave-one-out measure; the gate runs |
-| `gates_output.txt`, `selftest_output.txt`, `holdout_output.txt` | the recorded outputs |
-| `runs/logs/` | logs and result JSON of this lane's 35 new runs. Their frames (168 MB) are **untracked** in the main checkout at `.../lane-d/runs/frames/`, as R0's are |
+| `masks_tool.py`, `gates.py` | building the masks from all runs; the leave-one-out measure; the in-sample gate runs |
+| `*_output.txt` | the recorded outputs |
+| `runs/logs`, `fresh/logs` | logs and result JSON of this lane's 62 new runs (35 in `runs`, 27 in `fresh`). Their frames (about 270 MB) stay **untracked** in the main checkout under `.../lane-d/runs/frames` and `.../lane-d/fresh/frames`, as R0's do. The coordinator should know the logs were removed from the main checkout's untracked copy so the merge cannot collide (they arrive with this branch) |
 
-Dependencies: Pillow and numpy, already installed (nothing was installed). The R0 runner is stdlib-only, but decoding 1080 x 2340 PNGs
-in pure Python for a masked compare is too slow.
+Dependencies: Pillow and numpy, already installed (nothing was installed). R0's runner is stdlib-only, but decoding 1080 x 2340 PNGs in
+pure Python for a masked compare is too slow. **Masks are PNG, not run-length text:** 1-bit PNG is about 70 KB for all 24, opens in any
+viewer (a mask you can look at is one you can distrust), loads with the decoder the comparator needs anyway, and needs no parser of our own.
 
-**Masks are PNG, not run-length text:** 1-bit PNG is 72 KB for all 24 files, opens in any viewer (a mask you can look at is one you
-can distrust), loads with the decoder the comparator already needs, and needs no parser of our own. Run-length text would diff
-better in git, but the masks are regenerated wholesale, never edited.
+**Plan commands that do not run as written:** (a) GT-func's `python -I tools/run_probe.py func_shape desktop`: `PROBES` has no `func_shape`
+entry (the probe is `_func_shape_probe.tscn`, needs `--out <file> --world <fixture>`); whoever wires GT-func adds it, and it needs a project
+copy of a tree that contains lane C's probe, which R0's copy does not. (b) every `run_probe.py` call needs `--out-root` and `--proj`.
 
-## The four modes (where the code is: `frame_mode`, `classify`, `normalise`)
+## The four modes (code: `frame_mode`, `classify`, `normalise`)
 
-1. **byte**: `viewerframe` (5 frames), `declutter` `*_export_*` (2 per form). Any non-image file (`census.tsv`) and any `.png` that does
-   not decode (exportdialog's 5-byte `dlg_<form>.png` placeholder) is also compared by bytes.
+1. **byte**: `viewerframe` (5 frames), `declutter` `*_export_*` (2 per form). A `.png` that does not decode (exportdialog's 5-byte
+   `dlg_<form>.png` placeholder) is compared by bytes too; a `.tsv`/`.txt` table (`civilcensus`'s census.tsv) line by line after the log normalisers.
 2. **masked**: every other frame, RGBA, zero tolerance outside the mask for that probe, form **and size** (a probe saves crops of other
-   sizes: exportdialog 512x320, lmglyph 768x96 and 900x400). A frame with no mask for its size fails (`NO MASK`).
+   sizes: exportdialog 512x320, lmglyph 768x96 and 900x400, so "one per probe and form" is one file per size). A frame whose size has no mask fails.
 3. **excluded**: names containing `x4`, every `townpins` phone frame, every `newproj` frame. Counted, not compared.
-4. **check lines**, for every cell including red ones and excluded ones: the set of FAIL-class lines equals the reference's (a new one
-   and a vanished one both fail); every reference OK-class line appears at least as often in the run. Normalised: `NN ms`, `N.N s`,
-   scratch, frames and user-data paths, the ephemeral loopback port and `godot.log (N bytes)` of `llmpanel`, `"ms": N` of the export
-   reply, the clock-dependent `time_left got= want=` of `ctxphone`, whitespace, and the digits of summary lines
-   (`RESULT FAIL checks=575 fails=6`). **Measured product numbers are kept** (`got=3 want=4`, `bytes: 3627478`, `2154 x 1642`): they
-   are the identity. Each normaliser is there because two real runs differed by exactly it. `newworld_sync` is skipped by name
-   (`GATES_NOTHING`): it hangs at its second case.
+4. **check lines**, for every cell including red and excluded ones: the set of FAIL-class lines equals the reference's (a new one and a vanished
+   one both fail); every reference OK-class line appears at least as often in the run. Normalised, each because two real runs differed by
+   exactly it: `NN ms` and `N.N s` numbers, scratch, frames and user-data paths, `llmpanel`'s ephemeral loopback port and `godot.log (N bytes)`,
+   the export reply's `"ms": N`, `ctxphone`'s clock-dependent `time_left got= want=`, whitespace, and the digits of summary lines
+   (`RESULT FAIL checks=575 fails=6`). **Measured product numbers are kept** (`got=3 want=4`, `bytes: 3627478`, `2154 x 1642`): they are
+   the identity. `newworld_sync` is skipped by name (`GATES_NOTHING`) before anything is read, so the unfiltered command does not need its run.
 
-Refuses (non-zero): no cells, a cell with no log, a reference log with no check line, nothing compared at all, a missing frame, a size
-mismatch, a frame with no mask, an empty file, an undecodable run frame, reference and run being the same folder.
-Not failed: a frame the run has and the reference lacks (listed as `extra frame`).
+Refuses (non-zero): no cells, a cell with no log, a reference log with no check line, nothing compared, a missing frame, a size mismatch, a
+frame whose size has no mask, an empty file, an undecodable run frame, reference and run being the same folder. A frame the run has and the
+reference lacks is listed, not failed. A probe in the reference that was not run is a failure, never a silent skip.
 
 ## Commands
 
-    # a run (windowed; takes C:/cw/.win_lock; scratch APPDATA); --out-root is required
-    python -I tools/run_probe.py declutter desktop --out-root <RUN> --proj <project copy> --scratch C:/cw/<scratch>
-    # the gate (cells = every cell of the reference; use --probe/--form to narrow)
-    python -I tools/frame_gate.py --ref <R0 baseline_gui> --run <RUN> --masks <lane-d/masks>
-    # R0's own pairs
+    python -I tools/run_probe.py declutter desktop --out-root <RUN> --proj <project copy> --scratch C:/cw/<scratch>   # windowed, takes C:/cw/.win_lock
+    python -I tools/frame_gate.py --ref <R0 baseline_gui> --run <RUN> --masks <lane-d/masks>                      # the plan's command, unfiltered
     python -I tools/frame_gate.py --ref <R0 baseline_gui> --run <R0 baseline_gui> --masks <lane-d/masks> --self-pairs
-    # masks, selftest
-    python -I masks_tool.py build   --r0 <R0>/frames --runs <lane-d/runs/frames> --out masks
-    python -I masks_tool.py holdout --r0 <R0>/frames --runs <lane-d/runs/frames>
+    python -I masks_tool.py build   --r0 <R0>/frames --runs <lane-d/runs/frames> --runs <lane-d/fresh/frames> --out masks
+    python -I masks_tool.py holdout --r0 <R0>/frames --runs <lane-d/runs/frames> --runs <lane-d/fresh/frames>
     python -I tools/frame_gate_selftest.py --ref <R0 baseline_gui> --masks <lane-d/masks>
 
-The default reference cell is R0's untagged run, or `_a` where that is all there is (`viewerframe`). The runs of this lane were made
-with R0's own project copy `C:/cw/r0gui/godot-project` and DLL (frozen `926d06b9`), one process at a time under the window lock.
+The default reference cell is R0's untagged run, or `_a` where that is all there is (`viewerframe`). All runs of this lane used R0's own project
+copy `C:/cw/r0gui/godot-project` and DLL (frozen `926d06b9`), one process at a time under the window lock (owner file, released only if ours).
 
-## G0-f1 gate results (all HIT)
+## G0-f1 gates (all HIT)
 
 | gate | result |
 |---|---|
-| on R0's two runs, `--self-pairs` | PASS: 9 cells with two R0 runs, 49 frames, 1 017 reference check lines (`gates_output.txt`) |
-| R0 first run against each of this lane's 35 later runs (b, c, d) | PASS in all (`gates_output.txt`, 35 comparisons with frames plus the self-pairs; in-sample, see the leave-one-out table) |
-| a one-pixel change outside the mask fails | HIT: `declutter` fit frame and `exportdialog`; "1 px differ OUTSIDE the mask" |
+| on R0's two runs (`--self-pairs`) | PASS: 9 cells, 49 frames, 1 017 reference check lines (`gates_output.txt`) |
+| R0's first run against each of this lane's 35 later runs | PASS in all 35 (in-sample) |
+| the plan's unfiltered command on the fresh complete run, final masks | 28 of 29 cells PASS; the one FAIL is a real check-line flip in `townpins` phone (`fresh_gate_output.txt`) |
+| a one-pixel change outside the mask fails | HIT (`declutter`, `exportdialog`): "1 px differ OUTSIDE the mask" |
 | the same change inside the mask passes (control) | HIT |
-| a dropped OK line fails | HIT: `declutter`, and `townpins` phone whose frames are excluded |
-| an added FAIL line fails | HIT: `declutter` (new) and `fgui2_walk` (a second one on a red probe) |
-| a reference FAIL line vanishing fails | HIT: `exportdialog` |
+| a dropped OK line fails | HIT (`declutter`; `townpins` phone, whose frames are excluded) |
+| an added FAIL line fails | HIT (`declutter`; a second one on the red `fgui2_walk`) |
+| a reference FAIL line vanishing fails | HIT (`exportdialog`) |
 
-### Mutants (`selftest_output.txt`, 27 checks, 0 bad). Each runs on a temp copy of an R0 run; nothing in R0 is touched (the restore is deleting the copy)
+### Mutants (`selftest_output.txt`: 27 checks, 0 bad; each runs on a temp copy of an R0 run, the restore is deleting the copy)
 
 | mutant | outcome |
 |---|---|
@@ -78,88 +94,70 @@ with R0's own project copy `C:/cw/r0gui/godot-project` and DLL (frozen `926d06b9
 | 1 px inside the mask (control) | PASS |
 | frame 1 px narrower / missing / zero bytes / truncated PNG | SIZE MISMATCH / MISSING FRAME / empty file / does not decode |
 | no `--masks`, or an empty mask folder | NO MASK |
-| `x4` frame altered; every `townpins` phone frame altered (excluded) | PASS |
+| an `x4` frame altered; every `townpins` phone frame altered (excluded) | PASS |
 | an OK line dropped (`declutter`; `townpins` phone) | OK LINE MISSING |
 | a number inside an OK line changed (`155 pins` to `156 pins`) | OK LINE MISSING |
 | only a wall-clock number changed (control) | PASS |
 | a FAIL line added (`declutter`; `fgui2_walk`) | NEW FAIL LINE |
 | a reference FAIL line removed (`exportdialog`) | FAIL LINE GONE |
-| an empty run root; reference == run | refused (rc 2) |
+| an empty run root; reference == run | refused |
 
-Controls: R0's two runs of five probes pass unmodified.
+## G0-f2: runs and masks
 
-## G0-f2: masks
+R0 had two runs for only 9 cells. Second runs (tag `b`) of the other cells were made on R0's tree, then third runs (`c`) of every cell, fourth
+(`d`) of four, and finally one fresh complete run (no tag; every cell but `newworld_sync`): 62 runs, all windowed, all with the same failing
+lines as R0's except where noted. Frames of this lane: untracked; masks and logs: committed.
 
-R0 had two runs for only 9 cells. A second run of each remaining cell was made on R0's tree (tag `b`). **A mask built from two runs did
-not hold** (see below), so every cell was then run a third time (`c`), and the four with two R0 runs a fourth (`d`): 35 new runs, all
-windowed, all under the lock (released only by its owner file). The probes' verdicts and failing lines were the same as R0's in every run.
-
-### What went wrong first
-
-The first masks were the union of the pixels that differ between two runs, as the plan says. Tested on a third run of the same cell, they
-left 3 140 px of `exportdialog` and 122 042 px of `factionhub` tablet outside: a status line prints other digits, a clock digit changes
-with the hour, a text line was wider than the span two runs happened to cover. The mask is therefore built from **every run**, and each
-cluster of differing pixels that is at most 24 rows high and at least 12 px wide (a line of text) is masked across the frame's whole
-width. Taller clusters (map tiles that landed at capture time) are masked by their own pixels only, because their bounding boxes
-swallowed 59 to 89 % of the frame; a 5 px caret column gets its own box, because full-width rows for it took `llmpanel` from 0.3 % to 13 %.
-This is a judgement, labelled as one in `_bands`; the thresholds are arguments of `mkmask`.
-
-### Mask sizes (`masks/INDEX.json`)
-
-`diff px` is the raw union over all pairs of runs; `masked px` is what the mask covers. **Weakness flag: over 5 % of the frame.**
+### Mask sizes (`masks/INDEX.json`); `diff px` is the raw union over all pairs of runs; **bold = over 5 % of the frame (weakness)**
 
 | probe form size | runs | diff px | masked px | masked % |
 |---|---|---|---|---|
-| ctxphone phone 1080x2340 | 3 | 228 461 | 382 235 | **15.12 %** |
-| declutter desktop 1600x900 | 4 | 228 | 20 800 | 1.44 % |
-| declutter tablet 1700x1000 | 3 | 280 | 23 800 | 1.40 % |
-| declutter phone 1080x2340 | 4 | 273 670 | 398 644 | **15.77 %** |
-| exportdialog desktop 1600x900 | 4 | 1 461 | 60 880 | 4.23 % |
-| exportdialog tablet 1280x800 | 3 | 281 | 17 920 | 1.75 % |
-| exportdialog phone 393x852 | 3 | 52 | 602 | 0.18 % |
-| exportdialog desktop, tablet, phone 512x320 (the `jpegcrop`) | 3 or 4 | 0 | 0 | 0 % |
-| factionhub desktop 1600x900 | 3 | 87 210 | 200 551 | **13.93 %** |
-| factionhub tablet 1280x800 | 4 | 35 338 | 88 931 | **8.69 %** |
-| factionhub phone 1080x2340 | 3 | 561 | 27 000 | 1.07 % |
-| fgui2_walk desktop 1600x900 | 3 | 304 | 27 200 | 1.89 % |
-| fgui2_walk tablet 1280x800; phone 1024x767 | 3 | 0 | 0 | 0 % |
-| llmpanel desktop 1600x900 | 3 | 4 201 | 89 774 | **6.23 %** |
-| llmpanel tablet 1280x800 | 3 | 4 637 | 75 520 | **7.38 %** |
-| llmpanel phone 393x852 | 3 | 962 | 17 685 | **5.28 %** |
-| lmglyph desktop 1600x900 | 3 | 234 297 | 958 822 | **66.59 %** |
-| lmglyph desktop 768x96 | 3 | 20 524 | 43 489 | **58.99 %** |
-| lmglyph desktop 900x400 | 3 | 0 | 0 | 0 % |
-| townpins desktop 1600x900 | 3 | 192 | 20 800 | 1.44 % |
+| ctxphone phone 1080x2340 | 4 | 234 591 | 387 447 | **15.33 %** |
+| declutter desktop 1600x900 | 5 | 238 | 20 800 | 1.44 % |
+| declutter tablet 1700x1000 | 4 | 26 931 | 101 716 | **5.98 %** |
+| declutter phone 1080x2340 | 5 | 287 973 | 414 924 | **16.42 %** |
+| exportdialog desktop 1600x900 | 5 | 1 611 | 77 864 | **5.41 %** |
+| exportdialog tablet 1280x800 | 4 | 297 | 17 920 | 1.75 % |
+| exportdialog phone 393x852 | 4 | 52 | 602 | 0.18 % |
+| exportdialog 512x320 crop (desktop, tablet, phone) | 4 or 5 | 0 | 0 | 0 % |
+| factionhub desktop 1600x900 | 4 | 87 272 | 200 551 | **13.93 %** |
+| factionhub tablet 1280x800 | 5 | 35 746 | 88 931 | **8.69 %** |
+| factionhub phone 1080x2340 | 4 | 783 | 27 000 | 1.07 % |
+| fgui2_walk desktop 1600x900 | 4 | 395 | 27 200 | 1.89 % |
+| fgui2_walk tablet 1280x800; phone 1024x767 | 4 | 0 | 0 | 0 % |
+| llmpanel desktop 1600x900 | 4 | 4 466 | 129 774 | **9.01 %** |
+| llmpanel tablet 1280x800 | 4 | 5 004 | 94 720 | **9.25 %** |
+| llmpanel phone 393x852 | 4 | 1 321 | 30 261 | **9.04 %** |
+| lmglyph desktop 1600x900 | 4 | 571 376 | 1 047 201 | **72.72 %** |
+| lmglyph desktop 768x96 | 4 | 61 116 | 70 832 | **96.07 %** |
+| lmglyph desktop 900x400 | 4 | 0 | 0 | 0 % |
+| townpins desktop 1600x900 | 4 | 237 | 20 800 | 1.44 % |
 
-Not masked because not needed: `viewerframe` and `declutter` export frames (byte), `townpins` phone and `newproj` (excluded), the cells
-with no frames (`civilcensus`, `pc1roster`, `savereopen`, `vault`, `newworld_sync`). The brief's "per probe and form" holds; a second
-size within a cell is a second file (`..__<W>x<H>.png`).
+No mask needed: `viewerframe` and `declutter` export frames (byte), `townpins` phone and `newproj` (excluded), cells with no frames
+(`civilcensus`, `pc1roster`, `savereopen`, `vault`, `newworld_sync`).
 
-### How well a mask covers a run it was not built from (`holdout_output.txt`)
-
-Leave-one-out: the mask is built from all runs but one; the number is the pixels of the left-out run that differ from each other run
-outside it. Zero in every fold means the mask would have passed an unseen run.
+### Out-of-sample: the fresh complete run against the masks built before it (`fresh_gate_output_outofsample.txt`)
 
 | result | cells |
 |---|---|
-| **0 outside in every fold (9 cells)** | declutter desktop and tablet, exportdialog tablet, factionhub tablet and phone, fgui2_walk desktop, tablet and phone, townpins desktop |
-| **leaks (9 cells), so a later run can fail on a green tree** | `ctxphone` phone (up to 65 778 px) and `declutter` phone (up to 265 839 px): blocks of map that differ run to run, which no two or three runs enumerate. `factionhub` desktop (up to 216 850): the bottom timeline bar sits at a different row in some runs. `lmglyph` (up to 91 922): about 16 % of the frame differs between any two runs, so the mask is nearly the frame. `llmpanel` desktop, tablet, phone (96 to 3 216 px): single rows and a caret. `exportdialog` desktop (900 px, 5 px wide column at x 269..273, a blinking caret) and phone (104) |
+| PASS (11 of the 18 cells with masked frames) | declutter desktop; exportdialog desktop, tablet, phone; factionhub desktop, tablet, phone; fgui2_walk desktop, tablet, phone; townpins desktop |
+| **FAIL (7)** | `ctxphone` phone (3 082 px outside, a block at y 937..1367); `declutter` phone (13 998) and tablet (26 639, `circles_fit`, a block of map): map that differs run to run; `llmpanel` desktop (70 px per frame, x 115..273), tablet (116) and phone (157): small bits of text or a caret; `lmglyph` (59 616 and 22 407 px): about 16 % of the frame differs between any two runs |
+| two defects of the gate itself, fixed | `civilcensus` desktop (`census.tsv` quotes the scratch path), `savereopen` (its check line was not recognised) |
+| a real flip, not fixable by a mask | `townpins` phone: `FAIL P1 phone/pins/x4 the drawn pin is the faction colour (1 of 2)` where both R0 runs and run `b` printed `PASS ... (2 of 2)`. The probe's own check line is flaky on that form |
 
-**Flags for the coordinator.** (1) Every mask over 5 % is a weak gate: its frames are mostly not gated, and the largest, `lmglyph`
-(known red) and the two phone map cells, are effectively not gated for pixels. (2) The leaking cells will produce a false FAIL
-sometimes. The comparator names the frame, the count and the bounding box of every outside pixel (`--diff-out` writes them), so a
-failure is quickly told apart from a real change. (3) The cause of the map-block differences in `declutter` phone `fit`, the
-`ctxphone` frames and `townpins` is unconfirmed (progressive tile fill is a reading, not a test); until it is found and the probes wait
-for it, those cells are best treated as `declutter` treats `x4`. That is a change to `frame_mode`, one line, not made here.
-(4) Where a fourth run existed, it was tested against a mask of the other three before being added (fold `_d`): `declutter` desktop 0
-px, `factionhub` tablet 0 px, `exportdialog` desktop 900 px (the caret), `declutter` phone 21 432 px.
+### Leave-one-out on the final masks (`holdout_output.txt`)
+
+For each run, the mask is rebuilt from the others and the number is the pixels of that run that differ from each other run outside it
+(zero in every fold means it would have passed an unseen run).
+
+- **0 in every fold (10 cells):** declutter desktop, exportdialog desktop and tablet, factionhub tablet and phone, fgui2_walk desktop, tablet and phone, townpins desktop.
+- **leaks (8 cells), so a green tree can fail:** `ctxphone` phone (up to 100 587 px) and `declutter` phone (354 452) and tablet (79 917 in the fresh fold): blocks of map; `factionhub` desktop (up to 325 275): the bottom timeline bar sits at another row in some runs; `lmglyph` (up to 246 069); `llmpanel` desktop, tablet, phone (348 to 4 824 px); `exportdialog` phone (156).
+- The cause of the map-block differences is unconfirmed (progressive tile fill is a reading, not a test). Until it is found and those probes wait
+  for it, `ctxphone`, `declutter` phone and tablet, `lmglyph` and `llmpanel` are weak gates. Treating some of them like `x4` is a one-line change in
+  `frame_mode`, but the excluded list is the approved plan's, so it was not made here.
 
 ## Other findings
 
-- R0's `exportdialog` second run and mine write the same `dlg_<form>.png` 5-byte placeholder; it is compared by bytes.
 - `factionhub` frames are named `factionhub_desktop_*.png` on every form (the probe's naming); the folder carries the form.
-- Wall-clock readings in the logs of `ctxphone` (`time_left`) and `exportdialog` (`"ms"`) were the only check-line differences beyond
-  paths, ports and `ms`/`s` numbers; found by diffing the check lines of every pair of runs, not by guessing.
-- After a step that adds a check to a probe, its `RESULT` summary digits are normalised, but the new OK line is "extra" (not a
-  failure); a step that REMOVES or rewords a check line must re-baseline deliberately.
-- Leftover: `C:/cw/g0d_batch2.sh`, `g0d_batch3.sh`, `g0d_scratch`, `g0d_masks_raw` (scratch, outside the repo; removed with the worktree).
+- After a step that adds a check to a probe, its new OK line is "extra" (not a failure); a step that removes or rewords a check line must re-baseline deliberately.
+- R0's `README` states `exportdialog`'s 5 red lines and the runner counts 6 `fails` (the 6th is the `RESULT: FAIL` line); both are the same set.

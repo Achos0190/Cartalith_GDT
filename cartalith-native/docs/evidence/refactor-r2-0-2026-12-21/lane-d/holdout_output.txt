@@ -1,19 +1,19 @@
 cell                     runs  leave-one-out: px outside the mask of the other runs (per left-out run)
-ctxphone phone              3  phone:58196  phone_b:11074  phone_c:65778
-declutter desktop           4  desktop:0  desktop_b:0  desktop_c:0  desktop_d:0
-declutter tablet            3  tablet:0  tablet_b:0  tablet_c:0
-declutter phone             4  phone:0  phone_b:265839  phone_c:75351  phone_d:21432
-exportdialog desktop        4  desktop:0  desktop_r:0  desktop_c:0  desktop_d:900
-exportdialog tablet         3  tablet:0  tablet_b:0  tablet_c:0
-exportdialog phone          3  phone:0  phone_b:104  phone_c:0
-factionhub desktop          3  desktop:198  desktop_b:38992  desktop_c:216850
-factionhub tablet           4  tablet:0  tablet_r:0  tablet_c:0  tablet_d:0
-factionhub phone            3  phone:0  phone_b:0  phone_c:0
-fgui2_walk desktop          3  desktop:0  desktop_b:0  desktop_c:0
-fgui2_walk tablet           3  tablet:0  tablet_b:0  tablet_c:0
-fgui2_walk phone            3  phone:0  phone_b:0  phone_c:0
-llmpanel desktop            3  desktop:0  desktop_b:2232  desktop_c:96
-llmpanel tablet             3  tablet:0  tablet_b:3216  tablet_c:0
-llmpanel phone              3  phone:102  phone_b:0  phone_c:0
-lmglyph desktop             3  desktop:26240  desktop_b:590  desktop_c:91922
-townpins desktop            3  desktop:0  desktop_b:0  desktop_c:0
+ctxphone phone              4  basel/phone:56379  runs/phone_b:2424  runs/phone_c:100587  fresh/phone:9246
+declutter desktop           5  basel/desktop:0  basel/desktop_b:0  runs/desktop_c:0  runs/desktop_d:0  fresh/desktop:0
+declutter tablet            4  basel/tablet:0  runs/tablet_b:0  runs/tablet_c:0  fresh/tablet:79917
+declutter phone             5  basel/phone:0  basel/phone_b:354452  runs/phone_c:99832  runs/phone_d:28576  fresh/phone:55992
+exportdialog desktop        5  basel/desktop:0  basel/desktop_r:0  runs/desktop_c:0  runs/desktop_d:0  fresh/desktop:0
+exportdialog tablet         4  basel/tablet:0  runs/tablet_b:0  runs/tablet_c:0  fresh/tablet:0
+exportdialog phone          4  basel/phone:0  runs/phone_b:156  runs/phone_c:0  fresh/phone:0
+factionhub desktop          4  basel/desktop:0  runs/desktop_b:58488  runs/desktop_c:325275  fresh/desktop:0
+factionhub tablet           5  basel/tablet:0  basel/tablet_r:0  runs/tablet_c:0  runs/tablet_d:0  fresh/tablet:0
+factionhub phone            4  basel/phone:0  runs/phone_b:0  runs/phone_c:0  fresh/phone:0
+fgui2_walk desktop          4  basel/desktop:0  basel/desktop_b:0  runs/desktop_c:0  fresh/desktop:0
+fgui2_walk tablet           4  basel/tablet:0  runs/tablet_b:0  runs/tablet_c:0  fresh/tablet:0
+fgui2_walk phone            4  basel/phone:0  runs/phone_b:0  runs/phone_c:0  fresh/phone:0
+llmpanel desktop            4  basel/desktop:0  runs/desktop_b:3348  runs/desktop_c:0  fresh/desktop:2520
+llmpanel tablet             4  basel/tablet:0  runs/tablet_b:4824  runs/tablet_c:0  fresh/tablet:348
+llmpanel phone              4  basel/phone:0  runs/phone_b:0  runs/phone_c:0  fresh/phone:825
+lmglyph desktop             4  basel/desktop:18  runs/desktop_b:84  runs/desktop_c:12687  fresh/desktop:246069
+townpins desktop            4  basel/desktop:0  runs/desktop_b:0  runs/desktop_c:0  fresh/desktop:0

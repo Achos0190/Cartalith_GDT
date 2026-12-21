@@ -1,0 +1,37 @@
+{
+ "probe": "fgui2_walk",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 102.6,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "res://_fgui2_walk_probe.tscn",
+  "--",
+  "--vp",
+  "1600x900",
+  "--out",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r2-0-2026-12-21\\lane-d\\fresh\\frames\\fgui2_walk\\desktop"
+ ],
+ "frames": 1,
+ "sha256": {
+  "win_Stylus tester.png": "6806a83f1720738e5b8fc3b01cad63a9140c5829c4d3cc43f3f87aaffaff9d56"
+ },
+ "fail_lines": [
+  "WALK FAIL  every walked window keeps its controls inside it and clear of each other  -- 5 issues in 66 windows",
+  "WALK ---- 1 checks, 1 FAILED ----"
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "WALK FAIL  every walked window keeps its controls inside it and clear of each other  -- 5 issues in 66 windows",
+  "WALK ---- 1 checks, 1 FAILED ----",
+  "WARNING: 1 RID of type \"CanvasItem\" was leaked.",
+  "   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)",
+  "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+  "   at: cleanup (core/object/object.cpp:2609)"
+ ]
+}
