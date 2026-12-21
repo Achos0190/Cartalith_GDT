@@ -1,7 +1,13 @@
 # R2-0 lane A: G0-a, G0-b, G0-c (gate harnesses), 2026-12-21
 
-`REFACTOR_PLAN.md` §3.1, owner approval Ruling LC item 12. Worktree `C:/cw/g0a`, branch `r2-0-lane-a` from
-`claude/codebase-refactor` at `a3405de2`, own target dir `C:/cw/g0a-target`, `-j 4`. Not pushed.
+`REFACTOR_PLAN.md` §3.1, owner approval Ruling LC item 12.
+
+- Round one: worktree `C:/cw/g0a`, branch `r2-0-lane-a` from `claude/codebase-refactor` at `a3405de2`, own target dir
+  `C:/cw/g0a-target`, `-j 4`.
+- The fix round (section "Fix round" below, **which supersedes the GT-world numbers and trace files of round one**):
+  worktree `C:/cw/g0a2`, branch `r2-0-lane-a-fix`, target dir `C:/cw/g0a2-target`.
+
+Not pushed.
 
 | Commit | Step |
 |---|---|
@@ -10,11 +16,16 @@
 | `9cde4a9f` | G0-c: the `stage-trace` feature (`cartalith-terrain`, `cartalith-engine`) and the T8 reference traces |
 | `ad4d467e` | this README and the final gate run on `9cde4a9f` |
 | `ff137ad9` | GT-lint and Ruling BK fixes: `switch_dump.rs` (clippy `manual_pattern_char_comparison`, same characters), doc comments in `world_digest.rs`, one doc sentence in `stage_trace.rs`. No gate value moves |
+| `04d589fb` | fix round: the verifier's `edb3c7e4` with `claude/codebase-refactor`'s `a5a8d69b` (lane B's layering fix) merged in |
+| `fc30f8df` | fix round: GT-world carry-overs seeded, layering pins, geology fields in the trace, README corrections |
+| (next) | fix round: the geology trace mutant, both `world_digest` tests re-run on the restored tree, README top updated |
 
 No product behaviour changed: every edit outside the new test files is `#[cfg(test)]`, a Cargo feature that is off by
 default, or a macro that expands to nothing with that feature off.
 
-## Gates on the final tree (feature off, run after every mutant)
+## Gates on round one's final tree (feature off, run after every mutant)
+
+The GT-world value and the trace files in this section are round one's. The fix round's are in its section below.
 
 GT-coast and GT-bench ran on `9cde4a9f`. GT-par, GT-switch and GT-world ran on both `9cde4a9f` and `ff137ad9`, with
 equal results. `ff137ad9` changes only the test file `switch_dump.rs`, comments in the `#[cfg(test)]` module
@@ -32,7 +43,7 @@ All commands from `cartalith-native/` with `CARGO_TARGET_DIR=C:/cw/g0a-target`.
 | GT-bench (timing, reported not gated) | same run | terrain total median 4414.1 [4408.8..4440.9] ms, TOTAL median 6665.9 [6642.4..6717.6] ms, n=5 (`final_gt_bench.txt`) | pooled 4423.2 [4408.8..4447.3], 6700.2 [6672.5..6754.9] | within R0's range |
 | GT-switch | `cargo test -p cartalith-godot --test switch_dump -- --ignored --nocapture --test-threads 1`; `gt_switch_hashes.sh` | A `99490df0…`, E `5ec467e2…`, N `6e52791f…`, K `99df3498…` (`final_gt_switch.sha256`) | `baseline/6_dump_sha256.txt` | **HIT** |
 | GT-lint (plan §2; not in this lane's brief) | `cargo clippy -p cartalith-godot -p cartalith-terrain -p cartalith-engine --all-targets -- --cap-lints warn`, grepped for the new files and the shims' lines; `cargo clippy -p cartalith-engine --lib` with and without `stage-trace` | after `ff137ad9`: no diagnostic in `world_digest.rs`, `switch_dump.rs`, `stage_trace.rs` or the two shims; `cartalith-engine` 16 warnings with the feature on and 16 off. The full workspace count against `7_clippy_capped.json` was **not run** | 991 unique | HIT for the files this lane added; workspace total NOT RUN |
-| GT-world (new; this is the canonical command: without `--exact` the filter also runs the flip test) | `cargo test --release -p cartalith-godot --lib world_digest::world_digest -- --exact --ignored --nocapture --test-threads 1` | 420 lines, sha256 `db6c5cb1…`, equal to the two G0-b runs (`final_gt_world.sha256`, `gt_world_runs.sha256`) | none yet (G0-k records it) | stable |
+| GT-world (new; this is the canonical command: without `--exact` the filter also runs the flip test) | `cargo test --release -p cartalith-godot --lib world_digest::world_digest -- --exact --ignored --nocapture --test-threads 1` | round one: 420 lines, sha256 `db6c5cb1…` (`final_gt_world.sha256`, `gt_world_runs.sha256`). **Superseded** by the fix round: 420 lines, `a24bdcc1…` (`gt_world_fix_runs.sha256`) | none yet (G0-k records it) | stable |
 
 ## G0-a: switch dump
 
@@ -187,7 +198,8 @@ B's layering fix) merged in.
   every line is equal once the new fields are removed. The one exception is the bench `CONFIG` line, which now names
   the world, from lane B's G0-i.
 - *No movement after S14 on these worlds.* On all 90 coast worlds and the bench world, the column's fields are equal
-  at S14, S19, S20 and S25: `geology_processes` is off in these parameter sets, so no pass writes the column. The new
+  at S14, S19, S20 and S25. `geology_processes` is off in `params::defaults()` (`params.rs`, `p.geology_processes =
+  false`), and `coast_detail`'s arms start from that table, so no pass writes the column. The new
   fields will show T8 a column moved by a misplaced rock pass on a world that turns the processes on.
 - *Gates.*
   - Feature on: GT-bench digest `terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235`, and 90 of 90 GT-coast digests equal
@@ -195,7 +207,23 @@ B's layering fix) merged in.
   - Feature off: the same GT-bench digest (`fix_gt_bench_off.txt`), the 30 `b1;c9` GT-coast digests equal to R0
     (`fix_gt_coast_b1c9_off.txt`), and no trace line printed.
 
+- *The new fields can move.* Because the column never moved on these worlds, the fields got a mutant of their own:
+  `stage_trace_geology_mutant.py` flips one bit of `regolith[0]` just before the S20 line and runs the traced GT-bench.
+  Exactly `S20 regolith` and `S25 regolith` moved, and S19 did not (`stage_trace_geology_mutant.txt`). Source
+  restored, hash checked, `git status` clean.
+- *T8 caveat.* No world in the T8 reference turns `geology_processes` on, so T8 cannot see a misplaced rock pass in
+  these files. A processes-on reference world would close that gap.
+
 **Ruling BK.** `dig_num!`, `Dig::dig` and `trace_ints!` gained doc comments.
+
+**Re-run on the restored tree, after all mutants.** `--lib world_digest -- --ignored` ran both tests:
+- `world_digest`: 420 lines, `a24bdcc1…`;
+- `world_digest_flip_isolation`: 55 of 58 flipped, each changing exactly its own line;
+- 2 passed.
+
+**Not re-run on the merged tree:** GT-switch (the merge touched neither `switch_dump.rs` nor `params.rs`; the
+verifier's run on the merged tree matched R0) and GT-lint's clippy grep (`world_digest.rs` gained only a function and
+comments).
 
 **GT-par on the merged tree:** `passed 7625 failed 0 ignored 238 binaries 84`, doctests 1/0/2. The name list
 (`fix_test_names_by_binary.tsv`) is 7 840 to 7 863 against R0: 0 removed, 23 added. The additions are lanes A-D's
