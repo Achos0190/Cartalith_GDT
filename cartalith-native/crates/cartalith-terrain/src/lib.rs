@@ -29,6 +29,29 @@ pub mod region_paint;
 pub mod sculpt;
 pub mod tile_render;
 pub mod vector;
+// Refactor gate GT-trace (REFACTOR_PLAN.md G0-c): the stage-trace printer, compiled only under the `stage-trace`
+// feature; `stage_trace!` below expands to nothing without it.
+#[cfg(feature = "stage-trace")]
+pub mod stage_trace;
+
+/// Prints one stage-trace line (`stage_trace::emit`): the function, the stage, and `name => value` pairs, each value
+/// read through `stage_trace::TraceValue`. Compiled in only with the `stage-trace` feature (`REFACTOR_PLAN.md` G0-c);
+/// must never write to its arguments.
+#[cfg(feature = "stage-trace")]
+#[macro_export]
+macro_rules! stage_trace {
+    ($func:expr, $stage:expr $(, $name:expr => $val:expr)* $(,)?) => {
+        $crate::stage_trace::emit($func, $stage, &[$(($name, $crate::stage_trace::TraceValue::trace_value(&$val))),*])
+    };
+}
+
+/// The `stage-trace` feature is off: the macro expands to nothing, so its arguments are never compiled or evaluated
+/// (the zero-cost half of `REFACTOR_PLAN.md` G0-c).
+#[cfg(not(feature = "stage-trace"))]
+#[macro_export]
+macro_rules! stage_trace {
+    ($($t:tt)*) => {};
+}
 
 // `Math.round`, `Math.sin`, `Math.cos` and `Math.atan2` with JS semantics.
 //
