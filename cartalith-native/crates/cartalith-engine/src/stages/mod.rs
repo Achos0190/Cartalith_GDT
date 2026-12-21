@@ -12,10 +12,14 @@
 //! - Under the `stage-trace` feature each stage prints what it wrote (`cartalith_terrain::stage_trace!`), and the trace
 //!   must equal the record made before the split (`tests/stage_reference.rs`).
 
+pub(crate) mod carve;
 pub(crate) mod relief;
 pub(crate) mod surface;
 
 use crate::{world_sea_level, world_sea_level_without, WorldParams};
+use crate::{Geology, RockContext};
+use cartalith_climate::{ClimateParams, WeatherParams};
+use cartalith_hydrology::ChannelResult;
 
 /// Where every flow accumulation and the channel network route: S3 makes it once so they all route one tree.
 pub(crate) struct Routing {
@@ -68,3 +72,56 @@ pub(crate) type Cb7Record = (cartalith_terrain::geology::beds::BeltBeds, Vec<f32
 
 /// The belt's zones, its fold field and the planet frame they were drawn in ([`crate::Substrate::belt_rock`]).
 pub(crate) type BeltRockRecord = (Vec<u8>, Vec<f32>, cartalith_terrain::planet_window::PlanetFrame);
+
+/// The land as the surface processes rewrite it: what S19 to S24 hand from one to the next. Built only when every field
+/// has a value (after S18), so no stage can read one that is not there yet. Must hold only what a later stage reads and an
+/// earlier one of them writes; anything else is a parameter.
+pub(crate) struct GenState {
+    /// The height field, normalised.
+    pub(crate) field: Vec<f32>,
+    /// How hard each cell is to cut (S7's, updated by dynamic lithology).
+    pub(crate) resistance_field: Vec<f32>,
+    /// The rock column (S14's).
+    pub(crate) geology: Geology,
+    /// S17's temperature, then S19h's, then S20's.
+    pub(crate) temperature: Vec<f32>,
+    /// S17's rain, then S19h's, then S20's.
+    pub(crate) rainfall: Vec<f32>,
+    /// S18's discharge, then S19h's, then S20's. Empty between S18 and S19h on a carving world (S18's doc).
+    pub(crate) flow_discharge: Vec<f32>,
+    /// S19g's rivers; `None` without `carve_rivers`.
+    pub(crate) river: Option<RiverNetwork>,
+}
+
+/// The traced and carved rivers (S19g's product; `WorldState`'s four river fields).
+pub(crate) struct RiverNetwork {
+    /// Receivers, channel cells and drawn intensity.
+    pub(crate) channels: ChannelResult,
+    /// Strahler order per cell.
+    pub(crate) stream_order: Vec<i16>,
+    /// 1 on every cell the carve cut.
+    pub(crate) river_mask: Vec<u8>,
+    /// The height the carve left on those cells, 0 elsewhere.
+    pub(crate) river_floor: Vec<f32>,
+}
+
+/// What is settled before the surface processes start and none of them may change: the read-only half of what S19 and S20
+/// pass their stages.
+pub(crate) struct Settled<'a> {
+    /// S11's.
+    pub(crate) sea_level: f64,
+    /// S10's top of the field.
+    pub(crate) world_top: f32,
+    /// The rock gate built from S14's column.
+    pub(crate) rock: RockContext,
+    /// Whether S15 lowered the world, in which case S19a does not.
+    pub(crate) constructed: bool,
+    /// S3's.
+    pub(crate) routing: &'a Routing,
+    /// This world's temperature model.
+    pub(crate) climate_params: &'a ClimateParams,
+    /// This world's weather model.
+    pub(crate) weather_params: &'a WeatherParams,
+    /// S4e's signed boundary stress, the uplift source of the stream power.
+    pub(crate) stress_field: &'a [f32],
+}
