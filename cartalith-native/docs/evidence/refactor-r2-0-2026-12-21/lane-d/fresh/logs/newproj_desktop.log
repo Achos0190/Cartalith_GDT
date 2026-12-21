@@ -1,0 +1,95 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+[np    0.00s] boot app.tscn
+Cartalith shell build ab26eae336da
+ERROR: Couldn't open directory at path "C:/cw/g0d_scratch/newproj_desktop/appdata/Godot/app_userdata/Cartalith r0gui baseline/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+[np    0.61s] welcome dialog up; new-world dialog size before any click (1000, 780)
+[np    0.94s] real click on welcome `New world` at (645.0, 429.0)
+[np    1.03s]   new-world dialog size -> (1000, 780)
+[np    1.26s] after New world: welcome visible=false  new-world dialog visible=true
+[np    1.26s]   root (1600.0, 900.0)  dialog pos (300, 60) size (1000, 780)  ok rect [P: (855.0, 751.0), S: (119.0, 29.0)]
+[np    1.26s]   contents min (1020.0, 755.0)  min_size (960, 720)  wrap false  max_size (16384, 16384)  children 3
+[np    1.26s]     child Panel @Panel@163 vis=true min=(0.0, 0.0) size=(1000.0, 780.0)
+[np    1.26s]     child Label @Label@164 vis=true min=(1.0, 17.0) size=(1000.0, 741.0)
+[np    1.26s]     child VBoxContainer @VBoxContainer@173 vis=true min=(1020.0, 716.0) size=(1020.0, 741.0)
+[np    1.26s]     child HBoxContainer @HBoxContainer@165 vis=true min=(213.0, 29.0) size=(1000.0, 29.0)
+[np    1.32s] new world dialog visible=true  request={ "seed": 351147, "width_km": 800.0, "grid_w": 2048, "grid_h": 1311, "archetype": "", "villages": false, "metropolis": false, "biome_k": false, "recovery_phase": 0, "sea_level": 0.42, "dynamic_lithology": false, "volcanic_provinces": true, "wind_deflection": true, "ocean_currents": true }
+[np    1.32s] press Create
+[np    1.61s] real click on New World `Generate world` at (1214.5, 825.5)
+[np    1.69s]   new-world dialog size -> (1000, 780)
+[np    1.70s] stage 0 Planet
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[np    1.71s] stage 3 Tectonics
+[np    4.34s] stage 4 Volcanism & impacts
+[np    5.26s] stage 5 Erosion
+[np    5.78s] stage 6 Hydrology
+[np    6.06s] stage 7 Climate
+[WARN cartalith-gen] STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 8 Climate; 16 rayon threads)
+[INFO cartalith-gen] [generate +5.4 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 5.4 s)
+[np    7.13s] stage 9 Resources & soils
+[INFO cartalith-gen] [generate +5.4 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +5.4 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +5.9 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.4 s)
+[INFO cartalith-gen] [generate +6.0 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.2 s)
+[INFO cartalith-gen] [generate +6.1 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.1 s)
+[INFO cartalith-gen] [generate +6.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +6.4 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.2 s)
+[INFO cartalith-gen] [generate +7.4 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 1.0 s)
+[INFO cartalith-gen] [generate +7.4 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +7.5 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +7.5 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +7.9 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.4 s)
+[INFO cartalith-gen] [generate +8.4 s] civ: provinces (previous step 'civ: territory' took 0.5 s)
+[INFO cartalith-gen] [generate +8.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +8.8 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.3 s)
+[INFO cartalith-gen] [generate +8.8 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +8.8 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 8.8 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.4 s)
+[INFO cartalith-gen] [warm +0.9 s] warm: river network (previous step 'warm: valley shading' took 0.5 s)
+[INFO cartalith-gen] [warm +0.9 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.9 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +1.2 s] warm: river detail field (previous step 'warm: river colour field' took 0.3 s)
+[INFO cartalith-gen] [warm +1.5 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.3 s)
+[INFO cartalith-gen] [warm +1.5 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +2.0 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.5 s)
+[INFO cartalith-gen] [warm +2.0 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +2.0 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +2.0 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +2.0 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] warm finished in 2.0 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[np   12.50s] generation_finished ok=true
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 43 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[np   13.76s]   handler 1257 ms  generation_finished -> Control.<anonymous lambda> (@Control@140)
+[np   13.87s]   handler 76 ms  generation_finished -> VBoxContainer.<anonymous lambda> (CivilizationWorkspace)
+[np   13.90s]   handler 36 ms  generation_finished -> VBoxContainer.<anonymous lambda> (CartographyWorkspace)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 1410 ms on the main thread
+[np   14.05s]   main thread blocked 1568 ms during generation
+[np   14.05s] round 0: longest main-thread frame during generation 1568 ms
+[np   14.05s] settling 120 frames
+[np   14.21s]   frame 0 took 162 ms
+[np   14.43s]   frame 1 took 219 ms
+[np   16.39s] settled: worst frame 219 ms at 1; 2 frames over 100 ms
+[np   16.57s] has_world=true  screenshot C:\Users\Vincent\Cartalith_GDT\cartalith-native\docs\evidence\refactor-r2-0-2026-12-21\lane-d\fresh\frames\newproj\desktop/newproj.png
+[np   16.57s] RESULT PASS

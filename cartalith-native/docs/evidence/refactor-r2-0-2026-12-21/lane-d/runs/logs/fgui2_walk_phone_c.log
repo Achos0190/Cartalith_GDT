@@ -1,0 +1,161 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build ab26eae336da
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.1 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 220 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 394 ms on the main thread
+WALK 619 command rows
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 220 built in 0.03 s (drawn river index 0.03 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/Fgui2Walk/@SubViewport@2/App/@AcceptDialog@1430, parent window: /root, current exclusive child window: /root/Fgui2Walk/@SubViewport@2/App/@AcceptDialog@1121
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] phone_present (res://shell/dcc_widgets.gd:4101)
+       [1] _open_slicer (res://shell/asset_library_window.gd:5564)
+       [2] open (res://shell/asset_library_window.gd:1478)
+       [3] open_asset_library (res://shell/app.gd:7640)
+       [4] _on_assets (res://shell/menus.gd:3269)
+       [5] _fire (res://shell/command_index.gd:732)
+       [6] _walk (res://_fgui2_walk_probe.gd:288)
+       [7] _frames (res://_fgui2_walk_probe.gd:36)
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/Fgui2Walk/@SubViewport@2/App/@AcceptDialog@14096, parent window: /root, current exclusive child window: /root/Fgui2Walk/@SubViewport@2/App/@AcceptDialog@1121
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] phone_present (res://shell/dcc_widgets.gd:4101)
+       [1] _spawn (res://shell/browse_dialog.gd:459)
+       [2] choose_file (res://shell/browse_dialog.gd:155)
+       [3] open_pack_compare_picker (res://shell/app.gd:7361)
+       [4] _on_assets (res://shell/menus.gd:3266)
+       [5] _fire (res://shell/command_index.gd:732)
+       [6] _walk (res://_fgui2_walk_probe.gd:288)
+       [7] _frames (res://_fgui2_walk_probe.gd:36)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x20859371030, name: ?)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	Removing layer VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\amdvlk.inf_amd64_e18b53841ff643e4\amd-vulkan64.json) because it is a duplicate of VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\u0202642.inf_amd64_870f6b155aa057ce\B026261\amd-vulkan64.json)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x20859371030, name: ?)
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+cartalith-godot: bake 32 baked, 0 skipped, 0 failed in 0.74s (world ee3fd1c8, tile 1024px)
+WALK windows walked: 63
+WALK   walked Close project [Close project] (27 controls)
+WALK   walked Save project as [Share project] (306 controls)
+WALK   walked ⧉ DATA MANAGER [Heightmaps   PNG] (54 controls)
+WALK   walked ⧉ DATA MANAGER [GIS / GeoJSON] (50 controls)
+WALK   walked ⧉ DATA MANAGER [World Data   .ctl] (47 controls)
+WALK   walked ⧉ DATA MANAGER [Assets   → Assets] (49 controls)
+WALK   walked Export map image · Player map [Player map] (43 controls)
+WALK   walked Export map image · DM / full map [DM / full map] (43 controls)
+WALK   walked Export map image [Export map image] (42 controls)
+WALK   walked Print sheet (PDF) [Print sheet (PDF)] (50 controls)
+WALK   walked ⧉ DATA MANAGER [Maps   tiles] (232 controls)
+WALK   walked ⧉ DATA MANAGER [GIS / GeoJSON   .geojson] (87 controls)
+WALK   walked ⧉ DATA MANAGER [World Data   map + atlas] (107 controls)
+WALK   walked ⧉ DATA MANAGER [Assets   .zip] (47 controls)
+WALK   walked ⧉ ASSET LIBRARY [⧉ Asset library] (102 controls)
+WALK   walked ⧉ ASSET LIBRARY [⧉ Sprite sheet slicer] (102 controls)
+WALK   walked ▦ SPRITE SHEET SLICER [⧉ Sprite sheet slicer] (68 controls)
+WALK   walked ⧉ ASSET LIBRARY [Pack report] (135 controls)
+WALK   walked Pack report · 3 findings [Pack report] (33 controls)
+WALK   walked ⧉ ASSET LIBRARY [Compare pack with library] (102 controls)
+WALK   walked Compare pack with library [Compare pack with library] (304 controls)
+WALK   walked Pack metadata [Pack metadata] (13 controls)
+WALK   walked Validation · 2 warnings [Validate pack] (27 controls)
+WALK   walked Export without a licence [Export pack .zip] (11 controls)
+WALK   walked ⧉ ASSET LIBRARY [Feature icons   0/10] (123 controls)
+WALK   walked ⧉ ASSET LIBRARY [Settlement pins   0/9] (116 controls)
+WALK   walked ⧉ ASSET LIBRARY [Settlement traits   0/7] (102 controls)
+WALK   walked ⧉ ASSET LIBRARY [Pin icons   0/10] (123 controls)
+WALK   walked ⧉ ASSET LIBRARY [Sea marks   0/8] (109 controls)
+WALK   walked ⧉ ASSET LIBRARY [Custom icons   0/0] (52 controls)
+WALK   walked ⧉ ASSET LIBRARY [Pins   0/0] (53 controls)
+WALK   walked ⧉ ASSET LIBRARY [Splat channels   0/7] (102 controls)
+WALK   walked ⧉ ASSET LIBRARY [Biome textures   0/15] (158 controls)
+WALK   walked ⧉ ASSET LIBRARY [Terrain textures   0/13] (144 controls)
+WALK   walked Landmark types [Landmark types] (83 controls)
+WALK   walked ⧉ DATA MANAGER [⧉ Data manager] (54 controls)
+WALK   walked Factions [Factions] (107 controls)
+WALK   walked Markdown vault [Markdown vault] (41 controls)
+WALK   walked Markdown vault [Places without notes] (41 controls)
+WALK   walked World data [World data tables] (217 controls)
+WALK   walked Name styles [Name styles] (80 controls)
+WALK   walked Label manager [Label manager] (173 controls)
+WALK   walked Settlement types [Settlement types] (21 controls)
+WALK   walked ⌧ GENERATION RULES [Generation rules] (141 controls)
+WALK   walked Check frozen towns [Check frozen towns] (1 controls)
+WALK   walked Check frozen towns [Re-lay all frozen towns] (1 controls)
+WALK   walked ⧉ DATA MANAGER [Definitions] (83 controls)
+WALK   walked Factions [Faction history] (62 controls)
+WALK   walked ⧉ TRAVEL LIBRARY [Travel library] (45 controls)
+WALK   walked Conflicts [Conflicts] (14 controls)
+WALK   walked Quick bar [Quick bar] (20 controls)
+WALK   walked Stylus tester [Stylus tester] (29 controls)
+WALK   walked Keyboard shortcuts [Keyboard shortcuts] (139 controls)
+WALK   walked @PopupPanel@1871 [Layers] (135 controls)
+WALK   walked Force 3D Basic? [Basic] (9 controls)
+WALK   walked Force 3D Full? [Full] (9 controls)
+WALK   walked Markdown vault — Browse a note [Note] (15 controls)
+WALK   walked Forget layout [Forget layout] (9 controls)
+WALK   walked Keyboard reference [Keyboard reference] (136 controls)
+WALK   walked Credits & academic principles [Credits & academic principles] (8 controls)
+WALK   walked Generation info [Generation info] (14 controls)
+WALK   walked About Cartalith [About] (8 controls)
+WALK   walked Storage locations [Change locations] (27 controls)
+WALK ok    every walked window keeps its controls inside it and clear of each other  -- 0 issues in 63 windows
+WALK ---- 1 checks, PASS ----
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)

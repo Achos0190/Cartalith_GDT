@@ -1,0 +1,99 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+LMGLYPH S inner-ink counts (waterfall, cave, waterfall, no-glyph, shrine, volcano): [75, 79, 75, 26, 39, 88]
+LMGLYPH S byte distance: waterfall~waterfall=0  waterfall~cave=54837
+LMGLYPH ok    S1 positive control: same kind is far closer than a different kind
+LMGLYPH ok    S2 waterfall vs cave (same class) draw DIFFERENT marks
+LMGLYPH ok    S3 shrine vs no-glyph kind (both local) differ
+LMGLYPH ok    S4 pictogram kinds put ink inside the pin head
+LMGLYPH ok    S5 a kind with no pictogram falls back to the round dot (unmapped, ink inside)  -- inner=26
+Cartalith shell build ab26eae336da
+ERROR: Couldn't open directory at path "C:/cw/g0d_scratch/lmglyph_desktop_b/appdata/Godot/app_userdata/Cartalith r0gui baseline/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +1.5 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 1.5 s)
+[INFO cartalith-gen] [generate +1.5 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +1.5 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +1.6 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.1 s)
+[INFO cartalith-gen] [generate +1.7 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +1.7 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +1.7 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +1.7 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +2.8 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 1.0 s)
+[INFO cartalith-gen] [generate +2.8 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +4.2 s] civ: trade balances (previous step 'civ: consolidate ways' took 1.4 s)
+[INFO cartalith-gen] [generate +4.2 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +4.3 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.1 s)
+[INFO cartalith-gen] [generate +4.4 s] civ: provinces (previous step 'civ: territory' took 0.1 s)
+[INFO cartalith-gen] [generate +4.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +4.8 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.4 s)
+[INFO cartalith-gen] [generate +4.8 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +4.8 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 4.8 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.1 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: river network (previous step 'warm: valley shading' took 0.2 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.3 s] warm: river detail field (previous step 'warm: river colour field' took 0.1 s)
+[INFO cartalith-gen] [warm +0.4 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.1 s)
+[INFO cartalith-gen] [warm +0.4 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.5 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.1 s)
+[INFO cartalith-gen] [warm +0.5 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.5 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.5 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.5 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] warm finished in 0.5 s
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 246 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 655 ms on the main thread
+LMGLYPH ok    L0 landmarks placed and handed to the overlay  -- bridge=470 overlay=470
+LMGLYPH L kinds placed (37 distinct, 470 landmarks): { "peak": 24, "ridge": 20, "gorge": 8, "waterfall": 19, "lake": 3, "delta": 3, "ancient_forest": 8, "mountain_pass": 12, "harbour": 4, "fort": 3, "fortified_pass": 3, "saddle": 16, "cliff": 30, "cave": 12, "spring": 30, "river_confluence": 20, "rock_formation": 20, "river_crossing": 10, "ford": 24, "bridge_site": 12, "road_junction": 20, "caravan_station": 2, "mine": 24, "quarry": 20, "salt_works": 8, "resource_extraction_site": 16, "market_site": 12, "trade_depot": 2, "fortified_crossing": 1, "shrine": 30, "border_marker": 16, "temple": 2, "sacred_grove": 12, "sacred_mountain": 6, "tomb": 6, "ceremonial_site": 10, "pilgrimage_site": 2 }
+LMGLYPH L kinds with NO glyph in this build: []
+LMGLYPH shot lmglyph_live_fit.png  1600x900
+LMGLYPH L sheet[0] = peak (regional, imp 0.57)
+LMGLYPH L sheet[1] = ridge (regional, imp 0.54)
+LMGLYPH L sheet[2] = gorge (regional, imp 0.42)
+LMGLYPH L sheet[3] = waterfall (regional, imp 0.40)
+LMGLYPH L sheet[4] = lake (regional, imp 0.53)
+LMGLYPH L sheet[5] = delta (regional, imp 0.45)
+LMGLYPH L sheet[6] = ancient_forest (regional, imp 0.64)
+LMGLYPH L sheet[7] = mountain_pass (regional, imp 0.55)
+LMGLYPH ok    L1 found an uncontested landmark to click
+LMGLYPH ok    L2 landmark_selected carried index 0  -- [[{ "id": 1, "kind": "peak", "class": "regional", "x": 857, "y": 581, "elevation": 5278.95739962369, "score": 0.70673657655716, "importance": 0.56825238668243, "causal": ["a local summit — no ground within reach is higher", "prominence 6 611 m", "stands 3 218 m above its surroundings", "5 279 m above sea level", "overlooks settlements and roads within 40 km, at observer weight 4.0", "Peak"] }, 0]]
+LMGLYPH ok    L3 settlement_selected said null for the same click
+LMGLYPH ok    L4 right dock is in the Landmark context  -- context=landmark
+LMGLYPH L truth[0] = kind=peak class=regional elev=5279.0 imp=0.5683 score=0.7067 causal=["a local summit — no ground within reach is higher", "prominence 6 611 m", "stands 3 218 m above its surroundings", "5 279 m above sea level", "overlooks settlements and roads within 40 km, at observer weight 4.0", "Peak"]
+LMGLYPH L dock texts: ["Peak", "Landmark · Regional", "§ LANDMARK", "Kind", "Peak", "Class", "Regional", "Elevation", "5 279 m", "Importance", "57%", "Suitability", "71%", "Cell", "857, 581", "Phase", "Natural", "1. a local summit — no ground within reach is higher"]
+LMGLYPH ok    L5 dock shows every field of bridge.landmarks()[0] (11 strings)  -- missing=[]
+LMGLYPH ok    L5b causal chain non-empty in this real world  -- n=6
+LMGLYPH shot lmglyph_live_selected.png  1600x900
+LMGLYPH ok    L6 found a clickable settlement
+[WARN cartalith-gen] town tid 1 took 1.86 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.86 s)
+LMGLYPH ok    L7 settlement click selects that settlement
+LMGLYPH ok    L8 ... and no landmark
+LMGLYPH ok    L9 dock is in the Settlement context
+LMGLYPH ok    L10 empty-map click: settlement null, landmark null
+LMGLYPH ok    L11 dock left the Landmark/Settlement context (Sample or a river pick)  -- context=sample
+LMGLYPH L contest: settlement centre (130.3467, 206.0381), landmark centre (136.8408, 206.0381) (6.5 px apart); settlement pin also under the landmark centre: false
+LMGLYPH ok    L12 pointing at the settlement's centre picks the settlement
+LMGLYPH FAIL  L13 pointing at the landmark's centre picks the landmark
+LMGLYPH ---- 1 FAILED ----

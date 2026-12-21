@@ -1,0 +1,190 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build ab26eae336da
+ERROR: Couldn't open directory at path "C:/cw/g0d_scratch/townpins_desktop/appdata/Godot/app_userdata/Cartalith r0gui baseline/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+form: desktop, viewport (1600, 900)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.4 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.6 s)
+[INFO cartalith-gen] [generate +1.1 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.7 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.6 s)
+[INFO cartalith-gen] [generate +1.7 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.7 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.8 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.2 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 246 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 461 ms on the main thread
+PASS a world generated
+PINSBUILD true settlements=246
+shot townpins_desktop_circles_fit.png
+CIRCLEHASH desktop fit 5998d078ff6c631a693f6b45f22de32c
+shot townpins_desktop_circles_x4.png
+CIRCLEHASH desktop x4 4bf0d9248fd7f3193dfe4dbce70887e7
+PASS C2 Circles: pins are off
+PASS C2 Circles: the declutter rule applies to discs (a thinned disc is the dot)
+PASS C2 Circles: no settlement tilts
+PASS C2 Circles: a point on the disc picks a settlement (6 of 6)
+PASS C1 a fresh APPDATA reads the city look 'map' (got 'map')
+PASS C1 a stored 'ink' is read back
+PASS C1 and survives a reload of the settings file
+PASS C1 a corrupt value reads the default 'map'
+PASS C1 'map' stays selectable
+PASS C1 'ink' stays selectable
+shot townpins_desktop_pins_fit.png
+TOWNPINS desktop/pins/fit tiers_isolated=["capital", "city", "town", "hamlet", "village"] shown_settlements=25 hidden=15
+PASS P1 desktop/pins/fit settlements draw as pins (10 of 10 sampled heads differ from the Circles frame)
+PASS P1 desktop/pins/fit the drawn pin is the faction colour (10 of 10)
+PASS P2 desktop/pins/fit the head picks its settlement (10 of 10)
+PASS P2 desktop/pins/fit the stem picks it too (10 of 10)
+PASS P2 desktop/pins/fit hits_at lists it (10 of 10)
+PASS P2 desktop/pins/fit a point 3.5 radii beside the head does not pick it (5 of 5)
+[WARN cartalith-gen] town tid 1 took 5.65 s in a batch of 1 (overrides 0.00 s, context 0.04 s, callback 5.61 s)
+PASS P2 desktop/pins/fit a press on the pin selects it (got 0, want 0)
+PASS P3 desktop/pins/fit no capital is hidden by the declutter rule (0)
+PASS P4 desktop/pins/fit the rule thins some settlement at fit (15)
+PASS P4 desktop/pins/fit every hidden settlement (15) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 desktop/pins/fit no city is hidden by a village or hamlet pin (0)
+PASS P7 desktop/pins/fit a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 desktop/pins/fit no name box overlaps its own pin (23 labelled of 25 pins, 0 overlaps)
+shot townpins_desktop_pins_x4.png
+TOWNPINS desktop/pins/x4 tiers_isolated=["capital", "city", "hamlet"] shown_settlements=219 hidden=27
+PASS P1 desktop/pins/x4 settlements draw as pins (5 of 5 sampled heads differ from the Circles frame)
+PASS P1 desktop/pins/x4 the drawn pin is the faction colour (5 of 5)
+PASS P2 desktop/pins/x4 the head picks its settlement (5 of 5)
+PASS P2 desktop/pins/x4 the stem picks it too (5 of 5)
+PASS P2 desktop/pins/x4 hits_at lists it (5 of 5)
+PASS P2 desktop/pins/x4 a point 3.5 radii beside the head does not pick it (3 of 3)
+[WARN cartalith-gen] town tid 1 took 3.57 s in a batch of 1 (overrides 0.00 s, context 0.04 s, callback 3.53 s)
+PASS P2 desktop/pins/x4 a press on the pin selects it (got 0, want 0)
+PASS P3 desktop/pins/x4 no capital is hidden by the declutter rule (0)
+PASS P4 desktop/pins/x4 every hidden settlement (27) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 desktop/pins/x4 no city is hidden by a village or hamlet pin (0)
+PASS P7 desktop/pins/x4 a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 desktop/pins/x4 no name box overlaps its own pin (205 labelled of 219 pins, 0 overlaps)
+PASS P1b pins below the hamlet LOD threshold a kept hamlet is a pin, not a dot (10 hamlet pins, 0 LOD dots)
+PASS P1b control: Circles still draws the LOD dots at that zoom (26)
+PASS P5 pins a selected settlement is shown
+PASS P5 pins and hidden again once deselected
+PASS P3 pins two clashing capitals are both shown
+TILT pins -45.0 45.0
+PASS P3 pins the two capitals tilt apart by Ruling FA (-45.0, 45.0 deg)
+PASS P5b pins an unselected hamlet beside a capital is thinned
+PASS P5b pins the same hamlet, selected, is shown beside the capital
+shot townpins_desktop_icons_fit.png
+TOWNPINS desktop/icons/fit tiers_isolated=["capital", "city", "town", "hamlet", "village"] shown_settlements=25 hidden=15
+PASS P1 desktop/icons/fit settlements draw as pins (10 of 10 sampled heads differ from the Circles frame)
+PASS P2 desktop/icons/fit the head picks its settlement (10 of 10)
+PASS P2 desktop/icons/fit the stem picks it too (10 of 10)
+PASS P2 desktop/icons/fit hits_at lists it (10 of 10)
+PASS P2 desktop/icons/fit a point 3.5 radii beside the head does not pick it (5 of 5)
+[WARN cartalith-gen] town tid 1 took 3.59 s in a batch of 1 (overrides 0.00 s, context 0.04 s, callback 3.55 s)
+PASS P2 desktop/icons/fit a press on the pin selects it (got 0, want 0)
+PASS P3 desktop/icons/fit no capital is hidden by the declutter rule (0)
+PASS P4 desktop/icons/fit the rule thins some settlement at fit (15)
+PASS P4 desktop/icons/fit every hidden settlement (15) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 desktop/icons/fit no city is hidden by a village or hamlet pin (0)
+PASS P7 desktop/icons/fit a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 desktop/icons/fit no name box overlaps its own pin (23 labelled of 25 pins, 0 overlaps)
+shot townpins_desktop_icons_x4.png
+TOWNPINS desktop/icons/x4 tiers_isolated=["capital", "city", "hamlet"] shown_settlements=219 hidden=27
+PASS P1 desktop/icons/x4 settlements draw as pins (5 of 5 sampled heads differ from the Circles frame)
+PASS P2 desktop/icons/x4 the head picks its settlement (5 of 5)
+PASS P2 desktop/icons/x4 the stem picks it too (5 of 5)
+PASS P2 desktop/icons/x4 hits_at lists it (5 of 5)
+PASS P2 desktop/icons/x4 a point 3.5 radii beside the head does not pick it (3 of 3)
+[WARN cartalith-gen] town tid 1 took 3.62 s in a batch of 1 (overrides 0.00 s, context 0.04 s, callback 3.58 s)
+PASS P2 desktop/icons/x4 a press on the pin selects it (got 0, want 0)
+PASS P3 desktop/icons/x4 no capital is hidden by the declutter rule (0)
+PASS P4 desktop/icons/x4 every hidden settlement (27) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 desktop/icons/x4 no city is hidden by a village or hamlet pin (0)
+PASS P7 desktop/icons/x4 a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 desktop/icons/x4 no name box overlaps its own pin (205 labelled of 219 pins, 0 overlaps)
+PASS P5 icons a selected settlement is shown
+PASS P5 icons and hidden again once deselected
+PASS P3 icons two clashing capitals are both shown
+TILT icons -45.0 45.0
+PASS P3 icons the two capitals tilt apart by Ruling FA (-45.0, 45.0 deg)
+PASS P5b icons an unselected hamlet beside a capital is thinned
+PASS P5b icons the same hamlet, selected, is shown beside the capital
+shot townpins_desktop_painted_fit.png
+TOWNPINS desktop/painted/fit tiers_isolated=["capital", "city", "town", "hamlet", "village"] shown_settlements=25 hidden=15
+PASS P1 desktop/painted/fit settlements draw as pins (10 of 10 sampled heads differ from the Circles frame)
+PASS P2 desktop/painted/fit the head picks its settlement (10 of 10)
+PASS P2 desktop/painted/fit the stem picks it too (10 of 10)
+PASS P2 desktop/painted/fit hits_at lists it (10 of 10)
+PASS P2 desktop/painted/fit a point 3.5 radii beside the head does not pick it (5 of 5)
+[WARN cartalith-gen] town tid 1 took 3.85 s in a batch of 1 (overrides 0.00 s, context 0.04 s, callback 3.81 s)
+PASS P2 desktop/painted/fit a press on the pin selects it (got 0, want 0)
+PASS P3 desktop/painted/fit no capital is hidden by the declutter rule (0)
+PASS P4 desktop/painted/fit the rule thins some settlement at fit (15)
+PASS P4 desktop/painted/fit every hidden settlement (15) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 desktop/painted/fit no city is hidden by a village or hamlet pin (0)
+PASS P7 desktop/painted/fit a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 desktop/painted/fit no name box overlaps its own pin (23 labelled of 25 pins, 0 overlaps)
+shot townpins_desktop_painted_x4.png
+TOWNPINS desktop/painted/x4 tiers_isolated=["capital", "city", "hamlet"] shown_settlements=219 hidden=27
+PASS P1 desktop/painted/x4 settlements draw as pins (5 of 5 sampled heads differ from the Circles frame)
+PASS P2 desktop/painted/x4 the head picks its settlement (5 of 5)
+PASS P2 desktop/painted/x4 the stem picks it too (5 of 5)
+PASS P2 desktop/painted/x4 hits_at lists it (5 of 5)
+PASS P2 desktop/painted/x4 a point 3.5 radii beside the head does not pick it (3 of 3)
+[WARN cartalith-gen] town tid 1 took 3.61 s in a batch of 1 (overrides 0.00 s, context 0.04 s, callback 3.57 s)
+PASS P2 desktop/painted/x4 a press on the pin selects it (got 0, want 0)
+PASS P3 desktop/painted/x4 no capital is hidden by the declutter rule (0)
+PASS P4 desktop/painted/x4 every hidden settlement (27) has a shown, conflicting pin of equal or higher rank (0 without)
+PASS P4 desktop/painted/x4 no city is hidden by a village or hamlet pin (0)
+PASS P7 desktop/painted/x4 a hidden settlement is not picked at its own head (0 leaks)
+PASS P6 desktop/painted/x4 no name box overlaps its own pin (205 labelled of 219 pins, 0 overlaps)
+PASS P5 painted a selected settlement is shown
+PASS P5 painted and hidden again once deselected
+PASS P3 painted two clashing capitals are both shown
+TILT painted -45.0 45.0
+PASS P3 painted the two capitals tilt apart by Ruling FA (-45.0, 45.0 deg)
+PASS P5b painted an unselected hamlet beside a capital is thinned
+PASS P5b painted the same hamlet, selected, is shown beside the capital
+== done: 0 failed ==

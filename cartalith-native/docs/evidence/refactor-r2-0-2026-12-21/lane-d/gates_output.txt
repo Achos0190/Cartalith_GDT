@@ -1,0 +1,105 @@
+== R0 self-pairs (first run against its own second run, inside the R0 folder)
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+civilcensus phone             1      0    0          0        0       30         36  PASS
+declutter desktop             2      2    1        290        0       70          0  PASS
+declutter phone               2      2    1     171773        0       70          0  PASS
+exportdialog desktop          1      5    0       2543        0       48          6  PASS
+factionhub tablet             0     28    0       4411        0      569         15  PASS
+fgui2_walk desktop            0      1    0         75        0        1          2  PASS
+townpins phone                0      0    8          0        0      100          3  PASS
+vault desktop                 0      0    0          0        0       56          1  PASS
+viewerframe desktop           5      0    0          0        0       11          0  PASS
+skipped: civilcensus desktop: only one run in the root
+skipped: ctxphone phone: only one run in the root
+skipped: declutter tablet: only one run in the root
+skipped: exportdialog phone: only one run in the root
+skipped: exportdialog tablet: only one run in the root
+skipped: factionhub desktop: only one run in the root
+skipped: factionhub phone: only one run in the root
+skipped: fgui2_walk phone: only one run in the root
+skipped: fgui2_walk tablet: only one run in the root
+skipped: llmpanel desktop: only one run in the root
+skipped: llmpanel phone: only one run in the root
+skipped: llmpanel tablet: only one run in the root
+skipped: lmglyph desktop: only one run in the root
+skipped: newproj desktop: only one run in the root
+skipped: newworld_sync desktop: only one run in the root
+skipped: newworld_sync tablet: only one run in the root
+skipped: pc1roster desktop: only one run in the root
+skipped: pc1roster tablet: only one run in the root
+skipped: savereopen headless: only one run in the root
+skipped: townpins desktop: only one run in the root
+9 cells, 49 frames compared, 1018 reference check lines, 0 cell(s) failed -> PASS
+
+== R0 first run against each later run of the same cell
+-- ctxphone phone ref '' vs run '_b': rc=0
+1 cells, 22 frames compared, 129 reference check lines, 0 cell(s) failed -> PASS
+-- ctxphone phone ref '' vs run '_c': rc=0
+1 cells, 22 frames compared, 129 reference check lines, 0 cell(s) failed -> PASS
+-- declutter desktop ref '' vs run '_c': rc=0
+1 cells, 4 frames compared, 70 reference check lines, 0 cell(s) failed -> PASS
+-- declutter desktop ref '' vs run '_d': rc=0
+1 cells, 4 frames compared, 70 reference check lines, 0 cell(s) failed -> PASS
+-- declutter phone ref '' vs run '_c': rc=0
+1 cells, 4 frames compared, 70 reference check lines, 0 cell(s) failed -> PASS
+-- declutter phone ref '' vs run '_d': rc=0
+1 cells, 4 frames compared, 70 reference check lines, 0 cell(s) failed -> PASS
+-- declutter tablet ref '' vs run '_b': rc=0
+1 cells, 4 frames compared, 70 reference check lines, 0 cell(s) failed -> PASS
+-- declutter tablet ref '' vs run '_c': rc=0
+1 cells, 4 frames compared, 70 reference check lines, 0 cell(s) failed -> PASS
+-- exportdialog desktop ref '' vs run '_c': rc=0
+1 cells, 6 frames compared, 54 reference check lines, 0 cell(s) failed -> PASS
+-- exportdialog desktop ref '' vs run '_d': rc=0
+1 cells, 6 frames compared, 54 reference check lines, 0 cell(s) failed -> PASS
+-- exportdialog phone ref '' vs run '_b': rc=0
+1 cells, 6 frames compared, 54 reference check lines, 0 cell(s) failed -> PASS
+-- exportdialog phone ref '' vs run '_c': rc=0
+1 cells, 6 frames compared, 54 reference check lines, 0 cell(s) failed -> PASS
+-- exportdialog tablet ref '' vs run '_b': rc=0
+1 cells, 6 frames compared, 54 reference check lines, 0 cell(s) failed -> PASS
+-- exportdialog tablet ref '' vs run '_c': rc=0
+1 cells, 6 frames compared, 54 reference check lines, 0 cell(s) failed -> PASS
+-- factionhub desktop ref '' vs run '_b': rc=0
+1 cells, 28 frames compared, 582 reference check lines, 0 cell(s) failed -> PASS
+-- factionhub desktop ref '' vs run '_c': rc=0
+1 cells, 28 frames compared, 582 reference check lines, 0 cell(s) failed -> PASS
+-- factionhub phone ref '' vs run '_b': rc=0
+1 cells, 29 frames compared, 629 reference check lines, 0 cell(s) failed -> PASS
+-- factionhub phone ref '' vs run '_c': rc=0
+1 cells, 29 frames compared, 629 reference check lines, 0 cell(s) failed -> PASS
+-- factionhub tablet ref '' vs run '_c': rc=0
+1 cells, 28 frames compared, 584 reference check lines, 0 cell(s) failed -> PASS
+-- factionhub tablet ref '' vs run '_d': rc=0
+1 cells, 28 frames compared, 584 reference check lines, 0 cell(s) failed -> PASS
+-- fgui2_walk desktop ref '' vs run '_c': rc=0
+1 cells, 1 frames compared, 3 reference check lines, 0 cell(s) failed -> PASS
+-- fgui2_walk phone ref '' vs run '_b': rc=0
+1 cells, 32 frames compared, 4 reference check lines, 0 cell(s) failed -> PASS
+-- fgui2_walk phone ref '' vs run '_c': rc=0
+1 cells, 32 frames compared, 4 reference check lines, 0 cell(s) failed -> PASS
+-- fgui2_walk tablet ref '' vs run '_b': rc=0
+1 cells, 2 frames compared, 3 reference check lines, 0 cell(s) failed -> PASS
+-- fgui2_walk tablet ref '' vs run '_c': rc=0
+1 cells, 2 frames compared, 3 reference check lines, 0 cell(s) failed -> PASS
+-- llmpanel desktop ref '' vs run '_b': rc=0
+1 cells, 12 frames compared, 106 reference check lines, 0 cell(s) failed -> PASS
+-- llmpanel desktop ref '' vs run '_c': rc=0
+1 cells, 12 frames compared, 106 reference check lines, 0 cell(s) failed -> PASS
+-- llmpanel phone ref '' vs run '_b': rc=0
+1 cells, 12 frames compared, 112 reference check lines, 0 cell(s) failed -> PASS
+-- llmpanel phone ref '' vs run '_c': rc=0
+1 cells, 12 frames compared, 112 reference check lines, 0 cell(s) failed -> PASS
+-- llmpanel tablet ref '' vs run '_b': rc=0
+1 cells, 12 frames compared, 115 reference check lines, 0 cell(s) failed -> PASS
+-- llmpanel tablet ref '' vs run '_c': rc=0
+1 cells, 12 frames compared, 115 reference check lines, 0 cell(s) failed -> PASS
+-- lmglyph desktop ref '' vs run '_b': rc=0
+1 cells, 4 frames compared, 21 reference check lines, 0 cell(s) failed -> PASS
+-- lmglyph desktop ref '' vs run '_c': rc=0
+1 cells, 4 frames compared, 21 reference check lines, 0 cell(s) failed -> PASS
+-- townpins desktop ref '' vs run '_b': rc=0
+1 cells, 4 frames compared, 103 reference check lines, 0 cell(s) failed -> PASS
+-- townpins desktop ref '' vs run '_c': rc=0
+1 cells, 4 frames compared, 103 reference check lines, 0 cell(s) failed -> PASS
+gate runs with a nonzero status: 0

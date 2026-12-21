@@ -1,0 +1,50 @@
+{
+ "probe": "townpins",
+ "form": "phone",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 27.7,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "res://_townpins_probe.tscn",
+  "--",
+  "--vp",
+  "1080x2340",
+  "--force-touch",
+  "--density",
+  "2.625",
+  "--out",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r2-0-2026-12-21\\lane-d\\fresh\\frames\\townpins\\phone",
+  "--tag",
+  "townpins"
+ ],
+ "frames": 8,
+ "sha256": {
+  "townpins_phone_circles_fit.png": "e17411fc369eac85bed4f450ae7a335d60ef162d9c01f52f9bf7d4630412d266",
+  "townpins_phone_circles_x4.png": "63b89bf8597e1bc619f32f9ddf5282351444791f673921e0ffbfc8ca3aa7f52c",
+  "townpins_phone_icons_fit.png": "46490a8ed0f24a7d5e9541ae3491812831ee726c5dd03bb643c52228be3d7d59",
+  "townpins_phone_icons_x4.png": "117215f5b422d7abd0d374f6f4632e659dd6b7953bc941d05861806f51e7cfe5",
+  "townpins_phone_painted_fit.png": "e9713fd8b5f5eb4a63c3904145d8c82bd9247a8e12052236259a86a109f93cde",
+  "townpins_phone_painted_x4.png": "1194dccace923a4a3ce05824600bef8478d165a2216095bbc9c0c37abf781e6d",
+  "townpins_phone_pins_fit.png": "b6ebb300bcb37f192d0b132c47f0a0176afeac4832d41ce6ee9a1bf7e9c0f549",
+  "townpins_phone_pins_x4.png": "fe7a1c77341d3005027ccc03ff75de72a3880bc9d3a143a179029d20aa3278b5"
+ },
+ "fail_lines": [
+  "FAIL P1 phone/pins/x4 the drawn pin is the faction colour (1 of 2)  ",
+  "FAIL P3 icons the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  "
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "PASS P3 painted two clashing capitals are both shown",
+  "TILT painted -60.0 0.0",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "PASS P5b painted an unselected hamlet beside a capital is thinned",
+  "PASS P5b painted the same hamlet, selected, is shown beside the capital",
+  "== done: 3 failed =="
+ ]
+}

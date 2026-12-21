@@ -1,0 +1,43 @@
+{
+ "probe": "townpins",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 52.2,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "res://_townpins_probe.tscn",
+  "--",
+  "--vp",
+  "1600x900",
+  "--out",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r2-0-2026-12-21\\lane-d\\fresh\\frames\\townpins\\desktop",
+  "--tag",
+  "townpins"
+ ],
+ "frames": 8,
+ "sha256": {
+  "townpins_desktop_circles_fit.png": "9bdc01705dc7ebd2734eb3318e90bdd29b2dfb6e4629786ab2e1b55e19a3f6a2",
+  "townpins_desktop_circles_x4.png": "88a553412172ffbde5d1d6532ef24da6719f2ad5e458b41e1508f1a0757856bd",
+  "townpins_desktop_icons_fit.png": "af9ad1b57b3ee84fc005a61cfda9820c75c32e4950c4b791e72b172cd43af65d",
+  "townpins_desktop_icons_x4.png": "a4efa7764dedad27342c0beb7b952c52c76efc32c963ad6dc01307a18d369e62",
+  "townpins_desktop_painted_fit.png": "e978653476abc5a6552343508befc8dd9633e92bfd563cafaacdd23dc302fdc4",
+  "townpins_desktop_painted_x4.png": "2216253b4d442439cc1381446c6f83a8fb9daeff75189b021ef091b2f42b7192",
+  "townpins_desktop_pins_fit.png": "57a62140771cdc1e8818fd0add9ab7e2278fc05e426060f582041c033e48fc66",
+  "townpins_desktop_pins_x4.png": "1d652b182445ee0659b72555c994447a8552009d3b80296ef26185cd3ef0426b"
+ },
+ "fail_lines": [],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "PASS P3 painted two clashing capitals are both shown",
+  "TILT painted -45.0 45.0",
+  "PASS P3 painted the two capitals tilt apart by Ruling FA (-45.0, 45.0 deg)",
+  "PASS P5b painted an unselected hamlet beside a capital is thinned",
+  "PASS P5b painted the same hamlet, selected, is shown beside the capital",
+  "== done: 0 failed =="
+ ]
+}

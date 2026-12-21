@@ -1,0 +1,40 @@
+{
+ "probe": "declutter",
+ "form": "desktop",
+ "tag": "c",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 16.2,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "res://_declutter_probe.tscn",
+  "--",
+  "--vp",
+  "1600x900",
+  "--out",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r2-0-2026-12-21\\lane-d\\runs\\frames\\declutter\\desktop_c",
+  "--tag",
+  "declutter"
+ ],
+ "frames": 5,
+ "sha256": {
+  "declutter_desktop_circles_fit.png": "3f6165aa6cb19d7d87c314a93edb9e04c7c5617f9111aa2981b07be73e61cb7c",
+  "declutter_desktop_export_circles.png": "c300008823a17924dd8cf48dfcf147aebc753ecc2e68287d79493fb16b9e0919",
+  "declutter_desktop_export_pins.png": "142082f0e50efba6c350ede0be6a104ab226edc2ad90a063eb1cd79e931fd05e",
+  "declutter_desktop_fit.png": "9e259a0d3b5274ac1048374547538a59deebf0de40b5af70d268016ec5ca8ea5",
+  "declutter_desktop_x4.png": "56830175fb2edc7ff88b768cd1ffbafdb6498b654b9c3d055eb8ffa183ceb2f4"
+ },
+ "fail_lines": [],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "PASS X3 [circles] the export set is the same under a pan of the rect",
+  "PASS X4 [circles] the export draws all 61 thinned settlements as dots (0 not)",
+  "PASS X6 [circles] an export landmark head follows the screen's pin law, floor magnified by the gain (0 of 60 off; 60 floored; gain 2.16)",
+  "PASS X6b [circles] the size-law branch is reached (law 58.6 px > floor 31.1 px at 40 units)",
+  "PASS X6b [circles] a head past the floor follows units * rect_w / 1400 (got 58.600, want 58.600)",
+  "== done: 0 failed =="
+ ]
+}
