@@ -16,6 +16,7 @@ pub(crate) mod carve;
 pub(crate) mod late;
 pub(crate) mod passes;
 pub(crate) mod relief;
+pub(crate) mod substrate;
 pub(crate) mod surface;
 
 use crate::{world_sea_level, world_sea_level_without, WorldParams};

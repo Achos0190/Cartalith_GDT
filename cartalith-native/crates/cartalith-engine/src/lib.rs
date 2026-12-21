@@ -4014,85 +4014,18 @@ pub(crate) fn tectonic_substrate(
     let world = p.world;
     let gpu_device: Option<&cartalith_gpu::GpuDevice> = gpu_set.map(|s| s.primary());
 
-    // Warp is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]): its
-    // GPU kernel's f32 value noise gave a different field on each device
-    // measured (PC `b6f9c648`, 6T `abb0cb86`), and every later stage inherits
-    // the warp, so the GPU world was a different world per device. The
-    // split-tiles mode's row bands (`warp_grid_gpu_split`) split only this
-    // kernel, so that mode has nothing to split in generation now.
-    let warp = compute_warp(gw, gh, p.tect.seed, p.tect.warp, world);
+    let warp = substrate::warp(p);
     let (warp_x, warp_y) = match &warp {
         Some((wx, wy)) => (Some(wx.as_slice()), Some(wy.as_slice())),
         None => (None, None),
     };
-
-    // Refactor gate GT-trace (REFACTOR_PLAN.md G0-c): every `stage_trace!` in this function prints one line per stage
-    // (names and ids from refactor-r0-2026-12-21/pipeline_dataflow.md) under the `stage-trace` feature and compiles to
-    // nothing without it; each reads its arguments only.
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4a warp", "warp_x" => warp_x, "warp_y" => warp_y);
-    // BR-1 (owner Ruling KC D1): a region under World Structure is a window
-    // onto a planet's plates. Its plates and per-cell plate map come from
-    // `planet_window::window_plates` (CPU: a nearest-plate search at each
-    // cell's planet position, not the JFA), and its crust per cell from
-    // `window_crust`; the map's own warp still shapes heterogeneity and height
-    // below. Off (the switch, a world map, a Classic world) nothing here moves.
     let window_cf = world_structure_arg
         .as_ref()
         .map(|ws| (ws.ocean_depth, ws.continental_field))
         .filter(|_| planet_window_on(p, window_km));
-    let (plates, window_id, window_frame) = if window_cf.is_some() {
-        let (plates, id, frame) = cartalith_terrain::planet_window::window_plates(gw, gh, window_km, p.tect.seed, tect_plates, p.tect.lloyd, p.tect.warp);
-        (plates, Some(id), Some(frame))
-    } else {
-        (build_plates(gw, gh, p.tect.seed as u32, tect_plates, p.tect.lloyd, world, world_structure_arg), None, None)
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4b plates", "plates" => format!("{plates:?}"), "window_frame" => format!("{window_frame:?}"));
-
-    // `world` reaches the kernel: a world map's plates wrap at the x seam on
-    // the GPU exactly as `assign_plates` wraps them on the CPU. Until
-    // 2026-09-24 it was never passed, and the kernel had no wrap, so the
-    // shipped shell (GPU on at boot) cut every seam-straddling plate in two.
-    let plate_id = if let Some(id) = window_id {
-        id
-    } else if p.use_gpu {
-        let plate_x: Vec<f32> = plates.iter().map(|pl| pl.x as f32).collect();
-        let plate_y: Vec<f32> = plates.iter().map(|pl| pl.y as f32).collect();
-        gpu_device
-            .as_ref()
-            .and_then(|gpu| {
-                cartalith_gpu::assign_plates_grid_gpu_with(gpu, gw as u32, gh as u32, &plate_x, &plate_y, warp_x, warp_y, world)
-            })
-            // Any unassigned cell => treat as a failed dispatch, fall back. So is
-            // an id past the last plate: the CPU stress loop indexes `plates` by
-            // it, and an out-of-range index is a panic in the Godot process, not
-            // a wrong map (seen once, `cartalith_gpu::read_back`'s lost-device note).
-            .filter(|ids| ids.iter().all(|&id| id >= 0 && (id as usize) < plates.len()))
-            .map(|ids| {
-                gpu_stages_used.push("plate_assignment".to_string());
-                ids.into_iter().map(|id| id as u16).collect::<Vec<u16>>()
-            })
-            .unwrap_or_else(|| assign_plates(gw, gh, world, &plates, warp_x, warp_y))
-    } else {
-        assign_plates(gw, gh, world, &plates, warp_x, warp_y)
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4c plate_id", "plate_id" => plate_id);
-
-    // Stress is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
-    // its GPU form is the same on every device measured but slower than the
-    // CPU on the 6T (648 against 570 ms), and a GPU stage on some devices only
-    // would make two worlds again.
-    // In a window the margins are typed by the crust they cross (one plate there
-    // spans continent and ocean); `None` is `compute_stress` exactly. The
-    // window also returns its coast relief, laid on the base field after the
-    // blur below (`planet_window::window_crust`; the BR-1 coast fix, 2026-12-13).
-    let (window_crust, coast_relief) = match window_cf.map(|(ocean_depth, cf)| {
-        let cell_km = window_km / gw as f64;
-        cartalith_terrain::planet_window::window_crust(cf, &plate_id, &plates, p.world_structure.continentality, ocean_depth, gw, cell_km, p.tect.seed)
-    }) {
-        Some((crust, relief)) => (Some(crust), Some(relief)),
-        None => (None, None),
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4d window crust", "window_crust" => window_crust, "coast_relief" => coast_relief);
+    let (plates, window_id, window_frame) = substrate::plates(p, tect_plates, window_km, window_cf.is_some(), world_structure_arg);
+    let plate_id = substrate::plate_id(p, gpu_device, &plates, window_id, warp_x, warp_y, gpu_stages_used);
+    let (window_crust, coast_relief) = substrate::window_crust(p, window_km, window_cf, &plate_id, &plates);
     let stress = cartalith_terrain::compute_stress_typed(gw, gh, world, &plate_id, &plates, tect_vel, p.tect.blur_r, window_crust.as_deref());
     cartalith_terrain::stage_trace!("tectonic_substrate", "S4e stress", "stress_field" => stress.stress_field, "boundary_mask" => stress.boundary_mask, "boundary_type" => stress.boundary_type, "shear_field" => stress.shear_field);
 
