@@ -2,7 +2,13 @@
 //! See the parent module for the rules these functions keep.
 
 use super::{BeltRockRecord, Cb7Record};
+use super::Routing;
 use crate::{geo_clock, Geology, GeologyAbsent, RockContext, WorldParams};
+use crate::sea_level_base_temps;
+use cartalith_climate::{
+    apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
+};
+use cartalith_hydrology::{compute_flow_with, routing_view_with};
 use cartalith_terrain::StressResult;
 use std::sync::Arc;
 
@@ -159,4 +165,144 @@ pub(crate) fn construction(
     );
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S15 construction", "ran" => rock.on && p.relief_model, "constructed" => constructed, "field" => field);
     constructed
+}
+
+/// **S16, the priming drainage**: how much land drains through each cell of the uncarved surface, without rain. DERIVES.
+///
+/// Reads `field`, `sea_level` and `routing`; writes the returned flow, which only S17's moisture correctors read. Before
+/// the first climate because that climate needs a drainage and no rain exists yet.
+pub(crate) fn priming_drainage(p: &WorldParams, sea_level: f64, routing: &Routing, field: &[f32]) -> Vec<f32> {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    // ---- natural order: structural drainage -> climate -> discharge-
+    // weighted drainage (reference HTML lines 3382-3386) ----
+    // Every flow accumulation here is `compute_flow_with`, on both paths
+    // (Ruling EZ item 3; milestone 9's GPU kernel is kept in `cartalith-gpu`
+    // and measured by `gpu_divergence_bench`).
+    //
+    // Integrated drainage (`p.integrate_drainage`, `RC_ENGINE_CHANGES.md`
+    // §6g): every flow accumulation below routes over the depression-filled
+    // surface of the field *as it is at that call* -- the carve moves the
+    // field between them, so each takes its own. `routing_view` borrows
+    // `field` unchanged when the flag is off, so the off path is the old call.
+    // The GPU kernel takes the surface the same way the CPU one does: it only
+    // orders and picks receivers by the heights it is handed.
+    let flow_area = {
+        let route = routing_view_with(field, gw, gh, sea_level, world, routing.integrate, routing.tilt);
+        compute_flow_with(gw, gh, &route, None, false, world, routing.rough.as_ref())
+    };
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S16 priming drainage", "flow_area" => flow_area);
+    flow_area
+}
+
+/// **S17, the priming climate**: `(temperature, rainfall)` on the uncarved surface. DERIVES.
+///
+/// Reads `field`, `sea_level`, `flow_area` (S16's) and the climate parameters. Writes nothing but its result, which S18
+/// to S19g read and S19h replaces. Before the erosion it drives, by design: it stands in for the past climate that cut
+/// the valleys (`CAUSAL_ORDER_DESIGN.md` §2.1, §4.5).
+pub(crate) fn priming_climate(
+    p: &WorldParams,
+    sea_level: f64,
+    climate_params: &ClimateParams,
+    weather_params: &WeatherParams,
+    flow_area: &[f32],
+    field: &[f32],
+) -> (Vec<f32>, Vec<f32>) {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    let mut temperature = compute_temperature(gw, gh, field, None, climate_params);
+    // decl=0: refreshClimate()'s own simulateWeather(state.climate.wIters)
+    // call passes no declination argument, which defaults to 0 (annual
+    // mean, no seasonal tilt) -- reference HTML line 5154.
+    // Weather is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
+    // its GPU loop (milestone 7) differed between the devices measured (PC
+    // `effcd018`, 6T `3bcde0dd`: `exp` and division precision) and was slower
+    // than the CPU on both (PC 74 / 28 ms, 6T 414 / 359).
+    let mut rainfall = simulate_weather_with(gw, gh, field, p.climate.w_iters, 0.0, weather_params, p.climate.rain_upsample());
+
+    // applyClimateMoistureCorrectors() -- unconditional, see
+    // cartalith-climate's own doc comment on this function.
+    apply_climate_moisture_correctors_with(
+        gw,
+        gh,
+        field,
+        flow_area,
+        &mut rainfall,
+        sea_level,
+        world,
+        p.climate.lat_n,
+        p.climate.lat_s,
+        p.climate.zonal_k,
+        p.climate.rain_upsample(),
+    );
+    // applyOceanCurrents() (reference HTML lines 5270-5288): gated on
+    // p.climate.currents, off by default in this port -- see
+    // WeatherParams::currents's own doc comment. computeSeasons() stays
+    // deferred (module doc comment).
+    if p.climate.currents {
+        apply_ocean_currents(
+            gw,
+            gh,
+            field,
+            &mut temperature,
+            &mut rainfall,
+            sea_level,
+            world,
+            p.climate.lat_n,
+            p.climate.lat_s,
+            sea_level_base_temps(p).0,
+            sea_level_base_temps(p).1,
+            p.planet.axial_tilt_deg,
+            p.planet.rotation_hours,
+            p.climate.wind_manual,
+            p.climate.wind_dir_deg,
+            p.climate.press_k,
+            p.climate.current_k,
+        );
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S17 priming climate", "temperature" => temperature, "rainfall" => rainfall);
+    (temperature, rainfall)
+}
+
+/// **S18, the pre-carve discharge** (`computeFlow(true)` before `carveRiverValleys()`): rain-weighted flow on the uncarved
+/// surface. With `carve_rivers` on nothing reads it, so it is skipped and returned empty until S19h fills it
+/// (`DECISIONS.md` §7f); with it off this is the discharge the world keeps, unless S20 refreshes it.
+///
+/// Reads `field`, `rainfall`, `sea_level` and `routing`; `force_precarve_flow` is the test hatch
+/// `generate_terrain_inner` documents. The carve block must never read its result.
+pub(crate) fn precarve_discharge(
+    p: &WorldParams,
+    force_precarve_flow: bool,
+    sea_level: f64,
+    routing: &Routing,
+    rainfall: &[f32],
+    field: &[f32],
+) -> Vec<f32> {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    // `computeFlow(true)` before `carveRiverValleys()` (reference HTML line
+    // 8760). **Deliberate deviation from the reference's own call order,
+    // disclosed here and in `DECISIONS.md` §7f rather than taken silently**
+    // (`CLAUDE.md`): in JS `flowField` is a module global the renderer and
+    // every overlay may read at any moment, so the reference has to keep it
+    // current between the two ops. Here it is a *local*, and when
+    // `p.carve_rivers` is on (the default) every statement in the carve
+    // block below reads `field`, `pre`, `stress`, `resistance_field`,
+    // `rainfall` and its own `flow_for_network` -- never `flow_discharge` --
+    // before step (3) overwrites it wholesale. So on the default path the
+    // call's result is discarded unread: 402 ms of a measured 4.83 s
+    // generation at 2048^2 (~8 %), for a skip rather than an algorithm.
+    //
+    // When `carve_rivers` is off this call **is** the output, so the skip is
+    // conditional, never unconditional.
+    //
+    // `gpu_stages_used` is unaffected: no flow call reaches the GPU (Ruling
+    // EZ item 3).
+    // `precarve_flow_skip_leaves_generation_bit_identical` holds all of this
+    // to `assert_eq!` identity against the unskipped call order.
+    let flow_discharge = if p.carve_rivers && !force_precarve_flow {
+        Vec::new()
+    } else {
+        let route = routing_view_with(field, gw, gh, sea_level, world, routing.integrate, routing.tilt);
+        compute_flow_with(gw, gh, &route, Some(rainfall), true, world, routing.rough.as_ref())
+    };
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S18 pre-carve discharge", "carve" => p.carve_rivers, "flow_discharge" => flow_discharge);
+    flow_discharge
 }
