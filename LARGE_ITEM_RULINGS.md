@@ -3235,3 +3235,7 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
    `fill_edifice_pits`, S23 `late_kinds` and the flood basalts, `dry_active_craters`, `lava_benches`); R1.5 re-orders
    them or ages them in place, with frames at several zooms as the evidence, and the stage graph test of T8 pins the
    order afterwards.
+9. **Item 8 covers every feature in the generation pipeline, not only volcanoes and craters** (owner, 2026-12-21:
+   *"This should count for all features in the generation pipeline. Ask fable for the correct causal order and check
+   with me on processes."*). Fable (FABLE-ALLOWED, refactor) designs the correct causal order for the whole pipeline
+   (`CAUSAL_ORDER_DESIGN.md`); the owner confirms it process by process before R1.5 builds it.
