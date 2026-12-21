@@ -171,9 +171,12 @@ fn record_text(ms: &[Member]) -> String {
     s
 }
 
-/// Parses [`record_text`]'s format back. Panics on a malformed line: a broken record is a broken gate.
+/// Parses [`record_text`]'s format back. Panics on a malformed line: a broken record is a broken gate. Line-ending
+/// blind on purpose: a record checks out CRLF under `core.autocrlf=true` and is written LF by a recording run (lane C
+/// verifier, 47dc3862), so every `\r` is dropped before a line is split.
 fn parse_record(text: &str) -> Vec<Member> {
     text.lines()
+        .map(|l| l.trim_end_matches('\r'))
         .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();

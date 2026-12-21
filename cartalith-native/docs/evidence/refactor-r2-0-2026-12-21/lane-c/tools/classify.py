@@ -13,6 +13,10 @@ BODY = {  # no-argument &self/static funcs excluded after reading the body
  "stop": "changes global tracing state", "flush": "writes the trace file",
  "snapshot": "GenerationProgress handle exists only during a running generate",
  "ping": "Node scaffold (Phase 0), not part of the WorldGen API",
+ "market_table_ready": "starts the markers' job thread (market_points_ready -> market_job_start -> lod_worker::spawn_tracked; verifier 47dc3862)",
+ "get_roads_live": "starts the markers' job thread (roads_array(false) -> market_points_ready -> market_job_start; verifier 47dc3862)",
+ "vault_all_links": "reads the bound vault's files (Vault::status -> read; verifier 47dc3862)",
+ "vault_info": "stats the bound vault's root folder (is_bound -> FsVault::available -> is_dir; lane C callee trace)",
  "lod_ef9_boost": "polls and starts the async EF-9 boost build (answer depends on timing; unstable in run 2)",
  "lod_ef9_boost_texture": "polls and starts the async EF-9 boost build (answer depends on timing; unstable in run 2)",
 }
@@ -25,7 +29,7 @@ for r in rows:
     elif r["nargs"] != "0": v, why = "exclude", "takes arguments (no fixed argument table at G0-e2)"
     elif r["receiver"] == "&mut self": v, why = "exclude", "&mut self: may change state"
     elif name in BODY and not (c == "WorldGen" and name == "snapshot"): v, why = "exclude", BODY[name]
-    else: v, why = "call", "no-argument readout (body read)"
+    else: v, why = "call", "no-argument readout (body read; callees traced two hops)"
     n[v] += 1
     print(f"{c}\t{name}\t{r['receiver']}\t{r['nargs']}\t{v}\t{why}")
 print(n, file=sys.stderr)

@@ -35,6 +35,7 @@ extends SceneTree
 ##       [--build --vault <empty scratch dir> --pack <abs path to cartalith-assets/tests/fixtures/reference_pack.zip>]
 ## Exit: 0 every step held, 1 a step was refused, 2 bad arguments.
 
+## Refused steps so far (each printed as `FAIL:`); the exit code is 1 when it is not zero.
 var _fails := 0
 
 ## One checked step: prints `OK <what>` or `FAIL: <what> (<got>)` and counts the failure.
@@ -51,6 +52,8 @@ func _arg(args: PackedStringArray, flag: String) -> String:
 	var i := args.find(flag)
 	return args[i + 1] if i >= 0 and i + 1 < args.size() else ""
 
+## Reads the arguments, runs build mode when `--build` is given, then re-saves every `--resave` archive the shell's way,
+## and quits with 0 (every step held), 1 (a step was refused) or 2 (bad arguments). Writes only under `--out`/`--vault`.
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out := _arg(args, "--out")

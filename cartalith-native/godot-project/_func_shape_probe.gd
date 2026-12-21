@@ -33,14 +33,21 @@ extends Node
 ## Classes whose `#[func]`s the list classifies (every `#[derive(GodotClass)]` in `cartalith-godot/src`).
 const CLASSES := ["WorldGen", "WalkingSkeleton", "LlmBridge", "LlmModels", "LlmStream", "LodSweepMetrics",
 	"GenerationProgress", "Trace"]
+## The committed classification of every `#[func]` (`call`/`exclude` and why), read at start and checked against `ClassDB`.
 const LIST := "res://_func_shape_list.txt"
 ## Dictionaries with more String keys than this are treated as keyed by data (a table), not as a record.
 const MAX_RECORD_KEYS := 40
+## How deep `_shape` descends before printing a bare `Dictionary`/`Array`: a judgement that keeps lines readable. It is
+## reached in 3 lines of the R2-0 dump (keys `force_ladder` and `legend`), whose deeper keys go unchecked.
 const MAX_DEPTH := 4
 
+## Failed checks so far; the exit code is 1 when it is not zero.
 var _fails := 0
+## The `--out` file the shape lines go to (one per call); the log carries only the `CALL` lines and failures.
 var _out: FileAccess
 
+## Reads the arguments and the list, dumps every listed function with no world and then with the `--world` archive
+## opened, and quits with 0 (held), 1 (a check failed) or 2 (bad arguments). Must never save or call an excluded function.
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out_path := _arg(args, "--out")

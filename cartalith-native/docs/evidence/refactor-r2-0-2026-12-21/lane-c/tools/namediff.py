@@ -5,10 +5,10 @@ def key_tsv(b):
     m = re.search(r"\[([A-Za-z0-9_]+)-[0-9a-f]{16}\.exe\]", b)
     return m.group(1) if m else b.replace("doctests ", "doc:")
 base = set()
-for l in open(sys.argv[1], encoding="utf-8").read().splitlines()[1:]:
+for l in open(sys.argv[1], encoding="utf-8").read().replace("\r", "").splitlines()[1:]:
     b, t = l.split("\t", 1); base.add((key_tsv(b), t))
 cur = set(); binary = None
-for l in open(sys.argv[2], encoding="utf-8", errors="replace").read().splitlines():
+for l in open(sys.argv[2], encoding="utf-8", errors="replace").read().replace("\r", "").splitlines():
     m = re.search(r"Running .*deps[\\/]([A-Za-z0-9_]+)-[0-9a-f]{16}\.exe", l)
     if m: binary = m.group(1); continue
     m = re.match(r"\s*Doc-tests (\S+)", l)

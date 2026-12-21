@@ -32,7 +32,7 @@ try:
 finally:
     F.write_bytes(o2)
 _, shapes = run("m2")
-ref = (E2 / "run_c/shapes.tsv").read_text().splitlines(); got = shapes.read_text().splitlines()
+ref = (E2 / "run_c/shapes.tsv").read_bytes().decode().replace("\r", "").splitlines(); got = shapes.read_bytes().decode().replace("\r", "").splitlines()
 d = [(a, b) for a, b in zip(ref, got) if a != b]
 print("M2 rename_key:", "KILLED" if d else "SURVIVED"); [print("   -", a, "\n   +", b) for a, b in d]
 b = subprocess.run(["cargo", "build", "-j", "4", "-p", "cartalith-godot"], cwd=ROOT, env=env, capture_output=True, text=True)
