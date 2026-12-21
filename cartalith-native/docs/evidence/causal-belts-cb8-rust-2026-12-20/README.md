@@ -1049,4 +1049,4 @@ under `tect.belt_causal`, so no JS golden moves.
     only where the input fell drew blocky terraces there instead, and was dropped.
   - `frames/moat_region3200_s12345.png` (rows 1198-1258, columns 867-947). The foreland beside the toe takes a grey
     gradient instead of a white cut-off. The finished world looks almost the same at this scale.
-- **`par_test.py`:** see STATUS (run after the rebase).
+- **`par_test.py`** (after the rebase onto `680d50f6`): 7 609 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).

@@ -1267,7 +1267,7 @@ no JS golden moves.
   to 38 933 (toe band 3 004 to 2 502). Cost +0.2 % and +0.6 %.
 - `coast_detail`: 9 of 27 digests move (every `c9`); `k1` and `f1` hold. Tests: `the_foreland_keeps_sloping_away` (new), a
   moat check in `the_carving_fades_out_past_the_toe`; 6 new named mutants red, 17 of 17 with section 15's.
-- `par_test.py` after the rebase: PARTEST_PENDING.
+- `par_test.py` after the rebase: 7 609 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).
 
 
 Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`, section 15. Owner: "Fix both now"
