@@ -3,8 +3,10 @@
 //! function's doc says why). See the parent module for the rules these functions keep.
 
 use crate::WorldParams;
+use crate::plate_base_blur_r;
 use cartalith_terrain::planet_window::PlanetFrame;
 use cartalith_terrain::{assign_plates, build_plates, compute_warp, Plate, WorldStructure};
+use cartalith_terrain::{build_age_field, compute_flexure, compute_heterogeneity, gauss_blur, StressResult};
 
 /// **S4a, the domain warp** (`buildWarp`): per-cell offsets that bend the plate edges and the noise, `None` where the warp
 /// is under half a cell. ADDS: a root input, positional noise from the seed.
@@ -123,4 +125,100 @@ pub(crate) fn window_crust(
     };
     cartalith_terrain::stage_trace!("tectonic_substrate", "S4d window crust", "window_crust" => window_crust, "coast_relief" => coast_relief);
     (window_crust, coast_relief)
+}
+
+/// **S4e, the plate-boundary stress** (`computeStress`): boundaries, their kinds, the signed stress and the shear.
+/// DERIVES from the plates' motions and, in a window, the crust they carry.
+pub(crate) fn stress(
+    p: &WorldParams,
+    tect_vel: f64,
+    plate_id: &[u16],
+    plates: &[Plate],
+    window_crust: Option<&[f32]>,
+) -> StressResult {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    // Stress is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
+    // its GPU form is the same on every device measured but slower than the
+    // CPU on the 6T (648 against 570 ms), and a GPU stage on some devices only
+    // would make two worlds again.
+    let stress = cartalith_terrain::compute_stress_typed(gw, gh, world, plate_id, plates, tect_vel, p.tect.blur_r, window_crust);
+    cartalith_terrain::stage_trace!("tectonic_substrate", "S4e stress", "stress_field" => stress.stress_field, "boundary_mask" => stress.boundary_mask, "boundary_type" => stress.boundary_type, "shear_field" => stress.shear_field);
+    stress
+}
+
+/// **S4f, the flexure** (`computeFlexure`): the lithosphere's bending beside loaded boundaries. DERIVES from the stress.
+pub(crate) fn flexure(p: &WorldParams, stress: &StressResult) -> Vec<f32> {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    // Flexure is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
+    // its blur runs at three times the base blur's radius, and the box
+    // kernel's per-cell cost grows with the radius, so on the 6T the GPU was
+    // slower (485 against 369 ms). `flexure_gpu` stays for the bench.
+    let flexure_field = compute_flexure(gw, gh, &stress.boundary_mask, &stress.stress_field, p.tect.blur_r, world);
+    cartalith_terrain::stage_trace!("tectonic_substrate", "S4f flexure", "flexure_field" => flexure_field);
+    flexure_field
+}
+
+/// **S4g, the base field**: `(base_raw, base_field)`, the crust per cell and its blur with the window's coast relief on it.
+/// DERIVES.
+///
+/// Consumes S4d's crust, or takes each cell's plate base. The second of the two stages with a GPU path (S4c's rules).
+/// `base_raw` is kept to the end of the world as `WorldState::crust_field`.
+pub(crate) fn base_field(
+    p: &WorldParams,
+    gpu_device: Option<&cartalith_gpu::GpuDevice>,
+    plate_id: &[u16],
+    plates: &[Plate],
+    window_crust: Option<Vec<f32>>,
+    coast_relief: Option<Vec<f32>>,
+    gpu_stages_used: &mut Vec<String>,
+) -> (Vec<f32>, Vec<f32>) {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    let base_raw: Vec<f32> = match window_crust {
+        Some(crust) => crust,
+        None => plate_id.iter().map(|&pid| plates[pid as usize].base as f32).collect(),
+    };
+    let base_blur_r = plate_base_blur_r(&p.tect);
+    let base_field = if p.use_gpu {
+        match gpu_device.and_then(|gpu| {
+            cartalith_gpu::gauss_blur_grid_gpu_with(gpu, &base_raw, base_blur_r, gw as u32, gh as u32, world)
+        }) {
+            Some(v) => {
+                gpu_stages_used.push("base_field_blur".to_string());
+                v
+            }
+            None => gauss_blur(&base_raw, base_blur_r, gw, gh, world),
+        }
+    } else {
+        gauss_blur(&base_raw, base_blur_r, gw, gh, world)
+    };
+
+    // BR-1's coast (`planet_window::window_crust`): the window's coast relief
+    // goes on after the blur, which would otherwise erase every octave finer
+    // than a few cells and leave the coast the level set of a smooth ramp.
+    // Outside a window there is none and the base field is the blur's.
+    let base_field = match coast_relief {
+        Some(relief) => base_field.iter().zip(&relief).map(|(&b, &r)| b + r).collect(),
+        None => base_field,
+    };
+    cartalith_terrain::stage_trace!("tectonic_substrate", "S4g base field", "base_raw" => base_raw, "base_field" => base_field);
+    (base_raw, base_field)
+}
+
+/// **S4h, the crust's age** (`buildAgeField`): distance from the plate boundaries. DERIVES from the boundary mask.
+pub(crate) fn age(p: &WorldParams, stress: &StressResult) -> Vec<f32> {
+    let (gw, gh) = (p.gw, p.gh);
+    let age_field = build_age_field(gw, gh, &stress.boundary_mask);
+    cartalith_terrain::stage_trace!("tectonic_substrate", "S4h age", "age_field" => age_field);
+    age_field
+}
+
+/// **S4i, the crust's heterogeneity** (`computeHeterogeneity`). DERIVES from the age; ADDS warped noise.
+pub(crate) fn heterogeneity(p: &WorldParams, age_field: &[f32], warp_x: Option<&[f32]>, warp_y: Option<&[f32]>) -> Vec<f32> {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    // Heterogeneity is CPU on both paths (Ruling EZ item 3,
+    // [`GPU_PATH_KERNELS`]): its GPU kernel's f32 noise differed between the
+    // devices measured (PC `29a576a9`, 6T `3e7f9860`).
+    let heterogeneity_field = compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, age_field, warp_x, warp_y);
+    cartalith_terrain::stage_trace!("tectonic_substrate", "S4i heterogeneity", "heterogeneity_field" => heterogeneity_field);
+    heterogeneity_field
 }

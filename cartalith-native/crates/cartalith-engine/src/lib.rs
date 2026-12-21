@@ -221,10 +221,9 @@ use cartalith_erosion::{
 };
 use cartalith_hydrology::{compute_flow_routed_with, ChannelResult};
 use cartalith_terrain::{
-    apply_world_structure_sea_level, assign_plates, build_age_field, build_orogeny_field, build_plates,
-    compute_flexure, compute_height, compute_heterogeneity, compute_stress, compute_warp, gauss_blur,
-    generate_continentality_field, normalize_field, smooth_orogeny, tag_boundary_types, trace_boundaries,
-    HeightParams, OrogenyParams, WorldStructure,
+    apply_world_structure_sea_level, assign_plates, build_orogeny_field, build_plates, compute_height,
+    compute_stress, compute_warp, generate_continentality_field, normalize_field, smooth_orogeny,
+    tag_boundary_types, trace_boundaries, HeightParams, OrogenyParams, WorldStructure,
 };
 
 // `Math.round` (ties toward `+Infinity`), from `cartalith-jsmath`.
@@ -4026,54 +4025,12 @@ pub(crate) fn tectonic_substrate(
     let (plates, window_id, window_frame) = substrate::plates(p, tect_plates, window_km, window_cf.is_some(), world_structure_arg);
     let plate_id = substrate::plate_id(p, gpu_device, &plates, window_id, warp_x, warp_y, gpu_stages_used);
     let (window_crust, coast_relief) = substrate::window_crust(p, window_km, window_cf, &plate_id, &plates);
-    let stress = cartalith_terrain::compute_stress_typed(gw, gh, world, &plate_id, &plates, tect_vel, p.tect.blur_r, window_crust.as_deref());
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4e stress", "stress_field" => stress.stress_field, "boundary_mask" => stress.boundary_mask, "boundary_type" => stress.boundary_type, "shear_field" => stress.shear_field);
-
-    // Flexure is CPU on both paths (Ruling EZ item 3, [`GPU_PATH_KERNELS`]):
-    // its blur runs at three times the base blur's radius, and the box
-    // kernel's per-cell cost grows with the radius, so on the 6T the GPU was
-    // slower (485 against 369 ms). `flexure_gpu` stays for the bench.
-    let flexure_field = compute_flexure(gw, gh, &stress.boundary_mask, &stress.stress_field, p.tect.blur_r, world);
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4f flexure", "flexure_field" => flexure_field);
-
+    let stress = substrate::stress(p, tect_vel, &plate_id, &plates, window_crust.as_deref());
+    let flexure_field = substrate::flexure(p, &stress);
     let window = window_crust.is_some();
-    let base_raw: Vec<f32> = match window_crust {
-        Some(crust) => crust,
-        None => plate_id.iter().map(|&pid| plates[pid as usize].base as f32).collect(),
-    };
-    let base_blur_r = plate_base_blur_r(&p.tect);
-    let base_field = if p.use_gpu {
-        match gpu_device.and_then(|gpu| {
-            cartalith_gpu::gauss_blur_grid_gpu_with(gpu, &base_raw, base_blur_r, gw as u32, gh as u32, world)
-        }) {
-            Some(v) => {
-                gpu_stages_used.push("base_field_blur".to_string());
-                v
-            }
-            None => gauss_blur(&base_raw, base_blur_r, gw, gh, world),
-        }
-    } else {
-        gauss_blur(&base_raw, base_blur_r, gw, gh, world)
-    };
-
-    // BR-1's coast (`planet_window::window_crust`): the window's coast relief
-    // goes on after the blur, which would otherwise erase every octave finer
-    // than a few cells and leave the coast the level set of a smooth ramp.
-    // Outside a window there is none and the base field is the blur's.
-    let base_field = match coast_relief {
-        Some(relief) => base_field.iter().zip(&relief).map(|(&b, &r)| b + r).collect(),
-        None => base_field,
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4g base field", "base_raw" => base_raw, "base_field" => base_field);
-
-    let age_field = build_age_field(gw, gh, &stress.boundary_mask);
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4h age", "age_field" => age_field);
-
-    // Heterogeneity is CPU on both paths (Ruling EZ item 3,
-    // [`GPU_PATH_KERNELS`]): its GPU kernel's f32 noise differed between the
-    // devices measured (PC `29a576a9`, 6T `3e7f9860`).
-    let heterogeneity_field = compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, &age_field, warp_x, warp_y);
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4i heterogeneity", "heterogeneity_field" => heterogeneity_field);
+    let (base_raw, base_field) = substrate::base_field(p, gpu_device, &plate_id, &plates, window_crust, coast_relief, gpu_stages_used);
+    let age_field = substrate::age(p, &stress);
+    let heterogeneity_field = substrate::heterogeneity(p, &age_field, warp_x, warp_y);
 
     // resistanceToOrogeny() (reference HTML lines 3433-3444): T2+T3,
     // gated on `state.tect.tectonicGraph`, which JS's own
