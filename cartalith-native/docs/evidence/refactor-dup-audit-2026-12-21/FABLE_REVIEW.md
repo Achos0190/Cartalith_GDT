@@ -6,7 +6,8 @@ by reading the code at the named symbols; no world was generated and no number h
 
 Read for this review: the audit in full; Ruling LC (all items); `REFACTOR_PLAN.md` §1 (D-2), §3.3 and §6;
 `DECISIONS.md` §7p; the `MISTAKES.md` row "Remove or merge a duplicate call, pass or function";
-`CAUSAL_ORDER_DESIGN.md` by its section list and its seam mentions only (not in full);
+`CAUSAL_ORDER_DESIGN.md` §3.6, §3.8 and §4.2 to §4.4 (the stages these floods sit in; the rest by its section
+list only);
 `POST_REFACTOR_DECISIONS.md` §1 (lake loss).
 
 Not opened: `phone_menu.gd`'s walker (S-03), the S-01 shell pairs, the proof of L-04, the `DefaultHasher` sites.
@@ -42,9 +43,17 @@ Each line is one decision to approve or decline. "Moves" says what a yes would c
 | S-03 | Two menu walkers with different rules | **MERGE** to one walk; each surface keeps its own row filter. Gate: both lists unchanged |
 | S-05 | Two sRGB thresholds (0.03928, 0.04045) | **MERGE** to 0.04045. No 8-bit colour falls between them |
 
-**Keep both (one line): L-14** (name one counter for the plan, keep the test counters), **L-18** (three shore
-bilinears: fix the docs, not the code), **L-19, L-20, F-06, F-11, X-09, X-10, X-11, M-02, M-03, M-04, M-06, N-05,
-D-01, O-04**. Each gets a comment saying why. **D-02** is already RX-07.
+**Keep both (each gets a comment saying why)**
+
+| Id | In plain words | Recommendation |
+|---|---|---|
+| L-14 | Five test helpers count lakes in different ways | **KEEP**; the plan names one counter for "lake counts" (cells and bodies, seam-aware, on the drawn lakes) |
+| L-18 | The shoreline is computed three ways (screen, export, deep-zoom tiles) | **KEEP**; they agree up to rounding and cannot agree exactly (the screen reads half-floats). Fix the docs that say "exactly" |
+| L-20 | Settlements stay off a wider band round a lake than the drawn shore | **KEEP**; an intended margin, the reference's rule. Its missing seam wrap is golden-bound; not worth a switch alone |
+| F-06 | The dome pocket fill does not wrap | **KEEP**; it works inside a small window round one dome and domes are never sited at the map edge. Not a seam defect |
+| F-11 | Lakes and rivers come from two floods with different tie-break raises | **KEEP**; they need not match bit for bit, and neither can become the other without moving goldens or every river |
+| others | L-19, X-09, X-10, X-11, M-02, M-03, M-04, M-06, N-05, D-01, O-04 | **KEEP**: frozen oracles, reference forms, or different functions that share a name |
+| D-02 | `chamfer_dist` has no seam wrap | **FIX one side**: already in the plan as RX-07; no new decision |
 
 **Needs measurement:** none as a blocker. F-05 and F-14 should bring a count of changed cells as evidence; F-11
 has an optional agreement count (section 2).
@@ -75,8 +84,9 @@ Format: what differs · which is right · deliberate? · recommendation · what 
 **L-06 paint gate after project open.** `project_bridge::loaded_water_mask` passes `forced = None` on its
 classify path.
 - **Audit reading corrected (narrower).** The function first returns `civ.water_bodies` when a civ layer of the
-  right length is loaded, and `project_open` restores civ (`self.civ = Some(civ)`) before it builds the paint
-  editor. That copy includes forced lakes. The `None` path runs only for a project with no civ layer.
+  right length is loaded, and `project_open` restores civ (`self.civ = Some(civ)`) earlier in the same function
+  than both `PaintEditor::new` sites. That copy includes forced lakes. The `None` path runs only for a project
+  with no civ layer.
 - Right: the mask should be passed; `merge_forced_lakes` has already run by then.
 - Deliberate: no ("no mask, as before", `0bba2f97`, 2026-09-03).
 - **FIX one side:** pass `self.forced_lake_mask()`.
@@ -112,8 +122,10 @@ wrap x; the classification does.
   `lake_cells` follows the same rule so the line stays on the named lake.
 - Moves: wrapped worlds with a seam lake only. Names come from one stream in size order, so that lake's name
   and the names of all smaller lakes change. Not golden (`CIV_LAKE_NAME_RNG_SEED_INPUT`'s doc: the reference has
-  no named lakes). **Owner point:** a lake the user renamed is user data (Ruling LC item 12, NQ-2); check at
-  step time how a rename is keyed before this lands. Stored labels in an old save are not rewritten on open.
+  no named lakes). **Owner point:** labels are saved (`annotations/labels.json`), and an override over a
+  generated label survives a save (the F3 test in `project_bridge.rs`). How an override finds its generated
+  label was **not traced**; a lake the user renamed is user data (Ruling LC item 12, NQ-2), so that key must be
+  read before this lands.
 - Risk medium (names move), size medium. Low priority.
 
 **L-14 lake counters (harness).** Five counters differ in seam handling and in which classification they count.
@@ -129,8 +141,9 @@ Confirmed.
   shader and the bake (`BakeFields::shore_cover`) both turn the value into anti-aliased coverage
   (`0.5 + v / fwidth`), so a last-bit difference moves coverage by a last bit, not a pixel.
 - Right: all three contour the same field by the same convention. Exact equality between a GPU half-float and a
-  CPU f64 is not achievable and not needed: half-float rounding moves the zero contour by at most about 1/2000
-  of a cell.
+  CPU f64 is not achievable and not needed. Estimate, not measured: a half-float keeps 11 significant bits, so
+  each corner value is off by at most 1 part in about 2000, and the zero contour between two corners moves by
+  about that share of a cell.
 - Deliberate: the half-float is (memory: its doc gives 86 MB against 172 MB at 8192 wide). The CPU grouping
   difference is accidental.
 - **KEEP both**, and fix the prose: "exactly the water the base map draws" becomes "the same contour, equal up
@@ -258,7 +271,8 @@ input, ties included).
      slice: a panic inside a `#[func]` path, not only a wrong sample.
   2. The two wrap forms differ **for every wrapped sample**, not only that one: the terrain form
      `((fx % ww) + ww) % ww` rounds through `fx + ww`, so `tx` differs from the exact remainder in the last bits.
-- Right: either form is fine for a render sample; the difference is about 1e-13 of a cell. What matters is that
+- Right: either form is fine for a render sample. Estimate, not measured: the difference is under 1e-12 of a
+  cell on a 4096-wide grid (half the f64 spacing just above 4096). What matters is that
   one form exists and it cannot leave the row. The terrain form always lands in `[0, ww)`.
 - Deliberate: no.
 - **MERGE to `cartalith_terrain::bil_c`** in FU-01 itself, keeping the zero-size guard at the bridge. Then the
@@ -309,7 +323,8 @@ shortcuts walk does not.
 drives) against `0.04045` (`overlay_adjust.gd`, `adjust.rs`, the colour profile code). Confirmed.
 - Right: `0.04045` is the sRGB standard's value (IEC 61966-2-1). `0.03928` is the figure printed in WCAG 2.0 and
   2.1. No 8-bit channel lies between them (10/255 = 0.0392, 11/255 = 0.0431), so every colour written as hex
-  gives the same result; in between the two arms differ by about 1e-7.
+  gives the same result. In between, the two arms differ by under 1e-6 (computed: 7.6e-7 at 0.03928, 4.8e-7 at
+  0.04, 2e-9 at 0.04045), in line with the audit's figure.
 - Deliberate: no; each was copied from its own source (`2dd5159d`, `3c8386c9`).
 - **MERGE to `0.04045`**, with that comment. The probes and tool drives are independent oracles and may keep
   their own copy.
@@ -344,14 +359,16 @@ none hides a change of data or of causal place the way the two `consolidate` cal
 
 1. **H-03, the step-cost helper's signature.** The audit says `sea_lanes::search`'s `base` is "SQRT_2 or 1". It
    is not always: the caller's `base` closure can return `edge_cost`'s value (`civ/src/lib.rs`, the
-   `Some(f) => f(i, j, dx, dy)` arm). A helper taking `diag: bool` is not identity there. Define it on the
+   `Some(f) => f(i, j, dx, dy)` arm), and that closure is what `LaneIn { base: &base, .. }` hands to
+   `sea_lanes::lane_paths`, whose `search(inp, ..)` multiplies it (`(inp.base)(gi, gj, dx, dy)`). A helper taking `diag: bool` is not identity there. Define it on the
    length: `step_cost(len: f64, a: f64, b: f64) = len * 0.5 * (a + b)`. With that, every site is identity (all
    widen to f64 before the add: checked at `road_dijkstra_multi`, `spheres`, `way_merge::step`, both
    `path_cost`, urban `astar`).
 2. **X-04 and X-07, equal values, different cost.** `terrain::box_v` is the blocked, parallel form with a
    `w * h` scratch; `render::box_v` is serial with none. The merge must go **to terrain's** (the other direction
    loses its measured speed-up), and then the render callers (`smooth_sea_h`, `blur_once`, the sculpt-live path)
-   gain a scratch buffer: about 256 MB at 8192 x 8192. Identity for digests; check OG-7's timing and the memory
+   gain a scratch buffer of four bytes a cell: about 172 MB at the 8192-wide ceiling (the figure `f16_bits`' doc
+   gives for four bytes a cell). Identity for digests; check OG-7's timing and the memory
    ceiling on the devices.
 3. **X-05, true only for a grid of at least one cell.** On an empty grid the copies fail differently (render
    underflows `gw - 1`; the others panic in `clamp`). Callers guard today (`shore_cover` returns early). Keep
@@ -360,10 +377,14 @@ none hides a change of data or of causal place the way the two `consolidate` cal
    identity with `terrain::bil_c` only if FU-01 adopts the terrain form. Decide that in FU-01, not in R2.
 5. **M-01, sites missing from the framing table.** `cartalith_terrain::stage_trace::fnv` (not a test module) and
    the gate module `world_digest` produce values the R2-0 gates record. They belong in the "must stay
-   bit-identical" row. Every basis site read is xor-then-multiply (FNV-1a); no multiply-first site was found.
+   bit-identical" row. Every fold read is xor-then-multiply (FNV-1a); no multiply-first site was found. Not
+   read: the two folds in `device_stage_bench` (the basis lines were found, the fold lines were not in the
+   window read) and `lod_worker`'s word-wise digest (M-07, a different function by its own doc).
 
 Confirmed without a flag: X-01, X-02, X-03 (keep the audit's length assertions), X-06 (all three end in
-`cartalith_jsmath::js_hypot`), H-01 (given H-02's precondition; the design already makes the storage grow),
+`cartalith_jsmath::js_hypot`), H-01 (erosion's moving-hole heap against the swap form in `civ::DijkstraHeap`
+and urban `astar`'s `push` / `pop`, all read; given H-02's precondition; the design already makes the storage
+grow),
 H-04 (keep the audit's note: the two differ only for a path of fewer than two cells, by the sign of zero),
 M-05, O-05 (the three formulas are token-equal; only the gate differs).
 
