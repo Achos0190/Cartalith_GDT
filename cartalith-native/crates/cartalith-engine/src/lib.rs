@@ -203,7 +203,7 @@ pub mod preview;
 /// The generation stages `generate_terrain_inner` calls (`REFACTOR_PLAN.md` T8): one function per stage, each declaring
 /// what it reads and writes. Private: nothing outside generation may run a stage on its own.
 mod stages;
-use stages::*;
+use stages::{carve, late, passes, relief, substrate, surface, GenState, OrogenRelief, Routing, Settled};
 
 /// Per-kernel GPU-versus-CPU hashes and timings, run on each device to find
 /// which GPU kernel makes a seed's world differ between devices
@@ -3091,7 +3091,7 @@ pub(crate) fn flexure_gpu(
     Some(broad.iter().map(|&v| (v as f64 / mx) as f32).collect())
 }
 
-/// GF-2's switch point inside `generate_terrain_inner` (`GEOLOGY_FIRST_SCOPE.md`
+/// GF-2's switch point inside the generation stages (`GEOLOGY_FIRST_SCOPE.md`
 /// §4.1, §4.2, §4.9; owner Rulings BH and BJ): each landform call site goes
 /// through one of these methods, which take the rock-reading form when `on`
 /// and the legacy call **verbatim** otherwise.
@@ -3504,7 +3504,7 @@ pub struct BeltEnvelope {
     /// CB-4b: how many ocean-ocean margin stamps ([`cartalith_terrain::btype::ARC_OO`] polylines) are left in the stamped
     /// field `S0` is built from, counted after [`belt_replaces_stamp`] took the belt's own off: 0 at the front tier, which
     /// draws the island arc itself, and the margin's own at the full tier. Lets a test see the call in
-    /// [`tectonic_substrate`], not only the rule.
+    /// `stages::substrate::orogeny`, not only the rule.
     pub arc_stamps: usize,
     /// CB-6 (study section 11.10, round 4): stage 5's record ([`cartalith_terrain::belt::structure::Structure`]): the
     /// whalebacks in metres and their axes in planet km (both empty with `tect.belt_folds` off). Its `field`, stage 5's
@@ -3852,7 +3852,7 @@ pub const GPU_PATH_KERNELS: [&str; 2] = ["plate_assignment", "base_field_blur"];
 /// The GPU device set a generation of `p` runs on, or `None` for the CPU path:
 /// `None` unless `p.use_gpu` is on, the VRAM budget allows `p`'s grid
 /// (`gpu_allowed_for_grid`), a device opens, and it supports the grid (the hard
-/// device limit -- see the long comment at this call in `generate_terrain_inner`).
+/// device limit -- see the long comment in `stages::relief::devices_and_routing`).
 /// One function so the New World preview (`preview::preview_field`) takes the
 /// path Create takes: the GPU path is a different world for the same seed (its
 /// plate assignment and plate-base blur differ slightly from the CPU's,
@@ -3902,7 +3902,7 @@ pub(crate) struct Substrate {
 /// **The land levelling, with this world's switches** (Ruling IH's `hypsometry::remap_land_heights`, with Ruling II's
 /// basins, Ruling IL's keep share and Ruling KI's bound as `p` turns them on; nothing when `p.hypsometry_earth` is off):
 /// `field` in the normalised field's units, `sea` its sea level, `protect` the per-cell protection weight (`None`:
-/// none). One body for its two call sites, so they cannot drift apart: the old site in `generate_terrain_inner`, after
+/// none). One body for its two call sites, so they cannot drift apart: the old site, S12's `stages::relief::remap_land`, after
 /// the belts, volcanoes and the sea-level solve (every world but a causal belt's), and CB-3's site in the tectonic
 /// substrate, on the ground under a causal belt before its envelope joins (study section 11.1, stage 3: "with today's
 /// arguments ... and no belt protection").
@@ -4106,7 +4106,7 @@ fn world_sea_level_without(islands: &[bool], field: &[f32], continentality: f64)
 /// **Whether the late breach leaves a cell out of its mask as deep sea** (CB-4, `tect.belt_causal`): true only where a
 /// causal belt was drawn (`causal_drawn`) and the cell `h` lies more than the notch cap `max_depth` (field units, the
 /// 50 m `OrogenTuning::breach_max_depth_m`) under `sea_level`: an enclosed forearc sea is a sea, not a hollow for
-/// `orogen::breach_belt_pits` to fill (800 km seed 2, `generate_terrain_inner`'s late breach says more). Must never
+/// `orogen::breach_belt_pits` to fill (800 km seed 2, `stages::late::late_belt_breach` says more). Must never
 /// answer true with `causal_drawn` false: the switch-off arm's mask is the old one, bit for bit.
 fn breach_leaves_deep_sea(causal_drawn: bool, h: f32, sea_level: f64, max_depth: f64) -> bool {
     causal_drawn && f64::from(h) < sea_level - max_depth
@@ -4204,7 +4204,7 @@ struct Cb8Ground<'a> {
 }
 
 /// **The orogen relief stage** (owner Ruling CU item 1; CB-0; CB-8's steps 1-3 in `MOUNTAIN_BELT_REALISM_STUDY.md`
-/// section 11.10, "CB-8's build specification, rock-free"), as [`generate_terrain_inner`] runs it after the substrate
+/// section 11.10, "CB-8's build specification, rock-free"), as S6 (`stages::relief::orogen_relief`) runs it after the substrate
 /// and before volcanism: the relief term ([`cartalith_terrain::orogen::apply_orogen_relief`]), the dissection stand-in
 /// ([`orogen_dissect`]) and, on a causal belt, CB-8's erosion ([`cartalith_terrain::belt::dissect::dissect`]).
 /// Returns the belt weight the relief used (the late breach and the plateau protection read it).
@@ -4278,7 +4278,7 @@ fn cb8_relief_zones(zone: &[u8]) -> Vec<u8> {
     zone.iter().map(|&z| if z == NONE { NONE } else { FOLD_BELT }).collect()
 }
 
-/// The cells the late breach (`orogen::breach_belt_pits`, at the end of [`generate_terrain_inner`]) may lower, or
+/// The cells the late breach (`orogen::breach_belt_pits`, in S22, `stages::late::late_belt_breach`) may lower, or
 /// where it must fill raise: 1 for the dissected belt (belt weight at or over `pin`, every cell
 /// [`orogen_dissect`] did not pin), 0 elsewhere. With `zone` (CB-0, `tect.belt_causal`; owner Rulings KK and KM,
 /// `MOUNTAIN_BELT_REALISM_STUDY.md` sections 11.1 and 11.7) also every cell a belt zone covers: the BR-4 ablation
@@ -4291,10 +4291,12 @@ fn late_breach_cells(belt: &[f32], pin: f32, zone: Option<&[u8]>) -> Vec<u8> {
         .collect()
 }
 
-/// `generate_terrain`'s body, with one test-only escape hatch:
+/// `generate_terrain`'s body: the generation stages ([`stages`]) in the order they run, and what passes between them. The
+/// order is the reference's plus the port's own stages; `CAUSAL_ORDER_DESIGN.md` §4.2 is the order R1.5 moves it to. A
+/// stage's work belongs in its function, never here. One test-only escape hatch:
 /// `force_precarve_flow` restores the reference's own literal call order
 /// (the pre-carve `computeFlow(true)` that the carve path never reads --
-/// see its call site below and `DECISIONS.md` §7f). Nothing but
+/// see `stages::surface::precarve_discharge` and `DECISIONS.md` §7f). Nothing but
 /// `precarve_flow_skip_leaves_generation_bit_identical` passes `true`; it
 /// exists so that "the skip changes nothing" is a proof this crate can run
 /// rather than an argument in a comment.
@@ -4919,8 +4921,8 @@ mod tests {
     /// bit-identical to BR-2's belts (folds of 5-14 km are sub-cell there and fade out, `FOLD_MIN_CELLS`); a 3 200 km
     /// window at 1 024 cells (3.1 km) moves, its fold belt far more than the land no belt reaches, and its rock reads
     /// the folds (LB-3: shale in the fold belt's synclines, none without the folds). MUTATIONS: `folds: p.tect.belt_folds`
-    /// as `folds: false` in [`tectonic_substrate`] leaves the fine window unmoved; passing `fold: &[]` to `BeltRock` in
-    /// [`generate_terrain_inner`] leaves its synclines capped.
+    /// as `folds: false` in `stages::substrate::orogeny` leaves the fine window unmoved; passing `fold: &[]` to `BeltRock` in
+    /// `stages::surface::geology_column` leaves its synclines capped.
     #[test]
     fn belt_folds_move_only_drawn_belts_on_a_fine_grid() {
         let mut classic = WorldParams::defaults(160, 102, 12_345);
@@ -5171,7 +5173,7 @@ mod tests {
     /// window of the same seed reads the pairs it shares with the 3 200 km one at the same convergence, length and
     /// summit to the bit (kilometres only: the length is read on the planet's grid, not the window's), and a world map
     /// reads its lengths from the same grid. MUTATIONS:
-    /// `causal: Some(causal)` as `causal: None` in [`tectonic_substrate`] leaves no margin lines; `if p.peak_earth {
+    /// `causal: Some(causal)` as `causal: None` in `stages::substrate::orogeny` leaves no margin lines; `if p.peak_earth {
     /// peak_from_energy_earth } else { peak_from_energy }` with its arms swapped reads the other fit.
     #[test]
     fn belt_causal_draws_each_margins_own_crest() {
@@ -5240,7 +5242,7 @@ mod tests {
     /// convergence. The switch off draws no belt in either. MUTATIONS: `let front = !gate_open && p.tect.belt_causal;` as
     /// `let front = false;` (and `belt_inputs.filter(|_| gate_open || front)` then shuts the window: no envelope);
     /// `let v_cm = if cz.front { 0.0 } else { v_cm };` in `belt::causal_sections` as `let v_cm = v_cm;` (the front tier
-    /// reads its real convergence: summit and plateau); `front` dropped from `Causal { .., front }` in [`tectonic_substrate`]
+    /// reads its real convergence: summit and plateau); `front` dropped from `Causal { .., front }` in `stages::substrate::orogeny`
     /// as `front: false`.
     #[test]
     fn belt_causal_draws_the_front_tier_where_the_gate_is_shut() {
@@ -5266,7 +5268,7 @@ mod tests {
     /// window (the front tier, an island arc to the south-west), the switch on carries arc cells, and some of the cells
     /// that stood under the sea in `S0` finish above it (islands) while most of the arc's S0-sea cells stay under it
     /// (straits: a chain, not a wall). The same window with the switch off, and a window whose gate is open (the full
-    /// tier), carry no arcs. MUTATIONS: `belt.arc.clone()` in [`tectonic_substrate`] as `Default::default()` (no island
+    /// tier), carry no arcs. MUTATIONS: `belt.arc.clone()` in `stages::substrate::orogeny` as `Default::default()` (no island
     /// stands).
     #[test]
     fn belt_causal_stands_an_island_chain_on_the_front_tier_arc() {
@@ -5300,7 +5302,7 @@ mod tests {
         assert!(!belt_replaces_stamp(ARC_OO, false), "the full tier keeps the island arc's stamp");
     }
 
-    /// Protects: the **call** that takes the island arc's stamp off in [`tectonic_substrate`], not only the rule
+    /// Protects: the **call** that takes the island arc's stamp off in `stages::substrate::orogeny`, not only the rule
     /// ([`belt_replaces_stamp`], which the test above reads alone: the verifier found that `belt_replaces_stamp(pl.kind, false)`
     /// at the call survived every belt test). [`BeltEnvelope::arc_stamps`] counts the ocean-ocean polylines left stamped in
     /// `S0`'s field. The 800 km 160 x 102 windows of seeds 1, 2, 3, 5 and 6 draw the front tier and carry island-arc
@@ -5424,7 +5426,7 @@ mod tests {
     /// 2 000 (4 079 as built, 530 with the rule dropped). (2) **Bar B13a on this world, islands included** (the verifier's
     /// finding 5 on `0f5bb3fb`: +0.0064 there, over the 0.005 bar): the finished land share with the switch is within 0.005 of
     /// the switch off's (+0.0030 as built: 0.3009 without, 0.3039 with, 6 802 island cells). MUTATION: `&& !deep_sea(i)`
-    /// dropped from the mask in [`generate_terrain_inner`]'s late breach (the enclosed deep sea falls to 530: red on (1)).
+    /// dropped from the mask in `stages::late::late_belt_breach` (the enclosed deep sea falls to 530: red on (1)).
     /// (2) is the B13a bar's own row for this world and is guarded in the harness by the island constants; no one literal
     /// turns it red.
     #[test]
@@ -5451,7 +5453,7 @@ mod tests {
     /// than the lake classifier's depth (0.004 of the field, `cartalith_civ::LAKE_DEPTH`, which this crate cannot name)
     /// under their Priority-Flood fill, with the reference against the same world levelled on the ground's own basins
     /// (`SUBSTRATE_OWN_BASINS`): at least 10 % more with the reference (measured 2026-12-20: 715 against 581). MUTATION: `substrate_basin_ref(Some(&joined))` as
-    /// `substrate_basin_ref(None)` in [`tectonic_substrate`] (the two arms are then one), and this goes red.
+    /// `substrate_basin_ref(None)` in `stages::substrate::causal_height` (the two arms are then one), and this goes red.
     #[test]
     fn the_substrate_levelling_keeps_the_basins_the_envelope_rims() {
         let mut p = app_flag_window(71_077_345);
@@ -5560,10 +5562,10 @@ mod tests {
     /// under 1 m) has its finished median within 30 m of the levelled ground's (432 m levelled, 429 m finished as built;
     /// 356 m finished with the old remap site run again, 2026-12-15. At CB-3's scale the bound was 80 m, with 546 / 527 /
     /// 358 m: CB-3b's ground stands lower, so the old site's second pass moves it less). MUTATIONS: `level_land(p, &mut ground, sea, None, false, gw, gh, world);` deleted in
-    /// [`tectonic_substrate`] (a, c); `if p.hypsometry_earth && causal_sea.is_none() {` as `if p.hypsometry_earth {` in
-    /// `generate_terrain_inner` (d); `let sea_level = if let Some(s) = early_sea {` as `let sea_level = if let Some(s) =
-    /// early_sea.or(causal_sea) {` there, and `Some(if p.world_structure.enabled {` as `Some(if let Some(s) = causal_sea
-    /// { s } else if p.world_structure.enabled {` (b).
+    /// `stages::substrate::causal_height` (a, c); `if p.hypsometry_earth && causal_sea.is_none() {` as `if p.hypsometry_earth {` in
+    /// `stages::relief::remap_land` (d); `let sea_level = if let Some(s) = early_sea {` as `let sea_level = if let Some(s) =
+    /// early_sea.or(sea.causal_sea) {` in `settle_sea_level`, and `Some(if p.world_structure.enabled {` as `Some(if let Some(s) = sea.causal_sea
+    /// { s } else if p.world_structure.enabled {` in `ceiling` (b).
     #[test]
     fn belt_causal_levels_the_ground_before_the_envelope() {
         let p = cb3_window();
@@ -5619,7 +5621,7 @@ mod tests {
     /// itself: on this window some cells' ground differs from `S0` (the stamps the zones replace), and none does farther
     /// than the zone mask's blur from every drawn zone (three times [`cartalith_terrain::belt::SMOOTH_KM`]). MUTATION:
     /// `envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone()));` as `envelope = Some((raw0,
-    /// height(Some(&oro)), env_m, belt.lines.clone()));` in [`tectonic_substrate`] (CB-2's survivor `ground_unused`).
+    /// height(Some(&oro)), env_m, belt.lines.clone()));` in `stages::substrate::orogeny` (CB-2's survivor `ground_unused`).
     #[test]
     fn belt_causal_ground_loses_the_stamps_under_its_zones() {
         use cartalith_terrain::belt::zone;
@@ -5684,7 +5686,7 @@ mod tests {
     /// cells: +6.4 % as built; read at `S0`'s own range (CB-3's scale) the same ground stood far above it (the mutants'
     /// figures are in `causal-belts-cb3b-2026-12-15/README.md` section 8). The belt-free world never reaches the causal
     /// branch, so the reference is independent of the code under test. MUTATIONS: `ground_field(&raw0, &under, share,
-    /// top)` as `ground_field(&raw0, &under, share, f32::NEG_INFINITY)` in [`tectonic_substrate`] (the stamped top never
+    /// top)` as `ground_field(&raw0, &under, share, f32::NEG_INFINITY)` in `stages::substrate::causal_height` (the stamped top never
     /// passed); `smooth_orogeny(&build_orogeny_field(&graph.polylines,` as `smooth_orogeny(&build_orogeny_field(&[],`
     /// there (the stamped field read without its stamps); and `belt::ground_field`'s own (its terrain test's).
     #[test]
@@ -5752,7 +5754,7 @@ mod tests {
     /// least 80 % of them carry the cover's limestone or sandstone (LB-B5's share; the rest may be a volcanic cap).
     /// And a Classic world with the geology model on never reads the switch, its rock included (identity by control
     /// flow: no planet frame, no belt). MUTATIONS: passing `belt: None` to `build_geology` in
-    /// [`generate_terrain_inner`] puts GF-1's band back and this goes red.
+    /// `stages::surface::geology_column` puts GF-1's band back and this goes red.
     #[test]
     fn a_drawn_belt_reaches_the_rock_column() {
         use cartalith_terrain::geology::Rock;

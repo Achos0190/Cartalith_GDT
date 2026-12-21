@@ -2,10 +2,12 @@
 //! substrate itself (S4) is `tectonic_substrate`. See the parent module for the rules these functions keep.
 
 use super::{BeltRockRecord, OrogenRelief, Routing, SeaSolver};
-use crate::{fill_tilt_for, late_breach_cells, open_gpu_set, orogen_relief_stage, roughness_for, BeltEnvelope, Cb8Ground, WorldParams};
-use crate::level_land;
-use cartalith_terrain::{apply_world_structure_sea_level, compute_resistance, generate_continentality_field, Plate, StressResult};
-use cartalith_terrain::stamp_craters;
+use crate::{
+    fill_tilt_for, late_breach_cells, level_land, open_gpu_set, orogen_relief_stage, roughness_for, BeltEnvelope, Cb8Ground, WorldParams,
+};
+use cartalith_terrain::{
+    apply_world_structure_sea_level, compute_resistance, generate_continentality_field, stamp_craters, Plate, StressResult,
+};
 
 /// **S2, continentality** (`generateContinentalityField`): where the continents lie, `None` on a classic world. ADDS: a
 /// root input, positional noise from the seed.
@@ -82,7 +84,7 @@ pub(crate) fn devices_and_routing(p: &WorldParams) -> (Option<cartalith_gpu::Gpu
     // report instead of inferring (owner ruling 19, 2026-09-06, deleted the
     // Performance window this used to be read for; the reading moved to
     // Diagnostics). Recorded HERE and not beside the
-    // `record_usage` call at the tail of this function: that one is inside an
+    // `record_usage` call at the tail of `generate_terrain_inner`: that one is inside an
     // `if let Some(set)`, so a CPU-only run would leave the last GPU run's
     // reading standing. Every path through this line has just decided, so
     // both answers -- a backend, or "no device at all" -- are written on every
@@ -117,7 +119,7 @@ pub(crate) fn devices_and_routing(p: &WorldParams) -> (Option<cartalith_gpu::Gpu
 /// judged on and drops the record.
 pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, field: &[f32]) -> SeaSolver {
     // CB-3 (`tect.belt_causal`, a causal belt drawn): the sea level the substrate levelled the ground against (study
-    // section 11.1, stage 3, step 1, `S0`'s), `None` everywhere else. The world does not keep it: every level below is
+    // section 11.1, stage 3, step 1, `S0`'s), `None` everywhere else. The world does not keep it: every later level is
     // solved after the volcanoes (section 11.8's fallback for bar B13a: kept, `S0`'s level left a rim of land a few metres
     // high round the coasts, +0.010 of the map on 3 200 km 31337 and +0.007 on 71077345, measured 2026-12-14, against
     // 0.005), on the exact order statistic under the switch ([`SeaSolver::solve`]). Read to skip the old remap site and to
@@ -158,7 +160,7 @@ pub(crate) fn orogen_relief(
     // `compute_height`'s own uplift term `t` (rebuilt here exactly as that
     // function forms it) and judges land against the sea level this world will
     // be split at: `p.sea_level` on a classic world, the archetype's histogram
-    // anchor otherwise (re-taken after volcanism below; the term never moves a
+    // anchor otherwise (re-taken after volcanism, S11; the term never moves a
     // cell across the split, so the anchor's sea/land count is unchanged).
     let mut orogen_belt: Option<Vec<u8>> = None;
     // The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) only.
@@ -178,7 +180,7 @@ pub(crate) fn orogen_relief(
         let tune = cartalith_terrain::orogen::OrogenTuning::default();
         // CB-0 (`tect.belt_causal`, Rulings KK and KM): the zones the belt drew, where one was drawn (`belt_rock` is
         // `None` on Classic worlds, without a planet frame and where Ruling KF's gate kept the stamps). Off, `None`,
-        // and the relief and the breach below are as before by control flow.
+        // and the relief and S22's breach are as before by control flow.
         let causal_zone = belt_rock.filter(|_| p.tect.belt_causal).map(|(zone, _, _)| zone.as_slice());
         // CB-8 (study section 11.10, "CB-8's build specification, rock-free", steps 1-3): where a causal belt is drawn,
         // `None` with the switch off or no causal belt drawn ([`orogen_relief_stage`] says what it changes).
@@ -213,7 +215,7 @@ pub(crate) fn orogen_relief(
     }
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S6 orogen relief", "ran" => p.tect.orogen_relief, "field" => field, "orogen_belt" => orogen_belt, "belt_weight" => belt_weight, "cb7_cut_m" => cb7_rock.as_ref().map(|c| &c.1));
     drop(oro);
-    // Stage 3's record served the relief stage (CB-8) and the sea solve's choice; nothing below reads it.
+    // Stage 3's record served the relief stage (CB-8) and the sea solve's choice; no later stage reads it.
     drop(belt_env);
     OrogenRelief { orogen_belt, belt_weight, cb7_rock }
 }
@@ -286,7 +288,7 @@ pub(crate) fn volcanism(
             // Ruling CX item 4: with the grid-aware cinder law, the metres
             // per unit the FINAL field will have -- on a World Structure
             // world the sea is re-anchored after the stamps
-            // (`apply_world_structure_sea_level`, below), so it is estimated
+            // (`apply_world_structure_sea_level`, S11), so it is estimated
             // here from the same rule on the pre-volcano field. Measured: on
             // 24601's archipelago the configured sea gave 6 897 m per unit
             // where the final field has 12 557, so every cone the law sized
@@ -402,7 +404,7 @@ pub(crate) fn craters(p: &WorldParams, field: &mut [f32], impact_field: &mut [f3
         // reads the same coefficient rather than a private anchor -- owner
         // ruling 2, 2026-09-02, §7l-ii. Read RAW, not through
         // `hillslope_extent_scale`: that correction is a discretisation fix for
-        // the one-cell Laplacian below, while `crater_degradation_tau` works in
+        // S20's one-cell Laplacian, while `crater_degradation_tau` works in
         // km and Myr and wants the physical quantity. Read whether or not
         // `passes.hillslope` is on, because a diffusivity is a property of the
         // landscape rather than of which passes the user enabled. Also inert
@@ -414,7 +416,7 @@ pub(crate) fn craters(p: &WorldParams, field: &mut [f32], impact_field: &mut [f3
         // it no longer flattens soft-top volcano ground to a rectangle of 1.0.
         // Gated on the same condition the volcano stamps' `soft_top` is (the
         // orogen switch), which is what put ground above 1 before this stage
-        // and what saturates the top after it (`soft_ceiling_to` below). Off,
+        // and what saturates the top after it (`soft_ceiling_to`, S10). Off,
         // the reference's square-window clamp runs unchanged.
         p.tect.orogen_relief,
         field,
@@ -495,8 +497,8 @@ pub(crate) fn settle_sea_level(p: &WorldParams, sea: &SeaSolver, early_sea: Opti
     // promised land fraction holds regardless of how tectonicEnergy/
     // oceanDepth reshaped the height distribution -- everything from here
     // down reads `sea_level`, not `p.sea_level`. Under Ruling DB the level
-    // was settled above (`early_sea`), from the old-top field. CB-3: under a
-    // causal belt too (`causal_sea` above says why).
+    // was settled in S10 (`early_sea`), from the old-top field. CB-3: under a
+    // causal belt too ([`arc_islands_sea`] says why).
     let sea_level = if let Some(s) = early_sea {
         s
     } else if p.world_structure.enabled {
@@ -538,7 +540,7 @@ pub(crate) fn remap_land(
     // The protection weight: the orogen belt (its plateaus) or a volcanic edifice (its own
     // proximity weight, `volcanic_field`), whichever is larger, so the crests -- range summits and
     // the cones that are most worlds' highest points -- keep their heights (Ruling IH).
-    // The land the remap kept, so the coast can be held end to end (below, before `WorldState`).
+    // The land the remap kept, so the coast can be held end to end (S24).
     // CB-3 (`tect.belt_causal`, a causal belt drawn): the land was levelled in the substrate, before the envelope joined
     // (`causal_sea` is that branch's sea level), and nothing levels it again here; the coast hold still runs.
     let mut land_at_remap: Option<Vec<bool>> = None;

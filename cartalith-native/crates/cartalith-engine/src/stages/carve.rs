@@ -23,7 +23,7 @@ use cartalith_hydrology::{
 pub(crate) fn carve_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
     // Erosion (stage 5): the light physical erosion pass below is this
     // stage's real, generation-time work (`progress.rs`'s own doc
-    // comment on why the earlier climate-priming pass above gets no
+    // comment on why the earlier climate-priming pass, S17, gets no
     // bump of its own).
     crate::progress::advance(crate::progress::EROSION);
     // The surface before the block: the rebound's reference (S19a) and what S19d measures the cut from.
@@ -34,7 +34,7 @@ pub(crate) fn carve_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
     dynamic_lithology(p, &pre, &st.field, &mut st.resistance_field);
     rock_glacial(p, s.sea_level, &s.rock, &st.temperature, &mut st.geology, &mut st.resistance_field, &mut st.field);
     coastal(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &mut st.geology, &mut st.field);
-    // enforceRiverChannels(): always a no-op here -- see the module
+    // enforceRiverChannels(): always a no-op here -- see the crate's
     // doc comment.
     //
     // Hydrology (stage 6): `build_channels`/`strahler_from_receivers`/
@@ -47,7 +47,7 @@ pub(crate) fn carve_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
     // (3) recompute so overlay + rainfall reflect the carved valleys
     //
     // Climate (stage 7): this refresh -- not the priming pass computed
-    // before Erosion above -- is climate's real, final, stored state on
+    // before Erosion (S17) -- is climate's real, final, stored state on
     // this (default) path. `progress.rs`'s own doc comment explains why
     // the earlier pass gets no bump: showing it would walk the counter
     // backward from Climate to Erosion/Hydrology, which `advance`'s
@@ -90,7 +90,7 @@ fn light_erosion(
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     // (1) light physical erosion pass -- natural, discharge-weighted
     // valley networks. `rainfall` here is still the PRE-carve field
-    // JS computed above; refreshClimate() doesn't run again until
+    // JS computed in S17; refreshClimate() doesn't run again until
     // step (3), exactly matching the reference's own read order.
     // `max(4, round(iters·0.6))` today; GF-7's clock scales it by τ
     // (linear, §4.12) only with the processes on and τ ≠ 1.
@@ -138,7 +138,7 @@ fn threshold_hillslope(p: &WorldParams, sea_level: f64, rock: &RockContext, geol
 fn karst(p: &WorldParams, sea_level: f64, rock: &RockContext, rainfall: &[f32], geology: &mut Geology, field: &mut [f32]) {
     // GF-5 (§4.6, §3.1's order: after the threshold hillslope, before
     // glacial): karst dissolution on exposed soluble rock, reading the
-    // priming climate's `rainfall` (the post-carve refresh is below).
+    // priming climate's `rainfall` (the post-carve refresh is S19h).
     // Only with `geology_karst` on; otherwise no statement runs.
     rock.karst(p.geology_karst, geology, field, rainfall, sea_level, p.peak_m);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S19c karst", "field" => field);
@@ -173,8 +173,8 @@ fn rock_glacial(
     // coastal pass (§3.1's order: glacial, rebound, coastal), reading
     // rock, so the network and the carve describe the surface the ice
     // left. It reads the priming climate's `temperature` (the only one
-    // computed by now; the post-carve refresh is below). Off -- the app
-    // and the parity path -- it stays in the passes block, after the
+    // computed by now; the post-carve refresh is S19h). Off -- the app
+    // and the parity path -- it stays in S20's passes, after the
     // trace, rock-blind, as before. This moves every processes-on world
     // that runs glacial (the app's own parameters do); none ships.
     if rock.on && p.passes.glacial {
@@ -205,7 +205,7 @@ fn coastal(
     // move (`cartalith-godot/tests/params_it/gf4_glacial_coastal.rs`, `gf4_bars`;
     // `GEOLOGY_FIRST_SCOPE.md` §7 "GF-4 measured"). Off -- the app and the parity path today --
     // nothing here runs. With `carve_rivers` off there is no trace, and
-    // the pass stays in the passes block below.
+    // the pass stays in S20's passes.
     //
     // Its estuary cut reads a discharge; here that is the same quantity
     // the passes block used to hand it (rain-weighted flow over the
@@ -298,7 +298,7 @@ fn river_trace(
         // Ruling ER: channels follow the rough accumulation tree.
         routing.rough.as_ref(),
     );
-    // Kept past the channel build for one more reader: the carve below
+    // Kept past the channel build for one more reader: the carve
     // leaves the depressions this surface fills standing as lakes rather
     // than trenching their rims (`carve_channel_network`, Ruling BD). Only
     // the integrated surface is an owned fill; without integration it is
@@ -445,7 +445,7 @@ fn postcarve_refresh(
         compute_flow_with(gw, gh, &route, Some(rainfall), true, world, routing.rough.as_ref())
     };
     *temperature = compute_temperature(gw, gh, field, None, climate_params);
-    // CPU on both paths, as the first weather pass above (Ruling EZ item 3).
+    // CPU on both paths, as S17's (Ruling EZ item 3).
     *rainfall = simulate_weather_with(gw, gh, field, p.climate.w_iters, 0.0, weather_params, p.climate.rain_upsample());
     apply_climate_moisture_correctors_with(
         gw,

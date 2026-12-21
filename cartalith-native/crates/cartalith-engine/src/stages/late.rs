@@ -142,7 +142,7 @@ pub(crate) fn late_volcano_rows(
     field: &mut [f32],
 ) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
-    // Ruling DJ item 3: the supervolcano stamped above becomes its hotspot
+    // Ruling DJ item 3: the supervolcano S13 stamped becomes its hotspot
     // parent's row (an old quiet caldera), before the late kinds read the
     // table's summit zones and before the dry craters and the flows read
     // activity. Moves no cell. See `VolcanismParams::kind_supervolcano`.

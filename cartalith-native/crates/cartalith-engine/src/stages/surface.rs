@@ -1,10 +1,8 @@
 //! Stages S14 to S18: the rock under the settled relief, and the first drainage and climate on it, before anything erodes.
 //! See the parent module for the rules these functions keep.
 
-use super::{BeltRockRecord, Cb7Record};
-use super::Routing;
-use crate::{geo_clock, Geology, GeologyAbsent, RockContext, WorldParams};
-use crate::sea_level_base_temps;
+use super::{BeltRockRecord, Cb7Record, Routing};
+use crate::{geo_clock, sea_level_base_temps, Geology, GeologyAbsent, RockContext, WorldParams};
 use cartalith_climate::{
     apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
 };
@@ -39,7 +37,7 @@ pub(crate) fn geology_column(
     // flow. Every input is final here and none is a product of erosion or of
     // climate -- which is what makes this the model and not the legacy
     // `build_lithology` label (defined on the finished, eroded, rained-on
-    // surface). With `geology_processes` on (GF-2) the landform calls below
+    // surface). With `geology_processes` on (GF-2) the landform stages
     // read it through `RockContext` (§4.1, §4.2, §4.9).
     let geology = if p.geology_model {
         let row_lat: Vec<f64> =
@@ -83,19 +81,19 @@ pub(crate) fn geology_column(
 /// The gate every rock-reading process after S14 goes through ([`RockContext`]), from the column S14 made. Pure; must
 /// never be `on` without a column.
 pub(crate) fn rock_context(p: &WorldParams, sea_level: f64, world_top: f32, geology: &Geology) -> RockContext {
-    // GF-2: whether the landform processes below read the column. Off
+    // GF-2: whether the landform stages (S15, S19, S20) read the column. Off
     // whenever the column is absent (`geology_model` off: the parity path) or
     // `geology_processes` is off (the app today, §5.6) -- and then every call
-    // below is the legacy statement, verbatim.
+    // they make is the legacy statement, verbatim.
     let rock_on = p.geology_processes && geology.column().is_some();
     RockContext {
         on: rock_on,
         contrast: p.tect.resist,
         r_expose: cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea_level, p.peak_m) as f32,
         // GF-7 (§4.12): the clock shares the rock gate, so with the processes
-        // off (the app today) or at τ = 1 every count below is today's.
+        // off (the app today) or at τ = 1 every count they read is today's.
         clock: geo_clock::GeoClock::new(rock_on, p.geo_age),
-        // 1.0 unless Ruling DB's higher ceiling is on (`world_top` above).
+        // 1.0 unless Ruling DB's higher ceiling is on (S10's `world_top`).
         top: world_top,
     }
 }
@@ -180,7 +178,7 @@ pub(crate) fn priming_drainage(p: &WorldParams, sea_level: f64, routing: &Routin
     // and measured by `gpu_divergence_bench`).
     //
     // Integrated drainage (`p.integrate_drainage`, `RC_ENGINE_CHANGES.md`
-    // §6g): every flow accumulation below routes over the depression-filled
+    // §6g): every flow accumulation routes over the depression-filled
     // surface of the field *as it is at that call* -- the carve moves the
     // field between them, so each takes its own. `routing_view` borrows
     // `field` unchanged when the flag is off, so the off path is the old call.
@@ -236,7 +234,7 @@ pub(crate) fn priming_climate(
     // applyOceanCurrents() (reference HTML lines 5270-5288): gated on
     // p.climate.currents, off by default in this port -- see
     // WeatherParams::currents's own doc comment. computeSeasons() stays
-    // deferred (module doc comment).
+    // deferred (crate doc comment).
     if p.climate.currents {
         apply_ocean_currents(
             gw,
@@ -284,7 +282,7 @@ pub(crate) fn precarve_discharge(
     // every overlay may read at any moment, so the reference has to keep it
     // current between the two ops. Here it is a *local*, and when
     // `p.carve_rivers` is on (the default) every statement in the carve
-    // block below reads `field`, `pre`, `stress`, `resistance_field`,
+    // block reads `field`, `pre`, `stress`, `resistance_field`,
     // `rainfall` and its own `flow_for_network` -- never `flow_discharge` --
     // before step (3) overwrites it wholesale. So on the default path the
     // call's result is discarded unread: 402 ms of a measured 4.83 s

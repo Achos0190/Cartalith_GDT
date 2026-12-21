@@ -2,15 +2,16 @@
 //! drives them, for generation and for the New World preview alike, so none may record progress or a GPU backend (that
 //! function's doc says why). See the parent module for the rules these functions keep.
 
-use crate::WorldParams;
-use crate::plate_base_blur_r;
-use crate::{belt_replaces_stamp, gate_peak_m, peak_from_energy, peak_from_energy_earth, world_structure_orogeny_ks, PEAK_CM_PER_UNIT};
-use crate::{level_land, substrate_basin_ref, BeltEnvelope};
+use crate::{
+    belt_replaces_stamp, gate_peak_m, level_land, peak_from_energy, peak_from_energy_earth, plate_base_blur_r, substrate_basin_ref,
+    world_structure_orogeny_ks, BeltEnvelope, WorldParams, PEAK_CM_PER_UNIT,
+};
 use cartalith_terrain::planet_window::PlanetFrame;
-use cartalith_terrain::{assign_plates, build_plates, compute_warp, Plate, WorldStructure};
-use cartalith_terrain::{build_age_field, compute_flexure, compute_heterogeneity, gauss_blur, StressResult};
-use cartalith_terrain::{build_orogeny_field, compute_height, smooth_orogeny, tag_boundary_types, trace_boundaries, HeightParams, OrogenyParams};
-use cartalith_terrain::normalize_field;
+use cartalith_terrain::{
+    assign_plates, build_age_field, build_orogeny_field, build_plates, compute_flexure, compute_height, compute_heterogeneity, compute_warp,
+    gauss_blur, normalize_field, smooth_orogeny, tag_boundary_types, trace_boundaries, HeightParams, OrogenyParams, Plate, StressResult,
+    WorldStructure,
+};
 
 /// **S4a, the domain warp** (`buildWarp`): per-cell offsets that bend the plate edges and the noise, `None` where the warp
 /// is under half a cell. ADDS: a root input, positional noise from the seed.
@@ -46,7 +47,7 @@ pub(crate) fn plates(
     // `planet_window::window_plates` (CPU: a nearest-plate search at each
     // cell's planet position, not the JFA), and its crust per cell from
     // `window_crust`; the map's own warp still shapes heterogeneity and height
-    // below. Off (the switch, a world map, a Classic world) nothing here moves.
+    // (S4i, S4k). Off (the switch, a world map, a Classic world) nothing here moves.
     let (plates, window_id, window_frame) = if windowed {
         let (plates, id, frame) = cartalith_terrain::planet_window::window_plates(gw, gh, window_km, p.tect.seed, tect_plates, p.tect.lloyd, p.tect.warp);
         (plates, Some(id), Some(frame))
@@ -119,7 +120,7 @@ pub(crate) fn window_crust(
     // In a window the margins are typed by the crust they cross (one plate there
     // spans continent and ocean); `None` is `compute_stress` exactly. The
     // window also returns its coast relief, laid on the base field after the
-    // blur below (`planet_window::window_crust`; the BR-1 coast fix, 2026-12-13).
+    // blur in S4g (`planet_window::window_crust`; the BR-1 coast fix, 2026-12-13).
     let (window_crust, coast_relief) = match window_cf.map(|(ocean_depth, cf)| {
         let cell_km = window_km / gw as f64;
         cartalith_terrain::planet_window::window_crust(cf, plate_id, plates, p.world_structure.continentality, ocean_depth, gw, cell_km, p.tect.seed)
@@ -367,7 +368,7 @@ pub(crate) fn orogeny(
             peak_m: p.peak_m,
             trench_k,
             // CB-6 (`tect.belt_causal`; study section 11.10, step 1): under the causal switch BR-3's fold field does not
-            // join the envelope; `tect.belt_folds` there turns CB-6's whalebacks on instead (`belt::structure`, below).
+            // join the envelope; `tect.belt_folds` there turns CB-6's whalebacks on instead (`belt::structure`, in S4k).
             // Off, BR-3's field as before, by control flow.
             folds: p.tect.belt_folds && !p.tect.belt_causal,
             // Ruling KF's gate reads BR-2's sections under CB-2 as well (since CB-4 it chooses the tier, `front` below, and

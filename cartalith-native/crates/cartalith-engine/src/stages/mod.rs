@@ -19,8 +19,7 @@ pub(crate) mod relief;
 pub(crate) mod substrate;
 pub(crate) mod surface;
 
-use crate::{world_sea_level, world_sea_level_without, WorldParams};
-use crate::{Geology, RockContext};
+use crate::{world_sea_level, world_sea_level_without, Geology, RockContext, WorldParams};
 use cartalith_climate::{ClimateParams, WeatherParams};
 use cartalith_hydrology::ChannelResult;
 
