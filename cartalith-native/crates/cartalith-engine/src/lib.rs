@@ -4722,7 +4722,6 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S4 substrate", "field" => field, "plate_id" => plate_id, "base_raw" => base_raw, "age_field" => age_field, "oro" => oro, "window" => window);
     let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
     let causal_sea = sea.causal_sea;
-    let solve_sea = |f: &[f32]| sea.solve(p, f);
     let OrogenRelief { orogen_belt, belt_weight, cb7_rock } = relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
     let mut resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
 
@@ -4732,143 +4731,11 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let mut impact_field = vec![0f32; gw * gh];
     let mut volcano_trace = relief::volcanism(p, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
     relief::craters(p, &mut field, &mut impact_field);
-    // H2 (Ruling CU item 1, app-side): with the orogen switch on, the stamps
-    // above did not cut summits flat at 1 (`soft_top`) and the relief term may
-    // have lifted crests past 1, so the top saturates smoothly here first; the
-    // clamp below then bounds only the bottom. Off, the clamp alone runs, as
-    // the reference does.
-    //
-    // Ruling DB item 3 (`TectonicParams::high_ceiling`): the same smooth top
-    // saturating toward `orogen::high_ceiling_top(sea_level)` instead of 1 --
-    // twice the world's land range above the sea, so twice `peak_m` in metres
-    // whatever the sea level. Because that top depends on the sea level, the
-    // sea level is settled first, and from the field as the old top would
-    // have left it (through `soft_ceiling` and the clamp at 1): the World
-    // Structure solve bins the histogram over the field's own min..max, so a
-    // higher maximum would widen every bin and move the threshold by up to
-    // one bin, which moves coasts on a flat archipelago (Ruling DA's
-    // cone-scaling trial failed 24601's bars this way). Read through the old
-    // top, the solve sees the same numbers as before, so the sea level is
-    // identical by construction. Off, the order is the reference's: top,
-    // clamp, then the solve on the clamped field.
-    let high_top = p.tect.orogen_relief && p.tect.high_ceiling;
-    let early_sea: Option<f64> = if high_top {
-        Some(if p.world_structure.enabled {
-            let old_top: Vec<f32> = field
-                .iter()
-                .map(|&v| (cartalith_terrain::orogen::soft_ceiling(v as f64) as f32).clamp(0.0, 1.0))
-                .collect();
-            solve_sea(&old_top)
-        } else {
-            p.sea_level
-        })
-    } else {
-        None
-    };
-    // Ruling IE (`WorldParams::peak_earth`): the cones are capped near 1.3x `peak_m`, not twice it.
-    let headroom = if p.peak_earth { cartalith_terrain::orogen::EARTH_CONE_HEADROOM } else { cartalith_terrain::orogen::HIGH_CEILING_HEADROOM };
-    let top = early_sea.map_or(1.0, |s| cartalith_terrain::orogen::high_ceiling_top_with(s, headroom));
-    if p.tect.orogen_relief {
-        for v in &mut field {
-            *v = cartalith_terrain::orogen::soft_ceiling_to(*v as f64, top) as f32;
-        }
-    }
-    // The clamp bounds the bottom at 0 and the top at the world's ceiling: 1
-    // as the reference clips, or the higher top under Ruling DB (where the
-    // saturation above already holds the field under it).
-    let world_top = top as f32;
-    for v in &mut field {
-        *v = v.clamp(0.0, world_top);
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S10 ceiling", "field" => field, "world_top" => world_top, "early_sea" => early_sea);
-
-    // applyWorldStructureSeaLevel() (reference HTML lines 2603-2617): a
-    // no-op at World-Structure's default `enabled:false` -- `sea_level`
-    // stays `p.sea_level` unchanged. When enabled, re-anchors sea level
-    // against the ACTUAL generated field's histogram so the archetype's
-    // promised land fraction holds regardless of how tectonicEnergy/
-    // oceanDepth reshaped the height distribution -- everything from here
-    // down reads `sea_level`, not `p.sea_level`. Under Ruling DB the level
-    // was settled above (`early_sea`), from the old-top field. CB-3: under a
-    // causal belt too (`causal_sea` above says why).
-    let sea_level = if let Some(s) = early_sea {
-        s
-    } else if p.world_structure.enabled {
-        solve_sea(&field)
-    } else {
-        p.sea_level
-    };
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S11 sea level", "sea_level" => sea_level);
-
-    // ---- Ruling IH: land heights toward Earth's curve (`WorldParams::hypsometry_earth`) ----
-    // Here because it needs the settled sea level (the land/sea split it must keep) and must come
-    // before every stage that reads relief: the geology column, erosion, rivers, lakes, climate,
-    // glaciers and settlements all then see one terrain (`HEIGHT_DISTRIBUTION_SCOPE.md` §4 rejects
-    // a metres-only remap, H3, because a field that erodes as a plateau and draws as a lowland
-    // disagrees with itself). After the World Structure solve, so the solve reads the field it
-    // always read and the coast is the same. Off, nothing runs.
-    // The protection weight: the orogen belt (its plateaus) or a volcanic edifice (its own
-    // proximity weight, `volcanic_field`), whichever is larger, so the crests -- range summits and
-    // the cones that are most worlds' highest points -- keep their heights (Ruling IH).
-    // The land the remap kept, so the coast can be held end to end (below, before `WorldState`).
-    // CB-3 (`tect.belt_causal`, a causal belt drawn): the land was levelled in the substrate, before the envelope joined
-    // (`causal_sea` is that branch's sea level), and nothing levels it again here; the coast hold still runs.
-    let mut land_at_remap: Option<Vec<bool>> = None;
-    if p.hypsometry_earth {
-        land_at_remap = Some(field.iter().map(|&h| h as f64 > sea_level).collect());
-    }
-    if p.hypsometry_earth && causal_sea.is_none() {
-        // Ruling II (`WorldParams::hypsometry_ii`): the belt's protection spread outward so the
-        // plateau's drop to the plain is not a wall, and each basin's depth kept below its sill.
-        // Off, the belt's own weight and no basin rule: exactly Ruling IH's remap.
-        let skirt = belt_weight.as_deref().map(|b| {
-            if p.hypsometry_ii {
-                let r = (cartalith_terrain::hypsometry::SKIRT_KM / (p.map_width_km / gw as f64)).round().max(0.0) as i64;
-                cartalith_terrain::hypsometry::soften_belt_skirt(b, gw, gh, r, world)
-            } else {
-                b.to_vec()
-            }
-        });
-        let protect: Vec<f32> = match skirt.as_deref() {
-            Some(b) => b.iter().zip(&volcanic_field).map(|(&b, &v)| b.max(v)).collect(),
-            None => volcanic_field.clone(),
-        };
-        // Ruling KQ (d) (`WorldParams::hypsometry_kq`): only where belts were drawn in km. Classic worlds and shut gates
-        // also reach `GAMMA_MAX` now and then, and their heights are the ones Rulings KI and KJ accepted.
-        level_land(p, &mut field, sea_level, Some(&protect), p.hypsometry_kq && belt_rock.is_some(), None, gw, gh, world);
-    }
-    drop(belt_weight);
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S12 land remap", "ran" => p.hypsometry_earth && causal_sea.is_none(), "field" => field, "land_at_remap" => land_at_remap);
-
-    // ---- VA-6 old volcano kinds (calderas, the supervolcano) ----
-    // After the sea level is settled, so a World Structure world's solve
-    // reads the field without them and no coast moves through it; before the
-    // geology column and erosion, which act on them as on every edifice.
-    // Each is off in `WorldParams::defaults`, so the parity path skips them
-    // by control flow. See `VolcanismParams::kind_caldera`. The flood basalt
-    // (Ruling DJ item 4) is render-only and placed with the late kinds.
-    // The supervolcano's site, kept for its table row, which is written
-    // after the geology column has read the stamped rows (so the column
-    // reads exactly the rows it read before the ruling).
-    let mut super_site: Option<cartalith_terrain::volcano_kinds::SuperSite> = None;
-    if let Some(t) = volcano_trace.as_mut() {
-        let cell_km = p.map_width_km / gw as f64;
-        let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
-        if p.volc.kind_caldera && p.volc.edifice_model && p.volc.morphometry {
-            cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, &mut field, &mut t.edifices, cell_km, world_top);
-        }
-        let drift = |x: f64, y: f64| {
-            let pid = plate_id[(y as usize).min(gh - 1) * gw + (x as usize).min(gw - 1)] as usize;
-            plates[pid].vy.atan2(plates[pid].vx)
-        };
-        if p.volc.kind_supervolcano
-            && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, &field, &base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)
-        {
-            cartalith_terrain::volcano_kinds::stamp_supervolcano(&mut field, &mut volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim);
-            super_site = Some(s);
-        }
-    }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S13 old volcano kinds", "field" => field, "volcanic_field" => volcanic_field, "super_site" => format!("{super_site:?}"), "edifices" => format!("{:?}", volcano_trace.as_ref().map(|t| &t.edifices)));
+    let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
+    let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
+    let land_at_remap = relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, &mut field);
+    let super_site =
+        relief::old_volcano_kinds(p, sea_level, world_top, &plate_id, &plates, &base_raw, volcano_trace.as_mut(), &mut field, &mut volcanic_field);
 
     // ---- GEOLOGY (GF-1, `GEOLOGY_FIRST_SCOPE.md` §2.4, §3.1) ----
     // After volcanism, craters, the clamp and sea level; before the first
