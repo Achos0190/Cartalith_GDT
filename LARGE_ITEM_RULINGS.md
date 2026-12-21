@@ -3239,3 +3239,15 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
    *"This should count for all features in the generation pipeline. Ask fable for the correct causal order and check
    with me on processes."*). Fable (FABLE-ALLOWED, refactor) designs the correct causal order for the whole pipeline
    (`CAUSAL_ORDER_DESIGN.md`); the owner confirms it process by process before R1.5 builds it.
+10. **Answers on the Opus review** (owner, 2026-12-21, on `REFACTOR_DESIGN_REVIEW.md`):
+    - **T8 first:** `generate_terrain_inner` is split into named stage functions with no behaviour change (proven
+      identical against R0) before R1.5's re-orderings, which then move named stages. This one step precedes the
+      fixes, reversing item 1's order for it alone.
+    - **Regenerate keeps all user-made data** (extends item 3): on a same-seed, same-size regenerate, marks, points of
+      interest, custom pins, frozen towns, vault timelines and links, timeline start and end, events, snapshots,
+      sculpt, civ tools and forced lakes survive; only generated data is rebuilt; anything that no longer fits is
+      flagged, never deleted.
+    - **The Windows export drops editor-only addons too** (extends item 5): one exclude list on both presets
+      (probes, `tools/`, editor addons), confirmed by listing the `.pck`.
+    - **RX-05: re-pattern, keep dormant:** stream-power uplift is patterned on the belt envelope so it is causal if
+      ever turned on; its strength stays 0 and Ruling BY stands.
