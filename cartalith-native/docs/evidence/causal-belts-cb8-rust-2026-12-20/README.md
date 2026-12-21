@@ -900,3 +900,76 @@ and one with `E` at most 10 m. "Step" is the toe side less the `E` side, read in
   The fade test also pins the toe's fall and the product, worked by hand. The four Python pins are unchanged and exact.
   **11 named mutants, each alone, all red** (`harness/mutants_toe_edge.log`, `tools/vtoe_mut.py`). The ocean-rim mutant
   survived until the test gained its check.
+
+## 16. Opus check of the toe and the map's edge (`81b2c2c3`, 2026-12-21)
+
+Independent verification of section 15, read on `d6bcc1c4` (`81b2c2c3` plus a GUI-only commit). Two release harnesses
+built from the same tree with the verifier hooks (`harness/verifier_hooks_not_landed.diff`, applied locally and removed),
+one with `81b2c2c3^`'s `dissect.rs`; shipping arm `c0+sh+rk`. Tools: `tools/vtoe.py` (the author's), and the verifier's own
+`tools/vcheck.py`, `tools/vledge.py`, `tools/vcounter.py`, `tools/vmut2.py`.
+
+**Verdict: verified, land with notes; three test gaps closed (tests only, no behaviour change); one shape finding listed
+for the owner.**
+
+- **The code does what section 15 says.** `fade` is the zone fall times the toe fall; on the belt's ground the toe fall is
+  `1 - smoothstep(0, 20, 0)`, exactly 1, so the share there is the old one bit for bit (`x * 1.0`). `ground` drops the `E`
+  gate only. `edges` runs after the run, copies the inward neighbour's cut (diagonal at a corner, the row only on a world
+  map), floors at `min(input, floor)`, skips the sea, a rim with no share and a non-ground neighbour. The creep's `open`
+  reads a rim with a share over the sea as the cell itself. The Ruling BK prose matches the code.
+- **Section 15's table re-derived, identical.** 800 km 71077345: toe step p50 65.7 -> -0.2 m, p99 757.1 -> 244.7 m, over
+  50 m 56.4 -> 6.3 %; relief-stage rim p99 1 441.2 -> 30.1 m (pre-CB-8 30.1); lakes 1 170 -> 1 334. 3 200 km 12345: 53.2 ->
+  -1.4 m, 1 558.7 -> 738.7 m; rim 1 352.4 -> 63.7 m (pre 63.7); lakes 39 870 -> 41 283. The pre-CB-8 fields of the two
+  builds are byte-identical.
+- **Far field and sea: 0 cells moved** (both worlds, both builds; also 0 cells 20 km or more from every `E` over 10 m cell).
+- **No step at either 20 km line.** The change in cut across the toe fall's outer line: p99 0.22 m (max 3.0) on 800 km,
+  2.72 m (max 15.8) on 3 200 km, against p99 13.1 m and 48.6 m between neighbours 15-20 km out. Across the zones' line:
+  0.46 m and 2.27 m (unchanged from section 14).
+- **The edge.** The rim's step to its neighbour is its pre-CB-8 step exactly; the share of rim cells lower than their
+  neighbour (the water leaves the map) is 62.6 % against 62.9 % before CB-8 (800 km) and 49.1 % against 49.1 % (3 200 km),
+  against 2.1 % and 26.7 % before the fix. River cells on the map's edge in the finished world 99 -> 120 and 22 -> 31; the
+  discharge leaving over land edges rises 15 % and 47 %. No outlet stops draining. **No two-row ledge:** row 1 over row 2
+  reads p50 11.9 m, p99 110 m on 800 km, as rows 2-3 (10.4 m, 171 m) and 3-4 (7.5 m, 146 m) do; on 3 200 km 3.5 m and 672 m
+  against 491-1 544 m further in. **Noted, not a defect:** the strip that now drains off the map is cut less than before the
+  fix (top-right corner of 800 km, rows 2-12 and the last 40 columns: about 100-170 m less, e.g. row 3 588 -> 486 m), because
+  the rim is the run's fixed outlet at its uncut height. That is the boundary condition the fix chose (section 15), and
+  what `edge_800_71077345_corner_x6.png`'s grey cut panel shows.
+- **A world map** (world40k 31337, 17 seam rows moved; 12345 has no belt at the seam): the side columns are carved as any
+  column (the cut's change across the seam, p50, 0.015 field units against 0.018 between columns 0 and 1 after the fix; 0.016 against 0.022 before it); the
+  polar rim's step is its pre-CB-8 one (p99 1 164 m against 1 164 m); far field and sea 0.
+- **Raised cells** (the noted D5/D10 lift, section 14): 6 172 -> 6 524 cells raised over 1 m on 800 km, 363 -> 393 on 3 200
+  km; the new ones are toe-side cells (399 and 85, max 94 m and 38 m); the largest raise is unchanged (103.5 m, 107.9 m).
+- **Finding for the owner: a counter-slope at the mountain foot.** The toe side's cut falls from a median 107 m at 0-2 km
+  to 0.7 m at 15-20 km past the toe, faster than the foreland falls away from the belt, so a band past the toe now tilts
+  back toward the mountains. Slope along the distance from the toe (`tools/vcounter.py`), share of toe-side cells that
+  rise away from the belt:
+
+  | band past the toe | 800 km pre-CB-8 | 800 km after | 3 200 km pre-CB-8 | 3 200 km after |
+  |---|---|---|---|---|
+  | 0-2 km | 11.1 % (3.7 % over 10 m/km) | 53.6 % (40.1 %) | 2.9 % (1.5 %) | 32.1 % (22.7 %) |
+  | 2-5 km | 13.5 % | 27.7 % | 7.1 % | 21.7 % |
+  | 5-10 km | 31.0 % | 39.8 % | 21.7 % | 38.2 % |
+
+  The frame shows it as a light band beside the toe in the hillshade. On 3 200 km the lakes within 20 km past the toe rise
+  from 2 293 to 3 004 cells, half that world's lake increase; on 800 km they do not (27 -> 28). Real forelands slope away
+  from the range at the front (fans), with an axial river further out, so this reads as a moat at the foot. Not a small
+  fix: it is the shape of the toe fall (a falling `K` over a flat basin), the owner's to weigh with the parked lake
+  decisions.
+- **Mutants.** Section 15's 11 were not re-run (their log is `harness/mutants_toe_edge.log`). Nine of the verifier's own,
+  each alone (`tools/vmut2.py`, `harness/verifier_mutants_toe_edge.log`): the product as a `min`, the sea rim carved, the
+  rows' inward step dropped, the rim's cut not returned, and the fall's span doubled were red. **Three survived**, and
+  each is now covered:
+  - the open rim's row clause dropped (`j / gw == 0 ||`). The east-west ramp tests the side columns only; the test now also
+    runs the ramp turned a quarter.
+  - D1's ground cut off at a share of 0.3 (a step inside the fall). The toe test now asserts that every inner cell of
+    columns 16-27 moves.
+  - an edge floored at the floor and not at `min(input, floor)`, which raises a rim between the sea and the floor. The 3 x 3
+    case now has an edge at 5 that must stay at 5.
+
+  All three are red against the new tests. A fourth (`open` reading `max(sea, min(h_j, h_i))`) is near-equivalent on these
+  fixtures.
+- **Frames, opened:** the four of section 15, and `frames/verify_toe_edge_800_71077345_east.png` (rows 790-960, columns
+  1848-2047, the map's east edge) with `frames/verify_toe_800_east_x5.png` (its toe, closer). Before, the toe is a sharp
+  bright escarpment line and the cut ends dead at it; after, the cut grades out over about 10 km and the escarpment is
+  gone, with the light counter-slope band described above. The east edge looks no different from the interior.
+- **JS goldens:** `81b2c2c3` touches no golden and CB-8 runs only under `tect.belt_causal`. **`par_test.py`** on the final
+  tree with the test additions: 7 608 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).

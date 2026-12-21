@@ -1,0 +1,15 @@
+# Verifier's own named mutants of 81b2c2c3 (tools/vmut2.py), each alone, belt::dissect tests; first run on 81b2c2c3's tests:
+RED: V1 product as min: ['belt::dissect::tests::the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km --- FAILED']
+RED: V2 sea rim carved by edges: ['belt::dissect::tests::the_maps_edge_is_open --- FAILED']
+RED: V3 inward row as own (top/bottom rows held): ['belt::dissect::tests::the_maps_edge_takes_its_inward_neighbours_cut --- FAILED']
+RED: V4 rim's own cut not returned: ['belt::dissect::tests::the_maps_edge_takes_its_inward_neighbours_cut --- FAILED']
+SURVIVED: V5 top row not open to creep: []
+SURVIVED: V6 ground threshold share > 0.3 (hard step inside the fall): []
+SURVIVED: V7 edge floored at the floor, not min(input, floor) (raises): []
+RED: V9 toe fall span doubled: ['belt::dissect::tests::it_carves_only_inside_the_zones_and_fades_out_beyond --- FAILED', 'belt::dissect::tests::it_moves_only_its_ground --- FAILED', 'belt::dissect::tests::the_carving_fades_out_past_the_toe --- FAILED', 'belt::dissect::tests::the_fade_falls_from_the_zones_edge_to_nothing_at_twenty_km --- FAILED']
+SURVIVED: V10 open rim reads sea-level instead of own cell: []
+# V10 is near-equivalent on these fixtures (the rim's uncut height is over the inner cell's, so min() picks the inner cell): not a test gap.
+# After the verifier's test additions (the turned ramp, columns 16-27 move, an edge under the floor held):
+RED: V5 top row not open to creep: ['belt::dissect::tests::the_maps_edge_is_open --- FAILED']
+RED: V6 ground threshold share > 0.3 (hard step inside the fall): ['belt::dissect::tests::the_carving_fades_out_past_the_toe --- FAILED']
+RED: V7 edge floored at the floor, not min(input, floor) (raises): ['belt::dissect::tests::the_maps_edge_takes_its_inward_neighbours_cut --- FAILED']

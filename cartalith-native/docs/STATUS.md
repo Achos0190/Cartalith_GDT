@@ -1272,6 +1272,16 @@ only under `tect.belt_causal`, which is on in the app since CB-9 and off in `Wor
 - Tests: `the_carving_fades_out_past_the_toe`, `the_maps_edge_takes_its_inward_neighbours_cut`, `the_maps_edge_is_open`,
   and a re-cut `it_moves_only_its_ground`. The fade test also pins the toe's fall. 11 named mutants are red.
   `par_test.py`: 7 608 passed, 0 failed, 232 ignored, 81 binaries.
+- **Opus check (2026-12-21, on `d6bcc1c4`; evidence README section 16): verified, land with notes.** Section 15's table
+  re-derived from two harness builds, identical; the pre-CB-8 fields byte-identical; 0 far-field and 0 sea cells moved; no
+  step at the toe fall's 20 km line (p99 0.22 m and 2.72 m); the rim's step is its pre-CB-8 one, the share of rim cells the
+  water leaves by is kept (62.6 % against 62.9 %, 49.1 % against 49.1 %), more rivers reach the edge (99 to 120, 22 to 31), no
+  two-row ledge; a world map's seam columns are carved as any column (world40k 31337). Three of nine verifier mutants
+  survived (the open rim's row clause, a share cut-off inside the fall, an edge raised to the floor); the tests now cover
+  them (a turned ramp, columns 16-27 move, an edge under the floor held), all red. Tests only, no behaviour change.
+  `par_test.py`: 7 608 passed, 0 failed, 232 ignored, 81 binaries. **Listed for the owner:** past the toe the foreland now
+  tilts back toward the mountains in a band (toe-side cells 0-2 km out that rise away from the belt: 53.6 % against 11.1 %
+  before CB-8 on 800 km, 32.1 % against 2.9 % on 3 200 km), and the toe band's lakes rise 2 293 to 3 004 cells on 3 200 km.
 
 ### The grey bar on 4242's volcano: craters clamp only what they touch (2026-12-21)
 

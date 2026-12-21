@@ -268,9 +268,12 @@ fn it_moves_only_its_ground() {
 /// `E` as D1's gate column 16 was not cut at all, so the step was the whole of column 15's cut; with the fall it
 /// measured 2026-12-21 a median of 33.6 m against a cut of 135.0 m, as the ground's own column-to-column steps run,
 /// 33-44 m over columns 8-15, the cut falling to 73.7 m at column 20 and 0.5 m at 27), and every cell 20 km or more
-/// past the toe (column 28 on) keeps its value bit for bit. MUTATIONS: `E` as D1's gate again (`&& f64::from(inp.env_m[i]) > E_TOE_M` added to
+/// past the toe (column 28 on) keeps its value bit for bit, while every inner cell short of it (columns 16-27, shares
+/// 0.98 down to 0.011) moves, so the fall reaches 0 smoothly and not at a cut-off inside it (verifier 2026-12-21).
+/// MUTATIONS: `E` as D1's gate again (`&& f64::from(inp.env_m[i]) > E_TOE_M` added to
 /// `ground`: the step is column 15's whole cut); the toe's fall dropped from the share (`a * b` as `a` in `fade`: the
-/// far basin carves).
+/// far basin carves); D1's ground cut off at a share of 0.3 (`fade[i] > 0.0` as `fade[i] > 0.3` in `ground`: columns
+/// 24-27 hold, a step inside the fall).
 #[test]
 fn the_carving_fades_out_past_the_toe() {
     let (s, r) = python_flank();
@@ -292,6 +295,9 @@ fn the_carving_fades_out_past_the_toe() {
     for i in (0..s.len()).filter(|&i| i % gw >= 28) {
         assert!(f[i].to_bits() == s[i].to_bits(), "({}, {}) is 20 km or more past the toe and moved: {} to {}", i / gw, i % gw, s[i], f[i]);
     }
+    for i in (gw..s.len() - gw).filter(|&i| (16..28).contains(&(i % gw))) {
+        assert!(f[i] != s[i], "({}, {}) is under 20 km past the toe, has a share, and did not move", i / gw, i % gw);
+    }
 }
 
 /// Protects: the map's edge (Opus check 2026-12-21, owner "Fix both now"; the CB-8 README's section 15). On the
@@ -300,7 +306,8 @@ fn the_carving_fades_out_past_the_toe() {
 /// f32 rounding, and many move by over 1 m; the sea row keeps its value bit for bit; on a world map the side columns are
 /// not edges, and the first row still takes the second's cut. Then `edges` alone on a 3 x 3 map, worked by hand: the
 /// centre's cut of 500 against an edge at 100 with the floor at 10 leaves the edge at 10 (the floor), not -400; an edge
-/// with no share, or under the sea, keeps its value. MUTATIONS: the call to `edges` dropped (the rim stands uncut); the
+/// with no share, or under the sea, keeps its value; and an edge at 5, over the sea but under the floor, stays at 5
+/// (`min(input, floor)` is its own height), never raised to the floor (verifier 2026-12-21). MUTATIONS: the call to `edges` dropped (the rim stands uncut); the
 /// inward column as the cell's own (`inward(x, gw)` as `x`: the side columns stand uncut); the floor dropped
 /// (`.max(s[i].min(inp.floor))` removed: -400).
 #[test]
@@ -336,6 +343,7 @@ fn the_maps_edge_takes_its_inward_neighbours_cut() {
     let mut out = vec![0f32; 9];
     out[4] = 500.0;
     f[2] = -3.0;
+    f[5] = 5.0;
     let s: Vec<f64> = f.iter().map(|&v| f64::from(v)).collect();
     let free: Vec<bool> = (0..9).map(|i| i == 4).collect();
     let mut w = vec![1.0; 9];
@@ -345,6 +353,7 @@ fn the_maps_edge_takes_its_inward_neighbours_cut() {
     edges(&mut f, &mut out, &s, &free, &w, &inp);
     assert_eq!((f[0], f[1], f[3], f[8]), (10.0, 10.0, 10.0, 10.0), "an edge cut to the floor: {f:?}");
     assert_eq!((out[0], f[2], f[6], f[4]), (90.0, -3.0, 100.0, 100.0), "its cut; the sea, no share and the centre kept: {f:?} {out:?}");
+    assert_eq!((f[5], out[5]), (5.0, 0.0), "an edge under the floor is held, not raised to it: {f:?} {out:?}");
 }
 
 /// Protects: the map's edge is open to the run (owner "Fix both now", 2026-12-21; the CB-8 README's section 15). A
@@ -356,7 +365,10 @@ fn the_maps_edge_takes_its_inward_neighbours_cut() {
 /// sea is still the ocean, read at the sea as one inside the map is: the same ramp with a second sea row under it (so
 /// the first sea row is no longer the rim) ends the same, bit for bit. MUTATIONS: the creep's open rim dropped
 /// (`else if open(j) { h[i] }` removed: column 1 stands over the others); `edges` not called; a rim under the sea opened
-/// (`&& h[j] >= inp.sea` dropped from `open`: the last land row is no longer pulled toward the sea).
+/// (`&& h[j] >= inp.sea` dropped from `open`: the last land row is no longer pulled toward the sea). The same ramp turned
+/// a quarter (12 x 16, each column one height, the sea column the last) does not vary north-south, the first and last
+/// rows included, so the open rim's row clause is held too (verifier 2026-12-21: `j / gw == 0 ||` dropped from `open`
+/// survived the east-west ramp, whose side columns alone are tested there).
 #[test]
 fn the_maps_edge_is_open() {
     let gw = 16usize;
@@ -389,6 +401,20 @@ fn the_maps_edge_is_open() {
         }
     }
     assert!(cut > 5.0, "the ramp erodes: largest cut {cut:.2} m");
+
+    // The ramp turned a quarter: cell (y, x) of the 12 x 16 map is cell (x, y) of the 16 x 12 ramp.
+    let (tw, th) = (gh, gw);
+    let tr = |v: &[f32]| -> Vec<f32> { (0..tw * th).map(|i| v[(i % tw) * gw + i / tw]).collect() };
+    let (st, rt) = (tr(&s), tr(&r));
+    let mut ft = st.clone();
+    run(&mut ft, tw, th, false, 1.5625, &env[..tw * th], &rt);
+    for x in 0..tw {
+        let mid = f64::from(ft[7 * tw + x]);
+        for y in 0..th {
+            let v = f64::from(ft[y * tw + x]);
+            assert!((v - mid).abs() < 1e-3, "turned: column {x}: row {y} ends at {v:.4} m, row 7 at {mid:.4} m");
+        }
+    }
 }
 
 /// Protects: a world map erodes across its seam as anywhere else (`DissectInputs::world`: the router, the creep and D1
