@@ -369,6 +369,66 @@ fn the_foreland_keeps_sloping_away() {
     assert!(near(h3[4], 0.0), "the centre carries its diagonal's cut: {h3:?}");
 }
 
+/// Protects: `slope_away` carries the cut outward only, away from the belt, through ground cells only (verifier
+/// 2026-12-21, the CB-8 README's section 18). Three hand-worked cases, 1.5625 km cells, flat or falling 1 m a cell:
+/// - the strip of `the_foreland_keeps_sloping_away` mirrored (the belt on the last column, the foreland toward column
+///   0): the same heights, so the pass reads its cells innermost first whatever the toe faces, not in index order;
+/// - a 2 x 5 toe along a column (the belt on column 0, only its top cell cut, 100 m; every foreland cell 1.5625 km
+///   out): rows 0 and 1 take the cut (directly and diagonally inward), rows 2-4 keep their input, so the cut is never
+///   carried sideways between cells at the same distance;
+/// - the strip with column 5 not ground, under the sea or over it at its input (a cell the run held fixed, as the
+///   map's rim): columns 1-4 carried down to 0 m, column 6 and on keep their input, so the cut is carried through the
+///   ground only.
+/// MUTATIONS (verifier's, each red here and surviving every other test): the sort dropped (index order); the inward
+/// filter as `d[k] <= d[j]`; `free[i] &&` dropped from the pass's cells.
+#[test]
+fn the_carried_cut_runs_outward_only() {
+    let c = 1.5625;
+    let near = |a: f64, b: f64| (a - b).abs() < 1e-9;
+    let pass = |gw: usize, gh: usize, s: &[f64], h: &mut [f64], belt: &[bool], free: &[bool]| {
+        let env: Vec<f32> = belt.iter().map(|&b| if b { 1000.0 } else { 0.0 }).collect();
+        let (zone, blank) = (vec![zone::FORELAND_BASIN; gw * gh], vec![0f32; gw * gh]);
+        let inp = DissectInputs { gw, gh, world: false, cell_km: c, env_m: &env, zone: &zone, rise: &blank, sea: -1000.0, floor: -1000.0, m_per_unit: 1.0, rock: None };
+        slope_away(h, s, free, &inp);
+    };
+    // Mirrored strip: column 15 the belt, cut from 100 m to 0 m; column x stands at 100 - (15 - x).
+    let gw = 16;
+    let s: Vec<f64> = (0..gw).map(|x| 100.0 - (15 - x) as f64).collect();
+    let mut h = s.clone();
+    h[15] = 0.0;
+    let belt: Vec<bool> = (0..gw).map(|x| x == 15).collect();
+    let free: Vec<bool> = (0..gw).map(|x| x < 15).collect();
+    pass(gw, 1, &s, &mut h, &belt, &free);
+    assert!((5..=14).all(|x| near(h[x], 0.0)), "mirrored: columns 5-14 carried down to the belt's cut floor: {h:?}");
+    assert!(near(h[4], 4.625) && near(h[3], 50.5), "mirrored: the let-down: {} and {}", h[4], h[3]);
+    assert!((0..=2).all(|x| h[x] == s[x]), "mirrored: 20 km past the toe and on: untouched: {h:?}");
+    // A toe along a column: 2 columns x 5 rows, flat at 100 m, the belt's top cell cut to 0 m.
+    let (gw, gh) = (2usize, 5usize);
+    let s = vec![100f64; gw * gh];
+    let mut h = s.clone();
+    h[0] = 0.0;
+    let belt: Vec<bool> = (0..gw * gh).map(|i| i % gw == 0).collect();
+    let free: Vec<bool> = belt.iter().map(|&b| !b).collect();
+    pass(gw, gh, &s, &mut h, &belt, &free);
+    let col1: Vec<f64> = (0..gh).map(|y| h[y * gw + 1]).collect();
+    assert!(near(col1[0], 0.0) && near(col1[1], 0.0), "rows 0 and 1 carry the cut: {col1:?}");
+    assert!(col1[2..].iter().all(|&v| v == 100.0), "rows 2-4 are not carried sideways along the toe: {col1:?}");
+    // The strip with column 5 not ground (never processed, its cut 0): under the sea, or over it at its input (a cell
+    // the run held fixed, as the map's rim is). The second is what tells the pass's own `free` test apart.
+    for col5 in [-1100.0, 95.0] {
+        let gw = 16;
+        let mut s: Vec<f64> = (0..gw).map(|x| 100.0 - x as f64).collect();
+        s[5] = col5;
+        let mut h = s.clone();
+        h[0] = 0.0;
+        let belt: Vec<bool> = (0..gw).map(|x| x == 0).collect();
+        let free: Vec<bool> = (0..gw).map(|x| x > 0 && x != 5).collect();
+        pass(gw, 1, &s, &mut h, &belt, &free);
+        assert!((1..=4).all(|x| near(h[x], 0.0)), "column 5 at {col5}: columns 1-4 carried: {h:?}");
+        assert!(h[5] == s[5] && (6..gw).all(|x| h[x] == s[x]), "column 5 at {col5}: nothing carried past it: {h:?}");
+    }
+}
+
 /// Protects: the map's edge (Opus check 2026-12-21, owner "Fix both now"; the CB-8 README's section 15). On the
 /// Python's flank with its rise, every cell zoned, each edge cell over the sea (the first row and the first and last
 /// columns; the last row is the sea) ends at its input less its inward neighbour's cut (diagonally in at a corner), to

@@ -1,0 +1,44 @@
+== region800_s71077345_c0+sh+rk: cell 0.3906 km, mpu 23248.7
+  rising away, pre CB-8 | 0-2: 13.8% ( 4.4% >10) | 2-5: 13.5% ( 3.2% >10) | 5-10: 30.9% ( 5.2% >10) | 10-15: 42.5% ( 7.7% >10) | 15-20: 47.2% (11.5% >10) | 10-20: 44.8% ( 9.6% >10)
+  rising away, base     | 0-2: 54.1% (39.3% >10) | 2-5: 28.0% (15.3% >10) | 5-10: 40.1% (11.5% >10) | 10-15: 53.5% (13.7% >10) | 15-20: 52.2% (13.4% >10) | 10-20: 52.9% (13.5% >10)
+  rising away, fix      | 0-2: 11.3% ( 2.6% >10) | 2-5: 16.8% ( 3.6% >10) | 5-10: 35.2% ( 7.1% >10) | 10-15: 55.1% (17.5% >10) | 15-20: 76.7% (47.4% >10) | 10-20: 65.7% (32.2% >10)
+  toe-side cut m, base | 0-2: p50  106.9 p90  367.8 | 2-5: p50   62.2 p90  203.1 | 5-10: p50   44.0 p90  127.1 | 10-15: p50   14.9 p90   52.9 | 15-20: p50    0.7 p90   10.5
+  toe-side cut m, fix  | 0-2: p50  161.0 p90  469.4 | 2-5: p50  150.8 p90  445.3 | 5-10: p50  112.0 p90  343.0 | 10-15: p50   97.4 p90  218.8 | 15-20: p50   35.6 p90  108.1
+  cells fix != base: 48219; with E > 10: 0; under the sea before: 0; td >= 20 km: 0; 20 km+ from every zone: 0; raised by the fix: 0; max td of a moved cell 20.00 km
+    of those on the map's rim: 121
+  moved by CB-8 at all (fix): far field (20 km+ from zones) 0, sea 0
+  across the 20 km line, |change in cut| (base): pairs 1247, p50 0.00 p90 0.02 p99 0.22 max 2.98 m
+  across the 20 km line, |change in cut| (fix): pairs 1247, p50 2.34 p90 7.77 p99 10.21 max 11.14 m
+  ground's own |4-neighbour step| 15-20 km past the toe, pre: p50 1.8 p90 9.5 p99 111.0 m (cap step 30 m/km x cell 11.7 m)
+  toe step (base): finished p50 -0.2 p99 244.7 over 50 m 6.3% | relief p50 0.3 over 50 m 1.5% (pairs 1731)
+    rim over inner, relief (base): n 887 p50 -2.2 p99 30.1 max 401.7 m | lakes: all 1334, belt side 1143, toe 0-20 km 28, beyond 163
+  toe step (fix): finished p50 -9.2 p99 217.7 over 50 m 3.6% | relief p50 -1.5 over 50 m 0.2% (pairs 1731)
+    rim over inner, relief (fix): n 883 p50 -2.3 p99 30.1 max 401.7 m | lakes: all 1596, belt side 1405, toe 0-20 km 28, beyond 163
+== region3200_s12345_c0+sh+rk: cell 1.5625 km, mpu 21892.0
+  rising away, pre CB-8 | 0-2:  4.7% ( 1.7% >10) | 2-5:  6.7% ( 1.7% >10) | 5-10: 21.6% ( 3.7% >10) | 10-15: 31.5% ( 8.2% >10) | 15-20: 44.2% (19.4% >10) | 10-20: 37.2% (13.3% >10)
+  rising away, base     | 0-2: 34.8% (25.2% >10) | 2-5: 23.0% ( 9.8% >10) | 5-10: 38.4% (12.0% >10) | 10-15: 49.2% (19.7% >10) | 15-20: 54.0% (25.1% >10) | 10-20: 51.4% (22.2% >10)
+  rising away, fix      | 0-2: 13.8% ( 9.6% >10) | 2-5:  9.4% ( 2.9% >10) | 5-10: 23.4% ( 5.2% >10) | 10-15: 41.0% (16.1% >10) | 15-20: 67.1% (41.9% >10) | 10-20: 52.8% (27.7% >10)
+  toe-side cut m, base | 0-2: p50  202.7 p90  782.8 | 2-5: p50  142.6 p90  465.7 | 5-10: p50   66.6 p90  251.9 | 10-15: p50   20.8 p90  100.4 | 15-20: p50    1.2 p90   17.4
+  toe-side cut m, fix  | 0-2: p50  254.0 p90  782.8 | 2-5: p50  210.8 p90  529.3 | 5-10: p50  121.6 p90  371.7 | 10-15: p50   88.5 p90  233.9 | 15-20: p50   32.8 p90  102.4
+  cells fix != base: 9218; with E > 10: 0; under the sea before: 0; td >= 20 km: 0; 20 km+ from every zone: 0; raised by the fix: 0; max td of a moved cell 19.89 km
+    of those on the map's rim: 7
+  moved by CB-8 at all (fix): far field (20 km+ from zones) 0, sea 0
+  across the 20 km line, |change in cut| (base): pairs 1543, p50 0.00 p90 0.49 p99 2.72 max 15.79 m
+  across the 20 km line, |change in cut| (fix): pairs 1543, p50 2.03 p90 29.74 p99 37.50 max 37.50 m
+  ground's own |4-neighbour step| 15-20 km past the toe, pre: p50 7.6 p90 54.9 p99 277.9 m (cap step 30 m/km x cell 46.9 m)
+  toe step (base): finished p50 -1.4 p99 738.7 over 50 m 18.2% | relief p50 -1.6 over 50 m 25.2% (pairs 1217)
+    rim over inner, relief (base): n 220 p50 2.6 p99 63.7 max 69.3 m | lakes: all 41283, belt side 8086, toe 0-20 km 3004, beyond 30193
+  toe step (fix): finished p50 -19.1 p99 739.4 over 50 m 8.4% | relief p50 -23.6 over 50 m 9.2% (pairs 1217)
+    rim over inner, relief (fix): n 220 p50 2.6 p99 63.7 max 69.3 m | lakes: all 38933, belt side 7642, toe 0-20 km 2502, beyond 28789
+### mean variant (verifier's trial, not landed: weighted mean over inward neighbours, weights d_j - d_k)
+  rising away, fix      | 0-2: 43.8% ( 7.8% >10) | 2-5: 48.9% ( 5.6% >10) | 5-10: 57.2% ( 7.0% >10) | 10-15: 68.7% (13.5% >10) | 15-20: 69.1% (28.3% >10) | 10-20: 68.9% (20.8% >10)
+  rising away, fix      | 0-2: 29.4% (16.6% >10) | 2-5: 24.1% ( 5.2% >10) | 5-10: 34.9% ( 5.9% >10) | 10-15: 51.3% (14.2% >10) | 15-20: 64.8% (32.2% >10) | 10-20: 57.4% (22.3% >10)
+### steps the pass adds (vcliff18.py)
+region800_s71077345_c0+sh+rk: toe-side pairs 132950
+  |change in extra cut|: p99 50.5 max 347.2 m; over 50 m 1350, over 100 m 471, over 200 m 181
+  |step| relief: base p99 80.8 max 916.5, over 100 m 851 | fix p99 93.3 max 909.7, over 100 m 1224
+  |step| finished: base p99 370.6 max 1414.7, over 100 m 5083 | fix p99 354.3 max 1187.0, over 100 m 5457
+region3200_s12345_c0+sh+rk: toe-side pairs 32737
+  |change in extra cut|: p99 142.7 max 291.0 m; over 50 m 2892, over 100 m 855, over 200 m 90
+  |step| relief: base p99 377.3 max 1403.7, over 100 m 2060 | fix p99 353.5 max 1403.7, over 100 m 1856
+  |step| finished: base p99 376.1 max 1401.1, over 100 m 2533 | fix p99 369.9 max 1407.3, over 100 m 2541

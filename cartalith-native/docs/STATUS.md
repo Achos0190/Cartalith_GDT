@@ -1268,7 +1268,15 @@ no JS golden moves.
 - `coast_detail`: 9 of 27 digests move (every `c9`); `k1` and `f1` hold. Tests: `the_foreland_keeps_sloping_away` (new), a
   moat check in `the_carving_fades_out_past_the_toe`; 6 new named mutants red, 17 of 17 with section 15's.
 - `par_test.py` after the rebase: 7 609 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).
+- **Opus check, 2026-12-21 (README section 18): the numbers reproduce, the pass is deterministic (1 thread and the pool
+  give byte-identical worlds), cost +0.5 % and +0.2 %; three test gaps closed (`the_carried_cut_runs_outward_only`). Not
+  release-ready as it stands:** the max over the inward 8-neighbours spreads a deep cut in 45-degree cones, and where cones
+  meet it leaves straight, grid-aligned escarpments (800 km: 471 neighbour pairs over 100 m, max 347 m), which the finished
+  world keeps; on one crop the main river and its tributaries now run straight and parallel at 45 degrees for about 50 km. A weighted mean in place of the max brings the
+  moat back (0-2 km rising 43.8 %). The rise past 15 km (47.4 % of cells rising over 10 m/km on 800 km) is real but shows
+  no line. Owner's call: build with it, revert `ae0bfd11`, or a design round.
 
+### CB-8's toe and the map's edge: the carving fades out instead of stopping (2026-12-21)
 
 Evidence: `cartalith-native/docs/evidence/causal-belts-cb8-rust-2026-12-20/README.md`, section 15. Owner: "Fix both now"
 (the two seams in section 14 of the same README). This is default behaviour with no switch (Ruling LA (ar)). CB-8 runs

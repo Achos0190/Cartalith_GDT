@@ -825,7 +825,13 @@ const LET_DOWN_M_PER_KM: f64 = 30.0;
 /// (pairs over 50 m 6.3 % to 32.5 % on 800 km); carrying the cut without a cap left a step of up to 1 450 m at the 20 km
 /// line on flat forelands; scaling it by the toe's fall rose a little at almost every cell; 4-neighbours alone left a
 /// quarter of the cells 0-2 km out rising; carrying it only where the ground fell inward-to-outward in the input left
-/// blocky terraces where that test flipped (the frames). Where two carried cuts meet a faint straight seam remains.
+/// blocky terraces where that test flipped (the frames).
+///
+/// **Known defect** (verifier 2026-12-21, the CB-8 README's section 18): the max over the inward 8-neighbours spreads a
+/// deep cut sideways in a 45-degree cone, and where a cell cannot take it (the deeply cut neighbour is no nearer the belt) the
+/// carried cut stops at a straight, grid-aligned step: up to 347 m across one neighbour pair on 800 km 71077345 (181
+/// pairs over 200 m), which the finished world keeps as a straight escarpment and can steer a river along. A weighted
+/// mean in place of the max removes the cones but brings the moat back (0-2 km past the toe rising: 43.8 %).
 ///
 /// Must never raise a cell, move one off D1's ground or on the belt's ground, or cut one under `min(input, floor)`.
 fn slope_away(h: &mut [f64], s: &[f64], free: &[bool], inp: &DissectInputs) {

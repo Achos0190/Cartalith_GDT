@@ -1,0 +1,15 @@
+# Verifier's own mutants of belt::dissect::slope_away (tools/vmut18.py), each alone, `cargo test -p cartalith-terrain --lib belt::dissect`, 2026-12-21
+# Round 1, on 952bcade's tests:
+SURVIVED equal-d neighbours read (.filter(|&k| d[k] < d[j]) as <=)
+SURVIVED no sort (index order)
+RED      outermost first (the_foreland_keeps_sloping_away, the_carving_fades_out_past_the_toe)
+SURVIVED non-ground cells carried (free[i] && dropped)
+RED      cap read at the neighbour (FADE_KM - d[k]) (the_foreland_keeps_sloping_away)
+RED      pass stops at 10 km (the_foreland_keeps_sloping_away, the_carving_fades_out_past_the_toe)
+SURVIVED floored at the floor, not min(input, floor) (.max(inp.floor)): equivalent, see README section 18
+RED      let-down 40 m/km (the_foreland_keeps_sloping_away)
+RED      let-down 20 m/km (the_foreland_keeps_sloping_away, the_carving_fades_out_past_the_toe)
+# Round 2, with the new test the_carried_cut_runs_outward_only:
+RED      equal-d neighbours read (the_carried_cut_runs_outward_only)
+RED      no sort (index order) (the_carried_cut_runs_outward_only)
+RED      non-ground cells carried (the_carried_cut_runs_outward_only, the case with column 5 over the sea)

@@ -1,0 +1,12 @@
+1 base region800 generate 13500 ms
+1 fix region800 generate 13627 ms
+1 base region3200 generate 7557 ms
+1 fix region3200 generate 7552 ms
+2 base region800 generate 13559 ms
+2 fix region800 generate 13562 ms
+2 base region3200 generate 7536 ms
+2 fix region3200 generate 7556 ms
+3 base region800 generate 13528 ms
+3 fix region800 generate 13596 ms
+3 base region3200 generate 7501 ms
+3 fix region3200 generate 7552 ms

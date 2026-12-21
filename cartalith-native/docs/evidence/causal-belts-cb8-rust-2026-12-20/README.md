@@ -1050,3 +1050,92 @@ under `tect.belt_causal`, so no JS golden moves.
   - `frames/moat_region3200_s12345.png` (rows 1198-1258, columns 867-947). The foreland beside the toe takes a grey
     gradient instead of a white cut-off. The finished world looks almost the same at this scale.
 - **`par_test.py`** (after the rebase onto `680d50f6`): 7 609 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).
+
+## 18. Opus check of the moat fix (`ae0bfd11`, `952bcade`, 2026-12-21)
+
+Independent verification of section 17, read on `952bcade`. One release harness built from that tree with section 16's
+hooks (`harness/verifier_hooks_not_landed.diff`) and a local toggle that skips `slope_away` when `VMOAT_OFF` is set (not
+landed), so base and fix are the same binary; shipping arm `c0+sh+rk`. Tools: `tools/vmoat18.py`, `tools/vcliff18.py`,
+`tools/vframe18.py`, `tools/vwhole18.py`, `tools/vmut18.py`; output `results/verify_moat_2026-12-21.txt`.
+
+**Verdict: the code does what section 17 says, its numbers reproduce, the pass is deterministic; three test gaps closed
+(tests only). Not ready for a release build as it stands: where two carried cuts meet, the pass draws straight,
+grid-aligned escarpments (up to 347 m between two neighbours on 800 km), and the finished world keeps them. This is not
+a small fix.** The owner's call is one of three: build with it, revert `ae0bfd11` (the moat at the foot comes back), or a
+design round first.
+
+- **The counter-slope, re-read by another method.** `vslope.py` projects `np.gradient` onto the gradient of the distance
+  from the toe. `vmoat18.py` takes each cell's direction from its nearest belt cell (the EDT's own index) and samples the
+  height bilinearly one cell ahead and one cell behind along it. Share of toe-side cells rising away from the belt (over
+  10 m/km in brackets):
+
+  | band past the toe | 800 km pre-CB-8 | 800 km base | 800 km fix | 3 200 km pre-CB-8 | 3 200 km base | 3 200 km fix |
+  |---|---|---|---|---|---|---|
+  | 0-2 km | 13.8 % (4.4) | 54.1 % (39.3) | **11.3 % (2.6)** | 4.7 % (1.7) | 34.8 % (25.2) | **13.8 % (9.6)** |
+  | 2-5 km | 13.5 % (3.2) | 28.0 % (15.3) | **16.8 % (3.6)** | 6.7 % (1.7) | 23.0 % (9.8) | **9.4 % (2.9)** |
+  | 5-10 km | 30.9 % (5.2) | 40.1 % (11.5) | **35.2 % (7.1)** | 21.6 % (3.7) | 38.4 % (12.0) | **23.4 % (5.2)** |
+  | 10-15 km | 42.5 % (7.7) | 53.5 % (13.7) | **55.1 % (17.5)** | 31.5 % (8.2) | 49.2 % (19.7) | **41.0 % (16.1)** |
+  | 15-20 km | 47.2 % (11.5) | 52.2 % (13.4) | **76.7 % (47.4)** | 44.2 % (19.4) | 54.0 % (25.1) | **67.1 % (41.9)** |
+
+  Section 17's claim holds by this read too: the moat at the foot is gone (0-2 km back near pre-CB-8).
+- **Section 17's other numbers re-derived, identical:** toe step (finished, E side moved) p50 -0.2 to -9.2 m and over 50 m
+  6.3 to 3.6 % on 800 km, -1.4 to -19.1 m and 18.2 to 8.4 % on 3 200 km; the change in cut across the 20 km line p99 10.21 m
+  (max 11.14) and 37.50 m (max 37.50); the toe-side cut by band (800 km 10-15 km p50 14.9 to 97.4 m, 15-20 km 0.7 to 35.6
+  m); lakes 1 334 to 1 596 (toe band 28 to 28) and 41 283 to 38 933 (3 004 to 2 502).
+- **Where the fix moves cells:** 48 219 cells on 800 km, 9 218 on 3 200 km; 0 with `E` over 10 m, 0 under the sea, 0 at
+  20 km or more past the toe, 0 20 km or more from every zone; the farthest at 20.00 and 19.89 km. **No cell is raised**
+  (fix over base: 0). The extra cut is p50 67 m, p99 351 m, max 444 m on 800 km (p50 55 m, max 382 m on 3 200 km). The rim's
+  step to its inward neighbour is unchanged (p99 30.1 m and 63.7 m); 121 and 7 rim cells change because `edges` copies
+  their neighbour's new cut.
+- **Determinism:** the fix run with `RAYON_NUM_THREADS=1` against the default pool: all 24 dumped files per world
+  byte-identical (the relief stage before and after CB-8, the finished height, flow, water, rivers, rock). By
+  construction too: cells sorted by distance, then index; each reads only strictly nearer cells, which are already final.
+- **Cost** (`harness/cost_verify_moat.txt`, three paired runs, harness `generate`): 800 km 13 528 ms (13 500..13 559)
+  base, 13 596 ms (13 562..13 627) fix, +0.5 %; 3 200 km 7 536 ms (7 501..7 557) and 7 552 ms (7 552..7 556), +0.2 %.
+- **Side effect 1, the rise moved outward: confirmed. It is a shape question and not visible as a line.** It sits at
+  15-20 km: there 47.4 % of 800 km's toe-side cells rise away from the belt at over 10 m/km (13.4 % base, 11.5 % before
+  CB-8), and 41.9 % on 3 200 km (25.1 %, 19.4 %). The foreland is cut about 100 m deeper out to 15 km and climbs back at up
+  to 30 m/km to meet the uncut ground, so the moat's outer wall now stands 15-20 km out, facing the range. The step at
+  the line itself (p99 10.2 m and 37.5 m) is inside the ground's own neighbour steps there (p90 9.5 m and 54.9 m), and the
+  crops show no line at 20 km (`frames/v18_800_line_crop.png`, `frames/v18_3200_a.png`). A smoother taper would only
+  soften that already invisible kink, so it was not built.
+- **Side effect 2, the seam, is a visible artifact and not faint.** The pass takes the max over the inward 8-neighbours,
+  so a deep cut at the toe (a gorge mouth) spreads sideways in a 45-degree cone. Where the cone meets cells it cannot
+  reach (the deeply cut neighbour is no nearer the belt than they are), the carried cut stops at a straight,
+  grid-aligned step as deep as the difference. Toe-side neighbour pairs whose extra cut changes by over 100 m: 471 on 800
+  km (181 over 200 m, max 347 m) and 855 on 3 200 km (90 over 200 m, max 291 m). Relief-stage pairs stepping over 100 m go
+  from 851 to 1 224 on 800 km, and finished-world pairs from 5 083 to 5 457. On 3 200 km the count falls (2 060 to 1 856),
+  because the pass also removes the moat's wall, and 1.56 km cells have larger steps of their own. Frames, opened:
+  - `frames/v18_800_ne_block.png` (rows 200-300, columns 1840-2000, a toe-side lobe between two arms of the belt). A block
+    is cut 300 m or more, with a straight horizontal wall about 27 km long and a straight diagonal one about 40 km long.
+    The finished world keeps both as bright and dark lines, and its rivers run differently there.
+  - `frames/v18_800_seam_x5.png` (section 17's seam, closer). The relief stage shows a straight 45-degree line and a
+    vertical one. In the finished world the main river and its tributaries now run straight and parallel at 45 degrees
+    across the whole crop, about 50 km, where before they wandered (`frames/v18_800_seam_rivers.png`: the finished river
+    mask, base left, fix right, the same rows 560-660 and columns 1320-1440).
+  - `frames/v18_800_seam_crop.png` and `frames/v18_800_line_crop.png` show more of these seams, among them a horizontal
+    one. `frames/v18_800_whole_extra_cut.png` is the whole map's extra cut.
+  - On 3 200 km (`frames/v18_3200_a.png`) the band is about 13 cells wide and no seam reads at this scale.
+- **Tried, not landed:** a weighted mean over the inward neighbours (weights `d_j - d_k`) in place of the max. The cones
+  go, but the moat comes back: 0-2 km rising 43.8 % on 800 km and 29.4 % on 3 200 km (results file). The max is what
+  clears the moat, so the seam is the price of this design. Ways out, each to be measured with this section's reads:
+  - a lateral limit on how fast the carried cut may change between toe-side neighbours. This gives part of the moat back
+    where it binds.
+  - carrying the cut down the drainage instead of along the distance from the toe.
+- **Tests and mutants** (`harness/verifier_mutants_moat.log`). Nine of the verifier's own mutants, each run alone. Five
+  were red. Four survived:
+  - the inward filter as `d[k] <= d[j]` (sideways carry along the toe);
+  - the sort dropped (index order);
+  - `free[i] &&` dropped (carry through cells that are not ground);
+  - the floor as `.max(inp.floor)`.
+
+  The new test `the_carried_cut_runs_outward_only` covers the first three, and each is now red. It mirrors the strip (the
+  toe facing the other way), uses a 2 x 5 toe along a column, and puts a cell that is not ground in the strip, under the
+  sea and over it. The fourth mutant is equivalent: after D10 every ground cell stands at or over `min(s, floor)`, and a
+  neighbour that is not ground has a cut of 0 or less, so the need is 0 wherever `s` is under the floor.
+- **Prose:** `slope_away`'s doc comment called the seam "a faint straight seam". It now states the measured defect.
+  `ae0bfd11` had dropped the heading of section 15's `STATUS.md` entry ("CB-8's toe and the map's edge"), which the done
+  log cites; the heading is restored.
+- **JS goldens:** neither commit touches a golden. `slope_away` is called only from `erode` (CB-8, under
+  `tect.belt_causal`).
+- **`par_test.py`** on the final tree: 7 610 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed).
