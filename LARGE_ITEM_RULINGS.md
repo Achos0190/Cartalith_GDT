@@ -3280,7 +3280,7 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     after at four zooms with its ruler's numbers, and its switch stays off until the owner has seen them
     (`REFACTOR_PLAN.md` OG-10).
 14. **The export's 2154x1642 is correct** (owner, 2026-12-21: "is placed around the map that measures the 2k
-    resolution"): the frame is drawn around a 2048-wide map, so the export probe's "decodes at 2048 px wide" checks
-    (`exportdialog`, all forms) are wrong and are corrected in FX-12 to measure the map inside the frame. The probe's
+    resolution"): the map border is drawn around a 2048-wide map, so the export probe's "decodes at 2048 px wide" checks
+    (`exportdialog`, all forms) are wrong and are corrected in FX-12 to measure the map inside the border. The probe's
     other two failures (a named look leaving the exported pixels unchanged, the overwrite target left at 5 bytes) are
     still triaged in FX-12. Frames: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/failures-review/`.
