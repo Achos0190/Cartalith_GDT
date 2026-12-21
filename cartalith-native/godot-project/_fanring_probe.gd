@@ -343,8 +343,12 @@ func _ready() -> void:
 
 
 ## Screen-space candidate spots (overlay-local) clear of every settlement and landmark, whose tip AND head are on the plate
-## and inside the visible band. `n` of them, spread out.
-func _free_spots(n: int, clear_r: float = 5.0) -> Array:
+## and inside the visible band. `n` of them, spread out. `offsets` (overlay px): every tip the caller will stand at, relative to
+## the spot; each must pass the same clearance, so a second fan placed beside the first (the two-fan case) is clear too.
+## Must never test only the spot itself for a case that places pins elsewhere: a settlement pin under a fan placed off the spot
+## takes `_pick_mark` by the app's nearest-anchor rule (Ruling EW item 4), and that is not what leg M pins (tablet red,
+## 2026-12-21: settlement 20 under the right fan of "two fans of 12", which was placed 4 and 7 radii right of an unchecked spot).
+func _free_spots(n: int, clear_r: float = 5.0, offsets: Array = [Vector2.ZERO]) -> Array:
 	var rect: Rect2 = _ov._displayed_rect()
 	var interior: Rect2 = _ov._interior_rect(rect)
 	var band: Rect2 = (app.viewport as Control).get_global_rect().grow(-90)
@@ -363,15 +367,20 @@ func _free_spots(n: int, clear_r: float = 5.0) -> Array:
 	while y < interior.end.y - step and out.size() < n * 12:
 		var x := interior.position.x + step
 		while x < interior.end.x - step:
-			var tip := Vector2(x, y)
-			var head := tip + Vector2(0.0, -Pin.STEM_RATIO * r)
 			var near := false
-			for o in others:
-				if (o as Vector2).distance_to(tip) < clear_px or (o as Vector2).distance_to(head) < clear_px:
+			for off in offsets:
+				var tip: Vector2 = Vector2(x, y) + (off as Vector2)
+				var head := tip + Vector2(0.0, -Pin.STEM_RATIO * r)
+				if not (interior.has_point(tip) and interior.has_point(head) and band.has_point(_host(tip)) and band.has_point(_host(head))):
 					near = true
+				for o in others:
+					if (o as Vector2).distance_to(tip) < clear_px or (o as Vector2).distance_to(head) < clear_px:
+						near = true
+						break
+				if near:
 					break
-			if not near and interior.has_point(tip) and interior.has_point(head) and band.has_point(_host(tip)) and band.has_point(_host(head)):
-				out.append(tip)
+			if not near:
+				out.append(Vector2(x, y))
 			x += step
 		y += step
 	var picked: Array = []
@@ -740,6 +749,18 @@ func _leg_m() -> void:
 		_ov.set_landmarks_visible(lm_was)
 		return
 	var r: float = _ov._poi_pin_r()
+	## The two-fan cases stand fan B 4 and 7 radii right of fan A: their spot is chosen with every one of those tips clear, at the
+	## most room the world has, the same descending clearance as the single fans (this is spot choice only; no check is relaxed).
+	var pair: Array = []
+	for clear in [12.0, 10.0, 8.0, 6.0, 5.0]:
+		pair = _free_spots(1, clear, [Vector2.ZERO, Vector2(4.0 * r, 0.0), Vector2(7.0 * r, 0.0)])
+		if not pair.is_empty():
+			_p("   two-fan spot clearance %.0f radii" % clear)
+			break
+	_ok("M0: a free place for the two-fan cases (both fans' tips clear)", not pair.is_empty())
+	if pair.is_empty():
+		_ov.set_landmarks_visible(lm_was)
+		return
 	var cases := [5, 12] if _quick else [2, 3, 5, 8, 12, 20]
 	for ci in cases.size():
 		var n: int = cases[ci]
@@ -846,8 +867,8 @@ func _leg_m() -> void:
 		await _frames(8)
 		var bg2 := await _grab()
 		var rect: Rect2 = _ov._displayed_rect()
-		var ids_a := _place(spots[6], 12, "A")
-		var ids_b := _place((spots[6] as Vector2) + Vector2(sep * r, 0.0), 12, "B")
+		var ids_a := _place(pair[0], 12, "A")
+		var ids_b := _place((pair[0] as Vector2) + Vector2(sep * r, 0.0), 12, "B")
 		app.viewport.refresh_annotations()
 		await _frames(8)
 		var ids: Array = ids_a + ids_b

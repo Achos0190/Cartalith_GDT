@@ -4473,8 +4473,21 @@ real map draw where two fans 7 radii apart tilt an outer stalk across open map: 
 of four. Desktop 57 of 57, tablet 41 of 41, phone 94 of 95. Mutants in a scratch copy: the `poi_a` `PinMarker.draw_stalk` line
 -> `pass` reds M3 (0 of 57 desktop, 0 of 95 phone) with M2; the `_draw_fan_leaders(rect, interior)` call in
 `_draw_annotation_marks` -> `pass` reds M3 alone (0 of 57). Frames opened (`two_7` with and without the stalk). `--quick` now runs
-both fan separations. Found, not fixed: on the tablet form M's two-fan picks are red on the unmodified probe as well (a
-settlement pin under the right fan wins `_pick_mark`; row in `OUTSTANDING_WORK.md`).
+both fan separations. Found here: on the tablet form M's two-fan picks were red on the unmodified probe as well (a
+settlement pin under the right fan won `_pick_mark`); fixed in the probe, next entry.
+
+### `_fanring_probe` two-fan spot (2026-12-21)
+
+Probe only; no app code changed. Leg M's "two fans of 12, 4 / 7 radii apart" stood fan A on `spots[6]` and fan B 4 and 7 radii
+to its right, but `_free_spots` had checked only `spots[6]` against settlement pins: on the tablet (1280x800, touch) settlement
+20's pin stood under fan B (frame opened: its teal head shows between the fan's heads), and `_pick_mark`'s nearest-anchor rule
+(Ruling EW item 4: a POI wins only when its anchor is strictly nearer) gave three heads to the settlement. `_free_spots` now takes
+the tips a case will stand at (`offsets`), each held to the same clearance, and the pair has its own spot (clearance 10 radii on
+desktop, 6 on tablet and phone). No check was relaxed. Results: desktop 1600x1000, tablet 1280x800 touch and phone 1080x2340 at
+density 2.8125 each 98 checks, PASS (M3 57/57, 38/38, 94/95). Mutants in a scratch copy, `--legs m --quick`: the pair back on
+`spots[6]` reds both two-fan picks on the tablet (settlement 20 again); `_hit_test_poi`'s `hit_styled(..., lft)` -> `0.0` reds
+four pick checks on desktop; the `poi_a` `draw_stalk` line -> `pass` reds M2 and M3 (0 of 57). Open question for the owner,
+not changed: a press on a POI head drawn on top of a settlement pin selects the settlement (the anchor rule), not what is seen.
 
 ### Probe and tile-test gaps closed (2026-12-20)
 
