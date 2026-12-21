@@ -1,0 +1,7 @@
+M1 drop_list_row: KILLED
+M2 rename_key: KILLED
+   - WorldGen.bank_points_stats	noworld	{cached:int,jobs:int} 
+   + WorldGen.bank_points_stats	noworld	{cached_mutant:int,jobs:int}
+   - WorldGen.bank_points_stats	world	{cached:int,jobs:int} 
+   + WorldGen.bank_points_stats	world	{cached_mutant:int,jobs:int}
+clean DLL rebuilt 797c8a8cf9fdf2d5

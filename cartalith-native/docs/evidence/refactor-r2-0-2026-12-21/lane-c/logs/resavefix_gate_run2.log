@@ -1,0 +1,41 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK project_open(populated_2026-12-21.ctl)
+    open warnings: ["1 frozen town was drawn by older rules or other town switches (open the town in the City Viewer to re-lay)"]
+  OK project_save_with_documents -> C:/cw/g0c_scr/gate2/out/populated_resaved.ctl
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK project_open(project_pre_substrate_2026-09-24.zip)
+    open warnings: []
+  OK project_save_with_documents -> C:/cw/g0c_scr/gate2/out/presub_resaved.ctl
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+cartalith-godot: legacy import: state.civ: 7 faction rows -- faction colours are not stored in the flat layout, so this build's palette supplies them (SAVEFILE_COMPAT.md 15.3)
+cartalith-godot: legacy import: state.places: 1 point of kind "shrine" not imported -- this build has no hand-placed point-of-interest record
+cartalith-godot: legacy import: state.places: 1 place with no kind (the "designate places" tool) not imported -- not a settlement
+cartalith-godot: legacy import: state.places[].economicImportance: carried by 21 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.places[].tradePop: carried by 13 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.places[].tradeVolume: carried by 21 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.civ.ways: 43 ways not imported -- Ruling AU covers settlements, labels and icons, and a way's endpoints index the places array, which this import filters
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK project_open(legacy_records_seed24601.zip)
+    open warnings: ["state.civ: 7 faction rows -- faction colours are not stored in the flat layout, so this build\'s palette supplies them (SAVEFILE_COMPAT.md 15.3)", "state.places: 1 point of kind \"shrine\" not imported -- this build has no hand-placed point-of-interest record", "state.places: 1 place with no kind (the \"designate places\" tool) not imported -- not a settlement", "state.places[].economicImportance: carried by 21 settlements, no home in this build, not imported", "state.places[].tradePop: carried by 13 settlements, no home in this build, not imported", "state.places[].tradeVolume: carried by 21 settlements, no home in this build, not imported", "state.civ.ways: 43 ways not imported -- Ruling AU covers settlements, labels and icons, and a way\'s endpoints index the places array, which this import filters"]
+  OK project_save_with_documents -> C:/cw/g0c_scr/gate2/out/legacy_resaved.ctl
+resavefix probe: PASS

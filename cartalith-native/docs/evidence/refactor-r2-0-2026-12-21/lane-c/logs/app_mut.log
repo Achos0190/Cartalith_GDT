@@ -1,0 +1,8 @@
+probe exit 0
+source restored 371e31fb74024bdc
+MUTANT drop_pois_doc: KILLED
+    == populated_2026-12-21 (app): 50 members
+    == pre_substrate_2026-09-24 (app): 20 members
+    == legacy_records_seed24601 (app): 18 members
+    populated_2026-12-21 (app): member dropped: annotations/pois.json
+    populated_2026-12-21 (app, against the fixture itself): member dropped: annotations/pois.json

@@ -1,0 +1,5 @@
+base 7840 now 7844 added 4 gone 0
+ADDED ('resave_gate', 'app_resave_matches_its_record')
+ADDED ('resave_gate', 'io_resave_matches_its_record')
+ADDED ('resave_gate', 'the_comparator_reports_each_kind_of_difference')
+ADDED ('resave_gate', 'the_populated_fixture_carries_every_kind_of_user_data')

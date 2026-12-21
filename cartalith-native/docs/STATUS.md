@@ -1268,6 +1268,20 @@ advisories fail. `baseline_gui/README.md`: 9 of 15 gate probes red on at least o
 (findings and the causal order fixed before R2, after a T8 identity split; realism decides, app worlds may move, JS
 goldens never). The plan of record is `REFACTOR_PLAN.md` (committed `8e8aaaeb`; it places all 126 `cartalith-godot` `.rs` files, counted with `find src -name '*.rs'` at R0), **awaiting the owner's approval; no code has changed**.
 
+### Refactor R2-0 lane C: the save re-save gate (G0-d, GT-save) and the `#[func]` shape dump (G0-e2, GT-func) (2026-12-21)
+
+Test-only, branch `r2-0-lane-c` from `a3405de2`; no product code changed. **G0-d**: `cartalith-godot/tests/resave_gate.rs`
+re-saves three real archives (a populated format-3 project written by the app through `_resavefix_probe.gd --build`,
+committed as `tests/fixtures/resave_gate/populated_2026-12-21.ctl`; the pre-substrate format-2 fixture; the flat legacy
+fixture) and compares every member's name, order, method, decompressed and compressed bytes against the fixture itself
+(populated) or a committed record, plus the format-3 method rule. The default `cargo test` route is io-level
+(`read_project`/`write_project`) and **cannot see `project_bridge.rs`'s document builders** (a cdylib); the app route
+(probe re-save, then the `#[ignore]`d test with `RESAVE_APP_OUT`) covers them until T4. Mutants dropping a member and
+changing one member's method went red on both routes. **G0-e2**: `_func_shape_probe.gd` checks
+`_func_shape_list.txt` (all 929 `#[func]`s: 271 called, 658 excluded with reasons) against `ClassDB` and prints each
+called function's return type and keys with no world and with the G0-d world; byte-stable over two windowed runs.
+Evidence and commands: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/lane-c/README.md`.
+
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
 
 **Reverted the same day** (owner, "Revert it, build"; Ruling LA (at)): the Opus check found straight escarpments up to 347 m and 45° parallel rivers where carried cuts meet. The code is `680d50f6`'s again; the moat at the foot stands (`POST_REFACTOR_DECISIONS.md` item 5). The text below records what was tried.
