@@ -3197,3 +3197,14 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
      one is flagged to the owner, not folded into R1.5.
    - **Still owner questions:** realism against speed, realism against user data or old saves, and cases where it is
      unclear which version is more realistic.
+3. **Regenerate keeps the user's own marks** (owner, 2026-12-21, "Keep them"): `release_world` today drops the user's
+   icons, labels, infrastructure and colour paint on every regenerate; R1.5 keeps them where they still apply (same
+   seed and size); a new world still starts clean.
+4. **The `cargo deny` advisories are fixed in R1.5** (owner, 2026-12-21, "Yes, in R1.5"): 16 RustSec findings (`zip`
+   8.6.0, `serde_json`, `zstd`) and 4 yanked serde crates, upgraded before R2, each its own verified commit with saves
+   and goldens identical, never inside a structural step. This is the owner ruling that the `Cargo.toml` edits need.
+5. **The Windows export excludes the probes and `tools/`** (owner, 2026-12-21, "Exclude them"): the Windows preset's
+   `exclude_filter` matches the Android one, within the owner's standing probe-scene authorisation for
+   `export_presets.cfg`; confirmed by listing the `.pck`.
+6. **Refactor timings are PC only for now** (owner, 2026-12-21): the 6T before/after runs when the owner is home and
+   says so; the standing no-device rule holds.
