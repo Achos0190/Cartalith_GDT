@@ -1,8 +1,10 @@
 # Duplicate audit (Ruling LC items 15 and 16), 2026-12-21
 
 Read-only. Tree: worktree `C:/cw/dupa` at `c096a431`. Code drift since the census tree `926d06b9`:
-`git diff --stat 926d06b9 c096a431 -- cartalith-native/crates` touches test and gate files only (R2-0 lanes), so
-every census symbol still names today's code. Symbols are cited, not line numbers, wherever a symbol exists.
+`git diff --stat 926d06b9 c096a431 -- cartalith-native/crates` lists 14 files. They are the R2-0 gates
+(`tests/layering.rs`, `tests/resave_gate.rs` and fixtures, `export_digest.rs`, `gate_world.rs` and
+`info_tile_digest.rs`, which `lib.rs` declares as `#[cfg(test)] mod`, its only change), plus `device_stage_bench`'s
+`SNAP_WORLD` reader. No product function changed, so every census symbol still names today's code. Symbols are cited, not line numbers, wherever a symbol exists.
 
 Classes (the brief's four, one per row):
 - **TRUE**: same inputs, same job, same output by construction. The evidence names what makes the inputs equal.
@@ -25,20 +27,19 @@ scans (`dyn_calls_shell.txt`, `dyn_names_shell.txt`).
 
 | Family | Rows | TRUE | SEPARATE | NEAR | UNSURE |
 |---|---|---|---|---|---|
-| Lakes (L) | 19 | 7 | 4 | 8 | 0 |
+| Lakes (L) | 21 | 7 | 5 | 9 | 0 |
 | X1 sweep, samplers and blurs (X) | 12 | 7 | 1 | 4 | 0 |
-| Priority floods and ocean seeding (F) | 13 | 0 | 9 | 4 | 0 |
+| Priority floods and ocean seeding (F) | 14 | 0 | 9 | 5 | 0 |
 | H1: heaps, step cost, searches (H) | 5 | 3 | 1 | 1 | 0 |
 | M1: FNV and hashes (M) | 7 | 2 | 1 | 4 | 0 |
 | Noise (N) | 5 | 0 | 4 | 1 | 0 |
 | Distance transforms (D) | 4 | 0 | 2 | 2 | 0 |
 | S1: shell (S) | 5 | 1 | 0 | 4 | 0 |
-| Other families (O) | 9 | 2 | 5 | 2 | 0 |
-| **Total** | **79** | **22** | **27** | **30** | **0** |
+| Other families (O) | 12 | 4 | 6 | 2 | 0 |
+| **Total** | **85** | **24** | **29** | **32** | **0** |
 
 Dead code (section 5): 8 Rust symbols not reached; of the census's 14 unreferenced `#[func]`s, **13 not reached and
-1 reached** (`town_frozen_count`, by `_resavefix_probe.gd`); 19 GDScript functions not reached (the census says 22
-but lists 19 names).
+1 reached** (`town_frozen_count`, by `_resavefix_probe.gd`); all 22 GDScript functions of the census not reached.
 
 Headlines:
 - **Lakes.** One classification body (`render::water_bodies_floored_balanced`), reached by every production path
@@ -66,9 +67,9 @@ Plan step: the `REFACTOR_PLAN.md` step the row touches, or "new" if no step name
 | Id | Class | Members | Evidence | Step |
 |---|---|---|---|---|
 | L-01 | TRUE | `sea_live_bridge::water_bodies_at` ; `render::water_bodies_floored_balanced` | The first is one line: it passes its nine arguments through unchanged. The census asked whether the drawn map and civ use the same function. They do: both `WorldGen::drawn_water_bodies` and `compute_civilisation` call `water_bodies_at` | T2-a |
-| L-02 | TRUE | `render::water_bodies_floored`, `water_bodies_floored_keep` ; `water_bodies_floored_balanced` | Wrappers that pass `None` for `keep` / `balance`. Grep of production `src/` (excluding `#[cfg(test)] mod` bodies) finds no caller outside the two wrappers themselves, so both are test-only APIs | new (X1 dead-API candidate) |
-| L-03 | SEPARATE | `WorldGen::drawn_water_bodies` ; `compute_civilisation`'s `water_bodies_at(&ws.field, …, sea_level = ws.sea_level, forced_lakes, ws.volcanoes, balance)` | Same body, different time. Civ's copy is a snapshot taken at absorb or recompute and stored in `CivData::water_bodies`. The drawn copy is rebuilt under `drawn_water_key`. Writers in between: `set_sea_level_live` (`self.sea_level`), sculpt commits (the field), `merge_forced_lakes` (`forced_lakes`), and the `lake_balance` / `lake_inflow_fill` setters. A fresh generate passes `forced = None` and resets the mask (`reset_forced_lakes`), so the two agree right after generation. **Purposes:** the civ copy is what settlements were scored against; the drawn copy is what the map shows now | T2-a |
-| L-04 | TRUE | `TileFields::new` (`water_bodies_floored_balanced(…, None, None, balance)`) then `.with_maar_lakes(ctx, table)` then `.with_forced_lakes(mask)` (only production caller: `lod_worker`, the `TileFields::new(&ctx, grid_rgb…)` chain) ; `water_bodies_floored_balanced(…, forced, keep, balance)` | **Equal by construction.** (1) Maar restore and forcing each only set cells to `2`, so their union is order-free. (2) `with_maar_lakes` rebuilds `build_water_bodies` from the same `water_height`/`rainfall`, which is the `before` the function clones (determinism). (3) The tile's playa, `old==2 && mid!=2`, cleared under every final lake by `clear_playa_under_lakes`, equals `playa_mask(old, final)`, because final lakes ⊇ mid lakes. The census's "same function? UNVERIFIED" is settled | new |
+| L-02 | TRUE | `render::water_bodies_floored`, `water_bodies_floored_keep` ; `water_bodies_floored_balanced` | Wrappers that pass `None` for `keep` / `balance`. No production caller outside the wrappers themselves; 19 test call lines in 9 test files use them (`grep -rn "water_bodies_floored(\|water_bodies_floored_keep(" crates`), so they are a test API, not dead | T2-a |
+| L-03 | SEPARATE | `WorldGen::drawn_water_bodies` ; `compute_civilisation`'s `water_bodies_at(&ws.field, …, ws.sea_level, forced_lakes, ws.volcanoes, balance)` | Same body, different time. Civ's copy is a snapshot taken at absorb or recompute and stored in `CivData::water_bodies`; the drawn copy is rebuilt under `drawn_water_key`. Two writers keep the copies together: `set_sea_level_live` writes both `self.sea_level` and `ws.sea_level` and copies the drawn classification into `civ.water_bodies`, and `erode_bridge`'s force-lake op runs `force_lakes(&mut civ.water_bodies, …)`. Writers that move the drawn copy away from civ's: sculpt commits (the field), and the `lake_balance` / `lake_inflow_fill` setters. Absorb passes `forced = None` after `reset_forced_lakes`; recompute passes `forced_lake_mask()`. **Purposes:** the civ copy is what settlements were scored against; the drawn copy is what the map shows now | T2-a |
+| L-04 | TRUE | `TileFields::new` (`water_bodies_floored_balanced(…, None, None, balance)`) then `.with_maar_lakes(ctx, table)` then `.with_forced_lakes(mask)` (only production caller: `lod_worker`, the `TileFields::new(&ctx, grid_rgb…)` chain) ; `water_bodies_floored_balanced(…, forced, keep, balance)` | **Equal by construction.** (1) Maar restore and forcing each only set cells to `2`, so their union is order-free. (2) `with_maar_lakes` rebuilds `build_water_bodies` from the same `water_height`/`rainfall`, which is the `before` the function clones (determinism). (3) The tile's playa, `old==2 && mid!=2`, cleared under every final lake by `clear_playa_under_lakes`, equals `playa_mask(old, final)`, because final lakes ⊇ mid lakes. (4) The tile's table is the world's: the production snapshot (`lib.rs`, `lod_worker::LithoSource { …, volcanoes: ws.volcanoes.clone() }`) carries it for a generated world, and a loaded save has none on both paths (`drawn_water_bodies` passes `None` there too). The census's "same function? UNVERIFIED" is settled | new |
 | L-05 | NEAR | `export_raster::AtlasFields::build` (`forced = None`) ; `compute_civilisation` (`forced = WorldGen::forced_lakes` on recompute: `lib.rs` `recompute_civilisation`) | The atlas's doc says *"Same call order and arguments as `compute_civilisation`"*, but it passes no forced-lake mask. **Effect:** on a world with forced lakes, the atlas's biome, soil and suitability fields treat forced-lake cells as land, while the civ layer treats them as lake. **Accidental-looking:** the comment *"no forced-lake mask, as before"* was added with the floor (`6f36b146`); no ruling | new |
 | L-06 | NEAR | `project_bridge::WorldGen::loaded_water_mask` (paint gate on project open, `forced = None`) ; the paint gate at generate (`absorb`: `CivData::water_bodies`, forced included) and after a force-lake op (`erode_bridge::apply_force_lake` → `paint.set_water_mask`) | **Effect:** after opening a project with forced lakes, paint dabs land on forced-lake cells until the next force-lake op refreshes the mask. **Accidental-looking:** *"no mask, as before"* | new |
 | L-07 | NEAR | `render::grid_biome_boundary_dist(…, forced, None /*keep*/, balance)` (both callers, `render.rs` ~5219 and `RenderCtx` ~5536) ; base map classification (`keep` = volcano table) | The biome edge band is built from a classification without Ruling DJ item 2's maar exemption. **Effect:** a maar lake that the floor dropped and the map restores gets no water-edge band. **Accidental-looking:** the band leg predates DJ (`586718b0` forced lakes; DJ is `1153bbee`), and no comment mentions maars | new |
@@ -84,6 +85,8 @@ Plan step: the `REFACTOR_PLAN.md` step the row touches, or "new" if no step name
 | L-17 | TRUE | `render::bake_lake_at` ; `render::is_lake_pixel` with `fill_ok == false` | Same clamp (`gw - 1.001`), same corner count, same nearest-cell rule (`round().clamp`). `bake_lake_at`'s doc names it as this rule | new |
 | L-18 | NEAR | shader `shore_field.gdshaderinc::shore_value` (f32, texel-centre UV `uv*size-0.5`, `mix(mix(s00,s10,f.x),mix(s01,s11,f.x),f.y)`, clamp, no x wrap) ; CPU `BakeFields::shore_cover` (f64, `(s0(1-tx)+s1 tx)(1-ty)+(…)ty` over the stored f32 shore field, clamp, no wrap) ; `is_lake_pixel` smooth arm (f64, `(1-tx)(1-ty)d00+tx(1-ty)d10+…`, each corner **recomputed** by `shore_depth_forced_with` in f64 rather than read from the f32 field) | Same convention: cell centres at integers, clamped edge. They differ in precision and in grouping. **Effect:** a pixel whose bilinear value lies within rounding of zero can be water in one and land in another (tile against base map against export bake). The docs claim *"a tile draws exactly the water the base map draws"*; the code is equal only up to rounding. **Accidental-looking** | new |
 | L-19 | NEAR (test, deliberate) | `tests/civ_it/golden_parity_settlement_suitability.rs::legacy_build_water_bodies` (+ `LegacyMinHeap`) ; `build_water_bodies` | A frozen pre-Ruling-Q/T oracle. Its doc: *"Must never call through to `cartalith_civ::build_water_bodies`, or be updated for later rule changes."* Confirm-keep | — |
+| L-20 | NEAR (deliberate) | `cartalith_civ::civ_lake_flooded` (five civ callers: placement and village sites) ; the drawn shore (`render::shore_margins_with`: wet where `fill - LAKE_DEPTH > h`) | Not a classifier: it reads the classification and `fill_level` it is given. It calls a land cell flooded when an 8-neighbour lake's **`fill > h`**, with no x wrap. The map draws water only where `fill - LAKE_DEPTH > h`, with wrap. **Effect:** civ refuses a band of land up to `LAKE_DEPTH` above the drawn shore, and on world maps it ignores a lake across the seam. Deliberate: its doc names the reference `_civLakeFlooded` (line 20737) | — |
+| L-21 | SEPARATE | `landmark::pool_lake` | Reads `CivData::water_bodies` (`inputs.water`, `lib.rs` landmark inputs), 4-neighbour through `Ctx::nb`, which wraps on worlds. One candidate per lake body at its deepest cell. It counts the civ snapshot, not the drawn copy (see L-03) | — |
 
 GDScript holds no lake algorithm (`grep -rlnE "func [a-z_]*lake"` outside probes and tools finds two UI builders,
 `new_world_dialog.gd::_build_lake_balance` and `world_workspace.gd::_build_force_lake_row`). Lake-named Rust
@@ -96,7 +99,7 @@ definitions (tests included) in 63 files.
 |---|---|---|---|---|
 | X-01 | TRUE | `cartalith_erosion::d8_table` ; `cartalith_hydrology::d8_table` | `diff` empty (`evidence/x1_d8_table.diff`); no helper calls; `hypot` of 0/±1 is exact | X1 |
 | X-02 | TRUE | `cartalith_terrain::bil_c` ; `cartalith_climate::bil_c` | `diff` empty (`x1_bil_c_terrain_climate.diff`); no helper calls | X1 |
-| X-03 | TRUE (with a condition) | `cartalith_terrain::box_h` ; `render::box_h` | Same per-row float order (`x1_box_h.diff`). `jsmath::wrap_index(k, w)` equals `((k % w) + w) % w` for every integer. `1.0/(2.0*r as f64+1.0)` equals `1.0/(2*r+1) as f64` while `2r+1` is exact in f64. **Condition:** render writes `dst[..w*h]`, while terrain writes every chunk of `dst` zipped with `src` (only `debug_assert`). They are equal only when `src.len() == dst.len() == w*h`. Render's callers `blur_once` (allocates `src.len()`) and `smooth_sea_h` must assert that | X1 |
+| X-03 | TRUE (with a condition) | `cartalith_terrain::box_h` ; `render::box_h` | Same per-row float order (`x1_box_h.diff`). `jsmath::wrap_index(k, w)` (opened: fast arms for `-w <= v < 2w`, else `rem_euclid`; its doc: "Exact for any `v`") equals `((k % w) + w) % w` for every integer and `w > 0`. `1.0/(2.0*r as f64+1.0)` equals `1.0/(2*r+1) as f64` while `2r+1` is exact in f64. **Condition:** render writes `dst[..w*h]`, while terrain writes every chunk of `dst` zipped with `src` (only `debug_assert`). They are equal only when `src.len() == dst.len() == w*h`. Render's callers `blur_once` (allocates `src.len()`) and `smooth_sea_h` must assert that | X1 |
 | X-04 | TRUE | `cartalith_terrain::box_v` (blocked) ; `render::box_v` (column at a time) | Same additions in the same order per column (`acc` seeded over `k=-r..=r`, then `acc += vi - vo`). Terrain's own test `box_v_matches_the_column_at_a_time_form` pins it | X1 |
 | X-05 | TRUE | `render::sample_arr` ; `cartalith_climate::sample_arr` ; `cartalith_terrain::bil_c(…, wrap_x = false)` | Same clamp (render's hand-written clamp is `clamp` for finite input; NaN gives NaN in both), the same `x1 = x0+1` or `x0` rule, and the same grouping `top*(1-ty)+bot*ty`. The census's *"may differ in the last ulp"* is refuted at the code | new (X1) |
 | X-06 | TRUE | `cartalith_civ::slope_at` ; `cartalith_climate::windthrow::slope_at` ; `cartalith_erosion::passes::slope_at` | The neighbour selection is written three ways but picks the same cells for `gw, gh ≥ 1` (`x+1<gw` ≡ `x<w-1`; wrap `(x+gw-1)%gw`, `(x+1)%gw`). All three end in `js_hypot((r-l)*0.5, (d-u)*0.5)`, and the three imports resolve to `cartalith_jsmath::js_hypot`. Design §6.3's "not merged; needs an equivalence test" is settled by reading | new (X1) |
@@ -104,7 +107,7 @@ definitions (tests included) in 63 files.
 | X-08 | NEAR | `sample_bridge::bil_c` ; `cartalith_terrain::bil_c` (`fu01_bil_c_terrain_samplebridge.diff`) | Wrap: `fx.rem_euclid(ww)` (exact; returns `ww` for a tiny negative `fx`, so the read is out of row) against `((fx % ww) + ww) % ww` (rounds through `fx + ww`, the JS form). Also a zero-size guard, and `usize` against `i64` truncation (equal for `fx ≥ 0`). Same lerp grouping. Callers: `info_tile` (3), `sample_bridge` (8) | R1.5 FU-01 (already there) |
 | X-09 | NEAR (deliberate) | `cartalith_erosion::passes::bilin` ; `bil_c` (no wrap) | A four-weight sum `a00(1-tx)(1-ty)+a01 tx(1-ty)+…` against a lerp of lerps: a last-bit difference. JS golden (mirrors the reference's form) | — |
 | X-10 | NEAR (confirm-keep) | `cartalith_terrain::planet_window::bilinear` ; `bil_c` (no wrap) | `x0` is capped at `gw-2`, so at the right or bottom edge it computes `v(gw-2)*0 + v(gw-1)*1`. That equals `v(gw-1)` exactly for finite cells and differs only when the neighbour is inf or NaN | — |
-| X-11 | NEAR (deliberate) | `cartalith_terrain::analysis::{box_h, box_v}` ; `cartalith_terrain::{box_h, box_v}` | Edge rule: skips cells outside and divides by the count (no clamp replicate); arg `world`. Used by `analysis::blur` (analysis overlays), not generation | — |
+| X-11 | NEAR (deliberate) | `cartalith_terrain::analysis::{box_h, box_v}` ; `cartalith_terrain::{box_h, box_v}` | Edge rule: skips cells outside and divides by the count (no clamp replicate), and sums each window directly. Its doc says the running-sum form "stays refused" because it would change the arithmetic. Used by `analysis::blur` (analysis overlays), not generation | — |
 | X-12 | SEPARATE | texel-centre samplers `pack::sample_bilinear` (RGBA bytes, `u*w-0.5`), `continuous_lod::sample` ; the cell-corner family above. Other blurs: `gauss_blur` (3 box passes, JS golden, GPU twin), `climate::blur_coarse` (3-tap in place), `border_terrain::box_blur` (2-D summed-area table, f64), `assets::refine::box_blur` (zero padding), `lineart::gaussian_blur` (true Gaussian, reflect), `gpu_gauss_blur_grid_cpu` (oracle of the GPU kernel) | Different coordinate convention, element type or method; each a different algorithm | — |
 
 ### 2.3 Priority floods and ocean seeding (F)
@@ -114,16 +117,17 @@ definitions (tests included) in 63 files.
 | F-01 | SEPARATE | `hydrology::build_routing_surface_with` (Breadth / Floor) | Barnes ε fill on std `BinaryHeap<Reverse<u64>>`. Ties go to the lower index; pit FIFO with `next_up`. Seeds below sea, y edges, x edges only if `!world`. The routing surface for drainage | — |
 | F-02 | SEPARATE | `erosion::stream_power_routing` ; `erosion::passes::glacial_core` | Same JS `MinHeap`, different job and seeds: the fill order for stream power against ice flux. JS golden | — |
 | F-03 | SEPARATE | `erosion::construction::flood4` | 4-neighbour, wraps, plain fill (`f[j] = fi`, no raise), `OrdF32` by `total_cmp` (so −0 orders before +0), seeded mask. Relief construction (GF-11) | — |
-| F-04 | NEAR | `edifice_pits::fill_edifice_flank_pits` ; `edifice_pits::dry_active_craters`' own flood | The flank fill **does not wrap x** (`nb` has no `world`) and raises by 1 ULP. The crater flood wraps on worlds and fills flat (`filled[j] = hc`). Different jobs (drain the flank pits against measuring crater water), but the **wrap difference** means a flank pit straddling the seam fills against the map edge. Accidental-looking: no seam comment (`grep -n -i "seam\|wrap" edifice_pits.rs` has no hit at the flood) | new (block D wrap) |
+| F-04 | NEAR | `edifice_pits::fill_edifice_flank_pits` ; `edifice_pits::dry_active_craters`' own flood | The flank fill **does not wrap x** (`nb` has no `world`) and raises by 1 ULP. The crater flood wraps on worlds and fills flat (`filled[j] = hc`). Different jobs (drain the flank pits against measuring crater water), but the **wrap difference** means a flank pit straddling the seam fills against the map edge. Accidental-looking: no seam comment (`grep -n -i "seam\|wrap" edifice_pits.rs` has no hit at the flood). Introduced by `a0d0d1af`; shipped by `21874074` (Ruling CO) | new (block D wrap) |
 | F-05 | NEAR | `orogen::breach_belt_pits` and S22's inline open-sea flood in `generate_terrain_inner` ; the ocean rule of `build_water_bodies` (worlds: largest component) and of `hydrology` (x edges seeded only if `!world`) | Neither S22 flood wraps x. The open-sea seed is `x == 0 \|\| x + 1 == gw \|\| y == 0 \|\| y + 1 == gh` **on world maps too**, so the seam columns count as map edge. **Effect:** on a world map, a below-sea hollow touching the seam is "open sea" to the breach mask (left alone) while civ classifies it as a lake. Accidental-looking (no world argument in the block) | new (block D wrap) |
 | F-06 | NEAR | `volcano_kinds::fill_new_pockets` | 4-neighbour, `_gh` unused, x not wrapped, bits key, 1-ULP raise: the same no-wrap rule as F-04 | new |
 | F-07 | SEPARATE | `hypsometry::spill_pour_and_basin_weight` | Wraps; returns a pour level and a basin weight, not a filled surface | — |
 | F-08 | SEPARATE | `belt::dissect::Router::route` | f64; ties by push count (FIFO); re-floods every step (the R3 hot spot) | — |
 | F-09 | SEPARATE | `belt::structure::graded_fill` | f64, grade-sloped fill (`FILL_EPS_M`) | — |
 | F-10 | SEPARATE | `colour_paint::fill::pour_point` | UI tool: `HeapCell` by `total_cmp` then index, stops at the pour point (`POUR_EPS = 1e-5`) | — |
-| F-11 | NEAR (deliberate on both sides) | `civ::build_water_bodies` (JS `MinHeap`, raise `cur + 1e-6`, stored as f32) ; F-01 (1-ULP / ε raise, index ties) | Both fill the same final field. Lakes are drawn from the first; rivers are routed and carved on the second. A flat basin can therefore get a lake outline and a river path that disagree by a raise. Each side is documented: JS golden for the first, `DECISIONS.md` §7f for the second. **Question for Fable:** must the two agree, and if so which raise wins (pipeline note, `pipeline_dataflow.md` "Notes")? | — |
+| F-11 | NEAR (deliberate on both sides) | `civ::build_water_bodies` (JS `MinHeap`, raise `cur + 1e-6`, stored as f32) ; F-01 (1-ULP / ε raise, index ties) | Both fill the same final field. Lakes are drawn from the first; rivers are routed and carved on the second, and the carve's own kept lakes are the second's depressions (`generate_terrain_inner` hands `carve_channel_network` the routing surface as `lake_surface`, Ruling BD). A flat basin can therefore get a lake outline and a river path that disagree by a raise. Each side is documented: JS golden for the first, `DECISIONS.md` §7f for the second. **Question for Fable:** must the two agree, and if so which raise wins (pipeline note, `pipeline_dataflow.md` "Notes")? | — |
 | F-12 | SEPARATE | `landmark::drainage_basins` | **Not a flood.** A memoised walk down `recv` to an outlet with along-path km (wrap-aware `step_km`). Census misfiled | — (census correction) |
 | F-13 | SEPARATE | `trade::RoadComponents` (union-find), `label_land_components`, `build_landmass_quality` (8-neighbour), `water_body_topology` (wrap by `%`), the urban graph traversals | Components on different data and connectivity (census civ F4) | — |
+| F-14 | NEAR (deliberate restatement) | `edifice_pits::dry_active_craters`' pool level ; `civ::build_water_bodies` | A second classifier on purpose: terrain cannot call civ, so its doc restates *"`build_water_bodies`' rule, without its `1e-6` flat-fill step"*. `CLASSIFIER_LAKE_DEPTH` is pinned to `civ::LAKE_DEPTH` by `tests/civ_it/dry_active_craters.rs`. **Difference beyond the doc:** it seeds the ocean as below-sea cells connected to the edge rows (and to the edge columns on flat maps). `build_water_bodies` on a world takes the **largest** below-sea component (Ruling T), which need not touch the top or bottom rows. **Effect:** on such a world, the dry-crater pool level is computed against an unseeded ocean, so the floor a crater is raised to can differ from what the classifier then pools. Accidental-looking (the doc describes the flat-map rule) | new |
 
 ### 2.4 H1: heaps, step cost, searches (H)
 
@@ -138,16 +142,19 @@ definitions (tests included) in 63 files.
 ### 2.5 M1: FNV and hashes (M)
 
 Command: `grep -rnE "0xcbf2_?9ce4_?8422_?2325|0x811c_?9dc5|14695981039346656037|2166136261" --include=*.rs crates | grep -v "/tests/\|/examples/\|tests\.rs\|_tests\.rs"`
-→ 48 lines in 32 files (`evidence/fnv_basis_sites.txt`), each with its enclosing function in `fnv_sites_context.txt`.
+→ 48 lines in 32 files (`evidence/fnv_basis_sites.txt`; the same 48 with `-i`), each with its enclosing function in
+`fnv_sites_context.txt`. **Caveat on that file's `[TEST MOD]` tag:** it marks every hit after the first
+`#[cfg(test)] mod x {` in the file, which is wrong in `lib.rs`: `drawn_water_digest` is a production `#[func]`, as
+§4.7 already corrected. The table below classes each site by reading it, not by the tag.
 
 | Id | Class | Members | Evidence | Step |
 |---|---|---|---|---|
 | M-01 | TRUE (the fold) | Byte-wise 64-bit fold `h = (h ^ b) * 0x100000001b3` from `0xcbf29ce484222325` at the sites in the next table | The same fold. What differs is each site's **framing** (what is fed, in what order, with what prefix), which stays at the site | M1 |
-| M-02 | NEAR (deliberate) | `landmark::landmark_seed` ; the fold | **Not FNV-1a:** it folds four `u64` words, and after each `^ v; * P` applies murmur3's fmix64 (`^ >>33; * 0xff51afd7ed558ccd; ^ >>33`). It feeds landmark generation. §4.7's "merge if the fold is byte-wise" condition fails, so it stays | M1 (correction) |
+| M-02 | NEAR (deliberate) | `landmark::landmark_seed` ; the fold | **Not FNV-1a:** it folds four `u64` words, and after each `^ v; * P` applies murmur3's fmix64 (`^ >>33; * 0xff51afd7ed558ccd; ^ >>33`). It feeds landmark generation. Its doc: *"A plain 64-bit mixer … a stable starting point for a later stream"*. §4.7's "merge if the fold is byte-wise" condition fails, so it stays | M1 (correction) |
 | M-03 | NEAR (deliberate) | `asset_store::content_hash` ; the fold | **Not FNV:** a multiply-xorshift with `K = 0x9E3779B97F4A7C15`, 8-byte LE words and `^ >>29`, seeded `basis ^ (w<<32 \| h)`, final `^ >>32`. **Persisted** (picture file names). The review's "`fnv1a64_from` must reproduce the seeded basis" misreads it: no FNV core is inside | M1 (correction) |
 | M-04 | NEAR (deliberate) | `knowledge::gate::fnv(seed, b)` | Basis `^ seed * 0x9e3779b97f4a7c15`; its comment: "nothing is persisted" | — (stays) |
 | M-05 | TRUE | `urban::rng::fnv1a` (u32 over UTF-16 units) ; `io::atlas::fnv1a32_hex` (same, `{:x}`) | Same 32-bit fold over `encode_utf16()`. Urban's feeds generation; the atlas key is persisted. Different crates with no shared edge | — (stays) |
-| M-06 | NEAR (deliberate) | `assets::raster::item_hash` | FNV-1a 32 constants over **every 7th byte** of a 32-px thumbnail, `"{hex}-{w}x{h}"` | — (stays) |
+| M-06 | NEAR (deliberate) | `assets::raster::item_hash` | FNV-1a 32 constants over **every 7th byte** of a 32-px thumbnail, `"{hex}-{w}x{h}"`; its doc: the reference's `itemHash` constants "ported verbatim" | — (stays) |
 | M-07 | SEPARATE | `lod_worker` `SnapshotInputs::fingerprint` / `Digest::word` | Word-wise; its own doc says it is a different function. Persisted inside the producer string | — (stays) |
 
 Framing per M-01 site (what a merged `fnv1a64_from` must be fed, unchanged):
@@ -180,7 +187,7 @@ grep, not a proof.
 | N-02 | SEPARATE | `sculpt_fbm`/`sculpt_ridged` (`octave_seed`, its doc: "Deliberately not `cartalith_noise::fbm`"), `foreland::planet_noise` (`pvnoise` in km), `belt::structure::{wander_noise, turn_noise}`, `orogen::gully_noise` (`gpu_hash`), `amplify` (km octaves), `volcano_look::zoom_fbm` (`vnoise`, rotated octaves, seed + 131·o) | The shared primitive with its own octave, seed or coordinate scheme |
 | N-03 | SEPARATE | `gpu_hash`, `gpu_vnoise`, `gpu_fbm`, … ; the JS-golden set | Different values by design (a GPU-safe integer hash); the CPU twin of WGSL |
 | N-04 | SEPARATE | `hydrology::rough` roughness (`mix`, salt `"RughRout"`) | Own mixer, §7p |
-| N-05 | NEAR (deliberate) | `colour_paint::material::{hash2, value_noise, fbm}` ; `cartalith_noise::vnoise`/`fbm` | Its own SplitMix hash and value noise: the same idea implemented again. Free, a UI paint texture. Confirm-keep |
+| N-05 | NEAR (deliberate) | `colour_paint::material::{hash2, value_noise, fbm}` ; `cartalith_noise::vnoise`/`fbm` | Its own SplitMix hash and value noise: the same idea implemented again. Free, a UI paint texture. No comment says why not `cartalith_noise`; `cartalith-spatial`'s `Cargo.toml` has no `cartalith-noise` dependency. Confirm-keep |
 | D-01 | NEAR (deliberate) | `cartalith_terrain::build_age_field` chamfer (diagonal `1.4142`, golden-pinned) ; `infer::chamfer_dist` (`SQRT_2`) | A truncated constant, parity-bound (design §4.1 F4) |
 | D-02 | NEAR | `infer::chamfer_dist` (no wrap) ; `geology::labelled_boundary_distance` (wraps) | Seam handling; already RX-07 |
 | D-03 | SEPARATE | `civ::jfa_dist`/`build_coast_sdf` (exact Euclid, JFA), `landmark::natural_kinds::chamfer_km`, `raised_kinds::chamfer` (carries labels), `sea_lanes::land_distance` (BFS, u16), `urban::site::chamfer` (f64), `urban::wallhug::chamfer_grid` (u32), `belt::dissect::nearest_free`, `structure::flank::geodesic` (Dijkstra) | Different metric, type or output |
@@ -200,15 +207,18 @@ grep, not a proof.
 
 | Id | Class | Members | Evidence | Step |
 |---|---|---|---|---|
-| O-01 | SEPARATE | `compute_civilisation`'s three `consolidate(&topology, &settlements, …)` calls (`ways0`; `ways`; inside `remap_after_recovery`) | **Writers between them:** after `ways0`, `settlements.extend(junction hamlets)` and `settlements.extend(villages)`; the third runs on the recovery-reindexed `settlements` and the remapped `topology`. **Purposes:** `ways0` is the base network that junction founding reads; `ways` is the kept network that the village connectors route against; the third rebuilds after recovery dropped entries. **Code fact (for the owner, not a merge):** `consolidate_ways` reads `places` only at topology edge ends (`e.a`, `e.b`, `w.a_idx`, `w.b_idx`), which all lie in the pre-village prefix, so today `ways` equals `ways0` value for value. The additive network round the larger places comes from `civ_junction_settlements` and `civ_seed_villages_on_rivers` and the connector passes after `ways`, not from the second `consolidate`. Ruling LC item 15 keeps both calls | FX-05 (withdrawn), T7, T2 |
+| O-01 | SEPARATE | `compute_civilisation`'s three `consolidate(&topology, &settlements, …)` calls (`ways0`; `ways`; inside `remap_after_recovery`) | **Writers between them:** after `ways0`, `settlements.extend(junction hamlets)` and `settlements.extend(villages)`; the third runs on the recovery-reindexed `settlements` and the remapped `topology`. **Purposes:** `ways0` is the base network that junction founding reads; `ways` is the kept network that the village connectors route against; the third rebuilds after recovery dropped entries. **Code fact, by the reads opened (for the owner, not a merge):** `consolidate_ways` reads `places` only at topology edge ends (`e.a`, `e.b`, `w.a_idx`, `w.b_idx`, `places.get(e.a/e.b)`); `n = places.len()` is used only to skip ends `>= n`. `name_and_populate_settlements_with_rng` maps placements 1:1, so every edge end lies in the prefix that the appends leave unchanged. Between the two calls nothing writes `topology`, `ws.field` or `wb.classification` (only `settlements.extend`, and `roads` borrows the edges read-only). Its `HashMap`/`HashSet` are lookups only (review §2). So today `ways` equals `ways0` value for value. The additive network round the larger places comes from `civ_junction_settlements` and `civ_seed_villages_on_rivers` and the connector passes after `ways`, not from the second `consolidate`. Ruling LC item 15 keeps both calls | FX-05 (withdrawn), T7, T2 |
 | O-02 | SEPARATE | Civ placement passes: initial (`find_settlement_seeds` → `place_settlements_on_rivers`) ; junction hamlets (`junction::civ_junction_settlements` on `ways0`, own stream `JUNCTION_STREAM_SEED ^ n`) ; villages (`civ_seed_villages_on_rivers` on `roads` and rivers) | Different data. They share one spacing rule, `suppression_radius_cells(VILLAGE_SPACING_KM, …)` (`junction.rs`, `lib.rs`), which is already one helper | T7, T2 |
-| O-03 | SEPARATE | Repeated calls in `generate_terrain_inner` (`evidence/repeat_generate_terrain_inner.txt`): `compute_flow_with` ×5, `routing_view_with` ×5, `stream_power` ×3, `compute_temperature` / `simulate_weather_with` / correctors / currents ×2, `refresh_climate` ×2, `rebound` and `recompute_resistance_after_erosion` ×2 ; exclusive branches: `glacial` ×2 (S19e only if `rock.on`, S20 otherwise), `coastal` ×2 (`carve_rivers` against `!carve_rivers`), `solve_sea` ×2 (`early_sea` old-top field against the final field) | `field` is written between every pair (stage trace S16 to S20, `pipeline_dataflow.md`) | T8 |
+| O-03 | SEPARATE | Repeated calls in `generate_terrain_inner` (`evidence/repeat_generate_terrain_inner.txt`): `compute_flow_with` ×5, `routing_view_with` ×5 (except the S16/S18 pair: O-11), `stream_power` ×3, `compute_temperature` / `simulate_weather_with` / correctors / currents ×2, `refresh_climate` ×2 (last evolve cycle against the tail: `sediment_fill`, `tidal_flats` and the reference clamp may write `field` between them; with those off and the clamp a no-op, the tail recomputes the same climate), `rebound` and `recompute_resistance_after_erosion` ×2 ; exclusive branches: `glacial` ×2 (S19e only if `rock.on`, S20 otherwise), `coastal` ×2 (`carve_rivers` against `!carve_rivers`), `solve_sea` ×2 (`early_sea` old-top field against the final field) | `field` is written between each pair (stage trace S16 to S20, `pipeline_dataflow.md`), except as noted | T8 |
 | O-04 | NEAR (deliberate) | S19h refresh (discharge on the old rain, then weather) ; `refresh_climate` (weather, then discharge on the new rain) | `DECISIONS.md` §7p; `refresh_climate`'s doc. Different `flow_discharge` / `rainfall` pair on the same surface | RX-01 |
 | O-05 | TRUE | `world_structure_derived` ; `apply_world_structure_derivation` (three formulas) | Token-identical (review §2); only the gates are opposite | M1 |
 | O-06 | SEPARATE | `apply_world_structure_sea_level` (2000-bin), exact quantile, `world_sea_level_without` (CB-4b), `belt::sea_of`, `sea_for_scale` | Different fields and questions (design §4.1 F12) | — |
 | O-07 | TRUE | `trace_river_polylines(stream_order, channels.recv, gw, gh, 1)` at the S19g carve, `map_river_network`, `lib.rs` ~2988, `sample_bridge` ~2462, `geojson_bridge` | Same stored inputs: nothing rewrites `stream_order` or `channels` after S19g (`pipeline_dataflow.md` S20 "Not rewritten"). The same polylines are recomputed; an R3 cache candidate, not R2 | new (R3) |
 | O-08 | SEPARATE | Generation's river network ; `civ::fresh_river_network_with` (only when `civ.map_rivers` is off) | Re-routes the final field (after S20 to S24) against the S19g network | — |
 | O-09 | NEAR | "What is the ocean": `build_water_bodies` (flat: boundary-touching components; world: the largest, Ruling T) ; hydrology (x edges seeded only on flat maps) ; `dry_active_craters` (x edges only on flat maps) ; S22 open sea (x edges seeded on worlds too, F-05) | S22 is the outlier. See F-05 | new |
+| O-10 | TRUE | `um_site_kind_radius_cells(gw, map_width_km)` ×2 and `recovery_phase_of(opts)` ×2 in `compute_civilisation` | Pure functions of unchanged arguments, computed twice (`evidence/repeat_compute_civilisation.txt`) | — (trivial) |
+| O-11 | TRUE | `routing_view_with(&field, …)` at S16 (priming drainage) ; at S18 (pre-carve discharge, only when `!carve_rivers` or `force_precarve_flow`) | Same arguments on the same `field`: S17 (priming climate) writes `temperature` and `rainfall` only. The routing surface is built twice on those worlds (the app and parity both carve, so neither reaches S18) | T8 (or R3) |
+| O-12 | SEPARATE | `timeline::civ_assign_tid` ×2 in `compute_civilisation` | One call over `settlements`, one over `ways`, sharing the counter `next_tid` | — |
 
 ---
 
@@ -227,22 +237,27 @@ path-limited to `cartalith-native/crates`.
 2. **L-06 Paint gate after project open.** `loaded_water_mask` passes `forced = None`. The gate after generate
    reads `CivData::water_bodies` (forced included), and `erode_bridge::apply_force_lake` refreshes it with the
    mask. Effect: after opening a project with forced lakes, paint lands on them. Callers: `project_open`'s two
-   `PaintEditor::new` sites. History: *"no mask, as before"*.
+   `PaintEditor::new` sites. `project_open` restores the mask (`merge_forced_lakes`) **before** it builds the
+   paint editor, so the mask was available and not passed. The only later writers of the paint mask are
+   `erode_bridge`'s force-lake op and `set_sea_level_live` (`set_water_mask`). History: introduced in `0bba2f97`;
+   *"no mask, as before"*.
 3. **L-07 Biome edge band without maar lakes.** `grid_biome_boundary_dist(…, keep = None)` against the map's
    `keep = volcano table`. Effect: a restored maar lake gets no water-edge band. Callers: `RenderCtx`'s band
    builders (two). History: the band leg is `586718b0`, and the maar exemption is `1153bbee` (Ruling DJ item 2).
 4. **L-13 Lake labels split at the seam.** `lake_features_styled` and `label_bridge::line::lake_cells` do not wrap
    x, while the classification does. Effect: two names and two label lines for one seam-straddling lake on world
-   maps. Callers: civ lake naming, label lines. No comment or ruling.
+   maps. Callers: civ lake naming, label lines. No comment or ruling. History: `842bab90` (styled naming),
+   `7e15203e` (lake label lines along the long axis).
 5. **L-18 Three shore bilinears.** The shader (f32 texel fetch, mix of mixes), the CPU `shore_cover` (f64 on the
    stored f32 field) and the tile `is_lake_pixel` (f64, product-weight grouping, depth recomputed in f64). Effect:
    pixels within rounding of the zero contour can differ between base map, tiles and export. The docs claim
-   exact agreement.
+   exact agreement. History: the shader is RV-4 (`ea7c6d46`); `is_lake_pixel` is LOD-D1 (`f6d1bd58`).
 6. **F-04, F-05, F-06 Late floods ignore the world seam.** `fill_edifice_flank_pits`, `breach_belt_pits`, S22's
    open-sea flood (which also seeds the seam columns as map edge) and `fill_new_pockets` have no x wrap, while
    `dry_active_craters`, `flood4`, `lake_pools`, `apply_lake_area_floor` and `build_water_bodies` wrap. Effect:
    pits, hollows and open sea at the seam are judged against a false edge on world maps. History:
-   `21874074` (flank-pit fill ships, Ruling CO), `b9e2db42` (capped breach). No seam comment.
+   `a0d0d1af` (flank-pit fill introduced), `21874074` (shipped, Ruling CO), `b9e2db42` (capped breach),
+   `782ec8c7` (S22 open-sea flood, Ruling CU item 1), `5cfa2997` (`fill_new_pockets`, VA-6). No seam comment.
 7. **F-11 Lake raise against routing raise.** `build_water_bodies` raises by `1e-6` (f64, stored f32) with JS heap
    ties. The routing surface raises by 1 ULP or ε with index ties. Effect: lake outlines and river paths come
    from two different fills of the same field. Both sides are documented (JS golden; `DECISIONS.md` §7f). The
@@ -255,7 +270,7 @@ path-limited to `cartalith-native/crates`.
    `shortcuts_dialog` descends always and records accelerators on submenu items. Effect: S1's "one walker"
    changes one list unless the walker lets each surface veto descent.
 10. **S-04 `_plan_fit_box` without the water step.** Visible: the dock thumbnail crops the river that the viewer
-    shows.
+    shows. History: `3400b315`.
 11. **S-05 Luminance threshold.** `0.03928` (WCAG 2.0 text) in `map_overlay._lin` and `markdown_highlighter`,
     against `0.04045` (IEC) in `overlay_adjust` and Rust. Effect: at most about 1e-6 in a contrast ratio, for
     channel values in (0.03928, 0.04045].
@@ -263,12 +278,20 @@ path-limited to `cartalith-native/crates`.
     (U+202F), which replaces all of them.
 13. **L-14 Lake counters.** Seam handling and classification differ between harness counters. This decides what
     "lake counts" means for Q-2 and C-2 (section 4).
-14. **X-08 (FU-01)** is already a planned R1.5 fix; listed for completeness.
+14. **F-14 The dry-crater pool level's ocean.** `dry_active_craters` seeds the ocean from the edge rows, but a world's
+    ocean is the largest below-sea component (Ruling T). Effect: on a world whose ocean misses the top and bottom
+    rows, the crater floor is set against a different pool level from the one the classifier uses. The
+    restatement itself is deliberate (terrain cannot call civ). History: Ruling CX item 6.
+15. **X-08 (FU-01)** is already a planned R1.5 fix; listed for completeness.
+
+For 3A items 1, 2, 9, 11, 12 and 13, no introducing commit was searched beyond the ones named.
 
 ### 3B. Documented differences nothing proposes to merge (confirm-keep, one line each)
 
 - L-08 the GT-export gate's bare classification (test coverage only; see section 4).
 - L-19 `legacy_build_water_bodies`: a frozen oracle by its doc.
+- L-20 `civ_lake_flooded`: the reference's `_civLakeFlooded` (`fill > h`, 8-neighbour, no wrap) against the drawn
+  shore's `fill - LAKE_DEPTH > h`; JS golden.
 - X-09 `erosion::passes::bilin`: the JS form's four-weight sum.
 - X-10 `planet_window::bilinear`: differs from `bil_c` only beside an inf or NaN cell.
 - X-11 `analysis::box_h`/`box_v`: count-normalised edges, analysis overlays.
@@ -291,7 +314,6 @@ Each names the step and the exact change.
    - optionally add `blur_once` = `smooth_orogeny`'s pair (X-07);
    - for `box_h` and `box_v`, add `assert_eq!(src.len(), w*h)` and `assert_eq!(dst.len(), w*h)` at render's callers
      (`blur_once`, `smooth_sea_h`) before the merge (X-03);
-   - add `render::water_bodies_floored` and `water_bodies_floored_keep` as production-dead wrappers (L-02).
 2. **X1, Q-6, GT-func.** `town_frozen_count` is reached (`_resavefix_probe.gd` line 112 calls
    `g.town_frozen_count()`). Delete **13**, not 14, or rewrite that probe step first. GT-func's gate "differs by
    exactly the 14 deleted names" becomes 13.
@@ -326,11 +348,13 @@ Each names the step and the exact change.
    (`peak_refit_harness::lake_components`) over the drawn classification (`water_bodies_at` with the world's
    forced lakes, maar table and balance), and report cells as well as bodies. Do not use bare
    `build_water_bodies` (`integrated_drainage::lake_cells`) or the no-wrap `gf9_karst_carve::lake_bodies` (L-14).
-10. **Block D wrap fixes** (RX-07, RX-08): put F-04, F-05, F-06 and L-13 to Fable under OG-11 as candidate wrap
-    fixes. They are not in the plan.
+10. **Block D wrap fixes** (RX-07, RX-08): put F-04, F-05, F-06, F-14 and L-13 to Fable under OG-11 as candidate
+    wrap or ocean-rule fixes. They are not in the plan.
 11. **GT-export** (R2-0): `export_digest::with_ctx` classifies with bare `build_water_bodies`, so the gate does not
     cover the floor, balance or maar path of the live export (L-08). Either record that limit in the gate's doc,
     or switch the gate to `water_bodies_floored_balanced` (a test-only change, re-recorded once in RR).
+12. **T8 or R3:** on worlds with `!carve_rivers`, S16 and S18 build the same routing surface twice (O-11). Note it
+    in T8's stage split, so that R3 can reuse the surface; that reuse is identity.
 
 ---
 
@@ -357,7 +381,7 @@ None of the names below appears quoted anywhere, and none starts with `build_`.
 | `llm_stream::is_cancelled`, `is_finished` (`#[func]`s on `LlmStream`) | not reached: no `.gd` hit; Rust hits are `StreamSession`'s and other types' methods |
 | `town_layout_bridge::town_frozen_count` | **reached** by `_resavefix_probe.gd` (probe only) |
 | `military::WALL_SPECS`, `trade::CIV_SETTLEMENT_ARCHETYPES`, `urban_adapter::um_primary_paths`, `way_join::spliced_share`, `io::atlas::chunk_len`, `spatial::colour_paint::has_emissive`, `gpu::pool::is_enabled`, `hydrology::rough::Roughness::noise_at` | not reached (one code line each: the definition; `grep -rnw` over `crates`, tests included) |
-| GDScript (census list; 19 names, not 22): `pin_marker::fan_lifts`, `llm_assistant_window::_entity_fields`, `colour_paint_tool::_simplify`, `dcc_settings::all_roots`, `pressure_mapping_text`, `dcc_widgets::stale_mark`, `llm_profile_switch::selected_id`, `markdown_editor::insert_note_link`, `workspace::_not_built`, `map_overlay::set_selected_label`, `get_overlay_adjust`, `adjust_panel::current_layer`, `busy_overlay::message_tier`, `context_card::in_submenu`, `info_tiles::tile_at`, `pen_link::device_name`, `phone_menu::peek_grab_rect`, `right_dock::note_dirty`, `view3d_quadtree::node_cap` | not reached (other references are `##` comments only; `tile_at` in Rust is an unrelated closure in `cel_toon.rs`) |
+| GDScript (the census's 22): `pin_marker::fan_lifts`, `llm_assistant_window::_entity_fields`, `colour_paint_tool::_simplify`, `dcc_settings::all_roots`, `pressure_mapping_text`, `dcc_widgets::stale_mark`, `llm_profile_switch::selected_id`, `markdown_editor::insert_note_link`, `workspace::_not_built`, `map_overlay::set_selected_label`, `get_overlay_adjust`, `adjust_panel::current_layer`, `busy_overlay::message_tier`, `context_card::in_submenu`, `info_tiles::tile_at`, `pen_link::device_name`, `phone_menu::peek_grab_rect`, `right_dock::note_dirty`, `view3d_quadtree::node_cap`, `busy_overlay::solid_extent`, `busy_overlay::engine_kind`, `view3d_quadtree::patch_triangles` | not reached (other references are `##` comments only; `tile_at` in Rust is an unrelated closure in `cel_toon.rs`) |
 
 Not searched: names built with `%` formatting or `str()` concatenation beyond the `"…" +` prefix scan, and probe
 scripts' own dynamic calls beyond the quoted-name check.
