@@ -4528,6 +4528,30 @@ touch tablet and phone, `_ctthru`, `_lmfilter`, `_lmgeo`, `_lmkind` desktop and 
 green. Red, and red identically with HEAD's `map_overlay.gd` (so not this change): `_lmglyph` L13 (its synthetic landmark is
 not hit at all, `_hit_test_landmark` -1), `_ctxphone` SEL fixture x2 and PC, `_townpins` phone P3 icons and painted.
 
+### Pick what's drawn on top: the verifier's three notes closed (2026-12-21)
+
+App code (`map_overlay.gd` `_drawn_under`, "s" branch) and probe (`_fanring_probe.gd` leg T2, new). Follow-ups to the verifier's
+notes on `d6bcc1c4`. (b) A settlement whose pin is not drawn has no drawn shape: a town whose own layout is drawn
+(`_urban_revealed`, the reference's `_umRevealedSet`) gave up its pin in `_settlement_plan_step`, yet its invisible footprint
+beat a nearer pad-only landmark, POI or icon; `_drawn_under("s")` is now false for it (`_hit_test_settlement` still reaches it
+by pad, as before). (c) The hovered settlement is drawn 1.5 `sc` larger (`_settlement_pin_geom`; the Circles disc 1.5 local px),
+and `_drawn_under("s")` now tests that size for `_hover_index`. Both were a guard and a one-liner, no switch (a hit-test
+correction, no generated output). (a) Leg T2 builds each case from the app's own functions and asserts its controls: T6 a POI
+head over a landmark pin picks the POI; T7 a press in a settlement's pad only, outside its drawn pin, picks a nearer pad-only
+icon; T8 the same inside the drawn pin picks the pin, and picks the icon once the town is in `_urban_revealed`; T9 an icon drawn
+over a town's tip picks the icon (and `marker_at` says icon); T10 a point 0.75 `sc` outside the head is on the hovered pin only.
+Desktop 1600x1000, tablet 1280x800 touch and phone 1080x2340 at density 2.8125: `_fanring_probe` 119 of 119 each; `_cl23_probe`
+37, 24 and 25 checks PASS; `_ctxpicks_probe` 145 of 145 (desktop only: it takes no form arguments). Mutants (literals in
+`map_overlay.gd`, `--legs t --quick`, each red on all three forms): the landmark clause ahead of the POI clause reds T6's two
+pick checks; the settlement shape with a 1000 px pad (`mouse, 0.0, false, _tilt_s(idx, rect)` in the "s" branch) reds T7's
+setup control and T10; the icon radius scaled to 0 reds T9's setup control; the revealed guard deleted reds T8; the hover growth
+deleted reds T10. The pad and radius mutants go red through the controls (the point is no longer outside the pad, or no longer
+inside the icon), not through the pick itself: with a 1000 px pad no point is "pad only", so the case cannot be built. Frames
+opened (`fanr_top_icon_over_town_*`: the icon at the town's tip). Not changed: `ih`/`lh`/`ph` are the pad-nearest mark of their
+kind, so a press inside one mark's shape that is pad-nearer to another of the same kind falls back to the nearest-anchor rule
+(the old rule's answer). T6 notes that on the phone the old rule already gave the POI over the landmark; the order mutant tells
+the rules apart there regardless.
+
 ### `_fanring_probe` two-fan spot (2026-12-21)
 
 Probe only; no app code changed. Leg M's "two fans of 12, 4 / 7 radii apart" stood fan A on `spots[6]` and fan B 4 and 7 radii

@@ -12,7 +12,8 @@ extends Node
 ## POI through the four pick paths, every tip is its true place, the stalk is drawn (M2: the overlay's leader pass on a probe
 ## canvas; M3: the real map draw's stalks in the framebuffer, where two fans 7 radii apart tilt one across open map). V: the
 ## same in the City Viewer. T: a press on a POI head drawn over a settlement pin picks the POI (Ruling EW item 4 amended,
-## owner 2026-12-21: the mark drawn on top wins).
+## owner 2026-12-21: the mark drawn on top wins). T2: the rest of that rule (landmark, icon, settlement pad, a town drawn as a
+## layout, the hovered pin's size; mutants in `_leg_t2`'s doc).
 ## Heads clear = centre distance over the radii sum at least `CLEAR` (1.0 = heads touch, none overlap); between two fans `NEAR`
 ## (0.75 = overlap under a quarter, `FAN_OVERLAP_KEEP`). Exit 0 = held, 1 = a check failed, 2 = could not run.
 ## Run it against the commit before pin rings (FA follow-up) (`--tag before`): it only prints the geometry and takes the frames then.
@@ -37,7 +38,7 @@ var _root := ""
 var _out := ""
 var _ids := {}
 var _tag := "after"
-var _legs := "umvt"   ## which legs run: u (pure), m (map), v (viewer), t (drawn on top); the mutant runs pick the cheapest that sees the mutant
+var _legs := "umvt"   ## which legs run: u (pure), m (map), v (viewer), t (drawn on top: leg T, then T2); the mutant runs pick the cheapest that sees the mutant
 var _quick := false   ## mutant runs: fewer cases (5 and 12 pins, one pair of fans)
 var _before := false   ## the code under test has no `fan_layout` (the commit before pin rings (FA follow-up)): geometry only
 
@@ -582,7 +583,8 @@ func _run() -> void:
 	if "m" in _legs:
 		await _leg_m()
 	if not _before and "t" in _legs:
-		await _leg_t()   ## before V: the City Viewer leg leaves the map's input in its own state (T4's control read no press after it)
+		await _leg_t()
+		await _leg_t2()   ## before V: the City Viewer leg leaves the map's input in its own state (T4's control read no press after it)
 	if "v" in _legs:
 		await _leg_v()
 
@@ -730,6 +732,238 @@ func _leg_t() -> void:
 	_ov.set_landmarks_visible(lm_was)
 	app.viewport.refresh_annotations()
 	await _frames(4)
+
+
+## Leg T2, the rest of "pick what's drawn on top" (`d6bcc1c4`), added for the verifier's notes on it (2026-12-21): leg T
+## above covers only a POI head over a settlement pin in the Pins style, so five mutants of `_pick_mark`/`_drawn_under`
+## survived every pick probe. Each check below builds its case from the functions the app itself uses and asserts the
+## controls (the old nearest-anchor rule would give the other answer; the point is where the check says it is), so none passes
+## on a layout where the rules agree. T6: a POI head over a LANDMARK pin picks the POI (POIs are drawn after landmarks).
+## T7: a press in a settlement's PAD but outside its drawn pin, with an icon's pad nearer, picks the icon (a pad is reach,
+## not ink). T8: a town whose layout is drawn (`_urban_revealed`) gives up its pin, so its pin does not beat a nearer pad-only
+## icon, while the same point un-revealed still picks the drawn pin (the control). T9: an icon drawn over a settlement's tip
+## picks the icon. T10: the hovered settlement's shape is the larger one it is drawn as (`_settlement_pin_geom`, 1.5 `sc`).
+## Mutants (`map_overlay.gd`, each a literal, run with `--legs t --quick`): the landmark clause moved ahead of the POI clause
+## reds T6; the settlement shape with a 1000 px pad (`mouse, 0.0, false, _tilt_s(idx, rect)` -> `mouse, 1000.0, ...`) reds T7;
+## the icon radius scaled to 0 (`<= _icon_radius(ic)` -> `<= 0.0`) reds T9; the revealed guard deleted reds T8; the hover
+## growth deleted (`1.5 * sc if hover` -> `0.0`) reds T10.
+func _leg_t2() -> void:
+	print("== T2. drawn on top: landmark, icon, settlement pad, revealed town, hovered pin ==")
+	DccSettings.set_marker_style("pins")
+	await _close_card()
+	app.arm_tool("inspect")
+	_clear_pois()
+	var lm_was: bool = _ov._landmarks_visible
+	var icons_was: Array = (_ov._manual_icons as Array).duplicate()
+	var rect: Rect2 = _ov._displayed_rect()
+	var interior: Rect2 = _ov._interior_rect(rect)
+	var band: Rect2 = (app.viewport as Control).get_global_rect().grow(-90)
+	if DccTheme.is_phone():
+		band = Rect2(80.0, 330.0, float(_vp.size.x) - 160.0, 700.0)
+	await _t6(rect, interior, band)
+	## T7-T10: settlements only (landmarks off, POIs cleared), the icon layer replaced by the one icon each case places.
+	_ov.set_landmarks_visible(false)
+	_clear_pois()
+	app.viewport.refresh_annotations()
+	await _frames(6)
+	rect = _ov._displayed_rect()
+	interior = _ov._interior_rect(rect)
+	var cands: Array = []
+	for si in _ov._settlements.size():
+		var a: Vector2 = _ov._settle_pos(_ov._settlements[si], rect)
+		if interior.has_point(a) and band.has_point(_host(a)) and band.has_point(_host(a + Vector2(0.0, -40.0))):
+			cands.append([_host(a).distance_to(band.get_center()), si])
+	cands.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+	var done := {"7": false, "8": false, "9": false, "10": false}
+	for c in cands.slice(0, 10):
+		var si: int = int(c[1])
+		if not done["7"]:
+			done["7"] = _t7(si, rect, interior)
+		if not done["8"]:
+			done["8"] = _t8(si, rect, interior)
+		if not done["9"]:
+			done["9"] = await _t9(si, rect, interior)
+		if not done["10"]:
+			done["10"] = _t10(si, rect)
+		if done["7"] and done["8"] and done["9"] and done["10"]:
+			break
+	for k in done:
+		_ok("T%s setup: a settlement case that meets its controls was found and its check ran" % k, bool(done[k]))
+	_ov._hover_index = -1
+	_ov.set_manual_icons(icons_was)
+	_ov.set_landmarks_visible(lm_was)
+	app.viewport.refresh_annotations()
+	await _frames(4)
+
+
+## A manual-icon row whose centre is overlay-local `at`, the keys `_draw_icon_glyph` and `_hit_test_icon` read.
+func _icon_row(at: Vector2, scale: float) -> Dictionary:
+	var rect: Rect2 = _ov._displayed_rect()
+	var g: Dictionary = _ov._grid_point(at, rect, _ov._interior_rect(rect))
+	return {"x": float(g["gx"]), "y": float(g["gy"]), "family": "feature", "slot": "", "set": "", "scale": scale, "origin": "manual"}
+
+
+## The drawn head centre, head radius and the tilt's "up" direction of settlement `si`'s pin (unhovered), as `_head` writes it.
+func _settle_head(si: int, rect: Rect2) -> Array:
+	var st: Dictionary = _ov._settlements[si]
+	var ang: float = _ov._tilt_s(si, rect)
+	var h := _head(_ov._settle_pos(st, rect), ang, _ov._lift_s(si, rect), _ov._settlement_head_r(String(st["kind"]), rect), String(_ov._settle_display_kind(st)))
+	return [h[0], h[1], Vector2(sin(ang), -cos(ang))]
+
+
+## T6: a POI head over a landmark pin picks the POI (POIs are drawn after landmarks). Pins that would overlap tilt apart (`_fan`:
+## landmarks, POIs and settlements share one layout), so a head standing on another pin is found the way leg T finds one over a
+## settlement: one POI just below the landmark's tip, then a fan of 12 beside it whose outer heads reach it; each POI head's
+## points are tried for one inside BOTH drawn shapes (`_drawn_under`) with both hit tests choosing their own mark. Whether the
+## old nearest-anchor rule would have given the landmark is printed, not required (a smaller landmark pin has the farther anchor,
+## and the old rule then gave the POI); the order mutant (landmark clause first) reds either way.
+func _t6(rect: Rect2, interior: Rect2, band: Rect2) -> void:
+	_ov.set_landmarks_visible(true)
+	app.viewport.refresh_annotations()
+	await _frames(6)
+	rect = _ov._displayed_rect()
+	interior = _ov._interior_rect(rect)
+	var r: float = _ov._poi_pin_r()
+	var cands: Array = []
+	for li in _ov._landmarks.size():
+		var lm: Dictionary = _ov._landmarks[li]
+		if not _ov._landmark_shown(lm) or _ov._lm_hidden(li, rect):
+			continue
+		var tip: Vector2 = _ov._nudged_lm(li, _ov._cell_to_screen(Vector2(float(lm.get("x", 0)), float(lm.get("y", 0))), rect), rect)
+		if interior.has_point(tip) and band.has_point(_host(tip)) and band.has_point(_host(tip + Vector2(0.0, -40.0))):
+			cands.append([_host(tip).distance_to(band.get_center()), li, tip])
+	cands.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+	var tries: Array = []
+	for dy in [1.0, 1.5, 2.0, 2.5, 0.5]:
+		for dx in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			tries.append([1, Vector2(dx, dy)])
+	for dx in [4.0, -4.0, 5.0, -5.0, 6.0, -6.0, 7.0, -7.0]:
+		tries.append([12, Vector2(dx, 0.0)])
+	var found := {}
+	for c in cands.slice(0, 6):
+		var li: int = int(c[1])
+		for tr in tries:
+			_clear_pois()
+			var ids := _place((c[2] as Vector2) + (tr[1] as Vector2) * r, int(tr[0]), "OverLm")
+			app.viewport.refresh_annotations()
+			await _frames(4)
+			for pid in ids:
+				var pd: Dictionary = _bridge.poi_get(pid)
+				var t: Vector2 = _ov._point_to_screen(Vector2(float(pd["x"]), float(pd["y"])), rect)
+				var h := _head(t, _ov._tilt_poi(pid, rect), _ov._lift_poi(pid, rect), r, String(pd.get("kind", "")))
+				for ox in [0.0, 0.4, -0.4, 0.7, -0.7]:
+					for oy in [0.0, 0.4, -0.4, 0.7, -0.7]:
+						var q: Vector2 = (h[0] as Vector2) + Vector2(ox, oy) * float(h[1])
+						var ph: Array = _ov._hit_test_poi(q, interior, rect)
+						var lh: Array = _ov._hit_test_landmark(q, interior, rect)
+						if int(ph[0]) == pid and int(lh[0]) == li and int(_ov._hit_test_icon(q, interior, rect)[0]) == -1 \
+								and _ov._drawn_under("p", pid, q, rect) and _ov._drawn_under("l", li, q, rect):
+							found = {"li": li, "pid": pid, "q": q, "old": float(lh[1]) <= float(ph[1]), "n": int(tr[0])}
+							break
+					if not found.is_empty():
+						break
+				if not found.is_empty():
+					break
+			if not found.is_empty():
+				break
+		if not found.is_empty():
+			break
+	_ok("T6 control: a press point inside a POI head drawn over a landmark pin, both hit tests choosing their own mark", not found.is_empty())
+	if not found.is_empty():
+		_p("   T6: landmark %d under POI %d of %d; the old nearest-anchor rule would give the %s" % [found["li"], found["pid"], found["n"], "landmark" if found["old"] else "POI (this layout does not tell the rules apart; the order mutant does)"])
+		var pk: Dictionary = _ov._pick_mark(found["q"], interior, rect)
+		_ok("T6: _pick_mark gives the POI drawn after the landmark (%s)" % str(pk), int(pk["p"]) == int(found["pid"]) and int(pk["l"]) == -1)
+		var m: Dictionary = _ov.marker_at(found["q"])
+		_ok("T6: marker_at is the POI (%s)" % str(m), String(m.get("kind", "")) == "poi" and int(m.get("id", -1)) == int(found["pid"]))
+	_clear_pois()
+
+
+## T7: a press in `si`'s pad, outside its drawn pin, picks a pad-only icon whose anchor is nearer than the pin's.
+func _t7(si: int, rect: Rect2, interior: Rect2) -> bool:
+	var h := _settle_head(si, rect)
+	var dir: Vector2 = h[2]
+	var stip := _settle_tip(_ov._settlements[si], si, rect)
+	var q := Vector2(-1, -1)
+	for dd in range(1, 25):
+		var p: Vector2 = (h[0] as Vector2) + dir * (float(h[1]) + float(dd))
+		if interior.has_point(p) and int(_ov._hit_test_settlement(p, interior, rect)) == si and not _ov._drawn_under("s", si, p, rect):
+			q = p
+			break
+	if q.x < 0.0:
+		return false
+	var iscale := 0.25
+	var rad: float = _ov._icon_radius({"scale": iscale})
+	var ic := _icon_row(q + dir * (rad + 2.0), iscale)
+	_ov.set_manual_icons([ic])
+	var ih: Array = _ov._hit_test_icon(q, interior, rect)
+	if int(ih[0]) != 0 or _ov._drawn_under("i", 0, q, rect) or not (float(ih[1]) < q.distance_to(stip)) \
+			or int(_ov._hit_test_landmark(q, interior, rect)[0]) != -1 or int(_ov._hit_test_poi(q, interior, rect)[0]) != -1:
+		return false
+	var pk: Dictionary = _ov._pick_mark(q, interior, rect)
+	_ok("T7: a press in the pin's pad but outside its drawn shape picks the nearer pad-only icon (%s; pin %s, icon %s px away)" % [str(pk), si, ih[1]],
+		int(pk["i"]) == 0 and int(pk["s"]) == -1)
+	return true
+
+
+## T8: the same shape of case inside the pin's drawn shape: the drawn pin wins, until the town's layout is drawn.
+func _t8(si: int, rect: Rect2, interior: Rect2) -> bool:
+	var h := _settle_head(si, rect)
+	var dir: Vector2 = h[2]
+	var q: Vector2 = h[0]
+	var stip := _settle_tip(_ov._settlements[si], si, rect)
+	if not (interior.has_point(q) and int(_ov._hit_test_settlement(q, interior, rect)) == si and _ov._drawn_under("s", si, q, rect)):
+		return false
+	var iscale := 0.25
+	var rad: float = _ov._icon_radius({"scale": iscale})
+	_ov.set_manual_icons([_icon_row(q + dir * (rad + 2.0), iscale)])
+	var ih: Array = _ov._hit_test_icon(q, interior, rect)
+	if int(ih[0]) != 0 or _ov._drawn_under("i", 0, q, rect) or not (float(ih[1]) < q.distance_to(stip)) \
+			or int(_ov._hit_test_landmark(q, interior, rect)[0]) != -1 or int(_ov._hit_test_poi(q, interior, rect)[0]) != -1:
+		return false
+	var before: Dictionary = _ov._pick_mark(q, interior, rect)
+	_ov._urban_revealed[si] = true
+	var after: Dictionary = _ov._pick_mark(q, interior, rect)
+	var drawn: bool = _ov._drawn_under("s", si, q, rect)
+	_ov._urban_revealed.erase(si)
+	_ok("T8 control: with the pin drawn, the press inside it picks the settlement though the icon's anchor is nearer (%s)" % str(before), int(before["s"]) == si)
+	_ok("T8: a town whose layout is drawn has no drawn pin, so the nearer pad-only icon wins (%s; drawn_under %s)" % [str(after), str(drawn)],
+		int(after["i"]) == 0 and int(after["s"]) == -1 and not drawn)
+	return true
+
+
+## T9: an icon drawn over a settlement's tip picks the icon, though the town's anchor is nearer (the old rule's answer).
+func _t9(si: int, rect: Rect2, interior: Rect2) -> bool:
+	var q := _settle_tip(_ov._settlements[si], si, rect)
+	if not (interior.has_point(q) and int(_ov._hit_test_settlement(q, interior, rect)) == si and _ov._drawn_under("s", si, q, rect)):
+		return false
+	var rad: float = _ov._icon_radius({"scale": 1.0})
+	_ov.set_manual_icons([_icon_row(q + Vector2(0.5 * rad, 0.0), 1.0)])
+	var ih: Array = _ov._hit_test_icon(q, interior, rect)
+	if int(ih[0]) != 0 or not _ov._drawn_under("i", 0, q, rect) or not (q.distance_to(q) <= float(ih[1])) \
+			or int(_ov._hit_test_landmark(q, interior, rect)[0]) != -1 or int(_ov._hit_test_poi(q, interior, rect)[0]) != -1:
+		return false
+	var pk: Dictionary = _ov._pick_mark(q, interior, rect)
+	_ok("T9: an icon drawn over a settlement's tip is picked, not the town whose anchor is under the press (%s)" % str(pk), int(pk["i"]) == 0 and int(pk["s"]) == -1)
+	var m: Dictionary = _ov.marker_at(q)
+	_ok("T9: marker_at is the icon (%s)" % str(m), String(m.get("kind", "")) == "icon" and int(m.get("id", -1)) == 0)
+	await _frames(4)
+	await _crop_shot("fanr_%s_icon_over_town_%s.png" % [_tag, _form()], q, 40.0 * _hs())
+	return true
+
+
+## T10: a point just outside the unhovered head and inside the head as drawn while hovered (1.5 `sc` larger).
+func _t10(si: int, rect: Rect2) -> bool:
+	var sc: float = (_ov._sym_w(rect) / _ov.PIN_SCALE_REF_PX) * _ov._civ_zoom_k()   ## written out here, the draw's own `sc`
+	var h := _settle_head(si, rect)
+	var q: Vector2 = (h[0] as Vector2) + (h[2] as Vector2) * (float(h[1]) + 0.75 * sc)
+	_ov._hover_index = -1
+	var plain: bool = _ov._drawn_under("s", si, q, rect)
+	_ov._hover_index = si
+	var hov: bool = _ov._drawn_under("s", si, q, rect)
+	_ov._hover_index = -1
+	_ok("T10: a point 0.75 sc outside the head is not on the unhovered pin and is on the hovered one (plain %s, hovered %s)" % [str(plain), str(hov)],
+		(not plain) and hov)
+	return true
 
 
 ## A settlement's drawn (lifted) tip, as `_pick_mark` measures its anchor distance.

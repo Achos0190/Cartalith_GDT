@@ -10977,6 +10977,13 @@ func _pick_mark(mouse: Vector2, interior: Rect2, rect: Rect2) -> Dictionary:
 ## mark win. The pads (`_landmark_pin_pad`, `HOVER_RADIUS_PAD`) are deliberately left out: a pad is reach, not ink, and
 ## must never count as "drawn on top". Only called for a mark its kind's hit test already chose, so the visibility gates
 ## (hidden kinds, declutter, Ruling FC, off the plate) are that test's.
+##
+## Two follow-ups to the verifier's notes on `d6bcc1c4` (owner's lane, 2026-12-21): (b) a settlement whose pin is NOT drawn
+## has no drawn shape -- a town whose own layout is drawn gives up its pin (`_settlement_plan_step`: `rev.has(i)`, the
+## reference's `_umRevealedSet`), so `_urban_revealed` makes this false for it and its invisible footprint can no longer beat
+## a nearer pad-only mark (`_hit_test_settlement` still reaches it by pad, as before); (c) the hovered settlement is drawn
+## 1.5 `sc` larger (`_settlement_pin_geom`; the Circles disc grows 1.5 local px, `_settlement_plan_step`'s `radius += 1.5`),
+## so the shape tested is the one on screen. Must never test a settlement shape the draw does not ink.
 func _drawn_under(kind: String, idx: int, mouse: Vector2, rect: Rect2) -> bool:
 	if idx < 0:
 		return false
@@ -10997,12 +11004,17 @@ func _drawn_under(kind: String, idx: int, mouse: Vector2, rect: Rect2) -> bool:
 			return PinMarker.hit_styled(lp, float(_landmark_footprint(lm, circles)[0]), mouse, 0.0, circles, _tilt_lm(idx, rect),
 				landmark_display_kind(lm), iset, _lift_lm(idx, rect))
 		"s":
+			if _urban_revealed.has(idx):
+				return false   ## (b) the town's layout is drawn in the pin's place
 			var st: Dictionary = _settlements[idx]
 			var sp := _settle_pos(st, rect)
+			var hover := idx == _hover_index   ## (c)
 			if _settle_pins_on():
-				return PinMarker.hit_styled(sp, _settlement_head_r(String(st["kind"]), rect), mouse, 0.0, false, _tilt_s(idx, rect),
+				var sc: float = (_sym_w(rect) / PIN_SCALE_REF_PX) * _civ_zoom_k()   ## `_settlement_plan_begin`'s `sc`
+				var hr := _settlement_head_r(String(st["kind"]), rect) + (1.5 * sc if hover else 0.0)
+				return PinMarker.hit_styled(sp, hr, mouse, 0.0, false, _tilt_s(idx, rect),
 					_settle_display_kind(st), iset, _lift_s(idx, rect))
-			return mouse.distance_to(sp) <= _settlement_pin_radius(String(st["kind"]), rect)
+			return mouse.distance_to(sp) <= _settlement_pin_radius(String(st["kind"]), rect) + (1.5 if hover else 0.0)
 	return false
 
 
