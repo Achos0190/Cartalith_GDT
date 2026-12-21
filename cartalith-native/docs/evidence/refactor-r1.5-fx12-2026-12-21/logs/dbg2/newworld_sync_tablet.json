@@ -1,0 +1,38 @@
+{
+ "probe": "newworld_sync",
+ "form": "tablet",
+ "tag": "",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 63.3,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg2/godot-project",
+  "res://_newworld_sync_probe.tscn",
+  "--",
+  "--vp",
+  "1280x800",
+  "--force-touch",
+  "--tag",
+  "newworld_sync"
+ ],
+ "frames": 0,
+ "sha256": {},
+ "fail_lines": [
+  "[newworld_sync]   FAIL engine tect.plates == 23 (got 6)",
+  "[newworld_sync]   FAIL dock Plates control shows 23 (shows 6.0)"
+ ],
+ "result_lines": [
+  "[newworld_sync] RESULT newworld_sync fail=0 checks=7"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "[INFO cartalith-gen] [warm +2.0 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)",
+  "[INFO cartalith-gen] [warm +2.0 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)",
+  "[INFO cartalith-gen] markers job: drawn water and setback fields",
+  "[INFO cartalith-gen] markers job: table",
+  "[INFO cartalith-gen] warm finished in 2.0 s",
+  "[INFO cartalith-gen] markers job: done"
+ ]
+}

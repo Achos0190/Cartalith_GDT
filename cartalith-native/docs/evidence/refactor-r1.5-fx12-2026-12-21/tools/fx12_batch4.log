@@ -1,0 +1,3 @@
+lmglyph_desktop_e: FAIL exit=1 wall=19s frames=4 script_errors=0 fails=2
+townpins_phone_e: FAIL exit=1 wall=29s frames=8 script_errors=0 fails=2
+BATCH4 DONE

@@ -1,0 +1,40 @@
+{
+ "probe": "lmglyph",
+ "form": "desktop",
+ "tag": "f",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 19.8,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg2/godot-project",
+  "--resolution",
+  "1600x900",
+  "res://_lmglyph_probe.tscn",
+  "--",
+  "--out",
+  "C:\\cw\\fx12dbg2_out\\frames\\lmglyph\\desktop_f"
+ ],
+ "frames": 4,
+ "sha256": {
+  "lmglyph_live_fit.png": "dda5bdcbbcd653f517bf7c5855aa940a0d7450ad86248747dd0794e49cbfabe9",
+  "lmglyph_live_selected.png": "bc4cec5659eac969b2717c195b78e192a6a100d20b79b735e06c7e5a90fa0661",
+  "lmglyph_live_sheet.png": "60c1acc7573978e5c90dfb3849c1611edb2d32b708bffc3a7ef33da2f6536b0d",
+  "lmglyph_synthetic.png": "78bcb711b61ab63e7a57b2ebfc3f9003524e08e094c5c440be84492a38b186ee"
+ },
+ "fail_lines": [
+  "LMGLYPH FAIL  L13 pointing at the landmark's centre picks the landmark",
+  "LMGLYPH ---- 1 FAILED ----"
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "LMGLYPH L contest: settlement centre (130.3467, 206.0381), landmark centre (136.8408, 206.0381) (6.5 px apart); settlement pin also under the landmark centre: false",
+  "LMGLYPH ok    L12 pointing at the settlement's centre picks the settlement",
+  "LMGLYPH DBG L13 pick={ \"s\": -1, \"l\": -1, \"i\": -1, \"p\": -1 } lh=[-1, inf] s=-1 ih=[-1, inf] ph=[-1, inf] drawn_l=false drawn_s=false",
+  "LMGLYPH DBG3 L13 town_hidden=false declutter_hidden=true town_zoom_reached=false declutter_enabled=true off_cells=7 cell_km=0.781 town_half_km=1.247",
+  "LMGLYPH FAIL  L13 pointing at the landmark's centre picks the landmark",
+  "LMGLYPH ---- 1 FAILED ----"
+ ]
+}

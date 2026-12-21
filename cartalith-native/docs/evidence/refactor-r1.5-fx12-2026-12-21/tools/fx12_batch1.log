@@ -1,0 +1,19 @@
+exportdialog_desktop: FAIL exit=1 wall=18s frames=6 script_errors=0 fails=6
+vault_desktop: FAIL exit=1 wall=9s frames=0 script_errors=0 fails=1
+civilcensus_phone: FAIL exit=1 wall=13s frames=0 script_errors=0 fails=34
+factionhub_desktop: FAIL exit=1 wall=61s frames=28 script_errors=0 fails=13
+factionhub_desktop_b: FAIL exit=1 wall=60s frames=28 script_errors=0 fails=13
+lmglyph_desktop: FAIL exit=1 wall=18s frames=4 script_errors=0 fails=2
+lmglyph_desktop_b: FAIL exit=1 wall=18s frames=4 script_errors=0 fails=2
+fgui2_walk_desktop: FAIL exit=1 wall=96s frames=1 script_errors=0 fails=2
+fgui2_walk_tablet: FAIL exit=1 wall=97s frames=2 script_errors=0 fails=2
+townpins_phone: FAIL exit=1 wall=27s frames=8 script_errors=0 fails=3
+townpins_phone_b: FAIL exit=1 wall=29s frames=8 script_errors=0 fails=3
+ctxphone_phone: FAIL exit=1 wall=59s frames=22 script_errors=0 fails=3
+ctxphone_phone_b: FAIL exit=1 wall=58s frames=22 script_errors=0 fails=3
+declutter_desktop: PASS exit=0 wall=17s frames=5 script_errors=0 fails=0
+declutter_desktop_b: PASS exit=0 wall=17s frames=5 script_errors=0 fails=0
+declutter_phone: PASS exit=0 wall=20s frames=5 script_errors=0 fails=0
+declutter_phone_b: PASS exit=0 wall=20s frames=5 script_errors=0 fails=0
+newworld_sync_desktop: TIMEOUT exit=-9 wall=420s frames=0 script_errors=0 fails=0
+BATCH1 DONE

@@ -1,0 +1,50 @@
+{
+ "probe": "townpins",
+ "form": "phone",
+ "tag": "b",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 29.3,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12gui/godot-project",
+  "res://_townpins_probe.tscn",
+  "--",
+  "--vp",
+  "1080x2340",
+  "--force-touch",
+  "--density",
+  "2.625",
+  "--out",
+  "C:\\cw\\fx12_out\\frames\\townpins\\phone_b",
+  "--tag",
+  "townpins"
+ ],
+ "frames": 8,
+ "sha256": {
+  "townpins_phone_circles_fit.png": "b45407e15a25336e8274deb5c2725ce239d241fb153fd19ee24223b3bf3cb0fd",
+  "townpins_phone_circles_x4.png": "a7f68e89100fa0da94b4b0d1eb65653a847f347eda509d6f51edbc4294ddcbcc",
+  "townpins_phone_icons_fit.png": "285e3e9eb1f9c03baabe39ee61981102ad58e7759233ed12bc703c6534a147e5",
+  "townpins_phone_icons_x4.png": "03fd2879d40874ecb90487594f1eba2466c234d1c9e697cf383b548e60bd7410",
+  "townpins_phone_painted_fit.png": "7452abe0e5f6bdd116841b6537cfdbe4e6960e57767ab4643d3fb59f4f18ea29",
+  "townpins_phone_painted_x4.png": "878606f1897cf0c110373abff23f8a8eb640586591792bc53ed75951a70b8fc4",
+  "townpins_phone_pins_fit.png": "c200475f9bce4a8e08387967e577146ea043762822933692ab477b0379c6fb07",
+  "townpins_phone_pins_x4.png": "2b709fe29c3fc6d43f08b925bee5b0095edbd5043027a4ccb0f74f4e73af1e60"
+ },
+ "fail_lines": [
+  "FAIL P1 phone/pins/x4 the drawn pin is the faction colour (1 of 2)  ",
+  "FAIL P3 icons the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  "
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "PASS P3 painted two clashing capitals are both shown",
+  "TILT painted -60.0 0.0",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "PASS P5b painted an unselected hamlet beside a capital is thinned",
+  "PASS P5b painted the same hamlet, selected, is shown beside the capital",
+  "== done: 3 failed =="
+ ]
+}

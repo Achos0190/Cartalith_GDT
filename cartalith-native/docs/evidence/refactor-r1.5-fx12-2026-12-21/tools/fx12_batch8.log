@@ -1,0 +1,3 @@
+factionhub_tablet_i: FAIL exit=1 wall=61s frames=28 script_errors=0 fails=3
+factionhub_phone_i: FAIL exit=1 wall=68s frames=29 script_errors=0 fails=3
+B8 DONE

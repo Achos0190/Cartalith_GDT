@@ -1,0 +1,39 @@
+{
+ "probe": "fgui2_walk",
+ "form": "tablet",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 97.5,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg/godot-project",
+  "res://_fgui2_walk_probe.tscn",
+  "--",
+  "--vp",
+  "1280x800",
+  "--force-touch",
+  "--out",
+  "C:\\cw\\fx12dbg_out\\frames\\fgui2_walk\\tablet"
+ ],
+ "frames": 2,
+ "sha256": {
+  "win_Generation rules.png": "2f7ea0084a4e772da1ee27a3b467220a64cdd278dd1b3d484f0270e43088677e",
+  "win_Stylus tester.png": "bb22db015ea36e2e783eb1efcdc0d15aa86d637a49158ac91851c89731d47689"
+ },
+ "fail_lines": [
+  "WALK FAIL  every walked window keeps its controls inside it and clear of each other  -- 6 issues in 65 windows",
+  "WALK ---- 1 checks, 1 FAILED ----"
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "WALK FAIL  every walked window keeps its controls inside it and clear of each other  -- 6 issues in 65 windows",
+  "WALK ---- 1 checks, 1 FAILED ----",
+  "WARNING: 3 RIDs of type \"CanvasItem\" were leaked.",
+  "   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)",
+  "WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+  "   at: cleanup (core/object/object.cpp:2609)"
+ ]
+}

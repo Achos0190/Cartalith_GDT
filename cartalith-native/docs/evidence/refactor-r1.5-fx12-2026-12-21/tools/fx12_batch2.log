@@ -1,0 +1,10 @@
+newworld_sync_desktop: PASS exit=0 wall=62s frames=0 script_errors=0 fails=2
+exportdialog_desktop: FAIL exit=1 wall=18s frames=5 script_errors=0 fails=4
+factionhub_desktop: PASS exit=0 wall=61s frames=28 script_errors=0 fails=0
+civilcensus_phone: FAIL exit=1 wall=13s frames=0 script_errors=0 fails=1
+lmglyph_desktop: FAIL exit=1 wall=19s frames=4 script_errors=0 fails=2
+fgui2_walk_desktop: FAIL exit=1 wall=97s frames=1 script_errors=0 fails=2
+fgui2_walk_tablet: FAIL exit=1 wall=97s frames=2 script_errors=0 fails=2
+townpins_phone: FAIL exit=1 wall=28s frames=8 script_errors=0 fails=2
+ctxphone_phone: FAIL exit=1 wall=60s frames=22 script_errors=0 fails=1
+BATCH2 DONE

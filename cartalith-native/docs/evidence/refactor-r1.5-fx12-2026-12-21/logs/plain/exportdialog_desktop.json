@@ -1,0 +1,45 @@
+{
+ "probe": "exportdialog",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 18.0,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12gui/godot-project",
+  "--resolution",
+  "1600x900",
+  "res://_exportdialog_probe.tscn"
+ ],
+ "frames": 6,
+ "sha256": {
+  "_exportdialog_desktop.png": "841849673c22280044cafeccdf9bc396682102523353c014c660c90e7f93c9b1",
+  "_exportdialog_jpeg_desktop.png": "adf10057756b0b91fe981b59f1aeaf3ae0eb3a91003a9033e50c18fdd53d0552",
+  "_exportdialog_jpegcrop_desktop.png": "3b7c8d8bb14236b9b44f8fc7246c80b0313e794364efb78faaf4979198d69c32",
+  "_exportdialog_look_desktop.png": "9227acd0d483301f9a1218aaab35a13a56b1e1c1455226d39970d3d1e33cf70b",
+  "_exportdialog_overwrite_desktop.png": "bc0dc029648cb88cd3721b6ce1bb4f1f6f6a7f3d79d1c8799e38f0ba450ab213",
+  "dlg_desktop.png": "74f81fe167d99b4cb41d6d0ccda82278caee9f3e2f25d5e5a3936ff3dcec60d0"
+ },
+ "fail_lines": [
+  "  FAIL  decodes at 2048 px wide ((2154, 1642))",
+  "  FAIL  confirmed: the file is replaced by the export",
+  "  FAIL  the named look changed the exported pixels",
+  "  FAIL  decodes at 2048 px wide (0, (2154, 1642))",
+  "  FAIL  P3 JPEG decodes at 2048 px",
+  "RESULT: FAIL (5 failed)"
+ ],
+ "result_lines": [
+  "RESULT: FAIL (5 failed)"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "  ok    Display P3 is offered",
+  "  ok    P3 JPEG export ok: { \"ok\": true, \"path\": \"C:/cw/fx12_scratch/exportdialog_desktop/appdata/Godot/app_userdata/Cartalith fx12 triage/_exportdialog_probe/dlg_desktop_p3.jpg\", \"width\": 2048, \"height\": 1536, \"margin_px\": 53, \"format\": \"jpeg\", \"color_space\": \"Display P3\", \"bytes\": 795043, \"bands\": 1, \"ms\": 530.5223, \"quality\": 90 }",
+  "  ok    P3 JPEG embeds an ICC profile (APP2): { \"soi\": true, \"sof0\": true, \"sof2\": false, \"icc_segments\": 1, \"icc_acsp\": true }",
+  "  FAIL  P3 JPEG decodes at 2048 px",
+  "  ok    back to PNG: quality hidden and not sent",
+  "RESULT: FAIL (5 failed)"
+ ]
+}

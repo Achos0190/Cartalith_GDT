@@ -1,0 +1,66 @@
+{
+ "probe": "factionhub",
+ "form": "desktop",
+ "tag": "g",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 81.1,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg/godot-project",
+  "res://_factionhub_probe.tscn",
+  "--",
+  "--vp",
+  "1600x900"
+ ],
+ "frames": 28,
+ "sha256": {
+  "factionhub_desktop_after_generate.png": "24ffd2ecf1c49068f5d9009d237770efea21b97942a57a9f58c10e1862722490",
+  "factionhub_desktop_culture_card.png": "203953c94d9195dad220f68f04a7a5c5a0e18667543959fd744d037920a8963a",
+  "factionhub_desktop_culture_card_shared.png": "caab0bb9e9ff214450a5d8c24ab7c3f5a52c26bfb329db2c92a4020998723b53",
+  "factionhub_desktop_default_type.png": "038163938b12a890db80eead494ec82781101fe65367366532f584ab6192eddb",
+  "factionhub_desktop_dock_faction_card.png": "8d3af7d50d8f987eb08eabc8afb16e87c7cfed58967ccbfe67fad1f94a1dc09b",
+  "factionhub_desktop_economy.png": "45c43724a5af072f24c1e6eae739889c10c4f8fdaedb74fff00fd67d66fa9f16",
+  "factionhub_desktop_factions_category.png": "03088a0f09a389cf4eae9d1c264be4355c4263f8c07055630f0c068dd03abec5",
+  "factionhub_desktop_history.png": "9bb980dec2d6990b4a636a9732ca9a4044793658cb40897ea1ad6008a37e093a",
+  "factionhub_desktop_history_fa.png": "66485d80777ca1177edd3b94f185a30c35b820ba0ce8365cac129ca4eda0a5ff",
+  "factionhub_desktop_history_notimeline.png": "83a56a91f73548feda83855a6519e80f73c5f0ff45bc9069230c284ce21c5ddf",
+  "factionhub_desktop_identity.png": "726b485f8d997fc01a9f24d0b6bd3c74040ebf8b9793d5e3c4aafc6c058124a7",
+  "factionhub_desktop_military.png": "113cee955b85f8328d177143f9f04e734f0abd52866bb000cfbd4a905d866542",
+  "factionhub_desktop_military_conflict_dock.png": "71839597b68acc2965f8ba3e30efc9e6840150f0a0d0e0494c105521728ceb4d",
+  "factionhub_desktop_relations.png": "644534ea4171ae9ea1026d7e447f15fecc17c3ff784a7022aeea40ca6fa526f3",
+  "factionhub_desktop_relations_faith.png": "8c05fb3859cbf9f7f5f17618a3af0cb822dec1fb3da949a43f1afbb1abc8b9e7",
+  "factionhub_desktop_religion_beliefs.png": "74405c738ded65d244ba8461bb6152afa9aaf3d55fc2f8986614b6ef326141d5",
+  "factionhub_desktop_religion_editor.png": "1c57dbc8ff61794236fd03e1a6bf356995d799c5a2827b6669824c2752602402",
+  "factionhub_desktop_religions.png": "217c7e2934555dec657447c68fbf48fdb668489a8735d0f780b7cf240a3544d5",
+  "factionhub_desktop_religious_policy.png": "217c7e2934555dec657447c68fbf48fdb668489a8735d0f780b7cf240a3544d5",
+  "factionhub_desktop_settlements.png": "2ea57f40e573d6a1c4b46d1e50278dfe1484484c48659e36c8fbbdb5acda68af",
+  "factionhub_desktop_settlements_transfer.png": "7990440fa5345e04454c2d5af4291bdecf02e8f7f1dc7aa29a46171dfe8e83cb",
+  "factionhub_desktop_territory.png": "19ae15a7fd9f60e61926ce7222adb64670473cc0b0f5380111b59679dc33696e",
+  "factionhub_desktop_territory_influence.png": "33e7ed3a258eb8e8634dc0a6ee97961acd886556e7426fbff4ea0c759a29cfbb",
+  "factionhub_desktop_territory_stale.png": "7d66a604b17b7688655c2f30e5bba9773946ad4397aaca05c675affa76bff3d2",
+  "factionhub_desktop_transfer_confirm.png": "6e114582bc8cc1e98f37b3625f08bbaac3c69be31e80af77fb86ce2282475028",
+  "factionhub_desktop_transfer_menu.png": "b274f27aa12223602905fdfc27960fcf4a35669c0b3b66cc4162a942f97f642d",
+  "factionhub_desktop_worlddata_provinces.png": "7232d96df72f1cbe59991cf44bf70caa8d49dfcfe63daf539553cb5bbec18ea9",
+  "factionhub_desktop_worlddata_settlements.png": "4ac62d869b8aad4b45e702872f480ad6c783cefa179def77c1717874a83bad79"
+ },
+ "fail_lines": [
+  "SCRIPT ERROR: Cannot call method 'has_method' on a previously freed instance.",
+  "FACTIONHUB FAIL  FH9 the transfer leg ran to its end (a script error inside it aborts it silently)  -- ",
+  "PROBE-FAIL FH9 the transfer leg ran to its end (a script error inside it aborts it silently)",
+  "FACTIONHUB RESULT FAIL  checks=559 fails=1"
+ ],
+ "result_lines": [
+  "FACTIONHUB RESULT FAIL  checks=559 fails=1"
+ ],
+ "script_errors": 1,
+ "tail": [
+  "WARNING: 406 RIDs of type \"CanvasItem\" were leaked.",
+  "   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)",
+  "WARNING: 814 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+  "   at: cleanup (core/object/object.cpp:2609)",
+  "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+  "   at: clear (core/io/resource.cpp:822)"
+ ]
+}

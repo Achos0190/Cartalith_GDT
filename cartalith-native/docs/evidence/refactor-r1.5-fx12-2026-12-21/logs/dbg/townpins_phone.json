@@ -1,0 +1,49 @@
+{
+ "probe": "townpins",
+ "form": "phone",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 28.2,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg/godot-project",
+  "res://_townpins_probe.tscn",
+  "--",
+  "--vp",
+  "1080x2340",
+  "--force-touch",
+  "--density",
+  "2.625",
+  "--out",
+  "C:\\cw\\fx12dbg_out\\frames\\townpins\\phone",
+  "--tag",
+  "townpins"
+ ],
+ "frames": 8,
+ "sha256": {
+  "townpins_phone_circles_fit.png": "5e0139b0c352a9d52829fc3b6a514d4c541db3f867ca15d1af8fcf246edcf574",
+  "townpins_phone_circles_x4.png": "0887bfac7c0ceade943b3fc75bf1716a1d742bf18648b1ba6d03e81c79f0bdeb",
+  "townpins_phone_icons_fit.png": "00cd3a4c87442158e619c7b9ff6f7dd5b8037f414d5221b69a0d294cceb3a915",
+  "townpins_phone_icons_x4.png": "54af5887d7f074c871eeddde400335067d04aa8be2d4815d7fdf48d55b6a3a30",
+  "townpins_phone_painted_fit.png": "e9d66331bd55036a4af45f1bea62ed34b2a4bb63747bc11e2b93842af3b9cc91",
+  "townpins_phone_painted_x4.png": "ffa692cbd8b975e510114bc1bf3c146481f1a4421f7f63026c30d9b1fc5c0653",
+  "townpins_phone_pins_fit.png": "615c7814a1f3db60cc74cf37ded429e81b22233407dea3b4a73c20c999b54411",
+  "townpins_phone_pins_x4.png": "8c01047b32f649cf5c56b7309d41f5d30997ff194eb1ba0eae0c9cffc5a28243"
+ },
+ "fail_lines": [
+  "FAIL P3 icons the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  "
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "DBG P3 painted cap=0 twin=246 fan s_a=[0:capital@(492,342)=-60.0, 246:capital@(493,342)=0.0] keys_with_cap_twin_absent=false",
+  "DBG P3 painted neighbours within 12 cells of cap: 46:hamlet@(496,351) hidden=false, 47:hamlet@(483,334) hidden=false, 49:hamlet@(486,338) hidden=false, 246:capital@(493,342) hidden=false",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "PASS P5b painted an unselected hamlet beside a capital is thinned",
+  "PASS P5b painted the same hamlet, selected, is shown beside the capital",
+  "== done: 2 failed =="
+ ]
+}

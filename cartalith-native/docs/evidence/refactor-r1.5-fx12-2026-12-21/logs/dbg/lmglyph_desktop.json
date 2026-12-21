@@ -1,0 +1,40 @@
+{
+ "probe": "lmglyph",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 18.8,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/fx12dbg/godot-project",
+  "--resolution",
+  "1600x900",
+  "res://_lmglyph_probe.tscn",
+  "--",
+  "--out",
+  "C:\\cw\\fx12dbg_out\\frames\\lmglyph\\desktop"
+ ],
+ "frames": 4,
+ "sha256": {
+  "lmglyph_live_fit.png": "8e1b452830ad81f426b45374c4991edf2241d80f08afee4cb0b6fa91b436c253",
+  "lmglyph_live_selected.png": "7081dcacfebaa39b8756e436ec34d8760cd5233564cc195d656681e6901d7797",
+  "lmglyph_live_sheet.png": "60e410d0465bc22cb41c8aaffa0cac3ab33be2f47530c8ea34ae7d30351153f6",
+  "lmglyph_synthetic.png": "78bcb711b61ab63e7a57b2ebfc3f9003524e08e094c5c440be84492a38b186ee"
+ },
+ "fail_lines": [
+  "LMGLYPH FAIL  L13 pointing at the landmark's centre picks the landmark",
+  "LMGLYPH ---- 1 FAILED ----"
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "LMGLYPH ok    L11 dock left the Landmark/Settlement context (Sample or a river pick)  -- context=sample",
+  "LMGLYPH L contest: settlement centre (130.3467, 206.0381), landmark centre (136.8408, 206.0381) (6.5 px apart); settlement pin also under the landmark centre: false",
+  "LMGLYPH ok    L12 pointing at the settlement's centre picks the settlement",
+  "LMGLYPH DBG L13 pick={ \"s\": -1, \"l\": -1, \"i\": -1, \"p\": -1 } lh=[-1, inf] s=-1 ih=[-1, inf] ph=[-1, inf] drawn_l=false drawn_s=false",
+  "LMGLYPH FAIL  L13 pointing at the landmark's centre picks the landmark",
+  "LMGLYPH ---- 1 FAILED ----"
+ ]
+}
