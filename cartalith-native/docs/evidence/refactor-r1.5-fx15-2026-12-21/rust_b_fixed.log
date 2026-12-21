@@ -1,0 +1,56 @@
+running 2 tests
+cases 51: the saved form is rounded for 0
+--- per kind
+curves: Tally { inks: 66753, bits: 0, color: 0, pixels: 0, levels: 0, raw: 0.0 }
+gradient_map: Tally { inks: 51919, bits: 0, color: 0, pixels: 0, levels: 0, raw: 0.0 }
+hsl: Tally { inks: 126089, bits: 88919, color: 25765, pixels: 0, levels: 0, raw: 7.986847475649483e-5 }
+levels: Tally { inks: 89004, bits: 5660, color: 0, pixels: 0, levels: 0, raw: 5.684341886080802e-14 }
+p3: Tally { inks: 22251, bits: 9581, color: 1255, pixels: 0, levels: 0, raw: 1.6768233365382912e-5 }
+stack: Tally { inks: 22251, bits: 19870, color: 9358, pixels: 0, levels: 0, raw: 3.993423916881511e-5 }
+--- cases with a differing Color, or a raw difference above 1e-9
+hsl/hue 180.0: Tally { inks: 7417, bits: 5298, color: 1255, pixels: 0, levels: 0, raw: 7.986847475649483e-5 }
+hsl/hue 360.0: Tally { inks: 7417, bits: 5379, color: 276, pixels: 0, levels: 0, raw: 9.052908422901851e-12 }
+hsl/hue -360.0: Tally { inks: 7417, bits: 5384, color: 276, pixels: 0, levels: 0, raw: 8.870021384055349e-12 }
+hsl/hue -37.5: Tally { inks: 7417, bits: 5487, color: 1151, pixels: 0, levels: 0, raw: 1.880511177887456e-5 }
+hsl/hue 0.001: Tally { inks: 7417, bits: 5325, color: 1, pixels: 0, levels: 0, raw: 6.264144758461043e-10 }
+hsl/saturation -1.0: Tally { inks: 7417, bits: 7416, color: 7414, pixels: 0, levels: 0, raw: 3.993423825932041e-5 }
+hsl/saturation -0.5: Tally { inks: 7417, bits: 4711, color: 1212, pixels: 0, levels: 0, raw: 1.996711938545559e-5 }
+hsl/saturation 0.25: Tally { inks: 7417, bits: 5457, color: 134, pixels: 0, levels: 0, raw: 9.98355989167976e-6 }
+hsl/saturation 1.0: Tally { inks: 7417, bits: 5552, color: 1255, pixels: 0, levels: 0, raw: 3.993424007830981e-5 }
+hsl/lightness -1.0: Tally { inks: 7417, bits: 5544, color: 1257, pixels: 0, levels: 0, raw: 1.0658141036401503e-13 }
+hsl/lightness -0.3: Tally { inks: 7417, bits: 5436, color: 1080, pixels: 0, levels: 0, raw: 1.0958249418990818e-5 }
+hsl/lightness 0.3: Tally { inks: 7417, bits: 5127, color: 525, pixels: 0, levels: 0, raw: 6.0154627945507855e-6 }
+hsl/lightness 1.0: Tally { inks: 7417, bits: 4501, color: 3, pixels: 0, levels: 0, raw: 3.5793214635759796e-5 }
+hsl/all three: Tally { inks: 7417, bits: 5481, color: 1255, pixels: 0, levels: 0, raw: 5.349355274120171e-5 }
+hsl/grey and lighter: Tally { inks: 7417, bits: 7417, color: 7415, pixels: 0, levels: 0, raw: 3.7288553869530006e-5 }
+hsl/opacity 0.5: Tally { inks: 7417, bits: 5404, color: 1256, pixels: 0, levels: 0, raw: 3.575403434297186e-5 }
+stack/one of each: Tally { inks: 7417, bits: 5091, color: 686, pixels: 0, levels: 0, raw: 7.990812093794375e-6 }
+stack/grey, then hue: Tally { inks: 7417, bits: 7416, color: 7414, pixels: 0, levels: 0, raw: 3.993423916881511e-5 }
+stack/32 entries: Tally { inks: 7417, bits: 7363, color: 1258, pixels: 0, levels: 0, raw: 1.783473609862085e-5 }
+p3/hue 40: Tally { inks: 7417, bits: 5629, color: 1255, pixels: 0, levels: 0, raw: 1.6768233365382912e-5 }
+--- ink groups with a differing 8-bit level or a raw difference above 1e-9
+hsl on band: Tally { inks: 102, bits: 86, color: 12, pixels: 0, levels: 0, raw: 1.6656067884923687e-5 }
+hsl on grey-float: Tally { inks: 17000, bits: 15998, color: 10275, pixels: 0, levels: 0, raw: 5.412650557445886e-5 }
+hsl on grey8: Tally { inks: 4352, bits: 4084, color: 2613, pixels: 0, levels: 0, raw: 5.418729338657613e-5 }
+hsl on near-grey8: Tally { inks: 4335, bits: 2835, color: 512, pixels: 0, levels: 0, raw: 2.6924969574793067e-5 }
+hsl on out-of-range: Tally { inks: 68, bits: 49, color: 12, pixels: 0, levels: 0, raw: 7.986847475649483e-5 }
+hsl on rgb-float: Tally { inks: 17000, bits: 11033, color: 2000, pixels: 0, levels: 0, raw: 2.647346829576236e-5 }
+hsl on rgb8: Tally { inks: 83232, bits: 54834, color: 10341, pixels: 0, levels: 0, raw: 2.698467534401061e-5 }
+p3 on grey-float: Tally { inks: 3000, bits: 1510, color: 1000, pixels: 0, levels: 0, raw: 1.5360620665205715e-5 }
+p3 on grey8: Tally { inks: 768, bits: 391, color: 255, pixels: 0, levels: 0, raw: 1.6768233365382912e-5 }
+stack on band: Tally { inks: 18, bits: 16, color: 6, pixels: 0, levels: 0, raw: 1.4217352827472496e-5 }
+stack on grey-float: Tally { inks: 3000, bits: 3000, color: 2530, pixels: 0, levels: 0, raw: 2.7063253952519517e-5 }
+stack on grey8: Tally { inks: 768, bits: 767, color: 635, pixels: 0, levels: 0, raw: 2.7093648071740972e-5 }
+stack on near-grey8: Tally { inks: 765, bits: 694, color: 279, pixels: 0, levels: 0, raw: 2.688283348106779e-5 }
+stack on out-of-range: Tally { inks: 12, bits: 11, color: 6, pixels: 0, levels: 0, raw: 3.993423916881511e-5 }
+stack on rgb-float: Tally { inks: 3000, bits: 2621, color: 1000, pixels: 0, levels: 0, raw: 2.631887414850098e-5 }
+stack on rgb8: Tally { inks: 14688, bits: 12761, color: 4902, pixels: 0, levels: 0, raw: 2.695744697689406e-5 }
+--- first differing pixels
+.documents 35: 30 refused by the GDScript, 1 answered differently
+[]
+    GDScript Some("document: not a valid adjustment stack")
+    Rust     None
+OkLab over 7417 inks: largest difference 8.881784197001252e-16 to OkLab, 3.659295089164516e-13 (0..255 scale) back
+.
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 578 filtered out; finished in 0.17s
+
