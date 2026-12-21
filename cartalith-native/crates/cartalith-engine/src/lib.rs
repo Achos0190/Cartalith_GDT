@@ -222,7 +222,7 @@ use cartalith_erosion::{
 use cartalith_hydrology::{compute_flow_routed_with, ChannelResult};
 use cartalith_terrain::{
     apply_world_structure_sea_level, assign_plates, build_plates, compute_stress, compute_warp,
-    generate_continentality_field, normalize_field, WorldStructure,
+    generate_continentality_field, WorldStructure,
 };
 
 // `Math.round` (ties toward `+Infinity`), from `cartalith-jsmath`.
@@ -4008,8 +4008,6 @@ pub(crate) fn tectonic_substrate(
     gpu_stages_used: &mut Vec<String>,
 ) -> Substrate {
     let gw = p.gw;
-    let gh = p.gh;
-    let world = p.world;
     let gpu_device: Option<&cartalith_gpu::GpuDevice> = gpu_set.map(|s| s.primary());
 
     let warp = substrate::warp(p);
@@ -4048,7 +4046,7 @@ pub(crate) fn tectonic_substrate(
     // magnitude, as the stamps join each other. Off, or without a frame, the
     // stamps run exactly as before.
     let belt_frame = window_frame
-        .or_else(|| world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
+        .or_else(|| p.world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
         .filter(|_| p.world_structure.enabled && p.tect.belt_zones);
     let height = substrate::HeightFormula {
         gw,
@@ -4064,127 +4062,7 @@ pub(crate) fn tectonic_substrate(
     };
     let substrate::Orogeny { oro, stamps, envelope, arc_stamps } =
         substrate::orogeny(p, tect_plates, tect_vel, window_km, belt_frame, &plate_id, &plates, &stress, &base_raw, &height);
-    let envelope = envelope.map(|e| (e.raw0, e.under, e.env_m, e.lines, e.top, e.front, e.arc, e.normal));
-    let height = |o: Option<&[f32]>| height.of(o);
-
-    // ---- height -> normalize (reference HTML lines 3361-3363) ----
-    // (`height`, defined above the orogeny so CB-2 can read the field without the belt before drawing it.)
-    let raw_height = if envelope.is_some() { Vec::new() } else { height(oro.as_deref()) };
-    // BR-2: the belt shapes the land and does not move the coast (`belt::keep_coast`): the same field without the
-    // belt says which cells the sea-level solve (`apply_world_structure_sea_level`, the archetype's land share) will
-    // put under the sea, and those keep the values they would have had.
-    // CB-2 (`tect.belt_causal`): the envelope joins in metres after the normalisation (`belt::join_envelope`), not
-    // through `compute_height`; the coast is held as `keep_coast` holds it.
-    // CB-3 (owner Ruling KK item 2; study section 11.1, stage 3): the ground the envelope stands on is levelled first,
-    // against `S0`'s sea level, on its own land with no belt protection ([`level_land`], Rulings IH, II, IL and KI,
-    // fitted per map as Ruling KM O6 keeps it); then the envelope is added and nothing levels it afterwards
-    // (`generate_terrain_inner` skips the old remap site when this branch ran, and solves the world's sea level as
-    // before, after the volcanoes).
-    // CB-3b (owner Ruling KP (b)): that ground is read at the stamped field's scale (`belt::ground_field`'s `top`), not
-    // `S0`'s own, so the plains keep the metres they had with the old mountains before the levelling runs.
-    let share = 1.0 - p.world_structure.continentality;
-    let mut belt_env = None;
-    let field = match (&stamps, envelope) {
-        (Some((_, zone, fold)), Some((raw0, under, env_m, lines, top, front, arc, normal))) => {
-            let (mut ground, sea) = cartalith_terrain::belt::ground_field(&raw0, &under, zone, share, top);
-            // Ruling LA (an): the levelling finds Ruling II's basins on the ground with the envelope joined (the surface
-            // the world will have), and keeps each one's depth on that surface: its floor goes its ground depth under
-            // where the curve puts its overflow point's ground, so with the envelope joined again it is as deep as
-            // before (`remap_land_heights_on`). Read on the ground alone, the levelling flattened the upland hollows
-            // the belt rims (71077345 at 800 km, 2 048 cells: 701 lake cells against 3 823 unlevelled).
-            let joined = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-            level_land(p, &mut ground, sea, None, false, substrate_basin_ref(Some(&joined)), gw, gh, world);
-            let s3 = cartalith_terrain::belt::join_envelope(&raw0, &under, &ground, &env_m, zone, &arc, share, p.peak_m);
-            // CB-6 (study section 11.10, round 4; Rulings KS, KX and KZ): stage 5 over stage 3, in metres on the join's
-            // own scale (`per_m` is `join_envelope`'s): stage 3's own basins filled, then with `tect.belt_folds` the
-            // whalebacks and their synclines filled. `belt_frame` is `Some` wherever a belt was drawn (`stamps` is).
-            let frame = belt_frame.expect("a causal belt is drawn only with a planet frame");
-            let inputs = |folds: bool| cartalith_terrain::belt::structure::StructureInputs {
-                gw,
-                gh,
-                world,
-                frame,
-                seed: p.tect.seed,
-                field: &s3,
-                c0: sea,
-                per_m: (1.0 - sea) / p.peak_m.max(1.0),
-                env_m: &env_m,
-                zone,
-                normal: &normal,
-                boundary_type: &stress.boundary_type,
-                folds,
-                // Step 5b, the thrust sheets on wide bare flanks (study section 11.10; Ruling LA (e)): read only here,
-                // under the causal switch, and by `build_structure` only with the folds on.
-                sheets: p.tect.belt_sheets,
-                // CB-7's rock types (study section 11.11): likewise, read by `build_structure` only with the folds on.
-                rock: p.tect.belt_rock,
-            };
-            let mut structure = cartalith_terrain::belt::structure::build_structure(&inputs(p.tect.belt_folds));
-            let field = std::mem::take(&mut structure.field);
-            // CB-8 (study section 11.10, "CB-8's build specification, rock-free", row D5): what each cell's envelope and
-            // stage 3's fill raised, which the erosion lifts back while the folds and the thrust sheets stand from the
-            // start. Its `bare` is stage 5 with the folds left out (CB-6's own switch-off arm: stage 3 filled; the
-            // sheets come only with the folds, so they are left out with them); with the folds off that is the field
-            // itself. Only where the relief stage runs, the one place CB-8 does.
-            let rise = if p.tect.orogen_relief {
-                let bare = if p.tect.belt_folds { cartalith_terrain::belt::structure::build_structure(&inputs(false)).field } else { field.clone() };
-                cartalith_terrain::belt::dissect::rise(&raw0, &under, &ground, zone, share, &bare)
-            } else {
-                Vec::new()
-            };
-            // CB-7 (study section 11.11, G-R3-G-R5, G-R11): stage 6 on stage 5, where the rock switch, the folds and the
-            // relief stage (the only place CB-8 runs) are on.
-            let beds = (p.tect.belt_rock && p.tect.belt_folds && p.tect.orogen_relief).then(|| {
-                let land: Vec<bool> = s3.iter().map(|&v| f64::from(v) >= sea).collect();
-                let mut beds = cartalith_terrain::geology::beds::BeltBeds::new(&cartalith_terrain::geology::beds::BedsInputs {
-                    gw,
-                    gh,
-                    world,
-                    frame,
-                    seed: p.tect.seed,
-                    zone,
-                    env_m: &env_m,
-                    land: &land,
-                    lens_share: &structure.lens_share,
-                    fill_m: &structure.fill_m,
-                    sheet_ground: &structure.sheet_ground,
-                    prism: &structure.prism,
-                });
-                // The stage-6 column off the intersect ground, before any volcano (CB-8 runs before volcanism), on stage
-                // 5 at the sea the belt was joined at: what CB-8's rock read takes off the ground (G-R8).
-                let row_lat: Vec<f64> = (0..gh).map(|y| cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s)).collect();
-                let col = cartalith_terrain::geology::build_geology(&cartalith_terrain::geology::GeologyInputs {
-                    gw,
-                    gh,
-                    world,
-                    seed: p.tect.seed,
-                    field: &field,
-                    sea_level: sea,
-                    peak_m: p.peak_m,
-                    crust: &base_raw,
-                    boundary_mask: &stress.boundary_mask,
-                    boundary_type: &stress.boundary_type,
-                    volcanic_field: &vec![0.0; gw * gh],
-                    volcano: None,
-                    row_lat_deg: &row_lat,
-                    blur_r: p.tect.blur_r,
-                    belt: Some(cartalith_terrain::geology::BeltRock {
-                        zone,
-                        frame,
-                        fold,
-                        cb7: Some(cartalith_terrain::geology::Cb7Rock { beds: &beds, cut_m: &[] }),
-                    }),
-                });
-                beds.set_stage6(&col, &field, p.peak_m / (1.0 - sea).max(1e-6));
-                beds
-            });
-            belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps, structure, rise, beds });
-            field
-        }
-        (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, share),
-        (None, _) => normalize_field(&raw_height),
-    };
-    cartalith_terrain::stage_trace!("tectonic_substrate", "S4k height", "field" => field, "causal_belt" => belt_env.is_some());
+    let (field, belt_env) = substrate::height(p, belt_frame, &stress, &base_raw, &height, oro.as_deref(), stamps.as_ref(), envelope, arc_stamps);
 
     // LB-4: the zones the belt drew, with the frame it drew them in, for the rock column.
     let belt_rock = stamps.map(|(_, zone, fold)| (zone, fold)).zip(belt_frame).map(|((zone, fold), frame)| (zone, fold, frame));
