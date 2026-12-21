@@ -1,0 +1,49 @@
+{
+ "probe": "townpins",
+ "form": "phone",
+ "tag": "b",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 26.6,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "res://_townpins_probe.tscn",
+  "--",
+  "--vp",
+  "1080x2340",
+  "--force-touch",
+  "--density",
+  "2.625",
+  "--out",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r0-2026-12-21\\baseline_gui\\frames\\townpins\\phone_b",
+  "--tag",
+  "townpins"
+ ],
+ "frames": 8,
+ "sha256": {
+  "townpins_phone_circles_fit.png": "646bc6a5afe35cf972f776363af89b878d2ff661a4b52710a1be5ebc43c128eb",
+  "townpins_phone_circles_x4.png": "20fded36bd84b86f5bd4629fc41822b5bfabfcb0c59772988e36e66b8b21dcfd",
+  "townpins_phone_icons_fit.png": "2e321b6ec6d4cab8a2276ae2d3e7b24cbc339041528c554b92c3c96eb60868ab",
+  "townpins_phone_icons_x4.png": "ebd2e9ea58dc0d446da59af49677e086be40fb7d0e50790732ca32dfe1591881",
+  "townpins_phone_painted_fit.png": "3d89bb8aae36d87e12eb6b7e78d1ca7d0272e3e33aee64e744ceec484204f6af",
+  "townpins_phone_painted_x4.png": "003601a1f00f53715426b2af4590fa3fc49824b38d48015889445be17410b047",
+  "townpins_phone_pins_fit.png": "b8e881c1f2e353fac7e281a1a99f8df48016108457453e6f9f182c4eb9afeca5",
+  "townpins_phone_pins_x4.png": "e4ce6ced37eeb17be3d318e9b580bbc92109835e13b9f14e778164bea317e3b8"
+ },
+ "fail_lines": [
+  "FAIL P3 icons the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  "
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "PASS P3 painted two clashing capitals are both shown",
+  "TILT painted -60.0 0.0",
+  "FAIL P3 painted the two capitals tilt apart by Ruling FA (-60.0, 0.0 deg)  ",
+  "PASS P5b painted an unselected hamlet beside a capital is thinned",
+  "PASS P5b painted the same hamlet, selected, is shown beside the capital",
+  "== done: 2 failed =="
+ ]
+}

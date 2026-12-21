@@ -1,0 +1,996 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build ab26eae336da
+ERROR: Couldn't open directory at path "C:/cw/r0gui_runs/factionhub_tablet/appdata/Godot/app_userdata/Cartalith r0gui baseline/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1163)
+       [3] _refresh (res://shell/open_project_dialog.gd:1027)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.0 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 236 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 457 ms on the main thread
+FACTIONHUB form=tablet
+FACTIONHUB ok    TITLE the window is called Factions
+FACTIONHUB ok    OPEN the very first tab is identity
+FACTIONHUB ok    TAB_IDS is the seven agreed ids, in order
+FACTIONHUB ok    signals unchanged: roster_changed and tariff_changed
+FACTIONHUB ok    LAZY open() fetched neither O(cells) pass
+FACTIONHUB ok    LAZY ... and left the cached results empty
+FACTIONHUB ok    LAZY only the active tab is built
+FACTIONHUB ok    STRIP all seven cells exist
+FACTIONHUB ok    STRIP the strip is in the window and visible
+FACTIONHUB ok    STRIP every cell is on screen horizontally with no scrolling
+FACTIONHUB ok    STRIP no horizontally scrolling container anywhere in the window
+FACTIONHUB ok    TABLET every cell takes role_px(btn_min_h), not a literal
+FACTIONHUB ok    BUILD identity: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD identity: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD identity: the strip's active cell is this tab
+FACTIONHUB ok    BUILD territory: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD territory: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD territory: the strip's active cell is this tab
+FACTIONHUB ok    BUILD settlements: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD settlements: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD settlements: the strip's active cell is this tab
+FACTIONHUB ok    BUILD economy: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD economy: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD economy: the strip's active cell is this tab
+FACTIONHUB ok    BUILD military: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD military: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD military: the strip's active cell is this tab
+FACTIONHUB ok    BUILD relations: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD relations: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD relations: the strip's active cell is this tab
+FACTIONHUB ok    BUILD history: built, visible, and the only visible pane
+FACTIONHUB ok    BUILD history: non-empty (>= 40 chars of text)
+FACTIONHUB ok    BUILD history: the strip's active cell is this tab
+FACTIONHUB ok    BUILD identity owns name, colour, government, culture, religion, ag. tech
+FACTIONHUB ok    BUILD identity does NOT carry the other tabs' sections
+FACTIONHUB ok    BUILD territory owns the fit and the overview
+FACTIONHUB ok    BUILD settlements owns the sublist
+FACTIONHUB ok    BUILD economy owns Currency, Tariffs and the Not-built note
+FACTIONHUB ok    BUILD economy keeps the Currency_<key> and Tariff_<id> node names
+FACTIONHUB ok    BUILD military owns the military block
+FACTIONHUB ok    BUILD history builds its Linked notes and Manual entries sections and carries no input control
+FACTIONHUB ok    BUILD relations builds a non-empty pane naming Relations, Faith and the not-built Diplomacy line
+FACTIONHUB ok    LAZY reopened on identity: still neither pass
+FACTIONHUB ok    LAZY Territory fetched the fits and not the military summary
+FACTIONHUB ok    LAZY Military fetched the military summary
+FACTIONHUB ok    OPEN a tab id is honoured
+FACTIONHUB ok    OPEN empty tab means the last tab used
+FACTIONHUB ok    OPEN unknown tab means the last tab used, not a blank pane
+FACTIONHUB ok    OPEN faction and tab together
+FACTIONHUB ok    OPEN an unknown faction id is ignored (the tab still applies)
+FACTIONHUB ok    OPEN select alone keeps the tab
+FACTIONHUB ok    FR02 precondition: the field really has focus
+FACTIONHUB ok    FR02 a tab switch commits the typed currency to the faction it was typed for
+FACTIONHUB ok    FR02 ... and to nobody else
+FACTIONHUB ok    FR02 the tab did change
+FACTIONHUB ok    FR02 precondition (faction switch): the field has focus
+FACTIONHUB ok    FR02 clicking another faction commits the field to the one it was typed for
+FACTIONHUB ok    FR02 ... and the faction switched to is untouched
+FACTIONHUB ok    FR02 the tab survives a faction switch
+FACTIONHUB ok    FR02 precondition (rename): the name field has focus
+FACTIONHUB ok    FR02 a tab switch commits a half-typed rename to its own faction
+FACTIONHUB ok    STALE precondition: three panes built
+FACTIONHUB ok    STALE a government edit drops the hidden panes and keeps the visible one
+FACTIONHUB ok    STALE ... and marks both caches stale
+FACTIONHUB ok    STALE ... and the engine took the edit
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 cat: the CIVIL dock drew buttons at all (the control for every absence below)
+FACTIONHUB ok    FH1 cat: exactly one 'Open factions…' button
+FACTIONHUB ok    FH1 cat: the old 'Faction roster…' label is gone
+FACTIONHUB ok    FH1 cat: Culture profiles… is retired (FH-2) and Settlement types… is still there (FH-3)
+FACTIONHUB ok    FH9 cat: control -- the Factions body was found and drew its kept rows
+FACTIONHUB ok    FH9 cat: the Identity colour, Linked notes and Not built blocks are gone (the hub carries them)
+FACTIONHUB ok    FH9 cat: the only buttons are Open factions, Settlement types and one per 'By province count' row
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH9 cat province row f=1 -> hub Territory: the hub is showing
+FACTIONHUB ok    FH9 cat province row f=1 -> hub Territory: landed on faction 1
+FACTIONHUB ok    FH9 cat province row f=1 -> hub Territory: landed on tab territory
+FACTIONHUB ok    FH9 cat province row f=1 -> hub Territory: exactly that pane is visible
+FACTIONHUB ok    FH9 hub carries the identity-colour jump and the emblem 'not built' note (moved off the category)
+FACTIONHUB ok    FH9 hub carries Linked notes with its open button and the 'what Cartalith fills in' prose
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 cat bare open (last faction, last tab): the hub is showing
+FACTIONHUB ok    FH1 cat bare open (last faction, last tab): landed on faction 2
+FACTIONHUB ok    FH1 cat bare open (last faction, last tab): landed on tab economy
+FACTIONHUB ok    FH1 cat bare open (last faction, last tab): exactly that pane is visible
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 data: the Records menu exists
+FACTIONHUB ok    FH1 data: exactly one row carries ID_FACTIONS
+FACTIONHUB ok    FH1 data: the row reads 'Factions…'
+FACTIONHUB ok    FH1 data bare open (last faction, last tab): the hub is showing
+FACTIONHUB ok    FH1 data bare open (last faction, last tab): landed on faction 2
+FACTIONHUB ok    FH1 data bare open (last faction, last tab): landed on tab economy
+FACTIONHUB ok    FH1 data bare open (last faction, last tab): exactly that pane is visible
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 dock pair_with=-1: exactly one 'Open in Factions…' action
+FACTIONHUB ok    FH1 dock pair_with=-1: the hub is showing
+FACTIONHUB ok    FH1 dock pair_with=-1: landed on faction 1
+FACTIONHUB ok    FH1 dock pair_with=-1: landed on tab identity
+FACTIONHUB ok    FH1 dock pair_with=-1: exactly that pane is visible
+FACTIONHUB ok    FH1 dock pair_with=-1: the hub carries the pair (-1 when none)
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 dock pair_with=2: exactly one 'Open in Factions…' action
+FACTIONHUB ok    FH1 dock pair_with=2: the hub is showing
+FACTIONHUB ok    FH1 dock pair_with=2: landed on faction 1
+FACTIONHUB ok    FH1 dock pair_with=2: landed on tab relations
+FACTIONHUB ok    FH1 dock pair_with=2: exactly that pane is visible
+FACTIONHUB ok    FH1 dock pair_with=2: the hub carries the pair (-1 when none)
+FACTIONHUB ok    FH1 military: one row per faction
+FACTIONHUB ok    FH1 military: row 'veldmark -- 62/100 · 4 of 95 f' names a known faction
+FACTIONHUB ok    FH1 park precondition (1, economy)
+FACTIONHUB ok    FH1 military row f=2: the hub is showing
+FACTIONHUB ok    FH1 military row f=2: landed on faction 2
+FACTIONHUB ok    FH1 military row f=2: landed on tab military
+FACTIONHUB ok    FH1 military row f=2: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'korrath -- 51/100 · 4 of 61 fo' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=3: the hub is showing
+FACTIONHUB ok    FH1 military row f=3: landed on faction 3
+FACTIONHUB ok    FH1 military row f=3: landed on tab military
+FACTIONHUB ok    FH1 military row f=3: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'mirelle -- 44/100 · 1 of 5 for' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=5: the hub is showing
+FACTIONHUB ok    FH1 military row f=5: landed on faction 5
+FACTIONHUB ok    FH1 military row f=5: landed on tab military
+FACTIONHUB ok    FH1 military row f=5: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'draumr league -- 39/100 · 2 of' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=6: the hub is showing
+FACTIONHUB ok    FH1 military row f=6: landed on faction 6
+FACTIONHUB ok    FH1 military row f=6: landed on tab military
+FACTIONHUB ok    FH1 military row f=6: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'aurelia -- 36/100 · 1 of 44 fo' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=1: the hub is showing
+FACTIONHUB ok    FH1 military row f=1: landed on faction 1
+FACTIONHUB ok    FH1 military row f=1: landed on tab military
+FACTIONHUB ok    FH1 military row f=1: exactly that pane is visible
+FACTIONHUB ok    FH1 military: row 'sythe dominion -- 14/100 · 1 o' names a known faction
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 military row f=4: the hub is showing
+FACTIONHUB ok    FH1 military row f=4: landed on faction 4
+FACTIONHUB ok    FH1 military row f=4: landed on tab military
+FACTIONHUB ok    FH1 military row f=4: exactly that pane is visible
+FACTIONHUB ok    FH1 military: the rows covered every faction
+FACTIONHUB ok    FH1 relations: one row per pair
+FACTIONHUB ok    FH1 relations: row 'aurelia ↔ sythe dominion -- fr' matches a pair
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH6 relations row a=1 b=4: the hub is showing
+FACTIONHUB ok    FH6 relations row a=1 b=4: landed on faction 1
+FACTIONHUB ok    FH6 relations row a=1 b=4: landed on tab relations
+FACTIONHUB ok    FH6 relations row a=1 b=4: exactly that pane is visible
+FACTIONHUB ok    FH6 relations row a=1 b=4: the hub was told b as the pair (RL-01)
+FACTIONHUB ok    FH6 relations row a=1 b=4: b's card exists and is marked
+FACTIONHUB ok    FH6 relations row a=1 b=4: b is marked in the text ('▸ Sythe Dominion')
+FACTIONHUB ok    FH1 relations: row 'aurelia ↔ draumr league -- neu' matches a pair
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH6 relations row a=1 b=6: the hub is showing
+FACTIONHUB ok    FH6 relations row a=1 b=6: landed on faction 1
+FACTIONHUB ok    FH6 relations row a=1 b=6: landed on tab relations
+FACTIONHUB ok    FH6 relations row a=1 b=6: exactly that pane is visible
+FACTIONHUB ok    FH6 relations row a=1 b=6: the hub was told b as the pair (RL-01)
+FACTIONHUB ok    FH6 relations row a=1 b=6: b's card exists and is marked
+FACTIONHUB ok    FH6 relations row a=1 b=6: b is marked in the text ('▸ Draumr League')
+FACTIONHUB ok    FH1 relations: row 'sythe dominion ↔ draumr league' matches a pair
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH6 relations row a=4 b=6: the hub is showing
+FACTIONHUB ok    FH6 relations row a=4 b=6: landed on faction 4
+FACTIONHUB ok    FH6 relations row a=4 b=6: landed on tab relations
+FACTIONHUB ok    FH6 relations row a=4 b=6: exactly that pane is visible
+FACTIONHUB ok    FH6 relations row a=4 b=6: the hub was told b as the pair (RL-01)
+FACTIONHUB ok    FH6 relations row a=4 b=6: b's card exists and is marked
+FACTIONHUB ok    FH6 relations row a=4 b=6: b is marked in the text ('▸ Draumr League')
+FACTIONHUB ok    FH1 relations: the loop pressed at least one row
+FACTIONHUB ok    FH1 park precondition (2, economy)
+FACTIONHUB ok    FH1 carto: exactly one 'Faction identity colours' jump
+FACTIONHUB ok    FH1 carto jump (last faction, Identity tab): the hub is showing
+FACTIONHUB ok    FH1 carto jump (last faction, Identity tab): landed on faction 2
+FACTIONHUB ok    FH1 carto jump (last faction, Identity tab): landed on tab identity
+FACTIONHUB ok    FH1 carto jump (last faction, Identity tab): exactly that pane is visible
+FACTIONHUB ok    FH1 the entry-point leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH2 precondition: a faction with settlements exists
+FACTIONHUB ok    FH2 get_cultures() returns the seven cultures
+FACTIONHUB ok    FH2 ... and the rows carry real terrain affinities
+FACTIONHUB ok    FH2 the Identity tab's Culture picker offers all seven cultures
+FACTIONHUB ok    FH2 card (imperial): the Culture card exists inside the Identity pane
+FACTIONHUB ok    FH2 card (imperial): exactly one card in the window
+FACTIONHUB ok    FH2 card (imperial): the profile names the faction's culture (imperial)
+FACTIONHUB ok    FH2 card (imperial): terrain theme read from terrain_affinity ()
+FACTIONHUB ok    FH2 card (imperial): the reach line states faction_count (1)
+FACTIONHUB ok    FH2 card (imperial): the culture has real settlements (the control for the pool checks)
+FACTIONHUB ok    FH2 card (imperial): Name pool shows min(8, real settlements) chips
+FACTIONHUB ok    FH2 card (imperial): every chip is a real settlement of a faction on this culture, by its real name
+FACTIONHUB ok    FH2 card (imperial): chips are sorted by population, largest first
+FACTIONHUB ok    FH2 card (imperial): 'Also used by (0)' header
+FACTIONHUB ok    FH2 card (imperial): the Also-used-by group exists
+FACTIONHUB ok    FH2 card (imperial): one banner row per other faction (0)
+FACTIONHUB ok    FH2 card (imperial): each other faction is named
+FACTIONHUB ok    FH2 card (imperial): no-others state says so
+FACTIONHUB ok    FH2 shared: the engine puts the other faction on this culture
+FACTIONHUB ok    FH2 card shared with Veldmark: the Culture card exists inside the Identity pane
+FACTIONHUB ok    FH2 card shared with Veldmark: exactly one card in the window
+FACTIONHUB ok    FH2 card shared with Veldmark: the profile names the faction's culture (imperial)
+FACTIONHUB ok    FH2 card shared with Veldmark: terrain theme read from terrain_affinity ()
+FACTIONHUB ok    FH2 card shared with Veldmark: the reach line states faction_count (2)
+FACTIONHUB ok    FH2 card shared with Veldmark: the culture has real settlements (the control for the pool checks)
+FACTIONHUB ok    FH2 card shared with Veldmark: Name pool shows min(8, real settlements) chips
+FACTIONHUB ok    FH2 card shared with Veldmark: every chip is a real settlement of a faction on this culture, by its real name
+FACTIONHUB ok    FH2 card shared with Veldmark: chips are sorted by population, largest first
+FACTIONHUB ok    FH2 card shared with Veldmark: 'Also used by (1)' header
+FACTIONHUB ok    FH2 card shared with Veldmark: the Also-used-by group exists
+FACTIONHUB ok    FH2 card shared with Veldmark: one banner row per other faction (1)
+FACTIONHUB ok    FH2 card shared with Veldmark: each other faction is named
+FACTIONHUB ok    FH2 an unused culture exists to switch to
+FACTIONHUB ok    FH2 the picker offers 'common'
+FACTIONHUB ok    FH2 the culture change reached the engine (fresh get_factions() read)
+FACTIONHUB ok    FH2 ... and touched no other faction
+FACTIONHUB ok    FH2 the card reflects the new culture without reopening the window
+FACTIONHUB ok    FH2 card on common (nobody else): the Culture card exists inside the Identity pane
+FACTIONHUB ok    FH2 card on common (nobody else): exactly one card in the window
+FACTIONHUB ok    FH2 card on common (nobody else): the profile names the faction's culture (common)
+FACTIONHUB ok    FH2 card on common (nobody else): terrain theme read from terrain_affinity ()
+FACTIONHUB ok    FH2 card on common (nobody else): the reach line states faction_count (1)
+FACTIONHUB ok    FH2 card on common (nobody else): the culture has real settlements (the control for the pool checks)
+FACTIONHUB ok    FH2 card on common (nobody else): Name pool shows min(8, real settlements) chips
+FACTIONHUB ok    FH2 card on common (nobody else): every chip is a real settlement of a faction on this culture, by its real name
+FACTIONHUB ok    FH2 card on common (nobody else): chips are sorted by population, largest first
+FACTIONHUB ok    FH2 card on common (nobody else): 'Also used by (0)' header
+FACTIONHUB ok    FH2 card on common (nobody else): the Also-used-by group exists
+FACTIONHUB ok    FH2 card on common (nobody else): one banner row per other faction (0)
+FACTIONHUB ok    FH2 card on common (nobody else): each other faction is named
+FACTIONHUB ok    FH2 card on common (nobody else): no-others state says so
+FACTIONHUB ok    FH2 reroll precondition: a hidden pane exists to go stale
+FACTIONHUB ok    FH2 reroll precondition: the pool has chips
+FACTIONHUB ok    FH2 a reroll chip changes the real settlement's name in the engine (1 press)
+FACTIONHUB ok    FH2 ... and emits roster_changed after the engine call
+FACTIONHUB ok    FH2 ... and the card's chip shows the new name
+FACTIONHUB ok    FH2 ... and a reroll never changes the culture
+FACTIONHUB ok    FH2 ... and drops the hidden panes, keeping the visible one
+FACTIONHUB ok    FH2 FR02 a half-typed field survives a reroll (card-only refill) and keeps focus
+FACTIONHUB ok    FH2 ... and it was not committed to anyone by the reroll
+FACTIONHUB ok    FH2 the Settlements tab lists the rerolled name (it was rebuilt, not stale)
+FACTIONHUB ok    FH2 FR02 ... and the tab switch committed the typed name to its own faction
+FACTIONHUB ok    FH2 link: exactly one 'Which faction has which culture' button
+FACTIONHUB ok    FH1 park precondition (2, territory)
+FACTIONHUB ok    FH2 culture link (last faction, Identity): the hub is showing
+FACTIONHUB ok    FH2 culture link (last faction, Identity): landed on faction 2
+FACTIONHUB ok    FH2 culture link (last faction, Identity): landed on tab identity
+FACTIONHUB ok    FH2 culture link (last faction, Identity): exactly that pane is visible
+FACTIONHUB ok    FH2 link: the Culture card is built and in the tree
+FACTIONHUB ok    FH2 retired: app has no culture_profiles_window field
+FACTIONHUB ok    FH2 retired: app has no open_culture_profiles()
+FACTIONHUB ok    FH2 retired: the script file is gone
+FACTIONHUB ok    FH2 the culture-fold leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH3 the Identity tab has a Default settlement type picker
+FACTIONHUB ok    FH3 ... labelled in the pane
+FACTIONHUB ok    FH3 ... offering None then each library type, in library order
+FACTIONHUB ok    FH3 ... starting on None, with the store holding no default
+FACTIONHUB ok    FH3 a pick sets THIS faction's default in the real store
+FACTIONHUB ok    FH3 ... and touches no other faction
+FACTIONHUB ok    FH3 ... without announcing a roster change (nothing the roster shows moved)
+FACTIONHUB ok    FH3 ... and the document carries it under the faction's id
+FACTIONHUB ok    FH3 the other faction's picker shows None, not the pick
+FACTIONHUB ok    FH3 switching back, the pick is still shown
+FACTIONHUB ok    FH3 precondition: the other faction's list row exists
+FACTIONHUB ok    FH3 a list-row switch lands on the other faction's own picker (None)
+FACTIONHUB ok    FH3 ... and back again
+FACTIONHUB ok    FH3 FR02 precondition: the name field exists
+FACTIONHUB ok    FH3 FR02 a pick keeps a half-typed name and its focus (no rebuild under it)
+FACTIONHUB ok    FH3 ... and the pick itself landed
+FACTIONHUB ok    FH3 FR02 ... and the tab switch committed the name to its own faction
+FACTIONHUB ok    FH3 None restores the empty default
+FACTIONHUB ok    FH3 ... and the document drops the faction
+FACTIONHUB ok    FH3 the store's document round-trips unchanged
+FACTIONHUB ok    FH3 a deleted type is gone from the picker and the faction shows None
+FACTIONHUB ok    FH3 a stored id naming no type is shown as None, not as the first type
+FACTIONHUB ok    FH3 the window's per-faction column is gone: only the type editor's four pickers remain (not four plus one per faction)
+FACTIONHUB ok    FH3 ... and no faction is listed in it
+FACTIONHUB ok    FH3 ... which no longer carries the old column's note
+FACTIONHUB ok    FH3 the window carries the Factions > Identity link
+FACTIONHUB ok    FH1 park precondition (2, territory)
+FACTIONHUB ok    FH3 the link closes the library and opens the hub on Identity
+FACTIONHUB ok    FH3 ... where the picker is built
+FACTIONHUB ok    FH3 the default-type leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH4 the Territory pane is built
+FACTIONHUB ok    FH4 LAZY building the tab never ran the influence pass
+FACTIONHUB ok    FH4 precondition: this world has a claim grid, so the stats are not empty
+FACTIONHUB ok    FH4 the claim figures read the engine's own numbers (cells, km², contested)
+FACTIONHUB ok    FH4 ... and they are real (a faction with settlements claims cells)
+FACTIONHUB ok    FH4 the existing fit verdict/mix is still on the tab
+FACTIONHUB ok    FH4 the capital line is still on the tab
+FACTIONHUB ok    FH4 precondition: faction 1 owns provinces in this world
+FACTIONHUB ok    FH4 the provinces list has one row per bridge.provinces() entry of this faction
+FACTIONHUB ok    FH4 the engine reports a cell count for every province of this faction
+FACTIONHUB ok    FH4 ... and every reported count is positive (a province with no cell is not listed)
+FACTIONHUB ok    FH4 ... each reading its own name and capital
+FACTIONHUB ok    FH4 ... under a heading that carries the count
+FACTIONHUB ok    FH4 ... each province line shows its cell count and the stale 'not exposed' note is gone
+FACTIONHUB ok    FH4 influence reads 'Not run yet' before the button
+FACTIONHUB ok    FH4 the Analyse influence button exists
+FACTIONHUB ok    FH4 precondition: the engine can analyse influence on this world
+FACTIONHUB ok    FH4 pressing it ran the pass and cached it
+FACTIONHUB ok    FH4 the influence reach line is this faction's engine row
+FACTIONHUB ok    FH4 every border this faction takes part in is listed, naming the OTHER side
+FACTIONHUB ok    FH4 ... and no border it is not part of (row count matches)
+FACTIONHUB ok    FH4 ... with the caption that it is not the painted claims
+FACTIONHUB ok    FH4 no 'clear claims' control is on the tab
+FACTIONHUB ok    FH4 Focus on capital is present
+FACTIONHUB ok    FH4 ... and closes the hub to show the map
+FACTIONHUB ok    FH4 the Claim cells for this faction button exists
+FACTIONHUB ok    FH4 fixture: the civilization workspace is found, and no faction is picked for the tool yet
+FACTIONHUB ok    FH4 precondition: another tool is armed
+FACTIONHUB ok    FH4 pressing Claim arms the Territory tool
+FACTIONHUB ok    FH4 ... with THIS faction picked, as the context card's row does
+FACTIONHUB ok    FH4 ... and hides the hub so the map can be painted on
+FACTIONHUB ok    FH4 precondition: the real list row for the second faction exists
+FACTIONHUB ok    FH4 a selection change refreshes the claim figures to the new faction's
+FACTIONHUB ok    FH4 ... and the provinces list to the new faction's
+FACTIONHUB ok    FH4 ... and the cached influence is re-filtered, not re-run, for the new faction
+FACTIONHUB ok    FH4 healthy world: no stale chip while stale_stages() has no civ entry
+FACTIONHUB ok    FH4 fixture: a settlement edit was accepted
+FACTIONHUB ok    FH4 fixture: the engine now reports the civ stage stale
+FACTIONHUB ok    FH4 the stale chip appears and names the engine's reason
+FACTIONHUB ok    FH4 the territory leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH6 the Economy pane is built
+FACTIONHUB ok    FH6 precondition: the engine has an economy row for faction 1
+FACTIONHUB ok    FH6 the economy figures read the engine's population and food capacity
+FACTIONHUB ok    FH6 ... and say the surplus sign in words, not a bare minus
+FACTIONHUB ok    FH6 the strategic / exports / imports line equals the engine's lists
+FACTIONHUB ok    FH6 Currency and Tariffs are kept verbatim (node names)
+FACTIONHUB ok    FH6 the readout sits above Currency (reading order)
+FACTIONHUB ok    FH6 the Trade flows link exists
+FACTIONHUB ok    FH6 Trade flows closes the hub and opens Civilization > Economy
+FACTIONHUB ok    FH6 fixture: both tariffs were accepted
+FACTIONHUB ok    FH6 the Relations pane is built
+FACTIONHUB ok    FH6 precondition: faction 1 is a party to at least one pair
+FACTIONHUB ok    FH6 one card per pair involving this faction (and no others)
+FACTIONHUB ok    FH6 a card for the pair with Veldmark
+FACTIONHUB ok    FH6 Veldmark: the score and stance are the engine's
+FACTIONHUB ok    FH6 Veldmark: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Veldmark: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 a card for the pair with Korrath
+FACTIONHUB ok    FH6 Korrath: the score and stance are the engine's
+FACTIONHUB ok    FH6 Korrath: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Korrath: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 a card for the pair with Sythe Dominion
+FACTIONHUB ok    FH6 Sythe Dominion: the score and stance are the engine's
+FACTIONHUB ok    FH6 Sythe Dominion: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Sythe Dominion: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 a card for the pair with Mirelle
+FACTIONHUB ok    FH6 Mirelle: the score and stance are the engine's
+FACTIONHUB ok    FH6 Mirelle: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Mirelle: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 a card for the pair with Draumr League
+FACTIONHUB ok    FH6 Draumr League: the score and stance are the engine's
+FACTIONHUB ok    FH6 Draumr League: the term tooltip carries the engine's culture and faith terms
+FACTIONHUB ok    FH6 Draumr League: the tariff mention reads both directions from civ_trade_tariff
+FACTIONHUB ok    FH6 DIRECTION: 'Charges 15%' is fa's own rate on fb's goods and 'charges 40%' is fb's on fa's
+FACTIONHUB ok    FH6 NO EDIT CONTROL on Relations (tariffs are edited on Economy only)
+FACTIONHUB ok    FH6 ... and no node carries the Economy tab's Tariff_<id> name
+FACTIONHUB ok    FH6 no treaty / war / alliance control
+FACTIONHUB ok    FH6 one honest Diplomacy: not built line
+FACTIONHUB ok    FH6 each card has an Economy link
+FACTIONHUB ok    FH6 the Economy link switches the hub to its Economy tab
+FACTIONHUB ok    FH6 the carried pair is the ONE marked row
+FACTIONHUB ok    FH6 ... drawn with the dock's own marker
+FACTIONHUB ok    FH6 a carried pair of 1 (self / unknown / none) marks nothing
+FACTIONHUB ok    FH6 a carried pair of 9999 (self / unknown / none) marks nothing
+FACTIONHUB ok    FH6 a carried pair of -1 (self / unknown / none) marks nothing
+FACTIONHUB ok    FH6 precondition: the belief model has not been run in this world
+FACTIONHUB ok    FH6 the Faith group says so and offers the run, and opening the tab did not run it
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 235 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH6 pressing Run belief model ran the existing consumer (settlements now carry a faith)
+FACTIONHUB ok    FH6 the Faith composition names this faction's head-count and its leading faith
+FACTIONHUB ok    FH6 RF-03: a new faction adds one pair to this tab (the cache follows _mark_data_stale)
+FACTIONHUB ok    FH6 RF-03: _mark_data_stale clears both caches' flags and payloads
+FACTIONHUB ok    FH6 fixture restored: the pair count is back
+FACTIONHUB ok    FH6 precondition: Relations is built while Economy shows
+FACTIONHUB ok    FH6 a tariff edit on Economy drops the built Relations pane
+FACTIONHUB ok    FH6 ... and the rebuilt mention shows the new rate
+FACTIONHUB ok    FH6 the economy/relations leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH7 fixture: the three conflicts were accepted
+FACTIONHUB ok    FH7 precondition: a faction on no conflict exists (needs a third faction)
+FACTIONHUB ok    FH7 the Military pane is built
+FACTIONHUB ok    FH7 precondition: faction 1 holds at least two settlements
+FACTIONHUB ok    FH7 GARRISON one row per settlement this faction holds, up to the cap (40)
+FACTIONHUB ok    FH7 GARRISON no truncation line while every place fits
+FACTIONHUB ok    FH7 GARRISON every row is one of this faction's own settlements
+FACTIONHUB ok    FH7 GARRISON every row names the settlement at its index
+FACTIONHUB ok    FH7 GARRISON each row carries the engine's garrison figure (or a dash with none)
+FACTIONHUB ok    FH7 GARRISON precondition: at least one row has a real figure to compare
+FACTIONHUB ok    FH7 GARRISON the header says the faction's garrison total
+FACTIONHUB ok    FH7 GARRISON rows run largest garrison first
+FACTIONHUB ok    FH7 GARRISON order is garrison desc, ties by population, no-figure last, other factions out
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH7 GARRISON a row closes the hub
+FACTIONHUB ok    FH7 GARRISON ... and opens the Place editor on that settlement
+FACTIONHUB ok    FH7 GARRISON truncated: one row drawn when the cap is 1
+FACTIONHUB ok    FH7 GARRISON ... and the block says so with the true place count
+FACTIONHUB ok    FH7 CONFLICTS faction Aurelia: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Veldmark: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Korrath: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Korrath on no conflict: one honest line, no rows
+FACTIONHUB ok    FH7 CONFLICTS faction Sythe Dominion: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Sythe Dominion on no conflict: one honest line, no rows
+FACTIONHUB ok    FH7 CONFLICTS faction Mirelle: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Mirelle on no conflict: one honest line, no rows
+FACTIONHUB ok    FH7 CONFLICTS faction Draumr League: the rows are exactly the conflicts naming it
+FACTIONHUB ok    FH7 CONFLICTS faction Draumr League on no conflict: one honest line, no rows
+FACTIONHUB ok    FH7 CONFLICTS the probe covered a faction on no conflict
+FACTIONHUB ok    FH7 CONFLICTS a conflict with no sides appears under no faction
+FACTIONHUB ok    FH7 CONFLICTS fa sees C1 and not C2
+FACTIONHUB ok    FH7 CONFLICTS the row names the conflict, its kind and the OTHER side only
+FACTIONHUB ok    FH7 CONFLICTS the filter is the static `_conflicts_of` the tab uses (fixture)
+FACTIONHUB ok    FH7 NO-EDIT the Military pane has no toggle, picker, field, spinner or slider
+FACTIONHUB ok    FH7 NO-EDIT the conflicts block's only buttons are its rows
+FACTIONHUB ok    FH7 fixture: the dock-side edit (C2 gains fa) was accepted
+FACTIONHUB ok    FH7 CONFLICTS a side added elsewhere shows on the next open
+FACTIONHUB ok    FH7 CONFLICTS the row to open exists
+FACTIONHUB ok    FH7 CONFLICTS a row closes the hub
+FACTIONHUB ok    FH7 CONFLICTS ... and opens the right dock's Conflict context on that conflict
+FACTIONHUB ok    FH7 KEPT the Full breakdown navigation is still there
+FACTIONHUB ok    FH7 RF-03 _mark_data_stale marks the military cache stale
+FACTIONHUB ok    FH7 RF-03 a stale mark and rebuild leave the same garrison rows
+FACTIONHUB ok    FH7 KEPT Full breakdown closes the hub and opens Civilization > Military
+FACTIONHUB ok    FH7 the military leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH8 precondition: the world has no recorded timeline yet
+FACTIONHUB ok    FH8 the History pane is built
+FACTIONHUB ok    FH8 NOTIMELINE the body exists
+FACTIONHUB ok    FH8 NOTIMELINE ONE line, and it says no timeline is recorded
+FACTIONHUB ok    FH8 NOTIMELINE no table, row or year is drawn
+FACTIONHUB ok    FH8 NOTIMELINE the manual-entries line and the vault row are still there
+FACTIONHUB ok    FH8 NO-EDIT (no timeline) no edit control on the pane
+FACTIONHUB ok    FH8 MANUAL one honest line: not built, and why (no precedence rule)
+FACTIONHUB ok    FH8 MANUAL its section holds nothing but that line (no control)
+FACTIONHUB ok    FH8 precondition: faction A holds >= 5 settlements and B >= 1
+FACTIONHUB ok    FH8 fixture: every edit was accepted and the years are 10, 75, 130
+FACTIONHUB ok    FH8 fixture: the edits moved the live counts as intended (A -3 +1 -1, B +3 -1)
+FACTIONHUB ok    FH8 AGGREGATE the engine's periods, re-aggregated here, equal the roster counts at each recorded year
+FACTIONHUB ok    FH8 the body filled on its first show and the cache is warm
+FACTIONHUB ok    FH8 AGGREGATE faction 1: the year-span rows equal the roster anchors
+FACTIONHUB ok    FH8 AGGREGATE faction 1: no year 0 anywhere
+FACTIONHUB ok    FH8 AGGREGATE faction 2: the year-span rows equal the roster anchors
+FACTIONHUB ok    FH8 AGGREGATE faction 2: no year 0 anywhere
+FACTIONHUB ok    FH8 AGGREGATE faction 3: the year-span rows equal the roster anchors
+FACTIONHUB ok    FH8 AGGREGATE faction 3: no year 0 anywhere
+FACTIONHUB ok    FH8 CHANGES faction A: its five changes, in order, from the edits the probe made
+FACTIONHUB ok    FH8 CHANGES a place that still exists is a button; the deleted one is a plain label
+FACTIONHUB ok    FH8 CHANGES faction B: three gained and one lost, the same rows seen from the other side
+FACTIONHUB ok    FH8 CHANGES a faction untouched by the edits says so in one line and lists none
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 234 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH8 CHANGES a place row closes the hub and opens that place's editor
+FACTIONHUB ok    FH8 STATIC faction 7 runs: 1, 2, then 1 for years 3-4
+FACTIONHUB ok    FH8 STATIC faction 7 changes: tid 5 vanishes 1-2, tids 6 and 9 appear at 2 (absent in year 1), tid 6 lost to 8 over 2-3, nothing else
+FACTIONHUB ok    FH8 STATIC an absent side is an omitted key, never a sentinel faction id
+FACTIONHUB ok    FH8 STATIC faction 8 runs: none for years 1-2, 2 in year 3, 1 in year 4
+FACTIONHUB ok    FH8 STATIC faction 8 changes: tid 6 gained from 7 over 2-3, tid 5 appears at 3, tid 6 vanishes 3-4
+FACTIONHUB ok    FH8 STATIC a faction no span names has zero held in every year and no change
+FACTIONHUB ok    FH8 STATIC no years gives no runs and no changes (no invented year)
+FACTIONHUB ok    FH8 VAULT with no link: the row reads No Markdown notes linked and offers Attach
+FACTIONHUB ok    FH8 fixture: the throwaway vault connected
+FACTIONHUB ok    FH8 fixture: a vault link on faction A was accepted
+FACTIONHUB ok    FH8 VAULT with a link: the row equals vault_entity_summary and offers Linked notes
+FACTIONHUB ok    FH8 VAULT the action closes the hub and opens the Vault
+FACTIONHUB ok    FH8 fixture: the vault link was detached again
+FACTIONHUB ok    FH8 NO-EDIT the pane holds no field, picker, toggle, spinner or slider; its only buttons are place rows and the vault action
+FACTIONHUB ok    FH8 NO-EDIT there is something to be a violation of (place rows and the vault action exist)
+FACTIONHUB ok    FH8 CACHE open() refetches (stale mark honoured)
+FACTIONHUB ok    FH8 CACHE a faction switch reuses the cached rows (no second fetch)
+FACTIONHUB ok    FH8 RF-03 refresh_after_edit marks the history cache stale and refetches on the visible tab
+FACTIONHUB ok    FH8 RF-03 _mark_data_stale drops flag and payload together
+FACTIONHUB ok    FH8 CACHE a lowered scan cap says how many were read and how many left out
+FACTIONHUB ok    FH8 CACHE ... and at the real cap nothing is left out, so no such line
+FACTIONHUB TIMING history (desktop) years=3: median 0.7 ms, min 0.7, max 0.8, 495 tids scanned
+FACTIONHUB TIMING history (desktop) years=50: median 4.6 ms, min 4.5, max 4.6, 495 tids scanned
+FACTIONHUB TIMING history rollup (desktop) years=50 rows=235 faction=2: median 0.1 ms, min 0.1, max 0.2
+FACTIONHUB ok    FH8 a 50-year timeline still draws a bounded, merged run list
+FACTIONHUB ok    FH8 the history leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH9 transfer: control -- a province-seat candidate with a previewable move exists
+FACTIONHUB transfer candidate: settlement 1 (Thorndunthornbaldstone, capital) 2 -> 1, 16450 cells
+FACTIONHUB ok    FH9 ROW the candidate's row holds a Transfer… button next to the open-editor action
+FACTIONHUB ok    FH9 ROW every row of the sublist is a SettlementRow with its own Transfer button
+FACTIONHUB ok    FH9 MENU pressing Transfer… opens the chooser
+FACTIONHUB ok    FH9 MENU the chooser lists exactly the roster minus the owner, never Unclaimed
+FACTIONHUB ok    FH9 MENU the candidate's destination is offered
+FACTIONHUB ok    FH9 CONFIRM choosing a faction raises the editor's 'Move polity?' dialog (the confirmation is not skipped)
+FACTIONHUB ok    FH9 CONFIRM the dialog states the engine preview's cell count, both polity names and the not-undoable line
+FACTIONHUB ok    FH9 CONFIRM ... and nothing has moved while it is open
+FACTIONHUB ok    FH9 CANCEL nothing moved: grid and owner unchanged, no polity_moved
+FACTIONHUB ok    FH9 CANCEL the hub is still on A with the row in place
+FACTIONHUB ok    FH9 MOVE the chooser opens again after a cancel
+FACTIONHUB ok    FH9 MOVE the confirmation is up again (control for the checks below)
+FACTIONHUB ok    FH9 MOVE the dialog has a visible Move button
+FACTIONHUB FAIL  FH9 MOVE a real click on Move (over the exclusive hub) answers the dialog and moves the settlement  -- owner=2
+PROBE-FAIL FH9 MOVE a real click on Move (over the exclusive hub) answers the dialog and moves the settlement
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    FH9 MOVE exactly the previewed number of cells moved, all from A to B (engine claim grid)
+FACTIONHUB ok    FH9 MOVE the settlement is B's
+FACTIONHUB ok    FH9 MOVE polity_moved fired once (the workspace's handler hangs off it)
+FACTIONHUB ok    FH9 MOVE the status line reports the move
+FACTIONHUB ok    FH9 MOVE the hub refreshed: the row left A's sublist and the count dropped by one
+FACTIONHUB ok    FH9 MOVE ... and B's sublist now carries the row
+FACTIONHUB ok    FH9 REFUSE control -- the engine itself refuses faction 999 (preview not ok, not the no-grid reason)
+FACTIONHUB ok    FH9 REFUSE faction 999: no dialog, nothing moved, owner unchanged, no polity_moved
+FACTIONHUB ok    FH9 REFUSE faction 999: says 'Polity not changed' with the engine's reason
+FACTIONHUB ok    FH9 REFUSE faction 999: the flow still ends (on_done ran exactly once)
+FACTIONHUB ok    FH9 REFUSE control -- the engine itself refuses faction 300 (preview not ok, not the no-grid reason)
+FACTIONHUB ok    FH9 REFUSE faction 300: no dialog, nothing moved, owner unchanged, no polity_moved
+FACTIONHUB ok    FH9 REFUSE faction 300: says 'Polity not changed' with the engine's reason
+FACTIONHUB ok    FH9 REFUSE faction 300: the flow still ends (on_done ran exactly once)
+FACTIONHUB ok    FH9 REFUSE the hub's own _transfer(300) is refused the same way and the hub stays on B
+FACTIONHUB ok    FH9 the transfer leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    FH9 D Settlements: control -- the table drew rows that name their faction's id in the tooltip
+FACTIONHUB ok    FH9 D Settlements: every Faction cell shows the roster's name for its id (243 named rows)
+FACTIONHUB ok    FH9 D Settlements: the Population cell is still a plain integer (numeric sort on the value survives)
+FACTIONHUB ok    FH9 D Provinces: control -- the table drew rows that name their faction's id in the tooltip
+FACTIONHUB ok    FH9 D Provinces: every Faction cell shows the roster's name for its id (243 named rows)
+FACTIONHUB ok    FH9 D a roster rename shows in the table on the next open
+FACTIONHUB ok    FH9 D an id the roster does not carry reads 'faction N', never a guessed name; id 0 reads 'Unclaimed'
+FACTIONHUB ok    FH9 the world-data leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    RF03 precondition: panes built, the selection is not the default, the history cache is warm
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.1 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.1 s)
+[INFO cartalith-gen] [generate +0.2 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.4 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers job: done
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 417 ms on the main thread
+FACTIONHUB ok    RF03 a new world resets the selection to 1
+FACTIONHUB ok    RF03 ... rebuilds the visible tab and invalidates the others
+FACTIONHUB ok    RF03 ... and the rebuilt tab drew the new world's numbers
+FACTIONHUB ok    RF03 ... and the history cache was dropped with the old world's timeline
+FACTIONHUB ok    RF03 ... and the History tab then says there is no timeline, not the old world's spans
+FACTIONHUB ok    FH9 NOGRID control -- the project was written
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+ERROR: Could not open file within zip archive.
+   at: read_file (modules/zip/zip_reader.cpp:101)
+   GDScript backtrace (most recent call first):
+       [0] _strip_entries (res://_factionhub_probe.gd:3181)
+       [1] _run_transfer_nogrid (res://_factionhub_probe.gd:3131)
+       [2] _run (res://_factionhub_probe.gd:597)
+       [3] _press (res://_factionhub_probe.gd:204)
+       [4] _frames (res://_factionhub_probe.gd:131)
+FACTIONHUB ok    FH9 NOGRID control -- the claim grid was taken out of the copy
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+WARNING: Cartalith: project_open could not read C:/cw/r0gui_runs/factionhub_tablet/appdata/Godot/app_userdata/Cartalith r0gui baseline/_factionhub_probe_noterr.zip (rasters/heightmap.delta-shuffled.f32: expected 196608 bytes for this grid, got 0) -- falling back to the flat reader
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] _open_decode (res://shell/engine_bridge.gd:3448)
+       [1] load_save (res://shell/engine_bridge.gd:3367)
+       [2] _load_project (res://shell/app.gd:5913)
+       [3] _run_transfer_nogrid (res://_factionhub_probe.gd:3132)
+       [4] _run (res://_factionhub_probe.gd:597)
+       [5] _press (res://_factionhub_probe.gd:204)
+       [6] _frames (res://_factionhub_probe.gd:131)
+cartalith-godot: load_save failed: rasters/heightmap.delta-shuffled.f32: expected 196608 bytes for this grid, got 0
+FACTIONHUB FAIL  FH9 NOGRID control -- the stripped project reopens  -- 
+PROBE-FAIL FH9 NOGRID control -- the stripped project reopens
+FACTIONHUB FAIL  FH9 NOGRID control -- the engine's preview says no_claim_grid  -- { "ok": true, "changed": true, "from": 1, "to": 2, "from_name": "Aurelia", "to_name": "Veldmark", "cells": 1935, "km2": 75585.9375, "loses_capital": true, "loses_last_cell": true, "one_cell_only": false, "province": 1 }
+PROBE-FAIL FH9 NOGRID control -- the engine's preview says no_claim_grid
+FACTIONHUB ok    FH9 NOGRID the Transfer chooser opens
+FACTIONHUB ok    FH9 NOGRID the destination is offered
+FACTIONHUB FAIL  FH9 NOGRID no dialog (there are no cells to confirm moving)  -- 
+PROBE-FAIL FH9 NOGRID no dialog (there are no cells to confirm moving)
+FACTIONHUB FAIL  FH9 NOGRID the label still changes  -- 
+PROBE-FAIL FH9 NOGRID the label still changes
+FACTIONHUB FAIL  FH9 NOGRID the status line says the borders did not move  -- could not open _factionhub_probe_noterr.zip — the engine refused the save
+PROBE-FAIL FH9 NOGRID the status line says the borders did not move
+FACTIONHUB FAIL  FH9 NOGRID the hub refreshed: the row left the old owner's sublist  -- 
+PROBE-FAIL FH9 NOGRID the hub refreshed: the row left the old owner's sublist
+FACTIONHUB ok    FH9 the no-grid transfer leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB ok    R1 precondition: the engine has the binding and no custom religion yet
+FACTIONHUB ok    R1 the Religions library group is on the Identity tab
+FACTIONHUB ok    R1 ... directly under the Religion picker
+FACTIONHUB ok    R1 ... and it says plainly that a custom religion behaves as its base
+FACTIONHUB ok    R1 ... with an honest empty state
+FACTIONHUB ok    R1 New religion... opens the inline editor (no new window)
+FACTIONHUB ok    R1 a built-in's name is refused with the engine's reason, and nothing is written
+FACTIONHUB ok    R1 ... and the editor stays open
+FACTIONHUB ok    R1 Create writes one religion to the engine: trimmed name, chosen base, colour, notes
+FACTIONHUB ok    R1 ... the editor closes and the library lists it
+FACTIONHUB ok    R1 ... and roster_changed fired after the engine call
+FACTIONHUB ok    R1 the picker lists the built-ins first and the custom religion after, labelled with its base
+FACTIONHUB ok    R1 picking it stores the custom key
+FACTIONHUB ok    R1 ... while the engine key stays the base (no consumer sees custom:)
+FACTIONHUB ok    R1 ... the line under the picker says what it behaves as
+FACTIONHUB ok    R1 ... and the library row now names its holder and disables Delete
+FACTIONHUB ok    R1 the Relations Faith group names the custom religion and its base
+FACTIONHUB ok    R1 the right dock's State religion row names it
+FACTIONHUB ok    R1 no raw custom: key is printed in the hub or the right dock
+FACTIONHUB ok    R1 Delete is refused while a faction holds it, and the record stays
+FACTIONHUB ok    R1 ... the engine names who holds it
+FACTIONHUB ok    R1 Edit renames it in the engine and in the picker, keeping the faction's choice
+FACTIONHUB ok    R2-3 the editor draws a dropdown per belief, each opening on As base
+FACTIONHUB ok    R2-3 ... As base names the base's own value, or says it is not classified
+FACTIONHUB ok    R2-3 Save stores exactly the one override in the engine
+FACTIONHUB ok    R2-3 ... the line under the picker names the override
+FACTIONHUB ok    R2-3 ... and the library row marks its own beliefs
+FACTIONHUB ok    R2-3 the reopened editor shows the stored override
+FACTIONHUB ok    R2-3 As base on every belief clears the override
+FACTIONHUB ok    R2-6 the Religious policy picker is on Identity, opening on Plural (the default)
+FACTIONHUB ok    R2-6 picking Persecuting writes it to the engine
+FACTIONHUB ok    R2-6 ... and the note says what it does, with its multiples
+FACTIONHUB ok    R2-6 SAVE precondition: back to Plural through the engine
+FACTIONHUB ok    R1 once no faction holds it, Delete is enabled
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+FACTIONHUB ok    R1 Delete removes it from the engine and the library
+FACTIONHUB ok    R1 a deleted id is never reissued
+FACTIONHUB ok    R1 SAVE precondition: faction B takes the new religion through the engine
+FACTIONHUB ok    R2-3 SAVE precondition: beliefs set through the engine
+FACTIONHUB ok    R2-6 SAVE precondition: faction B takes a policy through the engine
+FACTIONHUB ok    R1 SAVE the project was written
+FACTIONHUB ok    R1 SAVE ... with an entities/religions.json member
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+[INFO cartalith-gen] shell: open: the engine's open returned; the main thread's world_loaded handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 217 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: open: world_loaded handlers done after 461 ms on the main thread
+FACTIONHUB ok    R1 SAVE the project reopens
+[INFO cartalith-gen] markers job: done
+FACTIONHUB ok    R1 SAVE the religion and faction B's choice survive the reopen
+FACTIONHUB ok    R2-6 SAVE faction B's religious policy survives the reopen
+FACTIONHUB ok    R2-3 SAVE the religion's beliefs survive the reopen
+FACTIONHUB ok    R1 SAVE ... and the reopened project still never reissues an id
+FACTIONHUB ok    R1 SAVE the reopened hub's picker shows the custom choice
+FACTIONHUB ok    R1 the religions leg ran to its end (a script error inside it aborts it silently)
+FACTIONHUB RESULT FAIL  checks=576 fails=7
+WARNING: 406 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 814 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

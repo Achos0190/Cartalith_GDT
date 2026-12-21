@@ -1,0 +1,33 @@
+{
+ "probe": "newworld_sync",
+ "form": "tablet",
+ "tag": "",
+ "verdict": "TIMEOUT",
+ "exit": -9,
+ "wall_s": 300.1,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "res://_newworld_sync_probe.tscn",
+  "--",
+  "--vp",
+  "1280x800",
+  "--force-touch",
+  "--tag",
+  "newworld_sync"
+ ],
+ "frames": 0,
+ "sha256": {},
+ "fail_lines": [],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "[INFO cartalith-gen] shell: markers poll still waiting after 15 s (markers job 0, bank job 2, roads pending true)",
+  "[INFO cartalith-gen] shell: labels still waiting for the markers' table after 7 s",
+  "[WARN cartalith-gen] town tid 1 took 11.15 s in a batch of 45 (overrides 0.00 s, context 0.00 s, callback 11.15 s)",
+  "[INFO cartalith-gen] markers job: done",
+  "[INFO cartalith-gen] shell: markers poll still waiting after 16 s (markers job 1, bank job 2, roads pending false)",
+  "[INFO cartalith-gen] shell: markers poll ended after 16 s"
+ ]
+}

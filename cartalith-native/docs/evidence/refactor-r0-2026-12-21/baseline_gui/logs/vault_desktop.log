@@ -1,0 +1,256 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build ab26eae336da
+ERROR: Couldn't open directory at path "C:/cw/r0gui_runs/vault_desktop/appdata/Godot/app_userdata/Cartalith r0gui baseline/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.0 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.0 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table job started (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: town water, setback fields, bank index (previous step 'warm: markers' table job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' job started (previous step 'warm: town water, setback fields, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' job started' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] warm finished in 0.1 s
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 236 built in 0.01 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 430 ms on the main thread
+[INFO cartalith-gen] markers job: done
+VAULT    OK  continents: at least one landmass listed
+VAULT    OK  continents: ids are 1..n by descending area
+VAULT    OK  continents: every one is named
+VAULT    OK  continents: the biggest one has a real bounding box
+VAULT    ... biggest continent: Ulveholvstrand, 82760 cells, box (0,0)-(383,287)
+VAULT    OK  connect: a real folder binds
+VAULT    OK  browse: both .md files listed
+VAULT    OK  browse: four headings parsed
+VAULT    OK  world: settlements exist to link
+VAULT    OK  world: the settlement carries a stable tid
+VAULT    OK  attach: a section link is created
+VAULT    OK  attach: the imported text is the section, heading included
+VAULT    OK  attach: a section that does not exist is refused
+VAULT    OK  status: the fresh link is Connected
+VAULT    OK  status: an edited working copy reports local_changes
+VAULT    OK  preview: a section write previews
+VAULT    OK  write: the section is written back
+VAULT    OK  write: what was previewed is exactly what landed
+VAULT    OK  write: the section changed
+VAULT    OK  write: the old section text is gone
+VAULT    OK  write: hand-authored content survived — tags: [worldbuilding]
+VAULT    OK  write: hand-authored content survived — # Nareth
+VAULT    OK  write: hand-authored content survived — A river town at the third ford. The author wrote this sentence by hand.
+VAULT    OK  write: hand-authored content survived — ## History
+VAULT    OK  write: hand-authored content survived — Founded in the third age by the Ashfall clans.
+VAULT    OK  write: hand-authored content survived — ## Trade
+VAULT    OK  write: hand-authored content survived — Grain downriver, salt up.
+VAULT    OK  status: after writing, the link is Connected again
+VAULT    OK  block: fields are offered for a settlement
+VAULT    OK  block: the body names the settlement
+VAULT    OK  block: first write previews as an insert
+VAULT    OK  block: it writes
+VAULT    OK  block: the marker is in the file
+VAULT    OK  block: it is plain Markdown, not an Obsidian construct
+VAULT    OK  block: the author's prose survived the insert
+VAULT    OK  block: the earlier section edit survived
+VAULT    OK  block: a second write previews as a replace
+VAULT    OK  block: updating does not add a second block
+VAULT    OK  block: updating left everything else alone
+VAULT    OK  attach: a whole-document link is created
+VAULT    OK  fields: the fill previews
+VAULT    OK  fields: an author-filled field is skipped, not clobbered
+VAULT    OK  fields: an empty field is written
+VAULT    OK  fields: the author's own value is byte-identical
+VAULT    OK  fields: the empty one now carries a number
+VAULT    OK  stale: an externally edited source is reported Stale
+VAULT    OK  stale: the write refuses
+VAULT    OK  stale: not one byte was written
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers: table (every town's layout context)
+VAULT    OK  panel: the place editor shows a KNOWLEDGE section
+VAULT    OK  panel: it reports the linked notes
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/VaultProbe/App/@AcceptDialog@1525, parent window: /root, current exclusive child window: /root/VaultProbe/App/@AcceptDialog@1459
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] open_for (res://shell/vault_window.gd:477)
+       [1] open_vault (res://shell/app.gd:7555)
+       [2] _ready (res://_vault_probe.gd:303)
+VAULT    !!  panel: the vault window shows the connection   cartalith-vault-probe · 2 notes
+Change vault…
+opened from Sevjuniana · settlement
+§ NOTES
+FILES
+NOTE
+§ NOTES FOR SEVJUNIANA
+Nareth.md
+Unlink
+Template.md
+Unlink
+Attach an existing note…
+› NEW NOTE FROM A TEMPLATE
+no template folder is set in this vault's Obsidian settings -- showing every note whose path contains "template"
+Template
+Locations ▸ Template
+## Settlement Profile: [Name]
+
+**Type:** Capital
+**Location:** Riverbend
+
+### General Info
+
+- **Size / Population:** 21,260
+New folder...
+Path
+Create Sevjuniana.md
+§ ATTACHED TO
+Sevjuniana
+SETTLEMENT · Aurelia
+● Source changed · ## The Old Quarter
+Show on map
+Open place editor
+Reload source
+Compare…
+Detach
+Attach to…
+› NARETH.MD
+tags: [worldbuilding]
+Outline
+    Nareth
+      Cartalith
+      History
+      The Old Quarter
+      Trade
+Open to edit
+Centre on map
+Backlinks: index not built yet -- More ▸ Index builds it.
+Note
+› MORE
+Acts on the link to Sevjuniana (settlement).
+§ WORKING COPY
+Save local copy
+Insert updated section into source…
+› WHAT THIS NOTE HOLDS
+Frontmatter
+    tags: [worldbuilding]
+› WHAT THE NOTES SAY
+Copied out of the attached notes when each was attached or last reloaded, and readable with the vault disconnected. Cartalith holds this; it does not act on it — nothing here sets a population or a name in the world.
+    tags: [worldbuilding]    (frontmatter · Locations/Nareth.md)
+    Location: Riverbend    (field · Locations/Template.md)
+› MAP SNAPSHOT
+Folder
+Immediate map — 20 km across, 9 cells
+○ not generated
+Generate immediate
+Local map — 100 km across, 17 cells
+○ not generated
+Generate local
+Regional map — 500 km across, 81 cells
+○ not generated
+Generate regional
+§ CARTALITH FEEDBACK
+Cartalith owns a delimited block in the note and nothing outside it. Only fields this entity actually has are listed.
+› IDENTITY
+Name — Sevjuniana
+
+Entity type — settlement
+
+› GEOGRAPHY
+Coordinates — 336, 154
+
+Elevation — 0.450
+
+Biome — TropWet
+
+Province — Sevjuniana Province
+
+Coastal — Yes
+
+› SETTLEMENT
+Settlement type — Capital
+
+Population — 21,260
+
+Faction — Aurelia
+
+Capital — Yes
+
+› INFRASTRUCTURE
+Exports — copper, timber, clay, buildstone
+
+Imports — iron, salt, lead, alum
+
+River order — 4
+
+Preview & write Cartalith block…
+Fill the note's own fields…
+Remove the Cartalith block…
+› WRITE CONFIRMATIONS
+Ticked means Cartalith stops showing the preview before that write. It does not stop checking: a note edited since Cartalith last read it still refuses, asked or not. These stay on this device — one person's "stop asking me" does not travel with a project.
+Insert updated section
+
+Write Cartalith block
+
+Fill the note's own fields
+
+§ INDEX
+No index yet. Building it reads every note in this vault once and keeps, per note, its size and modified time, the links it points at, and a 64-bit word fingerprint — never the prose. After that, a refresh only re-opens the files that changed.
+Refresh index
+Rebuild
+§ VAULT
+Disconnect
+VAULT    OK  panel: it lists the attached note
+VAULT    OK  panel: the reader and the feedback checkboxes build
+VAULT    OK  panel: a checkbox row carries the entity's real value
+VAULT    OK  panel: the write actions are offered
+VAULT    OK  panel: a continent opens the same window
+VAULT    OK  persist: the sidecar is written
+VAULT    OK  persist: it carries the links and the device binding
+VAULT    1 FAILED: panel: the vault window shows the connection
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

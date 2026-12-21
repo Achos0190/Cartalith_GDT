@@ -1,0 +1,31 @@
+{
+ "probe": "pc1roster",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 21.6,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--resolution",
+  "1600x900",
+  "res://_pc1roster_probe.tscn"
+ ],
+ "frames": 0,
+ "sha256": {},
+ "fail_lines": [],
+ "result_lines": [
+  "RESULT: PASS (0 failed, 7 checks)"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "[WARN cartalith-gen] town tid 3 took 7.16 s in a batch of 1 (overrides 0.00 s, context 0.03 s, callback 7.14 s)",
+  "  ok    2. settlement of B selected: the roster shows B",
+  "  ok    3. faction A selected: the roster shows A",
+  "  ok    4. control: nothing selected, current_faction() is -1",
+  "  ok    4. nothing selected: the roster reopens on the last faction viewed (A)",
+  "RESULT: PASS (0 failed, 7 checks)"
+ ]
+}

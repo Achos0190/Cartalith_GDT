@@ -1,0 +1,47 @@
+{
+ "probe": "exportdialog",
+ "form": "tablet",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 17.4,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--resolution",
+  "1280x800",
+  "res://_exportdialog_probe.tscn",
+  "--",
+  "--force-touch"
+ ],
+ "frames": 6,
+ "sha256": {
+  "_exportdialog_desktop.png": "676bc261678037d8da355e11d240027297734edcdbd363364f89e00ec3606173",
+  "_exportdialog_jpeg_desktop.png": "72d346300c8e943ac6e28720076a70d8e3440b7c8f78e0c7f8d5ccb0a67c47b4",
+  "_exportdialog_jpegcrop_desktop.png": "70410728d2bfc81308ee2bd5db7d015315e1e7fe67253445799d604de5ea40d9",
+  "_exportdialog_look_desktop.png": "d3b2cafd57a3edaa91e16882fa5e258736b3098df9d1888cdf1eb0ade9d95b70",
+  "_exportdialog_overwrite_desktop.png": "dcf1c0a476fa4fff84c30b55f5f163d88a32e57fe15fc501a0320e26f900d76e",
+  "dlg_desktop.png": "74f81fe167d99b4cb41d6d0ccda82278caee9f3e2f25d5e5a3936ff3dcec60d0"
+ },
+ "fail_lines": [
+  "  FAIL  decodes at 2048 px wide ((2154, 1642))",
+  "  FAIL  confirmed: the file is replaced by the export",
+  "  FAIL  the named look changed the exported pixels",
+  "  FAIL  decodes at 2048 px wide (0, (2154, 1642))",
+  "  FAIL  P3 JPEG decodes at 2048 px",
+  "RESULT: FAIL (5 failed)"
+ ],
+ "result_lines": [
+  "RESULT: FAIL (5 failed)"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "  ok    Display P3 is offered",
+  "  ok    P3 JPEG export ok: { \"ok\": true, \"path\": \"C:/cw/r0gui_runs/exportdialog_tablet/appdata/Godot/app_userdata/Cartalith r0gui baseline/_exportdialog_probe/dlg_desktop_p3.jpg\", \"width\": 2048, \"height\": 1536, \"margin_px\": 53, \"format\": \"jpeg\", \"color_space\": \"Display P3\", \"bytes\": 814348, \"bands\": 1, \"ms\": 530.5939, \"quality\": 90 }",
+  "  ok    P3 JPEG embeds an ICC profile (APP2): { \"soi\": true, \"sof0\": true, \"sof2\": false, \"icc_segments\": 1, \"icc_acsp\": true }",
+  "  FAIL  P3 JPEG decodes at 2048 px",
+  "  ok    back to PNG: quality hidden and not sent",
+  "RESULT: FAIL (5 failed)"
+ ]
+}

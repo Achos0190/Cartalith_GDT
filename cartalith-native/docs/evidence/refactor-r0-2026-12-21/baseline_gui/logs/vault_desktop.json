@@ -1,0 +1,31 @@
+{
+ "probe": "vault",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 8.8,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--resolution",
+  "1600x900",
+  "res://_vault_probe.tscn"
+ ],
+ "frames": 0,
+ "sha256": {},
+ "fail_lines": [
+  "VAULT    1 FAILED: panel: the vault window shows the connection"
+ ],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "VAULT    OK  persist: it carries the links and the device binding",
+  "VAULT    1 FAILED: panel: the vault window shows the connection",
+  "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+  "   at: cleanup (core/object/object.cpp:2609)",
+  "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+  "   at: clear (core/io/resource.cpp:822)"
+ ]
+}

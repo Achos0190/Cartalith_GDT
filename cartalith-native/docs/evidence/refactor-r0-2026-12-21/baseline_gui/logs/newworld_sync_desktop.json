@@ -1,0 +1,32 @@
+{
+ "probe": "newworld_sync",
+ "form": "desktop",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 977.9,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "res://_newworld_sync_probe.tscn",
+  "--",
+  "--vp",
+  "1600x900",
+  "--tag",
+  "newworld_sync"
+ ],
+ "frames": 0,
+ "sha256": {},
+ "fail_lines": [],
+ "result_lines": [],
+ "script_errors": 0,
+ "tail": [
+  "[INFO cartalith-gen] town origins: origins",
+  "[INFO cartalith-gen] town origins: 45 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)",
+  "[INFO cartalith-gen] shell: generate: generation_finished handlers done after 1409 ms on the main thread",
+  "[newworld_sync]   OK   dock Generate with no edits reproduces the world ({ \"map\": \"385924ca66e0d13b\", \"water\": \"b67c455afa7273f9\" } vs { \"map\": \"385924ca66e0d13b\", \"water\": \"b67c455afa7273f9\" })",
+  "[newworld_sync]   OK   dock Generate with no edits leaves every engine parameter as it was",
+  "[newworld_sync] case classic plates=23"
+ ]
+}

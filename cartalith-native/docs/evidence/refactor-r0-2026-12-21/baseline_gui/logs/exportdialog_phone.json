@@ -1,0 +1,47 @@
+{
+ "probe": "exportdialog",
+ "form": "phone",
+ "tag": "",
+ "verdict": "FAIL",
+ "exit": 1,
+ "wall_s": 17.4,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--resolution",
+  "393x852",
+  "res://_exportdialog_probe.tscn",
+  "--",
+  "--force-touch"
+ ],
+ "frames": 6,
+ "sha256": {
+  "_exportdialog_jpeg_phone.png": "6c7e0317a2f3e1d8a56ebccdeda84f0f5bb05c60de415651e7a256a9d5e61ab7",
+  "_exportdialog_jpegcrop_phone.png": "60498cdef4c2ff5f0dfc9244964161a29325dd7548c6bae634f111278121e029",
+  "_exportdialog_look_phone.png": "ef538ee832bd4c2aee45fc2f50106035c03db1b38af6618b41c63d6660bcdce3",
+  "_exportdialog_overwrite_phone.png": "624d1e127a7e897bcd85f5a8dfae5c0edd72be0527b61ce48b43de09cee5ded8",
+  "_exportdialog_phone.png": "df7e04ebe19ef796513f94c4c09bf5dfb3dcdab742ee093c4cc97ed916f5ddce",
+  "dlg_phone.png": "74f81fe167d99b4cb41d6d0ccda82278caee9f3e2f25d5e5a3936ff3dcec60d0"
+ },
+ "fail_lines": [
+  "  FAIL  decodes at 2048 px wide ((2154, 1642))",
+  "  FAIL  confirmed: the file is replaced by the export",
+  "  FAIL  the named look changed the exported pixels",
+  "  FAIL  decodes at 2048 px wide (0, (2154, 1642))",
+  "  FAIL  P3 JPEG decodes at 2048 px",
+  "RESULT: FAIL (5 failed)"
+ ],
+ "result_lines": [
+  "RESULT: FAIL (5 failed)"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "  ok    Display P3 is offered",
+  "  ok    P3 JPEG export ok: { \"ok\": true, \"path\": \"C:/cw/r0gui_runs/exportdialog_phone/appdata/Godot/app_userdata/Cartalith r0gui baseline/_exportdialog_probe/dlg_phone_p3.jpg\", \"width\": 2048, \"height\": 1536, \"margin_px\": 53, \"format\": \"jpeg\", \"color_space\": \"Display P3\", \"bytes\": 840092, \"bands\": 1, \"ms\": 530.636, \"quality\": 90 }",
+  "  ok    P3 JPEG embeds an ICC profile (APP2): { \"soi\": true, \"sof0\": true, \"sof2\": false, \"icc_segments\": 1, \"icc_acsp\": true }",
+  "  FAIL  P3 JPEG decodes at 2048 px",
+  "  ok    back to PNG: quality hidden and not sent",
+  "RESULT: FAIL (5 failed)"
+ ]
+}

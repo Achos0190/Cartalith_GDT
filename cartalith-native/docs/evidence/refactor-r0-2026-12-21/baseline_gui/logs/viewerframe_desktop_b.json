@@ -1,0 +1,46 @@
+{
+ "probe": "viewerframe",
+ "form": "desktop",
+ "tag": "b",
+ "verdict": "PASS",
+ "exit": 0,
+ "wall_s": 107.2,
+ "cmd": [
+  "C:\\Users\\Vincent\\Godot\\4.8-stable\\Godot_v4.8-stable_win64_console.exe",
+  "--path",
+  "C:/cw/r0gui/godot-project",
+  "--resolution",
+  "1600x900",
+  "res://_viewerframe_probe.tscn",
+  "--",
+  "--shots",
+  "C:\\Users\\Vincent\\Cartalith_GDT\\cartalith-native\\docs\\evidence\\refactor-r0-2026-12-21\\baseline_gui\\frames\\viewerframe\\desktop_b",
+  "--seed",
+  "1200",
+  "--grid",
+  "512x384",
+  "--ids",
+  "0,1,2,3,4"
+ ],
+ "frames": 5,
+ "sha256": {
+  "viewer_1200_0.png": "295c218074a64d2775bd3c244eaefdb2d17f5360e5b2f1570fbf5982ad0104fc",
+  "viewer_1200_1.png": "57bb519006512f781b827b8abf8e44f829c81ac4f60479e903c433a2dc5158a8",
+  "viewer_1200_2.png": "e4ba3324f7a448aa97d936d3fc621f82d11465ccdb81a0ab28eec06a1311b8ce",
+  "viewer_1200_3.png": "5e31abf901d14683bcf96382ca9d59b665b3a030c1ec36f726c8de6b7c5c3d1a",
+  "viewer_1200_4.png": "9628a620ade27a0239d7cc6e0b9231a9a32050b2faf1fb7d7607cf508095e7b4"
+ },
+ "fail_lines": [],
+ "result_lines": [
+  "RESULT: PASS (0 failed) checks=10"
+ ],
+ "script_errors": 0,
+ "tail": [
+  "  PASS  a water body 20 m off pulls the frame to it",
+  "  PASS  a map-water mask run 15 m off pulls the frame to it",
+  "[WARN cartalith-gen] town tid 1 took 2.56 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.56 s)",
+  "[WARN cartalith-gen] town tid 3 took 5.89 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 5.89 s)",
+  "[WARN cartalith-gen] town tid 5 took 1.67 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.67 s)",
+  "RESULT: PASS (0 failed) checks=10"
+ ]
+}
