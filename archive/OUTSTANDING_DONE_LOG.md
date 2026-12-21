@@ -518,3 +518,7 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 ## 2026-12-21 (pre-refactor baseline build)
 
 - **Item 4b, the baseline APK and exe: done 2026-12-21** (STATUS "Build"; v.26.12.21-001 from `d9643be7`). The row as it stood: **Baseline APK and exe (owner, 2026-12-20: "Before the refractor also the new baseline apk and exe files. Can be done during the creation of the documents").** Built from the same fixed main commit as 4a, while the outline is written (recipe `ANDROID_BUILD_SCOPE.md` §3.14/§3.15; drop folders there); this is the owner's ask, so no further go is needed at that point. Install on devices is not part of it (device rows are after the refactor, Ruling LA (j)).
+
+## 2026-12-21 (the grey bar on 4242's volcano)
+
+- The grey bar: fixed 2026-12-21 without a switch (owner: "Fix the grey bar"; "Shouldn't be behind a switch, default behaviour"; STATUS "The grey bar on 4242's volcano"; `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/README.md`). The text as it stood in the mountain-belts row's CB-9 review list: "the grey bar on 4242 800 km's volcano (traced 2026-12-21, read-only: `stamp_one_crater`'s square-window clamp to 1.0 on soft-top volcano ground, predates CB-9, fix idea in `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/README.md`)".

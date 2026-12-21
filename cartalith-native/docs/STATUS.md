@@ -151,6 +151,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (`volc.fill_edifice_pits`). Volcanoes are excluded from transform boundaries (`volc.exclude_transform`).
 - **Craters** by an area-density law with a size-frequency law and degradation over geological time
   (`crater.physical_model`; `cartalith_terrain::crater_degradation_tau`; `DECISIONS.md` §7l).
+  Under H2's soft top (`tect.orogen_relief`, on in the app) a crater clamps only the cells it changed, and only at
+  the bottom, so it no longer flattens volcano ground above 1 to a rectangle (`stamp_one_crater`'s `soft_top`; entry
+  "The grey bar on 4242's volcano").
 - **Erosion.** Stream-power carving in every world; glacial carving on (`passes.glacial`); hillslope (with the
   extent correction, §7m), momentum, coastal, sediment-fill and tidal-flat passes off by default; droplet erosion and
   fjord carving on demand (`carve_fjords`). Rain is up-sampled with a C2 B-spline (`climate.rain_bspline`).
@@ -1246,6 +1249,19 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title
+
+### The grey bar on 4242's volcano: craters clamp only what they touch (2026-12-21)
+
+Evidence `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/README.md` ("The fix"). Owner: "Fix the grey bar";
+"Shouldn't be behind a switch, default behaviour" (so no §7p switch: a disclosed change, and a saved world regenerates
+with it).
+- `cartalith_terrain::stamp_one_crater` takes `soft_top`; the engine passes `tect.orogen_relief`, the volcano stamps'
+  own condition. On: clamp only cells with `t < 1.25`, only at 0; `soft_ceiling` owns the top. Off (every JS golden):
+  the reference's square-window clamp, unchanged.
+- Seed 4242, Earth-like, 800 km: the crater window's 1 150 cells at exactly 1.0 and its 58-row wall are gone (0 and 0);
+  frames before and after opened.
+- `coast_detail` digests: 7 of 27 move (4242 at 800 and 3 200 km, every arm; 71077345 `k1` at 3 200 km); world40k and
+  12345 hold. Test `crater_soft_top_keeps_the_ground_it_never_touched`, mutant `if soft_top {` -> `if false {` red.
 
 ### Ruling LA (ao): high basins inside belts, measured, not built (2026-12-20)
 

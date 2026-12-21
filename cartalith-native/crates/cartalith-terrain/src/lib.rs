@@ -3594,6 +3594,25 @@ const CRATER_FEATURE_SHOCK: f64 = 2.0;
 /// cosmetic-looking slider would silently switch off the physical model, and
 /// the parameter's meaning would depend on `crater.physical_model`. A
 /// multiplier keeps each term answering exactly one question.
+///
+/// # `soft_top`: clamp only what the crater touched (the grey-bar fix)
+///
+/// `false` is the reference's `stampOneCrater`: every cell of the square window
+/// (`cx +- 1.3 r`, `cy +- 1.3 r`) is clamped to `[0, 1]`, including the corners
+/// and every cell the bowl and rim never reach. That is harmless in the
+/// reference, where nothing is above 1 yet. With H2's soft top on (the engine
+/// passes `TectonicParams::orogen_relief`, as for the volcano stamps), the
+/// volcano stamps keep ground above 1 for `orogen::soft_ceiling` to saturate
+/// later, and the reference clamp flattened every such cell in the window to
+/// exactly 1.0: a rectangle with a straight wall where the ground outside stayed
+/// above 1 (seed 4242, Earth-like, 800 km, the crater at (1513, 972), r = 22;
+/// `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/README.md`).
+///
+/// `true` clamps only cells the crater changed (`t < 1.25`, the rim's outer
+/// reach) and only at the bottom (0, where the bowl can undershoot); the top is
+/// left to `soft_ceiling`, which bounds it smoothly. It must never be passed
+/// `true` when nothing saturates the top afterwards (the engine gates it on the
+/// orogen switch), or values above 1 would survive generation.
 #[allow(clippy::too_many_arguments)]
 fn stamp_one_crater(
     gw: usize,
@@ -3607,6 +3626,7 @@ fn stamp_one_crater(
     basin: bool,
     age: f64,
     tau: Option<f64>,
+    soft_top: bool,
 ) {
     // Preservation of a feature `frac` of the crater's diameter wide, after
     // `tau`. Exactly 1.0 -- and so exactly a no-op -- on the reference path.
@@ -3654,13 +3674,23 @@ fn stamp_one_crater(
                 );
             }
             let stored = field[i] as f64;
-            field[i] = if stored < 0.0 {
-                0.0
-            } else if stored > 1.0 {
-                1.0
+            if soft_top {
+                // The grey-bar fix (see the doc's `soft_top` section): only the
+                // cells the bowl or rim reached (`t < 1.25`, the rim term's own
+                // bound above), and only the bottom; `soft_ceiling` owns the top.
+                if t < 1.25 && stored < 0.0 {
+                    field[i] = 0.0;
+                }
             } else {
-                field[i]
-            };
+                // The reference's clamp, over the whole square window.
+                field[i] = if stored < 0.0 {
+                    0.0
+                } else if stored > 1.0 {
+                    1.0
+                } else {
+                    field[i]
+                };
+            }
             // `impact_field` degrades too, but four times slower than the bowl
             // -- the shock record outlives the landform (`CRATER_FEATURE_SHOCK`,
             // `DECISIONS.md` §7l-ii). Owner ruling 3, 2026-09-02, which reverses
@@ -4047,6 +4077,11 @@ pub fn auto_crater_count(
 /// `diffuse_d` is the **erosion** diffusivity (`ErosionPassParams::diffuse_d`,
 /// `DECISIONS.md` §7m), read raw. One world, one `kappa`: raising it relaxes
 /// craters further at the same surface age. Owner ruling 2, 2026-09-02.
+///
+/// `soft_top` is passed to every [`stamp_one_crater`]; see that function's
+/// `soft_top` section (the grey-bar fix, owner 2026-12-21; default behaviour by
+/// the owner's ruling, no switch). `false` is the reference's square-window
+/// clamp, byte for byte.
 #[allow(clippy::too_many_arguments)]
 pub fn stamp_craters(
     gw: usize,
@@ -4060,6 +4095,7 @@ pub fn stamp_craters(
     d_min_km: f64,
     surface_age_myr: f64,
     diffuse_d: f64,
+    soft_top: bool,
     field: &mut [f32],
     impact_field: &mut [f32],
 ) {
@@ -4124,7 +4160,7 @@ pub fn stamp_craters(
         // placement sequence of any later crater.
         let tau =
             physical.then(|| crater_degradation_tau(rad_cells * cell_km * 2.0, surface_age_myr, diffuse_d));
-        stamp_one_crater(gw, gh, field, impact_field, cx, cy, rad_cells, large, basin, age, tau);
+        stamp_one_crater(gw, gh, field, impact_field, cx, cy, rad_cells, large, basin, age, tau, soft_top);
         placed += 1;
     }
 }
@@ -5368,7 +5404,7 @@ mod crater_degradation_tests {
         let mut field = vec![0.5f32; gw * gh];
         let mut impact = vec![0.0f32; gw * gh];
         stamp_one_crater(
-            gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, true, true, 0.0, Some(tau),
+            gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, true, true, 0.0, Some(tau), false,
         );
 
         // The fractions are written out as literals ON PURPOSE. Reusing the
@@ -5428,7 +5464,7 @@ mod crater_degradation_tests {
         let mut impact = vec![0.0f32; gw * gh];
         let d_min = crater_min_diameter_km(map_width_km, gw);
         stamp_craters(
-            gw, gh, 4242, map_width_km, 1.0, 40, 0.5, physical, d_min, surface_age_myr, diffuse_d,
+            gw, gh, 4242, map_width_km, 1.0, 40, 0.5, physical, d_min, surface_age_myr, diffuse_d, false,
             &mut field, &mut impact,
         );
         (field, impact)
@@ -5546,7 +5582,7 @@ mod crater_degradation_tests {
         let (tau, rad_cells) = (0.35, 20.0);
         let mut field = vec![0.5f32; gw * gh];
         let mut impact = vec![0.0f32; gw * gh];
-        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, false, false, 0.0, Some(tau));
+        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, false, false, 0.0, Some(tau), false);
 
         // (50, 40) is t = 0.5 exactly, so the undamped write would be 1 - t = 0.5.
         let probe = impact[40 * gw + 50] as f64;
@@ -5574,7 +5610,7 @@ mod crater_degradation_tests {
         let (gw, gh) = (81usize, 81usize);
         let mut field = vec![0.5f32; gw * gh];
         let mut impact = vec![0.0f32; gw * gh];
-        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, 20.0, false, false, 0.0, None);
+        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, 20.0, false, false, 0.0, None, false);
         assert_eq!(impact[40 * gw + 50] as f64, 0.5, "t = 0.5 must write exactly 1 - t");
         assert_eq!(impact[40 * gw + 40] as f64, 1.0, "the centre must write exactly 1.0");
 
@@ -5725,6 +5761,49 @@ mod orogen_soft_top_tests {
                 assert_eq!(a.to_bits(), b.to_bits());
             }
         }
+    }
+
+    /// Protects: the grey-bar fix (`stamp_one_crater`'s `soft_top`, owner
+    /// 2026-12-21; seed 4242, Earth-like, 800 km,
+    /// `cartalith-native/docs/evidence/volcano-bar-4242-2026-12-21/README.md`).
+    /// A crater whose square window lies on a soft-top summit at 1.1 (the
+    /// volcano flank there measured up to 1.1426 before the craters) must leave
+    /// every cell it never reached (`t >= 1.25`, the window's corners) at its
+    /// value above 1, where the reference clamp flattened them to exactly 1.0;
+    /// with `soft_top` off the reference clamp is kept, corners at 1.0. On
+    /// ground at 0.0 the bowl's undershoot is still clamped to 0 with it on.
+    /// Named mutant: `if soft_top {` -> `if false {` (the unconditional
+    /// reference clamp) turns this red.
+    #[test]
+    fn crater_soft_top_keeps_the_ground_it_never_touched() {
+        let (gw, gh) = (48usize, 48usize);
+        let (cx, cy, r) = (24.0f64, 24.0f64, 10.0f64);
+        let run = |base: f32, soft: bool| {
+            let mut field = vec![base; gw * gh];
+            let mut impact = vec![0f32; gw * gh];
+            stamp_one_crater(gw, gh, &mut field, &mut impact, cx, cy, r, false, false, 0.0, None, soft);
+            field
+        };
+        let (clip, soft) = (run(1.1, false), run(1.1, true));
+        // The window's corner (cx - 1.3 r, cy - 1.3 r) = (11, 11): t = 1.84, untouched.
+        let corner = 11 * gw + 11;
+        assert_eq!(clip[corner], 1.0, "reference clamp flattens the untouched corner");
+        assert_eq!(soft[corner], 1.1f32, "soft top keeps the untouched corner above 1");
+        let mut untouched = 0;
+        for y in 0..gh {
+            for x in 0..gw {
+                let t = (x as f64 - cx).hypot(y as f64 - cy) / r;
+                if t >= 1.25 {
+                    untouched += 1;
+                    assert_eq!(soft[y * gw + x], 1.1f32, "({x},{y}) t={t}");
+                }
+            }
+        }
+        assert!(untouched > 100, "the window's untouched cells were exercised: {untouched}");
+        // The bowl on ground at 0 undershoots; the bottom clamp still holds.
+        let low = run(0.0, true);
+        assert!(low.iter().all(|&v| v >= 0.0));
+        assert_eq!(low[24 * gw + 24], 0.0);
     }
 }
 

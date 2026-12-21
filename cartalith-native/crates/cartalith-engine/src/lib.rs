@@ -5003,6 +5003,15 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         // landscape rather than of which passes the user enabled. Also inert
         // under `physical_model: false`.
         p.passes.diffuse_d,
+        // The grey-bar fix (owner, 2026-12-21: "Fix the grey bar", and "Shouldn't
+        // be behind a switch, default behaviour"): with H2's soft top on, a
+        // crater clamps only the cells it changed, and only at the bottom, so
+        // it no longer flattens soft-top volcano ground to a rectangle of 1.0.
+        // Gated on the same condition the volcano stamps' `soft_top` is (the
+        // orogen switch), which is what put ground above 1 before this stage
+        // and what saturates the top after it (`soft_ceiling_to` below). Off,
+        // the reference's square-window clamp runs unchanged.
+        p.tect.orogen_relief,
         &mut field,
         &mut impact_field,
     );

@@ -1,0 +1,114 @@
+//! SCRATCH (not committed): the grey-bar check on seed 4242, Earth-like, 800 km, CB-9 (`c9`) world.
+#[path = "../src/render.rs"]
+#[allow(dead_code)]
+mod render;
+#[path = "../src/pack.rs"]
+#[allow(dead_code)]
+mod pack;
+#[path = "../src/params.rs"]
+#[allow(dead_code)]
+mod params;
+use std::collections::HashMap;
+use cartalith_engine::bake::pyramid_tile_padded;
+use cartalith_engine::WorldStructureParams;
+use cartalith_spatial::pyramid::{pyramid_dims, pyramid_level_for_zoom, pyramid_tile_bounds, ChunkId};
+use cartalith_spatial::{tile_dims, Region};
+use render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};
+const TILE_PX: usize = 256;
+const MAX_LEVEL: i32 = 10;
+const SW: usize = 480;
+const SH: usize = 360;
+
+#[test]
+#[ignore]
+fn gbar() {
+    let out = std::path::PathBuf::from("C:/cw/gbar_out");
+    let (gw, gh, km) = (2048usize, 1311usize, 800.0);
+    for arm in ["fixed", "ref"] {
+        let mut p = params::defaults();
+        p.gw = gw; p.gh = gh; p.tect.seed = 4242; p.map_width_km = km; p.world = false; p.use_gpu = false;
+        p.world_structure = WorldStructureParams { enabled: true, continentality: 0.30, fragmentation: 0.50, tectonic_energy: 0.60, ocean_depth: 0.60, hotspot_density: 0.20 };
+        cartalith_engine::apply_world_structure_derivation(&mut p);
+        (p.tect.boundary_crossing_number, p.tect.planet_window, p.tect.belt_zones, p.tect.belt_folds) = (true, true, true, true);
+        (p.tect.belt_causal, p.tect.belt_sheets, p.tect.belt_rock) = (true, true, true);
+        cartalith_engine::resolve_peak(&mut p);
+        let dump = out.join(format!("craters_{arm}.f32"));
+        unsafe { std::env::set_var("GBAR_DUMP", &dump); }
+        unsafe { if arm == "ref" { std::env::set_var("GBAR_OFF", "1"); } else { std::env::remove_var("GBAR_OFF"); } }
+        let ws = cartalith_engine::generate_terrain(&p);
+        let raw = std::fs::read(&dump).unwrap();
+        let f: Vec<f32> = raw.chunks(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
+        let (mut one, mut above, mut mx) = (0, 0, f32::MIN);
+        for y in 943..=1000 { for x in 1484..=1541 { let v = f[y * gw + x]; if v == 1.0 { one += 1 } if v > 1.0 { above += 1 } mx = mx.max(v); } }
+        // the wall: along column 1484 (west edge) vs 1483, rows 943..1000, count steps > 0.03
+        let mut wall = 0;
+        for y in 943..=1000 { let a = f[y * gw + 1483]; let b = f[y * gw + 1484]; if (a - b).abs() > 0.03 { wall += 1 } }
+        let mut wall_e = 0;
+        for y in 943..=1000 { let a = f[y * gw + 1541]; let b = f[y * gw + 1542]; if (a - b).abs() > 0.03 { wall_e += 1 } }
+        let fin = &ws.field;
+        let mut fwall = 0;
+        for y in 943..=1000 { let a = fin[y * gw + 1483]; let b = fin[y * gw + 1484]; if (a - b).abs() > 0.01 { fwall += 1 } }
+        println!("GBAR {arm}: after craters window 1484..1541x943..1000: cells ==1.0 {one}, >1.0 {above}, max {mx:.4}; west-edge steps>0.03 {wall}/58, east-edge {wall_e}/58; final-field west-edge steps>0.01 {fwall}/58");
+        // ascii of the crater-stage window, rows every 3
+        for y in (937..=1006).step_by(3) { let mut s = String::new(); for x in (1478..=1548).step_by(2) { let v = f[y*gw+x]; s.push(if v == 1.0 {'#'} else if v > 1.0 {'+'} else if v > 0.95 {'.'} else {' '}); } println!("  {s}"); }
+        let sea = ws.sea_level;
+        let mut a = TerrainAppearance::for_tier(QualityTier::Quality).with_look(LOOK_SATELLITE);
+        a.npr.peak_m = p.peak_m;
+        let lith = cartalith_civ::build_lithology(&ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field, &ws.rainfall, sea);
+        let lakes = render::water_bodies_floored_keep(&ws.field, &ws.rainfall, gw, gh, sea, false, None, ws.volcanoes.as_deref().map(|v| v.as_slice())).classification;
+        let pre = GridPrecompute::build(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, false, &a, Some(km));
+        let ctx = RenderCtx::from_precomputed(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, false, 55.0, 5.0, a.clone(), &pre)
+            .expect("context").with_lithology(&lith).with_lakes(&lakes);
+        let tf = TileFields::new(&ctx, None);
+        let rgb = frame(&ctx, &tf, 1505.0, 972.0, 3.0, p.tect.seed);
+        write_png(&out.join(format!("crop_region800_s4242_{arm}.png")), SW, SH, &rgb);
+    }
+}
+fn write_png(path: &std::path::Path, w: usize, h: usize, rgb: &[u8]) {
+    let f = std::io::BufWriter::new(std::fs::File::create(path).expect("create png"));
+    let mut enc = png::Encoder::new(f, w as u32, h as u32);
+    enc.set_color(png::ColorType::Rgb); enc.set_depth(png::BitDepth::Eight);
+    enc.write_header().unwrap().write_image_data(rgb).unwrap();
+}
+fn tile(ctx: &RenderCtx, tf: &TileFields, z: i32, col: u32, row: u32, seed: i32) -> (Vec<u8>, usize, usize, TileBounds) {
+    let (gw, gh) = (ctx.gw, ctx.gh);
+    let b = pyramid_tile_bounds(gw, gh, z, col, row);
+    let n = pyramid_dims(z).cols as usize;
+    let d = tile_dims(&Region { x: 0, y: 0, w: gw - 1, h: gh - 1 }, n, n, TILE_PX);
+    let tb = TileBounds { x: b.x, y: b.y, w: b.w, h: b.h };
+    let pad = render::tile_halo_px(ctx, d.w, d.h, tb);
+    let opts = render::tile_amplify_opts(ctx, seed, cartalith_terrain::amplify::z_base_for_tile_size(TILE_PX));
+    let (w, h, data) = pyramid_tile_padded(ctx.field, gw, gh, ChunkId::new(z as u32, col, row), TILE_PX, pad, &opts);
+    let rgba = render::render_biome_tile_rgba_water(ctx, &data, None, w, h, pad, tb, tf, None);
+    (rgba, w, h, tb)
+}
+fn frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32) -> Vec<u8> {
+    let z = pyramid_level_for_zoom(ppc, ctx.gw as f64, TILE_PX as f64, Some(MAX_LEVEL));
+    let (gw, gh) = (ctx.gw, ctx.gh);
+    let n = pyramid_dims(z).cols;
+    let step_x = (gw - 1) as f64 / n as f64;
+    let step_y = (gh - 1) as f64 / n as f64;
+    let mut cache: HashMap<(u32, u32), (Vec<u8>, usize, usize, TileBounds)> = HashMap::new();
+    let mut out = vec![0u8; SW * SH * 3];
+    for sy in 0..SH {
+        let cy = (gy + (sy as f64 + 0.5 - SH as f64 / 2.0) / ppc).clamp(0.0, (gh - 1) as f64);
+        let row = ((cy / step_y) as u32).min(n - 1);
+        for sx in 0..SW {
+            let cx = (gx + (sx as f64 + 0.5 - SW as f64 / 2.0) / ppc).clamp(0.0, (gw - 1) as f64);
+            let col = ((cx / step_x) as u32).min(n - 1);
+            let t = cache.entry((col, row)).or_insert_with(|| tile(ctx, tf, z, col, row, seed));
+            let (rgba, w, h, tb) = (&t.0, t.1, t.2, t.3);
+            let fx = ((cx - tb.x) / tb.w * (w - 1) as f64).clamp(0.0, (w - 1) as f64);
+            let fy = ((cy - tb.y) / tb.h * (h - 1) as f64).clamp(0.0, (h - 1) as f64);
+            let (x0, y0) = (fx as usize, fy as usize);
+            let (x1, y1) = ((x0 + 1).min(w - 1), (y0 + 1).min(h - 1));
+            let (tx, ty) = (fx - x0 as f64, fy - y0 as f64);
+            for c in 0..3 {
+                let p = |x: usize, y: usize| rgba[(y * w + x) * 4 + c] as f64;
+                let v = (p(x0, y0) * (1.0 - tx) + p(x1, y0) * tx) * (1.0 - ty) + (p(x0, y1) * (1.0 - tx) + p(x1, y1) * tx) * ty;
+                out[(sy * SW + sx) * 3 + c] = v.round().clamp(0.0, 255.0) as u8;
+            }
+        }
+    }
+    out
+}
