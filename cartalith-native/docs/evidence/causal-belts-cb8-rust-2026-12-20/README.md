@@ -551,6 +551,17 @@ The verifier's V1 (D1's ground `>=` the sea as `>`) is not in this round; it sta
   1.08 to 0.80. In the frame (`frames/fade_shade_800_71077345_base_old_new.jpg`) the incised river valleys there follow
   different courses. The remainder is downstream of the relief stage, by some stage those two arms leave on. It is not
   attributed further: no arm of the harness turns the river carving off.
+  - **Attributed 2026-12-21 (the Opus verifier, on the CB-9 tree `4ec4cd04`; scratch arms, not committed):** the whole
+    remainder is the river carve (`carve_rivers`) answering a changed climate. Measured on 800 km 71077345 `c0`, CB-8 on
+    against CB-8 skipped in the same build (a local `VCB8_OFF` hook in `orogen_relief_stage`), land over 20 km from
+    every zone: 11.6 % / 3.62 % moved over 1 m / 20 m; with `carve_rivers` off on both, 0.0 % / 0.00 % (also with the
+    light pass and the hypsometry remap off); with only the light pass off (`streak.skip_light_pass`), 3.1 % / 1.90 %.
+    CB-8's own surface moves no cell 20 km or more out (engine dump before and after `dissect`). Lowering the belt
+    changes the weather pass's rain far afield (22.9 % of far land by over 5 %, 13.5 % by over 25 %), hence the
+    discharge, the light stream-power pass and the river network (2 583 far river cells differ; 91 % of the far cells
+    moved over 20 m with the light pass off lie within 3 cells of a changed river). The `+ns` ablation above did not
+    remove it because `stream.iters` 0 still runs the light pass at its floor of 4 iterations
+    (`geo_clock::STREAM_POWER_FLOOR`) and the channel carve. The yardstick moves the far field by the same chain.
 - **Frames, opened** (`fade.py shade`, the verifier's hillshade; columns base, first build, this build):
   - `frames/fade_shade_800_4242_base_old_new.jpg` is the verifier's crop. In the first build's column the southern
     lowland and the northern coast are carved smooth to straight edges, with a diagonal seam running down from the round
@@ -758,3 +769,47 @@ py -3.11 -I coast_lake.py coast <dir> region1600_s4242_c0 719 819
 CB5_OUT=<out> py -3.11 -I fade.py read <dir with the fade build's c0+nf dumps> region3200_s12345 ...
 CARGO_TARGET_DIR=<target> py -3.11 -I mutants.py <worktree>/cartalith-native "D13: no hollow routed" ...
 ```
+
+## 14. Opus check of D12, D13 and the sea's base level on the CB-9 tree (2026-12-21)
+
+Independent verification of `08f08a23` (D12, the fade), `34d30bde` (D13 and Ruling LA (ag) (1)) and the ruling text
+(`a2bda7fb`, `daac40a8`), read on `4ec4cd04`, where CB-9 ships the causal belts with the sheets and the rock on. The
+world reads used two local hooks that are not landed (`harness/verifier_hooks_not_landed.diff`): `VCB8_DUMP` writes the
+engine's own field before and after `dissect` in `orogen_relief_stage`, and `VCB8_OFF` skips the call; the harness
+gained `+nc` (`carve_rivers` off), `+nl` (`streak.skip_light_pass`) and a `.rain.f32` dump. Tools: `tools/vread.py`,
+`tools/vshade.py`, `tools/vmut.py`.
+
+- **The code does what the rulings say.** D12 (`fade`: `1 - smoothstep(0, 20 km, d)`, exact feature transform, seam
+  padding on a world map) scales `K` and `D` per cell and bounds D1's ground; D13 (`inland`) is `build_water_bodies`'
+  ocean rule (4-connected, every edge-touching pool on a region, else the largest; the largest alone on a world map,
+  first index on ties), the hollows routed at their spill and never written; D2 and D9 read a fixed receiver or
+  neighbour at `max(h, sea)`. Ruling LA (ae) is met by filling for the routing only (a documented judgement).
+- **The far field is untouched by CB-8.** In the engine, 0 cells 20 km or more from every zone move on 800 km
+  71077345 (`c0` and the shipping `c0+sh+rk`) and 3 200 km 12345 (`c0+sh+rk`); farthest moved 19.89-19.98 km; no cell
+  under the sea moves.
+- **No seam at the 20 km line, at 3 200 km too** (12.8 cells): the change in cut across it is a p99 of 0.46-0.49 m at
+  800 km and 2.27 m at 3 200 km 12345, max 30.5 m at one pair (rows 664-665, column 1065, a trunk leaving the zone;
+  3 of 1 398 pairs over 10 m). Frame `frames/verify_seam_3200_12345_shipping_pre_post_cut.jpg` (relief stage before,
+  after, cut; blue the 20 km line, red the toe outline), opened: the cut fades out well inside the line, no seam.
+- **V1** (`>=` the sea): tested (`a_cell_at_the_sea_level_is_ground`), and its mutant is red.
+- **The 13.9 against 11.6 % remainder is the river carve answering the climate**, not CB-8's carving: section 12's
+  added bullet has the numbers (with `carve_rivers` off the far field moves 0.0 % / 0.00 %).
+- **The 483920 dendritic lake is gone**: lake cells in its box (rows 721-951, columns 558-712) 246 with CB-8 skipped,
+  13 under `c0`, 0 under `c0+sh+rk`. A branching lake class along carved channels outside the zones remains at rows
+  964-1224, columns 392-591 (3 030 cells with CB-8 skipped, 1 452 with it); it is not CB-8's (frame
+  `frames/verify_lake_1600_483920_shipping_cb8off_on.jpg`) and belongs to the lake decisions parked for after the refactor.
+- **Mutants, each alone** (`tools/vmut.py`; tests `cartalith-terrain --lib belt` and `cartalith-engine --lib` belt,
+  relief, cb8, rock): fade as a hard stop, the far field carved (share 1 wherever a zone exists), the fade dropped from
+  D1, the sea-level cut removed in the step and in the creep, D13 off, V1 strict, the creep unweighted (one expression
+  for both branches), and the three sheet guards of `08f08a23` (`reach1`, `join_sum`, `world_wrap`): all red. **`K` unweighted in the rock branch survived** (the branch CB-9 ships): fixed by one `K` expression
+  for both branches (`rk` is 1 without the rock, and `x * 1.0` is exact), whose mutant is red; the relief-stage field and
+  the finished height are byte-identical before and after the fix on 800 km 71077345 `c0` and `c0+sh+rk`.
+- **Two seams D1 leaves, listed for the owner** (`OUTSTANDING_WORK.md`): carving stops at the envelope's toe inside the
+  drawn zones (the foreland basin and trench have `E` 0), where the uncut cell stands over its cut neighbour by a median
+  66 m (p99 757 m) on 800 km 71077345 and 53 m (p99 1 560 m) on 3 200 km 12345 in the finished shipping world, over
+  50 m on 52-57 % of pairs, against 5-71 m lower before CB-8 (frame `frames/verify_toe_800_71077345_shipping_pre_post_cut.jpg`:
+  the cut panel ends hard at the red toe line); and the region's edge rows and columns are never cut.
+- **Noted, not a defect by the specification:** CB-8 raises a few cells by up to 104-148 m (pits the implicit step and
+  the creep fill toward a higher flood receiver).
+- **Prose corrected:** the router's docs (its free set holds the hollows), `mrb_belts`' `+ns` (the light pass keeps 4
+  iterations) and section 12's remainder.

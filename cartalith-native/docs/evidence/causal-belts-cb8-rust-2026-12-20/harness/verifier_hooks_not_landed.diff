@@ -1,0 +1,51 @@
+diff --git a/cartalith-native/crates/cartalith-engine/src/lib.rs b/cartalith-native/crates/cartalith-engine/src/lib.rs
+index b1fe0671..2f006b9c 100644
+--- a/cartalith-native/crates/cartalith-engine/src/lib.rs
++++ b/cartalith-native/crates/cartalith-engine/src/lib.rs
+@@ -4580,7 +4580,11 @@ fn orogen_relief_stage(
+     );
+     orogen_dissect(field, &belt, inp.gw, inp.gh, inp.world, inp.sea, inp.peak_m, tune, cb8.map(|c| c.zone));
+     let mut cut_m = Vec::new();
+-    if let Some(c) = cb8 {
++    if let Ok(d) = std::env::var("VCB8_DUMP") {
++        let b: Vec<u8> = field.iter().flat_map(|x| x.to_le_bytes()).collect();
++        std::fs::write(format!("{d}/pre_{}x{}_{}.f32", inp.gw, inp.gh, inp.seed), b).unwrap();
++    }
++    if let Some(c) = cb8.filter(|_| std::env::var("VCB8_OFF").is_err()) {
+         let floor = inp.sea + cartalith_terrain::geology::m_to_norm(tune.floor_m, inp.sea, inp.peak_m);
+         let mpu = inp.peak_m / (1.0 - inp.sea).max(1e-6);
+         let rock = c.beds.filter(|_| cartalith_terrain::geology::beds::ROCK_C != 0.0).and_then(|b| b.erosion(c.zone, mpu));
+@@ -4603,6 +4607,12 @@ fn orogen_relief_stage(
+             cut_m = cut.iter().map(|&v| (f64::from(v) * mpu) as f32).collect();
+         }
+     }
++    if let Ok(d) = std::env::var("VCB8_DUMP") {
++        let b: Vec<u8> = field.iter().flat_map(|x| x.to_le_bytes()).collect();
++        std::fs::write(format!("{d}/post_{}x{}_{}.f32", inp.gw, inp.gh, inp.seed), b).unwrap();
++        std::fs::write(format!("{d}/sea_{}x{}_{}.txt", inp.gw, inp.gh, inp.seed), format!("{} {}", inp.sea, inp.peak_m)).unwrap();
++        if let Some(c) = cb8 { std::fs::write(format!("{d}/zone_{}x{}_{}.u8", inp.gw, inp.gh, inp.seed), c.zone).unwrap(); }
++    }
+     (belt, cut_m)
+ }
+ 
+diff --git a/cartalith-native/crates/cartalith-godot/tests/mrb_belts.rs b/cartalith-native/crates/cartalith-godot/tests/mrb_belts.rs
+index 3948ac4c..f081267f 100644
+--- a/cartalith-native/crates/cartalith-godot/tests/mrb_belts.rs
++++ b/cartalith-native/crates/cartalith-godot/tests/mrb_belts.rs
+@@ -136,6 +136,8 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
+             "nr" => p.tect.orogen_relief = false,
+             "ns" => p.stream.iters = 0,
+             "nh" => p.hypsometry_earth = false,
++            "nc" => p.carve_rivers = false,
++            "nl" => p.streak.skip_light_pass = true,
+             "nil" => p.hypsometry_il = false,
+             "ma" => map_anchor = true,
+             // CB-6 (study section 11.10): `tect.belt_folds` off. Under the causal switch that leaves CB-6's whalebacks out
+@@ -484,6 +486,7 @@ fn measure_multi_ridge_belts() {
+                     std::fs::write(dir.join(format!("{stem}.height.f32")), f32s(&ws.field)).expect("dump height");
+                     std::fs::write(dir.join(format!("{stem}.oro.f32")), f32s(&oro)).expect("dump oro");
+                     std::fs::write(dir.join(format!("{stem}.flow.f32")), f32s(&ws.flow_discharge)).expect("dump flow");
++                    std::fs::write(dir.join(format!("{stem}.rain.f32")), f32s(&ws.rainfall)).expect("dump rain");
+                     if let Some(m) = &ws.river_mask {
+                         std::fs::write(dir.join(format!("{stem}.river.u8")), m).expect("dump rivers");
+                     }

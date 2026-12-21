@@ -254,7 +254,8 @@ fn neighbours(i: usize, gw: usize, gh: usize, wrap: bool) -> impl Iterator<Item 
     })
 }
 
-/// D4's router over one grid, with its buffers kept between steps. `free` is the ground; every other cell is fixed.
+/// D4's router over one grid, with its buffers kept between steps. `free` is the ground and D13's inland hollows (routed,
+/// never stepped); every other cell is fixed.
 struct Router {
     gw: usize,
     gh: usize,
@@ -262,7 +263,7 @@ struct Router {
     free: Vec<bool>,
     /// The fixed cells that touch the ground, in index order: where every flood starts.
     seeds: Vec<u32>,
-    /// The ground's cells, in index order.
+    /// The free cells (the ground and the hollows), in index order.
     cells: Vec<u32>,
     /// The filled surface; a fixed cell's entry is its own height, set once.
     fill: Vec<f64>,
@@ -348,8 +349,8 @@ impl Router {
         }
     }
 
-    /// The drained area of each ground cell, km², `cell_km2` a cell, summed along `rec` upstream first; 0 off the
-    /// ground (a fixed cell drains nothing into the run).
+    /// The drained area of each free cell (a hollow's own area passes on through its spill), km², `cell_km2` a cell,
+    /// summed along `rec` upstream first; 0 on a fixed cell (it drains nothing into the run).
     fn area(&self, cell_km2: f64, a: &mut [f64]) {
         a.fill(0.0);
         for &i in &self.cells {
@@ -365,7 +366,7 @@ impl Router {
 }
 
 /// D7 and D8: the network grid. Blocks of `k` x `k` map cells from the map's cell 0, each free where more than half its
-/// `k²` cells are ground.
+/// `k²` cells are the router's free cells (the ground and D13's hollows).
 struct Net {
     k: usize,
     bw: usize,
@@ -694,8 +695,11 @@ fn erode(field: &mut [f32], inp: &DissectInputs, w: &[f64]) -> Vec<f32> {
             let r = r as usize;
             let base = if router.free[r] { h[r] } else { h[r].max(inp.sea) };
             let step = if i / gw == r / gw || i % gw == r % gw { c } else { c * DIAG };
-            // CB-7's factor beside D12's (G-R15); without the rock the product is CB-8's, by control flow.
-            let f = if inp.rock.is_some() { kdt * w[i] * rf[i] * am[i] / step } else { kdt * w[i] * am[i] / step };
+            // CB-7's factor beside D12's (G-R15); without the rock it is 1, and `x * 1.0` is exact, so the product is
+            // CB-8's bit for bit. One expression for both, so D12's share cannot drop out of the rock branch alone (what
+            // ships since CB-9): with two, `w[i]` deleted from the rock branch survived every test (verifier 2026-12-21).
+            let rk = if inp.rock.is_some() { rf[i] } else { 1.0 };
+            let f = kdt * w[i] * rk * am[i] / step;
             h[i] = (h[i] + f * base) / (1.0 + f);
         }
         // D9: creep, Jacobi: every cell reads the heights before the sub-step; `D` scaled by D12's fade as `K` is, in the

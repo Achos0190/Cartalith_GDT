@@ -2394,7 +2394,7 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
     (doctests 1 passed);
   - `cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot` finishes.
 
-  Opus check owed.
+  Opus check done 2026-12-21: verified (entry "CB-8 routes across the inland hollows", its verifier's note).
 - **Not in it:** the lake fix (the owner's); CB-T re-measured; column 4 with the sheets on.
 
 ### Mountain belts: CB-8 routes across the inland hollows and cuts only to the sea (Ruling LA (ae), (ag), 2026-12-20)
@@ -2432,7 +2432,8 @@ Owner Ruling KQ (d): *build 51203's lake fix now*. Evidence `cartalith-native/do
 - **Verified by:** four new tests (`a_cell_at_the_sea_level_is_ground`, `a_share_scales_k_and_the_ocean_stands_at_the_sea`,
   `an_inland_hollow_is_crossed_at_its_spill`, `the_ocean_is_the_water_bodies_ocean`); 16 named mutants each red alone
   (the verifier's V1 and `K x w²` among them); `par_test.py` on the tree rebased onto origin `2d40d7f6`: 7 569 passed,
-  0 failed, 232 ignored, 81 binaries (doctests 1 passed); the aarch64 build finishes. Opus check owed.
+  0 failed, 232 ignored, 81 binaries (doctests 1 passed); the aarch64 build finishes.
+- **Opus check (2026-12-21, on the CB-9 tree `4ec4cd04`; evidence README section 14): verified, landed with one fix.** The code does what Rulings LA (ac), (ae) and (ag) (1) say; CB-8 moves no cell 20 km or more from every zone (engine dumps, 800 km 71077345 and 3 200 km 12345, the shipping `c0+sh+rk` arm too); no seam at the 20 km line at 3 200 km (p99 2.27 m, max 30.5 m at one trunk); V1 tested; the 483920 dendritic lake is gone; the 13.9 against 11.6 % far-field remainder is the river carve answering the rain the lowered belt changes (0.0 % with `carve_rivers` off). **Fixed:** `K` unweighted by D12 in the rock branch (what CB-9 ships) survived every test; `erode` now forms `K` once for both branches (`rk` 1 without the rock), byte-identical on 800 km 71077345 `c0` and `c0+sh+rk`, its mutant red. Nine more verifier mutants and the three sheet guards red. Router docs, `mrb_belts`' `+ns` prose (the light pass keeps 4 iterations) corrected. `par_test.py`: 7 605 passed, 0 failed, 232 ignored, 81 binaries (doctests 1 passed). **Listed for the owner:** carving stops in an escarpment at the envelope's toe inside the drawn zones (the uncut cell a median 53-66 m over its cut neighbour in the finished world), and a region's edge rows and columns are never cut.
 
 ### Mountain belts: CB-7's rock types, in Rust (Ruling LA (r), (v), (w), (y), (z), (aa), (ab), (af), (ai), 2026-12-20)
 

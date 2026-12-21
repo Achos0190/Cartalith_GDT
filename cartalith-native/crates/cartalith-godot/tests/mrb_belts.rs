@@ -16,7 +16,8 @@
 //! - `c0`: `f1` with `tect.belt_causal` on (the causal belt pipeline as far as it is built, owner Rulings KK and KM:
 //!   CB-0's relief stage reading the belt zones; every other arm holds it off; `params::defaults` has had it on since CB-9, with the sheets and rock);
 //! - any arm may carry the mountain-belt study's ablation suffixes (`MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns
-//!   the orogen relief stage off, `+ns` runs no stream-power erosion, `+nh` no hypsometry remap (`b1+nr+ns`); and
+//!   the orogen relief stage off, `+ns` sets `stream.iters` 0 (the light pass still runs its floor of 4 iterations, `geo_clock::STREAM_POWER_FLOOR`,
+//!   and the river carve runs: not "no stream-power erosion"), `+nh` no hypsometry remap (`b1+nr+ns`); and
 //!   CB-3b's: `+nil` turns Ruling IL's keep share off, `+ma` keeps the map's own unit anchor under the causal switch
 //!   (`c0+ma+nil`; `causal-belts-cb3b-2026-12-15/README.md` section 2); CB-6's `+nf` turns `tect.belt_folds` off; and
 //!   `+sh` turns the thrust sheets on wide bare flanks on (`tect.belt_sheets`, step 5b; read only under `c0` with the
@@ -104,7 +105,7 @@ fn world_params(seed: i32, km: f64, gw: usize, gh: usize, wrap: bool, arm: &str)
     cartalith_engine::apply_world_structure_derivation(&mut p);
     // An arm is `base` or `b1`, optionally followed by ablation suffixes (the mountain-belt study,
     // `MOUNTAIN_BELT_REALISM_STUDY.md`): `+nr` turns the orogen relief stage off (`tect.orogen_relief`, Ruling CU:
-    // the gully lattice and the dissection), `+ns` runs no stream-power erosion (`stream.iters` 0), `+nh` no hypsometry remap (`hypsometry_earth`, Ruling IH;
+    // the gully lattice and the dissection), `+ns` sets `stream.iters` 0 (the light pass keeps `STREAM_POWER_FLOOR`'s 4 iterations), `+nh` no hypsometry remap (`hypsometry_earth`, Ruling IH;
     // BR-2's diagnosis of where a belt's measured slope comes from).
     let mut parts = arm.split('+');
     match parts.next().unwrap_or("") {
