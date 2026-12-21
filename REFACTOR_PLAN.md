@@ -338,6 +338,10 @@ Every block-D step rolls back by revert, except where noted.
 | C-7 | Young volcanoes after the ice (CO-2) behind `volc.young_after_ice`, **only if OG-2 approved**, last and alone | stage 6 split | **Opus xhigh** / Opus high | I-6; §3.3's five duties (`CAUSAL_ORDER_DESIGN.md`) | every app world with young volcanoes |
 | C-8 | RX-04: civilisation reads the rock column (`geology`) instead of `build_lithology`; a stored civilisation is kept, only re-populate changes (Q-3) | `compute_civilisation`, `cartalith_civ::build_lithology` | **Opus xhigh** read, then Opus high / Opus high | GT-bench civ; settlement and resource maps before and after; old-save open shows the stored civ | `civ=` on every app world |
 | RX-06 | `sea0` / `sea_for_scale` estimates measured on World-Structure worlds only (at defaults `world_structure.enabled` is false; the difference is zero, review c1, c2) | measure only | Sonnet high / Sonnet high | numbers to the owner (OG-8) | nothing |
+| OG-11a | L-05, L-06, L-07: forced lakes and restored maar lakes reach the atlas, the paint mask and the water-edge band; H-02: finite-height precondition at the lake flood's entry | `AtlasFields::build`, `loaded_water_mask`, `grid_biome_boundary_dist`, `build_water_bodies` (`FABLE_REVIEW.md`) | Opus high / Opus high | required set; one test and mutant per item; OG-10 | atlas images, paint and the biome edge on worlds with such lakes |
+| OG-11b | F-04 and F-14: flank pits wrap; dry craters read the classifier's ocean | `fill_edifice_flank_pits`, `dry_active_craters` | Opus high / Opus high | seam test; count of changed cells; OG-10 | wrapped worlds; worlds whose ocean misses the edge rows |
+| OG-11c | F-05 / O-09, **after C-2**: the belt breach wraps, one ocean rule (connected to a pole row, or in the largest sea). Lake loss itself stays parked | `breach_belt_pits` and the open-sea flood | Opus high / Opus high | count of changed cells; lake counts before and after; OG-10 | wrapped belt worlds |
+| OG-11d | L-13, last: one name for a lake across the seam, a label on each visible half. First read how a user's rename of a generated label is keyed | the lake label floods | Opus high / Opus high | renames survive on an old project; OG-10 | lake names on wrapped worlds |
 
 Block-D rollback notes:
 - **C-2, C-4, C-5, C-6b, C-7:** revert the switch-on commit.
@@ -948,3 +952,5 @@ Every step also follows Ruling BK annotation for new and changed code, and runs 
 - `CAUSAL_ORDER_DESIGN.md` §4.2 moves the flood-basalt row to stage 26.
 - Invariant I-8 requires the volcano table's row order to be equal with every switch on and off.
 - C-2 checks this. If the row order changes, the row keeps its index.
+
+**Added 2026-12-21 (Ruling LC item 18).** Block D gains OG-11a to OG-11d, so R1.5 has 46 rows, of which FX-05 is withdrawn. S-04, S-03 and S-05 join block C, S-02 is part of FX-13, X-08 of FU-01 (terrain form, before X1), L-08 of RR. `FABLE_REVIEW.md`'s five flags on TRUE verdicts bind H1, X1 and M1.

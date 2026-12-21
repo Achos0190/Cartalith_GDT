@@ -3308,3 +3308,15 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **g1, status bar:** a fixed height, so the "stale" slot no longer grows it by 1 px.
     Each is an FX-12p row in block C. Every other red was a probe, fixture or timing fault: fixed in the probes, never in
     the product.
+18. **OG-11, the near-duplicates** (owner, 2026-12-21, on Fable's review,
+    `cartalith-native/docs/evidence/refactor-dup-audit-2026-12-21/FABLE_REVIEW.md`; built as it recommends):
+    - **Fixed, lakes:** L-05 (atlas export passes the forced-lake mask), L-06 (no paint on forced lakes in a project
+      opened without a civilisation layer), L-07 (restored maar lakes get the water-edge band).
+    - **Fixed, world seam and craters:** L-13 (a lake across the seam has one name, a label on each visible half; first
+      read how a user's rename of a generated label is keyed), F-04 (flank pits wrap on world maps), F-14 (dry crater
+      floors read the classifier's ocean).
+    - **F-05 / O-09 is fixed in R1.5, after C-2** (the belt breach wraps, with one ocean rule). Only this part of
+      `breach_belt_pits` leaves the parked row: lake loss itself stays parked (`POST_REFACTOR_DECISIONS.md` item 1).
+    - **Approved as a set:** fix S-04, H-02 and L-08 (gate only); merge S-02 (inside FX-13), S-03, S-05 and X-08 (inside
+      FU-01, in the terrain form); keep every other NEAR row, with a comment saying why.
+    - Every item that moves a world or a frame still goes to the owner first (OG-10).
