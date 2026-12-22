@@ -232,16 +232,6 @@ func _run() -> void:
 	await get_tree().create_timer(1.0).timeout
 	await _clear_ui()
 
-	# -- what is drawn --------------------------------------------------------
-	var rect: Rect2 = ov._displayed_rect()
-	var plan: Dictionary = ov._settlement_plan_begin(rect, [])
-	for step in ov.SETTLE_PLAN_CHUNKS:
-		ov._settlement_plan_step(plan, rect, ov._interior_rect(rect), step, ov.SETTLE_PLAN_CHUNKS)
-	var drawn_gone := 0
-	for e: Dictionary in plan["entries"]:
-		drawn_gone += int(gone.has(int(ov._settlements[int(e["i"])]["tid"])))
-	_ok("the filter hides every place the year lost", not plan["entries"].is_empty() and drawn_gone == 0,
-		"%d pins drawn, %d of them gone" % [plan["entries"].size(), drawn_gone])
 	if _shots != "":
 		DirAccess.make_dir_recursive_absolute(_shots)
 		await RenderingServer.frame_post_draw
@@ -250,6 +240,15 @@ func _run() -> void:
 	# -- the hover card's row and the press's selection, pin by pin -----------
 	var pins: Array = await _pins(PINS)
 	_ok("there are pins to press", pins.size() >= 8, str(pins.size()))
+
+	## Drawn at the presses' zoom, where a hamlet is a full pin. The control is the same count with the filter off: this
+	## world's lost places are hamlets, so at the fit view neither count would hold one.
+	var drawn := _drawn(gone)
+	ws.tl_set_filter("exist", false)
+	var unfiltered := _drawn(gone)
+	ws.tl_set_filter("exist", true)
+	_ok("the filter hides every place the year lost", unfiltered[1] > 0 and drawn[0] > 0 and drawn[1] == 0,
+		"%d pins drawn, %d of them lost; with the filter off %d are" % [drawn[0], drawn[1], unfiltered[1]])
 	var heard: Array = []
 	app.viewport.settlement_hovered.connect(func(d, i): heard.append([d, i]))
 	var wrong_sel := 0
@@ -384,6 +383,18 @@ func _run() -> void:
 	for s in ov._settlements:
 		hid += int(ov._tl_absent(s)) if ov.has_method("_tl_absent") else 0
 	_ok("with the filter off no place is left out", hid == 0 and ov._settlements.size() == bridge.settlements().size(), str(hid))
+
+
+## `[pins the settlement layer's own plan draws at this view, how many of them are towns in `gone`]`.
+func _drawn(gone: Array) -> Array:
+	var rect: Rect2 = ov._displayed_rect()
+	var plan: Dictionary = ov._settlement_plan_begin(rect, [])
+	for step in ov.SETTLE_PLAN_CHUNKS:
+		ov._settlement_plan_step(plan, rect, ov._interior_rect(rect), step, ov.SETTLE_PLAN_CHUNKS)
+	var lost := 0
+	for e: Dictionary in plan["entries"]:
+		lost += int(gone.has(int(ov._settlements[int(e["i"])]["tid"])))
+	return [plan["entries"].size(), lost]
 
 
 ## Every label's text under `n`, the phone's dialog body included.

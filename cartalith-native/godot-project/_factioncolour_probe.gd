@@ -169,10 +169,14 @@ func _ink(c: Color, save := "") -> int:
 	return n
 
 
+## The hub's button that reads `text`, whatever its case (the phone draws them in capitals), or null with a line saying
+## what is there instead.
 func _hub_button(text: String) -> Button:
 	for b in hub.find_children("*", "Button", true, false):
-		if (b as Button).text.strip_edges() == text and (b as Button).is_visible_in_tree():
+		if (b as Button).text.strip_edges().to_lower() == text.to_lower() and (b as Button).is_visible_in_tree():
 			return b
+	print("FCO info no button '%s' on screen; the hub is %s and draws %s" % [text, "open" if hub.visible else "closed",
+		str(hub.find_children("*", "Button", true, false).filter(func(b): return b.is_visible_in_tree()).map(func(b): return b.text))])
 	return null
 
 
@@ -190,7 +194,7 @@ func _open_hub(fid: int) -> void:
 
 func _popup_button(pick: ColorPickerButton, text: String) -> Button:
 	for b in pick.get_popup().find_children("*", "Button", true, false):
-		if (b as Button).text.strip_edges() == text:
+		if (b as Button).text.strip_edges().to_lower() == text.to_lower():
 			return b
 	return null
 
