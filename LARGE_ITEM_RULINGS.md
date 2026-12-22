@@ -3363,3 +3363,16 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
       memory. The proof gates are unchanged.
     - The owner's two guard changes are committed; the two skill files' text on panics is corrected; old folders in
       `C:/cw` are deleted, with `keep/br4-water-gaps`, `keep/b43-comments` and `keep/cb9-probes` kept as local branches.
+22. **Morning answers** (owner, 2026-12-22):
+    - **OG-4, Fable review 1 (`FR1.md`): go ahead** with the re-order's preparation and C-2 once the T8 check confirms that
+      nothing moved. The dynamic-lithology fix goes inside C-2. C-2 stays off until its frames are seen (OG-10).
+    - **The climate step before the ice runs on every world,** also with ice off (one more weather run there; amends CO-8's
+      "no added weather run"), on the owner's condition: *"As long as the glaciers and ice erosion are on the places the
+      climate would cause this"*. That is a bar for C-2: glaciers, ice erosion and the drawn ice lie where the climate that
+      feeds them puts them, measured and shown.
+    - **Ice opening a fjord** through the coast hold: its own row after the refactor, with frames.
+    - **NQ-5 widened:** damaged temperature and rainfall cells are repaired like heights, with the count in the message.
+    - **Same-seed regenerate (FX-08):** an edited town that is no longer generated waits in a visible list with a "put it on
+      the map" button; erosion, fjords, painted rock and assistant ground edits are not repeated and the user is warned
+      before the run, while Center landmasses is applied again; a journey over changed ground is laid again (as built); a
+      world whose towns were cleared on purpose stays empty.

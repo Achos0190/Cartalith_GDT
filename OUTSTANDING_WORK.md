@@ -167,6 +167,7 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 - 16k/32k on the PC (`PERFORMANCE_BENCHMARKS.md` §13): 32k not completed (stopped by the commit limit; `WORLD_SCALE_TERRAIN_PLAN.md` §11 and its "What the PC runs of 2026-11-16 mean" say every stage needs tiling or a smaller footprint), the unbroken-out 150 s of Tectonics, GPU at 32k (2 GiB limit). The page-file half is under Blocked.
 
 ### Generation, fills and GPU
+- **Ice opening a fjord, after the refactor (Ruling LC item 22):** the coast hold (Ruling IH, stage S24) lifts back land that the ice cut below the sea, so ice cannot open a fjord. Own row, with frames.
 - Serial generation floor (priority floods, in-place jump floods, D8): goes into the refactor (Ruling FL item 3); each needs a ruling and re-baseline. `PERFORMANCE_BENCHMARKS.md` §12.6.
 - Ruling EV: basin capture affects 0.05-0.09 % of land (two candidate designs, `DELTA_GEOMETRY_RESEARCH.md` §14.8); small knots where rivers meet. **Opus xhigh, or an Ultracode workflow where needed (owner 2026-12-06: Fable is for the refactor and world-scale terrain only).**
 - richdem-rs as an out-of-process oracle for the fill (S; `RUSTGIS_STUDY.md`, GPL-3.0-only so an oracle only, never linked or copied): diff `FillTilt::Breadth` against its `priority_flood_epsilon` on 3 worlds as `TERRAIN_COMPUTE_METHODS_RESEARCH.md` already requires. It adds no parallel flood (its priority-queue passes are sequential).
