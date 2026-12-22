@@ -1,0 +1,141 @@
+FX12P form tablet=true phone=false touchscreen=true canvas=(1280.0, 800.0)
+FX12P -- e1 at text size 1.00
+FX12P ok    e1 the tester fills its window (it draws, and hears a stroke anywhere)  -- (560.0, 600.0) in (560.0, 600.0)
+FX12P ok    e1 the window keeps its size  -- (560, 600)
+FX12P ok    e1 control: Reset is in the window at the default text size, below its edge at 150 %  -- [P: (16.0, 519.0), S: (480.0, 29.0)]
+FX12P ok    e1 wheel: every readout was fully in the window  -- 21 of 21
+FX12P ok    e1 wheel: Reset is in the window  -- [P: (16.0, 519.0), S: (480.0, 29.0)]
+FX12P ok    e1 wheel up returns to the top  -- bottom was 0
+FX12P ok    e1 pen over the rows: first and last samples both read  -- 0.2000 .. 0.8000
+FX12P ok    e1 pen over the rows: read as a pen, tilt 30 degrees
+FX12P ok    e1 pen over the rows: the release is read
+FX12P ok    e1 pen over the rows: the list did not move  -- 0
+FX12P ok    e1 pen over the canvas: first and last samples both read  -- 0.2000 .. 0.8000
+FX12P ok    e1 pen over the canvas: read as a pen, tilt 30 degrees
+FX12P ok    e1 pen over the canvas: the release is read
+FX12P ok    e1 pen over the canvas: the list did not move  -- 0
+FX12P ok    e1 finger drag scrolls to Reset  -- scroll 0
+FX12P ok    e1 finger drag is still read as a finger  -- ScreenDrag#0 | mouse-like (a flat 1.0 held, no tilt) -- or a pen pressed to exactly 1.0 with no tilt
+FX12P ok    e1 finger drag back to the top  -- 0
+FX12P ok    e1 one pan gesture counts once  -- pan 1, magnify 0
+FX12P ok    e1 Page Down reaches the end  -- [P: (16.0, 519.0), S: (480.0, 29.0)]
+FX12P ok    e1 the key is still reported  -- keycode 4194324, physical 4194324
+FX12P ok    e1 Page Up returns  -- 0
+FX12P ok    e1 Tab focuses Reset and brings it into view  -- focus true rect [P: (16.0, 519.0), S: (480.0, 29.0)]
+FX12P ok    e1 Shift+Tab gives the tester its focus back and Home goes to the top  -- 0
+FX12P ok    e1 control: a span to clear
+FX12P ok    e1 a click on Reset's corner clears the span  -- —
+FX12P -- e2 at text size 1.00
+FX12P ok    e2 the window keeps its size  -- (980, 660)
+FX12P ok    e2 as opened: the footer is inside the window  -- [P: (12.0, 591.0), S: (968.0, 12.0)] in (980, 660), column (980.0, 606.0) min (787.0, 163.0)
+FX12P ok    e2 as opened: the panes end above the footer
+FX12P info e2 as opened: column needs 787 wide of 980
+FX12P ok    e2 as opened: the wheel reaches the left pane's last line  -- [P: (28.0, 448.0), S: (264.0, 123.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 as opened: and its first  -- [P: (14.0, 155.0), S: (132.0, 18.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 as opened: a finger reaches the left pane's last line  -- [P: (28.0, 448.0), S: (264.0, 123.0)]
+FX12P ok    e2 as opened: the wheel reaches the right pane's last line  -- [P: (349.0, 511.0), S: (408.0, 60.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 as opened: and its first  -- [P: (349.0, 148.0), S: (46.0, 14.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 as opened: a finger reaches the right pane's last line  -- [P: (349.0, 511.0), S: (408.0, 60.0)]
+FX12P ok    e2 at its minimum size: the footer is inside the window  -- [P: (12.0, 451.0), S: (775.0, 12.0)] in (760, 520), column (787.0, 466.0) min (787.0, 163.0)
+FX12P ok    e2 at its minimum size: the panes end above the footer
+FX12P info e2 at its minimum size: column needs 787 wide of 760
+FX12P ok    e2 at its minimum size: the wheel reaches the left pane's last line  -- [P: (28.0, 308.0), S: (264.0, 123.0)] in [P: (-4000.0, 132.0), S: (8000.0, 315.0)]
+FX12P ok    e2 at its minimum size: and its first  -- [P: (14.0, 155.0), S: (132.0, 18.0)] in [P: (-4000.0, 132.0), S: (8000.0, 315.0)]
+FX12P ok    e2 at its minimum size: a finger reaches the left pane's last line  -- [P: (28.0, 308.0), S: (264.0, 123.0)]
+FX12P ok    e2 at its minimum size: the wheel reaches the right pane's last line  -- [P: (349.0, 371.0), S: (408.0, 60.0)] in [P: (-4000.0, 132.0), S: (8000.0, 315.0)]
+FX12P ok    e2 at its minimum size: and its first  -- [P: (349.0, 148.0), S: (46.0, 14.0)] in [P: (-4000.0, 132.0), S: (8000.0, 315.0)]
+FX12P ok    e2 at its minimum size: a finger reaches the right pane's last line  -- [P: (349.0, 371.0), S: (408.0, 60.0)]
+FX12P ok    e2 grown back: the footer is inside the window  -- [P: (12.0, 591.0), S: (968.0, 12.0)] in (980, 660), column (980.0, 606.0) min (787.0, 163.0)
+FX12P ok    e2 grown back: the panes end above the footer
+FX12P info e2 grown back: column needs 787 wide of 980
+FX12P ok    e2 grown back: the wheel reaches the left pane's last line  -- [P: (28.0, 448.0), S: (264.0, 123.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 grown back: and its first  -- [P: (14.0, 155.0), S: (132.0, 18.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 grown back: a finger reaches the left pane's last line  -- [P: (28.0, 448.0), S: (264.0, 123.0)]
+FX12P ok    e2 grown back: the wheel reaches the right pane's last line  -- [P: (349.0, 511.0), S: (408.0, 60.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 grown back: and its first  -- [P: (349.0, 148.0), S: (46.0, 14.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 grown back: a finger reaches the right pane's last line  -- [P: (349.0, 511.0), S: (408.0, 60.0)]
+FX12P ok    e2 opened again: the footer is inside the window  -- [P: (12.0, 591.0), S: (968.0, 12.0)] in (980, 660), column (980.0, 606.0) min (787.0, 163.0)
+FX12P ok    e2 opened again: the panes end above the footer
+FX12P info e2 opened again: column needs 787 wide of 980
+FX12P ok    e2 opened again: the wheel reaches the left pane's last line  -- [P: (28.0, 448.0), S: (264.0, 123.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 opened again: and its first  -- [P: (14.0, 155.0), S: (132.0, 18.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 opened again: a finger reaches the left pane's last line  -- [P: (28.0, 448.0), S: (264.0, 123.0)]
+FX12P ok    e2 opened again: the wheel reaches the right pane's last line  -- [P: (349.0, 511.0), S: (408.0, 60.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 opened again: and its first  -- [P: (349.0, 148.0), S: (46.0, 14.0)] in [P: (-4000.0, 132.0), S: (8000.0, 455.0)]
+FX12P ok    e2 opened again: a finger reaches the right pane's last line  -- [P: (349.0, 511.0), S: (408.0, 60.0)]
+FX12P -- e1 at text size 1.50
+FX12P ok    e1 the tester fills its window (it draws, and hears a stroke anywhere)  -- (560.0, 600.0) in (560.0, 600.0)
+FX12P ok    e1 the window keeps its size  -- (560, 600)
+FX12P ok    e1 control: Reset is in the window at the default text size, below its edge at 150 %  -- [P: (16.0, 795.0), S: (472.0, 37.0)]
+FX12P ok    e1 wheel: every readout was fully in the window  -- 21 of 21
+FX12P ok    e1 wheel: Reset is in the window  -- [P: (16.0, 547.0), S: (472.0, 37.0)]
+FX12P ok    e1 wheel up returns to the top  -- bottom was 276
+FX12P ok    e1 pen over the rows: first and last samples both read  -- 0.2000 .. 0.8000
+FX12P ok    e1 pen over the rows: read as a pen, tilt 30 degrees
+FX12P ok    e1 pen over the rows: the release is read
+FX12P ok    e1 pen over the rows: the list did not move  -- 0
+FX12P ok    e1 pen over the canvas: first and last samples both read  -- 0.2000 .. 0.8000
+FX12P ok    e1 pen over the canvas: read as a pen, tilt 30 degrees
+FX12P ok    e1 pen over the canvas: the release is read
+FX12P ok    e1 pen over the canvas: the list did not move  -- 0
+FX12P ok    e1 finger drag scrolls to Reset  -- scroll 276
+FX12P ok    e1 finger drag is still read as a finger  -- ScreenDrag#0 | mouse-like (a flat 1.0 held, no tilt) -- or a pen pressed to exactly 1.0 with no tilt
+FX12P ok    e1 finger drag back to the top  -- 0
+FX12P ok    e1 one pan gesture counts once  -- pan 1, magnify 0
+FX12P ok    e1 Page Down reaches the end  -- [P: (16.0, 547.0), S: (472.0, 37.0)]
+FX12P ok    e1 the key is still reported  -- keycode 4194324, physical 4194324
+FX12P ok    e1 Page Up returns  -- 0
+FX12P ok    e1 Tab focuses Reset and brings it into view  -- focus true rect [P: (16.0, 563.0), S: (472.0, 37.0)]
+FX12P ok    e1 Shift+Tab gives the tester its focus back and Home goes to the top  -- 0
+FX12P ok    e1 control: a span to clear
+FX12P ok    e1 a click on Reset's corner clears the span  -- —
+FX12P -- e2 at text size 1.50
+FX12P ok    e2 the window keeps its size  -- (980, 648)
+FX12P ok    e2 as opened: the footer is inside the window  -- [P: (12.0, 573.0), S: (1035.0, 18.0)] in (980, 648), column (1047.0, 594.0) min (1047.0, 238.0)
+FX12P ok    e2 as opened: the panes end above the footer
+FX12P info e2 as opened: column needs 1047 wide of 980
+FX12P ok    e2 as opened: the wheel reaches the left pane's last line  -- [P: (28.0, 353.0), S: (334.0, 200.0)] in [P: (-4000.0, 201.0), S: (8000.0, 368.0)]
+FX12P ok    e2 as opened: and its first  -- [P: (14.0, 220.0), S: (198.0, 26.0)] in [P: (-4000.0, 201.0), S: (8000.0, 368.0)]
+FX12P ok    e2 as opened: a finger reaches the left pane's last line  -- [P: (28.0, 353.0), S: (334.0, 200.0)]
+FX12P ok    e2 as opened: the wheel reaches the right pane's last line  -- [P: (419.0, 469.0), S: (579.0, 84.0)] in [P: (-4000.0, 201.0), S: (8000.0, 368.0)]
+FX12P ok    e2 as opened: and its first  -- [P: (419.0, 217.0), S: (64.0, 21.0)] in [P: (-4000.0, 201.0), S: (8000.0, 368.0)]
+FX12P ok    e2 as opened: a finger reaches the right pane's last line  -- [P: (419.0, 469.0), S: (579.0, 84.0)]
+FX12P ok    e2 at its minimum size: the footer is inside the window  -- [P: (12.0, 445.0), S: (1035.0, 18.0)] in (760, 520), column (1047.0, 466.0) min (1047.0, 238.0)
+FX12P ok    e2 at its minimum size: the panes end above the footer
+FX12P info e2 at its minimum size: column needs 1047 wide of 760
+FX12P ok    e2 at its minimum size: the wheel reaches the left pane's last line  -- [P: (28.0, 225.0), S: (334.0, 200.0)] in [P: (-4000.0, 201.0), S: (8000.0, 240.0)]
+FX12P ok    e2 at its minimum size: and its first  -- [P: (14.0, 220.0), S: (198.0, 26.0)] in [P: (-4000.0, 201.0), S: (8000.0, 240.0)]
+FX12P ok    e2 at its minimum size: a finger reaches the left pane's last line  -- [P: (28.0, 225.0), S: (334.0, 200.0)]
+FX12P ok    e2 at its minimum size: the wheel reaches the right pane's last line  -- [P: (419.0, 341.0), S: (579.0, 84.0)] in [P: (-4000.0, 201.0), S: (8000.0, 240.0)]
+FX12P ok    e2 at its minimum size: and its first  -- [P: (419.0, 217.0), S: (64.0, 21.0)] in [P: (-4000.0, 201.0), S: (8000.0, 240.0)]
+FX12P ok    e2 at its minimum size: a finger reaches the right pane's last line  -- [P: (419.0, 341.0), S: (579.0, 84.0)]
+FX12P ok    e2 grown back: the footer is inside the window  -- [P: (12.0, 585.0), S: (1035.0, 18.0)] in (980, 660), column (1047.0, 606.0) min (1047.0, 238.0)
+FX12P ok    e2 grown back: the panes end above the footer
+FX12P info e2 grown back: column needs 1047 wide of 980
+FX12P ok    e2 grown back: the wheel reaches the left pane's last line  -- [P: (28.0, 365.0), S: (334.0, 200.0)] in [P: (-4000.0, 201.0), S: (8000.0, 380.0)]
+FX12P ok    e2 grown back: and its first  -- [P: (14.0, 220.0), S: (198.0, 26.0)] in [P: (-4000.0, 201.0), S: (8000.0, 380.0)]
+FX12P ok    e2 grown back: a finger reaches the left pane's last line  -- [P: (28.0, 365.0), S: (334.0, 200.0)]
+FX12P ok    e2 grown back: the wheel reaches the right pane's last line  -- [P: (419.0, 481.0), S: (579.0, 84.0)] in [P: (-4000.0, 201.0), S: (8000.0, 380.0)]
+FX12P ok    e2 grown back: and its first  -- [P: (419.0, 217.0), S: (64.0, 21.0)] in [P: (-4000.0, 201.0), S: (8000.0, 380.0)]
+FX12P ok    e2 grown back: a finger reaches the right pane's last line  -- [P: (419.0, 481.0), S: (579.0, 84.0)]
+FX12P ok    e2 opened again: the footer is inside the window  -- [P: (12.0, 585.0), S: (1035.0, 18.0)] in (980, 660), column (1047.0, 606.0) min (1047.0, 238.0)
+FX12P ok    e2 opened again: the panes end above the footer
+FX12P info e2 opened again: column needs 1047 wide of 980
+FX12P ok    e2 opened again: the wheel reaches the left pane's last line  -- [P: (28.0, 365.0), S: (334.0, 200.0)] in [P: (-4000.0, 201.0), S: (8000.0, 380.0)]
+FX12P ok    e2 opened again: and its first  -- [P: (14.0, 220.0), S: (198.0, 26.0)] in [P: (-4000.0, 201.0), S: (8000.0, 380.0)]
+FX12P ok    e2 opened again: a finger reaches the left pane's last line  -- [P: (28.0, 365.0), S: (334.0, 200.0)]
+FX12P ok    e2 opened again: the wheel reaches the right pane's last line  -- [P: (419.0, 481.0), S: (579.0, 84.0)] in [P: (-4000.0, 201.0), S: (8000.0, 380.0)]
+FX12P ok    e2 opened again: and its first  -- [P: (419.0, 217.0), S: (64.0, 21.0)] in [P: (-4000.0, 201.0), S: (8000.0, 380.0)]
+FX12P ok    e2 opened again: a finger reaches the right pane's last line  -- [P: (419.0, 481.0), S: (579.0, 84.0)]
+FX12P ok    g1 control: a fresh world has no stale slot
+FX12P ok    g1 fixture: the settlement edit was accepted
+FX12P ok    g1 control: the poll shows the stale slot and its button
+FX12P ok    g1 the bar does not move when the stale slot appears  -- clean [P: (0.0, 755.0), S: (1280.0, 45.0)] stale [P: (0.0, 755.0), S: (1280.0, 45.0)] button (115.0, 44.0)
+FX12P ok    g1 the button is inside the bar  -- [P: (356.0, 756.0), S: (115.0, 44.0)] in [P: (0.0, 755.0), S: (1280.0, 45.0)]
+FX12P ok    g1 the bar is no taller than its tallest content and border  -- 45.0
+FX12P ok    g1 text size 0.90: same bar with and without the slot  -- shown [P: (0.0, 755.0), S: (1280.0, 45.0)] hidden [P: (0.0, 755.0), S: (1280.0, 45.0)]
+FX12P ok    g1 text size 1.15: same bar with and without the slot  -- shown [P: (0.0, 755.0), S: (1280.0, 45.0)] hidden [P: (0.0, 755.0), S: (1280.0, 45.0)]
+FX12P ok    g1 text size 1.30: same bar with and without the slot  -- shown [P: (0.0, 755.0), S: (1280.0, 45.0)] hidden [P: (0.0, 755.0), S: (1280.0, 45.0)]
+FX12P ok    g1 text size 1.50: same bar with and without the slot  -- shown [P: (0.0, 753.0), S: (1280.0, 47.0)] hidden [P: (0.0, 753.0), S: (1280.0, 47.0)]
+FX12P ok    g1 text size 1.00: same bar with and without the slot  -- shown [P: (0.0, 755.0), S: (1280.0, 45.0)] hidden [P: (0.0, 755.0), S: (1280.0, 45.0)]
+FX12P RESULT PASS checks=127 fails=0

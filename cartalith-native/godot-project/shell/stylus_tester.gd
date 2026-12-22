@@ -25,6 +25,13 @@ const FIELDS := ["event", "source", "device", "pressure", "pressure span", "tilt
 ## 6T's 569 x 341 dp landscape is 1.67 and its portrait 0.46, so anything between would do; a near-square window stays one column.
 const LANDSCAPE_RATIO := 1.3
 
+## Clear space around the readout column, in units. The figure the column has stood at since the tester was written.
+const PAD := 16
+
+## The strip at the right the text column keeps clear on desktop and tablet: `_draw`'s pressure bar starts 56 units from the
+## edge, plus 8 of air (a judgement). The tilt dial is wider and sits behind the lower rows, as on the phone.
+const BAR_STRIP := 64
+
 var _rows: Dictionary = {}
 var _values: Dictionary = {}          ## field -> its current text; what `snapshot()` returns
 var _event_times: Array[int] = []     ## ms timestamps within the last second: the rate is the count
@@ -46,13 +53,17 @@ var _ink := Color.WHITE
 var _dim := Color.GRAY
 var _accent := Color.ORANGE
 var _panel := Color.BLACK
+## The scroller around the readout column on desktop and tablet; null on the phone, whose column fits its screen.
+var _scroll: ScrollContainer = null
 
 ## Names the tester, makes it full-rect and focusable, reads its colours from the theme tokens and builds its UI.
 func _ready() -> void:
 	name = "StylusTester"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_ALL
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	## Anchors AND offsets: the anchors alone keep the 0 x 0 rect a new control has, whatever the window's size. The tester was
+	## 0 x 0 on desktop and tablet until 2026-12-22, so only input over the text column reached it and nothing was drawn.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_ink = DccTheme.c("text")
 	_dim = DccTheme.c("text_secondary")
 	_accent = DccTheme.c("accent")
@@ -63,9 +74,12 @@ func _ready() -> void:
 ## so the tester has no dependency on any panel.
 func _build_ui() -> void:
 	var root := VBoxContainer.new()
-	root.position = Vector2(16, 16)
 	root.add_theme_constant_override("separation", 4)
-	add_child(root)
+	if DccTheme.is_phone():
+		root.position = Vector2(PAD, PAD)
+		add_child(root)
+	else:
+		_build_scroll().add_child(root)
 	var title := Label.new()
 	title.text = "STYLUS TESTER"
 	title.add_theme_color_override("font_color", _accent)
@@ -83,7 +97,7 @@ func _build_ui() -> void:
 	if DccTheme.is_phone():
 		## The phone's window is the screen (384-412 units wide), narrower than the 420 below plus the 16 margin, so the
 		## column fills the window instead and the hint wraps to it (measured 2026-11-30: Reset ran 1 101 px wide on a
-		## 1080 px handset). Desktop and tablet keep the fixed column.
+		## 1080 px handset). Desktop and tablet take the scroller's width.
 		root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
 	else:
 		hint.custom_minimum_size = Vector2(420, 0)
@@ -91,7 +105,7 @@ func _build_ui() -> void:
 	## The phone's readout rows go in a grid: one column in portrait, TWO in landscape (569 x 341 dp, where the 21 single-column
 	## rows ran 130 px past the bottom edge, measured 2026-12-01 by `tools/stylus_landscape_drive.gd`). The grid follows the
 	## window's shape live (`resized`), so a rotation re-flows it. Long values (a pen link's reason) wrap inside their column
-	## rather than widening it past the window. Desktop and tablet keep their single column in the 560 x 600 window.
+	## rather than widening it past the window. Desktop and tablet keep their single column, which scrolls in the 560 x 600 window (`_build_scroll`).
 	var rows_parent: Container = root
 	if DccTheme.is_phone():
 		var grid := GridContainer.new()
@@ -105,9 +119,10 @@ func _build_ui() -> void:
 	for f in FIELDS:
 		var line := Label.new()
 		line.add_theme_color_override("font_color", _ink)
-		if DccTheme.is_phone():
-			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		## A long value wraps inside the column on every form. On desktop and tablet it used to run past the window's right
+		## edge, and in a scroller with no sideways axis it would push the scrollbar out there with it.
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_rows[f] = line
 		rows_parent.add_child(line)
 		_put(f, "—")
@@ -125,6 +140,47 @@ func _build_ui() -> void:
 		close.text = "Close"
 		close.pressed.connect(func(): get_window().close_requested.emit())
 		buttons.add_child(close)
+
+## Desktop and tablet: the scroller that keeps every readout and Reset reachable in the fixed 560 x 600 window (Ruling LC
+## item 17: the window keeps its size, its content scrolls). Fills the tester, and returns the padded box the column goes in.
+## The column used to sit in the bare `Control`, which neither grows a window nor scrolls, so with the
+## rows added on 2026-11-09 a larger text size put the last ones and Reset past the bottom edge (Reset ends at y 748 at 150 %). `follow_focus` brings Reset into view when Tab reaches it. Every pointer event still bubbles
+## from here to the tester's own `_gui_input` (a container's mouse filter is PASS). A finger drag scrolls and is still read; a
+## pen or mouse stroke only reads, because Godot 4.8's `ScrollContainer` drags its content for touch events alone
+## (`_fx12p_probe.gd` holds both, so an engine change that lets a pen drag the rows turns it red).
+func _build_scroll() -> MarginContainer:
+	_scroll = ScrollContainer.new()
+	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())   ## the theme's 10 x 6 inset would shift the column off PAD
+	_scroll.follow_focus = true
+	_scroll.gui_input.connect(_keep_pan)
+	add_child(_scroll)
+	var pad := MarginContainer.new()
+	pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "top", "right", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, BAR_STRIP if side == "right" else PAD)
+	_scroll.add_child(pad)
+	return pad
+
+## Counts a pan gesture and stops it before the scroller handles it (`gui_input` is emitted first): a scroller that moves on
+## one accepts it, and the "gestures" row this window exists to show would miss it. Must leave every other event alone.
+func _keep_pan(event: InputEvent) -> void:
+	if event is InputEventPanGesture:
+		_gui_input(event)
+		_scroll.accept_event()
+
+## Page Up/Down and Home/End move the readouts while the tester has the focus, which it takes on opening and gets back with
+## Shift+Tab from Reset. The key is still shown under "last key": this only adds the movement.
+func _scroll_by_key(k: InputEventKey) -> void:
+	if _scroll == null:
+		return
+	var page := int(_scroll.size.y)
+	match k.keycode:
+		KEY_PAGEDOWN: _scroll.scroll_vertical += page
+		KEY_PAGEUP: _scroll.scroll_vertical -= page
+		KEY_HOME: _scroll.scroll_vertical = 0
+		KEY_END: _scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 
 ## Ruling EK: shows the Stylo 2 Pen link in the four "pen ..." rows. A value the link does not have reads "—" followed
 ## by the reason (never `0 %`). Reads the facade only; it never starts the link or changes a setting.
@@ -200,6 +256,7 @@ func _gui_input(event: InputEvent) -> void:
 		var k := event as InputEventKey
 		_put("last key", "keycode %d, physical %d%s" % [k.keycode, k.physical_keycode,
 			"  (KEY_UNKNOWN: a key Godot's table has no name for)" if k.keycode == KEY_UNKNOWN else ""])
+		_scroll_by_key(k)
 
 ## Folds one pointer sample into the readouts. `has_fields` is false for an event class that carries no pressure or
 ## tilt (a button, a touch), whose pressure and tilt are then "—" -- not 0 and not 1. Public so a probe can feed it.
