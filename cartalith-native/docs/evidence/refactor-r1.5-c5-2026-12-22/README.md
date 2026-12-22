@@ -5,7 +5,7 @@ defaults, with no `PARAMS` row (`REFACTOR_PLAN.md` D-2). It stays off until the 
 
 - The rule and the real volcanoes it was compared with: `VOLCANO_AGE_CALIBRATION_SHEET.md`.
 - The owner's pictures: `sheets/`, listed below.
-- Off-switch gates: `gates.txt`. Mutants: `mutants.txt`.
+- Off-switch gates: `gates.txt`. Mutants: `mutants.txt` (20, one or more per rule, all killed).
 
 ## What was mapped first: the ages volcanoes have today
 
@@ -48,3 +48,118 @@ once linked against another lane's terrain crate (a build error showed it). Ever
 `RUSTC_WORKSPACE_WRAPPER` set to a pass-through of this lane, which gives the workspace crates names of their own. The gates
 run before that were run again.
 
+## What changes with the switch on
+
+20 worlds, off against on (`census.txt`, pooled in `pooled.txt`; `cx_bars.txt` for the six worlds of Ruling CX's bars).
+"Final" is the finished map, after rivers and ice.
+
+**Better**
+
+| | Off | On |
+|---|---|---|
+| Relief round the mid-flank, stratovolcanoes **under 10 000 years** (29) | 210 m | **175 m** |
+| The same, **over 500 000 years** (40) | 179 m | **214 m** |
+| So the old ones are now the more gullied; before it was the young ones | | |
+| Caldera still open, over 500 000 years (40) | 780 m | **484 m** |
+| Scoria cone's crater, over 500 000 years (67) | 58 m | **none** |
+| Maar's hollow, over 500 000 years (5) | 68 m | **none** |
+| Stamped height of a scoria cone over 500 000 years | 818 m | **628 m** (as built: about 990) |
+| 1-3-cell lakes, six worlds, the bar's own classifier (bar: within 1.25x) | 137 | **109**, no world higher |
+| River cells in the sea (bar: 0) | 0 | 0 |
+
+**Worse, or a price**
+
+| What | How much |
+|---|---|
+| **One supervolcano loses its lake.** On seed 246371 at 800 km it is 3.05 million years old: its floor fills and 12 497 lake cells (about 1 900 km²) go. The two at 631 000 years hold no lake either way. Ruling DJ item 3 says a supervolcano's lake stands; it was written for the younger one | owner |
+| Old stratovolcanoes and calderas stand **higher** than today, not lower: 4 080 m to 4 418 m over 500 000 years | about 8 % |
+| Settlements that stay within 3 cells | 98, 98, 88, 85, 80 and 52 % on the six worlds; the 52 % is the island world, 11 of 21. **The cause was not traced** |
+| Rivers that keep their outlet within 5 cells | 100, 100, 100, 100, 93 and 86 %. The 86 % is the world of the lost lake |
+| Coast cells that change side | 0 to 2 843 a world, median 89. The sea level moves by less than 0.0001 |
+| Lakes, 20 worlds, as drawn | 909 to 894; cells 1 714 013 to 1 708 302; 1-3-cell ones 176 to 180 |
+| Domes and maars, 20 worlds | 39 to 38 and 25 to 25: the site rules did not change; one dome on planet 810621 is refused now, why was not traced |
+
+**The rest of the map barely moves.** Land share, and the 10, 50 and 90 % points of land height, have a median change of 0 over
+the 20 worlds; the largest are on the island worlds, where volcanoes are most of the land.
+
+**Scoria cones against Wood 1980.** Height over width in finished worlds: 0.127 young, 0.102, 0.079, 0.095 over 500 000 years.
+Expected 0.179 falling to 0.125 and lower. The grid flattens the young ones as it did before, and among the old ones the
+ground the cone stands on is as steep as the cone, so this ruler does not show the fall; the stamped heights do.
+
+**Time and memory:** no cost. Four worlds, seven runs each in turn, other work running on the PC: 9.72 s to 9.73, 9.83 to 9.85,
+8.88 to 8.43, 8.44 to 7.64 (ranges in `time_memory.txt`). Peak memory 307.4 to 307.7 MiB and 259.2 to 258.7.
+
+**NQ-6 hardly ever fires.** In 60 planets with the app's settings, not one dome or maar came to stand at the seam: 12 volcanoes
+stand near it, and none of them got one. With the volcano slider at its top, four planets were found
+(`seam.txt`: seeds 53, 133, 136, 144). The two seam sheets are of 133 and 144 at that setting.
+
+## Found on the way, not fixed
+
+1. **Domes on a whole-planet map are 9 to 11 km high.** `late_kinds` widens a dome to three cells and keeps its shape, so on a
+   grid of 20 km a cell it is 59 km wide and as tall as that implies. It has always been so; on seed 810621 one such dome was
+   the map's highest point. NQ-6 can put one more at the seam. The fix is one line, a cap at the cited 300 m, and it moves
+   every planet that has a dome. It needs the owner's word. The seam sheets show such a dome.
+2. **The volcano table is read without the seam.** Colours (`VolcanoIndex`), the maar-lake rule and the pit fill see only the part of a
+   dome or maar on its own side. The land is whole; its colour stops at the edge. Same family as OG-11b.
+3. **Volcanoes near the seam are cut by it.** `stamp_one_volcano` clips at the map's edge. Not in this step's brief.
+
+## Frames
+
+`sheets/`: 26 sheets on seven regional worlds and two planets. Each has the young volcano before and after, then the old one, at
+x1, x4, x16 and x64. The yellow ring marks it at x1. Satellite relief, Quality, with the tiles' furrows. At x64 a wide volcano is
+shown at its mid-flank. Judged by numbers only; nobody has looked at them yet.
+
+| Sheet | What it shows |
+|---|---|
+| `strato_s483920_classic`, `strato_s71077345_classic`, `strato_s31337_800`, `strato_s246371_classic`, `strato_s246371_3200` | a young cone with a clean flank against an old one with a part-filled caldera and deeper gullies |
+| `cinder_*` (7) | a young cone keeps its crater; an old one is a lower mound without one |
+| `shield_s246371_3200` (1.8 million years), `shield_s483920_3200`, `shield_s314159_classic` | the old shield's summit pit is nearly gone |
+| `dome_s246371_3200`, `dome_s71077345_classic` | the old dome has a talus slope for its steep edge |
+| `maar_*` (4) | the old maar is a flat, faint hollow; the young one is unchanged |
+| `supervolcano_s246371_classic` | 3.05 million years: worn rim, filled floor, **its lake gone** |
+| `supervolcano_s314159_classic`, `supervolcano_s246371_3200` | 631 000 years: worn rim, same depth |
+| `seam_s133_planet`, `seam_s144_planet` | a dome that now stands by the date line (its height is finding 1) |
+
+Change in the picture inside the volcano's own disc, mean over 256 grey levels: 1 to 12 at x4, 0 for a young maar. **The effect is
+modest at x1 and x4**: much of the relief there comes from the mountains a volcano stands on, and rivers and ice still cut young
+cones until C-7.
+
+## Off-switch gates (`gates.txt`)
+
+| Gate | Result |
+|---|---|
+| GT-par | 7664 passed, 0 failed, 245 ignored |
+| GT-coast | 90 of 90 identical |
+| GT-bench CPU | `terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235` |
+| GT-world | 420 lines; only the 7 `params` lines differ from the C-2 preparation's |
+| GT-trace | 19 of 19 traces and worlds, on both tails |
+| GT-switch | one line more, `VolcanismParams.age_weathering: false`; without it and C-2's own key all four dumps equal lane A's |
+| GT-lod | `4a97a55f7595ebf8` (one process, not three) |
+| GT-save, io route | 4 passed |
+| GT-layer | 13 passed; the pin of `lod_worker.rs` raised by 42 lines, reason beside it |
+| Clippy | no new warning from this step (one in a new test, fixed after the run) |
+
+Not run: GT-bench GPU, GT-frame, GT-export, GT-info, the app route of GT-save. The renderer changed only where the furrow share is
+read, which is 1 with the switch off (GT-lod).
+
+## For the merge with C-2
+
+| File | This step's change |
+|---|---|
+| `stages/relief.rs`, `volcanism` | one field in the `Morphometric` literal |
+| `stages/relief.rs`, `old_volcano_kinds` | one argument to `reprofile_calderas`; a line for `aged` and one argument to `stamp_supervolcano` |
+| `stages/late.rs`, `late_kinds` | two fields in the `LateKinds` literal: `aged`, and `wrap` = planet and switch |
+| `lib.rs` | the field and its default |
+| `tests/layering.rs` | the pin of `lod_worker.rs` |
+
+`late_kinds` keeps its `chan` argument, so C-2's water mask goes in unchanged. `tails.rs` is not touched. **C-2's vent rule (K3,
+K4) and this step meet in one place:** it takes off every cell `late_kinds` moved, and a stamp across the seam is among them.
+
+## What C-7 needs
+
+- `volcano_age::FRESH_YEARS` is the split: a volcano under it has no weathering at all, so it can be stamped later as it is.
+- Split `stamp_volcanoes_provinces_traced` into plan and stamp as an identity commit first (FR1 §2.4). The stamp needs from the
+  plan only what the table's row holds, plus the shape and the gully seed, which follow from the centre and radius.
+- `reprofile_calderas` never touches a volcano under 10 000 years except to swap a hashed caldera for a crater. That swap has to
+  move with the young stamp.
+- C-7 is what would make young cones look untouched: today's rivers and ice still cut them.
