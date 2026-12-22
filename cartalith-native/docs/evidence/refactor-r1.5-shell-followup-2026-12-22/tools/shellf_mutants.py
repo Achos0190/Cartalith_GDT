@@ -1,4 +1,4 @@
-"""Named literal mutants of the shell follow-ups, against `_shellf_probe.tscn` (headless, literal checks only).
+"""Named literal mutants of the two shell follow-ups, against `_shellf_probe.tscn` (headless, literal checks only).
 
 usage: python -I shellf_mutants.py <project copy> <godot console exe> <scratch dir>
 The project copy must be nobody else's: each mutant edits one script in it and restores it in a `finally`. KILLED needs the
@@ -7,9 +7,15 @@ RESULT line, no script error and a FAIL line of the mutant's own leg; anything e
 import os, pathlib, subprocess, sys
 
 PROJ, GODOT, SCRATCH = pathlib.Path(sys.argv[1]), sys.argv[2], pathlib.Path(sys.argv[3])
-C = "shell/workspaces/civilization_workspace.gd"
+V, C = "shell/city_viewer_window.gd", "shell/workspaces/civilization_workspace.gd"
 # name, leg that must fail, file, exact old text (once in the file), new text
 MUTANTS = [
+    ("no_limit", "RIVER", V, "var margin := Vector2(m, m).min(limit.max(Vector2.ONE * WATER_FIT_MIN_SHOWN_M))", "var margin := Vector2(m, m)"),
+    ("limit_a_third", "RIVER", V, "const WATER_FIT_MIN_TOWN := 0.6", "const WATER_FIT_MIN_TOWN := 0.3"),
+    ("water_may_vanish", "RIVER", V, "limit.max(Vector2.ONE * WATER_FIT_MIN_SHOWN_M)", "limit"),
+    ("north_and_west_forgotten", "RIVER", V, "(most - (built.end - best_pt)).min(", "(most).min("),
+    ("south_and_east_forgotten", "RIVER", V, ".min(most - (best_pt - built.position))", ""),
+    ("both_sides_forgotten", "RIVER", V, ".min(most * 0.5)", ""),
     # The line of before Ruling LC item 24: the id as a place in the array.
     ("id_is_an_array_index", "FACTION", C, "String(names.get(f, \"Faction %d\" % f))",
      "\"Faction %d\" % f if f >= bridge.get_factions().size() else String(bridge.get_factions()[f].get(\"name\", \"\"))"),

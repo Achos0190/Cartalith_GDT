@@ -1,10 +1,12 @@
 extends Node
-## Ruling LC item 24 (2026-12-22): the faction names in CIVIL's "Territory, food and resources" list. HEADLESS: nothing here
-## reads a pixel.
+## Ruling LC item 24 (2026-12-22), the two shell follow-ups: how far a wide river may shrink a town's opening frame
+## (`CityViewerWindow.fit_with_water`, shared by the dock's thumbnail and the City Viewer), and the faction names in CIVIL's
+## "Territory, food and resources" list. HEADLESS: nothing here reads a pixel. The pictures come from
+## `_shellc_dump_probe.tscn --boxes --ids` (dock) and `_viewerframe_probe.tscn --shots` (viewer).
 ##
 ##   godot --headless --path <project copy> _shellf_probe.tscn                                literal checks
 ##   godot --headless --path <project copy> _shellf_probe.tscn -- --seed 1200 --out <file>    also one real world: its faction
-##       list against its roster, and one line a town in <file>
+##       list against its roster, and one line a town in <file>, which `shellf_compare.py` compares between two trees
 ##
 ## Exit 0 held, 1 a check failed. The named mutants are in `docs/evidence/refactor-r1.5-shell-followup-2026-12-22/tools/`.
 
@@ -24,11 +26,40 @@ func _check(ok: bool, what: String) -> void:
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
+	_leg_river()
 	_leg_factions_literal()
 	if args.has("--seed"):
 		await _world(int(args[args.find("--seed") + 1]), args[args.find("--out") + 1])
 	print("SHELLF RESULT: %s checks=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
 	get_tree().quit(0 if _fails == 0 else 1)
+
+
+# -- Very wide rivers -------------------------------------------------------------
+
+## Protects the limit, literal by literal: the numbers below are worked by hand from "the houses keep 60 %", not read from
+## the constant. `built` is 120 x 60 m, so no frame may be wider than 200 m or taller than 100 m.
+func _leg_river() -> void:
+	var built := Rect2(100, 100, 120, 60)
+	## The bank of a 400 m river, 10 m south of the town, nearest at the middle of its south side, so the margin widens the
+	## frame to both sides. (A closed band: its near edge is the bank.)
+	var south := {"river_w": 400.0, "water_poly": PackedVector2Array([Vector2(160, 170), Vector2(1100, 170), Vector2(1100, 570), Vector2(-900, 570), Vector2(-900, 170)])}
+	var g := CityViewerWindow.fit_with_water(built, south)
+	_check(is_equal_approx(g.position.x, 60.0) and is_equal_approx(g.end.x, 260.0) and is_equal_approx(g.end.y, 200.0) and is_equal_approx(g.position.y, 100.0),
+		"RIVER a 400 m river: 200 x 100 m, growth south and to both sides, 30 m of water past the bank %s" % g)
+	## The same river north, west and east: always its own side only.
+	var north := {"river_w": 400.0, "water_poly": PackedVector2Array([Vector2(-900, 90), Vector2(1100, 90), Vector2(1100, -310), Vector2(-900, -310)])}
+	g = CityViewerWindow.fit_with_water(built, north)
+	_check(is_equal_approx(g.position.y, 60.0) and is_equal_approx(g.end.y, 160.0), "RIVER north: grows north only %s" % g)
+	var east := {"river_w": 400.0, "water_poly": PackedVector2Array([Vector2(230, -900), Vector2(230, 1100), Vector2(630, 1100), Vector2(630, -900)])}
+	g = CityViewerWindow.fit_with_water(built, east)
+	_check(is_equal_approx(g.end.x, 300.0) and is_equal_approx(g.position.x, 100.0) and g.size.y <= 100.01, "RIVER east: grows east only %s" % g)
+	## A 20 m river does not reach the limit: one river width past the bank on every side, as before.
+	south["river_w"] = 20.0
+	g = CityViewerWindow.fit_with_water(built, south)
+	_check(is_equal_approx(g.end.y, 190.0) and is_equal_approx(g.position.x, 100.0) and is_equal_approx(g.end.x, 220.0), "RIVER a 20 m river keeps its whole margin %s" % g)
+	## A hamlet too small for both halves of the ruling: the water still shows, 10 m of it.
+	g = CityViewerWindow.fit_with_water(Rect2(0, 0, 20, 20), {"river_w": 400.0, "river": PackedVector2Array([Vector2(45, -900), Vector2(45, 900)])})
+	_check(is_equal_approx(g.end.x, 55.0), "RIVER a 20 m hamlet 25 m from its river still reaches it %s" % g)
 
 
 # -- Faction names by id ----------------------------------------------------------

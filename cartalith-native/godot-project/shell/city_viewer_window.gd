@@ -767,10 +767,8 @@ func _fit_box() -> Rect2:
 ## How far from the built mass a stretch of water may be and still pull the opening frame out to it, as a share of the
 ## built mass's longer side. **A labelled judgement, not a measurement**: on seed 483920 at 384 x 288 the nearest water
 ## sat 1 to 218 m outside the frame of 37 of 221 river-kind towns (median 31 m, against frames 150-210 m wide), and a
-## quarter of a frame is the most that still reads as "the same place". At 0.6 the frame's longer side grows by at most
-## 0.6 of itself plus the margin round the nearest point, which is two river widths across: beside an ordinary river that
-## is under about 1.7x, but a hamlet of a few buildings beside a very wide river shrinks much further (4.2x, `Sahwahmarch`,
-## seed 1200 at 384 x 288, measured 2026-12-22). Water farther away than this is left outside (the canvas pans and zooms).
+## quarter of a frame is the most that still reads as "the same place". How far the margin round that water may grow
+## the frame is `WATER_FIT_MIN_TOWN`'s limit. Water farther away than this is left outside (the canvas pans and zooms).
 const WATER_FIT_MAX_GAP := 0.6
 
 ## The floor under that bound, in model metres, for a hamlet whose whole built mass is a few tens of metres across (on
@@ -783,6 +781,17 @@ const WATER_FIT_MIN_GAP_M := 30.0
 ## frame's edge. Labelled judgement: one river width each side of the nearest point.
 const WATER_MARGIN_RIVER_W := 1.0
 
+## The smallest size the houses may have in the frame, as a share of their size in a frame fitted to the built mass alone.
+## **Owner decision** (Ruling LC item 24, 2026-12-22): beside a very wide river "part of the river shows and the houses keep
+## at least about 60 % of their size". The whole margin above drew `Sahwahmarch` (seed 1200, 384 x 288) at 24 %. Applied to
+## width and height apart, so it holds in the dock's square and in every canvas shape of the viewer.
+const WATER_FIT_MIN_TOWN := 0.6
+
+## The part of the margin that limit may not take, in model metres: the frame always reaches the nearest water and this
+## much past it, else a hamlet of a few houses 25 m from its river would lose the river again. Labelled judgement: about
+## one building depth. Only there may the houses fall below `WATER_FIT_MIN_TOWN`; no town of seeds 483920 and 1200 does.
+const WATER_FIT_MIN_SHOWN_M := 10.0
+
 
 ## `built` (the wall ring or the building mass, model metres) grown to take in the NEAREST stretch of the layout's
 ## water when none of it lies inside `built`: a town whose identity is its river must show it at the opening frame, and
@@ -790,8 +799,8 @@ const WATER_MARGIN_RIVER_W := 1.0
 ## "Town placement ... (d)"). Water counted: the `river` centreline, the `water_poly` body, and the `water_mask_runs`
 ## quads, the same three the draws read. Returns `built` untouched when there is no water, when some water already
 ## touches it, or when the nearest water is farther than `WATER_FIT_MAX_GAP` times its longer side (never less than `WATER_FIT_MIN_GAP_M`). Must never shrink
-## `built`, and must never grow it by more than that gap plus `WATER_MARGIN_RIVER_W` river widths on one side. Static and
-## pure so a probe can drive it with a literal layout.
+## `built`, and must never grow it by more than that gap plus `WATER_MARGIN_RIVER_W` river widths on one side, nor its width
+## or height past 1 / `WATER_FIT_MIN_TOWN` of `built`'s own (but see `WATER_FIT_MIN_SHOWN_M`). Static and pure so a probe can drive it with a literal layout.
 static func fit_with_water(built: Rect2, layout: Dictionary) -> Rect2:
 	## A lambda captures a local number by value, so the running best lives in an array both lambdas share.
 	var st: Array = [INF, Vector2.ZERO]
@@ -827,7 +836,11 @@ static func fit_with_water(built: Rect2, layout: Dictionary) -> Rect2:
 	if best > maxf(maxf(built.size.x, built.size.y) * WATER_FIT_MAX_GAP, WATER_FIT_MIN_GAP_M):
 		return built
 	var m := float(layout.get("river_w", 20.0)) * WATER_MARGIN_RIVER_W
-	return built.merge(Rect2(best_pt - Vector2(m, m), Vector2(m, m) * 2.0))
+	## The largest margin that keeps each axis within `most`: past the built mass on one side, on the other, or on both.
+	var most := built.size / WATER_FIT_MIN_TOWN
+	var limit := (most - (built.end - best_pt)).min(most - (best_pt - built.position)).min(most * 0.5)
+	var margin := Vector2(m, m).min(limit.max(Vector2.ONE * WATER_FIT_MIN_SHOWN_M))
+	return built.merge(Rect2(best_pt - margin, margin * 2.0))
 
 
 ## Draws the plan: panel, ground, then `DRAW.draw_layout` through a model-metre
