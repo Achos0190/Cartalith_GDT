@@ -974,6 +974,8 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
 R1.5 fix is **on when absent from a save**: it is hidden, on in `params::defaults`, off in `WorldParams::defaults`, and
 not in `LOADS_WHEN_ABSENT`, so `params::apply_saved_state` keeps the live value and an old save regenerates with the
 fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the rule above.
+*Corrected 2026-12-22:* keeping the live value is not enough, because opening a project never resets the table; the keys in
+`R15_FIXES` are set to their app default after every load (`REFACTOR_PLAN.md` D-2).
 
 - 2026-10-25 - abundant land feeds a field army, not a treasury (owner Ruling DE).
 - 2026-10-26 - conscription and railways on the industrial rows (owner Ruling DL).
