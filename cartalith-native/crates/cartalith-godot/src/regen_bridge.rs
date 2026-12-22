@@ -600,6 +600,9 @@ impl WorldGen {
             for (key, name) in self.landmark_user_names.iter().filter(|(key, _)| !there.contains(*key)) {
                 out.push(Flag::stored("landmark_name", key, name, "the landmark it names is not on this world; the name is kept"));
             }
+            for (key, kind) in self.landmark_kind_overrides.iter().filter(|(key, _)| !there.contains(*key)) {
+                out.push(Flag::stored("landmark_name", key, kind, "the landmark whose kind you changed is not on this world; the change is kept"));
+            }
         }
         out
     }

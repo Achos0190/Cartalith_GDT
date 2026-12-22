@@ -335,8 +335,8 @@ pub(crate) struct OldCiv {
     pub territory_year: Option<i64>,
     /// Whether hand-given names were recorded (`CivData::names_tracked`).
     pub names_tracked: bool,
-    /// Every province as `(id, seat's tid, name)`.
-    pub provinces: Vec<(i32, u64, String)>,
+    /// Every province.
+    pub provinces: Vec<OldProvince>,
     /// Every landmass.
     pub continents: Vec<Continent>,
     /// The belief simulation and the roster column it was run on.
@@ -366,9 +366,22 @@ impl OldCiv {
     }
 }
 
-/// Every province as `(id, its seat's tid, name)`: a province's identity is its seat (`conflict_bridge`'s rule).
-fn seats(c: &CivData) -> Vec<(i32, u64, String)> {
-    c.province_list.iter().filter_map(|p| Some((p.id, c.settlements.get(p.capital_settlement_index)?.tid, p.name.clone()))).collect()
+/// A province of the outgoing world. Its identity is its seat (`conflict_bridge`'s rule), and its name comes from the
+/// seat's.
+pub(crate) struct OldProvince {
+    id: i32,
+    seat: u64,
+    seat_name: String,
+    name: String,
+}
+
+/// Every province of `c` that has a seat.
+fn seats(c: &CivData) -> Vec<OldProvince> {
+    let row = |p: &cartalith_civ::Province| {
+        let s = c.settlements.get(p.capital_settlement_index)?;
+        Some(OldProvince { id: p.id, seat: s.tid, seat_name: s.name.clone(), name: p.name.clone() })
+    };
+    c.province_list.iter().filter_map(row).collect()
 }
 
 impl From<CivData> for OldCiv {
@@ -703,17 +716,20 @@ pub(crate) fn hold_ids(rows: &[(i32, Option<i32>)], bound: &BTreeSet<i32>) -> BT
 }
 
 /// Carries province and landmass identity across: the ids the user's data names ([`hold_ids`]) and the names. The same
-/// province is the one with the same seat (by `tid`); the same landmass is the one with exactly the same cell count
-/// and bounds. A landmass whose coast moved is not guessed at: a note on it is then reported.
+/// province is the one with the same seat (by `tid`), and keeps its name while the seat keeps its own, because the one
+/// is made from the other; the same landmass is the one with exactly the same cell count and bounds. A landmass whose
+/// coast moved is not guessed at: a note on it is then reported.
 pub(crate) fn hold_regions(old: &OldCiv, civ: &mut CivData, bound_provinces: &BTreeSet<i32>, bound_continents: &BTreeSet<i32>) {
     let mut rows = Vec::new();
     for p in &mut civ.province_list {
-        let seat = civ.settlements.get(p.capital_settlement_index).map(|s| s.tid);
-        let same = old.provinces.iter().find(|o| Some(o.1) == seat);
-        if let Some(o) = same {
-            p.name.clone_from(&o.2);
+        let seat = civ.settlements.get(p.capital_settlement_index);
+        let same = seat.and_then(|s| old.provinces.iter().find(|o| o.seat == s.tid));
+        if let (Some(o), Some(s)) = (same, seat)
+            && o.seat_name == s.name
+        {
+            p.name.clone_from(&o.name);
         }
-        rows.push((p.id, same.map(|o| o.0)));
+        rows.push((p.id, same.map(|o| o.id)));
     }
     let ids = hold_ids(&rows, bound_provinces);
     if !ids.is_empty() {

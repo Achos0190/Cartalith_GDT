@@ -314,8 +314,12 @@ fn provinces_and_landmasses_keep_their_ids_and_names() {
     now.province_list = vec![prov(1, "x", 1), prov(2, "y", 2)];
     now.provinces = vec![0, 1, 2, 1];
     now.continents = vec![land(1, "a", 950), land(2, "b", 90)];
+    old.province_list.push(prov(3, "Cormark", 2));
+    now.settlements[2].name = "Corra".into();
     let old = OldCiv::from(old);
     hold_regions(&old, &mut now, &BTreeSet::from([1, 2]), &BTreeSet::from([1, 2]));
+    // Bel's keeps its name. Cor is called something else now, so its province takes the new world's name for it; and its
+    // id 2 is bound to Bel's, so it gives it up for one past every id in use (3 is not bound, so it is not restored).
     assert_eq!(now.province_list.iter().map(|p| (p.id, p.name.as_str())).collect::<Vec<_>>(), vec![(2, "Belmark"), (3, "y")]);
     assert_eq!(now.provinces, vec![0, 2, 3, 2]);
     assert_eq!(now.continents.iter().map(|c| (c.id, c.name.as_str())).collect::<Vec<_>>(), vec![(3, "a"), (2, "Small")]);
