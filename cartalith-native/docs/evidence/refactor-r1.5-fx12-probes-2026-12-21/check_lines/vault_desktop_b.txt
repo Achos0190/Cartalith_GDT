@@ -1,0 +1,84 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build f5767be96ce8
+ERROR: Couldn't open directory at path "C:/cw/fx12b_scr/vault_desktop_b/appdata/Godot/app_userdata/Cartalith fx12bg/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+VAULT    OK  continents: at least one landmass listed
+VAULT    OK  continents: ids are 1..n by descending area
+VAULT    OK  continents: every one is named
+VAULT    OK  continents: the biggest one has a real bounding box
+VAULT    ... biggest continent: Ulveholvstrand, 82760 cells, box (0,0)-(383,287)
+VAULT    OK  connect: a real folder binds
+VAULT    OK  browse: both .md files listed
+VAULT    OK  browse: four headings parsed
+VAULT    OK  world: settlements exist to link
+VAULT    OK  world: the settlement carries a stable tid
+VAULT    OK  attach: a section link is created
+VAULT    OK  attach: the imported text is the section, heading included
+VAULT    OK  attach: a section that does not exist is refused
+VAULT    OK  status: the fresh link is Connected
+VAULT    OK  status: an edited working copy reports local_changes
+VAULT    OK  preview: a section write previews
+VAULT    OK  write: the section is written back
+VAULT    OK  write: what was previewed is exactly what landed
+VAULT    OK  write: the section changed
+VAULT    OK  write: the old section text is gone
+VAULT    OK  write: hand-authored content survived â€” tags: [worldbuilding]
+VAULT    OK  write: hand-authored content survived â€” # Nareth
+VAULT    OK  write: hand-authored content survived â€” A river town at the third ford. The author wrote this sentence by hand.
+VAULT    OK  write: hand-authored content survived â€” ## History
+VAULT    OK  write: hand-authored content survived â€” Founded in the third age by the Ashfall clans.
+VAULT    OK  write: hand-authored content survived â€” ## Trade
+VAULT    OK  write: hand-authored content survived â€” Grain downriver, salt up.
+VAULT    OK  status: after writing, the link is Connected again
+VAULT    OK  block: fields are offered for a settlement
+VAULT    OK  block: the body names the settlement
+VAULT    OK  block: first write previews as an insert
+VAULT    OK  block: it writes
+VAULT    OK  block: the marker is in the file
+VAULT    OK  block: it is plain Markdown, not an Obsidian construct
+VAULT    OK  block: the author's prose survived the insert
+VAULT    OK  block: the earlier section edit survived
+VAULT    OK  block: a second write previews as a replace
+VAULT    OK  block: updating does not add a second block
+VAULT    OK  block: updating left everything else alone
+VAULT    OK  attach: a whole-document link is created
+VAULT    OK  fields: the fill previews
+VAULT    OK  fields: an author-filled field is skipped, not clobbered
+VAULT    OK  fields: an empty field is written
+VAULT    OK  fields: the author's own value is byte-identical
+VAULT    OK  fields: the empty one now carries a number
+VAULT    OK  stale: an externally edited source is reported Stale
+VAULT    OK  stale: the write refuses
+VAULT    OK  stale: not one byte was written
+VAULT    OK  panel: the place editor shows a KNOWLEDGE section
+VAULT    OK  panel: it reports the linked notes
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/VaultProbe/App/@AcceptDialog@1525, parent window: /root, current exclusive child window: /root/VaultProbe/App/@AcceptDialog@1459
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1218)
+   GDScript backtrace (most recent call first):
+       [0] open_for (res://shell/vault_window.gd:477)
+       [1] open_vault (res://shell/app.gd:7555)
+       [2] _ready (res://_vault_probe.gd:303)
+VAULT    OK  panel: the vault window shows the connection
+VAULT    OK  panel: it lists the attached note
+VAULT    OK  panel: the reader and the feedback checkboxes build
+VAULT    OK  panel: a checkbox row carries the entity's real value
+VAULT    OK  panel: the write actions are offered
+VAULT    OK  panel: a continent opens the same window
+VAULT    OK  persist: the sidecar is written
+VAULT    OK  persist: it carries the links and the device binding
+VAULT    ALL CHECKS PASSED
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

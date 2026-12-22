@@ -1,0 +1,33 @@
+ctxphone phone: 22 frames, 6 differ outside the clock/status text (clock/status px 10400)
+    34 px  ctxphone_w_empty_half.png  x 1072..1079 y 1871..2118
+    34 px  ctxphone_fr_half_ocean.png  x 1072..1079 y 1871..2118
+    32 px  ctxphone_w_way_sea_lane_half.png  x 1072..1079 y 1750..2118
+    32 px  ctxphone_fr_half_claimed.png  x 1072..1079 y 1735..2118
+    28 px  ctxphone_w_way_generated_half.png  x 1072..1079 y 1649..2118
+    26 px  ctxphone_w_settlement_half.png  x 1072..1079 y 1461..2118
+declutter desktop: 5 frames, 0 differ outside the clock/status text (clock/status px 516)
+declutter phone: 5 frames, 0 differ outside the clock/status text (clock/status px 867)
+declutter tablet: 5 frames, 0 differ outside the clock/status text (clock/status px 759)
+exportdialog desktop: 5 frames, 4 differ outside the clock/status text (clock/status px 652)
+    156 px  _exportdialog_overwrite_desktop.png  x 269..749 y 655..782
+    156 px  _exportdialog_look_desktop.png  x 269..749 y 655..782
+    156 px  _exportdialog_desktop.png  x 269..749 y 655..782
+    144 px  _exportdialog_jpeg_desktop.png  x 269..295 y 655..782
+exportdialog phone: 5 frames, 0 differ outside the clock/status text (clock/status px 0)
+exportdialog tablet: 5 frames, 0 differ outside the clock/status text (clock/status px 856)
+factionhub desktop: 28 frames, 3 differ outside the clock/status text (clock/status px 3680)
+    123 px  factionhub_desktop_settlements.png  x 269..295 y 655..782
+    123 px  factionhub_desktop_identity.png  x 269..295 y 655..782
+    123 px  factionhub_desktop_history.png  x 269..295 y 655..782
+factionhub phone: 29 frames, 0 differ outside the clock/status text (clock/status px 213)
+factionhub tablet: 28 frames, 1 differ outside the clock/status text (clock/status px 7163)
+    5328 px  factionhub_desktop_after_generate.png  x 368..959 y 710..718
+lmglyph desktop: 4 frames, 2 differ outside the clock/status text (clock/status px 566)
+    307 px  lmglyph_live_selected.png  x 258..295 y 655..782
+    307 px  lmglyph_live_fit.png  x 258..295 y 655..782
+polity desktop: 5 frames, 3 differ outside the clock/status text (clock/status px 303)
+    120 px  polity_confirm_dialog.png  x 269..295 y 655..782
+    120 px  polity_before.png  x 269..295 y 655..782
+    120 px  polity_after.png  x 269..295 y 655..782
+townpins desktop: 8 frames, 0 differ outside the clock/status text (clock/status px 1984)
+townpins phone: 8 frames, 0 differ outside the clock/status text (clock/status px 4005)

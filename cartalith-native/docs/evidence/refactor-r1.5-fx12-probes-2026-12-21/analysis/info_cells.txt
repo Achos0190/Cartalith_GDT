@@ -1,0 +1,23 @@
+ctxphone/phone: 4 runs, 7 of 22 frames differ outside the clock/status text
+    ctxphone_fr_half_claimed.png max 32 px, x 1072..1079 y 1735..2118
+    ctxphone_fr_half_ocean.png max 34 px, x 1072..1079 y 1871..2118
+    ctxphone_w_empty_half.png max 34 px, x 1072..1079 y 1871..2118
+    ctxphone_w_label_half.png max 26 px, x 1072..1079 y 1685..2118
+    ctxphone_w_settlement_half.png max 26 px, x 1072..1079 y 1461..2118
+    ctxphone_w_way_generated_half.png max 28 px, x 1072..1079 y 1649..2118
+    ctxphone_w_way_sea_lane_half.png max 32 px, x 1072..1079 y 1750..2118
+declutter/phone: 4 runs, 0 of 5 frames differ outside the clock/status text
+declutter/tablet: 4 runs, 0 of 5 frames differ outside the clock/status text
+declutter/desktop: 4 runs, 0 of 5 frames differ outside the clock/status text
+lmglyph/desktop: 4 runs, 2 of 4 frames differ outside the clock/status text
+    lmglyph_live_fit.png max 339 px, x 258..295 y 655..782
+    lmglyph_live_selected.png max 339 px, x 258..295 y 655..782
+exportdialog/phone: 4 runs, 0 of 5 frames differ outside the clock/status text
+townpins/phone: 4 runs, 0 of 8 frames differ outside the clock/status text
+factionhub/desktop: 6 runs, 4 of 28 frames differ outside the clock/status text
+    factionhub_desktop_after_generate.png max 58622 px, x 370..1319 y 116..849
+    factionhub_desktop_history.png max 299 px, x 116..295 y 610..827
+    factionhub_desktop_identity.png max 299 px, x 116..295 y 610..827
+    factionhub_desktop_settlements.png max 299 px, x 116..295 y 610..827
+factionhub/tablet: 6 runs, 1 of 28 frames differ outside the clock/status text
+    factionhub_desktop_after_generate.png max 5328 px, x 368..959 y 710..718

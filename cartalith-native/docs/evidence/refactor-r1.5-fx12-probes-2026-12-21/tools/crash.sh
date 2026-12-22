@@ -1,0 +1,2 @@
+cd $1/godot-project; export APPDATA=C:/cw/fx12b_s/ap2 LOCALAPPDATA=C:/cw/fx12b_s/ap2 CARTALITH_CONFIG_PATH=C:/cw/fx12b_s/ap2/c.cfg; n=0; f=0
+for i in $(seq 1 $2); do "C:/Users/Vincent/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe" --headless --path . --script res://_terrmissing_probe.gd > C:/cw/fx12b_s/tmx_$3.log 2>&1; e=$?; [ $e -ne 0 ] && { n=$((n+1)); grep -q "RESULT PASS" C:/cw/fx12b_s/tmx_$3.log || f=$((f+1)); }; done; echo "$3: $n of $2 ended abnormally, $f of those before RESULT PASS"
