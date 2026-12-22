@@ -1,0 +1,36 @@
+world|peak m|m per unit|craters|at sea|land|land in belt (w>=0.5)|D median km|D max|today bowl kept med|today >0.5|proposal kept med|proposal >0.25|proposal land >20 m left today/prop|fresh drawn/real depth median ratio|10 km relief at quiet land craters med|imprint/drawn med
+4242 800 km|8530|27427|97|68|29|12|1.42|18.5|0.57|22|0.06|4|29/12|3.90|344|0.62
+246371 800 km|8636|23949|103|81|22|15|1.35|11.6|0.47|9|0.00|1|22/3|3.65|557|0.67
+314159 800 km|8884|24979|95|73|22|11|1.51|31.1|0.68|17|0.07|3|22/9|3.52|302|0.50
+483920 800 km|5407|9323|75|34|41|7|1.38|8.0|0.55|26|0.14|14|41/25|1.37|265|0.61
+12345 3200 km|8573|21919|121|91|30|3|4.56|19.0|0.80|30|0.27|16|30/27|2.06|145|0.85
+4242 40075 km|8530|35084|116|79|37|0|55.36|350.8|0.77|37|0.39|36|37/37|1.22|55|0.46
+
+800 km worlds belt>=0.5: n=45 kept today med 0.53 share>0.5 0.58 | proposal med 0.00 share>0.25 0.04 share<0.05 0.93 | left m today 332 proposal, engine depth 0, cited depth 0
+800 km worlds quiet<0.1: n=58 kept today med 0.54 share>0.5 0.69 | proposal med 0.18 share>0.25 0.33 share<0.05 0.03 | left m today 269 proposal, engine depth 79, cited depth 40
+  800 km worlds quiet D 0-2: n=43 kept today med 0.53 share>0.5 0.58 | proposal med 0.14 share>0.25 0.30 share<0.05 0.05 | left m today 189 proposal, engine depth 70, cited depth 31
+  800 km worlds quiet D 2-5: n=14 kept today med 0.70 share>0.5 1.00 | proposal med 0.24 share>0.25 0.36 share<0.05 0.00 | left m today 288 proposal, engine depth 153, cited depth 79
+  800 km worlds quiet D 5-20: n=1 kept today med 0.97 share>0.5 1.00 | proposal med 0.50 share>0.25 1.00 share<0.05 0.00 | left m today 505 proposal, engine depth 260, cited depth 162
+  800 km worlds quiet D 20-60 none
+  800 km worlds quiet D 60-1000000000.0 none
+wide worlds belt>=0.5: n=3 kept today med 0.67 share>0.5 1.00 | proposal med 0.00 share>0.25 0.00 share<0.05 1.00 | left m today 366 proposal, engine depth 0, cited depth 0
+wide worlds quiet<0.1: n=62 kept today med 0.79 share>0.5 1.00 | proposal med 0.38 share>0.25 0.82 share<0.05 0.00 | left m today 622 proposal, engine depth 305, cited depth 245
+  wide worlds quiet D 0-2 none
+  wide worlds quiet D 2-5: n=20 kept today med 0.80 share>0.5 1.00 | proposal med 0.27 share>0.25 0.60 share<0.05 0.00 | left m today 427 proposal, engine depth 151, cited depth 71
+  wide worlds quiet D 5-20: n=7 kept today med 0.82 share>0.5 1.00 | proposal med 0.31 share>0.25 0.57 share<0.05 0.00 | left m today 515 proposal, engine depth 193, cited depth 98
+  wide worlds quiet D 20-60: n=18 kept today med 0.90 share>0.5 1.00 | proposal med 0.46 share>0.25 1.00 share<0.05 0.00 | left m today 812 proposal, engine depth 410, cited depth 327
+  wide worlds quiet D 60-1000000000.0: n=17 kept today med 0.77 share>0.5 1.00 | proposal med 0.39 share>0.25 1.00 share<0.05 0.00 | left m today 759 proposal, engine depth 392, cited depth 341
+
+quiet-ground rate sensitivity, land craters with belt weight < 0.1, all worlds
+1 m/Myr: median kept 0.46 share >0.25 1.0 share <0.05 0.0
+2 m/Myr: median kept 0.4 share >0.25 0.83 share <0.05 0.0
+4 m/Myr: median kept 0.31 share >0.25 0.58 share <0.05 0.02
+8 m/Myr: median kept 0.18 share >0.25 0.37 share <0.05 0.27
+20 m/Myr: median kept 0.04 share >0.25 0.17 share <0.05 0.53
+land craters 181 belt>=.5 48 between 13 quiet 120 | younger than 1 Myr 1 younger than 5 11
+
+measured in the finished map (field without craters minus field with, at the crater's centre), metres; land craters
+800 km quiet n 58 today's imprint median 113 | cited fresh depth median 221 | proposal at cited depth median 40 | imprint deeper than a FRESH real crater: 17
+800 km belt n 45 today's imprint median 177 | cited fresh depth median 192 | proposal at cited depth median 0 | imprint deeper than a FRESH real crater: 20
+3200 km quiet n 27 today's imprint median 311 | cited fresh depth median 272 | proposal at cited depth median 71 | imprint deeper than a FRESH real crater: 19
+40075 km quiet n 35 today's imprint median 323 | cited fresh depth median 766 | proposal at cited depth median 327 | imprint deeper than a FRESH real crater: 1

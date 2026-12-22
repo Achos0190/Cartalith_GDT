@@ -1,0 +1,16 @@
+//! FX-09 verifier: both asset-pack readers over any archive, one line per archive (see v09dump.rs).
+use cartalith_assets::pack_import::{read_pack_entries_limited, ImportLimits};
+fn fnv(b: &[u8]) -> u64 { b.iter().fold(0xcbf29ce484222325, |h, &x| (h ^ x as u64).wrapping_mul(0x100000001b3)) }
+fn main() {
+    std::panic::set_hook(Box::new(|_| {}));
+    let small = std::env::args().nth(1).is_some();
+    let mut l = ImportLimits::DEFAULT; if small { l.max_entry_bytes = 1000; l.max_total_bytes = 3000; }
+    for p in std::io::stdin().lines() {
+        let p = p.unwrap(); let Ok(b) = std::fs::read(&p) else { continue }; let name = p.rsplit(['/', '\\']).next().unwrap().to_string();
+        let show = |e: String, n: usize| if n > 12 { format!("{n} entries {:016x}", fnv(e.as_bytes())) } else { e };
+        let r = std::panic::catch_unwind(|| cartalith_assets::read_pack_entries(std::io::Cursor::new(&b[..])).map(|e| (e.iter().map(|(k, v)| format!("{k:?}:{}:{:016x} ", v.len(), fnv(v))).collect::<String>(), e.len())).map_err(|e| format!("{e:?}")));
+        let q = std::panic::catch_unwind(|| read_pack_entries_limited(&b, &l).map(|e| (e.iter().map(|(k, v)| format!("{k:?}:{}:{:016x} ", v.len(), fnv(v))).collect::<String>(), e.len())).map_err(|e| format!("{e}")));
+        println!("{name}\tplain {}", match r { Err(_) => "PANIC".into(), Ok(Err(e)) => format!("ERR {e}"), Ok(Ok((e, n))) => show(e, n) });
+        println!("{name}\tlimited {}", match q { Err(_) => "PANIC".into(), Ok(Err(e)) => format!("ERR {e}"), Ok(Ok((e, n))) => show(e, n) });
+    }
+}

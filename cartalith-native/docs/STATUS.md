@@ -35,7 +35,7 @@
   scratch APPDATA: shell build `4e00a1f5f7b1`, a default world (seed 160659, 2048×1311, 800×512 km) generated in 8.7 s
   and the map drew (frame looked at). No installer was built; the v.26.12.09-001 installer is still the one in the
   folder. Not installed on any device. Builds are made only when the owner asks.
-- **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
+- **Tests.** Latest: `par_test.py` on the refactor branch at `cbbc4b51` (2026-12-21), 7 625 passed, 0 failed, 238 ignored, 84 binaries; at main `926d06b9`, 7 608 / 0 / 232 / 81. Before the suite was pruned: `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
   yet (held: no HTML work).
@@ -1253,40 +1253,62 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
-### Codebase refactor: R0 done, R1 designed and reviewed, owner approval pending (2026-12-21)
+### Codebase refactor: R2-0 built and verified except G0-k, R1.5 and T8 under way (2026-12-22)
 
-On branch `claude/codebase-refactor` (local; the guard allows pushes to two other branches only), from main `926d06b9`.
-**R0 done** (read-only, tree `926d06b9`): census and similarity tables per crate group and for the shell, the
-generation pipeline's causal data-flow graph (Ruling KL), and every proof-gate baseline, in
-`cartalith-native/docs/evidence/refactor-r0-2026-12-21/` (`baseline/README.md`: par_test 7 608 passed, 0 failed, 232
-ignored; 90 `coast_detail` digests stable over two runs; `device_stage_bench` CPU digest `terrain=c88c4ad7cf4a64f9
-civ=23d3e0d8aa93d235`; switch dumps; clippy 991 capped warnings, 7 deny findings stop the uncapped run; `cargo deny`
-advisories fail. `baseline_gui/README.md`: 9 of 15 gate probes red on at least one form before any change, named;
-`viewerframe` and the declutter export frames byte-stable; lod tile digest `4a97a55f7595ebf8`). **R1 designed**:
-`REFACTOR_DESIGN.md` (Fable xhigh), `REFACTOR_DESIGN_REVIEW.md` (Opus xhigh: land with changes),
-`CAUSAL_ORDER_DESIGN.md` (Fable xhigh), `CRATE_GRAPH_TARGET.md`; the owner's answers are Ruling LC items 1-11
-(findings and the causal order fixed before R2, after a T8 identity split; realism decides, app worlds may move, JS
-goldens never). The plan of record is `REFACTOR_PLAN.md` (committed `8e8aaaeb`; it places all 126 `cartalith-godot` `.rs` files, counted with `find src -name '*.rs'` at R0), **awaiting the owner's approval; no code has changed**.
+On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`, and in no build. The plan is `REFACTOR_PLAN.md`
+(steps, gates, order), the decisions Ruling LC items 1 to 20. **No generated world, save or JS golden has moved.**
+Evidence folders are under `cartalith-native/docs/evidence/`. "Verified" names who checked: an independent verifier, or
+a merged-tree check: `refactor-merge-verify-2026-12-21/` (on `cbbc4b51`, merged as `4ef9b46b`) and
+`refactor-merge-verify-2026-12-22/` (on `ca00bbc5`).
 
-### Refactor R2-0 lane C: the save re-save gate (G0-d, GT-save) and the `#[func]` shape dump (G0-e2, GT-func) (2026-12-21)
+**The merged tree (`cbbc4b51`): every gate that was run matches.** GT-par 7 625 passed, 0 failed, 238 ignored, 84 binaries;
+against R0 no test name gone and 23 added. GT-world twice `a24bdcc1…`. GT-bench CPU, GT-switch, 30 of the 90 GT-coast digests
+(`b1;c9`) equal to R0. GT-layer 13 of 13. Clippy as configured exits 0. **Not run there:** GT-save's app route (it needs the
+windowed probe), the other 60 GT-coast digests, GT-frame, GT-lod, GT-func, GT-export, GT-info, GT-base. Its timing was on a
+busy PC and is not a record.
 
-Test-only, branch `r2-0-lane-c` from `a3405de2`; no product code changed. **G0-d**: `cartalith-godot/tests/resave_gate.rs`
-re-saves three real archives (a populated format-3 project written by the app through `_resavefix_probe.gd --build`,
-committed as `tests/fixtures/resave_gate/populated_2026-12-21.ctl`; the pre-substrate format-2 fixture; the flat legacy
-fixture) and compares every member's name, order, method, decompressed and compressed bytes against the fixture itself
-(populated) or a committed record, plus the format-3 method rule. The default `cargo test` route is io-level
-(`read_project`/`write_project`) and **cannot see `project_bridge.rs`'s document builders** (a cdylib); the app route
-(probe re-save, then the `#[ignore]`d test with `RESAVE_APP_OUT`) covers them until T4. Mutants dropping a member, changing
-one member's method and writing `preview.png` Deflated went red on the io route, and one dropping the POI document in
-`project_bridge.rs` on the app route. **G0-e2**: `_func_shape_probe.gd` checks
-`_func_shape_list.txt` (all 929 `#[func]`s: 267 called, 662 excluded with reasons) against `ClassDB` and prints each
-called function's return type and keys with no world and with the G0-d world; byte-stable over two windowed runs.
-Evidence and commands: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/lane-c/README.md`.
-**Opus verification (2026-12-21): FIX FIRST.** G0-d confirmed (io and app routes green, record mode fails, four new mutants and `drop_readme` red, GT-par 7 612 / 0, 5 names added, 0 gone). G0-e2 is stable, but `market_table_ready` (called) starts the markers' job thread (`jobs` 0 -> 1), as can `get_roads_live`, and `vault_all_links` reads bound vault files: all three need to be excluded. Product finding: `param_switches` lacks the per-town `civ_bank_origin` that `switch_record` writes, so `town_open_report` flags every frozen bank-origin town on open. Evidence: `cartalith-native/docs/evidence/refactor-r2-0-2026-12-21/lane-c-verify/README.md`.
-**Fix round (2026-12-21):** `market_table_ready`, `get_roads_live` and `vault_all_links` excluded as found, and
-`vault_info` too (its `is_bound()` stats the bound vault's folder), found by tracing every called function's callees
-two hops; the shape dump is 534 lines, byte-identical over two windowed runs; the comparators are line-ending blind; the
-README states the `civ_bank_origin` open-report defect as the cause of the fixture's frozen-town warning (not fixed).
+**Since then:** `ca00bbc5` (with FX-06 and FX-15) gave GT-par 7 630 / 0 / 240 in 84 binaries, all 90 GT-coast digests, GT-world
+and GT-bench CPU equal; GT-frame and GT-save's app route were not run there. FX-09's verifier ran both GT-save routes, on
+`559f9f6d` (without FX-06 and FX-15). **No single run covers today's branch tip `db421d24`**, which holds all of them.
+
+| Step | State | Commits | Evidence folder |
+|---|---|---|---|
+| R0, census and baselines | done; read-only | `2466cf49`, `a74d4046`, `d8cc235b` | `refactor-r0-2026-12-21/` |
+| R1, design, review, causal order, plan | done; plan approved (Ruling LC item 12) | `aed85b8e`, `7133ab5a`, `9cc2a0fd`, `8e8aaaeb` | (root documents) |
+| G0-a, switch dump (GT-switch) | built, verified, merged | `a533e315`; merge `887339c1` | `refactor-r2-0-2026-12-21/lane-a/`, `lane-a-verify/` |
+| G0-b, per-field world digest (GT-world) | built; verifier: FIX FIRST (a dropped roster carry-over went unseen); fixed; merged and verified on the merged tree | `fe30857b`, fix `fc30f8df` | same |
+| G0-c, `stage-trace` feature | built, off by default; verifier: geology fields missing; fixed; merged. Feature-off digests verified on the merged tree | `9cde4a9f`, fixes `fc30f8df`, `74d6e9ce` | same |
+| G0-d, save re-save (GT-save) | built, verified, merged. App route last green on the FX-09b, FX-09d and FX-09e builds | `9a5fc40c`; merge `7f62e79a` | `lane-c/`, `lane-c-verify/` |
+| G0-e1, `_has` and `#[func]` join (GT-has) | built, verified, merged | `6fd2a9f7`; merge `c61993f7` | `lane-b/`, `lane-b-verify/` |
+| G0-e2, `#[func]` shapes (GT-func) | built; verifier: FIX FIRST (three called functions start a job or read files); fixed and re-run by its builder; merged. No second verifier yet (G0-k reruns it). Covers 267 of 929 | `9a5fc40c`, fix `8bb66e40` | `lane-c/`, `lane-c-verify/` |
+| G0-f1, frame gate (GT-frame) | built; verifier: FIX FIRST; fixed, 50 self-tests; merged. No second verifier yet (G0-k reruns it) | `6d65e925`, `b0ad5ed9`, fix `98c07340`; merge `14a3fa72` | `lane-d/`, `lane-d-verify/` |
+| G0-f2, masks | built from 4 or 5 runs a cell; 9 of 18 masked cells hold out of sample and gate pixels, the other 9 only report them (`INFO_CELLS`) | same | same |
+| G0-g, export digests (GT-export) | built, verified, merged. Does not cover the live export's lake rule (L-08, fixed at RR) | `6fd2a9f7`; merge `c61993f7` | `lane-b/`, `lane-b-verify/` |
+| G0-h, info-tile digest (GT-info) | built, verified, merged | same | same |
+| G0-i, world40k timing (GT-time) | built, digest verified, merged. One quiet run: 6 362 ms, median of 5 [6 335..6 378], PC | same | same |
+| G0-j, layering test (GT-layer) | built, verified, merged; two gaps the verifier found are fixed | `6fd2a9f7`, fix `ef33908b`; merge `a5a8d69b` | same |
+| G0-k, every "before" record | **not done**; owes the records not yet confirmed, a quiet GT-time run among them | none | none |
+| T8-a, T8-b, the stage split | **in progress** on `t8-stage-split`, started ahead of G0-k; nothing merged | none merged | none |
+| FX-12 probe repairs, FX-08a, FX-12p-e1, -e2 and -g1 | **in progress**, one branch each (`r1.5-fx12-probes`, `r1.5-fx08a`, `r1.5-fx12p`); nothing merged | none merged | none |
+| FX-03, FX-13, S-03, S-04, S-05 | **in progress** on `r1.5-shell-c`; nothing merged | none merged | none |
+| NQ-5, first half (`cartalith-io`) | **in progress** on `r1.5-nq5-io`; nothing merged. The wiring waits for FX-08a and the shell lanes | none merged | none |
+| FX-12, triage of the red GUI probes | diagnosed, merged; no code changed. Three product defects (OG-1, Ruling LC item 17); the rest are probe, fixture or timing faults; one cause (g2) not found. No independent check yet (it comes with the repairs' verification). **Repairs not merged** | `571d8200`, `a7f0c58e`; merge `c096a431` | `refactor-r1.5-fx12-2026-12-21/` |
+| FX-01, clippy completes as configured | built, merged, verified on the merged tree | `7f8b95cc`; merge `8c1a4036` | `refactor-merge-verify-2026-12-21/` |
+| FX-04, one `exclude_filter` on both presets | built, merged (`export_presets.cfg`). **No export was built, so no `.pck` was listed** (Ruling LC item 10 asks for it); build v.26.12.21-002 predates it | `a038e996` | none |
+| FX-07, stale example digest | done, merged (document only) | `f17cc9b7` | none |
+| FX-09b, FX-09d, FX-09e, crate upgrades | built, merged, verified on the merged tree. `cargo deny`: 16 advisories and 4 yanked at R0, 12 and 0 after these; FX-09a and FX-09c cleared the 12 | `1dd68d7e`, `116edb2f`, `c8d810cb` | `refactor-merge-verify-2026-12-21/` |
+| FX-06, panics in `#[func]` bodies | built, merged, verified on the merged tree (`ca00bbc5`). The 16 census bodies cannot panic from GDScript (each keeps its proof in a comment); the one reachable site, `export_print_sheet`, now refuses a wrong type | `9ae80b58`, `578f7bd7`, `ea9cfc7a`; merge `ab45e717` | `refactor-r1.5-fx06-2026-12-21/`, `refactor-merge-verify-2026-12-22/` |
+| FX-15a to FX-15d, shell GDScript against Rust | measured, merged, verified on the merged tree (`ca00bbc5`). No caller switched. a equal; b differs in HSL on greys (one 8-bit level at most); c one pin-glyph decision on 34 fill colours; d equal on Windows x86-64, **arm64 not run** (OG-9 open) | `20746223`, `7178409d`, `5e5f3496`, `14fd9bbc`; merge `ca00bbc5` | `refactor-r1.5-fx15-2026-12-21/`, `refactor-merge-verify-2026-12-22/` |
+| FX-09a, FX-09c, zip 9.9.0 and zstd 0.14.4 | built, verified by an independent verifier, merged. `cargo deny check`: `advisories ok`, 0 advisories. Saves re-save byte-equal on both routes; five damaged or odd shapes read differently (`SAVEFILE_COMPAT.md` §3.4). `exportdialog` was not run on the phone form | `f045f6dd`, `1cc51945`; merge `db421d24` | `refactor-r1.5-fx09-2026-12-21/`, `refactor-r1.5-fx09-verify-2026-12-22/` |
+| C-6a, the crater calibration sheet (OG-3) | done, merged; no code. Approved by the owner 2026-12-22 (Ruling LC item 20). C-6b not started | `09c95ea7`; merge `04a52157` | `refactor-r1.5-c6a-2026-12-21/` |
+| FX-10a, which std `hypot` and `exp` lines are parity-bound | done, merged; read-only list, no code changed. 297 lines: 58 std calls and 7 `sqrt` spellings to switch, with 7 paired port-only lines; the rest stay. No independent check. FX-10b not started | `9a38ebdd`; merge `712b7e63` | `refactor-r1.5-fx10a-2026-12-21/` |
+| Duplicate audit (Ruling LC items 15, 16) | done, read-only: 85 rows, 24 true, 29 separate, 32 near | `8d651a2f`, `4d053a8b`; merge `0d2915b7` | `refactor-dup-audit-2026-12-21/` |
+| Fable review of the near-duplicates (OG-11) | done, read-only; answered by Ruling LC item 18. No fix built | `a2778ae9`, `8807923c`; merge `45a63329` | same, `FABLE_REVIEW.md` |
+
+- **Withdrawn:** FX-05 (Ruling LC item 15).
+- **Found, not fixed:** every frozen town laid round a drawn river's edge is flagged "drawn by other town switches" on open;
+  no data changes (`town_layout_bridge::param_switches` lacks `civ_bank_origin`; fixed with FX-08a).
+- **Known limits of the gates:** `REFACTOR_PLAN.md` §2, and each lane's README.
 
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
 

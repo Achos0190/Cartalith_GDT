@@ -200,6 +200,10 @@ pub mod rock_paint;
 /// Wired: `cartalith-godot`'s static `WorldGen::preview_land_mask` calls it.
 pub mod preview;
 
+/// The New World dialog's plate count from the map width: the Rust candidate for the shell's rule, measured equal by
+/// FX-15a (`REFACTOR_PLAN.md` §3.3). No production caller until T6.
+pub mod plates;
+
 /// The generation stages `generate_terrain_inner` calls (`REFACTOR_PLAN.md` T8): one function per stage, each declaring
 /// what it reads and writes. Private: nothing outside generation may run a stage on its own.
 mod stages;

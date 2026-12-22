@@ -3320,3 +3320,71 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **Approved as a set:** fix S-04, H-02 and L-08 (gate only); merge S-02 (inside FX-13), S-03, S-05 and X-08 (inside
       FU-01, in the terrain form); keep every other NEAR row, with a comment saying why.
     - Every item that moves a world or a frame still goes to the owner first (OG-10).
+19. **Three questions from the documentation pass** (owner, 2026-12-21):
+    - **NQ-6, domes and maars may be sited near a world map's seam**, as everywhere else: `late_kinds` learns `world`.
+      A world-mover, built with the volcano steps of block D, frames first (OG-10).
+    - **NQ-5, a saved heightmap with a cell that is not a number opens, is repaired and warns**: bad cells are filled
+      from their neighbours, the user is told how many, and the file is left alone until they save. First measure what
+      the app does today.
+    - **`CLAUDE.md`** may name `claude/codebase-refactor` as a push branch and have its refactor rows corrected.
+
+    **NQ-4 (the coordinator's reading of OG-10, not a new decision):** a world-moving change without a switch waits on
+    its own branch, unmerged, until the owner has seen its frames.
+20. **OG-3, the crater calibration sheet is approved** (owner, 2026-12-22, on
+    `cartalith-native/docs/evidence/refactor-r1.5-c6a-2026-12-21/CRATER_CALIBRATION_SHEET.md`; the owner was told that the
+    ageing beats a flat share only slightly and that many source values came from summaries):
+    - **The rule and its constants as proposed:** settling to a share of 0.52 over 0.02 Myr, then wear with the ground at
+      4 m/Myr on quiet ground and about 370 m/Myr in mountain belts.
+    - **The starting depth is corrected** to the measured size law in the same step and behind the same switch
+      (`crater.own_age`). This widens CO-4, which was about ageing only.
+    - **The "Crater age" slider sets the wear speed:** middle as measured, left slower, right faster, never off. It no
+      longer shallows every crater (amends `DECISIONS.md` §7l-i; its objection, a slider that silently switches the model
+      off, is met by never reaching zero).
+    - **Ages stay evenly spread,** so a sharp young crater is rare. The design's "a few sharp young ones" is dropped.
+    C-6b still shows its frames first (OG-10).
+
+## Ruling LD: work on the globe (owner, 2026-12-22)
+
+The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
+become a thing also in cartalith to create on a globe"*. Asked how far, they chose **"Work on the globe"**: a globe is a
+place to create on, so painting, sculpting and placing things happen directly on it, besides seeing the world on it and
+computing plates on the sphere (Ruling IV). Asked when, they chose **with world-scale terrain**, after the refactor.
+
+- **It amends Ruling IS item 1** ("keep the map ... no spherical fly-through"): a globe view and editing on it are now
+  wanted. The rest of IS stands, including the bar that a 40 075 km world zoomed to 200 km looks like a native map.
+- **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
+  surface over today's grid. That is the design's first question, with the cost of each.
+- **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).
+21. **Night answers** (owner, 2026-12-22):
+    - **The remaining maths calls are matched to the reference too, the town generator first** (new step FX-10c, after
+      FX-10b): ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines take their helper.
+    - **Compile only what is new, and keep SSD writes low:** builder and verifier share one target dir, merged-tree checks
+      reuse `C:/cw/merge-target`, and a gate is not rerun on unchanged code. Generated test sweeps stay near 50 cases, in
+      memory. The proof gates are unchanged.
+    - The owner's two guard changes are committed; the two skill files' text on panics is corrected; old folders in
+      `C:/cw` are deleted, with `keep/br4-water-gaps`, `keep/b43-comments` and `keep/cb9-probes` kept as local branches.
+22. **Morning answers** (owner, 2026-12-22):
+    - **OG-4, Fable review 1 (`FR1.md`): go ahead** with the re-order's preparation and C-2 once the T8 check confirms that
+      nothing moved. The dynamic-lithology fix goes inside C-2. C-2 stays off until its frames are seen (OG-10).
+    - **The climate step before the ice runs on every world,** also with ice off (one more weather run there; amends CO-8's
+      "no added weather run"), on the owner's condition: *"As long as the glaciers and ice erosion are on the places the
+      climate would cause this"*. That is a bar for C-2: glaciers, ice erosion and the drawn ice lie where the climate that
+      feeds them puts them, measured and shown.
+    - **Ice opening a fjord** through the coast hold: its own row after the refactor, with frames.
+    - **NQ-5 widened:** damaged temperature and rainfall cells are repaired like heights, with the count in the message.
+    - **Same-seed regenerate (FX-08):** an edited town that is no longer generated waits in a visible list with a "put it on
+      the map" button; erosion, fjords, painted rock and assistant ground edits are not repeated and the user is warned
+      before the run, while Center landmasses is applied again; a journey over changed ground is laid again (as built); a
+      world whose towns were cleared on purpose stays empty.
+23. **Claude 5.6 models** (owner, 2026-12-22):
+    - **The app's `External` profile gets no default model: people decide themselves** (*"No default, people. Need. To
+      dexide"*). Amends Ruling DQ item 2, which shipped `claude-sonnet-5-5`. **Report only for now**, no app change until
+      the owner says so (`cartalith-native/docs/evidence/llm-claude-5-6-2026-12-22/README.md`).
+    - **For this project's own agents, Sonnet means `claude-sonnet-5-6`** (`.claude/settings.json`, from the next session).
+24. **Shell answers** (owner, 2026-12-22):
+    - **S-04 approved on its pictures** (OG-10): the dock's town thumbnail uses the City Viewer's framing; it merges once
+      its check passes.
+    - **A very wide river is limited in both the thumbnail and the City Viewer:** part of the river shows and the houses
+      keep at least about 60 % of their size. Pictures first.
+    - **The faction names in CIVIL's "Territory, food and resources" are fixed now** (`_fill_faction_economy` used the
+      faction id as an array index).

@@ -1,0 +1,20 @@
+control []
+MISSED  a new stale READ through a reborrow (&*st.flow_discharge into S21) | as it stands: - | regenerated: -
+seen    the same read written plainly (control) | as it stands: ['the_graph_file_matches_the_source'] | regenerated: -
+MISSED  a new WRITE through a reborrow (&mut *st.temperature into S21) | as it stands: - | regenerated: -
+MISSED  a new stage that prints no trace row, after the coast hold | as it stands: - | regenerated: -
+MISSED  a kernel called inline in the driver, after the coast hold | as it stands: - | regenerated: -
+MISSED  a statement that writes the field in the driver | as it stands: - | regenerated: -
+MISSED  a stage in a module the scan does not list | as it stands: - | regenerated: -
+MISSED  a new sub-driver that prints no row and takes the state whole | as it stands: - | regenerated: -
+seen    a new sub-driver, in place of the S21 call | as it stands: ['a_live_world_follows_the_graph', 'the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph'] | regenerated: ['a_live_world_follows_the_graph', 'the_recorded_worlds_follow_the_graph']
+MISSED  a stage put under a new if (the coast hold) | as it stands: - | regenerated: -
+MISSED  the refresh S19h put under an if at its CALL | as it stands: - | regenerated: -
+seen    a refresh stored by assignment, not let (a closing discharge) | as it stands: ['a_live_world_follows_the_graph', 'the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph', 'the_stale_values_are_exactly_the_allowed_ones', 'todays_invariants_hold'] | regenerated: ['a_live_world_follows_the_graph', 'the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph', 'the_stale_values_are_exactly_the_allowed_ones', 'todays_invariants_hold']
+seen    a planning copy handed to a stage under a new name | as it stands: ['the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph'] | regenerated: ['the_recorded_worlds_follow_the_graph']
+seen    the field handed on under another name (&mut) | as it stands: ['the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph', 'todays_invariants_hold'] | regenerated: ['the_recorded_worlds_follow_the_graph', 'todays_invariants_hold']
+seen    a stage called through a closure | as it stands: ['the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph'] | regenerated: ['the_recorded_worlds_follow_the_graph']
+seen    a read through a bundle built in the driver | as it stands: ['a_live_world_follows_the_graph', 'the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph', 'the_stale_values_are_exactly_the_allowed_ones', 'todays_invariants_hold'] | regenerated: ['a_live_world_follows_the_graph', 'the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph', 'the_stale_values_are_exactly_the_allowed_ones', 'todays_invariants_hold']
+MISSED  a parameter renamed (must stay green) | as it stands: - | regenerated: -
+seen    a stage given a lifetime parameter | as it stands: ['a_live_world_follows_the_graph', 'the_graph_file_matches_the_source', 'the_recorded_worlds_follow_the_graph'] | regenerated: ['a_live_world_follows_the_graph', 'the_recorded_worlds_follow_the_graph']
+control after []

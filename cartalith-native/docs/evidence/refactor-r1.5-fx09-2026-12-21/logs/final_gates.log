@@ -1,0 +1,35 @@
+par rc 0
+par_test: OK  passed 7625  failed 0  ignored 238  binaries 84  wall 683s  (workers 3, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+base 7840 now 7863 added 23 gone 0
+ADDED ('cartalith_godot', 'export_digest::export_digest')
+ADDED ('cartalith_godot', 'info_tile_digest::info_tile_digest')
+ADDED ('cartalith_godot', 'world_digest::world_digest')
+ADDED ('cartalith_godot', 'world_digest::world_digest_flip_isolation')
+ADDED ('layering', 'a_same_line_path_include_is_seen_and_a_comment_is_not')
+ADDED ('layering', 'an_inherited_workspace_rename_is_resolved_to_its_package')
+ADDED ('layering', 'an_upward_dev_edge_fails_and_a_stale_allowance_fails')
+ADDED ('layering', 'an_upward_normal_edge_fails_in_every_form')
+ADDED ('layering', 'control_is_green')
+ADDED ('layering', 'godot_free_lines_never_rise')
+ADDED ('layering', 'leaves_godot_wgpu_and_unranked_crates_are_held')
+ADDED ('layering', 'path_includes_are_the_known_26')
+ADDED ('layering', 'stage_trace_on_by_default_fails_and_off_by_default_passes')
+ADDED ('layering', 'the_godot_free_measure_counts_what_it_says')
+ADDED ('layering', 'the_ratchets_fail_on_growth_and_on_a_new_include')
+ADDED ('layering', 'the_reader_refuses_what_it_cannot_classify')
+ADDED ('layering', 'workspace_layering_holds')
+ADDED ('resave_gate', 'a_preview_is_written_stored')
+ADDED ('resave_gate', 'app_resave_matches_its_record')
+ADDED ('resave_gate', 'io_resave_matches_its_record')
+ADDED ('resave_gate', 'the_comparator_reports_each_kind_of_difference')
+ADDED ('resave_gate', 'the_populated_fixture_carries_every_kind_of_user_data')
+ADDED ('switch_dump', 'switch_dump')
+world rc 0
+export rc 0
+EXPORT digest-of-digests 0ed3a02f77429031 over 12 artifacts
+bench rc 0
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+clippy rc 0
+clippy capped rc 0
+ALLDONE

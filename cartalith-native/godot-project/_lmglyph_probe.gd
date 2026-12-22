@@ -26,6 +26,10 @@ var app: Node
 var _fail := 0
 var _out := ""
 var _shot_only := false
+## `settle`: wait until the busy overlay, the map tiles and any toast are done, so a frame does not depend on when it was taken.
+const Kit := preload("res://_probe_kit.gd")
+## The longest `_shot` waits for that, in ms, before it prints a FAIL: a labelled judgement, far above what it was seen to need.
+const SETTLE_MS := 60000
 var _sel_s: Array = []
 var _sel_l: Array = []
 
@@ -163,6 +167,10 @@ func _dist(a: PackedByteArray, b: PackedByteArray) -> int:
 func _shot(name: String) -> void:
 	if _out == "":
 		return
+	## The landmark run's busy overlay fades for half a second after it ends, a dark scrim at another alpha each run; wait it out.
+	var why: String = await Kit.settle(app, SETTLE_MS)
+	if why != "":
+		_check("the shell settled before %s" % name, false, "%s after %d ms" % [why, SETTLE_MS])
 	await _frames(3)
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
@@ -333,6 +341,11 @@ func _live() -> void:
 	if si >= 0:
 		var s: Dictionary = sets[si]
 		var saved: Array = ov._landmarks
+		## Two marks this close are what the declutter rule thins, and a hidden mark is never picked (`map_overlay.gd::_lm_hidden`),
+		## so with the rule on there is no contest to judge. Off for this leg, which tests which of two close marks a press picks; restored
+		## below.
+		## The rule itself is `_declutter_probe.gd`'s.
+		ov.declutter_enabled = false
 		## Offset by enough cells to put the centres ~6 px apart at this zoom
 		## (a cell here is well under a pixel at fit).
 		var off := maxi(1, ceili(6.0 / (rect.size.x / float(ov._gw))))
@@ -345,4 +358,5 @@ func _live() -> void:
 			% [spt, lpt, spt.distance_to(lpt), both_hit])
 		_check("L12 pointing at the settlement's centre picks the settlement", ov._pick_mark(spt, interior, rect)["s"] == si)
 		_check("L13 pointing at the landmark's centre picks the landmark", ov._pick_mark(lpt, interior, rect)["l"] == 0)
+		ov.declutter_enabled = true
 		ov.set_landmarks(saved)

@@ -3084,7 +3084,7 @@ mod tests {
         let mut png_z = vec![0u64; zmax as usize + 1];
         for i in 0..r.len() {
             let e = r.by_index_raw(i).unwrap();
-            let name = e.name().to_string();
+            let name = e.name().unwrap().into_owned();
             let z: usize = name.split('/').nth(1).unwrap().parse().unwrap();
             if name.starts_with("mask/") {
                 mask_z[z] += e.compressed_size();

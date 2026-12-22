@@ -443,6 +443,9 @@ Each cell is the median (min..max) of 18. `[measured]`
 
 ### 14.1 The bar, restated by the owner
 
+> **Amended by Ruling LD (2026-12-22), see §16:** a globe to work on is wanted, and whether the world model leaves the
+> grid is an open design question. The zoom bar below stands.
+
 Keep the map: no vertex/polygon world model, no spherical fly-through. A 40 075 km world zoomed to a 200 km view must
 look like a **native 200 km map at 2k, ideally 4k-8k**. That is 98 m down to 24 m a cell against the world's 19.6 km:
 **200-800 times** the base resolution, with landforms a native map of that width would have, not upsampled noise.
@@ -939,5 +942,10 @@ Order: refactor, WS-M0, WS-M1, owner go/no-go, WS-1 to WS-8.
 - **Q11. Snowlines.** Temperature recomputed from block heights (rain interpolated). *Default: yes.*
 
 ## 16. Spherical tectonics as a generation option (owner, 2026-12-05, Ruling IV)
+
+> **Widened 2026-12-22 (owner, Ruling LD): the globe is also a place to work.** Painting, sculpting and placing happen
+> directly on it. This lifts §14's "no spherical fly-through" for the view, not its zoom bar. To design first: does the
+> world model leave the equirect grid, or is the globe a view and an input surface over it? Then brush footprints near
+> the poles, distances and areas, picking, labels, old saves, and phones.
 
 For world-extent maps, a New World option computes plates on the sphere: seeds as unit vectors, great-circle Voronoi in `assign_plates` (and `build_plates`' Lloyd step), plate velocities as rotations about per-plate Euler poles, then rasterised to the equirect grid so every later stage reads the same layout. Motivation: on today's grid-space Voronoi, polar plates pinch into wedges on the globe and seeds stick at the top and bottom rows; a torus wrap is rejected (it joins the poles). Proof of concept: https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ. It is a §7p change (new worlds, its own switch, re-baseline); the GPU plate kernel needs the same metric. Related: the slope measurement of 2026-12-05 (`docs/evidence/slope-cellsize-it-2026-12-05/`) found terrain even per grid cell, not on the globe; if this option ever makes terrain even on the globe, the display slope and the measure tools take the cos(latitude) factor together. A future 3D sphere view reads the same plates.

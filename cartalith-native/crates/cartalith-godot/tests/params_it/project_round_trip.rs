@@ -192,7 +192,7 @@ fn the_tree_is_the_tree_the_specification_publishes() {
     cartalith_io::write_project(std::io::Cursor::new(&mut buf), &write).unwrap();
 
     let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&buf)).unwrap();
-    let mut names: Vec<String> = (0..archive.len()).map(|i| archive.by_index(i).unwrap().name().to_string()).collect();
+    let mut names: Vec<String> = (0..archive.len()).map(|i| archive.by_index(i).unwrap().name().unwrap().into_owned()).collect();
     names.sort();
     assert_eq!(
         names,
@@ -214,7 +214,7 @@ fn the_tree_is_the_tree_the_specification_publishes() {
     assert_eq!(archive.by_name("rasters/heightmap.delta-shuffled.f32").unwrap().size(), (n * 4) as u64);
     assert_eq!(archive.by_name("rasters/strahler_order.u8").unwrap().size(), n as u64);
     // `project.json` is first, so a truncated transfer is diagnosable (§3.1).
-    assert_eq!(archive.by_index(0).unwrap().name(), "project.json");
+    assert_eq!(archive.by_index(0).unwrap().name().unwrap(), "project.json");
 }
 
 /// Protects: a flat (v2.10-style) archive still opens through the project reader as `Layout::Flat`, with its parameters, heightmap and a restored parameter set intact, and reports no project layer.
@@ -361,7 +361,7 @@ fn measure_a_real_save() {
         let mut archive = zip::ZipArchive::new(std::io::Cursor::new(&buf)).unwrap();
         for i in 0..archive.len() {
             let e = archive.by_index_raw(i).unwrap();
-            println!("    {:<36} {:>10.3} MiB  (raw {:.2} MiB)", e.name(), mib(e.compressed_size()), mib(e.size()));
+            println!("    {:<36} {:>10.3} MiB  (raw {:.2} MiB)", e.name().unwrap(), mib(e.compressed_size()), mib(e.size()));
         }
     }
 }

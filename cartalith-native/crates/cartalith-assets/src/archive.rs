@@ -162,7 +162,7 @@ pub fn read_pack_entries<R: Read + Seek>(reader: R) -> Result<PackEntries, Archi
         // number and name instead of a generic "unsupported archive".
         let (name, method) = {
             let entry = archive.by_index_raw(i)?;
-            (entry.name().to_string(), entry.compression())
+            (entry.name()?.into_owned(), entry.compression())
         };
         if !matches!(method, CompressionMethod::Stored | CompressionMethod::Deflated) {
             #[allow(deprecated)] // the reference's error string carries the raw number

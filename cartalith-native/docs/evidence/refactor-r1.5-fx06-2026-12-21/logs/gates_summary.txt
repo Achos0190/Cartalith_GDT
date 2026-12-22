@@ -1,0 +1,17 @@
+par exit 0
+par_test: OK  passed 7626  failed 0  ignored 238  binaries 84  wall 833s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+base 7840 now 7864 added 24 gone 0
+switch exit 0
+A 99490df0ef233baf7f550748d89f49829c177e4d294bf4d30a4a22544602653f
+E 5ec467e2b74c0e2b8e8abeb5beed1f9d5f68dbd523e0155bb1f508bb12d17341
+N 6e52791f9f3f13f9cff0ca108df88f06b5c01ca0974575782cdbaa83a7c3533f
+K 99df3498ad3b4f90841eeefd92fbd24fc22c0e540584d381a8614ea9dbde4cbe
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+has exit 0
+14
+clippy exit 0
+world exit 0
+bench exit 0
+      1 terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+ALLDONE

@@ -115,6 +115,8 @@ the design reasoning; it carries no status. The ones in force, by area:
   `JOURNEY_PLANNER_SPEC.md`, `TRAVEL_LIBRARY_SPEC.md`, `STORY_MENUS_PROPOSAL.md`, `POPOUT_WINDOWS_SCOPE.md`.
 - **Assistant, vault and knowledge:** `LLM_ASSISTANT_SCOPE.md`, `ASSISTANT_ACTIONS_PROPOSAL.md`,
   `RAG_KNOWLEDGE_BASE_RESEARCH.md`, `VAULT_EDITOR_PROPOSAL.md`, `SMALL_LLM_ADDON_RESEARCH.md`.
+- **The codebase refactor:** `REFACTOR_PLAN.md` (the plan of record), `CAUSAL_ORDER_DESIGN.md`, `CRATE_GRAPH_TARGET.md`,
+  `CODEBASE_REFACTOR_PROPOSAL.md` (rules and gates), `POST_REFACTOR_DECISIONS.md`.
 - **Porting references:** `SAVEFILE_COMPAT.md`, `REFERENCE_DRIFT_v2.10_to_v2.11.md`, `REFERENCES.md`, `SKILLS.md`.
 
 The Contents table in `CLAUDE.md` is the index of every root-level document, one row each. `research/lod extra info.md` is

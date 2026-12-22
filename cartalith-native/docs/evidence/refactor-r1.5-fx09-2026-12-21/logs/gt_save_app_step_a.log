@@ -1,0 +1,34 @@
+    Finished `dev` profile [optimized + debuginfo] target(s) in 2m 56s
+526f4a61de206ba0fe074ef44afc15ec356c91333b2c8d16e28a8968f1d091b9 *C:/cw/fx09app/target/debug/cartalith_godot.dll
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK project_open(project_pre_substrate_2026-09-24.zip)
+    open warnings: []
+  OK project_save_with_documents -> C:/cw/fx09app/out-a/presub_resaved.ctl
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+cartalith-godot: legacy import: state.civ: 7 faction rows -- faction colours are not stored in the flat layout, so this build's palette supplies them (SAVEFILE_COMPAT.md 15.3)
+cartalith-godot: legacy import: state.places: 1 point of kind "shrine" not imported -- this build has no hand-placed point-of-interest record
+cartalith-godot: legacy import: state.places: 1 place with no kind (the "designate places" tool) not imported -- not a settlement
+cartalith-godot: legacy import: state.places[].economicImportance: carried by 21 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.places[].tradePop: carried by 13 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.places[].tradeVolume: carried by 21 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.civ.ways: 43 ways not imported -- Ruling AU covers settlements, labels and icons, and a way's endpoints index the places array, which this import filters
+[INFO cartalith-gen] [open +0.1 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.1 s)
+[INFO cartalith-gen] [open +0.1 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.1 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.1 s
+  OK project_open(legacy_records_seed24601.zip)
+    open warnings: ["state.civ: 7 faction rows -- faction colours are not stored in the flat layout, so this build\'s palette supplies them (SAVEFILE_COMPAT.md 15.3)", "state.places: 1 point of kind \"shrine\" not imported -- this build has no hand-placed point-of-interest record", "state.places: 1 place with no kind (the \"designate places\" tool) not imported -- not a settlement", "state.places[].economicImportance: carried by 21 settlements, no home in this build, not imported", "state.places[].tradePop: carried by 13 settlements, no home in this build, not imported", "state.places[].tradeVolume: carried by 21 settlements, no home in this build, not imported", "state.civ.ways: 43 ways not imported -- Ruling AU covers settlements, labels and icons, and a way\'s endpoints index the places array, which this import filters"]
+  OK project_save_with_documents -> C:/cw/fx09app/out-a/legacy_resaved.ctl
+resavefix probe: PASS
+probe rc 0
+total 368
+-rw-r--r-- 1 Vincent 197121  63811 Dec 21 23:37 legacy_resaved.ctl
+-rw-r--r-- 1 Vincent 197121 214117 Dec 21 23:37 populated_resaved.ctl
+-rw-r--r-- 1 Vincent 197121  92322 Dec 21 23:37 presub_resaved.ctl
+test app_resave_matches_its_record ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s

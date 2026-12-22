@@ -1,0 +1,88 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+[BOOT] leg=desktop viewport=1920x1080 force-touch=false seed=77021
+Cartalith shell build f5767be96ce8
+ERROR: Couldn't open directory at path "C:/cw/fx12b_scr/civilcensus_desktop_a/appdata/Godot/app_userdata/Cartalith fx12bg/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+  ok   density is DESKTOP (pointer)   is_touch=false
+  info preferences: units=km
+  ok   before generation there is no world yet
+  ok   before any world: Populate's two buttons exist once each, disabled   n=2 [Clear places & routes disabled=true; Auto-populate world disabled=true]
+  ok   a world was generated   seed=77021 grid=256x192 2382 ms
+  ok   CIVIL is the active domain
+  ok   the CIVIL dock is on screen
+  ok   over the world: Populate's two buttons were rebuilt, enabled   n=2 [Clear places & routes disabled=false; Auto-populate world disabled=false]
+  ok   the CIVIL dock builds at least one category   n=13
+  info 13 categories in dock order: Populate | Settlements | Landmarks | Routes & ways | Travel | Factions | Territories | Relationships | Military | Culture | Religion | Economy | Timeline
+  ok   the dock builds Ruling L's thirteen, in the tree's order   got=[Populate | Settlements | Landmarks | Routes & ways | Travel | Factions | Territories | Relationships | Military | Culture | Religion | Economy | Timeline]
+  ok   entering CIVIL opens its floor, Populate, and nothing else   open=[Populate]
+  ok   entering CIVIL leaves the rail at its seeded node, landmarks (HEAD's entry mode; closing the gap to Populate's owner is plan C1, the owner's)   mode=landmarks owner_of_open=factions
+  ok   ...and the rail foot reads LANDMARKS   foot=[LANDMARKS]
+  ok   [01] Populate opens
+  ok   [01] Populate has content   records=9 visible=9 interactive=5 disabled=1
+  ok   [02] Settlements opens
+  ok   [02] Settlements has content   records=918 visible=46 interactive=246 disabled=0
+  ok   [03] Landmarks opens
+  ok   [03] Landmarks has content   records=513 visible=154 interactive=180 disabled=0
+  ok   [04] Routes & ways opens
+  ok   [04] Routes & ways has content   records=24 visible=24 interactive=16 disabled=0
+  ok   [04] Routes & ways's â€º SEA LANES heading and rows draw at the Â§ inset   heading_x=14 rows_x=14 section_x=14 (Â§ WHERE THE STYLE LIVES)
+  ok   [05] Travel opens
+  ok   [05] Travel has content   records=10 visible=10 interactive=4 disabled=0
+  ok   [05] Travel asks for no more width than its Journey planning notes (190 + 14 + 12 = 216, HEAD's)   body_min=216
+  ok   [06] Factions opens
+  ok   [06] Factions has content   records=12 visible=12 interactive=9 disabled=0
+  ok   [07] Territories opens
+  ok   [07] Territories has content   records=23 visible=14 interactive=14 disabled=0
+  ok   [08] Relationships opens
+  ok   [08] Relationships has content   records=20 visible=20 interactive=16 disabled=0
+  ok   [09] Military opens
+  ok   [09] Military has content   records=291 visible=52 interactive=249 disabled=0
+  ok   [10] Culture opens
+  ok   [10] Culture has content   records=11 visible=11 interactive=8 disabled=0
+  ok   [11] Religion opens
+  ok   [11] Religion has content   records=5 visible=5 interactive=4 disabled=0
+  ok   [12] Economy opens
+  ok   [12] Economy has content   records=27 visible=13 interactive=3 disabled=0
+  ok   [12] Economy's â€º BY FACTION heading and rows draw at the Â§ inset   heading_x=14 rows_x=14 section_x=14 (Â§ NOT BUILT)
+  ok   [13] Timeline opens
+  ok   [13] Timeline has content   records=34 visible=19 interactive=13 disabled=0
+  ok   [13] Timeline's â€º SIMULATE COLLAPSE / RECOVERY heading and rows draw at the Â§ inset   heading_x=14 rows_x=14 section_x=14 (Â§ NOT BUILT)
+  info (dock) outside every category: records=1 visible=1
+  ok   placed x1: Populate | POPULATE |  | Button "Auto-populate world"   got=1
+  ok   placed x1: Populate | POPULATE |  | Button "Clear places & routes"   got=1
+  ok   placed x1: Populate |  |  | Button "Placement model â†’ File â–¸ New worldâ€¦"   got=1
+  ok   placed x1: * | * | * | Button "Auto-populate world"   got=1
+  ok   placed x1: Settlements |  |  | Label "Â§ DIAGNOSTICS"   got=1
+  ok   placed x1: * | * | * | Label "Â§ DIAGNOSTICS"   got=1
+  ok   placed x1: Settlements |  |  | Label "Â§ COASTAL SETTLEMENTS"   got=1
+  ok   placed x1: Routes & ways |  |  | Label "Â§ NETWORK"   got=1
+  ok   placed x1: * | * | * | Label "Â§ NETWORK"   got=1
+  ok   placed x1: Routes & ways | NETWORK |  | Button "Generate roads"   got=1
+  ok   placed x1: Routes & ways | NETWORK |  | Button "Clear ways & journeys"   got=1
+  ok   placed x1: Routes & ways |  |  | Button "â€º SEA LANES"   got=1
+  ok   placed x1: Travel | JOURNEY PLANNING |  | Button "â€º ROUTES"   got=1
+  ok   placed x1: Economy |  |  | Label "Â§ TRADE BALANCE"   got=1
+  ok   placed x1: Economy |  |  | Label "Â§ TRADE FLOWS"   got=1
+  ok   placed x1: Economy | TRADE FLOWS |  | Button "Match trade flows"   got=1
+  ok   placed x0: * | * | * | Label "Â§ FLOWS"   got=0
+  ok   placed x1: Economy |  |  | Button "â€º BY FACTION"   got=1
+  ok   placed x1: Culture | PROFILES |  | Button "Which faction has which culture â†’ Factions â–¸ Identity"   got=1
+  ok   placed x1: Timeline |  |  | Button "â€º SIMULATE COLLAPSE / RECOVERY"   got=1
+  ok   placed x1: Timeline |  | SIMULATE COLLAPSE / RECOVERY | Button "Simulate"   got=1
+  info ERROR  core/io/dir_access.cpp:574 get_files_at(): Couldn't open directory at path "C:/cw/fx12b_scr/civilcensus_desktop_a/appdata/Godot/app_userdata/Cartalith fx12bg/Worlds".
+  info logged: 1 ERROR, 0 WARNING
+  ok   no SCRIPT ERROR anywhere in the run   script_errors=0
+  ok   census written to C:\cw\fx12b_fin\frames\civilcensus\desktop_a\census.tsv
+
+_civilcensus_probe [desktop]: PASS

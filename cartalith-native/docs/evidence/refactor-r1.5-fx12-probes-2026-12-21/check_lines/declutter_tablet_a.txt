@@ -1,0 +1,102 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build f5767be96ce8
+ERROR: Couldn't open directory at path "C:/cw/fx12b_scr/declutter_tablet_a/appdata/Godot/app_userdata/Cartalith fx12bg/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:574)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_world_grid (res://shell/open_project_dialog.gd:1163)
+       [3] _refresh (res://shell/open_project_dialog.gd:1027)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5663)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2955)
+form: tablet, viewport (1700, 1000)
+PASS a world generated
+DECL tablet landmarks=543 shown_fit=167 in_view=163 zoom=0.968 declutter=true
+shot declutter_tablet_fit.png
+PASS landmarks exist (543)
+PASS B1 shown places at fit 163 <= 170 (167 pins)
+DECL tablet window_places=163 of 525 candidates (0.31)
+PASS B1 pins in the visible window 163 of 525 candidate places (0.31) <= 0.60
+PASS B1 shown at fit 167 >= 8 (the map is not blanked)
+DECL tablet worst_head_overlap=0.0000
+PASS B2 no two shown heads overlap (worst 0.0000)
+PASS B2b no shown tip lies on another shown head (0)
+PASS B7 every hidden pin (340) has a conflicting shown pin of equal or higher rank (0 without)
+PASS B8 no hidden pin is tilted by Ruling FA (0)
+PASS B3 hidden set identical under a 1 px rect pan
+PASS B3 hidden set identical under a 37,53 px rect pan
+PASS B3 hidden set identical after the live camera moved 1 px
+PASS some pin is hidden at the fit zoom (340)
+PASS B5 a selected pin is shown
+PASS B5 and hidden again once deselected
+PASS B5 a pin with a linked note is shown
+PASS B5 an un-noted twin stays hidden
+PASS B5b two clashing noted pins (10, 29) are both shown
+PASS B5 a user POI is hit at its head (index 0)
+PASS B6 hidden pin 10 is not picked at its own head (got -1)
+PASS B6 hits_at does not list the hidden pin
+DECL tablet shown_x2=292 (fit 167)
+PASS B4 2x zoom shows more pins (167 -> 292)
+PASS B2 at 2x too: no head overlap (0.0000)
+PASS B6 control: once shown (2x) pin 10 is picked at its head (got 10)
+PASS B4b law off: 2x zoom shows more pins (167 -> 292)
+DECL tablet shown_x4=391
+shot declutter_tablet_x4.png
+DECL tablet circles shown_landmarks=236 shown_settlements=14 worst_overlap=0.0000 declutter=true
+shot declutter_tablet_circles_fit.png
+DECL tablet circles_baseline landmarks=507 settlements=16 worst_overlap=0.9518
+PASS C1 Circles baseline overlaps (0.952) so there is something to thin
+PASS C1 Circles shows fewer marks than with the rule off (236+14 < 507+16)
+PASS C1 Circles map is not blanked (236 landmarks, 14 settlements)
+PASS C1 landmark set equals the independent walk (271 hidden vs 271)
+PASS C1 settlement set equals the independent walk (2 hidden vs 2)
+PASS C2 no two shown Circles marks overlap (worst 0.0000)
+PASS C3 Circles hidden set identical under 1 px and 37,53 px pans
+PASS C4 some Circles landmark is hidden (271)
+PASS C4 a selected Circles landmark is shown
+PASS C4 and hidden again once deselected
+PASS C4 a noted Circles landmark is shown
+PASS C4 and hidden again once the note is gone
+PASS C5 hidden Circles landmark 6 is not picked at its centre (got -1)
+PASS C5 hits_at does not list the hidden Circles landmark
+PASS C5 control: once selected the same point picks it (got 6)
+PASS C4 every capital settlement is shown in Circles (7 capitals)
+PASS C5 the plan draws all 2 thinned settlements as dots (0 not)
+PASS C5 and no shown settlement disc as a dot (0)
+PASS C5 a thinned Circles settlement is not picked at its centre (got -1)
+PASS C5 hits_at does not list the thinned Circles settlement
+PASS C6 the Pins set differs from the Circles set (340 vs 271) and equals its own walk
+PASS C6 and back to Circles gives the Circles set again
+PASS X0 the export copy builds ()
+DECL tablet export_pins px=2048 landmarks=163/543 settlements=60/246 worst_overlap=0.0000 declutter=true
+shot declutter_tablet_export_pins.png
+DECL tablet export_pins_baseline landmarks=507 settlements=246
+PASS X1 [pins] the export thins (163+60 < 507+246)
+PASS X1 [pins] the export is not blanked (163 landmarks, 60 settlements)
+PASS X1 [pins] landmark set equals the independent walk
+PASS X1 [pins] settlement set equals the independent walk
+PASS X2 [pins] no two shown export marks overlap (worst 0.0000)
+PASS X3 [pins] the export set is the same under a pan of the rect
+PASS X4 [pins] the export draws all 186 thinned settlements as dots (0 not)
+PASS X6 [pins] an export landmark head follows the screen's pin law, floor magnified by the gain (0 of 60 off; 60 floored; gain 2.04)
+PASS X6b [pins] the size-law branch is reached (law 58.6 px > floor 29.3 px at 40 units)
+PASS X6b [pins] a head past the floor follows units * rect_w / 1400 (got 58.600, want 58.600)
+PASS X0 the export copy builds ()
+DECL tablet export_circles px=2048 landmarks=224/543 settlements=183/246 worst_overlap=0.0000 declutter=true
+shot declutter_tablet_export_circles.png
+DECL tablet export_circles_baseline landmarks=507 settlements=246
+PASS X1 [circles] the export thins (224+183 < 507+246)
+PASS X1 [circles] the export is not blanked (224 landmarks, 183 settlements)
+PASS X1 [circles] landmark set equals the independent walk
+PASS X1 [circles] settlement set equals the independent walk
+PASS X2 [circles] no two shown export marks overlap (worst 0.0000)
+PASS X3 [circles] the export set is the same under a pan of the rect
+PASS X4 [circles] the export draws all 63 thinned settlements as dots (0 not)
+PASS X6 [circles] an export landmark head follows the screen's pin law, floor magnified by the gain (0 of 60 off; 60 floored; gain 2.04)
+PASS X6b [circles] the size-law branch is reached (law 58.6 px > floor 29.3 px at 40 units)
+PASS X6b [circles] a head past the floor follows units * rect_w / 1400 (got 58.600, want 58.600)
+== done: 0 failed ==

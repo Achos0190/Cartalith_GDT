@@ -1,0 +1,26 @@
+03:55 commit d99e40a3 Merge t8-c-stage-graph 4905670c into t8-verify (verification only)
+04:04 GT-bench CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]; trace lines 0
+04:05 GT-bench GPU DIGEST terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852 settlements=45 ways=65 gpu_stages_used=["plate_assignment", "base_field_blur"]
+04:05 GT-world lines 420 sha256 a24bdcc1abe33e8a407d939fc283c45db692c86b66c97bfbc7f649da9db7cb7b
+04:05 GT-lod digest-of-digests 4a97a55f7595ebf8 
+04:06 GT-lod digest-of-digests 4a97a55f7595ebf8 
+04:06 GT-lod digest-of-digests 4a97a55f7595ebf8 
+04:06 GT-export 13 lines IDENTICAL; GT-info 97 lines IDENTICAL
+04:19 GT-coast r0 90 run 90 IDENTICAL ; trace lines 0
+04:20 reference worlds, feature off: 17/17 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.41s
+04:30 GT-trace bench 44 old lines of 54 IDENTICAL; DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+04:46 GT-trace coast 4050 lines (lane A 4050) IDENTICAL
+04:47 reference traces, feature on: 17/17 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 10.99s
+04:48 trace format test: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 459 filtered out; finished in 0.00s
+04:55 GT-par par_test: OK  passed 7635  failed 0  ignored 241  binaries 86  wall 418s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+04:55 names: 7840 7876 removed 0 added 36 
+04:55 GT-switch A 99490df0 E 5ec467e2 N 6e52791f K 99df3498 
+04:55 GT-save io test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+04:56 GT-layer test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+04:57 GT-lint base 991 new 988 new (line-insensitive) extra 5 gone 8 
+04:58 clippy as configured exit 0
+04:59 stage_graph with the feature: test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+05:00 GT-base fh_r2 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1627 filtered out; finished in 71.65s
+05:02 GT-base g1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1629 filtered out; finished in 87.89s
+05:03 debug DLL exit 0
+05:03 done
