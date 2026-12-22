@@ -1,0 +1,97 @@
+base HEAD 338a5d17b Merge r1.5-c5c6-verify: C-5 volcano ageing and C-6b craters (both switched off), lava domes at most 300 m dirty 0
+base built 18:00 dirty after 0
+base worlds test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1635 filtered out; finished in 101.22s lines 1983
+18:02
+base towns test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1635 filtered out; finished in 249.18s lines 530
+18:06
+base coast test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 825.92s
+r0 90 run 90
+DIFF
+8,24c8,24
+18:20
+merged HEAD 026187c92 Merge branch 'r1.5-fx10bc' into r1.5-seammaths-verify dirty 0
+merged built 18:45 dirty after 0
+merged worlds test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 109.72s lines 1973
+18:47
+merged seam test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 42.83s
+18:48
+merged towns test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 234.55s lines 530
+18:52
+merged coast test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 878.57s
+r0 90 run 90
+DIFF
+8,24c8,24
+19:06
+19:06 HEAD 026187c92 Merge branch 'r1.5-fx10bc' into r1.5-seammaths-verify dirty 0
+19:07 GT-bench terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+19:07 GT-world test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 21.61s lines 420
+19:08 GT-lod digest-of-digests 24554e6069c08462
+19:08 GT-export test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 4.12s lines 13; differ from lane B's record: 24
+19:08 GT-info test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 0.81s differ from lane B's: 0
+19:10 ignored baselines fh_r2_baseline: test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 1631 filtered out; finished in 136.13s
+thread 'fh_r2_baseline::fh_r2_m1_moves_zero_bytes_against_m0' (8208) panicked at crates\cartalith-godot\src\fh_r2_baseline.rs:776:5:
+FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 1631 filtered out; finished in 136.13s
+19:12 ignored baselines g1_baseline: test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 1632 filtered out; finished in 110.61s
+thread 'g1_baseline::ea0_ecological_ordering_diagnostic' (14488) panicked at crates\cartalith-godot\src\g1_baseline.rs:1034:5:
+FAILED
+thread 'g1_baseline::g1_0_baseline_columns' (20120) panicked at crates\cartalith-godot\src\g1_baseline.rs:400:5:
+FAILED
+19:13 ignored baselines knowledge: test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 1620 filtered out; finished in 74.65s
+thread 'knowledge_bridge::tests::committed_fixture_worlds_equal_what_the_engine_produces_today' (17236) panicked at crates\cartalith-godot\src\knowledge_bridge.rs:1189:13:
+FAILED
+test result: FAILED. 17 passed; 1 failed; 0 ignored; 0 measured; 1620 filtered out; finished in 74.65s
+chaindone
+HEAD 026187c92 Merge branch 'r1.5-fx10bc' into r1.5-seammaths-verify dirty 3
+19:13 HEAD 026187c92 Merge branch 'r1.5-fx10bc' into r1.5-seammaths-verify dirty 3
+19:16 stage_reference with trace test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.33s
+19:33 GT-par thread 'knowledge_bridge::tests::committed_fixture_worlds_equal_what_the_engine_produces_today' (20120) panicked at crates\cartalith-godot\src\knowledge_bridge.rs:1189:13:
+seed 71077345: the committed world differs from the engine's output; regenerate
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+19:33 GT-save io test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+19:33 GT-layer test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+19:34 clippy against the base: base 988 new 988 new (line-insensitive) extra 0 gone 0 errors in new 0 
+19:34 clippy against R0: base 991 new 988 new (line-insensitive) extra 5 gone 8 EXTRA 1 ('clippy::collapsible_if', 'crates/cartalith-engine/src/stages/surface.rs', 'this `if` statement can be collapsed') 
+19:34 gates2done
+19:34
+20:12
+-rwxr-xr-x 2 Vincent 197121 45829632 Dec 22 20:15 C:/cw/c6b-target/debug/cartalith_godot.dll
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 58.44s
+test result: FAILED. 124 passed; 1 failed; 8 ignored; 0 measured; 1505 filtered out; finished in 16.30s
+54768 C:/cw/c6b_smv/pow_args.txt
+tail: option used in invalid context -- 1
+arm none 424
+arm water 424
+arm copper 434
+arm ocean 424
+arm cost 424
+arm village 424
+arm water,copper,ocean,cost,village 434
+arm copper,ocean,cost,village 434
+arm water,ocean,cost,village 424
+arm water,copper,cost,village 434
+40 C:/cw/c6b_smv/belief.txt
+chain2done
+20:35
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 346.04s
+nocapdone
+20:42
+-rw-r--r-- 1 Vincent 197121 271009 Dec 22 20:46 C:/cw/c6b_smv/base/town15.json
+-rw-r--r-- 1 Vincent 197121 258322 Dec 22 20:50 C:/cw/c6b_smv/merged/town15.json
+townsdone
+base fh_r2_m1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1635 filtered out; finished in 23.91s
+base g1_baseline test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 1630 filtered out; finished in 108.30s
+base committed_fixture_worlds test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1635 filtered out; finished in 6.13s
+seam fh_r2_m1 test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 21.95s
+seam g1_baseline test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 1631 filtered out; finished in 108.59s
+seam committed_fixture_worlds test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 6.21s
+attributed
+mudflats line, engine tests: 410 passed 0 failed
+linedone
+20:58
+control with regenerated fixtures: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1634 filtered out; finished in 8.17s
+s4done
+21:05
+GT-save app route test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+alldone
+21:05

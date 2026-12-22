@@ -1,0 +1,28 @@
+off: none                         planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 5, renamed 4; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: none                         planet-c | against all off: places 54 -> 49, kept 45; kind changed 3, people changed 3, renamed 7; drawn roads 65 -> 58, same course 40; lanes 4 -> 5, same 4; territory same, provinces same
+off: water                        planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 5, renamed 4; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: water                        planet-c | against all off: places 54 -> 49, kept 45; kind changed 3, people changed 3, renamed 7; drawn roads 65 -> 58, same course 40; lanes 4 -> 5, same 4; territory same, provinces same
+off: copper                       planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 0, renamed 0; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: copper                       planet-c | against all off: places 54 -> 54, kept 54; kind changed 0, people changed 0, renamed 0; drawn roads 65 -> 65, same course 65; lanes 4 -> 4, same 4; territory same, provinces same
+off: ocean                        planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 5, renamed 4; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: ocean                        planet-c | against all off: places 54 -> 49, kept 45; kind changed 3, people changed 3, renamed 7; drawn roads 65 -> 58, same course 40; lanes 4 -> 5, same 4; territory same, provinces same
+off: cost                         planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 5, renamed 4; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: cost                         planet-c | against all off: places 54 -> 49, kept 45; kind changed 3, people changed 3, renamed 7; drawn roads 65 -> 58, same course 40; lanes 4 -> 5, same 4; territory same, provinces same
+off: village                      planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 5, renamed 4; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: village                      planet-c | against all off: places 54 -> 49, kept 45; kind changed 3, people changed 3, renamed 7; drawn roads 65 -> 58, same course 40; lanes 4 -> 5, same 4; territory same, provinces same
+off: copper,ocean,cost,village    planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 0, renamed 0; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: copper,ocean,cost,village    planet-c | against all off: places 54 -> 54, kept 54; kind changed 0, people changed 0, renamed 0; drawn roads 65 -> 65, same course 65; lanes 4 -> 4, same 4; territory same, provinces same
+off: water,ocean,cost,village     planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 5, renamed 4; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: water,ocean,cost,village     planet-c | against all off: places 54 -> 49, kept 45; kind changed 3, people changed 3, renamed 7; drawn roads 65 -> 58, same course 40; lanes 4 -> 5, same 4; territory same, provinces same
+off: water,copper,cost,village    planet-a | against all off: places 55 -> 55, kept 55; kind changed 0, people changed 0, renamed 0; drawn roads 61 -> 61, same course 61; lanes 1 -> 1, same 1; territory same, provinces same
+off: water,copper,cost,village    planet-c | against all off: places 54 -> 54, kept 54; kind changed 0, people changed 0, renamed 0; drawn roads 65 -> 65, same course 65; lanes 4 -> 4, same 4; territory same, provinces same
+
+Eight more planets, the app's settings, all five wraps off against on:
+planet-11 | places 55 -> 55, kept 55; kind changed 0, people changed 0, renamed 0; drawn roads 67 -> 67, same course 67; lanes 0 -> 0, same 0; territory same, provinces same
+planet-222 | places 55 -> 55, kept 55; kind changed 0, people changed 2, renamed 2; drawn roads 64 -> 64, same course 64; lanes 2 -> 2, same 2; territory same, provinces same
+planet-3333 | places 47 -> 47, kept 47; kind changed 0, people changed 7, renamed 5; drawn roads 49 -> 49, same course 49; lanes 1 -> 1, same 1; territory same, provinces same
+planet-4444 | places 50 -> 50, kept 50; kind changed 0, people changed 0, renamed 0; drawn roads 55 -> 55, same course 55; lanes 2 -> 2, same 2; territory same, provinces same
+planet-5555 | places 52 -> 52, kept 52; kind changed 0, people changed 4, renamed 2; drawn roads 62 -> 62, same course 62; lanes 0 -> 0, same 0; territory MOVED, provinces MOVED
+planet-6789 | places 49 -> 49, kept 49; kind changed 0, people changed 0, renamed 0; drawn roads 62 -> 62, same course 62; lanes 1 -> 1, same 1; territory same, provinces same
+planet-78901 | places 46 -> 46, kept 46; kind changed 0, people changed 2, renamed 0; drawn roads 50 -> 50, same course 50; lanes 0 -> 0, same 0; territory MOVED, provinces MOVED
+planet-890123 | places 48 -> 48, kept 48; kind changed 0, people changed 0, renamed 0; drawn roads 53 -> 53, same course 53; lanes 0 -> 0, same 0; territory MOVED, provinces MOVED

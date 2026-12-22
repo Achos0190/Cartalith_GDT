@@ -1,0 +1,22 @@
+r800: 60 fields; moved: civ.ways 
+    land 1087878 ; lake cells 3882 ; river cells 56561 ; settlements 48, roads 69, lanes 13
+r1600: 60 fields; moved: civ.sea_routes 
+    land 889741 ; lake cells 9365 ; river cells 46582 ; settlements 45, roads 65, lanes 10
+    lane 3 Islaislaelybend → Brynilawash 433.1909: km 433.1909 -> 431.5784, points 144 -> 143, farthest aside 2.24/3.61 cells
+r3200: 60 fields; moved: civ.ways 
+    land 1892219 ; lake cells 77359 ; river cells 80421 ; settlements 48, roads 69, lanes 0
+r400-rivers: 60 fields; moved: none 
+    land 399138 ; lake cells 4113 ; river cells 111959 ; settlements 40, roads 55, lanes 3
+arch800: 60 fields; moved: civ.sea_routes 
+    land 102102 ; lake cells 2358 ; river cells 7748 ; settlements 39, roads 52, lanes 21
+slow-spin: 60 fields; moved: civ.ways 
+    land 483935 ; lake cells 8983 ; river cells 34760 ; settlements 44, roads 62, lanes 8
+aged-craters: 60 fields; moved: civ.sea_routes 
+    land 466343 ; lake cells 949 ; river cells 46936 ; settlements 41, roads 60, lanes 14
+    lane 13 Loraveneshbend → Qirrahdahnfaroasis 78.2985: km 78.2985 -> 77.6810, points 38 -> 38, farthest aside 1.41/1.41 cells
+planet-a: 60 fields; moved: none 
+    land 1444876 ; lake cells 193978 ; river cells 126198 ; settlements 55, roads 75, lanes 1
+planet-b: 60 fields; moved: civ.ways 
+    land 617292 ; lake cells 9164 ; river cells 68398 ; settlements 54, roads 69, lanes 4
+planet-c: 60 fields; moved: civ.ways 
+    land 271709 ; lake cells 81426 ; river cells 43969 ; settlements 49, roads 85, lanes 5

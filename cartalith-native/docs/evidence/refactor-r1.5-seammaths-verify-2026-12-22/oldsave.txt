@@ -1,0 +1,34 @@
+== first opening
+OPEN ok=true warnings:
+  WARN 1 frozen town was drawn by older rules or other town switches (open the town in the City Viewer to re-lay)
+FROZEN count 1
+LAYOUT 0 frozen=false f9e8fce53dc470dafe8620ad0ef405a0
+TOWN 1 { "frozen": true, "manual": true, "year": 0, "pop_now": 2218, "pop": 2218, "chip": false, "rules_version": 30, "rules_version_now": 31, "anchors": 0, "detached": 0, "reasons": ["drawn by rules v30 (current v31)"] }
+  CHECK { "ok": true, "verdict": "unchanged", "reasons": ["drawn by rules v30 (current v31)"], "detail": [] }
+LAYOUT 1 frozen=true c6e246fdfb77f4ae0038b0baefdb24e0
+LAYOUT 2 frozen=false 7e648cf502e55cf82072e8f663ac425a
+LAYOUT 3 frozen=false da2ce4de17f3a9a3610296e06e03d43c
+LAYOUT 4 frozen=false fd3d83704db98511eb895e44b6b40693
+LAYOUT 5 frozen=false df7ae77b9b7330bf459243da3080a256
+LAYOUT 6 frozen=false 56fbcf30d6b7983d02f1f6c1dd77e06a
+LAYOUT 7 frozen=false e6fcb30519b49314f528f87c8c3309b5
+LAYOUT 8 frozen=false 6ccf8c08f0e214234b16dbaa4c91897c
+FROZEN count after drawing all 1
+SAVE true
+== saved and opened again
+OPEN ok=true warnings:
+  WARN 1 frozen town was drawn by older rules or other town switches (open the town in the City Viewer to re-lay)
+FROZEN count 1
+LAYOUT 0 frozen=false f9e8fce53dc470dafe8620ad0ef405a0
+TOWN 1 { "frozen": true, "manual": true, "year": 0, "pop_now": 2218, "pop": 2218, "chip": false, "rules_version": 30, "rules_version_now": 31, "anchors": 0, "detached": 0, "reasons": ["drawn by rules v30 (current v31)"] }
+  CHECK { "ok": true, "verdict": "unchanged", "reasons": ["drawn by rules v30 (current v31)"], "detail": [] }
+LAYOUT 1 frozen=true c6e246fdfb77f4ae0038b0baefdb24e0
+LAYOUT 2 frozen=false 7e648cf502e55cf82072e8f663ac425a
+LAYOUT 3 frozen=false da2ce4de17f3a9a3610296e06e03d43c
+LAYOUT 4 frozen=false fd3d83704db98511eb895e44b6b40693
+LAYOUT 5 frozen=false df7ae77b9b7330bf459243da3080a256
+LAYOUT 6 frozen=false 56fbcf30d6b7983d02f1f6c1dd77e06a
+LAYOUT 7 frozen=false e6fcb30519b49314f528f87c8c3309b5
+LAYOUT 8 frozen=false 6ccf8c08f0e214234b16dbaa4c91897c
+FROZEN count after drawing all 1
+SAVE true

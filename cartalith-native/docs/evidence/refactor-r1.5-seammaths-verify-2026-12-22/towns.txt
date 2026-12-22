@@ -1,0 +1,19 @@
+same towns: True 530
+55501-made snap=true towns 47 rotated 0 | angle bits 0 | streets or buildings 0 | site digest 0
+55501-made snap=false towns 47 rotated 0 | angle bits 0 | streets or buildings 0 | site digest 0
+55501-imported snap=true towns 47 rotated 15 | angle bits 2 | streets or buildings 0 | site digest 2
+55501-imported snap=false towns 47 rotated 15 | angle bits 2 | streets or buildings 1 | site digest 2
+    ('55501-imported', 'snap=false', '41') ('(103,238)', 'pop 0') orient 4001c8adca661abd -> orient 4001c8adca661abc 
+90210-made snap=true towns 45 rotated 0 | angle bits 0 | streets or buildings 0 | site digest 0
+90210-made snap=false towns 45 rotated 0 | angle bits 0 | streets or buildings 0 | site digest 0
+90210-imported snap=true towns 43 rotated 39 | angle bits 6 | streets or buildings 0 | site digest 6
+90210-imported snap=false towns 43 rotated 39 | angle bits 6 | streets or buildings 4 | site digest 6
+    ('90210-imported', 'snap=false', '1') ('(183,159)', 'pop 21385') orient 3fec7f990560b212 -> orient 3fec7f990560b211 
+    ('90210-imported', 'snap=false', '7') ('(504,293)', 'pop 2445') orient 40004ba5029d479f -> orient 40004ba5029d479e 
+    ('90210-imported', 'snap=false', '25') ('(492,321)', 'pop 160') orient 3fe8d2dae2d0bf9b -> orient 3fe8d2dae2d0bf9a 
+    ('90210-imported', 'snap=false', '31') ('(253,312)', 'pop 140') orient 3ffbb022e1a298f2 -> orient 3ffbb022e1a298f3 
+7701-made snap=true towns 41 rotated 0 | angle bits 0 | streets or buildings 0 | site digest 0
+7701-made snap=false towns 41 rotated 0 | angle bits 0 | streets or buildings 0 | site digest 0
+7701-imported snap=true towns 42 rotated 28 | angle bits 4 | streets or buildings 0 | site digest 4
+7701-imported snap=false towns 42 rotated 28 | angle bits 4 | streets or buildings 1 | site digest 4
+    ('7701-imported', 'snap=false', '15') ('(435,197)', 'pop 8200') orient 4003c42a6a32b54f -> orient 4003c42a6a32b550 
