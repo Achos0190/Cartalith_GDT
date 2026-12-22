@@ -373,22 +373,13 @@ func _frozen_button(parent: Control, text: String, on_press: Callable, primary :
 		b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, TOUCH_MIN_DP)
 	return b
 
-## "1 234" for a population, the viewer's own thin-space-free grouping.
-static func _pop_text(n: int) -> String:
-	var s := str(absi(n))
-	var out := ""
-	while s.length() > 3:
-		out = " " + s.substr(s.length() - 3) + out
-		s = s.substr(0, s.length() - 3)
-	return ("-" if n < 0 else "") + s + out
-
 ## The badge text for a frozen town (scope §6): "Frozen · year 412 · pop 2 207 · rules v1 (current v1)".
 static func frozen_badge(st: Dictionary) -> String:
 	var parts := ["Frozen"]
 	if st.has("year"):
 		parts.append("year %d" % int(st["year"]))
 	if st.has("pop"):
-		parts.append("pop " + _pop_text(int(st["pop"])))
+		parts.append("pop " + DccUnits.thousands(int(st["pop"])))
 	if st.has("rules_version"):
 		parts.append("rules v%d (current v%d)" % [int(st["rules_version"]), int(st.get("rules_version_now", 0))])
 	return " · ".join(parts)
@@ -450,7 +441,7 @@ func _refresh_banner() -> void:
 		if not reasons.is_empty():
 			lines.append("Since this town was drawn: " + "; ".join(reasons) + ".")
 		if bool(st.get("chip", false)):
-			lines.append("Drawn at pop %s, year %d; this year pop %s." % [_pop_text(int(st.get("pop", 0))), int(st.get("year", 0)), _pop_text(int(st.get("pop_now", 0)))])
+			lines.append("Drawn at pop %s, year %d; this year pop %s." % [DccUnits.thousands(int(st.get("pop", 0))), int(st.get("year", 0)), DccUnits.thousands(int(st.get("pop_now", 0)))])
 	if lines.is_empty() and _relay_note == "":
 		_banner.visible = false
 		return
@@ -737,20 +728,24 @@ func _reset_view() -> void:
 ## off the frame at the opening fit, exactly as the approach roads do — the
 ## comment at line 22906 accepts it in those words. The canvas pans and zooms,
 ## so nothing is unreachable.
-func _fit_box() -> Rect2:
+##
+## The box is then grown to the nearest water by [`fit_with_water`] and padded by 8 %.
+## Static and pure over `layout` (`urban_layouts()`' own dictionary): the right dock's
+## town thumbnail fits the same box (S-04), so the preview shows what this view shows.
+static func fit_box(layout: Dictionary) -> Rect2:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
-	var ring: PackedVector2Array = _layout.get("wall_ring", PackedVector2Array())
+	var ring: PackedVector2Array = layout.get("wall_ring", PackedVector2Array())
 	for p in ring:
 		lo = lo.min(p)
 		hi = hi.max(p)
 	if not (hi.x > lo.x and hi.y > lo.y):
-		for b: PackedVector2Array in _layout.get("buildings", []) as Array:
+		for b: PackedVector2Array in layout.get("buildings", []) as Array:
 			for p in b:
 				lo = lo.min(p)
 				hi = hi.max(p)
 	if not (hi.x > lo.x and hi.y > lo.y):
-		var streets: Dictionary = _layout.get("streets", {})
+		var streets: Dictionary = layout.get("streets", {})
 		for cls in streets.keys():
 			var segs: PackedVector2Array = streets[cls]
 			for p in segs:
@@ -758,19 +753,22 @@ func _fit_box() -> Rect2:
 				hi = hi.max(p)
 	if not (hi.x > lo.x and hi.y > lo.y):
 		return Rect2(Vector2.ZERO,
-			Vector2(float(_layout.get("wm", 1700.0)), float(_layout.get("hm", 1250.0))))
+			Vector2(float(layout.get("wm", 1700.0)), float(layout.get("hm", 1250.0))))
 	var built := Rect2(lo, hi - lo)
-	var grown := fit_with_water(built, _layout)
+	var grown := fit_with_water(built, layout)
 	var pad := grown.size * 0.08
 	return Rect2(grown.position - pad, grown.size + pad * 2.0)
+
+## `fit_box` of the town this window shows.
+func _fit_box() -> Rect2:
+	return fit_box(_layout)
 
 
 ## How far from the built mass a stretch of water may be and still pull the opening frame out to it, as a share of the
 ## built mass's longer side. **A labelled judgement, not a measurement**: on seed 483920 at 384 x 288 the nearest water
 ## sat 1 to 218 m outside the frame of 37 of 221 river-kind towns (median 31 m, against frames 150-210 m wide), and a
-## quarter of a frame is the most that still reads as "the same place". At 0.6 the frame's longer side grows by at most
-## 0.6 + `WATER_MARGIN_RIVER_W` river widths, under about 1.7x, so a town never shrinks below roughly 60% of its old size
-## on screen. Water farther away than this is left outside (the canvas pans and zooms).
+## quarter of a frame is the most that still reads as "the same place". How far the margin round that water may grow
+## the frame is `WATER_FIT_MIN_TOWN`'s limit. Water farther away than this is left outside (the canvas pans and zooms).
 const WATER_FIT_MAX_GAP := 0.6
 
 ## The floor under that bound, in model metres, for a hamlet whose whole built mass is a few tens of metres across (on
@@ -783,6 +781,17 @@ const WATER_FIT_MIN_GAP_M := 30.0
 ## frame's edge. Labelled judgement: one river width each side of the nearest point.
 const WATER_MARGIN_RIVER_W := 1.0
 
+## The smallest size the houses may have in the frame, as a share of their size in a frame fitted to the built mass alone.
+## **Owner decision** (Ruling LC item 24, 2026-12-22): beside a very wide river "part of the river shows and the houses keep
+## at least about 60 % of their size". The whole margin above drew `Sahwahmarch` (seed 1200, 384 x 288) at 24 %. Applied to
+## width and height apart, so it holds in the dock's square and in every canvas shape of the viewer.
+const WATER_FIT_MIN_TOWN := 0.6
+
+## The part of the margin that limit may not take, in model metres: the frame always reaches the nearest water and this
+## much past it, else a hamlet of a few houses 25 m from its river would lose the river again. Labelled judgement: about
+## one building depth. Only there may the houses fall below `WATER_FIT_MIN_TOWN`; no town of seeds 483920 and 1200 does.
+const WATER_FIT_MIN_SHOWN_M := 10.0
+
 
 ## `built` (the wall ring or the building mass, model metres) grown to take in the NEAREST stretch of the layout's
 ## water when none of it lies inside `built`: a town whose identity is its river must show it at the opening frame, and
@@ -790,8 +799,8 @@ const WATER_MARGIN_RIVER_W := 1.0
 ## "Town placement ... (d)"). Water counted: the `river` centreline, the `water_poly` body, and the `water_mask_runs`
 ## quads, the same three the draws read. Returns `built` untouched when there is no water, when some water already
 ## touches it, or when the nearest water is farther than `WATER_FIT_MAX_GAP` times its longer side (never less than `WATER_FIT_MIN_GAP_M`). Must never shrink
-## `built`, and must never grow it by more than that gap plus `WATER_MARGIN_RIVER_W` river widths on one side. Static and
-## pure so a probe can drive it with a literal layout.
+## `built`, and must never grow it by more than that gap plus `WATER_MARGIN_RIVER_W` river widths on one side, nor its width
+## or height past 1 / `WATER_FIT_MIN_TOWN` of `built`'s own (but see `WATER_FIT_MIN_SHOWN_M`). Static and pure so a probe can drive it with a literal layout.
 static func fit_with_water(built: Rect2, layout: Dictionary) -> Rect2:
 	## A lambda captures a local number by value, so the running best lives in an array both lambdas share.
 	var st: Array = [INF, Vector2.ZERO]
@@ -827,7 +836,11 @@ static func fit_with_water(built: Rect2, layout: Dictionary) -> Rect2:
 	if best > maxf(maxf(built.size.x, built.size.y) * WATER_FIT_MAX_GAP, WATER_FIT_MIN_GAP_M):
 		return built
 	var m := float(layout.get("river_w", 20.0)) * WATER_MARGIN_RIVER_W
-	return built.merge(Rect2(best_pt - Vector2(m, m), Vector2(m, m) * 2.0))
+	## The largest margin that keeps each axis within `most`: past the built mass on one side, on the other, or on both.
+	var most := built.size / WATER_FIT_MIN_TOWN
+	var limit := (most - (built.end - best_pt)).min(most - (best_pt - built.position)).min(most * 0.5)
+	var margin := Vector2(m, m).min(limit.max(Vector2.ONE * WATER_FIT_MIN_SHOWN_M))
+	return built.merge(Rect2(best_pt - margin, margin * 2.0))
 
 
 ## Draws the plan: panel, ground, then `DRAW.draw_layout` through a model-metre

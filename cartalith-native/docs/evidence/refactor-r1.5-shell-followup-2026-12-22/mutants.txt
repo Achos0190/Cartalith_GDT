@@ -1,0 +1,9 @@
+control: green
+no_limit                   RIVER    KILLED      FAIL RIVER a 400 m river: 200 x 100 m, growth south and to both sides, 30 m of water past the bank [P:
+limit_a_third              RIVER    KILLED      FAIL RIVER a 400 m river: 200 x 100 m, growth south and to both sides, 30 m of water past the bank [P:
+water_may_vanish           RIVER    KILLED      FAIL RIVER a 20 m hamlet 25 m from its river still reaches it [P: (0.0, -13.33333), S: (33.33333, 33.3
+north_and_west_forgotten   RIVER    KILLED      FAIL RIVER north: grows north only [P: (0.000008, 40.0), S: (220.0, 120.0)]
+south_and_east_forgotten   RIVER    KILLED      FAIL RIVER a 400 m river: 200 x 100 m, growth south and to both sides, 30 m of water past the bank [P:
+both_sides_forgotten       RIVER    KILLED      FAIL RIVER a 400 m river: 200 x 100 m, growth south and to both sides, 30 m of water past the bank [P:
+id_is_an_array_index       FACTION  KILLED      FAIL FACTION ids 1, 2, 5 and a stranger: [["Epsilon", 11], ["Alpha", 2222], ["Faction 5", 55], ["Facti
+restored: green

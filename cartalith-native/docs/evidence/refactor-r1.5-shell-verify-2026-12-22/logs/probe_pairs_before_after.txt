@@ -1,0 +1,64 @@
+_autodupe_probe: bad 0 -> 0, ok 18 -> 18 | last: AD 0 failed
+_cl89_probe: bad 3 -> 3, ok 39 -> 39 | last: RESULT: FAIL (2 failed) checks=40
+_clipboard_probe: bad 3 -> 2, ok 77 -> 104 | last: _clipboard_probe: 1 FAILURE(S)
+    NEW  _clipboard_probe: 1 FAILURE(S)
+    GONE FAIL the fixture pack loaded got=false want=true
+    GONE _clipboard_probe: 2 FAILURE(S)
+_cmdindex_probe: bad 2 -> 2, ok 33 -> 33 | last: at: cleanup (core/object/object.cpp:2609)
+_cmdunavail_probe: bad 0 -> 0, ok 3 -> 3 | last: DROP Preferences | Viewshed: never refined | marker=readout
+_cp47_probe: bad 0 -> 1, ok 86 -> 85 | last: [desktop] RESULT desktop checks=79 fail=1
+    NEW  [desktop] FAIL the sentence is the scope's in the km unit (Map width 800 km → 1~200 km: 2 paint marks kept their real size and position; 1 now on water is hidden, not deleted.)
+_ctxpicks_probe: bad 1 -> 1, ok 0 -> 0 | last: ### CTXPICKS ABORT: headless -- the RV leg reads the framebuffer. Run windowed. ###
+_cv23_probe: bad 0 -> 0, ok 16 -> 16 | last: CV23 === PASS ===
+_diagreview_probe: bad 1 -> 1, ok 0 -> 0 | last: PROBE ABORT: run windowed -- frame_post_draw never fires under the dummy driver
+_exitbuttons_probe: bad 0 -> 0, ok 24 -> 24 | last: EXIT ALL CHECKS PASSED
+_factionroster_probe: bad 0 -> 0, ok 0 -> 0 | last: at: start (main/main.cpp:4415)
+_foodshed_probe: bad 2 -> 4, ok 5 -> 3 | last: FOODSHED === 3 FAILURES ===
+    NEW  FOODSHED FAIL supplied: missing ["Food shed: supports 12 401 people","8 100 from its own catchment","3 201 from the countryside within land reach","1 100 imported from 4 settlements over river","Population 11 900 when the match ra
+    NEW  FOODSHED FAIL unsustainable: missing ["Population 14 000 when the match ran, over the ceiling by 1 599."] -- drew "Food shed: supports 12~401 people -- 8~100 from its own catchment, 3~201 from the countryside within land reach, 1~
+    NEW  FOODSHED === 3 FAILURES ===
+    GONE FOODSHED === 1 FAILURES ===
+_fx15_probe: bad 0 -> 5, ok 12 -> 3 | last: FX15 RESULT legs=ABCD mutant= fail=4
+    NEW  FX15 FAIL variant of re<PATH> the literal occurs 0 times
+    NEW  SCRIPT ERROR: Invalid call. Nonexistent function '_lin' in base 'Nil'.
+_genrules_probe: bad 0 -> 0, ok 6 -> 6 | last: PROBE PASS
+_in13_probe: bad 4 -> 4, ok 14 -> 14 | last: [4] _frames (re<PATH>
+_jpunits_probe: bad 2 -> 6, ok 79 -> 75 | last: at: cleanup (core/object/object.cpp:2609)
+    NEW  UNITS FAIL seed 483920 [mi] headline is plan.km / 1.609344 (measured 1822.690377)
+    NEW  UNITS FAIL seed 77021 [mi] headline is plan.km / 1.609344 (measured 2133.734048)
+    NEW  UNITS FAIL seed 77021 [nmi] headline is plan.km / 1.852000 (measured 2133.734048)
+    NEW  UNITS FAIL seed 4242 [mi] headline is plan.km / 1.609344 (measured 1676.954111)
+_lanedfoodshed_probe: bad 0 -> 0, ok 51 -> 51 | last: === PASS ===
+_markettown_probe: bad 0 -> 0, ok 1 -> 1 | last: [WARN cartalith-gen] town tid 135 took <T> in a batch of 1 (overrides <T>, context <T>, ca
+_menudefect_probe: bad 3 -> 3, ok 4 -> 4 | last: RESULT FAIL failures=2
+_menutab_probe: bad 0 -> 0, ok 2 -> 2 | last: === end ===
+_military_probe: bad 0 -> 0, ok 2 -> 2 | last: MIL RESULT PASS
+_ms1unit_probe: bad 0 -> 2, ok 8 -> 6 | last: RESULT: FAIL (1 failed, 7 checks)
+    NEW  FAIL status bar drawn 90 px tall; want 36 dp = 72.0 px (+-1)
+    NEW  RESULT: FAIL (1 failed, 7 checks)
+_penlink_probe: bad 0 -> 0, ok 86 -> 86 | last: RESULT: PASS (0 failed, 84 checks)
+_peptraj_probe: bad 0 -> 4, ok 23 -> 19 | last: PEPTRAJ DONE fail=4
+    NEW  PEPTRAJ FAIL trajectory row population '2 158' is drawn on screen
+    NEW  PEPTRAJ FAIL trajectory row population '2 658' is drawn on screen
+    NEW  PEPTRAJ FAIL trajectory row population '3 358' is drawn on screen
+_placesearch_probe: bad 0 -> 0, ok 23 -> 23 | last: place_search_probe: PASS
+_popout_probe: bad 0 -> 0, ok 0 -> 0 | last: [FATAL] --shots <abs dir> required
+_pressure_probe: bad 0 -> 0, ok 61 -> 61 | last: RESULT: PASS (0 failed, 59 checks)
+_pw5_probe: bad 2 -> 2, ok 37 -> 37 | last: RESULT: FAIL (1 failed, 37 checks) form=desktop
+_rdb18_probe: bad 0 -> 0, ok 24 -> 39 | last: [WARN cartalith-gen] town tid 1 took <T> in a batch of 1 (overrides <T>, context <T>, call
+_rulesinval_probe: bad 0 -> 0, ok 6 -> 6 | last: RULESINV PASS (0 failures)
+_setxvert_probe: bad 0 -> 0, ok 34 -> 34 | last: SXV -- D. the thumbnail's pixels --
+_sh_probe: bad 0 -> 0, ok 97 -> 97 | last: RESULT: PASS (0 failed, 95 checks)
+_sp4conflict_probe: bad 5 -> 5, ok 2 -> 2 | last: SP4 FAIL commit created one conflict -- n=0
+_stage5hud_probe: bad 2 -> 2, ok 24 -> 24 | last: [RESULT] FAIL failures=1
+_stalebtn_probe: bad 0 -> 0, ok 12 -> 12 | last: SBTN ok the label came back got=Recompute want=Recompute
+_statusbar4_probe: bad 0 -> 1, ok 38 -> 37 | last: [INFO cartalith-gen] markers job: done
+    NEW  SB4 FAIL bar is --sbH tall -- drawn 27, artboard 26
+_statushint_probe: bad 1 -> 1, ok 0 -> 0 | last: ### STATUSHINT ABORT: unknown argument '--out' ###
+_tabfit_probe: bad 0 -> 0, ok 6 -> 6 | last: === end tabfit fails=0 residual_overflow=0.0 ===
+_tabspec_probe: bad 0 -> 0, ok 0 -> 0 | last: === end tab ===
+_unitsflip_probe: bad 1 -> 1, ok 0 -> 0 | last: [INFO cartalith-gen] markers job: done
+_ve8_probe: bad 0 -> 0, ok 0 -> 0 | last: VE8 REFUSED: run windowed
+_vfy_unitsrest_probe: bad 1 -> 1, ok 0 -> 0 | last: [INFO cartalith-gen] markers job: done
+_view3d_probe: bad 0 -> 0, ok 65 -> 65 | last: RESULT checks=61 fail=0
+_wincap_probe: bad 0 -> 0, ok 18 -> 18 | last: WINCAP PASS (0 failures)

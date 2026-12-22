@@ -146,9 +146,11 @@ func all() -> Array:
 
 ## Substring match over name, subtitle and kind, case-insensitive. See the
 ## header comment for why substring rather than fuzzy, and for the three
-## bands. Empty query returns every row, in build order.
+## bands. Empty query returns every row, in build order. A subtitle's population is
+## grouped with `DccUnits.THOUSANDS_SEP`, which nobody can type, so both sides are
+## compared with an ordinary space.
 func search(q: String) -> Array:
-	var needle := q.strip_edges().to_lower()
+	var needle := DccUnits.plain(q).strip_edges().to_lower()
 	if needle == "":
 		return _rows.duplicate()
 	var prefix: Array = []
@@ -161,7 +163,7 @@ func search(q: String) -> Array:
 			prefix.append(r)
 		elif at > 0:
 			name_hit.append(r)
-		elif String(r["subtitle"]).to_lower().find(needle) >= 0 or String(r["kind"]).to_lower().find(needle) >= 0:
+		elif DccUnits.plain(String(r["subtitle"])).to_lower().find(needle) >= 0 or String(r["kind"]).to_lower().find(needle) >= 0:
 			other.append(r)
 	var by_name := func(a, b): return String(a["name"]) < String(b["name"])
 	prefix.sort_custom(by_name)
@@ -189,7 +191,7 @@ func _add_settlements(settlements: Array, faction_names: Dictionary) -> void:
 		_rows.append({
 			"name": name,
 			"kind": kind,
-			"subtitle": "%s · pop %s · %s" % [kind.capitalize(), _thousands(int(s.get("population", 0))), fname],
+			"subtitle": "%s · pop %s · %s" % [kind.capitalize(), DccUnits.thousands(int(s.get("population", 0))), fname],
 			"x": float(s.get("x", 0)),
 			"y": float(s.get("y", 0)),
 			"entity": "settlement",
@@ -221,7 +223,7 @@ func _add_factions(factions: Array, settlements: Array) -> void:
 			"kind": "faction",
 			"subtitle": "Faction · %d settlement%s · pop %s · capital %s" % [
 				count, "" if count == 1 else "s",
-				_thousands(int(fd.get("population", 0))), String(cap.get("name", "?"))],
+				DccUnits.thousands(int(fd.get("population", 0))), String(cap.get("name", "?"))],
 			"x": float(cap.get("x", 0)),
 			"y": float(cap.get("y", 0)),
 			"entity": "faction",
@@ -393,20 +395,4 @@ func _add_sea_routes(sea_routes: Array) -> void:
 			"id": i,
 		})
 
-# -- Formatting -------------------------------------------------------------------
 
-## Same space-grouped form `FactionRosterWindow._thousands()`
-## (faction_roster_window.gd:819-828) already prints population and territory
-## numbers with -- kept identical rather than reused across files so this
-## stays the one `RefCounted` `menus.gd`'s row depends on, per this file's own
-## two-file ownership.
-static func _thousands(n: int) -> String:
-	var s := str(absi(n))
-	var out := ""
-	var c := 0
-	for i in range(s.length() - 1, -1, -1):
-		out = s[i] + out
-		c += 1
-		if c % 3 == 0 and i > 0:
-			out = " " + out
-	return ("-" if n < 0 else "") + out

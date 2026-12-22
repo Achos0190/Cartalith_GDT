@@ -137,15 +137,15 @@ func _shot(tag: String) -> void:
 	var dir := OS.get_environment("FACTIONHUB_SHOT_DIR")
 	if dir == "":
 		return
-	## The `stale` status slot is written by a one-second poll (`app.gd::_stale_timer`), and showing it moves the bottom bar by a pixel,
-	## so without this the frame depended on where the poll fell. `refresh_staleness` is public for exactly this.
+	## The `stale` status slot is written by a one-second poll (`app.gd::_stale_timer`), so without this the slot's text in the frame
+	## depended on where the poll fell. `refresh_staleness` is public for exactly this. The slot no longer moves the bar (FX-12p-g1).
 	_app.refresh_staleness()
 	await _frames(3)
 	var tex := _vp.get_texture() if _vp != null else get_viewport().get_texture()
 	tex.get_image().save_png(dir.path_join("factionhub_%s.png" % tag))
-	## Recorded, never waited for and never judged. `after_generate`'s map comes out at one of two sizes (FX-12, g2), and `map=` says
-	## which: a new world is fitted once to the map area of that moment (`viewport_host.gd::_reset_view_2d`), which is a pixel lower on
-	## desktop and more on tablet while the old world's `stale` slot still makes the status bar taller. A fixed bar height ends it.
+	## Recorded, never waited for and never judged. Until the status bar got one height (Ruling LC item 17, FX-12p-g1)
+	## `after_generate`'s map came out at one of two sizes (FX-12, g2): a new world is fitted once to the map area of that moment
+	## (`viewport_host.gd::_reset_view_2d`), and the old world's `stale` slot made that area lower. `map=` shows it should it return.
 	var ov = _app.viewport.overlay
 	print("FACTIONHUB info SHOT %s arriving=[%s] map=%s" % [tag, Kit.unsettled(_app), ov.get_global_transform() * (ov.displayed_rect() as Rect2)])
 	## Silent when it holds (one line per shot would say nothing): the slot the frame shows is the stage graph's answer now.

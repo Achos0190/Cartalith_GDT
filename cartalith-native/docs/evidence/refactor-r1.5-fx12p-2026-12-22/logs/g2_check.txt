@@ -1,0 +1,9 @@
+factionhub_desktop_g2_shown: PASS exit=0 wall=67s frames=28 script_errors=0 fails=0
+desktop shown | map [P: (402.434, 150.5755), S: (885.1321, 663.8491)] | G2 slot at generate: visible=true bar=27.0 area=(950.0, 733.0) | ['FACTIONHUB RESULT PASS  checks=575 fails=0']
+factionhub_tablet_g2_shown: PASS exit=0 wall=62s frames=28 script_errors=0 fails=0
+tablet shown | map [P: (334.3396, 189.7547), S: (659.3208, 494.4905)] | G2 slot at generate: visible=true bar=45.0 area=(592.0, 546.0) | ['FACTIONHUB RESULT PASS  checks=576 fails=0']
+factionhub_desktop_g2_hidden: PASS exit=0 wall=62s frames=28 script_errors=0 fails=0
+desktop hidden | map [P: (402.434, 150.5755), S: (885.1321, 663.8491)] | G2 slot at generate: visible=false bar=27.0 area=(950.0, 733.0) | ['FACTIONHUB RESULT PASS  checks=575 fails=0']
+factionhub_tablet_g2_hidden: PASS exit=0 wall=62s frames=28 script_errors=0 fails=0
+tablet hidden | map [P: (334.3396, 189.7547), S: (659.3208, 494.4905)] | G2 slot at generate: visible=false bar=45.0 area=(592.0, 546.0) | ['FACTIONHUB RESULT PASS  checks=576 fails=0']
+G2 CHECK PASS
