@@ -70,7 +70,7 @@ func _ready() -> void:
 	await get_tree().create_timer(1.4).timeout
 	app.open_project_dialog.hide()
 	_vp.notification(Node.NOTIFICATION_VP_MOUSE_ENTER)
-	if _leg in ["menus", "boxes", "thumbs", "save", "bar"]:
+	if _leg in ["menus", "boxes", "thumbs", "save", "bar", "gap", "factions", "frame", "viewer", "colours"]:
 		app.bridge.generate({"seed": _seed, "width_km": 800.0, "grid_w": 384, "grid_h": 288, "archetype": _arch, "villages": true})
 		while app.bridge.generating:
 			await get_tree().create_timer(0.25).timeout
@@ -84,6 +84,11 @@ func _ready() -> void:
 		"tester": await _tester()
 		"rules": await _rules()
 		"bar": await _bar_leg()
+		"gap": await _gap()
+		"factions": await _factions()
+		"frame": _frame()
+		"viewer": await _viewer()
+		"colours": await _colours()
 		_: _ok("known leg", false, _leg)
 	_done()
 
@@ -567,3 +572,265 @@ func _bar_leg() -> void:
 		_ok("g1 text %.2f: one bar in every state" % ts, rects.size() == 1, str(tall))
 		btn.text = "Recompute"
 	DccSettings.set_text_size(1.0)
+
+
+# == follow-up branch ==================================================================================================
+
+func _civ_ws() -> Node:
+	for n in app.find_children("*", "", true, false):
+		if n.has_method("_tl_apply_filters"):
+			return n
+	return null
+
+
+## The Timeline's own collapse run, then Exist only at each recorded year: does place k on the map still name place k in the list?
+func _gap() -> void:
+	var ws = _civ_ws()
+	app.select_domain("civilization")
+	await _frames(6)
+	ws._tl_sim_mode = "collapse"
+	ws._tl_sim_severity = 0.9
+	ws._tl_sim_step_years = 50
+	app.tl_override_set(0, 300)
+	ws._tl_run_simulation(true)
+	await _frames(6)
+	print("SHV info gap: %s" % ws._tl_sim_out)
+	var years: PackedInt64Array = app.bridge.get_civ_timeline_years()
+	_ok("gap fixture: the run recorded years", years.size() > 2, str(years))
+	ws.tl_set_filter("exist", true)
+	var worst := [0, -1]
+	for y in years:
+		app.tl_set_year(int(y))
+		await _frames(4)
+		var shown: Array = app.viewport.overlay._settlements
+		var all: Array = app.bridge.settlements()
+		var wrong := 0
+		var first := -1
+		for k in shown.size():
+			if k >= all.size() or int(shown[k]["tid"]) != int(all[k]["tid"]):
+				wrong += 1
+				if first < 0:
+					first = k
+		print("SHV info gap year %d: map shows %d of %d places, %d of them stand at another place's number" % [y, shown.size(), all.size(), wrong])
+		if wrong > worst[0]:
+			worst = [wrong, int(y), first]
+	_ok("gap: with Exist only on, every pin on the map carries its own place's number", worst[0] == 0, "worst year %s" % str(worst))
+	if worst[0] > 0:
+		## What the user gets: a real click on the first such pin.
+		app.tl_set_year(worst[1])
+		await _frames(6)
+		var ov = app.viewport.overlay
+		var hit := 0
+		var said := []
+		for k in range(worst[2], mini(worst[2] + 25, ov._settlements.size())):
+			ov.settlement_selected.emit(ov._settlements[k], k)     ## what `map_overlay.gd`'s press handler emits for pin k
+			await _frames(2)
+			var got: Dictionary = app.bridge.settlements()[int(app.selection.get("id", -1))] if String(app.selection.get("kind", "")) == "settlement" else {}
+			if String(got.get("name", "")) != String(ov._settlements[k]["name"]):
+				hit += 1
+				if said.size() < 3:
+					said.append("%s -> %s" % [ov._settlements[k]["name"], got.get("name", "nothing")])
+		_ok("gap: clicking a pin selects that place", hit == 0, "%d of 25 select another: %s" % [hit, str(said)])
+	ws.tl_set_filter("exist", false)
+
+
+## The roster window's own buttons: add, colour, remove, remove down to none, add again. After each: the list's names, and the pins' colours.
+func _factions() -> void:
+	var ws = _civ_ws()
+	var b = app.bridge
+	var w = app.faction_roster_window
+	app.open_faction_roster(1, "overview")
+	await _frames(10)
+	var state := func(what: String) -> void:
+		var facs: Array = b.get_factions()
+		var ids: Array = facs.map(func(f): return int(f["id"]))
+		_ok("factions %s: ids are 1..%d without a gap" % [what, facs.size()], ids == range(1, facs.size() + 1), str(ids))
+		var ov = app.viewport.overlay
+		var bad := []
+		for f in facs:
+			var want := Color8(int(f["color_r"]), int(f["color_g"]), int(f["color_b"]))
+			var i := int(f["id"]) - 1
+			if i >= ov._faction_colors.size() or ov._faction_colors[i] != want:
+				bad.append([f["name"], want.to_html(false), ov._faction_colors[i].to_html(false) if i < ov._faction_colors.size() else "none"])
+		_ok("factions %s: each pin colour is its faction's" % what, bad.is_empty(), str(bad))
+		var box := VBoxContainer.new()
+		add_child(box)
+		ws._fill_faction_economy(box)
+		var got := {}
+		for l in box.find_children("*", "Label", true, false):
+			var t := String(l.text)
+			if t.contains(" -- ") and t.contains("people"):
+				got[t.get_slice(" -- ", 0)] = t
+		var miss := []
+		for e in b.civ_faction_economy():
+			var nm := ""
+			for f in facs:
+				if int(f["id"]) == int(e["faction"]):
+					nm = String(f["name"])
+			var pop := DccUnits.thousands(int(float(e.get("pop", 0.0))))
+			if nm == "" or not String(got.get(nm, "")).contains(pop + " people"):
+				miss.append([e["faction"], nm, pop, got.get(nm, "")])
+		_ok("factions %s: %d rows, each under its own faction's name" % [what, got.size()], miss.is_empty() and got.size() == b.civ_faction_economy().size(), str(miss).left(300))
+		box.free()
+	state.call("as generated")
+	w._add_faction()
+	await _frames(6)
+	state.call("after + Add faction")
+	var last: int = b.civ_faction_count()
+	b.civ_set_faction_color(last, Color8(250, 10, 200))
+	b.civ_set_faction_color(2, Color8(10, 250, 20))
+	w.roster_changed.emit()
+	await _frames(6)
+	app.viewport.refresh_faction_colors()
+	state.call("after two colour picks")
+	for step in 3:
+		w._confirm_remove()
+		await _frames(6)
+		for d in _vp.find_children("*", "AcceptDialog", true, false):
+			if (d as Window).visible and (d as AcceptDialog).ok_button_text == "Remove":
+				(d as AcceptDialog).get_ok_button().pressed.emit()
+		await _frames(8)
+		state.call("after removal %d" % (step + 1))
+	w._add_faction()
+	await _frames(6)
+	state.call("after adding one back")
+
+
+## Every town: the built box against the frame, in five shapes of window; what lies outside; and the frame itself, exact.
+func _frame() -> void:
+	var lines := PackedStringArray()
+	var under := []
+	var out_new := []
+	var shapes := {"dock 1:1": Vector2(84, 84), "5:3": Vector2(868, 508), "3:5": Vector2(468, 808), "4:1": Vector2(1568, 368), "1:4": Vector2(368, 1568)}
+	for t in _towns(999):
+		var lay: Dictionary = t[2]
+		var box: Rect2 = (CityViewerWindow as GDScript).call("fit_box", lay)
+		var dry := lay.duplicate()
+		for w in ["river", "water_poly", "water_mask_runs"]:
+			dry.erase(w)
+		var dbox: Rect2 = (CityViewerWindow as GDScript).call("fit_box", dry)
+		var built := Rect2(dbox.position + dbox.size * (0.08 / 1.16), dbox.size / 1.16)
+		for sh in shapes:
+			var v: Vector2 = shapes[sh]
+			var k := minf(v.x / box.size.x, v.y / box.size.y) / minf(v.x / dbox.size.x, v.y / dbox.size.y)
+			if k < 0.5999:
+				under.append([t[0], sh, snappedf(k, 0.001)])
+		var n := 0
+		for key in ["buildings"]:
+			for poly in lay.get(key, []):
+				for p in poly:
+					n += int(not box.has_point(p) and dbox.has_point(p))
+		for p in lay.get("wall_ring", PackedVector2Array()):
+			n += int(not box.has_point(p))
+		if not box.grow(0.001).encloses(built) or n > 0:
+			out_new.append([t[0], n])
+		var out_q := 0
+		for p in (lay.get("streets", {}) as Dictionary).get("quay", PackedVector2Array()):
+			out_q += int(not box.has_point(p))
+		var hs := 0
+		for poly in lay.get("buildings", []):
+			for p in poly:
+				hs += int(not box.has_point(p))
+		lines.append("%d\t%s\t%s\t%d\t%d" % [t[0], t[1], var_to_str(box), hs, out_q])
+	_write("frames.tsv", "\n".join(lines))
+	_ok("frame: houses keep 60 % in five window shapes, all towns", under.is_empty(), str(under.slice(0, 8)))
+	_ok("frame: nothing of the built mass is lost to the water", out_new.is_empty(), str(out_new.slice(0, 8)))
+	if not _after:
+		return
+	## Generated cases: the limit, the 10 m rule, and that the water is reached.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 24
+	var bad := []
+	var small := 0
+	for c in 50:
+		var b := Rect2(rng.randf_range(-200, 200), rng.randf_range(-200, 200), rng.randf_range(8, 400), rng.randf_range(8, 400))
+		var rw := rng.randf_range(2, 700)
+		var ang := rng.randf() * TAU
+		var gap := rng.randf_range(0.5, maxf(maxf(b.size.x, b.size.y) * 0.6, 30.0) * 0.98)
+		var dir := Vector2.from_angle(ang)
+		var edge := b.get_center() + Vector2(clampf(dir.x * 1e4, -b.size.x * 0.5, b.size.x * 0.5), clampf(dir.y * 1e4, -b.size.y * 0.5, b.size.y * 0.5))
+		var at := edge + dir * gap
+		var g := CityViewerWindow.fit_with_water(b, {"river_w": rw, "river": PackedVector2Array([at, at + dir * 0.5])})
+		var near := Vector2(clampf(at.x, b.position.x, b.end.x), clampf(at.y, b.position.y, b.end.y))
+		if near.distance_to(at) > maxf(maxf(b.size.x, b.size.y) * 0.6, 30.0):
+			continue
+		var need := minf(rw, 10.0) - 0.01
+		var shown := g.grow(0.01).encloses(Rect2(at - Vector2(need, need), Vector2(need, need) * 2.0))
+		var share := minf(b.size.x / g.size.x, b.size.y / g.size.y)
+		## Below 60 % only where the water's own distance plus 10 m asks for it.
+		var forced := b.merge(Rect2(at - Vector2(10, 10), Vector2(20, 20)))
+		var ok := g.grow(0.01).encloses(b) and shown and (share >= 0.5999 or (g.size.x <= maxf(forced.size.x, b.size.x / 0.6) + 0.01 and g.size.y <= maxf(forced.size.y, b.size.y / 0.6) + 0.01))
+		small += int(share < 0.5999)
+		if not ok:
+			bad.append([c, b, rw, at, g])
+	_ok("frame: 50 generated towns: built mass inside, water reached by 10 m, 60 % kept unless those 10 m ask for more", bad.is_empty(), str(bad.slice(0, 2)))
+	print("SHV info frame: %d of 50 generated towns fall under 60 %% through the 10 m rule" % small)
+
+
+## The real window in several shapes: every house corner and wall point of the town is inside its canvas at the opening view.
+func _viewer() -> void:
+	var w = app.city_viewer_window
+	for id in _ids:
+		app.open_city_viewer(id)
+		await _frames(20)
+		for sz in ([Vector2i(900, 560), Vector2i(460, 780), Vector2i(1200, 460)] if not DccTheme.is_phone() else [Vector2i.ZERO]):
+			if sz != Vector2i.ZERO:
+				w.size = sz
+				await _frames(8)
+			var vt: Dictionary = w._view_transform()
+			var lay: Dictionary = w._layout
+			var n := 0
+			var out := 0
+			var pts: Array = [lay.get("wall_ring", PackedVector2Array())]
+			if (pts[0] as PackedVector2Array).is_empty():
+				pts = lay.get("buildings", [])
+			for poly in pts:
+				for p in poly:
+					var q: Vector2 = vt["origin"] + p * float(vt["scale"])
+					n += 1
+					out += int(not Rect2(Vector2.ZERO, w._canvas.size).has_point(q))
+			var bb: Rect2 = w._fit_box()
+			_ok("viewer town %d in a %s canvas: %d built points, all on it" % [id, w._canvas.size, n], n > 0 and out == 0, "%d outside, frame %s" % [out, bb.size])
+		w.hide()
+		await _frames(4)
+
+
+## What a user does with colours and factions, and no refresh but the app's own: is each faction's pin colour its roster colour afterwards?
+func _colours() -> void:
+	var b = app.bridge
+	var w = app.faction_roster_window
+	var ov = app.viewport.overlay
+	app.open_faction_roster(1, "overview")
+	await _frames(10)
+	var check := func(what: String) -> void:
+		var bad := []
+		for f in b.get_factions():
+			var want := Color8(int(f["color_r"]), int(f["color_g"]), int(f["color_b"]))
+			var i := int(f["id"]) - 1
+			if i >= ov._faction_colors.size() or ov._faction_colors[i] != want:
+				bad.append("%s roster %s, map %s (%d places)" % [f["name"], want.to_html(false), ov._faction_colors[i].to_html(false) if i < ov._faction_colors.size() else "fallback " + ov._faction_color(i + 1).to_html(false), int(f["settlement_count"])])
+		_ok("colours %s" % what, bad.is_empty(), str(bad))
+	check.call("as generated")
+	b.civ_set_faction_color(2, Color8(10, 250, 20))
+	w.roster_changed.emit()          ## what the picker's handler does after the engine write
+	await _frames(20)
+	check.call("after a colour pick for faction 2")
+	w._add_faction()
+	await _frames(20)
+	check.call("after + Add faction")
+	var id: int = b.civ_faction_count()
+	app.transfer_settlement(0, id)
+	await _frames(20)
+	for d in _vp.find_children("*", "AcceptDialog", true, false):
+		if (d as Window).visible and (d as AcceptDialog).ok_button_text != "" and not d.title.contains("FACTION"):
+			print("SHV info colours: dialog '%s' ok '%s'" % [d.title, d.ok_button_text])
+			(d as AcceptDialog).get_ok_button().pressed.emit()
+	await _frames(20)
+	check.call("after the largest place joins the new faction")
+	w._confirm_remove()
+	await _frames(6)
+	for d in _vp.find_children("*", "AcceptDialog", true, false):
+		if (d as Window).visible and (d as AcceptDialog).ok_button_text == "Remove":
+			(d as AcceptDialog).get_ok_button().pressed.emit()
+	await _frames(20)
+	check.call("after removing it again")

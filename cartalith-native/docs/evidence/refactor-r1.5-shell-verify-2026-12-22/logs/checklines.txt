@@ -1,0 +1,49 @@
+civilcensus_desktop: ok 66 (ref 65, FX-12 a), FAIL 1 (ref 1); reference ok lines missing 0, still missing once numbers are masked 0
+civilcensus_phone: ok 69 (ref 68, FX-12 a), FAIL 1 (ref 1); reference ok lines missing 0, still missing once numbers are masked 0
+ctxphone_phone: ok 134 (ref 131, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+declutter_desktop: ok 70 (ref 69, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 8, still missing once numbers are masked 0
+declutter_phone: ok 70 (ref 69, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+declutter_tablet: ok 70 (ref 69, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 9, still missing once numbers are masked 0
+exportdialog_desktop: ok 60 (ref 59, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 8, still missing once numbers are masked 8
+     MISSING  ok export ok: { "ok": true, "path": "<SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_desktop.png", "width": #, "height": #, "margin_px": #, "format": "png", "color_space": "sRGB", 
+     MISSING  ok status: 'Wrote #x #px, #MB, in <T>: <SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_desktop.png'
+     MISSING  ok export with a named look ok: { "ok": true, "path": "<SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_desktop_look.png", "width": #, "height": #, "margin_px": #, "format": "png", 
+exportdialog_phone: ok 60 (ref 59, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 8, still missing once numbers are masked 8
+     MISSING  ok export ok: { "ok": true, "path": "<SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_phone.png", "width": #, "height": #, "margin_px": #, "format": "png", "color_space": "sRGB", "b
+     MISSING  ok status: 'Wrote #x #px, #MB, in <T>: <SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_phone.png'
+     MISSING  ok export with a named look ok: { "ok": true, "path": "<SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_phone_look.png", "width": #, "height": #, "margin_px": #, "format": "png", "c
+exportdialog_tablet: ok 60 (ref 59, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 8, still missing once numbers are masked 8
+     MISSING  ok export ok: { "ok": true, "path": "<SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_desktop.png", "width": #, "height": #, "margin_px": #, "format": "png", "color_space": "sRGB", 
+     MISSING  ok status: 'Wrote #x #px, #MB, in <T>: <SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_desktop.png'
+     MISSING  ok export with a named look ok: { "ok": true, "path": "<SCRATCH>/appdata/Godot/app_userdata/<PROJ>/_exportdialog_probe/dlg_desktop_look.png", "width": #, "height": #, "margin_px": #, "format": "png", 
+factionhub_desktop: ok 578 (ref 576, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+factionhub_phone: ok 623 (ref 621, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+factionhub_tablet: ok 579 (ref 577, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+fgui2_walk_desktop: ok 3 (ref 1, R0), FAIL 0 (ref 2); reference ok lines missing 0, still missing once numbers are masked 0
+fgui2_walk_phone: ok 3 (ref 3, R0), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+fgui2_walk_tablet: ok 3 (ref 1, R0), FAIL 0 (ref 2); reference ok lines missing 0, still missing once numbers are masked 0
+func_shape_desktop: ok 1 (ref 1, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+llmpanel_desktop: ok 107 (ref 107, R0), FAIL 0 (ref 0); reference ok lines missing 1, still missing once numbers are masked 0
+llmpanel_phone: ok 113 (ref 113, R0), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+llmpanel_tablet: ok 116 (ref 116, R0), FAIL 0 (ref 0); reference ok lines missing 1, still missing once numbers are masked 0
+lmglyph_desktop: ok 22 (ref 21, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+newproj_desktop: ok 4 (ref 4, R0), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+newworld_sync_desktop: ok 147 (ref 124, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 9, still missing once numbers are masked 9
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "#da#db#cbc", "water": "#bcb#f#f#dc#a" } vs { "map": "#da#db#cbc", "water": "#bcb#f#f#dc#a" })
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "#f#af#ea#", "water": "#ef#a" } vs { "map": "#f#af#ea#", "water": "#ef#a" })
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "#acee#c#fac", "water": "d#feffc#d#ab#" } vs { "map": "#acee#c#fac", "water": "d#feffc#d#ab#" })
+newworld_sync_phone: ok 147 (ref 124, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 9, still missing once numbers are masked 9
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "f#d#e#f#c#e#d", "water": "#e#a#c#e#c" } vs { "map": "f#d#e#f#c#e#d", "water": "#e#a#c#e#c" })
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "a#bc#f#", "water": "#f#f#aad#c#" } vs { "map": "a#bc#f#", "water": "#f#f#aad#c#" })
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "#c#defc#ad#c#", "water": "#fd#ca#b#f" } vs { "map": "#c#defc#ad#c#", "water": "#fd#ca#b#f" })
+newworld_sync_tablet: ok 147 (ref 124, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 9, still missing once numbers are masked 9
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "da#feaa#e#f", "water": "dd#cd#f#b#" } vs { "map": "da#feaa#e#f", "water": "dd#cd#f#b#" })
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "#ecbfd#fe#a", "water": "#dc#df#bebb#e" } vs { "map": "#ecbfd#fe#a", "water": "#dc#df#bebb#e" })
+     MISSING  [newworld_sync] OK dock Generate with no edits reproduces the world ({ "map": "#be#a#fb#", "water": "#c#f#bdc#d" } vs { "map": "#be#a#fb#", "water": "#c#f#bdc#d" })
+pc1roster_desktop: ok 9 (ref 9, R0), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+pc1roster_tablet: ok 9 (ref 9, R0), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+savereopen_headless: ok 1 (ref 1, R0), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+townpins_desktop: ok 106 (ref 105, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+townpins_phone: ok 106 (ref 105, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+vault_desktop: ok 58 (ref 57, FX-12 a), FAIL 0 (ref 0); reference ok lines missing 0, still missing once numbers are masked 0
+viewerframe_desktop: no reference
