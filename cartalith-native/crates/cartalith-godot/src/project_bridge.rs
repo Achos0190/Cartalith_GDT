@@ -392,7 +392,7 @@ fn paint_from_runs(runs: &[u32], n: usize) -> Option<Vec<u8>> {
         return None;
     }
     let mut out = vec![0u8; n];
-    for r in runs.chunks_exact(3) {
+    for r in runs.as_chunks::<3>().0 {
         let Ok(v) = u8::try_from(r[2]) else { continue };
         let first = (r[0] as usize).min(n);
         let end = first.saturating_add(r[1] as usize).min(n);
@@ -5433,8 +5433,8 @@ struct SculptDoc {
     /// project can bake the strokes again. Omitted when there is none, so an unsculpted world's document is unchanged.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     baked: Vec<HeightOpDto>,
-    /// FX-08a: the ground holds a commit `baked` does not (`HeightLog::unlogged`). Written only when `true`. A document
-    /// with `committed` and no `baked` (every save before 2026-12-22) says the same without the member.
+    /// FX-08a: the ground holds a commit `baked` does not (`HeightLog::unlogged`). Written only when `true` and `baked`
+    /// holds a sculpt commit: a document with `committed` and none (every save before 2026-12-22) says it already.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     unlogged: bool,
 }
@@ -5451,17 +5451,22 @@ struct HeightOpDto {
 /// `op`'s word for a sculpt commit.
 const OP_SCULPT: &str = "sculpt";
 
-/// `log` as the document's `baked` rows. A sculpt commit that baked nothing is left out: it is only there to keep the
-/// log in step with the undo stack, which is not saved.
-fn height_log_to_dto(log: &regen_keep::HeightLog) -> Vec<HeightOpDto> {
-    log.ops
+/// `log` as the document's `baked` and `unlogged` members. A sculpt commit that baked nothing is left out: it is only
+/// there to keep the log in step with the undo stack, which is not saved. `unlogged` is set only beside recorded strokes:
+/// with none, `committed` alone already says it ([`height_log_from_doc`]), and a save from before the log then re-saves
+/// its own bytes.
+fn height_log_members(log: &regen_keep::HeightLog) -> (Vec<HeightOpDto>, bool) {
+    let baked: Vec<HeightOpDto> = log
+        .ops
         .iter()
         .filter_map(|o| match o {
             regen_keep::HeightOp::Sculpt(s) if s.is_empty() => None,
             regen_keep::HeightOp::Sculpt(s) => Some(HeightOpDto { op: OP_SCULPT.to_string(), stamps: s.iter().map(|s| sculpt_stamp_to_dto(s, false)).collect() }),
             regen_keep::HeightOp::Other(l) => Some(HeightOpDto { op: l.clone(), stamps: Vec::new() }),
         })
-        .collect()
+        .collect();
+    let unlogged = log.unlogged && baked.iter().any(|o| o.op == OP_SCULPT);
+    (baked, unlogged)
 }
 
 /// The log back. A stamp of a feature this build does not know cannot be baked again, so it sets `unlogged` rather
@@ -5856,14 +5861,14 @@ impl WorldGen {
     /// kind of loss as losing the stack.
     #[func]
     fn sculpt_document_json(&self) -> GString {
-        let (baked, unlogged) = (height_log_to_dto(&self.height_log), self.height_log.unlogged);
+        let (baked, unlogged) = height_log_members(&self.height_log);
         let Some(s) = self.sculpt.as_ref() else {
             // Re-centring the map drops the editor but not what was sculpted, and that record must not go with a save.
-            if baked.is_empty() && !unlogged {
+            let committed = self.height_log.sculpts().next().is_some() || self.height_log.unlogged;
+            if baked.is_empty() && !committed {
                 return GString::new();
             }
             let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
-            let committed = self.height_log.sculpts().next().is_some() || unlogged;
             let doc = SculptDoc { gw, gh, committed, baked, unlogged, ..Default::default() };
             return serde_json::to_string(&doc).map_or_else(|_| GString::new(), |t| GString::from(&t));
         };
@@ -7940,6 +7945,50 @@ mod tests {
         assert!(!plain.contains("committed"), "no member for an unsculpted world: {plain}");
         let back: SculptDoc = serde_json::from_str(&document_round_trip(SLOT_SCULPT, &plain)).unwrap();
         assert!(!back.committed, "a save without the key opens unlocked");
+    }
+
+    /// Protects: FX-08a's stroke log in the same document. What is in effect comes back stroke for stroke and an undone
+    /// commit is not written; a save from before the log (`committed`, no `baked`) reads as holding strokes nobody
+    /// recorded, writes no new member when saved again, and still says so once newer strokes stand beside them.
+    #[test]
+    fn the_stroke_log_round_trips_and_an_older_save_keeps_its_bytes() {
+        use cartalith_terrain::sculpt::{Feature, Point, SculptStamp};
+        use regen_keep::{HeightLog, HeightOp, SCULPT_LABEL};
+        let stroke = |seed| HeightOp::Sculpt(vec![SculptStamp::new(Feature::River, seed, vec![Point::new(1.0, 1.0), Point::new(2.5, 1.5)], 0.4)]);
+        let doc = |log: &HeightLog| {
+            let (baked, unlogged) = height_log_members(log);
+            SculptDoc { gw: 4, gh: 3, committed: true, baked, unlogged, ..SculptDoc::default() }
+        };
+        let mut log = HeightLog::default();
+        log.commit(stroke(5));
+        log.commit(HeightOp::Other("Carve fjords".into()));
+        log.commit(stroke(6));
+        log.undo(SCULPT_LABEL);
+        let text = serde_json::to_string(&doc(&log)).unwrap();
+        let back = height_log_from_doc(&serde_json::from_str(&document_round_trip(SLOT_SCULPT, &text)).unwrap());
+        assert_eq!((back.ops, back.unlogged), (vec![stroke(5), HeightOp::Other("Carve fjords".into())], false));
+
+        let old: SculptDoc = serde_json::from_str(r#"{"gw":4,"gh":3,"committed":true}"#).unwrap();
+        let mut old = height_log_from_doc(&old);
+        assert!(old.unlogged && old.ops.is_empty());
+        let again = serde_json::to_string(&doc(&old)).unwrap();
+        assert!(!again.contains("baked") && !again.contains("unlogged"), "{again}");
+        old.commit(stroke(7));
+        let mixed = height_log_from_doc(&serde_json::from_str(&serde_json::to_string(&doc(&old)).unwrap()).unwrap());
+        assert!(mixed.unlogged && mixed.sculpts().count() == 1);
+    }
+
+    /// Protects: the painted borders' run encoding on the cases it could get wrong: two factions side by side, a run to
+    /// the last cell, an unpainted layer, and a damaged row that names cells past the grid.
+    #[test]
+    fn painted_borders_round_trip_as_runs() {
+        let cells = [0, 2, 2, 3, 0, 0, 1, 1];
+        let runs = paint_runs(Some(&cells));
+        assert_eq!(runs, vec![1, 2, 2, 3, 1, 3, 6, 2, 1]);
+        assert_eq!(paint_from_runs(&runs, 8).as_deref(), Some(&cells[..]));
+        assert_eq!(paint_runs(Some(&[0; 4])), Vec::<u32>::new());
+        assert_eq!(paint_from_runs(&[], 4), None);
+        assert_eq!(paint_from_runs(&[2, u32::MAX, 5, 9, 1, 5, 0, 1, 300], 4), Some(vec![0, 0, 5, 5]));
     }
 
     /// Protects: `drafts/sculpt.json` crosses a real archive verbatim and each stamp's feature,

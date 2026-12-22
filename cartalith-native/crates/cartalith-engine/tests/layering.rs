@@ -1071,8 +1071,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("print_sheet.rs", 583),
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
-    // 10066 + 176: R1.5 FX-08a (as `regen_keep.rs`).
-    ("project_bridge.rs", 10242),
+    // 10066 + 225: R1.5 FX-08a (as `regen_keep.rs`).
+    ("project_bridge.rs", 10291),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
     ("regen_bridge.rs", 135),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
