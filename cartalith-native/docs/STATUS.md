@@ -1253,14 +1253,16 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 
 ## Landings cited by title
 
-### Codebase refactor: R2-0 built except G0-k, T8 merged and verified, R1.5 under way (2026-12-22)
+### Codebase refactor: R2-0 built except G0-k, T8 and block C's shell work merged, R1.5 under way (2026-12-22, cut at 16:40)
 
 On branch `claude/codebase-refactor`, from main `926d06b9`; not on `main`, and in no build. The plan is `REFACTOR_PLAN.md`
-(steps, gates, order), the decisions Ruling LC items 1 to 27, Ruling LD and Ruling LE. **No generated world, save or JS golden
-has moved on this branch, and nothing in the product looks different yet:** every step that moves a picture or a world is still on
-its own branch (second table). Until `REFACTOR_PLAN.md` RR-4 the JS goldens still count (Ruling LE).
-Evidence folders are under `cartalith-native/docs/evidence/`. "Verified" names who checked: an independent verifier, or
-a merged-tree check: `refactor-merge-verify-2026-12-21/` (on `cbbc4b51`, merged as `4ef9b46b`) and
+(steps, gates, order), the decisions Ruling LC items 1 to 40, Ruling LD and Ruling LE. **No generated world, save or JS golden
+has moved on this branch.** What looks different is the shell of R1.5 block C, merged as `66fb1445e` (below): one thousands
+separator, the dock's town thumbnail framed like the City Viewer, houses kept at 60 % beside a very wide river, a taller status
+bar on the tablet, one sRGB threshold. **Every step that moves a world, or a picture a user would compare, is still on its own
+branch** (second table); **at 16:40 on 2026-12-22 none of them is merged.** Until `REFACTOR_PLAN.md` RR-4 the JS goldens still
+count (Ruling LE). Evidence folders are under `cartalith-native/docs/evidence/`. "Verified" names who checked: an independent
+verifier, or a merged-tree check: `refactor-merge-verify-2026-12-21/` (on `cbbc4b51`, merged as `4ef9b46b`) and
 `refactor-merge-verify-2026-12-22/` (on `ca00bbc5`).
 
 **The merged tree (`cbbc4b51`): every gate that was run matches.** GT-par 7 625 passed, 0 failed, 238 ignored, 84 binaries;
@@ -1273,11 +1275,14 @@ busy PC and is not a record.
 and GT-bench CPU equal; GT-frame and GT-save's app route were not run there. FX-09's verifier ran both GT-save routes, on
 `559f9f6d` (without FX-06 and FX-15).
 
-**Today's tip, `b392255b`** (its code is `184f0044`'s; only documents and evidence came after). The C-2 preparation's own gates ran on
-it: GT-par 7 649 passed, 0 failed, 242 ignored, 86 binaries, no test name gone; all 90 GT-coast digests, GT-bench CPU and GPU, GT-save's
-io route, GT-layer and clippy equal; the recorded worlds equal through both tails. GT-switch and GT-world differ by the new key
-`causal_tail` alone. **Not run on it:** GT-save's app route, GT-lod, GT-frame, GT-func, GT-has, GT-export, GT-info, GT-base, GT-deny, a quiet
-GT-time.
+**Today's tip, `8772302c7`** (documents only after `66fb1445e`; the last commit that changed a Rust file is `184f0044`, so every
+Rust gate below that was run on `184f0044` or later still describes the tip). The C-2 preparation's own gates ran on `b392255b`
+(whose code is `184f0044`'s): GT-par 7 649 passed, 0 failed, 242 ignored, 86 binaries, no test name gone; all 90 GT-coast digests,
+GT-bench CPU and GPU, GT-save's io route, GT-layer and clippy equal; the recorded worlds equal through both tails. GT-switch and
+GT-world differ by the new key `causal_tail` alone. **Block C's merge** (`66fb1445e`) changed GDScript and probes only, so no Rust
+gate was run on it; its own gates are the shell check's (`refactor-r1.5-shell-verify-2026-12-22/`: all 31 cells of the probe
+table, every check passed, two cells red by the exit crash alone). **Not run on the tip:** GT-save's app route, GT-lod,
+GT-func, GT-has, GT-export, GT-info, GT-base, GT-deny, a quiet GT-time, and GT-frame on the merged tree as a whole.
 
 | Step | State | Commits | Evidence folder |
 |---|---|---|---|
@@ -1301,9 +1306,10 @@ GT-time.
 | FR-1, Fable review 1 (OG-4) | done, read-only: the split is a sound base. Answered: go ahead (Ruling LC item 22) | `25fc68b4`, `da8ad9a4`; merge `0cdc6bbf` | `refactor-t8-fable-review-2026-12-22/` |
 | C-1, rock resistance before the relief | built, **verified by reading, merged**; identical, peak memory unchanged | `e804693d`; merge `039f8a10` | `refactor-r1.5-c1-2026-12-22/`, `refactor-r1.5-c2-prep-verify-2026-12-22/` |
 | C-2 preparation | built, **verified by reading, merged**: S23 in five stages, order rules, one driver per tail order (`src/tails.rs`), `WorldParams::causal_tail` off everywhere and still today's order. **The verifier built and ran nothing;** the gates above are the builder's. Neither ran GT-save's app route, GT-lod or the progress probes | `8c8f994c` to `184f0044`; check `ec9c99d3`; merge `039f8a10` | `refactor-r1.5-c2-prep-2026-12-22/`, `refactor-r1.5-c2-prep-verify-2026-12-22/` |
-| FX-12a to FX-12d, FX-12f, the probe repairs | built, **merged**; every repaired probe and form green twice, 22 of 22 mutants killed, by the builder. No independent check. No product file changed. FX-12e stays red until FX-12p merges | `4906ceb0`, `60310db1`; merge `90370cd1` | `refactor-r1.5-fx12-probes-2026-12-21/` |
+| FX-12a to FX-12d, FX-12f, the probe repairs | built, **merged**; every repaired probe and form green twice, 22 of 22 mutants killed, by the builder. No independent check. No product file changed. FX-12e's cells (`fgui2_walk`) were red until FX-12p merged; since then the walk reports 0 issues and the two cells (desktop, tablet) are red only by the exit crash, whose fix is on `r1.5-exit-crash`, unmerged | `4906ceb0`, `60310db1`; merge `90370cd1` | `refactor-r1.5-fx12-probes-2026-12-21/` |
 | FX-10c, the list | done, merged; read-only: 79 parity-bound lines and 6 partners to switch. No independent check | `f2399cfb`, `78af8d08`; merge `d49a93a0` | `refactor-r1.5-fx10c-2026-12-22/` |
 | FX-12, triage of the red GUI probes | diagnosed, merged; no code changed. Three product defects (OG-1, Ruling LC item 17); the rest are probe, fixture or timing faults; the cause of g2, not found then, is a map fitted while the stale slot is shown (FX-12p-g1 ends it) | `571d8200`, `a7f0c58e`; merge `c096a431` | `refactor-r1.5-fx12-2026-12-21/` |
+| R1.5 block C, the shell: FX-03, FX-13 with S-02, S-03, S-04, S-05, FX-12p-e1, -e2, -g1, LC-24a, LC-24b, and the repair of the probes they turn red | built, **verified by an independent check (`r1.5-shell-verify`), approved on pictures where they move one (S-04, Ruling LC item 24; LC-24a, item 25), merged together as `r1.5-shell-verify`** (the check's advice: the probe repairs belong with the lanes, or eight probes and a drive go red). No Rust file changed. The check: all 31 cells of `run_probe.py`'s table pass every check line; S-03's lists equal row for row (597 / 624 / 619); S-04's dock and viewer boxes equal for 467 towns; the check's mutants all killed but one, which the lane's own probe holds (`e2_column_in_dialog`). **Found, not fixed by it:** the Stylus tester's tilt dial still overlaps (e1 is PARTIAL: the Reset button covers 5 % of it at 100 % text, and three text lines run over it at 130 %); S-04 reaches 22 of 208 towns on an island world, among them a walled town, with the frame up to 5.4 times larger; the exit crash is not this lane's (the base tree crashes too, 2 of 10). Colours of pins and "Exist only" were found here and are fixed on `r1.5-shell-bugs` (unmerged) | `1d3738863`, `88d6767f0`, `5d8d29c7d`, `180ef06b8`, `ee5d066d7`, `74739a353`, `a58622f1f`, `4ebaf37bb`, `c8473f82f`, `c1dfc4097`, `14609ce6e`; check `93e55d0a5`; merge `66fb1445e` | `refactor-r1.5-shell-c-2026-12-22/`, `refactor-r1.5-fx12p-2026-12-22/`, `refactor-r1.5-shell-followup-2026-12-22/`, `refactor-r1.5-shell-verify-2026-12-22/` |
 | FX-01, clippy completes as configured | built, merged, verified on the merged tree | `7f8b95cc`; merge `8c1a4036` | `refactor-merge-verify-2026-12-21/` |
 | FX-04, one `exclude_filter` on both presets | built, merged (`export_presets.cfg`). **No export was built, so no `.pck` was listed** (Ruling LC item 10 asks for it); build v.26.12.21-002 predates it | `a038e996` | none |
 | FX-07, stale example digest | done, merged (document only) | `f17cc9b7` | none |
@@ -1316,28 +1322,55 @@ GT-time.
 | Duplicate audit (Ruling LC items 15, 16) | done, read-only: 85 rows, 24 true, 29 separate, 32 near | `8d651a2f`, `4d053a8b`; merge `0d2915b7` | `refactor-dup-audit-2026-12-21/` |
 | Fable review of the near-duplicates (OG-11) | done, read-only; answered by Ruling LC item 18. Fixes: the second table | `a2778ae9`, `8807923c`; merge `45a63329` | same, `FABLE_REVIEW.md` |
 
-**On branches, not merged** (a cut of 2026-12-22, 10:15; `git log claude/codebase-refactor..<branch>` is newer than this table). Built,
-verified, approved on its pictures by the owner, and merged are four different things:
+**How many steps, counted 2026-12-22 at 16:40.** The rule is `REFACTOR_PLAN.md`'s: a step is a table row in its §3.1 to §3.7
+that is neither an owner-gate row (OG-2, OG-3, "OG-3 answer") nor withdrawn (FX-05); the rows were read from the file
+(`python` over the tables, per block), and each was placed by `git branch --contains` / `git merge-base --is-ancestor` of its
+branch against `claude/codebase-refactor` and by the tables above. **128 steps.**
 
-| Branch | Holds | Built | Verified | Owner has approved |
+| | Steps | Which |
+|---|---|---|
+| **Merged** | **48** | R2-0 12 (G0-a to G0-j); T8 4 (T8-a, T8-b, T8-c, FR-1); block A 6; block B 14 (FX-01, FX-04, FX-06, FX-07, FX-09a to FX-09e, FX-15a to FX-15d, C-1); block C 10 (FX-03, FX-13, S-03, S-04, S-05, LC-24a, LC-24b, FX-12p-e1, -e2, -g1); block D 2 (FX-10a, C-6a). FX-12e is counted merged; two of its cells stay red by the exit crash until FX-17 merges |
+| **Built, not merged** | **18** | block B 1 (FX-17); block C 5 (FX-08a, FX-08b, LC-25, FX-16a, FX-16b); block D 12 (RX-07, RX-08, FU-01, FX-10b, FX-10c, OG-11a, C-2, C-3, C-5, C-6b, NQ-5, NQ-6). Of the 18: checked with a verdict 2 (C-2, C-3: SWITCH ON); a check running 10 (C-5, C-6b, NQ-6; FX-08a, FX-08b, OG-11a, NQ-5, LC-25, FX-16a, FX-16b); check not started 5 (the seam fixes, FX-10b, FX-10c); paused 1 (FX-17) |
+| **Open** | **62** | R2-0 1 (G0-k, part done); block B 1 (RX-05); block C 6 (FX-15b', FX-08c, FX-16c, FX-16d, FX-16e, FX-17b); block D 14 (OG-11b, OG-11c, C-4, C-7, C-8, RX-06, OG-11d, LC-31 (being built), LC-32, FX-10d, C-2b, C-9, AK-1, SW-1); RR 5; R2 28; R3 3; R4 4 |
+
+48 + 18 + 62 = 128. "Built" means the code is on a branch; "merged" means it is an ancestor of `claude/codebase-refactor` (`8772302c7`).
+Sixteen rows are new to the count since pass 5 (the plan had 112 live steps then): FX-08c, FX-16a to FX-16e, FX-17, FX-17b,
+FX-10d, C-2b, SW-1, AK-1, C-9, R4-4, and LC-31 and LC-32, which stood in the plan already but inside the wrong table and were
+not counted. Each is in the plan with its symbol, gate and model.
+
+**On branches, not merged** (a cut of 2026-12-22, 16:40; `git log claude/codebase-refactor..<branch>` is newer than this table).
+**None of these is merged.** Built, checked by someone other than its builder, approved on its pictures by the owner, and
+merged are four different things; a cell says which. Each branch's README is read with `git show <branch>:<path>`, the paths
+under `cartalith-native/docs/evidence/`.
+
+| Branch | Holds | Built | Checked | Owner has approved |
 |---|---|---|---|---|
-| `r1.5-c2` | C-2, the causal order in `tail_causal`; switch off | yes, measuring under way | no | nothing yet: frames owed (OG-10) |
-| `r1.5-c5` | C-5 with NQ-6, volcanoes age by their own years; `volc.age_weathering` off | yes; frames and measurements follow | no | nothing yet (OG-2) |
-| `r1.5-seam` | RX-07, RX-08, FU-01 with X-08; no switch | yes; evidence being written | no | nothing yet: frames owed (OG-10) |
-| `r1.5-fx10bc` | FX-10b and the first half of FX-10c | started: the three missing helpers (`js_pow`, `js_tan`, `js_log2`) are in, no call is switched yet | no | nothing yet |
-| `r1.5-shell-c` | FX-03, FX-13 with S-02, S-03, S-04, S-05 | yes | under check, `r1.5-shell-verify` | S-04 (Ruling LC item 24) |
-| `r1.5-fx12p` | FX-12p-e1, -e2, -g1 | yes | under check, same branch | the fixes were asked for (item 17); no picture gate |
-| `r1.5-shell-followup` | LC-24a (very wide rivers), LC-24b (faction names by id) | yes | under check, same branch | LC-24a (item 25); LC-24b was asked for (item 24) |
-| `r1.5-userdata` | FX-08a, OG-11a, NQ-5's first half (`cartalith-io`), merged together | yes, fixes under way | FX-08a twice, both times **FIX FIRST**. NQ-5's half: **MERGE**. OG-11a: no independent check | OG-11a (item 26); FX-08a's answers (item 22) |
+| `r1.5-c2` (`71a5cac84`), with `r1.5-c2-verify` (`3915cc4b8`) and `r1.5-c2-on` (`87ffe97aa`) | C-2, the causal order in `tail_causal`, switch `gen.causal_tail` **off**; the verifier's branch is `r1.5-c2` with the base merged in; `r1.5-c2-on` holds the load rule alone (`params::R15_FIXES`, empty, and its layering pin). **The switch-on commit does not exist yet**: its list of changed expectations is `refactor-r1.5-c2-verify-2026-12-22/README.md` section 9, its patch `refactor-r1.5-c2-2026-12-22/switch_on.patch` | yes, 10 commits | **yes, `r1.5-c2-verify`: SWITCH ON.** The order is right; 8 of 9 mutants killed (the survivor: a world with domes off and maars on has no test); gates with the switch off all hit; the switch on gives 7 646 passed and 7 failed, all expected. **Not done: the quiet timing run (OG-7)**, the binaries wait in `C:/cw/c2v` for it; GT-frame, GT-export, GT-info, GT-func and the progress probes were not run | **yes** (item 31, on its pictures), and **switched on although close maps get more deep cuts** (item 38). The condition of item 31 stands: more than 10 % slower comes back to the owner first |
+| `r1.5-lc31` (`feb17b60b`) | LC-31, rivers cut less deep on flat ground, with the belt breach and the diagonal last step into the sea (item 38). Today the branch is `r1.5-c2-verify` with the base merged and the rulings; **no code yet** | being built | no | nothing yet: its pictures (OG-10), drawn by the app itself (item 39) |
+| `r1.5-c5` (`82648ea36`) with `r1.5-c5-on` (`3fcbb0872`) | C-5 with NQ-6, volcanoes age by their own years (`volc.age_weathering`, off); the supervolcano that fills in with age may lose its lake (exception to Ruling DJ item 3); **lava domes capped at 300 m on every world, with no switch** (so the branch moves worlds even with the switch off: 9 of 19 reference worlds, 33 of 90 GT-coast digests, all of GT-export). `r1.5-c5-on` adds the load rule and the switch-on | yes, 15 and 18 commits; GT-par 7 664 passed, 0 failed, 246 ignored; 20 mutants killed; the moved settlements traced to the ground | **no independent check yet**: running in `r1.5-c5c6-verify` (`f8d6ccb4d`, `r1.5-c5` merged onto `r1.5-c6b` with the base) | **yes** (item 35, OG-2 and OG-10): switch on after its check, and the cause of the moved towns traced (it is, item 30); C-7 may then start |
+| `r1.5-c6b` (`a66d90fec`) with `r1.5-c6b-on` (`10c04ce41`) | C-6b, craters by their own age and setting, variant A (0.59, 1 m/Myr, belts 180 m/Myr with the belt weight squared, rims 0.13, depth blended from 2 to 4 km; Ruling LC item 34), `crater.own_age` **off**. `r1.5-c6b-on` is on top of `r1.5-c2-on` and carries the switch-on | yes, 15 and 29 commits; the bars hit (bar 3 but for the 2-to-4 km join the owner approved; bar 7 is reported); 21 mutants killed; gates with the switch off equal. **Its records are of craters alone** and must be taken again when C-2 and C-5 go on | **no independent check yet**: running in `r1.5-c5c6-verify`. Not run: a full suite in one run, GT-save, GT-lod, GT-export, GT-info, GT-frame, a window, a quiet timing | **yes** (item 34, on its pictures; realistic depth, nothing added for the eye) |
+| `r1.5-seam` (`dd69d7635`) | RX-07, RX-08, FU-01 with X-08: distances and travel cost wrap at the seam of a whole-world map, the map's sampler takes the terrain's. No switch. **The mudflats' `wrap` line (`stages/passes.rs::tidal_flats`) is not on it** and Ruling LC item 32 wants it with this merge | yes, 5 commits; 12 of 12 mutants killed; the builder's gates hit | **no, the check has not started** | **yes** (item 32, on its pictures) |
+| `r1.5-fx10bc` (`a37a32c80`) | FX-10b and the first half of FX-10c: 176 calls of the platform's maths in climate, hydrology, civ and assets take `cartalith-jsmath`; `js_pow`, `js_tan`, `js_log2` are new (`js_pow` follows V8's built-in version, item 37); a guard test; `URBAN_RULES_VERSION` 31. One sea lane and one old-save hamlet move. No JS golden moves | yes, 13 commits; 9 of 9 mutants killed; the timing was on a busy PC and is not a record | **no, the check has not started** | **yes** (item 37, on its pictures) |
+| `r1.5-fx08b` (`60b96eb6e`), which carries `r1.5-userdata`, `r1.5-userdata-verify`, `r1.5-og11a-lakes`, `r1.5-nq5-io` | FX-08a (engine side of "regenerate keeps the user's work"), OG-11a (L-05, L-06, L-07 and H-02), NQ-5 (both halves, wired), "Center landmasses" turning every mark and the forced lakes at once, damaged climate cells repaired, FX-08b (the screens and texts) | yes, 67 commits; FX-08b's flow probe 182 / 211 / 211 checks, cases 410 checks, mutants 25 of 25 (shell) and 11 of 11 (engine) | FX-08a twice **FIX FIRST** and the three small faults of the second round are fixed on this branch without a third verifier; NQ-5's `cartalith-io` half **MERGE**; OG-11a held on the second look. **The whole is in the check running in `r1.5-shell3-verify`** (`8006c6dc1`, with the next two rows and the base merged) | **yes**: the lake fixes (item 26), FX-08a's answers (item 22), the screens and texts (item 40) |
+| `r1.5-shell-bugs` (`d6c0381b7`) | "Exist only" opens the town under the pin and Delete deletes the right one; pin colours, border lines and the docks follow a colour pick, an added or a removed faction at once; the colour drag redraws only what it must | yes, 4 commits; 17 of 17 and 86 of 86 probe checks on three forms; 3 mutants killed | in the check running in `r1.5-shell3-verify` | asked for (item 28); no picture gate |
+| `r1.5-drawn-river` (`386ccf2b7`) | LC-25, the town framing reads the river the map draws, only where its frame shows less than a tenth of water in either picture: 11 towns of 238 and 11 of 237 change frame | yes, 5 commits; 14 of 14 mutants killed | in the check running in `r1.5-shell3-verify` | **yes** (item 33, on its pictures) |
+| `r1.5-exit-crash` (`802a49bd5`) | the crash while the app closes (0xC0000005): the library is unmapped while a thread of ours still runs. Fix: on Windows, outside the editor, the library pins itself in memory (`lib.rs`, `on_stage_init`) | yes, 3 commits; headless 0 of 420 crashes against 14 of 140 and 18 of 100 before; `exit_check.py` red 3 of 3 on the old library, green on the fixed | **no; the lane is paused with one open question:** one real window close did nothing for 60 s (run 20 of the closes with the fix); whether the message was ignored or the main thread hung, and whether the old library does it too, is not known. Settle it before the merge | asked for (item 28); no picture gate |
 
-- **Still being fixed on `r1.5-userdata`:** (A) "Center landmasses" panics when no border was ever painted; (B) a turn forgets what the
-  user removed; (C) a town comes back in a faction that no longer exists. Then: forced lakes and all marks turn at the moment
-  the button is pressed (Ruling LC items 26 and 27), and damaged temperature and rainfall cells are repaired too (item 22). NQ-5 is
-  not wired to opening a project yet, and OG-11a's height assert (H-02) lands only with that wiring. Evidence, on the
-  branch: `refactor-r1.5-fx08a-verify2-2026-12-22/`, `refactor-r1.5-og11a-2026-12-22/`, `refactor-r1.5-nq5-2026-12-22/`.
-- **Withdrawn:** FX-05 (Ruling LC item 15).
-- **Found, not fixed on this branch:** every frozen town laid round a drawn river's edge is flagged "drawn by other town switches"
-  on open; no data changes (`town_layout_bridge::param_switches` lacks `civ_bank_origin`; fixed on `r1.5-userdata`).
+- **Mid-check, not a verdict:** `r1.5-c5c6-verify` (C-5 and C-6b) and `r1.5-shell3-verify` (FX-08a, OG-11a, NQ-5, FX-08b, the shell bugs,
+  LC-25) were running at the cut. This file names no result for them.
+- **Not built:** LC-31 (above), FX-08c (the waiting list beside the map, item 40), LC-32 (the land fits at the seam, item 32), the
+  combined switch-on of C-2, C-6b and C-5, and every other open row in `REFACTOR_PLAN.md`.
+- **Withdrawn:** FX-05 (Ruling LC item 15). **No drawing step for rivers** (item 39 narrowed): the app's own river drawing was fine
+  in the picture the owner was asked about.
+- **Found by the lanes, not fixed anywhere** (each is a row in `REFACTOR_PLAN.md` or `OUTSTANDING_WORK.md`): a caldera that collapses
+  below the sea is lifted back as a flat floor one metre above it (C-5, found on 7 and 11 calderas of two worlds; same cause as ice
+  that cannot open a fjord); an opened old world and its regenerated version share one atlas key while the land differs (C-2's
+  verifier); no test for a world with domes off and maars on (same verifier); a picture imported under 1.5 s before a generation is
+  lost if the app closes during it (read in the exit-crash README, not run); the right-click pick of a way offers Delete for a way that
+  is not drawn, province lines stay stale after Recompute, and a colour drag costs 122 ms a frame on a 2 048 grid (`r1.5-shell-bugs`
+  README); 29 platform maths calls in `cartalith-urban`, in nobody's half of FX-10c, besides spatial and gpu (`r1.5-fx10bc` README).
+- **Fixed on `r1.5-fx08b`, so true on the branch only:** every frozen town laid round a drawn river's edge was flagged "drawn by
+  other town switches" on open (`town_layout_bridge::param_switches` lacked `civ_bank_origin`); the base still does it.
 - **Known limits of the gates:** `REFACTOR_PLAN.md` §2, and each lane's README.
 
 ### CB-8's foreland keeps sloping away: tried and REVERTED (2026-12-21)
