@@ -19,7 +19,8 @@ use rayon::prelude::*;
 // both needed `atan2` and neither of which could see this module -- reach it
 // too. The two `node`-derived goldens moved with it, unchanged, which is the
 // check that the move was pure.
-use cartalith_jsmath::{js_atan2, js_hypot, js_min};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_log, js_min, js_sin};
 
 /// Descending-height, ascending-index-on-tie comparison — the ordering
 /// [`flow_sort_desc`] must produce. **The oracle, not the implementation**:
@@ -593,15 +594,14 @@ pub fn flow_receivers_with(field: &[f32], gw: usize, gh: usize, world: bool, rou
 /// direct match to the reference's own indexing scheme.
 ///
 /// Built by the same loop the reference writes rather than pinned as nine
-/// literals — the nine values are bit-identical under `Math.hypot` and
-/// `f64::hypot` either way (`slope_hypot_divergence_is_measured_not_assumed`
-/// asserts exactly that), and a literal table would be a second definition to
-/// keep in step for no gain.
+/// literals: a literal table would be a second definition to keep in step for
+/// no gain. The nine values are bit-identical under `Math.hypot` and `f64::hypot`
+/// (`slope_hypot_divergence_is_measured_not_assumed` asserts exactly that).
 pub(crate) fn d8_table() -> [f64; 9] {
     let mut d8 = [0f64; 9];
     for dy in -1i32..=1 {
         for dx in -1i32..=1 {
-            d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+            d8[((dy + 1) * 3 + (dx + 1)) as usize] = js_hypot(dx as f64, dy as f64);
         }
     }
     d8
@@ -685,7 +685,7 @@ pub fn river_flow_thresh(gw: usize, gh: usize, world_gw: usize, map_width_km: f6
 /// this function's job to stay the reference.
 fn channel_threshold(base_thresh: f64, slope_n: f64, density: f64) -> f64 {
     let density = if density > 0.0 { density } else { 1.0 };
-    let dexp = density.ln().abs();
+    let dexp = js_log(density).abs();
     (base_thresh / density) * (1.0 + RIVER_SLOPE_K * slope_n).powf(-dexp)
 }
 
@@ -744,13 +744,10 @@ pub struct ChannelResult {
 /// `js_atan2` picks V8's on all 1 200 000. See
 /// `build_channels_receiver_follows_v8_not_rust_atan2`.
 ///
-/// `sin`/`cos` diverge from V8 too (2.34 % each) and are **not** ported
-/// here, because measurement says they cannot reach this argmax: the wrap
-/// `js_atan2(sin(da), cos(da))` only decides the outcome when the two
-/// competing `da` are exact negatives of each other, and `sin`/`cos`
-/// preserve that antisymmetry exactly whatever their accuracy. Over
-/// 600 000 blocks spanning four terrain regimes, `js_atan2` with Rust's
-/// own `sin`/`cos` agreed with V8 on every single receiver.
+/// `sin`/`cos` are `js_sin`/`js_cos` too since 2026-12-22, so that one seed
+/// gives one river network on every device (Ruling LE). It moved no receiver:
+/// over 600 000 blocks spanning four terrain regimes, `js_atan2` with Rust's
+/// own `sin`/`cos` had already agreed with V8 on every one.
 #[allow(clippy::too_many_arguments)]
 pub fn build_channels(
     fld: &[f32],
@@ -1010,7 +1007,7 @@ pub(crate) fn build_channels_core(
     let mut d8 = [0f64; 9];
     for dy in -1i32..=1 {
         for dx in -1i32..=1 {
-            d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+            d8[((dy + 1) * 3 + (dx + 1)) as usize] = js_hypot(dx as f64, dy as f64);
         }
     }
 
@@ -1119,8 +1116,8 @@ pub(crate) fn build_channels_core(
                             s_best = j;
                         }
                         let mut da = js_atan2(dy as f64, dx as f64) - aspect;
-                        da = js_atan2(da.sin(), da.cos()).abs();
-                        let score = drop * (0.5 + 0.5 * da.cos());
+                        da = js_atan2(js_sin(da), js_cos(da)).abs();
+                        let score = drop * (0.5 + 0.5 * js_cos(da));
                         if score > best_score {
                             best_score = score;
                             best = j;
@@ -2776,7 +2773,7 @@ pub fn enforce_river_channels(field: &mut [f32], river_mask: &[u8], river_floor:
 /// because [`stamp_river_intensity`] and [`channel_disc`] must agree on it and
 /// a caller of the second has no other way to obtain it.
 pub fn channel_lmax(n: usize) -> f64 {
-    ((n as f64) * 0.05).ln()
+    js_log((n as f64) * 0.05)
 }
 
 /// One channel cell's stamped disc: how wide the channel is drawn there, how
@@ -2857,7 +2854,7 @@ pub fn channel_disc(
     }
     let (x, y) = (i % w, i / w);
     let o = order[i].max(1) as f64;
-    let mag = js_min(1.0, (f / thresh).ln() / lmax);
+    let mag = js_min(1.0, js_log(f / thresh) / lmax);
 
     let xl = if wrap { (x + w - 1) % w } else { x.saturating_sub(1) };
     let xr = if wrap { (x + 1) % w } else { (x + 1).min(w - 1) };
@@ -3436,7 +3433,7 @@ mod tests {
     /// The `d8` tables in `compute_flow`/`build_channels` are the same
     /// `Math.hypot` in the reference but take only `{-1,0,1}`; the second half
     /// of this test pins that those nine values are bit-identical either way,
-    /// which is why those two lines are deliberately left as `f64::hypot`.
+    /// so their switch to `js_hypot` (Ruling LE, 2026-12-22) moved nothing.
     ///
     /// **This test measures; it does not pin either call site**, and saying so
     /// is the point — reverting `channel_disc`'s `js_hypot` to `f64::hypot`
