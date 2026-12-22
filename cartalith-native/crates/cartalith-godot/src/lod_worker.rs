@@ -937,10 +937,10 @@ impl LodSnapshot {
         // The height the tile is shaded from (relief rasters, rock, ice, the
         // amplified tile surface); `field` still decides water.
         let shaded: &[f32] = shade.as_deref().map_or(&field, |s| s.as_slice());
-        // Ruling BO: the forced lakes reach the grid's `sdf_biomes` band, as
-        // on screen (`RenderCtx::with_map_scale_forced`); already in
-        // `fingerprint()`, so no cache key changes.
-        let pre = GridPrecompute::build_split(shaded, &field, &temperature, &rainfall, flow.as_ref().map(|v| v.as_slice()), gw, gh, sea_level, world, &appearance, Some(map_width_km), forced_lakes.as_deref());
+        // Ruling BO's forced lakes and the volcano table's kept maar lakes (L-07) reach the grid's `sdf_biomes` band, as
+        // on screen (`RenderCtx::with_map_scale_forced`). No cache key changes: the mask is already in `fingerprint()`,
+        // and a tile draws its own per-tile band (`render_biome_tile_rgba`), so it never reads this one.
+        let pre = GridPrecompute::build_split(shaded, &field, &temperature, &rainfall, flow.as_ref().map(|v| v.as_slice()), gw, gh, sea_level, world, &appearance, Some(map_width_km), forced_lakes.as_deref(), litho.as_ref().and_then(|l| l.volcanoes.as_deref()).map(|v| v.as_slice()));
         // The same call `build_color_texture` makes, and `None` under the same
         // condition: a loaded save's format stores none of the tectonic
         // substrate this needs (`SAVEFILE_COMPAT.md`), which is why its

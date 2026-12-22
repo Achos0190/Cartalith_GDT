@@ -582,8 +582,8 @@ impl WorldGen {
         // capability wired to one consumer path and not the other is this
         // file's own documented failure. Inert unless `sdf_rivers` or
         // `sdf_biomes` is up, so no export moves at the default. The forced
-        // lakes too (Ruling BO), as the screen passes them.
-        ctx = ctx.with_map_scale_forced(self.map_width_km, self.forced_lake_mask());
+        // lakes (Ruling BO) and the kept maar lakes (L-07) too, as on screen.
+        ctx = ctx.with_map_scale_forced(self.map_width_km, self.forced_lake_mask(), self.volcano_table());
         if let Some(loaded) = self.asset_pack.as_ref() {
             ctx = ctx.with_splat(SplatTextures {
                 grass: loaded.splat.get("grass"),

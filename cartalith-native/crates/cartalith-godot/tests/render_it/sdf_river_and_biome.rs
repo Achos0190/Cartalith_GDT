@@ -609,3 +609,45 @@ fn the_three_sdf_legs_are_three_different_pictures() {
     assert!(moved(&coast, &biomes, 1) > 0.01, "the coast and biome legs render the same image");
     assert!(moved(&rivers, &biomes, 1) > 0.01, "the river and biome legs render the same image");
 }
+
+/// Protects: L-07 (Ruling LC item 18), the volcano table reaching the
+/// `sdf_biomes` leg by both of its callers. A three-cell pit on a tilted
+/// plain pools, and the lake balance with no inflow dries it, so without a
+/// table the one climate is one biome and there is no band (the pre-fix
+/// picture). With a maar over the pit its lake is kept, as the drawn map
+/// keeps it, and the band stands on its shore: `0` on both sides of each
+/// end of the pit (x 19|20 and 22|23, row 16), literal from the geometry.
+/// A table without a maar changes nothing.
+#[test]
+fn a_kept_maar_lake_gets_a_biome_band_at_its_edge() {
+    use cartalith_terrain::{EdificeKind, PlacedEdifice, VolcanicSetting};
+    use render::GridPrecompute;
+    const SL: f64 = 0.42;
+    let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<u32>>();
+    let (gw, gh) = (48usize, 32usize);
+    // Tilted down to the west edge, so only the pit pools.
+    let mut field: Vec<f32> = (0..gw * gh).map(|i| SL as f32 + 0.05 + 0.0001 * (i % gw) as f32).collect();
+    for x in 20..23 {
+        field[16 * gw + x] -= 0.01;
+    }
+    // One climate: 0.4 is above `LAKE_RAIN`, so the pit pools before the balance.
+    let (rain, temp, flow) = (vec![0.4f32; gw * gh], vec![15f32; gw * gh], vec![0f32; gw * gh]);
+    let maar = PlacedEdifice { setting: VolcanicSetting::Rift, cx: 21.0, cy: 16.0, r: 4.8, h: 0.002, kind: Some(EdificeKind::Maar), age: 0.1, years: Some(3_000.0), crater: Some((0.3 / 1.6, 1.0 / 1.6)), rift_bearing: None };
+    let cone = PlacedEdifice { kind: Some(EdificeKind::Cinder), crater: None, ..maar };
+    let a = TerrainAppearance { sdf_biomes: 0.4, lake_balance: true, ..TerrainAppearance::default() };
+    let screen = |keep: Option<&[PlacedEdifice]>| {
+        RenderCtx::with_appearance(&field, &temp, &rain, Some(&flow), gw, gh, SL, false, 70.0, -70.0, a.clone()).with_map_scale_forced(800.0, None, keep).biome_bd.to_vec()
+    };
+    let cached = |keep: Option<&[PlacedEdifice]>| {
+        GridPrecompute::build_split(&field, &field, &temp, &rain, Some(&flow), gw, gh, SL, false, &a, Some(800.0), None, keep).biome_bd
+    };
+    let bare = screen(None);
+    assert!(bare.iter().all(|&d| d > 6.0), "premise: the balance dries the pit, one biome, no band");
+    assert_eq!(bits(&screen(Some(&[cone]))), bits(&bare), "a table without a maar moves nothing");
+    let kept = screen(Some(&[maar]));
+    for x in [19, 20, 22, 23] {
+        assert_eq!(kept[16 * gw + x], 0.0, "the shore at ({x}, 16)");
+    }
+    assert_eq!(bits(&cached(Some(&[maar]))), bits(&kept), "the export's cached path draws the screen's band");
+    assert_eq!(bits(&cached(None)), bits(&bare));
+}
