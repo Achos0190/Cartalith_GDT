@@ -12,7 +12,8 @@ pub mod windthrow;
 // `smoothstep()` (reference HTML line 7569). One implementation, in
 // `cartalith-jsmath` — this copy guarded a zero width but not a NaN one, and
 // the reference's `||` is JS truthiness, which is falsy for both.
-use cartalith_jsmath::smoothstep;
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_cos, js_exp, js_hypot, js_sin, smoothstep};
 
 /// This file's own Earth-default axial tilt (reference HTML line 5099) —
 /// `insolationContrastK` is normalized to `1.0` here so `equatorTemp`/
@@ -24,7 +25,7 @@ const OBLIQUITY_REF_DEG: f64 = 23.4;
 /// planet's `-2.0` baseline. Shared, unexported helper — only meaningful
 /// relative to `OBLIQUITY_REF_DEG`, never called with a raw result on its own.
 fn obliquity_s2(tilt_deg: f64) -> f64 {
-    let s = (tilt_deg * std::f64::consts::PI / 180.0).sin();
+    let s = js_sin(tilt_deg * std::f64::consts::PI / 180.0);
     3.0 * s * s - 2.0
 }
 
@@ -156,7 +157,7 @@ pub fn compute_temperature(
     // rows independent, safe to parallelize per row.
     temp.par_chunks_mut(gw).enumerate().for_each(|(y, row)| {
         let lat = lat_at(y, gh, p.world, p.lat_n, p.lat_s) * std::f64::consts::PI / 180.0;
-        let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * lat.cos().max(0.0);
+        let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * js_cos(lat).max(0.0);
         for (x, t) in row.iter_mut().enumerate() {
             let i = y * gw + x;
             let geo = geo_field.map_or(0.0, |g| g[i] as f64);
@@ -187,7 +188,7 @@ fn circulation_cells(rotation_hours: f64, radius_rel: f64, g: f64) -> i32 {
 /// `satCap()` (reference HTML line 5295): Clausius-Clapeyron-ish warm-air
 /// moisture-holding capacity.
 fn sat_cap(t: f64) -> f64 {
-    0.16 * (0.058 * t).exp()
+    0.16 * js_exp(0.058 * t)
 }
 
 /// `bilC()` (reference HTML line 5537): bilinear sample on the coarse
@@ -432,7 +433,7 @@ pub fn deflect_flow(
             nu.par_iter_mut().zip(nv.par_iter_mut()).enumerate().for_each(|(i, (nu_i, nv_i))| {
                 let dot = u[i] as f64 * bgx[i] as f64 + v[i] as f64 * bgy[i] as f64;
                 if dot > 0.0 {
-                    let gn = (bgx[i] as f64).hypot(bgy[i] as f64) + 1e-6;
+                    let gn = js_hypot(bgx[i] as f64, bgy[i] as f64) + 1e-6;
                     let nx = bgx[i] as f64 / gn;
                     let ny = bgy[i] as f64 / gn;
                     let rem = (k1 * dot).min(0.9 * dot);
@@ -464,7 +465,7 @@ pub fn deflect_flow(
 
     u.par_iter_mut().zip(v.par_iter_mut()).zip(lap.par_iter()).for_each(|((u_i, v_i), lap_i)| {
         let m = (1.0 + gap_k * *lap_i as f64 * 3.0).clamp(0.45, 2.4);
-        let sp = (*u_i as f64).hypot(*v_i as f64);
+        let sp = js_hypot(*u_i as f64, *v_i as f64);
         if sp > 1e-6 {
             let t = sp * m;
             *u_i = (*u_i as f64 / sp * t) as f32;
@@ -515,8 +516,8 @@ fn build_wind(
     };
     if !world && wind_manual {
         let rad = wind_dir_deg * std::f64::consts::PI / 180.0;
-        let ux = (rad.cos() * step) as f32;
-        let uy = (rad.sin() * step) as f32;
+        let ux = (js_cos(rad) * step) as f32;
+        let uy = (js_sin(rad) * step) as f32;
         wx.fill(ux);
         wy.fill(uy);
     } else {
@@ -537,7 +538,7 @@ fn build_wind(
             } else {
                 (if lat > 0.0 { -1.0 } else { 1.0 }) * tilt
             };
-            let l = zx.hypot(my);
+            let l = js_hypot(zx, my);
             let l = if l == 0.0 { 1.0 } else { l };
             let ux = (zx / l * step) as f32;
             let uy = (my / l * step) as f32;
@@ -564,7 +565,7 @@ fn build_wind(
             let ym = y.saturating_sub(1);
             let yp = (y + 1).min(wh - 1);
             let lat_r = lat_of(y) * std::f64::consts::PI / 180.0;
-            let f = lat_r.sin() * omega;
+            let f = js_sin(lat_r) * omega;
             let geo_w = (((lat_r.abs() * 180.0 / std::f64::consts::PI) - 5.0) / 10.0).clamp(0.0, 1.0);
             for x in 0..ww {
                 let xm = if wrap_x { (x + ww - 1) % ww } else { x.saturating_sub(1) };
@@ -587,14 +588,14 @@ fn build_wind(
         let mx = gx
             .par_iter()
             .zip(gy.par_iter())
-            .map(|(gxv, gyv)| gxv.hypot(*gyv))
+            .map(|(gxv, gyv)| js_hypot(*gxv, *gyv))
             .reduce(|| 1e-9f64, f64::max);
         let sc = (step * 0.8) / mx * kp;
         let cap = step * 1.8;
         wx.par_iter_mut().zip(wy.par_iter_mut()).enumerate().for_each(|(i, (wx_i, wy_i))| {
             let mut ux = *wx_i as f64 + gx[i] * sc;
             let mut uy = *wy_i as f64 + gy[i] * sc;
-            let m = ux.hypot(uy);
+            let m = js_hypot(ux, uy);
             if m > cap {
                 ux *= cap / m;
                 uy *= cap / m;
@@ -701,7 +702,7 @@ pub fn current_wind_field(
     let mut elev_c = vec![0f32; n];
     tc.par_chunks_mut(ww).zip(elev_c.par_chunks_mut(ww)).enumerate().for_each(|(y, (tc_row, elev_row))| {
         let lat_r = lat_of(y) * std::f64::consts::PI / 180.0;
-        let t_sea = pole_temp + (eq_eff - pole_temp) * lat_r.cos().max(0.0);
+        let t_sea = pole_temp + (eq_eff - pole_temp) * js_cos(lat_r).max(0.0);
         for x in 0..ww {
             let fx = x as f64 / (ww as f64 - 1.0) * (gw as f64 - 1.0);
             let fy = y as f64 / (wh as f64 - 1.0) * (gh as f64 - 1.0);
@@ -716,7 +717,7 @@ pub fn current_wind_field(
         Some((&elev_c, sea)),
     );
     let max_speed =
-        u.par_iter().zip(v.par_iter()).map(|(&uu, &vv)| (uu as f64).hypot(vv as f64)).reduce(|| 1e-6, f64::max);
+        u.par_iter().zip(v.par_iter()).map(|(&uu, &vv)| js_hypot(uu as f64, vv as f64)).reduce(|| 1e-6, f64::max);
     WindFieldResult { u, v, ww, wh, max_speed }
 }
 
@@ -786,8 +787,8 @@ pub fn compute_ocean_current(
         .for_each(|(y, (((cu_row, cv_row), ocean_row), block_row))| {
             let lat = lat_of(y);
             let sgn = if lat >= 0.0 { 1.0 } else { -1.0 };
-            let c_a = (ang * sgn).cos();
-            let s_a = (ang * sgn).sin();
+            let c_a = js_cos(ang * sgn);
+            let s_a = js_sin(ang * sgn);
             for x in 0..ww {
                 let i = y * ww + x;
                 let is_ocean = (elev_c[i] as f64) < sea;
@@ -872,7 +873,7 @@ pub fn compute_ocean_current(
                 let w_bend = (1.0 - wd / search_r).clamp(0.0, 1.0) * (east_dist / search_r).clamp(0.0, 1.0);
                 let e_bend = (1.0 - east_dist / search_r).clamp(0.0, 1.0) * (wd / search_r).clamp(0.0, 1.0);
                 if w_bend > 0.0 || e_bend > 0.0 {
-                    let sp = (u_row[x] as f64).hypot(v_row[x] as f64);
+                    let sp = js_hypot(u_row[x] as f64, v_row[x] as f64);
                     v_row[x] = (v_row[x] as f64 + pole_sign * p.bend_k * (w_bend - 0.45 * e_bend) * sp) as f32;
                 }
             }
@@ -929,7 +930,7 @@ pub fn current_ocean_field(
     let nc = ww * wh;
     let eq_eff = clim_effective_equator_temp(equator_temp, pole_temp, tilt_deg, rotation_hours);
     let t_sea_at =
-        |lat: f64| -> f64 { pole_temp + (eq_eff - pole_temp) * (lat * std::f64::consts::PI / 180.0).cos().max(0.0) };
+        |lat: f64| -> f64 { pole_temp + (eq_eff - pole_temp) * js_cos(lat * std::f64::consts::PI / 180.0).max(0.0) };
 
     // No lapse-rate cooling here, unlike `current_wind_field`'s own `tc` --
     // this is `currentOceanField()`'s flat sea-surface temperature (reference
@@ -1011,7 +1012,7 @@ pub fn ocean_sst_anomaly(
     let nc = ww * wh;
     let eq_eff = clim_effective_equator_temp(equator_temp, pole_temp, tilt_deg, rotation_hours);
     let t_sea_at =
-        |lat: f64| -> f64 { pole_temp + (eq_eff - pole_temp) * (lat * std::f64::consts::PI / 180.0).cos().max(0.0) };
+        |lat: f64| -> f64 { pole_temp + (eq_eff - pole_temp) * js_cos(lat * std::f64::consts::PI / 180.0).max(0.0) };
 
     // The coarse-grid setup + `computeOceanCurrent` call this shares verbatim
     // with `currentOceanField()` lives in [`current_ocean_field`] -- ONE
@@ -1309,7 +1310,7 @@ pub fn simulate_weather_with(
                 let cap = grid.ocean_hum.max(sat_cap(tc[i] as f64)) * 1.2;
                 let mut e = grid.evap * sst_evap[i] as f64 * grid.ocean;
                 if grid.bulk_evap {
-                    let u = (wx[i] as f64).hypot(wy[i] as f64) / step;
+                    let u = js_hypot(wx[i] as f64, wy[i] as f64) / step;
                     e *= (0.4 + 0.6 * u) * (1.0 - *w_i as f64 / cap).max(0.0);
                 }
                 *w_i = (*w_i as f64 + e).min(cap) as f32;
@@ -1354,7 +1355,7 @@ pub fn simulate_weather_with(
                 }
                 let ux = wx[i] as f64;
                 let uy = wy[i] as f64;
-                let l = ux.hypot(uy);
+                let l = js_hypot(ux, uy);
                 let l = if l == 0.0 { 1.0 } else { l };
                 let eh_up = bil_c(eh, x as f64 - ux / l, y as f64 - uy / l, ww, wh, wrap_x);
                 let oro = w2[i] as f64 * (eh[i] as f64 - eh_up).max(0.0) * grid.rain_k * 9.0;
@@ -1440,7 +1441,7 @@ pub fn build_weather_grid(gw: usize, gh: usize, field: &[f32], decl: f64, p: &We
                 p.lat_n + (y as f64 / (wh.max(1) as f64 - 1.0).max(1.0)) * (p.lat_s - p.lat_n)
             }) * std::f64::consts::PI
                 / 180.0;
-            let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * (lat - decl_r).cos().max(0.0);
+            let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * js_cos(lat - decl_r).max(0.0);
             let ev_f = 0.2 + 0.8 * ((t_sea + 2.0) / 30.0).clamp(0.0, 1.0);
             for x in 0..ww {
                 let fx = x as f64 / (ww as f64 - 1.0) * (gw as f64 - 1.0);

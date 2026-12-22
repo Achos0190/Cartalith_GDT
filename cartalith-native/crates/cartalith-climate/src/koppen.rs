@@ -14,7 +14,8 @@
 //! Kept verbatim.
 
 use crate::{lat_at, ClimateParams, WeatherParams};
-use cartalith_jsmath::{js_max, js_min};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_cos, js_max, js_min};
 
 /// `KOPPEN_KEYS` (reference HTML lines 7513-7514) — **frozen append-only
 /// order**; index 0 in the raster is ocean, so key `k` maps to raster index
@@ -101,7 +102,7 @@ pub fn compute_temp_into(gw: usize, gh: usize, field: &[f32], geo_field: Option<
     let mut out = vec![0f32; gw * gh];
     for y in 0..gh {
         let lat = lat_at(y, gh, p.world, p.lat_n, p.lat_s) * std::f64::consts::PI / 180.0;
-        let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * (lat - decl_r).cos().max(0.0);
+        let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * js_cos(lat - decl_r).max(0.0);
         for x in 0..gw {
             let i = y * gw + x;
             let geo = geo_field.map_or(0.0, |g| g[i] as f64);
