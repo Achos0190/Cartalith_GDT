@@ -570,8 +570,8 @@ Distinct from an unrecognised entry, and handled differently:
   the damaged entry, continue, and report what it skipped. A corrupt
   `annotations/labels.json` must not cost the user their world.
 
-Only the four bullets above can refuse an archive. Nothing in §7-§13 adds a
-fifth: those sections say what a *value* means, and a value that is missing,
+Only the four bullets above, and a height map without one finite cell (§6.4b),
+can refuse an archive. Nothing in §7-§13 adds another: those sections say what a *value* means, and a value that is missing,
 mistyped or out of range is resolved by §6.4a rather than by discarding the
 project.
 
@@ -617,6 +617,21 @@ lost something.
 
 `project.json` is governed by §7's own table, which now states the outcome for
 each member individually rather than by a blanket rule.
+
+### 6.4b Damaged cells in a whole raster (NQ-5, 2026-12-22)
+
+A raster of the right length can still hold cells that are not finite numbers (NaN or an infinity). A checksum does not catch that: a program wrote
+them. On **opening** a project this implementation (`cartalith_io::read_project_repaired`):
+
+- fills such cells of `heightmap`, `temperature` and `rainfall` from the cells around them, ring by ring from the rim inwards, joining the left and
+  right edges on a world map only, and tells the user how many. The file is unchanged until the user saves;
+- **refuses** the archive when no cell of `heightmap` is finite. A temperature or rainfall map with no finite cell is left as it is and named;
+- drops the stored map tiles when it filled anything, because they were drawn from the damaged map;
+- names every other `f32` raster that holds such cells and leaves it alone, the geology rasters apart: those follow §8.4, and `rock_contact`
+  is NaN by design where there is no second layer.
+
+A finite but absurd height is not detected, because the format states no range. A flat archive (§15) whose `GW` x `GH` disagrees with its height map
+is refused.
 
 ### 6.5 Documents an implementation does not model
 

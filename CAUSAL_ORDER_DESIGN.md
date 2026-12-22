@@ -645,6 +645,10 @@ the sea solver's values.*
 *Corrected 2026-12-22, row 22: S23 is five stages since the C-2 preparation, and its water input comes from the climate of stage 18,
 never from stage 15's flow.*
 
+*Corrected 2026-12-22, rows 22 and 24 (LC-31, Ruling LC items 38 and 41): in this order the breach and the carve have rules of their own.
+`breach_belt_valleys` also lets water pass over a corner, and `carve_graded_network` lowers a bed by the river's discharge and the distance,
+no longer by a fixed drop a cell. The reference order keeps `breach_belt_pits` and `carve_channel_network`.*
+
 After generation, unchanged: `WorldGen::absorb` (civilisation, editors), then `warm_render_inputs` (render
 caches only) `[census E5, E6]`.
 
