@@ -3617,19 +3617,6 @@ func _build_sample(body: Control) -> void:
 	_sample_stale_note = DccWidgets.note(sec, _stale_footnote_text(stale))
 	_sample_stale_note.visible = _sample_stale_note.text != ""
 
-	## §6's no-selection list has two more entries than the rows above, and
-	## both were simply absent rather than disclosed (2026-08-20 menu-structure
-	## audit). Drawn as permanently-dashed rows with their real reason, the
-	## same shape every other unavailable field in this panel already takes.
-	## Every input exists (a per-cell reader covers any cell), but there is no
-	## call to fetch a whole row of cells at once, and one call per column per
-	## mouse-move (1 000-4 000 crossings per frame at working resolution) is too
-	## slow to draw live. A real gap in the native binding, not in the data.
-	_field(sec, "E–W profile", "—",
-		"Not available -- drawing an elevation profile across the row would need " +
-		"reading every cell in it on every mouse move, which cannot be done " +
-		"fast enough to keep live.", false)
-
 	if not valid:
 		DccWidgets.note(sec, "No world generated -- every field goes live once one exists.")
 	elif bridge.sample_cell(0, 0).is_empty():
@@ -3749,7 +3736,16 @@ func _elevation_text(cell: Dictionary) -> String:
 
 # -- Settlement -----------------------------------------------------------
 
-## Builds the Settlement context from `_settlement_data`: name, class, population, faction, coastal and capital rows, the garrison share at the Timeline cursor, a Water access row from `explain_settlement` (dashed with a reason when the world was opened rather than generated), Defensibility and Routes rows dashed as not available, the Actions group (Economy, Politics, Logistics) and the appended SettlementExtras sections. Falls back to `_build_sample` when no settlement is held.
+## The defence figure CIVIL ▸ Military lists for settlement `index` at timeline year `cursor`, as "62 %", or "" when the
+## summary has no row for it (an absent figure is never printed as 0 %). Read-only.
+func _defence_of(index: int, cursor: int) -> String:
+	for p in bridge.civ_military_summary_at(cursor).get("settlements", []):
+		var d: Dictionary = p
+		if d.has("index") and int(d["index"]) == index and d.has("defensibility"):
+			return "%d %%" % int(round(100.0 * float(d["defensibility"])))
+	return ""
+
+## Builds the Settlement context from `_settlement_data`: name, class, population, faction, coastal and capital rows, the garrison share at the Timeline cursor, a Water access row from `explain_settlement` (dashed with a reason when the world was opened rather than generated), the Defensibility figure of CIVIL ▸ Military, a Routes row, the Actions group (Economy, Politics, Logistics) and the appended SettlementExtras sections. Falls back to `_build_sample` when no settlement is held.
 func _build_settlement(body: Control) -> void:
 	if _settlement_data == null:
 		_build_sample(body)
@@ -3805,12 +3801,12 @@ func _build_settlement(body: Control) -> void:
 				if why.is_empty() else
 			"This settlement's suitability terms carry no water_access entry for this cell."),
 		water != "")
-	## The siting model's suitability terms have no defensibility axis; gentle
-	## slope and terrain form are the closest inputs but neither is labelled
-	## defensibility.
-	_field(sec, "Defensibility", "—",
-		"Not scored -- this world's settlement-siting model has no separate " +
-		"defensibility measure.", false)
+	## CIVIL ▸ Military's own figure for this place (`civ_military_summary_at`, read at the Timeline cursor like
+	## Garrison above). A dash with its reason when the summary has no row for it, never a 0 %.
+	var defence := _defence_of(_settlement_index, cursor)
+	_field(sec, "Defensibility", defence if defence != "" else "—",
+		"How well this place can be defended: rough ground and walls." if defence != "" else
+			"No defence figure for this place in this year.", defence != "")
 	## Roads and sea routes are plain polylines with no settlement index, so
 	## nothing associates a route with a particular settlement (tracked in
 	## STRANDED_TOOLS.md row 11).
@@ -5150,35 +5146,20 @@ func _build_river(body: Control) -> void:
 		"and make travel across them cheaper for routing; smaller ones are not.")
 
 	var actions := DccWidgets.group(sec, "Actions")
-	## **Two actions, not three.** The "Hydrology" action that stood here was
-	## defined by its own tooltip as "would report this river's Strahler order,
-	## discharge and channel width"; all three are rows above now, so a button
-	## that opens them would open what is already open. Removed rather than
-	## re-labelled with a new pretext.
-	##
-	## The remaining two keep their disabled state, and both tooltips are
-	## rewritten because both had gone false in the same way the audit's
-	## dangerous class describes -- a control disabled for a reason that no
-	## longer holds.
-	## A river's course is re-derived from the flow field on every call, and
-	## nothing writes an edited course back into that field, so a hand edit
-	## would be discarded the next time the river is traced.
-	var why := {
-		"Edit geometry":
-			"Would let you move the river's course by hand. This river's shape " +
-			"comes from the terrain every time it is drawn, so an edit here " +
-			"would be lost the next time the map recomputes it.",
-		## The same missing input `landmark.rs` names for Portage (not River
-		## confluence, which is built): no labelled drainage-basin entity.
-		"Analyse catchment":
-			"Would break the catchment down -- which sub-basins feed this river, and " +
-			"where. The total is on the Catchment row above; what does not exist yet " +
-			"is the breakdown, which needs a map of which basin each river belongs to.",
-	}
-	for label_text in ["Edit geometry", "Analyse catchment"]:
-		var b := DccWidgets.action(actions, label_text, func(): pass)
-		b.disabled = true
-		b.tooltip_text = String(why[label_text])
+	## A river's course is re-derived from the flow field on every call, so there is no edit of it here (OUTSTANDING R17).
+	var show_catch := DccWidgets.action(actions, "Show catchment", func(): _show_river_catchment())
+	show_catch.tooltip_text = "Shades the land that drains into this river."
+
+## Actions ▸ Show catchment: the map card's own act (`world_workspace.gd::_catchment_river_ctx`), from the river's last
+## cell of its own. That is the point BEFORE its last one: a tributary's last point is a cell of its trunk, whose
+## catchment is the trunk's. Draws only; must never write the world.
+func _show_river_catchment() -> void:
+	var pts: PackedVector2Array = _river.get("points", PackedVector2Array())
+	var ws = app.workspace_panel("world")
+	if pts.is_empty() or ws == null:
+		return
+	var at := pts[maxi(0, pts.size() - 2)]
+	ws._catchment_river_ctx(int(at.y) * bridge.grid_size().x + int(at.x))
 
 ## Metres, at the precision a metre reading in this shell can honestly carry:
 ## whole metres, since every elevation here is one cell's `field` value through
@@ -7580,41 +7561,11 @@ func _build_wildlife(body: Control) -> void:
 	if bool(rec.get("rugged", false)):
 		meta += " · rugged"
 	_field(sec, "Setting", meta, "", true, true, 92)
-	## The ecoregion record aggregates productivity, ruggedness, water access
-	## and latitude, not elevation; a band would need a min/max height pass
-	## over the region's cells, which the native library does not expose.
-	_field(sec, "Elevation band", "—",
-		"Not available -- this region's data does not include an elevation range.",
-		false, true, 92)
-	## Per-cell sampling answers for one cell only, and this region spans many.
-	_field(sec, "Mean temp", "—",
-		"Not available -- this region's data has no climate average, only " +
-		"single-cell readings, and this region spans %s." % (
-			"%d cells" % int(rec.get("cells", 0))), false, true, 92)
-	_field(sec, "Precipitation", "—",
-		"Not available, for the same reason as Mean temp: no region-wide climate " +
-		"average exists.",
-		false, true, 92)
-	## Soil class and drainage are per-cell fields (see the Sample panel), and
-	## the ecoregion record aggregates neither.
-	_field(sec, "Soil · drainage", "—",
-		"Not available -- soil and drainage are read per cell, not averaged " +
-		"across a region.", false, true, 92)
 	if String(rec.get("summary", "")) != "":
 		DccWidgets.note(sec, String(rec.get("summary", "")))
 
 	_build_wildlife_fauna(sec, rec)
 
-	## FLORA. The artboard draws four plant chips; **there is no flora model**.
-	## `cartalith_civ::wildlife` rosters animals only (`GuildRoster`/`Species`,
-	## `WILD_GUILDS`), and the nearest thing to a plant vocabulary in this shell
-	## is the Paint tool's `vegetation` target (dense/open/sparse/barren), which
-	## is a user-painted cover class, not the region's flora.
-	_caption_row(sec, "flora", "")
-	DccWidgets.note(sec,
-		"No flora roster: Cartalith's wildlife model assigns animal guilds and "
-		+ "species only. Productivity above is the plant term it does carry, as an "
-		+ "energy figure rather than a species list.")
 
 ## FAUNA, abundance-ranked with micro-bars and an `N more` collapse row
 ## (`Wildlife.dc.html`). Flattened across guilds and sorted by
@@ -8285,9 +8236,6 @@ func _build_stops(body: Control) -> void:
 		_build_selected_stop(body, _stops_selected, stops)
 
 	var actions := DccWidgets.group(body, "Actions")
-	var compare_btn := DccWidgets.action(actions, "Compare", func(): pass)
-	compare_btn.disabled = true
-	compare_btn.tooltip_text = "Would hold the previous ramp for an A/B toggle. Not available yet."
 	## `render_workspace.gd`'s ramp editor, this dock and the map all read the one
 	## engine ramp; §1.9's Apply is a mock in the delivered prototype.
 	DccWidgets.note(actions,

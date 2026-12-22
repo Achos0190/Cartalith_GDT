@@ -17,7 +17,7 @@ class_name CartographyWorkspace
 ## opacity, blend mode and order, drawn by `render_workspace.gd`'s
 ## `_build_layer_stack()` into this file's own Layers category. §7's remaining
 ## rows are still whole overlays with a visibility switch each and no slot in
-## the raster to order against; `_build_layer_gaps()` states that split.
+## the raster to order against.
 ##
 ## **Two of those three carry controls at the shipped default, not three**
 ## (2026-09-06). `TerrainAppearance::ramp_strength` shipped at `0.0` (0.3 since Ruling IC) and
@@ -538,7 +538,6 @@ func _build() -> void:
 	## `TerrainAppearance` state); this is where §7 draws it.
 	_render.build_layer_stack_into(cat)
 	_build_data_overlays(cat)
-	_build_layer_gaps(cat)
 
 	## 6 -- LABELS. The rail's `labels` node lands here (`RAIL_NODES`).
 	##
@@ -831,24 +830,9 @@ func _build_feature_style(parent: Control) -> void:
 		func(): app.select_domain_category("civilization", "Territories"))
 	edit.alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-	## **Rewritten 2026-09-01: two of these three stopped being data gaps and
-	## nobody moved the note.** It said claim hatching and the influence
-	## gradient "rest on data that does not exist" -- that
-	## `CivData::territory` is one plurality owner per cell "with no
-	## contested-claim value and no influence field for a gradient to ramp".
-	## CV-23 closed exactly that: `sample_bridge::territory_influence` builds
-	## owner, rival, influence and contested per cell on demand, `#[func]
-	## civ_territory_influence` aggregates it, and `sample_bridge`'s own
-	## `"contested"` debug raster already *draws* it -- dimmed owner tint
-	## inside, the rival's colour hatched in past `CONTEST_HATCH_T`, with a
-	## four-row legend. So what is missing here is a control and a legend in
-	## THIS panel, not a quantity in the engine, and the note says which.
-	##
-	## One `§ Not built` for the category, not one per section: Ruling L gives
-	## Feature style a single one (L311), and the way-style gap beneath it is
-	## the same kind of statement about the same category.
-	var gaps := DccWidgets.section(parent, "Not built")
-	var contested := DccWidgets.action(gaps, "Claim hatching and the influence ramp → Layers ▸ Civilization ▸ Contested borders",
+	## The contested-borders view (`sample_bridge.rs`'s "contested"), the one border drawing this category has.
+	var borders := DccWidgets.section(parent, "Borders")
+	var contested := DccWidgets.action(borders, "Contested borders → Layers",
 		func():
 			## `set_debug_layer` then open the popover, the same pair
 			## `render_workspace.gd`'s own "Biome colour table → Layers ▸
@@ -862,119 +846,6 @@ func _build_feature_style(parent: Control) -> void:
 	## each cell, computed on demand from the capitals (one shortest-path search
 	## per capital) and held nowhere.
 	contested.tooltip_text = "How evenly a faction and its nearest rival reach each cell. Secure interiors keep a dimmed owner tint, frontiers hatch into the rival's colour, and the popover carries the ramp's own legend. Recomputed each time you open this, not stored."
-	DccWidgets.note(gaps,
-		"Border line width and style. The faction "
-		+ "wash has no outline at all -- it is a per-cell "
-		+ "fill and nothing traces its edge -- and the province line that does "
-		+ "exist (build_province_boundary_texture) is one cell wide in one "
-		+ "hard-coded ink tone, with no argument for either. Claim hatching and "
-		+ "the influence gradient are NOT in that state: both are real and both "
-		+ "are drawn, as the Contested borders view above. What they lack is a "
-		+ "styling control and a legend inside this category, which is a "
-		+ "different kind of gap from a missing quantity. Fill opacity and "
-		+ "identity colour, above, are the two that already have one.")
-	DccWidgets.note(gaps,
-		"Per-class colour, casing, dash pattern and route glow "
-		+ "Width and opacity under Ways are the two "
-		+ "controls the reference ships and they act on the whole layer; the "
-		+ "five per-type styles under them are fixed, and making "
-		+ "one editable means a style record keyed by way type for the overlay "
-		+ "to read instead of its own WAY_STYLE constant.")
-
-
-## Layer surfaces the reference had, or the design asks for, that this shell
-## genuinely does not carry -- stated rather than left to be inferred from
-## their absence, per `menus.gd`'s own honesty rule.
-func _build_layer_gaps(parent: Control) -> void:
-	var sec := DccWidgets.section(parent, "Not built")
-	## **This note said the opposite until 2026-09-03**, and the reason it gave
-	## was wrong about the renderer as well as stale: it claimed terrain,
-	## hillshade and colour relief were "composited into one raster by render.rs
-	## before it crosses the boundary, so there are no separable outputs to order
-	## or blend". Both composites already existed inside `land_color`, hardcoded
-	## -- a normal-over lerp and a multiply -- and `render::LayerStack` moved the
-	## operator and the slot out of source and into data. Opacity, blend mode and
-	## order are live for those three above. What is still missing is the *other*
-	## thirteen rows of v3's stack, and they are missing for a different reason.
-	##
-	## **"Those three" is two at the shipped default** (2026-09-06): Colour
-	## relief's row folds to its name and its state while `ramp_strength` is
-	## `0.0`, because `LayerStack::composite` skips the layer and controls over
-	## it move no pixel -- measured at 0 bytes across three seeds. The note below
-	## says three because three is what the *stack* carries; the sentence added
-	## to it is what the reader sees when they look.
-	DccWidgets.note(sec,
-		"Per-layer opacity, blend mode and order are "
-		+ "live for the terrain raster's three categories -- the stack above. "
-		+ "Colour relief's row is folded to a name and a state until its ramp has "
-		+ "a strength, because the renderer skips that layer while it contributes "
-		+ "nothing; the Colour relief slider under Colours brings the "
-		+ "row's controls back. "
-		+ "They are not live for the rest of the design's layer list, and that is "
-		+ "a different problem, not the same one half-finished: Water is a sibling "
-		+ "of Terrain rather than one of its children (sea colour folds its own "
-		+ "shade in and has no ramp at all), the design's fourth child "
-		+ "\"Hand-drawn hillshade\" is the Painter block and is already switchable "
-		+ "under Style, and the annotation and civilisation rows are separate "
-		+ "overlay passes drawn after the raster, with a visibility switch each "
-		+ "and no slot in it to order. Per-layer zoom range and the picking/clip "
-		+ "switches rest on that second separation, not on the one that landed.")
-	DccWidgets.note(sec,
-		"Show rivers in biome view (#showRivers) and Rivers as ways are one switch "
-		+ "here: the Rivers row under Layers. Since the owner's 2026-09-22 ruling a "
-		+ "generated world's rivers are drawn only as smoothed vector strokes over "
-		+ "WorldGen.get_rivers(min_order) -- lake-coloured, with the channel's own "
-		+ "width on the ground -- and nothing river-shaped is baked into the "
-		+ "terrain texture. A loaded save still shows its one-cell raster rivers, "
-		+ "because its format carries no channel network to draw.")
-	## Corrected 2026-09-24 (ALIGNMENT_AUDIT Part 2 B12). The reference's
-	## `#sharpBiomes` is a RENDER toggle (`state.viz.sharpBiomes`, default
-	## true, v2.11 7755), not a classification dial; this port applies its
-	## "on" state unconditionally -- `render.rs::bio_jitter`, called from
-	## `land_color` with no switch.
-	DccWidgets.note(sec,
-		"Sharper ecotones (finer biome detail) is always on here, as it is by "
-		+ "default in the reference -- the map breaks up biome edges with fine "
-		+ "noise -- but there is no switch to turn it off.")
-	## ◄ Visibility / zoom's own `§ Partly built`: Ruling L folds that
-	## category into Layers (L321-322), and its gap notes are about per-layer
-	## zoom ranges and the declutter budget -- both statements about the layer
-	## stack this category now holds, so they come with it rather than being
-	## dropped with the category name.
-	var gaps := DccWidgets.section(parent, "Partly built")
-	DccWidgets.note(gaps,
-		"The zoom ladder exists for the two layers the reference ships one for: "
-		+ "ways drop by type below their CIV_LOD_ROAD threshold (Feature "
-		+ "style ▸ Ways), and a town's drawn layout crossfades in over a 24-10 km "
-		+ "span. Neither is a *user* range, and the other fourteen layers v3 "
-		+ "lists have none at all -- a per-layer "
-		+ "zoom range needs each of those layers to be a stack row, which the "
-		+ "overlay passes are not. Per-layer ordering exists for the terrain raster's three "
-		+ "categories (Layers - Terrain raster) and does not reach them.")
-	DccWidgets.note(gaps,
-		"Declutter budget  ·  still not built\n"
-		+ "Collision itself IS resolved -- this note claimed otherwise until "
-		+ "2026-09-03, on the day the culler landed. Labels are culled against each "
-		+ "other, and the labelling pass "
-		+ "reports its own drawn/culled counts above, and the icon placement pass's "
-		+ "'avoid label boxes' rule suppresses a glyph that lands on a label's box "
-		+ "using that same culler. What is not built is a BUDGET: a cap on how much "
-		+ "annotation a given zoom may spend. That needs a per-layer zoom range to "
-		+ "spend it over, and that needs the annotation overlays to be stack rows -- "
-		+ "which the raster stack does not do.\n"
-		+ "Two ladders do exist, both ported: way types by CIV_LOD_ROAD, and the "
-		+ "24-10 km urban-layout crossfade.")
-	## Population-density clause corrected 2026-09-24 (ALIGNMENT_AUDIT Part 2
-	## B12) to agree with `layers_popover.gd`'s `GAP_LAYERS["popdensity"]`:
-	## `estimate_regional_density_km2` builds the per-cell field inside
-	## `civ_regional_population()` and integrates it to one total. Trade
-	## influence: no such field in cartalith-civ (`territory_influence` is
-	## political, not trade).
-	DccWidgets.note(gaps,
-		"Population density, political control as a *choropleth*, and trade "
-		+ "influence: control is a real debug view above. Population density is "
-		+ "estimated cell by cell but only its world total is kept, so there is "
-		+ "nothing to draw yet. No trade-influence field is computed at all.")
 
 
 # ===========================================================================
@@ -3542,12 +3413,10 @@ func _build_label_classes(parent: Control) -> void:
 	## per-label font choice lives on the label's own edit form
 	## (`map_overlay.gd::_label_font_for()`), not here.
 	## LM-3: a category's font, colour, case and italic live in the Label manager's Style (per world, one resolver in Rust);
-	## the two dead rows that stood here are its pointer now. Weight stays dead: no field holds one.
+	## the two dead rows that stood here are its pointer now.
 	var to_style := DccWidgets.action(defaults, "Font, colour and case: Label manager",
 		func() -> void: app.open_label_manager("style"))
 	to_style.tooltip_text = "Opens the Label manager on its Style column, where each label category (and all labels) takes a font, colour, case, size, halo and spacing."
-	_dead_text_row(defaults, "Weight",
-		"No weight field on LabelTypography or MapLabel, and every loaded face this picker offers has no weight axis to select from.")
 	_sync_label_class()
 
 
@@ -3845,36 +3714,6 @@ func _apply_role_defaults_to_labels() -> void:
 	_update_label_handles_overlay()
 	_rebuild_label_panel()
 
-
-## One role-level type field the engine has nowhere to put. A row with an em
-## dash where the control would be, its reason on the row, dimmed the same way
-## `_dead_slider()` dims an inert dial.
-##
-## A dash rather than a plausible default: `MISTAKES.md`'s first rule is never
-## to encode "no value" as a value, and a family box reading `Georgia` would
-## name a family the renderer never asks for.
-func _dead_text_row(parent: Control, label_text: String, why: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.custom_minimum_size.y = DccTheme.role_px("row_min_h") if DccTheme.is_tablet() else 24
-	row.tooltip_text = why
-	var fs := DccTheme.role_px("fs_prose") if DccTheme.is_tablet() else DccTheme.FS_SMALL
-	var l := DccTheme.label(label_text, "text_secondary", fs)
-	l.custom_minimum_size.x = DccWidgets.ROW_LABEL_W
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  ## an ellipsis, not a hard cut (OUTSTANDING "Dock labels", 2026-11-23)
-	l.tooltip_text = l.text
-	l.mouse_filter = Control.MOUSE_FILTER_PASS
-	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	row.add_child(l)
-	row.add_child(DccTheme.spacer())
-	var dash := DccTheme.mono_label("--", "text_ghost",
-		DccTheme.role_px("fs_readout") if DccTheme.is_tablet() else DccTheme.FS_SMALL)
-	dash.custom_minimum_size.x = DccWidgets.ROW_VALUE_W
-	dash.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	row.add_child(dash)
-	parent.add_child(row)
-	_mark_inert(row)
-	return row
 
 
 ## Push the five specs to the engine, run the pass, and repaint what it said.
@@ -4279,7 +4118,7 @@ static func _mark_inert(node: Control) -> void:
 ## it answers the question.
 func _dead_slider(parent: Control, label_text: String, range_: Vector2, step: float,
 		value: float, unit: String) -> Dictionary:
-	var why := "Not bound -- see the note at the top of this section. Drawn at the design's own default and range."
+	var why := "Not available in this version of Cartalith."
 	var d := DccWidgets.dock_slider(parent, label_text, range_.x, range_.y, step, value, unit,
 		func(_v: float): pass, why)
 	var s: HSlider = d["slider"]

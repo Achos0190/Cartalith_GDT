@@ -409,7 +409,7 @@ impl WorldGen {
 
 /// The reason the geological-age row is inert while the processes are off.
 /// One copy, read by the GUI through [`WorldGen::geo_clock_readout`].
-pub(crate) const GEO_CLOCK_INERT_REASON: &str = "Inert in this build: geological age scales only the landform processes that read the rock column, and those are off in the app (GEOLOGY_FIRST_SCOPE.md §5.6, pending their bars). Moving it changes nothing until they are turned on.";
+pub(crate) const GEO_CLOCK_INERT_REASON: &str = "No effect: the landform processes this setting belongs to are off.";
 
 /// `(active, counts, reason)` for the stage-06 readout.
 ///

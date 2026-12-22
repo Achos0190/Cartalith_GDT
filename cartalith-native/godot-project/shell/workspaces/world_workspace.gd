@@ -172,7 +172,7 @@ const STAGES: Array = [
 	{"name": "Hydrology", "needs": "06 Erosion",
 	 "produces": "rivers, lakes, drainage, flow accumulation → 08 Climate, 09 Ecology & biomes",
 	 "groups": [], "keys": ["carve_rivers", "river_density", "integrate_drainage", "lake_balance"],
-	 "gap": "Min stream order and lakes-as-water are reference render filters, not generation parameters -- and not Cartography's either, which this line said until 2026-09-07. Neither is settable anywhere: since 2026-09-22 the drawn rivers are the traced polylines get_rivers(min_order) returns, but the viewport always asks for min_order 1 and no control changes it."},
+	 "gap": ""},
 	{"name": "Climate", "needs": "01 Planet, 02 Extent & scale, 06 Erosion",
 	 "produces": "temperature, rainfall, wind, currents → 09 Ecology & biomes, 10 Resources & soils",
 	 "groups": ["climate", "weather"], "keys": [],
@@ -180,11 +180,11 @@ const STAGES: Array = [
 	{"name": "Ecology & biomes", "needs": "07 Hydrology, 08 Climate",
 	 "produces": "biome classification, ecotones → 10 Resources & soils",
 	 "groups": [], "keys": [],
-	 "gap": "Not parameterised. Biome classification runs off the finished elevation/temperature/rainfall fields with no settings of its own."},
+	 "gap": ""},
 	{"name": "Resources & soils", "needs": "04 Tectonics, 08 Climate, 09 Ecology & biomes",
 	 "produces": "soil depth, ore, fertility → nothing downstream in this pipeline",
 	 "groups": [], "keys": [],
-	 "gap": "Not parameterised. Soil, ore and fertility have no settings."},
+	 "gap": ""},
 ]
 
 const EROSION_STAGE_INDEX := 5 ## Zero-based -- STAGES[5] is "Erosion".
@@ -1320,17 +1320,7 @@ func _fill_ecology(parent: Control) -> void:
 	## Backed by the engine's `current_wildlife()` call.
 	wild.tooltip_text = "Fauna: ecoregions coloured by species richness. Clicking a marker fills the right dock with that region's guilds and per-species population estimates."
 
-	var sec2 := DccWidgets.section(parent, "Not parameterised")
-	DccWidgets.note(sec2,
-		"Vegetation density and soil are computed off the finished biome, climate "
-		+ "and lithology fields with no dials of their own, "
-		+ "and neither has productivity: the only tunable is the rainfall ceiling, "
-		+ "which stays at its original 3000 mm default. Everything above is derived, not set.")
-	DccWidgets.note(sec2,
-		"Not available yet: *flora* distribution as a "
-		+ "species-level counterpart to the fauna rosters. The wildlife tables are "
-		+ "animals only -- there is no plant-species list in Cartalith or in the "
-		+ "original, and biome class is as fine as the vegetation answer gets.")
+
 
 ## v3 WORLD DATA's foot: the field browser and the GeoJSON export, both of
 ## which already exist as program windows.
@@ -1399,30 +1389,7 @@ func _build_crs(parent: Control) -> void:
 				"Regional mode. Latitude is real and drives the climate model; "
 				+ "longitude is not modelled at all, and X does not wrap.")
 		DccWidgets.note(sec, "Export declares: \"%s\"" % String(crs.get("export_note", "")))
-	## `GUI_GAP_REGISTER.md` §42's Not-built anatomy.
-	##
-	## **The trailing units sentence is gone, not merely reworded (2026-09-03).**
-	## The row this note used to close on -- "Units are km-only; the reference's
-	## km/mi toggle is not ported (PR-15)" -- named a real PR-15 (`DccUnits`,
-	## `GUI_GAP_REGISTER.md` §7.8, "Build, and add nautical miles"), but that
-	## ticket is about the km/mi/nm *display formatter*, not about reprojection,
-	## and confusingly sat inside this paragraph's own different subject. It is
-	## also simply false now: `DccUnits` shipped (real as of 2026-09-02,
-	## `menus.gd`'s Preferences ▸ Units), is already the formatter behind
-	## `right_dock.gd`'s measure readouts and `viewport_host.gd`'s scale bar,
-	## and the figures directly above now go through it too -- so this panel is
-	## no longer km-only either. Reprojection is the one part of the old
-	## sentence that was never PR-15's: nothing here claims a map projection,
-	## and that is still true and still unresolved, which is the whole of what
-	## this note is about below.
-	DccWidgets.note(sec,
-		"Reprojection  ·  needs a decision\n"
-		+ "Every field is grid space and nothing reprojects, so the planar "
-		+ "kilometres are not a projection of the latitudes beside them, and a GIS "
-		+ "reading them as WGS84 degrees is misreading the file. Which projection "
-		+ "a fictional world should claim is an authoring decision, not a defect.\n"
-		+ "The frame itself is declared and honest -- the export's own note says "
-		+ "exactly this, and Coordinate system above reads it back in-app.")
+
 
 ## §5.1's dock foot — `GUI_GAP_REGISTER.md` **WW-01**, built 2026-08-24.
 ##
@@ -2534,15 +2501,12 @@ func _build_param_row(parent: Control, key: String, stage_index: int) -> void:
 ## `params.rs` puts `geo.age` first in the `erosion` group, so `_build_param_row`
 ## draws it at the top of stage 06 like every other row; this adds the two
 ## things §4.12 asks for beyond a plain slider -- a readout line of the
-## effective counts underneath, updated as the slider moves, and the row dimmed
-## with its reason while the clock cannot act.
+## effective counts underneath, updated as the slider moves, and the row hidden
+## while the clock cannot act (Ruling LC item 42; it was dimmed with a reason before).
 ##
 ## The counts and the reason come from the engine
 ## (`WorldGen.geo_clock_readout`, `erode_bridge.rs`), never re-derived here, so
-## the count laws have one copy. Why dimmed rather than hidden: the World
-## Structure override rows set this dock's vocabulary for "a real dial that
-## has no effect right now" (`WS_OVERRIDE_REASON`, `WS_OVERRIDE_DIM`), and a
-## hidden row would say nothing about why the scope's control is missing.
+## the count laws have one copy.
 ## Must never let the slider be dragged while inert: a drag would mark the
 ## world stale and regenerate an identical world.
 const GEO_AGE_KEY := "geo.age"
@@ -2589,21 +2553,18 @@ func _refresh_geo_age_row() -> void:
 		return
 	var r: Dictionary = wg.geo_clock_readout(s.value)
 	var active := bool(r.get("active", false))
-	var counts := String(r.get("counts", ""))
-	var reason := String(r.get("reason", ""))
 	s.editable = active
 	var tip := ("%s %s" % [GEO_AGE_TOOLTIP, _geo_age_base_hint]).strip_edges()
-	if not active:
-		tip = "%s %s" % [reason, tip]
 	s.tooltip_text = tip
 	if _geo_age_note != null and is_instance_valid(_geo_age_note):
-		_geo_age_note.text = counts if active else "%s At ×%.2f it would run: %s." % [reason, s.value, counts]
+		_geo_age_note.text = String(r.get("counts", ""))
+		_geo_age_note.visible = active
 	var row: Control = null
 	if _geo_age_row != null:
 		row = _current_row_ctl(_geo_age_row)
 	if row != null and is_instance_valid(row):
-		## Same ratio and reasoning as the World Structure override rows.
-		row.modulate = Color.WHITE if active else Color(1.0, 1.0, 1.0, WS_OVERRIDE_DIM)
+		## Hidden while the dial cannot act (Ruling LC item 42); it returns with the landform processes (GF-8).
+		row.visible = active
 		row.tooltip_text = tip
 
 ## Right-click on a parameter row -> `revert`. Connected to the CONTROL rather
@@ -3190,7 +3151,6 @@ func _build_sculpt(parent: Control) -> void:
 		_build_freehand_modes(parent)
 	_build_brush_globals(parent)
 	_build_phone_brush_extras(parent, "sculpt")
-	_build_sculpt_unbuilt_note(parent)
 	_build_sculpt_draft(parent)
 
 ## §5.2's `#sculptFeatureSeg` -- 13 icon buttons sharing `app.tool_group`, so
@@ -3619,42 +3579,6 @@ func _on_sculpt_seed_dice() -> void:
 		return
 	bridge.sculpt_set_seed(randi())
 	_build_sculpt(_sculpt_body)
-
-## GUI replacement stage 4 re-verified this against the current authority,
-## `04-left-dock.md` §5.5 (Brush shape: 8 shape chips, Import brush, operation,
-## falloff, mirror) and §5.6 (Stroke & grid: 13 stamp-geometry chips) --
-## neither `cartalith-terrain::sculpt` nor `sculpt_bridge.rs` exposes a shape,
-## an operation override, a falloff curve, a mirror flag, or any per-stamp
-## control-point edit (`grep`-checked this pass: the bridge's sculpt surface
-## is feature/preset/globals/freehand-mode/seed/stroke/stamp-stack only).
-##
-## That absence is not a reason to build them as decoration -- §5.5/§5.6's own
-## text says the *prototype itself* mocks them ("every one of the 13 is a
-## mock", `Import brush -- ... (mock)`), so a toast-only build here would be
-## copying a mock, not closing a gap. Honest "not built" prose stays the
-## right call under this port's own rule that a control doing nothing is
-## drawn disabled with its real reason, not drawn as a working-looking button
-## that silently does less than it appears to.
-##
-## **Re-verified 2026-09-08 (falloff-control audit).** `_build_brush_globals`'s
-## own `falloff` dropdown, built since this note was last worded, IS §5.5's
-## segmented control -- same four names (`Smooth`/`Linear`/`Sharp`/`Constant`),
-## same `Smooth` default -- backed by `sculpt.rs`'s `Falloff` enum and read by
-## `SculptStamp::apply_into` at three sites (`g.falloff.coverage(t)`). The
-## note below used to say plain "custom Falloff", which read as the whole
-## control still being unbacked; it now names only the hand-drawn curve
-## beyond those four presets, which really has no engine behind it --
-## `Falloff`'s own doc comment argues against ever adding one (Blender 5
-## converted hand-authored curves back to its built-in Smooth preset).
-func _build_sculpt_unbuilt_note(parent: Control) -> void:
-	var sec := DccWidgets.section(parent, "Not built")
-	DccWidgets.note(sec,
-		"Brush shape (8 shape chips, Import brush, a hand-drawn falloff curve), Stroke & grid " +
-		"(Add point / Duplicate / Rotate / Scale / Tilt / Push / Pull / Align control-point " +
-		"editing) and Actions (Flip X/Y, Rot Left/Right, Flatten) are not available yet. " +
-		"Falloff's four named presets (Smooth/Linear/Sharp/Constant) are not on this list -- " +
-		"they work as their own dropdown in Brush & noise · global above; only a " +
-		"hand-drawn curve beyond those four is missing.")
 
 ## **Phone only, Ruling EH item 1.** The brush dynamics and symmetry controls, and Paint's Original slider,
 ## were reachable by thumb only in the retired GENERATE column (`_pg_brush_block`, `_pg_paint`): on a phone the

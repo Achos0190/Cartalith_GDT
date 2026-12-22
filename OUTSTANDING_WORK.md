@@ -198,6 +198,56 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 ### 3D overlays (Ruling KD)
 - **3D-6 overlays** (`3D_VIEWPORT_SCOPE.md` §5, `shell/view3d*.gd`; owner 2026-12-13): everything the 2D map draws over the terrain: labels, settlement and icon billboards, user pins, landmarks, roads, borders, sea lanes and journey routes as ribbons, and the graticule. **The scope's 3D-6 lists labels, icons and ribbons but not user pins or landmarks, which it must now include** (a scope edit, owed; its §5 still reads as before Ruling KD). **B3, 3D-6a:** settlement and icon billboards (`MultiMesh`), `Label3D` labels on the 2D tier visibility. **B4, 3D-6b:** draped road, border and route ribbons and the draped graticule, frame bar held with overlays on. None is drawn in 3D today.
 
+### Texts and dead controls removed from the app (Ruling LC item 42; written 2026-12-23, none scheduled)
+
+> Each row is a control or a text that said "not built" and was taken out of the app. The control returns when its function is built. The numbers are those of `cartalith-native/docs/evidence/gui-text-audit-2026-12-22/README.md`; the old and new texts are in `cartalith-native/docs/evidence/refactor-r1.5-gui-texts-2026-12-23/README.md`.
+
+- **R1** (S) Clear the baked tiles of **all** worlds. `bake_bridge.rs` store; `menus.gd::_clear_caches`. Only if wanted; B2 corrects the label.
+- **R2** (S) A user switch for City-states (part of R33). `civ.city_states`.
+- **R3** (S) Coastline as a GeoJSON layer. `geojson.rs`; the drawn coast exists (Ruling HV).
+- **R4** (S) Visibility switches for Labels and Icons in CARTO ▸ Layers. `LIVE_LAYERS`, `viewport_host.gd::set_layer_visible`; the export dialog already has both.
+- **R5** (M) Import the points of interest of a legacy .zip as pins. `legacy.rs` `state.places`, `poi_bridge.rs`.
+- **R6** (S) Recount the dependency licences in Credits (262 packages, 20 own). `credits.gd`, `Cargo.lock`, `PROVENANCE.md`.
+- **R7** (L / M) **The map reads baked tiles** (owner, Ruling LC item 42: after the refactor, with world-scale terrain). "Bake ALL levels & finalize" and the controls round it are hidden behind `DccWidgets.BAKE_OFFERED` until then; un-finalize stays reachable for a world that is locked. Build the reader, then turn the constant on, or remove the group for good. `lib.rs::atlas_tile_png`, `viewport_host.gd::_build_lod_tile`. Only archived rows name it.
+- **R8** (L) Timeline: draw the six simulation layers. `dcc_shell.gd::TL_LAYERS`; Ruling IK keeps the toggles.
+- **R9** (M) Travel library vehicles drive the planner. `travel_bridge.rs` `vehicles`, a resolver like the vessels'.
+- **R10** (M) Vault export: note links in GeoJSON and tiles, front matter as properties. `data_manager_window.gd::_build_vault_block`. Two-way sync stays out by design.
+- **R11** (M) Exported tiles with political tint, labels, icons, rivers. `slippy_export_tiles`, `region_export_tiles`; the map-image export already draws overlays.
+- **R12** (M) Tile export extras: presets, MBTiles, folder, style.json, world file, skip ocean tiles; CSV and JSON tables. `data_manager_window.gd`; one row, taken apart when the owner asks.
+- **R13** (M) Way styles per class; border line width and style. `map_overlay.gd` `WAY_STYLE`; Feature style.
+- **R14** (M) Per-layer zoom range, annotation budget, population-density layer, trade-influence layer. `sample_bridge.rs::GAP_LAYERS`; `estimate_regional_density_km2` already builds the density field.
+- **R15** (S / M) Saved looks: rename, delete, thumbnail. Ramp: duplicate a stop, absolute heights, auto fit. Grade: exposure per material. `render_workspace.gd::_build_look_presets`, `_build_ramp`.
+- **R16** (L) Sculpt: brush shapes, imported brush, drawn falloff curve, stroke editing, flip and rotate, flatten. `sculpt_bridge.rs` `FreehandMode`.
+- **R17** (L) River: edit the course by hand; sub-basins of a catchment. `right_dock.gd::_build_river`.
+- **R18** (S) Ramp: compare with the previous ramp. `right_dock.gd::_build_stops`; only if wanted.
+- **R19** (L) Diplomacy: treaties, alliances, vassalage, wars, change over time (three "not built" texts removed 2026-12-23). `relations.rs`; needs a design first (who acts, on what clock, what it does to the map).
+- **R20** (M) Hand-written political periods and their rule against derived ones. `faction_roster_window.gd`, its History tab; needs a decision.
+- **R21** (M) Faction emblem from a picture or the asset library. `faction_roster_window.gd::_build_identity_paint_notes`.
+- **R22** (S) Show the four other power axes, tax, trade income, craft share. `cartalith-civ/src/lib.rs:3482, :3549`.
+- **R23** (S) Population per province. `civilization_workspace.gd::_fill_population`.
+- **R24** (M) Place editor: connect to road network; turn a settlement into a pin; economic importance; trade volume. `place_editor_window.gd`.
+- **R25** (M) Layers: water velocity, site buildability. `sample_bridge.rs:769, :841`.
+- **R26** (S) Ecoregion averages: height range, temperature, rain, soil. `right_dock.gd::_build_wildlife`; `wildlife.rs`.
+- **R27** (M) Settlement types that steer placement; a name pool per type. `settlement_types_window.gd`.
+- **R28** (S) Asset library: remove a tag. `lib.rs::as_batch_tag`.
+- **R29** (S) Asset library: drop files from outside onto a slot. `asset_library_window.gd`; `files_dropped` is used elsewhere.
+- **R30** (M) Geoid sea level during generation; moons as settings. `PlanetParams`; generation change, needs a ruling.
+- **R31** (M) Flora species lists. `wildlife.rs`; no source table exists.
+- **R32** (L) Trade that changes over the years. `trade.rs`; belongs with the timeline.
+- **R33** (M) **Owner is choosing (Ruling LC item 42, open):** 35 generation switches that Search offers without a control anywhere. `command_index.gd::_add_parameters`, `world_workspace.gd::STAGES`, `params::NOT_OFFERED`.
+- **R34** (S) Undo-point button for Measure and Lasso on touch. `global_tools.gd::_measure_drop_last`, `civilization_workspace.gd::_lasso_drop_last`.
+- **R35** (S) Hold a WORLD setting to reset it (touch). `world_workspace.gd::_wire_row_reset`.
+- **R36** (S) Trim a journey by touch. `journey_planner_view.gd` `_trim`.
+- **R37** (L) A short manual inside the app. `menus.gd::_help`.
+- **R38** (S) The civic hall and the games buildings of a town plan are generated and not handed to the shell, so no window draws them; the same holds for bridge decks and harbour piers. `urban_bridge.rs`, `city_viewer_window.gd` (its last STAGES note), `place_editor_window.gd::_build_layout`.
+- **R39** (S) The river's name on the map's context card: `river_pick` answers no name (`river_at` does, and the right dock shows it). `context_pick_bridge.rs`, `context_broker.gd::river_title`.
+- **R40** (S) Touch: texts that name keys or hovering on a tablet or phone (the audit's C4, C5 and C7). `new_world_dialog.gd` "(Hover for why.)", `menus.gd::_refresh_edit` Ctrl-click, `asset_library_window.gd` ⇧-click.
+- **R41** (S) Tile export below zoom level 6 (the removed choice 0–8): `bake_bridge::MAX_BAKE_DEPTH` and an archive written as it goes. `data_manager_window.gd::ZOOM_CHOICES`.
+- **R42** (S) A heightmap import from TIFF. `cartalith-engine/src/import.rs`, `data_manager_window.gd::_pattern_form`.
+- **R43** (S) A switch for the fine noise on biome edges (always on today). `render.rs::bio_jitter`.
+- **R44** (M) Two render stages the old app had: minor streams and season blend. `render.rs`.
+- **R45** (S) A slope profile across the row under the cursor (the removed E–W profile; Measure ▸ Cross-section gives it for a drawn line). `right_dock.gd::_build_sample`.
+
 ### After the whole list
 - The **performance pass across devices**, then the small Cartalith model (Ruling ID: SL-0 go/no-go first; Qwen3.5-4B; local Qwen3.8-27B teacher unless the Anthropic terms allow Claude; review by Claude Opus with Fable as advisor; owner, 2026-11-08), then the LLM line (priority order: GUI, then engine, then the LLM interface).
 

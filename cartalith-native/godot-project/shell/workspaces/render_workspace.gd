@@ -1362,7 +1362,6 @@ func _build() -> void:
 	_build_color_management()
 	_build_look_presets()
 	_build_npr()
-	_build_owed_inventory()
 
 # -- v3 entry points ----------------------------------------------------------
 #
@@ -1382,7 +1381,6 @@ func build_style_into(parent: Control) -> void:
 	_build_npr()
 	_build_town_and_markers()
 	_build_look_presets()
-	_build_owed_inventory()
 	_host = null
 
 ## Ruling L CARTO ▸ RELIEF & LIGHT (`left_rail_tree_resorted.md` L269-283): the
@@ -2673,34 +2671,7 @@ func _build_appearance(groups: Array, title: String = "Rendering - advanced") ->
 			+ "and a button in this section silently moving it is the desync this dock "
 			+ "keeps having to fix. All presentation -- nothing here marks a "
 			+ "generation stage stale.")
-		## **This note has now been wrong twice in one day, in the same
-		## way** -- `MISTAKES.md`'s "prose that describes the old behaviour",
-		## in the surface a user actually reads. The second time it said the
-		## two remaining SDF legs "wait on one thing, the distance transform
-		## their coast sibling already has"; they did not wait on anything.
-		## `build_coast_sdf` **is** that transform over a mask, which is how
-		## the reference writes `buildRiverSDF` too, so both shipped by
-		## composition (`render.rs::build_river_sdf`,
-		## `build_biome_boundary_dist`). What is left is checked rather than
-		## inherited: `minorStreams` and `season` still return zero hits in
-		## `render.rs`.
-		DccWidgets.note(body,
-			"Not bound, because the engine has no such stage: minor "
-			+ "channels and season blend. Those are reference render stages this "
-			+ "port has not ported, not bindings it is missing. Ridge crests, "
-			+ "surface texture, ridged relief and curvature shading left this list "
-			+ "on 2026-08-24, slope rock and the reference's own TWI wetness on "
-			+ "2026-09-03, sky view factor, cast shadows and SDF coastlines later "
-			+ "the same day, and the river-band and biome-blend legs on the pass "
-			+ "after that; all eleven are live above, alongside the rock "
-			+ "microtexture, which this note never listed.")
-	else:
-		DccWidgets.note(body,
-			"A post-process over the finished map raster, rivers included, before "
-			+ "labels and icons draw -- nothing here describes the ground, it describes the "
-			+ "print. Every weight in Grade field influence is inert while every "
-			+ "slider above it sits at rest. Reset to quality tier, under Relief & "
-			+ "light, hands these back too: it is one appearance record.")
+
 
 ## One row, with the engine's range and this file's own step/unit/scale.
 func _appearance_slider(parent: Control, key: String) -> void:
@@ -3923,46 +3894,6 @@ func _push_display_space() -> void:
 	var vp = app.viewport
 	if vp != null and vp.has_method("set_display_space"):
 		vp.set_display_space(bridge.color_space())
-
-# -- What is still owed -------------------------------------------------------
-
-## What the design still asks for beyond what is now live above. Enumerated
-## rather than left implicit, so a reader of the dock can tell which of the
-## designed ~60 controls landed and which did not.
-## `design/Cartalith Menu Structure v2.dc.html` (MAP ▸ MAP STYLE and MAP ▸
-## TERRAIN APPEARANCE) is the authoritative content list; `TERRAIN_APPEARANCE_
-## SCOPE.md` carries the milestones. Prose, not disabled rows: a wall of
-## disabled sliders would imply that many separate gaps, when what remains is a
-## handful of real ones.
-func _build_owed_inventory() -> void:
-	var sec := DccWidgets.section(_h(), "Still owed")
-	DccWidgets.note(sec,
-		"Of the ramp editor: stop duplicate, an absolute "
-		+ "elevation domain, and Auto Fit / Auto Breakpoints. Per-stop alpha and "
-		+ "the Linear / Ease / Step modes landed 2026-08-24 and are above; the "
-		+ "mode is the ramp's rather than a stop's, which is how the design draws "
-		+ "it. The renderer's ramp is keyed to relative land elevation.")
-	DccWidgets.note(sec,
-		"Of colour grading (2026-08-24, now live above as its own group): "
-		+ "exposure, contrast, saturation, temperature, the two tints, gamma "
-		+ "(2026-08-24) and the four field-influence weights (2026-08-24, "
-		+ "their own group below the grade) are real; the two tints are still "
-		+ "a blue-to-amber axis rather than free colour pickers. "
-		+ "Still owed: Material exposure per class (vegetation / rock / soil and "
-		+ "their slope, curvature and wetness modulation -- only the lithology "
-		+ "pair and the new curvature/crest stages are live) · Detail & "
-		+ "atmosphere (macro / meso / micro intensity separately, and elevation "
-		+ "haze -- only distance haze is live) · Preview (on-off, Compare "
-		+ "current / previous / split).")
-	DccWidgets.note(sec,
-		"Of saving a look: rename and delete a saved look, "
-		+ "a thumbnail per look, and sharing one between machines. A look is a "
-		+ "named JSON file under user://appearance_presets and nothing collects "
-		+ "them into a theme.")
-	DccWidgets.note(sec,
-		"None of it is presentation-unsafe: every control here updates visible "
-		+ "tiles only and never marks a generation stage stale.")
-
 
 # -- A world arriving underneath these panels ---------------------------------
 

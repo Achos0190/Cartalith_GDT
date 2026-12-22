@@ -402,9 +402,9 @@ func _run() -> void:
 	await _press("history")
 	var hpane := _pane("history")
 	var hinputs := _count(hpane, func(n): return n is LineEdit or n is TextEdit or n is OptionButton or n is CheckBox or n is ColorPickerButton or n is SpinBox or n is Range)
-	_ok("BUILD history builds its Linked notes and Manual entries sections and carries no input control",
-		_text_of(hpane).to_lower().contains("linked notes") and _text_of(hpane).to_lower().contains("manual entries")
-		and hpane.find_child("HistoryManualNotBuilt", true, false) != null and hinputs == 0, "inputs=%d" % hinputs)
+	_ok("BUILD history builds its Linked notes section, says nothing about manual entries and carries no input control",
+		_text_of(hpane).to_lower().contains("linked notes") and not _text_of(hpane).to_lower().contains("manual entries")
+		and hinputs == 0, "inputs=%d" % hinputs)
 	await _press("relations")
 	_ok("BUILD relations builds a non-empty pane naming Relations, Faith and the not-built Diplomacy line",
 		_text_of(_pane("relations")).to_lower().contains("faith") and _text_of(_pane("relations")).contains("Diplomacy: not built"),
@@ -715,9 +715,9 @@ func _run_entry_points(ids: Array) -> void:
 	_fr.open(fa, "identity")
 	await _frames(6)
 	var ipane := _pane("identity")
-	_ok("FH9 hub carries the identity-colour jump and the emblem 'not built' note (moved off the category)",
+	_ok("FH9 hub carries the identity-colour jump and no 'not built' note",
 		ipane != null and ipane.find_child("PaintLink", true, false) is Button
-		and ipane.find_child("EmblemNotBuilt", true, false) != null
+		and ipane.find_child("EmblemNotBuilt", true, false) == null
 		and _text_of(ipane).contains("Colour"), _text_of(ipane).left(160))
 	await _press("history")
 	var hpane2 := _pane("history")
@@ -2364,21 +2364,10 @@ func _run_history_tab(ids: Array) -> void:
 		and _named_like(hp, "HistoryChange_").is_empty()
 		and no_year_zero.search(_text_of(hp)) == null
 		and not _text_of(body).contains("held"), _text_of(body))
-	_ok("FH8 NOTIMELINE the manual-entries line and the vault row are still there",
-		hp.find_child("HistoryManualNotBuilt", true, false) != null
-		and hp.find_child("HistoryVaultOpen", true, false) != null)
+	_ok("FH8 NOTIMELINE the vault row is still there", hp.find_child("HistoryVaultOpen", true, false) != null)
 	_ok("FH8 NO-EDIT (no timeline) no edit control on the pane", _history_violations(hp).is_empty(),
 		str(_history_violations(hp)))
 	await _shot("%s_history_notimeline" % form)
-
-	# ----------------------------------------------------- the manual-entries line
-	var manual := hp.find_child("HistoryManualNotBuilt", true, false) as Label
-	_ok("FH8 MANUAL one honest line: not built, and why (no precedence rule)",
-		manual != null and manual.text.begins_with("Not built") and manual.text.contains("which wins"),
-		manual.text if manual != null else "missing")
-	var msec := hp.find_child("HistoryManual", true, false)
-	_ok("FH8 MANUAL its section holds nothing but that line (no control)",
-		msec != null and _count(msec, func(n): return n is Button or n is LineEdit or n is TextEdit or n is Range) == 0)
 
 	# -------------------------------------------------------------- the fixture
 	var base: Array = _bridge.settlements()

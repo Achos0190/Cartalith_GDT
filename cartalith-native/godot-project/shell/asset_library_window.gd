@@ -2720,7 +2720,7 @@ func _build_slot_grid() -> Control:
 		"text_faint", DccTheme.FS_TINY)
 	## `as_batch_collect` backs the tile-drag path; `Window.files_dropped` fires
 	## for an OS file drop but nothing hit-tests it against the grid slots yet.
-	drop_hint.tooltip_text = "Drag one or more selected tiles onto a Collections row. Dropping a file from outside the app onto a slot does not work yet; use Import image… instead."
+	drop_hint.tooltip_text = "Drag one or more selected tiles onto a Collections row. To add a picture from your computer, use Import image…."
 	drop_hint.mouse_filter = Control.MOUSE_FILTER_STOP
 	## PH-12: both foot hints describe pointer modifiers. `⇧-click ranges ·
 	## Ctrl-click adds` has no touch equivalent at all, and the drop hint's

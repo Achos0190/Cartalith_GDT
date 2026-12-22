@@ -258,7 +258,7 @@ const ID_PREF_MAX_80 := 946
 const ID_PREF_MAX_70 := 947
 const ID_PREF_MAX_60 := 948
 const ID_PREF_MAX_50 := 949
-const ID_PREF_TILT := 950  ## Preferences ▸ Stylus ▸ Tilt shapes the brush (SH-5).
+const ID_PREF_TILT := 950  ## Reserved for Tilt shapes the brush: no row until SH-5's Rust half reads the tilt (OUTSTANDING, Held).
 const ID_PREF_TESTER := 951  ## Preferences ▸ Stylus ▸ Stylus tester… (SH-9).
 
 ## Ruling EK, Preferences > Stylus > Pen link (Stylo 2). 960-962 are switches; 963 is the status row (disabled);
@@ -4399,9 +4399,6 @@ func _build_stylus_submenu(p: PopupMenu) -> void:
 	_stylus_popup.add_item("Stylus tester…", ID_PREF_TESTER)
 	_stylus_popup.set_item_tooltip(_stylus_popup.item_count - 1,
 		"Shows what the pen reports: pressure, tilt, hover, the eraser flag, report rate and device. Reads input only; changes nothing.")
-	_stylus_popup.add_check_item("Tilt shapes the brush", ID_PREF_TILT)
-	_stylus_popup.set_item_tooltip(_stylus_popup.item_count - 1,
-		"Sends the pen's tilt to the paint brush. The engine does not read tilt yet, so this changes nothing visible until it does. Stored on this device.")
 	_stylus_popup.add_separator("Pressure curve")
 	for row in [["Soft", ID_PREF_CURVE_SOFT], ["Linear", ID_PREF_CURVE_LINEAR], ["Firm", ID_PREF_CURVE_FIRM]]:
 		_stylus_popup.add_radio_check_item(String(row[0]), int(row[1]))
@@ -4540,7 +4537,6 @@ func _on_penlink_choice(id: int) -> void:
 func _refresh_stylus_menu() -> void:
 	_refresh_penlink_menu()
 	_stylus_popup.set_item_checked(_stylus_popup.get_item_index(ID_PREF_PEN_DRAWS), DccSettings.pen_draws_finger_pans())
-	_stylus_popup.set_item_checked(_stylus_popup.get_item_index(ID_PREF_TILT), DccSettings.pen_tilt_to_size())
 	var curve := DccSettings.pen_pressure_curve()
 	_stylus_popup.set_item_checked(_stylus_popup.get_item_index(ID_PREF_CURVE_SOFT), curve == "soft")
 	_stylus_popup.set_item_checked(_stylus_popup.get_item_index(ID_PREF_CURVE_LINEAR), curve == "linear")
@@ -4564,8 +4560,6 @@ func _on_stylus_choice(id: int) -> void:
 		ID_PREF_TESTER:
 			StylusTester.open_in_window(_host)
 			return
-		ID_PREF_TILT:
-			DccSettings.set_pen_tilt_to_size(not DccSettings.pen_tilt_to_size())
 		ID_PREF_CURVE_SOFT:
 			DccSettings.set_pen_pressure_curve("soft")
 		ID_PREF_CURVE_LINEAR:

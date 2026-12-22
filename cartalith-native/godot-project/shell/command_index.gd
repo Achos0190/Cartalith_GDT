@@ -286,6 +286,9 @@ func _add_parameters() -> void:
 		## Ruling IB: an internal switch (`params::NOT_OFFERED`, `offered: false`) is no user control, so it is not listed.
 		if info.is_empty() or not bool(info.get("offered", true)):
 			continue
+		## The WORLD dock hides this row while the landform processes are off (`_refresh_geo_age_row`), so it is not offered either.
+		if String(key) == "geo.age" and _bridge.param_get("geology_processes") != true:
+			continue
 		var unit := String(info.get("unit", ""))
 		var group := String(info.get("group", "")).capitalize()
 		var ref_ctrl := String(info.get("reference_control", ""))

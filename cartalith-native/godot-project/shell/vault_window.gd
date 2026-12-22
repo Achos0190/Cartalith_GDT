@@ -684,7 +684,6 @@ func _rebuild() -> void:
 	## still draw them at the foot.
 	if not unified and not _browse_only:
 		_build_write_prefs(_body)
-		_build_footer()
 	if _phone:
 		app.phone_fit(self, 1.0)
 
@@ -6160,22 +6159,6 @@ func _build_index_report(parent: Control) -> void:
 		+ "or delete an orphan. Both are the author's to decide, and the vault's boundary is "
 		+ "that Cartalith never rewrites a note's body.")
 
-
-## The overview's footer note: what the vault window deliberately does not do
-## (two-way sync, an Obsidian plugin) and where links are persisted. Prose only;
-## keep it in step with `VaultStore` and the snapshot and compare features it
-## names.
-func _build_footer() -> void:
-	DccWidgets.note(_body,
-		"Not available, each for a stated reason: two-way sync and an Obsidian plugin — left out of "
-		+ "this first version, and a deferred wish. The map snapshot is available, in an "
-		+ "entity's own view: three radii cropped from the live renderer, and a row that says so "
-		+ "when its image has gone missing from the vault. Compare-with-source is available now — the diff sits beside a stale "
-		+ "link's Reload source button. Links themselves ride inside a saved project: File ▸ Save "
-		+ "writes them into the project archive's own vault.json, beside the settlements and "
-		+ "factions the same archive already carries, and opening that project restores them "
-		+ "working. A copy is also kept beside your Cartalith profile, as the fallback for links "
-		+ "made before anything has been saved.")
 
 ## MS-1 S4.1 (`S4_INVENTORY.md` §8, Q-S4-2's default): a class swap waits while the open note holds text
 ## that is not on disk (`_is_dirty()`, measured against `_browse_saved`). `DccShell.quiescent_blockers()`

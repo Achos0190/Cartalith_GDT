@@ -907,7 +907,7 @@ pub const LAYER_GROUPS: [LayerGroup; 6] = [
 /// missing estimator; the hint that said `popdensity` was one is corrected
 /// (2026-09-03) and `layers_popover.gd`'s `GAP_LAYERS` entry states the same
 /// narrow gap, so the two lines of that tooltip agree.
-const GAP_LAYERS: &[&str] = &["velo", "popdensity", "siteprofile"];
+pub(crate) const GAP_LAYERS: &[&str] = &["velo", "popdensity", "siteprofile"];
 
 /// Whether `id` can be drawn for this world, **without building it**.
 ///

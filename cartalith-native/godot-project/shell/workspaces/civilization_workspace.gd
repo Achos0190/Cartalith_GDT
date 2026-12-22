@@ -3510,7 +3510,6 @@ func _build_economy() -> void:
 	_economy_faction_body.add_theme_constant_override("separation", 0)
 	_economy_faction_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cat.add_child(_economy_faction_body)
-	_infra.build_trade_gaps_into(cat)
 	_fill_economy(_economy_body, _economy_faction_body)
 
 ## `faction_parent` is where the By faction expander goes -- Economy's own
@@ -3626,13 +3625,7 @@ func _fill_faction_economy(parent: Control) -> void:
 		"a polity that has to import. Strategic resources are catchment means above the " +
 		"reference's own 0.4 bar; exports and imports compare that catchment against the world " +
 		"mean, with food added by the surplus sign.")
-	## `FactionAggregates::tax_income` and `FactionPower`'s economic /
-	## political / cultural / religious axes are undrawn (ECONOMY_SCOPE.md);
-	## `power.military` IS drawn (CIVIL ▸ Military, faction roster).
-	DccWidgets.note(grp,
-		"Tax income and four of the five power scores (economic, political, cultural, " +
-		"religious) come out of the same calculation and are not shown anywhere yet. " +
-		"The military score is shown under Military and in the faction roster.")
+
 
 ## Names the largest entry of a `{key: count}` map as "key (N settlements)". Returns the string "none" for an empty map, which is a label, not a key;
 ## ties go to the first key iterated.
@@ -5780,39 +5773,10 @@ func _fill_landmarks(parent: Control) -> void:
 	_lm_types(parent, kinds, st, _lm_funnel_map())
 	_lm_last_run(parent)
 
-## The disclosed empty state. Drawn when the landmark bridge is absent (an
-## older cdylib, or a build where the pass has not landed) or when it returns
-## no vocabulary at all -- this repository's own silently-empty-output trap,
-## which four subsystems have already been bitten by, so the two cases say
-## different things rather than sharing one vague sentence.
+## Drawn when the landmark bridge is absent (an older library) or returns no types: one sentence and the way to icons.
 func _lm_not_built(parent: Control) -> void:
-	var has_api: bool = bridge != null and bridge.has_method("landmark_kinds")
-	var sec := DccWidgets.section(parent, "Not wired")
-	if has_api:
-		DccWidgets.note(sec,
-			"The landmark bridge is here and it reports no types at all. That is "
-			+ "an empty vocabulary, not an empty world: the landmark type list is the "
-			+ "type table and it does not depend on a world existing, so an empty "
-			+ "one means landmarks are not available in this version of Cartalith rather than that there is "
-			+ "nothing to place.")
-	else:
-		DccWidgets.note(sec,
-			"The panel is built; landmarks are not available in this version of Cartalith. There is no "
-			+ "landmark type list, so there is no vocabulary to draw rows from, "
-			+ "no caps to write and no pass to run. Every control this category "
-			+ "would hold is withheld rather than drawn inert.")
-	DccWidgets.note(sec,
-		"What it expects, and nothing more: landmark_kinds, landmark_settings, "
-		+ "landmark_run, landmark_last_run, landmark_funnels, landmark_headroom, "
-		+ "and the five "
-		+ "setters (cap, armed, crowding, class radius, cross-type competition). "
-		+ "The moment they exist this category fills itself -- no type list, "
-		+ "family or class name is written down in this file.")
-	DccWidgets.note(sec,
-		"Hand-stamped icons are unaffected and still work. They are annotation, "
-		+ "not entities, and they live where annotation lives -- a hand-placed "
-		+ "mark has no causal chain and no emergent importance, which is what a "
-		+ "generated landmark is, so the two lists never merge into one count.")
+	DccWidgets.note(DccWidgets.section(parent, "Landmarks"),
+		"Landmarks are not available in this version of Cartalith. You can still place icons by hand.")
 	var go := DccWidgets.action(parent, "Place an icon → Cartography ▸ Icons",
 		func(): app.select_domain_category("cartography", "Icons"))
 	go.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -7347,9 +7311,7 @@ func _fill_military(parent: Control) -> void:
 	var camp := DccWidgets.section(parent, "Campaigns")
 	DccWidgets.note(camp,
 		"War campaigns over time are drawn on the map in CARTO ▸ Conflict: siege lines, fronts, and the cells that changed hands since each conflict began, following the year cursor. A siege names its besieged place's garrison. The conflict overlay shows each side's manpower.")
-	var gaps := DccWidgets.section(parent, "Not built")
-	DccWidgets.note(gaps,
-		"Units do not move and battles are not simulated; nothing here decides a fight. A year recorded before ag-tech, government and place overrides were kept with it is read with today's; the line above says which.")
+
 
 ## MM-8: the reading this panel was filled from, as a key -- the recorded year
 ## in force at `cursor` and the number of records, so adding or removing a year
@@ -7902,15 +7864,7 @@ func _fill_relationships(parent: Control) -> void:
 		if claims_absent:
 			DccWidgets.note(list, FactionRosterWindow.NO_CLAIM_GRID)
 
-	var gaps := DccWidgets.section(parent, "Not built")
-	DccWidgets.note(gaps,
-		"Treaties · vassalage · diplomacy actions · change over time  ·  needs a decision\n"
-		+ "Three unanswered questions rather than one gap: who acts, on what clock, "
-		+ "and what a treaty does to the map. "
-		+ "Vassalage and alliances under v3's Politics are the "
-		+ "same open question.\n"
-		+ "The standing between every pair is derived and live above -- a reading "
-		+ "of the world as it is, which stops short of anything anyone did.")
+
 
 ## A fresh generate/loaded save invalidates any in-flight playback and the
 ## last simulation's own readout -- same reasoning `right_dock.gd`'s
@@ -7947,7 +7901,6 @@ func _rebuild_timeline() -> void:
 			_build_timeline_playback(_tl_body)
 			_build_timeline_filters(_tl_body)
 			_build_timeline_sim(_tl_body)
-			_build_politics_gaps(_tl_body)
 	## Every timeline mutation in this file -- add, remove, a collapse run, a
 	## world change -- ends here, and each can move the cursor or rewrite the
 	## year it diffs against, so the map's per-pin marks are re-pushed with it.
@@ -8331,32 +8284,6 @@ func _build_timeline_filters(body: Control) -> void:
 		## The toggles stay live with no recorded years (a later Add year makes
 		## them act at once), but there is nothing to diff yet -- say so.
 		DccWidgets.note(sec, "Record at least two years for Ghost removed and Highlight new to mark anything.")
-
-## v3 POLITICS' second row -- *"Vassalage · alliances · rivalries"* -- rests on
-## the same open question as RELATIONSHIPS above, so it says so here and points
-## at the one category that owns the finding rather than repeating it.
-##
-## **Corrected 2026-09-03.** The note below used to give the reason as
-## *"cartalith-civ has no such relation to record at any year"*. That is false:
-## `cartalith-civ/src/relations.rs` exists precisely to build that edge
-## (`FactionRelation`, `civ_faction_relations`, bound at
-## `civ_military_bridge.rs`), and `_build_relationships()` 330 lines above in
-## this same file already draws it pair by pair. The conclusion survived the
-## correction and the reason did not -- what no recorded year carries is a
-## *snapshot* of a relation, because the relation is derived on every open and
-## stored nowhere.
-func _build_politics_gaps(body: Control) -> void:
-	var sec := DccWidgets.section(body, "Not built")
-	DccWidgets.note(sec,
-		"Vassalage, alliances and rivalries over time. "
-		+ "The standing between two factions is derived and live -- "
-		+ "the relations code builds exactly that edge, and "
-		+ "Relationships above draws it for every pair. What no recorded year "
-		+ "carries is a snapshot of it: the year record keeps which settlements "
-		+ "exist and who holds which cell, while a relation is recomputed from the "
-		+ "world as it stands, stored nowhere, with no transition over time to "
-		+ "record. The whole finding is under Relationships above.")
-
 
 # -- Collapse / recovery simulator form (Cluster B/impure wiring) -------------
 

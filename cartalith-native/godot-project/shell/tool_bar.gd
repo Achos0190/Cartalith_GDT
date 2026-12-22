@@ -1529,23 +1529,6 @@ func _build_measure_options(row: HBoxContainer) -> void:
 		_bar_hint(row, "two points · the first is the observer", "")
 	else:
 		_bar_hint(row, "click to add a point · ⌫ drops the last · Esc clears", "")
-	## Three of the canvas's own Distance options are not built, and each is a
-	## real absence rather than an omission -- stated on hover instead of drawn
-	## as a dead control. Registered as GUI gaps, not hidden.
-	##
-	## **Was four until 2026-09-03.** The fourth read "units ▸ km: ... no such
-	## preference exists in this shell yet, so every reading is km". False in
-	## both clauses: `Preferences ▸ Units` is live with km / mi / nmi
-	## (`menus.gd`'s `_units_popup`), and every measure readout this hover sits
-	## above already formats through `DccUnits`. The count lives in the label as
-	## well as the hover, so both change together.
-	if mode_id == "distance" or mode_id == "bearing":
-		## Backed by `cartalith_spatial::measure`, a planar measurer with a seam rule.
-		_bar_hint(row, "— 3 canvas options unbuilt",
-			"multi-segment / point-to-point: the six mode buttons above are that choice. " +
-			"path ▸ great circle: this map is a flat projection, so there is no spherical path to offer. " +
-			"snap ▸ settlements/rivers: the design spec lists no snap modifier for Measure, unlike Way/Route. " +
-			"units ▸ km is BUILT, and is why this reads 3 rather than 4: Preferences ▸ Application ▸ Units carries km / mi / nmi, and every reading below converts accordingly.")
 	row.add_child(DccTheme.spacer())
 	row.add_child(DccTheme.mono_label(GlobalTools.measure_status_text(), "text_dim", DccTheme.FS_SMALL))
 	DccWidgets.chip(row, "Clear", func(): GlobalTools.measure_reset(app))

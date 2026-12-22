@@ -160,9 +160,6 @@ var _body: VBoxContainer
 ## The name `LineEdit` made on the Overview tab (`open_for` grabs its focus); nulled when the
 ## editor is torn down so a stale node is never touched.
 var _name_edit: LineEdit
-## The "not built here" note made by `_build_footer` on every rebuild; assigned and never read
-## elsewhere.
-var _footer: Label
 ## Phone (§13). `DccWidgets.phone_window()`'s header comment carries the whole
 ## treatment and why; here it only decides whether the in-content header below
 ## exists and whether each rebuild is re-fitted for touch.
@@ -547,7 +544,6 @@ func _rebuild() -> void:
 	## doc. Rebuilt every time same as the tab content, matching this window's
 	## existing full-rebuild-per-change discipline.
 	_build_actions(_body, s)
-	_build_footer(_body)
 	## Every row above comes from `dcc_widgets.gd`, which is authored in desktop
 	## pixels; this floors the tappable ones at §13's 44 dp. Re-run per rebuild
 	## because a rebuild makes fresh nodes, and safe to re-run because the walk
@@ -1027,13 +1023,6 @@ func _build_political(parent: Control, s: Dictionary) -> void:
 		if any_unrecorded:
 			DccWidgets.note(traj_sec, "— in the last column: ruins/fortified not recorded. Only a "
 				+ "collapse/recovery run records them, and a project reload does not keep them.")
-
-	# -- Manual political entries (canvas's own dashed panel) -----------------
-	var man := DccWidgets.section(parent, "Manual political entries")
-	DccWidgets.note(man, "Dashed in the canvas, and left dashed here for the canvas's own stated "
-		+ "reason: a hand-authored political period has no precedence rule against the derived "
-		+ "ones above -- if the two disagreed over the same years, nothing says which wins. Not "
-		+ "built: that rule does not exist yet.")
 
 
 # -- Combined timeline strip (SP-3, Ruling AQ) -----------------------------------
@@ -1870,7 +1859,7 @@ func _submit_event(rel: String) -> void:
 ## (`cartalith_urban::Town::civic`, and the games buildings beside it); the
 ## places of worship were the other half until 2026-10-25, when they began
 ## crossing as `"worship_sites"` (Ruling CY item 1).
-## `LAYOUT_ABSENT` below is that verified entry, not the canvas's four. (The
+## (OUTSTANDING R38.) (The
 ## hinterland clutter was the second entry until 2026-09-23, when it started
 ## crossing as `"detail_kind"`/`"detail_geom"`/... and being drawn.)
 ##
@@ -2012,17 +2001,6 @@ func _build_layout(parent: Control, s: Dictionary) -> void:
 	DccWidgets.note(stages_grp, "Kept as data by the bridge so the disclosure cannot drift from "
 		+ "the code -- a stage that ran without an input says so in its own row.")
 
-	# -- Not generated -- no key emitted ----------------------------------------
-	var absent_grp := DccWidgets.group(sec, "Not generated -- no key emitted", true)
-	for a in LAYOUT_ABSENT:
-		DccWidgets.note(absent_grp, "%s -- %s" % [String(a[0]), String(a[1])])
-	DccWidgets.note(absent_grp, "Deliberately absent rather than empty: a viewer that wants to "
-		+ "say \"no wall\" must first be able to tell that apart from \"no wall generator\", "
-		+ "and every other key this dictionary carries (buildings, districts, walls, markets, "
-		+ "farmland, bridges, places of worship) IS present today -- the civic hall is the real "
-		+ "gap, not the canvas's "
-		+ "wider four (see this function's own doc comment).")
-
 	# -- Substrate flags --------------------------------------------------------
 	var sub_grp := DccWidgets.group(sec, "Substrate flags", true)
 	for row_data in [
@@ -2065,17 +2043,6 @@ var _STREET_CLASS_COLOR := {
 	"ringroad": DccTheme.c("accent").lightened(0.25),
 	"primary": DccTheme.c("accent"),
 }
-
-## Verified 2026-09-21 against `urban_bridge.rs::layout_dict` itself (see
-## `_build_layout`'s own doc comment) -- not copied from the canvas, whose own
-## text is stale. `[label, reason]`.
-const LAYOUT_ABSENT := [
-	## Places of worship left this list on 2026-10-25 (Ruling CY item 1): they
-	## cross as `"worship_sites"` and are drawn.
-	["Civic hall",
-		"Town::civic + the games buildings beside it -- read by the adapter, never set on this dictionary"],
-]
-
 
 ## A small outlined key/value chip for the Layout tab's facts row. Returns the
 ## panel for the caller to add.
@@ -2748,18 +2715,6 @@ func confirm_delete(index: int) -> void:
 					hide()
 				else:
 					_rebuild())
-
-
-## Footer note, drawn under every tab by `_rebuild`, listing what the design draws that this editor does
-## not, each with its reason. A statement of absence: edit it in the same change
-## that builds or drops any item it names.
-func _build_footer(parent: Control) -> void:
-	_footer = DccWidgets.note(parent,
-		"Not available here, each for a stated reason: Category (settlement ↔ pin) -- no conversion "
-		+ "between a settlement and a pin exists; the inline town-layout thumbnail "
-		+ "-- no layout renders at icon size yet, though its City Viewer launcher above is live; "
-		+ "\"Connect to road network\" -- not available in this version of Cartalith; Econ. "
-		+ "importance and Trade volume -- NamedSettlement carries neither field.")
 
 
 ## The place-editor fields a town's layout reads (`urban_bridge.rs::place_overrides`): an edit of one to a frozen town

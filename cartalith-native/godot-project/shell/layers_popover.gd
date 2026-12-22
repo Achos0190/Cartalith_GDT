@@ -23,11 +23,7 @@ class_name LayersPopover
 ## the views this port can actually draw from state generation already
 ## retains, plus four it adds for Sample fields the reference never had a
 ## view for (elevation, slope, aspect, resistance -- each says so in its own
-## hint). The engine owns that table; this file restates nothing of it but
-## the four ids in `GAP_LAYERS` below, each with the one sentence the popover
-## prints under that row's engine hint -- and that one exception exists only
-## because `layer_available()` answers a single `bool`, which cannot say
-## *which* ground a refusal was on. Otherwise it is the same rule
+## hint). The engine owns that table and this file restates nothing of it: the same rule
 ## `journey_planner_view.gd` follows for `jp_options()`.
 ##
 ## **Rows that cannot work are disabled, not hidden.** A view whose one input
@@ -45,67 +41,6 @@ class_name LayersPopover
 ## fresh clone parses; instantiated once by `_attach_flow_fx`.
 const FLOW_FX_SCRIPT := preload("res://shell/wind_fx_layer.gd")
 const WindowRepresent := preload("res://shell/window_represent.gd")
-
-## `sample_bridge.rs`'s `GAP_LAYERS` (`sample_bridge.rs:741 const GAP_LAYERS`),
-## restated -- the one thing this file copies out of the engine's
-## table, and only because `layer_available()` (`sample_bridge.rs:751 pub fn
-## layer_available`) collapses every refusal into a single `bool` that cannot
-## say which ground it was on. Four ids, not a second copy of `LAYER_GROUPS`,
-## each carrying the sentence this popover prints beneath that row's own
-## engine hint.
-##
-## **Two grounds, not one**, in the engine's own words (`GAP_LAYERS`' doc
-## comment there): "Two remain honestly unavailable for a *missing
-## computation* (`oro`, `velo`) and two for a missing composite
-## (`popdensity`, `siteprofile`)." (2026-09-24: that doc is itself wrong about
-## `oro` and `velo` -- both are computed and then not kept; ALIGNMENT_AUDIT
-## Part 2 B2.) There is no third, "missing estimator"
-## category -- an earlier draft of this file printed one for all four, which
-## contradicted two of the hints it was printed under. Each sentence below is
-## the substance of that id's own hint in `LAYER_GROUPS`, so the two lines of
-## the tooltip cannot disagree.
-##
-## If a gap is ever closed on the Rust side, drop it here too; a stale entry
-## cannot mislabel a working row, since a closed gap comes back `available`
-## and never asks for a suffix at all.
-const GAP_LAYERS := {
-	## F34: the "oro" (Orogeny) row was removed (it could never draw), so it has no entry here.
-	## The `LAYER_GROUPS` `"velo"` hint in `sample_bridge.rs` says no velocity
-	## pass exists -- false (reported, Rust side). `velocity_erode_kernel`
-	## (cartalith-erosion passes.rs) runs under `passes.velocity`, and
-	## `generate_terrain_inner` discards the water/velocity field it returns
-	## (`let _ = velocity_erode_kernel(...)`). Corrected 2026-09-24 (B2).
-	"velo":
-		"Never available: velocity erosion does run (the Velocity (momentum) " +
-		"erosion switch under Hydrology), but the water-velocity field it " +
-		"works out is thrown away afterwards, so there is nothing to draw.",
-	## `sample_bridge.rs`'s `LAYER_GROUPS` `"popdensity"` hint -- "no regional
-	## population-density estimator exists in this engine".
-	##
-	## **That engine hint is false, and it is the FIRST line of this row's
-	## tooltip.** `cartalith_civ::estimate_regional_density_km2` exists, is
-	## golden-tested (`golden_parity_carrying_capacity.rs`), and is already
-	## reached from a shipped `#[func]`: `civ_regional_population()`
-	## (`ops_bridge.rs`) builds the full per-cell `dens` field with it and then
-	## integrates it away to one world total. The sentence below is corrected to
-	## the true narrow gap. **Closed 2026-09-03:** the Rust hint was corrected in
-	## the following pass, so the two lines of this tooltip now agree.
-	## `sample_bridge.rs` names the real gap -- the estimator runs but its field
-	## is integrated away to one total, so no drawable raster is retained.
-	## Names `civ_regional_population()`, the binding that runs the estimator.
-	"popdensity":
-		"Never available: a missing composite. The per-cell estimator does " +
-		"exist and does run, but the result is combined down to a single " +
-		"total -- nothing keeps it as a drawable raster.",
-	## `sample_bridge.rs:698`, the `LAYER_GROUPS` `"siteprofile"` hint -- "the
-	## flood + slope buildability composite has no Rust equivalent beyond its
-	## two inputs individually". Those two inputs are rows of their own here:
-	## the `LAYER_GROUPS` `"flood"` row (`sample_bridge.rs:633`) and its
-	## `"slope"` row (`sample_bridge.rs:655`), both available.
-	"siteprofile":
-		"Never available: a missing composite. Only its two inputs exist, " +
-		"and they draw on their own rows: Flood and Slope.",
-}
 
 ## The engine bridge, set by `setup()`: the source of `debug_layers()` and the
 ## field-availability answers.
@@ -145,15 +80,11 @@ var _rows: Dictionary = {}
 ##
 ## **Only *available* rows are badged**, which is why `rebuild()` counts them
 ## itself rather than badging `LAYER_GROUPS`' first eight entries outright.
-## Eleven rows can come back unavailable, on **two different grounds**
-## (`sample_bridge.rs:751 pub fn layer_available`). **Four** are the permanent
-## engine gaps (`GAP_LAYERS` -- `velo`, `popdensity`, `siteprofile`):
-## disabled on every world that will ever exist, so a digit spent on one is a
-## digit that does nothing, forever. The other **seven** (`strahler`,
+## Seven rows can come back unavailable (`sample_bridge.rs::layer_available`; the views no world can
+## draw, `GAP_LAYERS` there, are not listed at all): (`strahler`,
 ## `bclass`, `cterrain`, `windthrow`, `wildlife`, `control`, `contested`) are
 ## refused only while *this* world lacks their one input, and become available
-## the moment it gains it. Skipping unavailable rows is right for both, and
-## for the second group it has to be re-decided rather than decided once --
+## the moment it gains it. Skipping them has to be re-decided rather than decided once --
 ## which it is: `rebuild()` re-counts from scratch on every open and on both
 ## `generation_finished` and `world_loaded`, so a row that turns available
 ## takes a digit and the rows after it shift down.
@@ -744,17 +675,8 @@ func _row(parent: Control, item: Dictionary, current: String, hotkey: int = -1) 
 	b.custom_minimum_size.y = DccTheme.role_px("row_min_h") if tablet else 22
 	b.add_theme_font_size_override("font_size",
 		DccTheme.role_px("fs_prose") if tablet else DccTheme.FS_SMALL)
-	## Two kinds of refusal, two kinds of sentence. The seven conditional ones
-	## really are about which inputs *this* world retained, and keep the
-	## original wording. A `GAP_LAYERS` row is refused on a ground no world can
-	## change, so "for this world" beside it read as a self-contradiction; its
-	## sentence comes per id from the table above, because the four hints do
-	## not share one form. All four open "Never available:"; `velo` and
-	## `popdensity` are computed but not kept, and `siteprofile` is a composite
-	## with no engine equivalent though both its inputs have rows.
-	var reason := String(GAP_LAYERS.get(id, "Not available for this world."))
 	b.tooltip_text = String(item["hint"]) if available else \
-		String(item["hint"]) + "\n\n" + reason
+		String(item["hint"]) + "\n\nNot available for this world."
 	b.disabled = not available
 	b.add_theme_color_override("font_color",
 		DccTheme.c("text" if available else "text_ghost"))

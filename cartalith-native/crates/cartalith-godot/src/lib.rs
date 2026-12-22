@@ -25365,6 +25365,8 @@ impl WorldGen {
             .map(|(group, entries)| {
                 let items: Array<VarDictionary> = entries
                     .iter()
+                    // A view no world can draw is not listed (Ruling LC item 42; OUTSTANDING R14 and R25 build them).
+                    .filter(|(id, _, _)| !sample_bridge::GAP_LAYERS.contains(id))
                     .map(|(id, label, hint)| {
                         let available =
                             refs.as_ref().map(|f| sample_bridge::layer_available(f, id)).unwrap_or(*id == "off");

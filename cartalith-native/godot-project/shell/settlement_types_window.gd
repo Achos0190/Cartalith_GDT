@@ -299,21 +299,6 @@ func _build_detail(parent: Control) -> void:
 			func(v: float): SettlementTypeStore.set_field(id, "age_years", int(v)),
 			"Clamped to 30..1000 on apply, matching the settlement's own Age field (place_editor_window.gd::_build_urban).")
 
-	# -- Name pool ----------------------------------------------------------------
-	var pool := DccWidgets.group(sec, "Name pool")
-	DccWidgets.note(pool,
-		"Inherit the faction's culture -- the only functional option. Naming is a "
-		+ "faction-level property: civ_reroll_settlement_name keys a re-roll off the "
-		+ "settlement's own faction, never a per-type pool. Overriding it per type would "
-		+ "need a generation-side hook that does not exist.")
-
-	# -- Placement rules (dashed) -------------------------------------------------
-	var plc := DccWidgets.section(sec, "Placement rules")
-	DccWidgets.note(plc,
-		"Terrain preference, minimum spacing and river/coast requirements would make a "
-		+ "type influence WHERE generation puts a settlement. Placement reads suitability "
-		+ "and faction, not types -- this needs a generation-side hook that does not "
-		+ "exist. Dashed until it does.")
 
 
 ## The exact toggle-chip pattern `place_editor_window.gd::_build_traits`

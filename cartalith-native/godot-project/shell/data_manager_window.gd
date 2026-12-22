@@ -409,77 +409,12 @@ const SCHEME_NOTE := "grid + index.json exports the Region-select marquee as a f
 ## leaflet_preview_html`, 2026-09-23); the marquee grid does not, and nothing
 ## writes a style.json.
 const PREVIEW_NOTE := "The pyramid export (XYZ / TMS / WMTS) always writes leaflet-preview.html beside tiles.json: a Leaflet page on L.CRS.Simple that addresses the archive's own tiles -- unzip and open it in a browser. The grid + index.json scheme is not a slippy pyramid, so it has no viewer page."
-## Disclosure for the Style row: says no style model exists, so no `style.json` is written.
-const STYLE_NOTE := "Not built. No style model exists to write a style.json from; the viewer page carries its own attribution line."
-
-## Why `0–8` is disabled: `slippy_export_tiles` clamps to the bake's own
-## ceiling, `bake_bridge::MAX_BAKE_DEPTH` (6).
-const ZOOM_NOTE := "The pyramid export shares the atlas bake's depth ceiling (MAX_BAKE_DEPTH = 6, 5 461 tiles per pixel density) and builds the whole archive in memory, so levels past 6 are refused rather than attempted."
-
 ## Disclosure under the CRS row: the export stays in the world's own cell grid; its own text cites the deleted Conversion group (`GUI_GAP_REGISTER.md` §7.4) as the reason there is no reprojection.
 const CRS_NOTE := "The export is in the world's own cell grid. Cartalith does not reproject: no import or export carries a coordinate system."
 
-## **Corrected 2026-09-01.** This used to say the political tint, labels/icons
-## and rivers "are drawn by render.rs into the live viewport texture". None of
-## those three is a `render.rs` stage, and `render.rs` says so itself: its own
-## grading-stage header states it runs "before the Godot overlays draw rivers,
-## labels, settlement icons, territory and the scale bar (`map_overlay.gd` and
-## its siblings, which composite over the `ImageTexture` this raster
-## becomes)". Traced this pass:
-##
-## - labels, settlement icons and manual icons -> `map_overlay.gd`'s own
-##   `_draw_labels` / `_draw_manual_icons`, Control-level draw calls
-## - political tint -> `lib.rs::territory_texture()`, its own TextureRect
-##   layer under `viewport_host.gd`
-## - rivers -> `map_overlay.gd::_draw_rivers`: RV-2's vector strokes, since
-##   2026-09-27 textured with `river_color_texture()` (the map composited at
-##   full river coverage, so the style reaches them); `build_color_texture()`
-##   holds none (a loaded save still gets a channel-mask tint there)
-##
-## The *tile* export is a third thing again: `region_export::tile_png_bytes`
-## calls `render_height_tile_rgba(tile, ...)`, a hillshade of the tile's own
-## heights, so it carries none of the four. (The whole-world raster export is
-## the one place a river tint does survive -- `render.rs::channel_tint`
-## transcribes it -- which is why the sentence has to name the path, not just
-## the feature.)
-const LAYER_NOTE := "Tiles carry elevation (RG16) and, with visual tiles on, a hillshade computed from the tile's own heights -- nothing else. The political tint, labels, icons and rivers are drawn by the map view, and none of them is a raster stage a tile could switch on. Adding them to a tile means rasterising that geometry, which is separate work and not a switch here."
-
-## The enumeration this used to carry -- "DccSettings persists storage roots
-## and window state only" -- was two of the ten sections `dcc_settings.gd`
-## now declares (roots, recents, GPU, autosave, LOD, lighting, theme,
-## graphics, layout, atlas). The claim that matters is unchanged and is the
-## only thing left here: no *export-preset* section exists and nothing reads
-## one. `dcc_settings.gd`'s `§2.6 Window > Save layout as...` is the nearest
-## shape such a list would take.
-const PRESET_NOTE := "No export-preset store exists: DccSettings has no preset section and nothing reads one. Saving one would mean a new section there plus a reader in this pane, which is why the chip is drawn dead rather than writing a preset nothing would load."
-
-## **Rewritten 2026-09-01.** This constant used to read "MARKDOWN_VAULT_
-## INTEGRATION.md is owner-supplied design that is explicitly 'Not started; no
-## code exists' [...] there is no vault to be linked to", and the block below
-## hard-coded `NOT LINKED` / `0 notes` to match. That stopped being true on
-## 2026-08-24: `cartalith-vault` is a real crate, `vault_bridge.rs` binds it,
-## and `Data ▸ Markdown vault` opens a panel that connects a folder and links
-## settlements, provinces and continents to notes in it. The block now reads
-## `EngineBridge.vault_info()` for its status instead of asserting one.
-##
-## What is genuinely still DM-14 is the *export* half, and only that half:
-## `obsidian://` links in exported tiles and note links in exported GeoJSON
-## (`MARKDOWN_VAULT_SCOPE.md`'s own divergence table), plus two-way sync,
-## which `MARKDOWN_VAULT_INTEGRATION.md` §33 keeps an explicit V1 non-goal.
-## Those three are exactly the three checkboxes below, and they stay disabled.
-## Corrected 2026-09-24 (audit B17): it named three linkable kinds; the
-## vault's `EntityKind` has six (settlement, province, continent, faction,
-## culture, landmark). Still open is DM-14's export half; two-way sync is
-## MARKDOWN_VAULT_INTEGRATION.md §33's V1 non-goal.
-const VAULT_NOTE := "The vault connection itself is live (Records ▸ Markdown vault): it indexes a folder of .md files and links settlements, provinces, continents, factions, cultures and landmarks to notes in it. Not available yet: obsidian:// links in exported tiles, note links in exported GeoJSON and two-way sync. The three checkboxes below are those three items."
-
-## The disabled reason for the three checkboxes specifically, which is a
-## narrower statement than `VAULT_NOTE`: these three are unbuilt, not the
-## connection above them.
-const VAULT_EXPORT_NOTE := "Not available yet. Linking an entity to a note works today, in Records ▸ Markdown vault…."
-
-## Disclosure under the Packaging row: both exports write one stored (uncompressed) .zip; loose-folder and MBTiles writers do not exist.
-const PACKAGING_NOTE := "Both exports produce one stored (uncompressed) .zip. A loose folder tree and MBTiles are both new writers; MBTiles would take the XYZ/TMS pyramid the scheme row above now writes as its input."
+## What a tile holds (`region_export::tile_png_bytes`: a hill shading of the tile's own heights; the map view draws the
+## rest itself, OUTSTANDING R11).
+const LAYER_NOTE := "Tiles show terrain only."
 
 # ---------------------------------------------------------------------------
 # Export ▸ GIS / GeoJSON -- DM-03's own two disclosures
@@ -502,20 +437,6 @@ const GEOJSON_CIV_NOTE := "Settlements, ways, territory and provinces come from 
 ## and the `poi` icon family exist; what is missing is only the GeoJSON side --
 ## `geojson_bridge.rs` builds every place `is_poi: false` and reads no landmark.
 
-## The pattern pane's FORMAT row on this route, and the reason its other two
-## segments are dead.
-##
-## **Measured this pass**, not assumed: `grep -rni csv --include=*.rs crates/`
-## outside `cartalith-assets` and `cartalith-godot/src/lib.rs` returns **0**;
-## inside them it is `parse_pack_csv`/`MANIFEST_CSV` (an asset-pack manifest
-## *reader*) and `as_batch_tag`'s comma-separated tag argument. Neither is an
-## entity writer.
-const GIS_FORMAT_NOTE := "GeoJSON is the only entity document Cartalith writes, and it emits a FeatureCollection or nothing. Settlements, ways and factions are not written as plain JSON or as CSV -- the only CSV the app handles is an asset pack's pack.csv manifest, which is an import rather than an export. Either format would be a new writer, not a switch on this row."
-
-## Import ▸ Heightmaps' FORMAT row. The reasoning is `import_maps`' own, which
-## has carried it since this window was rebuilt: parity, not a shortfall.
-const HEIGHTMAP_FORMAT_NOTE := "TIFF is absent, and deliberately: the reference's own file input is accept=\"image/*\" and decodes through the browser, which does not decode TIFF either -- so PNG is parity, not a shortfall."
-
 ## Tile-grid choices the engine accepts (`cols`/`rows`, any `n > 0`). The
 ## canvas's own row is a four-way `0–4 / 0–6 / 0–8 / custom` zoom segment; this
 ## is the same control over the dimension this export actually has.
@@ -525,7 +446,7 @@ const GRID_CHOICES: Array[int] = [2, 4, 8]
 ## the marquee grid, which is not a slippy scheme.
 const TX_SCHEMES: Array[String] = ["", "xyz", "tms", "wmts"]
 ## The canvas's own `0–4 / 0–6 / 0–8` zoom segment, as each range's top level.
-const ZOOM_CHOICES: Array[int] = [4, 6, 8]
+const ZOOM_CHOICES: Array[int] = [4, 6]
 
 ## The two file names `setup()` derives from the exports root, named once
 ## because four sites use each of them: `setup()`'s pre-fill, the picker's
@@ -612,7 +533,7 @@ var _tx_rows := 4
 ## `TX_SCHEMES[_tx_scheme]` addressing. `_tx_zmax`/`_tx_retina` are read only
 ## by the pyramid.
 var _tx_scheme := 0
-## Pyramid maximum zoom level; read only by the pyramid schemes. Bounded by the bake depth ceiling (see `ZOOM_NOTE`). Default 4 is the binding's own per the block above.
+## Pyramid maximum zoom level; read only by the pyramid schemes. Bounded by the bake depth ceiling (`bake_bridge::MAX_BAKE_DEPTH`, 6). Default 4 is the binding's own per the block above.
 var _tx_zmax := 4
 ## Pyramid at double pixel density; read only by the pyramid schemes.
 var _tx_retina := false
@@ -1813,17 +1734,10 @@ func _pattern_form(col: Control, id: String) -> void:
 	match id:
 		"import_heightmap":
 			var fmt := _pattern_row(col, "FORMAT")
-			_pattern_segments(fmt, [
-				{"text": "PNG", "enabled": true},
-				{"text": "TIFF", "enabled": false, "tip": HEIGHTMAP_FORMAT_NOTE},
-			], 0, func(_i: int): pass)
+			_pattern_segments(fmt, [{"text": "PNG", "enabled": true}], 0, func(_i: int): pass)
 		"export_gis":
 			var fmt := _pattern_row(col, "FORMAT")
-			_pattern_segments(fmt, [
-				{"text": "GeoJSON", "enabled": true},
-				{"text": "JSON", "enabled": false, "tip": GIS_FORMAT_NOTE},
-				{"text": "CSV", "enabled": false, "tip": GIS_FORMAT_NOTE},
-			], 0, func(_i: int): pass)
+			_pattern_segments(fmt, [{"text": "GeoJSON", "enabled": true}], 0, func(_i: int): pass)
 			var inc := _pattern_row(col, "INCLUDE", 9, true)
 			_include_chips(inc)
 			var ext := _pattern_row(col, "EXTENT", 9)
@@ -3277,8 +3191,7 @@ func _build_tiles_column(col: Control) -> void:
 		"", true,
 		"Adds ridged detail, the same pass the deep-zoom tiles use. Off by default.")
 
-	_check(col, "Skip all-ocean tiles", false, func(): pass, "", false,
-		"No tile is skipped: export_region_tiles writes every cell of the cols × rows grid unconditionally. Detecting an all-ocean tile would need a per-tile sea test before the amplify pass, which the export path does not do.")
+
 
 ## True when the scheme segment selects a whole-world slippy pyramid (XYZ, TMS or
 ## WMTS, index 1-3) rather than the Region-select marquee grid (index 0).
@@ -3303,7 +3216,7 @@ func _build_pyramid_rows(col: Control) -> void:
 	var zoom_row := _row(col, "Zoom range")
 	var zoom_items: Array = []
 	for n in ZOOM_CHOICES:
-		zoom_items.append({"text": "0–%d" % n, "enabled": n <= 6, "tip": "" if n <= 6 else ZOOM_NOTE})
+		zoom_items.append({"text": "0–%d" % n, "enabled": true})
 	_segments(zoom_row, zoom_items, ZOOM_CHOICES.find(_tx_zmax), func(i: int):
 		_tx_zmax = ZOOM_CHOICES[i]
 		_rebuild_tile_export())
@@ -3326,22 +3239,15 @@ func _build_pyramid_rows(col: Control) -> void:
 		"×2 files" if _tx_retina else "", true,
 		"Writes each tile again at twice the pixels over the same ground: z/x/y@2x.png for XYZ/TMS (Leaflet's {r}), a cartalith@2x TileMatrixSet for WMTS.")
 
-	_check(col, "Skip all-ocean tiles", false, func(): pass, "", false,
-		"No tile is skipped: slippy_export_tiles writes every tile of every level. A client asking for a missing ocean tile would get a 404 rather than sea, so skipping also needs a fallback the manifest does not describe yet.")
-
 ## Export > Maps' PROJECTION column: the CRS row (only the world's own cell grid
 ## is live), the bounds row (whole world, no marquee, or the live marquee with
-## its cell size and km extent) and the dead world-file toggle. `region` is the
+## its cell size and km extent). `region` is the
 ## `region_get()` dictionary, `{}` when no marquee is set.
 func _build_projection_column(col: Control, region: Dictionary) -> void:
 	_col_header(col, "PROJECTION", CRS_NOTE)
 
 	var crs_row := _row(col, "CRS")
-	_segments(crs_row, [
-		{"text": "world cell grid", "enabled": true},
-		{"text": "EPSG:3857", "enabled": false, "tip": CRS_NOTE},
-		{"text": "EPSG:4326", "enabled": false, "tip": CRS_NOTE},
-	], 0, func(_i: int): pass)
+	_well_label(crs_row, "world cell grid", CRS_NOTE)
 
 	var bounds_row := _row(col, "World bounds")
 	if _tx_pyramid():
@@ -3359,8 +3265,6 @@ func _build_projection_column(col: Control, region: Dictionary) -> void:
 		_well_label(km_row, "%.0f × %.0f km" % [
 			float(region.get("w_km", 0.0)), float(region.get("h_km", 0.0))])
 
-	_check(col, "Write world file (.wld + .prj)", false, func(): pass, "", false, CRS_NOTE)
-
 ## Export > Maps' LAYERS INCLUDED column. The pyramid draws colour PNGs only; the
 ## grid scheme adds the elevation and visual rows. Political tint, labels/icons
 ## and rivers are always drawn off, each citing `LAYER_NOTE` for why they are not
@@ -3368,15 +3272,10 @@ func _build_projection_column(col: Control, region: Dictionary) -> void:
 func _build_layers_column(col: Control) -> void:
 	_col_header(col, "LAYERS INCLUDED", LAYER_NOTE)
 	if _tx_pyramid():
-		_check(col, "Elevation (RG16)", false, func(): pass, "", false,
-			"The pyramid export writes colour PNG tiles only. Height data is the grid + index.json scheme's, or the atlas's own World/ archive.")
 		_check(col, "Relief + hillshade", true, func(): pass, "always", false,
 			"Every pyramid tile is the colour + hillshade raster; a slippy map of blank tiles is not an export.")
 	else:
 		_build_grid_layer_rows(col)
-	_check(col, "Political tint", false, func(): pass, "", false, LAYER_NOTE)
-	_check(col, "Labels & icons", false, func(): pass, "raster", false, LAYER_NOTE)
-	_check(col, "Rivers & coastlines", false, func(): pass, "", false, LAYER_NOTE)
 
 ## The two layer rows specific to the marquee grid: elevation (always written,
 ## not optional) and relief + hillshade, which is the same `_tx_visual` flag as
@@ -3401,11 +3300,7 @@ func _build_output_column(col: Control) -> void:
 	DccWidgets.chip(dest_row, "Choose…", func(): _pick_destination(), false, 8, 3)
 
 	var pack_row := _row(col, "Packaging")
-	_segments(pack_row, [
-		{"text": ".zip", "enabled": true},
-		{"text": "folder", "enabled": false, "tip": PACKAGING_NOTE},
-		{"text": "MBTiles", "enabled": false, "tip": PACKAGING_NOTE},
-	], 0, func(_i: int): pass)
+	_well_label(pack_row, ".zip", "One .zip file, not compressed.")
 
 	if _tx_pyramid():
 		_check(col, "Emit tiles.json", true, func(): pass, "always", false,
@@ -3413,9 +3308,8 @@ func _build_output_column(col: Control) -> void:
 	else:
 		_check(col, "Emit tiles/index.json", true, func(): pass, "always", false,
 			"export_region_tiles always writes tiles/index.json -- the per-tile file names, dimensions and world metadata. It is not optional.")
-	_check(col, "Emit leaflet-preview.html", _tx_pyramid(), func(): pass,
-		"always" if _tx_pyramid() else "", false, PREVIEW_NOTE)
-	_check(col, "Emit style.json + attribution", false, func(): pass, "", false, STYLE_NOTE)
+	if _tx_pyramid():
+		_check(col, "Emit leaflet-preview.html", true, func(): pass, "always", false, PREVIEW_NOTE)
 
 ## Export > Maps' ESTIMATE block: tile and file counts and tile size computed
 ## from the current options, source description from `region`, and size / render
@@ -3461,7 +3355,7 @@ func _build_estimate_block(col: Control, region: Dictionary) -> void:
 	block.add_child(note)
 
 ## §9's MARKDOWN VAULT block, reading the live vault rather than asserting it
-## away. See `VAULT_NOTE` for what changed and what of DM-14 genuinely remains.
+## away. What an export could still carry of the vault is OUTSTANDING R10.
 ##
 ## Everything on screen here traces to one `vault_info()` call plus, when the
 ## backlink index is already built, `vault_backlink_stats()`. Neither walks the
@@ -3475,7 +3369,7 @@ func _build_vault_block(col: Control) -> void:
 	var root: String = preload("res://shell/vault_saf_connect.gd").friendly_name(String(info.get("root", "")))
 	var display: String = preload("res://shell/vault_saf_connect.gd").friendly_name(String(info.get("display_name", "")))
 	var link_count := int(info.get("link_count", 0))
-	_col_header(col, "MARKDOWN VAULT · %s" % ("LINKED" if bound else "NOT LINKED"), VAULT_NOTE)
+	_col_header(col, "MARKDOWN VAULT · %s" % ("LINKED" if bound else "NOT LINKED"))
 	## The canvas borders this block in accent (`rgba(224,163,74,.35)`) because
 	## its mockup vault *is* linked. The border now reads the same source the
 	## header does, so the shape can never claim a link the engine has not got.
@@ -3521,16 +3415,6 @@ func _build_vault_block(col: Control) -> void:
 	prose.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prose.custom_minimum_size.x = 200
 	block.add_child(prose)
-
-	## Still the three unbuilt items, and only those three. Verified this pass:
-	## `cartalith-vault` generates no `obsidian://` URL by design (its own module
-	## doc), `cartalith-engine::geojson` writes no note property, and §33 makes
-	## two-way sync a V1 non-goal. Drawn disabled with THAT reason rather than the
-	## old "there is no vault" one, which the block above now visibly contradicts.
-	_check(block, "Two-way sync (write place notes back)", false, func(): pass,
-		"V1 non-goal", false, VAULT_EXPORT_NOTE)
-	_check(block, "Link labels to notes in GeoJSON", false, func(): pass, "", false, VAULT_EXPORT_NOTE)
-	_check(block, "Include front-matter as properties", false, func(): pass, "", false, VAULT_EXPORT_NOTE)
 
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 6)
@@ -3613,8 +3497,7 @@ func _build_recent_runs(col: Control) -> void:
 				DccIcons.SYMBOLS["tick"] if bool(run.get("ok", false)) else DccIcons.SYMBOLS["cross"]],
 			"text_dim" if bool(run.get("ok", false)) else "accent")
 
-## Export > Maps' action row: destination note, the disabled Save-as-preset chip
-## (`PRESET_NOTE`), Dry run and Export N tiles. The last two are disabled
+## Export > Maps' action row: destination note, Dry run and Export N tiles. The last two are disabled
 ## unless the pyramid is selected or a Region-select marquee exists, with the
 ## reason as tooltip.
 func _build_tile_export_footer(region: Dictionary) -> void:
@@ -3624,10 +3507,6 @@ func _build_tile_export_footer(region: Dictionary) -> void:
 	var how := ("slippy_export_tiles (%s) -> one stored .zip, written with FileAccess." % TX_SCHEMES[_tx_scheme].to_upper()
 		if _tx_pyramid() else "region_export_tiles -> zip_region_export, written with FileAccess.")
 	_footer_note("writes to %s" % (_tx_dest if _tx_dest != "" else "—"))
-
-	var preset := DccWidgets.chip(_pane_footer, "Save as preset", func(): pass, false, 14, 6)
-	preset.disabled = true
-	preset.tooltip_text = PRESET_NOTE
 
 	var dry := DccWidgets.chip(_pane_footer, "Dry run", func(): _run_export(true), false, 14, 6)
 	dry.disabled = not ready

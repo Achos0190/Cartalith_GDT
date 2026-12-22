@@ -382,11 +382,10 @@ func _probe_wildlife() -> void:
 			dashes += 1
 			if _ink(l) == "#5f6468":
 				ghosted += 1
-	_check("four fields are dashed rather than filled", dashes >= 4, "dashes=%d" % dashes)
 	_check("and every dash draws in --dis #5f6468", dashes == ghosted,
 		"%d of %d" % [ghosted, dashes])
 	for k in ["Elevation band", "Mean temp", "Precipitation", "Soil · drainage"]:
-		_check("'%s' is a drawn label" % k, _has_text(k))
+		_check("'%s' (never had a value) is gone" % k, not _has_text(k))
 
 	## The live half.
 	_check("Species carries the real richness",

@@ -1143,7 +1143,6 @@ func _build_tab_economy(pane: Control) -> void:
 	_build_economy_readout(pane)
 	_build_currency(pane)
 	_build_tariffs(pane)
-	_build_gaps(pane)
 
 
 ## The Identity tab: the faction's banner and name, then the five identity
@@ -1194,8 +1193,6 @@ func _build_tab_identity(pane: VBoxContainer, d: Dictionary) -> void:
 ##   first, like every other hand-off from it, or the category would switch
 ##   behind an open window (modal on the phone and the tablet; on the desktop,
 ##   since PC-7, a non-blocking one that still draws over the dock).
-## - the faction **emblem** (`GUI_GAP_REGISTER.md` CV-21) is unbuilt, and the
-##   note says what is missing rather than offering an image slot nothing reads.
 func _build_identity_paint_notes(sec: Control) -> void:
 	var paint := DccWidgets.action(sec, "How heavily it paints → Cartography ▸ Feature style", func():
 		hide()
@@ -1203,16 +1200,10 @@ func _build_identity_paint_notes(sec: Control) -> void:
 	paint.name = "PaintLink"
 	paint.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	paint.tooltip_text = "Which colour a faction is belongs here; how heavily the wash is laid on belongs to CARTO."
-	DccWidgets.note(sec,
-		"Not built: a faction emblem. The banner is drawn from the faction's id and colour -- a "
-		+ "fixed composition, driven by the faction id and its "
-		+ "colour -- and there is no way to attach an image or an asset-library "
-		+ "piece as an authored emblem.").name = "EmblemNotBuilt"
 
 
 ## The Relations tab (FH-6, `FACTION_HUB_DESIGN.md` §3.6): the pairs this
-## faction is a party to, the Faith group, and one honest line saying what is
-## not built.
+## faction is a party to, and the Faith group.
 ##
 ## **Read-only by construction.** Standing is derived per call by
 ## `cartalith_civ::relations` and stored nowhere, so there is nothing here to
@@ -1232,12 +1223,6 @@ func _build_tab_relations(pane: VBoxContainer) -> void:
 	sec.add_child(body)
 	DccWidgets.fill_when_visible(body, _fill_relations_body.bind(body))
 	_build_faith_group(pane)
-	var dip := DccWidgets.section(pane, "Diplomacy")
-	var line := DccWidgets.note(dip,
-		"Diplomacy: not built. There are no treaties, alliances, vassalage or war "
-		+ "declarations to make, and nothing changes over time -- standing is a derived "
-		+ "reading of the world as it is, recomputed on every open and stored nowhere.")
-	line.name = "DiplomacyNotBuilt"
 
 
 ## Fills the pair list from the cache. **Self-contained** (clears its own body
@@ -1682,7 +1667,7 @@ const HISTORY_ROW_CAP := 30
 ##
 ## **Read-only, and it must stay so.** There is deliberately no entry, edit, add or
 ## delete control on this tab: a hand-written political entry has no precedence rule
-## against a derived period (see `_build_history_manual_note`), so a control for it
+## against a derived period (OUTSTANDING R20), so a control for it
 ## would be a lie the shell tells. The only buttons are navigation -- a row that opens
 ## the Place editor for a place that still exists, and the vault link -- and
 ## `_factionhub_probe.gd` asserts that set exactly.
@@ -1700,7 +1685,6 @@ func _build_tab_history(pane: VBoxContainer) -> void:
 	DccWidgets.fill_when_visible(body, _fill_history_body.bind(body))
 	if _selected > 0:
 		_build_history_vault_row(pane)
-	_build_history_manual_note(pane)
 
 
 ## Fetches the whole world's ownership periods once per staleness, timing the loop.
@@ -2005,19 +1989,6 @@ func _build_history_vault_row(pane: VBoxContainer) -> void:
 		+ "settlement names, government its military manpower, culture and religion its "
 		+ "relations with other factions -- so they are worth writing where an author's "
 		+ "prose about them is.").name = "HistoryVaultFillNote"
-
-
-## The manual-entries line. Hand-written political entries (a founding, a ruler, a war,
-## a collapse typed against a faction) are NOT BUILT, and the reason is a missing
-## rule, not missing effort: there is no precedence between a typed entry and a
-## period derived from the timeline's snapshots, so whichever the tab drew would
-## contradict the other. One line, no control (`FACTION_HUB_DESIGN.md` §3.7).
-func _build_history_manual_note(pane: VBoxContainer) -> void:
-	var sec := DccWidgets.section(pane, "Manual entries")
-	sec.name = "HistoryManual"
-	DccWidgets.note(sec,
-		"Not built: hand-written political entries. There is no rule for which wins when one "
-		+ "disagrees with a period derived from the recorded timeline, so none can be entered.").name = "HistoryManualNotBuilt"
 
 
 # -- Tabs: strip, chooser, switching -----------------------------------------
@@ -4094,27 +4065,6 @@ func _transfer(idx: int, to: int) -> void:
 	app.transfer_settlement(idx, to, func():
 		if visible:
 			refresh_after_edit())
-
-
-## The "Not built" block, now at the foot of the Economy tab because what it
-## lists is economic: the Power breakdown's non-military axes, tax and trade
-## income, craft share. (Its old second paragraph, on relations, moved to the
-## Relations placeholder, where it belongs.)
-##
-## Corrected 2026-09-24 (audit B18): it listed food, exports/imports and
-## strategic resources as unbuilt, but `civilization_workspace.gd::
-## _fill_faction_economy` draws them (Economy ▸ By faction, off
-## `civ_faction_economy`). Still undrawn anywhere: `FactionPower`'s four
-## non-military axes, `tax_income`, trade income, `craft_share` -- all from
-## `_civFactionAggregates`.
-func _build_gaps(parent: Control) -> void:
-	var sec := DccWidgets.section(parent, "Not built")
-	DccWidgets.note(sec,
-		"Not shown in this window: the Power breakdown's four remaining axes (economic, "
-		+ "political, cultural, religious), tax income, trade income and craft share. The "
-		+ "military axis and the manpower model are live, on the Military tab; a faction's food, "
-		+ "surplus, exports, imports and strategic resources are on the Economy tab; its "
-		+ "standing with each other faction is on the Relations tab.")
 
 
 # -- Roster mutation --------------------------------------------------------
