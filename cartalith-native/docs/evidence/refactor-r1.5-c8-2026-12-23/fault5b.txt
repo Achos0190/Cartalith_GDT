@@ -1,0 +1,162 @@
+C8 == bench 800 km, today's order: lifting the beds: 277 land heights move (median 1.886 m, max 65.9 m; 21 by over 10 m, 1 by over 50 m), river cells that differ 14, volcano rows that differ 0
+C8    after S19c karst: 215 cells differ, at most 8.8 m
+C8    after rock_glacial: 215 cells differ, at most 8.8 m
+C8    after coastal: 215 cells differ, at most 8.8 m
+C8    after river_carve: 239 cells differ, at most 65.9 m
+C8    after velocity_pass: 239 cells differ, at most 65.9 m
+C8    after glacial_pass: 275 cells differ, at most 65.9 m
+C8    after coastal_pass: 275 cells differ, at most 65.9 m
+C8    after hillslope_pass: 275 cells differ, at most 65.9 m
+C8    after evolve_cycles: 275 cells differ, at most 65.9 m
+C8    after sediment_fill: 275 cells differ, at most 65.9 m
+C8    after tidal_flats: 275 cells differ, at most 65.9 m
+C8    after erode_finish_clamp: 275 cells differ, at most 65.9 m
+C8    after edifice_pit_fill: 275 cells differ, at most 65.9 m
+C8    after late_belt_breach: 277 cells differ, at most 65.9 m
+C8    after late_kinds: 277 cells differ, at most 65.9 m
+C8    after dry_active_craters: 277 cells differ, at most 65.9 m
+C8    after lava_benches: 277 cells differ, at most 65.9 m
+C8    after coast_hold: 277 cells differ, at most 65.9 m
+C8    cell 1955,826: height over the sea, m, today/lifted: S19a light erosion 872.7/872.7 river_carve 872.7/806.8 | river cells within 3: both 2, today only 7, lifted only 5
+C8    cell 1993,882: height over the sea, m, today/lifted: S19a light erosion 912.9/912.9 S19c karst 899.0/899.0 river_carve 862.1/899.0 | river cells within 3: both 6, today only 1, lifted only 1
+C8    cell 1910,889: height over the sea, m, today/lifted: S19a light erosion 1448.0/1448.0 S19c karst 1435.5/1442.4 river_carve 1375.5/1412.1 | river cells within 3: both 6, today only 0, lifted only 0
+C8    cell 1872,856: height over the sea, m, today/lifted: S19a light erosion 1708.0/1708.0 S19c karst 1698.9/1707.7 | river cells within 3: both 7, today only 0, lifted only 0
+C8    cell 1844,859: height over the sea, m, today/lifted: S19a light erosion 2085.8/2085.8 S19c karst 2074.5/2083.3 | river cells within 3: both 6, today only 0, lifted only 0
+C8    control: cell 554,106 raised by 0.82 mm: 81 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 719,303 raised by 1.03 mm: 80 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 940,501 raised by 0.82 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 491,662 raised by 0.82 mm: 67 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 650,791 raised by 0.82 mm: 86 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 960,932 raised by 1.03 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: 1304 cells raised by 1 mm: 1331 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8 == belts 3200 km, today's order: lifting the beds: 7605 land heights move (median 0.001 m, max 673.5 m; 380 by over 10 m, 22 by over 50 m), river cells that differ 33, volcano rows that differ 0
+C8    after S19c karst: 1256 cells differ, at most 15.0 m
+C8    after rock_glacial: 1256 cells differ, at most 15.0 m
+C8    after coastal: 1256 cells differ, at most 15.0 m
+C8    after river_carve: 1336 cells differ, at most 723.5 m
+C8    after velocity_pass: 1336 cells differ, at most 723.5 m
+C8    after glacial_pass: 7773 cells differ, at most 723.5 m
+C8    after coastal_pass: 7773 cells differ, at most 723.5 m
+C8    after hillslope_pass: 7773 cells differ, at most 723.5 m
+C8    after evolve_cycles: 7773 cells differ, at most 723.5 m
+C8    after sediment_fill: 7773 cells differ, at most 723.5 m
+C8    after tidal_flats: 7773 cells differ, at most 723.5 m
+C8    after erode_finish_clamp: 7773 cells differ, at most 723.5 m
+C8    after edifice_pit_fill: 7773 cells differ, at most 723.5 m
+C8    after late_belt_breach: 7605 cells differ, at most 673.5 m
+C8    after late_kinds: 7605 cells differ, at most 673.5 m
+C8    after dry_active_craters: 7605 cells differ, at most 673.5 m
+C8    after lava_benches: 7605 cells differ, at most 673.5 m
+C8    after coast_hold: 7605 cells differ, at most 673.5 m
+C8    cell 994,858: height over the sea, m, today/lifted: S19a light erosion 1669.8/1669.8 river_carve 1669.8/946.3 glacial_pass 1669.8/946.3 late_belt_breach 1619.8/946.3 | river cells within 3: both 3, today only 0, lifted only 1
+C8    cell 993,848: height over the sea, m, today/lifted: S19a light erosion 1358.7/1358.7 river_carve 1358.7/912.4 glacial_pass 1358.7/912.5 late_belt_breach 1308.7/912.5 | river cells within 3: both 6, today only 0, lifted only 1
+C8    cell 1040,775: height over the sea, m, today/lifted: S19a light erosion 1486.0/1486.0 river_carve 1486.0/1304.9 glacial_pass 1486.0/1304.9 late_belt_breach 1436.0/1304.9 | river cells within 3: both 5, today only 0, lifted only 1
+C8    cell 1277,830: height over the sea, m, today/lifted: S19a light erosion 623.8/623.8 S19c karst 616.2/616.2 river_carve 616.2/489.5 | river cells within 3: both 3, today only 4, lifted only 4
+C8    cell 1127,948: height over the sea, m, today/lifted: S19a light erosion 205.3/205.3 S19c karst 195.5/195.5 river_carve 134.4/195.5 | river cells within 3: both 3, today only 3, lifted only 2
+C8    control: cell 783,582 raised by 1.31 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 642,710 raised by 1.31 mm: 5323 land heights move (median 0.001 m, max 7.9 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 855,794 raised by 1.31 mm: 0 land heights move (median 0.000 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 738,875 raised by 1.31 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 769,963 raised by 1.31 mm: 6539 land heights move (median 0.001 m, max 7.9 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 826,1096 raised by 1.31 mm: 6596 land heights move (median 0.001 m, max 10.7 m; 1 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: 762 cells raised by 1 mm: 4883 land heights move (median 0.001 m, max 1.4 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8 == ice 800 km, today's order: lifting the beds: 164485 land heights move (median 0.001 m, max 43.2 m; 5 by over 10 m, 0 by over 50 m), river cells that differ 2, volcano rows that differ 0
+C8    after river_carve: 35 cells differ, at most 43.2 m
+C8    after velocity_pass: 35 cells differ, at most 43.2 m
+C8    after glacial_pass: 164698 cells differ, at most 43.2 m
+C8    after coastal_pass: 164698 cells differ, at most 43.2 m
+C8    after hillslope_pass: 164698 cells differ, at most 43.2 m
+C8    after evolve_cycles: 164698 cells differ, at most 43.2 m
+C8    after sediment_fill: 164698 cells differ, at most 43.2 m
+C8    after tidal_flats: 164698 cells differ, at most 43.2 m
+C8    after erode_finish_clamp: 164698 cells differ, at most 43.2 m
+C8    after edifice_pit_fill: 164698 cells differ, at most 43.2 m
+C8    after late_belt_breach: 165877 cells differ, at most 43.2 m
+C8    after late_kinds: 165877 cells differ, at most 43.2 m
+C8    after dry_active_craters: 165877 cells differ, at most 43.2 m
+C8    after lava_benches: 165877 cells differ, at most 43.2 m
+C8    after coast_hold: 164485 cells differ, at most 43.2 m
+C8    cell 314,289: height over the sea, m, today/lifted: S19a light erosion -20.2/-20.2 river_carve -142.4/-185.5 glacial_pass -142.3/-185.5 | river cells within 3: both 3, today only 0, lifted only 0
+C8    cell 299,290: height over the sea, m, today/lifted: S19a light erosion 52.3/52.3 river_carve 52.3/31.6 glacial_pass 52.2/31.5 | river cells within 3: both 8, today only 0, lifted only 0
+C8    cell 173,405: height over the sea, m, today/lifted: S19a light erosion 9.1/9.1 glacial_pass 9.1/9.1 late_belt_breach 9.1/0.3 | river cells within 3: both 5, today only 0, lifted only 0
+C8    cell 272,253: height over the sea, m, today/lifted: S19a light erosion 65.8/65.8 river_carve 55.0/46.4 glacial_pass 54.9/46.2 | river cells within 3: both 8, today only 0, lifted only 1
+C8    cell 1948,814: height over the sea, m, today/lifted: S19a light erosion 7.0/7.0 glacial_pass -1.0/6.5 | river cells within 3: both 3, today only 0, lifted only 0
+C8    control: cell 366,164 raised by 1.34 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1762,575 raised by 1.34 mm: 16684 land heights move (median 0.001 m, max 5.1 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1715,712 raised by 1.34 mm: 21155 land heights move (median 0.001 m, max 6.5 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1098,836 raised by 1.34 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1541,984 raised by 1.34 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1615,1146 raised by 1.34 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: 715 cells raised by 1 mm: 113250 land heights move (median 0.001 m, max 6.6 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8 == bench 800 km, causal order: lifting the beds: 3431 land heights move (median 0.000 m, max 65.9 m; 9 by over 10 m, 1 by over 50 m), river cells that differ 12, volcano rows that differ 0
+C8    after S19c karst: 215 cells differ, at most 8.8 m
+C8    after velocity_pass: 215 cells differ, at most 8.8 m
+C8    after glacial_pass: 282 cells differ, at most 8.8 m
+C8    after coastal: 282 cells differ, at most 8.8 m
+C8    after hillslope_pass: 282 cells differ, at most 8.8 m
+C8    after evolve_cycles: 282 cells differ, at most 8.8 m
+C8    after sediment_fill: 282 cells differ, at most 8.8 m
+C8    after tidal_flats: 282 cells differ, at most 8.8 m
+C8    after erode_finish_clamp: 282 cells differ, at most 8.8 m
+C8    after edifice_pit_fill: 282 cells differ, at most 8.8 m
+C8    after late_belt_breach: 283 cells differ, at most 44.3 m
+C8    after late_kinds: 283 cells differ, at most 44.3 m
+C8    after dry_active_craters: 283 cells differ, at most 44.3 m
+C8    after lava_benches: 283 cells differ, at most 44.3 m
+C8    after coast_hold: 283 cells differ, at most 44.3 m
+C8    after river_carve: 3431 cells differ, at most 65.9 m
+C8    cell 1955,826: height over the sea, m, today/lifted: S19a light erosion 872.7/872.7 river_carve 872.7/806.8 | river cells within 3: both 2, today only 7, lifted only 5
+C8    cell 1910,889: height over the sea, m, today/lifted: S19a light erosion 1448.0/1448.0 S19c karst 1435.5/1442.4 late_belt_breach 1398.2/1442.4 river_carve 1395.6/1420.9 | river cells within 3: both 6, today only 0, lifted only 0
+C8    cell 1872,856: height over the sea, m, today/lifted: S19a light erosion 1708.0/1708.0 S19c karst 1698.9/1707.7 | river cells within 3: both 8, today only 0, lifted only 0
+C8    cell 1844,859: height over the sea, m, today/lifted: S19a light erosion 2085.8/2085.8 S19c karst 2074.5/2083.3 | river cells within 3: both 6, today only 0, lifted only 0
+C8    cell 1887,851: height over the sea, m, today/lifted: S19a light erosion 1594.4/1594.4 S19c karst 1584.6/1592.4 | river cells within 3: both 3, today only 0, lifted only 0
+C8    control: cell 945,105 raised by 0.82 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 76,303 raised by 0.82 mm: 92 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 504,501 raised by 0.82 mm: 28 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 2037,661 raised by 0.82 mm: 81 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 304,791 raised by 0.82 mm: 120 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 848,932 raised by 0.82 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: 1305 cells raised by 1 mm: 1368 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8 == belts 3200 km, causal order: lifting the beds: 11694 land heights move (median 0.003 m, max 499.3 m; 477 by over 10 m, 8 by over 50 m), river cells that differ 31, volcano rows that differ 0
+C8    after S19c karst: 1256 cells differ, at most 15.0 m
+C8    after velocity_pass: 1256 cells differ, at most 15.0 m
+C8    after glacial_pass: 7303 cells differ, at most 15.0 m
+C8    after coastal: 7303 cells differ, at most 15.0 m
+C8    after hillslope_pass: 7303 cells differ, at most 15.0 m
+C8    after evolve_cycles: 7303 cells differ, at most 15.0 m
+C8    after sediment_fill: 7303 cells differ, at most 15.0 m
+C8    after tidal_flats: 7303 cells differ, at most 15.0 m
+C8    after erode_finish_clamp: 7303 cells differ, at most 15.0 m
+C8    after edifice_pit_fill: 7303 cells differ, at most 15.0 m
+C8    after late_belt_breach: 7516 cells differ, at most 342.7 m
+C8    after late_kinds: 7516 cells differ, at most 342.7 m
+C8    after dry_active_craters: 7516 cells differ, at most 342.7 m
+C8    after lava_benches: 7516 cells differ, at most 342.7 m
+C8    after coast_hold: 7516 cells differ, at most 342.7 m
+C8    after river_carve: 11694 cells differ, at most 499.3 m
+C8    cell 969,834: height over the sea, m, today/lifted: S19a light erosion 3446.3/3446.3 glacial_pass 3446.8/3446.9 river_carve 3446.8/2947.6 | river cells within 3: both 6, today only 0, lifted only 1
+C8    cell 875,934: height over the sea, m, today/lifted: S19a light erosion 782.3/782.3 S19c karst 780.3/782.3 late_belt_breach 439.6/782.3 | river cells within 3: both 2, today only 0, lifted only 0
+C8    cell 1047,772: height over the sea, m, today/lifted: S19a light erosion 1854.9/1854.9 S19c karst 1844.3/1854.9 glacial_pass 1844.3/1854.9 late_belt_breach 1556.4/1854.9 | river cells within 3: both 5, today only 0, lifted only 0
+C8    cell 1040,697: height over the sea, m, today/lifted: S19a light erosion 2330.2/2330.2 S19c karst 2324.1/2324.1 glacial_pass 2324.2/2324.2 late_belt_breach 2324.2/2119.4 | river cells within 3: both 6, today only 0, lifted only 0
+C8    cell 1001,813: height over the sea, m, today/lifted: S19a light erosion 3316.6/3316.6 S19c karst 3303.1/3316.6 glacial_pass 3303.1/3316.6 late_belt_breach 3269.8/3316.6 | river cells within 3: both 1, today only 0, lifted only 0
+C8    control: cell 563,582 raised by 1.31 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1542,709 raised by 1.31 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 216,794 raised by 1.31 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 797,875 raised by 1.31 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 658,963 raised by 1.31 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 921,1095 raised by 1.31 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: 767 cells raised by 1 mm: 4007 land heights move (median 0.003 m, max 10.7 m; 1 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8 == ice 800 km, causal order: lifting the beds: 2781 land heights move (median 0.001 m, max 19.5 m; 7 by over 10 m, 0 by over 50 m), river cells that differ 5, volcano rows that differ 0
+C8    after river_carve: 2781 cells differ, at most 19.5 m
+C8    cell 272,107: height over the sea, m, today/lifted: S19a light erosion 358.1/358.1 glacial_pass 357.7/357.7 river_carve 357.4/337.8 | river cells within 3: both 13, today only 0, lifted only 0
+C8    cell 268,119: height over the sea, m, today/lifted: S19a light erosion 194.1/194.1 glacial_pass 193.9/193.9 river_carve 193.9/185.6 | river cells within 3: both 9, today only 0, lifted only 0
+C8    cell 274,98: height over the sea, m, today/lifted: S19a light erosion 672.5/672.5 glacial_pass 672.2/672.2 river_carve 672.2/666.7 | river cells within 3: both 5, today only 0, lifted only 0
+C8    cell 259,116: height over the sea, m, today/lifted: S19a light erosion 123.3/123.3 glacial_pass 123.4/123.4 river_carve 121.5/118.8 | river cells within 3: both 7, today only 0, lifted only 0
+C8    cell 244,119: height over the sea, m, today/lifted: S19a light erosion 93.8/93.8 glacial_pass 93.9/93.9 river_carve 92.5/90.9 | river cells within 3: both 7, today only 0, lifted only 0
+C8    control: cell 190,162 raised by 1.34 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1311,574 raised by 1.34 mm: 29234 land heights move (median 0.001 m, max 59.8 m; 9 by over 10 m, 1 by over 50 m), river cells that differ 15, volcano rows that differ 0
+C8    control: cell 2002,711 raised by 1.34 mm: 22358 land heights move (median 0.001 m, max 59.8 m; 8 by over 10 m, 1 by over 50 m), river cells that differ 7, volcano rows that differ 0
+C8    control: cell 1004,836 raised by 1.34 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1226,984 raised by 1.34 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: cell 1957,1145 raised by 1.34 mm: 1 land heights move (median 0.001 m, max 0.0 m; 0 by over 10 m, 0 by over 50 m), river cells that differ 0, volcano rows that differ 0
+C8    control: 729 cells raised by 1 mm: 60075 land heights move (median 0.001 m, max 59.8 m; 28 by over 10 m, 1 by over 50 m), river cells that differ 42, volcano rows that differ 0

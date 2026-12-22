@@ -1294,6 +1294,11 @@ fix (fixes are default behaviour, Ruling LA (ar)). Every other switch keeps the 
   diagonal step to the sea is open. The belt breach there opens valleys that step over a corner instead of reading them as hollows and
   filling them. No switch of its own; today's order and the goldens do not move. Evidence:
   `cartalith-native/docs/evidence/refactor-r1.5-lc31-2026-12-22/README.md`.
+- 2026-12-23 - **built, OFF at both boundaries: a rebound lifts the beds with the land** (C-8, first half; FR-1's fault 5b). Isostatic rebound
+  raised the land and left the boundary between two beds where it was, unless the rock processes were on (they are off in the app), so karst, the
+  runoff and every reader of the open rock saw the cap where the bed under it lies open: 0.03 to 0.16 % of the land. On, the boundary rises
+  with the land. No world without a rock column changes, so no golden can. Keys named: `WorldParams::rebound_lifts_beds` (no `PARAMS` row
+  yet). Evidence: `cartalith-native/docs/evidence/refactor-r1.5-c8-2026-12-23/README.md`.
 
   `volc.age_weathering` (C-5) and `crater.own_age` (C-6b) are built and off in the same way; their entries come with SW-1.
 

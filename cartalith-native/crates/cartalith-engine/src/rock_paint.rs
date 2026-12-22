@@ -484,6 +484,7 @@ pub fn reerode(
     };
     let rock = RockContext {
         on: true,
+        lift_beds: true,
         contrast: p.tect.resist,
         r_expose: m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea, p.peak_m) as f32,
         clock: geo_clock::GeoClock::new(true, p.geo_age),

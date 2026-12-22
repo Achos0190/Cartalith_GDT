@@ -2161,6 +2161,15 @@ pub struct WorldParams {
     /// their driver (`stages::Causal`): in this one a river falls by its discharge and the distance, and the breach opens valleys
     /// that step over a corner (Ruling LC items 31 and 38).
     pub causal_tail: bool,
+    /// **A rebound lifts the beds with the land** (`REFACTOR_PLAN.md` C-8, FR-1's fault 5b). On, every isostatic rebound of a
+    /// world with a rock column raises the bed boundary (`GeologyColumn::contact`) by what it raised the land
+    /// (`cartalith_erosion::lift_column`), whether or not [`Self::geology_processes`] is on. Off, only with the processes on:
+    /// the boundary then stands too low by the whole rebound (a median of 1.3 to 2.4 m, at most 102 m), so karst, the runoff,
+    /// the carve widths and every later reader of the exposed rock see the cap where the bed under it lies open.
+    ///
+    /// **Off here and in the app until its switch-on** (policy D-2: it moves worlds). No `PARAMS` row until then, for the reason
+    /// [`Self::causal_tail`] gives. Nothing to lift without a column, so the parity path is the same either way.
+    pub rebound_lifts_beds: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
     pub crater: CraterParams,
@@ -2351,6 +2360,8 @@ impl WorldParams {
             geology_carve: false,
             // The reference's order, which the goldens stand on; see the field's doc comment.
             causal_tail: false,
+            // Off until C-8's switch-on; see the field's doc comment.
+            rebound_lifts_beds: false,
             tect: TectonicParams {
                 seed,
                 plates: 14,
@@ -3152,6 +3163,9 @@ pub(crate) fn flexure_gpu(
 /// ([`RockContext::coastal`], [`RockContext::glacial`]; Ruling CH).
 struct RockContext {
     on: bool,
+    /// Whether a rebound lifts the bed boundary with the land: always with `on`, else by
+    /// [`WorldParams::rebound_lifts_beds`].
+    lift_beds: bool,
     /// §4.1's rock contrast `c`: `tect.resist`, repurposed (§9 Q5's default).
     contrast: f64,
     /// §2.5's `R_EXPOSE` (5 m) in normalised units for this world.
@@ -3202,16 +3216,13 @@ impl RockContext {
         }
     }
 
-    /// Isostatic rebound; when on, the contact rises by the same increment
-    /// (§4.2, `cartalith_erosion::lift_column`). Off, a column that exists is
+    /// Isostatic rebound; with `lift_beds` the contact rises by the same increment
+    /// (§4.2, `cartalith_erosion::lift_column`). Without it a column that exists is
     /// not lifted, so its bed boundary then stands too low by the rebound
-    /// (FR-1's fault 5b). Measured 2026-12-22 on three 2 048-cell worlds: a
-    /// median of 1.3 to 2.4 m, at most 102 m, which shows another rock on
-    /// 0.03 to 0.16 % of the land (`refactor-r1.5-c2-prep-2026-12-22/contact.txt`).
-    /// What to do about it is R1.5's C-8.
+    /// (FR-1's fault 5b, [`WorldParams::rebound_lifts_beds`]).
     #[allow(clippy::too_many_arguments)]
     fn rebound(&self, geology: &mut Geology, field: &mut [f32], pre: &[f32], gw: usize, gh: usize, blur_r: f64, world: bool) {
-        match geology.column_mut().filter(|_| self.on) {
+        match geology.column_mut().filter(|_| self.lift_beds) {
             Some(column) => {
                 let before = field.to_vec();
                 isostatic_rebound(field, pre, gw, gh, blur_r, world);
@@ -6344,7 +6355,7 @@ mod tests {
         let (w, h) = (10usize, 6usize);
         let cp = CoastalParams { wave_str: 10.0, estuary_depth: 0.08, marsh_band: 0.0, passes: 1 };
         let flow = vec![0.0f32; w * h];
-        let ctx = |on: bool| RockContext { on, contrast: 0.5, r_expose: 0.001, clock: geo_clock::GeoClock::new(on, 1.0), top: 1.0 };
+        let ctx = |on: bool| RockContext { on, lift_beds: on, contrast: 0.5, r_expose: 0.001, clock: geo_clock::GeoClock::new(on, 1.0), top: 1.0 };
         let (mut geo, mut f) = gf4_coast(Rock::Tuff);
         let before = f.clone();
         ctx(true).coastal(&mut geo, &mut f, &flow, w, h, 0.1, false, 1.0, &cp);
@@ -6411,7 +6422,7 @@ mod tests {
             construction: cartalith_terrain::geology::Construction::Off,
             painted: None,
         };
-        let ctx = |on: bool| RockContext { on, contrast: 0.5, r_expose: 0.001, clock: geo_clock::GeoClock::new(on, 1.0), top: 1.0 };
+        let ctx = |on: bool| RockContext { on, lift_beds: on, contrast: 0.5, r_expose: 0.001, clock: geo_clock::GeoClock::new(on, 1.0), top: 1.0 };
         let gp = GlacialParams { kg: 5.0, mg: p.passes.glacial_mg, snowline: 0.0, u_factor: p.passes.glacial_u_factor, passes: 1, g: p.planet.g, sea: 0.1, world: false };
 
         let mut geo = Geology::Column(Box::new(col0.clone()));
@@ -6442,6 +6453,61 @@ mod tests {
         assert!(geo_off.column().unwrap().regolith.iter().all(|&r| r == 0.0005), "off: the column must not move");
     }
 
+    /// Protects: C-8's first half (FR-1's fault 5b). With `lift_beds` and the rock processes off, a rebound raises the bed
+    /// boundary by exactly what it raised the land, moves the land as before, and leaves a cell with one bed at NaN; without
+    /// it the boundary stays. MUTATION: `filter(|_| self.on)` in `RockContext::rebound`.
+    #[test]
+    fn a_rebound_lifts_the_beds_with_the_land_when_asked() {
+        use cartalith_terrain::geology::{GeologyColumn, Rock, NO_LAYER};
+        let (w, h) = (24usize, 16usize);
+        let n = w * h;
+        // A valley cut into a level land: the cut returns as a broad uplift, all around it too.
+        let pre = vec![0.5f32; n];
+        let cut: Vec<f32> = (0..n).map(|i| if i % w == 12 { 0.4 } else { 0.5 }).collect();
+        let one_bed = 5;
+        let col = GeologyColumn {
+            rock_top: vec![Rock::Limestone as u8; n],
+            rock_sub: (0..n).map(|i| if i == one_bed { NO_LAYER } else { Rock::Shale as u8 }).collect(),
+            contact: (0..n).map(|i| if i == one_bed { f32::NAN } else { 0.45 }).collect(),
+            regolith: vec![0.0; n],
+            volcanic_setting: vec![0; n],
+            construction: cartalith_terrain::geology::Construction::Off,
+            painted: None,
+        };
+        let run = |lift_beds: bool| {
+            let rock = RockContext { on: false, lift_beds, contrast: 0.5, r_expose: 0.001, clock: geo_clock::GeoClock::new(false, 1.0), top: 1.0 };
+            let (mut geo, mut f) = (Geology::Column(Box::new(col.clone())), cut.clone());
+            rock.rebound(&mut geo, &mut f, &pre, w, h, 8.0, false);
+            (f, geo.column().unwrap().contact.clone())
+        };
+        let ((land, stays), (same, lifted)) = (run(false), run(true));
+        assert_eq!(land, same, "lifting the beds moved the land");
+        assert!(land.iter().zip(&cut).all(|(a, b)| a > b), "premise: the rebound reaches every cell of this small land");
+        for i in (0..n).filter(|&i| i != one_bed) {
+            assert_eq!(stays[i], 0.45, "cell {i}: the boundary moved without the switch");
+            assert_eq!(lifted[i], (0.45f32 as f64 + (land[i] as f64 - cut[i] as f64)) as f32, "cell {i}");
+        }
+        assert!(stays[one_bed].is_nan() && lifted[one_bed].is_nan(), "a cell with one bed has no boundary to lift");
+    }
+
+    /// Protects: that `rebound_lifts_beds` reaches a generated world, the app's way (processes off). Karst and the rock's carve
+    /// widths off, so nothing reads the beds: the land is the same to the bit, and the boundary stands higher under the land the
+    /// erosion lifted. MUTATION: `lift_beds: rock_on` in `stages::surface::rock_context`.
+    #[test]
+    fn rebound_lifts_beds_reaches_the_generated_column() {
+        let mut p = WorldParams::defaults(96, 64, 12345);
+        p.geology_model = true;
+        let off = generate_terrain(&p);
+        p.rebound_lifts_beds = true;
+        let on = generate_terrain(&p);
+        assert_eq!(off.field, on.field, "the switch moved the land with nothing reading the beds");
+        let (a, b) = (&off.geology.column().unwrap().contact, &on.geology.column().unwrap().contact);
+        let two: Vec<usize> = (0..a.len()).filter(|&i| !a[i].is_nan()).collect();
+        assert!(two.len() > 100, "premise: {} cells with two beds", two.len());
+        assert!(two.iter().all(|&i| b[i] >= a[i]), "a rebound never lowers a bed");
+        assert!(two.iter().filter(|&&i| b[i] > a[i]).count() > two.len() / 2, "the boundary did not rise");
+    }
+
     /// A two-cell shale row with a 0.1 step at 800 km over 2048 cells (sea
     /// 0.42, peak 4000 m): steeper than shale's θc of 30°, so GF-3's stage
     /// sheds it.
@@ -6468,7 +6534,7 @@ mod tests {
         // Protects: with geology_processes off, RockContext::threshold_hillslope
         // must be a true no-op -- field and regolith untouched bit for bit.
         let (mut geo, mut f) = gf3_row();
-        let rock = RockContext { on: false, contrast: 0.5, r_expose: 0.001, clock: geo_clock::GeoClock::new(false, 1.0), top: 1.0 };
+        let rock = RockContext { on: false, lift_beds: false, contrast: 0.5, r_expose: 0.001, clock: geo_clock::GeoClock::new(false, 1.0), top: 1.0 };
         // 390.625 m cells: with the stage on, this step would shed (the next
         // test), so "untouched" here is the gate's doing, not the geometry's.
         rock.threshold_hillslope(&mut geo, &mut f, 2, 1, false, 800.0 * 2.0 / 2048.0, 0.42, 4000.0);
@@ -6487,7 +6553,7 @@ mod tests {
         // Protects: the GF-3 hillslope stage's per-pass relaxation fraction
         // and its "moved mass becomes regolith where it lands" bookkeeping.
         let (mut geo, mut f) = gf3_row();
-        let rock = RockContext { on: true, contrast: 0.5, r_expose: 1.0, clock: geo_clock::GeoClock::new(true, 1.0), top: 1.0 };
+        let rock = RockContext { on: true, lift_beds: true, contrast: 0.5, r_expose: 1.0, clock: geo_clock::GeoClock::new(true, 1.0), top: 1.0 };
         rock.threshold_hillslope(&mut geo, &mut f, 2, 1, false, 800.0, 0.42, 4000.0);
         let t = cartalith_erosion::critical_talus(30.0, 800_000.0 / 2.0, 0.42, 4000.0);
         // Two cells over 800 km: 400 km cells, so t is huge and nothing sheds.
@@ -6528,7 +6594,7 @@ mod tests {
             };
             let mut geo = Geology::Column(Box::new(col));
             let mut f = vec![0.5f32, 0.5, 0.6];
-            let rock = RockContext { on: true, contrast: 0.5, r_expose: 1.0, clock: geo_clock::GeoClock::new(true, 1.0), top: 1.0 };
+            let rock = RockContext { on: true, lift_beds: true, contrast: 0.5, r_expose: 1.0, clock: geo_clock::GeoClock::new(true, 1.0), top: 1.0 };
             rock.threshold_hillslope(&mut geo, &mut f, 3, 1, world, 3.0 * 390.625 / 1000.0, 0.42, 4000.0);
             f
         };
@@ -6548,7 +6614,7 @@ mod tests {
         // still fully disables the stage regardless of tau.
         let ratio_at = |on: bool, tau: f64| {
             let (mut geo, mut f) = gf3_row();
-            let rock = RockContext { on, contrast: 0.5, r_expose: 1.0, clock: geo_clock::GeoClock::new(on, tau), top: 1.0 };
+            let rock = RockContext { on, lift_beds: on, contrast: 0.5, r_expose: 1.0, clock: geo_clock::GeoClock::new(on, tau), top: 1.0 };
             rock.threshold_hillslope(&mut geo, &mut f, 2, 1, false, 800.0 * 2.0 / 2048.0, 0.42, 4000.0);
             let t = cartalith_erosion::critical_talus(30.0, 390.625, 0.42, 4000.0);
             ((f[0] - f[1]) as f64 - t) / (0.1 - t)
@@ -6560,7 +6626,7 @@ mod tests {
         // Gate off: the stage does not run at any tau, so the row is untouched
         // bit for bit (a ratio would read f32 rounding of 0.6 - 0.5).
         let (mut geo, mut f) = gf3_row();
-        let rock = RockContext { on: false, contrast: 0.5, r_expose: 1.0, clock: geo_clock::GeoClock::new(false, 4.0), top: 1.0 };
+        let rock = RockContext { on: false, lift_beds: false, contrast: 0.5, r_expose: 1.0, clock: geo_clock::GeoClock::new(false, 4.0), top: 1.0 };
         rock.threshold_hillslope(&mut geo, &mut f, 2, 1, false, 800.0 * 2.0 / 2048.0, 0.42, 4000.0);
         assert_eq!(f, vec![0.6f32, 0.5]);
     }

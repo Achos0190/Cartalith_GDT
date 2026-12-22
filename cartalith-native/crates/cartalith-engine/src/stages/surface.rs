@@ -90,6 +90,7 @@ pub(crate) fn rock_context(p: &WorldParams, sea_level: f64, world_top: f32, geol
     let rock_on = p.geology_processes && geology.column().is_some();
     RockContext {
         on: rock_on,
+        lift_beds: rock_on || p.rebound_lifts_beds,
         contrast: p.tect.resist,
         r_expose: cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea_level, p.peak_m) as f32,
         // GF-7 (§4.12): the clock shares the rock gate, so with the processes
