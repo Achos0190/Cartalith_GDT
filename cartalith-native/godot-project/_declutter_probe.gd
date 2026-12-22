@@ -54,6 +54,11 @@ var _out := ""
 var _tag := "real"
 var _form := "desktop"
 var _before := false
+## `settle`: wait until the busy overlay, the map tiles and any toast are done, so a frame does not depend on when it was taken.
+const Kit := preload("res://_probe_kit.gd")
+## The longest `_shot` waits for that, in ms, before it prints a FAIL. The slowest seen was 281 frames for the tiles at 4x and about
+## 11 s for the phone's three first-run tips; one minute is a labelled judgement above both.
+const SETTLE_MS := 60000
 
 
 func _p(s: String) -> void:
@@ -76,7 +81,11 @@ func _frames(n: int) -> void:
 func _shot(name: String) -> void:
 	if _out == "":
 		return
-	await _frames(4)
+	## The map's tiles are still arriving after a zoom, and a phone's coach tips fade in and out over it: a frame taken before both
+	## are done differs from run to run.
+	var why: String = await Kit.settle(app, SETTLE_MS)
+	if why != "":
+		_ok("the shell settled before %s" % name, false, "%s after %d ms" % [why, SETTLE_MS])
 	await RenderingServer.frame_post_draw
 	_vp.get_texture().get_image().save_png(_out.path_join("%s_%s_%s" % [_tag, _form, name]))
 	_p("shot %s_%s_%s" % [_tag, _form, name])

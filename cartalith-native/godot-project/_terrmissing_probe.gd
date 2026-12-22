@@ -24,6 +24,8 @@ extends SceneTree
 
 const FIXTURE := "res://../crates/cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip"
 const ENTRY := "rasters/territory.shuffled.i32"
+## The shared raw-copy archive stripper: `ZIPReader` cannot decode a Zstandard entry, so a read-and-repack empties one.
+const Kit := preload("res://_probe_kit.gd")
 
 var _checks := 0
 var _fails := 0
@@ -40,25 +42,6 @@ func _territory_warnings(r: Dictionary) -> Array:
 		if String(w).contains("territory.i32"):
 			out.append(String(w))
 	return out
-
-func _strip(src: String, dst: String) -> int:
-	var reader := ZIPReader.new()
-	if reader.open(src) != OK:
-		return -1
-	var packer := ZIPPacker.new()
-	if packer.open(dst) != OK:
-		return -1
-	var dropped := 0
-	for name in reader.get_files():
-		if name == ENTRY:
-			dropped += 1
-			continue
-		packer.start_file(name)
-		packer.write_file(reader.read_file(name))
-		packer.close_file()
-	packer.close()
-	reader.close()
-	return dropped
 
 func _initialize() -> void:
 	var src := ProjectSettings.globalize_path(FIXTURE)
@@ -77,7 +60,7 @@ func _initialize() -> void:
 	_check("control: no territory warning", _territory_warnings(r0).is_empty(), str(r0.get("warnings", [])))
 
 	## 2. The same archive without its claim grid.
-	_check("premise: exactly the one entry was taken out", _strip(src, stripped) == 1)
+	_check("premise: exactly the one entry was taken out", Kit.strip_zip_entries(src, stripped, ENTRY) == 1)
 	var wg := WorldGen.new()
 	var r: Dictionary = wg.project_open(stripped)
 	_check("stripped: it opens", bool(r.get("ok", false)), str(r.get("error", "")))

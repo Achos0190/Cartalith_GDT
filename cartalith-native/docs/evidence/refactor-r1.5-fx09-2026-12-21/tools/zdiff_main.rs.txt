@@ -1,0 +1,41 @@
+//! Differential reader and writer check for FX-09a: opens each archive given (one path per stdin line) with zip 8.6.0,
+//! the candidate version and prints every archive on which it answers differently from 8.6.0.
+use std::io::{Cursor, Read, Write};
+fn fnv(b:&[u8])->u64{b.iter().fold(0xcbf29ce484222325,|h,&x|(h^x as u64).wrapping_mul(0x100000001b3))}
+macro_rules! rd{($f:ident,$z:ident,$e:ident=>$n:expr)=>{
+ fn $f(b:&[u8])->Vec<String>{
+  let mut a=match $z::ZipArchive::new(Cursor::new(b)){Ok(a)=>a,Err(_)=>return vec!["OPEN-ERR".into()]};
+  let mut out=vec![];
+  for i in 0..a.len(){
+   let (name,m,cs)= match a.by_index_raw(i){Ok($e)=>($n,format!("{:?}",$e.compression()),$e.compressed_size()),Err(_)=>{out.push(format!("{i} RAW-ERR"));continue}};
+   let r=match a.by_index(i){Ok(mut e)=>{let mut v=vec![];let sz=e.size();match e.read_to_end(&mut v){Ok(_)=>format!("size {sz} len {} {:016x}",v.len(),fnv(&v)),Err(_)=>"ERR".into()}},Err(_)=>"ERR".into()};
+   let byname=match a.by_name(&name){Ok(mut e)=>{let mut v=vec![];match e.read_to_end(&mut v){Ok(_)=>format!("{:016x}",fnv(&v)),Err(_)=>"ERR".into()}},Err($z::result::ZipError::FileNotFound)=>"NOTFOUND".into(),Err(_)=>"ERR".into()};
+   out.push(format!("{i} {name:?} {m} c{cs} {r} byname {byname}"));
+  } out } } }
+rd!(r_old,old,e=>e.name().to_string());
+rd!(r_new,new,e=>e.name().map(|c|c.into_owned()).unwrap_or("NAME-ERR".into()));
+macro_rules! wr{($f:ident,$z:ident)=>{
+ fn $f(items:&[(String,Vec<u8>)],lvl:i64)->Vec<u8>{
+  let mut w=$z::ZipWriter::new(Cursor::new(Vec::new()));
+  for (k,(n,d)) in items.iter().enumerate(){
+   let o=$z::write::SimpleFileOptions::default().last_modified_time($z::DateTime::default());
+   let o=match k%3{0=>o.compression_method($z::CompressionMethod::Zstd).compression_level(Some(lvl)),1=>o.compression_method($z::CompressionMethod::Deflated),_=>o.compression_method($z::CompressionMethod::Stored)};
+   w.start_file(n.as_str(),o).unwrap(); w.write_all(d).unwrap(); }
+  w.finish().unwrap().into_inner() } } }
+wr!(w_old,old); wr!(w_new,new);
+fn main(){
+ let (mut n,mut d,mut entries)=(0,0,0);
+ let mut kinds=std::collections::BTreeMap::<String,usize>::new();
+ for p in std::io::stdin().lines(){let p=p.unwrap(); let Ok(b)=std::fs::read(&p) else{println!("UNREADABLE {p}");continue};
+  n+=1; let o=r_old(&b);
+  entries+=o.len(); for l in &o{ for k in ["Stored","Deflated","Zstd","OPEN-ERR"]{ if l.contains(k){*kinds.entry(k.into()).or_default()+=1}} if l.contains(" ERR"){*kinds.entry("entry ERR".into()).or_default()+=1}}
+  let hostile=p.contains("hostile"); if hostile{println!("HOSTILE {p}\n   8.6 {o:?}");}
+  for (v,r) in [("new",r_new(&b))]{ if r!=o{d+=1; println!("DIFF {v} {p}"); if o.len()!=r.len(){println!("   count {} -> {}: {:?} -> {:?}",o.len(),r.len(),o.first(),r.first())} else{for (x,y) in o.iter().zip(&r).filter(|(x,y)|x!=y).take(4){println!("   8.6  {x}\n   {v}  {y}")}}}}
+ }
+ println!("archives {n} entries {entries} differing {d} {kinds:?}");
+ // writer: same input, byte compare
+ let mut items=vec![]; for i in 0..12u32{let len=[0usize,1,100,70000,300000,1500000][i as usize%6]; items.push((format!("d/{i}é.bin"),(0..len).map(|x|((x as f32*0.01).sin()*100.0) as i32 as u8 ^ ((x>>9) as u8)).collect()))}
+ for lvl in [1,3,9,19]{let (a,c)=(w_old(&items,lvl),w_new(&items,lvl));
+  println!("writer zstd level {lvl}: 8.6 {} bytes, new equal {}; first diff {:?}",a.len(),a==c,a.iter().zip(&c).position(|(x,y)|x!=y));
+  assert_eq!(r_old(&a),r_old(&c)); assert_eq!(r_old(&a),r_new(&c));}
+}

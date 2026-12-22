@@ -1,0 +1,8 @@
+[package]
+name="z64"
+version="0.0.0"
+edition="2024"
+[workspace]
+[dependencies]
+old={package="zip",version="=8.6.0"}
+new={package="zip",version="=9.9.0"}

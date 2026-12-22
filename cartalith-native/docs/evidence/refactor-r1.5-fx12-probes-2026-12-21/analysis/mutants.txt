@@ -1,0 +1,24 @@
+MUTANT a_skip_discard: KILLED (1 expected of 1 FAIL lines)  [newworld_sync]   FAIL a generation finished within 60 s of being asked for (generating=false)
+MUTANT b_empty_entries_factionhub: KILLED (2 expected of 13 FAIL lines)  FACTIONHUB FAIL  FH9 NOGRID control -- the stripped project reopens  -- 
+MUTANT b_empty_entries_polity: KILLED (10 expected of 10 FAIL lines)  POLITY FAIL  no grid: it reopens
+MUTANT b_empty_entries_terrmissing: KILLED (1 expected of 10 FAIL lines)  TERRMISSING FAIL  stripped: it opens  -- io error: corrupt deflate stream
+MUTANT b2_click_into_hub: KILLED (2 expected of 3 FAIL lines)  FACTIONHUB FAIL  FH9 MOVE a real click on Move (over the exclusive hub) answers the dialog and moves the settlement  -- owner=2
+MUTANT c2_handle_left_open: KILLED (1 expected of 3 FAIL lines)    FAIL  confirmed: the file is replaced by the export
+MUTANT d1_fan_pick_ignored: KILLED (1 expected of 33 FAIL lines)    FAIL CIVIL is the active domain
+MUTANT d2_timeline_opens_economy: KILLED (1 expected of 2 FAIL lines)    FAIL phone MENU ▸ Story ▸ Timeline opens CIVIL ▸ Timeline, and only it   open=[Economy] stale=[]
+MUTANT f1_stored_name_shown: KILLED (1 expected of 1 FAIL lines)  VAULT    1 FAILED: panel: the vault window shows the connection
+MUTANT f2_landmark_never_picked: KILLED (1 expected of 3 FAIL lines)  LMGLYPH FAIL  L13 pointing at the landmark's centre picks the landmark
+MUTANT f2_declutter_left_on: KILLED (1 expected of 2 FAIL lines)  LMGLYPH FAIL  L13 pointing at the landmark's centre picks the landmark
+MUTANT f3_no_settle: KILLED (2 expected of 3 FAIL lines)  LMGLYPH FAIL  the shell settled before lmglyph_live_fit.png  -- the busy overlay is still visible after 0 ms
+MUTANT f5_fixture_left: KILLED (1 expected of 2 FAIL lines)  FAIL  STL the right dock's own context is Settlement  got=icon want=settlement
+MUTANT f6_card_never_rests: KILLED (26 expected of 26 FAIL lines)  FAIL  grab drag: the peek card came to rest  got=[P: (0.0, 1000.76), S: (1080.0, 1118.24)] want=the same rectangle over two frames
+MUTANT f7_no_settle: KILLED (8 expected of 8 FAIL lines)  FAIL the shell settled before a frame was read  76 map tiles are pending after 0 ms
+MUTANT f8_pair_20deg: KILLED (1 expected of 3 FAIL lines)  FAIL P3 pins their whole group follows Ruling FA ([-20, 20])  
+MUTANT f8_fan_one_sided: KILLED (1 expected of 3 FAIL lines)  FAIL P3 icons their whole group follows Ruling FA ([0, 90])  
+MUTANT g1_no_refresh: KILLED (34 expected of 35 FAIL lines)  FACTIONHUB FAIL  SHOT desktop_territory_stale: the stale slot in the frame agrees with the stage graph  -- slot shown=false, graph stale=true
+MUTANT g3_no_settle: KILLED (1 expected of 1 FAIL lines)  FAIL the shell settled before x4.png  105 map tiles are pending after 0 ms
+MUTANT c1_export_loses_margin: KILLED (3 expected of 4 FAIL lines)    FAIL  the PNG is (2154, 1642) px, frame included ((2048, 1536))
+MUTANT f4_pack_not_laid_out: KILLED (1 expected of 5 FAIL lines)  FAIL  SEL fixture: a label and an icon land on the settlement  got=false want=true
+MUTANTS DONE
+MUTANT c1_report_loses_margin: KILLED (3 expected of 4 FAIL lines)    FAIL  the PNG decodes as the 2048 px map with its 0 px margin on each side ((2154, 1642))
+MUTANTS DONE

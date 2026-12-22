@@ -25,7 +25,8 @@ extends Node
 ##      until a destination is chosen, and with the busy reason while
 ##      `bridge.generating`;
 ##   5. a SMALL real export (2048 px) end to end through `ExportOverlay.run`,
-##      producing a PNG that decodes at 2048 px wide; and a cancel that reports
+##      producing a PNG that decodes at the 2048 px map plus the plate frame round
+##      it (`_check_size`, Ruling LC item 14); and a cancel that reports
 ##      `cancelled` and leaves no file. **Never 32K.**
 ##   6. an existing destination asks before replacing: declined leaves the file
 ##      byte-identical and starts nothing; confirmed replaces it;
@@ -36,7 +37,7 @@ extends Node
 ##      `quality`; choosing JPEG shows the QUALITY row, sends `format: jpeg` and
 ##      `quality: 90`, re-prices the sizes with an "(estimate)" file size, and
 ##      turns the chosen `.png` destination into `.jpg`; a 2048 px JPEG export
-##      end to end is a baseline JFIF (SOI, SOF0) that decodes at 2048 px wide
+##      end to end is a baseline JFIF (SOI, SOF0) of the same framed size
 ##      and carries no ICC profile in sRGB; in Display P3 it carries an APP2
 ##      `ICC_PROFILE` whose profile is a real ICC (`acsp` at byte 36); and the
 ##      file grows with quality (40 < 90 < 95). **Never 32K.**
@@ -51,6 +52,21 @@ extends Node
 ## not finish`).
 
 var _fails := 0
+
+## The size in pixels of every "2048" image this probe writes, pinned as a literal: the fixture's 2048 x 1536 map (384 x 288 cells) with
+## the plate frame's 53 px margin on each side. Ruling LC item 14 (owner, 2026-12-21) states it: "The export's 2154x1642 is correct".
+const FRAMED_2048 := Vector2i(2154, 1642)
+
+## An export at "2048" is a map 2048 px wide INSIDE the plate frame, so the decoded image is wider (Ruling LA (a), Ruling LC item 14;
+## until 2026-12-21 this file expected the image itself to be 2048). Two checks: the image against the finished export's own report
+## (`r`: `width`, `height`, `margin_px`, `export_raster.rs`), and against the literal, so that a frame lost from the image AND the
+## report still fails. A report without a margin counts as -1, never as "no frame".
+func _check_size(what: String, img: Image, r: Dictionary) -> void:
+	var got := img.get_size() if img != null else Vector2i.ZERO
+	var m := int(r.get("margin_px", -1))
+	_ok(int(r.get("width", -1)) == 2048 and got == Vector2i(int(r["width"]) + 2 * m, int(r.get("height", -1)) + 2 * m),
+		"%s decodes as the 2048 px map with its %d px margin on each side (%s)" % [what, m, got])
+	_ok(got == FRAMED_2048, "%s is %s px, frame included (%s)" % [what, FRAMED_2048, got])
 
 func _ok(cond: bool, what: String) -> void:
 	print(("  ok    " if cond else "  FAIL  ") + what)
@@ -215,9 +231,12 @@ func _ready() -> void:
 	_ok(bool(res.get("ok", false)), "export ok: %s" % res)
 	var f := FileAccess.open(path, FileAccess.READ)
 	var sig := f.get_buffer(8) if f != null else PackedByteArray()
+	## Closed here, not at the end of `_run`: Windows will not replace a file another handle holds, and section 6 exports over it.
+	if f != null:
+		f.close()
 	_ok(sig == PackedByteArray([137, 80, 78, 71, 13, 10, 26, 10]), "the file is a PNG")
 	var img := Image.load_from_file(path)
-	_ok(img != null and img.get_width() == 2048, "decodes at 2048 px wide (%s)" % (img.get_size() if img else "null"))
+	_check_size("the PNG", img, res)
 	_ok(seen[0] >= 0.99, "the progress bar reached the end (%.2f)" % seen[0])
 	_ok(d.get("_status").text.begins_with("Wrote"), "status: '%s'" % d.get("_status").text)
 
@@ -344,7 +363,8 @@ func _ready() -> void:
 			_ok(int(facts["icc_segments"]) == 0, "sRGB JPEG carries no ICC profile")
 			var jimg := Image.new()
 			var err := jimg.load_jpg_from_buffer(jb)
-			_ok(err == OK and jimg.get_width() == 2048, "decodes at 2048 px wide (%s, %s)" % [err, jimg.get_size()])
+			_ok(err == OK, "the JPEG decodes (%s)" % err)
+			_check_size("the JPEG", jimg, rj)
 			if err == OK:
 				var crop := jimg.get_region(Rect2i(jimg.get_width() / 2 - 256, jimg.get_height() / 2 - 160, 512, 320))
 				var cshot := "user://_exportdialog_jpegcrop_%s.png" % mode
@@ -373,7 +393,8 @@ func _ready() -> void:
 		_ok(bool(rp.get("ok", false)) and rp.get("color_space") == "Display P3", "P3 JPEG export ok: %s" % rp)
 		_ok(int(pf["icc_segments"]) >= 1 and bool(pf["icc_acsp"]), "P3 JPEG embeds an ICC profile (APP2): %s" % pf)
 		var pimg := Image.new()
-		_ok(pimg.load_jpg_from_buffer(pb) == OK and pimg.get_width() == 2048, "P3 JPEG decodes at 2048 px")
+		_ok(pimg.load_jpg_from_buffer(pb) == OK, "P3 JPEG decodes")
+		_check_size("the P3 JPEG", pimg, rp)
 		DirAccess.remove_absolute(ppath)
 		sp.select(0)
 	fmt.select(0)

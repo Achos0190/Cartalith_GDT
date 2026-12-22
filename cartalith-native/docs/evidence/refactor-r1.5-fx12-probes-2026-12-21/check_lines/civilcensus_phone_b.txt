@@ -1,0 +1,81 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+[BOOT] leg=phone viewport=1080x2340 force-touch=true seed=77021
+Cartalith shell build f5767be96ce8
+  ok   density is PHONE   is_phone=true is_tablet=false
+  info preferences: units=km
+  ok   before generation there is no world yet
+  ok   before any world: Populate's two buttons exist once each, disabled   n=2 [CLEAR PLACES & ROUTES disabled=true; AUTO-POPULATE WORLD disabled=true]
+  ok   a world was generated   seed=77021 grid=256x192 3283 ms
+  ok   holding the phone's domain cell opens the fan with a CIVIL target
+  ok   CIVIL is the active domain
+  ok   the CIVIL dock is on screen
+  ok   over the world: Populate's two buttons were rebuilt, enabled   n=2 [CLEAR PLACES & ROUTES disabled=false; AUTO-POPULATE WORLD disabled=false]
+  ok   the CIVIL dock builds at least one category   n=13
+  info 13 categories in dock order: Populate | Settlements | Landmarks | Routes & ways | Travel | Factions | Territories | Relationships | Military | Culture | Religion | Economy | Timeline
+  ok   the dock builds Ruling L's thirteen, in the tree's order   got=[Populate | Settlements | Landmarks | Routes & ways | Travel | Factions | Territories | Relationships | Military | Culture | Religion | Economy | Timeline]
+  ok   entering CIVIL opens its floor, Populate, and nothing else   open=[Populate]
+  ok   entering CIVIL leaves the rail at its seeded node, landmarks (HEAD's entry mode; closing the gap to Populate's owner is plan C1, the owner's)   mode=landmarks owner_of_open=factions
+  ok   [01] Populate opens
+  ok   [01] Populate has content   records=9 visible=9 interactive=5 disabled=1
+  ok   [02] Settlements opens
+  ok   [02] Settlements has content   records=918 visible=46 interactive=246 disabled=0
+  ok   [03] Landmarks opens
+  ok   [03] Landmarks has content   records=621 visible=186 interactive=288 disabled=0
+  ok   [04] Routes & ways opens
+  ok   [04] Routes & ways has content   records=24 visible=24 interactive=16 disabled=0
+  ok   [04] Routes & ways's â€º SEA LANES heading and rows draw at the Â§ inset   heading_x=14 rows_x=14 section_x=14 (Â§ WHERE THE STYLE LIVES)
+  ok   [05] Travel opens
+  ok   [05] Travel has content   records=10 visible=10 interactive=4 disabled=0
+  info [05] Travel body minimum width on the phone leg: 524
+  ok   [06] Factions opens
+  ok   [06] Factions has content   records=12 visible=12 interactive=9 disabled=0
+  ok   [07] Territories opens
+  ok   [07] Territories has content   records=23 visible=14 interactive=14 disabled=0
+  ok   [08] Relationships opens
+  ok   [08] Relationships has content   records=20 visible=20 interactive=16 disabled=0
+  ok   [09] Military opens
+  ok   [09] Military has content   records=293 visible=54 interactive=251 disabled=0
+  ok   [10] Culture opens
+  ok   [10] Culture has content   records=11 visible=11 interactive=8 disabled=0
+  ok   [11] Religion opens
+  ok   [11] Religion has content   records=5 visible=5 interactive=4 disabled=0
+  ok   [12] Economy opens
+  ok   [12] Economy has content   records=27 visible=13 interactive=3 disabled=0
+  ok   [12] Economy's â€º BY FACTION heading and rows draw at the Â§ inset   heading_x=14 rows_x=14 section_x=14 (Â§ NOT BUILT)
+  ok   [13] Timeline opens
+  ok   [13] Timeline has content   records=36 visible=19 interactive=15 disabled=0
+  ok   [13] Timeline's â€º SIMULATE COLLAPSE / RECOVERY heading and rows draw at the Â§ inset   heading_x=14 rows_x=14 section_x=14 (Â§ NOT BUILT)
+  info (dock) outside every category: records=1 visible=1
+  ok   placed x1: Populate | POPULATE |  | Button "Auto-populate world"   got=1
+  ok   placed x1: Populate | POPULATE |  | Button "Clear places & routes"   got=1
+  ok   placed x1: Populate |  |  | Button "Placement model â†’ File â–¸ New worldâ€¦"   got=1
+  ok   placed x1: * | * | * | Button "Auto-populate world"   got=1
+  ok   placed x1: Settlements |  |  | Label "Â§ DIAGNOSTICS"   got=1
+  ok   placed x1: * | * | * | Label "Â§ DIAGNOSTICS"   got=1
+  ok   placed x1: Settlements |  |  | Label "Â§ COASTAL SETTLEMENTS"   got=1
+  ok   placed x1: Routes & ways |  |  | Label "Â§ NETWORK"   got=1
+  ok   placed x1: * | * | * | Label "Â§ NETWORK"   got=1
+  ok   placed x1: Routes & ways | NETWORK |  | Button "Generate roads"   got=1
+  ok   placed x1: Routes & ways | NETWORK |  | Button "Clear ways & journeys"   got=1
+  ok   placed x1: Routes & ways |  |  | Button "â€º SEA LANES"   got=1
+  ok   placed x1: Travel | JOURNEY PLANNING |  | Button "â€º ROUTES"   got=1
+  ok   placed x1: Economy |  |  | Label "Â§ TRADE BALANCE"   got=1
+  ok   placed x1: Economy |  |  | Label "Â§ TRADE FLOWS"   got=1
+  ok   placed x1: Economy | TRADE FLOWS |  | Button "Match trade flows"   got=1
+  ok   placed x0: * | * | * | Label "Â§ FLOWS"   got=0
+  ok   placed x1: Economy |  |  | Button "â€º BY FACTION"   got=1
+  ok   placed x1: Culture | PROFILES |  | Button "Which faction has which culture â†’ Factions â–¸ Identity"   got=1
+  ok   placed x1: Timeline |  |  | Button "â€º SIMULATE COLLAPSE / RECOVERY"   got=1
+  ok   placed x1: Timeline |  | SIMULATE COLLAPSE / RECOVERY | Button "Simulate"   got=1
+  ok   control: before the jump the open category is Populate, not Timeline
+  ok   the phone MENU draws a 'Story' row
+  ok   the phone MENU draws a 'Timeline' row
+  ok   phone MENU â–¸ Story â–¸ Timeline opens CIVIL â–¸ Timeline, and only it   open=[Timeline] stale=[]
+  info logged: 0 ERROR, 0 WARNING
+  ok   no SCRIPT ERROR anywhere in the run   script_errors=0
+  ok   census written to C:\cw\fx12b_fin\frames\civilcensus\phone_b\census.tsv
+
+_civilcensus_probe [phone]: PASS

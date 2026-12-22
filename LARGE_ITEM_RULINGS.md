@@ -3355,3 +3355,11 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
 - **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
   surface over today's grid. That is the design's first question, with the cost of each.
 - **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).
+21. **Night answers** (owner, 2026-12-22):
+    - **The remaining maths calls are matched to the reference too, the town generator first** (new step FX-10c, after
+      FX-10b): ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines take their helper.
+    - **Compile only what is new, and keep SSD writes low:** builder and verifier share one target dir, merged-tree checks
+      reuse `C:/cw/merge-target`, and a gate is not rerun on unchanged code. Generated test sweeps stay near 50 cases, in
+      memory. The proof gates are unchanged.
+    - The owner's two guard changes are committed; the two skill files' text on panics is corrected; old folders in
+      `C:/cw` are deleted, with `keep/br4-water-gaps`, `keep/b43-comments` and `keep/cb9-probes` kept as local branches.
