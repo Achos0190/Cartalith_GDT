@@ -706,9 +706,10 @@ fn replacing_stages_replace() {
     }
 }
 
-/// Protects the invariants of `CAUSAL_ORDER_DESIGN.md` §4.4 that hold today. I-1, I-2 and I-3 do not, and the allow-list
-/// carries them until C-2: `river <- field`, and `temperature`, `rainfall` and `flow_discharge <- field`. MUTATION: call
-/// `settle_sea_level` a second time (I-5), or `planet_plates` in one more stage (I-7); red.
+/// Protects the invariants of `CAUSAL_ORDER_DESIGN.md` §4.4 that hold today, in both orders, and the two facts only the
+/// reference's order has. What C-2 makes true of the causal order is below, each marked as an expected failure; the checks on
+/// a generated world are in `stage_reference.rs`. MUTATION: call `settle_sea_level` a second time (I-5), or `planet_plates`
+/// in one more stage (I-7); red.
 #[test]
 fn todays_invariants_hold() {
     for (_, tail) in ORDERS {
@@ -719,6 +720,49 @@ fn todays_invariants_hold() {
     assert_eq!(writers(&g, "field").last(), Some(&"S24 coast hold"), "the last field writer");
     // I-4 as far as this order goes: one stage may come between a climate and the ice, the velocity pass (off in the app).
     assert_eq!(between_climate_and_ice(&g), ["S20a velocity"], "I-4");
+}
+
+// **What only C-2 makes true.** Each test states the causal order's invariant as it must be, and is marked `should_panic` while
+// `tail_causal` is still the reference's order. The step that makes one true turns it red here, and then deletes the mark; it
+// must never touch the assertion.
+
+/// Protects I-1: the river carve has the last word on the land, so the drawn rivers lie in the valleys the map shows.
+#[test]
+#[should_panic(expected = "I-1:")] // C-2: ice, repairs, late volcanoes and the coast hold still write after the carve
+fn causal_i1_the_carve_is_the_last_field_writer() {
+    assert_eq!(writers(&scan("tail_causal"), "field").last(), Some(&"S19g channels and carve"), "I-1:");
+}
+
+/// Protects I-3 in the graph: temperature, rain and discharge are recomputed after the last change of the land, by a stage that
+/// runs on every world: under no gate and no toggle (the census's c3: today's last refresh runs only with a pass on).
+#[test]
+#[should_panic(expected = "I-3:")] // C-2: `closing_refresh` does not exist yet
+fn causal_i3_every_world_ends_in_a_climate_refresh() {
+    let g = scan("tail_causal");
+    let land = g.stages.iter().rposition(|s| s.writes().contains("field")).expect("a field writer");
+    for product in ["temperature", "rainfall", "flow_discharge"] {
+        let last = g.stages.iter().rposition(|s| s.writes().contains(product)).expect("a climate stage");
+        let s = &g.stages[last];
+        let always = s.scope.is_empty() && REPLACES.iter().any(|(f, toggle, _)| *f == s.func && toggle.is_none());
+        assert!(last > land && always, "I-3: {product} is last written by `{}`, the land by `{}`", s.id, g.stages[land].id);
+    }
+}
+
+/// Protects I-4: nothing moves the land between the climate the ice reads and the ice, so the ice lies where the climate of the
+/// land it meets puts it (owner, Ruling LC item 22).
+#[test]
+#[should_panic(expected = "I-4:")] // C-2: the velocity pass still runs between them
+fn causal_i4_the_ice_reads_the_climate_of_the_land_it_meets() {
+    assert!(between_climate_and_ice(&scan("tail_causal")).is_empty(), "I-4:");
+}
+
+/// Protects I-10 in the graph: the coast hold runs before the rivers are traced, so it lifts no river cell.
+#[test]
+#[should_panic(expected = "I-10:")] // C-2: the coast hold is still the last stage
+fn causal_i10_the_coast_is_held_before_the_rivers() {
+    let g = scan("tail_causal");
+    let at = |id: &str| g.stages.iter().position(|s| s.id == id).expect("a stage");
+    assert!(at("S24 coast hold") < at("S19g1 river trace"), "I-10:");
 }
 
 /// The stages that write `product`, in order.

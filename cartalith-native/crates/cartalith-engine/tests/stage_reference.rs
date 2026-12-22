@@ -6,6 +6,9 @@
 //! trace line and every `WorldState` field's digest, recorded in `fixtures/stage_reference.txt` on the code **before**
 //! the split (`4ef9b46b`). R1.5's C-1 re-recorded it with S7's row ahead of S6's and every line otherwise equal.
 //!
+//! **The invariants on a generated world** (the last section, `CAUSAL_ORDER_DESIGN.md` §4.4) run in the ordinary suite: they compare
+//! a world with itself or with another of the same process, so no platform's record is in them.
+//!
 //! The gate tests are `#[ignore]`d: the record is this PC's (the kernels call the platform's libm), and the trace needs
 //! the `stage-trace` feature. Run from `cartalith-native/`:
 //!
@@ -435,5 +438,114 @@ mod traced {
             }
         }
         assert!(dead.is_empty(), "no reference world reaches: {dead:?}");
+    }
+}
+
+/// **The invariants, checked on a world that was run.** The graph cannot see whether a stage did what it declares; these read the
+/// finished world. Those marked `should_panic` are the causal order's, true from C-2 on (`stage_graph.rs` says how the marks
+/// work); the rest hold in both orders today.
+mod invariants {
+    use super::*;
+    use cartalith_engine::{climate_params_for, refresh_climate, weather_params_for};
+
+    /// The app's 1 600 km world: belts, ice, rivers, volcanoes and a held coast on one small map.
+    fn small() -> WorldParams {
+        let mut p = app_ws(31337, 1600.0);
+        resolve_peak(&mut p);
+        p
+    }
+
+    /// Protects I-2: on every river cell the recorded floor is the height of the returned land, so the water is drawn in the bed.
+    #[test]
+    #[should_panic(expected = "I-2:")] // C-2: the ice and the repairs still move river cells after the carve recorded them
+    fn causal_i2_the_river_floor_is_the_land() {
+        let ws = generate(&causal(small()));
+        let (mask, floor) = (ws.river_mask.expect("rivers"), ws.river_floor.expect("rivers"));
+        let rivers: Vec<usize> = (0..mask.len()).filter(|&i| mask[i] != 0).collect();
+        assert!(rivers.len() > 500, "only {} river cells: nothing was checked", rivers.len());
+        let off = rivers.iter().filter(|&&i| floor[i].to_bits() != ws.field[i].to_bits()).count();
+        assert_eq!(off, 0, "I-2: {off} of {} river cells left their recorded floor", rivers.len());
+    }
+
+    /// Protects I-3: the stored climate and discharge are the returned land's own, with the ice on and with every pass off. The
+    /// second world is the one a refresh under a condition would miss.
+    #[test]
+    #[should_panic(expected = "I-3:")] // C-2: `closing_refresh` does not exist yet
+    fn causal_i3_the_stored_climate_is_the_lands_own() {
+        let mut no_ice = small();
+        no_ice.passes.glacial = false;
+        for (name, p) in [("ice", causal(small())), ("no pass", causal(no_ice))] {
+            let ws = generate(&p);
+            let (mut t, mut r, mut q) = (Vec::new(), Vec::new(), Vec::new());
+            let sea = ws.sea_level;
+            refresh_climate(&p, sea, &ws.field, &climate_params_for(&p, sea), &weather_params_for(&p, sea), &mut t, &mut r, &mut q);
+            for (what, new, kept) in [("temperature", &t, &ws.temperature), ("rainfall", &r, &ws.rainfall), ("discharge", &q, &ws.flow_discharge)] {
+                assert!(*new == **kept, "I-3: {name}: the stored {what} is not the returned land's");
+            }
+        }
+    }
+
+    /// Protects I-10 as Ruling IH means it, in both orders: no cell that was land when the heights were settled (S12) is water in the
+    /// returned world. The land of S12 is read off the same world with nothing after it: no carve, no pass, and a map without
+    /// volcanoes or belt relief, whose late stages have nothing to move. MUTATION: drop S24's lift; red.
+    #[test]
+    fn i10_no_settled_land_ends_under_the_sea() {
+        let mut p = app(12345, 800.0);
+        (p.volc.count, p.tect.orogen_relief) = (0, false);
+        resolve_peak(&mut p);
+        let mut settled = WorldParams { carve_rivers: false, ..p.clone() };
+        settled.passes.glacial = false;
+        let settled = generate(&settled);
+        for p in [p.clone(), causal(p)] {
+            let ws = generate(&p);
+            assert_eq!(ws.sea_level, settled.sea_level, "one sea level");
+            let dry = |w: &WorldState, i: usize| f64::from(w.field[i]) > w.sea_level;
+            let land: Vec<usize> = (0..ws.field.len()).filter(|&i| dry(&settled, i)).collect();
+            assert_eq!(land.iter().filter(|&&i| !dry(&ws, i)).count(), 0, "I-10: settled land under the sea");
+            // The hold sets a cell one metre above the sea; with none there it did nothing and this checked nothing.
+            let metre = (ws.sea_level + cartalith_terrain::geology::m_to_norm(1.0, ws.sea_level, p.peak_m)) as f32;
+            let held = land.iter().filter(|&&i| ws.field[i] == metre).count();
+            assert!(held > 0, "the hold lifted no cell of {}", land.len());
+        }
+    }
+
+    /// Protects I-8: the volcano table's order is one in both orders, because saves and the volcano index name a row by its place.
+    /// The stamped volcanoes come first and are equal; the late kinds follow; the flood basalt, if any, is last. C-2 may site a
+    /// maar elsewhere, so the late rows are held to their place and not to their values. MUTATION: append the flood basalt ahead
+    /// of the late kinds; red.
+    #[test]
+    fn i8_the_volcano_table_keeps_its_order() {
+        use cartalith_terrain::EdificeKind::{Dome, FloodBasalt, Maar};
+        // A classic world with a dome and a flood basalt beside its cones.
+        let mut p = app(31337, 800.0);
+        resolve_peak(&mut p);
+        let rank = |e: &cartalith_terrain::PlacedEdifice| match e.kind {
+            Some(Dome | Maar) => 1,
+            Some(FloodBasalt) => 2,
+            _ => 0,
+        };
+        let [a, b] = [p.clone(), causal(p)].map(|p| generate(&p).volcanoes.expect("a table"));
+        for t in [&a, &b] {
+            assert!(t.iter().map(rank).is_sorted(), "a late row stands before a stamped one");
+            assert!((0..3).all(|r| t.iter().any(|e| rank(e) == r)), "the world has all three sorts of row");
+        }
+        let stamped = |t: &[cartalith_terrain::PlacedEdifice]| t.iter().filter(|e| rank(e) == 0).cloned().collect::<Vec<_>>();
+        assert_eq!(stamped(&a), stamped(&b));
+    }
+
+    /// Protects every shape of world against S18's empty discharge ("not computed yet") being the one it keeps, in both orders: with
+    /// and without a carve, with and without a pass. MUTATION: `Here(false)` for S18; red.
+    #[test]
+    fn no_world_keeps_an_uncomputed_climate() {
+        for (carve, ice) in [(true, true), (true, false), (false, true), (false, false)] {
+            let mut p = WorldParams { carve_rivers: carve, ..WorldParams::defaults(96, 64, 12345) };
+            p.passes.glacial = ice;
+            for p in [p.clone(), causal(p)] {
+                let ws = generate(&p);
+                for f in [&ws.temperature, &ws.rainfall, &ws.flow_discharge] {
+                    assert_eq!(f.len(), 96 * 64, "carve {carve}, ice {ice}, causal {}", p.causal_tail);
+                }
+            }
+        }
     }
 }
