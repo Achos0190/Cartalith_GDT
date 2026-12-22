@@ -91,22 +91,22 @@ use crate::sculpt_bridge::{mirrored_polylines, StrokeSymmetry};
 /// A waypoint chain being drawn for the Way tool, before `way_commit` turns
 /// it into a real [`ManualWay`] (`DCC_SHELL_SPEC.md` §4.5.4: "Click appends
 /// a waypoint; Esc commits").
-struct WayDraft {
+pub(crate) struct WayDraft {
     /// Fixed at `way_begin`; decides the commit's `RouteMode` and the stored way's type.
     way_type: ManualWayType,
     /// Clicked waypoints in click order, grid coordinates; not yet routed.
-    points: Vec<(f64, f64)>,
+    pub(crate) points: Vec<(f64, f64)>,
 }
 
 /// The Route tool's mirror of [`WayDraft`] — stops instead of waypoints, and
 /// a `RouteMode` chosen once at `route_begin` rather than derived from a
 /// type the way `WayDraft`'s is (see the module doc's "no equivalent to
 /// `ManualWayType::SeaLane`" note: a route may be `Mixed`, a way never is).
-struct RouteDraft {
+pub(crate) struct RouteDraft {
     /// The cost domain given to `route_begin`; used unchanged at commit.
     mode: RouteMode,
     /// Clicked stops in click order, grid coordinates; not yet routed.
-    points: Vec<(f64, f64)>,
+    pub(crate) points: Vec<(f64, f64)>,
 }
 
 /// One committed route. The reference has no dedicated
@@ -153,9 +153,9 @@ pub struct CommittedRoute {
 /// the first click.
 pub struct InfraTools {
     /// `Some` between `way_begin` and the commit/discard that consumes it.
-    way_draft: Option<WayDraft>,
+    pub(crate) way_draft: Option<WayDraft>,
     /// `Some` between `route_begin` and the commit/discard that consumes it.
-    route_draft: Option<RouteDraft>,
+    pub(crate) route_draft: Option<RouteDraft>,
     /// Committed hand-drawn ways, in commit order — `way_commit`'s returned
     /// index is always `self.ways.len() - 1` at the moment it was pushed.
     pub ways: Vec<ManualWay>,

@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "together", "turnnotes", "turnstyles", "turndrawn", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
+const CASES := ["die", "together", "turnnotes", "turnstyles", "turndrawn", "movednote", "centre", "bare", "turnremoved", "turnfaction", "turnundo", "lost", "populate", "coincide", "removals", "onebyone", "provinces", "faction", "cleared", "dangling", "listed", "years", "put", "journey", "flags", "regions"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -375,6 +375,9 @@ func turnstyles() -> void:
 		var key := String(r.get("key", ""))
 		g.ns_set_world_default(key)
 		g.ns_assign_faction(2, key)
+		# A second one that only a faction uses: the world default's copy does not speak for it.
+		var own: Dictionary = g.ns_parse(String(g.ns_builtin_csv("common")).replace("common", "Theirs").replace("Common", "Theirs"), true)
+		_step("premise: a style that one faction alone speaks", bool(own.get("ok", false)) and bool(g.ns_assign_faction(3, String(own["key"]))), own)
 		var was: Dictionary = g.ns_world_state()
 		_step("premise: a style of the world's own", bool(r.get("ok", false)) and String(was.get("world_default", "")) == key and bool(was["tracked"]), [r, was])
 		_turn(g)
@@ -386,6 +389,7 @@ func turnstyles() -> void:
 		for k in ["world_default", "tracked", "copies"]:
 			_step(tag + k + " is kept", str(now.get(k)) == str(was.get(k)), [now.get(k), was.get(k)])
 		_step(tag + "Rename all still knows its own names", int(g.ns_rename_all("desert", false).get("renamed", 0)) > 0)
+		_step(tag + "the style that faction 3 alone speaks", _faction(g, 3).get("culture") == own["key"] and str(now["copies"]).contains(String(own["key"])), [_faction(g, 3), now])
 		_step(tag + "and the faction's", _faction(g, 2).get("culture") == key, _faction(g, 2))
 
 ## FX-08b, fault 3: after the button the map is read and drawn from the turned world, not from water and shading kept from
@@ -397,7 +401,19 @@ func turndrawn() -> void:
 	_step("premise: tiles are baked", int(g.atlas_status().get("chunks", 0)) > 0, g.atlas_status())
 	g.build_color_texture()
 	g.sample_cell(1, 1)
+	# A tile that is ready when the map turns shows the map as it lay, so it must not be handed out afterwards.
+	for i in 400:
+		if g.lod_prepare() == 1:
+			break
+		OS.delay_msec(20)
+	g.lod_request_tile(1, 0, 0)
+	for i in 400:
+		if int(g.lod_worker_stats().get("ready", 0)) > 0:
+			break
+		OS.delay_msec(20)
+	_step("premise: a live tile is ready", int(g.lod_worker_stats().get("ready", 0)) > 0, g.lod_worker_stats())
 	_turn(g)
+	_step("no tile of the map as it lay is handed out", g.lod_take_ready_tiles(8).is_empty())
 	_step("the tiles baked before are gone", int(g.atlas_status().get("chunks", -1)) == 0, g.atlas_status())
 	var drawn: Image = g.build_color_texture().get_image()
 	var h := _reopen(g, "turndrawn")
@@ -415,6 +431,32 @@ func turndrawn() -> void:
 	g.set_finalized(true)
 	var told: Dictionary = g.center_landmasses()
 	_step("a finalized world is not turned", not bool(told["ok"]) and String(told.get("reason", "")) != "" and int(g.atlas_status().get("chunks", 0)) > 0, told)
+
+## Checker's fault F5: a landmass that changes by one cell, or a province with another seat, gets a new number, so what is
+## filed under the old one opens nothing. The report must not say that the thing is not in this world. It stays in the list,
+## also when the dial goes back (`refactor-r1.5-fx08b-2026-12-22/README.md`, "What a full fix of F5 needs").
+func movednote() -> void:
+	for whole in [false, true]:
+		var g := _whole() if whole else _world()
+		_vault(g)
+		for l in g.get_continents():
+			_note(g, "continent", int(l["id"]))
+		for p in g.get_provinces():
+			_note(g, "province", int(p["id"]))
+		_step("premise: every note opens", _rows(g, "link").is_empty())
+		var peak := float(g.get_params()["peak_m"])
+		_again(g, {"peak_m": peak * 0.98})
+		var kind := "province" if whole else "landmass"
+		var rows := _rows(g, "link").values()
+		_step("a %s changed, and its note is listed" % kind, not rows.is_empty() and rows.all(func(r): return r["reason"] == "the note is kept, but its %s changed or is gone; attach it again" % kind), rows)
+		_step("none says that this world has no such thing", rows.all(func(r): return not String(r["reason"]).contains("no such")), rows)
+	var t := _world()
+	_vault(t)
+	_note(t, "settlement", int(t.get_settlements()[0]["tid"]))
+	t.civ_delete_settlement(0)
+	_again(t)
+	var gone := _rows(t, "link").values()
+	_step("a settlement that is gone is said to be gone, as before", gone.size() == 1 and gone[0]["reason"] == "the note is kept, but this world has no such settlement", gone)
 
 ## Fault 2 and the owner's answer to it (Ruling LC item 22). "Center landmasses" is applied again: the ground is the
 ## turned one, the marks stand on their land, every id is kept, the settlements the button dropped are back with their

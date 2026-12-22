@@ -57,6 +57,7 @@
 //! Nareth"* and let a person re-bind, which is §32's "stop and ask the user
 //! rather than guessing" applied to identity rather than to content.
 
+use crate::timelines::EventsDoc;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -965,6 +966,27 @@ impl LinkStore {
         n
     }
 
+    /// Files everything that names a mark of `kind` under its new number, all at one moment (`moves`: from, to): its notes
+    /// ([`Self::reassign_entities`]), map pictures, timeline choices, and the events imported on it. What names a mark that
+    /// is not in `moves` stays as it is. For a turned map, where every mark gets another number (FX-08b).
+    pub fn refile_marks(&mut self, events: &mut EventsDoc, kind: EntityKind, moves: &BTreeMap<i64, i64>) {
+        self.reassign_entities(kind, moves);
+        let refile = |key: String| {
+            // `label:7|local` ([`snapshot_key`]): the radius stays.
+            let (name, radius) = key.split_once('|')?;
+            let id = name.strip_prefix(kind.as_str())?.strip_prefix(':')?.parse().ok()?;
+            Some(snapshot_key(&entity_key(kind, *moves.get(&id)?), radius))
+        };
+        self.snapshots = std::mem::take(&mut self.snapshots).into_iter().map(|(k, v)| (refile(k.clone()).unwrap_or(k), v)).collect();
+        let refile = |k: Option<&str>, id: &mut Option<i64>| {
+            if k == Some(kind.as_str()) && let Some(to) = id.and_then(|i| moves.get(&i)) {
+                *id = Some(*to);
+            }
+        };
+        self.timelines.iter_mut().for_each(|d| refile(d.entity_kind.as_deref(), &mut d.entity_id));
+        events.events.iter_mut().for_each(|e| refile(Some(&e.entity_kind), &mut e.entity_id));
+    }
+
     /// Removes the link with this id. Returns whether anything was removed,
     /// so a caller can tell a stale id from a successful detach.
     pub fn detach(&mut self, link_id: &str) -> bool {
@@ -1531,6 +1553,25 @@ mod tests {
         assert!(s.get(&other).is_some(), "a settlement filed under the same number is not touched");
         assert_eq!(s.reassign_entity(EntityKind::Label, from, to), 0, "nothing left under the old id");
         assert_eq!(s.reassign_entity(EntityKind::Label, to, to), 0, "same id is a no-op");
+    }
+
+    /// Protects: everything filed under a mark's number follows it when all marks move at once: a mark that lands where
+    /// another stood takes only its own along. Other kinds under the same number stay.
+    #[test]
+    fn what_is_filed_under_a_mark_follows_it() {
+        let mut store = LinkStore::default();
+        for (key, rel) in [("label:1", "a.png"), ("label:2", "b.png"), ("settlement:1", "c.png")] {
+            store.set_snapshot(key, "local", rel);
+        }
+        let decision = |kind: &str, id: i64| {
+            serde_json::from_value(serde_json::json!({"vault_id": "v", "relative_path": "N.md", "form": "chronos", "ordinal": 0,
+                "block_hash": "h", "decision": "link", "entity_kind": kind, "entity_id": id})).expect("a decision")
+        };
+        store.timelines = vec![decision("label", 1), decision("settlement", 1), decision("label", 9)];
+        store.refile_marks(&mut EventsDoc::default(), EntityKind::Label, &BTreeMap::from([(1, 2), (2, 3)]));
+        let kept: Vec<(&str, &str)> = store.snapshots.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        assert_eq!(kept, vec![("label:2|local", "a.png"), ("label:3|local", "b.png"), ("settlement:1|local", "c.png")]);
+        assert_eq!(store.timelines.iter().map(|d| d.entity_id).collect::<Vec<_>>(), vec![Some(2), Some(1), Some(9)]);
     }
 
     /// Protects: Ruling EW item 4 (CL-11): a `poi` link says `poi` on the wire and round-trips byte for byte; a store with

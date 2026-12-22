@@ -1077,7 +1077,9 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).
     ("project_bridge.rs", 10527),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
-    ("regen_bridge.rs", 177),
+    // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
+    // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
+    ("regen_bridge.rs", 185),
     // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
     // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
     ("regen_keep.rs", 1462),

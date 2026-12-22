@@ -617,13 +617,14 @@ impl WorldGen {
         };
         for l in &self.vault.store.links {
             if l.entity_kind.known().is_some_and(|kind| !known(kind, l.entity_id)) {
-                out.push(Flag::stored("link", &l.link_id, &l.entity_label, format!("the note is kept, but this world has no such {}", l.entity_kind.as_str())));
+                let again = if matches!(l.entity_kind.known(), Some(EntityKind::Province | EntityKind::Continent)) { "; attach it again" } else { "" };
+                out.push(Flag::stored("link", &l.link_id, &l.entity_label, format!("the note is kept, but {}{again}", not_there(l.entity_kind.as_str()))));
             }
         }
         for key in self.vault.store.snapshots.keys() {
             for kind in [EntityKind::Settlement, EntityKind::Province, EntityKind::Continent, EntityKind::Faction] {
                 if rk::key_id(key, kind.as_str()).is_some_and(|id| !known(kind, id)) {
-                    out.push(Flag::stored("snapshot", key, "", format!("the map picture is kept, but this world has no such {}", kind.as_str())));
+                    out.push(Flag::stored("snapshot", key, "", format!("the map picture is kept, but {}", not_there(kind.as_str()))));
                 }
             }
         }
@@ -675,7 +676,11 @@ impl WorldGen {
         let painted = |c: Option<&[u8]>| c.map_or(0, |c| c.iter().filter(|&&v| v != 0).count());
         let mut out: Vec<(&'static str, usize)> = Vec::new();
         if let Some(l) = self.labels.as_ref() {
-            out.extend([("labels", l.labels.len()), ("label_edits", l.overrides.len())]);
+            // The five class dials are not counted: the panel hands them to the next labelling run, so no world loses them.
+            // A category that is only locked is counted by its locked labels.
+            let placed = l.style.place.values().filter(|p| p.pos.is_some() || p.off.is_some() || p.other.is_some()).count();
+            let set = usize::from(!l.style.global.is_empty()) + l.style.kinds.len() + placed;
+            out.extend([("labels", l.labels.len()), ("label_edits", l.overrides.len()), ("label_styles", set), ("label_locks", l.style.locks.len())]);
         }
         out.extend([
             ("icons", self.icons.as_ref().map_or(0, |e| e.icons.len())),
@@ -684,13 +689,18 @@ impl WorldGen {
         ]);
         if let Some(i) = self.infra.as_ref() {
             out.extend([("ways", i.ways.len()), ("routes", i.routes.len()), ("journeys", i.journeys.len()), ("region", usize::from(i.region.is_some()))]);
+            // Begun, not committed: an armed tool without a point is nothing yet.
+            let begun = |points: Option<&Vec<(f64, f64)>>| usize::from(points.is_some_and(|p| !p.is_empty()));
+            out.extend([("way_draft", begun(i.way_draft.as_ref().map(|d| &d.points))), ("route_draft", begun(i.route_draft.as_ref().map(|d| &d.points)))]);
         }
         if let Some(e) = self.paint.as_ref() {
             use crate::paint_bridge::PaintTarget as T;
             out.push(("painted_cells", [T::Biome, T::Terrain, T::Splat].into_iter().map(|t| painted(e.layer_cells(t))).sum()));
+            out.push(("paint_draft", e.pending_stamps()));
         }
         out.extend([
             ("claimed_cells", self.civ_tools.as_ref().map_or(0, |t| painted(t.territory_paint.cells()))),
+            ("border_draft", self.civ_tools.as_ref().map_or(0, |t| t.territory_draft.len())),
             ("colour_marks", self.colour_paint_layer().map_or(0, |l| l.len())),
             ("sculpt_strokes", self.height_log.sculpts().map(Vec::len).sum()),
             ("sculpt_draft", self.sculpt.as_ref().map_or(0, |s| s.draft.len())),
@@ -793,15 +803,25 @@ impl Named<'_> {
     }
 }
 
+/// Why something that names a thing of `kind` opens nothing. A province is known by its seat and a landmass by its exact
+/// cells, and either gets a new number when that changes by one, so nobody can say that such a thing is gone.
+fn not_there(kind: &str) -> String {
+    match EntityKind::parse(kind) {
+        Some(EntityKind::Province) => "its province changed or is gone".to_string(),
+        Some(EntityKind::Continent) => "its landmass changed or is gone".to_string(),
+        _ => format!("this world has no such {kind}"),
+    }
+}
+
 /// The report row of a timeline decision whose `kind` of thing is not in this world.
 fn decision_row(d: &cartalith_vault::timelines::TimelineDecision, kind: &str) -> Flag {
     let id = format!("{}#{}", d.relative_path, d.ordinal);
-    Flag::stored("timeline_decision", id, &d.relative_path, format!("the choice for this note's timeline is kept, but this world has no such {kind}"))
+    Flag::stored("timeline_decision", id, &d.relative_path, format!("the choice for this note's timeline is kept, but {}", not_there(kind)))
 }
 
 /// The same for an imported event.
 fn event_row(e: &cartalith_vault::timelines::ImportedEvent) -> Flag {
-    Flag::stored("event", e.id, &e.title, format!("the imported event is kept, but this world has no such {}", e.entity_kind))
+    Flag::stored("event", e.id, &e.title, format!("the imported event is kept, but {}", not_there(&e.entity_kind)))
 }
 
 /// `Flag` rows as the dictionaries the shell reads. `id` and `name` are left out when there is none.
@@ -877,13 +897,18 @@ impl WorldGen {
         let p = self.call_params(seed, width_km, grid_w.max(4) as usize, grid_h.max(4) as usize);
         let why = self.regen_refusal(&p, seed);
         let mut d = vdict! { "ok" => why.is_none() };
-        if let Some(why) = why {
-            d.set("reason", why.as_str());
+        if let Some(why) = why.as_deref() {
+            d.set("reason", why);
         }
         if self.source.is_none() && self.regen_held.is_some() {
             d.set("held", true);
         }
-        d.set("kept", &count_rows(&self.regen_inventory()));
+        let mut kept = self.regen_inventory();
+        if why.is_some() {
+            // Colour marks lie at their kilometres over whatever world is drawn (Ruling CN), so another one does not drop them.
+            kept.retain(|r| r.0 != "colour_marks");
+        }
+        d.set("kept", &count_rows(&kept));
         d.set("lost", &flag_rows(&rk::lost_rows(&self.height_log, self.held_civ().map(|c| &c.places))));
         d
     }
