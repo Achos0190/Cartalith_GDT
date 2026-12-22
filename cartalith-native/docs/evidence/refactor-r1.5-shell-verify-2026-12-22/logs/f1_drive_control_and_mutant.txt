@@ -1,0 +1,19 @@
+== F1 control
+ok    a world exists
+ok    desktop/distance the Measure dock offers Plan a journey
+ok    desktop/distance the planner's km equals the committed route's  -- route 1492.3, planner 1492.4
+ok    desktop/distance the journey is never shorter than the measured chain  -- measure 933.4, route 1492.3
+ok    desktop/distance the route is named for its measure  -- name 'From Distance measure (933 km straight)', wanted 'From Distance measure (933 km straight)'
+ok    desktop/distance the planner's route list shows that name
+ok    desktop/distance the status line says why the km differ
+
+== F1 mutant: separator an ordinary space
+ok    a world exists
+ok    desktop/distance the Measure dock offers Plan a journey
+ok    desktop/distance the planner's km equals the committed route's  -- route 1492.3, planner 1492.4
+ok    desktop/distance the journey is never shorter than the measured chain  -- measure 933.4, route 1492.3
+ok    desktop/distance the route is named for its measure  -- name 'From Distance measure (933 km straight)', wanted 'From Distance measure (933 km straight)'
+ok    desktop/distance the planner's route list shows that name
+FAIL  desktop/distance the status line says why the km differ
+F1 FAIL: 1 check(s)
+
