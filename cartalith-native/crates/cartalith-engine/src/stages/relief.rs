@@ -6,7 +6,7 @@ use crate::{
     late_breach_cells, level_land, open_gpu_set, orogen_relief_stage, BeltEnvelope, Cb8Ground, WorldParams,
 };
 use cartalith_terrain::{
-    apply_world_structure_sea_level, compute_resistance, generate_continentality_field, stamp_craters, Plate, StressResult,
+    apply_world_structure_sea_level, compute_resistance, generate_continentality_field, stamp_craters_on, Plate, StressResult,
 };
 
 /// **S2, continentality** (`generateContinentalityField`): where the continents lie, `None` on a classic world. ADDS: a
@@ -207,7 +207,7 @@ pub(crate) fn orogen_relief(
         // CB-7: stage 6 and CB-8's cut, for the finished geology (G-R8).
         cb7_rock = belt_env.as_mut().and_then(|b| b.beds.take()).map(|b| (b, cut_m));
         orogen_belt = Some(late_breach_cells(&belt, tune.dissect_pin_below, causal_zone));
-        if p.hypsometry_earth {
+        if p.hypsometry_earth || p.crater.own_age {
             belt_weight = Some(belt);
         }
     }
@@ -301,7 +301,7 @@ pub(crate) fn volcanism(
             } else {
                 p.sea_level
             };
-            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind, cinder_floor_cull: p.volc.cinder_floor_cull }
+            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind, cinder_floor_cull: p.volc.cinder_floor_cull, age_weathering: p.volc.age_weathering }
         } else if p.volc.edifice_model {
             cartalith_terrain::EdificeModel::Morphological
         } else {
@@ -365,9 +365,27 @@ pub(crate) fn volcanism(
 ///
 /// Reads the crater parameters, `planet.g` and `passes.diffuse_d`; draws the two crater streams (`seed ^ 0x9E37_79B1`,
 /// `seed ^ 0x27d4eb2f`). Writes `field` and `impact_field`. After the volcanoes, the reference's order (HTML lines
-/// 3365-3369). One exposure age serves every crater whatever ground it struck; R1.5's C-6 gives each its own.
-pub(crate) fn craters(p: &WorldParams, field: &mut [f32], impact_field: &mut [f32]) {
+/// 3365-3369).
+///
+/// With `crater.own_age` (C-6b; with `physical_model` only) each crater wears by its own age and by `belt_weight` (S6's) where
+/// it struck, from a depth in metres. The metres need the level S11 settles, so it is estimated here on the field before the
+/// craters (a named estimate, like S6's `sea0`). Returns what the craters added to each cell, where S12 will level the ground
+/// under them; `None` with the switch off or where the substrate levelled it already. Off, one exposure age serves every crater.
+pub(crate) fn craters(
+    p: &WorldParams,
+    sea: &SeaSolver,
+    belt_weight: Option<&[f32]>,
+    field: &mut [f32],
+    impact_field: &mut [f32],
+) -> Option<Vec<f32>> {
     let (gw, gh) = (p.gw, p.gh);
+    let own_age = p.crater.own_age && p.crater.physical_model;
+    let ground = own_age.then(|| {
+        // S10's first step: a World Structure world's level is solved on the field as the old top leaves it.
+        let sea_for_scale = if p.world_structure.enabled { sea.solve(p, &under_old_top(field)) } else { p.sea_level };
+        cartalith_terrain::crater_age::CraterGround { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), belt: belt_weight }
+    });
+    let before = (own_age && p.hypsometry_earth && sea.causal_sea.is_none()).then(|| field.to_vec());
     // Craters as a density over the map's real area, not an absolute count
     // (`DECISIONS.md` §7l). `physical_model: false` restores the reference's
     // own path exactly.
@@ -384,7 +402,7 @@ pub(crate) fn craters(p: &WorldParams, field: &mut [f32], impact_field: &mut [f3
     } else {
         p.crater.count
     };
-    stamp_craters(
+    stamp_craters_on(
         gw,
         gh,
         p.tect.seed as u32,
@@ -419,10 +437,19 @@ pub(crate) fn craters(p: &WorldParams, field: &mut [f32], impact_field: &mut [f3
         // and what saturates the top after it (`soft_ceiling_to`, S10). Off,
         // the reference's square-window clamp runs unchanged.
         p.tect.orogen_relief,
+        ground.as_ref(),
         field,
         impact_field,
     );
+    let crater_relief = before.map(|b| field.iter().zip(b).map(|(&h, b)| h - b).collect());
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S9 craters", "field" => field, "impact_field" => impact_field, "crater_count" => crater_count);
+    crater_relief
+}
+
+/// `field` as the reference's own top leaves it: saturated smoothly toward 1, clamped to `[0, 1]`. What the sea level is solved
+/// on ([`ceiling`] says why), and what S9 estimates that level from. One body, so the estimate cannot drift from the solve.
+fn under_old_top(field: &[f32]) -> Vec<f32> {
+    field.iter().map(|&v| (cartalith_terrain::orogen::soft_ceiling(v as f64) as f32).clamp(0.0, 1.0)).collect()
 }
 
 /// **S10, the ceiling** (H2 of Ruling CU item 1; Ruling DB item 3): saturates the summits smoothly toward the world's top
@@ -454,11 +481,7 @@ pub(crate) fn ceiling(p: &WorldParams, sea: &SeaSolver, field: &mut [f32]) -> (f
     let high_top = p.tect.orogen_relief && p.tect.high_ceiling;
     let early_sea: Option<f64> = if high_top {
         Some(if p.world_structure.enabled {
-            let old_top: Vec<f32> = field
-                .iter()
-                .map(|&v| (cartalith_terrain::orogen::soft_ceiling(v as f64) as f32).clamp(0.0, 1.0))
-                .collect();
-            sea.solve(p, &old_top)
+            sea.solve(p, &under_old_top(field))
         } else {
             p.sea_level
         })
@@ -518,8 +541,10 @@ pub(crate) fn settle_sea_level(p: &WorldParams, sea: &SeaSolver, early_sea: Opti
 ///   must not level it again.
 /// - Writes: `field`. With `hypsometry_earth` off, nothing, and `None`.
 ///
-/// After the sea level, the split it must keep, and before every stage that reads relief. Craters are not protected;
-/// R1.5's C-6 adds `impact_field` to the weight.
+/// After the sea level, the split it must keep, and before every stage that reads relief. With `crater_relief` (S9's, under
+/// `crater.own_age`; CO-10) the craters are lifted off, the ground levelled, and each put back at its own depth
+/// (`crater_age::level_under_craters`, which says why a protection weight would be wrong); `None` levels them with the ground.
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
 pub(crate) fn remap_land(
     p: &WorldParams,
     sea_level: f64,
@@ -527,6 +552,7 @@ pub(crate) fn remap_land(
     belt_weight: Option<Vec<f32>>,
     belt_drawn: bool,
     volcanic_field: &[f32],
+    crater_relief: Option<Vec<f32>>,
     field: &mut [f32],
 ) -> Option<Vec<bool>> {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
@@ -565,7 +591,11 @@ pub(crate) fn remap_land(
         };
         // Ruling KQ (d) (`WorldParams::hypsometry_kq`): only where belts were drawn in km. Classic worlds and shut gates
         // also reach `GAMMA_MAX` now and then, and their heights are the ones Rulings KI and KJ accepted.
-        level_land(p, field, sea_level, Some(&protect), p.hypsometry_kq && belt_drawn, None, gw, gh, world);
+        let level = |f: &mut [f32]| level_land(p, f, sea_level, Some(&protect), p.hypsometry_kq && belt_drawn, None, gw, gh, world);
+        match crater_relief {
+            Some(r) => cartalith_terrain::crater_age::level_under_craters(field, &r, sea_level, level),
+            None => level(field),
+        }
     }
     drop(belt_weight);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S12 land remap", "ran" => p.hypsometry_earth && causal_sea.is_none(), "field" => field, "land_at_remap" => land_at_remap);
@@ -608,7 +638,7 @@ pub(crate) fn old_volcano_kinds(
         let cell_km = p.map_width_km / gw as f64;
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
         if p.volc.kind_caldera && p.volc.edifice_model && p.volc.morphometry {
-            cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, field, &mut t.edifices, cell_km, world_top);
+            cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, field, &mut t.edifices, cell_km, world_top, p.volc.age_weathering);
         }
         let drift = |x: f64, y: f64| {
             let pid = plate_id[(y as usize).min(gh - 1) * gw + (x as usize).min(gw - 1)] as usize;
@@ -617,7 +647,8 @@ pub(crate) fn old_volcano_kinds(
         if p.volc.kind_supervolcano
             && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, field, base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)
         {
-            cartalith_terrain::volcano_kinds::stamp_supervolcano(field, volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim);
+            let aged = p.volc.age_weathering.then(|| cartalith_terrain::volcano_kinds::super_years(&t.edifices, &s));
+            cartalith_terrain::volcano_kinds::stamp_supervolcano(field, volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim, aged);
             super_site = Some(s);
         }
     }

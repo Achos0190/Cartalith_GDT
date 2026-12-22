@@ -1,0 +1,38 @@
+ARM|4242c800|off|nan 0|land 0.7651|sea 0.420000|ocean on river 0 of 39926|small lakes 24|lakes 80|lake cells 44298|no basin 0|top 6608|low -4197
+ARM|4242c800|c5|nan 0|land 0.7651|sea 0.420000|ocean on river 0 of 39925|small lakes 24|lakes 77|lake cells 44426|no basin 0|top 6688|low -4197
+ARM|4242c800|c6|nan 0|land 0.7652|sea 0.420000|ocean on river 0 of 39745|small lakes 27|lakes 71|lake cells 43311|no basin 0|top 6608|low -4197
+ARM|4242c800|both|nan 0|land 0.7652|sea 0.420000|ocean on river 0 of 39648|small lakes 28|lakes 70|lake cells 43485|no basin 0|top 6688|low -4197
+SAME|4242c800|volcanic true|impact place true
+ROWS|4242c800|20 20 20 20|c5 equals both true|off equals c6 true|late kinds off 3 c5 3 c6 3 both 3
+VC|4242c800|Strato|796 y|12491 cells|median 0.00 m|95% 0.1|most 5
+ARM|8h800|off|nan 0|land 0.0575|sea 0.774331|ocean on river 0 of 4460|small lakes 10|lakes 32|lake cells 959|no basin 0|top 7245|low -19216
+ARM|8h800|c5|nan 0|land 0.0577|sea 0.774254|ocean on river 0 of 4431|small lakes 11|lakes 32|lake cells 2237|no basin 0|top 7256|low -19207
+ARM|8h800|c6|nan 0|land 0.0575|sea 0.774329|ocean on river 0 of 4464|small lakes 10|lakes 31|lake cells 901|no basin 0|top 7245|low -19216
+ARM|8h800|both|nan 0|land 0.0577|sea 0.774251|ocean on river 0 of 4436|small lakes 10|lakes 30|lake cells 2179|no basin 0|top 7256|low -19207
+SAME|8h800|volcanic true|impact place true
+ROWS|8h800|60 60 60 60|c5 equals both true|off equals c6 true|late kinds off 1 c5 1 c6 1 both 1
+VC|8h800|Strato|677052 y|8893 cells|median 0.00 m|95% 0.0|most 13
+VC|8h800|Strato|629558 y|12726 cells|median 0.00 m|95% 0.0|most 9
+VC|8h800|Strato|656427 y|8983 cells|median 0.00 m|95% 0.0|most 9
+VC|8h800|Strato|655747 y|5723 cells|median 0.00 m|95% 0.0|most 12
+VC|8h800|Strato|44769 y|11143 cells|median 0.00 m|95% 0.0|most 9
+VC|8h800|Strato|227 y|19015 cells|median 0.00 m|95% 0.0|most 3
+VC|8h800|Strato|54 y|11745 cells|median 0.00 m|95% 0.1|most 15
+VC|8h800|Strato|172791 y|40089 cells|median 0.00 m|95% 0.0|most 15
+VC|8h800|Cinder|158253 y|391 cells|median 0.02 m|95% 0.0|most 0
+VC|8h800|Cinder|591289 y|139 cells|median 0.02 m|95% 0.0|most 0
+VC|8h800|Strato|553 y|9298 cells|median 0.00 m|95% 0.0|most 9
+VC|8h800|Strato|675352 y|7799 cells|median 0.00 m|95% 0.1|most 0
+VC|8h800|Strato|520670 y|4949 cells|median 0.00 m|95% 0.0|most 1
+ARM|1777c3200|off|nan 0|land 0.7033|sea 0.420000|ocean on river 0 of 79623|small lakes 39|lakes 103|lake cells 44962|no basin 0|top 9329|low -5865
+ARM|1777c3200|c5|nan 0|land 0.7033|sea 0.420000|ocean on river 0 of 79594|small lakes 38|lakes 102|lake cells 44854|no basin 0|top 9339|low -5865
+ARM|1777c3200|c6|nan 0|land 0.7033|sea 0.420000|ocean on river 0 of 79451|small lakes 51|lakes 95|lake cells 40715|no basin 0|top 9329|low -5859
+ARM|1777c3200|both|nan 0|land 0.7033|sea 0.420000|ocean on river 0 of 79487|small lakes 51|lakes 95|lake cells 40616|no basin 0|top 9339|low -5859
+SAME|1777c3200|volcanic false|impact place true
+ROWS|1777c3200|19 19 19 19|c5 equals both true|off equals c6 true|late kinds off 5 c5 5 c6 5 both 5
+ARM|9001cP|off|nan 0|land 0.7447|sea 0.420000|ocean on river 0 of 130079|small lakes 22|lakes 64|lake cells 12161|no basin 2122|top 7386|low -5034
+ARM|9001cP|c5|nan 0|land 0.7447|sea 0.420000|ocean on river 0 of 130074|small lakes 22|lakes 64|lake cells 12161|no basin 2122|top 7386|low -5034
+ARM|9001cP|c6|nan 0|land 0.7447|sea 0.420000|ocean on river 0 of 129991|small lakes 14|lakes 60|lake cells 12261|no basin 2122|top 7386|low -5034
+ARM|9001cP|both|nan 0|land 0.7447|sea 0.420000|ocean on river 0 of 129999|small lakes 14|lakes 60|lake cells 12255|no basin 2122|top 7386|low -5034
+SAME|9001cP|volcanic true|impact place true
+ROWS|9001cP|20 20 20 20|c5 equals both true|off equals c6 true|late kinds off 4 c5 4 c6 4 both 4

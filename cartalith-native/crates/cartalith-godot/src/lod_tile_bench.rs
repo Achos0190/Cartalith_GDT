@@ -91,7 +91,7 @@ fn lod_tile_bench() {
             temperature: ws.temperature.clone(),
             rainfall: ws.rainfall.clone(),
             flow: Some(ws.flow_discharge.clone()),
-            litho: Some(LithoSource { age: ws.age_field.clone(), volcanic: ws.volcanic_field.clone(), crust: ws.crust_field.clone(), resistance: ws.resistance_field.clone(), volcanoes: ws.volcanoes.clone() }),
+            litho: Some(LithoSource { age: ws.age_field.clone(), volcanic: ws.volcanic_field.clone(), crust: ws.crust_field.clone(), resistance: ws.resistance_field.clone(), volcanoes: ws.volcanoes.clone(), volcano_ages: p.volc.age_weathering }),
             appearance: a,
             color_space: ColorSpace::Srgb,
             ink: None,

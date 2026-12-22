@@ -22475,6 +22475,7 @@ impl WorldGen {
                     crust: ws.crust_field.clone(),
                     resistance: ws.resistance_field.clone(),
                     volcanoes: ws.volcanoes.clone(),
+                    volcano_ages: self.params.volc.age_weathering,
                 }),
             ),
             WorldSource::Loaded(save) => (

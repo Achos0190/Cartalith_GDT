@@ -1,0 +1,11 @@
+cartalith-native/crates/cartalith-civ/tests/civ_it/volcano_cx_bars.rs
+cartalith-native/crates/cartalith-engine/tests/stage_graph.txt
+stage_graph test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s / test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+stage_reference test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 96.49s
+test stage_reference_worlds_causal ... FAILED
+test traced::stage_reference_traces_causal ... FAILED
+thread 'stage_reference_worlds_causal' (9440) panicked at crates\cartalith-engine\tests\stage_reference.rs:290:5:
+thread 'traced::stage_reference_traces_causal' (11820) panicked at crates\cartalith-engine\tests\stage_reference.rs:346:9:
+test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 96.49s
+both3 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 180.48s
+trialdone

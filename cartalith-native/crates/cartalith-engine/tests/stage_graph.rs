@@ -875,7 +875,7 @@ fn invariants_of_every_order(g: &Graph) {
     };
     assert_eq!(drawn_in(&["build_plates", "window_plates", "planet_plates"]), ["S4b plates", "S4j orogeny"], "I-7, plates");
     assert_eq!(drawn_in(&["stamp_volcanoes_provinces_traced", "stamp_volcanoes_simple_traced"]), ["S8 volcanism"], "I-7, volcanoes");
-    assert_eq!(drawn_in(&["auto_crater_count", "stamp_craters"]), ["S9 craters"], "I-7, craters");
+    assert_eq!(drawn_in(&["auto_crater_count", "stamp_craters", "stamp_craters_on"]), ["S9 craters"], "I-7, craters");
 }
 
 /// The recorded worlds as `(name, rows)`, a row being its name and its `key=value` pairs.

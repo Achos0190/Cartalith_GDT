@@ -1,0 +1,26 @@
+C5S s4_planet1k off: 1 volcanoes by the seam, 0 of 2 domes and maars at it
+C5S s4_planet1k on : 1 volcanoes by the seam, 0 of 2 domes and maars at it
+C5S s28_planet1k off: 3 volcanoes by the seam, 0 of 6 domes and maars at it
+C5S s28_planet1k on : 3 volcanoes by the seam, 0 of 6 domes and maars at it
+C5S s39_planet1k off: 4 volcanoes by the seam, 0 of 1 domes and maars at it
+C5S s39_planet1k on : 4 volcanoes by the seam, 0 of 1 domes and maars at it
+C5S s41_planet1k off: 4 volcanoes by the seam, 0 of 0 domes and maars at it
+C5S s41_planet1k on : 4 volcanoes by the seam, 0 of 0 domes and maars at it
+C5S total (volcanoes by the seam, domes and maars at it, all domes and maars): off [12, 0, 135], on [12, 0, 144]
+C5S s4_planet off: 3 volcanoes by the seam, 0 of 10 domes and maars at it
+C5S s4_planet on : 3 volcanoes by the seam, 0 of 11 domes and maars at it
+C5S total (volcanoes by the seam, domes and maars at it, all domes and maars): off [3, 0, 120], on [3, 0, 124]
+C5S s129_planet on : 1 volcanoes by the seam, 0 of 20 domes and maars at it
+C5S s133_planet on : 7 volcanoes by the seam, 1 of 10 domes and maars at it
+C5S s136_planet on : 6 volcanoes by the seam, 1 of 14 domes and maars at it
+C5S s144_planet on : 9 volcanoes by the seam, 1 of 22 domes and maars at it
+C5S s17_planet on : 4 volcanoes by the seam, 0 of 6 domes and maars at it
+C5S s28_planet on : 8 volcanoes by the seam, 0 of 8 domes and maars at it
+C5S s40_planet on : 3 volcanoes by the seam, 0 of 12 domes and maars at it
+C5S s43_planet on : 7 volcanoes by the seam, 0 of 12 domes and maars at it
+C5S s49_planet on : 1 volcanoes by the seam, 0 of 11 domes and maars at it
+C5S s53_planet on : 9 volcanoes by the seam, 1 of 11 domes and maars at it
+C5S s82_planet on : 7 volcanoes by the seam, 0 of 24 domes and maars at it
+C5S s83_planet on : 2 volcanoes by the seam, 0 of 16 domes and maars at it
+C5S s105_planet on : 7 volcanoes by the seam, 0 of 8 domes and maars at it
+C5S s107_planet on : 8 volcanoes by the seam, 0 of 12 domes and maars at it

@@ -1,0 +1,10 @@
+Craters deeper in the finished map than a new one, switch on (the five worlds that have one):
+51203_earth_800 at (111,70): 1.6 km, 244 m against 226, on land 1, carved river at its centre: True
+314159_classic_800 at (983,1242): 1.51 km, 391 m against 213, on land 1, carved river at its centre: True
+4242_earth_1600 at (221,816): 1.7 km, 468 m against 240, on land 0, carved river at its centre: False
+4242_earth_1600 at (1222,134): 1.76 km, 457 m against 249, on land 1, carved river at its centre: True
+4242_earth_1600 at (837,809): 3.45 km, 343 m against 245, on land 1, carved river at its centre: False
+71077345_classic_1600 at (1344,457): 1.63 km, 461 m against 231, on land 1, carved river at its centre: True
+71077345_classic_1600 at (273,780): 4.75 km, 322 m against 278, on land 1, carved river at its centre: True
+246371_classic_3200 at (260,75): 3.68 km, 401 m against 251, on land 1, carved river at its centre: True
+land craters of these worlds: 316, with a carved river at the centre: 27

@@ -1,0 +1,38 @@
+Switch off, on commit 6d95ec633621dcd55adeff75798e5b21873000b2 (the evidence commit after it changes no code).
+
+== cartalith-terrain and cartalith-engine, all tests (goldens inside)
+1014 passed, 0 failed, 13 ignored
+== GT-trace, stage_reference --ignored (19 worlds, both orders)
+test stage_reference_worlds_through_the_causal_tail ... ok
+test traced::stage_reference_traces_through_the_causal_tail ... ok
+test traced::stage_reference_traces ... ok
+test stage_reference_worlds ... ok
+test traced::every_switch_reaches_a_reference_world ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 71.20s
+== GT-trace, stage_graph with the trace feature
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+GT-switch DUMPA: 209 lines, this step's ['WorldParams.crater: CraterParams.own_age: false']; the rest equal
+GT-switch DUMPE: 209 lines, this step's ['WorldParams.crater: CraterParams.own_age: false']; the rest equal
+GT-switch DUMPN: 46 lines, this step's []; the rest equal
+GT-switch DUMPK: 200 lines, this step's []; the rest equal
+GT-world: 420 recorded, 420 printed, 413 equal; moved: 7: ['WDIG|fresh|params', 'WDIG|keep|params', 'WDIG|open|params', 'WDIG|ops.erode|params', 'WDIG|ops.recompute|params', 'WDIG|ops.sculpt|params', 'WDIG|ops.sea|params']
+ALL EQUAL
+== GT-bench CPU
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+== GT-coast
+r0 90 run 90
+IDENTICAL
+== GT-layer: in cartalith-engine's tests above
+== GT-lint, whole workspace against R0 (988 diagnostics against 991; the 5 not in R0's list, none in this step's files)
+base 991 new 988
+new (line-insensitive) extra 5 gone 8
+EXTRA 1 ('clippy::collapsible_if', 'crates/cartalith-engine/src/stages/surface.rs', 'this `if` statement can be collapsed')
+EXTRA 1 ('clippy::type_complexity', 'crates/cartalith-engine/tests/layering.rs', 'very complex type used. Consider factoring parts into `type` definitions')
+EXTRA 2 ('clippy::unnecessary_cast', 'crates/cartalith-godot/src/export_digest.rs', 'casting to the same type is unnecessary (`i32` -> `i32`)')
+EXTRA 1 ('clippy::unnecessary_cast', 'crates/cartalith-godot/src/info_tile_digest.rs', 'casting to the same type is unnecessary (`i32` -> `i32`)')
+GONE 1 ('clippy::collapsible_if', 'crates/cartalith-engine/src/lib.rs', 'this `if` statement can be collapsed')
+GONE 4 ('clippy::approx_constant', 'crates/cartalith-llm/src/edit_actions.rs', 'approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found')
+GONE 1 ('clippy::approx_constant', 'crates/cartalith-erosion/src/passes.rs', 'approximate value of `f{32, 64}::consts::FRAC_1_SQRT_2` found')
+GONE 1 ('clippy::while_immutable_condition', 'crates/cartalith-civ/src/city_states.rs', 'variables in the condition are not mutated in the loop body')
+GONE 1 ('clippy::approx_constant', 'crates/cartalith-urban/src/fortify/tests.rs', 'approximate value of `f{32, 64}::consts::FRAC_PI_2` found')
+errors in new 0

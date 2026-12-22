@@ -1,0 +1,11 @@
+12:27 tree 4c8e26c3619485ea0a6991530398721398d669b8 head 582dde50d
+12:30 GT-trace, stage_reference: traces 19, worlds 19, causal traces 19, causal worlds 19; test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 180.37s
+12:31 GT-bench CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+12:32 GT-world 420 lines; differing from the C-2 preparation's: WDIG|fresh|params WDIG|open|params WDIG|keep|params WDIG|ops.erode|params WDIG|ops.sculpt|params WDIG|ops.sea|params WDIG|ops.recompute|params 
+12:53 GT-coast r0 90 run 90 IDENTICAL 
+12:54 GT-lod BENCH digest-of-digests 4a97a55f7595ebf8 
+12:56 GT-switch, the new key alone: DUMPA: 209 lines, 1 of age_weathering ['WorldParams.volc: VolcanismParams.age_weathering: false']; the rest 6a60b52abf NOT EQUAL;DUMPE: 209 lines, 1 of age_weathering ['WorldParams.volc: VolcanismParams.age_weathering: false']; the rest e1410a0a52 NOT EQUAL;DUMPN: 46 lines, 0 of age_weathering []; the rest 6e52791f9f equal to lane A;DUMPK: 200 lines, 0 of age_weathering []; the rest 99df3498ad equal to lane A;
+12:56 GT-save io test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.17s
+12:57 GT-layer test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+12:59 GT-lint base 991 new 989 new (line-insensitive) extra 6 gone 8 
+12:59 done
