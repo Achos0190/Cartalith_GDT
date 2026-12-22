@@ -956,6 +956,8 @@ func _ready() -> void:
 	## `_close_requested()` below carries the obligation to always resolve. See
 	## `DccApp._close_requested()` for the proof that it cannot trap the user.
 	get_tree().auto_accept_quit = false
+	## Godot drops that request while a dialog is open; this node, added before any dialog exists, keeps it coming.
+	add_child(preload("res://shell/modal_gate.gd").new())
 	## The six timeline layer toggles, before either composition builds a view
 	## of them -- see the §10a block.
 	_tl_load_layers()

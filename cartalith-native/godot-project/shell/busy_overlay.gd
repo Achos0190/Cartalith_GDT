@@ -429,6 +429,10 @@ func _enter() -> void:
 ## cancel and clean up (or call the engine) on it. They stay visible; they just stop listening.
 var _muted_windows: Array = []
 
+## Meta on a window that stays usable while the app is busy. Only `DccApp._ask_exit_while_busy` sets it; such a window must
+## never reach the engine, which the worker may hold.
+const ABOVE_BUSY := &"_dcc_above_busy"
+
 ## A card-and-scrim copy of this overlay living INSIDE one muted embedded window (`_mirrors`, keyed by
 ## the window's instance id).
 ##
@@ -477,10 +481,11 @@ func _mute_subwindows() -> void:
 	## `get_embedded_subwindows()` never lists a NATIVE window (PW-0 measured a click landing in one
 	## during a generate), so the pop-outs are added from `PopoutHost.native_windows()`. They are muted
 	## and mirrored exactly like an embedded dialog; with none open (the default) this adds nothing.
+	## A window marked `ABOVE_BUSY` keeps its input: the question the title bar's x asks during a run must be answerable.
 	var targets: Array = vp.get_embedded_subwindows().duplicate()
 	targets.append_array(PopoutHost.native_windows(get_tree()))
 	for w in targets:
-		if w is Window and not (w as Window).gui_disable_input:
+		if w is Window and not (w as Window).gui_disable_input and not w.has_meta(ABOVE_BUSY):
 			(w as Window).gui_disable_input = true
 			_muted_windows.append(w)
 	for w in _muted_windows:

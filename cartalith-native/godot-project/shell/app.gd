@@ -7293,14 +7293,45 @@ func _close_requested() -> void:
 		get_tree().quit()
 		return
 	_quit_asked = true
-	_quit_prompt = confirm_unsaved_world("Exit Cartalith", "Exit the app?",
-		"Discard and exit", "Save and exit", func(): get_tree().quit())
+	_quit_prompt = _ask_exit_while_busy() if busy_overlay != null and busy_overlay.is_blocking() \
+		else confirm_unsaved_world("Exit Cartalith", "Exit the app?",
+			"Discard and exit", "Save and exit", func(): get_tree().quit())
 	if not (is_instance_valid(_quit_prompt) and _quit_prompt.visible):
 		get_tree().quit()
 		return
 	_quit_prompt.tree_exiting.connect(func():
 		_quit_prompt = null
 		_quit_asked = false)
+
+## The exit question while the app is busy (a generation, an export, a save). The ordinary one cannot be asked then: its Save
+## needs the engine, which the worker holds, and `busy_overlay.gd` takes the input of every window but one marked
+## `ABOVE_BUSY`. So this one offers to leave without saving or to keep waiting (also Enter and Escape), and the moment the app is
+## idle again the ordinary question takes its place. Returns the dialog, for `_close_requested`. Must never touch the engine.
+func _ask_exit_while_busy() -> AcceptDialog:
+	var card := DccWidgets.modal_card(self, "Exit Cartalith", DccWidgets.MODAL_CONFIRM)
+	var dlg: AcceptDialog = card["dialog"]
+	dlg.set_meta(BusyOverlay.ABOVE_BUSY, true)
+	DccWidgets.modal_prose(card["body"], "Cartalith is still busy, so nothing can be saved until it is done. Exit the app anyway?")
+	DccWidgets.modal_choices(card, {
+		"destructive": {"text": "Discard and exit", "on": func(): get_tree().quit()},
+		"safe": {"text": "Keep waiting", "on": func(): pass},
+	})
+	dlg.visibility_changed.connect(func():
+		if not dlg.visible and not dlg.is_queued_for_deletion():
+			dlg.queue_free())
+	DccWidgets.modal_present(card, self)
+	_ask_again_when_idle(dlg)
+	return dlg
+
+## Swaps `dlg`, if it is still open when the app is idle, for the ordinary exit question. Must never answer it.
+func _ask_again_when_idle(dlg: AcceptDialog) -> void:
+	while is_instance_valid(dlg) and dlg.visible and busy_overlay.is_blocking():
+		await get_tree().process_frame
+	if not is_instance_valid(dlg) or not dlg.visible:
+		return
+	dlg.hide()
+	await dlg.tree_exited
+	_close_requested()
 
 ## True once a refused exit has already told the person their note could not be made safe; the NEXT
 ## close request then quits anyway, so a vault that can never be written (a vanished drive) cannot

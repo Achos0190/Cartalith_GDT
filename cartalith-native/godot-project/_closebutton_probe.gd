@@ -1,0 +1,345 @@
+extends Node
+## **The title bar's x always gets an answer** (`shell/modal_gate.gd`, 2026-12-23). Windows only, windowed, under a scratch
+## APPDATA. The shell runs in the REAL main window, not in a SubViewport: only there does Godot hold back both the close and
+## the input behind a dialog. Closes are real window messages (`_post`), clicks and keys go through `Window.push_input`.
+##
+##   Godot_v4.8-stable_win64_console.exe --path . --resolution 1600x900 res://_closebutton_probe.tscn -- --leg world
+##   tablet: --resolution 1280x800 ... --force-touch     phone: --resolution 393x852 ... --force-touch
+##
+## Legs, one process each, because three of them end the app:
+##   world      every window a command opens, the New-world form, the start screen, a regenerate question, a confirmation, the
+##              save browser and a question over a dialog: each open in turn, x pressed, and the ordinary exit question must
+##              appear on top with the dialog still open under it; Cancel (a real click) leads back to the dialog. The rows
+##              `TABLE` name each window; without the fix they are the census of what swallowed the close.
+##   welcome    no world: clicks and keys do not reach the shell behind the start screen; then the x ends the app.
+##   welcome_sys, welcome_alt   the same end through the system menu's Close (what the x sends) and through Alt+F4.
+##   busy       x during a regenerate: a question that can be answered; it becomes the ordinary one when the run is over.
+##   busy_exit  x during a regenerate, "Discard and exit" ends the app.
+##   first_run  x during a first generation (nothing to lose) ends the app.
+## A leg that ends the app has passed only if `CLOSED BY` is printed and the exit code is 0. Exit 1 = a check failed, 2 = could
+## not run, 3 = the watchdog.
+
+## Commands the walk does not run: they leave the app, open the system's own window, or change the world under the walk.
+const SKIP := "(?i)(quit|exit|open project|save|load|import|browse|generate|new world|new seed|clear|reset|delete|remove|bake|finalize|restart|undo|redo|recompute|regenerate|storage|assistant|close project|revert|center landmasses)"
+
+var app: Node
+var _checks := 0
+var _fails := 0
+var _leg := "world"
+var _ending := false
+var _spy: Spy
+var _close_seen := 0
+
+## Counts the presses and keys that get past a dialog into the shell. First in the shell, so it hears an event last.
+class Spy extends Node:
+	var n := 0
+	func _unhandled_input(e: InputEvent) -> void: _count(e)
+	func _input(e: InputEvent) -> void: _count(e)
+	func _count(e: InputEvent) -> void:
+		if (e is InputEventMouseButton or e is InputEventKey or e is InputEventScreenTouch) and e.is_pressed():
+			n += 1
+
+
+func _ok(what: String, cond: bool, detail := "") -> bool:
+	_checks += 1
+	if not cond: _fails += 1
+	print("CLOSEBTN %s  %s%s" % ["ok  " if cond else "FAIL", what, "" if detail == "" else "  -- " + detail])
+	return cond
+
+
+func _frames(n: int) -> void:
+	for _i in n: await get_tree().process_frame
+
+
+func _finish() -> void:
+	print("RESULT %s  checks=%d fails=%d" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
+	_ending = false
+	## The walk presses Preferences > Diagnostic trace; its writer thread is the exit crash of 2026-12-22 and not this probe's.
+	Trace.stop()
+	get_tree().quit(1 if _fails > 0 else 0)
+
+
+## Said when the app ends without the probe having asked for it: the close did it.
+func _exit_tree() -> void:
+	if _ending:
+		print("CLOSEBTN ok    the x ended the app\nRESULT PASS  CLOSED BY the x  checks=%d fails=%d" % [_checks + 1, _fails])
+
+
+## A real message to the main window: "close" is WM_CLOSE, "sys" WM_SYSCOMMAND/SC_CLOSE (what the title bar's x sends), "alt"
+## a pressed F4 with the Alt bit, which Windows itself turns into SC_CLOSE.
+func _post(how := "close") -> void:
+	var m: String = {"close": "0x10,0,0", "sys": "0x112,0xF060,0", "alt": "0x104,0x73,0x203E0001"}[how]
+	var hwnd := DisplayServer.window_get_native_handle(DisplayServer.WINDOW_HANDLE)
+	var rc := OS.execute("python", ["-I", "-c", "import ctypes,ctypes.wintypes as w; u=ctypes.windll.user32; u.PostMessageW.argtypes=[w.HWND,w.UINT,ctypes.c_size_t,ctypes.c_size_t]; raise SystemExit(0 if u.PostMessageW(%d,%s) else 1)" % [hwnd, m]])
+	if rc != 0:
+		_ok("CONTROL: the close message was posted", false, "rc %d" % rc)
+
+
+## A left click (and on the touch forms the finger it comes from) at `at`, in window pixels.
+func _click(at: Vector2) -> void:
+	for down in [true, false]:
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = down
+		b.position = at
+		b.global_position = at
+		get_window().push_input(b)
+		if "--force-touch" in OS.get_cmdline_user_args():
+			var t := InputEventScreenTouch.new()
+			t.pressed = down
+			t.position = at
+			get_window().push_input(t)
+		await _frames(2)
+
+
+func _key(code: Key) -> void:
+	for down in [true, false]:
+		var k := InputEventKey.new()
+		k.keycode = code
+		k.physical_keycode = code
+		k.pressed = down
+		get_window().push_input(k)
+		await _frames(2)
+
+
+## The middle of `c` in window pixels, whichever embedded window it lies in.
+func _mid(c: Control) -> Vector2:
+	var p := c.get_global_transform_with_canvas() * (c.size * 0.5)
+	var w := c.get_window()
+	if w != get_window(): p = w.get_final_transform() * p + Vector2(w.position)
+	return get_window().get_final_transform() * p
+
+
+func _button(root: Node, text: String) -> Button:
+	for b in root.find_children("*", "Button", true, false):
+		if (b as Button).is_visible_in_tree() and (b as Button).text == text: return b
+	return null
+
+
+func _shown() -> Array:
+	var out: Array = []
+	for w in get_window().get_embedded_subwindows():
+		if w.visible and not w is Popup: out.append(w)
+	return out
+
+
+## Waits until the exit question is on screen; false after `secs`.
+func _question(secs := 2.0) -> bool:
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < secs * 1000.0:
+		if is_instance_valid(app._quit_prompt) and app._quit_prompt.visible: return true
+		await get_tree().process_frame
+	return false
+
+
+## Presses the x while `w` is open and checks the whole answer: question on top, `w` untouched, nothing let through behind,
+## Cancel leads back to `w`.
+func _x_over(w: Window, what: String) -> void:
+	await _frames(20)
+	if not is_instance_valid(w) or not w.visible: return
+	var name_ := "%s [%s]" % [what, w.title if w.title != "" else String(w.name)]
+	var excl := w.exclusive
+	var seen := _close_seen
+	_post()
+	var asked: bool = await _question()
+	print("CLOSEBTN TABLE %-7s exclusive=%s  %s" % ["answers" if _close_seen > seen else "SWALLOWS", excl, name_])
+	if not _ok("x over %s: the exit question comes" % name_, asked): return
+	await _frames(6)
+	var q: AcceptDialog = app._quit_prompt
+	var subs := get_window().get_embedded_subwindows()
+	_ok("... on top of everything and with the keyboard", subs[-1] == q and q.has_focus(), "top=%s" % subs[-1].title)
+	_ok("... and the dialog under it is still open", is_instance_valid(w) and w.visible)
+	_spy.n = 0
+	await _click(_outside())
+	await _key(KEY_F9)
+	_ok("... and a click beside it and a key do not reach the shell", _spy.n == 0, "%d events" % _spy.n)
+	var cancel := _button(q, "Cancel")
+	if not _ok("CONTROL: the question has its Cancel", cancel != null): return
+	await _click(_mid(cancel))
+	await _frames(6)
+	_ok("... Cancel closes the question and nothing else", not is_instance_valid(app._quit_prompt) and is_instance_valid(w) and w.visible)
+
+
+## A point of the main window outside every open dialog, or the top left corner when a dialog covers all of it (the phone).
+func _outside() -> Vector2:
+	var size := Vector2(get_window().size)
+	var f := get_window().get_final_transform()
+	for at in [Vector2(6, size.y * 0.5), Vector2(size.x * 0.5, 6), Vector2(size.x - 6, size.y * 0.5), Vector2(size.x * 0.5, size.y - 6)]:
+		var free := true
+		for w in _shown():
+			var r := Rect2(Vector2(w.position) - Vector2(8, 40), Vector2(w.size) + Vector2(16, 48))
+			if (f * r).has_point(at): free = false
+		if free: return at
+	return Vector2(6, 6)
+
+
+func _put_away(w) -> void:
+	if is_instance_valid(w) and w.visible: w.hide()
+	await _frames(4)
+
+
+func _ready() -> void:
+	var a := OS.get_cmdline_user_args()
+	if a.has("--leg"): _leg = a[a.find("--leg") + 1]
+	if DisplayServer.get_name() != "Windows":
+		print("ABORT run windowed on Windows")
+		get_tree().quit(2)
+		return
+	get_tree().create_timer(900.0).timeout.connect(func():
+		print("CLOSEBTN FAIL  WATCHDOG")
+		_ending = false
+		get_tree().quit(3))
+	get_window().close_requested.connect(func(): _close_seen += 1)
+	app = load("res://shell/app.tscn").instantiate()
+	add_child(app)
+	_spy = Spy.new()
+	app.add_child(_spy)
+	app.move_child(_spy, 0)
+	var t := Time.get_ticks_msec()
+	while _shown().is_empty() and Time.get_ticks_msec() - t < 20000: await get_tree().process_frame
+	await _frames(30)
+	print("CLOSEBTN form: touch=%s phone=%s window=%s" % [DccTheme.is_touch(), DccTheme.is_phone(), get_window().size])
+	if not _ok("CONTROL: the start screen is up", not _shown().is_empty()): return _finish()
+	match _leg:
+		"welcome": await _leg_welcome("close")
+		"welcome_sys": await _leg_welcome("sys")
+		"welcome_alt": await _leg_welcome("alt")
+		"first_run":
+			await _put_away(_shown()[0])
+			_run(1200, 768)
+			await _frames(30)
+			_ok("CONTROL: the app is generating and has no world", app.bridge.generating and not app.bridge.has_world)
+			await _expect_end("close", 120.0)
+		_:
+			var start: Window = _shown()[0]
+			await _put_away(start)
+			_run(1200)
+			await _until_idle()
+			if not _ok("CONTROL: there is a world", app.bridge.has_world): return _finish()
+			if _leg == "world": await _leg_world(start)
+			else: await _leg_busy()
+
+
+## Starts a generation. `cells` across: 256 is done in about a second, 768 leaves time to press something during the run.
+func _run(seed_: int, cells := 256) -> void:
+	app.bridge.generate({"seed": seed_, "width_km": 1200.0, "grid_w": cells, "grid_h": cells * 3 / 4, "archetype": "", "villages": true, "sea_level": 0.42})
+
+
+func _until_idle() -> void:
+	while app.bridge.generating or app.busy_overlay.is_blocking(): await get_tree().process_frame
+	await _frames(30)
+
+
+## Presses the x and gives the app `secs` to end; still being here is the failure.
+func _expect_end(how: String, secs := 8.0) -> void:
+	_ending = true
+	print("CLOSEBTN pressing the x (%s)" % how)
+	_post(how)
+	await get_tree().create_timer(secs).timeout
+	_ending = false
+	_ok("the x ends the app", false, "still running after %.0f s, question open: %s" % [secs, is_instance_valid(app._quit_prompt) and app._quit_prompt.visible])
+	_finish()
+
+
+func _leg_welcome(how: String) -> void:
+	var w: Window = _shown()[0]
+	_spy.n = 0
+	var size := Vector2(get_window().size)
+	for at in [_outside(), Vector2(size.x * 0.03, size.y * 0.3), Vector2(size.x * 0.5, 8), Vector2(size.x * 0.97, size.y * 0.6), Vector2(size.x * 0.1, size.y - 8)]:
+		await _click(at)
+	for k in [KEY_TAB, KEY_F9, KEY_Q, KEY_DELETE, KEY_Y]: await _key(k)
+	_ok("5 clicks beside the start screen and 5 keys do not reach the shell", _spy.n == 0, "%d events" % _spy.n)
+	_ok("... and the start screen is still open", w.visible)
+	await _put_away(w)
+	_spy.n = 0
+	await _click(_outside())
+	await _key(KEY_F9)
+	_ok("CONTROL: with it closed the same click and key do", _spy.n >= 2, "%d events" % _spy.n)
+	app.open_welcome()
+	await _frames(30)
+	_ok("CONTROL: the start screen is open again", not _shown().is_empty())
+	await _expect_end(how)
+
+
+func _leg_world(start: Window) -> void:
+	## The walk: every menu command that opens a window.
+	var idx := CommandIndex.new()
+	idx.build(app, app.bridge, true)
+	var skip := RegEx.create_from_string(SKIP)
+	var done := {}
+	var seen := {}
+	for row in idx.all():
+		var title := String(row.get("title", ""))
+		if String(row.get("kind", "")) != "menu" or not bool(row.get("available", true)) or done.has(title) or skip.search(title) != null: continue
+		done[title] = true
+		var before := _shown()
+		idx._fire(row)
+		await _frames(10)
+		for w in _shown():
+			if before.has(w): continue
+			if not seen.has(w.get_instance_id()): await _x_over(w, title)
+			seen[w.get_instance_id()] = true
+			await _put_away(w)
+	_ok("CONTROL: the walk opened windows", seen.size() >= 10, "%d" % seen.size())
+	## What the walk leaves out.
+	app.open_welcome()
+	await _x_over(_top(), "start screen, over a world")
+	await _put_away(_top())
+	app.open_new_world()
+	await _x_over(_top(), "new world")
+	await _put_away(_top())
+	app.save_project_as()
+	await _x_over(_top(), "save browser")
+	await _put_away(_top())
+	var went := [false]
+	var ask: AcceptDialog = preload("res://shell/regenerate_cards.gd").ask(app, {}, func(): went[0] = true)
+	await _x_over(ask, "question before a regenerate")
+	var conf := DccWidgets.confirm(app, "Confirm", "A question.", "Yes", func(): went[0] = true, func(): went[0] = true)
+	await _frames(6)
+	_ok("CONTROL: a second dialog lies over the first", _shown().size() >= 2)
+	await _x_over(conf, "confirmation over a dialog")
+	_ok("no open question was answered by the x", not went[0] and is_instance_valid(ask) and ask.visible)
+	await _put_away(conf)
+	await _put_away(ask)
+	## Nothing open: as it always was.
+	_post()
+	_ok("x with nothing open: the exit question comes", await _question())
+	_finish()
+
+
+## The last opened window that is showing, or null.
+func _top() -> Window:
+	var s := _shown()
+	return null if s.is_empty() else s[-1]
+
+
+func _leg_busy() -> void:
+	_run(1201, 768)
+	while not app.busy_overlay.is_blocking(): await get_tree().process_frame
+	await _frames(6)
+	_ok("CONTROL: a generation runs with a world open", app.bridge.generating and app.bridge.has_world)
+	_post()
+	if not _ok("x during a run: a question comes", await _question()): return _finish()
+	await _frames(6)
+	if _leg == "busy_exit":
+		var out := _button(app._quit_prompt, "Discard and exit")
+		if not _ok("CONTROL: it offers to leave", out != null and app.bridge.generating): return _finish()
+		_ending = true
+		await _click(_mid(out))
+		await get_tree().create_timer(120.0).timeout
+		_ending = false
+		_ok("Discard and exit ends the app", false)
+		return _finish()
+	_ok("... that does not offer to save", _button(app._quit_prompt, "Save and exit") == null)
+	var wait := _button(app._quit_prompt, "Keep waiting")
+	if _ok("CONTROL: it offers to wait, and the run is still on", wait != null and app.bridge.generating):
+		await _click(_mid(wait))
+		await _frames(6)
+		_ok("... Keep waiting answers it during the run", not is_instance_valid(app._quit_prompt) and app.bridge.generating)
+	_post()
+	_ok("a second x asks again", await _question())
+	var first = app._quit_prompt
+	await _until_idle()
+	_ok("the run is over: the ordinary question has taken its place", await _question() and app._quit_prompt != first and _button(app._quit_prompt, "Save and exit") != null)
+	_ok("... and the run was not disturbed", app.bridge.has_world)
+	_finish()
