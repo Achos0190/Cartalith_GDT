@@ -3381,3 +3381,10 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
       dexide"*). Amends Ruling DQ item 2, which shipped `claude-sonnet-5-5`. **Report only for now**, no app change until
       the owner says so (`cartalith-native/docs/evidence/llm-claude-5-6-2026-12-22/README.md`).
     - **For this project's own agents, Sonnet means `claude-sonnet-5-6`** (`.claude/settings.json`, from the next session).
+24. **Shell answers** (owner, 2026-12-22):
+    - **S-04 approved on its pictures** (OG-10): the dock's town thumbnail uses the City Viewer's framing; it merges once
+      its check passes.
+    - **A very wide river is limited in both the thumbnail and the City Viewer:** part of the river shows and the houses
+      keep at least about 60 % of their size. Pictures first.
+    - **The faction names in CIVIL's "Territory, food and resources" are fixed now** (`_fill_faction_economy` used the
+      faction id as an array index).
