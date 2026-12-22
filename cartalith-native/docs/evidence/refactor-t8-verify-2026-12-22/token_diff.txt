@@ -1,0 +1,376 @@
+##### tectonic_substrate: old 3321 tokens, new inlined 3666 tokens
+[4013|driver] ..p . gw «; let gh = p . gh ; let world = p . world» => «» ; let gpu_device..
+[4024|warp] ..let warp = «» => «⟦warp let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let warp =» compute_warp ( gw..
+[4024|warp] .., world ) «» => «; cartalith_terrain :: stage_trace! ( "tectonic_substrate" , "S4a warp" , "warp_x" => warp . as_ref ( ) . map ( | w | & w . 0 ) , "warp_y" => warp . as_ref ( ) . map ( | w | & w . 1 ) ) ; warp ⟧warp» ; let (..
+[4033|driver] .., } ; «cartalith_terrain :: stage_trace! ( "tectonic_substrate" , "S4a warp" , "warp_x" => warp_x , "warp_y" => warp_y ) ;» => «» let window_cf =..
+[4044|plates] ..window_frame ) = «» => «⟦plates let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let ( plates , window_id , window_frame ) =» if window_cf ...
+[4044|plates] ..) = if «window_cf . is_some ( )» => «windowed» { let (..
+[4050|plates] ..( "{window_frame:?}" ) «» => «) ; ( plates , window_id , window_frame ) ⟧plates ; let plate_id = ⟦plate_id let ( gw , gh , world ) = ( p . gw , p . gh , p . world» ) ; let..
+[4075|plate_id] .., world , «&» => «» plates , warp_x..
+[4077|plate_id] .., world , «&» => «» plates , warp_x..
+[4079|plate_id] ..=> plate_id ) «» => «; plate_id ⟧plate_id ; let ( window_crust , coast_relief ) = ⟦window_crust let gw = p . gw» ; let (..
+[4091|window_crust] ..( cf , «&» => «» plate_id , &..
+[4091|window_crust] ..& plate_id , «&» => «» plates , p..
+[4097|window_crust] ..coast_relief ) ; «» => «( window_crust , coast_relief ) ⟧window_crust ; let stress = ⟦stress let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ;» let stress =..
+[4097|stress] .., world , «&» => «» plate_id , &..
+[4097|stress] ..& plate_id , «&» => «» plates , tect_vel..
+[4097|stress] ..blur_r , window_crust «. as_deref ( )» => «» ) ; cartalith_terrain..
+[4098|stress] ..stress . shear_field «» => «) ; stress ⟧stress ; let flexure_field = ⟦flexure let ( gw , gh , world ) = ( p . gw , p . gh , p . world» ) ; let..
+[4107|flexure] ..flexure_field ) ; «» => «flexure_field ⟧flexure ;» let window =..
+[4107|driver] ... is_some ( «» => «) ; let ( base_raw , base_field ) = ⟦base_field let ( gw , gh , world ) = ( p . gw , p . gh , p . world» ) ; let..
+[4137|base_field] ..base_field ) ; «» => «( base_raw , base_field ) ⟧base_field ; let age_field = ⟦age let ( gw , gh ) = ( p . gw , p . gh ) ;» let age_field =..
+[4143|age] ..age_field ) ; «» => «age_field ⟧age ; let heterogeneity_field = ⟦heterogeneity let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ;» let heterogeneity_field =..
+[4143|heterogeneity] .., world , «&» => «» age_field , warp_x..
+[4162|heterogeneity] ..heterogeneity_field ) ; «» => «heterogeneity_field ⟧heterogeneity ;» let belt_frame =..
+[4163|driver] ..or_else ( || «» => «p .» world . then..
+[4167|driver] ..) ; let «height_params» => «height» = HeightParams {..
+[4167|driver] ..let height_params = «» => «substrate :: HeightFormula { gw , gh : p . gh , base_field : & base_field , stress_field : & stress . stress_field , flexure_field : & flexure_field , heterogeneity_field : & heterogeneity_field , age_field : & age_field , warp_x , warp_y , params : ⟦height_params» HeightParams { nf..
+[4168|height_params] ..:: terrain_detail_k ( «» => «p .» gw , p..
+[4175|height_params] ..hetero , world «» => «: p . world» , ridged :..
+[4177|height_params] ..ridged , } «» => «⟧height_params , }» ; let height..
+[4178|driver] ..} ; let «height» => «substrate :: Orogeny { oro , stamps , envelope , arc_stamps }» = | o..
+[4178|orogeny] ..let height = «| o : Option < & [ f32 ] > | { compute_height» => «⟦orogeny let» ( gw ,..
+[4179|orogeny] .., gh , «& base_field» => «world ) = ( p . gw» , & stress..
+[4179|orogeny] ..& base_field , «& stress» => «p» . stress_field ,..
+[4179|orogeny] ..& stress . «stress_field» => «gh» , & flexure_field..
+[4179|orogeny] ... stress_field , «& flexure_field , & heterogeneity_field , & age_field , warp_x , warp_y , o , & height_params» => «p . world» ) } ;..
+[4180|orogeny] ..& height_params ) «}» => «» ; # [..
+[4185|orogeny] ..) } ; «# [ allow ( clippy :: type_complexity ) ]» => «» let mut envelope..
+[4186|orogeny] ..: Option < «( Vec < f32 > , Vec < f32 > , Vec < f32 > , Vec < cartalith_terrain :: belt :: MarginLine > , f32 , bool , cartalith_terrain :: belt :: Arcs , Vec < [ f32 ; 2 ] > )» => «CausalEnvelope» > = None..
+[4201|orogeny] ..seed , plate_id «: & plate_id» => «» , plates :..
+[4202|orogeny] ..& plate_id , «plates : &» => «» plates , vel..
+[4205|orogeny] .., crust : «&» => «» base_raw , boundary_type..
+[4249|orogeny] ... stress_field , «&» => «» base_raw , gw..
+[4250|orogeny] ..) ; height «» => «. of» ( Some (..
+[4257|orogeny] ... stress_field , «&» => «» base_raw , gw..
+[4266|orogeny] ..raw0 = height «» => «. of» ( Some (..
+[4282|orogeny] ..= Some ( «(» => «CausalEnvelope {» raw0 , height..
+[4282|orogeny] ..( raw0 , «» => «under :» height ( Some..
+[4282|orogeny] ..raw0 , height «» => «. of» ( Some (..
+[4282|orogeny] .., env_m , «» => «lines :» belt . lines..
+[4282|orogeny] .., front , «» => «arc :» belt . arc..
+[4282|orogeny] ..) , normal «)» => «, }» ) ; belt..
+[4303|orogeny] ..arc_stamps ) ; «» => «Orogeny { oro , stamps , envelope , arc_stamps } ⟧orogeny ; let ( field , belt_env ) = ⟦height» let raw_height =..
+[4303|height] ..else { height «» => «. of» ( oro ...
+[4303|height] ..height ( oro «. as_deref ( )» => «» ) } ;..
+[4318|height] ..= match ( «&» => «» stamps , envelope..
+[4319|height] .., Some ( «» => «envelope ) ) => { let» ( raw0 ,..
+[4319|height] ..Some ( ( «» => «field , belt ) = ⟦causal_height let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let CausalEnvelope {» raw0 , under..
+[4319|causal_height] ..arc , normal «) ) ) => {» => «} = envelope ;» let ( mut..
+[4395|causal_height] .., crust : «&» => «» base_raw , boundary_mask..
+[4412|causal_height] ..} ) ; «belt_env = Some» => «» ( BeltEnvelope {..
+[4412|causal_height] ..= Some ( «» => «field ,» BeltEnvelope { env_m..
+[4412|causal_height] .., beds } «» => «) ⟧causal_height ; belt_env = Some ( belt» ) ; field..
+[4415|height] .., & height «» => «. of» ( Some (..
+[4418|height] ..( ) ) «» => «; ( field , belt_env ) ⟧height» ; let belt_rock..
+equal tokens 3158
+##### generate_terrain_inner: old 7861 tokens, new inlined 8674 tokens
+[4666|driver] ..:: EXTENT_SCALE ) «; let gw = p . gw ; let gh = p . gh ; let world = p . world» => «» ; let (..
+[4690|continentality] ..let continental_field = «» => «⟦continentality let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let continental_field =» if p ...
+[4702|continentality] ..None } ; «» => «cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , "S2 continentality" , "continental_field" => continental_field ) ; continental_field ⟧continentality ;» let world_structure_arg =..
+[4706|driver] ..} ) ; «cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , "S2 continentality" , "continental_field" => continental_field ) ;» => «» crate :: progress..
+[4753|driver] ..( ) ; «» => «let ( gpu_set , routing ) = ⟦devices_and_routing» let gpu_set =..
+[4788|devices_and_routing] ..) ) ; «» => «( gpu_set , Routing { integrate : p . integrate_drainage , rough , rough_seed , tilt } ) ⟧devices_and_routing ;» let Substrate {..
+[4788|driver] .., age_field , «» => «mut» field , oro..
+[4788|driver] .., belt_rock , «mut» => «» belt_env } =..
+[4796|driver] ..gpu_stages_used , ) «; let mut field = field» => «» ; cartalith_terrain ::..
+[4807|driver] ..) ; let «» => «sea = ⟦arc_islands_sea let» arc_islands : Option..
+[4808|arc_islands_sea] ..> = belt_env «. as_ref ( )» => «» . filter (..
+[4810|arc_islands_sea] ... raw0 , «&» => «» field , &..
+[4812|arc_islands_sea] ..= belt_env . «as_ref ( ) .» => «» map ( |..
+[4818|arc_islands_sea] ..causal_sea ) ; «» => «SeaSolver { arc_islands , causal_sea } ⟧arc_islands_sea ;» let solve_sea =..
+[4818|driver] ..) ; let «solve_sea» => «OrogenRelief { orogen_belt , belt_weight , cb7_rock }» = | f..
+[4818|orogen_relief] ..let solve_sea = «| f : & [ f32 ] | match & arc_islands { Some» => «⟦orogen_relief let» ( m )..
+[4819|orogen_relief] ..{ Some ( «m» => «gw , gh , world» ) => world_sea_level_without..
+[4819|orogen_relief] ..( m ) «=> world_sea_level_without» => «=» ( m ,..
+[4819|orogen_relief] ..=> world_sea_level_without ( «m , f» => «p . gw» , p ...
+[4819|orogen_relief] .., p . «world_structure . continentality ) , None => world_sea_level ( causal_sea . is_some ( ) , f» => «gh» , p ...
+[4820|orogen_relief] .., p . «world_structure . continentality» => «world» ) , }..
+[4820|orogen_relief] ... continentality ) «, }» => «» ; let mut..
+[4841|orogen_relief] ..{ apply_world_structure_sea_level ( «&» => «» field , p..
+[4849|orogen_relief] ..causal_zone = belt_rock «. as_ref ( )» => «» . filter (..
+[4854|orogen_relief] ..zip ( belt_rock «. as_ref ( )» => «» ) . filter..
+[4858|orogen_relief] ..= orogen_relief_stage ( «& mut» => «» field , &..
+[4891|orogen_relief] ..belt_env ) ; «» => «OrogenRelief { orogen_belt , belt_weight , cb7_rock } ⟧orogen_relief ;» let mut resistance_field..
+[4891|driver] ..) ; let «mut» => «resistance_field = ⟦resistance let ( gw , gh ) = ( p . gw , p . gh ) ; let» resistance_field = if..
+[4892|resistance] ..:: resistance_from_crust ( «&» => «» base_raw , &..
+[4892|resistance] ..& base_raw , «&» => «» age_field ) }..
+[4894|resistance] .., gh , «&» => «» plate_id , &..
+[4894|resistance] ..& plate_id , «&» => «» plates , &..
+[4894|resistance] ..& plates , «&» => «» age_field ) }..
+[4896|resistance] ..=> resistance_field ) «» => «; resistance_field ⟧resistance» ; crate ::..
+[4900|driver] ..[ 0f32 ; «» => «p .» gw * gh..
+[4900|driver] ..; gw * «» => «p .» gh ] ;..
+[4901|driver] ..[ 0f32 ; «» => «p .» gw * gh..
+[4901|driver] ..; gw * «» => «p .» gh ] ;..
+[4901|driver] ..* gh ] «» => «; let mut volcano_trace = ⟦volcanism let ( gw , gh , world ) = ( p . gw , p . gh , p . world )» ; let mut..
+[4928|volcanism] ..:: apply_world_structure_sea_level ( «&» => «» field , p..
+[4950|volcanism] ..] ) , «&» => «» plate_id , &..
+[4951|volcanism] ..& plate_id , «&» => «» plates , volc_count..
+[4954|volcanism] ... age , «& mut» => «» field , &..
+[4955|volcanism] ..mut field , «& mut» => «» volcanic_field , edifice..
+[4970|volcanism] ... age , «& mut» => «» field , &..
+[4971|volcanism] ..mut field , «& mut» => «» volcanic_field , edifice..
+[4985|volcanism] ..:: rift_trend ( «&» => «» plate_id , &..
+[4985|volcanism] ..& plate_id , «&» => «» plates , gw..
+[4988|volcanism] ..edifices ) ) «» => «) ; volcano_trace ⟧volcanism ; ⟦craters let ( gw , gh ) = ( p . gw , p . gh» ) ; let..
+[5040|craters] ... orogen_relief , «& mut» => «» field , &..
+[5041|craters] ..mut field , «& mut» => «» impact_field , )..
+[5063|craters] ..crater_count ) ; «» => «⟧craters ; let ( world_top , early_sea ) = ⟦ceiling» let high_top =..
+[5070|ceiling] ..( ) ; «solve_sea» => «sea . solve» ( & old_top..
+[5070|ceiling] ..; solve_sea ( «» => «p ,» & old_top )..
+[5081|ceiling] ..for v in «& mut» => «» field { *..
+[5081|ceiling] ..& mut field «» => «. iter_mut ( )» { * v..
+[5089|ceiling] ..for v in «& mut» => «» field { *..
+[5089|ceiling] ..& mut field «» => «. iter_mut ( )» { * v..
+[5103|ceiling] ..early_sea ) ; «» => «( world_top , early_sea ) ⟧ceiling ; let sea_level = ⟦settle_sea_level» let sea_level =..
+[5106|settle_sea_level] ... enabled { «solve_sea» => «sea . solve» ( & field..
+[5106|settle_sea_level] ..{ solve_sea ( «&» => «p ,» field ) }..
+[5110|settle_sea_level] .."sea_level" => sea_level «» => «) ; sea_level ⟧settle_sea_level ; let land_at_remap = ⟦remap_land let ( gw , gh , world ) = ( p . gw , p . gh , p . world» ) ; let..
+[5142|remap_land] ... zip ( «&» => «» volcanic_field ) ...
+[5143|remap_land] ..=> volcanic_field . «clone» => «to_vec» ( ) ,..
+[5147|remap_land] ..( p , «& mut» => «» field , sea_level..
+[5147|remap_land] ... hypsometry_kq && «belt_rock . is_some ( )» => «belt_drawn» , None ,..
+[5150|remap_land] .."land_at_remap" => land_at_remap «» => «) ; land_at_remap ⟧remap_land ; let super_site = ⟦old_volcano_kinds let ( gw , gh ) = ( p . gw , p . gh» ) ; let..
+[5167|old_volcano_kinds] .., gh , «& mut» => «» field , &..
+[5174|old_volcano_kinds] ... edifices , «&» => «» field , &..
+[5174|old_volcano_kinds] ..& field , «&» => «» base_raw , gw..
+[5176|old_volcano_kinds] ..:: stamp_supervolcano ( «& mut» => «» field , &..
+[5176|old_volcano_kinds] ..mut field , «& mut» => «» volcanic_field , gw..
+[5189|old_volcano_kinds] ..) ) ; «» => «super_site ⟧old_volcano_kinds ;» let mut geology..
+[5189|driver] ..) ; let «» => «(» mut geology =..
+[5189|driver] ..; let mut «» => «geology , mut volcanoes ) = ⟦geology_column let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let» geology = if..
+[5197|geology_column] ..seed , field «: & field» => «» , sea_level ,..
+[5200|geology_column] .., crust : «&» => «» base_raw , boundary_mask..
+[5203|geology_column] ... boundary_type , «volcanic_field : &» => «» volcanic_field , volcano..
+[5209|geology_column] ..belt : belt_rock «. as_ref ( )» => «» . map (..
+[5213|geology_column] ..cb7 : cb7_rock «. as_ref ( )» => «» . map (..
+[5222|geology_column] ..} ; let «mut» => «» volcanoes = volcano_trace..
+[5229|geology_column] ..) ) ; «» => «( geology , volcanoes ) ⟧geology_column ; let rock = ⟦rock_context» let rock_on =..
+[5230|rock_context] ..( ) ; «let rock =» => «» RockContext { on..
+[5239|rock_context] ..world_top , } «» => «⟧rock_context ; let constructed = ⟦construction let ( gw , gh , world ) = ( p . gw , p . gh , p . world )» ; if rock_on..
+[5247|construction] ..} ; if «rock_on» => «rock . on» && p ...
+[5258|construction] ..:: construct_relief ( «& mut» => «» field , column..
+[5274|construction] .., crust : «&» => «» base_raw , }..
+[5288|construction] .., "ran" => «rock_on» => «rock . on» && p ...
+[5303|construction] ..field ) ; «» => «constructed ⟧construction ;» let integrate =..
+[5303|driver] ..) ; let «integrate» => «flow_area» = p ...
+[5303|priming_drainage] ..let integrate = «» => «⟦priming_drainage let ( gw , gh , world ) = (» p . integrate_drainage..
+[5303|priming_drainage] ..= p . «integrate_drainage» => «gw , p . gh , p . world )» ; let flow_area..
+[5305|priming_drainage] ..= routing_view_with ( «&» => «» field , gw..
+[5305|priming_drainage] .., world , «» => «routing .» integrate , tilt..
+[5305|priming_drainage] .., integrate , «» => «routing .» tilt ) ;..
+[5306|priming_drainage] .., world , «» => «routing .» rough . as_ref..
+[5310|priming_drainage] ..flow_area ) ; «» => «flow_area ⟧priming_drainage ;» let climate_params =..
+[5310|driver] ..p , sea_level «) ; let mut temperature = compute_temperature ( gw , gh , & field , None , & climate_params» => «» ) ; let..
+[5321|driver] ..) ; let «» => «( temperature , rainfall ) = ⟦priming_climate let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let mut temperature = compute_temperature ( gw , gh , field , None , climate_params ) ; let» mut rainfall =..
+[5321|priming_climate] .., gh , «&» => «» field , p..
+[5321|priming_climate] .., 0.0 , «&» => «» weather_params , p..
+[5328|priming_climate] .., gh , «&» => «» field , &..
+[5329|priming_climate] ..& field , «&» => «» flow_area , &..
+[5346|priming_climate] .., gh , «&» => «» field , &..
+[5385|priming_climate] ..rainfall ) ; «» => «( temperature , rainfall ) ⟧priming_climate ;» let mut flow_discharge..
+[5385|driver] ..) ; let «mut» => «flow_discharge = ⟦precarve_discharge let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let» flow_discharge = if..
+[5388|precarve_discharge] ..= routing_view_with ( «&» => «» field , gw..
+[5388|precarve_discharge] .., world , «» => «routing .» integrate , tilt..
+[5388|precarve_discharge] .., integrate , «» => «routing .» tilt ) ;..
+[5389|precarve_discharge] .., Some ( «&» => «» rainfall ) ,..
+[5389|precarve_discharge] .., world , «» => «routing .» rough . as_ref..
+[5392|precarve_discharge] ..flow_discharge ) ; «if ! p . carve_rivers { crate :: progress :: advance ( crate :: progress :: EROSION ) ; crate :: progress :: advance ( crate :: progress :: HYDROLOGY ) ; crate :: progress :: advance ( crate :: progress :: CLIMATE ) ; } let mut channels = None» => «flow_discharge ⟧precarve_discharge» ; let mut..
+[5409|driver] ..; let mut «stream_order» => «st» = None ;..
+[5409|driver] ..mut stream_order = «» => «GenState { field , resistance_field , geology , temperature , rainfall , flow_discharge , river :» None ; let..
+[5409|driver] ..stream_order = None «» => «}» ; let mut..
+[5410|driver] ..None ; let «mut river_mask» => «settled» = None ;..
+[5410|driver] ..mut river_mask = «None ; let mut river_floor = None» => «Settled { sea_level , world_top , rock , constructed , routing : & routing , climate_params : & climate_params , weather_params : & weather_params , stress_field : & stress . stress_field , }» ; if p..
+[5419|carve_block] ... carve_rivers { «» => «⟦carve_block» crate :: progress..
+[5424|carve_block] ..let pre = «» => «st .» field . clone..
+[5424|carve_block] ... clone ( «» => «) ; ⟦light_erosion let ( gw , gh , world ) = ( p . gw , p . gh , p . world» ) ; let..
+[5447|light_erosion] ... stream_power ( «& mut» => «» geology , &..
+[5447|light_erosion] ..mut geology , «& mut» => «» field , &..
+[5447|light_erosion] ..mut field , «& stress .» => «» stress_field , &..
+[5447|light_erosion] ... stress_field , «&» => «» resistance_field , &..
+[5447|light_erosion] ..& resistance_field , «&» => «» rainfall , gw..
+[5448|light_erosion] ... rebound ( «& mut» => «» geology , &..
+[5448|light_erosion] ..mut geology , «& mut» => «» field , &..
+[5448|light_erosion] ..mut field , «&» => «» pre , gw..
+[5456|light_erosion] ..field ) ; «» => «⟧light_erosion ; ⟦threshold_hillslope let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ;» rock . threshold_hillslope..
+[5456|threshold_hillslope] ... threshold_hillslope ( «& mut» => «» geology , &..
+[5456|threshold_hillslope] ..mut geology , «& mut» => «» field , gw..
+[5462|threshold_hillslope] ..field ) ; «» => «⟧threshold_hillslope ; ⟦karst» rock . karst..
+[5462|karst] ... geology_karst , «& mut» => «» geology , &..
+[5462|karst] ..mut geology , «& mut» => «» field , &..
+[5462|karst] ..mut field , «&» => «» rainfall , sea_level..
+[5464|karst] ..field ) ; «» => «⟧karst ; ⟦dynamic_lithology» if p ...
+[5468|dynamic_lithology] ..{ recompute_resistance_after_erosion ( «& mut» => «» resistance_field , &..
+[5468|dynamic_lithology] ..mut resistance_field , «&» => «» pre , &..
+[5468|dynamic_lithology] ..& pre , «&» => «» field , 6.0..
+[5480|dynamic_lithology] ..resistance_field ) ; «» => «⟧dynamic_lithology ; ⟦rock_glacial let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ;» if rock ...
+[5481|rock_glacial] ... glacial ( «& mut» => «» geology , &..
+[5481|rock_glacial] ..mut geology , «& mut» => «» resistance_field , &..
+[5481|rock_glacial] ..mut resistance_field , «& mut» => «» field , &..
+[5481|rock_glacial] ..mut field , «&» => «» temperature , gw..
+[5500|rock_glacial] ..resistance_field ) ; «» => «⟧rock_glacial ; ⟦coastal let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ;» if p ...
+[5501|coastal] ..= routing_view_with ( «&» => «» field , gw..
+[5501|coastal] .., world , «» => «routing .» integrate , tilt..
+[5501|coastal] .., integrate , «» => «routing .» tilt ) ;..
+[5502|coastal] .., Some ( «&» => «» rainfall ) ,..
+[5502|coastal] .., world , «» => «routing .» rough . as_ref..
+[5505|coastal] ... coastal ( «& mut» => «» geology , &..
+[5506|coastal] ..mut geology , «& mut» => «» field , &..
+[5530|coastal] ..field ) ; «» => «⟧coastal ;» crate :: progress..
+[5536|carve_block] ..) ; let «» => «traced = ⟦river_trace let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let» route = routing_view_with..
+[5536|river_trace] ..= routing_view_with ( «&» => «» field , gw..
+[5536|river_trace] .., world , «» => «routing .» integrate , tilt..
+[5536|river_trace] .., integrate , «» => «routing .» tilt ) ;..
+[5541|river_trace] ... geology_karst , «&» => «» geology , &..
+[5541|river_trace] ..& geology , «&» => «» field , &..
+[5541|river_trace] ..& field , «&» => «» rainfall , sea_level..
+[5542|river_trace] .., world , «» => «routing .» rough . as_ref..
+[5547|river_trace] ..= build_channels_routed_with ( «&» => «» field , &..
+[5559|river_trace] ... map_width_km , «» => «routing .» integrate , rough..
+[5561|river_trace] .., integrate , «» => «routing .» rough . as_ref..
+[5607|river_trace] ..:: stamp_river_intensity ( «&» => «» field , &..
+[5620|river_trace] ..4.0 * width_k «; let mut rmask = vec! [ 0u8 ; gw * gh ] ; let mut rfloor = vec! [ 0f32 ; gw * gh ]» => «» ; let mut..
+[5641|river_trace] ... geology_carve , «&» => «» geology , &..
+[5641|river_trace] ..& geology , «&» => «» field , gw..
+[5644|river_trace] ..half_ws ) ; «» => «TracedRivers { ch , order , polys , half_ws , lake_surface } ⟧river_trace ; let river = ⟦river_carve let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let TracedRivers { ch , order , polys , half_ws , lake_surface } = traced ; let mut rmask = vec! [ 0u8 ; gw * gh ] ; let mut rfloor = vec! [ 0f32 ; gw * gh ] ;» let pre_carve =..
+[5644|river_carve] ..|| field . «clone» => «to_vec» ( ) )..
+[5651|river_carve] ..{ carve_channel_network ( «& mut» => «» field , gw..
+[5656|river_carve] ... strip ( «& mut» => «» geology , pre_carve..
+[5656|river_carve] ..( ) , «&» => «» field ) ;..
+[5673|river_carve] ..rfloor ) ; «» => «RiverNetwork { channels : ch , stream_order : order , river_mask : rmask , river_floor : rfloor } ⟧river_carve ;» crate :: progress..
+[5674|postcarve_refresh] ..CLIMATE ) ; «» => «⟦postcarve_refresh let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; *» flow_discharge = {..
+[5675|postcarve_refresh] ..= routing_view_with ( «&» => «» field , gw..
+[5675|postcarve_refresh] .., world , «» => «routing .» integrate , tilt..
+[5675|postcarve_refresh] .., integrate , «» => «routing .» tilt ) ;..
+[5676|postcarve_refresh] .., Some ( «&» => «» rainfall ) ,..
+[5676|postcarve_refresh] .., world , «» => «routing .» rough . as_ref..
+[5678|postcarve_refresh] ..) } ; «» => «*» temperature = compute_temperature..
+[5678|postcarve_refresh] .., gh , «&» => «» field , None..
+[5678|postcarve_refresh] .., None , «&» => «» climate_params ) ;..
+[5680|postcarve_refresh] ..climate_params ) ; «» => «*» rainfall = simulate_weather_with..
+[5680|postcarve_refresh] .., gh , «&» => «» field , p..
+[5680|postcarve_refresh] .., 0.0 , «&» => «» weather_params , p..
+[5684|postcarve_refresh] .., gh , «&» => «» field , &..
+[5685|postcarve_refresh] ..& field , «&» => «» flow_discharge , &..
+[5686|postcarve_refresh] ..& flow_discharge , «& mut» => «» rainfall , sea_level..
+[5700|postcarve_refresh] .., gh , «&» => «» field , &..
+[5701|postcarve_refresh] ..& field , «& mut» => «» temperature , &..
+[5702|postcarve_refresh] ..mut temperature , «& mut» => «» rainfall , sea_level..
+[5719|postcarve_refresh] ..rainfall ) ; «channels» => «⟧postcarve_refresh ; st . river» = Some (..
+[5719|carve_block] ..= Some ( «ch» => «river» ) ; stream_order..
+[5720|carve_block] ..ch ) ; «stream_order = Some» => «⟧carve_block ; } else { crate :: progress :: advance» ( order )..
+[5720|driver] ..= Some ( «order» => «crate :: progress :: EROSION» ) ; river_mask..
+[5721|driver] ..order ) ; «river_mask = Some» => «crate :: progress :: advance» ( rmask )..
+[5721|driver] ..= Some ( «rmask» => «crate :: progress :: HYDROLOGY» ) ; river_floor..
+[5722|driver] ..rmask ) ; «river_floor = Some» => «crate :: progress :: advance» ( rfloor )..
+[5722|driver] ..= Some ( «rfloor» => «crate :: progress :: CLIMATE» ) ; }..
+[5725|driver] .., "field" => «» => «st .» field , "rock_top"..
+[5725|driver] .., "rock_top" => «» => «st .» geology . column..
+[5725|driver] .., "rock_sub" => «» => «st .» geology . column..
+[5725|driver] .., "contact" => «» => «st .» geology . column..
+[5725|driver] .., "regolith" => «» => «st .» geology . column..
+[5725|driver] .., "volcanic_setting" => «» => «st .» geology . column..
+[5725|driver] ..( "{:?}" , «» => «st .» geology . column..
+[5725|driver] ..construction ) ) «» => «) ; ⟦erosion_passes let ( gw , gh , world ) = ( p . gw , p . gh , p . world» ) ; if..
+[5740|velocity_pass] ... velocity { «» => «⟦velocity_pass let ( gw , gh ) = ( p . gw , p . gh ) ; let q = & p . passes ;» let vp =..
+[5758|velocity_pass] ..= velocity_erode_kernel ( «& mut» => «» field , Some..
+[5758|velocity_pass] .., Some ( «&» => «» rainfall ) ,..
+[5759|velocity_pass] ..vp ) ; «» => «⟧velocity_pass ;» } if q..
+[5762|erosion_passes] ..&& ! ( «» => «s .» rock . on..
+[5763|erosion_passes] ..carve_rivers ) { «» => «s .» rock . glacial..
+[5763|erosion_passes] ..( & mut «» => «st .» geology , &..
+[5763|erosion_passes] .., & mut «» => «st .» resistance_field , &..
+[5763|erosion_passes] .., & mut «» => «st .» field , &..
+[5763|erosion_passes] ..field , & «» => «st .» temperature , gw..
+[5763|erosion_passes] .., gh , «» => «s .» sea_level , world..
+[5766|erosion_passes] ... carve_rivers { «» => «s .» rock . coastal..
+[5767|erosion_passes] ..( & mut «» => «st .» geology , &..
+[5768|erosion_passes] .., & mut «» => «st .» field , &..
+[5769|erosion_passes] ..field , & «» => «st .» flow_discharge , gw..
+[5772|erosion_passes] .., gh , «» => «s .» sea_level , world..
+[5780|erosion_passes] .., passes : «» => «s .» rock . clock..
+[5795|erosion_passes] ..( & mut «» => «st .» field , gw..
+[5795|erosion_passes] .., world , «» => «s .» world_top ) ;..
+[5801|evolve_cycles] ..) ; } «» => «⟦evolve_cycles let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let q = & p . passes ;» for _ in..
+[5802|evolve_cycles] ..= field . «clone» => «to_vec» ( ) ;..
+[5816|evolve_cycles] ... stream_power ( «& mut» => «» geology , &..
+[5816|evolve_cycles] ..mut geology , «& mut» => «» field , &..
+[5816|evolve_cycles] ..mut field , «& stress .» => «» stress_field , &..
+[5816|evolve_cycles] ... stress_field , «&» => «» resistance_field , &..
+[5816|evolve_cycles] ..& resistance_field , «&» => «» rainfall , gw..
+[5817|evolve_cycles] ... rebound ( «& mut» => «» geology , &..
+[5817|evolve_cycles] ..mut geology , «& mut» => «» field , &..
+[5819|evolve_cycles] ..{ recompute_resistance_after_erosion ( «& mut» => «» resistance_field , &..
+[5819|evolve_cycles] ..& pre , «&» => «» field , 6.0..
+[5824|evolve_cycles] .., sea_level , «&» => «» field , &..
+[5825|evolve_cycles] ..& field , «&» => «» climate_params , &..
+[5826|evolve_cycles] ..& climate_params , «&» => «» weather_params , &..
+[5827|evolve_cycles] ..& weather_params , «& mut» => «» temperature , &..
+[5828|evolve_cycles] ..mut temperature , «& mut» => «» rainfall , &..
+[5829|evolve_cycles] ..mut rainfall , «& mut» => «» flow_discharge , )..
+[5833|evolve_cycles] ..) ; } «» => «⟧evolve_cycles ;» if q ...
+[5834|sediment_fill] ... sediment_fill { «» => «⟦sediment_fill let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; let q = & p . passes ;» let pre =..
+[5834|sediment_fill] ..= field . «clone» => «to_vec» ( ) ;..
+[5848|sediment_fill] ... stream_power ( «& mut» => «» geology , &..
+[5848|sediment_fill] ..mut geology , «& mut» => «» field , &..
+[5848|sediment_fill] ..mut field , «& stress .» => «» stress_field , &..
+[5848|sediment_fill] ... stress_field , «&» => «» resistance_field , &..
+[5848|sediment_fill] ..& resistance_field , «&» => «» rainfall , gw..
+[5858|sediment_fill] ..; } } «» => «*» flow_discharge = compute_flow_routed_with..
+[5858|sediment_fill] .., gh , «&» => «» field , Some..
+[5858|sediment_fill] .., Some ( «&» => «» rainfall ) ,..
+[5858|sediment_fill] .., sea_level , «» => «routing .» integrate , rough..
+[5858|sediment_fill] .., integrate , «» => «routing .» rough . as_ref..
+[5858|sediment_fill] ..( ) , «» => «routing .» tilt ) ;..
+[5860|sediment_fill] ..|| field . «clone» => «to_vec» ( ) )..
+[5861|sediment_fill] ..; route_sediment ( «& mut» => «» field , &..
+[5861|sediment_fill] ..mut field , «&» => «» flow_discharge , &..
+[5862|sediment_fill] ... deposit ( «& mut» => «» geology , pre_route..
+[5862|sediment_fill] ..( ) , «&» => «» field ) ;..
+[5862|sediment_fill] ..& field ) «» => «; ⟧sediment_fill» ; } if..
+[5876|tidal_flats] ... tidal_flats { «» => «⟦tidal_flats let ( gw , gh ) = ( p . gw , p . gh ) ; let q = & p . passes ;» let tide =..
+[5879|tidal_flats] .., gh , «&» => «» field , None..
+[5884|tidal_flats] ..; apply_tidal_sedimentation ( «& mut» => «» field , &..
+[5885|tidal_flats] ..tidal_k ) ; «» => «⟧tidal_flats ;» } # [..
+[5906|erode_finish_clamp] ..) ; } «# [ allow ( clippy :: manual_clamp ) ]» => «⟦erode_finish_clamp» for v in..
+[5920|erode_finish_clamp] ..; } } «» => «⟧erode_finish_clamp ;» refresh_climate ( p..
+[5922|erosion_passes] ..( p , «» => «s .» sea_level , &..
+[5923|erosion_passes] ..sea_level , & «» => «st .» field , &..
+[5924|erosion_passes] ..& field , «&» => «s .» climate_params , &..
+[5925|erosion_passes] ..& climate_params , «&» => «s .» weather_params , &..
+[5926|erosion_passes] .., & mut «» => «st .» temperature , &..
+[5927|erosion_passes] .., & mut «» => «st .» rainfall , &..
+[5928|erosion_passes] .., & mut «» => «st .» flow_discharge , )..
+[5931|erosion_passes] .., "field" => «» => «st .» field , "resistance_field"..
+[5931|erosion_passes] .., "resistance_field" => «» => «st .» resistance_field , "temperature"..
+[5931|erosion_passes] .., "temperature" => «» => «st .» temperature , "rainfall"..
+[5931|erosion_passes] .., "rainfall" => «» => «st .» rainfall , "flow_discharge"..
+[5931|erosion_passes] .., "flow_discharge" => «» => «st .» flow_discharge , "rock_top"..
+[5931|erosion_passes] .., "rock_top" => «» => «st .» geology . column..
+[5931|erosion_passes] .., "rock_sub" => «» => «st .» geology . column..
+[5931|erosion_passes] .., "contact" => «» => «st .» geology . column..
+[5931|erosion_passes] .., "regolith" => «» => «st .» geology . column..
+[5931|erosion_passes] .., "volcanic_setting" => «» => «st .» geology . column..
+[5931|erosion_passes] ..( "{:?}" , «» => «st .» geology . column..
+[5931|erosion_passes] ..construction ) ) «» => «) ; ⟧erosion_passes ; ⟦edifice_pit_fill let ( gw , gh ) = ( p . gw , p . gh» ) ; if..
+[5942|edifice_pit_fill] .., gh , «& mut» => «» field , &..
+[5942|edifice_pit_fill] ..mut field , «&» => «» volcanic_field ) ;..
+[5960|edifice_pit_fill] ..field ) ; «» => «⟧edifice_pit_fill ; ⟦late_belt_breach let ( gw , gh ) = ( p . gw , p . gh ) ;» if let Some..
+[5962|late_belt_breach] ..= flank_mask_from_volcanic_field ( «&» => «» volcanic_field , gw..
+[6017|late_belt_breach] .., gh , «& mut» => «» field , &..
+[6024|late_belt_breach] ..field ) ; «» => «⟧late_belt_breach ; ⟦late_volcano_rows let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ;» if let (..
+[6024|late_volcano_rows] ..= ( super_site «. as_ref ( )» => «» , volcanoes ...
+[6037|late_volcano_rows] ..maar_water_sites } ; «let chan = channels . as_ref ( ) . map ( | c | c . chan . as_slice ( ) ) ;» => «» cartalith_terrain :: volcano_kinds..
+[6038|late_volcano_rows] ..v ) , «& mut» => «» field , gw..
+[6038|late_volcano_rows] .., sea_level , «&» => «» rainfall , chan..
+[6046|late_volcano_rows] ..( v , «&» => «» field , &..
+[6046|late_volcano_rows] ..& field , «&» => «» base_raw , gw..
+[6059|late_volcano_rows] .., world , «& mut» => «» field , sea_level..
+[6068|late_volcano_rows] ..( v , «& mut» => «» field , gw..
+[6075|late_volcano_rows] ..) ) ; «» => «⟧late_volcano_rows ;» if let Some..
+[6091|coast_hold] ..) ; } «» => «⟦coast_hold» if let Some..
+[6099|coast_hold] ..field ) ; «» => «⟧coast_hold ;» crate :: progress..
+[6101|driver] ..finish ( ) «» => «; let GenState { field , resistance_field , geology , temperature , rainfall , flow_discharge , river } = st ; let Routing { integrate , rough_seed , tilt , .. } = routing» ; cartalith_terrain ::..
+[6104|driver] ..) ) ; «» => «let ( channels , stream_order , river_mask , river_floor ) = match river { Some ( r ) => ( Some ( r . channels ) , Some ( r . stream_order ) , Some ( r . river_mask ) , Some ( r . river_floor ) ) , None => ( None , None , None , None ) , } ;» WorldState { sea_level..
+equal tokens 7384
