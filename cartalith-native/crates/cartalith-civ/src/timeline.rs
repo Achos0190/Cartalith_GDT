@@ -72,7 +72,8 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
-use cartalith_jsmath::{js_hypot, js_max, js_min, js_num_or_zero, js_round, js_truthy_num};
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_hypot, js_max, js_min, js_num_or_zero, js_pow, js_round, js_truthy_num};
 
 use super::{
     BIOME_DESERT, BIOME_ICE, BIOME_OCEAN, BIOME_TUNDRA, NamedSettlement, SettlementKind, Way,
@@ -889,9 +890,7 @@ pub fn civ_inherit_way_tids(
 /// Distance uses [`js_hypot`] (V8's `Math.hypot`, not `f64::hypot` --
 /// `cartalith-rust-conventions`'s own standing warning, `js_hypot`'s own
 /// doc comment) and [`js_min`] for the wrap-distance choice, matching the
-/// reference's `Math.hypot`/`Math.min` call-for-call since this is new
-/// code with no existing golden coverage to weigh against changing it
-/// (unlike the crate's other `.hypot()` sites, `lib.rs` lines ~5094-5098).
+/// reference's `Math.hypot`/`Math.min` call-for-call.
 ///
 /// Returns one neighbour list per position, sorted ascending and
 /// deduplicated. The reference stores each node's list as a `Set` --
@@ -1483,7 +1482,7 @@ pub fn civ_gravity_migrate(
             }
             let dy = places[i].y as f64 - places[j].y as f64;
             let d_km = js_max(1e-6, js_hypot(dx, dy) * cell_km);
-            dist_w[j] = 1.0 / d_km.powf(CIV_MIGRATE_BETA);
+            dist_w[j] = 1.0 / js_pow(d_km, CIV_MIGRATE_BETA);
         }
         for _pass in 0..4 {
             // Same NaN-inclusive reasoning as the guard above.
@@ -1679,8 +1678,8 @@ pub fn civ_collapse_step(
             character,
         );
         let rates = civ_mortality_migration_rates(stress, severity, character);
-        let surv_frac = (1.0 - rates.m).powf(f64::from(step_years));
-        let mig_frac = 1.0 - (1.0 - rates.g).powf(f64::from(step_years));
+        let surv_frac = js_pow(1.0 - rates.m, f64::from(step_years));
+        let mig_frac = 1.0 - js_pow(1.0 - rates.g, f64::from(step_years));
         let pop0 = js_num_or_zero(places[i].pop);
         let survivors = pop0 * surv_frac;
         died += pop0 - survivors;

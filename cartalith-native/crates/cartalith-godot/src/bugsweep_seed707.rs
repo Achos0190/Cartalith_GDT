@@ -115,7 +115,7 @@ fn replay(seed: i32, villages: bool) {
         gw: GW,
         gh: GH,
         sea: ws.sea_level,
-        world: p.world,
+        world: p.world, wrap_slope: p.world,
         map_width_km: p.map_width_km,
         corridors: inputs.corridors.as_deref(),
         flow: Some(&ws.flow_discharge),

@@ -25,6 +25,8 @@
 //! and off on load for a save without the key). With it off they are `NotBuildable`, which is
 //! exactly what every world before Ruling IW reported.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_pow;
 use super::*;
 
 /// The four kinds this module builds, gated together on [`LandmarkInputs::cultural_kinds`].
@@ -315,7 +317,7 @@ pub(super) fn pool_temple(c: &Ctx<'_>) -> Option<Pool> {
     let demand = |i: usize| {
         let s = patrons[pl[i] as usize].0;
         let pop = if s.population.is_finite() && s.population > 0.0 { s.population } else { 0.0 };
-        (pop / ((pd[i] as f64) * cell).max(cell).powf(GRAVITY_BETA)) as f32
+        (pop / js_pow(((pd[i] as f64) * cell).max(cell), GRAVITY_BETA)) as f32
     };
     let mut scores = vec![0f64; cells.len()];
     for mode in [TempleMode::Precinct, TempleMode::Abbey, TempleMode::Monastery] {
@@ -636,7 +638,7 @@ pub(super) fn pool_monument(c: &Ctx<'_>) -> Option<Pool> {
             let (dx, dy) = (s.x as f64 - x as f64, s.y as f64 - y as f64);
             let d = ((dx * dx + dy * dy).sqrt() * cell).max(cell);
             if s.population.is_finite() && s.population > 0.0 {
-                weight += s.population / d.powf(GRAVITY_BETA);
+                weight += s.population / js_pow(d, GRAVITY_BETA);
             }
         }
         if !c.inp.settlements.is_empty() {
@@ -757,7 +759,7 @@ pub(super) fn pool_pilgrimage(c: &Ctx<'_>, placed: &[Landmark]) -> Option<Pool> 
         };
         let gravity: f64 = reach
             .iter()
-            .map(|(d, s)| if s.population.is_finite() && s.population > 0.0 { s.population / d.max(cell).powf(GRAVITY_BETA) } else { 0.0 })
+            .map(|(d, s)| if s.population.is_finite() && s.population > 0.0 { s.population / js_pow(d.max(cell), GRAVITY_BETA) } else { 0.0 })
             .sum();
         let base = lm.label.as_deref().or_else(|| kind_spec(&lm.kind).map(|k| k.label)).unwrap_or(lm.kind.as_str());
         let facts = vec![

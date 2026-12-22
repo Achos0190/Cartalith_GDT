@@ -169,7 +169,7 @@ fn build_world(gw: usize, gh: usize, seed: i32, world: bool) -> World {
     let slope_n = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
     let soil = cartalith_civ::build_soil_fertility(&lith, &ws.temperature, &ws.rainfall, &slope_n, &ws.age_field);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km);
-    let water = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, ws.sea_level, flow_thresh);
+    let water = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, ws.sea_level, flow_thresh, false);
     let k = cartalith_civ::build_carrying_capacity(&soil, &water, Some(&biome), &ws.temperature, &ws.field, ws.sea_level, 0.0, None);
     let npp = cartalith_civ::build_npp(&ws.temperature, &ws.rainfall, &ws.field, ws.sea_level, 3000.0);
     let dens = cartalith_civ::estimate_regional_density_km2(&k, &water, Some(&biome), Some(&npp), &ws.field, ws.sea_level, None);
@@ -187,9 +187,9 @@ fn build_world(gw: usize, gh: usize, seed: i32, world: bool) -> World {
         ws.sea_level,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, false,
     );
-    let ocean_dt = cartalith_civ::civ_ocean_dist_field(Some(&wb.classification), &ws.field, gw, gh, ws.sea_level);
+    let ocean_dt = cartalith_civ::civ_ocean_dist_field(Some(&wb.classification), &ws.field, gw, gh, ws.sea_level, false);
     World { ws, biome, lith, water, dens, res, ocean_dt, flow_thresh }
 }
 

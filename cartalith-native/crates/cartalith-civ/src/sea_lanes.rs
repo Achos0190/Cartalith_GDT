@@ -38,6 +38,8 @@
 //! change which pairs exist beyond splitting at calls; or run when
 //! `civ.sea_lanes` is off, so every golden keeps the reference's lanes.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_hypot;
 use crate::way_merge::{Key, Window, window_for};
 use crate::civ_trace_path;
 use std::collections::{BinaryHeap, HashSet};
@@ -610,7 +612,7 @@ fn nearest_on(line: &[(f64, f64)], p: (f64, f64)) -> (f64, usize, f64) {
         let (vx, vy) = (w[1].0 - w[0].0, w[1].1 - w[0].1);
         let l2 = vx * vx + vy * vy;
         let t = if l2 > 0.0 { (((p.0 - w[0].0) * vx + (p.1 - w[0].1) * vy) / l2).clamp(0.0, 1.0) } else { 0.0 };
-        let d = (p.0 - w[0].0 - t * vx).hypot(p.1 - w[0].1 - t * vy);
+        let d = js_hypot(p.0 - w[0].0 - t * vx, p.1 - w[0].1 - t * vy);
         if d < best.0 {
             best = (d, k, t);
         }

@@ -1014,9 +1014,10 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("export_raster.rs", 2595),
     ("export_session.rs", 2112),
     ("export_stream.rs", 931),
-    // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only.
-    ("fh_r2_baseline.rs", 1384),
-    ("g1_baseline.rs", 1294),
+    // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only. +4 and +6 again: those of the seam
+    // fixes and the maths calls (RX-07, RX-08, FX-10b/c; Ruling LC items 32 and 37).
+    ("fh_r2_baseline.rs", 1388),
+    ("g1_baseline.rs", 1300),
     ("gate_world.rs", 73),
     ("gen_watch.rs", 216),
     ("geojson_apply.rs", 893),
@@ -1050,7 +1051,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("legacy_import.rs", 313),
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
     // 8710 + 91: R1.5 FX-08a (as `regen_keep.rs`).
-    ("lib.rs", 8801),
+    // + 3: `mod seam_wiring_tests` and its note (RX-07, RX-08), test-only.
+    ("lib.rs", 8804),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1105,6 +1107,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("sculpt_bridge.rs", 1540),
     ("sea_live_bridge.rs", 306),
     ("sea_site_census.rs", 677),
+    // Test-only: the app passes the seam fixes their `wrap` (RX-07, RX-08).
+    ("seam_wiring_tests.rs", 112),
     ("selection.rs", 390),
     // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
     ("story_bridge.rs", 520),

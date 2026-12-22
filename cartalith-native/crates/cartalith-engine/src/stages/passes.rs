@@ -248,6 +248,9 @@ pub(crate) fn sediment_fill(
 /// reference's own ordering, not a shortcut. No geoid (`None`) --
 /// `PlanetParams` carries none, the same reasoning `compute_temperature`
 /// and `simulate_weather` already give for their own `None`.
+///
+/// `wrap: p.world` (RX-07, Ruling LC item 32): on a planet the tide sees land across the date line, as the Tides layer
+/// does. No switch: no JS golden and no reference world runs this pass on a planet, and a region is unchanged.
 pub(crate) fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
     let (gw, gh) = (p.gw, p.gh);
     let q = &p.passes;
@@ -258,7 +261,7 @@ pub(crate) fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
             field,
             None,
             sea_level,
-            &TideParams { g: p.planet.g, ..TideParams::default() },
+            &TideParams { g: p.planet.g, wrap: p.world, ..TideParams::default() },
         );
         apply_tidal_sedimentation(field, &tide, sea_level, gw, gh, q.tidal_k);
     }

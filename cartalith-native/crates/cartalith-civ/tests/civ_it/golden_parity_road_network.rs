@@ -113,7 +113,7 @@ fn road_network_case_0_region() {
         assert_close(ws.field[i], e, &format!("field[{i}]"));
     }
 
-    let cost = cartalith_civ::build_travel_cost(&ws.field, 14, 11, ws.sea_level);
+    let cost = cartalith_civ::build_travel_cost(&ws.field, 14, 11, ws.sea_level, false);
     // Sampled cost[0..9] from the real extraction (water cells are Infinity).
     let expected_cost_sample: [f32; 10] = [
         1.0934662818908691,
@@ -162,7 +162,7 @@ fn road_network_case_1_world_wrap() {
         assert_close(ws.field[i], e, &format!("field[{i}]"));
     }
 
-    let cost = cartalith_civ::build_travel_cost(&ws.field, 16, 12, ws.sea_level);
+    let cost = cartalith_civ::build_travel_cost(&ws.field, 16, 12, ws.sea_level, false);
     let expected_cost_sample: [f32; 10] = [
         f32::INFINITY,
         f32::INFINITY,

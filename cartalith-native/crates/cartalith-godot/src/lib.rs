@@ -102,6 +102,9 @@ mod way_drag_window_census;
 // the default worlds; an ignored measurement that pins nothing.
 #[cfg(test)]
 mod river_leg_current_census;
+// R1.5 RX-07, RX-08: the app passes the seam fixes their `wrap`.
+#[cfg(test)]
+mod seam_wiring_tests;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;
@@ -5269,14 +5272,14 @@ fn coarse_ocean_wind_fields(
 /// `civ_faction_economy`'s computation, apart from its `Dictionary` shaping --
 /// a free function so the project-substrate round trip (`project_bridge.rs`'s
 /// `substrate_tests`) can compare the economy of a generated world against the
-/// same world reopened, through the code the `#[func]` runs.
-fn faction_economy_aggregates(
+/// same world reopened, through the code the `#[func]` runs. `world`: the map wraps (RX-07).
+fn faction_economy(
     ws: &cartalith_engine::WorldState,
     civ: &CivData,
     gw: usize,
     gh: usize,
     sea: f64,
-    map_width_km: f64,
+    map_width_km: f64, world: bool,
 ) -> cartalith_civ::FactionAggregates {
         let biome = cartalith_civ::build_biome_raster(&civ.water_bodies, &ws.temperature, &ws.rainfall);
         let resources = cartalith_civ::build_resource_potentials(
@@ -5284,19 +5287,14 @@ fn faction_economy_aggregates(
                 &ws.field, &ws.age_field, &ws.volcanic_field, &ws.crust_field, &ws.resistance_field,
                 &ws.rainfall, sea,
             ),
-            Some(&ws.boundary_type),
-            Some(&ws.shear_field),
-            Some(&ws.flow_discharge),
-            Some(&biome),
-            &ws.field,
-            &ws.rainfall,
-            &ws.age_field,
+            Some(&ws.boundary_type), Some(&ws.shear_field), Some(&ws.flow_discharge), Some(&biome),
+            &ws.field, &ws.rainfall, &ws.age_field,
             gw,
             gh,
             sea,
             Some(&ws.volcanic_field),
             true,
-            false,
+            false, world,
         );
         let has_religion = civ.faction_roster.has_religion_flags(&civ.religions);
         // `dens` is per-cell and `territory` is per-cell, so a length mismatch
@@ -5327,6 +5325,11 @@ fn faction_economy_aggregates(
         let places: Vec<cartalith_civ::FactionPlace> =
             civ.settlements.iter().map(cartalith_civ::FactionPlace::from_settlement).collect();
         cartalith_civ::civ_faction_aggregates(&input, &places)
+}
+/// [`faction_economy`] on a map that does not wrap: `substrate_tests`' own call (its fixture is a region).
+#[cfg(test)]
+fn faction_economy_aggregates(ws: &cartalith_engine::WorldState, civ: &CivData, gw: usize, gh: usize, sea: f64, km: f64) -> cartalith_civ::FactionAggregates {
+    faction_economy(ws, civ, gw, gh, sea, km, false)
 }
 
 /// Faction `f`'s claimed-cell count, or `None` while the claim grid is not
@@ -5623,7 +5626,7 @@ fn compute_civilisation(
     let soil = cartalith_civ::build_soil_fertility(&lithology, &ws.temperature, &ws.rainfall, &soil_slope, &ws.age_field);
 
     let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
-    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea_level, flow_thresh);
+    let water_access = cartalith_civ::build_water_access(&ws.flow_discharge, &ws.field, gw, gh, sea_level, flow_thresh, world);
     // `civBiomeKChk` (`set_biome_k_enabled`, `CivParams::biome_k`). The
     // reference's own `currentCarryingCapacity` (line 6453) passes
     // `{biomeK:_biomeK, wetMask:_biomeK?currentWetlandMask():null}` -- the
@@ -5667,7 +5670,7 @@ fn compute_civilisation(
         sea_level,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, world,
     );
     // Soil and the resource kernel were its last two readers.
     drop(lithology);
@@ -5846,7 +5849,7 @@ fn compute_civilisation(
                 // Ruling FI items 1 and 3: port candidates nudged to the shore.
                 opts.port_shore,
                 // Ruling FK item 2: port candidates within about 4 km of the ocean.
-                opts.port_reach,
+                opts.port_reach, world,
             );
             // Ruling FF item 6 (`civ.harbour_box`): the harbour badge needs sea
             // in the town's own box. Here, on the placements' final cells and
@@ -6003,7 +6006,7 @@ fn compute_civilisation(
     // algorithm produced `roads` above -- territory's own Dijkstra runs
     // over this same real terrain-cost field directly, per capital).
     gen_watch::mark("civ: travel cost, names, settlements");
-    let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level);
+    let cost = cartalith_civ::build_travel_cost(&ws.field, gw, gh, sea_level, world);
 
     // Reference `_civIterativeAutoWorld`: placement-naming and village
     // seeding draw from ONE continuous mulberry32 stream, not two
@@ -6191,7 +6194,7 @@ fn compute_civilisation(
                 gw,
                 gh,
                 sea: sea_level,
-                world,
+                world, wrap_slope: world,
                 map_width_km,
                 corridors: None,
                 flow: None,
@@ -10967,7 +10970,7 @@ impl WorldGen {
                 "reason" => "No world." };
         }
         let sea_mask: Vec<u8> = ws.field.iter().map(|&h| u8::from((h as f64) < sea)).collect();
-        let coast_d = cartalith_terrain::infer::chamfer_dist(&sea_mask, gw, gh);
+        let coast_d = cartalith_terrain::infer::chamfer_dist(&sea_mask, gw, gh, self.world);
         let lith = cartalith_civ::build_lithology(
             &ws.field,
             &ws.age_field,
@@ -19433,7 +19436,7 @@ impl WorldGen {
             gw: self.gw as usize,
             gh: self.gh as usize,
             sea: self.sea_level,
-            world: self.world,
+            world: self.world, wrap_slope: self.world,
             map_width_km: self.map_width_km,
             // DECISIONS.md 7i: the Route/Way tools get the pass detection
             // the reference computes and then offers only to its settlement
@@ -19591,7 +19594,7 @@ impl WorldGen {
             gw: self.gw as usize,
             gh: self.gh as usize,
             sea: self.sea_level,
-            world: self.world,
+            world: self.world, wrap_slope: self.world,
             map_width_km: self.map_width_km,
             corridors: inputs.corridors.as_deref(),
             flow: Some(&ws.flow_discharge),
@@ -19719,7 +19722,7 @@ impl WorldGen {
             gw: self.gw as usize,
             gh: self.gh as usize,
             sea: self.sea_level,
-            world: self.world,
+            world: self.world, wrap_slope: self.world,
             map_width_km: self.map_width_km,
             // DECISIONS.md 7i: the Route/Way tools get the pass detection
             // the reference computes and then offers only to its settlement
@@ -24453,7 +24456,7 @@ impl WorldGen {
             gw: self.gw as usize,
             gh: self.gh as usize,
             sea: self.sea_level,
-            world: self.world,
+            world: self.world, wrap_slope: self.world,
             map_width_km: self.map_width_km,
             // DECISIONS.md 7i: the Route/Way tools get the pass detection
             // the reference computes and then offers only to its settlement
@@ -28103,7 +28106,7 @@ impl WorldGen {
         let gh = self.gh as usize;
         let sea = self.sea_level;
         let biome = cartalith_civ::build_biome_raster(&civ.water_bodies, &ws.temperature, &ws.rainfall);
-        let ocean_dist = cartalith_civ::civ_ocean_dist_field(Some(&civ.water_bodies), &ws.field, gw, gh, sea);
+        let ocean_dist = cartalith_civ::civ_ocean_dist_field(Some(&civ.water_bodies), &ws.field, gw, gh, sea, self.world);
         let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, self.map_width_km);
         let has_religion = civ.faction_roster.has_religion_flags(&civ.religions);
         let input = cartalith_civ::FactionAggregatesInput {
@@ -28221,7 +28224,7 @@ impl WorldGen {
         let (Some(civ), Some(WorldSource::Generated(ws))) = (self.civ.as_ref(), self.source.as_ref()) else {
             return Array::new();
         };
-        let agg = faction_economy_aggregates(ws, civ, self.gw as usize, self.gh as usize, self.sea_level, self.map_width_km);
+        let agg = faction_economy(ws, civ, self.gw as usize, self.gh as usize, self.sea_level, self.map_width_km, self.world);
 
         let keyed = |m: &std::collections::HashMap<&'static str, f64>| -> VarDictionary {
             let mut d = VarDictionary::new();
@@ -29688,7 +29691,7 @@ fn landmark_geology_inputs(
         sea_level,
         Some(&ws.volcanic_field),
         true,
-        false,
+        false, world,
     );
     let raw_slope = cartalith_civ::build_raw_slope_field(&ws.field, gw, gh, world);
     let flow_thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);

@@ -638,7 +638,7 @@ impl WorldGen {
                 gw,
                 gh,
                 sea,
-                world,
+                world, wrap_slope: world,
                 map_width_km,
                 corridors: inputs.corridors.as_deref(),
                 flow: Some(&ws.flow_discharge),

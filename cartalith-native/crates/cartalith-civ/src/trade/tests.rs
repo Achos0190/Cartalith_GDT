@@ -1690,7 +1690,11 @@ fn parity_digest(net: &TradeNetwork) -> u64 {
 /// before factions, price or tariff existed (567 flows, 45 unmet needs).
 /// A literal, not a recomputation: asserting the new code against itself
 /// would hold for any output.
-const PRE_PRICING_DIGEST: u64 = 0x1556_7c7d_f335_b4f9;
+///
+/// Re-recorded 2026-12-22 (FX-10c, Ruling LE), from `0x1556_7c7d_f335_b4f9`: `deliverable`'s halving with distance
+/// takes `js_pow` instead of the platform's `pow`, which moves last bits of flow sizes. The change is that one call:
+/// the commit before it still gave the old value, and the 567 flows and 45 unmet needs stand.
+const PRE_PRICING_DIGEST: u64 = 0xe172_b064_06e6_5996;
 
 /// Protects: ruling AE's own open question 3: the faction-aware match must not move
 /// the single-faction, no-tariff answer.

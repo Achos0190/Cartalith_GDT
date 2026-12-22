@@ -60,8 +60,14 @@ use crate::{btype, classify_boundary, gauss_blur, Plate};
 /// `distanceToBoundary` uses. The two really do differ in the reference and
 /// must keep differing here.
 ///
-/// World-wrap is not applied, matching the reference.
-pub fn chamfer_dist(src: &[u8], w: usize, h: usize) -> Vec<f32> {
+/// `wrap` (RX-07, Ruling LC item 1): on a whole-world map the first and last columns are neighbours, so the
+/// distance runs across the seam. The reference has no such argument; `false` is its transform bit for bit, and
+/// is what a region, a patch or a golden test of a ported function passes. With `wrap` the two passes repeat
+/// until nothing falls, since one pair of passes cannot carry a distance from the last column back across the
+/// seam: the result is then the same whichever column the map is cut at. Rows never wrap.
+///
+/// Must never be given `wrap` for a raster that is not the full width of a world map.
+pub fn chamfer_dist(src: &[u8], w: usize, h: usize, wrap: bool) -> Vec<f32> {
     const INF: f32 = 1e9; // an unreached-yet sentinel, large relative to any real grid distance
     const D1: f64 = 1.0; // orthogonal step cost
     const D2: f64 = std::f64::consts::SQRT_2; // diagonal step cost -- full precision, per the fn doc's own note on chamferDist vs distanceToBoundary
@@ -71,48 +77,59 @@ pub fn chamfer_dist(src: &[u8], w: usize, h: usize) -> Vec<f32> {
         d[i] = if src[i] != 0 { 0.0 } else { INF };
     }
 
-    for y in 0..h {
-        for x in 0..w {
-            let i = y * w + x;
-            if d[i] == 0.0 {
-                continue;
+    // The columns west and east of `x`; `None` past the edge of a map that does not wrap.
+    let west = |x: usize| if x > 0 { Some(x - 1) } else { wrap.then(|| w - 1) };
+    let east = |x: usize| if x + 1 < w { Some(x + 1) } else { wrap.then_some(0) };
+    loop {
+        let mut fell = false;
+        for y in 0..h {
+            for x in 0..w {
+                let i = y * w + x;
+                if d[i] == 0.0 {
+                    continue;
+                }
+                let mut m = d[i] as f64;
+                if let Some(l) = west(x) {
+                    m = m.min(d[y * w + l] as f64 + D1);
+                }
+                if y > 0 {
+                    m = m.min(d[i - w] as f64 + D1);
+                    if let Some(l) = west(x) {
+                        m = m.min(d[(y - 1) * w + l] as f64 + D2);
+                    }
+                    if let Some(r) = east(x) {
+                        m = m.min(d[(y - 1) * w + r] as f64 + D2);
+                    }
+                }
+                fell |= (m as f32) < d[i];
+                d[i] = m as f32;
             }
-            let mut m = d[i] as f64;
-            if x > 0 {
-                m = m.min(d[i - 1] as f64 + D1);
-            }
-            if y > 0 {
-                m = m.min(d[i - w] as f64 + D1);
-            }
-            if x > 0 && y > 0 {
-                m = m.min(d[i - w - 1] as f64 + D2);
-            }
-            if x < w - 1 && y > 0 {
-                m = m.min(d[i - w + 1] as f64 + D2);
-            }
-            d[i] = m as f32;
         }
-    }
-    for y in (0..h).rev() {
-        for x in (0..w).rev() {
-            let i = y * w + x;
-            if d[i] == 0.0 {
-                continue;
+        for y in (0..h).rev() {
+            for x in (0..w).rev() {
+                let i = y * w + x;
+                if d[i] == 0.0 {
+                    continue;
+                }
+                let mut m = d[i] as f64;
+                if let Some(r) = east(x) {
+                    m = m.min(d[y * w + r] as f64 + D1);
+                }
+                if y < h - 1 {
+                    m = m.min(d[i + w] as f64 + D1);
+                    if let Some(r) = east(x) {
+                        m = m.min(d[(y + 1) * w + r] as f64 + D2);
+                    }
+                    if let Some(l) = west(x) {
+                        m = m.min(d[(y + 1) * w + l] as f64 + D2);
+                    }
+                }
+                fell |= (m as f32) < d[i];
+                d[i] = m as f32;
             }
-            let mut m = d[i] as f64;
-            if x < w - 1 {
-                m = m.min(d[i + 1] as f64 + D1);
-            }
-            if y < h - 1 {
-                m = m.min(d[i + w] as f64 + D1);
-            }
-            if x < w - 1 && y < h - 1 {
-                m = m.min(d[i + w + 1] as f64 + D2);
-            }
-            if x > 0 && y < h - 1 {
-                m = m.min(d[i + w - 1] as f64 + D2);
-            }
-            d[i] = m as f32;
+        }
+        if !wrap || !fell {
+            break;
         }
     }
     d
@@ -477,7 +494,7 @@ pub fn stamp_volcanic_arcs(boundary_type: &[u8], w: usize, h: usize, decay: Opti
     if !src.iter().any(|&v| v != 0) {
         return vec![0f32; n];
     }
-    let d = chamfer_dist(&src, w, h);
+    let d = chamfer_dist(&src, w, h, false);
     let decay = decay.unwrap_or_else(|| (w as f64 / 80.0).max(3.0));
     d.iter().map(|&v| js_exp(-(v as f64) / decay) as f32).collect()
 }
@@ -634,6 +651,34 @@ pub fn heightmap_to_field(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Protects: RX-07, `chamfer_dist` with `wrap`: a whole-world map has no first column, so cutting it at another
+    /// column moves the distances with it, bit for bit. 100 scattered masks on 37 x 20, each cut at every seventh
+    /// column. Without `wrap` the same masks do depend on the cut, so the check can fail.
+    /// MUTATION: one pair of passes instead of the loop (`if !wrap || !fell` to `if true`), or either `wrap.then` made
+    /// `None`, turns this red.
+    #[test]
+    fn a_wrapped_distance_does_not_depend_on_where_the_map_is_cut() {
+        let (w, h) = (37usize, 20usize);
+        let roll = |v: &[f32], k: usize| (0..w * h).map(|i| v[i / w * w + (i % w + k) % w]).collect::<Vec<f32>>();
+        let mut moved = 0;
+        for case in 0..100u32 {
+            // Knuth's multiplicative hash (2654435761); about one cell in 97 is a source.
+            let src: Vec<u8> = (0..(w * h) as u32).map(|i| u8::from((i + 1000 * case + 1).wrapping_mul(2_654_435_761) % 97 == 0)).collect();
+            let (on, off) = (chamfer_dist(&src, w, h, true), chamfer_dist(&src, w, h, false));
+            assert!(on.iter().zip(&off).all(|(a, b)| a <= b), "the way round is never longer");
+            for k in (7..w).step_by(7) {
+                let cut: Vec<u8> = (0..w * h).map(|i| src[i / w * w + (i % w + k) % w]).collect();
+                assert_eq!(chamfer_dist(&cut, w, h, true), roll(&on, k), "case {case}, cut at {k}");
+                moved += usize::from(chamfer_dist(&cut, w, h, false) != roll(&off, k));
+            }
+        }
+        assert!(moved > 400, "premise: without wrap the cut matters, in {moved} of 500");
+        let mut one = vec![0u8; 5 * 3];
+        one[0] = 1; // top left: across the seam the last column is 1 away, the cell below it a diagonal
+        let d = chamfer_dist(&one, 5, 3, true);
+        assert_eq!((d[4], d[9]), (1.0, std::f32::consts::SQRT_2));
+    }
 
     /// Protects: heightmap_grid_h's aspect-ratio derivation, the
     /// `max(80, ...)` floor, and the zero-dimension guard.

@@ -91,7 +91,7 @@ fn windowed_router_matches_whole_map_on_generated_worlds() {
             gw,
             gh,
             sea: ws.sea_level,
-            world: p.world,
+            world: p.world, wrap_slope: p.world,
             map_width_km: p.map_width_km,
             corridors: inputs.corridors.as_deref(),
             flow: Some(&ws.flow_discharge),

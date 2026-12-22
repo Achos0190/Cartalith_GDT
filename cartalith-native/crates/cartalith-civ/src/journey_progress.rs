@@ -511,7 +511,7 @@ mod tests {
     /// Wraps the fixture terrain and a caller-supplied settlement list into a
     /// [`RouteContext`] over the same 24x16 grid as [`fixture`].
     fn ctx<'a>(field: &'a [f32], wb: &'a [u8], places: &'a [NamedSettlement]) -> RouteContext<'a> {
-        RouteContext { field, water_bodies: wb, biome: None, river_order: None, places, ways: &[], gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
+        RouteContext { field, water_bodies: wb, biome: None, river_order: None, places, ways: &[], gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, wrap_slope: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
     }
 
     /// Protects: bind_endpoint picks the nearest settlement within the

@@ -170,7 +170,52 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     // Ruling JB (rules v21): a hamlet on an islet with `urban_water_edges` on: its hash pins the small plan laid there
     // (`a_hamlet_on_an_islet_lays_a_small_plan_there`).
     out.push(("hamlet on an islet", islet_hamlet(true, 0.44).1.expect("the islet hamlet lays out")));
+    // FX-10c (rules v31): the one kind of town that is rotated, with a road, so its hash pins the rotation's maths
+    // (`the_rotated_fixture_turns_on_a_last_bit`).
+    let ctx = rotated_town();
+    out.push(("rotated river town on an imported world", run_layout(&ctx, None).expect("the rotated town lays out")));
     out
+}
+
+/// FX-10c's fixture (rules v31): a river town on a world with no river network, as an imported heightmap gives, whose
+/// box holds no water: the only case where `um_terrain_orient` turns a town. The river is a run of high-flow cells two
+/// to the west of the town, one column further east every two rows; one road leaves the town to the north-east.
+/// `urban_snap_inputs` is off, so the road's rotated points reach the generator to the last bit.
+fn rotated_town() -> UrbanContext {
+    let mut w = World::new();
+    w.flow = vec![0.0; GW * GH];
+    for y in 10..30 {
+        w.flow[y * GW + RIVER_X + y / 2] = 5_000.0;
+    }
+    let uw = UrbanWorld { order: None, river_polys: &[], ..w.world() };
+    let road = crate::Way {
+        tid: 0,
+        pts: vec![(40.0, 20.0), (46.0, 17.0), (58.0, 9.0)],
+        brks: vec![],
+        km: 15.0,
+        name: "Fixture Road".into(),
+        way_type: crate::WayType::Road,
+        a_idx: 0,
+        b_idx: 1,
+        hidden: false,
+    };
+    um_place_context_with(&uw, &settlement(19, 40, 20, 4_000), std::slice::from_ref(&road), &app_switches())
+}
+
+/// [`rotated_town`]'s river column at row 0. Chosen so that std `atan2` and `js_atan2` differ on its axis (measured on
+/// Windows, 2026-12-22): on most rivers they agree, and the fixture would pin nothing.
+const RIVER_X: usize = 28;
+
+/// Protects: the nineteenth fixture's purpose (FX-10c): its town is really rotated, has a road, and has no water in its
+/// box, and one last bit of its angle is another town, so its pinned hash holds the rotation to our own maths.
+/// MUTATION: `um_terrain_orient`'s river return back to `vy.atan2(vx)` moves the pinned hash (red on Windows).
+#[test]
+fn the_rotated_fixture_turns_on_a_last_bit() {
+    let ctx = rotated_town();
+    assert!(ctx.water.is_none() && ctx.orient != 0.0 && ctx.primary_paths.is_some(), "not a rotated, dry town with a road");
+    let turned = UrbanContext { orient: f64::from_bits(ctx.orient.to_bits() + 1), ..ctx.clone() };
+    let lay = |c: &UrbanContext| layout_hash(&encode(&run_layout(c, None).expect("lays out")));
+    assert_ne!(lay(&ctx), lay(&turned));
 }
 
 /// The town census reds' fixture (rules v20): the walled bank river town (the map's river drawn half a cell wide,
@@ -309,14 +354,16 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// v28, v29 and v30 (2026-12-20, the straight-shore wall's follow-up, third and fourth rounds) move none of the
 /// eighteen, for the same reason: each changes only that last candidate; its paths are pinned by the same test and its neighbours in
 /// `wallhug/tests.rs`. The hashes below are the v25 values, unchanged.
+/// v31 (2026-12-22, FX-10c) moves none of the eighteen, since none is rotated, and adds the nineteenth, a rotated
+/// town with a road on a world without a river network (`the_rotated_fixture_turns_on_a_last_bit`).
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
 #[test]
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
-    let want: (u32, [(&str, &str); 18]) = (
-        30,
+    let want: (u32, [(&str, &str); 19]) = (
+        31,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -336,6 +383,7 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("hamlet with a cove out of reach", "d99f135cbab6fd02"),
             ("walled confluence bank town with water cuts", "35d981584943e09b"),
             ("hamlet on an islet", "72054effdef80c97"),
+            ("rotated river town on an imported world", "b8801af3ecd7e084"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));

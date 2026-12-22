@@ -1,0 +1,20 @@
+cartalith-civ/src/belief.rs:1498 args 1220 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/border_terrain.rs:199 args 5 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/border_terrain.rs:200 args 2 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/manpower.rs:1343 args 1 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/manpower.rs:1374 args 28 | js_pow differs 4 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/manpower.rs:1389 args 60 | js_pow differs 7 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/manpower.rs:1618 args 5 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/manpower.rs:1664 args 5 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/timeline.rs:1485 args 60 | js_pow differs 11 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/timeline.rs:1681 args 73 | js_pow differs 16 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/timeline.rs:1682 args 73 | js_pow differs 7 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/trade.rs:455 args 586 | js_pow differs 93 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/wildlife.rs:531 args 8 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/wildlife.rs:569 args 8 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/wildlife.rs:571 args 16 | js_pow differs 1 | std differs 0 | js_pow differs as f32 0
+cartalith-civ/src/wildlife.rs:653 args 16 | js_pow differs 1 | std differs 0 | js_pow differs as f32 0
+cartalith-climate/src/lib.rs:43 args 2 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+cartalith-climate/src/tides.rs:120 args 4621 | js_pow differs 595 | std differs 1 | js_pow differs as f32 0
+cartalith-hydrology/src/lib.rs:689 args 11715 | js_pow differs 0 | std differs 0 | js_pow differs as f32 0
+TOTAL 18504 js_pow differs 735 std differs 1 as f32 0

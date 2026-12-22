@@ -1,0 +1,27 @@
+SEAM|planet-a|tides|step 0.0053 -> 0.0054|ordinary median 0.0006 p99 0.0047 max 0.0115|rank 0.996|moved 63666 farthest 1023|shift on [0, 0, 0, 0, 0, 0]|shift off [481, 80002, 45479, 46646, 37608, 480]
+SEAM|planet-a|mudflats|cells raised: 498588 without wrap, 498591 with; differ 31955, by at most 0.020001 of the height range
+SEAM|planet-a|water access|step 0.0611 -> 0.0098|ordinary median 0.0111 p99 0.0178 max 0.0189|rank 0.360|moved 9417 farthest 1023|shift on [0, 0, 0, 0, 0, 0]|shift off [513, 2153, 2593, 3283, 4126, 1548]
+SEAM|planet-a|copper distance|step 995.7477 -> 0.7443|ordinary median 0.7950 p99 1.0000 max 1.0000|rank 0.403|moved 775720 farthest 1023|shift on [0, 0, 0, 0, 0, 0]|shift off [1024, 633142, 608199, 1048575, 419840, 1024]
+SEAM|planet-a|ocean distance|step 92.0228 -> 0.4752|ordinary median 0.6787 p99 0.9826 max 0.9863|rank 0.334|moved 318508 farthest 1023|shift on [0, 0, 0, 0, 0, 0]|shift off [586, 152521, 162617, 539584, 319335, 491]
+SEAM|planet-a|travel cost|step 0.0027 -> 0.0030|ordinary median 0.0027 p99 0.0180 max 0.0485|rank 0.546|moved 1084 farthest 0|shift on [0, 0, 0, 0, 0, 0]|shift off [1617, 1594, 2086, 2021, 2793, 1530]
+SEAM|planet-a|town coast distance|step 86.3742 -> 0.4752|ordinary median 0.4708 p99 0.9825 max 0.9871|rank 0.514|moved 172737 farthest 1023|shift on [0, 0, 0, 0, 0, 0]|shift off [586, 83800, 89595, 74342, 131431, 491]
+SEAM|planet-a|fjord coast distance|step 86.3742 -> 0.4752|ordinary median 0.4708 p99 0.9825 max 0.9871|rank 0.514|moved 172737 farthest 1023|shift on [0, 0, 0, 0, 0, 0]|shift off [586, 83800, 89595, 74342, 131431, 491]
+SEAM|planet-a|bil_c|a turn round the planet moves a sample by at most 4.996003610813204e-16
+SEAM|planet-b|tides|step 0.0200 -> 0.0077|ordinary median 0.0012 p99 0.0071 max 0.0173|rank 0.992|moved 59610 farthest 726|shift on [0, 0, 0, 0, 0, 0]|shift off [725, 46690, 51765, 47155, 33371, 7433]
+SEAM|planet-b|mudflats|cells raised: 143044 without wrap, 143693 with; differ 2477, by at most 0.013440 of the height range
+SEAM|planet-b|water access|step 0.0036 -> 0.0017|ordinary median 0.0111 p99 0.0239 max 0.0248|rank 0.072|moved 1783 farthest 767|shift on [0, 0, 0, 0, 0, 0]|shift off [55, 1105, 361, 966, 1733, 44]
+SEAM|planet-b|copper distance|step 23.3626 -> 0.7267|ordinary median 0.7848 p99 0.9945 max 0.9985|rank 0.214|moved 123526 farthest 767|shift on [0, 0, 0, 0, 0, 0]|shift off [7553, 74440, 88814, 84362, 81550, 882]
+SEAM|planet-b|ocean distance|step 0.3189 -> 0.0468|ordinary median 0.3679 p99 0.9249 max 0.9291|rank 0.057|moved 49541 farthest 767|shift on [0, 0, 0, 0, 0, 0]|shift off [291, 14973, 12843, 58074, 50179, 45]
+SEAM|planet-b|travel cost|step 0.0133 -> 0.0135|ordinary median 0.0039 p99 0.0277 max 0.0735|rank 0.919|moved 88 farthest 0|shift on [0, 0, 0, 0, 0, 0]|shift off [128, 811, 900, 1104, 1437, 136]
+SEAM|planet-b|town coast distance|step 0.3189 -> 0.0468|ordinary median 0.3660 p99 0.8592 max 0.8652|rank 0.057|moved 44871 farthest 767|shift on [0, 0, 0, 0, 0, 0]|shift off [291, 14973, 10618, 57813, 35289, 45]
+SEAM|planet-b|fjord coast distance|step 0.3189 -> 0.0468|ordinary median 0.3660 p99 0.8592 max 0.8652|rank 0.057|moved 44871 farthest 767|shift on [0, 0, 0, 0, 0, 0]|shift off [291, 14973, 10618, 57813, 35289, 45]
+SEAM|planet-b|bil_c|a turn round the planet moves a sample by at most 1.4988010832439613e-15
+SEAM|planet-c|tides|step 0.0196 -> 0.0066|ordinary median 0.0010 p99 0.0107 max 0.0197|rank 0.974|moved 23941 farthest 511|shift on [0, 0, 0, 0, 0, 0]|shift off [772, 29685, 26357, 31872, 21626, 2631]
+SEAM|planet-c|mudflats|cells raised: 68899 without wrap, 69318 with; differ 3058, by at most 0.021817 of the height range
+SEAM|planet-c|water access|step 0.0146 -> 0.0028|ordinary median 0.0125 p99 0.0340 max 0.0388|rank 0.067|moved 334 farthest 510|shift on [0, 0, 0, 0, 0, 0]|shift off [130, 306, 389, 238, 504, 37]
+SEAM|planet-c|copper distance|step 49.0913 -> 0.6406|ordinary median 0.8223 p99 1.0000 max 1.0000|rank 0.113|moved 101247 farthest 511|shift on [0, 0, 0, 0, 0, 0]|shift off [559, 130313, 36493, 120915, 61360, 1145]
+SEAM|planet-c|ocean distance|step 1.0723 -> 0.1523|ordinary median 0.3575 p99 0.8949 max 0.9058|rank 0.090|moved 23801 farthest 490|shift on [0, 0, 0, 0, 0, 0]|shift off [1255, 22570, 1277, 25126, 29575, 183]
+SEAM|planet-c|travel cost|step 0.0119 -> 0.0120|ordinary median 0.0031 p99 0.0414 max 0.0853|rank 0.885|moved 72 farthest 0|shift on [0, 0, 0, 0, 0, 0]|shift off [102, 456, 451, 270, 1040, 110]
+SEAM|planet-c|town coast distance|step 0.2351 -> 0.0396|ordinary median 0.2494 p99 0.9778 max 0.9831|rank 0.063|moved 18440 farthest 490|shift on [0, 0, 0, 0, 0, 0]|shift off [332, 3477, 3391, 1737, 30647, 202]
+SEAM|planet-c|fjord coast distance|step 0.2351 -> 0.0396|ordinary median 0.2494 p99 0.9778 max 0.9831|rank 0.063|moved 18440 farthest 490|shift on [0, 0, 0, 0, 0, 0]|shift off [332, 3477, 3391, 1737, 30647, 202]
+SEAM|planet-c|bil_c|a turn round the planet moves a sample by at most 2.220446049250313e-16

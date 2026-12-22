@@ -38,6 +38,8 @@
 //! infinite). And it is never called when `CivParams::merge_ways` is off, so the
 //! reference-parity network and every golden are untouched by control flow.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_hypot;
 use crate::{
     HierarchicalNetworkResult, NamedSettlement, RoadEdge, SettlementKind, SettlementPlacement, Way,
     civ_apply_settlement_gravity, civ_catmull_rom_sample, civ_enhanced_travel_cost, civ_routing_grid,
@@ -557,7 +559,7 @@ fn snap_round(ways: &mut [Way], places: &[NamedSettlement], gw: usize) -> bool {
         ways.iter().map(|w| if w.hidden || w.pts.len() < 2 { Vec::new() } else { drawn_runs(w) }).collect();
     let own = |w: &Way, p: (f64, f64)| {
         [w.a_idx, w.b_idx].iter().any(|&i| {
-            places.get(i).is_some_and(|s| (p.0 - s.placement.x as f64).hypot(p.1 - s.placement.y as f64) <= OWN_PIN_CELLS)
+            places.get(i).is_some_and(|s| js_hypot(p.0 - s.placement.x as f64, p.1 - s.placement.y as f64) <= OWN_PIN_CELLS)
         })
     };
     for i in 0..ways.len() {
@@ -591,7 +593,7 @@ fn snap_round(ways: &mut [Way], places: &[NamedSettlement], gw: usize) -> bool {
                         let l2 = sx * sx + sy * sy;
                         let t = if l2 > 0.0 { (((p.0 - a.0) * sx + (p.1 - a.1) * sy) / l2).clamp(0.0, 1.0) } else { 0.0 };
                         let q = (a.0 + sx * t, a.1 + sy * t);
-                        let d = (p.0 - q.0).hypot(p.1 - q.1);
+                        let d = js_hypot(p.0 - q.0, p.1 - q.1);
                         if d <= JUNCTION_SNAP_CELLS && best.is_none_or(|(_, bd)| d < bd) {
                             best = Some((q, d));
                         }
@@ -658,7 +660,7 @@ impl Line {
                 let l2 = sx * sx + sy * sy;
                 let t = if l2 > 0.0 { (((p.0 - a.0) * sx + (p.1 - a.1) * sy) / l2).clamp(0.0, 1.0) } else { 0.0 };
                 let q = (a.0 + sx * t, a.1 + sy * t);
-                let d = (p.0 - q.0).hypot(p.1 - q.1);
+                let d = js_hypot(p.0 - q.0, p.1 - q.1);
                 if d <= r && best.is_none_or(|(_, bd)| d < bd) {
                     best = Some((q, d));
                 }
@@ -729,7 +731,7 @@ fn joinable_tail(
     let mut chain: Vec<usize> = (0..lines.len())
         .filter(|&i| {
             lines[i].nearest(dest, MEET_CELLS, gw).is_some()
-                || lines[i].ends().any(|e| (e.0 - dest.0).hypot(e.1 - dest.1) <= REACH_PLACE_CELLS)
+                || lines[i].ends().any(|e| js_hypot(e.0 - dest.0, e.1 - dest.1) <= REACH_PLACE_CELLS)
         })
         .collect();
     if chain.is_empty() {
@@ -744,7 +746,7 @@ fn joinable_tail(
                 chain.contains(i)
                     || meets[*i]
                         .iter()
-                        .any(|&(j, m)| chain.contains(&j) && (m.0 - p.0).hypot(m.1 - p.1) <= JUNCTION_SNAP_CELLS)
+                        .any(|&(j, m)| chain.contains(&j) && js_hypot(m.0 - p.0, m.1 - p.1) <= JUNCTION_SNAP_CELLS)
             })
             .collect();
         (!next.is_empty()).then_some(next)
@@ -754,7 +756,7 @@ fn joinable_tail(
         let a = pts[k];
         let samples: Vec<(f64, f64)> = match pts.get(k + 1) {
             Some(&b) if !brks.contains(&(k + 1)) => {
-                let steps = ((a.0 - b.0).hypot(a.1 - b.1) / TAIL_STEP_CELLS).ceil().max(1.0) as usize;
+                let steps = (js_hypot(a.0 - b.0, a.1 - b.1) / TAIL_STEP_CELLS).ceil().max(1.0) as usize;
                 (0..steps)
                     .rev()
                     .map(|s| {
@@ -843,7 +845,7 @@ pub fn civ_join_tracks_to_network(ways: &mut [Way], gw: usize) {
         pts.windows(2)
             .enumerate()
             .filter(|(i, _)| !brks.contains(&(i + 1)))
-            .map(|(_, s)| (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1))
+            .map(|(_, s)| js_hypot(s[1].0 - s[0].0, s[1].1 - s[0].1))
             .sum()
     };
     for w in ways.iter_mut() {

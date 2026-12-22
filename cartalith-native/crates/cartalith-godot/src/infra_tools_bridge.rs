@@ -1464,7 +1464,7 @@ mod tests {
 
     /// Test fixture: a `RouteContext` over [`route_fixture`]'s 24x16 grid, sea level 0.42, 240 km wide; no places, biome or river data.
     fn route_ctx<'a>(field: &'a [f32], wb: &'a [u8], ways: &'a [WayRef<'a>]) -> RouteContext<'a> {
-        RouteContext { field, water_bodies: wb, biome: None, river_order: None, places: &[], ways, gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
+        RouteContext { field, water_bodies: wb, biome: None, river_order: None, places: &[], ways, gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, wrap_slope: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
     }
 
     /// Protects: a click with no armed way draft is refused (`false`), not buffered.

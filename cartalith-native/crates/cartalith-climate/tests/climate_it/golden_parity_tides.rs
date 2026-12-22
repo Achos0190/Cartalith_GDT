@@ -76,6 +76,7 @@ fn compute_tide_field_matches_the_reference_on_a_real_world() {
         g: v["plain"]["g"].as_f64().unwrap(),
         k2: v["plain"]["k2"].as_f64().unwrap(),
         moons: moons(&v["plain"]["moons"]),
+        wrap: false, // the reference does not wrap
     };
     let got = compute_tide_field(gw, gh, &field, None, v["sea"].as_f64().unwrap(), &p);
     assert_eq!(got, f32s(&v["plain"]["expected"]));
@@ -102,6 +103,7 @@ fn compute_tide_field_matches_the_reference_with_gravity_love_number_and_two_moo
         g: c["g"].as_f64().unwrap(),
         k2: c["k2"].as_f64().unwrap(),
         moons: moons(&c["moons"]),
+        wrap: false, // the reference does not wrap
     };
     assert_eq!(p.moons.len(), 2);
     let got = compute_tide_field(gw, gh, &f32s(&v["field"]), None, v["sea"].as_f64().unwrap(), &p);

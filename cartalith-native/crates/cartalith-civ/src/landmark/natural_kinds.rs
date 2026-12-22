@@ -29,6 +29,8 @@
 //! when the raster it needs is absent, never a plausible default (`MISTAKES.md`: never encode
 //! "no value" as a plausible value).
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_log;
 use super::*;
 
 // ---------------------------------------------------------------------------
@@ -139,7 +141,7 @@ pub(super) fn pool_delta(c: &Ctx<'_>) -> Option<Pool> {
             facts.push(format!("nearest settlement {}", fmt_km(c.nearest_settlement_km(x, y))));
         }
         p.cands.push(Cand { i, x, y, facts });
-        t_q.push(q.ln_1p() as f32);
+        t_q.push(js_log(1.0 + q) as f32);
         t_p.push(frac as f32);
         t_s.push(c.influence(x, y) as f32);
     }
