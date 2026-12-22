@@ -57,6 +57,32 @@ fn world(other_years: f64) -> (Vec<f32>, Vec<PlacedEdifice>) {
     (f, vec![ed(18.0, 10.0), ed(46.0, other_years)])
 }
 
+/// Protects both sides of owner Ruling LC item 35's exception to Ruling DJ item 3: on ground that falls 120 m across the
+/// caldera, a supervolcano at its youngest age (631 000 years) holds the lake the age-blind stamp gives it, and one of
+/// 3.05 million years (seed 246371's), filled in with age, holds none by the classifier's own rule. The middle age keeps the
+/// change gradual. MUTATION: `left` in `stamp_supervolcano` as 1.0 (the old one keeps its lake). That the young one is not
+/// filled twice is `a_supervolcanos_rim_is_worn_and_its_filled_depth_is_not_counted_twice`'s, in the terrain crate.
+#[test]
+fn an_old_supervolcano_may_lose_its_lake_and_a_younger_one_keeps_it() {
+    use cartalith_terrain::volcano_kinds::{stamp_supervolcano, SuperSite};
+    const N: usize = 200;
+    // Metres per unit at sea 0.42 and a 4 000 m peak, as the app's 800 km worlds.
+    const MPU: f64 = 4000.0 / 0.58;
+    let lake = |years: Option<f64>| {
+        let s = SuperSite { cx: 100.0, cy: 100.0, a: 40.0, b: 21.2, angle: 0.0, by_rule: true, parent: None };
+        let mut f: Vec<f32> = (0..N * N).map(|i| (0.6 + 1.5 * (i % N) as f64 / MPU) as f32).collect();
+        let mut v = vec![0f32; N * N];
+        stamp_supervolcano(&mut f, &mut v, N, N, &s, MPU, 2.0, false, years);
+        let class = cartalith_civ::build_water_bodies(&f, N, N, 0.42, false, None).classification;
+        class.iter().filter(|&&c| c == 2).count()
+    };
+    let (blind, young, middle, old) = (lake(None), lake(Some(631_000.0)), lake(Some(1.2e6)), lake(Some(3_050_406.0)));
+    assert!(blind > 500, "the age-blind caldera holds no lake: {blind}");
+    assert!(young as f64 > 0.8 * blind as f64, "at 631 000 years {young} of {blind}");
+    assert!(middle < young && middle > 0, "at 1.2 million {middle}, against {young}");
+    assert_eq!(old, 0, "at 3.05 million years");
+}
+
 /// Lake cells (class 2) within 4 cells of `(cx, 24)`.
 fn lake_cells(class: &[u8], cx: f64) -> usize {
     (0..GW * GH).filter(|&i| class[i] == 2 && ((i % GW) as f64 - cx).hypot((i / GW) as f64 - 24.0) <= 4.0).count()

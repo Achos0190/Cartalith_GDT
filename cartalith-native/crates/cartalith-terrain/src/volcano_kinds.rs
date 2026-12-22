@@ -1024,6 +1024,11 @@ fn rim_push(s: &SuperSite, u: f64, v: f64, x: f64, y: f64) -> f64 {
 /// caldera [`SUPER_LAST_ERUPTION_YEARS`] old after its filling, so only the
 /// years past that lower them; the ring-fault wall, stamped as if fresh, is
 /// worn back by its whole age, and the rim's scallops soften with it.
+///
+/// So a caldera far past that age fills until it holds no lake, while one at it
+/// keeps its lake: the exception owner Ruling LC item 35 (2026-12-22) makes to
+/// Ruling DJ item 3 (`cartalith-civ`'s
+/// `an_old_supervolcano_may_lose_its_lake_and_a_younger_one_keeps_it`).
 #[allow(clippy::too_many_arguments)]
 pub fn stamp_supervolcano(field: &mut [f32], volcanic_field: &mut [f32], gw: usize, gh: usize, s: &SuperSite, m_per_unit: f64, top: f32, scalloped: bool, aged: Option<f64>) -> usize {
     let open = |y: f64| volcano_age::weathering(EdificeKind::Supervolcano, true, y).crater;
