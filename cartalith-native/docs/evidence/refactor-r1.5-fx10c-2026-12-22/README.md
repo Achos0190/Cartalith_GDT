@@ -136,8 +136,8 @@ random angles. Using the helpers alone would still leave 90 of 360 sun direction
 | `tan` | 1 (`build_sun_shadow`) | 4.1 % | 0 |
 | `log2` | 2 | 0.4 %; `ceil(log2 n)` agrees for every n to 65 536 | 0 |
 
-- The cube is `apply_waves`, a drawing. `civ_transfer_overhead` also uses `powi`, with whole exponents: 1.05^n differs for 9
-  of the 13 exponents 0 to 12, a last digit in planner costs.
+- The cube is `apply_waves`, a drawing. `civ_transfer_overhead` also uses `powi`, with whole exponents: 1.05^n differs for n
+  = 4 and 12 out of 0 to 12, a last digit in planner costs.
 - Lines that call both `pow` and one of the six (`wild_sig2`, `region_richness`) will not be fully V8-exact.
 - `Math.pow(1, NaN)` is NaN in V8 and 1 in Rust. No site was found that passes NaN.
 
