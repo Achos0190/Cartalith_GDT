@@ -160,7 +160,7 @@ cartalith-knowledge = { path = "../cartalith-knowledge" }
 # crate. Not a new package: 0.61.2 is already resolved in `Cargo.lock` (pulled
 # in by other crates); this only makes it direct and turns on the feature
 # the three `Cred*` functions live behind,
-# and `Win32_System_LibraryLoader` for `lod_worker::keep_library_mapped`. The same Cargo.lock entry, no new
+# and `Win32_System_LibraryLoader` for the pin in `lib.rs`, `on_stage_init`. The same Cargo.lock entry, no new
 # download. The Android Keystore half is LLM-10.
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", default-features = false, features = ["Win32_Security_Credentials", "Win32_Foundation", "Win32_System_LibraryLoader"] }

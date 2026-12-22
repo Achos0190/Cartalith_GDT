@@ -225,15 +225,37 @@ unsafe impl ExtensionLibrary for CartalithExtension {
     /// here, but a logger that took the process down on the editor's second
     /// load of this library would be a poor trade for a diagnostic.
     ///
-    /// At `Scene` it also keeps this library mapped until the process ends
-    /// ([`lod_worker::keep_library_mapped`] says why). Not in the editor: its
-    /// extension hot-reload needs the old copy of the library to go away.
-    /// `Scene` because the `Engine` singleton is certain to exist by then.
+    /// **On Windows it also keeps this library in memory until the process
+    /// ends**, so that no thread can run code of it that is gone. Godot frees
+    /// the library about 0.1 s before the process ends, and two kinds of
+    /// thread may still wake in that time: rayon's global pool (no way to stop
+    /// it; an idle thread looks for work and yields 32 times before it sleeps,
+    /// `rayon-core`'s `ROUNDS_UNTIL_SLEEPY`) and the diagnostic trace's writer
+    /// (`cartalith-trace`, wakes every 250 ms while the trace is on). They
+    /// returned into unmapped memory: exit code 0xC0000005 after all work was
+    /// done. Both were caught on 2026-12-22 and measured with and without this
+    /// (`docs/evidence/refactor-r1.5-exit-crash-2026-12-22/`); the check is
+    /// `tools/exit_check.py`.
+    ///
+    /// Not in the editor: its extension hot-reload needs the old copy of the
+    /// library to go away. At `Scene`, where the `Engine` singleton exists. It
+    /// does not replace `on_stage_deinit`, which lets running work finish. If
+    /// Windows refuses, the exit is as before, so that is logged, not an error.
     fn on_stage_init(stage: InitStage) {
         install_logger();
+        #[cfg(windows)]
         if stage == InitStage::Scene && !godot::classes::Engine::singleton().is_editor_hint() {
-            lod_worker::keep_library_mapped();
+            use windows_sys::Win32::System::LibraryLoader::{GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_PIN, GetModuleHandleExW};
+            let mut module = std::ptr::null_mut();
+            // SAFETY: with FROM_ADDRESS the "name" is any address inside this library (here a function's), and `module` is
+            // a valid out-pointer. PIN only raises the library's reference count for good.
+            let ok = unsafe { GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, install_logger as *const () as *const u16, &mut module) };
+            if ok == 0 {
+                log::warn!("could not keep the library mapped until exit: {}", std::io::Error::last_os_error());
+            }
         }
+        #[cfg(not(windows))]
+        let _ = stage;
     }
 
     /// Stop this library's own worker threads before Godot unloads it.
@@ -243,8 +265,8 @@ unsafe impl ExtensionLibrary for CartalithExtension {
     /// the exit crash `_riverstroke_probe` (since deleted) showed (exit 139 after ALL PASS)
     /// because it quits with deep-zoom tiles still being synthesised.
     /// `lod_worker::shutdown_pool` waits those jobs out and joins the pool's
-    /// threads. Rayon's global pool cannot be stopped this way; on Windows
-    /// `lod_worker::keep_library_mapped` covers it outside the editor.
+    /// threads. Rayon's global pool cannot be stopped this way;
+    /// [`Self::on_stage_init`] covers it.
     ///
     /// `Scene` because it is the last stage this extension is deinitialised
     /// at (`min_level` is the default, `Scene`), so it runs after the scene

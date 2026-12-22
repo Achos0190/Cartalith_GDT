@@ -1473,10 +1473,9 @@ fn build_pool() -> Option<LodPool> {
 /// the pool is not terminated, and joining would wait forever. It checks
 /// that instead of assuming it and skips the join, reporting why.
 ///
-/// Rayon's *global* pool is not covered: it cannot be dropped. Every use of it
-/// is a synchronous `par_iter` the caller waits for, so it has no work in
-/// flight at exit, but its threads still run rayon's own code (compiled into
-/// this library) until they fall asleep: see [`keep_library_mapped`].
+/// Rayon's *global* pool is not covered: it cannot be dropped. It has no work
+/// in flight at exit (every `par_iter` is waited for), but its idle threads
+/// still run this library's code: `lib.rs`, `on_stage_init`, covers them.
 pub fn shutdown_pool() {
     let taken = match POOL.lock() {
         Ok(mut slot) => std::mem::replace(&mut *slot, PoolSlot::Unbuilt),
@@ -1564,33 +1563,6 @@ pub fn shutdown_jobs() {
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     std::thread::sleep(JOBS_GRACE);
-}
-
-/// **Keep this library in memory until the process ends**, so that no thread can ever run code of it that is gone.
-/// Called once from the extension's init (`lib.rs`, `on_stage_init`), and never in the editor, whose hot-reload has to
-/// replace the file.
-///
-/// Why: Godot frees the library a moment before the process ends. Rayon's global pool has a thread per core and no way
-/// to stop them; after its last job each looks for work and yields 32 times (`rayon-core`, `ROUNDS_UNTIL_SLEEPY`) before
-/// it sleeps. A thread still in that loop when the library is unmapped returns from its yield into unmapped memory: exit
-/// code 0xC0000005 after everything was done. Caught in the act on 2026-12-22 and measured with and without this call
-/// (`docs/evidence/refactor-r1.5-exit-crash-2026-12-22/`). A sleeping thread is harmless: the process ends before it wakes.
-///
-/// Must never: replace [`shutdown_jobs`] or [`shutdown_pool`]. They let running work finish; this only keeps the code
-/// there. If Windows refuses the call, the exit is as it was before (a rare crash after the work is done), so it is
-/// logged and not an error. Elsewhere than Windows it does nothing: the crash was only seen, and only studied, there.
-pub fn keep_library_mapped() {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::System::LibraryLoader::{GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_PIN, GetModuleHandleExW};
-        let mut module = std::ptr::null_mut();
-        // SAFETY: with FROM_ADDRESS the "name" is any address inside the library (here this function's own), and `module`
-        // is a valid out-pointer. PIN only raises the library's reference count for good.
-        let ok = unsafe { GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, keep_library_mapped as *const () as *const u16, &mut module) };
-        if ok == 0 {
-            log::warn!("could not keep the library mapped until exit: {}", std::io::Error::last_os_error());
-        }
-    }
 }
 
 // ---------------------------------------------------------------------------
