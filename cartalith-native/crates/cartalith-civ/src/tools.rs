@@ -1994,6 +1994,22 @@ mod tests {
         RouteContext { field, water_bodies: wb, biome: None, river_order: None, places, ways, gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, wrap_slope: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
     }
 
+    /// Protects: RX-08, that `wrap_slope` reaches the land grid's slope at the seam and nowhere else. Flat ground with a
+    /// step between the last and the first column: with the flag both edge columns cost more, without it neither sees
+    /// the step, and every other column is the same either way.
+    /// MUTATION: `false` for `ctx.wrap_slope` in `civ_land_cost_grid` turns this red.
+    #[test]
+    fn the_land_grid_sees_a_step_at_the_seam_only_with_its_flag() {
+        let field: Vec<f32> = (0..24 * 16).map(|i| if i % 24 < 12 { 0.5 } else { 0.9 }).collect();
+        let wb = vec![0u8; 24 * 16];
+        let grid = |wrap_slope| civ_land_cost_grid(&RouteContext { world: true, wrap_slope, ..route_ctx(&field, &wb, &[], &[]) }).cost;
+        let (on, off) = (grid(true), grid(false));
+        for i in 0..24 * 16 {
+            assert_eq!(on[i] > off[i], i % 24 == 0 || i % 24 == 23, "column {}", i % 24);
+        }
+        assert_eq!(off[0], off[5], "without the flag the edge is flat ground");
+    }
+
     /// Protects: `DECISIONS.md` §7i, the discrimination test: the relief scales with
     /// the corridor field, applies to the slope term only, never takes a
     /// cell below the flat-ground baseline, and reaches both land-capable
