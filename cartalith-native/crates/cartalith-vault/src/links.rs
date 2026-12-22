@@ -946,16 +946,17 @@ impl LinkStore {
     /// filed under `to` for the same file and selection is superseded exactly
     /// as [`LinkStore::attach`] supersedes it.
     pub fn reassign_entity(&mut self, kind: EntityKind, from: i64, to: i64) -> usize {
-        if from == to {
-            return 0;
-        }
-        let moving: Vec<KnowledgeLink> = self.links.iter().filter(|l| l.entity_kind == kind && l.entity_id == from).cloned().collect();
-        if moving.is_empty() {
-            return 0;
-        }
-        self.links.retain(|l| !(l.entity_kind == kind && l.entity_id == from));
+        self.reassign_entities(kind, &BTreeMap::from([(from, to)]))
+    }
+
+    /// [`Self::reassign_entity`] for marks that all move at one moment (`moves`: from, to). All at once, because a mark can
+    /// land where another stood: one after the other, the first one's notes would travel on with the second.
+    pub fn reassign_entities(&mut self, kind: EntityKind, moves: &BTreeMap<i64, i64>) -> usize {
+        let goes = |l: &KnowledgeLink| if l.entity_kind == kind { moves.get(&l.entity_id).copied().filter(|to| *to != l.entity_id) } else { None };
+        let moving: Vec<(KnowledgeLink, i64)> = self.links.iter().filter_map(|l| Some((l.clone(), goes(l)?))).collect();
+        self.links.retain(|l| goes(l).is_none());
         let n = moving.len();
-        for mut l in moving {
+        for (mut l, to) in moving {
             l.entity_id = to;
             // A fresh id is minted from the new coordinates, as for any attach.
             l.link_id.clear();

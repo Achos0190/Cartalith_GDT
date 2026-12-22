@@ -26,6 +26,8 @@ use cartalith_engine::center::turn_grid;
 use cartalith_engine::WorldState;
 use cartalith_spatial::colour_paint::{ColourMark, MarkShape};
 use cartalith_spatial::{PassBuffer, Region, Stamp};
+use cartalith_vault::links::{self, EntityKind, LinkStore};
+use cartalith_vault::timelines::EventsDoc;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -258,6 +260,7 @@ impl WorldGen {
     fn turn_marks(&mut self, t: Turn, gh: usize) -> Vec<Flag> {
         let gw = t.gw;
         let mut out = Vec::new();
+        let filed = self.mark_note_ids();
         if let Some(e) = self.labels.as_mut() {
             // The last labelling run's own labels name the layer that is off the map; the next run makes new ones.
             e.forget_generated();
@@ -324,12 +327,41 @@ impl WorldGen {
             t.town(Arc::make_mut(row));
         }
 
-        let notes = self.vault.store.links.iter().filter(|l| l.entity_kind.known() == Some(cartalith_vault::links::EntityKind::Landmark)).count();
+        for ((kind, was), (_, now)) in filed.into_iter().zip(self.mark_note_ids()) {
+            refile_notes(&mut self.vault.store, &mut self.vault.events, kind, &was.into_iter().zip(now).collect());
+        }
+        let notes = self.vault.store.links.iter().filter(|l| l.entity_kind.known() == Some(EntityKind::Landmark)).count();
         if notes > 0 {
             out.push(Flag::stored("link", "", "", format!("{notes} note(s) on landmarks are kept, but a landmark is known by its place, so they open nothing until you attach them again")));
         }
         out
     }
+
+    /// The number the notes on each label, then on each icon, are filed under, in list order. It is made from the mark's
+    /// place (Ruling EQ item 2), so it is another one after the turn.
+    fn mark_note_ids(&self) -> [(EntityKind, Vec<i64>); 2] {
+        let labels = self.labels.iter().flat_map(|e| &e.labels).map(|l| links::label_entity_id(l.x, l.y)).collect();
+        let icons = self.icons.iter().flat_map(|e| &e.icons).map(|c| links::icon_entity_id(c.x, c.y)).collect();
+        [(EntityKind::Label, labels), (EntityKind::Icon, icons)]
+    }
+}
+
+/// Files everything that names a mark of `kind` under its new number (`moves`: old, new): its notes, map pictures, timeline
+/// choices and imported events. What names a mark that is not in `moves` stays as it is.
+fn refile_notes(store: &mut LinkStore, events: &mut EventsDoc, kind: EntityKind, moves: &BTreeMap<i64, i64>) {
+    store.reassign_entities(kind, moves);
+    rekey(&mut store.snapshots, |key, _| match rk::key_id(key, kind.as_str()).and_then(|id| moves.get(&id)) {
+        // `label:7|local`: the radius stays.
+        Some(to) => format!("{}{}", links::entity_key(kind, *to), &key[key.find('|').unwrap_or(key.len())..]),
+        None => key.to_string(),
+    });
+    let refile = |k: Option<&str>, id: &mut Option<i64>| {
+        if k == Some(kind.as_str()) && let Some(to) = id.and_then(|i| moves.get(&i)) {
+            *id = Some(*to);
+        }
+    };
+    store.timelines.iter_mut().for_each(|d| refile(d.entity_kind.as_deref(), &mut d.entity_id));
+    events.events.iter_mut().for_each(|e| refile(Some(&e.entity_kind), &mut e.entity_id));
 }
 
 /// [`crate::town_layout_bridge::StoredAnchor::at`] counts thousandths of a cell.
@@ -426,6 +458,25 @@ mod tests {
         T.town(&mut t);
         assert_eq!(t.row, serde_json::json!({"id": 5, "recipe": {"cell": [10, 9], "pop": 7}}));
         assert_eq!(t.anchors.values().map(|a| a.at).collect::<Vec<_>>(), vec![(10_500, 2000), (255_250, 2000)]);
+    }
+
+    /// Protects: everything filed under a mark's number follows it when all marks move at once: a mark that lands where
+    /// another stood takes only its own along. Other kinds under the same number stay.
+    #[test]
+    fn what_is_filed_under_a_mark_follows_it() {
+        let mut store = LinkStore::default();
+        for (key, rel) in [("label:1", "a.png"), ("label:2", "b.png"), ("settlement:1", "c.png")] {
+            store.set_snapshot(key, "local", rel);
+        }
+        let decision = |kind: &str, id: i64| {
+            serde_json::from_value(serde_json::json!({"vault_id": "v", "relative_path": "N.md", "form": "chronos", "ordinal": 0,
+                "block_hash": "h", "decision": "link", "entity_kind": kind, "entity_id": id})).expect("a decision")
+        };
+        store.timelines = vec![decision("label", 1), decision("settlement", 1), decision("label", 9)];
+        refile_notes(&mut store, &mut EventsDoc::default(), EntityKind::Label, &BTreeMap::from([(1, 2), (2, 3)]));
+        let kept: Vec<(&str, &str)> = store.snapshots.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        assert_eq!(kept, vec![("label:2|local", "a.png"), ("label:3|local", "b.png"), ("settlement:1|local", "c.png")]);
+        assert_eq!(store.timelines.iter().map(|d| d.entity_id).collect::<Vec<_>>(), vec![Some(2), Some(1), Some(9)]);
     }
 
     /// Protects: a recorded year turns with the layer, in both ways its borders are kept.
