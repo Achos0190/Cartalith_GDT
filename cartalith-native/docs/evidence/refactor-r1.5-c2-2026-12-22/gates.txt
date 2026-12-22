@@ -1,0 +1,14 @@
+10:41 HEAD 5738cd3a8 tree 4e180d2bd8a078ce7a6b49204fe26383246c79c6 dirty 0
+10:46 GT-trace, feature on: traces 19/19, worlds 19/19; causal record: traces 8/8, worlds 8/8 test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.53s test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 195.24s 
+10:59 GT-bench CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+11:00 GT-bench GPU DIGEST terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852 settlements=45 ways=65 gpu_stages_used=["plate_assignment", "base_field_blur"]
+11:00 GT-world by name against the preparation's record: 413 recorded lines, 413 equal; 0 extra lines, not allowed: []; 7 whole-table params lines not compared 
+11:24 GT-coast r0 90 run 90 IDENTICAL 
+11:33 GT-par par_test: FAIL  passed 7650  failed 2  ignored 242  binaries 86  wall 511s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+11:33 names: 7840 7894 removed 0 added 54 
+11:33 GT-switch, the new field alone: DUMPA: 208 lines, 1 of causal_tail ['WorldParams.causal_tail: false']; the rest 99490df0ef equal to lane A;DUMPE: 208 lines, 1 of causal_tail ['WorldParams.causal_tail: false']; the rest 5ec467e2b7 equal to lane A;DUMPN: 46 lines, 0 of causal_tail []; the rest 6e52791f9f equal to lane A;DUMPK: 200 lines, 0 of causal_tail []; the rest 99df3498ad equal to lane A;
+11:33 GT-save io test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s
+11:33 GT-layer test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+11:34 GT-lint base 991 new 988 new (line-insensitive) extra 5 gone 8 
+11:35 clippy as configured exit 0
+11:35 done

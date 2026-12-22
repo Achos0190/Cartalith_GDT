@@ -150,7 +150,7 @@ fn ice(tag: &str, a: &Arm) {
     let (cp, wp) = (cartalith_engine::climate_params_for(&a.p, sea), cartalith_engine::weather_params_for(&a.p, sea));
     cartalith_engine::refresh_climate(&a.p, sea, &a.ws.field, &cp, &wp, &mut t, &mut r, &mut q);
     // Drawn against the climate the returned land itself would have. The draw is blurred by one cell.
-    // Above a ten-thousandth, because the blur's running sum leaves specks of 1e-8 where there is nothing.
+    // Above a ten-thousandth: under it the blur leaves values further from any ice cell than its own reach of one cell.
     let drawn: Vec<usize> = (0..gw * gh).filter(|&i| pot[i] > 1e-4).collect();
     let speck = (0..gw * gh).filter(|&i| pot[i] > 0.0 && pot[i] <= 1e-4).map(|i| pot[i]).fold(0f32, f32::max);
     let own = |i: usize| near(i, gw, gh, wrap).iter().any(|&j| passes(&a.ws.field, &t, j));

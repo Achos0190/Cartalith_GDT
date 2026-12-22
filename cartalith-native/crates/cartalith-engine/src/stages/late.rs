@@ -305,7 +305,7 @@ pub(crate) fn vent_ground(before: Option<Vec<f32>>, field: &[f32]) -> Vec<(usize
 /// **K4, the land the rivers are traced on** (the causal order's own stage): `field` with its domes and maars taken off (K3). DERIVES.
 ///
 /// A dome or a maar is sited beside a river, never in one (owner Ruling DJ item 2), and the river keeps its bed. Traced over the
-/// maar itself, a hollow of a hundred metres and more, the river would turn into it: that happened to 11 of 36 maars on the worlds of K2's
+/// maar itself, a hollow of a hundred metres and more, the river would turn into it: that happened to 16 of 36 maars on the worlds of K2's
 /// doc, and with this to none. The carve then cuts the land as it stands, vents and all. `field` itself, borrowed, where there
 /// is no vent.
 pub(crate) fn land_to_trace<'a>(vents: &[(usize, f32)], field: &'a [f32]) -> std::borrow::Cow<'a, [f32]> {

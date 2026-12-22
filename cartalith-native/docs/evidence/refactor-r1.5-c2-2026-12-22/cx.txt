@@ -1,0 +1,97 @@
+VA6 s71077345_classic app caldera #13 Arc D 8.1 km (edifice R 16.9 km), lake cells 0 of 338, extinct 507605 yr
+VA6 s71077345_classic app caldera #15 Arc D 29.5 km ABOVE-CITED-24km (edifice R 61.5 km), lake cells 1447 of 4470, dormant 17735 yr
+VA6 s71077345_classic app dome #19 at (974,808) W 1.17 km H NaN m H/W NaN dormant 7377 yr
+VA6 s71077345_classic app maar #20 at (857,893) D 1.81 km depth NaN m below grade (ground falls NaN m across it), lake cells 8 of 16 Arc extinct
+VA6 s71077345_classic app dome #21 at (1591,661) W 1.17 km H NaN m H/W NaN dormant 58466 yr
+VA6 s71077345_classic app dome #22 at (1326,593) W 1.17 km H NaN m H/W NaN dormant 17735 yr
+VA6 s71077345_classic app maar #23 at (1033,708) D 1.27 km depth NaN m below grade (ground falls NaN m across it), lake cells 4 of 9 Arc extinct
+VA6 s71077345_classic app maar #24 at (892,169) D 1.66 km depth NaN m below grade (ground falls NaN m across it), lake cells 9 of 13 Arc extinct
+VA6 s71077345_classic app rows 25 domes 3 maars 3 calderas 3
+CX s71077345_classic app        gen 8.71s fnv 59cdf3eabc69cb1e | B8 ocean 0 lake% 3.852 small 41 (path 29747) lakes 81 (small summit/flank/off 12/0/29) | settlements 40 | landmarks 196 | volcanoes act/dorm/ext 2/11/12 crater-lake cells 0/1460/27
+VA6 s71077345_classic causal_tail caldera #12 Arc D 8.6 km (edifice R 17.9 km), lake cells 0 of 378, dormant 58466 yr
+VA6 s71077345_classic causal_tail caldera #13 Arc D 8.1 km (edifice R 16.9 km), lake cells 0 of 338, extinct 507605 yr
+VA6 s71077345_classic causal_tail caldera #15 Arc D 29.5 km ABOVE-CITED-24km (edifice R 61.5 km), lake cells 0 of 4470, dormant 17735 yr
+VA6 s71077345_classic causal_tail dome #19 at (974,808) W 1.17 km H 0 m H/W 0.000 dormant 7377 yr
+VA6 s71077345_classic causal_tail maar #20 at (857,893) D 1.81 km depth 0 m below grade (ground falls 91 m across it), lake cells 8 of 16 Arc extinct
+VA6 s71077345_classic causal_tail dome #21 at (1591,661) W 1.17 km H 0 m H/W 0.000 dormant 58466 yr
+VA6 s71077345_classic causal_tail dome #22 at (1326,593) W 1.17 km H 0 m H/W 0.000 dormant 17735 yr
+VA6 s71077345_classic causal_tail maar #23 at (1033,708) D 1.27 km depth 0 m below grade (ground falls 89 m across it), lake cells 4 of 9 Arc extinct
+VA6 s71077345_classic causal_tail maar #24 at (892,169) D 1.66 km depth 0 m below grade (ground falls 148 m across it), lake cells 9 of 13 Arc extinct
+VA6 s71077345_classic causal_tail rows 25 domes 3 maars 3 calderas 3
+CX s71077345_classic causal_tail gen 8.49s fnv 0c43d04d57fd02a6 | B8 ocean 0 lake% 3.864 small 30 (path 30020) lakes 68 (small summit/flank/off 3/0/27) | settlements 40 | landmarks 196 | volcanoes act/dorm/ext 2/11/12 crater-lake cells 0/4/27 | vs first: small x0.73 outlets exact 88.64% within5 99.39% settlements within3 0.600 landmarks [harbour:3->2 waterfall:11->12] | moved>1m 19863 cells, land->sea 0 sea->land 0, lake cells +60 -1496, sea 0.42000 vs 0.42000
+VA6 s24601_archipelago app caldera #3 Arc D 5.4 km (edifice R 11.2 km), lake cells 140 of 150, dormant 162104 yr
+VA6 s24601_archipelago app caldera #4 Arc D 11.7 km (edifice R 24.4 km), lake cells 0 of 706, extinct 513838 yr
+VA6 s24601_archipelago app caldera #12 Arc D 6.8 km (edifice R 14.1 km), lake cells 210 of 237, extinct 639534 yr
+VA6 s24601_archipelago app rows 20 domes 0 maars 0 calderas 3
+CX s24601_archipelago app        gen 11.32s fnv 836614ccc8cc6dcd | B8 ocean 0 lake% 1.459 small 17 (path 9731) lakes 44 (small summit/flank/off 0/0/17) | settlements 40 | landmarks 180 | volcanoes act/dorm/ext 2/10/8 crater-lake cells 0/151/95
+VA6 s24601_archipelago causal_tail caldera #3 Arc D 5.4 km (edifice R 11.2 km), lake cells 140 of 150, dormant 162104 yr
+VA6 s24601_archipelago causal_tail caldera #4 Arc D 11.7 km (edifice R 24.4 km), lake cells 0 of 706, extinct 513838 yr
+VA6 s24601_archipelago causal_tail caldera #12 Arc D 6.8 km (edifice R 14.1 km), lake cells 206 of 237, extinct 639534 yr
+VA6 s24601_archipelago causal_tail rows 20 domes 0 maars 0 calderas 3
+CX s24601_archipelago causal_tail gen 10.64s fnv 442197dbd23b65a1 | B8 ocean 0 lake% 1.495 small 17 (path 9702) lakes 44 (small summit/flank/off 0/0/17) | settlements 40 | landmarks 180 | volcanoes act/dorm/ext 2/10/8 crater-lake cells 0/150/92 | vs first: small x1.00 outlets exact 72.75% within5 99.95% settlements within3 0.750 landmarks [] | moved>1m 3106 cells, land->sea 0 sea->land 0, lake cells +16 -4, sea 0.87424 vs 0.87424
+VA6 s314159_classic app supervolcano #6 at (1113,136) caldera semi-major 23.6 km, apron reach 51.9 km, lake cells caldera 0 of 11464 apron 0 of 44052, height moved NaN..NaN m, extinct 631000 yr
+VA6 s314159_classic app caldera #11 Arc D 10.1 km (edifice R 21.1 km), lake cells 10 of 529, extinct 557834 yr
+VA6 s314159_classic app maar #18 at (1043,360) D 1.30 km depth NaN m below grade (ground falls NaN m across it), lake cells 8 of 8 Rift dormant
+VA6 s314159_classic app maar #19 at (1467,393) D 2.03 km depth NaN m below grade (ground falls NaN m across it), lake cells 0 of 22 Rift extinct
+VA6 s314159_classic app flood_basalt #20 at (582,648) R 178 km, land cells 497728 (75947 km^2), extinct 3162278 yr
+VA6 s314159_classic app rows 21 domes 0 maars 2 calderas 1
+CX s314159_classic app        gen 7.77s fnv e194621c176dff54 | B8 ocean 0 lake% 6.940 small 23 (path 37248) lakes 46 (small summit/flank/off 7/0/16) | settlements 40 | landmarks 207 | volcanoes act/dorm/ext 1/6/14 crater-lake cells 0/30/258
+VA6 s314159_classic causal_tail supervolcano #6 at (1113,136) caldera semi-major 23.6 km, apron reach 51.9 km, lake cells caldera 0 of 11464 apron 0 of 44052, height moved -223..228 m, extinct 631000 yr
+VA6 s314159_classic causal_tail caldera #11 Arc D 10.1 km (edifice R 21.1 km), lake cells 10 of 529, extinct 557834 yr
+VA6 s314159_classic causal_tail maar #18 at (1043,360) D 1.30 km depth 0 m below grade (ground falls 102 m across it), lake cells 8 of 8 Rift dormant
+VA6 s314159_classic causal_tail maar #19 at (1467,393) D 2.03 km depth 0 m below grade (ground falls 114 m across it), lake cells 0 of 22 Rift extinct
+VA6 s314159_classic causal_tail flood_basalt #20 at (582,648) R 178 km, land cells 497728 (75947 km^2), extinct 3162278 yr
+VA6 s314159_classic causal_tail rows 21 domes 0 maars 2 calderas 1
+CX s314159_classic causal_tail gen 8.81s fnv b6b7ae47608293b4 | B8 ocean 0 lake% 7.079 small 19 (path 38310) lakes 41 (small summit/flank/off 7/0/12) | settlements 40 | landmarks 206 | volcanoes act/dorm/ext 1/6/14 crater-lake cells 0/30/258 | vs first: small x0.83 outlets exact 83.96% within5 99.30% settlements within3 0.625 landmarks [delta:0->1 harbour:11->8 waterfall:17->18] | moved>1m 41684 cells, land->sea 0 sea->land 0, lake cells +464 -207, sea 0.42000 vs 0.42000
+VA6 s483920_classic app caldera #6 Arc D 6.1 km (edifice R 12.8 km), lake cells 106 of 194, extinct 603653 yr
+VA6 s483920_classic app caldera #7 Arc D 4.9 km (edifice R 10.1 km), lake cells 101 of 121, extinct 671697 yr
+VA6 s483920_classic app caldera #10 Arc D 9.5 km (edifice R 19.9 km), lake cells 106 of 466, extinct 615594 yr
+VA6 s483920_classic app maar #18 at (1779,628) D 1.26 km depth NaN m below grade (ground falls NaN m across it), lake cells 0 of 8 Arc extinct
+VA6 s483920_classic app dome #19 at (1404,834) W 1.20 km H NaN m H/W NaN dormant 1233 yr
+VA6 s483920_classic app rows 20 domes 1 maars 1 calderas 3
+CX s483920_classic app        gen 10.08s fnv 820bede3fc1e9d41 | B8 ocean 0 lake% 1.264 small 18 (path 33059) lakes 41 (small summit/flank/off 3/0/15) | settlements 40 | landmarks 201 | volcanoes act/dorm/ext 0/12/8 crater-lake cells 0/16/122
+VA6 s483920_classic causal_tail caldera #6 Arc D 6.1 km (edifice R 12.8 km), lake cells 106 of 194, extinct 603653 yr
+VA6 s483920_classic causal_tail caldera #7 Arc D 4.9 km (edifice R 10.1 km), lake cells 101 of 121, extinct 671697 yr
+VA6 s483920_classic causal_tail caldera #10 Arc D 9.5 km (edifice R 19.9 km), lake cells 106 of 466, extinct 615594 yr
+VA6 s483920_classic causal_tail maar #18 at (1779,628) D 1.26 km depth 0 m below grade (ground falls 50 m across it), lake cells 0 of 8 Arc extinct
+VA6 s483920_classic causal_tail dome #19 at (1404,834) W 1.20 km H 0 m H/W 0.000 dormant 1233 yr
+VA6 s483920_classic causal_tail rows 20 domes 1 maars 1 calderas 3
+CX s483920_classic causal_tail gen 9.34s fnv 434fa09ae243dd1f | B8 ocean 0 lake% 1.293 small 16 (path 33258) lakes 40 (small summit/flank/off 3/0/13) | settlements 40 | landmarks 200 | volcanoes act/dorm/ext 0/12/8 crater-lake cells 0/16/122 | vs first: small x0.89 outlets exact 69.03% within5 99.27% settlements within3 0.925 landmarks [harbour:9->10 waterfall:12->10] | moved>1m 24864 cells, land->sea 0 sea->land 0, lake cells +3 -73, sea 0.42000 vs 0.42000
+VA6 s246371_classic app caldera #0 Arc D 26.8 km ABOVE-CITED-24km (edifice R 55.8 km), lake cells 2076 of 3683, dormant 14277 yr
+VA6 s246371_classic app caldera #1 Arc D 9.0 km (edifice R 18.8 km), lake cells 229 of 421, dormant 113071 yr
+VA6 s246371_classic app supervolcano #11 at (1741,868) caldera semi-major 35.2 km, apron reach 77.3 km, lake cells caldera 12497 of 25454 apron 1759 of 97717, height moved NaN..NaN m, extinct 3050406 yr
+VA6 s246371_classic app caldera #12 Arc D 22.7 km (edifice R 47.3 km), lake cells 5 of 1884, extinct 674384 yr
+VA6 s246371_classic app dome #19 at (456,1061) W 1.17 km H NaN m H/W NaN dormant 14277 yr
+VA6 s246371_classic app dome #20 at (639,850) W 1.22 km H NaN m H/W NaN dormant 113071 yr
+VA6 s246371_classic app maar #21 at (1630,764) D 2.12 km depth NaN m below grade (ground falls NaN m across it), lake cells 15 of 24 Arc extinct
+VA6 s246371_classic app maar #22 at (1611,745) D 1.88 km depth NaN m below grade (ground falls NaN m across it), lake cells 0 of 18 Arc dormant
+VA6 s246371_classic app maar #23 at (1172,1151) D 1.47 km depth NaN m below grade (ground falls NaN m across it), lake cells 6 of 13 Arc dormant
+VA6 s246371_classic app flood_basalt #24 at (1839,524) R 178 km, land cells 284667 (43437 km^2), extinct 3162278 yr
+VA6 s246371_classic app rows 25 domes 2 maars 3 calderas 3
+CX s246371_classic app        gen 6.84s fnv 0c30511032f2ca86 | B8 ocean 0 lake% 9.020 small 38 (path 39557) lakes 69 (small summit/flank/off 19/5/14) | settlements 40 | landmarks 207 | volcanoes act/dorm/ext 0/13/12 crater-lake cells 0/2331/12568
+VA6 s246371_classic causal_tail caldera #0 Arc D 26.8 km ABOVE-CITED-24km (edifice R 55.8 km), lake cells 2076 of 3683, dormant 14277 yr
+VA6 s246371_classic causal_tail caldera #1 Arc D 9.0 km (edifice R 18.8 km), lake cells 229 of 421, dormant 113071 yr
+VA6 s246371_classic causal_tail supervolcano #11 at (1741,868) caldera semi-major 35.2 km, apron reach 77.3 km, lake cells caldera 12508 of 25454 apron 1759 of 97717, height moved -511..288 m, extinct 3050406 yr
+VA6 s246371_classic causal_tail caldera #12 Arc D 22.7 km (edifice R 47.3 km), lake cells 6 of 1884, extinct 674384 yr
+VA6 s246371_classic causal_tail dome #19 at (456,1061) W 1.17 km H 0 m H/W 0.000 dormant 14277 yr
+VA6 s246371_classic causal_tail dome #20 at (639,850) W 1.22 km H 0 m H/W 0.000 dormant 113071 yr
+VA6 s246371_classic causal_tail maar #21 at (1630,764) D 2.12 km depth 0 m below grade (ground falls 161 m across it), lake cells 15 of 24 Arc extinct
+VA6 s246371_classic causal_tail maar #22 at (1611,745) D 1.88 km depth 0 m below grade (ground falls 165 m across it), lake cells 0 of 18 Arc dormant
+VA6 s246371_classic causal_tail maar #23 at (1172,1151) D 1.47 km depth 0 m below grade (ground falls 178 m across it), lake cells 6 of 13 Arc dormant
+VA6 s246371_classic causal_tail flood_basalt #24 at (1839,524) R 178 km, land cells 284667 (43437 km^2), extinct 3162278 yr
+VA6 s246371_classic causal_tail rows 25 domes 2 maars 3 calderas 3
+CX s246371_classic causal_tail gen 7.80s fnv 8caf478666b2aa44 | B8 ocean 0 lake% 9.196 small 38 (path 39865) lakes 69 (small summit/flank/off 18/5/15) | settlements 40 | landmarks 208 | volcanoes act/dorm/ext 0/13/12 crater-lake cells 0/2332/12579 | vs first: small x1.00 outlets exact 77.78% within5 99.97% settlements within3 0.675 landmarks [waterfall:21->22] | moved>1m 38183 cells, land->sea 0 sea->land 0, lake cells +440 -23, sea 0.42000 vs 0.42000
+VA6 s8_hawaii app caldera #0 Arc D 12.7 km (edifice R 26.4 km), lake cells 0 of 828, extinct 544507 yr
+VA6 s8_hawaii app caldera #2 Arc D 11.4 km (edifice R 23.8 km), lake cells 0 of 673, extinct 647466 yr
+VA6 s8_hawaii app caldera #6 Arc D 8.2 km (edifice R 17.1 km), lake cells 0 of 346, extinct 574769 yr
+VA6 s8_hawaii app caldera #12 Arc D 6.9 km (edifice R 14.5 km), lake cells 0 of 252, extinct 718440 yr
+VA6 s8_hawaii app caldera #16 Arc D 12.4 km (edifice R 25.9 km), lake cells 0 of 794, dormant 10092 yr
+VA6 s8_hawaii app rows 20 domes 0 maars 0 calderas 5
+CX s8_hawaii app        gen 13.31s fnv 8d187545f5a6d15b | B8 ocean 0 lake% 0.067 small 0 (path 4494) lakes 5 (small summit/flank/off 0/0/0) | settlements 19 | landmarks 134 | volcanoes act/dorm/ext 2/11/7 crater-lake cells 0/0/0
+VA6 s8_hawaii causal_tail caldera #0 Arc D 12.7 km (edifice R 26.4 km), lake cells 0 of 828, extinct 544507 yr
+VA6 s8_hawaii causal_tail caldera #2 Arc D 11.4 km (edifice R 23.8 km), lake cells 0 of 673, extinct 647466 yr
+VA6 s8_hawaii causal_tail caldera #6 Arc D 8.2 km (edifice R 17.1 km), lake cells 0 of 346, extinct 574769 yr
+VA6 s8_hawaii causal_tail caldera #12 Arc D 6.9 km (edifice R 14.5 km), lake cells 0 of 252, extinct 718440 yr
+VA6 s8_hawaii causal_tail caldera #16 Arc D 12.4 km (edifice R 25.9 km), lake cells 0 of 794, dormant 10092 yr
+VA6 s8_hawaii causal_tail rows 20 domes 0 maars 0 calderas 5
+CX s8_hawaii causal_tail gen 13.61s fnv 98106d060bc5b8a1 | B8 ocean 0 lake% 0.067 small 0 (path 4484) lakes 5 (small summit/flank/off 0/0/0) | settlements 22 | landmarks 135 | volcanoes act/dorm/ext 2/11/7 crater-lake cells 0/0/0 | vs first: small x0.00 outlets exact 90.89% within5 100.00% settlements within3 0.273 landmarks [river_confluence:4->5] | moved>1m 5248 cells, land->sea 0 sea->land 0, lake cells +0 -0, sea 0.85645 vs 0.85645
