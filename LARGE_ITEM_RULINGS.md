@@ -3412,6 +3412,9 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     step with pictures: land stops against sea there in 12 and 5 rows on two worlds (0 to 4 is normal); the likely cause
     is `build_age_field`, which does not wrap.
 
+33. **LC-25's second version is approved on its pictures** (owner, 2026-12-22): a town zooms out for the drawn river only
+    when water covers less than 10 % of either of its two pictures. `r1.5-drawn-river` merges once checked.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
