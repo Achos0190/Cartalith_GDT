@@ -51,14 +51,33 @@ fn pow(base: f64, e: f64) -> f64 {
     js_exp(e * js_log(base))
 }
 
-/// The rim-to-floor depth of a brand-new crater `diam_km` wide, metres: `H(D)`, the measured size law. Up to 3.2 km (simple
-/// craters) Pike 1980 as given in Grieve 1987; above (complex craters) the sheet's line through Garvin and Schnetzler 1992's two
-/// model depths.
+/// The widest crater that is still a plain bowl in every rock, km, and the narrowest that is complex (shallow, with a central
+/// peak) in every rock. Grieve 1987 (Annu. Rev. Earth Planet. Sci. 15:245) puts the change near 2 km in sedimentary rock and near 4
+/// in crystalline; Osinski et al. 2022 (Earth-Sci. Rev. 232:104112) find the two rocks less far apart, near 3 km; Collins et al.
+/// 2005 take 3.2. The first two were read as search extracts, not at the primary source. The rock is not known yet when the
+/// craters are struck, so every crater gets the whole range.
+const SIMPLE_UP_TO_KM: f64 = 2.0;
+const COMPLEX_FROM_KM: f64 = 4.0;
+
+/// The rim-to-floor depth of a brand-new crater `diam_km` wide, metres: `H(D)`, the measured size law. Up to
+/// [`SIMPLE_UP_TO_KM`] Pike 1980 as given in Grieve 1987; from [`COMPLEX_FROM_KM`] the sheet's line through Garvin and Schnetzler
+/// 1992's two model depths.
 ///
-/// **The two laws do not meet**: 459 m at 3.2 km falls to 237 m just above it. The approved sheet states them so; do not smooth
-/// the step here without the owner.
+/// Between them the depth runs straight (on logarithmic axes) from the one law's last value, 284 m, to the other's first, 259 m
+/// (owner, Ruling LC item 29: no jump at 3.2 km). **It still falls by 9 % over that range**: the complex law starts lower than the
+/// simple one ends, so no join can do better, and mixing the two laws by weight would first rise to about 330 m and then fall
+/// by a fifth. Must stay continuous.
 pub fn fresh_depth_m(diam_km: f64) -> f64 {
-    if diam_km <= 3.2 { 140.0 * pow(diam_km, 1.02) } else { 149.0 * pow(diam_km, 0.40) }
+    let simple = |d: f64| 140.0 * pow(d, 1.02);
+    let complex = |d: f64| 149.0 * pow(d, 0.40);
+    if diam_km <= SIMPLE_UP_TO_KM {
+        simple(diam_km)
+    } else if diam_km >= COMPLEX_FROM_KM {
+        complex(diam_km)
+    } else {
+        let f = js_log(diam_km / SIMPLE_UP_TO_KM) / js_log(COMPLEX_FROM_KM / SIMPLE_UP_TO_KM);
+        pow(simple(SIMPLE_UP_TO_KM), 1.0 - f) * pow(complex(COMPLEX_FROM_KM), f)
+    }
 }
 
 /// How fast ground of belt weight `belt` (0 quiet to 1 mountain belt) wears, m/Myr: a geometric blend, so half-way between is
@@ -245,8 +264,8 @@ mod tests {
     }
 
     /// Protects: bar 3 of the sheet: the share kept never rises with age or with wear speed, never passes 1, and at equal age
-    /// rises with size **inside each of the two size laws**. Across 3.2 km it falls, because the approved depth law does
-    /// (459 to 237 m); the last lines hold that step where the sheet put it, so that it cannot be smoothed or widened unseen.
+    /// rises with size, but for the change of crater shape: from 2 to 4 km a new crater gets 9 % shallower (284 to 259 m), so the
+    /// share kept may fall there, by at most 0.02. No jump anywhere (owner, Ruling LC item 29: it was 459 to 237 m at 3.2 km).
     #[test]
     fn the_share_kept_falls_with_age_and_speed_and_rises_with_size() {
         let ages = [0.0, 0.01, 0.06, 0.5, 3.0, 20.0, 100.0, 1000.0];
@@ -260,12 +279,23 @@ mod tests {
                 assert!(kept(d, 3.0, b + 0.1, 0.5, D).bowl < kept(d, 3.0, b, 0.5, D).bowl, "{d} km: a belt wears faster");
             }
         }
-        for law in [[1.0, 1.5, 2.2, 3.2], [3.3, 10.0, 60.0, 400.0]] {
-            for w in law.windows(2) {
-                assert!(kept(w[1], 20.0, 0.0, 0.5, D).bowl > kept(w[0], 20.0, 0.0, 0.5, D).bowl, "{w:?} km");
+        for age in [1.0, 20.0, 100.0] {
+            let share = |d: f64| kept(d, age, 0.0, 0.5, D).bowl;
+            for law in [[1.0, 1.3, 1.6, 2.0], [4.0, 10.0, 60.0, 400.0]] {
+                for w in law.windows(2) {
+                    assert!(share(w[1]) > share(w[0]), "{w:?} km at {age} Myr");
+                }
             }
+            assert!((0.0..=0.02).contains(&(share(2.0) - share(4.0))), "2 to 4 km at {age} Myr: {} to {}", share(2.0), share(4.0));
         }
-        assert!((fresh_depth_m(3.2) - 458.6).abs() < 0.5 && (fresh_depth_m(3.2001) - 237.3).abs() < 0.5);
+        assert!((fresh_depth_m(2.0) - 283.9).abs() < 0.1 && (fresh_depth_m(4.0) - 259.4).abs() < 0.1);
+        // 1 % wider never changes the depth by more than 1.1 %: Pike's own slope, so nothing jumps.
+        let mut d = 1.0;
+        while d < 400.0 {
+            let r = fresh_depth_m(d * 1.01) / fresh_depth_m(d);
+            assert!((r - 1.0).abs() < 0.011, "a jump at {d} km: {r}");
+            d *= 1.01;
+        }
     }
 
     /// Protects: bar 4 of the sheet: a surface 10 000 years old keeps its craters sharp.
