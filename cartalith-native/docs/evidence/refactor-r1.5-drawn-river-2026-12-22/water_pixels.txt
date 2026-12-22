@@ -1,0 +1,12 @@
+Seed 1200
+15    Fornfornkartor           water: dock  0.1 ->  7.4 %, viewer  0.0 ->  7.7 %
+72    Mornyornholm             water: dock  1.6 -> 40.6 %, viewer 16.7 -> 42.5 %
+86    Viknordness              water: dock  0.2 ->  3.3 %, viewer  3.9 ->  6.3 %
+95    Lethsaefaeaelhollow      water: dock  0.0 ->  5.1 %, viewer  0.0 ->  8.3 %
+150   Tazushtazdune            water: dock  5.4 ->  5.1 %, viewer  5.1 ->  5.0 %
+Seed 483920
+31    Revislaislaulabrook      water: dock 37.7 -> 69.5 %, viewer 27.6 -> 64.8 %
+62    Tibjunflavarcforum       water: dock  5.4 -> 40.5 %, viewer  6.2 -> 39.9 %
+116   Vellethshade             water: dock 30.6 -> 46.1 %, viewer 20.9 -> 43.9 %
+128   Hurnmorgbrakstone        water: dock 35.1 -> 35.0 %, viewer 33.7 -> 34.0 %
+209   Octulpportus             water: dock  2.9 -> 39.0 %, viewer  4.7 -> 34.8 %

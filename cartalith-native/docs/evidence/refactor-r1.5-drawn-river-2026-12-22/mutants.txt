@@ -1,0 +1,10 @@
+control: green
+old_rule                         DRAWN     KILLED      FAIL DRAWN the frame grows west, one stroke width past the bank at its nearest corner, and no longer 40 m north [P: (60.0, 60.00001), S: (160.0, 100.0
+middle_line_for_bank             DRAWN     KILLED      FAIL DRAWN the frame grows west, one stroke width past the bank at its nearest corner, and no longer 40 m north [P: (40.0, 80.0), S: (180.0, 80.0)]
+margin_of_the_model_river        DRAWN     KILLED      FAIL DRAWN the frame grows west, one stroke width past the bank at its nearest corner, and no longer 40 m north [P: (30.0, 60.00001), S: (190.0, 100.0
+own_test_in_the_draw             ONE TEST  KILLED      FAIL ONE TEST strokes without widths: the model's river is framed and drawn [P: (60.0, 60.00001), S: (160.0, 100.0)]
+reach_of_the_model_river         REACH     KILLED      FAIL REACH a drawn river 90 m off shows, 10 m of it
+no_reach_limit                   REACH     KILLED      FAIL REACH a drawn river 100 m off is left outside
+old_rule_world                   TOWN 86   KILLED      FAIL TOWN 86 Viknordness: the drawn river reaches 5.5 m into the frame
+reach_of_the_model_river_world   TOWN 86   KILLED      FAIL TOWN 86 Viknordness: the drawn river reaches 0.0 m into the frame
+restored: green
