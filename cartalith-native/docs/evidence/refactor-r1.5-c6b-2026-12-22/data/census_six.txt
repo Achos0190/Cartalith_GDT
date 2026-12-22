@@ -1,0 +1,36 @@
+WORLDS: tag | s off/on | sea off/on | land share off/on | coast cells flipped | land m p10 p50 p90 p99 top off -> on | lakes off -> on (cells) | craters
+4242_earth_800 | 32.20/31.73 | 0.688698/0.688740 | 0.30116/0.30078 | 3437 | 35 391 2862 10387 10984 -> 35 392 2865 10388 10984 | 116 (29777) -> 100 (27973) | 97
+246371_earth_800 | 89.32/70.87 | 0.639352/0.639353 | 0.30378/0.30378 | 40 | 88 980 1876 3118 4508 -> 88 980 1875 3118 4508 | 39 (22705) -> 36 (22686) | 103
+314159_earth_800 | 41.05/43.35 | 0.644236/0.644255 | 0.30327/0.30327 | 865 | 51 476 1869 3104 5900 -> 51 476 1869 3103 5900 | 72 (3909) -> 63 (3476) | 95
+483920_classic_800 | 17.92/22.31 | 0.420000/0.420000 | 0.59383/0.59384 | 50 | 473 808 2234 3364 6711 -> 473 808 2233 3364 6711 | 30 (3925) -> 24 (3694) | 75
+12345_earth_3200 | 18.91/12.11 | 0.608559/0.608563 | 0.30178/0.30178 | 121 | 92 457 1337 6300 8553 -> 92 457 1337 6300 8553 | 389 (41235) -> 381 (41167) | 121
+4242_earth_planet | 14.67/16.07 | 0.756838/0.756862 | 0.30033/0.30030 | 490 | 51 450 1238 3528 11089 -> 50 449 1237 3529 11089 | 39 (5900) -> 23 (5588) | 116
+lakes, all worlds: 685 -> 627 | cells 107451 -> 104584
+
+CRATERS, the sheet's six worlds: 607, on land 179, at sea 428
+setting | n on land | rule keeps over 0.25 | median share kept by rule | median metres deep in the finished map off -> on | median new depth | crater lakes off -> on
+belt >=0.5 | 48 | 2 (4%) | 0.00 | 115 -> 0 | 201 | 7 -> 0
+between | 13 | 2 (15%) | 0.08 | 247 -> 2 | 221 | 5 -> 1
+quiet <0.1 | 118 | 70 (59%) | 0.31 | 270 -> 61 | 275 | 56 -> 18
+ages on land: under 0.1 Myr 0 | under 1 1 | 1-10 19 | 10-50 62 | 50 up 97
+widths on land: under 2 km 83 | 2-3.2 19 | 3.2-20 40 | 20-60 19 | 60 up 18
+  quiet land, under 10 Myr | n 14 | median kept 0.50
+  quiet land, 10-50 | n 37 | median kept 0.40
+  quiet land, 50 up | n 67 | median kept 0.17
+deeper in the finished map than a new crater, switch off: 295 of 607 (on land 62)
+deeper in the finished map than a new crater, switch on: 0 of 607 (on land 0)
+finished map over stamped depth (craters over 20 m deep on land): n 111, median 0.87, quarter 0.67 to 0.95
+
+CRATERS, all worlds: 607, on land 179, at sea 428
+setting | n on land | rule keeps over 0.25 | median share kept by rule | median metres deep in the finished map off -> on | median new depth | crater lakes off -> on
+belt >=0.5 | 48 | 2 (4%) | 0.00 | 115 -> 0 | 201 | 7 -> 0
+between | 13 | 2 (15%) | 0.08 | 247 -> 2 | 221 | 5 -> 1
+quiet <0.1 | 118 | 70 (59%) | 0.31 | 270 -> 61 | 275 | 56 -> 18
+ages on land: under 0.1 Myr 0 | under 1 1 | 1-10 19 | 10-50 62 | 50 up 97
+widths on land: under 2 km 83 | 2-3.2 19 | 3.2-20 40 | 20-60 19 | 60 up 18
+  quiet land, under 10 Myr | n 14 | median kept 0.50
+  quiet land, 10-50 | n 37 | median kept 0.40
+  quiet land, 50 up | n 67 | median kept 0.17
+deeper in the finished map than a new crater, switch off: 295 of 607 (on land 62)
+deeper in the finished map than a new crater, switch on: 0 of 607 (on land 0)
+finished map over stamped depth (craters over 20 m deep on land): n 111, median 0.87, quarter 0.67 to 0.95

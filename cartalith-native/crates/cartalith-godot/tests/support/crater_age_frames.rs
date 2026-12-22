@@ -201,6 +201,10 @@ fn c6b_crater_frames() {
         for (arm, on, age) in &arms {
             let mut p = c6_params(&w, 2048, *on);
             p.crater.age = *age;
+            // A young surface (bar 9): `C6_MYR` million years old, `C6_COUNT` on the count slider to have craters to show.
+            let env = |k: &str| std::env::var(k).ok().and_then(|v| v.parse::<f64>().ok());
+            p.crater.surface_age_myr = env("C6_MYR").unwrap_or(p.crater.surface_age_myr);
+            p.crater.count = env("C6_COUNT").map_or(p.crater.count, |n| n as i32);
             let (gw, gh, km) = (p.gw, p.gh, p.map_width_km / p.gw as f64);
             let ws = generate_terrain(&p);
             let (sea, m) = (ws.sea_level, p.peak_m / (1.0 - ws.sea_level));
