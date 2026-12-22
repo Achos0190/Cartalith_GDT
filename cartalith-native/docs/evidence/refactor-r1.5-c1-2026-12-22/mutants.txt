@@ -1,0 +1,4 @@
+control: red = []
+KILLED   the call put back behind S6, graph file unchanged -- the_recorded_worlds_follow_the_graph, the_graph_file_matches_the_source
+KILLED   the call put back and the graph file regenerated unread (the recorded worlds must catch it) -- the_recorded_worlds_follow_the_graph
+control after: red = []
