@@ -369,18 +369,24 @@ impl WorldGen {
         // from everything read above. `CivData` is a private type of the
         // crate root; this module is a descendant of it, which is the whole
         // reason the `#[godot_api(secondary)]` split works.
-        if let Some(civ) = self.civ.as_mut().filter(|c| !c.water_bodies.is_empty()) {
+        //
+        // The Paint editor's land-only gate is a copy of the civ array when
+        // there is one, and of the drawn water when there is not (a project
+        // saved without a civ layer, `WorldGen::loaded_water_mask`). Until
+        // 2026-12-22 the second kind was not refreshed, so a lake forced there
+        // stayed paintable (OG-11a, the same fault as L-06).
+        let refreshed: std::sync::Arc<[u8]> = if let Some(civ) = self.civ.as_mut().filter(|c| !c.water_bodies.is_empty()) {
             force_lakes(&mut civ.water_bodies, &mask);
-            // The Paint editor's land-only gate is a copy of exactly this
-            // array, taken at `generate()` time (`WorldGen::absorb`).
             // Refreshed here and only here: this is the one op that edits the
             // classification, so the per-dab cache stays a cache. A cheap
             // `Arc` allocation once per press against the 417 ms per stroke
             // that recomputing it would cost.
-            let refreshed: std::sync::Arc<[u8]> = std::sync::Arc::from(civ.water_bodies.as_slice());
-            if let Some(paint) = self.paint.as_mut() {
-                paint.set_water_mask(refreshed);
-            }
+            std::sync::Arc::from(civ.water_bodies.as_slice())
+        } else {
+            std::sync::Arc::from(after)
+        };
+        if let Some(paint) = self.paint.as_mut() {
+            paint.set_water_mask(refreshed);
         }
         vdict! { "ok" => true, "reason" => "", "forced" => forced, "lake_cells" => lake_cells }
     }
