@@ -1,0 +1,102 @@
+##### run b1
+
+=== all
+SCRIPT ERROR: Cannot call method 'store_string' on a null value.
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[Dictionary]')
+SCRIPT ERROR: Invalid call. Nonexistent function 'vault_label_entity_id' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'project_engine_built_documents' in base 'Nil'.
+SCRIPT ERROR: Cannot call method 'center_landmasses' on a null value.
+=== noturn
+  generate true towns 13
+  already centred: { "ok": true, "offset": 0, "seam_column": 0 } towns 13 can undo true
+  generate true towns 13
+  region: { "ok": false, "offset": 0, "seam_column": 0, "reason": "Center landmasses applies only in Whole-world mode -- the map wraps in longitude there. In Region mode the edges are hard borders, so there is nothing to re-centre." }
+##### run b1a
+
+=== all
+  note on a label true icon true pin true landmark true
+  before: notes found on the label 1, the icon 1, the pin 1
+  press { "ok": true, "offset": 110, "seam_column": 146, "not_turned": [{ "kind": "link", "reason": "1 note(s) on landmarks are kept, but a landmark is known by its place, so they open nothing until you attach them again", "stored": true }] }
+  after the press: notes found on the label 0, the icon 0, the pin 1
+  press again { "ok": true, "offset": 0, "seam_column": 0 } undo false redo false
+  plan 27 kinds, lost []
+  after reopen + regenerate: []
+  after reopen + regenerate: notes found on the label 0, the icon 0, the pin 1
+##### run b2
+
+=== heldlayer
+  note on a label true icon true pin true landmark true
+  towns 13 -> 0
+  populate Recompute civilisation needs the full world: this world has no civilisation layer -- none was placed, or Center landmasses discarded it. | keep Recompute civilisation needs the full world: this world has no civilisation layer -- none was placed, or Center landmasses discarded it. | recompute Recompute civilisation needs the full world: this world has no civilisation layer -- none was placed, or Center landmasses discarded it. | roads Recompute civilisation needs the full world: this world has no civilisation layer -- none was placed, or Center landmasses discarded it.
+  drop -1 edit false delete false faction -1 remove false
+  border stroke true commit false religion false rename all false
+  put { "ok": false, "reason": "there is no civilisation to put it in" } clear ways { "ways": 0, "sea_routes": 0, "manual_ways": 1, "journeys": 1 } clear territory { "cleared_cells": 0 }
+  layer still counted: [["labels", 1], ["label_edits", 1], ["icons", 1], ["pois", 2], ["custom_pins", 1], ["journeys", 1], ["region", 1], ["painted_cells", 49], ["claimed_cells", 80], ["colour_marks", 1], ["sculpt_strokes", 3], ["sculpt_draft", 2], ["forced_lake_cells", 1690], ["frozen_towns", 1], ["vault_links", 8], ["map_snapshots", 1], ["timeline_decisions", 1], ["timeline_events", 2], ["timeline_range", 2], ["conflicts", 1], ["landmark_names", 1], ["place_edits", 14], ["faction_edits", 4], ["religions", 1], ["recorded_years", 2]]
+  unfitted while held 0 years []
+  a file that is not there false import of nothing false
+  refused regenerate false
+  back: towns 13 years [100, 250] factions 7 unfitted []
+  generate true towns 13
+  Clear places while held { "ways": 0, "sea_routes": 0, "manual_ways": 0, "journeys": 0, "settlements": 0 }
+  towns after a regenerate 13
+  generate true towns 13
+  after a new world: leak false
+  generate true towns 13
+  after another project: leak false towns 13
+  generate true towns 13
+  undo while held 'Sculpt commit' redo true
+  stroke made while held stands: 52.7564227647478 -> 52.7564227647478 towns 13
+=== drafts
+  generate true towns 13
+  commit_press { "painted_cells": 486, "claimed_cells": 49 }
+  generate true towns 13
+  border draft after the regenerate commits true
+  press_commit { "painted_cells": 486, "claimed_cells": 49 }
+##### run b3
+
+=== styles
+  generate true towns 13
+  style true style:1d559d14c943dcb5 default true faction true
+  saved between false: tracked true -> true, default style:1d559d14c943dcb5 -> style:1d559d14c943dcb5, copies ["style:1d559d14c943dcb5"] -> ["style:1d559d14c943dcb5"], faction 2 style:1d559d14c943dcb5
+  rename all would change { "ok": true, "renamed": 13, "kept_hand": 0, "kept_unknown": 0, "continents": 1, "provinces": 6 }
+  generate true towns 13
+  style true style:1d559d14c943dcb5 default true faction true
+  saved between true: tracked true -> false, default style:1d559d14c943dcb5 -> <null>, copies ["style:1d559d14c943dcb5"] -> [], faction 2 style:1d559d14c943dcb5
+  rename all would change { "ok": true, "renamed": 0, "kept_hand": 0, "kept_unknown": 13, "continents": 1, "provinces": 0 }
+=== lakes
+  world.ctl true towns 42
+  world.ctl opened: water cells 54782, paint gate wrong on 2, atlas lake wrong on 0
+  force true
+  world.ctl after forcing another: water cells 54929, paint gate wrong on 1, atlas lake wrong on 0
+  world.ctl after moving the sea live: water cells 64608, paint gate wrong on 5570, atlas lake wrong on 0
+  world_nociv.ctl true towns 0
+  world_nociv.ctl opened: water cells 54782, paint gate wrong on 0, atlas lake wrong on 0
+  force true
+  world_nociv.ctl after forcing another: water cells 54929, paint gate wrong on 0, atlas lake wrong on 0
+  world_nociv.ctl after moving the sea live: water cells 64608, paint gate wrong on 10193, atlas lake wrong on 0
+  generate true towns 13
+  whole world, forced: water cells 9418, paint gate wrong on 66, atlas lake wrong on 0
+  the same, turned, layer held: water cells 9412, paint gate wrong on 46, atlas lake wrong on 0
+  reopened: water cells 9412, paint gate wrong on 46, atlas lake wrong on 0
+  regenerated: water cells 9445, paint gate wrong on 79, atlas lake wrong on 0
+##### run b4
+
+=== lakes
+  world.ctl true towns 42
+  world.ctl opened: water cells 54782, below the sea but called land 0, paint gate wrong on 2, atlas lake wrong on 0
+  force true
+  world.ctl after forcing another: water cells 54929, below the sea but called land 0, paint gate wrong on 1, atlas lake wrong on 0
+  world.ctl after moving the sea live: water cells 64608, below the sea but called land 0, paint gate wrong on 187, atlas lake wrong on 0
+  world_nociv.ctl true towns 0
+  world_nociv.ctl opened: water cells 54782, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  force true
+  world_nociv.ctl after forcing another: water cells 54929, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  world_nociv.ctl after moving the sea live: water cells 64608, below the sea but called land 0, paint gate wrong on 10193, atlas lake wrong on 0
+  generate true towns 13
+  whole world, nothing forced: water cells 8893, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  the same, turned: water cells 8893, below the sea but called land 6957, paint gate wrong on 13956, atlas lake wrong on 1946
+  generate true towns 13
+  whole world, forced: water cells 9418, below the sea but called land 0, paint gate wrong on 66, atlas lake wrong on 0
+  the same, turned, layer held: water cells 9412, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  reopened: water cells 9412, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  regenerated: water cells 9445, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
