@@ -3070,7 +3070,7 @@ func _apply_effect_text(info: Dictionary) -> String:
 	if not _regen_on_apply():
 		return "Applying changes the settings only. Press Generate afterwards to rebuild the world."
 	if _regen_locked(info):
-		return "Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD â–¸ Generate world to rebuild."
+		return "Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD ▸ Generate world to rebuild."
 	if plan == "climate":
 		return "Applying changes the settings, then refreshes the climate. The world itself is not replaced."
 	return "Applying changes the settings, then rebuilds the whole world with them. Your own work is kept; you are asked first if something cannot be."
