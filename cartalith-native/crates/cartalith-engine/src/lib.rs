@@ -2126,6 +2126,15 @@ pub struct WorldParams {
     /// reloads with it off (`params::apply_saved_state`). Hidden
     /// (`params::NOT_OFFERED`).
     pub geology_carve: bool,
+    /// **The causal tail** (`REFACTOR_PLAN.md` C-2, there `gen.causal_tail`; owner Ruling LC items 11 and 22): which order the
+    /// surface processes run in, `tails::tail_causal` or the reference's (`tails::tail_reference`). **Off at both boundaries
+    /// until C-2**, and until then the two orders are the same, so it moves nothing.
+    ///
+    /// Hidden for now by having no `PARAMS` row at all: a row would write `false` into every project saved before C-2 turns
+    /// the switch on, and such a project would keep the old order for good, against Ruling LC item 1. C-2 adds the row, in
+    /// `params::NOT_OFFERED`, in the commit that turns it on. Read once, by `generate_terrain_inner`; no stage may know
+    /// which order it runs in.
+    pub causal_tail: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,
     pub crater: CraterParams,
@@ -2314,6 +2323,8 @@ impl WorldParams {
             geology_karst: false,
             // GF-6 (§4.7): off at both boundaries; see the field's doc comment.
             geology_carve: false,
+            // C-2: the reference's order. Off at the app boundary too until C-2; see the field's doc comment.
+            causal_tail: false,
             tect: TectonicParams {
                 seed,
                 plates: 14,
@@ -4427,7 +4438,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         super_site: super_site.as_ref(),
         base_raw: &base_raw,
     };
-    tails::tail_reference(p, &settled, orogen_belt, land_at_remap, &mut st);
+    let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };
+    tail(p, &settled, orogen_belt, land_at_remap, &mut st);
     // PR-04: record each active device's real allocation total *before* the
     // set is dropped, so Preferences ▸ Devices can show a measured number
     // without paying its own ~1.3 s adapter/device handshake to ask.

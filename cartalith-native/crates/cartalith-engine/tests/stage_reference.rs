@@ -6,7 +6,7 @@
 //! trace line and every `WorldState` field's digest, recorded in `fixtures/stage_reference.txt` on the code **before**
 //! the split (`4ef9b46b`). R1.5's C-1 re-recorded it with S7's row ahead of S6's and every line otherwise equal.
 //!
-//! All three tests are `#[ignore]`d: the record is this PC's (the kernels call the platform's libm), and the trace needs
+//! The gate tests are `#[ignore]`d: the record is this PC's (the kernels call the platform's libm), and the trace needs
 //! the `stage-trace` feature. Run from `cartalith-native/`:
 //!
 //! ```text
@@ -248,6 +248,27 @@ fn stage_reference_worlds() {
     assert!(red.is_empty(), "worlds moved:\n{}", red.join("\n"));
 }
 
+/// `p` with the causal tail. Until C-2 the two orders are one, so every recorded world must come out of both.
+fn causal(p: WorldParams) -> WorldParams {
+    WorldParams { causal_tail: true, ..p }
+}
+
+/// Protects the second driver: every reference world is the same, field for field, through `tail_causal`, while that is a copy of
+/// `tail_reference`. C-2, which makes it another order, replaces this with a record of its own. MUTATION: drop
+/// `passes::tidal_flats` from `tail_causal`; red.
+#[test]
+#[ignore = "a refactor gate against this PC's record; run with --ignored"]
+fn stage_reference_worlds_through_the_causal_tail() {
+    let mut red = Vec::new();
+    for (name, p) in worlds() {
+        match first_difference(&world_lines(&generate(&causal(p))), &recorded(name, "WORLD|")) {
+            Some(d) => red.push(format!("{name}: {d}")),
+            None => println!("STAGE_REFERENCE_CAUSAL {name} ok"),
+        }
+    }
+    assert!(red.is_empty(), "the causal tail moved:\n{}", red.join("\n"));
+}
+
 /// The half of the gate that needs the `stage-trace` feature.
 #[cfg(feature = "stage-trace")]
 mod traced {
@@ -289,6 +310,21 @@ mod traced {
             }
         }
         assert!(red.is_empty(), "stages moved:\n{}", red.join("\n"));
+    }
+
+    /// Protects every stage of the second driver the same way: order and output, on every reference world
+    /// ([`stage_reference_worlds_through_the_causal_tail`] has the finished worlds).
+    #[test]
+    #[ignore = "a refactor gate against this PC's record; run with --ignored"]
+    fn stage_reference_traces_through_the_causal_tail() {
+        let mut red = Vec::new();
+        for (name, p) in worlds() {
+            match first_difference(&run(&causal(p)).0, &recorded(name, "STAGE_TRACE|")) {
+                Some(d) => red.push(format!("{name}: {d}")),
+                None => println!("STAGE_REFERENCE_CAUSAL_TRACE {name} ok"),
+            }
+        }
+        assert!(red.is_empty(), "the causal tail's stages moved:\n{}", red.join("\n"));
     }
 
     /// Protects the reference set itself: a branch no world reaches is a branch the gate cannot see. Each row flips one

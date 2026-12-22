@@ -4,7 +4,7 @@
 //!
 //! - **Signatures are the data flow.** A stage takes `&` to what it reads, `&mut` to what it rewrites, and by value what
 //!   it is the last reader of (so the memory goes where it always went). A stage called before its input exists does not
-//!   compile. Only the tail driver ([`crate::tails`]) and its sub-driver [`carve::light_block`] take the whole [`GenState`].
+//!   compile. Only the tail drivers ([`crate::tails`]) and their sub-driver [`carve::light_block`] take the whole [`GenState`].
 //! - **A stage holds what it does and whether the user asked for it (its toggle); a driver holds where it runs.** A process
 //!   that runs at one of two places takes a [`Here`] from its driver. A stage must never decide its place from `p`: a second
 //!   driver would lose it there.
@@ -131,7 +131,7 @@ pub(crate) struct RiverNetwork {
     pub(crate) river_floor: Vec<f32>,
 }
 
-/// What is settled before the surface processes start and none of them may change: the read-only half of what the tail
+/// What is settled before the surface processes start and none of them may change: the read-only half of what a tail
 /// driver passes its stages.
 pub(crate) struct Settled<'a> {
     /// S11's.

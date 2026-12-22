@@ -32,7 +32,7 @@ const BEGIN: &str = "# BEGIN GENERATED";
 
 /// The orders the tail can run in, as `(name, its driver in tails.rs)`: one generated part each, and one check each of the
 /// allow-list and the order rules.
-const ORDERS: [(&str, &str); 1] = [("reference", "tail_reference")];
+const ORDERS: [(&str, &str); 2] = [("reference", "tail_reference"), ("causal", "tail_causal")];
 
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`.
@@ -76,12 +76,23 @@ const ALIASES: [(&str, &[&str]); 14] = [
 /// **Placement** (`stages::Here`): `(driver, stage, the value it passes)`, every one there is. The reference's order runs these
 /// at one place on some worlds and at another on the rest; the driver says which, never the stage. One more or less fails
 /// ([`the_placements_are_the_listed_ones`]).
-const PLACED: [(&str, &str, &str); 4] = [
+const PLACED: [(&str, &str, &str); 7] = [
     ("generate_terrain_inner", "precarve_discharge", "!p.carve_rivers || force_precarve_flow"),
     ("tail_reference", "rock_glacial", "s.rock.on"),
     ("tail_reference", "glacial_pass", "!(s.rock.on && p.carve_rivers)"),
     ("tail_reference", "coastal_pass", "!p.carve_rivers"),
+    // The same three: C-2 gives the ice one place on every world (`Here(true)`) and drops S19e and S20c.
+    ("tail_causal", "rock_glacial", "s.rock.on"),
+    ("tail_causal", "glacial_pass", "!(s.rock.on && p.carve_rivers)"),
+    ("tail_causal", "coastal_pass", "!p.carve_rivers"),
 ];
+
+/// **The stages of the reference's tail that the causal one does without**, each with the causal stage that does its work.
+/// Empty until C-2, which fills it: S19e by S20b, S20c by S19f, S19h and S20i by the two new refreshes.
+const REPLACED_IN_CAUSAL: [(&str, &str); 0] = [];
+
+/// The one line that reads `WorldParams::causal_tail` ([`the_tail_switch_is_read_once`]).
+const DISPATCH: &str = "let tail = if p.causal_tail { tails::tail_causal } else { tails::tail_reference };";
 
 /// The conditions a driver may put a stage call under: these and no other, so that a driver stays a list. A stage tests its own
 /// toggle; a process with two places takes a [`PLACED`] value.
@@ -315,8 +326,10 @@ fn walk(texts: &BTreeMap<&str, String>, tail: &str, file: &str, name: &str, scop
             continue;
         }
         let (module, func) = path.rsplit_once("::").unwrap_or(("", &path));
-        if let Some((_, home)) = SUB_DRIVERS.iter().chain(&[(tail, "tails")]).find(|(d, _)| *d == func) {
-            walk(texts, tail, home, func, &gate(open), g);
+        // `tail` is the name the driver chosen by `DISPATCH` is called by.
+        let driver = if func == "tail" { tail } else { func };
+        if let Some((_, home)) = SUB_DRIVERS.iter().chain(&[(tail, "tails")]).find(|(d, _)| *d == driver) {
+            walk(texts, tail, home, driver, &gate(open), g);
             last = close(&body, open);
             continue;
         }
@@ -614,6 +627,44 @@ fn the_order_rules_hold() {
         for (a, b, reason) in &rules {
             assert!(at(a) < at(b), "{order}: `{a}` must run before `{b}`: {reason}");
         }
+    }
+}
+
+/// Protects the switch: `causal_tail` is declared, defaulted off and read in `lib.rs`'s [`DISPATCH`], and named nowhere else in this
+/// crate, so no stage and no driver can branch on the order it runs in. MUTATION: `if p.causal_tail {` in a stage; red.
+#[test]
+fn the_tail_switch_is_read_once() {
+    let mut found = Vec::new();
+    let mut dirs = vec![std::path::PathBuf::from(format!("{ROOT}/src"))];
+    while let Some(d) = dirs.pop() {
+        for e in std::fs::read_dir(d).expect("this crate's sources") {
+            let path = e.expect("an entry").path();
+            if path.is_dir() {
+                dirs.push(path);
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("a source file");
+            for l in text.lines().map(|l| l.split("//").next().unwrap_or("").trim()) {
+                if l.split(|c| !ident(c)).any(|w| w == "causal_tail") {
+                    found.push((path.file_name().expect("a name").to_string_lossy().into_owned(), l.to_string()));
+                }
+            }
+        }
+    }
+    let want = ["pub causal_tail: bool,", "causal_tail: false,", DISPATCH].map(|l| ("lib.rs".to_string(), l.to_string()));
+    assert_eq!(found, want);
+}
+
+/// Protects the causal order against losing a process: every stage of the reference's tail runs in it too, unless
+/// [`REPLACED_IN_CAUSAL`] names the stage that took its work over, which must then run. MUTATION: drop `tidal_flats` from
+/// `tail_causal` and regenerate the graph file; red.
+#[test]
+fn no_stage_is_lost_between_the_orders() {
+    let ids = |tail| scan(tail).stages.into_iter().map(|s| s.id).collect::<BTreeSet<_>>();
+    let (reference, causal) = (ids("tail_reference"), ids("tail_causal"));
+    for s in reference.difference(&causal) {
+        let by = REPLACED_IN_CAUSAL.iter().find(|(old, _)| old == s).map(|(_, new)| *new);
+        assert!(by.is_some_and(|new| causal.contains(new)), "`{s}` runs in the reference's order only, and no causal stage is named for its work");
     }
 }
 
