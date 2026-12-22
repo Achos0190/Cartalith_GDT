@@ -10,8 +10,8 @@ extends Node
 ##
 ## Exit 0 held, 1 a check failed. The named mutants are in `docs/evidence/refactor-r1.5-shell-followup-2026-12-22/tools/`.
 
-## The three layout keys `fit_with_water` reads as water; without them `fit_box` answers the frame of the built mass alone.
-const WATER_KEYS := ["river", "water_poly", "water_mask_runs"]
+## The layout keys `fit_with_water` reads as water (`drawn_river` since Ruling LC item 25); without them `fit_box` answers the frame of the built mass alone.
+const WATER_KEYS := ["river", "water_poly", "water_mask_runs", "drawn_river"]
 
 var _fails := 0
 var _checks := 0
