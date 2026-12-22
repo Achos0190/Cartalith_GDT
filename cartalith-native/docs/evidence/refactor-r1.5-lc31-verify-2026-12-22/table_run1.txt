@@ -1,0 +1,396 @@
+## z60
+rivers.ends                                                         640 |                        591 |                        584
+rivers.dry_ends                                                     261 |                          0 |                          0
+rivers.sea_mouths                                                   281 |                        491 |                        486
+rivers.shut_mouths                                                    6 |                          0 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                              270764 |                          0 |                          0
+rivers.steps_up_0.5m                                              14384 |                      17788 |                       8633
+rivers.steps_up_5m                                                 5780 |                       5558 |                       3555
+rivers.level_steps                                                16001 |                      45574 |                      34276
+rivers.fall_m_per_km_level p10/50/90             -160.688/0.008/136.597 |     -41.033/57.768/282.173 |       -0.499/0.433/107.257
+rivers.all_steps                             107492 p10/50/90=-50.571/8.088/397.846 | 110530 p10/50/90=-64.858/59.490/405.522 | 109878 p10/50/90=-2.413/2.913/405.802
+carve.over 50,100,200,500,1000 m: on_river   [76440, 59950, 36999, 15305, 3878] | [105854, 96622, 73543, 34133, 7321] | [59963, 43385, 27974, 12213, 3163]
+carve.beside                                 [1273604, 1113159, 769221, 311264, 99479] | [1455078, 1382261, 1111974, 531976, 152611] | [1081589, 854487, 546767, 232881, 83857]
+carve.max_cut_m                                                    2418 |                       2514 |                       2513
+breach.lowered                               13002 over 50,100,300,1000 m: [249, 0, 0, 0] | 53106 over 50,100,300,1000 m: [4669, 0, 0, 0] | 64650 over 50,100,300,1000 m: [7311, 3416, 951, 1]
+breach.raised over 50,200 m: [37194,         raised over 50,200 m: [37194, 20791] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 15 same_sink=2999 no_corner_pair=402 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                219/543/621
+hollows.over 20 m: dry                       10 lake=13 dry_over_100=0 touching_a_channel=5 cells=159 cel | 12 lake=6 dry_over_100=0 touching_a_channel=3 cells=149 cell | 19 lake=15 dry_over_100=1 touching_a_channel=5 cells=533 cel
+hollows.flat_shelf                           395706 of them breach_filled=64751 near_river=210344 other=1 | 160800 of them breach_filled=22144 near_river=84947 other=53 | 482024 of them breach_filled=81919 near_river=265035 other=1
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 43 drained_to_5m         42 partly=0 kept=1 |                          - |                          -
+basins.largest drained (cells, depth m)      [(8037, 341.22363897195686), (3378, 184.04664166206385), (16 | [(21402, 418.3621788210735), (8604, 132.1270238323272), (729 | [(21402, 418.3621788210735), (8604, 132.1270238323272), (729
+towns.n                                                              40 |                         40 |                         40
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       0 |                          0 |                          0
+base.land                                                             - |                    1644499 |                    1644499
+base.chan                                                             - |                     111132 |                     110512
+base.towns                                                            - |                         40 |                         40
+base.lakes                                                            - |                          9 |                         21
+base.lake_cells                                                       - |                         89 |                        471
+base.cell_km                                                          - |                      0.029 |                      0.029
+base.unit_m                                                           - |                       4090 |                       4090
+breach.raised over 50,200 m: [53550,                                  - | raised over 50,200 m: [53550, 10751] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 161 drained_to_5m                          - |        156 partly=0 kept=5 |        156 partly=0 kept=5
+breach.raised over 50,200 m: [35269,                                  - |                          - | raised over 50,200 m: [35269, 5036]
+## z150
+base.land                                                       2048147 |                    2048147 |                    2048147
+base.chan                                                         81211 |                      88127 |                      90007
+base.towns                                                           40 |                         40 |                         40
+base.lakes                                                           22 |                         22 |                         25
+base.lake_cells                                                    1944 |                       1538 |                       1696
+base.cell_km                                                      0.073 |                      0.073 |                      0.073
+base.unit_m                                                        4910 |                       4910 |                       4910
+rivers.ends                                                         470 |                        279 |                        279
+rivers.dry_ends                                                     228 |                          0 |                          0
+rivers.sea_mouths                                                   151 |                        196 |                        196
+rivers.shut_mouths                                                    0 |                          0 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                              140675 |                          0 |                          0
+rivers.steps_up_0.5m                                               4060 |                       3468 |                       1316
+rivers.steps_up_5m                                                 1750 |                        923 |                        513
+rivers.level_steps                                                12494 |                      41081 |                      33803
+rivers.fall_m_per_km_level p10/50/90               -40.392/0.004/54.075 |        0.000/31.204/99.010 |         0.000/0.400/18.098
+rivers.all_steps                             80619 p10/50/90=-0.003/36.295/253.590 | 87649 p10/50/90=0.000/39.117/242.389 | 89513 p10/50/90=0.002/15.712/242.151
+carve.over 50,100,200,500,1000 m: on_river   [34511, 17939, 6744, 876, 4] | [58968, 39959, 23889, 7201, 702] | [16148, 7214, 2375, 319, 3]
+carve.beside                                 [724420, 508585, 254039, 55212, 808] | [967854, 740344, 459667, 151628, 19155] | [409781, 258463, 129293, 32762, 245]
+carve.max_cut_m                                                    1700 |                       5563 |                       1657
+breach.lowered                               19220 over 50,100,300,1000 m: [897, 0, 0, 0] | 41644 over 50,100,300,1000 m: [3432, 0, 0, 0] | 51762 over 50,100,300,1000 m: [5923, 2496, 422, 0]
+breach.raised over 50,200 m: [119039,        raised over 50,200 m: [119039, 58245] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 9 same_sink=2177 no_corner_pair=310 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                189/306/415
+hollows.over 20 m: dry                       43 lake=19 dry_over_100=2 touching_a_channel=9 cells=2758 ce | 37 lake=18 dry_over_100=2 touching_a_channel=10 cells=2030 c | 48 lake=21 dry_over_100=2 touching_a_channel=11 cells=2554 c
+hollows.flat_shelf                           240704 of them breach_filled=160243 near_river=58394 other=2 | 205930 of them breach_filled=92195 near_river=57746 other=55 | 267362 of them breach_filled=140292 near_river=98098 other=2
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 74 drained_to_5m         71 partly=0 kept=3 |                          - |                          -
+basins.largest drained (cells, depth m)      [(20706, 397.0797127594708), (7391, 198.60248983443924), (71 | [(30645, 472.91770457742297), (12505, 170.49060514142795), ( | [(30645, 472.91770457742297), (12505, 170.49060514142795), (
+towns.n                                                              40 |                         40 |                         40
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       0 |                          0 |                          0
+breach.raised over 50,200 m: [147627,                                 - | raised over 50,200 m: [147627, 58864] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 135 drained_to_5m                          - |        129 partly=0 kept=6 |        129 partly=0 kept=6
+breach.raised over 50,200 m: [112433,                                 - |                          - | raised over 50,200 m: [112433, 48048]
+## z400
+base.land                                                       1420026 |                    1420026 |                    1420026
+base.chan                                                         43015 |                      43762 |                      43541
+base.towns                                                           46 |                         44 |                         42
+base.lakes                                                           42 |                         42 |                         46
+base.lake_cells                                                    9809 |                       9289 |                       9756
+base.cell_km                                                      0.195 |                      0.195 |                      0.195
+base.unit_m                                                        7737 |                       7737 |                       7737
+rivers.ends                                                         309 |                        305 |                        306
+rivers.dry_ends                                                     128 |                          0 |                          0
+rivers.sea_mouths                                                    98 |                        224 |                        224
+rivers.shut_mouths                                                    1 |                          1 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                                5256 |                          0 |                          0
+rivers.steps_up_0.5m                                               1447 |                       1195 |                       1033
+rivers.steps_up_5m                                                  395 |                        245 |                        189
+rivers.level_steps                                                 9002 |                      13481 |                      11040
+rivers.fall_m_per_km_level p10/50/90               -2.575/15.932/23.767 |        0.000/18.782/26.342 |          0.000/0.285/1.316
+rivers.all_steps                             41879 p10/50/90=0.000/20.975/130.090 | 42705 p10/50/90=0.000/21.224/120.594 | 42453 p10/50/90=0.224/5.691/117.498
+carve.over 50,100,200,500,1000 m: on_river   [18452, 12042, 6919, 1342, 0] | [20692, 14379, 9141, 2851, 286] |       [968, 203, 40, 3, 0]
+carve.beside                                 [96885, 64689, 36511, 8245, 784] | [102637, 69957, 41850, 12743, 1418] | [20336, 12070, 6700, 2432, 585]
+carve.max_cut_m                                                    1950 |                       1670 |                       1928
+breach.lowered                               10620 over 50,100,300,1000 m: [631, 0, 0, 0] | 15999 over 50,100,300,1000 m: [1563, 0, 0, 0] | 18594 over 50,100,300,1000 m: [2363, 1098, 370, 66]
+breach.raised over 50,200 m: [2597, 1        raised over 50,200 m: [2597, 142] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 6 same_sink=946 no_corner_pair=146 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |               150/288/1361
+hollows.over 20 m: dry                       81 lake=33 dry_over_100=0 touching_a_channel=37 cells=14525  | 85 lake=32 dry_over_100=0 touching_a_channel=39 cells=13607  | 81 lake=33 dry_over_100=0 touching_a_channel=37 cells=14449 
+hollows.flat_shelf                           18984 of them breach_filled=4581 near_river=8029 other=6374 | 21421 of them breach_filled=7050 near_river=7938 other=6433 | 18136 of them breach_filled=5174 near_river=6423 other=6539
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 41 drained_to_5m        22 partly=0 kept=19 |                          - |                          -
+basins.largest drained (cells, depth m)      [(1611, 181.42253562816552), (983, 186.6158258605197), (925, | [(2828, 212.33003676682097), (2493, 210.97107509795686), (24 | [(2828, 212.33003676682097), (2493, 210.97107509795686), (24
+towns.n                                                              46 |                         44 |                         42
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       0 |                          0 |                          0
+breach.raised over 50,200 m: [10869,                                  - | raised over 50,200 m: [10869, 2010] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 78 drained_to_5m                          - |        36 partly=2 kept=40 |        36 partly=2 kept=40
+breach.raised over 50,200 m: [3873, 1                                 - |                          - | raised over 50,200 m: [3873, 155]
+## z800
+base.land                                                        811550 |                     811567 |                     811567
+base.chan                                                         19270 |                      19627 |                      19614
+base.towns                                                           49 |                         49 |                         48
+base.lakes                                                           82 |                         80 |                         78
+base.lake_cells                                                    8330 |                       8297 |                       3522
+base.cell_km                                                      0.391 |                      0.391 |                      0.391
+base.unit_m                                                       21781 |                      21781 |                      21781
+rivers.ends                                                         174 |                        176 |                        175
+rivers.dry_ends                                                      97 |                          0 |                          0
+rivers.sea_mouths                                                    33 |                        129 |                        128
+rivers.shut_mouths                                                    0 |                          2 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                               13393 |                          0 |                          0
+rivers.steps_up_0.5m                                                237 |                        221 |                        148
+rivers.steps_up_5m                                                  173 |                        156 |                         63
+rivers.level_steps                                                 2675 |                       3151 |                       3481
+rivers.fall_m_per_km_level p10/50/90                 0.000/0.003/33.455 |         0.000/0.000/33.455 |          0.000/0.219/0.273
+rivers.all_steps                             17491 p10/50/90=0.000/23.659/62.657 | 17799 p10/50/90=0.000/23.656/62.657 | 19210 p10/50/90=0.203/8.992/57.021
+carve.over 50,100,200,500,1000 m: on_river   [10876, 8559, 5624, 2132, 199] | [10917, 8639, 5740, 2121, 203] |          [249, 0, 0, 0, 0]
+carve.beside                                 [20563, 15523, 9377, 2285, 162] | [20904, 15777, 9469, 2426, 210] |        [649, 82, 20, 0, 0]
+carve.max_cut_m                                                    4125 |                       5082 |                        328
+breach.lowered                               2239 over 50,100,300,1000 m: [141, 0, 0, 0] | 4071 over 50,100,300,1000 m: [214, 0, 0, 0] | 4428 over 50,100,300,1000 m: [319, 82, 2, 0]
+breach.raised over 50,200 m: [208, 53        raised over 50,200 m: [208, 53] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=61 no_corner_pair=21 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                NaN/NaN/NaN
+hollows.over 20 m: dry                       187 lake=15 dry_over_100=1 touching_a_channel=16 cells=4389  | 182 lake=15 dry_over_100=1 touching_a_channel=12 cells=2412  | 190 lake=15 dry_over_100=2 touching_a_channel=13 cells=2503 
+hollows.flat_shelf                           6145 of them breach_filled=174 near_river=3542 other=2429 | 6925 of them breach_filled=919 near_river=3433 other=2573 | 4345 of them breach_filled=747 near_river=1048 other=2550
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 6 drained_to_5m          2 partly=0 kept=4 |                          - |                          -
+basins.largest drained (cells, depth m)      [(222, 83.51824704256934), (199, 58.27192601055002)] | [(1074, 38.149909674271726), (988, 178.10431712319098), (222 | [(1074, 38.149909674271726), (988, 178.10431712319098), (222
+towns.n                                                              49 |                         49 |                         48
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       2 |                          0 |                          0
+breach.raised over 50,200 m: [750, 10                                 - | raised over 50,200 m: [750, 102] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 23 drained_to_5m                          - |         4 partly=0 kept=19 |         4 partly=0 kept=19
+breach.raised over 50,200 m: [398, 77                                 - |                          - | raised over 50,200 m: [398, 77]
+## z1600
+base.land                                                        809913 |                     809920 |                     809920
+base.chan                                                         21913 |                      22476 |                      22376
+base.towns                                                           52 |                         52 |                         52
+base.lakes                                                          154 |                        153 |                        153
+base.lake_cells                                                   49336 |                      49232 |                      47080
+base.cell_km                                                      0.781 |                      0.781 |                      0.781
+base.unit_m                                                       24354 |                      24354 |                      24354
+rivers.ends                                                         322 |                        319 |                        318
+rivers.dry_ends                                                     125 |                          0 |                          0
+rivers.sea_mouths                                                   121 |                        236 |                        235
+rivers.shut_mouths                                                    4 |                         13 |                          1
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                                7765 |                          0 |                          0
+rivers.steps_up_0.5m                                                246 |                        228 |                        164
+rivers.steps_up_5m                                                  166 |                        158 |                         91
+rivers.level_steps                                                 3810 |                       4808 |                       4725
+rivers.fall_m_per_km_level p10/50/90                 0.000/0.003/18.703 |         0.000/0.000/18.703 |          0.002/0.188/0.239
+rivers.all_steps                             19545 p10/50/90=0.000/13.227/31.325 | 20132 p10/50/90=0.000/13.225/30.489 | 21422 p10/50/90=0.162/4.391/29.956
+carve.over 50,100,200,500,1000 m: on_river   [10838, 7836, 4799, 1629, 377] | [11431, 8424, 5314, 1759, 379] |          [566, 2, 0, 0, 0]
+carve.beside                                 [6323, 4376, 2543, 932, 173] | [6795, 4955, 3166, 1012, 171] |         [452, 31, 1, 0, 0]
+carve.max_cut_m                                                    1534 |                       1374 |                        220
+breach.lowered                               1855 over 50,100,300,1000 m: [57, 0, 0, 0] | 3354 over 50,100,300,1000 m: [95, 0, 0, 0] | 4030 over 50,100,300,1000 m: [158, 52, 1, 0]
+breach.raised over 50,200 m: [268, 88        raised over 50,200 m: [268, 88] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=44 no_corner_pair=8 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                NaN/NaN/NaN
+hollows.over 20 m: dry                       359 lake=24 dry_over_100=7 touching_a_channel=23 cells=5706  | 353 lake=24 dry_over_100=6 touching_a_channel=18 cells=4889  | 355 lake=24 dry_over_100=6 touching_a_channel=15 cells=4968 
+hollows.flat_shelf                           1051 of them breach_filled=109 near_river=250 other=692 | 4517 of them breach_filled=3575 near_river=243 other=699 | 1042 of them breach_filled=167 near_river=164 other=711
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 9 drained_to_5m          1 partly=1 kept=7 |                          - |                          -
+basins.largest drained (cells, depth m)      [(133, 325.9129315475628)] | [(5744, 225.48128458074208), (464, 290.856355444757), (248,  | [(5744, 225.48128458074208), (248, 124.47624848097698), (201
+towns.n                                                              52 |                         52 |                         52
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       0 |                          0 |                          0
+breach.raised over 50,200 m: [5172, 1                                 - | raised over 50,200 m: [5172, 143] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 39 drained_to_5m                          - |         5 partly=3 kept=31 |         4 partly=5 kept=30
+breach.raised over 50,200 m: [267, 11                                 - |                          - | raised over 50,200 m: [267, 116]
+## z3200
+base.land                                                        811998 |                     811999 |                     811999
+base.chan                                                         30001 |                      29753 |                      29809
+base.towns                                                           48 |                         54 |                         51
+base.lakes                                                          623 |                        624 |                        631
+base.lake_cells                                                   69332 |                      69177 |                      65918
+base.cell_km                                                      1.562 |                      1.562 |                      1.562
+base.unit_m                                                       20229 |                      20229 |                      20229
+rivers.ends                                                         753 |                        754 |                        759
+rivers.dry_ends                                                      79 |                          0 |                          0
+rivers.sea_mouths                                                   296 |                        370 |                        374
+rivers.shut_mouths                                                   13 |                         16 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                                5203 |                          0 |                          0
+rivers.steps_up_0.5m                                               1834 |                       1775 |                       1700
+rivers.steps_up_5m                                                 1469 |                       1423 |                       1343
+rivers.level_steps                                                 6466 |                       9541 |                       7470
+rivers.fall_m_per_km_level p10/50/90                 -6.010/5.493/7.769 |         -1.614/5.493/7.769 |         -3.676/0.170/0.211
+rivers.all_steps                             24246 p10/50/90=0.000/7.768/33.126 | 24166 p10/50/90=0.000/7.768/24.795 | 26124 p10/50/90=0.135/3.620/31.385
+carve.over 50,100,200,500,1000 m: on_river   [10223, 6068, 2465, 336, 0] | [10798, 6499, 2783, 505, 27] |         [1275, 9, 3, 0, 0]
+carve.beside                                 [6907, 5091, 3114, 1051, 225] | [5803, 3622, 1616, 284, 24] |    [1914, 639, 200, 31, 1]
+carve.max_cut_m                                                    2463 |                       1948 |                       1585
+breach.lowered                               8875 over 50,100,300,1000 m: [3969, 0, 0, 0] | 11571 over 50,100,300,1000 m: [5920, 0, 0, 0] | 13165 over 50,100,300,1000 m: [7029, 4874, 1951, 191]
+breach.raised over 50,200 m: [4709, 1        raised over 50,200 m: [4709, 1824] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 9 same_sink=4757 no_corner_pair=108 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |               257/878/1065
+hollows.over 20 m: dry                       1499 lake=294 dry_over_100=28 touching_a_channel=273 cells=2 | 1498 lake=300 dry_over_100=28 touching_a_channel=269 cells=2 | 1559 lake=302 dry_over_100=28 touching_a_channel=275 cells=2
+hollows.flat_shelf                           221 of them breach_filled=63 near_river=97 other=61 | 439 of them breach_filled=280 near_river=125 other=34 | 352 of them breach_filled=194 near_river=126 other=32
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 31 drained_to_5m         2 partly=0 kept=29 |                          - |                          -
+basins.largest drained (cells, depth m)      [(305, 810.3069449939852), (113, 57.10763368744485)] | [(616, 167.6453054636118), (498, 260.23872225610927), (394,  | [(616, 167.6453054636118), (498, 260.23872225610927), (394, 
+towns.n                                                              48 |                         54 |                         51
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       1 |                          0 |                          0
+breach.raised over 50,200 m: [11301,                                  - | raised over 50,200 m: [11301, 5290] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 83 drained_to_5m                          - |        10 partly=0 kept=73 |        10 partly=0 kept=73
+breach.raised over 50,200 m: [913, 44                                 - |                          - | raised over 50,200 m: [913, 447]
+## z40k
+base.land                                                        629574 |                     629574 |                     629574
+base.chan                                                         59780 |                      60943 |                      60933
+base.towns                                                           50 |                         44 |                         50
+base.lakes                                                           77 |                         78 |                         71
+base.lake_cells                                                   17039 |                      16686 |                      16865
+base.cell_km                                                     19.568 |                     19.568 |                     19.568
+base.unit_m                                                       16539 |                      16539 |                      16539
+rivers.ends                                                         977 |                       1003 |                       1002
+rivers.dry_ends                                                     394 |                          0 |                          0
+rivers.sea_mouths                                                   462 |                        878 |                        877
+rivers.shut_mouths                                                   12 |                         15 |                          2
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                               15921 |                          0 |                          0
+rivers.steps_up_0.5m                                               2069 |                       2033 |                       2001
+rivers.steps_up_5m                                                  975 |                        963 |                        709
+rivers.level_steps                                                30787 |                      31339 |                      31268
+rivers.fall_m_per_km_level p10/50/90                  0.000/0.359/0.507 |          0.000/0.359/0.507 |          0.000/0.105/0.262
+rivers.all_steps                             55596 p10/50/90=0.000/0.507/1.715 | 56820 p10/50/90=0.000/0.507/1.783 | 56818 p10/50/90=0.025/0.246/1.604
+carve.over 50,100,200,500,1000 m: on_river   [13651, 8701, 5061, 1428, 241] | [13812, 8862, 5253, 1513, 242] |      [1858, 441, 21, 3, 1]
+carve.beside                                 [5933, 3712, 2155, 664, 120] | [5869, 3704, 2173, 661, 106] |   [1539, 537, 168, 48, 10]
+carve.max_cut_m                                                    2900 |                       2341 |                       1693
+breach.lowered                               1207 over 50,100,300,1000 m: [599, 0, 0, 0] | 1609 over 50,100,300,1000 m: [796, 0, 0, 0] | 1970 over 50,100,300,1000 m: [1013, 739, 285, 24]
+breach.raised over 50,200 m: [718, 29        raised over 50,200 m: [718, 295] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 28 same_sink=705 no_corner_pair=6 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                191/577/957
+hollows.over 20 m: dry                       76 lake=30 dry_over_100=6 touching_a_channel=57 cells=25532  | 71 lake=29 dry_over_100=7 touching_a_channel=56 cells=25020  | 64 lake=27 dry_over_100=8 touching_a_channel=48 cells=24782 
+hollows.flat_shelf                           463 of them breach_filled=9 near_river=359 other=95 | 458 of them breach_filled=0 near_river=373 other=85 | 433 of them breach_filled=0 near_river=348 other=85
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 17 drained_to_5m         0 partly=0 kept=17 |                          - |                          -
+basins.largest drained (cells, depth m)                              [] |                         [] |                         []
+towns.n                                                              50 |                         44 |                         50
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       4 |                          2 |                          2
+breach.raised over 50,200 m: [1027, 4                                 - | raised over 50,200 m: [1027, 432] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 36 drained_to_5m                          - |         0 partly=3 kept=33 |         0 partly=3 kept=33
+breach.raised over 50,200 m: [168, 17                                 - |                          - | raised over 50,200 m: [168, 17]
+## zice1200
+base.land                                                       1989731 |                    1989732 |                    1989732
+base.chan                                                         48206 |                      48446 |                      48308
+base.towns                                                           42 |                         41 |                         45
+base.lakes                                                           86 |                         88 |                         93
+base.lake_cells                                                  134934 |                     135757 |                     132355
+base.cell_km                                                      0.586 |                      0.586 |                      0.586
+base.unit_m                                                       10374 |                      10374 |                      10374
+rivers.ends                                                         199 |                        201 |                        202
+rivers.dry_ends                                                      33 |                          0 |                          0
+rivers.sea_mouths                                                   104 |                        144 |                        144
+rivers.shut_mouths                                                    9 |                         10 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                               43135 |                          0 |                          0
+rivers.steps_up_0.5m                                               2213 |                       2089 |                       1904
+rivers.steps_up_5m                                                  433 |                        441 |                        264
+rivers.level_steps                                                 9127 |                      11003 |                       9893
+rivers.fall_m_per_km_level p10/50/90                -1.440/0.112/10.623 |        -0.986/7.511/10.623 |         -1.129/0.176/0.248
+rivers.all_steps                             42185 p10/50/90=-0.001/7.513/22.847 | 42274 p10/50/90=0.000/7.512/19.087 | 43914 p10/50/90=0.153/2.600/22.814
+carve.over 50,100,200,500,1000 m: on_river   [20778, 14509, 7279, 1346, 0] | [21057, 14717, 7443, 1389, 0] |           [29, 3, 1, 0, 0]
+carve.beside                                 [21538, 13174, 6320, 1276, 1] | [20764, 12447, 6101, 1245, 0] |       [465, 158, 41, 3, 0]
+carve.max_cut_m                                                    1067 |                        883 |                        697
+breach.lowered                               7669 over 50,100,300,1000 m: [1917, 0, 0, 0] | 10495 over 50,100,300,1000 m: [2786, 0, 0, 0] | 11981 over 50,100,300,1000 m: [3311, 1437, 108, 1]
+breach.raised over 50,200 m: [1935, 1        raised over 50,200 m: [1935, 161] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=1387 no_corner_pair=50 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                NaN/NaN/NaN
+hollows.over 20 m: dry                       95 lake=73 dry_over_100=3 touching_a_channel=45 cells=52940  | 97 lake=74 dry_over_100=3 touching_a_channel=44 cells=53647  | 99 lake=73 dry_over_100=3 touching_a_channel=44 cells=53525 
+hollows.flat_shelf                           6911 of them breach_filled=232 near_river=1221 other=5458 | 7152 of them breach_filled=293 near_river=1416 other=5443 | 6851 of them breach_filled=232 near_river=1171 other=5448
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 29 drained_to_5m         0 partly=2 kept=27 |                          - |                          -
+basins.largest drained (cells, depth m)                              [] | [(221, 1003.4293873510804), (171, 363.8014856492269), (123,  | [(825, 427.6791921118545), (221, 1003.4293873510804), (171, 
+towns.n                                                              42 |                         41 |                         45
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       0 |                          0 |                          0
+breach.raised over 50,200 m: [3920, 6                                 - | raised over 50,200 m: [3920, 658] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 75 drained_to_5m                          - |         3 partly=5 kept=67 |         4 partly=6 kept=65
+breach.raised over 50,200 m: [315, 5]                                 - |                          - | raised over 50,200 m: [315, 5]
+## z2400
+base.land                                                       1233202 |                    1233202 |                    1233202
+base.chan                                                         52770 |                      53011 |                      52963
+base.towns                                                           47 |                         47 |                         49
+base.lakes                                                           74 |                         74 |                         76
+base.lake_cells                                                    4869 |                       4706 |                       4803
+base.cell_km                                                      1.172 |                      1.172 |                      1.172
+base.unit_m                                                       12257 |                      12257 |                      12257
+rivers.ends                                                         321 |                        322 |                        322
+rivers.dry_ends                                                     125 |                          0 |                          0
+rivers.sea_mouths                                                   152 |                        279 |                        279
+rivers.shut_mouths                                                    4 |                         11 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                                2717 |                          0 |                          0
+rivers.steps_up_0.5m                                               1332 |                       1327 |                        999
+rivers.steps_up_5m                                                  625 |                        621 |                        253
+rivers.level_steps                                                12017 |                      12635 |                      12144
+rivers.fall_m_per_km_level p10/50/90                  0.000/4.437/6.276 |          0.000/4.437/6.276 |          0.000/0.169/0.245
+rivers.all_steps                             51636 p10/50/90=0.000/6.276/20.364 | 51991 p10/50/90=0.000/6.276/19.878 | 51949 p10/50/90=0.130/1.159/19.668
+carve.over 50,100,200,500,1000 m: on_river   [24707, 18482, 12214, 5445, 57] | [24692, 18425, 12189, 5437, 57] |          [198, 1, 0, 0, 0]
+carve.beside                                 [10950, 8133, 5229, 2329, 30] | [10585, 7803, 5076, 2308, 26] |     [724, 326, 130, 32, 2]
+carve.max_cut_m                                                    2024 |                       1216 |                       1064
+breach.lowered                               1529 over 50,100,300,1000 m: [530, 0, 0, 0] | 2425 over 50,100,300,1000 m: [968, 0, 0, 0] | 2845 over 50,100,300,1000 m: [1121, 535, 50, 3]
+breach.raised over 50,200 m: [340, 33        raised over 50,200 m: [340, 33] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 2 same_sink=529 no_corner_pair=4 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                119/119/152
+hollows.over 20 m: dry                       110 lake=63 dry_over_100=9 touching_a_channel=67 cells=12761 | 110 lake=62 dry_over_100=9 touching_a_channel=68 cells=12601 | 106 lake=61 dry_over_100=9 touching_a_channel=64 cells=12637
+hollows.flat_shelf                           10323 of them breach_filled=2 near_river=2397 other=7924 | 10342 of them breach_filled=2 near_river=2402 other=7938 | 10295 of them breach_filled=2 near_river=2355 other=7938
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 21 drained_to_5m         0 partly=0 kept=21 |                          - |                          -
+basins.largest drained (cells, depth m)                              [] |                         [] |                         []
+towns.n                                                              47 |                         47 |                         49
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       5 |                          5 |                          4
+breach.raised over 50,200 m: [919, 12                                 - | raised over 50,200 m: [919, 124] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 48 drained_to_5m                          - |         0 partly=0 kept=48 |         0 partly=0 kept=48
+breach.raised over 50,200 m: [15, 0]                                  - |                          - | raised over 50,200 m: [15, 0]
+## z800b
+base.land                                                        817916 |                     817916 |                     817916
+base.chan                                                         16943 |                      17061 |                      17062
+base.towns                                                           45 |                         43 |                         43
+base.lakes                                                           84 |                         84 |                         84
+base.lake_cells                                                    3773 |                       3778 |                       3031
+base.cell_km                                                      0.391 |                      0.391 |                      0.391
+base.unit_m                                                       31285 |                      31285 |                      31285
+rivers.ends                                                         180 |                        179 |                        179
+rivers.dry_ends                                                      59 |                          0 |                          0
+rivers.sea_mouths                                                    66 |                        119 |                        119
+rivers.shut_mouths                                                    3 |                          6 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                               13930 |                          0 |                          0
+rivers.steps_up_0.5m                                                144 |                        121 |                         71
+rivers.steps_up_5m                                                   84 |                         79 |                         24
+rivers.level_steps                                                 3368 |                       3644 |                       3780
+rivers.fall_m_per_km_level p10/50/90                -0.003/0.000/48.052 |         0.000/0.000/47.854 |          0.119/0.223/0.290
+rivers.all_steps                             16411 p10/50/90=0.000/0.007/48.057 | 16527 p10/50/90=0.000/0.000/48.057 | 16879 p10/50/90=0.192/4.763/39.318
+carve.over 50,100,200,500,1000 m: on_river   [12077, 9140, 5330, 1020, 0] | [12067, 9087, 5322, 977, 0] |         [301, 39, 0, 0, 0]
+carve.beside                                 [22539, 16348, 8714, 1120, 13] | [22789, 16207, 8564, 1076, 19] |         [451, 53, 3, 0, 0]
+carve.max_cut_m                                                    3478 |                       7908 |                        295
+breach.lowered                               1381 over 50,100,300,1000 m: [28, 0, 0, 0] | 2074 over 50,100,300,1000 m: [37, 0, 0, 0] | 2355 over 50,100,300,1000 m: [69, 3, 0, 0]
+breach.raised over 50,200 m: [210, 92        raised over 50,200 m: [210, 92] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=3 no_corner_pair=0 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                NaN/NaN/NaN
+hollows.over 20 m: dry                       71 lake=4 dry_over_100=1 touching_a_channel=3 cells=1971 cel | 69 lake=4 dry_over_100=1 touching_a_channel=3 cells=869 cell | 72 lake=4 dry_over_100=1 touching_a_channel=2 cells=902 cell
+hollows.flat_shelf                           15631 of them breach_filled=77 near_river=6949 other=8605 | 16746 of them breach_filled=247 near_river=7912 other=8587 | 11388 of them breach_filled=198 near_river=2600 other=8590
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 2 drained_to_5m          0 partly=0 kept=2 |                          - |                          -
+basins.largest drained (cells, depth m)                              [] | [(438, 64.56398578052504), (171, 41.103972347507906), (134,  | [(438, 64.56398578052504), (171, 41.103972347507906), (134, 
+towns.n                                                              45 |                         43 |                         43
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       1 |                          0 |                          0
+breach.raised over 50,200 m: [212, 92                                 - | raised over 50,200 m: [212, 92] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 15 drained_to_5m                          - |         3 partly=0 kept=12 |         3 partly=0 kept=12
+breach.raised over 50,200 m: [193, 90                                 - |                          - | raised over 50,200 m: [193, 90]
+## z400b
+base.land                                                        812017 |                     812224 |                     812224
+base.chan                                                         23175 |                      23038 |                      23046
+base.towns                                                           41 |                         41 |                         40
+base.lakes                                                           38 |                         31 |                         28
+base.lake_cells                                                   35448 |                      35255 |                      34222
+base.cell_km                                                      0.195 |                      0.195 |                      0.195
+base.unit_m                                                       25915 |                      25915 |                      25915
+rivers.ends                                                         248 |                        247 |                        244
+rivers.dry_ends                                                      12 |                          0 |                          0
+rivers.sea_mouths                                                   176 |                        194 |                        192
+rivers.shut_mouths                                                    1 |                          1 |                          0
+rivers.cells_in_sea                                                   0 |                          0 |                          0
+rivers.bed_not_land                                               62826 |                          0 |                          0
+rivers.steps_up_0.5m                                                269 |                        206 |                        151
+rivers.steps_up_5m                                                  139 |                        134 |                         25
+rivers.level_steps                                                 1293 |                       1996 |                       2033
+rivers.fall_m_per_km_level p10/50/90                -0.008/0.008/74.533 |         0.000/0.000/75.353 |          0.011/0.280/7.181
+rivers.all_steps                             22723 p10/50/90=-0.008/2.112/117.201 | 22581 p10/50/90=0.000/0.749/115.686 | 22800 p10/50/90=0.654/12.891/90.923
+carve.over 50,100,200,500,1000 m: on_river   [16331, 12003, 7296, 3299, 1401] | [16203, 11938, 7368, 3362, 1414] |         [174, 13, 1, 0, 0]
+carve.beside                                 [89932, 65706, 42041, 19789, 9232] | [89479, 65634, 42147, 19900, 9221] |         [782, 48, 4, 0, 0]
+carve.max_cut_m                                                   15899 |                      16432 |                        279
+breach.lowered                               2734 over 50,100,300,1000 m: [23, 0, 0, 0] | 3767 over 50,100,300,1000 m: [26, 0, 0, 0] | 4564 over 50,100,300,1000 m: [46, 2, 1, 0]
+breach.raised over 50,200 m: [418, 23        raised over 50,200 m: [418, 236] |                          - |                          -
+breach.cuts over 100 m: between_two_sinks    0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=0 near_seam=0 | 0 same_sink=0 no_corner_pair=2 near_seam=0
+breach.cross_cut_depth p50/p90/max                          NaN/NaN/NaN |                NaN/NaN/NaN |                NaN/NaN/NaN
+hollows.over 20 m: dry                       2 lake=0 dry_over_100=0 touching_a_channel=0 cells=127 cells | 1 lake=0 dry_over_100=0 touching_a_channel=0 cells=38 cells_ | 2 lake=0 dry_over_100=0 touching_a_channel=0 cells=153 cells
+hollows.flat_shelf                           48478 of them breach_filled=213 near_river=44633 other=3632 | 50569 of them breach_filled=243 near_river=46306 other=4020 | 7678 of them breach_filled=235 near_river=4191 other=3252
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 1 drained_to_5m          1 partly=0 kept=0 |                          - |                          -
+basins.largest drained (cells, depth m)      [(117, 521.1275141891291)] | [(3030, 39.13179078860094), (1924, 42.99492368361519), (148, | [(3030, 39.13179078860094), (1924, 42.99492368361519), (148,
+towns.n                                                              41 |                         41 |                         40
+towns.on_water                                                        0 |                          0 |                          0
+towns.in_closed_hollow_over_20m                                       0 |                          0 |                          0
+breach.raised over 50,200 m: [456, 26                                 - | raised over 50,200 m: [456, 264] |                          -
+basins.4-hollows over 20 m and 100 cells in the land the breach got: 3 drained_to_5m                          - |          3 partly=0 kept=0 |          3 partly=0 kept=0
+breach.raised over 50,200 m: [436, 24                                 - |                          - | raised over 50,200 m: [436, 248]

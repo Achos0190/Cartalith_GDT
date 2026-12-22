@@ -1,0 +1,14 @@
+
+running 1 test
+test lv::lv_measure ... LV|z150|new|base|land=8346607|chan=274157|towns=40|lakes=34|lake_cells=13190|cell_km=0.037|unit_m=4910
+LV|z150|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/36.05|Q m3/s p10/50/90/max=0.008/0.051/1.5/23|final flow / trace flow p10/50/90=0.000/0.006/1.021
+LV|z150|new|rivers|ends=257|dry_ends=0|sea_mouths=112|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=3011|steps_up_5m=1017|level_steps=120000|fall_m_per_km_level p10/50/90=0.000/0.472/17.583|all_steps=272337 p10/50/90=0.040/10.206/235.921
+LV|z150|new|seconds=101
+LV|z3200|new|base|land=3241886|chan=59140|towns=55|lakes=1764|lake_cells=293692|cell_km=0.781|unit_m=19519
+LV|z3200|new|lacey|level steps bed fall / Lacey's p10/50/90=-46.64/1.00/1.00|Q m3/s p10/50/90/max=8.163/21.258/120.0/1033|final flow / trace flow p10/50/90=0.001/0.852/1.279
+LV|z3200|new|rivers|ends=746|dry_ends=0|sea_mouths=268|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=5273|steps_up_5m=3787|level_steps=18476|fall_m_per_km_level p10/50/90=-8.126/0.167/0.211|all_steps=51011 p10/50/90=0.111/0.967/31.991
+LV|z3200|new|seconds=75
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1635 filtered out; finished in 176.76s
+

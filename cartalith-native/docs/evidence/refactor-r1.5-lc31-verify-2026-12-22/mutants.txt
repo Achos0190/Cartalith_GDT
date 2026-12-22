@@ -1,0 +1,17 @@
+control before: []
+KILLED    the discharge is not floored at one cell of rain -- the ignored causal record only: stage_reference_worlds_causal
+KILLED    the breach may cut a wall outside its mask -- the ignored causal record only: stage_reference_worlds_causal
+KILLED    the breach opens the two corners on the north-west to south-east line only -- the ignored causal record only: stage_reference_worlds_causal
+SURVIVED  a diagonal step across the world seam is not seen by the carve -- nothing red: 
+KILLED    the cell beside a step may go below the land floor -- ordinary tests: tests::carve_network_connectors_never_cut_land_below_sea_level
+KILLED    the last step is also opened for a river that ends in a lake -- ordinary tests: invariants::causal_no_river_bed_is_a_closed_hollow
+KILLED    the bed depth is taken off after the fall, not before -- ordinary tests: tests::a_river_on_level_land_falls_by_the_kilometre
+KILLED    a diagonal step is twice as long -- ordinary tests: tests::a_big_river_falls_less_and_lies_deeper
+KILLED    the fall is left in metres, not in units of the height field -- ordinary tests: tests::a_big_river_falls_less_and_lies_deeper, tests::a_river_on_level_land_falls_by_the_kilometre
+KILLED    Lacey in the constant of the imperial text -- ordinary tests: tests::a_big_river_falls_less_and_lies_deeper, tests::a_river_on_level_land_falls_by_the_kilometre
+KILLED    the breach re-opens a cell that is already closed -- the ignored causal record only: stage_reference_worlds_causal
+KILLED    the breach cuts to the sea level itself -- ordinary tests: orogen::tests::the_causal_breach_fills_a_true_hollow_and_opens_no_inlet
+SURVIVED  a valley may be wider than four units -- nothing red: 
+KILLED    the valley taper may exceed one -- the ignored causal record only: stage_reference_worlds_causal
+control after: []
+14 mutants, 2 not killed, 7 killed by ordinary tests

@@ -1,0 +1,32 @@
+
+running 1 test
+test lv::lv_measure ... LV|z150|new|base|land=2048147|chan=90007|towns=40|lakes=25|lake_cells=1696|cell_km=0.073|unit_m=4910
+LV|z150|new|zero_step|cell (377,0) -> (376,0) order 3 trace flow 7999.5293 | before the carve i 529.00 r 528.99 | after i 528.76 r 528.76 | steps below r: 
+LV|z150|new|zero_step|cell (1045,107) -> (1046,106) order 5 trace flow 119248.26 | before the carve i 0.15 r 0.15 | after i 0.15 r 0.15 | steps below r: 0.15 0.15 0.15 0.15 
+LV|z150|new|zero_step|cell (776,184) -> (775,184) order 3 trace flow 12419.063 | before the carve i 1.16 r 1.16 | after i 0.49 r 0.49 | steps below r: 0.49 0.49 0.49 0.49 
+LV|z150|new|zero_step|cell (1024,206) -> (1023,206) order 2 trace flow 1451.1926 | before the carve i 0.16 r 0.16 | after i 0.16 r 0.16 | steps below r: 0.16 0.16 0.16 0.04 
+LV|z150|new|zero_step|cell (734,220) -> (733,220) order 1 trace flow 711.7113 | before the carve i 0.37 r 0.37 | after i 0.37 r 0.37 | steps below r: 0.37 0.37 0.37 0.37 
+LV|z150|new|zero_step|cell (1014,227) -> (1013,227) order 4 trace flow 40102.023 | before the carve i 0.05 r 0.05 | after i 0.05 r 0.05 | steps below r: 0.05 0.05 0.05 0.05 
+LV|z150|new|zero_step|cell (1023,230) -> (1022,230) order 2 trace flow 3450.554 | before the carve i 0.05 r 0.05 | after i 0.05 r 0.05 | steps below r: 0.05 0.05 0.05 0.05 
+LV|z150|new|zero_step|cell (999,235) -> (999,234) order 3 trace flow 5813.4326 | before the carve i 0.05 r 0.05 | after i 0.05 r 0.05 | steps below r: 0.05 0.05 0.05 0.05 
+LV|z150|new|zero_fall_level_steps|1663 of 33803: ground flat too=930 next to a lake=0 neither cell carved=731 both cells cut to one level=932
+LV|z150|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/42.35|Q m3/s p10/50/90/max=0.018/0.103/3.2/21|final flow / trace flow p10/50/90=0.000/0.012/1.111
+LV|z150|new|rivers|ends=279|dry_ends=0|sea_mouths=196|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1316|steps_up_5m=513|level_steps=33803|fall_m_per_km_level p10/50/90=0.000/0.400/18.098|all_steps=89513 p10/50/90=0.002/15.712/242.151
+LV|z150|new|seconds=23
+LV|z40k|new|base|land=629574|chan=60933|towns=50|lakes=71|lake_cells=16865|cell_km=19.568|unit_m=16539
+LV|z40k|new|zero_step|cell (478,0) -> (479,0) order 2 trace flow 618.62665 | before the carve i 74.49 r 73.85 | after i 41.48 r 41.48 | steps below r: 40.10 38.72 37.34 35.96 
+LV|z40k|new|zero_step|cell (522,8) -> (523,7) order 1 trace flow 75.07604 | before the carve i 15.97 r 14.12 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 1.65 
+LV|z40k|new|zero_step|cell (532,28) -> (533,28) order 1 trace flow 102.103424 | before the carve i 5.19 r 4.44 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.00 -9.35 
+LV|z40k|new|zero_step|cell (520,35) -> (521,35) order 3 trace flow 3669.7156 | before the carve i 28.79 r 26.33 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 1.65 
+LV|z40k|new|zero_step|cell (410,48) -> (409,47) order 1 trace flow 75.07604 | before the carve i 7.16 r 5.97 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 0.63 
+LV|z40k|new|zero_step|cell (406,55) -> (405,55) order 3 trace flow 4255.306 | before the carve i 6.61 r 4.86 | after i 1.65 r 1.65 | steps below r: 1.65 1.00 -2.49 
+LV|z40k|new|zero_step|cell (415,59) -> (414,59) order 3 trace flow 3657.702 | before the carve i 23.01 r 21.42 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 1.65 
+LV|z40k|new|zero_step|cell (415,62) -> (414,61) order 2 trace flow 1729.7527 | before the carve i 23.42 r 21.77 | after i 1.65 r 1.65 | steps below r: 1.65 1.65 1.65 1.65 
+LV|z40k|new|zero_fall_level_steps|3522 of 31268: ground flat too=84 next to a lake=3 neither cell carved=81 both cells cut to one level=3441
+LV|z40k|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/1.00/2.81|Q m3/s p10/50/90/max=309.271/1160.510/12019.4/706342|final flow / trace flow p10/50/90=0.012/0.744/1.803
+LV|z40k|new|rivers|ends=1002|dry_ends=0|sea_mouths=877|shut_mouths=2|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=2001|steps_up_5m=709|level_steps=31268|fall_m_per_km_level p10/50/90=0.000/0.105/0.262|all_steps=56818 p10/50/90=0.025/0.246/1.604
+LV|z40k|new|seconds=14
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1637 filtered out; finished in 37.27s
+

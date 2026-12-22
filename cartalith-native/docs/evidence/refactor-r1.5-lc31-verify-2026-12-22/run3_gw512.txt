@@ -1,0 +1,11 @@
+
+running 1 test
+test lv::lv_measure ... LV|z150|new|base|land=118193|chan=9740|towns=41|lakes=10|lake_cells=64|cell_km=0.293|unit_m=4911
+LV|z150|new|zero_fall_level_steps|471 of 2666: ground flat too=316 next to a lake=0 neither cell carved=224 both cells cut to one level=247
+LV|z150|new|lacey|level steps bed fall / Lacey's p10/50/90=0.00/0.00/5.83|Q m3/s p10/50/90/max=0.084/0.948/8.5/26|final flow / trace flow p10/50/90=0.002/0.081/1.431
+LV|z150|new|rivers|ends=158|dry_ends=0|sea_mouths=131|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=216|steps_up_5m=131|level_steps=2666|fall_m_per_km_level p10/50/90=0.000/0.000/1.966|all_steps=9557 p10/50/90=0.000/13.059/167.043
+LV|z150|new|seconds=2
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1636 filtered out; finished in 2.48s
+

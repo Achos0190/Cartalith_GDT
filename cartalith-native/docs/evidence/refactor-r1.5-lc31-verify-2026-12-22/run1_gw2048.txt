@@ -1,0 +1,281 @@
+
+running 1 test
+test lv::lv_measure ... LV|z60|today|base|land=1644620|chan=108148|towns=40|lakes=16|lake_cells=131|cell_km=0.029|unit_m=4090
+LV|z60|today|rivers|ends=640|dry_ends=261|sea_mouths=281|shut_mouths=6|cells_in_sea=0|bed_not_land=270764|steps_up_0.5m=14384|steps_up_5m=5780|level_steps=16001|fall_m_per_km_level p10/50/90=-160.688/0.008/136.597|all_steps=107492 p10/50/90=-50.571/8.088/397.846
+LV|z60|today|carve|over 50,100,200,500,1000 m: on_river=[76440, 59950, 36999, 15305, 3878]|beside=[1273604, 1113159, 769221, 311264, 99479]|max_cut_m=2418
+LV|z60|today|breach|lowered=13002 over 50,100,300,1000 m: [249, 0, 0, 0]|raised over 50,200 m: [37194, 20791]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z60|today|hollows|over 20 m: dry=10 lake=13 dry_over_100=0 touching_a_channel=5 cells=159 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=395706 of them breach_filled=64751 near_river=210344 other=120611
+LV|z60|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 43 drained_to_5m=42 partly=0 kept=1|largest drained (cells, depth m)=[(8037, 341.22363897195686), (3378, 184.04664166206385), (1649, 111.17569809643632), (1381, 142.0888929746255)]
+LV|z60|today|towns|n=40|on_water=0|in_closed_hollow_over_20m=0
+LV|z60|today|seconds=38
+LV|z60|c2|base|land=1644499|chan=111132|towns=40|lakes=9|lake_cells=89|cell_km=0.029|unit_m=4090
+LV|z60|c2|rivers|ends=591|dry_ends=0|sea_mouths=491|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=17788|steps_up_5m=5558|level_steps=45574|fall_m_per_km_level p10/50/90=-41.033/57.768/282.173|all_steps=110530 p10/50/90=-64.858/59.490/405.522
+LV|z60|c2|carve|over 50,100,200,500,1000 m: on_river=[105854, 96622, 73543, 34133, 7321]|beside=[1455078, 1382261, 1111974, 531976, 152611]|max_cut_m=2514
+LV|z60|c2|breach|lowered=53106 over 50,100,300,1000 m: [4669, 0, 0, 0]|raised over 50,200 m: [53550, 10751]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z60|c2|hollows|over 20 m: dry=12 lake=6 dry_over_100=0 touching_a_channel=3 cells=149 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=160800 of them breach_filled=22144 near_river=84947 other=53709
+LV|z60|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 161 drained_to_5m=156 partly=0 kept=5|largest drained (cells, depth m)=[(21402, 418.3621788210735), (8604, 132.1270238323272), (7292, 159.34943664049402), (7048, 156.3232342602055)]
+LV|z60|c2|towns|n=40|on_water=0|in_closed_hollow_over_20m=0
+LV|z60|c2|seconds=37
+LV|z60|new|base|land=1644499|chan=110512|towns=40|lakes=21|lake_cells=471|cell_km=0.029|unit_m=4090
+LV|z60|new|rivers|ends=584|dry_ends=0|sea_mouths=486|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=8633|steps_up_5m=3555|level_steps=34276|fall_m_per_km_level p10/50/90=-0.499/0.433/107.257|all_steps=109878 p10/50/90=-2.413/2.913/405.802
+LV|z60|new|carve|over 50,100,200,500,1000 m: on_river=[59963, 43385, 27974, 12213, 3163]|beside=[1081589, 854487, 546767, 232881, 83857]|max_cut_m=2513
+LV|z60|new|breach|lowered=64650 over 50,100,300,1000 m: [7311, 3416, 951, 1]|raised over 50,200 m: [35269, 5036]|cuts over 100 m: between_two_sinks=15 same_sink=2999 no_corner_pair=402 near_seam=0|cross_cut_depth p50/p90/max=219/543/621
+LV|z60|new|hollows|over 20 m: dry=19 lake=15 dry_over_100=1 touching_a_channel=5 cells=533 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=482024 of them breach_filled=81919 near_river=265035 other=135070
+LV|z60|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 161 drained_to_5m=156 partly=0 kept=5|largest drained (cells, depth m)=[(21402, 418.3621788210735), (8604, 132.1270238323272), (7292, 159.34943664049402), (7048, 156.3232342602055)]
+LV|z60|new|towns|n=40|on_water=0|in_closed_hollow_over_20m=0
+LV|z60|new|seconds=30
+LV|z60|towns_new_vs_c2|n_new=40 n_c2=40|nearest c2 town p50/p90/max cells=17.0/98.1/415.8|within 3 cells=11|over 12 cells=25 of them with no ground or water change within 12 cells=4
+LV|z150|today|base|land=2048147|chan=81211|towns=40|lakes=22|lake_cells=1944|cell_km=0.073|unit_m=4910
+LV|z150|today|rivers|ends=470|dry_ends=228|sea_mouths=151|shut_mouths=0|cells_in_sea=0|bed_not_land=140675|steps_up_0.5m=4060|steps_up_5m=1750|level_steps=12494|fall_m_per_km_level p10/50/90=-40.392/0.004/54.075|all_steps=80619 p10/50/90=-0.003/36.295/253.590
+LV|z150|today|carve|over 50,100,200,500,1000 m: on_river=[34511, 17939, 6744, 876, 4]|beside=[724420, 508585, 254039, 55212, 808]|max_cut_m=1700
+LV|z150|today|breach|lowered=19220 over 50,100,300,1000 m: [897, 0, 0, 0]|raised over 50,200 m: [119039, 58245]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z150|today|hollows|over 20 m: dry=43 lake=19 dry_over_100=2 touching_a_channel=9 cells=2758 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=240704 of them breach_filled=160243 near_river=58394 other=22067
+LV|z150|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 74 drained_to_5m=71 partly=0 kept=3|largest drained (cells, depth m)=[(20706, 397.0797127594708), (7391, 198.60248983443924), (7104, 173.63983865831293), (6793, 447.4737416430701)]
+LV|z150|today|towns|n=40|on_water=0|in_closed_hollow_over_20m=0
+LV|z150|today|seconds=27
+LV|z150|c2|base|land=2048147|chan=88127|towns=40|lakes=22|lake_cells=1538|cell_km=0.073|unit_m=4910
+LV|z150|c2|rivers|ends=279|dry_ends=0|sea_mouths=196|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=3468|steps_up_5m=923|level_steps=41081|fall_m_per_km_level p10/50/90=0.000/31.204/99.010|all_steps=87649 p10/50/90=0.000/39.117/242.389
+LV|z150|c2|carve|over 50,100,200,500,1000 m: on_river=[58968, 39959, 23889, 7201, 702]|beside=[967854, 740344, 459667, 151628, 19155]|max_cut_m=5563
+LV|z150|c2|breach|lowered=41644 over 50,100,300,1000 m: [3432, 0, 0, 0]|raised over 50,200 m: [147627, 58864]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z150|c2|hollows|over 20 m: dry=37 lake=18 dry_over_100=2 touching_a_channel=10 cells=2030 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=205930 of them breach_filled=92195 near_river=57746 other=55989
+LV|z150|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 135 drained_to_5m=129 partly=0 kept=6|largest drained (cells, depth m)=[(30645, 472.91770457742297), (12505, 170.49060514142795), (10752, 534.931995386755), (8857, 407.2794537861142)]
+LV|z150|c2|towns|n=40|on_water=0|in_closed_hollow_over_20m=0
+LV|z150|c2|seconds=26
+LV|z150|new|base|land=2048147|chan=90007|towns=40|lakes=25|lake_cells=1696|cell_km=0.073|unit_m=4910
+LV|z150|new|rivers|ends=279|dry_ends=0|sea_mouths=196|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1316|steps_up_5m=513|level_steps=33803|fall_m_per_km_level p10/50/90=0.000/0.400/18.098|all_steps=89513 p10/50/90=0.002/15.712/242.151
+LV|z150|new|carve|over 50,100,200,500,1000 m: on_river=[16148, 7214, 2375, 319, 3]|beside=[409781, 258463, 129293, 32762, 245]|max_cut_m=1657
+LV|z150|new|breach|lowered=51762 over 50,100,300,1000 m: [5923, 2496, 422, 0]|raised over 50,200 m: [112433, 48048]|cuts over 100 m: between_two_sinks=9 same_sink=2177 no_corner_pair=310 near_seam=0|cross_cut_depth p50/p90/max=189/306/415
+LV|z150|new|hollows|over 20 m: dry=48 lake=21 dry_over_100=2 touching_a_channel=11 cells=2554 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=267362 of them breach_filled=140292 near_river=98098 other=28972
+LV|z150|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 135 drained_to_5m=129 partly=0 kept=6|largest drained (cells, depth m)=[(30645, 472.91770457742297), (12505, 170.49060514142795), (10752, 534.931995386755), (8857, 407.2794537861142)]
+LV|z150|new|towns|n=40|on_water=0|in_closed_hollow_over_20m=0
+LV|z150|new|seconds=27
+LV|z150|towns_new_vs_c2|n_new=40 n_c2=40|nearest c2 town p50/p90/max cells=42.5/119.6/510.1|within 3 cells=8|over 12 cells=29 of them with no ground or water change within 12 cells=0
+LV|z400|today|base|land=1420026|chan=43015|towns=46|lakes=42|lake_cells=9809|cell_km=0.195|unit_m=7737
+LV|z400|today|rivers|ends=309|dry_ends=128|sea_mouths=98|shut_mouths=1|cells_in_sea=0|bed_not_land=5256|steps_up_0.5m=1447|steps_up_5m=395|level_steps=9002|fall_m_per_km_level p10/50/90=-2.575/15.932/23.767|all_steps=41879 p10/50/90=0.000/20.975/130.090
+LV|z400|today|carve|over 50,100,200,500,1000 m: on_river=[18452, 12042, 6919, 1342, 0]|beside=[96885, 64689, 36511, 8245, 784]|max_cut_m=1950
+LV|z400|today|breach|lowered=10620 over 50,100,300,1000 m: [631, 0, 0, 0]|raised over 50,200 m: [2597, 142]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z400|today|hollows|over 20 m: dry=81 lake=33 dry_over_100=0 touching_a_channel=37 cells=14525 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=18984 of them breach_filled=4581 near_river=8029 other=6374
+LV|z400|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 41 drained_to_5m=22 partly=0 kept=19|largest drained (cells, depth m)=[(1611, 181.42253562816552), (983, 186.6158258605197), (925, 136.959080577193), (915, 197.92329076795676)]
+LV|z400|today|towns|n=46|on_water=0|in_closed_hollow_over_20m=0
+LV|z400|today|seconds=16
+LV|z400|c2|base|land=1420026|chan=43762|towns=44|lakes=42|lake_cells=9289|cell_km=0.195|unit_m=7737
+LV|z400|c2|rivers|ends=305|dry_ends=0|sea_mouths=224|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1195|steps_up_5m=245|level_steps=13481|fall_m_per_km_level p10/50/90=0.000/18.782/26.342|all_steps=42705 p10/50/90=0.000/21.224/120.594
+LV|z400|c2|carve|over 50,100,200,500,1000 m: on_river=[20692, 14379, 9141, 2851, 286]|beside=[102637, 69957, 41850, 12743, 1418]|max_cut_m=1670
+LV|z400|c2|breach|lowered=15999 over 50,100,300,1000 m: [1563, 0, 0, 0]|raised over 50,200 m: [10869, 2010]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z400|c2|hollows|over 20 m: dry=85 lake=32 dry_over_100=0 touching_a_channel=39 cells=13607 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=21421 of them breach_filled=7050 near_river=7938 other=6433
+LV|z400|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 78 drained_to_5m=36 partly=2 kept=40|largest drained (cells, depth m)=[(2828, 212.33003676682097), (2493, 210.97107509795686), (2409, 281.8713379113929), (1696, 195.12466899383517)]
+LV|z400|c2|towns|n=44|on_water=0|in_closed_hollow_over_20m=0
+LV|z400|c2|seconds=17
+LV|z400|new|base|land=1420026|chan=43541|towns=42|lakes=46|lake_cells=9756|cell_km=0.195|unit_m=7737
+LV|z400|new|rivers|ends=306|dry_ends=0|sea_mouths=224|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1033|steps_up_5m=189|level_steps=11040|fall_m_per_km_level p10/50/90=0.000/0.285/1.316|all_steps=42453 p10/50/90=0.224/5.691/117.498
+LV|z400|new|carve|over 50,100,200,500,1000 m: on_river=[968, 203, 40, 3, 0]|beside=[20336, 12070, 6700, 2432, 585]|max_cut_m=1928
+LV|z400|new|breach|lowered=18594 over 50,100,300,1000 m: [2363, 1098, 370, 66]|raised over 50,200 m: [3873, 155]|cuts over 100 m: between_two_sinks=6 same_sink=946 no_corner_pair=146 near_seam=0|cross_cut_depth p50/p90/max=150/288/1361
+LV|z400|new|hollows|over 20 m: dry=81 lake=33 dry_over_100=0 touching_a_channel=37 cells=14449 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=18136 of them breach_filled=5174 near_river=6423 other=6539
+LV|z400|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 78 drained_to_5m=36 partly=2 kept=40|largest drained (cells, depth m)=[(2828, 212.33003676682097), (2493, 210.97107509795686), (2409, 281.8713379113929), (1696, 195.12466899383517)]
+LV|z400|new|towns|n=42|on_water=0|in_closed_hollow_over_20m=0
+LV|z400|new|seconds=17
+LV|z400|towns_new_vs_c2|n_new=42 n_c2=44|nearest c2 town p50/p90/max cells=29.5/88.1/260.0|within 3 cells=11|over 12 cells=29 of them with no ground or water change within 12 cells=4
+LV|z800|today|base|land=811550|chan=19270|towns=49|lakes=82|lake_cells=8330|cell_km=0.391|unit_m=21781
+LV|z800|today|rivers|ends=174|dry_ends=97|sea_mouths=33|shut_mouths=0|cells_in_sea=0|bed_not_land=13393|steps_up_0.5m=237|steps_up_5m=173|level_steps=2675|fall_m_per_km_level p10/50/90=0.000/0.003/33.455|all_steps=17491 p10/50/90=0.000/23.659/62.657
+LV|z800|today|carve|over 50,100,200,500,1000 m: on_river=[10876, 8559, 5624, 2132, 199]|beside=[20563, 15523, 9377, 2285, 162]|max_cut_m=4125
+LV|z800|today|breach|lowered=2239 over 50,100,300,1000 m: [141, 0, 0, 0]|raised over 50,200 m: [208, 53]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z800|today|hollows|over 20 m: dry=187 lake=15 dry_over_100=1 touching_a_channel=16 cells=4389 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=6145 of them breach_filled=174 near_river=3542 other=2429
+LV|z800|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 6 drained_to_5m=2 partly=0 kept=4|largest drained (cells, depth m)=[(222, 83.51824704256934), (199, 58.27192601055002)]
+LV|z800|today|towns|n=49|on_water=0|in_closed_hollow_over_20m=2
+LV|z800|today|seconds=29
+LV|z800|c2|base|land=811567|chan=19627|towns=49|lakes=80|lake_cells=8297|cell_km=0.391|unit_m=21781
+LV|z800|c2|rivers|ends=176|dry_ends=0|sea_mouths=129|shut_mouths=2|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=221|steps_up_5m=156|level_steps=3151|fall_m_per_km_level p10/50/90=0.000/0.000/33.455|all_steps=17799 p10/50/90=0.000/23.656/62.657
+LV|z800|c2|carve|over 50,100,200,500,1000 m: on_river=[10917, 8639, 5740, 2121, 203]|beside=[20904, 15777, 9469, 2426, 210]|max_cut_m=5082
+LV|z800|c2|breach|lowered=4071 over 50,100,300,1000 m: [214, 0, 0, 0]|raised over 50,200 m: [750, 102]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z800|c2|hollows|over 20 m: dry=182 lake=15 dry_over_100=1 touching_a_channel=12 cells=2412 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=6925 of them breach_filled=919 near_river=3433 other=2573
+LV|z800|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 23 drained_to_5m=4 partly=0 kept=19|largest drained (cells, depth m)=[(1074, 38.149909674271726), (988, 178.10431712319098), (222, 83.51824704256934), (191, 36.3245302969695)]
+LV|z800|c2|towns|n=49|on_water=0|in_closed_hollow_over_20m=0
+LV|z800|c2|seconds=28
+LV|z800|new|base|land=811567|chan=19614|towns=48|lakes=78|lake_cells=3522|cell_km=0.391|unit_m=21781
+LV|z800|new|rivers|ends=175|dry_ends=0|sea_mouths=128|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=148|steps_up_5m=63|level_steps=3481|fall_m_per_km_level p10/50/90=0.000/0.219/0.273|all_steps=19210 p10/50/90=0.203/8.992/57.021
+LV|z800|new|carve|over 50,100,200,500,1000 m: on_river=[249, 0, 0, 0, 0]|beside=[649, 82, 20, 0, 0]|max_cut_m=328
+LV|z800|new|breach|lowered=4428 over 50,100,300,1000 m: [319, 82, 2, 0]|raised over 50,200 m: [398, 77]|cuts over 100 m: between_two_sinks=0 same_sink=61 no_corner_pair=21 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z800|new|hollows|over 20 m: dry=190 lake=15 dry_over_100=2 touching_a_channel=13 cells=2503 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=4345 of them breach_filled=747 near_river=1048 other=2550
+LV|z800|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 23 drained_to_5m=4 partly=0 kept=19|largest drained (cells, depth m)=[(1074, 38.149909674271726), (988, 178.10431712319098), (222, 83.51824704256934), (191, 36.3245302969695)]
+LV|z800|new|towns|n=48|on_water=0|in_closed_hollow_over_20m=0
+LV|z800|new|seconds=28
+LV|z800|towns_new_vs_c2|n_new=48 n_c2=49|nearest c2 town p50/p90/max cells=9.1/76.5/204.7|within 3 cells=23|over 12 cells=23 of them with no ground or water change within 12 cells=7
+LV|z1600|today|base|land=809913|chan=21913|towns=52|lakes=154|lake_cells=49336|cell_km=0.781|unit_m=24354
+LV|z1600|today|rivers|ends=322|dry_ends=125|sea_mouths=121|shut_mouths=4|cells_in_sea=0|bed_not_land=7765|steps_up_0.5m=246|steps_up_5m=166|level_steps=3810|fall_m_per_km_level p10/50/90=0.000/0.003/18.703|all_steps=19545 p10/50/90=0.000/13.227/31.325
+LV|z1600|today|carve|over 50,100,200,500,1000 m: on_river=[10838, 7836, 4799, 1629, 377]|beside=[6323, 4376, 2543, 932, 173]|max_cut_m=1534
+LV|z1600|today|breach|lowered=1855 over 50,100,300,1000 m: [57, 0, 0, 0]|raised over 50,200 m: [268, 88]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z1600|today|hollows|over 20 m: dry=359 lake=24 dry_over_100=7 touching_a_channel=23 cells=5706 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=1051 of them breach_filled=109 near_river=250 other=692
+LV|z1600|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 9 drained_to_5m=1 partly=1 kept=7|largest drained (cells, depth m)=[(133, 325.9129315475628)]
+LV|z1600|today|towns|n=52|on_water=0|in_closed_hollow_over_20m=0
+LV|z1600|today|seconds=29
+LV|z1600|c2|base|land=809920|chan=22476|towns=52|lakes=153|lake_cells=49232|cell_km=0.781|unit_m=24354
+LV|z1600|c2|rivers|ends=319|dry_ends=0|sea_mouths=236|shut_mouths=13|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=228|steps_up_5m=158|level_steps=4808|fall_m_per_km_level p10/50/90=0.000/0.000/18.703|all_steps=20132 p10/50/90=0.000/13.225/30.489
+LV|z1600|c2|carve|over 50,100,200,500,1000 m: on_river=[11431, 8424, 5314, 1759, 379]|beside=[6795, 4955, 3166, 1012, 171]|max_cut_m=1374
+LV|z1600|c2|breach|lowered=3354 over 50,100,300,1000 m: [95, 0, 0, 0]|raised over 50,200 m: [5172, 143]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z1600|c2|hollows|over 20 m: dry=353 lake=24 dry_over_100=6 touching_a_channel=18 cells=4889 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=4517 of them breach_filled=3575 near_river=243 other=699
+LV|z1600|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 39 drained_to_5m=5 partly=3 kept=31|largest drained (cells, depth m)=[(5744, 225.48128458074208), (464, 290.856355444757), (248, 124.47624848097698), (201, 431.51379041923195)]
+LV|z1600|c2|towns|n=52|on_water=0|in_closed_hollow_over_20m=0
+LV|z1600|c2|seconds=29
+LV|z1600|new|base|land=809920|chan=22376|towns=52|lakes=153|lake_cells=47080|cell_km=0.781|unit_m=24354
+LV|z1600|new|rivers|ends=318|dry_ends=0|sea_mouths=235|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=164|steps_up_5m=91|level_steps=4725|fall_m_per_km_level p10/50/90=0.002/0.188/0.239|all_steps=21422 p10/50/90=0.162/4.391/29.956
+LV|z1600|new|carve|over 50,100,200,500,1000 m: on_river=[566, 2, 0, 0, 0]|beside=[452, 31, 1, 0, 0]|max_cut_m=220
+LV|z1600|new|breach|lowered=4030 over 50,100,300,1000 m: [158, 52, 1, 0]|raised over 50,200 m: [267, 116]|cuts over 100 m: between_two_sinks=0 same_sink=44 no_corner_pair=8 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z1600|new|hollows|over 20 m: dry=355 lake=24 dry_over_100=6 touching_a_channel=15 cells=4968 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=1042 of them breach_filled=167 near_river=164 other=711
+LV|z1600|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 39 drained_to_5m=4 partly=5 kept=30|largest drained (cells, depth m)=[(5744, 225.48128458074208), (248, 124.47624848097698), (201, 431.51379041923195), (103, 68.79217977275218)]
+LV|z1600|new|towns|n=52|on_water=0|in_closed_hollow_over_20m=0
+LV|z1600|new|seconds=29
+LV|z1600|towns_new_vs_c2|n_new=52 n_c2=52|nearest c2 town p50/p90/max cells=18.6/74.0/146.7|within 3 cells=21|over 12 cells=29 of them with no ground or water change within 12 cells=11
+LV|z3200|today|base|land=811998|chan=30001|towns=48|lakes=623|lake_cells=69332|cell_km=1.562|unit_m=20229
+LV|z3200|today|rivers|ends=753|dry_ends=79|sea_mouths=296|shut_mouths=13|cells_in_sea=0|bed_not_land=5203|steps_up_0.5m=1834|steps_up_5m=1469|level_steps=6466|fall_m_per_km_level p10/50/90=-6.010/5.493/7.769|all_steps=24246 p10/50/90=0.000/7.768/33.126
+LV|z3200|today|carve|over 50,100,200,500,1000 m: on_river=[10223, 6068, 2465, 336, 0]|beside=[6907, 5091, 3114, 1051, 225]|max_cut_m=2463
+LV|z3200|today|breach|lowered=8875 over 50,100,300,1000 m: [3969, 0, 0, 0]|raised over 50,200 m: [4709, 1824]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z3200|today|hollows|over 20 m: dry=1499 lake=294 dry_over_100=28 touching_a_channel=273 cells=23986 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=221 of them breach_filled=63 near_river=97 other=61
+LV|z3200|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 31 drained_to_5m=2 partly=0 kept=29|largest drained (cells, depth m)=[(305, 810.3069449939852), (113, 57.10763368744485)]
+LV|z3200|today|towns|n=48|on_water=0|in_closed_hollow_over_20m=1
+LV|z3200|today|seconds=20
+LV|z3200|c2|base|land=811999|chan=29753|towns=54|lakes=624|lake_cells=69177|cell_km=1.562|unit_m=20229
+LV|z3200|c2|rivers|ends=754|dry_ends=0|sea_mouths=370|shut_mouths=16|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1775|steps_up_5m=1423|level_steps=9541|fall_m_per_km_level p10/50/90=-1.614/5.493/7.769|all_steps=24166 p10/50/90=0.000/7.768/24.795
+LV|z3200|c2|carve|over 50,100,200,500,1000 m: on_river=[10798, 6499, 2783, 505, 27]|beside=[5803, 3622, 1616, 284, 24]|max_cut_m=1948
+LV|z3200|c2|breach|lowered=11571 over 50,100,300,1000 m: [5920, 0, 0, 0]|raised over 50,200 m: [11301, 5290]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z3200|c2|hollows|over 20 m: dry=1498 lake=300 dry_over_100=28 touching_a_channel=269 cells=24365 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=439 of them breach_filled=280 near_river=125 other=34
+LV|z3200|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 83 drained_to_5m=10 partly=0 kept=73|largest drained (cells, depth m)=[(616, 167.6453054636118), (498, 260.23872225610927), (394, 1040.2097237523026), (306, 929.6334673665751)]
+LV|z3200|c2|towns|n=54|on_water=0|in_closed_hollow_over_20m=0
+LV|z3200|c2|seconds=21
+LV|z3200|new|base|land=811999|chan=29809|towns=51|lakes=631|lake_cells=65918|cell_km=1.562|unit_m=20229
+LV|z3200|new|rivers|ends=759|dry_ends=0|sea_mouths=374|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1700|steps_up_5m=1343|level_steps=7470|fall_m_per_km_level p10/50/90=-3.676/0.170/0.211|all_steps=26124 p10/50/90=0.135/3.620/31.385
+LV|z3200|new|carve|over 50,100,200,500,1000 m: on_river=[1275, 9, 3, 0, 0]|beside=[1914, 639, 200, 31, 1]|max_cut_m=1585
+LV|z3200|new|breach|lowered=13165 over 50,100,300,1000 m: [7029, 4874, 1951, 191]|raised over 50,200 m: [913, 447]|cuts over 100 m: between_two_sinks=9 same_sink=4757 no_corner_pair=108 near_seam=0|cross_cut_depth p50/p90/max=257/878/1065
+LV|z3200|new|hollows|over 20 m: dry=1559 lake=302 dry_over_100=28 touching_a_channel=275 cells=24885 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=352 of them breach_filled=194 near_river=126 other=32
+LV|z3200|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 83 drained_to_5m=10 partly=0 kept=73|largest drained (cells, depth m)=[(616, 167.6453054636118), (498, 260.23872225610927), (394, 1040.2097237523026), (306, 929.6334673665751)]
+LV|z3200|new|towns|n=51|on_water=0|in_closed_hollow_over_20m=0
+LV|z3200|new|seconds=20
+LV|z3200|towns_new_vs_c2|n_new=51 n_c2=54|nearest c2 town p50/p90/max cells=1.4/77.4/195.8|within 3 cells=27|over 12 cells=22 of them with no ground or water change within 12 cells=2
+LV|z40k|today|base|land=629574|chan=59780|towns=50|lakes=77|lake_cells=17039|cell_km=19.568|unit_m=16539
+LV|z40k|today|rivers|ends=977|dry_ends=394|sea_mouths=462|shut_mouths=12|cells_in_sea=0|bed_not_land=15921|steps_up_0.5m=2069|steps_up_5m=975|level_steps=30787|fall_m_per_km_level p10/50/90=0.000/0.359/0.507|all_steps=55596 p10/50/90=0.000/0.507/1.715
+LV|z40k|today|carve|over 50,100,200,500,1000 m: on_river=[13651, 8701, 5061, 1428, 241]|beside=[5933, 3712, 2155, 664, 120]|max_cut_m=2900
+LV|z40k|today|breach|lowered=1207 over 50,100,300,1000 m: [599, 0, 0, 0]|raised over 50,200 m: [718, 295]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z40k|today|hollows|over 20 m: dry=76 lake=30 dry_over_100=6 touching_a_channel=57 cells=25532 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=463 of them breach_filled=9 near_river=359 other=95
+LV|z40k|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 17 drained_to_5m=0 partly=0 kept=17|largest drained (cells, depth m)=[]
+LV|z40k|today|towns|n=50|on_water=0|in_closed_hollow_over_20m=4
+LV|z40k|today|seconds=17
+LV|z40k|c2|base|land=629574|chan=60943|towns=44|lakes=78|lake_cells=16686|cell_km=19.568|unit_m=16539
+LV|z40k|c2|rivers|ends=1003|dry_ends=0|sea_mouths=878|shut_mouths=15|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=2033|steps_up_5m=963|level_steps=31339|fall_m_per_km_level p10/50/90=0.000/0.359/0.507|all_steps=56820 p10/50/90=0.000/0.507/1.783
+LV|z40k|c2|carve|over 50,100,200,500,1000 m: on_river=[13812, 8862, 5253, 1513, 242]|beside=[5869, 3704, 2173, 661, 106]|max_cut_m=2341
+LV|z40k|c2|breach|lowered=1609 over 50,100,300,1000 m: [796, 0, 0, 0]|raised over 50,200 m: [1027, 432]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z40k|c2|hollows|over 20 m: dry=71 lake=29 dry_over_100=7 touching_a_channel=56 cells=25020 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=458 of them breach_filled=0 near_river=373 other=85
+LV|z40k|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 36 drained_to_5m=0 partly=3 kept=33|largest drained (cells, depth m)=[]
+LV|z40k|c2|towns|n=44|on_water=0|in_closed_hollow_over_20m=2
+LV|z40k|c2|seconds=17
+LV|z40k|new|base|land=629574|chan=60933|towns=50|lakes=71|lake_cells=16865|cell_km=19.568|unit_m=16539
+LV|z40k|new|rivers|ends=1002|dry_ends=0|sea_mouths=877|shut_mouths=2|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=2001|steps_up_5m=709|level_steps=31268|fall_m_per_km_level p10/50/90=0.000/0.105/0.262|all_steps=56818 p10/50/90=0.025/0.246/1.604
+LV|z40k|new|carve|over 50,100,200,500,1000 m: on_river=[1858, 441, 21, 3, 1]|beside=[1539, 537, 168, 48, 10]|max_cut_m=1693
+LV|z40k|new|breach|lowered=1970 over 50,100,300,1000 m: [1013, 739, 285, 24]|raised over 50,200 m: [168, 17]|cuts over 100 m: between_two_sinks=28 same_sink=705 no_corner_pair=6 near_seam=0|cross_cut_depth p50/p90/max=191/577/957
+LV|z40k|new|hollows|over 20 m: dry=64 lake=27 dry_over_100=8 touching_a_channel=48 cells=24782 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=433 of them breach_filled=0 near_river=348 other=85
+LV|z40k|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 36 drained_to_5m=0 partly=3 kept=33|largest drained (cells, depth m)=[]
+LV|z40k|new|towns|n=50|on_water=0|in_closed_hollow_over_20m=2
+LV|z40k|new|seconds=17
+LV|z40k|towns_new_vs_c2|n_new=50 n_c2=44|nearest c2 town p50/p90/max cells=0.0/74.4/132.5|within 3 cells=30|over 12 cells=17 of them with no ground or water change within 12 cells=6
+LV|zice1200|today|base|land=1989731|chan=48206|towns=42|lakes=86|lake_cells=134934|cell_km=0.586|unit_m=10374
+LV|zice1200|today|rivers|ends=199|dry_ends=33|sea_mouths=104|shut_mouths=9|cells_in_sea=0|bed_not_land=43135|steps_up_0.5m=2213|steps_up_5m=433|level_steps=9127|fall_m_per_km_level p10/50/90=-1.440/0.112/10.623|all_steps=42185 p10/50/90=-0.001/7.513/22.847
+LV|zice1200|today|carve|over 50,100,200,500,1000 m: on_river=[20778, 14509, 7279, 1346, 0]|beside=[21538, 13174, 6320, 1276, 1]|max_cut_m=1067
+LV|zice1200|today|breach|lowered=7669 over 50,100,300,1000 m: [1917, 0, 0, 0]|raised over 50,200 m: [1935, 161]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|zice1200|today|hollows|over 20 m: dry=95 lake=73 dry_over_100=3 touching_a_channel=45 cells=52940 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=6911 of them breach_filled=232 near_river=1221 other=5458
+LV|zice1200|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 29 drained_to_5m=0 partly=2 kept=27|largest drained (cells, depth m)=[]
+LV|zice1200|today|towns|n=42|on_water=0|in_closed_hollow_over_20m=0
+LV|zice1200|today|seconds=17
+LV|zice1200|c2|base|land=1989732|chan=48446|towns=41|lakes=88|lake_cells=135757|cell_km=0.586|unit_m=10374
+LV|zice1200|c2|rivers|ends=201|dry_ends=0|sea_mouths=144|shut_mouths=10|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=2089|steps_up_5m=441|level_steps=11003|fall_m_per_km_level p10/50/90=-0.986/7.511/10.623|all_steps=42274 p10/50/90=0.000/7.512/19.087
+LV|zice1200|c2|carve|over 50,100,200,500,1000 m: on_river=[21057, 14717, 7443, 1389, 0]|beside=[20764, 12447, 6101, 1245, 0]|max_cut_m=883
+LV|zice1200|c2|breach|lowered=10495 over 50,100,300,1000 m: [2786, 0, 0, 0]|raised over 50,200 m: [3920, 658]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|zice1200|c2|hollows|over 20 m: dry=97 lake=74 dry_over_100=3 touching_a_channel=44 cells=53647 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=7152 of them breach_filled=293 near_river=1416 other=5443
+LV|zice1200|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 75 drained_to_5m=3 partly=5 kept=67|largest drained (cells, depth m)=[(221, 1003.4293873510804), (171, 363.8014856492269), (123, 322.2848410791312)]
+LV|zice1200|c2|towns|n=41|on_water=0|in_closed_hollow_over_20m=0
+LV|zice1200|c2|seconds=18
+LV|zice1200|new|base|land=1989732|chan=48308|towns=45|lakes=93|lake_cells=132355|cell_km=0.586|unit_m=10374
+LV|zice1200|new|rivers|ends=202|dry_ends=0|sea_mouths=144|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1904|steps_up_5m=264|level_steps=9893|fall_m_per_km_level p10/50/90=-1.129/0.176/0.248|all_steps=43914 p10/50/90=0.153/2.600/22.814
+LV|zice1200|new|carve|over 50,100,200,500,1000 m: on_river=[29, 3, 1, 0, 0]|beside=[465, 158, 41, 3, 0]|max_cut_m=697
+LV|zice1200|new|breach|lowered=11981 over 50,100,300,1000 m: [3311, 1437, 108, 1]|raised over 50,200 m: [315, 5]|cuts over 100 m: between_two_sinks=0 same_sink=1387 no_corner_pair=50 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|zice1200|new|hollows|over 20 m: dry=99 lake=73 dry_over_100=3 touching_a_channel=44 cells=53525 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=6851 of them breach_filled=232 near_river=1171 other=5448
+LV|zice1200|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 75 drained_to_5m=4 partly=6 kept=65|largest drained (cells, depth m)=[(825, 427.6791921118545), (221, 1003.4293873510804), (171, 363.8014856492269), (123, 322.2848410791312)]
+LV|zice1200|new|towns|n=45|on_water=0|in_closed_hollow_over_20m=0
+LV|zice1200|new|seconds=18
+LV|zice1200|towns_new_vs_c2|n_new=45 n_c2=41|nearest c2 town p50/p90/max cells=30.5/80.4/202.0|within 3 cells=19|over 12 cells=24 of them with no ground or water change within 12 cells=5
+LV|z2400|today|base|land=1233202|chan=52770|towns=47|lakes=74|lake_cells=4869|cell_km=1.172|unit_m=12257
+LV|z2400|today|rivers|ends=321|dry_ends=125|sea_mouths=152|shut_mouths=4|cells_in_sea=0|bed_not_land=2717|steps_up_0.5m=1332|steps_up_5m=625|level_steps=12017|fall_m_per_km_level p10/50/90=0.000/4.437/6.276|all_steps=51636 p10/50/90=0.000/6.276/20.364
+LV|z2400|today|carve|over 50,100,200,500,1000 m: on_river=[24707, 18482, 12214, 5445, 57]|beside=[10950, 8133, 5229, 2329, 30]|max_cut_m=2024
+LV|z2400|today|breach|lowered=1529 over 50,100,300,1000 m: [530, 0, 0, 0]|raised over 50,200 m: [340, 33]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z2400|today|hollows|over 20 m: dry=110 lake=63 dry_over_100=9 touching_a_channel=67 cells=12761 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=10323 of them breach_filled=2 near_river=2397 other=7924
+LV|z2400|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 21 drained_to_5m=0 partly=0 kept=21|largest drained (cells, depth m)=[]
+LV|z2400|today|towns|n=47|on_water=0|in_closed_hollow_over_20m=5
+LV|z2400|today|seconds=13
+LV|z2400|c2|base|land=1233202|chan=53011|towns=47|lakes=74|lake_cells=4706|cell_km=1.172|unit_m=12257
+LV|z2400|c2|rivers|ends=322|dry_ends=0|sea_mouths=279|shut_mouths=11|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=1327|steps_up_5m=621|level_steps=12635|fall_m_per_km_level p10/50/90=0.000/4.437/6.276|all_steps=51991 p10/50/90=0.000/6.276/19.878
+LV|z2400|c2|carve|over 50,100,200,500,1000 m: on_river=[24692, 18425, 12189, 5437, 57]|beside=[10585, 7803, 5076, 2308, 26]|max_cut_m=1216
+LV|z2400|c2|breach|lowered=2425 over 50,100,300,1000 m: [968, 0, 0, 0]|raised over 50,200 m: [919, 124]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z2400|c2|hollows|over 20 m: dry=110 lake=62 dry_over_100=9 touching_a_channel=68 cells=12601 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=10342 of them breach_filled=2 near_river=2402 other=7938
+LV|z2400|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 48 drained_to_5m=0 partly=0 kept=48|largest drained (cells, depth m)=[]
+LV|z2400|c2|towns|n=47|on_water=0|in_closed_hollow_over_20m=5
+LV|z2400|c2|seconds=13
+LV|z2400|new|base|land=1233202|chan=52963|towns=49|lakes=76|lake_cells=4803|cell_km=1.172|unit_m=12257
+LV|z2400|new|rivers|ends=322|dry_ends=0|sea_mouths=279|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=999|steps_up_5m=253|level_steps=12144|fall_m_per_km_level p10/50/90=0.000/0.169/0.245|all_steps=51949 p10/50/90=0.130/1.159/19.668
+LV|z2400|new|carve|over 50,100,200,500,1000 m: on_river=[198, 1, 0, 0, 0]|beside=[724, 326, 130, 32, 2]|max_cut_m=1064
+LV|z2400|new|breach|lowered=2845 over 50,100,300,1000 m: [1121, 535, 50, 3]|raised over 50,200 m: [15, 0]|cuts over 100 m: between_two_sinks=2 same_sink=529 no_corner_pair=4 near_seam=0|cross_cut_depth p50/p90/max=119/119/152
+LV|z2400|new|hollows|over 20 m: dry=106 lake=61 dry_over_100=9 touching_a_channel=64 cells=12637 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=10295 of them breach_filled=2 near_river=2355 other=7938
+LV|z2400|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 48 drained_to_5m=0 partly=0 kept=48|largest drained (cells, depth m)=[]
+LV|z2400|new|towns|n=49|on_water=0|in_closed_hollow_over_20m=4
+LV|z2400|new|seconds=13
+LV|z2400|towns_new_vs_c2|n_new=49 n_c2=47|nearest c2 town p50/p90/max cells=15.8/96.9/279.4|within 3 cells=23|over 12 cells=25 of them with no ground or water change within 12 cells=2
+LV|z800b|today|base|land=817916|chan=16943|towns=45|lakes=84|lake_cells=3773|cell_km=0.391|unit_m=31285
+LV|z800b|today|rivers|ends=180|dry_ends=59|sea_mouths=66|shut_mouths=3|cells_in_sea=0|bed_not_land=13930|steps_up_0.5m=144|steps_up_5m=84|level_steps=3368|fall_m_per_km_level p10/50/90=-0.003/0.000/48.052|all_steps=16411 p10/50/90=0.000/0.007/48.057
+LV|z800b|today|carve|over 50,100,200,500,1000 m: on_river=[12077, 9140, 5330, 1020, 0]|beside=[22539, 16348, 8714, 1120, 13]|max_cut_m=3478
+LV|z800b|today|breach|lowered=1381 over 50,100,300,1000 m: [28, 0, 0, 0]|raised over 50,200 m: [210, 92]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z800b|today|hollows|over 20 m: dry=71 lake=4 dry_over_100=1 touching_a_channel=3 cells=1971 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=15631 of them breach_filled=77 near_river=6949 other=8605
+LV|z800b|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 2 drained_to_5m=0 partly=0 kept=2|largest drained (cells, depth m)=[]
+LV|z800b|today|towns|n=45|on_water=0|in_closed_hollow_over_20m=1
+LV|z800b|today|seconds=30
+LV|z800b|c2|base|land=817916|chan=17061|towns=43|lakes=84|lake_cells=3778|cell_km=0.391|unit_m=31285
+LV|z800b|c2|rivers|ends=179|dry_ends=0|sea_mouths=119|shut_mouths=6|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=121|steps_up_5m=79|level_steps=3644|fall_m_per_km_level p10/50/90=0.000/0.000/47.854|all_steps=16527 p10/50/90=0.000/0.000/48.057
+LV|z800b|c2|carve|over 50,100,200,500,1000 m: on_river=[12067, 9087, 5322, 977, 0]|beside=[22789, 16207, 8564, 1076, 19]|max_cut_m=7908
+LV|z800b|c2|breach|lowered=2074 over 50,100,300,1000 m: [37, 0, 0, 0]|raised over 50,200 m: [212, 92]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z800b|c2|hollows|over 20 m: dry=69 lake=4 dry_over_100=1 touching_a_channel=3 cells=869 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=16746 of them breach_filled=247 near_river=7912 other=8587
+LV|z800b|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 15 drained_to_5m=3 partly=0 kept=12|largest drained (cells, depth m)=[(438, 64.56398578052504), (171, 41.103972347507906), (134, 35.72239705399487)]
+LV|z800b|c2|towns|n=43|on_water=0|in_closed_hollow_over_20m=0
+LV|z800b|c2|seconds=31
+LV|z800b|new|base|land=817916|chan=17062|towns=43|lakes=84|lake_cells=3031|cell_km=0.391|unit_m=31285
+LV|z800b|new|rivers|ends=179|dry_ends=0|sea_mouths=119|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=71|steps_up_5m=24|level_steps=3780|fall_m_per_km_level p10/50/90=0.119/0.223/0.290|all_steps=16879 p10/50/90=0.192/4.763/39.318
+LV|z800b|new|carve|over 50,100,200,500,1000 m: on_river=[301, 39, 0, 0, 0]|beside=[451, 53, 3, 0, 0]|max_cut_m=295
+LV|z800b|new|breach|lowered=2355 over 50,100,300,1000 m: [69, 3, 0, 0]|raised over 50,200 m: [193, 90]|cuts over 100 m: between_two_sinks=0 same_sink=3 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z800b|new|hollows|over 20 m: dry=72 lake=4 dry_over_100=1 touching_a_channel=2 cells=902 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=11388 of them breach_filled=198 near_river=2600 other=8590
+LV|z800b|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 15 drained_to_5m=3 partly=0 kept=12|largest drained (cells, depth m)=[(438, 64.56398578052504), (171, 41.103972347507906), (134, 35.72239705399487)]
+LV|z800b|new|towns|n=43|on_water=0|in_closed_hollow_over_20m=0
+LV|z800b|new|seconds=31
+LV|z800b|towns_new_vs_c2|n_new=43 n_c2=43|nearest c2 town p50/p90/max cells=1.0/40.0/110.3|within 3 cells=26|over 12 cells=14 of them with no ground or water change within 12 cells=3
+LV|z400b|today|base|land=812017|chan=23175|towns=41|lakes=38|lake_cells=35448|cell_km=0.195|unit_m=25915
+LV|z400b|today|rivers|ends=248|dry_ends=12|sea_mouths=176|shut_mouths=1|cells_in_sea=0|bed_not_land=62826|steps_up_0.5m=269|steps_up_5m=139|level_steps=1293|fall_m_per_km_level p10/50/90=-0.008/0.008/74.533|all_steps=22723 p10/50/90=-0.008/2.112/117.201
+LV|z400b|today|carve|over 50,100,200,500,1000 m: on_river=[16331, 12003, 7296, 3299, 1401]|beside=[89932, 65706, 42041, 19789, 9232]|max_cut_m=15899
+LV|z400b|today|breach|lowered=2734 over 50,100,300,1000 m: [23, 0, 0, 0]|raised over 50,200 m: [418, 236]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z400b|today|hollows|over 20 m: dry=2 lake=0 dry_over_100=0 touching_a_channel=0 cells=127 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=48478 of them breach_filled=213 near_river=44633 other=3632
+LV|z400b|today|basins|4-hollows over 20 m and 100 cells in the land the breach got: 1 drained_to_5m=1 partly=0 kept=0|largest drained (cells, depth m)=[(117, 521.1275141891291)]
+LV|z400b|today|towns|n=41|on_water=0|in_closed_hollow_over_20m=0
+LV|z400b|today|seconds=35
+LV|z400b|c2|base|land=812224|chan=23038|towns=41|lakes=31|lake_cells=35255|cell_km=0.195|unit_m=25915
+LV|z400b|c2|rivers|ends=247|dry_ends=0|sea_mouths=194|shut_mouths=1|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=206|steps_up_5m=134|level_steps=1996|fall_m_per_km_level p10/50/90=0.000/0.000/75.353|all_steps=22581 p10/50/90=0.000/0.749/115.686
+LV|z400b|c2|carve|over 50,100,200,500,1000 m: on_river=[16203, 11938, 7368, 3362, 1414]|beside=[89479, 65634, 42147, 19900, 9221]|max_cut_m=16432
+LV|z400b|c2|breach|lowered=3767 over 50,100,300,1000 m: [26, 0, 0, 0]|raised over 50,200 m: [456, 264]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=0 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z400b|c2|hollows|over 20 m: dry=1 lake=0 dry_over_100=0 touching_a_channel=0 cells=38 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=50569 of them breach_filled=243 near_river=46306 other=4020
+LV|z400b|c2|basins|4-hollows over 20 m and 100 cells in the land the breach got: 3 drained_to_5m=3 partly=0 kept=0|largest drained (cells, depth m)=[(3030, 39.13179078860094), (1924, 42.99492368361519), (148, 628.830300023059)]
+LV|z400b|c2|towns|n=41|on_water=0|in_closed_hollow_over_20m=0
+LV|z400b|c2|seconds=37
+LV|z400b|new|base|land=812224|chan=23046|towns=40|lakes=28|lake_cells=34222|cell_km=0.195|unit_m=25915
+LV|z400b|new|rivers|ends=244|dry_ends=0|sea_mouths=192|shut_mouths=0|cells_in_sea=0|bed_not_land=0|steps_up_0.5m=151|steps_up_5m=25|level_steps=2033|fall_m_per_km_level p10/50/90=0.011/0.280/7.181|all_steps=22800 p10/50/90=0.654/12.891/90.923
+LV|z400b|new|carve|over 50,100,200,500,1000 m: on_river=[174, 13, 1, 0, 0]|beside=[782, 48, 4, 0, 0]|max_cut_m=279
+LV|z400b|new|breach|lowered=4564 over 50,100,300,1000 m: [46, 2, 1, 0]|raised over 50,200 m: [436, 248]|cuts over 100 m: between_two_sinks=0 same_sink=0 no_corner_pair=2 near_seam=0|cross_cut_depth p50/p90/max=NaN/NaN/NaN
+LV|z400b|new|hollows|over 20 m: dry=2 lake=0 dry_over_100=0 touching_a_channel=0 cells=153 cells_within_3_of_seam=0 (share 0.0000, even would be 0.0029)|flat_shelf=7678 of them breach_filled=235 near_river=4191 other=3252
+LV|z400b|new|basins|4-hollows over 20 m and 100 cells in the land the breach got: 3 drained_to_5m=3 partly=0 kept=0|largest drained (cells, depth m)=[(3030, 39.13179078860094), (1924, 42.99492368361519), (148, 628.830300023059)]
+LV|z400b|new|towns|n=40|on_water=0|in_closed_hollow_over_20m=0
+LV|z400b|new|seconds=36
+LV|z400b|towns_new_vs_c2|n_new=40 n_c2=41|nearest c2 town p50/p90/max cells=6.1/42.0/111.0|within 3 cells=16|over 12 cells=17 of them with no ground or water change within 12 cells=1
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1635 filtered out; finished in 811.31s
+
