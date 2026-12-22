@@ -37,7 +37,7 @@ Six worlds are the sheet's own (its section 6); "all" adds 14 more (`data/census
 | # | Bar | Result | |
 |---|---|---|---|
 | 1 | The sheet's 16 rows within 0.01, miss at most 0.21 | all 16 equal the sheet's two-decimal column; miss under 0.21 (today 0.47) | HIT |
-| 2 | Belt: at most 10 % keep over a quarter. Quiet: 45 to 70 % | belt 2 of 48 (4 %), quiet 70 of 118 (59 %); all worlds 3 % and 58 % | HIT |
+| 2 | Belt: at most 10 % keep over a quarter. Quiet: 45 to 70 % | belt 2 of 48 (4 %), quiet 70 of 118 (59 %); all worlds 3 % and 64 % | HIT |
 | 3 | Kept never rises with age or speed, never passes 1, rises with size | all true but one: **across 3.2 km it falls**, because the approved depth law drops from 459 m to 237 m there | **NOT HIT** at that one width |
 | 4 | Surface 10 000 years old: bowl at least 80 %, rim 99 % | 81 % and 99.7 % for a 1.2 km crater | HIT |
 | 5 | Same depth in metres at every grid; never deeper in the finished map than a new one | see below | HIT for the grid; see below |
@@ -51,7 +51,7 @@ sources and they do not meet. I built them as approved. The simplest repair is t
 passes it (about 1.1 km), which makes craters of 1.1 to 3.2 km up to half as deep; the other is a smooth join between about 2 and 6 km,
 which has no source. Neither is in this branch.
 
-**Bar 5.** On the sheet's six worlds no crater is deeper than a new one (0 of 607; today 295). On all worlds 8 of 2 144 are (today 803).
+**Bar 5.** On the sheet's six worlds no crater is deeper than a new one (0 of 607; today 295). On all worlds 8 of 2 270 are (today 803).
 One of the 8 lies inside a 139 km crater. The other seven are 1.5 to 4.8 km wide, on quiet land, and 18 to 230 m too deep. The bar allows
 "where other terrain lowers it"; a river that now runs through the bowl is the likely cause, but **I did not trace it**.
 
@@ -61,38 +61,40 @@ against 0.52 (too worn), Wolfe Creek 0.52 against 0.28 (too fresh).
 
 ## 3. What changes
 
-2 144 craters on 20 worlds, 749 on land and 1 395 at sea.
+2 270 craters on 20 worlds, 837 on land and 1 433 at sea.
 
 | Land craters | Number | Over a quarter kept | Median depth in the finished map, before -> after | Crater lakes, before -> after |
 |---|---|---|---|---|
-| in a belt (weight 0.5 up) | 163 | 3 % | 146 -> 0 m | 18 -> 0 |
+| in a belt (weight 0.5 up) | 167 | 3 % | 147 -> 0 m | 18 -> 0 |
 | between | 44 | 11 % | 192 -> 3 m | 11 -> 1 |
-| quiet (under 0.1) | 542 | 58 % | 186 -> 57 m | 209 -> 62 |
+| quiet (under 0.1) | 626 | 64 % | 170 -> 65 m | 228 -> 85 |
 
-- By age on quiet land, median share kept: under 10 million years 0.48, 10 to 50 0.37, older 0.18.
-- **A sharp young crater is rare**: 5 of 749 land craters are under a million years old, none under 100 000 years. To show one I had to
+- By age on quiet land, median share kept: under 10 million years 0.49, 10 to 50 0.39, older 0.20.
+- **A sharp young crater is rare**: 6 of 837 land craters are under a million years old, none under 100 000 years. To show one I had to
   make a surface 2 million years old with the crater count at 2 500 (the slider's normal is 100).
-- By width on land: 294 under 2 km, 112 to 3.2 km, 224 to 20 km, 75 to 60 km, 44 wider.
-- **Lakes.** LAKES. A bowl of a few tens of metres often holds none.
-- **The finished map holds 81 % of the stamped depth** (median; half the craters 59 to 93 %). Carving and ice take the rest. On planets
+- By width on land: 294 under 2 km, 112 to 3.2 km, 224 to 20 km, 124 to 60 km, 83 wider.
+- **Lakes.** All lakes on the 20 worlds: 1 543 -> 1 348 (13 % fewer), lake cells 804 574 -> 794 196 (1.3 % fewer). A bowl of a few tens of metres often holds none.
+- **The finished map holds 79 % of the stamped depth** (median; half the craters 55 to 91 %). Carving and ice take the rest. On planets
   70 %.
 
 **Better.** Craters in mountains vanish instead of standing brand new; depth no longer depends on the grid; no 1 600 m deep pit from a
-13 km crater, no 2 700 m one from a 139 km crater.
+13 km crater, no 2 700 m one inside a 139 km crater.
 
 **Worse, or a cost.**
 - About two thirds of the crater lakes go, on quiet ground too. Lakes are already short in the app (`POST_REFACTOR_DECISIONS.md` item 1).
 - Craters are harder to see at x1 and x4. Few are sharp.
 - The sea level moves a little on Earth-like worlds, because it is solved on the land with its craters: 0 to 0.0003 height units, at most
-  about 11 m. The coast moves on 0 to 0.2 % of the map's cells (most: seed 4242, 3 437 cells at 800 km and 4 768 at 1 600 km).
+  about 8 m. The coast moves on 0 to 0.2 % of the map's cells (most: seed 4242, 3 437 cells at 800 km and 4 768 at 1 600 km).
 - The step in the depth law at 3.2 km.
 
 **Settlements, time and memory.** CIVTIME
 
 ## 4. Frames (`sheets/`, before left, after right, rows x1, x4, x16, x64)
 
-`tools/judge.py` compared every pair (`data/judge.txt`): the change lies inside the crater, 0 to 2.5 % of the pixels round it move at x1 and
-x4, and the detail outside is the same to within about 2 %. More moves round the craters at x16 and x64 where a lake or a river changed.
+`tools/judge.py` compared every pair (`data/judge.txt`): the change lies inside the crater, and 0 to 2.5 % of the pixels round it move at x1 and
+x4. More moves at x16 and x64 where a lake or a river changed (most: 31 % and 85 % round the 12 km crater in a belt on 246371). The detail
+outside the crater is the same to within 2 % on the 800 and 3 200 km worlds, with one exception up (246371's belt, x64, 7 % more). On the
+planet it falls by up to 12 % (`lowland`, x64) and 9 % (`young`, x4): neighbouring craters lost their edges there too.
 **I judged by numbers, not by eye**, as the brief asked.
 
 - `old_*`: an old, wide crater on quiet ground. After: a soft, shallow, rimless bowl. The clearest is `old_4242_earth_planet` (136 km).
