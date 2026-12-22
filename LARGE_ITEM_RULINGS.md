@@ -3407,6 +3407,11 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     - **The river carve's depth on flat ground is its own step after it:** today a river lowers 6 to 17 m per cell even on
       level land, which leaves deep slots. With its own pictures.
 
+32. **The seam fixes RX-07, RX-08 and FU-01 are approved on their pictures** (owner, 2026-12-22, OG-10) and merge once
+    checked, with the mudflats' `wrap` line. **The land itself is made to fit at the seam in this phase too,** as its own
+    step with pictures: land stops against sea there in 12 and 5 rows on two worlds (0 to 4 is normal); the likely cause
+    is `build_age_field`, which does not wrap.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
