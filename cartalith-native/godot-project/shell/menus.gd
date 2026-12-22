@@ -8498,17 +8498,13 @@ func _help(p: PopupMenu, full: bool = true) -> void:
 	## a row that opens something that may not exist. What *does* exist is the
 	## repository the tooltip has always pointed at, and opening a real folder
 	## is a real behaviour. Resolved once, at build time (the filesystem does
-	## not move under a running app), and left disabled with the true reason
-	## when it is not there -- which is every exported build, where `res://`
+	## not move under a running app), and the row is left out when it is not
+	## there (Ruling LC item 42) -- which is every exported build, where `res://`
 	## lives inside the `.pck` and the repository is not shipped beside it.
 	var docs := _docs_dir()
-	if docs == "":
-		_todo(p, "Documentation",
-			"There is no in-app manual. The documents live in the project folder, which an installed copy does not carry; this row works when Cartalith runs from the project folder.")
-	else:
+	if docs != "":
 		_live(p, "Documentation", ID_HELP_DOCS)
-		p.set_item_tooltip(p.item_count - 1,
-			"Opens the project's documents in your file manager: %s. There is no in-app manual." % docs)
+		p.set_item_tooltip(p.item_count - 1, "Opens the project's documents in your file manager: %s." % docs)
 	## Was a `_todo` reading "No shortcut table yet." There is no table now
 	## either, and that is the point: `ShortcutsDialog` walks these very menus
 	## and reports what it finds, so the list cannot disagree with the app.
