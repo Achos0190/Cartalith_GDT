@@ -383,7 +383,7 @@ pub(crate) fn craters(
     let ground = own_age.then(|| {
         // S10's first step: a World Structure world's level is solved on the field as the old top leaves it.
         let sea_for_scale = if p.world_structure.enabled { sea.solve(p, &under_old_top(field)) } else { p.sea_level };
-        cartalith_terrain::crater_age::CraterGround { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), belt: belt_weight }
+        cartalith_terrain::crater_age::CraterGround { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), belt: belt_weight, rule: p.crater.wear }
     });
     let before = (own_age && p.hypsometry_earth && sea.causal_sea.is_none()).then(|| field.to_vec());
     // Craters as a density over the map's real area, not an absolute count

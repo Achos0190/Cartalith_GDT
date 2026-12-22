@@ -12,15 +12,15 @@ R = Path("crates/cartalith-engine/src/stages/relief.rs")
 UNIT = ["-p", "cartalith-terrain", "--lib", "crater"]
 WORLD = ["-p", "cartalith-engine", "--test", "engine_it", "crater_own_age"]
 M = [
-    ("settled_share", A, "SETTLED_SHARE: f64 = 0.52", "SETTLED_SHARE: f64 = 0.55", UNIT),
+    ("settled_share", A, "settled_share: 0.52,", "settled_share: 0.55,", UNIT),
     ("settle_time", A, "SETTLE_MYR: f64 = 0.02", "SETTLE_MYR: f64 = 0.04", UNIT),
-    ("quiet_speed", A, "QUIET_M_PER_MYR: f64 = 4.0", "QUIET_M_PER_MYR: f64 = 5.0", UNIT),
-    ("belt_speed", A, "BELT_M_PER_MYR: f64 = 367.0", "BELT_M_PER_MYR: f64 = 340.0", UNIT),
-    ("rim_fade", A, "RIM_FADE_PER_MYR: f64 = 0.30", "RIM_FADE_PER_MYR: f64 = 0.33", UNIT),
+    ("quiet_speed", A, "quiet_m_per_myr: 4.0,", "quiet_m_per_myr: 5.0,", UNIT),
+    ("belt_speed", A, "belt_m_per_myr: 367.0,", "belt_m_per_myr: 340.0,", UNIT),
+    ("rim_fade", A, "rim_fade_per_myr: 0.30 }", "rim_fade_per_myr: 0.33 }", UNIT),
     ("shock_ratio", A, "SHOCK_SLOWER: f64 = 4.0", "SHOCK_SLOWER: f64 = 3.0", UNIT),
-    ("blend_linear", A, "pow(QUIET_M_PER_MYR, 1.0 - b) * pow(BELT_M_PER_MYR, b)", "(1.0 - b) * QUIET_M_PER_MYR + b * BELT_M_PER_MYR", UNIT),
+    ("blend_linear", A, "pow(rule.quiet_m_per_myr, 1.0 - b) * pow(rule.belt_m_per_myr, b)", "(1.0 - b) * rule.quiet_m_per_myr + b * rule.belt_m_per_myr", UNIT),
     ("slider_can_stop", A, "pow(SLIDER_REACH, 2.0 * crater_age.clamp(0.0, 1.0) - 1.0)", "2.0 * crater_age.clamp(0.0, 1.0)", UNIT),
-    ("slider_spares_rims", A, "-RIM_FADE_PER_MYR * wear * age_myr", "-RIM_FADE_PER_MYR * age_myr", UNIT),
+    ("slider_spares_rims", A, "-rule.rim_fade_per_myr * wear * age_myr", "-rule.rim_fade_per_myr * age_myr", UNIT),
     ("simple_law", A, "140.0 * pow(d, 1.02)", "200.0 * pow(d, 1.02)", UNIT),
     ("complex_law", A, "149.0 * pow(d, 0.40)", "400.0 * pow(d, 0.30)", UNIT),
     ("jump_at_4_km", A, "pow(simple(SIMPLE_UP_TO_KM), 1.0 - f) * pow(complex(COMPLEX_FROM_KM), f)", "simple(diam_km) * pow(1.0, f)", UNIT),
@@ -29,7 +29,7 @@ M = [
     ("coast_floor", A, ".max(sea + LINEAR_SHARE * (g - sea)) as f32", " as f32", UNIT),
     ("world_age_for_all", L, "c.age_draw * surface_age_myr, belt, crater_age", "surface_age_myr, belt, crater_age", UNIT),
     ("belt_not_read", L, "on.belt.map_or(0.0, |b| b[c.cy as usize * gw + c.cx as usize] as f64)", "on.belt.map_or(0.0, |_| 0.0)", UNIT),
-    ("belt_not_handed_on", R, "belt: belt_weight }", "belt: None }", WORLD),
+    ("belt_not_handed_on", R, "belt: belt_weight, rule", "belt: None, rule", WORLD),
     ("craters_levelled", R, "Some(r) => cartalith_terrain::crater_age::level_under_craters(field, &r, sea_level, level),", "Some(_) => level(field),", WORLD),
     ("needs_no_model", R, "p.crater.own_age && p.crater.physical_model;", "p.crater.own_age;", WORLD),
 ]

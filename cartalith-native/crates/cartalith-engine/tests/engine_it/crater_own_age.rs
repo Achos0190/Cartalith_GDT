@@ -70,7 +70,7 @@ fn craters_keep_the_depth_the_rule_leaves_them_in_the_finished_map() {
         if !alone || g < 600.0 {
             continue; // at sea, or so low that the coast rule floors the bowl
         }
-        let k = cartalith_terrain::crater_age::kept(d, c.age_draw * 20.0, f64::from(belt[i]), 0.5, 0.15);
+        let k = cartalith_terrain::crater_age::kept(d, c.age_draw * 20.0, f64::from(belt[i]), 0.5, 0.15, &p.crater.wear);
         let want = fresh_depth_m(d) * (k.bowl - 0.2 * k.rim);
         assert!((deep - want).abs() <= 0.1 * want + 8.0, "{d:.1} km, belt {:.2}: {deep:.0} m deep, the rule leaves {want:.0}", belt[i]);
         if belt[i] > 0.5 { mountain += 1 } else { quiet += 1 }

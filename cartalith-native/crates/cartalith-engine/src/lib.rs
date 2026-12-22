@@ -756,6 +756,10 @@ pub struct CraterParams {
     /// **`false` here and in the app** until the owner has seen the frames (OG-10). It has no `PARAMS` row on purpose: a row
     /// would write `false` into every project saved meanwhile (`REFACTOR_PLAN.md` D-2). Temporary (Ruling LE).
     pub own_age: bool,
+
+    /// The speeds [`Self::own_age`] wears by, so the owner can compare variants (Ruling LC item 29). **Temporary**: the
+    /// chosen numbers become constants of `crater_age` and this field goes before the switch goes on. No surface offers it.
+    pub wear: cartalith_terrain::crater_age::WearRule,
 }
 
 /// `state.planet` (reference HTML lines 2277-2279), minus `radiusRel`
@@ -2445,6 +2449,7 @@ impl WorldParams {
                 physical_model: false,
                 surface_age_myr: cartalith_terrain::CRATER_SURFACE_AGE_MYR,
                 own_age: false,
+                wear: cartalith_terrain::crater_age::WearRule::APPROVED,
             },
             planet: PlanetParams { g: 1.0, rotation_hours: 24.0, axial_tilt_deg: 23.4 },
             climate: ClimateInputParams {
