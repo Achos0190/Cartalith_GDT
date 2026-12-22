@@ -48,6 +48,8 @@ func _ok(s: String) -> void:
 ## `civ_food_shed` emits (its doc comment lists every key). The capacities carry
 ## fractions on purpose, so the readout's `round()` is exercised in both
 ## directions: 8100.4 must render 8 100 and 3200.6 must render 3 201.
+## The separator is written out as U+202F (`SEP`), the owner's one thousands separator (Ruling LC item 7, Q-4), not read from the shell.
+const SEP := "\u202f"
 const ROW := {
 	"index": 0, "name": "Testholm", "pop": 11900,
 	"local_capacity": 8100.4, "hinterland_capacity": 3200.6,
@@ -112,12 +114,12 @@ func _ready() -> void:
 	## directions, the supplier count and its best mode, and the ceiling met.
 	t = _render(ROW.duplicate())
 	_expect("supplied", t, [
-		"Food shed: supports 12 401 people",
-		"8 100 from its own catchment",
-		"3 201 from the countryside within land reach",
-		"1 100 imported from 4 settlements over river",
+		"Food shed: supports 12%s401 people" % SEP,
+		"8%s100 from its own catchment" % SEP,
+		"3%s201 from the countryside within land reach" % SEP,
+		"1%s100 imported from 4 settlements over river" % SEP,
 		"Limited by trade",
-		"Population 11 900 when the match ran, inside that ceiling.",
+		"Population 11%s900 when the match ran, inside that ceiling." % SEP,
 	])
 
 	## 3. One supplier, so the plural really is conditional.
@@ -145,7 +147,7 @@ func _ready() -> void:
 	over["sustainable"] = false
 	over["over_by"] = 1599.0
 	_expect("unsustainable", _render(over), [
-		"Population 14 000 when the match ran, over the ceiling by 1 599.",
+		"Population 14%s000 when the match ran, over the ceiling by 1%s599." % [SEP, SEP],
 		"A diagnostic, not a correction",
 		"_civApplyFoodShedCeilings is not ported",
 	])

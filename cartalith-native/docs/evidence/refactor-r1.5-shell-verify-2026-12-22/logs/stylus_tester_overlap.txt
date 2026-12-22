@@ -1,0 +1,60 @@
+== after_tester_desktop rc=1 16s script_errors=0
+SHV form phone=false tablet=false after=true leg=tester units=(1600.0, 900.0)
+SHV info e1 text 1.00 tester (560.0, 600.0) window (560, 600) bar [P: (504.0, 80.0), S: (24.0, 440.0)] dial (440.0, 480.0) r48 scrollers 1
+SHV info e1 text 1.00 top: button 'Reset observed span' at [P: (16.0, 519.0), S: (480.0, 29.0)] covers 5 % of the dial
+SHV info e1 text 1.00 top: glyphs over the bar 0, over the dial {  }, a button over either true, scrollbar none
+SHV ok   e1 text 1.00 top: no readout or button lies over the pressure bar
+SHV FAIL e1 text 1.00 top: no button lies over the dial
+SHV info e1 text 1.00 end: button 'Reset observed span' at [P: (16.0, 519.0), S: (480.0, 29.0)] covers 5 % of the dial
+SHV info e1 text 1.00 end: glyphs over the bar 0, over the dial {  }, a button over either true, scrollbar none
+SHV ok   e1 text 1.00 end: no readout or button lies over the pressure bar
+SHV FAIL e1 text 1.00 end: no button lies over the dial
+SHV info e1 text 1.30 tester (560.0, 600.0) window (560, 600) bar [P: (504.0, 80.0), S: (24.0, 440.0)] dial (440.0, 480.0) r48 scrollers 1
+SHV info e1 text 1.30 top: button 'Reset observed span' at [P: (16.0, 639.0), S: (472.0, 33.0)] covers 0 % of the dial
+SHV info e1 text 1.30 top: glyphs over the bar 0, over the dial { "pen link: absent (Needs a ": 6, "pen battery: — (Needs a On": 4, "pen firmware: — (Needs a O": 4 }, a button over either false, scrollbar [P: (552.0, 0.0), S: (8.0, 600.0)]
+SHV ok   e1 text 1.30 top: no readout or button lies over the pressure bar
+SHV ok   e1 text 1.30 top: no button lies over the dial
+SHV info e1 text 1.30 end: button 'Reset observed span' at [P: (16.0, 551.0), S: (472.0, 33.0)] covers 0 % of the dial
+SHV info e1 text 1.30 end: glyphs over the bar 0, over the dial { "pen firmware: — (Needs a O": 4 }, a button over either false, scrollbar [P: (552.0, 0.0), S: (8.0, 600.0)]
+SHV ok   e1 text 1.30 end: no readout or button lies over the pressure bar
+SHV ok   e1 text 1.30 end: no button lies over the dial
+SHV info e1 text 1.50 tester (560.0, 600.0) window (560, 600) bar [P: (504.0, 80.0), S: (24.0, 440.0)] dial (440.0, 480.0) r48 scrollers 1
+SHV info e1 text 1.50 top: button 'Reset observed span' at [P: (16.0, 823.0), S: (472.0, 37.0)] covers 0 % of the dial
+SHV info e1 text 1.50 top: glyphs over the bar 0, over the dial {  }, a button over either false, scrollbar [P: (552.0, 0.0), S: (8.0, 600.0)]
+SHV ok   e1 text 1.50 top: no readout or button lies over the pressure bar
+SHV ok   e1 text 1.50 top: no button lies over the dial
+SHV info e1 text 1.50 end: button 'Reset observed span' at [P: (16.0, 547.0), S: (472.0, 37.0)] covers 0 % of the dial
+SHV info e1 text 1.50 end: glyphs over the bar 0, over the dial {  }, a button over either false, scrollbar [P: (552.0, 0.0), S: (8.0, 600.0)]
+SHV ok   e1 text 1.50 end: no readout or button lies over the pressure bar
+SHV ok   e1 text 1.50 end: no button lies over the dial
+SHV RESULT FAIL checks=12 fails=2
+== after_tester_tablet rc=1 17s script_errors=0
+SHV form phone=false tablet=true after=true leg=tester units=(1280.0, 800.0)
+SHV info e1 text 1.00 tester (560.0, 600.0) window (560, 600) bar [P: (504.0, 80.0), S: (24.0, 440.0)] dial (440.0, 480.0) r48 scrollers 1
+SHV info e1 text 1.00 top: button 'Reset observed span' at [P: (16.0, 519.0), S: (480.0, 29.0)] covers 5 % of the dial
+SHV info e1 text 1.00 top: glyphs over the bar 0, over the dial {  }, a button over either true, scrollbar none
+SHV ok   e1 text 1.00 top: no readout or button lies over the pressure bar
+SHV FAIL e1 text 1.00 top: no button lies over the dial
+SHV info e1 text 1.00 end: button 'Reset observed span' at [P: (16.0, 519.0), S: (480.0, 29.0)] covers 5 % of the dial
+SHV info e1 text 1.00 end: glyphs over the bar 0, over the dial {  }, a button over either true, scrollbar none
+SHV ok   e1 text 1.00 end: no readout or button lies over the pressure bar
+SHV FAIL e1 text 1.00 end: no button lies over the dial
+SHV info e1 text 1.30 tester (560.0, 600.0) window (560, 600) bar [P: (504.0, 80.0), S: (24.0, 440.0)] dial (440.0, 480.0) r48 scrollers 1
+SHV info e1 text 1.30 top: button 'Reset observed span' at [P: (16.0, 639.0), S: (472.0, 33.0)] covers 0 % of the dial
+SHV info e1 text 1.30 top: glyphs over the bar 0, over the dial { "pen link: absent (Needs a ": 6, "pen battery: — (Needs a On": 4, "pen firmware: — (Needs a O": 4 }, a button over either false, scrollbar [P: (552.0, 0.0), S: (8.0, 600.0)]
+SHV ok   e1 text 1.30 top: no readout or button lies over the pressure bar
+SHV ok   e1 text 1.30 top: no button lies over the dial
+SHV info e1 text 1.30 end: button 'Reset observed span' at [P: (16.0, 551.0), S: (472.0, 33.0)] covers 0 % of the dial
+SHV info e1 text 1.30 end: glyphs over the bar 0, over the dial { "pen firmware: — (Needs a O": 4 }, a button over either false, scrollbar [P: (552.0, 0.0), S: (8.0, 600.0)]
+SHV ok   e1 text 1.30 end: no readout or button lies over the pressure bar
+SHV ok   e1 text 1.30 end: no button lies over the dial
+SHV info e1 text 1.50 tester (560.0, 600.0) window (560, 600) bar [P: (504.0, 80.0), S: (24.0, 440.0)] dial (440.0, 480.0) r48 scrollers 1
+SHV info e1 text 1.50 top: button 'Reset observed span' at [P: (16.0, 823.0), S: (472.0, 37.0)] covers 0 % of the dial
+SHV info e1 text 1.50 top: glyphs over the bar 0, over the dial {  }, a button over either false, scrollbar [P: (552.0, 0.0), S: (8.0, 600.0)]
+SHV ok   e1 text 1.50 top: no readout or button lies over the pressure bar
+SHV ok   e1 text 1.50 top: no button lies over the dial
+SHV info e1 text 1.50 end: button 'Reset observed span' at [P: (16.0, 547.0), S: (472.0, 37.0)] covers 0 % of the dial
+SHV info e1 text 1.50 end: glyphs over the bar 0, over the dial {  }, a button over either false, scrollbar [P: (552.0, 0.0), S: (8.0, 600.0)]
+SHV ok   e1 text 1.50 end: no readout or button lies over the pressure bar
+SHV ok   e1 text 1.50 end: no button lies over the dial
+SHV RESULT FAIL checks=12 fails=2

@@ -1,0 +1,59 @@
+== before_bar_desktop rc=1 28s script_errors=0
+SHV info g1 text 1.00: 38 states, bars { "y=874.00 h=26.00": 19, "y=873.00 h=27.00": 19 }, window (1600.0, 900.0), button min (119.0, 26.0), label min 14.0, map [P: (370.0, 116.0), S: (959.0, 733.0)]
+SHV FAIL g1 text 1.00: one bar in every state  -- { "y=874.00 h=26.00": "{  } button false", "y=873.00 h=27.00": "{  } button true" }
+SHV info g1 text 0.90: 38 states, bars { "y=874.00 h=26.00": 19, "y=873.00 h=27.00": 19 }, window (1600.0, 900.0), button min (111.0, 26.0), label min 13.0, map [P: (370.0, 116.0), S: (950.0, 733.0)]
+SHV FAIL g1 text 0.90: one bar in every state  -- { "y=874.00 h=26.00": "{  } button false", "y=873.00 h=27.00": "{  } button true" }
+SHV info g1 text 1.15: 38 states, bars { "y=874.00 h=26.00": 19, "y=872.00 h=28.00": 19 }, window (1600.0, 900.0), button min (133.0, 27.0), label min 17.0, map [P: (410.0, 116.0), S: (1168.0, 732.0)]
+SHV FAIL g1 text 1.15: one bar in every state  -- { "y=874.00 h=26.00": "{  } button false", "y=872.00 h=28.00": "{  } button true" }
+SHV info g1 text 1.30: 38 states, bars { "y=874.00 h=26.00": 19, "y=871.00 h=29.00": 19 }, window (1600.0, 900.0), button min (140.0, 28.0), label min 19.0, map [P: (450.0, 117.0), S: (1233.0, 730.0)]
+SHV FAIL g1 text 1.30: one bar in every state  -- { "y=874.00 h=26.00": "{  } button false", "y=871.00 h=29.00": "{  } button true" }
+SHV info g1 text 1.50: 38 states, bars { "y=874.00 h=26.00": 19, "y=867.00 h=33.00": 19 }, window (1600.0, 900.0), button min (162.0, 32.0), label min 22.0, map [P: (502.0, 120.0), S: (1423.0, 723.0)]
+SHV FAIL g1 text 1.50: one bar in every state  -- { "y=874.00 h=26.00": "{  } button false", "y=867.00 h=33.00": "{  } button true" }
+== before_bar_tablet rc=1 27s script_errors=0
+SHV info g1 text 1.00: 38 states, bars { "y=764.00 h=36.00": 19, "y=755.00 h=45.00": 19 }, window (1280.0, 800.0), button min (141.0, 44.0), label min 17.0, map [P: (368.0, 164.0), S: (1228.0, 546.0)]
+SHV FAIL g1 text 1.00: one bar in every state  -- { "y=764.00 h=36.00": "{  } button false", "y=755.00 h=45.00": "{  } button true" }
+SHV info g1 text 0.90: 38 states, bars { "y=764.00 h=36.00": 19, "y=755.00 h=45.00": 19 }, window (1280.0, 800.0), button min (134.0, 44.0), label min 16.0, map [P: (368.0, 164.0), S: (1086.0, 546.0)]
+SHV FAIL g1 text 0.90: one bar in every state  -- { "y=764.00 h=36.00": "{  } button false", "y=755.00 h=45.00": "{  } button true" }
+SHV info g1 text 1.15: 38 states, bars { "y=764.00 h=36.00": 19, "y=755.00 h=45.00": 19 }, window (1280.0, 800.0), button min (155.0, 44.0), label min 20.0, map [P: (407.0, 166.0), S: (1432.0, 544.0)]
+SHV FAIL g1 text 1.15: one bar in every state  -- { "y=764.00 h=36.00": "{  } button false", "y=755.00 h=45.00": "{  } button true" }
+SHV info g1 text 1.30: 38 states, bars { "y=764.00 h=36.00": 19, "y=755.00 h=45.00": 19 }, window (1280.0, 800.0), button min (170.0, 44.0), label min 23.0, map [P: (445.0, 168.0), S: (1633.0, 542.0)]
+SHV FAIL g1 text 1.30: one bar in every state  -- { "y=764.00 h=36.00": "{  } button false", "y=755.00 h=45.00": "{  } button true" }
+SHV info g1 text 1.50: 38 states, bars { "y=764.00 h=36.00": 19, "y=753.00 h=47.00": 19 }, window (1280.0, 800.0), button min (191.0, 46.0), label min 25.0, map [P: (496.0, 172.0), S: (1820.0, 536.0)]
+SHV FAIL g1 text 1.50: one bar in every state  -- { "y=764.00 h=36.00": "{  } button false", "y=753.00 h=47.00": "{  } button true" }
+== after_bar_desktop rc=0 27s script_errors=0
+SHV info g1 text 1.00: 38 states, bars { "y=873.00 h=27.00": 38 }, window (1600.0, 900.0), button min (119.0, 26.0), label min 14.0, map [P: (370.0, 116.0), S: (959.0, 733.0)]
+SHV info g1 text 0.90: 38 states, bars { "y=873.00 h=27.00": 38 }, window (1600.0, 900.0), button min (111.0, 26.0), label min 13.0, map [P: (370.0, 116.0), S: (950.0, 733.0)]
+SHV info g1 text 1.15: 38 states, bars { "y=872.00 h=28.00": 38 }, window (1600.0, 900.0), button min (133.0, 27.0), label min 17.0, map [P: (410.0, 116.0), S: (1168.0, 732.0)]
+SHV info g1 text 1.30: 38 states, bars { "y=871.00 h=29.00": 38 }, window (1600.0, 900.0), button min (140.0, 28.0), label min 19.0, map [P: (450.0, 117.0), S: (1233.0, 730.0)]
+SHV info g1 text 1.50: 38 states, bars { "y=867.00 h=33.00": 38 }, window (1600.0, 900.0), button min (162.0, 32.0), label min 22.0, map [P: (502.0, 120.0), S: (1423.0, 723.0)]
+== after_bar_tablet rc=0 24s script_errors=0
+SHV info g1 text 1.00: 38 states, bars { "y=755.00 h=45.00": 38 }, window (1280.0, 800.0), button min (141.0, 44.0), label min 17.0, map [P: (368.0, 164.0), S: (1228.0, 546.0)]
+SHV info g1 text 0.90: 38 states, bars { "y=755.00 h=45.00": 38 }, window (1280.0, 800.0), button min (134.0, 44.0), label min 16.0, map [P: (368.0, 164.0), S: (1086.0, 546.0)]
+SHV info g1 text 1.15: 38 states, bars { "y=755.00 h=45.00": 38 }, window (1280.0, 800.0), button min (155.0, 44.0), label min 20.0, map [P: (407.0, 166.0), S: (1432.0, 544.0)]
+SHV info g1 text 1.30: 38 states, bars { "y=755.00 h=45.00": 38 }, window (1280.0, 800.0), button min (170.0, 44.0), label min 23.0, map [P: (445.0, 168.0), S: (1633.0, 542.0)]
+SHV info g1 text 1.50: 38 states, bars { "y=753.00 h=47.00": 38 }, window (1280.0, 800.0), button min (191.0, 46.0), label min 25.0, map [P: (496.0, 172.0), S: (1820.0, 536.0)]
+== after_bar_phone rc=0 12s script_errors=0
+== after_bar_desktop_ui1.25 rc=0 23s script_errors=0
+SHV info g1 text 1.00: 38 states, bars { "y=693.00 h=27.00": 38 }, window (1280.0, 720.0), button min (119.0, 26.0), label min 14.0, map [P: (370.0, 116.0), S: (959.0, 553.0)]
+SHV info g1 text 0.90: 38 states, bars { "y=693.00 h=27.00": 38 }, window (1280.0, 720.0), button min (111.0, 26.0), label min 13.0, map [P: (370.0, 116.0), S: (821.0, 553.0)]
+SHV info g1 text 1.15: 38 states, bars { "y=692.00 h=28.00": 38 }, window (1280.0, 720.0), button min (133.0, 27.0), label min 17.0, map [P: (410.0, 116.0), S: (1168.0, 552.0)]
+SHV info g1 text 1.30: 38 states, bars { "y=691.00 h=29.00": 38 }, window (1280.0, 720.0), button min (140.0, 28.0), label min 19.0, map [P: (450.0, 117.0), S: (1233.0, 550.0)]
+SHV info g1 text 1.50: 38 states, bars { "y=687.00 h=33.00": 38 }, window (1280.0, 720.0), button min (162.0, 32.0), label min 22.0, map [P: (502.0, 120.0), S: (1423.0, 543.0)]
+== after_bar_tablet_ui1.25 rc=0 25s script_errors=0
+SHV info g1 text 1.00: 38 states, bars { "y=595.00 h=45.00": 38 }, window (1024.0, 640.0), button min (141.0, 44.0), label min 17.0, map [P: (368.0, 164.0), S: (1504.0, 386.0)]
+SHV info g1 text 0.90: 38 states, bars { "y=595.00 h=45.00": 38 }, window (1024.0, 640.0), button min (134.0, 44.0), label min 16.0, map [P: (368.0, 164.0), S: (1086.0, 386.0)]
+SHV info g1 text 1.15: 38 states, bars { "y=595.00 h=45.00": 38 }, window (1024.0, 640.0), button min (155.0, 44.0), label min 20.0, map [P: (407.0, 166.0), S: (1432.0, 384.0)]
+SHV info g1 text 1.30: 38 states, bars { "y=595.00 h=45.00": 38 }, window (1024.0, 640.0), button min (170.0, 44.0), label min 23.0, map [P: (445.0, 168.0), S: (1633.0, 382.0)]
+SHV info g1 text 1.50: 38 states, bars { "y=593.00 h=47.00": 38 }, window (1024.0, 640.0), button min (191.0, 46.0), label min 25.0, map [P: (496.0, 172.0), S: (1820.0, 376.0)]
+== after_bar_desktop_ui1.5 rc=0 24s script_errors=0
+SHV info g1 text 1.00: 38 states, bars { "y=573.00 h=27.00": 38 }, window (1067.0, 600.0), button min (119.0, 26.0), label min 14.0, map [P: (370.0, 116.0), S: (959.0, 433.0)]
+SHV info g1 text 0.90: 38 states, bars { "y=573.00 h=27.00": 38 }, window (1067.0, 600.0), button min (111.0, 26.0), label min 13.0, map [P: (370.0, 116.0), S: (821.0, 433.0)]
+SHV info g1 text 1.15: 38 states, bars { "y=572.00 h=28.00": 38 }, window (1067.0, 600.0), button min (133.0, 27.0), label min 17.0, map [P: (410.0, 116.0), S: (1168.0, 432.0)]
+SHV info g1 text 1.30: 38 states, bars { "y=571.00 h=29.00": 38 }, window (1067.0, 600.0), button min (140.0, 28.0), label min 19.0, map [P: (450.0, 117.0), S: (1233.0, 430.0)]
+SHV info g1 text 1.50: 38 states, bars { "y=567.00 h=33.00": 38 }, window (1067.0, 600.0), button min (162.0, 32.0), label min 22.0, map [P: (502.0, 120.0), S: (1423.0, 423.0)]
+== after_bar_tablet_ui1.5 rc=0 26s script_errors=0
+SHV info g1 text 1.00: 38 states, bars { "y=582.00 h=45.00": 38 }, window (853.0, 533.0), button min (141.0, 44.0), label min 17.0, map [P: (92.0, 164.0), S: (1780.0, 373.0)]
+SHV info g1 text 0.90: 38 states, bars { "y=582.00 h=45.00": 38 }, window (853.0, 533.0), button min (134.0, 44.0), label min 16.0, map [P: (368.0, 164.0), S: (1086.0, 373.0)]
+SHV info g1 text 1.15: 38 states, bars { "y=584.00 h=45.00": 38 }, window (853.0, 533.0), button min (155.0, 44.0), label min 20.0, map [P: (407.0, 166.0), S: (1432.0, 373.0)]
+SHV info g1 text 1.30: 38 states, bars { "y=586.00 h=45.00": 38 }, window (853.0, 533.0), button min (170.0, 44.0), label min 23.0, map [P: (445.0, 168.0), S: (1633.0, 373.0)]
+SHV info g1 text 1.50: 38 states, bars { "y=590.00 h=47.00": 38 }, window (853.0, 533.0), button min (191.0, 46.0), label min 25.0, map [P: (496.0, 172.0), S: (1820.0, 373.0)]

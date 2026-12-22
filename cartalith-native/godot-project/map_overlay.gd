@@ -5044,9 +5044,11 @@ func styled_factions_mode() -> String:
 	return _styled_factions_mode
 
 
-## sRGB channel to linear light (WCAG 2.1 relative-luminance definition).
+## sRGB channel to linear light, for WCAG 2.1's relative luminance: `overlay_adjust.gd::_eotf`, the shell's one copy of
+## the curve and its 0.04045 threshold (IEC 61966-2-1; Ruling LC item 18, S-05). WCAG prints 0.03928, an older draft's
+## figure; no 8-bit channel lies between the two.
 static func _lin(v: float) -> float:
-	return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+	return _OA._eotf(v)
 
 
 ## WCAG 2.1 relative luminance of an sRGB colour (alpha ignored).

@@ -1,0 +1,18 @@
+menu_index.txt             rows 619 / 619  equal True  rows whose separator changed 6
+menu_index_refreshed.txt   rows 619 / 619  equal True  rows whose separator changed 6
+shortcuts.txt              rows 36 / 36  equal True  rows whose separator changed 0
+texts 66819 / 66819; grouped numbers before {'space': 1282, 'comma': 7, 'U+202F': 4} after {'U+202F': 1223, 'space': 70}
+texts that differ in more than the separator: 0 gone, 0 new (run-to-run kinds left out: 0)
+texts at another place in the tree's order: 0 (lists with equal populations, FX-03)
+numbers after the change grouped some other way: 10 kinds
+   7 x 250 000   in: Label	text	Era bands are a sanity check and never a driver — the era is derived from the five variables, not chosen, and nothing is clamped into range
+   7 x 2 000   in: OptionButton	item	Region · 2 000 km
+   7 x 5 000   in: OptionButton	item	Subcontinent · 5 000 km
+   7 x 12 000   in: OptionButton	item	Continent · 12 000 km
+   7 x 40 075   in: OptionButton	item	Planet · 40 075 km (Earth's equator)
+   7 x 2 000   in: PopupMenu	item	Region · 2 000 km
+   7 x 5 000   in: PopupMenu	item	Subcontinent · 5 000 km
+   7 x 12 000   in: PopupMenu	item	Continent · 12 000 km
+   7 x 40 075   in: PopupMenu	item	Planet · 40 075 km (Earth's equator)
+   7 x 40 075   in: HBoxContainer	tooltip_text	How many tectonic plates the world is built from (tect.plates). Auto follows the map width: 6 at 200 km, 14 at 800 km (toda
+malformed groups: 0

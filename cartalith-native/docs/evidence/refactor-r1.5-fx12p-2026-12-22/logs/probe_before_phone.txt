@@ -1,0 +1,10 @@
+FX12P form tablet=false phone=true touchscreen=true canvas=(1080.0, 2340.0)
+FX12P -- e1 at text size 1.00
+FX12P ok    e1 the tester fills its window (it draws, and hears a stroke anywhere)  -- (412.0, 872.8297) in (412.0, 872.8297)
+FX12P ok    e1 phone: no scroller, as before
+FX12P -- e2 at text size 1.00
+FX12P -- e1 at text size 1.50
+FX12P ok    e1 the tester fills its window (it draws, and hears a stroke anywhere)  -- (412.0, 872.8297) in (412.0, 872.8297)
+FX12P ok    e1 phone: no scroller, as before
+FX12P -- e2 at text size 1.50
+FX12P RESULT PASS checks=4 fails=0

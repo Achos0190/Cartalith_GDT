@@ -211,15 +211,6 @@ static func layers_for(key: String, view_px: int, full_stored: bool) -> int:
 static func _ms(v: float) -> String:
 	return ("%.0f" % v) if v >= 10.0 else ("%.1f" % v)
 
-## Thousands-grouped integer, so "131 072 triangles" reads as §4.3 drafts it.
-static func _grouped(n: int) -> String:
-	var s := str(n)
-	var out := ""
-	while s.length() > 3:
-		out = " " + s.substr(s.length() - 3) + out
-		s = s.substr(0, s.length() - 3)
-	return s + out
-
 ## The renderer phrase §4.3 puts in brackets, read off the result.
 static func _renderer(r: Dictionary) -> String:
 	return "renderer: %s, %s" % [String(r.get("method", "?")), String(r.get("api", "?"))]
@@ -231,7 +222,7 @@ static func _why_slow(m: Dictionary, bar: float) -> String:
 	if not m.has("p95"):
 		return "its test view did not run"
 	return "a test view of %s triangles took %s ms per frame; it needs %s ms or less" % [
-		_grouped(int(m.get("triangles", 0))), _ms(float(m["p95"])), String.num(bar)]
+		DccUnits.thousands(int(m.get("triangles", 0))), _ms(float(m["p95"])), String.num(bar)]
 
 ## **§4.3's disclosure: the tier and its measured cause, one or two sentences.**
 ## `r` is a stored result (empty when never tested); `forced` is the user's
@@ -268,7 +259,7 @@ static func disclosure(r: Dictionary, forced: int = -1, note: String = "") -> St
 		_:
 			var f: Dictionary = w.get("full", {})
 			text = "3D Full: its test view of %s triangles took %s ms per frame, within %s ms." % [
-				_grouped(int(f.get("triangles", 0))), _ms(float(f.get("p95", 0.0))), String.num(bar_for("full"))]
+				DccUnits.thousands(int(f.get("triangles", 0))), _ms(float(f.get("p95", 0.0))), String.num(bar_for("full"))]
 	if forced >= 0 and forced != tier:
 		text = "3D %s, forced. The test chose %s: %s" % [TIER_NAMES[forced], TIER_NAMES[tier], text]
 	if note != "":

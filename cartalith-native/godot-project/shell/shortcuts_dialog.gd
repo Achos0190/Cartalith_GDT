@@ -281,26 +281,19 @@ func _collect_from_menus() -> Array:
 		if popup == null:
 			continue
 		last_menu = mb.text
-		_walk_popup(popup, last_menu, out)
+		DccWidgets.walk_menu(popup, _list_item.bind(last_menu, out))
 	return out
 
-## Appends one record per accelerator-bearing item of `popup`, recursing into
-## submenus (resolved by name as child nodes of `popup`). Items with accelerator
+## The row filter of this dialog for the shell's one menu walk (`DccWidgets.walk_menu`,
+## S-03): appends one record when item `i` carries an accelerator. Items with accelerator
 ## `0` are skipped -- which is why `0` must never be committed as a binding.
-func _walk_popup(popup: PopupMenu, menu_name: String, out: Array) -> void:
-	for i in popup.item_count:
-		var accel: int = popup.get_item_accelerator(i)
-		if accel != 0:
-			out.append([menu_name, _accel_text(accel), popup.get_item_text(i),
-				popup.get_item_id(i), popup, i])
-		## Submenus carry accelerators too -- `Preferences ▸ Art packs` puts
-		## Ctrl+Shift+P on a submenu row, so a walk that stopped at the top
-		## level would miss it.
-		var sub := popup.get_item_submenu(i)
-		if sub != "":
-			var node := popup.get_node_or_null(NodePath(sub))
-			if node is PopupMenu:
-				_walk_popup(node as PopupMenu, menu_name, out)
+## A row that owns a submenu counts too -- `Preferences ▸ Art packs` puts
+## Ctrl+Shift+P on one.
+func _list_item(popup: PopupMenu, i: int, menu_name: String, out: Array) -> void:
+	var accel: int = popup.get_item_accelerator(i)
+	if accel != 0:
+		out.append([menu_name, _accel_text(accel), popup.get_item_text(i),
+			popup.get_item_id(i), popup, i])
 
 ## `MenuButton`s keep their popup as an INTERNAL child, so the default
 ## `get_children()` walk finds none of them -- the trap `_loddbg_probe.gd`
@@ -471,7 +464,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	## own spelling of "no shortcut" and committing it DESTROYS the row.**
 	## `get_keycode_with_modifiers()` returns 0 for a key Godot cannot map, and
 	## `set_shortcut_binding(.., 0)` persists that as an override -- after which
-	## `_walk_popup` skips the row (it collects only `accel != 0`), so the entry
+	## `_list_item` skips the row (it collects only `accel != 0`), so the entry
 	## leaves the generated table **and takes its own rebind chip with it**. Only
 	## Restore all brings it back. Found by a verifier 2026-09-06 by pushing a
 	## keycode-0 event at Undo, desktop and phone: `268435546 -> 0`, persisted,
