@@ -1,0 +1,85 @@
+world | land off,c5,c6,both | lakes | lake cells | small | nan/ocean/no basin sums | top
+4242c800 | 0.7651/0.7651/0.7652/0.7652 | 87/79/74/70 | 44403/44541/43410/43591 | 29/25/27/26 | 0.0 | 6608/6688/6608/6688 | sea 0.42/0.42/0.42/0.42
+4242e800 | 0.3012/0.3012/0.3008/0.3008 | 123/119/107/102 | 29787/29761/27999/27968 | 42/37/37/31 | 0.0 | 10984/11085/10984/11085 | sea 0.688698/0.688698/0.68874/0.68874
+90210c800 | 0.5758/0.5758/0.5758/0.5758 | 60/56/54/50 | 1802/1793/1457/1452 | 33/30/33/30 | 0.0 | 6479/6479/6479/6479 | sea 0.42/0.42/0.42/0.42
+5a800 | 0.1563/0.1562/0.1562/0.1562 | 19/19/15/15 | 1404/1377/887/919 | 0/1/1/1 | 0.0 | 10074/10363/10074/10363 | sea 0.624063/0.624073/0.624089/0.624099
+8h800 | 0.0575/0.0577/0.0575/0.0577 | 32/33/31/31 | 959/3051/901/2993 | 10/11/10/10 | 0.0 | 7245/7256/7245/7256 | sea 0.774331/0.774254/0.774329/0.774251
+606e1600 | 0.3018/0.3018/0.3018/0.3018 | 93/90/83/80 | 69249/69233/69063/69040 | 22/20/22/20 | 0.0 | 8358/8531/8358/8531 | sea 0.615689/0.615688/0.615693/0.615692
+1777c3200 | 0.7033/0.7033/0.7033/0.7033 | 107/108/99/99 | 45223/45124/40970/40871 | 41/42/53/53 | 0.0 | 9329/9339/9329/9339 | sea 0.42/0.42/0.42/0.42
+4242eP | 0.3003/0.3003/0.3003/0.3003 | 45/44/31/30 | 5906/5905/5695/5694 | 20/19/14/13 | 0.0 | 7684/7684/7684/7684 | sea 0.756838/0.756838/0.756857/0.756857
+9001cP | 0.7447/0.7447/0.7447/0.7447 | 65/65/62/62 | 12225/12233/12292/12292 | 24/24/17/17 | 8488.0 | 7386/7386/7386/7386 | sea 0.42/0.42/0.42/0.42
+77hP | 0.05/0.05/0.05/0.05 | 3/3/2/2 | 18/18/4/4 | 1/1/2/2 | 0.0 | 4987/4987/4986/4986 | sea 0.870567/0.870567/0.870614/0.870614
+{'lakes': {'off': 634.0, 'c5': 616.0, 'c6': 558.0, 'both': 541.0}, 'lake cells': {'off': 210976.0, 'c5': 213036.0, 'c6': 202678.0, 'both': 204824.0}, 'small lakes': {'off': 222.0, 'c5': 210.0, 'c6': 216.0, 'both': 203.0}}
+SAME|4242c800|volcanic true|impact place true
+SAME|4242e800|volcanic false|impact place true
+SAME|90210c800|volcanic true|impact place true
+SAME|5a800|volcanic true|impact place true
+SAME|8h800|volcanic true|impact place true
+SAME|606e1600|volcanic true|impact place true
+SAME|1777c3200|volcanic false|impact place true
+SAME|4242eP|volcanic true|impact place true
+SAME|9001cP|volcanic true|impact place true
+SAME|77hP|volcanic true|impact place true
+ROWS|4242c800|20 20 20 20|c5 equals both true|off equals c6 true|late kinds off 3 c5 3 c6 3 both 3
+ROWS|4242e800|10 10 10 10|c5 equals both true|off equals c6 true|late kinds off 3 c5 3 c6 3 both 3
+ROWS|90210c800|18 18 18 18|c5 equals both true|off equals c6 true|late kinds off 2 c5 3 c6 2 both 3
+ROWS|5a800|29 29 29 29|c5 equals both true|off equals c6 true|late kinds off 2 c5 2 c6 2 both 2
+ROWS|8h800|60 60 60 60|c5 equals both true|off equals c6 true|late kinds off 1 c5 1 c6 1 both 1
+ROWS|606e1600|10 10 10 10|c5 equals both true|off equals c6 true|late kinds off 3 c5 3 c6 3 both 3
+ROWS|1777c3200|19 19 19 19|c5 equals both true|off equals c6 true|late kinds off 5 c5 5 c6 5 both 5
+ROWS|4242eP|12 12 12 12|c5 equals both true|off equals c6 true|late kinds off 5 c5 5 c6 5 both 5
+ROWS|9001cP|20 20 20 20|c5 equals both true|off equals c6 true|late kinds off 4 c5 4 c6 4 both 4
+ROWS|77hP|59 59 59 59|c5 equals both true|off equals c6 true|late kinds off 0 c5 0 c6 0 both 0
+rows 257 worst relative miss of height on/off against exp(-(y-1e4)/tau)/(1-age/2): 2.220446049250313e-16 | under 10 000 y: 103 raised by 1.001 to 1.087
+craters 1107 land 415 on a volcano 14 on land and a volcano 2
+all alone 1102 deeper than new: 2 | finished minus rule, m: median -26.4, 5% -280.2, 95% 0.0
+    DEEPER {'w': '1777c3200', 'd': 3.27, 'age': 57.407, 'b': 0.0, 'alone': True, 'g': 497.0, 'deep': 496.0, 'want': 126.6, 'new': 266.3, 'v': '-', 'k': 0.4756}
+    DEEPER {'w': '9001cP', 'd': 46.67, 'age': 45.147, 'b': 0.0, 'alone': True, 'g': 1288.0, 'deep': 844.6, 'want': 382.8, 'new': 693.1, 'v': '-', 'k': 0.5528}
+land, alone 413 deeper than new: 2 | finished minus rule, m: median -30.8, 5% -308.9, 95% 0.1
+    DEEPER {'w': '1777c3200', 'd': 3.27, 'age': 57.407, 'b': 0.0, 'alone': True, 'g': 497.0, 'deep': 496.0, 'want': 126.6, 'new': 266.3, 'v': '-', 'k': 0.4756}
+    DEEPER {'w': '9001cP', 'd': 46.67, 'age': 45.147, 'b': 0.0, 'alone': True, 'g': 1288.0, 'deep': 844.6, 'want': 382.8, 'new': 693.1, 'v': '-', 'k': 0.5528}
+on volcano 14 deeper than new: 0 | finished minus rule, m: median 0.0, 5% -8.9, 95% 6.3
+on volcano, alone, land 2 deeper than new: 0 | finished minus rule, m: median 0.0, 5% -3.7, 95% 0.0
+craters whose centre lies in a volcano:
+   4242c800 1.3 km, 95.7 Myr, belt 0.24, ground 1295 m, alone True: 48 m deep, rule 52, new 180; Strato at 0.87, 796 y
+   90210c800 1.3 km, 27.4 Myr, belt 1.00, ground 1684 m, alone True: 0 m deep, rule 0, new 188; Strato at 0.45, 74 y
+   5a800 1.1 km, 41.5 Myr, belt 0.19, ground -3983 m, alone True: 62 m deep, rule 62, new 148; Strato at 0.45, 161330 y
+   8h800 1.4 km, 16.4 Myr, belt 0.32, ground -6049 m, alone True: 98 m deep, rule 98, new 199; Strato at 0.48, 44769 y
+   8h800 1.1 km, 29.6 Myr, belt 0.90, ground -10004 m, alone True: 0 m deep, rule 0, new 151; Strato at 0.92, 172791 y
+   8h800 3.9 km, 1.4 Myr, belt 0.21, ground -9367 m, alone True: 110 m deep, rule 110, new 260; Strato at 0.64, 54 y
+   8h800 1.0 km, 3.7 Myr, belt 0.00, ground -15748 m, alone True: 66 m deep, rule 66, new 146; Strato at 0.90, 677052 y
+   8h800 1.6 km, 14.7 Myr, belt 0.40, ground -5430 m, alone True: 100 m deep, rule 107, new 222; Strato at 0.31, 553 y
+   8h800 1.9 km, 46.7 Myr, belt 0.13, ground -8386 m, alone True: 130 m deep, rule 130, new 267; Strato at 0.64, 172791 y
+   8h800 1.3 km, 33.3 Myr, belt 0.00, ground -15652 m, alone True: 79 m deep, rule 86, new 177; Strato at 0.88, 172791 y
+   8h800 1.0 km, 91.0 Myr, belt 0.28, ground -10968 m, alone True: 28 m deep, rule 32, new 143; Strato at 0.91, 520670 y
+   8h800 1.1 km, 30.7 Myr, belt 0.67, ground -8992 m, alone True: 20 m deep, rule 14, new 162; Strato at 0.89, 227 y
+   8h800 1.4 km, 89.5 Myr, belt 0.39, ground -9262 m, alone True: 41 m deep, rule 41, new 193; Strato at 0.33, 520670 y
+   606e1600 2.2 km, 25.8 Myr, belt 0.00, ground -11692 m, alone True: 140 m deep, rule 149, new 280; Shield at 0.42, 851672 y
+quiet land craters with over a quarter / over a half; belt .9+ over a quarter
+   4242c800 60 20 of 60 | 0 of 3
+   4242e800 14 3 of 14 | 0 of 8
+   90210c800 36 14 of 36 | 0 of 6
+   5a800 5 3 of 5 | 0 of 8
+   8h800 1 0 of 1 | 0 of 3
+   606e1600 19 5 of 19 | 0 of 7
+   1777c3200 91 47 of 91 | 0 of 7
+   4242eP 35 35 of 35 | 0 of 0
+   9001cP 67 67 of 67 | 0 of 1
+   77hP 4 4 of 4 | 0 of 0
+VC|4242c800|Strato|796 y|12491 cells|median 0.00 m|95% 0.1|most 5
+VC|90210c800|Strato|74 y|9761 cells|median 0.00 m|95% 0.0|most 0
+VC|5a800|Strato|161330 y|12517 cells|median 0.00 m|95% 0.0|most 3
+VC|8h800|Strato|677052 y|8893 cells|median 0.00 m|95% 0.0|most 13
+VC|8h800|Strato|629558 y|12726 cells|median 0.00 m|95% 0.0|most 9
+VC|8h800|Strato|656427 y|8983 cells|median 0.00 m|95% 0.0|most 9
+VC|8h800|Strato|655747 y|5723 cells|median 0.00 m|95% 0.0|most 12
+VC|8h800|Strato|44769 y|11143 cells|median 0.00 m|95% 0.0|most 9
+VC|8h800|Strato|227 y|19015 cells|median 0.00 m|95% 0.0|most 3
+VC|8h800|Strato|54 y|11745 cells|median 0.00 m|95% 0.1|most 15
+VC|8h800|Strato|172791 y|40089 cells|median 0.00 m|95% 0.0|most 15
+VC|8h800|Cinder|158253 y|391 cells|median 0.02 m|95% 0.0|most 0
+VC|8h800|Cinder|591289 y|139 cells|median 0.02 m|95% 0.0|most 0
+VC|8h800|Strato|553 y|9298 cells|median 0.00 m|95% 0.0|most 9
+VC|8h800|Strato|675352 y|7799 cells|median 0.00 m|95% 0.1|most 0
+VC|8h800|Strato|520670 y|4949 cells|median 0.00 m|95% 0.0|most 1
+VC|606e1600|Shield|851672 y|161 cells|median 0.01 m|95% 0.6|most 2

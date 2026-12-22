@@ -1,0 +1,18 @@
+SURVIVED    6 world_structure_scale                      (636 passed) 
+SURVIVED    6 belt_kept_only_with_hypsometry             (636 passed) 
+SURVIVED    6 slider_not_read                            (636 passed) 
+SURVIVED    6 diffusivity_not_read                       (636 passed) 
+SURVIVED    6 peak_never_worn                            (636 passed) 
+SURVIVED    6 shock_never_fades                          (636 passed) 
+KILLED      6 rims_levelled                              (619 passed) the_levelling_under_a_crater_never_moves_the_coast
+KILLED      6 sunk_floor_lifted                          (619 passed) the_levelling_under_a_crater_never_moves_the_coast
+SURVIVED    5 switch_never_reaches_the_stamp             (410 passed) 
+SURVIVED    5 calderas_reprofiled_blind                  (410 passed) 
+SURVIVED    5 seam_open_on_regional_maps                 (410 passed) 
+SURVIVED    5 water_not_seen_across_seam                 (620 passed) 
+SURVIVED    5 pocket_fill_stops_at_seam                  (620 passed) 
+SURVIVED    5 resurgent_dome_not_buried                  (620 passed) 
+SURVIVED    5 scallops_stay_crisp                        (620 passed) 
+KILLED      5 every_kind_wastes_whole                    (619 passed) an_old_edifice_is_lower_rounder_filled_and_gullied
+KILLED      5 dome_uncapped (theirs, not in their log)   (619 passed) a_dome_is_at_most_300_m_on_every_grid
+SURVIVED    5 tiles_keep_blind_furrows                   (37 passed) 

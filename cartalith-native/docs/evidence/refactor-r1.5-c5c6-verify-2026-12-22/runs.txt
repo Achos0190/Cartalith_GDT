@@ -1,0 +1,46 @@
+base c7a3e8d61 379 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 154.06s
+c6b a66d90fec 379 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 139.82s
+c5 82648ea36 379 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 134.87s
+merged 379 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 132.47s
+29035eac3c76a859ce17c9117e15a9cef07702fbfead53e77412b38aa0557924 *C:/cw/c5c6v/off_base.exe
+f356c1d30d7339626e45a5de17bd96a0eb31f99cd2e99754860a047aa473580f *C:/cw/c5c6v/off_c5.exe
+8dd84d35eb40dea00291bc4844189ee6228306706b700a55f0fedc8fab5672d7 *C:/cw/c5c6v/off_c6b.exe
+db486c153dcc00c46003ac8555dafb5256add60289b99cab8dc2264f0715c6bf *C:/cw/c5c6v/off_merged.exe
+alldone
+rules test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+lake test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.50s
+both test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 644.84s
+stage test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 89.68s
+phase2done
+module off []
+towns test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1634 filtered out; finished in 340.05s
+bench DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+world 420 moved: WDIG|fresh|params WDIG|open|params WDIG|keep|params WDIG|ops.erode|params WDIG|ops.sculpt|params WDIG|ops.sea|params WDIG|ops.recompute|params
+lod BENCH digest-of-digests 24554e6069c08462
+Tue Dec 22 16:13:42 WEST 2026
+fh test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1628 filtered out; finished in 137.95s
+Tue Dec 22 16:16:00 WEST 2026
+g1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1630 filtered out; finished in 107.93s
+Tue Dec 22 16:17:48 WEST 2026
+phase3done
+module off []
+towns2 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1634 filtered out; finished in 832.26s
+follow test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 157.97s
+followdone
+nocap knowledge test result: ok. 16 passed; 0 failed; 2 ignored; 0 measured; 1616 filtered out; finished in 13.13s
+nocap fh test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 1627 filtered out; finished in 133.04s
+nocap g1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1629 filtered out; finished in 106.96s
+nocap stage test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 81.96s
+nocap params test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 63 filtered out; finished in 1.83s
+nocap off []
+phase4done
+Tue Dec 22 16:55:54 WEST 2026
+Tue Dec 22 17:17:30 WEST 2026
+mutdone
+par par_test: OK passed 7679 failed 0 ignored 250 binaries 86 wall 1109s (workers 1, threads 3/3) doctests 1 passed / 0 failed / 2 ignored (19 runs)
+Tue Dec 22 17:35:59 WEST 2026
+base 991 new 988
+new (line-insensitive) extra 5 gone 8
+phase4end
+Tue Dec 22 17:36:37 WEST 2026
+par_test: OK  passed 7679  failed 0  ignored 250  binaries 86  wall 1109s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
