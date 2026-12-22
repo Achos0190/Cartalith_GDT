@@ -1,0 +1,30 @@
+--- 
++++ 
+@@ -21 +21,2 @@
+-use stages::{carve, late, passes, relief, substrate, surface, GenState, OrogenRelief, Routing, Settled};
++mod tails;
++use stages::{relief, substrate, surface, GenState, Here, OrogenRelief, Routing, Settled};
+@@ -328,0 +330 @@
++    pub causal_tail: bool,
+@@ -408,0 +411 @@
++            causal_tail: false,
+@@ -1423,0 +1427,14 @@
++    refresh_climate_routed(p, sea_level, &Routing::of(p), field, climate_params, weather_params, temperature, rainfall, flow_discharge);
++}
++#[allow(clippy::too_many_arguments)]
++pub(crate) fn refresh_climate_routed(
++    p: &WorldParams,
++    sea_level: f64,
++    routing: &Routing,
++    field: &[f32],
++    climate_params: &ClimateParams,
++    weather_params: &WeatherParams,
++    temperature: &mut Vec<f32>,
++    rainfall: &mut Vec<f32>,
++    flow_discharge: &mut Vec<f32>,
++) {
+@@ -1428 +1445 @@
+-        compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, p.integrate_drainage, roughness_for(p).as_ref(), fill_tilt_for(p));
++        compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, routing.integrate, routing.rough.as_ref(), routing.tilt);
+tail_causal == tail_reference, tokens: True 1203
+signatures equal: True ['pub', '(', 'crate', ')', 'fn', 'tail_reference']

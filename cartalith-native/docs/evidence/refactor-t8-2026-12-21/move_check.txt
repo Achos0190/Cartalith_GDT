@@ -1,0 +1,671 @@
+## only in the old functions: 173 lines
+2 x let gh = p.gh;
+2 x let world = p.world;
+1 x world,
+1 x let Substrate { plates, plate_id, stress, base_raw, age_field, field, oro, window, belt_rock, mut belt_env } = tectonic_substrate(
+1 x let mut field = field;
+1 x .as_ref()
+1 x .map(|b| cartalith_terrain::belt::arc_islands(&b.raw0, &field, &b.arc, b.sea, 1.0 - p.world_structure.continentality))
+1 x let causal_sea = belt_env.as_ref().map(|b| b.sea);
+1 x let solve_sea = |f: &[f32]| match &arc_islands {
+1 x None => world_sea_level(causal_sea.is_some(), f, p.world_structure.continentality),
+1 x apply_world_structure_sea_level(&field, p.world_structure.continentality)
+1 x let causal_zone = belt_rock.as_ref().filter(|_| p.tect.belt_causal).map(|(zone, _, _)| zone.as_slice());
+1 x .zip(belt_rock.as_ref())
+6 x &mut field,
+1 x let mut resistance_field = if window {
+1 x cartalith_terrain::planet_window::resistance_from_crust(&base_raw, &age_field)
+1 x compute_resistance(gw, gh, &plate_id, &plates, &age_field)
+1 x let mut volcanic_field = vec![0f32; gw * gh];
+1 x let mut impact_field = vec![0f32; gw * gh];
+1 x cartalith_terrain::apply_world_structure_sea_level(&field, p.world_structure.continentality)
+1 x &mut volcanic_field,
+1 x e.rift_bearing = cartalith_terrain::rift_trend::rift_trend(&plate_id, &plates, gw, gh, world, e.cx, e.cy);
+1 x &mut impact_field,
+1 x solve_sea(&old_top)
+2 x for v in &mut field {
+1 x solve_sea(&field)
+1 x Some(b) => b.iter().zip(&volcanic_field).map(|(&b, &v)| b.max(v)).collect(),
+1 x None => volcanic_field.clone(),
+1 x level_land(p, &mut field, sea_level, Some(&protect), p.hypsometry_kq && belt_rock.is_some(), None, gw, gh, world);
+1 x cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, &mut field, &mut t.edifices, cell_km, world_top);
+1 x && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, &field, &base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)
+1 x cartalith_terrain::volcano_kinds::stamp_supervolcano(&mut field, &mut volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim);
+1 x let mut geology = if p.geology_model {
+1 x field: &field,
+4 x crust: &base_raw,
+1 x volcanic_field: &volcanic_field,
+1 x belt: belt_rock.as_ref().map(|(zone, fold, frame)| cartalith_terrain::geology::BeltRock {
+1 x cb7: cb7_rock.as_ref().map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
+1 x let mut volcanoes = volcano_trace.take().map(|t| t.edifices).filter(|e| !e.is_empty()).map(Arc::new);
+1 x let rock = RockContext {
+1 x if rock_on && p.relief_model {
+1 x cartalith_terrain::stage_trace!("generate_terrain_inner", "S15 construction", "ran" => rock_on && p.relief_model, "constructed" => constructed, "field" => field);
+1 x let integrate = p.integrate_drainage;
+5 x let route = routing_view_with(&field, gw, gh, sea_level, world, integrate, tilt);
+1 x compute_flow_with(gw, gh, &route, None, false, world, rough.as_ref())
+1 x let mut temperature = compute_temperature(gw, gh, &field, None, &climate_params);
+1 x let mut rainfall = simulate_weather_with(gw, gh, &field, p.climate.w_iters, 0.0, &weather_params, p.climate.rain_upsample());
+8 x &field,
+1 x &flow_area,
+4 x &mut rainfall,
+3 x &mut temperature,
+1 x let mut flow_discharge = if p.carve_rivers && !force_precarve_flow {
+2 x compute_flow_with(gw, gh, &route, Some(&rainfall), true, world, rough.as_ref())
+1 x if !p.carve_rivers {
+1 x let mut channels = None;
+1 x let mut stream_order = None;
+1 x let mut river_mask = None;
+1 x let mut river_floor = None;
+3 x let pre = field.clone();
+1 x rock.stream_power(&mut geology, &mut field, &stress.stress_field, &resistance_field, &rainfall, gw, gh, &stream_params);
+2 x rock.rebound(&mut geology, &mut field, &pre, gw, gh, p.tect.blur_r, world);
+1 x rock.threshold_hillslope(&mut geology, &mut field, gw, gh, world, p.map_width_km, sea_level, p.peak_m);
+1 x rock.karst(p.geology_karst, &mut geology, &mut field, &rainfall, sea_level, p.peak_m);
+2 x recompute_resistance_after_erosion(&mut resistance_field, &pre, &field, 6.0);
+2 x rock.glacial(&mut geology, &mut resistance_field, &mut field, &temperature, gw, gh, sea_level, world, p);
+1 x let coast_flow = compute_flow_with(gw, gh, &route, Some(&rainfall), true, world, rough.as_ref());
+1 x rock.coastal(
+2 x &mut geology,
+1 x let runoff = rock.runoff(p.geology_karst, &geology, &field, &rainfall, sea_level);
+1 x let flow_for_network = compute_flow_with(gw, gh, &route, Some(&runoff), true, world, rough.as_ref());
+1 x integrate,
+1 x rough.as_ref(),
+1 x rock.carve_widths(p.geology_carve, &geology, &field, gw, gh, sea_level, &polys, &mut half_ws);
+1 x let pre_carve = rock.on.then(|| field.clone());
+1 x carve_channel_network(&mut field, gw, gh, world, &polys, &half_ws, &ch.recv, lake_surface.as_deref(), sea_level, 0.0006)
+1 x rock.strip(&mut geology, pre_carve.as_deref(), &field);
+1 x flow_discharge = {
+1 x temperature = compute_temperature(gw, gh, &field, None, &climate_params);
+1 x rainfall = simulate_weather_with(gw, gh, &field, p.climate.w_iters, 0.0, &weather_params, p.climate.rain_upsample());
+2 x &flow_discharge,
+1 x channels = Some(ch);
+1 x stream_order = Some(order);
+1 x river_mask = Some(rmask);
+1 x river_floor = Some(rfloor);
+1 x cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => field, "rock_top" => geology.column().map(|c| &c.rock_top), "rock_sub" => geology.column().map(|c| &c.rock_sub), "con
+1 x let _ = velocity_erode_kernel(&mut field, Some(&rainfall), gw, gh, &vp);
+1 x if q.glacial && !(rock.on && p.carve_rivers) {
+1 x passes: rock.clock.coastal_passes(q.coastal_passes).n,
+1 x cartalith_erosion::hillslope_diffuse_to(&mut field, gw, gh, q.diffuse_passes, q.diffuse_d, d_scale, world, world_top);
+2 x rock.stream_power(&mut geology, &mut field, &stress.stress_field, &resistance_field, &rainfall, gw, gh, &sp);
+2 x &climate_params,
+2 x &weather_params,
+2 x &mut flow_discharge,
+1 x flow_discharge = compute_flow_routed_with(gw, gh, &field, Some(&rainfall), true, world, sea_level, integrate, rough.as_ref(), tilt);
+1 x let pre_route = rock.on.then(|| field.clone());
+1 x route_sediment(&mut field, &flow_discharge, &supply, gw, gh, sea_level, q.sediment_capacity, world);
+1 x rock.deposit(&mut geology, pre_route.as_deref(), &field);
+1 x apply_tidal_sedimentation(&mut field, &tide, sea_level, gw, gh, q.tidal_k);
+1 x cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => field, "resistance_field" => resistance_field, "temperature" => temperature, "rainfall" => rainfall, "flow_dischar
+1 x cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, &mut field, &volcanic_field);
+1 x let flank = flank_mask_from_volcanic_field(&volcanic_field, gw, gh);
+1 x cartalith_terrain::orogen::breach_belt_pits(gw, gh, &mut field, &mask, sea_level, max_depth);
+1 x if let (Some(s), Some(v)) = (super_site.as_ref(), volcanoes.as_mut()) {
+1 x let chan = channels.as_ref().map(|c| c.chan.as_slice());
+1 x cartalith_terrain::volcano_kinds::late_kinds(which, Arc::make_mut(v), &mut field, gw, gh, sea_level, &rainfall, chan, p.map_width_km / gw as f64, m_per_unit, world_top);
+1 x && let Some(row) = cartalith_terrain::volcano_kinds::flood_basalt_row(v, &field, &base_raw, gw, gh, sea_level, p.map_width_km / gw as f64)
+1 x cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, &mut field, sea_level, v);
+1 x cartalith_terrain::lava_flows::lava_benches(v, &mut field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit);
+1 x cartalith_terrain::stage_trace!("tectonic_substrate", "S4a warp", "warp_x" => warp_x, "warp_y" => warp_y);
+1 x let (plates, window_id, window_frame) = if window_cf.is_some() {
+1 x .unwrap_or_else(|| assign_plates(gw, gh, world, &plates, warp_x, warp_y))
+1 x assign_plates(gw, gh, world, &plates, warp_x, warp_y)
+1 x cartalith_terrain::planet_window::window_crust(cf, &plate_id, &plates, p.world_structure.continentality, ocean_depth, gw, cell_km, p.tect.seed)
+1 x let stress = cartalith_terrain::compute_stress_typed(gw, gh, world, &plate_id, &plates, tect_vel, p.tect.blur_r, window_crust.as_deref());
+1 x let heterogeneity_field = compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, &age_field, warp_x, warp_y);
+1 x .or_else(|| world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
+1 x let height_params = HeightParams {
+1 x nf: 5.0 * cartalith_terrain::terrain_detail_k(gw, p.map_width_km),
+1 x let height = |o: Option<&[f32]>| {
+1 x compute_height(gw, gh, &base_field, &stress.stress_field, &flexure_field, &heterogeneity_field, &age_field, warp_x, warp_y, o, &height_params)
+1 x #[allow(clippy::type_complexity)] // one private hand-off from the orogeny to the join, named field by field where it is read
+1 x let mut envelope: Option<(Vec<f32>, Vec<f32>, Vec<f32>, Vec<cartalith_terrain::belt::MarginLine>, f32, bool, cartalith_terrain::belt::Arcs, Vec<[f32; 2]>)> = None;
+1 x plate_id: &plate_id,
+1 x plates: &plates,
+1 x let old = smooth_orogeny(&build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params), gw, gh, p.tect.blur_r, world);
+1 x height(Some(&old)).into_iter().fold(f32::NEG_INFINITY, f32::max)
+1 x let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, &base_raw, gw, gh, &oro_params);
+1 x let raw0 = height(Some(&oro));
+1 x envelope = Some((raw0, height(Some(&under)), env_m, belt.lines.clone(), top, front, belt.arc.clone(), normal));
+1 x let raw_height = if envelope.is_some() { Vec::new() } else { height(oro.as_deref()) };
+1 x let field = match (&stamps, envelope) {
+1 x (Some((_, zone, fold)), Some((raw0, under, env_m, lines, top, front, arc, normal))) => {
+1 x belt_env = Some(BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps, structure, rise, beds });
+1 x (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height(Some(stamps)), zone, share),
+## only in the new code: 875 lines
+1 x let continental_field = relief::continentality(p);
+1 x });
+1 x let (gpu_set, routing) = relief::devices_and_routing(p);
+1 x let Substrate { plates, plate_id, stress, base_raw, age_field, mut field, oro, window, belt_rock, belt_env } = tectonic_substrate(
+6 x p,
+6 x );
+1 x let sea = relief::arc_islands_sea(p, belt_env.as_ref(), &field);
+1 x let OrogenRelief { orogen_belt, belt_weight, cb7_rock } =
+1 x relief::orogen_relief(p, oro, &stress, belt_rock.as_ref(), belt_env, &mut field);
+1 x let resistance_field = relief::resistance(p, window, &base_raw, &age_field, &plate_id, &plates);
+1 x let mut volcanic_field = vec![0f32; p.gw * p.gh];
+1 x let mut impact_field = vec![0f32; p.gw * p.gh];
+1 x let mut volcano_trace = relief::volcanism(p, volc_count, &stress, &plate_id, &plates, &mut field, &mut volcanic_field);
+1 x relief::craters(p, &mut field, &mut impact_field);
+1 x let (world_top, early_sea) = relief::ceiling(p, &sea, &mut field);
+1 x let sea_level = relief::settle_sea_level(p, &sea, early_sea, &field);
+1 x let land_at_remap =
+1 x relief::remap_land(p, sea_level, sea.causal_sea, belt_weight, belt_rock.is_some(), &volcanic_field, &mut field);
+1 x let super_site = relief::old_volcano_kinds(
+2 x sea_level,
+3 x world_top,
+3 x &base_raw,
+1 x volcano_trace.as_mut(),
+1 x let (mut geology, mut volcanoes) = surface::geology_column(
+1 x &stress,
+1 x &volcanic_field,
+1 x volcano_trace,
+1 x belt_rock.as_ref(),
+1 x cb7_rock.as_ref(),
+1 x let rock = surface::rock_context(p, sea_level, world_top, &geology);
+1 x let constructed = surface::construction(p, sea_level, &rock, &base_raw, &stress, &mut geology, &mut field);
+1 x let flow_area = surface::priming_drainage(p, sea_level, &routing, &field);
+1 x let (temperature, rainfall) = surface::priming_climate(p, sea_level, &climate_params, &weather_params, &flow_area, &field);
+1 x let flow_discharge = surface::precarve_discharge(p, force_precarve_flow, sea_level, &routing, &rainfall, &field);
+1 x let mut st = GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river: None };
+1 x let settled = Settled {
+1 x rock,
+1 x constructed,
+1 x routing: &routing,
+1 x climate_params: &climate_params,
+1 x weather_params: &weather_params,
+2 x stress_field: &stress.stress_field,
+7 x };
+1 x carve::carve_block(p, &settled, &mut st);
+1 x } else {
+66 x }
+1 x cartalith_terrain::stage_trace!("generate_terrain_inner", "S19 carve block", "ran" => p.carve_rivers, "field" => st.field, "rock_top" => st.geology.column().map(|c| &c.rock_top), "rock_sub" => st.geology.column().map(|c| &c.rock_s
+1 x passes::erosion_passes(p, &settled, &mut st);
+1 x late::edifice_pit_fill(p, &volcanic_field, &mut st.field);
+1 x late::late_belt_breach(p, sea_level, sea.causal_sea, orogen_belt, &volcanic_field, &mut st.field);
+1 x late::late_volcano_rows(
+1 x super_site.as_ref(),
+2 x &st.rainfall,
+1 x st.river.as_ref().map(|r| r.channels.chan.as_slice()),
+1 x &mut volcanoes,
+4 x &mut st.field,
+1 x late::coast_hold(p, sea_level, land_at_remap, &mut st.field);
+1 x let GenState { field, resistance_field, geology, temperature, rainfall, flow_discharge, river } = st;
+1 x let Routing { integrate, rough_seed, tilt, .. } = routing;
+1 x let (channels, stream_order, river_mask, river_floor) = match river {
+1 x Some(r) => (Some(r.channels), Some(r.stream_order), Some(r.river_mask), Some(r.river_floor)),
+1 x None => (None, None, None, None),
+2 x plate_id,
+1 x impact_field,
+1 x geology,
+27 x p: &WorldParams,
+2 x tect_plates: usize,
+2 x tect_vel: f64,
+1 x world_structure_arg: Option<WorldStructure<'_>>,
+3 x window_km: f64,
+2 x gpu_stages_used: &mut Vec<String>,
+1 x let warp = substrate::warp(p);
+1 x let (plates, window_id, window_frame) = substrate::plates(p, tect_plates, window_km, window_cf.is_some(), world_structure_arg);
+1 x let plate_id = substrate::plate_id(p, gpu_device, &plates, window_id, warp_x, warp_y, gpu_stages_used);
+1 x let (window_crust, coast_relief) = substrate::window_crust(p, window_km, window_cf, &plate_id, &plates);
+1 x let stress = substrate::stress(p, tect_vel, &plate_id, &plates, window_crust.as_deref());
+1 x let flexure_field = substrate::flexure(p, &stress);
+1 x let (base_raw, base_field) = substrate::base_field(p, gpu_device, &plate_id, &plates, window_crust, coast_relief, gpu_stages_used);
+1 x let age_field = substrate::age(p, &stress);
+1 x let heterogeneity_field = substrate::heterogeneity(p, &age_field, warp_x, warp_y);
+1 x .or_else(|| p.world.then(|| cartalith_terrain::planet_window::PlanetFrame::world(window_km, gw)))
+1 x let height = substrate::HeightFormula {
+1 x gw,
+1 x gh: p.gh,
+1 x base_field: &base_field,
+1 x flexure_field: &flexure_field,
+1 x heterogeneity_field: &heterogeneity_field,
+1 x age_field: &age_field,
+1 x warp_x,
+1 x warp_y,
+1 x params: substrate::height_params(p),
+1 x let substrate::Orogeny { oro, stamps, envelope, arc_stamps } =
+1 x substrate::orogeny(p, tect_plates, tect_vel, window_km, belt_frame, &plate_id, &plates, &stress, &base_raw, &height);
+1 x let (field, belt_env) = substrate::height(p, belt_frame, &stress, &base_raw, &height, oro.as_deref(), stamps.as_ref(), envelope, arc_stamps);
+1 x use super::{GenState, RiverNetwork, Routing, Settled};
+1 x use crate::{sea_level_base_temps, Geology, RockContext, WorldParams};
+2 x use cartalith_climate::{
+2 x apply_climate_moisture_correctors_with, apply_ocean_currents, compute_temperature, simulate_weather_with, ClimateParams, WeatherParams,
+1 x use cartalith_erosion::{recompute_resistance_after_erosion, CoastalParams, StreamPowerParams};
+1 x use cartalith_hydrology::{
+1 x build_channels_routed_with, carve_channel_network, compute_flow_with, river_width_scale_k, routing_view_with, strahler_from_receivers,
+1 x trace_river_polylines, ChannelResult,
+1 x pub(crate) fn carve_block(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
+1 x let pre = st.field.clone();
+1 x light_erosion(p, s.sea_level, &s.rock, s.constructed, s.stress_field, &st.resistance_field, &st.rainfall, &pre, &mut st.geology, &mut st.field);
+1 x threshold_hillslope(p, s.sea_level, &s.rock, &mut st.geology, &mut st.field);
+1 x karst(p, s.sea_level, &s.rock, &st.rainfall, &mut st.geology, &mut st.field);
+1 x dynamic_lithology(p, &pre, &st.field, &mut st.resistance_field);
+1 x rock_glacial(p, s.sea_level, &s.rock, &st.temperature, &mut st.geology, &mut st.resistance_field, &mut st.field);
+1 x coastal(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &mut st.geology, &mut st.field);
+1 x let traced = river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &st.field);
+1 x let river = river_carve(p, s.sea_level, &s.rock, traced, &mut st.geology, &mut st.field);
+1 x postcarve_refresh(
+5 x s.sea_level,
+2 x s.routing,
+3 x s.climate_params,
+3 x s.weather_params,
+2 x &st.field,
+3 x &mut st.temperature,
+3 x &mut st.rainfall,
+4 x &mut st.flow_discharge,
+1 x st.river = Some(river);
+10 x #[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+1 x fn light_erosion(
+16 x sea_level: f64,
+8 x rock: &RockContext,
+1 x constructed: bool,
+3 x stress_field: &[f32],
+2 x resistance_field: &[f32],
+6 x rainfall: &[f32],
+1 x pre: &[f32],
+7 x geology: &mut Geology,
+12 x field: &mut [f32],
+8 x ) {
+29 x let (gw, gh, world) = (p.gw, p.gh, p.world);
+1 x rock.stream_power(geology, field, stress_field, resistance_field, rainfall, gw, gh, &stream_params);
+1 x rock.rebound(geology, field, pre, gw, gh, p.tect.blur_r, world);
+1 x fn threshold_hillslope(p: &WorldParams, sea_level: f64, rock: &RockContext, geology: &mut Geology, field: &mut [f32]) {
+1 x rock.threshold_hillslope(geology, field, gw, gh, world, p.map_width_km, sea_level, p.peak_m);
+1 x fn karst(p: &WorldParams, sea_level: f64, rock: &RockContext, rainfall: &[f32], geology: &mut Geology, field: &mut [f32]) {
+1 x rock.karst(p.geology_karst, geology, field, rainfall, sea_level, p.peak_m);
+1 x fn dynamic_lithology(p: &WorldParams, pre: &[f32], field: &[f32], resistance_field: &mut [f32]) {
+1 x recompute_resistance_after_erosion(resistance_field, pre, field, 6.0);
+1 x fn rock_glacial(
+1 x temperature: &[f32],
+2 x resistance_field: &mut [f32],
+1 x field: &mut Vec<f32>,
+1 x rock.glacial(geology, resistance_field, field, temperature, gw, gh, sea_level, world, p);
+1 x fn coastal(
+5 x routing: &Routing,
+5 x let route = routing_view_with(field, gw, gh, sea_level, world, routing.integrate, routing.tilt);
+1 x let coast_flow = compute_flow_with(gw, gh, &route, Some(rainfall), true, world, routing.rough.as_ref());
+15 x field,
+1 x struct TracedRivers {
+1 x ch: ChannelResult,
+1 x order: Vec<i16>,
+1 x polys: Vec<Vec<(f64, f64)>>,
+1 x half_ws: Vec<f64>,
+1 x lake_surface: Option<Vec<f32>>,
+1 x fn river_trace(
+1 x geology: &Geology,
+5 x field: &[f32],
+1 x ) -> TracedRivers {
+1 x let runoff = rock.runoff(p.geology_karst, geology, field, rainfall, sea_level);
+1 x let flow_for_network = compute_flow_with(gw, gh, &route, Some(&runoff), true, world, routing.rough.as_ref());
+1 x routing.integrate,
+1 x routing.rough.as_ref(),
+1 x rock.carve_widths(p.geology_carve, geology, field, gw, gh, sea_level, &polys, &mut half_ws);
+1 x TracedRivers { ch, order, polys, half_ws, lake_surface }
+1 x fn river_carve(
+1 x traced: TracedRivers,
+1 x ) -> RiverNetwork {
+1 x let TracedRivers { ch, order, polys, half_ws, lake_surface } = traced;
+1 x let pre_carve = rock.on.then(|| field.to_vec());
+1 x carve_channel_network(field, gw, gh, world, &polys, &half_ws, &ch.recv, lake_surface.as_deref(), sea_level, 0.0006)
+1 x rock.strip(geology, pre_carve.as_deref(), field);
+1 x RiverNetwork { channels: ch, stream_order: order, river_mask: rmask, river_floor: rfloor }
+1 x fn postcarve_refresh(
+3 x climate_params: &ClimateParams,
+3 x weather_params: &WeatherParams,
+2 x temperature: &mut Vec<f32>,
+2 x rainfall: &mut Vec<f32>,
+3 x flow_discharge: &mut Vec<f32>,
+1 x *flow_discharge = {
+2 x compute_flow_with(gw, gh, &route, Some(rainfall), true, world, routing.rough.as_ref())
+1 x *temperature = compute_temperature(gw, gh, field, None, climate_params);
+1 x *rainfall = simulate_weather_with(gw, gh, field, p.climate.w_iters, 0.0, weather_params, p.climate.rain_upsample());
+2 x flow_discharge,
+3 x rainfall,
+2 x temperature,
+1 x use crate::{breach_leaves_deep_sea, WorldParams};
+2 x use std::sync::Arc;
+1 x pub(crate) fn edifice_pit_fill(p: &WorldParams, volcanic_field: &[f32], field: &mut [f32]) {
+8 x let (gw, gh) = (p.gw, p.gh);
+1 x cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, field, volcanic_field);
+1 x pub(crate) fn late_belt_breach(
+2 x causal_sea: Option<f64>,
+1 x orogen_belt: Option<Vec<u8>>,
+3 x volcanic_field: &[f32],
+1 x let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh);
+1 x cartalith_terrain::orogen::breach_belt_pits(gw, gh, field, &mask, sea_level, max_depth);
+1 x pub(crate) fn late_volcano_rows(
+2 x world_top: f32,
+1 x super_site: Option<&cartalith_terrain::volcano_kinds::SuperSite>,
+8 x base_raw: &[f32],
+1 x chan: Option<&[u8]>,
+1 x volcanoes: &mut Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+1 x if let (Some(s), Some(v)) = (super_site, volcanoes.as_mut()) {
+1 x cartalith_terrain::volcano_kinds::late_kinds(which, Arc::make_mut(v), field, gw, gh, sea_level, rainfall, chan, p.map_width_km / gw as f64, m_per_unit, world_top);
+1 x && let Some(row) = cartalith_terrain::volcano_kinds::flood_basalt_row(v, field, base_raw, gw, gh, sea_level, p.map_width_km / gw as f64)
+1 x cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, field, sea_level, v);
+1 x cartalith_terrain::lava_flows::lava_benches(v, field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit);
+1 x pub(crate) fn coast_hold(p: &WorldParams, sea_level: f64, land_at_remap: Option<Vec<bool>>, field: &mut [f32]) {
+1 x pub(crate) mod carve;
+1 x pub(crate) mod late;
+1 x pub(crate) mod passes;
+1 x pub(crate) mod relief;
+1 x pub(crate) mod substrate;
+1 x pub(crate) mod surface;
+1 x use crate::{world_sea_level, world_sea_level_without, Geology, RockContext, WorldParams};
+2 x use cartalith_climate::{ClimateParams, WeatherParams};
+1 x use cartalith_hydrology::ChannelResult;
+1 x pub(crate) struct Routing {
+1 x pub(crate) integrate: bool,
+1 x pub(crate) rough: Option<cartalith_hydrology::Roughness>,
+1 x pub(crate) rough_seed: Option<i64>,
+1 x pub(crate) tilt: cartalith_hydrology::FillTilt,
+1 x pub(crate) struct SeaSolver {
+1 x pub(crate) arc_islands: Option<Vec<bool>>,
+1 x pub(crate) causal_sea: Option<f64>,
+1 x impl SeaSolver {
+1 x pub(crate) fn solve(&self, p: &WorldParams, f: &[f32]) -> f64 {
+1 x match &self.arc_islands {
+1 x None => world_sea_level(self.causal_sea.is_some(), f, p.world_structure.continentality),
+1 x pub(crate) struct OrogenRelief {
+1 x pub(crate) orogen_belt: Option<Vec<u8>>,
+1 x pub(crate) belt_weight: Option<Vec<f32>>,
+1 x pub(crate) cb7_rock: Option<Cb7Record>,
+1 x pub(crate) type Cb7Record = (cartalith_terrain::geology::beds::BeltBeds, Vec<f32>);
+1 x pub(crate) type BeltRockRecord = (Vec<u8>, Vec<f32>, cartalith_terrain::planet_window::PlanetFrame);
+1 x pub(crate) struct GenState {
+1 x pub(crate) field: Vec<f32>,
+1 x pub(crate) resistance_field: Vec<f32>,
+1 x pub(crate) geology: Geology,
+1 x pub(crate) temperature: Vec<f32>,
+1 x pub(crate) rainfall: Vec<f32>,
+1 x pub(crate) flow_discharge: Vec<f32>,
+1 x pub(crate) river: Option<RiverNetwork>,
+1 x pub(crate) struct RiverNetwork {
+1 x pub(crate) channels: ChannelResult,
+1 x pub(crate) stream_order: Vec<i16>,
+1 x pub(crate) river_mask: Vec<u8>,
+1 x pub(crate) river_floor: Vec<f32>,
+1 x pub(crate) struct Settled<'a> {
+1 x pub(crate) sea_level: f64,
+1 x pub(crate) world_top: f32,
+1 x pub(crate) rock: RockContext,
+1 x pub(crate) constructed: bool,
+1 x pub(crate) routing: &'a Routing,
+1 x pub(crate) climate_params: &'a ClimateParams,
+1 x pub(crate) weather_params: &'a WeatherParams,
+2 x pub(crate) stress_field: &'a [f32],
+1 x use super::{GenState, Routing, Settled};
+1 x use crate::{refresh_climate, Geology, RockContext, WorldParams};
+1 x use cartalith_climate::tides::{compute_tide_field, TideParams};
+1 x use cartalith_erosion::{
+1 x apply_tidal_sedimentation, recompute_resistance_after_erosion, route_sediment, velocity_erode_kernel, CoastalParams, StreamPowerParams,
+1 x VelocityParams,
+1 x use cartalith_hydrology::compute_flow_routed_with;
+1 x pub(crate) fn erosion_passes(p: &WorldParams, s: &Settled<'_>, st: &mut GenState) {
+4 x let q = &p.passes;
+1 x velocity_pass(p, s.sea_level, &st.rainfall, &mut st.field);
+1 x if q.glacial && !(s.rock.on && p.carve_rivers) {
+1 x s.rock.glacial(&mut st.geology, &mut st.resistance_field, &mut st.field, &st.temperature, gw, gh, s.sea_level, world, p);
+1 x s.rock.coastal(
+3 x &mut st.geology,
+1 x &st.flow_discharge,
+1 x passes: s.rock.clock.coastal_passes(q.coastal_passes).n,
+1 x cartalith_erosion::hillslope_diffuse_to(&mut st.field, gw, gh, q.diffuse_passes, q.diffuse_d, d_scale, world, s.world_top);
+1 x evolve_cycles(
+2 x &s.rock,
+2 x s.stress_field,
+1 x &mut st.resistance_field,
+1 x sediment_fill(
+1 x &st.resistance_field,
+1 x tidal_flats(p, s.sea_level, &mut st.field);
+1 x erode_finish_clamp(s.world_top, &mut st.field);
+1 x cartalith_terrain::stage_trace!("generate_terrain_inner", "S20 erosion passes", "ran" => p.passes.any(), "field" => st.field, "resistance_field" => st.resistance_field, "temperature" => st.temperature, "rainfall" => st.rainfall, "
+1 x fn velocity_pass(p: &WorldParams, sea_level: f64, rainfall: &[f32], field: &mut [f32]) {
+1 x let _ = velocity_erode_kernel(field, Some(rainfall), gw, gh, &vp);
+1 x fn evolve_cycles(
+2 x let pre = field.to_vec();
+2 x rock.stream_power(geology, field, stress_field, resistance_field, rainfall, gw, gh, &sp);
+1 x rock.rebound(geology, field, &pre, gw, gh, p.tect.blur_r, world);
+1 x recompute_resistance_after_erosion(resistance_field, &pre, field, 6.0);
+1 x climate_params,
+1 x weather_params,
+1 x fn sediment_fill(
+1 x *flow_discharge =
+1 x compute_flow_routed_with(gw, gh, field, Some(rainfall), true, world, sea_level, routing.integrate, routing.rough.as_ref(), routing.tilt);
+1 x let pre_route = rock.on.then(|| field.to_vec());
+1 x route_sediment(field, flow_discharge, &supply, gw, gh, sea_level, q.sediment_capacity, world);
+1 x rock.deposit(geology, pre_route.as_deref(), field);
+1 x fn tidal_flats(p: &WorldParams, sea_level: f64, field: &mut [f32]) {
+1 x apply_tidal_sedimentation(field, &tide, sea_level, gw, gh, q.tidal_k);
+1 x fn erode_finish_clamp(world_top: f32, field: &mut [f32]) {
+2 x for v in field.iter_mut() {
+1 x use super::{BeltRockRecord, OrogenRelief, Routing, SeaSolver};
+2 x use crate::{
+1 x fill_tilt_for, late_breach_cells, level_land, open_gpu_set, orogen_relief_stage, roughness_for, BeltEnvelope, Cb8Ground, WorldParams,
+2 x use cartalith_terrain::{
+1 x apply_world_structure_sea_level, compute_resistance, generate_continentality_field, stamp_craters, Plate, StressResult,
+1 x pub(crate) fn continentality(p: &WorldParams) -> Option<Vec<f32>> {
+1 x continental_field
+1 x pub(crate) fn devices_and_routing(p: &WorldParams) -> (Option<cartalith_gpu::GpuDeviceSet>, Routing) {
+1 x (gpu_set, Routing { integrate: p.integrate_drainage, rough, rough_seed, tilt })
+1 x pub(crate) fn arc_islands_sea(p: &WorldParams, belt_env: Option<&BeltEnvelope>, field: &[f32]) -> SeaSolver {
+1 x .map(|b| cartalith_terrain::belt::arc_islands(&b.raw0, field, &b.arc, b.sea, 1.0 - p.world_structure.continentality))
+1 x let causal_sea = belt_env.map(|b| b.sea);
+1 x SeaSolver { arc_islands, causal_sea }
+1 x pub(crate) fn orogen_relief(
+1 x oro: Option<Vec<f32>>,
+7 x stress: &StressResult,
+2 x belt_rock: Option<&BeltRockRecord>,
+1 x mut belt_env: Option<BeltEnvelope>,
+1 x ) -> OrogenRelief {
+1 x apply_world_structure_sea_level(field, p.world_structure.continentality)
+1 x let causal_zone = belt_rock.filter(|_| p.tect.belt_causal).map(|(zone, _, _)| zone.as_slice());
+1 x .zip(belt_rock)
+1 x OrogenRelief { orogen_belt, belt_weight, cb7_rock }
+1 x pub(crate) fn resistance(
+1 x window: bool,
+1 x age_field: &[f32],
+7 x plate_id: &[u16],
+8 x plates: &[Plate],
+2 x ) -> Vec<f32> {
+1 x let resistance_field = if window {
+1 x cartalith_terrain::planet_window::resistance_from_crust(base_raw, age_field)
+1 x compute_resistance(gw, gh, plate_id, plates, age_field)
+1 x resistance_field
+1 x pub(crate) fn volcanism(
+1 x volc_count: i32,
+2 x volcanic_field: &mut [f32],
+1 x ) -> Option<cartalith_terrain::VolcanoTrace> {
+1 x cartalith_terrain::apply_world_structure_sea_level(field, p.world_structure.continentality)
+2 x plates,
+3 x volcanic_field,
+1 x e.rift_bearing = cartalith_terrain::rift_trend::rift_trend(plate_id, plates, gw, gh, world, e.cx, e.cy);
+1 x volcano_trace
+1 x pub(crate) fn craters(p: &WorldParams, field: &mut [f32], impact_field: &mut [f32]) {
+1 x )
+1 x pub(crate) fn ceiling(p: &WorldParams, sea: &SeaSolver, field: &mut [f32]) -> (f32, Option<f64>) {
+1 x sea.solve(p, &old_top)
+1 x (world_top, early_sea)
+1 x pub(crate) fn settle_sea_level(p: &WorldParams, sea: &SeaSolver, early_sea: Option<f64>, field: &[f32]) -> f64 {
+1 x sea.solve(p, field)
+1 x sea_level
+1 x pub(crate) fn remap_land(
+1 x belt_weight: Option<Vec<f32>>,
+1 x belt_drawn: bool,
+1 x ) -> Option<Vec<bool>> {
+1 x Some(b) => b.iter().zip(volcanic_field).map(|(&b, &v)| b.max(v)).collect(),
+1 x None => volcanic_field.to_vec(),
+1 x level_land(p, field, sea_level, Some(&protect), p.hypsometry_kq && belt_drawn, None, gw, gh, world);
+1 x land_at_remap
+1 x pub(crate) fn old_volcano_kinds(
+1 x mut volcano_trace: Option<&mut cartalith_terrain::VolcanoTrace>,
+1 x ) -> Option<cartalith_terrain::volcano_kinds::SuperSite> {
+1 x cartalith_terrain::volcano_kinds::reprofile_calderas(gw, gh, field, &mut t.edifices, cell_km, world_top);
+1 x && let Some(s) = cartalith_terrain::volcano_kinds::supervolcano_site(&t.edifices, field, base_raw, gw, gh, sea_level, cell_km, &drift, p.volc.kinds_force_rare)
+1 x cartalith_terrain::volcano_kinds::stamp_supervolcano(field, volcanic_field, gw, gh, &s, m_per_unit, world_top, p.volc.super_scalloped_rim);
+1 x super_site
+1 x belt_replaces_stamp, gate_peak_m, level_land, peak_from_energy, peak_from_energy_earth, plate_base_blur_r, substrate_basin_ref,
+1 x world_structure_orogeny_ks, BeltEnvelope, WorldParams, PEAK_CM_PER_UNIT,
+1 x use cartalith_terrain::planet_window::PlanetFrame;
+1 x assign_plates, build_age_field, build_orogeny_field, build_plates, compute_flexure, compute_height, compute_heterogeneity, compute_warp,
+1 x gauss_blur, normalize_field, smooth_orogeny, tag_boundary_types, trace_boundaries, HeightParams, OrogenyParams, Plate, StressResult,
+1 x WorldStructure,
+1 x pub(crate) fn warp(p: &WorldParams) -> Option<(Vec<f32>, Vec<f32>)> {
+1 x cartalith_terrain::stage_trace!("tectonic_substrate", "S4a warp", "warp_x" => warp.as_ref().map(|w| &w.0), "warp_y" => warp.as_ref().map(|w| &w.1));
+1 x warp
+1 x #[allow(clippy::type_complexity)] // the plates, then the window's plate map and frame, which exist together or not at all
+1 x pub(crate) fn plates(
+1 x windowed: bool,
+1 x ) -> (Vec<Plate>, Option<Vec<u16>>, Option<PlanetFrame>) {
+1 x let (plates, window_id, window_frame) = if windowed {
+1 x (plates, window_id, window_frame)
+1 x pub(crate) fn plate_id(
+2 x gpu_device: Option<&cartalith_gpu::GpuDevice>,
+1 x window_id: Option<Vec<u16>>,
+1 x warp_x: Option<&[f32]>,
+1 x warp_y: Option<&[f32]>,
+1 x ) -> Vec<u16> {
+1 x .unwrap_or_else(|| assign_plates(gw, gh, world, plates, warp_x, warp_y))
+1 x assign_plates(gw, gh, world, plates, warp_x, warp_y)
+1 x plate_id
+1 x pub(crate) fn window_crust(
+1 x window_cf: Option<(f64, &[f32])>,
+1 x ) -> (Option<Vec<f32>>, Option<Vec<f32>>) {
+1 x cartalith_terrain::planet_window::window_crust(cf, plate_id, plates, p.world_structure.continentality, ocean_depth, gw, cell_km, p.tect.seed)
+1 x (window_crust, coast_relief)
+1 x pub(crate) fn stress(
+1 x window_crust: Option<&[f32]>,
+1 x ) -> StressResult {
+1 x let stress = cartalith_terrain::compute_stress_typed(gw, gh, world, plate_id, plates, tect_vel, p.tect.blur_r, window_crust);
+1 x stress
+1 x pub(crate) fn flexure(p: &WorldParams, stress: &StressResult) -> Vec<f32> {
+1 x flexure_field
+1 x pub(crate) fn base_field(
+1 x window_crust: Option<Vec<f32>>,
+1 x coast_relief: Option<Vec<f32>>,
+2 x ) -> (Vec<f32>, Vec<f32>) {
+1 x (base_raw, base_field)
+1 x pub(crate) fn age(p: &WorldParams, stress: &StressResult) -> Vec<f32> {
+1 x age_field
+1 x pub(crate) fn heterogeneity(p: &WorldParams, age_field: &[f32], warp_x: Option<&[f32]>, warp_y: Option<&[f32]>) -> Vec<f32> {
+1 x let heterogeneity_field = compute_heterogeneity(gw, gh, p.tect.seed, p.map_width_km, world, age_field, warp_x, warp_y);
+1 x heterogeneity_field
+1 x pub(crate) struct HeightFormula<'a> {
+1 x pub(crate) gw: usize,
+1 x pub(crate) gh: usize,
+1 x pub(crate) base_field: &'a [f32],
+1 x pub(crate) flexure_field: &'a [f32],
+1 x pub(crate) heterogeneity_field: &'a [f32],
+1 x pub(crate) age_field: &'a [f32],
+1 x pub(crate) warp_x: Option<&'a [f32]>,
+1 x pub(crate) warp_y: Option<&'a [f32]>,
+1 x pub(crate) params: HeightParams,
+1 x impl HeightFormula<'_> {
+1 x pub(crate) fn of(&self, o: Option<&[f32]>) -> Vec<f32> {
+1 x compute_height(
+1 x self.gw,
+1 x self.gh,
+1 x self.base_field,
+1 x self.stress_field,
+1 x self.flexure_field,
+1 x self.heterogeneity_field,
+1 x self.age_field,
+1 x self.warp_x,
+1 x self.warp_y,
+1 x o,
+1 x &self.params,
+1 x pub(crate) fn height_params(p: &WorldParams) -> HeightParams {
+1 x HeightParams {
+1 x nf: 5.0 * cartalith_terrain::terrain_detail_k(p.gw, p.map_width_km),
+1 x world: p.world,
+1 x pub(crate) struct Orogeny {
+1 x pub(crate) oro: Option<Vec<f32>>,
+1 x pub(crate) stamps: Option<(Vec<f32>, Vec<u8>, Vec<f32>)>,
+1 x pub(crate) envelope: Option<CausalEnvelope>,
+1 x pub(crate) arc_stamps: usize,
+1 x pub(crate) struct CausalEnvelope {
+1 x pub(crate) raw0: Vec<f32>,
+1 x pub(crate) under: Vec<f32>,
+1 x pub(crate) env_m: Vec<f32>,
+1 x pub(crate) lines: Vec<cartalith_terrain::belt::MarginLine>,
+1 x pub(crate) top: f32,
+1 x pub(crate) front: bool,
+1 x pub(crate) arc: cartalith_terrain::belt::Arcs,
+1 x pub(crate) normal: Vec<[f32; 2]>,
+1 x pub(crate) fn orogeny(
+3 x belt_frame: Option<PlanetFrame>,
+2 x height: &HeightFormula<'_>,
+1 x ) -> Orogeny {
+1 x let mut envelope: Option<CausalEnvelope> = None;
+4 x crust: base_raw,
+1 x let old = smooth_orogeny(&build_orogeny_field(&graph.polylines, &stress.stress_field, base_raw, gw, gh, &oro_params), gw, gh, p.tect.blur_r, world);
+1 x height.of(Some(&old)).into_iter().fold(f32::NEG_INFINITY, f32::max)
+1 x let raw = build_orogeny_field(&graph.polylines, &stress.stress_field, base_raw, gw, gh, &oro_params);
+1 x let raw0 = height.of(Some(&oro));
+1 x envelope = Some(CausalEnvelope {
+1 x raw0,
+1 x under: height.of(Some(&under)),
+1 x env_m,
+1 x lines: belt.lines.clone(),
+1 x top,
+1 x front,
+1 x arc: belt.arc.clone(),
+1 x normal,
+1 x Orogeny { oro, stamps, envelope, arc_stamps }
+1 x pub(crate) fn height(
+1 x oro: Option<&[f32]>,
+1 x stamps: Option<&(Vec<f32>, Vec<u8>, Vec<f32>)>,
+1 x envelope: Option<CausalEnvelope>,
+2 x arc_stamps: usize,
+1 x ) -> (Vec<f32>, Option<BeltEnvelope>) {
+1 x let raw_height = if envelope.is_some() { Vec::new() } else { height.of(oro) };
+1 x let field = match (stamps, envelope) {
+1 x (Some((_, zone, fold)), Some(envelope)) => {
+1 x let (field, belt) = causal_height(p, belt_frame, stress, base_raw, zone, fold, share, envelope, arc_stamps);
+1 x belt_env = Some(belt);
+1 x (Some((stamps, zone, _)), None) => cartalith_terrain::belt::keep_coast(&raw_height, &height.of(Some(stamps)), zone, share),
+1 x (field, belt_env)
+1 x #[allow(clippy::too_many_arguments)] // as `height`
+1 x fn causal_height(
+1 x zone: &[u8],
+1 x fold: &[f32],
+1 x share: f64,
+1 x envelope: CausalEnvelope,
+1 x ) -> (Vec<f32>, BeltEnvelope) {
+1 x let CausalEnvelope { raw0, under, env_m, lines, top, front, arc, normal } = envelope;
+1 x (field, BeltEnvelope { env_m, lines, raw0, under, ground, sea, front, arc, arc_stamps, structure, rise, beds })
+1 x use super::{BeltRockRecord, Cb7Record, Routing};
+1 x use crate::{geo_clock, sea_level_base_temps, Geology, GeologyAbsent, RockContext, WorldParams};
+1 x use cartalith_hydrology::{compute_flow_with, routing_view_with};
+1 x use cartalith_terrain::StressResult;
+1 x pub(crate) fn geology_column(
+1 x mut volcano_trace: Option<cartalith_terrain::VolcanoTrace>,
+1 x cb7_rock: Option<&Cb7Record>,
+1 x ) -> (Geology, Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>) {
+1 x let geology = if p.geology_model {
+1 x belt: belt_rock.map(|(zone, fold, frame)| cartalith_terrain::geology::BeltRock {
+1 x cb7: cb7_rock.map(|(beds, cut_m)| cartalith_terrain::geology::Cb7Rock { beds, cut_m }),
+1 x let volcanoes = volcano_trace.take().map(|t| t.edifices).filter(|e| !e.is_empty()).map(Arc::new);
+1 x (geology, volcanoes)
+1 x pub(crate) fn rock_context(p: &WorldParams, sea_level: f64, world_top: f32, geology: &Geology) -> RockContext {
+1 x RockContext {
+1 x pub(crate) fn construction(
+1 x ) -> bool {
+1 x if rock.on && p.relief_model {
+1 x cartalith_terrain::stage_trace!("generate_terrain_inner", "S15 construction", "ran" => rock.on && p.relief_model, "constructed" => constructed, "field" => field);
+1 x constructed
+1 x pub(crate) fn priming_drainage(p: &WorldParams, sea_level: f64, routing: &Routing, field: &[f32]) -> Vec<f32> {
+1 x compute_flow_with(gw, gh, &route, None, false, world, routing.rough.as_ref())
+1 x flow_area
+1 x pub(crate) fn priming_climate(
+1 x flow_area: &[f32],
+1 x let mut temperature = compute_temperature(gw, gh, field, None, climate_params);
+1 x let mut rainfall = simulate_weather_with(gw, gh, field, p.climate.w_iters, 0.0, weather_params, p.climate.rain_upsample());
+1 x flow_area,
+1 x (temperature, rainfall)
+1 x pub(crate) fn precarve_discharge(
+1 x force_precarve_flow: bool,
+1 x let flow_discharge = if p.carve_rivers && !force_precarve_flow {
+1 x flow_discharge

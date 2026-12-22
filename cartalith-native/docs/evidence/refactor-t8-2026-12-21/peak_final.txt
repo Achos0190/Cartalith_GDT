@@ -1,0 +1,14 @@
+0 old peak working set 630.6 MiB, commit 640.1 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 18879 ms
+0 new peak working set 620.0 MiB, commit 629.4 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 31256 ms
+1 new peak working set 621.2 MiB, commit 630.7 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 14897 ms
+1 old peak working set 630.5 MiB, commit 639.9 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 14827 ms
+2 old peak working set 631.8 MiB, commit 641.2 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 13808 ms
+2 new peak working set 622.3 MiB, commit 632.2 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 12533 ms
+3 new peak working set 621.6 MiB, commit 630.8 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 14104 ms
+3 old peak working set 631.7 MiB, commit 641.6 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 10880 ms
+4 old peak working set 632.1 MiB, commit 641.6 MiB |  c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 10217 ms
+4 new peak working set 621.1 MiB, commit 630.8 MiB | 5 c9: land 0.3018, height digest 0x7e7152dc20fdb5c7 | generate 7943 ms
+peak working set MiB   old:    631.7 [630.5..632.1] n=5
+peak working set MiB   new:    621.2 [620.0..622.3] n=5
+peak commit MiB        old:    641.2 [639.9..641.6] n=5
+peak commit MiB        new:    630.8 [629.4..632.2] n=5

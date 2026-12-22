@@ -3342,6 +3342,51 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
       off, is met by never reaching zero).
     - **Ages stay evenly spread,** so a sharp young crater is rare. The design's "a few sharp young ones" is dropped.
     C-6b still shows its frames first (OG-10).
+21. **Night answers** (owner, 2026-12-22):
+    - **The remaining maths calls are matched to the reference too, the town generator first** (new step FX-10c, after
+      FX-10b): ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines take their helper.
+    - **Compile only what is new, and keep SSD writes low:** builder and verifier share one target dir, merged-tree checks
+      reuse `C:/cw/merge-target`, and a gate is not rerun on unchanged code. Generated test sweeps stay near 50 cases, in
+      memory. The proof gates are unchanged.
+    - The owner's two guard changes are committed; the two skill files' text on panics is corrected; old folders in
+      `C:/cw` are deleted, with `keep/br4-water-gaps`, `keep/b43-comments` and `keep/cb9-probes` kept as local branches.
+22. **Morning answers** (owner, 2026-12-22):
+    - **OG-4, Fable review 1 (`FR1.md`): go ahead** with the re-order's preparation and C-2 once the T8 check confirms that
+      nothing moved. The dynamic-lithology fix goes inside C-2. C-2 stays off until its frames are seen (OG-10).
+    - **The climate step before the ice runs on every world,** also with ice off (one more weather run there; amends CO-8's
+      "no added weather run"), on the owner's condition: *"As long as the glaciers and ice erosion are on the places the
+      climate would cause this"*. That is a bar for C-2: glaciers, ice erosion and the drawn ice lie where the climate that
+      feeds them puts them, measured and shown.
+    - **Ice opening a fjord** through the coast hold: its own row after the refactor, with frames.
+    - **NQ-5 widened:** damaged temperature and rainfall cells are repaired like heights, with the count in the message.
+    - **Same-seed regenerate (FX-08):** an edited town that is no longer generated waits in a visible list with a "put it on
+      the map" button; erosion, fjords, painted rock and assistant ground edits are not repeated and the user is warned
+      before the run, while Center landmasses is applied again; a journey over changed ground is laid again (as built); a
+      world whose towns were cleared on purpose stays empty.
+23. **Claude 5.6 models** (owner, 2026-12-22):
+    - **The app's `External` profile gets no default model: people decide themselves** (*"No default, people. Need. To
+      dexide"*). Amends Ruling DQ item 2, which shipped `claude-sonnet-5-5`. **Report only for now**, no app change until
+      the owner says so (`cartalith-native/docs/evidence/llm-claude-5-6-2026-12-22/README.md`).
+    - **For this project's own agents, Sonnet means `claude-sonnet-5-6`** (`.claude/settings.json`, from the next session).
+24. **Shell answers** (owner, 2026-12-22):
+    - **S-04 approved on its pictures** (OG-10): the dock's town thumbnail uses the City Viewer's framing; it merges once
+      its check passes.
+    - **A very wide river is limited in both the thumbnail and the City Viewer:** part of the river shows and the houses
+      keep at least about 60 % of their size. Pictures first.
+    - **The faction names in CIVIL's "Territory, food and resources" are fixed now** (`_fill_faction_economy` used the
+      faction id as an array index).
+25. **Wide rivers approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-shell-followup` merges once checked. **The
+    town framing will also read the drawn river** (`drawn_river`), as its own step with pictures: hamlet 86 on seed 1200
+    loses its river because the frame follows the town model's river instead.
+26. **The lake fixes are approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-og11a-lakes` (L-05, L-06, L-07 and
+    two more paint paths) merges once checked; its H-02 assert only together with NQ-5's wiring. **"Center landmasses"
+    turns the forced lakes too**, fixed now with the regenerate work.
+27. **"Center landmasses" moves the user's marks at the moment it is pressed** (owner, 2026-12-22): everything placed by
+    hand turns with the land at once, not at the next regenerate.
+
+28. **Two older shell bugs are fixed now** (owner, 2026-12-22): Timeline "Exist only" opens the wrong place, and pin
+    colours go stale after a colour change or a move into a new faction. **The crash at exit** (0xC0000005 after
+    `fgui2_walk`, 2 of 10 on the base) is investigated now.
 
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
@@ -3355,11 +3400,18 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
 - **Not decided:** whether the world model itself moves off the equirectangular grid, or the globe is a view and an input
   surface over today's grid. That is the design's first question, with the cost of each.
 - **Nothing is built before the refactor closes.** Fable designs it with world-scale terrain (Fable's scope, 2026-12-06).
-21. **Night answers** (owner, 2026-12-22):
-    - **The remaining maths calls are matched to the reference too, the town generator first** (new step FX-10c, after
-      FX-10b): ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines take their helper.
-    - **Compile only what is new, and keep SSD writes low:** builder and verifier share one target dir, merged-tree checks
-      reuse `C:/cw/merge-target`, and a gate is not rerun on unchanged code. Generated test sweeps stay near 50 cases, in
-      memory. The proof gates are unchanged.
-    - The owner's two guard changes are committed; the two skill files' text on panics is corrected; old folders in
-      `C:/cw` are deleted, with `keep/br4-water-gaps`, `keep/b43-comments` and `keep/cb9-probes` kept as local branches.
+
+## Ruling LE: our own standard instead of the HTML (owner, 2026-12-22)
+
+*"not sure if after all this time we should compare with the html anymore. We've advanced quite a bit"*. Asked how:
+
+1. **The comparison with the HTML app ends.** After the owner has approved the new worlds (C-2, C-5, C-6b and the other
+   world-movers), our own results **with the app's settings** are recorded as the standard the tests guard. Then the old
+   HTML path, and the switches that exist only for it, are removed. Opening old HTML saves keeps working. Until that
+   moment the JS goldens stay as they are: they still guard the steps that must move nothing.
+2. **The maths calls (FX-10b, FX-10c) are switched so that one seed gives one world on every device,** no longer for the
+   HTML's sake: the platform's own `sin`, `exp`, `hypot` and the like may round differently on Windows and Android, while
+   `cartalith-jsmath` is our code. The scope is therefore every such call that shapes a world, port-only ones included.
+
+This ends `PARITY_TESTING.md`'s premise and amends Ruling LC item 2 ("JS goldens never move") from that moment on. For
+new work it takes effect in planning now: no new switch is designed to outlive the owner's approval only for parity.

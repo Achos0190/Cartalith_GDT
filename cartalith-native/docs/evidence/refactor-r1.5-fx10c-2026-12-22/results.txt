@@ -1,0 +1,64 @@
+# Helper and std against V8, chosen arguments (args.js | cmp)
+function	arguments	helper differs from V8	std differs from V8	where std differs
+acos	53	0	1	-0.49999999999999994
+atan2	65	0	5	(0.6,0.8) (-0.6,0.8) (-0.31622776601683794,0.9486832980505138) (-0.32445035435133035,0.9459027262680324) (76.0635285917492,-16.75)
+cos	60	0	1	764.82
+log	51	0	2	3.0 2.394766365626344
+log10	54	0	1	1.0001
+log2	40	no helper	0	
+pow	77	no helper	1	(1.0,NaN)
+sin	60	0	3	0.7853981633974483 -0.7853981633974483 0.7853981633974483
+tan	30	no helper	0	
+
+# Site formulas, std against helper, synthetic inputs (sim)
+formula	cases	f64 differs	stored or decided differs	what is compared
+um_infer_age, every population 20..2 000 000	1999981	41701 (2.085 %)	0	age in whole years
+um_terrain_orient, river axis	199093	34366 (17.261 %)	34366	orient's bits, which site_hash stores
+um_primary_paths_reach, one point after it	199093	29395 (14.764 %)	0	the point at 0.1 m (urban_snap_inputs)
+sea-level temperature, region 55 N to 5 N	7424	275 (3.704 %)	0 of 475136	f32 temperature at 64 heights a row
+the same, whole world	7424	207 (2.788 %)	0 of 475136	f32 temperature at 64 heights a row
+the same, whole world, solstice tilt 23.4	7424	214 (2.883 %)	0 of 475136	f32 temperature at 64 heights a row
+the same, region, solstice tilt -23.4	7424	330 (4.445 %)	0 of 475136	f32 temperature at 64 heights a row
+build_wind Coriolis inv = 1/max(.25,|f|), rows	4000	61 (1.525 %)	0	f32 wind of one gradient
+manual wind direction, whole degrees	360	20 (5.556 %)	0	f32 wind component
+insolation contrast, tilt 0 to 90 by 0.1	901	10 (1.110 %)	10	the f64 factor (every temperature)
+Ekman turn 25 deg (both signs)	4	0	-	cos and sin
+build_flood_field	4000000	82210 (2.055 %)	0	f32 flood value
+clay term of build_resource_potentials	4000000	69996 (1.750 %)	0	f32 clay
+build_landmass_quality area score	1000000	14385 (1.438 %)	0	f32 quality
+magnitude_raw -> river crossing cost	4000000	40229 (1.006 %)	0	f32 router cost (1 + ... + 8 mag ford)
+sail factor from acos, std to_degrees	2000000	528939 (26.447 %)	339229	f64 speed (Barge polar 0,.5,1,.9,.7)
+the same, js_acos but still to_degrees	2000000	518158 (25.908 %)	518158	f64 angle
+build_ecoregions centroid column (384 wide)	20000	2783 (13.915 %)	3	the column
+wild_sig2 exponent floor(log10 x), whole x to 2 000 000	2000000	33113 (1.656 %)	0	the exponent
+wild_sig2 exponent at powers of ten 1e-9..1e15	25	0 (0.000 %)	0	the exponent
+channel_disc mag -> half width	4000000	3592 (0.090 %)	0	ink test d > half_w at integer offsets
+channel_disc amp	4000000	40206 (1.005 %)	0	f32 intensity
+place_province_volcanoes fallback offset	1000000	2788 (0.279 %)	2788	f64 centre
+stamp_one_crater inner ring	2000000	30997 (1.550 %)	0	f32 height after the add
+build_orogeny_field fold	2000000	8428 (0.421 %)	0	f32 height after the add
+sculpt meander, valley	2000000	23712 (1.186 %)	0	f32 height
+icon_brush_stamp dart	2000000	2353 (0.118 %)	0	the cell
+sun vector, 360 whole azimuths, altitude 40	360	today differs 102	helpers without fixing to_radians differs 90	to_radians differs from *PI/180 on 93; at 315/40: today equals V8 true, helpers alone true; 45 deg true 35 deg true to_radians equal
+build_svf 8 directions	8	1 (12.500 %)	1	cos or sin
+wetness index in the render	2000000	88196 (4.410 %)	0	f32 of ln(a/beta)
+strata, dunes, hatching: sin of a large argument	2000000	46038 (2.302 %)	0	8-bit channel, 0.13 of 168
+duration_exponent (v2.71 MANPOWER_WAR_EXPONENT)	1	false	-	1.552529583537226 against 1.552529583537226
+
+# pow, tan and log2: std against V8 (pw.js | pw)
+function	arguments	std differs from V8	as f32
+pow, site exponents (0.15 to 3, -2 to -0.22), bases 0 to 5	60000	27	0
+pow(area, m), bases 1 to 1e6	60000	32	0
+pow(10, x)	60000	29	0
+_umHarbourScale pow(pop/3000, 0.4), pops 1..40000	40000	14	0
+channelThreshold pow, density 0.5 to 2	60000	31	0
+tan, 0 to 89 degrees	60000	2441	0
+log2, 1e-3 to 4e4	60000	235	0
+log2, whole numbers 1..20000 (assign_plates)	20000	25	0
+pow(x, 2) against x*x (powi)	60000	0	0
+pow(x, 3) against x*x*x (powi)	60000	15819	0
+
+# hs
+harbour_scale differs for populations [2650, 10599, 10950, 11334, 20845, 20848, 22168, 24668, 27760, 28275, 33012, 36410, 36651, 37350]
+ceil(log2 n), n 1..65536, differs at []
+1.05^n powi against Math.pow differs at n [4, 12]

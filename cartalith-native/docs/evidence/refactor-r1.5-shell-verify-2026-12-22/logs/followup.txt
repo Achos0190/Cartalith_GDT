@@ -1,0 +1,127 @@
+== fol_viewer_desktop rc=0 25s script_errors=0
+SHV form phone=false tablet=false after=true leg=viewer units=(1600.0, 900.0)
+SHV RESULT PASS checks=18 fails=0
+== fol_viewer_phone rc=0 18s script_errors=0
+SHV form phone=true tablet=false after=true leg=viewer units=(1080.0, 2340.0)
+SHV RESULT PASS checks=2 fails=0
+== mut_factions_desktop_names_by_place rc=1 16s script_errors=0
+MUTANT names_by_place 1 ['SHV FAIL factions as generated: 6 rows, each under its own faction\'s name  -- [[1, "Aurelia", "23\u202f166", ""], [2, "Veldmark", "18\u202f936", "Veldmark -- 29\u202f770 km², 23\u202f166 people, feeds itself with 25\u202f194 to spare."], [3, "Korrath", "45\u202f639", "Korrath -- 67\u202f756 km²', 'SHV FAIL factions after + Add faction: each pin colour is its faction\'s  -- [["Faction 7", 
+== mut_frame_desktop_limit_40 rc=1 17s script_errors=0
+MUTANT limit_40 1 ['SHV FAIL frame: houses keep 60 % in five window shapes, all towns  -- [[104, "dock 1:1", 0.4], [104, "5:3", 0.4], [104, "3:5", 0.4], [104, "4:1", 0.4], [104, "1:4", 0.4], [139, "dock 1:1", 0.5], [139, "5:3", 0.5], [139, "3:5", 0.5]]', 'SHV FAIL frame: 50 generated towns: built mass inside, water reached by 10 m, 60 % kept unless those 10 m ask for more  -- [[0, [P: (88.92654, -91.65847), S: (148.5
+== fol_frame_desktop_arch rc=0 93s script_errors=0
+SHV form phone=false tablet=false after=true leg=frame units=(1600.0, 900.0)
+SHV info S-04 groups { "capital/riverthrough/wall": 2, "capital/river/wall": 2, "village/riverthrough/open": 5, "city/river/wall": 1, "town/riverthrough/wall": 1, "hamlet/riverthrough/open": 41, "town/coast/wall": 1, "hamlet/river/open": 75, "hamlet/coast/open": 8, "town/bay/wall": 2, "hamlet/bay/open": 31, "hamlet/landlocked/open": 39 }
+SHV info frame: 14 of 50 generated towns fall under 60 % through the 10 m rule
+SHV RESULT PASS checks=3 fails=0
+Q8 DONE
+SHV form phone=false tablet=false after=true leg=gap units=(1600.0, 900.0)
+SHV info gap: Simulated 6 steps (50 yr each), 0 AD -> 300 AD. 0 settlements remain. 146488 died, 16921 migrated (10234 lost in transit/diaspora), 237 settlements failed/abandoned.
+SHV ok   gap fixture: the run recorded years  -- [0, 50, 100, 150, 200, 250, 300]
+SHV info gap year 0: map shows 237 of 237 places, 0 of them stand at another place's number
+SHV info gap year 50: map shows 102 of 237 places, 98 of them stand at another place's number
+SHV info gap year 100: map shows 7 of 237 places, 6 of them stand at another place's number
+SHV info gap year 150: map shows 0 of 237 places, 0 of them stand at another place's number
+SHV info gap year 200: map shows 0 of 237 places, 0 of them stand at another place's number
+SHV info gap year 250: map shows 0 of 237 places, 0 of them stand at another place's number
+SHV info gap year 300: map shows 0 of 237 places, 0 of them stand at another place's number
+SHV FAIL gap: with Exist only on, every pin on the map carries its own place's number  -- worst year [98, 50, 4]
+SHV FAIL gap: clicking a pin selects that place  -- 25 of 25 select another: ["Qiromarrest -> Zafashkadrest", "Aelsila\'elshade -> Welawelanessrevshallows", "Mornulveness -> Yusnashharwell"]
+SHV RESULT FAIL checks=3 fails=2
+== fol_colours_desktop
+SHV form phone=false tablet=false after=true leg=colours units=(1600.0, 900.0)
+SHV ok   colours as generated  -- []
+SHV FAIL colours after a colour pick for faction 2  -- ["Veldmark roster 0afa14, map 56b4e9 (43 places)"]
+SHV FAIL colours after + Add faction  -- ["Veldmark roster 0afa14, map 56b4e9 (43 places)", "Faction 7 roster 3f39c6, map fallback e69f00 (0 places)"]
+SHV info colours: dialog 'Factions' ok 'Close'
+SHV info colours: dialog 'Move polity?' ok 'Move'
+SHV FAIL colours after the largest place joins the new faction  -- ["Veldmark roster 0afa14, map 56b4e9 (43 places)", "Faction 7 roster 3f39c6, map fallback e69f00 (1 places)"]
+SHV FAIL colours after removing it again  -- ["Veldmark roster 0afa14, map 56b4e9 (43 places)"]
+SHV RESULT FAIL checks=5 fails=4
+== fol_factions_desktop
+SHV form phone=false tablet=false after=true leg=factions units=(1600.0, 900.0)
+SHV ok   factions as generated: ids are 1..6 without a gap  -- [1, 2, 3, 4, 5, 6]
+SHV ok   factions as generated: each pin colour is its faction's  -- []
+SHV ok   factions as generated: 6 rows, each under its own faction's name  -- []
+SHV ok   factions after + Add faction: ids are 1..7 without a gap  -- [1, 2, 3, 4, 5, 6, 7]
+SHV FAIL factions after + Add faction: each pin colour is its faction's  -- [["Faction 7", "3f39c6", "none"]]
+SHV ok   factions after + Add faction: 7 rows, each under its own faction's name  -- []
+SHV ok   factions after two colour picks: ids are 1..7 without a gap  -- [1, 2, 3, 4, 5, 6, 7]
+SHV ok   factions after two colour picks: each pin colour is its faction's  -- []
+SHV ok   factions after two colour picks: 7 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 1: ids are 1..6 without a gap  -- [1, 2, 3, 4, 5, 6]
+SHV ok   factions after removal 1: each pin colour is its faction's  -- []
+SHV ok   factions after removal 1: 6 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 2: ids are 1..5 without a gap  -- [1, 2, 3, 4, 5]
+SHV ok   factions after removal 2: each pin colour is its faction's  -- []
+SHV ok   factions after removal 2: 5 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 3: ids are 1..4 without a gap  -- [1, 2, 3, 4]
+SHV ok   factions after removal 3: each pin colour is its faction's  -- []
+SHV ok   factions after removal 3: 4 rows, each under its own faction's name  -- []
+SHV ok   factions after adding one back: ids are 1..5 without a gap  -- [1, 2, 3, 4, 5]
+SHV ok   factions after adding one back: each pin colour is its faction's  -- []
+SHV ok   factions after adding one back: 5 rows, each under its own faction's name  -- []
+SHV RESULT FAIL checks=21 fails=1
+== fol_factions_tablet
+SHV form phone=false tablet=true after=true leg=factions units=(1280.0, 800.0)
+SHV ok   factions as generated: ids are 1..6 without a gap  -- [1, 2, 3, 4, 5, 6]
+SHV ok   factions as generated: each pin colour is its faction's  -- []
+SHV ok   factions as generated: 6 rows, each under its own faction's name  -- []
+SHV ok   factions after + Add faction: ids are 1..7 without a gap  -- [1, 2, 3, 4, 5, 6, 7]
+SHV FAIL factions after + Add faction: each pin colour is its faction's  -- [["Faction 7", "3f39c6", "none"]]
+SHV ok   factions after + Add faction: 7 rows, each under its own faction's name  -- []
+SHV ok   factions after two colour picks: ids are 1..7 without a gap  -- [1, 2, 3, 4, 5, 6, 7]
+SHV ok   factions after two colour picks: each pin colour is its faction's  -- []
+SHV ok   factions after two colour picks: 7 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 1: ids are 1..6 without a gap  -- [1, 2, 3, 4, 5, 6]
+SHV ok   factions after removal 1: each pin colour is its faction's  -- []
+SHV ok   factions after removal 1: 6 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 2: ids are 1..5 without a gap  -- [1, 2, 3, 4, 5]
+SHV ok   factions after removal 2: each pin colour is its faction's  -- []
+SHV ok   factions after removal 2: 5 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 3: ids are 1..4 without a gap  -- [1, 2, 3, 4]
+SHV ok   factions after removal 3: each pin colour is its faction's  -- []
+SHV ok   factions after removal 3: 4 rows, each under its own faction's name  -- []
+SHV ok   factions after adding one back: ids are 1..5 without a gap  -- [1, 2, 3, 4, 5]
+SHV ok   factions after adding one back: each pin colour is its faction's  -- []
+SHV ok   factions after adding one back: 5 rows, each under its own faction's name  -- []
+SHV RESULT FAIL checks=21 fails=1
+== fol_factions_phone
+SHV form phone=true tablet=false after=true leg=factions units=(1080.0, 2340.0)
+SHV ok   factions as generated: ids are 1..6 without a gap  -- [1, 2, 3, 4, 5, 6]
+SHV ok   factions as generated: each pin colour is its faction's  -- []
+SHV ok   factions as generated: 6 rows, each under its own faction's name  -- []
+SHV ok   factions after + Add faction: ids are 1..7 without a gap  -- [1, 2, 3, 4, 5, 6, 7]
+SHV FAIL factions after + Add faction: each pin colour is its faction's  -- [["Faction 7", "3f39c6", "none"]]
+SHV ok   factions after + Add faction: 7 rows, each under its own faction's name  -- []
+SHV ok   factions after two colour picks: ids are 1..7 without a gap  -- [1, 2, 3, 4, 5, 6, 7]
+SHV ok   factions after two colour picks: each pin colour is its faction's  -- []
+SHV ok   factions after two colour picks: 7 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 1: ids are 1..6 without a gap  -- [1, 2, 3, 4, 5, 6]
+SHV ok   factions after removal 1: each pin colour is its faction's  -- []
+SHV ok   factions after removal 1: 6 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 2: ids are 1..5 without a gap  -- [1, 2, 3, 4, 5]
+SHV ok   factions after removal 2: each pin colour is its faction's  -- []
+SHV ok   factions after removal 2: 5 rows, each under its own faction's name  -- []
+SHV ok   factions after removal 3: ids are 1..4 without a gap  -- [1, 2, 3, 4]
+SHV ok   factions after removal 3: each pin colour is its faction's  -- []
+SHV ok   factions after removal 3: 4 rows, each under its own faction's name  -- []
+SHV ok   factions after adding one back: ids are 1..5 without a gap  -- [1, 2, 3, 4, 5]
+SHV ok   factions after adding one back: each pin colour is its faction's  -- []
+SHV ok   factions after adding one back: 5 rows, each under its own faction's name  -- []
+SHV RESULT FAIL checks=21 fails=1
+== fol_frame_desktop_s1200 rc=0 250s script_errors=0
+SHV form phone=false tablet=false after=true leg=frame units=(1600.0, 900.0)
+SHV info S-04 groups { "capital/river/wall": 7, "hamlet/river/open": 187, "village/river/open": 4, "town/river/wall": 2, "hamlet/riverthrough/open": 28, "hamlet/coast/open": 1, "hamlet/landlocked/open": 4, "hamlet/bay/open": 4 }
+SHV ok   frame: houses keep 60 % in five window shapes, all towns  -- []
+SHV ok   frame: nothing of the built mass is lost to the water  -- []
+SHV ok   frame: 50 generated towns: built mass inside, water reached by 10 m, 60 % kept unless those 10 m ask for more  -- []
+SHV info frame: 14 of 50 generated towns fall under 60 % through the 10 m rule
+SHV RESULT PASS checks=3 fails=0
+== fol_frame_desktop_s483920 rc=0 271s script_errors=0
+SHV form phone=false tablet=false after=true leg=frame units=(1600.0, 900.0)
+SHV info S-04 groups { "capital/river/wall": 7, "capital/coast/wall": 1, "hamlet/river/open": 152, "town/river/wall": 4, "village/river/open": 1, "capital/riverthrough/wall": 1, "hamlet/riverthrough/open": 54, "hamlet/landlocked/open": 9, "hamlet/bay/open": 9 }
+SHV ok   frame: houses keep 60 % in five window shapes, all towns  -- []
+SHV ok   frame: nothing of the built mass is lost to the water  -- []
+SHV ok   frame: 50 generated towns: built mass inside, water reached by 10 m, 60 % kept unless those 10 m ask for more  -- []
+SHV info frame: 14 of 50 generated towns fall under 60 % through the 10 m rule
+SHV RESULT PASS checks=3 fails=0

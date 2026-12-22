@@ -1,0 +1,45 @@
+bench 0 before working set 647.2 commit 857.2 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 0 after working set 647.6 commit 858.5 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 1 after working set 647.9 commit 859.4 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 1 before working set 647.3 commit 857.0 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 2 before working set 647.4 commit 854.7 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 2 after working set 647.7 commit 859.0 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 3 after working set 647.8 commit 858.1 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 3 before working set 647.7 commit 856.3 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 4 before working set 647.4 commit 858.5 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+bench 4 after working set 647.8 commit 858.4 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+= bench      before peak working set    647.4 [647.2..647.7] MiB n=5
+= bench      before peak commit         857.0 [854.7..858.5] MiB n=5
+= bench      after  peak working set    647.8 [647.6..647.9] MiB n=5
+= bench      after  peak commit         858.5 [858.1..859.4] MiB n=5
+= bench      digests seen: ['DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235']
+region3200 0 before working set 622.8 commit 632.5 height digest 0x7e7152dc20fdb5c7
+region3200 0 after working set 620.7 commit 630.1 height digest 0x7e7152dc20fdb5c7
+region3200 1 after working set 622.3 commit 631.9 height digest 0x7e7152dc20fdb5c7
+region3200 1 before working set 621.5 commit 631.4 height digest 0x7e7152dc20fdb5c7
+region3200 2 before working set 622.1 commit 632.0 height digest 0x7e7152dc20fdb5c7
+region3200 2 after working set 622.0 commit 632.0 height digest 0x7e7152dc20fdb5c7
+region3200 3 after working set 622.7 commit 632.6 height digest 0x7e7152dc20fdb5c7
+region3200 3 before working set 622.5 commit 632.2 height digest 0x7e7152dc20fdb5c7
+region3200 4 before working set 620.5 commit 630.1 height digest 0x7e7152dc20fdb5c7
+region3200 4 after working set 620.6 commit 630.2 height digest 0x7e7152dc20fdb5c7
+= region3200 before peak working set    622.1 [620.5..622.8] MiB n=5
+= region3200 before peak commit         632.0 [630.1..632.5] MiB n=5
+= region3200 after  peak working set    622.0 [620.6..622.7] MiB n=5
+= region3200 after  peak commit         631.9 [630.1..632.6] MiB n=5
+= region3200 digests seen: ['height digest 0x7e7152dc20fdb5c7']
+world40k 0 before working set 486.7 commit 493.0 height digest 0x5357836a5dd3d9d8
+world40k 0 after working set 486.1 commit 492.1 height digest 0x5357836a5dd3d9d8
+world40k 1 after working set 488.0 commit 494.7 height digest 0x5357836a5dd3d9d8
+world40k 1 before working set 486.9 commit 493.1 height digest 0x5357836a5dd3d9d8
+world40k 2 before working set 487.8 commit 494.4 height digest 0x5357836a5dd3d9d8
+world40k 2 after working set 486.7 commit 492.6 height digest 0x5357836a5dd3d9d8
+world40k 3 after working set 485.7 commit 491.4 height digest 0x5357836a5dd3d9d8
+world40k 3 before working set 485.7 commit 491.3 height digest 0x5357836a5dd3d9d8
+world40k 4 before working set 486.9 commit 492.9 height digest 0x5357836a5dd3d9d8
+world40k 4 after working set 486.9 commit 492.8 height digest 0x5357836a5dd3d9d8
+= world40k   before peak working set    486.9 [485.7..487.8] MiB n=5
+= world40k   before peak commit         493.0 [491.3..494.4] MiB n=5
+= world40k   after  peak working set    486.7 [485.7..488.0] MiB n=5
+= world40k   after  peak commit         492.6 [491.4..494.7] MiB n=5
+= world40k   digests seen: ['height digest 0x5357836a5dd3d9d8']

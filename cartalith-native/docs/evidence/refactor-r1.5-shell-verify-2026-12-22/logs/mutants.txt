@@ -1,0 +1,36 @@
+CONTROL sort: rc=0 []
+MUTANT 1 FX-03 tie key dropped [sort]: KILLED rc=1 ['SHV FAIL FX-03 100 sorts over 50 lists (missing keys, int and float mixed, INF, 17 to 90 rows) equal a stable selection  -- 100 wrong', 'SHV FAIL FX-03 irreflexive, asymmetric, total and transitive over 15 k
+CONTROL save: rc=0 []
+MUTANT 2 FX-13 route name grouped [save]: KILLED rc=1 ['SHV FAIL FX-13 plan_route_name is plain  -- From Distance measure (12\u202f345 km straight)', 'SHV FAIL FX-13 the diagnostic report  -- 9146 characters']
+CONTROL menus: rc=0 597
+MUTANT 3 S-03 submenu rows listed as commands [menus]: KILLED rc=0 639
+CONTROL foodshed: rc=1 ['FOODSHED  FAIL  no row: missing ["civ_food_shed()","ECONOMY_SCOPE.md"] -- drew "Food shed: — no row for this settlement. The engine returned nothing for it, as ', 'FOODSHED  === 1 FAILURES ===']
+MUTANT 10a separator back to a space [foodshed]: KILLED rc=1 ['FOODSHED  FAIL  supplied: missing ["Food shed: supports 12\u202f401 people","8\u202f100 from its own catchment","3\u202f201 from the countryside within land reach","1\u202f100 imported from 4 settl
+CONTROL peptraj: rc=0 []
+MUTANT 10b separator back to a space [peptraj]: KILLED rc=1 ["PEPTRAJ  FAIL  trajectory row population '2\u202f158' is drawn on screen", "PEPTRAJ  FAIL  trajectory row population '2\u202f658' is drawn on screen"]
+CONTROL jpunits: rc=1 ['UNITS   FAIL  seed 77021 [mi] no unconverted km VALUE this view owns (1 new, 0 known-and-reported: [])', 'UNITS   FAIL  seed 77021 [nmi] no unconverted km VALUE this view owns (1 new, 0 known-and-reported: [])']
+MUTANT 10c separator back to a space [jpunits]: KILLED rc=1 ['UNITS   FAIL  seed 483920 [mi] headline is plan.km / 1.609344 (measured 1822.690377)', 'UNITS   FAIL  seed 77021 [mi] headline is plan.km / 1.609344 (measured 2133.734048)']
+CONTROL statusbar4: rc=0 []
+MUTANT 10e bar height not reserved [statusbar4]: KILLED rc=1 ['SB4 FAIL  bar holds its tallest content, never under --sbH  -- drawn 26, button 26, artboard 26']
+MUTANTS DONE
+CONTROL thumbs: rc=1 ["SHV FAIL S-04 10 towns: the dock's picture is the one the City Viewer's old box gives  -- worst 0 px", 'SHV RESULT FAIL checks=2 fails=1']
+MUTANT 4 S-04 dock box without the river [thumbs]: KILLED rc=1 ["SHV FAIL S-04 10 towns: the dock's picture is the one the City Viewer's old box gives  -- worst 4027 px"]
+CONTROL tester: rc=1 ['SHV FAIL e1 text 1.00 top: no button lies over the dial', 'SHV FAIL e1 text 1.00 end: no button lies over the dial', 'SHV RESULT FAIL checks=12 fails=2']
+MUTANT 6 e1 text column under the bar [tester]: KILLED rc=1 ['SHV FAIL e1 text 1.30 top: no readout or button lies over the pressure bar', 'SHV FAIL e1 text 1.50 end: no readout or button lies over the pressure bar']
+CONTROL rules: rc=0 []
+MUTANT 7 e2 column straight in the dialog [rules]: SURVIVED rc=0 []
+CONTROL bar: rc=0 []
+MUTANT 8 g1 height not reserved [bar]: KILLED rc=1 ['SHV FAIL g1 text 1.00: one bar in every state  -- { "y=764.00 h=36.00": "{  } button false", "y=755.00 h=45.00": "{  } button true" }', 'SHV FAIL g1 text 0.90: one bar in every state  -- { "y=764.00 h=36.00"
+CONTROL ms1unit: rc=0 []
+MUTANT 10f bar height not reserved [ms1unit]: KILLED rc=1 ['FAIL  status bar drawn 72 px tall; want 44 + 1 dp = 90.0 px (+-1)', 'RESULT: FAIL (1 failed, 7 checks)']
+MUTANTS DONE
+CONTROL rules: rc=0 []
+MUTANT 7b e2 left pane without its scroller [rules]: KILLED rc=1 ['SHV FAIL e2 first open: footer on screen', 'SHV FAIL e2 1 px taller: footer on screen']
+MUTANTS DONE
+CONTROL cp47: rc=0 []
+MUTANT 10d separator back to a comma [cp47]: KILLED rc=1 ["[desktop]   FAIL the sentence is the scope's in the km unit (Map width 800 km → 1,200 km: 2 paint marks kept their real size and position; 1 now on water is hidden, not deleted.)"]
+MUTANTS DONE
+== mut_fx12p_desktop_ctl rc=0 24s script_errors=0
+ctl 0 ['FX12P RESULT PASS checks=50 fails=0']
+== mut_fx12p_desktop_swallow rc=1 24s script_errors=0
+swallow 1 ['FX12P FAIL  e1 pen over the rows: first and last samples both read  -- —', 'FX12P FAIL  e1 pen over the rows: read as a pen, tilt 30 degrees', 'FX12P FAIL  e1 pen over the canvas: first and last samples both read  -- —', 'FX12P FAIL  e1 pen over the canvas: read as a pen, tilt 30 degrees']

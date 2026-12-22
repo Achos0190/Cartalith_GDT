@@ -1,0 +1,13 @@
+239d6997 | T8-a 1: S2, S3, S5, S6, S7 into stages::relief | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+3b071c96 | T8-a 2: S8 and S9 into stages::relief | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+8bb91c5d | T8-a 3: S10 to S13 into stages::relief | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+5cb8a738 | T8-a 4: S14 and S15 into stages::surface | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+642aca94 | T8-a 5: S16 to S18 into stages::surface | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+9cc521d5 | T8-a 6: S19, the carve block, into stages::carve over GenState | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+8a688839 | T8-a 7: S20, the erosion passes, into stages::passes | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+78946ed3 | T8-a 8: S21 to S24 into stages::late, and the driver | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+43db4adf | T8-b 1: S4a to S4d into stages::substrate | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+27f01901 | T8-b 2: S4e to S4i into stages::substrate | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+fb7c1f43 | T8-b 3: S4j, the orogeny, into stages::substrate | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+50bea295 | T8-b 4: S4k, the height, into stages::substrate, and the driver | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235
+35c3167e | T8-b 5: comments and imports after the stage split | trace 44/44 IDENTICAL | DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235

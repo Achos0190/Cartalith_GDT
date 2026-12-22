@@ -32,6 +32,7 @@
 //! `SNAP_REPS`, timed repetitions per kernel, default 3).
 
 use super::*;
+use cartalith_terrain::{build_age_field, compute_flexure, compute_heterogeneity, gauss_blur};
 use std::time::Instant;
 
 /// Reads an integer environment variable, or `default`.

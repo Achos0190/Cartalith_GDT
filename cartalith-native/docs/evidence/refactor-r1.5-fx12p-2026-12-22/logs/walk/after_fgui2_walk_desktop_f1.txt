@@ -1,0 +1,4 @@
+WALK 597 command rows
+WALK windows walked: 66
+WALK ok    every walked window keeps its controls inside it and clear of each other  -- 0 issues in 66 windows
+WALK ---- 1 checks, PASS ----

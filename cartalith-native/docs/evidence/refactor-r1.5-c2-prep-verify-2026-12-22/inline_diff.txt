@@ -1,0 +1,124 @@
+##### generate_terrain_inner through tail_reference: old 9008 tokens, new 9152
+  as_ref ( ) ) ; let << rough >> => << routing >> = roughness_for ( p
+  ) ) ; let rough = << roughness_for ( p ) ; let rough_seed = rough . as_ref ( ) . map ( | _ | p . tect . seed as i64 ) ; let tilt = fill_tilt_for >> => << Routing :: of >> ( p ) ;
+  is_some ( ) , "rough_seed" => <<  >> => << routing . >> rough_seed , "tilt" =>
+  rough_seed , "tilt" => format! ( << "{tilt:?}" >> => << "{:?}" , routing . tilt >> ) ) ; (
+  ) ) ; ( gpu_set , << Routing { integrate : p . integrate_drainage , rough , rough_seed , tilt } >> => << routing >> ) ; let Substrate
+  SeaSolver { arc_islands , causal_sea } <<  >> => << ; let resistance_field = let ( gw , gh ) = ( p . gw , p . gh ) ; let resistance_field = if window { cartalith_terrain :: planet_window :: resistance_from_crust ( base_raw , age_field ) } else { compute_resistance ( gw , gh , plate_id , plates , age_field ) } ; cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , "S7 resistance" , "resistance_field" => resistance_field ) ; resistance_field >> ; let OrogenRelief {
+  orogen_belt , belt_weight , cb7_rock } << ; let resistance_field = let ( gw , gh ) = ( p . gw , p . gh ) ; let resistance_field = if window { cartalith_terrain :: planet_window :: resistance_from_crust ( base_raw , age_field ) } else { compute_resistance ( gw , gh , plate_id , plates , age_field ) } ; cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , "S7 resistance" , "resistance_field" => resistance_field ) ; resistance_field >> => <<  >> ; crate :: progress
+  ; let ( mut geology , << mut >> => <<  >> volcanoes ) = let
+  ) ; let flow_discharge = if << p >> => << here >> . carve_rivers && !
+  let flow_discharge = if p . << carve_rivers && ! force_precarve_flow { Vec :: new ( ) } else >> => << 0 >> { let route =
+  . as_ref ( ) ) } <<  >> => << else { Vec :: new ( ) } >> ; cartalith_terrain :: stage_trace!
+  , flow_discharge , river : None <<  >> => << , volcanoes >> } ; let settled
+  : & stress . stress_field , <<  >> => << causal_sea : sea . causal_sea , volcanic_field : & volcanic_field , super_site : super_site . as_ref ( ) , base_raw : & base_raw , } ; let tail = if p . causal_tail { tails :: tail_causal } else { tails :: tail_reference >> } ; if p
+  "resistance_field" => resistance_field ) ; ; <<  >> => << ; >> let ( gw ,
+  p . world ) ; if << rock >> => << here >> . on && p
+  world ) ; if rock . << on >> => << 0 >> && p . passes
+  = Some ( river ) ; << ; >> => <<  >> } else { crate
+  . construction ) ) ) ; << if p . passes . any ( ) { >> => <<  >> let ( gw ,
+  & p . passes ; if <<  >> => << here . 0 && >> q . glacial &&
+  passes ; if q . glacial << && ! ( rock . on && p . carve_rivers ) >> => <<  >> { rock . glacial
+  "generate_terrain_inner" , "S20b glacial" , "ran" => <<  >> => << here . 0 && >> q . glacial &&
+  , "ran" => q . glacial << && ! ( rock . on && p . carve_rivers ) >> => <<  >> , "field" => field
+  & p . passes ; if <<  >> => << here . 0 && >> q . coastal &&
+  passes ; if q . coastal << && ! p . carve_rivers >> => <<  >> { rock . coastal
+  "generate_terrain_inner" , "S20c coastal" , "ran" => <<  >> => << here . 0 && >> q . coastal &&
+  , "ran" => q . coastal << && ! p . carve_rivers >> => <<  >> , "field" => field
+  field , 6.0 ) ; } << refresh_climate >> => << refresh_climate_routed >> ( p , sea_level
+  } refresh_climate ( p , sea_level <<  >> => << , routing >> , field , climate_params
+  "field" => field ) ; ; <<  >> => << if p . passes . any ( ) { >> for v in field
+  v = world_top ; } } <<  >> => << } >> cartalith_terrain :: stage_trace! (
+  "field" => field ) ; ; << refresh_climate >> => << if p . passes . any ( ) { refresh_climate_routed >> ( p , sea_level
+  ; refresh_climate ( p , sea_level <<  >> => << , routing >> , field , climate_params
+  , rainfall , flow_discharge ) ; <<  >> => << } >> cartalith_terrain :: stage_trace! (
+  "flow_discharge" => flow_discharge ) ; ; << } >> => <<  >> cartalith_terrain :: stage_trace! (
+  c . construction ) ) ) << ; >> => <<  >> ; let ( gw
+  "field" => field ) ; ; << let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; >> => <<  >> if let ( Some
+  s , m_per_unit ) ; } <<  >> => << cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , "S23a supervolcano row" , "volcanoes" => format! ( "{volcanoes:?}" ) ) ; ; let chan = st . river . as_ref ( ) . map ( | r | r . channels . chan . as_slice ( ) ) ; let ( gw , gh ) = ( p . gw , p . gh ) ; >> if ( p .
+  m_per_unit , world_top ) ; } <<  >> => << cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , "S23b late kinds" , "field" => field , "volcanoes" => format! ( "{volcanoes:?}" ) ) ; ; let ( gw , gh ) = ( p . gw , p . gh ) ; >> if p . volc
+  push ( row ) ; } <<  >> => << cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , "S23c flood basalt row" , "volcanoes" => format! ( "{volcanoes:?}" ) ) ; ; let ( gw , gh , world ) = ( p . gw , p . gh , p . world ) ; >> if p . volc
+  Some ( v ) = volcanoes << . as_deref ( ) >> => <<  >> { cartalith_terrain :: edifice_pits
+  sea_level , v ) ; } <<  >> => << cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , "S23d dry active craters" , "field" => field ) ; ; let ( gw , gh ) = ( p . gw , p . gh ) ; >> if p . volc
+  Some ( v ) = volcanoes << . as_deref ( ) >> => <<  >> { let m_per_unit =
+  cartalith_terrain :: stage_trace! ( "generate_terrain_inner" , << "S23 late volcano rows" >> => << "S23e lava benches" >> , "field" => field
+  ( "{volcanoes:?}" ) ) ; ; << if let Some ( set ) = gpu_set . as_ref ( ) { cartalith_gpu :: record_usage ( set ) ; } >> => <<  >> if let Some (
+  "field" => field ) ; ; <<  >> => << ; if let Some ( set ) = gpu_set . as_ref ( ) { cartalith_gpu :: record_usage ( set ) ; } >> crate :: progress ::
+  , rainfall , flow_discharge , river <<  >> => << , volcanoes >> } = st ;
+equal tokens 8777
+##### arguments, where a call or a signature differs
+driver -> precarve_discharge
+    here: Here = Here ( ! p . carve_rivers || force_precarve_flow )    | old None
+driver -> tail_reference
+    p: &WorldParams = p    | old None
+    s: &Settled<'_> = & settled    | old None
+    orogen_belt: Option<Vec<u8>> = orogen_belt    | old None
+    land_at_remap: Option<Vec<bool>> = land_at_remap    | old None
+    st: &mutGenState = & mut st    | old None
+tail_reference -> light_block
+    p: &WorldParams = p    | old None
+    s: &Settled<'_> = s    | old None
+    st: &mutGenState = st    | old None
+tail_reference -> rock_glacial
+    here: Here = Here ( s . rock . on )    | old None
+tail_reference -> glacial_pass
+    here: Here = Here ( ! ( s . rock . on && p . carve_rivers ) )    | old None
+tail_reference -> coastal_pass
+    here: Here = Here ( ! p . carve_rivers )    | old None
+tail_reference -> evolve_cycles
+    routing: &Routing = s . routing    | old None
+tail_reference -> erode_finish_clamp
+    p: &WorldParams = p    | old None
+tail_reference -> passes_refresh
+    routing: &Routing = s . routing    | old None
+tail_reference -> edifice_pit_fill
+    volcanic_field: &[f32] = s . volcanic_field    | old ('&[f32]', '& volcanic_field')
+tail_reference -> late_belt_breach
+    sea_level: f64 = s . sea_level    | old ('f64', 'sea_level')
+    causal_sea: Option<f64> = s . causal_sea    | old ('Option<f64>', 'sea . causal_sea')
+    volcanic_field: &[f32] = s . volcanic_field    | old ('&[f32]', '& volcanic_field')
+tail_reference -> supervolcano_row
+    p: &WorldParams = p    | old None
+    sea_level: f64 = s . sea_level    | old None
+    super_site: Option<&cartalith_terrain::volcano_kinds::SuperSite> = s . super_site    | old None
+    volcanoes: &mutOption<Arc<Vec<cartalith_terrain::PlacedEdifice>>> = & mut st . volcanoes    | old None
+tail_reference -> late_kinds
+    p: &WorldParams = p    | old None
+    sea_level: f64 = s . sea_level    | old None
+    world_top: f32 = s . world_top    | old None
+    rainfall: &[f32] = & st . rainfall    | old None
+    chan: Option<&[u8]> = chan    | old None
+    volcanoes: &mutOption<Arc<Vec<cartalith_terrain::PlacedEdifice>>> = & mut st . volcanoes    | old None
+    field: &mut[f32] = & mut st . field    | old None
+tail_reference -> flood_basalt_row
+    p: &WorldParams = p    | old None
+    sea_level: f64 = s . sea_level    | old None
+    base_raw: &[f32] = s . base_raw    | old None
+    field: &[f32] = & st . field    | old None
+    volcanoes: &mutOption<Arc<Vec<cartalith_terrain::PlacedEdifice>>> = & mut st . volcanoes    | old None
+tail_reference -> dry_active_craters
+    p: &WorldParams = p    | old None
+    sea_level: f64 = s . sea_level    | old None
+    volcanoes: Option<&Arc<Vec<cartalith_terrain::PlacedEdifice>>> = st . volcanoes . as_ref ( )    | old None
+    field: &mut[f32] = & mut st . field    | old None
+tail_reference -> lava_benches
+    p: &WorldParams = p    | old None
+    sea_level: f64 = s . sea_level    | old None
+    volcanoes: Option<&Arc<Vec<cartalith_terrain::PlacedEdifice>>> = st . volcanoes . as_ref ( )    | old None
+    field: &mut[f32] = & mut st . field    | old None
+tail_reference -> coast_hold
+    sea_level: f64 = s . sea_level    | old ('f64', 'sea_level')
+##### functions of the stage modules outside the inlined ones, changed:
+  body differs relief devices_and_routing
+  body differs surface precarve_discharge
+  gone carve carve_block
+  body differs carve rock_glacial
+  new carve ['light_block']
+  gone passes erosion_passes
+  body differs passes glacial_pass
+  body differs passes coastal_pass
+  body differs passes evolve_cycles
+  body differs passes erode_finish_clamp
+  body differs passes passes_refresh
+  gone late late_volcano_rows
+  new late ['dry_active_craters', 'flood_basalt_row', 'late_kinds', 'lava_benches', 'supervolcano_row']

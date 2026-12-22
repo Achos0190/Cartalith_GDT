@@ -1,0 +1,68 @@
+S2 continentality field|golden_ws|first=generate_terrain_inner S1 init|stages=38|fields=18
+S3 rough routing|app_800|first=generate_terrain_inner S3 routing|stages=17|fields=9
+S3 basin routing|app_800|first=generate_terrain_inner S3 routing|stages=17|fields=9
+S4b-d planet window|app_800|first=tectonic_substrate S4b plates|stages=39|fields=20
+S4a warp|golden|first=tectonic_substrate S4a warp|stages=34|fields=17
+S4g narrow base blur|app_classic|first=tectonic_substrate S4g base field|stages=27|fields=9
+S4j crossing number|app_800|first=tectonic_substrate S4k height|stages=27|fields=11
+S4j belts|belt_uncausal|first=tectonic_substrate S4j orogeny|stages=28|fields=11
+S4k causal belt, full tier|app_3200|first=tectonic_substrate S4j orogeny|stages=29|fields=11
+S4k causal belt, front tier|app_800|first=tectonic_substrate S4j orogeny|stages=29|fields=11
+S4k causal belt, planet|app_planet|first=tectonic_substrate S4j orogeny|stages=29|fields=10
+S4k causal folds|app_3200|first=tectonic_substrate S4j orogeny|stages=28|fields=11
+S4k causal sheets|app_1600|first=tectonic_substrate S4k height|stages=26|fields=9
+S4k causal rock|app_3200|first=tectonic_substrate S4j orogeny|stages=28|fields=11
+S4k ground levelled before the join|app_3200|first=tectonic_substrate S4k height|stages=27|fields=11
+S6 orogen relief|app_classic|first=generate_terrain_inner S6 orogen relief|stages=24|fields=10
+S6 irregular gullies|app_1600|first=generate_terrain_inner S6 orogen relief|stages=24|fields=9
+S8 volcanoes|golden|first=generate_terrain_inner S1 init|stages=23|fields=9
+S8 simple placement|golden|first=generate_terrain_inner S8 volcanism|stages=22|fields=9
+S8 transform exclusion|app_classic|first=generate_terrain_inner S8 volcanism|stages=23|fields=11
+S8 edifice model|app_classic|first=generate_terrain_inner S8 volcanism|stages=23|fields=11
+S8 morphometry|app_classic|first=generate_terrain_inner S8 volcanism|stages=23|fields=11
+S8 cinder grid law|app_800|first=generate_terrain_inner S8 volcanism|stages=23|fields=11
+S9 craters|golden|first=generate_terrain_inner S9 craters|stages=21|fields=9
+S9 physical craters|app_classic|first=generate_terrain_inner S9 craters|stages=22|fields=10
+S10 high ceiling|app_800|first=generate_terrain_inner S10 ceiling|stages=20|fields=7
+S12 land remap|app_classic|first=generate_terrain_inner S6 orogen relief|stages=21|fields=9
+S12 belt skirt and basins|app_classic|first=generate_terrain_inner S12 land remap|stages=20|fields=9
+S12 refit where belts are drawn|belt_uncausal|first=generate_terrain_inner S12 land remap|stages=20|fields=9
+S13 supervolcano|rare_volcanoes|first=generate_terrain_inner S13 old volcano kinds|stages=19|fields=11
+S13 calderas|rare_volcanoes|first=generate_terrain_inner S13 old volcano kinds|stages=19|fields=10
+S14 geology|app_classic|first=generate_terrain_inner S8 volcanism|stages=20|fields=10
+S15 construction|rock_built|first=generate_terrain_inner S15 construction|stages=17|fields=9
+S15 construction skipped under WS|rock_ws|first=generate_terrain_inner S15 construction|stages=4|fields=1
+S14 rock gate|rock_ws|first=generate_terrain_inner S15 construction|stages=16|fields=10
+S14 geological clock|rock_ws|first=generate_terrain_inner S19a light stream power|stages=15|fields=10
+S17 currents|golden|first=generate_terrain_inner S17 priming climate|stages=15|fields=8
+S17 rain upsample|app_classic|first=generate_terrain_inner S17 priming climate|stages=15|fields=8
+S18/S19 carve|golden|first=generate_terrain_inner S18 pre-carve discharge|stages=8|fields=8
+S19a light pass|golden|first=generate_terrain_inner S19a light stream power|stages=14|fields=8
+S19a uplift|golden_passes|first=generate_terrain_inner S19a light stream power|stages=15|fields=9
+S19c karst|app_800|first=generate_terrain_inner S19c karst|stages=12|fields=8
+S19c karst on rock|rock_ws|first=generate_terrain_inner S19g channels and carve|stages=9|fields=11
+S19d dynamic lithology|golden_passes|first=generate_terrain_inner S19d dynamic lithology|stages=8|fields=5
+S19e rock glacial|rock_ws|first=generate_terrain_inner S19e rock glacial|stages=11|fields=10
+S19f coastal, rock-blind|golden_passes|first=generate_terrain_inner S19f coastal|stages=10|fields=9
+S19f coastal, rock|rock_built|first=generate_terrain_inner S19f coastal|stages=10|fields=9
+S19g integrated drainage|app_800|first=generate_terrain_inner S3 routing|stages=17|fields=11
+S19g carve widths|app_800|first=generate_terrain_inner S19g channels and carve|stages=9|fields=6
+S19g channel carve|golden|first=generate_terrain_inner S19g channels and carve|stages=9|fields=6
+S20 velocity|golden_passes|first=generate_terrain_inner S20 erosion passes|stages=6|fields=5
+S20 glacial|golden_passes|first=generate_terrain_inner S20 erosion passes|stages=6|fields=5
+S20 glacial, ELA rows|ice|first=generate_terrain_inner S20 erosion passes|stages=6|fields=4
+S20 glacial, ELA against share|ice|first=generate_terrain_inner S20 erosion passes|stages=6|fields=4
+S20 glacial, share of the peak|ice_share|first=generate_terrain_inner S20 erosion passes|stages=6|fields=4
+S20 coastal without a carve|no_carve|first=generate_terrain_inner S20 erosion passes|stages=6|fields=6
+S20 hillslope|golden_passes|first=generate_terrain_inner S20 erosion passes|stages=6|fields=5
+S20 evolve cycles|golden_passes|first=generate_terrain_inner S20 erosion passes|stages=6|fields=5
+S20 evolve cycles, rock|rock_ws|first=generate_terrain_inner S20 erosion passes|stages=6|fields=6
+S20 sediment fill|golden_passes|first=generate_terrain_inner S20 erosion passes|stages=6|fields=4
+S20 sediment fill, rock|rock_ws|first=generate_terrain_inner S20 erosion passes|stages=6|fields=5
+S20 tidal flats|golden_passes|first=generate_terrain_inner S20 erosion passes|stages=6|fields=4
+S21 edifice pit fill|app_classic|first=generate_terrain_inner S21 edifice pit fill|stages=5|fields=1
+S23 domes|app_800|first=generate_terrain_inner S23 late volcano rows|stages=3|fields=2
+S23 maars|volcanoes_near|first=generate_terrain_inner S23 late volcano rows|stages=3|fields=2
+S23 flood basalt|app_3200|first=generate_terrain_inner S23 late volcano rows|stages=1|fields=1
+S23 dry craters|volcanoes_near|first=generate_terrain_inner S23 late volcano rows|stages=3|fields=1
+S23 lava benches|volcanoes_near|first=generate_terrain_inner S23 late volcano rows|stages=3|fields=1

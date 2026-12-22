@@ -1,0 +1,9 @@
+declutter desktop             2      2    1        436        0       70          0  FAIL
+      - declutter_desktop_circles_fit.png: 27325 px differ OUTSIDE the mask, bbox x411..1311 y116..830 (frame 1600x900)
+      - NEW ERROR LINE: ERROR: Couldn't open directory at path "<SCRATCH>/declutter_desktop/appdata/Godot/app_userdata/<PROJ>/Worlds".
+declutter phone               2      2    1     158668     5647       70          0  PASS
+declutter tablet              2      2    1        548        0       70          0  FAIL
+      - NEW ERROR LINE: ERROR: Couldn't open directory at path "<SCRATCH>/declutter_tablet/appdata/Godot/app_userdata/<PROJ>/Worlds".
+viewerframe desktop           5      0    0          0        0       11          0  FAIL
+      - NEW ERROR LINE: ERROR: Couldn't open directory at path "<SCRATCH>/viewerframe_desktop/appdata/Godot/app_userdata/<PROJ>/Worlds".
+4 cells, 17 frames compared, 221 reference check lines, 3 cell(s) failed -> FAIL

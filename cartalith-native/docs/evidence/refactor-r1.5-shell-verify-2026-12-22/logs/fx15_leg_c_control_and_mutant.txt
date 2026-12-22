@@ -1,0 +1,22 @@
+FX15 ctl 0 FX15 OK   C 8-bit: 256 channel values, differing map_overlay=0 highlighter=0
+FX15 OK   C mutant 0.05 is seen by the 8-bit sweep: 2 and 2 values
+FX15 OK   C band: 314070 f32 channel values; the luminance moves for 314070 (map_overlay), 314070 (highlighter)
+FX15 OK   C outside the band nothing moves (0)
+FX15 OK   C highlighter palette, dark theme: 13 inks identical
+FX15 OK   C highlighter palette, light theme: 13 inks identical
+FX15 OK   C glyph sweep reaches both inks: 6219820 of 16777216 fills take white
+FX15 OK   C pin glyph ink: 16777216 8-bit fills, 34 choose the other ink
+FX15 OK   C 15 style treatments
+FX15 OK   C guard outcomes reached: ["0 full", "0 lightness", "1 guarded", "2 guarded", "1 stack", "2 original", "2 clamped", "2 stack"]
+FX15 RESULT legs=C mutant= fail=0
+FX15 m5 1 FX15 OK   C 8-bit: 256 channel values, differing map_overlay=0 highlighter=0
+FX15 OK   C mutant 0.05 is seen by the 8-bit sweep: 2 and 2 values
+FX15 FAIL C band: 314070 f32 channel values; the luminance moves for 0 (map_overlay), 0 (highlighter)
+FX15 OK   C outside the band nothing moves (0)
+FX15 OK   C highlighter palette, dark theme: 13 inks identical
+FX15 OK   C highlighter palette, light theme: 13 inks identical
+FX15 OK   C glyph sweep reaches both inks: 6219820 of 16777216 fills take white
+FX15 FAIL C pin glyph ink: 16777216 8-bit fills, 0 choose the other ink
+FX15 OK   C 15 style treatments
+FX15 OK   C guard outcomes reached: ["0 full", "0 lightness", "1 guarded", "2 guarded", "1 stack", "2 original", "2 clamped", "2 stack"]
+FX15 RESULT legs=C mutant= fail=2

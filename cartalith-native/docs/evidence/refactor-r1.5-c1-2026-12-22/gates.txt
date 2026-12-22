@@ -1,0 +1,18 @@
+04:03 graph before regeneration: test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+04:05 record: wrote C:\cw\t8\cartalith-native\crates\cartalith-engine/tests/fixtures/stage_reference.txt test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 10.56s 
+04:25 tree a7ff64def045469c29d701c889b3c6d40520b432
+04:25 stage_graph test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+04:27 GT-trace, feature on: traces 17/17, worlds 17/17 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.52s 
+04:38 GT-bench CPU DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+04:38 GT-bench GPU DIGEST terrain=1cc4d6f53d934736 civ=8e0465ff7dce3852 settlements=45 ways=65 gpu_stages_used=["plate_assignment", "base_field_blur"]
+04:38 GT-world lines 420 sha256 a24bdcc1abe33e8a407d939fc283c45db692c86b66c97bfbc7f649da9db7cb7b
+04:56 GT-coast r0 90 run 90 IDENTICAL 
+05:00 GT-par par_test: OK  passed 7630  failed 0  ignored 239  binaries 86  wall 217s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+05:00 names: 7840 7869 removed 0 added 29 
+05:00 GT-switch A 99490df0 E 5ec467e2 N 6e52791f K 99df3498 
+05:00 GT-switch full hashes equal lane A's
+05:00 GT-save io test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+05:00 GT-layer test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+05:01 GT-lint base 991 new 988 new (line-insensitive) extra 5 gone 8 
+05:01 clippy as configured exit 0
+05:01 done
