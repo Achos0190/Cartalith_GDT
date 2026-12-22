@@ -1,0 +1,81 @@
+_s3v_probe_desktop exit 1 42s script_errors 0 lines 1081
+FLOW form desktop (1600, 900)
+=== longlist
+FLOW FAIL the City Viewer holds the same town or is shut  -- [108, 109, 122]
+FLOW RESULT 74 checks, 1 failed (desktop)
+_s3v_probe_phone_small exit 1 49s script_errors 0 lines 1088
+FLOW form phone (393, 852)
+=== longlist
+FLOW FAIL the Place editor holds the same town or is shut  -- [108, 109, 122]
+FLOW FAIL the City Viewer holds the same town or is shut  -- [108, 109, 122]
+FLOW RESULT 84 checks, 2 failed (phone)
+_s3v_probe_tablet exit 1 42s script_errors 0 lines 1097
+FLOW form tablet (1280, 800)
+=== longlist
+FLOW FAIL the Place editor holds the same town or is shut  -- [108, 109, 122]
+FLOW FAIL the City Viewer holds the same town or is shut  -- [108, 109, 122]
+FLOW RESULT 84 checks, 2 failed (tablet)
+_s3v_probe_desktop exit 1 77s script_errors 0 lines 5694
+FLOW form desktop (1600, 900)
+=== routes
+FLOW FAIL the user's own members did not move  -- ["project.json", "params.json", "annotations/bookmarks.json", "entities/belief.json", "entities/continents.json", "entities/journeys.json", "entities/provinces.json", "entities/settlements.json", "entities/ways.json"]
+FLOW FAIL and the project is the one before Apply  -- ["entities/belief.json", "entities/continents.json", "entities/journeys.json", "entities/provinces.json", "entities/settlements.json", "entities/ways.json"]
+FLOW FAIL there is a button: Generate world  -- @Button@2083:<Button#480281372346>
+FLOW FAIL populated_2026-12-21.ctl kept  -- populated_2026-12-21.ctl -- 96 x 64 cells
+FLOW RESULT 178 checks, 4 failed (desktop)
+_regenflow_probe_desktop exit 0 59s script_errors 0 lines 2456
+FLOW form desktop (1600, 900)
+=== same
+FLOW RESULT 183 checks, 0 failed (desktop)
+_regenflow_probe_tablet exit 0 60s script_errors 0 lines 2485
+FLOW form tablet (1280, 800)
+=== same
+FLOW RESULT 212 checks, 0 failed (tablet)
+_regenflow_probe_phone_small exit 0 72s script_errors 0 lines 2475
+FLOW form phone (393, 852)
+=== same
+FLOW RESULT 212 checks, 0 failed (phone)
+_existonly_probe_desktop exit 0 49s script_errors 0 lines 325
+EXO RESULT PASS checks=17 fails=0
+_factioncolour_probe_desktop exit 0 30s script_errors 0 lines 248
+FCO RESULT PASS checks=86 fails=0
+_existonly_probe_tablet exit 0 49s script_errors 0 lines 269
+EXO RESULT PASS checks=17 fails=0
+_factioncolour_probe_tablet exit 0 30s script_errors 0 lines 248
+FCO RESULT PASS checks=86 fails=0
+_existonly_probe_phone exit 1 50s script_errors 0 lines 237
+EXO FAIL a press selects the town under it  -- 1 of 25 wrong  Wahabedqirfarwell opened ["Wynoraglen"]
+EXO FAIL the right dock's place is the town pressed  -- 1 of 25 wrong
+EXO RESULT FAIL checks=17 fails=2
+_factioncolour_probe_phone exit 0 35s script_errors 0 lines 238
+FCO RESULT PASS checks=86 fails=0
+lakes exit 0 5s script_errors 0 lines 48
+FORCEDLAKES ---- 15 checks, PASS ----
+legacy exit 1 10s script_errors 2 lines 136
+SCRIPT ERROR: Out of bounds get index '4' (on base: 'Array')
+   at: _attach_route_ends (res://map_overlay.gd:5862)
+       [0] _attach_route_ends (res://map_overlay.gd:5862)
+SCRIPT ERROR: Out of bounds get index '4' (on base: 'Array')
+   at: _attach_route_ends (res://map_overlay.gd:5862)
+       [0] _attach_route_ends (res://map_overlay.gd:5862)
+LEGACYIMPORT FAIL  NEGATIVE CONTROL: points far from every mark show no difference  -- 39 of 41 quiet
+LEGACYIMPORT ---- 1 FAILED ----
+stale exit 0 10s script_errors 0 lines 407
+=== all
+  before: notes found on the label 1, the icon 1, the pin 1
+  after the press: notes found on the label 1, the icon 1, the pin 1
+  after reopen + regenerate: []
+  after reopen + regenerate: notes found on the label 1, the icon 1, the pin 1
+=== stale
+  forced lake false: sea cells read as land 0 (reopened 0); map pixels unlike the reopened world's 0 of 32768
+  forced lake true: sea cells read as land 0 (reopened 0); map pixels unlike the reopened world's 0 of 32768
+=== baked
+cartalith-godot: bake 1 baked, 0 skipped, 0 failed in 0.06s (world f64fb8ee, tile 1024px)
+  baked 1
+  after the button: same key true chunks 0
+=== styles
+  saved between false: tracked true -> true, default style:1d559d14c943dcb5 -> style:1d559d14c943dcb5, copies ["style:1d559d14c943dcb5"] -> ["style:1d559d14c943dcb5"], faction 2 style:1d559d14c943dcb5
+  rename all would change { "ok": true, "renamed": 13, "kept_hand": 0, "kept_unknown": 0, "continents": 1, "provinces": 6 }
+  saved between true: tracked true -> true, default style:1d559d14c943dcb5 -> style:1d559d14c943dcb5, copies ["style:1d559d14c943dcb5"] -> ["style:1d559d14c943dcb5"], faction 2 style:1d559d14c943dcb5
+  rename all would change { "ok": true, "renamed": 13, "kept_hand": 0, "kept_unknown": 0, "continents": 1, "provinces": 6 }
+CHAINA

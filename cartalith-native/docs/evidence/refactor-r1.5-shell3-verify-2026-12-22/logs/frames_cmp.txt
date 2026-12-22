@@ -1,0 +1,8 @@
+seed 483920: 238 towns, 238 now, frame bytes equal 227, changed 11
+   changed towns that broke the rule: []
+   mapped towns that stayed though a refit moves them and water is under 10 %: []
+   houses in the changed ones, smaller picture %: [60, 60, 60, 60, 60, 60, 60, 60, 62, 66, 68] new points outside: 1 least water before -> now [(4, 0.9, 38.6), (18, 0.2, 34.1), (29, 3.5, 24.9), (62, 4.4, 39.5), (63, 1.4, 32.2), (96, 0.3, 35.1), (109, 3.9, 38.3), (209, 2.7, 35.4), (215, 4.2, 28.9), (221, 5.5, 15.6), (223, 2.7, 22.5)]
+seed 1200: 237 towns, 237 now, frame bytes equal 226, changed 11
+   changed towns that broke the rule: []
+   mapped towns that stayed though a refit moves them and water is under 10 %: []
+   houses in the changed ones, smaller picture %: [58, 59, 60, 60, 60, 60, 60, 63, 65, 67, 83] new points outside: 0 least water before -> now [(15, 0.0, 7.3), (39, 5.6, 33.7), (72, 1.1, 40.1), (86, 0.0, 3.2), (95, 0.0, 4.9), (123, 0.7, 35.0), (136, 2.1, 42.9), (150, 5.2, 4.9), (170, 7.3, 33.3), (191, 0.9, 14.1), (215, 0.0, 18.2)]
