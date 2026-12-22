@@ -1524,11 +1524,11 @@ mod tests {
             let mut field: Vec<f32> = (0..GW * GH).map(|i| (0.3 + at(&was, i % GW, i / GW)) as f32).collect();
             let mut rows = vec![row];
             assert_eq!(reprofile_calderas(GW, GH, &mut field, &mut rows, KPC, 2.0, true).calderas, 1);
-            for i in 0..GW * GH {
+            for (i, &h) in field.iter().enumerate() {
                 let (x, y) = (i % GW, i / GW);
                 // Off the resurgent dome (0.6 of the floor's 0.11): the aged caldera exactly.
                 if (x as f64 - 48.0).hypot(y as f64 - 48.0) / 30.0 >= 0.066 {
-                    assert!((field[i] as f64 - 0.3 - at(&want, x, y)).abs() < 1e-5, "cell {x},{y} at {years}");
+                    assert!((h as f64 - 0.3 - at(&want, x, y)).abs() < 1e-5, "cell {x},{y} at {years}");
                 }
             }
             // Rim ground over the floor's edge (t 0.1: inside the floor, off the dome), over the fresh summit height.
