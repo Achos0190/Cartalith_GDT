@@ -134,12 +134,13 @@ cones until C-7.
 | GT-world | 420 lines; only the 7 `params` lines differ from the C-2 preparation's |
 | GT-trace | 19 of 19 traces and worlds, on both tails |
 | GT-switch | one line more, `VolcanismParams.age_weathering: false`; without it and C-2's own key all four dumps equal lane A's |
-| GT-lod | `4a97a55f7595ebf8` (one process, not three) |
+| GT-lod | `4a97a55f7595ebf8` in three processes |
+| GT-export, GT-info | 12 and 96 lines, equal to lane B's |
 | GT-save, io route | 4 passed |
 | GT-layer | 13 passed; the pin of `lod_worker.rs` raised by 42 lines, reason beside it |
 | Clippy | no new warning from this step (one in a new test, fixed after the run) |
 
-Not run: GT-bench GPU, GT-frame, GT-export, GT-info, the app route of GT-save. The renderer changed only where the furrow share is
+Not run: GT-bench GPU, GT-frame, the app route of GT-save, a device. The renderer changed only where the furrow share is
 read, which is 1 with the switch off (GT-lod).
 
 ## For the merge with C-2
@@ -163,3 +164,17 @@ K4) and this step meet in one place:** it takes off every cell `late_kinds` move
 - `reprofile_calderas` never touches a volcano under 10 000 years except to swap a hashed caldera for a crater. That swap has to
   move with the young stamp.
 - C-7 is what would make young cones look untouched: today's rivers and ice still cut them.
+
+## The switch-on commit: branch `r1.5-c5-on`
+
+Two commits of the C-2 lane first (the load rule `params::R15_FIXES` and its pin, copied), then the switch-on as the last commit:
+the default, the `PARAMS` row, `NOT_OFFERED`, `EXCLUDED`, `JS_PATHS`, `R15_FIXES`. **It waits for the owner (OG-2, OG-10).**
+
+- Tests that state a rule were given the rule: a fix is on whatever a save says, so the round trips compare with it on, and the
+  "old save without belts" digests are taken with R1.5's fixes off, as when they were recorded. No digest was changed.
+- The three `knowledge_eval_*.json` fixtures were regenerated, because their worlds moved.
+- **After C-2's switch-on is merged, regenerate those three again,** and record the ignored pins there: `fh_r2_baseline`,
+  `g1_baseline`. Recorded on this branch they would be wrong the moment C-2 lands, so they were not.
+- For `DECISIONS.md` §7p: "`volc.age_weathering` (2026-12-22, R1.5 C-5, Ruling LC items 11 and 19): every volcano is weathered by
+  its own years, and a dome or maar may cross a planet's seam; on for every app world, saved ones too; off in
+  `WorldParams::defaults`, so no JS golden moves."
