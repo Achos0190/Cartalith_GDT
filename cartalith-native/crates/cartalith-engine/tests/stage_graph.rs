@@ -43,7 +43,7 @@ const HELPERS: [(&str, &str); 4] = [
 ];
 
 /// Names in the drivers that stand for other products: a borrow of one, a flag read off one, or a bundle.
-const ALIASES: [(&str, &[&str]); 13] = [
+const ALIASES: [(&str, &[&str]); 14] = [
     ("warp_x", &["warp"]),
     ("warp_y", &["warp"]),
     ("world_structure_arg", &["continental_field"]),
@@ -57,6 +57,8 @@ const ALIASES: [(&str, &[&str]); 13] = [
     ("height", &["base_field", "stress", "flexure_field", "heterogeneity_field", "age_field", "warp"]),
     // The field as S19 found it (`carve_block`'s copy). Never stale: the stages that read it want the old surface.
     ("pre", &[]),
+    // The river cells, read off the network.
+    ("chan", &["river"]),
     // The drivers' own arguments beside `p`: the map's real width, and the test hatch.
     ("window_km", &[]),
     ("force_precarve_flow", &[]),
@@ -528,8 +530,8 @@ fn rules(text: &str) -> Vec<(String, String, String)> {
 fn the_order_rules_hold() {
     let g = scan();
     let rules = rules(&file());
-    // A deleted section must not read as "no rule broken"; 31 were written on 2026-12-22.
-    assert!(rules.len() >= 31, "only {} order rules", rules.len());
+    // A deleted section must not read as "no rule broken"; 34 were written on 2026-12-22.
+    assert!(rules.len() >= 34, "only {} order rules", rules.len());
     let at = |id: &str| g.stages.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("an order rule names `{id}`, which is no stage"));
     for (a, b, reason) in &rules {
         assert!(at(a) < at(b), "`{a}` must run before `{b}`: {reason}");
@@ -661,7 +663,7 @@ fn a_live_world_follows_the_graph() {
     let bare = WorldParams { carve_rivers: false, ..golden.clone() };
     let mut both = golden.clone();
     both.passes.hillslope = true;
-    for (p, want) in [(golden, 45), (bare, 36), (both, 54)] {
+    for (p, want) in [(golden, 49), (bare, 40), (both, 58)] {
         let (_, lines) = cartalith_terrain::stage_trace::capture(|| generate_terrain(&p));
         let names: Vec<String> = lines.iter().filter_map(|l| l.split('|').nth(2)).map(str::to_string).collect();
         assert_eq!(names, expected_rows(&g, &names));

@@ -4443,17 +4443,12 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // S21 to S24: the repairs and the late volcano forms, on the finished field.
     late::edifice_pit_fill(p, &volcanic_field, &mut st.field);
     late::late_belt_breach(p, sea_level, sea.causal_sea, orogen_belt, &volcanic_field, &mut st.field);
-    late::late_volcano_rows(
-        p,
-        sea_level,
-        world_top,
-        super_site.as_ref(),
-        &base_raw,
-        &st.rainfall,
-        st.river.as_ref().map(|r| r.channels.chan.as_slice()),
-        &mut volcanoes,
-        &mut st.field,
-    );
+    late::supervolcano_row(p, sea_level, super_site.as_ref(), &mut volcanoes);
+    let chan = st.river.as_ref().map(|r| r.channels.chan.as_slice());
+    late::late_kinds(p, sea_level, world_top, &st.rainfall, chan, &mut volcanoes, &mut st.field);
+    late::flood_basalt_row(p, sea_level, &base_raw, &st.field, &mut volcanoes);
+    late::dry_active_craters(p, sea_level, volcanoes.as_ref(), &mut st.field);
+    late::lava_benches(p, sea_level, volcanoes.as_ref(), &mut st.field);
     // PR-04: record each active device's real allocation total *before* the
     // set is dropped, so Preferences ▸ Devices can show a measured number
     // without paying its own ~1.3 s adapter/device handshake to ask.

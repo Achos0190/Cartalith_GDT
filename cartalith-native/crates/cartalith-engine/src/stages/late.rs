@@ -119,29 +119,18 @@ pub(crate) fn late_belt_breach(
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S22 late belt breach", "field" => field);
 }
 
-/// **S23, the late volcano rows and field steps**, in their order: the supervolcano's row (Ruling DJ item 3), domes and maars
-/// (VA-6), the flood basalt's row (Ruling DJ item 4), dry active craters (Ruling CX item 6), lava benches (Ruling DB
-/// item 2). ADDS.
+/// **S23a, the supervolcano's row** (Ruling DJ item 3): writes the table row of the caldera S13 stamped. ADDS a row's data;
+/// moves no cell and reads no field.
 ///
-/// - Reads: `super_site` (S13's), `base_raw`, `rainfall`, `chan` (the river cells, `None` without a carve), `sea_level`,
-///   `world_top`.
-/// - Writes: `volcanoes` (rows) and `field` (domes, maars, craters, benches).
-///
-/// Late so the young forms stand uncut and off the rivers; the climate and the discharge do not see them. R1.5's C-2 moves
-/// all but the flood basalt's row before the trace.
-#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
-pub(crate) fn late_volcano_rows(
+/// Reads `super_site` (S13's; `None` where none was stamped, and nothing runs) and `sea_level`; rewrites `volcanoes`. After
+/// the geology column, which must read the rows as they were stamped; before the steps below, which read its summit and
+/// its activity. S23a to S23e were one stage (S23) until R1.5's C-2 needed to place them apart.
+pub(crate) fn supervolcano_row(
     p: &WorldParams,
     sea_level: f64,
-    world_top: f32,
     super_site: Option<&cartalith_terrain::volcano_kinds::SuperSite>,
-    base_raw: &[f32],
-    rainfall: &[f32],
-    chan: Option<&[u8]>,
     volcanoes: &mut Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
-    field: &mut [f32],
 ) {
-    let (gw, gh, world) = (p.gw, p.gh, p.world);
     // Ruling DJ item 3: the supervolcano S13 stamped becomes its hotspot
     // parent's row (an old quiet caldera), before the late kinds read the
     // table's summit zones and before the dry craters and the flows read
@@ -150,6 +139,28 @@ pub(crate) fn late_volcano_rows(
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
         cartalith_terrain::volcano_kinds::record_supervolcano(Arc::make_mut(v), s, m_per_unit);
     }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S23a supervolcano row", "volcanoes" => format!("{volcanoes:?}"));
+}
+
+/// **S23b, the late kinds** (VA-6): lava domes and maars, stamped on the field and appended to the table. ADDS.
+///
+/// - Reads: `sea_level`, `world_top`, `rainfall` and `chan` (the river cells; `None` without a carve, which this reads as
+///   "no river anywhere", so it must never stand in for "not traced yet").
+/// - Writes: `field` and `volcanoes`.
+///
+/// Late so the young forms stand uncut; the climate and the discharge do not see them. R1.5's C-2 moves it before the trace
+/// and hands it a water mask in place of `chan`.
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+pub(crate) fn late_kinds(
+    p: &WorldParams,
+    sea_level: f64,
+    world_top: f32,
+    rainfall: &[f32],
+    chan: Option<&[u8]>,
+    volcanoes: &mut Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+    field: &mut [f32],
+) {
+    let (gw, gh) = (p.gw, p.gh);
     // VA-6 young volcano kinds (lava domes, maars): stamped on the finished
     // field, off river cells, and appended to the volcano table, before the
     // dry craters and the benches read it. Off in `WorldParams::defaults`.
@@ -161,6 +172,21 @@ pub(crate) fn late_volcano_rows(
         let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar, maar_water: p.volc.maar_water_sites };
         cartalith_terrain::volcano_kinds::late_kinds(which, Arc::make_mut(v), field, gw, gh, sea_level, rainfall, chan, p.map_width_km / gw as f64, m_per_unit, world_top);
     }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S23b late kinds", "field" => field, "volcanoes" => format!("{volcanoes:?}"));
+}
+
+/// **S23c, the flood basalt's row** (Ruling DJ item 4): one table row, drawn and never stamped. ADDS a row; moves no cell.
+///
+/// Reads `field` and `base_raw` (its site) and `sea_level`; appends to `volcanoes`. Must stay the last stage that appends, so
+/// no row's index moves. R1.5's C-2 runs it on the carved field.
+pub(crate) fn flood_basalt_row(
+    p: &WorldParams,
+    sea_level: f64,
+    base_raw: &[f32],
+    field: &[f32],
+    volcanoes: &mut Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+) {
+    let (gw, gh) = (p.gw, p.gh);
     // Ruling DJ item 4: the flood basalt, render-only -- one row appended
     // last (no index moves), placed on the finished field; it never moves a
     // cell. Off in `WorldParams::defaults`. See
@@ -171,27 +197,51 @@ pub(crate) fn late_volcano_rows(
     {
         Arc::make_mut(v).push(row);
     }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S23c flood basalt row", "volcanoes" => format!("{volcanoes:?}"));
+}
+
+/// **S23d, dry active craters** (Ruling CX item 6): raises an active volcano's pooled crater to a dry floor. DERIVES.
+///
+/// Reads `sea_level` and `volcanoes`; writes `field`, summit zones of active edifices only. After every stage that can pool a
+/// crater again. Its flood knows the sea by the map's edge rows; OG-11b gives it the classifier's ocean.
+pub(crate) fn dry_active_craters(
+    p: &WorldParams,
+    sea_level: f64,
+    volcanoes: Option<&Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+    field: &mut [f32],
+) {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
     // Owner Ruling CX item 6 (2026-10-24): an active volcano keeps a dry
-    // crater. Last of the field's shaping steps, so nothing after it can pool
+    // crater. After the field's other shaping steps, so nothing after it can pool
     // the crater again; it reads the volcano table (so it needs the geology
     // model's trace) and moves only active summit zones. Off in
     // `WorldParams::defaults` (the parity path skips it by control flow).
     // See `VolcanismParams::dry_active_craters`.
     if p.volc.dry_active_craters
-        && let Some(v) = volcanoes.as_deref()
+        && let Some(v) = volcanoes
     {
         cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, world, field, sea_level, v);
     }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S23d dry active craters", "field" => field);
+}
+
+/// **S23e, lava benches** (Ruling DB item 2): a lobe of new shore where a young flow meets the sea. ADDS.
+///
+/// Reads `sea_level` and `volcanoes`; writes `field`, sea cells only, and never lowers one. After S23d, so it traces the flows
+/// over the craters as they stay.
+pub(crate) fn lava_benches(p: &WorldParams, sea_level: f64, volcanoes: Option<&Arc<Vec<cartalith_terrain::PlacedEdifice>>>, field: &mut [f32]) {
+    let (gw, gh) = (p.gw, p.gh);
     // Owner Ruling DB item 2 (2026-10-25): lava benches where young flows
-    // meet the sea, after every other field step (`VolcanismParams::
+    // meet the sea, after every other field step but the coast hold (`VolcanismParams::
     // lava_bench`). Off in `WorldParams::defaults` by control flow.
     if p.volc.lava_bench
-        && let Some(v) = volcanoes.as_deref()
+        && let Some(v) = volcanoes
     {
         let m_per_unit = p.peak_m / (1.0 - sea_level).max(1e-6);
         cartalith_terrain::lava_flows::lava_benches(v, field, gw, gh, sea_level, p.map_width_km / gw as f64, m_per_unit);
     }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "S23 late volcano rows", "field" => field, "volcanoes" => format!("{volcanoes:?}"));
+    // The table too, though this only reads it: the row then equals the old S23 row, value for value.
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "S23e lava benches", "field" => field, "volcanoes" => format!("{volcanoes:?}"));
 }
 
 /// **S24, the coast hold** (Ruling IH): land the remap kept that has since sunk to the sea is set one metre above it. ADDS.

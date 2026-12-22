@@ -79,10 +79,13 @@ new order true adds its line; one that breaks a line has broken the reason, and 
     S20h clamp < S20i refresh | the climate reads heights inside the field's range
     S20b glacial < S21 edifice pit fill | the ice cuts flanks again, so hollows are filled after it (Ruling CO)
     S20b glacial < S22 late belt breach | the ice leaves closed hollows in the belts, which the breach drains (Ruling CU)
-    S21 edifice pit fill < S23 late volcano rows | a maar is a hole on purpose; the fill would close it
-    S22 late belt breach < S23 late volcano rows | a maar is a hole on purpose; the breach would drain it
+    S21 edifice pit fill < S23b late kinds | a maar is a hole on purpose; the fill would close it
+    S22 late belt breach < S23b late kinds | a maar is a hole on purpose; the breach would drain it
     S12 land remap < S24 coast hold | the hold keeps the land the remap knew as land (Ruling IH)
-    S23 late volcano rows < S24 coast hold | the hold has the last word on every cell the late forms lowered
+    S23a supervolcano row < S23b late kinds | a dome or maar is refused on a bigger edifice's summit, which the row records
+    S23a supervolcano row < S23d dry active craters | whether a crater is active is read off its row, and the supervolcano's says it is quiet
+    S23b late kinds < S23c flood basalt row | the basalt's row is appended last, so no other row's index moves
+    S23b late kinds < S24 coast hold | a maar may be dug below the sea near the shore; the land there is held (Ruling IH)
 
 # BEGIN GENERATED (STAGE_GRAPH_WRITE=1 rewrites this part)
 
@@ -252,9 +255,21 @@ S21 edifice pit fill [edifice_pit_fill]
 S22 late belt breach [late_belt_breach]
     reads    orogen_belt*, sea, sea_level, volcanic_field
     rewrites field
-S23 late volcano rows [late_volcano_rows]
-    reads    base_raw, rainfall, river, sea_level, super_site, world_top
+S23a supervolcano row [supervolcano_row]
+    reads    sea_level, super_site
+    rewrites volcanoes
+S23b late kinds [late_kinds]
+    reads    rainfall, river, sea_level, world_top
     rewrites field, volcanoes
+S23c flood basalt row [flood_basalt_row]
+    reads    base_raw, field, sea_level
+    rewrites volcanoes
+S23d dry active craters [dry_active_craters]
+    reads    sea_level, volcanoes
+    rewrites field
+S23e lava benches [lava_benches]
+    reads    sea_level, volcanoes
+    rewrites field
 S24 coast hold [coast_hold]
     reads    land_at_remap*, sea_level
     rewrites field
@@ -314,49 +329,53 @@ TRACE ROWS, in the order they print
     S20 erosion passes
     S21 edifice pit fill
     S22 late belt breach
-    S23 late volcano rows
+    S23a supervolcano row
+    S23b late kinds
+    S23c flood basalt row
+    S23d dry active craters
+    S23e lava benches
     S24 coast hold
     S25 world state
 
 COARSE GRAPH (staleness::pipeline_stage_graph), and the stages behind each edge
     height -> hydrology (an edge of it): S16 S18 S19g1 S19g S19h S20e S20f S20i
     height -> climate (an edge of it): S17 S19h S20e S20i
-    hydrology -> height (generation only): S19f S19g S20c S20e S20f S23
+    hydrology -> height (generation only): S19f S19g S20c S20e S20f S23b
     hydrology -> climate (an edge of it): S17 S19h S20e
-    climate -> height (generation only): S19a S19c S19e S19f S20a S20b S20e S20f S23
+    climate -> height (generation only): S19a S19c S19e S19f S20a S20b S20e S20f S23b
     climate -> hydrology (generation only): S18 S19g1 S19h S20e S20f S20i
 
 STALE VALUES as computed: product <- input | computed at | input changed at
-    belt_weight <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    cb7_rock <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
+    belt_weight <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    cb7_rock <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     field <- flow_discharge | S20c | S20i
     field <- rainfall | S19a S19c S19f S19g1 S20a S20f | S19h S20i
     field <- temperature | S19e S20b | S19h S20i
-    flow_discharge <- field | S19h S20i | S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
+    flow_discharge <- field | S19h S20i | S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     flow_discharge <- rainfall | S19h | S19h S20e
-    geology <- field | S8 S14 S19g1 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
+    geology <- field | S8 S14 S19g1 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     geology <- flow_discharge | S20c | S20e S20f S20i
     geology <- rainfall | S19a S19c S19f S19g1 S20f | S19h S20e S20i
     geology <- resistance_field | S19a | S19d S19e S20b S20e
     geology <- temperature | S19e S20b | S19h S20e S20i
-    impact_field <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    land_at_remap <- field | S6 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
+    impact_field <- field | S9 | S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    land_at_remap <- field | S6 S12 | S8 S9 S10 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     land_at_remap <- volcanic_field | S12 | S13
-    orogen_belt <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    rainfall <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    resistance_field <- field | S19d | S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
+    orogen_belt <- field | S6 | S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    rainfall <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    resistance_field <- field | S19d | S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     resistance_field <- temperature | S19e S20b | S19h S20e S20i
-    river <- field | S19g1 S19g | S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
+    river <- field | S19g1 S19g | S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
     river <- geology | S19g1 S19g | S20b S20c S20e S20f
     river <- rainfall | S19g1 | S19h S20e S20i
     rock <- geology | S14 | S15 S19a S19b S19c S19e S19f S19g S20b S20c S20e S20f
-    sea <- field | S5 | S6 S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    sea_level <- field | S11 | S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    super_site <- field | S13 | S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    temperature <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    volcanic_field <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    volcano_trace <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    volcanoes <- field | S8 S14 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
-    world_top <- field | S10 | S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23 S24
+    sea <- field | S5 | S6 S8 S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    sea_level <- field | S11 | S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    super_site <- field | S13 | S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    temperature <- field | S17 S19h S20i | S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    volcanic_field <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    volcano_trace <- field | S8 | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    volcanoes <- field | S8 S14 S23c | S9 S10 S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
+    world_top <- field | S10 | S12 S13 S15 S19a S19b S19c S19e S19f S19g S20a S20b S20c S20d S20e S20f S20g S20h S21 S22 S23b S23d S23e S24
 
 # END GENERATED

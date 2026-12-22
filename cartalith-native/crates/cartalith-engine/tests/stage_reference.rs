@@ -152,7 +152,7 @@ fn worlds() -> Vec<(&'static str, WorldParams)> {
             p.volc.count = 40;
             p
         }),
-        // The rare volcano kinds, forced, so the supervolcano (S13, S23) is stamped.
+        // The rare volcano kinds, forced, so the supervolcano (S13, S23a) is stamped.
         ("rare_volcanoes", {
             let mut p = app(4242, 800.0);
             p.volc.kinds_force_rare = true;
@@ -365,11 +365,11 @@ mod traced {
             ("S20 sediment fill, rock", "rock_ws", |p| p.passes.sediment_fill = false),
             ("S20 tidal flats", "golden_passes", |p| p.passes.tidal_flats = false),
             ("S21 edifice pit fill", "app_classic", |p| p.volc.fill_edifice_pits = false),
-            ("S23 domes", "app_800", |p| p.volc.kind_dome = false),
-            ("S23 maars", "volcanoes_near", |p| p.volc.kind_maar = false),
-            ("S23 flood basalt", "app_3200", |p| p.volc.kind_flood_basalt = false),
-            ("S23 dry craters", "volcanoes_near", |p| p.volc.dry_active_craters = false),
-            ("S23 lava benches", "volcanoes_near", |p| p.volc.lava_bench = false),
+            ("S23b domes", "app_800", |p| p.volc.kind_dome = false),
+            ("S23b maars", "volcanoes_near", |p| p.volc.kind_maar = false),
+            ("S23c flood basalt", "app_3200", |p| p.volc.kind_flood_basalt = false),
+            ("S23d dry craters", "volcanoes_near", |p| p.volc.dry_active_craters = false),
+            ("S23e lava benches", "volcanoes_near", |p| p.volc.lava_bench = false),
         ];
         let base: std::collections::HashMap<&str, WorldParams> = worlds().into_iter().collect();
         let mut dead = Vec::new();
@@ -387,7 +387,7 @@ mod traced {
         }
         // The stages whose own gate is not one switch: each must change the field on some reference world, read off the
         // record as a field digest unlike the line before it.
-        for (st, prev) in [("S21 edifice pit fill", "S20 erosion passes"), ("S22 late belt breach", "S21 edifice pit fill"), ("S23 late volcano rows", "S22 late belt breach"), ("S24 coast hold", "S23 late volcano rows")] {
+        for (st, prev) in [("S21 edifice pit fill", "S20 erosion passes"), ("S22 late belt breach", "S21 edifice pit fill"), ("S23e lava benches", "S22 late belt breach"), ("S24 coast hold", "S23e lava benches")] {
             let field = |w: &str, s: &str| {
                 let key = format!("STAGE_TRACE|generate_terrain_inner|{s}|");
                 recorded(w, &key)[0].split("|field=").nth(1).map(|r| r.split('|').next().unwrap_or("").to_string())

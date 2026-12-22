@@ -576,7 +576,7 @@ pub(crate) fn remap_land(
 /// **S13, the old volcano kinds** (VA-6, Ruling DJ): calderas cut into their cones, and the supervolcano. ADDS.
 ///
 /// - Reads: `sea_level`, `world_top`, `plate_id` and `plates` (the hotspot drift), `base_raw`, the edifice table.
-/// - Writes: `field`, `volcanic_field`, the table's caldera rows, and the returned supervolcano site, whose own row S23
+/// - Writes: `field`, `volcanic_field`, the table's caldera rows, and the returned supervolcano site, whose own row S23a
 ///   writes.
 ///
 /// After the sea level and the remap, so no coast moves through the solve; before the geology column and erosion, which
