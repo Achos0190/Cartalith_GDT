@@ -486,7 +486,7 @@ mod invariants {
 
     /// Protects I-3: the stored climate and discharge are the returned land's own, with the ice on and with every pass off. The
     /// second world is the one a refresh under a condition would miss.
-    /// MUTATION: put K4 under `if p.passes.any()`; red.
+    /// MUTATION: put K6 under `if p.passes.any()`; red.
     #[test]
     fn causal_i3_the_stored_climate_is_the_lands_own() {
         let mut no_ice = small();
@@ -505,7 +505,7 @@ mod invariants {
     /// Protects the promise that one function serves generation and a recompute after an edit (`FR1.md` §5.4): on a causal world
     /// with no pass on, an edit, its undo and the recompute give back the generated temperature, rain and discharge bit for bit. In
     /// the reference's order such a world keeps S19h's discharge, weighted by the first rain, and a recompute moves it, which the
-    /// second half shows. MUTATION: call `postcarve_refresh` in place of K4; red.
+    /// second half shows. MUTATION: call `postcarve_refresh` in place of K6; red.
     #[test]
     fn causal_a_recompute_after_an_undone_edit_gives_the_generated_climate() {
         use cartalith_engine::staleness::{pipeline_stage_graph, recompute_stale, PipelineStage};
@@ -527,6 +527,30 @@ mod invariants {
             let back = ws.temperature == made.temperature && ws.rainfall == made.rainfall && ws.flow_discharge == made.flow_discharge;
             assert_eq!(back, same, "causal {}: whether the recompute gives the generated climate", p.causal_tail);
         }
+    }
+
+    /// Protects Ruling DJ item 2 in the causal order, where a maar is dug before the rivers are traced: no river cell lies in a
+    /// maar's crater. The worlds are close maps of 512 cells on which rivers did turn into maars before K4 took the vents off the
+    /// traced land. MUTATION: trace on `&st.field` instead of K4's land; red.
+    #[test]
+    fn causal_no_river_runs_through_a_maar() {
+        use cartalith_terrain::{volcano_kinds::MAAR_OUTER, EdificeKind::Maar};
+        let (mut maars, mut wet) = (0, Vec::new());
+        for (seed, km) in [(1, 100.0), (4, 100.0), (12, 100.0), (11, 250.0), (17, 250.0)] {
+            let mut p = app(seed, km);
+            (p.gw, p.gh, p.volc.count) = (512, 328, 80);
+            resolve_peak(&mut p);
+            let ws = generate(&causal(p.clone()));
+            let chan = &ws.channels.as_ref().expect("rivers").chan;
+            for e in ws.volcanoes.as_ref().expect("a table").iter().filter(|e| e.kind == Some(Maar)) {
+                maars += 1;
+                // The crater as `late_kinds` tests it: whole cells about the site's own cell.
+                let inside = |i: usize| (((i % p.gw) as f64 - e.cx.trunc()).powi(2) + ((i / p.gw) as f64 - e.cy.trunc()).powi(2)).sqrt() <= e.r / MAAR_OUTER;
+                wet.extend((0..chan.len()).filter(|&i| chan[i] != 0 && inside(i)).map(|i| (seed, i)));
+            }
+        }
+        assert!(maars >= 8, "only {maars} maars: nothing was checked");
+        assert!(wet.is_empty(), "river cells in {maars} maars: {wet:?}");
     }
 
     /// Protects I-10 as Ruling IH means it, in both orders: no cell that was land when the heights were settled (S12) is water in the

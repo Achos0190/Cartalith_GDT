@@ -40,7 +40,7 @@ const BEGIN: &str = "# BEGIN GENERATED";
 const ORDERS: [(&str, &str); 2] = [("reference", "tail_reference"), ("causal", "tail_causal")];
 
 /// How many order rules speak of each order, so that none is lost or added unseen. A step that writes a rule changes its number.
-const RULES: [(&str, usize); 2] = [("reference", 42), ("causal", 63)];
+const RULES: [(&str, usize); 2] = [("reference", 42), ("causal", 67)];
 
 /// The R1.5 steps (`REFACTOR_PLAN.md` §3.4) still to land, which an allowance may name as the one that ends it. A step takes its
 /// own id out in the commit that lands it, and every allowance that names it. C-1 landed as `e804693d2`, C-2 with the
@@ -76,12 +76,11 @@ const ALIASES: [(&str, &[&str]); 16] = [
     ("causal_sea", &["sea"]),
     // The field as S19 found it (`light_block`'s copy). Never stale: the stages that read it want the old surface.
     ("pre", &[]),
-    // The field as the river carve found it (`tail_causal`'s copy for K3). As `pre`.
+    // The field as the river carve found it (`tail_causal`'s copy for K5), and as the domes and maars found it (for K3). As `pre`.
     ("uncut", &[]),
+    ("ground", &[]),
     // The river cells, read off the network.
     ("chan", &["river"]),
-    // The causal order's `chan`: K2's mask of where rivers will run.
-    ("wet", &["water"]),
     // The driver's own argument beside `p`: the map's real width.
     ("window_km", &[]),
 ];
@@ -103,7 +102,7 @@ const REPLACED_IN_CAUSAL: [(&str, &str); 4] = [
     ("S19e rock glacial", "S20b glacial"),
     ("S20c coastal", "S19f coastal"),
     ("S19h refresh", "K1 climate on eroded"),
-    ("S20i refresh", "K4 closing refresh"),
+    ("S20i refresh", "K6 closing refresh"),
 ];
 
 /// The one line that reads `WorldParams::causal_tail` ([`the_tail_switch_is_read_once`]).
@@ -856,7 +855,7 @@ fn causal_i1_the_carve_is_the_last_field_writer() {
 
 /// Protects I-3 in the graph: temperature, rain and discharge are recomputed after the last change of the land, by a stage that
 /// runs on every world: under no gate and no toggle (the census's c3: the reference order's last refresh runs only with a pass on).
-/// MUTATION: put K4 inside the carve's gate and regenerate; red.
+/// MUTATION: put K6 inside the carve's gate and regenerate; red.
 #[test]
 fn causal_i3_every_world_ends_in_a_climate_refresh() {
     let g = scan("tail_causal");
@@ -992,7 +991,7 @@ fn a_live_world_follows_the_graph() {
     let bare = WorldParams { carve_rivers: false, ..golden.clone() };
     let mut pass = golden.clone();
     pass.passes.hillslope = true;
-    for (p, want) in [(golden, [58, 56]), (bare, [49, 49]), (pass, [58, 56])] {
+    for (p, want) in [(golden, [58, 58]), (bare, [49, 50]), (pass, [58, 58])] {
         for ((_, tail), want) in ORDERS.into_iter().zip(want) {
             let p = WorldParams { causal_tail: tail == "tail_causal", ..p.clone() };
             let (_, lines) = cartalith_terrain::stage_trace::capture(|| generate_terrain(&p));

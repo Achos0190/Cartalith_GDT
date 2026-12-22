@@ -1,7 +1,8 @@
-//! Stages S21 to S24 and K2: the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
+//! Stages S21 to S24 and K2 to K4: the repairs and the late volcano forms on the eroded field. In the reference's order all four move it
 //! after the rivers and the climate were computed from it; in the causal one the rivers and the closing climate follow them. See the parent module for the rules these functions keep.
 
-use crate::{breach_leaves_deep_sea, WorldParams};
+use super::Routing;
+use crate::{breach_leaves_deep_sea, Geology, RockContext, WorldParams};
 use std::sync::Arc;
 
 /// **S21, the edifice pit fill** (owner Ruling CO): fills the closed hollows on volcano flanks. DERIVES.
@@ -265,19 +266,53 @@ pub(crate) fn coast_hold(p: &WorldParams, sea_level: f64, land_at_remap: Option<
     cartalith_terrain::stage_trace!("generate_terrain_inner", "S24 coast hold", "field" => field);
 }
 
-/// **K2, the water sites** (the causal order's own stage): 1 on every cell where the rivers will run, as far as is known before they are
-/// traced. DERIVES. [`late_kinds`] reads it where the reference's order hands it the traced channels.
+/// **K2, the water sites** (the causal order's own stage): 1 on every cell where the rivers will run. DERIVES. [`late_kinds`] reads it
+/// where the reference's order hands it the traced channels, because here the rivers are traced later.
 ///
-/// Reads `flow_discharge`, K1's (or, with one of those passes on, what S20e or S20f left). The bar is the trace's own on a world with
-/// integrated drainage (the app): [`cartalith_hydrology::river_flow_thresh`] over the river density, and strictly above it. Without
-/// integration the trace also eases the bar on steep ground (`build_channels_routed_with`), which this leaves out. The
-/// two masks still differ a little: the trace routes the land as it is by then, on karst's thinner runoff. A discharge that was never
-/// computed is a bug and not a dry world, so an empty one panics.
-pub(crate) fn water_sites(p: &WorldParams, flow_discharge: &[f32]) -> Vec<u8> {
-    assert_eq!(flow_discharge.len(), p.gw * p.gh, "no discharge to site water by");
-    let density = if p.river_density > 0.0 { p.river_density } else { 1.0 };
-    let bar = cartalith_hydrology::river_flow_thresh(p.gw, p.gh, p.gw, p.map_width_km) / density;
-    let water: Vec<u8> = flow_discharge.iter().map(|&q| u8::from(f64::from(q) > bar)).collect();
+/// It is the trace's own network ([`super::carve::network`]) on the land the vents are about to be sited on, so it cannot disagree
+/// with the trace about what a river is. A first form thresholded K1's discharge, which costs nothing, and was dropped: with it a
+/// river ran through 13 of 33 maars on 51 close worlds of 512 cells (`refactor-r1.5-c2-2026-12-22/README.md`).
+///
+/// `None` where the toggles or an empty table mean no dome or maar can come, and nothing reads it. It must never be `None`
+/// otherwise: [`late_kinds`] reads that as "no river anywhere".
+#[allow(clippy::too_many_arguments)] // one parameter per field read or written: the stage's declared data flow
+pub(crate) fn water_sites(
+    p: &WorldParams,
+    sea_level: f64,
+    routing: &Routing,
+    rock: &RockContext,
+    rainfall: &[f32],
+    geology: &Geology,
+    volcanoes: Option<&Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+    field: &[f32],
+) -> Option<Vec<u8>> {
+    let read = (p.volc.kind_dome || p.volc.kind_maar) && volcanoes.is_some_and(|v| !v.is_empty());
+    let water = read.then(|| super::carve::network(p, sea_level, routing, rock, rainfall, geology, field).2.chan);
     cartalith_terrain::stage_trace!("generate_terrain_inner", "K2 water sites", "water" => water);
     water
+}
+
+/// **K3, the ground under the vents** (the causal order's own stage): every cell [`late_kinds`] moved, with its height before. DERIVES.
+/// Empty where it moved none.
+///
+/// Reads `before`, the land it was handed (by value: this is its last reader; `None` where K2 found nothing to site), and `field`.
+pub(crate) fn vent_ground(before: Option<Vec<f32>>, field: &[f32]) -> Vec<(usize, f32)> {
+    let vents: Vec<(usize, f32)> = before.iter().flatten().zip(field).enumerate().filter(|(_, (g, h))| g != h).map(|(i, (g, _))| (i, *g)).collect();
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "K3 vent ground", "vents" => format!("{vents:?}"));
+    vents
+}
+
+/// **K4, the land the rivers are traced on** (the causal order's own stage): `field` with its domes and maars taken off (K3). DERIVES.
+///
+/// A dome or a maar is sited beside a river, never in one (owner Ruling DJ item 2), and the river keeps its bed. Traced over the
+/// maar itself, a hollow of a hundred metres and more, the river would turn into it: that happened to 11 of 36 maars on the worlds of K2's
+/// doc, and with this to none. The carve then cuts the land as it stands, vents and all. `field` itself, borrowed, where there
+/// is no vent.
+pub(crate) fn land_to_trace<'a>(vents: &[(usize, f32)], field: &'a [f32]) -> std::borrow::Cow<'a, [f32]> {
+    let mut land = std::borrow::Cow::Borrowed(field);
+    for &(i, ground) in vents {
+        land.to_mut()[i] = ground;
+    }
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "K4 land to trace", "land" => land.as_ref());
+    land
 }

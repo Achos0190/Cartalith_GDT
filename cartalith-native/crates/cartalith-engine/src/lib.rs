@@ -4706,7 +4706,7 @@ pub fn refresh_climate(
     refresh_climate_routed(p, sea_level, &Routing::of(p), field, climate_params, weather_params, temperature, rainfall, flow_discharge);
 }
 
-/// [`refresh_climate`] over a routing already made: what S20e, S20i, K1 and K4 call, so that a stage which refreshes the climate shows
+/// [`refresh_climate`] over a routing already made: what S20e, S20i, K1 and K6 call, so that a stage which refreshes the climate shows
 /// in its signature that it reads the routing. `routing` must be the world's own ([`Routing::of`] the same `p`): another tilt or
 /// roughness gives a discharge no other flow of this world agrees with.
 #[allow(clippy::too_many_arguments)]

@@ -211,20 +211,19 @@ pub(crate) struct TracedRivers {
     lake_surface: Option<Vec<f32>>,
 }
 
-/// **S19g1, the river trace** (the first half of the census's S19g): flow, the channel network, orders, polylines and widths. DERIVES.
-///
-/// Reads `field`, `rainfall` (S17's in the reference's order, the rain of the land before it was eroded; K1's in the causal one), the
-/// column (karst runoff, carve widths) and `routing`. Writes nothing but its result. After every erosion of the block, so the network describes the surface it is cut into. In the
-/// reference's order later field writers leave the channels and orders stale; in the causal order there are none but the carve.
-pub(crate) fn river_trace(
+/// **The river network of a land**, as the trace finds it: the routing surface, the discharge over it on karst's runoff, and the
+/// channels. The first half of [`river_trace`], and all of K2 ([`super::late::water_sites`]), so the two agree on what a river is.
+/// Not a stage: it prints no trace row. Writes nothing.
+#[allow(clippy::type_complexity)] // three products of one pass, named by both callers
+pub(super) fn network<'a>(
     p: &WorldParams,
     sea_level: f64,
     routing: &Routing,
     rock: &RockContext,
     rainfall: &[f32],
     geology: &Geology,
-    field: &[f32],
-) -> TracedRivers {
+    field: &'a [f32],
+) -> (std::borrow::Cow<'a, [f32]>, Vec<f32>, ChannelResult) {
     let (gw, gh, world) = (p.gw, p.gh, p.world);
     // One routing surface for BOTH trees -- the accumulation and the
     // channel network's own receivers (`RC_ENGINE_CHANGES.md` §6g: filling
@@ -241,7 +240,7 @@ pub(crate) fn river_trace(
     drop(runoff);
 
     // (2) vector network -> distance-field channel carve + lock
-    let mut ch = build_channels_routed_with(
+    let ch = build_channels_routed_with(
         field,
         &route,
         &flow_for_network,
@@ -258,6 +257,25 @@ pub(crate) fn river_trace(
         // Ruling ER: channels follow the rough accumulation tree.
         routing.rough.as_ref(),
     );
+    (route, flow_for_network, ch)
+}
+
+/// **S19g1, the river trace** (the first half of the census's S19g): flow, the channel network, orders, polylines and widths. DERIVES.
+///
+/// Reads `field`, `rainfall` (S17's in the reference's order, the rain of the land before it was eroded; K1's in the causal one), the
+/// column (karst runoff, carve widths) and `routing`. Writes nothing but its result. After every erosion of the block, so the network describes the surface it is cut into. In the
+/// reference's order later field writers leave the channels and orders stale; in the causal order there are none but the carve.
+pub(crate) fn river_trace(
+    p: &WorldParams,
+    sea_level: f64,
+    routing: &Routing,
+    rock: &RockContext,
+    rainfall: &[f32],
+    geology: &Geology,
+    field: &[f32],
+) -> TracedRivers {
+    let (gw, gh, world) = (p.gw, p.gh, p.world);
+    let (route, flow_for_network, mut ch) = network(p, sea_level, routing, rock, rainfall, geology, field);
     // Kept past the channel build for one more reader: the carve
     // leaves the depressions this surface fills standing as lakes rather
     // than trenching their rims (`carve_channel_network`, Ruling BD). Only
@@ -382,7 +400,7 @@ pub(crate) fn river_carve(
     RiverNetwork { channels: ch, stream_order: order, river_mask: rmask, river_floor: rfloor }
 }
 
-/// **K3, the lithology after the carve** (FR-1's fault 10, Ruling LC item 22; the causal order's own stage): the river carve, the
+/// **K5, the lithology after the carve** (FR-1's fault 10, Ruling LC item 22; the causal order's own stage): the river carve, the
 /// deepest cut, exposes other rock as the erosion before it did ([`dynamic_lithology`], the same kernel and constant).
 ///
 /// Reads `uncut`, the land before the carve, and `field`; writes `resistance_field`. `uncut` is `None` exactly when
@@ -392,7 +410,7 @@ pub(crate) fn carve_lithology(uncut: Option<Vec<f32>>, field: &[f32], resistance
     if let Some(uncut) = uncut {
         recompute_resistance_after_erosion(resistance_field, &uncut, field, 6.0);
     }
-    cartalith_terrain::stage_trace!("generate_terrain_inner", "K3 lithology after carve", "resistance_field" => resistance_field);
+    cartalith_terrain::stage_trace!("generate_terrain_inner", "K5 lithology after carve", "resistance_field" => resistance_field);
 }
 
 /// **S19h, the refresh after the carve** (`computeFlow(true); refreshClimate();`): discharge, temperature and rain on the

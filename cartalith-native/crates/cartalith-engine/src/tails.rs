@@ -154,7 +154,7 @@ pub(crate) fn tail_reference(
 ///
 /// Reads and writes as [`tail_reference`]. One order for every world: nothing here runs at another place because the rock
 /// processes, the ice or the carve is off, and both refreshes always run. What is still older than it could be, by design:
-/// the trace and the water sites read the climate of the land before the ice (`climate_on_eroded`), because a second weather run
+/// the trace, the water sites and the coastal pass read the climate of the land before the ice (`climate_on_eroded`), because a second weather run
 /// just for them is not worth its time (`CAUSAL_ORDER_DESIGN.md` §4.5).
 pub(crate) fn tail_causal(
     p: &WorldParams,
@@ -225,19 +225,23 @@ pub(crate) fn tail_causal(
     passes::tidal_flats(p, s.sea_level, &mut st.field);
     passes::erode_finish_clamp(p, s.world_top, &mut st.field);
     // The repairs and the young volcano forms, on ground no erosion will touch again but the rivers.
-    let water = late::water_sites(p, &st.flow_discharge);
-    let wet = Some(water.as_slice());
     late::edifice_pit_fill(p, s.volcanic_field, &mut st.field);
     late::late_belt_breach(p, s.sea_level, s.causal_sea, orogen_belt, s.volcanic_field, &mut st.field);
     late::supervolcano_row(p, s.sea_level, s.super_site, &mut st.volcanoes);
-    late::late_kinds(p, s.sea_level, s.world_top, &st.rainfall, wet, &mut st.volcanoes, &mut st.field);
+    let water = late::water_sites(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, st.volcanoes.as_ref(), &st.field);
+    let ground = water.is_some().then(|| st.field.clone());
+    late::late_kinds(p, s.sea_level, s.world_top, &st.rainfall, water.as_deref(), &mut st.volcanoes, &mut st.field);
+    let vents = late::vent_ground(ground, &st.field);
     late::dry_active_craters(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
     late::lava_benches(p, s.sea_level, st.volcanoes.as_ref(), &mut st.field);
     late::coast_hold(p, s.sea_level, land_at_remap, &mut st.field);
     // Today's rivers, on the finished land: the last to move it (I-1).
     crate::progress::advance(crate::progress::HYDROLOGY);
     if p.carve_rivers {
-        let traced = carve::river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &st.field);
+        // Sited beside the rivers, a dome or a maar must not turn them: they are traced on the land without it, and cut the land with it.
+        let land = late::land_to_trace(&vents, &st.field);
+        let traced = carve::river_trace(p, s.sea_level, s.routing, &s.rock, &st.rainfall, &st.geology, &land);
+        drop(land);
         let uncut = p.tect.dynamic_lithology.then(|| st.field.clone());
         let river = carve::river_carve(p, s.sea_level, &s.rock, traced, &mut st.geology, &mut st.field);
         carve::carve_lithology(uncut, &st.field, &mut st.resistance_field);

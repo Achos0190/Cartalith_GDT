@@ -109,7 +109,7 @@ pub(crate) struct GenState {
     pub(crate) resistance_field: Vec<f32>,
     /// The rock column (S14's).
     pub(crate) geology: Geology,
-    /// S17's temperature, then S19h's, then S20's; in the causal order S17's, K1's, K4's. The rain and the discharge likewise.
+    /// S17's temperature, then S19h's, then S20's; in the causal order S17's, K1's, K6's. The rain and the discharge likewise.
     pub(crate) temperature: Vec<f32>,
     /// S17's rain, then S19h's, then S20's.
     pub(crate) rainfall: Vec<f32>,

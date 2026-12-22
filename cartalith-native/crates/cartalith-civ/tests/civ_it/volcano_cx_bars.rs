@@ -144,6 +144,8 @@ fn arm(p: &mut WorldParams, name: &str) {
         }
         "no_rim" => p.volc.super_scalloped_rim = false,
         "no_maar_water" => p.volc.maar_water_sites = false,
+        // R1.5 C-2: the app with the causal tail (rivers last, ice on its own climate).
+        "causal_tail" => p.causal_tail = true,
         other => panic!("unknown arm {other:?}"),
     }
 }
