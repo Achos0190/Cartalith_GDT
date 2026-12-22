@@ -35,6 +35,8 @@
 
 pub mod diff;
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_atan2, js_cos, js_hypot, js_sin};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
 
@@ -166,7 +168,10 @@ use crate::urban_adapter::{
 /// `30` (2026-12-20, the straight-shore wall's fourth round): a lot that line spares under its stroke must lie wholly
 /// inside it or under it (`cartalith_urban::wallhug`'s `lot_under_stroke`); 483920 #7 and #10 at 384 x 288 keep their
 /// walls from before the straight-shore work.
-pub const URBAN_RULES_VERSION: u32 = 30;
+/// `31` (2026-12-22, FX-10c, Ruling LE): a town's rotation, its road entries and its main streets are worked out with
+/// `cartalith-jsmath` instead of the platform's `atan2`, `sin` and `cos`. Only a rotated town can move, which takes an
+/// imported heightmap; seen: 4 of 31 turn by one last bit, and 1 is laid out anew with `urban_snap_inputs` off.
+pub const URBAN_RULES_VERSION: u32 = 31;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -1628,12 +1633,12 @@ fn add(a: Vec2, b: Vec2) -> Vec2 {
 
 /// The length of `a`.
 fn len(a: Vec2) -> f64 {
-    a.x.hypot(a.y)
+    js_hypot(a.x, a.y)
 }
 
 /// `p` rotated by `a` radians about the origin, in the map's own sense (the same rotation [`to_town`] undoes with the negative angle).
 fn rot(p: Vec2, a: f64) -> Vec2 {
-    let (s, c) = a.sin_cos();
+    let (s, c) = (js_sin(a), js_cos(a));
     Vec2 { x: p.x * c - p.y * s, y: p.x * s + p.y * c }
 }
 
@@ -1801,7 +1806,7 @@ pub fn anchor_point(l: &UrbanLayout, a: &Anchor) -> Option<Vec2> {
 
 /// The angle of `t` from the x axis, radians (`atan2`), for matching a gate by its bearing from the market.
 fn bearing(t: Vec2) -> f64 {
-    t.y.atan2(t.x)
+    js_atan2(t.y, t.x)
 }
 
 /// Re-attaches anchor `a`, made on `old`, to the new layout `new` (scope §4.4 steps 1-4): the nearest feature of the

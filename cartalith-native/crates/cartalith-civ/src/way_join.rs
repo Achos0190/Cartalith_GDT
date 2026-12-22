@@ -187,7 +187,7 @@ fn project(pts: &[(f64, f64)], gx: f64, gy: f64) -> Option<(usize, f64, f64, f64
         let l2 = dx * dx + dy * dy;
         let t = if l2 > 1e-12 { (((gx - ax) * dx + (gy - ay) * dy) / l2).clamp(0.0, 1.0) } else { 0.0 };
         let (px, py) = (ax + dx * t, ay + dy * t);
-        let d = (px - gx).hypot(py - gy);
+        let d = js_hypot(px - gx, py - gy);
         if best.is_none_or(|b| d < b.4) {
             best = Some((k, t, px, py, d));
         }
@@ -266,8 +266,8 @@ fn extend_stretch(
         return None;
     }
     let ext = way_stretch(pts, brks, fixed, stop, reach, gw)?;
-    let len = |l: &[(f64, f64)]| l.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum::<f64>();
-    let straight = (stop.0 - far.0).hypot(stop.1 - far.1);
+    let len = |l: &[(f64, f64)]| l.windows(2).map(|w| js_hypot(w[1].0 - w[0].0, w[1].1 - w[0].1)).sum::<f64>();
+    let straight = js_hypot(stop.0 - far.0, stop.1 - far.1);
     if len(&ext) - len(st) > (straight + reach) * (1.0 + JOIN_MARGIN) {
         return None;
     }
@@ -280,7 +280,7 @@ fn extend_stretch(
 fn stretch_is_valid(st: &[(f64, f64)], ok: &dyn Fn(f64, f64) -> bool) -> bool {
     for w in st.windows(2) {
         let (a, b) = (w[0], w[1]);
-        let n = ((b.0 - a.0).hypot(b.1 - a.1) / 0.5).ceil().max(1.0) as usize;
+        let n = (js_hypot(b.0 - a.0, b.1 - a.1) / 0.5).ceil().max(1.0) as usize;
         for k in 0..=n {
             let t = k as f64 / n as f64;
             if !ok(a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t) {

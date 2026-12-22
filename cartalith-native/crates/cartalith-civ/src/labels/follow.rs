@@ -9,6 +9,9 @@
 //! Must never read or write a world field beyond the slices handed in, and never answer a line off the feature it names
 //! (a lake's line point on land, a crest that steps into the sea).
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_atan2, js_cos, js_sin};
+
 /// A lake whose shape is closer to round than this (the square root of its cell cloud's two principal variances, long
 /// over short) is named along the horizontal, not along its principal axis: a near-round lake's axis is decided by
 /// a few shoreline cells and would tilt its name at random. 1.5 is a labelled judgement (a 3:2 ellipse reads as
@@ -66,7 +69,7 @@ pub(super) fn axis_line(cells: &[usize], gw: usize, weight: &dyn Fn(usize) -> f6
     let pt = |i: usize| ((i % gw) as f64, (i / gw) as f64);
     let elongated = l2 <= 0.0 || (l1 / l2).sqrt() >= LAKE_AXIS_MIN_ELONGATION;
     let theta = if elongated { axis } else { 0.0 };
-    let (u, v) = ((theta.cos(), theta.sin()), (-theta.sin(), theta.cos()));
+    let (u, v) = ((js_cos(theta), js_sin(theta)), (-js_sin(theta), js_cos(theta)));
     let st: Vec<(f64, f64, f64)> = cells
         .iter()
         .map(|&i| {
@@ -169,7 +172,7 @@ pub(super) fn principal_axis(cells: &[usize], gw: usize) -> Option<(f64, f64, f6
     // Principal variances of a symmetric 2x2: half the trace plus and minus the discriminant.
     let half_tr = (sxx + syy) / 2.0;
     let disc = (((sxx - syy) / 2.0).powi(2) + sxy * sxy).sqrt();
-    Some((mx, my, half_tr + disc, half_tr - disc, 0.5 * (2.0 * sxy).atan2(sxx - syy)))
+    Some((mx, my, half_tr + disc, half_tr - disc, 0.5 * js_atan2(2.0 * sxy, sxx - syy)))
 }
 
 /// The eight grid steps, counter-clockwise on a y-down grid from east: index `k` and `k + 4` are opposite.

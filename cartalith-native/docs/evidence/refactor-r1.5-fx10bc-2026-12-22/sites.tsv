@@ -1,0 +1,178 @@
+commit	file (line at 58bdcea56)	function	calls	line
+6	assets/src/lineart.rs:1059	gaussian_blur	exp	let mut k: Vec<f64> = (-radius..=radius).map(|i| (-0.5 * (i as f64 / sigma).powi(2)).exp()).collect();
+6	assets/src/manual.rs:337	icon_brush_stamp	cos	let x = js_round(cx + ang.cos() * rad);
+6	assets/src/manual.rs:338	icon_brush_stamp	sin	let y = js_round(cy + ang.sin() * rad);
+6	assets/src/refine.rs:159	mean_hue	cos	sx += w * h.to_radians().cos();
+6	assets/src/refine.rs:160	mean_hue	sin	sy += w * h.to_radians().sin();
+6	assets/src/refine.rs:168	mean_hue	atan2	Some((sy.atan2(sx).to_degrees().rem_euclid(360.0), sat / alpha))
+7	civ/src/belief.rs:1495	belief_step_in	powf	let freq = prev[i].share[r].max(0.0).powf(BELIEF_CONFORMITY_K);
+7	civ/src/border_terrain.rs:197	territory_friction	powf	let biome = crate::civ_biome_friction(t.biome[i]).powf(s);
+7	civ/src/border_terrain.rs:198	territory_friction	powf	let marsh = crate::civ_swamp_penalty(Some(t.flow), t.flow_thresh, t.field[i] as f64, t.sea, i).powf(s);
+4	civ/src/junction.rs:83	civ_junctions	hypot,hypot	let ends = |x: f64, y: f64| (x - first.0).hypot(y - first.1) <= tol || (x - last.0).hypot(y - last.1) <= tol;
+4	civ/src/junction.rs:86	civ_junctions	hypot	let n = ((b.0 - a.0).hypot(b.1 - a.1).ceil() as usize).max(1);
+4	civ/src/junction.rs:100	civ_junctions	hypot	if places.iter().any(|s| (s.placement.x as f64 - p.0).hypot(s.placement.y as f64 - p.1) <= tol) {
+4	civ/src/junction.rs:109	civ_junctions	hypot	if wj == wi || (x - p.0).hypot(y - p.1) > tol {
+4	civ/src/junction.rs:134	midness	hypot	.map(|s| (s.placement.x as f64 - x).hypot(s.placement.y as f64 - y) * cell_km)
+4	civ/src/junction.rs:199	civ_junction_settlements	hypot	let d = |s: &NamedSettlement| (s.placement.x as f64 - x as f64).hypot(s.placement.y as f64 - y as f64);
+left	civ/src/labels.rs:243	arc_label_layout	sin	dx: r * theta.sin(),
+left	civ/src/labels.rs:244	arc_label_layout	cos	dy: dir * r * (1.0 - theta.cos()),
+left	civ/src/labels.rs:380	line_label_layouts	hypot	(b.0 - a.0).hypot(b.1 - a.1) / len
+left	civ/src/labels.rs:452	distance_to_line	hypot	(p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy)
+left	civ/src/labels.rs:463	cumulative	hypot	acc += (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1);
+left	civ/src/labels.rs:494	place_along	atan2	let angle = (b.1 - a.1).atan2(b.0 - a.0);
+left	civ/src/labels.rs:503	place_along	sin,cos	let g = LineGlyph { x: m.0 + offset * angle.sin(), y: m.1 - offset * angle.cos(), angle };
+left	civ/src/labels.rs:515	place_along	hypot	if (g.x - p.x).hypot(g.y - p.y) < LINE_LABEL_MIN_SPREAD * along {
+4	civ/src/labels.rs:922	label_rotate_deg	atan2	let deg = wy.atan2(wx) * 180.0 / std::f64::consts::PI + 90.0;
+4	civ/src/labels.rs:940	label_arc_value	sin,cos	let ly = -wx * th.sin() + wy * th.cos();
+4	civ/src/labels/follow.rs:69	axis_line	cos,sin,sin,cos	let (u, v) = ((theta.cos(), theta.sin()), (-theta.sin(), theta.cos()));
+4	civ/src/labels/follow.rs:172	principal_axis	atan2	Some((mx, my, half_tr + disc, half_tr - disc, 0.5 * (2.0 * sxy).atan2(sxx - syy)))
+4	civ/src/labels/range.rs:119	range_features	cos,sin	let (ux, uy) = (theta.cos(), theta.sin());
+7	civ/src/landmark.rs:4000	influence	powf	acc += p / d_km.powf(GRAVITY_BETA);
+4	civ/src/landmark.rs:5970	volcanic_sub_kind	hypot	(y0..=y1).any(|yy| (x0..=x1).any(|xx| (xx as f64 - e.cx).hypot(yy as f64 - e.cy) <= rr && w[(yy * gw + xx) as usize] == 2))
+4	civ/src/landmark/natural_kinds.rs:142	pool_delta	ln_1p	t_q.push(q.ln_1p() as f32);
+4	civ/src/landmark/place_name.rs:86	bearing	atan2	let deg = dx.atan2(-dy).to_degrees().rem_euclid(360.0);
+7	civ/src/landmark/raised_kinds.rs:318	pool_temple	powf	(pop / ((pd[i] as f64) * cell).max(cell).powf(GRAVITY_BETA)) as f32
+7	civ/src/landmark/raised_kinds.rs:639	pool_monument	powf	weight += s.population / d.powf(GRAVITY_BETA);
+7	civ/src/landmark/raised_kinds.rs:760	pool_pilgrimage	powf	.map(|(d, s)| if s.population.is_finite() && s.population > 0.0 { s.population / d.max(cell).powf(GRAVITY_BETA) } else { 0.0 })
+4	civ/src/landmark/temporal_kinds.rs:273	pool_historic_crossing	ln_1p	t_flow.push(q.ln_1p() as f32);
+4	civ/src/lib.rs:329	build_soil_fertility	exp	let t_f = (-((t - t_opt) * (t - t_opt)) / t_var).exp();
+4	civ/src/lib.rs:331	build_soil_fertility	exp	let sl_f = (-(slope_n[i] as f64).max(0.0) / slope_k).exp();
+4	civ/src/lib.rs:371	build_water_access	exp	(-(d[i] as f64) / lam).exp().clamp(0.0, 1.0) as f32
+4	civ/src/lib.rs:1678	build_carrying_capacity	exp	let t_f = (-((t - t_opt) * (t - t_opt)) / t_var).exp();
+4	civ/src/lib.rs:1718	build_npp	exp	let n_t = 3000.0 / (1.0 + (1.315 - 0.119 * t).exp());
+4	civ/src/lib.rs:1719	build_npp	exp	let n_p = 3000.0 * (1.0 - (-0.000664 * p).exp());
+7	civ/src/lib.rs:1743	forager_floor_km2	powf	10f64.powf(FORAGER_NPP_SLOPE * npp_c + FORAGER_NPP_INTERCEPT)
+4	civ/src/lib.rs:1883	resource_scarcity_cut	log10	let lo = 0.005f64.log10();
+4	civ/src/lib.rs:1884	resource_scarcity_cut	log10	let hi = 50000f64.log10();
+4	civ/src/lib.rs:1885	resource_scarcity_cut	log10	let t = ((ppm.log10() - lo) / (hi - lo)).clamp(0.0, 1.0);
+4	civ/src/lib.rs:2057	build_resource_potentials	exp	let copper_v = ((-(cu_dist[i] as f64) / cu_lam).exp() * cu_mult).min(1.0) as f32;
+4	civ/src/lib.rs:2135	build_resource_potentials	ln,ln	.map(|f| ((1.0 + f[i] as f64).ln() / (1.0 + flow_max * 0.05).ln()).min(1.0))
+4	civ/src/lib.rs:2558	build_landmass_quality	log10	((r.log10() + 3.0) / 3.0).clamp(0.0, 1.0)
+4	civ/src/lib.rs:3002	build_flood_field	ln	let log_max = (1.0 + (gw * gh) as f64).ln();
+4	civ/src/lib.rs:3010	build_flood_field	ln	let twi = (a / sl).ln();
+4	civ/src/lib.rs:3011	build_flood_field	ln	let disc = (1.0 + flow[i] as f64).ln() / log_max;
+4	civ/src/lib.rs:5021	build_settlement_suitability	exp	*o = clamp01(1.0 / (1.0 + (-6.0 * (z - 0.5)).exp())) as f32;
+4	civ/src/lib.rs:5300	explain_settlement_suitability	exp	score: clamp01(1.0 / (1.0 + (-6.0 * (z - 0.5)).exp())) as f32,
+4	civ/src/lib.rs:7379	build_travel_cost	hypot	let slope = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+4	civ/src/lib.rs:8336	civ_enhanced_travel_cost	hypot	let sl = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+4	civ/src/lib.rs:9041	territory_weight	ln	1.0 + (1.0 + pop as f64 / TERRITORY_POP_REF).ln()
+4	civ/src/lib.rs:9584	civ_village_accept_prob	exp	let road_prob = (-road_dist / road_falloff).exp();
+4	civ/src/lib.rs:10431	join_cut_end	hypot	let d = (cut.0 - r.0).hypot(cut.1 - r.1);
+4	civ/src/lib.rs:10848	pin_node_onto_trunk	hypot	let d = (pin.0 - (p.0 + sx * t)).hypot(pin.1 - (p.1 + sy * t));
+4	civ/src/lib.rs:10860	pin_node_onto_trunk	hypot	let dist = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).hypot(a.1 - b.1);
+4	civ/src/lib.rs:10977	civ_sea_time_edge_cost	acos	sail = jp_sail_factor(CIV_LANE_REF_VESSEL, d.acos().to_degrees());
+4	civ/src/lib.rs:11336	civ_sea_routes_lanes	hypot	r.km = p.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum::<f64>() * km_cell;
+4	civ/src/lib.rs:15666	jp_stage_dry_km	hypot	adx.min(gw as f64 - adx).hypot(dy) * cell_km
+4	civ/src/lib.rs:15736	jp_resupply_reach	hypot	cum[k] = cum[k - 1] + adx.min(gw as f64 - adx).hypot(dy) * cell_km;
+4	civ/src/lib.rs:15944	jp_resupply_walk	hypot	cum[k] = cum[k - 1] + adx.min(gw as f64 - adx).hypot(dy) * cell_km;
+4	civ/src/lib.rs:16582	jp_way_spans	hypot	adx.min(world.gw as f64 - adx).hypot(pts[k].1 - pts[k - 1].1) * world.cell_km()
+4	civ/src/lib.rs:16907	jp_sea_condition	hypot	let l = dx.hypot(dy);
+4	civ/src/lib.rs:16922	jp_sea_condition	hypot	let wl = wx.hypot(wy);
+4	civ/src/lib.rs:16925	jp_sea_condition	acos	sail_sum += jp_sail_factor(vessel_name, d.acos().to_degrees());
+4	civ/src/lib.rs:17653	channel_terrain	hypot	(self.height_m(cx, cy) - self.height_m(rx, ry)) / (dx.hypot(dy) * self.cell_km())
+4	civ/src/lib.rs:17684	channel_score	hypot,hypot	let (tl, fl) = (tx.hypot(ty), fx.hypot(fy));
+4	civ/src/lib.rs:17746	channel_slope	hypot	walked += self.wrap_dx(b.0 - a.0).hypot(b.1 - a.1) * cell_km;
+4	civ/src/lib.rs:17810	channel_slope	hypot	end_walked += self.wrap_dx(b.0 - a.0).hypot(b.1 - a.1) * cell_km;
+4	civ/src/lib.rs:17881	channel_current	hypot,hypot	let (tl, fl) = (tx.hypot(ty), fx.hypot(fy));
+4	civ/src/lib.rs:18217	jp_derive_stages_core	hypot	let step_km = adx.min(gw as f64 - adx).hypot(dy) * cell_km; // wrap-aware (cylinder)
+4	civ/src/lib.rs:18611	jp_derive_stages_spliced	hypot	adx.min(gw as f64 - adx).hypot(b.1 - a.1) * cell_km
+7	civ/src/manpower.rs:310	soldier_upkeep	powf	base * (fee / INDUSTRIAL_UPKEEP_REFERENCE_FEE).powf(INDUSTRIAL_UPKEEP_FEE_EXPONENT)
+4	civ/src/manpower.rs:1335	duration_exponent	ln,ln	(d_long / d_short).ln() / (s_short / s_long).ln()
+7	civ/src/manpower.rs:1342	duration_coefficient	powf	d_long * s_long.powf(duration_exponent())
+7	civ/src/manpower.rs:1373	sustainable_days	powf	let raw = duration_coefficient() / share.powf(duration_exponent()) * capability;
+7	civ/src/manpower.rs:1388	share_for_days	powf	(duration_coefficient() * capability / days).powf(1.0 / duration_exponent())
+7	civ/src/manpower.rs:1617	manpower_with_levy_bonus	powf	e.powf(BUDGET_ECOLOGY_EXPONENT)
+7	civ/src/manpower.rs:1663	manpower_with_levy_bonus	powf	if e > 1.0 { js_min(FIELD_CAP, field_share * e.powf(FORAGE_EXPONENT)) } else { field_share };
+4	civ/src/river_class.rs:72	magnitude_raw	ln	(((flow / thresh) + 1.0).ln() / 5.0).min(1.0)
+7	civ/src/river_class.rs:223	depth_m	powf	DEPTH_COEFF_C * q_m3s.max(0.0).powf(DEPTH_EXPONENT_F)
+7	civ/src/river_class.rs:236	current_ms	powf	Some((depth_m(q_m3s).powf(2.0 / 3.0) * slope.max(SLOPE_MIN).sqrt() / MANNING_N).min(CURRENT_CAP_MS))
+4	civ/src/river_port.rs:127	river_port_mouth	hypot	km += dx.hypot(dy) * cell_km;
+4	civ/src/river_stretch.rs:250	nearest	hypot	let d = ddx.hypot(py - cy as f64);
+4	civ/src/river_stretch.rs:495	jp_river_candidates	hypot	arc[k] = arc[k - 1] + adx.min(gw as f64 - adx).hypot(pts[k].1 - pts[k - 1].1) * cell_km;
+4	civ/src/river_stretch.rs:522	jp_river_candidates	hypot	let d = (ddx - sdx * t).hypot(ddy - sdy * t);
+4	civ/src/river_stretch.rs:545	jp_river_candidates	hypot	dx.hypot((b / gw) as f64 - (a / gw) as f64) * cell_km
+4	civ/src/sea_lanes.rs:613	nearest_on	hypot	let d = (p.0 - w[0].0 - t * vx).hypot(p.1 - w[0].1 - t * vy);
+1	civ/src/setback.rs:315	setback_ctx	hypot	let d = |k: usize| ((k % mw) as f64 + 0.5 - centre.0).hypot((k / mw) as f64 + 0.5 - centre.1);
+1	civ/src/setback.rs:322	setback_ctx	hypot	let l = dx.hypot(dy);
+7	civ/src/timeline.rs:1486	civ_gravity_migrate	powf	dist_w[j] = 1.0 / d_km.powf(CIV_MIGRATE_BETA);
+7	civ/src/timeline.rs:1682	civ_collapse_step	powf	let surv_frac = (1.0 - rates.m).powf(f64::from(step_years));
+7	civ/src/timeline.rs:1683	civ_collapse_step	powf	let mig_frac = 1.0 - (1.0 - rates.g).powf(f64::from(step_years));
+4	civ/src/tools.rs:823	civ_mixed_cost_grid	hypot	let sl = ((xr - xl) * 0.5).hypot((yb - yt) * 0.5);
+1	civ/src/town_freeze.rs:1631	len	hypot	a.x.hypot(a.y)
+1	civ/src/town_freeze.rs:1636	rot	sin_cos	let (s, c) = a.sin_cos();
+1	civ/src/town_freeze.rs:1804	bearing	atan2	t.y.atan2(t.x)
+7	civ/src/trade.rs:454	deliverable	powf	2f64.powf(-dist_km / d)
+1	civ/src/urban_adapter.rs:528	um_infer_age	log10	js_max(30.0, js_min(1000.0, js_round(60.0 + 240.0 * js_max(1.0, p / 100.0).log10())))
+7	civ/src/urban_adapter.rs:565	um_harbour_scale	powf	let s = (js_max(1.0, pop) / 3000.0).powf(0.4);
+1	civ/src/urban_adapter.rs:688	um_route_ends	cos	let c = (-orient).cos();
+1	civ/src/urban_adapter.rs:689	um_route_ends	sin	let s = (-orient).sin();
+1	civ/src/urban_adapter.rs:742	um_primary_paths_reach	cos	let c = (-orient).cos();
+1	civ/src/urban_adapter.rs:743	um_primary_paths_reach	sin	let s = (-orient).sin();
+1	civ/src/urban_adapter.rs:852	um_terrain_orient	atan2	return (-sx / l).atan2(sy / l);
+1	civ/src/urban_adapter.rs:901	um_terrain_orient	atan2	return vy.atan2(vx);
+1	civ/src/urban_adapter.rs:2103	drawn_shore	hypot	let l = d.x.hypot(d.y);
+1	civ/src/urban_adapter.rs:4239	layout_from_town	sin_cos	let (sn, cs) = (-ctx.orient).sin_cos();
+left	civ/src/way_audit.rs:126	sample_way	hypot	let len = dx.hypot(dy);
+left	civ/src/way_audit.rs:197	near	hypot	let d = (x - (a.0 + sx * t)).hypot(y - (a.1 + sy * t));
+left	civ/src/way_audit.rs:240	bundle_stretches_with	cos	let cos_max = max_angle_deg.to_radians().cos();
+left	civ/src/way_audit.rs:268	bundle_stretches_with	hypot	let near_end = [i0, end].iter().any(|&k| (samples[k].x - ex).hypot(samples[k].y - ey) <= reach);
+left	civ/src/way_audit.rs:373	nearest_other_way	hypot	let d = (pt.0 - (a.0 + sx * t)).hypot(pt.1 - (a.1 + sy * t));
+left	civ/src/way_audit.rs:392	water_samples	hypot,hypot	if (s.x - first.0).hypot(s.y - first.1) <= 1.0 || (s.x - last.0).hypot(s.y - last.1) <= 1.0 {
+left	civ/src/way_audit.rs:459	drawn_length	hypot	.flat_map(|r| r.windows(2).map(|s| (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1)))
+4	civ/src/way_join.rs:190	project	hypot	let d = (px - gx).hypot(py - gy);
+4	civ/src/way_join.rs:269	extend_stretch	hypot	let len = |l: &[(f64, f64)]| l.windows(2).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum::<f64>();
+4	civ/src/way_join.rs:270	extend_stretch	hypot	let straight = (stop.0 - far.0).hypot(stop.1 - far.1);
+4	civ/src/way_join.rs:283	stretch_is_valid	hypot	let n = ((b.0 - a.0).hypot(b.1 - a.1) / 0.5).ceil().max(1.0) as usize;
+4	civ/src/way_merge.rs:560	snap_round	hypot	places.get(i).is_some_and(|s| (p.0 - s.placement.x as f64).hypot(p.1 - s.placement.y as f64) <= OWN_PIN_CELLS)
+4	civ/src/way_merge.rs:594	snap_round	hypot	let d = (p.0 - q.0).hypot(p.1 - q.1);
+4	civ/src/way_merge.rs:661	nearest	hypot	let d = (p.0 - q.0).hypot(p.1 - q.1);
+4	civ/src/way_merge.rs:732	joinable_tail	hypot	|| lines[i].ends().any(|e| (e.0 - dest.0).hypot(e.1 - dest.1) <= REACH_PLACE_CELLS)
+4	civ/src/way_merge.rs:747	joinable_tail	hypot	.any(|&(j, m)| chain.contains(&j) && (m.0 - p.0).hypot(m.1 - p.1) <= JUNCTION_SNAP_CELLS)
+4	civ/src/way_merge.rs:757	joinable_tail	hypot	let steps = ((a.0 - b.0).hypot(a.1 - b.1) / TAIL_STEP_CELLS).ceil().max(1.0) as usize;
+4	civ/src/way_merge.rs:846	civ_join_tracks_to_network	hypot	.map(|(_, s)| (s[1].0 - s[0].0).hypot(s[1].1 - s[0].1))
+4	civ/src/wildlife.rs:422	build_ecoregions	cos	s_cos += ang.cos();
+4	civ/src/wildlife.rs:423	build_ecoregions	sin	s_sin += ang.sin();
+4	civ/src/wildlife.rs:478	build_ecoregions	atan2	let mut cmx = s_sin.atan2(s_cos);
+4+7	civ/src/wildlife.rs:530	wild_sig2	powf,log10	let d = 10f64.powf(x.log10().floor() - 1.0);
+4+7	civ/src/wildlife.rs:568	region_richness	cos,powf	js_min(1.6, js_max(1e-6, (rec.lat_abs * std::f64::consts::PI / 180.0).cos()).powf(-0.5)),
+7	civ/src/wildlife.rs:570	region_richness	powf,powf	o.c * area_km2.powf(z) * js_max(0.0, rec.nppn).powf(0.7) * (1.0 + o.k_h * tri_n) * lat_f
+7	civ/src/wildlife.rs:652	assign_wildlife	powf	let demand = 70.0 * en.mass_kg.powf(0.75) * 365.0 * 2.0;
+2	climate/src/koppen.rs:104	compute_temp_into	cos	let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * (lat - decl_r).cos().max(0.0);
+2	climate/src/lib.rs:27	obliquity_s2	sin	let s = (tilt_deg * std::f64::consts::PI / 180.0).sin();
+7	climate/src/lib.rs:42	rotation_contrast_k	powf	(24.0 / rotation_hours.max(1.0)).powf(0.25)
+2	climate/src/lib.rs:159	compute_temperature	cos	let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * lat.cos().max(0.0);
+2	climate/src/lib.rs:190	sat_cap	exp	0.16 * (0.058 * t).exp()
+2	climate/src/lib.rs:435	deflect_flow	hypot	let gn = (bgx[i] as f64).hypot(bgy[i] as f64) + 1e-6;
+2	climate/src/lib.rs:467	deflect_flow	hypot	let sp = (*u_i as f64).hypot(*v_i as f64);
+2	climate/src/lib.rs:518	build_wind	cos	let ux = (rad.cos() * step) as f32;
+2	climate/src/lib.rs:519	build_wind	sin	let uy = (rad.sin() * step) as f32;
+2	climate/src/lib.rs:540	build_wind	hypot	let l = zx.hypot(my);
+2	climate/src/lib.rs:567	build_wind	sin	let f = lat_r.sin() * omega;
+2	climate/src/lib.rs:590	build_wind	hypot	.map(|(gxv, gyv)| gxv.hypot(*gyv))
+2	climate/src/lib.rs:597	build_wind	hypot	let m = ux.hypot(uy);
+2	climate/src/lib.rs:704	current_wind_field	cos	let t_sea = pole_temp + (eq_eff - pole_temp) * lat_r.cos().max(0.0);
+2	climate/src/lib.rs:719	current_wind_field	hypot	u.par_iter().zip(v.par_iter()).map(|(&uu, &vv)| (uu as f64).hypot(vv as f64)).reduce(|| 1e-6, f64::max);
+2	climate/src/lib.rs:789	compute_ocean_current	cos	let c_a = (ang * sgn).cos();
+2	climate/src/lib.rs:790	compute_ocean_current	sin	let s_a = (ang * sgn).sin();
+2	climate/src/lib.rs:875	compute_ocean_current	hypot	let sp = (u_row[x] as f64).hypot(v_row[x] as f64);
+2	climate/src/lib.rs:932	current_ocean_field	cos	|lat: f64| -> f64 { pole_temp + (eq_eff - pole_temp) * (lat * std::f64::consts::PI / 180.0).cos().max(0.0) };
+2	climate/src/lib.rs:1014	ocean_sst_anomaly	cos	|lat: f64| -> f64 { pole_temp + (eq_eff - pole_temp) * (lat * std::f64::consts::PI / 180.0).cos().max(0.0) };
+2	climate/src/lib.rs:1312	simulate_weather_with	hypot	let u = (wx[i] as f64).hypot(wy[i] as f64) / step;
+2	climate/src/lib.rs:1357	simulate_weather_with	hypot	let l = ux.hypot(uy);
+2	climate/src/lib.rs:1443	build_weather_grid	cos	let t_sea = p.pole_temp + (eq_eff - p.pole_temp) * (lat - decl_r).cos().max(0.0);
+7	climate/src/tides.rs:114	compute_tide_field	powf	let green = js_min(3.0, (depth.max(0.02) / 0.4).powf(-0.25));
+3	hydrology/src/lib.rs:604	d8_table	hypot	d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+3	hydrology/src/lib.rs:688	channel_threshold	ln	let dexp = density.ln().abs();
+7	hydrology/src/lib.rs:689	channel_threshold	powf	(base_thresh / density) * (1.0 + RIVER_SLOPE_K * slope_n).powf(-dexp)
+3	hydrology/src/lib.rs:1013	build_channels_core	hypot	d8[((dy + 1) * 3 + (dx + 1)) as usize] = (dx as f64).hypot(dy as f64);
+3	hydrology/src/lib.rs:1122	build_channels_core	sin,cos	da = js_atan2(da.sin(), da.cos()).abs();
+3	hydrology/src/lib.rs:1123	build_channels_core	cos	let score = drop * (0.5 + 0.5 * da.cos());
+3	hydrology/src/lib.rs:2779	channel_lmax	ln	((n as f64) * 0.05).ln()
+3	hydrology/src/lib.rs:2860	channel_disc	ln	let mag = js_min(1.0, (f / thresh).ln() / lmax);
+5	civ/src/lib.rs:5884	civ_snap_to_water_edge	sqrt spelling of Math.hypot	
+5	civ/src/lib.rs:5973	civ_snap_coast	sqrt spelling of Math.hypot	
+5	civ/src/lib.rs:6201	assign_landmass_factions	sqrt spelling of Math.hypot	
+5	civ/src/lib.rs:6219	assign_landmass_factions	sqrt spelling of Math.hypot	
+5	civ/src/lib.rs:6246	assign_landmass_factions	sqrt spelling of Math.hypot	
+5	civ/src/lib.rs:9670	nearest_dist	sqrt spelling of Math.hypot	
+5	civ/src/lib.rs:9847	civ_seed_villages_on_rivers	sqrt spelling of Math.hypot	

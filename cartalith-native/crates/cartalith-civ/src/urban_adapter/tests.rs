@@ -677,9 +677,9 @@ fn harbour_scale_is_sublinear_not_linear() {
     // 10^0.4 ~ 2.51x the quay, not 10x -- and the value is pinned exactly, so
     // 0.4 -> 0.5 (3.16) or 0.3 (2.00) both fail here rather than merely
     // staying "sub-linear".
-    assert_eq!(um_harbour_scale(30_000.0, "coast"), 10f64.powf(0.4));
+    assert_eq!(um_harbour_scale(30_000.0, "coast"), js_pow(10.0, 0.4));
     // Half the anchor: still above the floor, so this reads the exponent too.
-    assert_eq!(um_harbour_scale(1_500.0, "coast"), 0.5f64.powf(0.4));
+    assert_eq!(um_harbour_scale(1_500.0, "coast"), js_pow(0.5, 0.4));
 }
 
 /// Protects: the 0.6 floor (also for zero and negative populations, with no NaN) and
@@ -699,7 +699,7 @@ fn harbour_scale_is_clamped_at_both_ends() {
     // (46 765 souls is where `(pop/3000)^0.4` reaches 3.)
     let inner = um_harbour_scale(40_000.0, "coast");
     assert!(inner < 3.0 && inner > 2.5, "expected ~2.82, got {inner}");
-    assert_eq!(inner, (40_000.0f64 / 3_000.0).powf(0.4));
+    assert_eq!(inner, js_pow(40_000.0 / 3_000.0, 0.4));
 }
 
 // ------------------------------------------------------------ _umOreBearing --
@@ -3387,4 +3387,60 @@ fn a_river_band_wider_than_the_raster_costs_no_more_than_the_raster_a_step() {
     let visited = stamp_band(&mut mask, &mut water, mw, mh, cell, &path, 35_000.0);
     assert_eq!(water, (mw * mh) as u64, "control: a band 35 km wide covers the whole raster");
     assert!(visited <= (steps + 1) * (mw * mh) as u64, "{visited} window cells visited for {steps} steps over {} raster cells", mw * mh);
+}
+
+/// Protects the town rotation from the platform's maths (Ruling LE): the town's angle, where its roads enter the
+/// box and its main streets equal the reference's own `_umTerrainOrient`, `_umRouteEnds` and `_umPrimaryPaths` bit
+/// for bit on 400 made-up places (half coast, half river; std `atan2`, `sin` and `cos` miss some of them).
+/// Expected: `town_cap.js` in `docs/evidence/refactor-r1.5-fx10bc-2026-12-22/`, run on `node` v26.15.1.
+#[test]
+fn the_town_rotation_answers_as_v8_does() {
+    const W: usize = 64; // small, so 400 places stay cheap
+    const H: usize = 48;
+    let mut s = 2026u32; // the script's own generator and seed
+    let mut r = |n: u32| {
+        s = s.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (s >> 8) % n
+    };
+    let (mut hash, mut n) = (0xcbf2_9ce4_8422_2325u64, 0); // FNV-1a's offset, over whole 64-bit words
+    let mut add = |v: f64| {
+        hash = (hash ^ v.to_bits()).wrapping_mul(0x100_0000_01b3);
+        n += 1;
+    };
+    for t in 0..400 {
+        let (coast, k) = (t % 2 == 0, 2 + r(6));
+        let (mut field, mut flow) = (Vec::new(), Vec::new());
+        for _ in 0..W * H {
+            let wet = r(8) < k;
+            field.push(if coast && wet { 0.25f32 } else { 0.75 });
+            flow.push(if !coast && wet { 2_000.0f32 } else { 0.0 });
+        }
+        let f = Fixture::new();
+        let w = UrbanWorld { field: &field, flow: &flow, gw: W, gh: H, ..f.world() };
+        let (x, y) = (f64::from(10 + r(40)), f64::from(10 + r(28)));
+        let o = um_terrain_orient(&w, x, y, if coast { "coast" } else { "river" });
+        add(o);
+        let mid = (x + 1.0 + f64::from(r(9)), y - f64::from(r(9)));
+        let way = Way {
+            tid: 0,
+            pts: vec![(x, y), mid, (x - f64::from(r(9)), y + 12.0)],
+            brks: vec![],
+            km: 10.0,
+            name: "w".into(),
+            way_type: WayType::Road,
+            a_idx: 0,
+            b_idx: 1,
+            hidden: false,
+        };
+        let ways = std::slice::from_ref(&way);
+        for e in um_route_ends(ways, x, y, W, 1700.0, 1250.0, o).expect("the road reaches the place") {
+            add(e.x);
+            add(e.y);
+        }
+        for e in um_primary_paths(ways, x, y, W, 800.0, o).expect("the road reaches the place").iter().flatten() {
+            add(e.x);
+            add(e.y);
+        }
+    }
+    assert_eq!((n, hash), (26_000, 0xff94_d412_de2e_6418));
 }

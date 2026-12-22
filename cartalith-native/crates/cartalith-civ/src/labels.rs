@@ -46,6 +46,8 @@
 //! `PassBuffer<…>` on top would be a second one over the same data with nobody
 //! asking for it.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_atan2, js_cos, js_sin};
 use crate::js_hypot;
 
 /// How a label's on-screen size responds to zoom.
@@ -919,7 +921,7 @@ pub fn label_resize_size(start_size: f64, cx: f64, cy: f64, gx: f64, gy: f64, st
 pub fn label_rotate_deg(cx: f64, cy: f64, gx: f64, gy: f64) -> f64 {
     let wx = gx + 0.5 - cx;
     let wy = gy + 0.5 - cy;
-    let deg = wy.atan2(wx) * 180.0 / std::f64::consts::PI + 90.0;
+    let deg = js_atan2(wy, wx) * 180.0 / std::f64::consts::PI + 90.0;
     ((deg + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
 }
 
@@ -937,7 +939,7 @@ pub fn label_arc_value(cx: f64, cy: f64, grab_angle_deg: f64, side: f64, gx: f64
     let wx = gx + 0.5 - cx;
     let wy = gy + 0.5 - cy;
     let th = grab_angle_deg * std::f64::consts::PI / 180.0;
-    let ly = -wx * th.sin() + wy * th.cos();
+    let ly = -wx * js_sin(th) + wy * js_cos(th);
     let neutral_ly = -side / 2.0;
     let drag_range = f64::max(20.0, side * 0.9);
     ((neutral_ly - ly) / drag_range).clamp(-1.0, 1.0)

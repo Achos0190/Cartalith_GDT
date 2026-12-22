@@ -23,6 +23,9 @@
 //! (the reference's own "barge/raft-navigable" gate, the one the planner and the
 //! portage landmark read): a stream a boat cannot use is no way to the sea.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_hypot;
+
 /// How far up a river, in km measured along it, a town may sit and still be a
 /// port by way of the mouth (Ruling JZ, 2026-12-12).
 ///
@@ -124,7 +127,7 @@ pub fn river_port_mouth(
             dx = gw as f64 - dx;
         }
         let dy = (c / gw).abs_diff(r / gw) as f64;
-        km += dx.hypot(dy) * cell_km;
+        km += js_hypot(dx, dy) * cell_km;
         if km > max_km {
             return None;
         }

@@ -98,6 +98,8 @@
 // reason rather than argued with eleven times.
 #![allow(clippy::neg_cmp_op_on_partial_ord)]
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::{js_hypot, js_pow};
 use cartalith_terrain::analysis;
 use rayon::prelude::*;
 use std::collections::BTreeMap;
@@ -3997,7 +3999,7 @@ impl<'a> Ctx<'a> {
             let dy = s.y as f64 - y as f64;
             let d_km = ((dx * dx + dy * dy).sqrt() * cell).max(cell);
             let p = if s.population.is_finite() && s.population > 0.0 { s.population } else { 0.0 };
-            acc += p / d_km.powf(GRAVITY_BETA);
+            acc += p / js_pow(d_km, GRAVITY_BETA);
         }
         acc
     }
@@ -5967,7 +5969,7 @@ fn volcanic_sub_kind(c: &Ctx<'_>, x: usize, y: usize) -> String {
         let rr = (e.r * rim).max(1.0);
         let (x0, x1) = (((e.cx - rr).floor() as i64).max(0), ((e.cx + rr).ceil() as i64).min(gw - 1));
         let (y0, y1) = (((e.cy - rr).floor() as i64).max(0), ((e.cy + rr).ceil() as i64).min(gh - 1));
-        (y0..=y1).any(|yy| (x0..=x1).any(|xx| (xx as f64 - e.cx).hypot(yy as f64 - e.cy) <= rr && w[(yy * gw + xx) as usize] == 2))
+        (y0..=y1).any(|yy| (x0..=x1).any(|xx| js_hypot(xx as f64 - e.cx, yy as f64 - e.cy) <= rr && w[(yy * gw + xx) as usize] == 2))
     });
     let sub = if crater_lake {
         "crater lake"

@@ -42,6 +42,8 @@
 //! settlement's own cell to another faction than the sweep gave it, or claim
 //! a water cell.
 
+// Our own maths, not the platform's: one seed gives one world on every device (Ruling LE, FX-10b/c).
+use cartalith_jsmath::js_pow;
 use rayon::prelude::*;
 
 use crate::{NamedSettlement, Province};
@@ -194,8 +196,8 @@ pub fn territory_friction(cost: &[f32], t: &BorderTerrain, strength: f64) -> Fri
             let ridge = (tpi[i] as f64 / TPI_REF).clamp(0.0, 1.0);
             let pass = 1.0 - PASS_K * (t.corridors[i] as f64).clamp(0.0, 1.0);
             let relief = 1.0 + s * RELIEF_K * ridge * pass;
-            let biome = crate::civ_biome_friction(t.biome[i]).powf(s);
-            let marsh = crate::civ_swamp_penalty(Some(t.flow), t.flow_thresh, t.field[i] as f64, t.sea, i).powf(s);
+            let biome = js_pow(crate::civ_biome_friction(t.biome[i]), s);
+            let marsh = js_pow(crate::civ_swamp_penalty(Some(t.flow), t.flow_thresh, t.field[i] as f64, t.sea, i), s);
             (c * relief * biome * marsh) as f32
         })
         .collect();
