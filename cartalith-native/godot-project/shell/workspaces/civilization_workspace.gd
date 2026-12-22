@@ -671,13 +671,6 @@ func _refill_relations() -> void:
 	_clear_body(_relations_body)
 	_fill_relationships(_relations_body)
 
-## Biggest population first, for CIVIL ▸ Population's per-faction breakdown.
-## A named function rather than an inline lambda: a lambda body cannot be
-## wrapped across lines inside a call's argument list, and this comparison
-## does not fit one.
-static func _by_population_desc(a: Variant, b: Variant) -> bool:
-	return int((a as Dictionary).get("population", 0)) > int((b as Dictionary).get("population", 0))
-
 ## `remove_child` before `queue_free` on purpose: `queue_free` defers to the
 ## end of the frame, so a child left parented is still in `get_children()`
 ## while the refill runs and would draw twice for one frame. Same teardown
@@ -2450,8 +2443,7 @@ func _fill_city_states(parent: Control) -> void:
 	if seats.is_empty():
 		DccWidgets.note(sec, "No city-states: no unclaimed settlement is large enough to hold a sphere.")
 		return
-	seats = seats.duplicate()
-	seats.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x.get("population", 0)) > int(y.get("population", 0)))
+	seats = DccWidgets.largest_first(seats, func(d: Dictionary) -> int: return int(d.get("population", 0)))
 	var settlements := bridge.settlements()
 	for k in seats.size():
 		var d: Dictionary = seats[k]
@@ -2698,7 +2690,7 @@ func _fill_settlements(parent: Control) -> void:
 	var ranked: Array = []
 	for i in range(settlements.size()):
 		ranked.append({"index": i, "data": settlements[i]})
-	ranked.sort_custom(func(a, b): return int(a.data.population) > int(b.data.population))
+	ranked = DccWidgets.largest_first(ranked, func(e): return int(e.data.population))
 	for i in range(mini(8, ranked.size())):
 		_settlement_row(by_pop, ranked[i].data, ranked[i].index)
 
@@ -3486,8 +3478,7 @@ func _fill_population(parent: Control) -> void:
 	var factions := bridge.get_factions()
 	if not factions.is_empty():
 		var by_faction := DccWidgets.group(sec, "By faction")
-		var rows: Array = factions.duplicate()
-		rows.sort_custom(_by_population_desc)
+		var rows := DccWidgets.largest_first(factions, func(f): return int((f as Dictionary).get("population", 0)))
 		for f in rows:
 			var fd: Dictionary = f
 			var fpop := int(fd.get("population", 0))

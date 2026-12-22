@@ -458,7 +458,7 @@ func _rebuild_settlements() -> void:
 	var rows: Array = bridge.settlements().duplicate()
 	var fnames := _faction_names()
 	if _sort_by_pop:
-		rows.sort_custom(func(a, b): return int((a as Dictionary).get("population", 0)) > int((b as Dictionary).get("population", 0)))
+		rows = DccWidgets.largest_first(rows, func(d): return int((d as Dictionary).get("population", 0)))
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
 	head.add_child(DccTheme.mono_label("%d settlements" % rows.size(), "text_faint", DccTheme.FS_MICRO))

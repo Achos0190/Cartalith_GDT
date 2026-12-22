@@ -5630,7 +5630,7 @@ func _build_faction_places(body: Control) -> void:
 	if mine.is_empty():
 		DccWidgets.note(sec, "It holds no settlement in the year the timeline shows.")
 		return
-	mine.sort_custom(func(a, b): return int((all[a] as Dictionary).get("population", 0)) > int((all[b] as Dictionary).get("population", 0)))
+	mine = DccWidgets.largest_first(mine, func(i): return int((all[i] as Dictionary).get("population", 0)))
 	for i in mine.slice(0, INSPECT_FACTION_PLACES):
 		var d: Dictionary = all[i]
 		_link_field(sec, String(d.get("kind", "")).capitalize(), String(d.get("name", "(unnamed)")),
@@ -7662,7 +7662,7 @@ func _build_wildlife_fauna(sec: Control, rec: Dictionary) -> void:
 			+ "gates. The region is real and its energy figures above are live -- there "
 			+ "is simply no species list behind them.")
 		return
-	all.sort_custom(func(x, y): return float(x["pop"]) > float(y["pop"]))
+	all = DccWidgets.largest_first(all, func(e): return float(e["pop"]))
 	var top := 0.0
 	for e in all:
 		top = maxf(top, float(e["pop"]))

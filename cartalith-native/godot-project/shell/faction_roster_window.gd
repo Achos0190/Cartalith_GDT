@@ -3025,7 +3025,7 @@ func _fill_culture_card(key: String) -> void:
 		DccWidgets.note(pool,
 			"No settlements currently use this culture. Give it to a faction that holds settlements to see the names it actually produces.")
 	else:
-		matches.sort_custom(func(a, b): return int((a.data as Dictionary).get("population", 0)) > int((b.data as Dictionary).get("population", 0)))
+		matches = DccWidgets.largest_first(matches, func(e): return int((e.data as Dictionary).get("population", 0)))
 		var shown: Array = matches.slice(0, mini(NAME_POOL_MAX, matches.size()))
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 6)
@@ -3824,32 +3824,25 @@ const GARRISON_ROW_CAP := 40
 var _garrison_cap := GARRISON_ROW_CAP
 
 
-## Orders garrison rows: the largest garrison first, a place with no garrison
-## figure after every place that has one, ties by population. A named static
-## because a GDScript lambda cannot wrap and `sort_custom` wants a callable.
+## The sort key of a garrison row for `DccWidgets.largest_first`: the largest garrison
+## first, a place with no garrison figure after every place that has one, ties by
+## population, then by the row's own place in the array (FX-03).
 ## Must never treat an absent `garrison` as 0 (`MISTAKES.md`): absent sorts last
 ## and is drawn as a dash, so a place the engine could not give a figure for does
 ## not look like one that has a garrison of nothing.
-static func _by_garrison_then_pop(x: Dictionary, y: Dictionary) -> bool:
-	var xh := x.has("garrison")
-	var yh := y.has("garrison")
-	if xh != yh:
-		return xh
-	if xh and int(x["garrison"]) != int(y["garrison"]):
-		return int(x["garrison"]) > int(y["garrison"])
-	return int(x.get("pop", 0)) > int(y.get("pop", 0))
+static func _garrison_then_pop(p: Dictionary) -> Array:
+	return [int(p.has("garrison")), int(p.get("garrison", 0)), int(p.get("pop", 0))]
 
 
 ## This faction's rows of `civ_military_summary()`'s `settlements` array, in the
-## order `_by_garrison_then_pop` gives. Pure over its arguments (the probe calls it
+## order `_garrison_then_pop` gives. Pure over its arguments (the probe calls it
 ## with a fixture) and never touches the engine.
 static func _garrison_places(places: Array, fid: int) -> Array:
 	var mine: Array = []
 	for p in places:
 		if int((p as Dictionary).get("faction", 0)) == fid:
 			mine.append(p)
-	mine.sort_custom(_by_garrison_then_pop)
-	return mine
+	return DccWidgets.largest_first(mine, _garrison_then_pop)
 
 
 ## "Garrison and fortification strength of this faction's places" (FH-7,
@@ -4006,7 +3999,7 @@ func _build_settlement_sublist(parent: Control) -> void:
 	if mine.is_empty():
 		DccWidgets.note(grp, "No settlements yet. Paint territory or drop one with the Settlement tool.")
 		return
-	mine.sort_custom(func(a, b): return int(a.data.population) > int(b.data.population))
+	mine = DccWidgets.largest_first(mine, func(e): return int(e.data.population))
 	for e in mine:
 		var s: Dictionary = e.data
 		var idx: int = e.index
