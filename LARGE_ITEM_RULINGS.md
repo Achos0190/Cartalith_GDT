@@ -3420,6 +3420,20 @@ refactor (`CODEBASE_REFACTOR_PROPOSAL.md`), after the census (`cartalith-native/
     squared, rims fading 0.13 per Myr, the depth blended from 2 to 4 km. **No extra depth for the eye:** realistic depth.
     C-6b is approved on its pictures (OG-10) and is switched on after its check. Bar 2 is set again for these constants.
 
+35. **C-5 with NQ-6 is approved on its pictures** (owner, 2026-12-22, OG-2 and OG-10, on
+    `refactor-r1.5-c5-2026-12-22/sheets/`): volcanoes wear by their own recorded age, by kind. It is switched on after its
+    check, and only once the cause of the moved settlements is traced (item 30). C-7 may then start.
+    - **A very old supervolcano may lose its lake.** Exception to Ruling DJ item 3: a caldera that has filled in with age
+      may drain. Younger ones keep theirs.
+    - **Lava domes are capped at 300 m** on every world, whole planets included, as a fix without a switch: planets drew
+      them 9 to 11 km high. Planets that have domes change.
+36. **Rivers are always drawn, with no switch** (owner, 2026-12-22, repeating 2026-12-15): in the app, in exports, and in
+    every picture made for the owner, "terrain only" ones included.
+
+37. **FX-10b/c, first half, is approved on its pictures** (owner, 2026-12-22, OG-10): one sea lane and one hamlet move.
+    `r1.5-fx10bc` merges once checked, together with the seam fixes. Coordinator's reading of Ruling LE, not asked of the
+    owner: `js_pow` follows V8's built-in version, because Node's default `pow` differs per platform.
+
 ## Ruling LD: work on the globe (owner, 2026-12-22)
 
 The owner, recalling the artifact "Plates on a Sphere" (https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ): *"Should
