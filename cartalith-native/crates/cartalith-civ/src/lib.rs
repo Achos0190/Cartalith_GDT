@@ -5882,7 +5882,7 @@ fn civ_snap_to_water_edge(
             if xx < 0 || xx >= gw as isize {
                 continue;
             }
-            let d = ((dx * dx + dy * dy) as f64).sqrt();
+            let d = js_hypot(dx as f64, dy as f64);
             if d > max_r as f64 || d == 0.0 {
                 continue;
             }
@@ -5971,7 +5971,7 @@ fn civ_snap_coast(
                 continue;
             }
             let sv = suit[ni] as f64;
-            let d = ((dx * dx + dy * dy) as f64).sqrt();
+            let d = js_hypot(dx as f64, dy as f64);
             if sv > bs + 1e-9 || ((sv - bs).abs() <= 1e-9 && d < bd) {
                 bs = sv;
                 bd = d;
@@ -6199,7 +6199,7 @@ pub fn assign_landmass_factions(
             min_y = min_y.min(y);
             max_y = max_y.max(y);
         }
-        let diag_raw = ((max_x - min_x).powi(2) + (max_y - min_y).powi(2)).sqrt();
+        let diag_raw = js_hypot(max_x - min_x, max_y - min_y);
         let diag = if diag_raw == 0.0 { 1.0 } else { diag_raw };
         let mut min_sep = diag / (2.0 * (ids.len() as f64).sqrt());
         let mut seeds: Vec<usize> = Vec::new();
@@ -6217,7 +6217,7 @@ pub fn assign_landmass_factions(
                     let s = &candidates[si];
                     let dx = s.x as f64 - c.x as f64;
                     let dy = s.y as f64 - c.y as f64;
-                    (dx * dx + dy * dy).sqrt() >= min_sep
+                    js_hypot(dx, dy) >= min_sep
                 });
                 if ok {
                     seeds.push(i);
@@ -6244,7 +6244,7 @@ pub fn assign_landmass_factions(
                 let s = &candidates[si];
                 let dx = s.x as f64 - c.x as f64;
                 let dy = s.y as f64 - c.y as f64;
-                let d = (dx * dx + dy * dy).sqrt();
+                let d = js_hypot(dx, dy);
                 if d < bd {
                     bd = d;
                     bi = si;
@@ -9668,7 +9668,7 @@ impl RoadProximityIndex {
                     continue;
                 }
                 for &(qx, qy) in &self.buckets[ny as usize * self.bw + nx as usize] {
-                    let d = ((qx - x).powi(2) + (qy - y).powi(2)).sqrt();
+                    let d = js_hypot(qx - x, qy - y);
                     if d < best {
                         best = d;
                     }
@@ -9845,7 +9845,7 @@ pub fn civ_seed_villages_on_rivers(
         let mut fd = f64::INFINITY;
         for p in places {
             let d =
-                ((p.placement.x as f64 - cx).powi(2) + (p.placement.y as f64 - cy).powi(2)).sqrt();
+                js_hypot(p.placement.x as f64 - cx, p.placement.y as f64 - cy);
             if d < fd {
                 fd = d;
                 faction = p.placement.faction;
@@ -24416,6 +24416,9 @@ Isle {name},1
             d_far > 5.0,
             "far from the only road point should read a real, non-trivial distance, got {d_far}"
         );
+        // `Math.hypot(3, 3)` in V8, one ulp above `sqrt(18)`: the distance is `js_hypot`'s, so that the same
+        // village is accepted on every device. MUTATION: `(dx * dx + dy * dy).sqrt()` again.
+        assert_eq!(idx.nearest_dist(2.5, 2.5), 4.242_640_687_119_286);
     }
 
     /// Protects: a village candidate within the spacing radius of an existing
