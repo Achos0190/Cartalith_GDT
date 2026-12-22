@@ -1,0 +1,9 @@
+0 js_pow: FDLIBM bracket for V8's	control green(1)	mutant red	KILLED
+1 town rotation: std atan2	control green(1)	mutant red	KILLED
+2 climate sat_cap: std exp	control green(3)	mutant red	KILLED
+3 hydrology receiver score: std cos	control green(3)	mutant red	KILLED
+4 sea lanes: to_degrees	control green(1)	mutant red	KILLED
+5 road distance: sqrt spelling	control green(1)	mutant red	KILLED
+6 assets blur: std exp	control green(3)	mutant red	KILLED
+7 harbour scale: std powf	control green(3)	mutant red	KILLED
+8 rules v31: std atan2 against the nineteenth fixture	control green(1)	mutant red	KILLED

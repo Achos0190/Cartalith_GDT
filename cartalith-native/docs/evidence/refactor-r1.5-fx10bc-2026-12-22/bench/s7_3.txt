@@ -1,0 +1,55 @@
+
+running 1 test
+test device_stage_bench::device_stage_bench ... CONFIG world=region800 gw=2048 gh=1311 seed=12345 use_gpu=false reps=5 warm=1 rayon_threads=16 available_parallelism=Some(16)
+CORE_MAX_FREQ_KHZ 
+RUN_START rep=-1 unix_ms=1797938447989
+RUN_START rep=0 unix_ms=1797938474066
+STAGE rep=0  3 Tectonics                 6037.3 ms unix_ms=1797938474072..1797938480109
+STAGE rep=0  4 Volcanism & impacts       2559.8 ms unix_ms=1797938480109..1797938482669
+STAGE rep=0  5 Erosion                   1261.8 ms unix_ms=1797938482669..1797938483931
+STAGE rep=0  6 Hydrology                  525.7 ms unix_ms=1797938483931..1797938484456
+STAGE rep=0  7 Climate                   2229.8 ms unix_ms=1797938484456..1797938486686
+STAGE rep=0 -- terrain total            12621.0 ms
+STAGE rep=0 -- civilisation              5049.3 ms
+TOTAL rep=0 17670.3 ms
+DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+RUN_START rep=1 unix_ms=1797938491800
+STAGE rep=1  3 Tectonics                 7732.6 ms unix_ms=1797938491806..1797938499538
+STAGE rep=1  4 Volcanism & impacts       2779.3 ms unix_ms=1797938499538..1797938502317
+STAGE rep=1  5 Erosion                   1380.7 ms unix_ms=1797938502317..1797938503698
+STAGE rep=1  6 Hydrology                  425.9 ms unix_ms=1797938503698..1797938504124
+STAGE rep=1  7 Climate                   3092.6 ms unix_ms=1797938504124..1797938507217
+STAGE rep=1 -- terrain total            15417.3 ms
+STAGE rep=1 -- civilisation              5688.7 ms
+TOTAL rep=1 21105.9 ms
+RUN_START rep=2 unix_ms=1797938512918
+STAGE rep=2  3 Tectonics                 7349.7 ms unix_ms=1797938512918..1797938520268
+STAGE rep=2  4 Volcanism & impacts       1974.5 ms unix_ms=1797938520268..1797938522242
+STAGE rep=2  5 Erosion                   1456.9 ms unix_ms=1797938522242..1797938523699
+STAGE rep=2  6 Hydrology                  631.8 ms unix_ms=1797938523699..1797938524331
+STAGE rep=2  7 Climate                   2422.4 ms unix_ms=1797938524331..1797938526753
+STAGE rep=2 -- terrain total            13835.9 ms
+STAGE rep=2 -- civilisation              4972.5 ms
+TOTAL rep=2 18808.4 ms
+RUN_START rep=3 unix_ms=1797938531739
+STAGE rep=3  3 Tectonics                11215.1 ms unix_ms=1797938531757..1797938542972
+STAGE rep=3  4 Volcanism & impacts       3084.0 ms unix_ms=1797938542972..1797938546056
+STAGE rep=3  5 Erosion                   2853.7 ms unix_ms=1797938546056..1797938548910
+STAGE rep=3  6 Hydrology                  452.2 ms unix_ms=1797938548910..1797938549362
+STAGE rep=3  7 Climate                   4485.6 ms unix_ms=1797938549362..1797938553847
+STAGE rep=3 -- terrain total            22109.0 ms
+STAGE rep=3 -- civilisation              5577.3 ms
+TOTAL rep=3 27686.3 ms
+RUN_START rep=4 unix_ms=1797938559442
+STAGE rep=4  3 Tectonics                 6163.6 ms unix_ms=1797938559442..1797938565605
+STAGE rep=4  4 Volcanism & impacts       2698.3 ms unix_ms=1797938565605..1797938568303
+STAGE rep=4  5 Erosion                   2501.8 ms unix_ms=1797938568303..1797938570805
+STAGE rep=4  6 Hydrology                  299.0 ms unix_ms=1797938570805..1797938571104
+STAGE rep=4  7 Climate                   3863.1 ms unix_ms=1797938571104..1797938574967
+STAGE rep=4 -- terrain total            15526.0 ms
+STAGE rep=4 -- civilisation              4637.5 ms
+TOTAL rep=4 20163.4 ms
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1633 filtered out; finished in 131.64s
+
