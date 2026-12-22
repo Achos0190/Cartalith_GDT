@@ -9,6 +9,7 @@ use rayon::prelude::*;
 pub mod amplify;
 pub mod analysis;
 pub mod belt;
+pub mod crater_age;
 pub mod volcano_attr;
 pub mod volcano_kinds;
 pub mod lava_flows;
@@ -3596,7 +3597,10 @@ const CRATER_FEATURE_SHOCK: f64 = 2.0;
 /// three in `f64` and rounding once — which would occasionally disagree
 /// right at the clamp boundary, the same trap `stamp_one_volcano` has.
 ///
-/// # `tau`: geological degradation, and how it composes with `age`
+/// `form` says how deep, how high and how worn ([`crater_age::CraterForm`]): by size, below, or by the crater's own age and
+/// setting (`CraterParams::own_age`).
+///
+/// # `tau` in `CraterForm::by_size`: geological degradation, and how it composes with `age`
 ///
 /// `tau` is [`crater_degradation_tau`] for this crater — `None` on the
 /// reference path, where every preservation factor is exactly `1.0` and the
@@ -3647,25 +3651,12 @@ fn stamp_one_crater(
     rad_cells: f64,
     large: bool,
     basin: bool,
-    age: f64,
-    tau: Option<f64>,
+    form: &crater_age::CraterForm,
     soft_top: bool,
 ) {
-    // Preservation of a feature `frac` of the crater's diameter wide, after
-    // `tau`. Exactly 1.0 -- and so exactly a no-op -- on the reference path.
-    let keep = |frac: f64| tau.map_or(1.0, |t| (-t / (frac * frac)).exp());
-    let bowl_keep = keep(CRATER_FEATURE_BOWL);
-    let rim_keep = keep(CRATER_FEATURE_RIM);
-    let peak_keep = keep(CRATER_FEATURE_PEAK);
-    let rings_keep = keep(CRATER_FEATURE_RINGS);
-    // Owner ruling 3, 2026-09-02. Gated by construction: `tau` is `None` on the
-    // reference path, so this is exactly `1.0` there and `(1 - t) * 1.0` is the
-    // bit-identical value it always was. See `CRATER_FEATURE_SHOCK`.
-    let shock_keep = keep(CRATER_FEATURE_SHOCK);
-
+    // `CraterForm::by_size` is the arithmetic that stood here; on the reference path every share is exactly 1.0.
+    let &crater_age::CraterForm { depth, rim, bowl_keep, peak_keep, rings_keep, shock_keep } = form;
     let r = rad_cells.max(1.5);
-    let depth = (0.02 + rad_cells * 0.004).min(0.4) * (1.0 - age * 0.8);
-    let rim = depth * 0.25 * rim_keep;
     let x0 = (((cx - r * 1.3) as i64).max(0)) as usize;
     let x1 = (((cx + r * 1.3) as i64).min(gw as i64 - 1)).max(0) as usize;
     let y0 = (((cy - r * 1.3) as i64).max(0)) as usize;
@@ -4122,8 +4113,35 @@ pub fn stamp_craters(
     field: &mut [f32],
     impact_field: &mut [f32],
 ) {
+    stamp_craters_on(
+        gw, gh, seed, map_width_km, g, crater_count, crater_age, physical, d_min_km, surface_age_myr, diffuse_d, soft_top, None,
+        field, impact_field,
+    );
+}
+
+/// One crater as [`place_craters`] put it: where, how wide, which features its size gives it, and its age as a share of the
+/// surface's (`age_draw`, 0 to 1).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PlacedCrater {
+    pub cx: f64,
+    pub cy: f64,
+    /// Radius in cells as drawn: gravity-scaled and clamped ([`clamp_feature_radius_cells`]).
+    pub rad_cells: f64,
+    /// Wide enough for a central peak.
+    pub large: bool,
+    /// Wide enough for basin rings.
+    pub basin: bool,
+    pub age_draw: f64,
+}
+
+/// Where the craters fall: every draw of the crater stream (`seed ^ 0x27d4eb2f`), in the reference's order, and nothing stamped.
+/// Apart from the stamp so that a test or a measurement can name each crater; [`stamp_craters_on`] draws exactly these. The
+/// arguments are [`stamp_craters`]'.
+#[allow(clippy::too_many_arguments)] // `stamp_craters`' own scalars
+pub fn place_craters(gw: usize, gh: usize, seed: u32, map_width_km: f64, g: f64, crater_count: i32, physical: bool, d_min_km: f64) -> Vec<PlacedCrater> {
+    let mut out = Vec::new();
     if crater_count <= 0 {
-        return;
+        return out;
     }
     let mut rng = Mulberry32::new(seed ^ 0x27d4eb2f);
     let cell_km = map_width_km / gw as f64;
@@ -4174,17 +4192,53 @@ pub fn stamp_craters(
             }
             big.push((cx, cy, rad_cells));
         }
-        let age = rng.next_f64() * crater_age;
-        // Degrade the crater that is actually *drawn*: `rad_cells` is the
-        // gravity-scaled radius after `clamp_feature_radius_cells`, so
-        // `rad_cells * cell_km * 2` is that feature's real diameter. Consuming
-        // no RNG here is deliberate -- degradation is a deterministic function
-        // of size and surface age, so turning it on does not shift the
-        // placement sequence of any later crater.
-        let tau =
-            physical.then(|| crater_degradation_tau(rad_cells * cell_km * 2.0, surface_age_myr, diffuse_d));
-        stamp_one_crater(gw, gh, field, impact_field, cx, cy, rad_cells, large, basin, age, tau, soft_top);
+        out.push(PlacedCrater { cx, cy, rad_cells, large, basin, age_draw: rng.next_f64() });
         placed += 1;
+    }
+    out
+}
+
+/// [`stamp_craters`] with each crater worn by its own age and by the ground it struck, when `ground` is given
+/// (`CraterParams::own_age`, R1.5 C-6b): its age is its existing draw times `surface_age_myr`, its depth the measured size
+/// law's in metres, and `crater_age` sets the wear speed ([`crater_age`]). `None`, or `physical` off, is
+/// [`stamp_craters`] bit for bit. Position, size, count and the number of draws are the same either way, so the switch moves no
+/// crater.
+#[allow(clippy::too_many_arguments)] // `stamp_craters`' own list and one more
+pub fn stamp_craters_on(
+    gw: usize,
+    gh: usize,
+    seed: u32,
+    map_width_km: f64,
+    g: f64,
+    crater_count: i32,
+    crater_age: f64,
+    physical: bool,
+    d_min_km: f64,
+    surface_age_myr: f64,
+    diffuse_d: f64,
+    soft_top: bool,
+    ground: Option<&crater_age::CraterGround>,
+    field: &mut [f32],
+    impact_field: &mut [f32],
+) {
+    for c in place_craters(gw, gh, seed, map_width_km, g, crater_count, physical, d_min_km) {
+        // Degrade the crater that is actually *drawn*: `rad_cells` is the
+        // gravity-scaled radius after `clamp_feature_radius_cells`, so this is
+        // that feature's real diameter.
+        let diam_km = c.rad_cells * (map_width_km / gw as f64) * 2.0;
+        let form = match ground.filter(|_| physical) {
+            Some(on) => {
+                // The belt where the crater's centre lies, as the calibration sheet read it.
+                let belt = on.belt.map_or(0.0, |b| b[c.cy as usize * gw + c.cx as usize] as f64);
+                let k = crater_age::kept(diam_km, c.age_draw * surface_age_myr, belt, crater_age, diffuse_d);
+                crater_age::CraterForm::by_own_age(diam_km, k, on.m_per_unit)
+            }
+            None => {
+                let tau = physical.then(|| crater_degradation_tau(diam_km, surface_age_myr, diffuse_d));
+                crater_age::CraterForm::by_size(c.rad_cells, c.age_draw * crater_age, tau)
+            }
+        };
+        stamp_one_crater(gw, gh, field, impact_field, c.cx, c.cy, c.rad_cells, c.large, c.basin, &form, soft_top);
     }
 }
 
@@ -5427,7 +5481,7 @@ mod crater_degradation_tests {
         let mut field = vec![0.5f32; gw * gh];
         let mut impact = vec![0.0f32; gw * gh];
         stamp_one_crater(
-            gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, true, true, 0.0, Some(tau), false,
+            gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, true, true, &crater_age::CraterForm::by_size(rad_cells, 0.0, Some(tau)), false,
         );
 
         // The fractions are written out as literals ON PURPOSE. Reusing the
@@ -5605,7 +5659,7 @@ mod crater_degradation_tests {
         let (tau, rad_cells) = (0.35, 20.0);
         let mut field = vec![0.5f32; gw * gh];
         let mut impact = vec![0.0f32; gw * gh];
-        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, false, false, 0.0, Some(tau), false);
+        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, rad_cells, false, false, &crater_age::CraterForm::by_size(rad_cells, 0.0, Some(tau)), false);
 
         // (50, 40) is t = 0.5 exactly, so the undamped write would be 1 - t = 0.5.
         let probe = impact[40 * gw + 50] as f64;
@@ -5633,7 +5687,7 @@ mod crater_degradation_tests {
         let (gw, gh) = (81usize, 81usize);
         let mut field = vec![0.5f32; gw * gh];
         let mut impact = vec![0.0f32; gw * gh];
-        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, 20.0, false, false, 0.0, None, false);
+        stamp_one_crater(gw, gh, &mut field, &mut impact, 40.0, 40.0, 20.0, false, false, &crater_age::CraterForm::by_size(20.0, 0.0, None), false);
         assert_eq!(impact[40 * gw + 50] as f64, 0.5, "t = 0.5 must write exactly 1 - t");
         assert_eq!(impact[40 * gw + 40] as f64, 1.0, "the centre must write exactly 1.0");
 
@@ -5804,7 +5858,7 @@ mod orogen_soft_top_tests {
         let run = |base: f32, soft: bool| {
             let mut field = vec![base; gw * gh];
             let mut impact = vec![0f32; gw * gh];
-            stamp_one_crater(gw, gh, &mut field, &mut impact, cx, cy, r, false, false, 0.0, None, soft);
+            stamp_one_crater(gw, gh, &mut field, &mut impact, cx, cy, r, false, false, &crater_age::CraterForm::by_size(r, 0.0, None), soft);
             field
         };
         let (clip, soft) = (run(1.1, false), run(1.1, true));
