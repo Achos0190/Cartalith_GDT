@@ -23,4 +23,5 @@ mod golden_parity_sculpt_water;
 mod non_square_pipeline;
 mod peak_f29;
 mod vector_features_real_world;
+mod volcano_ages;
 mod volcano_record;

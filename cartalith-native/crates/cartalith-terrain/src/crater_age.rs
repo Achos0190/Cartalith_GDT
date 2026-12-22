@@ -314,6 +314,46 @@ mod tests {
         }
     }
 
+    /// Protects: the central peak, the rings and the shock mark wear with the crater, each by its own share. Two of the sheet's
+    /// numbers, worked out outside this code: a rim of 0.829 after 1.4 Myr (Pingualuit), which the peak and the rings share, and a
+    /// shock mark of 0.954 after 100 Myr at 24 km. MUTATIONS: `peak_keep: 1.0`; `shock_keep: 1.0`; red.
+    #[test]
+    fn the_peak_and_the_shock_mark_wear_too() {
+        let form = |d: f64, t: f64| CraterForm::by_own_age(d, kept(d, t, 0.0, 0.5, D), 1.0);
+        let f = form(3.44, 1.4);
+        assert!((f.peak_keep - 0.829).abs() <= 0.001 && (f.rings_keep - 0.829).abs() <= 0.001, "{f:?}");
+        assert!((form(24.0, 100.0).shock_keep - 0.954).abs() <= 0.001, "{:?}", form(24.0, 100.0));
+        let new = form(24.0, 0.0);
+        assert_eq!((new.peak_keep, new.rings_keep, new.shock_keep), (1.0, 1.0, 1.0), "a new crater has all of them");
+    }
+
+    /// Protects: what the stamp hands the rule: the "Crater age" slider and the world's diffusivity both reach every crater. On
+    /// level ground each crater standing alone is as deep as the rule leaves it, for the slider at both ends and for a
+    /// diffusivity of none and of four times the reference's. MUTATIONS, in `stamp_craters_on`: `crater_age` as 0.5; `diffuse_d` as
+    /// 0.15; red.
+    #[test]
+    fn the_slider_and_the_diffusivity_reach_the_craters() {
+        let (gw, gh, km, age) = (400usize, 300usize, 400.0, 60.0);
+        let ground = CraterGround { m_per_unit: 10_000.0, belt: None };
+        let all = crate::place_craters(gw, gh, 7, km, 9.8, 40, true, 6.0);
+        let alone: Vec<_> = all.iter().filter(|c| all.iter().filter(|o| (o.cx - c.cx).hypot(o.cy - c.cy) < 3.0 * o.rad_cells + c.rad_cells).count() == 1).collect();
+        assert!(alone.len() >= 5, "only {} craters stand alone", alone.len());
+        for (slider, d) in [(0.0, D), (1.0, D), (0.5, 0.0), (0.5, 4.0 * D)] {
+            let (mut f, mut mark) = (vec![0.6f32; gw * gh], vec![0f32; gw * gh]);
+            crate::stamp_craters_on(gw, gh, 7, km, 9.8, 40, slider, true, 6.0, age, d, true, Some(&ground), &mut f, &mut mark);
+            for c in &alone {
+                let w = 2.0 * c.rad_cells * km / gw as f64;
+                let k = kept(w, c.age_draw * age, 0.0, slider, d);
+                let want = fresh_depth_m(w) * (k.bowl - 0.2 * k.rim);
+                // The deepest cell within half the radius (a peak may stand in the middle).
+                let (r, cx, cy) = (0.5 * c.rad_cells, c.cx, c.cy);
+                let floor = (0..gw * gh).filter(|&i| ((i % gw) as f64 - cx).hypot((i / gw) as f64 - cy) <= r).map(|i| f[i]).fold(1.0f32, f32::min);
+                let deep = (0.6 - f64::from(floor)) * 10_000.0;
+                assert!((deep - want).abs() <= 0.12 * want + 2.0, "slider {slider}, diffusivity {d}: {w:.1} km is {deep:.0} m deep, the rule leaves {want:.0}");
+            }
+        }
+    }
+
     /// Protects: bar 4 of the sheet: a surface 10 000 years old keeps its craters sharp.
     #[test]
     fn a_young_crater_stays_sharp() {
