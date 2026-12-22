@@ -5,7 +5,7 @@
 //!
 //! Spots, chosen on the pair and kept for both arms: `moved`, the 32-cell block of land whose height changed most in sum; `calm`, the
 //! block with rivers where it changed least; `ice`, the block with the most drawn ice (none on a warm world); `lake`, the after
-//! arm's largest lake; `volcano`, the block with most volcanic ground among those that changed. Prints one `CTF|` line a spot.
+//! arm's largest lake; `mouth`, the biggest river mouth the coast hold lifted before; `volcano`, the block with most volcanic ground among those that changed. Prints one `CTF|` line a spot.
 
 use crate::render::{self, GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileCryo, TileFields, LOOK_SATELLITE};
 use cartalith_engine::bake::pyramid_tile_padded;
@@ -60,6 +60,10 @@ pub(super) fn frames(dir: &str, tag: &str, seed: i32, arms: &[(&str, &WorldParam
         }
         best.map(|(_, k)| (((k % bw) * BLOCK + BLOCK / 2) as f64, ((k / bw) * BLOCK + BLOCK / 2) as f64))
     };
+    // The biggest river whose mouth the coast hold lifted in the before arm (C-3): carved to the sea or under it, then one metre above it.
+    let metre = (a.sea_level + cartalith_terrain::geology::m_to_norm(1.0, a.sea_level, arms[0].1.peak_m)) as f32;
+    let (mask, floor, order) = (a.river_mask.as_ref().unwrap(), a.river_floor.as_ref().unwrap(), a.stream_order.as_ref().unwrap());
+    let mouth = (0..gw * gh).filter(|&i| mask[i] != 0 && f64::from(floor[i]) <= a.sea_level && a.field[i] == metre).max_by_key(|&i| order[i]).map(|i| ((i % gw) as f64, (i / gw) as f64));
     let full = (BLOCK * BLOCK) as f64;
     let spots: Vec<(&str, (f64, f64))> = [
         ("moved", pick(&|s| (s[0] > 0.8 * full).then_some(s[1]))),
@@ -67,6 +71,7 @@ pub(super) fn frames(dir: &str, tag: &str, seed: i32, arms: &[(&str, &WorldParam
         ("ice", pick(&|s| (s[3] > 40.0).then_some(s[3]))),
         ("volcano", pick(&|s| (s[4] > 0.3 * full).then_some(s[1]))),
         ("lake", largest_lake_middle(arms[1].3, gw, gh)),
+        ("mouth", mouth),
     ].into_iter().filter_map(|(n, s)| s.map(|s| (n, s))).collect();
     for (n, (x, y)) in &spots {
         println!("CTF|{tag}|{n}|x={x:.0}|y={y:.0}");

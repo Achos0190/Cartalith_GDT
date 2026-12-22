@@ -150,14 +150,16 @@ fn ice(tag: &str, a: &Arm) {
     let (cp, wp) = (cartalith_engine::climate_params_for(&a.p, sea), cartalith_engine::weather_params_for(&a.p, sea));
     cartalith_engine::refresh_climate(&a.p, sea, &a.ws.field, &cp, &wp, &mut t, &mut r, &mut q);
     // Drawn against the climate the returned land itself would have. The draw is blurred by one cell.
-    let drawn: Vec<usize> = (0..gw * gh).filter(|&i| pot[i] > 0.0).collect();
+    // Above a ten-thousandth, because the blur's running sum leaves specks of 1e-8 where there is nothing.
+    let drawn: Vec<usize> = (0..gw * gh).filter(|&i| pot[i] > 1e-4).collect();
+    let speck = (0..gw * gh).filter(|&i| pot[i] > 0.0 && pot[i] <= 1e-4).map(|i| pot[i]).fold(0f32, f32::max);
     let own = |i: usize| near(i, gw, gh, wrap).iter().any(|&j| passes(&a.ws.field, &t, j));
     let off = drawn.iter().filter(|&&i| !own(i)).count();
     let stale = (0..gw * gh).filter(|&i| t[i].to_bits() != a.ws.temperature[i].to_bits()).count();
     let ne = eroded.iter().filter(|e| **e).count();
     let still = (0..gw * gh).filter(|&i| eroded[i] && passes(&a.ws.field, &a.ws.temperature, i)).count();
     let cut = drawn.iter().filter(|&&i| eroded[i]).count();
-    println!("CTM|{tag}|{}|drawn_ice|cells={}|p3_off_its_rule={off}|stored_temp_cells_not_own={stale}|eroded={ne}|eroded_still_ice_pct={:.2}|drawn_that_ice_eroded_pct={:.2}", a.name, drawn.len(), 100.0 * still as f64 / ne.max(1) as f64, 100.0 * cut as f64 / drawn.len().max(1) as f64);
+    println!("CTM|{tag}|{}|drawn_ice|cells={}|p3_off_its_rule={off}|largest_speck_left_out={speck:.1e}|stored_temp_cells_not_own={stale}|eroded={ne}|eroded_still_ice_pct={:.2}|drawn_that_ice_eroded_pct={:.2}", a.name, drawn.len(), 100.0 * still as f64 / ne.max(1) as f64, 100.0 * cut as f64 / drawn.len().max(1) as f64);
 }
 
 /// A byte a cell for the maps of `sheets.py`: 1 the ice lowered it, 2 the ice's own two tests held where it was handed the land,
