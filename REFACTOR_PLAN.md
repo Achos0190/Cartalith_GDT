@@ -130,6 +130,7 @@ given, it is R0's and will drift. Counts state the command that produced them.
 - Source: `MISTAKES.md`, "change generated output" and "write a digest that answers".
 
 **D-2. Switch policy, one test per item.**
+- **Ruling LE (2026-12-22):** these switches are temporary. They let the owner compare before and after, and they go at RR-5.
 - Ruling LC item 1 makes every R1.5 fix default behaviour, with no switch.
 - Ruling LC item 2 allows a switch only where a realism fix would move a JS golden.
 - **A switch therefore exists only where `WorldParams::defaults` runs the changed code.** That is the parity path the JS goldens are captured on.
@@ -382,7 +383,7 @@ Every block-D step rolls back by revert, except where noted.
 | FU-01 | `sample_bridge::bil_c` becomes `cartalith_terrain::bil_c`, with the zero-size guard kept at the bridge (X-08, Ruling LC item 18). Today `x0` can equal `ww` for a tiny negative `fx`: out of the row, and past the slice on the last one | `sample_bridge::bil_c`; its callers in `info_tile.rs` and `sample_bridge.rs` | Sonnet high / Opus high | test at `fx = -1e-20` on the last row; GT-lod, GT-info (may move on wrapped worlds); OG-10 | render samples on wrapped worlds, in the last bits |
 | FX-10a | Classify every std `hypot` and `exp` line, and every `sqrt` spelling of a reference `Math.hypot`: parity-bound or not (`cartalith-native/docs/evidence/refactor-r1.5-fx10a-2026-12-21/`; every site is in its `sites.tsv`) | read only | Opus high / Opus high | the list | nothing |
 | FX-10b | FX-10a's list to `js_hypot` and `js_exp`: 58 std calls and 7 `sqrt` spellings, plus the 7 port-only sites that must agree with a parity-bound partner, each in its partner's commit. `render.rs`'s `shade` and `sea_shade_from` take `js_hypot3`: their two chained calls port one 3-argument call. The three D8 tables and every port-only line stay. **Six commits, in this order:** climate; terrain; erosion; civ's std calls; civ's `sqrt` spellings (alone, so a changed faction can be traced to the tie rule); godot. No switch | `sites.tsv`, by symbol | Sonnet high / Opus high | GT-gold: no golden file moves, none newly fails; if one does, revert that site and document it as fixture-pinned. Digests before and after **per commit** (D-1), GT-bench's time. Climate, terrain and both civ commits may move app worlds: OG-10. Erosion and godot must not move a world digest; godot also runs GT-frame, GT-lod and GT-export, and goes to the owner (OG-10) if any of them moves. After climate, re-measure `golden_parity_weather`'s documented drift | app and parity digests (Ruling LC item 7, FX-10), climate most; the Erode tool's output; tile and frame bytes |
-| FX-10c | **After FX-10b (Ruling LC item 21):** the ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines that still use std take their `cartalith-jsmath` helper, the town generator first (`um_terrain_orient`, `um_route_ends`, `um_primary_paths_reach`). List and class the sites as FX-10a did; `pow`, `tan` and `log2` have no helper, so list them only | per its own list | Opus high / Opus high | as FX-10b; town layouts compared before and after; OG-10 for anything that moves | a street or building in some towns |
+| FX-10c | **After FX-10b (Ruling LC item 21):** the ported `sin`, `cos`, `atan2`, `log`, `log10` and `acos` lines that still use std take their `cartalith-jsmath` helper, the town generator first (`um_terrain_orient`, `um_route_ends`, `um_primary_paths_reach`). List and class the sites as FX-10a did; `pow`, `tan` and `log2` have no helper, so list them only | per its own list | Opus high / Opus high | as FX-10b; town layouts compared before and after; OG-10 for anything that moves | a street or building in some towns **Purpose since Ruling LE:** one seed, one world on every device, so FX-10b and FX-10c cover every std maths call that shapes a world, port-only lines included |
 | OG-11a | L-05, L-06, L-07: forced lakes reach the atlas export and, in a project opened without a civilisation layer, the paint mask; restored maar lakes get the water-edge band. H-02: `build_water_bodies` states and asserts (debug) that heights are numbers, which H1 needs | `AtlasFields::build`, `loaded_water_mask`, `grid_biome_boundary_dist` and its two callers (they need the volcano table), `build_water_bodies` | Opus high / Opus high | required set; one test and mutant per item; OG-10 | atlas images, paint and the biome edge on worlds with such lakes |
 | C-2 | **The tail** behind `gen.causal_tail`: stages 17 to 26 (`CAUSAL_ORDER_DESIGN.md` §4.2). Carries CO-6, CO-7, CO-8, Q-1 (carve last), Q-2 (closing refresh on every app world, review c3), RX-01 (without `flood_basalt_row`), RX-03. Lakes are counted with §5's one counter | T8 stages; `refresh_climate`, `fill_edifice_pits`, `breach_belt_pits`, coast hold, `river_carve`, glacial pass | **Opus xhigh** / Opus high | I-1 to I-5, I-9, I-10 as tests; §5 evidence; check at step time that I-8 holds where stage 26 moves the flood-basalt row | every app world |
 | C-3 | RX-02 / Q-8 as a measurement: river cells the coast hold lifts, before and after C-2 | measure only | Sonnet high / Sonnet high | the count, and the DEM coast metrics not worse; no exemption code if the count is 0 | nothing |
@@ -406,17 +407,19 @@ Block-D rollback notes:
 - **C-2, C-4, C-5, C-6b, C-7:** revert the switch-on commit.
 - **C-8:** revert. If C-8 needs a switch under D-2, revert its switch-on commit instead.
 
-### 3.4 RR: re-record every baseline, once (3 steps)
+### 3.4 RR: re-record every baseline, once (5 steps)
 
 | Id | What | Model | Gate |
 |---|---|---|---|
 | RR-1 | First, in test files only: `export_digest::with_ctx` classifies as the live export does (`water_bodies_floored_balanced`, `shore_field_forced_with`; L-08), and the four clippy warnings of the R2-0 gate files are fixed. Then the engine records: GT-par names, GT-coast, GT-bench CPU and GPU, GT-base, GT-switch, GT-world, GT-save, GT-func, GT-has, GT-export, GT-info, GT-lod (three processes), GT-time, GT-lint (as configured and capped, with a compact list of the diagnostics **committed**, since R0's JSON is untracked), GT-deny, into `refactor-rr-<date>/` | Sonnet high / Sonnet high | each recorded twice and stable |
 | RR-2 | GUI records: every probe, three forms, two runs each; new masks; new check-line sets | Sonnet high / Sonnet high | two runs agree under GT-frame |
 | RR-3 | The baseline README for RR, and FX-07's pointer filled in | Sonnet high / Sonnet high | document |
+| RR-4 | **Our own standard (Ruling LE), after the owner approved every world-mover.** Sort the 634 golden-named tests: (a) the app runs the same code at the same settings: the value stays, as a regression record of our own; (b) the app runs it differently: re-record at `params::defaults`; (c) it only tests the HTML path: goes with that path. Add digests at app settings where only (c) covered a stage. A mutant per crate shows that the new records catch what the old ones did | Opus high / Opus high | GT-par by name, with the list of what became of each test |
+| RR-5 | **The HTML path goes (Ruling LE):** the reference tail, `WorldParams::defaults` as a second set of defaults, and every hidden switch that exists only for parity. **A switch the user can see, or one that an old save sets on purpose, is not removed here:** list those for the owner. Opening flat HTML saves stays. Correct `PARITY_TESTING.md`, `DECISIONS.md` §7p, `ARCHITECTURE.md` and the porting skill | Opus high / Opus high | every RR-4 record unchanged; GT-save; old fixtures open |
 
 All three move nothing and roll back by revert.
 
-### 3.5 R2: structural families (27 steps)
+### 3.5 R2: structural families (28 steps)
 
 Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothing and rolls back by revert.
 
@@ -437,6 +440,7 @@ Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothi
 | T3-c | `lod_bridge`, `lod_worker`, `lod_tile_bench` | §4.3 | Opus high / Opus high | GT-lod in three processes |
 | T3-d | `export_session` and the band export | §4.3 | Opus high / Opus high | GT-export |
 | T3-e | Render harnesses (`peak_refit_harness`, `town_river_census`); layering rule 7 on | §4.1 | Sonnet high / Sonnet high | each harness's digests; GT-layer |
+| T3-f | **Tests that run twice go (owner, 2026-12-22).** About 300 tests are compiled into several programs because `render_it`, `params_it`, `ki_frames`, `mrb_belts` and `volcano_appearance` include `cartalith-godot` source by `#[path]`. After T1 and T3 they use the crates instead. Count before and after, by module path: a test may lose its second home, never its last | the test targets of §4.4 | Sonnet high / Sonnet high | GT-par by name; GT-layer |
 | FR-2 | **Fable review 2** (R2 midpoint, FABLE-ALLOWED) | — | Fable high | report (OG-4) |
 | H1 | `JsMinHeap` and the road step cost, one copy each. The step helper takes the length, `step_cost(len: f64, a: f64, b: f64) = len * 0.5 * (a + b)`: `sea_lanes`' step length is not always √2 or 1, so a `diag: bool` form is not identity there. With it, every listed site is identity, urban `astar` included (`FABLE_REVIEW.md` §3 flag 1; it replaces design §5.2's signature and the design review's refusal). Urban can call it only from a crate below both, such as `cartalith-jsmath`; the lane settles the home. **Needs OG-11a's H-02 first**: the heap merge is identity only for heights that are numbers. Civ and urban gain a debug NaN assert | design §5 H1; `road_dijkstra_multi`, `spheres`, `way_merge::step`, both `path_cost`, `sea_lanes::search`, urban `astar` | Opus high / Opus high | GT-bench civ; GT-base |
 | T4 | Save documents to `cartalith_app::project`: `project_bridge`'s `*Doc` structs, `civ_from_project`, `geology_save`, `substrate`, `legacy_import`, `world_art`, `region_export_zip`; FU-05: one slot list | §4.1 | Opus high / Opus high | GT-save, GT-world project-open route |
@@ -477,8 +481,8 @@ Every R2 step is identity. R2's gate is the RR record. Every R2 step moves nothi
   - block B: 16 (FX-05 included);
   - block C: 11;
   - block D: 21 (OG-2 and OG-3 counted separately).
-- RR: 3 steps.
-- R2: 27 steps (FR-2 included).
+- RR: 5 steps.
+- R2: 28 steps (FR-2 included).
 - R3: 3 steps.
 - R4: 3 steps (FR-3 included).
 

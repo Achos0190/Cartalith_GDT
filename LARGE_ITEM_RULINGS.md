@@ -3388,3 +3388,27 @@ computing plates on the sphere (Ruling IV). Asked when, they chose **with world-
       keep at least about 60 % of their size. Pictures first.
     - **The faction names in CIVIL's "Territory, food and resources" are fixed now** (`_fill_faction_economy` used the
       faction id as an array index).
+
+## Ruling LE: our own standard instead of the HTML (owner, 2026-12-22)
+
+*"not sure if after all this time we should compare with the html anymore. We've advanced quite a bit"*. Asked how:
+
+1. **The comparison with the HTML app ends.** After the owner has approved the new worlds (C-2, C-5, C-6b and the other
+   world-movers), our own results **with the app's settings** are recorded as the standard the tests guard. Then the old
+   HTML path, and the switches that exist only for it, are removed. Opening old HTML saves keeps working. Until that
+   moment the JS goldens stay as they are: they still guard the steps that must move nothing.
+2. **The maths calls (FX-10b, FX-10c) are switched so that one seed gives one world on every device,** no longer for the
+   HTML's sake: the platform's own `sin`, `exp`, `hypot` and the like may round differently on Windows and Android, while
+   `cartalith-jsmath` is our code. The scope is therefore every such call that shapes a world, port-only ones included.
+
+This ends `PARITY_TESTING.md`'s premise and amends Ruling LC item 2 ("JS goldens never move") from that moment on. For
+new work it takes effect in planning now: no new switch is designed to outlive the owner's approval only for parity.
+
+(Ruling LC, continued)
+
+25. **Wide rivers approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-shell-followup` merges once checked. **The
+    town framing will also read the drawn river** (`drawn_river`), as its own step with pictures: hamlet 86 on seed 1200
+    loses its river because the frame follows the town model's river instead.
+26. **The lake fixes are approved on their pictures** (owner, 2026-12-22, OG-10): `r1.5-og11a-lakes` (L-05, L-06, L-07 and
+    two more paint paths) merges once checked; its H-02 assert only together with NQ-5's wiring. **"Center landmasses"
+    turns the forced lakes too**, fixed now with the regenerate work.
