@@ -1010,7 +1010,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("erode_bridge.rs", 423),
     ("export_digest.rs", 332),
     ("export_options.rs", 457),
-    ("export_raster.rs", 2571),
+    // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
+    ("export_raster.rs", 2595),
     ("export_session.rs", 2112),
     ("export_stream.rs", 931),
     ("fh_r2_baseline.rs", 1380),
