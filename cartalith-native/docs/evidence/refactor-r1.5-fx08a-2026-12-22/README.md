@@ -204,7 +204,7 @@ one build. First round: `logs/mutants_round1.txt` (51 of 55 killed); the four su
 
 2048 x 1311, one heavy layer of each per-cell kind, peak working set of the whole process (`tools/measure.gd mem`):
 
-Measured before the last four commits' small changes.
+Measured on the working tree before the first commit; the held data has not changed since.
 
 | Second pass | Peak |
 |---|---|
