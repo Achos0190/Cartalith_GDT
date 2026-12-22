@@ -71,6 +71,8 @@ pub(crate) struct KeptUser {
     ground: u64,
     /// Whether each POI, then each icon, stood on land.
     on_land: Vec<bool>,
+    /// The marks made after the map was re-centred.
+    turned: Vec<Flag>,
 }
 
 /// What the last keeping regenerate did. Label edits and landmark names are not in it: they can be judged only once
@@ -138,6 +140,63 @@ impl WorldGen {
         let field = self.live_field();
         let icons = self.icons.iter().flat_map(|e| e.icons.iter().map(|c| (c.x, c.y)));
         self.pois.iter().map(|p| (p.x, p.y)).chain(icons).map(|(x, y)| is_dry(field, water, dims, self.sea_level, x, y)).collect()
+    }
+
+    /// Every mark that has a place on the map, as `(kind, id, name, print)`. The print says where it is and nothing else, so
+    /// it changes when the mark moves and not when it is renamed. A painted layer is one mark: its cells cannot be told
+    /// apart.
+    pub(crate) fn mark_prints(&self) -> Vec<(&'static str, String, String, String)> {
+        let print = |s: String| cartalith_civ::town_freeze::hex16(cartalith_civ::town_freeze::fnv1a64(s.as_bytes()));
+        let mut out = Vec::new();
+        let mut add = |kind: &'static str, id: String, name: &str, place: String| out.push((kind, id, name.to_string(), print(format!("{kind} {place}"))));
+        for (i, l) in self.labels.iter().flat_map(|e| e.labels.iter()).enumerate() {
+            add("label", i.to_string(), &l.name, format!("{:?} {:?}", l.x, l.y));
+        }
+        for (i, c) in self.icons.iter().flat_map(|e| e.icons.iter()).enumerate() {
+            add("icon", i.to_string(), "", format!("{:?} {:?}", c.x, c.y));
+        }
+        for q in &self.pois {
+            add("poi", q.id.to_string(), &q.name, format!("{} {:?} {:?}", q.id, q.x, q.y));
+        }
+        if let Some(t) = self.infra.as_ref() {
+            for (i, w) in t.ways.iter().enumerate() {
+                add("way", i.to_string(), &w.name, format!("{:?}", w.pts));
+            }
+            for (i, r) in t.routes.iter().enumerate() {
+                add("route", i.to_string(), &r.name, format!("{:?}", r.pts));
+            }
+            for j in &t.journeys {
+                add("journey", j.id.to_string(), &j.name, format!("{:?}", j.route.points));
+            }
+            if let Some(r) = t.region {
+                add("region", String::new(), "", format!("{:?} {:?} {:?} {:?}", r.x, r.y, r.w, r.h));
+            }
+        }
+        if let Some(e) = self.paint.as_ref() {
+            use crate::paint_bridge::PaintTarget as T;
+            for t in [T::Biome, T::Terrain, T::Splat] {
+                if let Some(c) = e.layer_cells(t).filter(|c| c.iter().any(|&v| v != 0)) {
+                    add("painted_cells", String::new(), t.key(), format!("{} {c:?}", t.key()));
+                }
+            }
+        }
+        if let Some(m) = self.forced_lake_mask() {
+            add("forced_lake_cells", String::new(), "", format!("{m:?}"));
+        }
+        if let Some(l) = self.colour_paint_layer().filter(|l| l.len() > 0) {
+            add("colour_marks", String::new(), "", format!("{:?}", l.layers()));
+        }
+        out
+    }
+
+    /// The marks made or moved since the map was re-centred, each as a report row; empty when it never was.
+    fn marks_since_turn(&self) -> Vec<Flag> {
+        let Some(before) = self.height_log.before_turn() else { return Vec::new() };
+        self.mark_prints()
+            .into_iter()
+            .filter(|m| !before.contains(&m.3))
+            .map(|(kind, id, name, _)| Flag::stored(kind, id, name, "made after the map was re-centred; the regenerated map is not turned, so it stands on other ground"))
+            .collect()
     }
 
     /// Generates `p` and replaces the world with it: the one tail of `generate_sized`, `generate_world_structure_sized`
@@ -208,7 +267,7 @@ impl WorldGen {
         if self.source.is_none() && self.regen_held.is_some() {
             return;
         }
-        let (id, on_land) = (self.world_id(), self.marks_on_land());
+        let (id, on_land, turned) = (self.world_id(), self.marks_on_land(), self.marks_since_turn());
         let ground = rk::ground_hash(self.live_field());
         // The parts of the editors that are grids of the outgoing world, not the user's: dropped before the generate.
         let mut paint = self.paint.take();
@@ -254,6 +313,7 @@ impl WorldGen {
             civ: self.civ.take().map(OldCiv::from),
             ground,
             on_land,
+            turned,
         });
     }
 
@@ -295,9 +355,15 @@ impl WorldGen {
         if let (Some(kept), Some(fresh)) = (k.civ_tools.as_ref(), self.civ_tools.as_mut()) {
             fresh.territory_paint = kept.territory_paint.clone();
         }
-        if let Some(old) = k.civ.as_ref() {
-            self.regen_apply_civ(old, roster, p, &stands, &bound, stamps > 0 || lakes);
-        }
+        let unknown;
+        let old = match k.civ.as_ref() {
+            Some(old) => old,
+            None => {
+                unknown = OldCiv::unknown(bound.settlements.iter().copied().max().unwrap_or(0));
+                &unknown
+            }
+        };
+        self.regen_apply_civ(old, roster, p, &stands, &bound, stamps > 0 || lakes);
         let (journeys, flags) = self.regen_lay_journeys(k, same_ground);
         Applied { journeys, flags, same_ground }
     }
@@ -362,6 +428,7 @@ impl WorldGen {
         self.village_seed_last = None;
 
         flags.extend(self.regen_flags(&k.on_land));
+        flags.append(&mut k.turned);
         flags.extend(lost);
         flags.extend(self.belief_lost(had_belief));
         self.regen_report = RegenReport { ran: true, flags };

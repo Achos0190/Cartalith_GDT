@@ -14,7 +14,7 @@ extends SceneTree
 const SEED := 24601
 const KM := 800.0
 ## Every case, in the order they run.
-const CASES := ["die", "flags"]
+const CASES := ["die", "centre", "flags"]
 
 ## Failed checks so far.
 var _fails := 0
@@ -156,7 +156,8 @@ func centre() -> void:
 	for id in was:
 		_note(g, "settlement", id)
 	_step("a province note", _note(g, "province", int(g.get_provinces()[0]["id"])))
-	g.vault_snapshot("settlement", was.keys()[2], "local", "maps", 32)
+	var pic: Dictionary = g.vault_snapshot("settlement", was.keys()[2], "local", "maps", 64)
+	_step("a map picture", bool(pic.get("ok", false)), pic)
 	var frozen := -1
 	for i in range(g.get_settlements().size()):
 		if frozen < 0 and g.town_freeze(i):
@@ -178,7 +179,7 @@ func centre() -> void:
 		_step(tag + "the frozen town is listed", frozen < 0 or now.has(frozen) or _rows(w, "town").has(str(frozen)), _rows(w, "town"))
 		var turned := []
 		for r in w.regenerate_unfitted():
-			if String(r["reason"]).contains("re-centred"):
+			if r["stored"] and String(r["reason"]).contains("re-centred"):
 				turned.append("%s %s" % [r["kind"], r.get("name", "")])
 		_step(tag + "exactly the marks made after the turn are listed", turned == ["label After", "poi After"], turned)
 

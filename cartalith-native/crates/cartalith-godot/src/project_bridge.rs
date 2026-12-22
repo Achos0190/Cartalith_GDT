@@ -5446,6 +5446,9 @@ struct HeightOpDto {
     op: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     stamps: Vec<SculptStampDto>,
+    /// For a re-centring ([`regen_keep::HeightOp::Turn`]): the prints of the marks there were.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    marks: Vec<String>,
 }
 
 /// `op`'s word for a sculpt commit.
@@ -5461,8 +5464,9 @@ fn height_log_members(log: &regen_keep::HeightLog) -> (Vec<HeightOpDto>, bool) {
         .iter()
         .filter_map(|o| match o {
             regen_keep::HeightOp::Sculpt(s) if s.is_empty() => None,
-            regen_keep::HeightOp::Sculpt(s) => Some(HeightOpDto { op: OP_SCULPT.to_string(), stamps: s.iter().map(|s| sculpt_stamp_to_dto(s, false)).collect() }),
-            regen_keep::HeightOp::Other(l) => Some(HeightOpDto { op: l.clone(), stamps: Vec::new() }),
+            regen_keep::HeightOp::Sculpt(s) => Some(HeightOpDto { op: OP_SCULPT.to_string(), stamps: s.iter().map(|s| sculpt_stamp_to_dto(s, false)).collect(), ..Default::default() }),
+            regen_keep::HeightOp::Other(l) => Some(HeightOpDto { op: l.clone(), ..Default::default() }),
+            regen_keep::HeightOp::Turn(m) => Some(HeightOpDto { op: regen_keep::TURN_LABEL.to_string(), marks: m.iter().cloned().collect(), ..Default::default() }),
         })
         .collect();
     let unlogged = log.unlogged && baked.iter().any(|o| o.op == OP_SCULPT);
@@ -5478,6 +5482,8 @@ fn height_log_from_doc(doc: &SculptDoc) -> regen_keep::HeightLog {
             let stamps: Vec<_> = o.stamps.iter().filter_map(sculpt_stamp_from_dto).collect();
             log.unlogged |= stamps.len() < o.stamps.len();
             log.ops.push(regen_keep::HeightOp::Sculpt(stamps));
+        } else if o.op == regen_keep::TURN_LABEL {
+            log.ops.push(regen_keep::HeightOp::Turn(o.marks.iter().cloned().collect()));
         } else {
             log.ops.push(regen_keep::HeightOp::Other(o.op.clone()));
         }

@@ -398,3 +398,21 @@ fn replaying_the_log_reproduces_the_commits_exactly() {
         assert_eq!(ed.draft.len(), 1, "the draft in progress is not the log's");
     }
 }
+
+/// Protects: a map whose civilisation is gone (re-centred) gives none of the ids still in use to a new town, and says
+/// which marks were there before the **first** turn.
+#[test]
+fn without_an_old_civilisation_every_id_in_use_stays_free() {
+    let mut fresh = placed(generated(), 10);
+    reattach(&OldCiv::unknown(37), &mut fresh, 5.0, None, &|_| true, &HashSet::from([2, 37]), false);
+    assert_eq!(fresh.settlements.iter().map(|s| s.tid).collect::<Vec<_>>(), vec![38, 39, 40]);
+    assert!(fresh.ways[0].tid > 40 && fresh.next_tid > fresh.ways[0].tid);
+
+    let marks = |s: &str| HeightOp::Turn(BTreeSet::from([s.to_string()]));
+    let mut log = HeightLog::default();
+    assert!(log.before_turn().is_none());
+    log.commit(marks("first"));
+    log.commit(marks("second"));
+    assert_eq!(log.before_turn(), Some(&BTreeSet::from(["first".to_string()])));
+    assert_eq!(log.lost().iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), vec![TURN_LABEL]);
+}

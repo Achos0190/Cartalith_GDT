@@ -10828,7 +10828,8 @@ impl WorldGen {
             // SP-4: conflicts are grid coordinates too, and `civ` is gone.
             self.conflicts = cartalith_civ::conflict::ConflictStore::new();
             // FX-08a: a regenerate rebuilds the un-rotated world, so it must say the turn is gone.
-            self.height_log.commit(regen_keep::HeightOp::Other("Center landmasses".to_string()));
+            let marks = self.mark_prints().into_iter().map(|m| m.3).collect();
+            self.height_log.commit(regen_keep::HeightOp::Turn(marks));
             // ED-02: this rewrites the height field (and ~20 sibling grids)
             // with no undo step, so the history window is the only place it
             // can be seen at all. Inside the `offset != 0` branch for the

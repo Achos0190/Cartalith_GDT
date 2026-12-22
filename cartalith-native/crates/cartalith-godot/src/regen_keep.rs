@@ -80,7 +80,8 @@ pub(crate) fn keep_refusal(open: Option<WorldId>, origin: Option<&str>, next: Wo
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Flag {
     /// What it is: `place`, `link`, `snapshot`, `conflict`, `town`, `poi`, `icon`, `journey`, `label`,
-    /// `landmark_name`, `terrain`, `borders`, `belief`.
+    /// `landmark_name`, `terrain`, `borders`, `belief`; and for a mark made after the map was re-centred also `way`,
+    /// `route`, `region`, `painted_cells`, `forced_lake_cells`, `colour_marks`.
     pub kind: &'static str,
     /// The item's own id as text (a `tid`, a link id, a POI id); empty for a row that stands for several.
     pub id: String,
@@ -113,7 +114,15 @@ pub(crate) enum HeightOp {
     /// Any other edit of the ground (erosion, fjords, painted rock, an assistant edit), by its undo label. **Not
     /// applied again**: no ruling covers it (`REFACTOR_PLAN.md` §4.5 names sculpt only), so it is reported instead.
     Other(String),
+    /// The map was re-centred ("Center landmasses"): everything turned but the user's marks. Holds a print of every mark
+    /// there was at that moment (`WorldGen::mark_prints`), so that the marks made since can be told apart: a regenerate
+    /// makes the unturned ground, on which the earlier marks stand right again and the later ones do not. **The turn is
+    /// not applied again** (an open owner question).
+    Turn(BTreeSet<String>),
 }
+
+/// The label of a [`HeightOp::Turn`], in the log and in the save.
+pub(crate) const TURN_LABEL: &str = "Center landmasses";
 
 impl HeightOp {
     /// The undo label this edit was pushed under.
@@ -121,6 +130,7 @@ impl HeightOp {
         match self {
             HeightOp::Sculpt(_) => SCULPT_LABEL,
             HeightOp::Other(l) => l,
+            HeightOp::Turn(_) => TURN_LABEL,
         }
     }
 }
@@ -171,13 +181,22 @@ impl HeightLog {
         })
     }
 
+    /// The prints of the marks from before the map was first re-centred, `None` when it never was. A later turn does not
+    /// count: a mark made between two stands wrong all the same.
+    pub fn before_turn(&self) -> Option<&BTreeSet<String>> {
+        self.ops.iter().find_map(|o| match o {
+            HeightOp::Turn(m) => Some(m),
+            _ => None,
+        })
+    }
+
     /// What a regenerate cannot carry, one row per kind of edit with how often it was made.
     pub fn lost(&self) -> Vec<Flag> {
         let row = |name: &str, reason: String| Flag { kind: "terrain", id: String::new(), name: name.to_string(), reason, stored: false };
         let mut n: BTreeMap<&str, usize> = BTreeMap::new();
         for o in &self.ops {
-            if let HeightOp::Other(l) = o {
-                *n.entry(l).or_insert(0) += 1;
+            if !matches!(o, HeightOp::Sculpt(_)) {
+                *n.entry(o.label()).or_insert(0) += 1;
             }
         }
         let mut out: Vec<Flag> = n
@@ -344,6 +363,29 @@ pub(crate) struct OldCiv {
 }
 
 impl OldCiv {
+    /// What stands in for a civilisation that is not there: re-centring the map drops it, and what the user filed against
+    /// its settlements stays. Nothing is known of it but the ids in use, so the new settlements are numbered above
+    /// `highest` and none of those ids comes to mean another town.
+    pub fn unknown(highest: u64) -> Self {
+        OldCiv {
+            settlements: Vec::new(),
+            places: PlaceRecord { generated: Some(Vec::new()), ..Default::default() },
+            extras: PlaceExtrasTable::default(),
+            village_tids: HashSet::new(),
+            next_tid: highest.saturating_add(1),
+            way_tids: HashMap::new(),
+            roster: FactionRoster(Vec::new()),
+            religions: Default::default(),
+            timeline: Vec::new(),
+            year: 0,
+            territory_year: None,
+            names_tracked: true,
+            provinces: Vec::new(),
+            continents: Vec::new(),
+            belief: Default::default(),
+        }
+    }
+
     /// The same, from a layer that stays in use: Auto-populate still needs it to merge from. Copies the recorded years.
     pub fn copy_of(c: &CivData) -> Self {
         OldCiv {
