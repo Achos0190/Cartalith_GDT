@@ -262,9 +262,25 @@ pub struct LithoSource {
     /// for the Satellite relief volcano colours in the tiles and the export.
     /// A refcount bump, like the four grids. `None` for a world without one.
     pub volcanoes: Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
-    /// The world was generated with `VolcanismParams::age_weathering` (C-5), so the tiles' volcano furrows follow each
-    /// volcano's years, as the ground does. `false` draws them age-blind, as before.
+    /// The world's own record (`WorldState::volcanoes_aged`, C-5) that its ground was stamped by age, so the tiles' volcano
+    /// furrows follow each volcano's years too. `false` draws them age-blind. Never the live parameter: an old project opens
+    /// with that on, over ground stamped without it.
     pub volcano_ages: bool,
+}
+
+impl LithoSource {
+    /// The rock inputs of `ws`: refcount bumps, no copy. The one place a generated or reopened world becomes this, so the tiles
+    /// and the exports read the same record of how its volcanoes were stamped.
+    pub fn of(ws: &cartalith_engine::WorldState) -> LithoSource {
+        LithoSource {
+            age: ws.age_field.clone(),
+            volcanic: ws.volcanic_field.clone(),
+            crust: ws.crust_field.clone(),
+            resistance: ws.resistance_field.clone(),
+            volcanoes: ws.volcanoes.clone(),
+            volcano_ages: ws.volcanoes_aged,
+        }
+    }
 }
 
 /// Everything [`LodSnapshot::build`] consumes — assembled on the main thread
@@ -3426,6 +3442,29 @@ mod tests {
             i.fingerprint()
         };
         assert_ne!(at(5), at(6), "the forced cells must move the digest");
+    }
+
+    /// Protects: C-5's wiring in the snapshot: the tiles' furrows are as deep as the volcano's years cut them where the world's
+    /// ground was stamped by age, and age-blind where it was not. A stratovolcano of 210 000 years: 1.64 (1 - exp(-0.2 / 0.05)) = 1.610.
+    /// MUTATION: `Some(rows) => frame.with_ages(rows)` as `Some(_) => frame`; red.
+    #[test]
+    fn the_tiles_furrows_follow_the_volcanos_years() {
+        let (gw, gh) = (24usize, 20usize);
+        let furrows = |aged: bool| {
+            let mut i = inputs(gw, gh);
+            let flat = || Arc::new(vec![0.1f32; gw * gh]);
+            let cone = (0..gw * gh).map(|k| (1.0 - ((k % gw) as f64 - 11.0).hypot((k / gw) as f64 - 9.0) / 8.0).max(0.0) as f32).collect();
+            let row = cartalith_terrain::PlacedEdifice {
+                setting: cartalith_terrain::VolcanicSetting::Arc, cx: 11.0, cy: 9.0, r: 8.0, h: 0.2, kind: Some(cartalith_terrain::EdificeKind::Strato), age: 0.2,
+                years: Some(210_000.0), crater: None, rift_bearing: None,
+            };
+            i.appearance.edifice_furrows = 1.0;
+            i.litho = Some(LithoSource { age: flat(), volcanic: Arc::new(cone), crust: flat(), resistance: flat(), volcanoes: Some(Arc::new(vec![row])), volcano_ages: aged });
+            let snap = LodSnapshot::build(i).expect("a snapshot");
+            snap.edifice_frame.as_ref().and_then(|f| f.owner_near(11.0, 9.0).map(|e| e.furrows)).expect("the cone is found")
+        };
+        assert!((furrows(true) - 1.610).abs() < 0.001, "{}", furrows(true));
+        assert_eq!(furrows(false), 1.0);
     }
 
     /// Protects: Ruling JQ item 4's wiring in the snapshot. On a world whose land stands 2 620 m above the sea at every

@@ -214,6 +214,8 @@ fn world_lines(ws: &WorldState) -> Vec<String> {
         sea_level, field, plate_id, boundary_mask, stress_field, age_field, resistance_field, crust_field, boundary_type, shear_field,
         volcanic_field, impact_field, temperature, rainfall, flow_discharge, integrated_drainage, routing_roughness, basin_routing, channels,
         stream_order, river_mask, river_floor, gpu_stages_used, geology, volcanoes,
+        // A copy of the switch `volc.age_weathering`, not a thing a stage makes: `volcanoes` and `field` show what it did.
+        volcanoes_aged: _,
     } = ws;
     // `ChannelResult` has no `Debug`; its own fields, again with no `..`.
     let channels = channels.as_ref().map(|c| {

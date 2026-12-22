@@ -208,6 +208,7 @@ fn world_lines(ws: &WorldState) -> Lines {
         gpu_stages_used,
         geology,
         volcanoes,
+        volcanoes_aged,
     } = ws;
     let mut d = Lines::new();
     put(&mut d, "ws.sea_level", sea_level);
@@ -263,6 +264,7 @@ fn world_lines(ws: &WorldState) -> Lines {
         }
     }
     put(&mut d, "ws.volcanoes", &volcanoes.as_ref().map(|v| Dbg(v.as_slice())));
+    put(&mut d, "ws.volcanoes_aged", volcanoes_aged);
     d
 }
 
@@ -721,6 +723,10 @@ fn world_digest_flip_isolation() {
         }),
         ("ws.volcanoes", |w, _, _| {
             w.volcanoes.as_mut().is_some_and(|v| Arc::make_mut(v).first_mut().map(|e| e.cx = f64::from_bits(e.cx.to_bits() ^ 1)).is_some())
+        }),
+        ("ws.volcanoes_aged", |w, _, _| {
+            w.volcanoes_aged = !w.volcanoes_aged;
+            true
         }),
         ("civ.settlements", |_, c, _| c.settlements.first_mut().map(|s| s.pop ^= 1).is_some()),
         ("civ.ways", |_, c, u| dup(&mut c.ways, u)),

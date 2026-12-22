@@ -22607,14 +22607,7 @@ impl WorldGen {
                 // 2048x1311 before these four were `Arc`s too. Transient
                 // (`LodSnapshot::build` drops the `LithoSource`), so it never
                 // showed in `retained_bytes`; it showed in the peak.
-                Some(lod_worker::LithoSource {
-                    age: ws.age_field.clone(),
-                    volcanic: ws.volcanic_field.clone(),
-                    crust: ws.crust_field.clone(),
-                    resistance: ws.resistance_field.clone(),
-                    volcanoes: ws.volcanoes.clone(),
-                    volcano_ages: self.params.volc.age_weathering,
-                }),
+                Some(lod_worker::LithoSource::of(ws)),
             ),
             WorldSource::Loaded(save) => (
                 save.fields.heightmap.clone(),

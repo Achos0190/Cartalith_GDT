@@ -90,6 +90,13 @@ pub(crate) struct GeologyManifest {
     /// render by control flow), and a build from before ignores it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub volcanoes: Option<Vec<VolcanoRow>>,
+    /// The table's volcanoes were weathered by their own years when they were stamped (`WorldState::volcanoes_aged`, C-5).
+    /// Written only when `true`; absent means stamped without their age, which is true of every archive written before
+    /// 2026-12-23, so an old project keeps the furrows it was made with at every zoom. Additive: no version bump, and an older
+    /// build ignores it. `params.json` cannot say it: opening a save turns that switch on (`params::R15_FIXES`), and saving again
+    /// would then claim it of the old ground.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub volcanoes_aged: bool,
 }
 
 /// One row of the manifest's `volcanoes` table: a
@@ -214,6 +221,7 @@ pub(crate) fn geology_rasters(
     gh: usize,
     age: f64,
     volcanoes: Option<&[cartalith_terrain::PlacedEdifice]>,
+    volcanoes_aged: bool,
 ) -> Result<(Vec<(&'static str, Raster)>, GeologyManifest), String> {
     let n = gw * gh;
     let mut out: Vec<(&'static str, Raster)> = Vec::new();
@@ -240,6 +248,7 @@ pub(crate) fn geology_rasters(
             ("built", None)
         }
     };
+    let volcanoes = volcanoes.filter(|v| !v.is_empty()).map(volcano_rows);
     let manifest = GeologyManifest {
         version: GEOLOGY_VERSION,
         grid_width: gw,
@@ -248,7 +257,8 @@ pub(crate) fn geology_rasters(
         painted: col.painted.is_some(),
         construction: construction.to_string(),
         construction_skip,
-        volcanoes: volcanoes.filter(|v| !v.is_empty()).map(volcano_rows),
+        volcanoes_aged: volcanoes_aged && volcanoes.is_some(),
+        volcanoes,
     };
     Ok((out, manifest))
 }
@@ -258,7 +268,7 @@ pub(crate) fn geology_rasters(
 /// `Err` when it has one that cannot be written, which also writes nothing.
 pub(crate) fn write_geology(ws: &WorldState, gw: usize, gh: usize, age: f64, write: &mut ProjectWrite<'_>) -> Result<bool, String> {
     let Some(col) = ws.geology.column() else { return Ok(false) };
-    let (rasters, manifest) = geology_rasters(col, gw, gh, age, ws.volcanoes.as_deref().map(|v| v.as_slice()))?;
+    let (rasters, manifest) = geology_rasters(col, gw, gh, age, ws.volcanoes.as_deref().map(|v| v.as_slice()), ws.volcanoes_aged)?;
     let member = serde_json::to_value(manifest).map_err(|e| e.to_string())?;
     for (path, r) in rasters {
         write.raster(path, r);
@@ -434,7 +444,7 @@ pub(crate) fn column_from_project(data: &mut ProjectData, gw: usize, gh: usize) 
 pub(crate) fn restore_into(ws: &mut WorldState, data: &mut ProjectData, gw: usize, gh: usize) -> (&'static str, Option<String>) {
     // Read before `column_from_project`, which only takes rasters: the member
     // itself is left in `data` either way.
-    let rows: Option<Vec<VolcanoRow>> = manifest_of(data).ok().flatten().and_then(|m| m.volcanoes);
+    let (rows, aged) = manifest_of(data).ok().flatten().map_or((None, false), |m| (m.volcanoes, m.volcanoes_aged));
     match column_from_project(data, gw, gh) {
         Ok(Some(col)) => {
             ws.geology = Geology::Column(Box::new(col));
@@ -442,6 +452,7 @@ pub(crate) fn restore_into(ws: &mut WorldState, data: &mut ProjectData, gw: usiz
                 None => ("complete", None),
                 Some(Ok(v)) => {
                     ws.volcanoes = Some(std::sync::Arc::new(v));
+                    ws.volcanoes_aged = aged;
                     ("complete", None)
                 }
                 Some(Err(e)) => ("complete", Some(format!("{e} -- the world opened without its volcano table, so volcano colours are off on it"))),

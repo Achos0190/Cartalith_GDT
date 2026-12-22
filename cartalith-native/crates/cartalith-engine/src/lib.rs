@@ -2755,6 +2755,14 @@ pub struct WorldState {
     /// `cartalith_terrain::volcano_attr::VolcanoIndex` for the Satellite
     /// relief look's volcano colours (VA-2..VA-4).
     pub volcanoes: Option<Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+
+    /// How the volcanoes of [`Self::volcanoes`] were stamped: `true` when each was weathered by its own years
+    /// ([`VolcanismParams::age_weathering`], C-5), `false` when they were stamped without their age, as every world made
+    /// before that rule was on. A record of the ground, so whatever draws more of it at a closer zoom (the tiles' furrows,
+    /// `edifice_pits::EdificeFrame::with_ages`) agrees with it. **Never replaced by the live parameter:** opening an old project
+    /// puts the parameter on (its next regenerate ages the volcanoes) while its stored ground stays as it was made.
+    /// `false` where there is no table, which nothing then reads.
+    pub volcanoes_aged: bool,
 }
 
 /// Why a world has no geology column. Each is a reason a reader shows; none
@@ -4527,6 +4535,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         gpu_stages_used,
         geology,
         volcanoes,
+        volcanoes_aged: p.volc.age_weathering,
     }
 }
 

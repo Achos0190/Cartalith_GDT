@@ -2828,6 +2828,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
         gpu_stages_used: Vec::new(),
         geology: cartalith_engine::Geology::Column(Box::new(column)),
         volcanoes,
+        volcanoes_aged: p.volc.age_weathering,
     }
 }
 
@@ -3298,6 +3299,7 @@ fn fixture_world(z0: Vec<f32>, col: GeologyColumn, sea: f64) -> WorldState {
         gpu_stages_used: Vec::new(),
         geology: cartalith_engine::Geology::Column(Box::new(col)),
         volcanoes: None,
+        volcanoes_aged: false,
     }
 }
 

@@ -375,6 +375,8 @@ pub(crate) fn world_from_project(data: &mut ProjectData, save: &SaveData) -> Res
         // it does not.
         geology: cartalith_engine::Geology::Absent(cartalith_engine::GeologyAbsent::Restored),
         volcanoes: None,
+        // Set with the table, by `geology_save::restore_into`.
+        volcanoes_aged: false,
     };
     debug_assert_eq!(ws.field.len(), n);
     Ok(Some(ws))
