@@ -1,0 +1,14 @@
+a_picked_stop_keeps_its_old_row | _regenflow_probe.tscn begun | green (SURVIVES) | 
+conflict_world_not_noted | _regenflow_probe.tscn begun | green (SURVIVES) | 
+lock_not_told_after_an_open | _regenflow_probe.tscn shape,other,old | green (SURVIVES) | 
+UR_a_road_goes | _llmundoregen_probe  | RED 12 |   FAIL  docked: once a message has been sent the card is no longer being read and the floor lets go (200 px)
+UR_a_road_goes | _llmundoregen_probe  | RED 11 |   FAIL  when it ends the offer is enabled again (the group is still the newest step)
+UR_a_town_grows_by_one | _llmundoregen_probe  | green (SURVIVES) | 
+UR_a_town_grows_by_one | _llmundoregen_probe  | RED 4 |   FAIL  a. the world is the previous world again, all but its numbers (15 towns, 16 roads) ["towns [\"{\\n\\\"capital\\\": true,\\n\\\"coastal\\\": false,\\n\\\"faction\\\": 1,\\n\\\"founded\\\": -380
+label_styles_uncounted | unsaid | RED 2 | FLOW FAIL 1 label style you set: asked first, and nothing else named  --
+events_stay_under_the_old_number | turnnotes | RED 4 | FAIL: live: the event is still label 1's ([{ "key": "imported:1", "source": "Imported", "start_year": 120, "open_end": false, "title": "A thing", "precision": "year", "private": false, "also_linked": true, "lane": "Notes", "ev_kind": "point", "e
+UR_one_cell_of_ground |  | RED 2 | FAIL  a. the world is the previous world again, all but its numbers (15 towns, 16 roads) ["field 91c0d348b098a231"]
+UR_numbers_dealt_again |  | RED 1 | RESULT: FAIL (1 failed) checks=39
+restored: green
+UR_every_number_one_up |  | RED 6 | FAIL  a. the world is the previous world again, all but its numbers (15 towns, 16 roads) ["towns [\"{\\n\\\"capital\\\": false,\\n\\\"coastal\\\": false,\\n\\\"faction\\\": 5,\\n\\\"founded\\\": -104,\\n\\\"kind\\\": \\\"hamlet\\\",\\n\\\"name\\\": \\\"Aelsila
+restored: green

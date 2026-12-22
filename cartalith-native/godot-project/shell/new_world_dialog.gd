@@ -512,6 +512,7 @@ var _desktop_cancel: Button
 ## `request()` and `open_*` assume it has run.
 func setup(b: EngineBridge) -> void:
 	bridge = b
+	bridge.next_request = generate_request
 	title = "New world"
 	## NWP-3: the two-column window (was 620 x 780, one column). `min_size`
 	## before `phone_window()`, which is where a remembered size is restored --
@@ -626,6 +627,8 @@ func setup(b: EngineBridge) -> void:
 	## stale display text a `set_value_no_signal()` leaves behind (the hazard `request()`'s comment records).
 	for sb in [seed_input, width_input, grid_w_input, grid_h_input]:
 		(sb as SpinBox).get_line_edit().text_changed.connect(func(_t: String): _typed[sb] = true)
+		## FX-08b: another seed or size makes another world, which locks Generate on a sculpted one.
+		(sb as SpinBox).value_changed.connect(func(_v: float): bridge.generate_lock_changed.emit())
 	_update_extent_state()
 	_build_preview_timers()
 	## `PARITY_AUDIT.md` §23 F14: this dialog is a persistent singleton
@@ -2734,10 +2737,10 @@ func _on_archetype_selected(index: int) -> void:
 func _on_create() -> void:
 	## Create replaces the open world, so unsaved work in it is asked about first, on every form (OUTSTANDING "Phone
 	## 2026-10-26 findings": Create asked nothing). The shell's one gate, `confirm_unsaved_world`; Discard and Save both
-	## run `_create_now`, Cancel runs nothing. Gated on `world_dirty`, not on "a world exists", so a clean world is
+	## run `_create_now`, Cancel runs nothing. Gated on `unsaved_work()`, not on "a world exists", so a clean world is
 	## replaced as before.
 	var app := get_parent()
-	if bridge.has_world and bridge.world_dirty and app != null and app.has_method("confirm_unsaved_world"):
+	if bridge.unsaved_work() and app != null and app.has_method("confirm_unsaved_world"):
 		app.confirm_unsaved_world("New world", "Create a new world over it?",
 			"Discard and create", "Save and create", _create_now)
 		return
@@ -2745,6 +2748,7 @@ func _on_create() -> void:
 
 ## The body of Create once any unsaved-work question is answered; see `_on_create`.
 func _create_now() -> void:
+	_adopted_shown = NAN   ## a new world has the width the form shows, not the opened one's fraction
 	_apply_plates_to_engine()
 	## No archetype write here: picking it already wrote its five dials into the stored parameters (`_on_archetype_selected`),
 	## the preview drew from those same parameters, and `generate_request()` sends the plain path over them -- so Create makes
@@ -3074,7 +3078,7 @@ func request() -> Dictionary:
 		_seed_dirty = false
 	return {
 		"seed": int(seed_input.value),
-		"width_km": width_input.value,
+		"width_km": _adopted_km if width_input.value == _adopted_shown else width_input.value,
 		"grid_w": int(grid_w_input.value),
 		"grid_h": int(grid_h_input.value),
 		"archetype": _archetype,
@@ -3169,11 +3173,26 @@ func _rep_scroll_node() -> Node:
 ## fields and no load wrote them (OUTSTANDING_WORK.md, 2026-11-13). Writes through `_set_spin` (no signal: no history entry,
 ## no archetype re-apply) and clears `_seed_dirty`. Must never run on `world_loaded`, which also fires for centring and
 ## fjord passes and would overwrite a seed the user typed since; a different typed seed still means a new world.
-func adopt_opened_world(world_seed: int, grid: Vector2i) -> void:
+## FX-08b: the width `km` too, exactly (the field shows whole kilometres), and the switches the project was saved with: without
+## them the regenerate asks for another world, and the user's work cannot be kept over it.
+##
+## `_sync_from_engine()` comes first: when the opened world has another extent than the form, it suggests that extent's shape
+## and works the rows out again (`_update_extent_state()`), which would write over the grid adopted here.
+func adopt_opened_world(world_seed: int, grid: Vector2i, km: float) -> void:
+	_sync_from_engine()
 	_set_spin(seed_input, float(world_seed))
 	_seed_dirty = false
 	_set_spin(grid_w_input, float(grid.x))
 	_set_spin(grid_h_input, float(grid.y))
+	_set_spin(width_input, km)
+	_adopted_km = km
+	_adopted_shown = width_input.value
+	bridge.generate_lock_changed.emit()
+
+## The opened world's exact width, km, and the value its field shows for it; while the field shows that, `request()` asks
+## for the exact one. NAN before any open: equal to nothing.
+var _adopted_km := NAN
+var _adopted_shown := NAN
 
 ## Writes a number box's value AND its display text with no signal: `set_value_no_signal()` leaves the line edit's text stale,
 ## and a later `apply()` (or a focus loss) would parse that stale text back over the value (`request()`'s comment).

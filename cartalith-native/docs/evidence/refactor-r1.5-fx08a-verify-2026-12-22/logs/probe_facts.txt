@@ -1,0 +1,240 @@
+##### run r1
+
+=== roads
+  generate true towns 13
+SCRIPT ERROR: Invalid call. Nonexistent function 'get_ways' in base 'WorldGen'.
+=== centre
+  generate true towns 13
+  world mode true
+  attach settlement:5 (Taela'elorashade) true
+  attach settlement:13 (Cordomcastra) true
+  centre { "ok": true, "offset": 110, "seam_column": 146 } towns now 0 label 0
+  plan { "ok": true, "kept": [{ "kind": "labels", "count": 2 }, { "kind": "pois", "count": 1 }, { "kind": "vault_links", "count": 2 }], "lost": [{ "kind": "terrain", "reason": "applied 1 time to the ground; a regenerate rebuilds the ground without it", "stored": false, "name": "Center landmasses" }] }
+  link settlement:5 was Taela'elorashade @212,33 now Taela'elorashade @212,33
+  link settlement:13 was Cordomcastra @212,63 now Cordomcastra @212,63
+  unfitted ["terrain# Center landmasses stored=false: applied 1 time to the ground; a regenerate rebuilds the ground without it"]
+=== populate
+  generate true towns 13
+  away: towns 13 waiting 6
+  civ_populate (today's Auto-populate) true
+  after it: towns 13 ids 1..13
+  BAD duplicate tid 3: Lundfjorlundkarskhaven and Abedomarmarch
+  BAD duplicate tid 6: Dagrdagrkrunstokward and Ennethalmiradell
+  BAD duplicate tid 11: Andkrunbrakridge and Crungrimcrag
+  BAD duplicate tid 8: Octcoriana and Flavquincastra
+  back: towns 13 distinct ids 9
+  towns carrying an original id at another cell: 5
+##### run r2
+
+=== roads
+  generate true towns 13
+  delete generated way 0: true  sea lane 0: true
+  ways 15 -> 14 lanes 3 -> 2
+  plan kept=[] lost=[]
+  after regenerate ways 15 lanes 3 unfitted []
+  clear ways: { "ways": 25, "sea_routes": 3, "manual_ways": 0, "journeys": 0 }
+  after clear+regenerate ways 15 unfitted []
+  after clear territory ({ "cleared_cells": 33539 })+regenerate, cells cleared by a second clear { "cleared_cells": 33539 } unfitted []
+  clear places: { "ways": 25, "sea_routes": 3, "manual_ways": 0, "journeys": 0, "settlements": 13 }
+  after clear places+regenerate towns 13 unfitted []
+  generate true towns 13
+  factions 6 removed-> 5 regenerate-> 6 unfitted []
+  towns held by the removed faction's number after: 1
+=== centre
+  generate true towns 13
+  world mode true
+  attach settlement:5 (Taela'elorashade) true
+  centre { "ok": true, "offset": 110, "seam_column": 146 } towns now 0 label 0
+  plan { "ok": true, "kept": [{ "kind": "labels", "count": 2 }, { "kind": "pois", "count": 1 }, { "kind": "vault_links", "count": 9 }], "lost": [{ "kind": "terrain", "reason": "applied 1 time to the ground; a regenerate rebuilds the ground without it", "stored": false, "name": "Center landmasses" }] }
+  link settlement:1 was Sevjuniana @208,65 now Sevjuniana @215,68
+  BAD the note opens on another town
+  link settlement:2 was Hurngarngarnhaskcairn @94,47 now Hurngarngarnhaskcairn @94,47
+  link settlement:3 was Ghalbahrghaltazdune @85,123 now Ghalbahrghaltazdune @217,28
+  BAD the note opens on another town
+  link settlement:4 was Orenelywash @96,20 now Orenelywash @85,123
+  BAD the note opens on another town
+  link settlement:5 was Taela'elorashade @212,33 now Taela'elorashade @100,67
+  BAD the note opens on another town
+  link settlement:6 was Saesaesilvelrest @197,41 now Dagrdagrkrunstokward @79,43
+  BAD the note opens on another town
+  link settlement:7 was Vannyornnordskerry @75,51 now Vannyornnordskerry @237,57
+  BAD the note opens on another town
+  link settlement:8 was Stokkarridge @96,59 now Qiromarrest @194,36
+  BAD the note opens on another town
+  link settlement:9 was Holvvikbjorsound @52,55 now Sahmirashrest @205,37
+  BAD the note opens on another town
+  link settlement:10 was Haskforngarnhaskhold @103,73 now Haskforngarnhaskhold @69,54
+  BAD the note opens on another town
+  link settlement:11 was Dagrstokhurnbrakpeak @88,44 now nothing
+  link settlement:12 was Yistulvetorvfjord @57,51 now nothing
+  link settlement:13 was Cordomcastra @212,63 now nothing
+  unfitted ["link#link_05d0fe4f354d2a9f Dagrstokhurnbrakpeak stored=true: the note is kept, but this world has no such settlement", "link#link_b37cc38f3ad80144 Yistulvetorvfjord stored=true: the note is kept, but this world has no such settlement", "link#link_1ab47df6defcb8e5 Cordomcastra stored=true: the note is kept, but this world has no such settlement", "terrain# Center landmasses stored=false: applied 1 time to the ground; a regenerate rebuilds the ground without it"]
+=== coincide
+  generate true towns 13
+  generate true towns 13
+  cases 0
+  generate true towns 13
+  tech of faction 2: traditionalAgrarian base dial 1
+  generate true towns 13
+  the dial at 2 seeds advancedAgrarian; the user sets it: true
+  after dial away and back: traditionalAgrarian unfitted []
+=== dangling
+  generate true towns 13
+  landmarks 398 first { "key": "peak@169,114", "id": 3141620273098477, "name": "Peak near Lundfjorlundkarskhaven", "source": "near_place", "style_name": "Mount Marcvalsevquinium" }
+  attach settlement:1 (Sevjuniana) true
+  kinds ["settlement", "province", "continent", "faction", "culture", "landmark", "label", "icon", "poi"]
+  timeline_decide { "ok": true, "error": "", "added": [], "duplicates": 0, "undo": "{\"ids\":[],\"prev\":null,\"key\":[\"vault_686454194e4997b9\",\"Note.md\",\"chronos\",0]}" }
+  towns gone 11 of 13
+  unfitted by kind { "place": 11, "link": 11 }
+  landmark notes whose landmark is gone: 350
+=== undo
+  generate true towns 13
+  before: can_undo true redo true
+  after: can_undo false redo false
+  undo -> '' redo -> 'false' revert 0 rename undo false
+  a new edit undoes: 'Place pin “Q”' pois 1 redo 'true' pois 2 then undo twice 'Place pin “Q”' '' pois 1
+##### run r3
+
+=== refuse
+  generate true towns 13
+  [24602, 800.0, 256, 164] ran=false undo kept=true
+  [24601, 800.0, 257, 164] ran=false undo kept=true
+  [24601, 800.0, 256, 165] ran=false undo kept=true
+  [24601, 800.5, 256, 164] ran=false undo kept=true
+  [-24601, 800.0, 256, 164] ran=false undo kept=true
+  [24601, -5.0, 256, 164] ran=true undo kept=false
+  world type REFUSED the world type (whole world or region) is different, so this is another world
+  world type: ran=false
+  import true 256x164
+  imported REFUSED this world was imported from a heightmap, so generating makes a different one
+  imported: ran=false
+=== parked
+  generate true towns 13
+  hand-placed at (5, 56) 0
+  lat 67.0 towns 12 waiting 6
+  lat 80.0 towns 12 waiting 7
+  lat 46.0 towns 14 waiting 7
+  reopen true
+  back: towns 12 unfitted []
+=== journey
+  generate true towns 13
+  commit 0 save 1
+  away: ["journey#1 Bent stored=true: it ends at Lundfjorlundkarskhaven, which is not in this world; the route is kept as it was drawn"]
+  back: ["journey#1 Bent stored=true: it ends at Brenyistsound, which is not in this world; the route is kept as it was drawn"]
+=== threads
+  generate true towns 13
+ERROR: [panic C:\Users\Vincent\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\godot-core-0.5.6\src\storage\mod.rs:38]
+  Gd<T>::bind_mut() failed, already bound; T = cartalith_godot::WorldGen.
+    Make sure to use `self.base_mut()` instead of `self.to_gd()` when possible.
+    Details: cannot borrow while accessible mutable borrow exists.
+  in WorldGen::poi_add
+  poi_add during the run -> 9012 after 19 ms, still running true
+ERROR: [panic C:\Users\Vincent\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\godot-core-0.5.6\src\storage\mod.rs:26]
+  Gd<T>::bind() failed, already bound; T = cartalith_godot::WorldGen.
+    Make sure to use `self.base_mut()` or `self.base()` instead of `self.to_gd()` when possible.
+    Details: cannot borrow while accessible mutable borrow exists.
+  in WorldGen::get_settlements
+  get_settlements during -> 28
+  regenerate true pois 1
+=== sweep
+  cases 21 same cell 499 moved 8 nearer to another 0
+##### run r4
+
+=== years
+  generate true towns 13
+  before: removed since year 100: 0, diff { "present": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], "r
+  towns whose recorded id no longer names them: 5 of 13; now: removed since year 100: 0, diff { "present": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38], "r unfitted []
+  after one more: []
+=== wtype
+  generate true towns 13
+  world type REFUSED the world type (whole world or region) is different, so this is another world
+=== faction
+  generate true towns 13
+  roster names ["Aurelia", "Veldmark", "Korrath", "Sythe Dominion", "Gone Realm", "Draumr League"]
+  holds 5: Ennethalmiradell was 5
+=== onspot
+  generate true towns 13
+  generate true towns 13
+  away [39, "Mine 0", 35, 67, 0] -> Mine 0 @35,67
+  away [40, "Mine 1", 87, 39, 1] -> Mine 1 @87,39
+  away [41, "Mine 2", 71, 14, 0] -> Mine 2 @71,14
+  away [42, "Mine 3", 49, 64, 1] -> Mine 3 @49,64
+  away towns 15 unfitted []
+  back [39, "Mine 0", 35, 67, 0] -> Mine 0 @35,67
+  back [40, "Mine 1", 87, 39, 1] -> Mine 1 @87,39
+  back [41, "Mine 2", 71, 14, 0] -> Mine 2 @71,14
+  back [42, "Mine 3", 49, 64, 1] -> Mine 3 @49,64
+  back towns 17 unfitted []
+=== coincide2
+  ["sea_level", 0.005] Sevjuniana faction: generated 1, the user set 2, after the dial went away and back 1  BAD lost, unfitted []
+  ["sea_level", 0.005] Sevjuniana population: generated 21269, the user set 22035, after the dial went away and back 21269  BAD lost, unfitted []
+  ["sea_level", 0.005] Ghalbahrghaltazdune kind: generated capital, the user set hamlet, after the dial went away and back capital  BAD lost, unfitted []
+  shown { "faction": 1, "population": 1, "kind": 1 }
+##### run r5
+
+=== frozen
+  flipped urban_wall_hug
+  flipped urban_riverbank
+  warnings ["1 frozen town was drawn by older rules or other town switches (open the town in the City Viewer to re-lay)"]
+=== years2
+  generate true towns 13
+  removed towns in year 200 against 100: 0
+=== listed
+  reopened with waiting edits: unfitted 0 kept [{ "kind": "place_edits", "count": 13 }]
+##### run r5b
+
+=== years2
+  generate true towns 13
+  removed towns in year 200 against 100: 0
+  generate true towns 13
+  two recorded years: removed towns in 200 against 100: 5 (nothing was edited; unfitted [])
+##### run r6
+
+=== die
+  generate true towns 13
+  attach settlement:2 (Edited) true
+ERROR: [panic crates\cartalith-godot\src\regen_bridge.rs:141]
+  forced: die_terrain
+  in WorldGen::regenerate_sized
+  die_terrain: fired true returned true towns 0 kept now []
+  die_terrain: again true had 8 kinds, has 8
+  generate true towns 13
+  attach settlement:2 (Edited) true
+ERROR: [panic crates\cartalith-godot\src\lib.rs:9394]
+  forced: die_absorb
+  in WorldGen::regenerate_sized
+  die_absorb: fired true returned true towns 13 kept now []
+  BAD save die_absorb_after.ctl { "ok": false, "error": "no world to save" }
+  die_absorb: again true had 8 kinds, has 8
+  generate true towns 13
+  attach settlement:2 (Edited) true
+ERROR: [panic crates\cartalith-godot\src\regen_bridge.rs:259]
+  forced: die_replay
+  in WorldGen::regenerate_sized
+  die_replay: fired true returned true towns 13 kept now [{ "kind": "labels", "count": 1 }, { "kind": "pois", "count": 1 }]
+  die_replay: again true had 8 kinds, has 2  BAD now [{ "kind": "labels", "count": 1 }, { "kind": "pois", "count": 1 }] was [{ "kind": "labels", "count": 1 }, { "kind": "pois", "count": 1 }, { "kind": "painted_cells", "count": 43 }, { "kind": "sculpt_strokes", "count": 1 }, { "kind": "vault_links", "count": 1 }, { "kind": "conflicts", "count": 1 }, { "kind": "place_edits", "count": 1 }, { "kind": "recorded_years", "count": 1 }]
+  generate true towns 13
+  attach settlement:2 (Edited) true
+ERROR: [panic crates\cartalith-godot\src\lib.rs:11526]
+  forced: die_second_pass
+  in WorldGen::regenerate_sized
+  die_second_pass: fired true returned true towns 13 kept now [{ "kind": "labels", "count": 1 }, { "kind": "pois", "count": 1 }, { "kind": "sculpt_strokes", "count": 1 }, { "kind": "place_edits", "count": 1 }, { "kind": "recorded_years", "count": 1 }]
+  die_second_pass: again true had 8 kinds, has 5  BAD now [{ "kind": "labels", "count": 1 }, { "kind": "pois", "count": 1 }, { "kind": "sculpt_strokes", "count": 1 }, { "kind": "place_edits", "count": 1 }, { "kind": "recorded_years", "count": 1 }] was [{ "kind": "labels", "count": 1 }, { "kind": "pois", "count": 1 }, { "kind": "painted_cells", "count": 43 }, { "kind": "sculpt_strokes", "count": 1 }, { "kind": "vault_links", "count": 1 }, { "kind": "conflicts", "count": 1 }, { "kind": "place_edits", "count": 1 }, { "kind": "recorded_years", "count": 1 }]
+##### run r7
+
+=== flags
+  generate true towns 13
+  frozen 2 unfitted by kind { "place": 11, "conflict": 11, "town": 3, "poi": 6 } towns kept 4
+=== journey2
+  generate true towns 13
+  ["sea_level", 0.004] journeys 12 laid again 0; after the dial is back, drawn route different: 0
+  generate true towns 13
+  ["sea_level", 0.01] journeys 12 laid again 0; after the dial is back, drawn route different: 0
+  generate true towns 13
+  ["sea_level", 0.02] journeys 12 laid again 1; after the dial is back, drawn route different: 1
+  generate true towns 13
+  ["stream.iters", 1] journeys 12 laid again 0; after the dial is back, drawn route different: 0
+  generate true towns 13
+  ["river_density", 0.1] journeys 12 laid again 2; after the dial is back, drawn route different: 2
+  generate true towns 13
+  ["climate.lat_n", 2.0] journeys 12 laid again 0; after the dial is back, drawn route different: 0

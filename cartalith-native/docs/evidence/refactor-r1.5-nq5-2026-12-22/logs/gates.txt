@@ -1,0 +1,9 @@
+par rc 0
+par_test: OK  passed 7642  failed 0  ignored 238  binaries 84  wall 788s  (workers 3, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+base 7840 now 7880 added 40 gone 0
+save io rc 0
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+clippy rc 0
+ALLDONE
+clippy io+assets, unique diagnostics: before 45, after 45, new 0

@@ -160,7 +160,7 @@ fn cave_and_spring_read_the_karst_view_and_nothing_else() {
         let relief: f64 = l.causal[2]
             .strip_prefix("local relief ")
             .and_then(|s| s.strip_suffix(" m"))
-            .map(|s| s.replace(' ', "").parse().unwrap())
+            .map(|s| s.replace('\u{202f}', "").parse().unwrap())
             .expect("the relief fact");
         assert!(relief >= 40.0, "cave relief {relief} under the 40 m minimum");
     }

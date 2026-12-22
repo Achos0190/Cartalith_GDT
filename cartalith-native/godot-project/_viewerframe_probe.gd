@@ -65,15 +65,27 @@ func _seg_hits(a: Vector2, b: Vector2, r: Rect2) -> bool:
 				return false
 	return true
 
-## Which kinds of the layout's water touch the visible model-metre rect `vis`: a dictionary of booleans.
+## Whether the picture draws the map's river for this layout and not the town model's (`urban_shore.gd`, the shell's one test).
+func _mapped(lay: Dictionary) -> bool:
+	return preload("res://shell/urban_shore.gd").draws_map_river(lay)
+
+## Which kinds of the layout's water touch the visible model-metre rect `vis`: a dictionary of booleans. Only water the
+## picture draws: where that is the map's strokes, their middle lines are the `river` and the model's own band counts for nothing.
 func _water_in(lay: Dictionary, vis: Rect2) -> Dictionary:
 	var out := {"poly": false, "river": false, "mask": false, "cross": false}
-	var wp: PackedVector2Array = lay.get("water_poly", PackedVector2Array())
+	var mapped := _mapped(lay)
+	if mapped:
+		var ends: PackedVector2Array = lay["drawn_river"]
+		var widths: PackedFloat32Array = lay["drawn_river_w"]
+		for k in widths.size():
+			if _seg_hits(ends[2 * k], ends[2 * k + 1], vis.grow(widths[k] * 0.5)):
+				out["river"] = true
+	var wp: PackedVector2Array = PackedVector2Array() if mapped else lay.get("water_poly", PackedVector2Array())
 	for i in wp.size():
 		if vis.has_point(wp[i]) or _seg_hits(wp[i], wp[(i + 1) % wp.size()], vis):
 			out["poly"] = true
 			break
-	var rv: PackedVector2Array = lay.get("river", PackedVector2Array())
+	var rv: PackedVector2Array = PackedVector2Array() if mapped else lay.get("river", PackedVector2Array())
 	for i in rv.size() - 1:
 		if _seg_hits(rv[i], rv[i + 1], vis):
 			out["river"] = true
@@ -90,12 +102,15 @@ func _water_in(lay: Dictionary, vis: Rect2) -> Dictionary:
 		out["cross"] = true
 	return out
 
-## Distance in model metres from `vis` to the nearest water vertex (river centreline, water_poly, mask-run corners); INF when none.
+## Distance in model metres from `vis` to the nearest water vertex (the drawn river's points, water_poly, mask-run corners); INF when none.
 func _gap(lay: Dictionary, vis: Rect2) -> float:
 	var best := INF
 	var pts: Array = []
-	pts.append_array(lay.get("river", PackedVector2Array()))
-	pts.append_array(lay.get("water_poly", PackedVector2Array()))
+	if _mapped(lay):
+		pts.append_array(lay["drawn_river"])
+	else:
+		pts.append_array(lay.get("river", PackedVector2Array()))
+		pts.append_array(lay.get("water_poly", PackedVector2Array()))
 	for run in lay.get("water_mask_runs", []):
 		var q: PackedVector2Array = run
 		if q.size() >= 4:

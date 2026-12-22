@@ -328,6 +328,11 @@ var _head_banner: FactionBanner
 ## removed faction reverts settlements and territory to Unclaimed).
 signal roster_changed
 
+## Emitted for every tick of a drag in the identity-colour picker, after the engine holds the colour: only what draws a
+## faction colour need follow. `roster_changed` follows once, when the picker closes. Until 2026-12-22 every tick
+## emitted `roster_changed`, whose listeners re-read every place and refill the CIVIL dock.
+signal faction_colour_dragged
+
 ## Emitted after a tariff edit (Ruling AE). Deliberately its own signal, not
 ## folded into `roster_changed`: `civilization_workspace.gd::_on_roster_changed`
 ## documents that signal as "a rate changes no flow" and only re-labels the
@@ -2200,14 +2205,14 @@ func _colour_row(parent: Control, d: Dictionary) -> void:
 	picker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	picker.color = _color_of(d)
 	picker.edit_alpha = false
-	## Live, not on close: `roster_changed` repaints the territory wash, so
-	## dragging the wheel drags the map's colour with it.
+	## Live, not on close: `faction_colour_dragged` repaints the claim wash and
+	## the pins, so dragging the wheel drags the map's colour with it.
 	picker.color_changed.connect(func(c: Color):
 		if _rebuilding:
 			return
 		if bridge.civ_set_faction_color(_selected, c):
 			_repaint_banners(c)
-			roster_changed.emit())
+			faction_colour_dragged.emit())
 	## OK / Cancel / was-now (`DccWidgets.confirmable_color`). Cancel, Escape, an
 	## outside click or the picker leaving the tree sends the opening colour back
 	## through `_revert_faction_colour`, the same engine write the live drag uses.
@@ -2215,7 +2220,8 @@ func _colour_row(parent: Control, d: Dictionary) -> void:
 	## a rebuild (selection already moved on) still restores THIS faction.
 	var fid := _selected
 	var was_custom := bool(d.get("color_custom", false))
-	DccWidgets.confirmable_color(picker, func(c: Color): _revert_faction_colour(fid, c, was_custom))
+	DccWidgets.confirmable_color(picker, func(c: Color): _revert_faction_colour(fid, c, was_custom),
+		Callable(), func(): roster_changed.emit())
 	row.add_child(picker)
 
 	var reset := DccWidgets.text_button(row, "Reset", func():
@@ -2234,8 +2240,8 @@ func _colour_row(parent: Control, d: Dictionary) -> void:
 ## false) the override is cleared instead, so a cancelled preview does not leave
 ## a palette-coloured faction silently pinned as "custom". Never rebuilds the
 ## inspector (that would free the picker mid-close); banners are repainted in
-## place and the map is told via `roster_changed`, except while `_rebuilding`
-## (the picker is being torn down by one, which emits its own refresh).
+## place and the map is told via `roster_changed`: a frame later while `_rebuilding`
+## (the picker is being torn down by a rebuild, which tells the map nothing).
 func _revert_faction_colour(fid: int, c: Color, was_custom: bool) -> void:
 	var ok: bool = bridge.civ_set_faction_color(fid, c) if was_custom \
 		else bridge.civ_clear_faction_color(fid)
@@ -2243,7 +2249,9 @@ func _revert_faction_colour(fid: int, c: Color, was_custom: bool) -> void:
 		return
 	if fid == _selected:
 		_repaint_banners(c)
-	if not _rebuilding:
+	if _rebuilding:
+		roster_changed.emit.call_deferred()
+	else:
 		roster_changed.emit()
 
 
@@ -4112,7 +4120,7 @@ func _build_gaps(parent: Control) -> void:
 # -- Roster mutation --------------------------------------------------------
 
 ## The "+ Add faction" button: asks the engine for a new faction (`civ_add_faction`), selects it,
-## marks derived data stale and rebuilds. Shows a hint and changes nothing when the engine refuses (no world).
+## marks derived data stale, tells the map (its colour table is one longer) and rebuilds. Shows a hint and changes nothing when the engine refuses (no world).
 func _add_faction() -> void:
 	var id := bridge.civ_add_faction()
 	if id < 0:
@@ -4120,6 +4128,7 @@ func _add_faction() -> void:
 		return
 	_selected = id
 	_mark_data_stale()
+	roster_changed.emit()
 	_rebuild()
 	app.set_status("hint",
 		"Faction %d added — it owns nothing until you paint territory or reassign a settlement." % id,

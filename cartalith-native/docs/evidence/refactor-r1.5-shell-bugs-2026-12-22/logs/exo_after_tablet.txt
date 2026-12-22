@@ -1,0 +1,20 @@
+EXO form phone=false tablet=true places=237
+EXO year 10: 114 of 237 places are gone, 90 of the rest stand after one of them
+EXO ok   there are pins to press  -- 25
+EXO ok   the filter hides every place the year lost  -- 123 pins drawn, 0 of them lost; with the filter off 114 are
+EXO ok   a press selects the town under it  -- 0 of 25 wrong  
+EXO ok   the right dock's place is the town pressed  -- 0 of 25 wrong
+EXO ok   the hover signal's row and id are one town  -- 0 of 25 wrong
+EXO ok   no pick answers a place the year lost  -- 0 hits over 40 places
+EXO ok   the overlay's rows are the engine's, place for place  -- 237 rows against 237
+EXO ok   the ways too (the trade load is keyed by position)  -- 235 against 235
+EXO ok   the town plan drawn there is that town's own  -- Vragbrukhaskcrunpeak: Vragbrukhaskcrunpeak
+EXO ok   Edit opens the town pressed  -- Jungalara
+EXO ok   moving it to another faction moves it and no other  -- 48 wanted, moved [48]
+EXO ok   Open in city viewer opens the town pressed  -- Jungalara
+EXO ok   delete by key asks about the town pressed  -- Vragbrukhaskcrunpeak; asked: Delete Vragbrukhaskcrunpeak?
+EXO ok   delete by key deletes it and no other  -- wanted 57, lost [57]
+EXO ok   delete by menu asks about the town pressed  -- Wahabedqirfarwell; asked: Delete Wahabedqirfarwell?
+EXO ok   delete by menu deletes it and no other  -- wanted 39, lost [39]
+EXO ok   with the filter off no place is left out  -- 0
+EXO RESULT PASS checks=17 fails=0

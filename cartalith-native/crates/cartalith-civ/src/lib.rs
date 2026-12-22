@@ -798,6 +798,17 @@ pub const LAKE_RAIN: f64 = 0.22;
 /// [`apply_force_lake`] -- bit-equivalent, because `force` is the last
 /// mutation the reference makes to `out`, and it leaves this signature and
 /// every caller alone.
+///
+/// **Precondition: every height is a finite number** (H-02, Ruling LC item
+/// 18). The flood orders cells by height in a heap, and a NaN has no order:
+/// two correct heaps may then pop in different orders and draw different
+/// lakes. An infinity is not a height either (`filled - field` would be NaN).
+/// Debug builds assert it at entry. A release build does not check, and its
+/// behaviour is defined: it ends without a panic, a NaN cell is classed land
+/// (`0`: every comparison with it is false), and lakes elsewhere may differ
+/// from those of the sound field. Making a damaged height map sound is the
+/// caller's job, before this call, never this function's: it must not replace
+/// a height with a plausible value.
 pub fn build_water_bodies(
     field: &[f32],
     gw: usize,
@@ -807,6 +818,7 @@ pub fn build_water_bodies(
     rain: Option<&[f32]>,
 ) -> WaterBodies {
     let n = gw * gh;
+    debug_assert!(field.iter().all(|h| h.is_finite()), "build_water_bodies: every height must be a finite number (repair the field first)");
     let gw_i = gw as isize;
     let gh_i = gh as isize;
     let mut out = vec![0u8; n];
@@ -21203,6 +21215,44 @@ mod tests {
     // (HYDROLOGY_CLASSIFICATION_RESEARCH.md). Renamed/re-derived tests
     // below; each states old value -> new value and why, per
     // cartalith-porting-discipline's golden-re-baseline disclosure rule.
+
+    /// A 5 x 5 pooled basin with one height replaced by `bad`, for H-02's two tests.
+    fn damaged_basin(bad: f32) -> Vec<f32> {
+        let mut field = vec![0.5f32; 25];
+        field[12] = 0.1;
+        field[7] = bad;
+        field
+    }
+
+    /// Protects: H-02's precondition: a debug build refuses a height that is
+    /// not a finite number, NaN and infinity alike, at entry. The heap merge
+    /// (refactor step H1) is only identity under it.
+    #[cfg(debug_assertions)]
+    #[test]
+    fn build_water_bodies_asserts_finite_heights_in_debug() {
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let field = damaged_basin(bad);
+            let got = std::panic::catch_unwind(|| build_water_bodies(&field, 5, 5, 0.05, false, None));
+            assert!(got.is_err(), "{bad} was accepted");
+        }
+        let sound = build_water_bodies(&damaged_basin(0.5), 5, 5, 0.05, false, None);
+        assert_eq!(sound.classification[12], 2, "a sound field passes, and the basin pools");
+    }
+
+    /// Protects: H-02's defined release behaviour: a damaged field ends
+    /// without a panic and a NaN cell is land, so an app built for release
+    /// opens a damaged save as it did before the assert.
+    #[cfg(not(debug_assertions))]
+    #[test]
+    fn build_water_bodies_reads_a_nan_height_as_land_in_release() {
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            let wb = build_water_bodies(&damaged_basin(bad), 5, 5, 0.05, false, None);
+            assert_eq!(wb.classification.len(), 25);
+            if bad.is_nan() {
+                assert_eq!(wb.classification[7], 0);
+            }
+        }
+    }
 
     /// Protects: a below-sea component touching the real left edge is ocean (class 1)
     /// and land stays 0. Old and new rules agree here, so it does not separate

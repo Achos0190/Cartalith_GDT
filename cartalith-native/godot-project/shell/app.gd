@@ -886,6 +886,7 @@ var context_broker: ContextBroker
 ## Ruling BR: shows the armed paint layer's as-generated raster at a slider
 ## opacity. `paint_original.gd` has the whole story; it is a viewing aid only.
 const PaintOriginal := preload("res://shell/paint_original.gd")
+const RegenerateCards := preload("res://shell/regenerate_cards.gd")  ## FX-08b: the words and cards around a regenerate.
 ## The as-generated raster viewing aid of Ruling BR (see the block above).
 var paint_original: PaintOriginal
 
@@ -1614,7 +1615,8 @@ const BOOKMARKS_MAX := 200
 
 ## PC-10. This world's bookmarks, oldest first: `{"kind": String, "id": int, "name": String}`, `name`
 ## being the subject's name when it was bookmarked (shown if the subject is gone). Saved inside the
-## world file (`BOOKMARKS_SLOT`); dropped with the world (a generate, an open of another project).
+## world file (`BOOKMARKS_SLOT`); dropped with the world (a new world, an open of another project). A settlement that is
+## not on the map at the moment has minus its `tid` for an id (`_bookmarks_to_ids`).
 var context_bookmarks: Array = []
 
 ## PC-10. Whether `subject` (a `selection` value) is bookmarked.
@@ -2638,6 +2640,7 @@ func _make_window(field: String) -> Node:
 			## W7 (`PC_SHELL_PROPOSAL.md` §3.6): a roster edit reaches the Context panel's faction page, however many
 			## times a swap rebuilds the window (the CIVIL workspace wires the map's half of it).
 			w.roster_changed.connect(_on_roster_edited)
+			w.faction_colour_dragged.connect(_on_roster_edited)
 		"world_data_window":
 			w = WorldDataWindow.new()
 			add_child(w)
@@ -3698,12 +3701,15 @@ func _wire_selection() -> void:
 		GlobalTools._annotations_changed(self)
 		if right_dock_ctrl != null:
 			right_dock_ctrl.refresh_shown())
-	## PC-10: a generated world is a new world, and a bookmark names a subject by its index in the old
-	## one, so the bookmarks go with it (an open restores the project's own, `_restore_project_documents()`).
+	## PC-10: a new world has none of the old one's subjects, so the bookmarks go with it (an open restores the project's own, `_restore_project_documents()`).
 	bridge.generation_finished.connect(func(ok: bool):
-		if ok and not context_bookmarks.is_empty():
+		if ok and not bridge.last_run_kept and not context_bookmarks.is_empty():
 			context_bookmarks = []
 			refresh_context_modules())
+	## FX-08b: a run that keeps the user's work keeps the bookmarks, the drafts and the measurements too.
+	bridge.world_about_to_move.connect(_bookmarks_to_ids)
+	bridge.world_turned.connect(_on_world_turned)
+	bridge.generation_finished.connect(_after_run)
 	## PC-10: a notice about a stored arrangement this build could not use, once the shell is drawn.
 	_context_panel_notice.call_deferred()
 	## Ruling AL: a landmark click, fanned out the same way. Emitted after
@@ -5500,15 +5506,10 @@ func _tool_options_cartography_default() -> void:
 		## These panels drive `render.rs`'s `TerrainAppearance` live.
 		"Presentation only — nothing here marks a generation stage stale. Map view, Map style and Rendering-advanced apply live; the quality tier they start from is set in Preferences.")
 
-## The whole chain, which is the only granularity the engine offers.
-##
-## Through `NewWorldDialog.generate_checked()`, the one home of Ruling AS's
-## phone memory question: a phone asked to regenerate above 2048 x 1311 cells
-## asks first. Cancel generates nothing.
+## The whole chain, which is the only granularity the engine offers: the one guarded way to regenerate
+## (`WorldWorkspace._regenerate_live`), which asks before anything is lost.
 func _run_pipeline() -> void:
-	if bridge.generating:
-		return
-	new_world_dialog.generate_checked()
+	_world_workspace()._regenerate_live()
 
 ## The text of the button that raises this pass: `world_workspace.gd`'s WORLD-dock
 ## row, which calls straight into `_center_landmasses()`. The tool-options row
@@ -5516,57 +5517,135 @@ func _run_pipeline() -> void:
 ## until then the dock's button had a shorter, separate text, which is the drift a
 ## second copy of a disclosure invites, so the dock reads this constant now.
 ##
-## Everything after the first sentence is read off `lib.rs::center_landmasses`
-## as it stands today, not off the design: it rotates ~20 grids in one pass and
-## records a `ledger` row of kind `Recorded`, which is the ledger's own word for
-## "seen in the history, not revertible" -- there is no height snapshot, because
-## restoring the field alone would leave it misaligned with the nineteen grids
-## beside it. `civ` and `sculpt` are set to `None` and the landmark store is
-## invalidated. `labels`, `icons`, `infra` and the paint layers are **not**
-## touched by that function, and every one of them is a grid coordinate into
-## the grid that just rotated, so they are named here rather than left for the
-## user to discover on the map.
-const CENTRE_TOOLTIP := "The reference's #centerBtn. Rotates the world in longitude so the emptiest meridian sits at the map edge, then feathers the join it moved into the interior -- the wrapped map has no natural origin, so this is an equivalent world with the seam relocated into open ocean. Whole-world mode only; Region edges are hard borders, and a loaded save has no tectonic substrate to rotate.\n\nCannot be undone: the pass moves about twenty grids at once and only the height field can be snapshot, so Edit ▸ Undo records it without being able to revert it.\n\nDrops the civilisation layer and the sculpt draft, whose coordinates would no longer line up. Labels, map icons, infrastructure and painted layers are kept as they are and do NOT rotate with the terrain, so re-check anything you placed by hand."
+## Everything after the first sentence is read off `lib.rs::center_landmasses` as it stands: the grids and everything the
+## user made turn at once, the settlement layer is held until a regenerate puts it back, the undo steps are dropped
+## (Ruling LC item 27). A finalized world refuses it.
+const CENTRE_TOOLTIP := "Turns a whole-world map so that its edge runs through open sea. Everything you placed, drew or painted moves with the land. Settlements, roads and borders leave the map and come back as you left them when you regenerate the world.\n\nIt cannot be undone, and neither can what you did before it. Only for a whole world: a region has no edge to move."
 
 ## The reference's `#centerBtn`. Every outcome is reported in the status bar
 ## rather than silently: "already centred" (offset 0) is a real answer, and
 ## so is the Region-mode refusal the reference raises an `alert()` for.
 ##
-## **Confirmed first.** This is the one field operation in the shell with no
-## way back -- `carve_fjords` pushes a height snapshot and `Edit ▸ Undo`
-## reverts it; this one records a `Recorded` ledger entry precisely because it
-## cannot be reverted -- and it silently discards the civilisation layer and
-## the sculpt draft on the way. A single unlabelled press of a toolbar button
-## is not consent for that, and the prompt is the whole difference between an
-## irreversible action and an accident.
+## **Confirmed first**: it cannot be undone, and it empties the undo history. After it the user is offered the regenerate
+## that brings the settlements back, and told what could not turn whole.
 func _center_landmasses() -> void:
 	if not bridge.has_world:
-		set_status("hint", "no world to centre", "accent")
+		set_status("hint", "no world to center", "accent")
 		return
-	## The two halves of this wording are now the two halves the artboard
-	## draws: what is destroyed goes in the prose, what SURVIVES goes in the
-	## foot. They were one paragraph, and the survivors were the second half of
-	## it -- the part a reader skims past on a prompt they want to dismiss.
-	_confirm("Center landmasses",
-		"This cannot be undone. The civilisation layer and the sculpt draft are discarded.",
-		"Rotate the world", _do_center_landmasses,
-		"labels, map icons, infrastructure and painted layers stay where they"
-		+ " are — they will no longer line up with the terrain")
+	var baked := int(bridge.atlas_status().get("chunks", 0))
+	RegenerateCards.ask_center(self, baked, _do_center_landmasses)
 
-## The confirmed half of Centre landmasses (`_center_landmasses()`): runs
-## `bridge.center_landmasses()` and reports the outcome on the hint line. Destructive
-## (discards the civ layer and sculpt draft) -- never call it without that prompt.
+## The confirmed half of Center landmasses (`_center_landmasses()`): turns the map and reports what came of it. Never call
+## it without that question.
 func _do_center_landmasses() -> void:
 	var r: Dictionary = bridge.center_landmasses()
+	_bookmarks_to_rows()   ## when nothing turned the settlements are still there
 	if not bool(r.get("ok", false)):
-		set_status("hint", String(r.get("reason", "centring unavailable")), "accent")
+		_report_failure(String(r.get("reason", "Centering is not available.")))
 		return
-	var off := int(r.get("offset", 0))
-	if off == 0:
-		set_status("hint", "already centred — the emptiest meridian is at the edge", "text_ghost")
+	if int(r.get("offset", 0)) == 0:
+		set_status("hint", "The map is centered already: its edge runs through the emptiest part.", "text_ghost")
 		return
-	set_status("hint", "centred: rotated %d columns, seam feathered at column %d" %
-		[off, int(r.get("seam_column", 0))], "text_ghost")
+	set_status("hint", "The map is centered. Settlements come back when you regenerate the world.", "text_ghost")
+	RegenerateCards.centered(self, r.get("not_turned", []), _world_workspace()._regenerate_live)
+
+# -- FX-08b: after a regenerate ------------------------------------------------------------------------------------
+
+## What of the user's only the shell holds and another world drops, as `EngineBridge.regenerate_plan`'s `kept` rows.
+func own_work() -> Array:
+	var n := {"bookmarks": context_bookmarks.size()}
+	if right_dock_ctrl != null:
+		n["measurements"] = right_dock_ctrl.saved_measurement_count()
+	if journey_planner_view != null:
+		n["stops_draft"] = journey_planner_view.picked_stop_count()
+	n["conflict_draft"] = int(_civ_workspace() != null and _civ_workspace().conflict_begun())
+	return n.keys().filter(func(k): return n[k] > 0).map(func(k): return {"kind": k, "count": n[k]})
+
+## The waiting list's rows that were there the last time it was looked at, as text: only something new opens it by itself.
+var _waiting_seen := {}
+
+## Opens the waiting list (`RegenerateCards.waiting_list`): from WORLD ▸ Generate, CIVIL ▸ Settlements, or by itself after a
+## regenerate that left something new without a place.
+func open_waiting_list() -> void:
+	for r in bridge.regenerate_unfitted():
+		_waiting_seen[str(r)] = true
+	RegenerateCards.waiting_list(self, bridge, _put_on_map)
+
+## One press of "Put it on the map". Returns "" or why not.
+func _put_on_map(id: int) -> String:
+	var r: Dictionary = bridge.civ_put_on_map(id)
+	if not bool(r.get("ok", false)):
+		return String(r.get("reason", "it could not be placed"))
+	_bookmarks_to_rows()
+	var civ := _civ_workspace()
+	if civ != null:
+		civ._refresh_civ_data()
+	set_status("hint", "The settlement is back on the map. Roads and borders follow with CIVIL ▸ Settlements ▸ Recompute civilisation.", "text_ghost")
+	return ""
+
+## The end of every run, for the user's own work: a failed one that left it waiting asks what now, one that kept it says
+## what did not fit. Two frames later, because the labelling pass that runs on the same signal adds rows.
+func _after_run(ok: bool) -> void:
+	_bookmarks_to_rows()
+	if bridge.regenerate_held():
+		RegenerateCards.failed(self, bridge.regenerate_again)
+		return
+	if not ok or not bridge.last_run_kept:
+		if ok:
+			_waiting_seen.clear()
+		return
+	for i in 2:
+		await get_tree().process_frame
+	if bridge.generating or not bridge.has_world:
+		return
+	var rows := RegenerateCards.shown_rows(bridge.regenerate_unfitted())
+	bridge.waiting_changed.emit()
+	if rows.is_empty():
+		return
+	set_status("hint", RegenerateCards.summary(rows), "accent")
+	if rows.any(func(r): return not _waiting_seen.has(str(r))):
+		open_waiting_list()
+
+## Bookmarks name a settlement by its place in the list. While the settlements leave the map or are placed anew, each holds
+## the settlement's own id instead, as a negative number: no row, so it reads as "gone" with its name, also in a save.
+func _bookmarks_to_ids() -> void:
+	var towns: Array = bridge.settlements()
+	for b in context_bookmarks:
+		if b["kind"] == "settlement" and int(b["id"]) >= 0 and int(b["id"]) < towns.size():
+			b["id"] = -int(towns[b["id"]]["tid"])
+
+## The way back, for every settlement that is on the map again.
+func _bookmarks_to_rows() -> void:
+	if context_bookmarks.is_empty():
+		return
+	var at := {}
+	var towns: Array = bridge.settlements()
+	for i in towns.size():
+		at[-int(towns[i]["tid"])] = i
+	for b in context_bookmarks:
+		if b["kind"] == "settlement" and int(b["id"]) < 0:
+			b["id"] = at.get(int(b["id"]), b["id"])
+	refresh_context_modules()
+
+## "Center landmasses" turned the map by `offset` columns: the points the shell keeps itself move along. The engine has
+## turned its own.
+func _on_world_turned(offset: int) -> void:
+	var gw := float(bridge.grid_size().x)
+	var turn := func(points: PackedVector2Array) -> PackedVector2Array:
+		## A copy: a saved measurement and the open one can share one array, which would then turn twice.
+		points = points.duplicate()
+		for i in points.size():
+			points[i].x = fposmod(points[i].x - offset, gw)
+		return points
+	GlobalTools.turn_measure(self, turn)
+	var region: Dictionary = bridge.region_get()
+	if not region.is_empty():
+		viewport.tool_overlay.set_region(Rect2(region["x"], region["y"], region["w"], region["h"]), false)
+	for ws in _workspaces:
+		if ws.has_method("turn_drafts"):
+			ws.turn_drafts(turn)
+	if right_dock_ctrl != null:
+		right_dock_ctrl.turn_measurements(turn)
 
 ## The "New seed" action: asks the New-world dialog to randomise its seed, or
 ## opens that dialog if it cannot (a dialog without `randomise_seed`).
@@ -5724,6 +5803,10 @@ func _import_heightmap_at(path: String) -> void:
 				else "importing %s — %s" % [path.get_file(), summary],
 			"text_ghost")
 		bridge.import_heightmap(path, r)
+	## FX-08b: work that waits after a failed run is lost by an import too.
+	if bridge.regenerate_held():
+		var import := go
+		go = func(): confirm_unsaved_world("Import heightmap", "Import %s?" % path.get_file(), "Lose it and import", "", import)
 	var img := Image.load_from_file(path)
 	var grid := Vector2i.ZERO
 	if img != null and not img.is_empty():
@@ -5927,7 +6010,7 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 		DccSettings.remember_project(path)
 		var notes := _restore_project_documents()
 		## Ruling EV: regenerate must use the opened world's own seed and size, not the dialog's stale fields.
-		new_world_dialog.adopt_opened_world(int(bridge.world_gen.get_seed()), bridge.grid_size())
+		new_world_dialog.adopt_opened_world(int(bridge.world_gen.get_seed()), bridge.grid_size(), bridge.last_width_km)
 		## Say which format was read when it was the OLD one. The conversion is
 		## one-way -- this build reads the reference app's flat layout and
 		## writes only the tree -- so a user who round-trips through the
@@ -5950,6 +6033,10 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 					(" (+%d more import notes)" % (nw - 1)) if nw > 1 else ""])
 		elif not bridge.last_open_warnings.is_empty():
 			notes.insert(0, _plain_open_warning(String(bridge.last_open_warnings[0])))
+		## FX-08b: what waited when the project was saved waits still.
+		var waiting := RegenerateCards.summary(bridge.regenerate_unfitted())
+		if waiting != "":
+			notes.append(waiting)
 		if not notes.is_empty():
 			var line := "opened %s — %s" % [path.get_file(), " · ".join(notes)]
 			set_status("hint", line, "accent")
@@ -5987,7 +6074,7 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 	## "that .zip is not a Cartalith save" stopped being a rare answer.
 	var refusal := ("%s is no longer on disk" % path.get_file()) \
 		if not FileAccess.file_exists(path) \
-		else ("could not open %s — the engine refused the save" % path.get_file())
+		else "could not open %s — %s" % [path.get_file(), bridge.last_open_error if bridge.last_open_error != "" else "the engine refused the save"]
 	set_status("hint", refusal, "accent")
 	_show_phone_toast(refusal, null, 5.0)
 	last_open_refusal = refusal
@@ -5999,7 +6086,17 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 ## `_load_project()`'s own success bool -- see that function's header for why
 ## it has one now, since the picker/welcome-screen callers are the reason.
 func open_recent_project(path: String) -> bool:
+	if bridge.regenerate_held() and not await _may_lose_waiting_work(path):
+		return false
 	return await _load_project(path)
+
+## FX-08b: opening anything loses the work that waits after a failed run, so it asks first. Before the busy overlay, which
+## would cover the question. True when the user chose to go on.
+func _may_lose_waiting_work(path: String) -> bool:
+	last_open_refusal = "%s was not opened" % path.get_file()
+	var go := [false]
+	await confirm_unsaved_world("Open project", "Open %s?" % path.get_file(), "Lose it and open", "", func(): go[0] = true).tree_exiting
+	return go[0]
 
 # -- §2.1 Project lifecycle ----------------------------------------------------
 #
@@ -6681,6 +6778,8 @@ func _write_project_busy(path: String, then: Callable = Callable(), include_lod_
 ## `_pick_path()`'s comment). They now await this and still hide only on success.
 func open_project_busy(path: String) -> bool:
 	## 2026-12-01: the opened world is warmed on a worker under the overlay (`EngineBridge.load_save`'s `warm_on_worker`).
+	if bridge.regenerate_held() and not await _may_lose_waiting_work(path):
+		return false
 	var ok: Variant = await busy_run("opening project…", _load_project.bind(path, true))
 	return ok is bool and ok
 
@@ -7029,6 +7128,9 @@ func close_project() -> void:
 ## and there is nothing left to re-apply on rotation.
 func confirm_unsaved_world(prompt_title: String, question: String,
 		discard_text: String, save_text: String, then: Callable) -> AcceptDialog:
+	## FX-08b: after a failed run there is no world to save, only the user's work, waiting. The third answer brings it back.
+	if bridge.regenerate_held():
+		return RegenerateCards.waiting_work(self, prompt_title, question, discard_text, then, bridge.regenerate_again)
 	var body := "This world has unsaved changes." if bridge.world_dirty \
 		else "Tool edits made since the last save are not tracked, so save if in doubt."
 	var card := DccWidgets.modal_card(self, prompt_title, DccWidgets.MODAL_CONFIRM)
@@ -7116,7 +7218,7 @@ func _back_exhausted() -> void:
 		return
 	if not _vault_safe_to_exit():
 		return
-	if not bridge.has_world:
+	if not (bridge.has_world or bridge.regenerate_held()):
 		get_tree().quit()
 		return
 	confirm_unsaved_world("Exit Cartalith", "Exit the app?", "Discard and exit",
@@ -7176,7 +7278,7 @@ var _quit_asked := false
 ## prompt is handled before this is asked, so "we already asked" here always
 ## means "and nothing is on screen".
 func _would_quit_immediately() -> bool:
-	return _quit_asked or not bridge.has_world
+	return _quit_asked or not (bridge.has_world or bridge.regenerate_held())
 
 ## The system close request (title-bar x, Alt+F4). Its full contract -- the four
 ## branches and why the app cannot become un-closeable -- is the doc block above
@@ -7287,7 +7389,7 @@ func _close_world() -> void:
 ## never given the accent fill, which in this pattern means "the safe answer".
 ## `foot`, when given, is the artboard's "states what is *not* destroyed" line.
 ## Returns the card's dialog, so a caller can tell whether its question is still
-## up (`world_workspace.gd::_confirm_discard` asks once at a time); callers that
+## up (`world_workspace.gd::_ask_before_regenerate` asks once at a time); callers that
 ## do not need it ignore it.
 func _confirm(prompt_title: String, body: String, ok_text: String,
 		on_ok: Callable, foot: String = "") -> AcceptDialog:
@@ -7476,9 +7578,6 @@ func promote_sphere(index: int) -> void:
 	if not bool(r.get("ok", false)):
 		set_status("hint", "Not made a faction -- %s" % String(r.get("message", "city-states are not available in this version of Cartalith.")), "accent")
 		return
-	## The new faction carries the sphere's colour as its identity colour: the pins take it too.
-	if viewport != null:
-		viewport.refresh_faction_colors()
 	place_editor_window.polity_moved.emit()
 	place_editor_window.place_changed.emit()
 	set_status("pass", "%s is a faction: %d places, %d cells" % [String(r.get("name", "?")), int(r.get("members", 0)), int(r.get("cells", 0))], "text_dim")
@@ -8144,8 +8243,6 @@ func _undo_last_impl() -> void:
 		return
 	## F26: a sphere made a faction, unmade. The claims, the roster and the places moved: the polity-move refresh.
 	if kind == "sphere":
-		if viewport != null:
-			viewport.refresh_faction_colors()
 		place_editor_window.polity_moved.emit()
 		place_editor_window.place_changed.emit()
 		set_status("pass", "undid %s" % label.to_lower(), "text_dim")
@@ -8310,8 +8407,6 @@ func _redo_last_impl() -> void:
 	## F26: a redone "Make this sphere a faction" promoted the sphere again: the polity-move refresh `promote_sphere`
 	## makes, and no height texture changed.
 	if bridge.undo_next_subsystem() == "sphere":
-		if viewport != null:
-			viewport.refresh_faction_colors()
 		place_editor_window.polity_moved.emit()
 		place_editor_window.place_changed.emit()
 		set_status("pass", "redid %s" % label.to_lower(), "text_dim")

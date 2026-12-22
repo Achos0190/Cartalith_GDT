@@ -755,9 +755,13 @@ static func fit_box(layout: Dictionary) -> Rect2:
 		return Rect2(Vector2.ZERO,
 			Vector2(float(layout.get("wm", 1700.0)), float(layout.get("hm", 1250.0))))
 	var built := Rect2(lo, hi - lo)
-	var grown := fit_with_water(built, layout)
-	var pad := grown.size * 0.08
-	return Rect2(grown.position - pad, grown.size + pad * 2.0)
+	return _padded(fit_with_water(built, layout))
+
+
+## `box` with the reference's 8 % added on every side, the frame both pictures show.
+static func _padded(box: Rect2) -> Rect2:
+	var pad := box.size * 0.08
+	return Rect2(box.position - pad, box.size + pad * 2.0)
 
 ## `fit_box` of the town this window shows.
 func _fit_box() -> Rect2:
@@ -770,6 +774,25 @@ func _fit_box() -> Rect2:
 ## quarter of a frame is the most that still reads as "the same place". How far the margin round that water may grow
 ## the frame is `WATER_FIT_MIN_TOWN`'s limit. Water farther away than this is left outside (the canvas pans and zooms).
 const WATER_FIT_MAX_GAP := 0.6
+
+## The same bound for a river drawn from the map's strokes. **A labelled judgement, for the owner's eye** (Ruling LC item 25,
+## step LC-25): the map's river may pass farther off than the town model's, and `Viknordness` (seed 1200), the town that ruling
+## is about, has it 309 m from a built mass 405 m long, 0.76 of it. At 0.8 the houses keep at least about 55 % where the river is
+## that far (59 % for that town), under `WATER_FIT_MIN_TOWN`, through `WATER_FIT_MIN_SHOWN_M`. At `WATER_FIT_MAX_GAP`'s 0.6 those towns open
+## without any water.
+const DRAWN_FIT_MAX_GAP := 0.8
+
+## The share of a picture that must be drawn water for that picture to show its water well: then the frame is not refitted to the
+## drawn river. **Owner decision** (Ruling LC item 25, continued 2026-12-22): "only where it helps", zoom out only where the
+## river hardly shows. The number is a labelled judgement: over the 31 towns of seeds 483920 and 1200 whose frame the
+## drawn river would move, the picture that shows least has at most 7.3 % or at least 14.9 %, and 10 % stands in that empty stretch, so a small
+## change of a world flips few of them (`docs/evidence/refactor-r1.5-drawn-river-2026-12-22/README.md`).
+const DRAWN_FIT_SHOWN := 0.1
+
+## The two pictures that share the one frame, as width over height: the dock's square, and the City Viewer's canvas (about 5:3).
+## One frame a town, not one a picture (S-04, Ruling LC item 18: the thumbnail previews the viewer), and not the canvas's live
+## shape, or dragging the window's edge would make the town jump in size.
+const FIT_SHAPES: Array[float] = [1.0, 5.0 / 3.0]
 
 ## The floor under that bound, in model metres, for a hamlet whose whole built mass is a few tens of metres across (on
 ## seed 483920 five frames are under 35 m wide) and for which 0.6 of its side is under a house-length. Labelled
@@ -789,19 +812,31 @@ const WATER_FIT_MIN_TOWN := 0.6
 
 ## The part of the margin that limit may not take, in model metres: the frame always reaches the nearest water and this
 ## much past it, else a hamlet of a few houses 25 m from its river would lose the river again. Labelled judgement: about
-## one building depth. Only there may the houses fall below `WATER_FIT_MIN_TOWN`; no town of seeds 483920 and 1200 does.
+## one building depth. Only there may the houses fall below `WATER_FIT_MIN_TOWN` (seeds 483920 and 1200, 475 towns: two, at 58 and 59 %).
 const WATER_FIT_MIN_SHOWN_M := 10.0
 
 
-## `built` (the wall ring or the building mass, model metres) grown to take in the NEAREST stretch of the layout's
+## `built` (the wall ring or the building mass) grown to the water, the one rule of both pictures: the frame of the town
+## model's own river (`_grown_to_water`), and only where that shows little of the water the picture draws (`_water_shows`) the frame
+## of the map's river instead. **Owner decision** (Ruling LC item 25, 2026-12-22, "only where it helps"): `Viknordness`, seed 1200, was
+## framed to the model's river in the north while the drawn one runs in the west; a town whose water already shows keeps its
+## frame to the last digit. Static and pure so a probe can drive it with a literal layout.
+static func fit_with_water(built: Rect2, layout: Dictionary) -> Rect2:
+	var grown := _grown_to_water(built, layout, false)
+	if DRAW.SHORE.draws_map_river(layout) and not _water_shows(_padded(grown), layout):
+		return _grown_to_water(built, layout, true)
+	return grown
+
+
+## `built` (model metres) grown to take in the NEAREST stretch of the layout's
 ## water when none of it lies inside `built`: a town whose identity is its river must show it at the opening frame, and
 ## the built mass alone left it 1-218 m outside for 37 of 221 river-kind towns on seed 483920 (OUTSTANDING_WORK.md
-## "Town placement ... (d)"). Water counted: the `river` centreline, the `water_poly` body, and the `water_mask_runs`
-## quads, the same three the draws read. Returns `built` untouched when there is no water, when some water already
-## touches it, or when the nearest water is farther than `WATER_FIT_MAX_GAP` times its longer side (never less than `WATER_FIT_MIN_GAP_M`). Must never shrink
+## "Town placement ... (d)"). Water counted: the sea and lake quads (`water_mask_runs`), and the river: with `strokes` the map's
+## (`drawn_river`, which the layout must then carry), else the town model's `river` centreline and `water_poly` body. A stroke's margin is its own drawn width, any other water's is `river_w`. Returns `built` untouched when there is no water, when some water already
+## touches it, or when the nearest water is farther than `WATER_FIT_MAX_GAP` (a drawn stroke: `DRAWN_FIT_MAX_GAP`) times its longer side (never less than `WATER_FIT_MIN_GAP_M`). Must never shrink
 ## `built`, and must never grow it by more than that gap plus `WATER_MARGIN_RIVER_W` river widths on one side, nor its width
-## or height past 1 / `WATER_FIT_MIN_TOWN` of `built`'s own (but see `WATER_FIT_MIN_SHOWN_M`). Static and pure so a probe can drive it with a literal layout.
-static func fit_with_water(built: Rect2, layout: Dictionary) -> Rect2:
+## or height past 1 / `WATER_FIT_MIN_TOWN` of `built`'s own (but see `WATER_FIT_MIN_SHOWN_M`).
+static func _grown_to_water(built: Rect2, layout: Dictionary, strokes: bool) -> Rect2:
 	## A lambda captures a local number by value, so the running best lives in an array both lambdas share.
 	var st: Array = [INF, Vector2.ZERO]
 	var consider := func(p: Vector2) -> void:
@@ -819,8 +854,9 @@ static func fit_with_water(built: Rect2, layout: Dictionary) -> Rect2:
 			var b := pts[(i + 1) % n]
 			for t in 9:
 				consider.call(a.lerp(b, float(t) / 8.0))
-	walk.call(layout.get("river", PackedVector2Array()), false)
-	walk.call(layout.get("water_poly", PackedVector2Array()), true)
+	if not strokes:
+		walk.call(layout.get("river", PackedVector2Array()), false)
+		walk.call(layout.get("water_poly", PackedVector2Array()), true)
 	for run in layout.get("water_mask_runs", []):
 		var quad: PackedVector2Array = run
 		if quad.size() < 4:
@@ -829,18 +865,74 @@ static func fit_with_water(built: Rect2, layout: Dictionary) -> Rect2:
 		var inside := Vector2(clampf(r.get_center().x, built.position.x, built.end.x),
 			clampf(r.get_center().y, built.position.y, built.end.y))
 		consider.call(Vector2(clampf(inside.x, r.position.x, r.end.x), clampf(inside.y, r.position.y, r.end.y)))
+	## How wide the nearest water is, and how far off it may be (a share of the longer side).
+	var width := float(layout.get("river_w", 20.0))
+	var reach := WATER_FIT_MAX_GAP
+	if strokes:
+		var ends: PackedVector2Array = layout["drawn_river"]
+		var widths: PackedFloat32Array = layout["drawn_river_w"]
+		for k in widths.size():
+			var pair := _nearest_on_stroke(built, ends[2 * k], ends[2 * k + 1])
+			var d := pair[0].distance_to(pair[1]) - widths[k] * 0.5
+			if d < float(st[0]):
+				## The bank, not the middle of the river: the band is a water body, as `water_poly` is.
+				st = [d, pair[1].move_toward(pair[0], widths[k] * 0.5)]
+				width = widths[k]
+				reach = DRAWN_FIT_MAX_GAP
 	var best: float = st[0]
 	var best_pt: Vector2 = st[1]
 	if best == INF or best <= 0.0:
 		return built
-	if best > maxf(maxf(built.size.x, built.size.y) * WATER_FIT_MAX_GAP, WATER_FIT_MIN_GAP_M):
+	if best > maxf(maxf(built.size.x, built.size.y) * reach, WATER_FIT_MIN_GAP_M):
 		return built
-	var m := float(layout.get("river_w", 20.0)) * WATER_MARGIN_RIVER_W
+	var m := width * WATER_MARGIN_RIVER_W
 	## The largest margin that keeps each axis within `most`: past the built mass on one side, on the other, or on both.
 	var most := built.size / WATER_FIT_MIN_TOWN
 	var limit := (most - (built.end - best_pt)).min(most - (best_pt - built.position)).min(most * 0.5)
 	var margin := Vector2(m, m).min(limit.max(Vector2.ONE * WATER_FIT_MIN_SHOWN_M))
 	return built.merge(Rect2(best_pt - margin, margin * 2.0))
+
+
+## Whether both pictures of `FIT_SHAPES` show their water well when they show `frame`: in each, the drawn strokes or the sea and
+## lake quads cover at least `DRAWN_FIT_SHOWN` of it. From the geometry, no pixel. The larger of the two and not their sum, because
+## they overlap at a river's mouth. A stroke is counted without its round ends, and where two strokes overlap both count: a few
+## points of a hundred, less than the room round the threshold. Must only be asked of a layout that `draws_map_river`.
+static func _water_shows(frame: Rect2, layout: Dictionary) -> bool:
+	var ends: PackedVector2Array = layout["drawn_river"]
+	var widths: PackedFloat32Array = layout["drawn_river_w"]
+	for shape in FIT_SHAPES:
+		var h := maxf(frame.size.y, frame.size.x / shape)
+		var size := Vector2(h * shape, h)
+		var pic := Rect2(frame.get_center() - size * 0.5, size)
+		var ring := PackedVector2Array([pic.position, Vector2(pic.end.x, pic.position.y), pic.end, Vector2(pic.position.x, pic.end.y)])
+		var river := 0.0
+		for k in widths.size():
+			var a := ends[2 * k]
+			var b := ends[2 * k + 1]
+			var side := (b - a).orthogonal().normalized() * widths[k] * 0.5
+			for part: PackedVector2Array in Geometry2D.intersect_polygons(PackedVector2Array([a + side, b + side, b - side, a - side]), ring):
+				river += absf(_area(part))
+		var sea := 0.0
+		for quad: PackedVector2Array in layout.get("water_mask_runs", []):
+			if quad.size() >= 4:
+				sea += pic.intersection(Rect2(quad[0], quad[2] - quad[0]).abs()).get_area()
+		if maxf(river, sea) < DRAWN_FIT_SHOWN * pic.get_area():
+			return false
+	return true
+
+
+## The two nearest points `[in box, on the segment]` of `box` and the segment `a`-`b`; the same point twice where they touch.
+## Exact, not sampled: a stroke may be hundreds of metres long beside a hamlet of thirty.
+static func _nearest_on_stroke(box: Rect2, a: Vector2, b: Vector2) -> PackedVector2Array:
+	if box.has_point(a):
+		return PackedVector2Array([a, a])
+	var c := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+	var best := PackedVector2Array([Vector2(INF, INF), Vector2.ZERO])
+	for i in 4:
+		var got := Geometry2D.get_closest_points_between_segments(c[i], c[(i + 1) % 4], a, b)
+		if got[0].distance_to(got[1]) < best[0].distance_to(best[1]):
+			best = got
+	return best
 
 
 ## Draws the plan: panel, ground, then `DRAW.draw_layout` through a model-metre

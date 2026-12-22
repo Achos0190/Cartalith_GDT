@@ -1,0 +1,16 @@
+control: green
+old_rule                         DRAWN     KILLED      FAIL DRAWN the frame grows west, one stroke width past the bank at its nearest corner, and no longer 40 m north [P: (60.0, 60.00001), S: (160.0, 100.0
+middle_line_for_bank             DRAWN     KILLED      FAIL DRAWN the frame grows west, one stroke width past the bank at its nearest corner, and no longer 40 m north [P: (50.0, 90.0), S: (170.0, 70.0)]
+margin_of_the_model_river        DRAWN     KILLED      FAIL DRAWN the frame grows west, one stroke width past the bank at its nearest corner, and no longer 40 m north [P: (25.0, 60.00001), S: (195.0, 100.0
+own_test_in_the_draw             ONE TEST  KILLED      FAIL ONE TEST strokes without widths: the model's river is framed and drawn [P: (60.0, 60.00001), S: (160.0, 100.0)]
+reach_of_the_model_river         REACH     KILLED      FAIL REACH a drawn river 90 m off shows, 10 m of it
+no_reach_limit                   REACH     KILLED      FAIL REACH a drawn river 100 m off is left outside
+no_threshold                     SHOWN     KILLED      FAIL SHOWN a river that fills 37 and 42 % of the pictures: the houses keep their size
+a_fiftieth_shows_well            HIDDEN    KILLED      FAIL HIDDEN a river of 8.6 and 5.2 %: the frame grows to it, to the 60 % limit
+only_the_square_counts           HIDDEN    KILLED      FAIL HIDDEN a river that only the square shows: the frame grows for the wide picture
+a_lake_is_no_water               SHOWN     KILLED      FAIL SHOWN a lake that fills the pictures counts as their water
+the_model_river_forgotten        SHOWN     KILLED      FAIL SHOWN a frame that shows the drawn river well stays as it was [P: (100.0, 100.0), S: (40.0, 200.0)]
+old_rule_world                   TOWN 86   KILLED      FAIL TOWN 86 Viknordness: the drawn river reaches 5.5 m into the frame
+reach_of_the_model_river_world   TOWN 86   KILLED      FAIL TOWN 86 Viknordness: the drawn river reaches 0.0 m into the frame
+no_threshold_world               TOWN 31   KILLED      FAIL TOWN 31 Revislaislaulabrook keeps its size
+restored: green

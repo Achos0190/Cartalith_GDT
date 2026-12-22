@@ -2411,7 +2411,7 @@ impl WorldGen {
             // -> landmark"). Empty stays absent -- an empty chain is a run
             // that recorded none, not a landmark with no cause.
             if !lm.causal.is_empty() {
-                out.insert("causal", lm.causal.join(" \u{2192} "));
+                out.insert("causal", cartalith_civ::landmark::plain_numbers(&lm.causal.join(" \u{2192} ")));
             }
             self.append_snapshot_fields(&mut out, kind, entity_id);
             return out;

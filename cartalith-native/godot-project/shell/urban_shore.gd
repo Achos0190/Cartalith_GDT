@@ -16,7 +16,7 @@ extends RefCounted
 ##   5. the pieces are triangulated once into an `ArrayMesh`, cached on the layout, and drawn with one
 ##      `draw_mesh`, so panning and zooming re-run no geometry.
 ##
-## **It must never change what counts as water.** Building placement, `fit_with_water` and every "is this water"
+## **It must never change what counts as water.** Building placement, `fit_with_water` (for sea and lakes) and every "is this water"
 ## query read `water_mask_runs` itself (the engine decided placement before any of this ran); the polygons here are
 ## derived, drawn and cached, and nothing reads them back except the draw and `_shorepoly_probe.gd`. The smoothed
 ## shore must stay within `MAX_DEVIATION_CELLS` of the traced boundary (asserted by that probe).
@@ -401,11 +401,21 @@ const BAND_CACHE_KEY := "_shore_band_cache"
 const STAIRCASE_EDGE_SHARE := 0.8
 
 
+## Whether this layout's river is drawn from the map's strokes (`drawn_river`, Ruling JH item 2) and not from the town
+## model's own band. The ONE test for it: the draws below and the opening frame (`CityViewerWindow.fit_with_water`, Ruling LC
+## item 25) both ask here, so the frame cannot be fitted to a river the picture does not draw. Must stay false for strokes
+## without a width each: the town's own water is drawn then, never no river at all.
+static func draws_map_river(layout: Dictionary) -> bool:
+	var ends: PackedVector2Array = layout.get("drawn_river", PackedVector2Array())
+	var widths: PackedFloat32Array = layout.get("drawn_river_w", PackedFloat32Array())
+	return not ends.is_empty() and ends.size() == 2 * widths.size()
+
+
 ## The layout's `water_poly` for DRAWING: see `_smooth_outline`. The stored polygon is never changed. Empty where the
 ## layout carries `drawn_river` (Ruling JH item 2): the town's river is then drawn from the map's strokes
 ## (`draw_drawn_river`), not from its own band.
 static func smooth_water_poly(layout: Dictionary, passes: int = CHAIKIN_PASSES, smooth_passes: int = SMOOTH_PASSES) -> PackedVector2Array:
-	if layout.has("drawn_river"):
+	if draws_map_river(layout):
 		return PackedVector2Array()
 	return _smooth_outline(layout, "water_poly", true, passes, smooth_passes)
 
@@ -415,7 +425,7 @@ static func smooth_water_poly(layout: Dictionary, passes: int = CHAIKIN_PASSES, 
 ## `_smooth_outline`. The stored polyline is never changed. Empty where the layout carries `drawn_river` (Ruling JH
 ## item 2), so neither look strokes the town's line at its own width as a fallback.
 static func smooth_river(layout: Dictionary, passes: int = CHAIKIN_PASSES, smooth_passes: int = SMOOTH_PASSES) -> PackedVector2Array:
-	if layout.has("drawn_river"):
+	if draws_map_river(layout):
 		return PackedVector2Array()
 	return _smooth_outline(layout, "river", false, passes, smooth_passes)
 
@@ -429,10 +439,10 @@ static func smooth_river(layout: Dictionary, passes: int = CHAIKIN_PASSES, smoot
 ## never draw a layout without the key (the town's own water is drawn then, as before).
 static func draw_drawn_river(ci: CanvasItem, layout: Dictionary, project: Callable, m_scale: float, px_floor: float,
 		color: Color) -> bool:
-	var ends: PackedVector2Array = layout.get("drawn_river", PackedVector2Array())
-	var widths: PackedFloat32Array = layout.get("drawn_river_w", PackedFloat32Array())
-	if ends.is_empty() or ends.size() != 2 * widths.size():
+	if not draws_map_river(layout):
 		return false
+	var ends: PackedVector2Array = layout["drawn_river"]
+	var widths: PackedFloat32Array = layout["drawn_river_w"]
 	var p: PackedVector2Array = project.call(ends)
 	for k in widths.size():
 		var w := maxf(px_floor, widths[k] * m_scale)

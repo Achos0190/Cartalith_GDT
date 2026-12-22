@@ -1,0 +1,57 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK a sound project opens with nothing to say
+cartalith-godot: bake 1 baked, 0 skipped, 0 failed in 0.07s (world 6a1b3f86, tile 1024px)
+  OK premise: it has a baked map
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK opening it again keeps that
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK a damaged one opens
+  OK and says how many cells in which map, first
+  OK its water, heights and climate can be read
+  OK tiles baked before are gone, the key being the same
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK saved again it is sound
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK one without any height is refused, and says why
+  OK the open world is untouched by that
+cartalith-godot: load_save failed: the height map is damaged beyond repair: no cell holds a usable height
+  OK the other reader refuses it as well
+  OK and repairs the damaged one
+[INFO cartalith-gen] open started
+[INFO cartalith-gen] [open +0.0 s] open: read the archive (first read) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: load_save (second read, the world's rasters) (previous step 'open: read the archive (first read)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: documents (previous step 'open: load_save (second read, the world's rasters)' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: world substrate (world_from_project, geology) (previous step 'open: documents' took 0.0 s)
+[INFO cartalith-gen] [open +0.0 s] open: civilisation layer, landmarks, labels, icons, towns (previous step 'open: world substrate (world_from_project, geology)' took 0.0 s)
+[INFO cartalith-gen] open finished in 0.0 s
+  OK damage in another map is only named
+damaged saves: PASS

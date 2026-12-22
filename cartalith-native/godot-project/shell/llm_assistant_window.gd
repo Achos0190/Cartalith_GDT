@@ -2989,7 +2989,7 @@ func _apply_card(card: Dictionary) -> void:
 ## (the same `app._group_step(true)` as Edit > Undo, so no second stack and the same refusals) and then
 ## rebuilds with the restored settings through the same guarded path as Apply. The settings come back
 ## exactly; the world comes back because generation is deterministic in its settings and seed, NOT from a
-## stored copy, so hand edits the Apply's discard question dropped are not restored (the card says so).
+## stored copy, so changes to the ground that the Apply's question named are not restored (the card says so).
 func _offer_undo_regen(card: Dictionary) -> void:
 	card["rebuilt"] = true
 	if card.get("undo_regen") != null:
@@ -3034,7 +3034,7 @@ func _undo_regen_card(card: Dictionary) -> void:
 		## Refused: `_group_step` already said why in the status bar; nothing changed, nothing rebuilds.
 		_refresh_cards()
 		return
-	_close_card(card, "undone", "Undone: the previous settings are back. Rebuilding the world with them now (you are asked first if you have hand edits; declining leaves the world on screen as it is). Hand edits dropped by the earlier rebuild are not restored. Edit ▸ Redo re-applies the settings only.", "text_dim")
+	_close_card(card, "undone", "Undone: the previous settings are back. Rebuilding the world with them now (you are asked first if something of yours cannot be kept; declining leaves the world on screen as it is). Changes to the ground that the earlier rebuild could not make again are not restored. Edit ▸ Redo re-applies the settings only.", "text_dim")
 	_regen_is_undo = true
 	_regenerate_after_apply(_regen_plan(card["info"]))
 
@@ -3073,7 +3073,7 @@ func _apply_effect_text(info: Dictionary) -> String:
 		return "Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD â–¸ Generate world to rebuild."
 	if plan == "climate":
 		return "Applying changes the settings, then refreshes the climate. The world itself is not replaced."
-	return "Applying changes the settings, then rebuilds the whole world with them. If you have hand edits, you are asked first."
+	return "Applying changes the settings, then rebuilds the whole world with them. Your own work is kept; you are asked first if something cannot be."
 
 
 ## "Apply and regenerate" whenever Apply will rebuild something, else the old count button.

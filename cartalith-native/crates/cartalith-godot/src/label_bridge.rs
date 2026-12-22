@@ -301,6 +301,17 @@ impl LabelBridge {
         }
     }
 
+    /// Drops everything the last labelling run made and keeps what the user made: the labels, the edits of generated
+    /// ones, the styles and the type table. For a regenerate (`regen_bridge.rs`): the rows describe the outgoing world,
+    /// and the next labelling run makes the new one's.
+    pub fn forget_generated(&mut self) {
+        self.generated = None;
+        self.pins.clear();
+        self.rivers.clear();
+        self.ranges.clear();
+        self.river_pts.clear();
+    }
+
     /// `LABEL_MANAGER_SCOPE.md` LM-3 (Q4, one source): re-stamps the size of every generated row and every settlement
     /// pin-name row from its class slot in [`Self::typography`], as `generate_labels` and [`Self::pin_label`] stamp them,
     /// so a class size the Label manager (or an undo of one) changed is drawn at once rather than at the next labelling

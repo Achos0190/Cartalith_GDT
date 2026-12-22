@@ -2982,7 +2982,17 @@ fn norm_term(raw: &[f32]) -> Vec<f32> {
 // Formatting for the causal chain
 // ===========================================================================
 
-/// `12400` → `12 400`. The design's own worked example writes flow that way.
+/// The thousands separator on screen: a narrow no-break space (U+202F), as the shell's own `_thousands` writes, so a number
+/// never breaks over two lines (Ruling LC item 7, Q-4).
+const THIN: char = '\u{202f}';
+
+/// `text` with every [`THIN`] as an ordinary space, for whatever leaves the screen: a note, an export, the assistant's
+/// knowledge. Such text is searched, compared and typed again, where a character nobody sees only gets in the way.
+pub fn plain_numbers(text: &str) -> String {
+    text.replace(THIN, " ")
+}
+
+/// `12400` → `12 400`, with [`THIN`]. The design's own worked example writes flow that way.
 fn thousands(v: f64) -> String {
     let neg = v < 0.0;
     let s = format!("{}", v.abs().round() as i64);
@@ -2990,7 +3000,7 @@ fn thousands(v: f64) -> String {
     let b = s.as_bytes();
     for (k, ch) in b.iter().enumerate() {
         if k > 0 && (b.len() - k) % 3 == 0 {
-            out.push(' ');
+            out.push(THIN);
         }
         out.push(*ch as char);
     }
@@ -10596,14 +10606,16 @@ mod tests {
 
 
 
-    /// Protects: `thousands` groups with a space ("12 400") and handles 0 and negatives.
+    /// Protects: `thousands` groups with a narrow no-break space ("12 400") and handles 0 and negatives; as plain text the
+    /// same number holds ordinary spaces.
     #[test]
     fn thousands_groups_the_way_the_design_writes_it() {
-        assert_eq!(thousands(12400.0), "12 400");
+        assert_eq!(thousands(12400.0), "12\u{202f}400");
         assert_eq!(thousands(84.0), "84");
-        assert_eq!(thousands(1000.0), "1 000");
+        assert_eq!(plain_numbers(&format!("local relief {}", fmt_m(-1240.0))), "local relief -1 240 m");
+        assert_eq!(thousands(1000.0), "1\u{202f}000");
         assert_eq!(thousands(0.0), "0");
-        assert_eq!(thousands(-1500.0), "-1 500");
+        assert_eq!(thousands(-1500.0), "-1\u{202f}500");
     }
 
     /// Protects: **The wire format, pinned.**

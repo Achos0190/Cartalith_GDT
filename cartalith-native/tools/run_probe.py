@@ -79,6 +79,10 @@ PROBES = {
     "ctxphone": dict(scene="_ctxphone_probe.tscn", kind="hdrvp", out="env:CTXPHONE_SHOT_DIR", extra=[], forms=["phone"]),
     # GT-func's dump: `--out` is a FILE (compared with GT-func's record), and it opens the committed populated save.
     "func_shape": dict(scene="_func_shape_probe.tscn", kind="plain", out="--out", out_file="func_shape.tsv", extra=["--world", str(NATIVE / "crates/cartalith-godot/tests/fixtures/resave_gate/populated_2026-12-21.ctl")], forms=["desktop"]),
+    # FX-08b: the regenerate flow. Real taps need the phone at 393 x 852 (a pushed tap does not reach an embedded window at a
+    # phone's own density); `regenflow_shots` presses by signal there, for frames as a phone draws them.
+    "regenflow": dict(scene="_regenflow_probe.tscn", kind="vp", out="--out", extra=["--fixtures", str(NATIVE / "crates")], vpforms={**VP_FORMS, "phone": ["--vp", "393x852", "--force-touch"]}, forms=["desktop", "tablet", "phone"]),
+    "regenflow_shots": dict(scene="_regenflow_probe.tscn", kind="vp", out="--out", extra=["--fixtures", str(NATIVE / "crates"), "--shots-only"], forms=["desktop", "phone"]),
     "townpins": dict(scene="_townpins_probe.tscn", kind="hdrvp", out="--out", tag=True, extra=[], forms=["desktop", "phone"]),
 }
 

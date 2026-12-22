@@ -1,0 +1,11 @@
+control green by probe | 
+year_changes_not_turned KILLED by unit | regen_turn::tests::a_recorded_years_borders_turn 
+conflict_anchor_stays SURVIVED by probe | 
+border_draft_stays SURVIVED by probe | 
+lake_change_not_told KILLED by probe |   FAIL: lakes turned at once ([[89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112,;  FAIL: land paint stays off the lake where it lies now ([34, 29]);
+measurement_stays SURVIVED by probe | 
+held_borders_not_saved KILLED by probe |   FAIL: reopened: the painted border is where the town is;  FAIL: reopened: the paint too;
+rain_not_repaired KILLED by unit | repair::tests::a_damaged_climate_is_filled_in_too 
+empty_grid_not_skipped KILLED by unit | center::tests::a_missing_grid_is_not_turned 
+landmasses_not_followed KILLED by unit | regen_turn::tests::a_recorded_years_borders_turn 
+MUTDONE

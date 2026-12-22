@@ -1,0 +1,8 @@
+MATCH climate.lat_n 55.0 -> 56.0: 43 edited, 32 attached, 11 waiting, of which 4 have some other settlement within the stop radius
+MATCH climate.rain_k 1.0 -> 1.01: 43 edited, 43 attached, 0 waiting, of which 0 have some other settlement within the stop radius
+MATCH tect.plates 14 -> 15: 43 edited, 2 attached, 41 waiting, of which 9 have some other settlement within the stop radius
+MATCH stream.iters 15 -> 16: 43 edited, 21 attached, 22 waiting, of which 7 have some other settlement within the stop radius
+MATCH sea_level 0.42 -> 0.425: 43 edited, 15 attached, 28 waiting, of which 9 have some other settlement within the stop radius
+MATCH civ.seed_thresh 0.42 -> 0.43: 43 edited, 43 attached, 0 waiting, of which 0 have some other settlement within the stop radius
+MATCH civ.factions 6 -> 7: 43 edited, 43 attached, 0 waiting, of which 0 have some other settlement within the stop radius
+MATCH river_density 1.0 -> 1.1: 43 edited, 30 attached, 13 waiting, of which 6 have some other settlement within the stop radius

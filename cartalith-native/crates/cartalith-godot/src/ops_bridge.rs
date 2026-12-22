@@ -412,6 +412,7 @@ impl WorldGen {
         // parameters alone, this one reads the outgoing `field` to build the
         // incoming one, so dropping the source first would drop its input.
         let seed = self.seed;
+        self.regen_held = None;
         self.release_world();
         // `ORIGIN_REGION`: this field is an amplified crop of the *parent's*,
         // and `seed` above is the parent's own, so its parameter tuple is

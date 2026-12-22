@@ -1,0 +1,27 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+== 256x164 {  } dial { "peak_m": 0.98 }
+  before: landmass notes that open 2 of 2, province notes 8 of 8; lands [[1, "Orentamwash", 25402], [2, "The Skalholvtorvfjorport Reach", 8137]]; listed []
+  peak_m 3839.24889318543 -> 3762.46391532172 kept true
+  after the dial: landmass notes that open 1 of 2, province notes 8 of 8; lands [[1, "Orentamwash", 25402], [3, "The Skalholvtorvfjorport Reach", 8138]]; listed ["land The Skalholvtorvfjorport Reach: the note is kept, but this world has no such continent"]
+  put back, kept true
+  put back: landmass notes that open 1 of 2, province notes 8 of 8; lands [[1, "Orentamwash", 25402], [3, "The Skalholvtorvfjorport Reach", 8137]]; listed ["land The Skalholvtorvfjorport Reach: the note is kept, but this world has no such continent"]
+== 256x128 { "world": true } dial { "peak_m": 0.98 }
+  before: landmass notes that open 1 of 1, province notes 6 of 6; lands [[1, "Valquinforum", 24815]]; listed []
+  peak_m 5325.28286663929 -> 5218.7772093065 kept true
+  after the dial: landmass notes that open 1 of 1, province notes 4 of 6; lands [[1, "Valquinforum", 24815]]; listed ["prov Sevjuniana Province: the note is kept, but this world has no such province", "prov Vannyornnordskerry Province: the note is kept, but this world has no such province"]
+  put back, kept true
+  put back: landmass notes that open 1 of 1, province notes 4 of 6; lands [[1, "Valquinforum", 24815]]; listed ["prov Sevjuniana Province: the note is kept, but this world has no such province", "prov Vannyornnordskerry Province: the note is kept, but this world has no such province"]
+== 256x164 {  } dial { "climate.ocean": 0.9 }
+  before: landmass notes that open 2 of 2, province notes 8 of 8; lands [[1, "Orentamwash", 25402], [2, "The Skalholvtorvfjorport Reach", 8137]]; listed []
+  climate.ocean 1.0 -> 0.9 kept true
+  after the dial: landmass notes that open 2 of 2, province notes 8 of 8; lands [[1, "Orentamwash", 25402], [2, "The Skalholvtorvfjorport Reach", 8137]]; listed []
+  put back, kept true
+  put back: landmass notes that open 2 of 2, province notes 8 of 8; lands [[1, "Orentamwash", 25402], [2, "The Skalholvtorvfjorport Reach", 8137]]; listed []
+== 256x164 {  } dial { "sea_level": 1.01 }
+  before: landmass notes that open 2 of 2, province notes 8 of 8; lands [[1, "Orentamwash", 25402], [2, "The Skalholvtorvfjorport Reach", 8137]]; listed []
+  sea_level 0.42 -> 0.4242 kept true
+  after the dial: landmass notes that open 0 of 2, province notes 4 of 8; lands [[3, "Abedsahmarch", 25308], [4, "The Skalholvtorvfjorport Reach", 7971]]; listed ["land Orentamwash: the note is kept, but this world has no such continent", "land The Skalholvtorvfjorport Reach: the note is kept, but this world has no such continent", "prov Octcoriana Province: the note is kept, but this world has no such province", "prov Hurngarngarnhaskcairn Province: the note is kept, but this world has no such province", "prov Islaavenmirareach Province: the note is kept, but this world has no such province", "prov Lundfjorlundkarskhaven Province: the note is kept, but this world has no such province"]
+  put back, kept true
+  put back: landmass notes that open 0 of 2, province notes 4 of 8; lands [[3, "Orentamwash", 25402], [4, "The Skalholvtorvfjorport Reach", 8137]]; listed ["land Orentamwash: the note is kept, but this world has no such continent", "land The Skalholvtorvfjorport Reach: the note is kept, but this world has no such continent", "prov Octcoriana Province: the note is kept, but this world has no such province", "prov Hurngarngarnhaskcairn Province: the note is kept, but this world has no such province", "prov Islaavenmirareach Province: the note is kept, but this world has no such province", "prov Lundfjorlundkarskhaven Province: the note is kept, but this world has no such province"]

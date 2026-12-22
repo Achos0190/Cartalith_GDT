@@ -1916,7 +1916,7 @@ func _build_layout(parent: Control, s: Dictionary) -> void:
 			+ "cannot tell which applies: the world was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24), which carries "
 			+ "no flow rasters to build streets from; or this settlement's site sits in "
 			+ "open water, which the town generator skips rather than errors on (its "
-			+ "own refusal -- there is no shore to build). For the first: Regenerating gives it those rasters but builds a new world: a legacy .zip's imported settlements, labels and icons, and a project's labels and icons, are not kept. "
+			+ "own refusal -- there is no shore to build). For the first: " + EngineBridge.REGENERATE_KEEPS_NOTE + " "
 			+ "For the second, open a settlement with dry ground under it.")
 		return
 	var l: Dictionary = got[0]

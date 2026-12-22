@@ -57,9 +57,9 @@
 //! readout that needs the substrate refuses with [`needs_substrate`] rather
 //! than claiming the save "carries no civilisation layer" -- in one wording
 //! for a tree project ([`NEEDS_SUBSTRATE`], which advises a regenerate and
-//! says what it costs) and another for a flat legacy archive
-//! ([`LEGACY_NEEDS_SUBSTRATE`], which does not, because a regenerate would
-//! discard the records Ruling AU imported).
+//! says what it keeps) and another for a flat legacy archive
+//! ([`LEGACY_NEEDS_SUBSTRATE`], which says the ground can change: that file
+//! was made by the browser app, whose land this one does not make again).
 
 use cartalith_engine::WorldState;
 use cartalith_io::{ProjectData, ProjectWrite, Raster, SaveData};
@@ -76,25 +76,23 @@ pub(crate) const SUBSTRATE_VERSION: i64 = 1;
 /// layer": a project restores its civ layer either way, and that sentence told
 /// the user their settlements were missing while drawing them.
 ///
-/// Regenerating is the only way such a world gains the rasters, and it has a
-/// cost this says out loud: `generate` runs `release_world`, which drops the
-/// restored settlements, labels and icons and places the settlements afresh.
+/// Regenerating is the only way such a world gains the rasters. Since FX-08b
+/// it keeps the user's own work (`WorldGen::regenerate_sized`), and a
+/// settlement the world does not make again waits in the list the shell shows.
 pub(crate) const NEEDS_SUBSTRATE: &str = "this world was opened from a project saved without its hydrology and tectonic rasters \
      (saved before 2026-09-24, or with those rasters damaged) -- regenerate the world, then save it again, to use this. \
-     Regenerating places the settlements afresh and does not keep this project's labels and icons";
+     Your labels, icons and other work are kept; a settlement that no longer fits waits in a list, and you can put it back";
 
 /// The same refusal for a world imported from a **flat legacy `.zip`** (owner
 /// Ruling AU). That layout never carried the substrate, so nothing about this
-/// file can be fixed by the user; and the advice [`NEEDS_SUBSTRATE`] gives
-/// would throw away the settlements, labels and icons the import just
-/// carried, because `release_world` drops all three on a regenerate and no
-/// path carries imported records across one. So this names what is
-/// unavailable and why, says what a regenerate would cost, and does **not**
-/// advise one.
+/// file can be fixed by the user. A regenerate keeps what the import carried
+/// (FX-08b), but it makes the land by this app's rules, and the file's came
+/// from the browser app. So this names what is unavailable and why, says what
+/// a regenerate keeps and what it changes, and does **not** advise one.
 pub(crate) const LEGACY_NEEDS_SUBSTRATE: &str = "this world was imported from a legacy .zip, which stores its terrain and climate \
      but not the hydrology and tectonic rasters this needs, so it is not available on this world. \
-     The imported settlements, labels and icons stay drawn and editable; regenerating would replace them with a new world's, \
-     and nothing carries them across";
+     The imported settlements, labels and icons stay drawn and editable. Regenerating makes it available and keeps them, but the \
+     land is made again by this app's rules and can look different";
 
 /// Which of the two refusals a `Loaded` world gives: `legacy_zip` is
 /// `WorldGen::loaded_legacy_zip`, set from `ProjectData::legacy` when the
@@ -390,12 +388,11 @@ mod tests {
     use super::*;
 
     /// The two refusals, each for its own case. A legacy import must not be
-    /// told to regenerate -- that would discard the settlements, labels and
-    /// icons Ruling AU imported -- and a pre-substrate project must be told
-    /// what a regenerate costs as well as that it is the fix.
+    /// told to regenerate without hearing that its land can change; a
+    /// pre-substrate project must be told that it is the fix and what is kept.
     ///
     /// Protects: that the two refusal strings stay distinct and say the right
-    /// thing (the tree text advises a regenerate and its cost, the legacy text
+    /// thing (the tree text advises a regenerate and says what is kept, the legacy text
     /// names what is missing and never advises one).
     #[test]
     fn each_world_without_a_substrate_gets_its_own_refusal() {
@@ -403,10 +400,11 @@ mod tests {
         let legacy = needs_substrate(true);
         assert!(tree.contains("opened from a project saved without its hydrology and tectonic rasters"), "{tree}");
         assert!(tree.contains("regenerate the world, then save it again"), "{tree}");
-        assert!(tree.contains("does not keep this project's labels and icons"), "{tree}");
+        assert!(tree.contains("Your labels, icons and other work are kept"), "{tree}");
         assert!(legacy.contains("imported from a legacy .zip"), "{legacy}");
         assert!(legacy.contains("hydrology and tectonic rasters"), "{legacy}");
         assert!(legacy.contains("imported settlements, labels and icons stay drawn and editable"), "{legacy}");
+        assert!(legacy.contains("can look different"), "{legacy}");
         assert!(!legacy.contains("regenerate the world"), "a legacy import must not be advised to regenerate: {legacy}");
         assert!(!legacy.contains("then save it again"), "{legacy}");
         for s in [tree, legacy] {

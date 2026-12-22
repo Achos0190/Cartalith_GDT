@@ -1,0 +1,331 @@
+##### run b1
+
+=== all
+SCRIPT ERROR: Cannot call method 'store_string' on a null value.
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array[Dictionary]')
+SCRIPT ERROR: Invalid call. Nonexistent function 'vault_label_entity_id' in base 'Nil'.
+SCRIPT ERROR: Invalid call. Nonexistent function 'project_engine_built_documents' in base 'Nil'.
+SCRIPT ERROR: Cannot call method 'center_landmasses' on a null value.
+=== noturn
+  generate true towns 13
+  already centred: { "ok": true, "offset": 0, "seam_column": 0 } towns 13 can undo true
+  generate true towns 13
+  region: { "ok": false, "offset": 0, "seam_column": 0, "reason": "Center landmasses applies only in Whole-world mode -- the map wraps in longitude there. In Region mode the edges are hard borders, so there is nothing to re-centre." }
+##### run b1a
+
+=== all
+  note on a label true icon true pin true landmark true
+  before: notes found on the label 1, the icon 1, the pin 1
+  press { "ok": true, "offset": 110, "seam_column": 146, "not_turned": [{ "kind": "link", "reason": "1 note(s) on landmarks are kept, but a landmark is known by its place, so they open nothing until you attach them again", "stored": true }] }
+  after the press: notes found on the label 0, the icon 0, the pin 1
+  press again { "ok": true, "offset": 0, "seam_column": 0 } undo false redo false
+  plan 27 kinds, lost []
+  after reopen + regenerate: []
+  after reopen + regenerate: notes found on the label 0, the icon 0, the pin 1
+##### run b2
+
+=== heldlayer
+  note on a label true icon true pin true landmark true
+  towns 13 -> 0
+  populate Recompute civilisation needs the full world: this world has no civilisation layer -- none was placed, or Center landmasses discarded it. | keep Recompute civilisation needs the full world: this world has no civilisation layer -- none was placed, or Center landmasses discarded it. | recompute Recompute civilisation needs the full world: this world has no civilisation layer -- none was placed, or Center landmasses discarded it. | roads Recompute civilisation needs the full world: this world has no civilisation layer -- none was placed, or Center landmasses discarded it.
+  drop -1 edit false delete false faction -1 remove false
+  border stroke true commit false religion false rename all false
+  put { "ok": false, "reason": "there is no civilisation to put it in" } clear ways { "ways": 0, "sea_routes": 0, "manual_ways": 1, "journeys": 1 } clear territory { "cleared_cells": 0 }
+  layer still counted: [["labels", 1], ["label_edits", 1], ["icons", 1], ["pois", 2], ["custom_pins", 1], ["journeys", 1], ["region", 1], ["painted_cells", 49], ["claimed_cells", 80], ["colour_marks", 1], ["sculpt_strokes", 3], ["sculpt_draft", 2], ["forced_lake_cells", 1690], ["frozen_towns", 1], ["vault_links", 8], ["map_snapshots", 1], ["timeline_decisions", 1], ["timeline_events", 2], ["timeline_range", 2], ["conflicts", 1], ["landmark_names", 1], ["place_edits", 14], ["faction_edits", 4], ["religions", 1], ["recorded_years", 2]]
+  unfitted while held 0 years []
+  a file that is not there false import of nothing false
+  refused regenerate false
+  back: towns 13 years [100, 250] factions 7 unfitted []
+  generate true towns 13
+  Clear places while held { "ways": 0, "sea_routes": 0, "manual_ways": 0, "journeys": 0, "settlements": 0 }
+  towns after a regenerate 13
+  generate true towns 13
+  after a new world: leak false
+  generate true towns 13
+  after another project: leak false towns 13
+  generate true towns 13
+  undo while held 'Sculpt commit' redo true
+  stroke made while held stands: 52.7564227647478 -> 52.7564227647478 towns 13
+=== drafts
+  generate true towns 13
+  commit_press { "painted_cells": 486, "claimed_cells": 49 }
+  generate true towns 13
+  border draft after the regenerate commits true
+  press_commit { "painted_cells": 486, "claimed_cells": 49 }
+##### run b3
+
+=== styles
+  generate true towns 13
+  style true style:1d559d14c943dcb5 default true faction true
+  saved between false: tracked true -> true, default style:1d559d14c943dcb5 -> style:1d559d14c943dcb5, copies ["style:1d559d14c943dcb5"] -> ["style:1d559d14c943dcb5"], faction 2 style:1d559d14c943dcb5
+  rename all would change { "ok": true, "renamed": 13, "kept_hand": 0, "kept_unknown": 0, "continents": 1, "provinces": 6 }
+  generate true towns 13
+  style true style:1d559d14c943dcb5 default true faction true
+  saved between true: tracked true -> false, default style:1d559d14c943dcb5 -> <null>, copies ["style:1d559d14c943dcb5"] -> [], faction 2 style:1d559d14c943dcb5
+  rename all would change { "ok": true, "renamed": 0, "kept_hand": 0, "kept_unknown": 13, "continents": 1, "provinces": 0 }
+=== lakes
+  world.ctl true towns 42
+  world.ctl opened: water cells 54782, paint gate wrong on 2, atlas lake wrong on 0
+  force true
+  world.ctl after forcing another: water cells 54929, paint gate wrong on 1, atlas lake wrong on 0
+  world.ctl after moving the sea live: water cells 64608, paint gate wrong on 5570, atlas lake wrong on 0
+  world_nociv.ctl true towns 0
+  world_nociv.ctl opened: water cells 54782, paint gate wrong on 0, atlas lake wrong on 0
+  force true
+  world_nociv.ctl after forcing another: water cells 54929, paint gate wrong on 0, atlas lake wrong on 0
+  world_nociv.ctl after moving the sea live: water cells 64608, paint gate wrong on 10193, atlas lake wrong on 0
+  generate true towns 13
+  whole world, forced: water cells 9418, paint gate wrong on 66, atlas lake wrong on 0
+  the same, turned, layer held: water cells 9412, paint gate wrong on 46, atlas lake wrong on 0
+  reopened: water cells 9412, paint gate wrong on 46, atlas lake wrong on 0
+  regenerated: water cells 9445, paint gate wrong on 79, atlas lake wrong on 0
+##### run b4
+
+=== lakes
+  world.ctl true towns 42
+  world.ctl opened: water cells 54782, below the sea but called land 0, paint gate wrong on 2, atlas lake wrong on 0
+  force true
+  world.ctl after forcing another: water cells 54929, below the sea but called land 0, paint gate wrong on 1, atlas lake wrong on 0
+  world.ctl after moving the sea live: water cells 64608, below the sea but called land 0, paint gate wrong on 187, atlas lake wrong on 0
+  world_nociv.ctl true towns 0
+  world_nociv.ctl opened: water cells 54782, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  force true
+  world_nociv.ctl after forcing another: water cells 54929, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  world_nociv.ctl after moving the sea live: water cells 64608, below the sea but called land 0, paint gate wrong on 10193, atlas lake wrong on 0
+  generate true towns 13
+  whole world, nothing forced: water cells 8893, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  the same, turned: water cells 8893, below the sea but called land 6957, paint gate wrong on 13956, atlas lake wrong on 1946
+  generate true towns 13
+  whole world, forced: water cells 9418, below the sea but called land 0, paint gate wrong on 66, atlas lake wrong on 0
+  the same, turned, layer held: water cells 9412, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  reopened: water cells 9412, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+  regenerated: water cells 9445, below the sea but called land 0, paint gate wrong on 0, atlas lake wrong on 0
+##### run b5
+
+=== turnplain
+  generate true towns 13
+  before: towns 13
+  centre -> { "ok": true, "offset": 110, "seam_column": 146 } towns 0 kept [] lost []
+  regenerate true towns 13
+=== turnremoved
+  generate true towns 13
+  plan [{ "kind": "claimed_cells", "count": 13 }, { "kind": "place_edits", "count": 1 }, { "kind": "removals", "count": 2 }] lost []
+  roads 14, two deleted; after turn + regenerate 11; towns 12 -> 12 unfitted []
+  generate true towns 13
+  cleared world, regenerate: towns 0
+  centre 110
+  cleared world, turn, regenerate: towns 0 unfitted []
+=== turnfaction
+  generate true towns 13
+  added 7 factions 7
+  town 1 to faction 7 true
+  roster [1, 2, 3, 4, 5, 6, 7] unfitted []
+  recompute true add faction 8
+=== put
+  generate true towns 13
+  waiting [3, 5, 7, 8, 9, 11, 13]
+  put 3 { "ok": true, "index": 13 } again { "ok": false, "reason": "no edited settlement waits under that number" }
+  put 0 { "ok": false, "reason": "no edited settlement waits under that number" }
+  put -1 { "ok": false, "reason": "no edited settlement waits under that number" }
+  put 999999 { "ok": false, "reason": "no edited settlement waits under that number" }
+  put 1 { "ok": false, "reason": "no edited settlement waits under that number" }
+  a town on its spot 14 put { "ok": false, "reason": "Squatter stands on that spot already" }
+  put 7 true delete it true
+  put 8 true
+  live back: towns 12; 3 Renamed after faction 3 note 'note 2'; deleted 7 there: false; 5 there: false; 8 there: true; unfitted ["place#5 Named 4 stored=true: another settlement you put down stands on its spot; its edits are kept and come back when that spot is free"]
+  reopened back: towns 12; 3 Renamed after faction 3 note 'note 2'; deleted 7 there: false; 5 there: false; 8 there: true; unfitted ["place#5 Named 4 stored=true: another settlement you put down stands on its spot; its edits are kept and come back when that spot is free"]
+  generate true towns 13
+  after Auto-populate waiting 7 put { "ok": true, "index": 13 }
+=== removed
+  generate true towns 13
+  roads 15 had 13 after three dials, reopen, back 13 same names true lanes 2 -> 2
+  generate true towns 13
+  deleted and undone: 15 of 15
+  generate true towns 13
+  a town deleted: roads 15 recompute 13 regenerate 13 same true
+  generate true towns 13
+  town 0 and then road 'Islaavenmirareach → Miraislalormirabrook' deleted without a recompute: that road there after a regenerate: false roads 13
+  generate true towns 13
+  generate true towns 13
+  every lane deleted one by one; another world's lanes: 2 of 2 unfitted [] kept [{ "kind": "removals", "count": 3 }]
+=== turntwice
+  generate true towns 13
+  attach settlement:1 (Sevjuniana) true
+  turn 1 110
+  towns 10 waiting 11
+  turn 2 0
+  back: towns 13 of 13 column moves { 110: 13 } other place 0; label at 98.0 town one at 98 unfitted []
+  once more: label at 98.0 towns 13
+  generate true towns 13
+  sculpt, turn, undo -> '' can_undo false
+=== turnagain
+  generate true towns 13
+  attach settlement:1 (Sevjuniana) true
+  turns 110 255 total 109
+  regenerate: towns 13 of 13 moved by { 109: 13 }; labels 99.0 (town one 99) 31.0 (want 31) 200.0 (want 200) unfitted []
+  again: towns 13 of 13 moved by { 109: 13 }; labels 99.0 (town one 99) 31.0 (want 31) 200.0 (want 200) unfitted []
+  reopened: towns 13 of 13 moved by { 109: 13 }; labels 99.0 (town one 99) 31.0 (want 31) 200.0 (want 200) unfitted []
+##### run b6
+
+=== roads
+  generate true towns 13
+  delete generated way 0: true  sea lane 0: true
+  ways 15 -> 14 lanes 3 -> 2
+  plan kept=[{ "kind": "removals", "count": 2 }] lost=[]
+  after regenerate ways 14 lanes 2 unfitted []
+  clear ways: { "ways": 24, "sea_routes": 2, "manual_ways": 0, "journeys": 0 }
+  after clear+regenerate ways 0 unfitted []
+  after clear territory ({ "cleared_cells": 33539 })+regenerate, cells cleared by a second clear { "cleared_cells": 0 } unfitted []
+  clear places: { "ways": 0, "sea_routes": 0, "manual_ways": 0, "journeys": 0, "settlements": 13 }
+  after clear places+regenerate towns 0 unfitted []
+  generate true towns 13
+  factions 6 removed-> 5 regenerate-> 5 unfitted []
+  towns held by the removed faction's number after: 1
+=== populate
+  generate true towns 13
+  away: towns 13 waiting 6
+  civ_populate (today's Auto-populate) true
+  after it: towns 13 ids 63..75
+  back: towns 13 distinct ids 13
+  towns carrying an original id at another cell: 0
+=== coincide
+  generate true towns 13
+  generate true towns 13
+  cases 0
+  generate true towns 13
+  tech of faction 2: traditionalAgrarian base dial 1
+  generate true towns 13
+  the dial at 2 seeds advancedAgrarian; the user sets it: true
+  after dial away and back: advancedAgrarian unfitted []
+=== coincide2
+  ["sea_level", 0.005] Sevjuniana faction: generated 1, the user set 2, after the dial went away and back 2
+  ["sea_level", 0.005] Sevjuniana population: generated 21269, the user set 22035, after the dial went away and back 22035
+  ["sea_level", 0.005] Ghalbahrghaltazdune kind: generated capital, the user set hamlet, after the dial went away and back hamlet
+  shown { "faction": 1, "population": 1, "kind": 1 }
+=== dangling
+  generate true towns 13
+  landmarks 398 first { "key": "peak@169,114", "id": 3141620273098477, "name": "Peak near Lundfjorlundkarskhaven", "source": "near_place", "style_name": "Mount Marcvalsevquinium" }
+  attach settlement:1 (Sevjuniana) true
+  kinds ["settlement", "province", "continent", "faction", "culture", "landmark", "label", "icon", "poi"]
+  timeline_decide { "ok": true, "error": "", "added": [], "duplicates": 0, "undo": "{\"ids\":[],\"prev\":null,\"key\":[\"vault_686454194e4997b9\",\"Note.md\",\"chronos\",0]}" }
+  towns gone 11 of 13
+  unfitted by kind { "link": 361, "timeline_decision": 1 }
+  landmark notes whose landmark is gone: 350
+=== years2
+  generate true towns 13
+  removed towns in year 200 against 100: 0
+  generate true towns 13
+  two recorded years: removed towns in 200 against 100: 0 (nothing was edited; unfitted [])
+=== clearedworld
+  generate true towns 13
+  clear, regenerate: 0
+  reopened, regenerate: 0 plan [{ "kind": "removals", "count": 1 }]
+  Auto-populate 13
+  regenerate 13
+  generate true towns 13
+  generate true towns 13
+  one by hand 0
+  regenerate ["Alone"]
+  villages now { "ok": true, "ms": 1450.599, "settlements": 201, "ways": 38, "provinces": 1, "recomputed": ["civ"], "still_stale": [], "reason": "", "added": 200 } towns 201
+  regenerate 201
+  Auto-populate keeping 205 has Alone true
+  regenerate 205
+  generate true towns 13
+  every town deleted by hand, regenerate 0; another dial true 7
+=== parked
+  generate true towns 13
+  hand-placed at (5, 56) 0
+  lat 67.0 towns 12 waiting 6
+  lat 80.0 towns 12 waiting 7
+  lat 46.0 towns 14 waiting 7
+  reopen true
+  back: towns 12 unfitted []
+=== journey
+  generate true towns 13
+  commit 0 save 1
+  away: ["journey#1 Bent stored=true: it ends at Lundfjorlundkarskhaven, which is not in this world; the route is kept as it was drawn"]
+  back: []
+=== flags
+  generate true towns 13
+  frozen 2 unfitted by kind { "conflict": 11, "town": 3, "poi": 6 } towns kept 4
+=== refuse
+  generate true towns 13
+  [24602, 800.0, 256, 164] ran=false undo kept=true
+  [24601, 800.0, 257, 164] ran=false undo kept=true
+  [24601, 800.0, 256, 165] ran=false undo kept=true
+  [24601, 800.5, 256, 164] ran=false undo kept=true
+  [-24601, 800.0, 256, 164] ran=false undo kept=true
+  [24601, -5.0, 256, 164] ran=true undo kept=false
+  world type REFUSED the world type (whole world or region) is different, so this is another world
+  world type: ran=false
+  import true 256x164
+  imported REFUSED this world was imported from a heightmap, so generating makes a different one
+  imported: ran=false
+##### d1
+
+  OK a sound project opens with nothing to say
+  OK premise: it has a baked map
+  OK opening it again keeps that
+  OK a damaged one opens
+  OK and says how many cells in which map, first
+  OK its water, heights and climate can be read
+  OK tiles baked before are gone, the key being the same
+  OK saved again it is sound
+  OK one without any height is refused, and says why
+  OK the open world is untouched by that
+  OK the other reader refuses it as well
+  OK and repairs the damaged one
+  OK damage in another map is only named
+damaged saves: PASS
+##### d2
+
+=== damaged
+  sound: ok true size 96 error '' warnings [] file untouched true others beside it 4
+  maps: ok true size 96 error '' warnings ["1 damaged cell in the height map, 64 in the temperature map and 96 in the rainfall map were filled in from the cells around them; your file is unchanged until you save"] file untouched true others beside it 4
+  no_height: ok false size 0 error 'the height map is damaged beyond repair: no cell holds a usable height' warnings <null> file untouched true others beside it 4
+  flow: ok true size 96 error '' warnings ["some saved maps hold damaged cells and were left as they are: flow discharge (64)"] file untouched true others beside it 4
+=== baked
+  generate true towns 13
+  baked 1
+  after the button: same key true chunks 1
+##### d3
+
+  OK a sound project opens with nothing to say
+  OK premise: it has a baked map
+  OK opening it again keeps that
+  OK a damaged one opens
+  OK and says how many cells in which map, first
+  OK its water, heights and climate can be read
+  OK tiles baked before are gone, the key being the same
+  OK saved again it is sound
+  OK one without any height is refused, and says why
+  OK the open world is untouched by that
+  OK the other reader refuses it as well
+  OK and repairs the damaged one
+  OK damage in another map is only named
+damaged saves: PASS
+##### d4
+
+=== damaged
+  sound: ok true size 96 error '' warnings [] file untouched true others beside it 4
+  maps: ok true size 96 error '' warnings ["1 damaged cell in the height map, 64 in the temperature map and 96 in the rainfall map were filled in from the cells around them; your file is unchanged until you save"] file untouched true others beside it 4
+  no_height: ok false size 0 error 'the height map is damaged beyond repair: no cell holds a usable height' warnings <null> file untouched true others beside it 4
+  flow: ok true size 96 error '' warnings ["some saved maps hold damaged cells and were left as they are: flow discharge (64)"] file untouched true others beside it 4
+##### sh
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 981b8346e903
+ERROR: Couldn't open directory at path "C:/cw/fx08v/appdata_s/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+SHELL sound opened true dirty false on screen ["opened sound.ctl — these measurements were taken on a 0x0 grid and this world is 96x64; a measure point is a grid cell and does not carry over, so they were left as they are in the file"] open_err <null> untouched true
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+SHELL maps opened true dirty false on screen ["opened maps.ctl — 1 damaged cell in the height map, 64 in the temperature map and 96 in the rainfall map were filled in from the cells around them; your file is unchanged until you save · these measurements were taken on a 0x0 grid and this world is 96x64; a measure point is a grid cell and does not carry over, so they were left as they are in the file"] open_err <null> untouched true
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+SHELL flow opened true dirty false on screen ["opened flow.ctl — some saved maps hold damaged cells and were left as they are: flow discharge (64) · these measurements were taken on a 0x0 grid and this world is 96x64; a measure point is a grid cell and does not carry over, so they were left as they are in the file"] open_err <null> untouched true
+WARNING: BusyOverlay watchdog: the engine has been idle for 20 frames and no finish signal arrived -- releasing the UI.
+WARNING: Cartalith: project_open could not read C:/cw/fx08v/dam/no_height.ctl (the height map is damaged beyond repair: no cell holds a usable height) -- falling back to the flat reader
+SHELL no_height opened false dirty false on screen ["could not open no_height.ctl — the engine refused the save"] open_err <null> untouched true
+##### b7
+=== measuring
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.4 s)

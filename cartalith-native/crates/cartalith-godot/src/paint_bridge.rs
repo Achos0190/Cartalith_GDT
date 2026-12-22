@@ -570,6 +570,22 @@ impl PaintEditor {
         }
     }
 
+    /// Moves everything with a re-centred map (`regen_turn.rs`): `cells` turns a committed grid, `draft` an uncommitted one,
+    /// `gate` is the water of the turned map. An open stroke ends. No other caller may write cells past a commit.
+    pub(crate) fn turn(&mut self, gate: Arc<[u8]>, cells: impl Fn(&mut [u8]), draft: impl Fn(&mut PassBuffer<PaintStamp>)) {
+        self.abort_stroke();
+        for l in [&mut self.biome, &mut self.terrain, &mut self.splat] {
+            if let Some(n) = l.cells().map(<[u8]>::len) {
+                cells(l.cells_mut(n));
+            }
+        }
+        for d in [&mut self.draft_biome, &mut self.draft_terrain, &mut self.draft_splat, &mut self.draft_rock_top, &mut self.draft_rock_sub, &mut self.draft_rock_cap] {
+            draft(d);
+        }
+        self.epoch += 1;
+        self.set_water_mask(gate);
+    }
+
     /// The pending (uncommitted) draft of the currently selected layer, read-only.
     /// Pairs with [`PaintEditor::active_layer`]; the live picture is the composite
     /// of the two (`PassBuffer::preview_into`), never either alone.

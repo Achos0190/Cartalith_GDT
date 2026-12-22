@@ -1,0 +1,16 @@
+FORCEDLAKES ok    A0 premise: arid high ground for a Lake stamp  -- (392, 184)
+FORCEDLAKES ok    A1 premise: the stamp is forced, and the map draws lake there  -- 102 cells
+FORCEDLAKES ok    A2 premise: the atlas was written  -- 
+FORCEDLAKES FAIL  A3 the atlas's biome channel holds lake on every forced cell  -- 0 of 102
+FORCEDLAKES ok    P0 premise: the project saves  -- 
+FORCEDLAKES ok    P1 premise: the archive names its settlement document  -- 2
+FORCEDLAKES ok    P2 premise: it opens without a civilisation layer  -- ["landmark settings", "name_styles", "appearance", "forced lakes"]
+FORCEDLAKES ok    P3 premise: and still draws the forced lake  -- 
+FORCEDLAKES FAIL  P4 control: a land-only dab beside it paints every land cell under it  -- 613
+FORCEDLAKES FAIL  P5 a land-only dab over the forced lake paints only the land round it  -- 613 painted, 477 land cells
+FORCEDLAKES ok    Q0 premise: a second arid spot  -- (144, 232)
+FORCEDLAKES ok    Q1 premise: a second lake is forced  -- 50 cells
+FORCEDLAKES FAIL  Q2 the paint gate refuses the newly forced lake  -- 3 cells painted, 1 of the dab on land
+FORCEDLAKES ok    Q3 premise: a land-only colour mark on it  -- { "ok": true, "marks": 1 }
+FORCEDLAKES FAIL  Q4 the mark counts as on water  -- 0
+FORCEDLAKES ---- 15 checks, 5 FAILED ----

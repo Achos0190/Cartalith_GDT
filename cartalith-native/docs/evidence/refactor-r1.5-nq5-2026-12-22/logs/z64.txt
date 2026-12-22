@@ -1,0 +1,104 @@
+== before
+save  0 control: opened
+save  1 first size 0: refused
+save  2 first size real-1: refused
+save  3 first size real+1: opened
+save  4 first size 2^32: opened
+save 5 ABORT memory allocation of 2251799813685248 bytes failed
+save  6 first size 2^63: PANIC
+save  7 first size max: PANIC
+save  8 first compressed 0: refused
+save  9 first compressed real+1: opened
+save 10 first compressed 2^51: opened
+save 11 first compressed max: refused
+save 12 last size 0: opened
+save 13 last size real-1: opened
+save 14 last size real+1: opened
+save 15 last size 2^32: opened
+save 16 ABORT memory allocation of 2251799813685248 bytes failed
+save 17 last size 2^63: PANIC
+save 18 last size max: PANIC
+save 19 last compressed 0: opened
+save 20 last compressed real+1: opened
+save 21 last compressed 2^51: opened
+save 22 last compressed max: opened
+save 23 extra field length 8: refused
+save 24 extra field length 65535: refused
+save 25 extra field tag: opened
+save 26 end record disk: refused
+save 27 end record cd disk: refused
+save 28 end record entries here: refused
+save 29 end record entries: refused
+save 30 end record comment length: refused
+save 31 end record cd size 0: opened
+save 32 end record cd size 4294967295: opened
+save 33 end record cd offset 0: refused
+save 34 end record cd offset 4294967295: refused
+pack  0 control: opened
+pack  1 first size 0: refused
+pack  2 first size real-1: refused
+pack  3 first size real+1: opened
+pack  4 first size 2^32: opened
+pack 5 ABORT memory allocation of 2251799813685248 bytes failed
+pack  6 first size 2^63: PANIC
+pack  7 first size max: PANIC
+pack  8 first compressed 0: refused
+pack  9 first compressed real+1: refused
+pack 10 first compressed 2^51: refused
+pack 11 first compressed max: refused
+pack 12 last size 0: refused
+pack 13 last size real-1: refused
+pack 14 last size real+1: opened
+pack 15 last size 2^32: opened
+== after
+save  0 control: opened
+save  1 first size 0: refused
+save  2 first size real-1: refused
+save  3 first size real+1: opened
+save  4 first size 2^32: opened
+save  5 first size 2^51: opened
+save  6 first size 2^63: opened
+save  7 first size max: opened
+save  8 first compressed 0: refused
+save  9 first compressed real+1: opened
+save 10 first compressed 2^51: opened
+save 11 first compressed max: refused
+save 12 last size 0: opened
+save 13 last size real-1: opened
+save 14 last size real+1: opened
+save 15 last size 2^32: opened
+save 16 last size 2^51: opened
+save 17 last size 2^63: opened
+save 18 last size max: opened
+save 19 last compressed 0: opened
+save 20 last compressed real+1: opened
+save 21 last compressed 2^51: opened
+save 22 last compressed max: opened
+save 23 extra field length 8: refused
+save 24 extra field length 65535: refused
+save 25 extra field tag: opened
+save 26 end record disk: refused
+save 27 end record cd disk: refused
+save 28 end record entries here: refused
+save 29 end record entries: refused
+save 30 end record comment length: refused
+save 31 end record cd size 0: opened
+save 32 end record cd size 4294967295: opened
+save 33 end record cd offset 0: refused
+save 34 end record cd offset 4294967295: refused
+pack  0 control: opened
+pack  1 first size 0: refused
+pack  2 first size real-1: refused
+pack  3 first size real+1: opened
+pack  4 first size 2^32: opened
+pack  5 first size 2^51: opened
+pack  6 first size 2^63: opened
+pack  7 first size max: opened
+pack  8 first compressed 0: refused
+pack  9 first compressed real+1: refused
+pack 10 first compressed 2^51: refused
+pack 11 first compressed max: refused
+pack 12 last size 0: refused
+pack 13 last size real-1: refused
+pack 14 last size real+1: opened
+pack 15 last size 2^32: opened

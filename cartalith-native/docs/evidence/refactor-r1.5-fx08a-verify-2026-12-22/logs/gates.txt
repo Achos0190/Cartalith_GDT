@@ -1,0 +1,17 @@
+par rc 0
+par_test: OK  passed 7651  failed 0  ignored 246  binaries 85  wall 276s  (workers 4, threads 4/12)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+base 7840 now 0 added 0 gone 7840
+GONE ('affordance', 'affordance_kernels_match_cpu_on_real_worlds')
+GONE ('assets_it', 'golden_parity_library::add_custom_slot_blank_name_and_set_fall_back_the_same_way_as_the_reference')
+switch rc 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+clippy capped rc 0
+world rc 0
+420
+a24bdcc1abe33e8a407d939fc283c45db692c86b66c97bfbc7f649da9db7cb7b *-
+bench rc 0
+      1 DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+coast rc 0
+ALLDONE
+base 7840 now 7897 added 57 gone 0
+COAST 30 of 30 tuples equal to lane A's b1;c9 rows

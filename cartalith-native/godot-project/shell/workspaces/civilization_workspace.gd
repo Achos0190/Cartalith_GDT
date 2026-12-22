@@ -3,6 +3,7 @@ class_name CivilizationWorkspace
 
 ## The one route name (Ruling FO item 2): "Route N" from 1, a typed name wins.
 const RouteName := preload("res://shell/route_name.gd")
+const RegenerateCards := preload("res://shell/regenerate_cards.gd")  ## FX-08b: the waiting list's button.
 
 ## CIVIL domain (§3): settlements, population, economy, politics, culture,
 ## and (§4.5.3) the Settlement and Territory tools.
@@ -69,6 +70,8 @@ var _active_civ_tool := ""
 ## nowhere else: unlike Way/Route there is no engine routing to run on it, so
 ## the click chain is the whole draft and `conflict_add` receives it at commit.
 var _conflict_points := PackedVector2Array()
+## The world (`EngineBridge.world_epoch`) those points were clicked on.
+var _conflict_epoch := 0
 ## The Conflict tool's kind (`front`, `arrow`, `siege`, `battle`; labels in `CONFLICT_KIND_LABELS`); set by `_set_conflict_kind`, sent as `kind` to `conflict_add` at commit. Siege and battle are single-point markers.
 var _conflict_kind := "front"
 ## The Military ▸ Conflicts list's own section, refilled by `refresh_conflicts`
@@ -144,7 +147,7 @@ var _tl_sim_rate := 0.01                ## fraction/yr -- reference slider(tenth
 ## (`#civSimStartYear` v2.11 line 1944, and its 100-year duration). `app.tl_sim_span()` answers.
 ## Simulation "Step years" (1..1000000), sent as `step_years`. Default 10 is the reference's `#civSimStepYears` `value` (v2.11 line 1947).
 var _tl_sim_step_years := 10
-## The Timeline "Exist only" filter; `_tl_apply_filters` returns rows unfiltered when off.
+## The Timeline "Exist only" filter; `_tl_push_marks` hands the overlay the year's tids while it is on.
 var _tl_filter_exist_only := false
 ## The Timeline "Ghost removed" toggle: also pass the entries removed at the cursor year (`civ_year_diff_removed`) to the map as ghost marks.
 var _tl_filter_ghost := false
@@ -454,6 +457,7 @@ func _build() -> void:
 	app.place_editor_window.place_deleted.connect(_on_civ_edited)
 	app.place_editor_window.polity_moved.connect(_on_polity_moved)
 	app.faction_roster_window.roster_changed.connect(_on_roster_changed)
+	app.faction_roster_window.faction_colour_dragged.connect(_on_faction_colour_dragged)
 	app.faction_roster_window.tariff_changed.connect(_on_tariff_changed)
 	## FH-6: the hub's Faith group has a "Run belief model" button. The run is
 	## THIS workspace's (`_religion_status` and the overlay live here), so the
@@ -473,6 +477,25 @@ func _build() -> void:
 	bridge.generation_finished.connect(func(ok: bool): if ok: _on_world_changed())
 	bridge.world_loaded.connect(_on_world_changed)
 
+## FX-08b: the drawn copies of what is begun here and in the nested Infrastructure workspace, after "Center landmasses"
+## (`DccApp._on_world_turned`). `_infra` is this one's child and in no list of the app's, so nobody else can tell it. The
+## conflict's points are held here alone until it is committed.
+func turn_drafts(turn: Callable) -> void:
+	_infra.turn_drafts(turn)
+	_conflict_points = turn.call(_conflict_points)
+
+## Draws again what is begun with the armed tool. After every change of the world, deferred: the sculpt and colour tools wipe
+## the one preview line they all share on the same signals, whether or not it was theirs.
+func _draw_begun() -> void:
+	if _active_civ_tool == "conflict":
+		app.viewport.tool_overlay.set_path_preview(_conflict_points)
+	else:
+		_infra.draw_begun()
+
+## Whether a conflict is begun and not committed (`DccApp.own_work`): the engine knows nothing of it.
+func conflict_begun() -> bool:
+	return not _conflict_points.is_empty()
+
 ## A fresh generate or a loaded save replaces every settlement, province,
 ## trade balance and recorded year this dock reads -- and invalidates the
 ## selection, which is an index into a settlement list that no longer exists.
@@ -486,6 +509,11 @@ func _on_world_changed() -> void:
 	## roster from a different world.
 	_religion_status = {}
 	_religion_culture_key = PackedStringArray()
+	## Points clicked on another world are places on that one. A run that keeps the user's work keeps them (FX-08b).
+	if bridge.world_epoch != _conflict_epoch and not bridge.last_run_kept:
+		_conflict_points = PackedVector2Array()
+	_conflict_epoch = bridge.world_epoch
+	_draw_begun.call_deferred()
 	_rebuild_readouts()
 	_tl_on_world_changed()
 	## Landmarks rebuild here and NOT in `_rebuild_readouts()`: a new world
@@ -528,15 +556,26 @@ func _on_civ_edited() -> void:
 	_refresh_civ_data()
 	_rebuild_readouts()
 	app.right_dock_ctrl.refresh_settlement()
+	## Its faction chips carry the roster's names and colours, and it may stand open beside the hub.
+	if app.label_manager_window != null and app.label_manager_window.visible:
+		app.label_manager_window.refresh()
 
-## `faction_roster_window.roster_changed` handler: a roster edit (removed faction, currency or identity-colour edit) repaints the territory
-## texture, re-asks the Political-control field if it is the debug view, and refills the trade-flow labels. Render-time only: it re-reads faction
+## A tick of the hub's colour picker: the three surfaces that draw a faction colour on the map (claim wash, pins, the
+## Political-control field), and no more, so a drag stays smooth. `_on_roster_changed` runs once when the picker closes.
+func _on_faction_colour_dragged() -> void:
+	app.viewport.territory_view.texture = bridge.territory_texture()
+	app.viewport.refresh_faction_colors()
+	if app.viewport.debug_view() == "control":
+		app.viewport.set_debug_layer("control")
+
+## `faction_roster_window.roster_changed` handler: a roster edit (added or removed faction, currency or identity-colour edit) repaints the
+## territory and its border lines, re-asks the Political-control field if it is the debug view, and refills the trade-flow labels. Render-time only: it re-reads faction
 ## colours from the engine and never writes one back; a rate or colour change must never re-run a trade match (that is `_on_tariff_changed`).
 func _on_roster_changed() -> void:
 	## Removing a faction reverts its settlements AND its territory cells to
-	## Unclaimed, so the territory raster is stale too -- same direct write
-	## `_commit_territory` uses, without `refresh()`'s camera reset.
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	## Unclaimed, so the territory raster and the border lines are stale too --
+	## the write `_commit_territory` uses, without `refresh()`'s camera reset.
+	app.viewport.refresh_territory()
 	## The Political-control analysis field draws in the same swatches
 	## (`GUI_GAP_REGISTER.md` CV-21), so an identity-colour edit leaves it
 	## stale too. Re-asking for whatever view is up is free for every other
@@ -552,17 +591,18 @@ func _on_roster_changed() -> void:
 ## FH-5 (`FACTION_HUB_DESIGN.md` §5.2): the Place editor's Polity picker moved
 ## claim-grid cells (`place_editor_window.gd::_do_polity_move`, emitted after
 ## `civ_polity_reassign`). The same refresh a Territory-tool commit makes
-## (`_commit_territory`: the direct texture write, not `ViewportHost.refresh()`
+## (`_commit_territory`: `refresh_territory()`, not `ViewportHost.refresh()`
 ## and its camera reset), the Political-control field `_on_roster_changed`
 ## re-asks for, the Factions hub when it is open (its claims, provinces and
 ## settlement lists all moved), then `_on_civ_edited` for the pins, this dock and
 ## the right dock -- one handler, so every surface agrees after the move.
 func _on_polity_moved() -> void:
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	app.viewport.refresh_territory()
 	if app.viewport.debug_view() == "control":
 		app.viewport.set_debug_layer("control")
 	if app.faction_roster_window.visible:
 		app.faction_roster_window.refresh_after_edit()
+	app._on_roster_edited()   ## the Context panel's faction page: a promoted sphere adds a faction, its undo removes one
 	_on_civ_edited()
 
 ## A tariff edit (Ruling AE, `faction_roster_window.gd::_set_tariff`) changes
@@ -1956,11 +1996,14 @@ func _settlement_click(gx: float, gy: float) -> void:
 ## reset wrapped around it.
 func _refresh_civ_data() -> void:
 	var g := bridge.grid_size()
-	app.viewport.overlay.set_civ_data(_tl_apply_filters(bridge.settlements()), _tl_apply_filters(bridge.roads()),
+	app.viewport.overlay.set_civ_data(bridge.settlements(), bridge.roads(),
 		bridge.sea_routes(), g.x, g.y)
 	## Ruling IF: a place renamed or added here has its name row at once (`WorldGen.sync_pin_name`), so the pins re-read
 	## the rows with the roster; otherwise the renamed pin draws its record's name, unpickable, until the next labelling pass.
 	app.viewport.overlay.set_settlement_names(bridge.settlement_name_rows())
+	## Ruling LC item 28: the pins' colour table, one entry per faction, goes with the places that index it. A picked
+	## colour never reached the pins, and a place moved into an added faction drew a fallback colour.
+	app.viewport.refresh_faction_colors()
 	## Ruling FQ: a place edit can change a town's size and so its stretched box (`ViewportHost.refresh_urban_boxes`).
 	if app.viewport.has_method("refresh_urban_boxes"):
 		app.viewport.refresh_urban_boxes()
@@ -1982,50 +2025,10 @@ func _refresh_civ_data() -> void:
 	## `timeline_changed`, and a conflict's `active` is keyed to that year.
 	refresh_conflicts()
 
-## Timeline "Exist only" filter (`_build_timeline_filters` below): keeps only
-## settlements whose `tid` (`lib.rs`'s `get_settlements()`, now real -- see
-## this file's own top-of-file Timeline comment, corrected below) is in the
-## active year's `civ_year_diff().present` set, so CHECKING the box removes
-## non-present pins from `map_overlay.gd`'s draw call (unchecked, every pin
-## draws; `_tl_apply_filters` returns early) -- filtering
-## upstream of `set_civ_data`, not inside that file (out of scope for this
-## pass, `CLAUDE.md`'s territory note). Gated on a non-empty timeline: with
-## no recorded years, `civ_year_diff()` has nothing to diff and reports an
-## empty `present` set, which would hide every settlement rather than leave
-## the (undefined, timeline-less) view alone. "Ghost removed"/"Highlight
-## new" do not filter the array at all: they style individual pins, so they
-## are pushed separately by `_tl_push_marks()` below and drawn by
-## `map_overlay.gd` (`set_timeline_marks`).
-##
-## **Ways too, since 2026-09-28** (the reference filters both, v2.11 line
-## 15982): `_refresh_civ_data` passes `bridge.roads()` through here as well.
-## A row with NO `tid` key is kept, never filtered -- that is a hand-drawn
-## way, which the timeline never records (`get_roads()` omits the key for it),
-## and the reference's own `rt.tid!=null` guard keeps it the same way. Every
-## settlement row carries a `tid`, so settlements behave exactly as before.
-func _tl_apply_filters(rows: Array) -> Array:
-	if not _tl_filter_exist_only:
-		return rows
-	if _tl_years().is_empty():
-		return rows
-	var diff: Dictionary = bridge.civ_year_diff(bridge.get_civ_year())
-	var present: PackedInt64Array = diff.get("present", PackedInt64Array())
-	if present.is_empty():
-		return rows
-	var present_set := {}
-	for t in present:
-		present_set[int(t)] = true
-	return rows.filter(func(r): return not r.has("tid") or present_set.has(int(r["tid"])))
-
 ## The shell's `timeline_changed` -- the strip's scrub, its transport, and every
 ## other cursor move, CIVIL's own since PC-2 (`_tl_goto_year` is a caller of the one writer). Before
-## 2026-09-28 only the marks listened, so *Exist only* kept the previous year's
-## filter after a strip scrub. With *Exist only* on, the filtered arrays
-## themselves depend on the year, so the whole civ push re-runs (it ends in
-## `_tl_push_marks`); with it off the arrays are year-independent and only the
-## marks move -- `_refresh_civ_data` also drops every cached town layout
-## (`set_civ_data` -> `clear_urban_layouts`), which a playback tick must not
-## pay for nothing.
+## 2026-09-28 only CIVIL's own pills did this for *Exist only*. All three filters are marks on the whole rosters, so
+## the push is all a move needs; it must not re-run `_refresh_civ_data`, which drops every cached town layout.
 func _tl_on_cursor_moved() -> void:
 	if app == null or app.viewport == null:
 		return
@@ -2042,10 +2045,7 @@ func _tl_on_cursor_moved() -> void:
 	if terr_key != _tl_last_territory_year:
 		_tl_last_territory_year = terr_key
 		_tl_refresh_territory_view()
-	if _tl_filter_exist_only:
-		_refresh_civ_data()
-	else:
-		_tl_push_marks()
+	_tl_push_marks()
 	## CIVIL > Timeline's pills and "Active year" show the year, so they redraw when the year was
 	## moved from anywhere else (T2). Skipped for our own moves (their callers rebuild), while the
 	## body is not on screen (a rebuild per strip playback tick would be wasted), and coalesced
@@ -2072,7 +2072,7 @@ var _tl_rebuild_queued := false
 ## `get_civ_territory_year()` answers `{}` for "none" and any int is a real year.
 var _tl_last_territory_year: Variant = null
 
-## Pushes the Timeline's *Highlight new* and *Ghost removed* marks to the map
+## Pushes the Timeline's *Exist only* set and its *Highlight new* and *Ghost removed* marks to the map
 ## (`map_overlay.gd::set_timeline_marks`), closing `GUI_GAP_REGISTER.md` CV-03
 ## and `TIMELINE_SCOPE.md` success criterion 5.
 ##
@@ -2084,8 +2084,12 @@ var _tl_last_territory_year: Variant = null
 ## settlements and ways read from the PREVIOUS recorded year's snapshot,
 ## because a removed place or way may not exist live.
 ##
-## Clears every mark with no recorded years, for the reason `_tl_apply_filters`
-## gives: with nothing to diff there is nothing true to mark. Must be called on
+## *Exist only* (`civ_year_diff().present`, settlement and way tids alike) goes as a set beside the WHOLE rosters
+## `_refresh_civ_data` pushes, never as shortened rosters: a row's position is its id for every click and layout
+## (`map_overlay.gd::_tl_present`). An empty `present` shows every row, as it always did.
+##
+## Clears every mark with no recorded years: with nothing to diff there is nothing true to mark, and `present`
+## would be empty. Must be called on
 ## every cursor move and world change -- `_refresh_civ_data`,
 ## `_rebuild_timeline` and `_tl_on_cursor_moved` all do -- because the overlay
 ## keeps the last marks until told otherwise.
@@ -2097,14 +2101,17 @@ func _tl_push_marks() -> void:
 	var added := PackedInt64Array()
 	var ghosts: Array = []
 	var ghost_ways: Array = []
-	if (_tl_filter_highlight or _tl_filter_ghost) and not _tl_years().is_empty():
+	var present := PackedInt64Array()
+	if (_tl_filter_highlight or _tl_filter_ghost or _tl_filter_exist_only) and not _tl_years().is_empty():
 		var year := bridge.get_civ_year()
+		if _tl_filter_exist_only:
+			present = bridge.civ_year_diff(year).get("present", PackedInt64Array())
 		if _tl_filter_highlight:
 			added = bridge.civ_year_diff(year).get("added", PackedInt64Array())
 		if _tl_filter_ghost:
 			ghosts = bridge.civ_year_diff_removed(year)
 			ghost_ways = bridge.civ_year_diff_removed_ways(year)
-	app.viewport.overlay.set_timeline_marks(added, ghosts, ghost_ways)
+	app.viewport.overlay.set_timeline_marks(added, ghosts, ghost_ways, present)
 
 ## §4.5.3's Territory options row: `CIVIL · TERRITORY` · faction · radius ·
 ## add/subtract · a live stats readout · Commit/Discard. No "respect
@@ -2174,9 +2181,9 @@ func _territory_drag(gx: float, gy: float) -> void:
 func _commit_territory() -> void:
 	bridge.civ_territory_commit()
 	## Same reasoning as `_refresh_civ_data()`'s own doc comment: the direct
-	## field write `ViewportHost.refresh()` itself would make for the
-	## territory texture, without that call's camera-resetting side effects.
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	## write `ViewportHost.refresh()` itself would make for the territory,
+	## without that call's camera-resetting side effects.
+	app.viewport.refresh_territory()
 	## §4.5.3's own right-dock column: "Faction inspector with live area,
 	## claimed-cell count, and contested-cell warning." **This used to pin
 	## `show_faction()` instead**, with a comment explaining `right_dock.gd`'s
@@ -2591,9 +2598,7 @@ func _analyse_influence() -> void:
 			"No territory to analyse. Either this world has no capitals to project "
 			+ "territory from, or it was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24): "
 			+ "the analysis needs the terrain behind the borders, which such a save does "
-			+ "not carry even though it keeps its borders and settlements. Regenerate to use it -- "
-			+ "but regenerating replaces that world's imported settlements, labels and icons with a "
-			+ "new world's; nothing carries them across.")
+			+ "not carry even though it keeps its borders and settlements. " + EngineBridge.REGENERATE_KEEPS_NOTE)
 		## `civ_territory_influence` returns `{}` whenever `sample_refs()` is None,
 		## i.e. on a `WorldSource::Loaded` world. Since Ruling AR (2026-09-24) a
 		## project saved with its substrate reopens complete and answers here;
@@ -2734,6 +2739,8 @@ func _build_recompute(parent: Control) -> void:
 		+ "still. Measured in a release build: about 1.0 s at 512², 1.6 s at 1024² and 4.2 s at "
 		+ "2048², roughly half the cost of a full Generate of the same world. That is why it is "
 		+ "a button and not an automatic cascade after every brush stroke.")
+	## Where a user looks for a settlement that is no longer on the map.
+	RegenerateCards.button(sec, app, bridge)
 	_recompute_note = DccWidgets.note(sec,
 		"A terrain or place edit leaves the civ layer stale on purpose -- press this when you "
 		+ "want roads, territory, provinces and economy to catch up with it.")
@@ -2814,7 +2821,7 @@ func _recompute_civ() -> void:
 	## `_commit_territory` and `_refresh_civ_data` use, for the same reason
 	## (no camera reset), and `_on_civ_edited` rebuilds the roster readouts --
 	## which is also what puts `_recompute_note` on screen.
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	app.viewport.refresh_territory()
 	_on_civ_edited()
 	## Both SG-01 readouts, immediately rather than up to a second later --
 	## the button that just cleared the state is the one place a lagging
@@ -2988,7 +2995,7 @@ func _clear_territory_now() -> void:
 ## lagging badge reads as "it didn't work". Lifted verbatim out of
 ## `_recompute_civ`'s tail, which is where all four lines came from.
 func _after_civ_layer_replaced() -> void:
-	app.viewport.territory_view.texture = bridge.territory_texture()
+	app.viewport.refresh_territory()
 	_on_civ_edited()
 	_refresh_staleness()
 	if app.has_method("refresh_staleness"):
@@ -5404,16 +5411,17 @@ func _religion_run() -> void:
 #
 # `get_settlements()` (`lib.rs`) now carries a real `tid` field (previously a
 # disclosed gap here -- `NamedSettlement` had one at the Rust level but
-# nothing exported it). `_tl_apply_filters` (below `_refresh_civ_data`) uses
-# it: "Exist only" filters the array handed to `map_overlay.gd`'s
-# `set_civ_data` down to the active year's `civ_year_diff().present` tids,
-# upstream of that file rather than inside it. "Ghost removed"/"Highlight
-# new" style individual pins instead (CV-03, closed 2026-09-28): the halo keys
+# nothing exported it). The three filters are all marks keyed by it, pushed by
+# `_tl_push_marks` beside the whole rosters: "Exist only" hands over the active
+# year's `civ_year_diff().present` tids, and the overlay leaves the rest out
+# (`_tl_absent`; until 2026-12-22 a shortened list was pushed, so a click
+# opened another town). "Ghost removed"/"Highlight
+# new" style individual pins (CV-03, closed 2026-09-28): the halo keys
 # on `civ_year_diff().added`, and the fade draws the previous recorded year's
 # removed settlements from `civ_year_diff_removed()` -- see `_tl_push_marks`
 # and `map_overlay.gd::set_timeline_marks`. Ways follow the same three filters
 # since 2026-09-28: `get_roads()` carries a generated way's `tid`, *Exist only*
-# filters `bridge.roads()` too, and removed ways ghost from
+# leaves ways out too, and removed ways ghost from
 # `civ_year_diff_removed_ways()`.
 
 ## `open_timeline_category()` stood here until 2026-09-01 and had no caller.
@@ -7978,7 +7986,7 @@ func _tl_records_changed() -> void:
 
 ## PC-3, the strip's reads of the Timeline's three filters: `"exist"` (Exist only), `"ghost"` (Ghost
 ## removed) and `"highlight"` (Highlight new). The flags live here, one copy, because they decide what the
-## CIVIL map overlay is handed (`_tl_apply_filters`, `_tl_push_marks`); the strip shows and flips these and
+## CIVIL map overlay is handed (`_tl_push_marks`); the strip shows and flips these and
 ## keeps none of its own. An unknown name answers false.
 func tl_filter(which: String) -> bool:
 	match which:
@@ -7991,13 +7999,13 @@ func tl_filter(which: String) -> bool:
 	return false
 
 ## PC-3, the strip's write of a Timeline filter (names as `tl_filter()`): exactly what the dock's toggle does
-## for that flag -- re-filter the civ data for Exist only, re-push the map's marks for the other two -- and
+## for that flag -- re-push the map's marks -- and
 ## then tells the strip and the dock to redraw. An unknown name changes nothing.
 func tl_set_filter(which: String, on: bool) -> void:
 	match which:
 		"exist":
 			_tl_filter_exist_only = on
-			_refresh_civ_data()
+			_tl_push_marks()
 		"ghost":
 			_tl_filter_ghost = on
 			_tl_push_marks()
@@ -8062,7 +8070,7 @@ func _tl_nearest_year(years: Array, target: int) -> int:
 ## reset side effect.
 func _tl_refresh_territory_view() -> void:
 	if app != null and app.viewport != null and app.viewport.territory_view != null:
-		app.viewport.territory_view.texture = bridge.territory_texture()
+		app.viewport.refresh_territory()
 
 ## Moves the Timeline cursor **through the one writer**, `DccShell.tl_set_year()` (PC-2, finding
 ## T1), with `exact` because a pill or the scrub names a recorded year, which must not be clamped
@@ -8083,7 +8091,7 @@ func _tl_goto_year(year: int) -> void:
 	var terr: Dictionary = bridge.get_civ_territory_year()
 	_tl_last_territory_year = int(terr["year"]) if terr.has("year") else null
 	_tl_refresh_territory_view()
-	_refresh_civ_data()   ## "Exist only" is keyed to the active year -- see `_tl_apply_filters`.
+	_refresh_civ_data()
 
 ## "Add year" button: `civ_add_year(_tl_add_year)`, then repaints territory and rebuilds the Timeline body.
 func _tl_add_year_action() -> void:
@@ -8303,14 +8311,14 @@ func _tl_step() -> void:
 
 # -- Filters (Cluster C: explTlExistOnly/Ghost/Highlight, _civYearDiff) --------
 
-## Builds the Timeline 'Filters' section: Exist only (re-filters the civ data), Ghost removed and Highlight new (both re-push the map marks). The state lives in the `_tl_filter_*` flags; hand-drawn ways are never recorded by the timeline, so Exist only never hides them.
+## Builds the Timeline 'Filters' section: Exist only, Ghost removed and Highlight new (each re-pushes the map marks). The state lives in the `_tl_filter_*` flags; hand-drawn ways are never recorded by the timeline, so Exist only never hides them.
 func _build_timeline_filters(body: Control) -> void:
 	var sec := DccWidgets.section(body, "Filters")
 	## Reads the engine's `civ_year_diff().present` set.
-	## Settlements and generated ways (`_tl_apply_filters`); hand-drawn ways are
+	## Settlements and generated ways (`_tl_push_marks`); hand-drawn ways are
 	## never recorded by the timeline, so they always stay -- the tooltip says so.
 	DccWidgets.toggle(sec, "Exist only", _tl_filter_exist_only,
-		func(v: bool): _tl_filter_exist_only = v; _refresh_civ_data(); _tl_records_changed(),
+		func(v: bool): _tl_filter_exist_only = v; _tl_push_marks(); _tl_records_changed(),
 		"Hide settlements and ways not present in the selected year. " +
 			"Hand-drawn ways are not recorded by the timeline and always show.")
 	## Enabled since CV-03 closed (was drawn disabled 2026-09-24 because nothing

@@ -718,13 +718,14 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		## A regenerate replaces the receiver tree, so the picked river's own
 		## index and geometry are from a world that no longer exists.
 		_river = {}
-		## And so are every saved measurement's points, for the same reason and
+		## And so are every saved measurement's points, unless the run made the same world again and kept the user's work
+		## (FX-08b): the same grid, so the same places. Otherwise for the same reason and
 		## one worse: a measure point is a grid cell, so the old chain would not
 		## merely point at the wrong river, it would draw a plausible line over
 		## ground it was never measured on. A heightmap import arrives here too
 		## (`EngineBridge.import_heightmap()` emits this signal), which is
 		## right -- an imported heightmap is a new world.
-		if ok:
+		if ok and not bridge.last_run_kept:
 			clear_measurements()
 		## Every context that holds an index, id or grid cell into the replaced
 		## world falls back to the plain sample reading (OUTSTANDING Discipline
@@ -734,15 +735,10 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 			_context = CTX_SAMPLE
 		## And the pinned settlement, which had no clause here at all until
 		## 2026-09-05 and kept drawing a town out of the world that was just
-		## replaced. **`refresh_settlement()` is the wrong tool on this path
-		## and would be worse than the leak:** it matches by `tid`, and `tid`s
-		## are issued per world from 1 -- `compute_civilisation` in `lib.rs`
-		## says so in its own comment, *"`kept_next_tid` is 1 on the
-		## auto-populate path (nothing has an id yet)"*, which is the path a
-		## fresh generate takes. So settlement 0 of the NEW world carries the
-		## old pin's tid, and the panel would refresh into a *different* town
-		## under the old one's identity. Dropped outright instead, the same
-		## way the river above is and for the same reason.
+		## replaced. **`refresh_settlement()` is the wrong tool on this path:** it matches by `tid`, and a new world deals
+		## those from 1 again, so the panel would refresh into a *different* town under the old one's identity. A
+		## regenerate that keeps the user's work keeps the ids too, but its places can move or wait, so it costs the same
+		## re-click.
 		##
 		## PC-4: a pin holds a subject by its index in a world that no longer exists.
 		_release_pin()
@@ -762,7 +758,8 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		## *open* is `restore_measurements_document()`'s job, called from
 		## `app.gd::_restore_project_documents()`. Same split
 		## `journey_planner_view.gd` already draws for its own list.
-		if not bridge.has_world:
+		## Nor while the user's work waits after a failed run (FX-08b): the next run brings the world back.
+		if not bridge.has_world and not bridge.regenerate_held():
 			clear_measurements()
 		## A project open (`load_save`) replaces the world through this signal
 		## alone, so the world-bound contexts drop here too; after an in-place op
@@ -996,8 +993,8 @@ func on_settlement_selected(data: Variant, index: int) -> void:
 ## explanations, and a re-select after it opens the panel with all of it live.
 ##
 ## **Not for a world replacement.** `tid` identifies a town within one world
-## and is re-issued from 1 by the next generate, so this function would happily
-## "refresh" the pin into a same-tid stranger. `setup()`'s `generation_finished`
+## and a new world deals them from 1 again (only a regenerate that keeps the user's work keeps them), so this function
+## would happily "refresh" the pin into a same-tid stranger. `setup()`'s `generation_finished`
 ## and `world_loaded` handlers drop the context outright instead -- see the
 ## clauses there.
 func refresh_settlement() -> void:
@@ -3655,7 +3652,7 @@ func _build_sample(body: Control) -> void:
 		DccWidgets.note(sec,
 			"This world was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24), so it lacks the substrate " +
 			"fields (crust, boundary type, resistance) the Sample panel reads. " +
-			"Regenerating gives it those rasters but builds a new world: a legacy .zip's imported settlements, labels and icons, and a project's labels and icons, are not kept.")
+			EngineBridge.REGENERATE_KEEPS_NOTE)
 
 ## `sample_cell()` omits a key whose backing data genuinely is not there, so
 ## every read here is `has()`-guarded and an absent key becomes an em dash --
@@ -6804,6 +6801,16 @@ func restore_measurements_document(text: String) -> String:
 ## either rebuilds already or is about to.
 func clear_measurements() -> void:
 	_saved_measurements = []
+
+## How many measurements are saved with this world (`DccApp.own_work`).
+func saved_measurement_count() -> int:
+	return _saved_measurements.size()
+
+## FX-08b: the saved measurements' points after "Center landmasses" (`DccApp._on_world_turned`); `turn` takes and answers
+## a point list. The readings stay: a turn changes no distance.
+func turn_measurements(turn: Callable) -> void:
+	for e in _saved_measurements:
+		e["points"] = turn.call(e["points"])
 
 # -- Region select --------------------------------------------------------
 

@@ -1,0 +1,23 @@
+control river green
+control begun green
+control fail green
+control shape green
+control unsaid green
+control waiting green
+control words green
+recents_unasked KILLED | fail | FLOW FAIL so does the other way to open one  --
+open_draft_forgotten KILLED | begun | FLOW FAIL way: Generate keeps what is begun, and its line on the map  -- [[], []]
+list_opens_each_time KILLED | waiting | FLOW FAIL made again with nothing new waiting, the list stays shut  --
+drafts_do_not_turn KILLED | begun | FLOW FAIL way: it turns with the map  -- [110, [(87.0, 59.0), (94.0, 53.0)]]
+river_and_sea_added KILLED | river | FAIL HIDDEN a river and a lake that only together fill a tenth [P: (65.0, 100.0), S: (75.0, 200.0)]
+judged_without_the_edge KILLED | river | FAIL SHOWN a river that comes in with the picture's own edge
+three_sides_only KILLED | river | FAIL DRAWN a river that ends off the west side [P: (100.0, 100.0), S: (40.0, 200.0)]
+f2_sync_last KILLED | shape | FLOW FAIL 256 x 100 over 256 x 128: nothing is asked  -- REGENERATE THIS WORLD?
+f3_shell_work_not_added KILLED | unsaid | FLOW FAIL 1 conflict you began: asked first, and nothing else named  --
+f3_begun_conflict_uncounted KILLED | unsaid | FLOW FAIL 1 conflict you began: asked first, and nothing else named  --
+f4_hand_edits_asked KILLED | words | FLOW FAIL before Apply: kept, and asked only about what cannot be  -- Applying changes the settings, then rebuilds the whole world with them. If you have hand edits, you 
+f6_nested_not_told KILLED | begun | FLOW FAIL way: it turns with the map  -- [110, [(87.0, 59.0), (94.0, 53.0)]]
+f6_conflict_not_turned KILLED | begun | FLOW FAIL conflict: it turns with the map  -- [110, [(87.0, 59.0), (94.0, 53.0)]]
+f6_line_not_drawn_again KILLED | begun | FLOW FAIL way: Generate keeps what is begun, and its line on the map  -- [[(87.0, 59.0), (94.0, 53.0)], []]
+stops_dropped KILLED | begun | FLOW FAIL way: and the stops picked  --
+conflict_goes_to_another_world KILLED | begun | FLOW FAIL conflict: another world has nothing of it  --

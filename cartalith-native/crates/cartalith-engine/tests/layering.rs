@@ -1001,7 +1001,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("colour_import.rs", 646),
     ("colour_import_tests.rs", 704),
     ("colour_paint_bridge.rs", 59),
-    ("conflict_bridge.rs", 269),
+    // 269 + 1: R1.5 FX-08a (as `regen_keep.rs`).
+    ("conflict_bridge.rs", 270),
     ("context_pick_bridge.rs", 1811),
     ("device_stage_bench.rs", 351),
     ("ef9_bridge.rs", 236),
@@ -1009,7 +1010,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("erode_bridge.rs", 423),
     ("export_digest.rs", 332),
     ("export_options.rs", 457),
-    ("export_raster.rs", 2571),
+    // 2571 + 24: OG-11a's L-05 test, and `AtlasFields::build` taking its inputs one by one so that a test can call it.
+    ("export_raster.rs", 2595),
     ("export_session.rs", 2112),
     ("export_stream.rs", 931),
     // +4 and +6: the re-record notes of the dome cap (Ruling LC item 35), comments only.
@@ -1026,13 +1028,15 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("icon_bridge/pick.rs", 2),
     ("info_tile.rs", 540),
     ("info_tile_digest.rs", 92),
-    ("infra_tools_bridge.rs", 2439),
+    // 2439 + 8: R1.5 FX-08a (as `regen_keep.rs`).
+    ("infra_tools_bridge.rs", 2447),
     ("journey_bridge.rs", 1290),
     ("junction_census.rs", 96),
     ("junction_timeline_tests.rs", 148),
     ("knowledge_bridge.rs", 971),
     ("knowledge_service.rs", 404),
-    ("label_bridge.rs", 2771),
+    // 2771 + 11: R1.5 FX-08a (as `regen_keep.rs`).
+    ("label_bridge.rs", 2782),
     ("label_bridge/auto.rs", 2),
     ("label_bridge/generate.rs", 154),
     ("label_bridge/line.rs", 51),
@@ -1042,9 +1046,11 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("label_bridge/style_api.rs", 119),
     ("landmark_bridge.rs", 374),
     ("landmark_bridge/rejects.rs", 77),
-    ("legacy_import.rs", 311),
+    // 311 + 2: R1.5 FX-08a (as `regen_keep.rs`).
+    ("legacy_import.rs", 313),
     // 8706 + 4: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)] mod world_digest;` and its comment.
-    ("lib.rs", 8710),
+    // 8710 + 91: R1.5 FX-08a (as `regen_keep.rs`).
+    ("lib.rs", 8801),
     ("llm_bridge.rs", 77),
     ("llm_keystore.rs", 234),
     ("llm_keystore_android.rs", 158),
@@ -1057,10 +1063,11 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     // their years, and the test of it. The law itself is in `cartalith_terrain::volcano_age`.
     ("lod_worker.rs", 3855),
     ("measure_bridge.rs", 1185),
-    ("name_style_bridge.rs", 587),
+    // 587 + 2: R1.5 FX-08a (as `regen_keep.rs`).
+    ("name_style_bridge.rs", 589),
     ("ops_bridge.rs", 106),
     ("pack.rs", 1539),
-    ("paint_bridge.rs", 2395),
+    ("paint_bridge.rs", 2411),
     ("param_catalogue.rs", 432),
     ("params.rs", 2867),
     ("peak_refit_harness.rs", 1089),
@@ -1070,7 +1077,19 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("print_sheet.rs", 583),
     ("progress_bridge.rs", 8),
     // 9976 + 90: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness's `#[cfg(test)]` shim `save_and_reopen_for_tests` (`ReopenedForTests`).
-    ("project_bridge.rs", 10066),
+    // 10066 + 461: R1.5 FX-08a (as `regen_keep.rs`).
+    ("project_bridge.rs", 10527),
+    // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): the glue around it: the held data and the ids it names.
+    // 177 + 8: R1.5 FX-08b: `not_there`, the words for a province or landmass that changed, beside the report rows that use them; it moves with
+    // them (T2-d). What re-files the notes of a turned map went to `cartalith-vault` instead (`LinkStore::refile_marks`): it reads that crate's data only.
+    ("regen_bridge.rs", 185),
+    // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): what a same-seed regenerate keeps. Here because its rules read `CivData`, `PlaceExtras`,
+    // `FactionRoster` and `SculptEditor`, which are still this crate's; it moves with them (T2-d).
+    ("regen_keep.rs", 1462),
+    // R1.5 FX-08a (REFACTOR_PLAN.md 4.5, Ruling LC items 3, 10, 12): its unit tests.
+    ("regen_keep_tests.rs", 758),
+    // 0 + 329: R1.5 FX-08a, Ruling LC item 22: turning the marks along with a re-centred map.
+    ("regen_turn.rs", 329),
     ("region_edit_bridge.rs", 39),
     ("render.rs", 16764),
     ("river_delta.rs", 2101),
@@ -1082,15 +1101,19 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("river_stroke.rs", 3411),
     ("rock_detail_bridge.rs", 55),
     ("sample_bridge.rs", 4279),
-    ("sculpt_bridge.rs", 1539),
+    // 1539 + 1: R1.5 FX-08a (as `regen_keep.rs`).
+    ("sculpt_bridge.rs", 1540),
     ("sea_live_bridge.rs", 306),
     ("sea_site_census.rs", 677),
     ("selection.rs", 390),
-    ("story_bridge.rs", 516),
+    // 516 + 4: R1.5 FX-08a (as `regen_keep.rs`).
+    ("story_bridge.rs", 520),
     ("substrate.rs", 416),
     ("timeline_bridge.rs", 1174),
-    ("town_layout_bridge.rs", 571),
-    ("town_layout_bridge/tests.rs", 320),
+    // 571 + 7: R1.5 FX-08a, the frozen-town warning.
+    ("town_layout_bridge.rs", 578),
+    // 320 + 27: R1.5 FX-08a, the frozen-town warning.
+    ("town_layout_bridge/tests.rs", 347),
     ("town_layout_bridge/tests/census.rs", 244),
     ("town_measures.rs", 510),
     ("town_river_census.rs", 3931),
@@ -1110,7 +1133,8 @@ const GODOT_FREE_CEILING: &[(&str, usize)] = &[
     ("way_join_census.rs", 531),
     ("world_art.rs", 315),
     // New: R2-0 G0-b (REFACTOR_PLAN.md, Ruling LC item 12): the GT-world test harness itself, a `#[cfg(test)]` module (cdylib-only crate, so not `tests/`).
-    ("world_digest.rs", 758),
+    // 758 + 3: R1.5 FX-08a (as `regen_keep.rs`).
+    ("world_digest.rs", 761),
     ("world_summary.rs", 129),
     ("zero_factions_tests.rs", 369),
 ];

@@ -238,9 +238,9 @@ impl ExportSnapshot {
         // water, as `export_render_with` does on the live world.
         let shade = i.shade.clone().filter(|s| s.len() == i.field.len());
         let shaded: &[f32] = shade.as_deref().map_or(&i.field, |s| s.as_slice());
-        // Ruling BO: the forced lakes reach `sdf_biomes`' band here too, as
-        // on screen (`RenderCtx::with_map_scale_forced`).
-        let pre = GridPrecompute::build_split(shaded, &i.field, &i.temperature, &i.rainfall, flow, gw, gh, i.sea_level, i.world, &i.appearance, Some(i.map_width_km), i.forced_lakes.as_deref());
+        // Ruling BO's forced lakes and the volcano table's kept maar lakes (L-07)
+        // reach `sdf_biomes`' band here too, as on screen (`RenderCtx::with_map_scale_forced`).
+        let pre = GridPrecompute::build_split(shaded, &i.field, &i.temperature, &i.rainfall, flow, gw, gh, i.sea_level, i.world, &i.appearance, Some(i.map_width_km), i.forced_lakes.as_deref(), i.litho.as_ref().and_then(|l| l.volcanoes.as_deref()).map(|v| v.as_slice()));
         let lithology = i.litho.as_ref().map(|l| cartalith_civ::build_lithology(shaded, &l.age, &l.volcanic, &l.crust, &l.resistance, &i.rainfall, i.sea_level));
         let volcano_index = i
             .litho

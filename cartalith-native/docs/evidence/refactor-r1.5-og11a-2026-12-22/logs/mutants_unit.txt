@@ -1,0 +1,7 @@
+control asserts_finite green
+control kept_maar_lake green
+KILLED L-07 band drops the table
+KILLED L-07 screen caller drops it
+KILLED L-07 cached caller drops it
+KILLED H-02 NaN only, infinity passes
+KILLED H-02 no assert

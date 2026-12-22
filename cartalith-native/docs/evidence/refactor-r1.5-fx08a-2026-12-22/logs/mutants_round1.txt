@@ -1,0 +1,55 @@
+KILLED      labels                         a_save_from_before_the_record_keeps_its_data; a_save_without_its_hydrology_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothi
+KILLED      icons                          a_save_from_before_the_record_keeps_its_data; a_save_without_its_hydrology_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothi
+KILLED      pois                           FAIL: a refusal leaves the world alone; a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      poi_counter                    a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      custom_pins                    a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      ways_routes                    a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      routes                         a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      region                         a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      journeys                       a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      journeys_always_relaid         a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      journeys_missing_stop_dropped  a_dial_moved_and_put_back_loses_nothing
+KILLED      frozen_towns                   a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; auto_populate_keeps_the_edits_too; a_dial_moved_and_put_back_loses_nothing
+KILLED      paint                          a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      painted_borders                a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      name_stream                    a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      colour_paint                   a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      landmark_names                 a_regenerate_with_nothing_changed_gives_back_every_member
+KILLED      sculpt_not_applied             a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+SURVIVED    sculpt_locks
+KILLED      sculpt_log                     a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      sculpt_draft                   a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      forced_lakes                   a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      conflicts                      a_regenerate_with_nothing_changed_gives_back_every_member; auto_populate_keeps_the_edits_too; a_dial_moved_and_put_back_loses_nothing
+KILLED      vault_links                    a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      timeline_decisions             a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      timeline_range                 a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      map_snapshots                  a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      events                         a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      foreign_entries                a_regenerate_with_nothing_changed_gives_back_every_member
+KILLED      world_name                     a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      timeline_years                 a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+SURVIVED    year
+KILLED      roster                         a_save_without_its_hydrology_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      religions                      a_regenerate_with_nothing_changed_gives_back_every_member; auto_populate_keeps_the_edits_too; a_dial_moved_and_put_back_loses_nothing
+KILLED      names_tracked                  a_save_without_its_hydrology_keeps_its_data
+KILLED      shown_year                     a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      belief                         a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+SURVIVED    region_names_and_ids
+KILLED      derive_again                   a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      place_names                    a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      place_tier                     a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      place_faction                  a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      place_population               a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      place_extras                   a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      deleted_places                 a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      hand_placed                    a_save_without_its_hydrology_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      hand_placed_extras             a_regenerate_with_nothing_changed_gives_back_every_member; a_dial_moved_and_put_back_loses_nothing
+KILLED      parked                         a_save_without_its_hydrology_keeps_its_data; auto_populate_keeps_the_edits_too; a_dial_moved_and_put_back_loses_nothing
+KILLED      old_ids                        a_save_without_its_hydrology_keeps_its_data; a_save_from_before_the_record_keeps_its_data; a_regenerate_with_nothing_changed_gives_back_every_member; auto_populate_keeps_the_edits_too; a_
+KILLED      new_ids_from_one               a_regenerate_with_nothing_changed_gives_back_every_member
+SURVIVED    road_ids
+KILLED      saved_log                      every_kind_is_in_the_edited_world; a_regenerate_with_nothing_changed_gives_back_every_member
+KILLED      saved_record                   auto_populate_keeps_the_edits_too; every_kind_is_in_the_edited_world; a_dial_moved_and_put_back_loses_nothing; a_regenerate_with_nothing_changed_gives_back_every_member
+KILLED      saved_parked                   a_save_without_its_hydrology_keeps_its_data; auto_populate_keeps_the_edits_too; a_dial_moved_and_put_back_loses_nothing
+KILLED      saved_borders                  every_kind_is_in_the_edited_world; a_regenerate_with_nothing_changed_gives_back_every_member

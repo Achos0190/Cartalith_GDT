@@ -4919,7 +4919,7 @@ pub struct RenderCtx<'a> {
     /// a different biome ([`build_biome_boundary_dist`]). Empty by
     /// construction, on `river_sdf`'s contract; where it is empty the
     /// ecotone widener is the literal `1.0`, not a computed one.
-    biome_bd: Cow<'a, [f32]>,
+    pub(crate) biome_bd: Cow<'a, [f32]>,
     /// Per-cell "near water" tint strength (`build_hydro_wetness`). All
     /// `0.0` when `appearance.hydro_wet_strength == 0`, which is the
     /// reference's own state.
@@ -5086,7 +5086,7 @@ pub struct GridPrecompute {
     ao: Vec<f32>,
     coast_sdf: Vec<f32>,
     river_sdf: Vec<f32>,
-    biome_bd: Vec<f32>,
+    pub(crate) biome_bd: Vec<f32>,
     hydro_wet: Vec<f32>,
     lights: Vec<(f64, f64, f64, f64)>,
     coast_d: Vec<f32>,
@@ -5153,17 +5153,17 @@ impl GridPrecompute {
         map_width_km: Option<f64>,
         forced_lakes: Option<&[u8]>,
     ) -> Self {
-        Self::build_split(field, field, temperature, rainfall, flow, gw, gh, sea_level, world, appearance, map_width_km, forced_lakes)
+        Self::build_split(field, field, temperature, rainfall, flow, gw, gh, sea_level, world, appearance, map_width_km, forced_lakes, None)
     }
 
-    /// [`Self::build_forced`] over two heights (RV-3): `field`, the one the
-    /// map is shaded from (`WorldGen::valley_shade_field`), for the relief
-    /// rasters -- AO and its sky/shadow folds, the crest strokes -- and
-    /// `water`, the world's own, for everything that decides or colours
-    /// water -- the smoothed bathymetry and its shade, the wave and coast
-    /// distances, the biome-boundary distance. `build_forced` is this with
+    /// [`Self::build_forced`] over two heights (RV-3): `field`, the one the map is shaded from
+    /// (`WorldGen::valley_shade_field`), for the relief rasters -- AO and its sky/shadow folds, the crest strokes --
+    /// and `water`, the world's own, for everything that decides or colours water -- the smoothed bathymetry and its
+    /// shade, the wave and coast distances, the biome-boundary distance. `build_forced` is this with
     /// `water == field`, byte for byte. A context over the result attaches
-    /// `water` with [`RenderCtx::with_precomputed_water_height`].
+    /// `water` with [`RenderCtx::with_precomputed_water_height`]. `keep` is the world's volcano table, whose maar
+    /// lakes get the biome band too ([`grid_biome_boundary_dist`]); `None` only for a world without one, so the app's
+    /// callers use this function and `build`/`build_forced`, which pass `None`, are for tests and harnesses.
     #[allow(clippy::too_many_arguments, dead_code)]
     pub fn build_split(
         field: &[f32],
@@ -5178,6 +5178,7 @@ impl GridPrecompute {
         appearance: &TerrainAppearance,
         map_width_km: Option<f64>,
         forced_lakes: Option<&[u8]>,
+        keep: Option<&[cartalith_terrain::PlacedEdifice]>,
     ) -> Self {
         let sea_h = smooth_sea_h(water, gw, gh, world);
         let sea_shade = sea_shade_from(&sea_h, gw, gh, appearance);
@@ -5216,7 +5217,7 @@ impl GridPrecompute {
                 river_sdf = build_river_sdf(flow, gw, gh, river_thresh);
             }
             if appearance.sdf_biomes > 0.0 {
-                biome_bd = grid_biome_boundary_dist(water, temperature, rainfall, gw, gh, sea_level, world, forced_lakes, LakeBalanceInputs::when(appearance.lake_balance, appearance.lake_inflow_fill, flow, temperature));
+                biome_bd = grid_biome_boundary_dist(water, temperature, rainfall, gw, gh, sea_level, world, forced_lakes, keep, LakeBalanceInputs::when(appearance.lake_balance, appearance.lake_inflow_fill, flow, temperature));
             }
         }
         GridPrecompute { sea_h, sea_shade, ao, coast_sdf, river_sdf, biome_bd, hydro_wet, lights, coast_d, crest, relief_h, river_thresh, map_width_km, gw, gh }
@@ -5352,7 +5353,7 @@ impl<'a> RenderCtx<'a> {
         appearance: TerrainAppearance,
     ) -> Self {
         let split = water.len() == gw * gh && !std::ptr::eq(water, field);
-        let p = GridPrecompute::build_split(field, if split { water } else { field }, temperature, rainfall, flow, gw, gh, sea_level, world, &appearance, None, None);
+        let p = GridPrecompute::build_split(field, if split { water } else { field }, temperature, rainfall, flow, gw, gh, sea_level, world, &appearance, None, None, None);
         RenderCtx {
             field,
             temperature,
@@ -5498,22 +5499,21 @@ impl<'a> RenderCtx<'a> {
     /// `build_color_texture`.
     #[allow(dead_code)]
     pub fn with_map_scale(self, map_width_km: f64) -> Self {
-        self.with_map_scale_forced(map_width_km, None)
+        self.with_map_scale_forced(map_width_km, None, None)
     }
 
     /// [`Self::with_map_scale`], with Ruling BO's forced-lake mask
-    /// (`WorldGen::forced_lake_mask`) applied to the water classification the
-    /// `sdf_biomes` leg classifies biomes from -- so the biome band a lake's
-    /// shore gets is drawn round a forced lake too, as the drawn water,
-    /// Sample and routing already treat it (`STATUS.md`, "Map-data
-    /// residuals"). Only `biome_bd` reads the mask; the river SDF and its
-    /// threshold do not depend on water bodies at all.
+    /// (`WorldGen::forced_lake_mask`) applied to the water classification the `sdf_biomes` leg classifies biomes from
+    /// -- so the biome band a lake's shore gets is drawn round a forced lake too, as the drawn water, Sample and
+    /// routing already treat it (`STATUS.md`, "Map-data residuals"). Only `biome_bd` reads the mask; the river SDF and
+    /// its threshold do not depend on water bodies at all.
     ///
-    /// `None` is [`Self::with_map_scale`] byte for byte, and must stay so:
-    /// every world without a forced lake, and every golden, goes through it.
-    /// A mask of the wrong length is ignored ([`apply_forced_lakes`]).
+    /// `None` is [`Self::with_map_scale`] byte for byte, and must stay so: every world without a forced lake, and
+    /// every golden, goes through it.
+    /// A mask of the wrong length is ignored ([`apply_forced_lakes`]). `keep` is the world's volcano table, for the same
+    /// leg: a maar lake the map keeps gets its band (L-07). `None` only for a world without one.
     #[allow(dead_code)]
-    pub fn with_map_scale_forced(mut self, map_width_km: f64, forced_lakes: Option<&[u8]>) -> Self {
+    pub fn with_map_scale_forced(mut self, map_width_km: f64, forced_lakes: Option<&[u8]>, keep: Option<&[cartalith_terrain::PlacedEdifice]>) -> Self {
         let (gw, gh) = (self.gw, self.gh);
         if self.appearance.sdf_rivers > 0.0
             && let Some(flow) = self.flow
@@ -5533,7 +5533,7 @@ impl<'a> RenderCtx<'a> {
         if self.appearance.sdf_biomes > 0.0 {
             // The world's height, not the shaded one (RV-3): this classifies
             // water bodies.
-            self.biome_bd = Cow::Owned(grid_biome_boundary_dist(self.water_height(), self.temperature, self.rainfall, gw, gh, self.sea_level, self.world, forced_lakes, LakeBalanceInputs::when(self.appearance.lake_balance, self.appearance.lake_inflow_fill, self.flow, self.temperature)));
+            self.biome_bd = Cow::Owned(grid_biome_boundary_dist(self.water_height(), self.temperature, self.rainfall, gw, gh, self.sea_level, self.world, forced_lakes, keep, LakeBalanceInputs::when(self.appearance.lake_balance, self.appearance.lake_inflow_fill, self.flow, self.temperature)));
         }
         self
     }
@@ -15533,15 +15533,15 @@ pub fn keep_maar_lakes(class: &mut [u8], before: &[u8], edifices: &[cartalith_te
 /// classified a forced lake as the land biome under it -- no band.
 ///
 /// `forced: None` computes exactly what this leg computed before the mask
-/// existed. It must never be given a mask built over another grid: that is
-/// [`apply_forced_lakes`]' length check, which ignores it. It is NOT the LOD
-/// tile's own per-tile raster (`render_biome_tile_rgba`), which follows the
-/// reference in treating only below-sea cells as water and so draws no band
-/// at any lake, natural or forced.
+/// existed. `keep` is the world's volcano table (Ruling DJ item 2): the map keeps a maar's lake where the floor or the
+/// balance would drop it, so the band follows it (until 2026-12-22 it did not: L-07, Ruling LC item 18). `forced` must
+/// never be a mask built over another grid ([`apply_forced_lakes`]' length check ignores one). It is NOT the LOD
+/// tile's own per-tile raster (`render_biome_tile_rgba`), which follows the reference in treating only below-sea cells
+/// as water and so draws no band at any lake, natural or forced.
 #[allow(clippy::too_many_arguments)]
-fn grid_biome_boundary_dist(field: &[f32], temperature: &[f32], rainfall: &[f32], gw: usize, gh: usize, sea_level: f64, world: bool, forced: Option<&[u8]>, balance: Option<LakeBalanceInputs>) -> Vec<f32> {
-    // Ruling CC's floor and Ruling BO's mask, in `water_bodies_floored`'s order.
-    let class = water_bodies_floored_balanced(field, rainfall, gw, gh, sea_level, world, forced, None, balance).classification;
+fn grid_biome_boundary_dist(field: &[f32], temperature: &[f32], rainfall: &[f32], gw: usize, gh: usize, sea_level: f64, world: bool, forced: Option<&[u8]>, keep: Option<&[cartalith_terrain::PlacedEdifice]>, balance: Option<LakeBalanceInputs>) -> Vec<f32> {
+    // Ruling CC's floor, Ruling DJ's maar lakes and Ruling BO's mask, in `water_bodies_floored_balanced`'s order.
+    let class = water_bodies_floored_balanced(field, rainfall, gw, gh, sea_level, world, forced, keep, balance).classification;
     let biome = cartalith_civ::build_biome_raster(&class, temperature, rainfall);
     build_biome_boundary_dist(&biome, gw, gh)
 }
@@ -16225,7 +16225,7 @@ mod shore_tests {
     /// and a map scale attached, with or without a forced-lake mask.
     fn biome_ctx<'a>(field: &'a [f32], rain: &'a [f32], temp: &'a [f32], gw: usize, gh: usize, forced: Option<&[u8]>) -> RenderCtx<'a> {
         let a = TerrainAppearance { sdf_biomes: 0.4, ..TerrainAppearance::default() };
-        RenderCtx::with_appearance(field, temp, rain, None, gw, gh, SL, false, 70.0, -70.0, a).with_map_scale_forced(800.0, forced)
+        RenderCtx::with_appearance(field, temp, rain, None, gw, gh, SL, false, 70.0, -70.0, a).with_map_scale_forced(800.0, forced, None)
     }
 
     /// Raw `f32` bit patterns, so comparisons are bit-for-bit (a plain `==` on floats
@@ -16460,7 +16460,7 @@ mod valley_split_tests {
         let s = ctx(&shaded, &rain, &temp).with_water_height(&truth);
         assert_eq!(bits(&s.sea_h), bits(&t.sea_h));
         assert_eq!(bits(&s.sea_shade), bits(&t.sea_shade));
-        let split = GridPrecompute::build_split(&shaded, &truth, &temp, &rain, None, GW, GH, SL, false, &a, Some(800.0), None);
+        let split = GridPrecompute::build_split(&shaded, &truth, &temp, &rain, None, GW, GH, SL, false, &a, Some(800.0), None, None);
         let water = GridPrecompute::build_forced(&truth, &temp, &rain, None, GW, GH, SL, false, &a, Some(800.0), None);
         let relief = GridPrecompute::build_forced(&shaded, &temp, &rain, None, GW, GH, SL, false, &a, Some(800.0), None);
         assert_eq!(bits(&split.sea_h), bits(&water.sea_h));
@@ -16468,7 +16468,7 @@ mod valley_split_tests {
         assert_eq!(bits(&split.ao), bits(&relief.ao), "AO is the shaded relief's");
         assert_ne!(bits(&split.ao), bits(&water.ao), "premise: the pit moves AO");
         // `build_forced` is `build_split` with one height, byte for byte.
-        let same = GridPrecompute::build_split(&truth, &truth, &temp, &rain, None, GW, GH, SL, false, &a, Some(800.0), None);
+        let same = GridPrecompute::build_split(&truth, &truth, &temp, &rain, None, GW, GH, SL, false, &a, Some(800.0), None, None);
         assert_eq!(bits(&same.ao), bits(&water.ao));
         assert_eq!(bits(&same.sea_h), bits(&water.sea_h));
         // And the attach-only builder leaves the precompute's sea alone.

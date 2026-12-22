@@ -496,6 +496,7 @@ mod tests {
             village_tids: Default::default(),
             belief: Vec::new(),
             belief_seed_key: Vec::new(),
+            places: Default::default(),
             territory_year: None,
             names_tracked: false,
         }

@@ -1,0 +1,2 @@
+control _factioncolour_probe green
+cancel_in_a_rebuild_untold KILLED | _factioncolour_probe | FCO FAIL picker torn down by a rebuild: the pins' colours are the engine's, one per faction  -- 6 colours for 6 factions

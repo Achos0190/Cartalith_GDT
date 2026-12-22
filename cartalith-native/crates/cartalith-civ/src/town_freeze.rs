@@ -301,6 +301,10 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
     .collect()
 }
 
+/// The members of [`switch_record`] that are a fact about one town rather than a parameter of the world. A comparison
+/// with the world's parameters must leave them out; a comparison of two records of the same town must not.
+pub const PER_TOWN_SWITCHES: &[&str] = &["civ_bank_origin"];
+
 /// The names of the switches that differ between a recorded set and today's. **A switch absent from `recorded`
 /// reads as off** (scope §4.1, §7 MUST): a build that adds a switch does not make every older frozen town differ;
 /// it differs only where the new switch is on. Sorted, so a report reads the same every time.

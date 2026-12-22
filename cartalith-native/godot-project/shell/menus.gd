@@ -3493,7 +3493,7 @@ var _generate_in_world := false
 ##
 ## The SAME command as the short tablet bar's World ▸ Generate world (`_world()`, EDIT W5): one id
 ## (`ID_WORLD_RUN_PIPELINE`, 710), one dispatcher arm (`_on_world()`, connected here), one guarded path
-## (`world_workspace.gd::_regenerate_live()`, which asks before discarding hand-authored work), one tooltip
+## (`world_workspace.gd::_regenerate_live()`, which asks before anything is lost), one tooltip
 ## (`RUN_PIPELINE_TIP`). One id is what keeps a rebind and a quick-bar pin (`menu:710`) the same command on
 ## every form factor. Ctrl+R is the tablet's key already; on the PC nothing else binds it (`check_symbols.sh`,
 ## keys section). Session mode disables the row (`_session_gate_row`), as it does New world….
@@ -3524,7 +3524,7 @@ func _build_generate_world_row(p: PopupMenu) -> void:
 ## "The engine has no partial recompute" removed 2026-09-24 (ALIGNMENT_
 ## AUDIT Part 2 B6): `recompute_stale_stages`/`recompute_civilisation`
 ## exist; Generate itself always runs every stage.
-const RUN_PIPELINE_TIP := "Runs the whole generation pipeline -- the same path the WORLD dock's own Generate button uses: it asks first if the world holds hand-authored work (sculpt stamps, icons, labels, paint, routes, hand-drawn ways) a regenerate would discard. Every stage runs, from the start. On a sculpted world it is locked until you tick \"I understand generating discards my sculpting\" under the WORLD dock's Generate world (Ruling JR)."
+const RUN_PIPELINE_TIP := "Runs the whole generation pipeline -- the same path the WORLD dock's own Generate button uses: everything you placed, drew, painted or changed is kept, and it asks first if something cannot be. Every stage runs, from the start. With another seed or size it makes a different world; on a sculpted world it is then locked until you tick \"I understand my sculpting is lost\" under the WORLD dock's Generate world."
 
 ## Records ▸ Factions…'s tooltip while the window opens on the last faction viewed (shipped
 ## behaviour, until the host has `current_faction()`). The shipped string, moved here unchanged.
@@ -9091,10 +9091,7 @@ func _on_view(id: int) -> void:
 func _world(p: PopupMenu) -> void:
 	## `world_workspace.gd::_regenerate_live()` -- the guarded path the WORLD
 	## dock's own Generate button already uses (`_on_generate_pressed()`),
-	## not `app.gd::_run_pipeline()`, which skips the discard prompt, that the
-	## tool-options RUN button calls. Guarded is the safer of the two real
-	## candidates: it asks first when the world holds hand-authored work a
-	## regenerate would discard (`_authored_inventory()`), which is the
+	## which asks first when something would be lost (FX-08b), the
 	## disclosure Owner ruling 9 asks every regenerate to carry.
 	## Canvas: `sc:'⌘R'` -- this project's `⌘` = `KEY_MASK_CTRL`, the same
 	## convention `_live(p, "Save project", ID_SAVE, KEY_MASK_CTRL | KEY_S)`
@@ -9139,7 +9136,7 @@ func _world(p: PopupMenu) -> void:
 	p.id_pressed.connect(_on_file)
 
 ## Dispatcher for the tablet World menu and File ▸ Generate world: Generate world calls the world workspace's guarded
-## `_regenerate_live()` (asks before discarding authored work); the mode rows select the
+## `_regenerate_live()` (asks before anything is lost); the mode rows select the
 ## WORLD domain's mode a or b; Seed and size opens New world. Calls are `has_method`-guarded.
 func _on_world(id: int) -> void:
 	match id:

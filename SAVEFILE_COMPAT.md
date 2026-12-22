@@ -1177,11 +1177,12 @@ archive) or `"incomplete"` (a member it could not honour, with a warning). An
 layer, and every readout that needs the substrate says so — that the save does
 not carry the hydrology and tectonic rasters — rather than that it has no
 civilisation layer. The advice differs by layout (`substrate::needs_substrate`,
-2026-09-24). A tree project is told to regenerate and save again, and that a
-regenerate places the settlements afresh and keeps no labels or icons. A flat
-legacy archive (§15) is **not** told to regenerate: that would discard the
-settlements, labels and icons Ruling AU imported, and no path carries them across
-one. It is told what is unavailable and why.
+2026-09-24). A tree project is told to regenerate and save again, and that its
+labels, icons and other work are kept (FX-08, 2026-12-22: a regenerate of the
+open world keeps the user's data). A flat legacy archive (§15) is told what is
+unavailable and why, and that a regenerate keeps its settlements, labels and
+icons but makes the land again by this implementation's rules, which are not the
+browser app's.
 
 **What it costs** (measured 2026-09-24, `measure_a_real_save`, the shell's
 default parameters at 2048 × 1311, seed 24601, no civilisation layer): the
@@ -1454,6 +1455,21 @@ a score, and a reader that reads `0` MUST treat that as "not recorded" rather
 than as "unsuitable site".
 | `settlements[].trade` | object | MAY | `exports` and `imports`, each an array of resource key strings. Unknown keys MUST be ignored. Absent: no trade profile. |
 | `settlements[].extras` | object | MAY | Author-editable fields with no generator equivalent. All members optional. `age` is an integer or `null` (`null` = infer from population). `walls` is a boolean or `null` (`null` = automatic). `traits` is an array of strings in insertion order; order is significant and MUST be preserved. `founded` (added 2026-11-16, owner Ruling FO item 1) is an integer year on the civilisation timeline's axis (year 0 is the world as generated; negative is before it; magnitude at most 1 000 000) or **absent**. **Absent means unknown, never a year**: a writer MUST omit the member rather than write `null` or `0` for an unknown founding year (year `0` is a real year and MUST round-trip as `0`), and a reader MUST read an `extras` object without it, which is every save written before this field, as unknown and MUST NOT stamp one on load (`civ.founding_year` also loads off when its key is absent). An `extras` object whose only non-default member is `founded` is still written. `name_given` (added 2026-11-17, owner Ruling FZ item 4) is a boolean, written **only when `true`**: the settlement's name was typed by hand, so "Rename all" never touches it. Absent means "not recorded as hand-given"; whether that means *generated* is `entities/name_styles.json`'s `names_tracked`. |
+
+**What the user made, beside what was generated (FX-08, 2026-12-22).** A regenerate of the open world keeps the user's own
+work, and these members of the document are what it needs to tell the two apart. Each is **left out when empty** and absent
+in every older archive; a reader MUST NOT take an absent one for "nothing was generated" or "nothing was removed".
+
+| Member | Meaning |
+|---|---|
+| `generated` | `{places, factions, set?, faction_set?}`: the places as the generator made them (rows as in `settlements`), each faction's seeded `[culture, ag_tech]` by faction id, and the fields the user set: `set` is `id -> ["name", …]`, `faction_set` is `id -> [culture, ag_tech]` as booleans. |
+| `parked` | The places a regenerate found no room for: `{id, generated?, place?, reason, set?, placed?}`. `generated` absent is a place the user put down, `place` absent one the user deleted. `reason` is `no_place`, `water`, `taken` or `unrecorded`; an unknown word reads as `no_place`. |
+| `placed` | What the generator had made of a parked place that the user put back on the map; rows as in `parked`. |
+| `claim_paint` | The borders painted by hand, as runs of `first cell, length, faction`. `rasters/territory.i32` holds them merged with the computed ones. |
+| `network` | `{roads, lanes, gone_roads?, gone_lanes?}`: the ways as the router laid them. A row of `roads` is `[[end, end, ordinal], way id]`; a row of `lanes` is `[[end, end, ordinal], [x, y, x, y, points]]`, the cells of its two ends and its number of points; `gone_roads` and `gone_lanes` hold `[end, end, ordinal]` alone, for ways the user removed that this world would not have anyway. An end is a settlement id, or for a river mouth `2^52 + row * 2^20 + column`. A way in `roads` or `lanes` that is not on the map was removed by the user. |
+| `road_order`, `seat_order` | Settlement ids, only between a deletion and the next recompute: the list that the ends of the roads and the seats of the provinces still count in. |
+| `named_provinces`, `named_landmasses` | The names a rename-all gave: rows `[seat's settlement id, name]` and `[[cells, min x, min y, max x, max y], name]`. |
+| `cleared` | Any of `"claims"`, `"ways"`, `"places"`: what the user cleared as a whole. |
 
 ### 9.2 `entities/factions.json`
 
@@ -2551,7 +2567,7 @@ any of them; none is required to display a world.
 | `library/travel.json` | every **custom** animal, vehicle, vessel and party preset | Stock entries are deliberately absent: they are read-only by construction and rebuilt identically on every launch, so storing them would store one build's constants. A restore replaces the custom half and leaves stock alone. |
 | `library/settlement_types.json` | the user's settlement types: `{"types": [{"id", "name", "kind", "specialisation", "traits": [...], "walls", "age_mode", "age_years", "name_pool", "usage_count"}], "faction_defaults": {"<faction index>": "<type id>"}}` | Written by the shell's `SettlementTypeStore.document()`, only when there is at least one type or faction default. An **absent** slot means "no types" and clears the outgoing project's on open; so does a document that does not parse. A type row with no `id` is skipped. |
 | `drafts/paint.json` | the three committed paint layers, each a sparse `[index, value, …]` pair list, plus `gw`/`gh` | An index means nothing without the grid: a reader MUST refuse a document whose `gw`/`gh` are not the world's, because a layer decoded against a different grid is a scrambled picture, not a smaller one. |
-| `drafts/sculpt.json` | the uncommitted stamp stack as *recipes* (feature key, seed, stroke points, globals, that feature's controls, `hidden`), plus the armed feature and next stroke's seed | Recipes, not height deltas — that is what makes a draft non-destructive. Same grid rule as `paint.json`, for the same reason: a stroke point is a grid-cell coordinate. **`committed` (Ruling JT item 2, 2026-12-08)**: an optional boolean, `true` when the world's heightmap holds a committed sculpt (a commit bakes the stamps into `rasters/heightmap` and empties the stack, so the stack alone cannot say so). Written **only when `true`**, so a save of an unsculpted world, and every document written before the ruling, is byte-identical; absent reads as `false`. The shell reads it on open so the reopened world keeps Generate locked (Ruling JR); a generate starts a fresh editor, so the next save omits it. An importer of another file's draft (`sculpt_restore_document`) MUST NOT take it: those commits are another world's. |
+| `drafts/sculpt.json` | the uncommitted stamp stack as *recipes* (feature key, seed, stroke points, globals, that feature's controls, `hidden`), plus the armed feature and next stroke's seed | Recipes, not height deltas — that is what makes a draft non-destructive. Same grid rule as `paint.json`, for the same reason: a stroke point is a grid-cell coordinate. **`committed` (Ruling JT item 2, 2026-12-08)**: an optional boolean, `true` when the world's heightmap holds a committed sculpt (a commit bakes the stamps into `rasters/heightmap` and empties the stack, so the stack alone cannot say so). Written **only when `true`**, so a save of an unsculpted world, and every document written before the ruling, is byte-identical; absent reads as `false`. The shell reads it on open so the reopened world locks Generate for any other seed, size or type (Ruling JR, as Ruling LC item 12 narrowed it); a new world starts a fresh editor, so its save omits it, while a regenerate of the same world applies the strokes again and keeps it. An importer of another file's draft (`sculpt_restore_document`) MUST NOT take it: those commits are another world's. **Since 2026-12-22 (FX-08)**, each left out when empty: **`baked`**, what was committed to the ground, in order: `{op: "sculpt", stamps}`, `{op: "Center landmasses", offset}` (columns turned), or `{op}` with the name of an edit that cannot be applied again; **`unlogged`**, `true` when strokes were committed before the app recorded them **and** `baked` holds a sculpt commit (without one `committed` alone says it); **`layer`** `{documents, claims?}`, the settlement layer while "Center landmasses" holds it off the map: the entity documents by slot, already turned, and each recorded year's borders as runs. |
 
 See §16.3 for what a restored sculpt draft still cannot do, and §16.5 for why
 the binary half of the asset library stayed out.
@@ -3463,9 +3479,10 @@ An in-progress measurement chain, a half-drawn polyline, the currently armed
 brush. These are the state of a gesture, not of a project. Nothing that would
 be discarded by clicking elsewhere is stored.
 
-The Territory tool's paint layer is not stored either: `rasters/territory.i32`
-already holds every committed stroke merged in. A reopened project's Territory
-tool therefore starts from the saved claim grid with no paint, and a subtract
+The Territory tool's painted cells are stored since 2026-12-22 (§9.1
+`claim_paint`); `rasters/territory.i32` holds them merged with the computed
+borders. An archive without `claim_paint` reopens with no paint over the saved
+claim grid, and there a subtract
 stroke restores the saved owner rather than the one the generator first
 computed — the same base a jump to a recorded year gives it. An archive with
 no `rasters/territory.i32` (§8.1: "No territory") reopens with no claim grid
@@ -4022,7 +4039,7 @@ A caller-owned document slot (registered in `cartalith-io`'s `DOCUMENT_SLOTS`, l
 
 - **Written only when there is at least one bookmark**, so older archives and untouched projects carry no such member and stay byte-identical.
 - **Reading**: absent means no bookmarks (an open drops the outgoing world's). Text that is not a JSON object, or a `version` that is not a positive number, adds "The bookmarks in this project could not be read" to the open's notes; a `version` above 1 adds "…were saved by a newer version of Cartalith"; in both cases the project opens with no bookmarks and the member is left as it is in the file. An entry without a string `kind` or a numeric `id` is dropped and counted in the notes, never repaired. At most 200 bookmarks are read (`BOOKMARKS_MAX`); the rest are dropped and counted.
-- A generate drops the bookmarks (a new world renumbers its settlements); an open restores the project's own.
+- A new world drops the bookmarks; a regenerate that keeps the user's data keeps them (FX-08, 2026-12-22); an open restores the project's own. While a bookmarked settlement is not on the map (it waits, or "Center landmasses" holds the layer), its `id` is **minus the settlement's own id**: no row, so an older build shows it as gone, with its name.
 - **Not in this slot, and not in the world file at all**: the Context panel's arrangement (which tabs, in which order), which is per user, in the `[context_panel]` section of `cartalith_settings.cfg` (`DccSettings.context_panel_read()`); and the selection history the Recent list shows, which is session-only.
 - Forward compatibility: an older build ignores the unknown member (§14.3) and opens the project without the bookmarks. Whether it keeps the member when it saves is §6.2's rule for unknown entries; this change did not test an older build.
 
@@ -4041,5 +4058,6 @@ An **engine-owned** document slot (registered in `cartalith-io`'s `DOCUMENT_SLOT
 - `styles` are **copies of the user-library styles this world uses** (the world default's and every faction's culture key that starts `style:`), each as the canonical CSV `cartalith_civ::name_style::export_style` writes (the format is `cartalith_civ::name_style`'s module doc; `Name style`, `Syllables`, `[Section]` blocks with weighted fragment columns and `Template,Weight` blocks). A world therefore opens and names the same on a device whose library lacks the style. `world_default` is a built-in culture key or one of those keys, and is omitted when none is set. The roster's `culture` member (`entities/factions.json`) may hold a `style:<id>` key, stored verbatim like any culture key.
 - `names_tracked` says this build recorded which settlement names were hand-given (`settlements[].extras.name_given`). It is `true` for every world this build generated or re-populated and **absent (false) in every older save**. With it false no name is assumed generated: Rename all leaves every name alone unless the user ticks "also rename the names of unknown origin".
 - **Written only when there is something to say** (a generated world always writes `names_tracked`), so an older save that is opened and re-saved without a style or a default writes the bytes it wrote before. **Reading**: absent means no styles, no default, untracked names, with no warning. A style whose CSV does not parse warns and is dropped (the faction that used it keeps its stored key and names in the built-in culture until reassigned); a default naming a style not in the file warns and leaves the world without a default. Nothing is repaired.
+- Also written while "Center landmasses" holds the settlement layer off the map (§12, `drafts/sculpt.json`'s `layer`); `names_tracked` is then that layer's.
 - Opening another project drops the previous project's styles. An older build ignores the member (§14.3) and the `style:` culture keys read as `common` there.
 - Tests: `name_style_bridge.rs` (the document round trip, warnings, rename-all rules), `name_style.rs` (parser, bad rows by line, weights, export-import identity for all seven cultures), `params_mapping.rs` (`name_unnamed_kinds` loads off when absent).

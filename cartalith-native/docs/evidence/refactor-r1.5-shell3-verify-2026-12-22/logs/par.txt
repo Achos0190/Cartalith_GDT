@@ -1,0 +1,14 @@
+par_test: FAIL  passed 7713  failed 2  ignored 249  binaries 88  wall 605s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs)
+  PROBLEM: layering-36f4c96fd444569f.exe: exit 101, 2 failed: godot_free_lines_never_rise, the_ratchets_fail_on_growth_and_on_a_new_include
+---- godot_free_lines_never_rise ----
+RATCHET Godot-free lines in cartalith-godot/src: 138536 now, ceiling 138527, 134 files; fell in 5 files (pin may be lowered)
+
+thread 'godot_free_lines_never_rise' (23516) panicked at crates\cartalith-engine\tests\layering.rs:1166:5:
+Godot-free lines rose in cartalith-godot/src (total 138536 against a ceiling of 138527):
+  regen_turn.rs: 329 -> 368 (+39)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+---- the_ratchets_fail_on_growth_and_on_a_new_include ----
+
+thread 'the_ratchets_fail_on_growth_and_on_a_new_include' (10136) panicked at crates\cartalith-engine\tests\layering.rs:1192:5:
+the control (today's measurement) must pass
+par rc 1

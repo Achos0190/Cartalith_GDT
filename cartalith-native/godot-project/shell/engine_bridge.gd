@@ -102,6 +102,76 @@ signal sculpt_draft_changed()
 ## Ruling JR: `generate_locked()` may have changed its answer (a new sculpt stamp, the unlock box, a different world).
 ## Listeners re-read `generate_locked()`; the signal carries nothing so it can never carry a stale answer.
 signal generate_lock_changed()
+
+# -- FX-08b: a regenerate keeps the user's own work (Ruling LC items 3, 10, 12, 22, 27) ----------------------------
+
+## Just before the settlements leave the map or are placed anew (a keeping run, a turn), while they can still be read:
+## whoever holds one by its place in the list has to note its id now.
+signal world_about_to_move()
+## "Center landmasses" turned the map by this many columns, and everything the engine holds with it. Points the shell keeps
+## itself move by the same: `x` becomes `fposmod(x - offset, grid width)`.
+signal world_turned(offset: int)
+## The waiting list may read differently now (`regenerate_unfitted()`).
+signal waiting_changed()
+
+## Whether the run under way, or the last finished one, kept the user's work (`regenerate_sized`). Listeners of
+## `generation_finished` read it before they forget something of the old world's.
+var last_run_kept := false
+## The request of the last `generate()`, so that a failed run can be tried again as it was.
+var last_request: Dictionary = {}
+## What Generate would ask for now (`NewWorldDialog.generate_request`, set by its `setup()`).
+var next_request := Callable()
+## A failed run left the user's work waiting in the engine; read through `regenerate_held()`.
+var _held := false
+
+## Whether the user's work waits in memory after a failed run: there is no world, it cannot be saved, and anything that
+## makes or opens another world, or closes the app, loses it.
+func regenerate_held() -> bool:
+	return _held and not has_world
+
+## What would be lost by leaving the open world now: unsaved changes, or work that waits after a failed run.
+func unsaved_work() -> bool:
+	return regenerate_held() or (has_world and world_dirty)
+
+## `WorldGen.regenerate_plan` for `request`, or for what Generate would ask for now: `{ok, reason?, held?, kept, lost}`.
+## `{}` while a run is on, with nothing to ask for, or with an engine that cannot keep anything.
+func regenerate_plan(request: Dictionary = {}) -> Dictionary:
+	if generating or not _has("regenerate_plan") or not _has("regenerate_sized"):
+		return {}
+	var r := request
+	if r.is_empty() and next_request.is_valid():
+		r = next_request.call()
+	if r.is_empty() or not String(r.get("archetype", "")).is_empty():
+		return {}
+	return world_gen.regenerate_plan(int(r["seed"]), float(r["width_km"]), int(r["grid_w"]), int(r["grid_h"]))
+
+## What is kept without fitting this world (`WorldGen.regenerate_unfitted`): the waiting list's rows. `[]` while a run is on.
+func regenerate_unfitted() -> Array:
+	if generating or not has_world or not _has("regenerate_unfitted"):
+		return []
+	return world_gen.regenerate_unfitted()
+
+## Puts the waiting settlement `id` back on the map (`WorldGen.civ_put_on_map`): `{ok, reason?, index?}`. Roads and borders
+## are stale afterwards, as after any new settlement.
+func civ_put_on_map(id: int) -> Dictionary:
+	if generating:
+		return {"ok": false, "reason": _BUSY_TEXT}
+	if not _has("civ_put_on_map"):
+		return {"ok": false, "reason": "this version of the engine cannot do it"}
+	var r: Dictionary = world_gen.civ_put_on_map(id)
+	if bool(r.get("ok", false)):
+		mark_world_dirty()
+		waiting_changed.emit()
+	return r
+
+## What a world opened without its hydrology and tectonic rasters is told, wherever something needs them. The engine's own
+## refusals say the same (`substrate.rs`).
+const REGENERATE_KEEPS_NOTE := "Regenerating adds them and keeps your settlements, labels, icons and other work. For a legacy .zip the land is made again by this app's rules, so it can look different."
+
+## The last run once more, as it was: what brings the user's work back after a failed one.
+func regenerate_again() -> void:
+	if not last_request.is_empty():
+		generate(last_request)
 signal project_saved(path: String) ## A `.zip` was written.
 ## A landmark pass finished, carrying that run's own reply dictionary.
 ## Deliberately not `generation_finished` -- see `landmark_run()` far below
@@ -245,6 +315,8 @@ var last_open_layout := ""
 ## Whatever the last `load_save()` could not use; reset to empty at the start of `load_save` and in
 ## `close_world`.
 var last_open_warnings := PackedStringArray()
+## Why the engine refused the last open, in its own words; "" when it opened or gave no reason.
+var last_open_error := ""
 ## Which engine-owned payloads the last `project_open()` actually applied --
 ## `project_open`'s own `restored` key (`"civ"`, `"labels"`, `"icons"`,
 ## `"ways"`, `"region"`, `"appearance"`, `"vault"`, `"landmark settings"`,
@@ -339,6 +411,8 @@ func _ready() -> void:
 	sculpt_draft_changed.connect(_on_draft_for_generate_lock)
 	world_loaded.connect(generate_lock_changed.emit)
 	generation_finished.connect(func(_ok: bool): generate_lock_changed.emit())
+	world_loaded.connect(waiting_changed.emit)
+	generation_finished.connect(func(_ok: bool): waiting_changed.emit())
 	_town_rev_api = world_gen.has_method("town_layouts_rev")
 	sized_api = _has("generate_sized") \
 		and _has("reference_grid_height") \
@@ -1078,6 +1152,7 @@ func generate(request: Dictionary, new_world: bool = false) -> void:
 		return
 	## Before the VRAM refusal below, whose own `generation_finished(false)` clears it again.
 	new_world_pending = new_world
+	last_run_kept = false
 	## PR-05, `Fallback when VRAM full ▸ Fail with error`. The check belongs
 	## here rather than in Rust: `generate_terrain` returns a world, not a
 	## `Result`, and "refuse and say why" is a UI act. The other two settings
@@ -1110,6 +1185,12 @@ func generate(request: Dictionary, new_world: bool = false) -> void:
 	_rules_before_restore = {}
 	if new_world or _makes_another_world(request):
 		_restore_new_world_rules()
+	## FX-08b: the open world made again keeps the user's work. A run that cannot keep it still runs, as a new world: the
+	## question was asked by whoever called (`WorldWorkspace._regenerate_live`).
+	last_request = request.duplicate(true)
+	last_run_kept = not new_world and bool(regenerate_plan(request).get("ok", false))
+	if last_run_kept:
+		world_about_to_move.emit()
 	## Snapshot the parameter table before the worker takes the engine: from
 	## here until `_finish`, `param_get` answers from this and nothing reaches
 	## a `#[func]` on the borrowed object.
@@ -1137,7 +1218,8 @@ func generate(request: Dictionary, new_world: bool = false) -> void:
 		int(request.get("grid_w", 2048)),
 		int(request.get("grid_h", 2048)),
 		String(request.get("archetype", "")),
-		_warm_wanted()))
+		_warm_wanted(),
+		last_run_kept))
 
 ## Ruling BZ item 3 (2026-10-10): whether a worker should end its run with
 ## `WorldGen.warm_render_caches()` -- building the water flood, the river
@@ -1194,9 +1276,14 @@ func _apply_civ_options(request: Dictionary) -> void:
 ## warm cannot race an edit (every editing path refuses while `generating`),
 ## and a world that changed after it anyway is caught by the render's own cache
 ## keys, which drop the warmed result rather than draw it.
-func _worker(seed_value: int, width_km: float, grid_w: int, grid_h: int, archetype: String, warm: bool = false) -> void:
+##
+## `keep`: the run that keeps the user's work (`regenerate_sized`). Anything but `true` is a failure there: a run that
+## stopped half way answers `false`, and one that died answers nothing.
+func _worker(seed_value: int, width_km: float, grid_w: int, grid_h: int, archetype: String, warm: bool = false, keep: bool = false) -> void:
 	var ok := true
-	if archetype.is_empty():
+	if keep:
+		ok = world_gen.regenerate_sized(seed_value, width_km, grid_w, grid_h) == true
+	elif archetype.is_empty():
 		## `generate*` answer `false` when they refused (the world is finalized) and generated nothing; an older library
 		## answers nothing (`null`), which is not a refusal. Without this a refused run was reported as a success.
 		if sized_api:
@@ -1221,6 +1308,18 @@ func _finish(seed_value: int, width_km: float, ok: bool) -> void:
 	generating = false
 	last_generate_ms = Time.get_ticks_msec() - _gen_start_msec
 
+	## Asked of the engine too: after a run that died it is the only answer that can be trusted (FX-08a's verifier).
+	_held = last_run_kept and bool(regenerate_plan(last_request).get("held", false))
+	if _held:
+		## There is no world now, only the user's work, waiting in the engine. The shell shows its empty state; the project's
+		## path stays, because the next run brings that project back.
+		has_world = false
+		world_epoch += 1
+		last_summary = "your work is safe, but only while Cartalith stays open; generate again to get it back"
+		_undo_new_world_restore()
+		generation_finished.emit(false)
+		world_loaded.emit()
+		return
 	if not ok or world_gen.get_width() <= 0:
 		last_summary = "the world could not be generated"
 		## A finalized world refuses generation (`generate_sized` answered `false`): say so rather than the bare line.
@@ -1268,6 +1367,7 @@ func _finish(seed_value: int, width_km: float, ok: bool) -> void:
 func import_heightmap(path: String, request: Dictionary) -> void:
 	if generating or not import_api:
 		return
+	last_run_kept = false
 	new_world_pending = true   ## a heightmap import is a new world, never the open project's regenerate
 	## Ruling EV: a new world is made by the current generation rules (the same
 	## call `generate()` makes for New World's Create); a failed import puts them
@@ -3415,6 +3515,7 @@ func _open_decode(path: String) -> bool:
 	var documents: Dictionary = {}
 	var ok := false
 	var open_err := ""
+	last_open_error = ""
 	last_open_layout = ""
 	last_open_warnings = PackedStringArray()
 	last_open_restored = PackedStringArray()
@@ -3451,10 +3552,12 @@ func _open_decode(path: String) -> bool:
 		ok = world_gen.load_save(path)
 	last_documents = documents
 	if not ok:
+		last_open_error = open_err
 		note_error("open %s failed: %s" % [path,
 			open_err if open_err != "" else "the file could not be read as a flat save either"])
 	if ok:
 		has_world = true
+		last_run_kept = false
 		params_dirty = false
 		last_width_km = world_gen.get_map_width_km() if sized_api else 0.0
 		last_height_km = world_gen.get_map_height_km() if sized_api else 0.0
@@ -3576,6 +3679,8 @@ func close_world() -> void:
 	world_gen = WorldGen.new()
 	_apply_sprite_filters()
 	has_world = false
+	_held = false
+	last_run_kept = false
 	last_summary = ""
 	last_width_km = 0.0
 	last_height_km = 0.0
@@ -3697,8 +3802,10 @@ func center_landmasses() -> Dictionary:
 		return {"ok": false, "reason": _BUSY_TEXT}
 	if not _has("center_landmasses"):
 		return {"ok": false, "reason": "Centring is not available in this version of Cartalith."}
+	world_about_to_move.emit()
 	var r: Dictionary = world_gen.center_landmasses()
 	if bool(r.get("ok", false)) and int(r.get("offset", 0)) != 0:
+		world_turned.emit(int(r["offset"]))
 		world_loaded.emit()
 	return r
 
@@ -4093,7 +4200,8 @@ func sculpt_stamp_count() -> int:
 #
 # Owner, 2026-12-07: once a world holds sculpt stamps (draft or committed) every Generate entry point is locked, with
 # a lock symbol and an explanation that generating undoes all sculpting; an "I understand" box unlocks it for that
-# world, and the next stamp locks it again. The state lives here because every route reaches the bridge and the
+# world, and the next stamp locks it again. **Since Ruling LC item 12 (NQ-1) only for a run that cannot keep the
+# sculpting**: the open world made again applies it again (`regenerate_plan()`), so nothing is locked then. The state lives here because every route reaches the bridge and the
 # bridge sees every stamp (`sculpt_draft_changed`) and every change of world (`world_epoch`).
 #
 # MUST NEVER: write the lock or the unlock box into a save, an export or the settings file (owner: "Not saved into
@@ -4103,11 +4211,11 @@ func sculpt_stamp_count() -> int:
 # What the save does keep (Ruling JT item 2, owner 2026-12-08) is the FACT of sculpting: the draft itself
 # (`drafts/sculpt.json`, restored on open, so a reopened draft locks) and, once a commit has baked stamps into the
 # heightmap, that document's `committed` marker (`WorldGen.sculpt_committed()`), so a reopened committed sculpt locks
-# too. A generate builds a fresh Sculpt editor, which clears the marker: regenerating discards the sculpting.
+# too. A new world has a fresh Sculpt editor, which clears the marker.
 # Known ceiling: undoing a commit (Edit > Undo) does not clear the marker, so the world stays locked until ticked.
 
 ## The one explanation, used by the dock's tooltip and note, the menu row's tooltip and every refused route's hint.
-const GENERATE_LOCK_TIP := "Generate is locked: this world holds sculpting, and generating rebuilds the terrain from stage 01, which undoes all of it. Tick \"I understand generating discards my sculpting\" under WORLD ▸ Generate world to unlock it; the next sculpt stamp locks it again."
+const GENERATE_LOCK_TIP := "Generate is locked: with the seed, size or type set now it makes a different world, and your sculpting would be lost. Put them back as they were to keep it, or tick \"I understand my sculpting is lost\" under WORLD ▸ Generate world. The next sculpt stamp locks it again."
 
 ## `world_epoch` the three fields below belong to; `-1` before any world. When it differs, they are stale and reset.
 var _jr_epoch := -1
@@ -4127,18 +4235,24 @@ func _jr_sync_epoch() -> void:
 	_jr_unlocked = false
 	_jr_stamps = maxi(0, sculpt_stamp_count())
 
-## True while Generate must refuse: a world is open, it holds sculpting (a live draft, a stamp pushed this session
+## True while Generate must refuse: a world is open, the run would not keep its sculpting, it holds sculpting (a live draft, a stamp pushed this session
 ## and since committed, or a committed sculpt the save recorded), and the user has not ticked the unlock box since
 ## the last stamp. Answers from the shell's own fields while `generating` (the engine reads are guarded then).
 func generate_locked() -> bool:
 	return generate_lock_applies() and not _jr_unlocked
 
-## Whether the world holds sculpting at all, unlocked or not: the unlock box is shown only then.
+## Whether Generate, as it is set now, would lose this world's sculpting, unlocked or not: the unlock box is shown only
+## then. While a run is on nothing can be asked, so sculpting alone counts, and every route refuses then anyway.
 func generate_lock_applies() -> bool:
 	if not has_world:
 		return false
 	_jr_sync_epoch()
-	return _jr_sculpted or sculpt_stamp_count() > 0 or sculpt_committed()
+	if not (_jr_sculpted or sculpt_stamp_count() > 0 or sculpt_committed()):
+		return false
+	## A finalized world refuses every run by itself, with its own reason.
+	if finalize_check("generation") != "":
+		return false
+	return not bool(regenerate_plan().get("ok", false))
 
 ## Ruling JT item 2: the world's heightmap holds a committed sculpt (`WorldGen.sculpt_committed`, which the save
 ## carries as `drafts/sculpt.json`'s `committed` member). `false` while `generating` (the worker holds `WorldGen`;
@@ -7528,6 +7642,7 @@ func region_new_world(tile_size: int = 0, ridged: bool = false,
 		detail_freq: float = 0.0, detail_amp: float = 0.0) -> void:
 	if generating or not _has("region_new_world"):
 		return
+	last_run_kept = false
 	new_world_pending = true   ## the resample is a different world; the original file must not be its Save target
 	## The resample keeps the open world's rules (it is that world, resampled), so it restores nothing, and the
 	## finish hint must not repeat what an earlier run put back (Ruling EV's `last_new_world_restored`).

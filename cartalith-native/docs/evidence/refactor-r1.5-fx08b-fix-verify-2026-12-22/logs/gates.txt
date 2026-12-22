@@ -1,0 +1,15 @@
+par rc 0 par_test: OK  passed 7715  failed 0  ignored 249  binaries 88  wall 584s  (workers 1, threads 3/3)  doctests 1 passed / 0 failed / 2 ignored (19 runs) 
+clippy rc 0
+world 420 cfc29afb2a500b3360f2786710cf2308ce9acdeeab7e1f6b1af3cb6234d23fc6 *-
+bench DIGEST terrain=c88c4ad7cf4a64f9 civ=23d3e0d8aa93d235 settlements=43 ways=60 gpu_stages_used=[]
+cell                       byte masked excl in-mask px  info px ok lines fail lines  verdict
+declutter desktop             2      2    1        480        0       70          0  PASS
+declutter phone               2      2    1        904        0       70          0  PASS
+factionhub desktop            0     28    0       3038      466      576          0  PASS
+      i info: factionhub_desktop_history.png: 79 px outside the mask, bbox x116..273 y610..827 (frame 1600x900)
+      i info: factionhub_desktop_identity.png: 79 px outside the mask, bbox x116..273 y610..827 (frame 1600x900)
+      i info: factionhub_desktop_military.png: 229 px outside the mask, bbox x294..1599 y475..588 (frame 1600x900)
+      i info: factionhub_desktop_settlements.png: 79 px outside the mask, bbox x116..273 y610..827 (frame 1600x900)
+factionhub phone              0     29    0        626        0      621          0  PASS
+4 cells, 65 frames compared, 1337 reference check lines, 0 cell(s) failed -> PASS
+ALLDONE

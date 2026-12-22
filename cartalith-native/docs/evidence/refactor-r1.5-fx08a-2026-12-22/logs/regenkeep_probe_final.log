@@ -1,0 +1,142 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+  OK generate_sized
+  OK the world has at least ten settlements
+  OK a mountain stroke
+  OK a river stroke
+  OK the river commit locks its channel
+  OK a lake stamp
+  OK the lake commit
+  OK apply_force_lake
+  OK the last commit is undone
+  OK there is room for a hand-placed town
+  OK civ_drop_settlement
+  OK rename
+  OK tier, faction, population
+  OK a trait
+  OK a founding year
+  OK delete a place
+  OK a faction's name
+  OK a faction's technology
+  OK a faction's colour
+  OK a faction added
+  OK a custom religion
+  OK a faction holds it
+  OK a tariff
+  OK rename all
+  OK recompute
+  OK rename all again
+  OK a border stroke
+  OK conflict_add
+  OK load_asset_pack
+  OK an icon
+  OK a label
+  OK a generated label renamed
+  OK a pin
+  OK a custom pin
+[WARN cartalith-gen] town tid 2 took 9.50 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 9.49 s)
+  OK a frozen town
+  OK a border stroke on the shown year
+  OK painted biome and border are held
+  OK colour paint
+cartalith-godot: way commit has 1 unreachable leg(s) -- straight-line fallback across terrain this way type avoids
+  OK a drawn way
+cartalith-godot: route commit has 1 unreachable leg(s) -- straight-line fallback
+  OK a journey through a middle stop
+  OK vault_connect
+  OK vault_attach settlement
+  OK vault_attach province
+  OK vault_attach continent
+  OK vault_attach faction
+  OK vault_snapshot
+  OK timeline_decide(import)
+  OK a landmark's own name
+  OK a faith simulation
+  OK a draft stamp
+  OK save before.ctl
+  OK again: the plan says it keeps
+  OK again: regenerate_sized
+    again took 560 ms; kept [{ "kind": "labels", "count": 1 }, { "kind": "label_edits", "count": 1 }, { "kind": "icons", "count": 1 }, { "kind": "pois", "count": 2 }, { "kind": "custom_pins", "count": 1 }, { "kind": "ways", "count": 1 }, { "kind": "routes", "count": 1 }, { "kind": "journeys", "count": 1 }, { "kind": "region", "count": 1 }, { "kind": "painted_cells", "count": 49 }, { "kind": "claimed_cells", "count": 81 }, { "kind": "colour_marks", "count": 1 }, { "kind": "sculpt_strokes", "count": 3 }, { "kind": "sculpt_draft", "count": 1 }, { "kind": "forced_lake_cells", "count": 639 }, { "kind": "frozen_towns", "count": 1 }, { "kind": "vault_links", "count": 4 }, { "kind": "map_snapshots", "count": 1 }, { "kind": "timeline_decisions", "count": 1 }, { "kind": "timeline_events", "count": 2 }, { "kind": "timeline_range", "count": 2 }, { "kind": "conflicts", "count": 1 }, { "kind": "landma
+  OK again: nothing to undo
+  OK save again.ctl
+  OK twice: the plan says it keeps
+  OK twice: regenerate_sized
+    twice took 529 ms; kept [{ "kind": "labels", "count": 1 }, { "kind": "label_edits", "count": 1 }, { "kind": "icons", "count": 1 }, { "kind": "pois", "count": 2 }, { "kind": "custom_pins", "count": 1 }, { "kind": "ways", "count": 1 }, { "kind": "routes", "count": 1 }, { "kind": "journeys", "count": 1 }, { "kind": "region", "count": 1 }, { "kind": "painted_cells", "count": 49 }, { "kind": "claimed_cells", "count": 81 }, { "kind": "colour_marks", "count": 1 }, { "kind": "sculpt_strokes", "count": 3 }, { "kind": "sculpt_draft", "count": 1 }, { "kind": "forced_lake_cells", "count": 639 }, { "kind": "frozen_towns", "count": 1 }, { "kind": "vault_links", "count": 4 }, { "kind": "map_snapshots", "count": 1 }, { "kind": "timeline_decisions", "count": 1 }, { "kind": "timeline_events", "count": 2 }, { "kind": "timeline_range", "count": 2 }, { "kind": "conflicts", "count": 1 }, { "kind": "landma
+  OK twice: nothing to undo
+  OK save twice.ctl
+cartalith-godot: regenerate refused -- the seed is different, so this is another world
+  OK refused: [24602, 800.0, 256, 164]
+cartalith-godot: regenerate refused -- the grid size is different, so nothing would stand where it was placed
+  OK refused: [24601, 800.0, 257, 164]
+cartalith-godot: regenerate refused -- the map width is different, so nothing would stand where it was placed
+  OK refused: [24601, 801.0, 256, 164]
+  OK a refusal leaves the world alone
+  OK reopen again.ctl
+  OK reopened: the plan says it keeps
+  OK reopened: regenerate_sized
+    reopened took 1021 ms; kept [{ "kind": "labels", "count": 1 }, { "kind": "label_edits", "count": 1 }, { "kind": "icons", "count": 1 }, { "kind": "pois", "count": 2 }, { "kind": "custom_pins", "count": 1 }, { "kind": "ways", "count": 1 }, { "kind": "routes", "count": 1 }, { "kind": "journeys", "count": 1 }, { "kind": "region", "count": 1 }, { "kind": "painted_cells", "count": 49 }, { "kind": "claimed_cells", "count": 81 }, { "kind": "colour_marks", "count": 1 }, { "kind": "sculpt_strokes", "count": 3 }, { "kind": "sculpt_draft", "count": 1 }, { "kind": "forced_lake_cells", "count": 639 }, { "kind": "frozen_towns", "count": 1 }, { "kind": "vault_links", "count": 4 }, { "kind": "map_snapshots", "count": 1 }, { "kind": "timeline_decisions", "count": 1 }, { "kind": "timeline_events", "count": 2 }, { "kind": "timeline_range", "count": 2 }, { "kind": "conflicts", "count": 1 }, { "kind": "la
+  OK reopened: nothing to undo
+  OK save reopened.ctl
+  OK away: the plan says it keeps
+cartalith-godot: journey "The long way" could not follow the regenerate -- its stop "Rahzafzafspan" no longer exists
+  OK away: regenerate_sized
+    away took 592 ms; kept [{ "kind": "labels", "count": 1 }, { "kind": "label_edits", "count": 1 }, { "kind": "icons", "count": 1 }, { "kind": "pois", "count": 2 }, { "kind": "custom_pins", "count": 1 }, { "kind": "ways", "count": 1 }, { "kind": "routes", "count": 1 }, { "kind": "journeys", "count": 1 }, { "kind": "region", "count": 1 }, { "kind": "painted_cells", "count": 49 }, { "kind": "claimed_cells", "count": 81 }, { "kind": "colour_marks", "count": 1 }, { "kind": "sculpt_strokes", "count": 3 }, { "kind": "sculpt_draft", "count": 1 }, { "kind": "forced_lake_cells", "count": 639 }, { "kind": "frozen_towns", "count": 1 }, { "kind": "vault_links", "count": 4 }, { "kind": "map_snapshots", "count": 1 }, { "kind": "timeline_decisions", "count": 1 }, { "kind": "timeline_events", "count": 2 }, { "kind": "timeline_range", "count": 2 }, { "kind": "conflicts", "count": 1 }, { "kind": "landmar
+  OK away: nothing to undo
+    unfitted: { "kind": "journey", "reason": "it ends at Rahzafzafspan, which is not in this world; the route is kept as it was drawn", "stored": true, "id": "1", "name": "The long way" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; its edits are kept and come back if one does", "stored": true, "id": "2", "name": "Yusrahfarmarch" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; its edits are kept and come back if one does", "stored": true, "id": "3", "name": "Rahzafzafspan" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; its edits are kept and come back if one does", "stored": true, "id": "6", "name": "Kadkadrahharmarch" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; its edits are kept and come back if one does", "stored": true, "id": "8", "name": "Qirabedgate" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; its edits are kept and come back if one does", "stored": true, "id": "11", "name": "Zafghaldahnfarspan" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; its edits are kept and come back if one does", "stored": true, "id": "13", "name": "Ushwahharsar" }
+    unfitted: { "kind": "town", "reason": "its settlement is not in this world; the drawn town is kept", "stored": true, "id": "2", "name": "Yusrahfarmarch" }
+    unfitted: { "kind": "belief", "reason": "the faith simulation was run over other places; run it again", "stored": false }
+  OK save away.ctl
+  OK back: the plan says it keeps
+  OK back: regenerate_sized
+    back took 565 ms; kept [{ "kind": "labels", "count": 1 }, { "kind": "label_edits", "count": 1 }, { "kind": "icons", "count": 1 }, { "kind": "pois", "count": 2 }, { "kind": "custom_pins", "count": 1 }, { "kind": "ways", "count": 1 }, { "kind": "routes", "count": 1 }, { "kind": "journeys", "count": 1 }, { "kind": "region", "count": 1 }, { "kind": "painted_cells", "count": 49 }, { "kind": "claimed_cells", "count": 81 }, { "kind": "colour_marks", "count": 1 }, { "kind": "sculpt_strokes", "count": 3 }, { "kind": "sculpt_draft", "count": 1 }, { "kind": "forced_lake_cells", "count": 639 }, { "kind": "frozen_towns", "count": 1 }, { "kind": "vault_links", "count": 4 }, { "kind": "map_snapshots", "count": 1 }, { "kind": "timeline_decisions", "count": 1 }, { "kind": "timeline_events", "count": 2 }, { "kind": "timeline_range", "count": 2 }, { "kind": "conflicts", "count": 1 }, { "kind": "landmar
+  OK back: nothing to undo
+  OK save back.ctl
+  OK civ_populate_keep
+  OK save populated.ctl
+  OK open the old fixture
+  OK no false frozen-town warning on open
+  OK save old_before.ctl
+  OK old_again: the plan says it keeps
+  OK old_again: regenerate_sized
+    old_again took 142 ms; kept [{ "kind": "labels", "count": 1 }, { "kind": "icons", "count": 1 }, { "kind": "pois", "count": 2 }, { "kind": "custom_pins", "count": 1 }, { "kind": "routes", "count": 1 }, { "kind": "journeys", "count": 1 }, { "kind": "colour_marks", "count": 1 }, { "kind": "sculpt_draft", "count": 1 }, { "kind": "forced_lake_cells", "count": 744 }, { "kind": "frozen_towns", "count": 1 }, { "kind": "vault_links", "count": 1 }, { "kind": "timeline_decisions", "count": 1 }, { "kind": "timeline_events", "count": 2 }, { "kind": "timeline_range", "count": 2 }]
+  OK old_again: nothing to undo
+    unfitted: { "kind": "terrain", "reason": "sculpted and saved before the app recorded strokes, so those strokes cannot be applied again", "stored": false, "name": "Sculpt commit" }
+    unfitted: { "kind": "borders", "reason": "this project was saved before the app recorded painted borders, so any you painted are computed afresh", "stored": false }
+  OK save old_again.ctl
+  OK open the presub fixture
+  OK save presub_before.ctl
+  OK presub_again: the plan says it keeps
+  OK presub_again: regenerate_sized
+    presub_again took 460 ms; kept [{ "kind": "place_edits", "count": 8 }]
+  OK presub_again: nothing to undo
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; this project did not record which places you edited, so it is kept", "stored": true, "id": "1", "name": "Sevjuniana" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; this project did not record which places you edited, so it is kept", "stored": true, "id": "3", "name": "Ghalbahrghaltazdune" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; this project did not record which places you edited, so it is kept", "stored": true, "id": "4", "name": "Grimkarcairn" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; this project did not record which places you edited, so it is kept", "stored": true, "id": "5", "name": "Islaavenmirareach" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; this project did not record which places you edited, so it is kept", "stored": true, "id": "7", "name": "Ennethalmiradell" }
+    unfitted: { "kind": "place", "reason": "this world has no settlement there; this project did not record which places you edited, so it is kept", "stored": true, "id": "8", "name": "Brenyistsound" }
+    unfitted: { "kind": "borders", "reason": "this project was saved before the app recorded painted borders, so any you painted are computed afresh", "stored": false }
+  OK save presub_again.ctl
+cartalith-godot: legacy import: state.civ: 7 faction rows -- faction colours are not stored in the flat layout, so this build's palette supplies them (SAVEFILE_COMPAT.md 15.3)
+cartalith-godot: legacy import: state.places: 1 point of kind "shrine" not imported -- this build has no hand-placed point-of-interest record
+cartalith-godot: legacy import: state.places: 1 place with no kind (the "designate places" tool) not imported -- not a settlement
+cartalith-godot: legacy import: state.places[].economicImportance: carried by 21 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.places[].tradePop: carried by 13 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.places[].tradeVolume: carried by 21 settlements, no home in this build, not imported
+cartalith-godot: legacy import: state.civ.ways: 43 ways not imported -- Ruling AU covers settlements, labels and icons, and a way's endpoints index the places array, which this import filters
+  OK open the legacy fixture
+  OK save legacy_before.ctl
+  OK legacy_again: the plan says it keeps
+  OK legacy_again: regenerate_sized
+    legacy_again took 76 ms; kept [{ "kind": "labels", "count": 2 }, { "kind": "icons", "count": 3 }, { "kind": "place_edits", "count": 22 }, { "kind": "faction_edits", "count": 6 }]
+  OK legacy_again: nothing to undo
+    unfitted: { "kind": "borders", "reason": "this project was saved before the app recorded painted borders, so any you painted are computed afresh", "stored": false }
+  OK save legacy_again.ctl
+regenkeep probe: PASS

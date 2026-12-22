@@ -1,0 +1,62 @@
+//! NQ-5 scratch: writes damaged copies of the committed fixtures. `mk <crates dir> <out dir>`; `scan <file>...` counts non-finite cells per raster.
+use cartalith_io::project::{read_project, write_project, ProjectData, ProjectWrite, Raster};
+use std::io::Cursor;
+use std::sync::Arc;
+fn resave(d: &ProjectData) -> Vec<u8> {
+    let mut w = ProjectWrite::new(&d.save.params, &d.save.fields);
+    w.rasters = d.rasters.clone(); w.documents = d.document_text.clone(); w.history_territory = d.history_territory.clone();
+    w.preview_png = d.preview_png.clone(); w.foreign = d.foreign.clone(); w.substrate = d.substrate.clone(); w.geology = d.geology.clone();
+    if let Some(c) = d.save.state.get("cartalith") { w.cartalith_params = c.clone(); }
+    let mut o = Vec::new(); write_project(Cursor::new(&mut o), &w).unwrap(); o
+}
+include!("fuzz_common.rs");
+fn open(pack: bool, c: &[u8]) -> bool { if pack { cartalith_assets::read_pack_entries(Cursor::new(c)).is_ok() } else { cartalith_io::read_project_repaired(Cursor::new(c)).is_ok() } }
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    if a[1] == "z64" { return z64_cases(&a) }
+    if a[1] == "repair" {
+        let (gw, gh) = (8192usize, 8192usize); let n = gw * gh; let mut h: Vec<f32> = (0..n).map(|i| (i % 977) as f32 * 1e-3).collect();
+        let t = |h: &[f32], what: &str| { let mut v: Vec<f64> = (0..5).map(|_| { let s = std::time::Instant::now(); let r = cartalith_io::repair_heights(h, gw, gh, true).unwrap(); let ms = s.elapsed().as_secs_f64() * 1e3; drop(r); ms }).collect(); v.sort_by(f64::total_cmp); println!("repair 8192x8192 {what}: median {:.0} ms ({:.0}..{:.0}) n=5", v[2], v[0], v[4]); };
+        t(&h, "sound"); h[5] = f32::NAN; t(&h, "one cell"); let k = h[7]; h.fill(f32::NAN); h[7] = k; t(&h, "all but one cell"); return;
+    }
+    if a[1] == "scan" {
+        for p in &a[2..] {
+            let Ok(d) = read_project(std::fs::File::open(p).unwrap()) else { println!("{p} REFUSED"); continue };
+            let f = &d.save.fields; let c = |v: &[f32]| v.iter().filter(|x| !x.is_finite()).count();
+            print!("{p} {}x{} world={} core h{} t{} r{} v{} i{};", d.save.params.gw, d.save.params.gh, d.save.params.world, c(&f.heightmap), c(&f.temperature), c(&f.rainfall), c(&f.volcanic_field), c(&f.impact_field));
+            for (k, r) in &d.rasters { if let Raster::F32(v) = r { if c(v) > 0 { print!(" {k}={}", c(v)); } } }
+            println!();
+        }
+        return;
+    }
+    if a[1] == "big" {
+        // <gw> <gh> <out>: a tree save with every core raster rough enough not to collapse under Zstandard.
+        let (gw, gh): (usize, usize) = (a[2].parse().unwrap(), a[3].parse().unwrap()); let n = gw * gh;
+        let g = |k: u32| -> Vec<f32> { (0..n as u32).map(|i| 0.4 + (i.wrapping_add(k).wrapping_mul(0x9E3779B9) >> 12) as f32 * 1e-8 + (i % gw as u32) as f32 * 1e-5).collect() };
+        let params = cartalith_io::SaveParams { gw, gh, seed: 1, map_width_km: 800.0, sea_level: 0.42, world: false, origin: None, name: None };
+        let fields = cartalith_io::SaveFields { heightmap: Arc::new(g(1)), temperature: Arc::new(g(2)), rainfall: Arc::new(g(3)), volcanic_field: g(4), impact_field: g(5), strahler_order: vec![1; n] };
+        let mut o = Vec::new(); write_project(Cursor::new(&mut o), &ProjectWrite::new(&params, &fields)).unwrap(); std::fs::write(&a[4], o).unwrap(); return;
+    }
+    if a[1] == "time" {
+        let reps: usize = a[3].parse().unwrap(); let b = std::fs::read(&a[2]).unwrap(); let mut t: Vec<f64> = Vec::new();
+        for _ in 0..reps { let s = std::time::Instant::now(); let d = read_project(Cursor::new(&b[..])).unwrap(); t.push(s.elapsed().as_secs_f64() * 1e3); assert!(d.warnings.is_empty()); }
+        t.sort_by(f64::total_cmp); println!("{} median {:.0} ms ({:.0}..{:.0}) n={reps}", a[2].rsplit('/').next().unwrap(), t[reps / 2], t[0], t[reps - 1]); return;
+    }
+    let (src, out) = (&a[2], &a[3]);
+    for (tag, p) in [("full", "cartalith-godot/tests/fixtures/resave_gate/populated_2026-12-21.ctl"), ("old", "cartalith-godot/tests/fixtures/project_pre_substrate_2026-09-24.zip")] {
+        let d = read_project(std::fs::File::open(format!("{src}/{p}")).unwrap()).unwrap();
+        let (gw, gh) = (d.save.params.gw, d.save.params.gh);
+        let shapes: [(&str, Vec<usize>); 4] = [("one", vec![gh / 2 * gw + gw / 2]), ("block", (0..64).map(|k| (gh / 2 + k / 8) * gw + gw / 2 + k % 8).collect()), ("row", (0..gw).map(|x| gh / 2 * gw + x).collect()), ("all", (0..gw * gh).collect())];
+        std::fs::write(format!("{out}/{tag}__height__sound__none.ctl"), resave(&d)).unwrap();
+        let mut names: Vec<String> = ["height", "temperature", "rainfall", "volcanic", "impact"].iter().map(|s| s.to_string()).collect();
+        names.extend(d.rasters.iter().filter(|(_, r)| matches!(r, Raster::F32(_))).map(|(k, _)| k.clone()));
+        for name in &names { for (vn, v) in [("nan", f32::NAN), ("pinf", f32::INFINITY), ("ninf", f32::NEG_INFINITY)] { for (sn, cells) in &shapes {
+            if name != "height" && *sn == "one" { continue }
+            let mut c = d.clone(); let f = &mut c.save.fields;
+            let g: &mut Vec<f32> = match name.as_str() { "height" => Arc::make_mut(&mut f.heightmap), "temperature" => Arc::make_mut(&mut f.temperature), "rainfall" => Arc::make_mut(&mut f.rainfall), "volcanic" => &mut f.volcanic_field, "impact" => &mut f.impact_field, k => match c.rasters.get_mut(k).unwrap() { Raster::F32(v) => v, _ => unreachable!() } };
+            for &i in cells { g[i] = v }
+            let n = name.trim_start_matches("rasters/").trim_end_matches(".f32");
+            std::fs::write(format!("{out}/{tag}__{n}__{vn}__{sn}.ctl"), resave(&c)).unwrap();
+        } } }
+    }
+}
